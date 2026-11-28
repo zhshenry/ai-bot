@@ -2078,7 +2078,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(after.settings.env.ANTHROPIC_API_KEY).toBe("synthetic-new");
   });
 
-  it("loads third-party MCP tools on demand and keeps OpenMausBot's own servers loaded", async () => {
+  it("loads third-party MCP tools on demand and keeps AI Bot's own servers loaded", async () => {
     await create();
     const dump = join(scratch, "tool-search.json");
     process.env.FAKE_CLAUDE_DUMP = dump;
@@ -2112,7 +2112,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     const browsing = await mounted("t-tool-search", true);
     expect(browsing.toolSearch).toBe("true");
     expect(browsing.alwaysLoaded).toEqual(["agents", "browser", "ogb"]);
-    expect(browsing.onDemand).toEqual(["composio", "computer", "data", "docs", "dweb", "email", "own_apps", "phone", "postiz", "shop"]);
+    expect(browsing.onDemand).toEqual(["computer", "data", "docs", "dweb", "email", "phone", "postiz", "shop"]);
     const other = await mounted("t-tool-search-no-browse", false);
     expect(other.alwaysLoaded).toEqual(["agents", "ogb"]);
     expect(other.onDemand).toContain("browser");
@@ -2888,28 +2888,30 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(seen.argv[seen.argv.indexOf("--allowedTools") + 1]).toContain("mcp__dweb");
   });
 
-  it("mounts the user's connected apps and claims the capability that gates them", async () => {
+  it("mounts connected native email without putting its secret on the command line", async () => {
     await create();
     const dump = join(scratch, "dump.json");
     process.env.FAKE_CLAUDE_DUMP = dump;
 
+    const email = {
+      command: process.execPath,
+      args: ["/fake/email-proxy.js"],
+      env: { EMAIL_UPSTREAM_URL: "https://example.test/mcp", EMAIL_TOKEN: "synthetic-mail-token" },
+    };
     expect(instance.adapter.capabilities.emailMcp).toBe(true);
     await instance.adapter.sendTurn({
-      threadId: "t-composio",
+      threadId: "t-connected-email",
       text: "hi",
-      integrations: {
-      },
+      integrations: { email },
     });
     await recorder.until((e) => e.type === "turn.completed");
 
     const seen = JSON.parse(readFileSync(dump, "utf8"));
-    expect(seen.mcpConfig.mcpServers.composio).toMatchObject({
-      command: process.execPath,
-      args: ["/tmp/connector-proxy.js"],
-      env: { OMB_CONNECTOR_UPSTREAM_URL: "https://example.test/mcp" },
-    });
-    expect(JSON.stringify(seen.argv)).not.toContain("ak_test");
-    expect(seen.argv[seen.argv.indexOf("--allowedTools") + 1]).toContain("mcp__composio");
+    expect(seen.mcpConfig.mcpServers.email).toMatchObject(email);
+    expect(JSON.stringify(seen.argv)).not.toContain("synthetic-mail-token");
+    const allowed = seen.argv[seen.argv.indexOf("--allowedTools") + 1];
+    expect(allowed).toContain("mcp__email__EMAIL_READ_MESSAGE");
+    expect(allowed).not.toContain("mcp__email__EMAIL_SEND_MESSAGE");
   });
 
   it.each([
@@ -3171,7 +3173,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
       await expect(pendingAnswer).resolves.toMatchObject({ id: "before-stop", behavior: "deny" });
       const lateAnswer = nextAnswer();
       conn.write(JSON.stringify({ t: "ask", id: "after-stop", tool: "Bash", input: { command: "echo too late" } }) + "\n");
-      await expect(lateAnswer).resolves.toMatchObject({ id: "after-stop", behavior: "deny", message: "OpenMausBot: the turn ended" });
+      await expect(lateAnswer).resolves.toMatchObject({ id: "after-stop", behavior: "deny", message: "AI Bot: the turn ended" });
       expect(recorder.events.filter((e) => e.type === "request.opened")).toHaveLength(openedBefore);
       await expect(instance.adapter.respondToRequest(threadId, "after-stop", { behavior: "allow" })).resolves.toBe("unavailable");
     } finally {
@@ -3816,7 +3818,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     await expect(answer).resolves.toMatchObject({
       id: "ask-between",
       behavior: "deny",
-      message: "OpenMausBot: the turn ended",
+      message: "AI Bot: the turn ended",
     });
     expect(recorder.events.filter((e) => e.type === "request.opened")).toHaveLength(opensBefore);
     await expect(

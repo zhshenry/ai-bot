@@ -14,9 +14,11 @@ concurrency:
 jobs:
   windows:
     runs-on: windows-2022
-    timeout-minutes: 45
+    timeout-minutes: 90
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      OMB_VITEST_E2E: host
+      OMB_VITEST_WORKERS: '2'
       AI_BOT_CI_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       AI_BOT_CI_BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
     steps:

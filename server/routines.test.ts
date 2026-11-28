@@ -4133,10 +4133,11 @@ describe("turning a schedule back on, and a deleted bot's schedules", () => {
   const once = (at: number) => ({ name: "Reminder", prompt: "Remind me", botId: "maus-1", schedule: { type: "once" as const, at } });
 
   it("turns a paused schedule back on with its next occurrence", () => {
-    const h = harness(start);
+    const pausedAt = new Date(2026, 7, 17, 8, 0, 0).getTime();
+    const h = harness(pausedAt);
     const routine = h.manager.create({ name: "Daily", prompt: "Summarize", botId: "maus-1", schedule: { type: "daily", time: "09:00", weekdays: [0, 1, 2, 3, 4, 5, 6] } });
     expect(h.manager.update(routine.id, { enabled: false })).toMatchObject({ enabled: false, nextRunAt: null });
-    h.setNow(start + 3 * 60 * 60_000);
+    h.setNow(pausedAt + 3 * 60 * 60_000);
     expect(h.manager.update(routine.id, { enabled: true })).toMatchObject({ enabled: true, nextRunAt: new Date(2026, 7, 18, 9, 0).getTime() });
   });
 

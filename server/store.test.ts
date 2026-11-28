@@ -330,8 +330,8 @@ describe("Store", () => {
     store.setChiefOfStaff(general.id);
     expect(store.deleteSection("Studio")).toMatch(/Chief/);
     expect(store.bot(chief.id)).toMatchObject({ chiefOfStaff: true, section: "Studio" });
-    expect(store.deleteSection("missing")).toBe("No such department");
-    expect(store.deleteSection("")).toBe("No such department");
+    expect(store.deleteSection("missing")).toBe("No such group");
+    expect(store.deleteSection("")).toBe("No such group");
   });
 
   it("restores persisted membership if deleting the team cannot finish", () => {
@@ -616,17 +616,17 @@ describe("Store", () => {
       "Bookings, shopping and errands", "Data, spreadsheets and reports",
     ]);
     expect(greeting(store.createBot({ description: "Files bugs." }))?.setupChoices).toBeUndefined();
-    language = "es-MX";
-    expect(greeting(store.createBot())?.setupChoices?.[0]).toBe("Investigar y profundizar en temas");
+    language = "zh-CN";
+    expect(greeting(store.createBot())?.setupChoices?.[0]).toBe("研究和深入探讨主题");
   });
 
   it("reads the current language when creating a bot", () => {
     let language = "en";
     const store = new Store(selection, undefined, undefined, () => language);
-    language = "pt-BR";
+    language = "zh-CN";
 
     const bot = store.createBot();
-    expect(store.messagesFor(bot.threadId)[0]?.text).toBe(`Oi, eu sou ${bot.name}. O que você gostaria que eu fizesse?`);
+    expect(store.messagesFor(bot.threadId)[0]?.text).toBe(`你好，我是 ${bot.name}。你希望我帮你做什么？`);
   });
 
   it("greets the person by the first name they have given by the time the bot is created", () => {
@@ -1720,19 +1720,19 @@ describe("Store", () => {
     expect(reloaded.bots[0]?.chiefOfStaff).toBe(true);
   });
 
-  it("seedIfEmpty makes the new install's Chief its MausBot in chrome, introduced, and no bot after it takes chrome or silver in turn", () => {
+  it("seedIfEmpty makes the new install's Chief its AI Bot in chrome, introduced, and no bot after it takes chrome or silver in turn", () => {
     const store = new Store(selection);
     store.seedIfEmpty();
     const chief = store.bots[0]!;
-    expect(chief).toMatchObject({ name: "MausBot", color: "chrome", chiefOfStaff: true, defaultBot: {} });
+    expect(chief).toMatchObject({ name: "AI Bot", color: "chrome", chiefOfStaff: true, defaultBot: {} });
     expect(store.messagesFor(chief.threadId).map((message) => [message.kind, message.helperIntro, message.card?.options.length])).toEqual([["options", true, 4]]);
-    expect(store.messagesFor(chief.threadId)[0]!.text).toContain("Hey! I'm MausBot. I'm new here. I'm here to be your Chief of Staff.");
+    expect(store.messagesFor(chief.threadId)[0]!.text).toContain("Hey! I'm AI Bot. I'm new here. I'm here to be your Chief of Staff.");
     const later = Array.from({ length: 25 }, () => store.createBot());
     expect(later.map((bot) => bot.color)).not.toContain("silver");
     expect(later.map((bot) => bot.color)).not.toContain("chrome");
     expect(later[0]?.color).toBe("blue");
-    expect(later.map((bot) => bot.name)).not.toContain("MausBot");
-    expect(new Store(selection).bot(chief.id)).toMatchObject({ name: "MausBot", color: "chrome", defaultBot: {} });
+    expect(later.map((bot) => bot.name)).not.toContain("AI Bot");
+    expect(new Store(selection).bot(chief.id)).toMatchObject({ name: "AI Bot", color: "chrome", defaultBot: {} });
   });
 
   it("seedIfEmpty leaves an existing workspace without a Chief as it is", () => {

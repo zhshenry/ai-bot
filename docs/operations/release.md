@@ -24,6 +24,8 @@
 
 在获准候选提交的干净工作区执行完整检查；区分本次失败和已存在失败，不删测试、降低断言或跳过来取得绿色。必须记录实际 head/base/tested SHA 和 run/attempt。Windows Actions 执行真实 NSIS 安装及同版本持久化，Linux 使用现有平台流程且单独记录未覆盖项。
 
+Windows 回归沿用现有 CI 的 `OMB_VITEST_E2E=host` 平台划分和两个 worker，单元测试全部保留；其余通用端到端文件由既有 Linux CI 执行。Windows 安装验收不能替代 Linux 回归。
+
 ```sh
 pnpm install --frozen-lockfile
 pnpm typecheck
