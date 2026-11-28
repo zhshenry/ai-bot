@@ -1,0 +1,20 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { checkEvidence } from "./check-evidence.mjs";
+function fixture(t) { const root = mkdtempSync(join(tmpdir(), "ai-bot-evidence-")); t.after(() => rmSync(root, { recursive: true, force: true })); mkdirSync(join(root, "evidence")); return root; }
+test("bounded real evidence files are accepted while release assets are refused", t => {
+  const root = fixture(t), dir = join(root, "evidence"); writeFileSync(join(dir, "report.json"), "{}"); assert.equal(checkEvidence(dir, root), 2);
+  writeFileSync(join(dir, "installer.exe"), "fixture"); assert.throws(() => checkEvidence(dir, root), /Unexpected evidence/);
+});
+test("a real file symlink cannot leak files through the artifact directory", t => {
+  const root = fixture(t), file = join(root, "private.txt"); writeFileSync(file, "outside evidence"); symlinkSync(file, join(root, "evidence/leak.txt"), "file");
+  assert.throws(() => checkEvidence(join(root, "evidence"), root), /symbolic link|junction/);
+});
+test("a real parent junction or symlink is rejected before enumerating its target", t => {
+  const root = fixture(t); mkdirSync(join(root, "outside")); writeFileSync(join(root, "outside/private.txt"), "fixture");
+  symlinkSync(join(root, "outside"), join(root, "linked"), process.platform === "win32" ? "junction" : "dir");
+  assert.throws(() => checkEvidence(join(root, "linked"), root), /symbolic link|junction/);
+});

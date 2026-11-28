@@ -1,0 +1,96 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { FeedbackService } from "./feedback-service.mjs";
+import { FeedbackWelink } from "./feedback-welink.mjs";
+import { feedbackChannel } from "./feedback-ipc.mjs";
+import { redactFeedback, feedbackSummary } from "../shared/feedback.mjs";
+import { createReceiver } from "../tooling/feedback-receiver/server.mjs";
+import { freePort } from "../tooling/desktop-verification.mjs";
+
+const fixture = t => { const directory = mkdtempSync(join(tmpdir(), "ai-bot-feedback-")); t.after(() => rmSync(directory, { recursive: true, force: true })); return directory; };
+test("preview is AI Bot scoped, redacts credentials and includes only bounded allowlisted diagnostics", t => {
+  const service = new FeedbackService(fixture(t), "ai_bot", "0.1.0");
+  service.record({ stage: "island", status: "failed", token: "not allowed", text: "chat body", selectedItemIds: ["real-id"], targetId: "real-id" });
+  const record = service.prepare("password=secretValue user@example.com C:\\Users\\private\\file.txt", "settings/app");
+  assert.equal(record.payload.product, "ai_bot");
+  const json = service.payload(record.payload.feedbackId);
+  assert.doesNotMatch(json, /secretValue|user@example|Users\\\\private|chat body|real-id/);
+  assert.equal(record.payload.diagnostics.events.at(-1).selectedItemIds[0], record.payload.diagnostics.events.at(-1).targetId);
+  assert.match(feedbackSummary(record.payload, "maintainer"), /^AI Bot/);
+  assert.match(redactFeedback("Authorization: Bearer hidden"), /removed/);
+});
+test("a failed public response retains the UUID; retry first checks the existing receipt without duplicate POST", async t => {
+  const calls = []; let id;
+  const service = new FeedbackService(fixture(t), "ai_bot", "0.1.0", async (url, options) => {
+    calls.push([url, options.method ?? "GET"]);
+    if (calls.length === 1) throw new Error("network dropped after write");
+    return Response.json({ feedbackId: id, status: "submitted", progress: "received" });
+  });
+  const record = service.prepare("synthetic", "settings/app"); id = record.payload.feedbackId;
+  assert.equal((await service.send(id)).status, "pending");
+  assert.equal((await service.send(id)).status, "submitted");
+  assert.deepEqual(calls.map(call => call[1]), ["POST", "GET"]);
+});
+test("wrong receipts and 202 are not displayed as issue creation or released fixes", async t => {
+  let id, reply;
+  const service = new FeedbackService(fixture(t), "ai_bot", "0.1.0", async () => Response.json(reply, { status: 202 }));
+  id = service.prepare("synthetic", "settings/app").payload.feedbackId;
+  reply = { feedbackId: "wrong", status: "submitted" };
+  assert.ok((await service.send(id)).error);
+  reply = { feedbackId: id, status: "pending" };
+  const result = await service.refresh(id);
+  assert.equal(result.status, "pending"); assert.equal(result.progress, undefined);
+});
+test("concurrent send requests coalesce and saved packages contain the exact preview", async t => {
+  const directory = fixture(t); let count = 0, id;
+  const service = new FeedbackService(directory, "ai_bot", "0.1.0", async () => { count++; return Response.json({ feedbackId: id, status: "submitted" }); });
+  const record = service.prepare("synthetic", "settings/app"); id = record.payload.feedbackId;
+  await Promise.all([service.send(id), service.send(id)]); assert.equal(count, 1);
+  const packaged = await service.savePackage(id, directory, "maintainer");
+  assert.deepEqual(JSON.parse(readFileSync(packaged.handoff.packagePath, "utf8")), record.payload);
+});
+test("intranet is based on confirmed company service reachability; manual modes remain explicit", () => {
+  assert.equal(feedbackChannel("auto", { company: true, online: true }), "welink");
+  assert.equal(feedbackChannel("auto", { company: false, online: true }), "online");
+  assert.equal(feedbackChannel("auto", { company: false, online: false }), "unavailable");
+  assert.equal(feedbackChannel("intranet", { company: false, online: false }), "welink");
+  assert.equal(feedbackChannel("online", { company: true, online: true }), "online");
+  assert.throws(() => feedbackChannel("not-a-mode", {}));
+});
+test("WeLink requires recognized authentication and explicit success JSON, not exit code zero", async () => {
+  const absent = new FeedbackWelink(() => undefined); assert.ok(await absent.check());
+  const untrusted = new FeedbackWelink(() => "fixture", async () => ({ code: 0, stdout: "everything looks fine", stderr: "" }));
+  assert.ok(await untrusted.check()); assert.equal((await untrusted.send("maintainer", "summary")).state, "unknown");
+  const adapter = new FeedbackWelink(() => "fixture", async (_exe, args) => ({ code: 0, stdout: args[0] === "auth" ? "Status: authenticated" : '{"ok":true}', stderr: "" }));
+  assert.equal(await adapter.check(), undefined); assert.equal((await adapter.send("maintainer", "summary")).state, "sent");
+});
+test("partial or unknown WeLink delivery survives restart and is not automatically sent again", async t => {
+  const directory = fixture(t), service = new FeedbackService(directory, "ai_bot", "0.1.0"); let calls = 0;
+  const id = service.prepare("synthetic", "settings/app").payload.feedbackId;
+  const adapter = { check: async () => undefined, send: async () => { calls++; return { state: "unknown", sentParts: 1, totalParts: 2 }; } };
+  const first = await service.handoff(id, directory, "maintainer", adapter);
+  assert.equal(first.status, "local"); assert.equal(first.handoff.state, "unconfirmed");
+  await new FeedbackService(directory, "ai_bot", "0.1.0").handoff(id, directory, "maintainer", adapter);
+  assert.equal(calls, 1);
+});
+test("damaged local history is preserved rather than discarded", t => {
+  const directory = fixture(t), path = join(directory, "feedback-history.json"); writeFileSync(path, "{broken");
+  assert.throws(() => new FeedbackService(directory, "ai_bot", "0.1.0")); assert.equal(readFileSync(path, "utf8"), "{broken");
+});
+test("AI Bot's real client and local HTTP receiver preserve one UUID and create one issue", async t => {
+  const directory = fixture(t); let created = 0, received;
+  const receiver = createReceiver({ dbPath: join(directory, "queue.db"), github: { create: async payload => { created++; received = payload; return 123; }, find: async () => null }, rateSalt: "fixture-only-not-a-live-key", workerInterval: 0 });
+  const port = await freePort(); await new Promise(resolve => receiver.server.listen(port, "127.0.0.1", resolve));
+  try {
+    const service = new FeedbackService(directory, "ai_bot", "0.1.0", (url, options) => fetch("http://127.0.0.1:" + port + new URL(url).pathname, options));
+    const record = service.prepare("Local HTTP fixture password=doNotSend", "settings/app"), id = record.payload.feedbackId;
+    await service.send(id); await receiver.pump();
+    assert.equal((await service.refresh(id)).status, "submitted");
+    await service.send(id); await receiver.pump();
+    assert.equal(created, 1); assert.equal(received.product, "ai_bot"); assert.equal(received.feedbackId, id);
+    assert.doesNotMatch(JSON.stringify(received), /doNotSend/);
+  } finally { await receiver.close(); }
+});

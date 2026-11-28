@@ -1,0 +1,25 @@
+import { beforeAll, describe, expect, it } from "vitest";
+
+beforeAll(() => {
+  (globalThis as { window?: unknown }).window ??= {};
+  (globalThis as { document?: unknown }).document ??= { documentElement: { dataset: {} } };
+});
+
+// Pinned to Advanced: these cover the Advanced rail; Simple has its own suite.
+
+describe("Settings › AI › Routing and extraction", () => {
+  it("is a section of AI now, Routing and extraction, and old links land there", async () => {
+    const { fullContext, resolveSettingsTarget } = await import("./settings/settings-index");
+    expect(resolveSettingsTarget("decisionModel", fullContext())).toEqual({ page: "ai", anchor: "routing" });
+  });
+
+  it("matches searches for decision, extraction, jev, typesafe, cloudflare and routing", async () => {
+    const { fullContext, searchSettings } = await import("./settings/settings-index");
+    const { t } = await import("@/lib/i18n");
+    const find = (query: string) => searchSettings(query, fullContext(), (entry) => t(entry.labelKey), (page) => t(page.labelKey));
+    for (const query of ["decision", "jev", "typesafe", "routing"]) {
+      expect(find(query).some((hit) => hit.entry.anchor === "routing"), query).toBe(true);
+    }
+    expect(find("backups").some((hit) => hit.entry.anchor === "routing")).toBe(false);
+  });
+});

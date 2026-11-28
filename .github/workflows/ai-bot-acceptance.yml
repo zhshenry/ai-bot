@@ -1,0 +1,72 @@
+name: AI Bot Windows acceptance
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ai-bot-acceptance-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      AI_BOT_CI_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      AI_BOT_CI_BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node tooling/ci-context.mjs
+      - name: Check the workflow with pinned actionlint
+        shell: pwsh
+        run: |
+          $directory = Join-Path $env:RUNNER_TEMP ('ai-bot-actionlint-' + [guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path $directory | Out-Null
+          $archive = Join-Path $directory 'actionlint.zip'
+          curl.exe --fail --silent --show-error --location --connect-timeout 15 --max-time 90 --proto '=https' https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_windows_amd64.zip --output $archive
+          if ($LASTEXITCODE -ne 0) { throw 'actionlint download failed' }
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '6e7241b51e6817ea6a047693d8e6fed13b31819c9a0dd6c5a726e1592d22f6e9') { throw 'actionlint checksum mismatch' }
+          Expand-Archive -LiteralPath $archive -DestinationPath $directory
+          & (Join-Path $directory 'actionlint.exe') .github/workflows/ai-bot-acceptance.yml
+          if ($LASTEXITCODE -ne 0) { throw 'Workflow validation failed' }
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm i18n:check
+      - run: pnpm check:contrast
+      - run: pnpm test
+      - run: pnpm test:migration
+      - name: Build once without uploading release assets
+        run: pnpm release:build:win
+      - name: Real NSIS installation and persistence
+        shell: pwsh
+        run: |
+          $candidate = (git rev-parse HEAD).Trim()
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          node tooling/installed-acceptance.mjs --installer "release/AI-Bot-$version-setup.exe" --candidate $candidate
+          if ($LASTEXITCODE -ne 0) { throw 'Installed acceptance failed' }
+      - name: Isolated fake-model conversation and feedback UI
+        run: pnpm test:island-ui
+      - name: Bound evidence before the only artifact upload
+        if: always()
+        id: evidence
+        run: node tooling/check-evidence.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.evidence.outcome == 'success'
+        with:
+          name: ai-bot-acceptance-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .omb-scratch/verify-evidence/ai-bot-acceptance
+          retention-days: 3
+          if-no-files-found: error

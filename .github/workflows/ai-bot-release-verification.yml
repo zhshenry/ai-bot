@@ -1,0 +1,68 @@
+name: Verify AI Bot release bytes
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Exact approved AI Bot tag (vX.Y.Z)
+        required: true
+        type: string
+      channel:
+        description: Verify draft or already published assets without rebuilding
+        type: choice
+        options: [draft, published]
+        default: draft
+permissions:
+  contents: read
+jobs:
+  downloaded-installer:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    env:
+      AI_BOT_RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - name: Validate the exact tag
+        shell: pwsh
+        run: |
+          if ($env:AI_BOT_RELEASE_TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'A stable AI Bot tag is required' }
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node tooling/ci-context.mjs
+      - name: Download and verify all five assets
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AI_BOT_RELEASE_CHANNEL: ${{ inputs.channel }}
+        run: |
+          $stage = if ($env:AI_BOT_RELEASE_CHANNEL -eq 'draft') { '--verify-draft' } else { '--verify' }
+          node tooling/publish.mjs $stage --remote-only
+          if ($LASTEXITCODE -ne 0) { throw 'Release download verification failed' }
+      - name: Install those downloaded bytes without a rebuild
+        shell: pwsh
+        env:
+          AI_BOT_RELEASE_CHANNEL: ${{ inputs.channel }}
+        run: |
+          $version = $env:AI_BOT_RELEASE_TAG.Substring(1)
+          $suffix = if ($env:AI_BOT_RELEASE_CHANNEL -eq 'draft') { 'draft' } else { 'published' }
+          $installer = "release/downloads/$env:AI_BOT_RELEASE_TAG-$suffix/AI-Bot-$version-setup.exe"
+          $candidate = (git rev-parse HEAD).Trim()
+          node tooling/installed-acceptance.mjs --installer $installer --candidate $candidate
+          if ($LASTEXITCODE -ne 0) { throw 'Downloaded installer acceptance failed' }
+      - name: Bound the verification reports and screenshots
+        if: always()
+        id: evidence
+        run: node tooling/check-evidence.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.evidence.outcome == 'success'
+        with:
+          name: ai-bot-release-verification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .omb-scratch/verify-evidence/ai-bot-acceptance
+          retention-days: 3
+          if-no-files-found: error

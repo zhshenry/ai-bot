@@ -1,0 +1,71 @@
+import { EventEmitter } from "node:events";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const launch = vi.hoisted(() => ({ spawn: vi.fn() }));
+vi.mock("node:child_process", () => ({ spawn: launch.spawn }));
+vi.mock("node:fs", async (original) => ({ ...await original<typeof import("node:fs")>(), existsSync: () => true }));
+vi.mock("node:module", () => ({ createRequire: () => () => "fixture-electron" }));
+vi.mock("node:net", () => ({ createServer: () => ({
+  once() { return this; },
+  listen(_port: number, _host: string, ready: () => void) { ready(); },
+  close(done: () => void) { done(); },
+}) }));
+
+const argv = process.argv;
+const signalListeners = new Map<string, Set<(...args: any[]) => void>>();
+
+beforeEach(() => {
+  vi.resetModules();
+  launch.spawn.mockReset();
+  for (const name of ["OMB_DATA_DIR", "AI_BOT_DATA_DIR", "ONOBOT_DATA_DIR"]) vi.stubEnv(name, "");
+  launch.spawn.mockImplementation((_command: string, args: string[]) => {
+    const child = Object.assign(new EventEmitter(), { exitCode: null, signalCode: null, kill: vi.fn() });
+    if (args.some((arg) => arg.endsWith("prepare-cua-win.mjs"))) queueMicrotask(() => child.emit("exit", 0));
+    return child;
+  });
+  vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true })));
+  for (const signal of ["SIGINT", "SIGTERM"]) signalListeners.set(signal, new Set(process.listeners(signal)));
+});
+
+afterEach(() => {
+  process.argv = argv;
+  for (const [signal, before] of signalListeners) for (const listener of process.listeners(signal)) {
+    if (!before.has(listener)) process.removeListener(signal, listener);
+  }
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+describe("AI Bot startup ownership", () => {
+  it.each([
+    { args: [], web: false, dev: false },
+    { args: ["--dev"], web: false, dev: true },
+    { args: ["--web"], web: true, dev: false },
+    { args: ["--dev", "--web"], web: true, dev: true },
+  ])("starts the correct server owner for $args", async ({ args, web, dev }) => {
+    process.argv = [argv[0]!, "scripts/start-ai-bot.mjs", ...args];
+    await import("./start-ai-bot.mjs");
+    const calls = launch.spawn.mock.calls as Array<[string, string[], { env: NodeJS.ProcessEnv }]>;
+    const server = calls.filter(([, args]) => args.includes("server/dev-server.ts"));
+    const desktop = calls.filter(([command]) => command === "fixture-electron");
+    const ui = calls.filter(([, args]) => args.some((arg) => arg.replaceAll("\\", "/").endsWith("vite/bin/vite.js")));
+    expect(server).toHaveLength(web ? 1 : 0);
+    expect(desktop).toHaveLength(web ? 0 : 1);
+    expect(ui).toHaveLength(dev ? 1 : 0);
+    for (const [, , options] of calls) {
+      expect(options.env.OMB_DATA_DIR).toBe(join(homedir(), ".aibot"));
+      if (web) expect(options.env.AI_BOT_DESKTOP_SERVER).not.toBe("1");
+      else expect(options.env.AI_BOT_DESKTOP_SERVER).toBe("1");
+    }
+    if (!web) expect(fetch).not.toHaveBeenCalledWith(expect.stringContaining("/api/health"), expect.anything());
+  });
+
+  it.each(["OMB_DATA_DIR", "AI_BOT_DATA_DIR", "ONOBOT_DATA_DIR"])("honors an explicit %s for isolated or custom workspaces", async (name) => {
+    const data = join(homedir(), "custom-fixture"); vi.stubEnv(name, data);
+    process.argv = [argv[0]!, "scripts/start-ai-bot.mjs", "--web"];
+    await import("./start-ai-bot.mjs");
+    for (const [, , options] of launch.spawn.mock.calls) expect(options.env.OMB_DATA_DIR).toBe(data);
+  });
+});

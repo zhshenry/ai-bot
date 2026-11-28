@@ -1,0 +1,33 @@
+{
+  "sameFailures": true,
+  "baselineFailures": [
+    "old links lands each old page where the design says",
+    "old links opens Devices for the old local Overview with advanced=false, keeping remote overviews",
+    "old links opens Devices for the old local Overview with advanced=true, keeping remote overviews",
+    "search puts Plan & billing first for “billing”",
+    "search puts Plan & billing first for “cancel”",
+    "search puts Plan & billing first for “invoice”",
+    "search puts Plan & billing first for “refund”",
+    "search puts Plan & billing first for “subscription”",
+    "the pages lists the place's pages, then account and app pages in one fixed order",
+    "the pages shows Simple's common pages for My Cloud in a browser (owner)",
+    "the pages shows Simple's common pages for My Cloud's page in the desktop window",
+    "the pages shows Simple's common pages for This computer, with My Cloud",
+    "the pages shows Simple's common pages for local only"
+  ],
+  "currentFailures": [
+    "old links lands each old page where the design says",
+    "old links opens Devices for the old local Overview with advanced=false, keeping remote overviews",
+    "old links opens Devices for the old local Overview with advanced=true, keeping remote overviews",
+    "search puts Plan & billing first for “billing”",
+    "search puts Plan & billing first for “cancel”",
+    "search puts Plan & billing first for “invoice”",
+    "search puts Plan & billing first for “refund”",
+    "search puts Plan & billing first for “subscription”",
+    "the pages lists the place's pages, then account and app pages in one fixed order",
+    "the pages shows Simple's common pages for My Cloud in a browser (owner)",
+    "the pages shows Simple's common pages for My Cloud's page in the desktop window",
+    "the pages shows Simple's common pages for This computer, with My Cloud",
+    "the pages shows Simple's common pages for local only"
+  ]
+}

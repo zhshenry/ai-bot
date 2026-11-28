@@ -1,0 +1,38 @@
+{
+  "evidence": ".",
+  "checks": [
+    "Chinese language pack is rendered",
+    "AI shows all five functional groups",
+    "AI has no computer credential group",
+    "AI exposes Jev only for auxiliary decisions",
+    "Image URL, key and model save together",
+    "Saved speech connection returns audio through the real server",
+    "Speech sends the saved Bearer key, model and voice",
+    "Realtime URL, key and model are configured in one save",
+    "Jev tests the new connection at its selected URL with its model",
+    "Config file contains no plaintext fixture API keys",
+    "Computer connections have one home under Desktop and browser",
+    "1Password is absent from computer connections",
+    "English dark layout has no horizontal overflow",
+    "Narrow Chinese connection form stays within the viewport",
+    "Escape discards the connection draft",
+    "Isolated server restarts with the saved configuration",
+    "Saved custom speech credentials survive a server restart",
+    "Changing a speech endpoint without supplying a key is accepted",
+    "A changed speech address does not receive the old saved key"
+  ],
+  "screenshots": [
+    "ai-groups-zh-light.png",
+    "speech-edit-zh-light.png",
+    "computer-connections-zh-light.png",
+    "realtime-edit-en-dark.png",
+    "speech-edit-zh-narrow.png"
+  ],
+  "consoleErrors": [],
+  "ok": true,
+  "ownedPids": [
+    70924,
+    35100,
+    26596
+  ]
+}

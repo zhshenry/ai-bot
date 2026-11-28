@@ -1,0 +1,252 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const hook = vi.hoisted(() => ({
+  subscribe: undefined as undefined | ((listener: () => void) => () => void),
+  snapshot: undefined as undefined | (() => string | null),
+  serverSnapshot: undefined as undefined | (() => string | null),
+}));
+
+vi.mock("react", () => ({
+  useState: (initial: unknown) => [initial, () => {}],
+  useEffect: (effect: () => void) => { effect(); },
+  useSyncExternalStore: (
+    subscribe: (listener: () => void) => () => void,
+    snapshot: () => string | null,
+    serverSnapshot: () => string | null,
+  ) => {
+    Object.assign(hook, { subscribe, snapshot, serverSnapshot });
+    return snapshot();
+  },
+}));
+
+function memoryStorage() {
+  const values = new Map<string, string>();
+  return {
+    getItem: vi.fn((key: string) => values.get(key) ?? null),
+    setItem: vi.fn((key: string, value: string) => values.set(key, value)),
+    removeItem: (key: string) => values.delete(key),
+    clear: () => values.clear(),
+  };
+}
+
+let local: ReturnType<typeof memoryStorage>;
+let browser: EventTarget;
+
+function storageEvent(key: string | null, storageArea: unknown = local) {
+  browser.dispatchEvent(Object.assign(new Event("storage"), { key, storageArea }));
+}
+
+beforeEach(() => {
+  vi.resetModules();
+  local = memoryStorage();
+  browser = new EventTarget();
+  vi.stubGlobal("localStorage", local);
+  vi.stubGlobal("window", browser);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("app language preference", () => {
+  it("offers English and Simplified Chinese, and counts the server's language only when it is one of them", async () => {
+    const preference = await import("./language-preference");
+    const { offeredLocaleChoices } = await import("@/locales");
+    expect(offeredLocaleChoices.map(({ code, label }) => [code, label])).toEqual([["en", "English"], ["zh", "简体中文"]]);
+    expect(preference.useLanguageChoice()).toBeNull();
+    expect(hook.serverSnapshot!()).toBeNull();
+    expect(preference.effectiveLanguage(preference.languageChoice(), "fr")).toBe("");
+    expect(preference.effectiveLanguage(preference.languageChoice(), "zh")).toBe("zh");
+    expect(preference.effectiveLanguage(preference.languageChoice(), undefined)).toBe("");
+  });
+
+  it("saves the choice on this device without asking the server", async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    let preference = await import("./language-preference");
+    preference.setLanguageChoice("zh");
+    expect(local.getItem(preference.LANGUAGE_KEY)).toBe("zh");
+    expect(preference.effectiveLanguage(preference.useLanguageChoice(), "fr")).toBe("zh");
+    expect(fetch).not.toHaveBeenCalled();
+
+    vi.resetModules();
+    preference = await import("./language-preference");
+    expect(preference.languageChoice()).toBe("zh");
+  });
+
+  it("counts a pick of a language the app doesn't offer as no pick, saved before or made now", async () => {
+    local.setItem("omb-language", "de");
+    const preference = await import("./language-preference");
+    expect(preference.languageChoice()).toBeNull();
+    preference.setLanguageChoice("fr");
+    expect(preference.languageChoice()).toBeNull();
+    expect(local.setItem).toHaveBeenCalledTimes(1);
+  });
+
+  it("starts the pairing and sign-in pages in the saved language, not the browser's", async () => {
+    local.setItem("omb-language", "zh");
+    const preference = await import("./language-preference");
+    expect(preference.startupLocaleTag("en-US")).toBe("zh");
+    const { loadLocale, setLocale, t } = await import("./i18n");
+    expect(await loadLocale(preference.startupLocaleTag("en-US"))).toBe("zh");
+    expect(t("pair.signIn")).toBe("登录");
+    setLocale("en");
+  });
+
+  it("starts in the system's language until this device picks one: Chinese in any form is Simplified Chinese, every other system English", async () => {
+    const preference = await import("./language-preference");
+    expect(preference.startupLocaleTag("zh-CN")).toBe("zh");
+    expect(preference.startupLocaleTag("zh-Hant-TW")).toBe("zh");
+    expect(preference.startupLocaleTag("de-DE")).toBe("en");
+    expect(preference.startupLocaleTag(undefined)).toBe("en");
+    preference.setLanguageChoice("");
+    expect(preference.startupLocaleTag("de-DE")).toBe("en");
+    preference.setLanguageChoice("zh");
+    expect(preference.startupLocaleTag("de-DE")).toBe("zh");
+  });
+
+  it("keeps an explicit follow-the-system choice over the server's language", async () => {
+    const preference = await import("./language-preference");
+    preference.setLanguageChoice("");
+    expect(preference.languageChoice()).toBe("");
+    expect(preference.effectiveLanguage(preference.languageChoice(), "fr")).toBe("");
+  });
+
+  it("notifies mounted consumers and follows another window's change", async () => {
+    const preference = await import("./language-preference");
+    preference.useLanguageChoice();
+    const listener = vi.fn();
+    const unsubscribe = hook.subscribe!(listener);
+    preference.setLanguageChoice("zh");
+    expect(listener).toHaveBeenCalledOnce();
+    expect(hook.snapshot!()).toBe("zh");
+
+    local.setItem(preference.LANGUAGE_KEY, "en");
+    storageEvent(preference.LANGUAGE_KEY);
+    expect(listener).toHaveBeenCalledTimes(2);
+    expect(hook.snapshot!()).toBe("en");
+
+    storageEvent("other-key");
+    expect(listener).toHaveBeenCalledTimes(2);
+    unsubscribe();
+  });
+
+  it("keeps the choice for this session when storage is blocked", async () => {
+    local.setItem.mockImplementation(() => { throw new Error("blocked"); });
+    const preference = await import("./language-preference");
+    preference.setLanguageChoice("zh");
+    expect(preference.languageChoice()).toBe("zh");
+  });
+});
+
+// The preload and main together: one pick for every page this desktop's window shows.
+function desktopApp(saved: string | null = null) {
+  const pages = new Set<(language: string) => void>();
+  return {
+    saved: () => saved,
+    page() {
+      let cached: string | null | undefined;
+      let listener: ((language: string) => void) | undefined;
+      const hear = (language: string) => { cached = language; listener?.(language); };
+      pages.add(hear);
+      return {
+        choice: vi.fn(() => (cached === undefined ? (cached = saved) : cached)),
+        set: vi.fn(async (language: string) => {
+          cached = saved = language;
+          for (const other of pages) if (other !== hear) other(language);
+          return true;
+        }),
+        onChange: (next: (language: string) => void) => { listener = next; return () => { listener = undefined; }; },
+        shown: vi.fn(),
+      };
+    },
+  };
+}
+
+/** A page with its own storage, as each origin has: this computer's, a team's, My Cloud's. */
+async function openPage(app: ReturnType<typeof desktopApp>, stored: string | null = null) {
+  vi.resetModules();
+  local = memoryStorage();
+  if (stored !== null) local.setItem("omb-language", stored);
+  const bridge = app.page();
+  browser = Object.assign(new EventTarget(), { ogb: { desktopLanguage: bridge } });
+  vi.stubGlobal("localStorage", local);
+  vi.stubGlobal("window", browser);
+  return { preference: await import("./language-preference"), storage: local, bridge };
+}
+
+describe("app language in the desktop app", () => {
+  it("is the pick made on any page of the window, whichever place another page shows", async () => {
+    const app = desktopApp();
+    const thisComputer = await openPage(app);
+    thisComputer.preference.setLanguageChoice("en");
+    expect(thisComputer.preference.languageChoice()).toBe("en");
+    expect(app.saved()).toBe("en");
+
+    const team = await openPage(app);
+    expect(team.storage.getItem("omb-language"), "the team's page has its own storage").toBeNull();
+    expect(team.preference.languageChoice()).toBe("en");
+    expect(team.preference.effectiveLanguage(team.preference.useLanguageChoice(), "de")).toBe("en");
+
+    team.preference.setLanguageChoice("");
+    const myCloud = await openPage(app, "ja");
+    expect(myCloud.preference.languageChoice(), "System, picked on the team's page").toBe("");
+    expect(myCloud.preference.effectiveLanguage(myCloud.preference.languageChoice(), "de")).toBe("");
+  });
+
+  it("follows a pick made on another page while this one is open", async () => {
+    const app = desktopApp("zh");
+    const team = await openPage(app);
+    team.preference.useLanguageChoice();
+    const listener = vi.fn();
+    const unsubscribe = hook.subscribe!(listener);
+    expect(hook.snapshot!()).toBe("zh");
+
+    await app.page().set("en");
+    expect(listener).toHaveBeenCalledOnce();
+    expect(hook.snapshot!()).toBe("en");
+    unsubscribe();
+    await app.page().set("fr");
+    expect(listener).toHaveBeenCalledOnce();
+  });
+
+  it("keeps System as the default until a language is picked on this computer, the server's language counting only when the app offers it", async () => {
+    const page = await openPage(desktopApp());
+    expect(page.preference.languageChoice()).toBeNull();
+    expect(page.preference.effectiveLanguage(page.preference.languageChoice(), "fr")).toBe("");
+    expect(page.preference.effectiveLanguage(page.preference.languageChoice(), "zh")).toBe("zh");
+    expect(page.preference.effectiveLanguage(page.preference.languageChoice(), undefined)).toBe("");
+    expect(page.bridge.set).not.toHaveBeenCalled();
+  });
+
+  it("tells the app the language the window shows, so its menus read in that one too, never the rail's or a stale one", async () => {
+    const page = await openPage(desktopApp());
+    page.preference.usePageLanguage("", false);
+    page.preference.usePageLanguage(page.preference.effectiveLanguage(page.preference.languageChoice(), "zh"), true);
+    await vi.waitFor(() => expect(page.bridge.shown).toHaveBeenCalledOnce());
+    expect(page.bridge.shown).toHaveBeenCalledWith("zh");
+    page.preference.usePageLanguage("xx-unknown", true);
+    await vi.waitFor(() => expect(page.bridge.shown).toHaveBeenLastCalledWith("en"));
+    expect(page.bridge.set, "showing a language is not a pick").not.toHaveBeenCalled();
+  });
+
+  it("carries a pick saved in a page's own storage into the app once", async () => {
+    const app = desktopApp();
+    const thisComputer = await openPage(app, "zh");
+    expect(thisComputer.preference.languageChoice()).toBe("zh");
+    expect(thisComputer.preference.languageChoice()).toBe("zh");
+    expect(thisComputer.bridge.set).toHaveBeenCalledOnce();
+    expect(app.saved()).toBe("zh");
+    expect((await openPage(app)).preference.languageChoice()).toBe("zh");
+    const stale = await openPage(app, "fr");
+    expect(stale.preference.languageChoice(), "the app's pick outranks a page's older one").toBe("zh");
+    expect(stale.bridge.set).not.toHaveBeenCalled();
+  });
+
+  it("carries nothing into the app when a page's own storage holds a language the app doesn't offer", async () => {
+    const page = await openPage(desktopApp(), "fr");
+    expect(page.preference.languageChoice()).toBeNull();
+    expect(page.bridge.set).not.toHaveBeenCalled();
+    expect(page.preference.startupLocaleTag("zh-CN")).toBe("zh");
+  });
+});

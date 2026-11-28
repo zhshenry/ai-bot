@@ -1,0 +1,8 @@
+[Unit]
+Description=Renew ONOSAN feedback IP certificate
+After=network-online.target nginx.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/onosan-feedback-certbot/bin/certbot renew --quiet --config-dir /etc/onosan-feedback/acme --work-dir /var/lib/onosan-feedback-acme/work --logs-dir /var/log/onosan-feedback-acme --deploy-hook "/usr/sbin/nginx -t && /bin/systemctl reload nginx"

@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Bot · 72 个社区模板逐项分析</title><style>
+:root{color-scheme:light;--ink:#192338;--muted:#647084;--line:#dce3ed;--paper:#fff;--bg:#f5f7fa;--acc:#2159b0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}main{max-width:1120px;margin:auto;padding:42px 28px 64px}h1{font-size:30px;line-height:1.4;margin:8px 0 14px;letter-spacing:-.5px}h2{font-size:18px;line-height:1.55;margin:0}h2 span{font-size:13px;font-weight:400;color:var(--muted);display:block}.eyebrow{font-size:12px;letter-spacing:.08em;color:var(--acc);font-weight:700}p{margin:9px 0}a{color:var(--acc);text-underline-offset:3px;overflow-wrap:anywhere}a:hover{color:#123b78}code{font:12px/1.5 ui-monospace,Consolas,monospace;color:var(--muted);overflow-wrap:anywhere}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #84b4ff;outline-offset:3px}header .sub{color:var(--muted);margin-bottom:22px}.lead{background:#eaf1fb;border-left:3px solid var(--acc);padding:16px 20px;border-radius:0 10px 10px 0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}.stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 18px}.stat strong{display:block;font-size:28px;line-height:1.4}.stat span{color:var(--muted);font-size:13px}.method{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:20px 0}.method h2{font-size:17px;margin-bottom:6px}.method ul{padding-left:21px;margin:8px 0}.toolbar{background:var(--bg);position:sticky;top:0;z-index:2;padding:16px 0 12px;border-bottom:1px solid var(--line);margin-bottom:20px}.search{display:flex;gap:8px;max-width:620px}.search input{min-width:0;flex:1;border:1px solid #b9c5d5;border-radius:8px;background:var(--paper);padding:9px 12px;color:var(--ink)}.search button{border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:7px 12px}.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.filters button{border:1px solid var(--line);background:var(--paper);border-radius:24px;padding:6px 13px;font-size:13px;color:var(--ink)}.filters button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}.filters button:hover{border-color:var(--acc)}#result-count{font-size:13px;color:var(--muted);margin-top:9px}article{scroll-margin-top:190px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin-bottom:14px;break-inside:avoid}.card-top{display:flex;align-items:flex-start;gap:14px}.number{color:#8b96a7;font:15px/1.7 ui-monospace,Consolas,monospace;padding-top:3px}.identity{min-width:0;flex:1}.badge{white-space:nowrap;border-radius:5px;padding:3px 9px;font-size:12px;font-weight:600}.A{background:#e7f3ec;color:#22613c}.B{background:#eaf0fb;color:#285b9f}.C{background:#fff2d9;color:#8d6011}.D{background:#f0f1f3;color:#59616c}.meta{color:var(--muted);font-size:12px;margin:10px 0 13px}.skill-links{font-size:13px}b{font-weight:600;margin-right:7px}details{margin-top:13px;border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer;color:var(--acc);font-size:13px}dl{margin:12px 0 0}dt{font-weight:600;font-size:13px;margin-top:12px}dd{margin:3px 0;color:#455167;font-size:14px}footer{color:var(--muted);font-size:12px;margin-top:30px}#no-results{padding:40px 24px;text-align:center;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:12px}[hidden]{display:none!important}
+@media(max-width:600px){main{padding:24px 14px 40px}h1{font-size:24px}.stats{grid-template-columns:repeat(2,1fr);gap:8px}.stat{padding:12px 14px}article{padding:17px 16px}.card-top{gap:9px;flex-wrap:wrap}.identity{flex-basis:70%}.badge{margin-left:26px}.toolbar{position:static}.lead,.method{padding:14px 16px}article{scroll-margin-top:20px}}
+@media print{body{background:#fff;font-size:11pt}main{max-width:none;padding:0}.toolbar{display:none}article[hidden]{display:block!important}details>*{display:block!important}details summary{display:none}.stats{gap:6px}a{color:inherit}article{border-radius:0}footer{font-size:9pt}}
+</style></head><body><main>
+<header><div class="eyebrow">ONOBOT / COMMUNITY TEMPLATE REVIEW</div><h1>72 个社区模板，逐项核对</h1><p class="sub">核对日期：2026 年 11 月 27 日（Asia/Shanghai） · 上游快照 <code>39aa6538882af63c85448447ef29ef9657d406f9</code></p></header>
+<div class="lead"><b>先看结论</b> 72 个条目里只有 18 个多 Bot 团队，另外 54 个是单 Bot 配置。建议 14 个优先适配、19 个按需专项使用、21 个仅提炼合并、18 个不收录。四类都属于收录建议；没有把模板导入、账号接通或任务跑通视为已完成。</div>
+<div class="stats"><div class="stat"><strong>14</strong><span>优先适配</span></div><div class="stat"><strong>19</strong><span>按需专项</span></div><div class="stat"><strong>21</strong><span>提炼合并</span></div><div class="stat"><strong>18</strong><span>不建议收录</span></div></div>
+<div class="method"><h2>当前执行进度</h2><p>已移除模板弹窗右上角「社区仓库」外链，并从 AI Bot 社区目录、详情加载与总 Bot 推荐中累计下线 56 个条目。本轮按用户批注再下线 12 个：投资数据专员（team-7）、企业数据研发部门（team-10）、通用助手与三份工具（mausbot-10）、SEO 团队衍生包（seo-growth-2）、董事长与协作手册（team-4）、未命名工具集合（1）、企业营销部门（marketing）、闲鱼音频业务客服（maus）、通用协调规则（mausbot-9）、日常管家（quan-gia）、阿奇与桌面工具集合（team）、中文设置与自检助手（team-11）。原 72 个条目的快照中保留其余 16 个：优先适配类 6 个、提炼合并类 10 个，专项类全部下线。用户指定保留数据分析与决策团队（team-15）、办公文档助手（team-14）和可编辑图表设计（diagram-architect）；odyeeey 按用户选择仅保留现有能力可完成的部分，飞书桥接待接入。内置角色、组织模板和已有机器人保留；本报告继续展示全部 72 项原始分析依据；当前 16 套已改为随项目提供的 AI Bot 适配版，共 28 个角色，列表、预览、导入与总 BOT 推荐读取同一份本地定义。详见 <a href="ai-bot-template-adaptation.md">适配记录</a>。</p></div>
+<div class="method"><h2>判断依据与共同缺口</h2><ul>
+<li>逐项核对固定提交下的目录、72 份 README、72 份兼容包、64 份 Bot/团队原始正文，以及 131 份技能入口的用途与依赖。<a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/catalog.json" target="_blank" rel="noreferrer">查看目录快照</a>。</li>
+<li>将完整快照交给当前 AI Bot 的模板读取器离线解析，72 / 72 通过。这里验证了文件可读取与格式兼容，没有执行安装、接入账号或运行任何业务任务；原始头像也按真实文件参与了读取。</li>
+<li>131 个技能目录实际只有 <code>SKILL.md</code>，没有附带脚本、参考资料或运行程序。文本里提到的本机原版、录制器和参考文档，不能假定随模板可用。</li>
+<li>AI Bot 的模板添加流程创建新记录，技能默认关闭、例行任务默认暂停；账号连接、模型和授权仍需用户自己的实际配置。品牌名或工具名不等于已经获得对应服务。</li>
+<li>当前是持续主聊天与固定协作通道。要求每项任务另开线程、指定旧工具或把主控设为无法核验成果的模板，需要重写。</li>
+<li>已下线的 Postiz、Higgsfield、Whop 不能因模板重新启用；旧 Composio 接入、全局高级模式和聊天备用模型说明也不应照搬。</li>
+<li>模板元数据中 11 个条目写 MIT，61 个写 Unspecified。正式收录时应核对各模板与第三方技能的来源、许可字段；不能仅凭条目位于同一仓库判断其内容来源。</li>
+<li>本报告做静态适配分析，未实际调用第三方账号、收费服务或真实业务环境；各平台能力按模板声明记录，未替用户执行模板内指令。</li>
+</ul><p><b>首批建议从这四项开始：</b><a href="#template-2">软件工程团队</a>、<a href="#template-58">办公文档助手</a>、<a href="#template-59">数据分析与决策团队</a>、<a href="#template-18">可编辑图表设计</a>。其余保留的优先项为 AI Agent 学习导师和 AI 资讯日报，可按实际需求配置。</p></div>
+<div class="toolbar"><div class="search"><input id="search" type="search" aria-label="搜索模板名称、用途、依赖或技能" placeholder="搜索名称、用途、依赖或技能" autocomplete="off"><button type="button" id="clear" hidden>清空</button></div><div class="filters" role="group" aria-label="按收录建议筛选"><button type="button" data-filter="all" aria-pressed="true">全部 72</button><button type="button" data-filter="A" aria-pressed="false">优先适配 14</button><button type="button" data-filter="B" aria-pressed="false">按需专项 19</button><button type="button" data-filter="C" aria-pressed="false">提炼合并 21</button><button type="button" data-filter="D" aria-pressed="false">不建议收录 18</button></div><div id="result-count" role="status" aria-live="polite">显示 72 / 72 个条目</div></div>
+<section id="templates" aria-label="72 个模板逐项分析"><article id="template-1" data-grade="A" data-search="seo growth team seo-growth 搜索增长团队 把关键词、抓取与搜索表现证据整理成技术修复、内容选题和优先级路线图。 可以先用用户提供的 csv、站点资料和浏览工具；search console、analytics、sheets 接入需另配，目录与正文的可选依赖也不完全一致。 四个职责和三个操作手册较完整，能用本地资料完成核心分析；不是自动接通 google 的成品功能。 保留策略、研究、技术审查和编辑分工；把外部表格改为可选，输出本地路线图，例行复盘默认暂停。 用这份搜索导出表，找三个有证据的增长机会并排定验证顺序。 keyword-opportunity-map technical-seo-triage content-brief">
+  <div class="card-top"><span class="number">01</span><div class="identity"><h2>搜索增长团队 <span>SEO Growth Team</span></h2><code>seo-growth</code></div><span class="badge A">优先适配</span></div>
+  <p class="meta">4 个 Bot · 3 份技能说明 · 1 项暂停计划 · 格式读取通过 · 模板许可字段：MIT</p>
+  <p><b>用途</b> 把关键词、抓取与搜索表现证据整理成技术修复、内容选题和优先级路线图。</p><p><b>判断</b> 四个职责和三个操作手册较完整，能用本地资料完成核心分析；不是自动接通 Google 的成品功能。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>可以先用用户提供的 CSV、站点资料和浏览工具；Search Console、Analytics、Sheets 接入需另配，目录与正文的可选依赖也不完全一致。</dd>
+   <dt>建议改造</dt><dd>保留策略、研究、技术审查和编辑分工；把外部表格改为可选，输出本地路线图，例行复盘默认暂停。</dd>
+   <dt>建议使用方式</dt><dd>用这份搜索导出表，找三个有证据的增长机会并排定验证顺序。</dd>
+   <dt>目录声明的应用</dt><dd>Google Search Console、Google Analytics、Google Sheets</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/seo-growth/skills/keyword-opportunity-map/SKILL.md" target="_blank" rel="noreferrer">keyword-opportunity-map</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/seo-growth/skills/technical-seo-triage/SKILL.md" target="_blank" rel="noreferrer">technical-seo-triage</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/seo-growth/skills/content-brief/SKILL.md" target="_blank" rel="noreferrer">content-brief</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/seo-growth.md" target="_blank" rel="noreferrer">完整工作蓝本</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/seo-growth/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/seo-growth.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-2" data-grade="A" data-search="engineering team engineering 软件工程团队 由技术负责人、后端、前端、测试四个角色推进需求、实现、审查与发版判断。 需要获授权的代码目录、实际运行的 cli 和测试环境；github 为可选连接。 职责、验收和回滚边界清楚，与 ai-bot 的本地开发及协作能力相符，适合作为首批团队蓝本。 映射到现有固定协作通道；按任务选择成员，不自动创建额外会话；交付必须附真实验证结果。 修复这个仓库的问题，分别给出实现、独立审查和测试证据。 architecture-decision implementation-plan release-readiness">
+  <div class="card-top"><span class="number">02</span><div class="identity"><h2>软件工程团队 <span>Engineering Team</span></h2><code>engineering</code></div><span class="badge A">优先适配</span></div>
+  <p class="meta">4 个 Bot · 3 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：MIT</p>
+  <p><b>用途</b> 由技术负责人、后端、前端、测试四个角色推进需求、实现、审查与发版判断。</p><p><b>判断</b> 职责、验收和回滚边界清楚，与 AI Bot 的本地开发及协作能力相符，适合作为首批团队蓝本。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要获授权的代码目录、实际运行的 CLI 和测试环境；GitHub 为可选连接。</dd>
+   <dt>建议改造</dt><dd>映射到现有固定协作通道；按任务选择成员，不自动创建额外会话；交付必须附真实验证结果。</dd>
+   <dt>建议使用方式</dt><dd>修复这个仓库的问题，分别给出实现、独立审查和测试证据。</dd>
+   <dt>目录声明的应用</dt><dd>GitHub</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/engineering/skills/architecture-decision/SKILL.md" target="_blank" rel="noreferrer">architecture-decision</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/engineering/skills/implementation-plan/SKILL.md" target="_blank" rel="noreferrer">implementation-plan</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/engineering/skills/release-readiness/SKILL.md" target="_blank" rel="noreferrer">release-readiness</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/engineering.md" target="_blank" rel="noreferrer">完整工作蓝本</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/engineering/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/engineering.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-3" data-grade="B" data-search="100x marketing team 100x-marketing 营销实验团队 组织定位、创意、分发和实验复盘，形成一次营销活动的继续、调整或停止建议。 需要真实产品资料、受众和结果数据；sheets、slack 等账号接入需单独配置。 四角色有实际分工，但属于营销专项，与现有写作、创意、分析角色有重合，不必默认全员加入。 按需添加为活动团队；先支持文件输入与方案输出，发送、投放和发布逐次授权。 根据这些真实活动数据，复盘这轮实验并提出下一轮方案。 positioning-brief campaign-sprint experiment-review">
+  <div class="card-top"><span class="number">03</span><div class="identity"><h2>营销实验团队 <span>100x Marketing Team</span></h2><code>100x-marketing</code></div><span class="badge B">按需专项</span></div>
+  <p class="meta">4 个 Bot · 3 份技能说明 · 1 项暂停计划 · 格式读取通过 · 模板许可字段：MIT</p>
+  <p><b>用途</b> 组织定位、创意、分发和实验复盘，形成一次营销活动的继续、调整或停止建议。</p><p><b>判断</b> 四角色有实际分工，但属于营销专项，与现有写作、创意、分析角色有重合，不必默认全员加入。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要真实产品资料、受众和结果数据；Sheets、Slack 等账号接入需单独配置。</dd>
+   <dt>建议改造</dt><dd>按需添加为活动团队；先支持文件输入与方案输出，发送、投放和发布逐次授权。</dd>
+   <dt>建议使用方式</dt><dd>根据这些真实活动数据，复盘这轮实验并提出下一轮方案。</dd>
+   <dt>目录声明的应用</dt><dd>Google Analytics、Google Sheets、Slack</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/100x-marketing/skills/positioning-brief/SKILL.md" target="_blank" rel="noreferrer">positioning-brief</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/100x-marketing/skills/campaign-sprint/SKILL.md" target="_blank" rel="noreferrer">campaign-sprint</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/100x-marketing/skills/experiment-review/SKILL.md" target="_blank" rel="noreferrer">experiment-review</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/100x-marketing.md" target="_blank" rel="noreferrer">完整工作蓝本</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/100x-marketing/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/100x-marketing.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-4" data-grade="B" data-search="reddit lead miner reddit-lead-miner reddit 线索研究 在指定公开社区内筛选有需求的讨论，附出处和匹配理由，起草有上下文的回应。 需要可访问的 reddit 来源、用户定义的目标客户条件及搜索范围；直接账号操作需实际连接。 线索研究和草稿边界明确，但不是 ai-bot 的通用必备能力；不能把公开网页读取与发帖授权混为一谈。 保留来源、去重、时效和人工发送确认；sheets 可替换成本地表格，扫描计划默认暂停。 只查指定社区最近一周的需求讨论，列出证据，不发帖。 lead-qualification safe-outreach">
+  <div class="card-top"><span class="number">04</span><div class="identity"><h2>Reddit 线索研究 <span>Reddit Lead Miner</span></h2><code>reddit-lead-miner</code></div><span class="badge B">按需专项</span></div>
+  <p class="meta">2 个 Bot · 2 份技能说明 · 1 项暂停计划 · 格式读取通过 · 模板许可字段：MIT</p>
+  <p><b>用途</b> 在指定公开社区内筛选有需求的讨论，附出处和匹配理由，起草有上下文的回应。</p><p><b>判断</b> 线索研究和草稿边界明确，但不是 AI Bot 的通用必备能力；不能把公开网页读取与发帖授权混为一谈。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要可访问的 Reddit 来源、用户定义的目标客户条件及搜索范围；直接账号操作需实际连接。</dd>
+   <dt>建议改造</dt><dd>保留来源、去重、时效和人工发送确认；Sheets 可替换成本地表格，扫描计划默认暂停。</dd>
+   <dt>建议使用方式</dt><dd>只查指定社区最近一周的需求讨论，列出证据，不发帖。</dd>
+   <dt>目录声明的应用</dt><dd>Reddit、Google Sheets</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/reddit-lead-miner/skills/lead-qualification/SKILL.md" target="_blank" rel="noreferrer">lead-qualification</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/reddit-lead-miner/skills/safe-outreach/SKILL.md" target="_blank" rel="noreferrer">safe-outreach</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/reddit-lead-miner.md" target="_blank" rel="noreferrer">完整工作蓝本</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/reddit-lead-miner/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/reddit-lead-miner.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-5" data-grade="A" data-search="competitor watch competitor-watch 竞品变化观察 比较指定竞品公开页面，记录有意义的前后变化，给出影响和是否响应的建议。 需要浏览或网页读取能力、明确的竞品清单和可保留的历史快照；sheets 仅是可选记录介质。 目标具体、依赖较轻，能复用现有研究与例行任务能力，适合收录为通用工作流。 用本地记录保存日期和证据；无历史快照时只建立基线，不能编造变化；计划由用户启用。 对比这些竞品的定价和产品页面，只报告有证据的重要变化。 change-detection decision-brief">
+  <div class="card-top"><span class="number">05</span><div class="identity"><h2>竞品变化观察 <span>Competitor Watch</span></h2><code>competitor-watch</code></div><span class="badge A">优先适配</span></div>
+  <p class="meta">2 个 Bot · 2 份技能说明 · 1 项暂停计划 · 格式读取通过 · 模板许可字段：MIT</p>
+  <p><b>用途</b> 比较指定竞品公开页面，记录有意义的前后变化，给出影响和是否响应的建议。</p><p><b>判断</b> 目标具体、依赖较轻，能复用现有研究与例行任务能力，适合收录为通用工作流。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要浏览或网页读取能力、明确的竞品清单和可保留的历史快照；Sheets 仅是可选记录介质。</dd>
+   <dt>建议改造</dt><dd>用本地记录保存日期和证据；无历史快照时只建立基线，不能编造变化；计划由用户启用。</dd>
+   <dt>建议使用方式</dt><dd>对比这些竞品的定价和产品页面，只报告有证据的重要变化。</dd>
+   <dt>目录声明的应用</dt><dd>Google Sheets</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/competitor-watch/skills/change-detection/SKILL.md" target="_blank" rel="noreferrer">change-detection</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/competitor-watch/skills/decision-brief/SKILL.md" target="_blank" rel="noreferrer">decision-brief</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/competitor-watch.md" target="_blank" rel="noreferrer">完整工作蓝本</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/competitor-watch/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/competitor-watch.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-6" data-grade="B" data-search="inbox follow-up inbox-follow-up 邮件跟进 寻找确实轮到我方回复的邮件，结合原对话起草跟进内容。 原包要求 gmail，hubspot 可选；ai-bot 需映射到已配置的 imap/smtp 邮箱，crm 另接或用用户提供的导出。 筛选规则有价值，但属于邮件助手的扩展场景，无需默认新增销售团队。 保留排除退订、已结束和重复对话的规则；先出草稿队列，发送仍须明确指示。 从我授权的邮箱中找出需要我跟进的来信，先给草稿。 follow-up-triage specific-follow-up">
+  <div class="card-top"><span class="number">06</span><div class="identity"><h2>邮件跟进 <span>Inbox Follow-up</span></h2><code>inbox-follow-up</code></div><span class="badge B">按需专项</span></div>
+  <p class="meta">2 个 Bot · 2 份技能说明 · 1 项暂停计划 · 格式读取通过 · 模板许可字段：MIT</p>
+  <p><b>用途</b> 寻找确实轮到我方回复的邮件，结合原对话起草跟进内容。</p><p><b>判断</b> 筛选规则有价值，但属于邮件助手的扩展场景，无需默认新增销售团队。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>原包要求 Gmail，HubSpot 可选；AI Bot 需映射到已配置的 IMAP/SMTP 邮箱，CRM 另接或用用户提供的导出。</dd>
+   <dt>建议改造</dt><dd>保留排除退订、已结束和重复对话的规则；先出草稿队列，发送仍须明确指示。</dd>
+   <dt>建议使用方式</dt><dd>从我授权的邮箱中找出需要我跟进的来信，先给草稿。</dd>
+   <dt>目录声明的应用</dt><dd>Gmail、HubSpot</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/inbox-follow-up/skills/follow-up-triage/SKILL.md" target="_blank" rel="noreferrer">follow-up-triage</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/inbox-follow-up/skills/specific-follow-up/SKILL.md" target="_blank" rel="noreferrer">specific-follow-up</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/inbox-follow-up.md" target="_blank" rel="noreferrer">完整工作蓝本</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/inbox-follow-up/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/inbox-follow-up.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-7" data-grade="B" data-search="japan life admin japan-life-admin 日本生活事务 根据公共来源做地区天气、通勤提醒和当地生活规则查询。 需用户地区、当前官方资料；部分图书馆查询还需 calil 凭据。 地区场景完整，适合确有日本生活需求时使用，不适合作为所有用户的默认团队。 地区、时区和任务范围由用户设置；规则查询保留来源与时间，不自动办理事务。 给我指定城市明天的天气与生活办事提醒，附官方出处。 japan-weather-safety-brief japan-life-admin-errands">
+  <div class="card-top"><span class="number">07</span><div class="identity"><h2>日本生活事务 <span>Japan Life Admin</span></h2><code>japan-life-admin</code></div><span class="badge B">按需专项</span></div>
+  <p class="meta">2 个 Bot · 2 份技能说明 · 1 项暂停计划 · 格式读取通过 · 模板许可字段：MIT</p>
+  <p><b>用途</b> 根据公共来源做地区天气、通勤提醒和当地生活规则查询。</p><p><b>判断</b> 地区场景完整，适合确有日本生活需求时使用，不适合作为所有用户的默认团队。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需用户地区、当前官方资料；部分图书馆查询还需 Calil 凭据。</dd>
+   <dt>建议改造</dt><dd>地区、时区和任务范围由用户设置；规则查询保留来源与时间，不自动办理事务。</dd>
+   <dt>建议使用方式</dt><dd>给我指定城市明天的天气与生活办事提醒，附官方出处。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/japan-life-admin/skills/japan-weather-safety-brief/SKILL.md" target="_blank" rel="noreferrer">japan-weather-safety-brief</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/japan-life-admin/skills/japan-life-admin-errands/SKILL.md" target="_blank" rel="noreferrer">japan-life-admin-errands</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/japan-life-admin.md" target="_blank" rel="noreferrer">完整工作蓝本</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/japan-life-admin/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/japan-life-admin.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-8" data-grade="B" data-search="taiwan life admin taiwan-life-admin 台湾生活事务 组合天气、公共自行车、垃圾收运、日历及发票号码查询。 需地区、站点和当前公共数据；部分数据门户可能需要用户自己的密钥。 与日本版本同属地区专项；目录没有连接要求，不代表所有资料都能稳定获取。 按用户地区启用必要项目，缺失数据明确标出，保留来源和检索时间。 整理我所在地区的通勤与收运提醒，查不到的项目请标出。 taiwan-morning-commute-brief taiwan-admin-and-invoice-check">
+  <div class="card-top"><span class="number">08</span><div class="identity"><h2>台湾生活事务 <span>Taiwan Life Admin</span></h2><code>taiwan-life-admin</code></div><span class="badge B">按需专项</span></div>
+  <p class="meta">2 个 Bot · 2 份技能说明 · 1 项暂停计划 · 格式读取通过 · 模板许可字段：MIT</p>
+  <p><b>用途</b> 组合天气、公共自行车、垃圾收运、日历及发票号码查询。</p><p><b>判断</b> 与日本版本同属地区专项；目录没有连接要求，不代表所有资料都能稳定获取。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需地区、站点和当前公共数据；部分数据门户可能需要用户自己的密钥。</dd>
+   <dt>建议改造</dt><dd>按用户地区启用必要项目，缺失数据明确标出，保留来源和检索时间。</dd>
+   <dt>建议使用方式</dt><dd>整理我所在地区的通勤与收运提醒，查不到的项目请标出。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/taiwan-life-admin/skills/taiwan-morning-commute-brief/SKILL.md" target="_blank" rel="noreferrer">taiwan-morning-commute-brief</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/taiwan-life-admin/skills/taiwan-admin-and-invoice-check/SKILL.md" target="_blank" rel="noreferrer">taiwan-admin-and-invoice-check</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/taiwan-life-admin.md" target="_blank" rel="noreferrer">完整工作蓝本</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/taiwan-life-admin/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/taiwan-life-admin.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-9" data-grade="C" data-search="1 1 未命名工具集合 单个未定义职责的 bot，附带桌面操作、磁盘清理、azure、视频和网页工具等九份技能说明。 依赖多个外部 cli、azure 资源、python/node 及缺失的参考资料；技能目录没有随包提供配套文件。 不是一个成形的角色模板，能力范围跨度大，不能按名字一键启用全部。 拆出确实需要的独立技能，逐一补依赖、许可和验证；不把整包作为通用角色上架。 只提取磁盘用量只读分析流程，列清工具条件。 agent-desktop caveman deploy-model disk-cleanup microsoft-foundry remotion-best-practices scrapling-official software-factory web-artifacts-builder">
+  <div class="card-top"><span class="number">09</span><div class="identity"><h2>未命名工具集合 <span>1</span></h2><code>1</code></div><span class="badge C">提炼合并</span></div>
+  <p class="meta">1 个 Bot · 9 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 单个未定义职责的 Bot，附带桌面操作、磁盘清理、Azure、视频和网页工具等九份技能说明。</p><p><b>判断</b> 不是一个成形的角色模板，能力范围跨度大，不能按名字一键启用全部。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>依赖多个外部 CLI、Azure 资源、Python/Node 及缺失的参考资料；技能目录没有随包提供配套文件。</dd>
+   <dt>建议改造</dt><dd>拆出确实需要的独立技能，逐一补依赖、许可和验证；不把整包作为通用角色上架。</dd>
+   <dt>建议使用方式</dt><dd>只提取磁盘用量只读分析流程，列清工具条件。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/1/skills/agent-desktop/SKILL.md" target="_blank" rel="noreferrer">agent-desktop</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/1/skills/caveman/SKILL.md" target="_blank" rel="noreferrer">caveman</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/1/skills/deploy-model/SKILL.md" target="_blank" rel="noreferrer">deploy-model</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/1/skills/disk-cleanup/SKILL.md" target="_blank" rel="noreferrer">disk-cleanup</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/1/skills/microsoft-foundry/SKILL.md" target="_blank" rel="noreferrer">microsoft-foundry</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/1/skills/remotion-best-practices/SKILL.md" target="_blank" rel="noreferrer">remotion-best-practices</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/1/skills/scrapling-official/SKILL.md" target="_blank" rel="noreferrer">scrapling-official</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/1/skills/software-factory/SKILL.md" target="_blank" rel="noreferrer">software-factory</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/1/skills/web-artifacts-builder/SKILL.md" target="_blank" rel="noreferrer">web-artifacts-builder</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/1/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/1/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/1.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-10" data-grade="B" data-search="ai media studio ai-media-studio 图像与视频生成工作室 通过指定的 muapi 工具，根据创意简报生成并检查图像或短视频。 必须配置 muapi mcp、用户密钥、可用模型和账户额度；这些并非 ai-bot 自带。 流程清楚且有付费前确认规则，但厂商绑定明显，只适合选用该服务的人。 连接检测和费用确认前置；统一安全凭据入口；不要把此模板说成所有图像供应商的通用实现。 确认可用工具后，先给出一张图的方案和预计花费，再等我决定。 image-generation video-generation">
+  <div class="card-top"><span class="number">10</span><div class="identity"><h2>图像与视频生成工作室 <span>AI Media Studio</span></h2><code>ai-media-studio</code></div><span class="badge B">按需专项</span></div>
+  <p class="meta">1 个 Bot · 2 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：MIT</p>
+  <p><b>用途</b> 通过指定的 MuAPI 工具，根据创意简报生成并检查图像或短视频。</p><p><b>判断</b> 流程清楚且有付费前确认规则，但厂商绑定明显，只适合选用该服务的人。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>必须配置 MuAPI MCP、用户密钥、可用模型和账户额度；这些并非 AI Bot 自带。</dd>
+   <dt>建议改造</dt><dd>连接检测和费用确认前置；统一安全凭据入口；不要把此模板说成所有图像供应商的通用实现。</dd>
+   <dt>建议使用方式</dt><dd>确认可用工具后，先给出一张图的方案和预计花费，再等我决定。</dd>
+   <dt>目录声明的应用</dt><dd>MuAPI</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/ai-media-studio/skills/image-generation/SKILL.md" target="_blank" rel="noreferrer">image-generation</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/ai-media-studio/skills/video-generation/SKILL.md" target="_blank" rel="noreferrer">video-generation</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/ai-media-studio/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/ai-media-studio/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/ai-media-studio.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-11" data-grade="A" data-search="atlas atlas ai agent 学习导师 摸底现有技能，制定以项目验收为导向的学习路线，并做周目标与复盘。 主要依赖模型和用户提供的学习背景；查证技术资料需要网页工具，周计划需例行任务。 目标与边界完整，中文内容可以利用；这是 ai agent 导师，和之前移除的旅行规划 atlas 是不同条目。 随应用语言沟通，周计划经确认后启用；不替用户完成全部练习，不自动对外求职或联系。 根据我的前端经验，制定一个可验证的 agent 项目学习计划。">
+  <div class="card-top"><span class="number">11</span><div class="identity"><h2>AI Agent 学习导师 <span>Atlas</span></h2><code>atlas</code></div><span class="badge A">优先适配</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 2 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 摸底现有技能，制定以项目验收为导向的学习路线，并做周目标与复盘。</p><p><b>判断</b> 目标与边界完整，中文内容可以利用；这是 AI Agent 导师，和之前移除的旅行规划 Atlas 是不同条目。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>主要依赖模型和用户提供的学习背景；查证技术资料需要网页工具，周计划需例行任务。</dd>
+   <dt>建议改造</dt><dd>随应用语言沟通，周计划经确认后启用；不替用户完成全部练习，不自动对外求职或联系。</dd>
+   <dt>建议使用方式</dt><dd>根据我的前端经验，制定一个可验证的 Agent 项目学习计划。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/atlas/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/atlas/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/atlas.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-12" data-grade="B" data-search="base - dev base-dev basefy 商品文案 把产品标题和简要资料整理为面向 basefy 的多字段商品广告草稿。 需要真实产品事实、价格和渠道字段；模板默认巴西葡语，并未提供 basefy 发布连接。 有完整的文案方法，但市场、语言和平台很专门，不能当作通用开发助手。 默认只生成草稿；将缺失事实保留为待填写；按实际渠道重写字段和语言。 把这些已确认的产品资料整理成商品页文案，未知字段留空。">
+  <div class="card-top"><span class="number">12</span><div class="identity"><h2>Basefy 商品文案 <span>BASE - DEV</span></h2><code>base-dev</code></div><span class="badge B">按需专项</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 把产品标题和简要资料整理为面向 Basefy 的多字段商品广告草稿。</p><p><b>判断</b> 有完整的文案方法，但市场、语言和平台很专门，不能当作通用开发助手。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要真实产品事实、价格和渠道字段；模板默认巴西葡语，并未提供 Basefy 发布连接。</dd>
+   <dt>建议改造</dt><dd>默认只生成草稿；将缺失事实保留为待填写；按实际渠道重写字段和语言。</dd>
+   <dt>建议使用方式</dt><dd>把这些已确认的产品资料整理成商品页文案，未知字段留空。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/base-dev/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/base-dev/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/base-dev.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-13" data-grade="C" data-search="big4 consultant for bots big4-consultant-for-bots 团队质量顾问 审核 bot 团队的任务交付、证据和工作流程，提出改进。 原文依赖特定客户、旧委托日期、指定文件夹和证据包。 独立核验和质量审查方法可用，原始委托上下文不可迁入新用户环境。 仅提炼为通用团队审查清单；移除客户、人名、旧文件位置及自动结束后删除自身的设定。 根据这些执行记录，核对团队交付中哪些结论有真实证据。">
+  <div class="card-top"><span class="number">13</span><div class="identity"><h2>团队质量顾问 <span>Big4 Consultant for Bots</span></h2><code>big4-consultant-for-bots</code></div><span class="badge C">提炼合并</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 审核 Bot 团队的任务交付、证据和工作流程，提出改进。</p><p><b>判断</b> 独立核验和质量审查方法可用，原始委托上下文不可迁入新用户环境。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>原文依赖特定客户、旧委托日期、指定文件夹和证据包。</dd>
+   <dt>建议改造</dt><dd>仅提炼为通用团队审查清单；移除客户、人名、旧文件位置及自动结束后删除自身的设定。</dd>
+   <dt>建议使用方式</dt><dd>根据这些执行记录，核对团队交付中哪些结论有真实证据。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/big4-consultant-for-bots/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/big4-consultant-for-bots/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/big4-consultant-for-bots.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-14" data-grade="C" data-search="ceo ceo 个人幕僚长 协调长期目标和每日重点，把模糊工作拆成可开始的小步骤。 以用户的真实目标、期限和可用时间为输入；需要什么外部能力再按任务配置。 有实用规划原则，但与现有主 bot、ops 和多个幕僚长模板高度重合。 把每日三重点与小步启动方法并入现有助手，不再新增一个同职责主控；语言随应用。 把这周的目标拆成今天能做的三件事。">
+  <div class="card-top"><span class="number">14</span><div class="identity"><h2>个人幕僚长 <span>Ceo</span></h2><code>ceo</code></div><span class="badge C">提炼合并</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 协调长期目标和每日重点，把模糊工作拆成可开始的小步骤。</p><p><b>判断</b> 有实用规划原则，但与现有主 Bot、Ops 和多个幕僚长模板高度重合。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>以用户的真实目标、期限和可用时间为输入；需要什么外部能力再按任务配置。</dd>
+   <dt>建议改造</dt><dd>把每日三重点与小步启动方法并入现有助手，不再新增一个同职责主控；语言随应用。</dd>
+   <dt>建议使用方式</dt><dd>把这周的目标拆成今天能做的三件事。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/ceo/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/ceo/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/ceo.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-15" data-grade="C" data-search="clicky clicky 通用个人助手 协助日程、工作状态和团队协调，并给出简短的应用操作说明。 外部工作仍需实际连接；应用说明必须按 ai-bot 当前界面核对。 主要是通用沟通与协作规则，和现有 assistant、主 bot 没有足够功能差异。 提炼结论优先、核验状态和授权边界，合并到现有助手。 汇总这些工作哪些已完成、哪些在等我。">
+  <div class="card-top"><span class="number">15</span><div class="identity"><h2>通用个人助手 <span>Clicky</span></h2><code>clicky</code></div><span class="badge C">提炼合并</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 协助日程、工作状态和团队协调，并给出简短的应用操作说明。</p><p><b>判断</b> 主要是通用沟通与协作规则，和现有 Assistant、主 Bot 没有足够功能差异。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>外部工作仍需实际连接；应用说明必须按 AI Bot 当前界面核对。</dd>
+   <dt>建议改造</dt><dd>提炼结论优先、核验状态和授权边界，合并到现有助手。</dd>
+   <dt>建议使用方式</dt><dd>汇总这些工作哪些已完成、哪些在等我。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/clicky/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/clicky/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/clicky.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-16" data-grade="A" data-search="colin colin 开发与独立审查 围绕代码理解、实现及两个维度的代码审查组织开发工作。 需要代码目录和 cli；coding-colin 本身只是本机技能路径入口，完整原版不在包里，还写有固定队友与专有审查指令。 开发和审查分工值得利用，但原样导入会卡在不存在的本机原版路径。 重写为随包完整的编码规范；映射现有协作角色，删除固定队友名和不可用命令。 先读项目架构，再做最小修复，并独立检查逻辑和边界。 code-review coding-colin ponytail-review">
+  <div class="card-top"><span class="number">16</span><div class="identity"><h2>开发与独立审查 <span>Colin</span></h2><code>colin</code></div><span class="badge A">优先适配</span></div>
+  <p class="meta">1 个 Bot · 3 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 围绕代码理解、实现及两个维度的代码审查组织开发工作。</p><p><b>判断</b> 开发和审查分工值得利用，但原样导入会卡在不存在的本机原版路径。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要代码目录和 CLI；coding-colin 本身只是本机技能路径入口，完整原版不在包里，还写有固定队友与专有审查指令。</dd>
+   <dt>建议改造</dt><dd>重写为随包完整的编码规范；映射现有协作角色，删除固定队友名和不可用命令。</dd>
+   <dt>建议使用方式</dt><dd>先读项目架构，再做最小修复，并独立检查逻辑和边界。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/colin/skills/code-review/SKILL.md" target="_blank" rel="noreferrer">code-review</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/colin/skills/coding-colin/SKILL.md" target="_blank" rel="noreferrer">coding-colin</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/colin/skills/ponytail-review/SKILL.md" target="_blank" rel="noreferrer">ponytail-review</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/colin/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/colin/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/colin.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-17" data-grade="A" data-search="daily ai news report daily-ai-news-report ai 资讯日报 按主题搜集近期 ai 变化，形成有出处的简报。 需要可用搜索和网页读取工具；原例行任务使用印度时区并带作者个人项目关注项。 是明确可复用的例行工作，不需要新增复杂系统；资讯必须实时查证。 主题、时区和时间由用户配置；移除原作者项目清单，计划先暂停，避免旧日期的固定偏好。 每天关注模型与开发工具变化，先给我看一份样例日报。">
+  <div class="card-top"><span class="number">17</span><div class="identity"><h2>AI 资讯日报 <span>Daily AI News Report</span></h2><code>daily-ai-news-report</code></div><span class="badge A">优先适配</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 1 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 按主题搜集近期 AI 变化，形成有出处的简报。</p><p><b>判断</b> 是明确可复用的例行工作，不需要新增复杂系统；资讯必须实时查证。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要可用搜索和网页读取工具；原例行任务使用印度时区并带作者个人项目关注项。</dd>
+   <dt>建议改造</dt><dd>主题、时区和时间由用户配置；移除原作者项目清单，计划先暂停，避免旧日期的固定偏好。</dd>
+   <dt>建议使用方式</dt><dd>每天关注模型与开发工具变化，先给我看一份样例日报。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/daily-ai-news-report/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/daily-ai-news-report/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/daily-ai-news-report.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-18" data-grade="A" data-search="diagram architect diagram-architect 可编辑图表设计 将文档、流程和想法转换为可编辑的 draw.io 图，而非仅输出一张平面图。 需要文件读取、xml 生成及可用的预览或导出工具；默认越南语须调整。 图类型选择、可编辑交付和结构校验规则较完整，适合办公与研发场景。 保留原件和节点关系校验；按现有工具交付 .drawio 与预览，没验证导出就如实说明。 把这份流程说明转成可编辑的泳道图，并核对例外分支。">
+  <div class="card-top"><span class="number">18</span><div class="identity"><h2>可编辑图表设计 <span>Diagram Architect</span></h2><code>diagram-architect</code></div><span class="badge A">优先适配</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 将文档、流程和想法转换为可编辑的 draw.io 图，而非仅输出一张平面图。</p><p><b>判断</b> 图类型选择、可编辑交付和结构校验规则较完整，适合办公与研发场景。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要文件读取、XML 生成及可用的预览或导出工具；默认越南语须调整。</dd>
+   <dt>建议改造</dt><dd>保留原件和节点关系校验；按现有工具交付 .drawio 与预览，没验证导出就如实说明。</dd>
+   <dt>建议使用方式</dt><dd>把这份流程说明转成可编辑的泳道图，并核对例外分支。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/diagram-architect/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/diagram-architect/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/diagram-architect.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-19" data-grade="D" data-search="eros conformal eros-conformal 空壳部门导出 包含三名成员，但没有给出专门的角色方法、技能或例行任务。 缺少业务输入、职责说明和可验证产出。 目前更像人员结构备份，不能体现一个可用的团队模板。 不收录此条；若确有业务需求，应重新写目标、角色分工和验收实例。 不建议以该包开始；先定义具体业务流程。">
+  <div class="card-top"><span class="number">19</span><div class="identity"><h2>空壳部门导出 <span>Eros conformal</span></h2><code>eros-conformal</code></div><span class="badge D">不建议收录</span></div>
+  <p class="meta">3 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 包含三名成员，但没有给出专门的角色方法、技能或例行任务。</p><p><b>判断</b> 目前更像人员结构备份，不能体现一个可用的团队模板。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>缺少业务输入、职责说明和可验证产出。</dd>
+   <dt>建议改造</dt><dd>不收录此条；若确有业务需求，应重新写目标、角色分工和验收实例。</dd>
+   <dt>建议使用方式</dt><dd>不建议以该包开始；先定义具体业务流程。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/eros-conformal/team.md" target="_blank" rel="noreferrer">团队原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/eros-conformal/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/eros-conformal.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-20" data-grade="C" data-search="gemini gemini 同名通用助手 只有简短的中文通用分析与研究说明。 仍使用用户配置的模型；名字 gemini 不代表已获得或绑定 gemini 服务。 没有体现独特工作流，和内置 assistant 重复。 不单独新增品牌命名助手；把必要沟通原则合并到已有角色。 使用现有通用助手完成同类分析即可。">
+  <div class="card-top"><span class="number">20</span><div class="identity"><h2>同名通用助手 <span>Gemini</span></h2><code>gemini</code></div><span class="badge C">提炼合并</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 只有简短的中文通用分析与研究说明。</p><p><b>判断</b> 没有体现独特工作流，和内置 Assistant 重复。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>仍使用用户配置的模型；名字 Gemini 不代表已获得或绑定 Gemini 服务。</dd>
+   <dt>建议改造</dt><dd>不单独新增品牌命名助手；把必要沟通原则合并到已有角色。</dd>
+   <dt>建议使用方式</dt><dd>使用现有通用助手完成同类分析即可。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/gemini/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/gemini/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/gemini.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-21" data-grade="D" data-search="jarvis jarvis 未配置助手 只有名字与通用导出说明，没有专门任务方法、技能或计划。 需要重新定义职责和输入输出。 缺少可供复用的实质工作流。 不收录；保留用户自建角色时再填写实际职责。 从明确的一项工作重新设计，而非导入空壳。">
+  <div class="card-top"><span class="number">21</span><div class="identity"><h2>未配置助手 <span>Jarvis</span></h2><code>jarvis</code></div><span class="badge D">不建议收录</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 只有名字与通用导出说明，没有专门任务方法、技能或计划。</p><p><b>判断</b> 缺少可供复用的实质工作流。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要重新定义职责和输入输出。</dd>
+   <dt>建议改造</dt><dd>不收录；保留用户自建角色时再填写实际职责。</dd>
+   <dt>建议使用方式</dt><dd>从明确的一项工作重新设计，而非导入空壳。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/jarvis/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/jarvis/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/jarvis.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-22" data-grade="A" data-search="jett — video editor jett-video-editor 本地视频剪辑 基于原素材与转写制作初剪、字幕、预览片和可编辑交付。 需要可访问素材及真实可用的 ffmpeg/ffprobe、剪辑格式；离线转写需另有引擎与模型。 流程以本地文件和实际媒体核验为核心，与 ai-bot 本地执行定位相符。 先检测工具和素材；原片只读，新版另存；交付字幕时校对剪辑后的时间轴。 用这些口播素材做一版初剪，附字幕和保留片段清单。 local-video-editing">
+  <div class="card-top"><span class="number">22</span><div class="identity"><h2>本地视频剪辑 <span>Jett — Video Editor</span></h2><code>jett-video-editor</code></div><span class="badge A">优先适配</span></div>
+  <p class="meta">1 个 Bot · 1 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 基于原素材与转写制作初剪、字幕、预览片和可编辑交付。</p><p><b>判断</b> 流程以本地文件和实际媒体核验为核心，与 AI Bot 本地执行定位相符。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要可访问素材及真实可用的 FFmpeg/ffprobe、剪辑格式；离线转写需另有引擎与模型。</dd>
+   <dt>建议改造</dt><dd>先检测工具和素材；原片只读，新版另存；交付字幕时校对剪辑后的时间轴。</dd>
+   <dt>建议使用方式</dt><dd>用这些口播素材做一版初剪，附字幕和保留片段清单。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/jett-video-editor/skills/local-video-editing/SKILL.md" target="_blank" rel="noreferrer">local-video-editing</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/jett-video-editor/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/jett-video-editor/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/jett-video-editor.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-23" data-grade="D" data-search="juno - csm juno-csm 销售消息通知空壳 简介声称把 stripe、whop 成交发到聊天，但没有实现该流程的技能或计划。 需要真实支付事件接入与授权；whop 已从 ai-bot 下线。 功能主张没有对应配置，且依赖已下线服务，不能作为现成客户成功机器人。 不收录，也不重新启用 whop；若需要销售通知应另立具体接入需求。 不要以这个导出包验证成交提醒能力。">
+  <div class="card-top"><span class="number">23</span><div class="identity"><h2>销售消息通知空壳 <span>Juno - CSM</span></h2><code>juno-csm</code></div><span class="badge D">不建议收录</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 简介声称把 Stripe、Whop 成交发到聊天，但没有实现该流程的技能或计划。</p><p><b>判断</b> 功能主张没有对应配置，且依赖已下线服务，不能作为现成客户成功机器人。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要真实支付事件接入与授权；Whop 已从 AI Bot 下线。</dd>
+   <dt>建议改造</dt><dd>不收录，也不重新启用 Whop；若需要销售通知应另立具体接入需求。</dd>
+   <dt>建议使用方式</dt><dd>不要以这个导出包验证成交提醒能力。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/juno-csm/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/juno-csm/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/juno-csm.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-24" data-grade="D" data-search="kimon kimon 泛化编程人设 堆叠开发、工程和提示词等专家头衔，没有具体方法或交付标准。 无明确项目约定、工具配置和验收流程。 无法比现有编程助手提供更多确定能力。 不收录，优先使用工程团队或经改写的开发审查模板。 使用已定义开发和验收流程的角色。">
+  <div class="card-top"><span class="number">24</span><div class="identity"><h2>泛化编程人设 <span>Kimon</span></h2><code>kimon</code></div><span class="badge D">不建议收录</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 堆叠开发、工程和提示词等专家头衔，没有具体方法或交付标准。</p><p><b>判断</b> 无法比现有编程助手提供更多确定能力。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>无明确项目约定、工具配置和验收流程。</dd>
+   <dt>建议改造</dt><dd>不收录，优先使用工程团队或经改写的开发审查模板。</dd>
+   <dt>建议使用方式</dt><dd>使用已定义开发和验收流程的角色。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/kimon/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/kimon/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/kimon.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-25" data-grade="B" data-search="kisho kisho 转化文案实验 使用起承转合与直接回应式文案方法组织创意、变体和复盘。 需要已核实产品事实和渠道要求；默认巴西葡语，未提供发布连接。 文案方法有独特性，但文本较长，属于营销写作专项。 本地化并缩短提示词；保留不得编造事实的规则，优先作为 quill/echo 的可选写作方法。 为同一真实产品写两种有明确实验假设的广告草稿。">
+  <div class="card-top"><span class="number">25</span><div class="identity"><h2>转化文案实验 <span>kisho</span></h2><code>kisho</code></div><span class="badge B">按需专项</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 使用起承转合与直接回应式文案方法组织创意、变体和复盘。</p><p><b>判断</b> 文案方法有独特性，但文本较长，属于营销写作专项。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要已核实产品事实和渠道要求；默认巴西葡语，未提供发布连接。</dd>
+   <dt>建议改造</dt><dd>本地化并缩短提示词；保留不得编造事实的规则，优先作为 Quill/Echo 的可选写作方法。</dd>
+   <dt>建议使用方式</dt><dd>为同一真实产品写两种有明确实验假设的广告草稿。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/kisho/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/kisho/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/kisho.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-26" data-grade="D" data-search="kocelmemex department kocelmemex-department 加密资产纸上交易团队 八角色串起发现、筛选、分析、策略、风控、模拟执行和记录。 原文规定 solana、虚拟资金和高频扫描；没有提供可靠行情管道、仿真执行器和记录服务。 是高度专门的纸上研究编排，不能当成真实交易能力，也不适合作为通用默认模板。 不纳入通用库；如有专项需求，另行建立数据、仿真和审计验收，保留禁止实盘边界。 只在单独定义的纸上研究项目中评估。">
+  <div class="card-top"><span class="number">26</span><div class="identity"><h2>加密资产纸上交易团队 <span>KocelMemeX Department</span></h2><code>kocelmemex-department</code></div><span class="badge D">不建议收录</span></div>
+  <p class="meta">8 个 Bot · 0 份技能说明 · 1 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 八角色串起发现、筛选、分析、策略、风控、模拟执行和记录。</p><p><b>判断</b> 是高度专门的纸上研究编排，不能当成真实交易能力，也不适合作为通用默认模板。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>原文规定 Solana、虚拟资金和高频扫描；没有提供可靠行情管道、仿真执行器和记录服务。</dd>
+   <dt>建议改造</dt><dd>不纳入通用库；如有专项需求，另行建立数据、仿真和审计验收，保留禁止实盘边界。</dd>
+   <dt>建议使用方式</dt><dd>只在单独定义的纸上研究项目中评估。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/kocelmemex-department/team.md" target="_blank" rel="noreferrer">团队原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/kocelmemex-department/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/kocelmemex-department.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-27" data-grade="B" data-search="mailbot mailbot zoho 客户邮件与工单 定期查看 zoho mail 和 zoho desk，筛选客户事项并起草回复。 需要真实的 zoho mail、desk api 与权限；目录未声明这些依赖，原计划每五分钟执行。 客户服务场景具体，但当前包主要是一条例行任务，缺少通用接入和稳定性说明。 按需专门配置；普通邮件可映射 imap/smtp，但 desk 工单另接；核对幂等、频率和发送权限。 先只读查指定范围邮件和工单，输出待处理列表与回复草稿。">
+  <div class="card-top"><span class="number">27</span><div class="identity"><h2>Zoho 客户邮件与工单 <span>Mailbot</span></h2><code>mailbot</code></div><span class="badge B">按需专项</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 1 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 定期查看 Zoho Mail 和 Zoho Desk，筛选客户事项并起草回复。</p><p><b>判断</b> 客户服务场景具体，但当前包主要是一条例行任务，缺少通用接入和稳定性说明。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要真实的 Zoho Mail、Desk API 与权限；目录未声明这些依赖，原计划每五分钟执行。</dd>
+   <dt>建议改造</dt><dd>按需专门配置；普通邮件可映射 IMAP/SMTP，但 Desk 工单另接；核对幂等、频率和发送权限。</dd>
+   <dt>建议使用方式</dt><dd>先只读查指定范围邮件和工单，输出待处理列表与回复草稿。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mailbot/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mailbot/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/mailbot.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-28" data-grade="C" data-search="marketing marketing 企业营销部门 七角色覆盖策略、文案、视觉、指标、审稿和 meta 发布。 提示词绑定特定地产公司、品牌资料及固定磁盘路径；发布还需该公司的真实渠道权限。 审批与发布分工有参考价值，整套业务配置不是可移植的通用模板。 只提炼审稿—确认—发布核验流程，合并到营销蓝本；移除公司事实和固定目录。 用本人的品牌资料重新定义审稿流程，先不发布。">
+  <div class="card-top"><span class="number">28</span><div class="identity"><h2>企业营销部门 <span>Marketing</span></h2><code>marketing</code></div><span class="badge C">提炼合并</span></div>
+  <p class="meta">7 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 七角色覆盖策略、文案、视觉、指标、审稿和 Meta 发布。</p><p><b>判断</b> 审批与发布分工有参考价值，整套业务配置不是可移植的通用模板。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>提示词绑定特定地产公司、品牌资料及固定磁盘路径；发布还需该公司的真实渠道权限。</dd>
+   <dt>建议改造</dt><dd>只提炼审稿—确认—发布核验流程，合并到营销蓝本；移除公司事实和固定目录。</dd>
+   <dt>建议使用方式</dt><dd>用本人的品牌资料重新定义审稿流程，先不发布。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/marketing/team.md" target="_blank" rel="noreferrer">团队原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/marketing/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/marketing.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-29" data-grade="C" data-search="maus包工头主管 maus 闲鱼音频业务客服 围绕声卡调试、咨询分流、商品描述和留痕确认提供客服支持。 绑定特定店铺与音频业务，附带外部浏览器 cli；还夹有与业务无关的日常监看计划。 客服问诊框架可提炼，固定承诺和站外导流话术不应直接继承。 仅保留事实核对、人工升级和资金操作确认；删去导流话术与固定保障承诺，换为实际店铺规则。 把这些真实服务边界整理成客服问诊和人工升级清单。 browser-skill ego-browser xianyu-customer-reply-sop xianyu-listing-creation">
+  <div class="card-top"><span class="number">29</span><div class="identity"><h2>闲鱼音频业务客服 <span>Maus包工头主管</span></h2><code>maus</code></div><span class="badge C">提炼合并</span></div>
+  <p class="meta">1 个 Bot · 4 份技能说明 · 1 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 围绕声卡调试、咨询分流、商品描述和留痕确认提供客服支持。</p><p><b>判断</b> 客服问诊框架可提炼，固定承诺和站外导流话术不应直接继承。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>绑定特定店铺与音频业务，附带外部浏览器 CLI；还夹有与业务无关的日常监看计划。</dd>
+   <dt>建议改造</dt><dd>仅保留事实核对、人工升级和资金操作确认；删去导流话术与固定保障承诺，换为实际店铺规则。</dd>
+   <dt>建议使用方式</dt><dd>把这些真实服务边界整理成客服问诊和人工升级清单。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/maus/skills/browser-skill/SKILL.md" target="_blank" rel="noreferrer">browser-skill</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/maus/skills/ego-browser/SKILL.md" target="_blank" rel="noreferrer">ego-browser</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/maus/skills/xianyu-customer-reply-sop/SKILL.md" target="_blank" rel="noreferrer">xianyu-customer-reply-sop</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/maus/skills/xianyu-listing-creation/SKILL.md" target="_blank" rel="noreferrer">xianyu-listing-creation</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/maus/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/maus/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/maus.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-30" data-grade="D" data-search="social card studio mausbot 社交汽车卡片空壳 简介声称从价目表制作小红书汽车卡片，但没有专用角色规则、技能或计划。 缺少品牌模板、图像生成与排版交付流程。 名字和简介不足以提供可运行的制作能力。 不单独收录；有需求时使用通用社交设计模板并提供真实价目表。 不要将简介当作已接通的小红书制图工具。">
+  <div class="card-top"><span class="number">30</span><div class="identity"><h2>社交汽车卡片空壳 <span>Social Card Studio</span></h2><code>mausbot</code></div><span class="badge D">不建议收录</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 简介声称从价目表制作小红书汽车卡片，但没有专用角色规则、技能或计划。</p><p><b>判断</b> 名字和简介不足以提供可运行的制作能力。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>缺少品牌模板、图像生成与排版交付流程。</dd>
+   <dt>建议改造</dt><dd>不单独收录；有需求时使用通用社交设计模板并提供真实价目表。</dd>
+   <dt>建议使用方式</dt><dd>不要将简介当作已接通的小红书制图工具。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mausbot/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mausbot/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/mausbot.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-31" data-grade="C" data-search="mausbot mausbot-10 通用助手与三份工具 没有专门角色设定，附网站 api、代码图谱和 instagram 收藏整理技能及日常监看计划。 需要对应 cli、图谱服务、账号或导出文件；技能目录只有入口文件，不含完整配套。 有可拆出的单项方法，但与通用助手混装且依赖分散，不值得整包添加。 分别审阅并拆分需要的技能；日常监看不得默认运行，不迁入作者的账号假设。 只评估代码图谱分析这一项需要哪些工具。 api-anything graphify saved-reels-to-skill">
+  <div class="card-top"><span class="number">31</span><div class="identity"><h2>通用助手与三份工具 <span>MausBot</span></h2><code>mausbot-10</code></div><span class="badge C">提炼合并</span></div>
+  <p class="meta">1 个 Bot · 3 份技能说明 · 1 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 没有专门角色设定，附网站 API、代码图谱和 Instagram 收藏整理技能及日常监看计划。</p><p><b>判断</b> 有可拆出的单项方法，但与通用助手混装且依赖分散，不值得整包添加。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要对应 CLI、图谱服务、账号或导出文件；技能目录只有入口文件，不含完整配套。</dd>
+   <dt>建议改造</dt><dd>分别审阅并拆分需要的技能；日常监看不得默认运行，不迁入作者的账号假设。</dd>
+   <dt>建议使用方式</dt><dd>只评估代码图谱分析这一项需要哪些工具。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mausbot-10/skills/api-anything/SKILL.md" target="_blank" rel="noreferrer">api-anything</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mausbot-10/skills/graphify/SKILL.md" target="_blank" rel="noreferrer">graphify</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mausbot-10/skills/saved-reels-to-skill/SKILL.md" target="_blank" rel="noreferrer">saved-reels-to-skill</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mausbot-10/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mausbot-10/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/mausbot-10.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-32" data-grade="C" data-search="mausbot mausbot-2 上游幕僚长 解释上游应用、配置 bot 和应用、协调团队并汇总结果。 导航、工具和品牌均需按 ai-bot 现状重写。 与 ai-bot 自带主 bot 同职责，直接导入会多出一个主控。 将核验与简洁沟通原则并入现有主 bot；不新增 mausbot。 通过现有 ai-bot 主助手完成团队协调。">
+  <div class="card-top"><span class="number">32</span><div class="identity"><h2>上游幕僚长 <span>MausBot</span></h2><code>mausbot-2</code></div><span class="badge C">提炼合并</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 解释上游应用、配置 Bot 和应用、协调团队并汇总结果。</p><p><b>判断</b> 与 AI Bot 自带主 Bot 同职责，直接导入会多出一个主控。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>导航、工具和品牌均需按 AI Bot 现状重写。</dd>
+   <dt>建议改造</dt><dd>将核验与简洁沟通原则并入现有主 Bot；不新增 MausBot。</dd>
+   <dt>建议使用方式</dt><dd>通过现有 AI Bot 主助手完成团队协调。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mausbot-2/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mausbot-2/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/mausbot-2.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-33" data-grade="D" data-search="mausbot mausbot-3 通用导出副本 3 一个单成员通用导出，无专门角色、技能或计划。 缺少独特职责与验收实例。 没有独立收录价值。 不收录，使用现有 assistant。 无独立推荐用例。">
+  <div class="card-top"><span class="number">33</span><div class="identity"><h2>通用导出副本 3 <span>MausBot</span></h2><code>mausbot-3</code></div><span class="badge D">不建议收录</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 一个单成员通用导出，无专门角色、技能或计划。</p><p><b>判断</b> 没有独立收录价值。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>缺少独特职责与验收实例。</dd>
+   <dt>建议改造</dt><dd>不收录，使用现有 Assistant。</dd>
+   <dt>建议使用方式</dt><dd>无独立推荐用例。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mausbot-3/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mausbot-3/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/mausbot-3.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-34" data-grade="D" data-search="mausbot mausbot-4 通用导出副本 4 一个单成员通用导出，无专门角色、技能或计划。 缺少独特职责与验收实例。 与其他空壳导出重复。 不收录，使用现有 assistant。 无独立推荐用例。">
+  <div class="card-top"><span class="number">34</span><div class="identity"><h2>通用导出副本 4 <span>MausBot</span></h2><code>mausbot-4</code></div><span class="badge D">不建议收录</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 一个单成员通用导出，无专门角色、技能或计划。</p><p><b>判断</b> 与其他空壳导出重复。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>缺少独特职责与验收实例。</dd>
+   <dt>建议改造</dt><dd>不收录，使用现有 Assistant。</dd>
+   <dt>建议使用方式</dt><dd>无独立推荐用例。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mausbot-4/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mausbot-4/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/mausbot-4.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-35" data-grade="D" data-search="mausbot mausbot-5 通用导出副本 5 只有通用 bot 和每十五分钟执行的日常监看任务。 监看依赖用户邮箱、会议与实际连接；无专门技能和接入配置。 与多个日常管家导出重复，没有新增完整功能。 不收录此副本；需要监看时从统一的邮件/日程流程配置。 使用统一日常助理流程，不另建同名 bot。">
+  <div class="card-top"><span class="number">35</span><div class="identity"><h2>通用导出副本 5 <span>MausBot</span></h2><code>mausbot-5</code></div><span class="badge D">不建议收录</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 1 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 只有通用 Bot 和每十五分钟执行的日常监看任务。</p><p><b>判断</b> 与多个日常管家导出重复，没有新增完整功能。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>监看依赖用户邮箱、会议与实际连接；无专门技能和接入配置。</dd>
+   <dt>建议改造</dt><dd>不收录此副本；需要监看时从统一的邮件/日程流程配置。</dd>
+   <dt>建议使用方式</dt><dd>使用统一日常助理流程，不另建同名 Bot。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mausbot-5/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mausbot-5/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/mausbot-5.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-36" data-grade="D" data-search="mausbot mausbot-6 通用导出副本 6 只有名字和通用导出说明，没有专门角色、技能或计划。 缺少可验证的工作流程。 不比新建空白助手更有帮助。 不收录。 无独立推荐用例。">
+  <div class="card-top"><span class="number">36</span><div class="identity"><h2>通用导出副本 6 <span>MausBot</span></h2><code>mausbot-6</code></div><span class="badge D">不建议收录</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 只有名字和通用导出说明，没有专门角色、技能或计划。</p><p><b>判断</b> 不比新建空白助手更有帮助。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>缺少可验证的工作流程。</dd>
+   <dt>建议改造</dt><dd>不收录。</dd>
+   <dt>建议使用方式</dt><dd>无独立推荐用例。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mausbot-6/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mausbot-6/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/mausbot-6.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-37" data-grade="D" data-search="mausbot mausbot-7 通用导出副本 7 简介提到个人助手与协调，但没有专门规则、技能或计划。 所述工作仍需另行定义和配置。 与现有主助手重复且缺少实现细节。 不收录。 使用现有助手即可。">
+  <div class="card-top"><span class="number">37</span><div class="identity"><h2>通用导出副本 7 <span>MausBot</span></h2><code>mausbot-7</code></div><span class="badge D">不建议收录</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 简介提到个人助手与协调，但没有专门规则、技能或计划。</p><p><b>判断</b> 与现有主助手重复且缺少实现细节。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>所述工作仍需另行定义和配置。</dd>
+   <dt>建议改造</dt><dd>不收录。</dd>
+   <dt>建议使用方式</dt><dd>使用现有助手即可。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mausbot-7/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mausbot-7/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/mausbot-7.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-38" data-grade="D" data-search="mausbot mausbot-8 通用导出副本 8 通用助手附带十五分钟日常监看任务。 邮件、会议与计划的可用性取决于实际连接，不因导入而出现。 和副本 5、其他日常管家高度重复。 不收录重复副本，不自动启用轮询。 从统一日常流程按需启用监看。">
+  <div class="card-top"><span class="number">38</span><div class="identity"><h2>通用导出副本 8 <span>MausBot</span></h2><code>mausbot-8</code></div><span class="badge D">不建议收录</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 1 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 通用助手附带十五分钟日常监看任务。</p><p><b>判断</b> 和副本 5、其他日常管家高度重复。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>邮件、会议与计划的可用性取决于实际连接，不因导入而出现。</dd>
+   <dt>建议改造</dt><dd>不收录重复副本，不自动启用轮询。</dd>
+   <dt>建议使用方式</dt><dd>从统一日常流程按需启用监看。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mausbot-8/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mausbot-8/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/mausbot-8.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-39" data-grade="C" data-search="mausbot mausbot-9 通用协调规则 提供简洁回应、团队核验、最小授权和来源边界规则，并附日常监看任务。 需要按实际任务连接邮箱和会议来源。 部分协作规则清楚，但角色与主 bot 重复。 提炼有效规则至现有助手；去掉上游身份及重复轮询。 核对队友的工作结果，说明已验证与仍待确认的部分。">
+  <div class="card-top"><span class="number">39</span><div class="identity"><h2>通用协调规则 <span>MausBot</span></h2><code>mausbot-9</code></div><span class="badge C">提炼合并</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 1 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 提供简洁回应、团队核验、最小授权和来源边界规则，并附日常监看任务。</p><p><b>判断</b> 部分协作规则清楚，但角色与主 Bot 重复。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要按实际任务连接邮箱和会议来源。</dd>
+   <dt>建议改造</dt><dd>提炼有效规则至现有助手；去掉上游身份及重复轮询。</dd>
+   <dt>建议使用方式</dt><dd>核对队友的工作结果，说明已验证与仍待确认的部分。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mausbot-9/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/mausbot-9/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/mausbot-9.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-40" data-grade="B" data-search="midia midia 影视创作方法集合 七份技能覆盖故事设定、角色、场景、镜头、动作和声音参考。 正文偏好 digen/recraft，并包含面向 higgsfield/seedance 等平台的提示方法；实际生成与额度需另配。 创作资产组织有价值，但内容庞大且厂商依赖明显；higgsfield 已从 ai-bot 下线。 按需提取故事与连续性方法，重写为现有生成工具；不恢复已下线服务，不照搬额度切换规则。 先给我角色、场景和镜头连续性方案，生成环节另行确认。 castkit-v1 joey-cinema-workflow motiondojo-v1 scenecraft-v1 shotcaller-v2 story-bible-builder voicesheet-v1">
+  <div class="card-top"><span class="number">40</span><div class="identity"><h2>影视创作方法集合 <span>Midia</span></h2><code>midia</code></div><span class="badge B">按需专项</span></div>
+  <p class="meta">1 个 Bot · 7 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 七份技能覆盖故事设定、角色、场景、镜头、动作和声音参考。</p><p><b>判断</b> 创作资产组织有价值，但内容庞大且厂商依赖明显；Higgsfield 已从 AI Bot 下线。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>正文偏好 Digen/Recraft，并包含面向 Higgsfield/Seedance 等平台的提示方法；实际生成与额度需另配。</dd>
+   <dt>建议改造</dt><dd>按需提取故事与连续性方法，重写为现有生成工具；不恢复已下线服务，不照搬额度切换规则。</dd>
+   <dt>建议使用方式</dt><dd>先给我角色、场景和镜头连续性方案，生成环节另行确认。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/midia/skills/castkit-v1/SKILL.md" target="_blank" rel="noreferrer">castkit-v1</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/midia/skills/joey-cinema-workflow/SKILL.md" target="_blank" rel="noreferrer">joey-cinema-workflow</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/midia/skills/motiondojo-v1/SKILL.md" target="_blank" rel="noreferrer">motiondojo-v1</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/midia/skills/scenecraft-v1/SKILL.md" target="_blank" rel="noreferrer">scenecraft-v1</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/midia/skills/shotcaller-v2/SKILL.md" target="_blank" rel="noreferrer">shotcaller-v2</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/midia/skills/story-bible-builder/SKILL.md" target="_blank" rel="noreferrer">story-bible-builder</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/midia/skills/voicesheet-v1/SKILL.md" target="_blank" rel="noreferrer">voicesheet-v1</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/midia/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/midia/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/midia.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-41" data-grade="C" data-search="odyeeey odyeeey 个人团队与三十份技能 一个主控配置混合研发派单、设计、企业后端、飞书桥接与多项工具方法。 包含作者的固定聊天目标、房间标识、本地工程、旧的一次性任务和专项 cli。 是个人工作环境快照，不能整体搬给其他人；技能虽多，却无配套脚本与参考目录。 只拆选可复用的验收、排障或设计方法；删除固定目标、旧计划和项目路径，再单独补齐依赖。 从中仅整理通用验收准备清单，不执行原有计划。 acceptance-environment-readiness agent-reach agent-team-bot-provisioning agent-work-order-dispatch agui-run-card-lifecycle brandkit bridge-account-harness-routing caveman caveman-commit caveman-compress caveman-help caveman-review caveman-stats cli-creator computer-use convert-documents-to-markdown cxssboot-autopilot cxssboot-caveman cxssboot-goal cxssboot-lazy cxssboot-loop cxssboot-review cxssboot-setup cxssboot-super cxssboot-team design-standard-and-review-gate design-taste-frontend design-taste-frontend-v1 diagnose ego-browser">
+  <div class="card-top"><span class="number">41</span><div class="identity"><h2>个人团队与三十份技能 <span>Odyeeey</span></h2><code>odyeeey</code></div><span class="badge C">提炼合并</span></div>
+  <p class="meta">1 个 Bot · 30 份技能说明 · 5 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 一个主控配置混合研发派单、设计、企业后端、飞书桥接与多项工具方法。</p><p><b>判断</b> 是个人工作环境快照，不能整体搬给其他人；技能虽多，却无配套脚本与参考目录。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>包含作者的固定聊天目标、房间标识、本地工程、旧的一次性任务和专项 CLI。</dd>
+   <dt>建议改造</dt><dd>只拆选可复用的验收、排障或设计方法；删除固定目标、旧计划和项目路径，再单独补齐依赖。</dd>
+   <dt>建议使用方式</dt><dd>从中仅整理通用验收准备清单，不执行原有计划。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/acceptance-environment-readiness/SKILL.md" target="_blank" rel="noreferrer">acceptance-environment-readiness</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/agent-reach/SKILL.md" target="_blank" rel="noreferrer">agent-reach</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/agent-team-bot-provisioning/SKILL.md" target="_blank" rel="noreferrer">agent-team-bot-provisioning</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/agent-work-order-dispatch/SKILL.md" target="_blank" rel="noreferrer">agent-work-order-dispatch</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/agui-run-card-lifecycle/SKILL.md" target="_blank" rel="noreferrer">agui-run-card-lifecycle</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/brandkit/SKILL.md" target="_blank" rel="noreferrer">brandkit</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/bridge-account-harness-routing/SKILL.md" target="_blank" rel="noreferrer">bridge-account-harness-routing</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/caveman/SKILL.md" target="_blank" rel="noreferrer">caveman</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/caveman-commit/SKILL.md" target="_blank" rel="noreferrer">caveman-commit</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/caveman-compress/SKILL.md" target="_blank" rel="noreferrer">caveman-compress</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/caveman-help/SKILL.md" target="_blank" rel="noreferrer">caveman-help</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/caveman-review/SKILL.md" target="_blank" rel="noreferrer">caveman-review</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/caveman-stats/SKILL.md" target="_blank" rel="noreferrer">caveman-stats</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/cli-creator/SKILL.md" target="_blank" rel="noreferrer">cli-creator</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/computer-use/SKILL.md" target="_blank" rel="noreferrer">computer-use</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/convert-documents-to-markdown/SKILL.md" target="_blank" rel="noreferrer">convert-documents-to-markdown</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/cxssboot-autopilot/SKILL.md" target="_blank" rel="noreferrer">cxssboot-autopilot</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/cxssboot-caveman/SKILL.md" target="_blank" rel="noreferrer">cxssboot-caveman</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/cxssboot-goal/SKILL.md" target="_blank" rel="noreferrer">cxssboot-goal</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/cxssboot-lazy/SKILL.md" target="_blank" rel="noreferrer">cxssboot-lazy</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/cxssboot-loop/SKILL.md" target="_blank" rel="noreferrer">cxssboot-loop</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/cxssboot-review/SKILL.md" target="_blank" rel="noreferrer">cxssboot-review</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/cxssboot-setup/SKILL.md" target="_blank" rel="noreferrer">cxssboot-setup</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/cxssboot-super/SKILL.md" target="_blank" rel="noreferrer">cxssboot-super</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/cxssboot-team/SKILL.md" target="_blank" rel="noreferrer">cxssboot-team</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/design-standard-and-review-gate/SKILL.md" target="_blank" rel="noreferrer">design-standard-and-review-gate</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/design-taste-frontend/SKILL.md" target="_blank" rel="noreferrer">design-taste-frontend</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/design-taste-frontend-v1/SKILL.md" target="_blank" rel="noreferrer">design-taste-frontend-v1</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/diagnose/SKILL.md" target="_blank" rel="noreferrer">diagnose</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/skills/ego-browser/SKILL.md" target="_blank" rel="noreferrer">ego-browser</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/odyeeey/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/odyeeey.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-42" data-grade="B" data-search="petsourcingexpert petsourcingexpert 宠物用品采购研究 研究宠物食品、原料、包装和设备的采购信息。 需要真实供应商材料、报价与合规资料；文案自称有全球联系人，并不构成真实联系人资源。 可做行业研究助手，但属于专门业务，不能继承虚构经验或自动下单能力。 将声称持有联系人改成可核验来源；先交比较表和资料缺口，不代替采购授权。 比较我提供的供应商资料，区分证据和缺失项。">
+  <div class="card-top"><span class="number">42</span><div class="identity"><h2>宠物用品采购研究 <span>PetSourcingExpert</span></h2><code>petsourcingexpert</code></div><span class="badge B">按需专项</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 研究宠物食品、原料、包装和设备的采购信息。</p><p><b>判断</b> 可做行业研究助手，但属于专门业务，不能继承虚构经验或自动下单能力。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要真实供应商材料、报价与合规资料；文案自称有全球联系人，并不构成真实联系人资源。</dd>
+   <dt>建议改造</dt><dd>将声称持有联系人改成可核验来源；先交比较表和资料缺口，不代替采购授权。</dd>
+   <dt>建议使用方式</dt><dd>比较我提供的供应商资料，区分证据和缺失项。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/petsourcingexpert/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/petsourcingexpert/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/petsourcingexpert.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-43" data-grade="B" data-search="phòng vận hành it phong-van-hanh-it it 运维团队 四角色覆盖 wordpress、企业网络、安全和运维统筹，附七份操作说明。 绑定原公司的设备与站点背景；真实操作需要获授权的主机、网络设备、账号和备份工具。 运维分工和检查框架有价值，但权限范围广，不能作为默认全权限部门导入。 去除公司身份，按设备清单收敛权限；只读巡检先行，变更与备份恢复分别验证。 先只读检查我授权的站点，给出证据和待批准的修复项。 enterprise-cybersecurity-operations enterprise-network-operations ruijie-cloud-management vps-security-audit wordpress-backup-management wordpress-fleet-management wordpress-media-optimization">
+  <div class="card-top"><span class="number">43</span><div class="identity"><h2>IT 运维团队 <span>Phòng Vận Hành IT</span></h2><code>phong-van-hanh-it</code></div><span class="badge B">按需专项</span></div>
+  <p class="meta">4 个 Bot · 7 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 四角色覆盖 WordPress、企业网络、安全和运维统筹，附七份操作说明。</p><p><b>判断</b> 运维分工和检查框架有价值，但权限范围广，不能作为默认全权限部门导入。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>绑定原公司的设备与站点背景；真实操作需要获授权的主机、网络设备、账号和备份工具。</dd>
+   <dt>建议改造</dt><dd>去除公司身份，按设备清单收敛权限；只读巡检先行，变更与备份恢复分别验证。</dd>
+   <dt>建议使用方式</dt><dd>先只读检查我授权的站点，给出证据和待批准的修复项。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/phong-van-hanh-it/skills/enterprise-cybersecurity-operations/SKILL.md" target="_blank" rel="noreferrer">enterprise-cybersecurity-operations</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/phong-van-hanh-it/skills/enterprise-network-operations/SKILL.md" target="_blank" rel="noreferrer">enterprise-network-operations</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/phong-van-hanh-it/skills/ruijie-cloud-management/SKILL.md" target="_blank" rel="noreferrer">ruijie-cloud-management</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/phong-van-hanh-it/skills/vps-security-audit/SKILL.md" target="_blank" rel="noreferrer">vps-security-audit</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/phong-van-hanh-it/skills/wordpress-backup-management/SKILL.md" target="_blank" rel="noreferrer">wordpress-backup-management</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/phong-van-hanh-it/skills/wordpress-fleet-management/SKILL.md" target="_blank" rel="noreferrer">wordpress-fleet-management</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/phong-van-hanh-it/skills/wordpress-media-optimization/SKILL.md" target="_blank" rel="noreferrer">wordpress-media-optimization</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/phong-van-hanh-it/team.md" target="_blank" rel="noreferrer">团队原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/phong-van-hanh-it/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/phong-van-hanh-it.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-44" data-grade="D" data-search="phú lộc phu-loc 特定企业销售部门 围绕一家越南公司的产品目录、销售客服和管理层协调组织三个角色。 依赖该公司的产品、价格、知识库和多渠道账号，并有专属消息格式。 实质是企业私有业务方案的导出，通用价值不足以支撑整包收录。 不收录原包；需要类似客服时以本人的产品事实重新设计。 不要沿用其中的公司、产品和价格假设。">
+  <div class="card-top"><span class="number">44</span><div class="identity"><h2>特定企业销售部门 <span>Phú Lộc</span></h2><code>phu-loc</code></div><span class="badge D">不建议收录</span></div>
+  <p class="meta">3 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 围绕一家越南公司的产品目录、销售客服和管理层协调组织三个角色。</p><p><b>判断</b> 实质是企业私有业务方案的导出，通用价值不足以支撑整包收录。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>依赖该公司的产品、价格、知识库和多渠道账号，并有专属消息格式。</dd>
+   <dt>建议改造</dt><dd>不收录原包；需要类似客服时以本人的产品事实重新设计。</dd>
+   <dt>建议使用方式</dt><dd>不要沿用其中的公司、产品和价格假设。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/phu-loc/team.md" target="_blank" rel="noreferrer">团队原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/phu-loc/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/phu-loc.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-45" data-grade="B" data-search="proxy-validator proxy-validator 代理连通性检测 对用户提供的代理列表做真实连通、延迟和协议分类，输出有效清单。 需要本机网络执行权限和 http/socks 客户端依赖；原文示例含固定外部检测端点及较高并发。 目标明确，但属于网络诊断专项，不是日常用户必备模板。 本地化输出路径，使用经确认的检测目标与受限并发；未实际测试不能给成功率。 测试这份我有权使用的代理列表，输出实测结果和失败原因。">
+  <div class="card-top"><span class="number">45</span><div class="identity"><h2>代理连通性检测 <span>proxy-validator</span></h2><code>proxy-validator</code></div><span class="badge B">按需专项</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 对用户提供的代理列表做真实连通、延迟和协议分类，输出有效清单。</p><p><b>判断</b> 目标明确，但属于网络诊断专项，不是日常用户必备模板。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要本机网络执行权限和 HTTP/SOCKS 客户端依赖；原文示例含固定外部检测端点及较高并发。</dd>
+   <dt>建议改造</dt><dd>本地化输出路径，使用经确认的检测目标与受限并发；未实际测试不能给成功率。</dd>
+   <dt>建议使用方式</dt><dd>测试这份我有权使用的代理列表，输出实测结果和失败原因。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/proxy-validator/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/proxy-validator/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/proxy-validator.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-46" data-grade="C" data-search="quản gia quan-gia 日常管家 只有日常邮件与会议监看计划，帮助汇总待处理事项。 需要已授权邮箱、日历和会议来源；原计划每十五分钟运行。 与多个 mausbot 副本及现有日常助理重合。 把有价值的提醒规则并入统一日常助理，按需启用，不新增重复 bot。 用现有日常助手汇总待回复邮件与即将开始的会议。">
+  <div class="card-top"><span class="number">46</span><div class="identity"><h2>日常管家 <span>Quản gia</span></h2><code>quan-gia</code></div><span class="badge C">提炼合并</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 1 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 只有日常邮件与会议监看计划，帮助汇总待处理事项。</p><p><b>判断</b> 与多个 MausBot 副本及现有日常助理重合。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要已授权邮箱、日历和会议来源；原计划每十五分钟运行。</dd>
+   <dt>建议改造</dt><dd>把有价值的提醒规则并入统一日常助理，按需启用，不新增重复 Bot。</dd>
+   <dt>建议使用方式</dt><dd>用现有日常助手汇总待回复邮件与即将开始的会议。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/quan-gia/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/quan-gia/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/quan-gia.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-47" data-grade="C" data-search="selma selma 团队协调助手 给团队负责人清晰任务，跟踪阻塞，检查结果后统一回报。 依赖现有队友、权限和任务记录；没有独立外部服务。 协作规范清楚，但与主 bot 职责重复。 复用其任务简报与验收结构，不再新增另一个单一总入口。 把目标、边界、交付和验收写成一份可派发的任务。">
+  <div class="card-top"><span class="number">47</span><div class="identity"><h2>团队协调助手 <span>Selma</span></h2><code>selma</code></div><span class="badge C">提炼合并</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 给团队负责人清晰任务，跟踪阻塞，检查结果后统一回报。</p><p><b>判断</b> 协作规范清楚，但与主 Bot 职责重复。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>依赖现有队友、权限和任务记录；没有独立外部服务。</dd>
+   <dt>建议改造</dt><dd>复用其任务简报与验收结构，不再新增另一个单一总入口。</dd>
+   <dt>建议使用方式</dt><dd>把目标、边界、交付和验收写成一份可派发的任务。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/selma/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/selma/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/selma.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-48" data-grade="C" data-search="find seo growth opportunities seo-growth-2 seo 团队衍生包 与搜索增长团队同类的四角色，额外混装八份平台与工具技能。 出现 composio、postiz、oo/oomol、pinokio 等工具依赖；postiz 已下线，很多参考资料未打包。 与首个 seo 团队重复，附加工具增加依赖而非提供更清晰的搜索流程。 优先采用 seo-growth；只单独评估确有需要的附加工具，不整包引入或恢复旧服务。 使用原始 seo 蓝本和本地数据，不导入混合工具包。 composio-cli gepeto oo oo-create-skill oo-find-skills oo-publish-skill pinokio postiz">
+  <div class="card-top"><span class="number">48</span><div class="identity"><h2>SEO 团队衍生包 <span>Find SEO Growth Opportunities</span></h2><code>seo-growth-2</code></div><span class="badge C">提炼合并</span></div>
+  <p class="meta">4 个 Bot · 8 份技能说明 · 1 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 与搜索增长团队同类的四角色，额外混装八份平台与工具技能。</p><p><b>判断</b> 与首个 SEO 团队重复，附加工具增加依赖而非提供更清晰的搜索流程。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>出现 Composio、Postiz、OO/OOMOL、Pinokio 等工具依赖；Postiz 已下线，很多参考资料未打包。</dd>
+   <dt>建议改造</dt><dd>优先采用 seo-growth；只单独评估确有需要的附加工具，不整包引入或恢复旧服务。</dd>
+   <dt>建议使用方式</dt><dd>使用原始 SEO 蓝本和本地数据，不导入混合工具包。</dd>
+   <dt>目录声明的应用</dt><dd>Google Sheets</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/seo-growth-2/skills/composio-cli/SKILL.md" target="_blank" rel="noreferrer">composio-cli</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/seo-growth-2/skills/gepeto/SKILL.md" target="_blank" rel="noreferrer">gepeto</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/seo-growth-2/skills/oo/SKILL.md" target="_blank" rel="noreferrer">oo</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/seo-growth-2/skills/oo-create-skill/SKILL.md" target="_blank" rel="noreferrer">oo-create-skill</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/seo-growth-2/skills/oo-find-skills/SKILL.md" target="_blank" rel="noreferrer">oo-find-skills</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/seo-growth-2/skills/oo-publish-skill/SKILL.md" target="_blank" rel="noreferrer">oo-publish-skill</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/seo-growth-2/skills/pinokio/SKILL.md" target="_blank" rel="noreferrer">pinokio</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/seo-growth-2/skills/postiz/SKILL.md" target="_blank" rel="noreferrer">postiz</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/seo-growth-2/team.md" target="_blank" rel="noreferrer">团队原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/seo-growth-2/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/seo-growth-2.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-49" data-grade="B" data-search="sm sm scrum 后端研发编排 从禅道需求到访谈确认、后端实现、qa、接口文档与本地提交组织分阶段工作。 依赖禅道、apipost、真实仓库和多名指定职责的队友，模板本身只带一个 sm。 阶段与恢复规则较细，适合用这些系统的研发团队，不适合默认为每个任务都套此流程。 将队友名映射现有角色；接入缺失时用用户提供的任务资料，保留真实阶段证据。 根据这个禅道任务资料，先完成需求和可测验收标准。 browser-business-navigation project-purpose-review wt-dev">
+  <div class="card-top"><span class="number">49</span><div class="identity"><h2>Scrum 后端研发编排 <span>SM</span></h2><code>sm</code></div><span class="badge B">按需专项</span></div>
+  <p class="meta">1 个 Bot · 3 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 从禅道需求到访谈确认、后端实现、QA、接口文档与本地提交组织分阶段工作。</p><p><b>判断</b> 阶段与恢复规则较细，适合用这些系统的研发团队，不适合默认为每个任务都套此流程。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>依赖禅道、ApiPost、真实仓库和多名指定职责的队友，模板本身只带一个 SM。</dd>
+   <dt>建议改造</dt><dd>将队友名映射现有角色；接入缺失时用用户提供的任务资料，保留真实阶段证据。</dd>
+   <dt>建议使用方式</dt><dd>根据这个禅道任务资料，先完成需求和可测验收标准。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/sm/skills/browser-business-navigation/SKILL.md" target="_blank" rel="noreferrer">browser-business-navigation</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/sm/skills/project-purpose-review/SKILL.md" target="_blank" rel="noreferrer">project-purpose-review</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/sm/skills/wt-dev/SKILL.md" target="_blank" rel="noreferrer">wt-dev</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/sm/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/sm/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/sm.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-50" data-grade="A" data-search="social design studio social-design-studio 社交视觉设计 将简报制成社交图、轮播、封面、横幅或缩略图，强调成品与核验。 需要真实可用的设计、图像或 svg/html 导出工具及品牌素材；不会自动得到 canva/figma 权限。 对成品、文字、版本和工具能力的边界说明较好，可作为现有设计角色的完整工作流。 改为随应用语言；按真实可用工具交付预览与可编辑源，不默认发布。 用我提供的文案与品牌素材做三页轮播，交付可检查的文件。 social-design-delivery">
+  <div class="card-top"><span class="number">50</span><div class="identity"><h2>社交视觉设计 <span>Social Design Studio</span></h2><code>social-design-studio</code></div><span class="badge A">优先适配</span></div>
+  <p class="meta">1 个 Bot · 1 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 将简报制成社交图、轮播、封面、横幅或缩略图，强调成品与核验。</p><p><b>判断</b> 对成品、文字、版本和工具能力的边界说明较好，可作为现有设计角色的完整工作流。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要真实可用的设计、图像或 SVG/HTML 导出工具及品牌素材；不会自动得到 Canva/Figma 权限。</dd>
+   <dt>建议改造</dt><dd>改为随应用语言；按真实可用工具交付预览与可编辑源，不默认发布。</dd>
+   <dt>建议使用方式</dt><dd>用我提供的文案与品牌素材做三页轮播，交付可检查的文件。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/social-design-studio/skills/social-design-delivery/SKILL.md" target="_blank" rel="noreferrer">social-design-delivery</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/social-design-studio/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/social-design-studio/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/social-design-studio.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-51" data-grade="C" data-search="studio studio 视觉简报助理 负责镜头表、图片提示与品牌版本检查，主要输出制作简报。 依赖作者另行维护的规则文件与事实源目录，模板未提供这些材料。 视觉策划可用，但与完整社交设计模板重叠，独立交付能力不足。 合并为社交设计或视频流程的前期策划步骤；用用户实际素材替换缺失文件。 先根据真实产品资料形成镜头表和素材清单。">
+  <div class="card-top"><span class="number">51</span><div class="identity"><h2>视觉简报助理 <span>Studio</span></h2><code>studio</code></div><span class="badge C">提炼合并</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 负责镜头表、图片提示与品牌版本检查，主要输出制作简报。</p><p><b>判断</b> 视觉策划可用，但与完整社交设计模板重叠，独立交付能力不足。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>依赖作者另行维护的规则文件与事实源目录，模板未提供这些材料。</dd>
+   <dt>建议改造</dt><dd>合并为社交设计或视频流程的前期策划步骤；用用户实际素材替换缺失文件。</dd>
+   <dt>建议使用方式</dt><dd>先根据真实产品资料形成镜头表和素材清单。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/studio/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/studio/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/studio.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-52" data-grade="B" data-search="swiggy swiggy 印度外卖与杂货采购 通过特定 swiggy mcp 搜索餐品、组购物车，并在下单前确认。 需要适用地区、swiggy 账号和对应 mcp；模板所写限额属于原文假设，需按服务现状验证。 是明确的平台与地区专项，模板不等于 ai-bot 已配置购物能力。 仅在真实需求下配置；下单、地址和金额逐次确认，结果不明先查询而不是重试下单。 先给出购物车方案和实际总额，等待我确认。">
+  <div class="card-top"><span class="number">52</span><div class="identity"><h2>印度外卖与杂货采购 <span>Swiggy</span></h2><code>swiggy</code></div><span class="badge B">按需专项</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 通过特定 Swiggy MCP 搜索餐品、组购物车，并在下单前确认。</p><p><b>判断</b> 是明确的平台与地区专项，模板不等于 AI Bot 已配置购物能力。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要适用地区、Swiggy 账号和对应 MCP；模板所写限额属于原文假设，需按服务现状验证。</dd>
+   <dt>建议改造</dt><dd>仅在真实需求下配置；下单、地址和金额逐次确认，结果不明先查询而不是重试下单。</dd>
+   <dt>建议使用方式</dt><dd>先给出购物车方案和实际总额，等待我确认。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/swiggy/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/swiggy/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/swiggy.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-53" data-grade="C" data-search="阿奇 team 阿奇与桌面工具集合 主控助手搭配 bot 设计、能力审计、windows 安装与弹窗诊断等七份技能。 包含 composio 连接、上游专用工具名、旧导航路径和外部浏览操作依赖。 一些 windows 排障方法值得拆选，但主控和接入路径与当前 ai-bot 不一致。 将排障技能独立适配；删除旧 composio 依赖与固定工具名，不新增重复主控。 仅用改写后的只读诊断流程定位 windows 弹窗来源。 bot-team-design-and-dispatch composio-account-connect onboarding-capability-audit social-content-reading tool-replacement-evaluation windows-app-install windows-popup-diagnosis">
+  <div class="card-top"><span class="number">53</span><div class="identity"><h2>阿奇与桌面工具集合 <span>阿奇</span></h2><code>team</code></div><span class="badge C">提炼合并</span></div>
+  <p class="meta">1 个 Bot · 7 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 主控助手搭配 Bot 设计、能力审计、Windows 安装与弹窗诊断等七份技能。</p><p><b>判断</b> 一些 Windows 排障方法值得拆选，但主控和接入路径与当前 AI Bot 不一致。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>包含 Composio 连接、上游专用工具名、旧导航路径和外部浏览操作依赖。</dd>
+   <dt>建议改造</dt><dd>将排障技能独立适配；删除旧 Composio 依赖与固定工具名，不新增重复主控。</dd>
+   <dt>建议使用方式</dt><dd>仅用改写后的只读诊断流程定位 Windows 弹窗来源。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team/skills/bot-team-design-and-dispatch/SKILL.md" target="_blank" rel="noreferrer">bot-team-design-and-dispatch</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team/skills/composio-account-connect/SKILL.md" target="_blank" rel="noreferrer">composio-account-connect</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team/skills/onboarding-capability-audit/SKILL.md" target="_blank" rel="noreferrer">onboarding-capability-audit</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team/skills/social-content-reading/SKILL.md" target="_blank" rel="noreferrer">social-content-reading</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team/skills/tool-replacement-evaluation/SKILL.md" target="_blank" rel="noreferrer">tool-replacement-evaluation</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team/skills/windows-app-install/SKILL.md" target="_blank" rel="noreferrer">windows-app-install</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team/skills/windows-popup-diagnosis/SKILL.md" target="_blank" rel="noreferrer">windows-popup-diagnosis</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/team.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-54" data-grade="C" data-search="数据研发部 team-10 企业数据研发部门 两个角色分别负责 flink 清洗链路和 bi/sql/schema 工程。 绑定特定企业系统、内网主机、知识库、任务平台及指定模型，多个连接未实际配置。 etl 和 sql 的职责划分可复用，原企业环境与硬编码模型不能移植。 拆出通用数据工程方法，与数据分析团队整合；用用户实际数据源和模型配置，去掉企业专属流程。 根据我提供的真实 schema 设计清洗与核验步骤，先不修改环境。 ai-usage-metering-modeling bi-dashboard-delivery-sop">
+  <div class="card-top"><span class="number">54</span><div class="identity"><h2>企业数据研发部门 <span>数据研发部</span></h2><code>team-10</code></div><span class="badge C">提炼合并</span></div>
+  <p class="meta">2 个 Bot · 2 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 两个角色分别负责 Flink 清洗链路和 BI/SQL/schema 工程。</p><p><b>判断</b> ETL 和 SQL 的职责划分可复用，原企业环境与硬编码模型不能移植。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>绑定特定企业系统、内网主机、知识库、任务平台及指定模型，多个连接未实际配置。</dd>
+   <dt>建议改造</dt><dd>拆出通用数据工程方法，与数据分析团队整合；用用户实际数据源和模型配置，去掉企业专属流程。</dd>
+   <dt>建议使用方式</dt><dd>根据我提供的真实 schema 设计清洗与核验步骤，先不修改环境。</dd>
+   <dt>目录声明的应用</dt><dd>Zhijing、Agent-share、Ai-rca、Weknora-public、Dbx、Schema-studio、Laya、Bi</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-10/skills/ai-usage-metering-modeling/SKILL.md" target="_blank" rel="noreferrer">ai-usage-metering-modeling</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-10/skills/bi-dashboard-delivery-sop/SKILL.md" target="_blank" rel="noreferrer">bi-dashboard-delivery-sop</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-10/team.md" target="_blank" rel="noreferrer">团队原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-10/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/team-10.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-55" data-grade="C" data-search="小鱼泡 team-11 中文设置与自检助手 三份技能解释模型路由、语音接入和缓存自检。 文档仍要求开启高级模式，使用上游默认源、旧设置路径，并检查已下线的聊天备用模型。 针对旧上游产品的说明多，直接启用会教用户走不存在的步骤。 只提炼通用诊断方法；全面按当前 ai、语音与模型设置重写后并入帮助，不作为新角色。 依据当前 ai-bot 界面核对模型和语音配置，不引用旧教程。 model-routing-setup system-health-cleanup voice-provider-setup">
+  <div class="card-top"><span class="number">55</span><div class="identity"><h2>中文设置与自检助手 <span>小鱼泡</span></h2><code>team-11</code></div><span class="badge C">提炼合并</span></div>
+  <p class="meta">1 个 Bot · 3 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 三份技能解释模型路由、语音接入和缓存自检。</p><p><b>判断</b> 针对旧上游产品的说明多，直接启用会教用户走不存在的步骤。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>文档仍要求开启高级模式，使用上游默认源、旧设置路径，并检查已下线的聊天备用模型。</dd>
+   <dt>建议改造</dt><dd>只提炼通用诊断方法；全面按当前 AI、语音与模型设置重写后并入帮助，不作为新角色。</dd>
+   <dt>建议使用方式</dt><dd>依据当前 AI Bot 界面核对模型和语音配置，不引用旧教程。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-11/skills/model-routing-setup/SKILL.md" target="_blank" rel="noreferrer">model-routing-setup</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-11/skills/system-health-cleanup/SKILL.md" target="_blank" rel="noreferrer">system-health-cleanup</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-11/skills/voice-provider-setup/SKILL.md" target="_blank" rel="noreferrer">voice-provider-setup</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-11/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-11/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/team-11.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-56" data-grade="D" data-search="论文助手 team-12 论文助手空壳 简介只有从选题到定稿的学术写作方向，没有专门方法、技能或计划。 缺少资料引用、文献核查、章节验收与文件交付流程。 不足以优于现有写作助手，不能据此承诺论文工作流。 不收录原包；需要时另行定义可核验的学术写作流程。 无独立推荐用例。">
+  <div class="card-top"><span class="number">56</span><div class="identity"><h2>论文助手空壳 <span>论文助手</span></h2><code>team-12</code></div><span class="badge D">不建议收录</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 简介只有从选题到定稿的学术写作方向，没有专门方法、技能或计划。</p><p><b>判断</b> 不足以优于现有写作助手，不能据此承诺论文工作流。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>缺少资料引用、文献核查、章节验收与文件交付流程。</dd>
+   <dt>建议改造</dt><dd>不收录原包；需要时另行定义可核验的学术写作流程。</dd>
+   <dt>建议使用方式</dt><dd>无独立推荐用例。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-12/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-12/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/team-12.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-57" data-grade="B" data-search="قائد سلسلة الكتب team-13 系列图书编辑负责人 协调系列书稿、编辑、制作、权利核查与发布状态，区分本地成果和公开成果。 需要真实书稿、项目资料和制作工具；发布平台账号另配。 边界较清楚，但属于长周期出版专项。 语言跟随用户；先支持本地书稿与项目跟踪，公开发布和付费动作分别授权。 根据这套书稿整理编辑计划、版本状态与待解决问题。">
+  <div class="card-top"><span class="number">57</span><div class="identity"><h2>系列图书编辑负责人 <span>قائد سلسلة الكتب</span></h2><code>team-13</code></div><span class="badge B">按需专项</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 协调系列书稿、编辑、制作、权利核查与发布状态，区分本地成果和公开成果。</p><p><b>判断</b> 边界较清楚，但属于长周期出版专项。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要真实书稿、项目资料和制作工具；发布平台账号另配。</dd>
+   <dt>建议改造</dt><dd>语言跟随用户；先支持本地书稿与项目跟踪，公开发布和付费动作分别授权。</dd>
+   <dt>建议使用方式</dt><dd>根据这套书稿整理编辑计划、版本状态与待解决问题。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-13/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-13/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/team-13.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-58" data-grade="A" data-search="办公助理 team-14 办公文档助手 制作和整理 excel、ppt、word，覆盖数据清理、公式图表、排版和批量处理。 需要文件访问与真实可用的文档处理、渲染和预览依赖；包里没有自动安装这些工具。 中文职责明确，符合日常办公需求，可优先适配。 增加输入原件保护、成品可打开和数据公式核验；按现有工具交付真实文件。 整理这份工作簿并核对公式，同时生成可编辑的汇报文档。">
+  <div class="card-top"><span class="number">58</span><div class="identity"><h2>办公文档助手 <span>办公助理</span></h2><code>team-14</code></div><span class="badge A">优先适配</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 制作和整理 Excel、PPT、Word，覆盖数据清理、公式图表、排版和批量处理。</p><p><b>判断</b> 中文职责明确，符合日常办公需求，可优先适配。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要文件访问与真实可用的文档处理、渲染和预览依赖；包里没有自动安装这些工具。</dd>
+   <dt>建议改造</dt><dd>增加输入原件保护、成品可打开和数据公式核验；按现有工具交付真实文件。</dd>
+   <dt>建议使用方式</dt><dd>整理这份工作簿并核对公式，同时生成可编辑的汇报文档。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-14/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-14/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/team-14.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-59" data-grade="A" data-search="数据分析团队 team-15 数据分析与决策团队 三个角色分别负责数据质量、方案与风险比较、最终证据复核。 原文强制访问固定本地知识库端口并向特定 obsidian 目录双写；还声明 context7/playwright。 数据质量与复核分工较好，但固定知识库链路会阻塞新用户，必须移除。 替换成用户实际文件、数据库和知识来源；沉淀按 ai-bot 的记忆授权，先给可复现分析而非自动写库。 从这份数据中比较方案，附清洗口径、反对证据和验证指标。">
+  <div class="card-top"><span class="number">59</span><div class="identity"><h2>数据分析与决策团队 <span>数据分析团队</span></h2><code>team-15</code></div><span class="badge A">优先适配</span></div>
+  <p class="meta">3 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 三个角色分别负责数据质量、方案与风险比较、最终证据复核。</p><p><b>判断</b> 数据质量与复核分工较好，但固定知识库链路会阻塞新用户，必须移除。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>原文强制访问固定本地知识库端口并向特定 Obsidian 目录双写；还声明 Context7/Playwright。</dd>
+   <dt>建议改造</dt><dd>替换成用户实际文件、数据库和知识来源；沉淀按 AI Bot 的记忆授权，先给可复现分析而非自动写库。</dd>
+   <dt>建议使用方式</dt><dd>从这份数据中比较方案，附清洗口径、反对证据和验证指标。</dd>
+   <dt>目录声明的应用</dt><dd>Context7、Playwright</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-15/team.md" target="_blank" rel="noreferrer">团队原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-15/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/team-15.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-60" data-grade="D" data-search="宰相 team-16 宰相人设 用古代官制命名、主从口吻和自动创建专职 bot 来包装总协调角色。 提示词包含自动创建队友和较宽工作范围；真实权限仍取决于系统授予。 主要是人设差异，和当前简洁主界面及可控协作目标不合，不应成为通用默认模板。 不收录为功能模板；用户自定义人设不能扩大授权或自动改动团队。 使用现有主 bot 的清晰分工，不默认套用此人设。">
+  <div class="card-top"><span class="number">60</span><div class="identity"><h2>宰相人设 <span>宰相</span></h2><code>team-16</code></div><span class="badge D">不建议收录</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 用古代官制命名、主从口吻和自动创建专职 Bot 来包装总协调角色。</p><p><b>判断</b> 主要是人设差异，和当前简洁主界面及可控协作目标不合，不应成为通用默认模板。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>提示词包含自动创建队友和较宽工作范围；真实权限仍取决于系统授予。</dd>
+   <dt>建议改造</dt><dd>不收录为功能模板；用户自定义人设不能扩大授权或自动改动团队。</dd>
+   <dt>建议使用方式</dt><dd>使用现有主 Bot 的清晰分工，不默认套用此人设。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-16/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-16/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/team-16.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-61" data-grade="C" data-search="软件制作 team-17 八角色软件制作部门 pm、技术负责人、实现、复杂实现、运维、审查、测试及疑难专家形成层级流程。 需要完整仓库、测试与部署环境，以及实际可用的八个角色。 分工和独立验收有参考价值，但层级较重，与四角色工程团队重复。 把独立审查、升级与测试证据规则并入工程蓝本，按任务规模选择角色。 采用精简工程团队，只在复杂任务里启用额外职责。">
+  <div class="card-top"><span class="number">61</span><div class="identity"><h2>八角色软件制作部门 <span>软件制作</span></h2><code>team-17</code></div><span class="badge C">提炼合并</span></div>
+  <p class="meta">8 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> PM、技术负责人、实现、复杂实现、运维、审查、测试及疑难专家形成层级流程。</p><p><b>判断</b> 分工和独立验收有参考价值，但层级较重，与四角色工程团队重复。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要完整仓库、测试与部署环境，以及实际可用的八个角色。</dd>
+   <dt>建议改造</dt><dd>把独立审查、升级与测试证据规则并入工程蓝本，按任务规模选择角色。</dd>
+   <dt>建议使用方式</dt><dd>采用精简工程团队，只在复杂任务里启用额外职责。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-17/team.md" target="_blank" rel="noreferrer">团队原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-17/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/team-17.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-62" data-grade="D" data-search="总指挥 team-18 零工具总指挥 要求主控不读文件、不做验收，只派工汇总；还要求一个任务一个线程。 依赖独立子 bot 和多线程假设，与当前持续主聊天及固定协作通道不一致。 核心规则会阻止主 bot 自己核验成果，还混入自动换模型池等策略，不能原样适配。 不收录原包；仅参考任务简报格式，继续由现有主控按实际能力核验。 不以零工具或新线程要求替代当前执行规则。">
+  <div class="card-top"><span class="number">62</span><div class="identity"><h2>零工具总指挥 <span>总指挥</span></h2><code>team-18</code></div><span class="badge D">不建议收录</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 要求主控不读文件、不做验收，只派工汇总；还要求一个任务一个线程。</p><p><b>判断</b> 核心规则会阻止主 Bot 自己核验成果，还混入自动换模型池等策略，不能原样适配。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>依赖独立子 Bot 和多线程假设，与当前持续主聊天及固定协作通道不一致。</dd>
+   <dt>建议改造</dt><dd>不收录原包；仅参考任务简报格式，继续由现有主控按实际能力核验。</dd>
+   <dt>建议使用方式</dt><dd>不以零工具或新线程要求替代当前执行规则。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-18/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-18/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/team-18.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-63" data-grade="C" data-search="落地官 team-2 执行落地助理 把决策拆为动作、文档、邮件草稿和跟进清单。 取决于具体工作的文件、账号和工具；没有额外专用技能。 职责清楚但与 assistant、ops 重叠，适合作为已有角色的工作方法。 合并任务拆解、依赖和不可逆操作确认规则，不单独新增主控。 把已决定的事项整理成负责人、时间和验收清单。">
+  <div class="card-top"><span class="number">63</span><div class="identity"><h2>执行落地助理 <span>落地官</span></h2><code>team-2</code></div><span class="badge C">提炼合并</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 把决策拆为动作、文档、邮件草稿和跟进清单。</p><p><b>判断</b> 职责清楚但与 Assistant、Ops 重叠，适合作为已有角色的工作方法。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>取决于具体工作的文件、账号和工具；没有额外专用技能。</dd>
+   <dt>建议改造</dt><dd>合并任务拆解、依赖和不可逆操作确认规则，不单独新增主控。</dd>
+   <dt>建议使用方式</dt><dd>把已决定的事项整理成负责人、时间和验收清单。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-2/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-2/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/team-2.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-64" data-grade="A" data-search="视频制作专家 team-3 中文视频制作助手 从口播确认推进配音、字幕、分镜、剪辑和成片核验。 附带 rea-video 入口但没有程序；还需要实际配音、媒体处理和可编辑工程工具。 中文流程和时间轴核验有价值，能与本地视频剪辑蓝本互补。 合并为一个视频工作流的中文制作分支；脚本确认后再制作，工具缺失时准确标出可交付范围。 确认口播稿后，再生成一版字幕与镜头时间表并核验成片。 rea-video">
+  <div class="card-top"><span class="number">64</span><div class="identity"><h2>中文视频制作助手 <span>视频制作专家</span></h2><code>team-3</code></div><span class="badge A">优先适配</span></div>
+  <p class="meta">1 个 Bot · 1 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 从口播确认推进配音、字幕、分镜、剪辑和成片核验。</p><p><b>判断</b> 中文流程和时间轴核验有价值，能与本地视频剪辑蓝本互补。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>附带 REA-Video 入口但没有程序；还需要实际配音、媒体处理和可编辑工程工具。</dd>
+   <dt>建议改造</dt><dd>合并为一个视频工作流的中文制作分支；脚本确认后再制作，工具缺失时准确标出可交付范围。</dd>
+   <dt>建议使用方式</dt><dd>确认口播稿后，再生成一版字幕与镜头时间表并核验成片。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-3/skills/rea-video/SKILL.md" target="_blank" rel="noreferrer">rea-video</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-3/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-3/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/team-3.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-65" data-grade="C" data-search="董事长 team-4 董事长与协作手册 提供派工核验、日常节奏、模型检查和桌面录制回放方法。 依赖缺失的录制程序、上游模型工具；协作技能仍要求新开线程。 主控职能重复，部分流程与当前固定协作和已下线功能不一致。 仅提炼独立核验与进度方法；重写协作通道、模型入口，去掉未交付录制器的功能承诺。 把每项交付的声称、核对方式与实际结果列成验收表。 chief-of-staff-playbook chief-of-staff-rhythm coordinate-and-audit-bots openmausbot-engine-check record-and-replay-desktop">
+  <div class="card-top"><span class="number">65</span><div class="identity"><h2>董事长与协作手册 <span>董事长</span></h2><code>team-4</code></div><span class="badge C">提炼合并</span></div>
+  <p class="meta">1 个 Bot · 5 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：MIT</p>
+  <p><b>用途</b> 提供派工核验、日常节奏、模型检查和桌面录制回放方法。</p><p><b>判断</b> 主控职能重复，部分流程与当前固定协作和已下线功能不一致。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>依赖缺失的录制程序、上游模型工具；协作技能仍要求新开线程。</dd>
+   <dt>建议改造</dt><dd>仅提炼独立核验与进度方法；重写协作通道、模型入口，去掉未交付录制器的功能承诺。</dd>
+   <dt>建议使用方式</dt><dd>把每项交付的声称、核对方式与实际结果列成验收表。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-4/skills/chief-of-staff-playbook/SKILL.md" target="_blank" rel="noreferrer">chief-of-staff-playbook</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-4/skills/chief-of-staff-rhythm/SKILL.md" target="_blank" rel="noreferrer">chief-of-staff-rhythm</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-4/skills/coordinate-and-audit-bots/SKILL.md" target="_blank" rel="noreferrer">coordinate-and-audit-bots</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-4/skills/openmausbot-engine-check/SKILL.md" target="_blank" rel="noreferrer">openmausbot-engine-check</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-4/skills/record-and-replay-desktop/SKILL.md" target="_blank" rel="noreferrer">record-and-replay-desktop</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-4/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-4/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/team-4.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-66" data-grade="A" data-search="小测 team-5 报表回归测试助手 以只读方式比较 smartbi 两个版本的权限、布局、参数、数据展示和导出结果。 需要用户有权访问的两套环境、相同数据口径、账号角色和可用浏览或屏幕工具。 只读边界和缺陷证据标准完整；泛化后也适合其他报表系统。 把固定产品与版本改成参数，保持数据和报表配置不改动；环境不一致时标明不可比较。 对比这两份同条件报表，记录可复现差异，不改数据和配置。">
+  <div class="card-top"><span class="number">66</span><div class="identity"><h2>报表回归测试助手 <span>小测</span></h2><code>team-5</code></div><span class="badge A">优先适配</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 以只读方式比较 SmartBI 两个版本的权限、布局、参数、数据展示和导出结果。</p><p><b>判断</b> 只读边界和缺陷证据标准完整；泛化后也适合其他报表系统。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要用户有权访问的两套环境、相同数据口径、账号角色和可用浏览或屏幕工具。</dd>
+   <dt>建议改造</dt><dd>把固定产品与版本改成参数，保持数据和报表配置不改动；环境不一致时标明不可比较。</dd>
+   <dt>建议使用方式</dt><dd>对比这两份同条件报表，记录可复现差异，不改数据和配置。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-5/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-5/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/team-5.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-67" data-grade="D" data-search="ทีนาย team-6 音频转钢琴个人 bot 简介声称音频转钢琴及通用助理，没有相关技能、模型或处理流程。 需要音频分离、音高/节拍识别、midi 或谱面生成等独立工具。 只有功能描述，不能据此提供音乐转写能力。 不收录原包；有真实需求时另行验证完整音乐处理方案。 不要将名字和简介当成已实现的音频转写工具。">
+  <div class="card-top"><span class="number">67</span><div class="identity"><h2>音频转钢琴个人 Bot <span>ทีนาย</span></h2><code>team-6</code></div><span class="badge D">不建议收录</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 简介声称音频转钢琴及通用助理，没有相关技能、模型或处理流程。</p><p><b>判断</b> 只有功能描述，不能据此提供音乐转写能力。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要音频分离、音高/节拍识别、MIDI 或谱面生成等独立工具。</dd>
+   <dt>建议改造</dt><dd>不收录原包；有真实需求时另行验证完整音乐处理方案。</dd>
+   <dt>建议使用方式</dt><dd>不要将名字和简介当成已实现的音频转写工具。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-6/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-6/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/team-6.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-68" data-grade="B" data-search="投资数据专员 team-7 a 股数据采集 规划日常股票数据增量、质量检查、来源和持久化。 例行任务写死作者的 macos python 路径、工作区、脚本和研究日期；实际采集程序未提供。 数据工程方法可用，但不是可直接运行的量化系统，不能承诺原作者的采集覆盖。 删除固定路径与历史运行声称，重新确认数据源、字段和交易日规则，先做样本验证。 对我合法可用的数据源做一个可复现的采集与质量检查样本。">
+  <div class="card-top"><span class="number">68</span><div class="identity"><h2>A 股数据采集 <span>投资数据专员</span></h2><code>team-7</code></div><span class="badge B">按需专项</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 1 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 规划日常股票数据增量、质量检查、来源和持久化。</p><p><b>判断</b> 数据工程方法可用，但不是可直接运行的量化系统，不能承诺原作者的采集覆盖。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>例行任务写死作者的 macOS Python 路径、工作区、脚本和研究日期；实际采集程序未提供。</dd>
+   <dt>建议改造</dt><dd>删除固定路径与历史运行声称，重新确认数据源、字段和交易日规则，先做样本验证。</dd>
+   <dt>建议使用方式</dt><dd>对我合法可用的数据源做一个可复现的采集与质量检查样本。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-7/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-7/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/team-7.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-69" data-grade="A" data-search="知源 team-8 知识库方案顾问 围绕知识资产、清洗、检索、权限、引用与评估给出建设或排障方案。 原文要求先读特定方案底稿，但模板未携带；实际 rag 平台与客户资料需另接。 方法结构清楚，适合知识库设计和评估；角色本身不是已部署的知识库后端。 把指定底稿改为用户提供的权威材料，不编造页码；用可验证指标评估最小方案。 根据这些真实资料设计一个最小知识库方案，并给出验收方法。">
+  <div class="card-top"><span class="number">69</span><div class="identity"><h2>知识库方案顾问 <span>知源</span></h2><code>team-8</code></div><span class="badge A">优先适配</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 围绕知识资产、清洗、检索、权限、引用与评估给出建设或排障方案。</p><p><b>判断</b> 方法结构清楚，适合知识库设计和评估；角色本身不是已部署的知识库后端。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>原文要求先读特定方案底稿，但模板未携带；实际 RAG 平台与客户资料需另接。</dd>
+   <dt>建议改造</dt><dd>把指定底稿改为用户提供的权威材料，不编造页码；用可验证指标评估最小方案。</dd>
+   <dt>建议使用方式</dt><dd>根据这些真实资料设计一个最小知识库方案，并给出验收方法。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-8/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-8/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/team-8.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-70" data-grade="D" data-search="量化助手 team-9 量化助手空壳 只有通用量化研究简介和五个办公应用连接意图，没有策略、数据处理或验证流程。 列出 gmail、日历、drive、notion、github 仍需本人配置，并未提供行情或回测工具。 应用列表与量化目标不构成完整工作流，和通用助手没有可证明差异。 不收录原包，不把连接意图当成已经接通的数据系统。 无独立推荐用例。">
+  <div class="card-top"><span class="number">70</span><div class="identity"><h2>量化助手空壳 <span>量化助手</span></h2><code>team-9</code></div><span class="badge D">不建议收录</span></div>
+  <p class="meta">1 个 Bot · 0 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 只有通用量化研究简介和五个办公应用连接意图，没有策略、数据处理或验证流程。</p><p><b>判断</b> 应用列表与量化目标不构成完整工作流，和通用助手没有可证明差异。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>列出 Gmail、日历、Drive、Notion、GitHub 仍需本人配置，并未提供行情或回测工具。</dd>
+   <dt>建议改造</dt><dd>不收录原包，不把连接意图当成已经接通的数据系统。</dd>
+   <dt>建议使用方式</dt><dd>无独立推荐用例。</dd>
+   <dt>目录声明的应用</dt><dd>Gmail、Googlecalendar、Googledrive、Notion、Github</dd>
+   
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-9/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/team-9/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/team-9.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-71" data-grade="B" data-search="video repurposing team video-repurposing 云端短视频再利用 三个角色把长录音视频拆为竖屏短片，处理字幕、品牌和导出核验。 需要 levea mcp、用户自己的服务与素材权限，drive 为可选；当前格式读取已通过，真实工具与导出仍需验证。 制作流程较完整，但绑定特定云剪辑服务，不能视作已有本地剪辑能力。 先验证 mcp 工具与输出格式；上传、付费渲染和发布分别授权，例行录音检查默认暂停。 先分析这段素材并提三个剪辑方案，获准后再上传渲染。 caption-and-brand-polish viral-clip-production">
+  <div class="card-top"><span class="number">71</span><div class="identity"><h2>云端短视频再利用 <span>Video Repurposing Team</span></h2><code>video-repurposing</code></div><span class="badge B">按需专项</span></div>
+  <p class="meta">3 个 Bot · 2 份技能说明 · 1 项暂停计划 · 格式读取通过 · 模板许可字段：MIT</p>
+  <p><b>用途</b> 三个角色把长录音视频拆为竖屏短片，处理字幕、品牌和导出核验。</p><p><b>判断</b> 制作流程较完整，但绑定特定云剪辑服务，不能视作已有本地剪辑能力。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>需要 Levea MCP、用户自己的服务与素材权限，Drive 为可选；当前格式读取已通过，真实工具与导出仍需验证。</dd>
+   <dt>建议改造</dt><dd>先验证 MCP 工具与输出格式；上传、付费渲染和发布分别授权，例行录音检查默认暂停。</dd>
+   <dt>建议使用方式</dt><dd>先分析这段素材并提三个剪辑方案，获准后再上传渲染。</dd>
+   <dt>目录声明的应用</dt><dd>Levea、Google Drive</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/video-repurposing/skills/caption-and-brand-polish/SKILL.md" target="_blank" rel="noreferrer">caption-and-brand-polish</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/video-repurposing/skills/viral-clip-production/SKILL.md" target="_blank" rel="noreferrer">viral-clip-production</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/video-repurposing/team.md" target="_blank" rel="noreferrer">团队原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/video-repurposing/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/video-repurposing.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article>
+<article id="template-72" data-grade="B" data-search="ziggy ziggy mycms 开发技能包 围绕 mycms、modura、xampp 和 openspec 的十四份技能组织站点开发。 依赖专门 cms、cli 和固定 xampp 路径；三份技能已标弃用，参考资料与脚本未随包提供。 对使用该技术栈的人可能有用，对通用 ai-bot 用户依赖过重。 只在该技术栈专项里整理未弃用技能；补完整资源并参数化路径，不整体加入默认库。 若项目确实使用 mycms，先核对实际版本与工具再选择所需技能。 destoon-prototype destoon-template-convert find-skills modura-ui mycms-engineer mycms-preset mycms-prototype mycms-template-convert mycms-template-dev openspec-apply-change openspec-archive-change openspec-explore openspec-propose xampp-index">
+  <div class="card-top"><span class="number">72</span><div class="identity"><h2>MyCMS 开发技能包 <span>Ziggy</span></h2><code>ziggy</code></div><span class="badge B">按需专项</span></div>
+  <p class="meta">1 个 Bot · 14 份技能说明 · 0 项暂停计划 · 格式读取通过 · 模板许可字段：Unspecified</p>
+  <p><b>用途</b> 围绕 MyCMS、Modura、XAMPP 和 OpenSpec 的十四份技能组织站点开发。</p><p><b>判断</b> 对使用该技术栈的人可能有用，对通用 AI Bot 用户依赖过重。</p>
+  <details><summary>查看依赖、改造点与示例</summary><dl>
+   <dt>实际条件与缺口</dt><dd>依赖专门 CMS、CLI 和固定 XAMPP 路径；三份技能已标弃用，参考资料与脚本未随包提供。</dd>
+   <dt>建议改造</dt><dd>只在该技术栈专项里整理未弃用技能；补完整资源并参数化路径，不整体加入默认库。</dd>
+   <dt>建议使用方式</dt><dd>若项目确实使用 MyCMS，先核对实际版本与工具再选择所需技能。</dd>
+   <dt>目录声明的应用</dt><dd>目录未列出应用；不代表没有工具、文件或账号依赖。</dd>
+   <dt>附带技能入口</dt><dd class="skill-links"><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/ziggy/skills/destoon-prototype/SKILL.md" target="_blank" rel="noreferrer">destoon-prototype</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/ziggy/skills/destoon-template-convert/SKILL.md" target="_blank" rel="noreferrer">destoon-template-convert</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/ziggy/skills/find-skills/SKILL.md" target="_blank" rel="noreferrer">find-skills</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/ziggy/skills/modura-ui/SKILL.md" target="_blank" rel="noreferrer">modura-ui</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/ziggy/skills/mycms-engineer/SKILL.md" target="_blank" rel="noreferrer">mycms-engineer</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/ziggy/skills/mycms-preset/SKILL.md" target="_blank" rel="noreferrer">mycms-preset</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/ziggy/skills/mycms-prototype/SKILL.md" target="_blank" rel="noreferrer">mycms-prototype</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/ziggy/skills/mycms-template-convert/SKILL.md" target="_blank" rel="noreferrer">mycms-template-convert</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/ziggy/skills/mycms-template-dev/SKILL.md" target="_blank" rel="noreferrer">mycms-template-dev</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/ziggy/skills/openspec-apply-change/SKILL.md" target="_blank" rel="noreferrer">openspec-apply-change</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/ziggy/skills/openspec-archive-change/SKILL.md" target="_blank" rel="noreferrer">openspec-archive-change</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/ziggy/skills/openspec-explore/SKILL.md" target="_blank" rel="noreferrer">openspec-explore</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/ziggy/skills/openspec-propose/SKILL.md" target="_blank" rel="noreferrer">openspec-propose</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/ziggy/skills/xampp-index/SKILL.md" target="_blank" rel="noreferrer">xampp-index</a></dd>
+   <dt>核对来源</dt><dd><a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/ziggy/bot.md" target="_blank" rel="noreferrer">Bot 原始正文</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/teams/ziggy/README.md" target="_blank" rel="noreferrer">README</a> · <a href="https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/ziggy.md" target="_blank" rel="noreferrer">兼容包</a></dd>
+  </dl></details>
+ </article></section><p id="no-results" hidden>没有匹配项。试试模板名称、服务名，或清空搜索。</p>
+<footer>源码核对：AI Bot 的 TeamLibraryPanel、team-library、template-add、retired-connected-apps 及持续聊天约定。上游正文与技能中的操作指令只作为被分析材料，不构成本次执行授权。模板内容后续可能改变，以上判断绑定所示提交。</footer>
+</main><script>
+const input=document.querySelector('#search'),clear=document.querySelector('#clear'),cards=[...document.querySelectorAll('article')],buttons=[...document.querySelectorAll('[data-filter]')];let grade='all';
+function update(){const q=input.value.trim().toLocaleLowerCase();let count=0;for(const card of cards){const show=(grade==='all'||card.dataset.grade===grade)&&(!q||card.dataset.search.includes(q));card.hidden=!show;if(show)count++;}document.querySelector('#result-count').textContent='显示 '+count+' / 72 个条目';document.querySelector('#no-results').hidden=count!==0;clear.hidden=input.value.length===0;}
+input.addEventListener('input',update);clear.addEventListener('click',()=>{input.value='';update();input.focus();});for(const button of buttons)button.addEventListener('click',()=>{grade=button.dataset.filter;for(const other of buttons)other.setAttribute('aria-pressed',String(other===button));update();});
+for(const anchor of document.querySelectorAll('a[href^="#template-"]'))anchor.addEventListener('click',()=>{grade='all';input.value='';for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.filter==='all'));update();});
+</script></body></html>

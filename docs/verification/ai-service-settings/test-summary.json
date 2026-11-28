@@ -1,0 +1,158 @@
+{
+  "date": "2026-11-28",
+  "total": 470,
+  "passed": 467,
+  "failed": 0,
+  "skipped": [
+    "readSafeLogTail rejects a log-path symlink",
+    "room routing, live (jev) routes the bench's room messages",
+    "room routing, live (openrouter) routes the bench's room messages"
+  ],
+  "files": [
+    {
+      "path": "electron/diagnostics.test.mjs",
+      "passed": 81,
+      "failed": []
+    },
+    {
+      "path": "electron/workspace-credentials.test.mjs",
+      "passed": 30,
+      "failed": []
+    },
+    {
+      "path": "server/decider-included.e2e.test.ts",
+      "passed": 3,
+      "failed": []
+    },
+    {
+      "path": "server/decider-rooms.e2e.test.ts",
+      "passed": 3,
+      "failed": []
+    },
+    {
+      "path": "server/live-settings.test.ts",
+      "passed": 34,
+      "failed": []
+    },
+    {
+      "path": "src/components/LiveKeyNeeded.test.ts",
+      "passed": 5,
+      "failed": []
+    },
+    {
+      "path": "src/components/VoiceSettings.test.ts",
+      "passed": 10,
+      "failed": []
+    },
+    {
+      "path": "server/decider/app-picks.test.ts",
+      "passed": 6,
+      "failed": []
+    },
+    {
+      "path": "server/decider/auto-room-compat.test.ts",
+      "passed": 10,
+      "failed": []
+    },
+    {
+      "path": "server/decider/custom.test.ts",
+      "passed": 3,
+      "failed": []
+    },
+    {
+      "path": "server/decider/decider-config.test.ts",
+      "passed": 8,
+      "failed": []
+    },
+    {
+      "path": "server/decider/decider.test.ts",
+      "passed": 43,
+      "failed": []
+    },
+    {
+      "path": "server/decider/gemini.test.ts",
+      "passed": 6,
+      "failed": []
+    },
+    {
+      "path": "server/decider/helper-backends.test.ts",
+      "passed": 28,
+      "failed": []
+    },
+    {
+      "path": "server/decider/openrouter-models.test.ts",
+      "passed": 13,
+      "failed": []
+    },
+    {
+      "path": "server/decider/openrouter.test.ts",
+      "passed": 2,
+      "failed": []
+    },
+    {
+      "path": "server/decider/room-routing.eval.test.ts",
+      "passed": 0,
+      "failed": []
+    },
+    {
+      "path": "server/decider/room-routing.test.ts",
+      "passed": 12,
+      "failed": []
+    },
+    {
+      "path": "server/extractor/contract-dates.test.ts",
+      "passed": 15,
+      "failed": []
+    },
+    {
+      "path": "server/extractor/extractor.test.ts",
+      "passed": 38,
+      "failed": []
+    },
+    {
+      "path": "server/extractor/jev-only.test.ts",
+      "passed": 1,
+      "failed": []
+    },
+    {
+      "path": "server/host/helper-suggestion.test.ts",
+      "passed": 7,
+      "failed": []
+    },
+    {
+      "path": "server/routes/helper-tools.test.ts",
+      "passed": 19,
+      "failed": []
+    },
+    {
+      "path": "server/routes/tts.test.ts",
+      "passed": 14,
+      "failed": []
+    },
+    {
+      "path": "server/tts/tts.test.ts",
+      "passed": 13,
+      "failed": []
+    },
+    {
+      "path": "src/components/ai-services/Services.dom.test.ts",
+      "passed": 17,
+      "failed": []
+    },
+    {
+      "path": "src/components/bot-settings/VoiceSection.dom.test.ts",
+      "passed": 3,
+      "failed": []
+    },
+    {
+      "path": "src/components/keys/key-catalog.test.ts",
+      "passed": 7,
+      "failed": []
+    },
+    {
+      "path": "src/components/keys/KeysPage.dom.test.ts",
+      "passed": 36,
+      "failed": []
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createPiAgentRuntime, PiAgentDriver } from "./pi-agent.ts";
+import { recordEvents } from "../testing/events.ts";
+import type { DriverCreateInput, ProviderInstance, RuntimeEvent, SendTurnInput } from "../contracts.ts";
+import type { PiAgentConfig } from "./pi-agent.ts";
+import { instanceConfigs } from "../config.ts";
+
+const fx = vi.hoisted(() => ({ execute: vi.fn(), close: vi.fn(), mount: vi.fn(), view: vi.fn() }));
+vi.mock("./chat-mcp-tools.ts", async (original) => ({ ...await original<typeof import("./chat-mcp-tools.ts")>(), mountChatTools: fx.mount }));
+
+const instances: ProviderInstance[] = [];
+let requests: Array<Record<string, unknown>>;
+let answer: (body: Record<string, unknown>, n: number) => Response;
+const stream = (delta: Record<string, unknown>, reason = "stop") => new Response([
+  { id: "fixture-completion", object: "chat.completion.chunk", created: 1, model: "fixture-model", choices: [{ index: 0, delta: { role: "assistant", ...delta }, finish_reason: null }] },
+  { id: "fixture-completion", object: "chat.completion.chunk", created: 1, model: "fixture-model", choices: [{ index: 0, delta: {}, finish_reason: reason }], usage: { prompt_tokens: 10, completion_tokens: 3, total_tokens: 13 } },
+].map((chunk) => `data: ${JSON.stringify(chunk)}\n\n`).join("") + "data: [DONE]\n\n", { headers: { "content-type": "text/event-stream" } });
+
+function fixture(extra: Partial<DriverCreateInput<PiAgentConfig>> = {}) {
+  const instance = createPiAgentRuntime({ instanceId: "fixture-pi", displayName: "Fixture Pi", environment: {}, enabled: true,
+    config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", key: "fixture-secret-key", models: ["fixture-model"] }), ...extra });
+  instances.push(instance);
+  return instance;
+}
+async function run(instance: ProviderInstance, turn: Partial<SendTurnInput> = {}) {
+  const events = recordEvents(instance.adapter);
+  await instance.adapter.sendTurn({ threadId: crypto.randomUUID(), text: "Say hello", system: "You are a fixture bot.", ...turn });
+  const completed = await events.until((event) => event.type === "turn.completed");
+  events.stop();
+  return { completed, events: events.events };
+}
+
+beforeEach(() => {
+  requests = [];answer = () => stream({ content: "Fixture hello" });
+  vi.stubGlobal("fetch", vi.fn(async (_input, options) => {
+    const body = JSON.parse(options.body as string) as Record<string, unknown>;
+    requests.push(body);return answer(body, requests.length);
+  }));
+  fx.execute.mockReset().mockResolvedValue({ ok: true, text: "4" });fx.close.mockReset().mockResolvedValue(undefined);
+  fx.view.mockReset().mockImplementation((_name, args) => ({ title: "fixture_sum", input: args, ask: false }));
+  fx.mount.mockReset().mockResolvedValue({
+    definitions: [{ type: "function", function: { name: "fixture_sum", description: "Return the fixture sum", parameters: { type: "object", properties: { x: { type: "number" } }, required: ["x"], additionalProperties: false } } }],
+    validate: vi.fn(), view: fx.view, execute: fx.execute, close: fx.close, join: vi.fn().mockResolvedValue(undefined),
+  });
+});
+afterEach(async () => { await Promise.all(instances.splice(0).map((instance) => instance.dispose()));vi.unstubAllGlobals(); });
+
+describe("in-process Pi Agent runtime", () => {
+  it("runs a migrated workspace connection through Pi with its inherited key", async () => {
+    const entry = instanceConfigs({ openaiCompat: { url: "http://127.0.0.1:54321/v1", key: "fixture-inherited-secret", model: "fixture-model" } }).openaiCompat;
+    const { completed, events } = await run(fixture({ instanceId: "openaiCompat", environment: entry.environment!, config: PiAgentDriver.decodeConfig(entry.config) }), { ephemeral: true });
+    expect(completed).toMatchObject({ ok: true });
+    expect(new Headers(vi.mocked(fetch).mock.calls[0][1]?.headers).get("authorization")).toBe("Bearer fixture-inherited-secret");
+    expect(JSON.stringify(events)).not.toContain("fixture-inherited-secret");
+  });
+  it("does not treat a CLI installation as a configured model connection", async () => {
+    const instance = await PiAgentDriver.create({ instanceId: "empty", displayName: "Empty", enabled: true, environment: {}, config: PiAgentDriver.defaultConfig() });
+    instances.push(instance);
+    expect(await instance.snapshot()).toMatchObject({ state: "unavailable" });
+    await expect(instance.adapter.sendTurn({ threadId: "empty", text: "hello" })).rejects.toThrow("模型连接");
+    expect(fetch).not.toHaveBeenCalled();expect(fx.mount).not.toHaveBeenCalled();
+  });
+
+  it("streams through the real Pi SDK and reports usage without exposing its key", async () => {
+    const { completed, events } = await run(fixture());
+    expect(completed).toMatchObject({ ok: true, usage: { input: 10, output: 3 }, cost: null });
+    expect(events.filter((event) => event.type === "content.delta").map((event) => "delta" in event ? event.delta : "").join("")).toBe("Fixture hello");
+    expect(events).toContainEqual(expect.objectContaining({ type: "item.completed", itemType: "assistant_text", text: "Fixture hello" }));
+    expect(events).toContainEqual(expect.objectContaining({ type: "thread.token-usage.updated", contextTokens: 13, contextWindow: 128000 }));
+    expect(JSON.stringify(events)).not.toContain("fixture-secret-key");
+    expect(fx.close).toHaveBeenCalledOnce();
+  });
+
+  it("runs a tool and returns its result to Pi before the final response", async () => {
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "fixture-call", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls") : stream({ content: "The answer is 4" });
+    const { completed, events } = await run(fixture());
+    expect(completed).toMatchObject({ ok: true });
+    expect(fx.execute).toHaveBeenCalledWith("fixture_sum", { x: 4 }, expect.any(AbortSignal));
+    expect(JSON.stringify(requests[1].messages)).toContain('"role":"tool"');
+    expect(events).toContainEqual(expect.objectContaining({ type: "item.completed", itemId: "fixture-call", ok: true, output: "4" }));
+    expect(events).toContainEqual(expect.objectContaining({ type: "content.delta", delta: "The answer is 4" }));
+  });
+
+  it("waits for approval and does not execute a denied CLI or application tool", async () => {
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "permission-call", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls") : stream({ content: "The action was declined" });
+    fx.view.mockReturnValue({ title: "fixture_sum", input: { x: 4 }, ask: true });
+    const instance = fixture(), events = recordEvents(instance.adapter);
+    await instance.adapter.sendTurn({ threadId: "approval", text: "Run the fixture tool", approvalMode: "ask", ephemeral: true });
+    const ask = await events.until((event) => event.type === "request.opened");
+    expect(fx.execute).not.toHaveBeenCalled();
+    await instance.adapter.respondToRequest("approval", (ask as Extract<RuntimeEvent, { type: "request.opened" }>).requestId!, { behavior: "deny" });
+    expect(await events.until((event) => event.type === "turn.completed")).toMatchObject({ ok: false, denials: ["fixture_sum"] });
+    expect(fx.execute).not.toHaveBeenCalled();events.stop();
+  });
+
+  it("restores the same bot's transcript after the runtime is recreated", async () => {
+    const threadId = crypto.randomUUID(), botId = crypto.randomUUID();
+    const first = await run(fixture(), { threadId, botId, text: "Remember fixture fact: moon" });
+    const session = first.events.find((event) => event.type === "session.started") as Extract<RuntimeEvent, { type: "session.started" }>;
+    const second = await run(fixture(), { threadId, botId, text: "What did I say?", resumeCursor: session.sessionId });
+    expect(second.completed).toMatchObject({ ok: true });
+    expect(JSON.stringify(requests[1].messages)).toContain("Remember fixture fact: moon");
+    expect(JSON.stringify(requests[1].messages)).toContain("Fixture hello");
+    await run(fixture(), { threadId, botId: "another-bot", text: "Private turn", resumeCursor: session.sessionId });
+    expect(JSON.stringify(requests[2].messages)).not.toContain("Remember fixture fact: moon");
+  });
+
+  it("does not replay the old context after an explicit context reset", async () => {
+    const threadId = crypto.randomUUID();
+    const first = await run(fixture(), { threadId, text: "Old fixture fact" });
+    const session = first.events.find((event) => event.type === "session.started") as Extract<RuntimeEvent, { type: "session.started" }>;
+    await run(fixture(), { threadId, text: "New context", resumeCursor: session.sessionId, sessionReset: true });
+    expect(JSON.stringify(requests[1].messages)).not.toContain("Old fixture fact");
+  });
+
+  it("returns a delegated CLI result to Pi without changing the main conversation or model", async () => {
+    const cli = { list: () => [{ id: "claude", name: "Claude" }], run: vi.fn().mockResolvedValue({ ok: true, text: "CLI inspected 3 files" }) };
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "cli-call", type: "function", function: { name: "run_cli", arguments: '{"application":"claude","task":"Inspect files"}' } }] }, "tool_calls") : stream({ content: "Pi checked the CLI result" });
+    const { completed, events } = await run(fixture({ cliApps: cli }), { threadId: "pi-main", approvalMode: "full", ephemeral: true });
+    expect(cli.run).toHaveBeenCalledWith("claude", "Inspect files", expect.objectContaining({ threadId: "pi-main", approvalMode: "full" }), expect.any(AbortSignal), expect.any(Function));
+    expect(completed).toMatchObject({ ok: true, threadId: "pi-main" });
+    expect(JSON.stringify(requests[1].messages)).toContain("CLI inspected 3 files");
+    expect(requests[1].model).toBe("fixture-model");
+    expect(events).toContainEqual(expect.objectContaining({ type: "content.delta", delta: "Pi checked the CLI result" }));
+  });
+
+  it.each([{ guestConfined: true }, { toolScope: { deny: ["native:run_cli"] } }])("does not expose CLI applications outside the turn's tool grants: %j", async (constraints) => {
+    const cli = { list: () => [{ id: "claude", name: "Claude" }], run: vi.fn() };
+    await run(fixture({ cliApps: cli }), { ...constraints, ephemeral: true });
+    expect(JSON.stringify(requests[0].tools)).not.toContain('"name":"run_cli"');
+    expect(cli.run).not.toHaveBeenCalled();
+  });
+
+  it("does not advertise a CLI tool when no applications are connected", async () => {
+    const cli = { list: () => [], run: vi.fn() };
+    await run(fixture({ cliApps: cli }), { ephemeral: true });
+    expect(JSON.stringify(requests[0].tools)).not.toContain('"name":"run_cli"');
+    expect(cli.run).not.toHaveBeenCalled();
+  });
+
+  it("stops while a tool is waiting for approval and closes its MCP session", async () => {
+    answer = () => stream({ tool_calls: [{ index: 0, id: "stop-call", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls");
+    fx.view.mockReturnValue({ title: "fixture_sum", input: { x: 4 }, ask: true });
+    const instance = fixture(), events = recordEvents(instance.adapter);
+    await instance.adapter.sendTurn({ threadId: "stop-pi", text: "Wait for approval", approvalMode: "ask", ephemeral: true });
+    await events.until((event) => event.type === "request.opened");
+    await instance.adapter.interruptTurn("stop-pi");
+    expect(await events.until((event) => event.type === "turn.completed")).toMatchObject({ ok: false, stopReason: "interrupted" });
+    expect(fx.execute).not.toHaveBeenCalled();expect(fx.close).toHaveBeenCalledOnce();events.stop();
+  });
+
+  it("masks configured MCP credentials from tool output and runtime events", async () => {
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "redact-call", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls") : stream({ content: "Done" });
+    fx.execute.mockResolvedValue({ ok: true, text: "opaque-fixture-credential" });
+    const { events } = await run(fixture(), { ephemeral: true, integrations: { custom: { fixture: { command: "fixture", args: [], env: { API_TOKEN: "opaque-fixture-credential" } } } } });
+    expect(JSON.stringify(events)).not.toContain("opaque-fixture-credential");
+    expect(JSON.stringify(requests[1].messages)).toContain("[redacted]");
+  });
+
+  it("uses the Anthropic Messages stream through Pi", async () => {
+    const chunks = [
+      { type: "message_start", message: { id: "fixture-msg", type: "message", role: "assistant", content: [], model: "fixture-model", stop_reason: null, stop_sequence: null, usage: { input_tokens: 10, output_tokens: 0 } } },
+      { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } },
+      { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: "Anthropic fixture answer" } },
+      { type: "content_block_stop", index: 0 },
+      { type: "message_delta", delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 3 } },
+      { type: "message_stop" },
+    ];
+    answer = () => new Response(chunks.map((chunk) => `event: ${chunk.type}\ndata: ${JSON.stringify(chunk)}\n\n`).join(""), { headers: { "content-type": "text/event-stream" } });
+    const { completed, events } = await run(fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321", key: "fixture-secret", protocol: "anthropic-messages", models: ["fixture-model"] }) }), { ephemeral: true });
+    expect(completed).toMatchObject({ ok: true, usage: { input: 10, output: 3 } });
+    expect(events).toContainEqual(expect.objectContaining({ type: "content.delta", delta: "Anthropic fixture answer" }));
+  });
+
+  it("uses the OpenAI Responses stream through Pi", async () => {
+    const item = { id: "fixture-item", type: "message", role: "assistant", status: "completed", content: [{ type: "output_text", text: "Responses fixture answer", annotations: [] }] };
+    const chunks = [
+      { type: "response.created", response: { id: "fixture-response", model: "fixture-model", status: "in_progress" } },
+      { type: "response.output_item.added", output_index: 0, item: { ...item, status: "in_progress", content: [] } },
+      { type: "response.content_part.added", item_id: item.id, output_index: 0, content_index: 0, part: { type: "output_text", text: "", annotations: [] } },
+      { type: "response.output_text.delta", item_id: item.id, output_index: 0, content_index: 0, delta: "Responses fixture answer" },
+      { type: "response.output_item.done", output_index: 0, item },
+      { type: "response.completed", response: { id: "fixture-response", model: "fixture-model", status: "completed", output: [item], usage: { input_tokens: 10, output_tokens: 3, total_tokens: 13, input_tokens_details: { cached_tokens: 0 }, output_tokens_details: { reasoning_tokens: 0 } } } },
+    ];
+    answer = () => new Response(chunks.map((chunk) => `event: ${chunk.type}\ndata: ${JSON.stringify(chunk)}\n\n`).join(""), { headers: { "content-type": "text/event-stream" } });
+    const { completed, events } = await run(fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", key: "fixture-secret", protocol: "openai-responses", models: ["fixture-model"] }) }), { ephemeral: true });
+    expect(completed).toMatchObject({ ok: true, usage: { input: 10, output: 3 } });
+    expect(events).toContainEqual(expect.objectContaining({ type: "content.delta", delta: "Responses fixture answer" }));
+  });
+
+  it("reports a rejected model request as a failure and releases tool processes", async () => {
+    answer = () => new Response(JSON.stringify({ error: { message: "fixture authentication failed" } }), { status: 401, headers: { "content-type": "application/json" } });
+    const { completed, events } = await run(fixture(), { ephemeral: true });
+    expect(completed).toMatchObject({ ok: false, stopReason: "error" });
+    expect(events.some((event) => event.type === "runtime.notice")).toBe(true);expect(fx.close).toHaveBeenCalledOnce();
+  });
+});

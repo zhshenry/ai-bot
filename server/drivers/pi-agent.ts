@@ -1,0 +1,278 @@
+import { Agent, type AgentMessage, type AgentTool, type StreamFn } from "@earendil-works/pi-agent-core";
+import type { Api, AssistantMessage, ImageContent, Model, TextContent } from "@earendil-works/pi-ai";
+import { streamSimple as completions } from "@earendil-works/pi-ai/api/openai-completions";
+import { streamSimple as responses } from "@earendil-works/pi-ai/api/openai-responses";
+import { streamSimple as anthropic } from "@earendil-works/pi-ai/api/anthropic-messages";
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { DATA_DIR } from "../config.ts";
+import { newEventId, newId, type DriverCreateInput, type ProviderDriver, type ProviderInstance, type RuntimeEvent, type RuntimeEventListener, type SendTurnInput } from "../contracts.ts";
+import { ASK_USER_TOOL, ASK_USER_TOOL_DEFINITION, askQuestionSummary, parseAskQuestions, questionChoices } from "../../shared/ask-question.ts";
+import { allowsTool, parseToolScope } from "../../shared/tool-scope.ts";
+import { redactSecretsInText } from "../redact.ts";
+import { createChatToolApproval, refusal } from "./chat-tool-approval.ts";
+import { assertImageTransport, chatImageBudget, chatUserContent, type ChatContentPart } from "./chat-images.ts";
+import { mountChatTools, withHostFileTools, type ChatToolResult, type ChatToolSession } from "./chat-mcp-tools.ts";
+import { PI_AGENT_DRIVER, PI_AGENT_INSTANCE, type PiModelCatalog, type PiProtocol } from "../../shared/pi-agent.ts";
+import { discoverPiModels, piModelKey } from "../pi-model-discovery.ts";
+
+export { PI_AGENT_DRIVER, PI_AGENT_INSTANCE };
+export type { PiProtocol };
+export interface PiAgentConfig {
+  url: string;
+  protocol: PiProtocol;
+  key?: string;
+  apiKeyEnv?: string;
+  catalog?: PiModelCatalog;
+  discoverModels?: boolean;
+  models: string[];
+  contextWindow: number;
+  maxTokens: number;
+}
+
+const streams: Record<PiProtocol, StreamFn> = {
+  "openai-completions": (model, context, options) => completions(model as Model<"openai-completions">, context, options),
+  "openai-responses": (model, context, options) => responses(model as Model<"openai-responses">, context, options),
+  "anthropic-messages": (model, context, options) => anthropic(model as Model<"anthropic-messages">, context, options),
+};
+const emptyUsage = () => ({ input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } });
+
+function decodeConfig(raw: unknown): PiAgentConfig {
+  if (raw !== undefined && raw !== null && (typeof raw !== "object" || Array.isArray(raw))) throw new Error("Provide a model connection object.");
+  const value = (raw ?? {}) as Record<string, unknown>;
+  if (value.key !== undefined && (typeof value.key !== "string" || value.key.length > 8192)) throw new Error("API key must be a string of at most 8192 characters.");
+  if (value.apiKeyEnv !== undefined && (typeof value.apiKeyEnv !== "string" || !/^[A-Z_][A-Z0-9_]*$/.test(value.apiKeyEnv))) throw new Error("Invalid credential environment name.");
+  if (value.catalog !== undefined && !["ollama", "lmstudio", "openai"].includes(value.catalog as string)) throw new Error("Unsupported model catalog.");
+  if (value.url !== undefined && (typeof value.url !== "string" || value.url.length > 2048)) throw new Error("API URL must be a string of at most 2048 characters.");
+  const protocol = value.protocol ?? "openai-completions";
+  if (typeof protocol !== "string" || !Object.hasOwn(streams, protocol)) throw new Error("Unsupported Pi model protocol.");
+  const url = typeof value.url === "string" ? value.url.trim().replace(/\/+$/, "") : "";
+  if (url) {
+    const parsed = new URL(url);
+    if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password || parsed.hash || parsed.search) throw new Error("Use an HTTP(S) API address without credentials, query or fragment.");
+  }
+  const models = value.models ?? (typeof value.model === "string" ? [value.model] : []);
+  if (!Array.isArray(models) || models.length > 200 || models.some((model) => typeof model !== "string" || !model.trim() || model.length > 256)) throw new Error("Provide at most 200 non-empty model IDs, up to 256 characters each.");
+  const positive = (name: string, fallback: number) => {
+    const number = value[name] ?? fallback;
+    if (!Number.isSafeInteger(number) || (number as number) < 1) throw new Error(`${name} must be a positive integer.`);
+    return number as number;
+  };
+  return { url, protocol: protocol as PiProtocol, ...(typeof value.key === "string" && value.key ? { key: value.key } : {}),
+    ...(typeof value.apiKeyEnv === "string" ? { apiKeyEnv: value.apiKeyEnv } : {}),
+    ...(value.catalog ? { catalog: value.catalog as PiModelCatalog } : {}), ...(value.discoverModels === true ? { discoverModels: true } : {}),
+    models: [...new Set(models.map((model: string) => model.trim()))], contextWindow: positive("contextWindow", 128_000), maxTokens: positive("maxTokens", 16_384) };
+}
+
+function imageParts(parts: ChatContentPart[]): (TextContent | ImageContent)[] {
+  return parts.map((part) => {
+    if (part.type === "text") return part;
+    const match = /^data:(image\/[^;]+);base64,([\s\S]+)$/.exec(part.image_url.url);
+    if (!match) throw new Error("Pi image input must be an admitted image attachment.");
+    return { type: "image", mimeType: match[1], data: match[2] };
+  });
+}
+
+export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): ProviderInstance {
+  const config = input.config, listeners = new Set<RuntimeEventListener>();
+  const key = piModelKey(config, input.environment, input.instanceId);
+  let models = config.models.slice();
+  const refreshModels = async () => { models = [...new Set([...models, ...await discoverPiModels(config, key)])]; };
+  if (config.discoverModels && config.url) void refreshModels().catch(() => {});
+  const active = new Map<string, { agent?: Agent; abort: AbortController; turnId: string; done: Promise<void>; approval: ReturnType<typeof createChatToolApproval> }>();
+  const catalog = () => ({ default: models[0] ?? "", options: models.map((id) => ({ id, label: id, contextWindow: config.contextWindow })) });
+  const emit = (event: RuntimeEvent) => { for (const listener of listeners) listener(event); };
+  const modelFor = (selected?: string): Model<Api> => {
+    const id = selected || models[0];
+    if (!config.url || !id) throw new Error("请先在「设置 → AI → 模型连接」配置 Pi Agent 的 API 地址和模型。");
+    if (!models.includes(id) && !config.discoverModels) throw new Error("当前模型连接未配置这个模型，请重新选择。");
+    return { id, name: id, api: config.protocol, provider: input.instanceId, baseUrl: config.url,
+      input: ["text", "image"], reasoning: false, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, contextWindow: config.contextWindow, maxTokens: config.maxTokens };
+  };
+  const sessionFor = (turn: SendTurnInput) => createHash("sha256").update(JSON.stringify([input.instanceId, turn.botId ?? "", turn.threadId])).digest("hex");
+  const sendTurn = async (turn: SendTurnInput) => {
+    const secrets = [key];
+    for (const integration of Object.values(turn.integrations ?? {})) {
+      if (!integration || typeof integration !== "object") continue;
+      const specs = "command" in integration ? [integration] : Object.values(integration);
+      for (const spec of specs) if (spec && typeof spec === "object" && "env" in spec) {
+        for (const [key, value] of Object.entries(spec.env ?? {})) if (/key|token|password|secret|authorization/i.test(key) && typeof value === "string") secrets.push(value);
+      }
+    }
+    const safe = (text: string) => redactSecretsInText(secrets.reduce<string>((value, secret) => secret && secret.length >= 8 ? value.split(secret).join("[redacted]") : value, text));
+    const model = modelFor(turn.model);
+    if (active.has(turn.threadId)) throw new Error("This conversation already has a running turn.");
+    const parsed = parseToolScope(turn.toolScope);
+    if (!parsed.ok) throw new Error(parsed.error);
+    const abort = new AbortController(), turnId = newId();
+    const base = () => ({ eventId: newEventId(), provider: PI_AGENT_DRIVER, threadId: turn.threadId, turnId, createdAt: new Date().toISOString() });
+    const approval = createChatToolApproval({ signal: abort.signal,
+      open: (ask) => emit({ ...base(), type: "request.opened", requestType: "permission", requestId: ask.id, tool: ask.tool, summary: ask.summary }),
+      resolved: (ask, allowed, source) => emit({ ...base(), type: "request.resolved", requestId: ask.id, behavior: allowed ? "allow" : "deny", source }),
+      openQuestion: (ask, questions) => emit({ ...base(), type: "request.opened", requestType: "question", requestId: ask.id, tool: ask.tool, summary: ask.summary, questions, choices: questionChoices(questions) }),
+      resolvedQuestion: (ask, answered, source) => emit({ ...base(), type: "request.resolved", requestId: ask.id, behavior: answered ? "answer" : "deny", source }),
+    });
+    let settle!: () => void;
+    const done = new Promise<void>((resolve) => { settle = resolve; });
+    const running = { abort, turnId, done, approval, agent: undefined as Agent | undefined };
+    active.set(turn.threadId, running);
+    emit({ ...base(), type: "turn.started" });
+    void (async () => {
+      let tools: ChatToolSession | undefined, failure: string | undefined, lastToolFailed = false;
+      const denials: string[] = [], usage = { input: 0, output: 0, cachedInput: 0 };
+      const retainImages = chatImageBudget();
+      const session = sessionFor(turn), directory = join(DATA_DIR, "pi-agent-sessions"), file = join(directory, `${session}.json`);
+      const textResult = (result: ChatToolResult) => {
+        const text = safe(result.text);
+        if (result.images?.length) { assertImageTransport(config.url);retainImages(result.images); }
+        lastToolFailed = !result.ok;
+        return { content: [{ type: "text" as const, text }, ...imageParts(result.images ?? [])], details: { ok: result.ok }, isError: !result.ok };
+      };
+      try {
+        tools = await mountChatTools(withHostFileTools(turn.integrations), abort.signal, true, parsed.scope, turn.mcpCallTimeoutMs, undefined, turn.cwd, safe);
+        for (const message of await tools.join() ?? []) emit({ ...base(), type: "runtime.notice", message: safe(message) });
+        const registered: AgentTool[] = tools.definitions.map(({ function: definition }) => ({
+          name: definition.name, label: definition.name, description: definition.description, parameters: definition.parameters, replay: "never",
+          execute: async (_id, params) => {
+            const args = params as Record<string, unknown>;
+            tools!.validate(definition.name, args);
+            const shown = tools!.view(definition.name, args), summary = safe(JSON.stringify(shown.input));
+            const full = (turn.approvalModeNow?.() ?? turn.approvalMode) === "full";
+            const blocked = approval.floored({ full, threadId: turn.threadId, botId: turn.botId, shown, summary });
+            const allowed = !blocked && (full || !shown.ask || await approval.ask(shown.permissionTool ?? shown.title, summary));
+            abort.signal.throwIfAborted();
+            if (!allowed) { denials.push(shown.title);return textResult({ ok: false, text: refusal(blocked, (message) => emit({ ...base(), type: "runtime.notice", message })) }); }
+            return textResult(await tools!.execute(definition.name, args, abort.signal));
+          },
+        }));
+        if (allowsTool(parsed.scope, { kind: "native", name: ASK_USER_TOOL })) registered.push({
+          name: ASK_USER_TOOL, label: ASK_USER_TOOL, description: ASK_USER_TOOL_DEFINITION.function.description,
+          parameters: ASK_USER_TOOL_DEFINITION.function.parameters, replay: "never",
+          execute: async (_id, params) => {
+            const questions = parseAskQuestions(params);
+            if (!questions) return textResult({ ok: false, text: "Invalid question arguments." });
+            const answer = await approval.question(ASK_USER_TOOL, askQuestionSummary(questions), questions);
+            abort.signal.throwIfAborted();
+            return textResult({ ok: true, text: answer ?? "The person did not answer. Do not assume an answer." });
+          },
+        });
+        if (input.cliApps && input.cliApps.list().length > 0 && !turn.guestConfined && allowsTool(parsed.scope, { kind: "native", name: "run_cli" })) {
+          const apps = input.cliApps;
+          registered.push({ name: "run_cli", label: "CLI 应用", description: `Delegate a concrete task to a connected local CLI application. The result returns here; you remain the bot and must report the outcome. Connected applications: ${apps.list().map((app) => `${app.id} (${app.name})`).join(", ")}. Each app uses its own local configuration and may require sign-in.`,
+            parameters: { type: "object", properties: { application: { type: "string", enum: apps.list().map((app) => app.id) }, task: { type: "string", minLength: 1 } }, required: ["application", "task"], additionalProperties: false }, replay: "never",
+            execute: async (_id, params) => {
+              const args = params as { application: string; task: string };
+              const summary = safe(JSON.stringify(args)), shown = { title: "run_cli", permissionTool: "run_cli", input: args, ask: true };
+              const full = (turn.approvalModeNow?.() ?? turn.approvalMode) === "full";
+              const blocked = approval.floored({ full, threadId: turn.threadId, botId: turn.botId, shown, summary });
+              if (blocked || (!full && !await approval.ask("run_cli", summary))) { denials.push("run_cli");return textResult({ ok: false, text: refusal(blocked, (message) => emit({ ...base(), type: "runtime.notice", message })) }); }
+              return textResult(await apps.run(args.application, args.task, turn, abort.signal, async (request) => {
+                if (request.requestType === "question" && request.questions?.length) {
+                  const message = await approval.question(request.tool ?? "run_cli", safe(request.summary), request.questions);
+                  return message === null ? { behavior: "deny" } : { behavior: "answer", message };
+                }
+                const allowed = await approval.ask(request.tool ?? "run_cli", safe(request.summary));
+                return { behavior: allowed ? "allow" : "deny" };
+              }));
+            },
+          });
+        }
+        let messages: AgentMessage[] = [];
+        if (!turn.sessionReset && turn.resumeCursor === session) {
+          try { messages = JSON.parse(readFileSync(file, "utf8")) as AgentMessage[]; }
+          catch { if (turn.resumeCursor) emit({ ...base(), type: "runtime.notice", message: "Pi 会话文件不可用，正在从已保存的聊天记录恢复上下文。" }); }
+        }
+        if (!messages.length) messages = (turn.transcript ?? []).map((entry): AgentMessage => entry.role === "user"
+          ? { role: "user", content: entry.text, timestamp: Date.now() }
+          : { role: "assistant", content: [{ type: "text", text: entry.text }], api: config.protocol, provider: input.instanceId, model: model.id, usage: emptyUsage(), stopReason: "stop", timestamp: Date.now() });
+        let calls = 0;
+        const agent = new Agent({ initialState: { model, messages, systemPrompt: turn.system ?? "", tools: registered, thinkingLevel: turn.effort === "ultra" ? "max" : turn.effort === "none" ? "off" : turn.effort ?? "off" },
+          streamFn: streams[config.protocol], getApiKey: () => key || "local", sessionId: session, toolExecution: "sequential",
+          beforeToolCall: async () => ++calls > 200 ? { block: true, terminate: true, reason: "Pi Agent reached the tool-call limit. Check completed steps before continuing." } : undefined });
+        running.agent = agent;
+        abort.signal.addEventListener("abort", () => agent.abort(), { once: true });
+        abort.signal.throwIfAborted();
+        agent.subscribe((event) => {
+          if (event.type === "message_update") {
+            const change = event.assistantMessageEvent;
+            if (change.type === "text_delta" || change.type === "thinking_delta") emit({ ...base(), type: "content.delta", streamKind: change.type === "text_delta" ? "assistant_text" : "reasoning_text", delta: safe(change.delta) });
+          } else if (event.type === "message_end" && event.message.role === "assistant") {
+            const message = event.message as AssistantMessage;
+            const text = message.content.flatMap((part) => part.type === "text" ? [part.text] : []).join("");
+            if (text.trim()) emit({ ...base(), type: "item.completed", itemType: "assistant_text", text: safe(text) });
+            usage.input += message.usage.input + message.usage.cacheRead + message.usage.cacheWrite;
+            usage.output += message.usage.output;usage.cachedInput += message.usage.cacheRead;
+            const contextTokens = message.usage.input + message.usage.cacheRead + message.usage.cacheWrite + message.usage.output;
+            if (contextTokens > 0) emit({ ...base(), type: "thread.token-usage.updated", ...usage, contextTokens, contextWindow: model.contextWindow });
+            if (message.stopReason === "error" || message.stopReason === "aborted") failure = safe(message.errorMessage || "Pi Agent stopped before completing the turn.");
+          } else if (event.type === "tool_execution_start") {
+            emit({ ...base(), type: "item.started", itemType: "tool", itemId: event.toolCallId, title: event.toolName, input: safe(JSON.stringify(event.args)) });
+          } else if (event.type === "tool_execution_end") {
+            lastToolFailed = event.isError;
+            const result = event.result as { content?: Array<{ type: string; text?: string }> };
+            emit({ ...base(), type: "item.completed", itemType: "tool", itemId: event.toolCallId, ok: !event.isError,
+              output: safe(result.content?.flatMap((part) => part.type === "text" && part.text ? [part.text] : []).join("\n") ?? "") });
+          }
+        });
+        emit({ ...base(), type: "session.started", sessionId: turn.ephemeral ? null : session, model: model.id });
+        const content = chatUserContent(turn);
+        if (typeof content !== "string") { assertImageTransport(config.url);retainImages(content); }
+        try { await agent.prompt({ role: "user", content: typeof content === "string" ? content : imageParts(content), timestamp: Date.now() }); }
+        finally {
+          if (!turn.ephemeral) {
+            mkdirSync(directory, { recursive: true, mode: 0o700 });
+            const temporary = `${file}.${newId()}.tmp`;
+            writeFileSync(temporary, JSON.stringify(agent.state.messages), { mode: 0o600 });renameSync(temporary, file);
+          }
+        }
+        if (agent.state.errorMessage) failure = safe(agent.state.errorMessage);
+      } catch (error) { failure = safe(error instanceof Error ? error.message : String(error)); }
+      finally {
+        approval.close();
+        try { await tools?.close(); } catch { failure = "Tool processes could not be stopped; check their state before retrying."; }
+        if (failure && !abort.signal.aborted) emit({ ...base(), type: "runtime.notice", message: failure });
+        active.delete(turn.threadId);
+        emit({ ...base(), type: "turn.completed", ok: !failure && !abort.signal.aborted && !denials.length && !lastToolFailed,
+          stopReason: abort.signal.aborted ? "interrupted" : failure ? "error" : denials.length ? "permission_denied" : lastToolFailed ? "tool_failed" : "completed", usage, cost: null, ...(denials.length ? { denials } : {}) });
+        settle();
+      }
+    })();
+    return { turnId };
+  };
+  const stopAll = async () => { const turns = [...active.values()];for (const turn of turns) turn.abort.abort();await Promise.all(turns.map((turn) => turn.done)); };
+  return {
+    instanceId: input.instanceId, driverKind: PI_AGENT_DRIVER, displayName: input.displayName, enabled: input.enabled,
+    get modelConnection() { return { url: config.url, protocol: config.protocol, hasKey: Boolean(key), models: models.slice(), catalog: config.catalog, contextWindow: config.contextWindow, maxTokens: config.maxTokens }; },
+    refreshModels,
+    get models() { return catalog(); },
+    snapshot: async () => config.url && models.length ? { state: "available" } : { state: "unavailable", reason: "请配置 Pi Agent 的模型连接。" },
+    adapter: { provider: PI_AGENT_DRIVER, capabilities: { sessionModelSwitch: "in-session", computerMcp: true, localComputerMcp: true, browserMcp: true, nativeImageInput: true, images: true,
+      customMcp: true, agentsMcp: true, dataMcp: true, emailMcp: true, queueing: true, guestTurns: "confined", askTool: { kind: "native", name: ASK_USER_TOOL } },
+      sendTurn,
+      interruptTurn: async (threadId, turnId) => { const running = active.get(threadId);if (running && (!turnId || running.turnId === turnId)) { running.abort.abort();await running.done; } },
+      respondToRequest: async (threadId, requestId, decision) => active.get(threadId)?.approval.answer(requestId, decision.behavior, decision.message, decision.always) ?? "unavailable",
+      steer: async (threadId, text) => { const running = active.get(threadId);if (!running?.agent || !running.agent.state.isStreaming) return "refused";running.agent.steer({ role: "user", content: text, timestamp: Date.now() });return "steered"; },
+      hasSession: (threadId) => active.has(threadId), stopAll,
+      onEvent: (listener) => { listeners.add(listener);return () => listeners.delete(listener); },
+    },
+    generateText: async (text, options = {}) => {
+      const model = modelFor(options.model);options.checkModel?.(model.id);options.signal?.throwIfAborted();
+      const agent = new Agent({ initialState: { model, tools: [] }, streamFn: streams[config.protocol], getApiKey: () => key || "local" });
+      const abort = () => agent.abort();options.signal?.addEventListener("abort", abort, { once: true });
+      try {
+        await agent.prompt(text);options.signal?.throwIfAborted();
+        const last = agent.state.messages.at(-1);
+        if (!last || last.role !== "assistant" || last.stopReason === "error" || last.stopReason === "aborted") throw new Error(last?.role === "assistant" ? last.errorMessage ?? "Pi model failed." : "Pi model returned no answer.");
+        options.onUsage?.({ model: model.id, input: last.usage.input + last.usage.cacheRead + last.usage.cacheWrite, output: last.usage.output, cachedInput: last.usage.cacheRead });
+        return last.content.flatMap((part) => part.type === "text" ? [part.text] : []).join("");
+      } finally { options.signal?.removeEventListener("abort", abort); }
+    },
+    dispose: stopAll,
+  };
+}
+
+export const PiAgentDriver: ProviderDriver<PiAgentConfig> = {
+  driverKind: PI_AGENT_DRIVER, metadata: { displayName: "Pi Agent", supportsMultipleInstances: true, access: "api" },
+  models: { default: "", options: [] }, decodeConfig, defaultConfig: () => decodeConfig({}), create: async (input) => createPiAgentRuntime(input),
+};

@@ -1,0 +1,34 @@
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { MODELGO_URL } from "../../shared/modelgo.ts";
+import { CREDENTIAL_TARGETS } from "../../shared/credential-request.ts";
+import { ModelgoDriver } from "../../server/drivers/modelgo.ts";
+
+const ROOT = new URL("../../", import.meta.url);
+const API_BASE = "https://api.modelgo.ai/v1";
+const MENTION = /(?:https?:\/\/)?(?:[\w-]+\.)*modelgo\.ai[^\s"'`)\]<>]*/gi;
+const lines = (file: string) => readFileSync(new URL(file, ROOT), "utf8").split("\n");
+const isComment = (line: string) => /^\s*(?:\/\/|\/?\*)/.test(line) || /^\s*\/\*\*.*\*\/\s*$/.test(line);
+const files = (...paths: string[]) => execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", ...paths], { cwd: ROOT, encoding: "utf8" })
+  .split("\n").filter((file) => /\.(ts|tsx|mjs|json)$/.test(file) && !file.includes(".test.") && existsSync(new URL(file, ROOT)));
+const mentions = (file: string) => lines(file).filter((line) => !isComment(line)).flatMap((line) => line.match(MENTION) ?? []);
+
+describe("links to ModelGo's site", () => {
+  it("uses the provider site without sponsorship tracking", () => {
+    expect(MODELGO_URL).toBe("https://modelgo.ai/");
+  });
+
+  it("is the only ModelGo address anywhere in src/, shared/ and the phone protocol", () => {
+    const found = files("src", "shared", "shared").flatMap((file) => mentions(file).map((mention) => [file, mention]));
+    expect(found.filter(([, mention]) => mention !== MODELGO_URL)).toEqual([]);
+    expect(found.map(([file]) => file)).toEqual(["shared/modelgo.ts"]);
+  });
+
+  it("is the only link the driver and the secret card offer; the server otherwise names only the API base", () => {
+    expect(ModelgoDriver.install?.docsUrl).toBe(MODELGO_URL);
+    expect(CREDENTIAL_TARGETS.modelgoApiKey.helpUrl).toBe(MODELGO_URL);
+    const found = files("server").flatMap((file) => mentions(file).map((mention) => [file, mention]));
+    expect(found.filter(([, mention]) => mention !== API_BASE)).toEqual([]);
+  });
+});

@@ -1,0 +1,53 @@
+/* Motion layers and keyframes from the OnoSan Bot side rail. */
+.ono-avatar { display: inline-block; width: var(--ono-size, 44px); aspect-ratio: 1; }
+.ono-avatar > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ono-avatar :is(.ono-avatar-body, .ono-avatar-interaction) { transform-origin: 50px 72px; }
+.ono-avatar :is(.ono-avatar-eyes, .ono-avatar-eye) { transform-box: view-box; }
+.ono-avatar[data-loop='true'] .ono-avatar-eye { animation: ono-avatar-blink 4.7s linear var(--bot-blink-delay, 0s) infinite; }
+.ono-avatar[data-state='thinking'] .ono-avatar-body { animation: ono-avatar-think 1.9s ease-in-out var(--bot-work-delay, 0s) infinite; }
+.ono-avatar[data-state='thinking'] .ono-avatar-eyes { animation: ono-avatar-ponder 1.9s ease-in-out var(--bot-work-delay, 0s) infinite; }
+.ono-avatar[data-state='searching'] .ono-avatar-body { animation: ono-avatar-seek 1.3s ease-in-out infinite; }
+.ono-avatar[data-state='searching'] .ono-avatar-eyes { animation: ono-avatar-scan 1.5s ease-in-out infinite; }
+.ono-avatar[data-state='working'] .ono-avatar-body { animation: ono-avatar-work 1.25s ease-in-out var(--bot-work-delay, 0s) infinite; }
+.ono-avatar[data-state='working']:is([data-figure='ring'], [data-figure='hex'], [data-figure='star'], [data-figure='flower']) .ono-avatar-body { animation-name: ono-avatar-wiggle; transform-origin: 50px 50px; }
+.ono-avatar[data-state='working']:is([data-figure='square'], [data-figure='ghost'], [data-figure='pill'], [data-figure='cloud']) .ono-avatar-body { animation-name: ono-avatar-squash; }
+.ono-avatar[data-state='sending'] .ono-avatar-body { animation: ono-avatar-send 1.1s ease-in-out infinite; }
+.ono-avatar[data-state='replying'] .ono-avatar-body { animation: ono-avatar-reply 1.5s ease-in-out var(--bot-work-delay, 0s) infinite; }
+.ono-avatar[data-state='waiting_bot'] .ono-avatar-body { animation: ono-avatar-wait 3.2s ease-in-out infinite; }
+.ono-avatar[data-state='waiting_bot'] .ono-avatar-eyes { animation: ono-avatar-look 3.2s ease-in-out infinite; }
+.ono-avatar:is([data-state='waiting_user'], [data-state='waiting_resource'], [data-state='interrupted']) .ono-avatar-body { animation: ono-avatar-alert 1.1s ease-in-out; }
+.ono-avatar[data-state='done'] .ono-avatar-body { animation: ono-avatar-done 1.1s ease-out; }
+.ono-avatar:is([data-state='idle'], [data-state='queued'])[data-hover='true'] .ono-avatar-body { animation: ono-avatar-greet .6s ease-in-out; }
+.ono-avatar:is([data-state='idle'], [data-state='queued'])[data-hover='true'] .ono-avatar-eye { animation: ono-avatar-greet-eyes .6s ease-in-out; }
+.ono-avatar[data-poked='true'] .ono-avatar-interaction { animation: ono-avatar-poke .48s ease-out; }
+
+@keyframes ono-avatar-think { 0%, 100% { transform: rotate(-10deg); } 50% { transform: translateY(-5px) rotate(6deg); } }
+@keyframes ono-avatar-ponder { 0%, 100% { transform: translate(-3px, -5px) scaleY(.65); } 50% { transform: translate(4px, -7px) scaleY(.85); } }
+@keyframes ono-avatar-seek { 0%, 100% { transform: rotate(-4deg); } 50% { transform: translateY(-5px) rotate(4deg); } }
+@keyframes ono-avatar-scan { 0%, 15%, 100% { transform: translateX(-8px); } 50%, 65% { transform: translateX(8px); } }
+@keyframes ono-avatar-work { 0%, 100% { transform: none; } 35% { transform: translateY(-10px) rotate(-8deg); } 70% { transform: scale(1.08, .92) rotate(6deg); } }
+@keyframes ono-avatar-wiggle { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg) translateY(-6px) scale(1.05); } }
+@keyframes ono-avatar-squash { 0%, 100% { transform: none; } 25% { transform: scale(1.12, .88); } 55% { transform: translateY(-9px) scale(.92, 1.1); } 80% { transform: scale(1.04, .96); } }
+@keyframes ono-avatar-send { 0%, 100% { transform: none; } 40% { transform: translateX(9px) rotate(10deg); } 70% { transform: translateX(-3px) rotate(-4deg); } }
+@keyframes ono-avatar-reply { 0%, 100% { transform: none; } 30% { transform: translateY(-7px) scale(1.04, .96); } 65% { transform: rotate(5deg); } }
+@keyframes ono-avatar-wait { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes ono-avatar-look { 0%, 100% { transform: translate(-3px, 0); } 50% { transform: translate(3px, -1px); } }
+@keyframes ono-avatar-alert { 0%, 55%, 100% { transform: none; } 20% { transform: translateY(-12px) scale(.96, 1.05); } 40% { transform: scale(1.1, .9); } }
+@keyframes ono-avatar-done { 0%, 100% { transform: none; } 15% { transform: scale(1.14, .86); } 38% { transform: translateY(-10px) scale(.94, 1.08); } 60% { transform: scale(1.06, .94); } 80% { transform: translateY(-2px); } }
+@keyframes ono-avatar-greet { 0%, 100% { transform: none; } 40% { transform: rotate(7deg) translateY(-2px); } }
+@keyframes ono-avatar-greet-eyes { 0%, 100% { transform: none; } 40% { transform: scaleY(.48); } }
+@keyframes ono-avatar-poke { 0%, 100% { transform: none; } 35% { transform: translateY(-8px) rotate(-9deg); } 70% { transform: scale(1.1, .9) rotate(4deg); } }
+@keyframes ono-avatar-blink { 0%, 43%, 49%, 100% { transform: scaleY(1); } 46% { transform: scaleY(.05); } }
+
+
+.ono-avatar { flex-shrink: 0; vertical-align: middle; }
+.ono-avatar[data-static='true'] * { animation: none !important; }
+.ono-avatar[data-paused='true'] * { animation-play-state: paused !important; }
+.ono-avatar[data-blink='true'] .ono-avatar-eye { animation: ono-avatar-greet-eyes .3s ease-in-out; }
+.ono-avatar[data-spin='true'] .ono-avatar-interaction { animation: ono-avatar-spin .7s ease-out; }
+.ono-avatar[data-interactive='true'][data-state='idle']:hover .ono-avatar-body { animation: ono-avatar-greet .6s ease-in-out; }
+.ono-avatar[data-interactive='true'][data-state='idle']:hover .ono-avatar-eye { animation: ono-avatar-greet-eyes .6s ease-in-out; }
+@keyframes ono-avatar-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .ono-avatar * { animation: none !important; transition: none !important; }
+}

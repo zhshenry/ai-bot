@@ -1,0 +1,85 @@
+// @vitest-environment happy-dom
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { InstanceInfo } from "@/state/store";
+import { setLocale } from "@/lib/i18n";
+
+const fx = vi.hoisted(() => ({ instances: [] as InstanceInfo[], api: vi.fn(), refresh: vi.fn(), dispatch: vi.fn() }));
+vi.mock("@/state/store", () => ({ api: (path: string, init: RequestInit) => fx.api(path, init), useStore: () => ({ state: { instances: fx.instances }, dispatch: fx.dispatch, refreshInstances: fx.refresh }) }));
+vi.mock("@/state/store-select", () => ({ useStoreActions: () => ({ refreshInstances: fx.refresh }), useStoreSelector: (select: (state: { instances: InstanceInfo[] }) => unknown) => select({ instances: fx.instances }) }));
+const { PiModelSettings } = await import("./PiModelSettings");
+const { LmStudioServer } = await import("./OpenAiCompatServers");
+let host: HTMLDivElement, root: Root;
+const button = (text: string) => [...host.querySelectorAll("button")].find((node) => node.textContent === text)!;
+const ids = () => [...host.querySelectorAll<HTMLInputElement>("[data-pi-model-input]")].map((input) => input.value);
+const type = async (input: HTMLInputElement, value: string) => act(async () => {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+});
+const click = async (text: string) => act(async () => button(text).click());
+const draw = async () => act(async () => root.render(createElement(PiModelSettings)));
+
+beforeEach(async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);setLocale("en");
+  fx.instances = [{ instanceId: "openai-compat-fixture", driverKind: "pi-agent", displayName: "Migrated fixture", models: { default: "manual-model", options: [{ id: "manual-model", label: "manual-model" }] },
+    modelConnection: { url: "http://127.0.0.1:54321/v1", hasKey: true, protocol: "openai-completions", models: ["manual-model"], contextWindow: 128000, maxTokens: 16384 } } as InstanceInfo];
+  fx.api.mockReset().mockResolvedValue({ models: ["manual-model", "server-model"] });fx.refresh.mockReset().mockResolvedValue(undefined);fx.dispatch.mockReset();
+  host = document.createElement("div");document.body.append(host);root = createRoot(host);
+});
+afterEach(async () => { await act(async () => root.unmount());host.remove();vi.unstubAllGlobals(); });
+
+it("reads a model list on request, preserves manual IDs and does not save until Save", async () => {
+  await draw();await click("Edit connection");expect(fx.api).not.toHaveBeenCalled();
+  await click("Read models");expect(ids()).toEqual(["manual-model", "server-model"]);
+  expect(host.textContent).toContain("Read 2 model IDs");expect(fx.api).toHaveBeenCalledOnce();
+  const [path, init] = fx.api.mock.calls[0];expect(path).toBe("/api/instances/pi-agent/models");
+  expect(JSON.parse(init.body)).toEqual({ instanceId: "openai-compat-fixture", url: "http://127.0.0.1:54321/v1", protocol: "openai-completions" });
+  await click("Save");expect(fx.refresh).toHaveBeenCalledOnce();
+  expect(JSON.parse(fx.api.mock.calls[1][1].body)).toMatchObject({ instanceId: "openai-compat-fixture", models: ["manual-model", "server-model"] });
+  expect(JSON.parse(fx.api.mock.calls[1][1].body)).not.toHaveProperty("key");
+});
+
+it("keeps editable models after a read failure, and allows retry", async () => {
+  fx.api.mockRejectedValueOnce(new Error("Fixture list unavailable"));
+  await draw();await click("Edit connection");await click("Read models");
+  expect(host.querySelector('[role="alert"]')?.textContent).toBe("Fixture list unavailable");expect(ids()).toEqual(["manual-model"]);
+  expect(button("Save").disabled).toBe(false);await click("Read models");expect(ids()).toEqual(["manual-model", "server-model"]);
+});
+
+it("aborts and ignores an old model list after the address changes", async () => {
+  let answer!: (value: unknown) => void;
+  fx.api.mockReturnValueOnce(new Promise((resolve) => { answer = resolve; }));
+  await draw();await click("Edit connection");await click("Read models");
+  const signal = fx.api.mock.calls[0][1].signal as AbortSignal;
+  expect(button("Read models")).toBeUndefined();expect(button("Save").disabled).toBe(true);
+  await type(host.querySelector('input[type="url"]')!, "http://127.0.0.1:54322/v1");expect(signal.aborted).toBe(true);
+  await act(async () => answer({ models: ["stale-model"] }));expect(ids()).toEqual(["manual-model"]);expect(button("Read models").disabled).toBe(false);
+});
+
+it("allows manual IDs and one-row Enter addition without reading the server", async () => {
+  await draw();await click("Edit connection");await type(host.querySelector("[data-pi-model-input]")!, "manual-replacement");
+  await act(async () => host.querySelector("[data-pi-model-input]")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
+  expect(ids()).toEqual(["manual-replacement", ""]);await click("Save");
+  expect(fx.api).toHaveBeenCalledOnce();expect(fx.api.mock.calls[0][0]).toBe("/api/instances/pi-agent");
+  expect(JSON.parse(fx.api.mock.calls[0][1].body).models).toEqual(["manual-replacement"]);
+});
+
+it("cancels an in-flight read on Escape without persisting draft edits", async () => {
+  fx.api.mockReturnValue(new Promise(() => {}));await draw();await click("Edit connection");await click("Read models");
+  const signal = fx.api.mock.calls[0][1].signal as AbortSignal;
+  await act(async () => host.querySelector("form")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+  expect(host.querySelector("form")).toBeNull();expect(signal.aborted).toBe(true);expect(fx.refresh).not.toHaveBeenCalled();
+});
+
+it("adds detected LM Studio models as a Pi connection without a placeholder credential", async () => {
+  fx.instances = [];fx.api.mockResolvedValueOnce({ models: ["local-chat"] }).mockResolvedValueOnce({ instances: [] });
+  await act(async () => root.render(createElement(LmStudioServer)));
+  await click("Add LM Studio");expect(fx.api.mock.calls.map(([path]) => path)).toEqual(["/api/instances/pi-agent/models", "/api/instances/pi-agent"]);
+  expect(JSON.parse(fx.api.mock.calls[1][1].body)).toEqual({ displayName: "LM Studio", url: "http://127.0.0.1:1234/v1", key: "", catalog: "lmstudio", protocol: "openai-completions", models: ["local-chat"] });
+});
+
+it("does not save an LM Studio connection when discovery fails", async () => {
+  fx.instances = [];fx.api.mockRejectedValueOnce(new Error("Fixture model list unavailable"));await act(async () => root.render(createElement(LmStudioServer)));
+  await click("Add LM Studio");expect(fx.api).toHaveBeenCalledOnce();expect(host.textContent).toContain("Fixture model list unavailable");expect(button("Add LM Studio").disabled).toBe(false);
+});

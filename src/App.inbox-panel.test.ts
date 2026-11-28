@@ -1,0 +1,103 @@
+// @vitest-environment happy-dom
+import { act, createElement, type ReactNode } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { initialState, type Action, type AppState, type Bot } from "./state/store";
+import { closeInbox, currentInboxPanel, openInbox, readInboxLine, setInboxView, widenInbox } from "./state/inbox";
+
+const scene = vi.hoisted(() => ({ initial: null as AppState | null, state: null as AppState | null, dispatch: (_action: Action) => {} }));
+vi.mock("./state/store", async (original) => {
+  const actual = await original<typeof import("./state/store")>();
+  const react = await import("react");
+  return {
+    ...actual,
+    StoreProvider: ({ children }: { children: ReactNode }) => {
+      const [state, dispatch] = react.useReducer(actual.reducer, scene.initial!);
+      scene.state = state;
+      scene.dispatch = dispatch;
+      return react.createElement(actual.StoreContext.Provider, { value: {
+        state, dispatch, flushBotPatches: async () => null, refreshInstances: async () => {}, refreshModels: async () => {},
+      } as never }, children);
+    },
+  };
+});
+vi.mock("./lib/onboarding-progress", () => ({ emailGateDone: () => true }));
+const { default: App } = await import("./App");
+await (await import("./components/lazy-screens")).InboxPanel.preload();
+
+const bot = {
+  id: "fixture", threadId: "fixture-thread", name: "Fixture", title: "", description: "", color: "blue",
+  notifications: true, unread: false, busy: false, messages: [], computer: "off",
+  modelSelection: { instanceId: "pi-agent", model: "fixture-model" },
+  tasks: [{ threadId: "fixture-thread", title: "Main", createdAt: 1, approvalMode: "ask" }],
+} as Bot;
+const peers = ["settingsOpen", "computerOpen", "inspectorOpen", "activityOpen", "notificationsOpen"] as const;
+let root: Root;
+let host: HTMLDivElement;
+const mount = async (patch: Partial<AppState> = {}) => {
+  scene.initial = { ...initialState, bots: [bot], selectedId: bot.id, connected: true, hydrated: true, ...patch };
+  await act(async () => root.render(createElement(App)));
+};
+const clickInbox = () => act(async () => host.querySelector<HTMLButtonElement>("[data-sidebar-inbox]")!.click());
+const allPeersClosed = () => peers.every((key) => !scene.state?.[key]);
+
+beforeEach(() => {
+  localStorage.clear();
+  closeInbox();
+  widenInbox(false);
+  setInboxView({ botId: null, threadId: null, rows: [], anchor: null });
+  vi.stubGlobal("fetch", () => new Promise(() => {}));
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("min-width"), addEventListener() {}, removeEventListener() {} }));
+  window.history.replaceState(null, "", "/");
+  host = document.body.appendChild(document.createElement("div"));
+  root = createRoot(host);
+});
+afterEach(async () => {
+  await act(async () => root.unmount());
+  host.remove();
+  closeInbox();
+  setInboxView(null);
+  vi.unstubAllGlobals();
+});
+
+it.each(peers)("opening Inbox replaces %s and closing it reveals no previous panel", async (key) => {
+  await mount({ [key]: true });
+  await clickInbox();
+  expect(currentInboxPanel().open).toBe(true);
+  expect(allPeersClosed()).toBe(true);
+  expect(host.querySelectorAll('[data-inbox-panel="side"]')).toHaveLength(1);
+  expect(scene.state?.bots[0]).toBe(bot);
+  expect(scene.state?.selectedId).toBe(bot.id);
+  await clickInbox();
+  expect(currentInboxPanel().open).toBe(false);
+  expect(allPeersClosed()).toBe(true);
+});
+
+it.each(["toggleSettings", "toggleComputer", "toggleInspector", "toggleActivity", "toggleNotifications"] as const)("%s replaces the open Inbox", async (type) => {
+  await mount();
+  await clickInbox();
+  await act(async () => scene.dispatch({ type, open: true }));
+  expect(currentInboxPanel().open).toBe(false);
+  expect(host.querySelector('[data-inbox-panel="side"]')).toBeNull();
+});
+
+it("an already-open Inbox takes the shared slot on mount", async () => {
+  openInbox();
+  await mount({ settingsOpen: true, computerOpen: true });
+  expect(currentInboxPanel().open).toBe(true);
+  expect(allPeersClosed()).toBe(true);
+});
+
+it("reading, resizing and background updates do not dismiss Inbox", async () => {
+  await mount();
+  await clickInbox();
+  await act(async () => { readInboxLine("item"); widenInbox(true); scene.dispatch({ type: "connected", value: true }); });
+  expect(currentInboxPanel()).toMatchObject({ open: true, reading: "item", wide: true });
+});
+
+it("keeps existing panel combinations when Inbox is closed", async () => {
+  await mount({ settingsOpen: true, computerOpen: true });
+  expect(scene.state?.settingsOpen).toBe(true);
+  expect(scene.state?.computerOpen).toBe(true);
+  expect(currentInboxPanel().open).toBe(false);
+});

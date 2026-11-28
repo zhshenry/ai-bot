@@ -1,0 +1,45 @@
+import { mkdtempSync, mkdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { isAbsolute, join, relative } from "node:path";
+import { createServer, normalizePath, type ViteDevServer } from "vite";
+import { expect, it, vi } from "vitest";
+import config from "../vite.config";
+
+it("ignores temporary Electron profiles while source changes and HTTP serving keep working", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "ai-bot-watch-"));
+  const target = realpathSync(directory), within = relative(realpathSync(tmpdir()), target);
+  if (!within || within.startsWith("..") || isAbsolute(within) || !within.startsWith("ai-bot-watch-")) throw new Error("Unexpected watcher fixture path");
+  const source = join(directory, "src", "probe.js");
+  const journal = join(directory, ".tmpexp", "ono-network-qa-fixture", "profile", "Network", "Cookies-journal");
+  mkdirSync(join(directory, "src"));
+  mkdirSync(join(directory, ".tmpexp", "ono-network-qa-fixture", "profile", "Network"), { recursive: true });
+  writeFileSync(join(directory, "index.html"), "<main>AI Bot watcher fixture</main>");
+  writeFileSync(source, "export const value = 1;");
+  writeFileSync(journal, "initial");
+  let server: ViteDevServer | undefined;
+  try {
+    server = await createServer({
+      configFile: false, root: directory,
+      optimizeDeps: { noDiscovery: true },
+      server: { host: "127.0.0.1", port: 0, watch: config.server?.watch },
+    });
+    const changes: string[] = [], errors: unknown[] = [];
+    server.watcher.on("change", (path) => changes.push(normalizePath(path)));
+    server.watcher.on("error", (error) => errors.push(error));
+    await server.listen();
+    const watcher = server.watcher;
+    await vi.waitFor(() => expect(Object.keys(watcher.getWatched()).some((path) => normalizePath(path).endsWith("/src"))).toBe(true));
+    expect(Object.keys(watcher.getWatched()).filter((path) => normalizePath(path).includes("/.tmpexp/"))).toEqual([]);
+    writeFileSync(journal, "updated");
+    writeFileSync(source, "export const value = 2;");
+    await vi.waitFor(() => expect(changes).toContain(normalizePath(source)));
+    expect(changes).not.toContain(normalizePath(journal));
+    expect(errors).toEqual([]);
+    const response = await fetch(server.resolvedUrls!.local[0]!);
+    expect(response.ok).toBe(true);
+    expect(await response.text()).toContain("AI Bot watcher fixture");
+  } finally {
+    await server?.close();
+    rmSync(target, { recursive: true, force: true });
+  }
+});

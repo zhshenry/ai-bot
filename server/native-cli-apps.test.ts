@@ -1,0 +1,84 @@
+import { describe, expect, it, vi } from "vitest";
+import type { InstanceConfigMap, RuntimeEvent, SendTurnInput } from "./contracts.ts";
+import { createNativeCliApps } from "./native-cli-apps.ts";
+import { makeFakeDriver } from "./testing/fake-driver.ts";
+
+vi.mock("./native-cli-provider.ts", () => ({ withNativeCli: (instance: unknown) => instance }));
+const parent: SendTurnInput = { botId: "main-bot", threadId: "main-chat", text: "Person's request", model: "pi-main-model", resumeCursor: "main-pi-session",
+  system: "Bot memory and identity", integrations: { agents: { command: "agents", args: [], env: {} }, hooks: { url: "http://127.0.0.1/fixture", token: "fixture" } } };
+
+function setup(stall = false) {
+  const fake = makeFakeDriver({ kind: "claudeAgent" }), create = fake.driver.create;
+  const send = vi.fn(), respond = vi.fn(), interrupt = vi.fn();
+  fake.driver.create = async (input) => {
+    const instance = await create(input), emit = (event: Record<string, unknown>) => fake.created.get(input.instanceId)!.emit({ eventId: crypto.randomUUID(), provider: "claudeAgent", createdAt: new Date().toISOString(), ...event } as RuntimeEvent);
+    instance.adapter.sendTurn = async (turn) => {
+      send(turn);
+      if (!stall) queueMicrotask(() => {
+        emit({ type: "content.delta", threadId: turn.threadId, streamKind: "assistant_text", delta: "CLI result" });
+        emit({ type: "turn.completed", threadId: turn.threadId, ok: true });
+      });
+      return { turnId: "cli-turn" };
+    };
+    instance.adapter.respondToRequest = async (...args) => { respond(...args);return "allowed-once"; };
+    instance.adapter.interruptTurn = async (...args) => { interrupt(...args); };
+    return instance;
+  };
+  const configs: InstanceConfigMap = { claude: { driver: "claudeAgent", cliConnected: true, config: { cli: "fixture-cli" } } };
+  const apps = createNativeCliApps(() => configs, (kind) => kind === "claudeAgent" ? fake.driver : undefined);
+  return { apps, fake, send, respond, interrupt, configs };
+}
+
+describe("CLI application delegation", () => {
+  it("only lists explicitly connected, configured local CLI applications", () => {
+    const { apps, configs } = setup();
+    expect(apps.list()).toEqual([{ id: "claude", name: "Claude" }]);
+    delete configs.claude.cliConnected;
+    expect(apps.list()).toEqual([]);
+    configs.claude.cliConnected = true;configs.claude.config = { endpoint: { url: "https://fixture.invalid" } };
+    expect(apps.list()).toEqual([]);
+  });
+
+  it("rechecks disconnection before starting another delegated process", async () => {
+    const { apps, configs, fake } = setup();
+    expect(apps.list()).toHaveLength(1);
+    configs.claude.cliConnected = false;
+    await expect(apps.run("claude", "Task", parent, new AbortController().signal, vi.fn())).rejects.toThrow("not connected");
+    expect(fake.created.size).toBe(0);
+  });
+  it("uses an independent native CLI call without inheriting Pi's model, cursor, transcript, memory prompt or agents server", async () => {
+    const { apps, fake, send } = setup();
+    expect(await apps.run("claude", "Inspect fixture files", parent, new AbortController().signal, vi.fn())).toEqual({ ok: true, text: "CLI result" });
+    const delegated = send.mock.calls[0][0] as SendTurnInput;
+    expect(delegated.threadId).not.toBe(parent.threadId);expect(delegated.text).toBe("Inspect fixture files");
+    expect(delegated.model).toBeUndefined();expect(delegated.resumeCursor).toBeUndefined();expect(delegated.transcript).toBeUndefined();
+    expect(delegated.integrations?.agents).toBeUndefined();expect(delegated.integrations?.hooks).toBeUndefined();
+    expect(delegated.system).not.toContain("Bot memory and identity");expect(delegated.ephemeral).toBe(true);
+    expect(fake.disposed).toEqual(["claude"]);expect(parent.threadId).toBe("main-chat");expect(parent.model).toBe("pi-main-model");
+  });
+
+  it("forwards the actual CLI permission request and its answer to the same child call", async () => {
+    const { apps, fake, send, respond } = setup(true), answer = vi.fn().mockResolvedValue({ behavior: "deny" });
+    const pending = apps.run("claude", "Inspect", parent, new AbortController().signal, answer);
+    await vi.waitFor(() => expect(send).toHaveBeenCalledOnce());
+    const child = fake.created.get("claude")!, threadId = send.mock.calls[0][0].threadId;
+    child.emit({ eventId: "ask", type: "request.opened", provider: "claudeAgent", threadId, createdAt: new Date().toISOString(), requestId: "cli-approval", requestType: "permission", tool: "Bash", summary: "fixture action" });
+    await vi.waitFor(() => expect(respond).toHaveBeenCalledWith(threadId, "cli-approval", { behavior: "deny" }));
+    child.emit({ eventId: "done", type: "turn.completed", provider: "claudeAgent", threadId, createdAt: new Date().toISOString(), ok: false });
+    expect((await pending).ok).toBe(false);expect(fake.disposed).toEqual(["claude"]);
+  });
+
+  it("interrupts and disposes a child that does not emit a completion after cancellation", async () => {
+    const { apps, fake, send, interrupt } = setup(true), abort = new AbortController();
+    const pending = apps.run("claude", "Wait", parent, abort.signal, vi.fn());
+    await vi.waitFor(() => expect(send).toHaveBeenCalledOnce());abort.abort();
+    expect(await pending).toMatchObject({ ok: false });expect(interrupt).toHaveBeenCalledOnce();expect(fake.disposed).toEqual(["claude"]);
+  });
+
+  it("refuses unregistered and confined calls before creating a CLI process", async () => {
+    const { apps, fake } = setup();
+    await expect(apps.run("unknown", "Task", parent, new AbortController().signal, vi.fn())).rejects.toThrow("registered");
+    await expect(apps.run("claude", "Task", { ...parent, guestConfined: true }, new AbortController().signal, vi.fn())).rejects.toThrow("confined");
+    expect(fake.created.size).toBe(0);
+  });
+});

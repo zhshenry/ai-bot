@@ -1,0 +1,160 @@
+import { useId, useState } from "react";
+import { Loader2 } from "lucide-react";
+import { api, type InstanceInfo } from "@/state/store";
+import { useStoreActions } from "@/state/store-select";
+import { cn } from "@/lib/cn";
+import { copyText } from "@/lib/copy-text";
+import { t } from "@/lib/i18n";
+import { CLI_DEFAULT_MODEL, DESKTOP_NATIVE_KINDS, cursorDesktopNode, nativeCli, nativeCliInstallationSource } from "../../shared/native-cli";
+import { SettingsFoldRow, SETTINGS_INPUT } from "./SettingsPrimitives";
+import { Select } from "./Select";
+
+function setupCommand(instance: InstanceInfo): string {
+  const definition = nativeCli(instance.driverKind)!;
+  const cli = DESKTOP_NATIVE_KINDS.includes(definition.driverKind) && (!instance.cli || instance.cli === definition.command)
+    ? instance.cliCandidates?.[0] || instance.cliDefault || definition.command : instance.cli || instance.cliDefault || definition.command;
+  const windows = instance.install?.platform === "win32";
+  const node = definition.driverKind === "cursorAgent" ? cursorDesktopNode(cli) : undefined;
+  const programs = node ? [node, cli] : [cli];
+  const quoted = windows ? `& ${programs.map((word) => `'${word.replaceAll("'", "''")}'`).join(" ")}` : programs.map((word) => `'${word.replaceAll("'", "'\\''")}'`).join(" ");
+  return [quoted, ...definition.setupArgs].join(" ");
+}
+
+function sourceLabel(kind: string, path: string): string {
+  const desktop = nativeCliInstallationSource(kind, path) === "desktop";
+  return kind === "codex" ? t(desktop ? "nativeCli.codexDesktop" : "nativeCli.codexCli")
+    : t(desktop ? "nativeCli.desktopSource" : "nativeCli.cliSource", { name: nativeCli(kind)!.name });
+}
+
+export function nativeCliStatus(instance: InstanceInfo): string {
+  if (!instance.snapshot.version) return [t("nativeCli.notFound"), instance.nativeConfig?.directoryExists ? t("nativeCli.folderExists") : null].filter(Boolean).join(" · ");
+  if (instance.snapshot.notEngineCli) return t("nativeCli.wrongCli");
+  const config = instance.nativeConfig;
+  const status = t(config?.state === "detected" ? "nativeCli.detected" : config?.state === "unknown" ? "nativeCli.unknown" : "nativeCli.notConfigured");
+  const program = instance.cli && instance.cli !== nativeCli(instance.driverKind)?.command ? instance.cli : instance.cliCandidates?.[0];
+  return DESKTOP_NATIVE_KINDS.includes(instance.driverKind) && program ? `${sourceLabel(instance.driverKind, program)} · ${status}` : status;
+}
+
+export function NativeCliSetup({ instance, className, onHost = false }: { instance: InstanceInfo; className?: string; onHost?: boolean }) {
+  const modelsId = useId(), referencesId = useId(), configId = useId(), pathId = useId();
+  const { refreshInstances, refreshModels } = useStoreActions();
+  const [path, setPath] = useState(instance.cli ?? "");
+  const [editing, setEditing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [readingModels, setReadingModels] = useState(false);
+  const [showReferences, setShowReferences] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const definition = nativeCli(instance.driverKind)!;
+  const desktop = DESKTOP_NATIVE_KINDS.includes(definition.driverKind);
+  const candidates = instance.cliCandidates ?? [];
+  const selectedProgram = instance.cli && instance.cli !== definition.command ? instance.cli : candidates[0];
+  const command = setupCommand(instance);
+  const act = async (work: () => Promise<void>) => {
+    setBusy(true);setError("");setMessage("");
+    try { await work(); } catch (error) { setError(error instanceof Error ? error.message : String(error)); }
+    finally { setBusy(false); }
+  };
+  const savePath = async (value: string) => {
+    if (value) {
+      const probe = await api("/api/cli-test", { method: "POST", body: JSON.stringify({ cli: value, driver: instance.driverKind }) }) as { ok: boolean; message?: string };
+      if (!probe.ok) throw new Error(probe.message || t("nativeCli.pathFailed"));
+    }
+    await api(`/api/instances/${encodeURIComponent(instance.instanceId)}`, { method: "PATCH", body: JSON.stringify({ cli: value }) });
+    await refreshInstances();setEditing(false);setMessage(t("nativeCli.pathSaved"));
+  };
+  const terminal = async () => {
+    const opened = !onHost && window.ogb?.openInstallTerminal ? await window.ogb.openInstallTerminal(command) : false;
+    if (!opened) await copyText(command);
+    setMessage(t(opened ? "nativeCli.terminalOpened" : "nativeCli.commandCopied"));
+  };
+  const directory = instance.nativeConfig?.directory;
+  const canOpen = !onHost && instance.nativeConfig?.directoryExists && Boolean(window.ogb?.openFolder);
+  const detected = Boolean(instance.snapshot.version) && !instance.snapshot.notEngineCli;
+  const configuredModel = instance.nativeConfig?.resolvedDefaultModel ?? instance.nativeConfig?.defaultModel;
+  const models = instance.models.options.filter((model) => model.id !== CLI_DEFAULT_MODEL);
+  const references = instance.models.referenceOptions ?? [];
+  return <div data-native-cli-setup={instance.driverKind} className={cn("flex min-w-0 flex-col gap-3 px-4 pb-4 pt-1", className)}>
+    <section aria-labelledby={modelsId} className="flex min-w-0 flex-col gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <h4 id={modelsId} className="text-[13px] font-medium leading-[18px] text-ink">{t("nativeCli.models")}</h4>
+          {detected && <span data-native-model-count className="text-[12px] text-ink-secondary">{t("nativeCli.modelCount", { count: String(models.length) })}</span>}
+        </div>
+        <button type="button" disabled={busy || !detected} aria-busy={readingModels || undefined} className="ui-button ui-button-sm" onClick={() => void act(async () => {
+          setReadingModels(true);
+          try {
+            await refreshModels(instance.instanceId);setMessage(t("nativeCli.modelsRead"));
+          } finally { setReadingModels(false); }
+        })}>{readingModels && <Loader2 size={12} aria-hidden="true" className="animate-spin" />}{t("nativeCli.readModels")}</button>
+      </div>
+      <p className="break-all text-[12px] leading-4 text-ink-secondary">{t("model.followCli")}{configuredModel ? ` → ${configuredModel}` : ""}</p>
+      {detected && models.length > 0 ? <ul data-native-models className="grid max-h-40 min-w-0 grid-cols-1 gap-x-4 overflow-y-auto [scrollbar-gutter:stable] @min-[480px]/rows:grid-cols-2">
+        {models.map((model) => <li key={model.id} data-native-model={model.id} className="flex min-w-0 items-center justify-between gap-2 py-1.5">
+          <div className="min-w-0" title={model.id}>
+            <p className="truncate text-[13px] leading-[18px] text-ink">{model.label}</p>
+            {model.label !== model.id && <p className="truncate font-mono text-[11px] leading-4 text-ink-secondary">{model.id}</p>}
+          </div>
+          {(model.id === configuredModel || model.orgBlocked || model.needsCliUpdate) && <span className="shrink-0 text-[11px] text-ink-secondary">{t(model.orgBlocked ? "nativeCli.modelBlocked" : model.needsCliUpdate ? "nativeCli.modelNeedsUpdate" : "nativeCli.defaultModel")}</span>}
+        </li>)}
+      </ul> : <p data-native-models-empty className="text-[12px] leading-4 text-ink-secondary">{t(detected ? "nativeCli.noModels" : "nativeCli.modelsNeedCli")}</p>}
+    </section>
+    {references.length > 0 && <section className="-mx-4 min-w-0 border-t-[0.5px] border-(--settings-edge)">
+      <SettingsFoldRow id={referencesId} title={t("nativeCli.referenceModels")} subtitle={t("nativeCli.referenceHint")}
+        value={t("nativeCli.modelCount", { count: String(references.length) })}
+        open={showReferences} onToggle={() => setShowReferences(!showReferences)}>
+        <ul data-native-model-references className="mx-4 grid max-h-40 min-w-0 grid-cols-1 gap-x-4 overflow-y-auto [scrollbar-gutter:stable] @min-[480px]/rows:grid-cols-2">
+          {references.map((model) => <li key={model.id} data-native-model-reference={model.id} className="min-w-0 py-1.5" title={model.id}>
+            <p className="truncate text-[13px] leading-[18px] text-ink-secondary">{model.label}</p>
+            {model.label !== model.id && <p className="truncate font-mono text-[11px] leading-4 text-ink-secondary">{model.id}</p>}
+          </li>)}
+        </ul>
+      </SettingsFoldRow>
+    </section>}
+    {desktop && <div data-native-runtime={definition.driverKind} data-codex-runtime={definition.driverKind === "codex" || undefined} className="flex min-w-0 flex-col gap-1 border-t-[0.5px] border-(--settings-edge) pt-3">
+      <p className="text-[13px] font-medium leading-[18px] text-ink">{t("nativeCli.codexSource")} · {selectedProgram ? sourceLabel(definition.driverKind, selectedProgram) : t("nativeCli.notFound")}</p>
+      {selectedProgram && <p className="break-all font-mono text-[12px] leading-4 text-ink-secondary">{selectedProgram}</p>}
+      <p className="text-[12px] leading-4 text-ink-secondary">{t("nativeCli.codexAutoHint")}</p>
+      {(definition.driverKind === "cursorAgent" || definition.driverKind === "claudeAgent") && <p className="text-[12px] leading-4 text-ink-secondary">{t("nativeCli.desktopCacheHint", { name: definition.name })}</p>}
+    </div>}
+    <section aria-labelledby={configId} className="flex min-w-0 flex-col gap-2 border-t-[0.5px] border-(--settings-edge) pt-3">
+      <div className="flex min-w-0 items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h4 id={configId} className="text-[13px] font-medium leading-[18px] text-ink">{t("nativeCli.configFolder")}</h4>
+          <p className="truncate font-mono text-[12px] leading-4 text-ink-secondary" title={directory}>{directory || t("nativeCli.notConfigured")}</p>
+        </div>
+        <button type="button" disabled={busy || !canOpen} className="ui-button ui-button-sm shrink-0" onClick={() => void act(async () => {
+          const result = await window.ogb!.openFolder!(directory!);
+          if (result !== "opened") throw new Error(t("nativeCli.openFailed"));
+        })}>{t("nativeCli.openConfig")}</button>
+      </div>
+      {!detected && instance.nativeConfig?.directoryExists && <p className="text-[12px] leading-4 text-ink-secondary">{t("nativeCli.folderWithoutCli")}</p>}
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" disabled={busy || onHost || !detected} className="ui-button ui-button-sm" onClick={() => void act(terminal)}>{t("nativeCli.terminal")}</button>
+        <button type="button" disabled={busy} className="ui-button ui-button-sm" aria-expanded={editing} aria-controls={pathId} onClick={() => { setPath(instance.cli ?? "");setEditing(!editing);setError(""); }}>{t("nativeCli.setPath")}</button>
+      </div>
+    </section>
+    {onHost && <p className="text-[12px] leading-[18px] text-ink-secondary">{t("nativeCli.onHost")}</p>}
+    {editing && <form id={pathId} noValidate className="flex min-w-0 flex-col gap-2" onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault();setEditing(false);setError(""); } }} onSubmit={(event) => { event.preventDefault();if (path.trim()) void act(() => savePath(path.trim())); }}>
+      {desktop && candidates.length > 0 && <>
+        <label className="text-[13px] text-ink" htmlFor={`${pathId}-source`}>{t("nativeCli.detectedPrograms", { name: definition.name })}</label>
+        <Select id={`${pathId}-source`} value={candidates.includes(path) ? path : ""} disabled={busy} className="w-full max-w-full" onChange={(event) => { if (event.target.value) setPath(event.target.value); }}>
+          <option value="">{t("nativeCli.codexChoose")}</option>
+          {candidates.map((candidate) => <option key={candidate} value={candidate}>{sourceLabel(definition.driverKind, candidate)} · {candidate}</option>)}
+        </Select>
+      </>}
+      <label className="text-[13px] text-ink" htmlFor={`native-cli-path-${instance.instanceId}`}>{t("nativeCli.pathLabel", { name: definition.name })}</label>
+      <input id={`native-cli-path-${instance.instanceId}`} type="text" value={path} disabled={busy} onChange={(event) => setPath(event.target.value)}
+        placeholder={instance.cliDefault || definition.command} spellCheck={false}
+        className={cn(SETTINGS_INPUT, "font-mono")} />
+      <div className="flex flex-wrap justify-end gap-2">
+        <button type="button" disabled={busy} className="ui-button" onClick={() => setEditing(false)}>{t("common.cancel")}</button>
+        <button type="button" disabled={busy} className="ui-button" onClick={() => void act(() => savePath(""))}>{t("nativeCli.defaultPath")}</button>
+        <button type="submit" disabled={busy || !path.trim()} className="ui-button ui-button-primary">{busy ? t("common.checking") : t("nativeCli.checkSave")}</button>
+      </div>
+    </form>}
+    {error && <p role="alert" className="text-[12px] leading-[18px] text-danger">{error}</p>}
+    {message && <p role="status" className="text-[12px] leading-[18px] text-ink-secondary">{message}</p>}
+  </div>;
+}
+

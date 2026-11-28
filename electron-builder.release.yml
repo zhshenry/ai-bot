@@ -1,0 +1,6 @@
+extends: ./electron-builder.yml
+publish:
+  provider: github
+  owner: zhshenry
+  repo: ai-bot
+  releaseType: draft
