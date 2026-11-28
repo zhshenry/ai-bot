@@ -15456,16 +15456,7 @@ var require_MacUpdater = __commonJS({
           }
           return `http://127.0.0.1:${address === null || address === void 0 ? void 0 : address.port}`;
         };
-        this.squirrelDownloadedUpdate = false;
         return await new Promise((resolve, reject) => {
-          const cleanup = () => {
-            this.nativeUpdater.removeListener("error", fail);
-            this.nativeUpdater.removeListener("update-downloaded", ready);
-            this.server?.removeListener("error", fail);
-          };
-          const fail = (error) => { cleanup(); reject(error); };
-          const ready = () => { cleanup(); resolve([]); };
-          this.server.once("error", fail);
           const pass = (0, crypto_1.randomBytes)(64).toString("base64").replace(/\//g, "_").replace(/\+/g, "-");
           const authInfo = Buffer.from(`autoupdater:${pass}`, "ascii");
           const fileUrl = `/${(0, crypto_1.randomBytes)(64).toString("hex")}.zip`;
@@ -15502,6 +15493,13 @@ var require_MacUpdater = __commonJS({
               return;
             }
             log.info(`${fileUrl} requested by Squirrel.Mac, pipe ${downloadedFile}`);
+            let errorOccurred = false;
+            response.on("finish", () => {
+              if (!errorOccurred) {
+                this.nativeUpdater.removeListener("error", reject);
+                resolve([]);
+              }
+            });
             const readStream = (0, fs_1.createReadStream)(downloadedFile);
             readStream.on("error", (error) => {
               try {
@@ -15509,7 +15507,9 @@ var require_MacUpdater = __commonJS({
               } catch (e) {
                 log.warn(`cannot end response: ${e}`);
               }
-              fail(new Error(`Cannot pipe "${downloadedFile}": ${error}`));
+              errorOccurred = true;
+              this.nativeUpdater.removeListener("error", reject);
+              reject(new Error(`Cannot pipe "${downloadedFile}": ${error}`));
             });
             response.writeHead(200, {
               "Content-Type": "application/zip",
@@ -15520,24 +15520,19 @@ var require_MacUpdater = __commonJS({
           this.debug(`Proxy server for native Squirrel.Mac is starting to listen (${logContext})`);
           this.server.listen(0, "127.0.0.1", () => {
             this.debug(`Proxy server for native Squirrel.Mac is listening (address=${getServerUrl(this.server)}, ${logContext})`);
-            try {
-              this.nativeUpdater.setFeedURL({
-                url: getServerUrl(this.server),
-                headers: {
-                  "Cache-Control": "no-cache",
-                  Authorization: `Basic ${authInfo.toString("base64")}`
-                }
-              });
-              this.dispatchUpdateDownloaded(event);
-              if (this.autoInstallOnAppQuit) {
-                this.nativeUpdater.once("error", fail);
-                this.nativeUpdater.once("update-downloaded", ready);
-                this.nativeUpdater.checkForUpdates();
-              } else {
-                ready();
+            this.nativeUpdater.setFeedURL({
+              url: getServerUrl(this.server),
+              headers: {
+                "Cache-Control": "no-cache",
+                Authorization: `Basic ${authInfo.toString("base64")}`
               }
-            } catch (error) {
-              fail(error);
+            });
+            this.dispatchUpdateDownloaded(event);
+            if (this.autoInstallOnAppQuit) {
+              this.nativeUpdater.once("error", reject);
+              this.nativeUpdater.checkForUpdates();
+            } else {
+              resolve([]);
             }
           });
         });
@@ -15554,7 +15549,10 @@ var require_MacUpdater = __commonJS({
         if (this.squirrelDownloadedUpdate) {
           this.handleUpdateDownloaded();
         } else {
-          throw new Error("The native Mac update is not ready to install.");
+          this.nativeUpdater.on("update-downloaded", () => this.handleUpdateDownloaded());
+          if (!this.autoInstallOnAppQuit) {
+            this.nativeUpdater.checkForUpdates();
+          }
         }
       }
     };
