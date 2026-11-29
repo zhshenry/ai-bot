@@ -15,6 +15,9 @@ permissions:
   contents: read
 jobs:
   downloaded-installer:
+    permissions:
+      # GitHub only exposes draft releases to tokens with push access.
+      contents: write
     runs-on: windows-2022
     timeout-minutes: 25
     env:
