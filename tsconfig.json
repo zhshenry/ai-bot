@@ -22,6 +22,8 @@
       "node"
     ],
     "noEmit": true,
+    "incremental": true,
+    "tsBuildInfoFile": "./.omb-scratch/tsbuild/frontend.tsbuildinfo",
     "paths": {
       "@/*": [
         "./src/*"

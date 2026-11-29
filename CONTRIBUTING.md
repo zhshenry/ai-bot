@@ -14,8 +14,9 @@ makes a PR easy to merge. Read it once before opening anything; it's short on pu
 - **Keep it green.** `pnpm typecheck && pnpm test` must pass. Server changes need tests (see below).
 - **UI changes follow [`DESIGN.md`](DESIGN.md).** Tokens, type, spacing, components, words and
   states. Before/after screenshots in Midnight and Daylight go in the PR body; video for anything animated.
-  With `pnpm dev` running, `pnpm shots '/room-card-preview.html?state=memory' --name before` saves them at
+  With `pnpm dev:ui` running, `pnpm shots '/dev/previews/question-cards-preview.html?state=question' --name before` saves them at
   390, 768 and 1440 wide in both skins to `shots/`.
+  Maintained preview entry points live in `dev/previews/`; the project root keeps only the app and rail HTML entries.
 
 ## Dev setup
 

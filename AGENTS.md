@@ -6,6 +6,13 @@ isolated fixture; never verify mutations against the user's live app or data.
 
 UI changes follow [`DESIGN.md`](DESIGN.md).
 
+## Development files
+
+Keep maintained HTML preview entry points in `dev/previews/`. Only `index.html`
+and `rail.html` belong at the project root. Put disposable verification output
+and generated build caches under `.omb-scratch/`. Historical plans do not
+override these directory conventions.
+
 ## Comments
 
 Write a comment only for what the code cannot say:

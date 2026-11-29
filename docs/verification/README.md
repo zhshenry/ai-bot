@@ -1,5 +1,7 @@
 # Verifying AI Bot
 
+根目录预览入口整理、开发指引来源与缓存位置调整见[2026-11-29 清理核查](root-preview-cleanup-20261129.md)。
+
 Windows v0.1.0 的发行来源、真实安装、完整文件校验和未通过的回归见[2026-11-29 发布验收](release-v0.1.0-20261129.md)。
 
 AI Bot 的 Pi 主运行时、CLI 应用和持续聊天改造见[本地验收记录](ai-bot-pi-runtime.md)。
