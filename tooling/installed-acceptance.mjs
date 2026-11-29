@@ -18,7 +18,7 @@ const directory = mkdtempSync(join(tmpdir(), "ai-bot-installed-")), install = jo
 mkdirSync(home, { recursive: true }); mkdirSync(data, { recursive: true });
 const reportPath = join(root, "release/metadata/installed-acceptance.json"); mkdirSync(dirname(reportPath), { recursive: true });
 const evidence = join(root, ".omb-scratch/verify-evidence/ai-bot-acceptance"); mkdirSync(evidence, { recursive: true });
-const report = { status: "running", version, candidate, installerSha256: createHash("sha256").update(readFileSync(installer)).digest("hex"), installer, directory, checks: [], untested: ["UAC / SmartScreen", "cross-version automatic update", "Linux"] };
+const report = { status: "running", version, candidate, verifier: process.env.GITHUB_SHA, installerSha256: createHash("sha256").update(readFileSync(installer)).digest("hex"), installer, directory, checks: [], untested: ["UAC / SmartScreen", "cross-version automatic update", "Linux"] };
 writeFileSync(reportPath, JSON.stringify(report, null, 2));
 let desktop, main, shelf;
 try {
@@ -38,7 +38,7 @@ try {
   shelf = await connectPage(desktop.port, url => url.includes("window=island") && !url.includes("island-chat"));
   await until(() => shelf.evaluate("Boolean(document.querySelector('.island-notes textarea'))"));
   await shelf.evaluate("window.ogb.island.noteSave('Installed persistence fixture')");
-  await until(() => shelf.evaluate("document.querySelector('.island-note-list')?.textContent.includes('Installed persistence fixture')"));
+  await until(() => shelf.evaluate("document.querySelector('.island-notes-list')?.textContent.includes('Installed persistence fixture')"));
   await shelf.capture(join(evidence, "installed-shelf.png")); report.checks.push("installed shelf create/read");
   shelf.close(); main.close(); await desktop.close();
   await start();

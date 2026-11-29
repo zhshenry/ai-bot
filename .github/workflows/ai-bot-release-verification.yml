@@ -47,6 +47,14 @@ jobs:
           $stage = if ($env:AI_BOT_RELEASE_CHANNEL -eq 'draft') { '--verify-draft' } else { '--verify' }
           node tooling/publish.mjs $stage --remote-only
           if ($LASTEXITCODE -ne 0) { throw 'Release download verification failed' }
+      - name: Load the acceptance harness from this workflow revision
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $acceptance = gh api "repos/$env:GITHUB_REPOSITORY/contents/tooling/installed-acceptance.mjs?ref=$env:GITHUB_SHA" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $acceptance.encoding -ne 'base64') { throw 'Could not load the exact acceptance harness' }
+          [IO.File]::WriteAllBytes((Join-Path (Get-Location) 'tooling/installed-acceptance.mjs'), [Convert]::FromBase64String($acceptance.content))
       - name: Install those downloaded bytes without a rebuild
         shell: pwsh
         env:
