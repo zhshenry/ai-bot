@@ -46,7 +46,6 @@ async function main() {
     `Windows x64，版本 ${version}。`,
     ...(prerelease ? ['本版为预发布版，请手动下载测试；不替换正式最新版。'] : []),
     '- 安装版（Setup）支持应用内自动下载更新和重启安装。',
-    '- 便携版（Portable）需手动下载完整 ZIP 替换。',
     '- 桌面设置保存在 %APPDATA%/AI Bot，工作区数据保存在 %USERPROFILE%/.aibot；不共享 ONOSAN 或 CMO 数据。',
     '', '## 更新内容', '', changes,
   ].join('\n');
@@ -109,7 +108,7 @@ async function main() {
     }
     await verify(false);
   }
-  console.log(`${release.draft ? '草稿' : prerelease ? '预发布' : '正式'} Release 五项文件已完整下载并通过 SHA256/SHA512 校验：${release.html_url}`);
+  console.log(`${release.draft ? '草稿' : prerelease ? '预发布' : '正式'} Release ${release.assets.length} 项文件已完整下载并通过 SHA256/SHA512 校验：${release.html_url}`);
 }
 
 main().catch(error => {

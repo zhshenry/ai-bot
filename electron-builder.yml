@@ -82,8 +82,6 @@ win:
   target:
     - target: nsis
       arch: x64
-    - target: zip
-      arch: x64
   icon: build/icon.ico
   extraResources:
     - from: dist-native/cloudflared/win32-x64/cloudflared.exe

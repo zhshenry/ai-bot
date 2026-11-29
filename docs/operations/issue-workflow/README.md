@@ -166,7 +166,7 @@ UI 交付须本实现真实截图并逐图对照设计，设计参照不得冒�
 ## AI Bot 当前执行入口
 
 - CI：`.github/workflows/ai-bot-acceptance.yml`（Windows 检查与真实安装，证据上限与保留期见该文件）；现有 Linux 检查保留，不把未运行的跨平台验收标成完成。
-- 构建：`pnpm release:build:win`，只构建一次并生成五项产物清单；发布各阶段只使用这些字节，不重建。
+- 构建：`pnpm release:build:win`，只构建一次并生成安装版四项产物清单；发布各阶段只使用这些字节，不重建。
 - 发版：[独立发布规范](../release.md)。不从功能合入批准推断发布批准。
 - 反馈：私有仓库仅处理 `product:ai_bot`，开发仓库 `zhshenry/ai-bot`。
 - 本迁移没有修改任何已运行定时任务，也没有发外部评论、合入 PR、发版或部署生产服务。

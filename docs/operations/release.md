@@ -1,6 +1,6 @@
 # AI Bot 发布规范
 
-本规范迁移自 ONOSAN 的一次构建、草稿验证、完整下载、真实安装及跨版本更新流程。产品仓库固定 `zhshenry/ai-bot`，产品标识 `com.aibot.app`，不连接上游或 ONOSAN 的更新源。本次迁移不等于已发布版本。
+AI Bot 通过 `zhshenry/ai-bot` 发布 Windows x64 安装版，产品标识为 `com.aibot.app`。后续版本只生成 NSIS 安装包，不再生成或发布便携 ZIP。发版遵循一次构建、草稿验证、完整下载、真实安装及跨版本更新流程，更新源固定为本产品仓库。
 
 ## 客户端更新
 
@@ -8,7 +8,7 @@
 
 客户端同时要求打包环境和随包的 `resources/app-update.yml`，运行时把来源固定为本产品仓库，不继承上游或其他产品的更新源。开发模式及无更新配置的构建明确说明不可自动更新；暂无正式 Release 或更新文件缺失时显示可重试的发布源提示，不冒充已经检查到最新。
 
-便携 ZIP 沿用 ONOSAN 的手动替换机制：构建安装器后，只从 ZIP 内删除 `resources/app-update.yml`，保留安装器和解包目录中的配置，再生成最终校验值。此步骤由 `tooling/prepare-portable.ps1` 执行，属于同一次产物准备，不重建应用。普通 `package:win` 仍使用无发布源配置；实际发行应使用 `release:build:win`。
+普通 `package:win` 和实际发版均只生成 NSIS 安装器。普通打包使用无发布源配置；实际发行应使用 `release:build:win`，让安装版携带本产品更新源。
 
 底层使用包文件 SHA512 校验，发布阶段另验证 GitHub 资产和本地候选的 SHA256。正式跨版本安装仍按下面的独立验收要求执行，不能以夹具测试替代。
 
@@ -20,7 +20,7 @@
 
 `CHANGELOG.md` 对应 `## [版本] - 日期`，日期在前的发布卡采用“日期 → What's new in 版本 → 一句话摘要 → 可展开条目 → 当前版本标记”，只描述 AI Bot 的实际改动。不要复制上游发布历史冒充本产品发布。
 
-## 构建与五项 Windows 产物
+## 构建与四项 Windows 产物
 
 在获准候选提交的干净工作区执行完整检查；区分本次失败和已存在失败，不删测试、降低断言或跳过来取得绿色。必须记录实际 head/base/tested SHA 和 run/attempt。Windows Actions 执行真实 NSIS 安装及同版本持久化，Linux 使用现有平台流程且单独记录未覆盖项。
 
@@ -43,10 +43,9 @@ pnpm release:dry-run
 1. `AI-Bot-<version>-setup.exe`
 2. 同名 `.exe.blockmap`
 3. `latest.yml`
-4. `AI-Bot-<version>-x64.zip`
-5. `SHA256SUMS.txt`
+4. `SHA256SUMS.txt`
 
-`tooling/prepare-release.mjs` 校验元数据的版本、安装器名、大小及 SHA512，并记录前四项 SHA256；`tooling/release-assets.mjs` 对本地和下载文件执行相同校验。普通 `package:win` 保留无发布源配置；只有 `electron-builder.release.yml` 使用本产品 GitHub 源，打包也使用 `--publish never`。平台构建不上传发布物，不修改正式 latest。
+`tooling/prepare-release.mjs` 校验元数据的版本、安装器名、大小及 SHA512，并记录前三项 SHA256；`tooling/release-assets.mjs` 对本地和下载文件执行相同校验。普通 `package:win` 保留无发布源配置；只有 `electron-builder.release.yml` 使用本产品 GitHub 源，打包也使用 `--publish never`。平台构建不上传发布物，不修改正式 latest。
 
 ## 草稿、安装、正式发布
 
@@ -57,7 +56,9 @@ pnpm release:upload
 pnpm release:verify-draft
 ```
 
-Release 以数字 ID 识别草稿。上传只能更新草稿，已正式发布的资产不覆盖、不重新构建同版本。验证下载全部五项，逐项对照 GitHub digest、本地候选 SHA256 和 latest SHA512；网络返回成功不是校验完成。
+Release 以数字 ID 识别草稿。上传只能更新草稿，已正式发布的资产不覆盖、不重新构建同版本。验证下载全部四项，逐项对照 GitHub digest、本地候选 SHA256 和 latest SHA512；网络返回成功不是校验完成。
+
+v0.1.0 已发布的五项资产包含便携 ZIP，按原样保留。复核历史版本时使用该 tag 内的校验脚本；下载验收工作流会 checkout 输入的准确 tag，因此按对应版本的资产约定验证。后续版本使用上述四项约定，发版前需提升版本号。
 
 从 **刚下载的草稿安装器**在一次性 Windows Actions runner 执行。不要在用户的 Windows 账号运行真安装验收，因为 NSIS 会写该账号的安装登记。可用 `.github/workflows/ai-bot-release-verification.yml`，选择准确 tag 和 draft/published；此工作流只下载已构建的字节，不重建、不发布：
 

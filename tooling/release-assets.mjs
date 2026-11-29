@@ -7,7 +7,6 @@ export const releaseFiles = version => [
   `AI-Bot-${version}-setup.exe`,
   `AI-Bot-${version}-setup.exe.blockmap`,
   'latest.yml',
-  `AI-Bot-${version}-x64.zip`,
   'SHA256SUMS.txt',
 ];
 export async function hashFile(file, algorithm = 'sha256', encoding = 'hex') {
@@ -27,10 +26,10 @@ export async function inspectReleaseFiles(directory, version, flat = false) {
   requireCheck(entry?.[1] === path.basename(files[0]) && /^path:\s*(\S+)/m.exec(metadata)?.[1] === entry[1], 'latest.yml 的文件名与安装器不一致。');
   requireCheck(Number(entry?.[3]) === statSync(filename(files[0])).size && entry?.[2] === sha512 && /^sha512:\s*(\S+)/m.exec(metadata)?.[1] === sha512, 'latest.yml 的大小或 SHA512 与安装器不一致。');
   const assets = await Promise.all(files.map(async file => ({ name: path.basename(file), file: filename(file), size: statSync(filename(file)).size, sha256: await hashFile(filename(file)) })));
-  const checksums = readFileSync(filename(files[4]), 'utf8').replace(/^\uFEFF/, '');
-  for (const index of [0, 1, 2, 3]) {
-    const expected = checksums.split(/\r?\n/).find(line => line.endsWith(` *${files[index]}`))?.split(' ')[0];
-    requireCheck(expected?.toLowerCase() === assets[index].sha256, `SHA256SUMS.txt 校验失败：${files[index]}。`);
+  const checksums = readFileSync(filename(files.at(-1)), 'utf8').replace(/^\uFEFF/, '');
+  for (const asset of assets.slice(0, -1)) {
+    const expected = checksums.split(/\r?\n/).find(line => line.endsWith(` *${asset.name}`))?.split(' ')[0];
+    requireCheck(expected?.toLowerCase() === asset.sha256, `SHA256SUMS.txt 校验失败：${asset.name}。`);
   }
   return assets;
 }
@@ -47,7 +46,7 @@ export async function downloadRelease({ run, gh, curl, repo, tag, release, direc
   const version = tag.replace(/^v/, '');
   const names = releaseFiles(version).map(file => path.basename(file));
   requireCheck(release?.tag_name === tag && release.draft === draft, `GitHub Release 必须是对应版本的${draft ? '草稿' : '已发布版本'}。`);
-  requireCheck(release.assets.length === names.length && names.every(name => release.assets.filter(asset => asset.name === name).length === 1), 'Release must contain exactly the five expected assets.');
+  requireCheck(release.assets.length === names.length && names.every(name => release.assets.filter(asset => asset.name === name).length === 1), 'Release must contain exactly the expected assets.');
   mkdirSync(directory, { recursive: true });
   const report = { status: 'running', tag, releaseId: release.id, draft, verifiedAt: new Date().toISOString(), assets: [] };
   const reportFile = path.join(directory, 'verification.json');

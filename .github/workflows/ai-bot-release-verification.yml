@@ -38,7 +38,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: node tooling/ci-context.mjs
-      - name: Download and verify all five assets
+      - name: Download and verify release assets
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
