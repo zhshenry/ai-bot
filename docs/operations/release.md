@@ -74,6 +74,8 @@ pnpm release:verify
 
 从对应 run/attempt 的单一证据 artifact 取回 installed-acceptance.json，核对真实工作流、tag、tested SHA 和安装包 hash 后放入 release/metadata，保留原始 run 链接。正式发布前必须有匹配 candidate、版本及安装器 SHA256 的安装验收。发布后再次从公开 URL 全量下载验证。实际跨版本升级仍须用旧安装版运行内置 updater 下载新版本、重启并读回版本和原数据；不得用开发模式、手工覆盖安装或“已下载更新”冒充自动更新通过。没有旧 AI Bot 正式版时明确记“首次发布，跨版本自动更新未覆盖”，不借用 ONOSAN/上游版本。Linux AppImage/deb/rpm 的系统安装、权限、更新另按对应 runner 记录，本 Windows 脚本不宣称覆盖。
 
+草稿读取仅为 `downloaded-installer` job 配置 `contents: write`，顶层保持只读。工作流从自身准确 revision 取得验收脚本，应用源码仍 checkout 输入的 tag；报告分别记录 candidate 与 verifier，验收器修正不需要重建既有安装包。令牌只提供给下载发行文件和验收器的步骤，不传给安装后的应用。修改草稿或正式发布时明确携带 `tag_name`，再按数字 ID 核对实际标签。
+
 ## 失败与恢复
 
 草稿阶段可用同编号、同字节继续 upload/verify；发布结果未知先按数字 ID 查询，禁止盲目再次发布。安装/校验失败保留候选、报告和草稿，阻止 publish。正式版发现问题发新修复版本，不替换旧资产。发布完成后，反馈单只有在实际修复验收通过、准确版本已发布后，才可设置 `status:resolved` 与唯一 `fixed-in:<version>` 并关闭。

@@ -100,7 +100,7 @@ async function main() {
     requireCheck(mode === '--publish', 'Only --publish may make a release public.');
     const acceptance = JSON.parse(read('release/metadata/installed-acceptance.json'));
     requireCheck(acceptance.status === 'passed' && acceptance.version === version && acceptance.candidate === run('git', ['rev-parse', 'HEAD']) && acceptance.installerSha256 === expected[0].sha256, 'Installed acceptance must match this exact installer and candidate.');
-    run(gh, ['api', '--method', 'PATCH', `repos/${repo}/releases/${release.id}`, '--field', 'draft=false', '--field', `prerelease=${prerelease}`, '--raw-field', `make_latest=${!prerelease}`]);
+    run(gh, ['api', '--method', 'PATCH', `repos/${repo}/releases/${release.id}`, '--raw-field', `tag_name=${tag}`, '--field', 'draft=false', '--field', `prerelease=${prerelease}`, '--raw-field', `make_latest=${!prerelease}`]);
     release = JSON.parse(run(gh, ['api', `repos/${repo}/releases/${release.id}`]));
     requireCheck(!release.draft, 'Release is still a draft.');
     if (mode === '--publish') {

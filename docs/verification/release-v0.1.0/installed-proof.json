@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "candidate": "0e5b1a2481d7d6875730917e24a2f6889eb075af",
+  "verifier": "6cb0954b139d1483c66746dd301de3b2b2349a8b",
+  "runId": 46217131833,
+  "attempt": 1,
+  "runUrl": "https://github.com/zhshenry/ai-bot/actions/runs/46217131833",
+  "artifactId": 15292960435,
+  "artifactDigest": "sha256:3bd0d4fff60634553b999f1b1a3f98beb242a413ba2791e08dd48d5fc90d833d",
+  "evidenceBytes": 18185,
+  "reportSha256": "fda59f9206a838e21fe62a94115381051c43ef62bd5550e10b41e7bd3ec66281",
+  "installerSha256": "df683b1cac3fc0df090a807ab2a58ab1784b1a3f58a16205250f4e43c5b9c91d",
+  "checkedAt": "2026-11-29T02:47:43.623Z"
+}

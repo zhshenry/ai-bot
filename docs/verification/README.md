@@ -1,5 +1,7 @@
 # Verifying AI Bot
 
+Windows v0.1.0 的发行来源、真实安装、完整文件校验和未通过的回归见[2026-11-29 发布验收](release-v0.1.0-20261129.md)。
+
 AI Bot 的 Pi 主运行时、CLI 应用和持续聊天改造见[本地验收记录](ai-bot-pi-runtime.md)。
 本机电脑授权在 Vault 解锁期间丢失的修复、OpenMausBot 源码对照和隔离截图工具验收见[启动授权同步](desktop-computer-grant-20261129.md)。
 AI Bot 的当前产品文案、Bot 身份与兼容名称边界见[品牌文案验收](ai-bot-branding.md)。

@@ -1,0 +1,50 @@
+{
+  "status": "passed",
+  "tag": "v0.1.0",
+  "releaseId": 461777092,
+  "draft": true,
+  "verifiedAt": "2026-11-29T02:50:23.003Z",
+  "assets": [
+    {
+      "name": "AI-Bot-0.1.0-setup.exe",
+      "size": 263300604,
+      "sha256": "df683b1cac3fc0df090a807ab2a58ab1784b1a3f58a16205250f4e43c5b9c91d",
+      "downloaded": false,
+      "file": "C:\\Myself\\vibe_coding\\ai_bot\\.worktrees\\release-v0.1.0-final\\release\\downloads\\v0.1.0-draft\\AI-Bot-0.1.0-setup.exe"
+    },
+    {
+      "name": "AI-Bot-0.1.0-setup.exe.blockmap",
+      "size": 267804,
+      "sha256": "f1fc2748230d1685c90dc6a472c9b7c4c3de3e862ab49015f254d76ee4d1996f",
+      "downloaded": false,
+      "file": "C:\\Myself\\vibe_coding\\ai_bot\\.worktrees\\release-v0.1.0-final\\release\\downloads\\v0.1.0-draft\\AI-Bot-0.1.0-setup.exe.blockmap"
+    },
+    {
+      "name": "latest.yml",
+      "size": 341,
+      "sha256": "5cda2b8098a5ecec0a7f64677ee50f6012e3d1d9306e2dabd2cbf6ee28e7af0d",
+      "downloaded": false,
+      "file": "C:\\Myself\\vibe_coding\\ai_bot\\.worktrees\\release-v0.1.0-final\\release\\downloads\\v0.1.0-draft\\latest.yml"
+    },
+    {
+      "name": "AI-Bot-0.1.0-x64.zip",
+      "size": 366650101,
+      "sha256": "950d88128ec35a524ff246f25aaf146c8d15b680ec64a25fa9d8723366d00cfe",
+      "downloaded": false,
+      "file": "C:\\Myself\\vibe_coding\\ai_bot\\.worktrees\\release-v0.1.0-final\\release\\downloads\\v0.1.0-draft\\AI-Bot-0.1.0-x64.zip"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "size": 351,
+      "sha256": "4f0423d0574b8141a7cde4f5c7137b3d9509f1b21ca02a93d29de5e4e9390ea1",
+      "downloaded": false,
+      "file": "C:\\Myself\\vibe_coding\\ai_bot\\.worktrees\\release-v0.1.0-final\\release\\downloads\\v0.1.0-draft\\SHA256SUMS.txt"
+    }
+  ],
+  "updateMetadata": {
+    "version": "0.1.0",
+    "installer": "AI-Bot-0.1.0-setup.exe",
+    "sha512": "YdT/O6kl26HW7fZkP6Qz/+MXJ9NgyQQVAToONVpPqJ9aB1Dnq1/8oKedxJ0AFkLnY+YgP9eZyKgSIjVKfXFZOw==",
+    "checksumsVerified": true
+  }
+}
