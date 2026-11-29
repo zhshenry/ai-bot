@@ -1,12 +1,14 @@
 ---
 name: social-posts
-description: "Show how a social post will look on each platform, with show_html: Instagram (with carousels), LinkedIn (with document carousels), X, Threads, Facebook, TikTok, Reels and Shorts. Use whenever you write a social post, whether or not Postiz is connected."
+description: "Preview requested social posts with show_html using platform-style cards and carousels. Use for drafting or previewing social content; this skill does not publish posts."
 ---
 
 # Social post previews
 
-Whenever you write a social post, show it as it will look. Don't ask first, and don't wait for an answer: show the preview and
-carry on with the work. It's for social posts only, so skip it for a blog post or an article.
+When `show_html` is available and the person asks for social content, show a preview and carry on with the work.
+Use the person's language for the copy and preview labels. Skip this for a blog post or an article.
+This is a local preview. Publishing requires a separately available tool or a user-authorized browser workflow;
+check the target platform's current official rules before publishing, and report only actions actually completed.
 
 ## Fill the template
 
@@ -72,20 +74,12 @@ so it fits at every size.
 These slides show in the preview only. To post them for real, the person needs them as images, or as a PDF for LinkedIn: say so
 plainly. This skill can't export them.
 
-## What each platform wants
+## Preview boundaries
 
-From each platform's own docs. The cards note these quietly; nothing is ever blocked.
+The template shows content counts and an approximate platform layout. It does not validate current caption,
+hashtag, media-count, duration or upload limits. Use current official documentation or the connected publishing
+tool's validated schema when an actual publishing task needs those limits.
 
-| Platform | Text | Media |
-|---|---|---|
-| Instagram | 2,200 characters, 30 hashtags, 20 @ tags | Images 4:5 to 1.91:1. Carousel up to 20; every slide crops to the first one's shape |
-| LinkedIn | 3,000 characters. LinkedIn's guidance is to stay within 150 to avoid a cut, so put the hook first | A "carousel" is a document (usually a PDF): up to 300 pages, 100 MB |
-| X | 280, where emoji and CJK count as 2 and any link as 23 | Up to 4 photos, or 1 video |
-| Threads | 500; an emoji counts as its UTF-8 bytes | Carousel 2 to 20. Video up to 5 minutes |
-| Facebook | No published limit, so no check | |
-| TikTok | Video caption 2,200; photo description 4,000 | Up to 35 photos |
-| Reels | As Instagram | 9:16 recommended; 3 seconds to 15 minutes |
-| Shorts | | Square or vertical; up to 3 minutes |
-
-When Postiz is connected, its `integrationSchema` is the authority for that channel's rules; follow it where it differs.
-The preview is a close likeness, not a pixel match: say so if the person asks.
+Keep the existing platform layouts for supported cards. For a platform without a dedicated layout, such as
+Xiaohongshu or Weibo, use the closest generic card and label it as an approximation. Do not claim an exact
+platform preview or a successful publication merely because a card was rendered.

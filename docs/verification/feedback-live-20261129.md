@@ -36,13 +36,13 @@
 
 ## 证据
 
-记录位于 `output/compute-swas-open/feedback-e2e-20261129`：
+记录位于 `.omb-scratch/compute-swas-open/feedback-e2e-20261129`。原始记录中的绝对路径保留执行时的值，查阅文件使用以下链接：
 
-- [HTTPS 健康](../../output/compute-swas-open/feedback-e2e-20261129/health.json)
-- [请求与回执](../../output/compute-swas-open/feedback-e2e-20261129/client-trace.json)
-- [客户端结果](../../output/compute-swas-open/feedback-e2e-20261129/client-result.json)
-- [拒收后查询](../../output/compute-swas-open/feedback-e2e-20261129/after-rejection.json)
-- [服务器与 App 权限摘要](../../output/compute-swas-open/feedback-e2e-20261129/server-summary.json)
-- [GitHub 仓库与 Issue 查询](../../output/compute-swas-open/feedback-e2e-20261129/github-check.json)
-- [云助手执行记录](../../output/compute-swas-open/feedback-e2e-20261129/server-inspection.json)
-- [汇总](../../output/compute-swas-open/feedback-e2e-20261129/verification-result.json)
+- [HTTPS 健康](../../.omb-scratch/compute-swas-open/feedback-e2e-20261129/health.json)
+- [请求与回执](../../.omb-scratch/compute-swas-open/feedback-e2e-20261129/client-trace.json)
+- [客户端结果](../../.omb-scratch/compute-swas-open/feedback-e2e-20261129/client-result.json)
+- [拒收后查询](../../.omb-scratch/compute-swas-open/feedback-e2e-20261129/after-rejection.json)
+- [服务器与 App 权限摘要](../../.omb-scratch/compute-swas-open/feedback-e2e-20261129/server-summary.json)
+- [GitHub 仓库与 Issue 查询](../../.omb-scratch/compute-swas-open/feedback-e2e-20261129/github-check.json)
+- [云助手执行记录](../../.omb-scratch/compute-swas-open/feedback-e2e-20261129/server-inspection.json)
+- [汇总](../../.omb-scratch/compute-swas-open/feedback-e2e-20261129/verification-result.json)

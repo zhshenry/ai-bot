@@ -1,7 +1,7 @@
 {
   "id": "phone-harness",
   "name": "Phone Harness",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Control a physical Android phone connected over authorized USB debugging.",
   "defaultEnabled": true,
   "triggerTerms": [
@@ -11,7 +11,13 @@
     "adb",
     "my phone",
     "mobile app",
-    "on the phone"
+    "on the phone",
+    "安卓手机",
+    "手机屏幕",
+    "USB 调试",
+    "USB调试",
+    "USB 手机",
+    "USB手机"
   ],
   "requiredCapabilities": ["phoneMcp"]
 }

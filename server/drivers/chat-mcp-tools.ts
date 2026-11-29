@@ -556,6 +556,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   if (agentsServer && eligible("agents")) servers.push(["agents", agentsServer]);
   if (integrations?.data && eligible("data")) servers.push(["data", integrations.data]);
   if (integrations?.email && eligible("email")) servers.push(["email", integrations.email]);
+  if (integrations?.phone && eligible("phone")) servers.push(["phone", integrations.phone]);
   // A failed mount of an optional built-in is skipped like a configured server's, which the model is told about, so one
   // dead helper can't fail every later turn. (CLI engines already drop them and go on.)
   // Safety: a turn never runs without the agents server, or without a Local VM it was given (any computer but this

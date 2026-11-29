@@ -3,6 +3,7 @@ import { rm } from "node:fs/promises";
 const generatedPaths = [
   "dist",
   "dist-electron",
+  "dist-companion",
   "dist-native",
   "dist-server",
   "release",

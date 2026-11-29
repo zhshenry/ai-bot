@@ -134,6 +134,22 @@ afterEach(async () => {
 });
 
 describe("Chat MCP session", () => {
+  it.each([undefined, { allow: ["mcp:phone:write"] }])("mounts USB phone tools and returns their results (%j)", async (scope) => {
+    const f = fixture();
+    const session = await mountChatTools({ phone: f.server }, f.controller.signal, false, scope);
+    sessions.push(session);
+    expect(session.definitions.map((tool) => tool.function.name)).toEqual(["phone_write"]);
+    await expect(session.execute("phone_write", { value: "phone receipt" }, f.controller.signal)).resolves.toEqual({ text: "recorded:phone receipt", ok: true });
+    expect(f.read().calls.at(-1)).toMatchObject({ method: "tools/call", params: { name: "write", arguments: { value: "phone receipt" } } });
+    const pid = f.read().pid;await session.close();expect(alive(pid)).toBe(false);
+  });
+
+  it("does not start a USB phone service excluded by the owner's tool selection", async () => {
+    const f = fixture();
+    const session = await mountChatTools({ phone: f.server }, f.controller.signal, true, { deny: ["mcp:phone:*"] });
+    sessions.push(session);
+    expect(session.definitions).toEqual([]);expect(existsSync(f.receipt)).toBe(false);
+  });
   it("starts no server when the owner selected no MCP tools", async () => {
     const f = fixture();
     const session = await f.mount(false, false, { allow: ["native:ask_user"] });
@@ -307,7 +323,7 @@ describe("Chat MCP session", () => {
   it("mounts only supported descriptors and preserves conversations with no tools", async () => {
     const controller = new AbortController();
     controllers.push(controller);
-    const session = await mountChatTools({ phone: { command: "must-not-launch", args: [], env: {} } }, controller.signal);
+    const session = await mountChatTools({}, controller.signal);
     sessions.push(session);
     expect(session.definitions).toEqual([]);
     await session.close();

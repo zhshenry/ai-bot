@@ -10,6 +10,7 @@ AI Bot 的当前产品文案、Bot 身份与兼容名称边界见[品牌文案�
 默认数据目录统一为 `.aibot` 的行为与隔离启动结果见[数据目录验收](aibot-data-dir-20261128.md)。
 Windows Codex Desktop 与独立 CLI 的发现、来源选择及模拟委派见[Codex Desktop 验收](codex-desktop-20261129.md)。
 Windows Cursor、DSH 和 Claude Code 的桌面引擎发现、来源选择及模拟委派见[三家 Desktop 连接验收](native-desktop-20261129.md)。
+内置 Skills 的中文触发、当前产品说明、旧指南移除与 Pi USB 手机工具链路见[Skills 整理验收](builtin-skills-20261129.md)。
 国内图片、语音回复及实时通话供应商补齐见[2026-11-28 国内服务验收](domestic-services-20261128.md)。
 国内图片单图编辑与图生图补齐见[2026-11-28 图片编辑验收](native-image-edits-20261128.md)。
 对话答复卡片的参考样式、真实组件截图及隔离验证见[2026-11-28 卡片验收](answer-cards-20261128.md)。

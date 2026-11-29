@@ -5,6 +5,8 @@ description: "Create one skill that teaches a bot how to launch, drive, and veri
 
 # Create a verification skill
 
+Use the person's language for the skill and its summary.
+
 Create one compact, project-specific `SKILL.md` through `skill_manage`, which
 shows the person every change with an Undo. Do not install skill files
 directly or silently add scripts to the user's project.

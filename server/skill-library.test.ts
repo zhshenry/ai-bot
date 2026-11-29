@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { APP_LIMITS } from "../shared/app.ts";
 import { JSX_PAGE_LIBRARIES, JSX_PAGE_MODULES } from "../shared/app-frame/jsx-page.ts";
 import { BOT_HTML_CDNS } from "../shared/app-frame/csp.ts";
-import { loadBundledSkills, loadUserSkills, mergeSkills, parseSkillManifest, renderSkillInstructions, selectBundledSkills, type BundledSkill } from "./skill-library.ts";
+import { bundledSkillCapabilities, loadBundledSkills, loadUserSkills, mergeSkills, parseSkillManifest, renderSkillInstructions, selectBundledSkills, type BundledSkill } from "./skill-library.ts";
 
 const instructionsFor = (text: string, capabilities: string[], skills: BundledSkill[], options?: { includeRoot?: boolean }) =>
   renderSkillInstructions(selectBundledSkills(text, capabilities, skills), options);
@@ -26,6 +26,15 @@ const phone: BundledSkill = {
 };
 
 describe("bundled skill library", () => {
+  it("offers skill capabilities only for mounted, permitted tools", () => {
+    const mounted = { agents: true, phone: true, skillAuthoring: true };
+    expect(bundledSkillCapabilities(mounted)).toEqual(["chatPages", "skillAuthoring", "phoneMcp"]);
+    expect(bundledSkillCapabilities({ agents: false, phone: false, skillAuthoring: true })).toEqual([]);
+    expect(bundledSkillCapabilities({ ...mounted, toolsOff: ["pages"] })).not.toContain("chatPages");
+    expect(bundledSkillCapabilities({ ...mounted, toolScope: { deny: ["mcp:agents:show_html", "mcp:agents:skill_manage", "mcp:phone:*"] } })).toEqual([]);
+    expect(bundledSkillCapabilities({ ...mounted, toolScope: { allow: ["mcp:agents:show_html"] } })).toEqual(["chatPages"]);
+    expect(bundledSkillCapabilities({ ...mounted, toolScope: { allow: "invalid" } })).toEqual([]);
+  });
   it("selects a skill only when both its trigger and capability are present", () => {
     const rendered = instructionsFor("Open Uber on my Android", ["phoneMcp"], [phone]);
     expect(rendered).toContain("Use phone tools");
@@ -89,6 +98,9 @@ describe("bundled verification skill", () => {
     for (const text of [
       "/create-verification-skill for my notes app",
       "can you make a verification skill so you can prove changes work",
+      "帮我写一个项目验收技能",
+      "为这个项目创建验收技能",
+      "创建验证技能，检查我的应用",
     ]) {
       expect(selectBundledSkills(text, [], skills)).toEqual([]);
       expect(selectBundledSkills(text, ["skillAuthoring"], skills).map((skill) => skill.manifest.id))
@@ -103,6 +115,8 @@ describe("bundled verification skill", () => {
       "the verification skill is stale",
       "make a control cli",
       "create a feature map for my app",
+      "帮我验收这个页面",
+      "更新已有验收技能",
     ]) {
       expect(selectBundledSkills(text, ["skillAuthoring"], skills)).toEqual([]);
     }
@@ -113,13 +127,14 @@ describe("bundled data-dashboards skill", () => {
   const skills = loadBundledSkills(join(process.cwd(), "skills"));
   const guide = skills.find((skill) => skill.manifest.id === "data-dashboards")?.instructions ?? "";
   const template = readFileSync(join(process.cwd(), "skills", "data-dashboards", "dashboard.html"), "utf8");
-  const ids = (text: string) => selectBundledSkills(text, [], skills).map((skill) => skill.manifest.id);
+  const ids = (text: string) => selectBundledSkills(text, ["chatPages"], skills).map((skill) => skill.manifest.id);
 
-  it("mounts for dashboards and charts with no capability, and stays out of other turns", () => {
-    for (const text of ["Build me a sales dashboard", "Chart revenue by month", "can you visualise this?", "Show our KPIs on a page", "make a graph of signups", "graph it by week"]) {
+  it("mounts for dashboards and charts only with chat pages, and stays out of other turns", () => {
+    for (const text of ["Build me a sales dashboard", "Chart revenue by month", "can you visualise this?", "Show our KPIs on a page", "make a graph of signups", "graph it by week", "帮我做一个销售数据看板", "把这些数据做成图表", "可视化每月收入"]) {
       expect(ids(text), text).toContain("data-dashboards");
+      expect(selectBundledSkills(text, [], skills).map((skill) => skill.manifest.id), text).not.toContain("data-dashboards");
     }
-    for (const text of ["Write a paragraph about photography", "fix the typo in my biography", "summarize this email", "book a call for Friday"]) {
+    for (const text of ["Write a paragraph about photography", "fix the typo in my biography", "summarize this email", "book a call for Friday", "How do I add a page break in Word?", "给 Word 文档添加分页符"]) {
       expect(ids(text), text).not.toContain("data-dashboards");
     }
   });
@@ -151,29 +166,25 @@ describe("bundled data-dashboards skill", () => {
   });
 });
 
-describe("bundled phone-connection skill", () => {
+describe("bundled USB phone skill", () => {
   const skills = loadBundledSkills(join(process.cwd(), "skills"));
-  const guide = skills.find((skill) => skill.manifest.id === "phone-connection")?.instructions ?? "";
-  const ids = (text: string) => selectBundledSkills(text, [], skills).map((skill) => skill.manifest.id);
+  const guide = skills.find((skill) => skill.manifest.id === "phone-harness")?.instructions ?? "";
 
-  it("mounts when the phone can't reach the computer, with no capability, and stays out of other turns", () => {
-    for (const text of ["My phone stopped connecting when I'm away from Wi-Fi", "the app says No route to your computer at 192.168.1.20",
-      "Anywhere, through MausBot doesn't work", "why won't my phone connect on mobile data? my phone won't connect", "how do I pair my phone again?"]) {
-      expect(ids(text), text).toContain("phone-connection");
-    }
-    for (const text of ["call my phone at 5pm", "Write a paragraph about photography", "book a call for Friday", "summarize this email", "check the wifi password in my notes"]) {
-      expect(ids(text), text).not.toContain("phone-connection");
+  it("requires USB phone tools for Chinese and English phone requests", () => {
+    for (const text of ["Open settings on my Android phone", "通过 USB 操作我的安卓手机", "读取手机屏幕", "查看 USB 调试状态"]) {
+      expect(selectBundledSkills(text, ["phoneMcp"], skills).map((skill) => skill.manifest.id)).toContain("phone-harness");
+      expect(selectBundledSkills(text, [], skills).map((skill) => skill.manifest.id)).not.toContain("phone-harness");
     }
   });
 
-  it("tells the cause only from the live Phone link line, gives the fix, and rules out what can't help", () => {
-    expect(guide).toContain("Same Wi-Fi"); expect(guide).toContain("Anywhere, through MausBot");
-    expect(guide).toContain('starts "Phone link:"');
-    expect(guide).toContain("update the MausBot app on that phone");
-    expect(guide).toMatch(/open it once\s+on the same Wi-Fi as this computer/);
-    expect(guide.indexOf("open it once"), "the easy way first").toBeLessThan(guide.indexOf("pair it again"));
-    expect(guide).toContain("never say the link ended or that their app is too old");
-    for (const futile of ["off and on", "Try reconnecting", "force-quitting", "VPN"]) expect(guide).toContain(futile);
-    expect(guide.split("\n").length).toBeLessThanOrEqual(60);
+  it("keeps physical authorization and the USB workflow in its guide", () => {
+    for (const instruction of ["status", "read_screen", "batch", "USB", "unlock"]) expect(guide).toContain(instruction);
+    expect(guide).not.toContain("MausBot Relay");
+  });
+
+  it("does not ship the retired remote-phone connection guide", () => {
+    expect(skills.map((skill) => skill.manifest.id)).not.toContain("phone-connection");
+    expect(skills.map((skill) => skill.manifest.id)).not.toContain("openmausbot-docs");
+    expect(skills).toHaveLength(5);
   });
 });

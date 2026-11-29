@@ -247,53 +247,17 @@ button { font: inherit; color: inherit; }
 <p class="preview-note">Preview: a close likeness of each platform, not a promise of a pixel match.</p>
 <main id="root"></main>
 <script>
-/* Limits, as each platform's own docs stated them on 2 Nov 2026. A number with no source here is not checked.
-   X: 280 weighted characters, emoji 2, URLs 23: https://docs.x.com/fundamentals/counting-characters
-      weight-1 ranges: https://github.com/twitter/twitter-text/blob/master/config/v3.json
-      up to 4 photos: https://docs.x.com/x-api/posts/manage-tweets/introduction
-   Instagram: caption 2200 characters, 30 hashtags, 20 @ tags; images 4:5 to 1.91:1; carousel 20 items; reels 3 s to 15 min,
-      9:16 recommended: https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media
-      a carousel crops to its first image: https://developers.facebook.com/docs/instagram-platform/content-publishing
-   Threads: 500 characters, an emoji counts as its UTF-8 bytes; carousel 20 items; aspect ratio up to 10:1; video 5 min:
-      https://developers.facebook.com/docs/threads/overview and https://developers.facebook.com/docs/threads/posts/
-   LinkedIn: 3000 characters: https://www.linkedin.com/help/linkedin/answer/a528176
-      150 characters "to avoid truncation" is LinkedIn's ad guidance, its only published cut-off:
-      https://www.linkedin.com/help/linkedin/answer/a426534
-      documents 300 pages: https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/documents-api
-   TikTok: video caption 2200 UTF-16 units: https://developers.tiktok.com/docs/en/content-posting-api-reference-direct-post
-      photo description 4000, 35 photos: https://developers.tiktok.com/docs/en/content-posting-api-reference-photo-post
-   YouTube Shorts: up to 3 minutes, square or vertical: https://support.google.com/youtube/answer/15424877
-   Facebook publishes no organic post limit, so its card has no checks. */
-const X_WEIGHT_ONE = [[0, 4351], [8192, 8205], [8208, 8223], [8242, 8247]];
-const URL_TEXT = /https?:\/\/\S+/g;
-const EMOJI = /\p{Emoji_Presentation}|\p{Extended_Pictographic}[️‍]|\p{Regional_Indicator}|⃣/u;
 const graphemes = (text) => Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text), (part) => part.segment);
-const codePoints = (text) => Array.from(text).length;
-const utf8 = (text) => new TextEncoder().encode(text).length;
-
-function countX(text) {
-  const links = text.match(URL_TEXT) ?? [];
-  let total = links.length * 23;
-  for (const part of graphemes(text.replace(URL_TEXT, ""))) {
-    if (EMOJI.test(part)) { total += 2; continue; }
-    for (const char of part) {
-      const point = char.codePointAt(0);
-      total += X_WEIGHT_ONE.some(([low, high]) => point >= low && point <= high) ? 1 : 2;
-    }
-  }
-  return total;
-}
-const countThreads = (text) => graphemes(text).reduce((sum, part) => sum + (EMOJI.test(part) ? utf8(part) : codePoints(part)), 0);
 
 const RULES = {
-  instagram: { name: "Instagram", text: 2200, tags: 30, mentions: 20, imageShape: [4 / 5, 1.91], shapeWords: "4:5 to 1.91:1", most: 20 },
-  linkedin: { name: "LinkedIn", text: 3000, cut: 150, pages: 300 },
-  x: { name: "X", text: 280, count: countX, most: 4 },
-  threads: { name: "Threads", text: 500, count: countThreads, imageShape: [1 / 10, 10], shapeWords: "1:10 to 10:1", most: 20, seconds: [0, 300] },
+  instagram: { name: "Instagram", imageShape: [4 / 5, 1.91] },
+  linkedin: { name: "LinkedIn" },
+  x: { name: "X" },
+  threads: { name: "Threads" },
   facebook: { name: "Facebook" },
-  tiktok: { name: "TikTok", phone: "For You", text: 2200, count: (text) => text.length, photoText: 4000, most: 35 },
-  reels: { name: "Reels", phone: "Reels", text: 2200, tags: 30, mentions: 20, tall: "recommend", seconds: [3, 900] },
-  shorts: { name: "Shorts", phone: "Shorts", tall: "require", seconds: [0, 180] },
+  tiktok: { name: "TikTok", phone: "For You" },
+  reels: { name: "Reels", phone: "Reels" },
+  shorts: { name: "Shorts", phone: "Shorts" },
 };
 
 const ICONS = {
@@ -322,7 +286,6 @@ const parseShape = (value) => {
   const match = /^(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)$/.exec(String(value ?? ""));
   return match && Number(match[2]) > 0 ? Number(match[1]) / Number(match[2]) : null;
 };
-const shapeWords = (ratio) => (ratio >= 1 ? `${ratio.toFixed(2).replace(/\.?0+$/, "")}:1` : `1:${(1 / ratio).toFixed(2).replace(/\.?0+$/, "")}`);
 
 function variantOf(post, id) {
   const own = post.platforms?.[id] && typeof post.platforms[id] === "object" ? post.platforms[id] : {};
@@ -340,41 +303,13 @@ function variantOf(post, id) {
 }
 
 function checksFor(id, variant) {
-  const rule = RULES[id], out = [];
   const { text, media } = variant;
-  const limit = rule.photoText && media.length && !media.some(isVideo) ? rule.photoText : rule.text;
-  if (limit) {
-    const used = (rule.count ?? codePoints)(text);
-    if (used > limit) out.push(["warn", `${used} of ${limit} characters: ${used - limit} over ${rule.name}'s limit.`]);
-    else if (used) out.push(["note", `${used} of ${limit} characters.`]);
-  }
-  const tags = text.match(/#[\p{L}\p{N}_]+/gu)?.length ?? 0, mentions = text.match(/@[\p{L}\p{N}_.]+/gu)?.length ?? 0;
-  if (rule.tags && tags > rule.tags) out.push(["warn", `${tags} hashtags: ${rule.name} takes up to ${rule.tags}.`]);
-  if (rule.mentions && mentions > rule.mentions) out.push(["warn", `${mentions} @ tags: ${rule.name} takes up to ${rule.mentions}.`]);
-  if (rule.cut && codePoints(text) > rule.cut) {
-    const shown = Array.from(text).slice(0, rule.cut).join("").trim();
-    out.push(["note", `${rule.name} can cut the text around here, with "...see more": "...${Array.from(shown).slice(-28).join("")}"`]);
-  }
-  const count = media.length;
-  if (rule.pages && count > rule.pages) out.push(["warn", `${count} pages: a ${rule.name} document takes up to ${rule.pages}.`]);
-  if (rule.most && count > rule.most) out.push(["warn", `${count} items: ${rule.name} takes up to ${rule.most}.`]);
-  const off = media.find((item) => !isVideo(item) && rule.imageShape && ratioOf(item) && (ratioOf(item) < rule.imageShape[0] * 0.99 || ratioOf(item) > rule.imageShape[1] * 1.01));
-  if (off) out.push(["warn", `An image is ${shapeWords(ratioOf(off))}: ${rule.name} takes ${rule.shapeWords}.`]);
-  if (id === "instagram" && count > 1 && media.every(ratioOf) && media.some((item) => Math.abs(ratioOf(item) - ratioOf(media[0])) > 0.02)) {
-    out.push(["note", "Instagram crops every slide to the first one's shape."]);
-  }
-  const moving = media.find((item) => isVideo(item) && ratioOf(item));
-  if (rule.tall === "recommend" && moving && Math.abs(ratioOf(moving) - 9 / 16) > 0.02) out.push(["warn", `This video is ${shapeWords(ratioOf(moving))}: ${rule.name} recommends 9:16 to avoid cropping or blank space.`]);
-  if (rule.tall === "require" && moving && ratioOf(moving) > 1.01) out.push(["warn", `This video is ${shapeWords(ratioOf(moving))}: ${rule.name} must be square or vertical.`]);
-  if (rule.seconds) for (const item of media) {
-    const seconds = Number(item.duration);
-    if (!isVideo(item) || !(seconds > 0)) continue;
-    if (seconds > rule.seconds[1]) out.push(["warn", `This video runs ${Math.round(seconds)} s: ${rule.name} takes up to ${rule.seconds[1]} s.`]);
-    if (seconds < rule.seconds[0]) out.push(["warn", `This video runs ${Math.round(seconds)} s: ${rule.name} needs at least ${rule.seconds[0]} s.`]);
-  }
-  if (media.some((item) => item.failed && !isVideo(item))) out.push(["warn", "An image can't load here. Use a file beside index.html or a data: URL."]);
-  if (media.some((item) => item.failed && isVideo(item))) out.push(["note", "The video can't play here, so its poster stands in."]);
-  return out;
+  const tags = text.match(/#[\p{L}\p{N}_]+/gu)?.length ?? 0;
+  const mentions = text.match(/@[\p{L}\p{N}_.]+/gu)?.length ?? 0;
+  return [
+    ["note", `${graphemes(text).length} characters · ${media.length} media items · ${tags} hashtags · ${mentions} mentions.`],
+    ["note", `${RULES[id].name} preview only. Check the platform's current rules before publishing.`],
+  ];
 }
 
 function initials(name) {

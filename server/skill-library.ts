@@ -11,6 +11,7 @@ import { githubSkillOriginSchema, skillFolderDigest, skillFolderRecordSchema, wr
 import { entryExistsWithoutFollowing } from "./skill-storage.ts";
 import type { GitHubSkillOrigin } from "../shared/skill-import.ts";
 import { isSkillName, parseSkillMd, SKILL_FILE_MAX_BYTES } from "../shared/skill-md.ts";
+import { allowsTool, canUseMcpServer } from "../shared/tool-scope.ts";
 import type { SkillPackageStamp } from "./skills.ts";
 
 export function skillsLibraryEnabled(cfg: AppConfig): boolean {
@@ -125,6 +126,17 @@ export function selectBundledSkills(
     manifest.requiredCapabilities.every((capability) => available.has(capability)) &&
     manifest.triggerTerms.some((term) => haystack.includes(term.toLowerCase())),
   );
+}
+
+export function bundledSkillCapabilities({ agents, phone, skillAuthoring, toolsOff, toolScope }: {
+  agents: boolean; phone: boolean; skillAuthoring: boolean; toolsOff?: readonly string[]; toolScope?: unknown;
+}): string[] {
+  const agentTool = (name: string) => agents && allowsTool(toolScope, { kind: "mcp", server: "agents", name }, {});
+  return [
+    ...(agentTool("show_html") && !toolsOff?.includes("pages") ? ["chatPages"] : []),
+    ...(skillAuthoring && agentTool("skills_list") && agentTool("skill_manage") ? ["skillAuthoring"] : []),
+    ...(phone && canUseMcpServer(toolScope, "phone") ? ["phoneMcp"] : []),
+  ];
 }
 
 export function renderSkillInstructions(

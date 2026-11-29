@@ -1,9 +1,13 @@
 ---
 name: data-dashboards
-description: "Build a fast, good-looking page: a data dashboard, or any page made with show_html (a landing page, a pricing page, a tool), in this chat. Use when the person asks for a dashboard, charts or KPIs on a page, a page or mock-up to look at, or a data page to share or keep up to date."
+description: "Build a data dashboard, charts, KPI page or requested web-page preview in the chat with show_html. Use for explicit visual pages and prototypes."
 ---
 
 # Data dashboards and pages
+
+Use `show_html` only when available. Use Data tools when they are mounted;
+otherwise work from data the person supplied or explain which source cannot
+be read. Use the person's language for labels and findings.
 
 A page made with `show_html` shows in the chat as one card. The person watches it appear, steps back through
 its versions, opens it full screen, saves it to a file, and points at a part to change: their next
@@ -41,10 +45,10 @@ Cut cards rather than adding a fifth chart.
 ## Data
 
 - **Aggregate first.** Ship the smallest table that answers the questions: one row per day and dimension, not raw events. Do the heavy work with the Data tools, then export.
-- **Size.** Keep data at or under about 5 MB (a published page holds 5 MB in all). A chat page is at most 256 KB including the template (about 28 KB), so embed at most about 200 KB of CSV.
+- **Size.** A folder page holds at most 5 MB in all. A chat page is at most 256 KB including the template (about 28 KB), so embed at most about 200 KB of CSV.
 - **A page sent as `html` reads embedded CSV only.** A folder page (`show_html` `path`) loads the files beside its
   index.html, Parquet included, so it shows inline exactly as it will publish.
-- **Published pages:** prefer Parquet. It is often 10 to 20 times smaller than CSV; DuckDB fetches its Parquet reader (about 0.5 MB) on first load. CSV works too.
+- **Folder pages:** prefer Parquet for larger data; CSV works too.
 - **Types.** Dates as DATE (Parquet) or `YYYY-MM-DD` (CSV). Cast sums and counts to DOUBLE in SQL so they arrive as plain numbers.
 - Put filter values into SQL only through the template's `quote()`.
 - Check one or two numbers on the page against a direct query before you show it.

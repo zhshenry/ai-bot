@@ -1,7 +1,7 @@
 {
   "id": "social-posts",
   "name": "Social Post Previews",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Show how a social post will look on Instagram, LinkedIn, X, Threads, Facebook, TikTok, Reels and Shorts.",
   "defaultEnabled": true,
   "triggerTerms": [
@@ -40,7 +40,12 @@
     "for tiktok",
     "youtube short",
     "post preview",
-    "postiz"
+    "社交帖子",
+    "社交媒体文案",
+    "小红书帖子",
+    "小红书文案",
+    "微博文案",
+    "图文预览"
   ],
-  "requiredCapabilities": []
+  "requiredCapabilities": ["chatPages"]
 }

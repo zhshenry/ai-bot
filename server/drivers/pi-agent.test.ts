@@ -46,6 +46,9 @@ beforeEach(() => {
 afterEach(async () => { await Promise.all(instances.splice(0).map((instance) => instance.dispose()));vi.unstubAllGlobals(); });
 
 describe("in-process Pi Agent runtime", () => {
+  it("offers the USB phone capability used by the bundled phone guide", () => {
+    expect(fixture().adapter.capabilities.phoneMcp).toBe(true);
+  });
   it("runs a migrated workspace connection through Pi with its inherited key", async () => {
     const entry = instanceConfigs({ openaiCompat: { url: "http://127.0.0.1:54321/v1", key: "fixture-inherited-secret", model: "fixture-model" } }).openaiCompat;
     const { completed, events } = await run(fixture({ instanceId: "openaiCompat", environment: entry.environment!, config: PiAgentDriver.decodeConfig(entry.config) }), { ephemeral: true });
