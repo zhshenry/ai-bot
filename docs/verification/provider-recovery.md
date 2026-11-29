@@ -103,7 +103,7 @@ fake Claude, Codex, Grok and Antigravity providers. Assertions cover:
   safety error explains the restriction and does not offer Retry.
 
 For a UI-only rerun use `--ui-only` instead of `--ui`. Screenshots are written
-to `.omb-scratch/verify-evidence/provider-fixes/`. The fixture exits and removes
+to `.aibot-scratch/verify-evidence/provider-fixes/`. The fixture exits and removes
 its own disposable server/browser data; the screenshots remain.
 
 ## Regression checks

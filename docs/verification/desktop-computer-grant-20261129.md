@@ -16,11 +16,11 @@
 - [electron/main.mjs](https://github.com/milind-soni/OpenMausBot/blob/e1cc6a290d024203be40f41928f5cf1ee3ba83b6/electron/main.mjs#L1158-L1164)：在 spawn 回调发送授权；其就绪回调没有电脑授权重发。
 - [server/index.ts](https://github.com/milind-soni/OpenMausBot/blob/e1cc6a290d024203be40f41928f5cf1ee3ba83b6/server/index.ts#L1471-L1489)：普通私有消息处理器同时处理桌面身份和电脑授权。所查文件没有当前项目增加的 `unlockDesktopVault` 提前监听步骤。
 
-因此，本次按当前项目的 Vault 启动顺序补上就绪重发，沿用上游的私有授权边界。没有将我们复现的故障认定为上游当前版本的运行故障。参考源码和提交元数据保存在 `.omb-scratch/desktop-grant-fix-20261129/upstream/`。
+因此，本次按当前项目的 Vault 启动顺序补上就绪重发，沿用上游的私有授权边界。没有将我们复现的故障认定为上游当前版本的运行故障。参考源码和提交元数据保存在 `.aibot-scratch/desktop-grant-fix-20261129/upstream/`。
 
 ## 隔离验收
 
-结果位于 `.omb-scratch/desktop-grant-fix-20261129/`：
+结果位于 `.aibot-scratch/desktop-grant-fix-20261129/`：
 
 - `regression-before.log` / `regression-after.log`：新增回归修改前 1 项失败，修改后 1 项通过。
 - `focused-node-tests.log`：授权同步、子进程启动和桌面身份检查 19 项通过，1 项按现有条件跳过。

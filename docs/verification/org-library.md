@@ -126,7 +126,7 @@ passed through `scripts/control-omb.ts`. It checks, in order:
 - **Skills → From Customer Co → Add follow-up to this bot** puts the skill
   on, switched on.
 
-Screenshots go to `.omb-scratch/verify-evidence/org-library-*.png`.
+Screenshots go to `.aibot-scratch/verify-evidence/org-library-*.png`.
 
 ## 2026-09-24: what was actually run
 

@@ -26,7 +26,7 @@ import { credentialStoreFlags } from "../../server/browser/egress/gate.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 /** Gitignored, persistent: the binary and its Chrome download once per checkout. */
-export const UI_TOOLS_DIR = join(ROOT, ".omb-scratch", "verify-tools");
+export const UI_TOOLS_DIR = join(ROOT, ".aibot-scratch", "verify-tools");
 /** Verbs that change the fixture or the page; they take the explicit handle, never discovery. */
 export const UI_MUTATING = new Set(["click", "type", "press", "flag", "eval"]);
 export const ENABLE_ADVANCED_UI = `(() => {

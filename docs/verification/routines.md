@@ -212,7 +212,7 @@ The automation notification regression creates a failed run followed by six
 successful runs, restarts the isolated server, and checks that the list explains
 the unread failure and the panel shows it beyond the five newest runs. Opening
 the panel marks the failure seen; a second restart must keep the dot cleared.
-It retains screenshots under `.omb-scratch/automations-journey/notification*`.
+It retains screenshots under `.aibot-scratch/automations-journey/notification*`.
 
 ```sh
 OMB_UI_E2E=1 pnpm exec vitest run scripts/testing/automations-journey.ui.e2e.test.ts -t explains.an.old.automation.notification

@@ -74,6 +74,6 @@ jobs:
         if: always() && steps.evidence.outcome == 'success'
         with:
           name: ai-bot-release-verification-${{ github.run_id }}-${{ github.run_attempt }}
-          path: .omb-scratch/verify-evidence/ai-bot-acceptance
+          path: .aibot-scratch/verify-evidence/ai-bot-acceptance
           retention-days: 3
           if-no-files-found: error

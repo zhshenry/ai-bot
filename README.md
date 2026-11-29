@@ -92,7 +92,7 @@ Windows 安装版默认使用以下位置：
 
 ```powershell
 pnpm install --frozen-lockfile
-$env:OMB_DATA_DIR = Join-Path (Get-Location) ".omb-scratch/dev-data"
+$env:OMB_DATA_DIR = Join-Path (Get-Location) ".aibot-scratch/dev-data"
 pnpm dev
 ```
 

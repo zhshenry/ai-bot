@@ -58,7 +58,7 @@ describe("Share a department in the real renderer", () => {
     for (const line of ["Share Sales desk", "Publishing isn't available here", "Upload on GitHub", "Save folder…"]) expect(dialog).toContain(line);
     expect(dialog, "shared instructions are not the card's line").not.toContain("Quote list prices only.");
     expect(await evaluate("document.querySelector('[data-share-department]').closest('[role=dialog]').querySelectorAll('input, textarea, select, [role=checkbox]').length")).toBe(0);
-    await ui("screenshot", "--out", join(ROOT, ".omb-scratch", "verify-evidence", "share-department.png"));
+    await ui("screenshot", "--out", join(ROOT, ".aibot-scratch", "verify-evidence", "share-department.png"));
     await click("Save folder…");
     await expect.poll(() => evaluate("window.__shareDownload ?? null"), { timeout: 10_000 }).toBe("Sales desk.zip");
     await evaluate("window.__shareBlob.arrayBuffer().then((buffer) => { window.__shareText = new TextDecoder('latin1').decode(buffer); }); true");

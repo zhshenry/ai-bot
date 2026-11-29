@@ -10,9 +10,9 @@ it("ignores temporary Electron profiles while source changes and HTTP serving ke
   const target = realpathSync(directory), within = relative(realpathSync(tmpdir()), target);
   if (!within || within.startsWith("..") || isAbsolute(within) || !within.startsWith("ai-bot-watch-")) throw new Error("Unexpected watcher fixture path");
   const source = join(directory, "src", "probe.js");
-  const journal = join(directory, ".tmpexp", "ono-network-qa-fixture", "profile", "Network", "Cookies-journal");
+  const journal = join(directory, ".aibot-scratch", "ono-network-qa-fixture", "profile", "Network", "Cookies-journal");
   mkdirSync(join(directory, "src"));
-  mkdirSync(join(directory, ".tmpexp", "ono-network-qa-fixture", "profile", "Network"), { recursive: true });
+  mkdirSync(join(directory, ".aibot-scratch", "ono-network-qa-fixture", "profile", "Network"), { recursive: true });
   writeFileSync(join(directory, "index.html"), "<main>AI Bot watcher fixture</main>");
   writeFileSync(source, "export const value = 1;");
   writeFileSync(journal, "initial");
@@ -29,7 +29,7 @@ it("ignores temporary Electron profiles while source changes and HTTP serving ke
     await server.listen();
     const watcher = server.watcher;
     await vi.waitFor(() => expect(Object.keys(watcher.getWatched()).some((path) => normalizePath(path).endsWith("/src"))).toBe(true));
-    expect(Object.keys(watcher.getWatched()).filter((path) => normalizePath(path).includes("/.tmpexp/"))).toEqual([]);
+    expect(Object.keys(watcher.getWatched()).filter((path) => normalizePath(path).includes("/.aibot-scratch/"))).toEqual([]);
     writeFileSync(journal, "updated");
     writeFileSync(source, "export const value = 2;");
     await vi.waitFor(() => expect(changes).toContain(normalizePath(source)));

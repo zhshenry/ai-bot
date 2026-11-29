@@ -51,7 +51,7 @@ pnpm control:omb ui snapshot --ui $H
 pnpm control:omb ui click --ui $H --name "Create routine"
 pnpm control:omb ui wait-settle --ui $H --timeout 60
 pnpm control:omb ui click --ui $H --name "Details"
-pnpm control:omb ui screenshot --ui $H --out .omb-scratch/verify-evidence/widgets.png
+pnpm control:omb ui screenshot --ui $H --out .aibot-scratch/verify-evidence/widgets.png
 pnpm control:omb ui console --ui $H
 ```
 

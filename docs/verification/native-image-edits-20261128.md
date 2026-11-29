@@ -42,7 +42,7 @@ Browser 插件工具与 Playwright 均不可用，因此使用隐藏的临时 Ch
 执行命令：
 
 ```text
-node node_modules/vitest/vitest.mjs run server/native-image-edits.test.ts server/routes/image-edits.test.ts server/image-generation.test.ts server/native-images.test.ts server/routes/image-tools.test.ts src/components/ai-services/Services.dom.test.ts server/avatar-image.test.ts server/routes/image-settings.test.ts server/credential-request.test.ts --reporter=json --outputFile=.omb-scratch/native-image-edits-tests.json
+node node_modules/vitest/vitest.mjs run server/native-image-edits.test.ts server/routes/image-edits.test.ts server/image-generation.test.ts server/native-images.test.ts server/routes/image-tools.test.ts src/components/ai-services/Services.dom.test.ts server/avatar-image.test.ts server/routes/image-settings.test.ts server/credential-request.test.ts --reporter=json --outputFile=.aibot-scratch/native-image-edits-tests.json
 node node_modules/typescript/bin/tsc -b --pretty false
 node node_modules/typescript/bin/tsc -p tsconfig.server.json --pretty false
 node scripts/generate-locale.mjs --check

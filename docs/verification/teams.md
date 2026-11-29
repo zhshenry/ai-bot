@@ -44,7 +44,7 @@ empty team. Rename preserves instructions; delete confirms that the team's
 instructions will be removed. A delayed, failed deletion cannot be submitted
 twice and remains retryable; confirmation focus stays contained and returns to
 its trigger when dismissed. It captures
-`.omb-scratch/verify-evidence/team-lifecycle.png` before deletion.
+`.aibot-scratch/verify-evidence/team-lifecycle.png` before deletion.
 New lifecycle labels use the existing string catalog; untranslated packs fall
 back to the English labels without changing or regenerating other translations.
 

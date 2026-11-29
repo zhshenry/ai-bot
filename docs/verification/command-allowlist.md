@@ -65,7 +65,7 @@ pnpm exec vitest run src/components/ApprovalModeSelector.allowlist.test.ts src/c
 
 The recipe prints its passing checks, asserts an error-free renderer console,
 and prints the exact live handle and persistent server log path. Screenshots are kept under
-`.omb-scratch/verify-evidence/command-allowlist/`: `saved-command.png`,
+`.aibot-scratch/verify-evidence/command-allowlist/`: `saved-command.png`,
 `unsupported-provider.png` and `settings-allowlist.png`. The fixture stays open
 with the settings allowlist visible for inspection.
 

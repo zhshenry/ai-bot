@@ -17,7 +17,7 @@
 
 ## 远端状态
 
-通过 GitHub 连接器只读检查：仓库 `zhshenry/ai-bot` 为 public，Release 集合在核对时返回 `[]`。因此当前没有可供客户端实际升级的正式版本。没有创建仓库、改变可见性、创建标签或发布版本。见[远端检查记录](../../.tmpexp/github-updates-20261128/remote-status.json)。
+通过 GitHub 连接器只读检查：仓库 `zhshenry/ai-bot` 为 public，Release 集合在核对时返回 `[]`。因此当前没有可供客户端实际升级的正式版本。没有创建仓库、改变可见性、创建标签或发布版本。见[远端检查记录](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/remote-status.json)。
 
 参考的供应商契约为 [electron-builder v26 自动更新文档](https://www.electron.build/v26/docs/features/auto-update/)。本项目采用自己的发布专用配置；真正安装后的在线跨版本更新仍属于发布验收。
 
@@ -36,17 +36,17 @@
 
 浏览器仅模拟 preload 状态与按钮回执，不把它当作真实安装证明。窗口偏好 API 返回独立空测试响应，其他 API 与外网请求不放行；不读取用户工作区或浏览器资料。浏览器与 Vite 服务均在 `finally` 中关闭。
 
-证据：[前端回归](../../.tmpexp/github-updates-20261128/tests-ui.txt)、[状态推送](../../.tmpexp/github-updates-20261128/tests-broadcast.txt)、[SDK／Node 回归](../../.tmpexp/github-updates-20261128/tests-sdk.txt)、[浏览器结果](../../.tmpexp/github-updates-20261128/ui-report.json)、[严格 UI 审查](../../.tmpexp/github-updates-20261128/static-audit.json)。
+证据：[前端回归](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-ui.txt)、[状态推送](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-broadcast.txt)、[SDK／Node 回归](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-sdk.txt)、[浏览器结果](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/ui-report.json)、[严格 UI 审查](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/static-audit.json)。
 
-截图：[中文就绪](../../.tmpexp/github-updates-20261128/updates-ready-desktop.png)、[窄窗下载](../../.tmpexp/github-updates-20261128/updates-downloading-narrow.png)、[英文深色](../../.tmpexp/github-updates-20261128/updates-ready-dark-en.png)。截图是实际组件的独立验证页，不是正式安装版截图。
+截图：[中文就绪](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/updates-ready-desktop.png)、[窄窗下载](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/updates-downloading-narrow.png)、[英文深色](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/updates-ready-dark-en.png)。截图是实际组件的独立验证页，不是正式安装版截图。
 
 ## 完整检查中保留的问题
 
-- 完整 `test:migration`：40 项中 39 通过、1 项失败。失败为证据保护用例创建真实文件 symlink 时 Windows 返回 EPERM；原断言保留，未跳过或修改系统安全设置。见[完整输出](../../.tmpexp/github-updates-20261128/tests-migration.txt)。
+- 完整 `test:migration`：40 项中 39 通过、1 项失败。失败为证据保护用例创建真实文件 symlink 时 Windows 返回 EPERM；原断言保留，未跳过或修改系统安全设置。见[完整输出](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-migration.txt)。
 - 全仓 lint 仍有 `tooling/feedback-receiver/server.mjs:154` 的既有 `no-useless-spread` 警告，本轮未改该模块；本轮文件的 lint 单独通过。
-- 扩展原生检查还发现既有旧 `nativeStaging` 断言与 Windows 上运行 Linux AppImage／`mv` 用例的问题。旧 `electron/updater.test.mjs` 则仍导入已删除的云账号模块，无法启动；本轮未恢复退役模块，也未删除或跳过这些旧用例。原文件与本轮开始快照的 SHA256 相同。新增当前更新宿主用例承担本轮验证。见[扩展检查](../../.tmpexp/github-updates-20261128/tests-native.txt)、[旧用例基线](../../.tmpexp/github-updates-20261128/tests-before.txt)。
+- 扩展原生检查还发现既有旧 `nativeStaging` 断言与 Windows 上运行 Linux AppImage／`mv` 用例的问题。旧 `electron/updater.test.mjs` 则仍导入已删除的云账号模块，无法启动；本轮未恢复退役模块，也未删除或跳过这些旧用例。原文件与本轮开始快照的 SHA256 相同。新增当前更新宿主用例承担本轮验证。见[扩展检查](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-native.txt)、[旧用例基线](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-before.txt)。
 - 相对仓库 HEAD 的 whitespace 检查命中旧主进程／旧测试的已有行尾空格；相对本轮逐文件快照没有新增 whitespace 错误。
 
 上述问题未计入通过数，本轮不宣称全库或发布 CI 全绿。未在用户账号安装新程序，未执行真实签名／SmartScreen、Linux 安装或正式安装版的跨版本升级。首次发行后的公开下载、真实安装与数据保留仍按发布规范验收。
 
-测试日志和开始快照保存在 `.tmpexp/github-updates-20261128`；清理记录见[结果汇总](../../.tmpexp/github-updates-20261128/verification-result.json)。
+测试日志和开始快照保存在 `.aibot-scratch/archive/legacy-experiments/github-updates-20261128`；清理记录见[结果汇总](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/verification-result.json)。

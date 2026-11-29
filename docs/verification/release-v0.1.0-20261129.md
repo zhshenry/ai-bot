@@ -24,7 +24,9 @@
 | AI-Bot-0.1.0-x64.zip | 366650101 | `950d88128ec35a524ff246f25aaf146c8d15b680ec64a25fa9d8723366d00cfe` |
 | SHA256SUMS.txt | 351 | `4f0423d0574b8141a7cde4f5c7137b3d9509f1b21ca02a93d29de5e4e9390ea1` |
 
-`latest.yml` 中的安装器名、大小和 SHA512 均与实际文件一致。草稿下载目录为 `.worktrees/release-v0.1.0-final/release/downloads/v0.1.0-draft`；完整下载后的后续复核重新验证已有文件哈希，报告为 `passed`。正式发布后从公开 URL 下载到独立的 `v0.1.0-published` 目录，[公开下载报告](release-v0.1.0/published-download.json) 为 `passed`，五项的 `downloaded` 均为 `true`，与本地构建及原草稿的哈希一致。
+`latest.yml` 中的安装器名、大小和 SHA512 均与实际文件一致。草稿下载时使用 `.worktrees/release-v0.1.0-final/release/downloads/v0.1.0-draft`；完整下载后的后续复核重新验证已有文件哈希，报告为 `passed`。正式发布后从公开 URL 下载到独立的 `v0.1.0-published` 目录，[公开下载报告](release-v0.1.0/published-download.json) 为 `passed`，五项的 `downloaded` 均为 `true`，与本地构建及原草稿的哈希一致。
+
+当前本地发行文件保留在 `.aibot-scratch/main-consolidation-20261129/worktree-artifacts/release-v0.1.0-final/release`，包含一套安装器、blockmap、便携 ZIP、更新清单和 SHA256 清单。哈希相同的草稿／公开下载副本与可再生成的 `win-unpacked` 已清理，两个下载目录中的 `verification.json` 和本页链接的原始报告保持原文。
 
 ## 已执行的产品验证
 
@@ -43,7 +45,7 @@
 | 迁移回归 | 最终候选 39 通过、1 失败；失败为本机创建真实文件符号链接时 `EPERM`，未执行到该用例的泄漏防护断言；未删减用例 |
 | Electron 全量 Node 回归 | 最终候选共 1815 项：1720 通过、61 失败、34 跳过。包含已退役远程流程、原生桥断言及在 Windows 运行 Linux AppImage 用例时缺少 `mv` 等失败；未逐项确认所有失败的归因，不能宣称均为无关历史问题 |
 
-本地日志与结构化结果保存在 `.omb-scratch/release-v0.1.0`。其中 `final-checks/compiled-pi-smoke.json` 记录实际执行文件、候选、两次自有进程及清理结果。所有模拟模型、HTTP 服务与临时应用数据均为隔离测试所有，不使用用户正在运行的应用或真实会话。
+本地日志与结构化结果保存在 `.aibot-scratch/release-v0.1.0`。其中 `final-checks/compiled-pi-smoke.json` 记录实际执行文件、候选、两次自有进程及清理结果。所有模拟模型、HTTP 服务与临时应用数据均为隔离测试所有，不使用用户正在运行的应用或真实会话。
 
 ## Actions 与未通过检查
 
@@ -62,7 +64,7 @@ GitHub 的[接口文档](https://docs.github.com/en/rest/releases/releases)说�
 
 最终验收报告逐字节保留在 [installed-acceptance.json](release-v0.1.0/installed-acceptance.json)，SHA256 为 `fda59f9206a838e21fe62a94115381051c43ef62bd5550e10b41e7bd3ec66281`。配套保存 [运行上下文](release-v0.1.0/context.json)、[来源核验](release-v0.1.0/installed-proof.json)、[实际截图](release-v0.1.0/installed-shelf.png) 和 [草稿文件校验](release-v0.1.0/draft-download.json)。报告中的 candidate、verifier、run/attempt、安装器哈希与真实 GitHub 工作流及本地发行文件分别核对，未手写或改写通过结果。
 
-更新草稿说明后，GitHub 返回了临时 `tag_name`，原发布脚本按守卫停止，未发布错误标签。随后按数字 ID 恢复 `v0.1.0`，重新执行草稿校验，再核对准确来源、干净 main、本地及远端 tag、五项远端 digest 和真实安装报告，使用显式 `tag_name` 与完整元数据发布。对应预检和请求保存在本轮 `.omb-scratch/release-v0.1.0`，发布脚本同步补充显式标签参数。
+更新草稿说明后，GitHub 返回了临时 `tag_name`，原发布脚本按守卫停止，未发布错误标签。随后按数字 ID 恢复 `v0.1.0`，重新执行草稿校验，再核对准确来源、干净 main、本地及远端 tag、五项远端 digest 和真实安装报告，使用显式 `tag_name` 与完整元数据发布。对应预检和请求保存在本轮 `.aibot-scratch/release-v0.1.0`，发布脚本同步补充显式标签参数。
 
 版本历史在实际发布后使用真实 `published_at` 更新。v0.1.0 首包构建时尚无已发布历史，因此其随包公告为空；新增历史进入后续发行，不重建或替换这次资产。
 

@@ -33,7 +33,7 @@ creates only fixture-specific desktop targets and removes them afterward.
 Do not substitute a live application URL or data directory. The JSON receipt
 records the exact MCP target for each speaker, the computer-off case, and
 revocation of each settled speaker's computer capability. It is written to
-`.omb-scratch/verification-logs/group-vm-routing.json` only after cleanup succeeds.
+`.aibot-scratch/verification-logs/group-vm-routing.json` only after cleanup succeeds.
 The script removes the previous dump before every send and requires every Goal,
 including computer-off, to settle. Cleanup errors fail the run.
 

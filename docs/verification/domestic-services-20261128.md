@@ -49,7 +49,7 @@ Qwen 地址或豆包实时 App ID 改变后，旧的目标绑定凭据清除并�
 
 工作区并行清理期间曾短暂缺少独立模块导入。没有覆盖该清理；导入修复后，完整服务端类型检查与本批 33 项应用／浏览器流程重新通过。
 
-最终本地证据目录：`C:\Users\henry\AppData\Local\Temp\ai-bot-domestic-services-e40281a6e0344da19fcfd43c7b42229a`。包含可重放 `qa.mjs`、隔离预加载、`qa.json`、三张截图及验证摘要。回归完整结果由本次 `.omb-scratch/domestic-services-validated-tests.json` 导出；仓库指针为 `.omb-scratch/domestic-services-evidence-path.txt`。任务专用服务、浏览器、缓存及临时数据在验收后关闭／清理。
+最终本地证据目录：`C:\Users\henry\AppData\Local\Temp\ai-bot-domestic-services-e40281a6e0344da19fcfd43c7b42229a`。包含可重放 `qa.mjs`、隔离预加载、`qa.json`、三张截图及验证摘要。回归完整结果由本次 `.aibot-scratch/domestic-services-validated-tests.json` 导出；仓库指针为 `.aibot-scratch/domestic-services-evidence-path.txt`。任务专用服务、浏览器、缓存及临时数据在验收后关闭／清理。
 
 ## 验证边界
 

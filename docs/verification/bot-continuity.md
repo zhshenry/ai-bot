@@ -38,7 +38,7 @@ default without changing another existing Custom thread. HTTP cannot bypass
 Custom; ordinary Full switches may use the atomic HTTP downgrade. A fresh
 thread adopts the new default, and a sample engineering-handoff request sent
 through the composer completes with the fake provider reply. Screenshots stay
-in `.omb-scratch/verify-evidence/model-switch/`. This proves settings and turn
+in `.aibot-scratch/verify-evidence/model-switch/`. This proves settings and turn
 dispatch, not the quality of a real model's engineering output. The store test
 also simulates a failed disk write and confirms neither scope changes.
 

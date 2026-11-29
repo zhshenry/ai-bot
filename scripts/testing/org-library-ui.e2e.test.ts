@@ -70,7 +70,7 @@ describe("the organization library in the real renderer", () => {
     const press = (keys: string) => ui("press", "--keys", keys);
     const snapshot = async () => (await ui("snapshot")).snapshot as string;
     const api = (path: string, method = "GET", body?: unknown) => request(path, { method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }, info.url);
-    const evidence = (name: string) => ui("screenshot", "--out", join(ROOT, ".omb-scratch", "verify-evidence", name));
+    const evidence = (name: string) => ui("screenshot", "--out", join(ROOT, ".aibot-scratch", "verify-evidence", name));
 
     await click("New or share");
     await click("Templates");

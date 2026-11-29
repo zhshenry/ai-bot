@@ -51,7 +51,7 @@ and unchanged provider settings. A second recipe requests harmless shell marker
 writes in Ask, Full and Ask again: only the explicitly approved Full turn may
 write its marker, and all three must emit canonical approval requests.
 Unexpected execution requests are denied. Metadata-only evidence is written
-under `.omb-scratch/verify-evidence/`; temporary homes are removed.
+under `.aibot-scratch/verify-evidence/`; temporary homes are removed.
 
 The product workflow is also covered by `server/cline-engine.e2e.test.ts`: a
 Chief discovers Cline through `list_team_setup`, a Cline specialist is created,

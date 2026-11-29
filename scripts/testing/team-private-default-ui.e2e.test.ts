@@ -21,7 +21,7 @@ import { mountPreview, REPO_ROOT } from "./preview-fixture.ts";
 const enabled = process.env.OMB_UI_E2E === "1";
 if (!enabled) console.info("skipping the private-until-shared UI e2e: set OMB_UI_E2E=1");
 
-const SHOTS = process.env.OMB_TEAM_PRIVATE_SHOTS || join(REPO_ROOT, ".omb-scratch", "team-private-default");
+const SHOTS = process.env.OMB_TEAM_PRIVATE_SHOTS || join(REPO_ROOT, ".aibot-scratch", "team-private-default");
 const DESKTOP = ["1280", "800"] as const, PHONE = ["390", "844"] as const;
 const PEOPLE = { olive: "owner", ada: "admin", rui: "member", marta: "member", ben: "member" } as const;
 type Who = keyof typeof PEOPLE;

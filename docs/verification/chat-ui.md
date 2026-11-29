@@ -18,7 +18,7 @@ node --experimental-strip-types scripts/control-omb.ts ui launch \
 
 Run it in the foreground so Ctrl-C reaches it. On first use it downloads the
 pinned agent-browser release (size and SHA-256 verified) and its Chrome for
-Testing into `.omb-scratch/verify-tools` (gitignored); later launches reuse
+Testing into `.aibot-scratch/verify-tools` (gitignored); later launches reuse
 them. `OMB_AGENT_BROWSER_PATH` and `AGENT_BROWSER_EXECUTABLE_PATH` take
 precedence when set. The launcher then starts the fixture, pins its language
 to English (`PATCH /api/config`), creates Pepper through the same `new-bot`
@@ -75,7 +75,7 @@ too, so read the transcript landmark, not the whole tree.
 ## Evidence
 
 ```sh
-pnpm control:omb ui screenshot --ui $H --out .omb-scratch/verify-evidence/chat-ui.png
+pnpm control:omb ui screenshot --ui $H --out .aibot-scratch/verify-evidence/chat-ui.png
 pnpm control:omb ui console --ui $H
 pnpm control:omb ui eval --ui $H --js "document.title"
 ```
@@ -248,7 +248,7 @@ once per engine, and checks each frame:
 
 ```sh
 node --experimental-strip-types scripts/verify-live-reply.ts \
-  --engines claude,codex,acp,cline,copilot --out .omb-scratch/verify-evidence/live-reply
+  --engines claude,codex,acp,cline,copilot --out .aibot-scratch/verify-evidence/live-reply
 ```
 
 Each engine gets its own fixture (`ui launch --engine codex|acp|cline|copilot`);

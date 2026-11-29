@@ -40,7 +40,7 @@
 
 [目录回归](../../server/team-library.test.ts)检查完整名单、下线项、离线读取、预览隔离、推荐一致性、现行工具流程与能力缺口；[真实导入](../../server/team-templates.test.ts)在临时工作区导入全部 16 套，核对角色、工作说明、技能、模型继承与暂停计划；[手动 GitHub 文件](../../server/share-github.test.ts)继续检查独立的文件夹读取。
 
-隔离实例、HTTP 导入与随包读取结果记录在本次 `.omb-scratch/adapt-retained-templates-20261127`。测试使用假模型与临时数据，未运行真实业务任务，也没有连接飞书、办公软件或外部账号。
+隔离实例、HTTP 导入与随包读取结果记录在本次 `.aibot-scratch/adapt-retained-templates-20261127`。测试使用假模型与临时数据，未运行真实业务任务，也没有连接飞书、办公软件或外部账号。
 
 ## 来源
 

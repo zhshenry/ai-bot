@@ -35,7 +35,7 @@ The unit tests also check the actual default argument, fractional seconds,
 PowerShell, invalid values and tool-selection enforcement. The native fixture
 does not wait for the full default deadline or execute PowerShell.
 
-Evidence is written to `.omb-scratch/verify-evidence/pi-shell-timeouts.json`,
+Evidence is written to `.aibot-scratch/verify-evidence/pi-shell-timeouts.json`,
 including the server log path, wait result and bounded transcript. The fixture
 server, temporary home and model endpoint are closed afterwards. This check
 does not interrupt or recover an already-running user conversation; an

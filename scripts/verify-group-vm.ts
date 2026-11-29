@@ -100,7 +100,7 @@ try {
   process.removeListener("SIGTERM", cancel);
 }
 if (errors.length) throw new AggregateError(errors, "Fixture verification or cleanup failed; inspect the exact fixture IDs above");
-const evidenceDir = join(ROOT, ".omb-scratch/verification-logs");
+const evidenceDir = join(ROOT, ".aibot-scratch/verification-logs");
 mkdirSync(evidenceDir, { recursive: true });
 writeFileSync(join(evidenceDir, "group-vm-routing.json"), JSON.stringify(receipt, null, 2));
 console.log(JSON.stringify(receipt));

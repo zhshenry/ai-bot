@@ -8,7 +8,7 @@
 - 九个有对应 React 模块的预览入口迁到 [`dev/previews/`](../../dev/previews/)，模块仍位于 `src/`，保留类型检查与既有隔离验证使用方式。
 - 删除五个没有对应模块的 HTML：`cancel-plan-preview.html`、`cloud-buy-preview.html`、`phone-relay-preview.html`、`room-card-preview.html`、`usage-meter-preview.html`。
 - 更新贡献说明、截图工具及其测试、现行验证文档、预览注释和 CI 路径识别。历史计划文档保留当时的路径记录。
-- TypeScript 构建缓存改为 `.omb-scratch/tsbuild/frontend.tsbuildinfo`，删除根目录已有的 `tsconfig.tsbuildinfo`；重新检查类型后不会在根目录生成该缓存。
+- TypeScript 构建缓存改为 `.aibot-scratch/tsbuild/frontend.tsbuildinfo`，删除根目录已有的 `tsconfig.tsbuildinfo`；重新检查类型后不会在根目录生成该缓存。
 - 在 `AGENTS.md` 明确开发预览与生成文件的位置，项目首页和新目录 README 同步说明。
 
 ## 为什么会放到根目录
@@ -27,7 +27,7 @@
 
 ### 编译缓存是另一类原因
 
-`tsconfig.tsbuildinfo` 是 TypeScript 构建模式生成的缓存。原配置未指定缓存文件位置，因而生成在根目录；这属于工具默认行为。现在显式指定到已被 Git 忽略的 `.omb-scratch/tsbuild/`。
+`tsconfig.tsbuildinfo` 是 TypeScript 构建模式生成的缓存。原配置未指定缓存文件位置，因而生成在根目录；这属于工具默认行为。现在显式指定到已被 Git 忽略的 `.aibot-scratch/tsbuild/`。
 
 ## 验证
 
@@ -36,4 +36,4 @@
 - 涉及脚本的严格 lint 通过。
 - 九个新预览地址及九个入口模块均返回 HTTP 200；正式客户端构建通过，HTML 输出仅为 `index.html` 和 `rail.html`。
 
-本轮不改变产品页面功能，不访问个人应用或会话。预览检查使用独立端口与临时 API 目标；测试日志保存在 `.omb-scratch/preview-cleanup-20261129/`。
+本轮不改变产品页面功能，不访问个人应用或会话。预览检查使用独立端口与临时 API 目标；测试日志保存在 `.aibot-scratch/preview-cleanup-20261129/`。

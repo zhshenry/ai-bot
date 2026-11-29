@@ -169,7 +169,7 @@ Interrupt `launch` with Ctrl-C, then remove `$SCRATCH`.
 Keep each round's `send`, `wait` and `messages` JSON, the recipe file after
 each round, `prompts.jsonl`, `cua-calls.jsonl`, the Auto round's
 `fake-claude-dump.json`, and the printed server log path under
-`.omb-scratch/verify-evidence/saved-steps/`.
+`.aibot-scratch/verify-evidence/saved-steps/`.
 
 ### Last exercised
 

@@ -13,11 +13,11 @@
 | 当前身份 | CLI、MCP、临时缓存、内部租约环境变量、模型连接和原生注入配置改用 AI Bot 当前名称；旧秘密的加密绑定及已有外部资源身份按数据兼容边界保留。 |
 | 文案与布局契约 | 修正 Jev 密钥的设置路径、文件夹授权标题、例行任务启动提示的本地化；补充共享 Select 与系统弹出菜单的责任说明，未替换已有选择器实现。 |
 
-源码地址扫描只在两个启动诊断分类器中找到旧域名判断，以及一条上游问题来源链接；它们不发送请求。扫描范围为 `server`、`src`、`electron`、`scripts`、`deploy`、`shared`，排除测试、JSON 和 Markdown，不能据此声称整个仓库旧字符串为零。见[地址扫描](../../.tmpexp/compat-residue-20261128/remaining-runtime-addresses.txt)、[域名扫描](../../.tmpexp/compat-residue-20261128/remaining-runtime-domains.txt)。
+源码地址扫描只在两个启动诊断分类器中找到旧域名判断，以及一条上游问题来源链接；它们不发送请求。扫描范围为 `server`、`src`、`electron`、`scripts`、`deploy`、`shared`，排除测试、JSON 和 Markdown，不能据此声称整个仓库旧字符串为零。见[地址扫描](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/remaining-runtime-addresses.txt)、[域名扫描](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/remaining-runtime-domains.txt)。
 
 ## Windows 源码 CLI 退出修复
 
-扩展检查复现了 Windows Node 24.16.0 的 `UV_HANDLE_CLOSING` 退出崩溃：源码 CLI 已输出结果，但强制 `process.exit()` 时返回 3221226505。新增回归在修复前失败，见[复现记录](../../.tmpexp/compat-residue-20261128/cli-exit-before.txt)。
+扩展检查复现了 Windows Node 24.16.0 的 `UV_HANDLE_CLOSING` 退出崩溃：源码 CLI 已输出结果，但强制 `process.exit()` 时返回 3221226505。新增回归在修复前失败，见[复现记录](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/cli-exit-before.txt)。
 
 用户明确授权独立修复并要求保留验证覆盖后，将正常结束路径改为设置 `process.exitCode`，由事件循环排空输出并退出。回归连续三轮并发执行 doctor／bots／models，共九个真实源码 CLI 子进程，验证退出码和完整 JSON；最终打包产物也执行 doctor／bots 和 MCP stdio 输出检查。未改变持续聊天、权限或服务生命周期规则。
 
@@ -39,13 +39,13 @@
 
 ## 最终验证
 
-- 最终联合回归：**116 个 Vitest 文件、2526 项通过、100 项按平台或运行条件跳过、0 失败**，包含兼容清理、全部 CLI 单元测试和夹具环境验证。见[目标清单](../../.tmpexp/compat-residue-20261128/authorized-test-targets.json)、[完整输出](../../.tmpexp/compat-residue-20261128/tests-authorized-final.txt)和[JSON 结果](../../.tmpexp/compat-residue-20261128/authorized-test-result.json)。
-- Pi／源码 CLI E2E：**3 个文件、7 项通过**；另有令牌文件 E2E **1 个文件、2 项通过、1 项 Windows 平台跳过**。见[主要 E2E](../../.tmpexp/compat-residue-20261128/tests-cli-e2e.txt)、[令牌文件 E2E](../../.tmpexp/compat-residue-20261128/tests-cli-token-file.txt)。
-- 原生租约／启动探测：**2 个文件、44 项通过、11 项平台跳过**。工具预算与 Windows 文件系统的额外定向检查 **6 项通过**，同次运行另外 375 项因名称过滤未选中，不能算作已验收。见[原生检查](../../.tmpexp/compat-residue-20261128/native.txt)、[定向检查](../../.tmpexp/compat-residue-20261128/tests-focused.txt)。
+- 最终联合回归：**116 个 Vitest 文件、2526 项通过、100 项按平台或运行条件跳过、0 失败**，包含兼容清理、全部 CLI 单元测试和夹具环境验证。见[目标清单](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/authorized-test-targets.json)、[完整输出](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/tests-authorized-final.txt)和[JSON 结果](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/authorized-test-result.json)。
+- Pi／源码 CLI E2E：**3 个文件、7 项通过**；另有令牌文件 E2E **1 个文件、2 项通过、1 项 Windows 平台跳过**。见[主要 E2E](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/tests-cli-e2e.txt)、[令牌文件 E2E](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/tests-cli-token-file.txt)。
+- 原生租约／启动探测：**2 个文件、44 项通过、11 项平台跳过**。工具预算与 Windows 文件系统的额外定向检查 **6 项通过**，同次运行另外 375 项因名称过滤未选中，不能算作已验收。见[原生检查](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/native.txt)、[定向检查](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/tests-focused.txt)。
 - UI 与服务端 TypeScript、完整 `oxlint --deny-warnings`、397 个 Electron 模块和桌面测试父端口的语法检查通过；中英文目录 **12014 键、中文 100%**。
-- Vite 与最终服务 bundle 构建通过。最终服务复制到无法访问项目 node_modules 的目录后，13 个代理、MCP stdio、doctor／bots、加密备份、服务信任门禁及编译缓存重启全部通过。见[打包检查](../../.tmpexp/compat-residue-20261128/packaged-smoke.txt)。Vite 仍报告现有大 chunk／注解提示，Vitest 仍报告现有 runners 导入弃用提示。
-- 独立 HTTP 夹具验证六个退役入口 410、当前描述符 200、旧地址只读 308、旧 relay 写入请求 403。见[HTTP 记录](../../.tmpexp/compat-residue-20261128/http-verification.json)。
-- Chrome 独立资料目录通过 CDP 检查七项设置导航及通用／外观／运行环境／保险库，1440×1000 与 780×920 无水平溢出、无控制台错误，Escape 关闭设置；已人工检查[宽窗截图](../../.tmpexp/compat-residue-20261128/runtime-desktop.png)和[窄窗截图](../../.tmpexp/compat-residue-20261128/runtime-narrow.png)。严格 UI 静态检查仅针对设置、Bot 面板、Bot 编辑器和本轮提示宿主，0 发现。Browser 插件不可用，CUA 的 Windows GetCursorPos 访问失败，未将其计为成功。见[UI 记录](../../.tmpexp/compat-residue-20261128/ui-verification.json)。
+- Vite 与最终服务 bundle 构建通过。最终服务复制到无法访问项目 node_modules 的目录后，13 个代理、MCP stdio、doctor／bots、加密备份、服务信任门禁及编译缓存重启全部通过。见[打包检查](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/packaged-smoke.txt)。Vite 仍报告现有大 chunk／注解提示，Vitest 仍报告现有 runners 导入弃用提示。
+- 独立 HTTP 夹具验证六个退役入口 410、当前描述符 200、旧地址只读 308、旧 relay 写入请求 403。见[HTTP 记录](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/http-verification.json)。
+- Chrome 独立资料目录通过 CDP 检查七项设置导航及通用／外观／运行环境／保险库，1440×1000 与 780×920 无水平溢出、无控制台错误，Escape 关闭设置；已人工检查[宽窗截图](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/runtime-desktop.png)和[窄窗截图](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/runtime-narrow.png)。严格 UI 静态检查仅针对设置、Bot 面板、Bot 编辑器和本轮提示宿主，0 发现。Browser 插件不可用，CUA 的 Windows GetCursorPos 访问失败，未将其计为成功。见[UI 记录](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/ui-verification.json)。
 
 各次检查存在目标重合，不将通过数简单累加为唯一测试总数；未执行全库所有测试。
 
@@ -55,4 +55,4 @@
 
 真实供应商／组织账号、真实 CLI 开发任务、USB 真机、Linux 安装升级和回滚未在本轮验收；GitHub Releases 更新与自有反馈接入仍未实现。此前移除九步聚光导览、保留欢迎页的决定继续生效。这里的完成指本轮兼容续清和已授权的两项独立修复，不代表所有历史字符串、所有可选组织能力或全软件视觉逐页验收完成。
 
-验证进程与临时目录清理结果见[清理记录](../../.tmpexp/compat-residue-20261128/authorized-cleanup.json)。日志、截图、测试结果与修改前备份保留在项目的 `.tmpexp/compat-residue-20261128`。
+验证进程与临时目录清理结果见[清理记录](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/authorized-cleanup.json)。日志、截图、测试结果与修改前备份保留在项目的 `.aibot-scratch/archive/legacy-experiments/compat-residue-20261128`。

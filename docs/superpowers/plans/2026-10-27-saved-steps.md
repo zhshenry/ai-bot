@@ -965,7 +965,7 @@ Expected: FAIL, file missing.
   4. Learn again: `rm "$SCRATCH/cua-state.json"`, send round 1's words → `prompts.jsonl` 2 lines, `learned: true` again.
   5. Fallback: `touch "$SCRATCH/fail"`, send round 1's words → `prompts.jsonl` 3 lines, the last containing "A saved run of this request did steps 1–1 of 2 and failed at step 2 (type_text on"; `recipes` is `[]`.
   6. Switch off: `rm "$SCRATCH/fail" "$SCRATCH/cua-state.json"`; `curl -s -X PATCH http://127.0.0.1:$PORT/api/config -H 'content-type: application/json' -d '{"features":{"savedSteps":false}}'`; send round 1's words → `prompts.jsonl` 4 lines, no `savedSteps` on the reply, `recipes` still `[]`.
-- Evidence: keep each `wait` and `curl` JSON, `prompts.jsonl`, `cua-calls.jsonl` and the server log path under `.omb-scratch/verify-evidence/saved-steps/`.
+- Evidence: keep each `wait` and `curl` JSON, `prompts.jsonl`, `cua-calls.jsonl` and the server log path under `.aibot-scratch/verify-evidence/saved-steps/`.
 - Limits: the driver and engine are fakes; this proves the harness path (journal, save, resolve, approvals, fallback, Stop wiring), not real macOS accessibility trees or a real model. The chips and the switch are proven by their component tests, not by this fixture.
 
 README: add `- [Saved steps: repeating a computer task without AI](saved-steps.md)` after `- [Taking control of a bot's computer](take-control.md)`.

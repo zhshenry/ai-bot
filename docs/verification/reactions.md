@@ -85,7 +85,7 @@ keyboard focus; hover it first with `ui eval` (a `pointerenter` with
 
 ```sh
 pnpm control:omb ui click --ui $H --ref @eN
-pnpm control:omb ui screenshot --ui $H --out .omb-scratch/verify-evidence/reactions-open.png
+pnpm control:omb ui screenshot --ui $H --out .aibot-scratch/verify-evidence/reactions-open.png
 pnpm control:omb ui click --ui $H --name "Thumbs up: yes, go ahead"
 pnpm control:omb ui wait-settle --ui $H --timeout 60
 pnpm control:omb ui snapshot --ui $H

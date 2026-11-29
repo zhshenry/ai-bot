@@ -10,7 +10,7 @@ import { connectPage, launchDesktop, until } from "../tooling/desktop-verificati
 const root = fileURLToPath(new URL("../", import.meta.url)), require = createRequire(import.meta.url);
 const en = JSON.parse(readFileSync(join(root, "src/locales/en.json"), "utf8"));
 const zh = JSON.parse(readFileSync(join(root, "src/locales/zh.json"), "utf8"));
-const evidence = join(root, ".omb-scratch/verify-evidence/ai-bot-acceptance"); mkdirSync(evidence, { recursive: true });
+const evidence = join(root, ".aibot-scratch/verify-evidence/ai-bot-acceptance"); mkdirSync(evidence, { recursive: true });
 const directory = mkdtempSync(join(tmpdir(), "ai-bot-island-ui-")), profile = join(directory, "profile"), home = join(directory, "home"); mkdirSync(home, { recursive: true });
 const report = { status: "running", scope: "isolated development Electron + built renderer + repository fake model", checks: [], limitations: ["Browser plugin unavailable; actual Electron windows driven through loopback DevTools", "No live feedback submission, WeLink send, production deployment or release", "No Linux desktop or installed package in this local run"] };
 let fixture, desktop, main, shelf, chat;

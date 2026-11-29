@@ -448,7 +448,7 @@ CLI 返回与配置中的模型，不再把内置目录当作该连接的模型�
 - 移除红点图片生成函数、缓存、导入及三个不再使用的原生徽标文案／哈希。菜单使用的机器人颜色圆点继续保留。
 - 从实际主进程函数提取的 3 项隔离回归通过：零／正未读数均清空任务栏叠加图标，缺失／关闭窗口不调用原生接口，macOS／Linux 仍使用规范化计数。JavaScript 语法、修改代码 lint、两种语言目录校验及差异空白检查通过。
 - 额外的原生语言检查中 2 项通过、1 项失败：窗口标题实际为 AI Bot，断言仍要求 OpenMausBot；本次没有修改这个标题预期。没有通过真实用户会话验证，也未重启用户正在运行的应用；主进程变更需启动修改后的版本才生效。
-- 检查日志位于 `C:/Myself/vibe_coding/ai_bot/.tmpexp/taskbar-dot-1795698343797/`，包括 `result.json`、`badge.log`、`native-language.log`、语法、lint 与语言目录日志。
+- 检查日志位于 `C:/Myself/vibe_coding/ai_bot/.aibot-scratch/archive/legacy-experiments/taskbar-dot-1795698343797/`，包括 `result.json`、`badge.log`、`native-language.log`、语法、lint 与语言目录日志。
 
 ## 常驻主机翻译与功能核对（2026-11-26）
 

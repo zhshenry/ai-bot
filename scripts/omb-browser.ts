@@ -224,7 +224,7 @@ async function main(argv: string[]): Promise<number> {
   }
   const host: HostKind = values.host === "server" || values.host === "container" ? values.host : "desktop";
   if (command === "bot-tests") {
-    const ok = await botTests(chrome, { host, screen: parseScreen(values.screen), out: values.out ?? join(process.cwd(), ".omb-scratch", "bot-tests"), label: values.label ?? "omb-cdp" });
+    const ok = await botTests(chrome, { host, screen: parseScreen(values.screen), out: values.out ?? join(process.cwd(), ".aibot-scratch", "bot-tests"), label: values.label ?? "omb-cdp" });
     return ok ? 0 : 1;
   }
   if (command === "snapshot" && url) {

@@ -22,4 +22,4 @@ pnpm shots /dev/previews/question-cards-preview.html?state=question --url http:/
 
 这些是开发与回归素材，不代表当前产品开放全部同名入口。正式构建仍只使用项目根目录的 `index.html` 和 `rail.html`。
 
-新增可维护预览放在本目录；一次性验证输出和生成缓存放在 `.omb-scratch/`。服务和对话变更的验收按[验证指南](../../docs/verification/README.md)使用隔离夹具。
+新增可维护预览放在本目录；一次性验证输出和生成缓存放在 `.aibot-scratch/`。服务和对话变更的验收按[验证指南](../../docs/verification/README.md)使用隔离夹具。

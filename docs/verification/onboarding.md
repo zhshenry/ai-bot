@@ -35,7 +35,7 @@ again, without the Chief step MausBot already had, and saving it (with
 `met-chief-v1`); no app tour after the welcome or a reload; automatic
 starter-model selection and a successful first composer message without opening
 the model picker; no app-tour replay entry, and closing a welcome replay while its save is pending.
-Screenshots are retained in `.omb-scratch/verify-evidence/onboarding/` with a
+Screenshots are retained in `.aibot-scratch/verify-evidence/onboarding/` with a
 PASS line for each workflow. Actual provider authentication and native Electron
 permissions remain covered by their separate platform recipes, not this browser
 fixture.
@@ -97,7 +97,7 @@ tests above, not by a rerun. In that run, "Got it" made no `/api/config`
 write, and the note stayed away after a reload. Connect an AI was mounted from the Vite preview with a fake
 `window.ogb.organization` injected before mount; it showed the row signed out,
 then connecting with the code, then connected. `begin` ran once, with the
-default Admin. Screenshots are in `.omb-scratch/verify-evidence/onboarding/`.
+default Admin. Screenshots are in `.aibot-scratch/verify-evidence/onboarding/`.
 
 Not covered here: the real Electron preload bridge and a real Admin enrolment
 (see [organization connection](organization-settings.md), not rerun for this

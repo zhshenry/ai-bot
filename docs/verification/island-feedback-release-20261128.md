@@ -15,7 +15,7 @@
 
 前端类型检查、Vite 构建、灵动岛作用域检查、中英文语言目录、9 项原生灵动岛测试和 2 项桥接契约测试通过。`node --experimental-strip-types scripts/verify-island-feedback.mjs` 的隔离实窗脚本通过。99 项聊天与草稿回归中 79 项通过，另 20 项在改动前对照组中同样失败，失败用例名称一致。Windows 安装包、其他操作系统、真实收费模型和物理麦克风未在本次对照中验证。
 
-实窗截图与几何读数保存在 `.omb-scratch/verify-evidence/ai-bot-acceptance`。其中 `island-top-zh.png`、`island-left-zh.png`、`island-right-zh.png` 和 `island-assistant-zh.png` 对应三个停靠位置与助手。收起态展示 AI Bot 本机真实的文件和便利贴数量。
+实窗截图与几何读数保存在 `.aibot-scratch/verify-evidence/ai-bot-acceptance`。其中 `island-top-zh.png`、`island-left-zh.png`、`island-right-zh.png` 和 `island-assistant-zh.png` 对应三个停靠位置与助手。收起态展示 AI Bot 本机真实的文件和便利贴数量。
 
 ## 发布与自动开发
 
@@ -36,4 +36,4 @@ Issue 协议及三份模板、Windows 检查/安装工作流、从草稿或正�
 
 ## 证据与恢复
 
-所有变更前已有文件的首次快照在 .omb-scratch/island-feedback-release-20261128/before。迁移准备脚本在该目录 migration-source，供核对来源；产品运行不依赖 scratch。证据体积约 1.1 MB，低于 19 MB 原始 / 20 MB 上传限制，CI 只上传这一份截图/报告 artifact，保留 3 天。文件原件、真实工作区、聊天正文、模型账号及 Cookie 均未作为测试或反馈发送目标。隔离测试启动的应用与假模型服务均由脚本清理，不以进程名停止其他应用。
+所有变更前已有文件的首次快照在 .aibot-scratch/island-feedback-release-20261128/before。迁移准备脚本在该目录 migration-source，供核对来源；产品运行不依赖 scratch。证据体积约 1.1 MB，低于 19 MB 原始 / 20 MB 上传限制，CI 只上传这一份截图/报告 artifact，保留 3 天。文件原件、真实工作区、聊天正文、模型账号及 Cookie 均未作为测试或反馈发送目标。隔离测试启动的应用与假模型服务均由脚本清理，不以进程名停止其他应用。

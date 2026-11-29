@@ -22,7 +22,7 @@ The browser tools follow the existing `control-omb ui` setup: set
 `OMB_AGENT_BROWSER_PATH` and `AGENT_BROWSER_EXECUTABLE_PATH` to reuse installed
 binaries, or let the fixture install the pinned tools. Set
 `OMB_UI_EVIDENCE_DIR` to choose the screenshots directory (default:
-`.omb-scratch/mcp-oauth-evidence`).
+`.aibot-scratch/mcp-oauth-evidence`).
 
 The fixture verifies:
 

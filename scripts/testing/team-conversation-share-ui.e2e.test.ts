@@ -19,7 +19,7 @@ import { mountPreview, REPO_ROOT } from "./preview-fixture.ts";
 const enabled = process.env.OMB_UI_E2E === "1";
 if (!enabled) console.info("skipping the conversation sharing UI e2e: set OMB_UI_E2E=1");
 
-const SHOTS = process.env.OMB_TEAM_SHARE_SHOTS || join(REPO_ROOT, ".omb-scratch", "team-conversation-share");
+const SHOTS = process.env.OMB_TEAM_SHARE_SHOTS || join(REPO_ROOT, ".aibot-scratch", "team-conversation-share");
 const ENGINE = `process.env.FAKE_CLAUDE_DUMP = process.env.FAKE_CLAUDE_FIXTURE_DIR + "/dump.json";
 process.env.FAKE_CLAUDE_EXIT_AFTER_TURN = "1";`;
 const HANDOFF = "Kumquat launch: the supplier is Ortega, call before Friday";

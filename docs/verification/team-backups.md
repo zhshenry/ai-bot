@@ -79,7 +79,7 @@ new sections, and preservation of existing bots and their conversation.
 The catalog download is simulated; the renderer, import API and persistence
 are real. The file-input change handler is exercised, not the OS file picker.
 The output includes the fixture log path and a sidebar screenshot saved at
-`.omb-scratch/verify-evidence/template-import-sections.png`.
+`.aibot-scratch/verify-evidence/template-import-sections.png`.
 
 ## Explicit skills in setup packages
 

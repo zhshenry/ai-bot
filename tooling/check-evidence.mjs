@@ -30,4 +30,4 @@ export function checkEvidence(directory, workspace = root) {
   if (total > 19_000_000) throw new Error("Evidence exceeds the 19 MB raw / 20 MB uploaded ceiling");
   return total;
 }
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) console.log("Evidence bytes: " + checkEvidence(process.argv[2] ?? ".omb-scratch/verify-evidence/ai-bot-acceptance"));
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) console.log("Evidence bytes: " + checkEvidence(process.argv[2] ?? ".aibot-scratch/verify-evidence/ai-bot-acceptance"));

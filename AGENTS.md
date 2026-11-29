@@ -10,8 +10,11 @@ UI changes follow [`DESIGN.md`](DESIGN.md).
 
 Keep maintained HTML preview entry points in `dev/previews/`. Only `index.html`
 and `rail.html` belong at the project root. Put disposable verification output
-and generated build caches under `.omb-scratch/`. Historical plans do not
-override these directory conventions.
+and generated build caches under `.aibot-scratch/`. Use `verify-evidence/` for
+reports and screenshots, `verify-tools/` for verification tools, `tsbuild/` for
+compiler state, and `archive/` for completed experiments. Preserve original
+evidence contents when relocating them. Historical plans do not override these
+directory conventions.
 
 ## Comments
 

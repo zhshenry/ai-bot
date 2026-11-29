@@ -28,7 +28,7 @@ pnpm control:omb ui click --ui "$H" --ref @eN
 pnpm control:omb ui click --ui "$H" --name Table
 pnpm control:omb ui click --ui "$H" --name Chart
 pnpm control:omb ui click --ui "$H" --name "Enter fullscreen"
-pnpm control:omb ui screenshot --ui "$H" --out .omb-scratch/data-fullscreen.png
+pnpm control:omb ui screenshot --ui "$H" --out .aibot-scratch/data-fullscreen.png
 pnpm control:omb ui click --ui "$H" --name "Exit fullscreen"
 ```
 

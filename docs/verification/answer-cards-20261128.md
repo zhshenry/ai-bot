@@ -10,7 +10,7 @@
 
 ## 隔离方式
 
-夹具位于 `.omb-scratch/card-style-adoption-20261128/`，直接导入真实的 `QuestionCard`、`WidgetMessage`、`SecretRequestCard` 及产品 CSS，以 Vite 生产构建后在独立 Electron 窗口中运行。仅替换 Store 值与 `/api/` 返回值，全部为虚构 Bot、问题、字段和空凭据；没有真实 API 请求，没有加载或写入用户数据。独立 Electron 配置目录位于夹具的 `evidence/profile`。
+夹具位于 `.aibot-scratch/card-style-adoption-20261128/`，直接导入真实的 `QuestionCard`、`WidgetMessage`、`SecretRequestCard` 及产品 CSS，以 Vite 生产构建后在独立 Electron 窗口中运行。仅替换 Store 值与 `/api/` 返回值，全部为虚构 Bot、问题、字段和空凭据；没有真实 API 请求，没有加载或写入用户数据。独立 Electron 配置目录位于夹具的 `evidence/profile`。
 
 最终生产构建不替换任何产品模块。此前开发预览曾临时屏蔽已退役的 relay 导出；该夹具补丁已移除。主界面及安装版未用于这次变更验收。
 
