@@ -600,7 +600,7 @@ export async function runServe(options: CliOptions, log: (line: string) => void 
     const route: Route | null = options.domain ? "domain" : publicUrl ? "public-url" : env.AI_BOT_LAN === "1" ? "lan" : null;
     const origin = route === "lan" ? lanUrl(options.port, env) : publicUrl ?? null;
     log("");
-    log(`MausBot ${serverVersion()} · server "${described?.body?.label ?? options.label ?? "this machine"}"`);
+    log(`AI Bot ${serverVersion()} · server "${described?.body?.label ?? options.label ?? "this machine"}"`);
     if (options.guided) {
       log("Your bots and conversations are saved automatically.");
       log(`Details if you need help: ${logPath}`);

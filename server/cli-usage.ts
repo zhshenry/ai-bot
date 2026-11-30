@@ -75,8 +75,8 @@ access  who may sign in with an emailed code at /pair: an address or
         Takes effect at once, no restart.
 service keep the server running across reboots: writes a systemd unit
         (Linux) for the same serve options and
-        prints the commands that install it. Run from npx, it first
-        installs a copy of this version next to your data for the service.
+        prints the commands that install it. Run from a permanent checkout
+        or a local packaged bundle.
 browser install: the bots' browser engine (agent-browser, pinned) into the
         data dir, and Chrome for Testing into the user's browser cache.
         --with-deps also installs
@@ -108,6 +108,5 @@ Ways in (pick one; --lan can join any):
 
 ${HEADLESS_USAGE}
 
-Install once with \`npm install -g ai-bot\`, then type \`ai-bot\`.
-Or run without a global install: \`npx ai-bot\`. Node 24+ is required.
+Development checkout: \`pnpm bot --help\`. Node 24+ is required.
 `;

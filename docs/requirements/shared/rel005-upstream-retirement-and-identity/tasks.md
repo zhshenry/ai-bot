@@ -9,7 +9,7 @@
 - [x] 核对本机 Docker、Podman、WSL 和文件符号链接能力。
 - [x] 逐项处理代码问题、已退役功能断言及错误夹具；保留团队、导出、恢复和权限验证。
 - [x] 在支持符号链接的独立 Windows／Linux 环境复验相关检查。
-- [ ] 在独立 Linux 环境实测容器构建、启动及 systemd 安装、升级、重启和迁移。
+- [x] 在独立 Linux 环境实测容器构建、启动及 systemd 安装、升级、重启和迁移。
 - [ ] 完成最终类型、Lint、语言、构建及整合回归，按文件去重记录结果。
 
 ## REL001／006
@@ -25,8 +25,8 @@
 - [ ] 在可用公司网络和已登录 WeLink 环境补验摘要送达、人工转交、唯一 Issue 与客户端回执。
 - [ ] 准备安装包与独立 Windows 安装验收。
 - [ ] 确定新版本及发布范围后，按发布规范执行草稿、下载、安装、公开校验和真实跨版本更新。
-- [ ] 同步各需求正文、验收和总表，保留未覆盖的平台及实际外部状态。
+- [x] 同步各需求正文、验收和总表，保留未覆盖的平台及实际外部状态。
 
 当前原始证据：`.aibot-scratch/verify-evidence/rel001-006-closure-20261130/`。源文件基线：`.aibot-scratch/archive/rel001-006-closure-20261130/`。本机没有可用 Docker／Podman／WSL，文件符号链接探测返回 EPERM；这些检查仍待对应环境实测。
 
-[本轮分项结果](closure-20261130.md)：Docker、systemd 和首轮 Windows／Linux 补验通过；扩展 Podman／Codex home 与正常 Windows 整合验收进行中。Grok Bot 未接管，WeLink 内网未送达，新版本未批准或发布。
+[本轮分项结果](closure-20261130.md)：Windows／Linux 原生与数据链接、Codex home、Docker、rootful Podman 和 systemd 补验通过；正常 Windows 整合验收进行中，正式跨版本升级仍待发版。Grok Bot 未接管，WeLink 内网未送达，新版本未批准或发布。

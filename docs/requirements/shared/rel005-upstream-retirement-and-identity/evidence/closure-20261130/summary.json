@@ -1,0 +1,261 @@
+{
+  "date": "2026-11-30",
+  "applicationSnapshot": "07e0eb03b8b3c7965cec303a1b67319b0dedf17a",
+  "initialPlatformRun": {
+    "id": 46347842203,
+    "sha": "e56f41731f2aca3be23321f0e964b8fb57860a7f",
+    "platform": [
+      {
+        "artifact": "rel005-platform-ubuntu-24.04-e56f41731f2aca3be23321f0e964b8fb57860a7f-1",
+        "vitest": {
+          "passed": 392,
+          "failed": 0,
+          "skipped": 0
+        },
+        "electron": {
+          "passed": 1815,
+          "failed": 0,
+          "skipped": 5,
+          "total": 1820
+        }
+      },
+      {
+        "artifact": "rel005-platform-windows-2022-e56f41731f2aca3be23321f0e964b8fb57860a7f-1",
+        "vitest": {
+          "passed": 385,
+          "failed": 0,
+          "skipped": 7
+        },
+        "electron": {
+          "passed": 1788,
+          "failed": 0,
+          "skipped": 32,
+          "total": 1820
+        }
+      }
+    ],
+    "runtime": {
+      "systemd": {
+        "sha": "e56f41731f2aca3be23321f0e964b8fb57860a7f",
+        "scope": "Disposable runner; current CLI, synthetic legacy unit and configuration upgrade",
+        "checks": [
+          "Synthetic previous service stopped; new service starts with the same persisted workspace",
+          "Real systemd restart replaces the process and preserves application settings",
+          "CLI-generated configuration upgrade takes effect after reload and restart",
+          "Restart=always restores the killed service with its persisted workspace"
+        ],
+        "status": "passed"
+      },
+      "docker": {
+        "sha": "e56f41731f2aca3be23321f0e964b8fb57860a7f",
+        "image": "ai-bot-rel005:acceptance",
+        "scope": "Owned ephemeral container, loopback health and persistent data",
+        "checks": [
+          "Built candidate starts with a non-root server and responds inside its loopback namespace",
+          "Restart keeps fixture data in the image's data volume"
+        ],
+        "status": "passed"
+      }
+    }
+  },
+  "ui": {
+    "status": "passed",
+    "scope": "isolated development Electron + built renderer + repository fake model",
+    "checks": [
+      "Workbench top and side sizes, both dock selectors, ring assistant and return to main",
+      "legacy workspace language matches the island before a desktop choice exists",
+      "separate mascot and hover hit targets, Escape collapse and pin",
+      "real file drag-in, file reference and note create/read",
+      "note edit keeps ID, delete/cancel works, clearing references preserves the real file",
+      "sticky draft survives renderer reload",
+      "inline unsaved note confirmation preserves draft",
+      "assistant Chat and pending Messages tabs",
+      "same main Bot, same thread, reply visible in both windows, separate unsent drafts",
+      "conversation menu folds and reveals earlier messages while the main transcript stays visible",
+      "real feedback form preview, redaction, local history; no send",
+      "English and Chinese follow desktop language",
+      "side dock preserves controls without horizontal overflow",
+      "dark skin and reduced-motion layout",
+      "gear opens island display, hover, motion and fullscreen preferences",
+      "animated side collapse and expansion, header close synchronizes the main switch and preserves the shelf",
+      "full Electron restart preserves file references, note identity, edited content, unsent draft and dock preferences"
+    ],
+    "limitations": [
+      "Browser plugin unavailable; actual Electron windows driven through loopback DevTools",
+      "No live feedback submission, WeLink send, production deployment or release",
+      "No Linux desktop or installed package in this local run"
+    ]
+  },
+  "real": {
+    "status": "passed",
+    "scope": "Real Pi model calls the production run_cli tool and a real Codex Desktop engine in an isolated work directory",
+    "checks": [
+      "Configured real API model answered through Pi SDK",
+      "Pi called the production run_cli delegation once",
+      "Connected Codex Desktop engine created and read back the requested artifact",
+      "CLI result returned to the unchanged Pi conversation"
+    ],
+    "model": "DeepSeek-V4.1-Flash 1017(1.20x)",
+    "host": "open-ai.baomiao.cn",
+    "artifact": {
+      "file": "rel006-result.txt",
+      "sha256": "f43bc015a8fd79ef69ff4fb7213d60497b0825d69a0e7ca6377748b92ae61b5d"
+    },
+    "completed": {
+      "ok": true,
+      "usage": {
+        "input": 1743,
+        "output": 368,
+        "cachedInput": 768
+      }
+    },
+    "cleanedTemporaryCredentials": true
+  },
+  "feedback": {
+    "checkedAt": "2026-11-30T04:54:30.577Z",
+    "network": {
+      "kind": "public",
+      "company": false,
+      "online": true,
+      "checkedAt": 1796014470677
+    },
+    "welink": {
+      "available": false,
+      "check": "未找到 WeLink 命令行工具。可复制摘要并打开 WeLink，将反馈包交给维护人。"
+    },
+    "sent": false
+  },
+  "documentation": {
+    "date": "2026-11-30",
+    "scope": "Current requirement IDs, register entries and closure links; no historical relocation or runtime claims",
+    "status": "passed",
+    "proposals": [
+      {
+        "file": "docs\\requirements\\desktop\\rel001-desktop-island-shelf-and-bot-chat\\proposal.md",
+        "id": "REL001",
+        "listed": true,
+        "closureLinked": true
+      },
+      {
+        "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\proposal.md",
+        "id": "REL002",
+        "listed": true,
+        "closureLinked": true
+      },
+      {
+        "file": "docs\\requirements\\shared\\rel003-private-feedback-and-welink-handoff\\proposal.md",
+        "id": "REL003",
+        "listed": true,
+        "closureLinked": true
+      },
+      {
+        "file": "docs\\requirements\\shared\\rel004-requirements-and-documentation\\proposal.md",
+        "id": "REL004",
+        "listed": true,
+        "closureLinked": true
+      },
+      {
+        "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\proposal.md",
+        "id": "REL005",
+        "listed": true,
+        "closureLinked": true
+      },
+      {
+        "file": "docs\\requirements\\shared\\rel006-native-cli-and-desktop-connections\\proposal.md",
+        "id": "REL006",
+        "listed": true,
+        "closureLinked": true
+      },
+      {
+        "file": "docs\\requirements\\shared\\rel007-domestic-app-catalog-and-im-channels\\proposal.md",
+        "id": "REL007",
+        "listed": true,
+        "closureLinked": true
+      }
+    ],
+    "checkedClosureLinks": 13,
+    "broken": []
+  },
+  "outstanding": [
+    "Final Windows integration and installed acceptance",
+    "Existing Grok Bot coordinator readback",
+    "Company network and authenticated WeLink CLI",
+    "New release version and scope approval; real cross-version update"
+  ],
+  "extendedPlatformRun": {
+    "id": 46355369358,
+    "sha": "08f5e8efdc28f6750550783147dbfab0fda1229f",
+    "status": "passed",
+    "platforms": [
+      {
+        "artifact": "rel005-platform-ubuntu-24.04-08f5e8efdc28f6750550783147dbfab0fda1229f-1",
+        "dataLinks": {
+          "passed": 407,
+          "failed": 0,
+          "skipped": 0
+        },
+        "electron": {
+          "passed": 1815,
+          "failed": 0,
+          "skipped": 5,
+          "total": 1820
+        }
+      },
+      {
+        "artifact": "rel005-platform-windows-2022-08f5e8efdc28f6750550783147dbfab0fda1229f-1",
+        "dataLinks": {
+          "passed": 400,
+          "failed": 0,
+          "skipped": 7
+        },
+        "electron": {
+          "passed": 1788,
+          "failed": 0,
+          "skipped": 32,
+          "total": 1820
+        }
+      }
+    ],
+    "runtime": {
+      "systemd": {
+        "sha": "08f5e8efdc28f6750550783147dbfab0fda1229f",
+        "scope": "Disposable runner; current CLI, synthetic legacy unit and configuration upgrade",
+        "checks": [
+          "Synthetic previous service stopped; new service starts with the same persisted workspace",
+          "Real systemd restart replaces the process and preserves application settings",
+          "CLI-generated configuration upgrade takes effect after reload and restart",
+          "Restart=always restores the killed service with its persisted workspace"
+        ],
+        "status": "passed"
+      },
+      "docker-container": {
+        "sha": "08f5e8efdc28f6750550783147dbfab0fda1229f",
+        "engine": "docker",
+        "image": "ai-bot-rel005:acceptance",
+        "scope": "Owned ephemeral container, loopback health and persistent data",
+        "checks": [
+          "Built candidate starts with a non-root server and responds inside its loopback namespace",
+          "Restart keeps fixture data in the image's data volume"
+        ],
+        "status": "passed"
+      },
+      "podman-container": {
+        "sha": "08f5e8efdc28f6750550783147dbfab0fda1229f",
+        "engine": "podman",
+        "image": "ai-bot-rel005:acceptance",
+        "scope": "Owned ephemeral container, loopback health and persistent data",
+        "checks": [
+          "Built candidate starts with a non-root server and responds inside its loopback namespace",
+          "Restart keeps fixture data in the image's data volume"
+        ],
+        "status": "passed"
+      }
+    },
+    "podmanMode": "rootful in disposable runner; application process remains non-root",
+    "limitations": [
+      "Rootless Podman failed runner user-namespace initialization before starting the application",
+      "Synthetic systemd unit migration and config upgrade; no released binary cross-version upgrade",
+      "No XFCE private desktop or external cloud-desktop hardware acceptance"
+    ]
+  }
+}
