@@ -38,7 +38,8 @@ it.each([false, true])("adds a Boat account only for an opted-in Boat fixture, a
     expect(instances.filter(instance => instance.driverKind === "boxAgent" || instance.instanceId === "computer")).toEqual([]);
     expect(config.instances).not.toHaveProperty("computer");
     if (withBoat) {
-      expect(config.box).toEqual({ token: "box_verification_fixture" });
+      expect(config.box.token).toMatch(/^credential:[0-9a-f-]{36}$/);
+      expect(JSON.stringify(config)).not.toContain("box_verification_fixture");
     } else {
       expect(config).not.toHaveProperty("box");
       expect(calls).toEqual([]);

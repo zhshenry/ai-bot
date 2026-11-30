@@ -1,0 +1,264 @@
+{
+  "baseline": "59f50e0e6db59da91d7f9824ca4965619483c41e",
+  "local": {
+    "files": 25,
+    "passed": 716,
+    "failed": 0,
+    "skipped": 2,
+    "tests": [
+      {
+        "file": "scripts/ci-scope.test.ts",
+        "receipt": "ci-guards-repaired-first.json",
+        "passed": 177,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "scripts/release-ci.test.ts",
+        "receipt": "ci-guards-repaired-first.json",
+        "passed": 47,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "scripts/testing/ci-retry-list.test.ts",
+        "receipt": "ci-route-guards-final.json",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "scripts/testing/cloudflared-pins.test.ts",
+        "receipt": "ci-guards-repaired-first.json",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "scripts/testing/duration-sequencer.test.ts",
+        "receipt": "ci-guards-repaired-first.json",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "scripts/testing/host-e2e.test.ts",
+        "receipt": "ci-guards-repaired-first.json",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "scripts/testing/index-route-ratchet.test.ts",
+        "receipt": "ci-guards-repaired-first.json",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "scripts/testing/store-read-ratchet.test.ts",
+        "receipt": "ci-guards-repaired-first.json",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "scripts/testing/team-computers-fixture.test.ts",
+        "receipt": "ci-guards-repaired-first.json",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "scripts/verify-browser-identity.test.ts",
+        "receipt": "platform-contracts-repaired-final.json",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/browser/lent-chrome.test.ts",
+        "receipt": "platform-contracts-repaired-final.json",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/cli-setup.test.ts",
+        "receipt": "platform-final-recheck.json",
+        "passed": 55,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/computer-asks.test.ts",
+        "receipt": "platform-contracts-repaired-final.json",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/container-computer.test.ts",
+        "receipt": "platform-contracts-repaired-final.json",
+        "passed": 93,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/continuous-chat-capabilities.test.ts",
+        "receipt": "ci-route-guards-final.json",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/host/browser.test.ts",
+        "receipt": "browser-permission-current-final.json",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 2
+      },
+      {
+        "file": "server/host/cloud-lending-turns.test.ts",
+        "receipt": "platform-contracts-repaired-final.json",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/host/engine-hints.test.ts",
+        "receipt": "platform-contracts-repaired-final.json",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/host/lending-lifts.test.ts",
+        "receipt": "platform-contracts-repaired-final.json",
+        "passed": 37,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/lent-copies.test.ts",
+        "receipt": "platform-contracts-repaired-final.json",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/remote-sessions.test.ts",
+        "receipt": "platform-contracts-repaired-final.json",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/routes/public-boundaries.test.ts",
+        "receipt": "ci-route-guards-final.json",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/routes/testing-capability.test.ts",
+        "receipt": "ci-route-guards-final.json",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/surface.test.ts",
+        "receipt": "platform-contracts-repaired-final.json",
+        "passed": 67,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "src/components/execution/ExecutionPanel.test.ts",
+        "receipt": "ci-route-guards-final.json",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "typecheck": "passed",
+    "lint": "passed",
+    "productionBuild": "passed before final CLI wording update"
+  },
+  "receipts": {
+    "ci-guards-repaired-first.json": "9ec7263ab8d94d79ba015cf5135bd64d7159f652da4b32921e7604ebac3ae2a8",
+    "ci-route-guards-final.json": "023f724c33c21a6e260a8c6b0774a050c6e7fdfdab581c39308b74ac31dd1b96",
+    "platform-contracts-repaired-final.json": "c8d137fea7fa7117230bf47871e9e49b4f0abe678f15306e4bfe0c7ec3299957",
+    "platform-final-recheck.json": "e53b368b62db13e9df4160a704f393cda68a0ed54e0a98a089c9dd5895c75b37",
+    "browser-permission-current-final.json": "8e10b999678572ea062bb864680eec2e35d83d89e3b4ef19a5f2c3b2f881c837",
+    "platform-final-typecheck.log": "728b59aba9d9069aaa45728cad8219dcc0c583cdd22e92487ec7e5bc448625b0",
+    "platform-final-lint.log": "61478c4065553712148e2804babc69c40a18edc4f422a8dee169cf9b8f6d938e",
+    "ci-guards-build.log": "c2ebb312425a6463ace60f67fa07eb035d24bb3dfca8223e96cbcabe8ca36fdc",
+    "ci-metadata-removed.json": "690cc54dd22d2f59b220058adc6cae8062afd2f37dd4d451a8fa9d9a9f77ee43",
+    "ci-stale-retries-removed.json": "03902340055fff22607328b0fd53089216e3749b9b4fcc8ae120937152063e10",
+    "platform-assertion-migration.json": "6bedd3fcd118c8dfae291137254143394d96c38177f190231479d0af5d7dc219"
+  },
+  "sourceFingerprints": {
+    "scripts/ci-scope.mjs": "7925e0622add8aa140079bdc2c8207a30d50bd9bdd52f814c0ff05267f37a345",
+    "scripts/ci-scope.test.ts": "044a9257e9622a1e950febefad98eca3248b1e9ebca3f68e287a0426581b7fcd",
+    "scripts/release-ci.test.ts": "97e3665658a0b4f6efb10bd6e4885a051f53bcd3842cb7e768c1945609ba479d",
+    "scripts/testing/ci-retry-list.json": "d1566bbce2b7b955b8a07cdbc3907f7264abfb681f908d5669d1de095e2a4a1c",
+    "scripts/testing/cloudflared-pins.test.ts": "beccfa75153b53cbda66034329d0ddf24db3e4a947f191c98e54c80bc46f0195",
+    "scripts/testing/host-e2e.ts": "0b3e5d9084492a27387dd8e4e8e43250c6474f0661e6e26ebba449f836719efc",
+    "scripts/testing/team-computers-fixture.test.ts": "5cbaaa56ee79690ee1ae6bc1e317aa4a4a9127b6c4d8d4e20a009bf7be393002",
+    "scripts/testing/vitest-shard-weights.json": "68d081e88107c11a3360214730c74c90e9e2459f5c88142dae7c378751c454da",
+    "scripts/verify-browser-identity.test.ts": "e09844dbb5ca28eb8bcceff9701a598e194d33c05e821922f22824fab73c239f",
+    "server/browser/lent-chrome.test.ts": "a71ce647f2b8207c751e872e93ddeefc985364fb26d6816a795a51bcfcbfc2df",
+    "server/cli-setup.test.ts": "0774f24b06a6e31098909fa2cdceae2f7b7d72080bf872c162f91805e76aa8c6",
+    "server/cli-setup.ts": "50a9461dc9a1527772fac6bcc8ec8d940588506fa52dc404e64de47c20e4cb17",
+    "server/computer-asks.test.ts": "5a6420689bb0e07c6cfba25045cf3debc4dad714655971832bdcec2b76efd6f8",
+    "server/container-computer.test.ts": "c1195b20f58c77e09be27023beca818c7326cab7fd6630e35045e9f5f1046ec0",
+    "server/host/browser.test.ts": "45831fcbe5a9ff76877893ffd58dee56239c2edaa5ea01ceba042ecd04e5550f",
+    "server/host/cloud-lending-turns.test.ts": "6bea9a3d7c86dc101a301c4d566100a29e77bf77d2aa1781837d7b14db8958da",
+    "server/host/engine-hints.test.ts": "99e6a904283d064bbd82065a5f43d959867e078b4550c322054195dc80977507",
+    "server/host/lending-lifts.test.ts": "2622f1221d74e401726a0731d2abb2a0f958aa783e8967cc983045d5e7b4e820",
+    "server/index.ts": "b113b6b165d3858575e92bfeb2f75e9d6812cef58711f67da372998c0348f7bf",
+    "server/lent-copies.test.ts": "f95769b46a6268e6f978ad727d872975191e854806ee6de7c454e6b33f008b4a",
+    "server/remote-sessions.test.ts": "8361acad4a82d7598931800828e84c5e0be3f906dcf07fb4775a64a2fd8bc4e9",
+    "server/surface.test.ts": "b542328e75db919339c4cfabf645ea8c7ed6ffa12659c0b9bc5ae5a0687ab637",
+    "src/components/ComputerPanelLoading.tsx": "85e83eb20ccfbc050fa92d8abd4c79443e42ca200e345d9f0fc7c71cd3c3d2f0",
+    "src/components/execution/ExecutionPanel.tsx": "47985af4ce68b0a1f6bd9bba7923c71f5b025bd66fa2b4feb2e3bc367f380f79",
+    "src/components/island/IslandChat.tsx": "a6e9851108edef72532ddc9b5294861dd88035089bfda63aa040a78a5c9f3e98",
+    "server/routes/public-boundaries.test.ts": "e23917db88b2b068d7d72e1e4025d77be245aa926902ea3e6a06deb776ce8dd0",
+    "server/routes/public-boundaries.ts": "f8df89c9d7d9aa49cbc1600a421fbfa5b68f1c48beb222483d991f89641656bf",
+    "server/routes/testing-capability.test.ts": "e5a3e9db0c2dac851f868bbb7cb523a90bd33b123c1620f9c5d5db76bed0a3e6",
+    "server/routes/testing-capability.ts": "67209f22c9cc392162518edac000e292c97e79d172e513dad5a64000150692fe"
+  },
+  "metadata": {
+    "orphanDurationWeightsRemoved": 36,
+    "staleRetryEntriesRemoved": 1,
+    "retriesAdded": 0,
+    "testsSkippedByThisChange": 0,
+    "ratchetLimitsRaised": false
+  },
+  "fullWindows": {
+    "run": 46471281838,
+    "sha": "59f50e0e6db59da91d7f9824ca4965619483c41e",
+    "passed": 37916,
+    "failed": 916,
+    "skipped": 1041,
+    "failedFiles": 361,
+    "installJob": "skipped"
+  },
+  "boundaries": {
+    "fullWindowsRerunAfterThisBatch": false,
+    "installationExecuted": false,
+    "noFocusedCountsSubtractedFromFullFailures": true,
+    "welinkDeferredByUser": true,
+    "rootSync": true,
+    "merged": false,
+    "released": false
+  },
+  "rootSync": {
+    "receipt": "C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/rel001-006-closure-20261130/ci-platform-contract-root-sync.json",
+    "sha256": "0d593f60c240d5723694a66f14369efd2c4c5fc36913bdb73ef251b2de80b35e",
+    "preservedUnrelatedBotCreationChanges": true,
+    "indexPreserved": true
+  }
+}

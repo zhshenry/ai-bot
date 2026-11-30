@@ -106,7 +106,7 @@
     "src/components/bot-panel/PanelShell.dom.test.ts": "f7a4307516cb76422b33d8de9539965b8db2d5807204306bedc02b8f3669fcf0"
   },
   "boundaries": {
-    "fullWindowsRerun": false,
+    "fullWindowsRerun": true,
     "noCasesSubtractedFromFullFailureCount": true,
     "installationExecuted": false,
     "realProvidersOrHardware": false,
@@ -122,5 +122,17 @@
     "indexPreserved": true,
     "rootHead": "6ba6a39cb071e6c45639c30aad90999059064dd1",
     "receiptSha256": "7eae109c572be1ba6941084f78587a5284ba5b5900899c9d38a957ef0d253594"
+  },
+  "fullWindowsAfterBatch": {
+    "run": 46471281838,
+    "sha": "59f50e0e6db59da91d7f9824ca4965619483c41e",
+    "status": "failed",
+    "totalFiles": 2841,
+    "failedFiles": 361,
+    "passed": 37916,
+    "failed": 916,
+    "skipped": 1041,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-59f50e0e6d.json"
   }
 }

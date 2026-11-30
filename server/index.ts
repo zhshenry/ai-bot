@@ -447,6 +447,8 @@ import { createWebhookRoutes } from "./routes/webhooks.ts"; import { retiredRemo
 import { createLoginMailCodes } from "./host/login-mail-codes.ts"; import { startEngineSessionSweep } from "./host/engine-session-sweep.ts"; import { createLateToolResults } from "./host/late-tool-results.ts"; import { internalBodyRefusal } from "./host/internal-body-ids.ts";
 import { onThreadMade, onThreadSeen, personAsks as personAskAt, sawThread } from "./thread-presence.ts"; import { bearerForGrants, createEnginePrestart } from "./engine-prestart.ts"; import { prestartAllowed } from "./drivers/session-idle.ts"; import { createWarmSummaryHost, HARNESS_IDLE_FRACTION } from "./host/warm-summary-host.ts";
 import { retiredPublishingRoutes } from "./routes/retired-publishing.ts";
+import { publicPageRequest, retiredDesktopPairingRequest } from "./routes/public-boundaries.ts";
+import { createTestingCapabilityRoute } from "./routes/testing-capability.ts";
 
 const PORT = Number(process.env.AI_BOT_PORT || process.env.OGB_PORT || 8799);
 const WEBHOOK_PORT = Number(process.env.AI_BOT_WEBHOOK_PORT || PORT + 1);
@@ -12019,7 +12021,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
       return;
     }
     // Two public routes come first; everything else needs the loopback owner or a paired session with the right scope.
-    if (method === "GET" && !path.startsWith("/api/") && !path.startsWith("/.well-known/") && (moveFreeze.screen(path) ? (res.writeHead(302, { location: moveFreeze.screen(path)!, "cache-control": "no-store" }).end(), true) : serveStatic(res, path, STATIC_DIR))) return;
+    if (publicPageRequest(method, path) && (moveFreeze.screen(path) ? (res.writeHead(302, { location: moveFreeze.screen(path)!, "cache-control": "no-store" }).end(), true) : serveStatic(res, path, STATIC_DIR))) return;
     if (method === "GET" && path === "/.well-known/ai-bot/environment") {
       return json(res, 200, environmentDescriptor({ environmentId: ENVIRONMENT_ID, ...TEAM_LABEL, desktopManaged: DESKTOP_MANAGED, emailSignIn: !HOSTED_WORKSPACE && !CLOUD_HOME && emailSignIn.enabled(), sharedComputers: lendingEnabled(), cloudHome: Boolean(CLOUD_HOME), cloudTeam: CLOUD_TEAM !== null, ownHome: ownHome.takesMove() }));
     }
@@ -12032,7 +12034,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
     if (await emailSignInRoute({ cloudHome: Boolean(CLOUD_HOME), emailSignIn, sessions, cookieName: SESSION_COOKIE, target: (r) => signInMailTarget(publicUrl(), requestOrigin(r)),
       environment: () => environmentDescriptor({ environmentId: ENVIRONMENT_ID, ...TEAM_LABEL, desktopManaged: DESKTOP_MANAGED, emailSignIn: true, sharedComputers: lendingEnabled() }) }, req, res, path, method)) return;
     if ((cloudSigned && await cloudSigned({ req, res, url, path, method })) || chatApps.serveFile(req, res, path, method) || await cliLogin.open(req, res, path, method)) return;
-    if (DESKTOP_MANAGED && method === "POST" && ["/api/auth/pair", "/api/pair", "/api/auth/pairing"].includes(path)) return json(res, 410, { error: "Remote device pairing has been retired. Use AI Bot login to authorize a terminal.", code: "device_pairing_retired" });
+    if (retiredDesktopPairingRequest(DESKTOP_MANAGED, method, path)) return json(res, 410, { error: "Remote device pairing has been retired. Use AI Bot login to authorize a terminal.", code: "device_pairing_retired" });
     if (method === "POST" && path === "/api/auth/pair") {
       // JSON only: a cross-site HTML form cannot send this content type without a preflight, so no unused code is planted as a session.
       if (!/^application\/json\b/i.test(String(req.headers["content-type"] ?? ""))) {
@@ -12257,36 +12259,14 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
       await orgLibrary.settled();
       return json(res, applied.ok ? 200 : 400, { ...applied, report: orgLibrary.lastReport() });
     }
-    if (method === "POST" && path === "/api/testing/internal-capability") {
-      const expected = process.env.AI_BOT_TEST_INTERNAL_CAPABILITY_KEY ?? "";
-      const actual = Array.isArray(req.headers["x-ai-bot-test-capability"])
-        ? ""
-        : String(req.headers["x-ai-bot-test-capability"] ?? "");
-      const expectedBytes = Buffer.from(expected);
-      const actualBytes = Buffer.from(actual);
-      if (
-        !expected ||
-        actualBytes.length !== expectedBytes.length ||
-        !timingSafeEqual(actualBytes, expectedBytes)
-      ) return json(res, 404, { error: "not found" });
-      const parsed = z.object({
-        botId: z.string().regex(/^[\w-]{1,128}$/),
-        threadId: z.string().regex(/^[\w-]{1,128}$/),
-        kind: z.enum(["agents", "connectors", "computer", "data", "email"]).default("agents"),
-        depth: z.number().int().min(0).max(MAX_COMMS_DEPTH).default(0),
-        skillAuthoring: z.boolean().default(false),
-        deliversSavedFiles: z.boolean().default(false),
-      }).strict().safeParse(await readBody(req));
-      if (!parsed.success || !store.bot(parsed.data.botId)) {
-        return json(res, 400, { error: "invalid test capability" });
-      }
-      const live = activeInternalGenerationByThread.get(parsed.data.threadId);
+    if (await dispatchRoutes([createTestingCapabilityRoute({ key: () => process.env.AI_BOT_TEST_INTERNAL_CAPABILITY_KEY, maxDepth: MAX_COMMS_DEPTH, hasBot: id => Boolean(store.bot(id)), issue: input => {
+      const live = activeInternalGenerationByThread.get(input.threadId);
       const liveRoot = live ? coordinator.node(live) : undefined;
-      const generation = liveRoot && !ENDED.has(liveRoot.status) && !standInRoots.has(live!) ? live! : beginInternalCapabilityGeneration(parsed.data.threadId);
+      const generation = liveRoot && !ENDED.has(liveRoot.status) && !standInRoots.has(live!) ? live! : beginInternalCapabilityGeneration(input.threadId);
       if (generation !== live) {
         standInRoots.add(generation);
-        const minted = store.bot(parsed.data.botId)!;
-        const threadId = parsed.data.threadId;
+        const minted = store.bot(input.botId)!;
+        const threadId = input.threadId;
         const owner = connectorThread(minted.id, threadId);
         const latestUser = [...store.activePath(threadId)].reverse().find((message) => message.role === "user" && message.kind === "text" && message.text);
         const opener = handoffOpener({ botId: minted.id, threadId }, threadId);
@@ -12296,7 +12276,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
           ...(opener ? { opener } : {}), origin: requestWorkOrigin({ line: latestUser }),
         });
       }
-      const { deliversSavedFiles, ...grants } = parsed.data;
+      const { deliversSavedFiles, ...grants } = input;
       const token = mintInternalCapability({
         ...grants,
         ...(deliversSavedFiles ? { deliversSavedFiles } : {}),
@@ -12304,8 +12284,8 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
         createdBots: 0,
         openedThreads: 0,
       });
-      return json(res, 201, { token });
-    }
+      return token;
+    } })], { req, res, url, path, method, auth, json, readBody })) return;
     if (path.startsWith("/api/internal/")) {
       const internalCapability: InternalCapability | null = authorizedInternalCapability(req.headers.authorization) ?? lateToolResults.endedTurnCapability(req.headers.authorization);
       if (!internalCapability) {

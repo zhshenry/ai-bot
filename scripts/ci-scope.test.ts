@@ -113,7 +113,7 @@ describe("CI path scope", () => {
 
   it.each([
     ["server/index.ts"], ["shared/types.ts"], ["server/remote-client-policy.ts"], ["shared/retired-phone-access.json"], ["tests/evals/runners/run-evals.ts"],
-    ["skills/pdf/SKILL.md"], ["cloudflare/composio-broker/src/index.ts"], ["Dockerfile"], ["ops/deploy/podman/run.sh"],
+    ["skills/pdf/SKILL.md"], ["Dockerfile"], ["ops/deploy/podman/run.sh"],
     ...SRC_OUTSIDE_RENDERER.map((file) => [file]),
   ])("runs every check that runs the server for %j", (file) => {
     expect(selectCiScope([file])).toEqual({ areas: ["server"], checks: checks("server") });
@@ -265,7 +265,6 @@ describe("CI outputs", () => {
       "server/workspace-banner.e2e.test.ts",
       "scripts/server-locale-plugin.test.ts",
       "server/server-lines.test.ts",
-      "server/host/devs-reports.test.ts",
       "server/automation-reports.test.ts",
       "server/incidents.test.ts",
       "server/routine-run-card.test.ts",

@@ -15,7 +15,6 @@ export const HOST_E2E: Readonly<Record<string, string>> = {
   "server/desktop-computer.e2e.test.ts": "the desktop app's own server still using this computer, which Linux validates per runtime",
   "server/group-local-vm.e2e.test.ts": "This computer behind the control gate on Windows",
   "server/headless-cli.e2e.test.ts": "the aibot command line as a real process on each OS",
-  "server/host-lazy-claim.e2e.test.ts": "Auto on the person's own desktop, on Windows",
   "server/long-running-chief.e2e.test.ts": "a teammate's screen call on the person's own desktop, Windows only",
   "server/portable-hermes.e2e.test.ts": "a portable Hermes install's launcher shims, which only Windows has",
   "server/room-roots.e2e.test.ts": "the host desktop fallback, Windows only",

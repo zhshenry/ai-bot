@@ -193,7 +193,7 @@ export const VITEST_SUBSETS = {
   },
   "docs-tests": {
     part: "docs tests",
-    files: ["scripts/testing/retired-usage-analytics.test.ts", "server/model-providers-docs.test.ts", "src/locales/vocabulary.test.ts"],
+    files: ["src/locales/vocabulary.test.ts"],
     shards: 1,
     nodeTests: false,
   },

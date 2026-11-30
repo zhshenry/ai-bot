@@ -1,7 +1,8 @@
 import { use, useRef } from "react";
 import { Bot as BotIcon, LoaderCircle, Monitor, X } from "lucide-react";
 import { BotComputerLayoutContext } from "@/lib/bot-computer-layout";
-import { useStore, type Bot } from "@/state/store";
+import type { Bot } from "@/state/store";
+import { useStoreDispatch } from "@/state/store-select";
 import { releaseComputerPanelFocus, useComputerPanelEscape } from "@/lib/computer-panel-focus";
 import { useActiveLocale } from "@/lib/use-active-locale";
 import { t } from "@/lib/i18n";
@@ -10,7 +11,7 @@ import { roundButtonCls } from "./bot-panel/rows";
 
 export function ComputerPanelLoading({ bot, hidden = false }: { bot: Bot; hidden?: boolean }) {
   useActiveLocale();
-  const { dispatch } = useStore();
+  const dispatch = useStoreDispatch();
   const layout = use(BotComputerLayoutContext);
   const { panelWidth, separatorRef } = useComputerPanelResize({ columns: true });
   const panelRef = useRef<HTMLElement>(null);

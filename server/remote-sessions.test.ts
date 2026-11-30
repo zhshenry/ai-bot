@@ -280,7 +280,7 @@ describe("pairing", () => {
     });
     expect(paired.status).toBe(200);
     expect(paired.body.token).toMatch(/^aibot_sess_/);
-    expect(paired.body.session.label).toBe("Safari on Mac");
+    expect(paired.body.session.label).toBe("Safari");
     expect(paired.body.environment.label).toBe("cab mini");
     const again = await call("/api/auth/pair", { method: "POST", headers: remote("10.0.0.3"), body: JSON.stringify({ code: opened.code }) });
     expect(again.status).toBe(401);
@@ -288,7 +288,7 @@ describe("pairing", () => {
     const bearer = remote("10.0.0.3", { authorization: `Bearer ${paired.body.token}` });
     expect((await call("/api/bots", { headers: bearer })).status).toBe(200);
     const me = await call("/api/auth/session", { headers: bearer });
-    expect(me.body).toMatchObject({ kind: "session", via: "bearer", label: "Safari on Mac", scopes: ["admin", "client"] });
+    expect(me.body).toMatchObject({ kind: "session", via: "bearer", label: "Safari", scopes: ["admin", "client"] });
 
     const ticket = await call("/api/auth/stream-ticket", { method: "POST", headers: bearer });
     expect(ticket.body.ticket).toMatch(/^aibot_tick_/);
@@ -304,7 +304,7 @@ describe("pairing", () => {
 
     const sessionsList = await call("/api/auth/sessions");
     const mine = sessionsList.body.sessions.find((s: { id: string }) => s.id === me.body.id);
-    expect(mine.label).toBe("Safari on Mac");
+    expect(mine.label).toBe("Safari");
     expect(JSON.stringify(sessionsList.body)).not.toContain(paired.body.token);
     const revoked = await call(`/api/auth/sessions/${me.body.id}`, { method: "DELETE" });
     expect(revoked.status).toBe(200);
@@ -387,16 +387,9 @@ describe("pairing", () => {
     expect(byCode.status).toBe(401);
   });
 
-  it("offers the app-scheme invite the Android scanner can read", async () => {
+  it("does not issue an invite for the retired phone app", async () => {
     const opened = await pairingCode(["client"]);
-    expect(opened.inviteUrl).not.toBeNull();
-    const invite = new URL(opened.inviteUrl!);
-    // Android's PairingInvite.parse accepts only this exact scheme and host (android/core Connection.kt).
-    expect(invite.protocol).toBe("aibot:");
-    expect(invite.host).toBe("pair");
-    expect(invite.searchParams.get("address")).toBe(PUBLIC_URL);
-    expect(invite.searchParams.get("token")).toBe(opened.credential);
-    expect(invite.searchParams.get("name")).toBe(opened.serverName);
+    expect(opened).not.toHaveProperty("inviteUrl");
     expect(opened.url).toBe(`${PUBLIC_URL}/pair#code=${opened.code}`);
   });
 

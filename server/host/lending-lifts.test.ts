@@ -77,7 +77,7 @@ describe("the card that lifts a lock on the lent computer (server/host/lending-l
     expect(lines.filter((line) => line.card)).toHaveLength(1);
     expect(deps.notify).toHaveBeenCalledTimes(1);
     const card = cardOf(lines);
-    expect(card.title).toBe("Let Postmeister use your Mac for this?");
+    expect(card.title).toBe("Let Postmeister use your PC for this?");
     expect(card.subtitle).toBe("Its notes changed in work you didn't write:\n- MEMORY.md\nwords of MEMORY.md");
     expect(card.options).toEqual(["Allow", "Not now"]);
     expect(card.lendingLift).toEqual({ requestMessageId: "u1", memoryToken: "t1" });
@@ -107,8 +107,8 @@ describe("the card that lifts a lock on the lent computer (server/host/lending-l
   });
   it.each([
     [undefined, "Choose Allow or Not now.", "Only you can allow this, from one of your own devices."],
-    ["pt-br", "Escolha Permitir ou Agora não.", "Só você pode permitir isso, em um dos seus dispositivos."],
-    ["de", "Wähle Erlauben oder Nicht jetzt.", "Nur du kannst dies erlauben, von einem deiner eigenen Geräte aus."],
+    ["zh", "请选择“允许”或“以后再说”。", "只有你才能在你自己的设备上允许这个。"],
+    ["pt-br", "Choose Allow or Not now.", "Only you can allow this, from one of your own devices."],
   ])("writes answer refusals in the conversation language %s", (language, choose, ownerOnly) => {
     const { lines, deps, lifts, answer, state } = world();
     deps.language = () => language;
@@ -187,7 +187,7 @@ describe("the card that lifts a lock on the lent computer (server/host/lending-l
     const { lines, lifts, answer } = world();
     lifts.raise({ ...input, memoryChanged: false, outside: true });
     expect(lifts.outsideAllowed("t1", "u1")).toBeNull();
-    expect(cardOf(lines).subtitle).toContain("Allow lets only this message of yours use your Mac.");
+    expect(cardOf(lines).subtitle).toContain("Allow lets only this message of yours use your PC.");
     answer(cardOf(lines).requestId, "allow");
     expect(lifts.outsideAllowed("t1", "u1")).toEqual({ index: lines.findIndex((line) => line.card?.lendingLift), at: 0 });
     expect(lifts.outsideAllowed("t1", "u2")).toBeNull();
@@ -196,7 +196,7 @@ describe("the card that lifts a lock on the lent computer (server/host/lending-l
   it("in a conversation a bot opened it says so, and Allow records when, so work handed in after shuts it again", () => {
     const { lines, lifts, answer } = world({ at: 42 });
     lifts.raise({ ...input, memoryChanged: false, outside: true, botOpened: true });
-    expect(cardOf(lines).subtitle).toBe("A bot opened this conversation with work for this bot. Allow lets only this message of yours use your Mac.");
+    expect(cardOf(lines).subtitle).toBe("A bot opened this conversation with work for this bot. Allow lets only this message of yours use your PC.");
     expect(cardOf(lines).lendingLift).toEqual({ requestMessageId: "u1", outside: true, botOpened: true });
     expect(lifts.outsideAllowed("t1", "u1")).toBeNull();
     answer(cardOf(lines).requestId, "allow");
@@ -278,7 +278,7 @@ describe("the card a bot's lock raises in its own chat", () => {
     expect(wholeBotCards(lines)).toHaveLength(1);
     expect(deps.notify).toHaveBeenCalledTimes(1);
     const card = wholeBotCards(lines)[0]!.card;
-    expect(card.title).toBe("Postmeister's notes changed in work you didn't write. Let it keep using your Mac?");
+    expect(card.title).toBe("Postmeister's notes changed in work you didn't write. Let it keep using your PC?");
     expect(card.subtitle).toContain("MEMORY.md");
     expect(card.lendingLift).toEqual({ requestMessageId: "whole-bot-memory", memoryToken: "t1" });
   });

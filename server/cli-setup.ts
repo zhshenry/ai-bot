@@ -176,7 +176,7 @@ async function connectNative(
       const key = (await io.secret(`${choice.key.env} (hidden): `)).trim();
       if (!key) throw new Error("An API key is required. Nothing was saved.");
       entry.environment = { ...entry.environment, [choice.key.env]: key };
-      io.log("The key will be stored in your private config.json (plaintext, owner-only permissions on Unix). Never share this file.");
+      io.log("The key will be saved in this workspace's credential store.");
     } else {
       let args = [...(choice.login ?? [])];
       if (choice.id === "codex") {
@@ -300,7 +300,7 @@ export async function runSetup(
           entry = reuse && prior
             ? { ...cfg.instances![id]!, config: { ...rawObject(cfg.instances![id]!.config), model } }
             : { driver: "openai-compat", displayName: label, config: { url, key, model, provider: routingProvider ?? "" } };
-          if (!reuse) io.log("The key will be stored in your private config.json (plaintext, owner-only permissions on Unix). Never share this file.");
+          if (!reuse) io.log("The key will be saved in this workspace's credential store.");
         }
         break;
       } catch (error) {

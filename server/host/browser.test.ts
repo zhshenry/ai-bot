@@ -346,9 +346,9 @@ describe("My Chrome on My Cloud, through the person's lent Chrome", () => {
 
   it("each refusal names its own way out: a conversation refused on both counts is told both steps, in order", async () => {
     const texts: Record<string, string> = {
-      "memory-changed-here": "tap Mark reviewed, then start a new conversation with this bot and ask there.",
-      "not-owner": "Only conversations you start with a bot, and routines you wrote, can use your Chrome.",
-      unproven: "Only conversations you start with a bot, and routines you wrote, can use your Chrome.",
+      "memory-changed-here": "tap Mark reviewed, then have access checked again in this same main chat; reviewing memory alone does not authorize outside messages.",
+      "not-owner": "Only a request confirmed as yours, or a routine you wrote, can use your Chrome. Send the request yourself in this same main chat so its access can be checked.",
+      unproven: "Only a request confirmed as yours, or a routine you wrote, can use your Chrome. Send the request yourself in this same main chat so its access can be checked.",
       "someone-else": SOMEONE_ELSE,
     };
     for (const [why, expected] of Object.entries(texts)) {
@@ -422,7 +422,7 @@ describe("My Chrome on My Cloud, through the person's lent Chrome", () => {
     const answer = await call(browser, OWNER);
     expect(answer.content).toHaveLength(2);
     expect(answer.content[0]).toEqual(cdpError.content[0]);
-    expect(answer.content[1]!.text).toContain("Mac is lent but offline");
+    expect(answer.content[1]!.text).toContain("PC is lent but offline");
   });
 
   it("a door refused while a guest held the browser tells the owner nothing about someone else", async () => {

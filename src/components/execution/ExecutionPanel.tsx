@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, ChevronDown, ChevronRight, FileText, Hourglass, ListChecks, Loader2, MessageCircle, RefreshCw, Search, SquareTerminal, Wrench, X, XCircle } from "lucide-react";
-import { api, useStore, type AppState, type Bot } from "@/state/store";
-import { useStoreDispatch } from "@/state/store-select";
+import { api, type AppState, type Bot } from "@/state/store";
+import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { openThread } from "@/state/thread-navigation";
 import { activityApp, activityLabel, formatActivityTime, outcomeChip, type ActivityRow } from "@/lib/activity";
 import { routineLineText } from "@/lib/activity-text";
@@ -196,12 +196,12 @@ export function ExecutionPanel({ bot, target, embedded = false }: { bot?: Bot; t
 }
 
 function ExecutionCard({ root, bot, activity, open, focused, onToggle, onSnapshot }: { root: TraceRootSummary; bot?: Bot; activity: ActivityRow[]; open: boolean; focused: boolean; onToggle(): void; onSnapshot(detail: TraceDetail): void }) {
-  const { state } = useStore();
+  const bots = useStoreSelector(state => state.bots);
   const [detail, setDetail] = useState<TraceDetail | null>(null);
   const loaded = useCallback((next: TraceDetail) => { setDetail(next); onSnapshot(next); }, [onSnapshot]);
   return <article className={cn("min-w-0 overflow-hidden rounded-[12px] border border-hairline/50 bg-app", focused && "ring-1 ring-inset ring-accent/30")} data-execution-focused={focused}>
     <button type="button" aria-expanded={open} onClick={onToggle} className="w-full cursor-pointer px-3 py-3 text-left hover:bg-raised/40">
-      <span className="flex items-start gap-2"><span className="min-w-0 flex-1 break-words text-[14px] font-medium leading-5 text-ink">{runTitle(root, state.bots)}</span><RunStatus root={root} detail={detail} /><time className="shrink-0 pt-0.5 text-[12px] tabular-nums text-ink-secondary">{stamp(root.startedAt)}</time>{open ? <ChevronDown size={14} className="mt-1 shrink-0 text-ink-secondary" /> : <ChevronRight size={14} className="mt-1 shrink-0 text-ink-secondary" />}</span>
+      <span className="flex items-start gap-2"><span className="min-w-0 flex-1 break-words text-[14px] font-medium leading-5 text-ink">{runTitle(root, bots)}</span><RunStatus root={root} detail={detail} /><time className="shrink-0 pt-0.5 text-[12px] tabular-nums text-ink-secondary">{stamp(root.startedAt)}</time>{open ? <ChevronDown size={14} className="mt-1 shrink-0 text-ink-secondary" /> : <ChevronRight size={14} className="mt-1 shrink-0 text-ink-secondary" />}</span>
       <RunMeta root={root} />
     </button>
     {open && <ExecutionDetail root={root} bot={bot} activity={activity} onLoaded={loaded} />}
@@ -223,7 +223,8 @@ function RunMeta({ root }: { root: TraceRootSummary }) {
 }
 
 function ExecutionDetail({ root, bot, activity, onLoaded }: { root: TraceRootSummary; bot?: Bot; activity: ActivityRow[]; onLoaded(detail: TraceDetail): void }) {
-  const { state, dispatch } = useStore();
+  const state = useStoreSelector(state => ({ bots: state.bots, groups: state.groups, selectedId: state.selectedId, config: state.config }), sameFields);
+  const dispatch = useStoreDispatch();
   const locale = activeLocale();
   const { detail, error, now } = useTrace(root.id, root.startedAt, `${root.endedAt}:${root.errors}:${root.tokens}:${root.running}`);
   const [technical, setTechnical] = useState(false);

@@ -1,6 +1,6 @@
 # 退役边界与当前测试契约补齐
 
-继续按用户要求完成代码和 Windows 安装验收，WeLink 后补。最新完整 Windows 结果仍为 d7a9a1c0a 的 [run 46456645794](https://github.com/zhshenry/ai-bot/actions/runs/46456645794)：37842 通过、981 失败、1047 跳过、370 个失败文件，安装门禁未执行。以下定向结果不能抵扣完整失败数。
+继续按用户要求完成代码和 Windows 安装验收，WeLink 后补。本批实施时的完整 Windows 基线为 d7a9a1c0a 的 [run 46456645794](https://github.com/zhshenry/ai-bot/actions/runs/46456645794)：37842 通过、981 失败、1047 跳过、370 个失败文件，安装门禁未执行。后续完整结果见 [Windows 全量记录](windows-regression-20261130.md)。以下定向结果不能抵扣完整失败数。
 
 ## 变更
 
