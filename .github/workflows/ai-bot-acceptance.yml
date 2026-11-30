@@ -112,7 +112,7 @@ jobs:
           }
       - name: Backup and Codex data-link protection
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm exec vitest run server/workspace-backup.test.ts server/drivers/codex.test.ts --maxWorkers=2 --reporter=json --outputFile=.aibot-scratch/verify-evidence/rel005-platform/data-links.json
+        run: pnpm exec vitest run server/workspace-backup.test.ts server/drivers/codex.test.ts server/drivers/codex-shared-home.test.ts --maxWorkers=2 --reporter=json --outputFile=.aibot-scratch/verify-evidence/rel005-platform/data-links.json
       - name: Full Electron Node regression
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         shell: pwsh
@@ -156,6 +156,15 @@ jobs:
       - name: Actual non-root container startup and persistence
         if: ${{ !cancelled() && steps.image.outcome == 'success' }}
         run: node scripts/testing/docker-runtime-acceptance.mjs ai-bot-rel005:acceptance
+      - name: Load the same candidate image into Podman
+        id: podman
+        if: ${{ !cancelled() && steps.image.outcome == 'success' }}
+        run: |
+          if ! command -v podman; then sudo apt-get update && sudo apt-get install -y podman; fi
+          docker save ai-bot-rel005:acceptance | podman load
+      - name: Actual Podman startup and persistence
+        if: ${{ !cancelled() && steps.podman.outcome == 'success' }}
+        run: node scripts/testing/docker-runtime-acceptance.mjs ai-bot-rel005:acceptance podman
       - uses: actions/upload-artifact@v4
         if: always()
         with:

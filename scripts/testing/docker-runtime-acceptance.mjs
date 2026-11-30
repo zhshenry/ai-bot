@@ -5,12 +5,14 @@ import { resolve, join } from "node:path";
 
 const image = process.argv[2];
 assert.ok(image, "Pass the image built from this candidate");
+const engine = process.argv[3] ?? "docker";
+assert.ok(["docker", "podman"].includes(engine));
 const output = resolve(".aibot-scratch/verify-evidence/rel005-platform"); mkdirSync(output, { recursive: true });
 const name = `aibot-rel005-${process.pid}-${Date.now()}`;
-const report = { sha: process.env.GITHUB_SHA ?? null, image, scope: "Owned ephemeral container, loopback health and persistent data", checks: [] };
+const report = { sha: process.env.GITHUB_SHA ?? null, engine, image, scope: "Owned ephemeral container, loopback health and persistent data", checks: [] };
 let owned = false;
 const docker = (args, optional = false) => {
-  const result = spawnSync("docker", args, { encoding: "utf8", timeout: 120000 });
+  const result = spawnSync(engine, args, { encoding: "utf8", timeout: 120000 });
   if (!optional) assert.equal(result.status, 0, result.stderr || result.stdout || String(result.error));
   return result;
 };
@@ -37,9 +39,9 @@ try {
   report.status = "failed"; report.error = String(error); process.exitCode = 1;
   if (owned) {
     const logs = docker(["logs", "--tail", "100", name], true);
-    writeFileSync(join(output, "container.log"), `${logs.stdout ?? ""}${logs.stderr ?? ""}`);
+    writeFileSync(join(output, `${engine}-container.log`), `${logs.stdout ?? ""}${logs.stderr ?? ""}`);
   }
 } finally {
   if (owned) docker(["rm", "--force", "--volumes", name], true);
-  writeFileSync(join(output, "container.json"), JSON.stringify(report, null, 2)); console.log(JSON.stringify(report));
+  writeFileSync(join(output, `${engine}-container.json`), JSON.stringify(report, null, 2)); console.log(JSON.stringify(report));
 }

@@ -13,7 +13,7 @@ const zh = JSON.parse(readFileSync(join(root, "src/locales/zh.json"), "utf8"));
 const evidence = join(root, ".aibot-scratch/verify-evidence/ai-bot-acceptance"); mkdirSync(evidence, { recursive: true });
 const directory = mkdtempSync(join(tmpdir(), "ai-bot-island-ui-")), profile = join(directory, "profile"), home = join(directory, "home"); mkdirSync(home, { recursive: true });
 const report = { status: "running", scope: "isolated development Electron + built renderer + repository fake model", checks: [], limitations: ["Browser plugin unavailable; actual Electron windows driven through loopback DevTools", "No live feedback submission, WeLink send, production deployment or release", "No Linux desktop or installed package in this local run"] };
-let fixture, desktop, main, shelf, chat;
+let fixture, desktop, main, shelf, chat, desktopOptions;
 const shelfSelectors = [".desktop-island", ".island-header", ".island-header time", ".island-header-actions", ".island-mascot-entry", ".island-mascot-entry .island-mascot", ".island-page", ".island-files", ".island-notes", ".island-shelf-head h2", ".island-note-editor textarea", ".island-note-editor .primary", ".island-tab-indicator"];
 const geometry = (page, selectors) => page.evaluate('Object.fromEntries(' + JSON.stringify(selectors) + '.map(key => { const el = document.querySelector(key), r = el.getBoundingClientRect(), css = getComputedStyle(el); return [key, { x: r.x, y: r.y, w: r.width, h: r.height, bg: css.backgroundColor, color: css.color, font: css.fontSize, radius: css.borderRadius, family: css.fontFamily }]; }))');
 const settle = page => page.evaluate("new Promise(resolve => setTimeout(resolve,300))");
@@ -44,13 +44,14 @@ try {
   assert.ok(bot); const thread = bot.threadId;
   await api("/api/config", "PUT", { language: "zh" });
   writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [bot.id]: { turns: [{ reply: "Island conversation fixture completed." }] } }));
-  desktop = await launchDesktop({ executable: require("electron"), args: [root], profile, log: join(evidence, "island-ui.log"), env: {
+  desktopOptions = { executable: require("electron"), args: [root], profile, log: join(evidence, "island-ui.log"), env: {
     AI_BOT_TEST_USER_DATA_DIR: profile, AI_BOT_DESKTOP_SERVER: "0", ELECTRON_START_URL: fixture.info.url, AI_BOT_PORT: new URL(fixture.info.url).port,
     AI_BOT_DATA_DIR: fixture.info.dataDir, HOME: home, USERPROFILE: home,
-  } });
+  } };
+  desktop = await launchDesktop(desktopOptions);
   main = await connectPage(desktop.port, url => url === fixture.info.url + "/");
   await until(() => main.evaluate("Boolean(document.querySelector('[data-island-toggle]'))"), 60_000, "workspace island toggle");
-  await until(() => main.evaluate("document.documentElement.lang.startsWith('zh')"));
+  await until(() => main.evaluate("document.documentElement?.lang.startsWith('zh')"));
   await main.evaluate("window.ogb.island.patch({enabled:true,pinned:true,reducedMotion:true})");
   shelf = await connectPage(desktop.port, url => url.includes("window=island") && !url.includes("island-chat"));
   await until(() => shelf.evaluate("document.documentElement?.lang.startsWith('zh')"));
@@ -73,7 +74,7 @@ try {
   }
   await click(shelf, zh["island.chat"]);
   chat = await connectPage(desktop.port, url => url.includes("window=island-chat"));
-  await until(() => chat.evaluate("document.documentElement.lang.startsWith('zh') && !!document.querySelector('[data-composer-row] textarea')"));
+  await until(() => chat.evaluate("document.documentElement?.lang.startsWith('zh') && !!document.querySelector('[data-composer-row] textarea')"));
   await settle(chat);
   report.geometry.chat = await geometry(chat, [".island-assistant-header", ".island-assistant-header h1", ".island-assistant-tabs", ".island-assistant-conversation", "[data-look=composer]", "textarea"]);
   await until(() => chat.evaluate("!!document.querySelector('.island-chat-welcome')"), 8000, "Workbench assistant welcome");
@@ -93,7 +94,7 @@ try {
   report.checks.push("legacy workspace language matches the island before a desktop choice exists");
   await main.evaluate("window.ogb.desktopLanguage.set('en')");
   await main.send("Page.reload");
-  await until(() => main.evaluate("document.documentElement.lang === 'en' && Boolean(document.querySelector('[data-island-toggle]'))"));
+  await until(() => main.evaluate("document.documentElement?.lang === 'en' && Boolean(document.querySelector('[data-island-toggle]'))"));
   await click(main, en["island.toggle"]);
   shelf = await connectPage(desktop.port, url => url.includes("window=island") && !url.includes("island-chat"));
   await until(() => shelf.evaluate("Boolean(document.querySelector('.island-summary'))"));
@@ -109,7 +110,7 @@ try {
   report.checks.push("separate mascot and hover hit targets, Escape collapse and pin");
   await main.evaluate("window.ogb.island.expand(true)");
   await until(() => shelf.evaluate("Boolean(document.querySelector('.island-notes textarea'))"));
-  await until(() => shelf.evaluate("document.documentElement.lang === 'en'"));
+  await until(() => shelf.evaluate("document.documentElement?.lang === 'en'"));
   await shelf.capture(join(evidence, "island-empty-en.png"));
   const original = join(directory, "Shelf fixture.txt"); writeFileSync(original, "Synthetic file, no user data.");
   await shelf.send("Input.dispatchDragEvent", { type: "dragEnter", x: 100, y: 100, data: { items: [], files: [original], dragOperationsMask: 1 } });
@@ -181,6 +182,7 @@ try {
   await main.evaluate("document.querySelector('[data-sidebar-account]').closest('button').click()");
   await until(() => main.evaluate("Boolean(document.querySelector('[data-menu-key=settings]'))"));
   await main.evaluate("document.querySelector('[data-menu-key=settings]').click()");
+  await click(main, en["settings.page.about"]);
   await until(() => main.evaluate(`document.body.textContent.includes(${JSON.stringify(en["feedback.entry"])})`));
   await click(main, en["sidebar.menu.feedback"]);
   await until(() => main.evaluate("Boolean(document.querySelector('[data-settings-dialog] textarea'))"));
@@ -192,11 +194,13 @@ try {
   assert.equal((await main.evaluate("window.ogb.feedback.list()")).length, 1);
   await main.capture(join(evidence, "feedback-preview-en.png")); report.checks.push("real feedback form preview, redaction, local history; no send");
   await main.evaluate("document.querySelector('[data-settings-dialog] button[aria-label=" + JSON.stringify(en["common.close"]) + "]').click()");
+  await click(main, en["settings.page.general"]);
   const languageSelector = 'select[aria-label=' + JSON.stringify(en["settings.language.aria"]) + ']';
   await main.evaluate("(() => { const select = document.querySelector(" + JSON.stringify(languageSelector) + "); select.value='zh'; select.dispatchEvent(new Event('change',{bubbles:true})); })()");
-  await until(() => main.evaluate("document.documentElement.lang.startsWith('zh')"));
-  await until(() => shelf.evaluate("document.documentElement.lang.startsWith('zh')"));
-  await until(() => chat.evaluate("document.documentElement.lang.startsWith('zh')"));
+  await until(() => main.evaluate("document.documentElement?.lang.startsWith('zh')"));
+  await until(() => shelf.evaluate("document.documentElement?.lang.startsWith('zh')"));
+  await until(() => chat.evaluate("document.documentElement?.lang.startsWith('zh')"));
+  await click(main, zh["settings.page.about"]);
   await click(main, zh["sidebar.menu.feedback"]);
   await until(() => main.evaluate("Boolean(document.querySelector('[data-settings-dialog]'))"));
   await click(main, payload.description);
@@ -221,6 +225,7 @@ try {
   report.checks.push("gear opens island display, hover, motion and fullscreen preferences");
   await shelf.send("Emulation.setEmulatedMedia", { features: [] });
   await shelf.evaluate("window.ogb.island.patch({pinned:false,hoverPreview:false})");
+  await until(() => shelf.evaluate("Boolean(document.querySelector('.island-header-actions button[aria-pressed=false]'))"), 5000, "renderer receives unpinned state");
   await shelf.evaluate("document.documentElement.dispatchEvent(new MouseEvent('mouseleave'))");
   await until(() => shelf.evaluate("Math.abs(document.querySelector('.desktop-island').getBoundingClientRect().width - 64) < 0.1"), 5000, "side dock collapses to 64");
   assert.equal(await shelf.evaluate("Math.round(document.querySelector('.desktop-island').getBoundingClientRect().height)"), 360);
@@ -230,6 +235,22 @@ try {
   await until(() => main.evaluate("document.querySelector('[data-island-toggle]').getAttribute('aria-pressed') === 'false'"));
   assert.equal((await main.evaluate("window.ogb.island.state()")).notes.length, 1);
   report.checks.push("animated side collapse and expansion, header close synchronizes the main switch and preserves the shelf");
+  chat.close(); shelf.close(); main.close();
+  chat = shelf = main = undefined;
+  await desktop.close();
+  desktop = await launchDesktop({ ...desktopOptions, log: join(evidence, "island-ui-restarted.log") });
+  main = await connectPage(desktop.port, url => url === fixture.info.url + "/");
+  await until(() => main.evaluate("Boolean(document.querySelector('[data-island-toggle]'))"), 60_000, "restarted workspace");
+  const restored = await main.evaluate("window.ogb.island.state()");
+  assert.equal(restored.files.length, 1); assert.equal(restored.notes.length, 1);
+  assert.equal(restored.notes[0].id, noteId); assert.equal(restored.notes[0].text, "Sticky note fixture edited");
+  assert.equal(restored.draft.text, "Unsent sticky draft");
+  assert.equal(restored.settings.dock, "left"); assert.equal(restored.settings.enabled, false);
+  await main.evaluate("window.ogb.island.patch({enabled:true,pinned:true})");
+  shelf = await connectPage(desktop.port, url => url.includes("window=island") && !url.includes("island-chat"));
+  await until(() => shelf.evaluate("document.querySelector('.island-notes textarea')?.value === 'Unsent sticky draft'"));
+  await shelf.capture(join(evidence, "island-restarted.png"));
+  report.checks.push("full Electron restart preserves file references, note identity, edited content, unsent draft and dock preferences");
   report.status = "passed";
 } catch (error) {
   report.status = "failed"; report.error = String(error);
