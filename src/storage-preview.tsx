@@ -38,7 +38,7 @@ const storage = state === "none" ? { storage: null } : { storage: report, now: {
   server: "5d0c6f2e-9c1a-4c57-8f0e-2b7a1d3e4f50" };
 
 const CONFIG = {
-  composio: { configured: false }, box: { configured: false }, vps: { configured: false, sshAlias: "" },
+  connectedApps: { configured: false }, box: { configured: false }, vps: { configured: false, sshAlias: "" },
   rooms: { turnTimeoutMinutes: 10 }, localVm: { mode: "shared", maxInstances: 1 },
   profile: { name: "Maya Shah", email: "maya@example.com" }, features: { savedSteps: false },
   onboarding: { completedAt: "2026-01-01", version: 1, reelSeen: true, hintsSeen: [] },

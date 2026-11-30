@@ -2,7 +2,7 @@ import { RETIRED_CONNECTED_APPS } from "../shared/retired-connected-apps.ts";
 import { readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
-import type { ConnectorScopes } from "../shared/connector-scopes.ts";
+import { dropRetiredAppSwitch, type ConnectorScopes } from "../shared/connector-scopes.ts";
 import type { ConnectorToolGrant } from "../shared/wire.ts";
 
 const RETIRED_APPS: readonly string[] = ["highlevel", ...RETIRED_CONNECTED_APPS, "twitter", "treg"];
@@ -15,11 +15,12 @@ const without = <T>(record: Record<string, T>, slugs: readonly string[]): Record
 /** Drops the retired apps from a bot's scopes and tool grants; true when the bot changed. A bot limited to them alone
  * stays limited, to no app, as before. */
 export function dropRetiredApps(bot: { connectorScopes?: ConnectorScopes; connectorTools?: Record<string, ConnectorToolGrant> }): boolean {
+  const switched = dropRetiredAppSwitch(bot);
   const scoped = bot.connectorScopes?.apps ? RETIRED_APPS.filter((slug) => Object.hasOwn(bot.connectorScopes!.apps, slug)) : [];
   const granted = bot.connectorTools && typeof bot.connectorTools === "object" ? RETIRED_APPS.filter((slug) => Object.hasOwn(bot.connectorTools!, slug)) : [];
   if (scoped.length) bot.connectorScopes = { ...bot.connectorScopes!, apps: without(bot.connectorScopes!.apps, scoped) };
   if (granted.length) bot.connectorTools = without(bot.connectorTools!, granted);
-  return scoped.length > 0 || granted.length > 0;
+  return switched || scoped.length > 0 || granted.length > 0;
 }
 
 /** Removes the retired apps' saved connections from the data folder; the names it removed. */

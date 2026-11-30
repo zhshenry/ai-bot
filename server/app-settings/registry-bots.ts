@@ -48,7 +48,6 @@ const OTHER = {
   helperModel: { label: "helper model", value: z.boolean(), shown: onOff, was: (one: BotRecord) => on(one.helperModel) },
   browser: { label: "built-in browser", value: z.boolean(), shown: onOff, was: (one: BotRecord) => on(one.browser) },
   recordBrowserSteps: { label: "saving browser steps", value: z.boolean(), shown: onOff, was: (one: BotRecord) => set(one.recordBrowserSteps) },
-  composio: { label: "connected apps", value: z.boolean(), shown: onOff, was: (one: BotRecord) => on(one.composio) },
   parkDirectMessages: { label: "holding direct messages behind delegated work", value: z.boolean(), shown: onOff, was: (one: BotRecord) => set(one.parkDirectMessages) },
   cacheKeepWarm: { label: "keeping its cache warm", value: z.boolean().nullable(), shown: onOff, was: (one: BotRecord) => one.cacheKeepWarm ?? null },
   autoStartVps: { label: "starting its own server", value: z.boolean(), shown: onOff, was: (one: BotRecord) => set(one.autoStartVps) },
@@ -274,7 +273,7 @@ export function botEntries(deps: Pick<RegistryDeps, "bots" | "engines" | "patchB
     }),
     perBot({
       id: "bots.settings", label: "Other bot settings", help: `More of one or more bots' own settings: ${Object.values(OTHER).map((field) => field.label).join(", ")}.`, where: "bot-settings",
-      synonyms: ["voice", "voice notes", "memory", "notifications", "browser", "instructions", "soul", "title", "description", "reply style", "computer", "desktop", "composio", "x research", "keep warm"],
+      synonyms: ["voice", "voice notes", "memory", "notifications", "browser", "instructions", "soul", "title", "description", "reply style", "computer", "desktop", "app permissions", "x research", "keep warm"],
       value: forBot(Object.fromEntries(Object.entries(OTHER).map(([field, spec]) => [field, spec.value.optional()])) as { [F in OtherField]: z.ZodOptional<(typeof OTHER)[F]["value"]> })
         .refine((value) => Object.keys(value).some((field) => field !== "botId" && field !== "botIds"), "name at least one setting besides botId or botIds"),
       allowed: `{${BOT_TARGET}, ...one or more of ${(Object.keys(OTHER) as OtherField[]).join(", ")}}`,

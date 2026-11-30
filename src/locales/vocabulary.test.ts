@@ -139,7 +139,9 @@ describe("one name per thing", () => {
       const path = join(dir, name);
       return statSync(path).isDirectory() ? pages(path) : /\.mdx?$/.test(name) ? [path] : [];
     });
-    const offending = pages(join(ROOT, "apps/docs/content")).flatMap((path) =>
+    const publicPages = [join(ROOT, "README.md"), join(ROOT, "docs/README.md"), ...pages(join(ROOT, "docs/operations"))];
+    expect(publicPages).toContain(join(ROOT, "docs/operations/release.md"));
+    const offending = publicPages.flatMap((path) =>
       readFileSync(path, "utf8").split("\n").flatMap((text, index) => cloudNames
         .filter(([, pattern]) => pattern.test(text))
         .map(([word, , use]) => `${relative(ROOT, path).split("\\").join("/")}:${index + 1}: "${word}" (say ${use})`)));

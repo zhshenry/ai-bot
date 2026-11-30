@@ -321,7 +321,6 @@ export interface Bot extends DefaultBotFields, Pick<WireBot, "mascotFaceColor" |
   chiefOfStaff?: boolean;
   managedSections?: string[];
   createdBy?: string; reportsTo?: string;
-  composio?: boolean;
   connectorTools?: Record<string, ConnectorToolGrant>;
   connectorScopes?: { apps: Record<string, "read" | "write"> }; phoneApps?: import("../../shared/retired-device-types").LegacyPhoneApps;
   outbound?: { policy: "ask" | "allow" };
@@ -445,7 +444,7 @@ export interface InstanceInfo extends InstanceEndpointInfo {
   capabilities?: {
     computerMcp?: boolean;
     agentsMcp?: boolean;
-    /** the engine can mount the native Email tools (a connected app without Composio), the paired phone's app tools and the Data tools */
+    /** the engine can mount the native Email and Data tools */
     emailMcp?: boolean; dataMcp?: boolean;
     browserMcp?: boolean;
     images?: boolean;

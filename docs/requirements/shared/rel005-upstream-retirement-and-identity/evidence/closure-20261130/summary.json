@@ -395,5 +395,13 @@
     "scope": "DOM and static component regression, synthetic model metadata; no real provider reasoning or installed-app claim",
     "rootSourceApplied": true,
     "userIndexPreserved": true
+  },
+  "composioRetirement": {
+    "record": "../../composio-retirement-20261130.md",
+    "evidence": "composio-retirement.json",
+    "implemented": true,
+    "newFailures": 0,
+    "remainingBaselineFailures": 31,
+    "releaseGateCompleted": false
   }
 }

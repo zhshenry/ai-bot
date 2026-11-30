@@ -66,11 +66,12 @@ describe("ConnectorCard authorize refusal", () => {
     expect(fixture.openExternal).not.toHaveBeenCalled();
   });
 
-  it("keeps a Composio app's 409 as the card's error", async () => {
+  it("offers no sign-in action or request for a historical app card", () => {
     render({ source: "composio" });
-    press("Connect securely");
-    await vi.waitFor(() => expect(host.querySelector('[role="alert"]')?.textContent).toBe(SENTENCE));
-    expect(host.querySelector('[role="status"]')).toBeNull();
+    expect(host.textContent).toContain("Unavailable");
+    expect(host.querySelector("button")).toBeNull();
+    expect(fixture.api).not.toHaveBeenCalled();
+    expect(fixture.openExternal).not.toHaveBeenCalled();
     expect(links()).toEqual([]);
   });
 });

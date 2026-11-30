@@ -26,7 +26,6 @@ export interface EmailBot {
   id: string;
   name: string;
   color?: string;
-  composio?: boolean;
   connectorTools?: Record<string, ConnectorToolGrant>;
   connectorScopes?: ConnectorScopes;
   toolsOff?: readonly string[];
@@ -49,8 +48,7 @@ export interface EmailHostDeps {
 }
 
 /** Whether this bot gets the Email tools at all: off with connected apps off, or with a scope or grant record that leaves it out. */
-export function emailAllowedFor(bot: Pick<EmailBot, "composio" | "connectorScopes" | "connectorTools">): boolean {
-  if (bot.composio === false) return false;
+export function emailAllowedFor(bot: Pick<EmailBot, "connectorScopes" | "connectorTools">): boolean {
   if (bot.connectorScopes && !Object.hasOwn(bot.connectorScopes.apps, EMAIL_SLUG)) return false;
   if (bot.connectorTools !== undefined && !Object.hasOwn(bot.connectorTools, EMAIL_SLUG)) return false;
   return true;

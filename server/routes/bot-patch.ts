@@ -260,8 +260,7 @@ export function createBotPatchRoutes(deps: BotPatchRouteDeps): RouteHandler {
         patch.outbound = policy;
       }
       if (body.composio !== undefined) {
-        if (typeof body.composio !== "boolean") return json(res, 400, { error: "composio must be true or false" });
-        patch.composio = body.composio;
+        return json(res, 410, { error: "The connected-app service has been removed. Use per-app permissions instead.", code: "app_retired" });
       }
       // An admin decision, so not on the client-writable profile surface.
       if (body.voiceNotes !== undefined) {

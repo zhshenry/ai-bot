@@ -51,7 +51,7 @@ describe("AI Bot's adapted template library", () => {
     for (const agent of pkg.agents) {
       expect(agent.soul).toContain("持续主聊天");
       expect(agent.soul).toContain("coordinate_bots");
-      expect(agent.soul).not.toMatch(/AI Bot|MausBot|Binit|黄志鹏|localhost:8765|\/Users\/|~\/|oc_[a-f0-9]{24,}|start_thread|close_thread/);
+      expect(agent.soul).not.toMatch(/MausBot|Binit|黄志鹏|localhost:8765|\/Users\/|~\/|oc_[a-f0-9]{24,}|start_thread|close_thread/);
       expect(agent.seed).toBeUndefined();
       expect(agent.connections).toBeUndefined();
       expect(agent.approval).toBeUndefined();

@@ -74,7 +74,6 @@ function makeDerived(overrides: Partial<ReturnType<typeof useBotSettingsDerived>
     canCoordinate: false,
     canUseConnectedApps: true,
     connectedAppsConfigured: true,
-    connectedAppsEnabled: true,
     canUseBrowser: false,
     desktopBrowser: false,
     browserBlockedOnWindows: false,

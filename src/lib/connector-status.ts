@@ -34,14 +34,6 @@ export function accountToReconnect(state: ConnectorStatus | undefined): Connecto
   return hasActiveConnection(state) ? undefined : state?.accounts?.find(needsReconnect);
 }
 
-export function requiresAccountAlias(message: string) {
-  return /account alias.*existing connection.*not replaced/i.test(message);
-}
-
-export function accountAliasTaken(message: string) {
-  return /account alias .* is already in use/i.test(message);
-}
-
 export function connectorActionLabel(
   phase: ConnectorInventoryPhase,
   state: { busy: boolean; included: boolean; canContinue: boolean; pending?: boolean; reconnect?: boolean; hasAccounts: boolean; failed: boolean },

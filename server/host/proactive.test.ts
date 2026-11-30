@@ -86,7 +86,7 @@ describe("the watch's checks", () => {
     s.store.patchBot(s.chief.id, { connectorScopes: { apps: { googlecalendar: "read" } } });
     await s.proactive.checks.check(watch, { manual: true });
     expect(s.reads.some((slug) => slug.startsWith("GMAIL_"))).toBe(false);
-    s.store.patchBot(s.chief.id, { composio: false, connectorScopes: undefined });
+    s.store.patchBot(s.chief.id, {  connectorScopes: { apps: {} } });
     s.reads.length = 0;
     await s.proactive.checks.check(watch, { manual: true });
     expect(s.reads).toEqual([]);

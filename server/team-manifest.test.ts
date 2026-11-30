@@ -190,7 +190,7 @@ describe("team manifests", () => {
             autoApprove: true,
             alwaysAllow: ["Bash"],
             chiefOfStaff: true,
-            composio: true,
+
             computer: "local",
             cloudBackend: "vps",
             cwd: "/",

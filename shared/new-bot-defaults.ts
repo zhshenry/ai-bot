@@ -7,8 +7,9 @@ export type BotDefaultsProfile = Partial<Pick<WireBot,
   "name" | "title" | "description" | "soul" | "notifications" | "avatarUrl" | "avatarCrop" |
   "mascotBody" | "mascotFaceColor" | "mascotBodyColor" | "mascotMaterial" | "color" | "voice" | "speakReplies" | "section" | "modelSelection" |
   "cloudBackend" | "autoStartVps" | "approvalMode" | "alwaysAllow" | "chiefOfStaff" |
-  "managedSections" | "composio" | "browser" | "voiceNotes"
+  "managedSections" | "browser" | "voiceNotes"
 >> & {
+  connectorScopes?: WireBot["connectorScopes"] | null;
   mascotExpression?: string | null;
   computer?: WireBot["computer"] | null;
   cwd?: string | null;

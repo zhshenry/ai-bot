@@ -165,6 +165,8 @@ export interface SendTurnInput {
   recoveryText?: string;
   /** Prior turns for transcript-replay providers (API-backed drivers). */
   transcript?: Array<{ role: "user" | "assistant"; text: string }>;
+  /** Admitted images referenced by transcript, used only when rebuilding native context. Excludes images in this turn. */
+  transcriptImages?: TurnImageInput[];
   /** Bot persona (name/title/description) as a system prompt. */
   system?: string;
   /** `system` without its volatile sections (systemVolatile). A per-thread CLI process keys on this half; request-per-turn drivers

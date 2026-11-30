@@ -20,7 +20,7 @@ class FixtureEventSource {
 /** What the server says about each setting. */
 const settingsOf = (savedSteps: boolean) => ({
   xai: { configured: false }, anthropic: { configured: true, everyClaudeBot: true }, openai: { configured: false },
-  composio: { configured: false, mode: "hosted" }, box: { configured: false }, vps: { configured: false, sshAlias: "" },
+  connectedApps: { configured: false, mode: "hosted" }, box: { configured: false }, vps: { configured: false, sshAlias: "" },
   rooms: { turnTimeoutMinutes: 10 }, mcp: { callTimeoutMinutes: 5 }, threads: { maxConcurrentPerBot: 3 },
   localVm: { mode: "shared", maxInstances: 1, idleTimeoutMinutes: 30, preserveInstalledApps: false },
   profile: { name: "Ada", email: "ada@example.com", aboutMe: "" }, language: "", everyBotRules: "",

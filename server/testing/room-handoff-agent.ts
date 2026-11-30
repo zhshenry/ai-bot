@@ -24,7 +24,7 @@ const REPLAYED_HISTORY_END = "[Now reply to the user's latest message:]";
 
 /** A turn's own text: replayed history and recalled passages can quote other conversations. */
 export function ownTurnText(prompt: unknown): string {
-  const content = (prompt as any)?.message?.content;
+  const content = (prompt as any)?.message?.content ?? (prompt as any)?.content;
   const text = typeof content === "string" ? content
     : Array.isArray(content) ? content.map((block: any) => typeof block === "string" ? block : block?.text ?? "").join("\n") : "";
   const replayed = text.lastIndexOf(REPLAYED_HISTORY_END);

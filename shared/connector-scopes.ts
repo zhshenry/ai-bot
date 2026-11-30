@@ -15,10 +15,19 @@ interface ScopedCall {
 export type ConnectorScope = "read" | "write";
 
 export interface ConnectorScopes {
-  /** toolkit slug (lower case, Composio's) → what this bot may do with it */
+  /** Lowercase app identifier → what this bot may do with it. */
   apps: Record<string, ConnectorScope>;
   /** toolkit slug → the connected-account ids this bot may use in that app. An app with no entry: every account. */
   accounts?: Record<string, string[]>;
+}
+
+/** Security: removing a saved master denial must not grant access to any app. */
+export function dropRetiredAppSwitch(bot: { connectorScopes?: ConnectorScopes }): boolean {
+  const saved = bot as typeof bot & { composio?: unknown };
+  if (!Object.hasOwn(saved, "composio")) return false;
+  if (saved.composio === false) bot.connectorScopes = { apps: {} };
+  delete saved.composio;
+  return true;
 }
 
 const TOOLKIT_SLUG = /^(?!__proto__$)[a-z0-9_][a-z0-9_-]{0,63}$/;

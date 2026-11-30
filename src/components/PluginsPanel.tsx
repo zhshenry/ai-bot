@@ -23,7 +23,7 @@ import type { ConnectorSetup } from "@/lib/app-catalog-cache";
 export { ServiceIcon, type ToolkitCard } from "./ServiceIcon";
 export { preloadConnectedApps, type ConnectorInventory } from "@/lib/connected-apps";
 export type { CatalogPagination, ConnectorSetup } from "@/lib/app-catalog-cache";
-export { USED_BY_AVATAR_SIZE } from "./AppTile";
+export const USED_BY_AVATAR_SIZE = 16;
 
 const NO_SERVICES: Record<string, ConnectorStatus> = {};
 
@@ -37,7 +37,7 @@ export function disconnectAccountConfirmation(
 
 export function botsWithLimitedServiceTools(bots: Bot[], instances: InstanceInfo[], slug: string): Bot[] {
   return bots.filter((bot) => {
-    if (bot.hidden || bot.composio === false) return false;
+    if (bot.hidden || (bot.connectorScopes && !Object.hasOwn(bot.connectorScopes.apps, slug))) return false;
     if (!instances.find((instance) => instance.instanceId === bot.modelSelection.instanceId)
       ?.capabilities?.emailMcp) return false;
     const record: unknown = bot.connectorTools;

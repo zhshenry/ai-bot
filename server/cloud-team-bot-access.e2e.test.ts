@@ -182,7 +182,7 @@ describe("a team bot shared with a level per person", () => {
     for (const [method, path, body] of [
       ["PATCH", `/api/bots/${payroll.id}`, { soul: "Be brief." }],
       ["PATCH", `/api/bots/${payroll.id}`, { color: "teal" }],
-      ["PATCH", `/api/bots/${payroll.id}`, { composio: true }],
+      ["PATCH", `/api/bots/${payroll.id}`, {  }],
       ["PATCH", `/api/bots/${payroll.id}/profile`, { soul: "Be brief." }],
       ["PUT", `/api/bots/${payroll.id}/access`, { everyone: "chat", people: {} }],
       ["PATCH", `/api/routines/${adaRoutine}`, { enabled: false }],
@@ -195,7 +195,7 @@ describe("a team bot shared with a level per person", () => {
   });
 
   it("lets Dan, who can edit, change its instructions, apps and sharing, and nothing an admin keeps", async () => {
-    const changed = await as("dan", "PATCH", `/api/bots/${payroll.id}`, { soul: "Answer pay questions briefly.", composio: false, mcpServers: [] });
+    const changed = await as("dan", "PATCH", `/api/bots/${payroll.id}`, { soul: "Answer pay questions briefly.", connectorScopes: { apps: {} }, mcpServers: [] });
     expect(changed.status, JSON.stringify(changed.body)).toBe(200);
     expect(changed.body.bot).toMatchObject({ soul: "Answer pay questions briefly.", yourAccess: "edit" });
     const profile = await as("dan", "PATCH", `/api/bots/${payroll.id}/profile`, { description: "Pay questions" });

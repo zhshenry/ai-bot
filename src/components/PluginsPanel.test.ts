@@ -2,13 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { botsWithLimitedServiceTools, connectorSetupNotice, disconnectAccountConfirmation } from "./PluginsPanel";
 import { mergeCompleteConnectorStatus, mergeCurrentConnectorStatus, onlyLatestConnectorResponses } from "@/lib/connector-status-merge";
-import { accountToReconnect, connectedInventoryCopy, connectorActionLabel, hasActiveConnection, requiresAccountAlias, type ConnectorStatus } from "@/lib/connector-status";
-import { managedConnectorUnavailableReason } from "../../shared/connector-availability";
+import { accountToReconnect, connectedInventoryCopy, connectorActionLabel, hasActiveConnection, type ConnectorStatus } from "@/lib/connector-status";
 import type { Bot, InstanceInfo } from "@/state/store";
 
 // Narrow fixtures: the helper reads four fields, so the casts keep the test about the rule.
-const engine = (instanceId: string, composioMcp: boolean) =>
-  ({ instanceId, capabilities: { composioMcp } }) as unknown as InstanceInfo;
+const engine = (instanceId: string, emailMcp: boolean) =>
+  ({ instanceId, capabilities: { emailMcp } }) as unknown as InstanceInfo;
 const bot = (id: string, fields: Partial<Bot> = {}) =>
   ({ id, name: id, modelSelection: { instanceId: "claude" }, ...fields }) as unknown as Bot;
 
@@ -43,7 +42,7 @@ describe("bots whose connected-app tools are limited by grants", () => {
     const grant = { connectorTools: { gmail: { tools: ["GMAIL_SEND_EMAIL"] } } } as Partial<Bot>;
     const bots = [
       bot("hidden", { hidden: true, ...grant }),
-      bot("off", { composio: false, ...grant }),
+      bot("off", { connectorScopes: { apps: {} }, ...grant }),
       bot("grok", { ...grant, modelSelection: { instanceId: "grok" } as Bot["modelSelection"] }),
     ];
     expect(botsWithLimitedServiceTools(bots, instances, "gmail")).toEqual([]);
@@ -62,10 +61,6 @@ describe("connected-app status races", () => {
         hasAccounts, failed: false,
       })).toBe("Continue");
     }
-  });
-  it("does not render a dead Twitter connect action for managed installs", () => {
-    expect(managedConnectorUnavailableReason("managed", "twitter")).toMatch(/self-hosted/i);
-    expect(managedConnectorUnavailableReason("self-hosted", "twitter")).toBeNull();
   });
   it("does not let an older not_connected response erase a newer OAuth attempt", async () => {
     const generations = new Map([["gmail", 0]]);
@@ -181,11 +176,6 @@ describe("connected-app status races", () => {
     expect(disconnectAccountConfirmation("GitHub", { id: "ca_personal" })).toContain(
       "Disconnect “ca_personal” from GitHub? Only this GitHub account will be revoked.",
     );
-  });
-
-  it("recognizes the existing-account alias guard and ignores unrelated errors", () => {
-    expect(requiresAccountAlias("Add an account alias so the existing connection is not replaced")).toBe(true);
-    expect(requiresAccountAlias("Authorization expired")).toBe(false);
   });
 
   it("counts only an ACTIVE account as connected and offers to sign the newest dead one in again", () => {

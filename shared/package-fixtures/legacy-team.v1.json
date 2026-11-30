@@ -1,5 +1,5 @@
 {
-  "format": "openmaus.package",
+  "format": "aibot.package",
   "version": 1,
   "package": {
     "id": "signal-desk",

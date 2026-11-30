@@ -225,7 +225,7 @@ describe("a team bot is its maker's until they share it", () => {
 
   it("a User changes their own bot as someone who can edit it, and never what an admin alone sets", async () => {
     const own = await made("rui", { name: "Editable" });
-    const changed = await as("rui", "PATCH", `/api/bots/${own.id}`, { name: "Quotes desk", title: "Quotes", soul: "Quote list prices only.\n", composio: false });
+    const changed = await as("rui", "PATCH", `/api/bots/${own.id}`, { name: "Quotes desk", title: "Quotes", soul: "Quote list prices only.\n", connectorScopes: { apps: {} } });
     expect(changed.status, JSON.stringify(changed.body)).toBe(200);
     expect(changed.body.bot).toMatchObject({ name: "Quotes desk", soul: "Quote list prices only.\n" });
     for (const [field, value] of Object.entries({

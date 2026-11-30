@@ -138,7 +138,7 @@ describe("package v2 reader", () => {
     input.package.somethingNew = true;
     Object.assign(input.package.agents[0], {
       modelSelection: { instanceId: "private", model: "x" }, visibility: "admins", approvalMode: "full",
-      alwaysAllow: ["Bash"], composio: true, connectorTools: { gmail: { tools: "*" } }, computer: "local", cwd: "/private",
+      alwaysAllow: ["Bash"],  connectorTools: { gmail: { tools: "*" } }, computer: "local", cwd: "/private",
     });
     input.package.connections[0].mcp.headers = { Authorization: "Bearer value-that-must-not-travel" };
     const parsed = parsePackageDocument(input);

@@ -18,7 +18,7 @@ export interface ConnectionPromptSources {
   programs?(): readonly string[];
 }
 
-export type ConnectionPromptBot = { mcpServers?: string[]; composio?: boolean; connectorTools?: Record<string, ConnectorToolGrant> };
+export type ConnectionPromptBot = { mcpServers?: string[]; connectorTools?: Record<string, ConnectorToolGrant> };
 
 /** The connected app a server stands for, when this turn could use that app instead: the same rule the turn's MCP servers
  * are swapped by (team-connections-host.ts `mcpServerApps`). */

@@ -120,10 +120,10 @@ describe("what a row records", () => {
   });
 
   it("compares only the fields a request named", () => {
-    const before = botAuditSnapshot({ approvalMode: "ask", composio: true });
-    const after = botAuditSnapshot({ approvalMode: "auto", composio: false });
-    expect(botChangeRows({ id: "b" }, before, after, ["composio"]).map((row) => row.changed)).toEqual([["composio"]]);
-    expect(botChangeRows({ id: "b" }, before, after).map((row) => row.changed)).toEqual([["approvalMode", "composio"]]);
+    const before = botAuditSnapshot({ approvalMode: "ask" });
+    const after = botAuditSnapshot({ approvalMode: "auto", connectorScopes: { apps: {} } });
+    expect(botChangeRows({ id: "b" }, before, after, ["connectorScopes"]).map((row) => row.changed)).toEqual([["connectorScopes"]]);
+    expect(botChangeRows({ id: "b" }, before, after).map((row) => row.changed)).toEqual([["approvalMode", "connectorScopes"]]);
   });
 
   it("follows a bot's helper-model switch: putting a bot back on the helper decides where its text may go", () => {

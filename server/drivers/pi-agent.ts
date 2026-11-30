@@ -183,7 +183,10 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
           try { messages = JSON.parse(readFileSync(file, "utf8")) as AgentMessage[]; }
           catch { if (turn.resumeCursor) emit({ ...base(), type: "runtime.notice", message: "Pi 会话文件不可用，正在从已保存的聊天记录恢复上下文。" }); }
         }
-        if (!messages.length) messages = (turn.transcript ?? []).map((entry): AgentMessage => entry.role === "user"
+        // Pi Agent Core 1.6 replays persisted system/tool declarations; the harness owns their current values.
+        messages = messages.filter(message => message.role !== "system");
+        const rebuilding = messages.length === 0;
+        if (rebuilding) messages = (turn.transcript ?? []).map((entry): AgentMessage => entry.role === "user"
           ? { role: "user", content: entry.text, timestamp: Date.now() }
           : { role: "assistant", content: [{ type: "text", text: entry.text }], api: config.protocol, provider: input.instanceId, model: model.id, usage: emptyUsage(), stopReason: "stop", timestamp: Date.now() });
         let calls = 0;
@@ -216,7 +219,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
           }
         });
         emit({ ...base(), type: "session.started", sessionId: turn.ephemeral ? null : session, model: model.id });
-        const content = chatUserContent(turn);
+        const content = chatUserContent({ ...turn, images: rebuilding ? [...turn.transcriptImages ?? [], ...turn.images ?? []] : turn.images });
         if (typeof content !== "string") { assertImageTransport(config.url);retainImages(content); }
         try { await agent.prompt({ role: "user", content: typeof content === "string" ? content : imageParts(content), timestamp: Date.now() }); }
         finally {

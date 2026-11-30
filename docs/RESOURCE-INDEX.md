@@ -26,7 +26,6 @@
 | CI job selection | [ci.md](ci.md) |
 | Terminal setup | [cli-onboarding.md](cli-onboarding.md) |
 | AI Bot Cloud: the home machine | [cloud-pro.md](cloud-pro.md) |
-| Connect apps through Composio | [composio.md](composio.md) |
 | Computer use & browser use in AI Bot | [computer-use-integration.md](computer-use-integration.md) |
 | Cursor Agent CLI | [cursor.md](cursor.md) |
 | Bring your own engine | [custom-engines.md](custom-engines.md) |

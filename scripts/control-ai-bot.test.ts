@@ -26,6 +26,12 @@ describe("a fixture driven from a real browser", () => {
 });
 
 describe("the fixture's fake engine knobs", () => {
+  it("keeps Pi traces inside its own temporary home even when the parent names another path", () => {
+    const env = childEnv({ AI_BOT_TEST_PI_TRACE: "/private/turn.json", AI_BOT_TEST_PI_PROMPTS: "/private/prompts.jsonl" });
+    expect(env.AI_BOT_TEST_PI_TRACE).toBe(join(tmpdir(), "aibot-fixture-env", "pi-turn.json"));
+    expect(env.AI_BOT_TEST_PI_PROMPTS).toBe(join(tmpdir(), "aibot-fixture-env", "pi-prompts.jsonl"));
+  });
+
   it("lets the Claude fake's knobs and the Codex fake's background-call knobs cross, and nothing else", () => {
     const env = childEnv({
       FAKE_CLAUDE_TEXT_ROUTES: "/tmp/routes.json", FAKE_CODEX_TEXT_ROUTES: "/tmp/codex-routes.json", FAKE_CODEX_TEXT_LOG: "/tmp/codex.jsonl",

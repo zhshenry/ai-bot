@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { createPiAgentRuntime, PiAgentDriver } from "./pi-agent.ts";
 import { recordEvents } from "../testing/events.ts";
 import type { DriverCreateInput, ProviderInstance, RuntimeEvent, SendTurnInput } from "../contracts.ts";
 import type { PiAgentConfig } from "./pi-agent.ts";
-import { instanceConfigs } from "../config.ts";
+import { DATA_DIR, instanceConfigs } from "../config.ts";
 
 const fx = vi.hoisted(() => ({ execute: vi.fn(), close: vi.fn(), mount: vi.fn(), view: vi.fn() }));
 vi.mock("./chat-mcp-tools.ts", async (original) => ({ ...await original<typeof import("./chat-mcp-tools.ts")>(), mountChatTools: fx.mount }));
@@ -106,6 +108,51 @@ describe("in-process Pi Agent runtime", () => {
     expect(JSON.stringify(requests[1].messages)).toContain("Fixture hello");
     await run(fixture(), { threadId, botId: "another-bot", text: "Private turn", resumeCursor: session.sessionId });
     expect(JSON.stringify(requests[2].messages)).not.toContain("Remember fixture fact: moon");
+  });
+
+  it.each(["reset", "missing"] as const)("restores admitted transcript images after a %s without duplicating warm images", async (mode) => {
+    const pixels = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+    mkdirSync(DATA_DIR, { recursive: true });
+    const path = join(DATA_DIR, `history-${crypto.randomUUID()}.png`);
+    writeFileSync(path, pixels);
+    const image = { path, mime: "image/png" as const, bytes: pixels.length };
+    const threadId = crypto.randomUUID(), botId = crypto.randomUUID();
+    const first = await run(fixture(), { threadId, botId, text: "Remember this screenshot.", images: [image] });
+    const cursor = first.events.find((event) => event.type === "session.started") as Extract<RuntimeEvent, { type: "session.started" }>;
+    const transcript = [{ role: "user" as const, text: "Remember this screenshot." }];
+    const next = { threadId, botId, resumeCursor: cursor.sessionId, transcript, transcriptImages: [image], text: "Describe the screenshot." };
+    expect((await run(fixture(), next)).completed).toMatchObject({ ok: true });
+    const uri = `data:image/png;base64,${pixels.toString("base64")}`;
+    expect(JSON.stringify(requests.at(-1)?.messages).split(uri)).toHaveLength(2);
+    if (mode === "missing") rmSync(join(DATA_DIR, "pi-agent-sessions", `${cursor.sessionId}.json`));
+    expect((await run(fixture(), { ...next, sessionReset: mode === "reset" })).completed).toMatchObject({ ok: true });
+    const rebuilt = JSON.stringify(requests.at(-1)?.messages);
+    expect(rebuilt).toContain("Remember this screenshot.");
+    expect(rebuilt).toContain("Describe the screenshot.");
+    expect(rebuilt.split(uri)).toHaveLength(2);
+    expect((await run(fixture(), { ...next, sessionReset: true, transcript: [], transcriptImages: [], text: "A fresh chat." })).completed).toMatchObject({ ok: true });
+    const fresh = JSON.stringify(requests.at(-1)?.messages);
+    expect(fresh).not.toContain(uri);
+    expect(fresh).not.toContain("Remember this screenshot.");
+  });
+
+  it("uses current instructions and tool grants when resuming while retaining the conversation", async () => {
+    const cli = { list: () => [{ id: "claude", name: "Claude" }], run: vi.fn() };
+    const instance = fixture({ cliApps: cli });
+    const threadId = crypto.randomUUID();
+    const first = await run(instance, { threadId, text: "Keep this conversation fact.", system: "Outdated fixture instructions.", approvalMode: "full" });
+    const session = first.events.find((event) => event.type === "session.started") as Extract<RuntimeEvent, { type: "session.started" }>;
+    expect(JSON.stringify(requests[0].tools)).toContain('"name":"run_cli"');
+    const second = await run(instance, { threadId, resumeCursor: session.sessionId, text: "Continue with the new rules.",
+      system: "Current fixture instructions.", approvalMode: "ask", toolScope: { deny: ["native:run_cli"] } });
+    expect(second.completed).toMatchObject({ ok: true });
+    const messages = JSON.stringify(requests[1].messages);
+    expect(messages).toContain("Current fixture instructions.");
+    expect(messages).not.toContain("Outdated fixture instructions.");
+    expect(messages).toContain("Keep this conversation fact.");
+    expect(messages).toContain("Continue with the new rules.");
+    expect(JSON.stringify(requests[1].tools)).not.toContain('"name":"run_cli"');
+    expect(cli.run).not.toHaveBeenCalled();
   });
 
   it("does not replay the old context after an explicit context reset", async () => {

@@ -610,7 +610,6 @@ export function AccessSection({
     patch,
     canUseConnectedApps,
     connectedAppsConfigured,
-    connectedAppsEnabled,
     connectorGrantState,
     canUseBrowser,
     desktopBrowser,
@@ -625,7 +624,6 @@ export function AccessSection({
   const worksOn = placeViewFor(placeFacts({
     bot, place: bot.computer ?? "auto", seat: placeSeat, config: state.config, instances: state.instances,
   }));
-  // The same list the Vault tab shows: Composio's connected accounts plus the native Email connection.
   const apps = useBotApps(bot);
   const inventoryReady = apps.phase === "ready";
   const connectedSlugs = apps.connectedSlugs;
@@ -659,56 +657,25 @@ export function AccessSection({
       {shows("folder") && <WorkingFolder bot={bot} />}
 
       {shows("apps") && <div className="rounded-xl bg-card p-4">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <div className="text-[15px] font-medium text-ink">{t("botAccess.apps.title")}</div>
-            <div className="mt-0.5 text-[13px] text-ink-secondary">
-              {!connectedAppsConfigured
-                ? t("botAccess.apps.connectInSettings")
-                : !canUseConnectedApps
-                  ? t("botAccess.apps.modelUnsupported")
-                  : connectedAppsEnabled
-                    ? connectorGrantState === "partial"
-                      ? t("botAccess.apps.partial")
-                      : connectorGrantState === "none"
-                        ? t("botAccess.apps.none")
-                        : t("botAccess.apps.enabled")
-                    : t("botAccess.apps.disabled")}
-            </div>
-            <ProposalStatus bot={bot} kind="owner" />
-          </div>
-          <Switch
-            checked={connectedAppsEnabled}
-            aria-label={t("botAccess.apps.allow")}
-            disabled={
-              !connectedAppsEnabled && (!connectedAppsConfigured || !canUseConnectedApps)
-            }
-            onClick={() => patch({ composio: !connectedAppsEnabled })}
-            title={
-              !connectedAppsEnabled && !connectedAppsConfigured
-                ? t("botAccess.apps.connectFirst")
-                : !connectedAppsEnabled && !canUseConnectedApps
-                  ? t("botAccess.apps.modelUnsupportedShort")
-                  : undefined
-            }
-            className="disabled:cursor-not-allowed"
-          />
+        <div className="text-[15px] font-medium text-ink">{t("botAccess.apps.title")}</div>
+        <div className="mt-0.5 text-[13px] text-ink-secondary">
+          {!canUseConnectedApps ? t("botAccess.apps.modelUnsupported")
+            : !connectedAppsConfigured ? t("botAccess.apps.connectInSettings")
+              : connectorGrantState === "off" || connectorGrantState === "none" ? t("botAccess.apps.none")
+                : connectorGrantState === "partial" ? t("botAccess.apps.partial") : t("botAccess.apps.enabled")}
         </div>
-        {connectedAppsEnabled && inventoryReady && (
-          <>
-            {!draft && <ConnectorScopesControl connectedSlugs={connectedSlugs} labels={appLabels} accounts={appAccounts} scopes={bot.connectorScopes} onChange={(connectorScopes) => patch({ connectorScopes })} />}
-            <ConnectorToolsGrants bot={bot} patch={patch} slugs={connectedSlugs} />
-          </>
-        )}
-        {connectedAppsEnabled && connectedAppsConfigured && (
-          <button
-            type="button"
-            onClick={() => connectAppFromBot(dispatch, bot.id)}
-            className="mt-3 flex items-center gap-1.5 rounded-lg bg-control px-3 py-2 text-[13px] text-ink hover:bg-raised-hover"
-          >
-            <Plus size={14} /> {t("botAccess.connectApp")}
-          </button>
-        )}
+        <ProposalStatus bot={bot} kind="owner" />
+        {inventoryReady && canUseConnectedApps && <>
+          {!draft && <ConnectorScopesControl connectedSlugs={connectedSlugs} labels={appLabels} accounts={appAccounts} scopes={bot.connectorScopes} onChange={(connectorScopes) => patch({ connectorScopes })} />}
+          <ConnectorToolsGrants bot={bot} patch={patch} slugs={connectedSlugs} />
+        </>}
+        <button
+          type="button"
+          onClick={() => connectAppFromBot(dispatch, bot.id)}
+          className="mt-3 flex items-center gap-1.5 rounded-lg bg-control px-3 py-2 text-[13px] text-ink hover:bg-raised-hover"
+        >
+          <Plus size={14} /> {t("botAccess.connectApp")}
+        </button>
       </div>}
 
       {shows("mcp") && <McpServersCard bot={bot} patch={patch} />}

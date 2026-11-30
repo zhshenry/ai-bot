@@ -7430,9 +7430,11 @@ async function beginTurn(
         opts?.replyTo,
         userNameFor(threadId),
       ), personLine ? activeMessages : [], skipTranscript, userNameFor(threadId)), lineLabels(threadId));
+      const nativeReplay = replaysNatively(instance.driverKind);
+      const replayTranscript = nativeReplay ? transcript : selection.inline;
       const replay = usesNativeImageInput
-        ? extractReplayImages(selection.inline, turnImages, {}, turnVideos)
-        : { transcript: selection.inline, images: [] };
+        ? extractReplayImages(replayTranscript, turnImages, {}, turnVideos)
+        : { transcript: replayTranscript, images: [] };
       const decideContext = (config: string) => {
         const handedStale = resuming.stale(config);
         const { block: unseenBlock, placed } = unseen && !handedStale ? renderUnseen(unseen) : { block: "", placed: [] };
@@ -7442,7 +7444,7 @@ async function beginTurn(
           rewound,
           fresh: fresh || contextReset,
           externallyUpdated: Boolean(externalContextMarker) || handedStale,
-          replaysNatively: replaysNatively(instance.driverKind),
+          replaysNatively: nativeReplay,
         });
         // Snapshot the cursor now: an external result can clear it during async setup.
         const resumeCursor = resume ? task.resumeCursors[instanceId] : undefined;
@@ -8009,7 +8011,8 @@ async function beginTurn(
         resumeCursor: dispatchContext.resumeCursor,
         sessionReset: dispatchContext.sessionReset,
         ...(dispatchContext.recoveryText !== undefined ? { recoveryText: withTurnClock(clock, (posted?.text ?? "") + attachmentsForBox(dispatchContext.recoveryText, cwd, { botId: bot.id, threadId }) + shareNote.text) } : {}),
-        transcript,
+        transcript: nativeReplay ? replay.transcript : transcript,
+        ...(nativeReplay ? { transcriptImages: replay.images } : {}),
         system: prompt.text,
         systemStable: prompt.stable,
         systemVolatile: prompt.volatile, systemRoster: prompt.roster,
@@ -9146,7 +9149,7 @@ async function runClaimedGroupMemberTurn(
   // The same resolver as the readiness re-check below, or a Chief's delegated level makes every such turn retry and settle busy.
   const preparedApprovalMode = roomTurnApprovalMode(bot, threadId, orchestration);
   const preparedSelection = { ...bot.modelSelection };
-  const preparedComposio = bot.composio;
+  const preparedAppGrants = JSON.stringify([bot.connectorScopes, bot.connectorTools]);
   const turnSelection = preparedSelection, instance = registry.get(turnSelection.instanceId);
   const userName = userNameFor(threadId);
   if (providerInstancesChanging.has(bot.modelSelection.instanceId) || providerInstancesChanging.has(turnSelection.instanceId)) {
@@ -9306,7 +9309,7 @@ async function runClaimedGroupMemberTurn(
     readyBot.modelSelection.model !== preparedSelection.model ||
     readyBot.modelSelection.effort !== preparedSelection.effort ||
     readyBot.modelSelection.variant !== preparedSelection.variant ||
-    readyBot.composio !== preparedComposio;
+    JSON.stringify([readyBot.connectorScopes, readyBot.connectorTools]) !== preparedAppGrants;
   if (setupChanged) {
     if (setupRetry === 0) {
       return runGroupMemberTurn(

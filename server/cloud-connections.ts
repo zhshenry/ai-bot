@@ -19,7 +19,7 @@ export type ConnectionKind = "mcp" | "key" | "email";
 
 /** One connection, by name only. */
 export interface ConnectionListing {
-  /** "mcp:<name>", "key:<provider>", "composio" or "email". */
+  /** "mcp:<name>", "key:<provider>" or "email". */
   id: string;
   kind: ConnectionKind;
   label: string;

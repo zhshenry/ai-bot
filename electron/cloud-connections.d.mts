@@ -1,7 +1,7 @@
 export type ConnectionKind = "mcp" | "key" | "email";
 
 export interface Connection {
-  /** "mcp:<name>", "key:<provider>", "composio" or "email". */
+  /** "mcp:<name>", "key:<provider>" or "email". */
   id: string;
   kind: ConnectionKind;
   label: string;

@@ -177,10 +177,9 @@ export function filtersAtSource(app: string): boolean {
 
 /** A bot may watch an app its connected-app settings let it use: the same grants and scopes its tool calls meet. */
 export function botMayWatchApp(
-  bot: { composio?: boolean; connectorTools?: Record<string, ConnectorToolGrant>; connectorScopes?: { apps: Record<string, "read" | "write"> } },
+  bot: { connectorTools?: Record<string, ConnectorToolGrant>; connectorScopes?: { apps: Record<string, "read" | "write"> } },
   app: string,
 ): boolean {
-  if (bot.composio === false) return false;
   if (bot.connectorTools !== undefined && !Object.hasOwn(bot.connectorTools, app)) return false;
   if (bot.connectorScopes !== undefined && !Object.hasOwn(bot.connectorScopes.apps, app)) return false;
   return true;

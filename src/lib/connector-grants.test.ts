@@ -62,7 +62,7 @@ describe("per-service access summaries", () => {
 
 describe("the Connected apps card state", () => {
   it("lets the off switch beat every grant detail", () => {
-    expect(connectorGrantsState({ composio: false, connectorTools: { gmail: { tools: "*" } } })).toBe("off");
+    expect(connectorGrantsState({ connectorScopes: { apps: {} }, connectorTools: { gmail: { tools: "*" } } })).toBe("off");
   });
 
   it("separates legacy full, explicit none, tailored partial and unreadable", () => {

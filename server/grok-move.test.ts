@@ -68,7 +68,7 @@ describe("a moved Bot, through the real package path", () => {
     const app = await installation();
     const result = app.move(DESK);
     const bot = app.store.bot(result.bots[0]!.id)!;
-    expect(bot).toMatchObject({ name: "Desk", title: "Front desk", composio: false, connectorTools: {} });
+    expect(bot).toMatchObject({ name: "Desk", title: "Front desk", connectorScopes: { apps: {} }, connectorTools: {} });
     expect(bot.soul).toContain("Answer the door.");
     expect(bot.approvalMode ?? null).not.toBe("auto");
 

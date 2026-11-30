@@ -32,13 +32,12 @@ function slugLabel(slug: string): string {
   return slug.charAt(0).toUpperCase() + slug.slice(1).replace(/[_-]+/g, " ");
 }
 
-/** Email is connected natively, not through the Composio inventory, so it brings its own card. */
 export function emailAppCard(): Pick<ToolkitCard, "logo" | "domain" | "label"> & { blurb: string } {
   return { logo: null, domain: null, label: t("email.title"), blurb: t("email.description") };
 }
 
 export function botAppsFrom(
-  bot: Pick<Bot, "composio" | "connectorScopes" | "connectorTools">,
+  bot: Pick<Bot, "connectorScopes" | "connectorTools">,
   inventory: ConnectorInventory | null,
   cards: ReadonlyMap<string, ToolkitCard>,
   email: EmailStatus | null = null,

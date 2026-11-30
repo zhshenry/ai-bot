@@ -52,7 +52,7 @@ checks (for Cloudflare Access, a service token's `CF-Access-Client-Id` and
 
 In Plugins, find **Whop** alongside Gmail, Slack and the other apps and click **Connect**. The built-in card
 uses Whop's official hosted MCP endpoint and opens Whop's browser sign-in;
-no API key, local CLI or Composio connection is needed. After successful
+no local CLI or separate app connection is needed. After successful
 sign-in and tool discovery it enables the connection. A cancelled or failed
 first setup remains off and can be retried without adding another server.
 

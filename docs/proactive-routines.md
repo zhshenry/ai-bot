@@ -169,5 +169,4 @@ there is no brief at all. Its row says
 - Phone push when the app is closed (there is no caller of the push relay yet).
 - Quiet hours.
 - A sweep of old run conversations.
-- A run against a real Google account: the Composio slugs and answer shapes
-  follow its documentation and the fixtures in `server/testing/fixtures/`.
+- A run against a real Google account through a configured mailbox or custom MCP server.

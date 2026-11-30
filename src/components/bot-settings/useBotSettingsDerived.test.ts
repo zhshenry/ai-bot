@@ -15,6 +15,7 @@ vi.mock("@/state/store", async (importOriginal) => {
     useStore: () => ({ state: { ...original.initialState, instances: fixture.instances, config: fixture.config }, dispatch: vi.fn() }),
   };
 });
+vi.mock("@/state/store-select", async (importOriginal) => (await import("@/testing/plain-store-select")).plainStoreSelect(await importOriginal()));
 vi.mock("../DesktopCapabilities", () => ({ useDesktopCapabilities: () => ({ capabilities: { host: { packaged: false } } }) }));
 
 const { useBotSettingsDerived } = await import("./useBotSettingsDerived");
@@ -33,9 +34,9 @@ beforeEach(() => { vi.stubGlobal("window", {}); fixture.instances = []; fixture.
 afterEach(() => vi.unstubAllGlobals());
 
 describe("connected apps in bot settings", () => {
-  it("lets the engine use connected apps through either Composio's MCP or the native Email one", () => {
+  it("requires the native Email capability", () => {
     fixture.instances = engine({ });
-    expect(derive().canUseConnectedApps).toBe(true);
+    expect(derive().canUseConnectedApps).toBe(false);
     fixture.instances = engine({ emailMcp: true });
     expect(derive().canUseConnectedApps).toBe(true);
     fixture.instances = engine({ dataMcp: true });
@@ -44,9 +45,11 @@ describe("connected apps in bot settings", () => {
     expect(derive().canUseConnectedApps).toBe(false);
   });
 
-  it("counts connected apps as configured once the Composio service is", () => {
+  it("uses only the native connected-app status", () => {
     expect(derive().connectedAppsConfigured).toBe(false);
-    fixture.config = { composio: { configured: true } };
+    fixture.config = { connectedApps: { configured: true } };
     expect(derive().connectedAppsConfigured).toBe(true);
+    fixture.config = { composio: { configured: true } };
+    expect(derive().connectedAppsConfigured).toBe(false);
   });
 });

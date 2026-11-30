@@ -222,6 +222,7 @@ export function createBotCreateRoutes(deps: BotCreateRouteDeps): RouteHandler {
           // Auto with Approve for me stays Auto: This computer with it needs the warning only the bot's Settings shows.
           computer: ordinary.computer ?? (ordinary.computer === undefined && ordinary.approvalMode !== "auto" ? deps.newBotComputer?.(selection) : undefined), cwd: checkedCwd.cwd ?? undefined,
           mcpServers: ordinary.mcpServers ?? undefined,
+          connectorScopes: ordinary.connectorScopes ?? undefined,
           browserProfile: ordinary.browserProfile || undefined,
           voiceNoteEveryReply: ordinary.voiceNoteEveryReply ?? undefined,
           autoApprove: ordinary.approvalMode === "auto",

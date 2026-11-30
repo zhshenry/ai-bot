@@ -18,7 +18,7 @@ class FixtureEventSource {
 }
 
 const settings = {
-  xai: { configured: false }, anthropic: { configured: true }, composio: { configured: false }, box: { configured: false },
+  xai: { configured: false }, anthropic: { configured: true }, connectedApps: { configured: false }, box: { configured: false },
   vps: { configured: false, sshAlias: "" }, rooms: { turnTimeoutMinutes: 10 }, mcp: { callTimeoutMinutes: 5 }, threads: { maxConcurrentPerBot: 1 },
   localVm: { mode: "shared", maxInstances: 1 }, profile: { name: "Ada", email: "ada@example.com", aboutMe: "" }, language: "",
   features: { showToolCalls: false }, edition: { edition: "community", features: [] }, browserProfiles: [], budgets: {},

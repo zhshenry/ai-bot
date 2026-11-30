@@ -63,8 +63,8 @@ export function connectorServiceAccess(
 
 export type ConnectorGrantsState = "off" | "full" | "partial" | "none" | "unreadable";
 
-export function connectorGrantsState(bot: { composio?: boolean; connectorTools?: unknown }): ConnectorGrantsState {
-  if (bot.composio === false) return "off";
+export function connectorGrantsState(bot: { connectorScopes?: { apps: Record<string, unknown> }; connectorTools?: unknown }): ConnectorGrantsState {
+  if (bot.connectorScopes && Object.keys(bot.connectorScopes.apps).length === 0) return "off";
   const grants = bot.connectorTools;
   if (grants === undefined || grants === null) return "full";
   if (typeof grants !== "object" || Array.isArray(grants)) return "unreadable";

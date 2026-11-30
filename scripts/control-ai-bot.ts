@@ -126,6 +126,8 @@ export async function runControlAiBot(
 export interface VerificationServer {
   info: { url: string; pid: number; dataDir: string; logPath: string };
   fixtureDumpPath: string;
+  turnTracePath: string;
+  turnPromptsPath: string;
   child: ChildProcess;
   close(): Promise<void>;
 }
@@ -155,6 +157,8 @@ export function verificationServerEnvironment(parentEnv: NodeJS.ProcessEnv, data
     AI_BOT_DATA_DIR: dataDir,
     AI_BOT_PORT: String(port),
     AI_BOT_WEBHOOK_PORT: String(port + 1),
+    AI_BOT_TEST_PI_TRACE: join(dataDir, "pi-turn.json"),
+    AI_BOT_TEST_PI_PROMPTS: join(dataDir, "pi-prompts.jsonl"),
     // A caller's FAKE_CLAUDE_MODE overrides this below to drive failure paths.
     FAKE_CLAUDE_MODE: parentEnv.FAKE_CLAUDE_MODE || "happy",
     FAKE_CLAUDE_DUMP: join(dataDir, "fake-claude-dump.json"),
@@ -200,12 +204,6 @@ export function verificationServerEnvironment(parentEnv: NodeJS.ProcessEnv, data
   // A loopback stand-in for Postiz Cloud only (server/testing/fake-postiz.ts): no test signs in to the real one.
   const postizUrl = parentEnv.AI_BOT_POSTIZ_CLOUD_URL?.trim() ?? "";
   if (/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(postizUrl)) childEnv.AI_BOT_POSTIZ_CLOUD_URL = postizUrl;
-  // A loopback connected-apps service only (server/testing/broker-fake.ts): its token never reaches the real one.
-  const brokerUrl = parentEnv.AI_BOT_COMPOSIO_BROKER_URL?.trim() ?? "";
-  if (/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(brokerUrl) && parentEnv.AI_BOT_COMPOSIO_BROKER_TOKEN) {
-    childEnv.AI_BOT_COMPOSIO_BROKER_URL = brokerUrl;
-    childEnv.AI_BOT_COMPOSIO_BROKER_TOKEN = parentEnv.AI_BOT_COMPOSIO_BROKER_TOKEN;
-  }
   // Research against loopback stubs only (server/x-research.e2e.test.ts): the relay token crosses only with its stub,
   // and a treg stand-in replaces treg.to, so no test reaches a real relay or treg.
   const xUrl = parentEnv.AI_BOT_CLOUD_X_URL?.trim() ?? "";
@@ -259,6 +257,7 @@ export function verificationServerArgs(childEnv: NodeJS.ProcessEnv): string[] {
   const hook = (file: string) => ["--import", pathToFileURL(join(ROOT, "server", "testing", file)).href];
   return [
     "--experimental-strip-types",
+    ...(childEnv.AI_BOT_TEST_PI_TRACE ? hook("pi-turn-trace.mjs") : []),
     ...(childEnv.AI_BOT_TEST_FAIL_AUDIO_APPEND_ONCE === "1" ? hook("fail-audio-append-once.mjs") : []),
     ...(childEnv.AI_BOT_TEST_DESKTOP_OWNER_TOKEN || childEnv.AI_BOT_TEST_DESKTOP_CUA_CONNECTION ? hook("desktop-parent.mjs") : []),
     ...(childEnv.AI_BOT_TEST_APPROVAL_CLOCK === "1" ? hook("approval-clock-hooks.mjs") : []),
@@ -313,11 +312,9 @@ export async function launchVerificationServer(
   const evidenceDir = join(tmpdir(), "aibot-verification-evidence");
   mkdirSync(evidenceDir, { recursive: true });
   const logPath = join(evidenceDir, `server-${Date.now()}-${process.pid}.log`);
-  const piFixture = extraProviders.includes("pi") ? await startPiFixture({ dataDir, harnessOrigin: url, ownerToken: parentEnv.AI_BOT_TEST_DESKTOP_OWNER_TOKEN, scripted: room?.scripted === true }) : undefined;
-  if (piFixture) {
-    mkdirSync(join(dataDir, ".claude"), { recursive: true });
-    writeFileSync(join(dataDir, ".claude", "settings.json"), JSON.stringify({ model: "fixture-model" }));
-  }
+  const piFixture = await startPiFixture({ dataDir, harnessOrigin: url, ownerToken: parentEnv.AI_BOT_TEST_DESKTOP_OWNER_TOKEN, scripted: room?.scripted === true });
+  mkdirSync(join(dataDir, ".claude"), { recursive: true });
+  writeFileSync(join(dataDir, ".claude", "settings.json"), JSON.stringify({ model: "fixture-model" }));
   const imageApi = parentEnv.AI_BOT_FAKE_IMAGE_API_URL?.trim() ?? "";
   const imageGen = /^http:\/\/127\.0\.0\.1:\d{1,5}\/v1$/.test(imageApi)
     ? { primary: { provider: "custom", model: "fixture-image" }, customUrl: imageApi }
@@ -327,9 +324,9 @@ export async function launchVerificationServer(
     ...(imageGen ? { imageGen } : {}),
     // A setup card's answers would be one more engine call at every new bot, taking replies a test scripts for its turns.
     features: { smartSetupChoices: false },
-    ...(piFixture ? { defaultModelSelection: { instanceId: "pi-agent", model: "fixture-model" } } : {}),
+    defaultModelSelection: { instanceId: "pi-agent", model: "fixture-model" },
     instances: {
-      ...(piFixture ? { "pi-agent": { driver: "pi-agent", displayName: "Verification Pi", config: { url: piFixture.url, key: "fixture-pi-key", protocol: "openai-completions", models: ["fixture-model"] } } } : {}),
+      "pi-agent": { driver: "pi-agent", displayName: "Verification Pi", config: { url: piFixture.url, key: "fixture-pi-key", protocol: "openai-completions", models: ["fixture-model"] } },
       ...(extraProviders.includes("kimi") ? { kimi: {
         driver: "kimiAgent", displayName: "Verification Kimi",
         config: { cli: fileURLToPath(new URL("../server/testing/fake-acp-cli.ts", import.meta.url)) },
@@ -366,9 +363,8 @@ export async function launchVerificationServer(
       claude: {
         driver: "claudeAgent",
         displayName: "Verification fixture",
-        ...(piFixture ? { cliConnected: true } : {}),
+        cliConnected: true,
         config: { cli: FAKE_CLI },
-        ...(room?.scripted && !piFixture ? { environment: { FAKE_CLAUDE_ROOM_PLAN: join(dataDir, "room-plan.json") } } : {}),
       },
     },
   }, null, 2));
@@ -426,7 +422,7 @@ export async function launchVerificationServer(
     }
   } catch (error) {
     await waitForExit(child, { signal: "SIGTERM" });
-    await piFixture?.close();
+    await piFixture.close();
     await removeTempDir(dataDir);
     throw error;
   }
@@ -454,7 +450,7 @@ export async function launchVerificationServer(
     if (!rename.ok) throw new Error(`verification starter rename failed (${rename.status}); see ${logPath}`);
   } catch (error) {
     await waitForExit(child, { signal: "SIGTERM" });
-    await piFixture?.close();
+    await piFixture.close();
     await removeTempDir(dataDir);
     throw error;
   }
@@ -463,12 +459,14 @@ export async function launchVerificationServer(
   return {
     info: { url, pid: child.pid!, dataDir, logPath },
     fixtureDumpPath,
+    turnTracePath: childEnv.AI_BOT_TEST_PI_TRACE!,
+    turnPromptsPath: childEnv.AI_BOT_TEST_PI_PROMPTS!,
     child,
     async close() {
       if (closed) return;
       closed = true;
       await waitForExit(child, { signal: "SIGTERM" });
-      await piFixture?.close();
+      await piFixture.close();
       await removeTempDir(dataDir);
     },
   };

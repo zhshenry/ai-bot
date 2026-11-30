@@ -10,6 +10,17 @@ const dirs: string[] = [];
 afterEach(async () => { for (const dir of dirs.splice(0)) await removeTempDir(dir); });
 
 describe("retired connected apps", () => {
+  it("retains a saved master denial as explicit app scopes without changing MCP grants", () => {
+    const bot = { composio: false, connectorScopes: { apps: { email: "write" as const } }, connectorTools: { email: { tools: "*" as const } }, mcpServers: ["notes"] };
+    expect(dropRetiredApps(bot)).toBe(true);
+    expect(bot).toEqual({ connectorScopes: { apps: {} }, connectorTools: { email: { tools: "*" } }, mcpServers: ["notes"] });
+    expect(dropRetiredApps(bot)).toBe(false);
+  });
+  it("drops the saved enabled switch without widening app or account restrictions", () => {
+    const bot = { composio: true, connectorScopes: { apps: { email: "read" as const }, accounts: { email: ["work"] } } };
+    expect(dropRetiredApps(bot)).toBe(true);
+    expect(bot).toEqual({ connectorScopes: { apps: { email: "read" }, accounts: { email: ["work"] } } });
+  });
   it("removes the retired native app grants while retaining ordinary email", () => {
     const bot = { connectorScopes: { apps: { agentmail: "write" as const, whop: "write" as const, postiz: "write" as const, email: "read" as const } }, connectorTools: { vapi: { tools: "*" as const }, email: { tools: "*" as const } } };
     expect(dropRetiredApps(bot)).toBe(true);
