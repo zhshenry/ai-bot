@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-30",
+  "parent": "b6f5c28dc15ec9a295de08a43fde7d46f7dea353",
+  "sourceHashes": [
+    {
+      "path": "src/components/ModelPicker.dom.test.ts",
+      "sha256": "a645892f98674cd0ebe8cab7aa4550646b5e0b610ea4a3ce221ed916d210038c"
+    },
+    {
+      "path": "src/components/ModelPicker.primary.dom.test.ts",
+      "sha256": "ab7ea1e0876557f29558c7d75204f4e1003ccc40a1716741348fc5403126e5d4"
+    },
+    {
+      "path": "src/components/ModelPicker.simple.test.ts",
+      "sha256": "0ff9921c8cee51158e4114e26b3d7e91feb8fc6fdc7ba9d220ef45828e5166b0"
+    },
+    {
+      "path": "src/components/ModelPicker.tsx",
+      "sha256": "bcc5ce307f3e4b9cebe4d41f312017a54249f5ca7f31ca19c1929a820e0dc888"
+    },
+    {
+      "path": "src/lib/cloud-plan.test.ts",
+      "sha256": "c768448774d5f5b9d82a1756e14ece9985139e5808d60bbaf2360f32ab686c6a"
+    },
+    {
+      "path": "src/lib/simple-model-menu.test.ts",
+      "sha256": "d42f6e2cc18a37f47caf546abe455809995f52f33760416127c4b48ef047bb01"
+    },
+    {
+      "path": "src/lib/simple-model-menu.ts",
+      "sha256": "27e3a39fc816002e2b7b683cfa38724f0e61db580e3364f48ee3927d6d70769e"
+    }
+  ],
+  "rootSourceApplied": true,
+  "userIndexPreserved": true,
+  "tests": {
+    "report": "model-current-verified.json",
+    "passed": 192,
+    "failed": 0,
+    "skipped": 0,
+    "files": [
+      {
+        "file": "src/lib/cloud-plan-x.test.ts",
+        "passed": 2
+      },
+      {
+        "file": "src/lib/cloud-plan.test.ts",
+        "passed": 32
+      },
+      {
+        "file": "src/lib/simple-model-menu.test.ts",
+        "passed": 40
+      },
+      {
+        "file": "src/components/ModelPicker.dom.test.ts",
+        "passed": 37
+      },
+      {
+        "file": "src/components/ModelPicker.primary.dom.test.ts",
+        "passed": 7
+      },
+      {
+        "file": "src/components/ModelPicker.simple.test.ts",
+        "passed": 74
+      }
+    ]
+  },
+  "checks": [
+    "typecheck",
+    "lint",
+    "renderer build",
+    "file size ratchet",
+    "vocabulary"
+  ],
+  "scope": "DOM and static component regression, synthetic model metadata; no real provider reasoning or installed-app claim",
+  "fixes": [
+    "Choosing the current model does not overwrite the Bot default",
+    "Duplicate model labels retain provider and connection routes",
+    "Unavailable selected connections retain a status row",
+    "Catalog-reported Pi variant names display without reviving a CLI chat engine"
+  ],
+  "fixtureMigration": "All 74 static model cases retained; retired mode and main-CLI positives became current catalog, scope and exclusion checks",
+  "billing": "Pure format tests load without the retired checkout runtime; no billing feature restored"
+}

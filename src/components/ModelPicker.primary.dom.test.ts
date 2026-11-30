@@ -7,7 +7,7 @@ import type { Bot, InstanceInfo } from "@/state/store";
 import { t } from "@/lib/i18n";
 
 const fixture = vi.hoisted(() => ({
-  advanced: false, instances: [] as InstanceInfo[], bots: [] as Bot[],
+  ownerOrAdmin: true as boolean | null, instances: [] as InstanceInfo[], bots: [] as Bot[],
   dispatch: vi.fn(), refreshInstances: vi.fn(async () => {}), refreshModels: vi.fn(async () => {}),
 }));
 vi.mock("@/state/store", async (original) => ({
@@ -20,7 +20,7 @@ vi.mock("@/state/store", async (original) => ({
 vi.mock("@/state/store-select", async (original) =>
   (await import("../testing/plain-store-select")).plainStoreSelect(await original()));
 
-vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => true }));
+vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => fixture.ownerOrAdmin }));
 vi.mock("./MenuMotion", () => ({ useMenuMotion: (open: boolean) => ({ shown: open, closing: false, className: "", exitProps: {} }) }));
 vi.mock("./Avatar", () => ({ BotAvatar: () => null }));
 vi.mock("./EngineUsage", () => ({ USAGE_WARN_WIDENS: "", UsageBars: () => null, UsageMenuRows: () => null }));
@@ -32,14 +32,14 @@ const menu = () => document.querySelector<HTMLElement>("[data-model-picker-conte
 const settle = async () => {
   for (let n = 0; n < 4; n++) await new Promise(resolve => setTimeout(resolve, 0));
 };
-async function open() {
-  flushSync(() => root.render(createElement(ModelPicker, { bot: fixture.bots[0], threadId: "thread" })));
+async function open(contained = false) {
+  flushSync(() => root.render(createElement(ModelPicker, { bot: fixture.bots[0], threadId: "thread", contained })));
   flushSync(() => chip().click());
   await settle();
 }
 
 beforeEach(() => {
-  fixture.advanced = false;
+  fixture.ownerOrAdmin = true;
   fixture.dispatch.mockClear();
   fixture.instances = [{
     instanceId: "primary", driverKind: "pi-agent", displayName: "My API connection", access: "api",
@@ -62,8 +62,8 @@ afterEach(() => {
   localStorage.clear();
 });
 
-it.each([false, true])("directly lists models in advanced=%s while preserving the save scope", async advanced => {
-  fixture.advanced = advanced;
+it.each([true, false, null])("directly lists models with owner authority=%s while preserving the save scope", async ownerOrAdmin => {
+  fixture.ownerOrAdmin = ownerOrAdmin;
   await open();
   expect(menu()?.textContent).not.toContain("Pi Agent");
   expect(menu()?.textContent).not.toContain(t("model.simple.apiKey"));
@@ -80,7 +80,7 @@ it.each([false, true])("directly lists models in advanced=%s while preserving th
     type: "setModel", botId: "bot", threadId: "thread",
     selection: { instanceId: "primary", model: "model-6" },
   });
-  expect(Boolean(action.updateBotDefault)).toBe(!advanced);
+  expect(Boolean(action.updateBotDefault)).toBe(ownerOrAdmin === true);
   expect(menu()).toBeNull();
 });
 
@@ -106,9 +106,8 @@ it("keeps model settings reachable when no models are configured", async () => {
   expect(fixture.dispatch).toHaveBeenCalledWith({ type: "toggleAppSettings", open: true, section: "engines" });
 });
 
-it.each([false, true])("Escape closes the model list and restores focus in advanced=%s", async advanced => {
-  fixture.advanced = advanced;
-  await open();
+it.each([false, true])("Escape closes the model list and restores focus with contained=%s", async contained => {
+  await open(contained);
   flushSync(() => document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })));
   await settle();
   expect(menu()).toBeNull();

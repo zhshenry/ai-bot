@@ -177,7 +177,7 @@
     "broken": []
   },
   "outstanding": [
-    "Repair complete Windows Vitest failures (1476 in 424 files on 83c43dd74); then complete the build and installed gate. Later changes have targeted proof only.",
+    "Repair the latest complete Windows Vitest failures (1335 in 408 files on b6f5c28dc); then complete the build and installed gate. Subsequent model repairs have targeted proof only.",
     "User-relayed GrokBot live readback confirms one enabled coordinator/routine and head 17d21dc; stale routine prompt and validated final-candidate delivery remain pending",
     "Company network and authenticated WeLink CLI",
     "New release version and scope approval; real cross-version update"
@@ -259,16 +259,16 @@
     ]
   },
   "normalWindows": {
-    "run": 46357762611,
-    "sha": "83c43dd74ce5b2193f4e4d8df41bb43b65cb53dc",
+    "run": 46386017736,
+    "sha": "b6f5c28dc15ec9a295de08a43fde7d46f7dea353",
     "status": "failed",
     "totalFiles": 2841,
-    "failedFiles": 424,
-    "passed": 37286,
-    "failed": 1476,
+    "failedFiles": 408,
+    "passed": 37431,
+    "failed": 1335,
     "skipped": 1072,
-    "installedGate": "not executed because Windows Vitest failed",
-    "report": "windows-vitest.json"
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-b6f5c28dc.json"
   },
   "targetedAfterNormalRun": {
     "scope": "Latest full result per file; not a single full-repository run",
@@ -372,5 +372,28 @@
     "nativePassed": 125,
     "electronFunctionalChecks": 17,
     "fullWindowsRerun": false
+  },
+  "normalWindowsHistory": [
+    {
+      "run": 46357762611,
+      "sha": "83c43dd74ce5b2193f4e4d8df41bb43b65cb53dc",
+      "status": "failed",
+      "totalFiles": 2841,
+      "failedFiles": 424,
+      "passed": 37286,
+      "failed": 1476,
+      "skipped": 1072,
+      "installedGate": "not executed because Windows Vitest failed",
+      "report": "windows-vitest.json"
+    }
+  ],
+  "modelPickerRepair": {
+    "report": "model-picker-repair.json",
+    "passed": 192,
+    "failed": 0,
+    "skipped": 0,
+    "scope": "DOM and static component regression, synthetic model metadata; no real provider reasoning or installed-app claim",
+    "rootSourceApplied": true,
+    "userIndexPreserved": true
   }
 }

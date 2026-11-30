@@ -1,4 +1,5 @@
 import type { InstanceInfo, ModelSelection } from "@/state/store";
+import { PI_AGENT_DRIVER } from "../../shared/pi-agent";
 import { needsCli, needsSignIn } from "@/components/EngineSetup";
 import { t } from "./i18n";
 import { modelOptionLabel } from "./model-label";
@@ -101,8 +102,9 @@ export function providerName(instance: InstanceInfo): string {
 export function variantSuffix(instance: InstanceInfo | undefined, model: string, variant?: string): string {
   const option = instance?.models.options.find((candidate) => candidate.id === model);
   if (!instance || !option || variant === undefined) return "";
-  const listed = modelChoices(instance, [option]).some((choice) => choiceIsSelected(choice, { instanceId: instance.instanceId, model, variant }));
-  const label = listed ? option.variants?.find((candidate) => candidate.id === variant)?.label : undefined;
+  const listed = instance.driverKind === PI_AGENT_DRIVER
+    || modelChoices(instance, [option]).some(choice => choiceIsSelected(choice, { instanceId: instance.instanceId, model, variant }));
+  const label = listed ? option.variants?.find(candidate => candidate.id === variant)?.label : undefined;
   return label ? ` · ${label}` : "";
 }
 
@@ -192,7 +194,8 @@ export function simpleModelMenu(input: SimpleMenuInput): SimpleMenu {
         ...(option.variant ? { variant: option.variant } : {}),
         label: shortModelLabel(modelOptionLabel(option), provider),
         ...(input.modelList
-          ? { route: engineDisplayName(instance) }
+          ? { route: repeated.has(option.label) && option.provider
+            ? `${engineDisplayName(instance)} · ${option.provider}` : engineDisplayName(instance) }
           : repeated.has(option.label) && option.provider ? { route: option.provider } : {}),
         ...(detail ? { detail } : {}),
         current: currentSelection ? choiceIsSelected(option, currentSelection) : false,
@@ -230,7 +233,8 @@ export function simpleModelMenu(input: SimpleMenuInput): SimpleMenu {
   });
 
   const selected = currentRow(input);
-  const listedSelection = models.get(selection.instanceId)?.all.some((option) => choiceIsSelected(option, selection));
+  const listedSelection = groups.some(group => group.instance.instanceId === selection.instanceId
+    && group.body.kind === "models" && group.body.rows.some(row => row.current));
   return {
     ...(input.modelList ? { modelList: true } : {}),
     current: query || (input.modelList && (!selection.model || listedSelection)) ? null

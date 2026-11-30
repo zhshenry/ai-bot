@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-// The Simple model menu in a real DOM, where effects run, focus moves and the menu floats in a portal.
 import { createElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
@@ -7,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bot, InstanceInfo } from "@/state/store";
 
 const fixture = vi.hoisted(() => ({
-  advanced: false,
+  ownerOrAdmin: true,
   instances: [] as InstanceInfo[],
   bots: [] as Bot[],
   dispatch: vi.fn(),
@@ -24,14 +23,14 @@ vi.mock("@/state/store", async (importOriginal) => ({
   }),
 }));
 
-vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => true }));
+vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => fixture.ownerOrAdmin }));
 vi.mock("./Avatar", () => ({ BotAvatar: () => null }));
 
 const { ModelPicker } = await import("./ModelPicker");
 
 type Option = InstanceInfo["models"]["options"][number];
-const claude = (options: Option[], authenticated = true): InstanceInfo => ({
-  instanceId: "claude", driverKind: "claudeAgent", displayName: "Claude", access: "subscription",
+const connection = (options: Option[], authenticated = true): InstanceInfo => ({
+  instanceId: "claude", driverKind: "pi-agent", displayName: "Claude", access: "api",
   snapshot: { state: "available", version: "2.1.300", authenticated },
   models: { default: options[0]!.id, options },
   capabilities: { effortLevels: ["low", "medium", "high"] },
@@ -64,6 +63,7 @@ const settle = async () => {
 const chip = () => host.querySelector<HTMLButtonElement>('[data-tour="model"]')!;
 const menu = () => document.querySelector<HTMLElement>("[data-model-picker-content]");
 const focused = () => document.activeElement as HTMLElement | null;
+const focusedModel = () => focused()?.querySelector("[data-simple-model-text] > span")?.textContent;
 const press = (key: string, target: Element | null = focused(), init: KeyboardEventInit = {}) => {
   const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init });
   flushSync(() => target!.dispatchEvent(event));
@@ -80,9 +80,9 @@ const openWith = async (key: "ArrowDown" | "click") => {
   await settle();
 };
 
-it.each([false, true])("shows the configured CLI models in the %s advanced layout and picks the exact id", async (advanced) => {
-  fixture.advanced = advanced;
-  fixture.instances = [{ ...claude([
+it.each([true, false])("shows configured models with owner authority=%s and picks the exact id", async ownerOrAdmin => {
+  fixture.ownerOrAdmin = ownerOrAdmin;
+  fixture.instances = [{ ...connection([
     { id: "cli-default", label: "Follow CLI" },
     { id: "GLM-5.3", label: "GLM-5.3" },
     { id: "GLM-5.3-Flash", label: "GLM-5.3-Flash" },
@@ -92,15 +92,15 @@ it.each([false, true])("shows the configured CLI models in the %s advanced layou
   const rows = [...menu()!.querySelectorAll<HTMLButtonElement>("[data-menu-row]")];
   expect(rows.some((row) => row.textContent?.includes("GLM-5.3-Flash"))).toBe(true);
   expect(menu()!.textContent).not.toMatch(/Fable|Opus|Haiku/);
-  const target = rows.find((row) => row.textContent?.trim() === "GLM-5.3-Flash")!;
+  const target = rows.find((row) => row.querySelector("[data-simple-model-text] > span")?.textContent === "GLM-5.3-Flash")!;
   expect(target).toBeDefined();
   flushSync(() => target.click());
   expect(fixture.dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "setModel", selection: expect.objectContaining({ instanceId: "claude", model: "GLM-5.3-Flash" }) }));
 });
 
-it.each([false, true])("explains a saved model absent from the current CLI catalog in the %s advanced layout", async (advanced) => {
-  fixture.advanced = advanced;
-  fixture.instances = [{ ...claude([{ id: "cli-default", label: "Follow CLI" }, { id: "GLM-5.3", label: "GLM-5.3" }]),
+it.each([true, false])("explains a saved model absent from the catalog with owner authority=%s", async ownerOrAdmin => {
+  fixture.ownerOrAdmin = ownerOrAdmin;
+  fixture.instances = [{ ...connection([{ id: "cli-default", label: "Follow CLI" }, { id: "GLM-5.3", label: "GLM-5.3" }]),
     nativeConfig: { directory: "fixture", directoryExists: true, state: "detected" },
   }];
   render(scout("old-model"));await openWith("click");
@@ -111,9 +111,9 @@ it.each([false, true])("explains a saved model absent from the current CLI catal
 });
 
 beforeEach(() => {
-  fixture.advanced = false;
+  fixture.ownerOrAdmin = true;
   fixture.bots = [];
-  fixture.instances = [claude(three)];
+  fixture.instances = [connection(three)];
   fixture.dispatch.mockReset();
   parentKey.mockReset();
   document.documentElement.dataset.reducedMotion = "true";
@@ -130,7 +130,7 @@ afterEach(() => {
 
 describe("choosing a model with the keyboard", () => {
   it("opens from the chip, starts on the current model, moves with the arrows and picks with Enter", async () => {
-    fixture.instances = [{ ...claude(three), capabilities: {} }];
+    fixture.instances = [{ ...connection(three), capabilities: {} }];
     render();
     await openWith("ArrowDown");
     expect(menu()).not.toBeNull();
@@ -139,9 +139,9 @@ describe("choosing a model with the keyboard", () => {
     expect(chip().getAttribute("aria-expanded")).toBe("true");
 
     press("ArrowDown");
-    expect(focused()?.textContent).toBe("Sonnet 5.5");
+    expect(focusedModel()).toBe("Sonnet 5.5");
     press("ArrowDown");
-    expect(focused()?.textContent).toBe("Haiku 5.5");
+    expect(focusedModel()).toBe("Haiku 5.5");
     press("ArrowUp");
     press("Enter");
     await settle();
@@ -169,10 +169,10 @@ describe("choosing a model with the keyboard", () => {
     render(scout("claude-sonnet-5-5"));
     await openWith("click");
     press("o");
-    expect(focused()?.textContent).toBe("Opus 5.5");
+    expect(focusedModel()).toBe("Opus 5.5");
     press("p");
     expect(press(" ").defaultPrevented).toBe(true);
-    expect(focused()?.textContent).toBe("Opus 5.5");
+    expect(focusedModel()).toBe("Opus 5.5");
     expect(fixture.dispatch).not.toHaveBeenCalled();
     expect(menu()).not.toBeNull();
   });
@@ -184,7 +184,7 @@ describe("choosing a model with the keyboard", () => {
     press("ArrowDown");
     expect(focused()?.hasAttribute("data-current-model")).toBe(true);
     press("h");
-    expect(focused()?.textContent).toBe("Haiku 5.5");
+    expect(focusedModel()).toBe("Haiku 5.5");
     press("End");
     expect(focused()?.hasAttribute("data-simple-manage")).toBe(true);
     press("Home");
@@ -210,7 +210,7 @@ describe("choosing a model with the keyboard", () => {
   });
 
   it("clears a search with Escape before closing, keeps every Escape from the panel around it, and returns focus to the chip", async () => {
-    fixture.instances = [{ ...claude(numbered(14)), capabilities: {} }];
+    fixture.instances = [{ ...connection(numbered(14)), capabilities: {} }];
     render(scout("model-0"));
     await openWith("click");
     const search = document.querySelector<HTMLInputElement>("[data-menu-search]")!;
@@ -243,44 +243,40 @@ describe("choosing a model with the keyboard", () => {
     expect(focused()).toBe(chip());
   });
 
-  it("opens the full picker from a provider that needs signing in, and Escape brings the list back on that row", async () => {
-    fixture.instances = [claude(three, false)];
+  it("opens model connections when credentials need attention without exposing a CLI sign-in pane", async () => {
+    fixture.instances = [connection(three, false)];
     render();
     await openWith("click");
     const signIn = document.querySelector<HTMLElement>("[data-simple-set-up]")!;
-    signIn.focus();
-    press("ArrowRight");
+    expect(signIn).not.toBeNull();
+    flushSync(() => signIn.click());
     await settle();
-    expect(document.querySelector("[data-simple-model-menu]")).toBeNull();
-    expect(focused()?.hasAttribute("data-model-back")).toBe(true);
-    press("Escape");
-    await settle();
-    expect(document.querySelector("[data-simple-model-menu]")).not.toBeNull();
-    expect(focused()?.hasAttribute("data-simple-set-up")).toBe(true);
-
-    flushSync(() => focused()!.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 })));
-    await settle();
-    expect(document.querySelector("[data-model-back]")).not.toBeNull();
-    expect(focused()).toBe(menu());
+    expect(menu()).toBeNull();
+    expect(document.querySelector("[data-model-back]")).toBeNull();
+    expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "toggleAppSettings", open: true, section: "engines" });
+    expect(fixture.dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "setModel" }));
   });
 });
 
-describe("the full picker's search and the rows around it", () => {
+describe("the model search and the rows around it", () => {
   it("goes from the search to its first result and back, and up to the row above it, so Enter picks what was searched", async () => {
-    fixture.advanced = true;
-    fixture.instances = [claude(numbered(14))];
+    fixture.ownerOrAdmin = false;
+    fixture.instances = [connection(numbered(14))];
     render(ownModelThread("model-1", "model-0"));
     await openWith("click");
     const search = document.querySelector<HTMLInputElement>("[data-menu-search]")!;
     expect(focused()).toBe(search);
+    press("ArrowUp", search);
+    expect(focused()).toBe(search);
+    press("ArrowDown", search);
+    expect(focused()?.hasAttribute("data-follow-bot-model")).toBe(true);
+    press("ArrowUp");
+    expect(focused()).toBe(search);
     type(search, "model 5");
+    expect(menu()!.querySelector("[data-follow-bot-model]")).toBeNull();
     press("ArrowDown", search);
     expect(focused()?.textContent).toContain("Model 5");
     press("ArrowUp");
-    expect(focused()).toBe(search);
-    press("ArrowUp", search);
-    expect(focused()?.hasAttribute("data-follow-bot-model")).toBe(true);
-    press("ArrowDown");
     expect(focused()).toBe(search);
     press("ArrowDown", search);
     press("Enter");
@@ -292,7 +288,7 @@ describe("the full picker's search and the rows around it", () => {
   });
 });
 
-describe("an OpenCode model typed by hand", () => {
+describe("searching configured models without promoting a CLI to the chat engine", () => {
   const typed = "venice/deepseek-v4-1-flash-uncensored";
   const opencode: InstanceInfo = {
     instanceId: "opencode", driverKind: "opencodeGo", displayName: "OpenCode", access: "subscription",
@@ -301,37 +297,43 @@ describe("an OpenCode model typed by hand", () => {
       { id: "opencode/big-pickle", label: "Zen · Big Pickle" }, { id: "venice/deepseek-v4-flash", label: "Venice · DeepSeek V4 Flash" },
     ] },
   };
-  const onOpenCode = (model: string): Bot => ({ ...scout(), modelSelection: { instanceId: "opencode", model } });
-  const typedRows = () => [...document.querySelectorAll<HTMLElement>("[data-menu-row]")].filter((candidate) => candidate.textContent?.includes("typed by hand"));
+  const catalog: InstanceInfo = { ...connection(numbered(14)), instanceId: "openrouter", displayName: "OpenRouter", capabilities: {},
+    models: { default: "model-0", options: [...numbered(14), { id: typed, label: typed }] } };
+  const onCatalog = (model: string): Bot => ({ ...scout(), modelSelection: { instanceId: "openrouter", model } });
 
-  it.each([false, true])("is picked from the search box (advanced: %s) and then named as typed by hand", async (advanced) => {
-    fixture.advanced = advanced;
-    fixture.instances = [opencode];
-    render(onOpenCode("opencode/big-pickle"));
+  it.each([true, false])("picks a configured model by its exact id with owner authority=%s", async ownerOrAdmin => {
+    fixture.ownerOrAdmin = ownerOrAdmin;
+    fixture.instances = [opencode, catalog];
+    render(onCatalog("model-0"));
     await openWith("click");
     type(document.querySelector<HTMLInputElement>("[data-menu-search]")!, typed);
-    const row = [...document.querySelectorAll<HTMLElement>("[data-menu-row]")].find((candidate) => candidate.textContent?.includes("typed by hand"))!;
+    const row = [...document.querySelectorAll<HTMLElement>("[data-menu-row]")].find((candidate) => candidate.querySelector("[data-simple-model-text] > span")?.textContent === typed)!;
+    expect(row.querySelector("[data-simple-route]")?.textContent).toBe("OpenRouter");
     flushSync(() => row.click());
     await settle();
-    expect(fixture.dispatch).toHaveBeenLastCalledWith(expect.objectContaining({ type: "setModel", selection: { instanceId: "opencode", model: `typed::${typed}` } }));
-    render(onOpenCode(`typed::${typed}`));
-    expect(chip().textContent).toContain(`${typed} · typed by hand`);
+    expect(fixture.dispatch).toHaveBeenLastCalledWith(expect.objectContaining({ type: "setModel", updateBotDefault: ownerOrAdmin,
+      selection: { instanceId: "openrouter", model: typed } }));
+    render(onCatalog(typed));
+    expect(chip().textContent).toContain(typed);
+    expect(chip().textContent).not.toContain("typed by hand");
   });
 
-  it.each([false, true])("is never offered under a provider OpenCode lists no model of (advanced: %s)", async (advanced) => {
-    fixture.advanced = advanced;
-    fixture.instances = [opencode];
-    render(onOpenCode("opencode/big-pickle"));
+  it.each([true, false])("never offers an unknown model or a CLI route with owner authority=%s", async ownerOrAdmin => {
+    fixture.ownerOrAdmin = ownerOrAdmin;
+    fixture.instances = [opencode, catalog];
+    render(onCatalog("model-0"));
     await openWith("click");
     type(document.querySelector<HTMLInputElement>("[data-menu-search]")!, "chutes/deepseek-ai/DeepSeek-V4.1-Flash-1017");
-    expect(typedRows()).toEqual([]);
+    expect(menu()!.querySelectorAll("[data-simple-provider] [data-menu-row]")).toHaveLength(0);
+    expect(menu()!.querySelector('[data-simple-provider="opencode"]')).toBeNull();
+    expect(fixture.dispatch).not.toHaveBeenCalled();
   });
 });
 
 describe("picking a model that has reasoning levels", () => {
-  for (const advanced of [false, true]) {
-    it(`keeps the ${advanced ? "full" : "Simple"} menu open on the new model so its level can be set next, and Escape still closes it`, async () => {
-      fixture.advanced = advanced;
+  for (const ownerOrAdmin of [true, false]) {
+    it(`keeps the model list open to pick reasoning with owner authority=${ownerOrAdmin}, and Escape still closes it`, async () => {
+      fixture.ownerOrAdmin = ownerOrAdmin;
       render();
       await openWith("ArrowDown");
       press("ArrowDown");
@@ -344,7 +346,7 @@ describe("picking a model that has reasoning levels", () => {
       }));
       expect(menu()).not.toBeNull();
       expect(chip().getAttribute("aria-expanded")).toBe("true");
-      expect(menu()!.querySelector(advanced ? 'select[aria-label="Reasoning effort"]' : "[data-effort-pill]")).not.toBeNull();
+      expect(menu()!.querySelector("[data-effort-pill]")).not.toBeNull();
 
       // The store applies the pick; the picked row may be redrawn elsewhere, but focus stays in the menu.
       render(scout("claude-sonnet-5-5"));
@@ -364,7 +366,7 @@ describe("DeepSeek thinking choices before a conversation starts", () => {
     const model = "deepseek-official/deepseek-v4-flash";
     const models = { default: model, options: [{ id: model, label: "DeepSeek V4 Flash",
       variants: ["off", "low", "high", "max"].map(id => ({ id, label: id })) }] };
-    fixture.instances = [{ instanceId: "deepseek", driverKind: "deepseekAgent", displayName: "DeepSeek Harness",
+    fixture.instances = [{ instanceId: "deepseek", driverKind: "pi-agent", displayName: "DeepSeek Harness",
       snapshot: { state: "available", authenticated: true }, capabilities: { modelVariants: true }, models }];
     const selected = { ...scout(), modelSelection: { instanceId: "deepseek", model } };
     render(selected);
@@ -388,7 +390,7 @@ describe("DeepSeek thinking choices before a conversation starts", () => {
 
 describe("clearing a search after a pick that keeps the menu open", () => {
   it("keeps focus in the Simple menu when Escape removes the picked row, so the next Escape still closes it", async () => {
-    fixture.instances = [claude(numbered(14))];
+    fixture.instances = [connection(numbered(14))];
     render(scout("model-0"));
     await openWith("click");
     const search = document.querySelector<HTMLInputElement>("[data-menu-search]")!;
@@ -455,11 +457,11 @@ describe("a model the organization turned off", () => {
   const blockedThree: Option[] = three.map((option) => option.id === "claude-sonnet-5-5" ? { ...option, orgBlocked: true } : option);
   const row = () => document.querySelector<HTMLButtonElement>("[data-org-blocked]")!;
 
-  for (const advanced of [false, true]) {
-    const name = advanced ? "the full picker" : "the Simple menu";
+  for (const ownerOrAdmin of [true, false]) {
+    const name = ownerOrAdmin ? "the owner's model list" : "the guest's model list";
     it(`${name} keeps it visible, disabled, with the reason, and it cannot be picked`, async () => {
-      fixture.advanced = advanced;
-      fixture.instances = [claude(blockedThree)];
+      fixture.ownerOrAdmin = ownerOrAdmin;
+      fixture.instances = [connection(blockedThree)];
       render();
       await openWith("click");
       expect(row().disabled).toBe(true);
@@ -472,8 +474,8 @@ describe("a model the organization turned off", () => {
     });
 
     it(`${name}: the arrows go past it`, async () => {
-      fixture.advanced = advanced;
-      fixture.instances = [claude(blockedThree)];
+      fixture.ownerOrAdmin = ownerOrAdmin;
+      fixture.instances = [connection(blockedThree)];
       render();
       await openWith("ArrowDown");
       press("ArrowDown");
@@ -483,7 +485,7 @@ describe("a model the organization turned off", () => {
   }
 
   it("a selection the organization turned off shows on the chip and the current row", async () => {
-    fixture.instances = [claude(blockedThree)];
+    fixture.instances = [connection(blockedThree)];
     render(scout("claude-sonnet-5-5"));
     expect(chip().querySelector("[data-model-attention]")).not.toBeNull();
     expect(chip().title).toContain("Turned off by your organization");
@@ -491,19 +493,20 @@ describe("a model the organization turned off", () => {
     expect(document.querySelector("[data-current-model]")?.textContent).toContain("Turned off by your organization");
   });
 
-  it("the current row of a blocked model has nothing to set up: tapping it just closes the menu", async () => {
-    fixture.instances = [claude(blockedThree)];
+  it("keeps the current blocked model disabled without setting it up or writing a selection", async () => {
+    fixture.instances = [connection(blockedThree)];
     render(scout("claude-sonnet-5-5"));
     await openWith("click");
-    flushSync(() => document.querySelector<HTMLButtonElement>("[data-current-model]")!.click());
+    const current = document.querySelector<HTMLButtonElement>("[data-current-model]")!;
+    expect(current.disabled).toBe(true);
+    flushSync(() => current.click());
     await settle();
-    expect(menu()).toBeNull();
+    expect(menu()).not.toBeNull();
     expect(fixture.dispatch).not.toHaveBeenCalled();
   });
 
-  it("the full picker opens on a row it can focus when the selection is the blocked one", async () => {
-    fixture.advanced = true;
-    fixture.instances = [claude(blockedThree)];
+  it("opens on a row it can focus when the selection is the blocked one", async () => {
+    fixture.instances = [connection(blockedThree)];
     render(scout("claude-sonnet-5-5"));
     await openWith("ArrowDown");
     expect(focused()?.hasAttribute("data-menu-row")).toBe(true);
@@ -550,7 +553,7 @@ describe("while the bot is working", () => {
   });
 
   it("stays locked when the engine has no reasoning level to change", () => {
-    fixture.instances = [{ ...claude(three), capabilities: {} }];
+    fixture.instances = [{ ...connection(three), capabilities: {} }];
     const busy = { ...scout(), busy: true };
     fixture.bots = [busy];
     render(busy);
