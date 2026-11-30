@@ -1,0 +1,126 @@
+{
+  "baseline": "d7a9a1c0acccb66e69810e3232ab62de5cd0ad49",
+  "fullWindows": {
+    "run": 46456645794,
+    "passed": 37842,
+    "failed": 981,
+    "skipped": 1047,
+    "failedFiles": 370,
+    "installed": false
+  },
+  "local": {
+    "files": 13,
+    "passed": 191,
+    "failed": 0,
+    "skipped": 0,
+    "tests": [
+      {
+        "file": "scripts/testing/verification-docs.test.ts",
+        "passed": 8
+      },
+      {
+        "file": "server/cloud-send-kinds.test.ts",
+        "passed": 15
+      },
+      {
+        "file": "server/hosted-access.test.ts",
+        "passed": 16
+      },
+      {
+        "file": "server/hosted-models-api.test.ts",
+        "passed": 12
+      },
+      {
+        "file": "server/hosted-models.test.ts",
+        "passed": 8
+      },
+      {
+        "file": "src/components/ModelPicker.interaction.test.ts",
+        "passed": 12
+      },
+      {
+        "file": "src/components/ModelPicker.primary.dom.test.ts",
+        "passed": 7
+      },
+      {
+        "file": "src/components/VaultSettings.test.ts",
+        "passed": 22
+      },
+      {
+        "file": "server/host/brief.test.ts",
+        "passed": 26
+      },
+      {
+        "file": "server/host/proactive-mausbot.test.ts",
+        "passed": 12
+      },
+      {
+        "file": "server/host/proactive.test.ts",
+        "passed": 10
+      },
+      {
+        "file": "server/host/routine-checks.test.ts",
+        "passed": 15
+      },
+      {
+        "file": "src/components/bot-panel/PanelShell.dom.test.ts",
+        "passed": 28
+      }
+    ],
+    "receipts": {
+      "current-contract-batch-final.json": "347647e1570d4f165a460741fd1d3364b18bac17398125241b3e0e111e663e81",
+      "panel-current-final.json": "d0ee0260867cb5c42a847106b2b2e6e8fdaace28c0fefafcb7c7fdd9adfb1909",
+      "move-fields-declared-before.json": "14359d54b984ca2a32ffb5a13f5234a12e8c35da3407bff4f81cbd2b1c62d365",
+      "current-contract-types-final.log": "728b59aba9d9069aaa45728cad8219dcc0c583cdd22e92487ec7e5bc448625b0",
+      "current-contract-lint.log": "61478c4065553712148e2804babc69c40a18edc4f422a8dee169cf9b8f6d938e",
+      "move-native-contract.log": "0bbeae876098a99186600a31c0fc224846b7d447e35bead7cf9bce963a2fd6b0"
+    },
+    "declaredMoveFieldsBefore": {
+      "failed": 1
+    },
+    "nodeMoveChecks": {
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0
+    },
+    "typecheck": "passed",
+    "lint": "passed"
+  },
+  "verificationDocuments": {
+    "changed": 63,
+    "retiredHowto": 24,
+    "brokenArtifactLinksReclassified": 175,
+    "evidenceFilesModified": false,
+    "retiredSections": 1
+  },
+  "sourceFingerprints": {
+    "electron/cloud-send-parts.mjs": "0ab1a9279681588117ec5013695369f1b9ee85ace618ca9c78ee9ebf3ef3358c",
+    "scripts/testing/verification-docs.test.ts": "29be509f61738b8efb68f72f86a77214f5cf7dc9e3cab2781a7375632e22bcf7",
+    "server/cloud-send-kinds.test.ts": "94009b2af51ff77a878f2406072849479cf1f353ff65283e1591d1ef3b9e53c4",
+    "server/host/brief.test.ts": "318b857caae91025a686937ff03aec44c83557328b3f1ddd75e0d983e87a5373",
+    "server/host/proactive-mausbot.test.ts": "0d253e29cfefd2a6e31d147ea6716814beecd24aa488d58d261978bd384d52d3",
+    "server/host/proactive.test.ts": "9ad44168150bf6b76acc119d95fcf06a6dca9b42c57c5f198f189b7368c8280e",
+    "server/hosted-models-api.test.ts": "67eee6f58eb21d0c04dbc3235dfa31e42852d07a52913b08730302a5f596594b",
+    "src/components/ModelPicker.interaction.test.ts": "e45792bef2108fa209428ae23147053a31b98684f79d9b369187bda7aca4e68c",
+    "src/components/VaultSettings.test.ts": "483b464e785effd27e54910220520e75ba72b109a6e6101fe55208b0e8458543",
+    "src/components/bot-panel/PanelShell.dom.test.ts": "f7a4307516cb76422b33d8de9539965b8db2d5807204306bedc02b8f3669fcf0"
+  },
+  "boundaries": {
+    "fullWindowsRerun": false,
+    "noCasesSubtractedFromFullFailureCount": true,
+    "installationExecuted": false,
+    "realProvidersOrHardware": false,
+    "welinkDeferredByUser": true,
+    "merged": false,
+    "released": false,
+    "coordinatorOrScheduleChanged": false
+  },
+  "rootSynchronization": {
+    "files": 82,
+    "sourceAndDocsApplied": true,
+    "preservedOtherRootEdits": true,
+    "indexPreserved": true,
+    "rootHead": "6ba6a39cb071e6c45639c30aad90999059064dd1",
+    "receiptSha256": "7eae109c572be1ba6941084f78587a5284ba5b5900899c9d38a957ef0d253594"
+  }
+}

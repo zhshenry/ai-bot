@@ -8,6 +8,8 @@ AI 图像、语音、实时通话及高级设置的单层卡片、分隔行和�
 
 当前入口、内部命名和退役能力以 [REL005 清理验收](../requirements/shared/rel005-upstream-retirement-and-identity/qa.md) 为准。下面的带日期记录保存当时事实，不能用于恢复已下线的设备配对、旧反馈或上游安装流程；当前隔离验证命令使用 `pnpm control:ai-bot`。
 
+已移除的文件引用使用删除线，并注明不能作为当前验证入口；代码块内的命令仍按可执行内容检查，不以删除线豁免。没有随仓归档的历史截图或附件明确标为“未归档”，不作为当前通过证据。当前链接、命令、源码和接口引用继续逐项检查。
+
 [文档入口](../README.md) · [需求总表与资料规则](../requirements/README.md) · [本次文档整理验收](../requirements/shared/rel004-requirements-and-documentation/qa.md)
 
 根目录分组、构建输出统一、可选扫描与赞助配置移除，以及空间占用分析见
@@ -59,14 +61,17 @@ node --experimental-strip-types scripts/control-ai-bot.ts launch
 Run the foreground launcher directly rather than through `pnpm`; this ensures
 it receives Ctrl-C and can stop its child before removing the temporary data.
 
-It gives the child a temporary data directory and home, chooses a free
-harness/webhook port pair, installs only the repository's fake engine, prints
-the URL, PID, data directory, and persistent log path, then stays attached to
-that exact child. The parent shell and the user's OpenMausBot data are
-untouched. Only `FAKE_CLAUDE_*` variables cross from the launcher's
-environment into that child, so a recipe can script the fake engine's mode,
-replies and tool calls without writing a wrapper CLI. Live calls add one
-exception: `AI_BOT_OPENAI_LIVE_URL` crosses when it is a loopback
+The launcher gives the child a temporary home and data directory and chooses
+free harness/webhook ports. Ordinary Bot turns use the real Pi SDK with the
+repository's loopback model fixture. Native CLI application tests use owned
+stand-ins separately; their launch records do not represent Pi turns. The
+printed URL, PID and persistent log belong to that exact child. The user's
+running app and personal data stay outside the fixture.
+
+Use the current launcher and its explicit test options to script replies,
+gates and tool calls. A historical fake CLI setting does not switch the
+primary chat runtime. For Live calls, `AI_BOT_OPENAI_LIVE_URL` is forwarded only
+when it is a loopback
 `http://127.0.0.1:PORT` (the fake GPT-Live that
 `node --experimental-strip-types server/testing/fake-openai-live.ts` prints),
 and `AI_BOT_OPENAI_LIVE_KEY` crosses only with it, so that key can only ever
@@ -423,3 +428,9 @@ removes only its temporary data directory. The server log remains at the
 printed path. Never kill processes by name and never delete a broad temp root.
 
 桌面灵动岛、主 Bot 对话、私有反馈及发版工作协议迁移见 [2026-11-28 迁移验收](island-feedback-release-20261128.md)。
+
+## 补充验收记录
+
+- [AI 服务设置验证](ai-service-settings.md)
+- [AI Bot MCP 页面排版验收](design-qa.md)
+- [国内图片接入验收](domestic-images-20261128.md)

@@ -23,11 +23,11 @@ request being required. Reload and confirm it remains signed out.
 
 Before retry (the synthetic failure leaves the account intact):
 
-![Recoverable sign-out error](evidence/codex-account/retry.png)
+Recoverable sign-out error（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/codex-account/retry.png`）
 
 After successful retry:
 
-![Ready to connect another account](evidence/codex-account/signed-out.png)
+Ready to connect another account（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/codex-account/signed-out.png`）
 
 ## Checks
 

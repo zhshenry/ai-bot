@@ -108,5 +108,5 @@ synthetic. These images establish renderer behavior, not provider acceptance.
 
 | Control | Before | After |
 | --- | --- | --- |
-| Conversation | ![Conversation before](evidence/opencode-variants/conversation-before.png) | ![Conversation after](evidence/opencode-variants/conversation-after.png) |
-| Profile | ![Profile before](evidence/opencode-variants/profile-before.png) | ![Profile after](evidence/opencode-variants/profile-after.png) |
+| Conversation | Conversation before（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/opencode-variants/conversation-before.png`） | Conversation after（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/opencode-variants/conversation-after.png`） |
+| Profile | Profile before（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/opencode-variants/profile-before.png`） | Profile after（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/opencode-variants/profile-after.png`） |

@@ -177,7 +177,7 @@
     "broken": []
   },
   "outstanding": [
-    "Repair the latest complete Windows Vitest failures (1335 in 408 files on b6f5c28dc); then complete the build and installed gate. Subsequent model repairs have targeted proof only.",
+    "Repair the latest complete Windows Vitest failures (981 in 370 files on d7a9a1c0a); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
     "User-relayed GrokBot live readback confirms one enabled coordinator/routine and head 17d21dc; stale routine prompt and validated final-candidate delivery remain pending",
     "Company network and authenticated WeLink CLI",
     "New release version and scope approval; real cross-version update"
@@ -259,16 +259,16 @@
     ]
   },
   "normalWindows": {
-    "run": 46427120132,
-    "sha": "23b7ab8d4870d493c49a04c49c11a9fc465d2e22",
+    "run": 46456645794,
+    "sha": "d7a9a1c0acccb66e69810e3232ab62de5cd0ad49",
     "status": "failed",
-    "totalFiles": 2842,
-    "failedFiles": 381,
-    "passed": 37708,
-    "failed": 1110,
-    "skipped": 1061,
+    "totalFiles": 2841,
+    "failedFiles": 370,
+    "passed": 37842,
+    "failed": 981,
+    "skipped": 1047,
     "installedGate": "skipped because Windows Vitest failed",
-    "report": "windows-vitest-23b7ab8d4.json"
+    "report": "windows-vitest-d7a9a1c0a.json"
   },
   "targetedAfterNormalRun": {
     "scope": "Latest full result per file; not a single full-repository run",
@@ -397,6 +397,18 @@
       "skipped": 1072,
       "installedGate": "skipped because Windows Vitest failed",
       "report": "windows-vitest-b6f5c28dc.json"
+    },
+    {
+      "run": 46427120132,
+      "sha": "23b7ab8d4870d493c49a04c49c11a9fc465d2e22",
+      "status": "failed",
+      "totalFiles": 2842,
+      "failedFiles": 381,
+      "passed": 37708,
+      "failed": 1110,
+      "skipped": 1061,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-23b7ab8d4.json"
     }
   ],
   "modelPickerRepair": {
@@ -433,5 +445,14 @@
       "cliAvailable": false
     },
     "sent": false
+  },
+  "currentContractBatch": {
+    "report": "current-contract-batch.json",
+    "focusedPassed": 191,
+    "focusedFailed": 0,
+    "nodePassed": 28,
+    "rootSync": true,
+    "installed": false,
+    "fullWindowsRerun": false
   }
 }

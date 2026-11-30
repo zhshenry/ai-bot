@@ -100,9 +100,9 @@ keyboard, Enter on a focused **Add reaction** opens the row, Arrow keys move,
 Enter chooses and focus returns to the button. The console has no `error`
 entries.
 
-![The reaction row open over a bot's question](evidence/reactions/open.png)
+The reaction row open over a bot's question（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/reactions/open.png`）
 
-![The question with a 👍 under it and the bot's reply after it](evidence/reactions/answered.png)
+The question with a 👍 under it and the bot's reply after it（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/reactions/answered.png`）
 
 The components themselves:
 

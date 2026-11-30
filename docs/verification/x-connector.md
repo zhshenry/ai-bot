@@ -1,35 +1,5 @@
-# X (Twitter) card
+# 旧 X 搜索接入已退役
 
-The X card in Apps shows whether bots can search and read X, and through what:
-a MausBot Cloud plan's included calls (with this month's use from the relay's
-`GET <AI_BOT_CLOUD_X_URL>/usage`), or the person's own treg key, which is used
-first. The card reads `GET /api/x/status`, which resolves the credential with
-the same function as the X tools' own routes.
+当前应用没有旧云套餐附送的 X 搜索额度、treg 密钥卡片或旧 X 内置工具。历史状态接口和内部工具请求返回退役结果，不能通过旧套餐或旧密钥恢复。
 
-## Isolated browser verification
-
-Use an installed Playwright module and Chromium executable, as for the
-[Whop fixture](whop.md), then run:
-
-```sh
-AI_BOT_UI_EVIDENCE_DIR=/tmp/aibot-x-connector-evidence \
-  node --experimental-strip-types scripts/verify-x-connector.ts
-```
-
-It starts two fake-engine servers, one without a plan and one wired to a
-loopback stand-in for the relay, with the same stand-in as treg
-(`AI_BOT_TREG_URL`). It drives the real Apps pop-up and checks:
-
-- With neither a key nor a plan, the card asks for a treg key and links to
-  treg.to. The managed install's Composio Twitter tile, which cannot connect
-  there, is gone.
-- Saving a key tests it at once ("treg is working ✓ Balance: $4.25."), and
-  **Remove key** takes the card back.
-- On a plan, the card shows "Included with your plan" and the month's use.
-- With both, the card says the own key is used first. Removing it falls back
-  to the plan.
-- A used-up month says when it resets and opens the key field.
-- At 390 px wide the pop-up does not scroll sideways.
-
-It saves a screenshot of each state. No real treg key, account or relay is
-used.
+拒绝边界由 `server/retired-connected-apps.test.ts` 验证；该检查同时保留独立邮箱、自定义 MCP 和模型提供方路由的范围，不能把模型连接误删为 X 接入。

@@ -85,7 +85,7 @@ server log path. The console output must contain no `error` entries.
 
 What the screenshot looks like when the recipe passes (`evidence/chat-ui/chat-ui.png`):
 
-![The isolated app after the recipe: Pepper's greeting, the sent "hello", a passed Bash chip and the fake reply](evidence/chat-ui/chat-ui.png)
+The isolated app after the recipe: Pepper's greeting, the sent "hello", a passed Bash chip and the fake reply（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/chat-ui/chat-ui.png`）
 
 The permanent form of this recipe is `scripts/testing/control-ai-bot-ui.e2e.test.ts`:
 

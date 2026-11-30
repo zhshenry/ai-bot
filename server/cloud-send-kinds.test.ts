@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { itemKey } from "../electron/cloud-send-parts.mjs";
 import { CalendarCallManager } from "./calendar-calls.ts";
-import { importedSkillHash, kindRecord, moveItems, moveKindsRoute, type MoveKindsDeps } from "./cloud-send-kinds.ts";
+import { importedSkillHash, kindRecord, moveItems, moveKindsRoute, MOVE_BOT_FIELDS, type MoveKindsDeps } from "./cloud-send-kinds.ts";
 import { readImportedSkills } from "./imported-skills.ts";
 import type { Routine, RoutineRun } from "./routines.ts";
 import { installLibrarySkill, readSkillLibraryIndex } from "./skill-library.ts";
@@ -112,23 +112,23 @@ describe("My Cloud takes an app event", () => {
   };
   const event = { id: "t1", botId: "b1", name: "Reply to email", prompt: "Draft a reply.", app: "gmail", event: "GMAIL_NEW_GMAIL_MESSAGE", config: {}, enabled: true };
 
-  it("refuses it for good while connected apps are not set up there, so the move goes on without it", async () => {
+  it("permanently refuses app events after connector retirement", async () => {
     for (const reason of ["unavailable", "self-hosted"] as const) {
       const there = appEvents({ available: false, reason });
-      const answer = await take(deps(HERE, { }), itemKey.moved("app-event", "t1"), event);
-      expect(answer).toMatchObject({ status: 409, body: { final: true } });
-      expect(answer.body.error).toMatch(/stays on the computer it came from/u);
+      const answer = await take(Object.assign(deps(HERE), { appEvents: () => there }), itemKey.moved("app-event", "t1"), event);
+      expect(answer).toMatchObject({ status: 410, body: { final: true } });
+      expect(answer.body.error).toBe("App event integrations have been removed.");
       expect(there.adopted).toEqual([]);
     }
   });
 
-  it("takes it where connected apps are set up, and a refusal that may pass is not final", async () => {
+  it("does not accept a historical app event or wait for a connector to return", async () => {
     const there = appEvents({ available: true });
-    expect((await take(deps(HERE, { }), itemKey.moved("app-event", "t1"), event)).status).toBe(200);
-    expect(there.adopted).toEqual(["t1"]);
+    expect((await take(Object.assign(deps(HERE), { appEvents: () => there }), itemKey.moved("app-event", "t1"), event)).status).toBe(410);
+    expect(there.adopted).toEqual([]);
     const notYet = await take(deps(HERE), itemKey.moved("app-event", "t1"), event);
-    expect(notYet.status).toBe(503);
-    expect(notYet.body.final).toBeUndefined();
+    expect(notYet.status).toBe(410);
+    expect(notYet.body.final).toBe(true);
   });
 });
 
@@ -164,14 +164,30 @@ describe("My Cloud takes a webhook and a call", () => {
 });
 
 describe("My Cloud sets a bot's move-only fields", () => {
+  it("accepts the bot fields emitted by the same build without retired settings", async () => {
+    const source = deps("/source"), destination = deps("/destination");
+    const record = Object.fromEntries(MOVE_BOT_FIELDS.map(field => [field, (source.store.bot("b1") as unknown as Record<string, unknown>)[field] ?? null]));
+    const answer = await take(destination, "bot:b1", record);
+    expect(answer.status, JSON.stringify(answer.body)).toBe(200);
+    expect(record).not.toHaveProperty("fallback");
+    expect(destination.patched).toHaveLength(1);
+  });
+
+  it("refuses an explicit retired fallback field without mutating the bot", async () => {
+    const d = deps("/data");
+    expect((await take(d, "bot:b1", { fallback: [{ instanceId: "claude", model: "h" }] })).status).toBe(400);
+    expect(d.patched).toEqual([]);
+    expect(d.chief).toEqual([]);
+  });
+
   it("as this computer has them: its own projects kept beside, an engine or library skill it lacks left out, and absent ones cleared", async () => {
     installLibrarySkill({ name: "digest", instructions: "---\nname: digest\ndescription: Digest.\n---\n\nDigest.\n", source: "test" });
     const d = deps("/data");
-    const fields = { hidden: null, pinned: true, chiefOfStaff: true, managedSections: ["Ops", "Ops"], fallback: [{ instanceId: "claude", model: "h" }, { instanceId: "gone", model: "x" }],
+    const fields = { hidden: null, pinned: true, chiefOfStaff: true, managedSections: ["Ops", "Ops"],
       projects: [{ id: "p1", name: "Launch", emoji: "🚀" }], playbooks: [{ key: "k", name: "Close", summary: "s", triggers: ["t"], instructions: "i" }], installedPackage: null,
       assignedSkills: ["digest", "missing"] };
     expect((await take(d, "bot:b1", fields)).status).toBe(200);
-    expect(d.patched[0]![1]).toEqual({ pinned: true, managedSections: ["Ops"], fallback: [{ instanceId: "claude", model: "h" }],
+    expect(d.patched[0]![1]).toEqual({ pinned: true, managedSections: ["Ops"],
       projects: [{ id: "p1", name: "Launch", emoji: "🚀" }, { id: "p-cloud", name: "Mine" }], playbooks: fields.playbooks, installedPackage: undefined, assignedSkills: ["digest"] });
     expect(d.chief).toEqual(["b1"]);
     expect((await take(d, "bot:b1", { hidden: true, chiefOfStaff: false })).status).toBe(200);

@@ -3,7 +3,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { ConnectorScopes } from "../../shared/connector-scopes.ts";
 import type { AppConfig } from "../config.ts";
 import { RoutineManager } from "../routines.ts";
 import { Store } from "../store.ts";
@@ -12,180 +11,83 @@ import { createProactive, WATCH_NAME } from "./proactive.ts";
 const dirs: string[] = [];
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-type Services = Record<string, { connected: boolean; accounts?: Array<{ id: string; status: string }> }>;
-
-function setup(options: { team?: boolean; driver?: string; configured?: () => boolean; cloud?: boolean; services?: Services; connectedServices?: () => Promise<Services> } = {}) {
+function setup(options: { team?: boolean; cloud?: boolean; driver?: string } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "aibot-proactive-"));
   dirs.push(dir);
-  const store = new Store(() => ({ instanceId: "claude", model: "claude-sonnet-5" }));
+  const store = new Store(() => ({ instanceId: "pi-agent", model: "fixture/model" }));
   const chief = store.createBot({ name: "Chief" });
   store.setChiefOfStaff(chief.id);
-  const reads: string[] = [];
-  const accounts: Array<string | undefined> = [];
-  
   let routines: RoutineManager | null = null;
   const make = () => createProactive({
     store, cfg: {} as AppConfig, dataDir: dir, team: options.team ?? false, routines: () => routines,
-    registry: { get: () => ({ driverKind: options.driver ?? "claudeAgent", adapter: {} as never }) },
-    mainThread: (botId) => store.bot(botId)?.threadId, threadBusy: () => false, notify: () => {}, engineName: () => "Claude", needsYou: () => [],
+    registry: { get: () => ({ driverKind: options.driver ?? "pi-agent", adapter: {} as never }) },
+    mainThread: botId => store.bot(botId)?.threadId, threadBusy: () => false, notify: () => {}, engineName: () => "Pi", needsYou: () => [],
     hostTimeZone: () => "UTC", decide: () => {}, stale: () => false, release: () => {}, owned: () => {},
     ...(options.cloud !== undefined ? { cloud: options.cloud } : {}),
   });
   const proactive = make();
-  routines = new RoutineManager({ file: join(dir, "routines.json"), botState: () => "ready", createTask: () => ({ threadId: "t" }), startTurn: async () => {}, checks: proactive.checks });
-  return { store, chief, proactive, make, reads, accounts, routines: () => routines! };
+  routines = new RoutineManager({ file: join(dir, "routines.json"), botState: () => "ready", createTask: () => ({ threadId: "t" }),
+    startTurn: async () => {}, checks: proactive.checks });
+  return { store, chief, proactive, make, routines };
 }
 
-describe("the Chief's default watch", () => {
-  it("is made once on a personal install, and never made again once it is deleted", () => {
-    const s = setup();
-    const watch = s.proactive.ensureWatch()!;
-    expect(watch).toMatchObject({ name: WATCH_NAME, botId: s.chief.id, checks: ["calendar", "mail", "runs"], access: "read-and-draft", deliver: "brief", enabled: true });
+function userRoutine(s: ReturnType<typeof setup>, enabled = true) {
+  return s.routines.create({ name: WATCH_NAME, prompt: "Keep my own reminder.", botId: s.chief.id, enabled,
+    schedule: { type: "interval", everyMinutes: 15, anchorAt: Date.now() + 60_000 },
+    checks: ["calendar", "mail", "runs"], access: "read-and-draft", deliver: "brief" });
+}
+
+describe("retired automatic external-app watches", () => {
+  it.each([{}, { cloud: false }, { cloud: true }, { team: true }])("never creates a default watch for %j", options => {
+    const s = setup(options);
     expect(s.proactive.ensureWatch()).toBeNull();
-    s.routines().remove(watch.id);
     expect(s.make().ensureWatch()).toBeNull();
-    expect(s.routines().listRoutines()).toEqual([]);
+    expect(s.routines.listRoutines()).toEqual([]);
   });
 
-  it("waits for connected apps: none on an install that cannot reach them, and made within a minute once it can", () => {
+  it("does not recreate the default during periodic checks or a restart", () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
-    let configured = false;
-    const s = setup({ configured: () => configured });
-    expect(s.proactive.ensureWatch()).toBeNull();
+    const s = setup({ cloud: false });
     s.proactive.start();
-    vi.advanceTimersByTime(60_000);
-    expect(s.routines().listRoutines()).toEqual([]);
-    configured = true;
-    vi.advanceTimersByTime(60_000);
+    vi.advanceTimersByTime(5 * 60_000);
     s.proactive.stop();
-    expect(s.routines().listRoutines().map((routine) => routine.name)).toEqual([WATCH_NAME]);
+    expect(s.make().ensureWatch()).toBeNull();
+    expect(s.routines.listRoutines()).toEqual([]);
   });
 
-  it("is never made on a hosted team workspace or a Team Cloud", () => {
-    const s = setup({ team: true });
+  it.each([true, false])("preserves an existing user routine with enabled=%s", enabled => {
+    const s = setup();
+    const saved = userRoutine(s, enabled);
     expect(s.proactive.ensureWatch()).toBeNull();
-    expect(s.routines().listRoutines()).toEqual([]);
+    expect(s.make().ensureWatch()).toBeNull();
+    expect(s.routines.listRoutines()).toEqual([saved]);
+    expect(s.routines.listRuns()).toEqual([]);
   });
 
-  it("is not made twice when one arrived with the Chief", () => {
-    const s = setup();
-    s.routines().create({ name: "Moved watch", prompt: "Watch.", botId: s.chief.id, schedule: { type: "interval", everyMinutes: 15, anchorAt: Date.now() + 60_000 },
-      checks: ["mail"], access: "read-and-draft", deliver: "brief" });
-    expect(s.proactive.ensureWatch()!.name).toBe("Moved watch");
-    expect(s.routines().listRoutines()).toHaveLength(1);
-  });
-});
-
-describe("the watch's checks", () => {
-  it("read nothing from an app the Chief may not use", async () => {
-    const s = setup();
-    const watch = s.proactive.ensureWatch()!;
-    s.store.patchBot(s.chief.id, { connectorScopes: { apps: { googlecalendar: "read" } } });
-    await s.proactive.checks.check(watch, { manual: true });
-    expect(s.reads.some((slug) => slug.startsWith("GMAIL_"))).toBe(false);
-    s.store.patchBot(s.chief.id, {  connectorScopes: { apps: {} } });
-    s.reads.length = 0;
-    await s.proactive.checks.check(watch, { manual: true });
-    expect(s.reads).toEqual([]);
+  it.each(["pi-agent", "claudeAgent"])("does not read retired mail/calendar apps through %s", async driver => {
+    const external = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("unexpected external request"));
+    const s = setup({ cloud: false, driver });
+    s.store.patchBot(s.chief.id, { connectorScopes: { apps: { gmail: "read", googlecalendar: "read" } } });
+    const routine = userRoutine(s);
+    await s.proactive.checks.check(routine, { manual: true });
+    await s.proactive.checks.check(routine, { manual: false });
+    expect(external).not.toHaveBeenCalled();
+    expect(s.routines.listRuns()).toEqual([]);
+    expect(s.store.messagesFor(s.chief.threadId).filter(message => message.setupSuggestion)).toEqual([]);
+    expect(s.routines.listRoutines()).toEqual([routine]);
   });
 
-  it("read the newest active account of an app with several, and name no account for an app with one", async () => {
-    const s = setup({ services: {
-      gmail: { connected: true, accounts: [{ id: "ca_expired", status: "EXPIRED" }, { id: "ca_newest", status: "ACTIVE" }, { id: "ca_older", status: "ACTIVE" }] },
-      googlecalendar: { connected: true, accounts: [{ id: "ca_cal", status: "ACTIVE" }] },
-    } });
-    await s.proactive.checks.check(s.proactive.ensureWatch()!, { manual: true });
-    const gmail = s.reads.flatMap((slug, index) => (slug.startsWith("GMAIL_") ? [s.accounts[index]] : []));
-    expect(gmail.length).toBeGreaterThan(0);
-    expect(new Set(gmail)).toEqual(new Set(["ca_newest"]));
-    expect(s.reads.flatMap((slug, index) => (slug.startsWith("GOOGLECALENDAR_") ? [s.accounts[index]] : []))).not.toContain("ca_cal");
-  });
-
-  it("read only an account the bot's limit allows, and name it even for an app with one account", async () => {
-    const s = setup({ services: {
-      gmail: { connected: true, accounts: [{ id: "ca_newest", status: "ACTIVE" }, { id: "ca_expired", status: "EXPIRED" }, { id: "ca_older", status: "ACTIVE" }] },
-      googlecalendar: { connected: true, accounts: [{ id: "ca_cal", status: "ACTIVE" }] },
-    } });
-    const limited: ConnectorScopes = { apps: { gmail: "read", googlecalendar: "read" }, accounts: { gmail: ["ca_expired", "ca_older"], googlecalendar: ["ca_cal"] } };
-    s.store.patchBot(s.chief.id, { connectorScopes: limited });
-    await s.proactive.checks.check(s.proactive.ensureWatch()!, { manual: true });
-    const gmail = s.reads.flatMap((slug, index) => (slug.startsWith("GMAIL_") ? [s.accounts[index]] : []));
-    expect(gmail.length).toBeGreaterThan(0);
-    expect(new Set(gmail)).toEqual(new Set(["ca_older"]));
-    const calendar = s.reads.flatMap((slug, index) => (slug.startsWith("GOOGLECALENDAR_") ? [s.accounts[index]] : []));
-    expect(calendar.length).toBeGreaterThan(0);
-    expect(new Set(calendar)).toEqual(new Set(["ca_cal"]));
-  });
-
-  it("never read as another account when none of the allowed accounts is active", async () => {
-    const s = setup({ services: { gmail: { connected: true, accounts: [{ id: "ca_newest", status: "ACTIVE" }, { id: "ca_older", status: "ACTIVE" }] }, googlecalendar: { connected: false } } });
-    const limited: ConnectorScopes = { apps: { gmail: "read" }, accounts: { gmail: ["ca_gone"] } };
-    s.store.patchBot(s.chief.id, { connectorScopes: limited });
-    await s.proactive.checks.check(s.proactive.ensureWatch()!, { manual: true });
-    const gmail = s.reads.flatMap((slug, index) => (slug.startsWith("GMAIL_") ? [s.accounts[index]] : []));
-    expect(gmail.length).toBeGreaterThan(0);
-    expect(new Set(gmail)).toEqual(new Set(["ca_gone"]));
-  });
-
-  it("still name an allowed account when the account lookup fails", async () => {
-    let calls = 0;
-    const s = setup({ connectedServices: async () => {
-      if (calls++) throw new Error("composio down");
-      return { gmail: { connected: true, accounts: [{ id: "ca_newest", status: "ACTIVE" }, { id: "ca_older", status: "ACTIVE" }] }, googlecalendar: { connected: false } };
-    } });
-    const limited: ConnectorScopes = { apps: { gmail: "read" }, accounts: { gmail: ["ca_older"] } };
-    s.store.patchBot(s.chief.id, { connectorScopes: limited });
-    await s.proactive.checks.check(s.proactive.ensureWatch()!, { manual: true });
-    const gmail = s.reads.flatMap((slug, index) => (slug.startsWith("GMAIL_") ? [s.accounts[index]] : []));
-    expect(gmail.length).toBeGreaterThan(0);
-    expect(new Set(gmail)).toEqual(new Set(["ca_older"]));
-  });
-
-  it("ask for the accounts again after a failed lookup instead of keeping its fallback for the session", async () => {
-    let calls = 0;
-    const s = setup({ connectedServices: async () => {
-      if (++calls === 2) throw new Error("composio down");
-      return {
-        gmail: { connected: true, accounts: [{ id: "ca_newest", status: "ACTIVE" }, { id: "ca_older", status: "ACTIVE" }] },
-        googlecalendar: { connected: true, accounts: [{ id: "ca_cal_newest", status: "ACTIVE" }, { id: "ca_cal_older", status: "ACTIVE" }] },
-      };
-    } });
-    const limited: ConnectorScopes = { apps: { gmail: "read", googlecalendar: "read" }, accounts: { gmail: ["ca_older"] } };
-    s.store.patchBot(s.chief.id, { connectorScopes: limited });
-    await s.proactive.checks.check(s.proactive.ensureWatch()!, { manual: true });
-    const named = (prefix: string) => s.reads.flatMap((slug, index) => (slug.startsWith(prefix) ? [s.accounts[index]] : []));
-    expect(new Set(named("GMAIL_"))).toEqual(new Set(["ca_older"]));
-    expect(named("GOOGLECALENDAR_")).toContain("ca_cal_newest");
-  });
-
-  it("belong to the main agent only: a briefing routine of another bot reads nothing", async () => {
+  it("does not read another bot's apps through an existing briefing routine", async () => {
+    const external = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("unexpected external request"));
     const s = setup();
     const other = s.store.createBot({ name: "Scout" });
-    const routine = s.routines().create({ name: "Scout brief", prompt: "Watch.", botId: other.id, schedule: { type: "interval", everyMinutes: 15, anchorAt: Date.now() + 60_000 },
-      checks: ["mail"], deliver: "brief" });
+    const routine = s.routines.create({ name: "Scout brief", prompt: "Watch.", botId: other.id,
+      schedule: { type: "interval", everyMinutes: 15, anchorAt: Date.now() + 60_000 }, checks: ["mail"], deliver: "brief" });
     expect(await s.proactive.checks.check(routine, { manual: true })).toEqual({});
-    expect(s.reads).toEqual([]);
-  });
-});
-
-describe("the suggestion to add a helper-model key", () => {
-  const suggested = async (options: { cloud?: boolean; team?: boolean }) => {
-    const s = setup(options);
-    const watch = s.proactive.ensureWatch() ?? { id: "none", botId: s.chief.id, deliver: "brief", checks: ["mail"] } as never;
-    await s.proactive.checks.check(watch, { manual: true });
-    return s.store.messagesFor(s.store.bot(s.chief.id)!.threadId).filter((message) => message.setupSuggestion);
-  };
-
-  it("is posted once on a desktop with Gmail connected and no helper model", async () => {
-    expect(await suggested({ cloud: false })).toHaveLength(1);
-  });
-
-  it("is never posted on Cloud, nor on a hosted team workspace or a Team Cloud", async () => {
-    expect(await suggested({ cloud: true })).toEqual([]);
-    expect(await suggested({ cloud: false, team: true })).toEqual([]);
-    expect(await suggested({})).toEqual([]);
+    expect(external).not.toHaveBeenCalled();
   });
 });

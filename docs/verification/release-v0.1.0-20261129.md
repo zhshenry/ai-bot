@@ -52,7 +52,7 @@
 - [下载后安装验收，run 46178787714 / attempt 1](https://github.com/zhshenry/ai-bot/actions/runs/46178787714)：`workflow_dispatch`，工作流 `.github/workflows/ai-bot-release-verification.yml`，ref 为 `v0.1.0`，head / tested 候选为 `0e5b1a2481d7d6875730917e24a2f6889eb075af`。锁文件安装通过；草稿下载步骤报 `Release does not exist`，安装步骤未执行。
 - [权限修复后的安装验收，run 46216654843 / attempt 1](https://github.com/zhshenry/ai-bot/actions/runs/46216654843)：工作流分支 `codex/verify-v0.1.0` / `5077ce72973d7a3a77c457f896eb4dedd73e6db2`，应用 tested SHA 为 `0e5b1a2481d7d6875730917e24a2f6889eb075af`。草稿下载、真实安装和应用启动成功；便利贴列表断言超时，原因是验收脚本的 `.island-note-list` 与真实组件 `.island-notes-list` 不一致。
 - [最终安装验收，run 46217131833 / attempt 1](https://github.com/zhshenry/ai-bot/actions/runs/46217131833)：成功。验收器 head 为 `6cb0954b139d1483c66746dd301de3b2b2349a8b`，应用始终 checkout `v0.1.0` / `0e5b1a2481d7d6875730917e24a2f6889eb075af`，仅修正验收选择器并单独记录 verifier SHA，保留完整重启断言；资产未重建。唯一 artifact ID 为 `15292960435`，名称 `ai-bot-release-verification-46217131833-1`，原始证据共 18185 字节。
-- [CI，run 46175219982](https://github.com/zhshenry/ai-bot/actions/runs/46175219982)：失败。文档守卫仍无条件读取当前 OSS 快照没有的 `enterprise/server/workspace-access.ts`。
+- [CI，run 46175219982](https://github.com/zhshenry/ai-bot/actions/runs/46175219982)：失败。文档守卫仍无条件读取当前 OSS 快照没有的 ~~`enterprise/server/workspace-access.ts`~~（已移除，仅为当时记录，不是当前验证入口）。
 - [Docker，run 46175220128](https://github.com/zhshenry/ai-bot/actions/runs/46175220128)：失败。镜像构建、启动后 `/api/edition` 返回 OSS；旧商业版校验仍要求许可拒绝文案和商业层文件。未发布 GHCR 镜像。
 - [Windows 全量回归，run 46175220051](https://github.com/zhshenry/ai-bot/actions/runs/46175220051)：运行约 90 分钟后取消。`pnpm test` 未完成，迁移、构建与安装步骤未执行，不能标记为通过。
 - 初始候选的完整本地 Vitest 运行约 9 小时后主动结束并清理本轮所有的测试进程树，已有失败且未完成；不能用最终候选的定向通过数字替代全库结果。旧 CLI 主聊天、移除的远程功能及部分 UI / 语言夹具尚待逐项核对。

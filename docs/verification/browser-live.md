@@ -126,7 +126,7 @@ from the menu (new engine) still shows bands on purpose.
 | --- | --- | --- | --- |
 | ![Before](images/browser-fill/before-midnight-maximized.png) | ![After](images/browser-fill/after-midnight-maximized.png) | ![Wide](images/browser-fill/after-midnight-advanced-wide.png) | ![Tablet](images/browser-fill/after-new-engine-tablet-preset.png) |
 
-`scripts/testing/browser-fill.e2e.test.ts` runs the agent-browser side against the pinned engine and
+已移除的旧截图脚本不再作为当前验证入口；下述为当时流程记录：它曾运行 the agent-browser side against the pinned engine and
 `server/browser/viewers/viewers.e2e.test.ts` the new engine's (`AI_BOT_CDP_CHROME`).
 
 `scripts/testing/browser-input.e2e.test.ts` drives input on the pinned engine through the real server: a person takes
@@ -152,7 +152,7 @@ pnpm exec vitest run server/browser-engine.test.ts server/browser-runtime.test.t
   src/components/BrowserPanel.test.ts src/components/SignInRequestCard.test.ts \
   server/sign-in-request.e2e.test.ts server/login-fill.test.ts server/vault-store.test.ts \
   server/totp.test.ts server/routes/logins.test.ts src/components/VaultSettings.test.ts \
-  server/saved-login.e2e.test.ts server/onepassword.test.ts scripts/prepare-duckdb.test.mjs
+  server/saved-login.e2e.test.ts scripts/prepare-duckdb.test.mjs
 ```
 
 Those tests cover native transport lifecycle, owner/session scoping, gate races,

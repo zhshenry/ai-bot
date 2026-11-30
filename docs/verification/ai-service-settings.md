@@ -43,7 +43,7 @@
 
 - 设置索引的 13 项旧测试在修改前后失败列表一致，涉及已改变的页面、Overview 和套餐搜索预期；对照见 [基线结果](ai-service-settings/baseline-comparison.json)。
 - 扩展凭据检查 `server/credential-phase2.test.ts` 有两项旧 `tts.key`／桌面回退值断言未通过。它们不使用本轮新增的 `tts.customKey`；本轮新增字段的加密保存、重启恢复、环境隔离及移除路径有独立验证。
-- `server/bot-box/env.test.ts` 的全量名称盘点仍读取工作区已经删除的 `electron/accounts-main.mjs`，该项无法完成；新增变量已列为仅服务端使用，并通过实际移除函数的专门断言。
+- `server/bot-box/env.test.ts` 的全量名称盘点仍读取工作区已经删除的 ~~`electron/accounts-main.mjs`~~（已移除，仅为当时记录，不是当前验证入口），该项无法完成；新增变量已列为仅服务端使用，并通过实际移除函数的专门断言。
 - 既有评估跳过项不计为通过。生产构建仍有既有 CSS `::highlight`、依赖注释及分块体积警告。
 - 本轮没有认证真实 OpenAI、Azure、Google 或国内供应商的在线能力，也未验证实体麦克风、真实双向语音或安装包。浏览器代理在受控服务重启时的 `ECONNRESET` 属于重启断连，未观察到浏览器脚本错误。
 

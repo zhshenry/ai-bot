@@ -25,7 +25,7 @@ verification artifacts, not the user's installed profile.
 Pi SDK background call without tools; eight full-server checks passed. Related
 message DB, replay, upkeep, forget, tool and Pi-runtime suites passed their
 final per-file checks (one existing skip). Build, changed-file oxlint and
-whitespace checks passed. An additional unchanged `recall-disclosure.test.ts`
+whitespace checks passed. An additional unchanged `server/recall-disclosure.test.ts`
 Portuguese assertion fails because pt-br is no longer shipped and falls back
 to English; this adaptation does not change that locale policy.
 

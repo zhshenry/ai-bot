@@ -47,12 +47,12 @@ together. Known Bot colors and Unicode-negative matches were also checked.
 
 The actual composer send settled, with the mixed-script text preserved in the
 user bubble and colored mentions in the fake-engine reply. Evidence:
-[before](evidence/mentions/rtl-before.png),
-[after](evidence/mentions/rtl-after.png),
-[sent/light](evidence/mentions/rtl-sent-light.png),
-[DOM](evidence/mentions/rtl-dom.json),
-[wait](evidence/mentions/rtl-wait.json), and
-[transcript](evidence/mentions/rtl-messages.json).
+before（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/mentions/rtl-before.png`）,
+after（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/mentions/rtl-after.png`）,
+sent/light（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/mentions/rtl-sent-light.png`）,
+DOM（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/mentions/rtl-dom.json`）,
+wait（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/mentions/rtl-wait.json`）, and
+transcript（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/mentions/rtl-messages.json`）.
 
 ```sh
 node --experimental-strip-types scripts/verify-mentions.ts --bot-mentions
@@ -117,11 +117,11 @@ mixes all ten palette colors with repeated/reversed names and reversed roster
 order in both MentionText and ChatMarkdown. All 26 focused tests, typecheck and
 targeted lint passed; no additional production-code change was needed.
 
-Evidence: [dark screenshot](evidence/mentions/multi-bot-dark.png),
-[light screenshot](evidence/mentions/multi-bot-light.png),
-[computed styles](evidence/mentions/multi-bot-dom.json),
-[wait](evidence/mentions/multi-bot-wait.json) and
-[transcript](evidence/mentions/multi-bot-messages.json).
+Evidence: dark screenshot（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/mentions/multi-bot-dark.png`）,
+light screenshot（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/mentions/multi-bot-light.png`）,
+computed styles（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/mentions/multi-bot-dom.json`）,
+wait（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/mentions/multi-bot-wait.json`） and
+transcript（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/mentions/multi-bot-messages.json`）.
 
 Run details (2026-09-07, isolated API `http://127.0.0.1:21621`, renderer
 `http://127.0.0.1:5173/__mentions.html`):
@@ -176,11 +176,11 @@ node --experimental-strip-types scripts/control-ai-bot.ts messages --channel 2ee
 
 Recorded on 2026-09-07; printed log:
 `%TEMP%/openmausbot-verification-evidence/server-1788791336713-2520.log`.
-The channel settled. Evidence: [wait](evidence/mentions/bot-reply-wait.json),
-[transcript](evidence/mentions/bot-reply-messages.json),
-[DOM palettes](evidence/mentions/bot-reply-dom.json),
-[dark screenshot](evidence/mentions/bot-reply-dark.png) and
-[light screenshot](evidence/mentions/bot-reply-light.png).
+The channel settled. Evidence: wait（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/mentions/bot-reply-wait.json`）,
+transcript（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/mentions/bot-reply-messages.json`）,
+DOM palettes（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/mentions/bot-reply-dom.json`）,
+dark screenshot（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/mentions/bot-reply-dark.png`） and
+light screenshot（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/mentions/bot-reply-light.png`）.
 All 792 renderer tests (102 files), typecheck, renderer build and targeted
 oxlint passed. The full server/Electron suite was not repeated for these
 renderer and fixture changes.
@@ -192,5 +192,5 @@ roster; historical names no longer in that roster stay plain text.
 
 | Skin | Before | After |
 | --- | --- | --- |
-| Midnight | ![Before: plain mentions](evidence/mentions/before-dark.png) | ![After: highlighted mentions](evidence/mentions/after-dark.png) |
-| Atelier | ![Before: plain mentions](evidence/mentions/before-light.png) | ![After: highlighted mentions](evidence/mentions/after-light.png) |
+| Midnight | Before: plain mentions（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/mentions/before-dark.png`） | After: highlighted mentions（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/mentions/after-dark.png`） |
+| Atelier | Before: plain mentions（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/mentions/before-light.png`） | After: highlighted mentions（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/mentions/after-light.png`） |

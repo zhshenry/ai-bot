@@ -22,7 +22,6 @@ export const MOVE_BOT_PARTS = Object.freeze({
   pinned: ["pinned"],
   chief: ["chiefOfStaff", "managedSections"],
   helper: ["defaultBot", "sidebarHidden", "welcomed"],
-  fallback: ["fallback"],
   projects: ["projects"],
   playbooks: ["playbooks"],
   package: ["installedPackage"],

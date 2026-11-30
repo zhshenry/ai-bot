@@ -22,7 +22,7 @@
 | 3 | 说明／保留 | 本机后台运行仍供长任务、例行任务使用；不再关联配对 | [src/components/settings/BackgroundRunRow.tsx](../../src/components/settings/BackgroundRunRow.tsx) |
 | 4 | 代码完成 | 合并运行环境；CLI 分母七种，不计 Pi | [src/components/settings/PlaceStatusRows.tsx](../../src/components/settings/PlaceStatusRows.tsx) |
 | 5 | 代码完成 | 删除工具排列、圆形置顶、全局置顶设置与偏好 | [src/components/settings/pages/AppPages.tsx](../../src/components/settings/pages/AppPages.tsx) |
-| 6 | 说明／保留 | 固定网页作为个人快捷面板保留 | [src/components/PinnedPanelsSettings.tsx](../../src/components/PinnedPanelsSettings.tsx) |
+| 6 | 说明／保留 | 固定网页作为个人快捷面板保留 | ~~src/components/PinnedPanelsSettings.tsx~~（文件已移除，仅保留历史路径；原路径：~~`../../src/components/PinnedPanelsSettings.tsx`~~） |
 | 7 | 代码完成 | 外观保留主题、材质、显示、字体宽度；布局折叠 | [src/components/settings/pages/AppPages.tsx](../../src/components/settings/pages/AppPages.tsx) |
 | 8 | 说明／保留 | 离开邮件是团队管理服务能力；个人本机不承诺可用 | [src/components/AwayEmailsSetting.tsx](../../src/components/AwayEmailsSetting.tsx) |
 | 9 | 代码完成 | 个性化和设备通知并入通用；作用范围区分 | [src/components/settings/pages/AppPages.tsx](../../src/components/settings/pages/AppPages.tsx) |
@@ -54,7 +54,7 @@
 | 35 | 按安排后续 | 自有 GitHub Releases 实际在线检查、下载安装、升级验证尚未接入 | [server/routes/update-check.ts](../../server/routes/update-check.ts) |
 | 36 | 部分完成 | 帮助中心及上游反馈已删除；自有反馈收件服务尚未接入 | [src/components/settings/pages/AppPages.tsx](../../src/components/settings/pages/AppPages.tsx) |
 | 37 | 代码完成 | 按后续两张截图移除九步应用导览，保留完整欢迎及重播 | [src/components/AppSettingsRows.tsx](../../src/components/AppSettingsRows.tsx) |
-| 38 | 代码完成 | 关于弹窗内容与链接改为本产品 | [src/components/AboutDialog.tsx](../../src/components/AboutDialog.tsx) |
+| 38 | 代码完成 | 关于弹窗内容与链接改为本产品 | ~~src/components/AboutDialog.tsx~~（文件已移除，仅保留历史路径；原路径：~~`../../src/components/AboutDialog.tsx`~~） |
 | 39 | 代码完成 | 删除旧远程客户端入口；历史数据不擦除 | [electron/main.mjs](../../electron/main.mjs) |
 | 40 | 代码完成 | 七个顶级设置栏目及安全别名 | [src/components/settings/settings-index.ts](../../src/components/settings/settings-index.ts) |
 | 41 | 说明／保留 | 保留不同能力和全局／设备／Bot／对话作用范围 | [UX-CONTRACT.md](../../UX-CONTRACT.md) |

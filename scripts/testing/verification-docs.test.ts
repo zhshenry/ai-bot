@@ -14,14 +14,27 @@ const recipes = readdirSync(DOCS).filter((name) => name.endsWith(".md")).sort();
 const text = (recipe: string) => readFileSync(join(DOCS, recipe), "utf8");
 // Paths inside external links belong to other repositories.
 const withoutUrls = (markdown: string) => markdown.replace(/\[[^\]]*\]\(https?:\/\/[^)]+\)/g, " ").replace(/https?:\/\/\S+/g, " ");
+function withoutRetired(markdown: string): string {
+  let fence: string | null = null;
+  return markdown.split("\n").map(line => {
+    const mark = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+    if (fence) {
+      if (mark?.[0] === fence[0] && mark.length >= fence.length) fence = null;
+      return line;
+    }
+    if (mark) { fence = mark; return line; }
+    return line.replace(/~~[^\r\n]*?~~/g, " ");
+  }).join("\n");
+}
 const cited = (pattern: RegExp) => {
   const hits: string[] = [];
   for (const recipe of recipes) {
-    for (const match of withoutUrls(text(recipe)).matchAll(pattern)) hits.push(`${recipe}: ${match[1]!}`);
+    for (const match of withoutUrls(withoutRetired(text(recipe))).matchAll(pattern)) hits.push(`${recipe}: ${match[1]!}`);
   }
   return hits;
 };
 const target = (hit: string) => hit.slice(hit.indexOf(": ") + 2);
+const referenceExists = (hit: string) => existsSync(resolve(target(hit).startsWith(".") ? DOCS : ROOT, target(hit)));
 
 // The verbs `help` prints, minus the shell line under "isolated fixture".
 const helpVerbs = new Set([...HELP.matchAll(/^ {2}([a-z][\w-]*)(?= |$)/gm)].map((match) => match[1]!).filter((verb) => verb !== "node"));
@@ -35,7 +48,7 @@ const routeModules = readdirSync(ROUTES_DIR, { recursive: true, encoding: "utf8"
   .filter((name) => name.endsWith(".ts") && !name.endsWith(".test.ts")).sort()
   .map((name) => join(ROUTES_DIR, name));
 const featureRouteModules = ["data/routes.ts", "workspace-backup-http.ts", "cloud-move-http.ts"].map((name) => join(ROOT, "server", name));
-const serverSource = [join(ROOT, "server", "index.ts"), ...routeModules, ...featureRouteModules]
+const serverSource = [join(ROOT, "server", "index.ts"), join(ROOT, "scripts/feedback-receiver/server.mjs"), ...routeModules, ...featureRouteModules]
   .map((file) => readFileSync(file, "utf8")).join("\n");
 const hooksSource = readFileSync(join(ROOT, "server", "webhook-ingress.ts"), "utf8");
 // server/index.ts matches routes two ways: `path === "/api/x"` and
@@ -43,7 +56,7 @@ const hooksSource = readFileSync(join(ROOT, "server", "webhook-ingress.ts"), "ut
 const routePatterns = [...serverSource.matchAll(/\/(\^\\\/api\\\/(?:\[(?:[^\]\\]|\\.)*\]|[^/\\\n[]|\\.)*)\/[a-z]*/g)].map((match) => new RegExp(match[1]!));
 const PLACEHOLDER = /^(ID|:[\w-]+|<[^>]+>|\{[^}]+\})$/;
 
-const slug = (heading: string) => heading.trim().toLowerCase().replace(/[^\w\- ]/g, "").replace(/\s+/g, "-");
+const slug = (heading: string) => heading.trim().toLowerCase().replace(/[^\p{L}\p{N}\p{M}_\- ]/gu, "").replace(/\s+/g, "-");
 
 describe("docs/verification recipes cite things that exist", () => {
   it("use control:ai-bot verbs that help lists", () => {
@@ -58,13 +71,13 @@ describe("docs/verification recipes cite things that exist", () => {
   it("cite source files that exist", () => {
     const refs = cited(/(?<![\w/.-])((?:scripts|server|src|shared|electron|companion|enterprise)\/[\w./-]+\.(?:ts|tsx|mjs|cjs|py))(?![\w/])/g);
     expect(refs.length).toBeGreaterThan(50);
-    expect([...new Set(refs.filter((hit) => !existsSync(join(ROOT, target(hit)))))]).toEqual([]);
+    expect([...new Set(refs.filter((hit) => !referenceExists(hit)))]).toEqual([]);
   });
 
   it("cite test files that exist", () => {
     const refs = cited(/(?<![\w/.-])([\w./-]+\.test\.(?:ts|mjs))(?![\w/])/g);
     expect(refs.length).toBeGreaterThan(20);
-    expect([...new Set(refs.filter((hit) => !existsSync(join(ROOT, target(hit)))))]).toEqual([]);
+    expect([...new Set(refs.filter((hit) => !referenceExists(hit)))]).toEqual([]);
   });
 
   it("cite API routes the server registers", () => {
@@ -75,7 +88,7 @@ describe("docs/verification recipes cite things that exist", () => {
       const source = path.startsWith("/hooks/") ? hooksSource : serverSource;
       const segments = path.split("/").slice(1);
       const literal = segments.findIndex((segment) => PLACEHOLDER.test(segment));
-      if (literal === -1) return source.includes(`"${path}"`) || routePatterns.some((pattern) => pattern.test(path));
+      if (literal === -1) return ["\"", "'"].some(quote => source.includes(quote + path + quote)) || routePatterns.some((pattern) => pattern.test(path));
       // a placeholder path is known by its first two segments
       const prefix = `/${segments.slice(0, Math.min(2, literal)).join("/")}`;
       return source.includes(`"${prefix}`) || source.includes(`${prefix}/`)
@@ -91,6 +104,17 @@ describe("docs/verification recipes cite things that exist", () => {
       .toBe("  `server/index.ts`");
   });
 
+  it("checks current references while keeping retired history explicit", () => {
+    expect(slug("收件箱最近已读")).toBe("收件箱最近已读");
+    expect(slug("AI 设置卡片层级")).toBe("ai-设置卡片层级");
+    expect(withoutRetired("`server/index.ts` and ~~`server/removed.ts`~~")).toBe("`server/index.ts` and  ");
+    expect(withoutRetired("~~obsolete\n`server/index.ts`~~")).toContain("server/index.ts");
+    expect(withoutRetired("```sh\n~~server/removed.ts~~\n```\n~~`server/old.ts`~~"))
+      .toBe("```sh\n~~server/removed.ts~~\n```\n ");
+    expect(referenceExists("example.md: ../../server/index.ts")).toBe(true);
+    expect(referenceExists("example.md: ../../server/does-not-exist.ts")).toBe(false);
+  });
+
   it("are all reachable from README.md", () => {
     const linked = new Set([...text("README.md").matchAll(/\]\(([^)#\s]+\.md)/g)].map((match) => match[1]!));
     expect(recipes.filter((recipe) => recipe !== "README.md" && !linked.has(recipe))).toEqual([]);
@@ -99,7 +123,7 @@ describe("docs/verification recipes cite things that exist", () => {
   it("link to files and headings that exist", () => {
     const broken: string[] = [];
     for (const recipe of recipes) {
-      for (const [, link] of text(recipe).matchAll(/\]\(([^)\s]+)\)/g)) {
+      for (const [, link] of withoutRetired(text(recipe)).matchAll(/\]\(([^)\s]+)\)/g)) {
         if (/^(https?:|mailto:|#)/.test(link!)) continue;
         const [file, anchor] = link!.split("#");
         const resolved = resolve(DOCS, file!);

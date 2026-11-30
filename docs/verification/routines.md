@@ -44,11 +44,10 @@ concurrent direct edit that adds protected instructions is preserved.
 The disposable fake-engine fixture reads a long schedule and webhook through
 the real MCP tools, changes one sentence, and checks the full saved text and
 readback. It also checks hidden credentials, refused mixed-field replacements,
-and renames that preserve instructions. App-event coverage uses its real
-manager and a loopback broker stand-in; no real connected account is used.
+and renames that preserve instructions. The retired connector's app-event manager is not part of this current command; schedule and webhook instruction checks remain.
 
 ```sh
-pnpm exec vitest run server/trigger-instructions.e2e.test.ts server/trigger-tools.test.ts server/automation-instructions.test.ts server/routine-requests.test.ts server/webhook-requests.test.ts server/app-triggers.test.ts
+pnpm exec vitest run server/trigger-instructions.e2e.test.ts server/trigger-tools.test.ts server/automation-instructions.test.ts server/routine-requests.test.ts server/webhook-requests.test.ts
 ```
 
 ## Launch the isolated renderer

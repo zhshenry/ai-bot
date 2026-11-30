@@ -1,0 +1,1060 @@
+{
+  "changed": 42,
+  "missingIndex": [
+    "ai-service-settings.md",
+    "design-qa.md",
+    "domestic-images-20261128.md"
+  ],
+  "unarchived": [
+    {
+      "file": "automation-reports.md",
+      "path": "evidence/automation-reports/report-in-chat.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "automation-reports.md",
+      "path": "evidence/automation-reports/question-in-chat.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "automation-reports.md",
+      "path": "evidence/automation-reports/after-five-runs.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "automation-reports.md",
+      "path": "evidence/automation-reports/see-run.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "bot-continuity.md",
+      "path": "evidence/model-picker-signed-out/signed-out.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "bot-continuity.md",
+      "path": "evidence/model-picker-signed-out/looking-for-local-models.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "bot-continuity.md",
+      "path": "evidence/model-picker-signed-out/missing-cli.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "chat-polish.md",
+      "path": "evidence/chat-polish/settings-desktop.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "chat-polish.md",
+      "path": "evidence/chat-polish/settings-narrow.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "chat-polish.md",
+      "path": "evidence/chat-polish/chat-details.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "chat-ui.md",
+      "path": "evidence/chat-ui/chat-ui.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "claude-account.md",
+      "path": "evidence/claude-account/confirmation.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "codex-account.md",
+      "path": "evidence/codex-account/retry.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "codex-account.md",
+      "path": "evidence/codex-account/signed-out.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "compat-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/test-targets.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/tests-final.txt",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/native-final.txt",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/cua-smoke.txt",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/packaged-smoke.txt",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/http-verification.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/runtime-desktop.png",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/runtime-narrow.png",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/fixture-closed.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/verification-result.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-residue-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/remaining-runtime-addresses.txt",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-residue-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/remaining-runtime-domains.txt",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-residue-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/cli-exit-before.txt",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-residue-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/authorized-test-targets.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-residue-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/tests-authorized-final.txt",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-residue-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/compressed-records-20261129/archive/legacy-experiments/compat-residue-20261128/authorized-test-result.json.gz",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-residue-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/tests-cli-e2e.txt",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-residue-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/tests-cli-token-file.txt",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-residue-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/native.txt",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-residue-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/tests-focused.txt",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-residue-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/packaged-smoke.txt",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-residue-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/http-verification.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-residue-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/runtime-desktop.png",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-residue-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/runtime-narrow.png",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-residue-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/ui-verification.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "compat-residue-cleanup-20261128.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/authorized-cleanup.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "custom-acp-models.md",
+      "path": "evidence/custom-acp-models/before.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "custom-acp-models.md",
+      "path": "evidence/custom-acp-models/model-picker.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "custom-acp-models.md",
+      "path": "evidence/custom-acp-models/flash-thinking.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "dictation.md",
+      "path": "../screenshots/dictation/before.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "dictation.md",
+      "path": "../screenshots/dictation/after.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "feedback-live-20261129.md",
+      "path": "../../.aibot-scratch/verify-evidence/feedback-deploy-20261129/candidate-summary.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "feedback-live-20261129.md",
+      "path": "../../.aibot-scratch/verify-evidence/feedback-deploy-20261129/deploy.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "feedback-live-20261129.md",
+      "path": "../../.aibot-scratch/verify-evidence/feedback-deploy-20261129/client-trace.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "feedback-live-20261129.md",
+      "path": "../../.aibot-scratch/verify-evidence/feedback-deploy-20261129/client-result.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "feedback-live-20261129.md",
+      "path": "../../.aibot-scratch/verify-evidence/feedback-deploy-20261129/after.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "feedback-live-20261129.md",
+      "path": "../../.aibot-scratch/verify-evidence/feedback-deploy-20261129/github-proof.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "feedback-live-20261129.md",
+      "path": "../../.aibot-scratch/verify-evidence/feedback-deploy-20261129/production-candidate-tests.log",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "feedback-live-20261129.md",
+      "path": "../../.aibot-scratch/compute-swas-open/feedback-e2e-20261129/health.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "feedback-live-20261129.md",
+      "path": "../../.aibot-scratch/compute-swas-open/feedback-e2e-20261129/client-trace.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "feedback-live-20261129.md",
+      "path": "../../.aibot-scratch/compute-swas-open/feedback-e2e-20261129/client-result.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "feedback-live-20261129.md",
+      "path": "../../.aibot-scratch/compute-swas-open/feedback-e2e-20261129/after-rejection.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "feedback-live-20261129.md",
+      "path": "../../.aibot-scratch/compute-swas-open/feedback-e2e-20261129/server-summary.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "feedback-live-20261129.md",
+      "path": "../../.aibot-scratch/compute-swas-open/feedback-e2e-20261129/github-check.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "feedback-live-20261129.md",
+      "path": "../../.aibot-scratch/compute-swas-open/feedback-e2e-20261129/server-inspection.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "feedback-live-20261129.md",
+      "path": "../../.aibot-scratch/compute-swas-open/feedback-e2e-20261129/verification-result.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "github-updates-20261129.md",
+      "path": "../../scripts/release/prepare-portable.ps1",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "github-updates-20261129.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/remote-status.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "github-updates-20261129.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-ui.txt",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "github-updates-20261129.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-broadcast.txt",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "github-updates-20261129.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-sdk.txt",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "github-updates-20261129.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/ui-report.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "github-updates-20261129.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/static-audit.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "github-updates-20261129.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/updates-ready-desktop.png",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "github-updates-20261129.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/updates-downloading-narrow.png",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "github-updates-20261129.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/updates-ready-dark-en.png",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "github-updates-20261129.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-migration.txt",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "github-updates-20261129.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-native.txt",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "github-updates-20261129.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-before.txt",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "github-updates-20261129.md",
+      "path": "../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/verification-result.json",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "interval-restrictions.md",
+      "path": "evidence/interval-restrictions/before.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "interval-restrictions.md",
+      "path": "evidence/interval-restrictions/after.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "japanese-desktop.md",
+      "path": "evidence/japanese-desktop/before.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "japanese-desktop.md",
+      "path": "evidence/japanese-desktop/after.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "japanese-desktop.md",
+      "path": "evidence/japanese-desktop/recreated.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "local-vm-resume.md",
+      "path": "evidence/local-vm-resume/before.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "local-vm-resume.md",
+      "path": "evidence/local-vm-resume/stopped.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "local-vm-resume.md",
+      "path": "evidence/local-vm-resume/starting.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "local-vm-resume.md",
+      "path": "evidence/local-vm-resume/ready.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "local-vm-resume.md",
+      "path": "evidence/local-vm-resume/resume.mp4",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mausbot.md",
+      "path": "evidence/mausbot/welcome-light.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mausbot.md",
+      "path": "evidence/mausbot/welcome-dark.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mausbot.md",
+      "path": "evidence/mausbot/welcome-customize-light.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mausbot.md",
+      "path": "evidence/mausbot/welcome-upload-light.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mausbot.md",
+      "path": "evidence/mausbot/fly-in.gif",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mausbot.md",
+      "path": "evidence/mausbot/fly-in-slow.gif",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mausbot.md",
+      "path": "evidence/mausbot/fly-in-compact-rail-reduced.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mausbot.md",
+      "path": "evidence/mausbot/added-light.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mausbot.md",
+      "path": "evidence/mausbot/menu-light.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mausbot.md",
+      "path": "evidence/mausbot/settings-off.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mausbot.md",
+      "path": "evidence/mausbot/chrome-picture-daylight.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mausbot.md",
+      "path": "evidence/mausbot/chrome-picture-midnight.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mentions.md",
+      "path": "evidence/mentions/rtl-before.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mentions.md",
+      "path": "evidence/mentions/rtl-after.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mentions.md",
+      "path": "evidence/mentions/rtl-sent-light.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mentions.md",
+      "path": "evidence/mentions/rtl-dom.json",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mentions.md",
+      "path": "evidence/mentions/rtl-wait.json",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mentions.md",
+      "path": "evidence/mentions/rtl-messages.json",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mentions.md",
+      "path": "evidence/mentions/multi-bot-dark.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mentions.md",
+      "path": "evidence/mentions/multi-bot-light.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mentions.md",
+      "path": "evidence/mentions/multi-bot-dom.json",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mentions.md",
+      "path": "evidence/mentions/multi-bot-wait.json",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mentions.md",
+      "path": "evidence/mentions/multi-bot-messages.json",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mentions.md",
+      "path": "evidence/mentions/bot-reply-wait.json",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mentions.md",
+      "path": "evidence/mentions/bot-reply-messages.json",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mentions.md",
+      "path": "evidence/mentions/bot-reply-dom.json",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mentions.md",
+      "path": "evidence/mentions/bot-reply-dark.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mentions.md",
+      "path": "evidence/mentions/bot-reply-light.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mentions.md",
+      "path": "evidence/mentions/before-dark.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mentions.md",
+      "path": "evidence/mentions/after-dark.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mentions.md",
+      "path": "evidence/mentions/before-light.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "mentions.md",
+      "path": "evidence/mentions/after-light.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "opencode-variants.md",
+      "path": "evidence/opencode-variants/conversation-before.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "opencode-variants.md",
+      "path": "evidence/opencode-variants/conversation-after.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "opencode-variants.md",
+      "path": "evidence/opencode-variants/profile-before.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "opencode-variants.md",
+      "path": "evidence/opencode-variants/profile-after.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "reactions.md",
+      "path": "evidence/reactions/open.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "reactions.md",
+      "path": "evidence/reactions/answered.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "room-pages.md",
+      "path": "evidence/room-pages/shown.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "room-pages.md",
+      "path": "evidence/room-pages/clicked-send.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "room-pages.md",
+      "path": "evidence/room-pages/clicked-app.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "settings-completion-audit-20261128.md",
+      "path": "../../src/components/PinnedPanelsSettings.tsx",
+      "local": false,
+      "reason": "文件已移除，仅保留历史路径"
+    },
+    {
+      "file": "settings-completion-audit-20261128.md",
+      "path": "../../src/components/AboutDialog.tsx",
+      "local": false,
+      "reason": "文件已移除，仅保留历史路径"
+    },
+    {
+      "file": "sidebar-menu-20261129.md",
+      "path": "../../.aibot-scratch/verify-evidence/sidebar-menu-20261129/",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "sidebar-menu-20261129.md",
+      "path": "../../.aibot-scratch/verify-tools/sidebar-menu-20261129/",
+      "local": true,
+      "reason": "仅本地记录，未随仓归档"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/before-look-share-dialog.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/share-dialog-admin.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/before-look-share-dialog-dark.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/share-dialog-advanced-dark.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/before-look-member-view.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/member-view-bob-share.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/before-look-overview.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/overview-admin.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/before-look-overview-dark.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/overview-admin-advanced-dark.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/share-dialog-admin-dark.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/share-dialog-level-menu.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/share-dialog-level-menu-dark.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/share-dialog-more-menu.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/share-dialog-make-owner.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/share-dialog-made-owner.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/share-dialog-add-person.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/share-dialog-undo-toast.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/overview-share-everyone.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/share-dialog-many-people.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/share-dialog-390.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/share-dialog-level-menu-390.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/share-dialog-many-people-390.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/overview-by-person.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/overview-by-person-dark.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/overview-person-bots.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/overview-person-bots-dark.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/overview-many-bots.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/overview-search-many-people.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/overview-admin-390.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/overview-by-person-390.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/overview-person-bots-390.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/overview-many-bots-390.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/member-view-bob-share.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/member-view-bob-share-dark.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/member-view-bob-share-390.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/member-view-bob.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/member-chat-cara.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/member-edit-dan-share.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/member-none-eve.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/ask-bob.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/ask-bob-asked.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/ask-card-ada-inbox.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "team-bot-access.md",
+      "path": "evidence/team-bot-access/ask-allowed-bob.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "widgets.md",
+      "path": "evidence/widgets/list-midnight.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    },
+    {
+      "file": "widgets.md",
+      "path": "evidence/widgets/settled-details-meadow.png",
+      "local": false,
+      "reason": "历史附件未随仓归档，不能作为当前通过证据"
+    }
+  ]
+}

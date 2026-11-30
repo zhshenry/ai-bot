@@ -138,7 +138,7 @@ This ran on macOS (arm64) against disposable fixtures only. These passed:
 - `server/package-import.test.ts`, `server/package-export.test.ts`,
   `shared/package-format.test.ts`, `server/bot-package.test.ts`,
   `server/skills.test.ts`, `server/routines.test.ts`, `server/store.test.ts`,
-  `server/share.e2e.test.ts` and `src/components/ImportDialog.test.ts`.
+  `server/share.e2e.test.ts` and ~~`src/components/ImportDialog.test.ts`~~（已移除，仅为当时记录，不是当前验证入口）.
 
 Each of these was mutation-checked: the behaviour was broken, the named test
 was seen failing, and the fix was restored.

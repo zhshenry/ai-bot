@@ -12,7 +12,7 @@ node_modules/.bin/vitest run server/chat-model-backups-retired.e2e.test.ts serve
 
 The fixture injects both old configuration layers and an old failover record into its temporary home, then returns startup and quota failures from a loopback model. It checks that only the selected model is contacted, both obsolete write APIs are rejected, no quota-switch card appears, and an explicit manual model change still succeeds. It uses no real model account, personal app data, desktop input, or production service.
 
-Settings navigation and bot model controls are covered by `SettingsWindow.peek.dom.test.ts` and `ModelSection.test.ts`. The English and Chinese catalogs omit the retired controls. Image-generation fallback and background helper model selection are independent of chat backup configuration.
+Settings navigation and bot model controls are covered by ~~`SettingsWindow.peek.dom.test.ts`~~（已移除，仅为当时记录，不是当前验证入口） and `src/components/bot-settings/ModelSection.test.ts`. The English and Chinese catalogs omit the retired controls. Image-generation fallback and background helper model selection are independent of chat backup configuration.
 
 Verified on 2026-11-27: the Pi retirement fixture and continuous-chat fixture passed; the related regression runs covered 801 passing cases, two skipped cases and three existing failures. Read-only overrides using the pre-change snapshots reproduced all three failures: config shadow-fleet membership, retained credential-instance membership, and the Settings places label. Type checks, the full build, both locale catalogs and typography passed. The scoped UI audit added no findings; three existing findings remain.
 

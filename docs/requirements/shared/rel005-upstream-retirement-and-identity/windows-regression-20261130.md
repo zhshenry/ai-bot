@@ -2,6 +2,12 @@
 
 ## 最新全量结果
 
+候选 `d7a9a1c0acccb66e69810e3232ab62de5cd0ad49` 的正常 Windows [run 46456645794](https://github.com/zhshenry/ai-bot/actions/runs/46456645794) 已收齐八个分片：2841 个文件，37842 通过、981 失败、1047 跳过，370 个失败文件。安装门禁因前置回归失败而跳过，未执行真实安装。
+
+[本次分片、digest 与失败清单](evidence/closure-20261130/windows-vitest-d7a9a1c0a.json) 绑定准确 SHA；运行时和定向修复见 [专项记录](runtime-contracts-20261130.md)。后续本地修复没有计入本次结果，不能用定向通过数抵扣。WeLink 按用户要求后补。
+
+## 上一轮全量结果
+
 候选 `23b7ab8d4870d493c49a04c49c11a9fc465d2e22` 的正常 Windows [run 46427120132](https://github.com/zhshenry/ai-bot/actions/runs/46427120132) 已收齐八个分片：2842 个文件，37708 通过、1110 失败、1061 跳过，381 个失败文件。安装门禁因前置回归失败而跳过，未执行真实安装。
 
 [本次分片、digest 与失败清单](evidence/closure-20261130/windows-vitest-23b7ab8d4.json) 绑定准确 SHA。Pi 主运行时、历史图片和当前提示／权限修复及定向结果见 [专项记录](pi-regression-20261130.md)。之后的未提交修复不属于此 SHA，不能抵扣这里的失败数。

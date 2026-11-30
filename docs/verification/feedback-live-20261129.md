@@ -26,13 +26,13 @@
 
 本次证据位于 `.aibot-scratch/verify-evidence/feedback-deploy-20261129/`：
 
-- [候选补丁与备份摘要](../../.aibot-scratch/verify-evidence/feedback-deploy-20261129/candidate-summary.json)
-- [部署执行结果](../../.aibot-scratch/verify-evidence/feedback-deploy-20261129/deploy.json)
-- [客户端请求与回执](../../.aibot-scratch/verify-evidence/feedback-deploy-20261129/client-trace.json)
-- [客户端与去重结果](../../.aibot-scratch/verify-evidence/feedback-deploy-20261129/client-result.json)
-- [队列与 Issue 读回](../../.aibot-scratch/verify-evidence/feedback-deploy-20261129/after.json)
-- [唯一 Issue 与关闭回执](../../.aibot-scratch/verify-evidence/feedback-deploy-20261129/github-proof.json)
-- [实际线上候选的隔离回归](../../.aibot-scratch/verify-evidence/feedback-deploy-20261129/production-candidate-tests.log)
+- 候选补丁与备份摘要（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/verify-evidence/feedback-deploy-20261129/candidate-summary.json`）
+- 部署执行结果（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/verify-evidence/feedback-deploy-20261129/deploy.json`）
+- 客户端请求与回执（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/verify-evidence/feedback-deploy-20261129/client-trace.json`）
+- 客户端与去重结果（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/verify-evidence/feedback-deploy-20261129/client-result.json`）
+- 队列与 Issue 读回（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/verify-evidence/feedback-deploy-20261129/after.json`）
+- 唯一 Issue 与关闭回执（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/verify-evidence/feedback-deploy-20261129/github-proof.json`）
+- 实际线上候选的隔离回归（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/verify-evidence/feedback-deploy-20261129/production-candidate-tests.log`）
 
 ## 首次核查（修复前）
 
@@ -74,11 +74,11 @@
 
 记录位于 `.aibot-scratch/compute-swas-open/feedback-e2e-20261129`。原始记录中的绝对路径保留执行时的值，查阅文件使用以下链接：
 
-- [HTTPS 健康](../../.aibot-scratch/compute-swas-open/feedback-e2e-20261129/health.json)
-- [请求与回执](../../.aibot-scratch/compute-swas-open/feedback-e2e-20261129/client-trace.json)
-- [客户端结果](../../.aibot-scratch/compute-swas-open/feedback-e2e-20261129/client-result.json)
-- [拒收后查询](../../.aibot-scratch/compute-swas-open/feedback-e2e-20261129/after-rejection.json)
-- [服务器与 App 权限摘要](../../.aibot-scratch/compute-swas-open/feedback-e2e-20261129/server-summary.json)
-- [GitHub 仓库与 Issue 查询](../../.aibot-scratch/compute-swas-open/feedback-e2e-20261129/github-check.json)
-- [云助手执行记录](../../.aibot-scratch/compute-swas-open/feedback-e2e-20261129/server-inspection.json)
-- [汇总](../../.aibot-scratch/compute-swas-open/feedback-e2e-20261129/verification-result.json)
+- HTTPS 健康（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/compute-swas-open/feedback-e2e-20261129/health.json`）
+- 请求与回执（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/compute-swas-open/feedback-e2e-20261129/client-trace.json`）
+- 客户端结果（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/compute-swas-open/feedback-e2e-20261129/client-result.json`）
+- 拒收后查询（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/compute-swas-open/feedback-e2e-20261129/after-rejection.json`）
+- 服务器与 App 权限摘要（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/compute-swas-open/feedback-e2e-20261129/server-summary.json`）
+- GitHub 仓库与 Issue 查询（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/compute-swas-open/feedback-e2e-20261129/github-check.json`）
+- 云助手执行记录（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/compute-swas-open/feedback-e2e-20261129/server-inspection.json`）
+- 汇总（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/compute-swas-open/feedback-e2e-20261129/verification-result.json`）

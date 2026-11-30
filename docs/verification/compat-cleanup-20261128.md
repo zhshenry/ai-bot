@@ -23,17 +23,17 @@
 
 ## 自动回归与类型检查
 
-- 最终联合回归：**76 个 Vitest 文件，1628 项通过、82 项按平台或运行条件跳过，0 失败**。覆盖 Pi／本机 CLI、配置迁移、认证、SMTP、Bot 权限、USB 屏幕、保险库、MCP、代理与打包门禁。见[目标清单](../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/test-targets.json)和[完整输出](../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/tests-final.txt)。
-- 原生 Node 回归：**12 个文件，120 项通过，0 失败**，见[完整输出](../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/native-final.txt)。
+- 最终联合回归：**76 个 Vitest 文件，1628 项通过、82 项按平台或运行条件跳过，0 失败**。覆盖 Pi／本机 CLI、配置迁移、认证、SMTP、Bot 权限、USB 屏幕、保险库、MCP、代理与打包门禁。见目标清单（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/test-targets.json`）和完整输出（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/tests-final.txt`）。
+- 原生 Node 回归：**12 个文件，120 项通过，0 失败**，见完整输出（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/native-final.txt`）。
 - UI／服务端 TypeScript、完整 oxlint --deny-warnings、397 个 Electron 模块语法检查、中英文目录检查通过；中文覆盖 **12011/12011**。严格静态 UI 审查限于设置、Bot 面板和 Bot 编辑器三个目录，0 发现。
 - 此前旧 hosted-access 用例的 14 个失败预期已被退役契约取代。当前隔离 HTTP 用例验证旧授权插件从未加载、旧凭据不能恢复服务。没有通过恢复已删除的企业或计费能力来使旧用例转绿。
 - 清理中发现并修复了原生 CJS 仍发旧授权头、陈旧代理路径被历史构建文件掩盖及旧测试预期问题。文案迁移发生的 CRLF 位置偏移已按本轮备份逐项校正；最终类型、lint、构建和联合回归重新通过。
 
 ## 真实进程与最终产物
 
-- Windows CUA 0.45.4 用新主机标识成功启动／停止真实 embedded host，后台无控制台，CLI 代理枚举到 63 个工具；不点击、不输入，不据此声称 USB 真机或所有电脑动作已验收。见[smoke 输出](../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/cua-smoke.txt)。
-- Vite 和服务 bundle 通过。将服务复制到 node_modules 无法触及的临时目录后，启动、13 个代理、MCP stdio、ai-bot doctor／bots、加密备份 worker、服务权限门禁及编译缓存重启检查均通过。见[打包启动验收](../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/packaged-smoke.txt)。Vite 仍有现存大 chunk 提示。
-- 新建临时 HOME／数据库和假 CLI 的 HTTP 夹具：当前环境地址 200、旧地址 308；手机、推送、旧 companion 和手机凭据上报均 410；旧 relay 标记对配置写入返回 403。见[HTTP 记录](../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/http-verification.json)。
+- Windows CUA 0.45.4 用新主机标识成功启动／停止真实 embedded host，后台无控制台，CLI 代理枚举到 63 个工具；不点击、不输入，不据此声称 USB 真机或所有电脑动作已验收。见smoke 输出（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/cua-smoke.txt`）。
+- Vite 和服务 bundle 通过。将服务复制到 node_modules 无法触及的临时目录后，启动、13 个代理、MCP stdio、ai-bot doctor／bots、加密备份 worker、服务权限门禁及编译缓存重启检查均通过。见打包启动验收（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/packaged-smoke.txt`）。Vite 仍有现存大 chunk 提示。
+- 新建临时 HOME／数据库和假 CLI 的 HTTP 夹具：当前环境地址 200、旧地址 308；手机、推送、旧 companion 和手机凭据上报均 410；旧 relay 标记对配置写入返回 403。见HTTP 记录（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/http-verification.json`）。
 
 ## 界面检查
 
@@ -45,7 +45,7 @@
 | 导航及交互 | 七项设置导航正确，四个相关页面可切换，无旧配对、添加设备、1Password 或旧产品标题 |
 | 运行时与控制台 | 无 Runtime 异常或 console.error |
 | 宽度与键盘 | 1440×1000 与 780×920 通过，无水平溢出；Escape 关闭设置 |
-| 截图 | [桌面运行环境](../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/runtime-desktop.png)、[窄窗运行环境](../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/runtime-narrow.png) |
+| 截图 | 桌面运行环境（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/runtime-desktop.png`）、窄窗运行环境（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/runtime-narrow.png`） |
 
 这是相关页面的回归，不能扩展为整个软件的每个页面、所有主题及全部失败状态验收。旧九步聚光导览仍保持移除，欢迎导览继续保留。
 
@@ -58,4 +58,4 @@
 
 ## 夹具清理
 
-本次浏览器与隐藏窗口已退出；HTTP 夹具子进程已停止，临时数据目录已删除。只保留日志、截图、结果和本轮修改前备份。见[清理记录](../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/fixture-closed.json)及[汇总 JSON](../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/verification-result.json)。
+本次浏览器与隐藏窗口已退出；HTTP 夹具子进程已停止，临时数据目录已删除。只保留日志、截图、结果和本轮修改前备份。见清理记录（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/fixture-closed.json`）及汇总 JSON（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/archive/legacy-experiments/compat-finish-20261128/verification-result.json`）。
