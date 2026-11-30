@@ -2,6 +2,12 @@
 
 ## 最新全量结果
 
+候选 `23b7ab8d4870d493c49a04c49c11a9fc465d2e22` 的正常 Windows [run 46427120132](https://github.com/zhshenry/ai-bot/actions/runs/46427120132) 已收齐八个分片：2842 个文件，37708 通过、1110 失败、1061 跳过，381 个失败文件。安装门禁因前置回归失败而跳过，未执行真实安装。
+
+[本次分片、digest 与失败清单](evidence/closure-20261130/windows-vitest-23b7ab8d4.json) 绑定准确 SHA。Pi 主运行时、历史图片和当前提示／权限修复及定向结果见 [专项记录](pi-regression-20261130.md)。之后的未提交修复不属于此 SHA，不能抵扣这里的失败数。
+
+## 上一轮全量结果
+
 候选代码 b6f5c28dc15ec9a295de08a43fde7d46f7dea353 已通过正常推送钩子：全部 3396 个变更文件，14.8 秒。正常 Windows [run 46386017736](https://github.com/zhshenry/ai-bot/actions/runs/46386017736) 已收齐八个分片：2841 个文件，37431 通过、1335 失败、1072 跳过，408 个失败文件。安装任务因前置回归失败而跳过，未绕过门禁。
 
 [分片来源、digest 与完整失败文件清单](evidence/closure-20261130/windows-vitest-b6f5c28dc.json) 保留准确快照。旧 run 46357762611 的 1476 项失败与 424 个失败文件保留在原报告；新数量来自本次全量结果，没有用定向通过数扣减。

@@ -1,0 +1,141 @@
+{
+  "base": "23b7ab8d4870d493c49a04c49c11a9fc465d2e22",
+  "status": "partial-regression-repair",
+  "results": [
+    {
+      "report": "native-config-final.json",
+      "sha256": "060e45b662ceeb7b68f8b6c6d5e5b0e0aaf2ee677c7741404088c786bff966de",
+      "files": 3,
+      "passed": 162,
+      "failed": 0,
+      "skipped": 4
+    },
+    {
+      "report": "updater-current-contracts-final.json",
+      "sha256": "84acb6b32086cd92dd5ab5429f9c8857f018c356ea0ead36636206777d344e9e",
+      "files": 2,
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "report": "vm-pi-final-full.json",
+      "sha256": "0c7c46d5ac2ee6d25d3fca02b589dde777640abac6eb4492f95a48c856631502",
+      "files": 1,
+      "passed": 52,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "report": "shared-computers-pi-full.json",
+      "sha256": "12971196e498e2e1279156f8d868a8632e70d79355113b48c53b8ca21a35cf5a",
+      "files": 1,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "report": "saved-steps-supported.json",
+      "sha256": "cd1629f4841d57601b3076eb746d60e0e5beafcdee8705bb3809b88488925660",
+      "files": 12,
+      "passed": 526,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "report": "chat-markdown-final.json",
+      "sha256": "801b0c26fe9905e39921bea300ee71a4635d104d51038ce7abe4ceb686fc8b39",
+      "files": 3,
+      "passed": 179,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "report": "chat-controls-current.json",
+      "sha256": "870fbd43dc8aa6d1d7c37f336dd27f635633c47594776e441c9f25fad93587df",
+      "files": 1,
+      "passed": 60,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "report": "rail-current-contracts.json",
+      "sha256": "3445347629a5701850367efda4f2039581d166fe8f1cf6851d6fde5ea93ca6da",
+      "files": 3,
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "report": "desktop-vault-fixtures.json",
+      "sha256": "a16991daa6dbce9341515941258bb02928db5949178c46e75d05aa2f4fa0965e",
+      "files": 2,
+      "passed": 2,
+      "failed": 2,
+      "skipped": 0
+    },
+    {
+      "report": "native-contracts-guards-final.json",
+      "sha256": "5276549a2305f1e4deca24655fb5f0b89199ffc0d6ae129fedf125552d9ae8d5",
+      "files": 3,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "report": "verification-docs-current.json",
+      "sha256": "4513e53013a72dce092bfdac0c225b55e9247c195d4f36d72307441db8760fef",
+      "files": 1,
+      "passed": 2,
+      "failed": 5,
+      "skipped": 0
+    }
+  ],
+  "sourceHashes": {
+    "electron/updater.test.mjs": "8145bc4ecc210069d86f3d23be921b83002ce8c8d77a1df342881549513fe75d",
+    "scripts/testing/cloud-send-fixture.ts": "616465be4327433a07391f630a7ea4294043da43c17f3171d0c678a76127dc68",
+    "scripts/testing/compat-retirement.test.ts": "802788b603268cfa7e928a67e1eb25022c6534ae612a0888e467b771ac37b34a",
+    "scripts/testing/pi-fixture-plan.ts": "8119fb2b7fab32128aca222abd494705c64c6d7e3403060eba2076a3853738bf",
+    "scripts/testing/pi-fixture.ts": "f7758c675f88b024416f3b2ae19067ee0e96c736e3dfdbefbf848ac2358572b4",
+    "scripts/testing/verification-docs.test.ts": "1f6e09a57e51d7d8384f2b0cdcecb461d5dd54fb07ab08f0b9ab382cca85975d",
+    "server/cli-probe-env.test.ts": "199b5548063015f1648ff9e4a523e7218b76fb025b869a831de2a506ca830d5f",
+    "server/drivers/acp/opencode-go.ts": "8a8a789d4ba0fc08e36ec7c842eb963b1a8475b0d7516cd8ec7c86b480fea2d5",
+    "server/group-local-vm.e2e.test.ts": "bd4a31c3fd0d61fb927c9d479ecd5f3539bce0386b3b50c3aeb5017c24d86aeb",
+    "server/model-providers-docs.test.ts": "2d87407c7aa53461d40eee3d9ae0554db1d6f3f22fed262a7cf0fd613abe1abe",
+    "server/saved-steps/saved-steps.test.ts": "7948b795ec7d9f2360fbfbd0ed459d4c112f645519b84a7f722011673272811c",
+    "server/shared-computers.e2e.test.ts": "9f0abf12d60decc1c331b4755ee8c9c2ed70696a55e799f1eae9ada361b2e130",
+    "server/testing/group-local-vm-hooks.mjs": "eaa4d7490ce22af8dbf2fbe16edba821c7b7c44bf88803b3c29ec20156c84b36",
+    "src/components/ApprovalCard.i18n.test.ts": "be3a31e5f23f292f2ec3155f9a806ed851ba98b9d4bbd3d1b5f20afdbf61bc23",
+    "src/components/ChatMarkdown.test.ts": "d3cd32277d2fc4f1848aeb7b037b2e8d2516185340a3b19e08620424719b15a3",
+    "src/components/ChatView.controls.test.ts": "692f1c4dc60cc86ece819b4d76a52fbf8b56007db97e47c4230e7adc9f115aba",
+    "src/components/LiveDesktop.test.ts": "513012cc77e869cbfacf9c40a04cd5687adaf81bca8294db1991b3edc5f23818",
+    "src/components/PlacesRail.test.ts": "151a7b9f868b62460b6a2871573044e987a55a6e6e3d01ad7c1824764df13e11",
+    "vite.config.ts": "6c596e8bdadf581453d84e98ed4f0be730a31bb493265f61b99f9fd0a8ab2936"
+  },
+  "checks": {
+    "typecheck": "passed",
+    "lint": "passed",
+    "build": "passed-with-existing-warnings",
+    "nodeMigration": {
+      "passed": 40,
+      "failed": 1,
+      "skipped": 0,
+      "reason": "Windows file symlink creation returned EPERM; no skip added"
+    }
+  },
+  "fullWindows": {
+    "run": 46427120132,
+    "sha": "23b7ab8d4870d493c49a04c49c11a9fc465d2e22",
+    "passed": 37708,
+    "failed": 1110,
+    "skipped": 1061,
+    "failedFiles": 381,
+    "installer": "not-run"
+  },
+  "boundaries": {
+    "welink": "deferred-by-user",
+    "release": "not-authorized-for-new-version",
+    "liveVendorCalls": false,
+    "liveUserDataMutations": false
+  }
+}

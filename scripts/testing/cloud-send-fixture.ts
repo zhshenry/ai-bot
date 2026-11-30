@@ -4,7 +4,7 @@
 // cloud-send-main.mjs) sits between them with a fake ipcMain and a fake MausBot Cloud sign-in. Either server can be
 // killed and started again on its own data, as an app that quits or crashes is. Disposable homes, a synthetic Claude CLI
 // and a fake 1Password SDK; no network.
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -233,6 +233,11 @@ await import(${JSON.stringify(pathToFileURL(join(SERVER_DIR, "testing", "fake-cl
         AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1), AI_BOT_DUCKDB_DIR: fakeOnePassword(join(home, "native"), acceptedToken, onePasswordItems), ...env, ...own },
       stdio: ["ignore", "pipe", "pipe", ...(ipc ? ["ipc" as const] : [])],
     });
+    if (ipc) child.on("message", message => {
+      if ((message as { type?: string })?.type !== "ai-bot:vault-key-request") return;
+      const directory = own.AI_BOT_DATA_DIR ?? dataDir;
+      child.send({ type: "ai-bot:vault-key", dataDir: directory, key: createHash("sha256").update(directory).digest("hex") });
+    });
     children.add(child);
     child.on("close", () => children.delete(child));
     child.stdout?.on("data", (chunk) => { logs += chunk; });
@@ -250,9 +255,14 @@ await import(${JSON.stringify(pathToFileURL(join(SERVER_DIR, "testing", "fake-cl
     const listeners = [];
     Object.defineProperty(process, "parentPort", { value: {
       on(event, listener) { if (event === "message") listeners.push(listener); },
+      removeListener(event, listener) {
+        if (event !== "message") return;
+        const index = listeners.indexOf(listener);
+        if (index >= 0) listeners.splice(index, 1);
+      },
       postMessage(message) { process.send?.(message); },
     } });
-    process.on("message", (data) => { for (const listener of listeners) listener({ data }); });
+    process.on("message", (data) => { for (const listener of listeners.slice()) listener({ data }); });
     process.channel?.unref();
   `)}`;
   const desktopPort = await freePortBlock([0, 1]);

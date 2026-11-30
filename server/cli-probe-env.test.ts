@@ -21,6 +21,8 @@ const secrets: Record<string, string> = Object.fromEntries(secretNames.map((name
   const unique = randomBytes(12).toString("hex");
   return [name, name.endsWith("_URL") ? `https://fixture-${unique}.example.test/v1` : `fixture-${name.toLowerCase()}-${unique}`];
 }));
+const vaultKey = randomBytes(32).toString("hex");
+for (const name of ["AI_BOT_VAULT_KEY", "ONOBOT_VAULT_KEY"]) if (name in secrets) secrets[name] = vaultKey;
 const kept = { HTTPS_PROXY: "http://proxy.example.test:3128", NO_PROXY: "localhost,127.0.0.1" };
 let home: string;
 let base: string;

@@ -374,9 +374,9 @@ export function ensureOpenCodeInjectModel(
   const path = join(dir, "opencode.json");
   let config: Record<string, unknown> = { $schema: "https://opencode.ai/config.json" };
   if (existsSync(path)) {
-    try {
-      config = JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>;
-    } catch {}
+    const parsed = parseJsonc(readFileSync(path, "utf8"));
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("OpenCode configuration could not be read as a JSON object. The file was not changed.");
+    config = parsed as Record<string, unknown>;
   }
   const providers =
     config.provider && typeof config.provider === "object" && !Array.isArray(config.provider)
@@ -520,7 +520,7 @@ function parseJsonc(text: string): unknown {
     } else plain += character;
   }
   try {
-    return JSON.parse(plain.replace(/,(\s*[}\]])/gu, "$1"));
+    return JSON.parse(plain.replace(/("(?:\\.|[^"\\])*")|,(\s*[}\]])/gu, (match, quoted: string | undefined, closing: string | undefined) => quoted ?? closing ?? match));
   } catch {
     return undefined;
   }

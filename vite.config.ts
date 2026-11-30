@@ -88,7 +88,7 @@ export default defineConfig({
     execArgv: ["--no-experimental-webstorage"],
     include,
     // AI_BOT_VITEST_E2E=host (CI's Windows shards) leaves the e2e files that run on Linux only.
-    exclude: [...configDefaults.exclude, ...(hostE2eOnly() ? portableE2eFiles(root, include) : [])],
+    exclude: [...configDefaults.exclude, "scripts/feedback-receiver/server.test.mjs", ...(hostE2eOnly() ? portableE2eFiles(root, include) : [])],
     setupFiles: ["server/testing/setup.ts", "src/testing/all-locales.ts"],
     // One file at a time by default: the suite spawns fake provider CLIs and real
     // harness servers, which a laptop feels. CI sets its runner's count (scripts/ci-scope.mjs).

@@ -78,6 +78,11 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
         if (turn.plan.readyFile) writeFileSync(turn.plan.readyFile, "ready");
         while (turn.plan.gateFile && !existsSync(turn.plan.gateFile) && !closed) await new Promise(done => setTimeout(done, 10));
         if (closed) return;
+        if (turn.plan.error) {
+          res.writeHead(400, { "content-type": "application/json" });
+          res.end(JSON.stringify({ error: { message: turn.plan.error } }));
+          return;
+        }
         delta = { content: turn.plan.reply ?? "Fixture task completed." };
         reason = "stop";
       }

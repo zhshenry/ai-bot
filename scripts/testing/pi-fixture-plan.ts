@@ -6,6 +6,7 @@ export type PiPlan = {
   steps?: Array<{ tool?: string; arguments: Record<string, unknown> }>;
   writeFiles?: Record<string, string>;
   reply?: string;
+  error?: string;
   readyFile?: string;
   gateFile?: string;
 };
