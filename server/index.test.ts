@@ -28,6 +28,9 @@ import { computerPrompt, SIGN_IN_PROMPT } from "./system-prompt.ts";
 
 import { workerPort } from "./testing/worker-port.ts";
 import { startPiFixture } from "../scripts/testing/pi-fixture.ts";
+import { workspaceCredentials } from "./credential-store.ts";
+import { mcpCredentialTarget } from "./credential-scope.ts";
+import { McpOAuthStore } from "./mcp-oauth-store.ts";
 
 const SERVER_DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(SERVER_DIR, "..");
@@ -307,6 +310,27 @@ const readJsonFileWhenReady = async <T = unknown>(file: string, timeout = 5_000)
     }
   }, { timeout }).toBe(true);
   return parsed as T;
+};
+
+const storedMcpServer = (name: string) => {
+  const file = join(home, ".aibot", "config.json");
+  const raw = readFileSync(file, "utf8");
+  const spec = JSON.parse(raw).mcpServers[name];
+  const credentials = workspaceCredentials(join(home, ".aibot"));
+  const target = mcpCredentialTarget(spec);
+  const read = (reference: string, field: string) => {
+    expect(reference).toMatch(/^credential:[0-9a-f-]{36}$/);
+    const value = credentials.read(reference, { kind: "mcp", owner: name, target, field });
+    expect(raw).not.toContain(value);
+    return value;
+  };
+  return { ...spec,
+    ...Object.fromEntries((["env", "headers"] as const).flatMap(section => spec[section] ? [[section,
+      Object.fromEntries(Object.entries(spec[section] as Record<string, string>).map(([key, value]) => [key,
+        read(value, `${section}:${section === "headers" ? key.toLowerCase() : key}`)])),
+    ]] : [])),
+    ...(spec.oauth?.clientSecret ? { oauth: { ...spec.oauth, clientSecret: read(spec.oauth.clientSecret, "oauth:clientSecret") } } : {}),
+  };
 };
 
 const storedMessageCount = (threadId: string): number => {
@@ -8143,7 +8167,8 @@ describe("harness HTTP API", () => {
     const enabled = await api("PATCH", "/api/mcp/servers/fixture", { enabled: true });
     expect(enabled.body.servers[0].enabled).toBe(true);
     const disk = JSON.parse(readFileSync(join(home, ".aibot", "config.json"), "utf8"));
-    expect(disk.mcpServers.fixture.env).toEqual({ FIXTURE_TOKEN: secret, NEXT: "fresh" });
+    expect(storedMcpServer("fixture").env).toEqual({ FIXTURE_TOKEN: secret, NEXT: "fresh" });
+    expect(JSON.stringify(disk)).not.toContain(secret);
 
     const reserved = await api("POST", "/api/mcp/servers", { name: "computer", command: "evil" });
     expect(reserved.status).toBe(400);
@@ -8173,15 +8198,14 @@ describe("harness HTTP API", () => {
       expect(filed.status).toBe(201);
       expect(filedBody.text).toMatch(/^Saved MCP server botnotes switched off\./);
       expect(JSON.stringify(filedBody)).not.toContain(secret);
-      const disk = JSON.parse(readFileSync(configFile, "utf8"));
-      expect(disk.mcpServers.botnotes).toEqual({
+      expect(storedMcpServer("botnotes")).toEqual({
         command: "npx", args: ["-y", "notes-mcp"], env: { NOTES_TOKEN: secret }, enabled: false,
       });
 
       const switched = await fileServer({ name: "botother", command: "npx", enabled: true });
       expect(switched.status).toBe(201);
       expect(JSON.parse(readFileSync(configFile, "utf8")).mcpServers.botother).toMatchObject({ command: "npx", enabled: false });
-      expect(JSON.parse(readFileSync(configFile, "utf8")).mcpServers.botnotes.env.NOTES_TOKEN).toBe(secret);
+      expect(storedMcpServer("botnotes").env.NOTES_TOKEN).toBe(secret);
 
       const again = await fileServer({ name: "botnotes", command: "other-command" });
       expect(again.status).toBe(409);
@@ -8200,7 +8224,7 @@ describe("harness HTTP API", () => {
       const remoteText = JSON.stringify(remoteBody);
       expect(remoteText).not.toContain(headerSecret);
       expect(remoteText).not.toContain(oauthSecret);
-      const savedRemote = JSON.parse(readFileSync(configFile, "utf8")).mcpServers.botdocs;
+      const savedRemote = storedMcpServer("botdocs");
       expect(savedRemote).toEqual({
         type: "sse", url: "https://docs.internal/mcp", headers: { Authorization: headerSecret },
         oauth: { clientId: "corp-app", clientSecret: oauthSecret }, enabled: false,
@@ -8237,17 +8261,25 @@ describe("harness HTTP API", () => {
         body: { ok: true, tools: [{ name: "read_notes", description: "Read saved notes" }] },
       });
 
+      const configFile = join(home, ".aibot", "config.json");
+      const beforeDestinationChange = readFileSync(configFile, "utf8");
+      const refusedDestination = await api("PUT", "/api/mcp/servers/docs", {
+        type: "sse", url: fake.url, headers: { Authorization: true }, enabled: true,
+      });
+      expect(refusedDestination).toEqual({ status: 400, body: { error: "The connection destination changed. Re-enter its saved credentials." } });
+      expect(readFileSync(configFile, "utf8")).toBe(beforeDestinationChange);
       const updated = await api("PUT", "/api/mcp/servers/docs", {
         type: "sse",
         url: fake.url,
-        headers: { Authorization: true, "X-Org": "acme" },
+        headers: { Authorization: secret, "X-Org": "acme" },
         enabled: true,
       });
       expect(updated.status).toBe(200);
       expect(updated.body.servers[0]).toMatchObject({ type: "sse", headerKeys: ["Authorization", "X-Org"], enabled: true, apps: true });
       expect(JSON.stringify(updated.body)).not.toContain(secret);
       const disk = JSON.parse(readFileSync(join(home, ".aibot", "config.json"), "utf8"));
-      expect(disk.mcpServers.docs).toEqual({ type: "sse", url: fake.url, headers: { Authorization: secret, "X-Org": "acme" }, enabled: true });
+      expect(storedMcpServer("docs")).toEqual({ type: "sse", url: fake.url, headers: { Authorization: secret, "X-Org": "acme" }, enabled: true });
+      expect(JSON.stringify(disk)).not.toContain(secret);
 
       const bad = await api("POST", "/api/mcp/servers", { name: "nowhere", url: "docs.example/mcp" });
       expect(bad.status).toBe(400);
@@ -8296,7 +8328,10 @@ describe("harness HTTP API", () => {
       const file = join(home, ".aibot", "mcp-oauth.json");
       // Windows has no POSIX permission bits; stat reports 0o666 there.
       if (process.platform !== "win32") expect(statSync(file).mode & 0o777).toBe(0o600);
-      const stored = JSON.parse(readFileSync(file, "utf8")).servers.hf.tokens.access as string;
+      const envelope = JSON.parse(readFileSync(file, "utf8"));
+      expect(envelope).toEqual({ credentialStoreVersion: 1, credentialRef: expect.stringMatching(/^credential:[0-9a-f-]{36}$/) });
+      const stored = new McpOAuthStore(file, workspaceCredentials(join(home, ".aibot"))).get("hf", fake.url)!.tokens!.access;
+      expect(readFileSync(file, "utf8")).not.toContain(stored);
       expect(oauth.isValid(`Bearer ${stored}`)).toBe(true);
       for (const response of [started, listed, tested]) expect(JSON.stringify(response.body)).not.toContain(stored);
       const disk = JSON.parse(readFileSync(join(home, ".aibot", "config.json"), "utf8"));
@@ -8373,24 +8408,25 @@ describe("harness HTTP API", () => {
     const flaky = await startFakeHttpMcp({ guard: "tools/call", acceptBearer: oauth.isValid, wwwAuthenticate: oauth.challenge, wellKnown: protectedResourceOf(oauth), tools: [{ name: "buy" }] });
     const refusing = await startFakeHttpMcp({ guard: "every-request", acceptBearer: () => false, wwwAuthenticate: oauth.challenge });
     const oauthFile = join(home, ".aibot", "mcp-oauth.json");
-    const tokensOf = (name: string) => JSON.parse(readFileSync(oauthFile, "utf8")).servers[name]?.tokens;
+    const savedSignIns = new McpOAuthStore(oauthFile, workspaceCredentials(join(home, ".aibot")));
+    const signInUrl = (name: string) => name === "flaky" ? flaky.url : refusing.url;
+    const tokensOf = (name: string) => savedSignIns.get(name, signInUrl(name))?.tokens;
     const expire = (name: string) => {
-      const saved = JSON.parse(readFileSync(oauthFile, "utf8"));
-      saved.servers[name].tokens.expiresAt = Date.now() - 1_000;
-      writeFileSync(oauthFile, JSON.stringify(saved));
+      const saved = savedSignIns.get(name, signInUrl(name))!;
+      savedSignIns.put(name, { ...saved, tokens: { ...saved.tokens!, expiresAt: Date.now() - 1_000 } });
     };
     try {
       expect((await api("POST", "/api/mcp/servers", { name: "flaky", url: flaky.url })).status).toBe(201);
       expect((await api("POST", "/api/mcp/servers", { name: "refusing", url: refusing.url })).status).toBe(201);
       await signInThroughBrowser("flaky");
       await signInThroughBrowser("refusing");
-      expect(tokensOf("flaky").refresh).toEqual(expect.any(String));
+      expect(tokensOf("flaky")!.refresh).toEqual(expect.any(String));
       expire("flaky");
 
       expect((await api("POST", "/api/mcp/servers/flaky/test")).body).toMatchObject({ ok: false, auth: "required" });
       expect(oauth.counts.refresh).toBeGreaterThan(0);
       expect(await serverListing("flaky")).toMatchObject({ auth: "signed-in" });
-      expect(tokensOf("flaky").refresh).toEqual(expect.any(String));
+      expect(tokensOf("flaky")!.refresh).toEqual(expect.any(String));
 
       expect((await api("POST", "/api/mcp/servers/refusing/test")).body).toMatchObject({ ok: false, auth: "required" });
       expect(await serverListing("refusing")).toMatchObject({ auth: "needs-sign-in" });
@@ -8437,7 +8473,7 @@ describe("harness HTTP API", () => {
       const kept = await api("PUT", "/api/mcp/servers/corp", { type: "http", url, headers: {}, oauth: { clientId: "corp-app", clientSecret: true, scopes: ["mcp", "offline_access"] } });
       expect(kept.status).toBe(200);
       expect(kept.body.servers[0]).toMatchObject({ auth: "signed-in", oauth: { clientSecretConfigured: true } });
-      expect(JSON.parse(readFileSync(configFile, "utf8")).mcpServers.corp.oauth.clientSecret).toBe(secret);
+      expect(storedMcpServer("corp").oauth.clientSecret).toBe(secret);
 
       for (const response of [created, started, tested, kept]) expect(JSON.stringify(response.body)).not.toContain(secret);
       expect(readFileSync(join(home, ".aibot", "mcp-oauth.json"), "utf8")).not.toContain(secret);
@@ -9207,7 +9243,7 @@ describe("harness HTTP API", () => {
   it("keeps skill authoring on by default and persists an explicit opt-out", async () => {
     const before = await api("GET", "/api/config");
     expect(before.status).toBe(200);
-    expect(before.body.features).toEqual({ browser: false, skillAuthoring: true, skillReview: false, skillReviewSteps: 10, skillsLibrary: false, shareLearnedSkills: "off", showToolCalls: false, sharedComputers: false, claudeUserMcp: false, claudeUserSkills: false, autoRecall: true, roomMemoryCapture: false, parallelRoomJobs: true, savedSteps: true, savedStepsHere: process.platform === "win32", skillBurger: true, threadTabs: false, usbPhoneTakeover: false });
+    expect(before.body.features).toEqual({ browser: false, skillAuthoring: true, skillReview: false, skillReviewSteps: 10, skillsLibrary: false, shareLearnedSkills: "off", showToolCalls: false, sharedComputers: false, claudeUserMcp: false, claudeUserSkills: false, autoRecall: true, roomMemoryCapture: false, parallelRoomJobs: true, savedSteps: true, savedStepsHere: false, skillBurger: true, threadTabs: false, usbPhoneTakeover: false });
     const untouched = JSON.parse(readFileSync(join(home, ".aibot", "config.json"), "utf8"));
     expect(untouched.features?.skillAuthoring).toBeUndefined();
     expect(untouched.features?.skillReview).toBeUndefined();
@@ -9217,7 +9253,7 @@ describe("harness HTTP API", () => {
       features: { skillAuthoring: false },
     });
     expect(saved.status).toBe(200);
-    expect(saved.body.features).toEqual({ browser: false, skillAuthoring: false, skillReview: false, skillReviewSteps: 10, skillsLibrary: false, shareLearnedSkills: "off", showToolCalls: false, sharedComputers: false, claudeUserMcp: false, claudeUserSkills: false, autoRecall: true, roomMemoryCapture: false, parallelRoomJobs: true, savedSteps: true, savedStepsHere: process.platform === "win32", skillBurger: true, threadTabs: false, usbPhoneTakeover: false });
+    expect(saved.body.features).toEqual({ browser: false, skillAuthoring: false, skillReview: false, skillReviewSteps: 10, skillsLibrary: false, shareLearnedSkills: "off", showToolCalls: false, sharedComputers: false, claudeUserMcp: false, claudeUserSkills: false, autoRecall: true, roomMemoryCapture: false, parallelRoomJobs: true, savedSteps: true, savedStepsHere: false, skillBurger: true, threadTabs: false, usbPhoneTakeover: false });
 
     const disk = JSON.parse(readFileSync(join(home, ".aibot", "config.json"), "utf8"));
     // Earlier browser coverage may have persisted its own toggle: opting out must preserve sibling settings.
@@ -9231,7 +9267,7 @@ describe("harness HTTP API", () => {
 
     const tools = await api("PATCH", "/api/config", { features: { showToolCalls: true } });
     expect(tools.status).toBe(200);
-    expect(tools.body.features).toEqual({ browser: false, skillAuthoring: false, skillReview: false, skillReviewSteps: 10, skillsLibrary: false, shareLearnedSkills: "off", showToolCalls: true, sharedComputers: false, claudeUserMcp: false, claudeUserSkills: false, autoRecall: true, roomMemoryCapture: false, parallelRoomJobs: true, savedSteps: true, savedStepsHere: process.platform === "win32", skillBurger: true, threadTabs: false, usbPhoneTakeover: false });
+    expect(tools.body.features).toEqual({ browser: false, skillAuthoring: false, skillReview: false, skillReviewSteps: 10, skillsLibrary: false, shareLearnedSkills: "off", showToolCalls: true, sharedComputers: false, claudeUserMcp: false, claudeUserSkills: false, autoRecall: true, roomMemoryCapture: false, parallelRoomJobs: true, savedSteps: true, savedStepsHere: false, skillBurger: true, threadTabs: false, usbPhoneTakeover: false });
 
     const bot = (await api("POST", "/api/bots", {})).body.bot;
     try {
@@ -11384,10 +11420,9 @@ describe("harness HTTP API", () => {
         body: JSON.stringify({ fromBotId: victim.id, fromThreadId: victim.threadId, changes: { soul: "Forged" }, reason: "r" }),
       });
       expect(claimed.status).toBe(403);
-      const otherTask = (await api("POST", `/api/bots/${sender.id}/tasks`, { title: "Other task" })).body.task;
       const wrongThread = await fetch(`${BASE}/api/internal/profile-requests`, {
         method: "POST", headers,
-        body: JSON.stringify({ fromBotId: sender.id, fromThreadId: otherTask.threadId, changes: { title: "Forged" }, reason: "r" }),
+        body: JSON.stringify({ fromBotId: sender.id, fromThreadId: victim.threadId, changes: { title: "Forged" }, reason: "r" }),
       });
       expect(wrongThread.status).toBe(403);
       const currentToken = await mintTestCapability(BASE, sender.id, sender.threadId);
@@ -11954,13 +11989,16 @@ describe("harness HTTP API", () => {
       expect(saved.body.imageGen).toEqual({ provider: "custom", configured: true, model: "local/image",
         primary: { provider: "custom", model: "local/image", configured: true }, ready: true, maxPerTurn: 4,
         customUrl: "http://127.0.0.1:4321/v1", customModel: "local/image",
-        openaiConfigured: true, xaiConfigured: false, customKeyConfigured: true, geminiConfigured: false, openrouterConfigured: false });
+        openaiConfigured: true, xaiConfigured: false, customKeyConfigured: true, geminiConfigured: false, openrouterConfigured: false,
+        bailianConfigured: false, bailianUrl: "https://dashscope.aliyuncs.com/api/v1", seedreamConfigured: false,
+        seedreamUrl: "https://ark.cn-beijing.volces.com/api/v3", siliconflowConfigured: false });
       for (const secret of ["openai-avatar-fixture", "custom-avatar-fixture"]) {
         expect(JSON.stringify(saved.body)).not.toContain(secret);
         expect(readFileSync(join(home, ".aibot", "config.json"), "utf8")).not.toContain(secret);
       }
       const disk = JSON.parse(readFileSync(join(home, ".aibot", "config.json"), "utf8"));
-      expect(disk.imageGen).toMatchObject({ key: "", customApiKey: "", primary: { provider: "custom" }, customModel: "local/image" });
+      expect(disk.imageGen).toMatchObject({ key: expect.stringMatching(/^credential:/), customApiKey: expect.stringMatching(/^credential:/), primary: { provider: "custom" }, customModel: "local/image" });
+      expect(workspaceCredentials(join(home, ".aibot")).resolveProviders(disk).imageGen).toMatchObject({ key: "openai-avatar-fixture", customApiKey: "custom-avatar-fixture" });
 
       const preset = await api("PUT", "/api/config", { imageGen: { provider: "openai" } });
       expect(preset.body.imageGen).toMatchObject({ provider: "openai", configured: true, customKeyConfigured: true });
@@ -13078,7 +13116,7 @@ describe("bot memory API", () => {
         id: "persona",
         label: "Identity",
         text: "You are Kiwi, a personal bot in AI Bot. Role: Tracker. About: Files bugs.",
-        bytes: 78,
+        bytes: 73,
       });
       expect(before.body.sections.map((s: { id: string }) => s.id)).not.toContain("soul");
       // A new bot has no memory yet: the preview shows how memory works, and the notes section once there is something in it.
@@ -13093,9 +13131,9 @@ describe("bot memory API", () => {
 
       await api("PATCH", `/api/bots/${bot.id}`, { soul: "Never file noise." });
       const after = await api("GET", `/api/bots/${bot.id}/system-prompt`);
-      expect(after.body.sections[1].id).toBe("soul");
-      expect(after.body.sections[1].text).toContain("Never file noise.");
-      expect(after.body.sections[1].bytes).toBe(Buffer.byteLength(after.body.sections[1].text, "utf8"));
+      const soul = after.body.sections.find((section: { id: string }) => section.id === "soul");
+      expect(soul.text).toContain("Never file noise.");
+      expect(soul.bytes).toBe(Buffer.byteLength(soul.text, "utf8"));
       expect((await api("PATCH", `/api/bots/${bot.id}`, {
         computer: "vm",
         modelSelection: { instanceId: "claude", model: "claude-sonnet-5" },

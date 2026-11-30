@@ -4,6 +4,7 @@ import { z } from "zod";
 import { RESERVED_MCP_NAMES, slugMcpName } from "../shared/mcp-name.ts";
 import type { McpServerSpec, RemoteMcpSpec, StdioMcpSpec } from "./contracts.ts";
 import { MCP_RESTART_ENV } from "./mcp-app-catalog.ts";
+import { mcpCredentialTarget } from "./credential-scope.ts";
 
 export { importedMcpServerName } from "../shared/mcp-name.ts";
 
@@ -350,6 +351,9 @@ function parseStdio(raw: unknown, mutation: boolean, existing?: StoredMcpServer)
   }
   const env = resolveSecrets(incoming, existing && !isRemoteMcpServer(existing) ? existing.env : undefined);
   if (!env.ok) return env;
+  if (existing && Object.values(incoming).includes(true) && mcpCredentialTarget(existing) !== mcpCredentialTarget(parsed.data)) {
+    return { ok: false, error: "The connection destination changed. Re-enter its saved credentials." };
+  }
   // Checked after resolving, so a kept write-only value is judged by what would run.
   const invalidEnv = Object.entries(env.values).map(([name, value]) => environmentEntryError(name, value)).find((error) => error !== null);
   if (invalidEnv) return { ok: false, error: invalidEnv };
@@ -386,6 +390,9 @@ function parseRemote(raw: unknown, mutation: boolean, existing?: StoredMcpServer
   }
   const headers = resolveSecrets(incoming, existing && isRemoteMcpServer(existing) ? existing.headers : undefined);
   if (!headers.ok) return headers;
+  if (existing && (Object.values(incoming).includes(true) || parsed.data.oauth?.clientSecret === true) && mcpCredentialTarget(existing) !== mcpCredentialTarget(parsed.data)) {
+    return { ok: false, error: "The connection destination changed. Re-enter its saved credentials." };
+  }
   const invalidHeader = Object.entries(headers.values).map(([name, value]) => headerError(name, value)).find((error) => error !== null);
   if (invalidHeader) return { ok: false, error: invalidHeader };
   const oauth = resolveOAuthClient(parsed.data.oauth, existing && isRemoteMcpServer(existing) ? existing.oauth : undefined);

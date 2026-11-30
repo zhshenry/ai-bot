@@ -247,7 +247,7 @@
     "installJob": "skipped"
   },
   "boundaries": {
-    "fullWindowsRerunAfterThisBatch": false,
+    "fullWindowsRerunAfterThisBatch": true,
     "installationExecuted": false,
     "noFocusedCountsSubtractedFromFullFailures": true,
     "welinkDeferredByUser": true,
@@ -260,5 +260,17 @@
     "sha256": "0d593f60c240d5723694a66f14369efd2c4c5fc36913bdb73ef251b2de80b35e",
     "preservedUnrelatedBotCreationChanges": true,
     "indexPreserved": true
+  },
+  "fullWindowsAfterBatch": {
+    "run": 46479450182,
+    "sha": "5ce423273a04ab85e963b886951adbfa291c7529",
+    "status": "failed",
+    "totalFiles": 2843,
+    "failedFiles": 339,
+    "passed": 38009,
+    "failed": 856,
+    "skipped": 1041,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-5ce423273a.json"
   }
 }

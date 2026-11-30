@@ -46,9 +46,9 @@ const render = (message: Message) => renderToStaticMarkup(createElement(SecretRe
 const escapedText = (text: string) => renderToStaticMarkup(createElement("span", null, text)).slice(6, -7);
 
 const localizedTargets = [
-  ["greenferenceApiKey", "Roda modelos do Greenference com sua própria chave."],
-  ["modelgoApiKey", "Roda modelos do ModelGo com sua própria chave."],
-  ["geminiTtsKey", "Gera respostas faladas, mensagens de voz e a fala das chamadas com o Gemini."],
+  ["greenferenceApiKey", "用你自己的密钥运行 Greenference 模型。"],
+  ["modelgoApiKey", "使用你自己的密钥运行 ModelGo 模型。"],
+  ["geminiTtsKey", "用 Gemini 生成朗读回复、语音消息和通话语音。"],
 ] as const;
 
 describe("credential descriptions from the real producer to the renderer", () => {
@@ -72,8 +72,8 @@ describe("credential descriptions from the real producer to the renderer", () =>
     const message = await producedCard(target, reason);
     const saved = JSON.stringify(message);
     const english = render(message);
-    setLocale("pt-br");
-    expect(render(message)).toContain(escapedText(`${base} ${reason} Scout pode usar o valor, mas nunca consegue lê-lo.`));
+    setLocale("zh");
+    expect(render(message)).toContain(escapedText(`${base} ${reason} Scout 可以使用它，但永远无法读取它。`));
     expect(JSON.stringify(message)).toBe(saved);
     setLocale("en");
     expect(render(message)).toBe(english);
@@ -106,7 +106,7 @@ describe("credential descriptions from the real producer to the renderer", () =>
 
   it.each(localizedTargets)("keeps the guarantee without an optional reason for %s", async (target, base) => {
     const message = await producedCard(target, "");
-    setLocale("pt-br");
-    expect(render(message)).toContain(escapedText(`${base} Scout pode usar o valor, mas nunca consegue lê-lo.`));
+    setLocale("zh");
+    expect(render(message)).toContain(escapedText(`${base} Scout 可以使用它，但永远无法读取它。`));
   });
 });

@@ -35,8 +35,8 @@ function fixture(options: { keys?: LentMcpDeps["keys"]; online?: Partial<Online>
     policy: (servers) => servers,
     bot: (id) => (id === "kiwi" ? { id, ...(options.mcpServers ? { mcpServers: options.mcpServers } : {}), toolScope: options.toolScope } : undefined),
     principal: () => (options.principal === undefined ? "cloud-home" : options.principal),
-    notice: () => "Someone else wrote in this conversation, so it can't use your Mac. Start a new conversation to use it.",
-    refusal: () => "Someone else wrote in this conversation, so it can't use your Mac. Start a new conversation to use it. Only the person can change this.",
+    notice: () => "Someone else wrote in this conversation, so it can't use your PC. Start a new conversation to use it.",
+    refusal: () => "Someone else wrote in this conversation, so it can't use your PC. Start a new conversation to use it. Only the person can change this.",
     mint: () => { minted.push("token"); return "turn-bearer"; },
     active: () => true,
     origin: "http://127.0.0.1:4242",
@@ -97,17 +97,17 @@ describe("a server that runs on the person's computer, in a turn", () => {
       return [Object.keys(lent.mounts({ id: "kiwi" }, TURN)), Object.fromEntries(lent.lines({ id: "kiwi" }, TURN))];
     };
     expect(say({ online: null })).toEqual([[], {
-      local: "local runs on your Mac (Ada's Mac), which is offline right now: AI Bot on it is closed, or the Mac is asleep or off.",
-      notes: "notes runs on your Mac (Ada's Mac), which is offline right now: AI Bot on it is closed, or the Mac is asleep or off.",
+      local: "local runs on your PC (Ada's Mac), which is offline right now: AI Bot on it is closed, or the PC is asleep or off.",
+      notes: "notes runs on your PC (Ada's Mac), which is offline right now: AI Bot on it is closed, or the PC is asleep or off.",
     }]);
-    expect(say({ online: null, known: { lent: false } })[1]).toMatchObject({ local: "local runs on your Mac (Ada's Mac), which no longer lends itself to My Cloud: AI Bot on it is paused or signed out." });
+    expect(say({ online: null, known: { lent: false } })[1]).toMatchObject({ local: "local runs on your PC (Ada's Mac), which no longer lends itself to My Cloud: AI Bot on it is paused or signed out." });
     expect(say({ online: null, known: null })[1]).toMatchObject({ local: "local runs on Ada's Mac, which isn't lent to My Cloud: it works once AI Bot is open on that computer and signed in to My Cloud." });
-    expect(say({ online: { mcpServers: false } })[1]).toMatchObject({ local: "local runs on your Mac (Ada's Mac), whose AI Bot is too old to run it for My Cloud: update AI Bot on that Mac." });
-    expect(say({})).toEqual([["local"], { notes: "notes starts a program on your Mac (Ada's Mac), which doesn't let My Cloud run programs right now: turn on \"Let Clouds run commands on this Mac\" from the AI Bot icon on that Mac." }]);
+    expect(say({ online: { mcpServers: false } })[1]).toMatchObject({ local: "local runs on your PC (Ada's Mac), whose AI Bot is too old to run it for My Cloud: update AI Bot on that PC." });
+    expect(say({})).toEqual([["local"], { notes: "notes starts a program on your PC (Ada's Mac), which doesn't let My Cloud run programs right now: turn on \"Let Clouds run commands on this PC\" from the AI Bot icon on that PC." }]);
   });
 
   it("an address with no port of its own, 1024 or higher, is refused here in plain words before any job goes out", async () => {
-    const line = (name: string) => `${name} runs on your Mac (Ada's Mac), which reaches only an MCP server on its own port, 1024 or higher, at that Mac's address: save ${name} with the port its server listens on.`;
+    const line = (name: string) => `${name} runs on your PC (Ada's Mac), which reaches only an MCP server on its own port, 1024 or higher, at that PC's address: save ${name} with the port its server listens on.`;
     const servers = { local, web: { ...local, url: "http://127.0.0.1/mcp" }, tls: { ...local, url: "https://localhost/mcp" }, low: { ...local, url: "http://[::1]:1023/mcp" } };
     const { lent, requests } = fixture({ servers });
     expect(Object.keys(lent.mounts({ id: "kiwi" }, TURN))).toEqual(["local"]);
@@ -143,7 +143,7 @@ describe("a server that runs on the person's computer, in a turn", () => {
     const { lent, minted } = fixture({ principal: null });
     expect(lent.mounts({ id: "kiwi" }, TURN)).toEqual({});
     expect(minted).toEqual([]);
-    expect(lent.lines({ id: "kiwi" }, TURN).get("local")).toBe("local runs on Ada's Mac. Someone else wrote in this conversation, so it can't use your Mac. Start a new conversation to use it.");
+    expect(lent.lines({ id: "kiwi" }, TURN).get("local")).toBe("local runs on Ada's Mac. Someone else wrote in this conversation, so it can't use your PC. Start a new conversation to use it.");
     expect(lent.given({ id: "kiwi" }).sort(), "still set for the bot, so a change to one reaches it").toEqual(["local", "notes"]);
   });
 
@@ -159,7 +159,7 @@ describe("a server that runs on the person's computer, in a turn", () => {
 describe("the MCP endpoint a turn's engine reaches", () => {
   it("answers initialize and ping itself, and lists and calls tools on the lent computer with the server as saved", async () => {
     const { lent, requests } = fixture();
-    expect((await route(lent, `${LENT_MCP_PATH}local`, rpc("initialize", { protocolVersion: "2025-06-18" }))).json).toHaveBeenCalledWith(expect.anything(), 200, { jsonrpc: "2.0", id: 1, result: { protocolVersion: "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "aibot-local", version: "1" } } });
+    expect((await route(lent, `${LENT_MCP_PATH}local`, rpc("initialize", { protocolVersion: "2025-06-18" }))).json).toHaveBeenCalledWith(expect.anything(), 200, { jsonrpc: "2.0", id: 1, result: { protocolVersion: "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "ai-bot-local", version: "1" } } });
     expect(requests).toEqual([]);
     const notification = await route(lent, `${LENT_MCP_PATH}local`, { jsonrpc: "2.0", method: "notifications/initialized" });
     expect(notification.res.writeHead).toHaveBeenCalledWith(202);
@@ -191,7 +191,7 @@ describe("the MCP endpoint a turn's engine reaches", () => {
     expect(list.json.mock.calls[0]![2].error.message, "listing raises no card").not.toContain("Only the person");
     const away = fixture({ online: null });
     const offline = await route(away.lent, `${LENT_MCP_PATH}local`, rpc("tools/call", { name: "search" }));
-    expect(offline.json.mock.calls[0]![2].result).toEqual({ content: [{ type: "text", text: "local runs on your Mac (Ada's Mac), which is offline right now: AI Bot on it is closed, or the Mac is asleep or off." }], isError: true });
+    expect(offline.json.mock.calls[0]![2].result).toEqual({ content: [{ type: "text", text: "local runs on your PC (Ada's Mac), which is offline right now: AI Bot on it is closed, or the PC is asleep or off." }], isError: true });
     expect([...quiet.requests, ...refused.requests, ...away.requests]).toEqual([]);
   });
 
@@ -212,7 +212,7 @@ describe("Test, and adding a server that needs the person's computer", () => {
     const signal = new AbortController().signal;
     expect(await fixture().lent.test("local", local, "cloud-home", signal)).toEqual({ status: 200, body: { ok: true, tools: [{ name: "search", description: "Find notes" }] } });
     const offline = await fixture({ online: null }).lent.test("local", local, "cloud-home", signal);
-    expect(offline).toEqual({ status: 409, error: "local runs on your Mac (Ada's Mac), which is offline right now: AI Bot on it is closed, or the Mac is asleep or off." });
+    expect(offline).toEqual({ status: 409, error: "local runs on your PC (Ada's Mac), which is offline right now: AI Bot on it is closed, or the PC is asleep or off." });
     expect(await fixture().lent.test("notes", notes, "cloud-home", signal)).toMatchObject({ status: 409, error: expect.stringContaining("doesn't let My Cloud run programs") });
     expect(await fixture().lent.test("local", local, null, signal)).toEqual({ status: 409, error: "local runs on Ada's Mac, so it is checked there the next time one of your conversations uses it." });
     const failing = fixture({ answer: () => ({ content: [{ type: "text", text: "local is not answering at 127.0.0.1:19501 on this computer" }], isError: true }) });
@@ -234,10 +234,10 @@ describe("Test, and adding a server that needs the person's computer", () => {
 
   it("with no computer lent, refuses a server that needs one and still saves one My Cloud answers", async () => {
     const none = fixture();
-    expect(await none.lent.place(address, { principal: "cloud-home" })).toEqual({ ok: false, error: "That address is on the person's own computer, and no computer is lent to My Cloud now. Ask them to lend their Mac or PC, then add it again." });
+    expect(await none.lent.place(address, { principal: "cloud-home" })).toEqual({ ok: false, error: "That address is on the person's own computer, and no computer is lent to My Cloud now. Ask them to lend their computer, then add it again." });
     const command = { command: "notes-mcp", args: [], env: {}, enabled: true };
     const missing = fixture({ here: here({ program: () => false }) });
-    expect(await missing.lent.place(command, { principal: "cloud-home" })).toEqual({ ok: false, error: "This command runs on the person's own computer, and no computer is lent to My Cloud now. Ask them to lend their Mac or PC with its terminal, then add it again." });
+    expect(await missing.lent.place(command, { principal: "cloud-home" })).toEqual({ ok: false, error: "This command runs on the person's own computer, and no computer is lent to My Cloud now. Ask them to lend their computer with its terminal, then add it again." });
     const answered = fixture({ here: here({ answers: async () => true }) });
     expect(await answered.lent.place(address, { principal: "cloud-home" })).toEqual({ ok: true, server: address });
     const server = fixture({ personal: false, place: "this server" });

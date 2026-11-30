@@ -154,7 +154,7 @@
 - [x] 移除首次聊天欢迎的「连接邮箱」按钮，并核对已有欢迎记录重新打开的界面。
 - [ ] 补齐文件符号链接、真实容器和 Linux 服务的平台验收。
 
-🟠 开发中：符号链接、备份／Codex home、真实容器和 Linux 服务专项已在独立 runner 验证；最新 Windows 全量 Vitest 仍有 916 项失败（run 46471281838，准确 SHA 及历次记录见 Windows 回归记录），安装门禁未执行。准确 SHA、后续定向修正与待办见 [11-30 收尾](closure-20261130.md)，取舍、剩余身份与其他证据见 [qa.md](qa.md)。本次未发版或改动线上服务。
+🟠 开发中：符号链接、备份／Codex home、真实容器和 Linux 服务专项已在独立 runner 验证；最新 Windows 全量 Vitest 仍有 856 项失败（run 46479450182，准确 SHA 及历次记录见 Windows 回归记录），安装门禁未执行。准确 SHA、后续定向修正与待办见 [11-30 收尾](closure-20261130.md)，取舍、剩余身份与其他证据见 [qa.md](qa.md)。本次未发版或改动线上服务。
 
 ## 侧栏菜单精简补充 · 2026-11-29
 
@@ -488,4 +488,7 @@
 [退役边界、文档引用与当前交互测试补齐](current-contract-batch.md)：定向检查通过；其后完整结果见 [Windows 全量记录](windows-regression-20261130.md)，安装未执行，WeLink 后补。
 
 
-[CI 约束与 Windows 当前契约修复](ci-platform-contract-batch.md)：定向检查通过，未提升门槛、增加重试或跳过；当前完整 Windows 仍为 916 项失败，安装待验收。
+[CI 约束与 Windows 当前契约修复](ci-platform-contract-batch.md)：定向检查通过，未提升门槛、增加重试或跳过；本批完成后的完整结果见 [Windows 全量记录](windows-regression-20261130.md)，安装待验收。
+
+
+[MCP 凭据目标绑定与当前模型契约修复](credential-model-contract-batch.md)：修复实际连接保存问题，迁移当前密文存储与模型交互验证；完整 Windows 和安装继续验收。

@@ -177,7 +177,7 @@
     "broken": []
   },
   "outstanding": [
-    "Repair the latest complete Windows Vitest failures (916 in 361 files on 59f50e0e6d); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
+    "Repair the latest complete Windows Vitest failures (856 in 339 files on 5ce423273a); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
     "User-relayed GrokBot live readback confirms one enabled coordinator/routine and head 17d21dc; stale routine prompt and validated final-candidate delivery remain pending",
     "Company network and authenticated WeLink CLI",
     "New release version and scope approval; real cross-version update"
@@ -259,16 +259,16 @@
     ]
   },
   "normalWindows": {
-    "run": 46471281838,
-    "sha": "59f50e0e6db59da91d7f9824ca4965619483c41e",
+    "run": 46479450182,
+    "sha": "5ce423273a04ab85e963b886951adbfa291c7529",
     "status": "failed",
-    "totalFiles": 2841,
-    "failedFiles": 361,
-    "passed": 37916,
-    "failed": 916,
+    "totalFiles": 2843,
+    "failedFiles": 339,
+    "passed": 38009,
+    "failed": 856,
     "skipped": 1041,
     "installedGate": "skipped because Windows Vitest failed",
-    "report": "windows-vitest-59f50e0e6d.json"
+    "report": "windows-vitest-5ce423273a.json"
   },
   "targetedAfterNormalRun": {
     "scope": "Latest full result per file; not a single full-repository run",
@@ -421,6 +421,18 @@
       "skipped": 1047,
       "installedGate": "skipped because Windows Vitest failed",
       "report": "windows-vitest-d7a9a1c0a.json"
+    },
+    {
+      "run": 46471281838,
+      "sha": "59f50e0e6db59da91d7f9824ca4965619483c41e",
+      "status": "failed",
+      "totalFiles": 2841,
+      "failedFiles": 361,
+      "passed": 37916,
+      "failed": 916,
+      "skipped": 1041,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-59f50e0e6d.json"
     }
   ],
   "modelPickerRepair": {
@@ -475,6 +487,17 @@
     "passed": 716,
     "failed": 0,
     "skipped": 2,
+    "rootSync": true,
+    "installed": false,
+    "fullWindowsRerun": true,
+    "windowsRun": 46479450182,
+    "windowsStatus": "failed"
+  },
+  "credentialModelContractBatch": {
+    "report": "credential-model-contract-batch.json",
+    "files": 9,
+    "passed": 200,
+    "failed": 0,
     "rootSync": true,
     "installed": false,
     "fullWindowsRerun": false

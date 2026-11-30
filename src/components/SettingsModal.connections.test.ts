@@ -23,31 +23,31 @@ afterEach(() => {
   setLocale("en");
 });
 
-describe("Settings → Connections", () => {
+describe("Settings → AI → Model connections", () => {
   it.each(["router", "OpenRouter", "base URL", "API key", "OpenAI", "Anthropic", "Groq"])("is found by searching for %s", async (typed) => {
     const { fullContext, searchSettings } = await import("./settings/settings-index");
     const { t } = await import("@/lib/i18n");
     const hits = searchSettings(typed, fullContext(), (entry) => t(entry.labelKey), (page) => t(page.labelKey));
-    expect(hits.some((hit) => hit.entry.page === "ai" && hit.entry.anchor === "ai-keys")).toBe(true);
+    expect(hits.some((hit) => hit.entry.page === "ai" && hit.entry.anchor === "providers")).toBe(true);
   });
 
-  it("points OpenCode users at `opencode auth login` for other providers", async () => {
+  it("shows the current model connection editor without the retired OpenCode sign-in instructions", async () => {
     const { SettingsModal } = await import("./SettingsModal");
     const html = renderToStaticMarkup(createElement(SettingsModal));
-    expect(html).toContain("More providers for OpenCode bots");
-    expect(html).toContain('<code class="font-mono">opencode auth login</code>');
+    expect(html).toContain("Model connections");
+    expect(html).toContain("Add connection");
+    expect(html).not.toContain("opencode auth login");
   });
 
-  it("offers keys for other OpenCode providers next to the OpenCode key", async () => {
+  it("does not mount a second provider-key editor alongside the model connections", async () => {
     const { SettingsModal } = await import("./SettingsModal");
     const html = renderToStaticMarkup(createElement(SettingsModal));
-    const opencode = html.indexOf('data-api-key-row="opencodeGo"');
-    expect(opencode).toBeGreaterThan(0);
-    expect(html.indexOf("data-opencode-provider-keys")).toBeGreaterThan(opencode);
-    expect(html).toContain("Keys for other OpenCode providers");
+    expect(html).toContain('data-settings-block="pi-model-connections"');
+    expect(html).not.toContain('data-api-key-row="opencodeGo"');
+    expect(html).not.toContain("data-opencode-provider-keys");
   });
 
-  it("sends nobody on a Cloud to a terminal, only to the keys for other providers", async () => {
+  it("keeps Cloud configuration on model connections without reviving a CLI login or key editor", async () => {
     const { configStatusFromFrame } = await import("@/state/store");
     fixture.config = configStatusFromFrame({
       connectedApps: { configured: false },
@@ -60,9 +60,9 @@ describe("Settings → Connections", () => {
     });
     const { SettingsModal } = await import("./SettingsModal");
     const html = renderToStaticMarkup(createElement(SettingsModal));
-    expect(html).toContain("OpenCode API key");
+    expect(html).toContain("Model connections");
     expect(html).not.toContain("opencode auth login");
     expect(html).not.toContain("More providers for OpenCode bots");
-    expect(html).toContain("Keys for other OpenCode providers");
+    expect(html).not.toContain("Keys for other OpenCode providers");
   });
 });

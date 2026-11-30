@@ -54,7 +54,7 @@ function store(options: Partial<ConstructorParameters<typeof ModelManifestStore>
     dir,
     log,
     advance: (ms: number) => { time += ms; },
-    manifest: new ModelManifestStore({ dataDir: dir, bundled, now: () => time, log, env: {}, ...rest }),
+    manifest: new ModelManifestStore({ dataDir: dir, bundled, now: () => time, log, env: options.fetch ? { AI_BOT_MODEL_MANIFEST_URL: "https://models.example.test/manifest.json" } : {}, ...rest }),
   };
 }
 
@@ -88,6 +88,16 @@ describe("reading the current list", () => {
 });
 
 describe("downloads", () => {
+  it("never contacts a default upstream, including forced and background refreshes", async () => {
+    const fetchMock = vi.fn();
+    const subject = store({ fetch: fetchMock as typeof fetch, env: {} });
+    await subject.manifest.refresh({ force: true });
+    await subject.manifest.refreshOnDemand();
+    subject.manifest.refreshInBackground();
+    expect(subject.manifest.fetchDisabled).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(subject.manifest.current()).toEqual(bundled);
+  });
   it("keeps a newer download, caches it on disk and tells listeners once", async () => {
     const fetchMock = vi.fn(async () => json(manifest("2026-11-09T00:00:00Z", ["remote-model"])));
     const subject = store({ fetch: fetchMock as unknown as typeof fetch });
