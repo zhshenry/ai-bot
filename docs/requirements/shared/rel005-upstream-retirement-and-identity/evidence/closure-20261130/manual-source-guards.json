@@ -1,0 +1,87 @@
+{
+  "checkedSha": "89b021c25d6864a554eba63ca0dd073f0c865049",
+  "scope": "Manual rerun of source guards and hook planner after Windows hook launchers returned ENOENT",
+  "command": "pnpm exec vitest run scripts/testing/file-size-ratchet.test.ts src/locales/vocabulary.test.ts scripts/pre-push-check.test.ts",
+  "passed": 6,
+  "failed": 6,
+  "skipped": 2,
+  "reportSha256": "c6c48d9c0c9bc968c9d3140a051e6103c2443bd5320280ac05975ce5473e8202",
+  "files": [
+    {
+      "file": "scripts/pre-push-check.test.ts",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 2
+    },
+    {
+      "file": "scripts/testing/file-size-ratchet.test.ts",
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    {
+      "file": "src/locales/vocabulary.test.ts",
+      "passed": 1,
+      "failed": 5,
+      "skipped": 0
+    }
+  ],
+  "sizeViolations": [
+    {
+      "file": "scripts/mcp-server.ts",
+      "lines": 1416,
+      "listed": 1411
+    },
+    {
+      "file": "server/config.ts",
+      "lines": 1293,
+      "listed": 1227
+    },
+    {
+      "file": "server/drivers/acp/core.ts",
+      "lines": 1554,
+      "listed": 1541
+    },
+    {
+      "file": "server/drivers/claude.ts",
+      "lines": 2020,
+      "listed": 2016
+    },
+    {
+      "file": "server/memory-upkeep.ts",
+      "lines": 1003,
+      "listed": null
+    },
+    {
+      "file": "server/message-db.ts",
+      "lines": 1016,
+      "listed": null
+    },
+    {
+      "file": "server/store.ts",
+      "lines": 2275,
+      "listed": 2256
+    },
+    {
+      "file": "shared/widget.ts",
+      "lines": 1007,
+      "listed": null
+    },
+    {
+      "file": "shared/wire.ts",
+      "lines": 1003,
+      "listed": null
+    },
+    {
+      "file": "src/components/LocalComputerSection.tsx",
+      "lines": 1512,
+      "listed": 1437
+    }
+  ],
+  "vocabularyInvestigation": {
+    "acceptedChanges": false,
+    "unvalidatedExperimentWithdrawn": true,
+    "finding": "Existing copy rules, retired billing fixtures and internal container/protocol identities need separate contract checks; no bulk replacement accepted"
+  },
+  "fullWindowsRerun": false
+}
