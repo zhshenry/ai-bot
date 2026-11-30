@@ -22,6 +22,7 @@
 ## REL002／003 与发布
 
 - [x] 整理准确候选范围、SHA、更新说明及测试清单。
+- [x] 匹配用户指定的现有研发主管、本产品仓库范围和缓存中的小时巡检创建记录。
 - [ ] 提交并交接已验证候选，回读 GrokBot 的产品、任务、仓库范围和唯一协调者。
 - [ ] 在可用公司网络和已登录 WeLink 环境补验摘要送达、人工转交、唯一 Issue 与客户端回执。
 - [ ] 准备安装包与独立 Windows 安装验收。
@@ -30,4 +31,4 @@
 
 当前原始证据：`.aibot-scratch/verify-evidence/rel001-006-closure-20261130/`。源文件基线：`.aibot-scratch/archive/rel001-006-closure-20261130/`。本机没有可用 Docker／Podman／WSL，文件符号链接探测返回 EPERM；对应专项已改在独立 Windows／Linux runner 实测通过。
 
-[本轮分项结果](closure-20261130.md)：Windows／Linux 原生与数据链接、Codex home、Docker、rootful Podman 和 systemd 补验通过；正常 Windows 全量回归失败，安装门禁未执行，正式跨版本升级仍待发版。Grok Bot 未接管，WeLink 内网未送达，新版本未批准或发布。
+[本轮分项结果](closure-20261130.md)：Windows／Linux 原生与数据链接、Codex home、Docker、rootful Podman 和 systemd 补验通过；正常 Windows 全量回归失败，安装门禁未执行，正式跨版本升级仍待发版。现有 Grok Bot 主管与巡检已缓存匹配，本轮新回执和实时任务仍待核对；WeLink 内网未送达，新版本未批准或发布。

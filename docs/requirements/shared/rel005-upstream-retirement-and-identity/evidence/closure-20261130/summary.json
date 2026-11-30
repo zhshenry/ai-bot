@@ -173,12 +173,12 @@
         "closureLinked": true
       }
     ],
-    "checkedClosureLinks": 13,
+    "checkedClosureLinks": 15,
     "broken": []
   },
   "outstanding": [
     "Repair complete Windows Vitest failures (1476 in 424 files on 83c43dd74); then complete the build and installed gate. Later changes have targeted proof only.",
-    "Existing Grok Bot coordinator readback",
+    "Existing Grok Bot identity/cache matched; live routine/active-worker readback and latest-candidate acknowledgement pending",
     "Company network and authenticated WeLink CLI",
     "New release version and scope approval; real cross-version update"
   ],
@@ -326,5 +326,16 @@
     "passed": 1089,
     "failed": 0,
     "skipped": 12
+  },
+  "grokCoordinator": {
+    "source": "Existing local app cache, not live API",
+    "identityMatched": true,
+    "repositoryMatched": true,
+    "cachedHourlyRoutineCreated": true,
+    "liveRoutineReadback": false,
+    "latestCandidateAcknowledged": false,
+    "messageSent": false,
+    "routineChanged": false,
+    "newSchedulerCreated": false
   }
 }
