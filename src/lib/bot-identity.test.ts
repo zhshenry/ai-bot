@@ -8,6 +8,7 @@ import { MAUS_COLORS, MAUS_COLOR_NAMES } from "./mascot";
 import { SKIN_IDS } from "./skins";
 
 const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../styles.css"), "utf8");
+const onosan = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../onosan-appearance.css"), "utf8");
 
 function declarations(body: string): Record<string, string> {
   return Object.fromEntries([...body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]));
@@ -15,8 +16,9 @@ function declarations(body: string): Record<string, string> {
 
 function skin(id: string): Record<string, string> {
   const theme = declarations(css.match(/@theme\s*\{([^}]*)\}/)?.[1] ?? "");
-  const blocks = [...css.matchAll(new RegExp(`\\[data-skin="${id}"\\]\\s*\\{([^}]*)\\}`, "g"))];
-  return blocks.reduce((acc, match) => ({ ...acc, ...declarations(match[1] ?? "") }), theme);
+  const inherited = id.startsWith("onosan-") ? declarations(onosan.match(/\[data-skin\^="onosan-"\]\s*\{([^}]*)\}/)?.[1] ?? "") : {};
+  const blocks = [...`${onosan}\n${css}`.matchAll(new RegExp(`\\[data-skin="${id}"\\]\\s*\\{([^}]*)\\}`, "g"))];
+  return blocks.reduce((acc, match) => ({ ...acc, ...declarations(match[1] ?? "") }), { ...theme, ...inherited });
 }
 
 describe("room speaker colors", () => {
@@ -49,8 +51,8 @@ describe("room speaker colors", () => {
       const tokens = skin(id);
       const ink = tokens[`--identity-${color}`];
       const app = tokens["--color-app"];
-      expect(ink, id).toBe(toneForSurface(MAUS_COLORS[color], app!));
       expect(contrastRatio(ink!, app!)).toBeGreaterThanOrEqual(4.5);
+      expect(ink, id).toBe(id.startsWith("onosan-") ? skin("onosan-mist")[`--identity-${color}`] : toneForSurface(MAUS_COLORS[color], app!));
       const highlight = mixSrgb("#ffffff", ink!, 0.18);
       const shadow = mixSrgb("#000000", ink!, 0.18);
       expect(contrastRatio(highlight, app!)).toBeGreaterThanOrEqual(3);

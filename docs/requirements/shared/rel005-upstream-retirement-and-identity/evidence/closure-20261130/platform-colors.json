@@ -1,0 +1,64 @@
+{
+  "date": "2026-11-30",
+  "scope": "Targeted candidate repair after user-relayed GrokBot reconciliation",
+  "parentHead": "17d21dc70cfd3f1a7112b34c0f888e2e75c1a91c",
+  "sourceHashes": {
+    "server/safety-floor.test.ts": "46c3ee389461124919fee86096e506a329c861fbad99faddce8b01e580adad57",
+    "src/lib/bot-identity.test.ts": "87652b1bb98f3113ecac3963d5e51089dbd1832f66aaeb1525e7d8f6d99330c0",
+    "src/lib/color-contrast.test.ts": "a8f5748eae4d8ad699dd13923a48a08d8f2c44998400da8df3c23761b740e50f",
+    "src/onosan-appearance.css": "59c07106fd935d861a37163c3607c1f95b4b8e87f124c2cecb922550ab1a6f60"
+  },
+  "vitest": {
+    "passed": 800,
+    "failed": 0,
+    "skipped": 0,
+    "reportSha256": "ef312b6c4dea69997807d34c81605b361d17ae3dbb3cbaa69193d7b5c2ae1b86",
+    "files": [
+      {
+        "file": "server/safety-floor.test.ts",
+        "passed": 531,
+        "failed": 0
+      },
+      {
+        "file": "src/lib/bot-identity.test.ts",
+        "passed": 255,
+        "failed": 0
+      },
+      {
+        "file": "src/lib/color-contrast.test.ts",
+        "passed": 14,
+        "failed": 0
+      }
+    ]
+  },
+  "renderedColors": {
+    "scope": "Isolated Electron with built application CSS and a temporary diagnostic overlay; no user data or installed app",
+    "checks": [
+      "solid: 8 themes x 12 rendered name colors preserve 4.5:1 text and 3:1 highlight/shadow floors",
+      "normal: 8 themes x 12 rendered name colors preserve 4.5:1 text and 3:1 highlight/shadow floors",
+      "strong: 8 themes x 12 rendered name colors preserve 4.5:1 text and 3:1 highlight/shadow floors"
+    ],
+    "samples": 288,
+    "minimumContrastAgainstApp": 4.8016531604277155,
+    "screenshot": "identity-normal.png",
+    "screenshotSha256": "8cba37a1587b30b1bf38a9d2a261b9ad802fd0302db0ffdabc57bdf11e95e900",
+    "rawReportSha256": "77b9d5a18ff078f0e4bd6bf55375fa286838c213a3b11b4390870476007e84dc"
+  },
+  "staticChecks": {
+    "buildWithTypecheck": "passed",
+    "lint": "passed",
+    "existingContrastScript": "passed",
+    "premiumAudit": {
+      "status": "timed-out",
+      "elapsedSeconds": 607,
+      "completedReport": false,
+      "blockingFindings": "unknown"
+    }
+  },
+  "limitations": [
+    "No full Windows rerun after these changes",
+    "Installation gate remains unexecuted",
+    "No merge, release, scheduler mutation or WeLink send",
+    "Full candidate frontend-design-premium strict static audit produced no completed report within ten minutes; not counted as passed"
+  ]
+}

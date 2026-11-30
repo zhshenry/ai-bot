@@ -178,7 +178,7 @@
   },
   "outstanding": [
     "Repair complete Windows Vitest failures (1476 in 424 files on 83c43dd74); then complete the build and installed gate. Later changes have targeted proof only.",
-    "Existing Grok Bot identity/cache matched; live routine/active-worker readback and latest-candidate acknowledgement pending",
+    "User-relayed GrokBot live readback confirms one enabled coordinator/routine and head 17d21dc; stale routine prompt and validated final-candidate delivery remain pending",
     "Company network and authenticated WeLink CLI",
     "New release version and scope approval; real cross-version update"
   ],
@@ -328,14 +328,31 @@
     "skipped": 12
   },
   "grokCoordinator": {
-    "source": "Existing local app cache, not live API",
+    "source": "User-transferred GrokBot live read-only receipt on 2026-11-30; not a direct API call by this task",
     "identityMatched": true,
     "repositoryMatched": true,
     "cachedHourlyRoutineCreated": true,
-    "liveRoutineReadback": false,
-    "latestCandidateAcknowledged": false,
+    "liveRoutineReadback": true,
+    "latestCandidateAcknowledged": true,
     "messageSent": false,
     "routineChanged": false,
-    "newSchedulerCreated": false
+    "newSchedulerCreated": false,
+    "uniqueCoordinatorReported": true,
+    "enabledRoutineCountReported": 1,
+    "activeImplementationGroupsReported": 0,
+    "scheduleReported": "CRON_TZ=Asia/Shanghai 0 * * * *",
+    "timingReported": "flexible, +/- 15 minutes",
+    "deliveryReported": "existing private app chat",
+    "routinePromptStale": true,
+    "liveReadbackSource": "user-transferred GrokBot receipt",
+    "acknowledgedCandidateHead": "17d21dc70cfd3f1a7112b34c0f888e2e75c1a91c",
+    "acknowledgementScope": "receipt snapshot before the subsequent targeted repairs"
+  },
+  "platformAndNameContrastRegression": {
+    "evidence": "platform-colors.json",
+    "passed": 800,
+    "failed": 0,
+    "skipped": 0,
+    "fullWindowsRerun": false
   }
 }
