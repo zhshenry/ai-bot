@@ -9,11 +9,12 @@ import en from "./en.json";
 import { locales } from "./index";
 
 const RETIRED: ReadonlyArray<readonly [string, RegExp, string]> = [
-  ["AI Bot Cloud", /AI Bot Cloud/i, "MausBot Cloud"],
-  ["AI Bot Cloud", /AI Bot Cloud/i, "MausBot Cloud"],
-  ["MausBot Pro", /MausBot Pro\b/, "MausBot Cloud"],
+  ["OpenMausBot Cloud", /OpenMausBot Cloud/i, "AI Bot Cloud"],
+  ["MausBot Cloud", /MausBot Cloud/i, "AI Bot Cloud"],
+  ["MausBot Pro", /MausBot Pro\b/, "AI Bot Cloud"],
+  ["AI Bot Pro", /AI Bot Pro\b/, "AI Bot Cloud"],
   // \b before "_" fails, so environment names such as AI_BOT_PUBLIC_IPV4 pass.
-  ["AI Bot", /\bOMB\b/, "MausBot"],
+  ["OMB", /\bOMB\b/, "AI Bot"],
   ["Cloud box", /Cloud box/i, "cloud desktop"],
   ["Hosted desktop", /Hosted desktop/i, "cloud desktop"],
   ["Cloud VM", /Cloud VM/i, "cloud desktop"],
@@ -45,7 +46,7 @@ const EN_ALLOWED: Record<string, string> = {
 };
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
-const SCANNED = ["src", "server", "electron", "shared", "shared"];
+const SCANNED = ["src", "server", "electron", "shared"];
 // Test fixtures and generated output are not copy anyone reads.
 const SKIPPED_DIRS = new Set(["node_modules", "resources", "testing", "dist"]);
 const isSource = (name: string) => /\.(?:ts|tsx|mjs|cjs|js)$/.test(name) && !/\.test\.|\.node-test\.|\.d\.ts$/.test(name);
@@ -54,8 +55,7 @@ const isSource = (name: string) => /\.(?:ts|tsx|mjs|cjs|js)$/.test(name) && !/\.
 const ALLOWED: ReadonlyArray<{ file: string; snippet?: string; why: string }> = [
   { file: "shared/credential-request.ts", snippet: "when Boat is selected", why: "the card that asks for a person's own Boat key" },
   { file: "server/boat-create-idempotency.ts", snippet: "unnamed Boat", why: "own-key repair: boat.dev's own name for a machine" },
-  { file: "server/workspace-backup.ts", snippet: "AIB-WORKSPACE-1", why: "a backup file's format marker" },
-  { file: "electron/company-backups.mjs", snippet: "AIB-WORKSPACE-1", why: "a backup file's format marker" },
+  { file: "shared/storage-identity.mjs", snippet: "OMB-WORKSPACE-1", why: "read compatibility for an existing backup format, not UI copy" },
 ];
 
 function* sources(dir: string): Generator<string> {
@@ -99,7 +99,7 @@ const allows = (entry: (typeof ALLOWED)[number], finding: { file: string; text: 
   entry.file === finding.file && (entry.snippet === undefined || finding.text.includes(entry.snippet));
 
 describe("one name per thing", () => {
-  it("English copy uses MausBot Cloud, the Cloud, Cloud desktop, This computer and Plan page", () => {
+  it("English copy uses the current Cloud label, Cloud desktop, This computer and Plan page", () => {
     const offending = Object.entries(en as Record<string, string>)
       .filter(([key]) => !PENDING_KEY_PREFIXES.some((prefix) => key.startsWith(prefix)) && !Object.hasOwn(EN_ALLOWED, key))
       // English keys are UI copy, so lower-case "boat" counts too.
@@ -107,13 +107,13 @@ describe("one name per thing", () => {
     expect(offending).toEqual([]);
   });
 
-  const productNames = RETIRED.filter(([, , use]) => use === "MausBot Cloud");
-  it("translations never show AI Bot, T3 or an old name for MausBot Cloud, keep its name as it is, and say Boat only where the English does", () => {
+  const productNames = RETIRED.filter(([, , use]) => use === "AI Bot Cloud");
+  it("translations keep the current product label and say Boat only where the English does", () => {
     const offending = Object.entries(locales).filter(([code]) => code !== "en").flatMap(([code, pack]) =>
       Object.entries(pack)
         .filter(([key]) => !PENDING_KEY_PREFIXES.some((prefix) => key.startsWith(prefix)))
         .filter(([key, value]) => /\bOMB\b|\bT3\b/.test(value!) || productNames.some(([, pattern]) => pattern.test(value!))
-          || (/MausBot Cloud/.test((en as Record<string, string>)[key]!) && !/MausBot Cloud/.test(value!))
+          || (/AI Bot Cloud/.test((en as Record<string, string>)[key]!) && !/AI Bot Cloud/.test(value!))
           || (/boat/i.test(value!) && !/\bboats?\b/i.test((en as Record<string, string>)[key]!)))
         .map(([key]) => `${code}: ${key}`));
     expect([...new Set(offending)]).toEqual([]);
@@ -132,8 +132,8 @@ describe("one name per thing", () => {
     expect(staleKeys).toEqual([]);
   });
 
-  it("the public docs name MausBot Cloud and the Cloud as the app does", () => {
-    const names = new Set(["AI Bot Cloud", "AI Bot Cloud", "MausBot Pro", "Connect to my Cloud", "your Cloud", "my Cloud"]);
+  it("the public docs use the current Cloud names as the app does", () => {
+    const names = new Set(["OpenMausBot Cloud", "MausBot Cloud", "MausBot Pro", "AI Bot Pro", "Connect to my Cloud", "your Cloud", "my Cloud"]);
     const cloudNames = RETIRED.filter(([word]) => names.has(word));
     const pages = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
       const path = join(dir, name);
@@ -167,7 +167,7 @@ describe("one name per thing", () => {
       ["native.boot.folderMissing.body", [label("native.menu.server")]],
       ["native.boot.unhealthy.body", [label("native.menu.server")]],
       ["native.dialog.connectFailed.detailOther", [withoutEllipsis("native.menu.connectOther")]],
-      ["native.dialog.share.detail", [settings("settings.page.devices")]],
+      ["native.dialog.share.detail", [settings("settings.page.runtime")]],
     ];
     const staleIn = (text: Text, prefix: string) => pointers.flatMap(([key, labels]) => labels.map((of) => of(text))
       .filter((shown) => !text(key).includes(shown)).map((shown) => `${prefix}${key} → ${shown}`));
@@ -176,14 +176,14 @@ describe("one name per thing", () => {
 
   it("the check catches each retired word, and lets own-key Boat and env names through", () => {
     for (const bad of [
-      "Sign in to AI Bot Cloud", "Sign in to AI Bot Cloud", "Get AI Bot Pro", "MausBot Pro plans",
-      "restart AI Bot", "Cloud box", "Hosted desktop", "Run it in its cloud VM", "Boat cloud runner",
+      "Sign in to OpenMausBot Cloud", "Sign in to MausBot Cloud", "Get AI Bot Pro", "MausBot Pro plans",
+      "restart OMB", "Cloud box", "Hosted desktop", "Run it in its cloud VM", "Boat cloud runner",
       "Open your Cloud dashboard", "Connect to my Cloud", "Your Cloud is ready", "Let my Cloud use this Mac",
       "Local (this computer)", "Choose Cloud to wake", "Auto, Cloud or Browser", "including one from T3",
       "Auto uses this Boat", "New Boat computer",
     ]) expect(retiredIn(bad), bad).not.toEqual([]);
     for (const good of [
-      "Sign in to MausBot Cloud", "Pro active · verified by MausBot Cloud", "Restart AI Bot", "locked by another AI Bot process",
+      "Sign in to AI Bot Cloud", "Pro active · verified by AI Bot Cloud", "Restart AI Bot", "restart AI Bot", "locked by another AI Bot process",
       "set AI_BOT_PUBLIC_IPV4", "Open My Cloud", "Open the Cloud", "Choose Cloud desktop to wake", "Auto, Cloud desktop or Browser",
       "Included with your Cloud plan", "Add a Boat API key in Settings → API keys", "Connect Boat", "Check boat.dev",
       "Bots here can get their own cloud desktops from Boat, a paid service", "Cloud desktops by Boat",

@@ -180,8 +180,7 @@
     "Repair complete Windows Vitest failures (1476 in 424 files on 83c43dd74); then complete the build and installed gate. Later changes have targeted proof only.",
     "User-relayed GrokBot live readback confirms one enabled coordinator/routine and head 17d21dc; stale routine prompt and validated final-candidate delivery remain pending",
     "Company network and authenticated WeLink CLI",
-    "New release version and scope approval; real cross-version update",
-    "Manual source guards remain red: vocabulary contract and ten file-size violations; Windows hook launcher ENOENT remains unresolved"
+    "New release version and scope approval; real cross-version update"
   ],
   "extendedPlatformRun": {
     "id": 46355369358,
@@ -363,5 +362,15 @@
     "failed": 6,
     "skipped": 2,
     "sizeViolations": 10
+  },
+  "gateRepair": {
+    "evidence": "gate-repair.json",
+    "distinctFiles": 26,
+    "passed": 1276,
+    "failed": 0,
+    "skipped": 16,
+    "nativePassed": 125,
+    "electronFunctionalChecks": 17,
+    "fullWindowsRerun": false
   }
 }

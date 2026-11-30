@@ -12,7 +12,7 @@
 - [ ] 处理 Windows 全量回归新增的 424 个失败文件，并逐项复验；原 run 为 1476 失败，不能把定向通过当成已全部解决。
 - [x] 在支持符号链接的独立 Windows／Linux 环境复验相关检查。
 - [x] 在独立 Linux 环境实测容器构建、启动及 systemd 安装、升级、重启和迁移。
-- [ ] 修正旧词汇／控制路径约定及 10 个文件大小违规，补齐 Windows 推送钩子启动；保留原检查，不提高限额。
+- [x] 修正旧词汇／控制路径约定及 10 个文件大小违规，补齐 Windows 推送钩子启动；保留原检查，不提高限额。
 - [ ] 完成最终类型、Lint、语言、构建及整合回归，按文件去重记录结果。
 
 ## REL001／006
@@ -35,3 +35,5 @@
 当前原始证据：`.aibot-scratch/verify-evidence/rel001-006-closure-20261130/`。源文件基线：`.aibot-scratch/archive/rel001-006-closure-20261130/`。本机没有可用 Docker／Podman／WSL，文件符号链接探测返回 EPERM；对应专项已改在独立 Windows／Linux runner 实测通过。
 
 [本轮分项结果](closure-20261130.md)：Windows／Linux 原生与数据链接、Codex home、Docker、rootful Podman 和 systemd 补验通过；正常 Windows 全量回归失败，安装门禁未执行，正式跨版本升级仍待发版。用户转交的实时只读回执已确认唯一协调者、现有巡检和候选 17d21dc；巡检提示尚未修订，已验证最终候选尚未交付。WeLink 内网未送达，新版本未批准或发布。
+
+[推送保护与定向回归修复](gate-repair-20261130.md)。

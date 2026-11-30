@@ -37,6 +37,8 @@ import type { InboxItem, InboxTask } from "./inbox.ts";
 import type { LiveCallRecord, LiveCallState } from "./live-call-wire.ts";
 import type { ForkOrigin, TaskClosedBy, TaskOpenedBy } from "./task-provenance.ts";
 import type { CompanionEndpointsSnapshot } from "./responses.ts";
+import { orderedThreadList } from "./thread-order.ts";
+export { orderedThreadList } from "./thread-order.ts";
 /** What a team bot's main chat is called, beside each person's own chats. */
 export const SHARED_CHAT_TITLE = "Shared chat";
 export type { LiveCallRecord, LiveCallState, LiveCallStatus, LiveClient, LiveEndReason, LiveRelayCommand, LiveRelayEvent, LiveGeminiSession, LiveGeminiTransport, LivePcmSession, LivePcmTransport, LiveKeySource, LiveProvider, LiveSettings, LiveSpokenLine } from "./live-call-wire.ts";
@@ -604,19 +606,6 @@ export interface WireMessage extends ServerTextLine, HelperIntroField, SetupCard
 
 export const movesThreadToTop = (message: Pick<WireMessage, "role" | "kind" | "peerAsk" | "turnId" | "turnTerminal">): boolean =>
   message.role === "user" ? !message.peerAsk : message.kind === "text" && (message.turnTerminal === true || !message.turnId);
-
-export function orderedThreadList<T extends { pinned?: boolean; lastThreadOrderAt?: number; createdAt?: number }>(tasks: readonly T[]): T[] {
-  return tasks
-    .map((task, index) => ({ task, index }))
-    .sort((a, b) => {
-      const pin = Number(b.task.pinned === true) - Number(a.task.pinned === true);
-      if (pin) return pin;
-      const recency = (b.task.lastThreadOrderAt ?? b.task.createdAt ?? 0) - (a.task.lastThreadOrderAt ?? a.task.createdAt ?? 0);
-      if (recency) return recency;
-      return a.index - b.index;
-    })
-    .map((entry) => entry.task);
-}
 
 /** 0 is the "until new activity" sentinel. The event stream never drops an expired snooze, so check the clock too. */
 export const isSnoozed = (task: Pick<WireTask, "snoozedUntil">, now = Date.now()): boolean =>

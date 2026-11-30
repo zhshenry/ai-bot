@@ -49,7 +49,7 @@ import { engineHomes } from "../engine-homes/engine-homes.ts";
 import { TEAM_TOOLS_FAILED, failedCustomMcp, teamToolsFailed } from "./team-tools.ts";
 import { PRESTART_IDLE_MS, armIdleClose, engineIdleMs, sessionIdlePolicy, stopIdleClose, stoppedForRoom } from "./session-idle.ts";
 import { keyedStable, promptHalves, withRosterNote, withVolatileNote } from "./prompt-split.ts"; import { CLAUDE_OWN_MEMORY_OFF } from "./claude-own-memory.ts";
-import { parseVersionTriple, versionAtLeast } from "./acp/version-probe.ts";
+import { versionAtLeast } from "./acp/version-probe.ts";
 import {
   applyClaudeInject,
   decodeInjectId,
@@ -72,6 +72,9 @@ import {
   questionChoices,
   type AskQuestion,
 } from "../../shared/ask-question.ts";
+import { CLAUDE_FLAG_FLOORS, type ClaudeCliVersion, CLAUDE_CONTEXT_CONTROL_MIN_VERSION, CLAUDE_REPLAY_FLOOR, parseClaudeCliVersion, claudeCliSupports } from "./claude-flags.ts";
+export type { ClaudeCliVersion } from "./claude-flags.ts";
+export { CLAUDE_FLAG_FLOORS, CLAUDE_CONTEXT_CONTROL_MIN_VERSION, CLAUDE_REPLAY_FLOOR, parseClaudeCliVersion, claudeCliSupports } from "./claude-flags.ts";
 
 /** Parent-session credentials/routing a named account must not inherit. */
 export const CLAUDE_ACCOUNT_ENV_KEYS = [
@@ -202,23 +205,6 @@ export function autoCompactWindow(env: NodeJS.ProcessEnv, model?: string | null)
 
 const DEFAULT_AUTOCOMPACT_TOKENS = 200_000;
 
-/** The first Claude CLI to accept each flag; an unknown flag is a hard argument error. Checked
- * against the published binaries (the changelog never records --autocompact): --strict-mcp-config
- * 1.0.60, --setting-sources 1.0.122, --autocompact 2.1.122. */
-export const CLAUDE_FLAG_FLOORS = {
-  "--strict-mcp-config": [1, 0, 60],
-  "--setting-sources": [1, 0, 122],
-  "--autocompact": [2, 1, 122],
-  "--system-prompt-snapshot": [2, 1, 267],
-  // 2.1.248 takes --restricted; 2.1.257 honours blockReadsOutsideWorkingDirectories.
-  "--restricted": [2, 1, 257],
-  // Keep-warm pings only. Not bisected: both are in every 2.1 build checked.
-  "--fork-session": [2, 1, 0],
-  "--no-session-persistence": [2, 1, 0],
-  // Background calls. Not bisected: the guest path passes it from 2.1.257.
-  "--tools": [2, 1, 257],
-} as const satisfies Record<string, ClaudeCliVersion>;
-
 const withWhy = (refusal: string, why: string | undefined) => why ? `${refusal} ${why}` : refusal;
 
 /** Probed on Claude Code 2.1.284 in `default` mode: without this list, built-in "read-only" Bash
@@ -229,24 +215,6 @@ export const GUEST_CLAUDE_PERMISSIONS = {
   blockReadsOutsideWorkingDirectories: true,
   deny: ["Bash", "PowerShell", "WebFetch", "Read(//proc/**)"],
 } as const;
-
-export type ClaudeCliVersion = readonly [number, number, number];
-
-export const CLAUDE_CONTEXT_CONTROL_MIN_VERSION: ClaudeCliVersion = CLAUDE_FLAG_FLOORS["--system-prompt-snapshot"];
-
-/** The first CLI seen to echo a stdin user message with its uuid as a model call takes it in
- * (--replay-user-messages, 2.1.282): a steer written during a tool call is echoed after that
- * tool's result, one written during the last model call only after the turn's `result`. */
-export const CLAUDE_REPLAY_FLOOR: ClaudeCliVersion = [2, 1, 282];
-
-/** `claude --version` prints "2.1.232 (Claude Code)". */
-export function parseClaudeCliVersion(stdout: string | null | undefined): ClaudeCliVersion | null {
-  return parseVersionTriple(stdout ?? "");
-}
-
-export function claudeCliSupports(version: ClaudeCliVersion | null, flag: keyof typeof CLAUDE_FLAG_FLOORS): boolean {
-  return version === null || versionAtLeast(version, CLAUDE_FLAG_FLOORS[flag]);
-}
 
 export function claudeCliUpdate(version: string | null, cli: string): ProviderSnapshot["update"] | undefined {
   const parsed = parseClaudeCliVersion(version);

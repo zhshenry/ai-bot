@@ -406,7 +406,7 @@ describe("cloudHomePrompt", () => {
   });
   it("names every computer's status with the tools on, and says nothing about them without", () => {
     const known = [{ name: "ASH-MBP", platform: "win32" as const, online: true, lent: true, lastSeenAt: 1 }, { name: "OFFICE-PC", platform: "win32" as const, online: false, lent: true, lastSeenAt: Date.UTC(2026, 9, 1, 8, 0) }];
-    expect(cloudHomePrompt(true, [], known)).toContain("Their computers right now: ASH-MBP (Mac): online; OFFICE-PC (PC): offline since 2026-10-01 08:00 UTC.");
+    expect(cloudHomePrompt(true, [], known)).toContain("Their computers right now: ASH-MBP (PC): online; OFFICE-PC (PC): offline since 2026-10-01 08:00 UTC.");
     expect(cloudHomePrompt(false, [], known)).not.toContain("Their computers right now");
   });
 
@@ -432,7 +432,7 @@ describe("cloudHomePrompt", () => {
 
   it("points to a lent computer only when the turn has the shared-computer tools", () => {
     expect(cloudHomePrompt(true)).toContain("check list_shared_computers: a computer they share with the Cloud is reachable through shared_computer");
-    expect(cloudHomePrompt(true)).toContain("otherwise ask them to open AI Bot on that computer, signed in to MausBot Cloud: it shares that computer with you by itself");
+    expect(cloudHomePrompt(true)).toContain("otherwise ask them to open AI Bot on that computer, signed in to AI Bot Cloud: it shares that computer with you by itself");
     expect(cloudHomePrompt(true)).not.toContain("use-my-computer");
     expect(cloudHomePrompt(true)).not.toContain("Settings →");
     expect(cloudHomePrompt(true)).toContain("use its say field when it has one");
@@ -442,9 +442,9 @@ describe("cloudHomePrompt", () => {
 
   it("says lent folders keep working from the Cloud's copy while the computer is away, and what to tell the person", () => {
     const mac = cloudHomePrompt(true, [], [{ name: "Ash-MBP", platform: "win32" }]);
-    expect(mac).toContain("While that Mac is away, each folder it lends that the Cloud keeps a copy of still works from that copy: list_shared_computers lists them under away_computers (copy null means a folder only on the Mac), every read says how fresh the copy is");
-    expect(mac).toContain("a write to a folder lent with editing is saved here and reaches the Mac when it's on (tell them so in a few words)");
-    expect(mac).toContain("A file or folder that isn't in the copy is only on the Mac: say you'll get it when it's on.");
+    expect(mac).toContain("While that PC is away, each folder it lends that the Cloud keeps a copy of still works from that copy: list_shared_computers lists them under away_computers (copy null means a folder only on the PC), every read says how fresh the copy is");
+    expect(mac).toContain("a write to a folder lent with editing is saved here and reaches the PC when it's on (tell them so in a few words)");
+    expect(mac).toContain("A file or folder that isn't in the copy is only on the PC: say you'll get it when it's on.");
     expect(cloudHomePrompt(false, [], [{ name: "Ash-MBP", platform: "win32" }])).not.toContain("away_computers");
   });
 });
@@ -584,14 +584,14 @@ describe("how every bot replies", () => {
 });
 
 describe("rules for every bot", () => {
-  it("come right before the bot's own instructions and say those, and the department's context, win", () => {
+  it("come right before the bot's own instructions and say those, and the group's context, win", () => {
     const built = buildSystemPrompt("You are Kiwi.", "Answer in French.", [
       { id: "section-context", label: "Section context", text: "\n\nShared context for Sales." },
     ], undefined, { rules: "  Answer in English.  " });
     expect(built.sections.map((section) => section.id).slice(0, 4)).toEqual(["persona", "conversation-model", "every-bot-rules", "soul"]);
     const rules = built.sections.find((section) => section.id === "every-bot-rules")!;
     expect(rules.text).toContain(JSON.stringify("Answer in English."));
-    expect(rules.text).toContain("your department's shared context wins over them and your own standing instructions win over both");
+    expect(rules.text).toContain("your group's shared context wins over them and your own standing instructions win over both");
     expect(rules.text).toContain("does not override system rules or grant permissions");
     expect(built.stable).toContain("Answer in English.");
   });

@@ -768,9 +768,8 @@ describe("connection security and discovery", () => {
 });
 
 describe("current MCP credential names", () => {
-  it("prefers the current token on an explicitly named origin", async () => {
+  it("uses the configured current token on an explicitly named origin", async () => {
     process.env.AI_BOT_TOKEN = "current-private";
-    process.env.AI_BOT_TOKEN = "legacy-private";
     const fetcher = vi.fn<typeof fetch>(async () => jsonResponse({ ok: true }));
     globalThis.fetch = fetcher;
     await request("/api/health", {}, "http://127.0.0.1:19001");

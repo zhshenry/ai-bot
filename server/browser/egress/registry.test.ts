@@ -172,7 +172,7 @@ describe("one gate per browser session", () => {
     }
   });
 
-  it("on MausBot Cloud says once, and only for those sites, when they load from the Cloud's own connection because the computer is away", async () => {
+  it("on the Cloud says once, and only for those sites, when they load from the Cloud's own connection because the computer is away", async () => {
     let device: { open(target: { host: string; port: number }): Promise<{ refused: string }> } | { away: string } | { unshared: true } | null = { away: "PC" };
     const cloud = new BrowserEgress();
     cloud.configure({ host: "cloud", config: () => ({}), listeners: new OwnListeners("cloud", { env: {}, ...noScans }), ownership, resolve: async () => [], device: () => device });
@@ -182,14 +182,14 @@ describe("one gate per browser session", () => {
       expect(cloud.takeNotice("bot-1"), "a site that loads from My Cloud anyway: nothing to say").toBeNull();
       expect(await socksCode(port, "www.instagram.com", 443), "from the Cloud's own connection, where this name does not resolve").toBe(4);
       expect(await socksCode(port, "www.youtube.com", 443)).toBe(4);
-      expect(cloud.takeNotice("bot-1")).toBe("The person's Mac is away, so sites that turn away data centres, such as Instagram, YouTube and Google sign-in, load from My Cloud's own connection for now and may refuse. They open through the Mac again once it is back.");
+      expect(cloud.takeNotice("bot-1")).toBe("The person's PC is away, so sites that turn away data centres, such as Instagram, YouTube and Google sign-in, load from My Cloud's own connection for now and may refuse. They open through the PC again once it is back.");
       expect(await socksCode(port, "www.instagram.com", 443)).toBe(4);
       expect(cloud.takeNotice("bot-1"), "said once while it stays away").toBeNull();
       device = { open: async () => ({ refused: "port" }) };
       expect(await socksCode(port, "www.instagram.com", 8080)).toBe(2);
       device = { away: "PC" };
       await socksCode(port, "www.google.com", 443);
-      expect(cloud.takeNotice("bot-1"), "said again after it came back and went away again").toContain("The person's Mac is away");
+      expect(cloud.takeNotice("bot-1"), "said again after it came back and went away again").toContain("The person's PC is away");
       device = null;
       await socksCode(port, "www.google.com", 443);
       expect(cloud.takeNotice("bot-1"), "nothing to say where this browser may not use a computer's connection").toBeNull();
@@ -198,7 +198,7 @@ describe("one gate per browser session", () => {
       expect(cloud.takeNotice("bot-1"), "a site that loads from My Cloud anyway: nothing to say").toBeNull();
       await socksCode(port, "www.instagram.com", 443);
       expect(cloud.takeNotice("bot-1")).toBe(UNSHARED_NOTICE);
-      expect(UNSHARED_NOTICE).toContain("these sites open through their own computer's internet connection while AI Bot is open on it, signed in to MausBot Cloud");
+      expect(UNSHARED_NOTICE).toContain("these sites open through their own computer's internet connection while AI Bot is open on it, signed in to AI Bot Cloud");
       expect(UNSHARED_NOTICE).not.toContain("use-my-computer");
       await socksCode(port, "www.instagram.com", 443);
       expect(cloud.takeNotice("bot-1"), "said once while none shares").toBeNull();

@@ -703,11 +703,11 @@ describe("loopback trust: owner on one person's machine, service on a shared wor
 
   it("is always service on an AI Bot Cloud home, where a local request is only ever a process on the machine", () => {
     const pick = (env: NodeJS.ProcessEnv) => resolveLoopbackTrust({ env, desktopManaged: false, hostedWorkspace: false, cloudHome: true });
-    expect(pick({})).toEqual({ trust: "service", reason: "MausBot Cloud home", localBrowsers: false });
-    expect(pick({ AI_BOT_LOOPBACK_TRUST: "service" })).toEqual({ trust: "service", reason: "MausBot Cloud home", localBrowsers: false });
+    expect(pick({})).toEqual({ trust: "service", reason: "AI Bot Cloud home", localBrowsers: false });
+    expect(pick({ AI_BOT_LOOPBACK_TRUST: "service" })).toEqual({ trust: "service", reason: "AI Bot Cloud home", localBrowsers: false });
     const forced = pick({ AI_BOT_LOOPBACK_TRUST: "owner" });
     expect(forced.trust).toBe("service");
-    expect(forced.warning).toMatch(/ignored on a MausBot Cloud home/);
+    expect(forced.warning).toMatch(/ignored on an AI Bot Cloud home/);
   });
 
   it("lets only the CLI that started the server, holding its secret, mint a pairing code under service trust", () => {

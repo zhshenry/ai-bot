@@ -1,0 +1,22 @@
+/** Past any of these, model input is refused with the path of the problem. */
+export const WIDGET_LIMITS = {
+  bytes: 32_000,
+  nodes: 250,
+  depth: 10,
+  listItems: 40,
+  options: 40,
+  fields: 20,
+  tableRows: 60,
+  tableCols: 8,
+  chartRows: 100,
+  chartSeries: 4,
+  images: 6,
+  text: 2_000,
+  markdown: 6_000,
+  title: 120,
+  caption: 240,
+  label: 80,
+  actionPayloadBytes: 2_000,
+  fieldValue: 2_000,
+  fallback: 1_500,
+} as const;

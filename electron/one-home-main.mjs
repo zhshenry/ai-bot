@@ -211,7 +211,7 @@ export function installOneHome({ localRequest: anyServer, clean = null, account,
   const again = createHomeAgain({
     async exportGrant() {
       const asked = await account()?.exportHome({ installation: (await installation()) ?? undefined });
-      if (!asked) throw new Error("Sign in to MausBot Cloud first.");
+      if (!asked) throw new Error("Sign in to AI Bot Cloud first.");
       // The code goes only to the Cloud this computer moved to.
       if ("grant" in asked && asked.grant.origin !== cloudOrigin()) throw new Error("This is not the Cloud this computer moved to.");
       return asked;
