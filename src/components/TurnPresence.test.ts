@@ -95,6 +95,20 @@ describe("the status line", () => {
     return shown?.textContent?.replace(/\s+/g, " ").trim();
   };
 
+  it("updates the quiet line's tooltip clock without new engine frames and stops when the turn ends", () => {
+    vi.setSystemTime(100_000);
+    render({ simple: true, since: 28_000, phrases: ["Writing some code"], detail: "Writing index.html", size: "14 KB" });
+    const row = host.querySelector(".turn-presence")!.firstElementChild as HTMLElement;
+    expect(row.title).toBe("Working · 1m 12s · Writing index.html · 14 KB");
+    act(() => void vi.advanceTimersByTime(60_000));
+    expect(row.title).toBe("Working · 2m 12s · Writing index.html · 14 KB");
+    expect(line()).toBe("Writing some code");
+    render({ visible: false });
+    act(() => void vi.advanceTimersByTime(600));
+    expect(host.querySelector(".turn-presence")).toBeNull();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it("reads Working, the time, what is happening now and how much is written", () => {
     vi.setSystemTime(100_000);
     render({ label: "Working", since: 28_000, phrases: ["Writing index.html"], phase: "live:w", size: "14 KB" });

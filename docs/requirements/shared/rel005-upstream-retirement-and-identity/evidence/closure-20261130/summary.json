@@ -501,5 +501,15 @@
     "rootSync": true,
     "installed": false,
     "fullWindowsRerun": false
+  },
+  "clipboardStatusContractBatch": {
+    "report": "clipboard-status-contract-batch.json",
+    "files": 27,
+    "passed": 440,
+    "failed": 0,
+    "environmentLimitedFailures": 4,
+    "rootSync": true,
+    "installed": false,
+    "fullWindowsRerun": false
   }
 }

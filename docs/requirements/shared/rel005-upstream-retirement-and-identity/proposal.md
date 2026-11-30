@@ -492,3 +492,6 @@
 
 
 [MCP 凭据目标绑定与当前模型契约修复](credential-model-contract-batch.md)：修复实际连接保存问题，迁移当前密文存储与模型交互验证；完整 Windows 和安装继续验收。
+
+
+[复制回退、任务状态与界面契约](clipboard-status-contract-batch.md)：修复实际复制和任务提示问题，保留权限和安全验证，继续完整 Windows 及安装验收。

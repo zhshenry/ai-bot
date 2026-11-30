@@ -4,6 +4,11 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MausAvatar, type MausAvatarHandle, type MausAvatarProps } from "./Avatar";
+
+vi.mock("@/lib/ono-mascot", async (original) => ({
+  ...await original<typeof import("@/lib/ono-mascot")>(),
+  onoBody: () => null,
+}));
 import { mascotClock } from "./mascot-clock";
 import { BLINK_MS, MOTION, PoseBlend, REST_POSE, blinkOpenness, bodyPose, criticalSpring, loopSeed } from "./mascot-motion";
 

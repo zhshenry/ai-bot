@@ -43,7 +43,7 @@ const skillMd = (name: string, body = "Run scripts/extract.py on the file.") =>
   `---\nname: ${name}\ndescription: Works with ${name} files.\n---\n\n# ${name}\n\n${body}\n`;
 
 /** Records every path finding or copying touches, and how. */
-function machineFor(home: string, platform: NodeJS.Platform = "win32", env: Record<string, string | undefined> = {}) {
+function machineFor(home: string, platform: NodeJS.Platform = "linux", env: Record<string, string | undefined> = {}) {
   const ops: Array<{ op: keyof SetupFs; path: string }> = [];
   const real = thisMachine().fs;
   const seen = <T>(op: keyof SetupFs, path: string, value: T) => {
@@ -92,7 +92,7 @@ function plantTools(home: string) {
     },
     userID: SENTINEL,
   }));
-  put(home, "Library/Application Support/Claude/claude_desktop_config.json", JSON.stringify({
+  put(home, ".config/Claude/claude_desktop_config.json", JSON.stringify({
     mcpServers: {
       filesystem: { command: "npx", args: ["-y", "@modelcontextprotocol/server-filesystem", "/Users/someone/Documents"] },
       github: { command: "npx", args: ["-y", "@modelcontextprotocol/server-github"] },

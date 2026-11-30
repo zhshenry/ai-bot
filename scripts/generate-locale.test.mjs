@@ -116,7 +116,7 @@ describe("locale draft validation", () => {
   });
 
   it("builds an explicit no-tools restricted Claude invocation", () => {
-    const claude = modelInvocation("win32");
+    const claude = modelInvocation("linux");
     expect(claude.command).toBe("claude");
     expect(claude.args).toContain("--safe-mode");
     expect(claude.args).toContain("--restricted");

@@ -46,3 +46,5 @@
 - [x] 修复 CI 约束和 Windows 当前契约；25 个文件按最新结果去重 716 通过、0 失败，类型和 Lint 通过；全量与安装门禁待复验。见 [专项记录](ci-platform-contract-batch.md)。
 
 - [x] 修复 MCP 凭据目标变更及当前模型契约；200 项定向通过，保留原跳过和名称过滤，完整回归与安装待验收。见 [专项记录](credential-model-contract-batch.md)。
+
+- [x] 修复复制回退、任务提示和当前界面契约；440 项定向通过，另有 4 项本机符号链接权限失败保留在完整回归中。见 [专项记录](clipboard-status-contract-batch.md)。
