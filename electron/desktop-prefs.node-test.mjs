@@ -23,7 +23,7 @@ test("retired promotional ids are ignored when reading or marking desktop notice
 });
 
 const NOON = new Date(2026, 9, 16, 12).getTime();
-const LOCAL = "http://127.0.0.1:18799", CLOUD = "https://omb-u-1.fly.dev", VPS = "https://bots.example.test";
+const LOCAL = "http://127.0.0.1:18799", CLOUD = "https://aibot-u-1.fly.dev", VPS = "https://bots.example.test";
 
 test("a page on an older release keeps working with the longer list: its own ids record as before, and it never reads the new one", () => {
   let saved = { seen: [POPUP, GROK, "gone-notice"] };
@@ -130,7 +130,7 @@ function desktopMain({ offered = true, page = event => event.page, config = () =
 
 test("every page of this desktop's window reads and records the same notices; nothing else is answered", async () => {
   const main = desktopMain();
-  assert.deepEqual(main.channels, ["desktop-notices:state", "desktop-notices:seen", "desktop-profile:system-name", "desktop-language:set", "window-frame:state", "window-frame:set"]);
+  assert.deepEqual(main.channels, ["desktop-notices:state", "desktop-notices:seen", "desktop-profile:system-name", "desktop-language:set"]);
   for (const page of ["local", "cloud", "server"]) assert.deepEqual(await main.ask("desktop-notices:state", page), { seen: [], cloud: true });
   await main.ask("desktop-notices:seen", "server", POPUP);
   assert.deepEqual(await main.ask("desktop-notices:state", "local"), { seen: [POPUP], cloud: true });
@@ -209,7 +209,7 @@ test("the app language picked on any page of the window is the one every page re
 });
 
 test("main's own words read this desktop's record from its userData folder, and follow the system's language until a pick", () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "omb-desktop-text-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "aibot-desktop-text-"));
   try {
     const app = { getPath: name => (name === "userData" ? dir : "/elsewhere"), isReady: () => true, getLocale: () => "zh-CN" };
     const text = createDesktopText(app);
@@ -254,7 +254,7 @@ function preload(origin, { activation = false, language = null } = {}) {
   let bridge;
   const invoked = [], synced = [], sent = [], heard = new Map();
   vm.runInNewContext(PRELOAD, {
-    process: { platform: "win32", argv: [`--omb-local-origin=${LOCAL}`, "--omb-company-desktop=1"] },
+    process: { platform: "win32", argv: [`--aibot-local-origin=${LOCAL}`, "--aibot-company-desktop=1"] },
     location: { origin }, navigator: { userActivation: { isActive: activation } }, TextEncoder, localStorage: { getItem: () => null },
     require: () => ({ webUtils: {}, contextBridge: { exposeInMainWorld: (_name, value) => { bridge = value; } },
       ipcRenderer: { on(channel, handler) { heard.set(channel, handler); }, removeListener() {}, send(...args) { sent.push(args); },
@@ -312,7 +312,7 @@ test("the preload gives every page of the window the app language this computer 
 
 test("production wiring: main answers this computer's page, My Cloud's own page and the active saved server's own page, and no other", async () => {
   const main = readFileSync(new URL("./main.mjs", import.meta.url), "utf8").replace(/\r\n/g, "\n");
-  assert.match(main, /for \(const port of DESKTOP_PORTS\)/, "main tries the ports this module names, in order");
+  assert.match(main, /for \(const port of app\.isPackaged \? DESKTOP_PORTS : \[SERVER_PORT\]\)/, "packaged main tries the known ports; development uses its isolated server port");
   assert.deepEqual([...DESKTOP_PORTS], [8799, 18799, 28799]);
   const start = main.indexOf("  desktopPrefs = nativeText.prefs;"), end = main.indexOf("\n", main.indexOf("page:", start));
   assert.ok(start >= 0 && end > start, "main.mjs registers the desktop prefs");
@@ -323,11 +323,11 @@ test("production wiring: main answers this computer's page, My Cloud's own page 
   localOrigin.setLocalOrigin(LOCAL);
   const sent = [], window = name => ({ isDestroyed: () => name === "closed", webContents: { send: (...message) => sent.push([name, ...message]) } });
   const windows = [window("team"), window("home"), window("closed")];
-  let switched = async id => { calls.push(["switch", id]); }, loads = true, broadcasts = 0;
+  let switched = async id => { calls.push(["switch", id]); }, loads = true;
   const context = vm.createContext({
     registerDesktopPrefs: value => { options = value; }, jsonFile: file => ({ read: () => file, write: () => {} }), ipcMain: {}, updatesConsent: null, cloudAccount: "the client",
     nativeText: { prefs: { kept: true }, set: code => { calls.push(["language", code]); return code === "zh"; }, follow: code => { calls.push(["shown", code]); return code === "zh"; } }, applyNativeLanguage: () => calls.push("relabel"), talk: { relabel: () => calls.push("talk relabel") },
-    path: { join: (...parts) => parts.join("/") }, app: { getPath: () => "/user-data" }, desktopDataDir: () => "/home/.openmausbot",
+    path: { join: (...parts) => parts.join("/") }, app: { getPath: () => "/user-data" }, desktopDataDir: () => "/home/.aibot",
     navigateMainWindow: async url => { calls.push(["navigate", url]); return loads; },
     senderIsLocal: localOrigin.isLocalSender, workspaceSenderAllowed: environments.workspaceSenderAllowed,
     mainWindow: { webContents: contents }, environmentsState: { environments: [{ id: "vps", name: "VPS", origin: VPS }], activeId: "vps" },
@@ -335,17 +335,13 @@ test("production wiring: main answers this computer's page, My Cloud's own page 
     rendererOrigin: () => LOCAL, cloudAccountRestored: async () => calls.push("restored"), cloudOffersReady: async () => { calls.push("offers"); return true; },
     cloudPageAsking: event => event.verifiedCloud ? "cloud" : null,
     serverReady: true, LOCAL_ID: "local", switchEnvironment: id => switched(id),
-    process: { platform: "win32" }, windowFrameMade: false, broadcastDesktopCapabilities: async () => { broadcasts++; },
     // main's own: a failed switch shows its dialog and resolves.
     workspaceMenuAction: async action => { try { await action(); } catch { calls.push("dialog"); } },
   });
   vm.runInContext(main.slice(start, end), context);
   assert.equal(options.prefs, context.nativeText.prefs, "the record main read before the tray and the startup screen");
   assert.match(main, /const nativeText = createDesktopText\(app\), nativeT = nativeText\.t;/);
-  assert.equal(options.localConfig(), "/home/.openmausbot/config.json", "This computer's own workspace, whichever server the window shows");
-  assert.deepEqual([options.frame.made(), options.frame.restarts], [false, true], "Windows: the frame its window was made with, until a restart");
-  options.frame.changed();
-  assert.equal(broadcasts, 1, "the pages hear the frame change");
+  assert.equal(options.localConfig(), "/home/.aibot/config.json", "This computer's own workspace, whichever server the window shows");
   assert.equal(options.page({ sender: { mainFrame: localFrame }, senderFrame: localFrame }), "local");
   assert.equal(options.page({ sender: contents, senderFrame: serverFrame }), "server");
   assert.equal(options.page({ sender: contents, senderFrame: serverFrame, verifiedCloud: true }), "cloud", "My Cloud's page as main verifies it");
@@ -358,9 +354,9 @@ test("production wiring: main answers this computer's page, My Cloud's own page 
   options.languageChanged("en", windows[0].webContents);
   assert.deepEqual(sent, [["home", "desktop-language:changed", "en"], ["rail", "desktop-language:changed", "en"]], "every other open window hears the pick, and the window's rail");
   options.onLanguage("zh"); options.onLanguage("en");
-  assert.deepEqual(calls.slice(2), [["language", "zh"], "relabel", "talk relabel", ["language", "en"]], "main draws its native surfaces again only when the words change");
+  assert.deepEqual(calls.slice(2), [["language", "zh"], "relabel", ["language", "en"]], "main draws its native surfaces again only when the words change");
   options.onShown("zh", {}); options.onShown("zh", contents); options.onShown("en", contents);
-  assert.deepEqual(calls.slice(6), [["shown", "zh"], "relabel", "talk relabel", ["shown", "en"]], "only the window's own page leads main's words, and only a change redraws them");
+  assert.deepEqual(calls.slice(5), [["shown", "zh"], "relabel", "talk relabel", ["shown", "en"]], "only the window's own page leads main's words, and only a change redraws them");
   const navigate = main.slice(main.indexOf("function navigateMainWindow(url, keepingRecovery = false) {"), main.indexOf("\n}\n", main.indexOf("function navigateMainWindow(url, keepingRecovery = false) {")) + 3);
   const load = vm.runInNewContext(`${navigate}; navigateMainWindow`, { homeWindow: { cancel: () => {} }, mainWindow: { isDestroyed: () => false, loadURL: async url => { if (url.endsWith("fail")) throw new Error("ERR_CONNECTION_REFUSED"); } } });
   assert.equal(await load(`${LOCAL}/ok`), true); assert.equal(await load(`${LOCAL}/fail`), false, "a failed load answers false, never throws");
@@ -380,28 +376,25 @@ test("the window's rail of places is shown until the person hides it, and the ch
   assert.equal(createDesktopPrefs({ read: () => ({ railHidden: "yes" }), write: () => {} }).railHidden(), false);
 });
 
-test("the talk shortcut is on with ⌃⌥Space until changed, and the choice survives a restart", () => {
-  let saved = null;
+test("retired talk shortcut fields are ignored and cleared by the next preference save", () => {
+  let saved = { talkShortcut: true, talkKey: "ctrl-opt-space" };
   const prefs = createDesktopPrefs({ read: () => saved, write: value => { saved = structuredClone(value); } });
-  assert.equal(prefs.talkShortcut(), true);
-  assert.equal(prefs.talkKey(), "ctrl-opt-space");
-  prefs.setTalkShortcut(false);
-  assert.equal(prefs.setTalkKey("opt-shift-space"), true);
-  for (const key of ["cmd-space", "__proto__", "toString", 7]) assert.equal(prefs.setTalkKey(key), false);
+  assert.equal(prefs.talkShortcut, undefined);
+  assert.equal(prefs.talkKey, undefined);
+  prefs.setLanguage("zh");
+  assert.equal(Object.hasOwn(saved, "talkShortcut"), false);
+  assert.equal(Object.hasOwn(saved, "talkKey"), false);
   const restarted = createDesktopPrefs({ read: () => saved, write: () => {} });
-  assert.equal(restarted.talkShortcut(), false);
-  assert.equal(restarted.talkKey(), "opt-shift-space");
-  const junk = createDesktopPrefs({ read: () => ({ talkShortcut: "off", talkKey: "toString" }), write: () => {} });
-  assert.equal(junk.talkShortcut(), true);
-  assert.equal(junk.talkKey(), "ctrl-opt-space");
+  assert.equal(restarted.language(), "zh");
+  assert.equal(restarted.talkShortcut, undefined);
 });
 
 test("each server keeps its own Quick asks chat; nothing malformed is read back", () => {
   let saved = null;
   const prefs = createDesktopPrefs({ read: () => saved, write: value => { saved = structuredClone(value); } });
-  prefs.setQuickAsksChat("/Users/a/.openmausbot", { botId: "bot-1", threadId: "t-1" });
-  assert.deepEqual(createDesktopPrefs({ read: () => saved, write: () => {} }).quickAsksChat("/Users/a/.openmausbot"), { botId: "bot-1", threadId: "t-1" });
-  assert.equal(prefs.quickAsksChat("/Users/a/.openmausbot-aprs"), null);
+  prefs.setQuickAsksChat("/Users/a/.aibot", { botId: "bot-1", threadId: "t-1" });
+  assert.deepEqual(createDesktopPrefs({ read: () => saved, write: () => {} }).quickAsksChat("/Users/a/.aibot"), { botId: "bot-1", threadId: "t-1" });
+  assert.equal(prefs.quickAsksChat("/Users/a/.aibot-aprs"), null);
   const broken = createDesktopPrefs({ read: () => ({ quickAsks: { a: { botId: "../x", threadId: "t" }, b: "t-1", c: { botId: "b", threadId: "t", extra: 1 } } }), write: () => {} });
   assert.equal(broken.quickAsksChat("a"), null);
   assert.equal(broken.quickAsksChat("b"), null);
@@ -413,38 +406,22 @@ test("registerDesktopPrefs works on the store main hands it", async () => {
   const handlers = new Map();
   registerDesktopPrefs({ prefs, ipcMain: { handle: (c, h) => handlers.set(c, h), on: () => {} }, read: () => null, write: () => {},
     page: () => "local", cloudOffered: async () => false });
-  await handlers.get("desktop-analytics:set")({}, false);
-  assert.equal(prefs.analytics(), false);
+  await handlers.get("desktop-language:set")({}, "zh");
+  assert.equal(prefs.language(), "zh");
+  assert.equal(handlers.has("desktop-analytics:set"), false);
 });
 
-test("the window draws its own frame until the person turns it off, and the choice survives a restart", () => {
-  let saved = null, writes = 0;
-  const prefs = createDesktopPrefs({ read: () => saved, write: value => { saved = structuredClone(value); writes++; } });
-  assert.equal(prefs.windowFrame(), true);
-  prefs.setWindowFrame(true);
-  assert.equal(writes, 0, "turning on a frame that is on writes nothing");
-  prefs.setWindowFrame(false);
-  assert.equal(createDesktopPrefs({ read: () => saved, write: () => {} }).windowFrame(), false);
-  prefs.setWindowFrame("off");
-  assert.equal(createDesktopPrefs({ read: () => saved, write: () => {} }).windowFrame(), true, "only false turns it off");
-  assert.equal(createDesktopPrefs({ read: () => ({ windowFrame: "no" }), write: () => {} }).windowFrame(), true);
-});
-
-test("Settings reads and changes the window's frame on any page of the window; on Windows the change waits for a restart", async () => {
-  const prefs = createDesktopPrefs({ read: () => null, write: () => {} });
+test("ignores the retired frame choice and exposes no frame preference channels", () => {
+  let saved;
+  const prefs = createDesktopPrefs({ read: () => ({ windowFrame: false, language: "zh", railHidden: true }), write: value => { saved = value; } });
+  assert.equal("windowFrame" in prefs, false);
+  assert.equal("setWindowFrame" in prefs, false);
+  prefs.setLanguage("en");
+  assert.equal(Object.hasOwn(saved, "windowFrame"), false);
+  assert.equal(saved.language, "en");
+  assert.equal(saved.railHidden, true);
   const handlers = new Map();
-  let made = true, changes = 0, asking = "server";
-  const register = (restarts) => registerDesktopPrefs({ prefs, ipcMain: { handle: (c, h) => handlers.set(c, h), on: () => {} }, read: () => null, write: () => {},
-    page: () => asking, cloudOffered: async () => false, frame: { made: () => made, restarts, changed: () => { changes++; } } });
-  register(false);
-  assert.deepEqual(await handlers.get("window-frame:state")({}), { on: true, restart: false });
-  assert.deepEqual(await handlers.get("window-frame:set")({}, false), { on: false, restart: false }, "macOS: at once");
-  assert.equal(changes, 1, "the pages hear it");
-  register(true);
-  assert.deepEqual(await handlers.get("window-frame:state")({}), { on: false, restart: true }, "Windows: the window was made with its frame");
-  assert.deepEqual(await handlers.get("window-frame:set")({}, true), { on: true, restart: false }, "back as it was made: nothing to restart");
-  made = null;
-  assert.deepEqual(await handlers.get("window-frame:set")({}, false), { on: false, restart: false }, "no window yet");
-  asking = null;
-  assert.throws(() => handlers.get("window-frame:set")({}, true), /only available in this app's window/);
+  registerDesktopPrefs({ prefs, ipcMain: { handle: (name, handler) => handlers.set(name, handler), on: () => {} }, page: () => "local", cloudOffered: async () => false });
+  assert.equal(handlers.has("window-frame:state"), false);
+  assert.equal(handlers.has("window-frame:set"), false);
 });

@@ -42,5 +42,5 @@ function providerCodexArgs(url: string, provider: string, name: string, key: str
 
 /** Reads the persisted endpoint key without changing its encrypted field binding. */
 export function codexEndpointToken(environment: Record<string, string | undefined> | undefined): string | undefined {
-  return environment?.AI_BOT_CODEX_API_KEY ?? environment?.OPENMAUSBOT_CODEX_API_KEY;
+  return environment?.AI_BOT_CODEX_API_KEY ?? environment?.AI_BOT_CODEX_API_KEY;
 }

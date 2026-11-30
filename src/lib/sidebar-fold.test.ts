@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { anySidePanel, botPanelFloats, onlyNarrowSidePanels, panelsMovingSidebar, sidebarFoldsForPanel, type OpenSidePanels } from "./sidebar-fold";
-import { SIDEBAR_AND_BOT_PANEL_FIT, SIDEBAR_AND_NARROW_PANEL_FIT, SIDEBAR_AND_PANEL_FIT } from "./use-media-query";
+import { anySidePanel, onlyNarrowSidePanels, panelsMovingSidebar, sidebarFoldsForPanel, type OpenSidePanels } from "./sidebar-fold";
+import { SIDEBAR_AND_NARROW_PANEL_FIT, SIDEBAR_AND_PANEL_FIT } from "./use-media-query";
 
-const none: OpenSidePanels = { simple: true, remoteClient: false, bot: false, room: false, inbox: false, inboxWide: false, notifications: false, wide: false };
+const none: OpenSidePanels = { simple: true, remoteClient: false, bot: false, room: false, inbox: false, inboxWide: false, wide: false, computer: false };
 const minWidth = (query: string) => Number(/min-width: (\d+)px/.exec(query)![1]);
 /** What the media queries say at a window `width` wide. */
 const fitsAt = (width: number) => ({ wide: width >= minWidth(SIDEBAR_AND_PANEL_FIT), narrow: width >= minWidth(SIDEBAR_AND_NARROW_PANEL_FIT) });
@@ -20,9 +20,8 @@ describe("when the sidebar folds beside a side panel", () => {
 
   it.each([
     ["a room's panel", { room: true }],
+    ["the Bot details sidebar", { bot: true }],
     ["Simple's inbox", { inbox: true }],
-    ["Notifications", { notifications: true }],
-    ["Simple's bot panel with Notifications", { bot: true, notifications: true }],
   ])("keeps the sidebar open beside %s from 1040 up, and folds it narrower", (_name, panels) => {
     expect(folds(panels, 1039)).toBe(true);
     expect(folds(panels, 1040)).toBe(false);
@@ -35,7 +34,7 @@ describe("when the sidebar folds beside a side panel", () => {
     ["a remote client's bot panel", { remoteClient: true, bot: true }],
     ["Advanced's inbox", { simple: false, inbox: true }],
     ["a widened inbox", { inbox: true, inboxWide: true }],
-    ["Computer, Inspector, Activity or Fork", { wide: true }],
+    ["a remote computer, Inspector, Activity or Fork", { wide: true }],
     ["the bot panel with a wide one", { bot: true, wide: true }],
   ])("keeps folding beside %s until 1280, since it is wider than 320", (_name, panels) => {
     expect(onlyNarrowSidePanels({ ...none, ...panels })).toBe(false);
@@ -45,13 +44,13 @@ describe("when the sidebar folds beside a side panel", () => {
   });
 });
 
-describe("Simple's bot panel and the sidebar", () => {
-  it("never folds or narrows the sidebar, at any width: the chat makes the room, and below 920 the panel floats", () => {
-    expect(minWidth(SIDEBAR_AND_BOT_PANEL_FIT)).toBe(280 + 320 + 320);
+describe("the computer drawer and the Bot sidebar", () => {
+  it("does not change the sidebar layout when the computer drawer opens", () => {
     for (const width of [760, 900, 919, 920, 1039, 1040, 1100, 1279, 1280, 1600]) {
-      expect(folds({ bot: true }, width)).toBe(false);
-      expect(anySidePanel(panelsMovingSidebar({ ...none, bot: true }))).toBe(false);
-      expect(botPanelFloats({ ...none, bot: true }, width >= minWidth(SIDEBAR_AND_BOT_PANEL_FIT))).toBe(width < 920);
+      expect(folds({ computer: true }, width)).toBe(false);
+      expect(folds({ bot: true, computer: true }, width)).toBe(folds({ bot: true }, width));
+      expect(anySidePanel(panelsMovingSidebar({ ...none, computer: true }))).toBe(false);
+      expect(anySidePanel({ ...none, computer: true })).toBe(true);
     }
   });
 
@@ -64,6 +63,5 @@ describe("Simple's bot panel and the sidebar", () => {
   it("keeps Advanced's and a remote client's wider bot panels on the old rule", () => {
     expect(folds({ simple: false, bot: true }, 1100)).toBe(true);
     expect(folds({ remoteClient: true, bot: true }, 1100)).toBe(true);
-    expect(botPanelFloats({ ...none, simple: false, bot: true }, false)).toBe(false);
   });
 });

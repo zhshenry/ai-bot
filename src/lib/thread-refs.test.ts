@@ -158,7 +158,7 @@ describe("canonical thread links", () => {
       `aibot://thread/${uuid}/extra?bot=scout`,
       `aibot://thread/${uuid}?bot=scout&x=1`,
       `aibot://thread/${uuid}?bot=`,
-      `omb://thread/${uuid}?bot=scout`,
+      `aibot://thread/${uuid}?bot=scout`,
       "https://thread/" + uuid,
     ]) {
       expect(parseThreadRefUrl(miss)).toBeNull();

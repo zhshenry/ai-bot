@@ -1361,7 +1361,7 @@ describe("§5/§2 ported from the delegation ledger", () => {
 
 describe("§2/§5 every turn a root", () => {
   const CARDS = ["msg-connector-1", "msg-secret-2"];
-  const CONNECTED = "OpenMausBot connection update: the user securely connected GitHub. Continue the task.";
+  const CONNECTED = "AI Bot connection update: the user securely connected GitHub. Continue the task.";
 
   it("R-S1 a root ended on cards parks; answer(id) runs it again as the answered turn, cards cleared at dispatch", async () => {
     const w = world();

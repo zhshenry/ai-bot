@@ -358,11 +358,12 @@ describe.each(HOSTED_MCP_APPS.filter((app) => "key" in app))("The $label key car
 });
 
 describe("the food service tiles", () => {
-  it("shows both services with neutral glyphs and explains Luckin's pickup limit", async () => {
+  it("shows both services with bundled official logos and explains Luckin's pickup limit", async () => {
     await mount();
     for (const app of HOSTED_MCP_APPS) {
-      expect(card(app).querySelector("img")).toBeNull();
-      expect(card(app).querySelector("svg")).not.toBeNull();
+      const image = card(app).querySelector("img");
+      expect(image?.getAttribute("src")).toMatch(/^\/app-logos\//);
+      expect(image?.getAttribute("alt")).toBe("");
     }
     expect(card(HOSTED_MCP_APPS.find((app) => app.id === "mcd")!).textContent).toContain("McDelivery");
     expect(card(HOSTED_MCP_APPS.find((app) => app.id === "luckin")!).textContent).toContain("Pickup only");

@@ -1,0 +1,26 @@
+✔ two places or more: the rail's own page in a view at the window's left edge, and the page beside it moves over (4.0813ms)
+✔ a sheet of the rail's covers the whole window until it closes; only the rail's page may ask (0.4981ms)
+✔ each new document beside the rail is told again; with fewer than two places the rail goes and the page has the window (0.1901ms)
+✔ the rail's page stays this app's rail: no other page, no new window; the window closing closes it (0.2454ms)
+✔ nothing to show: no view is made at all (0.1606ms)
+✔ the page beside the rail offers the button: hiding gives the page the whole window, and this desktop keeps the choice (0.3065ms)
+✔ only the page beside the rail, in its main frame, offers the button: never the rail's own page, a frame inside the page or another window (0.2511ms)
+✔ Switch to This computer: only the page beside the rail may ask, and main gets a settings page's plain name or nothing (0.3728ms)
+✔ after the page moves on, a hidden rail waits a few seconds for the new page's button: this app's page keeps it hidden, an older one gets it back (0.6504ms)
+✔ a page that stops responding, crashes or gives way to an error page gets the rail back (0.3253ms)
+✔ main's own wiring: the choice is this desktop's, and the pages hear the rail come and go (1.5231ms)
+✔ every page beside the rail, from any server, moves over by the rail's width at any zoom, and back when it goes (1.8995ms)
+✔ the rail's own page keeps its size at any zoom of this app's page (Chromium shares a host's zoom); no other page is touched (3.5222ms)
+✔ every page beside the rail, from any server, gets the button's bridge, learns only whether there is a rail to hide, and says when it draws the frame; the rail's own channels stay this app's (2.2291ms)
+✔ the accounts sheet holds the rail's page up, even for someone who hid the rail or has one place, and letting go puts things back (0.1443ms)
+✔ the rail's page that couldn't load (this app's server was restarting) loads again at the next refresh, so it isn't left a blank strip (0.1201ms)
+✔ the bridge keeps every function a page of the last two releases calls (0.66ms)
+✔ a Cloud or server page keeps the bridge keys it had, and the home page its own (0.3263ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5081.3819

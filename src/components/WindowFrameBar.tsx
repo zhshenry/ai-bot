@@ -5,7 +5,6 @@ import { cn } from "@/lib/cn";
 import { ChromeRailToggle } from "./ChromeRailToggle";
 import { captionChrome, useDesktopCapabilities, windowFrameable, windowFramed } from "./DesktopCapabilities";
 import { FrameBarPinnedPages } from "./FrameBarPinnedPages";
-import { NotificationBell } from "./NotificationsPanel";
 import { UpdateIndicator } from "./UpdateIndicator";
 import { DesktopIslandToggle } from "./island/DesktopIslandToggle";
 
@@ -13,7 +12,7 @@ import { DesktopIslandToggle } from "./island/DesktopIslandToggle";
 export const FRAME_BAR_BUTTON = "flex size-[22px] shrink-0 items-center justify-center rounded-md text-ink-secondary transition-colors hover:bg-ink/[0.07] hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus";
 
 
-export function WindowFrameBar({ notifications = false, sidebarUpdate = false }: { notifications?: boolean; sidebarUpdate?: boolean }) {
+export function WindowFrameBar({ sidebarUpdate = false }: { sidebarUpdate?: boolean }) {
   const { capabilities } = useDesktopCapabilities();
   const frameable = windowFrameable(capabilities), framed = windowFramed(capabilities);
   useEffect(() => { if (frameable) sayFrameDrawn(framed); }, [frameable, framed]);
@@ -34,7 +33,6 @@ export function WindowFrameBar({ notifications = false, sidebarUpdate = false }:
       <div data-frame-bar-end className={cn("flex items-center justify-end gap-0.5", "pr-[140px]")}>
         <DesktopIslandToggle />
         {!sidebarUpdate && <UpdateIndicator bar={FRAME_BAR_BUTTON} />}
-        {notifications && <NotificationBell bar={FRAME_BAR_BUTTON} />}
       </div>
     </div>
   );

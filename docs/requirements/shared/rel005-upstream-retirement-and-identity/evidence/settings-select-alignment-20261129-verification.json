@@ -1,0 +1,472 @@
+{
+  "date": "2026-11-29",
+  "request": "fix selected-label position in collapsed settings dropdowns after menu styling",
+  "rootCause": "base-select used its default inline-block layout; a 19.5px text line sat at the top of a 32px control while the chevron was centered",
+  "fix": {
+    "owner": "src/styles.css shared settings-select rules",
+    "display": "inline-flex",
+    "alignItems": "center",
+    "paddingBlock": 0,
+    "lineHeight": "20px"
+  },
+  "checks": {
+    "baselineMaxOffset": 6,
+    "chromeMaxOffset": 0,
+    "electronMaxOffset": 0.25,
+    "measuredCases": [
+      "ChatWidthRow",
+      "FontRow",
+      "disabled OnosanMaterialRow"
+    ],
+    "viewports": [
+      1100,
+      390
+    ],
+    "popup": {
+      "radius": "12px",
+      "padding": "4px",
+      "background": "rgb(255, 255, 255)",
+      "escapeCloses": true
+    },
+    "tests": {
+      "passed": 22,
+      "failed": 0,
+      "files": 5
+    },
+    "compiler": {
+      "frontend": 0,
+      "build": 0
+    },
+    "staticAudit": {
+      "currentErrors": 1,
+      "baselineErrors": 1,
+      "newFindings": 0,
+      "scope": "exact current and pre-change stylesheet copies checked with project contracts",
+      "findings": [
+        {
+          "category": "violation",
+          "file": ".aibot-scratch/verify-tools/settings-select-alignment-20261129/audit-source/src/styles.css",
+          "line": 2248,
+          "message": "Scrollbar theme does not provide both standards-based scrollbar properties.",
+          "remediation": "Add global scrollbar-color and scrollbar-width standards properties plus fallbacks.",
+          "ruleId": "scrollbar.webkit-only",
+          "severity": "error"
+        }
+      ]
+    },
+    "diffCheck": {
+      "exitCode": 0
+    }
+  },
+  "baseline": {
+    "status": "measured",
+    "baseline": true,
+    "scope": "real ChatWidthRow,FontRow and disabled OnosanMaterialRow in isolated Chrome; DOM text ranges measure the browser-rendered selected label",
+    "views": [
+      {
+        "kind": "desktop",
+        "controls": [
+          {
+            "label": "聊天宽度",
+            "text": "标准",
+            "disabled": false,
+            "x": 864,
+            "y": 68,
+            "width": 96,
+            "height": 32,
+            "centerY": 84,
+            "arrowCenterY": 84,
+            "display": "flex",
+            "alignItems": "normal",
+            "lineHeight": "19.5px",
+            "textBox": {
+              "x": 875,
+              "y": 70,
+              "width": 26,
+              "height": 16,
+              "centerY": 78
+            },
+            "textCenterDelta": -6
+          },
+          {
+            "label": "界面字体",
+            "text": "主题默认",
+            "disabled": false,
+            "x": 864,
+            "y": 132,
+            "width": 96,
+            "height": 32,
+            "centerY": 148,
+            "arrowCenterY": 148,
+            "display": "flex",
+            "alignItems": "normal",
+            "lineHeight": "19.5px",
+            "textBox": {
+              "x": 875,
+              "y": 134,
+              "width": 52,
+              "height": 16,
+              "centerY": 142
+            },
+            "textCenterDelta": -6
+          },
+          {
+            "label": "材质",
+            "text": "普通玻璃",
+            "disabled": true,
+            "x": 864,
+            "y": 196,
+            "width": 96,
+            "height": 32,
+            "centerY": 212,
+            "arrowCenterY": 212,
+            "display": "flex",
+            "alignItems": "normal",
+            "lineHeight": "19.5px",
+            "textBox": {
+              "x": 875,
+              "y": 198,
+              "width": 52,
+              "height": 16,
+              "centerY": 206
+            },
+            "textCenterDelta": -6
+          }
+        ]
+      }
+    ],
+    "errors": [],
+    "runtime": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+    "reproduced": true,
+    "cleanedUp": true
+  },
+  "chrome": {
+    "status": "passed",
+    "baseline": false,
+    "scope": "real ChatWidthRow,FontRow and disabled OnosanMaterialRow in isolated Chrome; DOM text ranges measure the browser-rendered selected label",
+    "views": [
+      {
+        "kind": "desktop",
+        "controls": [
+          {
+            "label": "聊天宽度",
+            "text": "标准",
+            "disabled": false,
+            "x": 864,
+            "y": 68,
+            "width": 96,
+            "height": 32,
+            "centerY": 84,
+            "arrowCenterY": 84,
+            "display": "flex",
+            "alignItems": "center",
+            "lineHeight": "20px",
+            "textBox": {
+              "x": 875,
+              "y": 76,
+              "width": 26,
+              "height": 16,
+              "centerY": 84
+            },
+            "textCenterDelta": 0
+          },
+          {
+            "label": "界面字体",
+            "text": "主题默认",
+            "disabled": false,
+            "x": 864,
+            "y": 132,
+            "width": 96,
+            "height": 32,
+            "centerY": 148,
+            "arrowCenterY": 148,
+            "display": "flex",
+            "alignItems": "center",
+            "lineHeight": "20px",
+            "textBox": {
+              "x": 875,
+              "y": 140,
+              "width": 52,
+              "height": 16,
+              "centerY": 148
+            },
+            "textCenterDelta": 0
+          },
+          {
+            "label": "材质",
+            "text": "普通玻璃",
+            "disabled": true,
+            "x": 864,
+            "y": 196,
+            "width": 96,
+            "height": 32,
+            "centerY": 212,
+            "arrowCenterY": 212,
+            "display": "flex",
+            "alignItems": "center",
+            "lineHeight": "20px",
+            "textBox": {
+              "x": 875,
+              "y": 204,
+              "width": 52,
+              "height": 16,
+              "centerY": 212
+            },
+            "textCenterDelta": 0
+          }
+        ]
+      },
+      {
+        "kind": "narrow",
+        "controls": [
+          {
+            "label": "聊天宽度",
+            "text": "标准",
+            "disabled": false,
+            "x": 40,
+            "y": 112,
+            "width": 310,
+            "height": 32,
+            "centerY": 128,
+            "arrowCenterY": 128,
+            "display": "flex",
+            "alignItems": "center",
+            "lineHeight": "20px",
+            "textBox": {
+              "x": 51,
+              "y": 120,
+              "width": 26,
+              "height": 16,
+              "centerY": 128
+            },
+            "textCenterDelta": 0
+          },
+          {
+            "label": "界面字体",
+            "text": "主题默认",
+            "disabled": false,
+            "x": 40,
+            "y": 212,
+            "width": 310,
+            "height": 32,
+            "centerY": 228,
+            "arrowCenterY": 228,
+            "display": "flex",
+            "alignItems": "center",
+            "lineHeight": "20px",
+            "textBox": {
+              "x": 51,
+              "y": 220,
+              "width": 52,
+              "height": 16,
+              "centerY": 228
+            },
+            "textCenterDelta": 0
+          },
+          {
+            "label": "材质",
+            "text": "普通玻璃",
+            "disabled": true,
+            "x": 40,
+            "y": 312,
+            "width": 310,
+            "height": 32,
+            "centerY": 328,
+            "arrowCenterY": 328,
+            "display": "flex",
+            "alignItems": "center",
+            "lineHeight": "20px",
+            "textBox": {
+              "x": 51,
+              "y": 320,
+              "width": 52,
+              "height": 16,
+              "centerY": 328
+            },
+            "textCenterDelta": 0
+          }
+        ]
+      }
+    ],
+    "errors": [],
+    "runtime": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+    "popup": {
+      "radius": "12px",
+      "padding": "4px",
+      "background": "rgb(255, 255, 255)"
+    },
+    "cleanedUp": true
+  },
+  "electron": {
+    "status": "passed",
+    "baseline": false,
+    "native": true,
+    "scope": "real ChatWidthRow,FontRow and disabled OnosanMaterialRow in isolated Electron; DOM text ranges measure the browser-rendered selected label",
+    "views": [
+      {
+        "kind": "desktop",
+        "controls": [
+          {
+            "label": "聊天宽度",
+            "text": "标准",
+            "disabled": false,
+            "x": 864,
+            "y": 68,
+            "width": 96,
+            "height": 32,
+            "centerY": 84,
+            "arrowCenterY": 84,
+            "display": "flex",
+            "alignItems": "center",
+            "lineHeight": "20px",
+            "textBox": {
+              "x": 874.5,
+              "y": 75.5,
+              "width": 26,
+              "height": 16.5,
+              "centerY": 83.75
+            },
+            "textCenterDelta": -0.25
+          },
+          {
+            "label": "界面字体",
+            "text": "主题默认",
+            "disabled": false,
+            "x": 864,
+            "y": 132,
+            "width": 96,
+            "height": 32,
+            "centerY": 148,
+            "arrowCenterY": 148,
+            "display": "flex",
+            "alignItems": "center",
+            "lineHeight": "20px",
+            "textBox": {
+              "x": 874.5,
+              "y": 139.5,
+              "width": 52,
+              "height": 16.5,
+              "centerY": 147.75
+            },
+            "textCenterDelta": -0.25
+          },
+          {
+            "label": "材质",
+            "text": "普通玻璃",
+            "disabled": true,
+            "x": 864,
+            "y": 196,
+            "width": 96,
+            "height": 32,
+            "centerY": 212,
+            "arrowCenterY": 212,
+            "display": "flex",
+            "alignItems": "center",
+            "lineHeight": "20px",
+            "textBox": {
+              "x": 874.5,
+              "y": 203.5,
+              "width": 52,
+              "height": 16.5,
+              "centerY": 211.75
+            },
+            "textCenterDelta": -0.25
+          }
+        ]
+      },
+      {
+        "kind": "narrow",
+        "controls": [
+          {
+            "label": "聊天宽度",
+            "text": "标准",
+            "disabled": false,
+            "x": 40,
+            "y": 112,
+            "width": 310,
+            "height": 32,
+            "centerY": 128,
+            "arrowCenterY": 128,
+            "display": "flex",
+            "alignItems": "center",
+            "lineHeight": "20px",
+            "textBox": {
+              "x": 50.5,
+              "y": 119.5,
+              "width": 26,
+              "height": 16.5,
+              "centerY": 127.75
+            },
+            "textCenterDelta": -0.25
+          },
+          {
+            "label": "界面字体",
+            "text": "主题默认",
+            "disabled": false,
+            "x": 40,
+            "y": 212,
+            "width": 310,
+            "height": 32,
+            "centerY": 228,
+            "arrowCenterY": 228,
+            "display": "flex",
+            "alignItems": "center",
+            "lineHeight": "20px",
+            "textBox": {
+              "x": 50.5,
+              "y": 219.5,
+              "width": 52,
+              "height": 16.5,
+              "centerY": 227.75
+            },
+            "textCenterDelta": -0.25
+          },
+          {
+            "label": "材质",
+            "text": "普通玻璃",
+            "disabled": true,
+            "x": 40,
+            "y": 312,
+            "width": 310,
+            "height": 32,
+            "centerY": 328,
+            "arrowCenterY": 328,
+            "display": "flex",
+            "alignItems": "center",
+            "lineHeight": "20px",
+            "textBox": {
+              "x": 50.5,
+              "y": 319.5,
+              "width": 52,
+              "height": 16.5,
+              "centerY": 327.75
+            },
+            "textCenterDelta": -0.25
+          }
+        ]
+      }
+    ],
+    "errors": [],
+    "runtime": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.7871.250 Electron/43.7.9 Safari/537.36",
+    "cleanedUp": true
+  },
+  "sources": [
+    {
+      "file": "src/styles.css",
+      "beforeSha256": "01ab8bc6b7309121c0990a6f77311d6f36e8f32766d7abb1151607de82d57886",
+      "afterSha256": "856e823feb190c57aebac426b74f43f31a197afa524bfb48246b06ff0120bdbf"
+    },
+    {
+      "file": "src/components/Select.tsx",
+      "beforeSha256": "3e842e960123b804b1fa67c93b7fe61005431dd355b7f1ef63c65e7f803cb6ab",
+      "afterSha256": "3e842e960123b804b1fa67c93b7fe61005431dd355b7f1ef63c65e7f803cb6ab"
+    }
+  ],
+  "delivery": {
+    "userDataTouched": false,
+    "installedAppUpdated": false,
+    "releaseBuilt": false,
+    "pushed": false
+  },
+  "method": "Browser plugin unavailable; repository CDP helper. Chrome captures pixels and DOM text ranges; hidden Electron 43.7.9 measures the same actual components without screenshots."
+}

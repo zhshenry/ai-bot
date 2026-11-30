@@ -1,0 +1,41 @@
+{
+  "scope": "Isolated temporary workspace; no container setup or real user data",
+  "checks": [
+    {
+      "label": "Desktop summary omits private desktop, retaining browser and three configuration entries",
+      "rows": [
+        "cli",
+        "screen-control"
+      ],
+      "privateEntries": 1,
+      "desktopKinds": [
+        "cloud",
+        "private",
+        "servers"
+      ],
+      "browser": true,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "label": "The retained private-desktop setup entry opens its existing three-step dialog"
+    },
+    {
+      "label": "Narrow layout retains remaining runtime rows and setup entry without overflow",
+      "rows": [
+        "cli",
+        "screen-control"
+      ],
+      "privateEntries": 1,
+      "desktopKinds": [
+        "cloud",
+        "private",
+        "servers"
+      ],
+      "browser": true,
+      "width": 600,
+      "documentWidth": 600
+    }
+  ],
+  "status": "passed"
+}

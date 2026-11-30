@@ -18,7 +18,6 @@ const imageUrlSchema = (normalize = normalizeImageGenerationUrl) => z.string().t
 });
 export const imageGenConfigSchema = z.object({
   primary: imageSlotSchema.optional(),
-  fallback: imageSlotSchema.optional(),
   maxPerTurn: z.number().int().min(1).max(10).optional(),
   complexity: z.enum(IMAGE_COMPLEXITIES).optional(),
   provider: z.enum(["openai", "xai", "custom"]).optional(),
@@ -33,10 +32,10 @@ export const imageGenConfigSchema = z.object({
   customUrl: imageUrlSchema().optional(),
   customModel: imageModelIdSchema.optional(),
 });
-/** A patch from an older client names one `provider`; it becomes the base, so only `primary` decides it. */
-export const imageGenPatchSchema = imageGenConfigSchema.extend({ primary: savedImageSlotSchema.optional(), fallback: savedImageSlotSchema.nullable().optional(), customModel: savedModelIdSchema.optional() })
+/** `primary` selects the image service; older clients can name it with `provider`. */
+export const imageGenPatchSchema = imageGenConfigSchema.extend({ primary: savedImageSlotSchema.optional(), customModel: savedModelIdSchema.optional() })
   .transform(({ provider, customModel, ...patch }) => {
-    const typed = [patch.primary, patch.fallback].find((slot) => slot?.provider === "custom" && slot.model)?.model;
+    const typed = patch.primary?.provider === "custom" ? patch.primary.model || undefined : undefined;
     const remembered = typed ?? (provider && provider !== "custom" ? undefined : customModel);
     const next = remembered === undefined ? patch : { ...patch, customModel: remembered };
     return !provider || patch.primary ? next : { ...next, primary: { provider } };
@@ -61,18 +60,16 @@ export function keepKeysOutOfImageModels(disk: Record<string, unknown>, patch: z
   return () => {
     const keys = new Set([...before, ...storedImageKeys(disk)]);
     const isKey = (model: unknown) => typeof model === "string" && keys.has(model.trim());
-    if ([patch?.primary?.model, patch?.fallback?.model, patch && "customModel" in patch ? patch.customModel : undefined].some(isKey)) {
+    if ([patch?.primary?.model, patch && "customModel" in patch ? patch.customModel : undefined].some(isKey)) {
       throw Object.assign(new Error("This is an API key, not a model ID: paste the key in the key field instead"), { status: 400 });
     }
     const isRecord = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === "object" && !Array.isArray(value);
     if (!isRecord(disk.imageGen)) return;
     const next = { ...disk.imageGen };
-    for (const name of ["primary", "fallback"]) {
-      const slot = next[name];
-      if (isRecord(slot) && isKey(slot.model)) {
-        const { model: _dropped, ...kept } = slot;
-        next[name] = kept;
-      }
+    delete next.fallback;
+    if (isRecord(next.primary) && isKey(next.primary.model)) {
+      const { model: _dropped, ...kept } = next.primary;
+      next.primary = kept;
     }
     if (isKey(next.customModel)) delete next.customModel;
     disk.imageGen = next;

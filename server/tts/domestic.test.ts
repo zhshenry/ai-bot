@@ -41,7 +41,7 @@ describe("domestic speech configuration", () => {
     const status = nestedKeyStatus({ tts: patch.tts });
     expect(status.minimaxTtsKey).toEqual({ configured: true, last4: "cret" });
     expect(status.siliconflowTtsKey).toEqual({ configured: true, last4: "cret" });
-    const env = { OMB_MINIMAX_TTS_KEY: "one", OMB_SILICONFLOW_TTS_KEY: "two", PUBLIC: "keep" };
+    const env = { AI_BOT_MINIMAX_TTS_KEY: "one", AI_BOT_SILICONFLOW_TTS_KEY: "two", PUBLIC: "keep" };
     stripWorkspaceCredentialEnv(env);
     expect(env).toEqual({ PUBLIC: "keep" });
   });

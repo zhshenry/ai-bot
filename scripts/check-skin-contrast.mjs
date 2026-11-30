@@ -35,7 +35,7 @@ function parseSkins(source) {
   const base = parseBase(desktop);
   const skins = new Map();
   for (const [, id, body] of desktop.matchAll(/\[data-skin="([a-z-]+)"\]\s*\{([^}]*)\}/g)) {
-    skins.set(id, { ...base, ...declarations(body) });
+    skins.set(id, { ...base, ...skins.get(id), ...declarations(body) });
   }
   // The phone block re-declares some tokens of a skin under a width query, so
   // that skin is measured twice: as it renders on desktop and as "<id> (phone)".

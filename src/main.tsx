@@ -1,4 +1,5 @@
 
+import "./lib/persisted-state-migration";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { previewBrowserSignIn, readSessionState, rememberTeamSignIn, takeBrowserSignInFromLocation, takePairingCodeFromLocation, takeInvitedEmailFromLocation } from "./lib/session";

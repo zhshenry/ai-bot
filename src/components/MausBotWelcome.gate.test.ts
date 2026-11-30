@@ -35,7 +35,7 @@ beforeEach(() => {
   sessionStorage.clear();
   vi.stubGlobal("ogb", undefined);
   const welcomed = { ...EMPTY_ONBOARDING, completedAt: "2026-10-23T00:00:00.000Z", version: WELCOME_VERSION };
-  f.state = { hydrated: true, config: { onboarding: welcomed }, bots: [maus(1)], welcomeOpen: false, instances: [], groups: [] };
+  f.state = { hydrated: true, config: { onboarding: welcomed }, bots: [maus(1)], instances: [], groups: [] };
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
@@ -69,12 +69,6 @@ it("on a team, never opens for a member, and tells the Owner nothing about a Chi
 it("claims the launch when it opens, so the Cloud Pro popup and the updates question wait for a later one", async () => {
   await show();
   expect(launchDialogShown()).toBe("mausbot");
-});
-
-it("waits while the welcome page is open", async () => {
-  f.state = { ...f.state, welcomeOpen: true };
-  await show();
-  expect(opened()).toBe(false);
 });
 
 it("waits for a first reply, and does not decide before the bots have loaded", async () => {

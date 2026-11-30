@@ -1,7 +1,8 @@
-import { isNativeConnection, NATIVE_CLIS } from "../shared/native-cli.ts";
+import { isNativeConnection, NATIVE_APPS } from "../shared/native-cli.ts";
 import type { AnyProviderDriver, DriverCreateInput, InstanceConfigMap, RuntimeEvent, SendTurnInput } from "./contracts.ts";
 import type { ChatToolResult } from "./drivers/chat-mcp-tools.ts";
 import { withNativeCli } from "./native-cli-provider.ts";
+import { nativeAppPrograms } from "./native-apps.ts";
 
 type Request = Extract<RuntimeEvent, { type: "request.opened" }>;
 export interface NativeCliApps {
@@ -12,19 +13,20 @@ export interface NativeCliApps {
 
 export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor: (kind: string) => AnyProviderDriver | undefined): NativeCliApps {
   return {
-    list: () => NATIVE_CLIS.filter((cli) => {
+    list: () => NATIVE_APPS.filter((cli) => {
       const entry = configs()[cli.instanceId];
       return entry?.cliConnected === true && entry.enabled !== false && entry.driver === cli.driverKind && isNativeConnection(entry.driver, entry.config) && driverFor(entry.driver);
     }).map(({ instanceId, name }) => ({ id: instanceId, name })),
     async run(id, task, parent, signal, answer) {
       if (parent.guestConfined) throw new Error("CLI applications cannot run in a confined guest turn.");
-      const definition = NATIVE_CLIS.find((cli) => cli.instanceId === id);
+      const definition = NATIVE_APPS.find((cli) => cli.instanceId === id);
       if (!definition || !task.trim()) throw new Error("Choose a registered CLI application and provide its task.");
       const entry = configs()[id], driver = entry && driverFor(entry.driver);
       if (!entry || entry.cliConnected !== true || entry.enabled === false || !driver || entry.driver !== definition.driverKind || !isNativeConnection(entry.driver, entry.config)) throw new Error("This CLI application is not connected. Connect it in Apps before delegating work.");
       signal.throwIfAborted();
       const input = { instanceId: id, displayName: definition.name, environment: entry.environment ?? {}, enabled: true,
         nativeConfig: true, config: driver.decodeConfig(entry.config) } as DriverCreateInput<{ cli: string }>;
+      input.config = { ...input.config, cli: nativeAppPrograms(definition, input.config.cli, input.environment)[0] ?? "" };
       const created = await driver.create(input), instance = withNativeCli(created, input, driver);
       const threadId = crypto.randomUUID();
       let unsubscribe = () => {}, output = "", notice = "";
@@ -52,7 +54,7 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
           resumeCursor: undefined, sessionReset: true, ephemeral: true, startupRecovery: false, engineAdmission: undefined,
           transcript: undefined, recoveryText: undefined, botSettingsFile: undefined,
           integrations: { ...parent.integrations, agents: undefined, hooks: undefined },
-          system: `You are the ${definition.name} CLI application called by a Pi Agent. Complete only this delegated task and report actual changes, results, and any unfinished work. The calling Pi Agent owns the conversation and memory.`,
+          system: `You are the ${definition.name} application called by a Pi Agent. Complete only this delegated task and report actual changes, results, and any unfinished work. The calling Pi Agent owns the conversation and memory.`,
           systemStable: undefined, systemVolatile: undefined, systemRoster: undefined,
         });
         if (signal.aborted) await instance.adapter.interruptTurn(threadId);

@@ -22,7 +22,7 @@ function scriptedEngine(batches: MeetingEvent[][]) {
 }
 
 function setup(engine: MeetingEngine, overrides: Partial<MeetingDeps> = {}) {
-  const dataDir = mkdtempSync(join(tmpdir(), "omb-meetings-"));
+  const dataDir = mkdtempSync(join(tmpdir(), "aibot-meetings-"));
   const followUps: string[] = [];
   const said: string[] = [];
   const cards: string[] = [];

@@ -41,7 +41,7 @@ describe("ai-bot command line", () => {
     expect(parseArgs(["fleet", "create"], {})).toMatchObject({ error: "fleet create needs a workspace name" });
     expect(parseArgs(["fleet", "users", "acme"], {})).toMatchObject({ error: expect.stringContaining("add|remove") });
     expect(parseArgs(["fleet", "create", "acme", "--cap", "-5"], {})).toMatchObject({ error: expect.stringContaining("--cap") });
-    expect(parseArgs([], { OMB_PORT: "8123" })).toMatchObject({ command: "start", port: 8123 });
+    expect(parseArgs([], { AI_BOT_PORT: "8123" })).toMatchObject({ command: "start", port: 8123 });
     expect(parseArgs(["--port", "8125", "--no-open", "--local"], {})).toMatchObject({ command: "start", port: 8125, open: false, local: true });
     expect(parseArgs(["--help"], {})).toMatchObject({ command: "help" });
     expect(parseArgs(["-h"], {})).toMatchObject({ command: "help" });
@@ -150,12 +150,26 @@ describe("ai-bot command line", () => {
     expect(checkout.skillsDir).toBe(join(SERVER_DIR, "..", "skills"));
   });
 
+  it.each(["workspace", "npm"])("finds the built UI and skills in a %s layout", async layout => {
+    const home = mkdtempSync(join(tmpdir(), "ai-bot-cli-layout-"));
+    const here = layout === "workspace" ? join(home, ".aibot-scratch", "build", "server") : join(home, "dist-server");
+    const ui = layout === "workspace" ? join(home, ".aibot-scratch", "build", "ui") : join(home, "dist");
+    try {
+      for (const directory of [here, ui, join(home, "skills")]) mkdirSync(directory, { recursive: true });
+      writeFileSync(join(here, "index.js"), "");
+      writeFileSync(join(ui, "index.html"), "fixture");
+      expect(serverEntry(here)).toMatchObject({ args: [join(here, "index.js")], staticDir: ui, skillsDir: join(home, "skills") });
+    } finally {
+      await removeTempDir(home);
+    }
+  });
+
   it("serve: starts the server, prints the pairing link, and stops on SIGTERM", async () => {
-    const home = mkdtempSync(join(tmpdir(), "omb-cli-serve-"));
+    const home = mkdtempSync(join(tmpdir(), "aibot-cli-serve-"));
     const port = workerPort(21000, 9000);
     const child = spawn(process.execPath, ["--experimental-strip-types", join(SERVER_DIR, "ai-bot.ts"), "serve", "--port", String(port), "--data-dir", join(home, "data"), "--label", "cli test", "--public-url", "https://mini.example"], {
       cwd: join(SERVER_DIR, ".."),
-      env: { PATH: process.env.PATH ?? "", HOME: home, USERPROFILE: home, OMB_WEBHOOK_PORT: String(port + 1), OMB_BROWSER_CONNECTION: join(home, "browser-connection.json") },
+      env: { PATH: process.env.PATH ?? "", HOME: home, USERPROFILE: home, AI_BOT_WEBHOOK_PORT: String(port + 1), AI_BOT_BROWSER_CONNECTION: join(home, "browser-connection.json") },
       stdio: ["ignore", "pipe", "pipe"],
     });
     let out = "";
@@ -196,11 +210,11 @@ describe("ai-bot command line", () => {
 describe("serve --lan", () => {
   it("answers on this network's address, never as the owner to another machine, and links to that address", async () => {
     const lan = reachableAddresses().lan[0];
-    const home = mkdtempSync(join(tmpdir(), "omb-cli-lan-"));
+    const home = mkdtempSync(join(tmpdir(), "aibot-cli-lan-"));
     const port = workerPort(21000, 9000);
     const child = spawn(process.execPath, ["--experimental-strip-types", join(SERVER_DIR, "ai-bot.ts"), "serve", "--lan", "--port", String(port), "--data-dir", join(home, "data")], {
       cwd: join(SERVER_DIR, ".."),
-      env: { PATH: process.env.PATH ?? "", HOME: home, USERPROFILE: home, OMB_WEBHOOK_PORT: String(port + 1), OMB_BROWSER_CONNECTION: join(home, "browser-connection.json") },
+      env: { PATH: process.env.PATH ?? "", HOME: home, USERPROFILE: home, AI_BOT_WEBHOOK_PORT: String(port + 1), AI_BOT_BROWSER_CONNECTION: join(home, "browser-connection.json") },
       stdio: ["ignore", "pipe", "pipe"],
     });
     let out = "";
@@ -243,7 +257,7 @@ describe("terminal onboarding commands", () => {
   });
   const command = (name: "setup" | "start") => parseArgs([name, "--data-dir", join(process.env.HOME!, "onboarding"), "--port", "18451"], {}) as CliOptions;
   const io = () => ({ log: vi.fn(), error: vi.fn(), ask: vi.fn() });
-  const preserveEnv = () => vi.stubEnv("OMB_DATA_DIR", process.env.OMB_DATA_DIR);
+  const preserveEnv = () => vi.stubEnv("AI_BOT_DATA_DIR", process.env.AI_BOT_DATA_DIR);
   const running = vi.fn().mockResolvedValue(false);
   const open = vi.fn().mockResolvedValue(true);
   const flow = { running, open };
@@ -259,7 +273,7 @@ describe("terminal onboarding commands", () => {
     const output = io();
     const serve = vi.fn();
     setup.runSetup.mockImplementation(async () => {
-      expect(process.env.OMB_DATA_DIR).toBe(options.dataDir);
+      expect(process.env.AI_BOT_DATA_DIR).toBe(options.dataDir);
       return true;
     });
     expect(await runOnboardingCommand(options, output, serve, flow)).toBe(0);
@@ -397,7 +411,7 @@ describe("retired managed access", () => {
     });
 
   it("rejects a managed tunnel without starting a server", async () => {
-    const home = mkdtempSync(join(tmpdir(), "omb-cli-tunnel-none-"));
+    const home = mkdtempSync(join(tmpdir(), "aibot-cli-tunnel-none-"));
     const port = workerPort(21000, 9000);
     const child = cli(["serve", "--tunnel", "--port", String(port), "--data-dir", join(home, "data")], { HOME: home, USERPROFILE: home });
     let err = "";
@@ -420,7 +434,7 @@ describe("retired managed access", () => {
 
 describe("ai-bot access", () => {
   it("edits the sign-in allow-list in config.json without a running server", async () => {
-    const home = mkdtempSync(join(tmpdir(), "omb-cli-access-"));
+    const home = mkdtempSync(join(tmpdir(), "aibot-cli-access-"));
     const dataDir = join(home, "data");
     const out: string[] = [];
     const err: string[] = [];
@@ -457,15 +471,15 @@ describe("ai-bot access", () => {
 
 describe.skipIf(process.platform === "win32")("serve --domain", () => {
   it("runs a managed Caddy for the domain and serves the pairing link there", async () => {
-    const home = mkdtempSync(join(tmpdir(), "omb-cli-domain-"));
+    const home = mkdtempSync(join(tmpdir(), "aibot-cli-domain-"));
     const dataDir = join(home, "data");
     mkdirSync(dataDir, { recursive: true });
     const fake = join(home, "fake-caddy");
     writeFileSync(fake, `#!/bin/sh\necho "$@" > "${join(home, "caddy-args.txt")}"\necho $$ > "${join(home, "caddy.pid")}"\nexec sleep 300\n`, { mode: 0o755 });
     const port = workerPort(21000, 9000);
-    const child = spawn(process.execPath, ["--experimental-strip-types", join(SERVER_DIR, "ai-bot.ts"), "serve", "--domain", "omb.example.test", "--port", String(port), "--data-dir", dataDir], {
+    const child = spawn(process.execPath, ["--experimental-strip-types", join(SERVER_DIR, "ai-bot.ts"), "serve", "--domain", "aibot.example.test", "--port", String(port), "--data-dir", dataDir], {
       cwd: join(SERVER_DIR, ".."),
-      env: { PATH: process.env.PATH ?? "", HOME: home, USERPROFILE: home, OMB_WEBHOOK_PORT: String(port + 1), OMB_BROWSER_CONNECTION: join(home, "browser-connection.json"), OMB_CADDY_PATH: fake },
+      env: { PATH: process.env.PATH ?? "", HOME: home, USERPROFILE: home, AI_BOT_WEBHOOK_PORT: String(port + 1), AI_BOT_BROWSER_CONNECTION: join(home, "browser-connection.json"), AI_BOT_CADDY_PATH: fake },
       stdio: ["ignore", "pipe", "pipe"],
     });
     let out = "";
@@ -474,14 +488,14 @@ describe.skipIf(process.platform === "win32")("serve --domain", () => {
     try {
       const deadline = Date.now() + 60_000;
       while (!out.includes("Get a pairing code:") && Date.now() < deadline && child.exitCode === null) await new Promise((r) => setTimeout(r, 200));
-      expect(out).toContain("https: Caddy serves https://omb.example.test");
-      expect(out).toMatch(/^Reach {4}… https:\/\/omb\.example\.test doesn't answer yet/m);
+      expect(out).toContain("https: Caddy serves https://aibot.example.test");
+      expect(out).toMatch(/^Reach {4}… https:\/\/aibot\.example\.test doesn't answer yet/m);
       const pairOut = spawnSync(process.execPath, ["--experimental-strip-types", join(SERVER_DIR, "ai-bot.ts"), "pair", "--port", String(port), "--data-dir", dataDir], { cwd: join(SERVER_DIR, ".."), env: { PATH: process.env.PATH ?? "", HOME: home }, encoding: "utf8" }).stdout;
-      expect(pairOut).toContain("Link           https://omb.example.test/pair#code=");
+      expect(pairOut).toContain("Link           https://aibot.example.test/pair#code=");
       const args = readFileSync(join(home, "caddy-args.txt"), "utf8").trim();
       expect(args).toMatch(/^run --config .*Caddyfile --adapter caddyfile$/);
       const caddyfile = readFileSync(join(dataDir, "caddy", "Caddyfile"), "utf8");
-      expect(caddyfile).toContain("omb.example.test {");
+      expect(caddyfile).toContain("aibot.example.test {");
       expect(caddyfile).toContain(`reverse_proxy 127.0.0.1:${port}`);
       expect(caddyfile).toContain(`reverse_proxy 127.0.0.1:${port + 1}`);
     } finally {

@@ -7,10 +7,9 @@ export function cornerPopupWaits(state: AppState, updater: UpdaterState | null,
   { quiet = false, idle = false, viewer, duringFirstChat = false }: { quiet?: boolean; idle?: boolean; viewer?: WelcomeViewer | null; duringFirstChat?: boolean } = {}): boolean {
   const busy = idle && (state.bots.some(bot => bot.busy || bot.tasks?.some(task => task.busy))
     || state.groups.some(group => group.working || group.busyBotId));
-  const setup = state.welcomeOpen
-    || welcomeDue(state.config, { remoteClient: false, legacyDone: emailGateDone(), ...(viewer ? { hosted: viewer.hosted, canSave: viewer.canSave, cloudHome: viewer.cloudHome } : {}) });
+  const setup = welcomeDue(state.config, { remoteClient: false, legacyDone: emailGateDone(), ...(viewer ? { hosted: viewer.hosted, canSave: viewer.canSave, cloudHome: viewer.cloudHome } : {}) });
   return !state.connected || !state.config || setup || busy || quiet || (!duringFirstChat && firstChatQuiet(state))
-    || state.appSettingsOpen || state.settingsOpen || state.pluginsOpen || state.shortcutsOpen
+    || state.appSettingsOpen || state.settingsOpen || state.pluginsOpen
     || Boolean(updater && (!["idle", "checking"].includes(updater.status) || updater.updated));
 }
 

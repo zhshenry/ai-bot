@@ -29,11 +29,17 @@ describe("optionsCardRow", () => {
     expect(drawn).toContain("eu-west-1");
   });
 
-  it("draws MausBot's follow-up under its intro, never as a row or bubble of its own", () => {
+  it("keeps saved welcome follow-ups out of the visible transcript", () => {
     const followup: Message = { id: "f", role: "bot", kind: "text", at: 2, text: "I looked around.", helperFollowup: { ai: "own", apps: [], bots: 0, routines: 0 } };
     expect(richRowKind(followup)).toBe("options");
     expect(row(followup, [followup])).toBeNull();
     expect(quietRow(followup, false)).toBe(true);
     expect(bubbleGroup(followup, "atlas")).toBeNull();
+    const intro: Message = { id: "intro", role: "bot", kind: "options", at: 1, helperIntro: true,
+      text: "Old greeting. I'm taking a look around.", card: { title: "Old greeting", subtitle: "I'm taking a look around.", options: [] } };
+    const drawn = markup(intro, [intro, followup]);
+    expect(drawn.match(/data-helper-line=/g)).toHaveLength(2);
+    expect(drawn).not.toContain("look around");
+    expect(drawn).not.toContain("looked around");
   });
 });

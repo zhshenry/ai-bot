@@ -1,4 +1,4 @@
-const GATE_KEY = "omb-email-gate";
+const GATE_KEY = "aibot-email-gate";
 
 export function emailGateDone(): boolean {
   return Boolean(localStorage.getItem(GATE_KEY));

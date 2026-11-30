@@ -43,7 +43,7 @@ export const LINUX_CUA_RELEASE = Object.freeze({
   maxExpandedBytes: 128 * MIB,
 });
 
-// Pin the complete upstream archive shape, even though OpenMausBot extracts
+// Pin the complete upstream archive shape, even though AI Bot extracts
 // only the two CLI runtime files. A release that silently grows a new native
 // payload must receive an explicit review and checksum update first.
 const ARCHIVE_MEMBERS = Object.freeze({
@@ -481,7 +481,7 @@ export async function stageLinuxCua({
 
   // path and may advance independently.
 
-  const stageDirectory = path.join(rootDirectory, "dist-native", "cua-linux-x64");
+  const stageDirectory = path.join(rootDirectory, ".aibot-scratch/build/native", "cua-linux-x64");
   const licenseDirectory = path.join(rootDirectory, "third_party", "cua-driver");
   if (offline) {
     try {
@@ -497,7 +497,7 @@ export async function stageLinuxCua({
     rootDirectory,
     "node_modules",
     ".cache",
-    "openmausbot",
+    "aibot",
     LINUX_CUA_RELEASE.archiveName,
   );
   const archive = await readVerifiedArchive({

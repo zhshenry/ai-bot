@@ -23,9 +23,4 @@ describe("retired upstream usage analytics", () => {
     expect(read("shared/settings-places.ts")).not.toContain('"id":"analytics"');
   });
 
-  it("keeps the app and documentation site's analytics policy consistent", () => {
-    const docs = read("docs/analytics.md").replace(/\r\n/g, "\n");
-    const site = read("apps/docs/content/docs/security/analytics.mdx").replace(/\r\n/g, "\n");
-    expect(site.slice(site.indexOf("\n---\n", 3) + 5)).toBe(docs.slice(docs.indexOf("\n") + 1));
-  });
 });

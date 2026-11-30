@@ -1,0 +1,25 @@
+{
+  "scope": "Make the model connection path in the failed turn hint open Settings AI at providers; keep Retry and permission boundaries",
+  "tests": {
+    "files": 4,
+    "passed": 51,
+    "failed": 1,
+    "existingFailures": [
+      "J11: a failed place's row leads a person's pin back to the grid's choice in Simple, and to the composer's in Advanced"
+    ],
+    "baselineMatches": true
+  },
+  "ui": {
+    "status": "passed",
+    "checks": 3,
+    "screenshotsReviewed": 3
+  },
+  "typecheck": "Frontend passed",
+  "lint": "Changed source and test passed",
+  "build": "Isolated Vite build passed; existing build output retained",
+  "premiumAudit": {
+    "status": "not run",
+    "reason": "No installed Python found"
+  },
+  "delivery": "Local source and isolated evidence; no commit, push, package or release"
+}

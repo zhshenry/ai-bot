@@ -16,7 +16,7 @@ import { freePortBlock } from "./testing/ports.ts";
 import { readRegistry, writeRegistry } from "./testing/registry.ts";
 
 const SERVER_DIR = dirname(fileURLToPath(import.meta.url));
-const HOST = "omb-t-0123456789ab.fly.dev";
+const HOST = "aibot-t-0123456789ab.fly.dev";
 const PERSONAL = "My Cloud is personal: only your own devices can connect.";
 const secret = randomBytes(32).toString("base64url");
 let home = "", dataDir = "", base = "", port = 0, log = "";
@@ -40,11 +40,11 @@ async function api(method: string, path: string, options: { body?: unknown; toke
   return { status: response.status, body: await response.json().catch(() => null) as any };
 }
 async function adminPairing(): Promise<string> {
-  const body = JSON.stringify({ label: "OpenMausBot app (Cloud)", ttlSeconds: 300 });
+  const body = JSON.stringify({ label: "AI Bot app (Cloud)", ttlSeconds: 300 });
   const timestamp = String(Math.floor(Date.now() / 1000)), nonce = randomBytes(16).toString("base64url");
   const response = await fetch(`${base}/api/cloud/pairing`, { method: "POST", headers: {
     host: HOST, "x-forwarded-for": "203.0.113.9", "x-forwarded-proto": "https", "content-type": "application/json",
-    "x-omb-cloud-timestamp": timestamp, "x-omb-cloud-nonce": nonce, "x-omb-cloud-signature": `v1=${cloudPairingSignature(secret, timestamp, nonce, body)}`,
+    "x-aibot-cloud-timestamp": timestamp, "x-aibot-cloud-nonce": nonce, "x-aibot-cloud-signature": `v1=${cloudPairingSignature(secret, timestamp, nonce, body)}`,
   }, body });
   const granted = await response.json() as { code: string };
   return (await api("POST", "/api/auth/pair", { body: { code: granted.code } })).body.token;
@@ -80,10 +80,10 @@ async function boot(asCloud: boolean) {
   child = spawn(process.execPath, ["--import", offlinePrelude, join(SERVER_DIR, "index.ts")], {
     cwd: join(SERVER_DIR, ".."),
     env: {
-      PATH: process.env.PATH, HOME: home, USERPROFILE: home, OMB_DATA_DIR: dataDir, OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(port + 1),
+      PATH: process.env.PATH, HOME: home, USERPROFILE: home, AI_BOT_DATA_DIR: dataDir, AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1),
       ...(asCloud ? {
-        OMB_CLOUD_ROLE: "home", OMB_CLOUD_MACHINE_ID: "3f9c2a4e-8b1d-4c6e-9a7f-2d5e8c1b0a93", OMB_CLOUD_ADMIN_URL: "https://cloud.example.test",
-        OMB_CLOUD_BOOTSTRAP_SECRET: secret, OMB_PUBLIC_URL: `https://${HOST}`,
+        AI_BOT_CLOUD_ROLE: "home", AI_BOT_CLOUD_MACHINE_ID: "3f9c2a4e-8b1d-4c6e-9a7f-2d5e8c1b0a93", AI_BOT_CLOUD_ADMIN_URL: "https://cloud.example.test",
+        AI_BOT_CLOUD_BOOTSTRAP_SECRET: secret, AI_BOT_PUBLIC_URL: `https://${HOST}`,
       } : {}),
     },
     stdio: ["ignore", "pipe", "pipe"],
@@ -101,8 +101,8 @@ async function boot(asCloud: boolean) {
 async function shutdown() { if (child) await waitForExit(child, { signal: "SIGTERM" }); child = undefined; }
 
 beforeAll(async () => {
-  home = mkdtempSync(join(tmpdir(), "omb-cloud-personal-"));
-  dataDir = join(home, ".openmausbot");
+  home = mkdtempSync(join(tmpdir(), "aibot-cloud-personal-"));
+  dataDir = join(home, ".aibot");
   mkdirSync(dataDir, { recursive: true });
   mkdirSync(project(), { recursive: true });
   const cli = join(home, "held-claude.mjs");
@@ -272,7 +272,7 @@ afterAll(async () => {
 
 it("boots without anyone else's session: the chat-only device is signed out, and only the owner's devices are listed", async () => {
   expect(log).toContain("cloud home: revoked 1 session that was not the owner's own device");
-  expect(log).toContain("Review Settings → Devices");
+  expect(log).toContain("Review Settings → Runtime environments");
   for (const path of ["/api/auth/session", "/api/bots", `/api/threads/${before.theirs}/messages`]) {
     expect((await api("GET", path, { token: before.chatOnly })).status, path).toBe(401);
   }

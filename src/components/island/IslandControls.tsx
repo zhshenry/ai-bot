@@ -1,4 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { DEFAULT_BOT_COLOR } from "../../../shared/default-bot";
+import { MausAvatar } from "../Avatar";
 import icons from "./island-icons.svg?no-inline";
 import "./island-mascot.css";
 
@@ -9,7 +11,7 @@ export function IslandIcon({ name, size = 16 }: { name: IconName; size?: number 
 }
 
 export function IslandMascot({ moving = false }: { moving?: boolean }) {
-  return <span className={moving ? "island-mascot can-blink" : "island-mascot"} aria-hidden="true"><i /><i /></span>;
+  return <span className="island-mascot" aria-hidden="true"><MausAvatar color={DEFAULT_BOT_COLOR} animated={moving} trackPointer={false} /></span>;
 }
 
 export function IconButton({ label, className = "", onClick, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {

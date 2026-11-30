@@ -58,7 +58,10 @@ describe("plugins modal translation", () => {
     const html = renderToStaticMarkup(createElement(() => McpServersPanel({ hostedCards: { shown: () => true, onConnections: () => {} } })));
     expect(html).not.toContain("Agentcard");
     expect(html).not.toContain("AgentMail");
-    expect(html).not.toContain("data-app-tile");
+    expect(html).not.toContain('data-app-tile="agentcard"');
+    expect(html).not.toContain('data-app-tile="agentmail"');
+    expect(html).toContain('data-app-tile="mcd"');
+    expect(html).toContain('data-app-tile="luckin"');
   });
 
   it("translates the in-chat connector card", () => {

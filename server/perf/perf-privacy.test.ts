@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { EngineLimitsReport } from "../../shared/limit-reset.ts";
 import { createCloudHealth } from "../cloud-health.ts";
 import type { RuntimeEvent } from "../contracts.ts";
-import { buildDevsReport } from "../devs-report.ts";
 import type { StoreChange } from "../store.ts";
 import { createDiskUsage } from "./disk-usage.ts";
 import { createPerfHost, PERF_FILE } from "./perf-host.ts";
@@ -19,7 +18,7 @@ const START = 1_800_000_000_000;
 const SECRETS = [
   "sk-ant-api03-PRIVATEPRIVATEPRIVATE1234567890", "ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", "hunter2-password", "ada@example.test",
   "/Users/ada/Projects/acme-merger/plan.md", "acme-merger", "https://intranet.acme.test/q?token=abc", "intranet.acme.test",
-  "Summarize the merger plan", "acme-internal", "Tallyspoon", "OMB_SECRET_VALUE_42", "lookup_customer", "Ada's Claude",
+  "Summarize the merger plan", "acme-internal", "Tallyspoon", "AI_BOT_SECRET_VALUE_42", "lookup_customer", "Ada's Claude",
 ];
 const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
@@ -80,7 +79,7 @@ async function seeded() {
     emit(threadId, { type: "runtime.error", message: SECRETS.join(" "), limit: "engine", limitResetsAt: START + 7_200_000 });
     perf.noteFailover(threadId, "limit");
     advance(10_000);
-    emit(threadId, { type: "turn.completed", ok: false, stopReason: "OMB_SECRET_VALUE_42 at /Users/ada/Projects/acme-merger/plan.md" });
+    emit(threadId, { type: "turn.completed", ok: false, stopReason: "AI_BOT_SECRET_VALUE_42 at /Users/ada/Projects/acme-merger/plan.md" });
   }
   const poisoned = { provider: "claudeAgent --token sk-ant-api03-PRIVATEPRIVATEPRIVATE1234567890", turnId: "turn_poisoned" };
   emit("thread_ok", { type: "turn.started", ...poisoned });
@@ -96,26 +95,19 @@ async function seeded() {
 const leaks = (text: string) => SECRETS.filter((secret) => text.toLowerCase().includes(secret.toLowerCase()));
 
 describe("performance diagnostics carry no content", () => {
-  it("the health read's perf field, the @devs diagnostics, the copied text, the log lines and the saved file hold none of the seeded secrets", async () => {
+  it("the health read, selected timing lines, copied text, log and saved file hold none of the seeded secrets", async () => {
     const { perf, logged, dir } = await seeded();
     perf.timings.flush();
     const health = JSON.stringify(perf.health());
     const lines = perf.lines({ threadIds: ["thread_ok"], botIds: ["bot_ok"] });
-    const report = buildDevsReport({
-      installId: "inst_1", appVersion: "0.1.160", platform: "linux x64", os: "linux 6 x64", runsOn: "My Cloud", node: "v24", uptimeSeconds: 60, now: START,
-      threadId: "thread_ok", messageId: "m_1", where: "a chat", message: "@devs it is slow", words: "it is slow", bots: [], noSummary: "none", problems: [], log: [],
-      performance: lines,
-    }, []);
     const text = perf.text();
     const saved = readFileSync(join(dir, PERF_FILE), "utf8");
     expect(logged.length).toBeGreaterThan(0);
     expect(health).toContain('"turns":4');
     expect(perf.timings.recent().find((turn) => turn.turnId === "turn_poisoned")).toMatchObject({ engine: null, limit: "engine" });
     expect(Object.keys(perf.timings.day().limits).sort()).toEqual(["claudeAgent:engine", "unknown:credits", "unknown:engine"]);
-    expect(report.diagnostics).toContain("## Performance");
-    expect(report.diagnostics).toContain("thread_ok");
     expect(text).toContain("mcp ");
-    for (const [where, body] of Object.entries({ health, diagnostics: report.diagnostics, text, log: logged.join("\n"), saved })) {
+    for (const [where, body] of Object.entries({ health, diagnostics: lines.join("\n"), text, log: logged.join("\n"), saved })) {
       expect(leaks(body), where).toEqual([]);
     }
   });
@@ -137,7 +129,7 @@ describe("the storage report carries no names from the disk", () => {
   it("rides the signed health report as `storage` and the owner's route with no seeded secret, though every file and folder is named after one", async () => {
     const home = mkdtempSync(join(tmpdir(), "perf-storage-"));
     dirs.push(home);
-    const data = join(home, ".openmausbot");
+    const data = join(home, ".aibot");
     const named = (secret: string) => secret.replace(/[/\\:?]/g, "_");
     for (const secret of SECRETS) {
       for (const parent of [home, data, join(data, "workspaces", "bot_ok"), join(data, "workspaces", named(secret)), join(data, "browser", "profiles", named(secret))]) {
@@ -197,7 +189,7 @@ describe("the launch record carries no content", () => {
     marks: { ready: 100, windowNavigated: 790, windowShown: 900, chatDrawn: 300, [bad]: 5, "/Users/ada/Projects/acme-merger/plan.md": 6, note: bad },
     spans: { keychain: 9, [bad]: 4, "Ada's Claude": 2 },
     children: [{ name: "/Users/ada/Projects/acme-merger/bin/lookup_customer --token sk-ant-api03-PRIVATEPRIVATEPRIVATE1234567890", ms: 30, cwd: "/Users/ada/Projects/acme-merger", args: [bad] },
-      { name: "Tallyspoon", ms: 4 }, { name: "ioreg", ms: 12, [bad]: bad }],
+      { name: "Tallyspoon", ms: 4 }, { name: "powershell", ms: 12, [bad]: bad }],
     net: { other: { n: 2, ms: 40, urls: ["https://intranet.acme.test/q?token=abc"] }, "intranet.acme.test": { n: 1, ms: 9 }, [bad]: { n: 1, ms: 1 } },
   });
 
@@ -216,7 +208,7 @@ describe("the launch record carries no content", () => {
     const saved = readFileSync(join(dir, LAUNCH_FILE), "utf8");
     const text = perf.text(), health = JSON.stringify(perf.health());
     expect(text).toContain("App launches (times from process start): 1 in the last 30 days");
-    expect(text).toContain("programs started: other 2x 34ms, ioreg 12ms, other (server) 2x 34ms, ioreg (server) 12ms");
+    expect(text).toContain("programs started: other 2x 34ms, powershell 12ms, other (server) 2x 34ms, powershell (server) 12ms");
     expect(health).toContain('"launches":{');
     for (const [where, body] of Object.entries({ saved, text, health, log: logged.join("\n") })) expect(leaks(body), where).toEqual([]);
     const allowed = new Set<string>([...LAUNCH_MARKS, ...LAUNCH_SPANS, ...LAUNCH_CHILDREN, ...LAUNCH_HOSTS, "main", "server", "page", "win32", "linux", "arm64", "x64", "ia32"]);
@@ -230,13 +222,13 @@ describe("the launch record carries no content", () => {
     dirs.push(dir);
     const file = join(dir, LAUNCH_FILE);
     writeFileSync(file, JSON.stringify({ v: 1, lastLaunchAt: bad, ring: [{ at: START, appVersion: bad, platform: bad, arch: bad, cold: bad, hidden: bad, bots: bad, threads: -4,
-      ms: { ready: 100, [bad]: 5, chatDrawn: bad }, spans: { keychain: 3, [bad]: 2 }, children: [{ name: bad, where: bad, n: 1, ms: 5 }, { name: bad, where: "main", n: 1, ms: 5 }, { name: "ioreg", where: "server", n: 2, ms: 9, extra: bad }],
+      ms: { ready: 100, [bad]: 5, chatDrawn: bad }, spans: { keychain: 3, [bad]: 2 }, children: [{ name: bad, where: bad, n: 1, ms: 5 }, { name: bad, where: "main", n: 1, ms: 5 }, { name: "powershell", where: "server", n: 2, ms: 9, extra: bad }],
       net: { [bad]: { n: 1, ms: 1 }, other: { n: 1, ms: 2, extra: bad } }, parts: ["main", bad], extra: bad }],
       days: [{ day: Math.floor(START / 86_400_000), launches: 2, cold: bad, phases: { chatDrawn: { counts: [bad], max: 1, sum: 1 }, [bad]: {} }, [bad]: bad }] }));
     const timings = createLaunchTimings({ file, now: () => START });
     expect(leaks(JSON.stringify({ recent: timings.recent(), stats: timings.stats() }))).toEqual([]);
     expect(timings.recent()).toEqual([{ at: START, appVersion: null, platform: null, arch: null, cold: null, hidden: false, bots: 0, threads: 0, ms: { ready: 100 }, spans: { keychain: 3 },
-      children: [{ name: "other", where: "main", n: 1, ms: 5 }, { name: "ioreg", where: "server", n: 2, ms: 9 }], net: { other: { n: 1, ms: 2 } }, parts: ["main"] }]);
+      children: [{ name: "other", where: "main", n: 1, ms: 5 }, { name: "powershell", where: "server", n: 2, ms: 9 }], net: { other: { n: 1, ms: 2 } }, parts: ["main"] }]);
     expect(timings.stats()).toMatchObject({ launches: 2, cold: 0, phases: {} });
   });
 });

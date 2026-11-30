@@ -27,7 +27,7 @@ describe("computer panel view persistence", () => {
   it("returns an old routines bookmark to Screen without changing another bot's view", () => {
     const values = new Map<string, string>();
     const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); } };
-    storage.setItem("omb-computer-panel-view:scout", "routines");
+    storage.setItem("aibot-computer-panel-view:scout", "routines");
     expect(readComputerPanelView("scout", storage)).toBe("computer");
     expect(readComputerPanelView("other", storage)).toBe("computer");
   });

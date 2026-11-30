@@ -1,0 +1,35 @@
+{
+  "scope": "Integrate app information into About Settings and route sidebar About to the same page",
+  "tests": {
+    "files": 4,
+    "passed": 85,
+    "failed": 0,
+    "previousAboutTests": {
+      "passed": 1,
+      "failed": 4,
+      "reason": "Windows inputs incorrectly asserted macOS; expectations corrected when moving the component; version formatter behavior unchanged"
+    }
+  },
+  "ui": {
+    "status": "passed",
+    "checks": 5,
+    "screenshotsReviewed": 3
+  },
+  "typecheck": {
+    "status": "passed on final rerun",
+    "initialFailure": "Unrelated App.tsx ComputerPanel hidden prop mismatch; neither App.tsx nor ComputerPanel.tsx was edited in this task"
+  },
+  "lint": "Changed source and test files passed",
+  "build": "Isolated Vite build passed; current build output retained",
+  "premiumAudit": {
+    "status": "not run",
+    "reason": "No installed Python found"
+  },
+  "notExercised": [
+    "External project link opening",
+    "Feedback submission",
+    "Update check or installation",
+    "Real remote server connection"
+  ],
+  "delivery": "Local source and isolated evidence; no commit, push, package or release"
+}

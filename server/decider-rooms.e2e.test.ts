@@ -1,6 +1,6 @@
 import { createServer, type Server } from "node:http";
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
-import { launchVerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer } from "../scripts/control-ai-bot.ts";
 
 let fixture: Awaited<ReturnType<typeof launchVerificationServer>>;
 let vendor: Server;

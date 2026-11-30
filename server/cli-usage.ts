@@ -34,7 +34,7 @@ export const HEADLESS_USAGE = `Drive a running workspace (scripts, CI, other age
   ai-bot token create NAME --out FILE [--expires 90d]    a token for CI that ends on its date (token list, token revoke ID)
   ai-bot new-bot | new-channel | set-model | edit | mcp
 
-  Server: --url URL (or AI_BOT_URL), --port N (or OMB_PORT), else the one you signed in to, else this computer's.
+  Server: --url URL (or AI_BOT_URL), --port N (or AI_BOT_PORT), else the one you signed in to, else this computer's.
   Token: your ai-bot login, or AI_BOT_TOKEN or --token-file FILE for scripts. --json prints one JSON document;
   progress goes to stderr (--quiet drops it). Exit: 0 done, 1 failed, 2 usage, 4 needs login, 5 not allowed,
   6 busy, 7 not found. ai-bot help VERB for the details.`;
@@ -89,7 +89,7 @@ fleet   many client workspaces on one Linux server, each its own account,
         --dry-run always prints. Install the package permanently first.
         init --operator USER also installs the fleet agent, a root service
         on a Unix socket only USER may open, so the workspace running as
-        USER manages the others from Settings → Installations.
+        USER manages the others from Workspaces.
 
 Ways in (pick one; --lan can join any):
 --public-url you already have HTTPS in front (cloudflared, Caddy, nginx):

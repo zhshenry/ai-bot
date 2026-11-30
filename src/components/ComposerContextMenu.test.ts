@@ -60,7 +60,7 @@ beforeEach(() => {
   breakdown = null;
   fetched = vi.fn(async (url: unknown) => new Response(String(url).endsWith("/context") ? JSON.stringify({ threadId: "t1", breakdown }) : "{}", { status: 200, headers: { "content-type": "application/json" } }));
   vi.stubGlobal("fetch", fetched);
-  localStorage.setItem("omb-advanced-mode", "0");
+  localStorage.setItem("aibot-advanced-mode", "0");
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);

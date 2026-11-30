@@ -47,8 +47,26 @@ const render = (section: AppSettingsSection = fixture.section) => { fixture.sect
 const navPages = (html: string) => [...html.matchAll(/data-settings-page="([a-z]+)"/g)].map((match) => match[1]);
 
 describe("consolidated Settings window", () => {
-  it("renders seven uniform navigation rows", () => {
-    expect(navPages(render("app"))).toEqual(["app", "appearance", "ai", "bots", "desktops", "data", "vault"]);
+  it("renders ten uniform navigation rows", () => {
+    expect(navPages(render("app"))).toEqual(["app", "appearance", "island", "shortcuts", "ai", "bots", "desktops", "data", "vault", "about"]);
+  });
+  it("moves the island controls out of Appearance into their own page", () => {
+    vi.stubGlobal("window", desktopHere({ island: {} }));
+    expect(render("appearance")).not.toContain('data-settings-block="island"');
+    for (const section of ["island", "islandSettings"] as const) {
+      const html = render(section);
+      expect(html).toContain('data-settings-page-body="island"');
+      expect(html).toContain('data-settings-block="island"');
+      expect(html).not.toContain('data-settings-block="look"');
+    }
+  });
+  it("omits the frame switch and empty layout disclosure while keeping appearance controls", () => {
+    const html = render("appearance");
+    expect(html).not.toContain('data-window-frame-switch');
+    expect(html).not.toContain('data-settings-block="appearance"');
+    expect(html).not.toContain("More layout settings");
+    expect(html).toContain('data-settings-block="look"');
+    expect(html).toContain('data-settings-block="chat"');
   });
   it("redirects old device links to runtime status with no pairing controls", () => {
     const html = render("devices");
@@ -57,15 +75,32 @@ describe("consolidated Settings window", () => {
     expect(html).not.toContain('data-add-device');
     expect(html).not.toContain('data-device-row');
   });
-  it("combines profile, language, notifications and application information", () => {
+  it("keeps personal and device settings in General", () => {
     const html = render("app");
     expect(html).toContain('data-settings-block="you"');
     expect(html).toContain('data-settings-block="preferences"');
     expect(html).toContain('data-settings-block="typing"');
-    expect(html).toContain('Feedback integration is planned');
-    expect(html).toContain('Replay welcome tour');
+    expect(html).not.toContain('data-settings-block="help"');
+    expect(html).not.toContain('data-settings-block="updates"');
+  });
+  it("moves help and application updates into About", () => {
+    const html = render("about");
+    expect(html).toContain('data-settings-page-open="about"');
+    expect(html).toContain('data-settings-block="help"');
+    expect(html).toContain('data-settings-block="updates"');
+    expect(html).toContain('Preview diagnostics, send feedback and check its progress.');
+    expect(html.slice(html.indexOf('data-settings-page-body="about"'))).not.toContain('Keyboard shortcuts');
+    expect(html).toContain('About AI Bot');
+    expect(html).not.toContain('Replay welcome tour');
     expect(html).not.toContain('Replay app tour');
     expect(html).not.toContain('discord.gg');
+  });
+  it("shows keyboard shortcuts as a Settings page with no second dialog", () => {
+    const html = render("shortcuts");
+    expect(html).toContain('data-settings-page-body="shortcuts"');
+    expect(html).toContain('aria-label="Search shortcuts"');
+    expect(html).toContain('data-shortcut-id="send-message"');
+    expect(html).not.toContain('<dialog');
   });
   it("separates routine backup from collapsed one-time migration", () => {
     const html = render("data");

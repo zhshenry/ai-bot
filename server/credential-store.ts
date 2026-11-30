@@ -9,6 +9,7 @@ import { VaultStore } from "./vault-store.ts";
 import type { InstanceConfig } from "./contracts.ts";
 import { PROVIDER_CREDENTIALS, providerCredentialScope, instanceCredentialTarget, instanceSecretField } from "./provider-credentials.ts";
 import { holdsVaultPointer } from "./vault/mcp-keys.ts";
+import { normalizeRuntimeEnvironment } from "../shared/runtime-identity.cjs";
 
 const object = (value: unknown): Record<string, unknown> | undefined => value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
 const stores = new Map<string, CredentialStore>();
@@ -126,15 +127,17 @@ export class CredentialStore {
     const resolve = (value: unknown, field: string) => typeof value === "string" && value.startsWith("credential:") ? this.read(value, { kind: "instance", owner: id, target, field }) : value;
     return { ...entry, ...Object.fromEntries((["config", "environment"] as const).flatMap(section => {
       const values = object(entry[section]);
-      return values ? [[section, Object.fromEntries(Object.entries(values).map(([name, value]) => [name, resolve(value, `${section === "environment" ? "env" : "config"}:${name}`)]))]] : [];
+      if (!values) return [];
+      const resolved = Object.fromEntries(Object.entries(values).map(([name, value]) => [name, resolve(value, `${section === "environment" ? "env" : "config"}:${name}`)]));
+      return [[section, section === "environment" ? normalizeRuntimeEnvironment(resolved) : resolved]];
     })) };
   }
 
   migrateConfig(dataDir: string): void {
-    const legacyProviders = process.env.OMB_DESKTOP_PARENT === "1" && !this.vault.providerCredentialsReady();
+    const legacyProviders = process.env.AI_BOT_DESKTOP_PARENT === "1" && !this.vault.providerCredentialsReady();
     for (const file of [join(dataDir, "config.json"), ...listConfigBackups(dataDir).map((copy) => copy.path)]) {
       let read = readConfigFile(file);
-      if (file === join(dataDir, "config.json") && process.env.OMB_DESKTOP_PARENT === "1" && (read.state === "ok" || read.state === "missing")) {
+      if (file === join(dataDir, "config.json") && process.env.AI_BOT_DESKTOP_PARENT === "1" && (read.state === "ok" || read.state === "missing")) {
         const config = read.state === "ok" ? read.value : {};
         let next: Record<string, unknown> = config;
         for (const { section, field, env } of PROVIDER_CREDENTIALS) {

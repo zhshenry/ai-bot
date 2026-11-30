@@ -11,7 +11,7 @@ import { installCloudSend, openOwnerSession } from "./cloud-send-main.mjs";
 import { installTeamMove } from "./team-move-main.mjs";
 
 const LOCAL = "http://127.0.0.1:4100";
-const CLOUD = "https://omb-u-1.fly.dev";
+const CLOUD = "https://aibot-u-1.fly.dev";
 const summary = (items) => ({ v: 1, appVersion: "0.1.117", items });
 const bot = (id, parts, extra = {}) => ({ key: itemKey.bot(id), kind: "bot", label: id, id, parts, ...extra });
 
@@ -191,13 +191,13 @@ test("My Cloud's page is told names of bots and counts, with an opaque signature
 
 test("an owner session is made only at the person's own Cloud, and nothing is sent to an origin a grant names instead", async () => {
   const fetched = [];
-  const fetchImpl = async (url, init) => { fetched.push([url, init?.headers?.authorization ?? null]); return new Response(JSON.stringify({ token: "omb_sess_fake" }), { status: 200 }); };
+  const fetchImpl = async (url, init) => { fetched.push([url, init?.headers?.authorization ?? null]); return new Response(JSON.stringify({ token: "aibot_sess_fake" }), { status: 200 }); };
   await assert.rejects(openOwnerSession({ origin: CLOUD, grant: async () => ({ origin: "https://attacker.example", code: "C" }) }, fetchImpl), /not ready/);
   assert.deepEqual(fetched, []);
   const session = await openOwnerSession({ origin: CLOUD, grant: async () => ({ origin: CLOUD, code: "C" }) }, fetchImpl);
   await session.call("GET", "/api/cloud-send");
   await session.close();
-  assert.deepEqual(fetched.map(([url, auth]) => [url.replace(CLOUD, ""), auth]), [["/api/auth/pair", null], ["/api/cloud-send", "Bearer omb_sess_fake"], ["/api/auth/logout", "Bearer omb_sess_fake"]]);
+  assert.deepEqual(fetched.map(([url, auth]) => [url.replace(CLOUD, ""), auth]), [["/api/auth/pair", null], ["/api/cloud-send", "Bearer aibot_sess_fake"], ["/api/auth/logout", "Bearer aibot_sess_fake"]]);
 });
 
 test("either page asks only for the move's line, its Try again and closing it; nothing else of a send is left", async () => {
@@ -235,7 +235,7 @@ test("cloud-send:teams returns empty teams outside My Cloud without throwing", a
 function preload({ remote = false, activation = false } = {}) {
   let bridge; const invoked = [];
   vm.runInNewContext(readFileSync(new URL("./preload.cjs", import.meta.url), "utf8"), {
-    process: { platform: "win32", argv: [`--omb-local-origin=${LOCAL}`, "--omb-company-desktop=1"] },
+    process: { platform: "win32", argv: [`--aibot-local-origin=${LOCAL}`, "--aibot-company-desktop=1"] },
     location: { origin: remote ? CLOUD : LOCAL }, navigator: { userActivation: { isActive: activation } },
     TextEncoder, localStorage: { getItem: () => null },
     require: () => ({ webUtils: {}, contextBridge: { exposeInMainWorld: (_name, value) => { bridge = value; } },
@@ -244,42 +244,15 @@ function preload({ remote = false, activation = false } = {}) {
   return { bridge, invoked };
 }
 
-test("the bridge: either page gets only the move's line and the switch that keeps this computer's bots here; its Try again, moving a bot into a team, and turning that switch go only from the person's click on My Cloud's page", async () => {
-  const keys = ["notice", "dismiss", "moveRetry", "teams", "moveToTeam", "moveToTeamCoded", "teamRetry", "openTeam", "teamBring", "teamBringMove", "teamBringStatus", "botMoveState", "botChoices", "moveBots", "moveChanges", "moveEverything", "botMoveRetry", "openMyCloud", "keepHere", "setKeepHere", "onNotice"];
-  const local = preload();
-  assert.equal(local.bridge.cloudSend, undefined);
-  assert.equal(local.bridge.cloudLogins, undefined);
-  assert.deepEqual(Object.keys(local.bridge.cloudSendPage), keys);
-  const page = preload({ remote: true });
-  assert.equal(page.bridge.cloudSend, undefined);
-  assert.equal(page.bridge.cloudLogins, undefined);
-  assert.deepEqual(JSON.parse(JSON.stringify(Object.keys(page.bridge.cloudSendPage))), keys);
-  await assert.rejects(page.bridge.cloudSendPage.moveRetry(), /Try again/);
-  await assert.rejects(page.bridge.cloudSendPage.moveToTeam("scout", "team-acme", "Scout"), /Choose Move/);
-  await assert.rejects(page.bridge.cloudSendPage.moveToTeamCoded("scout", "team-acme", "Scout"), /Choose Move/);
-  await assert.rejects(page.bridge.cloudSendPage.teamRetry(), /Try again/);
-  await assert.rejects(page.bridge.cloudSendPage.teamBringMove("scout"), /Choose Move/);
-  await assert.rejects(page.bridge.cloudSendPage.setKeepHere(true), /Turn the switch/);
-  await assert.rejects(page.bridge.cloudSendPage.moveBots(["scout"]), /Choose which bots/);
-  await assert.rejects(page.bridge.cloudSendPage.moveEverything(), /Choose which bots/);
-  await page.bridge.cloudSendPage.keepHere();
-  assert.deepEqual(page.invoked.filter(([channel]) => channel.startsWith("cloud-send") || channel === "one-home:keep-set"), []);
-  assert.deepEqual(page.invoked, [["one-home:keep"]], "reading the switch needs no click");
-  const clicked = preload({ remote: true, activation: true });
-  await clicked.bridge.cloudSendPage.moveRetry();
-  await clicked.bridge.cloudSendPage.dismiss({ toString: () => "one-home" });
-  await clicked.bridge.cloudSendPage.moveToTeam({ toString: () => "scout" }, "team-acme", "Scout");
-  await clicked.bridge.cloudSendPage.moveToTeamCoded("scout", { toString: () => "team-acme" }, "Scout");
-  await clicked.bridge.cloudSendPage.teamRetry();
-  await clicked.bridge.cloudSendPage.teams();
-  await clicked.bridge.cloudSendPage.openTeam("team-acme");
-  await clicked.bridge.cloudSendPage.setKeepHere("yes");
-  assert.deepEqual(JSON.parse(JSON.stringify(clicked.invoked.filter(([channel]) => channel.startsWith("cloud-send") || channel.startsWith("one-home")))), [["cloud-send:move-retry"], ["cloud-send:dismiss", "one-home"],
-    ["cloud-send:team-move", "scout", "team-acme", "Scout"], ["cloud-send:team-move-coded", "scout", "team-acme", "Scout"], ["cloud-send:team-retry"], ["cloud-send:teams"], ["cloud-send:team-open", "team-acme"], ["one-home:keep-set", false]]);
-  await local.bridge.cloudSendPage.setKeepHere(true);
-  assert.deepEqual(local.invoked, [["one-home:keep-set", true]], "this computer's own page needs no click check: main checks the sender");
+test("retired Cloud move bridges are absent from local and remote pages even with user activation", () => {
+  for (const remote of [false, true]) for (const activation of [false, true]) {
+    const page = preload({ remote, activation });
+    assert.equal(page.bridge.cloudSend, undefined);
+    assert.equal(page.bridge.cloudLogins, undefined);
+    assert.equal(page.bridge.cloudSendPage, undefined);
+    assert.deepEqual(page.invoked, []);
+  }
 });
-
 test("replacing a skill whose text changed here puts My Cloud's copy back when the new one is refused", async () => {
   const skill = { key: itemKey.skill("ember", "notes"), kind: "skill", label: "notes", id: "notes", bot: "ember", parts: { text: "new", on: "on" } };
   const calls = [];
@@ -369,7 +342,7 @@ test("My Cloud's notice says what did not go, by kind, with each reason: logins 
   const login = (id, site) => ({ key: itemKey.login(site, "amit"), kind: "login", label: site, detail: "amit", id, parts: { saved: id } });
   const sides = fakeSides({ localItems: [bot("ember", { soul: "s" }), login("l1", "bank.example"), login("l2", "crm.example"), { key: itemKey.onePassword(), kind: "1password", label: "1Password", parts: { token: "t" } }] });
   sides.deps.handoff = async (what) => {
-    if (what.kind === "login") throw new Error("OpenMausBot on this computer did not answer. Try again.");
+    if (what.kind === "login") throw new Error("AI Bot on this computer did not answer. Try again.");
     throw new Error("1Password did not accept this computer's token, so it was not sent to My Cloud.");
   };
   const send = createCloudSend(sides.deps);
@@ -471,7 +444,7 @@ test("chats by row: the cursor moves only past what My Cloud took; one removed t
   };
   const local = sides.deps.local;
   sides.deps.local = async (route) => {
-    if (route === "/api/cloud-send/chats") return new Response(JSON.stringify({ v: 1, dataDir: "/desk/.openmausbot", conversations: heads() }), { status: 200 });
+    if (route === "/api/cloud-send/chats") return new Response(JSON.stringify({ v: 1, dataDir: "/desk/.aibot", conversations: heads() }), { status: 200 });
     const asked = /^\/api\/cloud-send\/chats\/rows\?thread=([\w-]+)&after=(\d+)&id=/u.exec(route);
     if (asked) {
       const list = rows[asked[1]], from = Number(asked[2]);
@@ -534,7 +507,7 @@ function chatSides({ threads, page = 300, answer = () => "accepted", onPost = ()
   const local = sides.deps.local;
   const json = (value) => new Response(JSON.stringify(value), { status: 200 });
   sides.deps.local = async (route) => {
-    if (route === "/api/cloud-send/chats") return json({ v: 1, dataDir: "/desk/.openmausbot", conversations: Object.entries(rows).map(([threadId, list]) => ({ bot: "ember", threadId, last: list.length, lastId: list.at(-1).id, busy: false })) });
+    if (route === "/api/cloud-send/chats") return json({ v: 1, dataDir: "/desk/.aibot", conversations: Object.entries(rows).map(([threadId, list]) => ({ bot: "ember", threadId, last: list.length, lastId: list.at(-1).id, busy: false })) });
     const asked = /^\/api\/cloud-send\/chats\/rows\?thread=([\w-]+)&after=(\d+)&id=/u.exec(route);
     if (asked) {
       onRead(asked[1]);
@@ -617,7 +590,7 @@ test("a room's chats go with the room, whatever bots My Cloud has, and never as 
   const local = sides.deps.local;
   const room = { name: "Launch", memberIds: ["ember"], bulletin: "Ship it." };
   sides.deps.local = async (route) => {
-    if (route === "/api/cloud-send/chats") return new Response(JSON.stringify({ v: 1, dataDir: "/desk/.openmausbot", conversations: [
+    if (route === "/api/cloud-send/chats") return new Response(JSON.stringify({ v: 1, dataDir: "/desk/.aibot", conversations: [
       { bot: "ember", threadId: "t-a", last: 1, lastId: "t-a-1", busy: false }, { room: "r-launch", threadId: "t-room", last: 1, lastId: "t-room-1", busy: false },
       { room: "r-busy", threadId: "t-busy", last: 1, lastId: "t-busy-1", busy: true }, { bot: "ember", room: "r-both", threadId: "t-both", last: 1, lastId: "t-both-1", busy: false },
     ] }), { status: 200 });
@@ -646,7 +619,7 @@ test("a room nobody wrote in yet goes once as its thread with no rows, so My Clo
   const room = { name: "Quiet", memberIds: ["ember"], bulletin: "" };
   const asked = [];
   sides.deps.local = async (route) => {
-    if (route === "/api/cloud-send/chats") return new Response(JSON.stringify({ v: 1, dataDir: "/desk/.openmausbot", conversations: [{ bot: "ember", threadId: "t-a", last: 1, lastId: "t-a-1", busy: false }],
+    if (route === "/api/cloud-send/chats") return new Response(JSON.stringify({ v: 1, dataDir: "/desk/.aibot", conversations: [{ bot: "ember", threadId: "t-a", last: 1, lastId: "t-a-1", busy: false }],
       rooms: [{ room: "r-quiet", threadId: "t-quiet", members: ["ember"] }, { room: "r-lonely", threadId: "t-lonely", members: [] }] }), { status: 200 });
     if (route.startsWith("/api/cloud-send/chats/rows?thread=t-quiet&")) {
       asked.push(route);
@@ -691,7 +664,7 @@ test("an owner session that could not open says whether nothing answered or My C
 
 
 test("closing the move's done line closes the move's own send result with it, so My Cloud's page says it once", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-move-line-"));
+  const dir = mkdtempSync(join(tmpdir(), "aibot-move-line-"));
   const file = join(dir, "cloud-send.json");
   const result = { bots: ["Ember"], updatedBots: [], skills: 0, logins: 0, onePassword: false, settings: [], chats: null, failed: [], notes: [] };
   writeFileSync(file, JSON.stringify({ v: 1, clouds: { [CLOUD]: { sent: {}, off: {}, dismissed: "", last: { at: 7, reason: "move", result }, whole: null, chats: {}, created: {}, release: [], files: {}, on: {} } } }));

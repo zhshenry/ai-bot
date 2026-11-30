@@ -9,5 +9,5 @@ it.each(["submitted", "skipped"] as const)("preserves the local %s onboarding an
   expect(emailGateDone()).toBe(false);
   setEmailGateDone(answer);
   expect(emailGateDone()).toBe(true);
-  expect([...saved]).toEqual([["omb-email-gate", answer]]);
+  expect([...saved]).toEqual([["aibot-email-gate", answer]]);
 });

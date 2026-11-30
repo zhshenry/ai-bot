@@ -13,7 +13,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { SettingsSkeletonRows } from "./settings/SettingsStates";
-import { Card, CommandLine, LearnMore, SETTINGS_INLINE_INPUT, Segmented, StatusDot } from "./SettingsPrimitives";
+import { Card, CommandLine, LearnMore, SETTINGS_INLINE_INPUT, Segmented, SettingRow, SettingsDisclosureRow, SettingsEmptyRow, SettingsFoldRow, StatusDot } from "./SettingsPrimitives";
+import { SettingsDialog } from "./settings/SettingsDialog";
 import { Select } from "./Select";
 import { cn } from "@/lib/cn";
 import { localizeComputerProblem } from "@/lib/computer-messages";
@@ -760,8 +761,13 @@ function SafetyLine({ perBot, path }: { perBot: boolean; path: string }) {
   </div>;
 }
 
-export function LocalComputerSection({ privateOnly = false }: { privateOnly?: boolean }) {
+export function LocalComputerSection({ privateOnly = false, maintenance = false, initialOpen = false, onSetupPrivate }: { privateOnly?: boolean; maintenance?: boolean; initialOpen?: boolean; onSetupPrivate?: () => void }) {
   const cloudHome = useStore().state.config?.cloudHome === true;
+  const [maintenanceOpen, setMaintenanceOpen] = useState(initialOpen);
+  const [technicalOpen, setTechnicalOpen] = useState(false);
+  const [sharedTechnicalOpen, setSharedTechnicalOpen] = useState(false);
+  const [selectedDesktop, setSelectedDesktop] = useState<string | null>(null);
+  useEffect(() => { if (initialOpen) setMaintenanceOpen(true); }, [initialOpen]);
   const [status, setStatus] = useState<Status | null>(null);
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState<Action | null>(null);
@@ -872,7 +878,7 @@ export function LocalComputerSection({ privateOnly = false }: { privateOnly?: bo
       } finally {
         if (active) {
           setLoading(false);
-          timer = window.setTimeout(() => void poll(), 5000);
+          if (!maintenance || maintenanceOpen) timer = window.setTimeout(() => void poll(), 5000);
         }
       }
     };
@@ -882,7 +888,7 @@ export function LocalComputerSection({ privateOnly = false }: { privateOnly?: bo
       controller?.abort();
       if (timer !== undefined) window.clearTimeout(timer);
     };
-  }, [cloudHome, refresh, refreshKey]);
+  }, [cloudHome, refresh, refreshKey, maintenance, maintenanceOpen]);
 
   useEffect(() => {
     if (status?.mode !== "per-bot") {
@@ -1186,11 +1192,10 @@ export function LocalComputerSection({ privateOnly = false }: { privateOnly?: bo
   const perBot = status?.mode === "per-bot";
   const headerReady = perBot ? Boolean(status?.daemonUp && status?.image) : ready;
 
-  return (
+  const cloudDetails = (
     <>
-      <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">{announcement}</p>
-      {!privateOnly && <><CloudComputersCard
-        instances={cloudInventory}
+      <CloudComputersCard
+        instances={maintenance && selectedDesktop?.startsWith("cloud:") ? cloudInventory.filter((desktop) => `cloud:${desktop.boxId}` === selectedDesktop) : cloudInventory}
         configured={cloudConfigured}
         loading={cloudLoading}
         pending={cloudPending}
@@ -1200,8 +1205,13 @@ export function LocalComputerSection({ privateOnly = false }: { privateOnly?: bo
         onSleep={(instance) => void actOnCloudComputer("sleep", instance)}
         onDelete={(instance) => void actOnCloudComputer("delete", instance)}
       />
+    </>
+  );
+
+  const vpsDetails = (
+    <>
       <VpsComputersCard
-        instances={vpsInventory}
+        instances={maintenance && selectedDesktop?.startsWith("vps:") ? vpsInventory.filter((desktop) => `vps:${desktop.vpsAlias}:${desktop.name}` === selectedDesktop) : vpsInventory}
         configured={vpsConfigured}
         aliases={vpsAliases}
         loading={vpsLoading}
@@ -1211,9 +1221,11 @@ export function LocalComputerSection({ privateOnly = false }: { privateOnly?: bo
         onRefresh={() => setVpsRefreshKey((key) => key + 1)}
         onRemove={(instance) => void removeVpsComputer(instance)}
       />
-      </>}
+    </>
+  );
 
-      {!cloudHome && <>
+  const privateStatus = (
+    <>
       <Card
         title={t("vm.main.title")}
         subtitle={perBot
@@ -1257,7 +1269,11 @@ export function LocalComputerSection({ privateOnly = false }: { privateOnly?: bo
         </div>
         {error && <div role="alert" className="mt-2 text-[12px] leading-4 text-danger">{error}</div>}
       </Card>
+    </>
+  );
 
+  const privatePolicy = (
+    <>
       <Card
         title={t("vm.isolation.title")}
         subtitle={t("vm.isolation.subtitle")}
@@ -1290,7 +1306,11 @@ export function LocalComputerSection({ privateOnly = false }: { privateOnly?: bo
         />
         {policyPending && <div className="mt-2 flex items-center gap-1.5 text-[12px] text-ink-secondary"><Loader2 size={12} className="animate-spin" /> {t("vm.saving")}</div>}
       </Card>
+    </>
+  );
 
+  const privateSetup = (
+    <>
       <Card title={t("vm.setup.title")} subtitle={t("vm.setup.subtitle")}>
         <div className="flex flex-col gap-4">
           <Step n={1} title={t("vm.setup.step1")} done={Boolean(status?.runtime)}>
@@ -1375,10 +1395,14 @@ export function LocalComputerSection({ privateOnly = false }: { privateOnly?: bo
           </Step>
         </div>
       </Card>
+    </>
+  );
 
+  const privateInventory = (
+    <>
       {perBot && (
         <LocalVmInventoryCard
-          instances={inventory}
+          instances={maintenance && selectedDesktop?.startsWith("local:") ? inventory.filter((desktop) => `local:${desktop.botId}` === selectedDesktop) : inventory}
           maxInstances={inventoryMax || status?.max_instances || 2}
           loading={inventoryLoading}
           deletingBotId={deletingBotId}
@@ -1388,19 +1412,12 @@ export function LocalComputerSection({ privateOnly = false }: { privateOnly?: bo
           onDelete={(instance) => void deletePerBotVm(instance)}
         />
       )}
+    </>
+  );
 
-      {unavailable && (
-        <Card>
-          <div className="flex gap-2 text-[13px] text-ink-secondary">
-            <AlertTriangle size={15} className="mt-0.5 shrink-0 text-warning" />
-            <span>{t("vm.inspectFailed")}</span>
-          </div>
-        </Card>
-      )}
-
-      <Card title={t("vm.safety.title")}>
-        <SafetyLine perBot={perBot} path={status?.workspace_guest_path ?? "/home/cua/workspace"} />
-        {existing && (
+  const sharedControls = (
+    <>
+      {existing && (
           <div className="flex flex-wrap gap-2">
             {status?.container === "running" && (
               <ActionButton action="stop" pending={pending} onClick={() => void act("stop")}>
@@ -1412,7 +1429,10 @@ export function LocalComputerSection({ privateOnly = false }: { privateOnly?: bo
             </ActionButton>
           </div>
         )}
-        {/* One detail per line, "Label: value"; only an image's digest may break anywhere, never a word. */}
+    </>
+  );
+
+  const privateMetadata = (
         <div data-vm-folder="" className="flex flex-col font-mono text-[12px] leading-4 text-ink-secondary">
           {[...t("vm.safety.workspace", {
             path: status?.workspace_path ?? t("vm.safety.notCreated"),
@@ -1424,8 +1444,69 @@ export function LocalComputerSection({ privateOnly = false }: { privateOnly?: bo
             return <span key={detail} className="block">{at < 0 ? null : detail.slice(0, at + 2)}<span className={/[@:]sha256|^sha256|[0-9a-f]{24,}/.test(value) ? "[overflow-wrap:anywhere]" : "break-words"}>{value}</span></span>;
           })}
         </div>
-      </Card>
-      </>}
-    </>
   );
+  const privateTechnical = <Card title={t("vm.safety.title")}><SafetyLine perBot={perBot} path={status?.workspace_guest_path ?? "/home/cua/workspace"} />{privateMetadata}</Card>;
+
+  const desktops = [
+    ...(status && status.container !== "missing" && !cloudHome ? [{ id: "shared", name: t("desktopMaintenance.shared"), environment: t("settings.desktops.private"), kind: ready ? "running" as const : status.container === "stopped" ? "stopped" as const : "attention" as const }] : []),
+    ...inventory.map((desktop) => ({ id: `local:${desktop.botId}`, name: desktop.name, environment: t("settings.desktops.private"), kind: localVmInventoryStateKind(desktop) })),
+    ...cloudInventory.map((desktop) => ({ id: `cloud:${desktop.boxId}`, name: desktop.orphaned ? t("vm.cloud.orphan") : desktop.ownerName ?? desktop.name, environment: t("settings.desktops.cloud"), kind: cloudError || cloudUnavailableReason ? "attention" as const : cloudComputerInventoryStateKind(desktop) })),
+    ...vpsInventory.map((desktop) => ({ id: `vps:${desktop.vpsAlias}:${desktop.name}`, name: desktop.orphaned ? t("vm.cloud.orphan") : desktop.ownerName ?? vpsComputerShortId(desktop.name), environment: `${t("settings.desktops.servers")} · ${desktop.vpsAlias}`, kind: vpsError || vpsUnavailableReason ? "attention" as const : vpsComputerInventoryStateKind(desktop) })),
+  ];
+  const selected = desktops.find((desktop) => desktop.id === selectedDesktop);
+  const checking = (!cloudHome && loading) || inventoryLoading || (!privateOnly && (cloudLoading || vpsLoading));
+  const problems = [!cloudHome && error, status?.runtime && (inventoryError || inventoryUnavailableReason), cloudError || cloudUnavailableReason, vpsError || vpsUnavailableReason].filter(Boolean);
+  const desktopBusy = pending !== null || deletingBotId !== null || cloudPending !== null || vpsRemovingName !== null;
+  const refreshAll = () => { setRefreshKey((key) => key + 1); setInventoryRefreshKey((key) => key + 1); setCloudRefreshKey((key) => key + 1); setVpsRefreshKey((key) => key + 1); };
+  useEffect(() => {
+    if (selectedDesktop && !checking && !desktops.some((desktop) => desktop.id === selectedDesktop)) setSelectedDesktop(null);
+  }, [selectedDesktop, checking, desktops]);
+
+  if (maintenance) return <>
+    <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">{announcement}</p>
+    <SettingsDisclosureRow id="desktop-details" block="desktop-details" title={t("settings.desktops.detailsTitle")} subtitle={t("settings.desktops.detailsLine")}
+      trailing={checking ? t("common.checking") : problems.length ? t("desktopMaintenance.unavailable") : desktops.length === 1 ? t("desktopMaintenance.one") : desktops.length ? t("desktopMaintenance.count", { count: desktops.length }) : t("desktopMaintenance.empty")}
+      open={maintenanceOpen} onToggle={() => setMaintenanceOpen((open) => !open)}>
+      <div className="flex justify-end px-4 py-3"><button type="button" className="settings-quiet" disabled={checking || desktopBusy} onClick={refreshAll}>{t("vm.refresh")}</button></div>
+      {problems.length > 0 && <div role="alert" className="px-4 py-3 text-[13px] text-warning">{[...new Set(problems)].map((problem) => <p key={String(problem)}>{localizeComputerProblem(String(problem))}</p>)}</div>}
+      {checking && desktops.length === 0 ? <SettingsEmptyRow>{t("common.checking")}</SettingsEmptyRow> : desktops.length > 0 ? desktops.map((desktop) => <div key={desktop.id} data-maintenance-desktop={desktop.id} className="contents">
+        <SettingRow title={desktop.name} subtitle={desktop.environment}>
+          <span className="text-[13px] text-ink-secondary"><StatusDot tone={desktop.kind === "running" || desktop.kind === "in-use" ? "success" : desktop.kind === "attention" || desktop.kind === "unmanaged" ? "warning" : null} />{computerStateLabel(desktop.kind)}</span>
+          <button type="button" className="ui-button" onClick={() => setSelectedDesktop(desktop.id)}>{t("settings.simple.ai.manage")}</button>
+        </SettingRow>
+      </div>) : problems.length === 0 && <SettingRow title={t("desktopMaintenance.empty")} subtitle={t("desktopMaintenance.emptyLine")}>
+        {!cloudHome && onSetupPrivate && <button type="button" className="ui-button" onClick={onSetupPrivate}>{t("desktopMaintenance.setup")}</button>}
+      </SettingRow>}
+      {!cloudHome && status?.runtime && desktops.some((desktop) => desktop.id === "shared" || desktop.id.startsWith("local:")) && <SettingsFoldRow id="desktop-technical" title={t("desktopMaintenance.technical")} subtitle={t("desktopMaintenance.technicalLine")} open={technicalOpen} onToggle={() => setTechnicalOpen((open) => !open)}>
+        <div className="flex flex-col gap-4 px-4 py-4">{privatePolicy}{privateTechnical}</div>
+      </SettingsFoldRow>}
+    </SettingsDisclosureRow>
+    {selected && <SettingsDialog title={selected.name} onClose={() => setSelectedDesktop(null)} busy={desktopBusy}>
+      <p className="text-[13px] text-ink-secondary">{selected.environment} · {computerStateLabel(selected.kind)}</p>
+      {selected.id === "shared" ? <>
+        {privateStatus}
+        {perBot ? null : status?.container === "stopped" && <div><ActionButton action="start" pending={pending} onClick={() => void act("start")}>{t("vm.setup.start")}</ActionButton></div>}
+        {sharedControls}
+        <SettingsDisclosureRow id="shared-desktop-technical" title={t("desktopMaintenance.technical")} open={sharedTechnicalOpen} onToggle={() => setSharedTechnicalOpen((open) => !open)}>
+          <div className="flex flex-col gap-4 px-4 py-4">{privateSetup}{privateTechnical}</div>
+        </SettingsDisclosureRow>
+      </> : selected.id.startsWith("cloud:") ? cloudDetails : selected.id.startsWith("vps:") ? vpsDetails : privateInventory}
+    </SettingsDialog>}
+  </>;
+
+  return <>
+    <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">{announcement}</p>
+    {!privateOnly && <>{cloudDetails}{vpsDetails}</>}
+    {!cloudHome && <>{privateStatus}{privatePolicy}{privateSetup}{!privateOnly && privateInventory}
+      {unavailable && (
+        <Card>
+          <div className="flex gap-2 text-[13px] text-ink-secondary">
+            <AlertTriangle size={15} className="mt-0.5 shrink-0 text-warning" />
+            <span>{t("vm.inspectFailed")}</span>
+          </div>
+        </Card>
+      )}
+      <Card title={t("vm.safety.title")}><SafetyLine perBot={perBot} path={status?.workspace_guest_path ?? "/home/cua/workspace"} />{!privateOnly && sharedControls}{privateMetadata}</Card>
+    </>}
+  </>;
 }

@@ -49,7 +49,6 @@ if (frameColour) {
   document.head.append(paint);
 }
 
-const frameOff = params.get("frame") === "off", framePending = params.has("framepending");
 
 const team = params.has("team");
 const teamName = params.get("teamname") ?? "Acme team";
@@ -105,12 +104,10 @@ const RAIL_WIDTH = 36;
 let hidden = params.has("hidden");
 const placesHeard = new Set<() => void>(), stripHeard = new Set<(state: { available: boolean; hidden: boolean }) => void>();
 const strip = () => ({ available: listed.length > 1, hidden });
-let frameOn = !frameOff && !framePending;
 const capabilitiesHeard = new Set<(next: object) => void>();
 const capabilities = async () => ({
   host: windows ? { platform: "win32", label: "Windows", session: "unknown", packaged: true } : { platform: "linux", label: "Linux", session: "unknown", packaged: true },
-  windowChrome: windows ? (frameOff ? "native" : "win-caption") : "native",
-  windowFrame: windows ? !frameOff : frameOn,
+  windowChrome: windows ? "win-caption" : "native",
   screenPreview: { available: false, interaction: "none" }, dictation: { available: false, engine: "none", onDevice: false },
   localComputer: { available: false, support: "unsupported", enabled: false, status: "unavailable" },
 });
@@ -136,8 +133,7 @@ if (params.has("railpage")) {
   railPage.setAttribute("data-rail-page", "");
   railPage.title = "The window's rail";
   railPage.src = `${location.pathname}?${new URLSearchParams([...params, ["railpage", "1"]])}`;
-  const titleBar = windows && frameOff ? 31 : 0;
-  railPage.style.cssText = `position:fixed;left:0;top:${titleBar}px;width:${RAIL_WIDTH}px;height:calc(100vh - ${titleBar}px);border:0;z-index:90;background:transparent;color-scheme:normal`;
+  railPage.style.cssText = `position:fixed;left:0;top:0;width:${RAIL_WIDTH}px;height:100vh;border:0;z-index:90;background:transparent;color-scheme:normal`;
   const besidePage = () => {
     if (chrome && !hidden) { document.head.append(room); document.body.append(railPage); } else { room.remove(); railPage.remove(); }
   };
@@ -153,7 +149,7 @@ if (params.has("railpage")) {
     workspaces: {
       state: async () => (computer ? { local: true, name: "This computer" }
         : onTeam ? { local: false, name: teamName, origin: "https://acme.example", color: "purple", role: "Admin" }
-          : { local: false, name: "My Cloud", origin: "https://omb-u-1.fly.dev", color: "blue" }),
+          : { local: false, name: "My Cloud", origin: "https://aibot-u-1.fly.dev", color: "blue" }),
       menu: ok, line: async () => null, open: ok, add: ok,
       places: async () => (hidden ? { ...rail, places: [] } : chrome ? { ...rail, places: [], beside: true as const } : rail),
       onChanged: (heard: () => void) => { placesHeard.add(heard); return () => { placesHeard.delete(heard); }; },
@@ -162,11 +158,6 @@ if (params.has("railpage")) {
       color: async (swatch: CloudSwatch) => { look = { ...look, swatch: COLOR[swatch] ? swatch : null, color: COLOR[swatch] }; return { outcome: "saved", look }; },
     },
     cloudAdd,
-    windowFrame: {
-      state: async () => ({ on: frameOn, restart: windows && framePending }),
-      set: async (on: boolean) => { frameOn = on; for (const heard of capabilitiesHeard) heard(await capabilities()); return { on, restart: windows }; },
-    },
-    ...(framePending ? { relaunch: async () => true } : {}),
     rail: {
       state: async () => strip(),
       setHidden: async (next: boolean) => {
@@ -178,7 +169,7 @@ if (params.has("railpage")) {
       },
       onState: (heard: (state: { available: boolean; hidden: boolean }) => void) => { stripHeard.add(heard); return () => { stripHeard.delete(heard); }; },
     },
-    ...(windows && !frameOff ? { windowControls: { minimize: async () => true, toggleMaximize: async () => true, close: async () => true, state: async () => ({ maximized: false }), onMaximizedChanged: () => () => {} } } : {}),
+    ...(windows ? { windowControls: { minimize: async () => true, toggleMaximize: async () => true, close: async () => true, state: async () => ({ maximized: false }), onMaximizedChanged: () => () => {} } } : {}),
     ...(update ? { updater: { check: ok, install: ok, onState: (heard: (state: object) => void) => {
       heard(update === "downloaded" ? { status: "downloaded", version: "0.1.136" } : { status: "downloading", percent: 45 });
       return () => {};
@@ -205,20 +196,6 @@ if (params.has("railpage")) {
   createRoot(document.getElementById("root")!).render(<App />);
 
 
-  // shows what sits beside them.
-  if (windows && frameOff) {
-    // Windows' own title bar is drawn outside the page; this stands in for it, above the page.
-    const bar = document.createElement("div");
-    bar.setAttribute("aria-hidden", "true");
-    const dark = ["midnight", "foundry", "graphite", "dusk", "halloween", "diwali", "aurora"].includes(params.get("skin") ?? "midnight");
-    bar.style.cssText = `position:fixed;inset:0 0 auto 0;height:31px;display:flex;align-items:center;z-index:100;font:12px "Segoe UI",sans-serif;padding-left:12px;${dark ? "background:#202020;color:#fff" : "background:#f3f3f3;color:#000"}`;
-    bar.innerHTML = `<span style="flex:1">MausBot</span>${["\u2013", "\u2610", "\u2715"].map((glyph) => `<span style="width:46px;text-align:center">${glyph}</span>`).join("")}`;
-    document.body.append(bar);
-    const below = document.createElement("style");
-    below.textContent = "html { padding-top: 31px !important; box-sizing: border-box !important; } #root { height: calc(100vh - 31px) !important; }";
-    document.head.append(below);
-  }
-
   const click = (selector: string) => new Promise<void>((resolve) => {
     const tick = () => { const target = document.querySelector<HTMLElement>(selector); if (target) { target.click(); resolve(); } else setTimeout(tick, 100); };
     tick();
@@ -235,7 +212,6 @@ if (params.has("railpage")) {
       .then(() => new Promise<void>((resolve) => setTimeout(resolve, 300)))
       .then(() => {
         if (settings === "general") return document.querySelector("[data-settings-block='appearance']")?.scrollIntoView({ block: "start" });
-        if (settings === "frame") return document.querySelector("[data-window-frame-switch]")?.scrollIntoView({ block: "center" });
         // The rail's switch closes the picture, with the sidebar's own rows above it.
         if (settings === "strip") return document.querySelector("[data-rail-switch]")?.scrollIntoView({ block: "end" });
         const shown = document.querySelector("[data-place-look], [data-place-picture]");

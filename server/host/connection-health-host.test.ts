@@ -15,7 +15,7 @@ let tokenServer: Server;
 const realHome = process.env.HOME;
 
 beforeAll(async () => {
-  root = mkdtempSync(join(tmpdir(), "omb-health-host-"));
+  root = mkdtempSync(join(tmpdir(), "aibot-health-host-"));
   process.env.HOME = join(root, "home");
   tokenServer = createServer((req, res) => {
     req.resume();

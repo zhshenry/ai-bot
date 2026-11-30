@@ -1,10 +1,8 @@
-import { notificationTrayPinned } from "@/lib/notification-preferences";
 import type { Action, AppState } from "./store";
 import { openOwnTeamChat, teamChats } from "./team-chats";
 import { teamThreadToOpen } from "./team-side";
-import { openFeedThread, roomFeedShows, type FeedRoom } from "@/lib/room-feed";
 
-interface NotificationThreadOwner extends Partial<FeedRoom> {
+interface NotificationThreadOwner {
   id: string;
   threadId: string;
   mainThreadId?: string;
@@ -25,7 +23,6 @@ export function visibleNotificationThread(
   if (threadId && state.forkPanel?.threadId === threadId) return threadId;
   if (state.activeView !== "chat") return null;
   const room = state.groups.find((candidate) => candidate.id === state.selectedId);
-  if (room && roomFeedShows(state.config, room)) return null;
   return state.bots.find((candidate) => candidate.id === state.selectedId)?.threadId ?? room?.threadId ?? null;
 }
 
@@ -126,30 +123,11 @@ export function openThread(
   const named = state.bots.find((candidate) => candidate.id === target.botId);
   if (group) {
     dispatch({ type: "select", id: group.id });
-    if (roomFeedShows(state.config, group)) dispatch(openFeedThread(group.id, target.threadId));
-    else if (group.threadId !== target.threadId) dispatch({ type: "switchGroupTask", groupId: group.id, threadId: target.threadId });
+    if (group.threadId !== target.threadId) dispatch({ type: "switchGroupTask", groupId: group.id, threadId: target.threadId });
   } else if (owner) openBotThread(dispatch, owner, target.threadId, threadsShown);
   else if (named) openBot(dispatch, named, threadsShown);
   dispatch({ type: "revealThread", threadId: target.threadId });
   if (group || owner) return true;
   dispatch({ type: "notice", notice: { kind: "thread-gone", botName: named?.name ?? null } });
   return false;
-}
-
-type NotificationTray = Pick<AppState, "notificationsOpen" | "notificationsPinned">;
-
-export function closeUnpinnedTray<T extends NotificationTray>(state: T): T {
-  return state.notificationsOpen && !state.notificationsPinned ? { ...state, notificationsOpen: false } : state;
-}
-
-/** Opening the chat already on screen is not leaving it. */
-export function closeTrayUnlessShown(state: AppState, id: string, threadId: string): AppState {
-  const chat = [...state.bots, ...state.groups].find((candidate) => candidate.id === id);
-  const shownThreadId = chat && "switchingTo" in chat ? chat.switchingTo ?? chat.threadId : chat?.threadId;
-  const shown = state.activeView === "chat" && id === state.selectedId && shownThreadId === threadId;
-  return shown ? state : closeUnpinnedTray(state);
-}
-
-export function withRememberedTrayPin<T extends NotificationTray>(state: T): T {
-  return notificationTrayPinned() ? { ...state, notificationsPinned: true } : state;
 }

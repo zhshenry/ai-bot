@@ -8,29 +8,25 @@ import type { UpdaterState } from "@/types/ogb";
 type Place = { local: boolean; name: string; origin?: string; color?: string; home?: boolean; role?: string; localPath?: string };
 const fixture = vi.hoisted(() => ({
   windowChrome: "win-caption" as "win-caption" | "win-caption" | "native",
-  windowFrame: undefined as boolean | undefined,
   rail: { available: true, hidden: false } as { available: boolean; hidden: boolean } | null,
   update: null as UpdaterState | null,
   dispatch: vi.fn(),
   config: {} as { team?: { name: string } },
   look: null as { color: string | null } | null,
   frameDrawn: vi.fn(),
-  notifications: [] as Array<{ read: boolean }>,
-  notificationsOpen: false,
 }));
 vi.mock("@/lib/chrome-rail", () => ({ useChromeRail: () => fixture.rail, setChromeRailHidden: () => {}, sayFrameDrawn: fixture.frameDrawn }));
 vi.mock("@/lib/updater", () => ({ useUpdaterState: () => fixture.update }));
 vi.mock("@/lib/place-look", () => ({ usePlaceLook: () => fixture.look }));
-vi.mock("@/state/store", () => ({ useStore: () => ({ state: { config: fixture.config, notifications: fixture.notifications, notificationsOpen: fixture.notificationsOpen }, dispatch: fixture.dispatch }) }));
+vi.mock("@/state/store", () => ({ useStore: () => ({ state: { config: fixture.config }, dispatch: fixture.dispatch }) }));
 vi.mock("./DesktopCapabilities", async (importOriginal) => ({
   ...await importOriginal<typeof import("./DesktopCapabilities")>(),
-  useDesktopCapabilities: () => ({ capabilities: { windowChrome: fixture.windowChrome, windowFrame: fixture.windowFrame }, ready: true }),
+  useDesktopCapabilities: () => ({ capabilities: { windowChrome: fixture.windowChrome }, ready: true }),
 }));
 
 import { setLocale } from "@/lib/i18n";
 
 import { tilesClearCorner } from "./SidebarTiles";
-import { NotificationRail } from "./NotificationsPanel";
 import { UpdateIndicator } from "./UpdateIndicator";
 import { WindowFrameBar } from "./WindowFrameBar";
 
@@ -43,15 +39,12 @@ beforeEach(() => {
   host = document.createElement("div");
   document.body.append(host);
   fixture.windowChrome = "win-caption";
-  fixture.windowFrame = undefined;
   fixture.rail = { available: true, hidden: false };
   fixture.update = null;
   fixture.config = {};
   fixture.look = null;
   fixture.dispatch.mockClear();
   fixture.frameDrawn.mockClear();
-  fixture.notifications = [];
-  fixture.notificationsOpen = false;
   place = { local: false, name: "My Cloud", origin: "https://cloud.example", color: "blue" };
   Object.assign(window, { ogb: { workspaces: { state: async () => place, onChanged: () => () => {}, menu: async () => {} } } });
 });
@@ -123,25 +116,7 @@ describe("the window frame's top bar", () => {
     expect([...bar()!.querySelectorAll("button")].some(button => button.getAttribute("aria-label") === "Settings")).toBe(false);
   });
 
-  it("holds the Notifications bell with the unread count, and it opens and closes the tray", async () => {
-    fixture.notifications = [{ read: false }, { read: true }, { read: false }];
-    await mount(createElement(WindowFrameBar, { notifications: true }));
-    const bell = () => bar()!.querySelector<HTMLButtonElement>("[data-notification-bell]")!;
-    expect(bell().getAttribute("aria-label")).toBe("Notifications, 2 unread");
-    expect(bell().textContent, "the unread count on the bell").toBe("2");
-    expect(bell().className.split(" ")).toEqual(expect.arrayContaining(["size-[22px]", "relative"]));
-    expect(bell().getAttribute("aria-pressed")).toBe("false");
-    const order = [...bar()!.querySelectorAll("button")].map((button) => button.hasAttribute("data-notification-bell") ? "bell" : button.getAttribute("aria-label"));
-    expect(order, "at the right end").toEqual(["Hide your computers", "bell"]);
-    await act(async () => bell().click());
-    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "toggleNotifications" });
-    fixture.notificationsOpen = true;
-    await act(async () => root!.render(createElement(WindowFrameBar, { notifications: true })));
-    expect(bell().getAttribute("aria-pressed"), "it stays in the bar while the tray is open, to close it").toBe("true");
-    expect(bell().className.split(" ")).toContain("text-accent");
-  });
-
-  it("has no bell where the tray is off (turned off, a remote client, the calendar)", async () => {
+  it("does not offer a notification-list bell", async () => {
     await mount(createElement(WindowFrameBar));
     expect(bar()!.querySelector("[data-notification-bell]")).toBeNull();
   });
@@ -202,21 +177,6 @@ describe("the window frame's top bar", () => {
       await act(async () => root!.unmount());
       root = null;
     }
-  });
-});
-
-describe("the bell on the window's edge, for windows without the top bar", () => {
-  it("is the same bell at the edge's size, with the unread count, and steps away while the tray is open", async () => {
-    fixture.notifications = [{ read: false }];
-    await mount(createElement(NotificationRail));
-    const bell = host.querySelector<HTMLButtonElement>("aside [data-notification-bell]")!;
-    expect(bell.getAttribute("aria-label")).toBe("Notifications, 1 unread");
-    expect(bell.className.split(" ")).toEqual(expect.arrayContaining(["size-8", "relative"]));
-    await act(async () => bell.click());
-    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "toggleNotifications" });
-    fixture.notificationsOpen = true;
-    await act(async () => root!.render(createElement(NotificationRail)));
-    expect(host.querySelector("aside")).toBeNull();
   });
 });
 

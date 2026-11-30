@@ -168,7 +168,7 @@ describe("Settings → Vault: logins", () => {
   });
 
   it("connects 1Password with a masked token it then forgets, lists its logins read-only, and disconnects", async () => {
-    const on = { connected: true, vaults: [{ id: "v1", title: "Shared with OMB", items: 1, bots: "all" }], items: 1 };
+    const on = { connected: true, vaults: [{ id: "v1", title: "Shared with AI Bot", items: 1, bots: "all" }], items: 1 };
     fixture.api
       .mockResolvedValueOnce({ logins: [], onePassword: OFF })
       .mockResolvedValueOnce({ onePassword: on })
@@ -185,7 +185,7 @@ describe("Settings → Vault: logins", () => {
     await act(async () => inDialog("Connect 1Password").click());
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
     expect(fixture.api).toHaveBeenNthCalledWith(2, "/api/logins/1password", { method: "POST", body: JSON.stringify({ token: "ops_fake-typed-token" }) });
-    expect(host.querySelector("[data-onepassword]")!.textContent).toContain("Connected to Shared with OMB · 1 logins, keys and secrets");
+    expect(host.querySelector("[data-onepassword]")!.textContent).toContain("Connected to Shared with AI Bot · 1 logins, keys and secrets");
     expect(host.innerHTML).not.toContain("ops_fake-typed-token");
     const row = host.querySelector('[data-login-row="example.com"]')!;
     expect(row.textContent).toContain("From 1Password · All bots");
@@ -198,7 +198,7 @@ describe("Settings → Vault: logins", () => {
   });
 
   it("keeps a 1Password vault to the bots chosen for it, on the same screen", async () => {
-    const vault = { id: "v1", title: "Shared with OMB", items: 2, bots: "all" };
+    const vault = { id: "v1", title: "Shared with AI Bot", items: 2, bots: "all" };
     const on = { connected: true, vaults: [vault], items: 2 };
     const narrowed = { ...on, vaults: [{ ...vault, bots: ["quill"] }] };
     fixture.api
@@ -206,9 +206,9 @@ describe("Settings → Vault: logins", () => {
       .mockResolvedValueOnce({ onePassword: narrowed })
       .mockResolvedValueOnce({ logins: [{ ...VAULT_LOGIN, bots: ["quill"] }], onePassword: narrowed });
     await render();
-    const row = () => host.querySelector('[data-vault="Shared with OMB"]')!;
+    const row = () => host.querySelector('[data-vault="Shared with AI Bot"]')!;
     expect(row().textContent).toContain("2 website logins · All bots");
-    await click("Change who can use Shared with OMB");
+    await click("Change who can use Shared with AI Bot");
     await act(async () => { [...row().querySelectorAll<HTMLInputElement>('input[type="radio"]')][1]!.click(); });
     await act(async () => { [...row().querySelectorAll<HTMLInputElement>('input[type="checkbox"]')][1]!.click(); });
     await click("Save changes");
@@ -219,7 +219,7 @@ describe("Settings → Vault: logins", () => {
   });
 
   it("keeps one 1Password item to its own bots ahead of its vault's, and hands it back to the vault's choice", async () => {
-    const on = { connected: true, vaults: [{ id: "v1", title: "Shared with OMB", items: 1, bots: "all" }], items: 1 };
+    const on = { connected: true, vaults: [{ id: "v1", title: "Shared with AI Bot", items: 1, bots: "all" }], items: 1 };
     const follows = { ...VAULT_LOGIN, onePassword: { item: "v1:i1", ownBots: false } };
     const own = { ...VAULT_LOGIN, bots: ["quill"], onePassword: { item: "v1:i1", ownBots: true } };
     fixture.api
@@ -392,13 +392,6 @@ describe("Settings → Vault: keys and secrets", () => {
     expect(host.querySelector("[data-env-form] [role=status]")!.textContent).toBe("Saved to the Vault: 2.");
   });
 
-  it("sends keys the app uses itself to API keys", async () => {
-    fixture.api.mockResolvedValueOnce(listed([]));
-    await render();
-    expect(host.querySelector("[data-vault-keys]")!.textContent).toContain("AI and app keys");
-    await act(async () => host.querySelector<HTMLButtonElement>("[data-vault-keys] button")!.click());
-    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "toggleAppSettings", open: true, section: "connections" });
-  });
 });
 
 describe("Settings → Vault with My Cloud", () => {

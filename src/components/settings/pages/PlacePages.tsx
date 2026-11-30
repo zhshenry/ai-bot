@@ -19,9 +19,10 @@ import { McpCallTimeoutSettings } from "../../McpCallTimeoutSettings";
 import { EveryBotRules } from "../../EveryBotRules";
 import { RoomTurnTimeoutSettings } from "../../RoomTurnTimeoutSettings";
 import { SavedStepsRow } from "../../SavedStepsRow";
-import { Card, SettingRow, SettingsDisclosureRow, SettingsGroup, SettingsRows } from "../../SettingsPrimitives";
+import { Card, SettingRow, SettingsGroup, SettingsRows } from "../../SettingsPrimitives";
 import type { KeySectionId } from "../../keys/key-catalog";
 import { DesktopKinds } from "../DesktopKinds";
+import { DeviceCallModeRow } from "../DeviceCallModeRow";
 import { SkillsSection } from "../../SkillsSection";
 import { ThreadConcurrencySettings } from "../../ThreadConcurrencySettings";
 import { PlaceStatusGroup } from "../PlaceStatusRows";
@@ -33,10 +34,9 @@ import { FeatureRow } from "./FeaturesPage";
 import { useSettingsShell } from "../settings-shell";
 import { AdvancedPagePart, AdvancedSection } from "../AdvancedSection";
 
-const GROUPED_NOTE = "omb-settings-grouped-note";
+const GROUPED_NOTE = "aibot-settings-grouped-note";
 const GROUPED_DAYS = 30;
 const AI_CAPABILITIES: readonly KeySectionId[] = ["servers"];
-const COMPUTER_CONNECTIONS: readonly KeySectionId[] = ["computers"];
 
 /** Shown for 30 days to a device that used Settings before it was grouped; never on a new install. */
 function useGroupedNote(): [boolean, () => void] {
@@ -47,7 +47,7 @@ function useGroupedNote(): [boolean, () => void] {
       if (raw === "dismissed") return;
       const first = raw ? Number(raw) : null;
       if (first === null) {
-        const before = ["omb-skin", "omb-advanced-mode", "omb-send-key"].some((key) => localStorage.getItem(key) !== null);
+        const before = ["aibot-skin", "aibot-advanced-mode", "aibot-send-key"].some((key) => localStorage.getItem(key) !== null);
         if (!before) { localStorage.setItem(GROUPED_NOTE, "dismissed"); return; }
         localStorage.setItem(GROUPED_NOTE, String(Date.now()));
         setShown(true);
@@ -88,10 +88,13 @@ export function AiPage() {
         <PiModelSettings />
       </div>
       <div data-settings-block="ai-capabilities" className="scroll-mt-4"><KeysPage bare only={AI_CAPABILITIES} /></div>
-      <AdvancedSection anchor="images" label={t("settings.ai.images")}><ImageGenerationSettings /></AdvancedSection>
-      <AdvancedSection anchor="speech-service" label={t("aiServices.speech")}><SpeechServiceSettings /></AdvancedSection>
-      <AdvancedSection anchor="realtime-service" label={t("aiServices.realtime")}><RealtimeServiceSettings /></AdvancedSection>
-      <AdvancedSection anchor="routing"><DecisionModelSettings /></AdvancedSection>
+      <AdvancedSection anchor="images" label={t("settings.ai.images")} description={t("imageGen.introShort")}><ImageGenerationSettings showHeading={false} showDescription={false} /></AdvancedSection>
+      <SettingsGroup label={t("aiServices.voiceCalls")} block="voice-calls">
+        <SettingsRows><DeviceCallModeRow /></SettingsRows>
+        <AdvancedSection anchor="speech-service" label={t("aiServices.speech")} description={t("aiServices.speechLine")}><SpeechServiceSettings showHeading={false} showDescription={false} /></AdvancedSection>
+        <AdvancedSection anchor="realtime-service" label={t("aiServices.realtime")} description={t("aiServices.realtimeLine")}><RealtimeServiceSettings showHeading={false} showDescription={false} /></AdvancedSection>
+      </SettingsGroup>
+      <AdvancedSection anchor="routing" label={t("aiServices.decisionsConfig")} description={t("aiServices.decisionsLine")}><DecisionModelSettings showDescription={false} /></AdvancedSection>
     </AdminOnly>
   </>;
 }
@@ -103,40 +106,31 @@ export function BotsPage() {
   return <>
     {paused && <AdvancedPagePart anchor="awake"><SettingsGroup block="awake"><SettingsRows><SettingRow title={t("settings.bots.awakeTitle")} subtitle={t("settings.bots.awakeLine")}><PausedBotsButton /></SettingRow></SettingsRows></SettingsGroup></AdvancedPagePart>}
     {config?.everyBotRules !== undefined && <AdvancedPagePart anchor="rules"><SettingsGroup label={t("settings.bots.sharedRules")} block="rules"><Card><EveryBotRules /></Card></SettingsGroup></AdvancedPagePart>}
-    {!(ctx.team && !ctx.admin) && <AdvancedSection anchor="limits" also={["parallel", "group-turns", "tool-time"]}><SettingsGroup label={t("settings.simple.more.limits")} block="limits">
+    {!(ctx.team && !ctx.admin) && <SettingsGroup label={t("settings.simple.more.limits")} block="limits">
       <SettingsRows selectWidth={160}>
         <div data-settings-block="group-turns" className="contents"><RoomTurnTimeoutSettings /></div>
         <div data-settings-block="tool-time" className="contents"><McpCallTimeoutSettings /></div>
         <ThreadConcurrencySettings />
       </SettingsRows>
-    </SettingsGroup></AdvancedSection>}
+    </SettingsGroup>}
     <SettingsGroup label={t("settings.features.skillBurger")} block="features"><SettingsRows><FeatureRow name="skillBurger" /></SettingsRows></SettingsGroup>
     {skillsLibraryEnabled(config) && <AdvancedPagePart anchor="skills"><div data-settings-block="skills"><SkillsSection /></div></AdvancedPagePart>}
-    <AdvancedSection anchor="early"><div data-settings-block="early"><ExperimentalFeaturesRow /></div></AdvancedSection>
+    <div data-settings-block="early"><ExperimentalFeaturesRow /></div>
   </>;
 }
 
 export function DesktopsPage() {
-  const { ctx, anchor, place } = useSettingsShell();
-  const [details, setDetails] = useState(anchor === "desktop-details");
+  const { ctx, anchor, place, go } = useSettingsShell();
   return <>
     <div data-settings-block="runtime-status"><PlaceStatusGroup /></div>
     <AdvancedPagePart anchor="browser"><SettingsGroup label={t("settings.desktops.browserSection")} block="browser">
       <SettingsRows><BuiltInBrowserRow /></SettingsRows>
-      <AdvancedSection anchor="browser-advanced" also={["new-browser"]}><SettingsRows><ServerSitesRow /><BrowserProxyRow /><div data-settings-block="new-browser" className="contents"><NewBrowserSettings /></div></SettingsRows></AdvancedSection>
+      <div data-settings-block="browser-advanced" className="contents"><SettingsRows><ServerSitesRow /><div data-settings-block="browser-proxy" className="contents"><BrowserProxyRow /></div><div data-settings-block="new-browser" className="flex min-w-0 flex-col"><NewBrowserSettings /></div></SettingsRows></div>
     </SettingsGroup></AdvancedPagePart>
     {place.kind === "server" && !ctx.here && <AdvancedSection anchor="address"><CustomDomainSettings /></AdvancedSection>}
     <AdvancedPagePart anchor="desktops"><AdminOnly><DesktopKinds /></AdminOnly></AdvancedPagePart>
-    <AdvancedPagePart anchor="computer-connections"><AdminOnly><SettingsGroup label={t("aiServices.computerConnections")} block="computer-connections"><KeysPage bare only={COMPUTER_CONNECTIONS} /></SettingsGroup></AdminOnly></AdvancedPagePart>
     <AdvancedPagePart anchor="browser"><BrowserProfilesRow /></AdvancedPagePart>
-    {((
-      <AdminOnly>
-        <SettingsDisclosureRow id="desktop-details" block="desktop-details" title={t("settings.desktops.detailsTitle")} subtitle={t("settings.desktops.detailsLine")}
-          open={details} onToggle={() => setDetails((open) => !open)}>
-          <div className="flex flex-col gap-6 px-4 py-4"><LocalComputerSection /></div>
-        </SettingsDisclosureRow>
-      </AdminOnly>
-    ))}
+    <AdminOnly><LocalComputerSection maintenance initialOpen={anchor === "desktop-details"} onSetupPrivate={() => go("desktops", "private-desktop")} /></AdminOnly>
     {ctx.savedSteps && <AdvancedSection anchor="automation"><SettingsGroup label={t("settings.desktops.automation")} block="automation"><SettingsRows><SavedStepsRow /></SettingsRows></SettingsGroup></AdvancedSection>}
   </>;
 }

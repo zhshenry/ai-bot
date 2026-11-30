@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-29",
+  "scope": "Remove working-location and signed-in-site navigation only from the Bot profile Computer tab; retain all three tabs and the existing screen preview.",
+  "checks": {
+    "frontendTypes": "passed",
+    "serverTypes": "passed",
+    "changedFilesLint": "passed",
+    "build": "passed",
+    "existingTests": {
+      "files": 3,
+      "passed": 28,
+      "failed": 0
+    },
+    "scopedUiAudit": {
+      "errors": 0,
+      "total": 0,
+      "unresolved": 0,
+      "violations": 0,
+      "warnings": 0
+    },
+    "isolatedElectron": "passed"
+  },
+  "unchanged": [
+    "sidebar/drawer architecture",
+    "computer selection backend and data",
+    "browser login APIs and data",
+    "screen-preview click handler"
+  ],
+  "limitations": [
+    "No real desktop capture or external login was performed; only temporary fixture data was used.",
+    "No commit, installer or release was made."
+  ],
+  "source": {
+    "src/components/bot-panel/ComputerTab.tsx": {
+      "before": "ab1d7bebbd751215e204ed05a861d60b4f5f41f53b27128ed21fdf9810567aab",
+      "after": "408b33da355365d83e4752a69d65e73e7d8346ff89ef489c7bd95094ab54a8e4"
+    },
+    "src/components/bot-panel/PanelShell.tsx": {
+      "before": "37f93eb8a7d6a21e0125d9c64c70cbe14787d811d8e9f98a062e8c3c636f7997",
+      "after": "9a23160f7e62f5847b56c84f69b12a59a5095917c9c4981fd9b2dd39ad31b6bf"
+    }
+  }
+}

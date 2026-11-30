@@ -68,11 +68,11 @@ describe("bot-first sidebar", () => {
   it.each([false, true])("uses the selected mode for bot and room tool previews (advanced: %s)", (advanced) => {
     fixture.advanced = advanced;
     fixture.showThreads = false;
-    const messages: Bot["messages"] = [{ id: "step", role: "bot", kind: "activity", at: 1, tool: { name: "mcp__omb__computer_batch", ok: true } }];
+    const messages: Bot["messages"] = [{ id: "step", role: "bot", kind: "activity", at: 1, tool: { name: "mcp__aibot__computer_batch", ok: true } }];
     const candidate = { ...bot, messages, tasks: [], projects: [] };
     const group: Group = { id: "room", threadId: "room-thread", name: "Team", memberIds: [bot.id], messages, defaultResponder: { kind: "mentions" }, bulletin: "", unread: false, createdAt: 1 };
-    const expected = advanced ? "mcp__omb__computer_batch" : "Use the screen";
-    const other = advanced ? "Use the screen" : "mcp__omb__computer_batch";
+    const expected = advanced ? "mcp__aibot__computer_batch" : "Use the screen";
+    const other = advanced ? "Use the screen" : "mcp__aibot__computer_batch";
     for (const markup of [
       renderToStaticMarkup(createElement(BotListItem, rowProps("comfortable", candidate))),
       renderToStaticMarkup(createElement(GroupListItem, { group, density: "comfortable", onMenu: vi.fn() })),
@@ -436,7 +436,7 @@ describe("bot-first sidebar", () => {
     expect(disabled).not.toContain("New thread");
     expect(disabled).not.toContain("New folder");
     expect(disabled).toContain("Delete all threads…");
-    expect(disabled).toContain("Edit Profile");
+    expect(disabled).not.toContain("Edit Profile");
     expect(disabled).toContain("Move to department");
   });
 
@@ -510,7 +510,7 @@ describe("bot-first sidebar", () => {
     expect(named("View threads")).toBeDefined();
   });
 
-  it("Edit profile opens the panel without naming a section", () => {
+  it("omits Edit profile from the bot menu locally and in the remote client", () => {
     fixture.advanced = true;
     let tree: ReactNode;
     // Called inside a render so its hooks run and the returned tree carries the items' handlers.
@@ -535,27 +535,21 @@ describe("bot-first sidebar", () => {
     const render = () => renderToStaticMarkup(createElement(Capture));
 
     render();
-    editProfile().props.onClick!({} as MouseEvent);
-    expect(fixture.dispatch.mock.calls).toEqual([
-      [{ type: "select", id: bot.id }],
-      [{ type: "toggleSettings", open: true }],
-    ]);
+    expect(editProfile()).toBeUndefined();
+    expect(fixture.dispatch).not.toHaveBeenCalled();
 
     fixture.dispatch.mockClear();
     fixture.state.settingsOpen = true;
     render();
-    editProfile().props.onClick!({} as MouseEvent);
-    expect(fixture.dispatch.mock.calls).toEqual([[{ type: "select", id: bot.id }]]);
+    expect(editProfile()).toBeUndefined();
+    expect(fixture.dispatch).not.toHaveBeenCalled();
 
     vi.stubGlobal("window", { innerWidth: 1024, innerHeight: 768, ogb: { remoteClient: { active: true } } });
     fixture.dispatch.mockClear();
     fixture.state.settingsOpen = false;
     render();
-    editProfile().props.onClick!({} as MouseEvent);
-    expect(fixture.dispatch.mock.calls).toEqual([
-      [{ type: "select", id: bot.id }],
-      [{ type: "toggleSettings", open: true }],
-    ]);
+    expect(editProfile()).toBeUndefined();
+    expect(fixture.dispatch).not.toHaveBeenCalled();
   });
 
   it.each(densities)("lists the bot with no thread tree in Simple mode, only a row for each thread that waits on the person or is going, keeping its dots, in %s density", (density) => {

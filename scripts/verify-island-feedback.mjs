@@ -4,8 +4,8 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { launchVerificationServer } from "./control-omb.ts";
-import { connectPage, launchDesktop, until } from "../tooling/desktop-verification.mjs";
+import { launchVerificationServer } from "./control-ai-bot.ts";
+import { connectPage, launchDesktop, until } from "./release/desktop-verification.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url)), require = createRequire(import.meta.url);
 const en = JSON.parse(readFileSync(join(root, "src/locales/en.json"), "utf8"));
@@ -35,7 +35,7 @@ const input = async (page, selector, value) => {
   await page.send("Input.insertText", { text: value });
 };
 try {
-  fixture = await launchVerificationServer(process.env, undefined, undefined, undefined, undefined, { scripted: true }, ["pi"], undefined, join(root, "dist"));
+  fixture = await launchVerificationServer(process.env, undefined, undefined, undefined, undefined, { scripted: true }, ["pi"], undefined, join(root, ".aibot-scratch/build/ui"));
   const api = async (path, method = "GET", body) => {
     const response = await fetch(fixture.info.url + path, { method, headers: { origin: fixture.info.url, "content-type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) });
     assert.ok(response.ok, `Fixture ${method} ${path}: ${response.status}`); return response.json();
@@ -45,8 +45,8 @@ try {
   await api("/api/config", "PUT", { language: "zh" });
   writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [bot.id]: { turns: [{ reply: "Island conversation fixture completed." }] } }));
   desktop = await launchDesktop({ executable: require("electron"), args: [root], profile, log: join(evidence, "island-ui.log"), env: {
-    AI_BOT_TEST_USER_DATA_DIR: profile, AI_BOT_DESKTOP_SERVER: "0", ELECTRON_START_URL: fixture.info.url, OMB_PORT: new URL(fixture.info.url).port,
-    OMB_DATA_DIR: fixture.info.dataDir, HOME: home, USERPROFILE: home,
+    AI_BOT_TEST_USER_DATA_DIR: profile, AI_BOT_DESKTOP_SERVER: "0", ELECTRON_START_URL: fixture.info.url, AI_BOT_PORT: new URL(fixture.info.url).port,
+    AI_BOT_DATA_DIR: fixture.info.dataDir, HOME: home, USERPROFILE: home,
   } });
   main = await connectPage(desktop.port, url => url === fixture.info.url + "/");
   await until(() => main.evaluate("Boolean(document.querySelector('[data-island-toggle]'))"), 60_000, "workspace island toggle");
@@ -208,7 +208,7 @@ try {
   await shelf.capture(join(evidence, "island-side-shelf.png"));
   assert.equal(await shelf.evaluate("document.documentElement.scrollWidth <= innerWidth"), true);
   report.checks.push("side dock preserves controls without horizontal overflow");
-  await shelf.evaluate("localStorage.setItem('omb-skin','midnight')");
+  await shelf.evaluate("localStorage.setItem('aibot-skin','midnight')");
   await shelf.send("Page.reload");
   await until(() => shelf.evaluate("Boolean(document.querySelector('.island-shelf'))"));
   await shelf.capture(join(evidence, "island-side-dark.png"));
@@ -217,7 +217,7 @@ try {
   report.checks.push("dark skin and reduced-motion layout");
   await main.evaluate("document.querySelector('[data-settings-dialog] button[aria-label=' + " + JSON.stringify(JSON.stringify(zh["common.close"])) + " + ']').click()");
   await click(shelf, zh["island.settings"]);
-  await until(() => main.evaluate("document.querySelector('[data-settings-block=island]')?.textContent.includes(" + JSON.stringify(zh["island.edgeGap"]) + ")"), 12_000, "gear loads island preferences");
+  await until(() => main.evaluate("document.querySelector('[data-settings-block=island]')?.textContent.includes(" + JSON.stringify(zh["island.hover"]) + ")"), 12_000, "gear loads island preferences");
   report.checks.push("gear opens island display, hover, motion and fullscreen preferences");
   await shelf.send("Emulation.setEmulatedMedia", { features: [] });
   await shelf.evaluate("window.ogb.island.patch({pinned:false,hoverPreview:false})");

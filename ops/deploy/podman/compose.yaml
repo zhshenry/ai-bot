@@ -1,0 +1,56 @@
+name: ${COMPOSE_PROJECT_NAME:-ai-bot-podman}
+services:
+  aibot:
+    build:
+      context: ../../..
+      dockerfile: ops/deploy/podman/Containerfile
+      args:
+        ENGINES: ${ENGINES:-}
+    image: localhost/ai-bot-podman:${AI_BOT_IMAGE_TAG:-local}
+    # Collects exited browser processes; Chrome's shared memory as on the
+    # desktop containers (docs/browser-packaging.md, "Process hygiene").
+    init: true
+    shm_size: 512m
+    userns_mode: keep-id:uid=1001,gid=1001
+    user: "1001:1001"
+    restart: unless-stopped
+    # On Windows this is the Linux Podman machine. The app must reach the
+    # dynamically allocated, loopback-only desktop ports on that same host.
+    network_mode: host
+    volumes:
+      - ${AI_BOT_DATA_ROOT:?Run setup.sh first}:${AI_BOT_DATA_ROOT}
+      - ${PODMAN_SOCKET:?Run setup.sh first}:/run/aibot-podman.sock
+    environment:
+      HOME: ${AI_BOT_DATA_ROOT}
+      AI_BOT_DATA_DIR: ${AI_BOT_DATA_ROOT}/.aibot
+      AI_BOT_STATIC_DIR: /app/dist
+      CONTAINER_HOST: unix:///run/aibot-podman.sock
+      AI_BOT_PORT: ${AI_BOT_PORT:-8799}
+      AI_BOT_WEBHOOK_PORT: ${AI_BOT_WEBHOOK_PORT:-8800}
+      AI_BOT_PUBLIC_URL: ${AI_BOT_PUBLIC_URL:-http://localhost:8080}
+      AI_BOT_WEBHOOK_PUBLIC_URL: ${AI_BOT_PUBLIC_URL:-http://localhost:8080}
+    healthcheck:
+      test: [CMD-SHELL, 'curl -fsS http://127.0.0.1:$$AI_BOT_PORT/api/health | grep -q ai-bot']
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+  caddy:
+    image: docker.io/library/caddy:2.11.4
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      aibot:
+        condition: service_healthy
+    environment:
+      AI_BOT_HTTP_PORT: ${AI_BOT_HTTP_PORT:-8080}
+      AI_BOT_PORT: ${AI_BOT_PORT:-8799}
+      AI_BOT_WEBHOOK_PORT: ${AI_BOT_WEBHOOK_PORT:-8800}
+      AI_BOT_HTTPS_HOST: ${AI_BOT_HTTPS_HOST:-https-disabled.invalid}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+volumes:
+  caddy_data:
+  caddy_config:

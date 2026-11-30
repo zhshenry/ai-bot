@@ -7,8 +7,8 @@ import { FeedbackService } from "./feedback-service.mjs";
 import { FeedbackWelink } from "./feedback-welink.mjs";
 import { feedbackChannel } from "./feedback-ipc.mjs";
 import { redactFeedback, feedbackSummary } from "../shared/feedback.mjs";
-import { createReceiver } from "../tooling/feedback-receiver/server.mjs";
-import { freePort } from "../tooling/desktop-verification.mjs";
+import { createReceiver } from "../scripts/feedback-receiver/server.mjs";
+import { freePort } from "../scripts/release/desktop-verification.mjs";
 
 const fixture = t => { const directory = mkdtempSync(join(tmpdir(), "ai-bot-feedback-")); t.after(() => rmSync(directory, { recursive: true, force: true })); return directory; };
 test("preview is AI Bot scoped, redacts credentials and includes only bounded allowlisted diagnostics", t => {

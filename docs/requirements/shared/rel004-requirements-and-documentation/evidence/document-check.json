@@ -1,0 +1,1432 @@
+{
+  "date": "2026-11-29",
+  "passed": true,
+  "summary": {
+    "movedFiles": 86,
+    "exactBytes": 57,
+    "binaryAndHtmlFiles": 10,
+    "checkedMarkdownFiles": 111,
+    "checkedLinks": 601,
+    "newBrokenLinks": 0,
+    "newBrokenAnchors": 0,
+    "existingMissingLinksInBaseline": 139,
+    "existingMissingLinksInCheckedFiles": 16,
+    "requirementCount": 4,
+    "sharedPreviews": 9
+  },
+  "broken": [],
+  "anchorErrors": [],
+  "existingMissingLinks": [
+    {
+      "file": "docs/cloud-pro.md",
+      "target": "cloudflare/composio-broker/README.md"
+    },
+    {
+      "file": "docs/LICENSING.md",
+      "target": "enterprise/LICENSE"
+    },
+    {
+      "file": "docs/LICENSING.md",
+      "target": "enterprise/FEATURES"
+    },
+    {
+      "file": "docs/phone-relay-server.md",
+      "target": "companion/src/e2e/README.md"
+    },
+    {
+      "file": "docs/plans/2026-08-18-001-fix-permission-broker-ask-id-collision-plan.md",
+      "target": "docs/plans/server/drivers/claude.ts"
+    },
+    {
+      "file": "docs/plans/2026-08-18-001-fix-permission-broker-ask-id-collision-plan.md",
+      "target": "docs/plans/server/drivers/claude.ts"
+    },
+    {
+      "file": "docs/plans/2026-08-18-001-fix-permission-broker-ask-id-collision-plan.md",
+      "target": "docs/plans/server/permission-proxy.ts"
+    },
+    {
+      "file": "docs/plans/2026-08-18-001-fix-permission-broker-ask-id-collision-plan.md",
+      "target": "docs/plans/server/drivers/claude.ts"
+    },
+    {
+      "file": "docs/plans/2026-08-18-001-fix-permission-broker-ask-id-collision-plan.md",
+      "target": "docs/plans/server/contracts.ts"
+    },
+    {
+      "file": "docs/plans/2026-08-18-001-fix-permission-broker-ask-id-collision-plan.md",
+      "target": "docs/plans/server/drivers/claude.ts"
+    },
+    {
+      "file": "docs/plans/2026-08-18-001-fix-permission-broker-ask-id-collision-plan.md",
+      "target": "docs/plans/server/drivers/claude.ts"
+    },
+    {
+      "file": "docs/plans/2026-08-18-001-fix-permission-broker-ask-id-collision-plan.md",
+      "target": "docs/plans/server/drivers/claude.test.ts"
+    },
+    {
+      "file": "docs/plans/2026-08-18-001-fix-permission-broker-ask-id-collision-plan.md",
+      "target": "docs/plans/server/drivers/claude.test.ts"
+    },
+    {
+      "file": "docs/superpowers/plans/2026-10-27-saved-steps.md",
+      "target": "docs/superpowers/plans/superpowers/specs/2026-10-27-saved-steps-design.md"
+    },
+    {
+      "file": "docs/superpowers/plans/2026-10-27-saved-steps.md",
+      "target": "docs/superpowers/plans/saved-steps.md"
+    },
+    {
+      "file": "docs/superpowers/plans/2026-10-27-saved-steps.md",
+      "target": "docs/superpowers/plans/take-control.md"
+    },
+    {
+      "file": "docs/superpowers/plans/2026-10-27-talk-shortcut.md",
+      "target": "docs/superpowers/plans/url"
+    },
+    {
+      "file": "docs/superpowers/plans/2026-10-27-waits.md",
+      "target": "docs/superpowers/plans/waits.md"
+    },
+    {
+      "file": "docs/verification/automation-reports.md",
+      "target": "docs/verification/evidence/automation-reports/report-in-chat.png"
+    },
+    {
+      "file": "docs/verification/automation-reports.md",
+      "target": "docs/verification/evidence/automation-reports/question-in-chat.png"
+    },
+    {
+      "file": "docs/verification/automation-reports.md",
+      "target": "docs/verification/evidence/automation-reports/after-five-runs.png"
+    },
+    {
+      "file": "docs/verification/automation-reports.md",
+      "target": "docs/verification/evidence/automation-reports/see-run.png"
+    },
+    {
+      "file": "docs/verification/bot-continuity.md",
+      "target": "docs/verification/evidence/model-picker-signed-out/signed-out.png"
+    },
+    {
+      "file": "docs/verification/bot-continuity.md",
+      "target": "docs/verification/evidence/model-picker-signed-out/looking-for-local-models.png"
+    },
+    {
+      "file": "docs/verification/bot-continuity.md",
+      "target": "docs/verification/evidence/model-picker-signed-out/missing-cli.png"
+    },
+    {
+      "file": "docs/verification/chat-polish.md",
+      "target": "docs/verification/evidence/chat-polish/settings-desktop.png"
+    },
+    {
+      "file": "docs/verification/chat-polish.md",
+      "target": "docs/verification/evidence/chat-polish/settings-narrow.png"
+    },
+    {
+      "file": "docs/verification/chat-polish.md",
+      "target": "docs/verification/evidence/chat-polish/chat-details.png"
+    },
+    {
+      "file": "docs/verification/chat-ui.md",
+      "target": "docs/verification/evidence/chat-ui/chat-ui.png"
+    },
+    {
+      "file": "docs/verification/claude-account.md",
+      "target": "docs/verification/evidence/claude-account/confirmation.png"
+    },
+    {
+      "file": "docs/verification/cloud-rail.md",
+      "target": "docs/verification/evidence/sidebar-look-everyone/after-card-simple-daylight.png"
+    },
+    {
+      "file": "docs/verification/cloud-rail.md",
+      "target": "docs/verification/evidence/rail-collapse/after-button-spot-daylight.png"
+    },
+    {
+      "file": "docs/verification/codex-account.md",
+      "target": "docs/verification/evidence/codex-account/retry.png"
+    },
+    {
+      "file": "docs/verification/codex-account.md",
+      "target": "docs/verification/evidence/codex-account/signed-out.png"
+    },
+    {
+      "file": "docs/verification/custom-acp-models.md",
+      "target": "docs/verification/evidence/custom-acp-models/before.png"
+    },
+    {
+      "file": "docs/verification/custom-acp-models.md",
+      "target": "docs/verification/evidence/custom-acp-models/model-picker.png"
+    },
+    {
+      "file": "docs/verification/custom-acp-models.md",
+      "target": "docs/verification/evidence/custom-acp-models/flash-thinking.png"
+    },
+    {
+      "file": "docs/verification/dictation.md",
+      "target": "docs/screenshots/dictation/before.png"
+    },
+    {
+      "file": "docs/verification/dictation.md",
+      "target": "docs/screenshots/dictation/after.png"
+    },
+    {
+      "file": "docs/verification/github-updates-20261129.md",
+      "target": "scripts/release/prepare-portable.ps1"
+    },
+    {
+      "file": "docs/verification/interval-restrictions.md",
+      "target": "docs/verification/evidence/interval-restrictions/before.png"
+    },
+    {
+      "file": "docs/verification/interval-restrictions.md",
+      "target": "docs/verification/evidence/interval-restrictions/after.png"
+    },
+    {
+      "file": "docs/verification/japanese-desktop.md",
+      "target": "docs/verification/evidence/japanese-desktop/before.png"
+    },
+    {
+      "file": "docs/verification/japanese-desktop.md",
+      "target": "docs/verification/evidence/japanese-desktop/after.png"
+    },
+    {
+      "file": "docs/verification/japanese-desktop.md",
+      "target": "docs/verification/evidence/japanese-desktop/recreated.png"
+    },
+    {
+      "file": "docs/verification/local-vm-resume.md",
+      "target": "docs/verification/evidence/local-vm-resume/before.png"
+    },
+    {
+      "file": "docs/verification/local-vm-resume.md",
+      "target": "docs/verification/evidence/local-vm-resume/stopped.png"
+    },
+    {
+      "file": "docs/verification/local-vm-resume.md",
+      "target": "docs/verification/evidence/local-vm-resume/starting.png"
+    },
+    {
+      "file": "docs/verification/local-vm-resume.md",
+      "target": "docs/verification/evidence/local-vm-resume/ready.png"
+    },
+    {
+      "file": "docs/verification/local-vm-resume.md",
+      "target": "docs/verification/evidence/local-vm-resume/resume.mp4"
+    },
+    {
+      "file": "docs/verification/mausbot.md",
+      "target": "docs/verification/evidence/mausbot/welcome-light.png"
+    },
+    {
+      "file": "docs/verification/mausbot.md",
+      "target": "docs/verification/evidence/mausbot/welcome-dark.png"
+    },
+    {
+      "file": "docs/verification/mausbot.md",
+      "target": "docs/verification/evidence/mausbot/welcome-customize-light.png"
+    },
+    {
+      "file": "docs/verification/mausbot.md",
+      "target": "docs/verification/evidence/mausbot/welcome-upload-light.png"
+    },
+    {
+      "file": "docs/verification/mausbot.md",
+      "target": "docs/verification/evidence/mausbot/fly-in.gif"
+    },
+    {
+      "file": "docs/verification/mausbot.md",
+      "target": "docs/verification/evidence/mausbot/fly-in-slow.gif"
+    },
+    {
+      "file": "docs/verification/mausbot.md",
+      "target": "docs/verification/evidence/mausbot/fly-in-compact-rail-reduced.png"
+    },
+    {
+      "file": "docs/verification/mausbot.md",
+      "target": "docs/verification/evidence/mausbot/added-light.png"
+    },
+    {
+      "file": "docs/verification/mausbot.md",
+      "target": "docs/verification/evidence/mausbot/menu-light.png"
+    },
+    {
+      "file": "docs/verification/mausbot.md",
+      "target": "docs/verification/evidence/mausbot/settings-off.png"
+    },
+    {
+      "file": "docs/verification/mausbot.md",
+      "target": "docs/verification/evidence/mausbot/chrome-picture-daylight.png"
+    },
+    {
+      "file": "docs/verification/mausbot.md",
+      "target": "docs/verification/evidence/mausbot/chrome-picture-midnight.png"
+    },
+    {
+      "file": "docs/verification/mentions.md",
+      "target": "docs/verification/evidence/mentions/rtl-before.png"
+    },
+    {
+      "file": "docs/verification/mentions.md",
+      "target": "docs/verification/evidence/mentions/rtl-after.png"
+    },
+    {
+      "file": "docs/verification/mentions.md",
+      "target": "docs/verification/evidence/mentions/rtl-sent-light.png"
+    },
+    {
+      "file": "docs/verification/mentions.md",
+      "target": "docs/verification/evidence/mentions/rtl-dom.json"
+    },
+    {
+      "file": "docs/verification/mentions.md",
+      "target": "docs/verification/evidence/mentions/rtl-wait.json"
+    },
+    {
+      "file": "docs/verification/mentions.md",
+      "target": "docs/verification/evidence/mentions/rtl-messages.json"
+    },
+    {
+      "file": "docs/verification/mentions.md",
+      "target": "docs/verification/evidence/mentions/multi-bot-dark.png"
+    },
+    {
+      "file": "docs/verification/mentions.md",
+      "target": "docs/verification/evidence/mentions/multi-bot-light.png"
+    },
+    {
+      "file": "docs/verification/mentions.md",
+      "target": "docs/verification/evidence/mentions/multi-bot-dom.json"
+    },
+    {
+      "file": "docs/verification/mentions.md",
+      "target": "docs/verification/evidence/mentions/multi-bot-wait.json"
+    },
+    {
+      "file": "docs/verification/mentions.md",
+      "target": "docs/verification/evidence/mentions/multi-bot-messages.json"
+    },
+    {
+      "file": "docs/verification/mentions.md",
+      "target": "docs/verification/evidence/mentions/bot-reply-wait.json"
+    },
+    {
+      "file": "docs/verification/mentions.md",
+      "target": "docs/verification/evidence/mentions/bot-reply-messages.json"
+    },
+    {
+      "file": "docs/verification/mentions.md",
+      "target": "docs/verification/evidence/mentions/bot-reply-dom.json"
+    },
+    {
+      "file": "docs/verification/mentions.md",
+      "target": "docs/verification/evidence/mentions/bot-reply-dark.png"
+    },
+    {
+      "file": "docs/verification/mentions.md",
+      "target": "docs/verification/evidence/mentions/bot-reply-light.png"
+    },
+    {
+      "file": "docs/verification/mentions.md",
+      "target": "docs/verification/evidence/mentions/before-dark.png"
+    },
+    {
+      "file": "docs/verification/mentions.md",
+      "target": "docs/verification/evidence/mentions/after-dark.png"
+    },
+    {
+      "file": "docs/verification/mentions.md",
+      "target": "docs/verification/evidence/mentions/before-light.png"
+    },
+    {
+      "file": "docs/verification/mentions.md",
+      "target": "docs/verification/evidence/mentions/after-light.png"
+    },
+    {
+      "file": "docs/verification/opencode-variants.md",
+      "target": "docs/verification/evidence/opencode-variants/conversation-before.png"
+    },
+    {
+      "file": "docs/verification/opencode-variants.md",
+      "target": "docs/verification/evidence/opencode-variants/conversation-after.png"
+    },
+    {
+      "file": "docs/verification/opencode-variants.md",
+      "target": "docs/verification/evidence/opencode-variants/profile-before.png"
+    },
+    {
+      "file": "docs/verification/opencode-variants.md",
+      "target": "docs/verification/evidence/opencode-variants/profile-after.png"
+    },
+    {
+      "file": "docs/verification/reactions.md",
+      "target": "docs/verification/evidence/reactions/open.png"
+    },
+    {
+      "file": "docs/verification/reactions.md",
+      "target": "docs/verification/evidence/reactions/answered.png"
+    },
+    {
+      "file": "docs/verification/room-pages.md",
+      "target": "docs/verification/evidence/room-pages/shown.png"
+    },
+    {
+      "file": "docs/verification/room-pages.md",
+      "target": "docs/verification/evidence/room-pages/clicked-send.png"
+    },
+    {
+      "file": "docs/verification/room-pages.md",
+      "target": "docs/verification/evidence/room-pages/clicked-app.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/before-look-share-dialog.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/share-dialog-admin.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/before-look-share-dialog-dark.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/share-dialog-advanced-dark.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/before-look-member-view.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/member-view-bob-share.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/before-look-overview.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/overview-admin.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/before-look-overview-dark.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/overview-admin-advanced-dark.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/share-dialog-admin-dark.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/share-dialog-level-menu.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/share-dialog-level-menu-dark.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/share-dialog-more-menu.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/share-dialog-make-owner.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/share-dialog-made-owner.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/share-dialog-add-person.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/share-dialog-undo-toast.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/overview-share-everyone.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/share-dialog-many-people.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/share-dialog-390.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/share-dialog-level-menu-390.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/share-dialog-many-people-390.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/overview-by-person.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/overview-by-person-dark.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/overview-person-bots.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/overview-person-bots-dark.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/overview-many-bots.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/overview-search-many-people.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/overview-admin-390.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/overview-by-person-390.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/overview-person-bots-390.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/overview-many-bots-390.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/member-view-bob-share.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/member-view-bob-share-dark.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/member-view-bob-share-390.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/member-view-bob.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/member-chat-cara.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/member-edit-dan-share.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/member-none-eve.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/ask-bob.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/ask-bob-asked.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/ask-card-ada-inbox.png"
+    },
+    {
+      "file": "docs/verification/team-bot-access.md",
+      "target": "docs/verification/evidence/team-bot-access/ask-allowed-bob.png"
+    },
+    {
+      "file": "docs/verification/widgets.md",
+      "target": "docs/verification/evidence/widgets/list-midnight.png"
+    },
+    {
+      "file": "docs/verification/widgets.md",
+      "target": "docs/verification/evidence/widgets/settled-details-meadow.png"
+    },
+    {
+      "file": "scripts/feedback-receiver/README.md",
+      "target": "docs/requirements/shared/rel055-private-feedback-receiver/proposal.md"
+    },
+    {
+      "file": "scripts/feedback-receiver/README.md",
+      "target": "docs/requirements/shared/rel055-private-feedback-receiver/grokbot-feedback-rules.md"
+    }
+  ],
+  "preserved": [
+    {
+      "from": "docs/design/issue-1635-design.md",
+      "to": "docs/archive/upstream/requirements/issue-1635/spec.md",
+      "sha256Before": "1784caaf34181ee992f0c473165defb7b1b3c7ec1aaff9fae59a137830d2a120",
+      "sha256After": "3ea73c073b4503430a616208314fd3cd4350f8fb37176ce2f6a46a1c8c8f8c47",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/design/issue-1641-design.md",
+      "to": "docs/archive/upstream/requirements/issue-1641/spec.md",
+      "sha256Before": "4193ff621b1be2137299fb9c57d9fa4b0fe13b4d95b25f0c1a533fe96f9efabc",
+      "sha256After": "4193ff621b1be2137299fb9c57d9fa4b0fe13b4d95b25f0c1a533fe96f9efabc",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/design/issue-1688-design.md",
+      "to": "docs/archive/upstream/requirements/issue-1688/spec.md",
+      "sha256Before": "92c8aec6f1abb92a929dcd932ba3285cccb678e3311213bbdcd2e035513ecbaa",
+      "sha256After": "92c8aec6f1abb92a929dcd932ba3285cccb678e3311213bbdcd2e035513ecbaa",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/design/issue-1706-design.md",
+      "to": "docs/archive/upstream/requirements/issue-1706/spec.md",
+      "sha256Before": "b236aff874f1fadd2942614897e305830365e4e74cf12a6b7a7aab65a3ef6f96",
+      "sha256After": "b236aff874f1fadd2942614897e305830365e4e74cf12a6b7a7aab65a3ef6f96",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/design/self-hosted-design.md",
+      "to": "docs/archive/upstream/design/self-hosted-design.md",
+      "sha256Before": "8f4b431e85b3aba266220747863e7a43c71a6ad0a29c921acbce52e6a928c2ea",
+      "sha256After": "03a570a3197cd83338ab113d83e7010d963cb9c898b0e8da5a925217aea0824f",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/plans/2026-08-18-001-fix-claude-turn-teardown-zombie-cards-plan.md",
+      "to": "docs/archive/upstream/plans/2026-08-18-001-fix-claude-turn-teardown-zombie-cards-plan.md",
+      "sha256Before": "de9f2ae2d92f95103000e8d982a332ce2b0c6ac0a2d7ec499ebc31b3ad912929",
+      "sha256After": "de9f2ae2d92f95103000e8d982a332ce2b0c6ac0a2d7ec499ebc31b3ad912929",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/plans/2026-08-18-001-fix-permission-broker-ask-id-collision-plan.md",
+      "to": "docs/archive/upstream/plans/2026-08-18-001-fix-permission-broker-ask-id-collision-plan.md",
+      "sha256Before": "595e44054b9a66028f12d70c2d50a826af075812bdfdec9552ac20216d12e81a",
+      "sha256After": "595e44054b9a66028f12d70c2d50a826af075812bdfdec9552ac20216d12e81a",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/plans/2026-08-18-002-fix-windows-pipe-name-collision-in-collision-tests-plan.md",
+      "to": "docs/archive/upstream/plans/2026-08-18-002-fix-windows-pipe-name-collision-in-collision-tests-plan.md",
+      "sha256Before": "125b0acaf31930ae9f96c623b31355db68a070d758c7bb9f5709a1f8ff9ba029",
+      "sha256After": "125b0acaf31930ae9f96c623b31355db68a070d758c7bb9f5709a1f8ff9ba029",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/plans/2026-09-02-bot-concurrency.md",
+      "to": "docs/archive/upstream/plans/2026-09-02-bot-concurrency.md",
+      "sha256Before": "1a31d1bdef8969882d0358fc0e2defea9e4542e3ef8809efd1a17698e8a9acd1",
+      "sha256After": "1a31d1bdef8969882d0358fc0e2defea9e4542e3ef8809efd1a17698e8a9acd1",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/plans/2026-09-02-goal-mode-v2.md",
+      "to": "docs/archive/upstream/plans/2026-09-02-goal-mode-v2.md",
+      "sha256Before": "ea5f3634d65df2a2d681c81ea3f5afdc4deaaed0585792a3cab2cf2e4b9582e8",
+      "sha256After": "ea5f3634d65df2a2d681c81ea3f5afdc4deaaed0585792a3cab2cf2e4b9582e8",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/plans/2026-09-09-independent-threads.md",
+      "to": "docs/archive/upstream/plans/2026-09-09-independent-threads.md",
+      "sha256Before": "416c794438c0ac74b6bdb8d51ce817e4a067de4d620e1c8a3d0c15f437e735ef",
+      "sha256After": "bbada4ab5711b7e5a821e32aa2060419a71cba3b09fcbfb3511cbcbd0b38d2d4",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/plans/2026-09-09-onboarding.md",
+      "to": "docs/archive/upstream/plans/2026-09-09-onboarding.md",
+      "sha256Before": "01e9d1241530285b2c0a7eda3d44c2d9d84d74b28814efd6b754169189a66833",
+      "sha256After": "01e9d1241530285b2c0a7eda3d44c2d9d84d74b28814efd6b754169189a66833",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/plans/2026-09-09-thread-aware-bots.md",
+      "to": "docs/archive/upstream/plans/2026-09-09-thread-aware-bots.md",
+      "sha256Before": "4dd73fd8db7d99e279cddaca7eb1b708085f066ef811458736010d6ecbf14d9b",
+      "sha256After": "553734e600790fbc618aa2c9f6ffe7cc63436aebf920f9451c7277f0a5174a3d",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/plans/2026-09-14-phase-0-foundation.md",
+      "to": "docs/archive/upstream/plans/2026-09-14-phase-0-foundation.md",
+      "sha256Before": "1f3c788b8b1e783a4f339fda0c7cc85db73e6d0e8cd55144693f471b1f55840f",
+      "sha256After": "3e9054eca9a23df06a094134c6f652959ec67ba90739a9ca5981c4d0131e6cc1",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/plans/2026-09-25-memory-layer.md",
+      "to": "docs/archive/upstream/plans/2026-09-25-memory-layer.md",
+      "sha256Before": "5b93204b5ff8de036686293abb74f31c0b206d54e26ddb888ad823766557e7e8",
+      "sha256After": "5b93204b5ff8de036686293abb74f31c0b206d54e26ddb888ad823766557e7e8",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/plans/agent-harness-upgrades-v2.md",
+      "to": "docs/archive/upstream/plans/agent-harness-upgrades-v2.md",
+      "sha256Before": "1a23159d7be6dc13e193c8b4afc63a2603abe148e0bda6393903d17b526c4c77",
+      "sha256After": "d3022948d6956026a82f5d23db7b70981008354bb6175f0a49a893a4dffba3f9",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/plans/agent-harness-upgrades.md",
+      "to": "docs/archive/upstream/plans/agent-harness-upgrades.md",
+      "sha256Before": "45c5560a2d69be2121f87600c42acc862b62ecc54d93e611a4ae23248917609d",
+      "sha256After": "45c5560a2d69be2121f87600c42acc862b62ecc54d93e611a4ae23248917609d",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/plans/browser-engine.md",
+      "to": "docs/archive/upstream/plans/browser-engine.md",
+      "sha256Before": "0231adead59d7a3b6dfcac640bc137b62057f30d4ae717bdcc72cf2cc9cfd6c6",
+      "sha256After": "903eae38f536bcc60790c5ec0dff1c1ea64cd5155539e7255a4b14d2307d385f",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/plans/local-environments.md",
+      "to": "docs/archive/upstream/plans/local-environments.md",
+      "sha256Before": "a8bde8c0244af6e1e1c73a0643c70589001da793cbb46074cc4390f589d3b2f2",
+      "sha256After": "d94c1aea11e28199e5b0160263858a8631cb90dfa9273b6ddbef67e21fd9c03b",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/plans/opencode-go-integration.md",
+      "to": "docs/archive/upstream/plans/opencode-go-integration.md",
+      "sha256Before": "5c25688c658b51b96abcb712eed6fb83b99f41893e71c4c1d66603edd6c1e7f9",
+      "sha256After": "5c25688c658b51b96abcb712eed6fb83b99f41893e71c4c1d66603edd6c1e7f9",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/plans/remote-workspace.md",
+      "to": "docs/archive/upstream/plans/remote-workspace.md",
+      "sha256Before": "957b3f0bf1c5b9d5bf1abb9a941d4c3c29c3e8377cddb16ffc7861351e4e6b41",
+      "sha256After": "957b3f0bf1c5b9d5bf1abb9a941d4c3c29c3e8377cddb16ffc7861351e4e6b41",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/requirements/island-feedback-release-20261128.md",
+      "to": "docs/archive/migrations/2026-11-28-onosan-capabilities.md",
+      "sha256Before": "f5cce6ff99b53fdc8cb2b1540df74509760da01548d6622e479cfbcf218cfe37",
+      "sha256After": "f5cce6ff99b53fdc8cb2b1540df74509760da01548d6622e479cfbcf218cfe37",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/requirements/issue-1635-requirements.md",
+      "to": "docs/archive/upstream/requirements/issue-1635/proposal.md",
+      "sha256Before": "4c1a1995f12752c181f426a1148d00ed3b4d47b873557448c9c1fcd0c9d6eab8",
+      "sha256After": "4c1a1995f12752c181f426a1148d00ed3b4d47b873557448c9c1fcd0c9d6eab8",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/requirements/issue-1641-requirements.md",
+      "to": "docs/archive/upstream/requirements/issue-1641/proposal.md",
+      "sha256Before": "afa0e5fa16982d210fd3812927a1ee303dc002ed669f15e2af4f628314a4080e",
+      "sha256After": "afa0e5fa16982d210fd3812927a1ee303dc002ed669f15e2af4f628314a4080e",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/requirements/issue-1688-requirements.md",
+      "to": "docs/archive/upstream/requirements/issue-1688/proposal.md",
+      "sha256Before": "b5f721500561908da6c2527a62d1497b7f1896255d3c07c9aa1c3394b1f78c2c",
+      "sha256After": "b5f721500561908da6c2527a62d1497b7f1896255d3c07c9aa1c3394b1f78c2c",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/requirements/issue-1706-requirements.md",
+      "to": "docs/archive/upstream/requirements/issue-1706/proposal.md",
+      "sha256Before": "74807c4f54a271ea00b102ef68a30a7a24ff9396f8063243db899cc6eede83cd",
+      "sha256After": "74807c4f54a271ea00b102ef68a30a7a24ff9396f8063243db899cc6eede83cd",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/specs/aside-injection-seams.md",
+      "to": "docs/archive/upstream/specs/aside-injection-seams.md",
+      "sha256Before": "519b430228b01b5841f3975fa17a3d652c744a179520934e59c5e305c3e9db59",
+      "sha256After": "519b430228b01b5841f3975fa17a3d652c744a179520934e59c5e305c3e9db59",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/specs/steer-sigterm-audit.md",
+      "to": "docs/archive/upstream/specs/steer-sigterm-audit.md",
+      "sha256Before": "7b7fd03f42425bc19aed1bbdcf61cb651aeaf889aad152bf279fbdde473580d1",
+      "sha256After": "764f2805f24a4ea233d94608023889c31eeb743303917ea1429556dca40b6204",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/specs/steer-vs-queue.md",
+      "to": "docs/archive/upstream/specs/steer-vs-queue.md",
+      "sha256Before": "ec6a235e4b9851488eba71406abb2aefeddfe4d9a60ae78d04485062264216ba",
+      "sha256After": "ec6a235e4b9851488eba71406abb2aefeddfe4d9a60ae78d04485062264216ba",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-08-15-opencode-go-integration.md",
+      "to": "docs/archive/upstream/superpowers/plans/2026-08-15-opencode-go-integration.md",
+      "sha256Before": "ae20507df363046bbbae0915f45b6fb41bbbbedfc7fa9ac4f1a3bff92cc5d1ef",
+      "sha256After": "ae20507df363046bbbae0915f45b6fb41bbbbedfc7fa9ac4f1a3bff92cc5d1ef",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-08-31-00-control-plane-roadmap.md",
+      "to": "docs/archive/upstream/superpowers/plans/2026-08-31-00-control-plane-roadmap.md",
+      "sha256Before": "3117184de19ecd02a30dade207f566b4cdd784fed20325eb3fede94a861b2e9c",
+      "sha256After": "3117184de19ecd02a30dade207f566b4cdd784fed20325eb3fede94a861b2e9c",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-08-31-01-usage-accounting-and-budgets.md",
+      "to": "docs/archive/upstream/superpowers/plans/2026-08-31-01-usage-accounting-and-budgets.md",
+      "sha256Before": "180dbc87a8c59f99abd36e46d298c67dd731c2c6e772642b6aeb52b576f8f223",
+      "sha256After": "180dbc87a8c59f99abd36e46d298c67dd731c2c6e772642b6aeb52b576f8f223",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-08-31-02-bot-profile.md",
+      "to": "docs/archive/upstream/superpowers/plans/2026-08-31-02-bot-profile.md",
+      "sha256Before": "898d5e26f68889ab62d157e78a0c580b33f7962dfbfbf93d599e4bf50e49ca12",
+      "sha256After": "898d5e26f68889ab62d157e78a0c580b33f7962dfbfbf93d599e4bf50e49ca12",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-08-31-03-mcp-registry.md",
+      "to": "docs/archive/upstream/superpowers/plans/2026-08-31-03-mcp-registry.md",
+      "sha256Before": "cc4f1903608849ce0121a7ea077ead9e0a16509f0050ef466cc77ff83f695f6b",
+      "sha256After": "cc4f1903608849ce0121a7ea077ead9e0a16509f0050ef466cc77ff83f695f6b",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-08-31-04-connector-scopes.md",
+      "to": "docs/archive/upstream/superpowers/plans/2026-08-31-04-connector-scopes.md",
+      "sha256Before": "7160a6f08ab3ba7b2d620927273f4305d1e05a64fa828b2bcc6c9e257b32e93c",
+      "sha256After": "7160a6f08ab3ba7b2d620927273f4305d1e05a64fa828b2bcc6c9e257b32e93c",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-08-31-04-mascot-shape-catalog.md",
+      "to": "docs/archive/upstream/superpowers/plans/2026-08-31-04-mascot-shape-catalog.md",
+      "sha256Before": "7d4c718d7f54589ed6fbae72876b715fa7d4875281576e110cc886fe252afacd",
+      "sha256After": "ffd2e560a2498660742c04bbadca99d261b5788af52f6895b6a18f4e4784dbaf",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-08-31-05-headless-harness.md",
+      "to": "docs/archive/upstream/superpowers/plans/2026-08-31-05-headless-harness.md",
+      "sha256Before": "c274a61892694bec8e5de449942325f6b0fc223d7388b842a866db3efb67b703",
+      "sha256After": "8c8c26ad9a48541c0cd09508472810aa1900047e9afd0762d28b42faea0060d8",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-08-31-06-memory-review-loop.md",
+      "to": "docs/archive/upstream/superpowers/plans/2026-08-31-06-memory-review-loop.md",
+      "sha256Before": "e7c249ccda3ff5d6433b3ab973a417f1700d145851bd537dc7cca0061c41a43e",
+      "sha256After": "e7c249ccda3ff5d6433b3ab973a417f1700d145851bd537dc7cca0061c41a43e",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-08-31-06-memory-surface.md",
+      "to": "docs/archive/upstream/superpowers/plans/2026-08-31-06-memory-surface.md",
+      "sha256Before": "8ddaaa2a76594b874bc88dbe0a98f2fa7d8a2a93a95cdea7d1e47eed286b4cc2",
+      "sha256After": "8ddaaa2a76594b874bc88dbe0a98f2fa7d8a2a93a95cdea7d1e47eed286b4cc2",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-08-31-07-delegation-task-board.md",
+      "to": "docs/archive/upstream/superpowers/plans/2026-08-31-07-delegation-task-board.md",
+      "sha256Before": "d63a6333d71077c67ea3bb19749871b7b62261b64ade67426e113aff7b3eda2c",
+      "sha256After": "d63a6333d71077c67ea3bb19749871b7b62261b64ade67426e113aff7b3eda2c",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-09-12-delegation-mailbox.md",
+      "to": "docs/archive/upstream/superpowers/plans/2026-09-12-delegation-mailbox.md",
+      "sha256Before": "d4f6fa81c92adbf1e3ff04e8130f03a356d0714d7812413dce7f01ed6760282d",
+      "sha256After": "e92218c6919777e355535d97d0528cd1701db39d2d2101f6bc298650956bf1db",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-09-18-gesture-core.md",
+      "to": "docs/archive/upstream/superpowers/plans/2026-09-18-gesture-core.md",
+      "sha256Before": "48a8df4e4b37daeda27185eaccd0a8a90ff1731300611d5bb0f4237d11062251",
+      "sha256After": "a60e73f86dda5552d972beb37ca2a6f58a78a18a7dc5509af61f459a1ddbf725",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-09-30-mcp-sign-in.md",
+      "to": "docs/archive/upstream/superpowers/plans/2026-09-30-mcp-sign-in.md",
+      "sha256Before": "12e004c9c8ae4e05411bbc0166505ccb69a844191abc7e1a9a51a5e98bf42ac6",
+      "sha256After": "5ede17ecd8938e3ca07d23ee9ef736faa73c4a05bdaee16422430ec49b7c5bc1",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-09-30-per-bot-tool-scoping.md",
+      "to": "docs/archive/upstream/superpowers/plans/2026-09-30-per-bot-tool-scoping.md",
+      "sha256Before": "9386c71a71c6685ae5a24e6772221b4e4dcbc22ceb9829bdfe482e8d99d57123",
+      "sha256After": "8be4d9bc72d3591ead4bce988ac3c9baf0133837cfc45de320fe169764066c8a",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-10-07-local-environments.md",
+      "to": "docs/archive/upstream/superpowers/plans/2026-10-07-local-environments.md",
+      "sha256Before": "7c0b9c2d3e19d931b2653db7ef9b01c9b28f1996813ba272a1718857572ba30d",
+      "sha256After": "3d44f9953d4703658a8905ec82977a9ac5689998c3b24cf93e84a04f1521ddd8",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-10-08-x-research-tools.md",
+      "to": "docs/archive/upstream/superpowers/plans/2026-10-08-x-research-tools.md",
+      "sha256Before": "44bd05ec5253df8a02566fee0437a89976e9d4735ed21228c4dc2a212677f13e",
+      "sha256After": "3042b94ce9a1e4a2786e988102c15b7ec48d77cd827ae47a2211f6755bf0313e",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-10-09-x-research-pro-relay.md",
+      "to": "docs/archive/upstream/superpowers/plans/2026-10-09-x-research-pro-relay.md",
+      "sha256Before": "8af7a906ab0097187548ab2755134bfa2b3552879dcf7bf7c2f17193432b36f3",
+      "sha256After": "e00ceb77f13439a6eb21201ec81e4709fef82b2e4ffc32c4fec779ba2068e153",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-10-13-chat-widgets.md",
+      "to": "docs/archive/upstream/superpowers/plans/2026-10-13-chat-widgets.md",
+      "sha256Before": "f420796aed26082dea6b61b0be58c5b23c7fd4d75fd835d0215520a6876e6f55",
+      "sha256After": "44d48a13ff20bbd9809baa2c730ab8bfa1564680d620dc41274c18bbe7849353",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-10-22-deepseek-harness-engine.md",
+      "to": "docs/archive/upstream/superpowers/plans/2026-10-22-deepseek-harness-engine.md",
+      "sha256Before": "91aa59bf8f19fe5034b582ff4e6b0b9eab77ddc6cebbeda2e17602f7464c835d",
+      "sha256After": "0c8fa1d5eee24ffe97ed0b93f40c35b230b902c5142d92c372e54189c895cdde",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-10-26-cloud-my-chrome.md",
+      "to": "docs/archive/upstream/superpowers/plans/2026-10-26-cloud-my-chrome.md",
+      "sha256Before": "22f3cccf33134db2255bb0e91b40fb04990dcb23ab7647ab3f1f8cae51fda3b0",
+      "sha256After": "f4d1ec132720e787a05313cc0ffd6c1e17660d1e7c0ac56150aef9abd728f479",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-10-27-saved-steps.md",
+      "to": "docs/archive/upstream/superpowers/plans/2026-10-27-saved-steps.md",
+      "sha256Before": "8eaad2bc58cca9835716bee5ec61c4e91dcee26a31a1431690259d8235035e60",
+      "sha256After": "99c7f9c80c39f39ac4adbacb8fb6b95bd8dd86a2442706bf29edd371deb9291a",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-10-27-talk-shortcut.md",
+      "to": "docs/archive/upstream/superpowers/plans/2026-10-27-talk-shortcut.md",
+      "sha256Before": "d469b336db01cd7f03bd6f0911f98483b9e6c7fe3845b74a3f8b873a13bf1ca3",
+      "sha256After": "40a5ab3d6e396819e3a31810adf52120bcdd26cda4f19ff22608892de88ed22f",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-10-27-waits.md",
+      "to": "docs/archive/upstream/superpowers/plans/2026-10-27-waits.md",
+      "sha256Before": "84b7c97c6ef171b970cf25b7590ad6c633cc37ecec1b06c6de4fd898540a12a8",
+      "sha256After": "166fc6ebde18b65867b70ee68d387a1e1a547904eba6cc75fe402e21fbe4a380",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/plans/2026-11-01-mcp-in-chat.md",
+      "to": "docs/archive/upstream/requirements/mcp-in-chat/plan.md",
+      "sha256Before": "1fb386a238d504717ef73de840baf3a5162236ff3527a7e93201616086312e29",
+      "sha256After": "e934ab4a4739771d744497db1aa7dbe671db218ad42a2c6bc48920476a9480bb",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/2026-08-15-opencode-go-integration-design.md",
+      "to": "docs/archive/upstream/superpowers/specs/2026-08-15-opencode-go-integration-design.md",
+      "sha256Before": "9a804e0412033af1293693e19054488dd42985fc47399df752e8c753626b65c6",
+      "sha256After": "9a804e0412033af1293693e19054488dd42985fc47399df752e8c753626b65c6",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/2026-08-19-configurable-room-turn-timeout-design.md",
+      "to": "docs/archive/upstream/superpowers/specs/2026-08-19-configurable-room-turn-timeout-design.md",
+      "sha256Before": "4e7f556d3a56a475d721bc16f301d61653efe62051e409959ff5d5c2c3edd8d7",
+      "sha256After": "4e7f556d3a56a475d721bc16f301d61653efe62051e409959ff5d5c2c3edd8d7",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/2026-08-31-mascot-shape-catalog-design.md",
+      "to": "docs/archive/upstream/superpowers/specs/2026-08-31-mascot-shape-catalog-design.md",
+      "sha256Before": "d911e4461b7ee07d6513cf283ffdc2337c8621ddd091992b0980c2cf536bf654",
+      "sha256After": "d911e4461b7ee07d6513cf283ffdc2337c8621ddd091992b0980c2cf536bf654",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/2026-09-05-bot-folder-and-self-setup-design.md",
+      "to": "docs/archive/upstream/superpowers/specs/2026-09-05-bot-folder-and-self-setup-design.md",
+      "sha256Before": "f802f3f4effdcdb4b719e78f8e9e42de608aba4ca4a6aba7d189d04ae0f91764",
+      "sha256After": "f802f3f4effdcdb4b719e78f8e9e42de608aba4ca4a6aba7d189d04ae0f91764",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/2026-09-12-delegation-mailbox-design.md",
+      "to": "docs/archive/upstream/superpowers/specs/2026-09-12-delegation-mailbox-design.md",
+      "sha256Before": "9a785ec8ad9ca9ee925281fcfbeb84fad6ea69d0176ba71364bcf12f34b45599",
+      "sha256After": "9a785ec8ad9ca9ee925281fcfbeb84fad6ea69d0176ba71364bcf12f34b45599",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/2026-09-18-mobile-touch-control-design.md",
+      "to": "docs/archive/upstream/superpowers/specs/2026-09-18-mobile-touch-control-design.md",
+      "sha256Before": "6806f76c6be8c11d83f4aa1e3e8a1d69df13561f948ef9a46f02d60a634748b1",
+      "sha256After": "6806f76c6be8c11d83f4aa1e3e8a1d69df13561f948ef9a46f02d60a634748b1",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/2026-09-25-live-call-bar-design.md",
+      "to": "docs/archive/upstream/superpowers/specs/2026-09-25-live-call-bar-design.md",
+      "sha256Before": "8fa0180b169aab50b7a82462836833aacd8f7d74c63551b455973ebc7b87d691",
+      "sha256After": "8fa0180b169aab50b7a82462836833aacd8f7d74c63551b455973ebc7b87d691",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/2026-09-30-mcp-sign-in-and-plugin-catalog-design.md",
+      "to": "docs/archive/upstream/superpowers/specs/2026-09-30-mcp-sign-in-and-plugin-catalog-design.md",
+      "sha256Before": "531854b63af1c3aaf71b8e8e95f84958f1193182aedb2629485a20cf7d46ef2b",
+      "sha256After": "531854b63af1c3aaf71b8e8e95f84958f1193182aedb2629485a20cf7d46ef2b",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/2026-09-30-per-bot-tool-scoping-design.md",
+      "to": "docs/archive/upstream/superpowers/specs/2026-09-30-per-bot-tool-scoping-design.md",
+      "sha256Before": "db1f9941e551249074b4940b00973ced70c4f27eed8e1f85cef217a7bac6d192",
+      "sha256After": "db1f9941e551249074b4940b00973ced70c4f27eed8e1f85cef217a7bac6d192",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/2026-10-06-configurable-mcp-call-timeout-design.md",
+      "to": "docs/archive/upstream/superpowers/specs/2026-10-06-configurable-mcp-call-timeout-design.md",
+      "sha256Before": "99906a0e2877edd64ea7dbbd5ba2a17dbfe3bf2bf4c92e696d9f48b799ca0e27",
+      "sha256After": "99906a0e2877edd64ea7dbbd5ba2a17dbfe3bf2bf4c92e696d9f48b799ca0e27",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/2026-10-07-local-environments-design.md",
+      "to": "docs/archive/upstream/superpowers/specs/2026-10-07-local-environments-design.md",
+      "sha256Before": "d871d76d8507f8f17a66106d555125a9a54c3c6918cace81cf92e50d7d1f7bcd",
+      "sha256After": "dd6d66f8d14bd1c97bdbb84111f5f963ba0ac86a3e6d88c8f5c07b0553807f60",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/2026-10-08-x-research-tools-design.md",
+      "to": "docs/archive/upstream/superpowers/specs/2026-10-08-x-research-tools-design.md",
+      "sha256Before": "f8d1c9c2f1762d073ff79a4a5f03accfd827a20ec8d42a74afcb94ae15867a42",
+      "sha256After": "f8d1c9c2f1762d073ff79a4a5f03accfd827a20ec8d42a74afcb94ae15867a42",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/2026-10-09-x-research-pro-relay-design.md",
+      "to": "docs/archive/upstream/superpowers/specs/2026-10-09-x-research-pro-relay-design.md",
+      "sha256Before": "1a8cba002dce4939fd8509014467abd6f9b6c3e7afea2224d001dd4a6a81a61f",
+      "sha256After": "1a8cba002dce4939fd8509014467abd6f9b6c3e7afea2224d001dd4a6a81a61f",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/2026-10-13-chat-widgets-design.md",
+      "to": "docs/archive/upstream/superpowers/specs/2026-10-13-chat-widgets-design.md",
+      "sha256Before": "16ffa8953026cce2b612323b96a2d2b46e396b5f98d6beeb815364a0ece66e28",
+      "sha256After": "16ffa8953026cce2b612323b96a2d2b46e396b5f98d6beeb815364a0ece66e28",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/2026-10-14-chat-apps-design.md",
+      "to": "docs/archive/upstream/superpowers/specs/2026-10-14-chat-apps-design.md",
+      "sha256Before": "476f082107bfac82884b4228f68ee80ba625229bb67b401074487a6ec4cc4399",
+      "sha256After": "9724fed2d19bee72c3f49f94d317158278fefdf5070cc5d799d134f2e37b5e70",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/2026-10-22-deepseek-harness-engine-design.md",
+      "to": "docs/archive/upstream/superpowers/specs/2026-10-22-deepseek-harness-engine-design.md",
+      "sha256Before": "85b85492cc273c2846c5e26662380c86476c27e01851e670456668d33475d869",
+      "sha256After": "85b85492cc273c2846c5e26662380c86476c27e01851e670456668d33475d869",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/2026-10-26-cloud-my-chrome-design.md",
+      "to": "docs/archive/upstream/superpowers/specs/2026-10-26-cloud-my-chrome-design.md",
+      "sha256Before": "e5a180c92b62c27885ee412a9e7a79644159ad9fa488df4a183a9dac31101b04",
+      "sha256After": "e5a180c92b62c27885ee412a9e7a79644159ad9fa488df4a183a9dac31101b04",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/2026-10-27-saved-steps-design.md",
+      "to": "docs/archive/upstream/superpowers/specs/2026-10-27-saved-steps-design.md",
+      "sha256Before": "8d18cf2acf9365b6c21421f924668ee435cbcdac14cdc35917ec7b7c127417ad",
+      "sha256After": "6204683b1050a6387dbe68b889d35bda3d7ea1e6f63a54057a3947328a72e7dd",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/2026-10-27-talk-shortcut-design.md",
+      "to": "docs/archive/upstream/superpowers/specs/2026-10-27-talk-shortcut-design.md",
+      "sha256Before": "6f7a78a7460ee8ba5c317cca1d0464d11d7c5119fa278311e45fbba1b251cbf7",
+      "sha256After": "6f7a78a7460ee8ba5c317cca1d0464d11d7c5119fa278311e45fbba1b251cbf7",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/2026-10-27-waits-design.md",
+      "to": "docs/archive/upstream/superpowers/specs/2026-10-27-waits-design.md",
+      "sha256Before": "7250db3eb46003cd0a59cffbea2f41ced82727d2d508fc9bdced92f15a0e8b22",
+      "sha256After": "7250db3eb46003cd0a59cffbea2f41ced82727d2d508fc9bdced92f15a0e8b22",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/2026-11-01-mcp-in-chat-design.md",
+      "to": "docs/archive/upstream/requirements/mcp-in-chat/spec.md",
+      "sha256Before": "fc5c00b8ad9e1b302224397b91a10abbf8f1274ed7d41fd0e87c85ab76135654",
+      "sha256After": "746c421eced5bb9b345f37a98ecdc167bf8fab821380ab29fe73e6ac968a5a28",
+      "unchangedBytes": false,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/2026-11-12-app-settings-tool-design.md",
+      "to": "docs/archive/upstream/superpowers/specs/2026-11-12-app-settings-tool-design.md",
+      "sha256Before": "fd23c5468b15bb54a7c052878f0f23694d7220dbc51e791a11857a22728f0334",
+      "sha256After": "fd23c5468b15bb54a7c052878f0f23694d7220dbc51e791a11857a22728f0334",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/assets/2026-11-01-mcp-in-chat/dodo.png",
+      "to": "docs/archive/upstream/requirements/mcp-in-chat/prototype/dodo.png",
+      "sha256Before": "d631010aaf7cb9d88de9a9426e12331735c154372998a107b8e8b49f9a922d88",
+      "sha256After": "d631010aaf7cb9d88de9a9426e12331735c154372998a107b8e8b49f9a922d88",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/assets/2026-11-01-mcp-in-chat/kiwi.png",
+      "to": "docs/archive/upstream/requirements/mcp-in-chat/prototype/kiwi.png",
+      "sha256Before": "6beb547934db850e63c6588a352e3f772113b47fea41bbdd153a355c0707d85b",
+      "sha256After": "6beb547934db850e63c6588a352e3f772113b47fea41bbdd153a355c0707d85b",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/assets/2026-11-01-mcp-in-chat/mockup.html",
+      "to": "docs/archive/upstream/requirements/mcp-in-chat/prototype/mockup.html",
+      "sha256Before": "dfbfdb5f3d1d4fd0bcebc173c2e8120de077b466ae08ee9c669a10242d2f406f",
+      "sha256After": "dfbfdb5f3d1d4fd0bcebc173c2e8120de077b466ae08ee9c669a10242d2f406f",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/assets/2026-11-01-mcp-in-chat/sign-in-card.png",
+      "to": "docs/archive/upstream/requirements/mcp-in-chat/prototype/sign-in-card.png",
+      "sha256Before": "1e0a167dcef0ac298efafcc6ae6eecbabe9dc85f2ad25c6599c01d10d417cf99",
+      "sha256After": "1e0a167dcef0ac298efafcc6ae6eecbabe9dc85f2ad25c6599c01d10d417cf99",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/assets/bot-folder/chat.png",
+      "to": "docs/archive/upstream/superpowers/specs/assets/bot-folder/chat.png",
+      "sha256Before": "93b9aabdbd71fb5169f0e122db02495a08cbd1926e3fb0312bd90b6b244e27ee",
+      "sha256After": "93b9aabdbd71fb5169f0e122db02495a08cbd1926e3fb0312bd90b6b244e27ee",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/assets/bot-folder/overview.png",
+      "to": "docs/archive/upstream/superpowers/specs/assets/bot-folder/overview.png",
+      "sha256Before": "2978d369aba6a840a3a4b1abafb860c707c89a2aa5421ee0127d2b667d9bb390",
+      "sha256After": "2978d369aba6a840a3a4b1abafb860c707c89a2aa5421ee0127d2b667d9bb390",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/assets/bot-folder/permissions.png",
+      "to": "docs/archive/upstream/superpowers/specs/assets/bot-folder/permissions.png",
+      "sha256Before": "2996ce0257e09f2bcde07796c42699af868b8c2a88d95f10f1c983d1eb229abc",
+      "sha256After": "2996ce0257e09f2bcde07796c42699af868b8c2a88d95f10f1c983d1eb229abc",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/assets/bot-folder/profile-card.png",
+      "to": "docs/archive/upstream/superpowers/specs/assets/bot-folder/profile-card.png",
+      "sha256Before": "0a6f9b2922bdf468a77b376b24f90838b9fc60d4f8ea4f19a6ff4b1f78963ee7",
+      "sha256After": "0a6f9b2922bdf468a77b376b24f90838b9fc60d4f8ea4f19a6ff4b1f78963ee7",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/assets/bot-folder/prompt-preview.png",
+      "to": "docs/archive/upstream/superpowers/specs/assets/bot-folder/prompt-preview.png",
+      "sha256Before": "7872f1518b4fb958914ac989ed025f2f654b94747cc939f08cfeb23e4d4ea38a",
+      "sha256After": "7872f1518b4fb958914ac989ed025f2f654b94747cc939f08cfeb23e4d4ea38a",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    },
+    {
+      "from": "docs/superpowers/specs/assets/bot-folder/soul.png",
+      "to": "docs/archive/upstream/superpowers/specs/assets/bot-folder/soul.png",
+      "sha256Before": "c3fad46ffe315e74556dddab7514e93499d039c553654332030a8d719ced9e79",
+      "sha256After": "c3fad46ffe315e74556dddab7514e93499d039c553654332030a8d719ced9e79",
+      "unchangedBytes": true,
+      "contentPreserved": true,
+      "oldPathRemoved": true
+    }
+  ],
+  "previewAssets": [
+    {
+      "target": "docs/archive/upstream/requirements/mcp-in-chat/prototype/kiwi.png",
+      "exists": true
+    },
+    {
+      "target": "docs/archive/upstream/requirements/mcp-in-chat/prototype/dodo.png",
+      "exists": true
+    }
+  ],
+  "sharedModules": [
+    {
+      "entry": "dev/previews/computer-ask-preview.html",
+      "module": "src/computer-ask-preview.tsx",
+      "exists": true
+    },
+    {
+      "entry": "dev/previews/handoff-preview.html",
+      "module": "src/handoff-preview.tsx",
+      "exists": true
+    },
+    {
+      "entry": "dev/previews/lend-preview.html",
+      "module": "src/lend-preview.tsx",
+      "exists": true
+    },
+    {
+      "entry": "dev/previews/mascot-preview.html",
+      "module": "src/mascot-preview.tsx",
+      "exists": true
+    },
+    {
+      "entry": "dev/previews/move-preview.html",
+      "module": "src/move-preview.tsx",
+      "exists": true
+    },
+    {
+      "entry": "dev/previews/onboarding-preview.html",
+      "module": "src/onboarding-preview.tsx",
+      "exists": true
+    },
+    {
+      "entry": "dev/previews/one-home-preview.html",
+      "module": "src/one-home-preview.tsx",
+      "exists": true
+    },
+    {
+      "entry": "dev/previews/question-cards-preview.html",
+      "module": "src/question-cards-preview.tsx",
+      "exists": true
+    },
+    {
+      "entry": "dev/previews/storage-preview.html",
+      "module": "src/storage-preview.tsx",
+      "exists": true
+    }
+  ],
+  "proposals": [
+    {
+      "file": "docs/requirements/desktop/rel001-desktop-island-shelf-and-bot-chat/proposal.md",
+      "id": "REL001",
+      "listed": true
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/proposal.md",
+      "id": "REL002",
+      "listed": true
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/proposal.md",
+      "id": "REL003",
+      "listed": true
+    },
+    {
+      "file": "docs/requirements/shared/rel004-requirements-and-documentation/proposal.md",
+      "id": "REL004",
+      "listed": true
+    }
+  ]
+}

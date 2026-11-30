@@ -28,7 +28,7 @@ describe("self-hosted email sign-in", () => {
   it("issues one-use codes through the configured mail server and grants only current scopes", async () => {
     const sent: MailMessage[] = [];
     const allow = { admins: ["her@example.test"], members: ["@team.test"] };
-    const signIn = createEmailSignIn({ allow: () => allow, env: { OMB_SIGNIN_SMTP_URL: "smtp://localhost:25", OMB_SIGNIN_SMTP_FROM: "signin@example.test" }, mailTransport: { sendMail: async message => { sent.push(message); } } });
+    const signIn = createEmailSignIn({ allow: () => allow, env: { AI_BOT_SIGNIN_SMTP_URL: "smtp://localhost:25", AI_BOT_SIGNIN_SMTP_FROM: "signin@example.test" }, mailTransport: { sendMail: async message => { sent.push(message); } } });
     const code = () => /(\d{4}) (\d{4})/.exec(sent.at(-1)!.text)!.slice(1).join("");
     expect(signIn.enabled()).toBe(true);
     expect(await signIn.start("nobody@example.test")).toMatchObject({ ok: false, status: 403 });
@@ -43,7 +43,7 @@ describe("self-hosted email sign-in", () => {
     expect(await signIn.verify("someone@team.test", code())).toMatchObject({ ok: true, scopes: ["client"] });
   });
   it("does not use a retired cloud URL when SMTP is absent", async () => {
-    const signIn = createEmailSignIn({ allow: { admins: ["a@b.test"], members: [] }, env: { OMB_CONTROL_PLANE_URL: "https://must-not-be-used.invalid" } });
+    const signIn = createEmailSignIn({ allow: { admins: ["a@b.test"], members: [] }, env: { AI_BOT_CONTROL_PLANE_URL: "https://must-not-be-used.invalid" } });
     expect(signIn.enabled()).toBe(false);
     expect(await signIn.start("a@b.test")).toMatchObject({ ok: false, status: 502 });
     expect(await signIn.verify("a@b.test", "12345678")).toMatchObject({ ok: false, status: 502 });

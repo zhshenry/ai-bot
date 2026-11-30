@@ -221,7 +221,7 @@ const support: AcpSupport = {
       command: runtime.executablePath,
       args: antigravityLaunchArgs(runtime, profile.directory),
       env: profile.environment,
-      ro: [join(profile.directory, "omb-skills")],
+      ro: [join(profile.directory, "aibot-skills")],
     };
   },
 

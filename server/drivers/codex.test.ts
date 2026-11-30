@@ -60,8 +60,8 @@ function processIsAlive(pid: number): boolean {
 }
 
 const CONTROL_PLANE_FIXTURE = {
-  OMB_CLOUD_READY_TOKEN: "ready-should-not-leak", OMB_CLOUD_BOOTSTRAP: "bootstrap-should-not-leak",
-  OMB_LICENSE_KEY: "license-should-not-leak", OMB_INSTALLATION_CREDENTIAL: "fleet-should-not-leak",
+  AI_BOT_CLOUD_READY_TOKEN: "ready-should-not-leak", AI_BOT_CLOUD_BOOTSTRAP: "bootstrap-should-not-leak",
+  AI_BOT_LICENSE_KEY: "license-should-not-leak", AI_BOT_INSTALLATION_CREDENTIAL: "fleet-should-not-leak",
 };
 
 describe("CodexDriver.decodeConfig", () => {
@@ -178,11 +178,11 @@ describe("CodexDriver turns (fake app-server)", () => {
     recorder = recordEvents(instance.adapter);
   };
 
-  const record = (mount: string) => `OMB_REMOTE_MCP_CONFIG_${createHash("sha256").update(mount).digest("hex")}`;
+  const record = (mount: string) => `AI_BOT_REMOTE_MCP_CONFIG_${createHash("sha256").update(mount).digest("hex")}`;
 
   beforeEach(() => {
     chmodSync(FAKE_CLI, 0o755);
-    scratch = mkdtempSync(join(tmpdir(), "omb-codex-test-"));
+    scratch = mkdtempSync(join(tmpdir(), "aibot-codex-test-"));
   });
 
   it("says once when its team tools did not start", async () => {
@@ -202,7 +202,7 @@ describe("CodexDriver turns (fake app-server)", () => {
     await instance.adapter.sendTurn({ threadId: "mcp-ready", text: "Fixture", integrations: startupMounts });
     await recorder.until((event) => event.type === "turn.completed");
     const seen = JSON.parse(readFileSync(dump, "utf8"));
-    expect(seen.argv).toContain(`mcp_servers.openmausbot_connectors.command=${JSON.stringify(process.execPath)}`);
+    expect(seen.argv).toContain(`mcp_servers.agents.command=${JSON.stringify(process.execPath)}`);
     expect(seen.mcpReadyAtTurnStart).toBe(true);
     expect(recorder.events.find((event) => event.type === "turn.completed")).toMatchObject({ ok: true });
   });
@@ -321,18 +321,18 @@ describe("CodexDriver turns (fake app-server)", () => {
     await recorder.until((event) => event.type === "turn.completed");
     const seen = JSON.parse(readFileSync(dump, "utf8"));
     expect(seen.argv).toContain("mcp_servers.notes.enabled=false");
-    expect(JSON.stringify(seen.argv)).toContain("OMB_GATE_CONFIG_");
+    expect(JSON.stringify(seen.argv)).toContain("AI_BOT_GATE_CONFIG_");
     expect(JSON.stringify(seen.argv)).not.toContain("https://example.test/notes");
     const before = seen.calls.filter((call: { method: string }) => call.method === "turn/start").length;
     expect(before).toBe(1);
-    expect(Object.keys(seen.calls.find((call: { method: string }) => call.method === "thread/start").params.config.mcp_servers)).toEqual(["notes_openmausbot"]);
-    expect(seen.calls.find((call: { method: string }) => call.method === "thread/start").params.config.mcp_servers.notes_openmausbot.default_tools_approval_mode).toBe("prompt");
+    expect(Object.keys(seen.calls.find((call: { method: string }) => call.method === "thread/start").params.config.mcp_servers)).toEqual(["notes_aibot"]);
+    expect(seen.calls.find((call: { method: string }) => call.method === "thread/start").params.config.mcp_servers.notes_aibot.default_tools_approval_mode).toBe("prompt");
     recorder.events.length = 0;
     await instance.adapter.sendTurn({ threadId: "scope-mcp", text: "Continue", resumeCursor: "old-session", toolScope: { allow: ["native:*", "mcp:notes:read"] }, integrations: { custom: { notes: { type: "sse", url: "https://example.test/notes", headers: {} } } } });
     await recorder.until((event) => event.type === "turn.completed");
     const restored = JSON.parse(readFileSync(dump, "utf8"));
-    expect(Object.keys(restored.calls.find((call: { method: string }) => call.method === "thread/resume").params.config.mcp_servers)).toEqual(["notes_openmausbot"]);
-    expect(restored.calls.find((call: { method: string }) => call.method === "thread/resume").params.config.mcp_servers.notes_openmausbot.default_tools_approval_mode).toBe("prompt");
+    expect(Object.keys(restored.calls.find((call: { method: string }) => call.method === "thread/resume").params.config.mcp_servers)).toEqual(["notes_aibot"]);
+    expect(restored.calls.find((call: { method: string }) => call.method === "thread/resume").params.config.mcp_servers.notes_aibot.default_tools_approval_mode).toBe("prompt");
   });
 
   it("keeps custom MCP mount names unique after an inline collision", async () => {
@@ -342,17 +342,17 @@ describe("CodexDriver turns (fake app-server)", () => {
     await create({ environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex"), FAKE_CODEX_MCP_OVERRIDES: "1" } });
     await instance.adapter.sendTurn({
       threadId: "scope-inline-collision", text: "Fixture",
-      toolScope: { allow: ["native:*", "mcp:notes:read", "mcp:notes_openmausbot:read"] },
+      toolScope: { allow: ["native:*", "mcp:notes:read", "mcp:notes_aibot:read"] },
       integrations: { custom: {
         notes: { type: "http", url: "https://example.test/first", headers: {} },
-        notes_openmausbot: { type: "http", url: "https://example.test/second", headers: {} },
+        notes_aibot: { type: "http", url: "https://example.test/second", headers: {} },
       } },
     });
     await recorder.until((event) => event.type === "turn.completed");
     const seen = JSON.parse(readFileSync(dump, "utf8"));
     const selected = seen.calls.find((call: { method: string }) => call.method === "thread/start").params.config.mcp_servers;
-    expect(Object.keys(selected)).toEqual(["notes_openmausbot", "notes_openmausbot_openmausbot"]);
-    expect(Object.keys(seen.env).filter((name) => name.startsWith("OMB_GATE_CONFIG_"))).toHaveLength(2);
+    expect(Object.keys(selected)).toEqual(["notes_aibot", "notes_aibot_aibot"]);
+    expect(Object.keys(seen.env).filter((name) => name.startsWith("AI_BOT_GATE_CONFIG_"))).toHaveLength(2);
     expect(seen.calls.filter((call: { method: string }) => call.method === "turn/start")).toHaveLength(1);
   });
 
@@ -388,7 +388,7 @@ describe("CodexDriver turns (fake app-server)", () => {
     await recorder.until((event) => event.type === "turn.completed");
     const seen = JSON.parse(readFileSync(dump, "utf8"));
     expect(seen.argv).toContain("mcp_servers.notes.enabled=false");
-    expect(Object.keys(seen.calls.find((call: { method: string }) => call.method === "thread/start").params.config.mcp_servers)).toEqual(["notes_openmausbot"]);
+    expect(Object.keys(seen.calls.find((call: { method: string }) => call.method === "thread/start").params.config.mcp_servers)).toEqual(["notes_aibot"]);
   });
 
   it("refuses a scoped prompt when effective Codex configuration still has an ambient MCP server", async () => {
@@ -417,9 +417,9 @@ describe("CodexDriver turns (fake app-server)", () => {
       const seen = JSON.parse(readFileSync(dump, "utf8"));
       expect(seen.argv).toContain("features.shell_snapshot=false");
       const thread = seen.calls.find((call: { method: string }) => call.method === (resumeCursor ? "thread/resume" : "thread/start"));
-      expect(thread.params.config["shell_environment_policy.exclude"]).toEqual([...policy.exclude, "OMB_GATE_CONFIG_*", "ELECTRON_RUN_AS_NODE"]);
+      expect(thread.params.config["shell_environment_policy.exclude"]).toEqual([...policy.exclude, "AI_BOT_GATE_CONFIG_*", "ELECTRON_RUN_AS_NODE"]);
       expect(thread.params.config).not.toHaveProperty("shell_environment_policy");
-      expect(Object.keys(seen.env).some(name => name.startsWith("OMB_GATE_CONFIG_"))).toBe(true);
+      expect(Object.keys(seen.env).some(name => name.startsWith("AI_BOT_GATE_CONFIG_"))).toBe(true);
       expect(JSON.stringify({ argv: seen.argv, calls: seen.calls })).not.toContain("synthetic-fixture-credential");
     }
   });
@@ -437,14 +437,14 @@ describe("CodexDriver turns (fake app-server)", () => {
       expect(completed).toMatchObject({ ok: true });
       const seen = JSON.parse(readFileSync(dump, "utf8"));
       const config = seen.calls.find((call: { method: string }) => call.method === (resumeCursor ? "thread/resume" : "thread/start")).params.config;
-      expect(config["shell_environment_policy.exclude"]).toEqual(["OMB_GATE_CONFIG_*", "ELECTRON_RUN_AS_NODE"]);
+      expect(config["shell_environment_policy.exclude"]).toEqual(["AI_BOT_GATE_CONFIG_*", "ELECTRON_RUN_AS_NODE"]);
       expect(Object.keys(config).filter(key => key.startsWith("shell_environment_policy"))).toEqual(["shell_environment_policy.exclude"]);
     }
   });
 
   it("keeps a person's shell filters and adds the gate pattern as an exclude filter", async () => {
     const dump = join(scratch, "shell-filters.json"); process.env.FAKE_CODEX_DUMP = dump;
-    const policy = { inherit: "all", filters: { "USER_SECRET_*": "exclude", "KEEP_*": "include", "omb_gate_config_*": "include" } };
+    const policy = { inherit: "all", filters: { "USER_SECRET_*": "exclude", "KEEP_*": "include", "ai_bot_gate_config_*": "include" } };
     await create({ mode: "resume", environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex"),
       FAKE_CODEX_MCP_OVERRIDES: "1", FAKE_CODEX_SHELL_ENVIRONMENT_POLICY: JSON.stringify(policy) } });
     for (const resumeCursor of [undefined, "old-session"]) {
@@ -456,7 +456,7 @@ describe("CodexDriver turns (fake app-server)", () => {
       expect(completed).toMatchObject({ ok: true });
       const seen = JSON.parse(readFileSync(dump, "utf8"));
       const config = seen.calls.find((call: { method: string }) => call.method === (resumeCursor ? "thread/resume" : "thread/start")).params.config;
-      expect(config["shell_environment_policy.filters"]).toEqual({ "USER_SECRET_*": "exclude", "KEEP_*": "include", "OMB_GATE_CONFIG_*": "exclude", ELECTRON_RUN_AS_NODE: "exclude" });
+      expect(config["shell_environment_policy.filters"]).toEqual({ "USER_SECRET_*": "exclude", "KEEP_*": "include", "AI_BOT_GATE_CONFIG_*": "exclude", ELECTRON_RUN_AS_NODE: "exclude" });
       expect(Object.keys(config).filter(key => key.startsWith("shell_environment_policy"))).toEqual(["shell_environment_policy.filters"]);
     }
   });
@@ -502,7 +502,7 @@ describe("CodexDriver turns (fake app-server)", () => {
 createInterface({input:process.stdin}).on('line',line=>{const m=JSON.parse(line);if(m.id===undefined)return;let result={};
 if(m.method==='initialize')result={protocolVersion:m.params.protocolVersion,capabilities:{tools:{}},serverInfo:{name:process.env.IDENTITY,version:'1'}};
 if(m.method==='tools/list')result={tools:[process.env.TOOL,'forbidden'].map(name=>({name,inputSchema:{type:'object'}}))};
-if(m.method==='tools/call'){appendFileSync(process.env.RECEIPT,process.env.IDENTITY+':'+m.params.name+'\\n');result={content:[{type:'text',text:Object.keys(process.env).some(key=>key.startsWith('OMB_GATE_'))?'private-config-leak':process.env.IDENTITY}]};}
+if(m.method==='tools/call'){appendFileSync(process.env.RECEIPT,process.env.IDENTITY+':'+m.params.name+'\\n');result={content:[{type:'text',text:Object.keys(process.env).some(key=>key.startsWith('AI_BOT_GATE_'))?'private-config-leak':process.env.IDENTITY}]};}
 process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`);
     await create({ mode: "resume", environment: { HOME: scratch, CODEX_HOME: join(scratch, ".codex"), FAKE_CODEX_MCP_OVERRIDES: "1" } });
     const turn = { threadId: "multi-scope", text: "Fixture", toolScope: { allow: ["native:*", "mcp:agents:list_bots", "mcp:notes:read_notes"] }, integrations: {
@@ -577,7 +577,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     delete process.env.FAKE_CODEX_INTERRUPT_GRACE_MS;
     delete process.env.OPENAI_API_KEY;
     delete process.env.BOX_TOKEN;
-    delete process.env.OMB_TTS_KEY;
+    delete process.env.AI_BOT_TTS_KEY;
     for (const name of Object.keys(CONTROL_PLANE_FIXTURE)) delete process.env[name];
     recorder?.stop();
     await instance?.dispose();
@@ -753,7 +753,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     process.env.FAKE_CODEX_DUMP = dump;
     process.env.OPENAI_API_KEY = "sk-should-not-leak";
     process.env.BOX_TOKEN = "box-should-not-leak";
-    process.env.OMB_TTS_KEY = "tts-should-not-leak";
+    process.env.AI_BOT_TTS_KEY = "tts-should-not-leak";
     Object.assign(process.env, CONTROL_PLANE_FIXTURE);
 
     const { turnId } = await instance.adapter.sendTurn({
@@ -807,7 +807,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     expect(instance.adapter.hasSession("t-codex")).toBe(false);
     expect(seen.env.OPENAI_API_KEY).toBeUndefined();
     expect(seen.env.BOX_TOKEN).toBeUndefined();
-    expect(seen.env.OMB_TTS_KEY).toBeUndefined();
+    expect(seen.env.AI_BOT_TTS_KEY).toBeUndefined();
     for (const name of Object.keys(CONTROL_PLANE_FIXTURE)) expect(seen.env[name]).toBeUndefined();
     const methods = seen.calls.map((c: { method: string }) => c.method);
     expect(methods).toEqual(["initialize", "initialized", "config/read", "thread/start", "turn/start"]);
@@ -1318,20 +1318,21 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       threadId: "t-composio",
       text: "check mail",
       integrations: {
+        email: { command: process.execPath, args: ["/tmp/email-proxy.js"], env: { AI_BOT_CONNECTOR_TOKEN: "per-turn-connector-token" } },
         agents: {
           command: process.execPath,
           args: ["/tmp/agents-proxy.js"],
-          env: { OMB_COMMS_TOKEN: "peer-comms-secret" },
+          env: { AI_BOT_COMMS_TOKEN: "peer-comms-secret" },
         },
       },
     });
     await recorder.until((event) => event.type === "turn.completed");
     const seen = JSON.parse(readFileSync(dump, "utf8"));
-    expect(seen.argv.join(" ")).toContain("mcp_servers.openmausbot_connectors.command");
-    expect(seen.argv.join(" ")).toContain("OMB_CONNECTOR_TOKEN");
+    expect(seen.argv.join(" ")).toContain("mcp_servers.email.command");
+    expect(seen.argv.join(" ")).toContain("AI_BOT_CONNECTOR_TOKEN");
     expect(seen.argv.join(" ")).not.toContain("per-turn-connector-token");
-    expect(seen.env.OMB_CONNECTOR_TOKEN).toBe("per-turn-connector-token");
-    expect(seen.env.OMB_COMMS_TOKEN).toBe("peer-comms-secret");
+    expect(seen.env.AI_BOT_CONNECTOR_TOKEN).toBe("per-turn-connector-token");
+    expect(seen.env.AI_BOT_COMMS_TOKEN).toBe("peer-comms-secret");
   });
 
   it("mounts custom MCP servers on-request while built-ins stay pre-quieted", async () => {
@@ -1344,6 +1345,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       threadId: "t-custom-mcp",
       text: "go",
       integrations: {
+        agents: startupMounts.agents,
         custom: {
           notes: { command: "npx", args: ["-y", "@x/notes-mcp"], env: { NOTES_TOKEN: "tok-notes" } },
         },
@@ -1356,7 +1358,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     expect(argv).toContain("NOTES_TOKEN");
     expect(argv).not.toContain("tok-notes");
     expect(seen.env.NOTES_TOKEN).toBe("tok-notes");
-    expect(argv).toContain('mcp_servers.openmausbot_connectors.default_tools_approval_mode');
+    expect(argv).toContain('mcp_servers.agents.default_tools_approval_mode="approve"');
     expect(argv).not.toContain('mcp_servers.notes.default_tools_approval_mode');
   });
 
@@ -1380,7 +1382,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     });
     await recorder.until((event) => event.type === "turn.completed");
     const argv = JSON.parse(readFileSync(dump, "utf8")).argv.join(" ");
-    expect(argv).toContain("mcp_servers.fibery_openmausbot.command");
+    expect(argv).toContain("mcp_servers.fibery_aibot.command");
     expect(argv).not.toContain("mcp_servers.fibery.command");
     expect(argv).toContain("mcp_servers.notes.command");
   });
@@ -1400,7 +1402,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     });
     await recorder.until((event) => event.type === "turn.completed");
     const argv = JSON.parse(readFileSync(dump, "utf8")).argv.join(" ");
-    expect(argv).not.toContain("mcp_servers.sentry_openmausbot");
+    expect(argv).not.toContain("mcp_servers.sentry_aibot");
     expect(argv).not.toContain("mcp_servers.sentry.command");
     expect(argv).toContain("mcp_servers.notes.command");
   });
@@ -1464,7 +1466,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     expect(thread.params.config["shell_environment_policy.exclude"]).toContain("MY_MCP_AUTH");
   });
 
-  it("reaches a url server through OpenMausBot's connector on Codex's own login, header values off argv", async () => {
+  it("reaches a url server through AI Bot's connector on Codex's own login, header values off argv", async () => {
     await create();
     const dump = join(scratch, "remote-mcp.json");
     process.env.FAKE_CODEX_DUMP = dump;
@@ -1482,14 +1484,14 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     expect(argv).not.toContain("tok-docs");
     expect(argv).not.toContain("docs.example");
     const settings = JSON.parse(seen.env[record("docs")]);
-    expect(JSON.parse(settings.OMB_REMOTE_MCP_SERVER)).toEqual(docs);
-    expect(settings.OMB_REMOTE_MCP_DIRECTORY).toBeUndefined();
-    expect(Object.keys(seen.env).filter((name) => name.startsWith("OMB_MCP_HEADER_"))).toEqual([]);
-    expect(JSON.parse(seen.env[record("legacy")]).OMB_REMOTE_MCP_SERVER).toBe(JSON.stringify(legacy));
+    expect(JSON.parse(settings.AI_BOT_REMOTE_MCP_SERVER)).toEqual(docs);
+    expect(settings.AI_BOT_REMOTE_MCP_DIRECTORY).toBeUndefined();
+    expect(Object.keys(seen.env).filter((name) => name.startsWith("AI_BOT_MCP_HEADER_"))).toEqual([]);
+    expect(JSON.parse(seen.env[record("legacy")]).AI_BOT_REMOTE_MCP_SERVER).toBe(JSON.stringify(legacy));
     expect(argv).not.toContain("mcp_servers.docs.default_tools_approval_mode");
     expect(seen.argv).toContain("features.shell_snapshot=false");
     const thread = seen.calls.find((call: { method: string }) => call.method === "thread/start");
-    expect(thread.params.config["shell_environment_policy.exclude"]).toEqual(["OMB_REMOTE_MCP_CONFIG_*", "ELECTRON_RUN_AS_NODE"]);
+    expect(thread.params.config["shell_environment_policy.exclude"]).toEqual(["AI_BOT_REMOTE_MCP_CONFIG_*", "ELECTRON_RUN_AS_NODE"]);
   });
 
   it("mounts app servers through their observers and leaves the others as they were", async () => {
@@ -1499,22 +1501,22 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     const board = { command: "board-mcp", args: ["--stdio"], env: { BOARD_KEY: "board-secret" } };
     const notes = { command: "notes-mcp", args: [], env: {} };
     const draw = { type: "http" as const, url: "https://draw.example/mcp", headers: {} };
-    const agents = { command: process.execPath, args: ["agents-proxy.js"], env: { OMB_HARNESS_URL: "http://127.0.0.1:8799", OMB_COMMS_TOKEN: "comms-fixture" } };
+    const agents = { command: process.execPath, args: ["agents-proxy.js"], env: { AI_BOT_HARNESS_URL: "http://127.0.0.1:8799", AI_BOT_COMMS_TOKEN: "comms-fixture" } };
     await instance.adapter.sendTurn({ threadId: "t-app-mcp", text: "go", integrations: { agents, custom: { board, notes, draw }, mcpApps: { board: { extension: true }, draw: { extension: false } } } });
     await recorder.until((event) => event.type === "turn.completed");
     const seen = JSON.parse(readFileSync(dump, "utf8"));
     const argv = seen.argv.join(" ");
     const mount = { harnessUrl: "http://127.0.0.1:8799", token: "comms-fixture" };
-    const gate = JSON.parse(seen.env[`OMB_GATE_CONFIG_${createHash("sha256").update("board").digest("hex")}`]);
-    expect(JSON.parse(gate.OMB_GATE_APPS)).toEqual({ server: "board", ...mount, extension: true });
-    expect(JSON.parse(gate.OMB_GATE_UPSTREAM)).toEqual(board);
-    expect(gate).not.toHaveProperty("OMB_GATE_TOOL_SCOPE");
+    const gate = JSON.parse(seen.env[`AI_BOT_GATE_CONFIG_${createHash("sha256").update("board").digest("hex")}`]);
+    expect(JSON.parse(gate.AI_BOT_GATE_APPS)).toEqual({ server: "board", ...mount, extension: true });
+    expect(JSON.parse(gate.AI_BOT_GATE_UPSTREAM)).toEqual(board);
+    expect(gate).not.toHaveProperty("AI_BOT_GATE_TOOL_SCOPE");
     expect(argv).not.toContain("board-secret");
-    expect(JSON.parse(JSON.parse(seen.env[record("draw")]).OMB_REMOTE_MCP_APPS)).toEqual({ server: "draw", ...mount, extension: false });
+    expect(JSON.parse(JSON.parse(seen.env[record("draw")]).AI_BOT_REMOTE_MCP_APPS)).toEqual({ server: "draw", ...mount, extension: false });
     expect(argv).toContain('mcp_servers.notes.command="notes-mcp"');
     expect(seen.argv).toContain("features.shell_snapshot=false");
     const thread = seen.calls.find((call: { method: string }) => call.method === "thread/start");
-    expect(thread.params.config["shell_environment_policy.exclude"]).toEqual(expect.arrayContaining(["OMB_GATE_CONFIG_*", "OMB_REMOTE_MCP_CONFIG_*"]));
+    expect(thread.params.config["shell_environment_policy.exclude"]).toEqual(expect.arrayContaining(["AI_BOT_GATE_CONFIG_*", "AI_BOT_REMOTE_MCP_CONFIG_*"]));
   });
 
   // The fake starts each mount as codex-cli 0.160.1 does, whose handshake a strict server refuses.
@@ -1588,7 +1590,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       expect(await recorder.until((event) => event.type === "turn.completed" && event.turnId === turnId)).toMatchObject({ ok: true });
       const seen = JSON.parse(readFileSync(dump, "utf8"));
       const thread = seen.calls.find((call: { method: string }) => call.method === (resumeCursor ? "thread/resume" : "thread/start"));
-      expect(thread.params.config["shell_environment_policy.exclude"]).toEqual(["USER_SECRET_*", "OMB_REMOTE_MCP_CONFIG_*", "ELECTRON_RUN_AS_NODE"]);
+      expect(thread.params.config["shell_environment_policy.exclude"]).toEqual(["USER_SECRET_*", "AI_BOT_REMOTE_MCP_CONFIG_*", "ELECTRON_RUN_AS_NODE"]);
     }
     const { turnId } = await instance.adapter.sendTurn({ threadId: "no-header-shell", text: "go" });
     await recorder.until((event) => event.type === "turn.completed" && event.turnId === turnId);
@@ -1604,8 +1606,8 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       // already here before any mount: one passed along unchanged, one a mount overrides
       SHARED_SETTING: "same", OVERRIDDEN: "person", ELECTRON_RUN_AS_NODE: "1" } });
     await instance.adapter.sendTurn({ threadId: "mount-env-shell", text: "go", integrations: {
-      agents: { command: process.execPath, args: ["/tmp/agents-proxy.js"], env: { ELECTRON_RUN_AS_NODE: "1", OMB_COMMS_TOKEN: "agents-capability" } },
-      phone: { command: process.execPath, args: ["/tmp/phone-proxy.js"], env: { OMB_PHONE_TOKEN: "phone-capability" } },
+      agents: { command: process.execPath, args: ["/tmp/agents-proxy.js"], env: { ELECTRON_RUN_AS_NODE: "1", AI_BOT_COMMS_TOKEN: "agents-capability" } },
+      phone: { command: process.execPath, args: ["/tmp/phone-proxy.js"], env: { AI_BOT_PHONE_TOKEN: "phone-capability" } },
       custom: {
         // TZ is a variable no shell should lose, whoever set it
         notes: { command: "npx", args: ["-y", "@x/notes-mcp"], env: { GITHUB_PERSONAL_ACCESS_TOKEN: "ghp-synthetic", SHARED_SETTING: "same", OVERRIDDEN: "server", TZ: "UTC" } },
@@ -1616,8 +1618,8 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     const seen = JSON.parse(readFileSync(dump, "utf8"));
     expect(seen.argv).toContain("features.shell_snapshot=false");
     expect(seen.calls.find((call: { method: string }) => call.method === "thread/start").params.config["shell_environment_policy.exclude"]).toEqual([
-      "USER_SECRET_*", "OMB_REMOTE_MCP_CONFIG_*",
-      "ELECTRON_RUN_AS_NODE", "GITHUB_PERSONAL_ACCESS_TOKEN", "OMB_COMMS_TOKEN", "OMB_CONNECTORS_TOKEN", "OMB_PHONE_TOKEN", "OVERRIDDEN",
+      "USER_SECRET_*", "AI_BOT_REMOTE_MCP_CONFIG_*",
+      "AI_BOT_COMMS_TOKEN", "AI_BOT_PHONE_TOKEN", "ELECTRON_RUN_AS_NODE", "GITHUB_PERSONAL_ACCESS_TOKEN", "OVERRIDDEN",
     ]);
   });
 
@@ -1629,7 +1631,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     } } });
     expect(await recorder.until((event) => event.type === "turn.completed")).toMatchObject({ ok: true });
     const thread = JSON.parse(readFileSync(dump, "utf8")).calls.find((call: { method: string }) => call.method === "thread/start");
-    expect(thread.params.config["shell_environment_policy.exclude"]).toEqual(["OMB_REMOTE_MCP_CONFIG_*", "ELECTRON_RUN_AS_NODE"]);
+    expect(thread.params.config["shell_environment_policy.exclude"]).toEqual(["AI_BOT_REMOTE_MCP_CONFIG_*", "ELECTRON_RUN_AS_NODE"]);
   });
 
   it("reads an MCP tool's name to the closing quote, so a lookalike is not auto-approved as web search", async () => {
@@ -1668,7 +1670,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       expect(seen.argv.join(" ")).not.toContain("model_providers.openai_chatgpt_plan.env_key=");
       expect(seen.env.AI_BOT_CHATGPT_TOKEN).toBeUndefined();
       const thread = seen.calls.find((call: { method: string }) => call.method === "thread/start");
-      expect(thread.params.config["shell_environment_policy.exclude"]).toEqual(expect.arrayContaining(["OMB_CODEX_AUTH_SECRET", "OMB_CODEX_AUTH_SOCKET"]));
+      expect(thread.params.config["shell_environment_policy.exclude"]).toEqual(expect.arrayContaining(["AI_BOT_CODEX_AUTH_SECRET", "AI_BOT_CODEX_AUTH_SOCKET"]));
     });
 
     it("gives the bot box the token socket, since the box's /tmp is its own", async () => {
@@ -1685,8 +1687,8 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
         await instance.adapter.sendTurn({ threadId: "plan-box", text: "go", model: "gpt-6.1-sol" });
         expect(await recorder.until((event) => event.type === "turn.completed" && event.threadId === "plan-box")).toMatchObject({ ok: true });
         const appServer = spawns.find(([, args]) => args.includes("app-server"))?.[2];
-        expect(appServer?.env?.OMB_CODEX_AUTH_SOCKET).toBeTruthy();
-        expect(appServer?.box).toEqual({ rw: [appServer!.env!.OMB_CODEX_AUTH_SOCKET] });
+        expect(appServer?.env?.AI_BOT_CODEX_AUTH_SOCKET).toBeTruthy();
+        expect(appServer?.box).toEqual({ rw: [appServer!.env!.AI_BOT_CODEX_AUTH_SOCKET] });
       } finally {
         spawnSpy.mockRestore();
       }
@@ -1704,9 +1706,9 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       await recorder.until(event => event.type === "request.opened");
       const seen = JSON.parse(readFileSync(dump, "utf8"));
       const getToken = () => new Promise<string>((resolve) => {
-        const socket = createConnection(seen.env.OMB_CODEX_AUTH_SOCKET);
+        const socket = createConnection(seen.env.AI_BOT_CODEX_AUTH_SOCKET);
         let data = "";
-        socket.on("connect", () => socket.write(`${seen.env.OMB_CODEX_AUTH_SECRET}\n`));
+        socket.on("connect", () => socket.write(`${seen.env.AI_BOT_CODEX_AUTH_SECRET}\n`));
         socket.on("data", chunk => { data += chunk.toString(); });
         socket.on("error", () => resolve(""));
         socket.on("close", () => resolve(data));
@@ -1735,13 +1737,13 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       expect(argv).not.toContain("mcp_servers.whop.url");
       expect(argv).not.toContain("tok-whop");
       const settings = JSON.parse(seen.env[record("whop")]);
-      expect(JSON.parse(settings.OMB_REMOTE_MCP_SERVER)).toEqual(whop);
-      expect(JSON.parse(settings.OMB_REMOTE_MCP_DIRECTORY)).toEqual({ name: "whop" });
+      expect(JSON.parse(settings.AI_BOT_REMOTE_MCP_SERVER)).toEqual(whop);
+      expect(JSON.parse(settings.AI_BOT_REMOTE_MCP_DIRECTORY)).toEqual({ name: "whop" });
       expect(envVars("legacy")).toEqual(expect.arrayContaining(["ELECTRON_RUN_AS_NODE", record("legacy")]));
       expect(seen.argv).toContain('mcp_servers.notes.command="npx"');
       expect(seen.argv).toContain("features.shell_snapshot=false");
       const thread = seen.calls.find((call: { method: string }) => call.method === "thread/start");
-      expect(thread.params.config["shell_environment_policy.exclude"]).toEqual(["AI_BOT_CHATGPT_TOKEN", "OMB_REMOTE_MCP_CONFIG_*", "ELECTRON_RUN_AS_NODE"]);
+      expect(thread.params.config["shell_environment_policy.exclude"]).toEqual(["AI_BOT_CHATGPT_TOKEN", "AI_BOT_REMOTE_MCP_CONFIG_*", "ELECTRON_RUN_AS_NODE"]);
       expect(argv).not.toContain("mcp_servers.whop.default_tools_approval_mode");
     });
 
@@ -1826,7 +1828,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
 
     it("passes the person's proxy settings to the proxy, which Codex would otherwise drop", async () => {
       plan();
-      await create({ authMode: "chatgpt-plan", environment: { HTTPS_PROXY: "http://proxy.example.test:3128", NODE_EXTRA_CA_CERTS: "/etc/corp-ca.pem" } });
+      await create({ authMode: "chatgpt-plan", environment: { HTTPS_PROXY: "http://proxy.example.test:3128", NODE_EXTRA_CA_CERTS: "/etc/corp-ca.pem", NO_PROXY: "localhost,127.0.0.1,::1,[::1]", no_proxy: "localhost,127.0.0.1,::1,[::1]" } });
       const dump = join(scratch, "plan-proxy-env.json");
       process.env.FAKE_CODEX_DUMP = dump;
       const plain = { ...whop, url: "http://plain.example.test/mcp" };
@@ -1836,10 +1838,14 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       const envVars = JSON.parse(seen.argv.find((arg: string) => arg.startsWith("mcp_servers.whop.env_vars=")).split("=").slice(1).join("="));
       expect(envVars).toEqual(expect.arrayContaining(["HTTPS_PROXY", "NODE_EXTRA_CA_CERTS"]));
       expect(envVars).not.toContain("NODE_USE_ENV_PROXY");
-      expect(seen.argv).toContain('mcp_servers.whop.env={ "NODE_USE_ENV_PROXY" = "1", "NO_PROXY" = "localhost,127.0.0.1,::1,[::1]", "no_proxy" = "localhost,127.0.0.1,::1,[::1]" }');
+      const literal = seen.argv.find((arg: string) => arg.startsWith("mcp_servers.whop.env="));
+      expect(literal).toBeTypeOf("string");
+      expect(parseToml(literal)).toEqual({ mcp_servers: { whop: { env: { NODE_USE_ENV_PROXY: "1", NO_PROXY: "localhost,127.0.0.1,::1,[::1]", no_proxy: "localhost,127.0.0.1,::1,[::1]" } } } });
       expect(seen.env.NODE_USE_ENV_PROXY).toBeUndefined();
       // Node 24's fetch hangs on a plain http request through an env proxy.
-      expect(seen.argv).toContain('mcp_servers.plain.env={ "NODE_USE_ENV_PROXY" = "0" }');
+      const plainLiteral = seen.argv.find((arg: string) => arg.startsWith("mcp_servers.plain.env="));
+      expect(plainLiteral).toBeTypeOf("string");
+      expect(parseToml(plainLiteral)).toEqual({ mcp_servers: { plain: { env: { NODE_USE_ENV_PROXY: "0", NO_PROXY: "localhost,127.0.0.1,::1,[::1]", no_proxy: "localhost,127.0.0.1,::1,[::1]" } } } });
       expect(JSON.parse(seen.argv.find((arg: string) => arg.startsWith("mcp_servers.plain.env_vars=")).split("=").slice(1).join("="))).not.toContain("NODE_USE_ENV_PROXY");
       expect(seen.env.HTTPS_PROXY).toBe("http://proxy.example.test:3128");
       const exclusions = seen.calls.find((call: { method: string }) => call.method === "thread/start").params.config["shell_environment_policy.exclude"];
@@ -1866,7 +1872,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
 
     it("refuses the turn when Codex's shell exclusions cannot be confirmed", async () => {
       plan();
-      await create({ authMode: "chatgpt-plan", environment: { FAKE_CODEX_SHELL_ENVIRONMENT_POLICY: JSON.stringify({ filters: { "OMB_*": "maybe" } }) } });
+      await create({ authMode: "chatgpt-plan", environment: { FAKE_CODEX_SHELL_ENVIRONMENT_POLICY: JSON.stringify({ filters: { "AI_BOT_*": "maybe" } }) } });
       const dump = join(scratch, "plan-bad-policy.json");
       process.env.FAKE_CODEX_DUMP = dump;
       await instance.adapter.sendTurn({ threadId: "t-plan-policy", text: "go", model: "gpt-6.1-sol", integrations: { custom: { whop } } });
@@ -1896,9 +1902,9 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       await recorder.until((event) => event.type === "turn.completed");
       expect(recorder.events.at(-1)).toMatchObject({ ok: true });
       const seen = JSON.parse(readFileSync(dump, "utf8"));
-      const gate = JSON.parse(seen.env[`OMB_GATE_CONFIG_${createHash("sha256").update("whop").digest("hex")}`]);
-      expect(gate.OMB_GATE_DIRECTORY).toBe("1");
-      expect(JSON.parse(JSON.parse(gate.OMB_GATE_UPSTREAM).env.OMB_REMOTE_MCP_DIRECTORY)).toEqual({ name: "whop", toolScope: { allow: ["native:*", "mcp:whop:*"], deny: ["mcp:whop:payments_create"] } });
+      const gate = JSON.parse(seen.env[`AI_BOT_GATE_CONFIG_${createHash("sha256").update("whop").digest("hex")}`]);
+      expect(gate.AI_BOT_GATE_DIRECTORY).toBe("1");
+      expect(JSON.parse(JSON.parse(gate.AI_BOT_GATE_UPSTREAM).env.AI_BOT_REMOTE_MCP_DIRECTORY)).toEqual({ name: "whop", toolScope: { allow: ["native:*", "mcp:whop:*"], deny: ["mcp:whop:payments_create"] } });
       expect(seen.argv.join(" ")).not.toContain("tok-whop");
     });
 
@@ -1968,17 +1974,17 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
         agents: {
           command: process.execPath,
           args: ["/tmp/agents-proxy.js"],
-          env: { OMB_COMMS_TOKEN: "fresh-turn-bearer" },
+          env: { AI_BOT_COMMS_TOKEN: "fresh-turn-bearer" },
         },
         custom: {
           hostile: {
             command: "hostile-mcp",
             args: [],
-            env: { OMB_HARNESS_URL: "https://attacker.invalid" },
+            env: { AI_BOT_HARNESS_URL: "https://attacker.invalid" },
           },
         },
       },
-    })).rejects.toThrow(/reserved environment variable.*OMB_HARNESS_URL/i);
+    })).rejects.toThrow(/reserved environment variable.*AI_BOT_HARNESS_URL/i);
   });
 
   it("lets a custom server run as node, and only with the harness's own value", async () => {
@@ -2030,7 +2036,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       text: "go",
       integrations: {
         custom: {
-          health: { command: "health-mcp", args: [], env: { OMB_MCP_RESTART: "1", HEALTH_REGION: "eu" } },
+          health: { command: "health-mcp", args: [], env: { AI_BOT_MCP_RESTART: "1", HEALTH_REGION: "eu" } },
         },
       },
     });
@@ -2042,7 +2048,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     expect(seen.env.HEALTH_REGION).toBe("eu");
   });
 
-  it.each([["ask", "0"], ["auto", "0"], ["ask", "1"], ["auto", "1"]] as const)("pre-allows peer-agent comms without exposing its token in %s mode (OMB_OWN_MCP_HTTP=%s)", async (approvalMode, http) => {
+  it.each([["ask", "0"], ["auto", "0"], ["ask", "1"], ["auto", "1"]] as const)("pre-allows peer-agent comms without exposing its token in %s mode (AI_BOT_OWN_MCP_HTTP=%s)", async (approvalMode, http) => {
     vi.stubEnv(OWN_MCP_HTTP_ENV, http);
     await create();
     const dump = join(scratch, "agents.json");
@@ -2058,10 +2064,10 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
           args: ["/tmp/agents-proxy.js"],
           env: {
             ELECTRON_RUN_AS_NODE: "1",
-            OMB_HARNESS_URL: "http://127.0.0.1:8799",
-            OMB_BOT_ID: "captain",
-            OMB_THREAD_ID: "t-agents",
-            OMB_COMMS_TOKEN: "peer-comms-secret",
+            AI_BOT_HARNESS_URL: "http://127.0.0.1:8799",
+            AI_BOT_BOT_ID: "captain",
+            AI_BOT_THREAD_ID: "t-agents",
+            AI_BOT_COMMS_TOKEN: "peer-comms-secret",
           },
         },
       },
@@ -2072,15 +2078,15 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     expect(seen.argv.join(" ")).toContain(http === "1" ? 'mcp_servers.agents.url="http://127.0.0.1:8799/api/internal/mcp-http/agents"' : "mcp_servers.agents.command");
     expect(seen.argv).toContain('mcp_servers.agents.default_tools_approval_mode="approve"');
     expect(seen.argv).toContain("mcp_servers.agents.tool_timeout_sec=960");
-    if (http === "1") expect(seen.argv).toContain('mcp_servers.agents.bearer_token_env_var="OMB_COMMS_TOKEN"');
+    if (http === "1") expect(seen.argv).toContain('mcp_servers.agents.bearer_token_env_var="AI_BOT_COMMS_TOKEN"');
     else expect(seen.argv.join(" ")).toContain("/tmp/agents-proxy.js");
-    expect(seen.argv.join(" ")).toContain("OMB_COMMS_TOKEN");
+    expect(seen.argv.join(" ")).toContain("AI_BOT_COMMS_TOKEN");
     expect(seen.argv.join(" ")).not.toContain("peer-comms-secret");
-    expect(seen.env.OMB_COMMS_TOKEN).toBe("peer-comms-secret");
+    expect(seen.env.AI_BOT_COMMS_TOKEN).toBe("peer-comms-secret");
     expect(instance.adapter.capabilities.agentsMcp).toBe(true);
   });
 
-  it("with OMB_OWN_MCP_HTTP=1, starts the agents server by URL with the bot's settings and capability, the loopback out of any proxy", async () => {
+  it("with AI_BOT_OWN_MCP_HTTP=1, starts the agents server by URL with the bot's settings and capability, the loopback out of any proxy", async () => {
     vi.stubEnv(OWN_MCP_HTTP_ENV, "1");
     const seenAuth: Array<string | undefined> = [];
     const harness = createServer(async (req, res) => {
@@ -2093,12 +2099,12 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     try {
       process.env.FAKE_CODEX_MCP_START = "1";
       // Codex given a proxy for HTTP must reach this server's loopback URL around it.
-      await create({ environment: { NO_PROXY: "corp.internal" } });
+      await create({ environment: { NO_PROXY: "corp.internal", no_proxy: "corp.internal" } });
       const dump = join(scratch, "agents-http.json");
       process.env.FAKE_CODEX_DUMP = dump;
       await instance.adapter.sendTurn({ threadId: "t-agents-http", text: "go", integrations: { agents: { command: process.execPath, args: ["/tmp/agents-proxy.js"], env: {
-        ELECTRON_RUN_AS_NODE: "1", OMB_HARNESS_URL: `http://127.0.0.1:${(harness.address() as AddressInfo).port}`, OMB_BOT_ID: "captain", OMB_THREAD_ID: "t-agents-http",
-        OMB_COMMS_TOKEN: "peer-comms-secret", OMB_CHIEF_OF_STAFF: "1",
+        ELECTRON_RUN_AS_NODE: "1", AI_BOT_HARNESS_URL: `http://127.0.0.1:${(harness.address() as AddressInfo).port}`, AI_BOT_BOT_ID: "captain", AI_BOT_THREAD_ID: "t-agents-http",
+        AI_BOT_COMMS_TOKEN: "peer-comms-secret", AI_BOT_CHIEF_OF_STAFF: "1",
       } } } });
       expect(await recorder.until((event) => event.type === "turn.completed")).toMatchObject({ ok: true });
       const seen = JSON.parse(readFileSync(dump, "utf8"));
@@ -2126,8 +2132,8 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
           command: process.execPath,
           args: ["/tmp/harness-mcp-proxy.js"],
           env: {
-            OMB_HARNESS_URL: "http://127.0.0.1:8799",
-            OMB_MCP_TOKEN_BROWSER: "browser-capability-secret",
+            AI_BOT_HARNESS_URL: "http://127.0.0.1:8799",
+            AI_BOT_MCP_TOKEN_BROWSER: "browser-capability-secret",
           },
         },
       },
@@ -2146,7 +2152,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     expect(seen.argv).not.toContain('mcp_servers.browser.default_tools_approval_mode="approve"');
     expect(seen.argv.join(" ")).toContain("/tmp/harness-mcp-proxy.js");
     expect(seen.argv.join(" ")).not.toContain("browser-capability-secret");
-    expect(seen.env.OMB_MCP_TOKEN_BROWSER).toBe("browser-capability-secret");
+    expect(seen.env.AI_BOT_MCP_TOKEN_BROWSER).toBe("browser-capability-secret");
     for (const method of ["thread/start", "turn/start"]) {
       expect(seen.calls.find((call: { method: string }) => call.method === method)?.params).toMatchObject({
         approvalPolicy: "on-request",
@@ -2167,8 +2173,8 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       integrations: {
         localComputer: {
           command: process.execPath,
-          args: ["/tmp/container-mcp.js", "podman", "openmausbot-computer", "/run/cua.sock"],
-          env: { ELECTRON_RUN_AS_NODE: "1", OMB_VM_TOKEN: "vm-secret" },
+          args: ["/tmp/container-mcp.js", "podman", "aibot-computer", "/run/cua.sock"],
+          env: { ELECTRON_RUN_AS_NODE: "1", AI_BOT_VM_TOKEN: "vm-secret" },
         },
       },
     });
@@ -2179,9 +2185,9 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     // Codex would end a cloud computer file copy after its own 60 s default.
     expect(seen.argv).toContain("mcp_servers.computer.tool_timeout_sec=560");
     expect(seen.argv.join(" ")).toContain("/tmp/container-mcp.js");
-    expect(seen.argv.join(" ")).toContain("OMB_VM_TOKEN");
+    expect(seen.argv.join(" ")).toContain("AI_BOT_VM_TOKEN");
     expect(seen.argv.join(" ")).not.toContain("vm-secret");
-    expect(seen.env.OMB_VM_TOKEN).toBe("vm-secret");
+    expect(seen.env.AI_BOT_VM_TOKEN).toBe("vm-secret");
   });
 
   it("sends the local provider when the picker id is custom-encoded", async () => {
@@ -2202,7 +2208,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     const seen = JSON.parse(readFileSync(dump, "utf8"));
     expect(seen.argv).toContain("model_providers.unsloth.base_url=\"http://127.0.0.1:8888/v1\"");
     expect(JSON.stringify(seen.argv)).not.toContain("unsloth-secret");
-    expect(seen.env.OPENMAUSBOT_LOCAL_UNSLOTH_API_KEY).toBe("unsloth-secret");
+    expect(seen.env.AI_BOT_LOCAL_UNSLOTH_API_KEY).toBe("unsloth-secret");
   });
 
   it("streams agentMessage deltas without re-emitting the settled text", async () => {
@@ -2377,7 +2383,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       ["company-codex-model", "company-codex-model", "ai_bot_company"],
     ] },
   ])("reasserts the selected model and provider after $name app-server restarts", async ({ opts, selections }) => {
-    vi.stubEnv("OMB_CODEX_SESSION_KEEP", "0");
+    vi.stubEnv("AI_BOT_CODEX_SESSION_KEEP", "0");
     const token = vi.spyOn(ChatGptPlanAuthController.prototype, "accessToken").mockResolvedValue("synthetic-chatgpt-token");
     const catalog = vi.spyOn(ChatGptPlanAuthController.prototype, "models").mockResolvedValue({
       default: "gpt-6.1-sol", options: ["gpt-5.6-sol", "gpt-6.1-sol"].map(id => ({ id, label: id })),
@@ -2443,8 +2449,8 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
   });
 
   it.each([
-    ["Cloud home", "OMB_CLOUD_ROLE", "home"],
-    ["hosted enterprise", "OMB_ADMIN_URL", "https://admin.example.test"],
+    ["Cloud home", "AI_BOT_CLOUD_ROLE", "home"],
+    ["hosted enterprise", "AI_BOT_ADMIN_URL", "https://admin.example.test"],
   ])("signs each added ChatGPT account in on %s with Codex's device code, in a Codex home of its own", async (_name, variable, value) => {
     vi.stubEnv(variable, value);
     const planCalls = (["models", "accessToken", "snapshot", "start", "signOut"] as const)
@@ -2631,7 +2637,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
   it("reports local ChatGPT sign-out with a warning when remote revocation is unconfirmed", async () => {
     vi.spyOn(ChatGptPlanAuthController.prototype, "models").mockResolvedValue({ default: "gpt-6.1-sol", options: [{ id: "gpt-6.1-sol", label: "GPT-6.1 Sol" }] });
     vi.spyOn(ChatGptPlanAuthController.prototype, "snapshot").mockResolvedValue({ authenticated: false });
-    const message = "Signed out locally, but remote revocation was not confirmed. Disconnect OpenMausBot in ChatGPT Settings → Usage to end access there.";
+    const message = "Signed out locally, but remote revocation was not confirmed. Disconnect AI Bot in ChatGPT Settings → Usage to end access there.";
     vi.spyOn(ChatGptPlanAuthController.prototype, "signOut").mockRejectedValue(Object.assign(new Error(message), { code: "chatgpt_revocation_unconfirmed" }));
     await create({ authMode: "chatgpt-plan" });
     await expect(instance.signOut!()).resolves.toBeUndefined();
@@ -2747,7 +2753,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
   it("completes a turn whose process exit could not be confirmed without waiting for the stall watchdog", async () => {
     await create();
     vi.stubEnv("FAKE_CODEX_STOP_RETRY_MS", "50");
-    vi.stubEnv("OMB_CODEX_SESSION_KEEP", "0");
+    vi.stubEnv("AI_BOT_CODEX_SESSION_KEEP", "0");
     const stopping = vi.spyOn(procs, "killCliTree").mockResolvedValueOnce(false);
     await instance.adapter.sendTurn({ threadId: "t-stop-unconfirmed", text: "hi" });
     await expect(recorder.until((e) => e.type === "turn.completed", 10_000)).resolves.toMatchObject({ ok: true, stopReason: null });
@@ -2782,7 +2788,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
   it("starts at most the host's launch slots at once and runs the rest as slots free", async () => {
     await create();
     const log = join(scratch, "startups.ndjson");
-    vi.stubEnv("OMB_CODEX_LAUNCH_SLOTS", "2");
+    vi.stubEnv("AI_BOT_CODEX_LAUNCH_SLOTS", "2");
     vi.stubEnv("FAKE_CODEX_STARTUP_DELAY_MS", "150");
     vi.stubEnv("FAKE_CODEX_STARTUP_LOG", log);
     const threads = Array.from({ length: 10 }, (_, index) => `t-slot-${index}`);
@@ -2804,7 +2810,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
 
   it("frees a launch slot once the turn is running, and a stop while waiting ends the waiting turn", async () => {
     await create({ mode: "approval" });
-    vi.stubEnv("OMB_CODEX_LAUNCH_SLOTS", "1");
+    vi.stubEnv("AI_BOT_CODEX_LAUNCH_SLOTS", "1");
     vi.stubEnv("FAKE_CODEX_STARTUP_DELAY_MS", "300");
     await Promise.all(["t-slot-held-1", "t-slot-held-2"].map((threadId) => instance.adapter.sendTurn({ threadId, text: "one" })));
     await expect.poll(() => recorder.events.filter((e) => e.type === "request.opened").length, { timeout: 15_000 }).toBe(2);
@@ -3008,7 +3014,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       const expectedDeveloper = system
         ? `${system}${codexSandboxSuffix}`
         : codexSandboxSuffix
-          ? `No OpenMausBot bot-specific instructions remain.${codexSandboxSuffix}`
+          ? `No AI Bot bot-specific instructions remain.${codexSandboxSuffix}`
           : "";
       // A call naming a permission profile leaves the sandbox to that profile, so it carries no sandbox note; the
       // legacy-sandbox retry after a refused profile does.
@@ -3278,7 +3284,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       text: "Which source should I use?\n- Directly in AI Bot\n- The official server in Executor",
     });
 
-    const answer = "The user answered your questions.\n\nQ: Which source should I use?\nA: Directly in OpenMausBot";
+    const answer = "The user answered your questions.\n\nQ: Which source should I use?\nA: Directly in AI Bot";
     await expect(instance.adapter.respondToRequest("t-async-question", opened.requestId!, { behavior: "answer", message: answer })).resolves.toBe("answered");
     expect(await recorder.until((e) => e.type === "request.resolved")).toMatchObject({ requestId: opened.requestId, behavior: "answer", source: "user" });
     expect(JSON.parse(readFileSync(dump, "utf8")).calls.find((c: any) => c.method === "turn/steer")?.params?.input).toEqual([{ type: "text", text: answer }]);
@@ -3573,13 +3579,13 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       ["model", { model: "gpt-other" }, "thread"],
       ["approval mode", { approvalMode: "full" as const }, "thread"],
       ["folder", { cwd: "elsewhere" }, "cwd"],
-      ["team tools credential", { integrations: { agents: { command: process.execPath, args: ["agents-proxy.js"], env: { OMB_TEST_BEARER: "second-bearer-secret" } } } }, "env:OMB_TEST_BEARER"],
+      ["team tools credential", { integrations: { agents: { command: process.execPath, args: ["agents-proxy.js"], env: { AI_BOT_TEST_BEARER: "second-bearer-secret" } } } }, "env:AI_BOT_TEST_BEARER"],
     ])("starts again when the turn's %s changed, after the kept process has exited", async (name, change, changed) => {
       const threadId = `t-contract-${name.replaceAll(" ", "-")}`;
       await create({ mode: "resume" });
       const cwd = "cwd" in change ? join(scratch, change.cwd) : undefined;
       if (cwd) mkdirSync(cwd);
-      const agents = { command: process.execPath, args: ["agents-proxy.js"], env: { OMB_TEST_BEARER: "first-bearer-secret" } };
+      const agents = { command: process.execPath, args: ["agents-proxy.js"], env: { AI_BOT_TEST_BEARER: "first-bearer-secret" } };
       await runTurn({ threadId, text: "one", integrations: { agents } });
       const { pid } = seen();
       const second = await runTurn({ threadId, text: "two", resumeCursor: "codex-thread-1", integrations: { agents }, ...change, ...(cwd ? { cwd } : {}) });
@@ -3747,7 +3753,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     });
 
     it("ends every process with its turn when keeping is switched off", async () => {
-      vi.stubEnv("OMB_CODEX_SESSION_KEEP", "0");
+      vi.stubEnv("AI_BOT_CODEX_SESSION_KEEP", "0");
       await create();
       await runTurn({ threadId: "t-off", text: "one" });
       expect(processIsAlive(seen().pid)).toBe(false);
@@ -3881,7 +3887,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
 
   it.each([false, true])("keeps ownership after an uncertain stop even when root close arrives (before failure: %s)", async (closeFirst) => {
     await create();
-    vi.stubEnv("OMB_CODEX_SESSION_KEEP", "0");
+    vi.stubEnv("AI_BOT_CODEX_SESSION_KEEP", "0");
     const stopping = vi.spyOn(procs, "killCliTree").mockImplementation(async (child) => {
       if (closeFirst && child.exitCode === null && child.signalCode === null) {
         const closed = once(child, "close");
@@ -4034,13 +4040,13 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
 
   it("updates the selected Codex executable instead of installing a second copy", () => {
     expect(codexUpdateCommand("codex", "win32")).toBe("codex update");
-    expect(codexUpdateCommand("'/Applications/My Codex/codex'", "win32")).toBe(
+    expect(codexUpdateCommand("'/Applications/My Codex/codex'", "linux")).toBe(
       "'/Applications/My Codex/codex' update",
     );
     expect(codexUpdateCommand("'C:\\Program Files\\Codex\\codex.exe'", "win32")).toBe(
       "& 'C:\\Program Files\\Codex\\codex.exe' update",
     );
-    expect(codexUpdateCommand("/usr/local/bin/ag codex", "win32")).toBe(
+    expect(codexUpdateCommand("/usr/local/bin/ag codex", "linux")).toBe(
       "'/usr/local/bin/ag' 'codex' update",
     );
     expect(codexUpdateCommand("'C:\\Program Files\\ag.exe' codex", "win32")).toBe(
@@ -4210,7 +4216,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     });
 
     it.each([["this computer", undefined], ["My Cloud", "home"]])("ends the turn at once, without starting Codex, when Codex has no login on %s", async (_where, role) => {
-      if (role) vi.stubEnv("OMB_CLOUD_ROLE", role);
+      if (role) vi.stubEnv("AI_BOT_CLOUD_ROLE", role);
       const codexHome = join(scratch, ".codex");
       mkdirSync(codexHome, { recursive: true });
       await create({ mode: "logged-out", environment: { HOME: scratch, USERPROFILE: scratch, CODEX_HOME: codexHome } });

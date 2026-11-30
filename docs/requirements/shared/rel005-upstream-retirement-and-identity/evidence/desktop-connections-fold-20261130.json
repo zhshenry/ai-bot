@@ -1,0 +1,243 @@
+{
+  "date": "2026-11-30",
+  "scope": "Cloud and VPS credential editors move under their own desktop disclosure rows",
+  "implementation": "complete",
+  "tests": {
+    "passed": 172,
+    "failed": 4,
+    "skipped": 2
+  },
+  "failures": [
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/src/components/keys/key-catalog.test.ts",
+      "name": "every credential has one home on the keys page files each workspace credential under exactly one row, in one section",
+      "status": "failed"
+    },
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/src/components/keys/key-catalog.test.ts",
+      "name": "every credential has one home on the keys page covers every key the desktop keeps in its encrypted store, saving the ones with a row through that store",
+      "status": "failed"
+    },
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/src/components/keys/KeysPage.dom.test.ts",
+      "name": "Your own servers (SSH) adds named servers as one list, leaving the default alias alone, and lists each as a link to its row on Devices",
+      "status": "failed"
+    },
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/server/vps-computer.test.ts",
+      "name": "a missing Docker CLI gives every platform it ships one install line",
+      "status": "failed"
+    }
+  ],
+  "checks": {
+    "isolatedUiBuild": "passed",
+    "changedFileLint": "passed",
+    "frontendTypes": "passed in the final follow-up",
+    "serverTypes": "passed in the final follow-up",
+    "localization": "passed in the final follow-up",
+    "previousIsolatedUi": {
+      "status": "passed",
+      "checks": 9,
+      "provenance": "Completed runner stdout before final repeat-search refinement; screenshots retained",
+      "scope": "native credential rejection/retry/masking, key search, general search, desktop, 430px dark English, Enter collapse; owned loopback provider only"
+    },
+    "finalIsolatedUiAttempt": {
+      "scope": "Isolated Electron, temporary data and an owned loopback Boat API; no real credentials, SSH connection or desktop creation",
+      "checks": [
+        {
+          "label": "Desktop connections start collapsed under their owning rows",
+          "kinds": [
+            "cloud",
+            "private",
+            "servers"
+          ],
+          "cloud": "false",
+          "server": "false",
+          "groups": [
+            "运行状态",
+            "浏览器",
+            "桌面",
+            "浏览器配置"
+          ],
+          "cloudForms": 0,
+          "serverForms": 0,
+          "width": 1150,
+          "documentWidth": 1150,
+          "overflow": false
+        },
+        {
+          "label": "Cloud key editor expands below Cloud desktops without another section",
+          "kinds": [
+            "cloud",
+            "private",
+            "servers"
+          ],
+          "cloud": "true",
+          "server": "false",
+          "groups": [
+            "运行状态",
+            "浏览器",
+            "桌面",
+            "浏览器配置"
+          ],
+          "cloudForms": 1,
+          "serverForms": 0,
+          "width": 1150,
+          "documentWidth": 1150,
+          "overflow": false
+        },
+        {
+          "label": "Rejected key retains an editable field and reports the owned fake provider failure"
+        },
+        {
+          "label": "Retry saves the fake cloud key through the native credential flow and displays it masked"
+        },
+        {
+          "label": "Settings key search opens the cloud fold and focuses its replace control"
+        },
+        {
+          "label": "VPS search opens only its server configuration; SSH draft stays local",
+          "kinds": [
+            "cloud",
+            "private",
+            "servers"
+          ],
+          "cloud": "false",
+          "server": "true",
+          "groups": [
+            "运行状态",
+            "浏览器",
+            "桌面",
+            "浏览器配置"
+          ],
+          "cloudForms": 0,
+          "serverForms": 1,
+          "width": 1150,
+          "documentWidth": 1150,
+          "overflow": false
+        },
+        {
+          "label": "Keyboard Enter collapses the server configuration"
+        },
+        {
+          "label": "General cloud-desktop search opens the right fold and scrolls its heading into view"
+        },
+        {
+          "label": "Repeated general search reopens a manually collapsed connection"
+        },
+        {
+          "label": "English dark 430px layout keeps both expanded forms within the settings column",
+          "kinds": [
+            "cloud",
+            "private",
+            "servers"
+          ],
+          "cloud": "true",
+          "server": "true",
+          "groups": [
+            "Status",
+            "Browser",
+            "Desktops",
+            "Browser profiles"
+          ],
+          "cloudForms": 1,
+          "serverForms": 1,
+          "width": 430,
+          "documentWidth": 430,
+          "overflow": false
+        },
+        {
+          "label": "Narrow general search enters the existing server page and focuses its configuration",
+          "kinds": [
+            "cloud",
+            "private",
+            "servers"
+          ],
+          "cloud": "false",
+          "server": "true",
+          "groups": [
+            "Status",
+            "Browser",
+            "Desktops",
+            "Browser profiles"
+          ],
+          "cloudForms": 0,
+          "serverForms": 1,
+          "width": 430,
+          "documentWidth": 430,
+          "overflow": false
+        }
+      ],
+      "providerRequests": [
+        {
+          "method": "GET",
+          "pathname": "/sandboxes"
+        },
+        {
+          "method": "GET",
+          "pathname": "/sandboxes"
+        },
+        {
+          "method": "GET",
+          "pathname": "/sandboxes"
+        },
+        {
+          "method": "GET",
+          "pathname": "/sandboxes"
+        },
+        {
+          "method": "GET",
+          "pathname": "/sandboxes"
+        },
+        {
+          "method": "GET",
+          "pathname": "/sandboxes"
+        },
+        {
+          "method": "GET",
+          "pathname": "/sandboxes"
+        },
+        {
+          "method": "GET",
+          "pathname": "/sandboxes"
+        },
+        {
+          "method": "GET",
+          "pathname": "/sandboxes"
+        },
+        {
+          "method": "GET",
+          "pathname": "/sandboxes"
+        },
+        {
+          "method": "GET",
+          "pathname": "/sandboxes"
+        },
+        {
+          "method": "GET",
+          "pathname": "/sandboxes"
+        },
+        {
+          "method": "GET",
+          "pathname": "/sandboxes"
+        }
+      ],
+      "status": "passed"
+    },
+    "previousBlockedUiAttempt": {
+      "scope": "Isolated Electron, temporary data and an owned loopback Boat API; no real credentials, SSH connection or desktop creation",
+      "checks": [],
+      "providerRequests": [],
+      "status": "failed",
+      "error": "Error: verification server exited before it was ready; see C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\desktop-connections-fold-20261130\\temp\\aibot-verification-evidence\\server-1795972055663-29892.log\nfile:///C:/Myself/vibe_coding/ai_bot/server/routes/image-settings.ts:8\r\nimport { customImageUrl, nativeImageUrl, imageProviderKey, imageSlots,                       } from \"../image-generation.ts\";\r\n                                                           ^^^^^^^^^^\r\nSyntaxError: The requested module '../image-generation.ts' does not provide an export named 'imageSlots'\r\n    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)\r\n    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)\r\n    at async node:internal/modules/esm/loader:633:26\r\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\r\n\r\nNode.js v24.16.0\r\n"
+    }
+  },
+  "pending": [],
+  "limitations": [
+    "No real cloud provider credentials or SSH connection used",
+    "Python unavailable; premium static audit not run"
+  ],
+  "delivery": "local source only; not committed, pushed, packaged or released",
+  "startupLog": "desktop-connections-fold-20261130-startup.log",
+  "verification": "All 11 isolated UI checks completed; four documented baseline regression failures remain"
+}

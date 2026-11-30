@@ -633,6 +633,21 @@ export function latestPersonLineAts(threadIds: readonly string[]): Map<string, n
     "AND json_extract(json, '$.peerAsk') IS NULL AND json_extract(json, '$.relayed') IS NULL");
 }
 
+export function welcomeOnlyThreads(threadIds: readonly string[]): Set<string> {
+  const ids = [...new Set(threadIds.filter((id) => id.length > 0))];
+  if (!ids.length) return new Set();
+  const rows = prepared(`SELECT value AS threadId FROM json_each(?) AS threads WHERE CASE WHEN EXISTS (
+    SELECT 1 FROM messages WHERE thread_id = threads.value AND (
+      role <> 'bot' OR kind NOT IN ('text', 'options') OR (
+        json_extract(json, '$.helperIntro') IS NOT 1 AND json_type(json, '$.helperFollowup') IS NOT 'object'
+        AND json_extract(json, '$.setupOffer') IS NOT 1
+      )
+    )
+  ) THEN 0 ELSE EXISTS (SELECT 1 FROM messages WHERE thread_id = threads.value) END`)
+    .all(JSON.stringify(ids)) as Array<{ threadId: string }>;
+  return new Set(rows.map((row) => row.threadId));
+}
+
 /** One MAX per thread, so SQLite reads the newest entry of an index on (thread_id, value) instead of every row. */
 function newestAts(threadIds: readonly string[], where: string, at = "at", index = ""): Map<string, number> {
   const ids = [...new Set(threadIds.filter((id) => id.length > 0))];

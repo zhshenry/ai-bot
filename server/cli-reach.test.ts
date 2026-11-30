@@ -13,12 +13,12 @@ describe("ways in", () => {
     expect(publicUrlProblem("maus.example.com")).toContain("must start with https://");
   });
 
-  it("OMB_PUBLIC_URL counts as the address unless it is plain http on the open internet", () => {
+  it("AI_BOT_PUBLIC_URL counts as the address unless it is plain http on the open internet", () => {
     const said: string[] = [];
-    expect(envPublicUrl({ OMB_PUBLIC_URL: "https://maus.example.com/" }, (line) => said.push(line))).toBe("https://maus.example.com");
-    expect(envPublicUrl({ OMB_PUBLIC_URL: "http://maus.example.com" }, (line) => said.push(line))).toBeUndefined();
+    expect(envPublicUrl({ AI_BOT_PUBLIC_URL: "https://maus.example.com/" }, (line) => said.push(line))).toBe("https://maus.example.com");
+    expect(envPublicUrl({ AI_BOT_PUBLIC_URL: "http://maus.example.com" }, (line) => said.push(line))).toBeUndefined();
     expect(envPublicUrl({}, (line) => said.push(line))).toBeUndefined();
-    expect(said).toEqual([expect.stringContaining("OMB_PUBLIC_URL is ignored")]);
+    expect(said).toEqual([expect.stringContaining("AI_BOT_PUBLIC_URL is ignored")]);
   });
 
   it("--lan on a machine with only public addresses says so", () => {
@@ -27,7 +27,7 @@ describe("ways in", () => {
   });
 
   it("a browser on the Docker host opens the published port; elsewhere this server's own", () => {
-    expect(localLinkBase("http://localhost:8080", 8799, { OMB_CLI_PREFIX: "docker compose exec omb openmausbot" })).toEqual({ base: "http://localhost:8080", place: "docker" });
+    expect(localLinkBase("http://localhost:8080", 8799, { AI_BOT_CLI_PREFIX: "docker compose exec aibot aibot" })).toEqual({ base: "http://localhost:8080", place: "docker" });
     expect(localLinkBase(null, 8799, {})).toEqual({ base: "http://127.0.0.1:8799", place: "machine" });
     expect(localLinkBase("https://maus.example.com", 8799, {})).toEqual({ base: "http://127.0.0.1:8799", place: "machine" });
   });
@@ -44,12 +44,12 @@ describe("the Reach line", () => {
   });
 
   it("says what to fix when it doesn't, as a command that pastes", () => {
-    expect(reachLines("public-url", "https://maus.example.com", 8799, "npx openmausbot", { ok: false, kind: "unreachable", reason: "connection refused" })).toEqual([
+    expect(reachLines("public-url", "https://maus.example.com", 8799, "npx aibot", { ok: false, kind: "unreachable", reason: "connection refused" })).toEqual([
       "Reach    ✗ https://maus.example.com doesn't reach this server (connection refused).",
-      "           Point your tunnel or proxy at http://127.0.0.1:8799 (on another machine: add --lan and use this machine's address), then run: npx openmausbot account status",
+      "           Point your tunnel or proxy at http://127.0.0.1:8799 (on another machine: add --lan and use this machine's address), then run: npx aibot account status",
     ]);
-    expect(reachLines("public-url", "https://maus.example.com", 8799, "openmausbot", { ok: false, kind: "other-server" })[0]).toContain("answers as a different server");
-    expect(reachLines("lan", "http://192.168.1.20:8799", 8799, "openmausbot")).toEqual(["Reach    http://192.168.1.20:8799   this network only, not encrypted"]);
+    expect(reachLines("public-url", "https://maus.example.com", 8799, "aibot", { ok: false, kind: "other-server" })[0]).toContain("answers as a different server");
+    expect(reachLines("lan", "http://192.168.1.20:8799", 8799, "aibot")).toEqual(["Reach    http://192.168.1.20:8799   this network only, not encrypted"]);
   });
 
   it("waits a while for a tunnel or certificate, then gives up on its budget", async () => {

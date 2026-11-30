@@ -9,8 +9,8 @@ import { serverLocalePlugin } from "./server-locale-plugin.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const server = join(root, "server");
-const output = join(root, "dist-server");
-if (dirname(output) !== root || existsSync(output) && lstatSync(output).isSymbolicLink()) throw new Error("Invalid server build output");
+const output = join(root, ".aibot-scratch/build/server");
+if ([join(root, ".aibot-scratch"), dirname(output), output].some(path => existsSync(path) && lstatSync(path).isSymbolicLink())) throw new Error("Invalid server build output");
 rmSync(output, { recursive: true, force: true });
 
 // yaml's Node export is CommonJS with dynamic requires that cannot run once
@@ -28,7 +28,7 @@ const yamlEsmPlugin = {
 // only through a require of its own (esbuild otherwise throws "Dynamic require
 // of "events" is not supported" when it loads).
 const NODE_REQUIRE = {
-  js: 'import { createRequire as __ombCreateRequire } from "node:module";\nconst require = __ombCreateRequire(import.meta.url);',
+  js: 'import { createRequire as __aibotCreateRequire } from "node:module";\nconst require = __aibotCreateRequire(import.meta.url);',
 };
 
 // Every file run as its own process.
@@ -36,25 +36,25 @@ const ENTRY_POINTS = [
   "index.ts",
   "message-search.worker.ts",
   "text-changes.worker.ts",
-  // the `openmausbot` command
+  // the `aibot` command
   "ai-bot.ts",
   "pair-cli.ts",
   "workspace-backup.worker.ts",
   // the stall watch's thread (perf/stall-watch.ts)
   "stall-watch.worker.ts",
-  // the OMB Cloud Pro home image's entry point
+  // the AI Bot Cloud Pro home image's entry point
   "cloud-home-start.ts",
   // a Cloud server's backup runs it in the home before it packs the volume (cloud-backup-stage.ts)
   "cloud-backup-db-snapshot.ts",
   // the container image's entry point
   "server-launcher.ts",
   // Imported directly by the packaged smoke probes. An explicit root sibling,
-  // because tsc may emit its own copy under dist-server/server/.
+  // because tsc may emit its own copy under .aibot-scratch/build/server/server/.
   "proxy-paths.ts",
   "local-computer.ts",
   "local-computer-proxy.ts",
   // the hook helper Claude Code runs at PostToolUse/PreCompact/SessionStart/Stop
-  "hooks/omb-hook.ts",
+  "hooks/aibot-hook.ts",
   "container-mcp.ts",
   "vps-container-mcp.ts",
   "permission-proxy.ts",
@@ -80,7 +80,7 @@ await build({
   target: "node20",
   format: "esm",
   outbase: server,
-  outdir: join(root, "dist-server"),
+  outdir: join(root, ".aibot-scratch/build/server"),
   // Function names stay in stack traces. Node prints a whole source line with an uncaught error, so no line may be long.
   minifyWhitespace: true,
   minifySyntax: true,
@@ -100,7 +100,7 @@ await build({
   platform: "node",
   target: "node20",
   format: "esm",
-  outfile: join(root, "dist-server", "mcp-server.js"),
+  outfile: join(root, ".aibot-scratch/build/server", "mcp-server.js"),
   allowOverwrite: true,
   logLevel: "info",
   plugins: [serverLocalePlugin],
@@ -114,19 +114,19 @@ await build({
   platform: "node",
   target: "node20",
   format: "esm",
-  outfile: join(root, "dist-server", "prepare-cloudflared.js"),
+  outfile: join(root, ".aibot-scratch/build/server", "prepare-cloudflared.js"),
   allowOverwrite: true,
   logLevel: "info",
 });
 
 // The packaged desktop and the container launcher run this bootstrap to turn on Node's compile cache.
 // Copied, not bundled: esbuild would inline index.js into it.
-copyFileSync(join(root, "scripts", "desktop-server-entry.mjs"), join(root, "dist-server", "desktop-entry.mjs"));
+copyFileSync(join(root, "scripts", "desktop-server-entry.mjs"), join(root, ".aibot-scratch/build/server", "desktop-entry.mjs"));
 
 // The model catalog snapshot (server/model-catalog/catalog.ts) is read from
 // disk, not inlined: 1.5 MB of JSON has no place in index.js. The bundle looks
 // for it under model-catalog/ beside itself. Its MIT notice is inside the file.
-const catalogSnapshot = join(root, "dist-server", "model-catalog", "models-dev.snapshot.json");
+const catalogSnapshot = join(root, ".aibot-scratch/build/server", "model-catalog", "models-dev.snapshot.json");
 mkdirSync(dirname(catalogSnapshot), { recursive: true });
 copyFileSync(join(server, "model-catalog", "models-dev.snapshot.json"), catalogSnapshot);
 
@@ -134,7 +134,7 @@ copyFileSync(join(server, "model-catalog", "models-dev.snapshot.json"), catalogS
 // policy module so the extension also works without the source checkout;
 // keep the Pi-owned dependency external and retain the .ts loading contract.
 const piMcpExtSrc = join(server, "drivers", "pi-mcp-extension.ts");
-const piMcpExtDest = join(root, "dist-server", "drivers", "pi-mcp-extension.ts");
+const piMcpExtDest = join(root, ".aibot-scratch/build/server", "drivers", "pi-mcp-extension.ts");
 mkdirSync(dirname(piMcpExtDest), { recursive: true });
 await build({ entryPoints: [piMcpExtSrc], outfile: piMcpExtDest, bundle: true,
   platform: "node", target: "node24", format: "esm", external: ["typebox"], });
@@ -144,8 +144,8 @@ await build({ entryPoints: [piMcpExtSrc], outfile: piMcpExtDest, bundle: true,
 // The version rides along: an image ships dist-server without the root
 // package.json, and the server reports this one (server/environment.ts).
 const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-writeFileSync(join(root, "dist-server", "package.json"), `${JSON.stringify({ type: "module", version })}\n`);
+writeFileSync(join(root, ".aibot-scratch/build/server", "package.json"), `${JSON.stringify({ type: "module", version })}\n`);
 
 // tsc copies the language packs server/server-lines.ts imports (13 MB) beside its own output. The bundles above carry
 // the server's keys, so nothing reads the copies.
-rmSync(join(root, "dist-server", "src", "locales"), { recursive: true, force: true });
+rmSync(join(root, ".aibot-scratch/build/server", "src", "locales"), { recursive: true, force: true });

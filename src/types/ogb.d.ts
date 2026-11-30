@@ -41,9 +41,6 @@ const __APP_VERSION__: string;
       packaged: boolean;
     };
     windowChrome: "win-caption" | "native";
-    /** The page draws the window's frame: false once the person turned it off. Absent on an older app, whose window
-     * draws it. */
-    windowFrame?: boolean;
     screenPreview: {
       available: boolean;
       interaction: "direct" | "portal-picker" | "none";
@@ -410,13 +407,6 @@ const __APP_VERSION__: string;
       openExternal?(url: string): Promise<boolean>;
       /** Recolor the native window chrome for a skin; absent on older builds. */
       applySkin?(skin: string): Promise<boolean>;
-      /** The window's own frame, this desktop's choice (Settings → Appearance). Absent on an older app. */
-      windowFrame?: {
-        state(): Promise<import("../../electron/desktop-prefs.mjs").WindowFrameState>;
-        /** From the person's click on another server's page. */
-        set(on: boolean): Promise<import("../../electron/desktop-prefs.mjs").WindowFrameState>;
-      };
-
       windowControls?: {
         minimize(): Promise<boolean>;
         toggleMaximize(): Promise<boolean>;
@@ -431,11 +421,11 @@ const __APP_VERSION__: string;
       /** The desktop shell's app-menu Preferences… item was activated; open
        * app Settings. Every server's page in the window receives it, and the
        * bridge is absent in the browser. "cloud" is the
-       * aibot://cloud link (Settings → OMB Cloud, opened by the link). */
+       * aibot://cloud link (Settings → AI Bot Cloud, opened by the link). */
       onOpenAppSettings?(cb: (section?: "islandSettings" | "organization" | "cloud" | "cloud-settings" | "cloud-add" | "cloud-add-howto" | "phone" | import("../state/store").SettingsPageId) => void): () => void;
       /** Updates the native Dock/taskbar unread indicator. */
       setUnreadCount?(count: number): void;
-      /** Opens a live desktop as a sandboxed window owned by OpenMausBot. */
+      /** Opens a live desktop as a sandboxed window owned by AI Bot. */
       desktopViewer?: {
         open(url: string, title: string, contextId: string): Promise<boolean>;
         /** Closes the live-desktop window, but only when it belongs to this bot. */
@@ -482,7 +472,7 @@ const __APP_VERSION__: string;
       /** Writes the redacted diagnostics report to a user-chosen file;
        * resolves the path, or null when cancelled. */
       exportDiagnostics?(): Promise<string | null>;
-      /** Asks where to save a bot-created file (inside ~/.openmausbot), copies
+      /** Asks where to save a bot-created file (inside ~/.aibot), copies
        * it there and reveals it. Resolves the chosen path, or null if the
        * user cancelled the dialog. */
       saveFile?(filePath: string): Promise<string | null>;

@@ -1,0 +1,53 @@
+{
+  "date": "2026-11-29",
+  "scope": "Only the desktop composer dock avoids actual computer-drawer overlap; message layout stays unchanged.",
+  "checks": {
+    "baseline": "AssertionError [ERR_ASSERTION]: covered control: 上下文\n\nfalse !== true\n",
+    "tests": {
+      "files": 3,
+      "passed": 32
+    },
+    "frontendTypes": "passed",
+    "changedTypescriptLint": "passed",
+    "build": "passed",
+    "native": "passed",
+    "nativeCases": 5,
+    "nativeHitTesting": "every visible composer button in open, typed, resized and closed states",
+    "staticAudit": {
+      "before": {
+        "errors": 1,
+        "total": 1,
+        "unresolved": 0,
+        "violations": 1,
+        "warnings": 0
+      },
+      "after": {
+        "errors": 1,
+        "total": 1,
+        "unresolved": 0,
+        "violations": 1,
+        "warnings": 0
+      },
+      "newFindings": 0
+    }
+  },
+  "source": {
+    "src/components/computer-panel-resize.ts": {
+      "before": "e5f517c15b4d110fac1588fdd56858bc6816f76b2374a73f29fcd02358f45f08",
+      "after": "28d1038afaef8a86da7049e73969c8f949a9d29ead44fcb271be5d75f0c095d4"
+    },
+    "src/components/computer-panel-resize.test.ts": {
+      "before": "a64a401281a1cc871d7b658e697481f74730ac18333df46e7b8c424b699e507c",
+      "after": "e994e4d81ccf3a4901d72b159b578af6b45a756af561ba8cf9fdabf52eb7bde4"
+    },
+    "src/styles.css": {
+      "before": "856e823feb190c57aebac426b74f43f31a197afa524bfb48246b06ff0120bdbf",
+      "after": "73544567d68bf2cae831849bc55e20c2b262d3761a8420c81edd53932321be6e"
+    }
+  },
+  "limits": [
+    "The unchanged scrollbar.webkit-only error remains in the pre-existing CSS audit.",
+    "Isolated fixture and hit-testing only; no message, microphone, login or actual desktop capture was invoked.",
+    "No commit, push, installer or release."
+  ]
+}

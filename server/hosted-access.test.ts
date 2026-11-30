@@ -38,12 +38,12 @@ beforeAll(async () => {
     env: {
       ...(process.env.PATH ? { PATH: process.env.PATH } : {}),
       ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-      HOME: home, USERPROFILE: home, AI_BOT_DATA_DIR: data, OMB_DATA_DIR: data,
-      OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(port + 1),
-      OMB_BROWSER_CONNECTION: join(home, "browser-connection.json"),
-      OMB_ENTERPRISE_DIR: layer, OMB_LICENSE_KEY: "retired-fixture-only",
-      OMB_ADMIN_URL: "https://admin.example.test", OMB_ADMIN_WORKSPACE: "acme", OMB_ADMIN_MEMBERSHIP: "portal",
-      OMB_PUBLIC_URL: "https://workspace.example.test", OMB_SHARED_WORKSPACE_FULL_ACCESS: "1",
+      HOME: home, USERPROFILE: home, AI_BOT_DATA_DIR: data, 
+      AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1),
+      AI_BOT_BROWSER_CONNECTION: join(home, "browser-connection.json"),
+      AI_BOT_ENTERPRISE_DIR: layer, AI_BOT_LICENSE_KEY: "retired-fixture-only",
+      AI_BOT_ADMIN_URL: "https://admin.example.test", AI_BOT_ADMIN_WORKSPACE: "acme", AI_BOT_ADMIN_MEMBERSHIP: "portal",
+      AI_BOT_PUBLIC_URL: "https://workspace.example.test", AI_BOT_SHARED_WORKSPACE_FULL_ACCESS: "1",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });

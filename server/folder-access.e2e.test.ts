@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer } from "../scripts/control-ai-bot.ts";
 import { FolderAccessStore } from "./folder-access.ts";
 import { hostFileRelay } from "./host-file-tools.ts";
 import { hostFileAccessClient } from "./host-file-access-client.ts";
@@ -27,7 +27,7 @@ it("parks a folder request, approves it only on its own controls, resumes work, 
   });
   await new Promise<void>(resolve => model.listen(0, "127.0.0.1", resolve));
   const capabilityKey = "folder-access-fixture-capability";
-  const fixture = await launchVerificationServer({ OMB_TEST_INTERNAL_CAPABILITY_KEY: capabilityKey });
+  const fixture = await launchVerificationServer({ AI_BOT_TEST_INTERNAL_CAPABILITY_KEY: capabilityKey });
   const url = fixture.info.url;
   const api = async (method: string, path: string, body?: unknown, token?: string) => {
     const response = await fetch(url + path, { method, headers: { origin: url, "content-type": "application/json", ...(path === "/api/testing/internal-capability" ? { "x-ai-bot-test-capability": capabilityKey } : {}), ...(token ? { authorization: `Bearer ${token}` } : {}) }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });

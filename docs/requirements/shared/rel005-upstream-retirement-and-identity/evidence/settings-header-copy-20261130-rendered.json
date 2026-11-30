@@ -1,0 +1,530 @@
+{
+  "scope": "Isolated Electron and temporary workspace; read-only settings navigation, no real configuration changes",
+  "checks": [
+    {
+      "page": "app",
+      "language": "zh",
+      "narrow": false,
+      "title": "通用",
+      "headerText": "通用",
+      "headerHeight": 72,
+      "scopes": 0,
+      "intros": 0,
+      "rowDescriptions": [
+        "除非你在这里选择，应用会跟随系统语言。",
+        "仅在应用打开时有效。提问、批准和警告始终会显示。",
+        "机器人完成工作或需要你时播放提示音。",
+        "使用输入法时，Enter 可能用于确认文字。",
+        "按住 Ctrl+Enter 可对单条消息临时改用另一种方式。",
+        "登录系统后自动启动；接通电源时防止闲置休眠；后台服务停止后自动尝试恢复。"
+      ],
+      "bodyText": "你的名字、照片和关于你?选择照片你的名字邮箱关于我语言和通知语言除非你在这里选择，应用会跟随系统语言。跟随系统English简体中文此设备上的通知仅在应用打开时有效。提问、批准和警告始终会显示。通知音效机器人完成工作或需要你时播放提示音。输入发送消息的按键使用输入法时，Enter 可能用于确认文字。EnterShift+EnterCtrl+Enter机器人工",
+      "backVisible": false,
+      "headings": [
+        "通用"
+      ],
+      "scrollWidth": 688,
+      "clientWidth": 688,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "page": "appearance",
+      "language": "zh",
+      "narrow": false,
+      "title": "外观",
+      "headerText": "外观",
+      "headerHeight": 72,
+      "scopes": 0,
+      "intros": 0,
+      "rowDescriptions": [
+        "Daylight",
+        "材质",
+        "仅适用于「我的主题」。",
+        "在聊天中显示机器人运行的每个工具。错误总会显示。",
+        "消息气泡在这台设备上最多能有多宽。",
+        "在这台设备上替换主题字体。"
+      ],
+      "bodyText": "样式主题Daylight浏览主题材质仅适用于「我的主题」。纯色普通玻璃强玻璃用机器人的颜色显示我的消息聊天工具调用在聊天中显示机器人运行的每个工具。错误总会显示。聊天宽度消息气泡在这台设备上最多能有多宽。标准宽全宽界面字体在这台设备上替换主题字体。主题默认系统字体InterPoppins衬线体群组显示",
+      "backVisible": false,
+      "headings": [
+        "外观"
+      ],
+      "scrollWidth": 688,
+      "clientWidth": 688,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "page": "island",
+      "language": "zh",
+      "narrow": false,
+      "title": "灵动岛",
+      "headerText": "灵动岛",
+      "headerHeight": 72,
+      "scopes": 0,
+      "intros": 0,
+      "rowDescriptions": [],
+      "bodyText": "灵动岛显示桌面灵动岛显示器ATNA40HQ06-0悬停展开全屏时隐藏减少动态效果退出时清空文件记录",
+      "backVisible": false,
+      "headings": [
+        "灵动岛"
+      ],
+      "scrollWidth": 688,
+      "clientWidth": 688,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "page": "shortcuts",
+      "language": "zh",
+      "narrow": false,
+      "title": "键盘快捷键",
+      "headerText": "键盘快捷键",
+      "headerHeight": 72,
+      "scopes": 0,
+      "intros": 0,
+      "rowDescriptions": [],
+      "bodyText": "快捷命令与导航导航打开命令面板（切换器与对话记录搜索）CtrlK创建新机器人CtrlN与所选机器人开始新聊天CtrlShiftN跳到列表中第 1–9 个机器人Ctrl1–9折叠或展开侧边栏Ctrl\\切换到上一个 / 下一个机器人CtrlShift[ / ]切换到机器人的下一个或上一个聊天CtrlTab / Shift+Tab在对话中查找CtrlF聊天与输入框",
+      "backVisible": false,
+      "headings": [
+        "键盘快捷键"
+      ],
+      "scrollWidth": 688,
+      "clientWidth": 688,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "page": "ai",
+      "language": "zh",
+      "narrow": false,
+      "title": "AI",
+      "headerText": "AI",
+      "headerHeight": 72,
+      "scopes": 0,
+      "intros": 0,
+      "rowDescriptions": [
+        "仅适用于这台设备"
+      ],
+      "bodyText": "模型连接添加连接管理机器人聊天使用的模型连接。尚未配置模型连接。添加连接后，机器人即可使用这里的模型。接入本地模型检测 Ollama 或 LM Studio，加入上方的模型连接。图像生成当你要求生成图片时机器人会用它，机器人头像也会用。语音与通话默认通话模式仅适用于这台设备轮流说话实时语音回复将机器人回复转成语音，在同一处配置供应商、API 地址、密钥、模型",
+      "backVisible": false,
+      "headings": [
+        "AI"
+      ],
+      "scrollWidth": 688,
+      "clientWidth": 688,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "page": "bots",
+      "language": "zh",
+      "narrow": false,
+      "title": "Bot 默认与规则",
+      "headerText": "Bot 默认与规则",
+      "headerHeight": 72,
+      "scopes": 0,
+      "intros": 0,
+      "rowDescriptions": [
+        "如果在这段时间内没有机器人取得进展，群组对话就会停止。",
+        "分钟",
+        "一个应用工具在被停止前可以运行多久。",
+        "分钟",
+        "一个机器人可以同时运行多少个线程。多出的消息会等待空位。",
+        "把机器人的一次运行保存为可再次运行的步骤",
+        "抢先",
+        "把一次验证保存为技能，或让机器人创建一个。每次更改都会在聊天中显示并可撤销。 了解更多",
+        "抢先",
+        "步骤足够多后，机器人会回顾对话并可能改进自己的技能。会使用机器人的 AI。 了解更多",
+        "抢先",
+        "在「屏幕」面板中实时显示机器人的 USB Android 手机，并让你可以接管它。 了解更多"
+      ],
+      "bodyText": "机器人的通用规则所有机器人的规则运行限制多久后停止群组轮次如果在这段时间内没有机器人取得进展，群组对话就会停止。分钟工具时间上限一个应用工具在被停止前可以运行多久。分钟平行对话一个机器人可以同时运行多少个线程。多出的消息会等待空位。12345678910111213141516技能流程技能流程把机器人的一次运行保存为可再次运行的步骤抢先体验功能早期功能在测试",
+      "backVisible": false,
+      "headings": [
+        "Bot 默认与规则"
+      ],
+      "scrollWidth": 688,
+      "clientWidth": 688,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "page": "desktops",
+      "language": "zh",
+      "narrow": false,
+      "title": "运行环境",
+      "headerText": "运行环境",
+      "headerHeight": 72,
+      "scopes": 0,
+      "intros": 0,
+      "rowDescriptions": [
+        "运行中",
+        "机器人第一次打开网站时安装。",
+        "让机器人打开这台电脑和你家庭网络上的网站。",
+        "可选。为内置浏览器访问公共网站配置无需认证的 SOCKS5 代理。“我的 Chrome”沿用自身设置；私有和本地地址仍受现有规则保护。",
+        "抢先",
+        "切换 Bot 控制内置浏览器的实现；不创建新的浏览器或账号。 了解更多",
+        "未设置 · 为 Bot 创建独立桌面，与你正在使用的桌面分开。"
+      ],
+      "bodyText": "运行状态本机 AI 应用1 / 11 款已检测到程序屏幕控制运行中浏览器内置浏览器机器人第一次打开网站时安装。打开本地网站让机器人打开这台电脑和你家庭网络上的网站。SOCKS5 代理可选。为内置浏览器访问公共网站配置无需认证的 SOCKS5 代理。“我的 Chrome”沿用自身设置；私有和本地地址仍受现有规则保护。保存使用 Chrome 控制引擎抢先切换 B",
+      "backVisible": false,
+      "headings": [
+        "运行环境"
+      ],
+      "scrollWidth": 688,
+      "clientWidth": 688,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "page": "data",
+      "language": "zh",
+      "narrow": false,
+      "title": "数据与备份",
+      "headerText": "数据与备份",
+      "headerHeight": 72,
+      "scopes": 0,
+      "intros": 0,
+      "rowDescriptions": [
+        "已用 0 MB，共 512 MB",
+        "删除很久以前结束的对话的事件日志。对话会保留。",
+        "让每个对话的事件日志保持精简。对话会保留。",
+        "有密码保护。不包含已保存的登录信息。 了解更多",
+        "从备份文件恢复机器人和对话。"
+      ],
+      "bodyText": "存储附件已用 0 MB，共 512 MB清理附件事件记录清理删除旧的事件日志删除很久以前结束的对话的事件日志。对话会保留。限制每个事件日志让每个对话的事件日志保持精简。对话会保留。备份与恢复导出完整备份有密码保护。不包含已保存的登录信息。 了解更多导出…导入备份从备份文件恢复机器人和对话。选择文件…从Agent迁移",
+      "backVisible": false,
+      "headings": [
+        "数据与备份"
+      ],
+      "scrollWidth": 688,
+      "clientWidth": 688,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "page": "vault",
+      "language": "zh",
+      "narrow": false,
+      "title": "保险库",
+      "headerText": "保险库",
+      "headerHeight": 72,
+      "scopes": 0,
+      "intros": 0,
+      "rowDescriptions": [
+        "当前工作区凭据",
+        "先验证密码和备份范围，再确认替换已有连接。"
+      ],
+      "bodyText": "已保存的登录信息和密钥添加还没有保存任何内容。机器人拿到的是输入到页面中的密码，而不是文本。 了解更多连接与密钥备份用密码加密保存凭据副本。普通工作区备份不包含这些凭据。导出加密凭据当前工作区凭据导出备份恢复凭据先验证密码和备份范围，再确认替换已有连接。选择文件…",
+      "backVisible": false,
+      "headings": [
+        "保险库"
+      ],
+      "scrollWidth": 688,
+      "clientWidth": 688,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "page": "about",
+      "language": "zh",
+      "narrow": false,
+      "title": "关于",
+      "headerText": "关于",
+      "headerHeight": 72,
+      "scopes": 0,
+      "intros": 0,
+      "rowDescriptions": [
+        "开发模式不检查更新，请安装 AI Bot 正式安装版以启用更新。",
+        "供支持团队使用的文件，已移除敏感信息。发送前请先检查。"
+      ],
+      "bodyText": "AI Bot版本 0.1.0 · Windows本地优先的 AI 助手工作台。GitHub文档发行版许可证更新开发模式不检查更新，请安装 AI Bot 正式安装版以启用更新。检查更新帮助发送反馈预览诊断、提交问题并查看处理进度。日志和诊断供支持团队使用的文件，已移除敏感信息。发送前请先检查。导出诊断信息…故障排查",
+      "backVisible": false,
+      "headings": [
+        "关于"
+      ],
+      "scrollWidth": 688,
+      "clientWidth": 688,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "page": "app",
+      "language": "zh",
+      "narrow": true,
+      "title": null,
+      "headerText": "",
+      "headerHeight": 16,
+      "scopes": 0,
+      "intros": 0,
+      "rowDescriptions": [
+        "除非你在这里选择，应用会跟随系统语言。",
+        "仅在应用打开时有效。提问、批准和警告始终会显示。",
+        "机器人完成工作或需要你时播放提示音。",
+        "使用输入法时，Enter 可能用于确认文字。",
+        "按住 Ctrl+Enter 可对单条消息临时改用另一种方式。",
+        "登录系统后自动启动；接通电源时防止闲置休眠；后台服务停止后自动尝试恢复。"
+      ],
+      "bodyText": "你的名字、照片和关于你?选择照片你的名字邮箱关于我语言和通知语言除非你在这里选择，应用会跟随系统语言。跟随系统English简体中文此设备上的通知仅在应用打开时有效。提问、批准和警告始终会显示。通知音效机器人完成工作或需要你时播放提示音。输入发送消息的按键使用输入法时，Enter 可能用于确认文字。EnterShift+EnterCtrl+Enter机器人工",
+      "backVisible": true,
+      "headings": [
+        "通用"
+      ],
+      "scrollWidth": 418,
+      "clientWidth": 418,
+      "width": 430,
+      "documentWidth": 430
+    },
+    {
+      "page": "appearance",
+      "language": "zh",
+      "narrow": true,
+      "title": null,
+      "headerText": "",
+      "headerHeight": 16,
+      "scopes": 0,
+      "intros": 0,
+      "rowDescriptions": [
+        "Daylight",
+        "材质",
+        "仅适用于「我的主题」。",
+        "在聊天中显示机器人运行的每个工具。错误总会显示。",
+        "消息气泡在这台设备上最多能有多宽。",
+        "在这台设备上替换主题字体。"
+      ],
+      "bodyText": "样式主题Daylight浏览主题材质仅适用于「我的主题」。纯色普通玻璃强玻璃用机器人的颜色显示我的消息聊天工具调用在聊天中显示机器人运行的每个工具。错误总会显示。聊天宽度消息气泡在这台设备上最多能有多宽。标准宽全宽界面字体在这台设备上替换主题字体。主题默认系统字体InterPoppins衬线体群组显示",
+      "backVisible": true,
+      "headings": [
+        "外观"
+      ],
+      "scrollWidth": 418,
+      "clientWidth": 418,
+      "width": 430,
+      "documentWidth": 430
+    },
+    {
+      "page": "island",
+      "language": "zh",
+      "narrow": true,
+      "title": null,
+      "headerText": "",
+      "headerHeight": 16,
+      "scopes": 0,
+      "intros": 0,
+      "rowDescriptions": [],
+      "bodyText": "灵动岛显示桌面灵动岛显示器ATNA40HQ06-0悬停展开全屏时隐藏减少动态效果退出时清空文件记录",
+      "backVisible": true,
+      "headings": [
+        "灵动岛"
+      ],
+      "scrollWidth": 418,
+      "clientWidth": 418,
+      "width": 430,
+      "documentWidth": 430
+    },
+    {
+      "page": "shortcuts",
+      "language": "zh",
+      "narrow": true,
+      "title": null,
+      "headerText": "",
+      "headerHeight": 16,
+      "scopes": 0,
+      "intros": 0,
+      "rowDescriptions": [],
+      "bodyText": "快捷命令与导航导航打开命令面板（切换器与对话记录搜索）CtrlK创建新机器人CtrlN与所选机器人开始新聊天CtrlShiftN跳到列表中第 1–9 个机器人Ctrl1–9折叠或展开侧边栏Ctrl\\切换到上一个 / 下一个机器人CtrlShift[ / ]切换到机器人的下一个或上一个聊天CtrlTab / Shift+Tab在对话中查找CtrlF聊天与输入框",
+      "backVisible": true,
+      "headings": [
+        "键盘快捷键"
+      ],
+      "scrollWidth": 418,
+      "clientWidth": 418,
+      "width": 430,
+      "documentWidth": 430
+    },
+    {
+      "page": "ai",
+      "language": "zh",
+      "narrow": true,
+      "title": null,
+      "headerText": "",
+      "headerHeight": 16,
+      "scopes": 0,
+      "intros": 0,
+      "rowDescriptions": [
+        "仅适用于这台设备"
+      ],
+      "bodyText": "模型连接添加连接管理机器人聊天使用的模型连接。尚未配置模型连接。添加连接后，机器人即可使用这里的模型。接入本地模型检测 Ollama 或 LM Studio，加入上方的模型连接。图像生成当你要求生成图片时机器人会用它，机器人头像也会用。语音与通话默认通话模式仅适用于这台设备轮流说话实时语音回复将机器人回复转成语音，在同一处配置供应商、API 地址、密钥、模型",
+      "backVisible": true,
+      "headings": [
+        "AI"
+      ],
+      "scrollWidth": 418,
+      "clientWidth": 418,
+      "width": 430,
+      "documentWidth": 430
+    },
+    {
+      "page": "bots",
+      "language": "zh",
+      "narrow": true,
+      "title": null,
+      "headerText": "",
+      "headerHeight": 16,
+      "scopes": 0,
+      "intros": 0,
+      "rowDescriptions": [
+        "如果在这段时间内没有机器人取得进展，群组对话就会停止。",
+        "分钟",
+        "一个应用工具在被停止前可以运行多久。",
+        "分钟",
+        "一个机器人可以同时运行多少个线程。多出的消息会等待空位。",
+        "把机器人的一次运行保存为可再次运行的步骤",
+        "抢先",
+        "把一次验证保存为技能，或让机器人创建一个。每次更改都会在聊天中显示并可撤销。 了解更多",
+        "抢先",
+        "步骤足够多后，机器人会回顾对话并可能改进自己的技能。会使用机器人的 AI。 了解更多",
+        "抢先",
+        "在「屏幕」面板中实时显示机器人的 USB Android 手机，并让你可以接管它。 了解更多"
+      ],
+      "bodyText": "机器人的通用规则所有机器人的规则运行限制多久后停止群组轮次如果在这段时间内没有机器人取得进展，群组对话就会停止。分钟工具时间上限一个应用工具在被停止前可以运行多久。分钟平行对话一个机器人可以同时运行多少个线程。多出的消息会等待空位。12345678910111213141516技能流程技能流程把机器人的一次运行保存为可再次运行的步骤抢先体验功能早期功能在测试",
+      "backVisible": true,
+      "headings": [
+        "Bot 默认与规则"
+      ],
+      "scrollWidth": 418,
+      "clientWidth": 418,
+      "width": 430,
+      "documentWidth": 430
+    },
+    {
+      "page": "desktops",
+      "language": "zh",
+      "narrow": true,
+      "title": null,
+      "headerText": "",
+      "headerHeight": 16,
+      "scopes": 0,
+      "intros": 0,
+      "rowDescriptions": [
+        "运行中",
+        "机器人第一次打开网站时安装。",
+        "让机器人打开这台电脑和你家庭网络上的网站。",
+        "可选。为内置浏览器访问公共网站配置无需认证的 SOCKS5 代理。“我的 Chrome”沿用自身设置；私有和本地地址仍受现有规则保护。",
+        "抢先",
+        "切换 Bot 控制内置浏览器的实现；不创建新的浏览器或账号。 了解更多",
+        "未设置 · 为 Bot 创建独立桌面，与你正在使用的桌面分开。"
+      ],
+      "bodyText": "运行状态本机 AI 应用1 / 11 款已检测到程序屏幕控制运行中浏览器内置浏览器机器人第一次打开网站时安装。打开本地网站让机器人打开这台电脑和你家庭网络上的网站。SOCKS5 代理可选。为内置浏览器访问公共网站配置无需认证的 SOCKS5 代理。“我的 Chrome”沿用自身设置；私有和本地地址仍受现有规则保护。保存使用 Chrome 控制引擎抢先切换 B",
+      "backVisible": true,
+      "headings": [
+        "运行环境"
+      ],
+      "scrollWidth": 418,
+      "clientWidth": 418,
+      "width": 430,
+      "documentWidth": 430
+    },
+    {
+      "page": "data",
+      "language": "zh",
+      "narrow": true,
+      "title": null,
+      "headerText": "",
+      "headerHeight": 16,
+      "scopes": 0,
+      "intros": 0,
+      "rowDescriptions": [
+        "已用 0 MB，共 512 MB",
+        "删除很久以前结束的对话的事件日志。对话会保留。",
+        "让每个对话的事件日志保持精简。对话会保留。",
+        "有密码保护。不包含已保存的登录信息。 了解更多",
+        "从备份文件恢复机器人和对话。"
+      ],
+      "bodyText": "存储附件已用 0 MB，共 512 MB清理附件事件记录清理删除旧的事件日志删除很久以前结束的对话的事件日志。对话会保留。限制每个事件日志让每个对话的事件日志保持精简。对话会保留。备份与恢复导出完整备份有密码保护。不包含已保存的登录信息。 了解更多导出…导入备份从备份文件恢复机器人和对话。选择文件…从Agent迁移",
+      "backVisible": true,
+      "headings": [
+        "数据与备份"
+      ],
+      "scrollWidth": 418,
+      "clientWidth": 418,
+      "width": 430,
+      "documentWidth": 430
+    },
+    {
+      "page": "vault",
+      "language": "zh",
+      "narrow": true,
+      "title": null,
+      "headerText": "",
+      "headerHeight": 16,
+      "scopes": 0,
+      "intros": 0,
+      "rowDescriptions": [
+        "当前工作区凭据",
+        "先验证密码和备份范围，再确认替换已有连接。"
+      ],
+      "bodyText": "已保存的登录信息和密钥添加还没有保存任何内容。机器人拿到的是输入到页面中的密码，而不是文本。 了解更多连接与密钥备份用密码加密保存凭据副本。普通工作区备份不包含这些凭据。导出加密凭据当前工作区凭据导出备份恢复凭据先验证密码和备份范围，再确认替换已有连接。选择文件…",
+      "backVisible": true,
+      "headings": [
+        "保险库"
+      ],
+      "scrollWidth": 418,
+      "clientWidth": 418,
+      "width": 430,
+      "documentWidth": 430
+    },
+    {
+      "page": "about",
+      "language": "zh",
+      "narrow": true,
+      "title": null,
+      "headerText": "",
+      "headerHeight": 16,
+      "scopes": 0,
+      "intros": 0,
+      "rowDescriptions": [
+        "开发模式不检查更新，请安装 AI Bot 正式安装版以启用更新。",
+        "供支持团队使用的文件，已移除敏感信息。发送前请先检查。"
+      ],
+      "bodyText": "AI Bot版本 0.1.0 · Windows本地优先的 AI 助手工作台。GitHub文档发行版许可证更新开发模式不检查更新，请安装 AI Bot 正式安装版以启用更新。检查更新帮助发送反馈预览诊断、提交问题并查看处理进度。日志和诊断供支持团队使用的文件，已移除敏感信息。发送前请先检查。导出诊断信息…故障排查",
+      "backVisible": true,
+      "headings": [
+        "关于"
+      ],
+      "scrollWidth": 418,
+      "clientWidth": 418,
+      "width": 430,
+      "documentWidth": 430
+    },
+    {
+      "page": "data",
+      "language": "en",
+      "narrow": true,
+      "title": null,
+      "headerText": "",
+      "headerHeight": 16,
+      "scopes": 0,
+      "intros": 0,
+      "rowDescriptions": [
+        "0 MB of 512 MB used",
+        "Remove event logs of threads finished long ago. Threads stay.",
+        "Keep each thread's event log small. Threads stay.",
+        "Password-protected. Saved logins are not included. Learn more",
+        "Bring back bots and conversations from a backup file."
+      ],
+      "bodyText": "StorageAttachments0 MB of 512 MB usedClear attachmentsEvent log cleanupDelete old event logsRemove event logs of threads finished long ago. Threads stay.Limit each event logKeep ea",
+      "backVisible": true,
+      "headings": [
+        "Data and backups"
+      ],
+      "scrollWidth": 418,
+      "clientWidth": 418,
+      "width": 430,
+      "documentWidth": 430
+    }
+  ],
+  "status": "passed"
+}

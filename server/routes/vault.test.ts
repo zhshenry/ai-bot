@@ -32,7 +32,7 @@ afterEach(async () => {
 
 /** `team`: a Team Cloud, where each call says who makes it (`as`: "admin" or "member", and their person key). */
 async function serve(_onePasswordToken: string | null = null, team = false) {
-  const dir = mkdtempSync(join(tmpdir(), "omb-vault-routes-"));
+  const dir = mkdtempSync(join(tmpdir(), "aibot-vault-routes-"));
   dirs.push(dir);
   const store = new VaultStore({ dataDir: dir });
   const botLogins = new BotLogins(store, []);

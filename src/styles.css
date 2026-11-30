@@ -1160,11 +1160,14 @@
 :where(svg.lucide[stroke-width="2"]) {
   stroke-width: 1.9;
 }
-:root[data-skin="midnight"] .popover-surface {
-  box-shadow: 0 14px 32px -10px rgb(0 0 0 / 0.7), 0 2px 8px rgb(0 0 0 / 0.35);
+:root[data-skin="midnight"] {
+  --shadow-popover: 0 14px 32px -10px rgb(0 0 0 / 0.7), 0 2px 8px rgb(0 0 0 / 0.35);
 }
-:root[data-skin="daylight"] .popover-surface {
-  box-shadow: 0 10px 20px -3px rgb(28 28 28 / 0.1), 0 4px 6px -4px rgb(28 28 28 / 0.1);
+:root[data-skin="daylight"] {
+  --shadow-popover: 0 10px 20px -3px rgb(28 28 28 / 0.1), 0 4px 6px -4px rgb(28 28 28 / 0.1);
+}
+:root:is([data-skin="midnight"], [data-skin="daylight"]) .popover-surface {
+  box-shadow: var(--shadow-popover);
 }
 
 /* In Midnight and Daylight a primary action is a neutral pill: white on dark, black on light. Unlayered, so it wins
@@ -1244,12 +1247,12 @@
    the machine has one. Geist and the UI stack do not carry those glyphs,
    and a generic family listed later would otherwise win. */
 @font-face {
-  font-family: "omb-chat";
+  font-family: "aibot-chat";
   src: local("Noto Naskh Arabic"), local("Noto Sans Arabic"), local("Geeza Pro"), local("SF Arabic");
   unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
 }
 @font-face {
-  font-family: "omb-chat";
+  font-family: "aibot-chat";
   src: local("Noto Sans Hebrew"), local("Arial Hebrew"), local("SF Hebrew");
   unicode-range: U+0590-05FF, U+FB1D-FB4F;
 }
@@ -1272,7 +1275,7 @@
 .chat-text,
 .chat-md {
   line-height: 22px;
-  font-family: "omb-chat", var(--font-sans);
+  font-family: "aibot-chat", var(--font-sans);
 }
 .chat-md :is(strong, b) {
   font-weight: 600;
@@ -1919,7 +1922,7 @@ body {
   --settings-select-min-width: 96px;
   --settings-section-gap: 32px;
 }
-[data-settings-content] [data-settings-group-heading] { min-height: 20px; }
+[data-settings-content] [data-settings-group-heading] { min-height: var(--settings-control-height); }
 [data-settings-content] [data-settings-group-label] {
   color: var(--color-ink-secondary);
   font-weight: 400;
@@ -1931,6 +1934,64 @@ body {
 :is([data-settings-content], [data-settings-dialog]) [data-settings-select] select {
   height: var(--settings-control-height);
   min-height: var(--settings-control-height);
+}
+@supports (appearance: base-select) {
+  [data-settings-select] > select:not([multiple]),
+  [data-settings-select] > select:not([multiple])::picker(select) {
+    appearance: base-select;
+  }
+  [data-settings-select] > select:not([multiple]) {
+    display: inline-flex;
+    align-items: center;
+    padding-block: 0;
+    line-height: 20px;
+  }
+  [data-settings-select] > select::picker-icon { display: none; }
+  [data-settings-select] > select::picker(select) {
+    width: max(200px, anchor-size(width));
+    min-width: min(200px, calc(100dvw - 16px));
+    max-width: calc(100dvw - 16px);
+    max-height: min(320px, 60dvh);
+    margin-block: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    border: 0.5px solid var(--settings-edge);
+    border-radius: 12px;
+    padding: 4px;
+    background: var(--color-menu);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-popover, var(--shadow-lg));
+    font: inherit;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  [data-settings-select] > select option {
+    display: flex;
+    min-height: 32px;
+    align-items: center;
+    gap: 8px;
+    border-radius: 6px;
+    padding: 6px 8px;
+    background: transparent;
+    color: var(--color-ink);
+    font-size: 14px;
+    font-weight: inherit;
+    line-height: 20px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  [data-settings-select] > select option:not(:disabled):is(:hover, :focus-visible) {
+    background: var(--color-menu-hover);
+    outline: none;
+  }
+  [data-settings-select] > select option:disabled { opacity: 0.5; cursor: default; }
+  [data-settings-select] > select option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+    color: var(--color-ink-secondary);
+  }
 }
 @media (max-width: 767.98px) {
   [data-settings-content] { --settings-section-gap: 24px; }
@@ -2202,6 +2263,15 @@ body {
 .chat-column-dock {
   margin-inline: auto;
   max-width: calc(var(--chat-column-max) + 2rem);
+}
+[data-right-panels-full] > :is(#bot-panel, [data-computer-panel]) {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  width: 100% !important;
+}
+[data-right-panels-full] [data-computer-panel] > [role="separator"] {
+  display: none;
 }
 .chat-transcript {
   width: min(var(--chat-column-max), calc(100cqw - 2rem));
@@ -3507,7 +3577,7 @@ button:disabled.bg-danger {
   }
 }
 
-::highlight(omb-citation-source) {
+::highlight(aibot-citation-source) {
   background-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
 
@@ -3944,7 +4014,7 @@ button:disabled.bg-danger {
   :root[data-skin="midnight"]:has([data-chathead-tabs]) { --color-frame: #0a0a0a; }
   :root[data-skin="midnight"]:has([data-chathead-tabs]) :is([data-sidebar], [data-places-rail], [data-chathead-tabs]) { --color-panel: #0a0a0a; }
   :root:has([data-chathead-tabs="simple"]) [data-sidebar-top-row="simple"] { padding-top: 14px; }
-  :root:has([data-chathead-tabs="simple"]) [data-sidebar-top-row="simple"] :is([data-rail-toggle], [data-sidebar-top-buttons] button.size-9) { width: 32px; height: 32px; }
+  :root:has([data-chathead-tabs="simple"]) [data-sidebar-top-row="simple"] :is([data-rail-toggle], [data-sidebar-toggle], [data-sidebar-top-buttons] button.size-9) { width: 32px; height: 32px; }
   [data-chathead-tabs] [data-chathead-row] { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; height: 100%; }
   [data-chathead-tabs] [data-chathead-identity] { grid-column: 2; justify-self: stretch; align-self: stretch; -webkit-app-region: drag !important; }
   [data-chathead-tabs] [data-chathead-identity] > :not([data-thread-tabs], [data-chathead-status]) { display: none; }

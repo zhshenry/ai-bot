@@ -1,7 +1,6 @@
-import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 
 import {
   currentUser, sentinelCommand, sentinelServicePlan, sentinelSystemdService, sentinelSystemdTimer,
@@ -29,8 +28,6 @@ export interface ServiceInstallInput {
   hasSentinel?: (script: string) => boolean;
   script: string;
   node: string;
-  /** Under npx: installs `openmausbot@version` into `prefix` and resolves whether npm succeeded. */
-  installCopy?: (prefix: string, version: string) => boolean;
   platform?: NodeJS.Platform;
   home?: string;
   user?: string;
@@ -60,7 +57,7 @@ export function runServiceCommand(input: ServiceInstallInput, io: ServiceIo): nu
   if (input.sentinel) return runSentinelService(input, platform, home, io);
   const plan = servicePlan(platform, input.dataDir, home);
   if (!plan) {
-    io.error("services are written for Linux (systemd); on Windows, use Task Scheduler to run `openmausbot serve` at startup");
+    io.error("services are written for Linux (systemd); on Windows, use Task Scheduler to run `ai-bot serve` at startup");
     return 1;
   }
   if (input.action === "uninstall") {
@@ -68,11 +65,10 @@ export function runServiceCommand(input: ServiceInstallInput, io: ServiceIo): nu
     for (const line of plan.deactivate) io.log(`  ${line}`);
     return 0;
   }
-  let script = input.script;
+  const script = input.script;
   if (unstableInstallWarning(script)) {
-    const pinned = pinnedCopy(input, io);
-    if (!pinned) return 1;
-    script = pinned;
+    io.error("Install AI Bot in a permanent local directory before creating a service. Temporary npx installations are not supported.");
+    return 1;
   }
   const spec = {
     node: input.node,
@@ -83,7 +79,6 @@ export function runServiceCommand(input: ServiceInstallInput, io: ServiceIo): nu
     home,
     bindsLowPorts: Boolean(input.domain),
     ...(input.label ? { label: input.label } : {}),
-    ...(script !== input.script ? { cliPrefix: "npx openmausbot" } : {}),
   };
   const rendered = systemdUnit(spec);
   mkdirSync(input.dataDir, { recursive: true, mode: 0o700 });
@@ -94,33 +89,9 @@ export function runServiceCommand(input: ServiceInstallInput, io: ServiceIo): nu
   for (const line of plan.activate) io.log(`  ${line}`);
   io.log("");
   if (input.domain && platform === "linux") io.log("the unit grants Caddy the capability for ports 80 and 443, so no setcap is needed under the service");
-  io.log(`logs: ${"journalctl -u openmausbot -f"}`);
-  io.log(`change options later by running \`${cliCommand("service install")}\` again with the new ones, then: ${"sudo systemctl daemon-reload && sudo systemctl restart openmausbot"}`);
+  io.log(`logs: ${"journalctl -u ai-bot -f"}`);
+  io.log(`change options later by running \`${cliCommand("service install")}\` again with the new ones, then: ${"sudo systemctl daemon-reload && sudo systemctl restart ai-bot"}`);
   return 0;
-}
-
-/** npm prunes its npx cache, so a service runs a copy of this exact version kept beside the data instead. */
-function pinnedCopy(input: ServiceInstallInput, io: ServiceIo): string | null {
-  let version: string | undefined;
-  try {
-    version = JSON.parse(readFileSync(join(dirname(input.script), "..", "package.json"), "utf8")).version;
-  } catch {
-    version = undefined;
-  }
-  const prefix = join(input.dataDir, "app", version ?? "latest");
-  const command = `npm install --prefix ${prefix} openmausbot@${version ?? "latest"}`;
-  io.log(`this run comes from npx's cache, which npm prunes: installing openmausbot ${version ?? ""} into ${prefix} for the service`.replace("  ", " "));
-  const installed = (input.installCopy ?? installWithNpm)(prefix, version ?? "latest");
-  const script = join(prefix, "node_modules", "openmausbot", "dist-server", "ai-bot.js");
-  if (installed && (input.exists ?? existsSync)(script)) return script;
-  io.error(`could not install that copy. Run this, then the same service install command again from it:\n  ${command}\n  node ${script} service install …`);
-  return null;
-}
-
-function installWithNpm(prefix: string, version: string): boolean {
-  mkdirSync(prefix, { recursive: true, mode: 0o700 });
-  const npm = process.platform === "win32" ? "npm.cmd" : "npm";
-  return spawnSync(npm, ["install", "--prefix", prefix, `openmausbot@${version}`, "--no-audit", "--no-fund"], { stdio: "inherit" }).status === 0;
 }
 
 function bundleHasSentinel(script: string): boolean {
@@ -182,7 +153,7 @@ function runSentinelService(input: ServiceInstallInput, platform: NodeJS.Platfor
   for (const line of plan.activate) io.log(`  ${line}`);
   io.log("");
   io.log(`issues: ${join(out, "issues.jsonl")}`);
-  io.log(`logs: ${"journalctl --user -u openmausbot-sentinel"}`);
-  io.log("after an app update or a Node upgrade, check the schedule still points at both: openmausbot sentinel --check-install");
+  io.log(`logs: ${"journalctl --user -u ai-bot-sentinel"}`);
+  io.log("after an app update or a Node upgrade, check the schedule still points at both: ai-bot sentinel --check-install");
   return 0;
 }

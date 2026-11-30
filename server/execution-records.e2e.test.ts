@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { launchVerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer } from "../scripts/control-ai-bot.ts";
 import { appendUsage, flushUsageLedger } from "./usage-ledger.ts";
 import type { TraceList } from "../shared/usage-trace.ts";
 

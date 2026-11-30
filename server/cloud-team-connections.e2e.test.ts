@@ -1,4 +1,4 @@
-// A real Team Cloud (OMB_CLOUD_ROLE=team) with the fake connected-apps service and fake MCP servers: connections the team
+// A real Team Cloud (AI_BOT_CLOUD_ROLE=team) with the fake connected-apps service and fake MCP servers: connections the team
 // makes once, and connections each person makes for themselves. Ada's own Gmail and mail key reach only work her own
 // message started: her private chat, her own line in a group chat, and the work those hand on to other bots. Never
 // anyone else's request or the work it hands on, Cleo's chat or an admin; and no admin read ever holds them. The engine
@@ -36,7 +36,7 @@ beforeAll(async () => {
   mail = await startFakeHttpMcp({ tools: [{ name: "read_inbox" }] });
   oauth = await startFakeOAuth();
   notes = await startFakeHttpMcp({ tools: [{ name: "read_notes" }], acceptBearer: oauth.isValid, wwwAuthenticate: oauth.challenge });
-  fx = await launchCloudSendFixture({ onePasswordToken: TOKEN, team: { id: "team-acme-1", name: "Acme", engine: ENGINE, env: { OMB_BOT_BOX: "0" } } });
+  fx = await launchCloudSendFixture({ onePasswordToken: TOKEN, team: { id: "team-acme-1", name: "Acme", engine: ENGINE, env: { AI_BOT_BOT_BOX: "0" } } });
   team = fx.team!;
   owner = (await team.pair(OWNER)).token!;
   admin = (await team.pair(ADMIN)).token!;
@@ -133,7 +133,7 @@ it("runs work her group-chat line hands on in the receiving bot's chat with her,
     const created = await team.as(owner, "POST", "/api/bots", { name: "Clerk", visibility: "everyone" });
     expect(created.status, JSON.stringify(created.body)).toBe(201);
     const clerk = created.body.bot as { id: string; mainThreadId: string };
-    const clerkWork = () => (readRegistry(join(team.home, ".openmausbot")).bots as Array<{ id: string; tasks: Array<{ threadId: string }> }>)
+    const clerkWork = () => (readRegistry(join(team.home, ".aibot")).bots as Array<{ id: string; tasks: Array<{ threadId: string }> }>)
       .find((entry) => entry.id === clerk.id)!.tasks.map((task) => task.threadId).filter((threadId) => threadId !== clerk.mainThreadId);
     /** The room's row for Clerk's result: Scout is resumed with it in the room right after. */
     const clerkReplied = async () => ((await messages(ada, roomThread)).body.messages as Array<{ roomRequest?: { phase?: string }; tool?: { name?: string } }>)
@@ -195,7 +195,7 @@ it("signs Cleo in to a notes server of her own, and only her chat gets her token
       res.setEncoding("utf8").on("data", (chunk: string) => { text += chunk; }).on("end", () => resolve(`${res.statusCode} ${text}`));
     }).on("error", reject);
   });
-  expect(page).toBe("200 Signed in. You can close this tab and return to OpenMausBot.");
+  expect(page).toBe("200 Signed in. You can close this tab and return to AI Bot.");
   expect((await team.as(cleo, "GET", "/api/team/my-connections")).body.mcp).toEqual(expect.arrayContaining([expect.objectContaining({ name: "notes", connected: true, how: "sign-in" })]));
   const cleos = await turn(cleo, cleoThread, "Read my notes.");
   const token = /Bearer ([\w.-]+)/.exec(JSON.stringify((cleos.mcpConfig.mcpServers as Record<string, unknown>).notes))?.[1];
@@ -280,7 +280,7 @@ it("skips automatic personal MCP probes after setup and restart while still prob
     expect.soft(personal.seenHeaders.filter((headers) => headers.authorization !== ownAuthorization), "after personal setup").toEqual([]);
 
     personal.seenHeaders.length = 0;
-    rmSync(join(team.home, ".openmausbot", "mcp-app-catalog.json"));
+    rmSync(join(team.home, ".aibot", "mcp-app-catalog.json"));
     await team.relaunch();
     await expect.poll(teamHasApps, { timeout: 40_000 }).toBe(true);
     expect(shared.toolsLists).toBe(2);

@@ -1,0 +1,412 @@
+{
+  "phase": "probe",
+  "checks": [
+    {
+      "page": "app",
+      "locale": "zh",
+      "narrow": false,
+      "title": {
+        "text": "通用",
+        "x": 16,
+        "y": 33,
+        "bodyY": -40,
+        "height": 24
+      },
+      "labels": [
+        {
+          "text": "你的名字、照片和关于你",
+          "x": 16,
+          "y": 74,
+          "bodyY": 1,
+          "height": 18
+        },
+        {
+          "text": "语言和通知",
+          "x": 16,
+          "y": 510,
+          "bodyY": 437,
+          "height": 18
+        },
+        {
+          "text": "输入",
+          "x": 16,
+          "y": 762,
+          "bodyY": 689,
+          "height": 18
+        },
+        {
+          "text": "启动",
+          "x": 16,
+          "y": 950,
+          "bodyY": 877,
+          "height": 18
+        }
+      ],
+      "headerHeight": 72,
+      "bodyY": 73,
+      "backVisible": false,
+      "scrollWidth": 688,
+      "clientWidth": 688,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "page": "appearance",
+      "locale": "zh",
+      "narrow": false,
+      "title": {
+        "text": "外观",
+        "x": 16,
+        "y": 33,
+        "bodyY": -40,
+        "height": 24
+      },
+      "labels": [
+        {
+          "text": "样式",
+          "x": 16,
+          "y": 74,
+          "bodyY": 1,
+          "height": 18
+        },
+        {
+          "text": "聊天",
+          "x": 16,
+          "y": 310,
+          "bodyY": 237,
+          "height": 18
+        }
+      ],
+      "headerHeight": 72,
+      "bodyY": 73,
+      "backVisible": false,
+      "scrollWidth": 688,
+      "clientWidth": 688,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "page": "island",
+      "locale": "zh",
+      "narrow": false,
+      "title": {
+        "text": "灵动岛",
+        "x": 16,
+        "y": 33,
+        "bodyY": -40,
+        "height": 24
+      },
+      "labels": [
+        {
+          "text": "灵动岛",
+          "x": 16,
+          "y": 74,
+          "bodyY": 1,
+          "height": 18
+        }
+      ],
+      "headerHeight": 72,
+      "bodyY": 73,
+      "backVisible": false,
+      "scrollWidth": 688,
+      "clientWidth": 688,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "page": "shortcuts",
+      "locale": "zh",
+      "narrow": false,
+      "title": {
+        "text": "键盘快捷键",
+        "x": 16,
+        "y": 33,
+        "bodyY": -40,
+        "height": 24
+      },
+      "labels": [
+        {
+          "text": "快捷命令与导航",
+          "x": 16,
+          "y": 74,
+          "bodyY": 1,
+          "height": 18
+        },
+        {
+          "text": "导航",
+          "x": 16,
+          "y": 170,
+          "bodyY": 97,
+          "height": 18
+        },
+        {
+          "text": "聊天与输入框",
+          "x": 16,
+          "y": 614,
+          "bodyY": 541,
+          "height": 18
+        },
+        {
+          "text": "通话",
+          "x": 16,
+          "y": 1010,
+          "bodyY": 937,
+          "height": 18
+        },
+        {
+          "text": "管理与群组",
+          "x": 16,
+          "y": 1166,
+          "bodyY": 1093,
+          "height": 18
+        }
+      ],
+      "headerHeight": 72,
+      "bodyY": 73,
+      "backVisible": false,
+      "scrollWidth": 688,
+      "clientWidth": 688,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "page": "ai",
+      "locale": "zh",
+      "narrow": false,
+      "title": {
+        "text": "AI",
+        "x": 16,
+        "y": 33,
+        "bodyY": -40,
+        "height": 24
+      },
+      "labels": [
+        {
+          "text": "模型连接",
+          "x": 16,
+          "y": 80,
+          "bodyY": 7,
+          "height": 18
+        },
+        {
+          "text": "语音与通话",
+          "x": 16,
+          "y": 394,
+          "bodyY": 321,
+          "height": 18
+        }
+      ],
+      "headerHeight": 72,
+      "bodyY": 73,
+      "backVisible": false,
+      "scrollWidth": 688,
+      "clientWidth": 688,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "page": "bots",
+      "locale": "zh",
+      "narrow": false,
+      "title": {
+        "text": "Bot 默认与规则",
+        "x": 16,
+        "y": 33,
+        "bodyY": -40,
+        "height": 24
+      },
+      "labels": [
+        {
+          "text": "机器人的通用规则",
+          "x": 16,
+          "y": 74,
+          "bodyY": 1,
+          "height": 18
+        },
+        {
+          "text": "运行限制",
+          "x": 16,
+          "y": 286,
+          "bodyY": 213,
+          "height": 18
+        },
+        {
+          "text": "技能流程",
+          "x": 16,
+          "y": 538,
+          "bodyY": 465,
+          "height": 18
+        },
+        {
+          "text": "抢先体验功能",
+          "x": 16,
+          "y": 662,
+          "bodyY": 589,
+          "height": 18
+        }
+      ],
+      "headerHeight": 72,
+      "bodyY": 73,
+      "backVisible": false,
+      "scrollWidth": 688,
+      "clientWidth": 688,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "page": "desktops",
+      "locale": "zh",
+      "narrow": false,
+      "title": {
+        "text": "运行环境",
+        "x": 16,
+        "y": 33,
+        "bodyY": -40,
+        "height": 24
+      },
+      "labels": [
+        {
+          "text": "运行状态",
+          "x": 16,
+          "y": 74,
+          "bodyY": 1,
+          "height": 18
+        },
+        {
+          "text": "浏览器",
+          "x": 16,
+          "y": 230,
+          "bodyY": 157,
+          "height": 18
+        },
+        {
+          "text": "桌面",
+          "x": 16,
+          "y": 608,
+          "bodyY": 535,
+          "height": 18
+        },
+        {
+          "text": "浏览器配置",
+          "x": 16,
+          "y": 866,
+          "bodyY": 793,
+          "height": 18
+        }
+      ],
+      "headerHeight": 72,
+      "bodyY": 73,
+      "backVisible": false,
+      "scrollWidth": 688,
+      "clientWidth": 688,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "page": "data",
+      "locale": "zh",
+      "narrow": false,
+      "title": {
+        "text": "数据与备份",
+        "x": 16,
+        "y": 33,
+        "bodyY": -40,
+        "height": 24
+      },
+      "labels": [
+        {
+          "text": "存储",
+          "x": 16,
+          "y": 74,
+          "bodyY": 1,
+          "height": 18
+        },
+        {
+          "text": "事件记录清理",
+          "x": 16,
+          "y": 198,
+          "bodyY": 125,
+          "height": 18
+        },
+        {
+          "text": "备份与恢复",
+          "x": 16,
+          "y": 386,
+          "bodyY": 313,
+          "height": 18
+        }
+      ],
+      "headerHeight": 72,
+      "bodyY": 73,
+      "backVisible": false,
+      "scrollWidth": 688,
+      "clientWidth": 688,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "page": "vault",
+      "locale": "zh",
+      "narrow": false,
+      "title": {
+        "text": "保险库",
+        "x": 16,
+        "y": 33,
+        "bodyY": -40,
+        "height": 24
+      },
+      "labels": [
+        {
+          "text": "已保存的登录信息和密钥",
+          "x": 16,
+          "y": 80,
+          "bodyY": 7,
+          "height": 18
+        },
+        {
+          "text": "连接与密钥备份",
+          "x": 16,
+          "y": 218,
+          "bodyY": 145,
+          "height": 18
+        }
+      ],
+      "headerHeight": 72,
+      "bodyY": 73,
+      "backVisible": false,
+      "scrollWidth": 688,
+      "clientWidth": 688,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "page": "about",
+      "locale": "zh",
+      "narrow": false,
+      "title": {
+        "text": "关于",
+        "x": 16,
+        "y": 33,
+        "bodyY": -40,
+        "height": 24
+      },
+      "labels": [
+        {
+          "text": "帮助",
+          "x": 16,
+          "y": 350,
+          "bodyY": 277,
+          "height": 18
+        }
+      ],
+      "headerHeight": 72,
+      "bodyY": 73,
+      "backVisible": false,
+      "scrollWidth": 688,
+      "clientWidth": 688,
+      "width": 1150,
+      "documentWidth": 1150
+    }
+  ],
+  "status": "passed"
+}

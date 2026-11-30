@@ -12,7 +12,7 @@ const PROVIDERS: readonly ServiceProvider[] = [
   { provider: "custom", name: "OpenAI Realtime compatible", url: "", model: "" },
 ];
 
-export function RealtimeServiceSettings() {
+export function RealtimeServiceSettings({ showHeading = true, showDescription = true }: { showHeading?: boolean; showDescription?: boolean }) {
   const config = useStoreSelector((state) => state.config), dispatch = useStoreDispatch();
   const live = config?.live;
   const provider = live?.provider === "off" ? "openai" : live?.provider ?? "openai";
@@ -36,7 +36,7 @@ export function RealtimeServiceSettings() {
       ...(draft.key && !["gemini", "qwen", "doubao"].includes(draft.provider) ? { key: draft.key } : {}) }, ...(draft.key && draft.provider === "gemini" ? { tts: { geminiKey: draft.key } } : {}) }) });
     dispatch({ type: "configStatus", config: next });
   };
-  return <SettingsGroup label={t("aiServices.realtime")} description={t("aiServices.realtimeLine")} block="realtime-service">
+  return <SettingsGroup label={showHeading ? t("aiServices.realtime") : undefined} description={showDescription ? t("aiServices.realtimeLine") : undefined} block="realtime-service">
     <ConnectionCard id="realtime" title={t("aiServices.connection")} providers={providers} configured={live?.configured === true} hasKey={hasKey} focusKeys={["liveKey", "liveCalls", "qwenLive", "doubaoLive"]} focusProviders={{ qwenLive: "qwen", doubaoLive: "doubao" }}
       keyNote={provider === "gemini" ? t("aiServices.sharedGemini") : live?.keySource === "openai" ? t("aiServices.sharedOpenaiCalls") : undefined}
       connection={{ provider, url: provider === "azure" ? live?.azureEndpoint ?? "" : provider === "custom" ? live?.customEndpoint ?? "" : preset.url,

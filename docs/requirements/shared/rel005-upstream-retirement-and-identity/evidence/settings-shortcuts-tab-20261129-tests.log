@@ -1,0 +1,33 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ❯ src/components/thread-cycle.test.ts (6 tests | 1 failed) 6ms
+     × leaves other chords, a composing input method, a key a field took, and dialogs alone 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/thread-cycle.test.ts > Ctrl+Tab through a bot's threads > leaves other chords, a composing input method, a key a field took, and dialogs alone
+AssertionError: expected 1 to be null
+
+- Expected:
+null
+
++ Received:
+1
+
+ ❯ src/components/thread-cycle.test.ts:20:53
+     18|   it("leaves other chords, a composing input method, a key a field too…
+     19|     expect(threadCycleStep(key({ ctrlKey: false }))).toBeNull();
+     20|     expect(threadCycleStep(key({ metaKey: true }))).toBeNull();
+       |                                                     ^
+     21|     expect(threadCycleStep(key({ altKey: true }))).toBeNull();
+     22|     expect(threadCycleStep(key({ key: "t" }))).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 10 passed (11)
+      Tests  1 failed | 358 passed (359)
+   Start at  21:17:33
+   Duration  25.56s (transform 5.27s, setup 4.53s, import 5.90s, tests 11.32s, environment 1.91s)
+

@@ -120,8 +120,8 @@ export function reportNote(rawName: string): string {
 const DELIVERED_NOTES = ["message from", "delegated by", "thread opened by", "retry requested by", "aside from"];
 const NOTE_OPENINGS = [...DELIVERED_NOTES, "from", "messages this conversation", "delivered earlier by", "posted by", "assigned by",
   "report from", "teammate report", "teammate result", "thread you opened", "incident report", "escalation notice"].map(opening => opening.split(" "));
-const HEADER_WORDS = new Set(["openmausbot", "omb"]);
-const FIRST_WORDS = new Set([...NOTE_OPENINGS.map(words => words[0]!), ...HEADER_WORDS]);
+const HEADER_WORDS = new Set(["openmausbot", "aibot"]);
+const FIRST_WORDS = new Set([...NOTE_OPENINGS.map(words => words[0]!), ...HEADER_WORDS, "ai"]);
 const LEADING_NOTE = new RegExp(`^\\[(?:${DELIVERED_NOTES.map(opening => opening.replace(/ /g, "\\s+")).join("|")})\\b[^\\]\\n]*\\]`, "iu");
 const OPENER = /[[［【〔〖〘〚⟦⁅⦋]/gu;
 const CLOSER = /[\]】〕〗〙〛⟧⁆⦌]/u;
@@ -162,6 +162,7 @@ function wordsAfter(text: string, from: number, max: number): Array<{ word: stri
 
 function opensNote(text: string, at: number): boolean {
   const words = wordsAfter(text, at, 3);
+  if (words[0]?.word === "ai" && words[1]?.word === "bot" && words[1].spaced) return Boolean(words[2]?.spaced && /^\p{L}/u.test(words[2].word));
   if (words[0] && HEADER_WORDS.has(words[0].word)) return Boolean(words[1]?.spaced && /^\p{L}/u.test(words[1].word));
   return NOTE_OPENINGS.some(opening => opening.every((word, i) => words[i]?.word === word));
 }

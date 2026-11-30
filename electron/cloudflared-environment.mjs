@@ -23,7 +23,7 @@ export function minimalCloudflaredEnvironment(
 
 export function stagedCloudflaredPath({ appPath, platform = process.platform, arch = process.arch } = {}) {
   const executable = platform === "win32" ? "cloudflared.exe" : "cloudflared";
-  return path.join(String(appPath ?? ""), "dist-native", "cloudflared", `${platform}-${arch}`, executable);
+  return path.join(String(appPath ?? ""), ".aibot-scratch/build/native", "cloudflared", `${platform}-${arch}`, executable);
 }
 
 /** Packaged apps trust only the connector shipped in Resources. */
@@ -40,7 +40,7 @@ export function resolveCloudflaredBinary({
   const bundled = path.join(String(resourcesPath ?? ""), "cloudflared", executable);
   if (isPackaged) return exists(bundled) ? bundled : null;
 
-  const override = environment.OMB_CLOUDFLARED_PATH?.trim();
+  const override = environment.AI_BOT_CLOUDFLARED_PATH?.trim();
   if (override) return path.isAbsolute(override) && exists(override) ? override : null;
 
   const staged = stagedCloudflaredPath({ appPath, platform, arch });

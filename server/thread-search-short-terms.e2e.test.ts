@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
 
 it("filters thread titles and notes by short identifying terms through the real search route", async () => {
   const key = randomUUID();
-  const fixture = await launchVerificationServer({ ...process.env, OMB_TEST_INTERNAL_CAPABILITY_KEY: key });
+  const fixture = await launchVerificationServer({ ...process.env, AI_BOT_TEST_INTERNAL_CAPABILITY_KEY: key });
   const api = async (path: string, method = "GET", body?: unknown, headers: Record<string, string> = {}) => {
     const response = await fetch(fixture.info.url + path, {
       method, headers: { "content-type": "application/json", origin: fixture.info.url, ...headers },
@@ -15,8 +15,8 @@ it("filters thread titles and notes by short identifying terms through the real 
     return await response.json() as any;
   };
   try {
-    expect(await runControlOmb(["doctor", "--url", fixture.info.url])).toMatchObject({ ok: true });
-    const { bot } = await runControlOmb(["new-bot", "--name", "Search Counsel", "--url", fixture.info.url]) as any;
+    expect(await runControlAiBot(["doctor", "--url", fixture.info.url])).toMatchObject({ ok: true });
+    const { bot } = await runControlAiBot(["new-bot", "--name", "Search Counsel", "--url", fixture.info.url]) as any;
     const ids: string[] = [];
     for (const title of ["Contract 7", "Contract 8", "李先生的租约", "张先生的租约"]) {
       const created = await api(`/api/bots/${bot.id}/tasks`, "POST", { title });

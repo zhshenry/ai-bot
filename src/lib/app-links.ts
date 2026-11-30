@@ -8,7 +8,7 @@ export const RELEASES_URL = `${APP_REPOSITORY}/releases`;
 export const PRICING_URL = "";
 /** The website's Team plans: `#teams` opens the pricing page on its Team tab. */
 export const TEAM_PLANS_URL = PRICING_URL;
-/** The Admin's team People page (openmaus-cloud docs/team-seats.md): people, seats and roles are managed there, never in
+/** The Admin's team People page (aibot-cloud docs/team-seats.md): people, seats and roles are managed there, never in
  * the app. `invite` opens its invite box (Owner and Admins); `seats` its seat stepper (the Owner, whose card pays). */
 export const TEAM_PEOPLE_PAGES = { invite: "people?do=invite", seats: "people?do=seats" } as const;
 /** `cloudPage`: the Admin's Cloud pages for this team's Cloud (`<admin origin>/cloud`), sent by the server. */

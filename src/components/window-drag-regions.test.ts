@@ -15,8 +15,8 @@ const { GroupView } = await import("./GroupView");
 const { DesktopCapabilitiesProvider, WindowDragStrip, captionChrome, windowFramed } = await import("./DesktopCapabilities");
 
 const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
-const noDragRule = /\/\* Window drag regions\.[\s\S]*?\*\/\s*([^{]+)\{\s*-webkit-app-region: no-drag;/.exec(css);
-const noDragSelector = noDragRule![1].trim();
+const noDragRule = /([^{}]+)\{\s*-webkit-app-region: no-drag;/.exec(css);
+const noDragSelector = noDragRule![1].replace(/\/\*[\s\S]*?\*\//g, "").trim();
 
 const CONTROLS = "button, a[href], input, select, textarea, [role=button], [role=menuitem], [tabindex]:not([tabindex='-1'])";
 
@@ -72,7 +72,6 @@ describe("caption chrome", () => {
   it("frames the window on macOS and Windows: nothing under the frame's top bar moves out of the window's buttons", () => {
     expect([windowFramed({ windowChrome: "win-caption" }), windowFramed({ windowChrome: "win-caption" }), windowFramed({ windowChrome: "native" }), windowFramed(undefined)])
       .toEqual([true, true, false, false]);
-    expect(windowFramed({ windowChrome: "win-caption", windowFrame: false }), "the person turned it off").toBe(false);
     expect(captionChrome("win-caption").draggable, "the headers still drag a window with no title bar of its own").toBe(true);
     for (const chrome of ["win-caption", "win-caption", "native"] as const) {
       expect(Object.keys(captionChrome(chrome))).not.toContain("padClass");

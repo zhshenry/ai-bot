@@ -56,7 +56,7 @@ interface Options {
 }
 
 function fixture(options: Options = {}) {
-  const dataDir = mkdtempSync(join(tmpdir(), "omb-internal-mcp-"));
+  const dataDir = mkdtempSync(join(tmpdir(), "aibot-internal-mcp-"));
   const cfg: Pick<AppConfig, "mcpServers"> = { mcpServers: structuredClone(options.servers ?? {}) };
   const mcpOAuth = new McpOAuthManager({ file: join(dataDir, "mcp-oauth.json") });
   let busy = false;
@@ -161,7 +161,7 @@ function fixture(options: Options = {}) {
   const card = () => chat.at(-1)?.card;
   const respond = (behavior: "allow" | "deny") => cards.respond({ botId: BOT, threadId: THREAD, requestId: card()!.requestId!, behavior }, true);
   const later = (ms: number) => { clock += ms; };
-  /** A fresh request service over the same chat, as after OpenMausBot restarts. */
+  /** A fresh request service over the same chat, as after AI Bot restarts. */
   const restart = () => { cards = service(); };
   return { cfg, config, mcpOAuth, deps, sender, call, post, stored, ref, listedOn, decided, lines, dataDir, setBusy, chat, card, respond, answers, decisions, later, signIns, restart };
 }
@@ -446,7 +446,7 @@ describe("internal mcp_server route, Full access", () => {
     expect(testElsewhere).toHaveBeenCalledWith("notes", expect.objectContaining({ command: "npx", runsOn: MAC }), "cloud-home", expect.any(AbortSignal));
     expect(probe).not.toHaveBeenCalled();
 
-    testElsewhere.mockResolvedValueOnce({ status: 409, error: "notes runs on your Mac (Ada's Mac), which is offline right now: OpenMausBot on it is closed, or the Mac is asleep or off." });
+    testElsewhere.mockResolvedValueOnce({ status: 409, error: "notes runs on your Mac (Ada's Mac), which is offline right now: AI Bot on it is closed, or the Mac is asleep or off." });
     const offline = await post({ action: "test", name: "notes" });
     expect(offline.body.text).toBe("MCP server notes: Not tested: notes runs on your Mac (Ada's Mac), which is offline right now: AI Bot on it is closed, or the Mac is asleep or off.");
     expect(offline.body.text).not.toContain("Could not reach");
@@ -927,7 +927,7 @@ describe("internal mcp_server route, below Full access", () => {
 
   it("a client-id-only update does not say the destination changed, and a url change still names it", async () => {
     probeWith({ ok: true, tools: [] });
-    const app = { ...linear, oauth: { clientId: "omb-app", clientSecret: "old-client-secret" } };
+    const app = { ...linear, oauth: { clientId: "aibot-app", clientSecret: "old-client-secret" } };
     const idOnly = await fixture({ servers: { linear: app } }).post({ action: "update", name: "linear", oauth: { clientId: "other-app" } });
     expect(idOnly.body.dropped).toEqual(["oauth client secret"]);
     expect(idOnly.body.text).toContain("OAuth client id changed");
@@ -939,13 +939,13 @@ describe("internal mcp_server route, below Full access", () => {
 
   it("a new literal OAuth client secret shows as its own change line without its value", async () => {
     probeWith({ ok: true, tools: [] });
-    const signedApp = { ...linear, enabled: false, oauth: { clientId: "omb-app", clientSecret: "old-client-secret" } };
+    const signedApp = { ...linear, enabled: false, oauth: { clientId: "aibot-app", clientSecret: "old-client-secret" } };
     const { post, respond, stored, card } = fixture({ full: false, servers: { linear: signedApp } });
     expect((await post({ action: "update", name: "linear", oauth: { clientSecret: "new-client-secret" } })).status).toBe(202);
     expect(card()?.subtitle).toBe("new OAuth client secret");
     expect(JSON.stringify(card())).not.toMatch(/new-client-secret|old-client-secret/);
     await respond("allow");
-    expect(stored("linear")).toMatchObject({ oauth: { clientId: "omb-app", clientSecret: "new-client-secret" } });
+    expect(stored("linear")).toMatchObject({ oauth: { clientId: "aibot-app", clientSecret: "new-client-secret" } });
   });
 
   it("a Change card lists each field as old → new with no secret value, and allow merges onto the server as it is then", async () => {
@@ -1053,7 +1053,7 @@ describe("internal mcp_server route, below Full access", () => {
   });
 });
 
-describe("a card answered after OpenMausBot restarts", () => {
+describe("a card answered after AI Bot restarts", () => {
   it("Turn on applies and resumes the bot with the test result", async () => {
     const probe = probeWith({ ok: true, tools: [{ name: "list_issues" }] });
     const { post, respond, restart, stored, card, answers } = fixture({ full: false, servers: { linear: { ...linear, enabled: false } } });

@@ -1,7 +1,7 @@
 # Local environments (switchable setups)
 
-Design: [local environments design](../superpowers/specs/2026-10-07-local-environments-design.md);
-summary: [plan](../plans/local-environments.md).
+Design: [local environments design](../archive/README.md);
+summary: [plan](../archive/README.md).
 
 Creating and switching named local environments is packaged-desktop
 behavior: the control surface cannot drive it, and an unpackaged dev run
@@ -94,8 +94,8 @@ Simulate an environment on a drive that is gone, without a real drive:
 Make the **active** environment unbootable:
 
 1. Quit the app. Create an unwritable parent, e.g.
-   `sudo mkdir /opt/omb-locked && sudo chmod 500 /opt/omb-locked`, set the
-   active entry's `dataDir` to `/opt/omb-locked/env` and `activeId` to that
+   `sudo mkdir /opt/aibot-locked && sudo chmod 500 /opt/aibot-locked`, set the
+   active entry's `dataDir` to `/opt/aibot-locked/env` and `activeId` to that
    entry's id.
 2. Launch. Expect the boot to fail across the port schedule (a child that
    cannot create its data dir exits quickly; a hung child burns the full

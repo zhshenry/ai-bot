@@ -36,7 +36,7 @@ export declare function createChromeRail(deps: {
   args: () => string[];
   url: () => string;
   wanted: () => boolean;
-  prefs?: () => { railHidden(): boolean; setRailHidden(hidden: boolean): void; windowFrame?(): boolean } | null;
+  prefs?: () => { railHidden(): boolean; setRailHidden(hidden: boolean): void } | null;
   changed?: () => void;
   log?: (line: string) => void;
 }): ChromeRail;

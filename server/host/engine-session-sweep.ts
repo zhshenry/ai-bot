@@ -62,9 +62,9 @@ const CHUNK = 1024 * 1024;
 const MAX_LINE = 16 * 1024 * 1024;
 const MEASURE_ENTRIES = 50_000;
 
-/** OMB_ENGINE_SESSION_SWEEP: `report` (or `dry-run`) counts and changes nothing; `on` removes; anything else is off. */
+/** AI_BOT_ENGINE_SESSION_SWEEP: `report` (or `dry-run`) counts and changes nothing; `on` removes; anything else is off. */
 export function engineSessionSweepMode(env: NodeJS.ProcessEnv): EngineSessionSweepMode {
-  const raw = env.OMB_ENGINE_SESSION_SWEEP?.trim().toLowerCase();
+  const raw = env.AI_BOT_ENGINE_SESSION_SWEEP?.trim().toLowerCase();
   if (raw === "report" || raw === "dry-run") return "report";
   return raw === "on" ? "on" : "off";
 }
@@ -520,7 +520,7 @@ export async function engineSessionPass(deps: EngineSessionPassDeps): Promise<En
   });
 }
 
-/** Cloud homes only, and only with OMB_ENGINE_SESSION_SWEEP set: a pass when due, at the earliest FIRST_PASS_MS after start. */
+/** Cloud homes only, and only with AI_BOT_ENGINE_SESSION_SWEEP set: a pass when due, at the earliest FIRST_PASS_MS after start. */
 export function startEngineSessionSweep(deps: StartEngineSessionSweepDeps): boolean {
   const mode = engineSessionSweepMode(deps.env);
   if (!deps.cloudHome || mode === "off") return false;

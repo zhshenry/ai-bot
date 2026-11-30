@@ -18,13 +18,13 @@ const TOKEN = /^auth_tokens\/[\w.-]{1,512}$/;
 
 /** Only a loopback http URL is accepted, read at call time. */
 export function geminiLiveBaseUrl(env: NodeJS.ProcessEnv = process.env): string {
-  const override = env.OMB_GEMINI_LIVE_URL?.trim() ?? "";
+  const override = env.AI_BOT_GEMINI_LIVE_URL?.trim() ?? "";
   return /^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(override) ? override : GEMINI_BASE;
 }
 
-/** Uses a saved model, then OMB_GEMINI_LIVE_MODEL, then the default Live model. */
+/** Uses a saved model, then AI_BOT_GEMINI_LIVE_MODEL, then the default Live model. */
 export function geminiLiveEndpoint(env: NodeJS.ProcessEnv = process.env, savedModel?: string): LiveEndpoint {
-  const model = (savedModel?.trim() || env.OMB_GEMINI_LIVE_MODEL?.trim() || "").replace(/^models\//, "");
+  const model = (savedModel?.trim() || env.AI_BOT_GEMINI_LIVE_MODEL?.trim() || "").replace(/^models\//, "");
   return { provider: "gemini", apiBase: `${geminiLiveBaseUrl(env)}/${API_VERSION}`, model: MODEL.test(model) ? model : GEMINI_LIVE_MODEL };
 }
 
@@ -71,7 +71,7 @@ export interface CreateGeminiSessionInput {
  * Gemini's raw body. */
 export async function createGeminiLiveSession(input: CreateGeminiSessionInput): Promise<LiveGeminiSession> {
   const key = input.key.trim();
-  if (!key) throw new LiveSessionError("Add a Gemini API key in Settings → AI → Other services to use Live calls.", 409);
+  if (!key) throw new LiveSessionError("Add a Gemini API key in Settings → AI → Voice and calls → Realtime calls to use Live calls.", 409);
   const now = (input.now ?? Date.now)();
   const setup = geminiLiveSetup(input.endpoint.model, liveConversationInstructions(input.bot, input.history, { cloudHome: input.cloudHome }), input.voice);
   const expiresAt = new Date(now + CONNECT_WITHIN_MS).toISOString();
@@ -114,7 +114,7 @@ export function geminiErrorMessage(status: number): string {
   switch (status) {
     case 400: return "Gemini rejected the call settings (HTTP 400).";
     case 401:
-    case 403: return "Gemini rejected the API key. Check the Gemini key in Settings → AI → Other services.";
+    case 403: return "Gemini rejected the API key. Check the Gemini key in Settings → AI → Voice and calls → Realtime calls.";
     case 404: return "Gemini could not find the Live model for calls.";
     case 429: return "Gemini is limiting Live sessions on this key right now. Try again in a moment.";
     default: return status >= 500 ? "Gemini had a problem starting the call. Try again in a moment." : `Gemini could not start the call (HTTP ${status}).`;

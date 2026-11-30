@@ -2,7 +2,8 @@
 
 // ever printed. Paths come from the environment the command runs with, never from the process's own home.
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { CLI_CONFIG_DIRECTORY_NAMES } from "../../shared/storage-identity.mjs";
 
 import { writeFileAtomic } from "../atomic.ts";
 import { workspaceCredentials } from "../credential-store.ts";
@@ -33,10 +34,10 @@ export interface SavedServersOptions {
 const NAME = /^[\w.-]{1,80}$/;
 
 export function cliConfigDir(env: NodeJS.ProcessEnv, platform: NodeJS.Platform = process.platform): string | null {
-  if (env.XDG_CONFIG_HOME?.trim()) return join(env.XDG_CONFIG_HOME.trim(), "openmausbot");
-  if (platform === "win32" && env.APPDATA?.trim()) return join(env.APPDATA.trim(), "openmausbot");
+  if (env.XDG_CONFIG_HOME?.trim()) return join(env.XDG_CONFIG_HOME.trim(), CLI_CONFIG_DIRECTORY_NAMES[0]);
+  if (platform === "win32" && env.APPDATA?.trim()) return join(env.APPDATA.trim(), CLI_CONFIG_DIRECTORY_NAMES[0]);
   const home = env.HOME?.trim() || env.USERPROFILE?.trim();
-  return home ? join(home, ".config", "openmausbot") : null;
+  return home ? join(home, ".config", CLI_CONFIG_DIRECTORY_NAMES[0]) : null;
 }
 
 /** `security -i` reads its command from stdin, so the session never appears in a process list. */
@@ -48,6 +49,10 @@ export class SavedServers {
   constructor(options: SavedServersOptions) {
     this.platform = options.platform ?? process.platform;
     this.dir = cliConfigDir(options.env, this.platform);
+    if (this.dir && !existsSync(this.dir)) {
+      const previous = join(dirname(this.dir), CLI_CONFIG_DIRECTORY_NAMES[1]);
+      if (existsSync(previous)) renameSync(previous, this.dir);
+    }
   }
 
   private get file(): string | null {

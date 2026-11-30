@@ -2,7 +2,7 @@
   "extends": "./tsconfig.server.json",
   "compilerOptions": {
     "noEmit": false,
-    "outDir": "dist-server",
+    "outDir": ".aibot-scratch/build/server",
     "rewriteRelativeImportExtensions": true,
     "declaration": false,
     "sourceMap": false

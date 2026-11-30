@@ -21,7 +21,7 @@ const TIMEOUT_MS = 120_000;
 const scratch: string[] = [];
 // Windows keeps a just-closed file busy for a moment; rm retries EBUSY/EPERM.
 afterEach(() => { for (const path of scratch.splice(0)) rmSync(path, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }); });
-const directory = () => { const path = mkdtempSync(join(tmpdir(), "omb-backup-databases-")); scratch.push(path); return path; };
+const directory = () => { const path = mkdtempSync(join(tmpdir(), "aibot-backup-databases-")); scratch.push(path); return path; };
 
 async function restored(backup: string): Promise<string> {
   const target = directory();
@@ -131,7 +131,7 @@ CREATE VIEW large AS SELECT id, big FROM measures WHERE big > 0;`;
 describe("a bot's Data tables in a full backup", () => {
   it("round-trips them exactly: columns, types, views, rows, and what the engine had not yet written into the file", async () => {
     const source = directory();
-    const env = { ...process.env, OMB_DUCKDB_DIR: undefined, OMB_RESOURCES_PATH: undefined };
+    const env = { ...process.env, AI_BOT_DUCKDB_DIR: undefined, AI_BOT_RESOURCES_PATH: undefined };
     const engine = createDataEngine({ botFolder: (id) => join(source, "bots", id), dataDir: source, env });
     try {
       const database = await engine.forBot("b1");
@@ -261,7 +261,7 @@ function legacyBackup(source: string, out: string): string {
   walk(source);
   const files = entries.filter((entry) => entry.type === "file");
   writeFileSync(join(stage, "manifest.json"), JSON.stringify({
-    summary: { format: "openmaus.workspace-backup", version: 1, id: randomUUID(), createdAt: new Date().toISOString(), appVersion: "0.1.174",
+    summary: { format: "aibot.workspace-backup", version: 1, id: randomUUID(), createdAt: new Date().toISOString(), appVersion: "0.1.174",
       files: files.length, directories: entries.length - files.length, bytes: files.reduce((sum, entry) => sum + entry.size, 0),
       bots: 0, groups: 0, threads: 0, messages: 0, exclusions: [], warnings: [] },
     sourceDataDir: source, clientState: {}, entries,
@@ -270,10 +270,10 @@ function legacyBackup(source: string, out: string): string {
   const plain = join(out, "legacy.tar");
   tar.c({ cwd: stage, portable: true, strict: true, sync: true, file: plain }, ["manifest.json", "data"]);
   const salt = randomBytes(16), iv = randomBytes(12);
-  const header = Buffer.concat([Buffer.from("OMB-WORKSPACE-1\n"), salt, iv]);
+  const header = Buffer.concat([Buffer.from("AIB-WORKSPACE-1\n"), salt, iv]);
   const cipher = createCipheriv("aes-256-gcm", scryptSync(PASSWORD, salt, 32, { N: 131_072, r: 8, p: 1, maxmem: 256 * 1024 ** 2 }), iv);
   cipher.setAAD(header);
-  const path = join(out, "legacy.ombbackup");
+  const path = join(out, "legacy.aibackup");
   writeFileSync(path, Buffer.concat([header, cipher.update(readFileSync(plain)), cipher.final(), cipher.getAuthTag()]));
   return path;
 }

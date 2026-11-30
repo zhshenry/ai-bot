@@ -10,7 +10,7 @@ import type { Extractor } from "../extractor/index.ts";
 import { createHelperToolRoutes, HELPER_MESSAGES } from "./helper-tools.ts";
 import { PASS } from "./table.ts";
 
-const home = mkdtempSync(join(tmpdir(), "omb-helper-tools-"));
+const home = mkdtempSync(join(tmpdir(), "aibot-helper-tools-"));
 const work = join(home, "work");
 const elsewhere = join(home, "elsewhere");
 mkdirSync(work);
@@ -44,7 +44,7 @@ describe("decide", () => {
     const { status, payload } = await call("/api/internal/helpers/decide", { state: "Checkout is down", questions: QUESTIONS });
     expect(status).toBe(409);
     expect(payload?.error).toBe(HELPER_MESSAGES.decideOff);
-    expect(payload?.error).toContain("Settings › AI › Decision models");
+    expect(payload?.error).toContain("Settings › AI › Decision model configuration");
   });
 
   it("asks as botDecide, carefully, and answers with rounded probabilities", async () => {

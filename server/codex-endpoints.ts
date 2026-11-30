@@ -71,7 +71,7 @@ export function updateCodexEndpoint(cfg: AppConfig, instanceId: string, body: Fi
   if (!token) throw Object.assign(new Error("Enter the endpoint's token."), { status: 400 });
   const environment = { ...entry.environment };
   if (body.token !== undefined) {
-    delete environment.OPENMAUSBOT_CODEX_API_KEY;
+    delete environment.AI_BOT_CODEX_API_KEY;
     environment.AI_BOT_CODEX_API_KEY = body.token;
   }
   instances[instanceId] = {

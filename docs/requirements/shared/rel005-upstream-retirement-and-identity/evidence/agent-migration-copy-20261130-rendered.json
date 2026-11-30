@@ -1,0 +1,31 @@
+{
+  "scope": "Isolated Electron fixture; no real data or migration/import performed",
+  "checks": [
+    {
+      "label": "Desktop expanded migration has one heading and no footer copy",
+      "title": "从Agent迁移",
+      "groupLabels": 0,
+      "paragraphs": 0,
+      "text": "从Agent迁移从 Grok Bot 迁移将机器人及其技能、例行任务、记忆、应用和聊天记录一起迁移过来。开始从你的 AI 应用导入这台电脑上其他 AI 应用的技能和工具。工具导入后默认关闭。无法查看你的 AI 应用。 重试跳过",
+      "grok": true,
+      "apps": true,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "label": "Narrow migration preserves controls without horizontal overflow",
+      "title": "从Agent迁移",
+      "groupLabels": 0,
+      "paragraphs": 0,
+      "text": "从Agent迁移从 Grok Bot 迁移将机器人及其技能、例行任务、记忆、应用和聊天记录一起迁移过来。开始从你的 AI 应用导入这台电脑上其他 AI 应用的技能和工具。工具导入后默认关闭。无法查看你的 AI 应用。 重试跳过",
+      "grok": true,
+      "apps": true,
+      "width": 600,
+      "documentWidth": 600
+    },
+    {
+      "label": "Mouse collapse and keyboard Enter reopen retain existing disclosure behavior"
+    }
+  ],
+  "status": "passed"
+}

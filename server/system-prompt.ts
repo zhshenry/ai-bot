@@ -256,7 +256,7 @@ export const JUST_DO_IT_PROMPT =
 export const CREDENTIAL_PROMPT =
   " Missing a supported API key the task needs? request_credential makes a secure credential request (a 1Password service account token too: credential_id onePasswordToken). Before requesting a computer-provider key, check configured targets with select_computer (an existing self-hosted VPS needs no Boat credentials); never request another provider's key just because a task mentions cloud. Any other secret (Stripe or npm token, webhook signing secret): give request_credential a label, reason and delivery (ref for mcp_server, file for your own commands). mcp_server sets up MCP servers in chat: suggest one when a task needs a service you can't reach; add, turn on or change one once the person asks or agrees. The secure card shows in the desktop app or a freshly QR-paired mobile app; never claim it opened unless the request succeeded, and never ask the user to paste credentials into chat.";
 /** A day: a long command that keeps working is not cut short. The turn watchdog stops one whose processes show neither
- * output nor CPU use for its tool limit (OMB_TOOL_STALL_MS, two hours) and names it as looking stuck. */
+ * output nor CPU use for its tool limit (AI_BOT_TOOL_STALL_MS, two hours) and names it as looking stuck. */
 export const BASH_MAX_TIMEOUT_MS = 24 * 60 * 60_000;
 /** The default cap; a person's own BASH_MAX_TIMEOUT_MS can be lower, so the guidance names this as the most it allows. */
 export const BASH_MAX_TIMEOUT_TEXT = `${BASH_MAX_TIMEOUT_MS}, which is ${BASH_MAX_TIMEOUT_MS / 60_000} minutes, unless a lower limit is set here`;

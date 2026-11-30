@@ -17,7 +17,7 @@
 | 关于页、LICENSE、NOTICE、原作者和上游仓库链接 | 来源与许可说明 |
 | MausBot Cloud、MausBot Relay、上游错误报告服务 | 对应实际外部服务，不能改名后冒充 AI Bot 自有服务 |
 | 已发布的 `openmausbot` 命令和上游服务地址 | 当前可执行的命令与真实地址 |
-| `openmausbot://`、请求头、IPC、`OMB_*`、存储键、来源签名 | 现有数据和通信兼容标识，未做字符串级迁移 |
+| `openmausbot://`、请求头、IPC、`AI_BOT_*`、存储键、来源签名 | 现有数据和通信兼容标识，未做字符串级迁移 |
 | `com.openmausbot.app` 和语音组件标识 | 原生 SDK 与权限兼容标识 |
 | `OpenMausBot Speech.app` 和“文稿 › MausBot” | 实际组件路径与输出文件夹，提示仍指向真实位置 |
 | 旧默认 Bot 名称判断、旧错误识别、测试输入 | 兼容旧记录和消息；更新提示同时验证新旧名称输入 |

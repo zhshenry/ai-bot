@@ -22,11 +22,10 @@ const bot: Bot = { id: "reviewer", threadId: "selected", name: "Reviewer", title
 let root: Root, container: HTMLDivElement, state: AppState;
 let menu: { botId: string; x: number; y: number } | null;
 const onClose = vi.fn();
-const onRename = vi.fn();
 const dispatch = (action: Action) => { state = reducer(state, action); draw(); };
 const draw = () => flushSync(() => root.render(createElement(BotEditorStore, {
   value: { state, dispatch, flushBotPatches: async () => null, refreshInstances: async () => {}, refreshModels: async () => {} },
-  children: createElement(BotContextMenu, { menu, onClose, onArchive: vi.fn(), onDelete: vi.fn(), onMoveToSection: vi.fn(), onNewFolder: vi.fn(), onNewTaskFolder: vi.fn(), onRename }),
+  children: createElement(BotContextMenu, { menu, onClose, onArchive: vi.fn(), onDelete: vi.fn(), onMoveToSection: vi.fn(), onNewFolder: vi.fn(), onNewTaskFolder: vi.fn() }),
 })));
 const button = (label = "Mark all conversations as read") => [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find((node) => node.textContent === label)!;
 const response = (threadId: string) => {
@@ -134,19 +133,18 @@ describe("bot menu bulk reads", () => {
 describe("Advanced mode's bot menu", () => {
   const paused = (all: boolean) => { state = { ...state, config: { ...state.config!, pausedByPerson: { bots: [], departments: [], ...(all ? { all: true as const } : {}) }, heldBots: all ? [bot.id] : [] } }; };
 
-  it("offers Pause bot and Pause every bot while nothing is paused", () => {
+  it("omits the removed pause actions while nothing is paused", () => {
     paused(false); draw();
-    expect(button("Pause bot").disabled).toBe(false);
-    expect(button("Pause every bot")).toBeDefined();
+    expect(button("Pause bot")).toBeUndefined();
+    expect(button("Pause every bot")).toBeUndefined();
   });
 
-  it("offers Resume every bot while every bot is paused, as the paused line tells the person", async () => {
+  it("omits the removed pause actions while every bot is paused", () => {
     const fetch = vi.fn(async (_url: unknown, _init?: RequestInit) => new Response(JSON.stringify({ stopped: 0 }), { headers: { "content-type": "application/json" } }));
     vi.stubGlobal("fetch", fetch); paused(true); draw();
-    expect(button("Pause bot").disabled).toBe(true);
-    flushSync(() => button("Resume every bot").click());
-    await expect.poll(() => fetch.mock.calls.length).toBe(1);
-    expect(JSON.parse(String(fetch.mock.calls[0]![1]?.body))).toEqual({ kind: "all", paused: false });
+    expect(button("Pause bot")).toBeUndefined();
+    expect(button("Resume every bot")).toBeUndefined();
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("keeps the pause items off a paired desktop's menu", () => {
@@ -164,16 +162,16 @@ describe("Simple mode's bot menu", () => {
   const point = (target: Element, y: number) => target.dispatchEvent(new MouseEvent("pointerover", { bubbles: true, clientX: 60, clientY: y }));
   beforeEach(() => { mode.advanced = false; });
 
-  it("leads with Pin, Move and Mark as read, then the thread items, then Rename, then Copy conversation ID and More, and ends with Archive and Delete", () => {
+  it("keeps Pin, Move, Mark as read, More, Archive and Delete without the removed actions", () => {
     draw();
     expect([...sheet().querySelectorAll("button")].map((node) => node.textContent)).toEqual([
-      "Pin", "Move to department", "Mark as read", "New thread", "View threads", "Rename", "Copy conversation ID", "More", "Archive", "Delete",
+      "Pin", "Move to group", "Mark as read", "More", "Archive", "Delete",
     ]);
     expect([...sheet().children].map((node) => node.getAttribute("role") === "separator" ? "|" : node.textContent)).toEqual([
-      "Pin", "Move to department", "Mark as read", "|", "New thread", "View threads", "|", "Rename", "|", "Copy conversation ID", "More", "|", "Archive", "Delete",
+      "Pin", "Move to group", "Mark as read", "More", "|", "Archive", "Delete",
     ]);
-    flushSync(() => button("Rename").click());
-    expect(onRename).toHaveBeenCalledWith(bot.id);
+    expect(button("Rename")).toBeUndefined();
+    expect(button("Copy conversation ID")).toBeUndefined();
   });
 
   it("offers Delete all conversations only with two or more, last and in danger, and asks with its count", () => {
@@ -187,31 +185,25 @@ describe("Simple mode's bot menu", () => {
     state = { ...state, bots: [{ ...structuredClone(bot), tasks: [bot.tasks![0]!] }] };
     menu = { botId: bot.id, x: 50, y: 50 };
     draw();
-    flushSync(() => more().click());
-    expect([...flyout()!.querySelectorAll("button")].map((node) => node.textContent)).not.toContain("Delete all conversations…");
+    expect(more()).toBeNull();
+    expect(flyout()).toBeNull();
   });
 
-  it("pauses every bot from More in one call, and offers Resume every bot while they are paused", async () => {
-    const fetch = vi.fn(async (_url: unknown, _init?: RequestInit) => new Response(JSON.stringify({ stopped: 0 }), { headers: { "content-type": "application/json" } }));
+  it("keeps only the retained conversation action in More, including while paused", async () => {
+    const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch); draw();
     flushSync(() => more().click());
-    const labels = () => [...flyout()!.querySelectorAll<HTMLButtonElement>("button")];
-    flushSync(() => labels().find((node) => node.textContent === "Pause every bot")!.click());
-    await wait(20);
-    expect(fetch).toHaveBeenCalledTimes(1);
-    expect(String(fetch.mock.calls[0]![0])).toContain("/api/paused");
-    expect(JSON.parse(String(fetch.mock.calls[0]![1]?.body))).toEqual({ kind: "all", paused: true });
-
+    const labels = () => [...flyout()!.querySelectorAll<HTMLButtonElement>("button")].map((node) => node.textContent);
+    expect(labels()).toEqual(["Delete all conversations…"]);
+    expect(flyout()!.firstElementChild?.getAttribute("role")).toBe("menuitem");
     state = { ...state, config: { ...state.config!, pausedByPerson: { bots: [], departments: [], all: true }, heldBots: [bot.id] } };
     menu = { botId: bot.id, x: 50, y: 50 };
     draw();
-    flushSync(() => more().click());
-    expect(labels().map((node) => node.textContent)).toContain("Resume every bot");
-    const own = labels().find((node) => node.textContent?.startsWith("Pause bot"))!;
-    expect(own.disabled).toBe(true);
-    flushSync(() => labels().find((node) => node.textContent === "Resume every bot")!.click());
     await wait(20);
-    expect(JSON.parse(String(fetch.mock.calls[1]![1]?.body))).toEqual({ kind: "all", paused: false });
+    flushSync(() => more().click());
+    await wait(20);
+    expect(labels()).toEqual(["Delete all conversations…"]);
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("opens More only after the pointer rests on it, closes it when a sibling row takes the pointer, and opens it at once on a click", async () => {
@@ -226,7 +218,7 @@ describe("Simple mode's bot menu", () => {
     point(more(), 200);
     await wait(320);
     expect(flyout()).not.toBeNull();
-    expect([...flyout()!.querySelectorAll("button")].map((node) => node.textContent)).toEqual(["Edit profile", "Pause bot", "Pause every bot", "Make Chief of Staff", "Duplicate", "Delete all conversations…"]);
+    expect([...flyout()!.querySelectorAll("button")].map((node) => node.textContent)).toEqual(["Delete all conversations…"]);
     point(pin, 80);
     await wait(20);
     expect(flyout()).toBeNull();

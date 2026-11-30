@@ -1,6 +1,6 @@
 import { toolsOffFromEnv, type ToolGroup } from "../../shared/tool-groups.ts";
 
-// The OMB_* switches the harness gives the agents proxy, read into the profile agents-catalog.ts lists tools for.
+// The AI_BOT_* switches the harness gives the agents proxy, read into the profile agents-catalog.ts lists tools for.
 
 /** Which tools a conversation is shown, the same on every one of its turns. Presentation only: the server still
  * authenticates and scopes every call. */
@@ -46,24 +46,24 @@ export interface CatalogProfile {
 /** Everything is off unless the harness says "1". */
 export function catalogProfileFromEnv(env: NodeJS.ProcessEnv): CatalogProfile {
   return {
-    skillAuthoring: env.OMB_SKILL_AUTHORING_ENABLED === "1",
-    skillBurger: env.OMB_SKILL_BURGER !== "0",
-    sharedComputers: env.OMB_SHARED_COMPUTERS_ENABLED === "1",
-    voiceNotes: env.OMB_VOICE_NOTES === "1",
-    xResearch: env.OMB_X_RESEARCH === "1",
-    research: env.OMB_RESEARCH === "1",
-    cloudHome: env.OMB_CLOUD_HOME === "1",
-    memoryEnabled: env.OMB_MEMORY_ENABLED !== "0",
-    chief: env.OMB_CHIEF_OF_STAFF === "1",
-    botId: env.OMB_BOT_ID ?? "",
-    team: env.OMB_TEAM_PEOPLE === "1",
-    mausbot: env.OMB_MAUSBOT === "1",
-    computerSelection: env.OMB_COMPUTER_SELECTION === "1",
-    localVm: env.OMB_LOCAL_VM !== "0",
-    room: env.OMB_ROOM === "1",
-    imageGeneration: env.OMB_IMAGE_GENERATION === "1",
-    meetings: env.OMB_MEETINGS === "1",
-    appHosting: env.OMB_APP_HOSTING === "1",
-    toolsOff: toolsOffFromEnv(env.OMB_TOOLS_OFF),
+    skillAuthoring: env.AI_BOT_SKILL_AUTHORING_ENABLED === "1",
+    skillBurger: env.AI_BOT_SKILL_BURGER !== "0",
+    sharedComputers: env.AI_BOT_SHARED_COMPUTERS_ENABLED === "1",
+    voiceNotes: env.AI_BOT_VOICE_NOTES === "1",
+    xResearch: env.AI_BOT_X_RESEARCH === "1",
+    research: env.AI_BOT_RESEARCH === "1",
+    cloudHome: env.AI_BOT_CLOUD_HOME === "1",
+    memoryEnabled: env.AI_BOT_MEMORY_ENABLED !== "0",
+    chief: env.AI_BOT_CHIEF_OF_STAFF === "1",
+    botId: env.AI_BOT_BOT_ID ?? "",
+    team: env.AI_BOT_TEAM_PEOPLE === "1",
+    mausbot: env.AI_BOT_MAUSBOT === "1",
+    computerSelection: env.AI_BOT_COMPUTER_SELECTION === "1",
+    localVm: env.AI_BOT_LOCAL_VM !== "0",
+    room: env.AI_BOT_ROOM === "1",
+    imageGeneration: env.AI_BOT_IMAGE_GENERATION === "1",
+    meetings: env.AI_BOT_MEETINGS === "1",
+    appHosting: env.AI_BOT_APP_HOSTING === "1",
+    toolsOff: toolsOffFromEnv(env.AI_BOT_TOOLS_OFF),
   };
 }

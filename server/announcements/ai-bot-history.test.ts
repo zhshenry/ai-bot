@@ -57,7 +57,7 @@ it("keeps the publishing format usable for AI Bot's own bundled cards and releas
 });
 
 it("serves an empty AI Bot history without a network request", async () => {
-  vi.stubEnv("OMB_DISABLE_ANNOUNCEMENTS", "0");
+  vi.stubEnv("AI_BOT_DISABLE_ANNOUNCEMENTS", "0");
   const fetchMock = vi.fn();
   vi.stubGlobal("fetch", fetchMock);
   const { announcementRoutes } = await import("../routes/announcements.ts");

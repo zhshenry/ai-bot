@@ -1,6 +1,7 @@
 import { localizedTaskTitle } from "@/lib/task-title";
 import { ChevronRight, Lock, UserRound, Users } from "lucide-react";
-import { useMemo, type ComponentProps } from "react";
+import { use, useMemo, type ComponentProps } from "react";
+import { BotComputerLayoutContext } from "@/lib/bot-computer-layout";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -43,7 +44,8 @@ export function ChatHeadPill({ bot, avatar, privacy, onToggle, switcher = false 
   privacy: ChatHeadPrivacy;
   onToggle: () => void;
 }) {
-  const open = useStoreSelector((state) => state.settingsOpen), pendingQueued = useStoreSelector((state) => state.pendingQueued);
+  const storedOpen = useStoreSelector((state) => state.settingsOpen), pendingQueued = useStoreSelector((state) => state.pendingQueued);
+  const open = use(BotComputerLayoutContext)?.botVisible ?? storedOpen;
   const elsewhere = sidebarBotActivityTasks(bot, pendingQueued).filter((task) => task.threadId !== bot.threadId && (task.routineRunId || task.openedBy)).length;
   const privacyLabel = privacyLabelOf(privacy);
   const PrivacyIcon = privacy ? PRIVACY_ICONS[privacy.kind] : Users;

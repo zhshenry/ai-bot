@@ -1,0 +1,78 @@
+{
+  "scope": "Isolated Electron and temporary workspace; no OS save dialog, Explorer launch, upload or user data",
+  "checks": [
+    {
+      "label": "About keeps export visible with troubleshooting initially closed",
+      "exportText": "导出诊断信息…",
+      "exportDisabled": false,
+      "fold": "false",
+      "logsPresent": false,
+      "logsVisible": false,
+      "dialogs": 1,
+      "bridge": true,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "label": "Troubleshooting reveals only the log-folder action without another dialog",
+      "exportText": "导出诊断信息…",
+      "exportDisabled": false,
+      "fold": "true",
+      "logsPresent": true,
+      "logsVisible": true,
+      "dialogs": 1,
+      "bridge": true,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "label": "Keyboard Enter collapses logs while export remains enabled",
+      "exportText": "导出诊断信息…",
+      "exportDisabled": false,
+      "fold": "false",
+      "logsPresent": false,
+      "logsVisible": false,
+      "dialogs": 1,
+      "bridge": true,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "label": "Settings search for logs reveals troubleshooting",
+      "exportText": "导出诊断信息…",
+      "exportDisabled": false,
+      "fold": "true",
+      "logsPresent": true,
+      "logsVisible": true,
+      "dialogs": 1,
+      "bridge": true,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "label": "English dark narrow layout starts collapsed and keeps export accessible",
+      "exportText": "Export diagnostics…",
+      "exportDisabled": false,
+      "fold": "false",
+      "logsPresent": false,
+      "logsVisible": false,
+      "dialogs": 1,
+      "bridge": true,
+      "width": 430,
+      "documentWidth": 430
+    },
+    {
+      "label": "English dark narrow layout exposes the log action within the same card",
+      "exportText": "Export diagnostics…",
+      "exportDisabled": false,
+      "fold": "true",
+      "logsPresent": true,
+      "logsVisible": true,
+      "dialogs": 1,
+      "bridge": true,
+      "width": 430,
+      "documentWidth": 430
+    }
+  ],
+  "status": "passed"
+}

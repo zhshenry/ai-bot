@@ -15,7 +15,7 @@ if (process.platform !== "win32" || process.arch !== "x64") throw new Error("pre
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const run = promisify(execFile);
-const stage = join(root, "dist-native", "cua-win32-x64");
+const stage = join(root, ".aibot-scratch/build/native", "cua-win32-x64");
 const sdkEntry = fileURLToPath(import.meta.resolve("@trycua/cua-driver"));
 const sdkRoot = realpathSync(join(dirname(sdkEntry), ".."));
 const dependencyRoot = join(sdkRoot, "..", "..");
@@ -47,7 +47,7 @@ if (process.argv.includes("--current") && !process.env.CUA_DRIVER_PATH) {
 }
 
 async function officialBinary() {
-  const cache = join(root, "node_modules", ".cache", "openmausbot", `cua-driver-${release.version}-win`);
+  const cache = join(root, "node_modules", ".cache", "aibot", `cua-driver-${release.version}-win`);
   const cachedBinary = join(cache, "cua-driver.exe");
   if (existsSync(cachedBinary) && (await probeCuaVersion(cachedBinary, { attempts: 1 })).version === expectedVersion) return cachedBinary;
 
@@ -57,7 +57,7 @@ async function officialBinary() {
   console.log(`Downloading CUA Driver ${release.version} from the official release…`);
   if (process.env.NODE_USE_ENV_PROXY !== "0") http.setGlobalProxyFromEnv?.();
   const response = await fetch(url, {
-    headers: { "user-agent": "OpenMausBot-packager" },
+    headers: { "user-agent": "AI Bot-packager" },
     signal: AbortSignal.timeout(120_000),
   });
   if (!response.ok) throw new Error(`CUA Driver download failed: HTTP ${response.status}`);

@@ -8,7 +8,7 @@ import { oauthCredentialScope } from "./credential-store.ts";
 import { PROVIDER_CREDENTIALS } from "./provider-credentials.ts";
 import { decryptBrowserState, encryptBrowserState } from "./secret-cipher.ts";
 // Legacy member-app backup identity validation only; no provider connection is restored.
-const legacyMemberAppUser = (teamId: string, person: string) => `omb_member_${createHash("sha256").update("omb-team-member\0").update(teamId).update("\0").update(person).digest("hex").slice(0, 32)}`;
+const legacyMemberAppUser = (teamId: string, person: string) => `aibot_member_${createHash("sha256").update("aibot-team-member\0").update(teamId).update("\0").update(person).digest("hex").slice(0, 32)}`;
 import { LOGINS_FILE, MEMBER_SECRETS_FILE, validateCredentialBackup, validateMemberCredentialBackup } from "./vault-store.ts";
 import { workspaceVaultKey } from "./vault-key.ts";
 

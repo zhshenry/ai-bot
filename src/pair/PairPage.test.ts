@@ -73,7 +73,7 @@ it("a team's Cloud is called by the team's name, a person's own Cloud My Cloud",
 it("names a wrong kind of code instead of letting it be sent as a wrong one", () => {
   expect(codeProblem("1234 5678")).toBe(en["serverError.pair.emailCode"]);
   expect(codeProblem("123456")).toBe(en["serverError.pair.oldCodeDevices"]);
-  expect(codeProblem(`omb_sess_${"a".repeat(43)}`)).toBe(en["serverError.pair.scriptKey"]);
+  expect(codeProblem(`aibot_sess_${"a".repeat(43)}`)).toBe(en["serverError.pair.scriptKey"]);
   expect(codeProblem("7KQ2-M9XD")).toBeNull();
   expect(codeReady("7kq2 m9xd h4tp")).toBe(true);
   expect(codeReady("1234 5678")).toBe(false);
@@ -98,7 +98,7 @@ it("asks for the code first, with email sign-in as a link below, and says how to
   expect(html).toContain(en["pair.notEncrypted"].replace("'", "&#x27;"));
   expect(html).toContain(en["pair.fromLink"]);
   expect(html).toContain("aibot://pair?address=http%3A%2F%2F203.0.113.9%3A8799&amp;code=ABCD-EFGH-JK23");
-  expect(html).toContain("npx openmausbot pair");
+  expect(html).toContain("npx ai-bot pair");
   expect(html.indexOf("<form")).toBeLessThan(html.indexOf(en["pair.code"]));
 });
 

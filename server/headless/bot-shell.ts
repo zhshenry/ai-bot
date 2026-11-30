@@ -2,13 +2,13 @@
 // Security: this keeps one bot from deleting or stopping the others by accident through the person's session. It is not
 // a boundary against a bot with Full access, which runs as the person and can read whatever they can.
 
-/** What OpenMausBot's server puts in the environment of the engines it starts, and so of every bot's shell: the run tag
+/** What AI Bot's server puts in the environment of the engines it starts, and so of every bot's shell: the run tag
  * spawnCli gives each engine (engine-records.ts), the desktop app's mark on its server's children, and a turn's
  * per-turn capability. A person's terminal has none of them. */
-const TURN_VARIABLES = ["OMB_ENGINE_TAG", "OMB_COMMS_TOKEN", "OMB_HOOK_TOKEN_FILE", "OMB_HOOK_URL", "OMB_HARNESS_URL", "OMB_BOT_ID"] as const;
+const TURN_VARIABLES = ["AI_BOT_ENGINE_TAG", "AI_BOT_COMMS_TOKEN", "AI_BOT_HOOK_TOKEN_FILE", "AI_BOT_HOOK_URL", "AI_BOT_HARNESS_URL", "AI_BOT_BOT_ID"] as const;
 
 export function inBotShell(env: NodeJS.ProcessEnv): boolean {
-  return env.OMB_DESKTOP_PARENT === "1" || TURN_VARIABLES.some((name) => Boolean(env[name]?.trim()));
+  return env.AI_BOT_DESKTOP_PARENT === "1" || TURN_VARIABLES.some((name) => Boolean(env[name]?.trim()));
 }
 
 export const BOT_SHELL_REFUSAL = "inside a bot's shell the ai-bot command acts as that bot, so it does not sign in or use your saved sign-in";

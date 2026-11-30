@@ -13,7 +13,7 @@ still missing. The nine-step app spotlight tour is retired. Settings → General
 Launch the isolated full-app fixture following [Chat UI](chat-ui.md):
 
 ```sh
-node --experimental-strip-types scripts/control-omb.ts ui launch
+node --experimental-strip-types scripts/control-ai-bot.ts ui launch
 ```
 
 In a second terminal, pass its exact printed handle:
@@ -153,7 +153,7 @@ touches, and checks that none of them was listed or opened and that the
 sentinel reaches no answer, saved server or copied skill. The route test
 refuses a paired device, a service loopback and a hosted or Cloud server; the
 end-to-end test runs the real server from `launchVerificationServer` against a
-planted home, as the desktop app runs it (`OMB_TEST_DESKTOP_OWNER_TOKEN`), checks
+planted home, as the desktop app runs it (`AI_BOT_TEST_DESKTOP_OWNER_TOKEN`), checks
 that a headless server (`openmausbot serve`) refuses the step, and checks that the starter bot and a bot made afterwards both
 get the skills in their turn's index, task folder links and `/name`, that a
 Claude turn with "Also use my Claude Code skills" on sees a Claude Code skill

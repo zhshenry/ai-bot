@@ -16,22 +16,19 @@ import { ThreadRefsProvider } from "@/components/ThreadRefs";
 import { parseComputerHelp } from "@/lib/computer-control";
 import { viewerClosedRelease } from "@/components/computer-takeover";
 import { Sidebar } from "@/components/Sidebar";
+import { setSidebarDensity, type SidebarDensity } from "@/lib/sidebar-preferences";
 import { ChatView } from "@/components/ChatView";
 import { HandoffExchangeHost } from "@/components/HandoffExchange";
 import { GroupView } from "@/components/GroupView";
 import { ForkPanel } from "@/components/ForkPanel";
-import { RoomFeedView } from "@/components/room-feed/RoomFeedView";
-import { useRoomFeed } from "@/components/room-feed/use-room-feed";
-import { PHONE_LAYOUT, SIDEBAR_AND_BOT_PANEL_FIT, SIDEBAR_AND_NARROW_PANEL_FIT, SIDEBAR_AND_PANEL_FIT, SIDEBAR_INLINE, TWO_SIDE_PANELS_FIT, useMediaQuery } from "@/lib/use-media-query";
-import { anySidePanel, botPanelFloats, panelsMovingSidebar, sidebarFoldsForPanel, type OpenSidePanels } from "@/lib/sidebar-fold";
+import { PHONE_LAYOUT, SIDEBAR_AND_NARROW_PANEL_FIT, SIDEBAR_AND_PANEL_FIT, SIDEBAR_INLINE, TWO_SIDE_PANELS_FIT, useMediaQuery } from "@/lib/use-media-query";
+import { anySidePanel, panelsMovingSidebar, sidebarFoldsForPanel, type OpenSidePanels } from "@/lib/sidebar-fold";
 import { preloadConnectedApps } from "@/lib/connected-apps";
-import { ActivityPanel, AnnouncementsPage, BotSettingsDialog, ComputerPanel, FilesView, InboxPanel, KeyboardShortcutsModal, LocalVmWorkspace, PluginsPanel, preloadScreens, RemoteAgentSettingsPanel, SkillBurgersPage, RemoteDesktopPanel, RoomPanel, SettingsModal, TeamFilesPage, TeamMapPage, TriggersPage } from "@/components/lazy-screens";
+import { ActivityPanel, AnnouncementsPage, BotSettingsDialog, ComputerPanel, FilesView, InboxPanel, LocalVmWorkspace, PluginsPanel, preloadScreens, RemoteAgentSettingsPanel, SkillBurgersPage, RemoteDesktopPanel, RoomPanel, SettingsModal, TeamFilesPage, TeamMapPage, TriggersPage } from "@/components/lazy-screens";
 
 import { closeRoomPanel, useRoomPanelShown } from "@/lib/room-panel";
 import { closeFilePreview, useFilePreview } from "@/lib/file-preview";
 import { WorkspaceBackupRecovery } from "@/components/WorkspaceBackupRecovery";
-import { NotificationRail, NotificationsPanel } from "@/components/NotificationsPanel";
-import { useNotificationFeed } from "@/lib/notification-preferences";
 import { UpdateBanner } from "@/components/UpdateBanner";
 import { AppNotices } from "@/components/AppNotices";
 import { CliLoginCard } from "@/components/CliLoginCard";
@@ -76,6 +73,8 @@ import { useBotListDrawer } from "@/hooks/use-bot-list-drawer";
 import { usePhoneBack } from "@/hooks/use-phone-back";
 import { useRememberedSidePanel } from "@/hooks/use-remembered-side-panel";
 import { closeSidePanels } from "@/lib/page-open";
+import { releaseComputerPanelFocus } from "@/lib/computer-panel-focus";
+import { BotComputerLayoutContext, useBotComputerLayout } from "@/lib/bot-computer-layout";
 import { closeAppPreview, useAppPreview } from "@/lib/app-preview";
 import { AppPreviewPanel } from "@/components/published-apps/AppPreviewPanel";
 import { phoneBackStep, phoneBackSteps } from "@/lib/phone-back";
@@ -115,7 +114,6 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
   const twoSidePanelsFit = useMediaQuery(TWO_SIDE_PANELS_FIT, true);
   const sidebarAndPanelFit = useMediaQuery(SIDEBAR_AND_PANEL_FIT, true);
   const sidebarAndNarrowPanelFit = useMediaQuery(SIDEBAR_AND_NARROW_PANEL_FIT, true);
-  const sidebarAndBotPanelFit = useMediaQuery(SIDEBAR_AND_BOT_PANEL_FIT, true);
   const sidebarInline = useMediaQuery(SIDEBAR_INLINE, false);
   useEffect(() => {
     if (!sidebarInline && state.forkPanel) dispatch({ type: "closeForkPanel" });
@@ -171,27 +169,41 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
   const { open: drawerOpen, show: openDrawer, hide: hideDrawer, noteAction: noteDrawerAction, back: drawerBack, backSteps: drawerBackSteps } = useBotListDrawer({ selectedId: state.selectedId, botThread: chatBot?.threadId, groupThread: group?.threadId,
     view: state.activeView, pluginsOpen: state.pluginsOpen, settingsOpen: state.settingsOpen });
   const closeDrawer = useCallback(() => { hideDrawer(); menuButtonRef.current?.focus(); }, [hideDrawer]);
-  const notificationFeed = useNotificationFeed() && !remoteClient;
-  const skillBurger = useFeature("skillBurger"), roomFeed = useRoomFeed(group);
+  const skillBurger = useFeature("skillBurger");
   const roomPanelOpen = useRoomPanelShown({ group, state, simple: !remoteClient });
   const sidePanels: OpenSidePanels = {
     simple: true, remoteClient, bot: (Boolean(bot) && state.settingsOpen) || (executionOpen && Boolean(executionBot)), room: roomPanelOpen, inbox: inboxShown, inboxWide: inboxPanel.wide === true,
-    notifications: notificationFeed && state.notificationsOpen,
-    wide: (Boolean(bot) && state.computerOpen) || (executionOpen && !executionBot) || Boolean(state.forkPanel),
+    computer: !remoteClient && Boolean(bot) && state.computerOpen,
+    wide: (remoteClient && Boolean(bot) && state.computerOpen) || (executionOpen && !executionBot) || Boolean(state.forkPanel),
   };
-  const panelOpen = anySidePanel(sidePanels);
+  const panelOpen = anySidePanel(panelsMovingSidebar(sidePanels));
   // On a phone, back closes the open list or side panel, and from a chat picked in the list goes back to the list.
   const phoneLayout = useMediaQuery(PHONE_LAYOUT, false);
   const calendarFocus = state.activeView === "routines" && state.routinesFocus.view === "calendar";
+  const panelRowRef = useRef<HTMLDivElement>(null);
+  const [sidebarExpanded, setSidebarExpanded] = useState(false);
+  const botComputerLayout = useBotComputerLayout({ containerRef: panelRowRef, botOpen: sidePanels.bot, computerOpen: sidePanels.computer, activePanel: state.activeRightPanel, sidebarShown: !calendarFocus, phone: phoneLayout, sidebarExpanded });
+  const bothColumnsWereVisible = useRef(false);
+  useLayoutEffect(() => {
+    const collapseToComputer = bothColumnsWereVisible.current && !botComputerLayout.bothFit && sidePanels.bot && sidePanels.computer;
+    bothColumnsWereVisible.current = botComputerLayout.bothFit;
+    if (collapseToComputer && state.activeRightPanel !== "computer") dispatch({ type: "setActiveRightPanel", panel: "computer" });
+  }, [botComputerLayout.bothFit, sidePanels.bot, sidePanels.computer, state.activeRightPanel, dispatch]);
   const filePreview = useFilePreview();
   const appPreview = useAppPreview();
   const preview = state.activeView === "chat" && (appPreview !== null || filePreview !== null);
+  const sideContentOpen = panelOpen || sidePanels.computer || preview;
+  useLayoutEffect(() => { if (!sideContentOpen) setSidebarExpanded(false); }, [sideContentOpen]);
+  const chooseSidebarDensity = useCallback((density: SidebarDensity) => {
+    setSidebarDensity(density);
+    setSidebarExpanded(density === "comfortable" && sideContentOpen);
+  }, [sideContentOpen]);
   const previousInboxOpen = useRef(false);
   const previousInboxPeers = useRef<boolean[]>([]);
   useLayoutEffect(() => {
     const peers = [
       state.settingsOpen, state.computerOpen, state.inspectorOpen, state.activityOpen,
-      state.notificationsOpen, Boolean(state.forkPanel), roomPanelOpen,
+      Boolean(state.forkPanel), roomPanelOpen,
       appPreview !== null, filePreview !== null,
     ];
     const inboxOpening = inboxPanel.open && !previousInboxOpen.current;
@@ -200,7 +212,6 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
     previousInboxPeers.current = peers;
     if (inboxOpening) {
       closeSidePanels(dispatch);
-      dispatch({ type: "toggleNotifications", open: false });
       dispatch({ type: "closeForkPanel" });
       closeRoomPanel();
       closeAppPreview();
@@ -209,26 +220,32 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       closeInbox();
     }
   }, [inboxPanel.open, state.settingsOpen, state.computerOpen, state.inspectorOpen, state.activityOpen,
-    state.notificationsOpen, state.forkPanel, roomPanelOpen, appPreview, filePreview, dispatch]);
-  const backPlace = { calendar: calendarFocus, drawerOpen, panelOpen, preview, appsPage: state.pluginsOpen, drawerSteps: drawerBackSteps };
+    state.forkPanel, roomPanelOpen, appPreview, filePreview, dispatch]);
+  const backPlace = { calendar: calendarFocus, drawerOpen, panelOpen, computerOpen: sidePanels.computer, preview, appsPage: state.pluginsOpen, drawerSteps: drawerBackSteps };
   usePhoneBack(phoneLayout, phoneBackSteps(backPlace), () => {
     const step = phoneBackStep(backPlace);
     if (step === "calendar") return dispatch({ type: "showRoutines", view: "list", botId: state.routinesFocus.botId });
+    if (sidePanels.computer && sidePanels.bot && botComputerLayout.botVisible && !botComputerLayout.computerVisible) {
+      dispatch({ type: "toggleSettings", open: false });
+      dispatch({ type: "toggleActivity", open: false });
+      dispatch({ type: "toggleInspector", open: false });
+      return;
+    }
+    if (step === "computer") {
+      if (bot) releaseComputerPanelFocus(document.querySelector("[data-computer-panel]"), bot.id);
+      return dispatch({ type: "toggleComputer", open: false });
+    }
     if (step === "apps-page") dispatch({ type: "togglePlugins", open: false });
     if (step !== "panels") return drawerBack();
     closeSidePanels(dispatch);
-    dispatch({ type: "toggleNotifications", open: false });
     dispatch({ type: "closeForkPanel" });
     closeRoomPanel();
     closeInbox();
     closeAppPreview();
     closeFilePreview();
   });
-  // A 320 panel leaves room for the open sidebar from 1040 up; a wider one from 1280. Narrower, the sidebar folds.
-  const collapseSidebar = sidebarFoldsForPanel(sidePanels, { wide: sidebarAndPanelFit, narrow: sidebarAndNarrowPanelFit });
-  // Open beside a panel below 1280, the sidebar keeps to 280 so the chat keeps its 440; Simple's bot panel never moves it.
+  const collapseSidebar = !remoteClient && (sidePanels.bot || sidePanels.computer) ? botComputerLayout.sidebarCollapsed : !sidebarExpanded && sidebarFoldsForPanel(sidePanels, { wide: sidebarAndPanelFit, narrow: sidebarAndNarrowPanelFit });
   const sidebarBesidePanel = anySidePanel(panelsMovingSidebar(sidePanels)) && !sidebarAndPanelFit;
-  const notificationTray = notificationFeed && !calendarFocus;
 
   const noEngines =
     state.connected &&
@@ -252,10 +269,10 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.isComposing || state.shortcutsOpen) return;
+      if (e.defaultPrevented || e.isComposing || (state.appSettingsOpen && state.appSettingsSection === "shortcuts")) return;
       if (shouldOpenKeyboardShortcuts(e)) {
         e.preventDefault();
-        dispatch({ type: "toggleShortcuts", open: true });
+        dispatch({ type: "toggleAppSettings", open: true, section: "shortcuts" });
         return;
       }
 
@@ -288,7 +305,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [state.bots, state.selectedId, state.shortcutsOpen, showThreads, dispatch]);
+  }, [state.bots, state.selectedId, state.appSettingsOpen, state.appSettingsSection, showThreads, dispatch]);
 
   useThreadCycleKeys();
   useReadShownChatOnFocus();
@@ -405,7 +422,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
   </>;
   return (
     <div data-look="app" className={cn("flex h-full flex-col", framed && "bg-frame")} onClickCapture={drawerOpen ? noteDrawerAction : undefined} onKeyDownCapture={drawerOpen ? noteDrawerAction : undefined}>
-      <WindowFrameBar notifications={notificationTray} sidebarUpdate={sidebarShown} />
+      <WindowFrameBar sidebarUpdate={sidebarShown} />
       {null}
       <ConversationShareDialogs />
       {!framed && strips}
@@ -436,14 +453,17 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       <div data-window-card={framed ? "" : undefined}
         data-look={framed ? "window" : undefined} className={framed ? "relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-tl-[12px] rounded-bl-[12px] bg-app" : "contents"}>
       {framed && strips}
-      <div className={framed ? "relative flex min-h-0 flex-1 overflow-x-clip" : "contents"}>
+      <div ref={panelRowRef} className={framed ? "relative flex min-h-0 min-w-0 flex-1 overflow-x-clip" : "relative flex min-h-0 min-w-0 flex-1"}>
       {!calendarFocus && <Sidebar
         collapseToIcons={collapseSidebar}
+        onDensityChange={chooseSidebarDensity}
         besidePanel={sidebarBesidePanel}
         open={drawerOpen}
         onClose={closeDrawer}
       />}
-      <div data-main-surface={framed ? "" : undefined} className={framed ? "relative flex min-h-0 min-w-0 flex-1" : "contents"}>
+      <BotComputerLayoutContext.Provider value={remoteClient ? null : botComputerLayout}>
+      <div data-chat-panel-layout data-right-panels-full={!remoteClient && botComputerLayout.fullScreen ? "" : undefined} className="relative flex min-h-0 min-w-0 flex-1">
+      <div data-main-surface={framed ? "" : undefined} inert={!remoteClient && botComputerLayout.fullScreen} aria-hidden={!remoteClient && botComputerLayout.fullScreen || undefined} className={framed ? "relative flex min-h-0 min-w-0 flex-1" : "contents"}>
       {state.activeView === "team-map" ? (
         <TeamMapPage />
       ) : state.activeView === "files" ? (
@@ -475,8 +495,6 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
         <CloudEngineSignIn />
       ) : chiefStep ? (
         <EmptyChatShell />
-      ) : group && roomFeed ? (
-        <RoomFeedView key={group.id} group={group} />
       ) : group ? (
         <GroupView key={group.id} group={group} />
       ) : bot ? (
@@ -501,7 +519,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       {state.settingsOpen && bot && (
         remoteClient
           ? <RemoteAgentSettingsPanel bot={bot} overlay={state.computerOpen && !twoSidePanelsFit} />
-          : <BotSettingsDialog key={`settings:${bot.id}`} bot={bot} overlay={((state.inspectorOpen || state.computerOpen || (notificationFeed && state.notificationsOpen)) && !twoSidePanelsFit) || botPanelFloats(sidePanels, sidebarAndBotPanelFit)} />
+          : <BotSettingsDialog key={`settings:${bot.id}`} bot={bot} hidden={!botComputerLayout.botVisible} />
       )}
       {state.computerOpen && bot && (
         remoteClient ? (
@@ -510,6 +528,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
           <ComputerPanel
             key={`computer:${bot.id}`}
             bot={bot}
+            hidden={!botComputerLayout.computerVisible}
             onOpenVmWorkspace={openLocalVmWorkspace}
           />
         )
@@ -518,20 +537,20 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       <FilePreviewPanel threadId={group?.threadId ?? bot?.threadId} />
       {state.forkPanel && sidebarInline && <ForkPanel />}
       {!state.forkPanel && roomPanelOpen && group && (
-        <RoomPanel key={`room:${group.id}`} group={group} overlay={notificationFeed && state.notificationsOpen && !twoSidePanelsFit} />
+        <RoomPanel key={`room:${group.id}`} group={group} />
       )}
       {executionOpen && (bot || state.executionTarget) && (executionBot ? <BotSettingsDialog
         key={`execution:${executionBot.id}`}
         bot={executionBot}
         execution
-        overlay={((notificationFeed && state.notificationsOpen) && !twoSidePanelsFit) || botPanelFloats(sidePanels, sidebarAndBotPanelFit)}
+        hidden={!botComputerLayout.botVisible}
       /> : <ActivityPanel
         key="execution:history"
         target={state.executionTarget ?? undefined}
       />)}
       {inboxShown && <InboxPanel />}
-      {notificationTray && state.notificationsOpen && <NotificationsPanel />}
-      {notificationTray && !framed && <NotificationRail />}
+      </div>
+      </BotComputerLayoutContext.Provider>
       </div>
       </div>
       {state.appSettingsOpen && <SettingsModal />}
@@ -540,12 +559,6 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       <WelcomeKeeper viewer={viewer} />
       {state.pluginsOpen && (team && viewer?.canSave === false ? <MemberApps /> : <PluginsPanel />)}
       <AppGrantNotice />
-      {state.shortcutsOpen && (
-        <KeyboardShortcutsModal
-          open={state.shortcutsOpen}
-          onClose={() => dispatch({ type: "toggleShortcuts", open: false })}
-        />
-      )}
       {/* After the modals: same z-50 tier, so DOM order keeps the palette on top. */}
       <CommandPalette onOpenChange={setPaletteOpen} />
       {/* Blink resolves -webkit-app-region in DOM order, so this no-drag twin after the headers cuts the drawer button back out. */}

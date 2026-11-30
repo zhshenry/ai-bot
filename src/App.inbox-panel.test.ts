@@ -31,7 +31,7 @@ const bot = {
   modelSelection: { instanceId: "pi-agent", model: "fixture-model" },
   tasks: [{ threadId: "fixture-thread", title: "Main", createdAt: 1, approvalMode: "ask" }],
 } as Bot;
-const peers = ["settingsOpen", "computerOpen", "inspectorOpen", "activityOpen", "notificationsOpen"] as const;
+const peers = ["settingsOpen", "computerOpen", "inspectorOpen", "activityOpen"] as const;
 let root: Root;
 let host: HTMLDivElement;
 const mount = async (patch: Partial<AppState> = {}) => {
@@ -73,7 +73,15 @@ it.each(peers)("opening Inbox replaces %s and closing it reveals no previous pan
   expect(allPeersClosed()).toBe(true);
 });
 
-it.each(["toggleSettings", "toggleComputer", "toggleInspector", "toggleActivity", "toggleNotifications"] as const)("%s replaces the open Inbox", async (type) => {
+it("keeps the retired notification-list entry absent when old device flags are enabled", async () => {
+  localStorage.setItem("aibot-notification-feed", "1");
+  localStorage.setItem("aibot-notification-tray-pinned", "1");
+  await mount();
+  expect(host.querySelector("[data-notification-bell]")).toBeNull();
+  expect(scene.state).not.toHaveProperty("notificationsOpen");
+});
+
+it.each(["toggleSettings", "toggleComputer", "toggleInspector", "toggleActivity"] as const)("%s replaces the open Inbox", async (type) => {
   await mount();
   await clickInbox();
   await act(async () => scene.dispatch({ type, open: true }));

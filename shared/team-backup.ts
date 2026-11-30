@@ -1,3 +1,4 @@
+import { canonicalStoredFormat } from "./storage-identity.mjs";
 import { z } from "zod";
 import { mascotBodyColorSchema, mascotFaceColorSchema, mascotMaterialSchema } from "./bot-avatar.ts";
 
@@ -105,7 +106,7 @@ function knownRoomResponder(value: unknown): unknown {
 }
 
 const backupSchema = z.object({
-  format: z.literal("openmaus.backup"),
+  format: z.preprocess(canonicalStoredFormat, z.literal("aibot.backup")),
   version: z.literal(1),
   name,
   exportedAt: timestamp,

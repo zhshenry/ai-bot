@@ -3,7 +3,7 @@ import { FESTIVALS, isFestival, type BotBodyId, type FestivalId } from "../../sh
 import type { MausColor } from "@/lib/mascot";
 
 /** Shared by every festival; the stored key keeps its Halloween name so a saved choice still applies. */
-export const DRESS_UP_KEY = "omb-halloween-dress";
+export const DRESS_UP_KEY = "aibot-halloween-dress";
 
 let sessionChoice: boolean | undefined;
 const listeners = new Set<() => void>();

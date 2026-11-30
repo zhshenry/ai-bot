@@ -17,9 +17,9 @@ const same = (a: string, b: string) => {
 describe("MausBot's own Pi agent folder", () => {
   let root: string, home: string, dataDir: string, person: string;
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), "omb-pi-agent-dir-"));
+    root = mkdtempSync(join(tmpdir(), "aibot-pi-agent-dir-"));
     home = join(root, "home");
-    dataDir = join(home, ".openmausbot");
+    dataDir = join(home, ".aibot");
     person = join(home, ".pi", "agent");
     mkdirSync(join(person, "extensions"), { recursive: true });
     mkdirSync(join(person, "bin"), { recursive: true });

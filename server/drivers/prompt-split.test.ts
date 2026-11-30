@@ -28,7 +28,7 @@ describe("promptHalves", () => {
 describe("volatileContextNote", () => {
   it("labels the current copy, announces a clearing, and stays quiet for never-set halves", () => {
     expect(volatileContextNote("Memory: likes quiet hours.", false))
-      .toBe("Context from OpenMausBot updated since this conversation started; it replaces any earlier copy:\n\nMemory: likes quiet hours.");
+      .toBe("Context from AI Bot updated since this conversation started; it replaces any earlier copy:\n\nMemory: likes quiet hours.");
     expect(volatileContextNote("  ", true)).toContain("have been cleared");
     expect(volatileContextNote("", false)).toBe("");
   });

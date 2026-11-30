@@ -31,7 +31,7 @@ const NO_HOURS = "This month's cloud desktop hours are used up. See your plan on
 type EventBody = RuntimeEvent extends infer E ? E extends RuntimeEvent ? Omit<E, "eventId" | "provider" | "threadId" | "createdAt"> : never : never;
 
 function harness(extra: Partial<RoutineManagerOptions> = {}) {
-  const dir = mkdtempSync(join(tmpdir(), "omb-routine-recovery-"));
+  const dir = mkdtempSync(join(tmpdir(), "aibot-routine-recovery-"));
   dirs.push(dir);
   let now = START;
   let tasks = 0;
@@ -480,7 +480,7 @@ describe("an unattended run only its owner can fix", () => {
   });
 });
 
-describe("a run that OpenMausBot's shutdown cuts off", () => {
+describe("a run that AI Bot's shutdown cuts off", () => {
   it("stays running through the shutdown, and the next start picks it up once in its own thread", async () => {
     const h = harness();
     const run = await h.start(h.routine().id);

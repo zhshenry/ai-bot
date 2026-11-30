@@ -24,7 +24,7 @@ describe("the usage cap gate", () => {
     resetUsageTotalsForTests();
   };
   beforeEach(() => {
-    dataDir = mkdtempSync(join(tmpdir(), "omb-cap-gate-"));
+    dataDir = mkdtempSync(join(tmpdir(), "aibot-cap-gate-"));
     resetUsageTotalsForTests();
     now = new Date("2026-09-15T12:00:00Z");
     caps = undefined;
@@ -90,7 +90,7 @@ describe("the usage cap gate", () => {
     let refused: unknown;
     try { open.assertTurn("a", false); } catch (error) { refused = error; }
     expect(refused).toMatchObject({ status: 409, code: "spend_cap", resetsAt: Date.parse("2026-10-01T00:00:00Z"),
-      message: `Not started: Ada’s monthly usage cap (5,000 tokens) is reached. New work starts again by itself after ${capResets(Date.parse("2026-10-01T00:00:00Z"))}, or sooner if the owner raises the cap in Settings → Spending.` });
+      message: `Not started: Ada’s monthly usage cap (5,000 tokens) is reached. New work starts again by itself after ${capResets(Date.parse("2026-10-01T00:00:00Z"))}, or sooner if the owner raises the cap in your configured usage limits.` });
     expect(notices).toHaveLength(1);
     expect(notices[0]).toMatchObject({ about: "a" });
 
@@ -123,7 +123,7 @@ describe("the usage cap gate", () => {
   it("shows the owner each cap with its use, and which values the environment holds", async () => {
     caps = { stops: "unattended", server: { dailyUsd: 4 }, bots: { a: { dailyUsd: 1 } } };
     await spend("2026-09-15T08:00:00.000Z", "a", 0.5);
-    const view = gate({ OMB_USAGE_CAP_DAILY_USD: "2", OMB_USAGE_CAP_STOPS: "everything" }).view();
+    const view = gate({ AI_BOT_USAGE_CAP_DAILY_USD: "2", AI_BOT_USAGE_CAP_STOPS: "everything" }).view();
     expect(view).toMatchObject({ stops: "everything", savedStops: "unattended", server: { dailyUsd: 4 }, bots: { a: { dailyUsd: 1 } },
       env: { stops: true, server: ["dailyUsd"], values: { stops: "everything", server: { dailyUsd: 2 } } } });
     expect(view.caps.map((cap) => [cap.id, cap.limit, cap.used, cap.percent])).toEqual([["server:day:usd", 2, 0.5, 25], ["bot:a:day:usd", 1, 0.5, 50]]);

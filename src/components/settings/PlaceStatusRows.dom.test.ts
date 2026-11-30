@@ -3,7 +3,7 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { NATIVE_CLIS } from "../../../shared/native-cli";
+import { NATIVE_APPS } from "../../../shared/native-cli";
 import { setLocale } from "@/lib/i18n";
 
 const fx = vi.hoisted(() => ({
@@ -12,9 +12,8 @@ const fx = vi.hoisted(() => ({
   ready: true,
   go: vi.fn(),
   dispatch: vi.fn(),
-  instances: [] as Array<{ driverKind?: string; snapshot: { state: string; version?: string } }>,
+  instances: [] as Array<{ instanceId?: string; driverKind?: string; nativeConfig?: object; snapshot: { state: string; version?: string } }>,
   config: {} as Record<string, unknown>,
-  answer: null as null | (() => Promise<Response>),
   requests: [] as string[],
   networkState: vi.fn(),
   retry: vi.fn(),
@@ -41,9 +40,8 @@ const mount = async () => {
 const row = (name: string) => host.querySelector<HTMLElement>(`[data-glance='${name}']`)!;
 const rows = () => Array.from(host.querySelectorAll("[data-glance]")).map((node) => node.getAttribute("data-glance"));
 const tone = (name: string) => row(name).querySelector(".bg-success") ? "success" : row(name).querySelector(".bg-warning") ? "warning" : null;
-const answer = (status: number, body: unknown) => () => Promise.resolve(new Response(JSON.stringify(body), { status }));
-const readyDesktop = { runtime: "podman", daemonUp: true, image: true, ready: true, problem: null, mode: "shared" };
-const sevenClis = (available: number) => NATIVE_CLIS.map((cli, index) => ({ driverKind: cli.driverKind, snapshot: index < available ? { state: "available", version: "1.0" } : { state: "unavailable" } }));
+const nativePrograms = (available: number) => NATIVE_APPS.map((app, index) => ({ instanceId: app.instanceId, driverKind: app.driverKind,
+  nativeConfig: { directory: "fixture", directoryExists: true, state: "detected" }, snapshot: index < available ? { state: "available", version: "1.0" } : { state: "unavailable" } }));
 const windows = (localComputer: object) => ({ host: { platform: "win32", label: "Windows" }, localComputer: { available: false, enabled: false, status: "unavailable", ...localComputer } });
 
 beforeEach(() => {
@@ -53,16 +51,15 @@ beforeEach(() => {
   fx.ready = true;
   fx.go.mockReset();
   fx.dispatch.mockReset();
-  fx.instances = sevenClis(3);
+  fx.instances = [...nativePrograms(3), { instanceId: "codex-api", driverKind: "codex", snapshot: { state: "available", version: "1.0" } }];
   fx.config = {};
-  fx.answer = answer(200, readyDesktop);
   fx.requests = [];
   fx.networkState = vi.fn(async () => ({ kind: "intranet" }));
   fx.retry = vi.fn(async () => ({}));
   Object.assign(window, { ogb: { networkEnvironment: { state: (force?: boolean) => fx.networkState(force) }, localControl: { retry: fx.retry } } });
   vi.stubGlobal("fetch", (input: string | URL | Request) => {
     fx.requests.push(String(input instanceof Request ? input.url : input));
-    return fx.answer ? fx.answer() : new Promise<Response>(() => {});
+    return Promise.resolve(new Response("{}"));
   });
   host = document.createElement("div");
   document.body.append(host);
@@ -74,20 +71,21 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-it("on this computer's own page in the desktop app, the three rows come in order and go where each is dealt with", async () => {
+it("on this computer's own page in the desktop app, the runtime rows retain their status and CLI connection entry", async () => {
   await mount();
-  expect(rows()).toEqual(["cli", "screen-control", "private-desktop"]);
-  expect(row("cli").textContent).toBe("Local CLIs3 / 7 programs detected");
+  expect(rows()).toEqual(["cli", "screen-control"]);
+  expect(row("cli").textContent).toBe("Local AI applications3 / 11 programs detected");
   expect(tone("cli")).toBe("success");
   expect(row("screen-control").textContent).toBe("Screen controlRunning");
   expect(row("screen-control").querySelector("button"), "nothing to start while it runs").toBeNull();
-  expect(row("private-desktop").textContent).toBe("Private desktopsReady");
-  for (const name of ["cli", "private-desktop"]) await act(async () => row(name).click());
-  expect(fx.go.mock.calls).toEqual([["desktops", "desktops"]]);
+  await act(async () => row("cli").click());
+  expect(fx.go).not.toHaveBeenCalled();
   expect(fx.dispatch.mock.calls.map(([action]) => action)).toEqual([
     { type: "toggleAppSettings", open: false }, { type: "togglePlugins", open: true, surface: "local-ai" },
   ]);
-  expect(fx.requests, "only the private desktop is asked over HTTP").toEqual(["/api/local-computer"]);
+  await act(async () => window.dispatchEvent(new Event("focus")));
+  await settle();
+  expect(fx.requests).toEqual([]);
 });
 
 it("a Windows PC whose screen control isn't running says what to do and starts it from the row", async () => {
@@ -132,52 +130,28 @@ it("on another computer's page, in a browser tab and in client mode, nothing of 
   expect(fx.networkState).not.toHaveBeenCalled();
 });
 
-it("the private desktop row names its missing step, and reads again when the person comes back to the window", async () => {
-  fx.answer = answer(200, { runtime: null, daemonUp: false, image: false, ready: false, problem: "Install a supported container runtime first", mode: "shared" });
-  await mount();
-  expect(row("private-desktop").textContent).toContain("Not set up");
-  expect(row("private-desktop").textContent).toContain("Install a supported container runtime first");
-  expect(tone("private-desktop")).toBeNull();
-  fx.answer = answer(200, readyDesktop);
-  await act(async () => window.dispatchEvent(new Event("focus")));
-  await settle();
-  expect(row("private-desktop").textContent).toContain("Ready");
-  expect(tone("private-desktop")).toBe("success");
-  expect(fx.requests).toEqual(["/api/local-computer", "/api/local-computer"]);
-});
-
-it("a private desktop state that can't be read says so, and a team member isn't offered the row", async () => {
-  fx.answer = answer(500, { error: "not in this fixture" });
-  await mount();
-  expect(row("private-desktop").textContent).toContain("Status unavailable");
-  await act(async () => root!.unmount());
-  root = null;
-  fx.answer = answer(200, {});
-  await mount();
-  expect(row("private-desktop").textContent).toContain("Status unavailable");
-  await act(async () => root!.unmount());
-  root = null;
+it("a team member sees that local AI applications are managed by an admin", async () => {
   Object.assign(fx.ctx, { admin: false });
   await mount();
   expect(rows()).not.toContain("private-desktop");
-  expect(row("cli").textContent).toBe("Local CLIsSet by an admin");
+  expect(row("cli").textContent).toBe("Local AI applicationsSet by an admin");
 });
 
 it("distinguishes detected native programs from missing programs", async () => {
-  fx.instances = sevenClis(0);
+  fx.instances = nativePrograms(0);
   await mount();
-  expect(row("cli").textContent).toBe("Local CLIsCLI not found");
+  expect(row("cli").textContent).toBe("Local AI applicationsNo local program found");
   expect(tone("cli")).toBe("warning");
   await act(async () => root!.unmount());
   root = null;
   fx.instances = Array.from({ length: 7 }, () => ({ snapshot: { state: "unavailable" as const } }));
   await mount();
-  expect(row("cli").textContent).toBe("Local CLIsCLI not found");
+  expect(row("cli").textContent).toBe("Local AI applicationsNo local program found");
   await act(async () => root!.unmount());
   root = null;
   fx.instances = [];
   await mount();
-  expect(row("cli").textContent).toBe("Local CLIsChecking this computer…");
+  expect(row("cli").textContent).toBe("Local AI applicationsChecking this computer…");
 });
 
 it("leaves network status on the device card without rendering or probing it in the runtime rows", async () => {

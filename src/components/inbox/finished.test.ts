@@ -31,6 +31,18 @@ describe("finishedThreads", () => {
     expect(finishedThreads(bots).map((row) => row.task.threadId)).toEqual(["used"]);
   });
 
+  it("leaves out a read welcome even after its timestamps and read cursor changed", () => {
+    const welcome = { ...task("welcome", { title: "New thread", updatedAt: 10, lastReadMessageId: "intro" }), welcomeOnly: true } as Task;
+    expect(finishedThreads([bot("eli", [welcome, task("used", { updatedAt: 9 })])]).map((row) => row.task.threadId)).toEqual(["used"]);
+  });
+
+  it("shows the same conversation after work starts even if its title stays New thread", () => {
+    const welcome = { ...task("welcome", { title: "New thread", updatedAt: 10 }), welcomeOnly: true } as Task;
+    expect(finishedThreads([bot("eli", [welcome])])).toEqual([]);
+    const used = { ...welcome, welcomeOnly: undefined, lastReadMessageId: "reply" };
+    expect(finishedThreads([bot("eli", [used])]).map((row) => row.task.threadId)).toEqual(["welcome"]);
+  });
+
   it("keeps a conversation opened from a message although it never moved again", () => {
     const quoted = task("quoted", { createdAt: 5, updatedAt: 5, origin: { threadId: "main", messageId: "m1" } as Task["origin"] });
     const bots = [bot("eli", [quoted, task("empty", { createdAt: 6, updatedAt: 6 })])];

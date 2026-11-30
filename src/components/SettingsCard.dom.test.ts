@@ -13,7 +13,7 @@ vi.mock("@/lib/companion-bridge", () => ({ pageIsThisComputer: () => f.here }));
 vi.mock("@/state/store", () => ({ useStore: () => ({ state: { config: {} }, dispatch: () => {} }), api: async () => ({}) }));
 const { RichMessageRow, richRowKind } = await import("./RichMessageRow");
 
-const TEXT = "Your other computers: this is turned on in MausBot on the computer itself, in Settings → Devices, with the switch on the Private network row.";
+const TEXT = "A setting card from another application version.";
 const message = { id: "m1", role: "bot", kind: "text", text: TEXT, settingsCard: { id: "other-computers" } } as unknown as Message;
 let host: HTMLDivElement;
 let root: Root;
@@ -35,7 +35,7 @@ async function show(row: Message = message) {
   await vi.waitFor(() => expect(host.querySelector("[data-settings-card] [data-route-row], [data-settings-card-elsewhere], p")).not.toBeNull());
   return host;
 }
-const rowOf = (within: ParentNode) => within.querySelector('[data-settings-block="computers"]');
+
 
 describe("a settings card in chat", () => {
   it("is drawn as a card row, not as the bot's text", () => {
@@ -45,10 +45,10 @@ describe("a settings card in chat", () => {
   it("on a Cloud's page, a browser or another computer's window, says where it is set and draws no switch", async () => {
     f.here = false;
     const chat = await show();
-    expect(chat.querySelector("[data-settings-card-elsewhere]")!.textContent).toBe("Device pairing is in development. Open AI Bot on the computer itself, then Settings → Devices.");
+    expect(chat.textContent).toBe(TEXT);
     expect(chat.querySelector('[role="switch"]')).toBeNull();
     expect(chat.querySelector("button")).toBeNull();
-    expect(rowOf(chat)).toBeNull();
+    expect(chat.querySelector("[data-pairing-pending]")).toBeNull();
   });
 
   it("falls back to the row's own words for a card this version does not know", async () => {
@@ -58,8 +58,9 @@ describe("a settings card in chat", () => {
   });
 });
 
-it("keeps the other-computers card as pending without switches", async () => {
+it("does not revive a removed setting control", async () => {
   await show(message);
-  expect(host.querySelector("[data-pairing-pending]")?.textContent).toContain("In development");
+  expect(host.querySelector("[data-pairing-pending]")).toBeNull();
+  expect(host.textContent).toBe(TEXT);
   expect(host.querySelector("[role=switch]")).toBeNull();
 });

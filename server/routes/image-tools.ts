@@ -6,7 +6,7 @@ import { z } from "zod";
 import { IMAGE_MAX_PER_TURN_DEFAULT, IMAGE_PROVIDERS } from "../../shared/image-generation.ts";
 import { IMAGE_PROMPT_MAX_CHARS } from "../drivers/agents-image-tools.ts";
 import {
-  generateImage, imageGenerationReady, imageProviderName, imageSlots, markupProblem,
+  generateImage, imageGenerationReady, imageProviderName, primaryImageSlot, markupProblem,
   type GeneratedImage, type ImageCredentials, type ImageInput,
 } from "../image-generation.ts";
 import { IMAGE_MAX_BYTES } from "../attachments.ts";
@@ -16,7 +16,7 @@ import type { json } from "../harness/http.ts";
 import { PASS } from "./table.ts";
 
 export const IMAGE_MESSAGES = {
-  notSetUp: "Image generation isn't set up on this computer. Ask the person to choose an image provider in Settings → AI → Images (shown in Advanced mode).",
+  notSetUp: "Image generation isn't set up on this computer. Ask the person to choose an image service in Settings → AI → Image generation.",
   noTurn: "This turn has not started yet or already ended, so the image could not be attached.",
   notSaved: "The image could not be saved on this computer. Try again shortly.",
   notPerson: "Images are made only for a person's own message in a chat. This turn was started another way (a routine, a webhook, an app, a guest or a room goal's coordinator), so no image was made. Tell the person they can ask for the image in a chat.",
@@ -94,16 +94,11 @@ export async function generateImageForTurn(raw: unknown, deps: ImageToolDeps, ed
     return { status: 429, body: { error: `This turn already has ${limit} images, the most the person allows per reply. Send what you have.` } };
   }
 
-  const { primary, fallback } = imageSlots(deps.cfg);
-  let slot: "primary" | "fallback" | undefined;
+  const selected = primaryImageSlot(deps.cfg);
   if (provider) {
-    const base = primary.provider === provider;
-    const backup = fallback?.provider === provider;
-    if (!base && !backup) {
-      const set = `the base is ${imageProviderName(primary.provider)}${fallback ? ` and the backup is ${imageProviderName(fallback.provider)}` : " and there is no backup"}`;
-      return { status: 400, body: { error: `${imageProviderName(provider)} is not one of the person's image providers: ${set}. Use one of those, or ask the person to change it in Settings.` } };
+    if (selected.provider !== provider) {
+      return { status: 400, body: { error: `${imageProviderName(provider)} is not the selected image service (${imageProviderName(selected.provider)}). Use that service, or ask the person to change it in Settings → AI → Image generation.` } };
     }
-    if (!(base && backup)) slot = base ? "primary" : "fallback";
   } else if (!imageGenerationReady(deps.cfg)) {
     return { status: 409, body: { error: IMAGE_MESSAGES.notSetUp } };
   }
@@ -112,11 +107,10 @@ export async function generateImageForTurn(raw: unknown, deps: ImageToolDeps, ed
   let made = false;
   deps.inFlight.set(turn.key, (deps.inFlight.get(turn.key) ?? 0) + 1);
   try {
-    const image = await generateImage(deps.cfg, { prompt, aspect, ...(format && { gif: { frames, frameDurationMs } }), ...(edit && { edit }) }, { slot, fetchImpl: deps.fetchImpl, signal: deps.signal });
+    const image = await generateImage(deps.cfg, { prompt, aspect, ...(format && { gif: { frames, frameDurationMs } }), ...(edit && { edit }) }, { fetchImpl: deps.fetchImpl, signal: deps.signal });
     made = true;
     if (!turn.attach({ bytes: image.bytes, mime: image.mime })) return { status: 409, body: { error: IMAGE_MESSAGES.noTurn } };
-    const backup = image.usedFallback ? `, the person's backup image provider${image.baseError ? `, because the base failed: ${image.baseError}` : ""}` : "";
-    const by = `${imageProviderName(image.provider)} (${image.model})${backup}`;
+    const by = `${imageProviderName(image.provider)} (${image.model})`;
     return { status: 201, body: { text: `Image made by ${by}. It will be attached to this turn's reply when the turn ends.` } };
   } catch (error) {
     const status = (error as { status?: unknown } | null)?.status;

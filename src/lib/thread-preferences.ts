@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 
-export const SHOW_THREADS_KEY = "omb-show-threads";
+export const SHOW_THREADS_KEY = "aibot-show-threads";
 
 let sessionChoice: boolean | undefined;
 const listeners = new Set<() => void>();

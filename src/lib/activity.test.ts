@@ -68,7 +68,6 @@ describe("activityLabel", () => {
     ["decide", "Decide", "判断", "activity.tool.team.decide"],
     ["extract", "Extract", "提取", "activity.tool.team.extract"],
     ["message_person", "Message person", "给人发消息", "activity.tool.team.messagePerson"],
-    ["report_bug", "Report bug", "报告问题", "activity.tool.team.reportBug"],
   ])("words %s in pt-BR and keeps its English label unchanged", (tool, label, portuguese, labelKey) => {
     const entry = row({ tool: `mcp__agents__${tool}`, app: "Team", label, labelKey });
     expect(activityLabel(entry)).toBe(label);

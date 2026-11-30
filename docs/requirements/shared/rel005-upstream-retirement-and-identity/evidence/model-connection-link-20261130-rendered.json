@@ -1,0 +1,31 @@
+{
+  "scope": "Isolated Electron with temporary profile/home and unconfigured Pi runtime; no real model or credentials",
+  "checks": [
+    {
+      "label": "设置 → AI → 模型连接",
+      "buttons": [
+        "设置 → AI → 模型连接",
+        "重试"
+      ]
+    },
+    {
+      "label": "Click opens Settings AI and reveals model connections",
+      "page": "ai",
+      "providerBlock": true,
+      "text": "模型连接添加连接管理机器人聊天使用的模型连接。尚未配置模型连接。添加连接后，机器人即可使用这里的模型。",
+      "visible": true,
+      "width": 1150,
+      "scrollWidth": 1150
+    },
+    {
+      "label": "Keyboard activation also opens model connections in English dark narrow layout",
+      "page": "ai",
+      "providerBlock": true,
+      "text": "Model connectionsAdd connectionManage the models your bots use for chat.No model connection configured. Add one to let bots use its models.",
+      "visible": true,
+      "width": 600,
+      "scrollWidth": 600
+    }
+  ],
+  "status": "passed"
+}

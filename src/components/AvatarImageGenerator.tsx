@@ -24,7 +24,7 @@ export function AvatarImageGenerator({
   const busy = disabled || generating;
   const ready = imageGen?.ready ?? imageGen?.configured === true;
   const primary = imageGen?.primary ?? (imageGen?.provider ? { provider: imageGen.provider, configured: imageGen.configured } : null);
-  const inUse = primary?.configured ? primary.provider : imageGen?.fallback?.configured ? imageGen.fallback.provider : null;
+  const inUse = primary?.configured ? primary.provider : null;
 
   return (
     <div className="mt-5 border-t border-hairline/40 pt-4">

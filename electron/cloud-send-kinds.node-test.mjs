@@ -31,7 +31,7 @@ test("each file goes new, replaces the one the move put there and only it, or go
   assert.deepEqual(plan.map(({ path, to, mode, expect, kept }) => ({ path, to, mode, expect, kept })), [
     { path: "workspaces/b1/new.md", to: "workspaces/b1/new.md", mode: "new", expect: undefined, kept: undefined },
     { path: "workspaces/b1/edited.md", to: "workspaces/b1/edited.md", mode: "replace", expect: sha("e1"), kept: undefined },
-    { path: "workspaces/b1/theirs.md", to: "workspaces/b1/theirs (Mac).md", mode: "new", expect: undefined, kept: true },
+    { path: "workspaces/b1/theirs.md", to: "workspaces/b1/theirs (PC).md", mode: "new", expect: undefined, kept: true },
   ]);
 });
 
@@ -99,7 +99,7 @@ function filesSides({ here, there = [], free = 1e12, volume = 1e12, disk = null,
     refusal: (answer, fallback) => answer.body?.error ?? fallback,
     ...(disk || grow ? { space: { disk: () => disk, grow } } : {}),
   });
-  const ctx = { origin: "https://omb-u-1.fly.dev", session, result: { failed } };
+  const ctx = { origin: "https://aibot-u-1.fly.dev", session, result: { failed } };
   return { kinds, ctx, stored, uploads, failed, state, listings };
 }
 
@@ -108,10 +108,10 @@ test("the bots' files go once My Cloud has room for them and the attachments sti
   const sides = filesSides({ here: [notes, { ...file("workspaces/other/x.md", "x"), text: "x" }], there: [file("workspaces/b1/notes.md", "their own")] });
   await sides.kinds.moveFiles(sides.ctx, [{ id: "b1", name: "Nova" }], "PC");
   assert.deepEqual(sides.failed, []);
-  assert.deepEqual([...sides.stored.keys()].sort(), ["workspaces/b1/notes (Mac).md", "workspaces/b1/notes.md"]);
+  assert.deepEqual([...sides.stored.keys()].sort(), ["workspaces/b1/notes (PC).md", "workspaces/b1/notes.md"]);
   assert.equal(sides.stored.get("workspaces/b1/notes.md").sha256, sha("their own"), "My Cloud's own file is never written over");
   assert.deepEqual(sides.ctx.result.files, { sent: 1, kept: 1 });
-  assert.deepEqual(sides.state.files, { "workspaces/b1/notes (Mac).md": sha("mine") });
+  assert.deepEqual(sides.state.files, { "workspaces/b1/notes (PC).md": sha("mine") });
   assert.deepEqual(sides.listings, ["/api/cloud-send/files?bot=b1"], "My Cloud lists the files of the bots that go, a bot at a time, never every bot's at once");
 });
 
@@ -119,8 +119,8 @@ test("a file the move put there that conflicts only when it lands goes beside, a
   const report = { ...file("workspaces/b1/report.md", "x".repeat(10)), text: "x".repeat(10) };
   const sides = filesSides({ here: [report], conflictAt: ["workspaces/b1/report.md"] });
   await sides.kinds.moveFiles(sides.ctx, [{ id: "b1", name: "Nova" }], "PC");
-  assert.deepEqual(sides.uploads, [["workspaces/b1/report.md", 0, 10], ["workspaces/b1/report (Mac).md", 0, 10], ["workspaces/b1/report (Mac).md", 10, 0]]);
-  assert.ok(sides.stored.has("workspaces/b1/report (Mac).md"));
+  assert.deepEqual(sides.uploads, [["workspaces/b1/report.md", 0, 10], ["workspaces/b1/report (PC).md", 0, 10], ["workspaces/b1/report (PC).md", 10, 0]]);
+  assert.ok(sides.stored.has("workspaces/b1/report (PC).md"));
 });
 
 test("files My Cloud has no room for are said plainly and none of them goes; a volume that can grow grows first", async () => {

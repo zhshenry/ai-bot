@@ -2,7 +2,6 @@ import { useCallback } from "react";
 import type { InboxRow, InboxView } from "../../../shared/inbox";
 import { useShowThreads } from "@/lib/thread-preferences";
 import { PHONE_LAYOUT, useMediaQuery } from "@/lib/use-media-query";
-import { openThreadBeside } from "@/lib/room-feed";
 import { openThread } from "@/state/store";
 import { useStoreRef } from "@/state/store-ref";
 import { useStoreSelector } from "@/state/store-select";
@@ -31,7 +30,7 @@ export function useInboxActions(view: InboxView | null) {
     const target = row.origin ? { botId: row.origin.botId, threadId: row.origin.threadId, messageId: row.origin.messageId }
       : view?.threadId && view.botId ? { botId: view.botId, threadId: view.threadId, messageId: row.id } : null;
     if (!target) return;
-    if (phone || !openThreadBeside(dispatch, target.threadId, store.state())) openThread(dispatch, { botId: target.botId, threadId: target.threadId }, store.state(), showThreads);
+    openThread(dispatch, { botId: target.botId, threadId: target.threadId }, store.state(), showThreads);
     if (target.messageId) dispatch({ type: "focusMessage", threadId: target.threadId, messageId: target.messageId });
     // The conversation is in the main window; on a phone the inbox is a sheet over it.
     if (phone) closeInbox();
@@ -48,13 +47,11 @@ export function useInboxActions(view: InboxView | null) {
   return { run, answer, openInChat };
 }
 
-/** A conversation listed in the Inbox opens beside the chat with the room feed on, and in the chat otherwise. */
 export function useInboxJump() {
   const store = useStoreRef(), dispatch = store.dispatch;
-  const phone = useMediaQuery(PHONE_LAYOUT);
   return useCallback((entry: AttentionThread) => {
-    if (phone || !openThreadBeside(dispatch, entry.task.threadId, store.state())) dispatch(attentionJumpAction(entry));
-  }, [store, dispatch, phone]);
+    dispatch(attentionJumpAction(entry));
+  }, [dispatch]);
 }
 
 /** The bot a line is from: its face leads the line's card and its colour is on the card's answer. None for a teammate's line. */

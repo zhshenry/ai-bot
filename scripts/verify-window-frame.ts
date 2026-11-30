@@ -1,7 +1,7 @@
 
 
 // the rail of places beside it in the bar's colour, the sidebar and the chat in the app's card, the sidebar's edge dragged to
-// its avatars and back, the same window with the frame turned off, and the rail's tiles up close. Against a disposable fake-engine server, with the desktop bridge
+// its avatars and back, the fixed Windows window style and the rail's tiles up close. Against a disposable fake-engine server, with the desktop bridge
 // of scripts/testing/rail-preview.tsx (the window's own rail drawn by its own page, in a frame).
 // Run: node --experimental-strip-types scripts/verify-window-frame.ts --shots <dir> [--only <view,view>] [--skins all]
 // Each view is photographed in Daylight and Midnight (every skin with --skins all) at 1280x800, at twice that size,
@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
-import { launchVerificationServer, runControlOmb } from "./control-omb.ts";
+import { launchVerificationServer, runControlAiBot } from "./control-ai-bot.ts";
 import { openHeadlessChrome, type HeadlessPage } from "./testing/headless-chrome.ts";
 import { zoomedCrop } from "./testing/png.ts";
 import { mountPreview, parkUntilSignal, type MountedPreview } from "./testing/preview-fixture.ts";
@@ -52,12 +52,6 @@ const VIEWS: Array<{ name: string; query: string; ready: string; width?: number;
   { name: "frame-drag-out", query: "chrome=1&density=icons", ready: `${RAIL_READY} && document.querySelector('[data-sidebar-resize]')`, act: (page) => dragEdge(page, 170, true) },
   { name: "frame-edge-hover", query: "chrome=1&density=icons&mode=simple", ready: `${RAIL_READY} && document.querySelector('[data-sidebar-resize]')`, act: hoverEdge },
 
-  { name: "frame-off", query: "chrome=1&frame=off", ready: RAIL_READY },
-  { name: "frame-off-simple", query: "chrome=1&frame=off&mode=simple", ready: RAIL_READY },
-  { name: "frame-off-icons", query: "chrome=1&frame=off&density=icons", ready: RAIL_READY },
-  { name: "frame-off-windows", query: "chrome=1&frame=off&platform=win32", ready: RAIL_READY },
-  { name: "frame-setting", query: "chrome=1&settings=frame", ready: `${RAIL_READY} && document.querySelector('[data-window-frame-switch]')` },
-  { name: "frame-setting-windows", query: "chrome=1&settings=frame&platform=win32&framepending=1", ready: `${RAIL_READY} && document.querySelector('[data-window-frame-restart]')` },
 ];
 
 /** Where an element of the window's rail page is, in the window. */
@@ -152,14 +146,14 @@ const FRAME_COLOURS: Array<[string, string]> = [["today's frame grey", "&frameco
 const fixture = await launchVerificationServer();
 let ui: MountedPreview | undefined;
 try {
-  for (const name of ["Chief of Staff", "Research", "Inbox"]) await runControlOmb(["new-bot", "--name", name, "--url", fixture.info.url]);
+  for (const name of ["Chief of Staff", "Research", "Inbox"]) await runControlAiBot(["new-bot", "--name", name, "--url", fixture.info.url]);
   ui = await mountPreview(fixture, { entry: "/scripts/testing/rail-preview.tsx", route: "/__window-frame.html", title: "Isolated window frame", logLevel: "warn" });
   if (!shots) {
     console.log(JSON.stringify({ ...fixture.info, previewUrl: ui.previewUrl }, null, 2));
     await parkUntilSignal();
   } else {
     mkdirSync(shots, { recursive: true });
-    const profile = mkdtempSync(join(tmpdir(), "omb-frame-chrome-"));
+    const profile = mkdtempSync(join(tmpdir(), "aibot-frame-chrome-"));
     const page = await openHeadlessChrome(profile);
     const wanted = (name: string) => !only || only.has(name);
     try {

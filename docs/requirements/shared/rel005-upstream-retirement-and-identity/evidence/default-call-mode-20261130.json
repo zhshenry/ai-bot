@@ -1,0 +1,114 @@
+{
+  "scope": "Disposable Electron and fake Pi workspace; no microphone or live call",
+  "checks": [
+    {
+      "label": "Owner General page has no duplicate call preference"
+    },
+    {
+      "label": "Chinese group retains existing Live preference",
+      "heading": "语音与通话",
+      "title": "默认通话模式",
+      "value": "live",
+      "stored": "live",
+      "scope": true,
+      "speech": true,
+      "realtime": true,
+      "overflow": false,
+      "choices": [
+        {
+          "value": "turns",
+          "disabled": false
+        },
+        {
+          "value": "live",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "label": "Search opens AI voice group without a duplicate General result",
+      "heading": "语音与通话",
+      "title": "默认通话模式",
+      "value": "turns",
+      "stored": "turns",
+      "scope": true,
+      "speech": true,
+      "realtime": true,
+      "overflow": false,
+      "choices": [
+        {
+          "value": "turns",
+          "disabled": false
+        },
+        {
+          "value": "live",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "label": "Saved mode survives reload",
+      "heading": "语音与通话",
+      "title": "默认通话模式",
+      "value": "turns",
+      "stored": "turns",
+      "scope": true,
+      "speech": true,
+      "realtime": true,
+      "overflow": false,
+      "choices": [
+        {
+          "value": "turns",
+          "disabled": false
+        },
+        {
+          "value": "live",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "label": "Chinese 600px",
+      "heading": "语音与通话",
+      "title": "默认通话模式",
+      "value": "turns",
+      "stored": "turns",
+      "scope": true,
+      "speech": true,
+      "realtime": true,
+      "overflow": false,
+      "choices": [
+        {
+          "value": "turns",
+          "disabled": false
+        },
+        {
+          "value": "live",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "label": "English Midnight 600px",
+      "heading": "Voice and calls",
+      "title": "Default call mode",
+      "value": "turns",
+      "stored": "turns",
+      "scope": true,
+      "speech": true,
+      "realtime": true,
+      "overflow": false,
+      "choices": [
+        {
+          "value": "turns",
+          "disabled": false
+        },
+        {
+          "value": "live",
+          "disabled": false
+        }
+      ]
+    }
+  ],
+  "status": "passed"
+}

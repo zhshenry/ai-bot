@@ -49,7 +49,7 @@ describe("remaining credentials", () => {
     saveConfig({ xai: { key: "fixture-saved-provider" }, instances: { legacy: { driver: "openai-compat", config: { url: "https://legacy.example.test", key: "fixture-real-legacy" } } } });
     const disk = JSON.parse(readFileSync(join(DATA_DIR, "config.json"), "utf8"));
     setWorkspaceVaultKey(DATA_DIR, workspaceVaultKey(DATA_DIR, false)!);
-    vi.stubEnv("OMB_DESKTOP_PARENT", "1"); vi.stubEnv("XAI_API_KEY", "fixture-stale-desktop-copy");
+    vi.stubEnv("AI_BOT_DESKTOP_PARENT", "1"); vi.stubEnv("XAI_API_KEY", "fixture-stale-desktop-copy");
     expect(loadConfig().xai?.key).toBe("fixture-saved-provider");
     expect((instanceConfigs(loadConfig()).legacy.config as { key: string }).key).toBe("fixture-real-legacy");
     expect(readFileSync(join(DATA_DIR, "config.json"), "utf8")).not.toContain("fixture-real-legacy");
@@ -63,7 +63,7 @@ describe("remaining credentials", () => {
   it("migrates desktop fallback values without dropping other config fields", () => {
     const dir = fixture(); writeFileSync(join(dir, "config.json"), JSON.stringify({ tts: { voice: "fixture-voice-id", key: "" } }));
     setWorkspaceVaultKey(dir, workspaceVaultKey(dir, true)!);
-    vi.stubEnv("OMB_DESKTOP_PARENT", "1"); vi.stubEnv("OMB_TTS_KEY", "fixture-desktop-key");
+    vi.stubEnv("AI_BOT_DESKTOP_PARENT", "1"); vi.stubEnv("AI_BOT_TTS_KEY", "fixture-desktop-key");
     const credentials = workspaceCredentials(dir); credentials.migrateConfig(dir);
     const disk = JSON.parse(readFileSync(join(dir, "config.json"), "utf8"));
     expect(disk.tts.voice).toBe("fixture-voice-id"); expect(disk.tts.key).toMatch(/^credential:/u);

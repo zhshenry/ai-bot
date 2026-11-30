@@ -57,13 +57,13 @@ export function teamPage(environment: EnvironmentDescriptor | null, remembered: 
 export function pairTitle(environment: EnvironmentDescriptor | null, mode: "email" | "code" | null): string {
   if (environment?.capabilities.cloudTeam) return environment.label;
   if (environment?.capabilities.cloudHome) return t("pair.myCloud");
-  return t(mode === "email" ? "pair.signInTo" : "pair.connectTo", { name: environment?.label ?? t("pair.thisOpenMausBot", { app: productName() }) });
+  return t(mode === "email" ? "pair.signInTo" : "pair.connectTo", { name: environment?.label ?? t("pair.thisAI Bot", { app: productName() }) });
 }
 
 /** A team's page whose session ended because its person is no longer in the team: one sentence, nothing that can't work. */
 export function TeamLeftPage({ team }: { team: string | null }) {
   return <main data-team-left className="flex min-h-screen items-center justify-center bg-app px-6 text-ink">
-    <p role="status" className="max-w-[420px] text-[16px]">{t("homeLine.left", { name: team ?? t("pair.thisOpenMausBot", { app: productName() }) })}</p>
+    <p role="status" className="max-w-[420px] text-[16px]">{t("homeLine.left", { name: team ?? t("pair.thisAI Bot", { app: productName() }) })}</p>
   </main>;
 }
 

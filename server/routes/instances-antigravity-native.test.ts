@@ -34,7 +34,7 @@ afterEach(async () => {
 });
 
 function folder(): string {
-  const directory = mkdtempSync(join(tmpdir(), "omb-antigravity-routes-"));
+  const directory = mkdtempSync(join(tmpdir(), "aibot-antigravity-routes-"));
   scratch.push(directory);
   return directory;
 }

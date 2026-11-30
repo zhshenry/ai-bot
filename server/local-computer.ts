@@ -38,22 +38,22 @@ export function gatedLocalComputer(
     args: ["--experimental-strip-types", SPAWNED_PROXIES.localComputer],
     env: {
       ...connection.env,
-      // Packaged, execPath is Electron: without this the MCP client relaunches OMB instead of the headless gate.
+      // Packaged, execPath is Electron: without this the MCP client relaunches AI Bot instead of the headless gate.
       ELECTRON_RUN_AS_NODE: "1",
-      OMB_CUA_COMMAND: connection.command,
-      OMB_CUA_ARGS: JSON.stringify(connection.args),
-      OMB_CUA_PLATFORM: connection.platform,
-      OMB_CONTROL_URL: control.url,
-      OMB_CONTROL_TOKEN: control.token,
-      OMB_COMPUTER_JOURNAL: journal ? "1" : "0",
+      AI_BOT_CUA_COMMAND: connection.command,
+      AI_BOT_CUA_ARGS: JSON.stringify(connection.args),
+      AI_BOT_CUA_PLATFORM: connection.platform,
+      AI_BOT_CONTROL_URL: control.url,
+      AI_BOT_CONTROL_TOKEN: control.token,
+      AI_BOT_COMPUTER_JOURNAL: journal ? "1" : "0",
     },
   };
 }
 
 /** This computer's bridge also answers file tools (host-file-tools.ts); the person's approval level gates each call. */
 export function withHostFiles<T extends { env: Record<string, string>; scope?: "local-computer"; platform?: LocalComputerConnection["platform"] }>(connection: T): T {
-  if (connection.scope !== "local-computer" || !connection.env.OMB_CUA_COMMAND || !connection.platform) return connection;
-  return { ...connection, env: { ...connection.env, OMB_HOST_FILES: "1", OMB_PROTECTED_DATA_DIR: connection.env.OMB_PROTECTED_DATA_DIR || defaultDataDir() } };
+  if (connection.scope !== "local-computer" || !connection.env.AI_BOT_CUA_COMMAND || !connection.platform) return connection;
+  return { ...connection, env: { ...connection.env, AI_BOT_HOST_FILES: "1", AI_BOT_PROTECTED_DATA_DIR: connection.env.AI_BOT_PROTECTED_DATA_DIR || defaultDataDir() } };
 }
 
 type LegacyConnectionDescriptor = {

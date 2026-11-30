@@ -27,7 +27,7 @@ const wf = (steps: unknown[], args: Workflow["args"]): Workflow => workflowSchem
 
 describe("the person's choices", () => {
   const workflow = wf([
-    { id: "s1", kind: "shell", label: "Fetch", run: 'curl -s "$OMB_ARG_URL" -o feed.json' },
+    { id: "s1", kind: "shell", label: "Fetch", run: 'curl -s "$AI_BOT_ARG_URL" -o feed.json' },
     { id: "s2_write", kind: "ai", deterministic: false, label: "Write top.md", prompt: "Write it for {url}.", input: { $step: "s1" } },
     { id: "s2", kind: "file", label: "Write top.md", path: "top.md", content: { $step: "s2_write" } },
     { id: "s3", kind: "browser", label: "Open the page", action: "open", url: { $arg: "page" } },
@@ -48,7 +48,7 @@ describe("the person's choices", () => {
     const chosen = applyChoices(workflow, { inputs: { url: { name: "feed", value: "https://b.example/feed.json" } } }) as Workflow;
     expect(chosen.args.feed).toEqual({ default: "https://b.example/feed.json" });
     expect(chosen.args.url).toBeUndefined();
-    expect(chosen.steps[0]).toMatchObject({ run: 'curl -s "$OMB_ARG_FEED" -o feed.json' });
+    expect(chosen.steps[0]).toMatchObject({ run: 'curl -s "$AI_BOT_ARG_FEED" -o feed.json' });
     expect(workflowSchema.safeParse(chosen).success).toBe(true);
     expect(applyChoices(workflow, { inputs: { url: { name: "page" } } })).toEqual({ error: "There is already an input named page." });
     expect(applyChoices(workflow, { inputs: { url: { name: "9x" } } })).toMatchObject({ error: expect.stringContaining("can't be an input's name") });

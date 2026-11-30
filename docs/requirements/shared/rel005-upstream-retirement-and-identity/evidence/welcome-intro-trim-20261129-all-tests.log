@@ -1,0 +1,153 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+ ❯ server/default-bot.test.ts (28 tests | 5 failed) 894ms
+     ✓ gives a fresh install one MausBot, its Chief, in chrome, introduced once 39ms
+     ✓ renames an existing default MausBot without replacing its identity, history or hidden state 34ms
+     ✓ renames an existing default OnOBot without replacing its identity, history or hidden state 33ms
+     ✓ leaves a Team Cloud member's MausBot uncrowned: only its person's own requests reach a bot everyone sees, and it manages none 31ms
+     ✓ gives an existing install without one a MausBot once on update, beside its Chief, which stays exactly as it was 33ms
+     ✓ adopts a new install's renamed MausBot with its history instead of making another, and puts the intro on top of a new conversation 35ms
+     ✓ keeps the colour the person gave an adopted MausBot 24ms
+     ✓ makes MausBot the Chief of a place that has none, so the brief has someone to come from 26ms
+     ✓ makes an adopted MausBot the Chief when its place has none left 28ms
+     ✓ leaves a place's own Chief as the Chief, and the brief comes from MausBot, which says so 28ms
+     ✓ keeps a MausBot Chief hidden from the sidebar working as the Chief 28ms
+     ✓ shows a hidden MausBot again after a profile rename or a department move 44ms
+     ✓ shows a hidden MausBot again after its department is deleted or a reviewed setup renames it 42ms
+     ✓ knows a renamed MausBot by its mark: no second one on update, Chief tools kept 35ms
+     ✓ never takes a first bot that is not a new install's MausBot: it gets a MausBot beside it 30ms
+     ✓ introduces itself once: not again after the asks were answered or dismissed, nor after a restart 32ms
+     ✓ never counts its intro as something that needs the person 26ms
+     × is hidden, never deleted or archived, and a hidden MausBot is never made again 33ms
+     ✓ demotes to a regular bot on defaultBot: null, then it can be deleted 31ms
+     ✓ is never made twice for one place, even once its mark is gone 25ms
+     ✓ keeps the oldest when two are marked 30ms
+     ✓ gives each Team Cloud member their own private MausBot, and the team no MausBot of its own 34ms
+     ✓ holds a Chief's tools, never more than its member: a User's MausBot holds none 40ms
+       × leaves My Cloud exactly one MausBot when this computer's arrives: My Cloud's unused one is archived, whatever order the Chief comes in 29ms
+       × still makes one MausBot on My Cloud when this computer's arrives renamed and with its own picture 27ms
+       × keeps a My Cloud MausBot someone already used as the MausBot, and the arriving one becomes an ordinary bot named for its computer (email 1a1c22b6) 26ms
+       × keeps a used MausBot here and leaves a renamed arriving one its own name, or names an unknown computer plainly 31ms
+       ✓ comes home to exactly the one MausBot My Cloud had, and makes none 37ms
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+ ✓ src/components/HelperIntro.test.ts (18 tests) 69ms
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+ ✓ server/routes/helper-followup.test.ts (6 tests) 230ms
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+ ✓ src/components/OptionsCardRow.test.ts (3 tests) 17ms
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+ ✓ src/lib/default-bot.test.ts (13 tests) 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/default-bot.test.ts > MausBot, every person's helper > is hidden, never deleted or archived, and a hidden MausBot is never made again
+AssertionError: expected 'AI Bot can\'t be deleted or archived.…' to contain 'Show AI Bot in the sidebar'
+
+Expected: "Show AI Bot in the sidebar"
+Received: "AI Bot can't be deleted or archived. To take it off the sidebar, choose Hide in its sidebar menu."
+
+ ❯ server/default-bot.test.ts:240:60
+    238|     expect(() => store.deleteBot(maus.id)).toThrow(`${DEFAULT_BOT_NAME…
+    239|     expect(store.bot(maus.id)).toBeTruthy();
+    240|     expect(defaultBotPatchRefusal(maus, { hidden: true })).toContain(`…
+       |                                                            ^
+    241|     expect(defaultBotPatchRefusal(other, { sidebarHidden: true })).toM…
+    242|     expect(defaultBotPatchRefusal(maus, { sidebarHidden: "yes" })).toB…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  server/default-bot.test.ts > MausBot, every person's helper > moves > leaves My Cloud exactly one MausBot when this computer's arrives: My Cloud's unused one is archived, whatever order the Chief comes in
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ server/default-bot.test.ts:332:117
+    330|       const starter = placeMausBots(cloud)[0]!;
+    331|       const arrivingMaus = cloud.createBot({ name: "MausBot" }, { id: …
+    332|       expect(await arrive(cloud, arrivingMaus.id, fields({ defaultBot:…
+       |                                                                                                                     ^
+    333|       expect(placeMausBots(cloud).map((bot) => bot.id)).toEqual([arriv…
+    334|       expect(cloud.bot(arrivingMaus.id)).toMatchObject({ sidebarHidden…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  server/default-bot.test.ts > MausBot, every person's helper > moves > still makes one MausBot on My Cloud when this computer's arrives renamed and with its own picture
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ server/default-bot.test.ts:353:92
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  5 failed | 63 passed (68)
+   Start at  21:14:41
+   Duration  8.21s (transform 3.64s, setup 2.12s, import 3.65s, tests 1.22s, environment 486ms)
+
+JSON report written to C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/welcome-intro-trim-20261129/tests.json
+    351|       const arriving = cloud.createBot({ name: "Jarvis" }, { id: "desk…
+    352|       cloud.patchBot(arriving.id, { avatarUrl: "/api/attachments/jarvi…
+    353|       expect(await arrive(cloud, arriving.id, fields({ defaultBot: {},…
+       |                                                                                            ^
+    354|       expect(placeMausBots(cloud).map((bot) => [bot.id, bot.name, bot.…
+    355|       expect(cloud.bot(starter.id)?.defaultBot).toBeUndefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  server/default-bot.test.ts > MausBot, every person's helper > moves > keeps a My Cloud MausBot someone already used as the MausBot, and the arriving one becomes an ordinary bot named for its computer (email 1a1c22b6)
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ server/default-bot.test.ts:364:115
+    362|       cloud.appendMessage(theirs.threadId, { role: "user", kind: "text…
+    363|       const arriving = cloud.createBot({ name: "MausBot" }, { id: "des…
+    364|       expect(await arrive(cloud, arriving.id, fields({ defaultBot: {},…
+       |                                                                                                                   ^
+    365|       expect(placeMausBots(cloud).map((bot) => bot.id)).toEqual([their…
+    366|       expect(cloud.bot(theirs.id)).toMatchObject({ name: DEFAULT_BOT_N…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  server/default-bot.test.ts > MausBot, every person's helper > moves > keeps a used MausBot here and leaves a renamed arriving one its own name, or names an unknown computer plainly
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ server/default-bot.test.ts:399:92
+    397|       cloud.patchBot(theirs.id, { soul: "Answer in French." });
+    398|       const jarvis = cloud.createBot({ name: "Jarvis" }, { id: "desk-m…
+    399|       expect(await arrive(cloud, jarvis.id, fields({ defaultBot: {} })…
+       |                                                                                            ^
+    400|       expect(cloud.bot(jarvis.id)).toMatchObject({ name: "Jarvis" });
+    401|       expect(cloud.bot(jarvis.id)?.defaultBot).toBeUndefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+

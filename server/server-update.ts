@@ -1,5 +1,5 @@
 // The server's half of the Update server button. A server in a container cannot replace its own image, so it only leaves
-// a file in the request folder its host gave it; root's deploy/update-runner.sh on the host sees the file, runs update.sh
+// a file in the request folder its host gave it; root's ops/deploy/update-runner.sh on the host sees the file, runs update.sh
 // as an owner would and writes how that ended into the status folder, which this container sees read-only.
 //
 // SECURITY: the runner never reads the request file. Whatever is written here, the host runs root's copy of `update.sh`
@@ -15,10 +15,10 @@ import type { ServerUpdateOutcome, ServerUpdateReason, ServerUpdateRun, ServerUp
 import { appendAdminAction, type AdminActor } from "./admin-activity.ts";
 import { isNewerVersion, updateCommand, type InstallKind, type UpdateCheck } from "./update-check.ts";
 
-/** Where a Docker install mounts the two folders (deploy/install.sh's compose.yaml, update-runner.sh's override):
- * `request` (writable) and `status` (read-only). OMB_SERVER_UPDATE_DIR names another place. */
-export const SERVER_UPDATE_DIR = "/run/omb-update";
-export const SERVER_UPDATE_DIR_ENV = "OMB_SERVER_UPDATE_DIR";
+/** Where a Docker install mounts the two folders (ops/deploy/install.sh's compose.yaml, update-runner.sh's override):
+ * `request` (writable) and `status` (read-only). AI_BOT_SERVER_UPDATE_DIR names another place. */
+export const SERVER_UPDATE_DIR = "/run/aibot-update";
+export const SERVER_UPDATE_DIR_ENV = "AI_BOT_SERVER_UPDATE_DIR";
 /** One request per five minutes; the runner on the host keeps its own, shorter gap. */
 export const REQUEST_GAP_MS = 5 * 60_000;
 /** A request the host has not taken by then is reported as never started, and may be made again. */
@@ -147,7 +147,7 @@ export function serverUpdateStatus(input: {
   version: string;
   activeTurns: number;
   now: number;
-  /** The update check follows the stable channel, as update.sh does; with OMB_UPDATE_CHANNEL=newest it does not. */
+  /** The update check follows the stable channel, as update.sh does; with AI_BOT_UPDATE_CHANNEL=newest it does not. */
   followsStable?: boolean;
 }): ServerUpdateStatus {
   const { install, check, facts, pending, version, now } = input;
@@ -163,7 +163,7 @@ export function serverUpdateStatus(input: {
   if (runner && input.followsStable !== false) {
     const own = {
       command: `cd ${runner.dir} && sudo ./update.sh`, rollback: `cd ${runner.dir} && sudo ./update.sh --rollback`,
-      logs: `cd ${runner.dir} && sudo docker compose logs --tail 50 omb`, setup: `cd ${runner.dir} && sudo ./update-runner.sh --install`,
+      logs: `cd ${runner.dir} && sudo docker compose logs --tail 50 aibot`, setup: `cd ${runner.dir} && sudo ./update-runner.sh --install`,
     };
     return { ...base, ...own, ...extra, mode: runner.held ? "held" : "button" };
   }

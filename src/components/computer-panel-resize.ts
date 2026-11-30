@@ -1,22 +1,10 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { use, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { BotComputerLayoutContext, CHAT_MIN_WIDTH, COMPUTER_DEFAULT_WIDTH, COMPUTER_MAX_WIDTH, COMPUTER_MIN_WIDTH, COMPUTER_WIDTH_KEY, readComputerPanelWidth } from "@/lib/bot-computer-layout";
 
-const PANEL_WIDTH_KEY = "omb-computer-panel-width";
-export const PANEL_MIN_WIDTH = 360;
-/** The widest the panel gets when there is no chat beside it to measure. */
-export const PANEL_MAX_WIDTH = 960;
-/** The chat beside the panel never gets narrower than this. */
-export const CHAT_MIN_WIDTH = 360;
-const PANEL_DEFAULT_WIDTH = 400;
+export { CHAT_MIN_WIDTH };
+export const PANEL_MIN_WIDTH = COMPUTER_MIN_WIDTH;
+export const PANEL_MAX_WIDTH = COMPUTER_MAX_WIDTH;
 const PANEL_RESIZE_STEP = 40;
-
-function readPanelWidth(key: string, fallback: number): number {
-  try {
-    const stored = Number(localStorage.getItem(key));
-    if (Number.isFinite(stored) && stored >= PANEL_MIN_WIDTH) return stored;
-  } catch {
-  }
-  return fallback;
-}
 
 /** The panel and the chat beside it share the room in the window's row, so the
  * panel can take everything but the chat's minimum width. */
@@ -28,10 +16,15 @@ function measureMaxWidth(panel: HTMLElement, chat: HTMLElement | null): number {
 /** The computer panel's drag edge: a pointer drag or the arrow keys resize the
  * panel up to the room the chat leaves, and the width is remembered across opens
  * (under `key`, for a panel that keeps its own). */
-export function useComputerPanelResize({ key = PANEL_WIDTH_KEY, defaultWidth = PANEL_DEFAULT_WIDTH }: { key?: string; defaultWidth?: number } = {}) {
-  const [chosenWidth, setChosenWidth] = useState(() => readPanelWidth(key, defaultWidth));
-  const [maxWidth, setMaxWidth] = useState(PANEL_MAX_WIDTH);
-  const panelWidth = Math.min(chosenWidth, maxWidth);
+export function useComputerPanelResize({ key = COMPUTER_WIDTH_KEY, defaultWidth = COMPUTER_DEFAULT_WIDTH, columns = false }: { key?: string; defaultWidth?: number; columns?: boolean } = {}) {
+  const layout = use(BotComputerLayoutContext);
+  const controlled = columns ? layout : null;
+  const [localWidth, setLocalWidth] = useState(() => readComputerPanelWidth(key, defaultWidth));
+  const [localMaxWidth, setLocalMaxWidth] = useState(PANEL_MAX_WIDTH);
+  const chosenWidth = controlled?.preferredWidth ?? localWidth;
+  const setChosenWidth = controlled?.setPreferredWidth ?? setLocalWidth;
+  const maxWidth = controlled?.maxComputerWidth ?? localMaxWidth;
+  const panelWidth = controlled?.computerWidth ?? Math.min(chosenWidth, maxWidth);
   const clamp = (width: number) => Math.min(maxWidth, Math.max(PANEL_MIN_WIDTH, width));
   const resizeFrom = useRef<{ x: number; width: number } | null>(null);
   const persistPanelWidth = (width: number) => {
@@ -67,14 +60,14 @@ export function useComputerPanelResize({ key = PANEL_WIDTH_KEY, defaultWidth = P
     if (!panel || !row) return;
     let chat: HTMLElement | null = null;
     const read = () => {
-      const current = row.querySelector<HTMLElement>(":scope > main");
+      const current = columns ? null : row.querySelector<HTMLElement>(":scope > main");
       if (current !== chat) {
         if (chat) resizes.unobserve(chat);
         if (current) resizes.observe(current);
         chat = current;
       }
       setSeparatorWidth(panel.offsetWidth);
-      if (panel.offsetWidth > 0) setMaxWidth(measureMaxWidth(panel, chat));
+      if (!columns && panel.offsetWidth > 0) setLocalMaxWidth(measureMaxWidth(panel, chat));
     };
     const resizes = new ResizeObserver(read);
     resizes.observe(panel);
@@ -86,7 +79,7 @@ export function useComputerPanelResize({ key = PANEL_WIDTH_KEY, defaultWidth = P
       resizes.disconnect();
       swaps.disconnect();
     };
-  }, []);
+  }, [columns]);
   const onSeparatorKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const widen = event.key === "ArrowLeft" ? PANEL_RESIZE_STEP : event.key === "ArrowRight" ? -PANEL_RESIZE_STEP : null;

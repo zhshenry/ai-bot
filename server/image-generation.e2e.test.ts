@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { z } from "zod";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
 import { request } from "../scripts/mcp-server.ts";
 import { startFakeImageApi, type FakeImageApi } from "./testing/fake-image-api.ts";
 
@@ -40,8 +40,8 @@ interface ImageFixture {
 
 async function withImageFixture(test: (f: ImageFixture) => Promise<void>) {
   // A fake image URL exported in the shell would configure Custom in every fixture.
-  const session = await launchVerificationServer({ ...process.env, OMB_FAKE_IMAGE_API_URL: undefined }, undefined, undefined, undefined, undefined, { scripted: true });
-  const cli = (...args: string[]) => runControlOmb(args, { env: { OPENMAUSBOT_URL: session.info.url } });
+  const session = await launchVerificationServer({ ...process.env, AI_BOT_FAKE_IMAGE_API_URL: undefined }, undefined, undefined, undefined, undefined, { scripted: true });
+  const cli = (...args: string[]) => runControlAiBot(args, { env: { AI_BOT_URL: session.info.url } });
   const api = (path: string, body?: unknown, method = "POST") =>
     request(path, body === undefined ? {} : { method, body: JSON.stringify(body) }, session.info.url);
   let images: FakeImageApi | undefined;
@@ -80,8 +80,8 @@ async function withImageFixture(test: (f: ImageFixture) => Promise<void>) {
 
 const listedTools = (turn: z.infer<typeof evidenceSchema>) => turn.evidence[0]?.result?.tools?.map((tool) => tool.name) ?? [];
 
-it("falls back from a keyless base to the backup and attaches the image to the settling reply", async () => withImageFixture(async (f) => {
-  await f.configure({ imageGen: { primary: { provider: "openai" }, fallback: { provider: "custom", model: "fixture-image" }, customUrl: f.images.url } });
+it("uses the selected image service and attaches the image to the settling reply", async () => withImageFixture(async (f) => {
+  await f.configure({ imageGen: { primary: { provider: "custom", model: "fixture-image" }, customUrl: f.images.url } });
   const bot = await f.newBot("Image bot");
   f.savePlan({
     [bot.id]: {
@@ -95,7 +95,7 @@ it("falls back from a keyless base to the backup and attaches the image to the s
   expect(listedTools(turn)).toContain("generate_image");
   const step = turn.evidence.find((entry) => entry.step)?.response?.result;
   expect(step?.isError).toBeFalsy();
-  expect(step?.content[0]?.text).toContain("backup image provider, because the base failed: Add an OpenAI image API key first");
+  expect(step?.content[0]?.text).toContain("Image made by Custom (fixture-image)");
 
   expect(f.images.requests).toEqual([
     { model: "fixture-image", prompt: "a navy owl with a brass compass", response_format: "b64_json", size: "1536x1024", n: 1 },
@@ -148,7 +148,7 @@ it("makes no image for a goal's coordinator, whose files never reach the room's 
   f.savePlan({
     [lead.id]: {
       steps: [{ tool: "generate_image", arguments: { prompt: "a private sketch" }, expectError: true }],
-      reply: "Done.\n<openmaus-goal>{\"status\":\"completed\",\"detail\":\"Sketch made.\"}</openmaus-goal>",
+      reply: "Done.\n<aibot-goal>{\"status\":\"completed\",\"detail\":\"Sketch made.\"}</aibot-goal>",
     },
   });
   const room = await newRoom(f, "Goal room", lead, helper);

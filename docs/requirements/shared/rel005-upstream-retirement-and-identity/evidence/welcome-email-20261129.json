@@ -1,0 +1,47 @@
+{
+  "Date": "2026-11-29",
+  "Scope": "Remove first chat welcome Connect email chip",
+  "ProductionSource": "src/lib/default-bot.ts",
+  "SourceSHA256": "BF6BBE944F35789060C20900FBA5C561E17D4CF5772E2D12A92D7F47C6595998",
+  "Typecheck": "passed",
+  "Build": "passed, isolated output",
+  "Baseline": {
+    "Passed": 27,
+    "Failed": 4,
+    "Failures": [
+      "in the chat (Simple mode) shows three chips at most, AI first, and one tapped makes room for the next",
+      "in the chat (Simple mode) opens the app's own flow for each chip",
+      "in Advanced mode is the one bubble it always was: who it is, the setup still to do, and asks",
+      "in Advanced mode opens the app's own flow for each setup step"
+    ]
+  },
+  "Current": {
+    "Passed": 27,
+    "Failed": 4,
+    "Failures": [
+      "in the chat (Simple mode) shows three chips at most, AI first, and one tapped makes room for the next",
+      "in the chat (Simple mode) opens the app's own flow for each chip",
+      "in Advanced mode is the one bubble it always was: who it is, the setup still to do, and asks",
+      "in Advanced mode opens the app's own flow for each setup step"
+    ],
+    "NewFailures": []
+  },
+  "UI": {
+    "checks": [
+      "Chinese welcome retains four message bubbles and follow-up; Connect email chip is absent",
+      "reopening the saved welcome still omits the email chip",
+      "600px viewport has no email button or horizontal overflow"
+    ],
+    "scope": "isolated temporary data, fake model, hidden Electron browser, actual app renderer",
+    "welcomeLines": [
+      "嘿！我是 Fixture Starter，初来乍到。",
+      "我是你的总BOT。我可以管理你的其他机器人。把任何事交给我，我会确保它送到合适的机器人手上。",
+      "我先四处看看有没有能帮你接手的事，稍后回复你。",
+      "我看了一圈，目前没有事情在等你。 没有未完成的工作，也没有其他机器人或例行任务，目前还没有连接任何应用。 如果你想让我帮你留意每天的事，我可以连接你的邮箱和日历，每天早上提醒你重要事项。跟我说一声就行，或者把今天手上的事直接交给我。"
+    ],
+    "horizontalOverflow": false,
+    "status": "passed"
+  },
+  "TemporaryBuild": "removed after verification",
+  "Released": false
+}

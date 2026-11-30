@@ -50,7 +50,7 @@ import type { BusyFlag, ConfigStatus } from "./config.ts";
 import { PASS, type RouteHandler } from "./table.ts";
 import { PiAgentDriver } from "../drivers/pi-agent.ts";
 import { PI_AGENT_DRIVER, PI_AGENT_INSTANCE } from "../../shared/pi-agent.ts";
-import { isNativeConnection, NATIVE_CLIS } from "../../shared/native-cli.ts";
+import { isNativeConnection, NATIVE_APPS, nativeApp, nativeCliInstallationSource } from "../../shared/native-cli.ts";
 
 export interface InstanceRouteDeps {
   store: Pick<Store, "bots" | "tasks" | "patchBot">;
@@ -138,7 +138,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
       return json(res, 200, { status: address ? await probeOllama(address) : await findOllama() });
     }
     // How many engines could start a bot now, never which: the check an update makes that the new version still can
-    // (deploy/update.sh), which a shared server lets a local caller without a session make (SERVICE_ALLOW).
+    // (ops/deploy/update.sh), which a shared server lets a local caller without a session make (SERVICE_ALLOW).
     if (method === "GET" && path === "/api/health/engines") {
       const described = await describeInstances();
       const available = Array.isArray(described) ? described.filter((instance) => Object(Object(instance).snapshot).state === "available").length : 0;
@@ -534,6 +534,10 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
       if (!parsed.success) return json(res, 400, { ...userError("serverError.instance.settingsInvalid") });
       const body = parsed.data;
       const instanceId = instancePatch[1];
+      const app = nativeApp(instanceId);
+      if (body.cli && app && nativeCliInstallationSource(app.driverKind, body.cli) !== app.source) {
+        return json(res, 400, { ...userError("serverError.instance.nativeSourceMismatch", { name: app.name }) });
+      }
       if (providerConfigBusy.get()) return json(res, 409, { error: "provider settings are already being updated" });
       if (busyProviderSelections().some((selection) => selection.instanceId === instanceId)) {
         return json(res, 409, { error: "Wait for bots using this account to finish before changing its settings." });
@@ -550,7 +554,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
         const entry = instances[instanceId];
         if (body.cliConnected !== undefined) {
           if (!ownerOrAdmin(auth)) return json(res, 403, { error: "Only the owner or an administrator can change CLI application connections." });
-          const definition = NATIVE_CLIS.find((cli) => cli.instanceId === instanceId && cli.driverKind === entry.driver);
+          const definition = NATIVE_APPS.find((cli) => cli.instanceId === instanceId && cli.driverKind === entry.driver);
           if (!definition || !isNativeConnection(entry.driver, entry.config)) return json(res, 400, { ...userError("serverError.instance.cliConnectionUnsupported") });
           if (body.cliConnected) {
             const instance = registry.get(instanceId);
@@ -560,7 +564,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
           }
           entry.cliConnected = body.cliConnected;
         }
-        if (body.cli !== undefined && NATIVE_CLIS.some((cli) => cli.instanceId === instanceId && cli.driverKind === entry.driver)) entry.cliConnected = false;
+        if (body.cli !== undefined && NATIVE_APPS.some((cli) => cli.instanceId === instanceId && cli.driverKind === entry.driver)) entry.cliConnected = false;
         if ((body.configDir !== undefined && entry.driver !== "claudeAgent") || (body.displayName !== undefined && !["claudeAgent", "codex"].includes(entry.driver))) {
           return json(res, 400, { error: "Account settings are available for Claude and ChatGPT accounts only." });
         }
@@ -646,7 +650,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
         if (providerInUse(instanceId)) {
           return json(res, 409, { error: "Choose another account for the bots and default model using this account before removing it." });
         }
-        // OpenMausBot keeps a ChatGPT account's sign-in in its own data folder: removing the account clears it. An added
+        // AI Bot keeps a ChatGPT account's sign-in in its own data folder: removing the account clears it. An added
         // Antigravity account's sign-in, on either runtime, is in its profile, which is removed below.
         const live = addedChatgpt ? registry.get(instanceId) : undefined;
         if (live?.signOut) {
@@ -659,7 +663,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
         }
         delete instances[instanceId];
         await persistProviderInstance(instanceId, instances);
-        // An added Antigravity account's Google sign-in lives in OpenMausBot's data folder too: removing the account deletes it.
+        // An added Antigravity account's Google sign-in lives in AI Bot's data folder too: removing the account deletes it.
         if (addedAntigravity) await removeAntigravityProfile(instanceId);
         return json(res, 200, { instances: await describeInstances() });
       } finally {

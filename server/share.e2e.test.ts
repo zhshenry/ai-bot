@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
 import { TEMPLATE_SHARE_MESSAGE } from "../shared/share-card.ts";
 
 const KEY = "sk-ant-api03-SHAREFIXTUREKEY000000000000000000";
@@ -16,7 +16,7 @@ let fixture: Awaited<ReturnType<typeof launchVerificationServer>>;
 let work: string;
 let calls: string;
 let api: (method: string, path: string, body?: unknown) => Promise<{ status: number; body: any }>;
-const command = (...args: string[]) => runControlOmb([...args, "--url", fixture.info.url]) as Promise<any>;
+const command = (...args: string[]) => runControlAiBot([...args, "--url", fixture.info.url]) as Promise<any>;
 const toolCalls = (list: unknown[]) => writeFileSync(calls, JSON.stringify(list));
 const messages = async (threadId: string) => (await api("GET", `/api/threads/${threadId}/messages?limit=200`)).body.messages as any[];
 async function say(botId: string, text: string) {
@@ -35,7 +35,7 @@ function readTree(dir: string): Record<string, string> {
 }
 
 beforeAll(async () => {
-  work = mkdtempSync(join(tmpdir(), "omb-share-e2e-"));
+  work = mkdtempSync(join(tmpdir(), "aibot-share-e2e-"));
   calls = join(work, "calls.json");
   toolCalls([]);
   fixture = await launchVerificationServer({ ...process.env, FAKE_CLAUDE_TOOL_CALLS_FILE: calls });
@@ -88,7 +88,7 @@ describe("templates on a throwaway server", () => {
 
   it("a bot shares itself from chat: one card, a folder with no chats, memory or keys, without restoring package import", async () => {
     const seeded = await api("POST", "/api/teams/import", {
-      format: "openmaus.package", version: 2,
+      format: "aibot.package", version: 2,
       package: {
         id: "sales-helper", release: "1.0.0", name: "Sales helper", tagline: "Quotes prices.", summary: "Helps with quotes.", category: "Sales",
         author: { name: "Fixture" }, license: "MIT", outcomes: ["Quotes."], setupMinutes: 2, requirements: { apps: [], capabilities: [] },

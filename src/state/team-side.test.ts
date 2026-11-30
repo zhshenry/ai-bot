@@ -216,7 +216,7 @@ describe("the remembered side", () => {
     expect(teamSide(ADA)).toBe("me");
     setTeamSide("team", ADA);
     expect(teamSide(ADA)).toBe("team");
-    expect(stored.get("omb.team-side.team-acme.ada@acme.test")).toBe("team");
+    expect(stored.get("aibot.team-side.team-acme.ada@acme.test")).toBe("team");
     setTeamSide("me", ADA);
     expect(teamSide(ADA)).toBe("me");
   });
@@ -232,7 +232,7 @@ describe("the remembered side", () => {
     expect(teamSide(), "a new page").toBe("me");
     setTeamSide("team");
     showTeamSide("me");
-    expect(stored.get("omb.team-side.team-acme.ada@acme.test")).toBe("team");
+    expect(stored.get("aibot.team-side.team-acme.ada@acme.test")).toBe("team");
     setTeamSide("team");
     expect(teamSide(), "choosing again what is kept still moves the sidebar").toBe("team");
   });
@@ -250,7 +250,7 @@ describe("the remembered side", () => {
     expect(stored.size).toBe(0);
     expect(teamSide(anonymous)).toBe("team");
     setTeamSide("me", anonymous);
-    stored.set("omb.team-side.team-acme.ada@acme.test", "nonsense");
+    stored.set("aibot.team-side.team-acme.ada@acme.test", "nonsense");
     expect(teamSide(ADA)).toBe("me");
     expect(teamSide(ADA, null)).toBe("me");
   });

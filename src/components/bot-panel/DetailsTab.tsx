@@ -8,7 +8,6 @@ import { EffortRow, ModelPicker } from "../ModelPicker";
 import type { SidebarMenuItem } from "../SidebarPopoverMenu";
 import type { useBotSettingsDerived } from "../bot-settings/useBotSettingsDerived";
 import type { PanelPageId } from "./page-registry";
-import { TryAsking } from "./TryAsking";
 import { Card, CardLabel, LabelAction, panelActionCls, NavRow, RowIcon, rowCls, RowText } from "./rows";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { useDesktopCapabilities } from "../DesktopCapabilities";
@@ -99,8 +98,6 @@ export function DetailsTab({ bot, derived, onOpen }: {
           label={<span className="flex shrink-0 items-center gap-2.5"><RowIcon icon={Sparkles} /><RowText title={t("model.simple.reasoning")} /></span>}
         />
       </section>
-
-      <TryAsking bot={bot} />
 
       {conversationItems.length > 0 && (
         <section data-panel-card="conversation">

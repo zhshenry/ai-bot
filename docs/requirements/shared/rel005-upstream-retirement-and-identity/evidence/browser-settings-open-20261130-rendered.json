@@ -1,0 +1,38 @@
+{
+  "scope": "Isolated Electron and temporary data; browser never launched; loopback proxy config only",
+  "checks": [
+    {
+      "label": "Browser proxy and control engine are visible immediately without a disclosure",
+      "disclosures": 0,
+      "proxyVisible": true,
+      "engineVisible": true,
+      "text": "浏览器内置浏览器机器人第一次打开网站时安装。打开本地网站让机器人打开这台电脑和你家庭网络上的网站。SOCKS5 代理可选。为内置浏览器访问公共网站配置无需认证的 SOCKS5 代理。“我的 Chrome”沿用自身设置；私有和本地地址仍受现有规则保护。保存使用 Chrome 控制引擎抢先切换 Bot 控制内置浏览器的实现；不创建新的浏览器或账号。 了解更多",
+      "width": 1150,
+      "documentWidth": 1150,
+      "cardOverflow": false
+    },
+    {
+      "label": "Proxy save keeps the existing validation error and editable draft"
+    },
+    {
+      "label": "Valid loopback proxy saves through the existing endpoint in the temporary workspace"
+    },
+    {
+      "label": "Proxy search locates the visible input directly"
+    },
+    {
+      "label": "Control-engine search scrolls its visible row into view"
+    },
+    {
+      "label": "430px layout keeps both controls visible without horizontal overflow",
+      "disclosures": 0,
+      "proxyVisible": true,
+      "engineVisible": true,
+      "text": "浏览器内置浏览器机器人第一次打开网站时安装。打开本地网站让机器人打开这台电脑和你家庭网络上的网站。SOCKS5 代理内置浏览器的新连接将使用此 SOCKS5 代理。“我的 Chrome”沿用自身设置；私有和本地地址仍受保护。保存移除使用 Chrome 控制引擎抢先切换 Bot 控制内置浏览器的实现；不创建新的浏览器或账号。 了解更多",
+      "width": 430,
+      "documentWidth": 430,
+      "cardOverflow": false
+    }
+  ],
+  "status": "passed"
+}

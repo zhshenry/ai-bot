@@ -67,9 +67,9 @@ class QuietEventSource {
 }
 Object.assign(window, { EventSource: QuietEventSource });
 try {
-  for (const key of Object.keys(localStorage)) if (key.startsWith("openmausbot.storageNotice.seen.v1")) localStorage.removeItem(key);
+  for (const key of Object.keys(localStorage)) if (key.startsWith("aibot.storageNotice.seen.v1")) localStorage.removeItem(key);
   // Simple mode, the default for a new install, unless ?mode=advanced.
-  localStorage.setItem("omb-advanced-mode", params.get("mode") === "advanced" ? "1" : "0");
+  localStorage.setItem("aibot-advanced-mode", params.get("mode") === "advanced" ? "1" : "0");
 } catch { /* blocked storage */ }
 
 const [{ StoreProvider }, { useStoreDispatch, useStoreSelector }, { SettingsModal }, { SidebarFooter }, { applySkin, readSkin, SKIN_IDS }, { loadLocale }] = await Promise.all([

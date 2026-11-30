@@ -1,0 +1,2752 @@
+{
+  "date": "2026-11-29",
+  "status": "implemented-and-isolated-verified",
+  "released": false,
+  "electron": "43.7.9",
+  "platform": "Windows",
+  "changes": [
+    "Native shelf waits for its current layout version before first show or redocking",
+    "Renderer applies target geometry with transitions disabled, then acknowledges after two animation frames",
+    "Stale versions and acknowledgements from other owned windows cannot reveal the shelf",
+    "Same-edge expansion and collapse keep existing animation; no React subtree remount or data migration"
+  ],
+  "verification": {
+    "nativeAndContract": {
+      "passed": 14,
+      "failed": 0
+    },
+    "preloadAcknowledgement": {
+      "passed": 1,
+      "failed": 0
+    },
+    "renderer": {
+      "passed": 3,
+      "failed": 0
+    },
+    "typecheck": "passed",
+    "changedFileLint": "passed",
+    "build": "passed with existing bundle-size warning",
+    "scopedUiAudit": {
+      "errors": 0,
+      "total": 0,
+      "unresolved": 0,
+      "violations": 0,
+      "warnings": 0
+    },
+    "comparableDockingSegment": {
+      "before": {
+        "samples": 77,
+        "intermediateRectangles": 16
+      },
+      "after": {
+        "samples": 79,
+        "intermediateRectangles": 0
+      },
+      "toleranceCssPixels": 1
+    },
+    "ui": {
+      "states": [
+        {
+          "label": "after-top-expanded",
+          "inner": [
+            580,
+            270
+          ],
+          "outer": [
+            580,
+            270
+          ],
+          "dpr": 2,
+          "scale": "1",
+          "body": "\n    置物架11月29日周日22:03顶部左侧右侧文件清空文件记录拖入文件便利贴保存将文字保存为便利贴置物架\n\n  \n\n",
+          "elements": [
+            {
+              "selector": "html",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "block",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(255, 255, 255)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": "body",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "block",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(28, 28, 28)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "hidden",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": "#root",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "block",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(28, 28, 28)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "hidden",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-viewport",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "block",
+              "position": "relative",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(28, 28, 28)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".desktop-island",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "flex",
+              "position": "relative",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "hidden",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-body",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "flex",
+              "position": "absolute",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "matrix(1, 0, 0, 1, -290, 0)",
+              "hidden": false
+            },
+            {
+              "selector": ".island-summary-row"
+            },
+            {
+              "selector": ".island-panel",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "flex",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-header",
+              "rect": [
+                0,
+                0,
+                580,
+                40
+              ],
+              "display": "flex",
+              "position": "relative",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-mascot-entry",
+              "rect": [
+                28,
+                6,
+                28,
+                28
+              ],
+              "display": "flex",
+              "position": "relative",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            }
+          ]
+        },
+        {
+          "label": "after-top-collapsed",
+          "inner": [
+            580,
+            270
+          ],
+          "outer": [
+            580,
+            270
+          ],
+          "dpr": 2,
+          "scale": "1",
+          "body": "\n    置物架文件 · 0便利贴 · 0置物架11月29日周日22:03顶部左侧右侧文件清空文件记录拖入文件便利贴保存将文字保存为便利贴置物架\n\n  \n\n",
+          "elements": [
+            {
+              "selector": "html",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "block",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(255, 255, 255)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": "body",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "block",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(28, 28, 28)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "hidden",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": "#root",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "block",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(28, 28, 28)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "hidden",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-viewport",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "block",
+              "position": "relative",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(28, 28, 28)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".desktop-island",
+              "rect": [
+                0,
+                0,
+                580,
+                40
+              ],
+              "display": "flex",
+              "position": "relative",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "hidden",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-body",
+              "rect": [
+                0,
+                0,
+                580,
+                40
+              ],
+              "display": "flex",
+              "position": "absolute",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "matrix(1, 0, 0, 1, -290, 0)",
+              "hidden": false
+            },
+            {
+              "selector": ".island-summary-row",
+              "rect": [
+                0,
+                0,
+                580,
+                40
+              ],
+              "display": "flex",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-panel",
+              "rect": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "display": "none",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": true
+            },
+            {
+              "selector": ".island-header",
+              "rect": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "display": "flex",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "0",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-mascot-entry",
+              "rect": [
+                28,
+                6,
+                28,
+                28
+              ],
+              "display": "flex",
+              "position": "relative",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            }
+          ]
+        },
+        {
+          "label": "after-left-collapsed",
+          "inner": [
+            320,
+            560
+          ],
+          "outer": [
+            320,
+            560
+          ],
+          "dpr": 2,
+          "scale": "1",
+          "body": "\n    置物架文件 · 0便利贴 · 0置物架11月29日周日22:03顶部左侧右侧文件清空文件记录拖入文件便利贴保存将文字保存为便利贴置物架\n\n  \n\n",
+          "elements": [
+            {
+              "selector": "html",
+              "rect": [
+                0,
+                0,
+                320,
+                560
+              ],
+              "display": "block",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(255, 255, 255)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": "body",
+              "rect": [
+                0,
+                0,
+                320,
+                560
+              ],
+              "display": "block",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(28, 28, 28)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "hidden",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": "#root",
+              "rect": [
+                0,
+                0,
+                320,
+                560
+              ],
+              "display": "block",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(28, 28, 28)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "hidden",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-viewport",
+              "rect": [
+                0,
+                0,
+                320,
+                560
+              ],
+              "display": "block",
+              "position": "relative",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(28, 28, 28)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".desktop-island",
+              "rect": [
+                0,
+                100,
+                64,
+                360
+              ],
+              "display": "flex",
+              "position": "absolute",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "hidden",
+              "transform": "matrix(1, 0, 0, 1, 0, -180)",
+              "hidden": false
+            },
+            {
+              "selector": ".island-body",
+              "rect": [
+                0,
+                100,
+                64,
+                360
+              ],
+              "display": "flex",
+              "position": "absolute",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "matrix(1, 0, 0, 1, 0, -180)",
+              "hidden": false
+            },
+            {
+              "selector": ".island-summary-row",
+              "rect": [
+                0,
+                100,
+                64,
+                360
+              ],
+              "display": "flex",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-panel",
+              "rect": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "display": "none",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": true
+            },
+            {
+              "selector": ".island-header",
+              "rect": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "display": "flex",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "0",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-mascot-entry",
+              "rect": [
+                10,
+                116,
+                44,
+                44
+              ],
+              "display": "flex",
+              "position": "relative",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            }
+          ]
+        },
+        {
+          "label": "after-right-expanded",
+          "inner": [
+            320,
+            560
+          ],
+          "outer": [
+            320,
+            560
+          ],
+          "dpr": 2,
+          "scale": "1",
+          "body": "\n    置物架11月29日周日22:04顶部左侧右侧文件清空文件记录拖入文件便利贴保存将文字保存为便利贴置物架\n\n  \n\n",
+          "elements": [
+            {
+              "selector": "html",
+              "rect": [
+                0,
+                0,
+                320,
+                560
+              ],
+              "display": "block",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(255, 255, 255)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": "body",
+              "rect": [
+                0,
+                0,
+                320,
+                560
+              ],
+              "display": "block",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(28, 28, 28)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "hidden",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": "#root",
+              "rect": [
+                0,
+                0,
+                320,
+                560
+              ],
+              "display": "block",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(28, 28, 28)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "hidden",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-viewport",
+              "rect": [
+                0,
+                0,
+                320,
+                560
+              ],
+              "display": "block",
+              "position": "relative",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(28, 28, 28)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".desktop-island",
+              "rect": [
+                0,
+                0,
+                320,
+                560
+              ],
+              "display": "flex",
+              "position": "absolute",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "hidden",
+              "transform": "matrix(1, 0, 0, 1, 0, -280)",
+              "hidden": false
+            },
+            {
+              "selector": ".island-body",
+              "rect": [
+                0,
+                0,
+                320,
+                560
+              ],
+              "display": "flex",
+              "position": "absolute",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "matrix(1, 0, 0, 1, 0, -280)",
+              "hidden": false
+            },
+            {
+              "selector": ".island-summary-row"
+            },
+            {
+              "selector": ".island-panel",
+              "rect": [
+                0,
+                0,
+                320,
+                560
+              ],
+              "display": "flex",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-header",
+              "rect": [
+                0,
+                0,
+                320,
+                64
+              ],
+              "display": "grid",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-mascot-entry",
+              "rect": [
+                16,
+                10,
+                28,
+                28
+              ],
+              "display": "flex",
+              "position": "relative",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            }
+          ]
+        },
+        {
+          "label": "after-rapid-right-collapsed",
+          "inner": [
+            320,
+            560
+          ],
+          "outer": [
+            320,
+            560
+          ],
+          "dpr": 2,
+          "scale": "0.5517241379310345",
+          "body": "\n    置物架文件 · 0便利贴 · 0置物架11月29日周日22:04顶部左侧右侧文件清空文件记录拖入文件便利贴保存将文字保存为便利贴置物架\n\n  \n\n",
+          "elements": [
+            {
+              "selector": "html",
+              "rect": [
+                0,
+                0,
+                320,
+                560
+              ],
+              "display": "block",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(255, 255, 255)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": "body",
+              "rect": [
+                0,
+                0,
+                320,
+                560
+              ],
+              "display": "block",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(28, 28, 28)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "hidden",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": "#root",
+              "rect": [
+                0,
+                0,
+                320,
+                560
+              ],
+              "display": "block",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(28, 28, 28)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "hidden",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-viewport",
+              "rect": [
+                0,
+                0,
+                320,
+                560
+              ],
+              "display": "block",
+              "position": "relative",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(28, 28, 28)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".desktop-island",
+              "rect": [
+                284.6953125,
+                180.69140625,
+                35.3046875,
+                198.6171875
+              ],
+              "display": "flex",
+              "position": "absolute",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "hidden",
+              "transform": "matrix(1, 0, 0, 1, 0, -99.3086)",
+              "hidden": false
+            },
+            {
+              "selector": ".island-body",
+              "rect": [
+                284.6953125,
+                180.6875,
+                35.3046875,
+                198.6171875
+              ],
+              "display": "flex",
+              "position": "absolute",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "matrix(1, 0, 0, 1, 0, -99.3086)",
+              "hidden": false
+            },
+            {
+              "selector": ".island-summary-row",
+              "rect": [
+                284.6953125,
+                180.6875,
+                35.3046875,
+                198.6171875
+              ],
+              "display": "flex",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-panel",
+              "rect": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "display": "none",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": true
+            },
+            {
+              "selector": ".island-header",
+              "rect": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "display": "flex",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "0",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-mascot-entry",
+              "rect": [
+                280.3515625,
+                196.6875,
+                44,
+                44
+              ],
+              "display": "flex",
+              "position": "relative",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            }
+          ]
+        },
+        {
+          "label": "after-top-with-note",
+          "inner": [
+            580,
+            270
+          ],
+          "outer": [
+            580,
+            270
+          ],
+          "dpr": 2,
+          "scale": "1",
+          "body": "\n    置物架11月29日周日22:04顶部左侧右侧文件清空文件记录拖入文件便利贴Unsent docking draft保存Isolated docking fixture刚刚编辑删除置物架\n\n  \n\n",
+          "elements": [
+            {
+              "selector": "html",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "block",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(255, 255, 255)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": "body",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "block",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(28, 28, 28)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "hidden",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": "#root",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "block",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(28, 28, 28)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "hidden",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-viewport",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "block",
+              "position": "relative",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(28, 28, 28)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".desktop-island",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "flex",
+              "position": "relative",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "hidden",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-body",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "flex",
+              "position": "absolute",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "matrix(1, 0, 0, 1, -290, 0)",
+              "hidden": false
+            },
+            {
+              "selector": ".island-summary-row"
+            },
+            {
+              "selector": ".island-panel",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "flex",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-header",
+              "rect": [
+                0,
+                0,
+                580,
+                40
+              ],
+              "display": "flex",
+              "position": "relative",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-mascot-entry",
+              "rect": [
+                28,
+                6,
+                28,
+                28
+              ],
+              "display": "flex",
+              "position": "relative",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            }
+          ]
+        },
+        {
+          "label": "after-reload-top",
+          "inner": [
+            580,
+            270
+          ],
+          "outer": [
+            580,
+            270
+          ],
+          "dpr": 2,
+          "scale": "1",
+          "body": "\n    置物架11月29日周日22:04顶部左侧右侧文件清空文件记录拖入文件便利贴Unsent docking draft保存Isolated docking fixture刚刚编辑删除置物架\n\n  \n\n",
+          "elements": [
+            {
+              "selector": "html",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "block",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(255, 255, 255)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": "body",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "block",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(28, 28, 28)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "hidden",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": "#root",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "block",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(28, 28, 28)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "hidden",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-viewport",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "block",
+              "position": "relative",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(28, 28, 28)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".desktop-island",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "flex",
+              "position": "relative",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "hidden",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-body",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "flex",
+              "position": "absolute",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "matrix(1, 0, 0, 1, -290, 0)",
+              "hidden": false
+            },
+            {
+              "selector": ".island-summary-row"
+            },
+            {
+              "selector": ".island-panel",
+              "rect": [
+                0,
+                0,
+                580,
+                270
+              ],
+              "display": "flex",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-header",
+              "rect": [
+                0,
+                0,
+                580,
+                40
+              ],
+              "display": "flex",
+              "position": "relative",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-mascot-entry",
+              "rect": [
+                28,
+                6,
+                28,
+                28
+              ],
+              "display": "flex",
+              "position": "relative",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            }
+          ]
+        },
+        {
+          "label": "after-left-reduced-motion",
+          "inner": [
+            320,
+            560
+          ],
+          "outer": [
+            320,
+            560
+          ],
+          "dpr": 2,
+          "scale": "1",
+          "body": "\n    置物架文件 · 0便利贴 · 1置物架11月29日周日22:04顶部左侧右侧文件清空文件记录拖入文件便利贴Unsent docking draft保存Isolated docking fixture刚刚编辑删除置物架\n\n  \n\n",
+          "elements": [
+            {
+              "selector": "html",
+              "rect": [
+                0,
+                0,
+                320,
+                560
+              ],
+              "display": "block",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(255, 255, 255)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": "body",
+              "rect": [
+                0,
+                0,
+                320,
+                560
+              ],
+              "display": "block",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(28, 28, 28)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "hidden",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": "#root",
+              "rect": [
+                0,
+                0,
+                320,
+                560
+              ],
+              "display": "block",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(28, 28, 28)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "hidden",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-viewport",
+              "rect": [
+                0,
+                0,
+                320,
+                560
+              ],
+              "display": "block",
+              "position": "relative",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(28, 28, 28)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".desktop-island",
+              "rect": [
+                0,
+                100,
+                64,
+                360
+              ],
+              "display": "flex",
+              "position": "absolute",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "hidden",
+              "transform": "matrix(1, 0, 0, 1, 0, -180)",
+              "hidden": false
+            },
+            {
+              "selector": ".island-body",
+              "rect": [
+                0,
+                100,
+                64,
+                360
+              ],
+              "display": "flex",
+              "position": "absolute",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "matrix(1, 0, 0, 1, 0, -180)",
+              "hidden": false
+            },
+            {
+              "selector": ".island-summary-row",
+              "rect": [
+                0,
+                100,
+                64,
+                360
+              ],
+              "display": "flex",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-panel",
+              "rect": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "display": "none",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": true
+            },
+            {
+              "selector": ".island-header",
+              "rect": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "display": "flex",
+              "position": "static",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            },
+            {
+              "selector": ".island-mascot-entry",
+              "rect": [
+                10,
+                116,
+                44,
+                44
+              ],
+              "display": "flex",
+              "position": "relative",
+              "visibility": "visible",
+              "opacity": "1",
+              "color": "rgb(245, 246, 248)",
+              "background": "rgba(0, 0, 0, 0)",
+              "overflow": "visible",
+              "transform": "none",
+              "hidden": false
+            }
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "at": 0.20000004768371582,
+          "dock": "top",
+          "expanded": "false",
+          "inner": [
+            580,
+            270
+          ],
+          "size": [
+            580,
+            40
+          ],
+          "radius": "0px 0px 28px 28px"
+        },
+        {
+          "at": 6.799999952316284,
+          "dock": "top",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            580,
+            40
+          ],
+          "radius": "0px 0px 28px 28px"
+        },
+        {
+          "at": 15,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 23.40000009536743,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 31.700000047683716,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 39.90000009536743,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 49.59999990463257,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 56.59999990463257,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 64.90000009536743,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 73.29999995231628,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 81.70000004768372,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 90,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 98.40000009536743,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 107.20000004768372,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 114.90000009536743,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 123.29999995231628,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 131.59999990463257,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 139.90000009536743,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 148.29999995231628,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 156.59999990463257,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 164.90000009536743,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 173.20000004768372,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 181.5,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 189.90000009536743,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 198.09999990463257,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 206.59999990463257,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 215,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 223.20000004768372,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 231.5,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 239.79999995231628,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 248.20000004768372,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 256.5,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 264.90000009536743,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 273.2000000476837,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 281.59999990463257,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 290.59999990463257,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 298.2999999523163,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 307.40000009536743,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 315,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 323.09999990463257,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 331.59999990463257,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 340,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 348.2000000476837,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 357.7000000476837,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 364.90000009536743,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 373.2999999523163,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 381.59999990463257,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 389.90000009536743,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 398.2999999523163,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 406.7000000476837,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 414.7000000476837,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 423.2999999523163,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 432.7999999523163,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 439.7000000476837,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 448,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 456.2999999523163,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 464.7999999523163,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 473,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 481.40000009536743,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 490,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 498.09999990463257,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 506.40000009536743,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 514.7000000476837,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 523,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 531.4000000953674,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 539.7999999523163,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 548.2000000476837,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 556.7999999523163,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 566.5999999046326,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 573.5,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 581.7000000476837,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 589.9000000953674,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 598.2000000476837,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 606.4000000953674,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 614.9000000953674,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 624.7000000476837,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 631.4000000953674,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 639.9000000953674,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 648.0999999046326,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 658.2000000476837,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        },
+        {
+          "at": 665,
+          "dock": "left",
+          "expanded": "false",
+          "inner": [
+            320,
+            560
+          ],
+          "size": [
+            64,
+            360
+          ],
+          "radius": "0px 28px 28px 0px"
+        }
+      ],
+      "transitions": [
+        {
+          "dock": "top",
+          "expanded": true,
+          "samples": 32,
+          "intermediateRectangles": 0
+        },
+        {
+          "dock": "left",
+          "expanded": true,
+          "samples": 33,
+          "intermediateRectangles": 0
+        },
+        {
+          "dock": "right",
+          "expanded": true,
+          "samples": 32,
+          "intermediateRectangles": 0
+        },
+        {
+          "dock": "top",
+          "expanded": false,
+          "samples": 32,
+          "intermediateRectangles": 0
+        },
+        {
+          "dock": "left",
+          "expanded": false,
+          "samples": 31,
+          "intermediateRectangles": 0
+        },
+        {
+          "dock": "right",
+          "expanded": false,
+          "samples": 32,
+          "intermediateRectangles": 0
+        }
+      ],
+      "storage": {
+        "notePreserved": true,
+        "draftPreserved": true
+      },
+      "reducedMotion": true,
+      "status": "passed"
+    }
+  },
+  "limits": [
+    "Fresh temporary profile, home and scripted Pi server; no live user workspace, shelf references or notes were modified",
+    "The first fresh-profile probe did not reproduce persistent empty content; source inspection found premature native showing and frame sampling reproduced cross-dock interpolation",
+    "Frame sampling records renderer geometry, while native visibility ordering and stale-version rejection are covered by native tests; this is not a cross-device OS compositor recording",
+    "Confirmed top/left/right expanded and collapsed layouts, rapid redocking, reload, reduced motion and actual textarea draft preservation",
+    "Other operating systems, monitor/DPI combinations and packaged installer were not retested",
+    "Native changes require a full development-app restart; an installed release is not updated by these source edits"
+  ],
+  "references": [
+    "https://www.electronjs.org/docs/latest/api/browser-window",
+    "Local Electron 43.7.9 browser-window constructor options and existing isolated desktop verifier"
+  ]
+}

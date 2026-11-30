@@ -5,14 +5,19 @@ import { useStoreActions } from "@/state/store-select";
 import { cn } from "@/lib/cn";
 import { copyText } from "@/lib/copy-text";
 import { t } from "@/lib/i18n";
-import { CLI_DEFAULT_MODEL, DESKTOP_NATIVE_KINDS, cursorDesktopNode, nativeCli, nativeCliInstallationSource } from "../../shared/native-cli";
+import { CLI_DEFAULT_MODEL, DESKTOP_NATIVE_KINDS, cursorDesktopNode, nativeApp, nativeCli, nativeCliInstallationSource } from "../../shared/native-cli";
 import { SettingsFoldRow, SETTINGS_INPUT } from "./SettingsPrimitives";
 import { Select } from "./Select";
+
+function nativeCandidates(instance: InstanceInfo): string[] {
+  const app = nativeApp(instance.instanceId, instance.driverKind);
+  return (instance.cliCandidates ?? []).filter((path) => !app || nativeCliInstallationSource(instance.driverKind, path) === app.source);
+}
 
 function setupCommand(instance: InstanceInfo): string {
   const definition = nativeCli(instance.driverKind)!;
   const cli = DESKTOP_NATIVE_KINDS.includes(definition.driverKind) && (!instance.cli || instance.cli === definition.command)
-    ? instance.cliCandidates?.[0] || instance.cliDefault || definition.command : instance.cli || instance.cliDefault || definition.command;
+    ? nativeCandidates(instance)[0] || instance.cliDefault || definition.command : instance.cli || instance.cliDefault || definition.command;
   const windows = instance.install?.platform === "win32";
   const node = definition.driverKind === "cursorAgent" ? cursorDesktopNode(cli) : undefined;
   const programs = node ? [node, cli] : [cli];
@@ -27,11 +32,11 @@ function sourceLabel(kind: string, path: string): string {
 }
 
 export function nativeCliStatus(instance: InstanceInfo): string {
-  if (!instance.snapshot.version) return [t("nativeCli.notFound"), instance.nativeConfig?.directoryExists ? t("nativeCli.folderExists") : null].filter(Boolean).join(" · ");
+  if (!instance.snapshot.version) return [t(nativeApp(instance.instanceId)?.source === "desktop" ? "nativeCli.desktopNotFound" : "nativeCli.notFound"), instance.nativeConfig?.directoryExists ? t("nativeCli.folderExists") : null].filter(Boolean).join(" · ");
   if (instance.snapshot.notEngineCli) return t("nativeCli.wrongCli");
   const config = instance.nativeConfig;
   const status = t(config?.state === "detected" ? "nativeCli.detected" : config?.state === "unknown" ? "nativeCli.unknown" : "nativeCli.notConfigured");
-  const program = instance.cli && instance.cli !== nativeCli(instance.driverKind)?.command ? instance.cli : instance.cliCandidates?.[0];
+  const program = instance.cli && instance.cli !== nativeCli(instance.driverKind)?.command ? instance.cli : nativeCandidates(instance)[0];
   return DESKTOP_NATIVE_KINDS.includes(instance.driverKind) && program ? `${sourceLabel(instance.driverKind, program)} · ${status}` : status;
 }
 
@@ -47,7 +52,8 @@ export function NativeCliSetup({ instance, className, onHost = false }: { instan
   const [message, setMessage] = useState("");
   const definition = nativeCli(instance.driverKind)!;
   const desktop = DESKTOP_NATIVE_KINDS.includes(definition.driverKind);
-  const candidates = instance.cliCandidates ?? [];
+  const app = nativeApp(instance.instanceId, instance.driverKind);
+  const candidates = nativeCandidates(instance);
   const selectedProgram = instance.cli && instance.cli !== definition.command ? instance.cli : candidates[0];
   const command = setupCommand(instance);
   const act = async (work: () => Promise<void>) => {
@@ -114,8 +120,8 @@ export function NativeCliSetup({ instance, className, onHost = false }: { instan
     {desktop && <div data-native-runtime={definition.driverKind} data-codex-runtime={definition.driverKind === "codex" || undefined} className="flex min-w-0 flex-col gap-1 border-t-[0.5px] border-(--settings-edge) pt-3">
       <p className="text-[13px] font-medium leading-[18px] text-ink">{t("nativeCli.codexSource")} · {selectedProgram ? sourceLabel(definition.driverKind, selectedProgram) : t("nativeCli.notFound")}</p>
       {selectedProgram && <p className="break-all font-mono text-[12px] leading-4 text-ink-secondary">{selectedProgram}</p>}
-      <p className="text-[12px] leading-4 text-ink-secondary">{t("nativeCli.codexAutoHint")}</p>
-      {(definition.driverKind === "cursorAgent" || definition.driverKind === "claudeAgent") && <p className="text-[12px] leading-4 text-ink-secondary">{t("nativeCli.desktopCacheHint", { name: definition.name })}</p>}
+      <p className="text-[12px] leading-4 text-ink-secondary">{t("nativeCli.sourceAutoHint")}</p>
+      {nativeApp(instance.instanceId)?.source === "desktop" && (definition.driverKind === "cursorAgent" || definition.driverKind === "claudeAgent") && <p className="text-[12px] leading-4 text-ink-secondary">{t("nativeCli.desktopCacheHint", { name: definition.name })}</p>}
     </div>}
     <section aria-labelledby={configId} className="flex min-w-0 flex-col gap-2 border-t-[0.5px] border-(--settings-edge) pt-3">
       <div className="flex min-w-0 items-center justify-between gap-3">
@@ -131,7 +137,7 @@ export function NativeCliSetup({ instance, className, onHost = false }: { instan
       {!detected && instance.nativeConfig?.directoryExists && <p className="text-[12px] leading-4 text-ink-secondary">{t("nativeCli.folderWithoutCli")}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" disabled={busy || onHost || !detected} className="ui-button ui-button-sm" onClick={() => void act(terminal)}>{t("nativeCli.terminal")}</button>
-        <button type="button" disabled={busy} className="ui-button ui-button-sm" aria-expanded={editing} aria-controls={pathId} onClick={() => { setPath(instance.cli ?? "");setEditing(!editing);setError(""); }}>{t("nativeCli.setPath")}</button>
+        <button type="button" disabled={busy} className="ui-button ui-button-sm" aria-expanded={editing} aria-controls={pathId} onClick={() => { setPath(instance.cli ?? "");setEditing(!editing);setError(""); }}>{t(app?.source === "desktop" ? "nativeCli.setProgramPath" : "nativeCli.setPath")}</button>
       </div>
     </section>
     {onHost && <p className="text-[12px] leading-[18px] text-ink-secondary">{t("nativeCli.onHost")}</p>}
@@ -143,7 +149,7 @@ export function NativeCliSetup({ instance, className, onHost = false }: { instan
           {candidates.map((candidate) => <option key={candidate} value={candidate}>{sourceLabel(definition.driverKind, candidate)} · {candidate}</option>)}
         </Select>
       </>}
-      <label className="text-[13px] text-ink" htmlFor={`native-cli-path-${instance.instanceId}`}>{t("nativeCli.pathLabel", { name: definition.name })}</label>
+      <label className="text-[13px] text-ink" htmlFor={`native-cli-path-${instance.instanceId}`}>{t(app?.source === "desktop" ? "nativeCli.programPathLabel" : "nativeCli.pathLabel", { name: app?.source === "desktop" ? app.name : definition.name })}</label>
       <input id={`native-cli-path-${instance.instanceId}`} type="text" value={path} disabled={busy} onChange={(event) => setPath(event.target.value)}
         placeholder={instance.cliDefault || definition.command} spellCheck={false}
         className={cn(SETTINGS_INPUT, "font-mono")} />

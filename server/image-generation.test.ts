@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { IMAGE_DEFAULT_MODELS } from "../shared/image-generation.ts";
-import { generateImage, imageGenerationReady, imageSlots, markupProblem } from "./image-generation.ts";
+import { generateImage, imageGenerationReady, primaryImageSlot, markupProblem } from "./image-generation.ts";
 
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
 const BOTH = {
@@ -17,23 +17,19 @@ function hostOf(call: Parameters<typeof fetch>): string {
   return new URL(String(call[0])).host;
 }
 
-describe("image slots", () => {
-  it("reads an older single-provider config as the base with no backup", () => {
-    expect(imageSlots({ imageGen: { provider: "custom", customModel: "local/image" } })).toEqual({
-      primary: { provider: "custom", model: "local/image" }, fallback: null,
-    });
-    expect(imageSlots({})).toEqual({ primary: { provider: "openai", model: "gpt-image-2" }, fallback: null });
+describe("the selected image service", () => {
+  it("reads older single-provider configs and the default model", () => {
+    expect(primaryImageSlot({ imageGen: { provider: "custom", customModel: "local/image" } })).toEqual({ provider: "custom", model: "local/image" });
+    expect(primaryImageSlot({})).toEqual({ provider: "openai", model: "gpt-image-2" });
   });
 
   it("prefers the saved base over the older provider field and fills each provider's default model", () => {
-    expect(imageSlots({ imageGen: { provider: "custom", primary: { provider: "xai" }, fallback: { provider: "openai", model: "gpt-image-1" } } })).toEqual({
-      primary: { provider: "xai", model: "grok-imagine-image-2.0" },
-      fallback: { provider: "openai", model: "gpt-image-1" },
-    });
+    expect(primaryImageSlot({ imageGen: { provider: "custom", primary: { provider: "xai" } } })).toEqual({ provider: "xai", model: "grok-imagine-image-2.0" });
   });
 
-  it("ignores a backup identical to the base", () => {
-    expect(imageSlots({ imageGen: { primary: { provider: "xai" }, fallback: { provider: "xai" } } }).fallback).toBeNull();
+  it("does not count legacy backup credentials as a ready image service", () => {
+    const cfg = { imageGen: { primary: { provider: "openai" as const }, fallback: { provider: "xai" as const } }, xai: { key: "xai-secret" } };
+    expect(imageGenerationReady(cfg)).toBe(false);
   });
 });
 
@@ -161,49 +157,52 @@ describe("provider requests", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it.each(["gemini", "openrouter"] as const)("treats %s without its key as not set up, so the backup takes over", async (provider) => {
+  it.each(["gemini", "openrouter"] as const)("reports missing %s credentials without trying another provider", async (provider) => {
     const fetchMock = vi.fn<typeof fetch>(async () => imageResponse());
     const cfg = { ...BOTH, imageGen: { ...BOTH.imageGen, primary: { provider } } };
-    await expect(generateImage(cfg, { prompt: "owl" }, { fetchImpl: fetchMock })).resolves.toMatchObject({ provider: "xai", usedFallback: true });
+    await expect(generateImage(cfg, { prompt: "owl" }, { fetchImpl: fetchMock })).rejects.toThrow("key");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 
-describe("generateImage with a backup", () => {
+describe("generateImage with an inert legacy backup", () => {
   it("uses only the base when it succeeds", async () => {
     const fetchMock = vi.fn<typeof fetch>(async () => imageResponse());
     await expect(generateImage(BOTH, { prompt: "owl" }, { fetchImpl: fetchMock })).resolves.toMatchObject({
-      mime: "image/png", provider: "openai", model: "gpt-image-2", usedFallback: false,
+      mime: "image/png", provider: "openai", model: "gpt-image-2",
     });
     expect(fetchMock.mock.calls.map(hostOf)).toEqual(["api.openai.com"]);
   });
 
-  it("moves to the backup when the base has no key, without calling the base", async () => {
+  it("reports the selected service's missing key without making a request", async () => {
     const fetchMock = vi.fn<typeof fetch>(async () => imageResponse());
     const cfg = { ...BOTH, imageGen: { ...BOTH.imageGen, key: "" } };
-    await expect(generateImage(cfg, { prompt: "owl" }, { fetchImpl: fetchMock })).resolves.toMatchObject({ provider: "xai", usedFallback: true });
-    expect(fetchMock.mock.calls.map(hostOf)).toEqual(["api.x.ai"]);
+    await expect(generateImage(cfg, { prompt: "owl" }, { fetchImpl: fetchMock })).rejects.toThrow("Add an OpenAI image API key first");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it.each([401, 402, 403, 429])("moves to the backup when the base answers HTTP %s", async (status) => {
+  it.each([401, 402, 403, 429])("reports HTTP %s without switching services", async (status) => {
     const fetchMock = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(new Response("{}", { status }))
       .mockResolvedValueOnce(imageResponse());
-    await expect(generateImage(BOTH, { prompt: "owl" }, { fetchImpl: fetchMock })).resolves.toMatchObject({ provider: "xai", usedFallback: true });
-    expect(fetchMock.mock.calls.map(hostOf)).toEqual(["api.openai.com", "api.x.ai"]);
+    await expect(generateImage(BOTH, { prompt: "owl" }, { fetchImpl: fetchMock })).rejects.toThrow(`HTTP ${status}`);
+    expect(fetchMock.mock.calls.map(hostOf)).toEqual(["api.openai.com"]);
   });
 
-  it("moves to the backup when the base refuses with a body that breaks mid-stream", async () => {
+  it("reports a refusal even when its body breaks mid-stream", async () => {
     const broken = new ReadableStream<Uint8Array>({ pull: (controller) => controller.error(new Error("socket hang up")) });
     const fetchMock = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(new Response(broken, { status: 429 }))
       .mockResolvedValueOnce(imageResponse());
-    await expect(generateImage(BOTH, { prompt: "owl" }, { fetchImpl: fetchMock })).resolves.toMatchObject({ provider: "xai", usedFallback: true });
+    await expect(generateImage(BOTH, { prompt: "owl" }, { fetchImpl: fetchMock })).rejects.toThrow("HTTP 429");
+    expect(fetchMock).toHaveBeenCalledOnce();
   });
 
-  it("moves to the backup when the base refuses the connection", async () => {
+  it("reports a refused connection without contacting another service", async () => {
     const refused = Object.assign(new TypeError("fetch failed"), { cause: Object.assign(new Error("connect"), { code: "ECONNREFUSED" }) });
     const fetchMock = vi.fn<typeof fetch>().mockRejectedValueOnce(refused).mockResolvedValueOnce(imageResponse());
-    await expect(generateImage(BOTH, { prompt: "owl" }, { fetchImpl: fetchMock })).resolves.toMatchObject({ provider: "xai" });
+    await expect(generateImage(BOTH, { prompt: "owl" }, { fetchImpl: fetchMock })).rejects.toThrow("Could not reach OpenAI");
+    expect(fetchMock).toHaveBeenCalledOnce();
   });
 
   it.each([
@@ -229,18 +228,6 @@ describe("generateImage with a backup", () => {
       .rejects.toThrow("OpenAI image generation failed (HTTP 429, model gpt-image-2)");
   });
 
-  it("uses only the backup when the caller asks for it", async () => {
-    const fetchMock = vi.fn<typeof fetch>(async () => imageResponse());
-    await expect(generateImage(BOTH, { prompt: "owl" }, { slot: "fallback", fetchImpl: fetchMock })).resolves.toMatchObject({ provider: "xai", usedFallback: true });
-    expect(fetchMock.mock.calls.map(hostOf)).toEqual(["api.x.ai"]);
-  });
-
-  it("says so when the caller asks for a backup that is not set", async () => {
-    const fetchMock = vi.fn<typeof fetch>();
-    await expect(generateImage({ imageGen: { key: "k" } }, { prompt: "owl" }, { slot: "fallback", fetchImpl: fetchMock }))
-      .rejects.toMatchObject({ status: 409, message: "No backup image provider is set" });
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
 });
 
 describe("what the person learns when a provider fails", () => {
@@ -257,17 +244,18 @@ describe("what the person learns when a provider fails", () => {
     await expect(generateImage(cfg, { prompt: "owl" }, { fetchImpl: fetchMock })).rejects.toThrow("OpenRouter image generation failed (HTTP 404, model google/not-a-model)");
   });
 
-  it("keeps the base's reason when the backup made the image", async () => {
+  it("keeps the selected service's authentication error", async () => {
     const fetchMock = vi.fn<typeof fetch>(async (input) => new URL(String(input)).host === "api.openai.com" ? new Response("{}", { status: 401 }) : imageResponse());
-    const made = await generateImage(BOTH, { prompt: "owl" }, { fetchImpl: fetchMock });
-    expect(made).toMatchObject({ provider: "xai", usedFallback: true, baseError: "OpenAI image generation failed (HTTP 401, model gpt-image-2)" });
+    await expect(generateImage(BOTH, { prompt: "owl" }, { fetchImpl: fetchMock })).rejects.toThrow("OpenAI image generation failed (HTTP 401, model gpt-image-2)");
+    expect(fetchMock.mock.calls.map(hostOf)).toEqual(["api.openai.com"]);
   });
 
-  it("reports both reasons when the base and the backup fail", async () => {
+  it("reports only the selected service's failure", async () => {
     const fetchMock = vi.fn<typeof fetch>(async (input) => new Response("{}", { status: new URL(String(input)).host === "api.openai.com" ? 402 : 429 }));
     await expect(generateImage(BOTH, { prompt: "owl" }, { fetchImpl: fetchMock })).rejects.toThrow(
-      "xAI image generation failed (HTTP 429, model grok-imagine-image-2.0); the base first failed: OpenAI image generation failed (HTTP 402, model gpt-image-2)",
+      "OpenAI image generation failed (HTTP 402, model gpt-image-2)",
     );
+    expect(fetchMock).toHaveBeenCalledOnce();
   });
 
   it("stops the provider call when the caller cancels, and does not try the backup", async () => {
@@ -284,19 +272,18 @@ describe("what the person learns when a provider fails", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("brings back the last model typed for Custom when the base or the backup goes back to Custom", () => {
-    expect(imageSlots({ imageGen: { customModel: "local/image", primary: { provider: "custom" } } }).primary).toEqual({ provider: "custom", model: "local/image" });
-    expect(imageSlots({ imageGen: { customModel: "local/image", primary: { provider: "openai" }, fallback: { provider: "custom" } } }).fallback).toEqual({ provider: "custom", model: "local/image" });
-    expect(imageSlots({ imageGen: { customModel: "local/image", primary: { provider: "custom", model: "other/image" } } }).primary.model).toBe("other/image");
+  it("brings back the last model typed when Custom is selected", () => {
+    expect(primaryImageSlot({ imageGen: { customModel: "local/image", primary: { provider: "custom" } } })).toEqual({ provider: "custom", model: "local/image" });
+    expect(primaryImageSlot({ imageGen: { customModel: "local/image", primary: { provider: "custom", model: "other/image" } } }).model).toBe("other/image");
   });
 
   it("never uses an API key that was saved as a model, so it is never sent or shown as one", () => {
     const gateway = { customUrl: "http://127.0.0.1:4000/v1", customApiKey: "my-private-gateway-key" };
-    const pasted = imageSlots({ imageGen: { ...gateway, customModel: "my-private-gateway-key", primary: { provider: "custom" } } });
-    expect(pasted.primary).toEqual({ provider: "custom", model: "" });
+    const pasted = primaryImageSlot({ imageGen: { ...gateway, customModel: "my-private-gateway-key", primary: { provider: "custom" } } });
+    expect(pasted).toEqual({ provider: "custom", model: "" });
     expect(imageGenerationReady({ imageGen: { ...gateway, customModel: "my-private-gateway-key", primary: { provider: "custom" } } })).toBe(false);
-    expect(imageSlots({ imageGen: { ...gateway, primary: { provider: "custom", model: "sk-proj-abcdefghijklmnop" } } }).primary.model).toBe("");
-    expect(imageSlots({ openrouter: { key: "or-key" }, imageGen: { primary: { provider: "openrouter", model: "or-key" } } }).primary.model).toBe(IMAGE_DEFAULT_MODELS.openrouter);
+    expect(primaryImageSlot({ imageGen: { ...gateway, primary: { provider: "custom", model: "sk-proj-abcdefghijklmnop" } } }).model).toBe("");
+    expect(primaryImageSlot({ openrouter: { key: "or-key" }, imageGen: { primary: { provider: "openrouter", model: "or-key" } } }).model).toBe(IMAGE_DEFAULT_MODELS.openrouter);
   });
 });
 

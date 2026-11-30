@@ -64,11 +64,11 @@ interface Replacement {
 
 const ON = new Set(["1", "true", "on", "yes"]), OFF = new Set(["0", "false", "off", "no"]);
 
-/** Whether a silent computer is set aside and replaced without the person. On unless OMB_CLOUD_COMPUTER_AUTO_REPLACE is
+/** Whether a silent computer is set aside and replaced without the person. On unless AI_BOT_CLOUD_COMPUTER_AUTO_REPLACE is
  * off ("0", "false", "off" or "no") or config.json has `"features": {"cloudComputerAutoReplace": false}`; the
  * environment wins. Off, a silent computer is still restarted, and otherwise waits for the person's Replace computer. */
 export function cloudComputerAutoReplace(cfg: Pick<AppConfig, "features">, env: NodeJS.ProcessEnv = process.env): boolean {
-  const override = env.OMB_CLOUD_COMPUTER_AUTO_REPLACE?.trim().toLowerCase();
+  const override = env.AI_BOT_CLOUD_COMPUTER_AUTO_REPLACE?.trim().toLowerCase();
   if (override && ON.has(override)) return true;
   if (override && OFF.has(override)) return false;
   return cfg.features?.cloudComputerAutoReplace !== false;
@@ -141,7 +141,7 @@ const KEPT_WHY: Record<Exclude<SetAsideResult, "set-aside" | "deleted" | "deleti
   "stop-refused": `the cloud computer is still not answering after a restart; MausBot asked to set it aside, but the provider would not stop it, so nothing else was changed. ${LATER}`,
   "rename-failed": `the cloud computer is still not answering after a restart; MausBot stopped it to set it aside but could not, so it stays this bot's computer with its files and wakes again on its next use. ${LATER}`,
   "create-failed": `the cloud computer is still not answering after a restart, and MausBot could not make a new one beside it, so the old one stays this bot's computer, stopped and with its files; it wakes again on its next use. ${LATER}`,
-  lost: `the cloud computer is still not answering after a restart; MausBot set it aside, with its files, but could not make a new one or give the old one back, so the person finds it in Settings → Desktops & browser → Desktops. ${LATER}`,
+  lost: `the cloud computer is still not answering after a restart; MausBot set it aside, with its files, but could not make a new one or give the old one back, so the person finds it in Settings → Runtime environments → Desktops. ${LATER}`,
   failed: `the cloud computer is still not answering, and replacing it failed: the old computer's deletion was not confirmed. ${LATER}`,
 };
 
@@ -743,7 +743,7 @@ export function createBoatRecovery(deps: BoatRecoveryDeps) {
       const held = entries.filter((entry) => entry.setAside && !entry.undone && entry.setAside.until > now());
       if (!held.length) return undefined;
       return `The plan's cloud computers are all in use, ${held.length === 1 ? "one of them by an old computer" : "some of them by old computers"} MausBot set aside, with their files, `
-        + `until ${dateOf(Math.min(...held.map((entry) => entry.setAside!.until)))}. The person can delete ${held.length === 1 ? "it" : "them"} in Settings → Desktops & browser → Desktops to free the place. `
+        + `until ${dateOf(Math.min(...held.map((entry) => entry.setAside!.until)))}. The person can delete ${held.length === 1 ? "it" : "them"} in Settings → Runtime environments → Desktops to free the place. `
         + "Do not retry computer work in this turn; tell the person.";
     },
     /** Its computer is dead at the provider, has stopped answering, or is being handled here: what lets the person act

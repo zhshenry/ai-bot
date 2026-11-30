@@ -126,7 +126,7 @@ describe("a team bot is its maker's until they share it", () => {
   });
 
   it("a package and a backup: the bots are the importer's, unless the admin says who sees them", async () => {
-    const manifest = { format: "openmaus.team", version: 2, team: { name: "Desk", members: [{ key: "helper", name: "Desk helper", appearance: { color: "blue" } }] } };
+    const manifest = { format: "aibot.team", version: 2, team: { name: "Desk", members: [{ key: "helper", name: "Desk helper", appearance: { color: "blue" } }] } };
     const imported = await as("ada", "POST", "/api/teams/import?mode=add", manifest);
     expect(imported.status, JSON.stringify(imported.body)).toBe(201);
     const helper = imported.body.bots[0] as Bot;
@@ -240,7 +240,7 @@ describe("a team bot is its maker's until they share it", () => {
       ["POST", "/api/webhooks", { botId: own.id, name: "Hook" }],
       ["PUT", `/api/bots/${own.id}/memory/file`, { path: "MEMORY.md", text: "x" }],
       ["GET", "/api/bot-defaults", undefined],
-      ["POST", "/api/teams/import?mode=add", { format: "openmaus.team", version: 2, team: { name: "Mine", members: [{ key: "a", name: "A" }] } }],
+      ["POST", "/api/teams/import?mode=add", { format: "aibot.team", version: 2, team: { name: "Mine", members: [{ key: "a", name: "A" }] } }],
     ] as const) {
       expect((await as("rui", method, path, body)).status, `${method} ${path}`).toBe(403);
     }

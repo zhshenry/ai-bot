@@ -24,8 +24,8 @@ const RETRY_MS = 5 * 60 * 1000;
 
 const SEEN_PREFIX = "announcement:";
 const SPONSOR_DAY_PREFIX = "announcement-sponsor:";
-const LAUNCH_KEY = "omb.launch.announcement";
-const SPONSOR_DAY_STORAGE = "omb.announcement.sponsor-day";
+const LAUNCH_KEY = "aibot.launch.announcement";
+const SPONSOR_DAY_STORAGE = "aibot.announcement.sponsor-day";
 /** The workspace record keeps this many cards' marks at most, beside the app's own hints (server/config.ts caps them all). */
 const MAX_KEPT_HINTS = 10;
 const HINTS_CAP = 100;

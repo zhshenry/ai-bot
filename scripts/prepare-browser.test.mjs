@@ -8,7 +8,7 @@ import { resolveAgentBrowserReleaseAsset } from "../server/browser-engine-releas
 import { BROWSER_LICENSE_FILES, browserExtractionCommand, bundleInventory, parsePrepareBrowserArgs, releaseBytes, stageBrowserTarget, targetsForPreparation, verifyAssetBytes, verifyBrowserBundle, verifyBundleInventory } from "./prepare-browser.mjs";
 
 const fixtures = [];
-function fixture() { const root = mkdtempSync(join(tmpdir(), "omb-browser-prepare-test-")); fixtures.push(root); return root; }
+function fixture() { const root = mkdtempSync(join(tmpdir(), "aibot-browser-prepare-test-")); fixtures.push(root); return root; }
 afterEach(() => { vi.unstubAllGlobals(); for (const root of fixtures.splice(0)) rmSync(root, { recursive: true, force: true }); });
 
 describe("pinned desktop browser preparation", () => {
@@ -116,7 +116,7 @@ describe("pinned desktop browser preparation", () => {
 
   it("keeps an earlier complete stage untouched when cached inputs are invalid", async () => {
     const root = fixture();
-    const destination = join(root, "dist-native", "browser", "linux-x64");
+    const destination = join(root, ".aibot-scratch/build/native", "browser", "linux-x64");
     mkdirSync(destination, { recursive: true });
     writeFileSync(join(destination, "existing"), "previous complete bundle");
     const cache = join(root, "cache"); mkdirSync(cache);

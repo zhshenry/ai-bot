@@ -176,12 +176,12 @@ export function SettingsGroup({ label, block, actions, footnote, description, ch
       aria-labelledby={label ? labelId : undefined}
       className="flex scroll-mt-4 flex-col gap-2 has-[>[data-settings-rows]:empty]:hidden"
     >
-      {(label || actions) && (
+      {(label || actions || description) && (
         <div className="flex flex-col gap-1 px-4">
-          <div data-settings-group-heading="" className="flex min-h-7 items-center justify-between gap-3">
+          {(label || actions) && <div data-settings-group-heading="" className="flex min-h-7 items-center justify-between gap-3">
             {label && <h3 id={labelId} data-settings-group-label="" className="min-w-0 text-[13px] font-medium leading-[18px] text-ink">{label}</h3>}
             {actions && <div data-settings-actions="" className="ml-auto flex shrink-0 items-center gap-2">{actions}</div>}
-          </div>
+          </div>}
           {description && <p className="text-[13px] leading-[18px] text-ink-secondary">{description}</p>}
         </div>
       )}
@@ -193,8 +193,9 @@ export function SettingsGroup({ label, block, actions, footnote, description, ch
 
 /** One card of rows. `selectWidth` gives every select in the card one width, so their left edges line up. */
 export function SettingsRows({ children, icons = false, selectWidth }: { children: ReactNode; icons?: boolean; selectWidth?: number }) {
+  const nested = useContext(InCard);
   // A Card drawn inside these rows is a titled part of this card (never a card in a card).
-  return <div data-settings-rows="" data-settings-icons={icons ? "" : undefined} className={cn(SIMPLE_CARD, "@container/rows flex flex-col overflow-hidden empty:hidden")}
+  return <div data-settings-rows="" data-settings-icons={icons ? "" : undefined} className={cn(!nested && SIMPLE_CARD, "@container/rows flex min-w-0 flex-col empty:hidden", !nested && "overflow-hidden")}
     style={selectWidth ? { ["--settings-select-width" as string]: `${selectWidth}px` } : undefined}><InCard.Provider value={true}>{children}</InCard.Provider></div>;
 }
 
@@ -240,23 +241,26 @@ export function SettingsLinkRow({ title, subtitle, value, badge, leading, extern
 
 /** A row that opens more rows in its own card: the chevron turns, and what it reveals joins the card under a divider.
  * Use it inside SettingsRows; it replaces every native details triangle. */
-export function SettingsFoldRow({ id, title, subtitle, value, leading, open, onToggle, children }: {
+export function SettingsFoldRow({ id, title, subtitle, description, value, leading, open, onToggle, children }: {
   id: string;
   title: string;
   subtitle?: ReactNode;
+  description?: ReactNode;
   value?: ReactNode;
   leading?: ReactNode;
   open: boolean;
   onToggle: () => void;
   children?: ReactNode;
 }) {
+  const titleId = useId();
   return <>
     <div data-settings-disclosure={id} data-settings-fold="">
-      <button type="button" aria-expanded={open} onClick={onToggle}
+      <button type="button" aria-expanded={open} aria-labelledby={description ? titleId : undefined} aria-describedby={description ? `${titleId}-description` : undefined} onClick={onToggle}
         className={cn("group flex w-full cursor-pointer items-center gap-3 px-4 text-left transition-colors hover:bg-menu-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none", SETTINGS_ROW_SPACING)}>
         {leading !== undefined && <span data-settings-slot="" className={SLOT}>{leading}</span>}
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-[14px] leading-5 text-ink">{title}</span>
+        <span className={cn("flex min-w-0 flex-1 gap-0.5", description ? "flex-wrap items-baseline gap-x-3" : "flex-col")}>
+          <span id={description ? titleId : undefined} className={cn("text-[14px] leading-5 text-ink", description && "shrink-0")}>{title}</span>
+          {description && <span id={`${titleId}-description`} className="min-w-0 flex-1 basis-48 text-[13px] leading-[18px] text-pretty text-ink-secondary">{description}</span>}
           {subtitle && <span className="text-[13px] leading-[18px] text-pretty text-ink-secondary">{subtitle}</span>}
         </span>
         <span className="ml-3 flex shrink-0 items-center gap-1.5 text-[13px] leading-5 text-ink-secondary">
@@ -271,10 +275,11 @@ export function SettingsFoldRow({ id, title, subtitle, value, leading, open, onT
 }
 
 /** A fold row alone in its own card (no section title): what it opens joins that same card. */
-export function SettingsDisclosureRow({ id, title, subtitle, trailing, block, open, onToggle, children }: {
+export function SettingsDisclosureRow({ id, title, subtitle, description, trailing, block, open, onToggle, children }: {
   id: string;
   title: string;
   subtitle?: ReactNode;
+  description?: ReactNode;
   trailing?: ReactNode;
   block?: string;
   open: boolean;
@@ -284,7 +289,7 @@ export function SettingsDisclosureRow({ id, title, subtitle, trailing, block, op
   return (
     <section data-settings-block={block} className="flex scroll-mt-4 flex-col">
       <SettingsRows>
-        <SettingsFoldRow id={id} title={title} subtitle={subtitle} value={trailing} open={open} onToggle={onToggle}>{children}</SettingsFoldRow>
+        <SettingsFoldRow id={id} title={title} subtitle={subtitle} description={description} value={trailing} open={open} onToggle={onToggle}>{children}</SettingsFoldRow>
       </SettingsRows>
     </section>
   );

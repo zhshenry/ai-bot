@@ -1,4 +1,4 @@
-import { Coffee, UtensilsCrossed, type LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 import type { LocaleKey } from "@/locales";
 import { HOSTED_MCP_ENDPOINTS, hostedMcpEndpoint } from "../../shared/hosted-mcp";
@@ -31,7 +31,7 @@ export const HOSTED_MCP_APPS: readonly HostedApp[] = [
     label: "麦当劳 McDonald's",
     url: HOSTED_MCP_ENDPOINTS.mcd,
     key: { url: "https://open.mcd.cn/mcp" },
-    icon: { glyph: UtensilsCrossed },
+    icon: { image: "/app-logos/mcdonalds.png" },
     description: "mcd.description",
     notice: "mcd.notice",
     keywords: "麦当劳 麦乐送 麦麦省 mcd mcdonalds mcdonald's food delivery pickup coupons points 外卖 自取 优惠券 积分",
@@ -41,7 +41,7 @@ export const HOSTED_MCP_APPS: readonly HostedApp[] = [
     label: "瑞幸咖啡 luckin coffee",
     url: HOSTED_MCP_ENDPOINTS.luckin,
     key: { url: "https://open.lkcoffee.com/mcp" },
-    icon: { glyph: Coffee },
+    icon: { image: "/app-logos/luckin.ico" },
     description: "luckin.description",
     notice: "luckin.notice",
     keywords: "瑞幸 咖啡 luckin coffee latte pickup order 拿铁 自取 取餐码",

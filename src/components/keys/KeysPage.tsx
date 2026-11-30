@@ -3,7 +3,6 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { AudioLines, Blocks, ChevronRight, KeyRound, Monitor, Search, Server, Sparkles } from "lucide-react";
 import { type ConfigStatus } from "@/state/store";
 import { cn } from "@/lib/cn";
-import { scrollParent, scrollWithin } from "@/lib/scroll-within";
 import { t } from "@/lib/i18n";
 import { LiveProviderSettings } from "../LiveProviderSettings";
 import { VoiceEveryReplySetting } from "../VoiceEveryReplySetting";
@@ -11,14 +10,13 @@ import { VoiceEveryReplySetting } from "../VoiceEveryReplySetting";
 import { LmStudioServer } from "../OpenAiCompatServers";
 import { OllamaServer } from "../OllamaServer";
 import { KEY_CATALOG, KEY_SECTIONS, keyHidden, keyMatches, savedState, type KeyEntry, type KeyId, type KeySectionId } from "./key-catalog";
-import { finishKeyFocus, useKeyFocus, type KeyFocusRequest } from "./key-focus";
+import { finishKeyFocus, focusKeyRow, useKeyFocus } from "./key-focus";
 import { AnthropicEveryClaudeBot, OpenCodeProviderKeys } from "./KeyPanels";
 import { VpsConnection } from "./VpsServersPanel";
 import { KEY_CONTENT, KEY_ROW, KeyRow, MaskedKey, RowHeading, type KeyStatus } from "./KeyRow";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 
 const CARD = "rounded-xl bg-card in-data-[settings-look=simple]:rounded-[12px] in-data-[settings-look=simple]:border-[0.5px] in-data-[settings-look=simple]:border-(--settings-edge) in-data-[settings-look=simple]:bg-menu";
-const HIGHLIGHT_MS = 1600;
 const SECTION_ICONS = { ai: Sparkles, servers: Server, voice: AudioLines, computers: Monitor, apps: Blocks, helpers: KeyRound };
 
 const PANELS: Partial<Record<KeyId, (visible: boolean) => ReactNode>> = {
@@ -113,18 +111,6 @@ function KeySection({ id, rows, open, onToggle }: { id: KeySectionId; rows: KeyE
   );
 }
 
-function landOn(page: HTMLElement | null, request: KeyFocusRequest, section: KeySectionId): boolean {
-  const row = request.row ? page?.querySelector<HTMLElement>(`[data-key-row="${request.row}"]`) : page?.querySelector<HTMLElement>(`[data-keys-section="${section}"]`);
-  if (!row || row.closest("[hidden]")) return false;
-  const scroller = scrollParent(row);
-  if (scroller) scrollWithin(scroller, row, request.row ? "center" : "start", 16);
-  if (!request.row) return true;
-  row.querySelector<HTMLElement>("[data-key-input], [data-key-replace], [data-key-own], [data-key-open], input, button")?.focus({ preventScroll: true });
-  row.setAttribute("data-key-highlight", "");
-  window.setTimeout(() => row.removeAttribute("data-key-highlight"), HIGHLIGHT_MS);
-  return true;
-}
-
 /** `bare`: inside AI's Other services, every section is a fold row in one card; `exclude`: sections listed elsewhere
  * (AI providers are AI's own Providers list), unless a search or a link asks for a key in one. */
 export function KeysPage({ bare = false, exclude = [], only }: { bare?: boolean; exclude?: KeySectionId[]; only?: readonly KeySectionId[] }) {
@@ -150,7 +136,7 @@ export function KeysPage({ bare = false, exclude = [], only }: { bare?: boolean;
     let frame = 0;
     let tries = 0;
     const attempt = () => {
-      if (landOn(pageRef.current, focus, section) || ++tries > 60) finishKeyFocus(focus);
+      if (focusKeyRow(pageRef.current, focus, section) || ++tries > 60) finishKeyFocus(focus);
       else frame = window.requestAnimationFrame(attempt);
     };
     frame = window.requestAnimationFrame(attempt);

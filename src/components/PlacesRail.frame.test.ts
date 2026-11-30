@@ -4,10 +4,10 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { RailState } from "../../electron/cloud-rail.mjs";
 
-const fixture = vi.hoisted(() => ({ windowChrome: "win-caption" as "win-caption" | "win-caption", windowFrame: undefined as boolean | undefined }));
+const fixture = vi.hoisted(() => ({ windowChrome: "win-caption" as "win-caption" | "win-caption" }));
 vi.mock("./DesktopCapabilities", async (importOriginal) => ({
   ...await importOriginal<typeof import("./DesktopCapabilities")>(),
-  useDesktopCapabilities: () => ({ capabilities: { windowChrome: fixture.windowChrome, windowFrame: fixture.windowFrame }, ready: true }),
+  useDesktopCapabilities: () => ({ capabilities: { windowChrome: fixture.windowChrome }, ready: true }),
 }));
 
 import { setLocale } from "@/lib/i18n";
@@ -22,7 +22,6 @@ const rail: RailState = { places: [{ id: "home", name: "My Cloud", color: null, 
 beforeEach(() => {
   setLocale("en");
   fixture.windowChrome = "win-caption";
-  fixture.windowFrame = undefined;
   Object.assign(window, { ogb: {
     workspaces: { places: async () => rail, onChanged: () => () => {} },
     rail: { expand: async () => {}, onSkin: () => () => {}, onFramed: (callback: (framed: boolean) => void) => { tell = callback; return () => {}; } },

@@ -25,9 +25,9 @@ test("Chinese variants use Simplified Chinese and removed languages fall back to
 test("device pairing errors use the chosen language instead of showing the key", () => {
   const key = "devicesPage.pairing.pendingLine";
   const text = createNativeText({ saved: "en" });
-  assert.match(text.t(key), /Device pairing is in development/);
+  assert.equal(text.t(key), "Device pairing and remote client connections are not supported.");
   text.set("zh");
-  assert.match(text.t(key), /设备配对功能正在开发中/);
+  assert.equal(text.t(key), "不再提供设备配对和远程客户端连接。");
 });
 
 test("a code from a page is never a path: only a pack listed in the folder is read, never the hashes or a parent", (t) => {

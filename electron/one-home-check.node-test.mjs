@@ -4,7 +4,7 @@ import test from "node:test";
 import { createMoveLease } from "./move-lease.mjs";
 import { CHECK_RESUME_MS, createOneHome, FROZEN_RETRY_MS, QUEUE_POLL_MS, QUIET_MS } from "./one-home.mjs";
 
-const CLOUD = "https://omb-t-1.fly.dev";
+const CLOUD = "https://aibot-t-1.fly.dev";
 const reply = (status, body = {}) => ({ ok: status < 400, status, body });
 const timeout = () => new DOMException("The operation was aborted due to timeout", "TimeoutError");
 
@@ -32,6 +32,7 @@ function computer({ clock, checks = [], lease = null, name = "PC", id = "compute
   const timers = [];
   const c = {
     passes: [], server: { frozen: false, freezes: 0, unfreezes: 0 }, checking: null, timers,
+    get journal() { return structuredClone(journal); },
     set journal(value) { journal = structuredClone(value); },
     async tick() { for (const timer of timers.splice(0)) timer.work(); await c.home.kick(); },
   };

@@ -9,7 +9,7 @@ import { SharedComputers, sharedComputerRegistration } from "./shared-computers.
 
 const dirs: string[] = [];
 afterEach(() => { vi.useRealTimers(); for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
-const file = () => { const dir = mkdtempSync(join(tmpdir(), "omb-lent-")); dirs.push(dir); return join(dir, "lent-computers.json"); };
+const file = () => { const dir = mkdtempSync(join(tmpdir(), "aibot-lent-")); dirs.push(dir); return join(dir, "lent-computers.json"); };
 const secret = "a".repeat(64);
 const lend = (extra: Record<string, unknown> = {}) => ({ id: randomUUID(), name: "ASH-PC", environmentId: randomUUID(),
   folders: [{ id: randomUUID(), name: "Plans", write: false }], terminal: false, computer: true, ...extra });
@@ -66,7 +66,7 @@ describe("what a server remembers about computers lent to it", () => {
     // One of two away: the bot is told about it, without the sentence meant for a person with nothing online.
     const other = { ...record, id: randomUUID(), name: "ASH-MBP", platform: "win32" as const };
     expect(awayNotice([record, other], new Set([other.id]))).toEqual({ offline: [{ name: "ASH-PC", device: "PC", lastOnline: "2026-10-07 14:02 UTC", lent: true }] });
-    for (const sentence of [awayNotice([record], new Set()).say!, awayNotice([{ ...record, stoppedAt: at }], new Set()).say!]) expect(sentence).not.toMatch(/this Mac|OMB Cloud|AI Bot Cloud/u);
+    for (const sentence of [awayNotice([record], new Set()).say!, awayNotice([{ ...record, stoppedAt: at }], new Set()).say!]) expect(sentence).not.toMatch(/this Mac|AI Bot Cloud|AI Bot Cloud/u);
   });
 });
 
@@ -187,7 +187,7 @@ describe("the shared-computer registry with that memory", () => {
     live = false;
     expect(broker.away("cloud-home").say).toMatch(/^Their PC ASH-PC is shared with the Cloud but offline \(last online \d{4}-\d\d-\d\d \d\d:\d\d UTC\)/u);
     const offline = expect(broker.request({ computer_id: pc.id, action: "computer_tools" }, "cloud-home", () => true))
-      .rejects.toThrow("ASH-PC is offline: OpenMausBot on that PC is closed, or the PC is asleep or off. Ask them to open it; it reconnects by itself.");
+      .rejects.toThrow("ASH-PC is offline: AI Bot on that PC is closed, or the PC is asleep or off. Ask them to open it; it reconnects by itself.");
     await vi.advanceTimersByTimeAsync(15_250);
     await offline;
     // A restarted server has no registrations, and still knows.

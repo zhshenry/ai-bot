@@ -259,7 +259,7 @@ describe("who can see it, by the message box", () => {
     expect(fixture.dispatch).toHaveBeenCalledWith({ type: "switchTask", botId: "scout", threadId: "ada-own" });
     expect(checked(), "the switch does not move for it").toBe("me");
     expect(savedTeamSide()).toBe("me");
-    expect(stored.get("omb.team-side.team-acme.ada@acme.test")).not.toBe("team");
+    expect(stored.get("aibot.team-side.team-acme.ada@acme.test")).not.toBe("team");
     expect(label()?.textContent, "and until their chat is on screen the label says what is").toBe("Shared · everyone in Acme can see");
   });
 
@@ -271,7 +271,7 @@ describe("who can see it, by the message box", () => {
     expect(fixture.dispatch).toHaveBeenCalledWith({ type: "switchTask", botId: "scout", threadId: "ada-own" });
     expect(checked()).toBe("me");
     expect(savedTeamSide(), "nobody chose Team").toBe("me");
-    expect(stored.get("omb.team-side.team-acme.ada@acme.test")).not.toBe("team");
+    expect(stored.get("aibot.team-side.team-acme.ada@acme.test")).not.toBe("team");
   });
 
   it("does not take the shared chat the app opened as it started, before it knew this is a team, for the person's choice", () => {
@@ -283,7 +283,7 @@ describe("who can see it, by the message box", () => {
     expect(fixture.dispatch).toHaveBeenCalledWith({ type: "switchTask", botId: "scout", threadId: "ada-own" });
     expect(checked()).toBe("me");
     expect(savedTeamSide(), "nobody chose Team").toBe("me");
-    expect(stored.get("omb.team-side.team-acme.ada@acme.test")).not.toBe("team");
+    expect(stored.get("aibot.team-side.team-acme.ada@acme.test")).not.toBe("team");
   });
 
   it("after a reload with Team chosen, goes to the bot's shared chat and keeps Team", () => {

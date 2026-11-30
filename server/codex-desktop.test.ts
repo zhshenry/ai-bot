@@ -7,6 +7,7 @@ import { codexDesktopExecutables, orderCodexCandidates, resetCodexDesktopCache, 
 import { findCliCandidates, resolveCliSpawn, whichWin } from "./env-path.ts";
 
 const query = vi.hoisted(() => vi.fn());
+vi.hoisted(() => vi.resetModules());
 vi.mock("node:child_process", async (original) => ({ ...await original<typeof import("node:child_process")>(), execFileSync: query }));
 let root: string;
 const executable = (file: string) => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, "fixture-codex"); return file; };

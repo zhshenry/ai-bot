@@ -79,7 +79,7 @@ function startWindowsSpeech(sink, endpointMs) {
   let sessionDir;
   let script;
   try {
-    sessionDir = mkdtempSync(path.join(app.getPath("temp"), "openmausbot-speech-"));
+    sessionDir = mkdtempSync(path.join(app.getPath("temp"), "aibot-speech-"));
     script = path.join(sessionDir, "speech-helper.ps1");
     writeFileSync(script, readFileSync(WINDOWS_HELPER));
   } catch {

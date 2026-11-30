@@ -20,6 +20,7 @@ it("marks the main room and its open fork read", () => {
     { threadId: "main", unread: true }, { threadId: "fork", unread: true }, { threadId: "hidden", unread: true },
   ] } as Partial<Group> & { id: string };
   const state = { selectedId: "room", activeView: "chat", groups: [{ id: "room", threadId: "main" }],
+    config: { features: { roomFeed: true } },
     forkPanel: { kind: "group", ownerId: "room", threadId: "fork" } } as unknown as AppState;
   const read: string[] = [];
   markVisibleGroupThreadsRead(state, group, true, (_path, threadId) => read.push(threadId));

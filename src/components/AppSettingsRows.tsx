@@ -81,15 +81,6 @@ export function UpdatesRow({ title = t("settings.updates.title") }: { title?: st
   );
 }
 
-export function ReplayWelcomeTourRow() {
-  const team = useStoreSelector(state => Boolean(state.config?.team));
-  const dispatch = useStoreDispatch();
-  if (team) return null;
-  return <SettingRow title={t("settings.welcome.replay")} subtitle={t("settings.welcome.subtitleShort")}>
-    <button type="button" onClick={() => dispatch({ type: "toggleWelcome", open: true })} className="ui-button">{t("settings.welcome.replayShort")}</button>
-  </SettingRow>;
-}
-
 export function LanguageRow({ simple = false }: { simple?: boolean }) {
   const state = useStoreSelector((s) => ({ config: s.config }), sameFields);
   const current = effectiveLanguage(useLanguageChoice(), state.config?.language);

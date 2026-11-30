@@ -1,0 +1,101 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+ ✓ server/app-settings/places.test.ts > places > name a place by its path, with when only Advanced mode or one kind of place shows it 1ms
+ ✓ server/app-settings/places.test.ts > places > find a place by the person's words 1ms
+ ✓ server/app-settings/places.test.ts > places > list every place after how Settings opens 1ms
+ ✓ server/app-settings/places.test.ts > menu paths in our own text > tell a stale path from a real one 1ms
+ ✓ server/app-settings/places.test.ts > menu paths in our own text > name only places Settings has, so a bot never sends the person to a menu that does not exist 585ms
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+ ✓ src/components/settings/SettingsNav.dom.test.ts > shows the eight canonical pages once in the same order 27ms
+ ✓ src/components/settings/SettingsNav.dom.test.ts > uses the same accessible navigation rows for every page 7ms
+ ✓ src/components/settings/SettingsNav.dom.test.ts > opens the same page for every entry and marks only the active page 8ms
+ ✓ src/components/settings/SettingsNav.dom.test.ts > moves keyboard focus in the displayed order 6ms
+ ✓ src/components/settings/SettingsNav.dom.test.ts > keeps the order, active page and navigation actions on the narrow list 6ms
+ ✓ src/components/settings/SettingsNav.dom.test.ts > preserves conditional pages and permissions for {} 6ms
+ ✓ src/components/settings/SettingsNav.dom.test.ts > preserves conditional pages and permissions for {"desktop":false,"here":false,"cloud":true,"team":true,"admin":false} 3ms
+ ✓ src/components/settings/SettingsNav.dom.test.ts > preserves conditional pages and permissions for {"desktop":false,"here":false,"cloud":false,"admin":true,"installations":true} 4ms
+ ✓ src/components/settings/SettingsNav.dom.test.ts > preserves conditional pages and permissions for {"client":true} 2ms
+ ✓ src/components/settings/SettingsNav.dom.test.ts > preserves conditional pages and permissions for {"storage":true,"plan":true} 4ms
+ ✓ src/components/settings/SettingsNav.dom.test.ts > clears search without closing settings and has no interface mode switch 6ms
+ ✓ src/components/settings/SettingsNav.dom.test.ts > keeps page names stable when the workspace has a long name 4ms
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+ ✓ src/components/settings/SettingsWindow.test.ts > consolidated Settings window > renders eight uniform navigation rows 21ms
+ ✓ src/components/settings/SettingsWindow.test.ts > consolidated Settings window > redirects old device links to runtime status with no pairing controls 10ms
+ ✓ src/components/settings/SettingsWindow.test.ts > consolidated Settings window > keeps personal and device settings in General 7ms
+ ✓ src/components/settings/SettingsWindow.test.ts > consolidated Settings window > moves help and application updates into About 5ms
+ ✓ src/components/settings/SettingsWindow.test.ts > consolidated Settings window > separates routine backup from collapsed one-time migration 6ms
+ ✓ src/components/settings/SettingsWindow.test.ts > consolidated Settings window > removes obsolete global Bot defaults while preserving runtime limits 6ms
+ ✓ src/components/settings/SettingsWindow.test.ts > consolidated Settings window > falls back safely for billing links and respects team permissions 16ms
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+ ✓ src/components/settings/pages/AppPages.lend.dom.test.ts > omits the redundant device jump in advanced=false 27ms
+ ✓ src/components/settings/pages/AppPages.lend.dom.test.ts > omits the redundant device jump in advanced=true 4ms
+ ✓ src/components/settings/pages/AppPages.lend.dom.test.ts > omits the device jump on another place's app page too 4ms
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+ ✓ src/lib/local-computer.test.ts > local computer UI eligibility > requires the selected instance to advertise approval-capable local MCP 1ms
+ ✓ src/lib/local-computer.test.ts > local computer UI eligibility > never offers This computer on another server's page, whatever the platform 0ms
+ ✓ src/lib/local-computer.test.ts > local computer UI eligibility > keeps This computer selectable on Windows before the driver is live 0ms
+ ✓ src/lib/local-computer.test.ts > local computer UI eligibility > states that Linux Auto never selects this computer 0ms
+ ✓ src/lib/local-computer.test.ts > local computer UI eligibility > explains the Wayland seat-safety block and names the supported session 0ms
+ ✓ src/lib/local-computer.test.ts > local computer UI eligibility > doesn't send Fedora and other non-Ubuntu Wayland desktops to Ubuntu on Xorg 0ms
+ ✓ src/lib/local-computer.test.ts > local computer UI eligibility > preserves the ready local fallback on supported non-Linux hosts 0ms
+ ✓ src/lib/local-computer.test.ts > local computer UI eligibility > reports an inherited team Boat without choosing a private Boat or local fallback 0ms
+ ✓ src/lib/local-computer.test.ts > local computer UI eligibility > never creates a missing Boat merely because an Auto panel opened 0ms
+ ✓ src/lib/local-computer.test.ts > local computer UI eligibility > shows existing Auto Boats without provisioning or waking them 0ms
+ ✓ src/lib/local-computer.test.ts > local computer UI eligibility > never creates or wakes a Boat because Cloud computer was chosen or the panel opened 0ms
+ ✓ src/lib/local-computer.test.ts > local computer UI eligibility > watches instead of provisioning while a turn owns the box 0ms
+ ✓ src/lib/local-computer.test.ts > local computer UI eligibility > while it watches, spins only for a cloud computer that is really starting 1ms
+ ✓ src/lib/local-computer.test.ts > local computer UI eligibility > never gives any engine a passive Auto creation exception 0ms
+ ✓ src/lib/local-computer.test.ts > local computer UI eligibility > falls back locally when the selected engine cannot use an existing Boat 0ms
+ ✓ src/lib/local-computer.test.ts > local computer UI eligibility > refuses cloud preview polling when a stale ready phase belongs to Auto or another destination 0ms
+ ✓ src/lib/local-computer.test.ts > local computer UI eligibility > rejects stale persisted selections in both cloud-backend switch directions 0ms
+ ✓ src/lib/local-computer.test.ts > what the person reads about using this computer > says what to do in plain words, never the parts underneath 0ms
+ ✓ src/lib/local-computer.test.ts > what the person reads about using this computer > keeps the same plain words in the questions and the place lines the app shows 4ms
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+ ✓ src/components/settings/settings-index.test.ts > consolidated settings destinations > offers eight canonical pages in the agreed order 1ms
+ ✓ src/components/settings/settings-index.test.ts > consolidated settings destinations > routes every legacy section to an actual page without reviving billing or pairing 1ms
+ ✓ src/components/settings/settings-index.test.ts > consolidated settings destinations > handles stale or unknown persisted requests safely 0ms
+ ✓ src/components/settings/settings-index.test.ts > consolidated settings destinations > does not expose admin controls to team members 0ms
+ ✓ src/components/settings/settings-index.test.ts > consolidated settings destinations > contains no retired destinations in search 3ms
+ ✓ src/components/settings/settings-index.test.ts > consolidated settings destinations > finds api key in ai 1ms
+ ✓ src/components/settings/settings-index.test.ts > consolidated settings destinations > finds 模型 in ai 0ms
+ ✓ src/components/settings/settings-index.test.ts > consolidated settings destinations > finds language in app 0ms
+ ✓ src/components/settings/settings-index.test.ts > consolidated settings destinations > finds notifications in app 0ms
+ ✓ src/components/settings/settings-index.test.ts > consolidated settings destinations > finds backup in data 0ms
+ ✓ src/components/settings/settings-index.test.ts > consolidated settings destinations > finds restore in data 0ms
+ ✓ src/components/settings/settings-index.test.ts > consolidated settings destinations > finds docker in desktops 0ms
+ ✓ src/components/settings/settings-index.test.ts > consolidated settings destinations > finds socks5 in desktops 0ms
+ ✓ src/components/settings/settings-index.test.ts > consolidated settings destinations > finds rules in bots 0ms
+ ✓ src/components/settings/settings-index.test.ts > consolidated settings destinations > finds feedback in about 0ms
+ ✓ src/components/settings/settings-index.test.ts > consolidated settings destinations > finds diagnostics in about 0ms
+ ✓ src/components/settings/settings-index.test.ts > consolidated settings destinations > finds version in about 0ms
+ ✓ src/components/settings/settings-index.test.ts > consolidated settings destinations > finds 关于 in about 0ms
+ ✓ src/components/settings/settings-index.test.ts > consolidated settings destinations > finds 更新 in about 0ms
+ ✓ src/components/settings/settings-index.test.ts > consolidated settings destinations > keeps CLI connection management separate from model connections 0ms
+ ✓ src/components/settings/settings-index.test.ts > consolidated settings destinations > locates browser maintenance inside its actual disclosure 0ms
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+ ✓ src/components/settings/settings-places.test.ts > the places bots cite > are written out as Settings' own index reads in English (node --experimental-strip-types scripts/gen-settings-places.ts) 3ms
+ ✓ src/components/settings/settings-places.test.ts > the places bots cite > hold every page and every row search can open, each once 1ms
+ ✓ src/components/settings/settings-places.test.ts > the places bots cite > names the actual consolidated locations 0ms
+
+ Test Files  7 passed (7)
+      Tests  70 passed (70)
+   Start at  20:56:47
+   Duration  10.16s (transform 4.42s, setup 2.82s, import 4.02s, tests 815ms, environment 1.14s)
+
+JSON report written to C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/settings-about-tab-20261129/tests.json

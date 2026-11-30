@@ -435,7 +435,7 @@ for (const expected of [
 
 // The DEB and RPM install the same tree under /opt; check what each extracted.
 function verifySystemPackage(extracted, label, packageType) {
-  const appRoot = path.join(extracted, "opt", "OpenMausBot");
+  const appRoot = path.join(extracted, "opt", "AI Bot");
   requireDirectoryMode(appRoot, 0o755);
   const packageResources = path.join(appRoot, "resources");
   // Routes the in-app updater to the package-manager hand-off.
@@ -471,7 +471,7 @@ function verifySystemPackage(extracted, label, packageType) {
   requireFile(scalableIcon);
   const desktop = readFileSync(desktopFile, "utf8");
   for (const expected of [
-    "Name=OpenMausBot",
+    "Name=AI Bot",
     "Exec=\"/opt/AI Bot/ai-bot\" %U",
     "Icon=ai-bot",
     "StartupWMClass=com.aibot.app",
@@ -482,7 +482,7 @@ function verifySystemPackage(extracted, label, packageType) {
   execFileSync("desktop-file-validate", [desktopFile], { stdio: "inherit" });
 }
 
-const extracted = mkdtempSync(path.join(tmpdir(), "omb-deb-verify-"));
+const extracted = mkdtempSync(path.join(tmpdir(), "aibot-deb-verify-"));
 try {
   execFileSync("dpkg-deb", ["--extract", deb, extracted]);
   verifySystemPackage(extracted, "DEB", "deb");
@@ -518,7 +518,7 @@ for (const [scriptlet, line] of [
   }
 }
 
-const rpmExtracted = mkdtempSync(path.join(tmpdir(), "omb-rpm-verify-"));
+const rpmExtracted = mkdtempSync(path.join(tmpdir(), "aibot-rpm-verify-"));
 try {
   const archive = path.join(rpmExtracted, "payload.cpio");
   const archiveFd = openSync(archive, "w");
@@ -538,7 +538,7 @@ try {
   rmSync(rpmExtracted, { recursive: true, force: true });
 }
 
-const appImageExtracted = mkdtempSync(path.join(tmpdir(), "omb-appimage-verify-"));
+const appImageExtracted = mkdtempSync(path.join(tmpdir(), "aibot-appimage-verify-"));
 try {
   const offset = execFileSync(appImage, ["--appimage-offset"], {
     encoding: "utf8",

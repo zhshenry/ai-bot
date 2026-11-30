@@ -14,11 +14,25 @@ afterEach(() => {
 });
 
 describe("window preferences", () => {
+  it("ignores retired common webpage requests and does not report saved URLs", async () => {
+    const raw = JSON.stringify([{ id: "old", name: "Baidu", url: "https://www.baidu.com/" }]);
+    values.set("aibot-web-panels", raw);
+    applyWindowPref(JSON.parse('{"kind":"window-pref","id":"appearance.pinnedPages","value":[]}'));
+    expect(values.get("aibot-web-panels")).toBe(raw);
+    expect(await windowPrefValues()).not.toHaveProperty("appearance.pinnedPages");
+  });
+  it("ignores retired frame requests even if an older bridge is present", async () => {
+    const set = vi.fn();
+    vi.stubGlobal("window", { ogb: { windowFrame: { state: async () => ({ on: true }), set } } });
+    applyWindowPref(JSON.parse('{"kind":"window-pref","id":"appearance.windowFrame","value":false}'));
+    expect(set).not.toHaveBeenCalled();
+    expect(await windowPrefValues()).not.toHaveProperty("appearance.windowFrame");
+  });
   it("applies a frame with the preference's setter and ignores a value the schema refuses", async () => {
     applyWindowPref({ kind: "window-pref", id: "general.sendKey", value: "mod-enter" });
-    expect(values.get("omb-send-key")).toBe("mod-enter");
+    expect(values.get("aibot-send-key")).toBe("mod-enter");
     applyWindowPref({ kind: "window-pref", id: "general.sendKey", value: "space" });
-    expect(values.get("omb-send-key")).toBe("mod-enter");
+    expect(values.get("aibot-send-key")).toBe("mod-enter");
     applyWindowPref({ kind: "window-pref", id: "general.notificationSounds", value: false });
     applyWindowPref({ kind: "window-pref", id: "appearance.userBubbles", value: true });
     expect(await windowPrefValues()).toMatchObject({ "general.sendKey": "mod-enter", "general.notificationSounds": false, "appearance.userBubbles": true });

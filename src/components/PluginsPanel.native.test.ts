@@ -65,7 +65,9 @@ it("opens native and direct MCP apps without requesting the Composio catalog, in
   expect(host.textContent).not.toMatch(/Composio|Gmail|Slack|Notion|Google Calendar|GitHub/);
   expect(host.textContent).not.toContain(t("connectors.setupNeeded"));
   expect(host.querySelectorAll("[data-apps-category]")).toHaveLength(0);
-  expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(7);
+  expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(11);
+  expect(host.querySelectorAll('[data-native-app-group="cli"] [data-native-cli]')).toHaveLength(7);
+  expect(host.querySelectorAll('[data-native-app-group="desktop"] [data-native-cli]')).toHaveLength(4);
   expect(host.querySelector('[data-apps-section="apps-local-ai-title"] [data-app-tile="cli-grok"]')).not.toBeNull();
   expect(host.querySelector("#apps-local-ai-title")?.textContent).toBe(t("piAgent.cliApps"));
 });
@@ -121,7 +123,7 @@ it("filters only local AI applications and keeps search inside that category", a
   expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "togglePlugins", open: true, surface: "local-ai" });
   fixture.state = { ...fixture.state, pluginsSurface: "local-ai" };await draw();
   expect(host.querySelector('[data-apps-filter="local-ai"]')!.getAttribute("aria-pressed")).toBe("true");
-  expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(7);
+  expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(11);
   expect(host.querySelectorAll("[data-hosted-app]")).toHaveLength(0);
   expect(nativeShown("email")).toBe(false);expect(host.querySelector("[data-mcp-servers]")).toBeNull();
   await search("Grok");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(1);
@@ -164,6 +166,6 @@ it("finds desktop-capable applications without duplicating their cards", async (
   for (const kind of ["codex", "claudeAgent", "cursorAgent", "deepseekAgent"]) expect(host.querySelectorAll(`[data-native-cli="${kind}"]`)).toHaveLength(1);
   fixture.state = { ...fixture.state, pluginsSurface: "local-ai" }; await draw();
   expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(4);
-  await search("Claude Code");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(1);
+  await search("Claude Code");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(2);
   expect(host.querySelector('[data-native-cli="claudeAgent"]')).not.toBeNull();
 });

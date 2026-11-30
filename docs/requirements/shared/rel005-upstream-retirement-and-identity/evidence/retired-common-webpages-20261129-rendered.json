@@ -1,0 +1,54 @@
+{
+  "scope": "Isolated Electron, disposable home/profile and scripted Pi; no real websites, models or browser accounts",
+  "checks": [
+    {
+      "label": "Chinese light: six saved URL records do not restore shortcuts or load webpages",
+      "bar": false,
+      "externalFrames": 0,
+      "stored": "[{\"id\":\"panel-1\",\"name\":\"旧网址 0\",\"url\":\"https://retired-0.example/\"},{\"id\":\"panel-2\",\"name\":\"旧网址 1\",\"url\":\"https://retired-1.example/\"},{\"id\":\"panel-3\",\"name\":\"旧网址 2\",\"url\":\"https://retired-2.example/\"},{\"id\":\"panel-4\",\"name\":\"旧网址 3\",\"url\":\"https://retired-3.example/\"},{\"id\":\"panel-5\",\"name\":\"旧网址 4\",\"url\":\"https://retired-4.example/\"},{\"id\":\"panel-6\",\"name\":\"旧网址 5\",\"url\":\"https://retired-5.example/\"}]",
+      "width": 1280,
+      "documentWidth": 1280
+    },
+    {
+      "label": "Appearance has no common webpage settings",
+      "pinned": false,
+      "text": "样式主题Daylight浏览主题材质仅适用于「我的主题」。纯色普通玻璃强玻璃用机器人的颜色显示我的消息聊天工具调用在聊天中显示机器人运行的每个工具。错误总会显示。聊天宽度消息气泡在这台设备上最多能有多宽。标准宽全宽界面字体在这台设备上替换主题字体。主题默认系统字体InterPoppins衬线体群组显示群组动态将群组聊天的对话列成一个动态，打开的对话显示在旁边"
+    },
+    {
+      "label": "Settings search cannot restore the common webpage configuration"
+    },
+    {
+      "label": "A generated chat page can still be created, pinned and opened even with six retired URL records"
+    },
+    {
+      "label": "Unpinning the generated page returns to chat and retains the original URL records",
+      "bar": false,
+      "externalFrames": 0,
+      "stored": "[{\"id\":\"panel-1\",\"name\":\"旧网址 0\",\"url\":\"https://retired-0.example/\"},{\"id\":\"panel-2\",\"name\":\"旧网址 1\",\"url\":\"https://retired-1.example/\"},{\"id\":\"panel-3\",\"name\":\"旧网址 2\",\"url\":\"https://retired-2.example/\"},{\"id\":\"panel-4\",\"name\":\"旧网址 3\",\"url\":\"https://retired-3.example/\"},{\"id\":\"panel-5\",\"name\":\"旧网址 4\",\"url\":\"https://retired-4.example/\"},{\"id\":\"panel-6\",\"name\":\"旧网址 5\",\"url\":\"https://retired-5.example/\"}]",
+      "width": 1280,
+      "documentWidth": 1280
+    },
+    {
+      "label": "English dark reload does not restore retired webpages",
+      "bar": false,
+      "externalFrames": 0,
+      "stored": "[{\"id\":\"panel-1\",\"name\":\"旧网址 0\",\"url\":\"https://retired-0.example/\"},{\"id\":\"panel-2\",\"name\":\"旧网址 1\",\"url\":\"https://retired-1.example/\"},{\"id\":\"panel-3\",\"name\":\"旧网址 2\",\"url\":\"https://retired-2.example/\"},{\"id\":\"panel-4\",\"name\":\"旧网址 3\",\"url\":\"https://retired-3.example/\"},{\"id\":\"panel-5\",\"name\":\"旧网址 4\",\"url\":\"https://retired-4.example/\"},{\"id\":\"panel-6\",\"name\":\"旧网址 5\",\"url\":\"https://retired-5.example/\"}]",
+      "width": 1280,
+      "documentWidth": 1280
+    },
+    {
+      "label": "English narrow Appearance also has no common webpage configuration",
+      "pinned": false,
+      "text": "LookThemeMidnightBrowse themesMaterialAvailable only for My themes.SolidFrosted glassClear glassUse the bot's color for my messagesChatTool callsShow each tool a bot runs in the chat. Errors always show.Chat widthHow wide message bubbles can grow on this device.StandardWideFull widthInterface fontOverrides the theme's font on this device.Skin defaultSystemInterPoppinsSerifGroup displayRoom feedShow a room's threads as one feed, with the open thread beside it"
+    },
+    {
+      "label": "English dark narrow reload does not restore retired webpages",
+      "bar": false,
+      "externalFrames": 0,
+      "stored": "[{\"id\":\"panel-1\",\"name\":\"旧网址 0\",\"url\":\"https://retired-0.example/\"},{\"id\":\"panel-2\",\"name\":\"旧网址 1\",\"url\":\"https://retired-1.example/\"},{\"id\":\"panel-3\",\"name\":\"旧网址 2\",\"url\":\"https://retired-2.example/\"},{\"id\":\"panel-4\",\"name\":\"旧网址 3\",\"url\":\"https://retired-3.example/\"},{\"id\":\"panel-5\",\"name\":\"旧网址 4\",\"url\":\"https://retired-4.example/\"},{\"id\":\"panel-6\",\"name\":\"旧网址 5\",\"url\":\"https://retired-5.example/\"}]",
+      "width": 600,
+      "documentWidth": 600
+    }
+  ],
+  "status": "passed"
+}

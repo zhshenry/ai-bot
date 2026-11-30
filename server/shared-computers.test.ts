@@ -29,7 +29,7 @@ describe("shared computer authority and lifecycle", () => {
     expect(broker.list("p_lender").map(entry => entry.id)).toEqual([computer.id]);
   });
   it("a computer whose person changed is no longer lent to its former person", () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-lent-rekey-"));
+    const dir = mkdtempSync(join(tmpdir(), "aibot-lent-rekey-"));
     const lent = new LentComputers(join(dir, "lent.json"));
     const broker = new SharedComputers(id => id === "owner", lent);
     const computer = registration(); broker.register(computer, alice, secret);
@@ -55,7 +55,7 @@ describe("shared computer authority and lifecycle", () => {
     expect(JSON.stringify(broker.list(alice.person))).not.toContain(secret);
   });
   it("chromeLender names the newest computer that lends Chrome, and whether it is online", () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-chrome-"));
+    const dir = mkdtempSync(join(tmpdir(), "aibot-chrome-"));
     let live = true;
     const broker = new SharedComputers(() => live, new LentComputers(join(dir, "lent.json")));
     const a = { ...registration(), name: "A", platform: "win32" as const, chrome: true };
@@ -292,7 +292,7 @@ describe("a dropped channel recovers by itself", () => {
     broker.complete(computer.id, alice.session, secret, job!.id, "back");
     await expect(waiting).resolves.toBe("back");
     await vi.advanceTimersByTimeAsync(45_000);
-    const offline = expect(broker.request({ computer_id: computer.id, action: "computer_tools" }, alice.person, () => true)).rejects.toThrow(/^Desktop is lent but has been offline for 1 min: OpenMausBot on it is closed/);
+    const offline = expect(broker.request({ computer_id: computer.id, action: "computer_tools" }, alice.person, () => true)).rejects.toThrow(/^Desktop is lent but has been offline for 1 min: AI Bot on it is closed/);
     await vi.advanceTimersByTimeAsync(15_000);
     await offline;
   });
@@ -311,7 +311,7 @@ describe("owner partition (audit H1, H2)", () => {
   });
   it("a desktop that pairs again is used while its old sign-in is still live", async () => {
     vi.useFakeTimers({ now: Date.now() });
-    const dir = mkdtempSync(join(tmpdir(), "omb-repaired-"));
+    const dir = mkdtempSync(join(tmpdir(), "aibot-repaired-"));
     const broker = new SharedComputers(id => id === "old" || id === "new", new LentComputers(join(dir, "lent.json")));
     const computer = registration({ computer: true });
     broker.register(computer, { session: "old", person: alice.person }, secret);
@@ -452,7 +452,7 @@ describe("server-side scope check (audit M1)", () => {
     expect(sharedComputerScopeRefusal({ ...lent, terminal: true }, { action: "run_command" })).toBeNull();
   });
   it("says where the person lends apps and screen, in the refusal and in the list a bot reads", () => {
-    const steps = "OpenMausBot on that Mac lends them by itself once macOS allows it Accessibility and Screen Recording: tell the person in one sentence to allow both for OpenMausBot in System Settings → Privacy & Security on that Mac, and to update OpenMausBot there if it is an older version.";
+    const steps = "AI Bot on that Mac lends them by itself once macOS allows it Accessibility and Screen Recording: tell the person in one sentence to allow both for AI Bot in System Settings → Privacy & Security on that Mac, and to update AI Bot there if it is an older version.";
     expect(sharedComputerScopeRefusal({ ...lent, platform: "win32" }, { action: "computer_call" })).toBe(`Apps and screen are not lent to this server. ${steps}`);
     expect(sharedComputerScopeRefusal({ ...lent, platform: "win32" }, { action: "computer_call" })).toContain("AI Bot on that PC lends them by itself once its computer control works");
     expect(sharedComputerScopeRefusal(lent, { action: "computer_call" })).not.toMatch(/Settings|use-my-computer/u);
@@ -550,7 +550,7 @@ describe("MCP servers a lent computer runs for this server", () => {
   });
 
   it("finds the computer an MCP server runs on by its installs, online or as last known, and never another person's", () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-lent-mcp-"));
+    const dir = mkdtempSync(join(tmpdir(), "aibot-lent-mcp-"));
     let live = true;
     const broker = new SharedComputers(() => live, new LentComputers(join(dir, "lent.json")));
     const computer = lender(); broker.register(computer, alice, secret);
@@ -610,7 +610,7 @@ describe("MCP servers a lent computer runs for this server", () => {
 describe("the computer the person types on", () => {
   it("is the online computer lent by the session that sent the line, put first; no other session or person sees it", async () => {
     vi.useFakeTimers({ now: Date.now() });
-    const dir = mkdtempSync(join(tmpdir(), "omb-typing-on-"));
+    const dir = mkdtempSync(join(tmpdir(), "aibot-typing-on-"));
     const broker = new SharedComputers(() => true, new LentComputers(join(dir, "lent.json")));
     const pc = { ...registration(), name: "WIN-1", platform: "win32" as const };
     const laptop = { ...registration(), name: "UBUNTU-1", platform: "linux" as const };
@@ -630,7 +630,7 @@ describe("the computer the person types on", () => {
 
   it("is listed live when another computer with the same name holds the one record kept for that name", async () => {
     vi.useFakeTimers({ now: Date.now() });
-    const dir = mkdtempSync(join(tmpdir(), "omb-typing-same-name-"));
+    const dir = mkdtempSync(join(tmpdir(), "aibot-typing-same-name-"));
     const broker = new SharedComputers(() => true, new LentComputers(join(dir, "lent.json")));
     const first = { ...registration(), name: "PC", platform: "win32" as const };
     const second = { ...registration(), name: "PC", platform: "win32" as const };

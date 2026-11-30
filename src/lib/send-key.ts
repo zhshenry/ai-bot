@@ -4,7 +4,7 @@ import { SEND_KEYS } from "../../shared/app-settings";
 import { activeLocale } from "./i18n";
 import { windowPrefChanged } from "./window-pref-changes";
 
-export const SEND_KEY_KEY = "omb-send-key";
+export const SEND_KEY_KEY = "aibot-send-key";
 
 export { SEND_KEYS };
 export type SendKey = (typeof SEND_KEYS)[number];

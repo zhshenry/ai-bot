@@ -22,7 +22,7 @@ const instances: ProviderInstance[] = [];
 const FAKE_ACP = join(dirname(fileURLToPath(import.meta.url)), "..", "testing", "fake-acp-cli.ts");
 
 function folder(): string {
-  const directory = mkdtempSync(join(tmpdir(), "omb-antigravity-native-"));
+  const directory = mkdtempSync(join(tmpdir(), "aibot-antigravity-native-"));
   scratch.push(directory);
   return directory;
 }

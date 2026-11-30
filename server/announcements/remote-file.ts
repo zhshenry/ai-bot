@@ -10,7 +10,7 @@ import { dirname } from "node:path";
 import { writeFileAtomic } from "../atomic.ts";
 
 /** "1" stops the download and everything these files show on this server's pages, the bundled copies included. */
-export const ANNOUNCEMENTS_DISABLE_ENV = "OMB_DISABLE_ANNOUNCEMENTS";
+export const ANNOUNCEMENTS_DISABLE_ENV = "AI_BOT_DISABLE_ANNOUNCEMENTS";
 export const REMOTE_FILE_TTL_MS = 60 * 60 * 1000;
 /** Back off failed fetches, so an offline computer does not try on every page load. */
 export const REMOTE_FILE_RETRY_MS = 5 * 60 * 1000;

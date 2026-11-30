@@ -1,0 +1,35 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ❯ server/native-images.test.ts (28 tests | 1 failed) 193ms
+     × removes both new credentials from engine child environments 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/native-images.test.ts > native image credential persistence > removes both new credentials from engine child environments
+AssertionError: expected { …(2) } to deeply equal { PUBLIC: 'keep' }
+
+- Expected
++ Received
+
+  {
+    "PUBLIC": "keep",
++   "aibot_bailian_image_key": "bailian",
+  }
+
+ ❯ server/native-images.test.ts:172:51
+    170|   it("removes both new credentials from engine child environments", ()…
+    171|     const env = { AI_BOT_SEEDREAM_IMAGE_KEY: "seedream", aibot_bailian…
+    172|     stripWorkspaceCredentialEnv(env); expect(env).toEqual({ PUBLIC: "k…
+       |                                                   ^
+    173|   });
+    174| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 9 passed (10)
+      Tests  1 failed | 431 passed | 2 skipped (434)
+   Start at  01:14:56
+   Duration  17.19s (transform 4.23s, setup 7.21s, import 3.28s, tests 3.63s, environment 698ms)
+

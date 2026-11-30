@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { api, type ConfigStatus } from "@/state/store";
 import { t } from "@/lib/i18n";
-import type { LocaleKey } from "@/locales";
-import { BAILIAN_IMAGE_URL, SEEDREAM_IMAGE_URL, IMAGE_COMPLEXITIES, IMAGE_DEFAULT_MODELS, IMAGE_MAX_PER_TURN_DEFAULT, IMAGE_MODEL_CHOICES, supportsImageComplexity, type ImageProvider, type ImageProviderTest } from "../../shared/image-generation";
+import { BAILIAN_IMAGE_URL, SEEDREAM_IMAGE_URL, IMAGE_DEFAULT_MODELS, IMAGE_MAX_PER_TURN_DEFAULT, IMAGE_MODEL_CHOICES, type ImageProvider, type ImageProviderTest } from "../../shared/image-generation";
 import { ConnectionCard, type ConnectionDraft, type ServiceProvider } from "./ai-services/ConnectionCard";
 import { Select } from "./Select";
 import { SettingRow, SettingsGroup, SettingsRows } from "./SettingsPrimitives";
@@ -22,14 +21,13 @@ const PROVIDERS: readonly ServiceProvider[] = [
 const FOCUS_PROVIDERS = { imageOpenai: "openai", imageGemini: "gemini", imageCustom: "custom", imageSeedream: "seedream", imageBailian: "bailian", imageSiliconflow: "siliconflow" } as const;
 const FOCUS_KEYS = ["imageOpenai", "imageGemini", "imageCustom", "imageSeedream", "imageBailian", "imageSiliconflow"] as const;
 
-export function ImageGenerationSettings() {
+export function ImageGenerationSettings({ showHeading = true, showDescription = true }: { showHeading?: boolean; showDescription?: boolean }) {
   const config = useStoreSelector((state) => state.config), dispatch = useStoreDispatch();
   const [catalog, setCatalog] = useState<{ source: "openrouter" | "builtin"; models: { id: string; name: string }[] } | null>(null);
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
   const status = config?.imageGen;
   const primary = status?.primary ?? { provider: status?.provider ?? "openai", model: status?.model ?? IMAGE_DEFAULT_MODELS.openai, configured: status?.configured === true };
-  const fallback = status?.fallback;
-  const usesOpenRouter = primary.provider === "openrouter" || fallback?.provider === "openrouter";
+  const usesOpenRouter = primary.provider === "openrouter";
   useEffect(() => {
     if (!usesOpenRouter) return;
     let active = true;
@@ -52,24 +50,21 @@ export function ImageGenerationSettings() {
   };
   const keyFor = (provider: ImageProvider) => provider === "siliconflow" ? status?.siliconflowConfigured === true : provider === "openai" ? status?.openaiConfigured === true : provider === "gemini" ? status?.geminiConfigured === true
     : provider === "xai" ? status?.xaiConfigured === true : provider === "openrouter" ? status?.openrouterConfigured === true : provider === "seedream" ? status?.seedreamConfigured === true : provider === "bailian" ? status?.bailianConfigured === true : provider === "custom" && status?.customKeyConfigured === true;
-  const saveSlot = async (slot: "primary" | "fallback", draft: ConnectionDraft) => {
-    if (slot === "fallback" && draft.provider === "none") return save({ imageGen: { fallback: null } });
+  const saveConnection = async (draft: ConnectionDraft) => {
     const provider = draft.provider as ImageProvider;
-    const imageGen = { [slot]: { provider, model: draft.model }, ...(slot === "primary" && fallback?.provider === provider ? { fallback: null } : {}), ...(provider === "custom" ? { customUrl: draft.url, customModel: draft.model } : {}),
+    const imageGen = { primary: { provider, model: draft.model }, ...(provider === "custom" ? { customUrl: draft.url, customModel: draft.model } : {}),
       ...(draft.key && provider === "siliconflow" ? { siliconflowKey: draft.key } : {}), ...(draft.key && provider === "openai" ? { key: draft.key } : {}), ...(draft.key && provider === "gemini" ? { geminiKey: draft.key } : {}),
       ...(provider === "seedream" ? { seedreamUrl: draft.url, ...(draft.key ? { seedreamKey: draft.key } : {}) } : {}),
       ...(provider === "bailian" ? { bailianUrl: draft.url, ...(draft.key ? { bailianKey: draft.key } : {}) } : {}),
       ...(provider === "custom" && (draft.key || draft.url !== status?.customUrl) ? { customApiKey: draft.key } : {}) };
     await save({ imageGen, ...(draft.key && provider === "xai" ? { xai: { key: draft.key } } : {}), ...(draft.key && provider === "openrouter" ? { openrouter: { key: draft.key } } : {}) });
   };
-  const card = (slot: "primary" | "fallback") => {
-    const saved = slot === "primary" ? primary : fallback ?? { provider: "none" as const, model: "", configured: false };
-    const preset = providers.find((entry) => entry.provider === saved.provider)!;
-    const focusKeys = FOCUS_KEYS.filter((key) => slot === "primary" ? FOCUS_PROVIDERS[key] !== fallback?.provider : FOCUS_PROVIDERS[key] === fallback?.provider);
-    return <ConnectionCard id={`images-${slot}`} title={t(slot === "primary" ? "imageGen.primary.label" : "imageGen.fallback.label")}
+  const saved = primary;
+  const preset = providers.find((entry) => entry.provider === saved.provider)!;
+  const card = <ConnectionCard id="images-primary" title={t("imageGen.primary.label")}
       connection={{ provider: saved.provider, url: saved.provider === "custom" ? status?.customUrl ?? "" : preset.url, model: saved.model }}
-      providers={slot === "fallback" ? providers.filter((entry) => entry.provider !== primary.provider || entry.provider === "none") : providers}
-      hasKey={keyFor(saved.provider)} configured={saved.configured} onSave={(draft) => saveSlot(slot, draft)}
+      providers={providers}
+      hasKey={keyFor(saved.provider)} configured={saved.configured} onSave={saveConnection}
       onRemove={saved.provider === "none" ? undefined : () => save(saved.provider === "xai" || saved.provider === "openrouter" ? { [saved.provider]: { key: "" } } : { imageGen: { [saved.provider === "siliconflow" ? "siliconflowKey" : saved.provider === "openai" ? "key" : saved.provider === "gemini" ? "geminiKey" : saved.provider === "seedream" ? "seedreamKey" : saved.provider === "bailian" ? "bailianKey" : "customApiKey"]: "" } })}
       onTest={saved.provider === "none" ? undefined : async () => {
         const result = await api<ImageProviderTest>("/api/images/test", { method: "POST", body: JSON.stringify({ provider: saved.provider }) });
@@ -77,22 +72,15 @@ export function ImageGenerationSettings() {
         if (result.freeTier) throw new Error(t("imageGen.test.noCredit"));
         if (result.check === "configuration") return t("imageGen.test.configurationOnly");
         return t(saved.provider === "openrouter" ? "imageGen.test.okOpenrouter" : "imageGen.test.ok");
-      }} focusKeys={focusKeys} focusProviders={FOCUS_PROVIDERS} />;
-  };
-  return <SettingsGroup label={t("settings.ai.images")} description={t("imageGen.introShort")} block="images">
-    <div className="flex min-w-0 flex-col gap-3">{card("primary")}{card("fallback")}
-      <SettingsRows><SettingRow title={t("imageGen.maxPerTurn.label")} subtitle={t("imageGen.maxPerTurn.help")}>
+      }} focusKeys={FOCUS_KEYS} focusProviders={FOCUS_PROVIDERS} />;
+  return <SettingsGroup label={showHeading ? t("settings.ai.images") : undefined} description={showDescription ? t("imageGen.introShort") : undefined} block="images">
+    <SettingsRows>{card}
+      <SettingRow title={t("imageGen.maxPerTurn.label")} subtitle={t("imageGen.maxPerTurn.help")}>
         <Select aria-label={t("imageGen.maxPerTurn.label")} disabled={busy} value={String(status?.maxPerTurn ?? IMAGE_MAX_PER_TURN_DEFAULT)} onChange={(event) => void saveOption({ maxPerTurn: Number(event.target.value) })}>
           {Array.from({ length: 10 }, (_, index) => index + 1).map((count) => <option key={count} value={count}>{count}</option>)}
         </Select>
       </SettingRow>
-      {[primary, fallback].some((slot) => slot && supportsImageComplexity(slot)) && <SettingRow title={t("imageGen.complexity.label")} subtitle={t("imageGen.complexity.help")}>
-        <Select aria-label={t("imageGen.complexity.label")} disabled={busy} value={status?.complexity ?? "high"} onChange={(event) => void saveOption({ complexity: event.target.value })}>
-          {IMAGE_COMPLEXITIES.map((level) => <option key={level} value={level}>{t(`imageGen.complexity.${level}` as LocaleKey)}</option>)}
-        </Select>
-      </SettingRow>}
       {error && <p role="alert" className="px-4 pb-3 text-[13px] text-danger">{error}</p>}
-      </SettingsRows>
-    </div>
+    </SettingsRows>
   </SettingsGroup>;
 }

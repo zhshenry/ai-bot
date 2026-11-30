@@ -18,7 +18,7 @@ import { botAppScope } from "@/lib/bot-app-access";
 import { AppGrantPrompt, botsForApps, useAppGrants } from "./AppGrantPrompt";
 import { AppsSection } from "./AppsSection";
 import { NativeCliAppCard } from "./NativeCliAppCard";
-import { DESKTOP_NATIVE_KINDS, NATIVE_CLIS } from "../../shared/native-cli";
+import { NATIVE_APPS } from "../../shared/native-cli";
 import type { ConnectorSetup } from "@/lib/app-catalog-cache";
 export { ServiceIcon, type ToolkitCard } from "./ServiceIcon";
 export { preloadConnectedApps, type ConnectorInventory } from "@/lib/connected-apps";
@@ -98,9 +98,9 @@ export function PluginsPanel() {
   const shown = (words: string, connected: boolean | null) => (!search || words.toLowerCase().includes(search))
     && (listing === "all" || listing === "connected" && connected !== false);
   const showEmail = filter !== "local-ai" && shown(`email mail imap smtp mailbox ${t("email.title")} ${t("email.description")}`, emailConnected);
-  const cliApps = NATIVE_CLIS.map((definition) => ({ definition,
+  const cliApps = NATIVE_APPS.map((definition) => ({ definition,
     instance: instances.find((instance) => instance.instanceId === definition.instanceId && instance.driverKind === definition.driverKind),
-    words: `${definition.name} ${definition.command} cli ${definition.instanceId === "claude" ? "Claude Code" : ""} ${DESKTOP_NATIVE_KINDS.includes(definition.driverKind) ? `desktop ${t("nativeCli.desktopSource", { name: definition.name })}` : ""} ${t("piAgent.cliApps")}`,
+    words: `${definition.name} ${definition.command} ${t(definition.source === "cli" ? "nativeCli.cliGroup" : "nativeCli.desktopGroup")} ${t("piAgent.cliApps")}`,
   }));
   const shownClis = cliApps.filter(({ words, instance }) => filter === "local-ai"
     ? !search || words.toLowerCase().includes(search)
@@ -198,13 +198,22 @@ export function PluginsPanel() {
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-7 sm:px-7">
           <SavedKeysReset notice />
           {filter !== "mcp" && <div data-apps-grid className="@container flex flex-col gap-7 pt-1">
-            {(shownClis.length > 0 || filter === "local-ai") && <AppsSection id="apps-local-ai-title" title={t("piAgent.cliApps")}
-              after={shownClis.length === 0 && <div className="flex min-h-40 flex-col items-center justify-center text-center" role="status">
+            {(shownClis.length > 0 || filter === "local-ai") && <section data-apps-section="apps-local-ai-title" aria-labelledby="apps-local-ai-title" className="flex min-w-0 flex-col gap-5">
+              <h2 id="apps-local-ai-title" className="px-2 text-[14px] font-semibold text-ink">{t("piAgent.cliApps")}</h2>
+              {(["cli", "desktop"] as const).map((source) => {
+                const apps = shownClis.filter(({ definition }) => definition.source === source);
+                return apps.length > 0 && <div key={source} data-native-app-group={source}>
+                  <AppsSection id={`apps-native-${source}-title`} title={t(source === "cli" ? "nativeCli.cliGroup" : "nativeCli.desktopGroup")}
+                    description={source === "desktop" ? t("nativeCli.desktopGroupHint") : undefined}>
+                    {apps.map(({ definition, instance }) => <NativeCliAppCard key={definition.instanceId} definition={definition} instance={instance} onHost={window.ogb?.remoteClient?.active === true} />)}
+                  </AppsSection>
+                </div>;
+              })}
+              {shownClis.length === 0 && <div className="flex min-h-40 flex-col items-center justify-center text-center" role="status">
                 <div className="text-[14px] font-medium text-ink">{t("connectors.noAppsFound")}</div>
                 <div className="mt-1 text-[13px] text-ink-secondary">{t("connectors.tryDifferentSearch")}</div>
-              </div>}>
-              {shownClis.map(({ definition, instance }) => <NativeCliAppCard key={definition.instanceId} definition={definition} instance={instance} onHost={window.ogb?.remoteClient?.active === true} />)}
-            </AppsSection>}
+              </div>}
+            </section>}
             <div className={filter === "local-ai" || (!hasOtherCards && shownClis.length > 0) ? "hidden" : "contents"}>
             <AppsSection id="apps-grid-title" title={search ? t("connectors.section.results") : filter === "connected" ? t("connectors.section.yours") : t("connectors.section.available")}
               after={!hasCards && <div className="flex min-h-40 flex-col items-center justify-center text-center" role="status">

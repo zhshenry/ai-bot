@@ -1564,7 +1564,7 @@ describe("RuntimeCoordinator: modes and openers", () => {
 });
 
 describe("RuntimeCoordinator: every turn a root (beginTurn, endTurn, answerRoot, parkedDirect)", () => {
-  const CONNECTED = "OpenMausBot connection update: the user securely connected GitHub. Continue the task.";
+  const CONNECTED = "AI Bot connection update: the user securely connected GitHub. Continue the task.";
   const bridge: RoomAddress = { botId: "bridge", threadId: "bridge-chat" };
   const begin = (w: World, id = "gen-1", over: Partial<BeginTurnRequest> = {}) =>
     w.coordinator.beginTurn({ id, address: chief, brief: "Ship the CSV export", level: "auto", origin: userOrigin, ...over });
@@ -1889,7 +1889,7 @@ describe("RuntimeCoordinator: every turn a root (beginTurn, endTurn, answerRoot,
 });
 
 describe("RuntimeCoordinator: outward restart policy, answerNode, continuation on the view", () => {
-  const CONNECTED = "OpenMausBot connection update: the user securely connected GitHub. Continue the task.";
+  const CONNECTED = "AI Bot connection update: the user securely connected GitHub. Continue the task.";
   const beginRoot = (w: World, id: string, address: RoomAddress = chief) =>
     w.coordinator.beginTurn({ id, address, brief: "Ship the CSV export", level: "auto", origin: userOrigin });
 
@@ -1978,7 +1978,7 @@ describe("RuntimeCoordinator: outward restart policy, answerNode, continuation o
     expect("cards" in run.node).toBe(false);
     expect(run.composed.turn).toBe("answered");
     expect(run.text.startsWith(`[From @chief (bot) · assignment ${node.id} for Milind · on their behalf at your level]`)).toBe(true);
-    expect(run.text.endsWith('The person answered: "OpenMausBot connection update: the user securely connected GitHub. Continue the task.".')).toBe(true);
+    expect(run.text.endsWith('The person answered: "AI Bot connection update: the user securely connected GitHub. Continue the task.".')).toBe(true);
     expect(run.text).not.toContain("Your question was");
     await flush();
     expect(w.coordinator.node(node.id)).toMatchObject({ status: "completed", result: "builder done", executions: 2, reported: true });

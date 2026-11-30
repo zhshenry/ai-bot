@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
-import { launchVerificationServer, verificationServerArgs, verificationServerEnvironment, type VerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer, verificationServerArgs, verificationServerEnvironment, type VerificationServer } from "../scripts/control-ai-bot.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 import { readRegistry, writeRegistry } from "./testing/registry.ts";
 
@@ -154,7 +154,7 @@ it("a Full-access bot adds an AI engine at once with a saved key it never sees, 
   const [listed, refused] = results(await finished("ENGINE-REMOVE"));
   expect(JSON.parse(listed.text).value).toContain(`${engineId}: Gateway at https://gw.example.test/v1`);
   expect(listed.text).not.toContain(routerKey);
-  expect(refused).toMatchObject({ isError: true, text: "Removing an AI engine is changed only by the person, in Settings → AI → Providers. Tell them where in one line; do not try another way." });
+  expect(refused).toMatchObject({ isError: true, text: "Removing an AI engine is changed only by the person, in Settings → AI → Model connections. Tell them where in one line; do not try another way." });
   expect(engines()).toHaveLength(1);
 
   const card = (await settingCards(bot.threadId)).find((one) => one.card.appSettingRequest.settingId === "engines");
@@ -217,7 +217,7 @@ it("a Full-access bot's own approval mode changes at once on every thread, and U
 it("a bot gives itself and the person a picture from a file in its workspace, refuses a fake picture and a file outside, and Undo takes each back", async () => {
   const PNG = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), Buffer.from("a picture")]);
   const workspace = join(dataDir, "workspaces", bot.id);
-  const elsewhere = mkdtempSync(join(tmpdir(), "omb-picture-outside-"));
+  const elsewhere = mkdtempSync(join(tmpdir(), "aibot-picture-outside-"));
   try {
     mkdirSync(workspace, { recursive: true });
     writeFileSync(join(workspace, "face.png"), PNG);

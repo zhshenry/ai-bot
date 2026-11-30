@@ -41,7 +41,7 @@ Full-to-Ask transitions, cancellation and a missing executable.
 To qualify the actual installed CLI without a paid provider or real account:
 
 ```sh
-OMB_CLINE_NATIVE_PATH=/path/to/cline pnpm exec vitest run scripts/testing/cline-native.e2e.test.ts
+AI_BOT_CLINE_NATIVE_PATH=/path/to/cline pnpm exec vitest run scripts/testing/cline-native.e2e.test.ts
 ```
 
 This creates a disposable Cline home, configures a loopback API provider,
@@ -59,7 +59,7 @@ and its turn settles through the normal harness. That workflow uses fake
 provider CLIs; only the optional native recipe above executes Cline itself.
 
 ```sh
-OMB_UI_E2E=1 pnpm exec vitest run scripts/testing/cline-ui.e2e.test.ts
+AI_BOT_UI_E2E=1 pnpm exec vitest run scripts/testing/cline-ui.e2e.test.ts
 ```
 
 This recipe mounts the real chat renderer against a disposable server and fake

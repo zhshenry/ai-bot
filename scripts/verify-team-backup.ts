@@ -1,18 +1,18 @@
 // One owned fake-engine fixture. This command accepts no live server URL.
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
-import { launchVerificationServer, runControlOmb } from "./control-omb.ts";
+import { launchVerificationServer, runControlAiBot } from "./control-ai-bot.ts";
 import { request } from "./mcp-server.ts";
 import { parseTeamBackup } from "../shared/team-backup.ts";
 import { inChargeOfEvery } from "../server/peer-roster.ts";
 import { createTeamManifest } from "../server/team-manifest.ts";
 
 export async function verifyTeamBackup(report: (event: unknown) => void = () => {}) {
-  const fixture = await launchVerificationServer();
+  const fixture = await launchVerificationServer(process.env, undefined, undefined, undefined, undefined, undefined, ["pi"]);
   report({ fixture: fixture.info });
   const url = fixture.info.url;
   const command = async (...args: string[]) => {
-    const result = await runControlOmb([...args, "--url", url]);
+    const result = await runControlAiBot([...args, "--url", url]);
     report({ command: [...args, "--url", url], result });
     return result;
   };
@@ -52,7 +52,7 @@ export async function verifyTeamBackup(report: (event: unknown) => void = () => 
     for (const existing of before.groups) assert.deepEqual(after.groups.find((candidate: { id: string }) => candidate.id === existing.id), existing);
     assert.deepEqual(await command("messages", "--bot", bot.id, "--limit", "10"), transcript);
     const old = before.bots.find((candidate: { id: string }) => candidate.id === bot.id);
-    assert.ok(old.messages.some((message: { role: string; kind: string; text?: string }) => message.role === "bot" && message.kind === "text" && message.text?.includes("hello from fake claude")));
+    assert.ok(old.messages.some((message: { role: string; kind: string; text?: string }) => message.role === "bot" && message.kind === "text" && message.text?.includes("Fixture task completed.")));
     for (const message of old.messages.filter((message: { kind: string }) => message.kind === "text")) {
       assert.ok(added.messages.some((copy: { text: string; id: string }) => copy.text === message.text && copy.id !== message.id));
     }
@@ -95,7 +95,7 @@ export async function verifyTeamBackup(report: (event: unknown) => void = () => 
     }
     await command("send", "--bot", fromManifest.bots[0].id, "--text", "Confirm the imported template is ready. Reply once.");
     assert.equal((await command("wait", "--bot", fromManifest.bots[0].id, "--timeout", "30") as { status: string }).status, "settled");
-    assert.ok(JSON.stringify(await command("messages", "--bot", fromManifest.bots[0].id, "--limit", "10")).includes("hello from fake claude"));
+    assert.ok(JSON.stringify(await command("messages", "--bot", fromManifest.bots[0].id, "--limit", "10")).includes("Fixture task completed."));
     // The copied history is usable for a fresh turn without resuming the
     // original provider session or altering the original bot's transcript.
     await command("send", "--bot", added.id, "--text", "Continue the imported conversation. Reply once.");

@@ -1,4 +1,4 @@
-// What a Team Cloud tells one signed-in person about joining it (openmaus-cloud docs/team-cloud.md "Getting an invited
+// What a Team Cloud tells one signed-in person about joining it (aibot-cloud docs/team-cloud.md "Getting an invited
 // person in"): their own welcome record inside the onboarding record, and their team page on MausBot Cloud, where they open
 // the team in a browser again. Told to a signed-in session only, never before sign-in.
 import { personalHints } from "../../shared/cloud-hints.ts";

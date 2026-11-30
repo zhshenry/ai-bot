@@ -30,9 +30,25 @@ function setup(stall = false) {
 }
 
 describe("CLI application delegation", () => {
+  it("delegates to the selected source and rechecks each connection independently", async () => {
+    const { apps, configs, fake } = setup();
+    const cli = "C:/Tools/claude.cmd", desktop = "C:/Roaming/Claude/claude-code/2.1.197/claude.exe";
+    configs.claude.config = { cli };
+    configs["claude-desktop"] = { driver: "claudeAgent", cliConnected: true, config: { cli: desktop } };
+    const create = vi.spyOn(fake.driver, "create");
+    expect(apps.list().map((app) => app.id)).toEqual(["claude", "claude-desktop"]);
+    await apps.run("claude", "CLI task", parent, new AbortController().signal, async () => ({ behavior: "allow" }));
+    await apps.run("claude-desktop", "Desktop task", parent, new AbortController().signal, async () => ({ behavior: "allow" }));
+    expect(create.mock.calls.map(([input]) => ({ id: input.instanceId, cli: (input.config as { cli: string }).cli }))).toEqual([
+      { id: "claude", cli }, { id: "claude-desktop", cli: desktop },
+    ]);
+    configs["claude-desktop"].cliConnected = false;
+    await expect(apps.run("claude-desktop", "Another task", parent, new AbortController().signal, async () => ({ behavior: "allow" }))).rejects.toThrow("not connected");
+    expect(apps.list().map((app) => app.id)).toEqual(["claude"]);
+  });
   it("only lists explicitly connected, configured local CLI applications", () => {
     const { apps, configs } = setup();
-    expect(apps.list()).toEqual([{ id: "claude", name: "Claude" }]);
+    expect(apps.list()).toEqual([{ id: "claude", name: "Claude Code CLI" }]);
     delete configs.claude.cliConnected;
     expect(apps.list()).toEqual([]);
     configs.claude.cliConnected = true;configs.claude.config = { endpoint: { url: "https://fixture.invalid" } };

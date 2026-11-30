@@ -54,13 +54,12 @@ describe("desktop capabilities", () => {
     });
 
     expect(capabilities.windowChrome).toBe("win-caption");
-    expect(capabilities.windowFrame).toBe(true);
+    expect(capabilities).not.toHaveProperty("windowFrame");
   });
 
-  it("reports the frame as the window draws it: macOS keeps its inset title bar, Windows its own title bar once made without the frame", () => {
-    expect(desktopCapabilities({ platform: "win32", frame: false })).toMatchObject({ windowChrome: "win-caption", windowFrame: false });
-    expect(desktopCapabilities({ platform: "win32", frame: false })).toMatchObject({ windowChrome: "native", windowFrame: false });
-    expect(desktopCapabilities({ platform: "linux", frame: false })).toMatchObject({ windowChrome: "native", windowFrame: false });
+  it("keeps the platform's chrome when an older caller supplies the retired frame choice", () => {
+    expect(desktopCapabilities({ platform: "win32", frame: false })).toMatchObject({ windowChrome: "win-caption" });
+    expect(desktopCapabilities({ platform: "linux", frame: false })).toMatchObject({ windowChrome: "native" });
   });
 
   it("offers Windows local control once the driver is connected", () => {

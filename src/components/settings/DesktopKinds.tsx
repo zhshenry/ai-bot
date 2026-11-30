@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Cloud, Laptop, Server } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { productName } from "@/lib/brand";
 import { computerInventoryRequest } from "@/lib/computer-requests";
 import { useStoreSelector } from "@/state/store-select";
-import { requestKeyFocus } from "../keys/key-focus";
+import { finishKeyFocus, focusKeyRow, useKeyFocus } from "../keys/key-focus";
+import { KEY_CONTENT, KEY_ROW, KeyRow } from "../keys/KeyRow";
+import { VpsConnection } from "../keys/VpsServersPanel";
 import { LocalComputerSection } from "../LocalComputerSection";
-import { SettingRow, SettingsGroup, SettingsLinkRow, SettingsMark, SettingsRows, StatusDot } from "../SettingsPrimitives";
+import { SettingRow, SettingsFoldRow, SettingsGroup, SettingsLinkRow, SettingsMark, SettingsRows, StatusDot } from "../SettingsPrimitives";
 import { useAccountSummary } from "./account-summary";
 import { useOtherPlaces } from "./settings-context";
 import { SettingsDialog } from "./SettingsDialog";
@@ -59,56 +61,88 @@ function PrivateSetup({ status, onCheck, onClose }: { status: PrivateStatus; onC
   );
 }
 
-/** Desktops: what each kind is, its state first, and one Set up. */
 export function DesktopKinds() {
-  const { place, go } = useSettingsShell();
+  const { place, anchor, go } = useSettingsShell();
   const cloudHome = useStoreSelector((state) => state.config?.cloudHome === true);
+  const vpsAlias = useStoreSelector((state) => state.config?.vps?.sshAlias ?? "");
   const [local, setLocal] = useState<PrivateStatus>(null);
   const [cloud, setCloud] = useState<{ configured: boolean; available: boolean } | null>(null);
   const [vps, setVps] = useState<{ configured: boolean; available: boolean } | null>(null);
   const [setup, setSetup] = useState(false);
+  const [open, setOpen] = useState<ReadonlySet<"box" | "vps">>(() => new Set());
+  const root = useRef<HTMLDivElement>(null);
+  const focus = useKeyFocus();
   const load = useCallback(() => {
     if (!cloudHome) void read<PrivateStatus>("status").then(setLocal);
     void read<{ configured: boolean; available: boolean }>("cloud").then(setCloud);
     void read<{ configured: boolean; available: boolean }>("vps").then(setVps);
   }, [cloudHome]);
-  useEffect(load, [load]);
-  const openKey = (id: "box" | "vps") => { requestKeyFocus(id); go("desktops", "computer-connections"); };
+  useEffect(load, [load, vpsAlias]);
+  useEffect(() => { if (anchor === "private-desktop") setSetup(true); }, [anchor]);
+  useEffect(() => {
+    const requested: Array<"box" | "vps"> = anchor === "cloud-desktop" ? ["box"] : anchor === "server-desktop" ? ["vps"] : anchor === "computer-connections" ? ["box", "vps"] : [];
+    if (requested.length) setOpen((current) => new Set([...current, ...requested]));
+  }, [anchor]);
+  useEffect(() => {
+    if (!focus || (focus.row !== "box" && focus.row !== "vps")) return;
+    const id = focus.row;
+    setOpen((current) => current.has(id) ? current : new Set([...current, id]));
+    let frame = 0, tries = 0;
+    const attempt = () => {
+      if (focusKeyRow(root.current, focus, "computers") || ++tries > 60) finishKeyFocus(focus);
+      else frame = window.requestAnimationFrame(attempt);
+    };
+    frame = window.requestAnimationFrame(attempt);
+    return () => window.cancelAnimationFrame(frame);
+  }, [focus]);
+  const toggle = (id: "box" | "vps") => setOpen((current) => {
+    const next = new Set(current);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    return next;
+  });
   const summary = useAccountSummary();
   const others = useOtherPlaces("desktops");
   const myCloud = others.find((other) => other.kind === "cloud");
-  // With a paid plan, Cloud desktops are My Cloud's: on This computer the row says so and goes there.
   const onMyCloud = !cloudHome && summary.paid && !cloud?.configured;
   const privateKind: Kind = local?.ready ? "ready" : local?.runtime ? "setup" : "none";
   const cloudKind: Kind = cloudHome ? "elsewhere" : onMyCloud ? "elsewhere" : cloud?.configured ? (cloud.available ? "ready" : "attention") : "none";
   const serversKind: Kind = vps?.configured ? (vps.available ? "ready" : "attention") : "none";
-  const row = (kind: Kind, title: string, line: string, icon: React.ReactNode, onSetUp: () => void, data: string) => {
+  const row = (kind: Kind, title: string, line: string, icon: React.ReactNode, data: "cloud" | "private" | "servers") => {
     const status = statusLine(kind, onMyCloud && data === "cloud" ? myCloud?.name ?? t("cloudSetup.myCloud") : place.name);
-    if (kind === "elsewhere" && onMyCloud && data === "cloud") {
+    const id = data === "cloud" ? "box" : data === "servers" ? "vps" : null;
+    if (id) {
       return (
-        <div data-desktop-kind={data} className="contents">
-          <SettingsLinkRow title={title} leading={<SettingsMark>{icon}</SettingsMark>} subtitle={<><StatusDot tone={status.tone} />{status.text} · {line}</>}
-            external onClick={() => myCloud?.open()} data={{ "data-desktop-elsewhere": "" }} />
+        <div data-desktop-kind={data} data-settings-block={id === "box" ? "cloud-desktop" : "server-desktop"} className="contents">
+          <SettingsFoldRow id={`desktop-${id}`} title={title} leading={<SettingsMark>{icon}</SettingsMark>}
+            subtitle={<><StatusDot tone={status.tone} />{status.text} · {line}</>} open={open.has(id)} onToggle={() => toggle(id)}>
+            {id === "box" ? <>
+              {onMyCloud && myCloud && <SettingsLinkRow title={myCloud.name} external onClick={() => myCloud.open()} data={{ "data-desktop-elsewhere": "" }} />}
+              <KeyRow id="box" onSaved={load} />
+            </> : <div data-key-row="vps" role="group" aria-label={title} className={KEY_ROW}><div className={KEY_CONTENT}><VpsConnection /></div></div>}
+          </SettingsFoldRow>
         </div>
       );
     }
     return (
-      <div data-desktop-kind={data} className="contents">
+      <div data-desktop-kind={data} data-settings-block="private-desktop" className="contents">
         <SettingRow title={title} leading={<SettingsMark>{icon}</SettingsMark>}
           subtitle={<><StatusDot tone={status.tone} />{status.text} · {line}</>}>
-          {kind !== "elsewhere" && <button type="button" className="ui-button" onClick={onSetUp}>{t(kind === "ready" ? "settings.simple.ai.manage" : "settings.simple.ai.setUp")}</button>}
+          {kind !== "elsewhere" && <button type="button" className="ui-button" onClick={() => setSetup(true)}>{t(kind === "ready" ? "settings.simple.ai.manage" : "settings.simple.ai.setUp")}</button>}
         </SettingRow>
       </div>
     );
   };
   return (
     <SettingsGroup label={t("settings.desktops.kinds")} block="desktops">
-      <SettingsRows icons>
-        {row(cloudKind, t("settings.desktops.cloud"), t("settings.desktops.cloudLine"), <Cloud />, () => openKey("box"), "cloud")}
-        {!cloudHome && row(privateKind, t("settings.desktops.private"), t("settings.desktops.privateLine"), <Laptop />, () => setSetup(true), "private")}
-        {(row(serversKind, t("settings.desktops.servers"), t("settings.desktops.serversLine"), <Server />, () => openKey("vps"), "servers"))}
-      </SettingsRows>
-      {setup && <PrivateSetup status={local} onCheck={load} onClose={() => setSetup(false)} />}
+      <div ref={root} data-settings-block="computer-connections" className="contents">
+        <SettingsRows icons>
+          {row(cloudKind, t("settings.desktops.cloud"), t("settings.desktops.cloudLine"), <Cloud />, "cloud")}
+          {!cloudHome && row(privateKind, t("settings.desktops.private"), t("settings.desktops.privateLine"), <Laptop />, "private")}
+          {row(serversKind, t("settings.desktops.servers"), t("settings.desktops.serversLine"), <Server />, "servers")}
+        </SettingsRows>
+      </div>
+      {setup && <PrivateSetup status={local} onCheck={load} onClose={() => { setSetup(false); if (anchor === "private-desktop") go("desktops"); }} />}
     </SettingsGroup>
   );
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import type { WorkspaceBackupExportStatus, WorkspaceBackupSummary } from "../../shared/workspace-backup";
+import { WORKSPACE_BACKUP_EXTENSIONS } from "../../shared/storage-identity.mjs";
 import { api } from "@/state/store";
 import { intlLocale, t } from "@/lib/i18n";
 import { randomUuid } from "@/lib/random-uuid";
@@ -13,7 +14,7 @@ import { WorkspaceBackupRestartNotice, type BackupStatus } from "./WorkspaceBack
 export { WorkspaceBackupRecovery, WorkspaceBackupRestartNotice } from "./WorkspaceBackupRecovery";
 
 const validPassword = (value: string) => value.length >= 12 && value.length <= 1024;
-const EXPORT_REQUEST = "omb-backup-export-request";
+const EXPORT_REQUEST = "aibot-backup-export-request";
 const exportJobPath = (id: string) => `/api/workspace-backup/export-jobs/${encodeURIComponent(id)}`;
 const downloadPath = (id: string) => `/api/workspace-backup/download/${encodeURIComponent(id)}`;
 
@@ -248,7 +249,7 @@ export function WorkspaceBackupSettings({ layout = BOTH_ROWS }: { layout?: (rows
     })}
     {exporting && (
       <SettingsDialog title={t("backup.export")} onClose={closeExport}>
-        <form id="backup-export" className="flex flex-col gap-4" onSubmit={(event) => { event.preventDefault(); void exportBackup(); }}>
+        <form id="backup-export" noValidate className="flex flex-col gap-4" onSubmit={(event) => { event.preventDefault(); void exportBackup(); }}>
           <p className="text-[13px] leading-[18px] text-ink-secondary">{t("backup.passwordHint")}</p>
           <SettingsField label={t("backup.exportPassword")}>
             <input type="password" autoComplete="new-password" minLength={12} maxLength={1024} required disabled={disabled} value={exportPassword} onChange={(event) => setExportPassword(event.target.value)} className={SETTINGS_INPUT} />
@@ -268,11 +269,11 @@ export function WorkspaceBackupSettings({ layout = BOTH_ROWS }: { layout?: (rows
     )}
     {importing && (
       <SettingsDialog title={t("backup.import")} onClose={closeImport}>
-        <form id="backup-import" className="flex flex-col gap-4" onSubmit={(event) => { event.preventDefault(); void previewBackup(); }}>
+        <form id="backup-import" noValidate className="flex flex-col gap-4" onSubmit={(event) => { event.preventDefault(); void previewBackup(); }}>
           <p className="text-[13px] leading-[18px] text-ink-secondary">{t("backup.importHint")}</p>
           <SettingsField label={t("backup.file")}>
             <span className="flex items-center gap-3">
-              <input ref={fileInput} type="file" accept=".ombbackup" className="sr-only" tabIndex={-1} disabled={disabled}
+              <input ref={fileInput} type="file" accept={WORKSPACE_BACKUP_EXTENSIONS.join(",")} className="sr-only" tabIndex={-1} disabled={disabled}
                 onChange={(event) => { setFile(event.target.files?.[0] ?? null); setUploadedId(null); setPreview(null); setConfirmation(""); setImportPassword(""); setError(null); }} />
               <button type="button" className="ui-button shrink-0" disabled={disabled} onClick={() => fileInput.current?.click()}>{t("backup.chooseFile")}</button>
               <span className="min-w-0 truncate text-[13px] leading-5 text-ink-secondary">{file?.name ?? t("backup.noFile")}</span>

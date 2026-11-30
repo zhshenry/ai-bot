@@ -1,0 +1,203 @@
+{
+  "date": "2026-11-29",
+  "status": "implemented-and-isolated-verified",
+  "released": false,
+  "scope": "Remove the frame switch and switching capability while retaining the current Windows custom title bar and rounded content layout",
+  "changes": [
+    "Windows startup and capabilities use fixed custom chrome; old disabled frame preference is ignored",
+    "Removed the setting row, empty layout disclosure, locale copy, native preference and IPC/bridge setters",
+    "Removed the Bot-editable frame setting and preference schema; stale wire requests are ignored",
+    "Pinned-panel search and Bot paths resolve to the retained pinned-panel group",
+    "Preview switch/off variants retired; drag tests read the actual CSS rule without requiring a narrative comment"
+  ],
+  "verification": {
+    "core": {
+      "passed": 66,
+      "failed": 0
+    },
+    "railAndPreloadContract": {
+      "passed": 18,
+      "failed": 0
+    },
+    "nativePreferenceRetirement": {
+      "passed": 1,
+      "failed": 0
+    },
+    "frontendTypecheck": "passed",
+    "serverTypecheck": "passed",
+    "changedFileLint": "passed",
+    "viteBuild": "passed with existing dependency annotation and chunk-size warnings",
+    "localeCatalog": "passed, 12105 English keys and matching Chinese keys",
+    "scopedUiAudit": {
+      "errors": 0,
+      "total": 0,
+      "unresolved": 0,
+      "violations": 0,
+      "warnings": 0
+    },
+    "ui": {
+      "scope": "Temporary Electron profile with a saved windowFrame:false, temporary home and scripted Pi workspace",
+      "checks": [
+        {
+          "label": "startup ignores saved disabled frame preference",
+          "capabilities": {
+            "remote": false,
+            "host": {
+              "platform": "win32",
+              "label": "Windows",
+              "session": "unknown",
+              "packaged": false,
+              "homeDir": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-fixed-frame-mh2ffi\\home"
+            },
+            "windowChrome": "win-caption",
+            "screenPreview": {
+              "available": false,
+              "interaction": "none",
+              "reasonCode": "unsupported-platform"
+            },
+            "dictation": {
+              "available": true,
+              "engine": "windows-speech",
+              "onDevice": true
+            },
+            "localComputer": {
+              "available": true,
+              "support": "supported",
+              "enabled": true,
+              "status": "ready"
+            }
+          },
+          "switchBridge": "undefined",
+          "frame": true,
+          "barHeight": 36,
+          "card": true,
+          "radius": "12px",
+          "width": 1150,
+          "documentWidth": 1150,
+          "captionButtons": 0
+        },
+        {
+          "label": "reload retains fixed frame in Midnight and English",
+          "capabilities": {
+            "remote": false,
+            "host": {
+              "platform": "win32",
+              "label": "Windows",
+              "session": "unknown",
+              "packaged": false,
+              "homeDir": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-fixed-frame-mh2ffi\\home"
+            },
+            "windowChrome": "win-caption",
+            "screenPreview": {
+              "available": false,
+              "interaction": "none",
+              "reasonCode": "unsupported-platform"
+            },
+            "dictation": {
+              "available": true,
+              "engine": "windows-speech",
+              "onDevice": true
+            },
+            "localComputer": {
+              "available": true,
+              "support": "supported",
+              "enabled": true,
+              "status": "ready"
+            }
+          },
+          "switchBridge": "undefined",
+          "frame": true,
+          "barHeight": 36,
+          "card": true,
+          "radius": "12px",
+          "width": 1150,
+          "documentWidth": 1150,
+          "captionButtons": 0
+        },
+        {
+          "label": "narrow layout retains frame and has no horizontal overflow",
+          "capabilities": {
+            "remote": false,
+            "host": {
+              "platform": "win32",
+              "label": "Windows",
+              "session": "unknown",
+              "packaged": false,
+              "homeDir": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-fixed-frame-mh2ffi\\home"
+            },
+            "windowChrome": "win-caption",
+            "screenPreview": {
+              "available": false,
+              "interaction": "none",
+              "reasonCode": "unsupported-platform"
+            },
+            "dictation": {
+              "available": true,
+              "engine": "windows-speech",
+              "onDevice": true
+            },
+            "localComputer": {
+              "available": true,
+              "support": "supported",
+              "enabled": true,
+              "status": "ready"
+            }
+          },
+          "switchBridge": "undefined",
+          "frame": true,
+          "barHeight": 36,
+          "card": true,
+          "radius": "12px",
+          "width": 600,
+          "documentWidth": 600,
+          "captionButtons": 0
+        }
+      ],
+      "appearance": {
+        "text": "样式主题Daylight浏览主题材质仅适用于「我的主题」。纯色普通玻璃强玻璃用机器人的颜色显示我的消息聊天工具调用在聊天中显示机器人运行的每个工具。错误总会显示。聊天宽度消息气泡在这台设备上最多能有多宽。标准宽全宽界面字体在这台设备上替换主题字体。主题默认系统字体InterPoppins衬线体群组显示群组动态将群组聊天的对话列成一个动态，打开的对话显示在旁边固定的面板添加页面把几个网页（例如本地仪表板）放在侧边栏中，一键即可打开。还没有固定的页面。页面在应用内打开。机器人看不到它们。",
+        "frame": false,
+        "layout": false,
+        "look": true,
+        "chat": true,
+        "panels": true
+      },
+      "searchRetired": true,
+      "islandPagePreserved": true,
+      "status": "passed"
+    }
+  },
+  "broaderRegression": {
+    "rendererAndCapabilities": {
+      "passed": 120,
+      "failed": 10,
+      "failures": [
+        "desktop capabilities keeps Apple permissions, Settings, and speech actions unreachable on Linux",
+        "desktop capabilities never treats an embedded-looking Linux connection as local control",
+        "sidebar top row stacks the icons rail unchanged and keeps the icon-only switcher beneath it",
+        "the button that hides and shows the window's rail of places leads the row on Linux, round like the row's other buttons, its words saying what a click does",
+        "the button that hides and shows the window's rail of places tops the column of buttons on Linux when the sidebar shows only avatars",
+        "sidebar head and foot puts the top row and search in the head, the places in the foot, and the fading list between at comfortable density",
+        "sidebar head and foot puts the top row and search in the head, the places in the foot, and the fading list between at icons density",
+        "sidebar foot in Simple mode keeps one Automations row in the foot and no Routines row in Advanced mode, and still one Apps",
+        "the window frame's top bar shows a download arrow in the accent while an update waits, its words in its name, and the sidebar's round buttons step aside for it",
+        "the window frame's top bar in Advanced keeps the bar's arrow and the sidebar's round buttons step aside"
+      ]
+    },
+    "native": {
+      "passed": 38,
+      "failed": 3,
+      "failures": [
+        "Production wiring still expects the old DESKTOP_PORTS loop",
+        "Talk shortcut test calls the retired prefs.talkShortcut method",
+        "Store wiring test expects retired talk-preference channels"
+      ]
+    },
+    "note": "The broader suites are not fully passing. Two updater/Sidebar failures have the same names in notification-feed-removal-20261129/baseline-tests.log. Other broader failures were not repaired or claimed as baseline-verified by this narrow change."
+  },
+  "limits": [
+    "Temporary Electron profile deliberately seeded with windowFrame:false, temporary home and scripted Pi only; no live user data or app settings modified",
+    "Verified fixed 36px top bar and 12px content corner at startup, reload and 600px width; Chinese Daylight, English Midnight and the retained Island page inspected",
+    "Native caption buttons remained visible in screenshots; their individual minimize/maximize/close actions were not retested",
+    "No installer or release; restart the development desktop to load the native changes"
+  ]
+}

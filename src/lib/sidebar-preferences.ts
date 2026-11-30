@@ -5,14 +5,14 @@ import { z } from "zod";
 export type SidebarDensity = "comfortable" | "icons";
 
 
-export const SIDEBAR_DENSITY_KEY = "openmausbot.sidebarDensity";
-export const SIDEBAR_WIDTH_KEY = "openmausbot.sidebarWidth";
-export const SIMPLE_SIDEBAR_WIDTH_KEY = "openmausbot.sidebarWidth.simple";
-export const SIDEBAR_ATTENTION_PINNED_KEY = "openmausbot.sidebarAttentionPinned.v1";
-export const SIDEBAR_COLLAPSED_SECTIONS_KEY = "openmausbot.sidebarCollapsedSections.v1";
-export const SIDEBAR_SECTION_ORDER_KEY = "openmausbot.sidebarSectionOrder.v1";
-export const SIMPLE_SIDEBAR_SECTION_ORDER_KEY = "openmausbot.sidebarSectionOrder.simple.v1";
-export const PINNED_CIRCLE_ORDER_KEY = "openmausbot.pinnedCircleOrder.v1";
+export const SIDEBAR_DENSITY_KEY = "aibot.sidebarDensity";
+export const SIDEBAR_WIDTH_KEY = "aibot.sidebarWidth";
+export const SIMPLE_SIDEBAR_WIDTH_KEY = "aibot.sidebarWidth.simple";
+export const SIDEBAR_ATTENTION_PINNED_KEY = "aibot.sidebarAttentionPinned.v1";
+export const SIDEBAR_COLLAPSED_SECTIONS_KEY = "aibot.sidebarCollapsedSections.v1";
+export const SIDEBAR_SECTION_ORDER_KEY = "aibot.sidebarSectionOrder.v1";
+export const SIMPLE_SIDEBAR_SECTION_ORDER_KEY = "aibot.sidebarSectionOrder.simple.v1";
+export const PINNED_CIRCLE_ORDER_KEY = "aibot.pinnedCircleOrder.v1";
 
 /** What the sidebar's key keeps for the column of avatars. The values an older app kept there ("compact", "icons") open
  * the sidebar as it is. */
@@ -240,7 +240,7 @@ export function saveSimpleSectionOrder(
 }
 
 /** Bots whose sidebar thread list stays at "Show all N threads" until the person picks "Show fewer". */
-export const SIDEBAR_SHOW_ALL_KEY = "openmausbot.sidebarShowAllThreads.v1";
+export const SIDEBAR_SHOW_ALL_KEY = "aibot.sidebarShowAllThreads.v1";
 
 let showAllBots: ReadonlySet<string> | null = null;
 const showAllListeners = new Set<() => void>();

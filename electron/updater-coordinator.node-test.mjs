@@ -189,10 +189,10 @@ test("an asynchronous native install error escapes the restarting spinner", () =
   const { updater, coordinator, getState, states } = harness();
   const error = new Error("native staging failed");
   updater.quitAndInstall = () => updater.emit("error", error);
-
+  updater.emit("update-downloaded", { version: "2.0.0" });
   coordinator.install();
 
-  assert.deepEqual(getState(), { status: "error", message: "native staging failed" });
+  assert.deepEqual(getState(), { status: "error", version: "2.0.0", message: "native staging failed" });
   assert.equal(errorStates(states).length, 1);
 });
 
@@ -201,10 +201,10 @@ test("a synchronous install failure becomes a user-visible error", () => {
   updater.quitAndInstall = () => {
     throw new Error("install threw");
   };
-
+  updater.emit("update-downloaded", { version: "2.0.0" });
   coordinator.install();
 
-  assert.deepEqual(getState(), { status: "error", message: "install threw" });
+  assert.deepEqual(getState(), { status: "error", version: "2.0.0", message: "install threw" });
 });
 
 test("an active download state survives a later background check failure", async () => {
@@ -475,7 +475,7 @@ test("the hand-off install opens the staged package instead of quitting", async 
   h.coordinator.install();
   await new Promise((resolve) => setImmediate(resolve));
 
-  assert.deepEqual(received, [["/tmp/OpenMausBot-2.0.0-amd64.deb"]]);
+  assert.deepEqual(received, [["/tmp/AI Bot-2.0.0-amd64.deb"]]);
   assert.equal(h.getState().status, "handed-off");
   assert.ok(h.states.some((entry) => entry.status === "installing"));
   assert.equal(h.getState().command, "sudo apt-get install -y '/tmp/x.deb'");
@@ -493,7 +493,7 @@ test("a failed hand-off is reported instead of leaving the card spinning", async
   assert.equal(h.getState().message, "no handler for .deb");
 });
 
-test("the hand-off sees no staged file when nothing downloaded", async () => {
+test("the hand-off cannot run when nothing downloaded", async () => {
   const received = [];
   const h = harness({
     handOffInstall: (files) => {
@@ -505,7 +505,8 @@ test("the hand-off sees no staged file when nothing downloaded", async () => {
   h.coordinator.install();
   await new Promise((resolve) => setImmediate(resolve));
 
-  assert.deepEqual(received, [null]);
+  assert.deepEqual(received, []);
+  assert.equal(h.getState().status, "idle");
 });
 
 test("without a hand-off the install still quits and installs", async () => {
@@ -515,7 +516,7 @@ test("without a hand-off the install still quits and installs", async () => {
     called += 1;
   };
 
-  await downloadInto(h, ["/tmp/OpenMausBot-2.0.0.AppImage"]);
+  await downloadInto(h, ["/tmp/AI Bot-2.0.0.AppImage"]);
   h.coordinator.install();
 
   assert.equal(called, 1);
@@ -549,7 +550,7 @@ test("a staged update survives hourly checks that find nothing newer, and a manu
   };
   h.updater.downloadUpdate = async () => {
     h.updater.emit("update-downloaded", { version: "2.1.0" });
-    return ["/tmp/OpenMausBot-2.1.0-amd64.deb"];
+    return ["/tmp/AI Bot-2.1.0-amd64.deb"];
   };
   await h.coordinator.check(true);
   await settle();
@@ -624,7 +625,7 @@ test("failed download and hand-off actions survive automatic checks but remain r
     assert.deepEqual(h.getState(), failed);
     h.updater.downloadUpdate = async () => {
       h.updater.emit("update-downloaded", { version: "2.0.0" });
-      return ["/tmp/OpenMausBot-2.0.0-amd64.deb"];
+      return ["/tmp/AI Bot-2.0.0-amd64.deb"];
     };
     await h.coordinator.check(true);
     await settle();
@@ -666,7 +667,7 @@ test("elevated install: one click installs the staged package and reopens", asyn
   assert.match(h.getState().message, /password/i);
   await settle();
 
-  assert.deepEqual(calls.elevated, [{ files: ["/tmp/OpenMausBot-2.0.0-amd64.deb"], info: { sha512: SUM } }]);
+  assert.deepEqual(calls.elevated, [{ files: ["/tmp/AI Bot-2.0.0-amd64.deb"], info: { sha512: SUM } }]);
   assert.equal(calls.relaunch, 1);
   assert.deepEqual(calls.handOff, [], "no terminal when the install worked");
   // the card stays busy while the app reopens: no second click, no stray state
@@ -726,7 +727,7 @@ for (const reason of ["refused", "unavailable", "failed", "unverifiable"]) {
     assert.equal(h.getState().status, "handed-off");
     assert.equal(h.getState().command, "sudo apt-get install -y '/tmp/x.deb'");
     assert.equal(h.getState().message, `because ${reason}.`);
-    assert.deepEqual(calls.handOff, [["/tmp/OpenMausBot-2.0.0-amd64.deb"]]);
+    assert.deepEqual(calls.handOff, [["/tmp/AI Bot-2.0.0-amd64.deb"]]);
     assert.equal(calls.relaunch, 0);
   });
 }

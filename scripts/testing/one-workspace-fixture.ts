@@ -188,7 +188,7 @@ function readBody(req: IncomingMessage): Promise<string> {
 function preloadStandIn(ipcBase: string, localOrigin: string, tab = "window"): string {
   return `(() => {
   if (!/^https?:/.test(location.protocol)) return;
-  try { localStorage.setItem("omb-email-gate", "skipped"); localStorage.setItem("omb-advanced-mode", "0");
+  try { localStorage.setItem("aibot-email-gate", "skipped"); localStorage.setItem("aibot-advanced-mode", "0");
     for (const notice of ${JSON.stringify(NOTICES)}) localStorage.setItem(notice, "1"); } catch {}
   const listeners = new Map();
   window.__ogbEmit = (channel, ...args) => { for (const listener of [...(listeners.get(channel) ?? [])]) listener({}, ...args); };
@@ -213,7 +213,7 @@ function preloadStandIn(ipcBase: string, localOrigin: string, tab = "window"): s
     removeListener: (channel, listener) => { listeners.get(channel)?.delete(listener); },
   };
   const electron = { contextBridge: { exposeInMainWorld: (key, value) => { window[key] = value; } }, ipcRenderer, webUtils: { getPathForFile: () => "" } };
-  const process = { platform: "win32", argv: ["--omb-local-origin=${localOrigin}", "--omb-company-desktop=1"] };
+  const process = { platform: "win32", argv: ["--aibot-local-origin=${localOrigin}", "--aibot-company-desktop=1"] };
   (function (require, process) {
 ${PRELOAD}
   })(() => electron, process);
@@ -403,8 +403,8 @@ export async function launchHomeWorld(fx: CloudSendFixture, { chrome, versionEve
       const listed = req.method === "POST" && req.headers.authorization === "Bearer omc_fixture" && account.state.status === "connected" && (account.state.teams ?? []).some((team: any) => team.id === id) && !admin.removed.has(id);
       if (!listed) return reply(404, { error: "not_found" });
       admin.teamPairings.push(id);
-      const grant = await fx.grant("OpenMausBot app (Team Cloud)");
-      return reply(200, { cloudContractVersion: 1, origin: teamOrigin, code: grant.code, pairingUrl: `${teamOrigin}/pair#code=${grant.code}`, expiresAt: grant.expiresAt, credential: "omb_pair_fixture" });
+      const grant = await fx.grant("AI Bot app (Team Cloud)");
+      return reply(200, { cloudContractVersion: 1, origin: teamOrigin, code: grant.code, pairingUrl: `${teamOrigin}/pair#code=${grant.code}`, expiresAt: grant.expiresAt, credential: "aibot_pair_fixture" });
     }
     if (!sync && !asked) { res.writeHead(200, { "content-type": "text/html" }); res.end("<!doctype html><title>Another server</title><p>Another server</p>"); return; }
     const { args = [] } = JSON.parse((await readBody(req)) || "{}") as { args?: unknown[] };
@@ -450,7 +450,7 @@ export async function launchHomeWorld(fx: CloudSendFixture, { chrome, versionEve
   };
 
   // Chrome, its two tabs' worth of windows.
-  const profile = mkdtempSync(join(tmpdir(), "omb-one-workspace-chrome-"));
+  const profile = mkdtempSync(join(tmpdir(), "aibot-one-workspace-chrome-"));
   cleanup.push(() => rmSync(profile, { recursive: true, force: true }));
   const browser: ChildProcess = spawn(chrome, ["--headless=new", "--no-sandbox", "--no-first-run", "--no-default-browser-check", "--disable-background-networking",
     "--password-store=basic", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"], {
@@ -500,7 +500,7 @@ export async function launchHomeWorld(fx: CloudSendFixture, { chrome, versionEve
   });
   const pairHome = async () => {
     if (account.state.status !== "connected" || network.down) throw new Error("My Cloud is not ready to connect yet.");
-    const grant = await fx.grant("OpenMausBot app (Cloud)");
+    const grant = await fx.grant("AI Bot app (Cloud)");
     return { ...grant, origin: cloudOrigin };
   };
   /** The real client's `pairTeam` shape against the fake Admin's route: the Admin's answer, read as the app reads it. */
@@ -675,7 +675,7 @@ export async function launchHomeWorld(fx: CloudSendFixture, { chrome, versionEve
     win.webContents.on("did-navigate", () => railHandlers?.changed());
     await railRef.loadURL(`${localOrigin}/rail`);
     // This computer, lent to My Cloud on the window's own session, as main's sharingController lends it.
-    const lentHome = mkdtempSync(join(tmpdir(), "omb-profile-lent-"));
+    const lentHome = mkdtempSync(join(tmpdir(), "aibot-profile-lent-"));
     cleanup.push(() => rmSync(lentHome, { recursive: true, force: true }));
     const target = createLendingTarget({ account: () => client as never, clean, environments: () => envState.environments });
     lending = createComputerSharing({
@@ -701,8 +701,8 @@ export async function launchHomeWorld(fx: CloudSendFixture, { chrome, versionEve
       for (const tab of [win, railRef].filter(Boolean) as TabWindow[]) {
         await cdp.request("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }] }, tab.sessionId);
         // The app follows the OS's look once its skin is System; a page reads that choice as it loads.
-        if (await tab.evaluate("localStorage.getItem('omb-skin') === 'system'").catch(() => true)) continue;
-        await tab.evaluate("localStorage.setItem('omb-skin', 'system')").catch(() => {});
+        if (await tab.evaluate("localStorage.getItem('aibot-skin') === 'system'").catch(() => true)) continue;
+        await tab.evaluate("localStorage.setItem('aibot-skin', 'system')").catch(() => {});
         await cdp.request("Page.reload", {}, tab.sessionId).catch(() => {});
       }
       await new Promise((resolve) => setTimeout(resolve, 3_000));
@@ -742,7 +742,7 @@ export async function launchHomeWorld(fx: CloudSendFixture, { chrome, versionEve
 }
 
 export function shotsDir(fallback: string): string {
-  const dir = process.env.OMB_ONE_WORKSPACE_SHOTS ?? join(fallback, "shots");
+  const dir = process.env.AI_BOT_ONE_WORKSPACE_SHOTS ?? join(fallback, "shots");
   mkdirSync(dir, { recursive: true });
   return dir;
 }

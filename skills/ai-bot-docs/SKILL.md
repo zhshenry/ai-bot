@@ -13,7 +13,7 @@ is unavailable, distinguish documented behavior from unverified local state.
 ## Models and applications
 
 - Bots run through the in-process Pi Agent using an API connection configured
-  in Settings → AI → 模型连接. The model connection supplies its API URL, key
+  in Settings → AI → Model connections. The model connection supplies its API URL, key
   and model IDs.
 - Claude Code, Codex, Grok, Cursor, pi, DSH and Hermes are separate native
   applications under 连接应用 → 本机 AI 应用. Pi delegates through `run_cli`
@@ -45,7 +45,7 @@ is unavailable, distinguish documented behavior from unverified local state.
 ## Local data and changes
 
 The default data directory is `~/.aibot/` (`%USERPROFILE%\.aibot` on Windows).
-`OMB_DATA_DIR`, `AI_BOT_DATA_DIR` or `ONOBOT_DATA_DIR` can select another
+`AI_BOT_DATA_DIR`, `AI_BOT_DATA_DIR` or `ONOBOT_DATA_DIR` can select another
 directory. Use the running installation's resolved directory; do not merge
 old folders or infer that an old folder is active merely because it exists.
 

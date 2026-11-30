@@ -4,7 +4,7 @@
 import type { SettingsPlace } from "../../../shared/settings-places.ts";
 import { fullContext, pageById, SETTINGS_INDEX, SETTINGS_PAGES, type SettingsContext, type SettingsIndexEntry, type SettingsPage } from "./settings-index.ts";
 
-const HOW_TO_OPEN = "Open Settings from the profile menu or Ctrl+,. The seven sections are General, Appearance, AI, Bot defaults and rules, Runtime environments, Data and backups, and Vault. The right Bot panel uses Details for capabilities and records, Library for outputs, Computer for its environment, and the gear for Bot settings.";
+const HOW_TO_OPEN = "Open Settings from the profile menu or Ctrl+,. The ten sections are General, Appearance, Desktop island (desktop app only), Keyboard shortcuts, AI, Bot defaults and rules, Runtime environments, Data and backups, Vault, and About. The right Bot panel uses Details for capabilities and records, Library for outputs, Computer for its environment, and the gear for Bot settings.";
 
 const ARROW = " → ";
 const JUMPS: Record<NonNullable<SettingsIndexEntry["jump"]>, string> = {
@@ -12,7 +12,6 @@ const JUMPS: Record<NonNullable<SettingsIndexEntry["jump"]>, string> = {
   apps: "the Apps panel (Connect apps, at the bottom of the sidebar)",
   automations: "Automations, in the sidebar",
   bot: "a bot's own Settings (click the bot's name at the top of its chat)",
-  shortcuts: "the keyboard shortcut list (the menu under the person's name → Keyboard shortcuts)",
 };
 /** Pages shown under the place's own name, the account's or the app's, rather than a label of their own. */
 const IDENTITY_PAGE: Partial<Record<SettingsPage["id"], string>> = {};
@@ -25,6 +24,7 @@ const SEEN_ON: Record<string, string> = {
 };
 const KINDS: ReadonlyArray<{ only: string; ctx: Partial<SettingsContext> }> = [
   { only: "a team's or a self-hosted server's Settings, for admins", ctx: { team: true } },
+  { only: "Settings without the AI page, for team members or remote clients", ctx: { team: true, admin: false } },
   { only: "a company's managed AI Bot", ctx: { organization: true } },
   { only: "a place with the skills library on", ctx: { skills: true } },
   { only: "a server that manages installations", ctx: { installations: true } },

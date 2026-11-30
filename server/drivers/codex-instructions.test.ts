@@ -46,7 +46,7 @@ describe("Codex effective developer instructions", () => {
     expect(codexSandboxNote(customApprovalParams({ sandbox_mode: "workspace-write" }), "linux")).toBe(CODEX_LINUX_SANDBOX_NOTE);
     expect(codexSandboxNote(customApprovalParams({ sandbox_mode: "read-only" }), "linux")).toBe(CODEX_LINUX_SANDBOX_NOTE);
     expect(codexSandboxNote(customApprovalParams({ sandbox_mode: "danger-full-access" }), "linux")).toBe("");
-    // Active `permissions` profiles hide the effective sandbox from OpenMausBot, so never guess from inactive fallback config or add a stale thread.sandbox override.
+    // Active `permissions` profiles hide the effective sandbox from AI Bot, so never guess from inactive fallback config or add a stale thread.sandbox override.
     expect(codexSandboxNote(customApprovalParams({ default_permissions: "restricted", sandbox_mode: "workspace-write" }), "linux")).toBe("");
     expect(codexSandboxNote(customApprovalParams({ default_permissions: "unrestricted" }), "linux")).toBe("");
     expect(codexSandboxNote({ thread: { sandbox: "danger-full-access" }, turn: { sandboxPolicy: { type: "workspaceWrite" } } }, "linux")).toBe(CODEX_LINUX_SANDBOX_NOTE);
@@ -96,7 +96,7 @@ describe("Codex instruction receipts", () => {
     expect(accepted).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps native sessions independent even for one OpenMausBot task", async () => {
+  it("keeps native sessions independent even for one AI Bot task", async () => {
     const key = randomUUID();
     const request = vi.fn().mockResolvedValue({});
     await syncCodexInstructions(key, "first", "rules", "", false, request);

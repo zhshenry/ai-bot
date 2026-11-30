@@ -27,7 +27,7 @@ export interface TeamCatalogEntry {
 }
 
 export interface TeamCatalog {
-  format: "openmaus.catalog";
+  format: "aibot.catalog";
   version: 1;
   repositoryUrl: typeof TEAM_LIBRARY_REPOSITORY;
   teams: TeamCatalogEntry[];
@@ -55,7 +55,7 @@ async function fetchText(url: string, maxBytes: number, fetcher: Fetcher): Promi
 
 export async function fetchTeamCatalog(): Promise<TeamCatalog> {
   return {
-    format: "openmaus.catalog", version: 1, repositoryUrl: TEAM_LIBRARY_REPOSITORY,
+    format: "aibot.catalog", version: 1, repositoryUrl: TEAM_LIBRARY_REPOSITORY,
     teams: templates.map(({ package: pkg }) => ({
       slug: pkg.id, name: pkg.name, summary: pkg.summary, category: pkg.category, outcome: pkg.tagline,
       setupMinutes: pkg.setupMinutes, featured: pkg.featured, members: pkg.agents.length,

@@ -10,14 +10,14 @@ import { stripComputerCredentialEnv } from "./credential-env.ts";
 import { hostFileAccessClient } from "./host-file-access-client.ts";
 
 const {
-  OMB_CUA_COMMAND: command,
-  OMB_CUA_ARGS: encodedArgs,
-  OMB_CUA_PLATFORM: platform,
-  OMB_CONTROL_URL: url,
-  OMB_CONTROL_TOKEN: token,
-  OMB_COMPUTER_JOURNAL: journal,
-  OMB_HOST_FILES: hostFiles,
-  OMB_PROTECTED_DATA_DIR: protectedDataDir,
+  AI_BOT_CUA_COMMAND: command,
+  AI_BOT_CUA_ARGS: encodedArgs,
+  AI_BOT_CUA_PLATFORM: platform,
+  AI_BOT_CONTROL_URL: url,
+  AI_BOT_CONTROL_TOKEN: token,
+  AI_BOT_COMPUTER_JOURNAL: journal,
+  AI_BOT_HOST_FILES: hostFiles,
+  AI_BOT_PROTECTED_DATA_DIR: protectedDataDir,
   ...childEnv
 } = process.env;
 stripComputerCredentialEnv(childEnv);

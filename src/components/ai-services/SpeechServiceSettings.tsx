@@ -19,7 +19,7 @@ const credentials = [
   { provider: "minimax", field: "minimaxKey", slot: "minimaxTtsKey" },
 ] as const;
 
-export function SpeechServiceSettings() {
+export function SpeechServiceSettings({ showHeading = true, showDescription = true }: { showHeading?: boolean; showDescription?: boolean }) {
   const config = useStoreSelector((state) => state.config), dispatch = useStoreDispatch();
   const speech = config?.tts;
   const fixedModel = t("aiServices.providerDefault");
@@ -59,16 +59,16 @@ export function SpeechServiceSettings() {
     const next = await api<ConfigStatus>("/api/config", { method: "PUT", body: JSON.stringify(body) });
     dispatch({ type: "configStatus", config: next });
   };
-  return <SettingsGroup label={t("aiServices.speech")} description={t("aiServices.speechLine")} block="speech-service">
-    <div className="flex min-w-0 flex-col gap-3"><ConnectionCard id="speech" title={t("aiServices.connection")} providers={providers} configured={speech?.configured === true} hasKey={hasKey} focusKeys={["openai", "geminiTts", "customTts", "siliconflowTts", "minimaxTts", "qwenTts", "doubaoTts", "tencentTts", "xai", "deepseek"]}
+  return <SettingsGroup label={showHeading ? t("aiServices.speech") : undefined} description={showDescription ? t("aiServices.speechLine") : undefined} block="speech-service">
+    <SettingsRows><ConnectionCard id="speech" title={t("aiServices.connection")} providers={providers} configured={speech?.configured === true} hasKey={hasKey} focusKeys={["openai", "geminiTts", "customTts", "siliconflowTts", "minimaxTts", "qwenTts", "doubaoTts", "tencentTts", "xai", "deepseek"]}
       focusProviders={{ openai: "openai", geminiTts: "gemini", customTts: "chatterbox", siliconflowTts: "siliconflow", minimaxTts: "minimax", qwenTts: "qwen", doubaoTts: "doubao", tencentTts: "tencent", xai: "xai", deepseek: "deepseek" }}
       connection={{ provider, url: provider === "chatterbox" ? speech?.baseUrl ?? "" : preset.url, model: credential ? speech?.model || preset.model : preset.model, voice: speech?.voice || preset.voice, ...(preset.account !== undefined ? { account: preset.account } : {}) }} onSave={save}
       onRemove={hasKey ? async () => {
         const next = await api<ConfigStatus>("/api/config", { method: "PUT", body: JSON.stringify(provider === "tencent" ? { tts: { tencentSecretId: "", tencentSecretKey: "" } } : credential ? { tts: { [credential.field]: "" } } : { [provider]: { key: "" } }) });
         dispatch({ type: "configStatus", config: next });
       } : undefined} />
-      <SettingsRows><SpeechPreview speech={speech} /><VoiceEveryReplySetting alignWithIcons={false} /></SettingsRows>
-    </div>
+      <SpeechPreview speech={speech} /><VoiceEveryReplySetting alignWithIcons={false} />
+    </SettingsRows>
   </SettingsGroup>;
 }
 

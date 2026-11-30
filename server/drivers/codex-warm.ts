@@ -257,8 +257,8 @@ export interface CodexLease<Carried> {
   discard(why: string): Promise<void>;
 }
 
-/** `OMB_CODEX_SESSION_KEEP=0` ends every app-server with its turn. */
-const keepEnabled = (): boolean => process.env.OMB_CODEX_SESSION_KEEP !== "0";
+/** `AI_BOT_CODEX_SESSION_KEEP=0` ends every app-server with its turn. */
+const keepEnabled = (): boolean => process.env.AI_BOT_CODEX_SESSION_KEEP !== "0";
 
 /**
  * One provider account's kept app-servers, one per conversation (per-chat in session-idle.ts): a completed turn leaves

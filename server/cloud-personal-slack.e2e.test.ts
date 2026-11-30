@@ -51,7 +51,7 @@ let owner = "", ownerSlack = "";
 let scout: Bot, mausbot: Bot;
 
 const file = (name: string) => join(fx.root, "cloud", name);
-const dataFile = (name: string) => join(fx.root, "cloud", ".openmausbot", name);
+const dataFile = (name: string) => join(fx.root, "cloud", ".aibot", name);
 async function as(token: string | null, method: string, path: string, body?: unknown): Promise<{ status: number; body: any }> {
   const response = await fetch(`${fx.cloudBase}${path}`, { method, headers: { ...fx.edge, ...(token ? { authorization: `Bearer ${token}` } : {}),
     ...(body === undefined ? {} : { "content-type": "application/json" }) }, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -89,8 +89,8 @@ beforeAll(async () => {
       const raw = Buffer.concat(chunks).toString("utf8"), headers = req.headers as Record<string, string>;
       const answer = (status: number, body: unknown) => { res.writeHead(status, { "content-type": "application/json" }); res.end(JSON.stringify(body)); };
       if (req.url !== TEAM_SLACK_REPORT_PATH || req.method !== "POST") return answer(404, { error: "not found" });
-      const machine = headers["x-omb-cloud-machine"] ?? "", timestamp = headers["x-omb-cloud-timestamp"] ?? "", nonce = headers["x-omb-cloud-nonce"] ?? "";
-      const presented = /^v1=([A-Za-z0-9_-]{43})$/.exec(headers["x-omb-cloud-signature"] ?? "")?.[1];
+      const machine = headers["x-aibot-cloud-machine"] ?? "", timestamp = headers["x-aibot-cloud-timestamp"] ?? "", nonce = headers["x-aibot-cloud-nonce"] ?? "";
+      const presented = /^v1=([A-Za-z0-9_-]{43})$/.exec(headers["x-aibot-cloud-signature"] ?? "")?.[1];
       const expected = Buffer.from(teamSlackSignature(fx.secret, machine, timestamp, nonce, raw), "base64url"), given = Buffer.from(presented ?? "", "base64url");
       if (machine !== fx.cloudMachineId || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300 || !/^[A-Za-z0-9_-]{16,128}$/.test(nonce) || given.length !== expected.length || !timingSafeEqual(given, expected)) {
         admin.refused++;
@@ -105,7 +105,7 @@ beforeAll(async () => {
   });
   await new Promise<void>((resolve) => adminServer.listen(0, "127.0.0.1", resolve));
   fx = await launchCloudSendFixture({ onePasswordToken: `ops_fake-slack-${randomBytes(8).toString("hex")}`, cloudEngine: ENGINE,
-    cloudEnv: { OMB_BOT_BOX: "0", FIXTURE_ADMIN_STAND_IN: `http://127.0.0.1:${(adminServer.address() as AddressInfo).port}` } });
+    cloudEnv: { AI_BOT_BOT_BOX: "0", FIXTURE_ADMIN_STAND_IN: `http://127.0.0.1:${(adminServer.address() as AddressInfo).port}` } });
   writeFileSync(file("markers.json"), JSON.stringify(ANSWERS));
   writeFileSync(file("tool-calls.json"), "[]");
   writeFileSync(file("release"), "");
@@ -281,8 +281,8 @@ it("every report is signed in Slack's own context with the bootstrap secret, and
   expect(admin.refused).toBe(0);
   expect(admin.taken.length).toBeGreaterThan(10);
   for (const { headers, raw } of admin.taken) {
-    const [timestamp, nonce, signature] = [headers["x-omb-cloud-timestamp"]!, headers["x-omb-cloud-nonce"]!, headers["x-omb-cloud-signature"]!];
-    expect(headers["x-omb-cloud-machine"]).toBe(fx.cloudMachineId);
+    const [timestamp, nonce, signature] = [headers["x-aibot-cloud-timestamp"]!, headers["x-aibot-cloud-nonce"]!, headers["x-aibot-cloud-signature"]!];
+    expect(headers["x-aibot-cloud-machine"]).toBe(fx.cloudMachineId);
     expect(signature).toBe(`v1=${teamSlackSignature(fx.secret, fx.cloudMachineId, timestamp, nonce, raw)}`);
     expect(signature).not.toBe(`v1=${teamRosterSignature(fx.secret, fx.cloudMachineId, timestamp, nonce, raw)}`);
     expect(signature).not.toBe(`v1=${cloudRequestSignature(fx.secret, timestamp, nonce, "POST", TEAM_SLACK_REPORT_PATH, raw)}`);
@@ -291,7 +291,7 @@ it("every report is signed in Slack's own context with the bootstrap secret, and
   const { raw } = admin.taken[0]!;
   const send = (sign: (timestamp: string, nonce: string) => string) => {
     const timestamp = String(Math.floor(Date.now() / 1000)), nonce = randomBytes(18).toString("base64url");
-    return fetch(base, { method: "POST", body: raw, headers: { "content-type": "application/json", "x-omb-cloud-machine": fx.cloudMachineId, "x-omb-cloud-timestamp": timestamp, "x-omb-cloud-nonce": nonce, "x-omb-cloud-signature": `v1=${sign(timestamp, nonce)}` } });
+    return fetch(base, { method: "POST", body: raw, headers: { "content-type": "application/json", "x-aibot-cloud-machine": fx.cloudMachineId, "x-aibot-cloud-timestamp": timestamp, "x-aibot-cloud-nonce": nonce, "x-aibot-cloud-signature": `v1=${sign(timestamp, nonce)}` } });
   };
   expect((await send((timestamp, nonce) => teamSlackSignature(randomBytes(32).toString("base64url"), fx.cloudMachineId, timestamp, nonce, raw))).status).toBe(401);
   expect((await send((timestamp, nonce) => teamSlackSignature(fx.secret, fx.cloudMachineId, timestamp, nonce, raw))).status).toBe(200);

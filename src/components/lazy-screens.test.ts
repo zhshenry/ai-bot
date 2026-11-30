@@ -328,7 +328,7 @@ describe("launch bundle", () => {
     expect(reached.has("App.tsx")).toBe(true);
     expect(reached.has("components/Sidebar.tsx")).toBe(true);
     const deferred = [
-      "execution/ExecutionPanel", "BotSettingsDialog", "CloudAddDialog", "ComputerPanel", "KeyboardShortcutsModal",
+      "execution/ExecutionPanel", "BotSettingsDialog", "CloudAddDialog", "ComputerPanel", "settings/pages/ShortcutsPage",
       "LocalVmWorkspace", "NewBotDialog", "PhoneAppDialog", "PhoneSetupFlow", "PluginsPanel", "published-apps/PublishedAppsPage", "skill-burger/SkillBurgersPage", "RemoteAgentSettingsPanel", "remote-desktop-panel", "RoutineCalendarPage",
       "RoutinesPage", "SettingsModal", "ShareDepartmentDialog", "TeamLibraryPanel", "TeamMapPage", "team-files/TeamFilesPage", "TriggersPage", "WebhookTrigger", "room-panel/RoomPanel",
       "inbox/InboxPanel", "TeamDialog", "TeamSettingsDialog", "VoiceSetupDialog", "bot-access/ShareBotDialog", "CommandAllowlistDialog", "WorkspaceBackupSettings",

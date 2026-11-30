@@ -4,7 +4,7 @@
 # partial release. That keeps release credentials and publication authority
 # in the unified release workflow while making every release candidate
 # reproducible from an exact ref. Attach the resulting files to the matching
-# canonical OpenMausBot release after the smoke test passes.
+# canonical AI Bot release after the smoke test passes.
 name: Package Ubuntu
 
 on:
@@ -86,8 +86,8 @@ jobs:
         run: node scripts/smoke-browser-bundle.mjs --resources "/opt/AI Bot/resources"
       - name: Launch packaged app and verify lifecycle
         env:
-          OMB_KEEP_SMOKE_DIR: "1"
-          OMB_SMOKE_INSTALLED_DEB: "1"
+          AI_BOT_KEEP_SMOKE_DIR: "1"
+          AI_BOT_SMOKE_INSTALLED_DEB: "1"
         run: pnpm smoke:linux-package
       - name: Remove the installed upgrade fixture
         if: always()
@@ -128,8 +128,8 @@ jobs:
         with:
           name: ai-bot-ubuntu-smoke-diagnostics
           path: |
-            /tmp/omb-linux-smoke-*
-            /tmp/omb-linux-smoke-runtime-*
+            /tmp/aibot-linux-smoke-*
+            /tmp/aibot-linux-smoke-runtime-*
           if-no-files-found: warn
           include-hidden-files: true
           retention-days: 7

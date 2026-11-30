@@ -18,7 +18,7 @@ it("native and server code agree on the current owner header and CUA identity", 
   expect(text("server/request-auth.ts")).toContain('"x-ai-bot-desktop-owner"');
   for (const file of ["electron/cua.mjs", "electron/cua-linux-runtime.cjs", "server/local-computer.ts"]) {
     expect(text(file), file).toContain('"com.aibot.app"');
-    expect(text(file), file).not.toContain('"com.openmausbot.app"');
+    expect(text(file), file).not.toContain('"com.aibot.app"');
   }
   for (const file of ["electron/cua.mjs", "scripts/prepare-cua-win.mjs", "scripts/smoke-cua-win-embedded.mjs"]) expect(text(file), file).toContain("AI_BOT_CUA_SDK_LIBRARY");
 });

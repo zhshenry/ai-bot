@@ -37,7 +37,7 @@ export function workspaceVaultKey(dataDir: string, create: boolean): string | nu
     setWorkspaceVaultKey(dataDir, deployed);
     return deployed;
   }
-  if (existsSync(join(dataDir, PROTECTED_VAULT_KEY_FILE)) || process.env.OMB_DESKTOP_PARENT === "1") {
+  if (existsSync(join(dataDir, PROTECTED_VAULT_KEY_FILE)) || process.env.AI_BOT_DESKTOP_PARENT === "1") {
     throw new Error("The Vault is locked. Open this workspace from the desktop app to unlock it.");
   }
   if (existsSync(path)) {
@@ -62,7 +62,7 @@ interface VaultParentPort {
 }
 
 export async function unlockDesktopVault(dataDir: string, port: VaultParentPort | undefined): Promise<void> {
-  if (process.env.OMB_DESKTOP_PARENT !== "1") return;
+  if (process.env.AI_BOT_DESKTOP_PARENT !== "1") return;
   if (!port) throw new Error("The desktop Vault requires its private parent connection.");
   await new Promise<void>((resolve, reject) => {
     const finish = (error?: Error) => {

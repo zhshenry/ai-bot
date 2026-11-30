@@ -1,20 +1,37 @@
 # AI Bot agent notes
 
+## Documentation and requirements
+
+Start with the [documentation index](docs/README.md) and
+[development standards](docs/standards/README.md). Before adding, naming or
+moving a requirement, read the [requirements rules and register](docs/requirements/README.md).
+Keep its REL number, use `proposal.md` as the entry, and link its design,
+prototype, specification, tasks and actual verification. Update the existing
+task list, proposal and register together; distinguish implementation,
+isolated verification, external deployment and released versions.
+
 Before claiming a server or conversation change works, follow
 [`docs/verification/README.md`](docs/verification/README.md). Always launch an
 isolated fixture; never verify mutations against the user's live app or data.
 
-UI changes follow [`DESIGN.md`](DESIGN.md).
+UI changes follow [`DESIGN.md`](DESIGN.md) and
+[`UX-CONTRACT.md`](UX-CONTRACT.md).
 
 ## Development files
 
-Keep maintained HTML preview entry points in `dev/previews/`. Only `index.html`
-and `rail.html` belong at the project root. Put disposable verification output
-and generated build caches under `.aibot-scratch/`. Use `verify-evidence/` for
+Keep shared component preview entry points in `dev/previews/`. Put
+requirement-specific runnable prototypes and their dependencies in that
+requirement's `prototype/`, and retained evidence in its `evidence/`.
+Only `index.html` and `rail.html` belong at the project root. Put disposable
+verification output and generated build caches under `.aibot-scratch/`. Use `verify-evidence/` for
 reports and screenshots, `verify-tools/` for verification tools, `tsbuild/` for
 compiler state, and `archive/` for completed experiments. Preserve original
 evidence contents when relocating them. Historical plans do not override these
 directory conventions.
+
+Build output lives in `.aibot-scratch/build/{ui,server,native}`. Deployment
+assets live in `ops/deploy/`, behavior evaluations in `tests/evals/`, release
+tools in `scripts/release/`, and feedback operations in `scripts/feedback-receiver/`.
 
 ## Comments
 

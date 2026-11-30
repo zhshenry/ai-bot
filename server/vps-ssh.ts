@@ -19,7 +19,7 @@ function controlDirectory(sshDir: string): string {
   const uid = process.getuid!();
   const id = createHash("sha256").update(resolve(sshDir)).digest("hex").slice(0, 12);
 
-  const dir = `/tmp/omb-ssh-${uid}-${id}`;
+  const dir = `/tmp/aibot-ssh-${uid}-${id}`;
   try { mkdirSync(dir, { mode: 0o700 }); }
   catch (error) { if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error; }
   const stat = lstatSync(dir);

@@ -14,8 +14,8 @@ describe("window chrome", () => {
     expect(windowChromeOptions("linux")).toEqual({});
   });
 
-  it("with the frame turned off, uses the system title bar on Windows and Linux", () => {
-    expect(windowChromeOptions("win32", false), "the system's title bar and caption buttons").toEqual({});
+  it("keeps Windows chrome fixed even when an older caller supplies the retired choice", () => {
+    expect(windowChromeOptions("win32", false)).toEqual({ titleBarStyle: "hidden" });
     expect(windowChromeOptions("linux", false)).toEqual({});
   });
 

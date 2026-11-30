@@ -1,0 +1,67 @@
+{
+  "date": "2026-11-29",
+  "status": "implemented-and-isolated-verified",
+  "released": false,
+  "changes": [
+    "Independent Island settings page immediately after Appearance",
+    "Existing IslandSettings component, controls and saved device preferences reused",
+    "Search, legacy islandSettings requests, shelf gear and Bot-facing settings map open the independent page",
+    "Desktop-only visibility outside remote-client mode retained"
+  ],
+  "validation": {
+    "baseline": {
+      "passed": 48,
+      "failed": 1
+    },
+    "targeted": {
+      "passed": 56,
+      "failed": 1
+    },
+    "finalNavigation": {
+      "passed": 12,
+      "failed": 0
+    },
+    "nativePreload": {
+      "passed": 1,
+      "failed": 0
+    },
+    "frontendTypecheck": "passed",
+    "serverTypecheck": "passed",
+    "changedFileLint": "passed",
+    "viteBuild": "passed with existing dependency annotation and chunk-size warnings",
+    "localeCatalog": "passed, 12111 keys in each of two languages",
+    "scopedUiAudit": {
+      "errors": 0,
+      "total": 0,
+      "unresolved": 0,
+      "violations": 0,
+      "warnings": 0
+    },
+    "runtime": {
+      "checks": [
+        "Ten navigation entries; keyboard opens Island after Appearance; Appearance has no duplicate controls",
+        "Original seven controls render; offset and reduced-motion changes save and survive page switching",
+        "Search opens the independent Island page",
+        "Actual shelf gear sends the existing islandSettings request and opens the independent page",
+        "Reload retains saved values; English and Midnight use the shared settings layout",
+        "600px layout has no horizontal overflow; Back and the narrow navigation reopen Island"
+      ],
+      "scope": "Disposable Electron profile, home and scripted Pi workspace",
+      "status": "passed"
+    }
+  },
+  "existingFailure": {
+    "names": [
+      "every Settings page a Cloud's page can ask This computer for gets through the preload"
+    ],
+    "cause": "The pre-existing shortcuts page ID is missing from the native fixed settings-request allowlist; the same test fails before this change. The new island ID and legacy islandSettings request pass their native bridge test.",
+    "scope": "Not changed by the Island page migration"
+  },
+  "limits": [
+    "Temporary profile, home and scripted Pi workspace only; no user app, workspace, notes or file references modified",
+    "Chinese Daylight, English Midnight and a 600px narrow viewport inspected",
+    "Actual seven controls, Enter-save, page-switch and reload persistence, search, keyboard focus, narrow Back and actual shelf gear exercised",
+    "Multi-monitor display switching and physical OS fullscreen detection were not retested",
+    "No commit, installer rebuild or release"
+  ]
+}

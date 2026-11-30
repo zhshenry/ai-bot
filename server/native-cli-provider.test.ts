@@ -30,6 +30,13 @@ function fixture(kind: "codex" | "claudeAgent" = "codex") {
 }
 
 describe("native CLI provider boundary", () => {
+  it("does not probe or read models through a different source when no matching program exists", async () => {
+    const f = fixture();f.input.config.cli = "";
+    expect(await f.live.snapshot()).toMatchObject({ state: "unavailable" });
+    await expect(f.live.refreshModels!()).rejects.toThrow("was not found");
+    expect(probe).not.toHaveBeenCalled();
+    expect(f.refreshModels).not.toHaveBeenCalled();
+  });
   it("checks only version and safe metadata until a person requests work", async () => {
     mkdirSync(join(home, ".codex"));writeFileSync(join(home, ".codex/config.toml"), 'model="company-model"');
     const f = fixture();

@@ -4,6 +4,7 @@ import { composerDraftKey, isIslandChat } from "@/lib/composer-surface";
 import { memo, use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import { PHONE_LAYOUT, useMediaQuery } from "@/lib/use-media-query";
+import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { ThreadLinkContext } from "@/components/ThreadLinkMenu";
 import { useShowThreads } from "@/lib/thread-preferences";
 import { AlertTriangle, ChevronLeft, ChevronRight, Monitor, RefreshCw, Square, Webhook } from "lucide-react";
@@ -16,6 +17,7 @@ import { savesToTeamMemory, TEAM_MEMORY_ITEM, TeamMemorySavesContext } from "@/c
 import { useSpeech } from "@/lib/tts/useSpeech";
 import { computerStartLine, useScreensWhile } from "@/lib/computer-start";
 import { rememberComputerPanelOpen } from "@/lib/computer-panel-focus";
+import { BotComputerLayoutContext } from "@/lib/bot-computer-layout";
 import { ComputerPanel } from "./lazy-screens";
 import { useCaptionChrome, useDesktopCapabilities } from "@/components/DesktopCapabilities";
 import { currentTaskBot, formatTime, openThread, visibleMessages, type Bot, type InstanceInfo, type Message, awayFromMainThread, openBot } from "@/state/store";
@@ -130,6 +132,7 @@ const USER_COLLAPSE_LINES = 8;
 export function ErrorRow({
   message,
   headline: plainHeadline,
+  headlineContent,
   onRetry,
   action, control,
   setupInstance,
@@ -137,6 +140,7 @@ export function ErrorRow({
 }: {
   message: string;
   headline?: string;
+  headlineContent?: ReactNode;
   onRetry?: () => void;
   action?: { label: string; onClick: () => void } | null; /** a setting's own control that fixes this failure, below the row's action */ control?: ReactNode;
   setupInstance?: InstanceInfo;
@@ -149,7 +153,7 @@ export function ErrorRow({
       <div className="w-fit max-w-[min(var(--chat-bubble-max),var(--chat-bubble-pct))] rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-[14px] text-danger">
         <div className="flex items-start gap-2">
           <AlertTriangle size={15} className="mt-0.5 shrink-0" />
-          <span className="min-w-0 break-words">{headline}</span>
+          <span className="min-w-0 break-words">{headlineContent ?? headline}</span>
         </div>
         {headline !== message && <details className="mt-2 text-[12px] text-ink-secondary"><summary className="cursor-pointer">{t("chat.error.details")}</summary><p className="mt-1 break-words">{message}</p></details>}
         {usageUrl ? (
@@ -216,6 +220,7 @@ function TrialCreditFailedRow({ kind, onRetry }: { kind: TrialCreditRefusal; onR
 }
 
 export function FailedTurnRow({ tool, engine, onRetry, botId, threadId, messageAt }: { tool: NonNullable<Message["tool"]>; engine: InstanceInfo | undefined; onRetry?: () => void; botId?: string; threadId?: string; messageAt?: number }) {
+  const dispatch = useStoreDispatch(), admin = useOwnerOrAdmin() !== false;
   const resume = useLimitResetContinue(botId, threadId, tool.limitResetsAt), fix = useFailedTurnFix(tool, botId, threadId);
   const past = usePastLimitNotice(tool, messageAt);
   if (tool.place && botId) return <PlaceFailedRow place={tool.place} botId={botId} threadId={threadId} onRetry={onRetry} />;
@@ -225,10 +230,22 @@ export function FailedTurnRow({ tool, engine, onRetry, botId, threadId, messageA
   if (tool.partial) return <PartlyDoneRow cause={notice ?? cause} onRetry={onRetry} />;
   if (past) return past;
   const signedOut = signedOutEngine(tool, engine);
+  const headline = signedOut ? t("chat.error.signedOut", { name: signedOut.displayName }) : notice ?? plainErrorLine(cause);
+  const text = headline ?? notice ?? cause;
+  const settingsPath = /设置 → AI → 模型连接|Settings → AI → Model connections/.exec(text);
   return (
     <ErrorRow
       message={notice ?? cause}
-      headline={signedOut ? t("chat.error.signedOut", { name: signedOut.displayName }) : notice ?? plainErrorLine(cause)}
+      headline={headline}
+      headlineContent={settingsPath && admin ? <>
+        {text.slice(0, settingsPath.index)}
+        <button type="button" data-failed-turn-settings="providers"
+          className="cursor-pointer underline decoration-current underline-offset-2 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          onClick={() => dispatch({ type: "toggleAppSettings", open: true, section: "connections" })}>
+          {settingsPath[0]}
+        </button>
+        {text.slice(settingsPath.index + settingsPath[0].length)}
+      </> : undefined}
       onRetry={onRetry}
       action={resume ?? fix.action} control={fix.control}
       setupInstance={tool.setup ? engine : undefined}
@@ -695,6 +712,7 @@ const MessagesList = memo(function MessagesList({
 });
 
 export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = false, islandHistoryThrough }: { bot: Bot; inForkPanel?: boolean; islandHistoryThrough?: Pick<Message, "id" | "at"> | null }) {
+  const panelLayout = use(BotComputerLayoutContext);
   const bot = useMemo(() => currentTaskBot(profile), [profile]);
   const state = useStoreSelector((s) => ({ computerStart: s.computerStarts[profile.id], mascotMotion: s.mascotMotion?.botId === profile.id ? s.mascotMotion : null, instances: s.instances, config: s.config, focusMessage: s.focusMessage, forkPanelOpen: s.forkPanel !== null, settingsOpen: s.settingsOpen, computerOpen: s.computerOpen, error: s.error, notice: s.notice }), sameFields), dispatch = useStoreDispatch(), store = useStoreRef();
   const showThreads = useShowThreads();
@@ -902,7 +920,7 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
               bot={bot} switcher={!inForkPanel}
               avatar={{ state: stateForBot({ ...bot, messages }), motion: headerMotion, motionKey: mascotMotion?.nonce ?? 0, animated: headerAnimated }}
               privacy={privateChat ? { kind: "private" } : ownHelper ? { kind: "ownHelper" } : sharedChat && team ? { kind: "shared", team: team.name, onlyPeopleAdded: bot.onlyPeopleAdded, sharedWith: currentTask?.sharedWith?.name } : null}
-              onToggle={() => dispatch({ type: "toggleSettings", open: !state.settingsOpen })}
+              onToggle={() => dispatch({ type: "toggleSettings", open: !(panelLayout?.botVisible ?? state.settingsOpen) })}
             />
           ) : (
             <button
@@ -965,11 +983,11 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
             data-tour="computer"
               onMouseEnter={() => { void ComputerPanel.preload().catch(() => {}); }}
               onFocus={() => { void ComputerPanel.preload().catch(() => {}); }}
-            onClick={(event) => { if (!state.computerOpen) rememberComputerPanelOpen({ botId: bot.id, opener: event.currentTarget, tabs: event.detail === 0 }); dispatch({ type: "toggleComputer" }); }}
+            onClick={(event) => { const visible = panelLayout?.computerVisible ?? state.computerOpen; if (!visible) rememberComputerPanelOpen({ botId: bot.id, opener: event.currentTarget, tabs: event.detail === 0 }); dispatch({ type: "toggleComputer", open: !visible }); }}
             className={cn(
               "relative",
               "flex size-9 items-center justify-center rounded-full", ELEVATED_FLOAT, ELEVATED_HOVER,
-              state.computerOpen ? "text-accent" : "text-ink-secondary hover:text-ink",
+              (panelLayout?.computerVisible ?? state.computerOpen) ? "text-accent" : "text-ink-secondary hover:text-ink",
             )}
             title={t("chat.computer")} aria-label={busy && place === "browser" ? `${t("chat.computer")}, ${t("place.live")}` : t("chat.computer")}
           >
@@ -1123,7 +1141,6 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
       )}
       </div>
       </GlassScrollFrame>
-
     </main>
     </ThreadLinkContext>
   );

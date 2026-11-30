@@ -19,7 +19,7 @@ function okFetch(): typeof fetch {
   return vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ data: [{ b64_json: PNG.toString("base64") }] })));
 }
 
-const scratch = () => mkdtempSync(join(tmpdir(), "omb-image-tools-"));
+const scratch = () => mkdtempSync(join(tmpdir(), "aibot-image-tools-"));
 
 function deps(overrides: { cfg?: Parameters<typeof generateImageForTurn>[1]["cfg"]; fetchImpl?: typeof fetch; parked?: number; live?: boolean; noTurn?: boolean; personTurn?: boolean; dailyCap?: number; dataDir?: string } = {}) {
   const attached: GeneratedImage[] = [];
@@ -49,20 +49,22 @@ describe("generate_image for a turn", () => {
     expect(attached).toEqual([{ bytes: PNG, mime: "image/png" }]);
   });
 
-  it("says so when the backup made the image, and why the base did not", async () => {
+  it("does not use a legacy backup when the selected service has no key", async () => {
     const { deps: d } = deps({ cfg: { ...CFG, imageGen: { ...CFG.imageGen, key: "" } } });
     const result = await generateImageForTurn({ prompt: "owl" }, d);
-    expect(result.body).toEqual({ text: expect.stringMatching(/xAI .*backup image provider, because the base failed: Add an OpenAI image API key first/) });
+    expect(result).toEqual({ status: 409, body: { error: IMAGE_MESSAGES.notSetUp } });
+    expect(d.fetchImpl).not.toHaveBeenCalled();
   });
 
-  it("still moves to the backup when the person names a provider the base and backup share", async () => {
+  it("reports the selected model's refusal without choosing a legacy alternate model", async () => {
     const fetchImpl = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(new Response("{}", { status: 429 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ data: [{ b64_json: PNG.toString("base64") }] })));
     const cfg = { imageGen: { key: "openai-secret", primary: { provider: "openai" as const }, fallback: { provider: "openai" as const, model: "gpt-image-1" } } };
     const { deps: d } = deps({ cfg, fetchImpl });
     const result = await generateImageForTurn({ prompt: "owl", provider: "openai" }, d);
-    expect(result).toEqual({ status: 201, body: { text: expect.stringContaining("OpenAI (gpt-image-1), the person's backup image provider") } });
+    expect(result).toEqual({ status: 502, body: { error: "OpenAI image generation failed (HTTP 429, model gpt-image-2)" } });
+    expect(fetchImpl).toHaveBeenCalledOnce();
   });
 
   it("keeps a failure outside the provider, such as saving the file, away from the model", async () => {
@@ -71,18 +73,18 @@ describe("generate_image for a turn", () => {
     expect(await generateImageForTurn({ prompt: "owl" }, d)).toEqual({ status: 500, body: { error: IMAGE_MESSAGES.notSaved } });
   });
 
-  it("uses the provider the person named when it is their backup", async () => {
+  it("refuses an unselected service even when legacy metadata names it", async () => {
     const fetchImpl = okFetch();
     const { deps: d } = deps({ fetchImpl });
-    await generateImageForTurn({ prompt: "owl", provider: "xai" }, d);
-    expect(String(vi.mocked(fetchImpl).mock.calls[0]![0])).toContain("api.x.ai");
+    expect((await generateImageForTurn({ prompt: "owl", provider: "xai" }, d)).status).toBe(400);
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 
-  it("refuses a provider that is neither the base nor the backup, naming the ones set", async () => {
+  it("names the selected service when another provider is requested", async () => {
     const { deps: d, attached } = deps();
     const result = await generateImageForTurn({ prompt: "owl", provider: "gemini" }, d);
     expect(result.status).toBe(400);
-    expect(result.body).toEqual({ error: expect.stringMatching(/Gemini.*base is OpenAI.*backup is xAI/) });
+    expect(result.body).toEqual({ error: expect.stringMatching(/Gemini.*selected image service \(OpenAI\)/) });
     expect(attached).toEqual([]);
   });
 

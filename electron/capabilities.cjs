@@ -117,8 +117,6 @@ function desktopCapabilities({
   packaged = false,
   localConnection = null,
   homeDir = require("node:os").homedir(),
-  // Whether the page draws the window's frame now.
-  frame = true,
   // A remote server's page: this computer's screen, voice and local control are never on offer.
   remote = false,
 } = {}) {
@@ -233,8 +231,7 @@ function desktopCapabilities({
       homeDir: remote ? "" : homeDir,
     },
     windowChrome:
-      hostPlatform === "win32" && frame ? "win-caption" : "native",
-    windowFrame: frame !== false,
+      hostPlatform === "win32" ? "win-caption" : "native",
     screenPreview,
     dictation,
     localComputer,

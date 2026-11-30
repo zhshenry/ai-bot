@@ -10,7 +10,6 @@ import { SettingRow, Switch } from "../../SettingsPrimitives";
 const COPY: Record<Feature, { title: LocaleKey; line: LocaleKey }> = {
   skillBurger: { title: "settings.features.skillBurger", line: "settings.features.skillBurgerLine" },
   threadTabs: { title: "settings.features.threadTabs", line: "settings.features.threadTabsLine" },
-  roomFeed: { title: "settings.features.roomFeed", line: "settings.features.roomFeedLine" },
   teamBoard: { title: "settings.features.teamBoard", line: "settings.features.teamBoardLine" },
 };
 

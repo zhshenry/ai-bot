@@ -75,7 +75,7 @@ describe("Codex's own compaction of a kept app-server's thread (fake app-server)
 
   beforeEach(() => {
     chmodSync(FAKE_CLI, 0o755);
-    scratch = mkdtempSync(join(tmpdir(), "omb-codex-compact-"));
+    scratch = mkdtempSync(join(tmpdir(), "aibot-codex-compact-"));
     home = join(scratch, ".codex");
     mkdirSync(home);
     mkdirSync(NATIVE_DIR, { recursive: true });

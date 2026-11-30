@@ -53,10 +53,10 @@ export function configEntries(deps: Pick<RegistryDeps, "cfg" | "saveConfig" | "b
       says: (decider) => `Auxiliary decisions: ${fields(decider)}. Jev processes group conversation text using its configured connection`,
     }),
     section({
-      id: "ai.images", label: "Image generation", help: "Which provider and model make images, a fallback, and how many images one turn may make. Keys are set with keys.* or in Settings.", where: "images",
+      id: "ai.images", label: "Image generation", help: "Which service and model make images, and how many images one turn may make. Keys are set with keys.* or in Settings.", where: "images",
       synonyms: ["images", "image generation", "picture", "generate"],
-      value: nonEmpty(withoutKeys(z.object({ primary: imageSlot.optional(), fallback: imageSlot.nullable().optional(), maxPerTurn: z.number().int().min(1).max(10).optional(), complexity: z.enum(IMAGE_COMPLEXITIES).optional(), customUrl: z.string().trim().max(2048).optional() }).strict())),
-      allowed: `{"primary"?:{"provider","model"?},"fallback"?:{...}|null,"maxPerTurn"?:1-10,"complexity"?:"low"|"medium"|"high" (GPT-Image-2.6 models only),"customUrl"?} with provider one of ${IMAGE_PROVIDERS.join(", ")}`,
+      value: nonEmpty(withoutKeys(z.object({ primary: imageSlot.optional(), maxPerTurn: z.number().int().min(1).max(10).optional(), complexity: z.enum(IMAGE_COMPLEXITIES).optional(), customUrl: z.string().trim().max(2048).optional() }).strict())),
+      allowed: `{"primary"?:{"provider","model"?},"maxPerTurn"?:1-10,"complexity"?:"low"|"medium"|"high" (GPT-Image-2.6 models only),"customUrl"?} with provider one of ${IMAGE_PROVIDERS.join(", ")}`,
       current: () => cfg().imageGen ?? {}, patch: (imageGen) => ({ imageGen }),
       says: (imageGen) => `Image generation: ${fields(imageGen)}. Image prompts go to the chosen provider, off this computer`,
     }),
@@ -148,7 +148,7 @@ export function configEntries(deps: Pick<RegistryDeps, "cfg" | "saveConfig" | "b
       describe: (next: BrowserProfileChange[]) => {
         const current = cfg().browserProfiles ?? [];
         const gone = current.find((profile) => !next.some((wanted) => wanted.id === profile.id));
-        if (gone) return { refusal: `Removing the browser profile "${gone.name}" deletes its saved logins, so only the user does that, in Settings → Desktops & browser. Send every current profile.` };
+        if (gone) return { refusal: `Removing the browser profile "${gone.name}" deletes its saved logins, so only the user does that, in Settings → Runtime environments. Send every current profile.` };
         const unknown = next.find((wanted) => wanted.id && !current.some((profile) => profile.id === wanted.id));
         if (unknown) return { refusal: `No browser profile has the id ${unknown.id}. Leave out id for a new profile.` };
         const where = (profile: BrowserProfileChange) => (profile.browser ? "your own running Chrome, with its logins" : "the built-in browser");

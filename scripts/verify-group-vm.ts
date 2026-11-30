@@ -3,13 +3,13 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { launchVerificationServer, runControlOmb } from "./control-omb.ts";
+import { launchVerificationServer, runControlAiBot } from "./control-ai-bot.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const podman = process.env.OMB_VERIFY_PODMAN;
-const machine = process.env.OMB_VERIFY_MACHINE;
+const podman = process.env.AI_BOT_VERIFY_PODMAN;
+const machine = process.env.AI_BOT_VERIFY_MACHINE;
 if (!podman || !isAbsolute(podman) || !machine) {
-  throw new Error("Set OMB_VERIFY_PODMAN to an absolute executable path and OMB_VERIFY_MACHINE explicitly");
+  throw new Error("Set AI_BOT_VERIFY_PODMAN to an absolute executable path and AI_BOT_VERIFY_MACHINE explicitly");
 }
 type Connection = { Name: string; URI: string; Identity: string };
 const connections = JSON.parse(execFileSync(podman, ["system", "connection", "list", "--format", "json"], {
@@ -22,7 +22,7 @@ const cancel = () => controller.abort();
 process.once("SIGINT", cancel);
 process.once("SIGTERM", cancel);
 const fixture = await launchVerificationServer(process.env, controller.signal, {
-  binDir: dirname(podman), host: connection.URI, sshKey: connection.Identity, staticDir: join(ROOT, "dist"),
+  binDir: dirname(podman), host: connection.URI, sshKey: connection.Identity, staticDir: join(ROOT, ".aibot-scratch/build/ui"),
 });
 async function api(path: string, body?: unknown, method = body === undefined ? "GET" : "POST", cleanup = false): Promise<any> {
   if (!cleanup) controller.signal.throwIfAborted();
@@ -61,7 +61,7 @@ try {
     // A stale dump must never count as proof of this dispatch.
     rmSync(fixture.fixtureDumpPath, { force: true });
     await api(`/api/groups/${group.id}/messages`, { mode: "goal", text: "Reply once for isolated GUI routing verification." });
-    const wait = await runControlOmb(["wait", "--channel", group.id, "--timeout", "60", "--url", fixture.info.url]) as { status: string };
+    const wait = await runControlAiBot(["wait", "--channel", group.id, "--timeout", "60", "--url", fixture.info.url]) as { status: string };
     controller.signal.throwIfAborted();
     assert.equal(wait.status, "settled", "Goal turn must settle");
     return { wait, dump: JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")) };
@@ -75,8 +75,8 @@ try {
     assert(computer.args.includes(target), "MCP must target exactly the speaking bot GUI container");
     assert(String(dump.systemPrompt).includes("computer"), "Goal must include computer instructions");
     // Settled capabilities must already be revoked, including the final speaker.
-    const gate = await fetch(computer.env.OMB_CONTROL_URL, {
-      headers: { authorization: `Bearer ${computer.env.OMB_CONTROL_TOKEN}` }, signal: AbortSignal.timeout(5_000),
+    const gate = await fetch(computer.env.AI_BOT_CONTROL_URL, {
+      headers: { authorization: `Bearer ${computer.env.AI_BOT_CONTROL_TOKEN}` }, signal: AbortSignal.timeout(5_000),
     });
     assert.equal(gate.status, 401, "A settled speaker must lose computer authority");
     evidence.push({ id, computerArgs: computer.args, target, status: wait.status });

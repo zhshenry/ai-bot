@@ -22,6 +22,7 @@ import { myCloudOf } from "./cloud-list.mjs";
 import { teamPlan } from "./cloud-team-plan.mjs";
 import { installTeamMove } from "./team-move-main.mjs";
 import nativeText from "./native-text.cjs";
+import { INSTALLATION_ID_CONTEXT } from "../shared/storage-identity.mjs";
 
 const MOVE_LABEL = "Move to My Cloud";
 const HOME_LABEL = "Bring My Cloud home";
@@ -30,7 +31,7 @@ const KEEP_LABEL = "Bring this computer's bots home";
 /** This computer as the Admin knows it, the same across sign-outs and sign-ins: a hash of its own server's identity, so
  * the identity itself never leaves it. */
 export function installationOf(environmentId) {
-  return createHash("sha256").update(`openmausbot-installation:${environmentId}`).digest("base64url");
+  return createHash("sha256").update(`${INSTALLATION_ID_CONTEXT}${environmentId}`).digest("base64url");
 }
 
 /** One home's view of the person's Cloud, from the Admin's last verified word; null while nobody is signed in. An ended

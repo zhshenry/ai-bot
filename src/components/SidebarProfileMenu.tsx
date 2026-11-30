@@ -9,7 +9,6 @@ import { useSettingsPlace } from "./settings/settings-place";
 import { AccountMoveStatus, useAccountMove, type AccountMoveKind } from "./AccountMove";
 import { InitialsAvatar } from "./Avatar";
 import { SignOutConfirm } from "./settings/SignOutConfirm";
-import { AboutDialog } from "./AboutDialog";
 import { FeedbackDialog } from "./feedback/FeedbackDialog";
 import { CloudTile } from "@/components/CloudTile";
 import type { WorkspacePlace } from "./DesktopWorkspaceSwitcher";
@@ -467,7 +466,6 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
     item: { key: "update", label: t("settings.updates.checkFrom", { place: t("rail.thisComputer") }), wrap: true, icon: <RefreshCw size={16} />, trailing: <ArrowUpRight size={12} aria-hidden="true" className="text-ink-tertiary" />, onSelect: () => void openComputer("app").catch(() => {}) },
   } : null;
   const update = desktopUpdate ?? elsewhereUpdate ?? serverUpdate;
-  const [aboutOpen, setAboutOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [signingOut, setSigningOut] = useState<"desktop" | "browser" | null>(null);
   const [session, setSession] = useState<SessionState | null>(null);
@@ -523,9 +521,9 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
     onSettings: () => openSettings("app"),
     onShortcuts: () => {
       triggerRef.current?.closest("button")?.focus();
-      dispatch({ type: "toggleShortcuts", open: true });
+      dispatch({ type: "toggleAppSettings", open: true, section: "shortcuts" });
     },
-    onAbout: () => setAboutOpen(true),
+    onAbout: () => openSettings("about"),
     onFeedback: () => setFeedbackOpen(true),
     onWhatsNew: () => void openExternalLink(RELEASES_URL),
     // Every Sign out asks first: "Sign out of MausBot?" and what keeps running.
@@ -609,7 +607,6 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
           </span>
         )}
       />
-      <AboutDialog open={aboutOpen} onClose={() => setAboutOpen(false)} />
       {feedbackOpen && <FeedbackDialog onClose={() => setFeedbackOpen(false)} />}
       {signingOut && <SignOutConfirm browser={signingOut === "browser"} here={signingOut === "browser" ? place.name : t("rail.thisComputer")}
         cloud={signingOut === "desktop" && summary.plan ? t("cloudSetup.myCloud") : null} onClose={() => setSigningOut(null)}

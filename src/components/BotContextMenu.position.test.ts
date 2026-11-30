@@ -115,15 +115,17 @@ describe("bot actions menu viewport placement", () => {
     const html = render();
     expect(html).not.toContain(t("sidebar.bot.simple.markUnread"));
     expect(html.indexOf(t("sidebar.bot.pin"))).toBeGreaterThan(-1);
-    expect(html.indexOf(t("sidebar.bot.pin"))).toBeLessThan(html.indexOf(t("sidebar.copyConversationId")));
+    expect(html.indexOf(t("sidebar.bot.pin"))).toBeLessThan(html.indexOf(t("sidebar.bot.moveToSection")));
+    expect(html).not.toContain(t("sidebar.copyConversationId"));
+    expect(html).not.toContain(t("sidebar.bot.more"));
     for (const key of ["folder.new", "task.folder.new"] as const) expect(html, key).not.toContain(`>${t(key)}<`);
   });
 
-  it("keeps Advanced's flat list of bot actions, drawn on the shared menu sheet", () => {
+  it("keeps the retained bot actions on the shared menu sheet", () => {
     fixture.advanced = true;
     const html = render();
     expect(html).not.toContain(t("sidebar.bot.markUnread"));
-    for (const key of ["task.newShort", "folder.new", "task.deleteAll", "sidebar.bot.pin", "sidebar.bot.makeChief", "sidebar.bot.moveToSection", "sidebar.bot.editProfile", "sidebar.bot.duplicate", "sidebar.copyConversationId", "sidebar.bot.archive", "common.delete"] as const) {
+    for (const key of ["sidebar.bot.pin", "sidebar.bot.moveToSection", "sidebar.bot.archive", "common.delete"] as const) {
       expect(html, key).toContain(t(key));
     }
     expect(html).not.toContain(t("sidebar.bot.more"));
@@ -139,6 +141,6 @@ describe("bot actions menu viewport placement", () => {
     expect(html).toContain(t("sidebar.bot.pin"));
     setTeamPeople(null);
     fixture.effects = [];
-    expect(render()).toContain(t("sidebar.bot.makeChief"));
+    expect(render()).not.toContain(t("sidebar.bot.makeChief"));
   });
 });

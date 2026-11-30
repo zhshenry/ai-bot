@@ -63,23 +63,23 @@ const command = () => [...document.querySelectorAll<HTMLButtonElement>('[role="d
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 it("does not offer the removed light/dark command and keeps the chosen theme", () => {
-  values.set("omb-skin", "midnight");
+  values.set("aibot-skin", "midnight");
   open("midnight");
   expect(command()).toBeUndefined();
   expect(document.querySelector('[role="dialog"]')!.textContent).not.toContain("Commands");
   expect(document.documentElement.dataset.skin).toBe("midnight");
-  expect(values.get("omb-skin")).toBe("midnight");
+  expect(values.get("aibot-skin")).toBe("midnight");
 });
 
 it.each(["dark", "Toggle light/dark"])("does not expose a theme toggle when searching for %s", async (query) => {
-  values.set("omb-skin", "linen");
+  values.set("aibot-skin", "linen");
   const input = open("linen");
   type(input, query);
   expect(command()).toBeUndefined();
   flushSync(() => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })));
   await settle();
   expect(document.documentElement.dataset.skin).toBe("linen");
-  expect(values.get("omb-skin")).toBe("linen");
+  expect(values.get("aibot-skin")).toBe("linen");
 });
 
 it("keeps bot search available", () => {

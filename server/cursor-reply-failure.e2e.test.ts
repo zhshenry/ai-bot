@@ -5,7 +5,7 @@ import { closeSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb, verificationServerEnvironment, type VerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlAiBot, verificationServerEnvironment, type VerificationServer } from "../scripts/control-ai-bot.ts";
 import { INCIDENTS_THREAD_TITLE } from "./incidents.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 import { openSse, type SseRecorder } from "./testing/sse.ts";
@@ -46,7 +46,7 @@ async function cursorServer({ keepChief }: { keepChief: boolean }) {
     return result;
   };
   const control = async (...args: string[]) => {
-    const result = await runControlOmb([...args, "--url", url]) as any;
+    const result = await runControlAiBot([...args, "--url", url]) as any;
     evidence.push({ command: args, result });
     return result;
   };

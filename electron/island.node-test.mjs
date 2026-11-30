@@ -61,6 +61,9 @@ test("dock geometry remains inside small, secondary and negative-coordinate work
     const value = islandBounds(area, dock, expanded);
     assert.ok(value.x >= area.x && value.y >= area.y);
     assert.ok(value.x + value.width <= area.x + area.width && value.y + value.height <= area.y + area.height);
+    if (dock === "top") assert.equal(value.y, area.y);
+    if (dock === "left") assert.equal(value.x, area.x);
+    if (dock === "right") assert.equal(value.x + value.width, area.x + area.width);
   }
 });
 test("local IPC requires an owned, live window's main frame at the exact origin", () => {
@@ -83,20 +86,21 @@ test("display preferences migrate without replacing an existing shelf or its dra
   store.saveNote("Earlier note"); const note = store.read().notes[0];
   store.draft({ text: "New wording", noteId: note.id });
   const path = join(directory, "desktop-island.json"), data = JSON.parse(readFileSync(path, "utf8"));
-  data.settings = { enabled: true, pinned: true, dock: "right", displayId: null };
+  data.settings = { enabled: true, pinned: true, dock: "right", displayId: null, topOffset: 18 };
   writeFileSync(path, JSON.stringify(data));
   const next = new IslandStore(directory);
-  assert.deepEqual(next.settings, { ...data.settings, hoverPreview: true, reducedMotion: false, hideFullscreen: true, topOffset: 0, clearFilesOnExit: false });
+  assert.deepEqual(next.settings, { enabled: true, pinned: true, dock: "right", displayId: null, hoverPreview: true, reducedMotion: false, hideFullscreen: true, clearFilesOnExit: false });
   assert.deepEqual(next.read().notes, [note]);
   assert.deepEqual(next.read().draft, { text: "New wording", noteId: note.id });
-  assert.throws(() => next.patch({ topOffset: 301 }));
-  next.patch({ topOffset: 36, hoverPreview: false });
-  assert.equal(new IslandStore(directory).settings.topOffset, 36);
+  assert.throws(() => next.patch({ topOffset: 36 }), /island.invalidSettings/);
+  next.patch({ hoverPreview: false });
+  assert.equal(new IslandStore(directory).settings.hoverPreview, false);
+  assert.equal(Object.hasOwn(JSON.parse(readFileSync(path, "utf8")).settings, "topOffset"), false);
 });
 test("the assistant opens towards the desktop interior at each screen edge", () => {
   const area = { x: -1920, y: 40, width: 1920, height: 1040 };
   for (const dock of ["top", "left", "right"]) {
-    const anchor = islandBounds(area, dock, false, 18);
+    const anchor = islandBounds(area, dock, false);
     const popup = islandAssistantBounds(anchor, area, dock);
     assert.equal(popup.width, 400); assert.equal(popup.height, 610);
     if (dock === "top") assert.equal(popup.y, anchor.y + anchor.height + 12);

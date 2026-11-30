@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { RequestAuth } from "../request-auth.ts";
+import { isWindowPrefId } from "../../shared/app-settings.ts";
 import { createWindowPrefs } from "./app-settings.ts";
 import { callRoute } from "./call-route.ts";
 
@@ -8,6 +9,15 @@ const owner: RequestAuth = { kind: "loopback", scopes: ["admin", "client"] };
 const phone: RequestAuth = { kind: "loopback", scopes: ["client"] };
 
 describe("window preferences on the server", () => {
+  it("drops the retired notification list while keeping ordinary notification preferences", async () => {
+    const frames: Record<string, unknown>[] = [];
+    const prefs = createWindowPrefs({ broadcast: (frame) => frames.push(frame), ownerOrAdmin: () => true, windowOpen: () => true });
+    expect(await callRoute(prefs.routes, { method: "PUT", path: "/api/window-prefs", body: { values: { "general.notificationFeed": true, "general.finishedNotifications": true } }, auth: owner })).toMatchObject({ status: 200 });
+    expect(isWindowPrefId("general.notificationFeed")).toBe(false);
+    expect(prefs.read("general.finishedNotifications")).toBe(true);
+    expect(frames).toEqual([]);
+  });
+
   it("keeps what an owner's window reports, drops what the schema refuses, and pushes a change as a frame", async () => {
     const frames: Record<string, unknown>[] = [];
     const prefs = createWindowPrefs({ broadcast: (frame) => frames.push(frame), ownerOrAdmin: (auth) => auth.scopes.includes("admin"), windowOpen: () => true });

@@ -50,7 +50,6 @@ import { Sidebar, TeamMenuItems } from "./Sidebar";
 import { BOT_ROW_DRAG_TYPE } from "@/lib/sidebar-bot-drop";
 import type { BotRowDrag } from "./SidebarBotDrag";
 const drawSidebar = (Sidebar as unknown as { type: (props: import("react").ComponentProps<typeof Sidebar>) => import("react").ReactNode }).type;
-import { PinnedBotRoster } from "./PinnedCircleThreads";
 import { SidebarFooter } from "./SidebarFooter";
 import { SidebarResizeHandle } from "./SidebarResizeHandle";
 import { SidebarTileGrid } from "./SidebarTiles";
@@ -150,16 +149,15 @@ describe("Simple-mode sidebar layout", () => {
     expect(advanced.root.props.className).toContain("max-md:[--scroll-fade-surface:var(--color-app)]");
   });
 
-  it("keeps Advanced's Pinned heading and rows, with the Chief as a row", () => {
+  it("keeps Chief and pinned tiles when the retired Advanced preference is set", () => {
     fixture.advanced = true;
     fixture.state = { ...fixture.state, bots: [bot("chief", { chiefOfStaff: true }), bot("atlas", { pinned: true }), bot("bea")] };
     const { tree } = render();
-    expect(tree.some((node) => node.type === SidebarTileGrid)).toBe(false);
-    expect(sectionOrder(tree)).toContain(PINNED_SECTION_ID);
-    expect(listedBots(tree)).toEqual(["chief", "bea"]);
-    const roster = tree.find((node) => node.type === PinnedBotRoster)!.props as Parameters<typeof PinnedBotRoster>[0];
-    expect(roster.bots.map((candidate) => candidate.id)).toEqual(["atlas"]);
-    expect(headers(tree).map((header) => header.props.name)).toContain("Pinned");
+    const grid = tree.find((node) => node.type === SidebarTileGrid)!.props as Parameters<typeof SidebarTileGrid>[0];
+    expect([grid.primary?.id, ...grid.pinned.map((candidate) => candidate.id)]).toEqual(["chief", "atlas"]);
+    expect(sectionOrder(tree)).not.toContain(PINNED_SECTION_ID);
+    expect(listedBots(tree)).toEqual(["bea"]);
+    expect(headers(tree).map((header) => header.props.name)).not.toContain("Pinned");
   });
 
   it("draws the same faint edge in both modes, with the Simple footer in Simple mode and Advanced's footer in Advanced", () => {
@@ -172,7 +170,7 @@ describe("Simple-mode sidebar layout", () => {
     fixture.advanced = true;
     const advanced = render();
     expect(advanced.root.props.className).toContain("border-r-[0.5px] border-edge");
-    expect(footer(advanced.tree)).toBe(false);
+    expect(footer(advanced.tree)).toBe(true);
   });
 
   it("still offers Add bots under an empty team", () => {
@@ -186,15 +184,14 @@ describe("Simple-mode sidebar layout", () => {
   it("keeps Advanced's headings, trash button and order", () => {
     fixture.advanced = true;
     const { tree } = render();
-    expect(sectionOrder(tree)).toEqual([CHANNELS_SECTION_ID, BOTS_SECTION_ID, userSectionId("Work")]);
+    expect(sectionOrder(tree)).toEqual([BOTS_SECTION_ID, CHANNELS_SECTION_ID, userSectionId("Work")]);
     const all = headers(tree);
-    expect(all.map((header) => header.props.name)).toEqual(["Group chats", "Bots", "Work"]);
+    expect(all.map((header) => header.props.name)).toEqual(["Group chats", "Work"]);
     for (const header of all) {
-      expect(header.props.line).toBe(false);
-      expect(header.props.onMenu).toBeUndefined();
+      expect(header.props.line).toBe(true);
     }
-    expect(all[2]!.props.onDelete).toBeTypeOf("function");
-    expect(labelled(tree, "Add or remove bots in Work")).toBe(true);
+    expect(all[1]!.props.onMenu).toBeTypeOf("function");
+    expect(labelled(tree, "Add or remove bots in Work")).toBe(false);
   });
 
   it("opens the team menu from the line's ⋯ button, under it, with every team action", () => {
@@ -274,7 +271,7 @@ describe("Simple-mode sidebar layout", () => {
     fixture.storage.set(SIDEBAR_WIDTH_KEY, "360");
     fixture.storage.set(SIMPLE_SIDEBAR_WIDTH_KEY, "300");
     fixture.values = [];
-    expect(width()).toBe("360px");
+    expect(width()).toBe("300px");
     fixture.values = [];
     fixture.advanced = false;
     expect(width()).toBe("300px");
@@ -291,7 +288,7 @@ describe("Simple-mode sidebar layout", () => {
     for (const effect of fixture.effects) {
       try { effect(); } catch {}
     }
-    expect(width()).toBe("360px");
+    expect(width()).toBe("300px");
   });
   it("keeps to 280px while open beside a side panel in a window under 1280, whatever width was saved", () => {
     fixture.storage.set(SIMPLE_SIDEBAR_WIDTH_KEY, "400");
@@ -310,7 +307,7 @@ describe("Simple-mode sidebar layout", () => {
   });
 
   it("keeps Simple's tiles to bots, even with pages pinned: a bot's pages are in its bot panel's Library tab", () => {
-    fixture.storage.set("omb-web-panels", JSON.stringify([
+    fixture.storage.set("aibot-web-panels", JSON.stringify([
       { id: "board", name: "Fleet board", url: "http://127.0.0.1:7841/" },
       { id: "report", name: "Weekly report", page: { botId: "atlas", threadId: "atlas-thread", messageId: "m" } },
     ]));
@@ -321,7 +318,7 @@ describe("Simple-mode sidebar layout", () => {
     const grid = render().tree.find((node) => node.type === SidebarTileGrid)!.props as Record<string, unknown>;
     expect(Object.keys(grid).sort()).toEqual(["corner", "pinned", "primary", "row"]);
     expect([(grid.primary as Bot).id, ...(grid.pinned as Bot[]).map((candidate) => candidate.id)]).toEqual(["chief", "atlas"]);
-    fixture.storage.delete("omb-web-panels");
+    fixture.storage.delete("aibot-web-panels");
   });
 
   const edge = (tree: ReactElement<Props>[]) => tree.find((node) => node.type === SidebarResizeHandle)?.props as Parameters<typeof SidebarResizeHandle>[0] | undefined;
@@ -353,18 +350,18 @@ describe("Simple-mode sidebar layout", () => {
     expect(menu.props.className).toEqual(expect.stringContaining("left-full top-0"));
     expect(menu.props.className).toEqual(expect.stringContaining("rounded-[var(--radius-menu)]"));
     const item = (label: string) => nodes(top().props.children).find((node) => node.type === "button" && nodes(node.props.children).concat(node).some((part) => Children.toArray(part.props.children).includes(label)));
-    expect(item("Add department"), "Add department is offered in both modes").toBeDefined();
+    expect(item("Add department")).toBeUndefined();
     expect(item("Import…")).toBeUndefined();
     expect(item("New chat"), "a new conversation starts from the bot panel").toBeUndefined();
     expect(item("New bot")).toBeDefined();
     expect(item("New group chat")).toBeDefined();
-    expect(item("Templates")).toBeDefined();
+    expect(item("Bot templates")).toBeDefined();
     edge(render().tree)!.onAvatars(false);
     expect(fixture.storage.get(SIDEBAR_DENSITY_KEY)).toBe("comfortable");
     expect(render().tree.some((node) => node.type === SimpleRailFooter)).toBe(false);
   });
 
-  it("New bot makes a bot at once in both modes, Chief of Staff or not; both keep Add department and Templates", () => {
+  it("New bot creates a bot and keeps templates available with either legacy mode preference", () => {
     fixture.state = { ...fixture.state, bots: [bot("atlas", { chiefOfStaff: true }), bot("bea")] };
     const openMenu = () => {
       const plus = () => render().tree.find((node) => node.type === "button" && node.props["aria-label"] === "New or share")!;
@@ -378,8 +375,8 @@ describe("Simple-mode sidebar layout", () => {
     fixture.values = [];
     fixture.advanced = true;
     const item = openMenu();
-    expect(item("Add department")).toBeDefined();
-    expect(item("Templates")).toBeDefined();
+    expect(item("Add department")).toBeUndefined();
+    expect(item("Bot templates")).toBeDefined();
     (item("New bot")!.props.onClick as () => void)();
     expect(fixture.dispatch.mock.calls.map(([action]) => action)).toEqual([{ type: "newBot" }]);
   });
@@ -397,7 +394,7 @@ describe("Simple-mode sidebar layout", () => {
 
   it("opens the command palette instead when a side panel holds the sidebar collapsed", () => {
     const opened = vi.fn();
-    window.addEventListener("omb:open-command-palette", opened);
+    window.addEventListener("aibot:open-command-palette", opened);
     const search = railSearch(render(true).tree);
     expect(edge(render(true).tree), "no edge to drag while a side panel holds it collapsed").toBeUndefined();
     search();
@@ -473,9 +470,9 @@ describe("the sidebar's Unread section", () => {
     };
     openDodo();
     fixture.state = reducer(fixture.state, { type: "newTask", botId: "dodo" });
-    expect(fixture.state.newChat?.botId).toBe("dodo");
+    expect(fixture.state.newChat).toBeUndefined();
     let tree = render().tree;
-    expect(listedBots(tree)).toEqual(["cora", "bea", "atlas", "dodo", "eve"]);
+    expect(listedBots(tree)).toEqual(["cora", "dodo", "bea", "atlas", "eve"]);
     expect(unreadHeader(tree)!.props.count).toBe(2);
 
     openDodo();
@@ -599,9 +596,9 @@ describe("the sidebar's Unread section", () => {
 
     fixture.advanced = true;
     tree = render().tree;
-    expect(sectionOrder(tree).slice(0, 2)).toEqual([PINNED_SECTION_ID, UNREAD_SECTION_ID]);
-    expect(listedBots(tree)).toEqual(["chief", "bea", "cora"]);
-    expect(unreadHeader(tree)!.props).toMatchObject({ count: 1, reorderable: false, line: false });
+    expect(sectionOrder(tree).slice(0, 2)).toEqual([UNREAD_SECTION_ID, BOTS_SECTION_ID]);
+    expect(listedBots(tree)).toEqual(["bea", "cora"]);
+    expect(unreadHeader(tree)!.props).toMatchObject({ count: 1, reorderable: false, line: true });
   });
 
   it("stays at the top whatever order the sections were dragged into", () => {

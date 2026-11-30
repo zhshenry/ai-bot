@@ -37,7 +37,7 @@ describe("legacy model connections", () => {
     const cfg: AppConfig = { instances: {
       "pi-agent": { driver: "pi-agent", config: { url: "https://pi.example/v1", models: ["pi-model"] } },
       claude: { driver: "claudeAgent", config: { nativeConfig: true } },
-      openai: { driver: "openai-compat", config: { url: "https://api.openai.com/v1", apiKeyEnv: "OMB_OPENAI_API_KEY" } },
+      openai: { driver: "openai-compat", config: { url: "https://api.openai.com/v1", apiKeyEnv: "AI_BOT_OPENAI_API_KEY" } },
     } };
     expect(instanceConfigs(cfg)["pi-agent"].config).toEqual(cfg.instances!["pi-agent"].config);
     expect(instanceConfigs(cfg).claude.driver).toBe("claudeAgent");

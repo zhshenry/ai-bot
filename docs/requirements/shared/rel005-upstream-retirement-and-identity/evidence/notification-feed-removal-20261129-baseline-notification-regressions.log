@@ -1,0 +1,148 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+stdout | scripts/testing/store-read-ratchet.test.ts > whole-store reads > no file calls useStore() more often than written here
+Fewer useStore() calls than written in scripts/testing/store-read-ratchet.test.ts; lower these numbers (or run node scripts/tighten-ratchets.mjs):
+src/components/ActivityPanel.tsx: 1 → 0
+src/components/CallView.tsx: 4 → 3
+src/components/ChatEmptyState.tsx: 1 → 0
+src/components/HelperIntro.tsx: 1 → 0
+src/components/RoutineScheduleNote.tsx: 1 → 0
+src/components/SidebarConnectApps.tsx: 2 → 1
+src/components/SidebarFooter.tsx: 3 → 2
+src/components/WindowFrameBar.tsx: 1 → 0
+src/components/announcements/AnnouncementsPage.tsx: 2 → 1
+src/components/app/PageTools.tsx: 1 → 0
+
+ ❯ scripts/testing/store-read-ratchet.test.ts (1 test | 1 failed) 199ms
+     × no file calls useStore() more often than written here 197ms
+ ❯ src/lib/notify.test.ts (24 tests | 4 failed) 109ms
+     × shows a notification after permission is granted 5ms
+     × groups under the bot, not the thread 1ms
+     × asks main, with the thread to come back to, and shows no banner of its own 13ms
+     × keys coalescing on botId and omits a missing avatar 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  scripts/testing/store-read-ratchet.test.ts > whole-store reads > no file calls useStore() more often than written here
+AssertionError: See src/state/store-select.ts: expected [ …(3) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "src/components/ComputerPanelLoading.tsx calls useStore() 1 times, and is not listed: select what it draws with useStoreSelector",
++   "src/components/execution/ExecutionPanel.tsx calls useStore() 2 times, and is not listed: select what it draws with useStoreSelector",
++   "src/components/island/IslandChat.tsx calls useStore() 1 times, and is not listed: select what it draws with useStoreSelector",
++ ]
+
+ ❯ scripts/testing/store-read-ratchet.test.ts:211:52
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/lib/notify.test.ts > desktop notifications > shows a notification after permission is granted
+AssertionError: expected FakeNotification{ …(3) } to match object { title: 'Maus finished', …(1) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+- {
++ FakeNotification {
+    "options": {
+      "body": "All done",
+-     "tag": "aibot:bot-1",
++     "tag": "ai-bot:bot-1",
+    },
+    "title": "Maus finished",
+  }
+
+ ❯ src/lib/notify.test.ts:88:24
+     86|     showNotification(frame, vi.fn());
+     87|     expect(notices).toHaveLength(1);
+     88|     expect(notices[0]).toMatchObject({ title: frame.title, options: { …
+       |                        ^
+     89|   });
+     90|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/lib/notify.test.ts > desktop notifications > groups under the bot, not the thread
+AssertionError: expected 'ai-bot:bot-1' to be 'aibot:bot-1' // Object.is equality
+
+Expected: "aibot:bot-1"
+Received: "ai-bot:bot-1"
+
+ ❯ src/lib/notify.test.ts:146:38
+    144|     );
+    145|
+    146|     expect(notices[0]?.options?.tag).toBe(`aibot:${frame.botId}`);
+       |                                      ^
+    147|     expect(notices[1]?.options?.tag).toBe(`aibot:${frame.botId}`);
+    148|     showNotification({ ...frame, botId: "bot-2" }, vi.fn());
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/lib/notify.test.ts > on the desktop app, where main shows the banner so its click outlives the page > asks main, with the thread to come back to, and shows no banner of its own
+AssertionError: expected "vi.fn()" to be called with arguments: [ { title: 'Maus finished', …(6) } ]
+
+Received:
+
+  1st vi.fn() call:
+
+@@ -2,10 +2,10 @@
+    {
+      "body": "All done",
+      "botId": "bot-1",
+      "picture": "/api/attachments/face.png",
+      "silent": false,
+-     "tag": "aibot:bot-1",
++     "tag": "ai-bot:bot-1",
+      "threadId": "thread-1",
+      "title": "Maus finished",
+    },
+  ]
+
+
+Number of calls: 1
+
+ ❯ src/lib/notify.test.ts:177:18
+    175|     showNotification(frame, vi.fn(), "/api/attachments/face.png");
+    176|     await flush();
+    177|     expect(show).toHaveBeenCalledWith({
+       |                  ^
+    178|       title: frame.title, body: frame.body, tag: "aibot:bot-1", silent…
+    179|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/lib/notify.test.ts > buildNotificationOptions > keys coalescing on botId and omits a missing avatar
+AssertionError: expected { Object (tag, icon) } to deeply equal { tag: 'aibot:bot-9', icon: undefined }
+
+- Expected
++ Received
+
+  {
+    "icon": undefined,
+-   "tag": "aibot:bot-9",
++   "tag": "ai-bot:bot-9",
+  }
+
+ ❯ src/lib/notify.test.ts:238:55
+    236| describe("buildNotificationOptions", () => {
+    237|   it("keys coalescing on botId and omits a missing avatar", () => {
+    238|     expect(buildNotificationOptions({ id: "bot-9" })).toEqual({
+       |                                                       ^
+    239|       tag: "aibot:bot-9",
+    240|       icon: undefined,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  5 failed | 20 passed (25)
+   Start at  20:48:31
+   Duration  2.28s (transform 894ms, setup 1.47s, import 63ms, tests 308ms, environment 0ms)
+

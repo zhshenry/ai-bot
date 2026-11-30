@@ -1,18 +1,11 @@
 
 
 import { useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
-import { ArrowUpRight, ChevronRight, Laptop, Search, X } from "lucide-react";
-import { cloudColor } from "@/lib/cloud-look";
-import { placeInitials } from "@/lib/places";
+import { ArrowUpRight, ChevronRight, Search, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { productName } from "@/lib/brand";
 import { useStoreSelector } from "@/state/store-select";
-import { InitialsAvatar } from "../Avatar";
-import { PlaceMark } from "../PlacesRail";
-import { profileInitials } from "../SidebarProfileMenu";
-
-import { useYou } from "./account-summary";
 import type { SettingsPlace } from "./settings-context";
 import { pageById, type SearchHit, type SettingsContext, type SettingsOwner, type SettingsPage, type SettingsPageId } from "./settings-index";
 import { useUpdaterState } from "@/lib/updater";
@@ -21,38 +14,7 @@ import { desktopAppVersion } from "@/lib/app-links";
 
 export const NAV_ITEM = "relative flex h-8 w-full shrink-0 cursor-pointer items-center gap-2 rounded-lg px-[9px] py-[7px] text-left text-[13px] leading-5 text-ink transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
-const NAV_ORDER: readonly SettingsPageId[] = ["app", "appearance", "ai", "bots", "desktops", "data", "vault"];
-
-/** A place's badge as its rail circle draws it; with no colour of its own (This computer, or a Cloud in a browser) it is a
- * quiet filled tile with an edge, so it never vanishes on the sheet. */
-export function PlaceBadge({ place, size }: { place: Pick<SettingsPlace, "kind" | "name" | "color"> & { named?: boolean }; size: number }) {
-  if (cloudColor(place.color)) {
-    return <PlaceMark place={{ kind: place.kind === "server" ? "cloud" : place.kind, name: place.name, color: place.color, ...(place.named ? { named: true as const } : {}) }} size={size} />;
-  }
-  const glyph = size <= 14 ? 10 : size <= 20 ? 12 : 14;
-  return (
-    <span aria-hidden="true" data-place-badge={place.kind}
-      className="grid shrink-0 place-items-center bg-ink/[0.06] font-semibold leading-none text-ink-secondary shadow-[inset_0_0_0_0.5px_var(--settings-edge)]"
-      style={{ width: size, height: size, borderRadius: Math.round(size * 0.3), fontSize: Math.max(7, Math.round(size * 0.4)) }}>
-      {place.kind === "computer" && !place.named ? <Laptop size={glyph} /> : placeInitials(place.name)}
-    </span>
-  );
-}
-
-export function AppIcon({ size }: { size: number }) {
-  // A 0.5 px edge keeps the tile's shape on a dark sheet, where its own black would melt into Midnight's.
-  return (
-    <span className="relative shrink-0" style={{ width: size, height: size }}>
-      <img src="/app-icon.svg" alt="" width={size} height={size} className="rounded-[6px]" style={{ width: size, height: size }} />
-      <span aria-hidden="true" className="absolute inset-0 rounded-[6px] shadow-[inset_0_0_0_0.5px_var(--settings-edge)]" />
-    </span>
-  );
-}
-
-export function YouAvatar({ size }: { size: number }) {
-  const { profile } = useYou();
-  return <InitialsAvatar initials={profileInitials(profile)} avatarUrl={profile?.avatarUrl} size={size} fontSize={Math.round(size * 0.42)} className="bg-ink/[0.08]" />;
-}
+const NAV_ORDER: readonly SettingsPageId[] = ["app", "appearance", "island", "shortcuts", "ai", "bots", "desktops", "data", "vault", "about"];
 
 /** The place's one status line under its name: bots on This computer, power on a Cloud. */
 export function usePlaceSubLine(place: SettingsPlace): string {
@@ -251,8 +213,8 @@ function HitRow({ ctx, place, hit, query, onHit }: { ctx: SettingsContext; place
   );
 }
 
-const PAGE_OWNER: Record<SettingsPageId, SettingsOwner> = { app: "app", appearance: "app", ai: "place", bots: "place", desktops: "place", data: "place", vault: "place" };
-const PAGE_KEY = Object.fromEntries(["app", "appearance", "ai", "bots", "desktops", "data", "vault"].map(id => [id, pageById(id as SettingsPageId).labelKey])) as Record<SettingsPageId, Parameters<typeof t>[0]>;
+const PAGE_OWNER: Record<SettingsPageId, SettingsOwner> = { app: "app", appearance: "app", island: "app", shortcuts: "app", ai: "place", bots: "place", desktops: "place", data: "place", vault: "place", about: "app" };
+const PAGE_KEY = Object.fromEntries(NAV_ORDER.map(id => [id, pageById(id).labelKey])) as Record<SettingsPageId, Parameters<typeof t>[0]>;
 
 /** A result's second line: its owner and its page ("This computer › Devices"), or what a jump opens. */
 export function searchWhere(hit: SearchHit, place: SettingsPlace, ctx: SettingsContext): { owner: string; page?: string } | null {
@@ -271,7 +233,6 @@ export function searchLocation(hit: SearchHit, place: SettingsPlace, ctx: Settin
   if (entry.jump === "apps") return t("settings.search.opensApps");
   if (entry.jump === "bot") return t("settings.search.onEachBot");
   if (entry.jump === "automations") return t("settings.search.opensAutomations");
-  if (entry.jump === "shortcuts") return t("settings.search.opensShortcuts");
   const owner = PAGE_OWNER[entry.page];
   // Every location starts with its owner (the place, Your account, This app), so the path reads the same everywhere.
   const ownerName = hit.elsewhere ? t("rail.thisComputer") : owner === "place" ? place.name : ownerLabel(owner, place, ctx.desktop);

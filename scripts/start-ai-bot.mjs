@@ -11,14 +11,14 @@ if (!["win32", "linux"].includes(process.platform)) throw new Error(`AI Bot supp
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const dev = process.argv.includes("--dev");
-if (!dev && !existsSync(join(root, "dist", "index.html"))) throw new Error("Build AI Bot first: npm run build");
+if (!dev && !existsSync(join(root, ".aibot-scratch/build/ui", "index.html"))) throw new Error("Build AI Bot first: npm run build");
 const port = Number(process.env.AI_BOT_PORT || process.env.ONOBOT_PORT || 18799);
 const url = `http://127.0.0.1:${port}`;
 const uiPort = Number(process.env.AI_BOT_UI_PORT || process.env.ONOBOT_UI_PORT || port + 2);
 const rendererUrl = dev ? `http://127.0.0.1:${uiPort}` : url;
 const web = process.argv.includes("--web");
 const electron = web ? null : createRequire(import.meta.url)("electron");
-const dataDir = process.env.OMB_DATA_DIR || process.env.AI_BOT_DATA_DIR || process.env.ONOBOT_DATA_DIR || join(homedir(), ".aibot");
+const dataDir = process.env.AI_BOT_DATA_DIR || process.env.ONOBOT_DATA_DIR || join(homedir(), ".aibot");
 for (const candidate of dev ? [port, port + 1, uiPort] : [port, port + 1]) {
   await new Promise((resolve, reject) => {
     const probe = createServer();
@@ -26,10 +26,10 @@ for (const candidate of dev ? [port, port + 1, uiPort] : [port, port + 1]) {
     probe.listen(candidate, "127.0.0.1", () => probe.close(resolve));
   });
 }
-const env = { ...process.env, OMB_DATA_DIR: dataDir, OMB_COMPANION_DIR: join(dataDir, "companion"), OMB_PORT: String(port),
-  OMB_WEBHOOK_PORT: String(port + 1), OMB_UI_PORT: String(uiPort), OMB_STATIC_DIR: join(root, "dist"), ELECTRON_START_URL: rendererUrl,
+const env = { ...process.env, AI_BOT_DATA_DIR: dataDir, AI_BOT_COMPANION_DIR: join(dataDir, "companion"), AI_BOT_PORT: String(port),
+  AI_BOT_WEBHOOK_PORT: String(port + 1), AI_BOT_UI_PORT: String(uiPort), AI_BOT_STATIC_DIR: join(root, ".aibot-scratch/build/ui"), ELECTRON_START_URL: rendererUrl,
   AI_BOT_DESKTOP_SERVER: web ? "0" : "1", ...(dev ? { AI_BOT_DEV_LAUNCH: "1" } : {}) };
-if (dev) delete env.OMB_STATIC_DIR;
+if (dev) delete env.AI_BOT_STATIC_DIR;
 const children = [];
 let stopping = false;
 function stop(code = 0) {

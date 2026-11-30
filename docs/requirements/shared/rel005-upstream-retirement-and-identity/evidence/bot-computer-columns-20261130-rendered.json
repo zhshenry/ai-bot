@@ -1,0 +1,7744 @@
+{
+  "status": "passed",
+  "scope": "Actual Electron, scripted Pi, temporary user profile and server data. No live user data, desktop capture, browser installation, login or model calls. Browser plugin unavailable; repository CDP helper used.",
+  "checks": [
+    "zh: independent columns and closing, navigation folds first, narrow selection, same Bot DOM/tab/scroll, retained computer tab, resize persistence, real fixture sends visible, phone switching and Escape",
+    "en: independent columns and closing, navigation folds first, narrow selection, same Bot DOM/tab/scroll, retained computer tab, resize persistence, real fixture sends visible, phone switching and Escape",
+    "phone Back closes the selected pane then the remaining pane, preserving the draft"
+  ],
+  "samples": [
+    {
+      "name": "zh initial",
+      "window": 1700,
+      "full": false,
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 1420,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "bot": null,
+      "computer": null,
+      "botVisible": false,
+      "computerVisible": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "sameBot": false,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 510,
+        "y": 600,
+        "width": 960,
+        "height": 44,
+        "right": 1470,
+        "bottom": 644
+      },
+      "texts": [],
+      "buttons": [
+        {
+          "label": "打开 Fixture Starter 的资料",
+          "rect": {
+            "x": 913.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 1066.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model\n使用 Fixture Starter 的模型",
+          "rect": {
+            "x": 1418,
+            "y": 47.5,
+            "width": 218,
+            "height": 36,
+            "right": 1636,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "机器人的屏幕",
+          "rect": {
+            "x": 1644,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 1680,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "添加",
+          "rect": {
+            "x": 518,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 546,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "上下文",
+          "rect": {
+            "x": 1362,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1390,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "开始听写",
+          "rect": {
+            "x": 1398,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1426,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "在代理配置中设置声音后才能通话",
+          "rect": {
+            "x": 1434,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1462,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "给 Fixture Starter 发消息"
+    },
+    {
+      "name": "before computer entry",
+      "window": 1700,
+      "full": false,
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 1100,
+        "height": 624,
+        "right": 1380,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 1380,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "computer": null,
+      "botVisible": true,
+      "computerVisible": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 68,
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 350,
+        "y": 600,
+        "width": 960,
+        "height": 44,
+        "right": 1310,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 762,
+          "y": 275,
+          "width": 531.09375,
+          "right": 1293.09375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 762,
+          "y": 297,
+          "width": 60.7734375,
+          "right": 822.7734375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "打开 Fixture Starter 的资料",
+          "rect": {
+            "x": 753.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 906.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 1280,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 1316,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "机器人的屏幕",
+          "rect": {
+            "x": 1324,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 1360,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "添加",
+          "rect": {
+            "x": 358,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 386,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "上下文 0%",
+          "rect": {
+            "x": 1202,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1230,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "开始听写",
+          "rect": {
+            "x": 1238,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1266,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "在代理配置中设置声音后才能通话",
+          "rect": {
+            "x": 1274,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1302,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "给 Fixture Starter 发消息"
+    },
+    {
+      "name": "zh wide",
+      "window": 1700,
+      "full": false,
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 700,
+        "height": 624,
+        "right": 980,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 980,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1300,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 1300,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "botVisible": true,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 68,
+      "computerTab": "computer-panel-tabs-tab-computer",
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 296,
+        "y": 600,
+        "width": 668,
+        "height": 44,
+        "right": 964,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 441.6015625,
+          "y": 275,
+          "width": 500.7109375,
+          "right": 942.3125,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 297,
+          "width": 91.15625,
+          "right": 532.7578125,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "打开 Fixture Starter 的资料",
+          "rect": {
+            "x": 553.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 706.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 880,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 916,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "机器人的屏幕",
+          "rect": {
+            "x": 924,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 960,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "添加",
+          "rect": {
+            "x": 304,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 332,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "上下文 0%",
+          "rect": {
+            "x": 856,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 884,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "开始听写",
+          "rect": {
+            "x": 892,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 920,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "在代理配置中设置声音后才能通话",
+          "rect": {
+            "x": 928,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 956,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "computer-panel-tabs-tab-computer"
+    },
+    {
+      "name": "zh folded navigation",
+      "window": 1400,
+      "full": false,
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 588,
+        "height": 624,
+        "right": 680,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 680,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1000,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 1000,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1400,
+        "bottom": 660
+      },
+      "botVisible": true,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 68,
+      "computerTab": "computer-panel-tabs-tab-computer",
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 556,
+        "height": 44,
+        "right": 664,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 231.203125,
+          "y": 275,
+          "width": 409.5546875,
+          "right": 640.7578125,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 231.203125,
+          "y": 297,
+          "width": 182.3046875,
+          "right": 413.5078125,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "打开 Fixture Starter 的资料",
+          "rect": {
+            "x": 309.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 462.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 580,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 616,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "机器人的屏幕",
+          "rect": {
+            "x": 624,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 660,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "添加",
+          "rect": {
+            "x": 116,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 144,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "上下文 0%",
+          "rect": {
+            "x": 556,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 584,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "开始听写",
+          "rect": {
+            "x": 592,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 620,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "在代理配置中设置声音后才能通话",
+          "rect": {
+            "x": 628,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 656,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "computer-panel-tabs-tab-computer"
+    },
+    {
+      "name": "zh details hidden",
+      "window": 1200,
+      "full": false,
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 708,
+        "height": 624,
+        "right": 800,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 800,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1200,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 676,
+        "height": 44,
+        "right": 784,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 255.203125,
+          "y": 275,
+          "width": 515.8984375,
+          "right": 771.1015625,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 255.203125,
+          "y": 297,
+          "width": 75.9609375,
+          "right": 331.1640625,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "打开 Fixture Starter 的资料",
+          "rect": {
+            "x": 369.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 522.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 700,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 736,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "机器人的屏幕",
+          "rect": {
+            "x": 744,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 780,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "添加",
+          "rect": {
+            "x": 116,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 144,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "上下文 0%",
+          "rect": {
+            "x": 676,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 704,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "开始听写",
+          "rect": {
+            "x": 712,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 740,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "在代理配置中设置声音后才能通话",
+          "rect": {
+            "x": 748,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 776,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "name": "zh select Bot",
+      "window": 1200,
+      "full": false,
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 788,
+        "height": 624,
+        "right": 880,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 880,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1200,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "botVisible": true,
+      "computerVisible": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 68,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 756,
+        "height": 44,
+        "right": 864,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 316,
+          "y": 275,
+          "width": 531.09375,
+          "right": 847.09375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 316,
+          "y": 297,
+          "width": 60.7734375,
+          "right": 376.7734375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "打开 Fixture Starter 的资料",
+          "rect": {
+            "x": 409.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 562.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 780,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 816,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "机器人的屏幕",
+          "rect": {
+            "x": 824,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 860,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "添加",
+          "rect": {
+            "x": 116,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 144,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "上下文 0%",
+          "rect": {
+            "x": 756,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 784,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "开始听写",
+          "rect": {
+            "x": 792,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 820,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "在代理配置中设置声音后才能通话",
+          "rect": {
+            "x": 828,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 856,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "bot-panel"
+    },
+    {
+      "name": "before computer entry",
+      "window": 1200,
+      "full": false,
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 788,
+        "height": 624,
+        "right": 880,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 880,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1200,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "botVisible": true,
+      "computerVisible": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 68,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 756,
+        "height": 44,
+        "right": 864,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 316,
+          "y": 275,
+          "width": 531.09375,
+          "right": 847.09375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 316,
+          "y": 297,
+          "width": 60.7734375,
+          "right": 376.7734375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "打开 Fixture Starter 的资料",
+          "rect": {
+            "x": 409.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 562.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 780,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 816,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "机器人的屏幕",
+          "rect": {
+            "x": 824,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 860,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "添加",
+          "rect": {
+            "x": 116,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 144,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "上下文 0%",
+          "rect": {
+            "x": 756,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 784,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "开始听写",
+          "rect": {
+            "x": 792,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 820,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "在代理配置中设置声音后才能通话",
+          "rect": {
+            "x": 828,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 856,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "bot-panel"
+    },
+    {
+      "name": "zh select computer",
+      "window": 1200,
+      "full": false,
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 708,
+        "height": 624,
+        "right": 800,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 800,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1200,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 676,
+        "height": 44,
+        "right": 784,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 255.203125,
+          "y": 275,
+          "width": 515.8984375,
+          "right": 771.1015625,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 255.203125,
+          "y": 297,
+          "width": 75.9609375,
+          "right": 331.1640625,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "打开 Fixture Starter 的资料",
+          "rect": {
+            "x": 369.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 522.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 700,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 736,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "机器人的屏幕",
+          "rect": {
+            "x": 744,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 780,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "添加",
+          "rect": {
+            "x": 116,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 144,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "上下文 0%",
+          "rect": {
+            "x": 676,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 704,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "开始听写",
+          "rect": {
+            "x": 712,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 740,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "在代理配置中设置声音后才能通话",
+          "rect": {
+            "x": 748,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 776,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "name": "zh expanded",
+      "window": 1700,
+      "full": false,
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 700,
+        "height": 624,
+        "right": 980,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 980,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1300,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 1300,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "botVisible": true,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 68,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 296,
+        "y": 600,
+        "width": 668,
+        "height": 44,
+        "right": 964,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 441.6015625,
+          "y": 275,
+          "width": 500.7109375,
+          "right": 942.3125,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 297,
+          "width": 91.15625,
+          "right": 532.7578125,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "打开 Fixture Starter 的资料",
+          "rect": {
+            "x": 553.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 706.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 880,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 916,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "机器人的屏幕",
+          "rect": {
+            "x": 924,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 960,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "添加",
+          "rect": {
+            "x": 304,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 332,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "上下文 0%",
+          "rect": {
+            "x": 856,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 884,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "开始听写",
+          "rect": {
+            "x": 892,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 920,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "发送消息",
+          "rect": {
+            "x": 928,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 956,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "FOCUS_DRAFT_zh",
+      "focus": "给 Fixture Starter 发消息"
+    },
+    {
+      "name": "zh existing computer entry",
+      "window": 1700,
+      "full": false,
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 700,
+        "height": 624,
+        "right": 980,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 980,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1300,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 1300,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "botVisible": true,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "tab": "computer",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 296,
+        "y": 600,
+        "width": 668,
+        "height": 44,
+        "right": 964,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 441.6015625,
+          "y": 275,
+          "width": 500.7109375,
+          "right": 942.3125,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 297,
+          "width": 91.15625,
+          "right": 532.7578125,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "打开 Fixture Starter 的资料",
+          "rect": {
+            "x": 553.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 706.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 880,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 916,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "机器人的屏幕",
+          "rect": {
+            "x": 924,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 960,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "添加",
+          "rect": {
+            "x": 304,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 332,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "上下文 0%",
+          "rect": {
+            "x": 856,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 884,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "开始听写",
+          "rect": {
+            "x": 892,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 920,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "在代理配置中设置声音后才能通话",
+          "rect": {
+            "x": 928,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 956,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "name": "zh resized computer",
+      "window": 1700,
+      "full": false,
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 768,
+        "height": 624,
+        "right": 860,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 860,
+        "y": 36,
+        "width": 840,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "tab": "computer",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 736,
+        "height": 44,
+        "right": 844,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 296,
+          "y": 275,
+          "width": 531.09375,
+          "right": 827.09375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 296,
+          "y": 297,
+          "width": 60.7734375,
+          "right": 356.7734375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "打开 Fixture Starter 的资料",
+          "rect": {
+            "x": 399.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 552.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 760,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 796,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "机器人的屏幕",
+          "rect": {
+            "x": 804,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 840,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "添加",
+          "rect": {
+            "x": 116,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 144,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "上下文 0%",
+          "rect": {
+            "x": 736,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 764,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "开始听写",
+          "rect": {
+            "x": 772,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 800,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "在代理配置中设置声音后才能通话",
+          "rect": {
+            "x": 808,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 836,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "调整面板大小"
+    },
+    {
+      "name": "zh close computer independently",
+      "window": 1700,
+      "full": false,
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 1100,
+        "height": 624,
+        "right": 1380,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 1380,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "computer": null,
+      "botVisible": true,
+      "computerVisible": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "tab": "computer",
+      "scroll": 0,
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 350,
+        "y": 600,
+        "width": 960,
+        "height": 44,
+        "right": 1310,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 762,
+          "y": 275,
+          "width": 531.09375,
+          "right": 1293.09375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 762,
+          "y": 297,
+          "width": 60.7734375,
+          "right": 822.7734375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "打开 Fixture Starter 的资料",
+          "rect": {
+            "x": 753.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 906.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 1280,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 1316,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "机器人的屏幕",
+          "rect": {
+            "x": 1324,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 1360,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "添加",
+          "rect": {
+            "x": 358,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 386,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "上下文 0%",
+          "rect": {
+            "x": 1202,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1230,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "开始听写",
+          "rect": {
+            "x": 1238,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1266,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "在代理配置中设置声音后才能通话",
+          "rect": {
+            "x": 1274,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1302,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "给 Fixture Starter 发消息"
+    },
+    {
+      "name": "before computer entry",
+      "window": 1700,
+      "full": false,
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 1100,
+        "height": 624,
+        "right": 1380,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 1380,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "computer": null,
+      "botVisible": true,
+      "computerVisible": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "tab": "computer",
+      "scroll": 0,
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 350,
+        "y": 600,
+        "width": 960,
+        "height": 44,
+        "right": 1310,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 762,
+          "y": 275,
+          "width": 531.09375,
+          "right": 1293.09375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 762,
+          "y": 297,
+          "width": 60.7734375,
+          "right": 822.7734375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "打开 Fixture Starter 的资料",
+          "rect": {
+            "x": 753.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 906.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 1280,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 1316,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "机器人的屏幕",
+          "rect": {
+            "x": 1324,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 1360,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "添加",
+          "rect": {
+            "x": 358,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 386,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "上下文 0%",
+          "rect": {
+            "x": 1202,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1230,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "开始听写",
+          "rect": {
+            "x": 1238,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1266,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "在代理配置中设置声音后才能通话",
+          "rect": {
+            "x": 1274,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1302,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "给 Fixture Starter 发消息"
+    },
+    {
+      "name": "zh remembered width",
+      "window": 1700,
+      "full": false,
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 768,
+        "height": 624,
+        "right": 860,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 860,
+        "y": 36,
+        "width": 840,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "tab": "computer",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 736,
+        "height": 44,
+        "right": 844,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 296,
+          "y": 275,
+          "width": 531.09375,
+          "right": 827.09375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 296,
+          "y": 297,
+          "width": 60.7734375,
+          "right": 356.7734375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "打开 Fixture Starter 的资料",
+          "rect": {
+            "x": 399.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 552.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 760,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 796,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "机器人的屏幕",
+          "rect": {
+            "x": 804,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 840,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "添加",
+          "rect": {
+            "x": 116,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 144,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "上下文 0%",
+          "rect": {
+            "x": 736,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 764,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "开始听写",
+          "rect": {
+            "x": 772,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 800,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "在代理配置中设置声音后才能通话",
+          "rect": {
+            "x": 808,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 836,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "name": "zh close Bot independently",
+      "window": 1700,
+      "full": false,
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 1020,
+        "height": 624,
+        "right": 1300,
+        "bottom": 660
+      },
+      "bot": null,
+      "computer": {
+        "x": 1300,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": false,
+      "sameBody": false,
+      "overflow": false,
+      "composer": {
+        "x": 310,
+        "y": 600,
+        "width": 960,
+        "height": 44,
+        "right": 1270,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 722,
+          "y": 275,
+          "width": 531.09375,
+          "right": 1253.09375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 722,
+          "y": 297,
+          "width": 60.7734375,
+          "right": 782.7734375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "打开 Fixture Starter 的资料",
+          "rect": {
+            "x": 713.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 866.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 1200,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 1236,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "机器人的屏幕",
+          "rect": {
+            "x": 1244,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 1280,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "添加",
+          "rect": {
+            "x": 318,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 346,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "上下文 0%",
+          "rect": {
+            "x": 1162,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1190,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "开始听写",
+          "rect": {
+            "x": 1198,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1226,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "在代理配置中设置声音后才能通话",
+          "rect": {
+            "x": 1234,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1262,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "给 Fixture Starter 发消息"
+    },
+    {
+      "name": "zh narrow desktop",
+      "window": 900,
+      "full": false,
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 448,
+        "height": 624,
+        "right": 540,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 540,
+        "y": 36,
+        "width": 360,
+        "height": 624,
+        "right": 900,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": false,
+      "sameBody": false,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 416,
+        "height": 44,
+        "right": 524,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 203.203125,
+          "y": 337,
+          "width": 288.0234375,
+          "right": 491.2265625,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 203.203125,
+          "y": 359,
+          "width": 303.84375,
+          "right": 507.046875,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "打开 Fixture Starter 的资料",
+          "rect": {
+            "x": 112,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 265.109375,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 440,
+            "y": 89,
+            "width": 36,
+            "height": 36,
+            "right": 476,
+            "bottom": 125
+          },
+          "clickable": true
+        },
+        {
+          "label": "机器人的屏幕",
+          "rect": {
+            "x": 484,
+            "y": 89,
+            "width": 36,
+            "height": 36,
+            "right": 520,
+            "bottom": 125
+          },
+          "clickable": true
+        },
+        {
+          "label": "添加",
+          "rect": {
+            "x": 116,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 144,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "上下文 0%",
+          "rect": {
+            "x": 416,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 444,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "开始听写",
+          "rect": {
+            "x": 452,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 480,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "在代理配置中设置声音后才能通话",
+          "rect": {
+            "x": 488,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 516,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "给 Fixture Starter 发消息"
+    },
+    {
+      "name": "zh narrow sent",
+      "window": 900,
+      "full": false,
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 448,
+        "height": 624,
+        "right": 540,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 540,
+        "y": 36,
+        "width": 360,
+        "height": 624,
+        "right": 900,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": false,
+      "sameBody": false,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 416,
+        "height": 44,
+        "right": 524,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 203.203125,
+          "y": 256,
+          "width": 288.0234375,
+          "right": 491.2265625,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 203.203125,
+          "y": 278,
+          "width": 303.84375,
+          "right": 507.046875,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 203.203125,
+          "y": 486,
+          "width": 287.3515625,
+          "right": 490.5546875,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 203.203125,
+          "y": 508,
+          "width": 227.8828125,
+          "right": 431.0859375,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "打开 Fixture Starter 的资料",
+          "rect": {
+            "x": 112,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 265.109375,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 440,
+            "y": 89,
+            "width": 36,
+            "height": 36,
+            "right": 476,
+            "bottom": 125
+          },
+          "clickable": true
+        },
+        {
+          "label": "机器人的屏幕",
+          "rect": {
+            "x": 484,
+            "y": 89,
+            "width": 36,
+            "height": 36,
+            "right": 520,
+            "bottom": 125
+          },
+          "clickable": true
+        },
+        {
+          "label": "添加",
+          "rect": {
+            "x": 116,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 144,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "上下文 0%",
+          "rect": {
+            "x": 416,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 444,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "开始听写",
+          "rect": {
+            "x": 452,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 480,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "在代理配置中设置声音后才能通话",
+          "rect": {
+            "x": 488,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 516,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "给 Fixture Starter 发消息"
+    },
+    {
+      "name": "zh phone computer",
+      "window": 600,
+      "full": true,
+      "chat": {
+        "x": 0,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 600,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 0,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 600,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "nav": {
+        "x": -600,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 0,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": false,
+      "sameBody": false,
+      "overflow": false,
+      "composer": {
+        "x": 16,
+        "y": 600,
+        "width": 568,
+        "height": 48,
+        "right": 584,
+        "bottom": 648
+      },
+      "texts": [
+        {
+          "x": 141.6015625,
+          "y": 256,
+          "width": 424.75,
+          "right": 566.3515625,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 278,
+          "width": 167.1171875,
+          "right": 308.71875,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 486,
+          "width": 424.078125,
+          "right": 565.6796875,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 508,
+          "width": 91.15625,
+          "right": 232.7578125,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "打开 Fixture Starter 的资料",
+          "rect": {
+            "x": 223.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 376.5546875,
+            "bottom": 85
+          },
+          "clickable": false
+        },
+        {
+          "label": "更多",
+          "rect": {
+            "x": 552,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 588,
+            "bottom": 83.5
+          },
+          "clickable": false
+        },
+        {
+          "label": "添加",
+          "rect": {
+            "x": 16,
+            "y": 604,
+            "width": 44,
+            "height": 44,
+            "right": 60,
+            "bottom": 648
+          },
+          "clickable": false
+        },
+        {
+          "label": "上下文 0%",
+          "rect": {
+            "x": 428,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 460,
+            "bottom": 640
+          },
+          "clickable": false
+        },
+        {
+          "label": "开始听写",
+          "rect": {
+            "x": 464,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 496,
+            "bottom": 640
+          },
+          "clickable": false
+        },
+        {
+          "label": "在代理配置中设置声音后才能通话",
+          "rect": {
+            "x": 500,
+            "y": 606,
+            "width": 36,
+            "height": 36,
+            "right": 536,
+            "bottom": 642
+          },
+          "clickable": false
+        },
+        {
+          "label": "发送消息",
+          "rect": {
+            "x": 540,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 572,
+            "bottom": 640
+          },
+          "clickable": false
+        }
+      ],
+      "draft": "COLUMNS_DRAFT_zh",
+      "focus": ""
+    },
+    {
+      "name": "zh phone Bot",
+      "window": 600,
+      "full": true,
+      "chat": {
+        "x": 0,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 600,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 600,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "botVisible": true,
+      "computerVisible": false,
+      "nav": {
+        "x": -600,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 0,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": false,
+      "sameBody": false,
+      "overflow": false,
+      "composer": {
+        "x": 16,
+        "y": 600,
+        "width": 568,
+        "height": 48,
+        "right": 584,
+        "bottom": 648
+      },
+      "texts": [
+        {
+          "x": 141.6015625,
+          "y": 256,
+          "width": 424.75,
+          "right": 566.3515625,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 278,
+          "width": 167.1171875,
+          "right": 308.71875,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 486,
+          "width": 424.078125,
+          "right": 565.6796875,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 508,
+          "width": 91.15625,
+          "right": 232.7578125,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "打开 Fixture Starter 的资料",
+          "rect": {
+            "x": 223.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 376.5546875,
+            "bottom": 85
+          },
+          "clickable": false
+        },
+        {
+          "label": "更多",
+          "rect": {
+            "x": 552,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 588,
+            "bottom": 83.5
+          },
+          "clickable": false
+        },
+        {
+          "label": "添加",
+          "rect": {
+            "x": 16,
+            "y": 604,
+            "width": 44,
+            "height": 44,
+            "right": 60,
+            "bottom": 648
+          },
+          "clickable": false
+        },
+        {
+          "label": "上下文 0%",
+          "rect": {
+            "x": 428,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 460,
+            "bottom": 640
+          },
+          "clickable": false
+        },
+        {
+          "label": "开始听写",
+          "rect": {
+            "x": 464,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 496,
+            "bottom": 640
+          },
+          "clickable": false
+        },
+        {
+          "label": "在代理配置中设置声音后才能通话",
+          "rect": {
+            "x": 500,
+            "y": 606,
+            "width": 36,
+            "height": 36,
+            "right": 536,
+            "bottom": 642
+          },
+          "clickable": false
+        },
+        {
+          "label": "发送消息",
+          "rect": {
+            "x": 540,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 572,
+            "bottom": 640
+          },
+          "clickable": false
+        }
+      ],
+      "draft": "COLUMNS_DRAFT_zh",
+      "focus": "bot-panel"
+    },
+    {
+      "name": "zh phone computer switch",
+      "window": 600,
+      "full": true,
+      "chat": {
+        "x": 0,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 600,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 0,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 600,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "nav": {
+        "x": -600,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 0,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": false,
+      "sameBody": false,
+      "overflow": false,
+      "composer": {
+        "x": 16,
+        "y": 600,
+        "width": 568,
+        "height": 48,
+        "right": 584,
+        "bottom": 648
+      },
+      "texts": [
+        {
+          "x": 141.6015625,
+          "y": 256,
+          "width": 424.75,
+          "right": 566.3515625,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 278,
+          "width": 167.1171875,
+          "right": 308.71875,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 486,
+          "width": 424.078125,
+          "right": 565.6796875,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 508,
+          "width": 91.15625,
+          "right": 232.7578125,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "打开 Fixture Starter 的资料",
+          "rect": {
+            "x": 223.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 376.5546875,
+            "bottom": 85
+          },
+          "clickable": false
+        },
+        {
+          "label": "更多",
+          "rect": {
+            "x": 552,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 588,
+            "bottom": 83.5
+          },
+          "clickable": false
+        },
+        {
+          "label": "添加",
+          "rect": {
+            "x": 16,
+            "y": 604,
+            "width": 44,
+            "height": 44,
+            "right": 60,
+            "bottom": 648
+          },
+          "clickable": false
+        },
+        {
+          "label": "上下文 0%",
+          "rect": {
+            "x": 428,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 460,
+            "bottom": 640
+          },
+          "clickable": false
+        },
+        {
+          "label": "开始听写",
+          "rect": {
+            "x": 464,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 496,
+            "bottom": 640
+          },
+          "clickable": false
+        },
+        {
+          "label": "在代理配置中设置声音后才能通话",
+          "rect": {
+            "x": 500,
+            "y": 606,
+            "width": 36,
+            "height": 36,
+            "right": 536,
+            "bottom": 642
+          },
+          "clickable": false
+        },
+        {
+          "label": "发送消息",
+          "rect": {
+            "x": 540,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 572,
+            "bottom": 640
+          },
+          "clickable": false
+        }
+      ],
+      "draft": "COLUMNS_DRAFT_zh",
+      "focus": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "name": "zh phone computer close",
+      "window": 600,
+      "full": true,
+      "chat": {
+        "x": 0,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 600,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 600,
+        "bottom": 660
+      },
+      "computer": null,
+      "botVisible": true,
+      "computerVisible": false,
+      "nav": {
+        "x": -600,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 0,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 0,
+      "sameBot": false,
+      "sameBody": false,
+      "overflow": false,
+      "composer": {
+        "x": 16,
+        "y": 600,
+        "width": 568,
+        "height": 48,
+        "right": 584,
+        "bottom": 648
+      },
+      "texts": [
+        {
+          "x": 141.6015625,
+          "y": 256,
+          "width": 424.75,
+          "right": 566.3515625,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 278,
+          "width": 167.1171875,
+          "right": 308.71875,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 486,
+          "width": 424.078125,
+          "right": 565.6796875,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 508,
+          "width": 91.15625,
+          "right": 232.7578125,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "打开 Fixture Starter 的资料",
+          "rect": {
+            "x": 223.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 376.5546875,
+            "bottom": 85
+          },
+          "clickable": false
+        },
+        {
+          "label": "更多",
+          "rect": {
+            "x": 552,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 588,
+            "bottom": 83.5
+          },
+          "clickable": false
+        },
+        {
+          "label": "添加",
+          "rect": {
+            "x": 16,
+            "y": 604,
+            "width": 44,
+            "height": 44,
+            "right": 60,
+            "bottom": 648
+          },
+          "clickable": false
+        },
+        {
+          "label": "上下文 0%",
+          "rect": {
+            "x": 428,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 460,
+            "bottom": 640
+          },
+          "clickable": false
+        },
+        {
+          "label": "开始听写",
+          "rect": {
+            "x": 464,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 496,
+            "bottom": 640
+          },
+          "clickable": false
+        },
+        {
+          "label": "在代理配置中设置声音后才能通话",
+          "rect": {
+            "x": 500,
+            "y": 606,
+            "width": 36,
+            "height": 36,
+            "right": 536,
+            "bottom": 642
+          },
+          "clickable": false
+        },
+        {
+          "label": "发送消息",
+          "rect": {
+            "x": 540,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 572,
+            "bottom": 640
+          },
+          "clickable": false
+        }
+      ],
+      "draft": "COLUMNS_DRAFT_zh",
+      "focus": "bot-panel"
+    },
+    {
+      "name": "en initial",
+      "window": 1700,
+      "full": false,
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 1020,
+        "height": 624,
+        "right": 1300,
+        "bottom": 660
+      },
+      "bot": null,
+      "computer": {
+        "x": 1300,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": false,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 310,
+        "y": 600,
+        "width": 960,
+        "height": 44,
+        "right": 1270,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 722,
+          "y": 174,
+          "width": 531.09375,
+          "right": 1253.09375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 722,
+          "y": 196,
+          "width": 60.7734375,
+          "right": 782.7734375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 742.765625,
+          "y": 404,
+          "width": 515.234375,
+          "right": 1258,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "rect": {
+            "x": 713.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 866.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 1200,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 1236,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Bot's screen",
+          "rect": {
+            "x": 1244,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 1280,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Add",
+          "rect": {
+            "x": 318,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 346,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Context 0%",
+          "rect": {
+            "x": 1162,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1190,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Start dictation",
+          "rect": {
+            "x": 1198,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1226,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "rect": {
+            "x": 1234,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1262,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "name": "before computer entry",
+      "window": 1700,
+      "full": false,
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 700,
+        "height": 624,
+        "right": 980,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 980,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1300,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 1300,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "botVisible": true,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 80,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 296,
+        "y": 600,
+        "width": 668,
+        "height": 44,
+        "right": 964,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 441.6015625,
+          "y": 26,
+          "width": 500.7109375,
+          "right": 942.3125,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 48,
+          "width": 91.15625,
+          "right": 532.7578125,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 256,
+          "width": 469.65625,
+          "right": 911.2578125,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 278,
+          "width": 45.578125,
+          "right": 487.1796875,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 486,
+          "width": 501.0703125,
+          "right": 942.671875,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 508,
+          "width": 91.15625,
+          "right": 532.7578125,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "rect": {
+            "x": 553.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 706.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 880,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 916,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Bot's screen",
+          "rect": {
+            "x": 924,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 960,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Add",
+          "rect": {
+            "x": 304,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 332,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Context 0%",
+          "rect": {
+            "x": 856,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 884,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Start dictation",
+          "rect": {
+            "x": 892,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 920,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "rect": {
+            "x": 928,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 956,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "Message Fixture Starter"
+    },
+    {
+      "name": "en wide",
+      "window": 1700,
+      "full": false,
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 700,
+        "height": 624,
+        "right": 980,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 980,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1300,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 1300,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "botVisible": true,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 80,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 296,
+        "y": 600,
+        "width": 668,
+        "height": 44,
+        "right": 964,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 441.6015625,
+          "y": 26,
+          "width": 500.7109375,
+          "right": 942.3125,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 48,
+          "width": 91.15625,
+          "right": 532.7578125,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 256,
+          "width": 469.65625,
+          "right": 911.2578125,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 278,
+          "width": 45.578125,
+          "right": 487.1796875,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 486,
+          "width": 501.0703125,
+          "right": 942.671875,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 508,
+          "width": 91.15625,
+          "right": 532.7578125,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "rect": {
+            "x": 553.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 706.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 880,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 916,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Bot's screen",
+          "rect": {
+            "x": 924,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 960,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Add",
+          "rect": {
+            "x": 304,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 332,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Context 0%",
+          "rect": {
+            "x": 856,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 884,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Start dictation",
+          "rect": {
+            "x": 892,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 920,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "rect": {
+            "x": 928,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 956,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "Message Fixture Starter"
+    },
+    {
+      "name": "en folded navigation",
+      "window": 1400,
+      "full": false,
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 588,
+        "height": 624,
+        "right": 680,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 680,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1000,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 1000,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1400,
+        "bottom": 660
+      },
+      "botVisible": true,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 80,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 556,
+        "height": 44,
+        "right": 664,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 231.203125,
+          "y": 26,
+          "width": 409.5546875,
+          "right": 640.7578125,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 231.203125,
+          "y": 48,
+          "width": 182.3046875,
+          "right": 413.5078125,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 231.203125,
+          "y": 256,
+          "width": 408.890625,
+          "right": 640.09375,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 231.203125,
+          "y": 278,
+          "width": 106.3515625,
+          "right": 337.5546875,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 231.203125,
+          "y": 486,
+          "width": 409.9140625,
+          "right": 641.1171875,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 231.203125,
+          "y": 508,
+          "width": 182.3046875,
+          "right": 413.5078125,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "rect": {
+            "x": 309.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 462.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 580,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 616,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Bot's screen",
+          "rect": {
+            "x": 624,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 660,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Add",
+          "rect": {
+            "x": 116,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 144,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Context 0%",
+          "rect": {
+            "x": 556,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 584,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Start dictation",
+          "rect": {
+            "x": 592,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 620,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "rect": {
+            "x": 628,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 656,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "Message Fixture Starter"
+    },
+    {
+      "name": "en details hidden",
+      "window": 1200,
+      "full": false,
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 708,
+        "height": 624,
+        "right": 800,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 800,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1200,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 676,
+        "height": 44,
+        "right": 784,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 255.203125,
+          "y": 48,
+          "width": 515.8984375,
+          "right": 771.1015625,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 255.203125,
+          "y": 70,
+          "width": 75.9609375,
+          "right": 331.1640625,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 256.765625,
+          "y": 278,
+          "width": 515.234375,
+          "right": 772,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 255.203125,
+          "y": 486,
+          "width": 516.2578125,
+          "right": 771.4609375,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 255.203125,
+          "y": 508,
+          "width": 75.9609375,
+          "right": 331.1640625,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "rect": {
+            "x": 369.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 522.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 700,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 736,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Bot's screen",
+          "rect": {
+            "x": 744,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 780,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Add",
+          "rect": {
+            "x": 116,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 144,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Context 0%",
+          "rect": {
+            "x": 676,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 704,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Start dictation",
+          "rect": {
+            "x": 712,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 740,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "rect": {
+            "x": 748,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 776,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "Message Fixture Starter"
+    },
+    {
+      "name": "en select Bot",
+      "window": 1200,
+      "full": false,
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 788,
+        "height": 624,
+        "right": 880,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 880,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1200,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "botVisible": true,
+      "computerVisible": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 80,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 756,
+        "height": 44,
+        "right": 864,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 316,
+          "y": 48,
+          "width": 531.09375,
+          "right": 847.09375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 316,
+          "y": 70,
+          "width": 60.7734375,
+          "right": 376.7734375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 336.765625,
+          "y": 278,
+          "width": 515.234375,
+          "right": 852,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 316,
+          "y": 486,
+          "width": 531.453125,
+          "right": 847.453125,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 316,
+          "y": 508,
+          "width": 60.7734375,
+          "right": 376.7734375,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "rect": {
+            "x": 409.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 562.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 780,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 816,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Bot's screen",
+          "rect": {
+            "x": 824,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 860,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Add",
+          "rect": {
+            "x": 116,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 144,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Context 0%",
+          "rect": {
+            "x": 756,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 784,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Start dictation",
+          "rect": {
+            "x": 792,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 820,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "rect": {
+            "x": 828,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 856,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "Message Fixture Starter"
+    },
+    {
+      "name": "before computer entry",
+      "window": 1200,
+      "full": false,
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 788,
+        "height": 624,
+        "right": 880,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 880,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1200,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "botVisible": true,
+      "computerVisible": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 80,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 756,
+        "height": 44,
+        "right": 864,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 316,
+          "y": 48,
+          "width": 531.09375,
+          "right": 847.09375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 316,
+          "y": 70,
+          "width": 60.7734375,
+          "right": 376.7734375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 336.765625,
+          "y": 278,
+          "width": 515.234375,
+          "right": 852,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 316,
+          "y": 486,
+          "width": 531.453125,
+          "right": 847.453125,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 316,
+          "y": 508,
+          "width": 60.7734375,
+          "right": 376.7734375,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "rect": {
+            "x": 409.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 562.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 780,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 816,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Bot's screen",
+          "rect": {
+            "x": 824,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 860,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Add",
+          "rect": {
+            "x": 116,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 144,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Context 0%",
+          "rect": {
+            "x": 756,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 784,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Start dictation",
+          "rect": {
+            "x": 792,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 820,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "rect": {
+            "x": 828,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 856,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "Message Fixture Starter"
+    },
+    {
+      "name": "en select computer",
+      "window": 1200,
+      "full": false,
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 708,
+        "height": 624,
+        "right": 800,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 800,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1200,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 676,
+        "height": 44,
+        "right": 784,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 255.203125,
+          "y": 48,
+          "width": 515.8984375,
+          "right": 771.1015625,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 255.203125,
+          "y": 70,
+          "width": 75.9609375,
+          "right": 331.1640625,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 256.765625,
+          "y": 278,
+          "width": 515.234375,
+          "right": 772,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 255.203125,
+          "y": 486,
+          "width": 516.2578125,
+          "right": 771.4609375,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 255.203125,
+          "y": 508,
+          "width": 75.9609375,
+          "right": 331.1640625,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "rect": {
+            "x": 369.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 522.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 700,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 736,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Bot's screen",
+          "rect": {
+            "x": 744,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 780,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Add",
+          "rect": {
+            "x": 116,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 144,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Context 0%",
+          "rect": {
+            "x": 676,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 704,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Start dictation",
+          "rect": {
+            "x": 712,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 740,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "rect": {
+            "x": 748,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 776,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "name": "en expanded",
+      "window": 1700,
+      "full": false,
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 700,
+        "height": 624,
+        "right": 980,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 980,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1300,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 1300,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "botVisible": true,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 80,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 296,
+        "y": 600,
+        "width": 668,
+        "height": 44,
+        "right": 964,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 441.6015625,
+          "y": 26,
+          "width": 500.7109375,
+          "right": 942.3125,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 48,
+          "width": 91.15625,
+          "right": 532.7578125,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 256,
+          "width": 469.65625,
+          "right": 911.2578125,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 278,
+          "width": 45.578125,
+          "right": 487.1796875,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 486,
+          "width": 501.0703125,
+          "right": 942.671875,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 508,
+          "width": 91.15625,
+          "right": 532.7578125,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "rect": {
+            "x": 553.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 706.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 880,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 916,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Bot's screen",
+          "rect": {
+            "x": 924,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 960,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Add",
+          "rect": {
+            "x": 304,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 332,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Context 0%",
+          "rect": {
+            "x": 856,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 884,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Start dictation",
+          "rect": {
+            "x": 892,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 920,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Send message",
+          "rect": {
+            "x": 928,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 956,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "FOCUS_DRAFT_en",
+      "focus": "Message Fixture Starter"
+    },
+    {
+      "name": "en existing computer entry",
+      "window": 1700,
+      "full": false,
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 700,
+        "height": 624,
+        "right": 980,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 980,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1300,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 1300,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "botVisible": true,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "tab": "computer",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 296,
+        "y": 600,
+        "width": 668,
+        "height": 44,
+        "right": 964,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 441.6015625,
+          "y": -78,
+          "width": 500.7109375,
+          "right": 942.3125,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 441.6015625,
+          "y": -56,
+          "width": 91.15625,
+          "right": 532.7578125,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 152,
+          "width": 469.65625,
+          "right": 911.2578125,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 174,
+          "width": 45.578125,
+          "right": 487.1796875,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 382,
+          "width": 501.0703125,
+          "right": 942.671875,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 404,
+          "width": 91.15625,
+          "right": 532.7578125,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "rect": {
+            "x": 553.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 706.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 880,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 916,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Bot's screen",
+          "rect": {
+            "x": 924,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 960,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Add",
+          "rect": {
+            "x": 304,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 332,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Context 0%",
+          "rect": {
+            "x": 856,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 884,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Start dictation",
+          "rect": {
+            "x": 892,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 920,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "rect": {
+            "x": 928,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 956,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "name": "en resized computer",
+      "window": 1700,
+      "full": false,
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 768,
+        "height": 624,
+        "right": 860,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 860,
+        "y": 36,
+        "width": 840,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "tab": "computer",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 736,
+        "height": 44,
+        "right": 844,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 296,
+          "y": -56,
+          "width": 531.09375,
+          "right": 827.09375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 296,
+          "y": -34,
+          "width": 60.7734375,
+          "right": 356.7734375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 316.765625,
+          "y": 174,
+          "width": 515.234375,
+          "right": 832,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 296,
+          "y": 382,
+          "width": 531.453125,
+          "right": 827.453125,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 296,
+          "y": 404,
+          "width": 60.7734375,
+          "right": 356.7734375,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "rect": {
+            "x": 399.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 552.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 760,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 796,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Bot's screen",
+          "rect": {
+            "x": 804,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 840,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Add",
+          "rect": {
+            "x": 116,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 144,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Context 0%",
+          "rect": {
+            "x": 736,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 764,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Start dictation",
+          "rect": {
+            "x": 772,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 800,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "rect": {
+            "x": 808,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 836,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "Resize panel"
+    },
+    {
+      "name": "en close computer independently",
+      "window": 1700,
+      "full": false,
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 1100,
+        "height": 624,
+        "right": 1380,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 1380,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "computer": null,
+      "botVisible": true,
+      "computerVisible": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "tab": "computer",
+      "scroll": 0,
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 350,
+        "y": 600,
+        "width": 960,
+        "height": 44,
+        "right": 1310,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 762,
+          "y": -56,
+          "width": 531.09375,
+          "right": 1293.09375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 762,
+          "y": -34,
+          "width": 60.7734375,
+          "right": 822.7734375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 782.765625,
+          "y": 174,
+          "width": 515.234375,
+          "right": 1298,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 762,
+          "y": 382,
+          "width": 531.453125,
+          "right": 1293.453125,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 762,
+          "y": 404,
+          "width": 60.7734375,
+          "right": 822.7734375,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "rect": {
+            "x": 753.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 906.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 1280,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 1316,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Bot's screen",
+          "rect": {
+            "x": 1324,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 1360,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Add",
+          "rect": {
+            "x": 358,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 386,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Context 0%",
+          "rect": {
+            "x": 1202,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1230,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Start dictation",
+          "rect": {
+            "x": 1238,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1266,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "rect": {
+            "x": 1274,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1302,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "Message Fixture Starter"
+    },
+    {
+      "name": "before computer entry",
+      "window": 1700,
+      "full": false,
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 1100,
+        "height": 624,
+        "right": 1380,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 1380,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "computer": null,
+      "botVisible": true,
+      "computerVisible": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "tab": "computer",
+      "scroll": 0,
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 350,
+        "y": 600,
+        "width": 960,
+        "height": 44,
+        "right": 1310,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 762,
+          "y": -56,
+          "width": 531.09375,
+          "right": 1293.09375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 762,
+          "y": -34,
+          "width": 60.7734375,
+          "right": 822.7734375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 782.765625,
+          "y": 174,
+          "width": 515.234375,
+          "right": 1298,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 762,
+          "y": 382,
+          "width": 531.453125,
+          "right": 1293.453125,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 762,
+          "y": 404,
+          "width": 60.7734375,
+          "right": 822.7734375,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "rect": {
+            "x": 753.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 906.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 1280,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 1316,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Bot's screen",
+          "rect": {
+            "x": 1324,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 1360,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Add",
+          "rect": {
+            "x": 358,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 386,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Context 0%",
+          "rect": {
+            "x": 1202,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1230,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Start dictation",
+          "rect": {
+            "x": 1238,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1266,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "rect": {
+            "x": 1274,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1302,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "Message Fixture Starter"
+    },
+    {
+      "name": "en remembered width",
+      "window": 1700,
+      "full": false,
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 768,
+        "height": 624,
+        "right": 860,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 860,
+        "y": 36,
+        "width": 840,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "tab": "computer",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": true,
+      "sameBody": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 736,
+        "height": 44,
+        "right": 844,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 296,
+          "y": -56,
+          "width": 531.09375,
+          "right": 827.09375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 296,
+          "y": -34,
+          "width": 60.7734375,
+          "right": 356.7734375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 316.765625,
+          "y": 174,
+          "width": 515.234375,
+          "right": 832,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 296,
+          "y": 382,
+          "width": 531.453125,
+          "right": 827.453125,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 296,
+          "y": 404,
+          "width": 60.7734375,
+          "right": 356.7734375,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "rect": {
+            "x": 399.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 552.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 760,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 796,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Bot's screen",
+          "rect": {
+            "x": 804,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 840,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Add",
+          "rect": {
+            "x": 116,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 144,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Context 0%",
+          "rect": {
+            "x": 736,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 764,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Start dictation",
+          "rect": {
+            "x": 772,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 800,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "rect": {
+            "x": 808,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 836,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "name": "en close Bot independently",
+      "window": 1700,
+      "full": false,
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 1020,
+        "height": 624,
+        "right": 1300,
+        "bottom": 660
+      },
+      "bot": null,
+      "computer": {
+        "x": 1300,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": false,
+      "sameBody": false,
+      "overflow": false,
+      "composer": {
+        "x": 310,
+        "y": 600,
+        "width": 960,
+        "height": 44,
+        "right": 1270,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 722,
+          "y": -56,
+          "width": 531.09375,
+          "right": 1253.09375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 722,
+          "y": -34,
+          "width": 60.7734375,
+          "right": 782.7734375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 742.765625,
+          "y": 174,
+          "width": 515.234375,
+          "right": 1258,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 722,
+          "y": 382,
+          "width": 531.453125,
+          "right": 1253.453125,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 722,
+          "y": 404,
+          "width": 60.7734375,
+          "right": 782.7734375,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "rect": {
+            "x": 713.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 866.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 1200,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 1236,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Bot's screen",
+          "rect": {
+            "x": 1244,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 1280,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Add",
+          "rect": {
+            "x": 318,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 346,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Context 0%",
+          "rect": {
+            "x": 1162,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1190,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Start dictation",
+          "rect": {
+            "x": 1198,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1226,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "rect": {
+            "x": 1234,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 1262,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "Message Fixture Starter"
+    },
+    {
+      "name": "en narrow desktop",
+      "window": 900,
+      "full": false,
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 448,
+        "height": 624,
+        "right": 540,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 540,
+        "y": 36,
+        "width": 360,
+        "height": 624,
+        "right": 900,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": false,
+      "sameBody": false,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 416,
+        "height": 44,
+        "right": 524,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 224.140625,
+          "y": -188,
+          "width": 272.828125,
+          "right": 496.96875,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 224.140625,
+          "y": -166,
+          "width": 273.4609375,
+          "right": 497.6015625,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 224.140625,
+          "y": -144,
+          "width": 45.578125,
+          "right": 269.71875,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 224.140625,
+          "y": 86,
+          "width": 287.3515625,
+          "right": 511.4921875,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 224.140625,
+          "y": 108,
+          "width": 227.8828125,
+          "right": 452.0234375,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 224.140625,
+          "y": 338,
+          "width": 273.1875,
+          "right": 497.328125,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 224.140625,
+          "y": 360,
+          "width": 273.4609375,
+          "right": 497.6015625,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 224.140625,
+          "y": 382,
+          "width": 45.578125,
+          "right": 269.71875,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "rect": {
+            "x": 112,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 265.109375,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 440,
+            "y": 89,
+            "width": 36,
+            "height": 36,
+            "right": 476,
+            "bottom": 125
+          },
+          "clickable": true
+        },
+        {
+          "label": "Bot's screen",
+          "rect": {
+            "x": 484,
+            "y": 89,
+            "width": 36,
+            "height": 36,
+            "right": 520,
+            "bottom": 125
+          },
+          "clickable": true
+        },
+        {
+          "label": "Add",
+          "rect": {
+            "x": 116,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 144,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Context 0%",
+          "rect": {
+            "x": 416,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 444,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Start dictation",
+          "rect": {
+            "x": 452,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 480,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "rect": {
+            "x": 488,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 516,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "Message Fixture Starter"
+    },
+    {
+      "name": "en narrow sent",
+      "window": 900,
+      "full": false,
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 448,
+        "height": 624,
+        "right": 540,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 540,
+        "y": 36,
+        "width": 360,
+        "height": 624,
+        "right": 900,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": false,
+      "sameBody": false,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 416,
+        "height": 44,
+        "right": 524,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 224.140625,
+          "y": -314,
+          "width": 272.828125,
+          "right": 496.96875,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 224.140625,
+          "y": -292,
+          "width": 273.4609375,
+          "right": 497.6015625,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 224.140625,
+          "y": -270,
+          "width": 45.578125,
+          "right": 269.71875,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 224.140625,
+          "y": -40,
+          "width": 287.3515625,
+          "right": 511.4921875,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 224.140625,
+          "y": -18,
+          "width": 227.8828125,
+          "right": 452.0234375,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 224.140625,
+          "y": 212,
+          "width": 273.1875,
+          "right": 497.328125,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 224.140625,
+          "y": 234,
+          "width": 273.4609375,
+          "right": 497.6015625,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 224.140625,
+          "y": 256,
+          "width": 45.578125,
+          "right": 269.71875,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 224.140625,
+          "y": 486,
+          "width": 287.7109375,
+          "right": 511.8515625,
+          "text": "COLUMNS_SENT_NARROW_en 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 224.140625,
+          "y": 508,
+          "width": 227.8828125,
+          "right": 452.0234375,
+          "text": "COLUMNS_SENT_NARROW_en 窄窗发送后，消息和发送控件均应看得见。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "rect": {
+            "x": 112,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 265.109375,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 440,
+            "y": 89,
+            "width": 36,
+            "height": 36,
+            "right": 476,
+            "bottom": 125
+          },
+          "clickable": true
+        },
+        {
+          "label": "Bot's screen",
+          "rect": {
+            "x": 484,
+            "y": 89,
+            "width": 36,
+            "height": 36,
+            "right": 520,
+            "bottom": 125
+          },
+          "clickable": true
+        },
+        {
+          "label": "Add",
+          "rect": {
+            "x": 116,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 144,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Context 0%",
+          "rect": {
+            "x": 416,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 444,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Start dictation",
+          "rect": {
+            "x": 452,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 480,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "rect": {
+            "x": 488,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 516,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "",
+      "focus": "Message Fixture Starter"
+    },
+    {
+      "name": "en phone computer",
+      "window": 600,
+      "full": true,
+      "chat": {
+        "x": 0,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 600,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 0,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 600,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "nav": {
+        "x": -600,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 0,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": false,
+      "sameBody": false,
+      "overflow": false,
+      "composer": {
+        "x": 16,
+        "y": 600,
+        "width": 568,
+        "height": 48,
+        "right": 584,
+        "bottom": 648
+      },
+      "texts": [
+        {
+          "x": 141.6015625,
+          "y": -204,
+          "width": 424.75,
+          "right": 566.3515625,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": -182,
+          "width": 167.1171875,
+          "right": 308.71875,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 26,
+          "width": 424.078125,
+          "right": 565.6796875,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 48,
+          "width": 91.15625,
+          "right": 232.7578125,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 256,
+          "width": 425.109375,
+          "right": 566.7109375,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 278,
+          "width": 167.1171875,
+          "right": 308.71875,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 486,
+          "width": 424.4375,
+          "right": 566.0390625,
+          "text": "COLUMNS_SENT_NARROW_en 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 508,
+          "width": 91.15625,
+          "right": 232.7578125,
+          "text": "COLUMNS_SENT_NARROW_en 窄窗发送后，消息和发送控件均应看得见。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "rect": {
+            "x": 223.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 376.5546875,
+            "bottom": 85
+          },
+          "clickable": false
+        },
+        {
+          "label": "More",
+          "rect": {
+            "x": 552,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 588,
+            "bottom": 83.5
+          },
+          "clickable": false
+        },
+        {
+          "label": "Add",
+          "rect": {
+            "x": 16,
+            "y": 604,
+            "width": 44,
+            "height": 44,
+            "right": 60,
+            "bottom": 648
+          },
+          "clickable": false
+        },
+        {
+          "label": "Context 0%",
+          "rect": {
+            "x": 428,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 460,
+            "bottom": 640
+          },
+          "clickable": false
+        },
+        {
+          "label": "Start dictation",
+          "rect": {
+            "x": 464,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 496,
+            "bottom": 640
+          },
+          "clickable": false
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "rect": {
+            "x": 500,
+            "y": 606,
+            "width": 36,
+            "height": 36,
+            "right": 536,
+            "bottom": 642
+          },
+          "clickable": false
+        },
+        {
+          "label": "Send message",
+          "rect": {
+            "x": 540,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 572,
+            "bottom": 640
+          },
+          "clickable": false
+        }
+      ],
+      "draft": "COLUMNS_DRAFT_en",
+      "focus": ""
+    },
+    {
+      "name": "en phone Bot",
+      "window": 600,
+      "full": true,
+      "chat": {
+        "x": 0,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 600,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 600,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "botVisible": true,
+      "computerVisible": false,
+      "nav": {
+        "x": -600,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 0,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": false,
+      "sameBody": false,
+      "overflow": false,
+      "composer": {
+        "x": 16,
+        "y": 600,
+        "width": 568,
+        "height": 48,
+        "right": 584,
+        "bottom": 648
+      },
+      "texts": [
+        {
+          "x": 141.6015625,
+          "y": -204,
+          "width": 424.75,
+          "right": 566.3515625,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": -182,
+          "width": 167.1171875,
+          "right": 308.71875,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 26,
+          "width": 424.078125,
+          "right": 565.6796875,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 48,
+          "width": 91.15625,
+          "right": 232.7578125,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 256,
+          "width": 425.109375,
+          "right": 566.7109375,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 278,
+          "width": 167.1171875,
+          "right": 308.71875,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 486,
+          "width": 424.4375,
+          "right": 566.0390625,
+          "text": "COLUMNS_SENT_NARROW_en 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 508,
+          "width": 91.15625,
+          "right": 232.7578125,
+          "text": "COLUMNS_SENT_NARROW_en 窄窗发送后，消息和发送控件均应看得见。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "rect": {
+            "x": 223.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 376.5546875,
+            "bottom": 85
+          },
+          "clickable": false
+        },
+        {
+          "label": "More",
+          "rect": {
+            "x": 552,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 588,
+            "bottom": 83.5
+          },
+          "clickable": false
+        },
+        {
+          "label": "Add",
+          "rect": {
+            "x": 16,
+            "y": 604,
+            "width": 44,
+            "height": 44,
+            "right": 60,
+            "bottom": 648
+          },
+          "clickable": false
+        },
+        {
+          "label": "Context 0%",
+          "rect": {
+            "x": 428,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 460,
+            "bottom": 640
+          },
+          "clickable": false
+        },
+        {
+          "label": "Start dictation",
+          "rect": {
+            "x": 464,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 496,
+            "bottom": 640
+          },
+          "clickable": false
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "rect": {
+            "x": 500,
+            "y": 606,
+            "width": 36,
+            "height": 36,
+            "right": 536,
+            "bottom": 642
+          },
+          "clickable": false
+        },
+        {
+          "label": "Send message",
+          "rect": {
+            "x": 540,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 572,
+            "bottom": 640
+          },
+          "clickable": false
+        }
+      ],
+      "draft": "COLUMNS_DRAFT_en",
+      "focus": "bot-panel"
+    },
+    {
+      "name": "en phone computer switch",
+      "window": 600,
+      "full": true,
+      "chat": {
+        "x": 0,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 600,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 0,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 600,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "nav": {
+        "x": -600,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 0,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": false,
+      "sameBody": false,
+      "overflow": false,
+      "composer": {
+        "x": 16,
+        "y": 600,
+        "width": 568,
+        "height": 48,
+        "right": 584,
+        "bottom": 648
+      },
+      "texts": [
+        {
+          "x": 141.6015625,
+          "y": -204,
+          "width": 424.75,
+          "right": 566.3515625,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": -182,
+          "width": 167.1171875,
+          "right": 308.71875,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 26,
+          "width": 424.078125,
+          "right": 565.6796875,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 48,
+          "width": 91.15625,
+          "right": 232.7578125,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 256,
+          "width": 425.109375,
+          "right": 566.7109375,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 278,
+          "width": 167.1171875,
+          "right": 308.71875,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 486,
+          "width": 424.4375,
+          "right": 566.0390625,
+          "text": "COLUMNS_SENT_NARROW_en 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 508,
+          "width": 91.15625,
+          "right": 232.7578125,
+          "text": "COLUMNS_SENT_NARROW_en 窄窗发送后，消息和发送控件均应看得见。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "rect": {
+            "x": 223.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 376.5546875,
+            "bottom": 85
+          },
+          "clickable": false
+        },
+        {
+          "label": "More",
+          "rect": {
+            "x": 552,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 588,
+            "bottom": 83.5
+          },
+          "clickable": false
+        },
+        {
+          "label": "Add",
+          "rect": {
+            "x": 16,
+            "y": 604,
+            "width": 44,
+            "height": 44,
+            "right": 60,
+            "bottom": 648
+          },
+          "clickable": false
+        },
+        {
+          "label": "Context 0%",
+          "rect": {
+            "x": 428,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 460,
+            "bottom": 640
+          },
+          "clickable": false
+        },
+        {
+          "label": "Start dictation",
+          "rect": {
+            "x": 464,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 496,
+            "bottom": 640
+          },
+          "clickable": false
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "rect": {
+            "x": 500,
+            "y": 606,
+            "width": 36,
+            "height": 36,
+            "right": 536,
+            "bottom": 642
+          },
+          "clickable": false
+        },
+        {
+          "label": "Send message",
+          "rect": {
+            "x": 540,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 572,
+            "bottom": 640
+          },
+          "clickable": false
+        }
+      ],
+      "draft": "COLUMNS_DRAFT_en",
+      "focus": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "name": "en phone computer close",
+      "window": 600,
+      "full": true,
+      "chat": {
+        "x": 0,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 600,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 600,
+        "bottom": 660
+      },
+      "computer": null,
+      "botVisible": true,
+      "computerVisible": false,
+      "nav": {
+        "x": -600,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 0,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 0,
+      "sameBot": false,
+      "sameBody": false,
+      "overflow": false,
+      "composer": {
+        "x": 16,
+        "y": 600,
+        "width": 568,
+        "height": 48,
+        "right": 584,
+        "bottom": 648
+      },
+      "texts": [
+        {
+          "x": 141.6015625,
+          "y": -204,
+          "width": 424.75,
+          "right": 566.3515625,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": -182,
+          "width": 167.1171875,
+          "right": 308.71875,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 26,
+          "width": 424.078125,
+          "right": 565.6796875,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 48,
+          "width": 91.15625,
+          "right": 232.7578125,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 256,
+          "width": 425.109375,
+          "right": 566.7109375,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 278,
+          "width": 167.1171875,
+          "right": 308.71875,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 486,
+          "width": 424.4375,
+          "right": 566.0390625,
+          "text": "COLUMNS_SENT_NARROW_en 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 508,
+          "width": 91.15625,
+          "right": 232.7578125,
+          "text": "COLUMNS_SENT_NARROW_en 窄窗发送后，消息和发送控件均应看得见。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "rect": {
+            "x": 223.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 376.5546875,
+            "bottom": 85
+          },
+          "clickable": false
+        },
+        {
+          "label": "More",
+          "rect": {
+            "x": 552,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 588,
+            "bottom": 83.5
+          },
+          "clickable": false
+        },
+        {
+          "label": "Add",
+          "rect": {
+            "x": 16,
+            "y": 604,
+            "width": 44,
+            "height": 44,
+            "right": 60,
+            "bottom": 648
+          },
+          "clickable": false
+        },
+        {
+          "label": "Context 0%",
+          "rect": {
+            "x": 428,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 460,
+            "bottom": 640
+          },
+          "clickable": false
+        },
+        {
+          "label": "Start dictation",
+          "rect": {
+            "x": 464,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 496,
+            "bottom": 640
+          },
+          "clickable": false
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "rect": {
+            "x": 500,
+            "y": 606,
+            "width": 36,
+            "height": 36,
+            "right": 536,
+            "bottom": 642
+          },
+          "clickable": false
+        },
+        {
+          "label": "Send message",
+          "rect": {
+            "x": 540,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 572,
+            "bottom": 640
+          },
+          "clickable": false
+        }
+      ],
+      "draft": "COLUMNS_DRAFT_en",
+      "focus": "bot-panel"
+    },
+    {
+      "name": "before computer entry",
+      "window": 1700,
+      "full": false,
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 700,
+        "height": 624,
+        "right": 980,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 980,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1300,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 1300,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "botVisible": true,
+      "computerVisible": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": false,
+      "sameBody": false,
+      "overflow": false,
+      "composer": {
+        "x": 296,
+        "y": 600,
+        "width": 668,
+        "height": 44,
+        "right": 964,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 441.6015625,
+          "y": -308,
+          "width": 500.7109375,
+          "right": 942.3125,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 441.6015625,
+          "y": -286,
+          "width": 91.15625,
+          "right": 532.7578125,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 441.6015625,
+          "y": -78,
+          "width": 469.65625,
+          "right": 911.2578125,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 441.6015625,
+          "y": -56,
+          "width": 45.578125,
+          "right": 487.1796875,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 152,
+          "width": 501.0703125,
+          "right": 942.671875,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 174,
+          "width": 91.15625,
+          "right": 532.7578125,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 382,
+          "width": 470.015625,
+          "right": 911.6171875,
+          "text": "COLUMNS_SENT_NARROW_en 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 441.6015625,
+          "y": 404,
+          "width": 45.578125,
+          "right": 487.1796875,
+          "text": "COLUMNS_SENT_NARROW_en 窄窗发送后，消息和发送控件均应看得见。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "rect": {
+            "x": 553.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 706.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 880,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 916,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Bot's screen",
+          "rect": {
+            "x": 924,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 960,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Add",
+          "rect": {
+            "x": 304,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 332,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Context 0%",
+          "rect": {
+            "x": 856,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 884,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Start dictation",
+          "rect": {
+            "x": 892,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 920,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Send message",
+          "rect": {
+            "x": 928,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 956,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "BACK_DRAFT",
+      "focus": "Message Fixture Starter"
+    },
+    {
+      "name": "phone Back returns to draft",
+      "window": 600,
+      "full": false,
+      "chat": {
+        "x": 0,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 600,
+        "bottom": 660
+      },
+      "bot": null,
+      "computer": null,
+      "botVisible": false,
+      "computerVisible": false,
+      "nav": {
+        "x": -600,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 0,
+        "bottom": 660
+      },
+      "sameBot": false,
+      "sameBody": false,
+      "overflow": false,
+      "composer": {
+        "x": 16,
+        "y": 600,
+        "width": 568,
+        "height": 48,
+        "right": 584,
+        "bottom": 648
+      },
+      "texts": [
+        {
+          "x": 141.6015625,
+          "y": -308,
+          "width": 424.75,
+          "right": 566.3515625,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": -286,
+          "width": 167.1171875,
+          "right": 308.71875,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": -78,
+          "width": 424.078125,
+          "right": 565.6796875,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 141.6015625,
+          "y": -56,
+          "width": 91.15625,
+          "right": 232.7578125,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 152,
+          "width": 425.109375,
+          "right": 566.7109375,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 174,
+          "width": 167.1171875,
+          "right": 308.71875,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 382,
+          "width": 424.4375,
+          "right": 566.0390625,
+          "text": "COLUMNS_SENT_NARROW_en 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 141.6015625,
+          "y": 404,
+          "width": 91.15625,
+          "right": 232.7578125,
+          "text": "COLUMNS_SENT_NARROW_en 窄窗发送后，消息和发送控件均应看得见。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "rect": {
+            "x": 223.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 376.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "More",
+          "rect": {
+            "x": 552,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 588,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Add",
+          "rect": {
+            "x": 16,
+            "y": 604,
+            "width": 44,
+            "height": 44,
+            "right": 60,
+            "bottom": 648
+          },
+          "clickable": true
+        },
+        {
+          "label": "Context 0%",
+          "rect": {
+            "x": 428,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 460,
+            "bottom": 640
+          },
+          "clickable": true
+        },
+        {
+          "label": "Start dictation",
+          "rect": {
+            "x": 464,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 496,
+            "bottom": 640
+          },
+          "clickable": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "rect": {
+            "x": 500,
+            "y": 606,
+            "width": 36,
+            "height": 36,
+            "right": 536,
+            "bottom": 642
+          },
+          "clickable": true
+        },
+        {
+          "label": "Send message",
+          "rect": {
+            "x": 540,
+            "y": 608,
+            "width": 32,
+            "height": 32,
+            "right": 572,
+            "bottom": 640
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "BACK_DRAFT",
+      "focus": "Message Fixture Starter"
+    },
+    {
+      "name": "Bot column alone",
+      "window": 1100,
+      "full": false,
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 688,
+        "height": 624,
+        "right": 780,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 780,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1100,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "botVisible": true,
+      "computerVisible": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser",
+      "sameBot": false,
+      "sameBody": false,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 656,
+        "height": 44,
+        "right": 764,
+        "bottom": 644
+      },
+      "texts": [
+        {
+          "x": 251.203125,
+          "y": -308,
+          "width": 500.7109375,
+          "right": 751.9140625,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 251.203125,
+          "y": -286,
+          "width": 91.15625,
+          "right": 342.359375,
+          "text": "COLUMNS_SENT_zh 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 251.203125,
+          "y": -78,
+          "width": 469.65625,
+          "right": 720.859375,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 251.203125,
+          "y": -56,
+          "width": 45.578125,
+          "right": 296.78125,
+          "text": "COLUMNS_SENT_NARROW_zh 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 251.203125,
+          "y": 152,
+          "width": 485.875,
+          "right": 737.078125,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 251.203125,
+          "y": 174,
+          "width": 106.3515625,
+          "right": 357.5546875,
+          "text": "COLUMNS_SENT_en 这是一条隔离测试消息，必须在电脑和资料同时打开时完整显示。"
+        },
+        {
+          "x": 251.203125,
+          "y": 382,
+          "width": 470.015625,
+          "right": 721.21875,
+          "text": "COLUMNS_SENT_NARROW_en 窄窗发送后，消息和发送控件均应看得见。"
+        },
+        {
+          "x": 251.203125,
+          "y": 404,
+          "width": 45.578125,
+          "right": 296.78125,
+          "text": "COLUMNS_SENT_NARROW_en 窄窗发送后，消息和发送控件均应看得见。"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "rect": {
+            "x": 359.4453125,
+            "y": 46,
+            "width": 153.109375,
+            "height": 39,
+            "right": 512.5546875,
+            "bottom": 85
+          },
+          "clickable": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "rect": {
+            "x": 680,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 716,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Bot's screen",
+          "rect": {
+            "x": 724,
+            "y": 47.5,
+            "width": 36,
+            "height": 36,
+            "right": 760,
+            "bottom": 83.5
+          },
+          "clickable": true
+        },
+        {
+          "label": "Add",
+          "rect": {
+            "x": 116,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 144,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Context 0%",
+          "rect": {
+            "x": 656,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 684,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Start dictation",
+          "rect": {
+            "x": 692,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 720,
+            "bottom": 636
+          },
+          "clickable": true
+        },
+        {
+          "label": "Send message",
+          "rect": {
+            "x": 728,
+            "y": 608,
+            "width": 28,
+            "height": 28,
+            "right": 756,
+            "bottom": 636
+          },
+          "clickable": true
+        }
+      ],
+      "draft": "BACK_DRAFT",
+      "focus": ""
+    }
+  ],
+  "runtime": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) AIBot/0.1.0 Chrome/150.0.7871.250 Electron/43.7.9 Safari/537.36",
+  "cleanedUp": true
+}

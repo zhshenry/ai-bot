@@ -31,9 +31,9 @@ beforeEach(() => {
 });
 afterEach(async () => { await act(async () => root.unmount());host.remove();vi.unstubAllGlobals(); });
 
-it("shows the seven canonical pages once in the same order", async () => {
+it("shows the ten canonical pages once in the same order", async () => {
   await draw();
-  expect(ids()).toEqual(["app", "appearance", "ai", "bots", "desktops", "data", "vault"]);
+  expect(ids()).toEqual(["app", "appearance", "island", "shortcuts", "ai", "bots", "desktops", "data", "vault", "about"]);
   expect(new Set(ids()).size).toBe(visiblePages(simple()).length);
 });
 
@@ -60,14 +60,15 @@ it("moves keyboard focus in the displayed order", async () => {
   row("app").focus();
   const press = (key: string) => act(() => document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })));
   press("ArrowDown");expect(document.activeElement).toBe(row("appearance"));
-  press("End");expect(document.activeElement).toBe(row("vault"));
+  press("ArrowDown");expect(document.activeElement).toBe(row("island"));
+  press("End");expect(document.activeElement).toBe(row("about"));
   press("Home");expect(document.activeElement).toBe(row("app"));
   press("ArrowUp");expect(document.activeElement).toBe(row("app"));
 });
 
 it("keeps the order, active page and navigation actions on the narrow list", async () => {
   await draw(simple(), { narrow: true });
-  expect(ids().slice(0, 3)).toEqual(["app", "appearance", "ai"]);
+  expect(ids().slice(0, 3)).toEqual(["app", "appearance", "island"]);
   expect(row("appearance").getAttribute("aria-current")).toBe("page");
   await act(async () => row("appearance").click());
   expect(open).toHaveBeenCalledWith("appearance");

@@ -1,6 +1,6 @@
 [
   {
-    "format": "openmaus.package",
+    "format": "aibot.package",
     "version": 2,
     "package": {
       "id": "engineering",
@@ -11,7 +11,7 @@
       "notes": "AI Bot 适配版。原始作者与许可字段沿用来源；来源：https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/engineering.md 。",
       "category": "Engineering",
       "author": {
-        "name": "OpenMausBot",
+        "name": "AI Bot",
         "url": "https://openmausbot.com"
       },
       "license": "MIT",
@@ -141,7 +141,7 @@
     }
   },
   {
-    "format": "openmaus.package",
+    "format": "aibot.package",
     "version": 2,
     "package": {
       "id": "atlas",
@@ -223,7 +223,7 @@
     }
   },
   {
-    "format": "openmaus.package",
+    "format": "aibot.package",
     "version": 2,
     "package": {
       "id": "big4-consultant-for-bots",
@@ -270,7 +270,7 @@
     }
   },
   {
-    "format": "openmaus.package",
+    "format": "aibot.package",
     "version": 2,
     "package": {
       "id": "ceo",
@@ -317,7 +317,7 @@
     }
   },
   {
-    "format": "openmaus.package",
+    "format": "aibot.package",
     "version": 2,
     "package": {
       "id": "clicky",
@@ -364,7 +364,7 @@
     }
   },
   {
-    "format": "openmaus.package",
+    "format": "aibot.package",
     "version": 2,
     "package": {
       "id": "daily-ai-news-report",
@@ -430,7 +430,7 @@
     }
   },
   {
-    "format": "openmaus.package",
+    "format": "aibot.package",
     "version": 2,
     "package": {
       "id": "diagram-architect",
@@ -492,7 +492,7 @@
     }
   },
   {
-    "format": "openmaus.package",
+    "format": "aibot.package",
     "version": 2,
     "package": {
       "id": "gemini",
@@ -539,7 +539,7 @@
     }
   },
   {
-    "format": "openmaus.package",
+    "format": "aibot.package",
     "version": 2,
     "package": {
       "id": "mausbot-2",
@@ -550,7 +550,7 @@
       "notes": "AI Bot 适配版。原始作者与许可字段沿用来源；来源：https://github.com/milind-soni/openmausbot-teams/blob/39aa6538882af63c85448447ef29ef9657d406f9/packages/mausbot-2.md 。",
       "category": "Work",
       "author": {
-        "name": "OpenMausBot"
+        "name": "AI Bot"
       },
       "license": "Unspecified",
       "outcomes": [
@@ -586,7 +586,7 @@
     }
   },
   {
-    "format": "openmaus.package",
+    "format": "aibot.package",
     "version": 2,
     "package": {
       "id": "odyeeey",
@@ -685,7 +685,7 @@
     }
   },
   {
-    "format": "openmaus.package",
+    "format": "aibot.package",
     "version": 2,
     "package": {
       "id": "selma",
@@ -733,7 +733,7 @@
     }
   },
   {
-    "format": "openmaus.package",
+    "format": "aibot.package",
     "version": 2,
     "package": {
       "id": "studio",
@@ -780,7 +780,7 @@
     }
   },
   {
-    "format": "openmaus.package",
+    "format": "aibot.package",
     "version": 2,
     "package": {
       "id": "team-14",
@@ -828,7 +828,7 @@
     }
   },
   {
-    "format": "openmaus.package",
+    "format": "aibot.package",
     "version": 2,
     "package": {
       "id": "team-15",
@@ -898,7 +898,7 @@
     }
   },
   {
-    "format": "openmaus.package",
+    "format": "aibot.package",
     "version": 2,
     "package": {
       "id": "team-17",
@@ -1018,7 +1018,7 @@
     }
   },
   {
-    "format": "openmaus.package",
+    "format": "aibot.package",
     "version": 2,
     "package": {
       "id": "team-2",

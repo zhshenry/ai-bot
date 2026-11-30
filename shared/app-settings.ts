@@ -19,7 +19,7 @@ export interface AppSettingCardField {
 
 /** Settings a bot can ask the app to show in chat as the real control. Adding one here, in the server's SETTINGS_CARDS
  * and in the window's card list is the whole registration. */
-export const SETTINGS_CARD_IDS = ["other-computers", "ai-sign-in"] as const;
+export const SETTINGS_CARD_IDS = ["ai-sign-in"] as const;
 export type SettingsCardId = (typeof SETTINGS_CARD_IDS)[number];
 export const isSettingsCardId = (id: unknown): id is SettingsCardId => typeof id === "string" && (SETTINGS_CARD_IDS as readonly string[]).includes(id);
 /** Security invariant: a settings card row names the setting only. What the control shows (a code, a link, an address)
@@ -57,7 +57,6 @@ export const CHAT_WIDTH_IDS = ["standard", "wide", "full"] as const;
 /** The Enter-adds-a-line modes are for input methods that confirm a conversion with Enter (Japanese). */
 export const SEND_KEYS = ["enter", "shift-enter", "mod-enter"] as const;
 export const PLACE_SWATCHES = ["blue", "green", "amber", "rose", "violet", "slate"] as const;
-const pinnedPage = z.object({ name: z.string().trim().min(1).max(40), url: z.string().trim().max(2048).regex(/^https?:\/\/\S+$/, "an http(s) address") }).strict();
 
 /** Preferences kept in the window or behind the desktop app's own bridge, by setting id; the renderer applies a frame with
  * the matching setter. */
@@ -70,13 +69,10 @@ export const WINDOW_PREFS = {
   "general.notificationSounds": z.boolean(),
   "appearance.userBubbles": z.boolean(),
   "appearance.showThreads": z.boolean(),
-  "appearance.pinnedPages": z.array(pinnedPage).max(6),
   "appearance.showComputers": z.boolean(),
-  "appearance.windowFrame": z.boolean(),
   "appearance.sidebarColor": z.enum([...PLACE_SWATCHES, "none"]),
   "general.followUp": z.enum(["steer", "queue"]),
   "general.finishedNotifications": z.boolean(),
-  "general.notificationFeed": z.boolean(),
   "general.openAtLogin": z.boolean(),
   "account.productEmails": z.boolean(),
 } as const;

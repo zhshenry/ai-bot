@@ -1,0 +1,157 @@
+{
+  "date": "2026-11-29",
+  "status": "implementation-complete-platform-acceptance-pending",
+  "scope": "Local source cleanup and isolated verification; no commit, push, production change or release",
+  "vitest": {
+    "counts": {
+      "files": 71,
+      "total": 1955,
+      "passed": 1929,
+      "failed": 7,
+      "skipped": 19
+    },
+    "reports": [
+      "final-regressions.json",
+      "catalog-current.json",
+      "bridge-current.json",
+      "codex-verified.json",
+      "final-security-markers.json",
+      "developer-tools-final.json",
+      "identifier-followup.json"
+    ],
+    "failures": [
+      {
+        "file": "C:/Myself/vibe_coding/ai_bot/server/workspace-backup.test.ts",
+        "name": "encrypted full workspace backups refuses external and arbitrary internal symlinks while reporting omitted managed discovery links",
+        "detail": "Error: EPERM: operation not permitted, symlink 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-workspace-backup-WOuu1K\\secret' -> 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-workspace-backup-drYX8V\\external'"
+      },
+      {
+        "file": "C:/Myself/vibe_coding/ai_bot/server/workspace-backup.test.ts",
+        "name": "encrypted full workspace backups saves links inside one workspace as copies of what they point to, and refuses loops and links to other workspaces",
+        "detail": "Error: EPERM: operation not permitted, symlink 'AGENTS.md' -> 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-workspace-backup-Pljk9w\\workspaces\\ws\\project\\CLAUDE.md'"
+      },
+      {
+        "file": "C:/Myself/vibe_coding/ai_bot/server/workspace-backup.test.ts",
+        "name": "encrypted full workspace backups leaves out node_modules and links in conversation work folders, and says so",
+        "detail": "Error: EPERM: operation not permitted, symlink 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-workspace-backup-Vb0lco\\secret' -> 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-workspace-backup-7Ur8ID\\task-workspaces\\bot\\thread\\linked-secret'"
+      },
+      {
+        "file": "C:/Myself/vibe_coding/ai_bot/server/drivers/codex.test.ts",
+        "name": "CodexDriver turns (fake app-server) uses the instance environment for the Codex process",
+        "detail": "AssertionError: expected false to be true // Object.is equality"
+      },
+      {
+        "file": "C:/Myself/vibe_coding/ai_bot/server/drivers/codex.test.ts",
+        "name": "CodexDriver turns (fake app-server) reasserts the selected model and provider after 'native' app-server restarts",
+        "detail": "AssertionError: expected false to be true // Object.is equality"
+      },
+      {
+        "file": "C:/Myself/vibe_coding/ai_bot/server/drivers/codex.test.ts",
+        "name": "CodexDriver turns (fake app-server) signs each added ChatGPT account in on Cloud home with Codex's device code, in a Codex home of its own",
+        "detail": "Error: ENOENT: no such file or directory, lstat 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-Ee05pa\\.aibot\\providers\\chatgpt-plan\\6aa0bfe7bca5ee755f273ca936a4a75e380086752acc17abd604ce762976f424\\codex\\config.toml'"
+      },
+      {
+        "file": "C:/Myself/vibe_coding/ai_bot/server/drivers/codex.test.ts",
+        "name": "CodexDriver turns (fake app-server) signs each added ChatGPT account in on hosted enterprise with Codex's device code, in a Codex home of its own",
+        "detail": "Error: ENOENT: no such file or directory, lstat 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-Ee05pa\\.aibot\\providers\\chatgpt-plan\\9937668163ffd3cb9f90a1f95f9781b6577afe43515a329bd36bce7f39024201\\codex\\config.toml'"
+      }
+    ]
+  },
+  "electronNode": {
+    "total": 118,
+    "passed": 104,
+    "failed": 0,
+    "skipped": 14,
+    "evidence": ".aibot-scratch/verify-evidence/upstream-cleanup-20261129/electron-regressions-final.log"
+  },
+  "baselineComparison": {
+    "failed": 7,
+    "selectedPassed": 3,
+    "failures": [
+      {
+        "file": "server/workspace-backup.test.ts",
+        "name": "encrypted full workspace backups refuses external and arbitrary internal symlinks while reporting omitted managed discovery links"
+      },
+      {
+        "file": "server/workspace-backup.test.ts",
+        "name": "encrypted full workspace backups saves links inside one workspace as copies of what they point to, and refuses loops and links to other workspaces"
+      },
+      {
+        "file": "server/workspace-backup.test.ts",
+        "name": "encrypted full workspace backups leaves out node_modules and links in conversation work folders, and says so"
+      },
+      {
+        "file": "server/drivers/codex.test.ts",
+        "name": "CodexDriver turns (fake app-server) uses the instance environment for the Codex process"
+      },
+      {
+        "file": "server/drivers/codex.test.ts",
+        "name": "CodexDriver turns (fake app-server) reasserts the selected model and provider after 'native' app-server restarts"
+      },
+      {
+        "file": "server/drivers/codex.test.ts",
+        "name": "CodexDriver turns (fake app-server) signs each added ChatGPT account in on Cloud home with Codex's device code, in a Codex home of its own"
+      },
+      {
+        "file": "server/drivers/codex.test.ts",
+        "name": "CodexDriver turns (fake app-server) signs each added ChatGPT account in on hosted enterprise with Codex's device code, in a Codex home of its own"
+      }
+    ]
+  },
+  "checks": {
+    "frontendTypes": "passed",
+    "serverTypes": "passed",
+    "lint": "passed",
+    "locales": {
+      "passed": true,
+      "languages": 2,
+      "englishKeys": 12144
+    },
+    "electronSyntax": {
+      "passed": true,
+      "modules": 406
+    },
+    "uiStaticAudit": {
+      "errors": 0,
+      "total": 0,
+      "unresolved": 0,
+      "violations": 0,
+      "warnings": 0
+    },
+    "uiBuild": "passed",
+    "serverBuildAndPackagedSmoke": [
+      {
+        "name": "server-build-final",
+        "exit": 0
+      },
+      {
+        "name": "server-bundle-final",
+        "exit": 0
+      },
+      {
+        "name": "packaged-smoke-final",
+        "exit": 0
+      }
+    ],
+    "licensePreservation": {
+      "checked": 23,
+      "changed": []
+    }
+  },
+  "diskInventory": {
+    "files": 90097,
+    "bytesRead": 2521416077,
+    "elapsedSeconds": 120,
+    "skippedLinks": 2696,
+    "readErrors": [],
+    "compressedOrGitObjects": 2722
+  },
+  "limitations": [
+    "7 unchanged file-symlink related failures on this Windows account",
+    "Real Docker/Podman image build and runtime not exercised",
+    "Real Linux systemd installation and upgrade not exercised",
+    "Stable existing container/VPS identities not renamed",
+    "Not a full repository, real vendor, hardware or installed release acceptance"
+  ],
+  "rawEvidence": ".aibot-scratch/verify-evidence/upstream-cleanup-20261129/"
+}

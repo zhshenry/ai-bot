@@ -5,7 +5,7 @@
 ## 已完成的实现
 
 - 删除 `docs/releasing.md`，修正原 CI 文档中的引用；以[当前发布规范](../operations/release.md)为唯一发布流程入口。
-- 只读核对 OnoSan Workbench 的 `electron/updater.ts`、`electron/main.ts`、`package.json` 与 `tooling/package-release.ps1`。沿用启动 30 秒后检查、每 4 小时检查、发现新版自动下载、展示进度、用户点击重启安装的机制。未修改 OnoSan 的代码或数据。
+- 只读核对 OnoSan Workbench 的 `electron/updater.ts`、`electron/main.ts`、`package.json` 与 `scripts/release/package-release.ps1`。沿用启动 30 秒后检查、每 4 小时检查、发现新版自动下载、展示进度、用户点击重启安装的机制。未修改 OnoSan 的代码或数据。
 - AI Bot 正式安装版通过既有 vendored electron-updater 和更新协调器读取 `zhshenry/ai-bot` 的 GitHub Releases。运行时固定本产品仓库，排除预发布版和降级；不使用上游或 OnoSan 更新源。自动下载由协调器统一发起，SDK 的 `autoDownload` 保持关闭以避免重复下载。
 - 取消按产品名禁用更新的分支。打包环境仍需有 `resources/app-update.yml`；开发、便携启动和未配置发布源的构建明确说明原因。普通 `package:win` 保持无源，正式发行使用 `release:build:win`。
 - `autoInstallOnAppQuit` 关闭；主进程不再装配空闲／锁屏安装器。只有下载完成后，授权页面的安装操作才会进入原有安装流程。保留既有 IPC 页面授权、包校验、下载并发、替换已暂存更新、失败处理及 Linux 包管理器交接。
@@ -13,7 +13,7 @@
 - 无正式 Release、元数据缺失和网络失败得到对应提示；校验错误保持独立，不能通过重试分类降格为网络故障。
 - 便携 ZIP 按 OnoSan 的方式移除归档内 `resources/app-update.yml`，保留应用文件及安装器／解包目录。使用 Windows 自带压缩 API，不新增依赖、不改变执行策略。最终校验值在 ZIP 准备完成后生成；不重新构建应用、不改动已发布资产。
 
-主要实现：[主进程更新](../../electron/updater.mjs)、[设置行](../../src/components/AppSettingsRows.tsx)、[挂载入口](../../src/components/settings/pages/AppPages.tsx)、[便携包处理](../../tooling/prepare-portable.ps1)、[产物准备](../../tooling/prepare-release.mjs)。
+主要实现：[主进程更新](../../electron/updater.mjs)、[设置行](../../src/components/AppSettingsRows.tsx)、[挂载入口](../../src/components/settings/pages/AppPages.tsx)、[便携包处理](../../scripts/release/prepare-portable.ps1)、[产物准备](../../scripts/release/prepare-release.mjs)。
 
 ## 远端状态
 
@@ -43,7 +43,7 @@
 ## 完整检查中保留的问题
 
 - 完整 `test:migration`：40 项中 39 通过、1 项失败。失败为证据保护用例创建真实文件 symlink 时 Windows 返回 EPERM；原断言保留，未跳过或修改系统安全设置。见[完整输出](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-migration.txt)。
-- 全仓 lint 仍有 `tooling/feedback-receiver/server.mjs:154` 的既有 `no-useless-spread` 警告，本轮未改该模块；本轮文件的 lint 单独通过。
+- 全仓 lint 仍有 `scripts/feedback-receiver/server.mjs:154` 的既有 `no-useless-spread` 警告，本轮未改该模块；本轮文件的 lint 单独通过。
 - 扩展原生检查还发现既有旧 `nativeStaging` 断言与 Windows 上运行 Linux AppImage／`mv` 用例的问题。旧 `electron/updater.test.mjs` 则仍导入已删除的云账号模块，无法启动；本轮未恢复退役模块，也未删除或跳过这些旧用例。原文件与本轮开始快照的 SHA256 相同。新增当前更新宿主用例承担本轮验证。见[扩展检查](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-native.txt)、[旧用例基线](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-before.txt)。
 - 相对仓库 HEAD 的 whitespace 检查命中旧主进程／旧测试的已有行尾空格；相对本轮逐文件快照没有新增 whitespace 错误。
 

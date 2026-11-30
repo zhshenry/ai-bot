@@ -1,0 +1,113 @@
+{
+  "date": "2026-11-29",
+  "status": "implemented-and-isolated-verified",
+  "released": false,
+  "scope": "Initial welcome keeps only greeting and role; no automatic look-around promise, typing phase or follow-up request; saved follow-up rows stay hidden in chat",
+  "checks": {
+    "frontendTypecheck": "passed",
+    "serverTypecheck": "passed",
+    "changedFileLint": "passed",
+    "build": "passed; existing large-chunk warning",
+    "locale": "zh.json: 100% (12116/12116)\r\nlocale catalogs valid (2 languages, 12116 English strings)",
+    "frontendTests": {
+      "passed": 34,
+      "failed": 0
+    },
+    "retainedFollowupRouteTests": {
+      "passed": 6,
+      "failed": 0,
+      "note": "One repeat hit fetch bad port in the existing ephemeral-port fixture; all six passed on retry"
+    },
+    "broaderDefaultBotSuite": {
+      "passed": 63,
+      "failed": 5,
+      "failures": [
+        "MausBot, every person's helper is hidden, never deleted or archived, and a hidden MausBot is never made again",
+        "MausBot, every person's helper moves keeps a My Cloud MausBot someone already used as the MausBot, and the arriving one becomes an ordinary bot named for its computer (email 1a1c22b6)",
+        "MausBot, every person's helper moves keeps a used MausBot here and leaves a renamed arriving one its own name, or names an unknown computer plainly",
+        "MausBot, every person's helper moves leaves My Cloud exactly one MausBot when this computer's arrives: My Cloud's unused one is archived, whatever order the Chief comes in",
+        "MausBot, every person's helper moves still makes one MausBot on My Cloud when this computer's arrives renamed and with its own picture"
+      ],
+      "baseline": {
+        "passed": 23,
+        "failed": 5,
+        "failuresMatch": true,
+        "method": "Vite transform loaded the saved pre-task server/default-bot.ts and its test with unchanged module paths; current source files were not swapped"
+      }
+    },
+    "ui": {
+      "status": "passed",
+      "scope": "Isolated Electron, fresh profile, temporary data and scripted Pi",
+      "checks": [
+        "en: two introduction bubbles, no look-around/follow-up/typing or follow-up request",
+        "zh: two introduction bubbles, no look-around/follow-up/typing or follow-up request",
+        "Reload keeps two bubbles without generating a follow-up",
+        "600px Chinese layout keeps two bubbles without horizontal overflow",
+        "Fresh transcript stores no automatic follow-up and no look-around promise in the greeting"
+      ],
+      "pages": {
+        "en": {
+          "lines": [
+            "Hey! I'm Fixture Starter. I'm new here.",
+            "I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot."
+          ],
+          "followup": false,
+          "typing": false,
+          "requests": 0,
+          "width": 1039,
+          "documentWidth": 1039
+        },
+        "zh": {
+          "lines": [
+            "嘿！我是 Fixture Starter，初来乍到。",
+            "我是你的总BOT。我可以管理你的其他机器人。把任何事交给我，我会确保它送到合适的机器人手上。"
+          ],
+          "followup": false,
+          "typing": false,
+          "requests": 0,
+          "width": 1039,
+          "documentWidth": 1039
+        }
+      },
+      "reloaded": {
+        "lines": [
+          "嘿！我是 Fixture Starter，初来乍到。",
+          "我是你的总BOT。我可以管理你的其他机器人。把任何事交给我，我会确保它送到合适的机器人手上。"
+        ],
+        "followup": false,
+        "typing": false,
+        "requests": 0,
+        "width": 1039,
+        "documentWidth": 1039
+      },
+      "narrow": {
+        "lines": [
+          "嘿！我是 Fixture Starter，初来乍到。",
+          "我是你的总BOT。我可以管理你的其他机器人。把任何事交给我，我会确保它送到合适的机器人手上。"
+        ],
+        "followup": false,
+        "typing": false,
+        "requests": 0,
+        "width": 600,
+        "documentWidth": 600
+      },
+      "persisted": {
+        "intros": 1,
+        "followups": 0
+      }
+    },
+    "scopedUiAudit": {
+      "errors": 0,
+      "total": 0,
+      "unresolved": 0,
+      "violations": 0,
+      "warnings": 0
+    }
+  },
+  "boundaries": [
+    "Temporary profile, home and scripted Pi fixture; no user workspace mutations or real model calls",
+    "Historical message data is preserved; existing manual API and its authorization tests are unchanged",
+    "UI verified in English and Chinese, after reload and at 600px; no all-theme or installer acceptance claimed",
+    "Existing REL005 filesystem, container and Linux platform checks remain pending; no commit, push or release"
+  ]
+}

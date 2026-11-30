@@ -6,7 +6,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "release", "npm");
 const app = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 
-for (const required of ["dist-server/index.js", "dist-server/ai-bot.js", "dist/index.html"]) {
+for (const required of [".aibot-scratch/build/server/index.js", ".aibot-scratch/build/server/ai-bot.js", ".aibot-scratch/build/ui/index.html"]) {
   if (!existsSync(join(root, required))) {
     console.error(`missing ${required}: run \`pnpm build:server && pnpm exec vite build\` first`);
     process.exit(1);
@@ -15,8 +15,8 @@ for (const required of ["dist-server/index.js", "dist-server/ai-bot.js", "dist/i
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
-cpSync(join(root, "dist-server"), join(out, "dist-server"), { recursive: true });
-cpSync(join(root, "dist"), join(out, "dist"), { recursive: true });
+cpSync(join(root, ".aibot-scratch/build/server"), join(out, "dist-server"), { recursive: true });
+cpSync(join(root, ".aibot-scratch/build/ui"), join(out, "dist"), { recursive: true });
 if (existsSync(join(root, "skills"))) cpSync(join(root, "skills"), join(out, "skills"), { recursive: true });
 cpSync(join(root, "LICENSE"), join(out, "LICENSE"));
 cpSync(join(root, "NOTICE"), join(out, "NOTICE"));

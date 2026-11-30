@@ -1,0 +1,69 @@
+{
+  "status": "passed",
+  "scope": "Isolated Electron, fake Pi, temporary data and profile; Browser plugin unavailable, repository CDP helper used. No desktop capture or login/config changes.",
+  "checks": [
+    "zh: three tabs, preview and focus retained; two duplicate entries absent; tab switching works",
+    "en: three tabs, preview and focus retained; two duplicate entries absent; tab switching works",
+    "600px: preview visible, one button, no horizontal overflow"
+  ],
+  "locales": [
+    {
+      "locale": "zh",
+      "tabs": [
+        "details",
+        "library",
+        "computer"
+      ],
+      "text": "当前没有在使用它的电脑观看Fixture Starter 的屏幕",
+      "buttons": 1,
+      "workingLocation": 0,
+      "signedInSites": 0,
+      "preview": {
+        "label": "观看: Fixture Starter 的屏幕",
+        "width": 279.5,
+        "height": 174.6875
+      },
+      "overflow": false
+    },
+    {
+      "locale": "en",
+      "tabs": [
+        "details",
+        "library",
+        "computer"
+      ],
+      "text": "Not using its computer right nowWatchFixture Starter's screen",
+      "buttons": 1,
+      "workingLocation": 0,
+      "signedInSites": 0,
+      "preview": {
+        "label": "Watch: Fixture Starter's screen",
+        "width": 279.5,
+        "height": 174.6875
+      },
+      "overflow": false
+    }
+  ],
+  "runtime": {
+    "agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) AIBot/0.1.0 Chrome/150.0.7871.250 Electron/43.7.9 Safari/537.36",
+    "url": "http://127.0.0.1:19922"
+  },
+  "narrow": {
+    "tabs": [
+      "details",
+      "library",
+      "computer"
+    ],
+    "text": "Not using its computer right nowWatchFixture Starter's screen",
+    "buttons": 1,
+    "workingLocation": 0,
+    "signedInSites": 0,
+    "preview": {
+      "label": "Watch: Fixture Starter's screen",
+      "width": 559,
+      "height": 349.375
+    },
+    "overflow": false
+  },
+  "cleanedUp": true
+}

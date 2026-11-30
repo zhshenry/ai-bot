@@ -12,7 +12,7 @@ export const TEAM_JOIN_WAIT_MS = 30 * 60_000;
 
 /** The team a link names, or null for anything but exactly `aibot://team/<team id>`. */
 export function teamIdFromLink(value) {
-  if (typeof value !== "string" || !/^(?:aibot|openmausbot):\/\//.test(value) || value !== value.trim()) return null;
+  if (typeof value !== "string" || !value.startsWith("aibot://") || value !== value.trim()) return null;
   value = canonicalAppLink(value);
   if (!value?.startsWith(TEAM_LINK_PREFIX)) return null;
   const id = value.slice(TEAM_LINK_PREFIX.length);

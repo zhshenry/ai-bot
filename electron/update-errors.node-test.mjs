@@ -51,15 +51,16 @@ test("a server error wrapped with the release feed is a network failure, whateve
   assert.match(updateErrorMessage(brokenFeed), /missing or invalid/);
 });
 
-test("actionable messages do not permit retrying failed native staging", async () => {
+test("a failed installer download cannot install and can be retried after freeing space", async () => {
   const updater = new EventEmitter();
   let state = {};
   let downloads = 0;
   let installs = 0;
-  const coordinator = createUpdaterCoordinator(updater, (patch) => { state = { ...state, ...patch }; }, { nativeStaging: true });
+  const coordinator = createUpdaterCoordinator(updater, (patch) => { state = { ...state, ...patch }; });
   updater.downloadUpdate = async () => {
     downloads++;
     updater.emit("update-downloaded", { version: "2.0.0" });
+    if (downloads > 1) return ["/fixture/AI-Bot-2.0.0-setup.exe"];
     const error = Object.assign(new Error("write failed"), { code: "ENOSPC" });
     updater.emit("error", error);
     throw error;
@@ -68,11 +69,16 @@ test("actionable messages do not permit retrying failed native staging", async (
   updater.checkForUpdates = async () => { updater.emit("update-available", { version: "2.0.0" }); };
   await coordinator.check();
   await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(state.retryable, false);
-  assert.match(state.message, /Free some space.*Quit and reopen/);
+  assert.equal(state.status, "error");
+  assert.match(state.message, /Free some space/);
   assert.equal(state.messageCode, "disk", "the window says it in its own language");
-  await coordinator.check(true);
   coordinator.install();
   assert.equal(downloads, 1);
   assert.equal(installs, 0);
+  await coordinator.check(true);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(downloads, 2);
+  assert.equal(state.status, "downloaded");
+  coordinator.install();
+  assert.equal(installs, 1);
 });

@@ -3,12 +3,13 @@
 // any other fix (run.ts); a live one means the server is running, and no fix runs beside it.
 import { describeDataDirLease, type DataDirLeaseHolder } from "../../data-dir-lease.ts";
 import type { DoctorCheck } from "../types.ts";
+import { DATA_DIR_LEASE_FILE } from "../../../shared/storage-identity.mjs";
 
 export function leaseCheck(describe: (dataDir: string) => DataDirLeaseHolder = describeDataDirLease): DoctorCheck {
   return {
     id: "lease",
     title: "Data folder lease",
-    looksAt: "openmausbot-server.lease",
+    looksAt: DATA_DIR_LEASE_FILE,
     check(ctx) {
       if (ctx.mode === "start") return { status: "ok", summary: "This server holds it." };
       const holder = describe(ctx.dataDir);

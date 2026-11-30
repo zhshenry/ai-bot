@@ -20,7 +20,7 @@ member handoff.
 
 Prepare the managed desktop image on an explicitly selected Podman test machine.
 Build the renderer (`node node_modules/vite/bin/vite.js build`), set
-`OMB_VERIFY_PODMAN` to the absolute executable path and `OMB_VERIFY_MACHINE` to that connection,
+`AI_BOT_VERIFY_PODMAN` to the absolute executable path and `AI_BOT_VERIFY_MACHINE` to that connection,
 then run:
 
 ```sh
@@ -88,7 +88,7 @@ Boat as its computer tools; no engine runs a turn on Boat's own agent.
 Run the regression coverage without a container engine:
 
 ```sh
-node node_modules/vitest/vitest.mjs run server/group-local-vm.e2e.test.ts server/vps-routing.test.ts server/local-vm-lease.test.ts server/group-goal-run.test.ts server/group-goal-run.e2e.test.ts server/group-goal-wait-cap.e2e.test.ts server/control-omb.test.ts
+node node_modules/vitest/vitest.mjs run server/group-local-vm.e2e.test.ts server/vps-routing.test.ts server/local-vm-lease.test.ts server/group-goal-run.test.ts server/group-goal-run.e2e.test.ts server/group-goal-wait-cap.e2e.test.ts server/control-ai-bot.test.ts
 ```
 
 The test-only Node loader in `server/testing/group-local-vm-hooks.mjs` replaces

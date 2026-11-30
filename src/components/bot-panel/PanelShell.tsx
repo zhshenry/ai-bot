@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { Settings, X } from "lucide-react";
+import { use, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { Monitor, Settings, X } from "lucide-react";
+import { BotComputerLayoutContext } from "@/lib/bot-computer-layout";
+import { useStoreDispatch } from "@/state/store-select";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -31,6 +33,8 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
   onClose: () => void;
 }) {
   const { dragProps } = useCaptionChrome();
+  const layout = use(BotComputerLayoutContext);
+  const dispatch = useStoreDispatch();
   const link = usePanelLink();
   const [tab, setTab] = useState<PanelTab>(() => initialTarget(linkedSection, link, execution).tab);
   const [stack, setStack] = useState<PanelPageId[]>(() => {
@@ -104,6 +108,7 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
   return (
     <div className="flex min-h-0 flex-1 flex-col" onKeyDown={onKeyDown}>
       <div {...dragProps} className="flex h-[50px] shrink-0 items-start justify-end gap-2.5 px-[13px] pt-[13px]">
+        {layout?.fullScreen && <button type="button" aria-label={t("botPanel.tab.computer")} title={t("botPanel.tab.computer")} onClick={() => dispatch({ type: "toggleComputer", open: true })} className={roundButtonCls}><Monitor size={16} aria-hidden="true" /></button>}
         <ChatShareMenu bot={bot} className={roundButtonCls} />
         <button
           type="button"
@@ -150,7 +155,7 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
                 openTab(PANEL_TABS[next]!);
                 event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
               }}
-              className="sticky top-0 z-[1] -mx-4 mt-[15px] flex justify-center bg-app px-4 pb-2.5 pt-1 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-linear-to-b after:from-app after:to-transparent"
+              className="sticky top-0 z-[1] -mx-4 mt-[15px] flex justify-center bg-(--side-panel-surface) px-4 pb-2.5 pt-1 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-linear-to-b after:from-(--side-panel-surface) after:to-transparent"
             >
               <div className="flex min-w-0 gap-0.5 rounded-full bg-ink/[0.05] p-[3px]">
               {PANEL_TABS.map((id) => (
@@ -180,7 +185,7 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
           <div id="bot-panel-content" role="tabpanel" aria-labelledby={"bot-panel-tab-" + tab}>
             {tab === "details" && <DetailsTab bot={bot} derived={derived} onOpen={openPage} />}
             {tab === "library" && <LibraryTab bot={bot} onOpen={openPage} />}
-            {tab === "computer" && <ComputerTab bot={bot} derived={derived} onOpen={openPage} />}
+            {tab === "computer" && <ComputerTab bot={bot} />}
           </div>
         ) : (
           <div data-panel-page-view={page} role={showProfile ? "tabpanel" : undefined} className={showProfile ? "mt-4" : undefined}>

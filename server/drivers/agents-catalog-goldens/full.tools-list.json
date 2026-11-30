@@ -1258,31 +1258,6 @@
       }
     },
     {
-      "name": "report_bug",
-      "description": "Send the person's bug report to the upstream AI Bot team with the app's diagnostics. Only for a message that tags @devs, once. No passwords, keys, tokens or file contents.",
-      "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "went_wrong": {
-            "type": "string",
-            "description": "What the person says went wrong."
-          },
-          "you_saw": {
-            "type": "string",
-            "description": "What you saw here: errors, failed tools, stuck steps, or nothing unusual."
-          },
-          "steps": {
-            "type": "string",
-            "description": "Steps to reproduce."
-          }
-        },
-        "required": [
-          "went_wrong"
-        ]
-      }
-    },
-    {
       "name": "share",
       "description": "Share yourself (or, as Chief, your group) as a template, no chats, memory or keys: export shows a card; publish to the community GitHub, add_to_team_library, list_team_library, import_from_team_library.",
       "inputSchema": {
@@ -2196,10 +2171,9 @@
           "card": {
             "type": "string",
             "enum": [
-              "other-computers",
               "ai-sign-in"
             ],
-            "description": "show_card: other-computers when the person asks how to connect or open this computer from another computer; ai-sign-in when the person wants to sign in to an AI account (Claude, ChatGPT or Codex, Antigravity), or one is signed out."
+            "description": "show_card: ai-sign-in when the person wants to sign in to an AI account (Claude, ChatGPT or Codex, Antigravity), or one is signed out."
           },
           "theme": {
             "type": "string",

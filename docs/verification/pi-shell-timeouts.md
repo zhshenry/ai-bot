@@ -19,12 +19,12 @@ For the native CLI contract, pass an installed Pi executable explicitly:
 node --experimental-strip-types scripts/verify-pi-shell-timeouts.ts /absolute/path/to/pi
 ```
 
-This launches the verification server from `control-omb` with a disposable
+This launches the verification server from `control-ai-bot` with a disposable
 home and data directory, then selects the supplied Pi CLI through the engine
 settings route. Pi uses a synthetic model hosted on loopback with a fixture
 key. No user data, provider credentials or remote SSH hosts are involved.
 
-The fixture sends a conversation through `control-omb` and checks that:
+The fixture sends a conversation through `control-ai-bot` and checks that:
 
 - `timeout: 90000` returns a seconds/limit error without creating its marker;
 - a valid seconds timeout and an omitted timeout allow successful commands;

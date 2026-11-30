@@ -21,6 +21,6 @@ export function downloadCredentialBackup(backup: string): void {
   const bytes = Uint8Array.from(atob(backup), character => character.charCodeAt(0));
   const url = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" }));
   const anchor = document.createElement("a");
-  anchor.href = url; anchor.download = `ai-bot-credentials-${new Date().toISOString().slice(0, 10)}.ombcreds`;
+  anchor.href = url; anchor.download = `ai-bot-credentials-${new Date().toISOString().slice(0, 10)}.aicreds`;
   anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

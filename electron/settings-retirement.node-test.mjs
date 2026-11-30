@@ -55,7 +55,7 @@ test("desktop exit still stops the server and owned helpers before quitting", as
     browserPanes: { closeAll: () => called.push("browser") }, desktopShutdownStarted: false,
     orgLibrary: closeable("library"), managedDesktop: closeable("organization"), cloudAccount: null,
     oneHome: closeable("home"), ownHome: null, twoPlaces: null, homeWindow: closeable("window"),
-    placesTogether: closeable("places"), botLink: null, computerSharing: null, lendingTray: null,
+    placesTogether: closeable("places"), botLink: null, computerSharing: null, lendingTray: null, desktopIsland: closeable("island"),
     cuaCleanedUp: false, serverSupervisor: { shutdown: async () => { called.push("server"); return true; } },
     syncCompanionKeepAwake: () => called.push("awake"), routineWake: { stop: () => called.push("routines") },
     desktopCompanionRelay: null, nativeActions: { windowsSpeech: false },

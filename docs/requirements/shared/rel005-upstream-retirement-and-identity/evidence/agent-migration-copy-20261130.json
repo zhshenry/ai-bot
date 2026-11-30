@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-30",
+  "scope": "Migration setting label and redundant copy only",
+  "checks": {
+    "tests": {
+      "passed": 38,
+      "failed": 0
+    },
+    "frontendTypes": "passed",
+    "lint": "passed",
+    "localization": "passed",
+    "isolatedBuild": "passed",
+    "isolatedElectron": "passed",
+    "uiChecks": 3
+  },
+  "limitations": [
+    "No real migration or import performed; isolated detection error state retained",
+    "Python unavailable; premium static audit not run"
+  ],
+  "delivery": "local source only; not committed, pushed, packaged or released"
+}

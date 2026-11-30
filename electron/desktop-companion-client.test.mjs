@@ -6,7 +6,7 @@ describe("retired managed companion hosts", () => {
   it("rejects stored addresses and leaves unrelated encrypted credentials intact", () => {
     expect(MANAGED_COMPANION_HOST_SUFFIXES).toEqual([]);
     for (const endpoint of endpoints) {
-      const credentials = { key: "preserved", [DESKTOP_COMPANION_FIELD]: { endpoint, token: `omb_${"a".repeat(43)}`, deviceId: "123e4567-e89b-12d3-a456-426614174000", serverName: "Old host" } };
+      const credentials = { key: "preserved", [DESKTOP_COMPANION_FIELD]: { endpoint, token: `aibot_${"a".repeat(43)}`, deviceId: "123e4567-e89b-12d3-a456-426614174000", serverName: "Old host" } };
       expect(normalizeDesktopCompanionEndpoint(endpoint)).toBe("");
       expect(desktopCompanionAccess(credentials)).toBeNull();
       expect(withoutDesktopCompanionAccess(credentials)).toEqual({ key: "preserved" });

@@ -1,5 +1,6 @@
 import { promises as fs, type Stats } from "node:fs";
 import path from "node:path";
+import { CLI_CONFIG_DIRECTORY_NAMES, PRIVATE_APP_DIRECTORY_NAMES } from "../shared/storage-identity.mjs";
 
 export const PRIVATE_FILE_REFUSAL = "This file belongs to AI Bot's private credential storage. Use the app's connection and recovery tools instead.";
 const canonical = (value: string) => process.platform === "win32" ? path.resolve(value).toLowerCase() : path.resolve(value);
@@ -21,8 +22,8 @@ export class ApplicationPrivateFiles {
   private readonly dataDirs: string[];
   private readonly credentialDirs: string[];
   constructor(home: string, dataDirs: string[] = []) {
-    this.dataDirs = [...new Set([path.join(home, ".aibot"), path.join(home, ".ai-bot"), path.join(home, ".onobot"), path.join(home, ".openmausbot"), ...dataDirs].map(canonical))];
-    this.credentialDirs = [path.join(home, ".config", "openmausbot"), path.join(home, "AppData", "Roaming", "openmausbot")];
+    this.dataDirs = [...new Set([...PRIVATE_APP_DIRECTORY_NAMES.map(name => path.join(home, name)), ...dataDirs].map(canonical))];
+    this.credentialDirs = CLI_CONFIG_DIRECTORY_NAMES.flatMap(name => [path.join(home, ".config", name), path.join(home, "AppData", "Roaming", name)]);
   }
   private matches(value: string): boolean {
     const named = canonical(value);

@@ -158,9 +158,9 @@ function extract(archive, directory) {
   if (result.error || result.status !== 0) throw new Error(`Browser archive extraction failed: ${result.error?.message ?? result.stderr ?? result.status}`);
 }
 
-export async function stageBrowserTarget(root, target, { cacheDirectory = process.env.OMB_BROWSER_ARCHIVE_DIR ?? join(root, "dist-native", "browser-archives") } = {}) {
+export async function stageBrowserTarget(root, target, { cacheDirectory = process.env.AI_BOT_BROWSER_ARCHIVE_DIR ?? join(root, ".aibot-scratch/build/native", "browser-archives") } = {}) {
   const spec = browserBundleSpec(target);
-  const parent = join(root, "dist-native", "browser");
+  const parent = join(root, ".aibot-scratch/build/native", "browser");
   mkdirSync(parent, { recursive: true });
   const scratch = mkdtempSync(join(parent, `.prepare-${target}-`));
   const stage = join(scratch, "bundle");

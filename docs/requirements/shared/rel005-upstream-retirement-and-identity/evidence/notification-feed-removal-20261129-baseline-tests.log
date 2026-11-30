@@ -1,0 +1,124 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ❯ src/state/notification-open.test.ts (11 tests | 2 failed) 5487ms
+     × selects the bot first while threads are shown, as it always has 545ms
+     × keeps the bot where it was while threads are shown, as it always has 403ms
+ ❯ src/components/WindowFrameBar.test.ts (20 tests | 2 failed) 112ms
+     × shows a download arrow in the accent while an update waits, its words in its name, and the sidebar's round buttons step aside for it 14ms
+     × in Advanced keeps the bar's arrow and the sidebar's round buttons step aside 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/state/notification-open.test.ts > following a notification > selects the bot first while threads are shown, as it always has
+AssertionError: expected [ 'finished' ] to deeply equal [ 'left-behind', 'finished' ]
+
+- Expected
++ Received
+
+  [
+-   "left-behind",
+    "finished",
+  ]
+
+ ❯ src/state/notification-open.test.ts:158:21
+    156|     await followNotification();
+    157|     expect(state.revealThread?.threadId, "the thread it landed on is s…
+    158|     expect(reads()).toEqual(["left-behind", "finished"]);
+       |                     ^
+    159|     expect(sent().filter((request) => request.startsWith("/api/bots/sc…
+    160|     expect(scoutNow().threadId).toBe("finished");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/state/notification-open.test.ts > launching the app on a bot > keeps the bot where it was while threads are shown, as it always has
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/state/notification-open.test.ts:274:84
+    272|     await relaunch(true);
+    273|     expect(state.selectedId).toBe("scout");
+    274|     expect(sent().some((request) => request.startsWith("/api/bots/scou…
+       |                                                                                    ^
+    275|     expect(scoutNow().threadId).toBe("left-behind");
+    276|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/components/WindowFrameBar.test.ts > the window frame's top bar > shows a download arrow in the accent while an update waits, its words in its name, and the sidebar's round buttons step aside for it
+AssertionError: one update button in a framed window: expected '<button type="button" data-update-ind…' to be '' // Object.is equality
+
+- Expected
++ Received
+
++ <button type="button" data-update-indicator="downloading" aria-label="Downloading an update, 45%" aria-haspopup="dialog" title="Downloading an update, 45%" style="--bot-button: #0076d4; --bot-button-ink: #ffffff; --bot-button-hover: #0068bb; --bot-button-pressed: #005ca5;" class="bot-button flex size-9 shrink-0 items-center justify-center rounded-full shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus animate-pulse motion-reduce:animate-none"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down" aria-hidden="true"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg></button>
+
+ ❯ src/components/WindowFrameBar.test.ts:157:92
+    157|   });
+    158|
+    159|   it("in Simple keeps the bar's arrow while the sidebar is hidden, so …
+       |                                                                                     ^
+    160|
+    161|     fixture.update = { status: "downloaded", version: "0.1.176" };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/components/WindowFrameBar.test.ts > the window frame's top bar > in Advanced keeps the bar's arrow and the sidebar's round buttons step aside
+AssertionError: expected <button type="button" …(6)>…(1)</button> to be null
+
+- Expected:
+null
+
++ Received:
+<button
+  aria-haspopup="dialog"
+  aria-label="Downloading an update, 10%"
+  class="bot-button flex size-9 shrink-0 items-center justify-center rounded-full shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus animate-pulse motion-reduce:animate-none"
+  data-update-indicator="downloading"
+  style="--bot-button: #0076d4; --bot-button-ink: #ffffff; --bot-button-hover: #0068bb; --bot-button-pressed: #005ca5;"
+  title="Downloading an update, 10%"
+  type="button"
+>
+  <svg
+    aria-hidden="true"
+    class="lucide lucide-arrow-down"
+    fill="none"
+    height="18"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="2.25"
+    viewBox="0 0 24 24"
+    width="18"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M12 5v14"
+    />
+    <path
+      d="m19 12-7 7-7-7"
+    />
+  </svg>
+</button>
+
+ ❯ src/components/WindowFrameBar.test.ts:193:29
+    191|
+    192|   it("lets the tiles rise beside Search and New only while their first…
+    193|     expect(tilesClearCorner(row(1), 280)).toBe(true);
+       |                             ^
+    194|     expect(tilesClearCorner(row(2), 280)).toBe(true);
+    195|     expect(tilesClearCorner(row(3), 280)).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 27 passed (31)
+   Start at  20:43:27
+   Duration  15.24s (transform 5.34s, setup 1.96s, import 5.28s, tests 5.60s, environment 1.63s)
+

@@ -39,7 +39,7 @@
 
 ## 最终验证
 
-- 最终联合回归：**116 个 Vitest 文件、2526 项通过、100 项按平台或运行条件跳过、0 失败**，包含兼容清理、全部 CLI 单元测试和夹具环境验证。见[目标清单](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/authorized-test-targets.json)、[完整输出](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/tests-authorized-final.txt)和[JSON 结果](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/authorized-test-result.json)。
+- 最终联合回归：**116 个 Vitest 文件、2526 项通过、100 项按平台或运行条件跳过、0 失败**，包含兼容清理、全部 CLI 单元测试和夹具环境验证。见[目标清单](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/authorized-test-targets.json)、[完整输出](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/tests-authorized-final.txt)和[JSON 结果](../../.aibot-scratch/archive/compressed-records-20261129/archive/legacy-experiments/compat-residue-20261128/authorized-test-result.json.gz)。
 - Pi／源码 CLI E2E：**3 个文件、7 项通过**；另有令牌文件 E2E **1 个文件、2 项通过、1 项 Windows 平台跳过**。见[主要 E2E](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/tests-cli-e2e.txt)、[令牌文件 E2E](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/tests-cli-token-file.txt)。
 - 原生租约／启动探测：**2 个文件、44 项通过、11 项平台跳过**。工具预算与 Windows 文件系统的额外定向检查 **6 项通过**，同次运行另外 375 项因名称过滤未选中，不能算作已验收。见[原生检查](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/native.txt)、[定向检查](../../.aibot-scratch/archive/legacy-experiments/compat-residue-20261128/tests-focused.txt)。
 - UI 与服务端 TypeScript、完整 `oxlint --deny-warnings`、397 个 Electron 模块和桌面测试父端口的语法检查通过；中英文目录 **12014 键、中文 100%**。

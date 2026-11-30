@@ -14,7 +14,6 @@ const fixture = vi.hoisted(() => ({
   density: "comfortable" as SidebarDensity,
   advanced: true,
   windowChrome: undefined as "win-caption" | "win-caption" | "native" | undefined,
-  windowFrame: undefined as boolean | undefined,
   hostLabel: undefined as string | undefined,
   rail: null as { available: boolean; hidden: boolean } | null,
 }));
@@ -30,7 +29,7 @@ vi.mock("./DesktopCapabilities", async (importOriginal) => ({
   useDesktopCapabilities: () => {
     const capabilities = initialDesktopCapabilities();
     const host = { ...capabilities.host, label: fixture.hostLabel ?? capabilities.host.label };
-    return { capabilities: { ...capabilities, host, windowChrome: fixture.windowChrome, windowFrame: fixture.windowFrame }, ready: true };
+    return { capabilities: { ...capabilities, host, windowChrome: fixture.windowChrome }, ready: true };
   },
 }));
 
@@ -40,11 +39,21 @@ const render = () => renderToStaticMarkup(
   createElement(StoreProvider, null, createElement(Sidebar, { open: true, onClose: () => {} })),
 );
 
+it("offers an accessible collapse control in the expanded sidebar", () => {
+  const html = render();
+  expect(html).toMatch(/data-sidebar-toggle=""[^>]*aria-label="Collapse sidebar"[^>]*aria-expanded="true"/);
+});
+
+it("offers an accessible expand control in the icon sidebar", () => {
+  fixture.density = "icons";
+  const html = render();
+  expect(html).toMatch(/data-sidebar-toggle=""[^>]*aria-label="Expand sidebar"[^>]*aria-expanded="false"/);
+});
+
 beforeEach(() => {
   fixture.density = "comfortable";
   fixture.advanced = true;
   fixture.windowChrome = undefined;
-  fixture.windowFrame = undefined;
   fixture.hostLabel = undefined;
   fixture.rail = null;
   vi.stubGlobal("window", { innerWidth: 1280, location: { protocol: "http:", search: "" } });
@@ -57,25 +66,23 @@ afterEach(() => {
 });
 
 describe("sidebar header", () => {
-  const collapse = /aria-label="(Collapse sidebar to avatars|Expand sidebar)"|data-sidebar-edge-toggle/;
-
-  it.each(["comfortable", "icons"] as const)("keeps the Inbox and add, and no button collapses or expands it, at %s density in Advanced mode", (density) => {
+  it.each(["comfortable", "icons"] as const)("keeps Inbox and add beside the density control at %s density", (density) => {
     fixture.density = density;
     const html = render();
     expect(html).toContain('aria-label="Inbox"');
     expect(html).not.toContain('aria-label="Active Threads"');
     expect(html).toContain('aria-label="New or share"');
-    expect(html).not.toMatch(collapse);
+    expect(html).toContain('data-sidebar-toggle=""');
   });
 
-  it.each(["comfortable", "icons"] as const)("keeps the Inbox and add, no activity menu and no collapse button in Simple mode at %s density: its edge is dragged instead", (density) => {
+  it.each(["comfortable", "icons"] as const)("keeps Inbox, add and the resize edge with the density control at %s density", (density) => {
     fixture.advanced = false;
     fixture.density = density;
     const html = render();
     expect(html).toContain('aria-label="Inbox"');
     expect(html).not.toContain('aria-label="Active Threads"');
     expect(html).toContain('aria-label="New or share"');
-    expect(html).not.toMatch(collapse);
+    expect(html).toContain('data-sidebar-toggle=""');
     expect(html, "the edge that is dragged, open or as avatars, so the avatars are never a dead end").toMatch(/role="separator" aria-label="Resize sidebar"/);
   });
 });
@@ -130,8 +137,7 @@ describe("sidebar top row", () => {
   });
 
   it("steps Simple's round buttons down to the thread tabs band's 32px, on the same 30px centre line", () => {
-    fixture.windowChrome = "win-caption";
-    fixture.windowFrame = false;
+    fixture.windowChrome = "native";
     fixture.rail = { available: true, hidden: false };
     fixture.advanced = false;
     desktop();
@@ -140,18 +146,17 @@ describe("sidebar top row", () => {
     expect(row).toMatch(/^data-sidebar-top-row="simple"/);
     expect(classesOf(row, "data-sidebar-top-row")).toEqual(expect.arrayContaining(["h-[60px]", "items-start", "pt-3"]));
     const round = [...row.matchAll(/<button[^>]*class="([^"]*)"/g)].map((match) => match[1].split(" "));
-    expect(round.length, "the rail's button, search and +").toBe(3);
+    expect(round.length, "the sidebar button, rail button, search and +").toBe(4);
     for (const classes of round) expect(classes).toContain("size-9");
     expect(row).toMatch(/data-rail-toggle/);
     const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "styles.css"), "utf8").replace(/\r\n/g, "\n");
     const beside = ':root:has([data-chathead-tabs="simple"]) [data-sidebar-top-row="simple"]';
     expect(css).toContain(`${beside} { padding-top: 14px; }`);
-    expect(css).toContain(`${beside} :is([data-rail-toggle], [data-sidebar-top-buttons] button.size-9) { width: 32px; height: 32px; }`);
+    expect(css).toContain(`${beside} :is([data-rail-toggle], [data-sidebar-toggle], [data-sidebar-top-buttons] button.size-9) { width: 32px; height: 32px; }`);
   });
 
-  it("with the frame turned off on Windows, its own title bar is back: nothing makes room and nothing drags", () => {
+  it("leaves space and dragging to a platform's native title bar", () => {
     fixture.windowChrome = "native";
-    fixture.windowFrame = false;
     fixture.hostLabel = "Windows";
     desktop();
     const row = topRow(render());
@@ -211,8 +216,9 @@ describe("sidebar top row", () => {
     expect(row).not.toContain("data-sidebar-top-spacer");
     expect(classesOf(row, "data-sidebar-top-row")).toEqual(["flex", "items-center", "flex-col", "gap-1", "px-2", "pt-3.5", "pb-1"]);
     expect(row).not.toContain("data-traffic-light-space");
-    expect(classesOf(row, "data-sidebar-top-buttons")).toEqual(["relative", "flex", "shrink-0", "items-center", "flex-col", "gap-1"]);
-    expect(html.match(/Switch server:/g)).toHaveLength(1);
+    expect(classesOf(row, "data-sidebar-rail-top")).toEqual(["flex", "flex-col", "items-center", "gap-2", "pt-1"]);
+    expect(html).toContain("data-sidebar-toggle");
+    expect(html).not.toContain("Switch server:");
   });
 });
 
@@ -245,7 +251,7 @@ describe("the button that hides and shows the window's rail of places", () => {
     const advanced = row();
     expect(advanced.indexOf("data-rail-toggle")).toBeGreaterThan(-1);
     expect(advanced.indexOf("data-rail-toggle")).toBeLessThan(advanced.indexOf("data-sidebar-top-slot"));
-    expect(toggle(advanced)).toMatch(/aria-label="Hide your computers" title="Hide your computers" aria-expanded="true" class="[^"]*\bsize-8\b[^"]*\brounded-full\b/);
+    expect(toggle(advanced)).toMatch(/aria-label="Hide your computers" title="Hide your computers" aria-expanded="true" class="[^"]*\bsize-9\b[^"]*\brounded-full\b/);
     expect(advanced).toMatch(/data-rail-toggle="true"[^>]*><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect[^>]*><\/rect><path d="M9 3v18"><\/path>(<circle[^>]*fill="currentColor"><\/circle>){3}<\/svg>/);
     fixture.advanced = false;
     const simple = row();
@@ -261,8 +267,8 @@ describe("the button that hides and shows the window's rail of places", () => {
     fixture.density = "icons";
     const column = render();
     expect(column.indexOf("data-rail-toggle")).toBeGreaterThan(-1);
-    expect(column.indexOf("data-rail-toggle")).toBeLessThan(column.indexOf("data-sidebar-top-buttons"));
-    expect(toggle(column)).toMatch(/class="[^"]*\bsize-\[46px\][^"]*\brounded-xl\b/);
+    expect(column.indexOf("data-rail-toggle")).toBeLessThan(column.indexOf("data-sidebar-rail-top"));
+    expect(toggle(column)).toMatch(/class="[^"]*\bsize-9\b[^"]*\brounded-full\b/);
     fixture.advanced = false;
     const rail = render();
     expect(rail.indexOf("data-rail-toggle")).toBeLessThan(rail.indexOf("data-sidebar-rail-top"));
@@ -293,15 +299,17 @@ describe("sidebar head and foot", () => {
       const search = at('aria-label="Search bots and messages"');
       const list = at('data-scroll-fade-frame=""');
       const foot = at('data-glass-bar="bottom"');
-      const automations = at('data-sidebar-nav="automations"');
-      const places = at('data-sidebar-nav="team-map"');
+      const account = at("data-sidebar-account");
+      const apps = at('data-sidebar-nav="apps"');
       expect(head).toBeLessThan(topRow);
       expect(topRow).toBeLessThan(search);
       expect(search).toBeLessThan(list);
       expect(list).toBeLessThan(foot);
-      expect(foot).toBeLessThan(automations);
-      expect(automations).toBeLessThan(places);
-      expect(html.match(/data-sidebar-nav="automations"/g)).toHaveLength(1);
+      expect(foot).toBeLessThan(account);
+      if (density === "icons") expect(apps).toBeLessThan(account);
+      else expect(account).toBeLessThan(apps);
+      expect(html).not.toContain('data-sidebar-nav="automations"');
+      expect(html).not.toContain('data-sidebar-nav="team-map"');
       expect(html.match(/data-glass-frame=""/g)).toHaveLength(1);
       expect(at("data-glass-frame")).toBeLessThan(head);
     },
@@ -325,12 +333,12 @@ describe("sidebar foot in Simple mode", () => {
     expect(foot).not.toContain("data-app-face");
   });
 
-  it("keeps one Automations row in the foot and no Routines row in Advanced mode, and still one Apps", () => {
+  it("keeps the same account and Apps footer with the retired Advanced preference", () => {
     fixture.advanced = true;
     const html = render();
     expect(html).not.toContain('data-sidebar-nav="routines"');
-    expect(html.match(/data-sidebar-nav="automations"/g)).toHaveLength(1);
-    expect(html.indexOf('data-sidebar-nav="automations"')).toBeGreaterThan(html.indexOf('data-glass-bar="bottom"'));
+    expect(html).not.toContain('data-sidebar-nav="automations"');
+    expect(html.indexOf('data-sidebar-account')).toBeGreaterThan(html.indexOf('data-glass-bar="bottom"'));
     expect(html.match(/data-sidebar-nav="apps"/g)).toHaveLength(1);
   });
 });

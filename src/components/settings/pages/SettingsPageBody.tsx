@@ -1,13 +1,15 @@
 
 
 import type { SettingsPageId } from "../settings-index";
-import { AppPage, AppearancePage } from "./AppPages";
+import { IslandSettings } from "../../island/IslandSettings";
+import { AboutPage, AppPage, AppearancePage } from "./AppPages";
 import { DataPage, VaultPage } from "./DataPages";
 import { AiPage, BotsPage, DesktopsPage } from "./PlacePages";
+import { ShortcutsPage } from "./ShortcutsPage";
 
 const PAGES: Record<SettingsPageId, () => React.ReactNode> = {
-  app: AppPage, appearance: AppearancePage, ai: AiPage, bots: BotsPage,
-  desktops: DesktopsPage, data: DataPage, vault: VaultPage,
+  app: AppPage, appearance: AppearancePage, island: IslandSettings, shortcuts: ShortcutsPage, ai: AiPage, bots: BotsPage,
+  desktops: DesktopsPage, data: DataPage, vault: VaultPage, about: AboutPage,
 };
 
 export function SettingsPageBody({ page }: { page: SettingsPageId }) {

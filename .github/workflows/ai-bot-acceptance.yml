@@ -6,6 +6,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      platform_supplement:
+        description: Run the isolated data-link, systemd and container supplement
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -13,12 +18,13 @@ concurrency:
   cancel-in-progress: true
 jobs:
   windows:
+    if: ${{ inputs.platform_supplement != true }}
     runs-on: windows-2022
     timeout-minutes: 90
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
-      OMB_VITEST_E2E: host
-      OMB_VITEST_WORKERS: '2'
+      AI_BOT_VITEST_E2E: host
+      AI_BOT_VITEST_WORKERS: '2'
       AI_BOT_CI_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       AI_BOT_CI_BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
     steps:
@@ -31,7 +37,7 @@ jobs:
           node-version: '24'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: node tooling/ci-context.mjs
+      - run: node scripts/release/ci-context.mjs
       - name: Check the workflow with pinned actionlint
         shell: pwsh
         run: |
@@ -57,18 +63,103 @@ jobs:
         run: |
           $candidate = (git rev-parse HEAD).Trim()
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
-          node tooling/installed-acceptance.mjs --installer "release/AI-Bot-$version-setup.exe" --candidate $candidate
+          node scripts/release/installed-acceptance.mjs --installer "release/AI-Bot-$version-setup.exe" --candidate $candidate
           if ($LASTEXITCODE -ne 0) { throw 'Installed acceptance failed' }
       - name: Isolated fake-model conversation and feedback UI
         run: pnpm test:island-ui
       - name: Bound evidence before the only artifact upload
         if: always()
         id: evidence
-        run: node tooling/check-evidence.mjs
+        run: node scripts/release/check-evidence.mjs
       - uses: actions/upload-artifact@v4
         if: always() && steps.evidence.outcome == 'success'
         with:
           name: ai-bot-acceptance-${{ github.run_id }}-${{ github.run_attempt }}
           path: .aibot-scratch/verify-evidence/ai-bot-acceptance
+          retention-days: 3
+          if-no-files-found: error
+  platform-data:
+    if: ${{ inputs.platform_supplement == true }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      AI_BOT_VITEST_WORKERS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - id: install
+        run: pnpm install --frozen-lockfile
+      - name: Prepare evidence and Windows POSIX file utility
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force .aibot-scratch/verify-evidence/rel005-platform | Out-Null
+          if ($IsWindows) {
+            $utilities = Join-Path (Split-Path (Get-Command git.exe).Source -Parent) '../usr/bin'
+            if (-not (Test-Path (Join-Path $utilities 'mv.exe'))) { throw 'Git mv utility is missing' }
+            $utilities >> $env:GITHUB_PATH
+          }
+      - name: Backup and Codex data-link protection
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm exec vitest run server/workspace-backup.test.ts server/drivers/codex.test.ts --maxWorkers=2 --reporter=json --outputFile=.aibot-scratch/verify-evidence/rel005-platform/data-links.json
+      - name: Full Electron Node regression
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          node --test --test-concurrency=2 --test-reporter=tap 'electron/*.node-test.mjs' > .aibot-scratch/verify-evidence/rel005-platform/electron.tap 2>&1
+          $result = $LASTEXITCODE
+          Get-Content .aibot-scratch/verify-evidence/rel005-platform/electron.tap -Tail 9
+          exit $result
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rel005-platform-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: .aibot-scratch/verify-evidence/rel005-platform
+          retention-days: 3
+          if-no-files-found: error
+  platform-runtime:
+    if: ${{ inputs.platform_supplement == true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - id: install
+        run: pnpm install --frozen-lockfile
+      - name: Actual systemd lifecycle in the disposable runner
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node scripts/testing/linux-systemd-acceptance.mjs
+      - name: Build candidate container without publishing it
+        id: image
+        if: ${{ !cancelled() }}
+        run: docker build --target server --tag ai-bot-rel005:acceptance .
+      - name: Actual non-root container startup and persistence
+        if: ${{ !cancelled() && steps.image.outcome == 'success' }}
+        run: node scripts/testing/docker-runtime-acceptance.mjs ai-bot-rel005:acceptance
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rel005-runtime-${{ github.sha }}-${{ github.run_attempt }}
+          path: .aibot-scratch/verify-evidence/rel005-platform
           retention-days: 3
           if-no-files-found: error

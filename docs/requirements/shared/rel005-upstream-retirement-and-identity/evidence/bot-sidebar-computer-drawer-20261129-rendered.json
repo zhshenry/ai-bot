@@ -1,0 +1,291 @@
+{
+  "status": "passed",
+  "scope": "Isolated Electron, fake Pi and temporary profile/data; Browser plugin unavailable, repository CDP helper used. Fixture computer set to Off before opening any drawer; no real screen capture, sign-in or computer provisioning.",
+  "checks": [
+    "zh: Bot sidebar in layout, drawer overlays it without changing chat width; same DOM, tab and scroll restored; sites management is in Browser drawer behind disclosure",
+    "zh: compact computer summary opens drawer; Escape closes only drawer and restores opener focus",
+    "en: Bot sidebar in layout, drawer overlays it without changing chat width; same DOM, tab and scroll restored; sites management is in Browser drawer behind disclosure",
+    "en: compact computer summary opens drawer; Escape closes only drawer and restores opener focus",
+    "900px: fixed Bot sidebar, drawer and resize leave chat geometry unchanged; Escape from chat closes drawer first",
+    "600px: full-width drawer, no horizontal overflow, Back and Escape return to existing Computer tab",
+    "drawer alone: chat width unchanged; closing does not create a Bot sidebar"
+  ],
+  "samples": [
+    {
+      "locale": "zh",
+      "skin": "daylight",
+      "before": {
+        "chat": {
+          "x": 280,
+          "y": 36,
+          "width": 800,
+          "height": 704,
+          "right": 1080
+        },
+        "bot": {
+          "x": 1080,
+          "y": 36,
+          "width": 320,
+          "height": 704,
+          "right": 1400
+        },
+        "drawer": null,
+        "botPosition": "static",
+        "drawerPosition": null,
+        "inert": false,
+        "tab": "details",
+        "scroll": 0,
+        "overflow": false
+      },
+      "opened": {
+        "chat": {
+          "x": 280,
+          "y": 36,
+          "width": 800,
+          "height": 704,
+          "right": 1080
+        },
+        "bot": {
+          "x": 1080,
+          "y": 36,
+          "width": 320,
+          "height": 704,
+          "right": 1400
+        },
+        "drawer": {
+          "x": 1000,
+          "y": 36,
+          "width": 400,
+          "height": 704,
+          "right": 1400
+        },
+        "botPosition": "static",
+        "drawerPosition": "absolute",
+        "inert": true,
+        "tab": "details",
+        "scroll": 0,
+        "title": "电脑 · Fixture Starter",
+        "overflow": false
+      },
+      "restored": {
+        "chat": {
+          "x": 280,
+          "y": 36,
+          "width": 800,
+          "height": 704,
+          "right": 1080
+        },
+        "bot": {
+          "x": 1080,
+          "y": 36,
+          "width": 320,
+          "height": 704,
+          "right": 1400
+        },
+        "drawer": null,
+        "botPosition": "static",
+        "drawerPosition": null,
+        "inert": false,
+        "tab": "details",
+        "scroll": 0,
+        "overflow": false
+      }
+    },
+    {
+      "locale": "en",
+      "skin": "midnight",
+      "before": {
+        "chat": {
+          "x": 280,
+          "y": 36,
+          "width": 800,
+          "height": 704,
+          "right": 1080
+        },
+        "bot": {
+          "x": 1080,
+          "y": 36,
+          "width": 320,
+          "height": 704,
+          "right": 1400
+        },
+        "drawer": null,
+        "botPosition": "static",
+        "drawerPosition": null,
+        "inert": false,
+        "tab": "details",
+        "scroll": 7,
+        "overflow": false
+      },
+      "opened": {
+        "chat": {
+          "x": 280,
+          "y": 36,
+          "width": 800,
+          "height": 704,
+          "right": 1080
+        },
+        "bot": {
+          "x": 1080,
+          "y": 36,
+          "width": 320,
+          "height": 704,
+          "right": 1400
+        },
+        "drawer": {
+          "x": 1000,
+          "y": 36,
+          "width": 400,
+          "height": 704,
+          "right": 1400
+        },
+        "botPosition": "static",
+        "drawerPosition": "absolute",
+        "inert": true,
+        "tab": "details",
+        "scroll": 7,
+        "title": "Computer · Fixture Starter",
+        "overflow": false
+      },
+      "restored": {
+        "chat": {
+          "x": 280,
+          "y": 36,
+          "width": 800,
+          "height": 704,
+          "right": 1080
+        },
+        "bot": {
+          "x": 1080,
+          "y": 36,
+          "width": 320,
+          "height": 704,
+          "right": 1400
+        },
+        "drawer": null,
+        "botPosition": "static",
+        "drawerPosition": null,
+        "inert": false,
+        "tab": "details",
+        "scroll": 7,
+        "overflow": false
+      }
+    },
+    {
+      "narrowBefore": {
+        "chat": {
+          "x": 92,
+          "y": 36,
+          "width": 488,
+          "height": 704,
+          "right": 580
+        },
+        "bot": {
+          "x": 580,
+          "y": 36,
+          "width": 320,
+          "height": 704,
+          "right": 900
+        },
+        "drawer": null,
+        "botPosition": "static",
+        "drawerPosition": null,
+        "inert": false,
+        "tab": "computer",
+        "scroll": 0,
+        "overflow": false
+      },
+      "narrowOpen": {
+        "chat": {
+          "x": 92,
+          "y": 36,
+          "width": 488,
+          "height": 704,
+          "right": 580
+        },
+        "bot": {
+          "x": 580,
+          "y": 36,
+          "width": 320,
+          "height": 704,
+          "right": 900
+        },
+        "drawer": {
+          "x": 500,
+          "y": 36,
+          "width": 400,
+          "height": 704,
+          "right": 900
+        },
+        "botPosition": "static",
+        "drawerPosition": "absolute",
+        "inert": true,
+        "tab": "computer",
+        "scroll": 0,
+        "title": "Computer · Fixture Starter",
+        "overflow": false
+      }
+    },
+    {
+      "phoneBefore": {
+        "chat": {
+          "x": 0,
+          "y": 36,
+          "width": 600,
+          "height": 804,
+          "right": 600
+        },
+        "bot": {
+          "x": 0,
+          "y": 36,
+          "width": 600,
+          "height": 804,
+          "right": 600
+        },
+        "drawer": null,
+        "botPosition": "absolute",
+        "drawerPosition": null,
+        "inert": false,
+        "tab": "computer",
+        "scroll": 0,
+        "overflow": false
+      },
+      "phoneOpen": {
+        "chat": {
+          "x": 0,
+          "y": 36,
+          "width": 600,
+          "height": 804,
+          "right": 600
+        },
+        "bot": {
+          "x": 0,
+          "y": 36,
+          "width": 600,
+          "height": 804,
+          "right": 600
+        },
+        "drawer": {
+          "x": 28,
+          "y": 36,
+          "width": 600,
+          "height": 804,
+          "right": 628
+        },
+        "botPosition": "absolute",
+        "drawerPosition": "absolute",
+        "inert": true,
+        "tab": "computer",
+        "scroll": 0,
+        "title": "Computer · Fixture Starter",
+        "overflow": false
+      }
+    }
+  ],
+  "runtime": {
+    "agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) AIBot/0.1.0 Chrome/150.0.7871.250 Electron/43.7.9 Safari/537.36",
+    "url": "http://127.0.0.1:20607"
+  },
+  "botId": "13187f34-0de8-4296-aaff-dd9a51e5b45b",
+  "cleanedUp": true
+}

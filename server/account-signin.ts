@@ -54,9 +54,9 @@ export function createEmailSignIn(options: {
 }): EmailSignIn {
   const env = options.env ?? process.env;
   const allow = () => (typeof options.allow === "function" ? options.allow() : options.allow);
-  const smtpUrl = env.OMB_SIGNIN_SMTP_URL?.trim();
+  const smtpUrl = env.AI_BOT_SIGNIN_SMTP_URL?.trim();
   if (smtpUrl) {
-    return mailedSignIn(allow, createSignInMail({ url: smtpUrl, from: env.OMB_SIGNIN_SMTP_FROM,
+    return mailedSignIn(allow, createSignInMail({ url: smtpUrl, from: env.AI_BOT_SIGNIN_SMTP_FROM,
       ...(options.mailTransport ? { transport: options.mailTransport } : {}) }));
   }
   const unavailable = (): SignInFailure => ({ ok: false, status: 502, ...userError("serverError.email.unavailable", { detail: "Configure this server's SMTP sign-in settings." }) });

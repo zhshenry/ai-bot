@@ -81,7 +81,7 @@ export interface PlaceFacts {
   place: Place | "auto" | "off";
   server: ServerKind;
   bot: string;
-  /** Desktop only: signed in to a paid OpenMausBot Cloud plan (the desktop bridge). */
+  /** Desktop only: signed in to a paid AI Bot Cloud plan (the desktop bridge). */
   plan?: boolean;
   /** Where cloud computers come from here: the plan's, the person's own Boat key, or nowhere. */
   boat: "included" | "own-key" | "none";
@@ -214,13 +214,13 @@ export const PLACE_WORDS: Record<PlaceActionId, string> = {
   wake: "Wake it from the Screen panel.",
   watch: "Watch it from the Screen panel.",
   "see-plan": "See your plan on the Plan page.",
-  "manage-computers": "Manage your cloud desktops in Settings → Desktops & browser → Desktops.",
+  "manage-computers": "Manage your cloud desktops in Settings → Runtime environments → Desktops.",
   "try-again": "Try again.",
   "open-my-cloud": "Open My Cloud from the menu at the top of the sidebar.",
   "add-boat-key": "Connect your Boat account in AI › Other services.",
   "turn-on-browser": "Turn on the built-in browser in the Screen panel.",
   "open-team-map": "Open Team map to manage it.",
-  "open-vm-settings": "Check it in Settings → Desktops & browser → Desktops.",
+  "open-vm-settings": "Check it in Settings → Runtime environments → Desktops.",
   "clear-pin": "Clear this conversation's place in the composer to continue.",
   "change-routine": "Change where this routine runs.",
   "open-computer-panel": "Check it in the Screen panel.",

@@ -15,7 +15,7 @@ const BLOCK = 512;
 const temporaryDirectories = [];
 
 function temporaryProject() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "omb-cua-stage-test-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aibot-cua-stage-test-"));
   temporaryDirectories.push(root);
   fs.writeFileSync(
     path.join(root, "package.json"),
@@ -188,7 +188,7 @@ describe("Linux CUA release staging", () => {
 
   it("leaves an existing stage untouched when archive verification fails", async () => {
     const root = temporaryProject();
-    const stage = path.join(root, "dist-native", "cua-linux-x64");
+    const stage = path.join(root, ".aibot-scratch/build/native", "cua-linux-x64");
     fs.mkdirSync(stage, { recursive: true });
     fs.writeFileSync(path.join(stage, "marker"), "previous valid stage");
     const archive = path.join(root, "corrupt.tar.gz");
@@ -206,7 +206,7 @@ describe("Linux CUA release staging", () => {
       root,
       "node_modules",
       ".cache",
-      "openmausbot",
+      "aibot",
       "cua-driver-rs-0.41.3-linux-x86_64-binary.tar.gz",
     );
     fs.mkdirSync(path.dirname(cache), { recursive: true });

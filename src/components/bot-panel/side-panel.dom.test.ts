@@ -96,6 +96,7 @@ describe("the panel's way in", () => {
       expect(cls).toContain("md:w-(--side-panel-w)");
       expect(cls).toContain("[--side-panel-w:320px]");
       expect(cls).toContain("motion-reduce:animate-none");
+      expect(cls).toContain(overlay ? "[--side-panel-surface:var(--color-panel)]" : "[--side-panel-surface:var(--color-app)]");
     }
     expect(sidePanelCls(false, false)).toContain("[--side-panel-w:min(420px,42vw)]");
   });

@@ -2,10 +2,11 @@ import { cloudEngineOf } from "@/lib/remote-desktop";
 import { canWorkOnCloud } from "../../shared/cloud-computer";
 import { viewerTargetId } from "../../shared/desktop-viewer";
 import { Switch } from "./SettingsPrimitives";
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, use, useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { waitForLocalVmReady } from "@/lib/local-vm-readiness";
-import { Columns2, Globe, Hand, Loader2, Maximize2, Monitor, Moon, Power, X } from "lucide-react";
+import { Bot as BotIcon, Columns2, Globe, Hand, Loader2, Maximize2, Monitor, Moon, Power, X } from "lucide-react";
+import { BotComputerLayoutContext } from "@/lib/bot-computer-layout";
 import { api, ApiError, currentTaskBot, useStore, type Bot, type ConfigStatus } from "@/state/store";
 import { ComputerFilesPane } from "./ComputerFilesPane";
 import { roundButtonCls } from "./bot-panel/rows";
@@ -23,6 +24,7 @@ import { placeManagedBy, worksOnChoices, worksOnSelected } from "./WorksOnGrid";
 import { useDesktopCapabilities } from "./DesktopCapabilities";
 import { AndroidDevicePanel, useAndroidUsbDevices } from "./AndroidDevicePanel";
 import { BrowserPanel, type BrowserSignIn } from "./BrowserPanel";
+import { BrowserLogins } from "./bot-panel/browser-logins";
 import { usePanelPage, type PanelPage } from "@/lib/page-open";
 const DataPanel = lazy(() => import("./data/DataPanel").then((module) => ({ default: module.DataPanel })));
 const loadLiveDesktop = () => import("./LiveDesktop").then((module) => ({ default: module.LiveDesktop }));
@@ -37,7 +39,7 @@ import { WindowsLocalControl } from "./WindowsLocalControl";
 import { LocalComputerAutoWarning } from "./LocalComputerAutoWarning";
 import { busyBoatView, instanceSupportsLocalComputer, localComputerDisabledReason, localComputerSelectable, pageOnRemoteServer, persistedComputerSelectionMatches, isReadyBoatState, resolveBoatPanelAction, shouldPollCloudPreview } from "@/lib/local-computer"; import { LendHere } from "./LendComputerSwitch";
 import { moveBetweenTabs, PANEL_TABS, panelTabProps, scrollTabsWithWheel, TAB_PANEL_FOCUS, tabPanelProps, useAndroidTabFallback } from "./computer-panel-tabs";
-import { releaseComputerPanelFocus, useComputerPanelEntry } from "@/lib/computer-panel-focus";
+import { focusComputerPanelEntry, releaseComputerPanelFocus, useComputerPanelEntry, useComputerPanelEscape } from "@/lib/computer-panel-focus";
 import { PANEL_MIN_WIDTH, useComputerPanelResize } from "./computer-panel-resize";
 import {
   computerPanelTabs,
@@ -115,12 +117,15 @@ const computerControlSnapshotSchema = z.object({
 export function ComputerPanel({
   bot: profileBot,
   onOpenVmWorkspace,
+  hidden = false,
 }: {
   bot: Bot;
   onOpenVmWorkspace?: (botId: string) => void;
+  hidden?: boolean;
 }) {
   const { dragProps } = useCaptionChrome();
-  const { panelWidth, maxWidth, separatorRef, separatorWidth, onSeparatorKeyDown, onResizeStart, onResizeMove, onResizeEnd } = useComputerPanelResize();
+  const layout = use(BotComputerLayoutContext);
+  const { panelWidth, maxWidth, separatorRef, separatorWidth, onSeparatorKeyDown, onResizeStart, onResizeMove, onResizeEnd } = useComputerPanelResize({ columns: true });
   const { state, dispatch, flushBotPatches } = useStore();
   const liveTask = profileBot.tasks?.find((task) => task.threadId === profileBot.threadId);
   const livePlace = effectivePlace(profileBot, liveTask);
@@ -251,12 +256,18 @@ export function ComputerPanel({
   const androidConnected = androidStatus.devices.length > 0;
   const panelTabs = computerPanelTabs({ androidConnected });
   const panelView = resolveComputerPanelView(storedPanelView, { androidConnected });
-  const panelRef = useComputerPanelEntry(profileBot.id, panelView);
+  const panelRef = useComputerPanelEntry(profileBot.id, panelView, true, !hidden);
+  const closePanel = () => {
+    releaseComputerPanelFocus(panelRef.current, profileBot.id);
+    dispatch({ type: "toggleComputer", open: false });
+  };
+  useComputerPanelEscape(panelRef, closePanel);
   const browserAvailableHere = browserAvailable(state.config);
   const browserEnabled = builtInBrowserEnabled(state.config) && bot.browser !== false
     && (browserAvailableHere || state.config?.browserEngine?.installable === true);
   const [retry, setRetry] = useState(0);
   const [boatKeyShown, setBoatKeyShown] = useState(false);
+  const [loginsOpen, setLoginsOpen] = useState(false);
   // Auto is the server's decision: never guess host-vs-cloud from desktop capabilities.
   useEffect(() => {
     if (livePlace !== "auto" || !computerSelectionPersisted) return;
@@ -1023,7 +1034,7 @@ export function ComputerPanel({
   };
 
   const openVmSettings = () => {
-    window.sessionStorage.setItem("openmausbot.settings.section", "computer");
+    window.sessionStorage.setItem("aibot.settings.section", "computer");
     dispatch({ type: "toggleAppSettings", open: true });
   };
 
@@ -1189,15 +1200,28 @@ export function ComputerPanel({
     error: bot.computer === "cloud" && (cloudRefused || placeBlocked(cloudView)) ? cloudView.line : t("computer.phase.error"),
   } satisfies Record<Exclude<Phase, "ready" | "local" | "vm">, string>;
 
+  const browserLogins = (
+    <details data-computer-logins open={loginsOpen} onToggle={(event) => setLoginsOpen(event.currentTarget.open)} className="max-h-[45%] shrink-0 overflow-y-auto border-b border-hairline/40">
+      <summary className="cursor-pointer py-3 text-[13px] text-ink-secondary">{t("settings.sites.title")}</summary>
+      {loginsOpen && <BrowserLogins bot={profileBot} browserEnabled={browserEnabled} onOpenBrowser={() => { setLoginsOpen(false); focusComputerPanelEntry(panelRef.current); }} />}
+    </details>
+  );
+
   return (
     <>
     <aside
       className={cn(
-        "animate-panel-in relative flex h-full shrink-0 flex-col border-l border-hairline/40 bg-app",
+        "animate-panel-in relative flex h-full max-w-full shrink-0 flex-col border-l border-hairline/40 bg-app motion-reduce:animate-none",
         "max-md:absolute max-md:inset-0 max-md:z-40 max-md:w-full!",
+        hidden && "hidden!",
       )}
       ref={panelRef}
       data-computer-panel
+      role="dialog"
+      aria-labelledby="computer-panel-title"
+      hidden={hidden}
+      inert={hidden}
+      aria-hidden={hidden || undefined}
       style={{ width: panelWidth }}
     >
       <div
@@ -1220,15 +1244,13 @@ export function ComputerPanel({
       <div {...dragProps} className="ml-1.5 flex h-[50px] shrink-0 items-start gap-2.5 pl-[7px] pr-[13px] pt-[13px]">
         <div className="flex h-[34px] min-w-0 flex-1 items-center gap-2 ps-1 text-[14px]">
           <Monitor size={16} aria-hidden="true" className="shrink-0 text-ink-secondary" />
-          <span className="truncate font-medium text-ink">{t("botPanel.tab.computer")}</span>
+          <span id="computer-panel-title" className="truncate font-medium text-ink">{t("botPanel.tab.computer")} · {profileBot.name}</span>
         </div>
+        {layout?.fullScreen && <button type="button" aria-label={t("chat.openProfileAria", { name: profileBot.name })} title={t("chat.openProfileAria", { name: profileBot.name })} onClick={() => dispatch({ type: "toggleSettings", open: true })} className={roundButtonCls}><BotIcon size={16} aria-hidden="true" /></button>}
         <button
           type="button"
           data-computer-panel-close
-          onClick={() => {
-            releaseComputerPanelFocus(panelRef.current, bot.id);
-            dispatch({ type: "toggleComputer", open: false });
-          }}
+          onClick={closePanel}
           className={roundButtonCls}
           aria-label={t("computer.close")}
           title={t("computer.close")}
@@ -1258,6 +1280,7 @@ export function ComputerPanel({
       {panelView === "browser" && browserEnabled ? (
         <div {...tabPanelProps("browser")} className={cn("flex min-h-0 flex-1 flex-col px-4 pb-4", TAB_PANEL_FOCUS)}>
           {browserSwitchRow}
+          {browserLogins}
           {signInHelp?.place === "browser" && <div className="-mt-1 mb-3">{signInBanner()}</div>}
           <BrowserPanel bot={bot} signIn={signInRequest} page={pageRequest} />
           {errorText && (
@@ -1269,6 +1292,7 @@ export function ComputerPanel({
       ) : panelView === "browser" ? (
         <div {...tabPanelProps("browser")} className={cn("flex-1 overflow-y-auto px-4 pb-4", TAB_PANEL_FOCUS)} data-testid="browser-off">
           {browserSwitchRow}
+          {browserLogins}
           <div className="mx-auto flex max-w-[16rem] flex-col items-center px-4 py-10 text-center">
             <Globe size={22} className="text-ink-tertiary" aria-hidden="true" />
             <div className="mt-3 text-[14px] font-medium text-ink">{t("computer.browserOff.title")}</div>

@@ -17,11 +17,11 @@ function resolveDataDir(env = {}) {
 
 test("desktop startup defaults to .aibot without inspecting older data folders", () => {
   assert.equal(resolveDataDir(), path.join("/fixture/home", ".aibot"));
-  assert.equal(resolveDataDir({ OMB_DATA_DIR: "", AI_BOT_DATA_DIR: "", ONOBOT_DATA_DIR: "" }), path.join("/fixture/home", ".aibot"));
+  assert.equal(resolveDataDir({ AI_BOT_DATA_DIR: "", ONOBOT_DATA_DIR: "" }), path.join("/fixture/home", ".aibot"));
 });
 
 test("explicit desktop data directories retain precedence", () => {
-  assert.equal(resolveDataDir({ OMB_DATA_DIR: "/fixture/first", AI_BOT_DATA_DIR: "/fixture/second", ONOBOT_DATA_DIR: "/fixture/third" }), "/fixture/first");
+  assert.equal(resolveDataDir({ AI_BOT_DATA_DIR: "/fixture/first", ONOBOT_DATA_DIR: "/fixture/third" }), "/fixture/first");
   assert.equal(resolveDataDir({ AI_BOT_DATA_DIR: "/fixture/second", ONOBOT_DATA_DIR: "/fixture/third" }), "/fixture/second");
   assert.equal(resolveDataDir({ ONOBOT_DATA_DIR: "/fixture/third" }), "/fixture/third");
 });

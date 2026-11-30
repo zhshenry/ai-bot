@@ -27,7 +27,7 @@ function writePackage(directory, name, version, files, scope = "@duckdb") {
 
 /** A flat node_modules (npm's layout) holding the DuckDB and resvg packages for one target. */
 function flatInstall({ version = PIN, platform = "linux", arch = "x64", nativeFiles, resvgBinary = "node" } = {}) {
-  const root = temporary("omb-duckdb-root-");
+  const root = temporary("aibot-duckdb-root-");
   fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ dependencies: { "@duckdb/node-api": PIN, "@resvg/resvg-js": RESVG_PIN } }));
   const nodeModules = path.join(root, "node_modules");
   const scope = path.join(nodeModules, "@duckdb");
@@ -50,7 +50,7 @@ describe("the installer", () => {
   it("copies the node_modules directory itself: electron-builder drops a root-level node_modules from any tree it copies", () => {
     // A Windows checkout may carry CRLF; the capture must not end in \r.
     const yml = fs.readFileSync(new URL("../electron-builder.yml", import.meta.url), "utf8").replace(/\r\n/g, "\n");
-    const entries = [...yml.matchAll(/from: (dist-native\/duckdb\/[^\n]+)\n\s+to: ([^\n]+)/g)].map((m) => [m[1], m[2]]);
+    const entries = [...yml.matchAll(/from: (\.aibot-scratch\/build\/native\/duckdb\/[^\n]+)\n\s+to: ([^\n]+)/g)].map((m) => [m[1], m[2]]);
     expect(entries.length).toBeGreaterThanOrEqual(2);
     for (const [from, to] of entries) {
       expect(from, from).toMatch(/\/node_modules$/);
@@ -81,7 +81,7 @@ describe("staging from an install", () => {
   it("copies the three packages into a per-target tree that verifies", async () => {
     const { root } = flatInstall();
     const staged = await stageDuckdb({ root, targets: [{ platform: "linux", arch: "x64" }], sign: false, log: null });
-    const tree = path.join(root, "dist-native", "duckdb", "linux-x64");
+    const tree = path.join(root, ".aibot-scratch/build/native", "duckdb", "linux-x64");
     expect(staged).toEqual([tree]);
     const scope = path.join(tree, "node_modules", "@duckdb");
     expect(fs.readdirSync(scope).sort()).toEqual(["node-api", "node-bindings", "node-bindings-linux-x64"]);
@@ -98,7 +98,7 @@ describe("staging from an install", () => {
   });
 
   it("finds the packages through pnpm's store links", () => {
-    const root = temporary("omb-duckdb-pnpm-");
+    const root = temporary("aibot-duckdb-pnpm-");
     const nodeModules = path.join(root, "node_modules");
     const store = path.join(nodeModules, ".pnpm");
     const api = path.join(store, `@duckdb+node-api@${PIN}`, "node_modules", "@duckdb");

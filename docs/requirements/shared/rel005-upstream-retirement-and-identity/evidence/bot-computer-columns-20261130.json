@@ -1,0 +1,162 @@
+{
+  "date": "2026-11-30",
+  "status": "implemented-and-isolated-verified",
+  "delivery": "local source only; no commit, push, installer or release",
+  "behavior": "Chat, 320px Bot profile and default 400px computer are independent occupied columns. Navigation folds first; narrower workspaces select one right pane while retaining mounted state. Full-workspace mode has panel switching entries.",
+  "tests": {
+    "direct": 40,
+    "total": 126,
+    "passed": 107,
+    "failed": 19,
+    "unchangedBaselineFailures": [
+      "glass header fades the transcript into the canvas under the header in both modes",
+      "header name draws no working dots in the header pill, keeping one width, while a status still tells a screen reader",
+      "header name keeps the rename pencil in Advanced mode, inside the same pill as the avatar and name",
+      "header name leaves a Chief's role out of the header when it only repeats the Chief of Staff badge",
+      "header name shows the bot's role beside the pill in Advanced mode, taking only the room the name leaves, and leaves it to the bot panel in Simple",
+      "the Simple header is one profile pill with background execution status and no conversation switcher",
+      "the header's right side keeps Stop in the Advanced header while a turn runs",
+      "the header's right side leaves Advanced mode's model, computer and ⋯ exactly as they were, the inspector unlocked",
+      "the way back to the bot's own conversation offers it with threads hidden while a side thread is open, and opens the main thread",
+      "thread control placement applies Full access from the composer at once, with or without the desktop bridge",
+      "thread control placement changes a working thread's level from the composer, saying the bot is working",
+      "thread control placement gives the editor its own line above the composer's footer of controls",
+      "thread control placement keeps the Chief of Staff badge on one line instead of stacking a word per line",
+      "thread control placement leaves All threads out of the header in both modes (advanced: true)",
+      "thread control placement offers remote clients the model picker but keeps approval changes on the host",
+      "thread control placement offers trusted modes in the composer without requiring a Full bot default",
+      "thread control placement pins a place per conversation from the composer only in Advanced (advanced: true)",
+      "thread control placement shows a model notice as a status row when tool calls are true",
+      "thread control placement shows the selected thread's model and its level under the composer's field in Advanced"
+    ],
+    "finalApp": {
+      "passed": 12,
+      "failed": 0
+    }
+  },
+  "validation": {
+    "frontendTypes": "passed",
+    "changedFileLint": "passed",
+    "build": "passed",
+    "audit": {
+      "before": {
+        "errors": 1,
+        "total": 1,
+        "unresolved": 0,
+        "violations": 1,
+        "warnings": 0
+      },
+      "after": {
+        "errors": 1,
+        "total": 1,
+        "unresolved": 0,
+        "violations": 1,
+        "warnings": 0
+      },
+      "unchangedRule": "scrollbar.webkit-only"
+    },
+    "electron": {
+      "status": "passed",
+      "runtime": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) AIBot/0.1.0 Chrome/150.0.7871.250 Electron/43.7.9 Safari/537.36",
+      "samples": 45,
+      "checks": [
+        "zh: independent columns and closing, navigation folds first, narrow selection, same Bot DOM/tab/scroll, retained computer tab, resize persistence, real fixture sends visible, phone switching and Escape",
+        "en: independent columns and closing, navigation folds first, narrow selection, same Bot DOM/tab/scroll, retained computer tab, resize persistence, real fixture sends visible, phone switching and Escape",
+        "phone Back closes the selected pane then the remaining pane, preserving the draft"
+      ],
+      "cleanedUp": true
+    }
+  },
+  "limits": [
+    "No live user data, models, desktop capture, browser installation or sign-ins were used.",
+    "Existing legacy-mode test failures and global scrollbar audit finding were not changed.",
+    "Other REL005 platform acceptance remains pending."
+  ],
+  "sourceHashes": [
+    {
+      "path": "src/App.tsx",
+      "sha256": "01c7b0584dcb101b2eaeefdc28ebf4ce73b3b746bdf9f0b1e10d1ee3b5f92ff5",
+      "beforeSnapshot": true
+    },
+    {
+      "path": "src/state/store.tsx",
+      "sha256": "b735844ee477aaefc9541f501fccfe8a12d4e9843daab9e459fedf7326e53394",
+      "beforeSnapshot": true
+    },
+    {
+      "path": "src/components/BotSettingsDialog.tsx",
+      "sha256": "5854a64016559768e8512246e49ea8a910159c4569d74e3b8f8de69d9ab04428",
+      "beforeSnapshot": true
+    },
+    {
+      "path": "src/components/ChatView.tsx",
+      "sha256": "e091c4e1f400bf7f04c8c1a8667aacaad979f20c89103e77a3120199942ea6fc",
+      "beforeSnapshot": true
+    },
+    {
+      "path": "src/components/ChatHeadPill.tsx",
+      "sha256": "d43068dcd936df7f7b405d05b2a0fcbd5d93751d986df39d306e02ede436762c",
+      "beforeSnapshot": true
+    },
+    {
+      "path": "src/components/ComputerPanel.tsx",
+      "sha256": "2dba8303ca3eb64bbed3e8c6158e1f2d3316dccb51f0a771b8dc040b35e52b3d",
+      "beforeSnapshot": true
+    },
+    {
+      "path": "src/components/ComputerPanelLoading.tsx",
+      "sha256": "d1fc545a3088ed8cc2b5af502ba895835964b73bd84b561641522705b9ac57de",
+      "beforeSnapshot": true
+    },
+    {
+      "path": "src/components/computer-panel-resize.ts",
+      "sha256": "ca0639950c788ae557ee185847c0fd53c657205ea074cbac225e3fca5cfa01d9",
+      "beforeSnapshot": true
+    },
+    {
+      "path": "src/components/computer-panel-resize.test.ts",
+      "sha256": "4a056997e304ed56fe4899a205fc726247326be25d1875afe7cae0e67059cb3a",
+      "beforeSnapshot": true
+    },
+    {
+      "path": "src/components/bot-panel/PanelShell.tsx",
+      "sha256": "70a06f9d16090d25d2638e9efa95ef5ef06c485b77bba617994988c94bb9c490",
+      "beforeSnapshot": true
+    },
+    {
+      "path": "src/components/bot-panel/ComputerTab.tsx",
+      "sha256": "9e7e9a7c79426bd08f049f775dad718f7e62579c1ec55982801e8a7ee0d99f9c",
+      "beforeSnapshot": true
+    },
+    {
+      "path": "src/lib/bot-computer-layout.ts",
+      "sha256": "6bc812d3099c90d09992bcdfd047febe8a741f71a3d00c69800c372e0031d683",
+      "beforeSnapshot": false
+    },
+    {
+      "path": "src/lib/bot-computer-layout.test.ts",
+      "sha256": "0d2415bdda10c47478759f971908df4076a50eb888e433b1d5ebec003a89c8eb",
+      "beforeSnapshot": false
+    },
+    {
+      "path": "src/lib/computer-panel-focus.ts",
+      "sha256": "32fc84d307d4c24efc541d4af77cb2c97ca89408b4d7657674053c60d9df4f81",
+      "beforeSnapshot": true
+    },
+    {
+      "path": "src/lib/computer-panel-visibility.test.ts",
+      "sha256": "a5fa4c482e271f0ce55cf63b7599b355fb453b4d9ab0561416264e493b573d7b",
+      "beforeSnapshot": false
+    },
+    {
+      "path": "src/state/bot-computer-panels.test.ts",
+      "sha256": "1ba938daa2b2bbe9cce4044af4dd20c0b3996b7de91cb720a2db86478d64d41a",
+      "beforeSnapshot": false
+    },
+    {
+      "path": "src/styles.css",
+      "sha256": "a623b963eb96249b87edd9ad42f35d934f17c7be953d0a5352b75d4d771decd6",
+      "beforeSnapshot": true
+    }
+  ]
+}

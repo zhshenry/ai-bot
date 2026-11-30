@@ -26,7 +26,7 @@ const until = async (check, what, ms = 5000) => {
 };
 
 async function scratch(t) {
-  const dir = await realpath(await mkdtemp(path.join(tmpdir(), "omb-lend-own-server-")));
+  const dir = await realpath(await mkdtemp(path.join(tmpdir(), "aibot-lend-own-server-")));
   t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }));
   return dir;
 }
@@ -221,9 +221,9 @@ test("the menu-bar item keeps its Clouds' terminal switch only while a Cloud is 
     Menu: { buildFromTemplate: items => items }, nativeImage: { createFromPath: () => ({ resize: () => ({}) }) }, iconPath: "", onPause() {}, onResume() {}, onActivity() {}, onTerminal() {}, device: "PC" });
   const labels = () => menus.at(-1).map(item => item.label);
   tray.update({ clouds: ["Garage"], terminalSwitch: false });
-  assert.deepEqual(labels(), ["Garage can use this Mac", undefined, "Pause", "See activity"]);
+  assert.deepEqual(labels(), ["Garage can use this PC", undefined, "Pause", "See activity"]);
   tray.update({ clouds: ["My Cloud", "Garage"], terminalSwitch: true });
-  assert.ok(labels().includes("Let Clouds run commands on this Mac"));
+  assert.ok(labels().includes("Let Clouds run commands on this PC"));
 });
 
 /** main's channels and popup, with this desktop's lending and native dialogs stood in for. */
@@ -246,7 +246,7 @@ function mainLending({ response = 1, own = true, flag = false, offer, refusal = 
   const lending = installServerLending({ ipcMain: { handle: (channel, handler) => handlers.set(channel, handler) }, guard: (_channel, handler) => handler, sharing: () => controller,
     dialogs: { chooseFolder: async () => null, confirmServerAccess: async () => true }, validate: async folders => folders ?? [], dialog, window: () => win,
     saved: id => { if (id !== garage.id) throw new Error("unknown"); return garage; }, candidate: env => !env.cloud && !env.team && !env.home, flag: async () => flag,
-    environments: () => [garage, { id: "acme", name: "Acme", origin: "https://omb-t-acme.fly.dev", team: { id: "t" } }], active: () => garage,
+    environments: () => [garage, { id: "acme", name: "Acme", origin: "https://aibot-t-acme.fly.dev", team: { id: "t" } }], active: () => garage,
     // This app's own page sends an empty event here; the server's own page sends { page: env }.
     local: event => !event?.page && !event?.other, page: event => event?.page ?? null, screen, allowScreen: async () => { calls.allowScreen = (calls.allowScreen ?? 0) + 1; }, now });
   return { handlers, calls, lending, win, info };
@@ -363,9 +363,9 @@ test("a server that can't be lent to says why in one word; a Cloud or team never
   }
   const flagged = mainLending({ own: false, flag: true });
   assert.deepEqual(await flagged.handlers.get("lend:state")({}, "garage"), { name: "Garage", lendable: false, why: "settings" });
-  const team = { id: "acme", name: "Acme", origin: "https://omb-t-acme.fly.dev", team: { id: "t" } };
+  const team = { id: "acme", name: "Acme", origin: "https://aibot-t-acme.fly.dev", team: { id: "t" } };
   assert.deepEqual(await mainLending().handlers.get("lend:state")({ page: team }), { name: "Acme", lendable: false, why: "team" });
-  const cloud = { id: "home", name: "My Cloud", origin: "https://omb-h.fly.dev", home: true };
+  const cloud = { id: "home", name: "My Cloud", origin: "https://aibot-h.fly.dev", home: true };
   assert.deepEqual(await mainLending().handlers.get("lend:state")({ page: cloud }), { name: "My Cloud", lendable: false, why: "cloud" });
   // A Cloud's or a team's page changes nothing: no stop written on its grant, no system prompt for the screen.
   for (const page of [team, cloud]) {
@@ -383,16 +383,16 @@ test("a server that can't be lent to says why in one word; a Cloud or team never
   assert.equal(off.calls.allowScreen, undefined, "nothing is asked of the system while the switch is off");
 });
 
-test("on, its apps and screen as the system allows them: macOS asks for its two permissions, Windows needs nothing more", async () => {
+test("screen lending stays unsupported on macOS and follows the Windows driver's actual state", async () => {
   // The same computer control state, as screen-status.mjs reads it on each system.
   const missing = { status: "unavailable", reason: "Accessibility and Screen Recording required" };
-  const mac = mainLending({ screen: async () => screenStatus({ platform: "win32", connection: missing }) });
+  const mac = mainLending({ screen: async () => screenStatus({ platform: "darwin", connection: missing }) });
   await mac.handlers.get("lend:set")({}, "garage", true);
-  assert.deepEqual(await mac.handlers.get("lend:state")({}, "garage"), { name: "Garage", lendable: true, on: true, connected: false, paused: false, screen: "permissions" });
+  assert.deepEqual(await mac.handlers.get("lend:state")({}, "garage"), { name: "Garage", lendable: true, on: true, connected: false, paused: false, screen: "unsupported" });
   await mac.handlers.get("lend:allow-screen")({}, "garage");
   assert.equal(mac.calls.allowScreen, 1);
   const ready = { status: "ready", path: "/x", socket: "/tmp/cua.sock", version: "0.45.4" };
-  const windows = mainLending({ screen: async () => screenStatus({ platform: "win32", connection: { ...ready, socket: "\\\\.\\pipe\\cua-omb-1" } }) });
+  const windows = mainLending({ screen: async () => screenStatus({ platform: "win32", connection: { ...ready, socket: "\\\\.\\pipe\\cua-aibot-1" } }) });
   await windows.handlers.get("lend:set")({}, "garage", true);
   const view = await windows.handlers.get("lend:state")({}, "garage");
   assert.equal(view.on, true);

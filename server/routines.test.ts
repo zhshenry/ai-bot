@@ -29,7 +29,7 @@ const routineTurn = (id: string, name: string, text: string, trigger: "schedule"
   `[${trigger === "schedule" ? "Scheduled routine" : "Routine"} ${JSON.stringify(name)} — do this now:]\nTrigger id: ${id}\n${text}`;
 
 function tempFile() {
-  const dir = mkdtempSync(join(tmpdir(), "omb-routines-"));
+  const dir = mkdtempSync(join(tmpdir(), "aibot-routines-"));
   dirs.push(dir);
   return join(dir, "routines.json");
 }
@@ -4298,7 +4298,7 @@ describe("a reached usage cap", () => {
   /** The harness wired to the real cap gate over a ledger whose day of 2026-09-13 already used the server's 1-token cap. */
   async function cappedHarness() {
     const h = harness(start);
-    const dataDir = mkdtempSync(join(tmpdir(), "omb-routine-caps-"));
+    const dataDir = mkdtempSync(join(tmpdir(), "aibot-routine-caps-"));
     dirs.push(dataDir);
     resetUsageTotalsForTests();
     appendUsage(dataDir, { at: "2026-09-13T07:00:00.000Z", botId: "maus-1", botName: "Ada", threadId: "t", instanceId: "claude", driverKind: "claudeAgent", model: "m", input: 5, output: 0, costUsd: 0, trigger: { kind: "owner" } });

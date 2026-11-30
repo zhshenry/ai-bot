@@ -1,5 +1,7 @@
 # Codex Desktop 安装来源适配
 
+本记录保留合并入口时期的验收事实。当前 CLI 与桌面端已分组并使用独立连接，入口、迁移及验证边界以 [REL006 验收](../requirements/shared/rel006-native-cli-and-desktop-connections/qa.md) 为准。
+
 日期：2026-11-29。Codex 保持一个应用，分别识别独立 CLI 和 Codex Desktop 内置运行程序，两种来源共用现有 Codex 适配器、本机配置与 Pi 的 `run_cli` 委派流程。
 
 ## 发现与选择

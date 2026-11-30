@@ -33,7 +33,7 @@ afterEach(async () => { await Promise.all(services.splice(0).map((service) => se
 afterAll(async () => { for (const folder of folders) await removeTempDir(folder); });
 
 function setup({ quietMs = 1_000, linkOptions = {} }: { quietMs?: number; linkOptions?: ConstructorParameters<typeof PaneLink>[1] } = {}) {
-  const dataDir = mkdtempSync(join(tmpdir(), "omb-browser-pane-"));
+  const dataDir = mkdtempSync(join(tmpdir(), "aibot-browser-pane-"));
   folders.push(dataDir);
   const main = new FakeMain(documents);
   const link = new PaneLink(main, { quietMs, maxHoldMs: 2_000, ...linkOptions });
@@ -249,7 +249,7 @@ describe("the bots' browser as desktop panes", () => {
   });
 
   it("fails to open when the app has not said it shows panes", async () => {
-    const dataDir = mkdtempSync(join(tmpdir(), "omb-browser-pane-"));
+    const dataDir = mkdtempSync(join(tmpdir(), "aibot-browser-pane-"));
     folders.push(dataDir);
     const silent = { on: () => undefined, postMessage: () => undefined };
     const link = new PaneLink(silent);
@@ -421,7 +421,7 @@ describe("the pane's identity", () => {
   });
 
   it("passes the cleaned identity to the app when the config asks for it", async () => {
-    const dataDir = mkdtempSync(join(tmpdir(), "omb-browser-pane-"));
+    const dataDir = mkdtempSync(join(tmpdir(), "aibot-browser-pane-"));
     folders.push(dataDir);
     const main = new FakeMain(documents);
     const link = new PaneLink(main);
@@ -484,14 +484,14 @@ describe("a site turning the pane away", () => {
 
 describe("the pane partition", () => {
   it("is per profile and per data folder, and in memory for a temporary profile", async () => {
-    const one = mkdtempSync(join(tmpdir(), "omb-browser-pane-"));
-    const two = mkdtempSync(join(tmpdir(), "omb-browser-pane-"));
+    const one = mkdtempSync(join(tmpdir(), "aibot-browser-pane-"));
+    const two = mkdtempSync(join(tmpdir(), "aibot-browser-pane-"));
     folders.push(one, two);
-    expect(panePartition(one, "bot:a")).toMatch(/^persist:omb-pane-[0-9a-f]{24}$/);
+    expect(panePartition(one, "bot:a")).toMatch(/^persist:aibot-pane-[0-9a-f]{24}$/);
     expect(panePartition(one, "bot:a")).toBe(panePartition(one, "bot:a"));
     expect(panePartition(one, "bot:a")).not.toBe(panePartition(one, "bot:b"));
     expect(panePartition(one, "bot:a")).not.toBe(panePartition(two, "bot:a"));
-    expect(panePartition(one, "temp:guest-1", () => "0a1b2c3d")).toMatch(/^omb-pane-[0-9a-f]{24}-0a1b2c3d$/);
+    expect(panePartition(one, "temp:guest-1", () => "0a1b2c3d")).toMatch(/^aibot-pane-[0-9a-f]{24}-0a1b2c3d$/);
     for (const partition of [panePartition(one, "shared:p1"), panePartition(one, "temp:guest-1")]) expect(partition).toMatch(PANE_PARTITION);
   });
 });

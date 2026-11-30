@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { focusComputerPanelEntry, releaseComputerPanelFocus, rememberComputerPanelOpen, takeComputerPanelTabFocus } from "./computer-panel-focus";
 
 const rect = (patch: Partial<DOMRect>): DOMRect => ({ width: 0, height: 0, left: 0, right: 0, top: 0, bottom: 0, x: 0, y: 0, toJSON: () => ({}), ...patch }) as DOMRect;
@@ -21,6 +21,7 @@ const focusedId = () => document.activeElement?.id || document.activeElement?.ta
 
 afterEach(() => {
   document.body.innerHTML = "";
+  vi.restoreAllMocks();
 });
 
 describe("computer panel entry focus", () => {
@@ -62,6 +63,28 @@ describe("computer panel entry focus", () => {
 });
 
 describe("computer panel close hand-off", () => {
+  it("returns focus after the covered Bot sidebar becomes interactive again", () => {
+    const sidebar = document.createElement("aside");
+    sidebar.inert = true;
+    sidebar.setAttribute("inert", "");
+    const opener = document.createElement("button");
+    sidebar.append(opener);
+    document.body.append(sidebar);
+    rememberComputerPanelOpen({ botId: "scout", opener, tabs: true });
+    const root = panel(close());
+    root.querySelector<HTMLElement>("#close")!.focus();
+    const focus = vi.spyOn(opener, "focus");
+    let frame: FrameRequestCallback | undefined;
+    vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation((callback) => { frame = callback; return 1; });
+
+    releaseComputerPanelFocus(root, "scout");
+    expect(focus).not.toHaveBeenCalled();
+    sidebar.inert = false;
+    sidebar.removeAttribute("inert");
+    frame!(0);
+    expect(document.activeElement).toBe(opener);
+  });
+
   it("leaves focus alone when the close is not taken from inside the panel", () => {
     const opener = document.createElement("button");
     document.body.append(opener);

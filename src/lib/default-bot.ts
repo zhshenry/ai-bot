@@ -102,7 +102,7 @@ export function setupSteps(input: { aiReady: boolean; ownBots: number; onCloud: 
   ];
 }
 
-export type IntroChip = "ai" | "apps" | "import" | "phone";
+export type IntroChip = "ai" | "apps" | "phone";
 
 export interface IntroFacts {
   aiReady: boolean;
@@ -113,8 +113,6 @@ export interface IntroFacts {
   /** Known to have a connected app or a paired phone; unknown counts as not yet. */
   appsConnected?: boolean;
   phonePaired?: boolean;
-  /** This computer has skills or MCP servers from another AI tool to bring in. */
-  importFound?: boolean;
 }
 
 /** At most this many chips under MausBot's look around: a step done or tapped leaves, and the next takes its place. */
@@ -127,8 +125,6 @@ export function introChips(input: IntroFacts): IntroChip[] {
   const fresh = input.ownBots === 0;
   return [
     ...(input.aiReady ? [] : ["ai" as const]),
-    ...(fresh && !input.appsConnected ? ["apps" as const] : []),
-    ...(fresh && input.importFound ? ["import" as const] : []),
     ...(fresh && !input.phonePaired ? ["phone" as const] : []),
   ];
 }

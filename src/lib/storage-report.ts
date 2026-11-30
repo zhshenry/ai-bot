@@ -109,7 +109,7 @@ export function storageNotice(percent: number | null, seen: StorageBand | null):
   return RANK[band] > RANK[settleSeen(seen, percent) ?? "ok"] ? band : null;
 }
 
-const SEEN_KEY = "openmausbot.storageNotice.seen.v1";
+const SEEN_KEY = "aibot.storageNotice.seen.v1";
 /** The "seen" mark of one Cloud (storageScope). */
 export const storageSeenKey = (scope: string): string => `${SEEN_KEY}:${scope}`;
 export function readStorageSeen(scope: string): StorageBand | null {

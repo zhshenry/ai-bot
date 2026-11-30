@@ -59,18 +59,18 @@ describe("what MausBot offers to set up", () => {
     expect(setupSteps({ ...fresh, team: true })).toEqual([]);
   });
 
-  it("in Simple mode, chips for only what its look around found missing, in order: AI, apps, skills, phone, Cloud", () => {
-    expect(introChips(fresh)).toEqual(["ai", "apps", "phone"]);
-    expect(introChips({ ...fresh, aiReady: true, importFound: true })).toEqual(["apps", "import", "phone"]);
+  it("offers AI and phone setup without importing skills in the welcome", () => {
+    expect(introChips(fresh)).toEqual(["ai", "phone"]);
+    expect(introChips({ ...fresh, aiReady: true })).toEqual(["phone"]);
     expect(introChips({ ...fresh, aiReady: true, appsConnected: true, phonePaired: true })).toEqual([]);
-    expect(introChips({ ...fresh, aiReady: true, remote: true })).toEqual(["apps", "phone"]);
-    expect(introChips({ ...fresh, aiReady: true, onCloud: true, importFound: false })).toEqual(["apps", "phone"]);
+    expect(introChips({ ...fresh, aiReady: true, remote: true })).toEqual(["phone"]);
+    expect(introChips({ ...fresh, aiReady: true, onCloud: true })).toEqual(["phone"]);
     expect(INTRO_CHIPS).toBe(3);
   });
 
   it("never offers a bot (the sidebar's + adds one), nor nags a person who is set up or a Team Cloud member", () => {
     expect(introChips(fresh)).not.toContain("bots");
-    expect(introChips({ ...fresh, aiReady: true, ownBots: 3, importFound: true })).toEqual([]);
+    expect(introChips({ ...fresh, aiReady: true, ownBots: 3 })).toEqual([]);
     expect(introChips({ ...fresh, ownBots: 3 })).toEqual(["ai"]);
     expect(introChips({ ...fresh, team: true })).toEqual([]);
   });

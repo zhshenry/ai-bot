@@ -20,7 +20,7 @@ describe("native image editing", () => {
     expect(url).toBe("https://ark.cn-beijing.volces.com/api/v3/images/generations");
     expect(init?.headers).toEqual({ authorization: "Bearer seedream-secret", "content-type": "application/json" });
     expect(JSON.parse(String(init?.body))).toEqual({ model: "ep-selected-model", prompt: "make the sky blue", image: data, size: aspect ? "2816x1584" : "2K", response_format: "b64_json", watermark: false, stream: false });
-    expect(result).toMatchObject({ bytes: PNG, provider: "seedream", model: "ep-selected-model", usedFallback: false });
+    expect(result).toMatchObject({ bytes: PNG, provider: "seedream", model: "ep-selected-model" });
   });
 
   it.each([undefined, "9:16"] as const)("sends Bailian image before instruction and preserves input shape unless %s is requested", async (aspect) => {
@@ -71,16 +71,16 @@ describe("native image editing", () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
-  it("falls back only before editing starts, using the same reference", async () => {
-    const config = cfg("seedream"); config.imageGen!.fallback = { provider: "bailian" };
+  it("reports editing refusal without sending the reference to a second provider", async () => {
+    const config = cfg("seedream"); Object.assign(config.imageGen!, { fallback: { provider: "bailian" } });
     const fetchImpl = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response("", { status: 429 })).mockResolvedValueOnce(signed("bailian")).mockResolvedValueOnce(new Response(PNG));
-    const result = await generateImage(config, { prompt: "x", edit: { image: reference } }, { fetchImpl });
-    expect(result).toMatchObject({ provider: "bailian", usedFallback: true });
-    expect(JSON.parse(String(fetchImpl.mock.calls[1]![1]?.body)).input.messages[0].content[0]).toEqual({ image: data });
+    await expect(generateImage(config, { prompt: "x", edit: { image: reference } }, { fetchImpl })).rejects.toThrow("HTTP 429");
+    expect(fetchImpl).toHaveBeenCalledOnce();
+    expect(JSON.parse(String(fetchImpl.mock.calls[0]![1]?.body)).image).toEqual(data);
   });
 
   it("does not repeat a billed edit when downloading the result fails", async () => {
-    const config = cfg("bailian"); config.imageGen!.fallback = { provider: "seedream" };
+    const config = cfg("bailian"); Object.assign(config.imageGen!, { fallback: { provider: "seedream" } });
     const fetchImpl = vi.fn<typeof fetch>().mockResolvedValueOnce(signed("bailian")).mockResolvedValueOnce(new Response("", { status: 503 }));
     await expect(generateImage(config, { prompt: "x", edit: { image: reference } }, { fetchImpl })).rejects.toThrow();
     expect(fetchImpl).toHaveBeenCalledTimes(2);

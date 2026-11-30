@@ -163,7 +163,7 @@ export function resolveDriverBinary() {
   }
 
   if (process.platform === "win32") {
-    const staged = path.join(app.getAppPath(), "dist-native", "cua-win32-x64", "cua-driver.exe");
+    const staged = path.join(app.getAppPath(), ".aibot-scratch/build/native", "cua-win32-x64", "cua-driver.exe");
     return fs.existsSync(staged) ? staged : resolveWindowsDriver();
   }
   return null;
@@ -171,7 +171,7 @@ export function resolveDriverBinary() {
 
 export function resolveEmbeddedDriverBinary(binary) {
   if (process.platform !== "win32" || process.env.CUA_DRIVER_PATH) return binary;
-  const folder = app.isPackaged ? process.resourcesPath : path.join(app.getAppPath(), "dist-native", "cua-win32-x64");
+  const folder = app.isPackaged ? process.resourcesPath : path.join(app.getAppPath(), ".aibot-scratch/build/native", "cua-win32-x64");
   if (binary !== path.join(folder, "cua-driver.exe")) return binary;
   const background = path.join(folder, "cua-driver-background.exe");
   if (!fs.existsSync(background)) throw new Error(app.isPackaged
@@ -187,9 +187,9 @@ async function loadEmbeddedSdk() {
 }
 
 function embeddedSocketPath() {
-  if (process.platform === "win32") return `\\\\.\\pipe\\cua-omb-${process.pid}`;
-  const preferred = path.join(os.tmpdir(), `cua-omb-${process.pid}.sock`);
-  return preferred.length < 100 ? preferred : `/tmp/cua-omb-${process.pid}.sock`;
+  if (process.platform === "win32") return `\\\\.\\pipe\\cua-aibot-${process.pid}`;
+  const preferred = path.join(os.tmpdir(), `cua-aibot-${process.pid}.sock`);
+  return preferred.length < 100 ? preferred : `/tmp/cua-aibot-${process.pid}.sock`;
 }
 
 async function startEmbedded(binary, signal) {

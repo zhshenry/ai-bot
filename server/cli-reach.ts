@@ -1,4 +1,4 @@
-// How other devices reach a server `openmausbot serve` started, and the lines that say so. A route is chosen by a flag
+// How other devices reach a server `ai-bot serve` started, and the lines that say so. A route is chosen by a flag
 // (or the saved setup); the link always uses the first one in ROUTE_ORDER.
 import { allowedServerOrigin, isLoopbackHost } from "../electron/server-address.mjs";
 import { reachableAddresses, type ReachableAddresses } from "./lan-address.ts";
@@ -17,12 +17,12 @@ export function publicUrlProblem(url: string): string | null {
   return `--public-url ${url} is on the open internet, where plain http isn't encrypted: use its https:// address, or --lan for this network only`;
 }
 
-/** OMB_PUBLIC_URL set in the environment: the address a server behind the person's own proxy or tunnel prints. */
+/** AI_BOT_PUBLIC_URL set in the environment: the address a server behind the person's own proxy or tunnel prints. */
 export function envPublicUrl(env: NodeJS.ProcessEnv, log: (line: string) => void): string | undefined {
-  const raw = env.OMB_PUBLIC_URL?.trim().replace(/\/+$/, "");
+  const raw = env.AI_BOT_PUBLIC_URL?.trim().replace(/\/+$/, "");
   if (!raw) return undefined;
   const problem = publicUrlProblem(raw);
-  if (problem) log(`OMB_PUBLIC_URL is ignored: ${problem.replace(/^--public-url /, "")}`);
+  if (problem) log(`AI_BOT_PUBLIC_URL is ignored: ${problem.replace(/^--public-url /, "")}`);
   return problem ? undefined : raw;
 }
 
@@ -95,7 +95,7 @@ export function noRouteLines(port: number, prefix: string): string[] {
 /** Where a browser on the same machine opens a code's link: the configured loopback address (Docker's published port),
  * or this server's own port. */
 export function localLinkBase(publicUrl: string | null, port: number, env: NodeJS.ProcessEnv = process.env): { base: string; place: "machine" | "docker" } {
-  const docker = Boolean(env.OMB_CLI_PREFIX?.includes("docker"));
+  const docker = Boolean(env.AI_BOT_CLI_PREFIX?.includes("docker"));
   if (publicUrl && isLoopbackHost(new URL(publicUrl).hostname)) return { base: publicUrl, place: docker ? "docker" : "machine" };
   return { base: `http://127.0.0.1:${port}`, place: "machine" };
 }

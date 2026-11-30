@@ -6,10 +6,10 @@ export function windowBackground(prefersDark) {
 }
 
 
-export function windowChromeOptions(platform, frame = true) {
+export function windowChromeOptions(platform) {
 
   if (platform === "win32") {
-    return frame ? { titleBarStyle: "hidden" } : {};
+    return { titleBarStyle: "hidden" };
   }
   return {};
 }

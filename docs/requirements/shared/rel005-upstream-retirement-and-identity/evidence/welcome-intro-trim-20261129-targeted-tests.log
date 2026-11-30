@@ -1,0 +1,43 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+ ❯ server/routes/helper-followup.test.ts (6 tests | 1 failed) 229ms
+     ✓ is written once under the intro, as a bot message the model reads, with the server's own counts 64ms
+     ✓ is MausBot's own person's only: never a bot's shell, nor another member on a Team Cloud 44ms
+     ✓ tells a User on a team that the owner connects the AI, in what it stores and what the model reads 50ms
+     ✓ still asks someone who can connect an AI to sign in: an admin of the team, and everyone off a team 36ms
+     × refuses another bot, a conversation without the intro, and a body it cannot read 26ms
+     ✓ are the English the app shows, so the model and the person read the same 6ms
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+ ✓ src/components/HelperIntro.test.ts (18 tests) 64ms
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+ ✓ src/components/OptionsCardRow.test.ts (3 tests) 19ms
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+ ✓ src/lib/default-bot.test.ts (13 tests) 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/routes/helper-followup.test.ts > MausBot's follow-up > refuses another bot, a conversation without the intro, and a body it cannot read
+TypeError: fetch failed
+Caused by: Error: bad port
+ ❯ post server/routes/helper-followup.test.ts:52:23
+ ❯ server/routes/helper-followup.test.ts:114:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 39 passed (40)
+   Start at  21:21:27
+   Duration  6.49s (transform 3.38s, setup 1.76s, import 3.33s, tests 317ms, environment 470ms)
+
+JSON report written to C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/welcome-intro-trim-20261129/targeted-tests.json

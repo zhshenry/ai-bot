@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setTeamChats } from "./team-chats";
-import { markedThread, openBotRow, openRoomThread } from "./thread-navigation";
+import { markedThread, openBotRow, openRoomThread, openThread, visibleNotificationThread } from "./thread-navigation";
+import type { AppState } from "./store";
 
 type Task = { threadId: string; activity?: string; unread?: boolean; busy?: boolean; routineRunId?: string; archivedAt?: number; createdAt?: number; updatedAt?: number };
 const chief = (tasks: Task[], threadId = "main", mainThreadId = "main") => ({ id: "cos", threadId, mainThreadId, tasks: [{ threadId: "main", createdAt: 1 }, ...tasks] });
@@ -83,4 +84,17 @@ describe("a hand-off's chip for work in a room", () => {
     expect(clicked({ groupId: "room" })).toEqual([{ type: "select", id: "room" }]);
     expect(clicked({ groupId: "room", threadId: "deleted" })).toEqual([{ type: "select", id: "room" }]);
   });
+});
+
+it("opens a group thread in the main chat despite an old display preference", () => {
+  const state = { activeView: "chat", selectedId: "room", forkPanel: null,
+    bots: [{ id: "bot", name: "Bot", threadId: "bot-main" }],
+    groups: [{ id: "room", threadId: "main", tasks: [{ threadId: "main" }, { threadId: "older" }] }],
+    config: { features: { roomFeed: true } } } as unknown as AppState;
+  expect(visibleNotificationThread(state)).toBe("main");
+  const dispatch = vi.fn();
+  expect(openThread(dispatch, { botId: "bot", threadId: "older" }, state, false)).toBe(true);
+  expect(dispatch.mock.calls.map(([action]) => action)).toEqual([
+    { type: "select", id: "room" }, { type: "switchGroupTask", groupId: "room", threadId: "older" }, { type: "revealThread", threadId: "older" },
+  ]);
 });

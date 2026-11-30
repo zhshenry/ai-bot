@@ -16,8 +16,6 @@ import {
 import { DATA_DIR, type AppConfig } from "../config.ts";
 import type { ProviderInstance, SteerOutcome } from "../contracts.ts";
 import { cancelledChatFollowup } from "../message-db.ts";
-import { roomThreadSummaries } from "../message-db-thread-summaries.ts";
-import type { RoomThreadSummariesResponse } from "../../shared/room-threads.ts";
 import { messageTextRefusal } from "../message-text.ts";
 import { prepareRoomPointed, roomPickBots, type RoomPick } from "../room-pointed.ts";
 import { refusalBody } from "../user-errors.ts";
@@ -86,7 +84,6 @@ export interface ChannelRouteDeps {
   /** A room as this person has read it (a Team Cloud); the room itself anywhere else. */
   groupFor?(auth: RequestAuth, group: WireGroup): WireGroup;
   /** Whether this person may read the conversation; a room's threads all show where nobody's reading is narrowed. */
-  threadShown?(auth: RequestAuth, threadId: string): boolean;
   pageSize(raw: string | null): number | null | undefined;
   messagePage(threadId: string, limit: number | undefined): MessagePage;
   resolveReplyTarget(threadId: string, value: unknown): Message | undefined;
@@ -182,15 +179,6 @@ export function createChannelRoutes(deps: ChannelRouteDeps): RouteHandler {
       // Who opened it decides who may answer its cards on a shared workspace.
       if (auth.kind === "session") threadStarters.set(task.threadId, actorKey(auth));
       return json(res, 201, { group: own(groupWithThread(store.group(group.id)!)), task } satisfies RoomTaskCreateResponse);
-    }
-
-    m = path.match(/^\/api\/groups\/([\w-]+)\/threads\/summary$/);
-    if (m && method === "GET") {
-      const group = store.group(m[1]);
-      if (!group || group.dm) return json(res, 404, { error: "no such room" });
-      const threadIds = (group.tasks ?? [{ threadId: group.threadId, archivedAt: undefined }]).filter((task) => task.archivedAt === undefined && (deps.threadShown?.(auth, task.threadId) ?? true))
-        .map((task) => task.threadId);
-      return json(res, 200, { threads: roomThreadSummaries(threadIds) } satisfies RoomThreadSummariesResponse);
     }
 
     m = path.match(/^\/api\/groups\/([\w-]+)\/tasks\/delete$/);

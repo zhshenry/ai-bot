@@ -89,16 +89,16 @@ async function openEvents(cookie: string) {
 
 beforeAll(async () => {
   stub = await startMailStub();
-  home = mkdtempSync(join(tmpdir(), "omb-email-signin-"));
+  home = mkdtempSync(join(tmpdir(), "aibot-email-signin-"));
   const staticDir = join(home, "static");
-  mkdirSync(join(home, ".openmausbot"), { recursive: true });
+  mkdirSync(join(home, ".aibot"), { recursive: true });
   mkdirSync(join(staticDir, "assets"), { recursive: true });
   writeFileSync(join(staticDir, "index.html"), "<!doctype html><title>Served UI</title>");
-  writeFileSync(join(home, ".openmausbot", "config.json"), JSON.stringify({
+  writeFileSync(join(home, ".aibot", "config.json"), JSON.stringify({
     instances: { fixture: { driver: "email-signin-test-shadow" } },
     signIn: { admins: ["her@example.test", "@agentada.test"], members: ["staff@example.test"] },
   }));
-  const sessions = new SessionRegistry({ file: join(home, ".openmausbot", "sessions.json") });
+  const sessions = new SessionRegistry({ file: join(home, ".aibot", "sessions.json") });
   const pairing = sessions.openPairing({ scopes: ["admin", "client"] });
   const paired = sessions.exchange({ code: pairing.code, label: "QR device", source: "fixture" });
   if (!paired.ok) throw new Error("Could not seed paired device");
@@ -109,17 +109,17 @@ beforeAll(async () => {
     env: {
       ...(process.env.PATH ? { PATH: process.env.PATH } : {}),
       ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-      OMB_DATA_DIR: join(home, ".openmausbot"),
+      AI_BOT_DATA_DIR: join(home, ".aibot"),
       HOME: home,
       USERPROFILE: home,
-      OMB_PORT: String(PORT),
-      OMB_WEBHOOK_PORT: String(PORT + 1),
-      OMB_STATIC_DIR: staticDir,
-      OMB_PUBLIC_URL: `https://${HOST}`,
-      OMB_ENVIRONMENT_LABEL: "agentada",
-      OMB_BROWSER_CONNECTION: join(home, "browser-test-connection.json"),
-      OMB_SIGNIN_SMTP_URL: stub.url, OMB_SIGNIN_SMTP_FROM: "signin@example.test",
-      OMB_SSE_HEARTBEAT_MS: "50",
+      AI_BOT_PORT: String(PORT),
+      AI_BOT_WEBHOOK_PORT: String(PORT + 1),
+      AI_BOT_STATIC_DIR: staticDir,
+      AI_BOT_PUBLIC_URL: `https://${HOST}`,
+      AI_BOT_ENVIRONMENT_LABEL: "agentada",
+      AI_BOT_BROWSER_CONNECTION: join(home, "browser-test-connection.json"),
+      AI_BOT_SIGNIN_SMTP_URL: stub.url, AI_BOT_SIGNIN_SMTP_FROM: "signin@example.test",
+      AI_BOT_SSE_HEARTBEAT_MS: "50",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -180,7 +180,7 @@ describe("sign in with your email on a hosted server", () => {
     expect(right.body.session).toMatchObject({ label: "Her iPad", scopes: ["admin", "client"], email: "her@example.test" });
     expect(right.body.environment.environmentId).toBeTruthy();
     const cookie = cookieOf(right);
-    expect(cookie).toMatch(/^omb_session_/);
+    expect(cookie).toMatch(/^aibot_session_/);
     expect(String(right.headers["set-cookie"])).toMatch(/HttpOnly/);
 
     const me = await call("/api/auth/session", { headers: { cookie, origin: `https://${HOST}` } });
@@ -265,7 +265,7 @@ describe("sign in with your email on a hosted server", () => {
   it("ends an idle email stream after an external allow-list removal and never revives the old cookie", async () => {
     const cookie = await signIn("staff@example.test");
     const stream = await openEvents(cookie);
-    const configPath = join(home, ".openmausbot", "config.json");
+    const configPath = join(home, ".aibot", "config.json");
     const config = JSON.parse(readFileSync(configPath, "utf8"));
     try {
       // The fleet agent and CLI update this file outside the running server.

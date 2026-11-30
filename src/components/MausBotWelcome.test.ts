@@ -12,11 +12,10 @@ const maus = { id: "maus", threadId: "t1", name: "MausBot", title: "", descripti
 describe("MausBot's first-launch welcome", () => {
   it("shows once, after onboarding, and never again after either choice", () => {
     const due = (bot: Pick<Bot, "welcomed" | "hidden"> | undefined, more: Partial<Parameters<typeof mausBotWelcomeDue>[0]> = {}) =>
-      mausBotWelcomeDue({ bot, onboardingDue: false, welcomeOpen: false, ...more });
+      mausBotWelcomeDue({ bot, onboardingDue: false, ...more });
     expect(due({})).toBe(true);
     expect(due({ welcomed: true })).toBe(false);
     expect(due({}, { onboardingDue: true })).toBe(false);
-    expect(due({}, { welcomeOpen: true })).toBe(false);
     expect(due(undefined)).toBe(false);
     expect(due({ hidden: true })).toBe(false);
   });

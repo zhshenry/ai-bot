@@ -85,8 +85,8 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     const grant = createLocalComputerGrant({ connection: () => connection });
     const launch = serverChildLaunch({ sourceRoot: root, resourcesPath: "/unused", userData: join(home, "profile") });
     serverChild = utilityProcess.fork(launch.entry, [], { cwd: home, stdio: ["ignore", "pipe", "pipe"], env: {
-      ...process.env, ...lease.utilityServerLeaseEnvironment(), OMB_DATA_DIR: data, OMB_STATIC_DIR: ui,
-      OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(webhookPort), OMB_DESKTOP_PARENT: "1", OMB_USER_DATA: join(home, "profile"),
+      ...process.env, ...lease.utilityServerLeaseEnvironment(), AI_BOT_DATA_DIR: data, AI_BOT_STATIC_DIR: ui,
+      AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(webhookPort), AI_BOT_DESKTOP_PARENT: "1", AI_BOT_USER_DATA: join(home, "profile"),
     } });
     serverChild.stdout.on("data", bytes => appendFileSync(join(output, "server.log"), bytes));
     serverChild.stderr.on("data", bytes => appendFileSync(join(output, "server.log"), bytes));
@@ -106,7 +106,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     ready = true;
     const open = async (origin) => {
       const win = new BrowserWindow({ show: false, width: 600, height: 400, webPreferences: {
-        contextIsolation: true, nodeIntegration: false, sandbox: true, preload: join(root, "electron/preload.cjs"), additionalArguments: [`--omb-local-origin=${origin}`],
+        contextIsolation: true, nodeIntegration: false, sandbox: true, preload: join(root, "electron/preload.cjs"), additionalArguments: [`--aibot-local-origin=${origin}`],
       } });
       windows.push(win); await win.loadURL(origin); return win;
     };

@@ -11,14 +11,13 @@ export interface OpenSidePanels {
   /** The inbox: 320 in Simple, 380 in Advanced, wider still when widened. */
   inbox: boolean;
   inboxWide: boolean;
-  /** Notifications, 300. */
-  notifications: boolean;
+  computer: boolean;
   /** Computer (360 and up), Inspector (up to 460), Activity (400), Fork (360). */
   wide: boolean;
 }
 
 export function anySidePanel(panels: OpenSidePanels): boolean {
-  return panels.bot || panels.room || panels.inbox || panels.notifications || panels.wide;
+  return panels.bot || panels.room || panels.inbox || panels.wide || panels.computer;
 }
 
 /** Whether every open side panel is 320px wide or less, so the open sidebar (280) and a chat of at least 440 fit beside
@@ -30,21 +29,8 @@ export function onlyNarrowSidePanels(panels: OpenSidePanels): boolean {
   return true;
 }
 
-/** Simple's own bot panel (not a remote client's): the one panel that never moves the sidebar. */
-function simpleBotPanel(panels: OpenSidePanels): boolean {
-  return panels.bot && panels.simple && !panels.remoteClient;
-}
-
-/** The open panels that make room for themselves out of the sidebar. Simple's bot panel is not one: opening or closing
- * it leaves the sidebar's width, and its pinned bots, exactly as they were. */
 export function panelsMovingSidebar(panels: OpenSidePanels): OpenSidePanels {
-  return simpleBotPanel(panels) ? { ...panels, bot: false } : panels;
-}
-
-/** Whether Simple's bot panel floats over the chat's edge instead of standing beside it: in a window too narrow for
- * the open sidebar, a chat of 320 and the panel (`fits`, SIDEBAR_AND_BOT_PANEL_FIT). */
-export function botPanelFloats(panels: OpenSidePanels, fits: boolean): boolean {
-  return simpleBotPanel(panels) && !fits;
+  return { ...panels, computer: false };
 }
 
 /** Whether the sidebar folds to its column of avatars: only while a side panel that moves it is open and the window is

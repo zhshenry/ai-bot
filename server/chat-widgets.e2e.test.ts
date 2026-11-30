@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
 import { WIDGET_SAMPLES } from "../shared/widget-samples.ts";
 import { widgetActions } from "../shared/widget.ts";
 
@@ -126,7 +126,7 @@ it("creates, replaces and answers widgets through Pi and persists each confirmed
     expect((await transcript()).find(message => message.id === choice.id).widget.settled).toMatchObject({ ref, label: "Noon", tone: "submit" });
     expect((await api("POST", `/api/bots/${bot.id}/messages`, choicePress, 202)).message.id).toBe(chosen.message.id);
 
-    const listed = (await runControlOmb(["messages", "--bot", bot.id, "--task", bot.threadId, "--limit", "50", "--url", fixture.info.url]) as any).messages as any[];
+    const listed = (await runControlAiBot(["messages", "--bot", bot.id, "--task", bot.threadId, "--limit", "50", "--url", fixture.info.url]) as any).messages as any[];
     expect(listed.find(message => message.id === draft.id)).toMatchObject({ kind: "widget", widget: { rev: 1, settled } });
     expect(listed.filter(message => message.id === first.message.id)).toHaveLength(1);
     expect((await transcript()).filter(message => message.sendId === sendId)).toHaveLength(1);

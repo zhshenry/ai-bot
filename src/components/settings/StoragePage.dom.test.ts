@@ -92,8 +92,8 @@ describe("who gets Settings → Storage", () => {
     expect(document.querySelector("[data-storage-summary]")?.getAttribute("data-band")).toBe("near");
     expect(document.querySelector("[data-storage-bot]")?.textContent).toBe("Chief7 GB");
     // Seeing it here is what keeps the sidebar's line for this band away.
-    expect(localStorage.getItem("openmausbot.storageNotice.seen.v1:server:env-a")).toBe("near");
-    expect(localStorage.getItem("openmausbot.storageNotice.seen.v1")).toBeNull();
+    expect(localStorage.getItem("aibot.storageNotice.seen.v1:server:env-a")).toBe("near");
+    expect(localStorage.getItem("aibot.storageNotice.seen.v1")).toBeNull();
   });
 
   it("opening Storage reads the report and never starts a measurement", async () => {

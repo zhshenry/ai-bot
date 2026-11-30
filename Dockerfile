@@ -1,5 +1,5 @@
-# OpenMausBot harness server — hosted/self-hosted tenant image, and the
-# OMB Cloud Pro home machine (docs/cloud-pro.md).
+# AI Bot harness server — hosted/self-hosted tenant image, and the
+# AI Bot Cloud Pro home machine (docs/cloud-pro.md).
 #
 # Build the renderer + the self-contained server bundle, then ship only those
 # artifacts on a slim Node runtime. The runtime stage holds what changes
@@ -7,17 +7,17 @@
 # adds its engine CLIs before the app files, which change with every commit:
 # a code-only change rebuilds only the small app layers, so a pull downloads
 # only those. The server keeps binding 127.0.0.1 inside the container (the
-# loopback-trust invariant is the auth model); deploy/docker-compose.yml puts
+# loopback-trust invariant is the auth model); ops/deploy/docker-compose.yml puts
 # Caddy in the same network namespace to terminate TLS and authentication at
 # the edge.
 #
 #   docker build -t ai-bot .
 #   docker build --build-arg ENGINES="@anthropic-ai/claude-code @openai/codex" -t ai-bot .
-#   docker build --target cloud-home -t omb-cloud-home .
+#   docker build --target cloud-home -t aibot-cloud-home .
 #   docker buildx build --platform linux/arm64 -t ai-bot .   # Raspberry Pi 4/5, ARM servers
 #
 # HOME is the /data volume, so engine CLI logins (~/.claude, ~/.codex, ~/.grok,
-# ...) and OpenMausBot's own state (~/.aibot) persist across container
+# ...) and AI Bot's own state (~/.aibot) persist across container
 # restarts.
 #
 # The bots' browsers, engines and shells leave exited processes for an init to
@@ -43,7 +43,7 @@ RUN cp /usr/bin/caddy /caddy
 FROM node:24-bookworm-slim AS tunnel
 COPY scripts/prepare-cloudflared.mjs /stage/prepare-cloudflared.mjs
 RUN node /stage/prepare-cloudflared.mjs --current --root /stage \
- && cp /stage/dist-native/cloudflared/linux-*/cloudflared /cloudflared
+ && cp /stage/.aibot-scratch/build/native/cloudflared/linux-*/cloudflared /cloudflared
 
 # The JavaScript build is the same for every CPU, so it runs once on the build
 # host's own; only the Data engine's native tree below follows the image's CPU.
@@ -55,7 +55,6 @@ RUN npm install -g pnpm@10.33.0
 ENV ELECTRON_SKIP_BINARY_DOWNLOAD=1
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # every workspace member's manifest must exist before install resolves the lockfile
-COPY apps/docs/package.json ./apps/docs/package.json
 # package.json's `prepare` runs during install. The script itself is written to
 # no-op without a .git (it exits 0 here), but node still has to be able to LOAD
 # it, and .dockerignore keeps .git out — so copy it in before install or the
@@ -66,15 +65,15 @@ COPY . .
 # The Cloud home runs these as root, so nobody else may write them. The web app's
 # build needs more heap than Node gives itself on a 4 GB server, where it ran out
 # of memory: a fixed limit, which such a server meets with swap (docs/deploy-vps.md).
-RUN pnpm build:server && NODE_OPTIONS=--max-old-space-size=6144 pnpm exec vite build && chmod -R go-w dist dist-server skills
+RUN pnpm build:server && NODE_OPTIONS=--max-old-space-size=6144 pnpm exec vite build && chmod -R go-w .aibot-scratch/build/ui .aibot-scratch/build/server skills
 # The Data engine's native modules (server/data/engine.ts), staged like the
 # desktop app's extraResources for the image's CPU (amd64 -> x64, arm64), into
 # one tree the runtime stages copy. pnpm installed both CPUs' packages
 # (pnpm-workspace.yaml supportedArchitectures).
 ARG TARGETARCH
 RUN arch=x64 && if [ "$TARGETARCH" = arm64 ]; then arch=arm64; fi \
-  && OMB_DUCKDB_ARCH=$arch node scripts/prepare-duckdb.mjs \
-  && mv "dist-native/duckdb/linux-$arch" dist-native/duckdb/target && chmod -R go-w dist-native/duckdb
+  && AI_BOT_DUCKDB_ARCH=$arch node scripts/prepare-duckdb.mjs \
+  && mv ".aibot-scratch/build/native/duckdb/linux-$arch" .aibot-scratch/build/native/duckdb/target && chmod -R go-w .aibot-scratch/build/native/duckdb
 
 FROM node:24-bookworm-slim AS runtime
 # Install Chrome's Bookworm libraries directly: agent-browser --with-deps
@@ -93,7 +92,7 @@ RUN apt-get update \
     libxshmfence1 libgbm1 fonts-noto-color-emoji fonts-noto-cjk fonts-freefont-ttf \
   && rm -rf /var/lib/apt/lists/* \
   && useradd --create-home --home-dir /data --shell /bin/bash maus
-# The bots' browser (docs/plans/browser-engine.md): the pinned agent-browser
+# The bots' browser (docs/archive/upstream/plans/browser-engine.md): the pinned agent-browser
 # and a Chrome for Testing with its libraries, so a server bot can browse.
 # Pin here and in server/browser-engine-release.ts together.
 ARG AGENT_BROWSER_VERSION=0.37.0
@@ -128,13 +127,13 @@ RUN echo "agent-browser ${AGENT_BROWSER_VERSION}, Chrome for Testing ${CHROME_CA
 # which may be an existing mounted volume. Session state still lives in HOME,
 # which each image sets after its last build step, so no build step writes
 # into what a fresh volume starts with.
-#  OMB_DUCKDB_DIR: the DuckDB binding tree the server requires (no node_modules here).
+#  AI_BOT_DUCKDB_DIR: the DuckDB binding tree the server requires (no node_modules here).
 ENV AGENT_BROWSER_EXECUTABLE_PATH=/opt/ai-bot-browser/chrome \
-    OMB_DUCKDB_DIR=/app/duckdb \
-    OMB_DATA_DIR=/data/.aibot \
-    OMB_STATIC_DIR=/app/dist \
-    OMB_PORT=8799 \
-    OMB_WEBHOOK_PORT=8800 \
+    AI_BOT_DUCKDB_DIR=/app/duckdb \
+    AI_BOT_DATA_DIR=/data/.aibot \
+    AI_BOT_STATIC_DIR=/app/dist \
+    AI_BOT_PORT=8799 \
+    AI_BOT_WEBHOOK_PORT=8800 \
     NODE_ENV=production
 WORKDIR /app
 
@@ -155,19 +154,19 @@ ARG TARGETARCH
 RUN apt-get update \
   && apt-get install -y --no-install-recommends python3 poppler-utils unzip bubblewrap socat tigervnc-standalone-server \
   && rm -rf /var/lib/apt/lists/* \
-  && HOME=/tmp/omb-build-home npm install -g pnpm@10.33.0 \
+  && HOME=/tmp/aibot-build-home npm install -g pnpm@10.33.0 \
   && uv_arch=x86_64 && if [ "$TARGETARCH" = arm64 ]; then uv_arch=aarch64; fi \
   && mkdir -p /tmp/uv-install \
   && curl -fsSL "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/uv-${uv_arch}-unknown-linux-gnu.tar.gz" | tar -xz -C /tmp/uv-install --strip-components=1 \
   && install -m 0755 /tmp/uv-install/uv /tmp/uv-install/uvx /usr/local/bin/ \
-  && bwrap --version && socat -V | head -1 && test -x /usr/bin/Xvnc && { Xvnc -version 2>&1 | head -1; } && HOME=/tmp/omb-build-home pnpm --version && uv --version | grep -qF "uv ${UV_VERSION}" \
-  && rm -rf /tmp/omb-build-home /tmp/uv-install /tmp/node-compile-cache
+  && bwrap --version && socat -V | head -1 && test -x /usr/bin/Xvnc && { Xvnc -version 2>&1 | head -1; } && HOME=/tmp/aibot-build-home pnpm --version && uv --version | grep -qF "uv ${UV_VERSION}" \
+  && rm -rf /tmp/aibot-build-home /tmp/uv-install /tmp/node-compile-cache
 # Caddy and Grok are pinned, so they sit beneath the engines, which change
 # more often.
 COPY --from=edge /caddy /usr/local/bin/caddy
 COPY --from=tunnel /cloudflared /usr/local/bin/cloudflared
 # cloudflared's own user: its token rides its environment, which maus can't read.
-RUN useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin omb-tunnel
+RUN useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin aibot-tunnel
 # Grok Build, the grok.com subscription engine: xAI's own installer, pinned to
 # the version the Grok driver is verified against (server/drivers/acp/grok.ts).
 # People sign it in from the app with a device code; its login lands in
@@ -203,37 +202,37 @@ RUN echo "engines: ${CLOUD_HOME_ENGINES:-none} ${ENGINES_CACHE_TAG}" \
            @openai/codex|@openai/codex@*) cli=codex ;; \
            *) continue ;; \
          esac; \
-         HOME=/tmp/omb-build-home "$cli" --version || { echo "$package installed, but $cli does not start" >&2; return 1; }; \
+         HOME=/tmp/aibot-build-home "$cli" --version || { echo "$package installed, but $cli does not start" >&2; return 1; }; \
        done; \
      } \
   && if [ -n "$CLOUD_HOME_ENGINES" ]; then \
-       HOME=/tmp/omb-build-home npm install -g $CLOUD_HOME_ENGINES \
-       && { engines_start || { HOME=/tmp/omb-build-home npm install -g $CLOUD_HOME_ENGINES && engines_start; }; }; \
+       HOME=/tmp/aibot-build-home npm install -g $CLOUD_HOME_ENGINES \
+       && { engines_start || { HOME=/tmp/aibot-build-home npm install -g $CLOUD_HOME_ENGINES && engines_start; }; }; \
      fi \
-  && rm -rf /tmp/omb-build-home /tmp/node-compile-cache
-COPY deploy/fly/Caddyfile deploy/fly/Caddyfile.tls deploy/fly/Caddyfile.tunnel deploy/fly/edge-routes.caddy /app/cloud/
+  && rm -rf /tmp/aibot-build-home /tmp/node-compile-cache
+COPY ops/deploy/fly/Caddyfile ops/deploy/fly/Caddyfile.tls ops/deploy/fly/Caddyfile.tunnel ops/deploy/fly/edge-routes.caddy /app/cloud/
 # The root supervisor runs /app's code and hands the server its secrets, so
 # no file there may be one `maus` can change: unlike the server image's, these
 # copies stay root's. Only the /data volume is maus's; the launcher refuses to
 # start otherwise (codeTrustProblem), and this check refuses to build.
 # DuckDB and resvg change on a version bump, not per commit: beneath the app files.
-COPY --from=build /src/dist-native/duckdb/target ./duckdb
-COPY --from=build /src/dist-server ./dist-server
-COPY --from=build /src/dist ./dist
+COPY --from=build /src/.aibot-scratch/build/native/duckdb/target ./duckdb
+COPY --from=build /src/.aibot-scratch/build/server ./dist-server
+COPY --from=build /src/.aibot-scratch/build/ui ./dist
 # The bundled skills (server/skill-library.ts reads ./skills from /app).
 COPY --from=build /src/skills ./skills
-RUN export HOME=/tmp/omb-build-home \
+RUN export HOME=/tmp/aibot-build-home \
  && chmod go-w /app/cloud /app/cloud/Caddyfile /app/cloud/Caddyfile.tls /app/cloud/Caddyfile.tunnel /app/cloud/edge-routes.caddy \
  && caddy version \
  && cloudflared version \
- && OMB_CLOUD_PUBLIC_HOST=validate.fly.dev caddy validate --config /app/cloud/Caddyfile --adapter caddyfile \
- && OMB_CLOUD_PUBLIC_HOST=validate.example.com OMB_CLOUD_EDGE_STORAGE=/tmp/omb-build-home/edge caddy validate --config /app/cloud/Caddyfile.tls --adapter caddyfile \
- && OMB_CLOUD_PUBLIC_HOST=validate.example.com OMB_CLOUD_EDGE_STORAGE=/tmp/omb-build-home/edge OMB_CLOUD_EDGE_CERT_ISSUERS="$(OMB_CLOUD_EDGE_ACME_EMAIL=validate@example.com node --input-type=module -e 'import { edgeCertIssuers } from "/app/dist-server/cloud-home-start.js"; process.stdout.write(edgeCertIssuers(process.env));')" caddy validate --config /app/cloud/Caddyfile.tls --adapter caddyfile \
- && OMB_CLOUD_PUBLIC_HOST=validate.example.com caddy validate --config /app/cloud/Caddyfile.tunnel --adapter caddyfile \
+ && AI_BOT_CLOUD_PUBLIC_HOST=validate.fly.dev caddy validate --config /app/cloud/Caddyfile --adapter caddyfile \
+ && AI_BOT_CLOUD_PUBLIC_HOST=validate.example.com AI_BOT_CLOUD_EDGE_STORAGE=/tmp/aibot-build-home/edge caddy validate --config /app/cloud/Caddyfile.tls --adapter caddyfile \
+ && AI_BOT_CLOUD_PUBLIC_HOST=validate.example.com AI_BOT_CLOUD_EDGE_STORAGE=/tmp/aibot-build-home/edge AI_BOT_CLOUD_EDGE_CERT_ISSUERS="$(AI_BOT_CLOUD_EDGE_ACME_EMAIL=validate@example.com node --input-type=module -e 'import { edgeCertIssuers } from "/app/dist-server/cloud-home-start.js"; process.stdout.write(edgeCertIssuers(process.env));')" caddy validate --config /app/cloud/Caddyfile.tls --adapter caddyfile \
+ && AI_BOT_CLOUD_PUBLIC_HOST=validate.example.com caddy validate --config /app/cloud/Caddyfile.tunnel --adapter caddyfile \
  && test -f /app/dist-server/cloud-home-start.js \
  && untrusted="$(find /app /usr/local/bin/caddy /usr/local/bin/cloudflared \( ! -user root -o ! -type l -perm /022 \) -print)" \
  && if [ -n "$untrusted" ]; then echo "not root's, or writable by others:" >&2; echo "$untrusted" >&2; exit 1; fi \
- && rm -rf /tmp/omb-build-home
+ && rm -rf /tmp/aibot-build-home
 ENV HOME=/data
 VOLUME ["/data"]
 EXPOSE 8080
@@ -257,15 +256,15 @@ CMD ["node", "/app/dist-server/cloud-home-start.js"]
 FROM runtime AS server
 # Optional engine CLIs baked into the image (space-separated npm packages).
 ARG ENGINES=""
-RUN if [ -n "$ENGINES" ]; then HOME=/tmp/omb-build-home npm install -g $ENGINES && rm -rf /tmp/omb-build-home /tmp/node-compile-cache; fi
-COPY --from=build --chown=maus:maus /src/dist-native/duckdb/target ./duckdb
-COPY --from=build --chown=maus:maus /src/dist-server ./dist-server
-COPY --from=build --chown=maus:maus /src/dist ./dist
+RUN if [ -n "$ENGINES" ]; then HOME=/tmp/aibot-build-home npm install -g $ENGINES && rm -rf /tmp/aibot-build-home /tmp/node-compile-cache; fi
+COPY --from=build --chown=maus:maus /src/.aibot-scratch/build/native/duckdb/target ./duckdb
+COPY --from=build --chown=maus:maus /src/.aibot-scratch/build/server ./dist-server
+COPY --from=build --chown=maus:maus /src/.aibot-scratch/build/ui ./dist
 COPY --from=build --chown=maus:maus /src/skills ./skills
-# `docker compose exec omb ai-bot pair`: the commands the CLI prints start the same way.
+# `docker compose exec aibot ai-bot pair`: the commands the CLI prints start the same way.
 RUN printf '#!/bin/sh\nexec node /app/dist-server/ai-bot.js "$@"\n' > /usr/local/bin/ai-bot && chmod 0755 /usr/local/bin/ai-bot
 ENV HOME=/data \
-    OMB_CLI_PREFIX="docker compose exec omb ai-bot"
+    AI_BOT_CLI_PREFIX="docker compose exec aibot ai-bot"
 VOLUME ["/data"]
 USER maus
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \

@@ -1,0 +1,10 @@
+file:///C:/Myself/vibe_coding/ai_bot/server/routes/image-settings.ts:8
+import { customImageUrl, nativeImageUrl, imageProviderKey, imageSlots,                       } from "../image-generation.ts";
+                                                           ^^^^^^^^^^
+SyntaxError: The requested module '../image-generation.ts' does not provide an export named 'imageSlots'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)
+    at async node:internal/modules/esm/loader:633:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.16.0

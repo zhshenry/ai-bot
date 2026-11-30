@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { Action } from "@/state/store";
-import type { KeyId } from "./key-catalog";
+import type { KeyId, KeySectionId } from "./key-catalog";
+import { scrollParent, scrollWithin } from "@/lib/scroll-within";
 
 /** A named open of the keys page: `row` is where it lands, the key's own row or a row in another section that uses it.
  * Every request is a new object, so following the same link again lands there again. */
@@ -37,6 +38,18 @@ export function requestKeyFocus(id?: KeyId, purpose?: KeyId): void {
 
 export function finishKeyFocus(request: KeyFocusRequest) {
   if (latest?.nonce === request.nonce) publish(null);
+}
+
+export function focusKeyRow(page: HTMLElement | null, request: KeyFocusRequest, section: KeySectionId): boolean {
+  const row = request.row ? page?.querySelector<HTMLElement>(`[data-key-row="${request.row}"]`) : page?.querySelector<HTMLElement>(`[data-keys-section="${section}"]`);
+  if (!row || row.closest("[hidden]")) return false;
+  const scroller = scrollParent(row);
+  if (scroller) scrollWithin(scroller, row, request.row ? "center" : "start", 16);
+  if (!request.row) return true;
+  row.querySelector<HTMLElement>("[data-key-input], [data-key-replace], [data-key-own], [data-key-open], input, button")?.focus({ preventScroll: true });
+  row.setAttribute("data-key-highlight", "");
+  window.setTimeout(() => row.removeAttribute("data-key-highlight"), 1600);
+  return true;
 }
 
 function subscribe(watch: () => void) {

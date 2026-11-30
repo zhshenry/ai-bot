@@ -136,12 +136,23 @@ describe("reads", () => {
     expect(storage.body.text).toMatch(/Settings → Data/);
     const places = String((await host.handle({ action: "places" }, turn)).body.text);
     expect(places).toContain("Settings → AI");
-    expect(places).not.toMatch(/Settings → Devices|Other services|Plan & billing|Advanced mode only/);
+    expect(places).toContain("Settings → Runtime environments");
+    expect(places).not.toMatch(/Other services|Plan & billing|Advanced mode only/);
+  });
+
+  it("cannot read, change or locate retired common webpages", async () => {
+    const { host, turn, set, windowValues } = fixture();
+    expect((await host.handle({ action: "get", id: "appearance.pinnedPages" }, turn)).status).toBe(404);
+    expect((await set("appearance.pinnedPages", JSON.stringify([{ name: "Baidu", url: "https://www.baidu.com/" }]))).status).toBe(404);
+    expect(windowValues.has("appearance.pinnedPages")).toBe(false);
+    const found = String((await host.handle({ action: "find", query: "pinned pages" }, turn)).body.text);
+    expect(found).not.toContain("appearance.pinnedPages");
+    expect((await host.handle({ action: "places" }, turn)).body.text).not.toContain("Pinned panels");
   });
 
   it("does not offer the retired Spending page in places", async () => {
     const { host, turn } = fixture();
-    expect((await host.handle({ action: "places", query: "spending" }, turn)).body.text).not.toMatch(/Settings → Spending/);
+    expect((await host.handle({ action: "places", query: "spending" }, turn)).body.text).not.toMatch(/your configured usage limits/);
   });
 
   it("works in a turn that is not the owner's, where writes are refused", async () => {
@@ -373,7 +384,8 @@ describe("owner-only tier", () => {
     const { host, set, turn, cards, saved, routeCalls } = fixture();
     const got = await host.handle({ action: "get", id: "vault.logins" }, turn);
     expect(JSON.parse(String(got.body.text))).toMatchObject({ tier: "owner-only", change: "only the person, in Settings → Vault" });
-    for (const id of ["cloud.account", "vault.logins", "data.backups", "people.signIn", "remote.domain", "remote.httpsAddress"]) {
+    expect((await set("cloud.account", "on")).status).toBe(404);
+    for (const id of ["vault.logins", "data.backups", "people.signIn", "remote.domain", "remote.httpsAddress"]) {
       const refused = await set(id, "on");
       expect(refused.status, id).toBe(403);
       expect(refused.body.error, id).toMatch(/ is changed only by the person, in Settings → .+\. Tell them where in one line; do not try another way\.$/);
@@ -460,7 +472,7 @@ describe("every other setting applies at once with Undo, Full access or not", ()
       (fx: ReturnType<typeof fixture>) => expect(fx.saved).toEqual([{ anthropic: { url: "https://proxy.example/v1" } }, { anthropic: { url: "https://api.anthropic.com" } }])],
     ["a library skill", "skills.library", { name: "notes", enabled: true }, "Turn on the library skill notes",
       (fx: ReturnType<typeof fixture>) => expect(fx.routeCalls).toEqual([{ route: "skills", method: "PATCH", path: "/api/skills-library/notes", body: { enabled: true } }, { route: "skills", method: "PATCH", path: "/api/skills-library/notes", body: { enabled: false } }])],
-    ["a window preference", "general.openAtLogin", true, "Open MausBot when you log in", (fx: ReturnType<typeof fixture>) => expect(fx.windowValues.get("general.openAtLogin")).toBe(false)],
+    ["a window preference", "general.openAtLogin", true, "Open AI Bot when you log in", (fx: ReturnType<typeof fixture>) => expect(fx.windowValues.get("general.openAtLogin")).toBe(false)],
   ])("%s applies with no card to answer, and Undo puts it back", async (_kind, id, value, subtitle, check) => {
     const fx = fixture();
     fx.windowValues.set("general.openAtLogin", false);

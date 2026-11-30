@@ -86,7 +86,6 @@ const READS: Record<string, number> = {
   "src/components/NewBotDialog.tsx": 2,
   "src/components/NewTaskFolderDialog.tsx": 1,
   "src/components/NoEngines.tsx": 1,
-  "src/components/NotificationsPanel.tsx": 3,
   "src/components/OllamaServer.tsx": 1,
   "src/components/OpenAiCompatServers.tsx": 5,
   "src/components/OpenFilesButton.tsx": 1,

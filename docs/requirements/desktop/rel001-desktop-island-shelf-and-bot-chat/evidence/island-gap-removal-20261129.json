@@ -1,0 +1,66 @@
+{
+  "date": "2026-11-29",
+  "status": "implemented-and-isolated-verified",
+  "released": false,
+  "changes": [
+    "Removed docking-gap input, local draft/validation and translation",
+    "Removed gap preference from wire type and new writes; legacy saved gap is discarded while loading",
+    "Docking geometry is flush with the work-area edge for top, left and right; existing dimensions and expansion animation retained",
+    "Settings keeps the six remaining controls"
+  ],
+  "validation": {
+    "native": {
+      "passed": 12,
+      "failed": 0,
+      "scenarios": "Storage migration and rejection of gap writes; note/draft preservation; 12 geometry combinations across three edges, open/closed and small/negative-coordinate work areas; native presentation checks"
+    },
+    "renderer": {
+      "passed": 3,
+      "failed": 0
+    },
+    "typecheck": "passed",
+    "changedFileLint": "passed",
+    "locale": "passed, 12104 keys per language",
+    "build": "passed with existing dependency annotation and chunk-size warnings",
+    "scopedUiAudit": {
+      "errors": 0,
+      "total": 0,
+      "unresolved": 0,
+      "violations": 0,
+      "warnings": 0
+    },
+    "ui": {
+      "scope": "Temporary Electron profile with legacy gap 18 and synthetic note/draft; scripted Pi workspace",
+      "checks": [
+        {
+          "label": "Chinese settings and legacy gap migration",
+          "rows": 6,
+          "gapAbsent": true,
+          "savedContentPreserved": true
+        },
+        {
+          "label": "Reload and English Midnight",
+          "rows": 6,
+          "gapAbsent": true,
+          "savedContentPreserved": true
+        },
+        {
+          "label": "600px settings",
+          "rows": 6,
+          "gapAbsent": true,
+          "savedContentPreserved": true
+        }
+      ],
+      "retiredWriteRejected": true,
+      "dockChoicesPreserved": true,
+      "status": "passed"
+    }
+  },
+  "limits": [
+    "Disposable profile, home and scripted Pi; no user's app, notes, files or settings were changed",
+    "Chinese Daylight, English Midnight and 600px screenshots inspected",
+    "UI fixture seeded a legacy gap of 18 and a synthetic note/draft; gap is absent, new gap writes reject, remaining switch saves and reload preserves content",
+    "Physical monitor/DPI combinations, fullscreen behavior and an installer were not retested",
+    "No commit or release; restart the development desktop to load native geometry changes"
+  ]
+}

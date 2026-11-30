@@ -26,7 +26,7 @@ describe("places", () => {
 
   it("list every place after how Settings opens", () => {
     const lines = placesList().split("\n");
-    expect(lines[0]).toMatch(/^Settings opens from/);
+    expect(lines[0]).toMatch(/^Open Settings from the profile menu/);
     expect(lines).toHaveLength(SETTINGS_PLACES.length + 1);
   });
 });
@@ -40,7 +40,7 @@ const REAL = [...new Set((SETTINGS_PLACES as readonly SettingsPlace[]).flatMap((
 /** Another app's settings named in our text: the system's, ChatGPT's, a provider's own site. */
 const OTHER_APP = /(?:System|ChatGPT|Postiz (?:→|under)|Windows|macOS|iOS|Android|phone's|Chrome|Bot|bot's) $/;
 /** Where people and bots read our words: code, skills, and the English catalog (its translations follow it). */
-const SCANNED = ["server", "shared", "shared", "skills", "electron", "src"];
+const SCANNED = ["server", "shared", "skills", "electron", "src"];
 const SOURCE = /\.(?:ts|tsx|mjs|md)$|(?:^|\/)en\.json$/;
 const TEST = /\.(?:test|node-test|dom\.test|e2e\.test)\.[cm]?[jt]sx?$|\/testing\/|\.test\.tsx?$/;
 /** The ways our text draws a menu path. */
@@ -74,12 +74,12 @@ describe("menu paths in our own text", () => {
   it("tell a stale path from a real one", () => {
     expect(inventedPaths('"Add it in Settings → API keys."')).toEqual(["Settings → API keys.\""]);
     expect(inventedPaths('"Sign in again in Settings → AI to keep using it."')).toEqual([]);
-    expect(inventedPaths('"open Settings → Runtime environments → Computers → Your other computers in MausBot"')).toEqual([]);
+    expect(inventedPaths('"open Settings → Runtime environments → Built-in browser"')).toEqual([]);
     expect(inventedPaths('"open Settings → AI → API keys"')).toEqual(["Settings → AI → API keys\""]);
     expect(inventedPaths('"in System Settings → Privacy & Security"')).toEqual([]);
     expect(inventedPaths("// Settings → Computers, a comment only")).toEqual([]);
     expect(inventedPaths('"turn it on in Settings > MausBot Cloud (Advanced mode)"')).toEqual(["Settings → MausBot Cloud (Advanced mode)\""]);
-    expect(inventedPaths('"Settings › Desktops & browser › Built-in browser"')).toEqual([]);
+    expect(inventedPaths('"Settings › Runtime environments › Built-in browser"')).toEqual([]);
     expect(inventedPaths('"open Settings → {section} and choose {open}"')).toEqual([]);
     expect(inventedPaths('  "call.live.needsKey": "Add it in Settings → API keys.",')).toEqual(["Settings → API keys.\","]);
   });

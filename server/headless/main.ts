@@ -135,14 +135,14 @@ ai-bot computers sleep BOT            put it to sleep; it wakes when the bot nee
   connect: `ai-bot connect [URL] [--code CODE] --out FILE [--label NAME] [--client] [--force]
   Get a token for a workspace you reach over the network, saved to FILE (only you can read it). For yourself at a
   terminal, ai-bot login is simpler. On a server you started with ai-bot serve the code is made for you;
-  for the desktop app or a server elsewhere, get one from Settings → Devices.
+  for the desktop app or a server elsewhere, get one from Settings → Runtime environments.
   Then use it: --url URL --token-file FILE (or AI_BOT_URL and AI_BOT_TOKEN).`,
   mcp: "ai-bot mcp\n  Serve the AI Bot MCP tools on stdin and stdout, for an agent (docs/mcp-server.md).",
   token: "ai-bot token create NAME --out FILE … | token list | token revoke ID   (see help token create)",
   credentials: "ai-bot credentials export --out FILE --password-file FILE | credentials preview --in FILE --password-file FILE | credentials import --in FILE --password-file FILE [--replace] | credentials rollback\n  Add --scope personal (default), team or member. Backups use a password of at least 12 characters. Personal recovery runs on the owning computer; team recovery requires an eligible signed-in session and HTTPS remotely. Members can recover only their own credentials; admins can also recover shared team credentials. Preview before import. Personal/team recovery requires a restart; member recovery takes effect immediately. Native CLI sign-ins and desktop global credential copies stay with their original programs.",
   "token create": `ai-bot token create NAME --out FILE [--scope client|admin] [--expires 90d] [--force]
   An access token for CI and scripts, saved to FILE (only you can read it) and never printed.
-  It ends on its date (--expires, at most the server's session limit: 180 days unless OMB_SESSION_MAX_DAYS)
+  It ends on its date (--expires, at most the server's session limit: 180 days unless AI_BOT_SESSION_MAX_DAYS)
   and never renews. --scope client (the default) can chat and answer approvals; admin can change settings.
   Then: --url URL --token-file FILE. It is listed with ai-bot sessions too.`,
   "token list": "ai-bot token list\n  The access tokens, their scope, when each ends and when it was last used (never the token).",
@@ -154,7 +154,7 @@ export interface HeadlessOptions {
   io?: HeadlessIo;
   callTool?: ClientDeps["callTool"];
   request?: ClientDeps["request"];
-  /** control-omb: never change something on a server it merely found. */
+  /** control-ai-bot: never change something on a server it merely found. */
   requireExplicitForMutations?: boolean;
   defaultWaitMs?: number;
   signal?: AbortSignal;
@@ -191,7 +191,7 @@ async function execute(argv: readonly string[], options: HeadlessOptions, io: He
   }
   const env = options.env ?? process.env;
   const botShell = inBotShell(env);
-  // control-omb drives fixtures only: a saved sign-in would point it at the person's own workspace.
+  // control-ai-bot drives fixtures only: a saved sign-in would point it at the person's own workspace.
   const saved = botShell || options.requireExplicitForMutations ? null : new SavedServers({ env, ...(options.platform ? { platform: options.platform } : {}) });
   let client: HeadlessClient | undefined;
   let opening: Promise<HeadlessClient> | undefined;

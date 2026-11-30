@@ -7,15 +7,14 @@ const noteText = value => {
   if (typeof value !== "string" || value.length > 20_000) throw new Error("island.noteLength");
   return value;
 };
-const displayDefaults = { hoverPreview: true, reducedMotion: false, hideFullscreen: true, topOffset: 0, clearFilesOnExit: false };
+const displayDefaults = { hoverPreview: true, reducedMotion: false, hideFullscreen: true, clearFilesOnExit: false };
 const settings = input => {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("island.invalidSettings");
   const next = { ...displayDefaults, ...input };
   const flags = ["enabled", "pinned", "hoverPreview", "reducedMotion", "hideFullscreen", "clearFilesOnExit"];
-  if (Object.keys(next).some(key => ![...flags, "dock", "displayId", "topOffset"].includes(key))
+  if (Object.keys(next).some(key => ![...flags, "dock", "displayId"].includes(key))
     || flags.some(key => typeof next[key] !== "boolean") || !["top", "left", "right"].includes(next.dock)
-    || next.displayId !== null && !Number.isInteger(next.displayId)
-    || !Number.isInteger(next.topOffset) || next.topOffset < 0 || next.topOffset > 300) throw new Error("island.invalidSettings");
+    || next.displayId !== null && !Number.isInteger(next.displayId)) throw new Error("island.invalidSettings");
   return next;
 };
 const pathKey = path => process.platform === "win32" ? path.toLowerCase() : path;
@@ -28,6 +27,7 @@ export class IslandStore {
     if (existsSync(this.path)) {
       try {
         const saved = JSON.parse(readFileSync(this.path, "utf8"));
+        delete saved.settings.topOffset;
         saved.settings = settings(saved.settings);
         if (!Array.isArray(saved.files) || saved.files.length > LIMIT || saved.files.some(file => typeof file.id !== "string" || typeof file.path !== "string" || !isAbsolute(file.path) || typeof file.name !== "string" || typeof file.directory !== "boolean" || !Number.isFinite(file.addedAt))) throw new Error();
         if (!Array.isArray(saved.notes) || saved.notes.length > LIMIT || saved.notes.some(note => typeof note.id !== "string" || !noteText(note.text).trim() || !Number.isFinite(note.createdAt) || !Number.isFinite(note.updatedAt))) throw new Error();
