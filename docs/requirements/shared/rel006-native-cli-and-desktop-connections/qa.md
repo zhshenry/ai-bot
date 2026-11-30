@@ -1,5 +1,7 @@
 # REL006 验收 · 2026-11-29
 
+[2026-11-30 收尾复核](../rel005-upstream-retirement-and-identity/closure-20261130.md)：以本轮记录区分源码、隔离验收、真实账号、平台、交接和发布。
+
 [业务目标与任务](proposal.md) · [结构化结果](evidence/verification.json)
 
 ## 交付范围

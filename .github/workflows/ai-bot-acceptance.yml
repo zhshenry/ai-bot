@@ -161,10 +161,10 @@ jobs:
         if: ${{ !cancelled() && steps.image.outcome == 'success' }}
         run: |
           if ! command -v podman; then sudo apt-get update && sudo apt-get install -y podman; fi
-          docker save ai-bot-rel005:acceptance | podman load
+          docker save ai-bot-rel005:acceptance | sudo podman load
       - name: Actual Podman startup and persistence
         if: ${{ !cancelled() && steps.podman.outcome == 'success' }}
-        run: node scripts/testing/docker-runtime-acceptance.mjs ai-bot-rel005:acceptance podman
+        run: sudo --preserve-env=GITHUB_SHA "$(command -v node)" scripts/testing/docker-runtime-acceptance.mjs ai-bot-rel005:acceptance podman
       - uses: actions/upload-artifact@v4
         if: always()
         with:

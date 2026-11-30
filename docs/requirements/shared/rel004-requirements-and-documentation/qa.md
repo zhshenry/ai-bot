@@ -1,5 +1,7 @@
 # REL004 文档整理验收
 
+[2026-11-30 收尾复核](../rel005-upstream-retirement-and-identity/closure-20261130.md)：以本轮记录区分源码、隔离验收、真实账号、平台、交接和发布。
+
 日期：2026-11-29。范围为本次文档组织、入口、原型附件与迁移引用。
 
 [需求正文](proposal.md) · [文档入口](../../../README.md) · [资料映射](../../../RESOURCE-INDEX.md)

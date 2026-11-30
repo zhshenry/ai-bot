@@ -2,7 +2,7 @@
 
 这是一份待执行交接；本次没有向 GrokBot 发消息、修改其任务或部署服务器。不要把准备完成理解为这些外部动作已完成。
 
-接管前先确认本次迁移文件已提交并推送到 zhshenry/ai-bot 的准确候选 SHA。本轮改动当前只在本地，没有提交或推送；尚未推送时保持待接管，不在旧代码上执行，也不为此擅自提交共享工作区的其他在途修改。
+接管前先确认本次迁移文件已提交并推送到 zhshenry/ai-bot 的准确候选 SHA。2026-11-30 的代码快照 07e0eb03b8b3c7965cec303a1b67319b0dedf17a 已推送至 codex/rel001-006-closure-20261130；实际接管仍须 fresh read 最新 head、批准与既有任务。[本轮验收](../requirements/shared/rel005-upstream-retirement-and-identity/closure-20261130.md) 记录未覆盖项。未取得现有 Grok Bot 任务身份，保持待接管，不新建第二个调度器。
 
 ## 给 GrokBot 的可转发内容
 

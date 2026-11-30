@@ -1,5 +1,7 @@
 # REL002 · Windows 发版与 Issue 自动开发交接
 
+[2026-11-30 收尾复核](../rel005-upstream-retirement-and-identity/closure-20261130.md)：以本轮记录区分源码、隔离验收、真实账号、平台、交接和发布。
+
 范围：AI Bot 的 Issue 协作、GrokBot 交接、Windows 构建与 GitHub Releases。原始迁移范围见[2026-11-28 需求记录](../../../archive/migrations/2026-11-28-onosan-capabilities.md#rel002)。
 
 ## 业务目标与范围

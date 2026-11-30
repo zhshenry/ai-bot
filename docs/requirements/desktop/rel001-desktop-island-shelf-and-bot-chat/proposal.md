@@ -1,5 +1,7 @@
 # REL001 · 桌面灵动岛的置物架与主 Bot 对话
 
+[2026-11-30 收尾复核](../../shared/rel005-upstream-retirement-and-identity/closure-20261130.md)：以本轮记录区分源码、隔离验收、真实账号、平台、交接和发布。
+
 范围：AI Bot 的 Electron 桌面与灵动岛。原始迁移范围见[2026-11-28 需求记录](../../../archive/migrations/2026-11-28-onosan-capabilities.md#rel001)。
 
 ## 业务目标与范围
