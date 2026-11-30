@@ -1709,8 +1709,9 @@ describe("OpenCode without Node.js", () => {
   it.each([
     ["darwin-arm64", "opencode"], ["darwin-x64", "opencode"], ["linux-x64", "opencode"], ["linux-arm64", "opencode"],
     ["linux-x64-musl", "opencode"], ["linux-arm64-musl", "opencode"], ["win32-x64", "opencode.exe"], ["win32-arm64", "opencode.exe"],
-  ])("has a pinned %s build on OpenCode's own release, from a host the installer accepts", (platform, executable) => {
+  ])("declares the supported %s build and rejects retired platforms", (platform, executable) => {
     const asset = standaloneAssetFor(release, platform);
+    if (platform.startsWith("darwin")) { expect(asset).toBeNull(); return; }
     expect(asset?.executable).toBe(executable);
     const url = new URL(asset!.url);
     expect(url.protocol).toBe("https:");

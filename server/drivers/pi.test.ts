@@ -1281,6 +1281,7 @@ describe("PiDriver turns (fake CLI)", () => {
       threadId: "t-mcp",
       text: "hi",
       integrations: {
+        email: { command: "node", args: ["email-proxy.js"], env: { MAIL_FIXTURE: "fixture" } },
       },
     });
     await recorder.until((e) => e.type === "turn.completed" && e.turnId === turnId);
@@ -1297,7 +1298,7 @@ describe("PiDriver turns (fake CLI)", () => {
     expect(mcpRow!.argv[extIndex + 1]).toContain("pi-mcp-extension");
 
     const servers = mcpRow!.mcpConfig!.mcpServers!;
-    expect(servers.composio).toMatchObject({ command: "node", args: ["connector-proxy.js"], env: { COMPOSIO_KEY: "ck" } });
+    expect(servers.email).toMatchObject({ command: "node", args: ["email-proxy.js"], env: { MAIL_FIXTURE: "fixture" } });
   });
 });
 

@@ -177,7 +177,7 @@
     "broken": []
   },
   "outstanding": [
-    "Final Windows integration and installed acceptance",
+    "Repair complete Windows Vitest failures (1476 in 424 files on 83c43dd74); then complete the build and installed gate. Later changes have targeted proof only.",
     "Existing Grok Bot coordinator readback",
     "Company network and authenticated WeLink CLI",
     "New release version and scope approval; real cross-version update"
@@ -257,5 +257,74 @@
       "Synthetic systemd unit migration and config upgrade; no released binary cross-version upgrade",
       "No XFCE private desktop or external cloud-desktop hardware acceptance"
     ]
+  },
+  "normalWindows": {
+    "run": 46357762611,
+    "sha": "83c43dd74ce5b2193f4e4d8df41bb43b65cb53dc",
+    "status": "failed",
+    "totalFiles": 2841,
+    "failedFiles": 424,
+    "passed": 37286,
+    "failed": 1476,
+    "skipped": 1072,
+    "installedGate": "not executed because Windows Vitest failed",
+    "report": "windows-vitest.json"
+  },
+  "targetedAfterNormalRun": {
+    "scope": "Latest full result per file; not a single full-repository run",
+    "files": [
+      {
+        "file": "server/cloud-computer-disk.test.ts",
+        "report": "expanded-mcp-driver-after.json",
+        "passed": 112,
+        "failed": 0,
+        "skipped": 8
+      },
+      {
+        "file": "server/live-call-controller.test.ts",
+        "report": "expanded-mcp-driver-after.json",
+        "passed": 130,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/drivers/chat-mcp-tools.test.ts",
+        "report": "expanded-mcp-final.json",
+        "passed": 141,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/drivers/openai-chat-tools.test.ts",
+        "report": "expanded-mcp-final.json",
+        "passed": 243,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/drivers/pi.test.ts",
+        "report": "expanded-mcp-driver-after.json",
+        "passed": 103,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/drivers/acp/acp.test.ts",
+        "report": "expanded-mcp-driver-after.json",
+        "passed": 230,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/drivers/acp/opencode-go.test.ts",
+        "report": "expanded-mcp-final.json",
+        "passed": 130,
+        "failed": 0,
+        "skipped": 4
+      }
+    ],
+    "passed": 1089,
+    "failed": 0,
+    "skipped": 12
   }
 }

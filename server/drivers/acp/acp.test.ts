@@ -207,7 +207,7 @@ describe("ACP decodeConfig", () => {
   it("kimi defaults to the kimi binary and declares cross-platform setup", () => {
     expect(KimiAgentDriver.decodeConfig(undefined)).toEqual({ cli: "kimi", fullAuto: false, workspace: undefined });
     expect(KimiAgentDriver.install?.command).toMatchObject({
-      win32: expect.stringContaining("install.sh"),
+      win32: expect.stringContaining("install.ps1"),
       linux: expect.stringContaining("install.sh"),
     });
     expect(KimiAgentDriver.install?.signInCommand).toBe("kimi login");
@@ -1249,23 +1249,24 @@ describe("ACP turns (fake CLI)", () => {
     for (const name of Object.keys(CONTROL_PLANE_FIXTURE)) expect(seen.env[name]).toBeUndefined();
   });
 
-  it("mounts connected apps as a stdio MCP server", async () => {
+  it("mounts email tools as a stdio MCP server", async () => {
     await create();
-    const dump = join(scratch, "composio.json");
+    const dump = join(scratch, "email.json");
     process.env.FAKE_ACP_DUMP = dump;
     expect(instance.adapter.capabilities.emailMcp).toBe(true);
     await instance.adapter.sendTurn({
-      threadId: "t-composio",
+      threadId: "t-email",
       text: "go",
       integrations: {
+        email: { command: process.execPath, args: ["/tmp/email-proxy.js"], env: { MAIL_FIXTURE: "fixture" } },
       },
     });
     await recorder.until((event) => event.type === "turn.completed");
     expect(JSON.parse(readFileSync(`${dump}.mcp.json`, "utf8"))).toContainEqual({
-      name: "composio",
+      name: "email",
       command: process.execPath,
-      args: ["/tmp/connector-proxy.js"],
-      env: [{ name: "AI_BOT_CONNECTOR_UPSTREAM_URL", value: "http://127.0.0.1:8799/api/internal/connectors/mcp" }],
+      args: ["/tmp/email-proxy.js"],
+      env: [{ name: "MAIL_FIXTURE", value: "fixture" }],
     });
   });
 

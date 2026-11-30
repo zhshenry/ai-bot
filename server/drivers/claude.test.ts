@@ -5099,7 +5099,7 @@ describe("ClaudeDriver billing (fake CLI)", () => {
   const instances: ProviderInstance[] = [];
   const KEY = { billing: "metered", method: "api-key" };
   const LOGIN = { billing: "subscription", method: null };
-  const NO_KEY = { unavailable: "No Anthropic API key — open Settings → AI → Model connections." };
+  const NO_KEY = { unavailable: "No Anthropic API key — open Connect apps → Local AI applications." };
 
   const billed = async (id: "claude" | "claudeApi", anthropic: AppConfig["anthropic"]) => {
     const entry = instanceConfigs({ anthropic, instances: { claude: { driver: "claudeAgent" }, claudeApi: { driver: "claudeAgent", config: { requireApiKey: true } } } })[id]!;

@@ -12,7 +12,6 @@ import { EXECUTOR_LIKE_TOOLS } from "../testing/executor-like-tools.ts";
 import type { ToolScope } from "../../shared/tool-scope.ts";
 import type { SendTurnInput } from "../contracts.ts";
 import { catalogServer, CUA_DRIVER_WINDOWS_TOOLS, syntheticToolNames } from "../testing/cua-driver-tools.ts";
-import { OWN_APPS_SERVER } from "../../shared/own-apps.ts";
 import { startFakeHttpMcp } from "../testing/fake-http-mcp-server.ts";
 import { whopLikeCatalog } from "../testing/whop-like-catalog.ts";
 import { wideSchema } from "../testing/oversized-tool-schema.ts";
@@ -119,7 +118,7 @@ function alive(pid: number): boolean {
   if (process.platform === "linux") {
     try { const stat = readFileSync(`/proc/${pid}/stat`, "utf8"); return !["Z", "X"].includes(stat.slice(stat.lastIndexOf(")") + 2).split(" ")[0]!); } catch { return false; }
   }
-  if (process.platform === "win32") {
+  if (process.platform === "darwin") {
     const state = spawnSync("ps", ["-o", "stat=", "-p", String(pid)], { encoding: "utf8" }).stdout.trim();
     return state !== "" && !state.startsWith("Z");
   }
@@ -597,39 +596,39 @@ describe("Chat MCP session", () => {
     expect(alive(failed.read().pid)).toBe(false);
   });
 
-  it("skips a connected-apps mount that fails, and keeps the turn alive", async () => {
+  it("skips an email mount that fails, and keeps the turn alive", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const ready = fixture();
     const refused = fixture(`if(message.method === "tools/list") { send({jsonrpc:"2.0",id:message.id,error:{code:-32000,message:"connector service returned HTTP 503"}}); continue; }`);
-    const session = await mountChatTools({ custom: { ready: ready.server } }, ready.controller.signal);
+    const session = await mountChatTools({ email: refused.server, custom: { ready: ready.server } }, ready.controller.signal);
     sessions.push(session);
     expect(session.definitions.map((definition) => definition.function.name)).toEqual(["ready_write"]);
-    expect(session.skipped).toEqual([{ server: "composio", reason: expect.stringContaining("MCP request failed") }]);
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining(`"composio"`));
+    expect(session.skipped).toEqual([{ server: "email", reason: expect.stringContaining("MCP request failed") }]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining(`"email"`));
     await vi.waitFor(() => expect(alive(refused.read().pid)).toBe(false));
     expect(alive(ready.read().pid)).toBe(true);
     await expect(session.execute("ready_write", { value: "still works" }, ready.controller.signal)).resolves.toMatchObject({ ok: true, text: "recorded:still works" });
     warn.mockRestore();
   });
 
-  it("skips the connected-apps own-apps mount that fails, and keeps the turn alive", async () => {
+  it("skips an optional data mount that fails, and keeps the turn alive", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const ready = fixture();
-    
-    const session = await mountChatTools({ custom: { ready: ready.server } }, ready.controller.signal);
+    const refused = fixture(`if(message.method === "tools/list") { reply(message,{tools:"invalid"}); continue; }`);
+    const session = await mountChatTools({ data: refused.server, custom: { ready: ready.server } }, ready.controller.signal);
     sessions.push(session);
     expect(session.definitions.map((definition) => definition.function.name)).toEqual(["ready_write"]);
-    expect(session.skipped.map((entry) => entry.server)).toEqual([OWN_APPS_SERVER]);
+    expect(session.skipped.map((entry) => entry.server)).toEqual(["data"]);
     warn.mockRestore();
   });
 
-  it("keeps a configured server that shares the own-apps name alive when the built-in own-apps mount fails", async () => {
+  it("keeps a configured server that shares the email name alive when the built-in email mount fails", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const ready = fixture();
-    
-    const session = await mountChatTools({ custom: { [OWN_APPS_SERVER]: ready.server } }, ready.controller.signal);
+    const refused = fixture(`if(message.method === "tools/list") { reply(message,{tools:"invalid"}); continue; }`);
+    const session = await mountChatTools({ email: refused.server, custom: { email: ready.server } }, ready.controller.signal);
     sessions.push(session);
-    expect(session.skipped.map((entry) => entry.server)).toEqual([OWN_APPS_SERVER]);
+    expect(session.skipped.map((entry) => entry.server)).toEqual(["email"]);
     expect(alive(ready.read().pid)).toBe(true);
     expect(session.definitions).toHaveLength(1);
     await expect(session.execute(session.definitions[0]!.function.name, { value: "still works" }, ready.controller.signal)).resolves.toMatchObject({ ok: true });
@@ -1037,17 +1036,17 @@ describe("Chat MCP tool limit", () => {
   });
 
   it("reaches a configured server that does not fit beside the built-ins through the tool search, leaving room for ask_user", async () => {
-    const fits = await mount(windowsTurn(42, { custom: { notes: catalog(syntheticToolNames("note", 13)) } }));
+    const fits = await mount(windowsTurn(42, { custom: { notes: catalog(syntheticToolNames("note", 20)) } }));
     expect(fits.names).toHaveLength(127);
     expect(fits.session.skipped).toEqual([]);
-    expect(fits.session.budget.servers).toEqual([{ name: "notes", tools: 13, direct: true }]);
-    const over = await mount(windowsTurn(42, { custom: { notes: catalog(syntheticToolNames("note", 14)) } }));
-    expect(over.names).toHaveLength(117);
+    expect(fits.session.budget.servers).toEqual([{ name: "notes", tools: 20, direct: true }]);
+    const over = await mount(windowsTurn(42, { custom: { notes: catalog(syntheticToolNames("note", 21)) } }));
+    expect(over.names).toHaveLength(110);
     expect(over.names.slice(-3)).toEqual(["mcp_search_tools", "mcp_describe_tool", "mcp_call_tool"]);
     expect(over.session.skipped).toEqual([]);
     expect(over.session.trimmed).toEqual([]);
-    expect(over.session.budget).toEqual({ limit: 128, listed: 117, servers: [{ name: "notes", tools: 14, direct: false }] });
-    await expect(over.session.execute("mcp_call_tool", { name: "notes_note_14", arguments: {} }, new AbortController().signal)).resolves.toEqual({ ok: true, text: "ran note_14" });
+    expect(over.session.budget).toEqual({ limit: 128, listed: 110, servers: [{ name: "notes", tools: 21, direct: false }] });
+    await expect(over.session.execute("mcp_call_tool", { name: "notes_note_21", arguments: {} }, new AbortController().signal)).resolves.toEqual({ ok: true, text: "ran note_21" });
   });
 
   it("keeps room for the tool search when built-ins alone would fill the limit", async () => {

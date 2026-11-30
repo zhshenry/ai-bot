@@ -7,7 +7,8 @@
 - [x] 保存当前共享工作区基线与原有改动，不重置索引或用户数据。
 - [x] 复现 Electron 全量 Node 回归及设置、图像、备份、Codex、Docker 与服务专项，保留原始结果。
 - [x] 核对本机 Docker、Podman、WSL 和文件符号链接能力。
-- [x] 逐项处理代码问题、已退役功能断言及错误夹具；保留团队、导出、恢复和权限验证。
+- [x] 处理已定位专项中的代码问题、已退役功能断言及错误夹具；保留团队、导出、恢复和权限验证。
+- [ ] 处理 Windows 全量回归新增的 424 个失败文件，并逐项复验；原 run 为 1476 失败，不能把定向通过当成已全部解决。
 - [x] 在支持符号链接的独立 Windows／Linux 环境复验相关检查。
 - [x] 在独立 Linux 环境实测容器构建、启动及 systemd 安装、升级、重启和迁移。
 - [ ] 完成最终类型、Lint、语言、构建及整合回归，按文件去重记录结果。
@@ -27,6 +28,6 @@
 - [ ] 确定新版本及发布范围后，按发布规范执行草稿、下载、安装、公开校验和真实跨版本更新。
 - [x] 同步各需求正文、验收和总表，保留未覆盖的平台及实际外部状态。
 
-当前原始证据：`.aibot-scratch/verify-evidence/rel001-006-closure-20261130/`。源文件基线：`.aibot-scratch/archive/rel001-006-closure-20261130/`。本机没有可用 Docker／Podman／WSL，文件符号链接探测返回 EPERM；这些检查仍待对应环境实测。
+当前原始证据：`.aibot-scratch/verify-evidence/rel001-006-closure-20261130/`。源文件基线：`.aibot-scratch/archive/rel001-006-closure-20261130/`。本机没有可用 Docker／Podman／WSL，文件符号链接探测返回 EPERM；对应专项已改在独立 Windows／Linux runner 实测通过。
 
-[本轮分项结果](closure-20261130.md)：Windows／Linux 原生与数据链接、Codex home、Docker、rootful Podman 和 systemd 补验通过；正常 Windows 整合验收进行中，正式跨版本升级仍待发版。Grok Bot 未接管，WeLink 内网未送达，新版本未批准或发布。
+[本轮分项结果](closure-20261130.md)：Windows／Linux 原生与数据链接、Codex home、Docker、rootful Podman 和 systemd 补验通过；正常 Windows 全量回归失败，安装门禁未执行，正式跨版本升级仍待发版。Grok Bot 未接管，WeLink 内网未送达，新版本未批准或发布。
