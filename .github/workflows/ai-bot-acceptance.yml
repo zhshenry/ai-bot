@@ -14,7 +14,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ai-bot-acceptance-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  group: ai-bot-acceptance-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}-${{ inputs.platform_supplement && 'platform' || 'windows' }}
   cancel-in-progress: true
 jobs:
   windows:
