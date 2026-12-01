@@ -14,20 +14,11 @@ const readyConnection = (mode = "embedded") => ({
 });
 
 describe("desktop capabilities", () => {
-  it("keeps Apple permissions, Settings, and speech actions unreachable on Linux", () => {
-    expect(nativeDesktopActions("linux")).toEqual({
-      appleMediaPermissions: false,
-      applePrivacySettings: false,
-      appleSpeech: false,
-      windowsSpeech: false,
-    });
-    expect(nativeDesktopActions("win32")).toEqual({ ...nativeDesktopActions("linux"), windowsSpeech: true });
-    expect(nativeDesktopActions("win32")).toEqual({
-      appleMediaPermissions: true,
-      applePrivacySettings: true,
-      appleSpeech: true,
-      windowsSpeech: false,
-    });
+  it("only advertises Windows speech on Windows and no retired Apple action", () => {
+    for (const platform of ["linux", "darwin", "freebsd", "other"]) {
+      expect(nativeDesktopActions(platform)).toEqual({ windowsSpeech: false });
+    }
+    expect(nativeDesktopActions("win32")).toEqual({ windowsSpeech: true });
   });
 
   it("does not label an incomplete connection ready even when its status claims ready", () => {
@@ -291,7 +282,8 @@ describe("desktop capabilities", () => {
   it("never treats an embedded-looking Linux connection as local control", () => {
     expect(localComputerReady("linux", { mode: "embedded" })).toBe(false);
     expect(localComputerReady("win32", { mode: "unavailable" })).toBe(false);
-    expect(localComputerReady("win32", readyConnection("standalone"))).toBe(true);
+    expect(localComputerReady("win32", readyConnection("standalone"))).toBe(false);
+    expect(localComputerReady("win32", readyConnection())).toBe(true);
     expect(localComputerReady("win32", { mode: "embedded" })).toBe(false);
     expect(localComputerReady("win32", { ...readyConnection(), mcpArgs: [] })).toBe(false);
     expect(localComputerReady("win32", { ...readyConnection(), mcpArgs: ["other"] })).toBe(false);

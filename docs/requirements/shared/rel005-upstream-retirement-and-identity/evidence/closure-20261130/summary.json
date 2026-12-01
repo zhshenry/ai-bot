@@ -582,5 +582,15 @@
     "rootSync": true,
     "fullWindowsRerun": false,
     "installed": false
+  },
+  "retiredEntryContractBatch": {
+    "report": "retired-entry-contract-batch.json",
+    "files": 10,
+    "passed": 301,
+    "failed": 0,
+    "skipped": 2,
+    "rootSync": true,
+    "fullWindowsRerun": false,
+    "installed": false
   }
 }

@@ -1,0 +1,132 @@
+{
+  "baseline": "09c86a26e08c5a29e9a054302fa8ce7201523538",
+  "local": {
+    "files": 10,
+    "passed": 301,
+    "failed": 0,
+    "skipped": 2,
+    "tests": [
+      {
+        "file": "electron/capabilities.test.mjs",
+        "receipt": "retired-contract-final.json",
+        "passed": 27,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "server/agents-bridge-switch.test.ts",
+        "receipt": "retired-bridge-contract-final.json",
+        "passed": 145,
+        "failed": 0,
+        "skipped": [
+          "which engines a turn is bridged on Claude Code's exceptions is not bridged when a FIFO sits where a settings file would, and does not open it",
+          "which engines a turn is bridged on Claude Code's exceptions is not bridged when a device sits where a settings file would"
+        ]
+      },
+      {
+        "file": "server/team-setup-requests.test.ts",
+        "receipt": "retired-contract-final.json",
+        "passed": 80,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "shared/app-protocol.test.ts",
+        "receipt": "retired-contract-final.json",
+        "passed": 3,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "shared/pairing-code.test.ts",
+        "receipt": "retired-contract-final.json",
+        "passed": 4,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "shared/private-host.test.ts",
+        "receipt": "retired-contract-final.json",
+        "passed": 1,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/lib/session.test.ts",
+        "receipt": "retired-contract-final.json",
+        "passed": 17,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/lib/social-posts-template.test.ts",
+        "receipt": "retired-contract-final.json",
+        "passed": 10,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/pair/BrowserSignInPage.test.ts",
+        "receipt": "retired-contract-final.json",
+        "passed": 1,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/pair/PairPage.test.ts",
+        "receipt": "retired-contract-final.json",
+        "passed": 13,
+        "failed": 0,
+        "skipped": []
+      }
+    ],
+    "typecheck": "passed",
+    "lint": "passed"
+  },
+  "receipts": {
+    "retired-contract-final.json": "8ba6de64e0998214c76e2bc3afdeaa53e237f9daa44548dca368843930c28be0",
+    "retired-bridge-contract-final.json": "6252160f897265fc28fb27314ca19f012e3d3e1700383ff122613e3fddf0ca82",
+    "retired-contract-before.json": "202eb12517be9e8bc7cf6722504ed30e3f81b64fb93f1aff0d3dab7c3ffa7ac4",
+    "retired-contract-typecheck-final.log": "728b59aba9d9069aaa45728cad8219dcc0c583cdd22e92487ec7e5bc448625b0",
+    "retired-contract-lint-final.log": "61478c4065553712148e2804babc69c40a18edc4f422a8dee169cf9b8f6d938e"
+  },
+  "sourceFingerprints": {
+    "electron/capabilities.test.mjs": "3707949d732bd29ea0614e770e165043aba36d541b3a6e3231eddbb0c6dac562",
+    "server/agents-bridge-switch.test.ts": "0bb5113fbf51acd893aaccf0cdac97f2b6a816cd3a448d348acad30a8e836249",
+    "server/team-setup-requests.test.ts": "3c8cacd74a4d165248339ebe625ec1e514e970d5747f758b649776bdf29d0dd2",
+    "server/team-setup-requests.ts": "e4f13444d235e7093d9d7290899162d1057cada0d4f1219ab01727948177266a",
+    "shared/app-protocol.test.ts": "6582ab060e6f5d51f52524eb3cab36dd4cb90e1e677168e395daf4671bf8fb59",
+    "src/lib/social-posts-template.test.ts": "c96615c8dbdea7597294f4341fde65236740c42da7b56128cbf3ff06f40a4d9f",
+    "src/pair/PairPage.test.ts": "bf4b686805b2bf769aa14eb11f336474c378457a5250b4f0925b5b80478f3875",
+    "src/pair/PairPage.tsx": "4659e973475d315e3bef82d58fd8925b7661be8e70d4a6d9bffac6d153e16e5f"
+  },
+  "fullWindows": {
+    "run": 46556932791,
+    "sha": "f36d083d5c02105869ec51601a944e6ad8536d76",
+    "status": "failed",
+    "totalFiles": 2845,
+    "failedFiles": 306,
+    "passed": 38199,
+    "failed": 692,
+    "skipped": 1041,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-f36d083d5c.json"
+  },
+  "boundaries": {
+    "rootSync": true,
+    "fullWindowsRerunAfterThisBatch": false,
+    "installationExecuted": false,
+    "welinkDeferredByUser": true,
+    "noFocusedCountsSubtractedFromFullFailures": true,
+    "noPairingRestored": true,
+    "noPrimaryCliRestored": true,
+    "noSecurityChecksRelaxed": true,
+    "merged": false,
+    "released": false
+  },
+  "rootSync": {
+    "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\retired-entry-contract-root-sync.json",
+    "sha256": "a63deff3656c5a3e16390d08dab45eea60cffa009b9ef217e63a208936d1da4d",
+    "indexPreserved": true
+  }
+}

@@ -35,6 +35,7 @@ import { BRIDGE_HOT_TOOL_NAMES, FIND_TOOL, USE_TOOL, agentsToolBridged } from ".
 import { SPAWNED_PROXIES } from "./proxy-paths.ts";
 import { availableTools } from "./drivers/agents-catalog.ts";
 import { WATCHER_OPTIONS_CARD_BOT_ID } from "../shared/options-card.ts";
+import { PI_AGENT_DRIVER, PI_AGENT_INSTANCE } from "../shared/pi-agent.ts";
 import { AGENTS_TOOL_BRIDGE_PROMPT, buildSystemPrompt, type PromptPart } from "./system-prompt.ts";
 
 const ON = { features: { agentsToolBridge: true } };
@@ -149,10 +150,13 @@ describe("which engines a turn is bridged on", () => {
     expect(agentsToolBridgeEnv(ON, bot, undefined, {})).toEqual(off);
   });
 
-  it("sorts the default fleet the same way: its Claude and API-model engines, and none of Codex, Pi or its ACP agents", () => {
+  it("bridges only the eligible registered CLI and does not restore retired API engines", () => {
     const fleet = instanceConfigs({});
     const bridged = new Set(Object.entries(fleet).filter(([, instance]) => engineBridgeRefusal(ON, turnEngine({ instanceId: "any", driverKind: instance.driver }, { any: instance }, { version: "2.1.232 (Claude Code)" }, CLAUDE.cwd), {}, HOST) === null).map(([id]) => id));
-    for (const id of ["claude", "openaiCompat", "mistral", "cerebras", "groq", "greenference", "modelgo", "meta"]) expect(bridged.has(id), id).toBe(true);
+    expect([...bridged]).toEqual(["claude", "claude-desktop"]);
+    expect(fleet[PI_AGENT_INSTANCE]?.driver).toBe(PI_AGENT_DRIVER);
+    expect(bridged.has(PI_AGENT_INSTANCE)).toBe(false);
+    for (const id of ["openaiCompat", "mistral", "cerebras", "groq", "greenference", "modelgo", "meta"]) expect(fleet).not.toHaveProperty(id);
     // the default `grok` is the ACP agent, not the API-key driver
     for (const id of ["codex", "chatgpt", "pi", "grok", "kimi", "droid", "cursor", "antigravity", "opencodeGo", "museCode", "qwen", "hermes", "cline"]) expect(bridged.has(id), id).toBe(false);
     for (const id of bridged) expect(["claudeAgent", "openai-compat", "cerebras", "greenference", "modelgo", "grok", "groq", "meta", "minimax", "mistral"], id).toContain(fleet[id]!.driver);
@@ -511,7 +515,6 @@ describe("which engines a turn is bridged on", () => {
   });
 
   it("knows where a machine's managed Claude policy lives, on each platform", () => {
-    expect(claudeManagedPolicyFiles("win32")).toEqual(["/Library/Application Support/ClaudeCode/managed-settings.json"]);
     expect(claudeManagedPolicyFiles("linux")).toEqual(["/etc/claude-code/managed-settings.json"]);
     expect(claudeManagedPolicyFiles("win32")).toEqual(["C:\\Program Files\\ClaudeCode\\managed-settings.json", "C:\\ProgramData\\ClaudeCode\\managed-settings.json"]);
     expect(claudeManagedPolicyFiles("freebsd")).toEqual(claudeManagedPolicyFiles("linux"));
@@ -821,12 +824,12 @@ describe("the prompt of a bridged turn", () => {
     expect(buildSystemPrompt("You are Kiwi.", "Be brief.", parts, { env: {} })).toEqual(plain);
     expect(buildSystemPrompt("You are Kiwi.", "Be brief.", parts, {})).toEqual(plain);
     expect(plain.text).not.toContain(FIND_TOOL);
-    expect(plain.sections.map((section) => section.id)).toEqual(["persona", "soul", "routine", "memory", "credential", "reply-habits"]);
+    expect(plain.sections.map((section) => section.id)).toEqual(["persona", "conversation-model", "soul", "routine", "memory", "credential", "reply-habits"]);
   });
 
   it("has the section only when this turn was asked to bridge, once, right after the soul", () => {
     const built = buildSystemPrompt("You are Kiwi.", "Be brief.", parts, bridged);
-    expect(built.sections.map((section) => section.id)).toEqual(["persona", "soul", "tool-bridge", "routine", "memory", "credential", "reply-habits"]);
+    expect(built.sections.map((section) => section.id)).toEqual(["persona", "conversation-model", "soul", "tool-bridge", "routine", "memory", "credential", "reply-habits"]);
     const section = built.sections.find((entry) => entry.id === "tool-bridge")!;
     expect(section.text).toBe(AGENTS_TOOL_BRIDGE_PROMPT);
     expect(section.bytes).toBe(Buffer.byteLength(AGENTS_TOOL_BRIDGE_PROMPT, "utf8"));

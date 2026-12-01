@@ -54,3 +54,5 @@
 - [x] 修复 Pi 工具失败／拒绝后的自动重试；迁移团队交接和共用电脑的真实 SDK 验证，197 项定向通过，类型和 Lint 通过；完整 Windows 与安装继续。见 [专项记录](pi-handoff-contract-batch.md)。
 
 - [x] 移除普通 Bot 的遗留新增聊天按钮，迁移当前侧栏记录、已读与可访问性验证；152 项通过，隔离 Electron 中英文及窄窗通过，构建、类型与 Lint 通过；完整 Windows 与安装继续。见 [专项记录](sidebar-record-contract-batch.md)。
+
+- [x] 清理八个无入口的旧配对辅助函数，补齐团队卡片分组文案、当前协议及独立登录安全验证；301 项通过，保留两项既有 Windows 跳过，类型与 Lint 通过；完整 Windows 与安装继续。见 [专项记录](retired-entry-contract-batch.md)。
