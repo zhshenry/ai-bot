@@ -26,7 +26,7 @@ import {
   readSafeLogTail,
 } from "./diagnostics.mjs";
 import { migrateWorkspaceConfigFile, workspaceCredentialEnv } from "./workspace-credentials.mjs";
-import { loadDesktopVaultKey } from "./vault-key.mjs";
+import { loadDesktopVaultKey, windowsVaultEncryption } from "./vault-key.mjs";
 import { evictStartupCacheOnce } from "./startup-cache-eviction.mjs";
 import { activateExistingWindow, releaseSingleInstanceLock } from "./single-instance.mjs";
 import { bootFailureMessage, listeningSignal, pollServerIdentity, SERVER_BOOT_TIMEOUT_MS, SERVER_LISTENING_GRACE_MS } from "./server-boot-probe.mjs";
@@ -515,12 +515,14 @@ function syncDesktopMutationToken(proc) {
 
 async function startServerOn(port, dataDir = runningDataDir ?? startupEnvironmentDir(environmentsState, desktopDataDir())) {
   if (desktopShutdownStarted) return { proc: null, abort: true };
-  const vaultKey = await loadDesktopVaultKey({ dataDir, encryption: {
+  const electronEncryption = {
     available: async () => (await safeStorage.isAsyncEncryptionAvailable()) &&
       (process.platform !== "linux" || safeStorage.getSelectedStorageBackend() !== "basic_text"),
     encrypt: value => safeStorage.encryptStringAsync(value),
     decrypt: value => safeStorage.decryptStringAsync(value),
-  } });
+  };
+  const encryption = process.platform === "win32" ? windowsVaultEncryption(electronEncryption) : electronEncryption;
+  const vaultKey = await loadDesktopVaultKey({ dataDir, encryption });
   const { entry, compileCacheDir } = serverChildLaunch({
     resourcesPath: process.resourcesPath,
     userData: app.getPath("userData"),

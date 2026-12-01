@@ -8,6 +8,14 @@
 
 ## 最新全量结果
 
+候选 `199215239caf133cac0687a2c15d0d367f69c379` 的正常 Windows [run 46749985858](https://github.com/zhshenry/ai-bot/actions/runs/46749985858) 已收齐八个分片，共 2843 个文件。38897 通过、0 失败、1023 跳过。真实 NSIS 当前用户安装、首次启动和写入便利贴通过。首次强制结束后重启时，Electron 加密状态尚未落盘，保险库密钥解锁失败。完整安装验收待修复复跑。 [安装任务](https://github.com/zhshenry/ai-bot/actions/runs/46749985858/job/143017822762)。
+
+[分片与同提交的安装证据](evidence/closure-20261130/windows-vitest-199215239c.json)。WeLink 按用户要求后补。
+
+本机隔离 Electron 对照复现了旧格式在首次强制结束后无法重启，正常退出再启动能够解锁。Windows 新建保险库密钥改用当前用户的系统保护，保留既有密钥的读取。真实 Electron 进程在配置加密状态尚未落盘时被强制结束，第二进程恢复了同一个密钥。7 项密钥测试以及类型、Lint 已通过，新的同 SHA 真实安装待复跑。
+
+## 上一轮全量结果
+
 候选 `9c544536f8e705607d83d3e502fc4fcb521d6a5f` 的正常 Windows [run 46746386992](https://github.com/zhshenry/ai-bot/actions/runs/46746386992) 已收齐八个分片，共 2843 个文件。38868 通过、29 失败、1023 跳过，7 个失败文件。安装门禁因前置回归失败而跳过。
 
 [分片报告、摘要校验值与失败清单](evidence/closure-20261130/windows-vitest-9c544536f8.json) 绑定该候选 SHA。WeLink 按用户要求后补。

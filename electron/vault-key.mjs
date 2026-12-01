@@ -1,6 +1,43 @@
+import { execFile } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+
+const WINDOWS_KEY_TAG = Buffer.from("aibot-dpapi-v1\0");
+
+function windowsProtectedData(operation, bytes) {
+  const root = process.env.SystemRoot;
+  const system = root && /^[A-Za-z]:\\[^"<>|?*]*$/u.test(root) ? root : "C:\\Windows";
+  const powershell = path.win32.join(system, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+  const script = "$ErrorActionPreference='Stop';Add-Type -AssemblyName System.Security;"
+    + "$data=[Convert]::FromBase64String([Console]::In.ReadToEnd());"
+    + `[Console]::Write([Convert]::ToBase64String([Security.Cryptography.ProtectedData]::${operation}($data,$null,'CurrentUser')))`;
+  return new Promise((resolve, reject) => {
+    const child = execFile(powershell, ["-NoProfile", "-NonInteractive", "-Command", script], {
+      windowsHide: true, timeout: 15_000, maxBuffer: 8192,
+    }, (error, output) => {
+      const result = output.trim();
+      const decoded = Buffer.from(result, "base64");
+      if (error || !decoded.length || decoded.toString("base64") !== result) {
+        reject(new Error("The Windows credential store could not protect or unlock the Vault key."));
+        return;
+      }
+      resolve(decoded);
+    });
+    child.stdin.on("error", reject);
+    child.stdin.end(bytes.toString("base64"));
+  });
+}
+
+export function windowsVaultEncryption(electronEncryption) {
+  return {
+    available: electronEncryption.available,
+    encrypt: async (key) => Buffer.concat([WINDOWS_KEY_TAG, await windowsProtectedData("Protect", Buffer.from(key, "utf8"))]),
+    decrypt: async (bytes) => bytes.subarray(0, WINDOWS_KEY_TAG.length).equals(WINDOWS_KEY_TAG)
+      ? (await windowsProtectedData("Unprotect", bytes.subarray(WINDOWS_KEY_TAG.length))).toString("utf8")
+      : electronEncryption.decrypt(bytes),
+  };
+}
 
 const validKey = value => typeof value === "string" && /^[0-9a-f]{64}$/u.test(value);
 const decryptedText = value => typeof value === "string" ? value : value?.result;
@@ -29,7 +66,7 @@ export async function loadDesktopVaultKey({ dataDir, encryption }) {
     fs.mkdirSync(dataDir, { recursive: true });
     const temporary = `${protectedFile}.${randomUUID()}.tmp`;
     try {
-      fs.writeFileSync(temporary, await encryption.encrypt(key), { mode: 0o600, flag: "wx" });
+      fs.writeFileSync(temporary, await encryption.encrypt(key), { mode: 0o600, flag: "wx", flush: true });
       if (decryptedText(await encryption.decrypt(fs.readFileSync(temporary))) !== key) throw new Error("The protected Vault key could not be verified.");
       fs.renameSync(temporary, protectedFile);
     } finally { fs.rmSync(temporary, { force: true }); }

@@ -177,7 +177,7 @@
     "broken": []
   },
   "outstanding": [
-    "Repair the latest complete Windows Vitest failures (29 in 7 files on 9c544536f8); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
+    "The actual NSIS installer and initial note creation passed. On the forced same-version restart, the OS-backed Vault key failed to unlock. Reverify the same SHA's full Windows and installed acceptance after the repair.",
     "User-relayed GrokBot live readback confirms one enabled coordinator/routine and head 17d21dc; stale routine prompt and validated final-candidate delivery remain pending",
     "Company network and authenticated WeLink CLI",
     "New release version and scope approval; real cross-version update"
@@ -259,16 +259,32 @@
     ]
   },
   "normalWindows": {
-    "run": 46746386992,
-    "sha": "9c544536f8e705607d83d3e502fc4fcb521d6a5f",
-    "status": "failed",
+    "run": 46749985858,
+    "sha": "199215239caf133cac0687a2c15d0d367f69c379",
+    "status": "passed",
     "totalFiles": 2843,
-    "failedFiles": 7,
-    "passed": 38868,
-    "failed": 29,
+    "failedFiles": 0,
+    "passed": 38897,
+    "failed": 0,
     "skipped": 1023,
-    "installedGate": "skipped because Windows Vitest failed",
-    "report": "windows-vitest-9c544536f8.json"
+    "installedGate": "failed",
+    "report": "windows-vitest-199215239c.json",
+    "installedEvidence": {
+      "job": 143017822762,
+      "url": "https://github.com/zhshenry/ai-bot/actions/runs/46749985858/job/143017822762",
+      "version": "0.1.0",
+      "installerSha256": "4267f61e282bc427f70e2138b729ac46b999804cc352d3840949e0b2459c6b1c",
+      "checks": [
+        "real NSIS current-user install",
+        "installed shelf create/read"
+      ],
+      "untested": [
+        "UAC / SmartScreen",
+        "cross-version automatic update",
+        "Linux"
+      ],
+      "error": "Error: Timed out waiting for debug page"
+    }
   },
   "targetedAfterNormalRun": {
     "scope": "Latest full result per file; not a single full-repository run",
@@ -781,6 +797,18 @@
       "skipped": 1026,
       "installedGate": "skipped because Windows Vitest failed",
       "report": "windows-vitest-98da6e1457.json"
+    },
+    {
+      "run": 46746386992,
+      "sha": "9c544536f8e705607d83d3e502fc4fcb521d6a5f",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 7,
+      "passed": 38868,
+      "failed": 29,
+      "skipped": 1023,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-9c544536f8.json"
     }
   ],
   "modelPickerRepair": {

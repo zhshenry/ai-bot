@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, test } from "node:test";
-import { loadDesktopVaultKey } from "./vault-key.mjs";
+import { loadDesktopVaultKey, windowsVaultEncryption } from "./vault-key.mjs";
 
 const dirs = [];
 afterEach(() => { for (const dir of dirs.splice(0)) fs.rmSync(dir, { recursive: true, force: true }); });
@@ -68,5 +68,26 @@ test("a protected key that cannot be decrypted never falls back to a new key", a
   const f = fixture(); fs.writeFileSync(f.protectedFile, "fixture-corrupt-protected-key");
   await assert.rejects(loadDesktopVaultKey(f), /could not be unlocked/);
   assert.equal(fs.readFileSync(f.protectedFile, "utf8"), "fixture-corrupt-protected-key");
+  assert.equal(fs.existsSync(f.legacy), false);
+});
+
+test("Windows preserves existing Electron-encrypted keys", async () => {
+  const f = fixture(), key = await loadDesktopVaultKey(f);
+  const original = fs.readFileSync(f.protectedFile);
+  assert.equal(await loadDesktopVaultKey({ ...f, encryption: windowsVaultEncryption(f.encryption) }), key);
+  assert.deepEqual(fs.readFileSync(f.protectedFile), original);
+});
+
+test("a new Windows Vault key stays private and opens without the Electron profile cipher", { skip: process.platform !== "win32" }, async () => {
+  const f = fixture();
+  const encryption = () => windowsVaultEncryption({
+    available: async () => true,
+    encrypt: async () => { throw new Error("Unexpected Electron encryption"); },
+    decrypt: async () => { throw new Error("Unexpected Electron decryption"); },
+  });
+  const key = await loadDesktopVaultKey({ ...f, encryption: encryption() });
+  const wrapped = fs.readFileSync(f.protectedFile);
+  assert.equal(wrapped.includes(Buffer.from(key)), false);
+  assert.equal(await loadDesktopVaultKey({ ...f, encryption: encryption() }), key);
   assert.equal(fs.existsSync(f.legacy), false);
 });

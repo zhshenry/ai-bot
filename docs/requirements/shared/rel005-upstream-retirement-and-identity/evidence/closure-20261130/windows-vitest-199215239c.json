@@ -1,0 +1,111 @@
+{
+  "run": 46749985858,
+  "sha": "199215239caf133cac0687a2c15d0d367f69c379",
+  "status": "passed",
+  "totalFiles": 2843,
+  "failedFiles": 0,
+  "passed": 38897,
+  "failed": 0,
+  "skipped": 1023,
+  "installedGate": "failed",
+  "report": "windows-vitest-199215239c.json",
+  "installedEvidence": {
+    "job": 143017822762,
+    "url": "https://github.com/zhshenry/ai-bot/actions/runs/46749985858/job/143017822762",
+    "version": "0.1.0",
+    "installerSha256": "4267f61e282bc427f70e2138b729ac46b999804cc352d3840949e0b2459c6b1c",
+    "checks": [
+      "real NSIS current-user install",
+      "installed shelf create/read"
+    ],
+    "untested": [
+      "UAC / SmartScreen",
+      "cross-version automatic update",
+      "Linux"
+    ],
+    "error": "Error: Timed out waiting for debug page"
+  },
+  "complete": true,
+  "shards": [
+    {
+      "shard": 1,
+      "attempt": 1,
+      "artifact": 15543017316,
+      "digest": "sha256:67b184a129ac23a84b435eaf4200601e1632aa9f520f67eacfcaf63cd32010c1",
+      "passed": 4296,
+      "failed": 0,
+      "skipped": 196,
+      "files": 356
+    },
+    {
+      "shard": 2,
+      "attempt": 1,
+      "artifact": 15542424336,
+      "digest": "sha256:a1da6f8e70c0c24c3dfa0fc383630a97ee52adcb8ca5108ca97fa9760359daf2",
+      "passed": 5344,
+      "failed": 0,
+      "skipped": 108,
+      "files": 354
+    },
+    {
+      "shard": 3,
+      "attempt": 1,
+      "artifact": 15541644507,
+      "digest": "sha256:f8b6e08044867cdcbc48773e6cd0c28dd6888f89c977905920b99f2dab342be5",
+      "passed": 4416,
+      "failed": 0,
+      "skipped": 100,
+      "files": 356
+    },
+    {
+      "shard": 4,
+      "attempt": 1,
+      "artifact": 15542384268,
+      "digest": "sha256:4f53a84434836022b5d55683973259416ad6b6efaded5a6c8be3cc192cf40559",
+      "passed": 5783,
+      "failed": 0,
+      "skipped": 200,
+      "files": 355
+    },
+    {
+      "shard": 5,
+      "attempt": 1,
+      "artifact": 15542568642,
+      "digest": "sha256:e7442fc1c406084123a2c91a8f717dfa697dbb6fc4d55a0f1d51189430ebd860",
+      "passed": 4757,
+      "failed": 0,
+      "skipped": 129,
+      "files": 356
+    },
+    {
+      "shard": 6,
+      "attempt": 1,
+      "artifact": 15543202354,
+      "digest": "sha256:fb8ef295cd0ee671e9a6835e842ac79a38128e03bf94eb92bb08ef403c86ca44",
+      "passed": 4983,
+      "failed": 0,
+      "skipped": 103,
+      "files": 356
+    },
+    {
+      "shard": 7,
+      "attempt": 1,
+      "artifact": 15543830308,
+      "digest": "sha256:70c3ebd7ca80815db6ef0eae4caac77ea29868dc6d4a8698a25e2aa19e297fcf",
+      "passed": 4918,
+      "failed": 0,
+      "skipped": 97,
+      "files": 353
+    },
+    {
+      "shard": 8,
+      "attempt": 1,
+      "artifact": 15543575511,
+      "digest": "sha256:2ec5ed22dd5f31435d7921a2e442a6714e147c0f5336f81fc70ac040697c5f52",
+      "passed": 4400,
+      "failed": 0,
+      "skipped": 90,
+      "files": 357
+    }
+  ]
+}
