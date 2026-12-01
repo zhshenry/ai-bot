@@ -106,6 +106,8 @@ describe("AI Bot's one automatic retry of a teammate's failed thread", () => {
     ["a Stop the engine reported as an error", { detail: "session closed", facts: { stopReason: "cancelled" } }],
     ["an AI that declined", { detail: "The engine stopped without saying why (stop reason: refusal).", facts: { stopReason: "refusal" } }],
     ["a tool call the person denied", { detail: DENIED, facts: { stopReason: "tool_error" } }],
+    ["a Pi approval denial", { detail: CRASH, facts: { stopReason: "permission_denied" } }],
+    ["a Pi tool refusal", { detail: CRASH, facts: { stopReason: "tool_failed" } }],
     ["a signed-out AI", { detail: "Not logged in · Please run /login" }],
     ["a used-up trial credit", { detail: TRIAL_CREDIT_REFUSED.used_up, facts: { setup: true, trialCredit: "used_up" } }],
     ["a turn cap", { detail: "Stopped after 40 tool calls without a final answer" }],
@@ -265,11 +267,14 @@ describe("the person's line about an incident", () => {
     expect(f.chief.tasks.map((task) => task.title)).toEqual(["Team incidents"]);
   });
 
-  it("is in the language of the person whose work failed, while the Chief's report stays English", () => {
-    const f = fixture({ threadLanguage: (threadId) => (threadId === "ada-job" ? "de" : undefined) });
+  it.each([
+    ["zh", "Ada 遇到问题：在对话 #Invoices 中 的执行因没有任何活动而被停止"],
+    ["de", "Ada hit a problem: its run in its thread #Invoices stopped after showing no activity"],
+  ])("uses the person's %s language or fallback while the Chief's report stays English", (language, expected) => {
+    const f = fixture({ threadLanguage: (threadId) => (threadId === "ada-job" ? language : undefined) });
     f.notices.reportIncident({ kind: "stalled", bot: f.ada as never, threadId: "ada-job", detail: "" });
     const row = f.store.messagesFor("notices-1").find((line) => line.kind === "activity") as { tool: { name: string } } | undefined;
-    expect(row?.tool.name).toBe("Ada hatte ein Problem: Die Ausführung im Thread #Invoices wurde gestoppt, weil sie keine Aktivität mehr zeigte");
+    expect(row?.tool.name).toBe(expected);
     expect(f.turnsOf("chief")[0]!.text).toContain("Ada's run in its thread #Invoices stopped after showing no activity");
   });
 });

@@ -15,6 +15,11 @@ const context = new AsyncLocalStorage();
 const create = PiAgentDriver.create;
 PiAgentDriver.create = async input => {
   const instance = await create(input);
+  if (prompts) instance.adapter.onEvent(event => {
+    if (event.type === "item.completed" && event.itemType === "tool") appendFileSync(prompts + ".tools.jsonl", JSON.stringify({
+      ...event, instanceId: input.instanceId, driverKind: instance.driverKind,
+    }) + "\n");
+  });
   const send = instance.adapter.sendTurn;
   instance.adapter.sendTurn = turn => context.run({ turn, instanceId: input.instanceId, driverKind: instance.driverKind }, () => send(turn));
   return instance;

@@ -94,8 +94,17 @@ describe("in-process Pi Agent runtime", () => {
     const ask = await events.until((event) => event.type === "request.opened");
     expect(fx.execute).not.toHaveBeenCalled();
     await instance.adapter.respondToRequest("approval", (ask as Extract<RuntimeEvent, { type: "request.opened" }>).requestId!, { behavior: "deny" });
-    expect(await events.until((event) => event.type === "turn.completed")).toMatchObject({ ok: false, denials: ["fixture_sum"] });
+    expect(await events.until((event) => event.type === "turn.completed")).toMatchObject({ ok: false, stopReason: "permission_denied", denials: ["fixture_sum"] });
     expect(fx.execute).not.toHaveBeenCalled();events.stop();
+  });
+
+  it("retains a failed tool outcome after the model explains the refusal", async () => {
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "refused-call", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls") : stream({ content: "The tool refused; nothing ran" });
+    fx.execute.mockResolvedValue({ ok: false, text: "Tool was refused" });
+    const { completed, events } = await run(fixture(), { ephemeral: true });
+    expect(completed).toMatchObject({ ok: false, stopReason: "tool_failed" });
+    expect(events).toContainEqual(expect.objectContaining({ type: "item.completed", itemId: "refused-call", ok: false, output: "Tool was refused" }));
+    expect(fx.close).toHaveBeenCalledOnce();
   });
 
   it("restores the same bot's transcript after the runtime is recreated", async () => {

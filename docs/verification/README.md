@@ -68,6 +68,13 @@ stand-ins separately; their launch records do not represent Pi turns. The
 printed URL, PID and persistent log belong to that exact child. The user's
 running app and personal data stay outside the fixture.
 
+Scripted Pi evidence in `room-plan.json.evidence.jsonl` records the actual SDK
+prompt and tool result. Tool entries contain `message` and the matching runtime
+`event`, bound by thread, instance and tool-call ID; read `event.ok` and
+`event.output`. Do not construct a CLI launch record or an MCP response envelope
+for an in-process Pi turn. Required context, unexpected extra turns and tool
+failures must fail the fixture unless the plan explicitly expects that failure.
+
 Use the current launcher and its explicit test options to script replies,
 gates and tool calls. A historical fake CLI setting does not switch the
 primary chat runtime. For Live calls, `AI_BOT_OPENAI_LIVE_URL` is forwarded only

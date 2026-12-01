@@ -116,6 +116,15 @@ beforeAll(async () => {
       return res.end(JSON.stringify(boatRow ? { sandbox: boatRow } : { error: "missing" }));
     }
     if (path.endsWith("/desktop")) return res.end(JSON.stringify({ desktopUrl: "https://desktop.fixture.invalid/" }));
+    if (path.endsWith("/commands") && req.method === "POST") {
+      const capture = typeof body.command === "string" && body.command.endsWith('test -s "$f" && echo captured');
+      if (!boatRow || (!capture && body.command !== "true")) { res.statusCode = 400; return res.end(JSON.stringify({ error: "Unsupported fixture command" })); }
+      return res.end(JSON.stringify({ exitCode: 0, stdout: capture ? "captured\n" : "", stderr: "" }));
+    }
+    if (path.endsWith("/artifacts") && boatRow) {
+      res.setHeader("content-type", "image/jpeg");
+      return res.end(readFileSync(new URL("./testing/fixtures/banner-metadata.jpg", import.meta.url)));
+    }
     if (path.endsWith("/resume") && boatRow) { boatRow.state = "idle"; return res.end("{}"); }
     // Boat's own agent: no turn may ever be handed to it.
     if (path.endsWith("/prompt") && req.method === "POST") {

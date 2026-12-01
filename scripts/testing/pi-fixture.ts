@@ -2,16 +2,28 @@ import { appendFileSync, existsSync, writeFileSync } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
-import { selectPiPlan, type PiPlan } from "./pi-fixture-plan.ts";
+import { recordPiToolResult, selectPiPlan, withPiCaptured, type PiPlan, type PiStep } from "./pi-fixture-plan.ts";
 
 type Message = { role: string; content?: unknown; tool_call_id?: string };
 type Tool = { function: { name: string } };
 type CompletionRequest = { messages: Message[]; tools?: Tool[]; model: string };
 type Bot = { id: string; name: string; cwd?: string; tasks?: Array<{ busy?: boolean; cwd?: string | null }> };
-type Turn = { bot: Bot; index: number; step: number; plan: PiPlan; delegate: boolean };
+type Turn = { bot: Bot; index: number; step: number; plan: PiPlan; delegate: boolean; issued?: PiStep; captured: Record<string, string> };
 
 const text = (content: unknown): string => typeof content === "string" ? content : Array.isArray(content)
   ? content.map(part => typeof part?.text === "string" ? part.text : "").join("\n") : "";
+
+export function completionToolMessage(messages: Message[]): Message | undefined {
+  let index = messages.length - 1;
+  const last = messages[index];
+  // Pi AI 1.6.0 sends tool images in a following user message, sometimes after an assistant acknowledgement.
+  if (last?.role === "user" && Array.isArray(last.content) && last.content[0]?.text === "Attached image(s) from tool result:"
+    && last.content.some(part => part?.type === "image_url")) {
+    index--;
+    if (messages[index]?.role === "assistant" && messages[index]?.content === "I have processed the tool results.") index--;
+  }
+  return messages[index]?.role === "tool" ? messages[index] : undefined;
+}
 
 export async function startPiFixture(options: { dataDir: string; harnessOrigin: string; ownerToken?: string; scripted: boolean;
   models?: string[]; defaultPlan?: PiPlan; generateText?: (prompt: string, request: CompletionRequest) => string }) {
@@ -38,8 +50,9 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
         res.writeHead(200, { "content-type": "text/event-stream" });
         res.end([frame({ role: "assistant", ...delta }, null), frame({}, reason)].map(frame => `data: ${JSON.stringify(frame)}\n\n`).join("") + "data: [DONE]\n\n");
       };
-      const last = body.messages.at(-1);
+      const last = completionToolMessage(body.messages);
       let turn = last?.role === "tool" && last.tool_call_id ? pending.get(last.tool_call_id) : undefined;
+      if (turn?.issued && last) recordPiToolResult(options.dataDir, turn.bot.id, turn.index, turn.issued, last, turn.captured);
       if (!turn) {
         const system = body.messages.filter(message => message.role === "system" || message.role === "developer").map(message => text(message.content)).join("\n");
         const name = /^You are (.+?), (?:a personal bot in AI Bot\.|a bot in the room )/m.exec(system)?.[1];
@@ -55,19 +68,22 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
         if (!bot) throw new Error("Pi fixture could not identify its bot: " + name);
         const index = turns.get(bot.id) ?? 0;
         turns.set(bot.id, index + 1);
-        turn = { bot, index, step: 0, plan: selectPiPlan(options.dataDir, bot.id, system, index, options.defaultPlan), delegate: !options.scripted };
+        turn = { bot, index, step: 0, plan: selectPiPlan(options.dataDir, bot.id, system, index, options.defaultPlan, text(body.messages.findLast(message => message.role === "user")?.content)), delegate: !options.scripted, captured: {} };
       }
       if (closed) return;
-      const actions = turn.delegate ? [{ tool: "run_cli", arguments: { application: "claude", task: "Say hello and report completion." } }] : turn.plan.steps ?? [];
+      const actions: PiStep[] = turn.delegate ? [{ tool: "run_cli", arguments: { application: "claude", task: "Say hello and report completion." } }] : turn.plan.steps ?? [];
       const action = actions[turn.step++];
       let delta: Record<string, unknown>, reason: string;
       if (action) {
         const requested = action.tool ?? "coordinate_bots";
-        const tool = body.tools?.find(tool => tool.function.name === requested || tool.function.name.endsWith("_" + requested));
+        const tool = body.tools?.find(tool => action.server
+          ? tool.function.name === `${action.server}_${requested}`
+          : tool.function.name === requested || tool.function.name.endsWith("_" + requested));
         if (!tool) throw new Error("Pi fixture tool unavailable: " + requested + "; offered " + body.tools?.map(tool => tool.function.name).join(","));
         const id = `fixture_${turn.bot.id}_${turn.index}_${turn.step}`;
         pending.set(id, turn);
-        delta = { tool_calls: [{ index: 0, id, type: "function", function: { name: tool.function.name, arguments: JSON.stringify(action.arguments) } }] };
+        turn.issued = { ...action, arguments: withPiCaptured(action.arguments, turn.captured) };
+        delta = { tool_calls: [{ index: 0, id, type: "function", function: { name: tool.function.name, arguments: JSON.stringify(turn.issued.arguments) } }] };
         reason = "tool_calls";
       } else {
         for (const [name, content] of Object.entries(turn.plan.writeFiles ?? {})) {
@@ -83,7 +99,7 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
           res.end(JSON.stringify({ error: { message: turn.plan.error } }));
           return;
         }
-        delta = { content: turn.plan.reply ?? "Fixture task completed." };
+        delta = { content: withPiCaptured(turn.plan.reply ?? "Fixture task completed.", turn.captured) };
         reason = "stop";
       }
       complete(delta, reason);
