@@ -26,7 +26,8 @@ describe("rich table rendering", () => {
     const short = table(8);
     expect(short).not.toContain('aria-label="Search all rows…"');
     expect(short).not.toContain("8 of 8 rows");
-    expect(short).toContain('aria-label="Copy results as CSV"');
+    expect(short).toContain('aria-label="Copy table"');
+    expect(short).toContain('aria-label="Download results as CSV"');
     const long = table(9);
     expect(long).toContain('aria-label="Search all rows…"');
     expect(long).toContain("9 of 9 rows");

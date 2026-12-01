@@ -114,8 +114,8 @@ describe("webhook_payload_filter in the trigger tool", () => {
     const { calls, context: ctx } = context();
     expect((await callTool("trigger", { action: "create", when: "schedule", name: "A", instructions: "B", schedule: { type: "daily", time: "09:00" }, webhook_payload_filter: { a: "b" } }, ctx)).text)
       .toBe("webhook_payload_filter applies only to when=webhook.");
-    expect((await callTool("trigger", { action: "create", when: "app_event", name: "A", instructions: "B", app: "gmail", event: "X", webhook_payload_filter: { a: "b" } }, ctx)).text)
-      .toContain("takes no webhook_payload_filter");
+    expect(await callTool("trigger", { action: "create", when: "app_event", name: "A", instructions: "B", app: "gmail", event: "X", webhook_payload_filter: { a: "b" } }, ctx))
+      .toMatchObject({ isError: true, text: "Connected-app events have been removed. Use a schedule or webhook." });
     expect((await callTool("trigger", { action: "create", when: "webhook", name: "A", instructions: "B", webhook_payload_filter: ["a"] }, ctx)).text)
       .toContain("webhook_payload_filter must be an object");
     expect((await callTool("trigger", { action: "create", when: "webhook", name: "A", instructions: "B", webhook_payload_filter: { a: { b: 1 } } }, ctx)).text)

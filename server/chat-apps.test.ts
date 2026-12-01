@@ -843,20 +843,25 @@ describe("a live folder page", () => {
     await show({ path: "dash", live: true });
     live.mockReturnValue([{ threadId: THREAD, messageId: "m1" }]);
     await apps.refreshLive();
-    writeFileSync(join(dash, "data.csv"), "day,sales\n1,15\n");
+    writeFileSync(join(dash, "data.csv"), "day,sales\n1,15\n2,30\n");
     const read = vi.mocked(readPageBundle), actual = read.getMockImplementation()!;
     let release: (() => void) | undefined;
     read.mockImplementationOnce(async (...args) => { await new Promise<void>((done) => { release = done; }); return actual(...args); });
     const running = apps.refreshLive();
     let settled = false;
     const settling = apps.settleLive().then(() => { settled = true; });
-    await vi.waitFor(() => expect(release).toBeDefined());
-    busy = true;
-    await Promise.resolve();
-    expect(settled).toBe(false);
-    release!();
-    expect(await running).toBe(0);
-    await settling;
+    try {
+      await vi.waitFor(() => expect(release).toBeDefined());
+      busy = true;
+      await Promise.resolve();
+      expect(settled).toBe(false);
+      release!();
+      expect(await running).toBe(0);
+      await settling;
+    } finally {
+      release?.();
+      read.mockReset().mockImplementation(actual);
+    }
     expect(settled).toBe(true);
     expect(row("m1").app).toMatchObject({ rev: 0 });
     busy = false;

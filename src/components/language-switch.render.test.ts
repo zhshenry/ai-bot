@@ -8,8 +8,6 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Action, BotAnnouncement, InstanceInfo } from "@/state/store";
 
-const mode = vi.hoisted(() => ({ advanced: true }));
-
 vi.mock("./DesktopCapabilities", async (importOriginal) => ({
   ...await importOriginal<typeof import("./DesktopCapabilities")>(),
   useDesktopCapabilities: () => ({ capabilities: { dictation: { available: false }, host: { packaged: true, platform: "other" }, localComputer: { available: false } }, ready: true }),
@@ -93,6 +91,7 @@ beforeAll(async () => {
   vi.stubGlobal("fetch", (input: string) => {
     const path = String(input).replace(/\?.*$/, "");
     if (path === "/api/bots") return json({ bots: Array.from({ length: 12 }, (_, i) => ({ ...announced(i), messages: [] })), groups: [] });
+    if (/^\/api\/bots\/[^/]+\/memory\/file$/.test(path)) return json({ path: "MEMORY.md", text: "", hash: "fixture", exists: true });
     if (path in answers) return json(answers[path]);
     return /^\/api\/bots\/[^/]+\/overview$/.test(path) ? missing() : json({});
   });
@@ -149,11 +148,11 @@ describe("a language switch", () => {
   });
 
   it("draws a bot's settings again in the new language", async () => {
-    mode.advanced = true;
-    await open("bot-settings", { type: "toggleSettings", open: true, section: "overview" });
-    expect(text()).toContain("Overview");
+    await open("bot-settings", { type: "select", id: "b0" });
+    flushSync(() => document.querySelector<HTMLButtonElement>("[data-panel-gear]")!.click());
+    expect(text()).toContain("Instructions");
     await speak("zh");
-    expect(text()).toContain(t("botSettings.sections.overview"));
+    expect(text()).toContain(t("botSettings.simple.instructions"));
     flushSync(() => dispatch({ type: "toggleSettings", open: false }));
   });
 

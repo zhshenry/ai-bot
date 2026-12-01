@@ -183,28 +183,20 @@ describe("chat transcript rows", () => {
     expect(await regenerate()).toEqual(["m5"]);
   });
 
-  it("follows this device's voice choice at the next store event", async () => {
-    const bridge = window.ogb;
-    window.ogb = { ...bridge, platform: "win32", remoteClient: { active: true } } as typeof window.ogb;
-    const kept = new Map<string, string>();
-    vi.stubGlobal("localStorage", { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => kept.set(key, value) });
-    vi.stubGlobal("speechSynthesis", { getVoices: () => [] });
-    vi.stubGlobal("SpeechSynthesisUtterance", class {});
+  it("updates read-aloud actions when the configured voice changes", async () => {
     const speak = async () => (await menusWith(t("chat.speak.read"))).map((item) => `${item.title}${item.disabled ? " (off)" : ""}`);
-    const switchTo = async (_provider: "host" | "system") => {
-      await rowRendersAfter((current) => reducer(current, { type: "toggleSettings", open: true }));
-      await rowRendersAfter((current) => reducer(current, { type: "toggleSettings", open: false }));
-    };
+    const config = state.config;
+    const switchTo = (tts: NonNullable<AppState["config"]>["tts"]) => rowRendersAfter(current => ({ ...current, config: { ...config, tts } as AppState["config"] }));
     try {
       const barButtons = () => document.querySelectorAll(`[data-testid="message-actions"] > button[aria-label="${t("chat.speak.read")}"]`).length;
-      await switchTo("system");
+      await switchTo({ configured: true, ready: true, provider: "openai", voice: "fixture-voice" });
       expect(await speak()).toEqual([]);
       expect(barButtons()).toBe(2);
-      await switchTo("host");
+      await switchTo(undefined);
       expect(await speak()).toEqual([]);
       expect(barButtons()).toBe(0);
     } finally {
-      window.ogb = bridge;
+      await rowRendersAfter(current => ({ ...current, config }));
     }
   });
 });

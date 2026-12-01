@@ -6,6 +6,7 @@ import type { Bot, InstanceInfo } from "@/state/store";
 import { setLocale } from "@/lib/i18n";
 
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai";
+const GEMINI_MODELS = ["gemini-2.5-flash"];
 const fixture = vi.hoisted(() => ({ state: { instances: [] as InstanceInfo[], bots: [] as Bot[], config: {} as Record<string, unknown> }, posts: [] as Array<{ path: string; body: unknown }>, hidden: [] as unknown[] }));
 vi.mock("@/state/store", async (original) => ({
   ...await original<typeof import("@/state/store")>(),
@@ -19,7 +20,11 @@ vi.mock("@/state/store", async (original) => ({
     if (init?.method !== "POST") return {};
     const body = JSON.parse(init.body ?? "{}") as { displayName: string; url: string };
     fixture.posts.push({ path, body });
-    return { instances: [...fixture.state.instances, gemini(body.url)] };
+    if (path === "/api/instances/pi-agent/models") return { models: GEMINI_MODELS };
+    return { instances: [...fixture.state.instances, {
+      ...gemini(body.url), instanceId: "pi-gemini-fixture", driverKind: "pi-agent", url: undefined,
+      modelConnection: { url: body.url, protocol: "openai-completions", models: GEMINI_MODELS, hasKey: true },
+    }] };
   },
 }));
 import { AiSignInSettings, EnginesSettings } from "./EnginesSettings";
@@ -55,7 +60,7 @@ const type = async (input: HTMLInputElement, value: string) => {
 };
 
 describe("Settings → AI → Model connections: Google AI Studio (#6352)", () => {
-  it("offers Google AI Studio and adds its key as a Gemini server", async () => {
+  it("discovers models before saving a Pi connection for Google AI Studio", async () => {
     await render();
     expect(studio()?.textContent).toContain("Google AI Studio");
     await click(studio()!.querySelector("button"));
@@ -65,11 +70,15 @@ describe("Settings → AI → Model connections: Google AI Studio (#6352)", () =
     expect(add.disabled).toBe(true);
     await type(fold.querySelector("input[type=password]")!, "  AIza-test-key  ");
     await click(add);
-    expect(fixture.posts).toEqual([{ path: "/api/instances/openai-compat", body: { displayName: "Google Gemini", url: GEMINI_URL, key: "AIza-test-key" } }]);
+    const connection = { displayName: "Google Gemini", url: GEMINI_URL, key: "AIza-test-key", protocol: "openai-completions" };
+    expect(fixture.posts).toEqual([
+      { path: "/api/instances/pi-agent/models", body: connection },
+      { path: "/api/instances/pi-agent", body: { ...connection, models: GEMINI_MODELS } },
+    ]);
 
     await render();
     expect(studio()).toBeNull();
-    expect(container.querySelector("[data-simple-engine=\"openai-compat-gemini\"]")?.textContent).toContain("Google Gemini");
+    expect(fixture.state.instances).toEqual([expect.objectContaining({ displayName: "Google Gemini", driverKind: "pi-agent", modelConnection: expect.objectContaining({ models: GEMINI_MODELS }) })]);
   });
 
   it("lists Google AI Studio in the main provider list, outside the closed More providers fold", async () => {

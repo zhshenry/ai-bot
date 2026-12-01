@@ -63,6 +63,7 @@ beforeAll(async () => {
     const path = String(input).replace(/\?.*$/, "");
     if (path.endsWith("/read") && init?.method === "POST") reads.push(path);
     if (path === "/api/bots") return json({ bots: [profile], groups: [] });
+    if (path === "/api/instances") return json({ instances: [] });
     if (path === "/api/routines") return json({ routines: [], runs: [] });
     if (path === "/api/webhooks") return json({ webhooks: [], attempts: [] });
     return json({});
@@ -101,9 +102,12 @@ it("reads it again once a newer message arrives", async () => {
   expect(reads).toEqual(["/api/bots/B/read"]);
 });
 
-it("stops holding it once the person opens a blank new chat", async () => {
+it("marks the same main chat read when it is explicitly opened again", async () => {
   await act({ type: "newTask", botId: "B" });
-  expect(seen.newChat?.botId).toBe("B");
+  expect(seen.newChat).toBeUndefined();
+  expect(seen.bots[0]?.threadId).toBe("main");
+  expect(reads).toEqual(["/api/bots/B/read"]);
+  reads = [];
   await announceUnread();
   expect(reads).toEqual(["/api/bots/B/read"]);
 });

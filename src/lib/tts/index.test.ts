@@ -630,38 +630,16 @@ describe("stream identification", () => {
   });
 });
 
-describe("local system voice stream", () => {
-  const makeSynth = () => ({
-    speak: vi.fn(),
-    cancel: vi.fn(),
-    getVoices: (): SpeechSynthesisVoice[] => [],
-  });
-  let synth = makeSynth();
-  let spoken: FakeUtterance[] = [];
-
-  class FakeUtterance {
-    text: string;
-    voice: SpeechSynthesisVoice | null = null;
-    onstart: (() => void) | null = null;
-    onend: (() => void) | null = null;
-    onerror: ((event: { error: string }) => void) | null = null;
-
-    constructor(text: string) {
-      this.text = text;
-      spoken.push(this);
-    }
-  }
-
+describe("server voice stream ownership", () => {
+  const clip = () => new Response(new Blob(["mp3"]), { status: 200 });
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
-    synth = makeSynth();
-    spoken = [];
-    vi.stubGlobal("window", {
-      ogb: { remoteClient: { active: true }, platform: "win32" },
-      speechSynthesis: synth,
-      SpeechSynthesisUtterance: FakeUtterance,
-    });
+    FakeAudio.latest = null;
+    vi.stubGlobal("Audio", FakeAudio);
+    vi.stubGlobal("fetch", vi.fn(async () => clip()));
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:fixture-voice-stream");
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
   });
 
   it("resets the preparing state when nothing was ever pushed", async () => {
@@ -677,20 +655,28 @@ describe("local system voice stream", () => {
   });
 
   it("does not speak a block queued before a newer stream took over", async () => {
+    const oldAudio = deferredResponse();
+    let staleSignal: AbortSignal | null | undefined;
+    vi.mocked(fetch).mockImplementation((_url, options) => {
+      if (JSON.parse(String(options?.body)).text !== "Stale words.") return Promise.resolve(clip());
+      staleSignal = options?.signal;
+      return oldAudio.promise;
+    });
     const speaker = new Speaker();
     const first = speaker.begin({ botId: "bot" });
     first.push("Stale words.");
     const second = speaker.begin({ botId: "bot" });
     second.identify("m2");
 
+    expect(staleSignal?.aborted).toBe(true);
+    oldAudio.resolve(clip());
     await first.end();
-    expect(synth.speak).not.toHaveBeenCalled();
+    expect(FakeAudio.latest).toBeNull();
 
     second.push("Fresh words.");
-    await vi.waitFor(() => expect(spoken.map((utterance) => utterance.text)).toEqual(["Fresh words."]));
-    spoken[0]!.onstart?.();
+    await vi.waitFor(() => expect(FakeAudio.latest?.play).toHaveBeenCalledOnce());
     expect(speaker.state).toEqual({ status: "speaking", botId: "bot", messageId: "m2", caption: "Fresh words." });
-    spoken[0]!.onend?.();
+    FakeAudio.latest!.onended?.();
     await second.end();
     expect(speaker.state).toEqual({ status: "idle" });
   });
@@ -704,19 +690,21 @@ describe("local system voice stream", () => {
     expect(speaker.state).toEqual({ status: "idle", error: "splitter down" });
   });
 
-  it("cancel silences only a stream that is still current", () => {
+  it("cancel silences only a stream that is still current", async () => {
     const speaker = new Speaker();
     const first = speaker.begin({ botId: "bot" });
     const second = speaker.begin({ botId: "bot" });
-    const cancelsBefore = synth.cancel.mock.calls.length;
+    second.push("Current words.");
+    await vi.waitFor(() => expect(FakeAudio.latest?.play).toHaveBeenCalledOnce());
+    const current = FakeAudio.latest!;
 
     first.cancel();
-    expect(speaker.state).toEqual({ status: "preparing", botId: "bot" });
-    expect(synth.cancel.mock.calls.length).toBe(cancelsBefore);
+    expect(speaker.state).toMatchObject({ status: "speaking", botId: "bot" });
+    expect(current.pause).not.toHaveBeenCalled();
 
     second.cancel();
     expect(speaker.state).toEqual({ status: "idle" });
-    expect(synth.cancel.mock.calls.length).toBe(cancelsBefore + 1);
+    expect(current.pause).toHaveBeenCalledOnce();
   });
 });
 

@@ -125,10 +125,10 @@ describe("an ACP engine", () => {
     expect(acpSessionMcpServers(servers, "stdio", http)).toBe(servers);
     const sent = acpSessionMcpServers(servers, "advertised", http);
     expect(sent.map((server) => "type" in server ? `${server.name}:${server.url}` : server.name)).toEqual([
-      ...["agents", "browser", "computer", "data", "email", "device"].map((name) => `${name}:${HARNESS}/api/internal/mcp-http/${name}`),
-      "phone", "ogb", "notes"]);
-    expect(sent.slice(6)).toEqual(servers.slice(6));
-    for (const kind of ["computer", "data", "email", "device"]) {
+      ...["agents", "browser", "computer", "data", "email"].map((name) => `${name}:${HARNESS}/api/internal/mcp-http/${name}`),
+      "device", "phone", "ogb", "notes"]);
+    expect(sent.slice(5)).toEqual(servers.slice(5));
+    for (const kind of ["computer", "data", "email"]) {
       expect((sent.find((server) => server.name === kind) as Extract<AcpMcpServer, { type: "http" }>).headers).toEqual([{ name: "authorization", value: `Bearer ${kind}-capability` }]);
     }
     const own = sent[1] as Extract<AcpMcpServer, { type: "http" }>;

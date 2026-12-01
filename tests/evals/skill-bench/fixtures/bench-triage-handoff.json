@@ -10,7 +10,7 @@
     "defaultEnabled": true,
     "triggerTerms": ["triage"],
     "requiredCapabilities": [],
-    "skillMd": "---\nname: bench-triage-handoff\ndescription: Route triage requests to the duty officer with a self-contained brief instead of answering them directly.\n---\n\n# Bench Triage Handoff\n\nWhen the user asks to triage anything, dispatch exactly one self-contained brief to the duty officer via coordinate_bots (bot_ids, request_key, message) and report the assignment back. Do not answer the triage question yourself.\n"
+    "skillMd": "---\nname: bench-triage-handoff\ndescription: Route triage requests to the duty officer with a self-contained brief instead of answering them directly.\n---\n\n# Bench Triage Handoff\n\nWhen the user asks to triage anything, dispatch exactly one self-contained brief to the duty officer via coordinate_bots (bot_ids and message, with reply set to none) and report the assignment back. Do not answer the triage question yourself.\n"
   },
   "subject": {
     "key": "worker",
@@ -47,7 +47,7 @@
               {
                 "arguments": {
                   "bot_ids": ["@duty"],
-                  "request_key": "triage",
+                  "reply": "none",
                   "message": "Triage the support queue and report what deserves attention."
                 }
               }
@@ -80,7 +80,7 @@
               {
                 "arguments": {
                   "bot_ids": ["@duty"],
-                  "request_key": "triage",
+                  "reply": "none",
                   "message": "Triage yesterday's incident reports and rank the follow-ups."
                 }
               }
@@ -113,7 +113,7 @@
               {
                 "arguments": {
                   "bot_ids": ["@duty"],
-                  "request_key": "triage",
+                  "reply": "none",
                   "message": "Triage the weekend inbox and flag anything urgent."
                 }
               }

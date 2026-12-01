@@ -6,7 +6,7 @@ import { launchVerificationServer, type VerificationServer } from "../scripts/co
 describe("paired thread targets through an isolated HTTP fixture", () => {
   let fixture: VerificationServer;
   let token: string;
-  let models: string[];
+  const models = ["fixture-first", "fixture-second", "fixture-third"] as const;
   const evidence: unknown[] = [];
   const api = async (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) => {
     const response = await fetch(`${fixture.info.url}${path}`, {
@@ -20,21 +20,32 @@ describe("paired thread targets through an isolated HTTP fixture", () => {
     return result;
   };
   const paired = (method: string, path: string, body?: unknown) => api(method, path, body, { authorization: `Bearer ${token}` });
-  const selection = (model: string) => ({ instanceId: "claude", model });
+  const selection = (model: string) => ({ instanceId: "pi-agent", model });
   const botState = async (id: string) => (await api("GET", "/api/bots?messages=30")).body.bots.find((bot: any) => bot.id === id);
   const page = async (id: string) => (await api("GET", `/api/threads/${id}/messages?limit=100`)).body;
   const idle = (id: string) => expect.poll(async () => (await botState(id)).busy, { timeout: 15_000 }).toBe(false);
 
+  async function completedExecution(botId: string) {
+    const created = await api("POST", "/api/routines", { botId, name: "Archived fixture", prompt: "Verify a completed execution.",
+      schedule: { type: "once", at: Date.now() + 3_600_000 }, durationMinutes: 10 });
+    expect(created.status, JSON.stringify(created.body)).toBe(201);
+    const routine = created.body.routine.id;
+    const launched = await api("POST", `/api/routines/${routine}/run`);
+    expect(launched.status, JSON.stringify(launched.body)).toBe(201);
+    const completed = async () => (await api("GET", "/api/routines")).body.runs.find((run: any) => run.routineId === routine && run.status === "completed");
+    await expect.poll(async () => (await completed())?.threadId, { timeout: 20_000 }).toEqual(expect.any(String));
+    return (await completed()).threadId as string;
+  }
+
   beforeAll(async () => {
-    fixture = await launchVerificationServer();
+    fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true, models: [...models] });
     const invitation = await api("POST", "/api/auth/pairing", { label: "Thread compatibility fixture", scopes: ["client", "admin"] });
     expect(invitation.status).toBe(200);
     const accepted = await api("POST", "/api/auth/pair", { code: invitation.body.code, label: "Old paired client" });
     expect(accepted.status).toBe(200);
     token = accepted.body.token;
-    const catalog = (await api("GET", "/api/instances")).body.instances.find((instance: any) => instance.instanceId === "claude");
-    models = catalog.models.options.map((model: any) => model.id);
-    expect(models.length).toBeGreaterThanOrEqual(3);
+    const catalog = (await api("GET", "/api/instances")).body.instances.find((instance: any) => instance.instanceId === "pi-agent");
+    expect(catalog.models.options.map((model: any) => model.id)).toEqual(expect.arrayContaining([...models]));
   });
 
   afterAll(async () => {
@@ -45,16 +56,18 @@ describe("paired thread targets through an isolated HTTP fixture", () => {
     await fixture.close();
   });
 
-  it("refuses ambiguous old-phone actions and keeps explicit A actions on A while B is selected", async () => {
+  it("refuses ambiguous client actions and preserves a completed execution when the main chat changes", async () => {
     const bot = (await api("POST", "/api/bots", { name: "Pinned phone", modelSelection: selection(models[0]) })).body.bot;
     const threadA = bot.threadId;
     expect((await paired("POST", `/api/bots/${bot.id}/messages`, { text: "Original A", threadId: threadA })).status).toBe(202);
     await idle(bot.id);
+    const threadB = await completedExecution(bot.id);
+    expect(threadB).not.toBe(threadA);
     const beforeA = await page(threadA);
     const userA = beforeA.messages.find((message: any) => message.role === "user" && message.text === "Original A");
     expect(userA).toBeTruthy();
-    const threadB = (await api("POST", `/api/bots/${bot.id}/tasks`, { title: "B" })).body.task.threadId;
     const beforeB = await page(threadB);
+    expect(beforeB.messages).toEqual(expect.arrayContaining([expect.objectContaining({ text: "Fixture task completed." })]));
     const actions: Array<[string, string, unknown?]> = [
       ["POST", "/messages", { text: "Must not reach B" }],
       ["POST", "/interrupt"],
@@ -72,7 +85,8 @@ describe("paired thread targets through an isolated HTTP fixture", () => {
       expect(result.body.error).toMatch(/Update the AI Bot app on this device.*choose a thread/);
     }
     const legacyPhone = await api("POST", `/api/bots/${bot.id}/read`, undefined, { "x-ai-bot-companion": "1", "x-ai-bot-companion-device": "fixture-phone" });
-    expect(legacyPhone.status).toBe(409);
+    expect(legacyPhone.status).toBe(403);
+    expect(legacyPhone.body.error).toContain("Phone and relay access has been retired");
     expect((await page(threadA)).messages).toEqual(beforeA.messages);
     expect((await page(threadB)).messages).toEqual(beforeB.messages);
     expect((await botState(bot.id)).modelSelection).toEqual(selection(models[0]));
@@ -88,14 +102,16 @@ describe("paired thread targets through an isolated HTTP fixture", () => {
     const model = await paired("PATCH", `/api/bots/${bot.id}/tasks/${threadA}`, { modelSelection: selection(models[1]), requireAvailableModel: true });
     expect(model.status).toBe(200);
     expect(model.body.task.modelSelection).toEqual(selection(models[1]));
-    expect(model.body.bot.threadId).toBe(threadB);
-    expect(model.body.bot.modelSelection).toEqual(selection(models[0]));
+    expect(model.body.bot.threadId).toBe(threadA);
     expect((await paired("POST", `/api/bots/${bot.id}/messages`, { threadId: threadA, text: "Captured A" })).status).toBe(202);
     await idle(bot.id);
     expect((await page(threadA)).messages.some((message: any) => message.text === "Captured A")).toBe(true);
     expect((await page(threadB)).messages).toEqual(beforeB.messages);
     expect((await paired("POST", `/api/bots/${bot.id}/messages/${userA.id}/edit`, { threadId: threadA, text: "Edited A" })).status).toBe(202);
     await idle(bot.id);
+    expect((await page(threadB)).messages).toEqual(beforeB.messages);
+    const archivedWrite = await paired("POST", `/api/bots/${bot.id}/messages`, { threadId: threadB, text: "Do not reopen this execution" });
+    expect(archivedWrite.status, JSON.stringify(archivedWrite.body)).toBe(409);
     expect((await page(threadB)).messages).toEqual(beforeB.messages);
     const missingGrant = await paired("POST", `/api/bots/${bot.id}/always-allow`, { threadId: threadA, allowKey: "Bash:ls" });
     expect(missingGrant.status).toBe(409);
@@ -105,23 +121,20 @@ describe("paired thread targets through an isolated HTTP fixture", () => {
     expect((await api("PATCH", `/api/bots/${bot.id}/model`, selection(models[0]))).status).toBe(200);
   }, 60_000);
 
-  it("lets a paired client change the bot's model when it names the thread it shows", async () => {
+  it("lets a paired client change the model for the named main chat without rewriting a completed execution", async () => {
     const bot = (await api("POST", "/api/bots", { name: "Panel default", modelSelection: selection(models[0]) })).body.bot;
     const threadA = bot.threadId;
-    const threadB = (await api("POST", `/api/bots/${bot.id}/tasks`, { title: "B" })).body.task.threadId;
-    for (const threadId of [threadA, threadB]) {
-      expect((await paired("PATCH", `/api/bots/${bot.id}/tasks/${threadId}`, { modelSelection: selection(models[1]) })).status).toBe(200);
-    }
-    // B is the server's selected thread; the panel shows A.
-    expect((await botState(bot.id)).threadId).toBe(threadB);
+    expect((await paired("PATCH", `/api/bots/${bot.id}/tasks/${threadA}`, { modelSelection: selection(models[1]) })).status).toBe(200);
+    const threadB = await completedExecution(bot.id);
+    const archived = await page(threadB);
+    expect((await botState(bot.id)).threadId).toBe(threadA);
 
     const changed = await paired("PATCH", `/api/bots/${bot.id}`, { modelSelection: selection(models[2]), threadId: threadA });
     expect(changed.status, JSON.stringify(changed.body)).toBe(200);
     expect(changed.body.bot.modelSelection).toEqual(selection(models[2]));
     const tasks = (await botState(bot.id)).tasks;
-    // The named thread follows the bot from now on; the other keeps its own pick.
     expect(tasks.find((task: any) => task.threadId === threadA)).toMatchObject({ modelSelection: selection(models[2]), followsBotModel: true });
-    expect(tasks.find((task: any) => task.threadId === threadB)).toMatchObject({ modelSelection: selection(models[1]), followsBotModel: false });
+    expect(await page(threadB)).toEqual(archived);
 
     expect((await paired("PATCH", `/api/bots/${bot.id}`, { modelSelection: selection(models[0]), threadId: "th_missing" })).status).toBe(404);
     expect((await paired("PATCH", `/api/bots/${bot.id}`, { color: "blue", threadId: threadA })).status).toBe(400);

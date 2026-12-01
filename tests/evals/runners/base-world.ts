@@ -174,7 +174,7 @@ export abstract class BaseWorld {
         .map((entry) => ({
           tool: entry.step.tool ?? "coordinate_bots",
           arguments: entry.step.arguments ?? {},
-          errored: Boolean(entry.response?.error || entry.response?.result?.isError),
+          errored: Boolean(entry.event?.ok === false || entry.response?.error || entry.response?.result?.isError),
         })),
     }));
     const handoffs = this.readHandoffs().map((node) => ({

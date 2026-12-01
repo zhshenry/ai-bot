@@ -260,6 +260,7 @@ export function verificationServerArgs(childEnv: NodeJS.ProcessEnv): string[] {
     ...(childEnv.AI_BOT_TEST_PI_TRACE ? hook("pi-turn-trace.mjs") : []),
     ...(childEnv.AI_BOT_TEST_FAIL_AUDIO_APPEND_ONCE === "1" ? hook("fail-audio-append-once.mjs") : []),
     ...(childEnv.AI_BOT_TEST_DESKTOP_OWNER_TOKEN || childEnv.AI_BOT_TEST_DESKTOP_CUA_CONNECTION ? hook("desktop-parent.mjs") : []),
+    ...(process.platform === "win32" && childEnv.AI_BOT_AGENT_BROWSER_PATH?.endsWith(".cjs") ? hook("agent-browser-script.mjs") : []),
     ...(childEnv.AI_BOT_TEST_APPROVAL_CLOCK === "1" ? hook("approval-clock-hooks.mjs") : []),
     ...(childEnv.AI_BOT_TEST_STALL_CLOCK === "1" ? hook("stall-clock-hooks.mjs") : []),
     ...(childEnv.AI_BOT_TEST_RESUME_CLOCK === "1" ? hook("resume-clock-hooks.mjs") : []),

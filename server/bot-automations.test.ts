@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { tieAutomationsToBots } from "./bot-automations.ts";
 
-function fixture(bots: string[], owners: { routines?: string[]; runs?: string[]; webhooks?: string[]; apps?: string[]; waits?: string[] }) {
+function fixture(bots: string[], owners: { routines?: string[]; runs?: string[]; webhooks?: string[]; waits?: string[] }) {
   let listener: ((change: { type: string; botId?: string }) => void) | undefined;
   const store = {
     bots: bots.map((id) => ({ id })),
@@ -14,7 +14,6 @@ function fixture(bots: string[], owners: { routines?: string[]; runs?: string[];
       removeForBot: vi.fn(), listRoutines: () => (owners.routines ?? []).map((botId) => ({ botId })), listRuns: () => (owners.runs ?? []).map((botId) => ({ botId })),
     },
     webhooks: { removeForBot: vi.fn(), list: () => (owners.webhooks ?? []).map((botId) => ({ botId })) },
-    apps: { remove: vi.fn(async (_id: string) => true), list: () => (owners.apps ?? []).map((botId, index) => ({ id: `app-${index}`, botId })) },
     waits: { removeForBot: vi.fn(), owners: () => owners.waits ?? [] },
   };
   tieAutomationsToBots(store, automations as never);
@@ -46,15 +45,14 @@ describe("a bot's automations live and die with it", () => {
     error.mockRestore();
   });
 
-  it("removes a deleted bot's app events too, at start and on delete, and a failed removal is only logged", async () => {
-    const { automations, emit } = fixture(["scout", "writer"], { apps: ["gone", "scout", "writer", "scout"] });
-    expect(automations.apps.remove.mock.calls).toEqual([["app-0"]]);
-    automations.apps.remove.mockClear();
-    automations.apps.remove.mockRejectedValueOnce(new Error("unreadable app-triggers.json"));
+  it("removes waits even if the deleted bot's webhook records cannot be written", () => {
+    const { automations, emit } = fixture(["scout"], { webhooks: ["scout"], waits: ["scout"] });
+    automations.webhooks.removeForBot.mockImplementationOnce(() => { throw new Error("webhooks file is locked"); });
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     emit({ type: "bot.deleted", botId: "scout" });
-    expect(automations.apps.remove.mock.calls).toEqual([["app-1"], ["app-3"]]);
-    await vi.waitFor(() => expect(error).toHaveBeenCalledTimes(1));
+    expect(automations.webhooks.removeForBot.mock.calls).toEqual([["scout"]]);
+    expect(automations.waits.removeForBot.mock.calls).toEqual([["scout"]]);
+    expect(error).toHaveBeenCalledTimes(1);
     error.mockRestore();
   });
 

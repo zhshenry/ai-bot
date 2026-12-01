@@ -89,17 +89,19 @@ function openPicker(selected: Bot) {
 }
 const menuOf = (nodes: Element[]) => nodes.find((entry) => entry.type === SimpleModelMenu) as unknown as ReactElement<ComponentProps<typeof SimpleModelMenu>>;
 
-it("lists the models Copilot advertised in the picker and saves one for the bot", () => {
-  fixture.instances = [claude(), copilot()];
+it("discovers native Copilot models and only offers Pi models for the bot's main chat", () => {
+  const pi: InstanceInfo = { instanceId: "pi-agent", displayName: "Pi", driverKind: "pi-agent", access: "api",
+    snapshot: { state: "available", authenticated: true }, models: { default: "fixture", options: [{ id: "fixture", label: "Fixture" }] } };
+  expect(discovered?.options.map((option) => option.id)).toEqual(expect.arrayContaining(["claude-haiku-4.5", "gpt-5.6-luna"]));
+  fixture.instances = [claude(), copilot(), pi];
   const selected = bot("githubCopilot", "auto");
   const menu = menuOf(openPicker(selected).nodes);
   const listed = menu.props.menu.groups.flatMap((group) => group.body.kind === "models" ? group.body.rows.map((row) => row.option.id) : []);
-  expect(menu.props.menu.current?.instance?.instanceId).toBe("githubCopilot");
-  expect(menu.props.menu.current?.label).toBe("GitHub Copilot auto");
-  expect(listed).toEqual(expect.arrayContaining(["claude-haiku-4.5", "gpt-5.6-luna"]));
-  menu.props.onPick(copilot(), "gpt-5.6-luna");
+  expect(menu.props.menu.current?.instance?.instanceId).toBeUndefined();
+  expect(listed).toEqual(["fixture"]);
+  menu.props.onPick(pi, "fixture");
   expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "setModel", botId: selected.id, threadId: selected.threadId,
-    updateBotDefault: true, selection: { instanceId: "githubCopilot", model: "gpt-5.6-luna" } });
+    updateBotDefault: true, selection: { instanceId: "pi-agent", model: "fixture" } });
 });
 
 it("offers the picked Copilot model's own effort levels", () => {

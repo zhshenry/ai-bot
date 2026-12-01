@@ -51,7 +51,7 @@ describe("POST /api/cloud-send/arrived", () => {
 
   it.each([
     [undefined, 'Now that I live on Garage server, my webhook "Orders" has a new address. Open Automations, choose Copy address on "Orders", and paste it into the app that sends to it.'],
-    ["de", 'Jetzt, wo ich auf Garage server lebe, hat mein Webhook „Orders“ eine neue Adresse. Öffne Automatisierungen, wähle bei „Orders“ die Option „Adresse kopieren“ und füge sie in die App ein, die Daten dorthin sendet.'],
+    ["zh", "我现在运行在 Garage server 上，我的 Webhook「Orders」有了新地址。请打开「自动化」，在「Orders」上选择「复制地址」，再粘贴到向它发送数据的应用里。"],
   ])("writes the move notice in the owner's language (%s), keeping the server and webhook names", async (language, text) => {
     const { lines, ask } = cloud(true, language);
     expect((await ask({ v: 1, computer: "MacBook Air", webhooks: ["w1"], place: "Garage server" })).status).toBe(200);
@@ -108,7 +108,7 @@ describe("POST /api/cloud-send/home", () => {
 describe("POST /api/cloud-send/automations-off", () => {
   /** My Cloud's automations, all on: two computers' and one made there. */
   function automations() {
-    const on = new Map([["routine:a1", true], ["routine:b1", true], ["call:a2", true], ["webhook:a3", true], ["app-event:a4", true], ["routine:c1", true], ["routine:a5", false]]);
+    const on = new Map([["routine:a1", true], ["routine:b1", true], ["call:a2", true], ["webhook:a3", true], ["wait:a4", true], ["routine:c1", true], ["routine:a5", false]]);
     const id = (key: string) => key.slice(key.indexOf(":") + 1);
     const of = (kind: string) => [...on].filter(([key]) => key.startsWith(`${kind}:`)).map(([key, value]) => ({ id: id(key), value }));
     const turnOff = (kind: string) => async (target: string) => { on.set(`${kind}:${target}`, false); return null; };
@@ -116,7 +116,12 @@ describe("POST /api/cloud-send/automations-off", () => {
       routines: () => ({ listRoutines: () => of("routine").map(({ id: routine, value }) => ({ id: routine, enabled: value })), update: turnOff("routine") }),
       calls: () => ({ list: () => of("call").map(({ id: call, value }) => ({ id: call, nextRunAt: value ? 1 : null })), switchOff: (call: string) => { on.set(`call:${call}`, false); return true; } }),
       webhooks: () => ({ list: () => of("webhook").map(({ id: hook, value }) => ({ id: hook, enabled: value })), update: turnOff("webhook") }),
-      waits: () => null,
+      waits: () => ({ all: () => of("wait").filter(({ value }) => value).map(({ id: wait }) => ({ id: wait, botId: "scout" })),
+        cancel: (wait: string, botId: string) => {
+          if (botId !== "scout" || !on.get(`wait:${wait}`)) return false;
+          on.set(`wait:${wait}`, false);
+          return true;
+        } }),
     } as unknown as MoveAutomations;
     return { on, deps };
   }
@@ -130,9 +135,9 @@ describe("POST /api/cloud-send/automations-off", () => {
 
   it("stops exactly the automations a computer brought, of every kind, and says which were on; the rest of My Cloud goes on", async () => {
     const { on, deps } = automations();
-    expect(await ask(deps, { v: 1, keys: ["routine:a1", "call:a2", "webhook:a3", "app-event:a4", "routine:a5", "routine:gone"] }))
-      .toEqual({ handled: true, status: 200, body: { v: 1, off: ["routine:a1", "call:a2", "webhook:a3", "app-event:a4"] } });
-    expect(Object.fromEntries(on)).toEqual({ "routine:a1": false, "routine:b1": true, "call:a2": false, "webhook:a3": false, "app-event:a4": false, "routine:c1": true, "routine:a5": false });
+    expect(await ask(deps, { v: 1, keys: ["routine:a1", "call:a2", "webhook:a3", "wait:a4", "app-event:retired", "routine:a5", "routine:gone"] }))
+      .toEqual({ handled: true, status: 200, body: { v: 1, off: ["routine:a1", "call:a2", "webhook:a3", "wait:a4"] } });
+    expect(Object.fromEntries(on)).toEqual({ "routine:a1": false, "routine:b1": true, "call:a2": false, "webhook:a3": false, "wait:a4": false, "routine:c1": true, "routine:a5": false });
     expect((await ask(deps, { v: 1, keys: ["routine:a1"] })).body, "asked again after a crash: nothing else changes").toEqual({ v: 1, off: [] });
   });
 

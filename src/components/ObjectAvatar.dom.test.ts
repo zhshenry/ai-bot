@@ -47,8 +47,8 @@ describe("an object body", () => {
     const host = document.createElement("div");
     document.body.append(host);
     const root = createRoot(host);
-    flushSync(() => root.render(createElement(MausAvatar, { bodyId: "circle", color: "blue", bodyColor: "#123456", animated: false, size: 64 })));
-    const avatar = host.querySelector<HTMLElement>("[data-object-body='circle']")!;
+    flushSync(() => root.render(createElement(MausAvatar, { bodyId: "obj-egg", color: "blue", bodyColor: "#123456", animated: false, size: 64 })));
+    const avatar = host.querySelector<HTMLElement>("[data-object-body='egg']")!;
     await vi.waitFor(() => expect(avatar.innerHTML).toContain('fill="#123456"'));
     flushSync(() => root.unmount());
   });

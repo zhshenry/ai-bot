@@ -2,6 +2,7 @@ import { appendFileSync, existsSync, writeFileSync } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
+import { freePortBlock } from "../../server/testing/ports.ts";
 import { recordPiToolResult, selectPiPlan, withPiCaptured, type PiPlan, type PiStep } from "./pi-fixture-plan.ts";
 
 type Message = { role: string; content?: unknown; tool_call_id?: string };
@@ -124,7 +125,11 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
       if (!closed) { res.writeHead(500, { "content-type": "application/json" }); res.end(JSON.stringify({ error: { message: String(error) } })); }
     }
   });
-  await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
+  const port = await freePortBlock([0], 22_700);
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(port, "127.0.0.1", () => { server.off("error", reject); resolve(); });
+  });
   return { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`, async close() {
     for (const response of responses) response.destroy();
     server.closeAllConnections();

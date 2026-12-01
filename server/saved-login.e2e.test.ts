@@ -54,7 +54,7 @@ async function browserFixture(url: string, cuaRecord?: string) {
   await new Promise<void>((ready) => bridge.listen(port, "127.0.0.1", ready));
 
   const tools = mkdtempSync(join(tmpdir(), "aibot-saved-login-e2e-"));
-  const binaryPath = join(tools, "agent-browser");
+  const binaryPath = join(tools, "agent-browser.cjs");
   // The stand-in agent-browser: always running, `close` and `set` do nothing, `mcp` answers get_url and eval from the
   // page, and every other command goes to the bridge.
   writeFileSync(binaryPath, `#!${process.execPath}
@@ -90,7 +90,11 @@ else bridge("/engine", { args, proxy: process.env.AGENT_BROWSER_PROXY }).then((t
     const text = await response.text();
     return { status: response.status, text, body: JSON.parse(text) as any };
   };
-  const answered = (turn: number, tool: string) => evidence()[turn].evidence.filter((entry: any) => entry.step?.tool === tool).map((entry: any) => entry.response.result);
+  const answered = async (turn: number, tool: string) => {
+    const events = () => evidence()[turn]?.evidence.filter((entry: any) => entry.step?.tool === tool).map((entry: any) => entry.event) ?? [];
+    await expect.poll(() => events().length, { timeout: 20_000 }).toBeGreaterThan(0);
+    return events().map((event: any) => ({ isError: event.ok === false, content: [{ text: event.output }] }));
+  };
   return {
     page, base, planPath, engineArgs, proxies, fixture, evidence, api, answered,
     close: async () => {
@@ -135,7 +139,7 @@ it.skipIf(process.platform === "win32")("saves a login from the sign-in card wit
     const resumed = evidence()[1];
     expect(JSON.stringify(resumed.prompt)).toContain("the person saved a login for example.com and login.microsoftonline.com. Open its login page in your browser and call fill_login there: it fills the form and submits it.");
     expect(resumed.system).toContain(`Your saved logins, for fill_login on these sites and their sign-in pages: example.com (${USERNAME}).`);
-    const [filled] = answered(1, "fill_login");
+    const [filled] = await answered(1, "fill_login");
     expect(filled.isError).toBeFalsy();
     expect(filled.content[0].text).toBe(`Filled the username and the password for ${USERNAME} on login.microsoftonline.com and submitted it; the page is now https://example.com/invoices (“Invoices”). Check you are signed in.`);
     expect(page.sent).toEqual([{ email: USERNAME, password: PASSWORD, csrf: "token-not-a-secret" }]);
@@ -179,21 +183,21 @@ it.skipIf(process.platform === "win32")("fills a login saved for example.com on 
     };
 
     await turn("Sign in to example.com.", 1);
-    expect(answered(0, "fill_login")[0].content[0].text).toBe(`Filled the username and the password for ${USERNAME} on accounts.example.com. Submit the form now (its sign-in button, or Enter). The password is cleared from the page in 60 seconds. You never see the password; do not read it back from the page.`);
-    const [evaluated] = answered(0, "agent_browser_eval");
+    expect((await answered(0, "fill_login"))[0].content[0].text).toBe(`Filled the username and the password for ${USERNAME} on accounts.example.com. Submit the form now (its sign-in button, or Enter). The password is cleared from the page in 60 seconds. You never see the password; do not read it back from the page.`);
+    const [evaluated] = await answered(0, "agent_browser_eval");
     expect(evaluated).toMatchObject({ isError: true, content: [{ text: expect.stringMatching(/^A saved password was just filled on this page, so agent_browser_eval is refused here/u) }] });
     expect(page.field("#password").value).toBe(PASSWORD);
     expect(page.sent).toEqual([]);
 
     page.navigate("https://bob.github.io/login", LOGIN_FORM);
     await turn("Sign in to Bob's page.", 2);
-    expect(answered(1, "fill_login")[0].content[0].text).toBe(`No saved login for bob.github.io. A login fills on its own site and the sign-in hosts saved with it, never on another site. Your saved logins: alice.github.io (alice), example.com (${USERNAME}). Open that site's login page, or call request_sign_in so the person signs in.`);
+    expect((await answered(1, "fill_login"))[0].content[0].text).toBe(`No saved login for bob.github.io. A login fills on its own site and the sign-in hosts saved with it, never on another site. Your saved logins: alice.github.io (alice), example.com (${USERNAME}). Open that site's login page, or call request_sign_in so the person signs in.`);
     expect(page.typed).toEqual([USERNAME, PASSWORD]);
 
     page.navigate("https://www.example.com/login", LOGIN_FORM);
     page.answer = () => ({ error: "Incorrect password." });
     await turn("Try www.", 3);
-    expect(answered(2, "fill_login")[0].content[0].text).toBe(`The site did not accept the login for ${USERNAME} on www.example.com. It said: “Incorrect password.”. Check the saved login in Settings → Vault, or call request_sign_in. The password was cleared from the page.`);
+    expect((await answered(2, "fill_login"))[0].content[0].text).toBe(`The site did not accept the login for ${USERNAME} on www.example.com. It said: “Incorrect password.”. Check the saved login in Settings → Vault, or call request_sign_in. The password was cleared from the page.`);
     expect(page.sent).toHaveLength(1);
     expect(page.field("#password").value).toBe("");
     expect(JSON.stringify(evidence())).not.toContain(PASSWORD);
@@ -218,7 +222,7 @@ it.skipIf(process.platform === "win32")("fills a login kept to one bot on its gu
 
     await runControlAiBot(["send", "--bot", capacity.id, "--task", capacity.threadId, "--text", "Sign in to example.com.", "--url", browser.base]);
     await expect.poll(() => evidence().length, { timeout: 20_000 }).toBe(1);
-    expect(answered(0, "fill_login")[0].isError).toBeFalsy();
+    expect((await answered(0, "fill_login"))[0].isError).toBeFalsy();
     expect(evidence()[0].system).toContain(`example.com (${USERNAME})`);
     expect(page.sent).toEqual([]);
     expect(JSON.stringify(evidence())).not.toContain(PASSWORD);
@@ -227,7 +231,7 @@ it.skipIf(process.platform === "win32")("fills a login kept to one bot on its gu
   }
 }, 120_000);
 
-// Auto mounts this computer only on macOS and Windows, and the stand-in browser is a shebang script.
+// Auto mounts the Windows desktop capability beside the browser fixture.
 it.runIf(process.platform === "win32")("on Auto, signs in in the bot's own browser beside this computer, never on the person's screen", async () => {
   // What the desktop app hands its own server once computer control is ready; the driver itself never runs here.
   const record = join(mkdtempSync(join(tmpdir(), "aibot-saved-login-cua-")), "cua-connection.json");
@@ -252,7 +256,7 @@ it.runIf(process.platform === "win32")("on Auto, signs in in the bot's own brows
     expect(turn.system).toContain("Two surfaces are mounted");
     expect(turn.system).toContain("Web tasks → the built-in browser");
     expect(turn.system).toContain("use, in this order: a connected app that does it, your built-in browser, a cloud computer if select_computer offers one");
-    const [filled] = answered(0, "fill_login");
+    const [filled] = await answered(0, "fill_login");
     expect(filled.isError).toBeFalsy();
     expect(filled.content[0].text).toBe(`Filled the username and the password for ${USERNAME} on example.com and submitted it; the page is now https://example.com/invoices (“Invoices”). Check you are signed in.`);
     expect(page.sent).toEqual([{ email: USERNAME, password: PASSWORD, csrf: "token-not-a-secret" }]);

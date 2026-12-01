@@ -151,17 +151,18 @@ describe("following a notification", () => {
     expect(server.tasks!.find((task) => task.threadId === "left-behind")!.unread).toBe(true);
   });
 
-  it("selects the bot first while threads are shown, as it always has", async () => {
+  it("reveals the notification's target while leaving the previous thread unread", async () => {
     await threadsShown(true);
     await followNotification();
     expect(state.revealThread?.threadId, "the thread it landed on is shown in the sidebar").toBe("finished");
-    expect(reads()).toEqual(["left-behind", "finished"]);
+    expect(reads()).toEqual(["finished"]);
     expect(sent().filter((request) => request.startsWith("/api/bots/scout/tasks/finished"))).toHaveLength(1);
     expect(scoutNow().threadId).toBe("finished");
     expect(unread("finished")).toBe(false);
+    expect(unread("left-behind")).toBe(true);
   });
 
-  it("opens the brief in MausBot's chat while MausBot is hidden from the sidebar", async () => {
+  it("opens the brief in AI Bot's chat while AI Bot is hidden from the sidebar", async () => {
     await threadsShown(true);
     server = { ...server, defaultBot: {}, sidebarHidden: true };
     stream().send({ kind: "bot", bot: structuredClone(server) });
@@ -268,10 +269,13 @@ describe("launching the app on a bot", () => {
     expect(threadsWhenTreeHidden(scoutNow(), {}).map((task) => task.threadId)).toContain("left-behind");
   });
 
-  it("keeps the bot where it was while threads are shown, as it always has", async () => {
+  it("opens the main chat even when the sidebar reveals execution records", async () => {
     await relaunch(true);
     expect(state.selectedId).toBe("scout");
-    expect(sent().some((request) => request.startsWith("/api/bots/scout/tasks/"))).toBe(false);
-    expect(scoutNow().threadId).toBe("left-behind");
+    const switches = sent().filter(request => request.startsWith("/api/bots/scout/tasks/"));
+    expect(switches).toHaveLength(1);
+    expect(switches[0]).toMatch(/^\/api\/bots\/scout\/tasks\/main-chat\b/);
+    expect(scoutNow().threadId).toBe("main-chat");
+    expect(unread("left-behind")).toBe(true);
   });
 });

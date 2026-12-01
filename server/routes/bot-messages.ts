@@ -237,7 +237,8 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       const threadId = body.threadId ?? bot.threadId;
       const oldConversation = store.taskByThread(bot.id, threadId);
       const continuousThreadId = bot.mainThreadChoice ?? bot.threadId;
-      if (threadId !== continuousThreadId && oldConversation && !oldConversation.routineRunId && !oldConversation.openedBy && oldConversation.activity !== "parked.computer") {
+      const activeRoutine = oldConversation?.routineRunId && routines?.isActiveThread(threadId);
+      if (threadId !== continuousThreadId && oldConversation && !activeRoutine && !oldConversation.openedBy && oldConversation.activity !== "parked.computer") {
         return json(res, 409, { error: "历史聊天记录只读，请回到 Bot 的持续聊天。", threadId: continuousThreadId });
       }
       if ((pressed || fromAnApp) && store.groupByThread(threadId)) return json(res, 409, { error: ROOM_VIEW_ONLY });

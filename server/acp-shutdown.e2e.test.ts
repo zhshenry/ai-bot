@@ -8,8 +8,8 @@ import { expect, it } from "vitest";
 import { launchVerificationServer, runControlAiBot, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-ai-bot.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
-it("keeps an ACP partial reply in the transcript across graceful shutdown and restart", async () => {
-  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, undefined, ["cline"]);
+it("keeps a streamed Pi partial reply in the transcript across graceful shutdown and restart", async () => {
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
   const { dataDir, url, logPath } = fixture.info;
   const port = Number(new URL(url).port);
   let server = fixture.child;
@@ -38,14 +38,12 @@ it("keeps an ACP partial reply in the transcript across graceful shutdown and re
   const cli = (...args: string[]) => runControlAiBot([...args, "--url", url]) as Promise<any>;
   try {
     await stop();
-    const configPath = join(dataDir, "config.json");
-    const config = JSON.parse(readFileSync(configPath, "utf8"));
-    config.instances.cline.environment.FAKE_ACP_MODE = "stall-after-text";
-    writeFileSync(configPath, JSON.stringify(config));
     await start();
 
     const { bot } = await cli("new-bot", "--name", "Shutdown probe");
-    await cli("set-model", "--bot", bot.id, "--instance", "cline", "--model", "cline-default");
+    writeFileSync(join(dataDir, "room-plan.json"), JSON.stringify({
+      [bot.id]: { progress: "half an answer, then silence", gateFile: join(dataDir, "never-release") },
+    }));
     await cli("send", "--bot", bot.id, "--task", bot.activeTaskId, "--text", "hello");
     await expect.poll(() => {
       try {

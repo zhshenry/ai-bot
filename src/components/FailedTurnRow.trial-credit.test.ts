@@ -41,7 +41,7 @@ describe("a turn the trial's Claude credit refused", () => {
     expect(usedUp.html).not.toContain("Your trial Claude credit is used up");
     expect(usedUp.buttons).toEqual(["连接你自己的 AI"]);
     expect(show(stored("ended")).html).toContain("Cloud 上已无法再使用试用 Claude 额度。");
-    expect(show(stored("too_low")).html).toContain("剩余不足以进行这段对话");
+    expect(show(stored("too_low")).html).toContain("剩余 Claude 试用额度不足以完成这次请求。");
     const paused = show(stored("paused"), vi.fn());
     expect(paused.html).toContain("试用 Claude 额度目前已暂停。");
     expect(paused.buttons.some(label => label.includes("连接你自己的 AI"))).toBe(false);

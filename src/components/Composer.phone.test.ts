@@ -1,6 +1,4 @@
 // @vitest-environment happy-dom
-// The phone composer: a round + beside one pill, in Simple and Advanced mode. The buttons Advanced shows in a row
-// (attach, approval level, where the bot works, Finish together) are entries of that +, and the call button is inverse.
 import { createElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
@@ -10,18 +8,17 @@ import { restoreComposerDraft } from "@/lib/drafts";
 import { setCallMode } from "@/lib/call-mode";
 
 const fixture = vi.hoisted(() => ({
-  advanced: false,
   dispatch: vi.fn(),
   call: null as Record<string, unknown> | null,
   groupCall: null as Record<string, unknown> | null,
   liveCall: null as unknown,
 }));
-const ENGINE = "claude-3f0c2b1e-9d1a-4c55-8a51-0a3a6f1e2b7c";
+const ENGINE = "pi-agent";
 vi.mock("@/state/store", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/state/store")>();
   return { ...original, useStore: () => ({
     state: { ...original.initialState, bots: [bot, peer], liveCall: fixture.liveCall, instances: [{
-      instanceId: ENGINE, driverKind: "claudeAgent", displayName: "Claude", capabilities: { agentsMcp: true },
+      instanceId: ENGINE, driverKind: "pi-agent", displayName: "Pi", capabilities: { agentsMcp: true },
     }] },
     dispatch: fixture.dispatch,
   }) };
@@ -68,7 +65,6 @@ function openPlus() {
 }
 
 beforeEach(() => {
-  fixture.advanced = false;
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("max-width: 767.98px"), addEventListener() {}, removeEventListener() {} }));
   fixture.liveCall = null;
   setCallMode("turns");
@@ -91,17 +87,15 @@ afterEach(() => {
 });
 
 describe("the phone composer", () => {
-  it("shows only the + and the pill in Simple mode, with an inverse voice button", () => {
+  it("shows a round + beside the pill, with an inverse voice button", () => {
     render({ bot });
     expect(plus()).not.toBeNull();
     expect(fixture.call).toMatchObject({ placement: "composer", inverse: true });
     expect(fixture.call?.fill).toBeUndefined();
-    openPlus();
-    expect([...menu()!.querySelectorAll("[data-menu-key]")].map((row) => row.getAttribute("data-menu-key"))).not.toContain("place");
+    expect(plus()?.closest("[data-composer-row]")).toBeNull();
   });
 
-  it("moves Advanced mode's row of buttons into the +", () => {
-    fixture.advanced = true;
+  it("offers attachment, skills, approval and call modes in the + menu", () => {
     render({ bot });
     expect(container.querySelector('button[aria-label="Attach a file"]')).toBeNull();
     expect(container.querySelector('[aria-label^="Ask for approval for"]')).toBeNull();
@@ -109,17 +103,16 @@ describe("the phone composer", () => {
     expect(fixture.call).toMatchObject({ inverse: true });
     openPlus();
     const keys = [...menu()!.querySelectorAll("[data-menu-key]")].map((row) => row.getAttribute("data-menu-key"));
-    expect(keys).toEqual(expect.arrayContaining(["attach", "teach", "place", "approval", "call:turns", "call:live"]));
-    expect(item("place")?.textContent).toContain("Works on");
+    expect(keys).toEqual(expect.arrayContaining(["attach", "goal", "teach", "approval", "call:turns", "call:live"]));
+    expect(item("place")).toBeNull();
+    expect(plus()?.getAttribute("aria-expanded")).toBe("true");
   });
 
-  it("gives Advanced mode on a wider screen its quiet footer + instead of the round one", () => {
+  it("keeps the + inside the main row on a wider screen", () => {
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: !query.includes("max-width"), addEventListener() {}, removeEventListener() {} }));
-    fixture.advanced = true;
     render({ bot });
-    expect(container.querySelector("[data-composer-tools] [data-composer-plus]")).not.toBeNull();
-    expect(container.querySelector("[data-composer-plus]")!.className.split(" ")).toContain("size-8");
-    expect(fixture.call?.inverse).toBe(false);
-    expect(fixture.call?.modeMenu).toBe(false);
+    expect(container.querySelector("[data-composer-row] [data-composer-plus]")).not.toBeNull();
+    expect(container.querySelector("[data-composer-plus]")!.className.split(" ")).toContain("size-7");
+    expect(fixture.call).toMatchObject({ placement: "composer", inverse: false, modeMenu: true });
   });
 });

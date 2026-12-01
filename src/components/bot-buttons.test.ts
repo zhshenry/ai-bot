@@ -79,12 +79,13 @@ describe("a bot's cards answer in its own colour", () => {
     expectPlain(button(approval(), t("approval.action.allowOnce")));
   });
 
-  it("sends a question's answers in the asking bot's colour, a light one included", () => {
+  it("uses a light bot's colour for answer choices and keeps question navigation neutral", () => {
     const own = renderToStaticMarkup(createElement(QuestionCard, { threadId: "thread-1", asker: { name: "Scout", color: "yellow" }, message: question }));
-    const submit = button(own, t("question.submitAll"));
-    expectOwn(submit, "yellow");
-    expect(submit).toContain("disabled");
-    expectPlain(button(renderToStaticMarkup(createElement(QuestionCard, { threadId: "thread-1", message: question })), t("question.submitAll")));
+    expect(own).toContain(`--bot-button:${botButtonTone("yellow").fill}`);
+    expectPlain(button(own, t("question.next")));
+    const shared = renderToStaticMarkup(createElement(QuestionCard, { threadId: "thread-1", message: question }));
+    expect(shared).not.toContain("--bot-button:");
+    expectPlain(button(shared, t("question.next")));
   });
 
   it("saves a key, finishes a sign-in and connects an app in the asking bot's colour", () => {
@@ -104,10 +105,10 @@ describe("a bot's cards answer in its own colour", () => {
 
     const connector: Message = {
       id: "connector-1", role: "bot", kind: "connector", at: 1,
-      connector: { slug: "github", label: "GitHub", description: "", status: "required", resumeKey: "resume-1" },
+      connector: { slug: "github", label: "GitHub", source: "mcp", description: "", status: "required", resumeKey: "resume-1" },
     };
-    expectOwn(button(renderToStaticMarkup(createElement(ConnectorCard, { botId: "scout", color: "silver", threadId: "t", message: connector })), t("connectors.card.connectSecurely")), "silver");
-    const plain = button(renderToStaticMarkup(createElement(ConnectorCard, { botId: "scout", threadId: "t", message: connector })), t("connectors.card.connectSecurely"));
+    expectOwn(button(renderToStaticMarkup(createElement(ConnectorCard, { botId: "scout", color: "silver", threadId: "t", message: connector })), t("connectors.card.signIn")), "silver");
+    const plain = button(renderToStaticMarkup(createElement(ConnectorCard, { botId: "scout", threadId: "t", message: connector })), t("connectors.card.signIn"));
     expectPlain(plain);
     expect(classes(plain)).toContain("ui-button-primary");
   });

@@ -45,7 +45,7 @@ export interface MoveAutomations {
 }
 
 /** Switches off every automation that is on, or only those named by key ("routine:<id>", "call:<id>", "webhook:<id>",
- * "app-event:<id>", "wait:<id>"); the person can switch each on again by hand, and a wait is cancelled. Done while frozen,
+ * "wait:<id>"); the person can switch each on again by hand, and a wait is cancelled. Done while frozen,
  * so none of them runs once the freeze lifts. One that can't be switched off is logged, never a reason to stay frozen.
  * The keys of those switched off. */
 export async function switchAutomationsOff(automations: MoveAutomations, only?: ReadonlySet<string>): Promise<string[]> {

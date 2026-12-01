@@ -265,10 +265,13 @@ describe("taking control of a Local VM", () => {
     const watch = () => document.querySelector<HTMLElement>("[data-watch-full-screen]");
     expect(watch()!.querySelector("[role=alert]"), "an earlier panel error is not news in full screen").toBeNull();
 
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
     const over = document.createElement("button");
     const overKeys = vi.fn();
     over.addEventListener("keydown", overKeys);
-    document.body.append(over);
+    dialog.append(over);
+    document.body.append(dialog);
     over.focus();
     const escape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
     over.dispatchEvent(escape);
@@ -276,7 +279,7 @@ describe("taking control of a Local VM", () => {
     expect(overKeys, "the dialog over full screen gets its Escape").toHaveBeenCalledOnce();
     expect(escape.defaultPrevented).toBe(false);
     expect(watch(), "Escape in a dialog over full screen belongs to that dialog").not.toBeNull();
-    over.remove();
+    dialog.remove();
   });
 
   it("a refused Take control in full screen keeps watching and says why", async () => {

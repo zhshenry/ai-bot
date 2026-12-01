@@ -79,12 +79,9 @@ it("says a member's own MausBot is theirs, not everyone's", () => {
   expect(container.textContent).toContain(t("team.ownHelperHeader"));
 });
 
-it.each([[false, "[data-chathead-privacy='shared']"], [true, "[data-chathead-shared]"]])("names who can read a bot's shared chat from the bot's own sharing (Advanced: %s)", (_advanced, shown) => {
-  
-  const said = () => container.querySelector(shown)?.getAttribute("title");
-  draw(luna([]));
-  expect(said()).toBe(t("team.sharedHeader", { team: "Acme" }));
-  draw(luna([], { onlyPeopleAdded: true }));
-  expect(said()).toBe(t("team.sharedHeaderPeople"));
-  
+it.each([false, true])("names who can read a shared chat (invited members only: %s)", (onlyPeopleAdded) => {
+  draw(luna([], onlyPeopleAdded ? { onlyPeopleAdded } : {}));
+  expect(container.querySelector("[data-chathead-privacy='shared']")?.getAttribute("title")).toBe(onlyPeopleAdded
+    ? t("team.sharedHeaderPeople")
+    : t("team.sharedHeader", { team: "Acme" }));
 });

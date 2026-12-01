@@ -4,7 +4,6 @@ import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { StoreProvider, useStore, type Action, type AppState, type Bot, type Group, type Message } from "./store";
-import { newChatThreadId } from "./new-chat";
 
 class FixtureEventSource {
   static current: FixtureEventSource;
@@ -102,24 +101,24 @@ afterEach(() => {
 });
 
 describe("navigation while a reconnect snapshot is in flight", () => {
-  it.each(["bot", "group"])("keeps a new %s task entry without restoring tasks omitted by the server", async owner => {
+  it.each(["bot", "group"])("keeps newer %s navigation without restoring tasks omitted by the server", async owner => {
     await resync();
     newTaskResponse = deferred();
-    if (owner === "bot") flushSync(() => dispatch({ type: "newTask", botId: "bot" }));
+    const onCreated = vi.fn();
     flushSync(() => dispatch(owner === "bot"
-      ? { type: "send", botId: "bot", threadId: newChatThreadId("bot"), text: "First", sendId: "first" }
+      ? { type: "newTask", botId: "bot", onCreated }
       : { type: "newGroupTask", groupId: "room" }));
-    const createdBot = bot("c", "created"), createdRoom = room("c", "created");
-    createdBot.tasks = [...tasks, { threadId: "c", title: "Created", createdAt: 2 }];
+    const mainBot = bot("a", "returned"), createdRoom = room("c", "returned");
     createdRoom.tasks = [...createdRoom.tasks!, { threadId: "room-c", title: "Created", createdAt: 2 }];
-    newTaskResponse.resolve(json(owner === "bot" ? { bot: createdBot } : { group: createdRoom }));
+    newTaskResponse.resolve(json(owner === "bot" ? { bot: mainBot } : { group: createdRoom }));
     const current = () => owner === "bot" ? shown() : state.groups[0]!;
-    await vi.waitFor(() => expect(current().messages[0]?.id).toBe("created"));
+    if (owner === "bot") await vi.waitFor(() => expect(onCreated).toHaveBeenCalledOnce());
+    else await vi.waitFor(() => expect(current().messages[0]?.id).toBe("returned"));
     await applySnapshot("a", ["a"]);
 
-    expect(current().threadId).toBe(owner === "bot" ? "c" : "room-c");
-    expect(current().messages[0]?.id).toBe("created");
-    expect(current().tasks?.map(task => task.threadId)).toEqual(owner === "bot" ? ["a", "c"] : ["room-a", "room-c"]);
+    expect(current().threadId).toBe(owner === "bot" ? "a" : "room-c");
+    if (owner === "group") expect(current().messages[0]?.id).toBe("returned");
+    expect(current().tasks?.map(task => task.threadId)).toEqual(owner === "bot" ? ["a"] : ["room-a", "room-c"]);
   });
 
   it.each(["b", "a"])("keeps the newer %s transcript and sends to that thread", async target => {
