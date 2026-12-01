@@ -110,9 +110,20 @@ describe("paired thread targets through an isolated HTTP fixture", () => {
     expect((await paired("POST", `/api/bots/${bot.id}/messages/${userA.id}/edit`, { threadId: threadA, text: "Edited A" })).status).toBe(202);
     await idle(bot.id);
     expect((await page(threadB)).messages).toEqual(beforeB.messages);
+    const mainAfterEdit = await page(threadA);
+    const continuation = await paired("POST", `/api/bots/${bot.id}/messages`, { threadId: threadB, text: "Follow up on the routine" });
+    expect(continuation.status, JSON.stringify(continuation.body)).toBe(202);
+    const originalIds = new Set(beforeB.messages.map((message: any) => message.id));
+    await expect.poll(async () => (await page(threadB)).messages.some((message: any) =>
+      !originalIds.has(message.id) && message.role === "bot" && message.kind === "text" && message.text === "Fixture task completed."),
+    { timeout: 15_000 }).toBe(true);
+    await idle(bot.id);
+    const archived = await page(threadB);
+    expect(archived.messages).toEqual(expect.arrayContaining([expect.objectContaining({ id: continuation.body.message.id, text: "Follow up on the routine" })]));
+    expect(await page(threadA)).toEqual(mainAfterEdit);
     const archivedWrite = await paired("POST", `/api/bots/${bot.id}/messages`, { threadId: threadB, text: "Do not reopen this execution" });
     expect(archivedWrite.status, JSON.stringify(archivedWrite.body)).toBe(409);
-    expect((await page(threadB)).messages).toEqual(beforeB.messages);
+    expect((await page(threadB)).messages).toEqual(archived.messages);
     const missingGrant = await paired("POST", `/api/bots/${bot.id}/always-allow`, { threadId: threadA, allowKey: "Bash:ls" });
     expect(missingGrant.status).toBe(409);
     expect(missingGrant.body.error).toMatch(/not on a pending approval/);

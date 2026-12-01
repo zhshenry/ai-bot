@@ -177,7 +177,7 @@
     "broken": []
   },
   "outstanding": [
-    "Repair the latest complete Windows Vitest failures (41 in 33 files on 98da6e1457); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
+    "Repair the latest complete Windows Vitest failures (29 in 7 files on 9c544536f8); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
     "User-relayed GrokBot live readback confirms one enabled coordinator/routine and head 17d21dc; stale routine prompt and validated final-candidate delivery remain pending",
     "Company network and authenticated WeLink CLI",
     "New release version and scope approval; real cross-version update"
@@ -259,16 +259,16 @@
     ]
   },
   "normalWindows": {
-    "run": 46739776739,
-    "sha": "98da6e14574924c6087cd7a98d1b251140af45f9",
+    "run": 46746386992,
+    "sha": "9c544536f8e705607d83d3e502fc4fcb521d6a5f",
     "status": "failed",
     "totalFiles": 2843,
-    "failedFiles": 33,
-    "passed": 38853,
-    "failed": 41,
-    "skipped": 1026,
+    "failedFiles": 7,
+    "passed": 38868,
+    "failed": 29,
+    "skipped": 1023,
     "installedGate": "skipped because Windows Vitest failed",
-    "report": "windows-vitest-98da6e1457.json"
+    "report": "windows-vitest-9c544536f8.json"
   },
   "targetedAfterNormalRun": {
     "scope": "Latest full result per file; not a single full-repository run",
@@ -769,6 +769,18 @@
       "skipped": 1026,
       "installedGate": "skipped because Windows Vitest failed",
       "report": "windows-vitest-e3a57f0a8e.json"
+    },
+    {
+      "run": 46739776739,
+      "sha": "98da6e14574924c6087cd7a98d1b251140af45f9",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 33,
+      "passed": 38853,
+      "failed": 41,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-98da6e1457.json"
     }
   ],
   "modelPickerRepair": {

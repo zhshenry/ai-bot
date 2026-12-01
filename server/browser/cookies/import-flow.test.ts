@@ -46,12 +46,10 @@ describe("a sign-in import the person starts in the app", () => {
     const { main, backend } = setup();
     await sleep(5);
     main.post({ op: "cookie-sources", req: 1 });
-    await sleep(20);
-    expect(main.answers.at(-1)).toMatchObject({ op: "cookie-sources-result", sources: [{ id: "chrome", name: "Google Chrome", engine: "chromium", profiles: [{ id: "Default", name: "Person" }] }] });
+    await expect.poll(() => main.answers.find((answer) => answer.req === 1)).toMatchObject({ op: "cookie-sources-result", sources: [{ id: "chrome", name: "Google Chrome", engine: "chromium", profiles: [{ id: "Default", name: "Person" }] }] });
     expect(backend.used("bot:a")).toBe(false);
     main.post({ op: "cookie-import", req: 2, botId: "a", threadId: null, site: "https://github.com/login", source: "chrome", profile: "Default" });
-    await sleep(50);
-    expect(main.answers.at(-1)).toEqual({ type: "ai-bot:browser-pane", op: "cookie-import-result", req: 2, result: { ok: true, site: "github.com", imported: 1, sessionOnly: 0, skipped: {} } });
+    await expect.poll(() => main.answers.find((answer) => answer.req === 2)).toEqual({ type: "ai-bot:browser-pane", op: "cookie-import-result", req: 2, result: { ok: true, site: "github.com", imported: 1, sessionOnly: 0, skipped: {} } });
     expect(main.cookiesSet).toHaveLength(1);
     expect(main.cookiesSet[0]!.partition).toMatch(PANE_PARTITION);
     expect(main.cookiesSet[0]!.cookies).toEqual([{ url: "https://github.com/", name: "user_session", value: "fixture-session-value", domain: ".github.com", path: "/", secure: true, httpOnly: true, sameSite: "lax", expirationDate: LATER }]);
@@ -67,7 +65,7 @@ describe("a sign-in import the person starts in the app", () => {
     main.post({ op: "cookie-offer", req: 3, botId: "b", threadId: null, site: "github.com" });
     main.post({ op: "cookie-offer", req: 4, botId: "a", threadId: null, site: "github.io" });
     main.post({ op: "cookie-import", req: 5, botId: "b", threadId: null, site: "github.com", source: "chrome", profile: "Default" });
-    await sleep(20);
+    await expect.poll(() => main.answers.length).toBe(5);
     const byReq = Object.fromEntries(main.answers.map((answer) => [answer.req, answer]));
     expect(byReq[1]).toMatchObject({ offered: true });
     expect(byReq[2]).toMatchObject({ offered: false, reason: "google" });
