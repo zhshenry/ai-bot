@@ -9,7 +9,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { WELCOME_VERSION } from "../../electron/onboarding-record.mjs";
 import { hostTimeout } from "../../server/testing/host-timeout.ts";
-import { SPOTLIGHTS } from "../../src/lib/first-conversation.ts";
 import { NOTICES } from "../../src/lib/notices.ts";
 import { launchCloudSendFixture, type CloudSendFixture, type CloudTeamFixture } from "./cloud-send-fixture.ts";
 import { agentBrowser, ensureUiBrowser, sessionEnv } from "./control-ai-bot-ui.ts";
@@ -121,7 +120,7 @@ async function openAs(who: keyof typeof tokens, size: readonly [string, string])
     tokens.olive = (await team.pair({ email: "olive@acme.test", role: "owner" })).token!;
     tokens.ada = (await team.pair({ email: "ada@acme.test", role: "member" })).token!;
     tokens.ben = (await team.pair({ email: "ben@acme.test", role: "member" })).token!;
-    const onboarding = { completedAt: new Date().toISOString(), version: WELCOME_VERSION, hintsSeen: [...SPOTLIGHTS, "cloud-welcome-done", "cloud-setup-hidden"] };
+    const onboarding = { completedAt: new Date().toISOString(), version: WELCOME_VERSION, hintsSeen: ["spot.approval", "spot.connector", "cloud-welcome-done", "cloud-setup-hidden"] };
     expect((await team.as(tokens.olive, "PATCH", "/api/config", { onboarding, language: "en" })).status).toBe(200);
     for (const who of ["ada", "ben"] as const) expect((await team.as(tokens[who], "PUT", "/api/me/welcome", { welcomed: true })).status).toBe(200);
     // Each person said yes to "Add MausBot", as its card saves it: their own helper sits at the top of their sidebar.

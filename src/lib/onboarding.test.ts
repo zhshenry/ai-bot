@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { aiChoices, firstAis, aiWorks, beatsFor, cloudSignInDue, companyModelCount, completionPatch, EMPTY_ONBOARDING, firstRunPatch, hintSeen, hostedMember, spotlightsQuiet, hintSeenPatch, LOCAL_VIEWER, MET_CHIEF_HINT, onboardingCloudOffered, ONBOARDING_CLOUD_HINT, organisationSignIn, resumeBeat, showWelcome, welcomeOnScreen, welcomeAi, welcomeDue, welcomeViewer, WELCOME_VERSION, markWelcomeFinished, welcomeFinishedThisLaunch } from "./onboarding";
+import { aiChoices, firstAis, aiWorks, beatsFor, cloudSignInDue, companyModelCount, completionPatch, EMPTY_ONBOARDING, firstRunPatch, hintSeen, hostedMember, hintSeenPatch, LOCAL_VIEWER, MET_CHIEF_HINT, onboardingCloudOffered, ONBOARDING_CLOUD_HINT, organisationSignIn, resumeBeat, showWelcome, welcomeOnScreen, welcomeAi, welcomeDue, welcomeViewer, WELCOME_VERSION, markWelcomeFinished, welcomeFinishedThisLaunch } from "./onboarding";
 
 const done = { completedAt: "2026-09-09T10:00:00.000Z", version: WELCOME_VERSION, reelSeen: false, hintsSeen: [] };
 
@@ -67,10 +67,6 @@ describe("welcomeViewer", () => {
     expect(hostedMember({ hosted: false, canSave: false })).toBe(false);
     expect(hostedMember(LOCAL_VIEWER)).toBe(false);
     expect(hostedMember(null)).toBe(false);
-    expect(spotlightsQuiet(null)).toBe(true);
-    expect(spotlightsQuiet({ hosted: true, canSave: false })).toBe(true);
-    expect(spotlightsQuiet({ hosted: false, canSave: false })).toBe(false);
-    expect(spotlightsQuiet(LOCAL_VIEWER)).toBe(false);
   });
 });
 

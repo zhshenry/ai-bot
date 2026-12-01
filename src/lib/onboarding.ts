@@ -32,10 +32,6 @@ export function hostedMember(viewer: WelcomeViewer | null): boolean {
   return Boolean(viewer?.hosted && !viewer.canSave);
 }
 
-export function spotlightsQuiet(viewer: WelcomeViewer | null): boolean {
-  return viewer === null || hostedMember(viewer);
-}
-
 export function welcomeViewer(session: unknown): WelcomeViewer {
   const record = session && typeof session === "object" ? (session as { hosted?: unknown; scopes?: unknown; cloudHome?: unknown; team?: { role?: unknown } | null }) : {};
   const teamRole = record.team?.role;

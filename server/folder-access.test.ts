@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -7,14 +6,13 @@ import { FolderAccessStore } from "./folder-access.ts";
 import { hostFileRelay } from "./host-file-tools.ts";
 import { hostFileAccessClient } from "./host-file-access-client.ts";
 import { excludedWorkspaceAuthPath } from "./workspace-backup-policy.ts";
+import { shortFixturePath } from "./testing/short-fixture-path.ts";
 
 const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 function fixture() {
   const temporary = mkdtempSync(join(tmpdir(), "ai-bot-folder-access-")); dirs.push(temporary);
-  const script = `Add-Type 'using System.Text; using System.Runtime.InteropServices; public static class ShortPath { [DllImport("kernel32.dll", CharSet=CharSet.Unicode)] public static extern uint GetShortPathName(string path, StringBuilder result, uint size); }'; $buffer = New-Object System.Text.StringBuilder 4096; if ([ShortPath]::GetShortPathName('${temporary.replaceAll("'", "''")}',$buffer,4096) -eq 0) { throw 'Short path unavailable' }; $buffer.ToString()`;
-  const root = process.platform === "win32" ? execFileSync(join(process.env.SystemRoot!, "System32", "WindowsPowerShell", "v1.0", "powershell.exe"),
-    ["-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(script, "utf16le").toString("base64")], { encoding: "utf8" }).trim() : temporary;
+  const root = shortFixturePath(temporary);
   const data = join(root, "data"), home = join(root, "home"), external = join(root, "reports"), workspace = join(data, "workspaces", "alice");
   for (const dir of [workspace, home, external]) mkdirSync(dir, { recursive: true });
   writeFileSync(join(workspace, "own.txt"), "own document"); writeFileSync(join(external, "report.txt"), "private report");

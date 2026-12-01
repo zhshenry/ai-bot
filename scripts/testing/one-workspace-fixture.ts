@@ -37,7 +37,6 @@ import { createHomeWindow, installHomeWindowIpc, HOME_SCREEN_PATH } from "../../
 import { createStartupScreen } from "../../electron/startup-screen.mjs";
 import { WELCOME_VERSION } from "../../electron/onboarding-record.mjs";
 import { freePortBlock } from "../../server/testing/ports.ts";
-import { SPOTLIGHTS } from "../../src/lib/first-conversation.ts";
 import { NOTICES } from "../../src/lib/notices.ts";
 import { waitForExit } from "../../server/testing/cleanup.ts";
 import type { CloudSendFixture } from "./cloud-send-fixture.ts";
@@ -287,7 +286,7 @@ export interface HomeWorld {
 
 /** Both sides past their welcome, so a page opens straight on its chats. */
 export async function welcomed(fx: CloudSendFixture): Promise<void> {
-  const onboarding = { completedAt: new Date().toISOString(), version: WELCOME_VERSION, hintsSeen: [...SPOTLIGHTS] };
+  const onboarding = { completedAt: new Date().toISOString(), version: WELCOME_VERSION, hintsSeen: ["spot.approval", "spot.connector"] };
   await fx.local("PATCH", "/api/config", { onboarding, language: "en" });
   await fx.onCloud("PATCH", "/api/config", { onboarding: { ...onboarding, hintsSeen: [...onboarding.hintsSeen, "cloud-welcome-done", "cloud-setup-hidden"] }, language: "en" });
 }

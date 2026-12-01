@@ -1,0 +1,89 @@
+{
+  "baseline": "2130e1e2fc43572886617ed782456d682cd3202b",
+  "local": {
+    "vitest": {
+      "files": 12,
+      "passed": 101,
+      "failed": 0,
+      "skipped": 0
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "remainingRetiredGuideSourceReferences": 0
+  },
+  "receipts": {
+    "retired-guidance-contract-before.json": "f3efe98f5a53d53201329b489f7ef80e874d0bc5788a153f86fb20ecb15efb04",
+    "folder-card-short-path-before.json": "62e45b5a0608a6799db501acd0a872356961c71fa89696b3b69361003ba6afb1",
+    "folder-card-short-path-final.json": "32036ae41d26617419df5453ced1116f0ff815037653c6fe39cffac3f88f4934",
+    "retired-guidance-contract-first.json": "1b52e9182ee8576a00639359fbdda099dc8a590cc3f1d4da357af5d5506e8d5b",
+    "retired-guidance-contract-final.json": "19731f2a93be0898109718699c714209d75c867e95c5e0dcdc8db4c6e9afcc56",
+    "retired-guidance-typecheck-final.log": "728b59aba9d9069aaa45728cad8219dcc0c583cdd22e92487ec7e5bc448625b0",
+    "retired-guidance-lint-final.log": "61478c4065553712148e2804babc69c40a18edc4f422a8dee169cf9b8f6d938e",
+    "retired-guidance-reference-audit.json": "56e1df8820235a3f8cd1b3473caf8187cbf12156f1563b52a7a317426e8b4d9f"
+  },
+  "sourceFingerprints": {
+    "scripts/testing/one-workspace-fixture.ts": "ad50ccc9862c8472192826d5d32d4a51f26ace5cc714123f997ef2bf1d3415de",
+    "scripts/testing/store-read-ratchet.test.ts": "b1b694040048d9a5f0d3107c3781e91178d295cb2b43b03b7f1b9017e06b66bf",
+    "scripts/testing/team-conversation-share-ui.e2e.test.ts": "931cc1fc5cd93d3b95f02531497de77c06d670099781de18869c7919064ffd4b",
+    "scripts/testing/team-private-default-ui.e2e.test.ts": "e81c66a97c99cc1d6023040f3df44fd50515537ea972da6e1a5e45b012a9d422",
+    "scripts/testing/team-side-switch-ui.e2e.test.ts": "a14d7f79a6acc4178abad4ddd52982edd9869f3b8f507e9fca5b54c1e00074d6",
+    "scripts/verify-onboarding-ui.ts": "8700f4bc3a84cb2bfd3aa4346437dafbf118aa05045f74ae757f0f77db2e7142",
+    "server/folder-access.test.ts": "23437527c6c13f1e7bb83b16c5812c5f3982c17347cec88d0ce41b664fabd404",
+    "server/host/folder-access.test.ts": "05cbaea917627a130f3b99561cb940455e7281f70fc95423344a7b8f2611b222",
+    "src/App.tsx": "3495f019a7d8f7ac6f915e5a4aa7c8847fc507c72fc66c98bb85073da9a06420",
+    "src/components/CardHint.test.ts": "dc68bf4e8d3eda4cae231afc17c17b23b3e9c77a38d2a3093c97ebdb166a8478",
+    "src/components/CardHint.tsx": "202ec28242fda76c132d1ede3297b32e733c6b326b1f973876aa3239e53690ad",
+    "src/components/SettingsModal.cloudPlan.test.ts": "a1bf7602c2c031434ad860d7b2a7565068d2871a36830a7f26f26648a4c40805",
+    "src/components/SettingsModal.serverPairing.test.ts": "06e8d5914db6d8372e8e235012e4376d4093e572b22ec5c26835a0ca3e30ec29",
+    "src/components/notice-dialogs.test.ts": "938cee151eeb08194cc270198d5752e052b28c973a6ba8ccbcd302a786c39d45",
+    "src/components/notice-dialogs.ts": "53242e452700af0c36f1203deb57d906f25e79ad3b7668bd53669be37c0a44af",
+    "src/hooks/use-popover-dismiss.test.ts": "2fab4dd56bbe864c019b11177e5fffee04528cf8813f9acd52de47a6a677bd40",
+    "src/hooks/use-popover-dismiss.ts": "8a2f20e71e9eca53d9e8946fd50d259121e66a0a6fbc360f6b5d7283fb967adb",
+    "src/lib/onboarding.test.ts": "90bde5ed66a7f5e10c1ba9fa5d7f7e1ce45354a84b4a53aa8351e86849a2e574",
+    "src/lib/onboarding.ts": "66b8cd22b89b78654ad7ba6a3b0f3cce9cbd235741fafa9f988144e892408583",
+    "server/testing/short-fixture-path.ts": "a8ae3921d9fcbf2236be26eab5513be012fd031f98d0a10cb2b194cafaccc1ab"
+  },
+  "deletedSourceGitFingerprints": {
+    "src/components/onboarding/FirstConversationTour.test.ts": "35591c87b6d1540fa99819681d918a782211192251f3b89eaf48f49318bd9539",
+    "src/components/onboarding/FirstConversationTour.tsx": "79fa836113c7d10e3986aa06366e229178e7f41fdef4258a13e51e927fe1942d",
+    "src/components/onboarding/Spotlight.tsx": "d37f4d4cd1855868e63533c47bb92fe775f9ecf4f0c1ca747894ec7fb61b2371",
+    "src/lib/first-conversation.test.ts": "8c070278dd222983a4d57fb4dae7db968bf06733ea26d846a889c049150494d9",
+    "src/lib/first-conversation.ts": "ca0b576436de43c4676b62f5809826df78ebe3adccbbfaa9d172f88a51dc35ee"
+  },
+  "removedCases": {
+    "retiredModuleTests": 15,
+    "retiredDialogTest": 1,
+    "unusedModeCase": 1,
+    "duplicateModeIterations": 3,
+    "total": 20
+  },
+  "fullWindows": {
+    "run": 46583274598,
+    "sha": "e60df3d8d9bf3358c1cb6d9d9a2b48489be2dabd",
+    "status": "failed",
+    "totalFiles": 2845,
+    "failedFiles": 256,
+    "passed": 38384,
+    "failed": 515,
+    "skipped": 1026,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-e60df3d8d9.json"
+  },
+  "boundaries": {
+    "rootSync": true,
+    "fullWindowsRerunAfterThisBatch": false,
+    "installationExecuted": false,
+    "welinkDeferredByUser": true,
+    "noLiveAppDataUsed": true,
+    "noNewSkips": true,
+    "teamFixturesAndPermissionCoveragePreserved": true,
+    "teamUiEndToEndRerun": false,
+    "merged": false,
+    "released": false
+  },
+  "rootSync": {
+    "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\retired-guidance-contract-root-sync.json",
+    "sha256": "f8401298a9b8988e9318fda20c3ea4162465f67d226adca97a8a86d12b646b51",
+    "indexPreserved": true
+  }
+}

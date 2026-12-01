@@ -10,7 +10,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { WELCOME_VERSION } from "../../electron/onboarding-record.mjs";
 import { hostTimeout } from "../../server/testing/host-timeout.ts";
-import { SPOTLIGHTS } from "../../src/lib/first-conversation.ts";
 import { NOTICES } from "../../src/lib/notices.ts";
 import { launchCloudSendFixture, type CloudSendFixture, type CloudTeamFixture } from "./cloud-send-fixture.ts";
 import { agentBrowser, ensureUiBrowser, sessionEnv } from "./control-ai-bot-ui.ts";
@@ -117,7 +116,7 @@ async function openAs(who: Who, size: readonly [string, string]) {
       team: { id: "team-acme-share-ui", name: "Acme", engine: ENGINE, env: { AI_BOT_TEAM_PRESENCE_GRACE_MS: "1000" } } });
     team = fx.team!;
     for (const [who, role] of [["olive", "owner"], ["rui", "member"], ["marta", "member"], ["ana", "member"]] as const) tokens[who] = (await team.pair({ email: emails[who], role })).token!;
-    const onboarding = { completedAt: new Date().toISOString(), version: WELCOME_VERSION, hintsSeen: [...SPOTLIGHTS, "cloud-welcome-done", "cloud-setup-hidden"] };
+    const onboarding = { completedAt: new Date().toISOString(), version: WELCOME_VERSION, hintsSeen: ["spot.approval", "spot.connector", "cloud-welcome-done", "cloud-setup-hidden"] };
     expect((await as("olive", "PATCH", "/api/config", { onboarding, language: "en" })).status).toBe(200);
     for (const who of ["rui", "marta", "ana"] as const) {
       expect((await as(who, "PUT", "/api/me/welcome", { welcomed: true })).status).toBe(200);

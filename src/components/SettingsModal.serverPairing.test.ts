@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppSettingsSection } from "@/state/store";
 import { SettingsModal } from "./SettingsModal";
 
-// These pin the card as always offered; the server decides who may act.
 const fixture = vi.hoisted(() => ({ section: "companion" as AppSettingsSection, config: undefined as { cloudHome?: boolean } | undefined, phonePairing: 0 }));
 
 vi.mock("./DesktopCapabilities", () => ({ useDesktopCapabilities: () => ({ capabilities: {} }) }));
@@ -15,10 +14,7 @@ vi.mock("@/state/store", async (importOriginal) => ({
   api: vi.fn(),
   useStore: () => ({ state: { appSettingsSection: fixture.section, config: fixture.config, appSettingsPhonePairing: fixture.phonePairing, instances: [], bots: [] }, dispatch: vi.fn() }),
 }));
-vi.mock("./RemoteComputerSection", () => ({ RemoteComputerSection: () => null }));
-vi.mock("./CustomDomainSettings", () => ({ CustomDomainSettings: () => null }));
-vi.mock("./settings/pages/DevicesPage", () => ({ DevicesPage: () => "DEVICES_PAGE" }));
-vi.mock("./ServerPairingCard", () => ({ ServerPairingCard: () => "SERVER_PAIRING_CARD_MARKER" }));
+vi.mock("./settings/pages/SettingsPageBody", () => ({ SettingsPageBody: ({ page }: { page: string }) => `SETTINGS_BODY_${page}` }));
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -34,45 +30,46 @@ afterEach(() => {
 
 const render = () => renderToStaticMarkup(createElement(SettingsModal));
 
-describe("the old phone section, opened by Connect your phone or a link", () => {
-  it("opens Devices on a hosted server reached from a browser (no window.ogb), with no pairing card of its own", () => {
+describe("retired phone and device settings links", () => {
+  it("opens Runtime environments from a browser without a pairing page", () => {
     vi.stubGlobal("window", {});
     const html = render();
-    expect(html).toContain('data-settings-page-open="devices"');
-    expect(html).toContain("DEVICES_PAGE");
-    expect(html).not.toContain("SERVER_PAIRING_CARD_MARKER");
+    expect(html).toContain('data-settings-page-open="desktops"');
+    expect(html).toContain("SETTINGS_BODY_desktops");
+    expect(html).not.toContain('data-settings-page="devices"');
   });
 
-  it("opens Devices inside the desktop app, on this computer and on the server it owns alike", () => {
+  it("opens Runtime environments in the desktop app regardless of an old pairing counter", () => {
     fixture.phonePairing = 3;
     vi.stubGlobal("window", { ogb: { companion: {} } });
-    expect(render()).toContain("DEVICES_PAGE");
+    expect(render()).toContain("SETTINGS_BODY_desktops");
     vi.stubGlobal("window", { ogb: {} });
-    expect(render()).toContain("DEVICES_PAGE");
+    expect(render()).toContain("SETTINGS_BODY_desktops");
   });
 
-  it("is not a page for a desktop that drives another computer: it opens This app's place of that connection instead", () => {
+  it("keeps an old remote-client flag from restoring a separate device page", () => {
     vi.stubGlobal("window", { ogb: { remoteClient: { active: true } } });
     const html = render();
-    expect(html).not.toContain("DEVICES_PAGE");
+    expect(html).toContain('data-settings-page-open="app"');
+    expect(html).not.toContain("SETTINGS_BODY_desktops");
     expect(html).not.toContain('data-settings-page="devices"');
   });
 
   it("on an AI Bot Cloud home, which is personal, offers no People section to invite anyone", () => {
     vi.stubGlobal("window", {});
-    expect(render()).toContain(">People<");
+    expect(render()).not.toContain(">People<");
     fixture.config = { cloudHome: true };
     const html = render();
-    expect(html).toContain("DEVICES_PAGE");
+    expect(html).toContain("SETTINGS_BODY_desktops");
     expect(html).not.toContain(">People<");
   });
 
-  it("is Devices on this computer and on a server's own page alike, never Phone & devices", () => {
+  it("uses the Runtime environments navigation label in the app and browser", () => {
     vi.stubGlobal("window", { ogb: { companion: {} } });
-    expect(render()).toContain(">Devices<");
+    expect(render()).toContain(">Runtime environments<");
     vi.stubGlobal("window", {});
     const html = render();
-    expect(html).toContain(">Devices<");
+    expect(html).toContain(">Runtime environments<");
     expect(html).not.toContain("Phone &amp; devices");
     expect(html).not.toContain("This server");
   });

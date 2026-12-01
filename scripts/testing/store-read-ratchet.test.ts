@@ -174,7 +174,6 @@ const READS: Record<string, number> = {
   "src/components/keys/KeysLink.tsx": 1,
   "src/components/onboarding/ChiefIntro.tsx": 1,
   "src/components/onboarding/ConnectAi.tsx": 1,
-  "src/components/onboarding/FirstConversationTour.tsx": 1,
   "src/components/onboarding/MeetScreen.tsx": 1,
   "src/components/onboarding/SignInPill.tsx": 1,
   "src/components/onboarding/WelcomeFlow.tsx": 1,

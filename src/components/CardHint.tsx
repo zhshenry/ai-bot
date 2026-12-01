@@ -17,14 +17,12 @@ function useStoreIfAny(): ReturnType<typeof useStore> | null {
   }
 }
 
-/** Simple mode's one-line hint on an approval or app card, the first time one shows (Advanced mode spotlights it
- * instead, FirstConversationTour). Seen once it shows, in the same record the spotlight uses. */
 export function CardHint({ id }: { id: keyof typeof COPY }) {
   const store = useStoreIfAny();
   const dispatch = store?.dispatch;
   
   const record = store?.state.config?.onboarding;
-  const [show] = useState(() => Boolean(dispatch) && true && Boolean(record?.completedAt) && !hintSeen(record, id) && !shownHere.has(id));
+  const [show] = useState(() => Boolean(dispatch) && Boolean(record?.completedAt) && !hintSeen(record, id) && !shownHere.has(id));
   useEffect(() => {
     if (!show) return;
     shownHere.add(id);

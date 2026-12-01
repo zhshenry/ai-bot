@@ -7,10 +7,8 @@ import { setLocale } from "@/lib/i18n";
 vi.mock("@/components/Avatar", () => ({ MausAvatar: () => null }));
 vi.mock("@/components/EngineLibrary", () => ({ engineReady: () => true }));
 const { otherDialogOpen, useOtherDialogOpen } = await import("./notice-dialogs");
-const { Spotlight } = await import("./onboarding/Spotlight");
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-const done = vi.fn();
 let roots: Root[];
 const mount = async (element: ReturnType<typeof createElement>) => {
   const root = createRoot(document.body.appendChild(document.createElement("div")));
@@ -19,7 +17,7 @@ const mount = async (element: ReturnType<typeof createElement>) => {
 };
 const showPopup = () => mount(createElement("div", { role: "dialog", "data-updates-consent-popup": "" }));
 
-beforeEach(() => { setLocale("en"); roots = []; done.mockClear(); });
+beforeEach(() => { setLocale("en"); roots = []; });
 afterEach(async () => { for (const root of roots) await act(async () => root.unmount()); document.body.replaceChildren(); vi.useRealTimers(); });
 
 it("knows when another dialog is open, and notices it opening and closing", async () => {
@@ -40,9 +38,9 @@ it("knows when another dialog is open, and notices it opening and closing", asyn
   expect(seen.at(-1)).toBe(false);
 });
 
-it("any dialog on screen counts, modal or not, the tour's cards and the card that says a new Cloud is set up; one not shown or the queue's own does not", async () => {
+it("any dialog on screen counts, modal or not, including a new Cloud's setup card; hidden and queue-owned dialogs do not", async () => {
   await showPopup();
-  for (const [attribute, value] of [["role", "dialog"], ["role", "alertdialog"], ["aria-modal", "true"], ["data-tour-card", ""], ["data-cloud-setup-ready", ""]]) {
+  for (const [attribute, value] of [["role", "dialog"], ["role", "alertdialog"], ["aria-modal", "true"], ["data-cloud-setup-ready", ""]]) {
     const other = document.body.appendChild(document.createElement("div"));
     other.setAttribute(attribute!, value!);
     expect(otherDialogOpen(), `${attribute}=${value}`).toBe(true);
@@ -59,22 +57,6 @@ it("any dialog on screen counts, modal or not, the tour's cards and the card tha
     expect(otherDialogOpen(), own).toBe(false);
     popup.remove();
   }
-});
-
-it("the first conversation's spotlight is a dialog the popup waits for, and an Escape meant for the spotlight reaches it", async () => {
-  const gotIt = vi.fn();
-  await mount(createElement(Spotlight, { anchor: null, placement: "below", primary: { label: "Got it", onClick: gotIt }, onDone: gotIt, children: "Approve this step" }));
-  expect(document.querySelector('[role="dialog"]')!.getAttribute("aria-modal"), "the spotlight is not modal").toBeNull();
-  expect(otherDialogOpen()).toBe(true);
-  const spotButton = [...document.querySelectorAll("button")].find(button => button.textContent === "Got it")!;
-  await showPopup(); spotButton.focus();
-  const escape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
-  await act(async () => { spotButton.dispatchEvent(escape); });
-  expect(done).not.toHaveBeenCalled(); expect(escape.defaultPrevented).toBe(false);
-  expect(gotIt).toHaveBeenCalledOnce();
-  const tab = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
-  await act(async () => { spotButton.dispatchEvent(tab); });
-  expect(tab.defaultPrevented, "nor does it pull Tab out of the spotlight").toBe(false);
 });
 
 it("the calendar's Quick create (a dialog with only a label) counts too", () => {
