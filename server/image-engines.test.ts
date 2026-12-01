@@ -48,7 +48,7 @@ describe("the switch", () => {
     expect(imageEnginesOn({ env: { AI_BOT_IMAGE_ENGINES: "1" }, platform: "linux" })).toBe(true);
     expect(imageEnginesOn({ env: { AI_BOT_IMAGE_ENGINES: "/usr/local" }, platform: "linux" })).toBe(true);
     expect(imageEnginesOn({ env: { AI_BOT_IMAGE_ENGINES: "1" }, platform: "win32" })).toBe(false);
-    expect(imageEnginesOn({ env: { AI_BOT_IMAGE_ENGINES: "1" }, platform: "win32" })).toBe(true);
+    expect(imageEnginesOn({ env: { AI_BOT_IMAGE_ENGINES: "1" }, platform: "darwin" })).toBe(true);
   });
 
   it("finds the image's prefix from Node's own place, or the absolute prefix it names", () => {

@@ -80,7 +80,7 @@ const names = (session: ChatToolSession) => session.definitions.map((definition)
 describe("this desktop's own computer in a chat turn", () => {
   it("gets longer to start on Windows, and its tools are shared by every turn on the same driver", () => {
     expect(hostComputerStartupMs("win32")).toBe(45_000);
-    expect(hostComputerStartupMs("win32")).toBe(20_000);
+    expect(hostComputerStartupMs("darwin")).toBe(20_000);
     expect(hostComputerStartupMs("linux")).toBe(20_000);
     const one = computer("C:\\cua-driver.exe").server, two = computer("C:\\cua-driver.exe").server;
     expect(one.env.AI_BOT_CONTROL_TOKEN).not.toBe(two.env.AI_BOT_CONTROL_TOKEN);

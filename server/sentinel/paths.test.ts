@@ -4,7 +4,7 @@ import { defaultSentinelOut, isInside } from "./paths.ts";
 
 describe("sentinel paths", () => {
   it("keeps Sentinel's files in the platform's state folder, outside the data dir", () => {
-    expect(defaultSentinelOut("/Users/maus/.ai-bot", "win32", "/Users/maus", {})).toBe("/Users/maus/Library/Application Support/ai-bot-sentinel");
+    expect(defaultSentinelOut("C:\\Users\\maus\\.ai-bot", "win32", "C:\\Users\\maus", {})).toBe("C:\\Users\\maus\\AppData\\Local\\ai-bot-sentinel");
     expect(defaultSentinelOut("/home/maus/.ai-bot", "linux", "/home/maus", {})).toBe("/home/maus/.local/state/ai-bot-sentinel");
     expect(defaultSentinelOut("/home/maus/.ai-bot", "linux", "/home/maus", { XDG_STATE_HOME: "/var/state/maus" })).toBe("/var/state/maus/ai-bot-sentinel");
     // a relative XDG_STATE_HOME is invalid by the spec and ignored

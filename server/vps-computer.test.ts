@@ -1351,7 +1351,7 @@ describe("remote desktop tunnel ownership", () => {
 
 describe("a missing Docker CLI", () => {
   it("gives every platform it ships one install line", () => {
-    expect(dockerCliInstallCommand("win32")).toBe("brew install docker");
+    expect(dockerCliInstallCommand("darwin")).toBeNull();
     expect(dockerCliInstallCommand("win32")).toBe("winget install -e --id Docker.DockerCLI");
     expect(dockerCliInstallCommand("linux")).toBe("sudo apt install docker-ce-cli");
     expect(dockerCliInstallCommand("freebsd")).toBeNull();

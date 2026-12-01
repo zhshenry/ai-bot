@@ -17,15 +17,14 @@ afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: tru
 const store = () => { const dir = mkdtempSync(join(tmpdir(), "aibot-verify-")); dirs.push(dir); return new VaultStore({ dataDir: dir }); };
 
 describe("credential fingerprints a move checks by", () => {
-  it("are equal for the same login and token saved on two servers, and change with the secret or the nonce", () => {
+  it("are equal for the same login saved on two servers, and change with the password, 2FA key or nonce", () => {
     const totp = parseTotpKey("otpauth://totp/x?secret=JBSWY3DPEHPK3PXP")!;
     const [here, there] = [store(), store()];
     for (const side of [here, there]) {
       side.create({ site: "example.test", hosts: ["accounts.example.test"], exactHost: false, username: "alice", password: PASSWORD, totp, source: "settings", bots: "all" });
-      side.setOnePasswordToken("ops_fake-verify");
     }
     expect(loginFingerprints(NONCE, there)).toEqual(loginFingerprints(NONCE, here));
-    expect(Object.keys(loginFingerprints(NONCE, here)).sort()).toEqual(["1password", "login:example.test|alice"]);
+    expect(Object.keys(loginFingerprints(NONCE, here))).toEqual(["login:example.test|alice"]);
     const login = there.list()[0]!;
     there.update(login.id, { password: `${PASSWORD}-2` });
     expect(loginFingerprints(NONCE, there)["login:example.test|alice"]).not.toBe(loginFingerprints(NONCE, here)["login:example.test|alice"]);
@@ -47,12 +46,12 @@ describe("credential fingerprints a move checks by", () => {
     expect(JSON.stringify(loginFingerprints(NONCE, here))).not.toContain("sk_fake");
   });
 
-  it("cover keys, MCP servers' own secrets and the person's own connected-apps project, never a sign-in that moves once", () => {
+  it("cover keys and MCP servers' own secrets while excluding retired app configuration", () => {
     const config = { openrouter: { key: KEY }, composio: { apiKey: "fake-composio-key", userId: "u1" },
       mcpServers: { docs: { type: "http", url: "https://mcp.docs.example.test/mcp", headers: { Authorization: "Bearer fake-docs" }, enabled: true },
         dodo: { command: "node", args: ["server.js"], env: { DODO_KEY: "fake-dodo" }, enabled: true } } } as unknown as AppConfig;
     const seen = connectionFingerprints(NONCE, { config });
-    expect(Object.keys(seen).sort()).toEqual(["composio", "key:openrouter", "mcp:docs", "mcp:dodo"]);
+    expect(Object.keys(seen).sort()).toEqual(["key:openrouter", "mcp:docs", "mcp:dodo"]);
     expect(seen["key:openrouter"]).toBe(fingerprint(NONCE, { openrouter: { key: KEY } }));
     const changed = connectionFingerprints(NONCE, { config: { ...config, mcpServers: { ...config.mcpServers, docs: { ...(config.mcpServers!.docs as object), headers: { Authorization: "Bearer other" } } } } as AppConfig });
     expect(changed["mcp:docs"]).not.toBe(seen["mcp:docs"]);

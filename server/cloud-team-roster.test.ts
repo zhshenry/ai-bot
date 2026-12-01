@@ -53,9 +53,8 @@ function admin(roster: Record<string, string | null>, options: { status?: number
 }
 
 describe("a Team Cloud's roster check", () => {
-  it("signs as aibot-cloud's server/cloud-team-roster.ts does", () => {
-    // The same vector is pinned in aibot-cloud tests/cloud-team-join.test.ts.
-    expect(teamRosterSignature(SECRET, "cm-test-home", "1792670400", "nonce-nonce-nonce-1", '{"v":1,"emails":["ada@acme.test"]}')).toBe("WvlpjOna5b6fkOkqkNZgLdv0c913uLp8ufS_2gFEI3Y");
+  it("pins the current roster request-signing namespace", () => {
+    expect(teamRosterSignature(SECRET, "cm-test-home", "1792670400", "nonce-nonce-nonce-1", '{"v":1,"emails":["ada@acme.test"]}')).toBe("R7BHdE9YRjP2r7lJ4JperfDl53gz1O4F_f0d0zP3cpA");
   });
 
   it("keeps a member's browser and phone signed in while they use them, with no desktop pairing again, and across a restart", async () => {

@@ -62,9 +62,9 @@ describe("a fresh profile's first navigation on Windows", () => {
     const again = await windows.open();
     expect(windows.chromes[1]!.sent.some((sent) => sent.method === "Target.createTarget" || sent.method === "Page.navigate")).toBe(false);
     await again.close();
-    const mac = backend("win32");
-    const opened = await mac.open();
-    expect(mac.chromes[0]!.sent.some((sent) => sent.method === "Target.createTarget" || sent.method === "Page.navigate")).toBe(false);
+    const linux = backend("linux");
+    const opened = await linux.open();
+    expect(linux.chromes[0]!.sent.some((sent) => sent.method === "Target.createTarget" || sent.method === "Page.navigate")).toBe(false);
     await expect(opened.browser.pages()[0]!.navigate("http://example.test/first")).rejects.toThrow(/ERR_ABORTED/);
     await opened.close();
   });

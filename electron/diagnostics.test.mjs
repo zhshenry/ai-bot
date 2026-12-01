@@ -442,9 +442,9 @@ describe("readSafeLogTail", () => {
 });
 
 describe("diagnosticsFileName", () => {
-  it("uses aibot-diagnostics-YYYYMMDD-HHmmss.txt", () => {
+  it("uses ai-bot-diagnostics-YYYYMMDD-HHmmss.txt", () => {
     expect(diagnosticsFileName(new Date(2026, 7, 22, 16, 5, 9))).toBe(
-      "aibot-diagnostics-20260822-160509.txt",
+      "ai-bot-diagnostics-20260822-160509.txt",
     );
   });
 });

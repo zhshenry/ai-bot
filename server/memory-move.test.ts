@@ -49,8 +49,9 @@ describe("moving one memory layer's notes into another", () => {
 
 it.each([
   ["en", "This note moved here from where the bot kept it before, so it can't be reverted here."],
-  ["pt-br", "Esta nota veio de onde o bot a guardava antes, então não é possível reverter a alteração aqui."],
-  ["de", "Diese Notiz wurde von dort hierher verschoben, wo der Bot sie zuvor aufbewahrte. Deshalb kann sie hier nicht zurückgesetzt werden."],
+  ["zh", "这条笔记是从机器人以前保存它的地方迁移过来的，所以在这里无法回退。"],
+  ["pt-br", "This note moved here from where the bot kept it before, so it can't be reverted here."],
+  ["de", "This note moved here from where the bot kept it before, so it can't be reverted here."],
 ])("a moved note keeps its explanation in %s", async (language, reason) => {
   const from = `from-${language}`, into = `into-${language}`;
   ensureWorkspace(from);

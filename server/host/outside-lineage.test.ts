@@ -138,8 +138,9 @@ describe("work from outside stays with that work", () => {
 describe("confinement explanations follow the conversation language without choosing branches by translated text", () => {
   it.each([
     ["en", "Work from outside came into this conversation", "This bot's AI can't run it that way.", "This conversation is from before the Cloud was only yours"],
-    ["pt-br", "Esta conversa recebeu trabalho de fora", "A IA deste bot não pode trabalhar dessa forma.", "Esta conversa é de antes de o Cloud ser só seu"],
-    ["de", "Arbeit von außerhalb ist in diese Unterhaltung gelangt", "Die KI dieses Bots kann so nicht arbeiten.", "Diese Unterhaltung stammt aus der Zeit, bevor die Cloud nur dir gehörte"],
+    ["zh", "有来自外部的工作进入了这个对话", "这个机器人的 AI 无法以这种方式运行它。", "这个对话是在 Cloud 只属于你之前留下的"],
+    ["pt-br", "Work from outside came into this conversation", "This bot's AI can't run it that way.", "This conversation is from before the Cloud was only yours"],
+    ["de", "Work from outside came into this conversation", "This bot's AI can't run it that way.", "This conversation is from before the Cloud was only yours"],
   ])("keeps both refusal branches in %s", (language, outside, prefix, old) => {
     const w = world({ language: () => language });
     w.lineage.mark("hook-run");

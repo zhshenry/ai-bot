@@ -125,10 +125,10 @@ describe("pressing Set me up", () => {
     expect(s.waiting()).toEqual({ at: expect.any(Number), by: "member-a" });
   });
 
-  it("speaks the app's language", () => {
+  it("uses English when a saved app language has been retired", () => {
     const s = setup();
     const pressed = askForSetup(s.store, s.bot.id, s.threadId, "pt-BR");
-    expect(pressed.ok && "message" in pressed && pressed.message.text).toMatch(/^Ótimo\./);
+    expect(pressed.ok && "message" in pressed && pressed.message.text).toMatch(/^Great\./);
   });
 });
 
