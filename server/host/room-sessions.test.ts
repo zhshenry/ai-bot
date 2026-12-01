@@ -174,10 +174,11 @@ describe("renderRoomDelta", () => {
 });
 
 describe("which engines keep a room session", () => {
-  it("is Claude Code alone, for as long as its driver keeps a quiet process", () => {
-    expect(Object.keys(ROOM_SESSION_ENGINES)).toEqual(["claudeAgent"]);
+  it("tracks Claude and Pi sessions for the configured idle window", () => {
+    expect(Object.keys(ROOM_SESSION_ENGINES)).toEqual(["claudeAgent", "pi-agent"]);
     expect(roomSessionIdleMs("claudeAgent", {})).toBe(10 * 60_000);
     expect(roomSessionIdleMs("claudeAgent", { AI_BOT_CLAUDE_SESSION_IDLE_MS: "60000" })).toBe(60_000);
+    expect(roomSessionIdleMs("pi-agent", { AI_BOT_SESSION_IDLE_MS: "60000" })).toBe(60_000);
     for (const other of ["codex", "museCode", "piAgent", "constructor", "toString"]) expect(roomSessionIdleMs(other, {})).toBeUndefined();
   });
 });

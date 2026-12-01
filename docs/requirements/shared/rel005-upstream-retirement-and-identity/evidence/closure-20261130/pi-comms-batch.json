@@ -1,0 +1,71 @@
+{
+  "baseline": "b9dbd04888195ef86f8452bf36c79a66008d33d0",
+  "local": {
+    "vitest": {
+      "files": 10,
+      "passed": 397,
+      "failed": 0,
+      "skipped": 0
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "routineCommsCasesRetained": 30,
+    "newPiBudgetCase": 1
+  },
+  "receipts": {
+    "comms-pi-current-before.json": "eba7a77b0c9bf59bc7cb3d0c151e6ac01022bf5dcdaa5884013121254b53fbca",
+    "comms-pi-consult-candidate-second.json": "3c543862ee8270d521cb63efeaab10c93cbf525e98e1458fd990b6e5db680a2c",
+    "comms-pi-contracts-first.json": "910d4ea5bb67a19122d8069844d782d6b09beb52a037e068575704ca2e2a1092",
+    "comms-pi-recovery-second.json": "9d5b39c92d0f5224cf470a3b6518a693ca12c3555514a8bc2af3fa5c192bcc34",
+    "pi-step-cap-before.json": "313ecd63dd19ea5a3f6626c92bfbbe158dadb383870b7d17de4a1c7a1b8ef08d",
+    "comms-pi-full-first.json": "871b8dc296b707e0e5f8eca47f5bed1b83ecfca3fe2fe15348f5628c93e9423e",
+    "pi-step-cap-second.json": "e758de7c283629cf85a966fa90dd7998469ed7c213477d099d32c817360efe82",
+    "comms-pi-related-first.json": "197eda53ecd23cc90acfd8eca5fa5c2601f628a372bf8f59477ad64794bb1b2a",
+    "comms-pi-final.json": "82f3ff93fc9c043f54515cbcffc29b35ab290f0cbf6401ae313b3b6052344970",
+    "comms-pi-guarded-final.json": "610841c1599678f734db080833a07e3571694117ba180d32d50549575fa76516",
+    "comms-pi-guarded-typecheck-final.log": "728b59aba9d9069aaa45728cad8219dcc0c583cdd22e92487ec7e5bc448625b0",
+    "comms-pi-guarded-lint-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "sourceFingerprints": {
+    "server/agents-turn.test.ts": "e759c2c501eb4b9e20ea81f6beaa1bd8b752a96bab3fca3795b76101a2083509",
+    "server/comms.test.ts": "9b79462bf6d08c07f81f9a0fa77e388001f99acfb0ac8d5a8133f7cc11e1d01e",
+    "server/drivers/pi-agent.test.ts": "fecdccacb9a746d112f2bd0b50fa0ea274054b6f1aab1d7bd5f7ed8a40374ffc",
+    "server/drivers/pi-agent.ts": "ee34a120a132b419b3c8a5617406cbaf4f173850e18644814429b624e86d3949",
+    "server/host/room-sessions.test.ts": "a047a387e72b81d8dc7b16ba909cd60e0df9530573effefba808ef9a97954b1f",
+    "server/host/room-sessions.ts": "d3051d4f67455cd4cc6dbc327bfadb6df01a871a32479b8d0e789050bfc6d320",
+    "server/index.ts": "0d6907fd57d0e8d2e5ee42708cffe217f1bb266e6324769f4abeafd9f6fbd892"
+  },
+  "fullWindows": {
+    "run": 46589181360,
+    "sha": "b9dbd04888195ef86f8452bf36c79a66008d33d0",
+    "status": "failed",
+    "totalFiles": 2843,
+    "failedFiles": 247,
+    "passed": 38396,
+    "failed": 483,
+    "skipped": 1026,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-b9dbd04888.json"
+  },
+  "excludedReceipt": {
+    "file": "comms-pi-consult-first.json",
+    "reason": "Command ran the root checkout; excluded from candidate acceptance."
+  },
+  "boundaries": {
+    "rootSync": true,
+    "fullWindowsRerunAfterThisBatch": false,
+    "installationExecuted": false,
+    "welinkDeferredByUser": true,
+    "isolatedMcpAndModelOnly": true,
+    "nativeCliOnlyAsApplication": true,
+    "noLiveAppDataUsed": true,
+    "noNewSkips": true,
+    "merged": false,
+    "released": false
+  },
+  "rootSync": {
+    "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\pi-comms-root-sync.json",
+    "sha256": "23887fbb7411630a5600f85ec21d9240f606f5ee3cd11ba5fff692134e5afbcb",
+    "indexPreserved": true
+  }
+}

@@ -4766,7 +4766,7 @@ bus.subscribe((event: RuntimeEvent) => {
     if (event.turnId && store.botByThread(event.threadId)) {
       const reply = event.ok ? store.messagesFor(event.threadId).findLast(message =>
         message.role === "bot" && message.kind === "text" && message.turnId === event.turnId)?.text : undefined;
-      const text = event.ok ? reply || event.stopReason || "The bot finished without a text reply"
+      const text = event.ok ? reply || "The bot finished without a text reply"
         : stoppedTurnText(event.threadId, event.turnId, undefined, event.stopReason);
       const stop = event.ok ? undefined : turnStops.read(event.threadId, event.turnId), handoffPath = stop?.handoffPath, failure = stop?.cause ?? stop?.error;
       const outcome: DirectTurnOutcome = { ok: event.ok, text: unansweredApprovals.annotate(event.threadId, event.turnId, text.slice(0, 12_000), event.ok), ...approvalAsk(store.botByThread(event.threadId)?.id, event.threadId, event.turnId),

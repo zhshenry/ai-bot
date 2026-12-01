@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createPiAgentRuntime, PiAgentDriver } from "./pi-agent.ts";
 import { recordEvents } from "../testing/events.ts";
@@ -104,6 +104,22 @@ describe("in-process Pi Agent runtime", () => {
     const { completed, events } = await run(fixture(), { ephemeral: true });
     expect(completed).toMatchObject({ ok: false, stopReason: "tool_failed" });
     expect(events).toContainEqual(expect.objectContaining({ type: "item.completed", itemId: "refused-call", ok: false, output: "Tool was refused" }));
+    expect(fx.close).toHaveBeenCalledOnce();
+  });
+
+  it("stops after 200 executed tools and retains a continuation handoff", async () => {
+    answer = (_body, n) => stream({ tool_calls: [{ index: 0, id: `call-${n}`, type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls");
+    const { completed, events } = await run(fixture(), { ephemeral: true });
+    expect(fx.execute).toHaveBeenCalledTimes(200);
+    expect(completed).toMatchObject({ ok: false, stopReason: "error" });
+    expect(events).toContainEqual(expect.objectContaining({ type: "runtime.error", terminal: true, message: expect.stringMatching(/^Stopped after 200 tool calls without a final answer\./) }));
+    const cap = events.find(event => event.type === "cap.exhausted");
+    expect(cap).toMatchObject({ reason: "cap", handoffPath: expect.any(String) });
+    if (cap?.type !== "cap.exhausted") throw new Error("missing Pi continuation handoff");
+    const handoff = readFileSync(cap.handoffPath, "utf8");
+    expect(handoff).toContain("fixture_sum");
+    expect(handoff).toContain("Tool calls used: 200");
+    rmSync(cap.handoffPath);
     expect(fx.close).toHaveBeenCalledOnce();
   });
 

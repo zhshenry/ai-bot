@@ -16,6 +16,7 @@ import { assertImageTransport, chatImageBudget, chatUserContent, type ChatConten
 import { mountChatTools, withHostFileTools, type ChatToolResult, type ChatToolSession } from "./chat-mcp-tools.ts";
 import { PI_AGENT_DRIVER, PI_AGENT_INSTANCE, type PiModelCatalog, type PiProtocol } from "../../shared/pi-agent.ts";
 import { discoverPiModels, piModelKey } from "../pi-model-discovery.ts";
+import { writeTurnHandoff, type HandoffInput } from "../turn-continuation.ts";
 
 export { PI_AGENT_DRIVER, PI_AGENT_INSTANCE };
 export type { PiProtocol };
@@ -120,6 +121,8 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
     emit({ ...base(), type: "turn.started" });
     void (async () => {
       let tools: ChatToolSession | undefined, failure: string | undefined, lastToolFailed = false;
+      let capped = false, calls = 0;
+      const performed: HandoffInput["messages"] = [], started = new Map<string, { name: string; arguments: string }>();
       const denials: string[] = [], usage = { input: 0, output: 0, cachedInput: 0 };
       const retainImages = chatImageBudget();
       const session = sessionFor(turn), directory = join(DATA_DIR, "pi-agent-sessions"), file = join(directory, `${session}.json`);
@@ -189,10 +192,17 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         if (rebuilding) messages = (turn.transcript ?? []).map((entry): AgentMessage => entry.role === "user"
           ? { role: "user", content: entry.text, timestamp: Date.now() }
           : { role: "assistant", content: [{ type: "text", text: entry.text }], api: config.protocol, provider: input.instanceId, model: model.id, usage: emptyUsage(), stopReason: "stop", timestamp: Date.now() });
-        let calls = 0;
         const agent = new Agent({ initialState: { model, messages, systemPrompt: turn.system ?? "", tools: registered, thinkingLevel: turn.effort === "ultra" ? "max" : turn.effort === "none" ? "off" : turn.effort ?? "off" },
           streamFn: streams[config.protocol], getApiKey: () => key || "local", sessionId: session, toolExecution: "sequential",
-          beforeToolCall: async () => ++calls > 200 ? { block: true, terminate: true, reason: "Pi Agent reached the tool-call limit. Check completed steps before continuing." } : undefined });
+          beforeToolCall: async ({ toolCall, args }) => {
+            if (++calls <= 200) {
+              started.set(toolCall.id, { name: toolCall.name, arguments: safe(JSON.stringify(args)) });
+              return;
+            }
+            capped = true;
+            failure = "Stopped after 200 tool calls without a final answer. The steps so far already ran, so ask only for what's left.";
+            return { block: true, terminate: true, reason: failure };
+          } });
         running.agent = agent;
         abort.signal.addEventListener("abort", () => agent.abort(), { once: true });
         abort.signal.throwIfAborted();
@@ -214,8 +224,10 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
           } else if (event.type === "tool_execution_end") {
             lastToolFailed = event.isError;
             const result = event.result as { content?: Array<{ type: string; text?: string }> };
-            emit({ ...base(), type: "item.completed", itemType: "tool", itemId: event.toolCallId, ok: !event.isError,
-              output: safe(result.content?.flatMap((part) => part.type === "text" && part.text ? [part.text] : []).join("\n") ?? "") });
+            const output = safe(result.content?.flatMap((part) => part.type === "text" && part.text ? [part.text] : []).join("\n") ?? "");
+            const called = started.get(event.toolCallId);
+            if (called) performed.push({ role: "assistant", tool_calls: [{ function: called }] }, { role: "tool", content: JSON.stringify({ ok: !event.isError, text: output }) });
+            emit({ ...base(), type: "item.completed", itemType: "tool", itemId: event.toolCallId, ok: !event.isError, output });
           }
         });
         emit({ ...base(), type: "session.started", sessionId: turn.ephemeral ? null : session, model: model.id });
@@ -235,6 +247,11 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         approval.close();
         try { await tools?.close(); } catch { failure = "Tool processes could not be stopped; check their state before retrying."; }
         if (failure && !abort.signal.aborted) emit({ ...base(), type: "runtime.error", terminal: true, message: failure });
+        if (capped && failure?.startsWith("Stopped after 200 tool calls") && !abort.signal.aborted) {
+          const handoffPath = writeTurnHandoff({ threadId: turn.threadId, turnId, model: turn.model, usage, hasUsage: true, failure,
+            toolCalls: started.size, task: safe(turn.text), messages: performed });
+          if (handoffPath) emit({ ...base(), type: "cap.exhausted", handoffPath, reason: "cap" });
+        }
         active.delete(turn.threadId);
         emit({ ...base(), type: "turn.completed", ok: !failure && !abort.signal.aborted && !denials.length && !lastToolFailed,
           stopReason: abort.signal.aborted ? "interrupted" : failure ? "error" : denials.length ? "permission_denied" : lastToolFailed ? "tool_failed" : "completed", usage, cost: null, ...(denials.length ? { denials } : {}) });
@@ -250,7 +267,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
     refreshModels,
     get models() { return catalog(); },
     snapshot: async () => config.url && models.length ? { state: "available" } : { state: "unavailable", reason: "请配置 Pi Agent 的模型连接。" },
-    adapter: { provider: PI_AGENT_DRIVER, capabilities: { sessionModelSwitch: "in-session", computerMcp: true, localComputerMcp: true, browserMcp: true, nativeImageInput: true, images: true,
+    adapter: { provider: PI_AGENT_DRIVER, capabilities: { strictResume: true, sessionModelSwitch: "in-session", computerMcp: true, localComputerMcp: true, browserMcp: true, nativeImageInput: true, images: true,
       customMcp: true, agentsMcp: true, dataMcp: true, emailMcp: true, phoneMcp: true, queueing: true, guestTurns: "confined", askTool: { kind: "native", name: ASK_USER_TOOL } },
       sendTurn,
       interruptTurn: async (threadId, turnId) => { const running = active.get(threadId);if (running && (!turnId || running.turnId === turnId)) { running.abort.abort();await running.done; } },

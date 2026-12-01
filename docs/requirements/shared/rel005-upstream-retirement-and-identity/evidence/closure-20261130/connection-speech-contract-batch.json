@@ -42,7 +42,7 @@
   },
   "boundaries": {
     "rootSync": true,
-    "fullWindowsRerunAfterThisBatch": false,
+    "fullWindowsRerunAfterThisBatch": true,
     "installationExecuted": false,
     "welinkDeferredByUser": true,
     "noVendorServiceOrMicrophoneUsed": true,
@@ -56,5 +56,17 @@
     "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\connection-speech-contract-root-sync.json",
     "sha256": "e3c49ce4588cc4a42e9fbf695d7020eb63cdbb92214b06e8a460550e27597088",
     "indexPreserved": true
+  },
+  "fullWindowsAfterBatch": {
+    "run": 46585775733,
+    "sha": "2130e1e2fc43572886617ed782456d682cd3202b",
+    "status": "failed",
+    "totalFiles": 2845,
+    "failedFiles": 254,
+    "passed": 38396,
+    "failed": 503,
+    "skipped": 1026,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-2130e1e2fc.json"
   }
 }
