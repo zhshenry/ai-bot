@@ -11772,7 +11772,7 @@
   "keys.vps.introBefore": "一台安装了 Docker、通过 SSH 登录的 Linux 电脑。{app} 使用这台电脑上已有的 SSH 配置，不会保存密钥或密码。",
   "keys.vps.introAfter": "介绍了如何在 SSH 配置中为服务器命名。",
   "keys.vps.servers.hintPlain": "按名称添加更多服务器后，每个机器人均可在自身设置中选择。上方的服务器仍为默认服务器。",
-  "keys.vps.servers.editIn": "在设备中编辑 {name}",
+  "keys.vps.servers.editIn": "在运行环境中编辑 {name}",
   "keys.vps.field.sshSettingsName": "SSH 配置中的名称",
   "keys.vps.field.inherited": "{value}（默认）",
   "browser.sandboxSetupSteps": "浏览器沙箱设置步骤",

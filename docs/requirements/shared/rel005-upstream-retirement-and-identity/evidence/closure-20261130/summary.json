@@ -177,7 +177,7 @@
     "broken": []
   },
   "outstanding": [
-    "Repair the latest complete Windows Vitest failures (648 in 295 files on a43a6fdb49); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
+    "Repair the latest complete Windows Vitest failures (597 in 288 files on ef96f43fd8); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
     "User-relayed GrokBot live readback confirms one enabled coordinator/routine and head 17d21dc; stale routine prompt and validated final-candidate delivery remain pending",
     "Company network and authenticated WeLink CLI",
     "New release version and scope approval; real cross-version update"
@@ -259,16 +259,16 @@
     ]
   },
   "normalWindows": {
-    "run": 46563653665,
-    "sha": "a43a6fdb493842441931017a05896e0bdde9b0e2",
+    "run": 46567458815,
+    "sha": "ef96f43fd8df68c1bc94b6054b50c0583792d197",
     "status": "failed",
     "totalFiles": 2845,
-    "failedFiles": 295,
-    "passed": 38236,
-    "failed": 648,
+    "failedFiles": 288,
+    "passed": 38288,
+    "failed": 597,
     "skipped": 1041,
     "installedGate": "skipped because Windows Vitest failed",
-    "report": "windows-vitest-a43a6fdb49.json"
+    "report": "windows-vitest-ef96f43fd8.json"
   },
   "targetedAfterNormalRun": {
     "scope": "Latest full result per file; not a single full-repository run",
@@ -493,6 +493,18 @@
       "skipped": 1041,
       "installedGate": "skipped because Windows Vitest failed",
       "report": "windows-vitest-09c86a26e0.json"
+    },
+    {
+      "run": 46563653665,
+      "sha": "a43a6fdb493842441931017a05896e0bdde9b0e2",
+      "status": "failed",
+      "totalFiles": 2845,
+      "failedFiles": 295,
+      "passed": 38236,
+      "failed": 648,
+      "skipped": 1041,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-a43a6fdb49.json"
     }
   ],
   "modelPickerRepair": {
@@ -628,7 +640,21 @@
     "failed": 0,
     "skipped": 1,
     "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46567458815,
+    "windowsStatus": "failed"
+  },
+  "guardedSettingsContractBatch": {
+    "report": "guarded-settings-contract-batch.json",
+    "files": 25,
+    "passed": 328,
+    "nativePassed": 23,
+    "failed": 0,
+    "skipped": 0,
+    "rootSync": true,
     "fullWindowsRerun": false,
-    "installed": false
+    "installed": false,
+    "i18n": "passed"
   }
 }

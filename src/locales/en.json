@@ -11734,7 +11734,7 @@
   "keys.vps.introBefore": "A Linux computer with Docker that you sign in to with SSH. {app} uses the SSH settings already on this computer and never keeps keys or passwords. The ",
   "keys.vps.introAfter": " shows how to name it there.",
   "keys.vps.servers.hintPlain": "Add more servers by name; each bot can then pick one in its own settings. The one above stays the default.",
-  "keys.vps.servers.editIn": "Edit {name} in Devices",
+  "keys.vps.servers.editIn": "Edit {name} in Runtime environments",
   "keys.vps.field.sshSettingsName": "Name in your SSH settings",
   "keys.vps.field.inherited": "{value} (default)",
   "devicesPage.pairing.pending": "Unavailable",

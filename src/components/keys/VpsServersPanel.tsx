@@ -69,11 +69,10 @@ function AddDefault({ onNotice }: { onNotice: (notice: string | null) => void })
   );
 }
 
-/** A named server, as a row that opens it on Devices, where it is edited and removed. */
 function ServerLink({ server }: { server: VpsNamedServer }) {
   const shell = useContext(SettingsShellContext);
   const dispatch = useStoreDispatch();
-  const open = () => (shell ? shell.go("desktops", sshServerAnchor(server.sshAlias)) : dispatch({ type: "toggleAppSettings", open: true, section: "devices" }));
+  const open = () => (shell ? shell.go("desktops", sshServerAnchor(server.sshAlias)) : dispatch({ type: "toggleAppSettings", open: true, section: "desktops" }));
   return (
     <button type="button" data-vps-server-link={server.sshAlias} onClick={open} aria-label={t("keys.vps.servers.editIn", { name: server.name })}
       className="-mx-2 flex min-h-10 w-[calc(100%+16px)] cursor-pointer items-center gap-3 rounded-md px-2 py-2 text-start hover:bg-ink/[0.03] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">
@@ -82,7 +81,7 @@ function ServerLink({ server }: { server: VpsNamedServer }) {
         <span className="break-all text-[12px] leading-4 text-ink-secondary">{t("keys.vps.sshSettingsName", { alias: server.sshAlias })}</span>
       </span>
       <span className="flex shrink-0 items-center gap-1 text-[12px] leading-4 text-ink-secondary">
-        {t("settings.page.devices")}
+        {t("settings.page.runtime")}
         <ChevronRight size={14} aria-hidden="true" className="text-ink-tertiary rtl:-scale-x-100" />
       </span>
     </button>

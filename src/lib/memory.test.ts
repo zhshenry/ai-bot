@@ -129,7 +129,6 @@ describe("journalSource", () => {
 
 describe("small helpers", () => {
   it("labels the file manager by platform", () => {
-    expect(fileManagerLabel("win32")).toBe("Show in Finder");
     expect(fileManagerLabel("win32")).toBe("Show in Explorer");
     expect(fileManagerLabel("linux")).toBe("Show in file manager");
     expect(fileManagerLabel(undefined)).toBe("Show in file manager");

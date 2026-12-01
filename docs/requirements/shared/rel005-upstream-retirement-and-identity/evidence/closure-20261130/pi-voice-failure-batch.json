@@ -135,7 +135,7 @@
   },
   "boundaries": {
     "rootSync": true,
-    "fullWindowsRerunAfterThisBatch": false,
+    "fullWindowsRerunAfterThisBatch": true,
     "installationExecuted": false,
     "welinkDeferredByUser": true,
     "noFocusedCountsSubtractedFromFullFailures": true,
@@ -148,5 +148,17 @@
     "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\pi-voice-failure-root-sync.json",
     "sha256": "533b712da2d4a75b106a33a60cd270deb215f03782ab54fab40c0d1014ca0d5c",
     "indexPreserved": true
+  },
+  "fullWindowsAfterBatch": {
+    "run": 46567458815,
+    "sha": "ef96f43fd8df68c1bc94b6054b50c0583792d197",
+    "status": "failed",
+    "totalFiles": 2845,
+    "failedFiles": 288,
+    "passed": 38288,
+    "failed": 597,
+    "skipped": 1041,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-ef96f43fd8.json"
   }
 }

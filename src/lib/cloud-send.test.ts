@@ -35,7 +35,7 @@ describe("choosing which bots move", () => {
     expect(botMoveLine(move("done", 12))).toEqual({ kind: "done", text: "12 bots live on My Cloud now." });
     expect(botMoveLine(move("failed")).kind).toBe("failed");
     setLocale("zh");
-    expect(botMoveLine(move("done", 1)).text).toBe("Ada lives on My Cloud now.");
+    expect(botMoveLine(move("done", 1)).text).toBe("Ada 现在位于我的云端。");
   });
 
   it("says nothing on the move's line while the person is asked, and nothing waits for it", () => {
@@ -71,7 +71,7 @@ describe("the one-time move's line", () => {
     expect(moveLine({ phase: "wait", queued: { name: "" } }, "local")?.text).toBe("Waiting for your other computer to finish moving to My Cloud. Your bots move right after.");
     expect(moveLine({ phase: "finishing", checking: { step: "chats", done: 1, total: 2, bots: 3 }, place: "Garage server" }, "local")?.text).toBe("Moving to Garage server… checking 3 bots' chats there, 50%");
     setLocale("zh");
-    expect(moveLine({ phase: "finishing", checking: { step: "chats", done: 400, total: 1000, bots: 25 } }, "local")?.text).toBe("Moving to My Cloud… checking 25 bots' chats there, 40%");
+    expect(moveLine({ phase: "finishing", checking: { step: "chats", done: 400, total: 1000, bots: 25 } }, "local")?.text).toBe("正在迁移到我的云端…正在检查 25 个机器人的聊天，40%");
   });
 
   it("says where the move is on whichever page is open, and who it waits for", () => {
@@ -185,12 +185,12 @@ describe("a refusal the preload words before main is asked", () => {
   const unclicked = en["cloudAccount.keepHere.unclicked"];
   const keys = ["cloudAccount.keepHere.unclicked", "cloudSend.move.unclicked", "teamMove.unclicked"] as const;
 
-  it("is the preload's own sentence", () => {
+  it("does not expose the retired workspace migration bridge", () => {
     const preload = readFileSync(new URL("../../electron/preload.cjs", import.meta.url), "utf8");
-    for (const key of keys) expect(preload, key).toContain(`new Error(${JSON.stringify(en[key])})`);
+    for (const channel of ["one-home:", "cloud-send:", "team-move:"]) expect(preload).not.toContain(channel);
   });
 
-  it("each one shown on a page reads in pt-BR", () => {
+  it("localizes saved refusal messages in Chinese", () => {
     setLocale("zh");
     for (const key of keys) expect(ipcErrorText(new Error(en[key])), key).toBe(chinese[key]);
   });

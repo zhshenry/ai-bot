@@ -15,4 +15,6 @@ it("every Settings page a Cloud's page can ask This computer for gets through th
   require("../../../electron/preload.cjs");
   for (const page of SETTINGS_PAGES) handlers.get("app:open-settings")?.({}, page.id);
   expect(reached).toEqual(SETTINGS_PAGES.map((page) => page.id));
+  for (const invalid of ["javascript:alert(1)", "https://external.example.test", { section: "shortcuts" }]) handlers.get("app:open-settings")?.({}, invalid);
+  expect(reached.slice(-3)).toEqual([undefined, undefined, undefined]);
 });

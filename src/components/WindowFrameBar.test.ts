@@ -123,7 +123,7 @@ describe("the window frame's top bar", () => {
 
   it("shows a download arrow in the accent while an update waits, its words in its name, and the sidebar's round buttons step aside for it", async () => {
     fixture.update = { status: "downloading", percent: 45.4 };
-    await mount(createElement("div", null, createElement(WindowFrameBar), createElement("aside", null, createElement(UpdateIndicator))));
+    await mount(createElement("div", null, createElement(WindowFrameBar), createElement("aside")));
     const arrow = () => bar()!.querySelector<HTMLButtonElement>("[data-update-indicator]")!;
     expect(arrow().textContent, "an icon, no words on the bar").toBe("");
     expect(arrow().getAttribute("aria-label")).toBe("Downloading an update, 45%");
@@ -142,10 +142,10 @@ describe("the window frame's top bar", () => {
   });
 
   const simpleWindow = (sidebarUpdate: boolean) =>
-    createElement("div", null, createElement(WindowFrameBar, { sidebarUpdate }), createElement("aside", null, createElement(UpdateIndicator)));
+    createElement("div", null, createElement(WindowFrameBar, { sidebarUpdate }), createElement("aside", null, sidebarUpdate && createElement(UpdateIndicator)));
   const sidebarButton = () => host.querySelector<HTMLButtonElement>("aside [data-update-indicator]");
 
-  it("in Simple leaves the update to the sidebar's blue button, the only one, while the sidebar is on screen", async () => {
+  it("leaves the update to the sidebar's only button while the sidebar is on screen", async () => {
     
     fixture.update = { status: "downloaded", version: "0.1.176" };
     await mount(simpleWindow(true));
@@ -154,14 +154,14 @@ describe("the window frame's top bar", () => {
     expect(host.querySelectorAll("[data-update-indicator]")).toHaveLength(1);
   });
 
-  it("in Simple keeps the bar's arrow while the sidebar is hidden, so an update always has a button", async () => {
+  it("keeps the bar's arrow while the sidebar is hidden, so an update always has a button", async () => {
     
     fixture.update = { status: "downloaded", version: "0.1.176" };
     await mount(createElement(WindowFrameBar, { sidebarUpdate: false }));
     expect(bar()!.querySelector("[data-update-indicator='downloaded']")).not.toBeNull();
   });
 
-  it("in Advanced keeps the bar's arrow and the sidebar's round buttons step aside", async () => {
+  it("keeps only the bar's update arrow when the sidebar is not mounted", async () => {
     fixture.update = { status: "downloading", percent: 10 };
     await mount(simpleWindow(false));
     expect(bar()!.querySelector("[data-update-indicator='downloading']")).not.toBeNull();

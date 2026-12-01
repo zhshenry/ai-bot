@@ -24,7 +24,7 @@ export const SETTINGS_PLACES = [
   {"id":"wake-automations","path":"Automations, in the sidebar","words":["keep this computer awake for scheduled automations","awake"]},
   {"id":"always-on","path":"Settings → General → Keep running in the background","words":["always on","always-on","home server","spare computer","mini","server at home","run all day","24/7","open at login","awake"],"only":"the desktop app, on this computer's own page"},
   {"id":"domain","path":"Settings → Runtime environments → Address","words":["domain","dns","https","custom domain"],"only":"a Cloud's or server's own page"},
-  {"id":"providers","path":"Settings → AI → Model connections","words":["model providers","openai compatible","openai-compatible","openai compat","兼容 openai","models","api","url","key","pi","anthropic","responses","模型连接","密钥"]},
+  {"id":"providers","path":"Settings → AI → Model connections","words":["model providers","openai compatible","openai-compatible","openai compat","兼容 openai","models","api","url","key","pi","anthropic","responses","router","openrouter","groq","base url","api key","模型连接","密钥"]},
   {"id":"local-models","path":"Settings → AI → Connect local models","words":["ollama","lm studio","local model","本地模型","lmstudio","bionic"]},
   {"id":"voice-services","path":"Settings → AI → Voice and calls → Speech replies","words":["语音","语音回复","voice","speech","tts","朗读","chatterbox"]},
   {"id":"call-mode","path":"Settings → AI → Voice and calls → Default call mode","words":["call mode","take turns","live","voice calls","通话模式","默认通话","轮流说话","语音与通话"]},

@@ -288,13 +288,11 @@ describe("OpenCode model variants", () => {
 });
 
 describe("ModelPicker trigger", () => {
+  const chatEngine = (...levels: Parameters<typeof engine>): InstanceInfo => ({ ...engine(...levels), driverKind: "pi-agent", displayName: "Chat connection" });
   const renderTrigger = (effort?: EffortLevel) => {
-    fixture.instances = [engine(["low", "high"])];
+    fixture.instances = [chatEngine(["low", "high"])];
     return renderToStaticMarkup(createElement(ModelPicker, { bot: bot(effort) }));
   };
-
-  const effortChip = (markup: string) =>
-    markup.match(/<span data-model-effort[^>]*>(.*?)<\/span>/s)?.[1].replace(/<!--.*?-->/g, "").trim();
 
   /** React HTML-escapes the apostrophe and may encode the newline numerically; both are undone here. */
   const tooltipLines = (markup: string): string[] => {
@@ -309,58 +307,56 @@ describe("ModelPicker trigger", () => {
   };
 
   it("names the thread in busy header help and the bot in profile settings", () => {
-    fixture.instances = [engine()];
+    fixture.instances = [chatEngine()];
     for (const threadId of ["independent-thread", undefined]) {
       const markup = renderToStaticMarkup(createElement(ModelPicker, { bot: { ...bot(), busy: true }, threadId }));
       expect(tooltipLines(markup)).toEqual([
-        "Codex · GPT-5.6",
+        "Chat connection · GPT-5.6",
         `Stop this ${threadId ? "thread" : "bot"}'s turn before changing its model`,
       ]);
     }
   });
 
   it("puts the current model and effort above the busy advisory", () => {
-    fixture.instances = [engine(["low", "high"])];
+    fixture.instances = [chatEngine(["low", "high"])];
     const markup = renderToStaticMarkup(createElement(ModelPicker, { bot: { ...bot("high"), busy: true }, threadId: "independent-thread" }));
     expect(tooltipLines(markup)).toEqual([
-      "Codex · GPT-5.6 · High effort",
+      "Chat connection · GPT-5.6 · High thinking",
       "Stop this thread's turn before changing its model",
     ]);
   });
 
-  it("shows the model and its effort together in the header", () => {
+  it("shows the model in the header and reasoning in its tooltip", () => {
     const markup = renderTrigger("high");
 
     expect(markup).toContain("GPT-5.6");
-    expect(effortChip(markup)).toBe("· High");
-    expect(markup).toContain("Codex · GPT-5.6 · High effort");
+    expect(tooltipLines(markup)).toEqual(["Chat connection · GPT-5.6 · High thinking"]);
+    expect(markup).toContain("Chat connection · GPT-5.6 · High thinking");
   });
 
   it("says nothing about effort when the bot sends no level", () => {
     const markup = renderTrigger();
 
     expect(markup).toContain("GPT-5.6");
-    expect(effortChip(markup)).toBeUndefined();
+    expect(markup).not.toContain("data-model-effort");
     expect(markup).not.toContain("effort");
-    expect(markup).toContain("@max-4xl/chathead:size-9");
+    expect(markup).toContain("data-model-pill");
     expect(markup).not.toContain("data-model-account-compact");
   });
 
-  it("visibly identifies the selected account when Claude has multiple instances", () => {
+  it("names the selected Pi connection in the tooltip when models share their ids", () => {
     fixture.instances = [
-      { ...engine(), instanceId: "claude-personal", driverKind: "claudeAgent", displayName: "Personal" },
-      { ...engine(), instanceId: "claude-work", driverKind: "claudeAgent", displayName: "Work" },
+      { ...chatEngine(), instanceId: "personal-models", displayName: "Personal models" },
+      { ...chatEngine(), instanceId: "work-models", displayName: "Work models" },
     ];
     const markup = renderToStaticMarkup(createElement(ModelPicker, {
-      bot: { ...bot(), modelSelection: { instanceId: "claude-work", model: "gpt-5.6" } },
+      bot: { ...bot(), modelSelection: { instanceId: "work-models", model: "gpt-5.6" } },
     }));
-    expect(markup).toMatch(/<span data-model-account[^>]*>Work · <\/span>/);
-    expect(markup).not.toMatch(/<span data-model-account[^>]*>Personal/);
-    expect(markup).toMatch(/<span data-model-account-compact="true" class="hidden max-w-20 truncate @max-4xl\/chathead:inline">Work<\/span><span class="[^"]*@max-4xl\/chathead:hidden"/);
-    expect(markup).not.toContain("@max-4xl/chathead:size-9");
+    expect(tooltipLines(markup)).toEqual(["Work models · GPT-5.6"]);
+    expect(markup).toContain("GPT-5.6");
+    expect(markup).not.toContain("Personal models");
   });
 });
-
 describe("OpenAI sign-ins in the rail", () => {
   const codex: InstanceInfo = { ...engine(), instanceId: "codex", driverKind: "codex", displayName: "Codex" };
   const plan: InstanceInfo = { ...engine(), instanceId: "chatgpt", driverKind: "codex", displayName: "ChatGPT plan" };

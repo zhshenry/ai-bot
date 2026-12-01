@@ -1,0 +1,266 @@
+{
+  "baseline": "ef96f43fd8df68c1bc94b6054b50c0583792d197",
+  "local": {
+    "files": 25,
+    "passed": 328,
+    "failed": 0,
+    "skipped": 0,
+    "tests": [
+      {
+        "file": "server/admission-golden.test.ts",
+        "receipt": "guarded-pi-current-first.json",
+        "passed": 14,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "server/guarded-messages-api.test.ts",
+        "receipt": "guarded-pi-current-final.json",
+        "passed": 8,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "server/routes/bot-messages.test.ts",
+        "receipt": "guarded-pi-current-first.json",
+        "passed": 42,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "server/routes/threads-one-bot.test.ts",
+        "receipt": "guarded-pi-current-first.json",
+        "passed": 4,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/components/ApprovalCard.wait-details.test.ts",
+        "receipt": "current-model-language-final.json",
+        "passed": 8,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/components/AttachmentPreview.refusal.test.ts",
+        "receipt": "current-ui-contract-first.json",
+        "passed": 5,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/components/bot-panel/panel-link.test.ts",
+        "receipt": "current-ui-contract-first.json",
+        "passed": 5,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/components/bot-settings/OverviewSection.test.ts",
+        "receipt": "current-ui-contract-first.json",
+        "passed": 10,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/components/CallView.live-mode.test.ts",
+        "receipt": "current-ui-contract-final-three.json",
+        "passed": 7,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/components/ChatView.conversational.test.ts",
+        "receipt": "current-ui-contract-first.json",
+        "passed": 7,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/components/GroupView.unread-divider.test.ts",
+        "receipt": "current-ui-contract-first.json",
+        "passed": 5,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/components/HomeLine.test.ts",
+        "receipt": "current-ui-contract-first.json",
+        "passed": 11,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/components/keys/KeysPage.dom.test.ts",
+        "receipt": "current-ui-contract-first.json",
+        "passed": 36,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/components/ModelPicker.test.ts",
+        "receipt": "current-model-language-final.json",
+        "passed": 38,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/components/settings/settings-pages-preload.test.ts",
+        "receipt": "current-ui-contract-final-three.json",
+        "passed": 1,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/components/settings/settings-places.test.ts",
+        "receipt": "current-ui-contract-first.json",
+        "passed": 3,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/components/ToolActivity.test.ts",
+        "receipt": "current-ui-contract-first.json",
+        "passed": 3,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/components/WindowFrameBar.test.ts",
+        "receipt": "current-ui-contract-first.json",
+        "passed": 18,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/lib/cloud-send.test.ts",
+        "receipt": "current-cloud-language-final.json",
+        "passed": 20,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/lib/composer-commands.test.ts",
+        "receipt": "current-ui-contract-first.json",
+        "passed": 13,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/lib/github-refs.test.ts",
+        "receipt": "current-ui-contract-final-three.json",
+        "passed": 9,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/lib/memory.test.ts",
+        "receipt": "current-ui-contract-first.json",
+        "passed": 18,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/lib/mentions.test.ts",
+        "receipt": "current-ui-contract-first.json",
+        "passed": 36,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/lib/org-library.test.ts",
+        "receipt": "current-ui-contract-first.json",
+        "passed": 5,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "src/locales/departments.test.ts",
+        "receipt": "current-ui-contract-first.json",
+        "passed": 2,
+        "failed": 0,
+        "skipped": []
+      }
+    ],
+    "native": {
+      "files": 4,
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "i18n": "passed"
+  },
+  "receipts": {
+    "guarded-pi-current-first.json": "0ac835f2bafba359ad2c41f8fde9b8184f03936afcd9107003edc958cc899cf6",
+    "guarded-pi-current-final.json": "74d53481be8272a0b5e2921365e7e6b1e1349aca40527c6538168e9bb1998097",
+    "current-model-language-final.json": "3b9374d05b63033ccffee95655de7f9b32d02ddc4888809e44624f6495b51b1b",
+    "current-cloud-language-final.json": "0f8f443e3a3ee7767c1a9e4e4f48351549439f0094577409b679ed5c84934adc",
+    "current-ui-contract-first.json": "8976bf12ed89193e01425a0e441fa900dbe048f29ed72f4eb855f66b70ad245d",
+    "current-ui-contract-final-three.json": "9d68abb0d3f5bc89a911787ef997dba3f307d617b5efa72b66687be1d71e685f",
+    "current-ui-contract-before.json": "c3b94c591aa62f2018687c26c79ecc55dd4236f103fab24a1c82a5b0b166f882",
+    "current-preload-contract-node.log": "6ca560f603e0e285a8ae699f93e8a5c567d9a4fb70ba4292002c0f01393a10f5",
+    "current-ui-typecheck-final.log": "728b59aba9d9069aaa45728cad8219dcc0c583cdd22e92487ec7e5bc448625b0",
+    "current-ui-lint-final.log": "61478c4065553712148e2804babc69c40a18edc4f422a8dee169cf9b8f6d938e",
+    "current-ui-i18n-final.log": "e11cf67f9985a782eedeb8896b62b572b731e2725004117afd80a34a4c924db3"
+  },
+  "sourceFingerprints": {
+    "electron/preload.cjs": "0182da5b6fe68999f55b12ac2f9331a3d6dc5fb6686c4156d04d731f00ee910f",
+    "server/guarded-messages-api.test.ts": "1dbee69acbe9f68ee9b39aaf18f063b0a586ea615e414ee6dc0b641664143322",
+    "shared/settings-places.ts": "74ef3ba837210d7e7163620592a622ad193abcb354f93cd3d82de2deb5b2e716",
+    "src/components/ApprovalCard.wait-details.test.ts": "94d92937504e641ce2b9cf0e1bc3d0e2d0d141e64a0d9a5804b87c89eb385b13",
+    "src/components/AttachmentPreview.refusal.test.ts": "b1d07f12eb70c1df5b5f786089f3c7804e4b4b009fe4a3c6fc844a0d1127c924",
+    "src/components/CallView.live-mode.test.ts": "4d427db4f4757986948c09e7bc6d7eefe29866ea963b91bc88c671319883cd30",
+    "src/components/ChatView.conversational.test.ts": "6ddde11f178ef18643f25df9917120f0024b4ae71a30f51393ae6b92028da07f",
+    "src/components/GroupView.unread-divider.test.ts": "262c75ebd7f527c1ff22b9c6e46ca2caedb98dd7cf553552a21da55069170776",
+    "src/components/HomeLine.test.ts": "4c0ae32e9f5dd04fd8547c91ac6155690236881d5d80ddf73a59aa1317642259",
+    "src/components/ModelPicker.test.ts": "c413efc04b7e1271a52880e5392c01fa0c381e0d5583e6c16e94394113c215fd",
+    "src/components/ToolActivity.test.ts": "1a6098a126e6bfdaaba3db2e25cd32723d51eae239ffe027500c1184b6cb418f",
+    "src/components/WindowFrameBar.test.ts": "d289c1856d5179ac8aa36067d8aa8cc0fbba04ee0214f976cf57d618090a00df",
+    "src/components/bot-panel/panel-link.test.ts": "be96a73d94041177486e57d0dbdf74ac2359dea833a11b5549797498d37ae7d4",
+    "src/components/bot-settings/OverviewSection.test.ts": "37496574ed39253ab59bf1244699df38f0c5718cbeba9938dec935c1d53dadcb",
+    "src/components/keys/KeysPage.dom.test.ts": "8a06990ffdf7ce75e2de7de7575c340b2f65e96474a717e11c4d29e45f3bd73f",
+    "src/components/keys/VpsServersPanel.tsx": "d7e2afa6fd9ce7c5415af5bc1a9c6b23c6a4c13136cf3470ce02b99826a79742",
+    "src/components/settings/settings-pages-preload.test.ts": "8a168f3420e1f4bb4cee6da6e6b08135d6325deca89e3eb3a0189017309df137",
+    "src/lib/cloud-send.test.ts": "9b03c5ef83b31617373c832f32b44d45d7030cfa463f57c59c58d6852c83acd9",
+    "src/lib/composer-commands.test.ts": "fdd7400305ca01fcefa2241597e28a5caba5fc1c8cb065476fddbae9fcf429f4",
+    "src/lib/github-refs.test.ts": "655c6a0979c8c9cd9e2d937387096b60194932ade9bdc83828729c6a8e58bd65",
+    "src/lib/memory.test.ts": "c0bcf2f9ff1b31807067ebce8fb583a9c212dcf63c43259fbd7315b637ffc144",
+    "src/lib/mentions.test.ts": "02de1921b8dc5b3d9478d26ee57ddc18921a31a23eef169a4ac53d8de7443b77",
+    "src/lib/org-library.test.ts": "bde91e860232e7be46f5961cf68d628de42c0b65ae22c23b59c096aa8706b166",
+    "src/locales/departments.test.ts": "9d678b0e191c354fa827711875ebb65f9777f40ccb6591a8448a9d26f8c41aa6",
+    "src/locales/en.json": "ad6af3a5b34c52809f1df09162b465ac6ec684048ee462399c7649929398eedf",
+    "src/locales/zh.json": "4bcf7722406eeba9f216726b9982f9518f2c58e9e2d875ab79a7f3b063d6c507",
+    "src/locales/source-hashes.json": "51093acd320432082e301257ff1c7380070c502a6e2d1ad47a14a617815a5fe7"
+  },
+  "fullWindows": {
+    "run": 46567458815,
+    "sha": "ef96f43fd8df68c1bc94b6054b50c0583792d197",
+    "status": "failed",
+    "totalFiles": 2845,
+    "failedFiles": 288,
+    "passed": 38288,
+    "failed": 597,
+    "skipped": 1041,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-ef96f43fd8.json"
+  },
+  "boundaries": {
+    "rootSync": true,
+    "fullWindowsRerunAfterThisBatch": false,
+    "installationExecuted": false,
+    "welinkDeferredByUser": true,
+    "noFocusedCountsSubtractedFromFullFailures": true,
+    "noPrimaryCliRestored": true,
+    "noSecurityChecksRelaxed": true,
+    "noNewManualBotChats": true,
+    "merged": false,
+    "released": false
+  },
+  "rootSync": {
+    "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\guarded-settings-contract-root-sync.json",
+    "sha256": "8359ea3bffdefa127ed57fa5055478bc39d2f8c21dde3843f0dc941aabee581c",
+    "indexPreserved": true
+  }
+}
