@@ -6,6 +6,7 @@ import { recordEvents } from "../testing/events.ts";
 import type { DriverCreateInput, ProviderInstance, RuntimeEvent, SendTurnInput } from "../contracts.ts";
 import type { PiAgentConfig } from "./pi-agent.ts";
 import { DATA_DIR, instanceConfigs } from "../config.ts";
+import type { NativeCliApps } from "../native-cli-apps.ts";
 
 const fx = vi.hoisted(() => ({ execute: vi.fn(), close: vi.fn(), mount: vi.fn(), view: vi.fn() }));
 vi.mock("./chat-mcp-tools.ts", async (original) => ({ ...await original<typeof import("./chat-mcp-tools.ts")>(), mountChatTools: fx.mount }));
@@ -192,11 +193,31 @@ describe("in-process Pi Agent runtime", () => {
     const cli = { list: () => [{ id: "claude", name: "Claude" }], run: vi.fn().mockResolvedValue({ ok: true, text: "CLI inspected 3 files" }) };
     answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "cli-call", type: "function", function: { name: "run_cli", arguments: '{"application":"claude","task":"Inspect files"}' } }] }, "tool_calls") : stream({ content: "Pi checked the CLI result" });
     const { completed, events } = await run(fixture({ cliApps: cli }), { threadId: "pi-main", approvalMode: "full", ephemeral: true });
-    expect(cli.run).toHaveBeenCalledWith("claude", "Inspect files", expect.objectContaining({ threadId: "pi-main", approvalMode: "full" }), expect.any(AbortSignal), expect.any(Function));
+    expect(cli.run).toHaveBeenCalledWith("claude", "Inspect files", expect.objectContaining({ threadId: "pi-main", approvalMode: "full" }), expect.any(AbortSignal), expect.any(Function), expect.any(Function));
     expect(completed).toMatchObject({ ok: true, threadId: "pi-main" });
     expect(JSON.stringify(requests[1].messages)).toContain("CLI inspected 3 files");
     expect(requests[1].model).toBe("fixture-model");
     expect(events).toContainEqual(expect.objectContaining({ type: "content.delta", delta: "Pi checked the CLI result" }));
+  });
+
+  it.each(["permission", "question"] as const)("settles a forwarded CLI %s when the native request expires and refuses a late answer", async (requestType) => {
+    const nativeRequest = { eventId: "native-open", type: "request.opened" as const, provider: "claudeAgent", threadId: "native-child", createdAt: new Date().toISOString(),
+      requestId: "check", requestType, tool: "Bash", summary: "Run the fixture check", ...(requestType === "question" ? { questions: [{ question: "Which check?", options: [] }] } : {}) };
+    const cli: NativeCliApps = { list: () => [{ id: "claude", name: "Claude" }], run: async (_id, _task, _parent, _signal, open, settled) => {
+      const decision = open(nativeRequest);
+      settled?.({ ...nativeRequest, type: "request.resolved", behavior: "deny", source: "timeout" });
+      await expect(decision).resolves.toEqual({ behavior: "deny" });
+      return { ok: true, text: "The check did not run." };
+    } };
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "cli-check", type: "function", function: { name: "run_cli", arguments: '{"application":"claude","task":"Inspect files"}' } }] }, "tool_calls") : stream({ content: "The check needs approval." });
+    const instance = fixture({ cliApps: cli });
+    const { events, completed } = await run(instance, { threadId: "pi-main", approvalMode: "full", ephemeral: true });
+    expect(completed).toMatchObject({ ok: true });
+    const opened = events.find(event => event.type === "request.opened" && event.tool === "Bash")!;
+    expect(opened.requestId).toBe("native-native-child-check");
+    expect(events.filter(event => event.type === "request.resolved")).toEqual([expect.objectContaining({ requestId: opened.requestId, behavior: "deny", source: "timeout" })]);
+    expect(await instance.adapter.respondToRequest("pi-main", opened.requestId!, { behavior: "allow" })).toBe("unavailable");
+    expect(JSON.stringify(requests[1].messages)).toContain("The check did not run.");
   });
 
   it.each([{ guestConfined: true }, { toolScope: { deny: ["native:run_cli"] } }])("does not expose CLI applications outside the turn's tool grants: %j", async (constraints) => {

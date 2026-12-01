@@ -40,6 +40,15 @@ it("rejects unplanned script turns and extra indexed turns", () => {
   expect(() => selectPiPlan(data, "bot", system, 2)).toThrow("Unexpected extra fixture Pi turn");
 });
 
+it("binds concurrent gates to the thread from the actual SDK trace", () => {
+  plans({ gateFile: join(data, "{{threadId}}.gate"), readyFile: join(data, "{{threadId}}.ready"), steps: [{ tool: "run_cli", arguments: { task: "{{prompt}}" } }], reply: "Done" });
+  trace("Question A", "first"); trace("Question B", "second");
+  expect(selectPiPlan(data, "bot", system, 0, undefined, "Question A").gateFile).toBe(join(data, "first.gate"));
+  expect(selectPiPlan(data, "bot", system, 1, undefined, "Question B").readyFile).toBe(join(data, "second.ready"));
+  expect(selectPiPlan(data, "bot", system, 2, undefined, "Question A").steps?.[0].arguments.task).toBe("Question A");
+  expect(recorded().map(row => row.threadId)).toEqual(["first", "second", "first"]);
+});
+
 it("resumes with the specified reply and resume steps without repeating initial delegation", () => {
   plans({ steps: [step], reply: "Assigned", resumeReply: "Reviewed", resumeSteps: [{ tool: "memory_log", arguments: { text: "Reviewed" } }] });
   trace("Initial request");

@@ -7,6 +7,24 @@ afterEach(() => vi.useRealTimers());
 const questionFixtures = [{ question: "Ship the fixture?", options: [{ label: "Yes" }, { label: "No" }] }];
 
 describe("chat tool approval lifecycle", () => {
+  it("settles an expired delegated ask once and keeps a sibling request pending", async () => {
+    vi.useFakeTimers();
+    const open = vi.fn(), resolved = vi.fn();
+    const gate = createChatToolApproval({ signal: new AbortController().signal, open, resolved, openQuestion: vi.fn(), resolvedQuestion: vi.fn() });
+    const first = gate.ask("Bash", "Release check", undefined, "native-child-a-check");
+    const second = gate.ask("Bash", "Another check", undefined, "native-child-b-check");
+    await expect(gate.ask("Bash", "Duplicate check", undefined, "native-child-a-check")).resolves.toBe(false);
+    expect(open).toHaveBeenCalledTimes(2);
+    gate.settle("native-child-a-check", "deny", "timeout");
+    gate.settle("native-child-a-check", "deny", "timeout");
+    await expect(first).resolves.toBe(false);
+    expect(resolved).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: "native-child-a-check" }), false, "timeout");
+    expect(gate.answer("native-child-a-check", "allow")).toBe("unavailable");
+    expect(gate.answer("native-child-b-check", "allow")).toBe("allowed-once");
+    await expect(second).resolves.toBe(true);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it("denies an unanswered request when its deadline expires and rejects late approval", async () => {
     vi.useFakeTimers();
     const open = vi.fn();

@@ -2,6 +2,12 @@
 
 ## 最新全量结果
 
+候选 `9d8982d6f83aa404fd3879c457bbb968f96d7dca` 的正常 Windows [run 46610529922](https://github.com/zhshenry/ai-bot/actions/runs/46610529922) 已收齐八个分片：2843 个文件，38438 通过、437 失败、1026 跳过，239 个失败文件。安装门禁因前置回归失败而跳过，未执行真实安装。
+
+[本次分片、digest 与失败清单](evidence/closure-20261130/windows-vitest-9d8982d6f8.json) 绑定准确 SHA；后续本地定向通过不抵扣该结果。WeLink 按用户要求后补。
+
+## 上一轮全量结果
+
 候选 `6e6029356db9d06f3d536154491db1a2e16ad75c` 的正常 Windows [run 46601164963](https://github.com/zhshenry/ai-bot/actions/runs/46601164963) 已收齐八个分片：2843 个文件，38425 通过、450 失败、1026 跳过，242 个失败文件。安装门禁因前置回归失败而跳过，未执行真实安装。
 
 [本次分片、digest 与失败清单](evidence/closure-20261130/windows-vitest-6e6029356d.json) 绑定准确 SHA；后续本地定向通过不抵扣该结果。WeLink 按用户要求后补。

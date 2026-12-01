@@ -177,7 +177,7 @@
     "broken": []
   },
   "outstanding": [
-    "Repair the latest complete Windows Vitest failures (450 in 242 files on 6e6029356d); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
+    "Repair the latest complete Windows Vitest failures (437 in 239 files on 9d8982d6f8); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
     "User-relayed GrokBot live readback confirms one enabled coordinator/routine and head 17d21dc; stale routine prompt and validated final-candidate delivery remain pending",
     "Company network and authenticated WeLink CLI",
     "New release version and scope approval; real cross-version update"
@@ -259,16 +259,16 @@
     ]
   },
   "normalWindows": {
-    "run": 46601164963,
-    "sha": "6e6029356db9d06f3d536154491db1a2e16ad75c",
+    "run": 46610529922,
+    "sha": "9d8982d6f83aa404fd3879c457bbb968f96d7dca",
     "status": "failed",
     "totalFiles": 2843,
-    "failedFiles": 242,
-    "passed": 38425,
-    "failed": 450,
+    "failedFiles": 239,
+    "passed": 38438,
+    "failed": 437,
     "skipped": 1026,
     "installedGate": "skipped because Windows Vitest failed",
-    "report": "windows-vitest-6e6029356d.json"
+    "report": "windows-vitest-9d8982d6f8.json"
   },
   "targetedAfterNormalRun": {
     "scope": "Latest full result per file; not a single full-repository run",
@@ -613,6 +613,18 @@
       "skipped": 1026,
       "installedGate": "skipped because Windows Vitest failed",
       "report": "windows-vitest-4785fd225f.json"
+    },
+    {
+      "run": 46601164963,
+      "sha": "6e6029356db9d06f3d536154491db1a2e16ad75c",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 242,
+      "passed": 38425,
+      "failed": 450,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-6e6029356d.json"
     }
   ],
   "modelPickerRepair": {
@@ -879,6 +891,19 @@
     "fullApiPassed": 287,
     "fullApiFailed": 37,
     "fullApiExistingSkipped": 8,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46610529922,
+    "windowsStatus": "failed"
+  },
+  "piTaskApprovalBatch": {
+    "report": "pi-task-approval-batch.json",
+    "passed": 119,
+    "failed": 0,
+    "skipped": 0,
+    "allCapacityAndIndependentCasesRetained": true,
+    "newRegressionCases": 6,
     "rootSync": true,
     "fullWindowsRerun": false,
     "installed": false

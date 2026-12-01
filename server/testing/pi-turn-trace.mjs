@@ -32,7 +32,7 @@ Agent.prototype.prompt = function (...args) {
   const record = context.getStore();
   if (record && this.state.systemPrompt === (record.turn.system ?? "")) {
     const { turn, instanceId, driverKind } = record;
-    const trace = { instanceId, driverKind, botId: turn.botId, threadId: turn.threadId, model: turn.model, cwd: turn.cwd,
+    const trace = { at: Date.now(), instanceId, driverKind, botId: turn.botId, threadId: turn.threadId, model: turn.model, cwd: turn.cwd,
       systemPrompt: this.state.systemPrompt, resumeCursor: turn.resumeCursor, sessionReset: turn.sessionReset,
       integrations: turn.integrations, tools: this.state.tools.map(tool => tool.name),
       prompt: args[0], messages: this.state.messages, text: turn.text, approvalMode: turn.approvalMode };

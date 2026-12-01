@@ -91,6 +91,30 @@ describe("CLI application delegation", () => {
     expect(await pending).toMatchObject({ ok: false });expect(interrupt).toHaveBeenCalledOnce();expect(fake.disposed).toEqual(["claude"]);
   });
 
+  it("forwards a native approval expiry only from the captured child conversation", async () => {
+    const { apps, fake, send } = setup(true), settled = vi.fn();
+    const pending = apps.run("claude", "Wait for approval", parent, new AbortController().signal, vi.fn(), settled);
+    await vi.waitFor(() => expect(send).toHaveBeenCalledOnce());
+    const child = fake.created.get("claude")!, threadId = send.mock.calls[0][0].threadId;
+    const resolution: RuntimeEvent = { eventId: "expired", type: "request.resolved", provider: "claudeAgent", threadId, createdAt: new Date().toISOString(), requestId: "cli-approval", behavior: "deny", source: "timeout" };
+    child.emit({ ...resolution, threadId: "another-child" });
+    expect(settled).not.toHaveBeenCalled();
+    child.emit(resolution);
+    expect(settled).toHaveBeenCalledExactlyOnceWith(resolution);
+    child.emit({ eventId: "done", type: "turn.completed", provider: "claudeAgent", threadId, createdAt: new Date().toISOString(), ok: false });
+    expect((await pending).ok).toBe(false);
+  });
+
+  it("returns the actual child failure when the CLI stops before producing text", async () => {
+    const { apps, fake, send } = setup(true);
+    const pending = apps.run("claude", "Inspect", parent, new AbortController().signal, vi.fn());
+    await vi.waitFor(() => expect(send).toHaveBeenCalledOnce());
+    const child = fake.created.get("claude")!, threadId = send.mock.calls[0][0].threadId;
+    child.emit({ eventId: "failed", type: "runtime.error", provider: "claudeAgent", threadId, createdAt: new Date().toISOString(), message: "Fixture executable stopped before initialization.", terminal: true });
+    child.emit({ eventId: "done", type: "turn.completed", provider: "claudeAgent", threadId, createdAt: new Date().toISOString(), ok: false });
+    expect(await pending).toEqual({ ok: false, text: "Fixture executable stopped before initialization." });
+  });
+
   it("refuses unregistered and confined calls before creating a CLI process", async () => {
     const { apps, fake } = setup();
     await expect(apps.run("unknown", "Task", parent, new AbortController().signal, vi.fn())).rejects.toThrow("registered");

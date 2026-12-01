@@ -1,0 +1,146 @@
+{
+  "baseline": "9d8982d6f83aa404fd3879c457bbb968f96d7dca",
+  "local": {
+    "files": {
+      "comms.test.ts": {
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0
+      },
+      "independent-threads-api.test.ts": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0
+      },
+      "native-cli-apps.test.ts": {
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0
+      },
+      "thread-capacity-api.test.ts": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0
+      },
+      "file-size-ratchet.test.ts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pi-fixture-plan.test.ts": {
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0
+      },
+      "chat-tool-approval.test.ts": {
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pi-agent.test.ts": {
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "passed": 119,
+    "failed": 0,
+    "skipped": 0,
+    "typecheck": "passed",
+    "lint": "passed",
+    "newRegressionCases": 6,
+    "previousCombinedRun": {
+      "passed": 118,
+      "failed": 1
+    },
+    "latestPerFileEvidence": {
+      "comms.test.ts": "pi-task-guarded-final.json",
+      "independent-threads-api.test.ts": "independent-pi-full-final.json",
+      "native-cli-apps.test.ts": "pi-task-guarded-final.json",
+      "thread-capacity-api.test.ts": "pi-task-guarded-final.json",
+      "file-size-ratchet.test.ts": "pi-task-guarded-final.json",
+      "pi-fixture-plan.test.ts": "pi-task-guarded-final.json",
+      "chat-tool-approval.test.ts": "pi-task-guarded-final.json",
+      "pi-agent.test.ts": "pi-task-guarded-final.json"
+    },
+    "reproducedBeforeFix": {
+      "passed": 0,
+      "failed": 3
+    },
+    "capacityCasesRetained": 10,
+    "independentWorkCasesRetained": 16,
+    "retiredExpectationReplaced": "Deleting an idle main chat to create a blank chat is replaced by busy/idle refusal, continuous history, and retained project files."
+  },
+  "sourceFingerprints": {
+    "scripts/testing/pi-fixture-plan.test.ts": "43441e31575b1b8bbb688afa95581a048d2495532e17af7925a81d864cb3994b",
+    "scripts/testing/pi-fixture-plan.ts": "ec737f10bcf4c702dd2e27cd15fefec079b00ed3b7306dadb0d6dcdcefb87faa",
+    "server/drivers/chat-tool-approval.test.ts": "89ee1a6e26906644825c4a9144a77126f9afb0d89a740c5b0c9f19bbe44784eb",
+    "server/drivers/chat-tool-approval.ts": "69ca6fe637641adf0f9553750b2e0f1c0d5753c6a9d1403cfefaa4fdd3b34014",
+    "server/drivers/pi-agent.test.ts": "03c840e8e7418f3e6cac5b40184fcdbc654707d651be072a08d5e877bb204f92",
+    "server/drivers/pi-agent.ts": "64d0c03660b7c12258a73a56659afb8bc573f7ed5b7188d8a5b2c707e69e9810",
+    "server/independent-threads-api.test.ts": "db06c7feebc91bac13dd516dae93bf50817420bb6179e50e720de2e3795f8245",
+    "server/native-cli-apps.test.ts": "d7d6f7fdfbfbec79b5a4b1a0cbb69ff34a49f29b5956c560fa4b8a36fc7700ec",
+    "server/native-cli-apps.ts": "7a202dbf0c63af51e0755cc77c4e5131f752a0407b7f90b30639af5b3fce73b8",
+    "server/testing/pi-task-fixture.ts": "aa2ce938a7e92c2a61a1162dce6c2f9fcf17293c3f805a0af5057658c02140ea",
+    "server/testing/pi-turn-trace.mjs": "d70ed3ac4adfe255ada8f1f74214d1d0fb55e6553f6d98b4c62509564c27970f",
+    "server/thread-capacity-api.test.ts": "04907e78272d2b49cc68309915485c2ba0723574ffef7094cecdac5f20fc004f"
+  },
+  "receipts": {
+    "capacity-pi-before.json": "d769c66aadecfb48865ea500ff5286e90cd42fbe58c2ed77c112b9b6a1609aaa",
+    "capacity-pi-first.json": "85b2cd31ec4e5982465dd6167ce2a29e7cf7fd4509aa772eb8c4ed3022914b7a",
+    "capacity-pi-full-first.json": "fc832555fabec2bd500c2c0a119f80aecac251dfc7ff051999183ba8ad7482af",
+    "capacity-pi-approval-second.json": "2a75a7b74fc75f6de87f149f74802587ea171673c5f1662eb35bd847ba0d8164",
+    "native-pi-approval-before.json": "72b0db3014abf0853460719e6ad7c787afdd180b40a34c3fb32322a99d696dbd",
+    "native-pi-approval-first.json": "1d0fda3de80cd3c0bba0460bd39a3ada53d7b20246a8bcb56b2a3edefb1b2afe",
+    "native-pi-approval-second.json": "f50c628d4990e39b402689523431408b0394f03ef122bd10d03bc883d23bc304",
+    "independent-pi-first.json": "0c9928bbebaa8370768c12f4db39d511f29075de90d03d7d9ab17bcac3187366",
+    "independent-pi-diagnostic.json": "7cb4fe23b428ecf3aa28507d16869fa0324fddc33de9f602de76b4b3442dcb94",
+    "independent-pi-second.json": "2b6b6933a479107a43c06330fc100df892a46be2c5bd0b3952defd50478b44d5",
+    "independent-pi-third.json": "c442b24510f81a5a5575b57ad03ee62d2eaa272640adc5fe879cd2dd7e56bc9f",
+    "independent-pi-full-first.json": "3fcaffe2ccb7f8d2670f540b60b4a63cc30dc09a2d2304470dddc1a125a6a2d2",
+    "independent-pi-recovery-second.json": "3bc3675bf75609388f95c06ecd28b4e54f02f15cbd0d02ed21e8ce6bec27fa95",
+    "independent-pi-recovery-third.json": "62eb1a66c3555d0416dd47352af99401ddfb1ee614205f065b73fdac40aa9414",
+    "independent-pi-recovery-diagnostic.json": "d1a773e90a8ca659feca673d82f93dd10b4791c4c9b898c71cf0653f75dfd745",
+    "independent-pi-recovery-fourth.json": "af7f4451fabeca90f33aae45de9f25e64940394528d016f9b5860a8194c73a8e",
+    "pi-task-guarded-final.json": "1bb65a406af137f3e044cdeb96bc71ebf2df32002d246d4acfde82cdc69178ba",
+    "independent-pi-final.json": "9d91f88069abb6bb36fa9dd8752a2a3732cacef702e317e3104e31f25b07a732",
+    "independent-pi-failure-event.json": "d421efc528633de3d3cfd2f83795cebbd9017aaa774131b4ac2eb623ca0f24e2",
+    "independent-pi-full-final.json": "58c06e0cb05aa5ef85c1441f25469b7161523e3f58ec6cedea1ccb9c02f34525",
+    "pi-task-typecheck-final.log": "728b59aba9d9069aaa45728cad8219dcc0c583cdd22e92487ec7e5bc448625b0",
+    "pi-task-lint-final.log": "61478c4065553712148e2804babc69c40a18edc4f422a8dee169cf9b8f6d938e"
+  },
+  "fullWindows": {
+    "run": 46610529922,
+    "sha": "9d8982d6f83aa404fd3879c457bbb968f96d7dca",
+    "status": "failed",
+    "totalFiles": 2843,
+    "failedFiles": 239,
+    "passed": 38438,
+    "failed": 437,
+    "skipped": 1026,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-9d8982d6f8.json"
+  },
+  "boundaries": {
+    "rootSync": true,
+    "fullWindowsRerunAfterThisBatch": false,
+    "installationExecuted": false,
+    "welinkDeferredByUser": true,
+    "noNewSkips": true,
+    "noManualChatRestored": true,
+    "piSdkWithLoopbackModel": true,
+    "nativeCliIsOwnedStandInApplication": true,
+    "explicitDelegationLaunchCardsAnsweredOnlyInsideFixture": true,
+    "inertComputerLeaseDescriptorOnly": true,
+    "realVendorOrHardwareVerification": false,
+    "liveAppDataUsed": false,
+    "noVersionBump": true,
+    "merged": false,
+    "released": false
+  },
+  "rootSync": {
+    "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\pi-task-approval-root-sync.json",
+    "sha256": "c56e13bde1b44032bfc9d4646be610139ec45c3ab4b1ac641b7842c8277f8a2f",
+    "indexPreserved": true
+  }
+}

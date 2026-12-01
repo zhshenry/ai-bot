@@ -162,6 +162,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         });
         if (input.cliApps && input.cliApps.list().length > 0 && !turn.guestConfined && allowsTool(parsed.scope, { kind: "native", name: "run_cli" })) {
           const apps = input.cliApps;
+          const nativeAskId = (threadId: string, requestId: string) => `native-${threadId}-${requestId}`;
           registered.push({ name: "run_cli", label: "CLI 应用", description: `Delegate a concrete task to a connected local CLI application. The result returns here; you remain the bot and must report the outcome. Connected applications: ${apps.list().map((app) => `${app.id} (${app.name})`).join(", ")}. Each app uses its own local configuration and may require sign-in.`,
             parameters: { type: "object", properties: { application: { type: "string", enum: apps.list().map((app) => app.id) }, task: { type: "string", minLength: 1 } }, required: ["application", "task"], additionalProperties: false }, replay: "never",
             execute: async (_id, params) => {
@@ -171,13 +172,15 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
               const blocked = approval.floored({ full, threadId: turn.threadId, botId: turn.botId, shown, summary });
               if (blocked || (!full && !await approval.ask("run_cli", summary))) { denials.push("run_cli");return textResult({ ok: false, text: refusal(blocked, (message) => emit({ ...base(), type: "runtime.notice", message })) }); }
               return textResult(await apps.run(args.application, args.task, turn, abort.signal, async (request) => {
+                const requestId = request.requestId;
+                if (!requestId) return { behavior: "deny" };
                 if (request.requestType === "question" && request.questions?.length) {
-                  const message = await approval.question(request.tool ?? "run_cli", safe(request.summary), request.questions);
+                  const message = await approval.question(request.tool ?? "run_cli", safe(request.summary), request.questions, nativeAskId(request.threadId, requestId));
                   return message === null ? { behavior: "deny" } : { behavior: "answer", message };
                 }
-                const allowed = await approval.ask(request.tool ?? "run_cli", safe(request.summary));
+                const allowed = await approval.ask(request.tool ?? "run_cli", safe(request.summary), undefined, nativeAskId(request.threadId, requestId));
                 return { behavior: allowed ? "allow" : "deny" };
-              }));
+              }, request => { if (request.requestId) approval.settle(nativeAskId(request.threadId, request.requestId), request.behavior, request.source); }));
             },
           });
         }

@@ -57,9 +57,10 @@ export function selectPiPlan(dataDir: string, botId: string, system: string, ind
   if (!plan) throw new Error(`Unexpected extra fixture Pi turn ${index} for ${botId}`);
   for (const expected of plan.expectSystemIncludes ?? []) if (!system.includes(expected)) throw new Error(`Missing discussion context: ${expected}`);
   for (const expected of plan.expectContextIncludes ?? []) if (!context.includes(expected)) throw new Error(`Missing conversation context: ${expected}`);
-  return !entry && !base.turns && resumed
+  const selected = !entry && !base.turns && resumed
     ? { ...plan, steps: plan.resumeSteps ?? [], reply: plan.resumeReply ?? `Summary from ${botId}` }
     : plan;
+  return withPiCaptured(selected, { threadId: turn.threadId, prompt: own });
 }
 
 export function withPiCaptured<T>(value: T, captured: Record<string, string>): T {
