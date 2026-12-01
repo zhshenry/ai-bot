@@ -177,7 +177,7 @@
     "broken": []
   },
   "outstanding": [
-    "Repair the latest complete Windows Vitest failures (292 in 184 files on 88242cee2a); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
+    "Repair the latest complete Windows Vitest failures (218 in 127 files on 92d2eb8391); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
     "User-relayed GrokBot live readback confirms one enabled coordinator/routine and head 17d21dc; stale routine prompt and validated final-candidate delivery remain pending",
     "Company network and authenticated WeLink CLI",
     "New release version and scope approval; real cross-version update"
@@ -259,16 +259,16 @@
     ]
   },
   "normalWindows": {
-    "run": 46669496138,
-    "sha": "88242cee2aa97fee64ff3c2bd2a4894bad44a2c6",
+    "run": 46704071408,
+    "sha": "92d2eb83911ec683acb42ff0c8acda89cf9896c3",
     "status": "failed",
     "totalFiles": 2843,
-    "failedFiles": 184,
-    "passed": 38602,
-    "failed": 292,
+    "failedFiles": 127,
+    "passed": 38675,
+    "failed": 218,
     "skipped": 1026,
     "installedGate": "skipped because Windows Vitest failed",
-    "report": "windows-vitest-88242cee2a.json"
+    "report": "windows-vitest-92d2eb8391.json"
   },
   "targetedAfterNormalRun": {
     "scope": "Latest full result per file; not a single full-repository run",
@@ -709,6 +709,18 @@
       "skipped": 1026,
       "installedGate": "skipped because Windows Vitest failed",
       "report": "windows-vitest-b4a052a44b.json"
+    },
+    {
+      "run": 46669496138,
+      "sha": "88242cee2aa97fee64ff3c2bd2a4894bad44a2c6",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 184,
+      "passed": 38602,
+      "failed": 292,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-88242cee2a.json"
     }
   ],
   "modelPickerRepair": {
@@ -1215,11 +1227,76 @@
     "typecheck": "passed",
     "lint": "passed",
     "i18n": "passed",
-    "fullWindowsRerun": false,
+    "fullWindowsRerun": true,
     "installed": false,
     "reports": {
       "localization-contract-final.json": "347138fe0b7e4d20bd391c4c7dcf4e8674ac3378eb5baef8bb12dc32ea47c874",
       "ci-retry-public-runner.json": "9c1a4fb420f265c2d1ba080eae536d204fcba2c39aa2fa9ce2461a392f352dc1"
-    }
+    },
+    "rootSync": true,
+    "windowsRun": 46704071408,
+    "windowsStatus": "failed"
+  },
+  "currentPiRuntimeBatch": {
+    "baseline": "92d2eb83911ec683acb42ff0c8acda89cf9896c3",
+    "files": 28,
+    "passed": 390,
+    "failed": 0,
+    "skipped": 2,
+    "typecheck": "passed",
+    "lint": "passed",
+    "installed": false,
+    "fullWindowsRerun": false,
+    "reports": [
+      {
+        "name": "current-pi-desktop-cloud",
+        "files": 4,
+        "passed": 38,
+        "skipped": 1,
+        "filtered": false,
+        "sha256": "facc96ff5bfe6dc63396e55d49565662b3184c4f34e8da9592bc474f2aa24a26"
+      },
+      {
+        "name": "current-shortcuts-menus",
+        "files": 12,
+        "passed": 101,
+        "skipped": 0,
+        "filtered": false,
+        "sha256": "9eb8b3c8fbe6464eb10bec8534e886196df995b31dc4627f595c78ad199549f9"
+      },
+      {
+        "name": "trigger-route-core",
+        "files": 3,
+        "passed": 16,
+        "skipped": 0,
+        "filtered": false,
+        "sha256": "284d6e5f96bbd68e10d8fe21db2f22639ec2a156e8217feff8ae2379193c3092"
+      },
+      {
+        "name": "trigger-route-e2e",
+        "files": 1,
+        "passed": 1,
+        "skipped": 332,
+        "filtered": true,
+        "sha256": "6bb802d2e744be95dfd0352df6e129d11b929af21393bd4304a460405e2502fb"
+      },
+      {
+        "name": "server-identity-permissions-final",
+        "files": 7,
+        "passed": 230,
+        "skipped": 1,
+        "filtered": false,
+        "sha256": "b89a69e14f7bc6df3e041e29900375aaa3f31a5c57b82f28e101f35e84fc4962"
+      },
+      {
+        "name": "current-archive",
+        "files": 1,
+        "passed": 4,
+        "skipped": 0,
+        "filtered": false,
+        "sha256": "5261ebfcca96fc5260f641f50a72aa36c7cddd8deeb671209e54409b69fe87ae"
+      }
+    ],
+    "packagedServerSmoke": "passed on the previous runner and localization candidate"
   }
 }

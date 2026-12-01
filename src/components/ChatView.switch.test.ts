@@ -174,7 +174,7 @@ describe("switching between two long chats", () => {
     flushSync(() => row("a-answer-23").dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" })));
     expect(tray("a-answer-23").dataset.shown).toBe("true");
     expect([...tray("a-answer-23").querySelectorAll("button")].map((button) => button.getAttribute("aria-label")))
-      .toEqual(["Reply to message", "Add reaction", "Copy message", "Message actions"]);
+      .toEqual(["Add reaction", "Message actions"]);
     expect(tray("a-answer-22").querySelectorAll("button")).toHaveLength(1);
   });
 
@@ -183,11 +183,11 @@ describe("switching between two long chats", () => {
     const above = row("a-ask-21").querySelector<HTMLElement>("button, a")!;
     above.focus();
     flushSync(() => more("a-answer-21").focus());
-    expect(document.activeElement?.getAttribute("aria-label")).toBe("Reply to message");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Add reaction");
     composer.focus();
     flushSync(() => more("a-answer-20").focus());
     expect(document.activeElement).toBe(more("a-answer-20"));
-    expect(tray("a-answer-20").querySelectorAll("button")).toHaveLength(4);
+    expect(tray("a-answer-20").querySelectorAll("button")).toHaveLength(2);
   });
 
   it("opens the menu on a right-click before any hover", async () => {

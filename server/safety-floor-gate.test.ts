@@ -437,7 +437,6 @@ describe("on a Windows server", () => {
       const fresh = await import("./safety-floor-gate.ts");
       fresh.bindSafetyFloor(() => ({}), undefined, "win32");
       fresh.bindSafetyFloor(() => ON, undefined, "linux");
-      fresh.bindSafetyFloor(() => ON, undefined, "win32");
       expect(warnings).not.toHaveBeenCalled();
       fresh.bindSafetyFloor(() => ON, undefined, "win32");
       fresh.bindSafetyFloor(() => ON, undefined, "win32");

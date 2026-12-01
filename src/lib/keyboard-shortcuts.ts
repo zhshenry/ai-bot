@@ -200,7 +200,7 @@ export function botCycleStep(event: Pick<KeyboardEvent, "key">): 1 | -1 | null {
 
 
 export function threadCycleStep(event: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey" | "altKey" | "shiftKey" | "defaultPrevented" | "isComposing" | "keyCode" | "target">): 1 | -1 | null {
-  if (event.key !== "Tab" || !event.ctrlKey || event.altKey || event.defaultPrevented || event.isComposing || event.keyCode === 229) return null;
+  if (event.key !== "Tab" || !event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented || event.isComposing || event.keyCode === 229) return null;
   const target = event.target;
   if (typeof Element !== "undefined" && target instanceof Element && target.closest("dialog, [role=dialog], [role=alertdialog]")) return null;
   return event.shiftKey ? -1 : 1;

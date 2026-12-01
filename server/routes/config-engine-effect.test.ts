@@ -23,8 +23,9 @@ describe("which config patches can change an engine's status", () => {
   it("is every other field a patch can carry, whatever it holds", () => {
     const quiet = new Set(["language", "computerName", "everyBotRules", "onboarding", "profile", "features"]);
     const others = Object.keys(CONFIG_PATCH_FIELDS).filter((field) => !quiet.has(field));
-    expect(others).toEqual(expect.arrayContaining(["anthropic", "openai", "openaiCompat", "xai", "opencodeGo", "composio", "box", "vps", "tts", "decider", "imageGen", "live", "signIn",
-      "defaultModelSelection", "automaticRecovery", "localVm", "browserEngine", "browserProfiles", "threads", "context", "mcp"]));
+    expect(others).toEqual(expect.arrayContaining(["anthropic", "openai", "openaiCompat", "xai", "opencodeGo", "box", "vps", "tts", "decider", "imageGen", "live", "signIn",
+      "defaultModelSelection", "localVm", "browserEngine", "browserProfiles", "threads", "context", "mcp"]));
+    for (const field of ["composio", "automaticRecovery"]) expect(CONFIG_PATCH_FIELDS).not.toHaveProperty(field);
     for (const field of others) {
       expect(patchMayChangeEngineStatus({ [field]: {} }), field).toBe(true);
       expect(patchMayChangeEngineStatus({ onboarding: { reelSeen: true }, [field]: "" }), `${field} beside a quiet field`).toBe(true);

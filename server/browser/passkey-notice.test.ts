@@ -16,15 +16,16 @@ describe("the passkey notice a bot gets", () => {
     expect(withPasskeyNotice({ isError: true }, "cloud")).toEqual({ isError: true });
   });
 
-  it("orders what works: connected apps, another way with a code, then the lent PC on My Cloud only", () => {
+  it("orders what works: native email or MCP, another way with a code, then the lent PC on My Cloud only", () => {
     const cloud = passkeyNotice("google", "cloud");
     const works = cloud.slice(cloud.indexOf("What works, best first"));
-    expect(works.indexOf("connected apps")).toBeLessThan(works.indexOf("Try another way"));
-    expect(cloud).toContain("COMPOSIO_MANAGE_CONNECTIONS");
+    expect(works).toContain("use native Email or a configured custom MCP server");
+    expect(works.indexOf("native Email")).toBeLessThan(works.indexOf("Try another way"));
+    expect(cloud).not.toContain("COMPOSIO_MANAGE_CONNECTIONS");
     expect(cloud).toContain("request_sign_in");
     expect(cloud).toContain("do not retry, wait, or press Continue or Try again");
     expect(cloud).toContain("this Google account wants a passkey");
-    expect(cloud.indexOf("Choose \"Try another way\" on this page")).toBeLessThan(cloud.indexOf("connected apps"));
+    expect(cloud.indexOf("Choose \"Try another way\" on this page")).toBeLessThan(cloud.indexOf("native Email"));
     expect(cloud).toContain("take a snapshot to see them), or use the person's own computer's browser");
     expect(cloud).toContain("list_shared_computers");
     expect(passkeyNotice("google", "desktop")).not.toContain("list_shared_computers");
@@ -85,7 +86,8 @@ describe("Google's refusal page hands the sign-in to the person", () => {
   it("tells the bot to stop retrying and hand the step to the person", () => {
     const notice = googleRefusalNotice("cloud");
     expect(notice).toContain("do not retry");
-    expect(notice).toContain("COMPOSIO_MANAGE_CONNECTIONS");
+    expect(notice).toContain("use native Email or a configured custom MCP server");
+    expect(notice).not.toContain("COMPOSIO_MANAGE_CONNECTIONS");
     expect(notice).toContain("tell the person in plain words");
     expect(notice).toContain("list_shared_computers");
     expect(googleRefusalNotice("desktop")).not.toContain("list_shared_computers");

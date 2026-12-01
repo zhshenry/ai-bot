@@ -304,7 +304,8 @@ import { RoutineRequestService } from "./routine-requests.ts"; import { ownerSpo
 import { activeRoutinesContext } from "./active-routines-context.ts";
 import { createRefusedHandoffs } from "./host/refused-handoffs.ts"; import { createRefusedLending } from "./host/refused-lending.ts"; import { automationContextText, createAutomationReports, newestAutomationLines, routineRunNeedsReview } from "./automation-reports.ts"; import { createAutomationDestinations } from "./automation-destinations.ts"; import { createTeamRoutines } from "./host/team-routines.ts"; import { botOwner } from "../shared/bot-owner.ts"; import { forgetMember } from "./bot-owners.ts"; import { createProactive } from "./host/proactive.ts"; import { createFirstHourHooks, startFirstHour, welcomeDonePatch } from "./host/first-hour-host.ts"; import { greetingMessage } from "./host/first-hour.ts"; import { READ_AND_DRAFT_PARTS, READ_AND_DRAFT_REFUSAL, READ_AND_DRAFT_TOOLS } from "./read-and-draft.ts"; import { createPresenceRoutes } from "./routes/presence.ts"; import { needsYouNow } from "./today.ts"; import { createTeamPresenceHost } from "./host/team-presence-host.ts";
 import { engineLabel, LimitResetClock, nearLimitNote } from "./limit-resets.ts"; import { loadPlanUsage, planAccountsFromInstances } from "./plan-usage.ts"; import { createLimitResetRoutes } from "./routes/limit-resets.ts";
-import { listTriggers, parseTriggerRequest, triggerTarget } from "./trigger-tools.ts"; import { WebhookRequestError, WebhookRequestService } from "./webhook-requests.ts";
+import { parseTriggerRequest, triggerTarget } from "./trigger-tools.ts"; import { WebhookRequestError, WebhookRequestService } from "./webhook-requests.ts";
+import { createInternalTriggerInfoRoute } from "./routes/internal-trigger-info.ts";
 import { appliesNow, directApply, UNDO_STALE, type DirectApply } from "./direct-apply.ts";
 import { createTeamMemoryRequests } from "./team-memory-requests.ts";
 import { createAgentCard } from "./chat-widgets.ts";
@@ -11818,6 +11819,17 @@ ROUTES.push(createMcpServerRoutes({
   mcpServerResponse, savedCustomDomain, appCatalog: chatAppsMcp, config: mcpConfig, lender: sessionLendingPrincipal, connectionHealth, ownsVault: () => !CLOUD_TEAM && !HOSTED_WORKSPACE, place: (server, auth) => lentMcp.place(server, { principal: sessionLendingPrincipal(auth), ...(auth.kind === "session" ? { session: auth.session.id } : {}), newest: true }) }));
 ROUTES.push(createSetupImportRoutes({ local: DESKTOP_MANAGED && !CLOUD_HOME && !HOSTED_WORKSPACE, cfg, mcpPolicyRefusal, persistMcpServers: persistAnnouncedMcpServers,
   mcpConfigBusy: mcpConfig.busy, store }));
+const internalTriggerInfo = createInternalTriggerInfoRoute({
+  ownsConversation: (botId, threadId) => Boolean(connectorThread(botId, threadId)),
+  bot: (id) => store.bot(id),
+  automations: (threadId) => ({
+    routines: (routines?.listRoutines() ?? []).filter(routine => teamRoutines.inTurn(routine, threadId)),
+    webhooks: webhooks.list().filter(hook => teamRoutines.inTurn(hook, threadId)),
+    runs: routines?.listRuns() ?? [],
+  }),
+  address: (from, owner, threadId, triggerId) => addressFor({ from, owner, guestDriven: cloudGuestDriven(threadId),
+    outsideDriven: outsideDrivenThread(threadId) }, webhooks, triggerId, webhookIngressStatus().baseUrl),
+});
 ROUTES.push(createComputerRoutes({
   store, cfg, sessions, teamComputers, computerControl,
   routines: () => routines,
@@ -12695,26 +12707,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
       }
       
       if (await dispatchRoutes([skillBurgerRuns.routesFor(internalCapability, req.headers.authorization)], { req, res, url, path, method, auth, json, readBody })) return;
-      if (method === "GET" && path === "/api/internal/triggers") {
-        const from = internalSender, fromThreadId = internalCapability.threadId;
-        if (!connectorThread(from.id, fromThreadId)) return json(res, 403, { error: "source conversation does not belong to sender" });
-        const target = triggerTarget(from, url.searchParams.get("forBotId") ?? undefined, (id) => store.bot(id));
-        if ("error" in target) return json(res, target.status, { error: target.error });
-        const owner = store.bot(target.forBot?.botId ?? from.id)!;
-        const triggerId = url.searchParams.get("triggerId") ?? undefined;
-        const includeAddress = url.searchParams.get("includeAddress") === "1";
-        if (includeAddress && !triggerId) return json(res, 400, { error: "includeAddress needs triggerId" });
-        const result = listTriggers({
-          botId: owner.id, triggerId,
-          routines: (routines?.listRoutines() ?? []).filter((routine) => teamRoutines.inTurn(routine, fromThreadId)),
-          webhooks: webhooks.list().filter((hook) => teamRoutines.inTurn(hook, fromThreadId)),
-          runs: routines?.listRuns() ?? [], now: Date.now(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        });
-        if (includeAddress && result.trigger?.kind === "webhook") {
-          Object.assign(result.trigger, addressFor({ from, owner, guestDriven: cloudGuestDriven(fromThreadId), outsideDriven: outsideDrivenThread(fromThreadId) }, webhooks, triggerId!, webhookIngressStatus().baseUrl));
-        }
-        return json(res, 200, result);
-      }
+      if (internalTriggerInfo({ method, path, url, res, json, from: internalSender, threadId: internalCapability.threadId }) !== PASS) return;
       if (method === "POST" && path === "/api/internal/trigger-requests") {
         const from = internalSender;
         const fromThreadId = internalCapability.threadId;

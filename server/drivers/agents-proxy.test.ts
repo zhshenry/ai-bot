@@ -719,8 +719,10 @@ describe("agents-proxy MCP surface", () => {
       expect(tool(name).description, name).not.toMatch(/\b(delegate_bot|ask_bot)\b/);
     }
     const credential = tool("request_credential");
-    expect(credential.description).toContain("on a secure card in the app or a QR-paired phone, never in chat");
-    expect(credential.description).toContain("onePasswordToken: a 1Password service account token");
+    expect(credential.description).toContain("on a secure card in the app, never in chat");
+    expect(credential.description).not.toContain("QR-paired");
+    expect(credential.description).toContain("Use credential_id for a supported AI or application key");
+    expect(credential.description).not.toMatch(/onePasswordToken|1Password/);
     expect(credential.description).toContain("You never see the value");
     expect(Object.keys(credential.inputSchema.properties)).toEqual(["credential_id", "address", "label", "reason", "placeholder", "delivery", "replace"]);
     expect(credential.inputSchema.properties.address.description).toMatch(/^credential_id email only/);
@@ -1095,8 +1097,9 @@ describe("agents-proxy MCP surface", () => {
       reason: "The selected model needs it.",
     });
     expect(res.result.content[0].text).toContain("secure OpenCode API key request");
-    expect(res.result.content[0].text).toContain("freshly QR-paired mobile app show its secure entry card");
-    expect(res.result.content[0].text).toContain("older mobile pairings explain how to pair again");
+    expect(res.result.content[0].text).toContain("Its secure entry card is in the desktop app.");
+    expect(res.result.content[0].text).toContain("Never ask them to paste the key into chat.");
+    expect(res.result.content[0].text).not.toContain("mobile pairing");
     expect(res.result.content[0].text).toContain("End this turn");
     expect(lastCredentialBody).toEqual({
       fromBotId: "bot-asker",

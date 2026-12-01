@@ -48,25 +48,25 @@ describe("what a server remembers about computers lent to it", () => {
       { name: "ASH-MBP", platform: "win32", online: true, lent: true, lastSeenAt: at },
       { name: "evil\u202eNAME\nnext", platform: "win32", online: false, lent: true, lastSeenAt: at },
       { name: "OLD-BOX", platform: null, online: false, lent: false, lastSeenAt: at },
-    ])).toBe(" Their computers right now: ASH-MBP (Mac): online; evil NAME next (PC): offline since 2026-10-07 14:02 UTC; OLD-BOX (computer): no longer lent.");
+    ])).toBe(" Their computers right now: ASH-MBP (PC): online; evil NAME next (PC): offline since 2026-10-07 14:02 UTC; OLD-BOX (computer): no longer lent.");
   });
 
-  it("says PC on Windows, Mac only on a Mac, and computer otherwise", () => {
-    expect([deviceWord("win32"), deviceWord("win32"), deviceWord("linux"), deviceWord(null)]).toEqual(["PC", "PC", "computer", "computer"]);
+  it("says PC on Windows and computer otherwise", () => {
+    expect([deviceWord("win32"), deviceWord("linux"), deviceWord(null)]).toEqual(["PC", "computer", "computer"]);
     const at = Date.UTC(2026, 9, 7, 14, 2);
     const record = { id: randomUUID(), person: "cloud-home", name: "ASH-PC", platform: "win32" as const, folders: 1, terminal: false, screen: true, lastSeenAt: at, lastUsedAt: null, stoppedAt: null };
     expect(awayNotice([record], new Set())).toEqual({
       offline: [{ name: "ASH-PC", device: "PC", lastOnline: "2026-10-07 14:02 UTC", lent: true }],
       say: "Their PC ASH-PC is shared with the Cloud but offline (last online 2026-10-07 14:02 UTC): AI Bot on it is closed, or the PC is asleep or off. Ask them to open AI Bot on that PC; it reconnects by itself.",
     });
-    expect(awayNotice([{ ...record, stoppedAt: at }], new Set()).say).toBe("Their PC ASH-PC no longer shares itself with the Cloud: AI Bot on it is paused, or signed out of MausBot Cloud. Ask them to choose Resume from AI Bot's icon in the taskbar on that PC, or sign in there again.");
-    expect(awayNotice([{ ...record, platform: "win32", stoppedAt: at }], new Set()).say).toContain("choose Resume from AI Bot's icon in the menu bar on that Mac");
-    expect(awayNotice([{ ...record, platform: "win32" }], new Set()).say).toMatch(/^Their Mac ASH-PC is shared with the Cloud/u);
+    expect(awayNotice([{ ...record, stoppedAt: at }], new Set()).say).toBe("Their PC ASH-PC no longer shares itself with the Cloud: AI Bot on it is paused, or signed out of AI Bot Cloud. Ask them to choose Resume from AI Bot's icon in the taskbar on that PC, or sign in there again.");
+    expect(awayNotice([{ ...record, platform: "linux", stoppedAt: at }], new Set()).say).toContain("choose Resume from AI Bot's icon in the taskbar on that computer");
+    expect(awayNotice([{ ...record, platform: "linux" }], new Set()).say).toMatch(/^Their computer ASH-PC is shared with the Cloud/u);
     expect(awayNotice([record], new Set([record.id]))).toEqual({});
     // One of two away: the bot is told about it, without the sentence meant for a person with nothing online.
     const other = { ...record, id: randomUUID(), name: "ASH-MBP", platform: "win32" as const };
     expect(awayNotice([record, other], new Set([other.id]))).toEqual({ offline: [{ name: "ASH-PC", device: "PC", lastOnline: "2026-10-07 14:02 UTC", lent: true }] });
-    for (const sentence of [awayNotice([record], new Set()).say!, awayNotice([{ ...record, stoppedAt: at }], new Set()).say!]) expect(sentence).not.toMatch(/this Mac|AI Bot Cloud|AI Bot Cloud/u);
+    for (const sentence of [awayNotice([record], new Set()).say!, awayNotice([{ ...record, stoppedAt: at }], new Set()).say!]) expect(sentence).not.toMatch(/this Mac|MausBot/u);
   });
 });
 

@@ -26,7 +26,8 @@ export function completionToolMessage(messages: Message[]): Message | undefined 
 }
 
 export async function startPiFixture(options: { dataDir: string; harnessOrigin: string; ownerToken?: string; scripted: boolean;
-  models?: string[]; defaultPlan?: PiPlan; generateText?: (prompt: string, request: CompletionRequest) => string }) {
+  models?: string[]; defaultPlan?: PiPlan; generateText?: (prompt: string, request: CompletionRequest) => string;
+  listBots?: () => Promise<Bot[]> }) {
   const turns = new Map<string, number>(), pending = new Map<string, Turn>(), responses = new Set<ServerResponse>();
   const requestFile = join(options.dataDir, "fake-pi-requests.jsonl");
   const server = createServer(async (req, res) => {
@@ -60,10 +61,9 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
           complete({ content: options.generateText(body.messages.map(message => text(message.content)).join("\n"), body) }, "stop");
           return;
         }
-        const response = await fetch(options.harnessOrigin + "/api/bots", {
+        const listed = options.listBots ? { bots: await options.listBots() } : await fetch(options.harnessOrigin + "/api/bots", {
           headers: { origin: options.harnessOrigin, ...(options.ownerToken ? { "x-ai-bot-desktop-owner": options.ownerToken } : {}) },
-        });
-        const listed = await response.json() as { bots: Bot[] };
+        }).then(response => response.json() as Promise<{ bots: Bot[] }>);
         const bot = listed.bots.find(bot => bot.name === name);
         if (!bot) throw new Error("Pi fixture could not identify its bot: " + name);
         const index = turns.get(bot.id) ?? 0;

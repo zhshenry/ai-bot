@@ -1,5 +1,5 @@
 // The full server as a Cloud home over its real HTTP boundary, still sent the AI_BOT_HOSTED_* settings an Admin from before
-// Cloud Pro dropped included AI. Disposable home; no network; a synthetic Claude CLI.
+// Cloud Pro dropped included AI. Disposable home and loopback model transport.
 import { randomBytes } from "node:crypto";
 import { spawn, type ChildProcess } from "node:child_process";
 import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, truncateSync, writeFileSync, writeSync } from "node:fs";
@@ -7,12 +7,15 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, beforeAll, expect, it } from "vitest";
+import { startPiFixture } from "../scripts/testing/pi-fixture.ts";
+import type { PiPlan } from "../scripts/testing/pi-fixture-plan.ts";
 import { CLOUD_IGNORED_KEYS, cloudHomePlaceRefusal, cloudPairingSignature, cloudRequestSignature } from "./cloud-home.ts";
 import { cloudHomePrompt } from "./system-prompt.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
 import { freePortBlock } from "./testing/ports.ts";
 
 const SERVER_DIR = dirname(fileURLToPath(import.meta.url));
+const selection = { instanceId: "fixture", model: "fixture-model" };
 const HOST = "aibot-t-0123456789ab.fly.dev";
 const secret = randomBytes(32).toString("base64url");
 const token = `aibot_cloudai_${randomBytes(32).toString("base64url")}`;
@@ -35,9 +38,14 @@ const includedTokens = [included.AI_BOT_CLOUD_BOAT_TOKEN, included.AI_BOT_CLOUD_
 let home: string;
 let base: string;
 let child: ChildProcess;
+let model: Awaited<ReturnType<typeof startPiFixture>>;
 let log = "";
 
 let ownerToken = "";
+const data = () => join(home, ".aibot");
+const plan = (botId: string, value: PiPlan) => {
+  writeFileSync(join(data(), "room-plan.json"), JSON.stringify({ [botId]: value }));
+};
 
 /** A request through the edge. Without `remote`, it comes from one of the
  * owner's own devices (paired with the Admin's signed request): on a Cloud
@@ -60,32 +68,19 @@ async function api(method: string, path: string, options: { body?: unknown; remo
 
 beforeAll(async () => {
   home = mkdtempSync(join(tmpdir(), "aibot-cloud-home-server-"));
-  const dataDir = join(home, ".aibot");
+  const dataDir = data();
   mkdirSync(dataDir, { recursive: true });
-  // A signed-in Claude Code whose turns record the environment they were given.
-  // While the hang marker exists, a new turn records itself elsewhere and
-  // stays running, so its tool token stays live.
-  const cli = join(home, "fixture-claude.mjs");
-  // While the failure marker exists, a turn fails the way it says.
-  writeFileSync(cli, `#!/usr/bin/env node
-import { existsSync, readFileSync } from "node:fs";
-if (process.argv[2] === "auth") {
-  console.log(JSON.stringify({ loggedIn: true, email: "person@example.test" }));
-  process.exit(0);
-}
-const hang = existsSync(${JSON.stringify(join(home, "hang"))});
-if (hang) process.env.FAKE_CLAUDE_MODE = "hang";
-const failure = ${JSON.stringify(join(home, "fail.json"))};
-if (!hang && existsSync(failure)) Object.assign(process.env, JSON.parse(readFileSync(failure, "utf8")));
-if (process.argv[2] !== "--version") process.env.FAKE_CLAUDE_DUMP = ${JSON.stringify(join(home, "spawn"))} + (hang ? "-hang.json" : ".json");
-process.env.FAKE_CLAUDE_REPLY_FILE = ${JSON.stringify(join(home, "reply.md"))};
-await import(${JSON.stringify(pathToFileURL(join(SERVER_DIR, "testing", "fake-claude-cli.ts")).href)});
-`, { mode: 0o755 });
+  const port = await freePortBlock([0, 1]);
+  base = `http://127.0.0.1:${port}`;
+  model = await startPiFixture({ dataDir, harnessOrigin: base, scripted: true, generateText: () => "Fixture setup.",
+    listBots: async () => (await api("GET", "/api/bots?messages=0")).body.bots });
   writeFileSync(join(dataDir, "config.json"), JSON.stringify({
+    language: "en",
+    defaultModelSelection: selection,
     instances: {
       // Pin the fleet's other defaults so this never probes an installed CLI.
-      ...Object.fromEntries(["codex", "cursor", "githubCopilot", "openaiCompat", "qwen", "hermes", "pi"].map((id) => [id, { driver: "not-a-real-driver" }])),
-      claude: { driver: "claudeAgent", displayName: "Claude", config: { cli } },
+      ...Object.fromEntries(["claude", "codex", "cursor", "githubCopilot", "openaiCompat", "qwen", "hermes", "pi"].map((id) => [id, { driver: "not-a-real-driver" }])),
+      fixture: { driver: "pi-agent", config: { url: model.url, key: "fixture-only", protocol: "openai-completions", models: [selection.model] } },
     },
   }));
   // Moved here from a Windows PC by a release that left the PC's data folder in memory.
@@ -96,16 +91,23 @@ await import(${JSON.stringify(pathToFileURL(join(SERVER_DIR, "testing", "fake-cl
   // The web UI's pages (a stand-in for the built app).
   mkdirSync(join(home, "web"));
   writeFileSync(join(home, "web", "index.html"), "<!doctype html><title>AI Bot</title>");
-  const port = await freePortBlock([0, 1]);
-  base = `http://127.0.0.1:${port}`;
-  const offlinePrelude = `data:text/javascript,${encodeURIComponent('globalThis.fetch = async () => new Response("offline fixture", { status: 503 });')}`;
-  child = spawn(process.execPath, ["--import", offlinePrelude, join(SERVER_DIR, "index.ts")], {
+  const offlinePrelude = `data:text/javascript,${encodeURIComponent(`
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async (input, init) => {
+      const address = new URL(input instanceof Request ? input.url : input);
+      return address.origin === ${JSON.stringify(new URL(model.url).origin)}
+        ? realFetch(input, init) : new Response("offline fixture", { status: 503 });
+    };
+  `)}`;
+  child = spawn(process.execPath, ["--import", offlinePrelude, "--import", pathToFileURL(join(SERVER_DIR, "testing", "pi-turn-trace.mjs")).href, join(SERVER_DIR, "index.ts")], {
     cwd: join(SERVER_DIR, ".."),
     env: {
       PATH: process.env.PATH,
       ...(process.env.PATHEXT ? { PATHEXT: process.env.PATHEXT } : {}),
       ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
       HOME: home, USERPROFILE: home, AI_BOT_DATA_DIR: dataDir, AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1), AI_BOT_STATIC_DIR: join(home, "web"),
+      AI_BOT_TEST_SEALED_PATH: "1", AI_BOT_TEST_PI_TRACE: join(home, "pi-trace.json"), AI_BOT_TEST_PI_PROMPTS: join(dataDir, "pi-prompts.jsonl"),
+      APPDATA: join(home, "appdata"), LOCALAPPDATA: join(home, "localappdata"), TEMP: home, TMP: home, TMPDIR: home,
       AI_BOT_CLOUD_ROLE: "home", AI_BOT_CLOUD_MACHINE_ID: "3f9c2a4e-8b1d-4c6e-9a7f-2d5e8c1b0a93", AI_BOT_CLOUD_ADMIN_URL: "https://cloud.example.test",
       AI_BOT_CLOUD_BOOTSTRAP_SECRET: secret, AI_BOT_PUBLIC_URL: `https://${HOST}`,
       ...gateway,
@@ -141,6 +143,7 @@ async function ownerPairing(): Promise<string> {
 
 afterAll(async () => {
   if (child) await waitForExit(child, { signal: "SIGTERM" });
+  await model?.close();
   if (home) await removeTempDir(home);
 });
 
@@ -176,7 +179,7 @@ it("pairs the app on a signed request and tells it its first run is the engine s
   expect(session.body).not.toHaveProperty("hosted");
   expect((await api("GET", "/api/config", { remote: true, headers: auth })).body.onboarding).not.toHaveProperty("firstTurnAt");
   const { instances } = (await api("GET", "/api/instances", { remote: true, headers: auth })).body;
-  expect(instances.map((instance: any) => instance.instanceId)).toContain("claude");
+  expect(instances).toContainEqual(expect.objectContaining({ instanceId: selection.instanceId, driverKind: "pi-agent" }));
   expect(instances.filter((instance: any) => instance.instanceId.startsWith("included.") || "included" in instance || instance.readOnly)).toEqual([]);
   expect(JSON.stringify(instances)).not.toContain("cloud.example.test");
 });
@@ -283,18 +286,17 @@ console.log("dump-env 1.0.0");
 });
 
 it("does not count a turn that was stopped before it finished", async () => {
-  writeFileSync(join(home, "hang"), "");
   const created = await api("POST", "/api/bots", { body: {
-    name: "Stopped fixture", modelSelection: { instanceId: "claude", model: "claude-sonnet-5" }, requireAvailableModel: true,
+    name: "Stopped fixture", modelSelection: selection, requireAvailableModel: true,
   } });
   expect(created.status, JSON.stringify(created.body)).toBe(201);
   const botId = created.body.bot.id;
-  const dump = join(home, "spawn-hang.json");
+  const ready = join(home, "stopped-turn-entered");
+  plan(botId, { gateFile: join(home, "stopped-turn-finish"), readyFile: ready });
   try {
     expect((await api("POST", `/api/bots/${botId}/messages`, { body: { text: "wait for me" } })).status).toBe(202);
-    await expect.poll(() => existsSync(dump), { timeout: 15_000 }).toBe(true);
+    await expect.poll(() => existsSync(ready), { timeout: 15_000 }).toBe(true);
   } finally {
-    rmSync(join(home, "hang"), { force: true });
     await api("POST", `/api/bots/${botId}/interrupt`, { body: {} });
   }
   const busy = async () => {
@@ -303,24 +305,24 @@ it("does not count a turn that was stopped before it finished", async () => {
   };
   await expect.poll(busy, { timeout: 15_000 }).toBe(false);
   expect((await api("GET", "/api/config")).body.onboarding).not.toHaveProperty("firstTurnAt");
-  // A later test reads the next hanging turn's own record.
-  rmSync(dump, { force: true });
 });
 
-it("never hands a gateway's settings or the signing secret to an engine", async () => {
+it("never sends the gateway settings or signing secret to the Pi model", async () => {
   const created = await api("POST", "/api/bots", { body: {
-    name: "Cloud fixture", modelSelection: { instanceId: "claude", model: "claude-sonnet-5" }, requireAvailableModel: true,
+    name: "Cloud fixture", modelSelection: selection, requireAvailableModel: true,
   } });
   expect(created.status, JSON.stringify(created.body)).toBe(201);
   expect((await api("POST", `/api/bots/${created.body.bot.id}/messages`, { body: { text: "hello" } })).status).toBe(202);
-  const dump = join(home, "spawn.json");
-  await expect.poll(() => existsSync(dump), { timeout: 15_000 }).toBe(true);
-  const { env } = JSON.parse(readFileSync(dump, "utf8"));
-  expect(env.HOME).toBe(home);
-  for (const key of [...CLOUD_IGNORED_KEYS, "AI_BOT_CLOUD_BOOTSTRAP_SECRET", "AI_BOT_CLOUD_BOAT_TOKEN", "AI_BOT_CLOUD_VOICE_TOKEN", "AI_BOT_CLOUD_DECIDER_TOKEN"]) expect(env).not.toHaveProperty(key);
-  expect(JSON.stringify(env)).not.toContain(token);
-  expect(JSON.stringify(env)).not.toContain(secret);
-  for (const includedToken of includedTokens) expect(JSON.stringify(env)).not.toContain(includedToken);
+  const requestFile = join(data(), "fake-pi-requests.jsonl");
+  const requestForThisBot = () => readFileSync(requestFile, "utf8").split("\n")
+    .findLast(line => line.includes("You are Cloud fixture,") && line.includes("hello"));
+  await expect.poll(requestForThisBot, { timeout: 15_000 }).toBeDefined();
+  const request = requestForThisBot()!;
+  expect(JSON.parse(request)).toMatchObject({ model: selection.model });
+  for (const key of [...CLOUD_IGNORED_KEYS, "AI_BOT_CLOUD_BOOTSTRAP_SECRET", "AI_BOT_CLOUD_BOAT_TOKEN", "AI_BOT_CLOUD_VOICE_TOKEN", "AI_BOT_CLOUD_DECIDER_TOKEN"]) {
+    expect(request).not.toContain(key);
+  }
+  for (const value of [token, secret, ...includedTokens]) expect(request).not.toContain(value);
 });
 
 it("records when a bot's turn first finished here, once, in the Cloud's own settings", async () => {
@@ -329,7 +331,7 @@ it("records when a bot's turn first finished here, once, in the Cloud's own sett
   const recorded = await first();
   expect(JSON.parse(readFileSync(join(home, ".aibot", "config.json"), "utf8")).onboarding.firstTurnAt).toBe(recorded);
   const created = await api("POST", "/api/bots", { body: {
-    name: "Second fixture", modelSelection: { instanceId: "claude", model: "claude-sonnet-5" }, requireAvailableModel: true,
+    name: "Second fixture", modelSelection: selection, requireAvailableModel: true,
   } });
   expect(created.status, JSON.stringify(created.body)).toBe(201);
   const botId = created.body.bot.id;
@@ -346,23 +348,24 @@ it("records when a bot's turn first finished here, once, in the Cloud's own sett
 it("offers its bots the browser and cloud computers only, and tells them they cannot see the person's computer", async () => {
   const status = await api("GET", "/api/config");
   expect(status.body).toMatchObject({ cloudHome: true, features: { browser: true } });
-  writeFileSync(join(home, "hang"), "");
   const created = await api("POST", "/api/bots", { body: {
-    name: "Desk fixture", modelSelection: { instanceId: "claude", model: "claude-sonnet-5" }, requireAvailableModel: true,
+    name: "Desk fixture", modelSelection: selection, requireAvailableModel: true,
   } });
   expect(created.status, JSON.stringify(created.body)).toBe(201);
   const botId = created.body.bot.id;
+  const ready = join(home, "desk-turn-entered");
+  plan(botId, { gateFile: join(home, "desk-turn-finish"), readyFile: ready });
   try {
     expect((await api("POST", `/api/bots/${botId}/messages`, { body: { text: "list the files on my desktop" } })).status).toBe(202);
-    const dump = join(home, "spawn-hang.json");
-    await expect.poll(() => existsSync(dump), { timeout: 15_000 }).toBe(true);
-    const { systemPrompt, mcpConfig } = JSON.parse(readFileSync(dump, "utf8"));
+    await expect.poll(() => existsSync(ready), { timeout: 15_000 }).toBe(true);
+    const { systemPrompt, integrations, driverKind } = JSON.parse(readFileSync(join(home, "pi-trace.json"), "utf8"));
+    expect(driverKind).toBe("pi-agent");
     expect(systemPrompt).toContain(cloudHomePrompt(true, [], [], true));
     expect(systemPrompt).toContain("check list_shared_computers");
     expect(systemPrompt).toContain("call ask_for_computer");
     expect(systemPrompt).toContain("never do it on their cloud computer or in the built-in browser instead unless they ask you to");
     expect(systemPrompt).not.toMatch(/Local VM is an isolated desktop|user's host|host desktop|select an available Local VM/);
-    const agents = mcpConfig.mcpServers.agents;
+    const agents = integrations.agents;
     expect(agents.env.AI_BOT_CLOUD_HOME).toBe("1");
     const preview = (await api("GET", `/api/bots/${botId}/system-prompt`)).body.sections as Array<{ id: string; text: string }>;
     expect(preview.find((section) => section.id === "cloud-home")?.text).toBe(cloudHomePrompt(true, [], [], true));
@@ -381,7 +384,6 @@ it("offers its bots the browser and cloud computers only, and tells them they ca
       expect(((await refused.json()) as { error: string }).error).toBe(cloudHomePlaceRefusal(surface));
     }
   } finally {
-    rmSync(join(home, "hang"), { force: true });
     await api("POST", `/api/bots/${botId}/interrupt`, { body: {} });
   }
 });
@@ -389,7 +391,7 @@ it("offers its bots the browser and cloud computers only, and tells them they ca
 it("refuses a bot still set to this computer or a Local VM, saying what is true on a Cloud home", async () => {
   for (const computer of ["local", "vm"] as const) {
     const created = await api("POST", "/api/bots", { body: {
-      name: `Earlier ${computer} fixture`, modelSelection: { instanceId: "claude", model: "claude-sonnet-5" }, requireAvailableModel: true,
+      name: `Earlier ${computer} fixture`, modelSelection: selection, requireAvailableModel: true,
     } });
     expect(created.status, JSON.stringify(created.body)).toBe(201);
     const botId = created.body.bot.id;
@@ -405,22 +407,15 @@ it("refuses a bot still set to this computer or a Local VM, saying what is true 
 
 it("tells the Admin's signed health read a failed turn's code, never its words, the bot's name or the request", async () => {
   const words = "You've hit your weekly limit · resets for ada.lovelace@example.test on Secret Merger Plans";
-  writeFileSync(join(home, "fail.json"), JSON.stringify({ FAKE_CLAUDE_MODE: "usage-limit", FAKE_CLAUDE_API_ERROR: words }));
-  let botId = "";
-  try {
-    const created = await api("POST", "/api/bots", { body: {
-      name: "Tallyspoon Ops", modelSelection: { instanceId: "claude", model: "claude-sonnet-5" }, requireAvailableModel: true,
-    } });
-    expect(created.status, JSON.stringify(created.body)).toBe(201);
-    botId = created.body.bot.id;
-    expect((await api("POST", `/api/bots/${botId}/messages`, { body: { text: "Draft the ACME layoffs memo" } })).status).toBe(202);
-  } finally {
-    await expect.poll(async () => {
-      const { bots } = (await api("GET", "/api/bots?messages=10")).body as { bots: Array<{ id: string; messages: Array<{ kind: string; tool?: { ok: boolean } }> }> };
-      return bots.find((bot) => bot.id === botId)?.messages.some((message) => message.kind === "activity" && message.tool?.ok === false);
-    }, { timeout: 15_000 }).toBe(true);
-    rmSync(join(home, "fail.json"), { force: true });
-  }
+  const created = await api("POST", "/api/bots", { body: { name: "Tallyspoon Ops", modelSelection: selection, requireAvailableModel: true } });
+  expect(created.status, JSON.stringify(created.body)).toBe(201);
+  const botId = created.body.bot.id;
+  plan(botId, { error: words });
+  expect((await api("POST", `/api/bots/${botId}/messages`, { body: { text: "Draft the ACME layoffs memo" } })).status).toBe(202);
+  await expect.poll(async () => {
+    const { bots } = (await api("GET", "/api/bots?messages=10")).body as { bots: Array<{ id: string; messages: Array<{ kind: string; tool?: { ok: boolean } }> }> };
+    return bots.find((bot) => bot.id === botId)?.messages.some((message) => message.kind === "activity" && message.tool?.ok === false);
+  }, { timeout: 15_000 }).toBe(true);
   const read = async (key = secret) => {
     const target = "/api/cloud/health?after=0", timestamp = String(Math.floor(Date.now() / 1000)), nonce = randomBytes(16).toString("base64url");
     return api("GET", target, { remote: true, headers: { "x-aibot-cloud-timestamp": timestamp, "x-aibot-cloud-nonce": nonce,
@@ -429,13 +424,13 @@ it("tells the Admin's signed health read a failed turn's code, never its words, 
   await expect.poll(async () => (await read()).body.incidents?.some((incident: { botId: string }) => incident.botId === botId), { timeout: 15_000 }).toBe(true);
   const report = await read();
   expect(report.status).toBe(200);
-  expect(report.body).toMatchObject({ v: 1, turns: { failed24h: expect.any(Number) }, engines: expect.arrayContaining([expect.objectContaining({ kind: "claudeAgent", used: true })]) });
+  expect(report.body).toMatchObject({ v: 1, turns: { failed24h: expect.any(Number) }, engines: expect.arrayContaining([expect.objectContaining({ kind: "pi-agent", used: true })]) });
   expect(report.body.perf).toMatchObject({ v: 1, h24: { turns: expect.any(Number), failed: expect.any(Number) }, holds: expect.any(Array) });
   expect(report.body.perf.h24.turns + Object.values(report.body.perf.h24.limits as Record<string, number>).reduce((sum, count) => sum + count, 0)).toBeGreaterThanOrEqual(1);
-  expect(report.body.perf.h24.limits).toMatchObject({ "claudeAgent:engine": expect.any(Number) });
+  expect(report.body.perf.h24.failed).toBeGreaterThan(0);
   expect(report.body.perf.live).toEqual([]);
   expect(JSON.stringify(report.body.perf).length).toBeLessThanOrEqual(8 * 1024);
-  expect(report.body.incidents).toContainEqual(expect.objectContaining({ kind: "turn", code: "quota", engine: "claudeAgent", botId, count: 1 }));
+  expect(report.body.incidents).toContainEqual(expect.objectContaining({ kind: "turn", code: "quota", engine: "pi-agent", botId, count: 1 }));
   for (const planted of ["weekly limit", "ada.lovelace@example.test", "Secret Merger Plans", "Tallyspoon Ops", "Draft the ACME", "person@example.test"]) {
     expect(JSON.stringify(report.body), planted).not.toContain(planted);
   }
@@ -446,7 +441,7 @@ it("tells the Admin's signed health read a failed turn's code, never its words, 
 
 it("streams a bot's 30 MB video to a browser signed in from the Cloud page, in ranges a player and a Save As both get", async () => {
   const created = await api("POST", "/api/bots", { body: {
-    name: "Video fixture", modelSelection: { instanceId: "claude", model: "claude-sonnet-5" }, requireAvailableModel: true,
+    name: "Video fixture", modelSelection: selection, requireAvailableModel: true,
   } });
   expect(created.status, JSON.stringify(created.body)).toBe(201);
   const botId = created.body.bot.id as string;
@@ -459,7 +454,7 @@ it("streams a bot's 30 MB video to a browser signed in from the Cloud page, in r
   writeSync(marks, "HEAD", 0);
   writeSync(marks, "TAIL", size - 4);
   closeSync(marks);
-  writeFileSync(join(home, "reply.md"), `Here it is: [Trip](<${pathToFileURL(clip).href}>)`);
+  plan(botId, { reply: `Here it is: [Trip](<${pathToFileURL(clip).href}>)` });
   let reply: { id: string } | undefined;
   let threadId = "";
   try {
@@ -471,7 +466,7 @@ it("streams a bot's 30 MB video to a browser signed in from the Cloud page, in r
       return Boolean(reply);
     }, { timeout: 15_000 }).toBe(true);
   } finally {
-    rmSync(join(home, "reply.md"), { force: true });
+    rmSync(join(data(), "room-plan.json"), { force: true });
   }
   const credential = await mintBrowserSignIn();
   const signedIn = await browserRequest({ code: credential, label: "Edge on Windows", cookie: true, browser: true, attemptId: randomBytes(12).toString("base64url") });
@@ -512,12 +507,12 @@ it("streams a bot's 30 MB video to a browser signed in from the Cloud page, in r
 
 
 
-it("offers the included computers, voice and decisions with no key, and never shows or saves their tokens", async () => {
+it("offers the included computer and keeps service tokens out of settings and disk", async () => {
   const status = await api("GET", "/api/config");
   expect(status.status).toBe(200);
   expect(status.body.box).toEqual({ configured: true, included: true });
-  expect(status.body.tts).toMatchObject({ configured: true, ready: true, provider: "elevenlabs", voice: "preset0voice0id", included: true });
-  expect(status.body.decider).toEqual({ provider: "jev", configured: true, included: true, enabled: true, jobs: { roomRouting: true } });
+  expect(status.body.tts).toMatchObject({ configured: false, ready: false });
+  expect(status.body.decider).toMatchObject({ provider: "jev", configured: false });
   const saved = readFileSync(join(home, ".aibot", "config.json"), "utf8");
   for (const includedToken of includedTokens) {
     expect(JSON.stringify(status.body)).not.toContain(includedToken);
