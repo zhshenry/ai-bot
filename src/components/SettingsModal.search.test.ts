@@ -61,7 +61,7 @@ const type = (value: string) => {
   flushSync(() => search().dispatchEvent(new Event("input", { bubbles: true })));
 };
 
-describe("Settings search in Simple mode", () => {
+describe("Settings search", () => {
   it("opens with the search field focused, and / or ⌘F come back to it from anywhere in Settings", () => {
     expect(document.activeElement).toBe(search());
     flushSync(() => dialog().focus());
@@ -75,16 +75,16 @@ describe("Settings search in Simple mode", () => {
     expect(first.getAttribute("data-settings-hit")).toBe("notifications");
     // Simple keeps notifications on This app (This browser in a tab), not on General.
     expect(first.textContent, "a browser tab is This browser").toContain("This browser");
-    expect(first.textContent).not.toContain("General");
-    type("phone");
-    expect(document.querySelector("[data-settings-hit]")!.getAttribute("data-settings-hit")).toBe("page:devices");
-    expect(document.querySelector("[data-settings-hit]")!.textContent).toContain("Devices");
+    expect(first.textContent).toContain("General");
+    type("runtime environments");
+    expect(document.querySelector('[data-settings-hit="page:desktops"]')!.textContent).toContain("Runtime environments");
   });
 
-  it("tags an Advanced row from Simple; choosing it lands on the row and Simple mode stays on", () => {
+  it("opens the running limits from search without a global mode badge", () => {
     type("parallel threads");
     const hit = document.querySelector<HTMLButtonElement>('[data-settings-hit="parallel"]')!;
-    expect(hit.textContent).toContain("Advanced");
+    expect(hit.textContent).toContain("Bot defaults and rules");
+    expect(hit.textContent).not.toContain("Advanced");
     flushSync(() => hit.click());
     expect(fixture.dispatch).toHaveBeenCalledWith({ type: "toggleAppSettings", open: true, section: "bots" });
   });

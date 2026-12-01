@@ -104,7 +104,7 @@ describe("LiveCallBar", () => {
     expect(markup).not.toContain(`aria-label="${other}"`);
   });
 
-  it("offers Open System Settings with a microphone this computer refused", async () => {
+  it("shows the microphone refusal with a retry action", async () => {
     const permOpenSettings = vi.fn(async () => {});
     vi.stubGlobal("window", { ogb: { speechStop: vi.fn(async () => {}), permOpenSettings } });
     configureLiveMedia({
@@ -114,19 +114,20 @@ describe("LiveCallBar", () => {
     });
     await startLiveCall({ botId: bot.id, threadId: bot.threadId });
     const markup = render(createElement(LiveCallBar, { bot }));
-    expect(markup).toContain('data-open-system-settings="mic"');
-    expect(markup).toContain("Open System Settings");
+    expect(markup).toContain('role="status"');
+    expect(markup).toContain("microphone");
+    expect(markup).toContain("Try again");
   });
 
-  it("names the keyboard chords on the mute and hang-up buttons", () => {
+  it("names the Windows keyboard chords on the mute and hang-up buttons", () => {
     vi.stubGlobal("window", { ogb: { platform: "win32", speechStop: vi.fn(async () => {}) } });
     configureLiveMedia({ getUserMedia: () => new Promise<MediaStream>(() => {}) });
     void startLiveCall({ botId: bot.id, threadId: bot.threadId });
     const markup = render(createElement(LiveCallBar, { bot }));
-    expect(markup).toContain('title="Mute (⌘⇧M)"');
-    expect(markup).toContain('aria-keyshortcuts="Meta+Shift+M"');
-    expect(markup).toContain('title="Hang up (⌘⇧H)"');
-    expect(markup).toContain('aria-keyshortcuts="Meta+Shift+H"');
+    expect(markup).toContain('title="Mute (Ctrl+Shift+M)"');
+    expect(markup).toContain('aria-keyshortcuts="Control+Shift+M"');
+    expect(markup).toContain('title="Hang up (Ctrl+Shift+H)"');
+    expect(markup).toContain('aria-keyshortcuts="Control+Shift+H"');
   });
 });
 
@@ -151,13 +152,13 @@ describe("LiveCallSettings", () => {
     };
     const base = { voice: "marin", readTypedReplies: true, idleMinutes: 5 };
     const fromApiKeys = withLive({ ...base, configured: true, keySource: "openai" });
-    expect(fromApiKeys).toContain("Uses your OpenAI API key from Settings → AI → Model connections.");
+    expect(fromApiKeys).toContain("Uses the OpenAI API key in Settings → AI → Speech replies.");
     expect(fromApiKeys).not.toContain("Remove key");
     const own = withLive({ ...base, configured: true, keySource: "live" });
     expect(own).toContain("Remove key");
     expect(own).not.toContain("Settings → API keys");
     const none = withLive({ ...base, configured: false });
-    expect(none).toContain("Live calls use your own OpenAI key. Add it in Settings → AI → Model connections.");
+    expect(none).toContain("Live calls use your own OpenAI key. Add it in Settings → AI → Realtime calls.");
     expect(none).not.toContain("Remove key");
   });
 

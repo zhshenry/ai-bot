@@ -177,7 +177,7 @@
     "broken": []
   },
   "outstanding": [
-    "Repair the latest complete Windows Vitest failures (314 in 200 files on b4a052a44b); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
+    "Repair the latest complete Windows Vitest failures (292 in 184 files on 88242cee2a); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
     "User-relayed GrokBot live readback confirms one enabled coordinator/routine and head 17d21dc; stale routine prompt and validated final-candidate delivery remain pending",
     "Company network and authenticated WeLink CLI",
     "New release version and scope approval; real cross-version update"
@@ -259,16 +259,16 @@
     ]
   },
   "normalWindows": {
-    "run": 46664877565,
-    "sha": "b4a052a44b797a6b28fabda2bcc93d3dbcfb5810",
+    "run": 46669496138,
+    "sha": "88242cee2aa97fee64ff3c2bd2a4894bad44a2c6",
     "status": "failed",
     "totalFiles": 2843,
-    "failedFiles": 200,
-    "passed": 38580,
-    "failed": 314,
+    "failedFiles": 184,
+    "passed": 38602,
+    "failed": 292,
     "skipped": 1026,
     "installedGate": "skipped because Windows Vitest failed",
-    "report": "windows-vitest-b4a052a44b.json"
+    "report": "windows-vitest-88242cee2a.json"
   },
   "targetedAfterNormalRun": {
     "scope": "Latest full result per file; not a single full-repository run",
@@ -697,6 +697,18 @@
       "skipped": 1026,
       "installedGate": "skipped because Windows Vitest failed",
       "report": "windows-vitest-10dd07aecd.json"
+    },
+    {
+      "run": 46664877565,
+      "sha": "b4a052a44b797a6b28fabda2bcc93d3dbcfb5810",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 200,
+      "passed": 38580,
+      "failed": 314,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-b4a052a44b.json"
     }
   ],
   "modelPickerRepair": {
@@ -1059,8 +1071,10 @@
     "i18n": "passed",
     "aggregation": "One complete invocation of all sixteen files.",
     "rootSync": true,
-    "fullWindowsRerun": false,
-    "installed": false
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46669496138,
+    "windowsStatus": "failed"
   },
   "dataPlatformBatch": {
     "report": "data-platform-batch.json",
@@ -1088,6 +1102,19 @@
     "typecheck": "passed",
     "lint": "passed",
     "noNewSkips": true,
+    "rootSync": true,
+    "fullWindowsRerun": false,
+    "installed": false
+  },
+  "currentViewContractBatch": {
+    "report": "current-view-contract-batch.json",
+    "files": 22,
+    "passed": 178,
+    "failed": 0,
+    "skipped": 0,
+    "typecheck": "passed",
+    "lint": "passed",
+    "mode": "Complete DOM and static-render component files.",
     "rootSync": true,
     "fullWindowsRerun": false,
     "installed": false

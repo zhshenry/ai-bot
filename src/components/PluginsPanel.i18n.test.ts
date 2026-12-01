@@ -64,7 +64,7 @@ describe("plugins modal translation", () => {
     expect(html).toContain('data-app-tile="luckin"');
   });
 
-  it("translates the in-chat connector card", () => {
+  it("translates an unavailable retired connector card without offering a connection", () => {
     setLocale("zh");
     const html = renderToStaticMarkup(createElement(ConnectorCard, {
       botId: "atlas",
@@ -77,8 +77,9 @@ describe("plugins modal translation", () => {
         connector: { slug: "gmail", label: "Gmail", description: "Read mail", status: "required", resumeKey: "resume1" },
       },
     }));
-    expect(html).toContain(locales.zh!["connectors.card.connectSecurely"]);
-    expect(html).toContain(locales.zh!["connectors.card.requested"]);
+    expect(html).toContain(locales.zh!["connectors.action.unavailable"]);
+    expect(html).toContain("Gmail");
+    expect(html).not.toContain("<button");
     expect(html).not.toContain("Connect securely");
   });
 });

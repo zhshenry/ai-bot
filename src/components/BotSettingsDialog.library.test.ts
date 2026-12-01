@@ -1,50 +1,65 @@
 // @vitest-environment happy-dom
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
-
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setLocale } from "@/lib/i18n";
 import type { Bot } from "@/state/store";
 
-// Advanced mode's fold-out settings list Library too, with what the bot made, as Simple mode's panel does.
-
+const fixture = vi.hoisted(() => ({ dispatch: vi.fn(), section: "library" }));
 vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => false }));
 vi.mock("./bot-settings/useSlackManagement", () => ({ useSlackManagementUrl: () => null }));
-vi.mock("./bot-settings/useBotSettingsDerived", () => ({ useBotSettingsDerived: () => ({}) }));
-const fixture = vi.hoisted(() => ({ dispatch: vi.fn(), onOpen: undefined as undefined | ((page: string) => void) }));
-vi.mock("@/state/store", async (importOriginal) => {
-  const store = await importOriginal<typeof import("@/state/store")>();
-  const state = { ...store.initialState, botSettingsSection: "library", botSettingsExpandAccordion: true };
-  return { ...store, useStore: () => ({ state, dispatch: fixture.dispatch, flushBotPatches: vi.fn() }) };
+vi.mock("./bot-settings/useBotSettingsDerived", () => ({ useBotSettingsDerived: () => ({ botRoutines: [], activeState: "idle", patch: vi.fn() }) }));
+vi.mock("./bot-settings/SkillsSection", async original => ({ ...await original<typeof import("./bot-settings/SkillsSection")>(), useManagedSkills: () => ({ skills: [], loading: false }) }));
+vi.mock("./bot-panel/use-memory-doc", () => ({ useMemoryDoc: () => ({ docs: [], thread: null, error: false }) }));
+vi.mock("./bot-panel/use-bot-library", () => ({ useBotLibrary: () => null }));
+vi.mock("./bot-panel/pages", () => ({ PageBody: ({ page }: { page: string }) => createElement("div", { "data-opened-panel-page": page }), pageSurfaceCls: "" }));
+vi.mock("@/state/store", async original => {
+  const store = await original<typeof import("@/state/store")>();
+  return { ...store, useStore: () => ({ state: { ...store.initialState, botSettingsSection: fixture.section, botSettingsExpandAccordion: true }, dispatch: fixture.dispatch, flushBotPatches: vi.fn() }) };
 });
-vi.mock("./bot-panel/LibraryTab", async (importOriginal) => {
-  const original = await importOriginal<typeof import("./bot-panel/LibraryTab")>();
-  return {
-    ...original,
-    LibraryTab: (props: Parameters<typeof original.LibraryTab>[0]) => {
-      fixture.onOpen = props.onOpen as (page: string) => void;
-      return original.LibraryTab(props);
-    },
-  };
-});
+
 import { BotSettingsDialog } from "./BotSettingsDialog";
 import { DesktopCapabilitiesProvider } from "./DesktopCapabilities";
 
-const bot = { id: "bot-1", name: "Maily", threadId: "bot-1-main", messages: [], tasks: [] } as never as Bot;
-const html = () => renderToStaticMarkup(createElement(DesktopCapabilitiesProvider, null, createElement(BotSettingsDialog, { bot })));
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+const bot = { id: "bot-1", name: "Maily", title: "", description: "", threadId: "bot-1-main", modelSelection: { instanceId: "pi-agent", model: "fixture" }, messages: [], tasks: [] } as never as Bot;
+let host: HTMLDivElement;
+let root: Root;
+beforeEach(() => {
+  setLocale("en");
+  fixture.dispatch.mockReset();
+  fixture.section = "library";
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+});
+afterEach(() => { act(() => root.unmount()); host.remove(); });
+const show = () => act(() => root.render(createElement(DesktopCapabilitiesProvider, null, createElement(BotSettingsDialog, { bot }))));
+const click = (selector: string) => {
+  const button = host.querySelector<HTMLButtonElement>(selector);
+  expect(button, selector).not.toBeNull();
+  act(() => button!.click());
+};
 
-describe("Advanced bot settings", () => {
-  it("has a Library section that shows the bot's library when open", () => {
-    const markup = html();
-    expect(markup).toContain('data-bot-settings-section="library"');
-    expect(markup).toContain('data-panel-tabpanel="library"');
+describe("Bot panel library and resource navigation", () => {
+  it("opens the Library deep link on outputs without duplicate resource links", () => {
+    show();
+    expect(host.querySelector('[data-panel-tabpanel="library"]')).not.toBeNull();
+    expect(host.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe("Library");
+    for (const page of ["memory", "skills", "folder", "execution"]) expect(host.querySelector(`button[data-panel-page="${page}"]`)).toBeNull();
   });
 
-  it("opens the matching settings section from each Library row", () => {
-    html();
-    for (const [page, section] of [["memory", "memory"], ["skills", "skills"], ["folder", "access"], ["apps", "overview"]]) {
-      fixture.dispatch.mockClear();
-      fixture.onOpen!(page);
-      expect(fixture.dispatch).toHaveBeenCalledWith({ type: "toggleSettings", open: true, section });
+  it("opens resources from Details and returns before opening the single Bot settings page", () => {
+    fixture.section = "overview";
+    show();
+    for (const page of ["memory", "skills", "folder", "execution"]) {
+      click(`button[data-panel-page="${page}"]`);
+      expect(host.querySelector("[data-opened-panel-page]")?.getAttribute("data-opened-panel-page")).toBe(page);
+      click("button[data-panel-back]");
+      expect(host.querySelector('[data-panel-tabpanel="details"]')).not.toBeNull();
     }
+    click("button[data-panel-gear]");
+    expect(host.querySelector('[data-opened-panel-page="settings"]')).not.toBeNull();
+    expect(fixture.dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "toggleSettings", section: "access" }));
   });
 });
