@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { createHash } from "node:crypto";
 import { appendFileSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { Agent } from "@earendil-works/pi-agent-core";
@@ -16,6 +17,7 @@ const create = PiAgentDriver.create;
 PiAgentDriver.create = async input => {
   const instance = await create(input);
   if (prompts) instance.adapter.onEvent(event => {
+    if (event.type === "runtime.notice") appendFileSync(prompts + ".notices.jsonl", JSON.stringify({ ...event, instanceId: input.instanceId }) + "\n");
     if (event.type === "content.delta" && event.streamKind === "assistant_text") appendFileSync(prompts + ".deltas.jsonl", JSON.stringify({
       ...event, instanceId: input.instanceId, driverKind: instance.driverKind,
     }) + "\n");
@@ -37,6 +39,7 @@ Agent.prototype.prompt = function (...args) {
       integrations: turn.integrations, tools: this.state.tools.map(tool => tool.name),
       prompt: args[0], messages: this.state.messages, text: turn.text, approvalMode: turn.approvalMode };
     writeFileAtomic(file, JSON.stringify(trace), { durable: false });
+    writeFileAtomic(file + "." + createHash("sha256").update(turn.threadId).digest("hex"), JSON.stringify(trace), { durable: false });
     if (prompts) appendFileSync(prompts, JSON.stringify(trace) + "\n");
   }
   return prompt.apply(this, args);

@@ -12,6 +12,7 @@ export function piTaskFixture(dataDir: string, api: Api) {
   const planFile = join(dataDir, "room-plan.json");
   const plans: Record<string, Plan> = {};
   const routines = new Set<string>();
+  const initializationTurns = new Set<string>();
   const baselineMessages = new Map<string, Set<string>>();
   const rows = (name: string): any[] => {
     const path = join(dataDir, name);
@@ -21,7 +22,7 @@ export function piTaskFixture(dataDir: string, api: Api) {
     if (plan) plans[botId] = plan; else delete plans[botId];
     writeFileAtomic(planFile, JSON.stringify(plans));
   };
-  const traces = () => rows("pi-prompts.jsonl").filter(row => !row.text.includes(INITIALIZE));
+  const traces = () => rows("pi-prompts.jsonl").filter(row => !initializationTurns.has(`${row.threadId}:${row.at}`));
   const messages = async (threadId: string) => {
     const result = await api("GET", `/api/threads/${threadId}/messages?limit=200`);
     expect(result.status).toBe(200);
@@ -52,6 +53,7 @@ export function piTaskFixture(dataDir: string, api: Api) {
         const task = await api("PATCH", `/api/bots/${botId}/tasks/${run.threadId}`, { title, approvalMode: bot.approvalMode ?? "full" });
         expect(task.status, JSON.stringify(task.body)).toBe(200);
         expect(task.body.task.threadId).not.toBe(bot.threadId);
+        for (const row of rows("pi-prompts.jsonl")) if (row.threadId === run.threadId) initializationTurns.add(`${row.threadId}:${row.at}`);
         baselineMessages.set(run.threadId, new Set((await messages(run.threadId)).map(message => message.id)));
         return task.body.task;
       } finally { setPlan(botId, saved); }

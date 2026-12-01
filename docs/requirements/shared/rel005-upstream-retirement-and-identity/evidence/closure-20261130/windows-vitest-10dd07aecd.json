@@ -1,0 +1,2860 @@
+{
+  "run": 46646024710,
+  "sha": "10dd07aecd57a4a9bb8a36759f75057b97364c1d",
+  "status": "failed",
+  "totalFiles": 2843,
+  "failedFiles": 200,
+  "passed": 38545,
+  "failed": 343,
+  "skipped": 1026,
+  "installedGate": "skipped because Windows Vitest failed",
+  "report": "windows-vitest-10dd07aecd.json",
+  "complete": true,
+  "shards": [
+    {
+      "shard": 1,
+      "artifact": 15488720900,
+      "digest": "sha256:3329ec59d7e8f77c16e454b9605646587d467abae77533d338308943231d5b61",
+      "passed": 4254,
+      "failed": 42,
+      "skipped": 196,
+      "files": 356
+    },
+    {
+      "shard": 2,
+      "artifact": 15489380115,
+      "digest": "sha256:8f0ffd1acc7b0e1c8916510d5894749d127dcfead2ebf5674d4d0357199febbe",
+      "passed": 5276,
+      "failed": 64,
+      "skipped": 108,
+      "files": 354
+    },
+    {
+      "shard": 3,
+      "artifact": 15487874827,
+      "digest": "sha256:40802e58e8855463855144fde606bb5ea8fbb7859ae41e8a0cc1daacfb19c95c",
+      "passed": 4377,
+      "failed": 39,
+      "skipped": 100,
+      "files": 356
+    },
+    {
+      "shard": 4,
+      "artifact": 15489160549,
+      "digest": "sha256:6388b597624484ad79e9f39df262901e969498415ade0cb5481dd32f3bf53319",
+      "passed": 5744,
+      "failed": 37,
+      "skipped": 203,
+      "files": 355
+    },
+    {
+      "shard": 5,
+      "artifact": 15487968677,
+      "digest": "sha256:8874ea76c201a0cde4c32e5cca82417d4881936d1756ba2355a2f09217e681f9",
+      "passed": 4706,
+      "failed": 50,
+      "skipped": 129,
+      "files": 356
+    },
+    {
+      "shard": 6,
+      "artifact": 15487944483,
+      "digest": "sha256:8a5a0e9d71496bd8c7f7aa5e6c43edda153982a5cdec7ebea6fe2d312fb70057",
+      "passed": 4950,
+      "failed": 32,
+      "skipped": 103,
+      "files": 356
+    },
+    {
+      "shard": 7,
+      "artifact": 15488686643,
+      "digest": "sha256:4166a3c56b3ac32cf4a8ea4970c1a24d60635582476280955ea8327aa83909e4",
+      "passed": 4878,
+      "failed": 39,
+      "skipped": 97,
+      "files": 353
+    },
+    {
+      "shard": 8,
+      "artifact": 15488216898,
+      "digest": "sha256:73d4778433b59ecfc7d2830e1ce81669ac9aa0db219fb21aad70478bd18e8569",
+      "passed": 4360,
+      "failed": 40,
+      "skipped": 90,
+      "files": 357
+    }
+  ],
+  "failures": [
+    {
+      "file": "server/bot-projects-api.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "organizational folders through an isolated HTTP fixture moves a live thread between folders without changing its model or deleting history",
+          "reason": "AssertionError: expected { …(12) } to match object { …(2) }"
+        }
+      ]
+    },
+    {
+      "file": "server/cloud-send-kinds.e2e.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "a move carries the automations, files, memory, fields and skills, and its check finds all of it there",
+          "reason": "AssertionError: expected 400 to be 200 // Object.is equality"
+        },
+        {
+          "name": "a move run again changes nothing on My Cloud, and its check still finds everything there",
+          "reason": "AssertionError: expected { bots: [ 'AI Bot' ], …(13) } to match object { bots: [], updatedBots: [], …(10) }"
+        }
+      ]
+    },
+    {
+      "file": "server/cloud-sync.e2e.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "a bot's turn wakes the desktop, and its new work comes down to Documents/MausBot/<bot>/<conversation>",
+          "reason": "AssertionError: expected [] to include 'bot-6030857a-9f68-4630-93ca-824183b5c…'"
+        }
+      ]
+    },
+    {
+      "file": "server/grok-move-mcp.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "the move MCP a Bot in Grok Bot talks to shakes hands on a version it knows, answers a ping and takes a notification without a reply",
+          "reason": "AssertionError: expected { status: 200, body: { …(3) } } to match object { status: 200, body: { …(3) } }"
+        },
+        {
+          "name": "the move MCP a Bot in Grok Bot talks to keeps a sent Bot as the importer reads it, whether it came as an object or as JSON text, and counts it in the status",
+          "reason": "AssertionError: expected 'Connected to AI Bot. 0 Bots received …' to be 'Connected to MausBot. 0 Bots received…' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/peer-roster-owners.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "one Chief per person on a Team Cloud leaves a team nobody owns bots in, and every other server, on departments for authority only",
+          "reason": "AssertionError: expected 'You are the person\\'s assistant and t…' to contain 'Chief of Staff for the General depart…'"
+        }
+      ]
+    },
+    {
+      "file": "server/recall-disclosure.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "the crossing notices says what crossed in the room's language, with singular and plural counts",
+          "reason": "AssertionError: expected 'Cia recalled 1 message from its priva…' to be 'Cia relembrou 1 mensagem da conversa …' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/session-credentials.e2e.test.ts",
+      "failed": 3,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "keeps a thread's Claude process and ACP session across turns, with agents and the browser mounted",
+          "reason": "AssertionError: expected [ 'phone', 'data', 'ogb' ] to deeply equal ArrayContaining [\"agents\"]"
+        },
+        {
+          "name": "honours a thread's credential only while its turns run, and retires it on Stop, a lower approval level and bot deletion",
+          "reason": "TypeError: .toMatch() expects to receive a string, but got object"
+        },
+        {
+          "name": "keeps a thread's Claude process and ACP session across turns on Auto with this computer mounted",
+          "reason": "AssertionError: expected [ { resume: null, …(3) }, …(3) ] to have a length of 1 but got 4"
+        }
+      ]
+    },
+    {
+      "file": "server/shared-computers.test.ts",
+      "failed": 4,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "a dropped channel recovers by itself a server that stops answers its held poll and every later call as restarting, never as a lost sign-in",
+          "reason": "Error: promise resolved \"null\" instead of rejecting"
+        },
+        {
+          "name": "server-side scope check (audit M1) says where the person lends apps and screen, in the refusal and in the list a bot reads",
+          "reason": "AssertionError: expected 'Apps and screen are not lent to this …' to be 'Apps and screen are not lent to this …' // Object.is equality"
+        },
+        {
+          "name": "MCP servers a lent computer runs for this server refuses a desktop too old to run them, and a command server where the terminal isn't lent; an address needs no terminal",
+          "reason": "AssertionError: expected 'notes starts a program on Ada\\'s Mac,…' to be 'notes starts a program on Ada\\'s Mac,…' // Object.is equality"
+        },
+        {
+          "name": "MCP servers a lent computer runs for this server an MCP call waits for the computer's current action instead of failing as busy, and gets its own deadline",
+          "reason": "Error: STACK_TRACE_ERROR"
+        }
+      ]
+    },
+    {
+      "file": "server/team-move-scope.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "a move of one bot into a team compares only that bot, its skills and its own routines and the library skills it uses: nothing of the person's",
+          "reason": "AssertionError: expected [ 'bot:scout', …(14) ] to deeply equal ArrayContaining{…}"
+        }
+      ]
+    },
+    {
+      "file": "src/components/BotSettingsDialog.caption.test.ts",
+      "failed": 3,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "bot settings caption inset keeps the header flush on win32: the frame's top bar holds the window's buttons",
+          "reason": "TypeError: Cannot read properties of undefined (reading 'length')"
+        },
+        {
+          "name": "bot settings caption inset makes the header a window drag region on win32: true",
+          "reason": "TypeError: Cannot read properties of undefined (reading 'length')"
+        },
+        {
+          "name": "bot settings caption inset makes the header a window drag region on linux: false",
+          "reason": "TypeError: Cannot read properties of undefined (reading 'length')"
+        }
+      ]
+    },
+    {
+      "file": "src/components/CallView.availability.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "call capability guidance tells a browser user only taking turns needs the desktop app",
+          "reason": "AssertionError: expected { …(2) } to deeply equal { …(2) }"
+        },
+        {
+          "name": "call capability guidance distinguishes a broken local speech service from an unsupported device",
+          "reason": "AssertionError: expected { …(2) } to deeply equal { …(2) }"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ChatView.automation.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "an automation's line in the chat lets Advanced mode hide routine updates and open the bot's run history",
+          "reason": "TypeError: Cannot read properties of undefined (reading 'click')"
+        }
+      ]
+    },
+    {
+      "file": "src/components/EnginesSettings.app-copy.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "keeps saying OpenCode now runs the app's copy once the switched copy is Ready, until dismissed",
+          "reason": "AssertionError: expected 'Model providers and accountsConnect t…' to contain 'Another copy of OpenCode on this comp…'"
+        },
+        {
+          "name": "forgets the notice when the person leaves Settings",
+          "reason": "AssertionError: expected 'Model providers and accountsConnect t…' to contain 'Another copy of OpenCode on this comp…'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/FirstReplyRescueRow.test.ts",
+      "failed": 3,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "first-reply rescue row in Advanced mode, opens the header's model chip for this turn, and leaves the turn running",
+          "reason": "AssertionError: expected \"vi.fn()\" to not be called at all, but actually been called 1 times\u001b[90m"
+        },
+        {
+          "name": "first-reply rescue row hands the picker back to the running turn once the row's own turn is over",
+          "reason": "AssertionError: expected true to be false // Object.is equality"
+        },
+        {
+          "name": "first-reply rescue row offers no Switch AI for a remote client in Advanced mode, whose header has no model chip",
+          "reason": "AssertionError: expected <button type=\"button\" …(2)></button> to be undefined"
+        }
+      ]
+    },
+    {
+      "file": "src/components/GroupView.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "room header wraps into a name line and a control line when the column is narrow in Advanced mode",
+          "reason": "AssertionError: expected [ 'flex', 'items-center', …(2) ] to include '@max-3xl/roomhead:flex-wrap'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/LiveCallBar.render.test.ts",
+      "failed": 3,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "LiveCallBar offers Open System Settings with a microphone this computer refused",
+          "reason": "AssertionError: expected '<div role=\"status\" class=\"pointer-eve…' to contain 'data-open-system-settings=\"mic\"'"
+        },
+        {
+          "name": "LiveCallBar names the keyboard chords on the mute and hang-up buttons",
+          "reason": "AssertionError: expected '<div role=\"region\" aria-label=\"Live w…' to contain 'title=\"Mute (⌘⇧M)\"'"
+        },
+        {
+          "name": "LiveCallSettings says which key Live calls use, and removes only a separate Live key",
+          "reason": "AssertionError: expected '<div role=\"dialog\" tabindex=\"-1\" aria…' to contain 'Uses your OpenAI API key from Setting…'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/MoveToTeam.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "the bot menu has one Move to item per team, none without a team or for a bot already moving; the confirm says what goes and what stays",
+          "reason": "AssertionError: expected '<div class=\"fixed inset-0 z-50 flex i…' to contain 'Stays on My Cloud: what Scout remembe…'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/StorageNotice.dom.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "the sidebar's storage line keeps out of the way of the Admin's own disk card, and shows once that card was put away",
+          "reason": "AssertionError: expected <div role=\"status\" …(2)>…(1)</div> to be null"
+        }
+      ]
+    },
+    {
+      "file": "src/components/TeamOwner.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "who looks after a team bot, in the sidebar a department's menu sets no owner for all its bots and opens no map of who owns what",
+          "reason": "AssertionError: expected '<button type=\"button\" role=\"menuitem\"…' to contain 'Rename department'"
+        }
+      ]
+    },
+    {
+      "file": "src/locales/welcome-words.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "Settings describes the welcome as it now is: no phone step, no first-bot step",
+          "reason": "AssertionError: expected undefined to be defined"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/thread-refs.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "canonical thread links copies and parses one spelling, and rejects near-misses",
+          "reason": "AssertionError: expected { …(2) } to be null"
+        }
+      ]
+    },
+    {
+      "file": "src/components/bot-panel/LibraryTab.dom.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "lists what the bot made in every conversation, newest first, each with the conversation it came from",
+          "reason": "AssertionError: expected null not to be null"
+        },
+        {
+          "name": "counts a saved Skill Burger among the bot's skills only while Skill Burger is on",
+          "reason": "TypeError: Cannot read properties of null (reading 'textContent')"
+        }
+      ]
+    },
+    {
+      "file": "src/components/bot-settings/useBotApps.dom.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "app names for the settings search stays loading while the app catalog has not answered, and stops when it fails",
+          "reason": "AssertionError: expected 'ready:email,github' to be 'loading:email,github' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/drivers/acp/command-code.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "Command Code ACP driver is a built-in engine in fresh and existing fleets, beside a person's own custom Command Code instance",
+          "reason": "AssertionError: expected false to be true // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/drivers/acp/devin.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "Devin sign-in looks for the sign-in in %APPDATA% on Windows, and in the XDG data and config folders elsewhere",
+          "reason": "AssertionError: expected [ Array(1) ] to deeply equal [ …(2) ]"
+        },
+        {
+          "name": "Devin ACP driver is a built-in engine in fresh and existing fleets",
+          "reason": "AssertionError: expected false to be true // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "scripts/dev-watch.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "ignores temporary Electron profiles while source changes and HTTP serving keep working",
+          "reason": "AssertionError: expected 200 to be 403 // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/claude-account-api.test.ts",
+      "failed": 7,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "Claude account HTTP API connects claude without a model and keeps independent bot choices",
+          "reason": "Error: ENOENT: no such file or directory, open 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\aibot-claude-account-api-TByVFV\\.aibot\\providers\\claude-554019cb-548e-4df5-925c-068edd1e93ee\\spawn.json'"
+        },
+        {
+          "name": "Claude account HTTP API rotates a legacy Claude endpoint's key without a model catalog",
+          "reason": "AssertionError: expected { …(4) } to match object { …(2) }"
+        },
+        {
+          "name": "Claude account HTTP API creates, edits and removes an isolated Codex API endpoint without OAuth or key disclosure",
+          "reason": "AssertionError: expected 'credential:fd448584-aea7-4c4d-8ad6-eb…' to be 'codex-api-fixture-secret' // Object.is equality"
+        },
+        {
+          "name": "Claude account HTTP API creates isolated named accounts, renames without changing IDs, and removes only the saved entry",
+          "reason": "AssertionError: expected { …(2) } to deeply equal { …(2) }"
+        },
+        {
+          "name": "Claude account HTTP API keeps per-bot account selections separate and protects directories referenced by bots or past tasks",
+          "reason": "AssertionError: expected false to be true // Object.is equality"
+        },
+        {
+          "name": "Claude account HTTP API rejects busy-account edits while sibling changes preserve the running process and later SSE events",
+          "reason": "Error: expected false to be true // Object.is equality"
+        },
+        {
+          "name": "Claude account HTTP API creates a custom endpoint as its own engine, keeps its token server-side, and runs its model against its host",
+          "reason": "AssertionError: expected { driver: 'claudeAgent', …(4) } to match object { driver: 'claudeAgent', …(3) }"
+        }
+      ]
+    },
+    {
+      "file": "server/default-bot.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "MausBot, every person's helper is hidden, never deleted or archived, and a hidden MausBot is never made again",
+          "reason": "AssertionError: expected 'AI Bot can\\'t be deleted or archived.…' to contain 'Show AI Bot in the sidebar'"
+        }
+      ]
+    },
+    {
+      "file": "server/engine-updates.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "the version table pins every engine installable on this platform, at or above its minimum, and a standalone engine at its pinned build",
+          "reason": "AssertionError: geminiAgent: expected false to be true // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/grok-move-tunnel.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "the Grok Bot link opens one quick tunnel to a listener of its own, hands over what a Bot sent, and closes both when ended",
+          "reason": "AssertionError: expected { jsonrpc: '2.0', id: 1, …(1) } to match object { result: { content: [ { …(1) } ] } }"
+        }
+      ]
+    },
+    {
+      "file": "server/index.test.ts",
+      "failed": 30,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "harness HTTP API restores a live unanswered provider question after a server restart",
+          "reason": "AssertionError: expected 400 to be 201 // Object.is equality"
+        },
+        {
+          "name": "harness HTTP API shares one team computer across direct and room turns without overriding explicit destinations",
+          "reason": "Error: expected '{\"messages\":[{\"id\":\"04a22311-6ade-426…' to match /Waiting for its turn on this computer/"
+        },
+        {
+          "name": "harness HTTP API queues computer waiters in arrival order and estimates the wait only from history",
+          "reason": "Error: expected '[{\"id\":\"ed806c04-8dd2-4119-ac87-54c49…' to match /1(st|nd|rd) in queue/"
+        },
+        {
+          "name": "harness HTTP API parks the turn at the wait ceiling and resumes when the computer frees",
+          "reason": "Error: expected 0 to be greater than or equal to 1"
+        },
+        {
+          "name": "harness HTTP API routes a goal run around a member parked at the computer wait ceiling and never runs that step again",
+          "reason": "Error: expected 0 to be greater than or equal to 1"
+        },
+        {
+          "name": "harness HTTP API updates a paired bot's model, persists it, broadcasts it, and clears effort",
+          "reason": "AssertionError: expected { instanceId: 'claude', …(8) } to match object { …(2) }"
+        },
+        {
+          "name": "harness HTTP API refuses paired model changes while the bot is working but saves a reasoning level",
+          "reason": "AssertionError: expected 400 to be 200 // Object.is equality"
+        },
+        {
+          "name": "harness HTTP API carries a Full bot's access across engines silently, and keeps Custom bots on Codex",
+          "reason": "AssertionError: custom: expected 200 to be 400 // Object.is equality"
+        },
+        {
+          "name": "harness HTTP API shows a card continuation that cannot start as the root's failed turn, without buzzing twice",
+          "reason": "AssertionError: expected { …(7) } to match object { kind: 'secret', …(1) }"
+        },
+        {
+          "name": "harness HTTP API saves a login from the sign-in card for its site, resumes the bot to fill it, and never hands the password back",
+          "reason": "AssertionError: expected undefined to deeply equal { connected: false }"
+        },
+        {
+          "name": "harness HTTP API moves a team's following threads to a new bot model and leaves each thread's own model, on screen or not",
+          "reason": "AssertionError: team-pick: expected { Object (model, follows) } to deeply equal { model: 'team-pick', follows: true }"
+        },
+        {
+          "name": "harness HTTP API writes a new bot's setup answers with its own engine on Haiku 5.5 without thinking, and keeps the fixed ones when that fails",
+          "reason": "AssertionError: expected [ …(5) ] to deeply equal [ 'Sort my receipts', …(4) ]"
+        },
+        {
+          "name": "harness HTTP API writes a new bot's setup answers again when it is renamed before anyone answers, and without the name for a picked one",
+          "reason": "AssertionError: expected [ …(5) ] to deeply equal [ 'Screen my new candidates', …(4) ]"
+        },
+        {
+          "name": "harness HTTP API dispatches the conversation's pinned computer on the bot's own engine, and previews that same surface",
+          "reason": "TypeError: Cannot read properties of undefined (reading 'indexOf')"
+        },
+        {
+          "name": "harness HTTP API keeps an always-allowed MCP read after its server is restarted, for that tool on that server only, until it is removed in Settings",
+          "reason": "ZodError: ["
+        },
+        {
+          "name": "harness HTTP API re-enters setup mode for a configured bot when the user sends /setup, and rewrites the turn text",
+          "reason": "AssertionError: expected '' to contain 'Set yourself up for this job: watch D…'"
+        },
+        {
+          "name": "harness HTTP API Set me up under a new bot's greeting runs the person's next line as setup while the chat keeps their words; other conversations and a cancel leave it alone",
+          "reason": "AssertionError: expected 'You are Next line, a personal bot in …' not to contain 'The user explicitly asked you to set …'"
+        },
+        {
+          "name": "harness HTTP API Set me up under a new bot's greeting reads a queued line the same way, once the bot has a free slot",
+          "reason": "AssertionError: expected 400 to be 200 // Object.is equality"
+        },
+        {
+          "name": "harness HTTP API Set me up under a new bot's greeting reads the line as a typed /setup would, with the Data tab's context after the words, and an edit of it sets up again",
+          "reason": "AssertionError: expected '' to contain 'Set yourself up for this job: sort my…'"
+        },
+        {
+          "name": "harness HTTP API stops a local bot's exact channel and routine work through the emergency endpoint",
+          "reason": "Error: expected 'failed' to be 'cancelled' // Object.is equality"
+        },
+        {
+          "name": "harness HTTP API mounts the browser engine's MCP server and the sign-in policy in direct turns and preview",
+          "reason": "ZodError: ["
+        },
+        {
+          "name": "harness HTTP API mounts the browser engine's MCP server and the sign-in policy in room turns and preview",
+          "reason": "ZodError: ["
+        },
+        {
+          "name": "harness HTTP API loads the browser tools up front only when the browser is the conversation's place in direct turns",
+          "reason": "AssertionError: expected undefined to be true // Object.is equality"
+        },
+        {
+          "name": "harness HTTP API loads the browser tools up front only when the browser is the conversation's place in room turns",
+          "reason": "AssertionError: expected undefined to be true // Object.is equality"
+        },
+        {
+          "name": "harness HTTP API gives a hold back by its lease after the conversation it was taken through is deleted",
+          "reason": "AssertionError: expected 409 to be 200 // Object.is equality"
+        },
+        {
+          "name": "harness HTTP API removes a managed per-bot Local VM and its private files with the bot",
+          "reason": "AssertionError: expected { status: 409, …(1) } to match object { status: 200, body: { ok: true } }"
+        },
+        {
+          "name": "harness HTTP API removes the exact managed VPS computer with its bot",
+          "reason": "AssertionError: expected { ok: true, …(1) } to not have property \"notice\""
+        },
+        {
+          "name": "harness HTTP API keeps a room credential card owned by the member that raised it",
+          "reason": "AssertionError: expected { …(8) } to match object { kind: 'secret', …(2) }"
+        },
+        {
+          "name": "harness HTTP API applies a bot's own chat-created trigger and a teammate's at once, each with its card",
+          "reason": "AssertionError: expected 404 to be 200 // Object.is equality"
+        },
+        {
+          "name": "harness HTTP API cards asks when Claude's reviewer never started and remembers exact non-send MCP tools",
+          "reason": "ZodError: ["
+        }
+      ]
+    },
+    {
+      "file": "server/saved-login.e2e.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "on Auto, signs in in the bot's own browser beside this computer, never on the person's screen",
+          "reason": "TypeError: Cannot read properties of undefined (reading 'isError')"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ChatMarkdown.renderers.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "ChatMarkdown element renderers follows the thread list only for a message that can hold a thread link",
+          "reason": "AssertionError: expected +0 to be 1 // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "src/components/FailedTurnRow.place.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "J11: a failed place's row leads a person's pin back to the grid's choice in Simple, and to the composer's in Advanced",
+          "reason": "AssertionError: expected '<button type=\"button\" class=\"ui-butto…' to contain 'Clear this conversation&#x27;s place'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/GroupCallView.header.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "a room's call button stays in the room header in Advanced mode",
+          "reason": "AssertionError: expected '' to contain 'data-call-button=\"header\"'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/HelperKeySuggestion.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "the add-a-key suggestion card is a plain message with Add key and Not now, in the device's words, not an approval card",
+          "reason": "AssertionError: expected '<div data-setup-suggestion=\"helperKey…' to contain 'Want me to sort your email for free? …'"
+        },
+        {
+          "name": "the add-a-key suggestion card says it is a tip from the app and what the key and Jev are, so it never looks like a stranger's message",
+          "reason": "AssertionError: expected '<div data-setup-suggestion=\"helperKey…' to contain 'A helper key lets a small model sort …'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/RoutineCalendarPage.simple.test.ts",
+      "failed": 3,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "routine editor shows a saved startup choice when the simple editor opens",
+          "reason": "AssertionError: expected '<div class=\"fixed inset-0 z-50 flex i…' to match /<input type=\"checkbox\" aria-label=\"Al…/"
+        },
+        {
+          "name": "routine editor shows a routine with no thread of its own reporting into the bot's main thread",
+          "reason": "TypeError: Cannot read properties of null (reading '0')"
+        },
+        {
+          "name": "routine editor leaves the Advanced editor as it was",
+          "reason": "AssertionError: placeholder=\"Add title\": expected '<div class=\"fixed inset-0 z-50 flex i…' to contain 'placeholder=\"Add title\"'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/TaskPicker.test.ts",
+      "failed": 3,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "filterTasks matches zh-tw display title for New thread while preserving raw search and prefix ranking",
+          "reason": "AssertionError: expected 'zh' to be 'zh-tw' // Object.is equality"
+        },
+        {
+          "name": "filterTasks matches zh-tw display title for Shared chat while preserving raw search and prefix ranking",
+          "reason": "AssertionError: expected 'zh' to be 'zh-tw' // Object.is equality"
+        },
+        {
+          "name": "filterTasks matches titles case-insensitively",
+          "reason": "AssertionError: expected [] to deeply equal [ 'AI Bot Update' ]"
+        }
+      ]
+    },
+    {
+      "file": "src/locales/native-keys.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "every native key in the English catalog is one main asks for",
+          "reason": "AssertionError: expected [ 'native.role.about', …(56) ] to deeply equal []"
+        }
+      ]
+    },
+    {
+      "file": "src/locales/words.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "English copy says Organization and installation, not Organisation or workspace",
+          "reason": "AssertionError: expected [ 'aiServices.qwenRegion', …(9) ] to deeply equal []"
+        },
+        {
+          "name": "hardcoded copy does not bring back the retired workspace and Organisation phrases",
+          "reason": "Error: ENOENT: no such file or directory, open 'D:\\a\\ai-bot\\ai-bot\\electron\\company-backups.mjs'"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/glass-surface.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "glass surface lives outside every skin block, and every skin still defines the tokens it reads",
+          "reason": "AssertionError: expected [ …(15) ] to have a length of 21 but got 15"
+        },
+        {
+          "name": "glass surface sits in a safe area clear of the window's own buttons, at every window size",
+          "reason": "AssertionError: PluginsPanel.tsx: expected 'import { useDeferredValue, useEffect,…' to match /className=\"glass-surface glass-popup /"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/settings-requests.dom.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "opening Settings on Overview asks for the session once, and in a browser tab shows none of this computer's own rows",
+          "reason": "AssertionError: expected null not to be null"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/tts/index.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "local system voice stream does not speak a block queued before a newer stream took over",
+          "reason": "AssertionError: expected [] to deeply equal [ 'Fresh words.' ]"
+        },
+        {
+          "name": "local system voice stream cancel silences only a stream that is still current",
+          "reason": "AssertionError: expected +0 to be 1 // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "tests/evals/live/live-suite.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "judge prompts verify the manifest checksum and refuse unknown versions",
+          "reason": "Error: judge prompt open-ended-v1.md does not match its manifest checksum; prompt files are versioned artifacts and must be bumped, not edited"
+        }
+      ]
+    },
+    {
+      "file": "tests/evals/runners/run-skill-bench.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "skill bench runner produces the alpha report for the fixture skill with known outcomes",
+          "reason": "AssertionError: expected [ …(3) ] to deeply equal []"
+        }
+      ]
+    },
+    {
+      "file": "server/drivers/acp/omp.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "OMP ACP driver is a built-in custom engine in fresh and existing fleets",
+          "reason": "AssertionError: expected false to be true // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/activity.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "describeTool names this app's own tools by an activity.tool key whose English is exactly the label",
+          "reason": "TypeError: .toMatch() expects to receive a string, but got undefined"
+        }
+      ]
+    },
+    {
+      "file": "server/boat-included.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "included Boat computers lists again once after a dropped connection, and names MausBot Cloud's computer service when it stays unreachable",
+          "reason": "Error: expected Error: Could not reach the cloud desktop … { …(2) } to match object { …(3) }"
+        }
+      ]
+    },
+    {
+      "file": "server/chat-widgets.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "show_widget refuses a button or option that would tag @devs, and keeps a widget that only tells the person to type it (email 1a1bc2fa)",
+          "reason": "AssertionError: expected { ok: true, messageId: 'm1' } to match object { ok: false, status: 400, …(1) }"
+        }
+      ]
+    },
+    {
+      "file": "server/cloud-send-arrived.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "POST /api/cloud-send/arrived writes the move notice in the owner's language (de), keeping the server and webhook names",
+          "reason": "AssertionError: expected [ { threadId: 't-scout', …(1) } ] to deeply equal [ { threadId: 't-scout', …(1) } ]"
+        },
+        {
+          "name": "POST /api/cloud-send/automations-off stops exactly the automations a computer brought, of every kind, and says which were on; the rest of My Cloud goes on",
+          "reason": "AssertionError: expected { handled: true, status: 200, …(1) } to deeply equal { handled: true, status: 200, …(1) }"
+        }
+      ]
+    },
+    {
+      "file": "server/move-freeze-thaw.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "lifted while another computer is home now, every automation is switched off first, so none of them runs; lifted as it was, what is due runs at once",
+          "reason": "AssertionError: expected [] to deeply equal [ [ 'e1', { enabled: false } ] ]"
+        }
+      ]
+    },
+    {
+      "file": "server/setup-import.e2e.test.ts",
+      "failed": 3,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "bringing in another AI tool's setup through the desktop app's own server finds a skill and an MCP server, keeps one copy of the skill for the first bot and every later one, and adds the server switched off",
+          "reason": "AssertionError: expected 'You are the Claude Code CLI applicati…' to contain 'Skills from this computer:'"
+        },
+        {
+          "name": "bringing in another AI tool's setup through the desktop app's own server with Also use my Claude Code skills on, a Claude turn sees each Claude Code skill once, from its own folder",
+          "reason": "AssertionError: expected 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\…' to be null"
+        },
+        {
+          "name": "bringing in another AI tool's setup through the desktop app's own server reaches a bot's room turns too, which run in its own folder: through the index",
+          "reason": "Error: expected false to be true // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/surface-pins.e2e.test.ts",
+      "failed": 10,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "surface pin provenance against the real server still refuses to change a busy thread's surface",
+          "reason": "Error: Fixture wait expired: null"
+        },
+        {
+          "name": "surface pin provenance against the real server sweeps only conflicting auto pins when Works on is set, and nothing when it returns to Auto",
+          "reason": "AssertionError: expected 'vm' to be 'local' // Object.is equality"
+        },
+        {
+          "name": "surface pin provenance against the real server mounts the VM for a turn into a thread auto-pinned to this computer",
+          "reason": "Error: STACK_TRACE_ERROR"
+        },
+        {
+          "name": "surface pin provenance against the real server mounts the built-in browser beside the computer in a person's thread and in a thread a teammate opened",
+          "reason": "Error: Fixture wait expired: null"
+        },
+        {
+          "name": "surface pin provenance against the real server records future auto pins and moves them when Works on changes",
+          "reason": "Error: Fixture wait expired: null"
+        },
+        {
+          "name": "surface pin provenance against the real server keeps a person's pin when Works on changes under it",
+          "reason": "Error: Fixture wait expired: null"
+        },
+        {
+          "name": "surface pin provenance against the real server runs two threads of one bot on two computers at once, and keeps each choice to its own thread",
+          "reason": "AssertionError: expected 'local' to be 'vm' // Object.is equality"
+        },
+        {
+          "name": "surface pin provenance against the real server clears a select_computer pin to a cloud computer that fails, and keeps a person's pin",
+          "reason": "Error: Fixture wait expired: null"
+        },
+        {
+          "name": "surface pin provenance against the real server never takes a relayed line's conversation for where the person writes, when select_computer continues its turn",
+          "reason": "AssertionError: POST /api/bots/976134c6-3d6a-4637-a45e-50ae37c40d95/messages/guarded: {\"error\":\"guarded sends require the exact expected approval mode; Ask cannot have remembered permissions\",\"code\":\"guarded_permissions\"}: expected 409 to be less than 400"
+        },
+        {
+          "name": "surface pin provenance against the real server lets a teammate's hand-off move to the built-in browser only, and returns the result from there",
+          "reason": "AssertionError: PATCH /api/bots/d42e8b29-dfd2-436f-9125-1b59544b7645: {\"error\":\"modelSelection.model is required\"}: expected 400 to be less than 400"
+        }
+      ]
+    },
+    {
+      "file": "server/thread-archive.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "thread archive through an isolated HTTP fixture archives and unarchives a thread over HTTP, and the flag persists to bots.json",
+          "reason": "AssertionError: expected 409 to be 200 // Object.is equality"
+        },
+        {
+          "name": "thread archive through an isolated HTTP fixture rejects values that are not timestamps so the flag cannot drift into junk",
+          "reason": "AssertionError: expected 409 to be 400 // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "src/components/BotSettingsDialog.library.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "Advanced bot settings has a Library section that shows the bot's library when open",
+          "reason": "TypeError: Cannot read properties of undefined (reading 'trim')"
+        },
+        {
+          "name": "Advanced bot settings opens the matching settings section from each Library row",
+          "reason": "TypeError: Cannot read properties of undefined (reading 'trim')"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ChatView.switch.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "switching between two long chats mounts a message's buttons when the pointer comes over it",
+          "reason": "AssertionError: expected [ 'Add reaction', 'Message actions' ] to deeply equal [ 'Reply to message', …(3) ]"
+        },
+        {
+          "name": "switching between two long chats hands Tab from above to the first button and Shift+Tab from below to the last",
+          "reason": "AssertionError: expected 'Add reaction' to be 'Reply to message' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "src/components/EmailMailbox.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "the email card Gmail and Outlook: one line and their own sign-in, or an app password",
+          "reason": "AssertionError: expected '<div data-email-sign-in=\"app-password…' to contain 'Sign in with Google'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/EnginesSettings.gemini.dom.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "Settings → AI → Model connections: Google AI Studio (#6352) offers Google AI Studio and adds its key as a Gemini server",
+          "reason": "AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) } ]"
+        }
+      ]
+    },
+    {
+      "file": "src/components/RichTable.fit.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "a table in a reply fits every column to the message: auto layout, wrapped cells, no fixed widths and no inner scroll box",
+          "reason": "TypeError: Cannot read properties of null (reading 'className')"
+        }
+      ]
+    },
+    {
+      "file": "src/components/thread-cycle.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "Ctrl+Tab through a bot's threads leaves other chords, a composing input method, a key a field took, and dialogs alone",
+          "reason": "AssertionError: expected 1 to be null"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/crisp-rendering.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "crisp rendering uses greyscale font smoothing",
+          "reason": "AssertionError: expected '\\r\\n  background-color: var(--color-a…' to match /-moz-osx-font-smoothing:\\s*grayscale/"
+        }
+      ]
+    },
+    {
+      "file": "src/state/mark-unread-hold.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "stops holding it once the person opens a blank new chat",
+          "reason": "AssertionError: expected undefined to be 'B' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/browser/passkey-notice.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "the passkey notice a bot gets orders what works: connected apps, another way with a code, then the lent PC on My Cloud only",
+          "reason": "AssertionError: expected 'Passkey step, from AI Bot: this Googl…' to contain 'COMPOSIO_MANAGE_CONNECTIONS'"
+        },
+        {
+          "name": "Google's refusal page hands the sign-in to the person tells the bot to stop retrying and hand the step to the person",
+          "reason": "AssertionError: expected 'Google sign-in refused, from AI Bot: …' to contain 'COMPOSIO_MANAGE_CONNECTIONS'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/bot-panel/MemoryPage.team.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "shows no count on the Library tab, only whether it remembers anything",
+          "reason": "AssertionError: expected undefined to be 'What it remembers' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "src/components/keys/key-catalog.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "every credential has one home on the keys page files each workspace credential under exactly one row, in one section",
+          "reason": "AssertionError: AI_BOT_OPENROUTER_DECIDER_KEY: expected [] to have a length of 1 but got +0"
+        },
+        {
+          "name": "every credential has one home on the keys page covers every key the desktop keeps in its encrypted store, saving the ones with a row through that store",
+          "reason": "AssertionError: openrouterDeciderKey: expected false to be true // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/drivers/acp/copilot.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "GitHub Copilot ACP driver removes only the session folder the discovery itself left behind",
+          "reason": "AssertionError: expected [ false, true ] to deeply equal [ false, false ]"
+        }
+      ]
+    },
+    {
+      "file": "server/drivers/acp/kiro.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "Kiro sign-in looks for Kiro's store in the system's local data folder on each platform",
+          "reason": "AssertionError: expected 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\…' to be 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\…' // Object.is equality"
+        },
+        {
+          "name": "Kiro ACP driver is a built-in engine in fresh and existing fleets",
+          "reason": "AssertionError: expected false to be true // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "src/App.settings-links.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "main's request for This computer's update or sign-out page opens Settings on that page",
+          "reason": "AssertionError: expected [ { …(3) }, { …(2) }, { …(2) } ] to deeply equal [ { …(3) }, { …(3) }, { …(2) } ]"
+        },
+        {
+          "name": "main's legacy phone request and link open Devices without pairing",
+          "reason": "AssertionError: expected [ { type: 'toggleAppSettings', …(2) } ] to deeply equal [ { type: 'toggleAppSettings', …(3) } ]"
+        }
+      ]
+    },
+    {
+      "file": "server/acp-shutdown.e2e.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "keeps an ACP partial reply in the transcript across graceful shutdown and restart",
+          "reason": "Error: model instance is unavailable: cline"
+        }
+      ]
+    },
+    {
+      "file": "server/bot-moves.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "My Cloud holding a bot while it moves into a team takes no turns and switches off its automations, keeping which were on; holding it again changes nothing",
+          "reason": "AssertionError: expected { movedTo: { team: { …(2) }, …(3) } } to deeply equal { movedTo: { team: { …(2) }, …(3) } }"
+        }
+      ]
+    },
+    {
+      "file": "server/chatgpt-plan-api.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "ChatGPT plan accounts over isolated HTTP refuses proxied OAuth starts even for an authenticated admin",
+          "reason": "AssertionError: expected 'Continue with ChatGPT on the computer…' to match /^Continue with ChatGPT on the compute…/"
+        }
+      ]
+    },
+    {
+      "file": "server/lent-computers.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "what a server remembers about computers lent to it lists every computer's status for this turn's prompt, by name, and only when it knows them",
+          "reason": "AssertionError: expected ' Their computers right now: ASH-MBP (…' to be ' Their computers right now: ASH-MBP (…' // Object.is equality"
+        },
+        {
+          "name": "what a server remembers about computers lent to it says PC on Windows, Mac only on a Mac, and computer otherwise",
+          "reason": "AssertionError: expected 'Their PC ASH-PC no longer shares itse…' to be 'Their PC ASH-PC no longer shares itse…' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/paired-thread-targets-api.test.ts",
+      "failed": 0,
+      "loadError": "",
+      "tests": []
+    },
+    {
+      "file": "server/team-map-api.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "shows coordinate_bots work on the team map while it runs, with ids only",
+          "reason": "Error: expected undefined to be 'running' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/turn-prompt-budget.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "AI Bot's prompt text per turn stays within its pinned budget",
+          "reason": "AssertionError: sign-in: 3127 bytes against 2552: expected 1.2253134796238245 to be less than or equal to 1.02"
+        }
+      ]
+    },
+    {
+      "file": "server/web-panel-framing.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "framingOf matches the app origin against each frame-ancestors source",
+          "reason": "AssertionError: expected 'blocked' to be 'allowed' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/workspace-backup-databases.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "a bot's Data tables in a full backup says which bot's Data query holds its database, and that a restart ends it",
+          "reason": "AssertionError: expected 'Ledger\\'s Data query is still running…' to be 'Ledger\\'s Data query is still running…' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "src/components/bot-buttons.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "a bot's cards answer in its own colour sends a question's answers in the asking bot's colour, a light one included",
+          "reason": "AssertionError: Submit answers: expected undefined to be defined"
+        },
+        {
+          "name": "a bot's cards answer in its own colour saves a key, finishes a sign-in and connects an app in the asking bot's colour",
+          "reason": "AssertionError: Connect securely: expected undefined to be defined"
+        }
+      ]
+    },
+    {
+      "file": "src/components/BotThreads.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "sidebar bot threads keeps All threads accessible even with one thread so its history actions remain reachable",
+          "reason": "AssertionError: expected '' to contain 'aria-label=\"All threads\"'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ChatView.team.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "names who can read a bot's shared chat from the bot's own sharing (Advanced: true)",
+          "reason": "AssertionError: expected undefined to be 'Shared · everyone in Acme can see' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "src/components/FailedTurnRow.trial-credit.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "a turn the trial's Claude credit refused is said in the reader's language, never the server's English, with connect your own AI as the next step",
+          "reason": "AssertionError: expected '<div class=\"flex justify-start\"><div …' to contain '剩余不足以进行这段对话'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/LendComputerSwitch.dom.test.ts",
+      "failed": 3,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "Screen panel on your own server, not lent: what it means and one switch, which lends at once",
+          "reason": "AssertionError: expected 'Its bots can then see and use the app…' to be 'Its bots can then see and use the app…' // Object.is equality"
+        },
+        {
+          "name": "Screen panel on a server it can't be lent to: the reason in one line, no switch; a Cloud or team says nothing unless the bot is set to This computer",
+          "reason": "AssertionError: expected 'My Cloud uses this computer by its ow…' to be 'My Cloud uses this computer by its ow…' // Object.is equality"
+        },
+        {
+          "name": "in a browser, for a bot set to This computer: only the app on a computer can lend it, with where to get the app",
+          "reason": "AssertionError: expected 'Or, in the AI Bot app on a computer, …' to contain 'Or, in the MausBot app on a computer,…'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/model-picker-reasoning.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "a thinking choice's words are the app's own on the chat engine, in the reader's language",
+          "reason": "AssertionError: expected '开启' to be 'On' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "src/components/RichTable.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "rich table rendering gives a short table its actions without the search box and row count a long one needs",
+          "reason": "AssertionError: expected '<div class=\"chat-table\"><div data-tab…' to contain 'aria-label=\"Copy results as CSV\"'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/SidebarBotListItem.expansion.test.ts",
+      "failed": 3,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "bot row expansion follows the visible thread tree restores the sole conversation preview after clearing a thread search",
+          "reason": "AssertionError: expected '<div class=\"group relative\"><div role…' to contain 'data-sidebar-thread-row=\"current\"'"
+        },
+        {
+          "name": "bot row expansion follows the visible thread tree puts a list back the way it was when the search that opened it is cleared (MOCA-293)",
+          "reason": "AssertionError: expected '<div class=\"group relative\"><div role…' to contain 'data-sidebar-thread-row=\"current\"'"
+        },
+        {
+          "name": "bot row expansion follows the visible thread tree restores the owner row when an expanded list loses its second thread",
+          "reason": "AssertionError: expected '<div class=\"group relative\"><div role…' to contain 'data-sidebar-thread-row=\"older\"'"
+        }
+      ]
+    },
+    {
+      "file": "src/locales/sent-keys.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "keys sent to the app or read by main are all in the English catalog",
+          "reason": "AssertionError: expected [ …(4) ] to deeply equal []"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/control-scale.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "control scale is what the digest chip and inline code render with",
+          "reason": "Error: useStore outside provider"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/routine-display.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "where a routine runs on a desktop, a routine starts while MausBot is open there",
+          "reason": "AssertionError: expected { label: 'This computer', …(1) } to deeply equal { label: 'This computer', …(1) }"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/server-word-contracts.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "fixed server words across transport and renderer renders the routine line routines.server.backupAi without changing stored params",
+          "reason": "TypeError: Cannot read properties of undefined (reading 'replace')"
+        },
+        {
+          "name": "fixed server words across transport and renderer renders the routine line routines.server.backupSignedOut without changing stored params",
+          "reason": "TypeError: Cannot read properties of undefined (reading 'replace')"
+        }
+      ]
+    },
+    {
+      "file": "src/state/snapshot-navigation.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "navigation while a reconnect snapshot is in flight keeps a new bot task entry without restoring tasks omitted by the server",
+          "reason": "AssertionError: expected 'a' to be 'created' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/drivers/agents-proxy.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "agents-proxy MCP surface answers the MCP handshake and lists the agents tools",
+          "reason": "AssertionError: expected 'Ask the person for a secret on a secu…' to contain 'on a secure card in the app or a QR-p…'"
+        },
+        {
+          "name": "agents-proxy MCP surface requests an allowlisted credential without putting a secret in the request",
+          "reason": "AssertionError: expected 'A secure OpenCode API key request is …' to contain 'freshly QR-paired mobile app show its…'"
+        }
+      ]
+    },
+    {
+      "file": "server/host/engine-session-sweep.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "sweepEngineSessions keeps a session whose folder looks old but has a file written to lately",
+          "reason": "AssertionError: expected 1 to be +0 // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/routes/instances-antigravity-native.test.ts",
+      "failed": 3,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "removing accounts while a ChatGPT account's sign-out waits refuses antigravity-1 while the first waits, and every removal that succeeded is still there when the config is read again",
+          "reason": "AssertionError: expected [ 'chatgpt-2', 'keep', 'pi-agent' ] to deeply equal [ 'chatgpt-2', 'keep' ]"
+        },
+        {
+          "name": "removing accounts while a ChatGPT account's sign-out waits refuses chatgpt-2 while the first waits, and every removal that succeeded is still there when the config is read again",
+          "reason": "AssertionError: expected [ 'antigravity-1', 'keep', 'pi-agent' ] to deeply equal [ 'antigravity-1', 'keep' ]"
+        },
+        {
+          "name": "removing accounts while a ChatGPT account's sign-out waits reads the config after the lock is taken, so a removal that finished before is not undone",
+          "reason": "AssertionError: expected [ 'chatgpt-2', 'keep', 'pi-agent' ] to deeply equal [ 'chatgpt-2', 'keep' ]"
+        }
+      ]
+    },
+    {
+      "file": "server/tts/tts.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "Chatterbox (local server) is configured by a server address, never a key",
+          "reason": "AssertionError: expected { configured: true, ready: true, …(5) } to deeply equal { configured: true, ready: true, …(4) }"
+        }
+      ]
+    },
+    {
+      "file": "electron/cua-launch.test.mjs",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "keeps the too-old-macOS reason on macOS 12 when the person retries",
+          "reason": "Error: expected { Object (enabled, status, ...) } to match object { enabled: false, …(2) }"
+        },
+        {
+          "name": "keeps the too-old-macOS reason on macOS 14 when the person retries",
+          "reason": "Error: expected { Object (enabled, status, ...) } to match object { enabled: false, …(2) }"
+        }
+      ]
+    },
+    {
+      "file": "server/antigravity-account-api.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "adds independent accounts, switches a bot between their models, and preserves them across server restart",
+          "reason": "AssertionError: expected { …(10) } to match object { displayName: 'Personal', …(4) }"
+        }
+      ]
+    },
+    {
+      "file": "server/chat-followups-restart.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "survives a real server crash: queued sends keep receipts, cancellation and uncertain dispatch never replay",
+          "reason": "AssertionError: expected 'Safari' to be 'Safari on Mac' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/cloud-home-server.test.ts",
+      "failed": 8,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "does not count a turn that was stopped before it finished",
+          "reason": "AssertionError: {\"error\":\"model \\\"claude-sonnet-5\\\" is not offered by instance \\\"claude\\\"\"}: expected 400 to be 201 // Object.is equality"
+        },
+        {
+          "name": "never hands a gateway's settings or the signing secret to an engine",
+          "reason": "AssertionError: {\"error\":\"model \\\"claude-sonnet-5\\\" is not offered by instance \\\"claude\\\"\"}: expected 400 to be 201 // Object.is equality"
+        },
+        {
+          "name": "records when a bot's turn first finished here, once, in the Cloud's own settings",
+          "reason": "Error: .toMatch() expects to receive a string, but got undefined"
+        },
+        {
+          "name": "offers its bots the browser and cloud computers only, and tells them they cannot see the person's computer",
+          "reason": "AssertionError: {\"error\":\"model \\\"claude-sonnet-5\\\" is not offered by instance \\\"claude\\\"\"}: expected 400 to be 201 // Object.is equality"
+        },
+        {
+          "name": "refuses a bot still set to this computer or a Local VM, saying what is true on a Cloud home",
+          "reason": "AssertionError: {\"error\":\"model \\\"claude-sonnet-5\\\" is not offered by instance \\\"claude\\\"\"}: expected 400 to be 201 // Object.is equality"
+        },
+        {
+          "name": "tells the Admin's signed health read a failed turn's code, never its words, the bot's name or the request",
+          "reason": "Error: expected undefined to be true // Object.is equality"
+        },
+        {
+          "name": "streams a bot's 30 MB video to a browser signed in from the Cloud page, in ranges a player and a Save As both get",
+          "reason": "AssertionError: {\"error\":\"model \\\"claude-sonnet-5\\\" is not offered by instance \\\"claude\\\"\"}: expected 400 to be 201 // Object.is equality"
+        },
+        {
+          "name": "offers the included computers, voice and decisions with no key, and never shows or saves their tokens",
+          "reason": "AssertionError: expected { configured: false, …(6) } to match object { configured: true, ready: true, …(3) }"
+        }
+      ]
+    },
+    {
+      "file": "server/cloud-lending.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "cloudLendingRefusalText says when a bot opened the conversation, or a webhook posted in it, and names both steps when the bot's memory is locked too",
+          "reason": "AssertionError: expected 'A bot opened this conversation, so it…' to contain 'A bot opened this conversation, so it…'"
+        },
+        {
+          "name": "cloudLendingRefusalText in a group chat, points to a new thread there or to asking there",
+          "reason": "AssertionError: expected 'This conversation has messages from b…' to be 'This conversation has messages from b…' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/desktop-computer.e2e.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "this computer belongs to the desktop app's own server a server the app did not launch mounts no computer on Auto, though the app's record is on disk",
+          "reason": "Error: Fixture wait expired: null"
+        },
+        {
+          "name": "this computer belongs to the desktop app's own server the app's own server still uses this computer, from the record the app hands it",
+          "reason": "Error: Fixture wait expired: null"
+        }
+      ]
+    },
+    {
+      "file": "server/fleet-cli.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "ai-bot fleet updates only managed OpenRouter models and rejects missing, malformed or redirected config",
+          "reason": "AssertionError: expected 2 to be +0 // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/mcp-gate-config.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "tool directory configuration keeps a shared environment's settings in one private record",
+          "reason": "AssertionError: expected [ …(2) ] to deeply equal [ 'ELECTRON_RUN_AS_NODE', …(1) ]"
+        }
+      ]
+    },
+    {
+      "file": "server/memory-routes.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "memory routes through an isolated HTTP fixture journals what a turn wrote with a file tool as the bot's, tied to the chat",
+          "reason": "Error: ENOENT: no such file or directory, open 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\aibot-verify-data-cHyv8S\\workspaces\\f6f13443-3ef0-439b-837a-7a411fe7c569\\memory\\learned.md'"
+        },
+        {
+          "name": "memory routes through an isolated HTTP fixture disables memory prompts and automatic logs for a bot without deleting existing files",
+          "reason": "Error: ENOENT: no such file or directory, open 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\aibot-verify-data-cHyv8S\\fake-claude-dump.json'"
+        }
+      ]
+    },
+    {
+      "file": "server/pairing-base.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "falls back to the session's own address only when other devices can safely use it",
+          "reason": "AssertionError: expected null to be 'http://mac-mini.tail1234.ts.net:8799' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/routine-execution.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "foreignPaths finds Windows paths on Linux and macOS, but not URLs, times or data URIs",
+          "reason": "AssertionError: expected [] to deeply equal [ 'C:\\Users\\Ada\\notes.txt', …(2) ]"
+        },
+        {
+          "name": "foreignPaths finds macOS paths on Linux, and POSIX home paths on Windows",
+          "reason": "AssertionError: expected [] to deeply equal [ '/Users/ada/Desktop/report.pdf' ]"
+        }
+      ]
+    },
+    {
+      "file": "server/safety-floor-gate.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "on a Windows server says so once at startup when the setting is on, and only then",
+          "reason": "AssertionError: expected \"warn\" to not be called at all, but actually been called 1 times\u001b[90m"
+        }
+      ]
+    },
+    {
+      "file": "shared/skill-burger/delegation.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "a delegation run saves one delegate step that can be remapped, with the site as an input, and the review as an AI step",
+          "reason": "AssertionError: expected { site: { …(2) } } to deeply equal { site: { …(2) } }"
+        }
+      ]
+    },
+    {
+      "file": "src/components/BotModelBadge.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "sidebar bot row shows the model once in a comfortable row",
+          "reason": "AssertionError: expected '<span data-testid=\"model-badge\" role=…' to contain 'absolute -bottom-0.5 -left-0.5'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ChatMarkdown.streaming.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "a reply's Markdown while it streams shows an open code fence as plain code with no actions, and offers them once it closes",
+          "reason": "TypeError: Cannot read properties of null (reading 'classList')"
+        },
+        {
+          "name": "a reply's Markdown while it streams keeps a fence's actions hidden while it is open inside a parsed block",
+          "reason": "TypeError: Cannot read properties of null (reading 'hasAttribute')"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ChatView.rows-hold-still.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "a long chat on screen draws every kind of row these checks watch",
+          "reason": "AssertionError: PublishedSiteCards: expected 0 to be greater than 0"
+        }
+      ]
+    },
+    {
+      "file": "src/components/HomeScreen.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "an Admin that asked the app to wait says when it tries again by itself, and nothing once that time has passed",
+          "reason": "AssertionError: expected { …(5) } to match object { action: 'retry', …(1) }"
+        }
+      ]
+    },
+    {
+      "file": "src/components/language-switch.render.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "a language switch draws a bot's settings again in the new language",
+          "reason": "AssertionError: expected '' to contain 'Overview'"
+        },
+        {
+          "name": "a language switch draws the open command palette again in the new language",
+          "reason": "AssertionError: expected 'en' to be 'zh' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "src/components/Select.guard.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "dropdowns use <Select> rather than a native <select>",
+          "reason": "AssertionError: expected [ Array(1) ] to deeply equal []"
+        }
+      ]
+    },
+    {
+      "file": "src/components/SettingsModal.search.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "Settings search in Simple mode lists rows with where they live, the place's or the app's own name first",
+          "reason": "AssertionError: expected 'NotificationsThis browser › General' not to contain 'General'"
+        },
+        {
+          "name": "Settings search in Simple mode tags an Advanced row from Simple; choosing it lands on the row and Simple mode stays on",
+          "reason": "AssertionError: expected 'Parallel threadslocalhost:3000 › Bot …' to contain 'Advanced'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/Sidebar.header-menus.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "sidebar header menu: New chat leads the + menu and opens the New chat panel in its place",
+          "reason": "AssertionError: expected undefined to be defined"
+        }
+      ]
+    },
+    {
+      "file": "src/components/Sidebar.plus-menu.test.ts",
+      "failed": 3,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "the sidebar's + menu offers a new bot, a department and templates to someone who can make one, and while that isn't known yet",
+          "reason": "AssertionError: expected [ 'New bot', 'New group chat', …(2) ] to deeply equal [ 'New bot', 'New group chat', …(2) ]"
+        },
+        {
+          "name": "the sidebar's + menu offers a team's User a new bot of their own, and departments and templates only to its admins",
+          "reason": "AssertionError: expected [ 'New bot', 'New group chat', …(2) ] to deeply equal [ 'New bot', 'New group chat', …(2) ]"
+        },
+        {
+          "name": "the sidebar's + menu with a long bot name (simple mode) has no new-conversation action or bot-name row",
+          "reason": "AssertionError: expected [ 'New bot', 'New group chat', …(2) ] to deeply equal [ 'New bot', 'New group chat', …(2) ]"
+        }
+      ]
+    },
+    {
+      "file": "src/components/touch-actions.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "hover-only actions on touch screens keeps the not-an-action list current",
+          "reason": "AssertionError: expected [ { …(3) } ] to deeply equal []"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/announcements.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "what the page knows the platform from the browser",
+          "reason": "AssertionError: expected null to be 'linux' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/follow-up.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "the other follow-up's key is Ctrl/⌘ with the send key, and Shift too when Ctrl/⌘+Enter already sends",
+          "reason": "AssertionError: expected false to be true // Object.is equality"
+        },
+        {
+          "name": "the other follow-up's key is named for the platform",
+          "reason": "AssertionError: expected 'Ctrl+Enter' to be '⌘+Enter' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/drivers/antigravity-cli-release.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "Antigravity CLI release manifests has no release for a platform Google does not build for, or for anything that is no manifest",
+          "reason": "AssertionError: expected undefined to be 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/drivers/antigravity-temp.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "Free up space searches the system temp folder only on Windows",
+          "reason": "AssertionError: expected [ …(4) ] to deeply equal [ Array(1) ]"
+        }
+      ]
+    },
+    {
+      "file": "server/host/handoff-inbox.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "comparing inbox paths is exact where file names are, and ignores case and slash direction on Windows",
+          "reason": "AssertionError: expected true to be false // Object.is equality"
+        },
+        {
+          "name": "comparing inbox paths names a copy for the receiver with the platform's own separators",
+          "reason": "AssertionError: expected 'inbox\\ana\\a1-returned\\report.pdf' to be 'inbox/ana/a1-returned/report.pdf' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "src/components/app/AppMessage.compact.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "a bot's page as a compact card uses the retained catalog or English fallback for the card kind",
+          "reason": "AssertionError: expected '页面' to be 'Page' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "src/components/bot-panel/Conversations.dom.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "a bot's conversations in its panel offers the public web conversation link alongside the app link in Advanced mode, and copies its exact address",
+          "reason": "AssertionError: expected 'Rename threadMemoryPinSet as main thr…' to contain 'Copy link (HTTPS)'"
+        },
+        {
+          "name": "a bot's conversations in its panel keeps the app link available in Advanced mode when the public-address request fails",
+          "reason": "AssertionError: expected false to be true // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "electron/workspace-credentials.test.mjs",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "workspace credential migration keeps the Jev and OpenRouter decision keys apart, with the model and provider left in the file",
+          "reason": "AssertionError: expected { …(2) } to deeply equal { jevApiKey: 'jev-secret', …(2) }"
+        },
+        {
+          "name": "workspace credential migration moves a custom endpoint's key to the store and leaves its address, model and protocol in the file",
+          "reason": "AssertionError: expected {} to deeply equal { customDeciderKey: 'gw-secret' }"
+        }
+      ]
+    },
+    {
+      "file": "server/cloud-lending.e2e.test.ts",
+      "failed": 4,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "on a Cloud home the owner's answer to an options card is recorded as the owner's",
+          "reason": "Error: expected false to be true // Object.is equality"
+        },
+        {
+          "name": "My Cloud remembers a lent computer across its restart, says it is offline by name and platform, and that a stopped one is no longer lent",
+          "reason": "Error: expected false to be true // Object.is equality"
+        },
+        {
+          "name": "paused, the PC still hears a bot that needs it: one card in the chat, the app's own prompt once, and Turn on on the card turns it on so the bot's call carries on",
+          "reason": "Error: expected false to be true // Object.is equality"
+        },
+        {
+          "name": "a routine the bot changes in the owner's own chat keeps the lent computer on its next scheduled run, as does one its own run changes; one remade beside an old report is refused, and the app says why on every run until it is saved",
+          "reason": "Error: expected false to be true // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/local-models-once.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "localModelsOnce reads the Other engine's address where Settings saves it, on the engine or as the shared one",
+          "reason": "AssertionError: expected 'pi-agent' to be 'openai-compat' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/provider-key-flow.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "saving and replacing a workspace key reaches an existing bot's next request without leaking keys",
+          "reason": "AssertionError: expected 'credential:46e95eb0-21be-4ba6-84f2-c7…' to be 'fixture-replacement-key' // Object.is equality"
+        },
+        {
+          "name": "switching the workspace endpoint moves discovery and existing chats without changing a private connection",
+          "reason": "AssertionError: expected [ { …(3) }, { …(3) } ] to deeply equal [ { …(4) }, { …(4) } ]"
+        }
+      ]
+    },
+    {
+      "file": "server/routine-lines.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "the catalog's routine lines are exactly the ones the server stores",
+          "reason": "AssertionError: expected { …(46) } to deeply equal { …(48) }"
+        }
+      ]
+    },
+    {
+      "file": "server/skill-ai-bot-docs.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "AI Bot product guide describes Pi, native applications and the continuous main chat",
+          "reason": "AssertionError: expected '---\\nname: ai-bot-docs\\ndescription: …' not to contain '~/.aibot'"
+        }
+      ]
+    },
+    {
+      "file": "server/spend-cap-api.test.ts",
+      "failed": 9,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "spend cap and prices through real turns books memory helper usage and checks the cap before every background call",
+          "reason": "Error: no matching frame within 5000ms; saw: hello"
+        },
+        {
+          "name": "spend cap and prices through real turns memory helper accounting: 'missing usage stays unpriced'",
+          "reason": "Error: expected [] to have a length of 1 but got +0"
+        },
+        {
+          "name": "spend cap and prices through real turns memory helper accounting: 'reported zero stays reported'",
+          "reason": "Error: expected [] to have a length of 1 but got +0"
+        },
+        {
+          "name": "spend cap and prices through real turns memory helper accounting: 'tokens without cost are estimated'",
+          "reason": "Error: expected [] to have a length of 1 but got +0"
+        },
+        {
+          "name": "spend cap and prices through real turns refuses the next turn once the month reaches the cap, prices turns, and lets a raised cap through",
+          "reason": "AssertionError: expected { edition: 'oss', features: [] } to match object { edition: 'enterprise', …(1) }"
+        },
+        {
+          "name": "spend cap and prices through real turns blocks a goal after 1 paid turn(s) without retrying or spending another turn",
+          "reason": "AssertionError: expected { …(10) } to match object { status: 'blocked', …(2) }"
+        },
+        {
+          "name": "spend cap and prices through real turns blocks a goal after 2 paid turn(s) without retrying or spending another turn",
+          "reason": "AssertionError: expected { …(10) } to match object { status: 'blocked', …(2) }"
+        },
+        {
+          "name": "spend cap and prices through real turns sends no automatic title call once the workspace is at its spend cap",
+          "reason": "Error: expected +0 to be 1 // Object.is equality"
+        },
+        {
+          "name": "spend cap and prices through real turns refuses the next room member at execution time once the cap is reached",
+          "reason": "AssertionError: expected { edition: 'oss', features: [] } to match object { edition: 'enterprise', …(1) }"
+        }
+      ]
+    },
+    {
+      "file": "server/task-cwd-api.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "pins an explicitly chosen new-thread folder without moving existing sessions or the bot default",
+          "reason": "AssertionError: expected 200 to be 201 // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "scripts/testing/secret-card-descriptions.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "credential descriptions from the real producer to the renderer preserves the complete English description for onePasswordToken",
+          "reason": "AssertionError: expected 400 to be 201 // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "shared/skill-burger/draft-view.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "the card's view of a finished run says who was asked what, what came back in which round, and that the review is judgement",
+          "reason": "AssertionError: expected [ { name: 'site', …(2) } ] to deeply equal [ { name: 'site', …(2) } ]"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ChatView.rows.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "chat transcript rows follows this device's voice choice at the next store event",
+          "reason": "AssertionError: expected +0 to be 2 // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "src/components/LinkHoverCard.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "LinkHoverCard opens after a short rest and describes the link",
+          "reason": "AssertionError: expected 'Pull request #2547milind-soni/OpenMau…' to contain 'milind-soni/AI Bot'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/RoomHeader.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "the room header in Simple mode keeps every control and the instructions line in Advanced mode",
+          "reason": "AssertionError: expected [ 'members' ] to deeply equal [ 'threads', 'find', 'export', …(5) ]"
+        }
+      ]
+    },
+    {
+      "file": "src/components/RoutineScheduleNote.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "where a routine runs, said where it is scheduled This computer: Add a Cloud for someone who may buy where it is offered, Open the Cloud once it is ready, else the note alone",
+          "reason": "AssertionError: expected { kind: 'local', next: null } to deeply equal { kind: 'local', next: 'add-cloud' }"
+        },
+        {
+          "name": "the note's way to My Cloud says it in plain words with Open the Cloud as the link, and asks before leaving the routine being edited",
+          "reason": "AssertionError: expected 'Runs while MausBot is open on this co…' to contain 'To run routines 24/7, create them in …'"
+        }
+      ]
+    },
+    {
+      "file": "server/routes/setup-request.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "the Set me up route answers the press with the bot's line in the app's language and marks the conversation; a second press is a no-op",
+          "reason": "AssertionError: expected { status: 200, …(1) } to match object { status: 200, …(1) }"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/SettingsWindow.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "consolidated Settings window moves help and application updates into About",
+          "reason": "AssertionError: expected '<link rel=\"preload\" as=\"image\" href=\"…' to contain 'About AI Bot'"
+        }
+      ]
+    },
+    {
+      "file": "tests/evals/runners/local-vm-world.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "localVm world installSkill lands user skills where the server hot-loads them",
+          "reason": "AssertionError: expected 'turns for worker (waited 20000ms); la…' to be undefined"
+        }
+      ]
+    },
+    {
+      "file": "server/drivers/acp/media-links.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "acpMediaUri keeps the drive letter out of the path on Windows and percent-encodes the rest",
+          "reason": "AssertionError: expected 'file:/Users/k/a%20b.png' to be 'file:///Users/k/a%20b.png' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/cloud-owner-lines.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "a line its owner wrote on the computer it came from is never another's words or an automation's, however it arrives",
+          "reason": "AssertionError: {\"id\":\"m1\",\"at\":1,\"role\":\"user\",\"kind\":\"text\",\"text\":\"[USER-CONFIGURED TRIGGER INSTRUCTIONS]\\nDraft a reply.\\n[/USER-CON: expected true to be false // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/connector-card-text.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "connectorCardText says it in the language of the person the card is for",
+          "reason": "AssertionError: expected 'Connect Microsoft Clarity to continue.' to be 'Verbinde Microsoft Clarity, um fortzu…' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/context-rebuild.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "tool history in a rebuilt session toolReplayLine cannot open a harness note of its own",
+          "reason": "AssertionError: expected '[ran: [AI Bot — ok]' to be '[ran: (AI Bot: assignment 7 from @Chi…' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/memory-store.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "openMemoryLocation runs the platform opener with a fixed argv and reports failure to launch",
+          "reason": "AssertionError: expected [ [ 'rundll32.exe', [ …(2) ] ] ] to deeply equal [ [ 'open', …(1) ] ]"
+        }
+      ]
+    },
+    {
+      "file": "server/post-to-room.test.ts",
+      "failed": 4,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "a room turn and the teammates outside the room routes room work through target discovery, keeps mentions local, and shows a mention that missed",
+          "reason": "Error: expected false to be true // Object.is equality"
+        },
+        {
+          "name": "list_rooms discovery lists no bot-to-bot channel after a consultation, and refuses a caller with no claim on the conversation",
+          "reason": "Error: expected 'failed' to be 'completed' // Object.is equality"
+        },
+        {
+          "name": "post_to_room marks a post from an unattended bot, and leaves an attended one unmarked",
+          "reason": "Error: expected 'failed' to be 'completed' // Object.is equality"
+        },
+        {
+          "name": "provenance on a peer-authored room message tells a reader who wrote a post_to_room message, and that silence is allowed",
+          "reason": "Error: the reader never took a turn. stderr:"
+        }
+      ]
+    },
+    {
+      "file": "server/routine-run-card.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "the text of a routine run's card, for clients that show no cards says how the run stands, in the language of the conversation's person",
+          "reason": "AssertionError: expected 'Routine “Inbox digest” failed\\n\\nSign…' to be 'Routine „Inbox digest“ ist fehlgeschl…' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/share.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "making a template never shows a department's shared instructions as its line, and says what arrives for a bot or a department",
+          "reason": "AssertionError: expected 'Shared from AI Bot. The bot arrives a…' not to match /group chats|AI Bot/"
+        }
+      ]
+    },
+    {
+      "file": "server/usage-ledger-api.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "usage ledger through real turns writes one row per settled turn naming who asked, and reports it by person, bot and model",
+          "reason": "AssertionError: expected { …(23) } to match object { …(6) }"
+        }
+      ]
+    },
+    {
+      "file": "server/workspace-backup-workflow.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "restores an encrypted workspace through the real server and continues its original chat",
+          "reason": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:"
+        }
+      ]
+    },
+    {
+      "file": "src/components/background-turn.render-count.test.ts",
+      "failed": 3,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "another bot's turn draws nothing in Settings → overview",
+          "reason": "AssertionError: expected [ 'LocalComputerSection', …(23) ] to deeply equal []"
+        },
+        {
+          "name": "another bot's turn draws nothing in Settings → overview (Simple)",
+          "reason": "AssertionError: expected [ 'LocalComputerSection', …(23) ] to deeply equal []"
+        },
+        {
+          "name": "another bot's turn draws nothing in the command palette, closed or open",
+          "reason": "AssertionError: expected 0 to be greater than 0"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ChatMoreMenu.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "ChatMoreMenu, the round ⋯ for the bot panel is a round 36px button labelled More, on the raised surface in Simple mode",
+          "reason": "AssertionError: expected '<div><span data-testid=\"chat-more\" cl…' to match /class=\"[^\"]*\\bsize-9\\b[^\"]*\\broun…/50\\b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ClaudeBedrock.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "Claude on Amazon Bedrock settings counts a bot that keeps the engine as a fallback",
+          "reason": "AssertionError: expected '<div data-claude-bedrock-endpoints=\"\"…' to contain '1 bot(s) use this account'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/Composer.phone.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "the phone composer moves Advanced mode's row of buttons into the +",
+          "reason": "AssertionError: expected [ 'attach', 'goal', 'teach', …(3) ] to deeply equal ArrayContaining{…}"
+        },
+        {
+          "name": "the phone composer gives Advanced mode on a wider screen its quiet footer + instead of the round one",
+          "reason": "AssertionError: expected null not to be null"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ComputerPanel.takeover.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "taking control of a Local VM full screen shows only errors from a Take control tried there, and leaves Escape to a dialog opened over it",
+          "reason": "AssertionError: expected true to be false // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "src/components/CopilotModelPicker.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "lists the models Copilot advertised in the picker and saves one for the bot",
+          "reason": "AssertionError: expected undefined to be 'githubCopilot' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ObjectAvatar.dom.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "an object body paints a shape in the bot's custom colour",
+          "reason": "TypeError: Cannot read properties of null (reading 'innerHTML')"
+        }
+      ]
+    },
+    {
+      "file": "src/components/PluginsPanel.i18n.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "plugins modal translation translates the in-chat connector card",
+          "reason": "AssertionError: expected '<div role=\"group\" aria-label=\"Gmail\" …' to contain '安全连接'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/SkillsSection.behavior.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "Skills library review and assignment controls requires the same source review before enabling a per-bot library skill",
+          "reason": "TypeError: Cannot read properties of null (reading 'useCallback')"
+        },
+        {
+          "name": "Skills library review and assignment controls shows a skill from this computer with this bot's switch, and no way to delete the one copy every bot shares",
+          "reason": "TypeError: Cannot read properties of null (reading 'useCallback')"
+        }
+      ]
+    },
+    {
+      "file": "tests/evals/evals.test.ts",
+      "failed": 4,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "behavior evals 'dispatch-supersede' pins its behavior",
+          "reason": "Error: dispatch-supersede failed: handoff node lead to be running (waited 20000ms); last value: undefined"
+        },
+        {
+          "name": "behavior evals 'lazy-claim-rejection' pins its behavior",
+          "reason": "Error: lazy-claim-rejection failed: busy=true for auto (waited 20000ms); last value: false"
+        },
+        {
+          "name": "behavior evals 'lazy-claim-screenless' pins its behavior",
+          "reason": "Error: lazy-claim-screenless failed: busy=true for holder (waited 20000ms); last value: false"
+        },
+        {
+          "name": "behavior evals 'lazy-computer-claim' pins its behavior",
+          "reason": "Error: lazy-computer-claim failed: busy=true for auto (waited 20000ms); last value: false"
+        }
+      ]
+    },
+    {
+      "file": "server/drivers/local-inject.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "ensureOpenCodeInjectModel injects into a default object when opencode.json is malformed",
+          "reason": "Error: OpenCode configuration could not be read as a JSON object. The file was not changed."
+        }
+      ]
+    },
+    {
+      "file": "server/routes/config-engine-effect.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "which config patches can change an engine's status is every other field a patch can carry, whatever it holds",
+          "reason": "AssertionError: expected [ 'signIn', …(37) ] to deeply equal ArrayContaining{…}"
+        }
+      ]
+    },
+    {
+      "file": "server/testing/worker-port.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "leaves no suite picking a raw random port another worker could pick too",
+          "reason": "Error: ENOENT: no such file or directory, scandir 'D:\\a\\ai-bot\\ai-bot\\companion'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/bot-panel/DetailsTab.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "Details tab item row lets a long trailing value wrap in the space the label leaves instead of crushing the label",
+          "reason": "AssertionError: expected [ 'min-w-0', 'flex-1', …(4) ] to not include 'flex-1'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/browser/ChromeRow.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "browser window controls distinguishes the app window from the whole display in zh",
+          "reason": "AssertionError: expected '<div class=\"shrink-0 border-b border-…' to contain 'title=\"全屏幕（整块显示屏）\" aria-label=\"Tela c…'"
+        },
+        {
+          "name": "browser window controls keeps restore and exit labels in zh",
+          "reason": "AssertionError: expected '<div class=\"shrink-0 border-b border-…' to contain 'title=\"Sair da tela cheia\" aria-label…'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/cloud-welcome/WelcomeBring.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "the first setup step's promise on My Cloud, says it as before",
+          "reason": "AssertionError: expected '<section aria-labelledby=\"cloud-welco…' to contain 'Bots on your computer come here by th…'"
+        }
+      ]
+    },
+    {
+      "file": "tests/evals/golden/golden.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "golden replay: golden-handoff replays through the mock provider and matches the committed trace baseline",
+          "reason": "AssertionError: handoff node bot2 to be completed (waited 20000ms); last value: undefined: expected 'handoff node bot2 to be completed (wa…' to be '' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/browser/egress/gate.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "egress gate sends a whole Chrome through it, loopback and WebRTC included, and keeps it off the credential store",
+          "reason": "AssertionError: expected [ …(4) ] to deeply equal [ …(5) ]"
+        }
+      ]
+    },
+    {
+      "file": "server/drivers/acp/mistral-vibe.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "Mistral (Vibe) ACP driver is a built-in engine in fresh and existing fleets",
+          "reason": "AssertionError: expected false to be true // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "electron/system-name.test.mjs",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "the name a first run greets someone by asks macOS for id -F and Linux for the GECOS field; Windows gives none",
+          "reason": "AssertionError: expected null to be 'Ada Lovelace' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/bot-automations.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "a bot's automations live and die with it removes a deleted bot's app events too, at start and on delete, and a failed removal is only logged",
+          "reason": "AssertionError: expected [] to deeply equal [ [ 'app-0' ] ]"
+        }
+      ]
+    },
+    {
+      "file": "server/bot-profile.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "mascotBody maps an unknown body to a readable message",
+          "reason": "AssertionError: expected { ok: false, …(1) } to deeply equal { ok: false, …(1) }"
+        }
+      ]
+    },
+    {
+      "file": "server/data-dir.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "the default data folder uses .aibot even when older product folders exist, and honors explicit directories",
+          "reason": "Error: EEXIST: file already exists, mkdir 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ai-bot-data-compat-ma8JVd\\.aibot'"
+        }
+      ]
+    },
+    {
+      "file": "server/incidents.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "incident wording tells the person in their language, while the Chief's report stays English",
+          "reason": "AssertionError: expected 'Ada hit a problem: its run in its thr…' to be 'Ada hatte ein Problem: Die Ausführung…' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/legacy-migration.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "legacy data dir is renamed to the new name on first boot, with its contents and a fresh environment id",
+          "reason": "AssertionError: expected true to be false // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/license-expiry-api.test.ts",
+      "failed": 3,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "license expiry through the running server warns inside the last 30 days: the day count on /api/edition, the log, and the admin's Settings only",
+          "reason": "AssertionError: expected { edition: 'oss', features: [] } to match object { edition: 'enterprise', …(2) }"
+        },
+        {
+          "name": "license expiry through the running server keeps the features working through the grace period and says until when",
+          "reason": "AssertionError: expected { edition: 'oss', features: [] } to match object { edition: 'enterprise', …(3) }"
+        },
+        {
+          "name": "license expiry through the running server stays quiet far from expiry",
+          "reason": "TypeError: actual value must be number or bigint, received \"undefined\""
+        }
+      ]
+    },
+    {
+      "file": "server/mistral-key-flow.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "Mistral keys persist, rotate, clear and reach real HTTP turns without leaking into public state",
+          "reason": "Error: POST /api/bots/943541ff-5468-41d1-a7c9-02f0460eb573/messages: {\"error\":\"provider instance \\\"mistral\\\" is unavailable — pick another model in settings\"}"
+        }
+      ]
+    },
+    {
+      "file": "server/phone-standalone-keys.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "a phone through the standalone companion changes only keys, keeps them in config.json, and tests only the key it pasted",
+          "reason": "AssertionError: expected 403 to be 200 // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/registry-shape.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "the registry as persisted today (format 1) keeps bots with their threads in bots.json and rooms with theirs in groups.json, in this exact shape",
+          "reason": "Error: Snapshot `the registry as persisted today (format 1) > keeps bots with their threads in bots.json and rooms with theirs in groups.json, in this exact shape 1` mismatched"
+        }
+      ]
+    },
+    {
+      "file": "server/task-select.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "creating a chat without selecting it creates a chat without switching the bot's open chat when select is false",
+          "reason": "AssertionError: expected 200 to be 201 // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/thread-link.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "thread link through an isolated HTTP fixture suggests the pull request a reply links once the turn completes",
+          "reason": "AssertionError: expected { …(14) } to match object { …(2) }"
+        }
+      ]
+    },
+    {
+      "file": "server/wait-probes.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "file and process probes runs ps on macOS and Linux and tasklist on Windows, without a shell",
+          "reason": "AssertionError: expected [ [ 'tasklist', …(1) ], …(2) ] to deeply equal [ …(3) ]"
+        }
+      ]
+    },
+    {
+      "file": "server/webhook-payload-filter.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "webhook_payload_filter in the trigger tool refuses it on other kinds and refuses a malformed filter before anything is sent",
+          "reason": "AssertionError: expected 'Connected-app events have been remove…' to contain 'takes no webhook_payload_filter'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ApprovalCard.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "ApprovalCard for a change that applied on its own reads team setup and team memory as one line, with Undo except for a deletion",
+          "reason": "AssertionError: expected '<div class=\"w-full max-w-[840px] text…' to contain 'Scout saved to department memory: Per…'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ChatMarkdown.block-actions.test.ts",
+      "failed": 3,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "individual Markdown block actions copies only the chosen block, retaining indentation and deliberate blank lines",
+          "reason": "AssertionError: expected undefined to be defined"
+        },
+        {
+          "name": "individual Markdown block actions wraps and unwraps one block without changing its neighbor or copied content",
+          "reason": "TypeError: Cannot read properties of undefined (reading 'click')"
+        },
+        {
+          "name": "individual Markdown block actions updates the existing live status on only that block and allows a successful retry",
+          "reason": "TypeError: Cannot read properties of undefined (reading 'querySelector')"
+        }
+      ]
+    },
+    {
+      "file": "src/components/RoutineCalendarPage.dialogs.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "calendar event editor cannot save a room goal whose room is gone until another room is chosen in pt-br",
+          "reason": "AssertionError: expected '<div class=\"fixed inset-0 z-50 flex i…' to contain 'O grupo não existe mais. Escolha outr…'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ToolActivity.simple.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "ToolActivity in Advanced mode shows the tool name and command on the row, as before",
+          "reason": "AssertionError: expected '<details class=\"group/tool w-fit max-…' to contain 'Bash · Completed · Tool details'"
+        },
+        {
+          "name": "ActivityRun keeps the tool names in Advanced mode",
+          "reason": "AssertionError: expected '<div class=\"flex min-w-0 justify-star…' to contain '3 steps · Bash, ls -la /tmp, mcp__aib…'"
+        }
+      ]
+    },
+    {
+      "file": "src/state/notification-open.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "following a notification selects the bot first while threads are shown, as it always has",
+          "reason": "AssertionError: expected [ 'finished' ] to deeply equal [ 'left-behind', 'finished' ]"
+        },
+        {
+          "name": "launching the app on a bot keeps the bot where it was while threads are shown, as it always has",
+          "reason": "AssertionError: expected true to be false // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/announcements/release-notes.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "bundles the repository's file: newest first, at most twenty, and well under the size an install reads",
+          "reason": "AssertionError: expected [ { version: '0.1.0', …(2) } ] to deeply equal []"
+        }
+      ]
+    },
+    {
+      "file": "server/drivers/agents-claude-defer.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "agents tools deferred on a Claude turn keeps what a Claude turn sends up front within its budget",
+          "reason": "AssertionError: default deferred: 1217 bytes against 1331: expected 0.9143501126972201 to be greater than or equal to 0.98"
+        }
+      ]
+    },
+    {
+      "file": "server/drivers/own-mcp-http.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "an ACP engine sends a session its own servers by URL only when that session's agent said it takes them, the person's as they were",
+          "reason": "AssertionError: expected [ …(9) ] to deeply equal [ …(9) ]"
+        }
+      ]
+    },
+    {
+      "file": "server/headless/host-doctor.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "doctor --host takes the data folder, port and domain from its flags, else the environment",
+          "reason": "AssertionError: expected '/a/ai-bot/ai-bot/\\fake-account\\person…' to be '/a/ai-bot/ai-bot/\\fake-account\\person…' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/host/first-hour.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "a new Cloud's first hour greets by name in the person's language once they arrive, only while nobody has answered",
+          "reason": "AssertionError: expected 'Hi Sam! I\\'m MausBot, your Chief of S…' to be 'Hallo Sam! Ich bin MausBot, dein Chie…' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/routes/cloud-signed-team-admin.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "the Team admin's signed read and changes the summary says names, states and identities only: never a key, header, environment value or any part of an MCP address but its host",
+          "reason": "AssertionError: expected { v: 1, …(4) } to deeply equal { v: 1, …(4) }"
+        }
+      ]
+    },
+    {
+      "file": "server/sentinel/cli.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "ai-bot sentinel parses its options and defaults the output to a folder of its own, outside the data",
+          "reason": "AssertionError: expected { json: false, …(2) } to match object { …(3) }"
+        },
+        {
+          "name": "ai-bot sentinel --check-install reports a schedule whose node or script has moved",
+          "reason": "AssertionError: expected 'sentinel: no Sentinel schedule to che…' to contain 'stale install: /Users/maus/Library/La…'"
+        }
+      ]
+    },
+    {
+      "file": "src/components/app/app-blocked.test.ts",
+      "failed": 2,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "why an app cannot run says it in the app language",
+          "reason": "AssertionError: expected 'Excalidraw 已不再连接' to be 'Excalidraw não está mais conectado' // Object.is equality"
+        },
+        {
+          "name": "an app's size writes decimals the app language's way",
+          "reason": "AssertionError: expected '1.2 KB' to be '1,2 KB' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "src/components/bot-settings/sections.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "bot settings search keeps the English keywords and shows everything for an empty search",
+          "reason": "AssertionError: expected [] to deeply equal [ 'access' ]"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/StoragePage.dom.test.ts",
+      "failed": 3,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "who gets Settings → Storage an owner or admin of a Cloud home: Storage is in the list, and opens on how full it is and its largest bots",
+          "reason": "AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string"
+        },
+        {
+          "name": "who gets Settings → Storage a Team Cloud's admin: their own MausBot keeps its name, and a bot the app isn't shown reads as a private bot",
+          "reason": "AssertionError: expected [] to deeply equal [ 'MausBot7 GB', …(3) ]"
+        },
+        {
+          "name": "who gets Settings → Storage a team member who is not an admin: no Storage page, and the route is never asked",
+          "reason": "AssertionError: expected null not to be null"
+        }
+      ]
+    },
+    {
+      "file": "server/drivers/acp/cline.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "Cline ACP driver is discoverable in fresh and existing product fleets",
+          "reason": "AssertionError: expected false to be true // Object.is equality"
+        }
+      ]
+    }
+  ]
+}

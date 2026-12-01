@@ -36,7 +36,6 @@ export function createBotLifecycleRoutes(deps: BotLifecycleRouteDeps): RouteHand
         store.bots
           .filter((bot) => bot.computer === "local")
           .map(async (bot) => {
-            await interruptAllDirectThreads(bot.id);
             const routineRun = routines!.activeBotRunForBot(bot.id);
             if (routineRun) {
               cancelDirectTurnDispatch(bot.id, routineRun.threadId);
@@ -45,6 +44,7 @@ export function createBotLifecycleRoutes(deps: BotLifecycleRouteDeps): RouteHand
               }
               await routines!.cancelRun(routineRun.id);
             }
+            await interruptAllDirectThreads(bot.id);
             const groupTurn = activeGroupTurnForBot(bot.id);
             if (groupTurn) {
               cancelGroupTurnOperations(groupTurn.group.id, groupTurn.threadId);

@@ -78,6 +78,31 @@ describe("the Set me up offer", () => {
 });
 
 describe("pressing Set me up", () => {
+  it("recognizes an explicit setup command from the stored line, before queued Data context is added", () => {
+    const s = setup();
+    const line = s.say("/setup sort my inbox", s.threadId, { dataContext: { cardId: "queue-result" } });
+    const marked = s.turn(line);
+    expect(marked).toMatchObject({ text: line.text, setupRequest: true, dataContext: line.dataContext });
+    expect(setupTurnText(marked!, false)).toMatch(/^\/setup sort my inbox\n\n<data-context>/);
+    expect(s.store.messagesFor(s.threadId).find(row => row.id === line.id)?.text).toBe(line.text);
+  });
+
+  it("does not turn automated, relayed, peer or tool-less commands into setup requests", () => {
+    const s = setup();
+    expect(s.take(s.say("/setup automated"), { person: false })).toBe(false);
+    expect(s.take(s.say("/setup relayed", s.threadId, { relayed: true }))).toBe(false);
+    expect(s.take(s.say("/setup peer", s.threadId, { peerAsk: { botId: "b2", name: "Kit" } }))).toBe(false);
+    expect(s.take(s.say("/setup without tools"), { mounted: false })).toBe(false);
+  });
+
+  it("consumes a pending setup request once when the person explicitly types the command", () => {
+    const s = setup();
+    expect(askForSetup(s.store, s.bot.id, s.threadId, "en").ok).toBe(true);
+    expect(s.take(s.say("/setup sort my inbox"))).toBe(true);
+    expect(s.waiting()).toBeUndefined();
+    expect(s.take(s.say("thanks"))).toBe(false);
+  });
+
   it("answers Something else at once with the bot's own line and marks the conversation, keeping the card", () => {
     const s = setup();
     const pressed = askForSetup(s.store, s.bot.id, s.threadId, "en");

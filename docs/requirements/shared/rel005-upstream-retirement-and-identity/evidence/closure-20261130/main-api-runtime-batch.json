@@ -1,0 +1,132 @@
+{
+  "baseline": "10dd07aecd57a4a9bb8a36759f75057b97364c1d",
+  "local": {
+    "files": {
+      "server/independent-threads-api.test.ts": {
+        "report": "main-api-whole-final.json",
+        "passed": 16,
+        "skipped": 0
+      },
+      "server/index.test.ts": {
+        "report": "main-api-whole-final.json",
+        "passed": 325,
+        "skipped": 8
+      },
+      "server/long-running-chief.e2e.test.ts": {
+        "report": "main-api-whole-final.json",
+        "passed": 9,
+        "skipped": 0
+      },
+      "server/setup-request.test.ts": {
+        "report": "main-api-whole-final.json",
+        "passed": 30,
+        "skipped": 0
+      },
+      "server/thread-capacity-api.test.ts": {
+        "report": "main-api-whole-final.json",
+        "passed": 10,
+        "skipped": 0
+      },
+      "server/routes/bot-messages.test.ts": {
+        "report": "main-api-whole-final.json",
+        "passed": 43,
+        "skipped": 0
+      },
+      "server/routes/setup-request.test.ts": {
+        "report": "main-api-whole-final.json",
+        "passed": 12,
+        "skipped": 0
+      }
+    },
+    "passed": 445,
+    "failed": 0,
+    "skipped": 8,
+    "aggregation": "Latest complete file results only.",
+    "typecheck": "passed",
+    "lint": "passed",
+    "serverBuild": "passed"
+  },
+  "sourceFingerprints": {
+    "server/index.test.ts": "2a5fcc8c8336d8c7b37d16fdad36aaeaf958d4b4467aabc86378cef830b14c88",
+    "server/index.ts": "305e98ab5c89828432e5f9504eebad0129b1a9086384b8ea518ee98a1e2f1604",
+    "server/routes/bot-lifecycle.ts": "621276b70cbbe4391f0d0cacd8f7d3e73129027d1bc385ec108bb5e4f14a4c89",
+    "server/routes/bot-messages.ts": "8284f9b6a41633263e851191052445c6362b62fa08ea1c443fe17ee89b9e3ed1",
+    "server/routes/bot-messages.test.ts": "7baea3dde387e117634fdc678a7e44921ed09fea5aae9a68e53e8e5e7ce80b8d",
+    "server/routes/setup-request.test.ts": "636108ec1fc3c22dc39d97b7a1159788626dcb5f1c4aacfe078fbc7376be4103",
+    "server/setup-request.test.ts": "ed4c2f2d7e929c9dcd926de993c74be2a9731b748389d6c77a402ae062723d3a",
+    "server/setup-request.ts": "7cd26fcea58b5c3a4a940bf5e8a82eba5785c03a5bcf590ea067a7b20579e08c",
+    "server/testing/pi-task-fixture.ts": "07d244833f8732c9c34506d8c8f177239ee6bcc47040a3b0c6b990cd09bc52e2",
+    "server/testing/pi-turn-trace.mjs": "eaecdbc5e5f374b6b599a3bbf29bd63ebd5aa6d60425e327a47eebff6b99b7fc"
+  },
+  "receipts": {
+    "main-api-whole-final.json": "f8d1e2a7fb468ec8e650d169a16788b4c192f7b6d1c62a52df2968409e48458a",
+    "main-api-typecheck-final.log": "728b59aba9d9069aaa45728cad8219dcc0c583cdd22e92487ec7e5bc448625b0",
+    "main-api-lint-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "main-api-server-build.log": "9df57cd91c0dd97255d7dae60779d6f019728484a76c3a05b22b48e7326a0964"
+  },
+  "fullWindows": {
+    "run": 46646024710,
+    "sha": "10dd07aecd57a4a9bb8a36759f75057b97364c1d",
+    "status": "failed",
+    "totalFiles": 2843,
+    "failedFiles": 200,
+    "passed": 38545,
+    "failed": 343,
+    "skipped": 1026,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-10dd07aecd.json"
+  },
+  "boundaries": {
+    "rootSync": true,
+    "fullWindowsRerunAfterThisBatch": false,
+    "installationExecuted": false,
+    "noNewSkips": true,
+    "teamAndPermissionCoverageRetained": true,
+    "actualPiSdkAndDelegatedCli": true,
+    "triggerAddressAuthorizationVerified": true,
+    "queuedSetupSourceRetained": true,
+    "cancelledRoutineNotFailed": true,
+    "noRetiredFeaturesRestored": true,
+    "stableDesktopResourceIdentitiesPreserved": true,
+    "welinkDeferredByUser": true,
+    "userDataUsed": false,
+    "noVersionBump": true,
+    "merged": false,
+    "released": false,
+    "rootWorkspaceTypecheckPassed": false
+  },
+  "rootValidation": {
+    "directed": {
+      "passed": 2,
+      "failed": 0,
+      "report": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\main-api-root-merge-verified.json",
+      "sha256": "c63a03ed5cbd60d2c51766a0836ba8f8819fe64c26305d48f794820db1efdf87",
+      "tests": [
+        "harness HTTP API limits trigger reads to the capability owner and authorized targets, with addresses only on an explicit request",
+        "messages sent to a background execution accepts a replacement while parked for a computer, keeps finished records read-only and refuses a foreign thread"
+      ]
+    },
+    "typecheck": {
+      "passed": false,
+      "report": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\main-api-root-typecheck.log",
+      "errors": [
+        "server/mcp-remote-proxy.test.ts(153,11): error TS2345: Argument of type 'StdioServer' is not assignable to parameter of type '{ command: string; args: string[]; env: Record<string, string>; }'.\r",
+        "server/trigger-tools.test.ts(92,86): error TS2339: Property 'sameConversation' does not exist on type 'AgentTrigger'.\r"
+      ],
+      "files": {
+        "server/mcp-remote-proxy.test.ts": "98b7d3a3484a8a1ecd8875ce5dd4754b14fb84bdef0e6b84ba56830d2873b13c",
+        "server/trigger-tools.test.ts": "ff26a1966e58b638242825352c998b737f62635bd2e2ee05fd853fdf2b4fa3a4"
+      }
+    },
+    "preservedParallelContracts": [
+      "server/index.ts",
+      "server/index.test.ts"
+    ],
+    "candidateTypecheckPassed": true
+  },
+  "rootSync": {
+    "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\main-api-runtime-root-sync.json",
+    "sha256": "7914d7bf1c643efbe281488d8c1476470ebdddf6b0e238ebcf73f9264e84f8e5",
+    "indexPreserved": true
+  }
+}
