@@ -193,7 +193,7 @@ describe("in-process Pi Agent runtime", () => {
     const cli = { list: () => [{ id: "claude", name: "Claude" }], run: vi.fn().mockResolvedValue({ ok: true, text: "CLI inspected 3 files" }) };
     answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "cli-call", type: "function", function: { name: "run_cli", arguments: '{"application":"claude","task":"Inspect files"}' } }] }, "tool_calls") : stream({ content: "Pi checked the CLI result" });
     const { completed, events } = await run(fixture({ cliApps: cli }), { threadId: "pi-main", approvalMode: "full", ephemeral: true });
-    expect(cli.run).toHaveBeenCalledWith("claude", "Inspect files", expect.objectContaining({ threadId: "pi-main", approvalMode: "full" }), expect.any(AbortSignal), expect.any(Function), expect.any(Function));
+    expect(cli.run).toHaveBeenCalledWith("claude", "Inspect files", expect.objectContaining({ threadId: "pi-main", approvalMode: "full" }), expect.any(AbortSignal), expect.any(Function), expect.any(Function), expect.any(Function));
     expect(completed).toMatchObject({ ok: true, threadId: "pi-main" });
     expect(JSON.stringify(requests[1].messages)).toContain("CLI inspected 3 files");
     expect(requests[1].model).toBe("fixture-model");
@@ -218,6 +218,27 @@ describe("in-process Pi Agent runtime", () => {
     expect(events.filter(event => event.type === "request.resolved")).toEqual([expect.objectContaining({ requestId: opened.requestId, behavior: "deny", source: "timeout" })]);
     expect(await instance.adapter.respondToRequest("pi-main", opened.requestId!, { behavior: "allow" })).toBe("unavailable");
     expect(JSON.stringify(requests[1].messages)).toContain("The check did not run.");
+  });
+
+  it("keeps delegated tool activity on the Pi turn with unique child IDs and redacted display fields", async () => {
+    const cli: NativeCliApps = { list: () => [{ id: "claude", name: "Claude" }], run: async (_id, _task, _parent, _signal, _open, _settled, activity) => {
+      for (const threadId of ["child-a", "child-b"]) {
+        const base = { eventId: "native", provider: "claudeAgent", threadId, createdAt: "", itemId: "push", raw: { source: "native", payload: "fixture-secret-key" } };
+        activity?.({ ...base, type: "item.started", itemType: "tool", title: "Bash", input: '{"command":"git push origin fixture","key":"fixture-secret-key"}' });
+        activity?.({ ...base, type: "item.completed", itemType: "tool", ok: true, output: "pushed fixture-secret-key" });
+      }
+      return { ok: true, text: "Pushed the fixture branch." };
+    } };
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "delegate", type: "function", function: { name: "run_cli", arguments: '{"application":"claude","task":"Push fixture branch"}' } }] }, "tool_calls") : stream({ content: "Done" });
+    const { completed, events } = await run(fixture({ cliApps: cli }), { threadId: "pi-main", approvalMode: "full", ephemeral: true });
+    expect(completed).toMatchObject({ ok: true });
+    const actions = events.filter(event => event.itemId?.startsWith("native-"));
+    expect(actions).toHaveLength(4);
+    expect(actions.map(event => event.itemId)).toEqual(["native-child-a-push", "native-child-a-push", "native-child-b-push", "native-child-b-push"]);
+    expect(actions.every(event => event.threadId === "pi-main" && event.provider === "pi-agent" && event.turnId === completed.turnId && event.raw === undefined)).toBe(true);
+    expect(JSON.stringify(actions)).not.toContain("fixture-secret-key");
+    expect(actions[0]).toMatchObject({ type: "item.started", title: "Bash", input: expect.stringContaining("git push") });
+    expect(actions[1]).toMatchObject({ type: "item.completed", itemType: "tool", ok: true });
   });
 
   it.each([{ guestConfined: true }, { toolScope: { deny: ["native:run_cli"] } }])("does not expose CLI applications outside the turn's tool grants: %j", async (constraints) => {

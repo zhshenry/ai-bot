@@ -7,19 +7,21 @@ import config from "../vite.config";
 
 it("ignores temporary Electron profiles while source changes and HTTP serving keep working", async () => {
   const directory = mkdtempSync(join(tmpdir(), "ai-bot-watch-"));
-  const target = realpathSync(directory), within = relative(realpathSync(tmpdir()), target);
+  const target = realpathSync.native(directory), within = relative(realpathSync.native(tmpdir()), target);
   if (!within || within.startsWith("..") || isAbsolute(within) || !within.startsWith("ai-bot-watch-")) throw new Error("Unexpected watcher fixture path");
-  const source = join(directory, "src", "probe.js");
-  const journal = join(directory, ".aibot-scratch", "ono-network-qa-fixture", "profile", "Network", "Cookies-journal");
-  mkdirSync(join(directory, "src"));
-  mkdirSync(join(directory, ".aibot-scratch", "ono-network-qa-fixture", "profile", "Network"), { recursive: true });
-  writeFileSync(join(directory, "index.html"), "<main>AI Bot watcher fixture</main>");
+  const root = join(target, "project"), secret = join(target, "private.txt");
+  const source = join(root, "src", "probe.js");
+  const journal = join(root, ".aibot-scratch", "ono-network-qa-fixture", "profile", "Network", "Cookies-journal");
+  mkdirSync(join(root, "src"), { recursive: true });
+  mkdirSync(join(root, ".aibot-scratch", "ono-network-qa-fixture", "profile", "Network"), { recursive: true });
+  writeFileSync(join(root, "index.html"), "<main>AI Bot watcher fixture</main>");
+  writeFileSync(secret, "Private watcher fixture");
   writeFileSync(source, "export const value = 1;");
   writeFileSync(journal, "initial");
   let server: ViteDevServer | undefined;
   try {
     server = await createServer({
-      configFile: false, root: directory,
+      configFile: false, root,
       optimizeDeps: { noDiscovery: true },
       server: { host: "127.0.0.1", port: 0, watch: config.server?.watch },
     });
@@ -39,6 +41,9 @@ it("ignores temporary Electron profiles while source changes and HTTP serving ke
     const html = await response.text();
     expect(response.ok, `${response.status}: ${html}`).toBe(true);
     expect(html).toContain("AI Bot watcher fixture");
+    const denied = await fetch(new URL(`/@fs/${normalizePath(secret)}`, server.resolvedUrls!.local[0]!));
+    expect(denied.status).toBe(403);
+    expect(await denied.text()).not.toContain("Private watcher fixture");
   } finally {
     await server?.close();
     rmSync(target, { recursive: true, force: true });

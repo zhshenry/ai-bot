@@ -583,7 +583,7 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
     expect((await send(botId, first, "APPROVAL_HOLDS_SLOT")).body.queued).toBeUndefined();
     const launchedFirst = await dump(first);
     const approval = await permission(first);
-    const answers = () => pi.toolResults().filter(row => row.threadId === first);
+    const answers = () => pi.toolResults().filter(row => row.threadId === first && !row.itemId.startsWith("native-"));
     await expect.poll(async () => (await botState(botId)).tasks.find((task: any) => task.threadId === first).activity).toBe("waiting-on-you");
     expect(await busyThreads(botId)).toEqual([first]);
     const queued = [];
@@ -617,6 +617,10 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
     const response = await api("POST", `/api/bots/${botId}/respond`, { threadId: first, requestId: approval.requestId, behavior: "allow" });
     expect(response.status).toBe(200);
     await expect.poll(() => answers().map(answer => answer.ok), { timeout: 15_000 }).toEqual([true]);
+    const native = pi.toolResults().filter(row => row.threadId === first && row.itemId.startsWith("native-"));
+    expect(native).toHaveLength(1);
+    expect(native[0].ok).toBe(true);
+    expect(JSON.parse(native[0].output)).toEqual([{ type: "text", text: "hi" }]);
     expect(await busyThreads(botId)).toEqual([first]);
     expect(started(third)).toBe(false);
 

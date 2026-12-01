@@ -5,11 +5,13 @@ import { withNativeCli } from "./native-cli-provider.ts";
 import { nativeAppPrograms } from "./native-apps.ts";
 
 type Request = Extract<RuntimeEvent, { type: "request.opened" }>;
+export type NativeCliActivity = Extract<RuntimeEvent, { type: "item.started" | "item.completed" }> & { itemType: "tool"; itemId: string };
 export interface NativeCliApps {
   list(): Array<{ id: string; name: string }>;
   run(id: string, task: string, parent: SendTurnInput, signal: AbortSignal,
     answer: (request: Request) => Promise<{ behavior: "allow" | "deny" | "answer"; message?: string }>,
-    settled?: (request: Extract<RuntimeEvent, { type: "request.resolved" }>) => void): Promise<ChatToolResult>;
+    settled?: (request: Extract<RuntimeEvent, { type: "request.resolved" }>) => void,
+    activity?: (event: NativeCliActivity) => void): Promise<ChatToolResult>;
 }
 
 export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor: (kind: string) => AnyProviderDriver | undefined): NativeCliApps {
@@ -18,7 +20,7 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
       const entry = configs()[cli.instanceId];
       return entry?.cliConnected === true && entry.enabled !== false && entry.driver === cli.driverKind && isNativeConnection(entry.driver, entry.config) && driverFor(entry.driver);
     }).map(({ instanceId, name }) => ({ id: instanceId, name })),
-    async run(id, task, parent, signal, answer, settled) {
+    async run(id, task, parent, signal, answer, settled, activity) {
       if (parent.guestConfined) throw new Error("CLI applications cannot run in a confined guest turn.");
       const definition = NATIVE_APPS.find((cli) => cli.instanceId === id);
       if (!definition || !task.trim()) throw new Error("Choose a registered CLI application and provide its task.");
@@ -42,6 +44,7 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
         const done = new Promise<Extract<RuntimeEvent, { type: "turn.completed" }>>((settle) => { resolve = settle; });
         unsubscribe = instance.adapter.onEvent((event) => {
           if (event.threadId !== threadId) return;
+          if ((event.type === "item.started" || event.type === "item.completed") && event.itemType === "tool" && event.itemId) activity?.(event as NativeCliActivity);
           if (event.type === "content.delta" && event.streamKind === "assistant_text") output = `${output}${event.delta}`.slice(-64_000);
           if (event.type === "runtime.notice" || event.type === "runtime.error") notice = event.message;
           if (event.type === "request.resolved") settled?.(event);

@@ -353,7 +353,11 @@ describe("independent bot tasks through the isolated control surface", () => {
     } else {
       await expect.poll(reported, { timeout: 20_000 }).toBeTruthy();
       expect(await reported()).toMatchObject({ ok: false });
-      expect((await reported())!.name).toBe("Delegated Peer — failed: The turn did not complete (tool_failed). Before it stopped it made 1 tool call: run_cli ×1 (1 failed).");
+      expect((await reported())!.name).toBe("Delegated Peer — failed: The turn did not complete (tool_failed). Before it stopped it made 2 tool calls: run_cli ×1 (1 failed), Bash ×1.");
+      const native = pi.toolResults().filter(event => event.threadId === handoff()!.threadId && event.itemId.startsWith("native-"));
+      expect(native).toHaveLength(1);
+      expect(native[0].ok).toBe(true);
+      expect(JSON.parse(native[0].output)).toEqual([{ type: "text", text: "hi" }]);
       const failedTools = pi.toolResults().filter(event => event.threadId === handoff()!.threadId && event.ok === false);
       expect(failedTools, JSON.stringify(failedTools)).toContainEqual(expect.objectContaining({ output: expect.stringMatching(/fixture turn failed/i) }));
       await expect.poll(() => handoff()?.status, { timeout: 20_000 }).toBe("failed");

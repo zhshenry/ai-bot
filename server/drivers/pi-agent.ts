@@ -180,7 +180,12 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
                 }
                 const allowed = await approval.ask(request.tool ?? "run_cli", safe(request.summary), undefined, nativeAskId(request.threadId, requestId));
                 return { behavior: allowed ? "allow" : "deny" };
-              }, request => { if (request.requestId) approval.settle(nativeAskId(request.threadId, request.requestId), request.behavior, request.source); }));
+              }, request => { if (request.requestId) approval.settle(nativeAskId(request.threadId, request.requestId), request.behavior, request.source); }, event => {
+                const item = { ...base(), itemType: "tool" as const, itemId: `native-${event.threadId}-${event.itemId}` };
+                if (event.type === "item.started") emit({ ...item, type: event.type, title: event.title ? safe(event.title) : undefined,
+                  summary: event.summary ? safe(event.summary) : undefined, input: event.input ? safe(event.input) : undefined });
+                else emit({ ...item, type: event.type, ok: event.ok, output: event.output ? safe(event.output) : undefined });
+              }));
             },
           });
         }

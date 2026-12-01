@@ -49,6 +49,18 @@ it("binds concurrent gates to the thread from the actual SDK trace", () => {
   expect(recorded().map(row => row.threadId)).toEqual(["first", "second", "first"]);
 });
 
+it("uses an explicit prompt rule before the parent script without consuming its entries", () => {
+  plans({ script: [{ key: "A", match: ["Real work"], reply: "A" }],
+    byPrompt: [{ promptIncludes: "Initialize fixture", plan: { reply: "Ready" } }] });
+  trace("Initialize fixture", "background");
+  expect(selectPiPlan(data, "bot", system, 0, undefined, "Initialize fixture").reply).toBe("Ready");
+  expect(recorded()[0]).not.toHaveProperty("unplanned");
+  expect(recorded()[0]).not.toHaveProperty("planKey");
+  trace("Real work", "main");
+  expect(selectPiPlan(data, "bot", system, 1, undefined, "Real work").reply).toBe("A");
+  expect(recorded()[1]).toMatchObject({ threadId: "main", planKey: "A" });
+});
+
 it("resumes with the specified reply and resume steps without repeating initial delegation", () => {
   plans({ steps: [step], reply: "Assigned", resumeReply: "Reviewed", resumeSteps: [{ tool: "memory_log", arguments: { text: "Reviewed" } }] });
   trace("Initial request");

@@ -26,17 +26,17 @@ export type PiPlan = {
   gateFile?: string;
 };
 type ScriptEntry = PiPlan & { key: string; match: string[]; repeat?: boolean };
-type BotPlan = PiPlan & {
+export type PiBotPlan = PiPlan & {
   turns?: PiPlan[];
   script?: ScriptEntry[];
-  byPrompt?: Array<{ promptIncludes: string; plan: BotPlan }>;
+  byPrompt?: Array<{ promptIncludes: string; plan: PiBotPlan }>;
 };
 const rows = (file: string): Array<Record<string, any>> => existsSync(file)
   ? readFileSync(file, "utf8").trim().split("\n").filter(Boolean).map(line => JSON.parse(line)) : [];
 
 export function selectPiPlan(dataDir: string, botId: string, system: string, index: number, fallback?: PiPlan, prompt?: string): PiPlan {
   const path = join(dataDir, "room-plan.json");
-  const plans = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) as Record<string, BotPlan> : {};
+  const plans = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) as Record<string, PiBotPlan> : {};
   const bot = plans[botId];
   if (!bot) return fallback ?? {};
   const turn = rows(join(dataDir, "pi-prompts.jsonl")).findLast(row => row.botId === botId && row.systemPrompt === system
@@ -49,10 +49,10 @@ export function selectPiPlan(dataDir: string, botId: string, system: string, ind
   const own = ownTurnText(turn.prompt);
   const resumed = own.includes("Your downstream room requests have settled.");
   const matches = (entry: ScriptEntry) => entry.match.every(text => own.includes(text));
-  const entry = bot.script && (bot.script.find(entry => !entry.repeat && !used.has(entry.key) && matches(entry)) ?? bot.script.find(entry => entry.repeat && matches(entry)));
+  const entry = base.script && (base.script.find(entry => !entry.repeat && !used.has(entry.key) && matches(entry)) ?? base.script.find(entry => entry.repeat && matches(entry)));
   appendFileSync(path + ".evidence.jsonl", JSON.stringify({ ...turn, system: turn.systemPrompt, turnIndex: index, resumed, evidence: [],
-    ...(entry ? { planKey: entry.key } : {}), ...(bot.script && !entry ? { unplanned: true } : {}) }) + "\n");
-  if (bot.script && !entry) throw new Error(`Unplanned fixture Pi turn for ${botId}: ${own.slice(0, 300)}`);
+    ...(entry ? { planKey: entry.key } : {}), ...(base.script && !entry ? { unplanned: true } : {}) }) + "\n");
+  if (base.script && !entry) throw new Error(`Unplanned fixture Pi turn for ${botId}: ${own.slice(0, 300)}`);
   const plan = entry ?? (base.turns ? base.turns[index] : base);
   if (!plan) throw new Error(`Unexpected extra fixture Pi turn ${index} for ${botId}`);
   for (const expected of plan.expectSystemIncludes ?? []) if (!system.includes(expected)) throw new Error(`Missing discussion context: ${expected}`);

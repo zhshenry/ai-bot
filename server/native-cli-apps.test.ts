@@ -115,6 +115,21 @@ describe("CLI application delegation", () => {
     expect(await pending).toEqual({ ok: false, text: "Fixture executable stopped before initialization." });
   });
 
+  it("reports completed child tools before its final answer and excludes other child conversations", async () => {
+    const { apps, fake, send } = setup(true), activity = vi.fn();
+    const pending = apps.run("claude", "Push the fixture branch", parent, new AbortController().signal, vi.fn(), undefined, activity);
+    await vi.waitFor(() => expect(send).toHaveBeenCalledOnce());
+    const child = fake.created.get("claude")!, threadId = send.mock.calls[0][0].threadId;
+    const started: RuntimeEvent = { eventId: "start", type: "item.started", itemType: "tool", itemId: "push", provider: "claudeAgent", threadId, createdAt: "", title: "Bash", input: '{"command":"git push origin fixture"}' };
+    const completed: RuntimeEvent = { eventId: "finish", type: "item.completed", itemType: "tool", itemId: "push", provider: "claudeAgent", threadId, createdAt: "", ok: true, output: "pushed" };
+    child.emit({ ...started, threadId: "sibling" });
+    child.emit(started); child.emit(completed);
+    expect(activity.mock.calls.map(([event]) => event)).toEqual([started, completed]);
+    child.emit({ eventId: "done", type: "turn.completed", provider: "claudeAgent", threadId, createdAt: "", ok: true });
+    expect((await pending).ok).toBe(true);
+    expect(activity).toHaveBeenCalledTimes(2);
+  });
+
   it("refuses unregistered and confined calls before creating a CLI process", async () => {
     const { apps, fake } = setup();
     await expect(apps.run("unknown", "Task", parent, new AbortController().signal, vi.fn())).rejects.toThrow("registered");

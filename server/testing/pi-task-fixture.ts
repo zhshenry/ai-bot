@@ -1,11 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect } from "vitest";
-import type { PiPlan } from "../../scripts/testing/pi-fixture-plan.ts";
+import type { PiBotPlan } from "../../scripts/testing/pi-fixture-plan.ts";
 import { writeFileAtomic } from "../atomic.ts";
 
 type Api = (method: string, path: string, body?: unknown) => Promise<{ status: number; body: any }>;
-type Plan = PiPlan & { byPrompt?: Array<{ promptIncludes: string; plan: PiPlan }> };
+type Plan = PiBotPlan;
 const INITIALIZE = "Initialize the isolated background execution fixture.";
 
 export function piTaskFixture(dataDir: string, api: Api) {
