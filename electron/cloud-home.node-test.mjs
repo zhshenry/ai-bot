@@ -286,21 +286,19 @@ test("the Cloud's address is remembered through a failed check for the same acco
   assert.equal(isCloudHomeEntry({ origin }, {}), false);
 });
 
-test("the Server menu opens My Cloud through the Cloud's own connection, never a pairing-code page", async () => {
+test("the Server menu opens My Cloud through its home window without a separate connection path", async () => {
   const source = readFileSync(new URL("./main.mjs", import.meta.url), "utf8");
   const start = source.indexOf("let rememberedHome = null;"), end = source.indexOf("const organizationEntry = createOrganizationEntry", start);
   assert.ok(start > 0 && end > start);
   const calls = [];
-  let connect = async () => { calls.push("connect"); }, signedIn = false;
+  let open = async () => {};
   const entry = { id: "cloud", name: CLOUD_HOME_NAME, origin }, other = { id: "vps", kind: "remote", name: "VPS", origin: "https://vps.example.test" };
   const context = vm.createContext({
     environmentsState: { environments: [entry, other], activeId: environments.LOCAL_ID }, LOCAL_ID: environments.LOCAL_ID,
     cloudAccount: { homeTarget: () => ({ origin }), state: () => ({}) }, isCloudHomeEntry, slog: () => {}, nativeT: nativeText.englishText.t,
-    connectCloudHome: (...args) => connect(...args), cloudHomeSignedIn: async () => signedIn,
-    openCloudSettings: async () => { calls.push("settings"); },
     persistEnvironments: next => { calls.push(`active:${next.activeId}`); context.environmentsState = next; }, withActive: environments.withActive,
     navigateMainWindow: url => calls.push(`navigate:${url}`), activeOrigin: () => context.environmentsState.environments.find(e => e.id === context.environmentsState.activeId)?.origin,
-    homeWindow: { cloudOrigin: () => null, asking: () => false, cancel: () => {} }, cleanWorkspace: { profile: () => null }, showHome: async (options) => { calls.push(options ? `home:${JSON.stringify(options)}` : "home"); },
+    homeWindow: { cloudOrigin: () => null, asking: () => false, cancel: () => {} }, cleanWorkspace: { profile: () => null }, showHome: async (options) => { calls.push(options ? `home:${JSON.stringify(options)}` : "home"); await open(); },
     homePlaces: { remember: (place) => calls.push(`remember:${JSON.stringify(place)}`) },
     runningDataDir: "/data", desktopDataDir: () => "/data", placeSwitch: { replacing: () => false, before: () => null },
     handSaved, serverOpens: async (place) => { calls.push(`look:${place.id}`); return answers; }, session: { defaultSession: { fetch: async () => null } }, dialog: {},
@@ -308,7 +306,7 @@ test("the Server menu opens My Cloud through the Cloud's own connection, never a
   let answers = true;
   vm.runInContext(`${source.slice(start, end)}; this.switchEnvironment = switchEnvironment; this.remember = value => { rememberedHome = value; };`, context);
   await context.switchEnvironment("cloud");
-  assert.deepEqual(calls, ["remember:null", "connect"]);
+  assert.deepEqual(calls, ["remember:null", 'home:{"place":"cloud"}']);
   calls.length = 0; await context.switchEnvironment("vps");
   assert.deepEqual(calls, ["remember:null", "look:vps", "active:vps", `navigate:${other.origin}`], "another server: the remembered team is let go");
   calls.length = 0; context.environmentsState = { ...context.environmentsState, activeId: environments.LOCAL_ID }; answers = false;
@@ -327,11 +325,12 @@ test("the Server menu opens My Cloud through the Cloud's own connection, never a
   context.environmentsState = { environments: [entry, other], activeId: environments.LOCAL_ID };
   context.environmentsState = { environments: [entry, other], activeId: environments.LOCAL_ID };
   context.cloudAccount = { homeTarget: () => null, state: () => ({ status: "connected", machine: { status: "stopped" } }) }; context.remember({ accountId: "a1", origin });
-  connect = async () => { calls.push("connect"); throw new Error("Your Cloud is not ready to connect yet."); };
   calls.length = 0; await context.switchEnvironment("cloud");
-  assert.deepEqual(calls, ["remember:null", "connect", "settings"], "not signed in there: Settings → AI Bot Cloud says what to do next");
-  signedIn = true; calls.length = 0; await context.switchEnvironment("cloud");
-  assert.deepEqual(calls, ["remember:null", "connect", "active:cloud", `navigate:${origin}`], "signed in there already: it opens as any server does");
+  assert.deepEqual(calls, ["remember:null", 'home:{"place":"cloud"}'], "the remembered home uses the same current router");
+  open = async () => { throw new Error("Your Cloud is not ready to connect yet."); };
+  calls.length = 0; await assert.rejects(context.switchEnvironment("cloud"), /not ready to connect/);
+  assert.deepEqual(calls, ["remember:null", 'home:{"place":"cloud"}'], "a refused home never falls through to direct navigation");
+  open = async () => {};
   context.cloudAccount = null; context.environmentsState = { environments: [entry, other], activeId: environments.LOCAL_ID };
   calls.length = 0; await context.switchEnvironment("cloud");
   assert.deepEqual(calls, ["remember:null", "active:cloud", `navigate:${origin}`]);
@@ -343,9 +342,8 @@ test("the Server menu opens My Cloud through the Cloud's own connection, never a
   context.homeWindow = { cloudOrigin: () => null, asking: () => false, cancel: () => {} }; context.remember(null);
   context.cloudAccount = { homeTarget: () => null, state: () => ({ status: "connected", machine: { status: "provisioning", origin } }) };
   context.environmentsState = { environments: [entry, other], activeId: environments.LOCAL_ID };
-  connect = async () => { calls.push("connect"); };
   calls.length = 0; await context.switchEnvironment("cloud");
-  assert.deepEqual(calls, ["remember:null", "connect"], "the home window's setup screen, until the Admin says ready");
+  assert.deepEqual(calls, ["remember:null", 'home:{"place":"cloud"}'], "the home window's setup screen, until the Admin says ready");
   // That screen is this computer's own page: This computer is already the Server menu's choice, and still leaves it.
   calls.length = 0; await context.switchEnvironment(environments.LOCAL_ID);
   assert.deepEqual(calls, [], "nothing asked for: choosing the server shown changes nothing");

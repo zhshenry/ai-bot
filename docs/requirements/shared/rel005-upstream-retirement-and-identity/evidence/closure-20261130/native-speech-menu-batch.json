@@ -36,7 +36,7 @@
   },
   "boundaries": {
     "rootSync": true,
-    "fullWindowsRerunAfterThisBatch": false,
+    "fullWindowsRerunAfterThisBatch": true,
     "installationExecuted": false,
     "welinkDeferredByUser": true,
     "realMicrophoneTested": false,
@@ -49,5 +49,17 @@
     "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\native-speech-menu-root-sync.json",
     "sha256": "779622e6024b917ae721401aec6c8d88a6d3bd5567e3c4040b44a85868d79999",
     "indexPreserved": true
+  },
+  "fullWindowsAfterBatch": {
+    "run": 46575893847,
+    "sha": "81c7038b4d7a15d922da00cb7a792e3e7cf553ee",
+    "status": "failed",
+    "totalFiles": 2845,
+    "failedFiles": 265,
+    "passed": 38360,
+    "failed": 543,
+    "skipped": 1026,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-81c7038b4d.json"
   }
 }
