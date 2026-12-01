@@ -40,7 +40,9 @@ jobs:
         with:
           node-version: '24'
       - name: Install locked dependencies in an isolated store
-        run: pnpm install --frozen-lockfile --store-dir "$env:RUNNER_TEMP/aibot-pnpm-store"
+        run: pnpm install --frozen-lockfile --package-import-method=copy --store-dir "$env:RUNNER_TEMP/aibot-pnpm-store"
+      - name: Verify the locked schema package can load
+        run: node --input-type=module -e "import { z } from 'zod'; z.string().parse('ready')"
       - name: Prepare Electron test runtime
         run: node --input-type=commonjs -e "require('electron')"
       - name: Prepare test evidence
@@ -82,7 +84,9 @@ jobs:
         with:
           node-version: '24'
       - name: Install locked dependencies in an isolated store
-        run: pnpm install --frozen-lockfile --store-dir "$env:RUNNER_TEMP/aibot-pnpm-store"
+        run: pnpm install --frozen-lockfile --package-import-method=copy --store-dir "$env:RUNNER_TEMP/aibot-pnpm-store"
+      - name: Verify the locked schema package can load
+        run: node --input-type=module -e "import { z } from 'zod'; z.string().parse('ready')"
       - name: Prepare Git file utility for cross-platform updater fixtures
         shell: pwsh
         run: |

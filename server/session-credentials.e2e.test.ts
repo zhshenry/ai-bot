@@ -1,202 +1,145 @@
-import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
 import { expect, it } from "vitest";
+import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
+import { removeTempDir } from "./testing/cleanup.ts";
 
-import { launchVerificationServer, runControlAiBot, verificationServerEnvironment } from "../scripts/control-ai-bot.ts";
-import { waitForExit } from "./testing/cleanup.ts";
-
-const jsonl = (path: string) => existsSync(path)
-  ? readFileSync(path, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line)) : [];
-// The stand-in browser is a node script run through its shebang.
+type Bot = { id: string; activeTaskId: string };
+type Turn = { threadId: string; model: string; text: string; messages: unknown[]; approvalMode?: string;
+  integrations: Record<string, { env: Record<string, string> }> };
 const withBrowser = process.platform !== "win32";
-// Auto may land on this computer only on macOS and Windows.
 const itAutoThisComputer = process.platform === "linux" ? it.skip : it;
 
-async function fixture(test: (f: any) => Promise<void>, { thisComputer = false } = {}) {
-  const session = await launchVerificationServer();
-  const { dataDir, url, logPath } = session.info;
-  let server: ChildProcess | undefined;
-  try {
-    const launchesPath = join(dataDir, "launches.jsonl");
-    const rpcPath = join(dataDir, "acp-rpc.jsonl");
-    const acpDump = join(dataDir, "acp-dump.json");
-    const userData = join(dataDir, "user-data");
-    const release = join(dataDir, "release");
-    // Every Claude turn runs until `release` exists; record what each launch mounted.
-    const claude = join(dataDir, "claude.mjs");
-    writeFileSync(claude, [
-      "#!/usr/bin/env node",
-      'import { appendFileSync, readFileSync } from "node:fs";',
-      "const argv = process.argv.slice(2);",
-      "const after = (flag) => { const i = argv.indexOf(flag); return i === -1 ? null : argv[i + 1] ?? null; };",
-      'let servers = {}; try { servers = JSON.parse(readFileSync(after("--mcp-config"), "utf8")).mcpServers ?? {}; } catch {}',
-      `if (after("--resume") || after("--session-id")) appendFileSync(${JSON.stringify(launchesPath)}, JSON.stringify({ resume: after("--resume"), servers: Object.keys(servers), token: servers.agents?.env?.AI_BOT_COMMS_TOKEN ?? null, control: servers.computer?.env?.AI_BOT_CONTROL_TOKEN ?? null }) + "\\n");`,
-      `await import(${JSON.stringify(pathToFileURL(fileURLToPath(new URL("./testing/fake-claude-cli.ts", import.meta.url))).href)});`,
-    ].join("\n"), { mode: 0o700 });
-    const browser = join(dataDir, "agent-browser.mjs");
-    writeFileSync(browser, [
-      "#!/usr/bin/env node",
-      'if (process.argv[2] === "session" && process.argv[3] === "list") process.stdout.write(JSON.stringify({ success: true, data: { sessions: [] } }));',
-    ].join("\n"), { mode: 0o700 });
-    // Add the ACP engine and the browser while the server is stopped.
-    await waitForExit(session.child, { signal: "SIGTERM" });
-    const configPath = join(dataDir, "config.json");
-    const config = JSON.parse(readFileSync(configPath, "utf8"));
-    config.instances.claude.config.cli = claude;
-    config.instances.opencodeGo = {
-      driver: "opencodeGo", displayName: "ACP fixture",
-      config: { cli: fileURLToPath(new URL("./testing/fake-acp-cli.ts", import.meta.url)) },
-      environment: { FAKE_ACP_MODELS: "fixture/warm", FAKE_ACP_RPC_APPEND_FILE: rpcPath, FAKE_ACP_DUMP: acpDump },
-    };
-    writeFileSync(configPath, JSON.stringify(config));
-    if (thisComputer) {
-      // What the desktop app hands its own server once its driver is running.
-      mkdirSync(userData, { recursive: true });
-      writeFileSync(join(userData, "cua-connection.json"), JSON.stringify({
-        mode: "embedded", status: "ready", socketPath: join(dataDir, "cua.sock"),
-        mcpCommand: "/fixture/cua-driver", mcpArgs: ["mcp"], mcpEnv: {},
+async function createFixture(thisComputer = false) {
+  const home = mkdtempSync(join(tmpdir(), "aibot-session-mounts-"));
+  const browser = join(home, "agent-browser.mjs");
+  const cua = join(home, "cua-connection.json");
+  const session = await (async () => {
+    try {
+      if (withBrowser) writeFileSync(browser, [
+        "#!/usr/bin/env node",
+        'if (process.argv[2] === "session" && process.argv[3] === "list") process.stdout.write(JSON.stringify({ success: true, data: { sessions: [] } }));',
+      ].join("\n"), { mode: 0o700 });
+      if (thisComputer) writeFileSync(cua, JSON.stringify({
+        mode: "embedded", status: "ready", socketPath: join(home, "cua.sock"),
+        mcpCommand: join(home, "cua-driver"), mcpArgs: ["mcp"], mcpEnv: {},
       }), { mode: 0o600 });
+      return await launchVerificationServer(thisComputer ? { AI_BOT_TEST_DESKTOP_CUA_CONNECTION: cua } : {}, undefined, undefined,
+        withBrowser ? { binaryPath: browser, executablePath: browser } : undefined, undefined, { scripted: true });
+    } catch (error) {
+      await removeTempDir(home);
+      throw error;
     }
-    const log = openSync(logPath, "a", 0o600);
-    // With this computer, started as the desktop app starts its own server, which hears the driver record over its parent port.
-    server = spawn(process.execPath, ["--experimental-strip-types",
-      ...(thisComputer ? ["--import", pathToFileURL(fileURLToPath(new URL("./testing/desktop-parent.mjs", import.meta.url))).href] : []),
-      fileURLToPath(new URL("./index.ts", import.meta.url))], {
-      cwd: fileURLToPath(new URL("..", import.meta.url)),
-      env: {
-        ...verificationServerEnvironment({ FAKE_CLAUDE_MODE: "hang", FAKE_CLAUDE_RELEASE: release }, dataDir, Number(new URL(url).port)),
-        ...(withBrowser ? { AI_BOT_AGENT_BROWSER_PATH: browser } : {}),
-        ...(thisComputer ? { AI_BOT_TEST_DESKTOP_CUA_CONNECTION: join(userData, "cua-connection.json") } : {}),
-      },
-      stdio: ["ignore", log, log],
-    });
-    closeSync(log);
-    await expect.poll(async () => {
-      try { return (await fetch(url + "/api/health", { signal: AbortSignal.timeout(1_000) })).ok; } catch { return false; }
-    }, { timeout: 20_000 }).toBe(true);
-
-    const cli = (...args: string[]) => runControlAiBot([...args, "--url", url]) as Promise<any>;
-    const api = async (method: string, path: string, body?: unknown, token?: string) => {
-      const response = await fetch(url + path, {
-        method,
-        headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : { origin: url }) },
-        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-        signal: AbortSignal.timeout(30_000),
-      });
-      return { status: response.status, body: await response.json().catch(() => ({})) as any };
-    };
-    const busy = async (bot: any, threadId: string) => (await api("GET", "/api/bots")).body.bots
-      .find((entry: any) => entry.id === bot.id)?.tasks.find((task: any) => task.threadId === threadId)?.busy === true;
-    const turn = async (bot: any, threadId: string, text: string) => {
-      writeFileSync(release, "go");
-      await cli("send", "--bot", bot.id, "--task", threadId, "--text", text);
-      expect((await cli("wait", "--bot", bot.id, "--task", threadId, "--timeout", "30")).status).toBe("settled");
-    };
-    const hold = async (bot: any, threadId: string, text: string) => {
-      rmSync(release, { force: true });
-      await cli("send", "--bot", bot.id, "--task", threadId, "--text", text);
-      await expect.poll(() => busy(bot, threadId), { timeout: 15_000 }).toBe(true);
-    };
-    const finish = async (bot: any, threadId: string) => {
-      writeFileSync(release, "go");
-      expect((await cli("wait", "--bot", bot.id, "--task", threadId, "--timeout", "30")).status).toBe("settled");
-    };
-    const agents = async (token: string) => (await api("GET", "/api/internal/agents", undefined, token)).status;
-    const acpServers = () => (JSON.parse(readFileSync(`${acpDump}.mcp.json`, "utf8")) as Array<{ name: string }>).map((server) => server.name);
-    await test({ dataDir, cli, api, turn, hold, finish, agents, launches: () => jsonl(launchesPath), rpc: () => jsonl(rpcPath), acpServers });
-  } finally {
-    if (server) await waitForExit(server, { signal: "SIGTERM" });
-    await session.close();
-  }
+  })();
+  const { url, dataDir } = session.info;
+  const gate = join(dataDir, "release");
+  const cli = (...args: string[]) => runControlAiBot([...args, "--url", url]);
+  const newBot = async (name: string) => {
+    const { bot } = await cli("new-bot", "--name", name) as { bot: Bot };
+    writeFileSync(join(dataDir, "room-plan.json"), JSON.stringify({ [bot.id]: { gateFile: gate, reply: "Fixture answer." } }));
+    return bot;
+  };
+  const turns = (bot: Bot): Turn[] => existsSync(session.turnPromptsPath)
+    ? readFileSync(session.turnPromptsPath, "utf8").trim().split("\n").filter(Boolean).map(line => JSON.parse(line) as Turn)
+      .filter(turn => turn.threadId === bot.activeTaskId) : [];
+  const request = (method: string, path: string, body?: object, token?: string) => fetch(url + path, {
+    method,
+    headers: { "content-type": "application/json", ...(token ? { authorization: "Bearer " + token } : { origin: url }) },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  const finish = async (bot: Bot) => {
+    writeFileSync(gate, "go");
+    expect(await cli("wait", "--bot", bot.id, "--task", bot.activeTaskId)).toMatchObject({ status: "settled" });
+  };
+  const hold = async (bot: Bot, text: string) => {
+    rmSync(gate, { force: true });
+    const count = turns(bot).length;
+    await cli("send", "--bot", bot.id, "--task", bot.activeTaskId, "--text", text);
+    await expect.poll(() => turns(bot).length, { timeout: 15_000 }).toBe(count + 1);
+    const turn = turns(bot).at(-1)!;
+    expect(turn.text).toContain(text);
+    return turn;
+  };
+  const agents = async (token: string) => (await request("GET", "/api/internal/agents", undefined, token)).status;
+  return { request, newBot, hold, finish, turns, agents, close: async () => {
+    try { await session.close(); }
+    finally { await removeTempDir(home); }
+  } };
 }
 
-it("keeps a thread's Claude process and ACP session across turns, with agents and the browser mounted", () => fixture(async (f) => {
-  const { bot } = await f.cli("new-bot", "--name", "Warm Claude");
-  await f.turn(bot, bot.activeTaskId, "First question.");
-  await f.turn(bot, bot.activeTaskId, "Second question.");
-  const warm = f.launches();
-  expect(warm.at(-1).servers).toEqual(expect.arrayContaining(withBrowser ? ["agents", "browser"] : ["agents"]));
-  await f.turn(bot, bot.activeTaskId, "Third question.");
-  await f.turn(bot, bot.activeTaskId, "Fourth question.");
-  expect(f.launches()).toHaveLength(warm.length);
-
-  const { bot: acp } = await f.cli("new-bot", "--name", "Warm ACP");
-  const thread = acp.activeTaskId;
-  expect((await f.api("PATCH", `/api/bots/${acp.id}/tasks/${thread}`, { modelSelection: { instanceId: "opencodeGo", model: "fixture/warm" } })).status).toBe(200);
-  for (const text of ["First question.", "Second question.", "Third question."]) await f.turn(acp, thread, text);
-  const prompts = f.rpc().filter((call: any) => call.method === "session/prompt");
-  expect(prompts).toHaveLength(3);
-  const pid = prompts[0].pid;
-  expect(prompts.every((call: any) => call.pid === pid)).toBe(true);
-  const established = f.rpc().filter((call: any) => call.pid === pid).map((call: any) => call.method)
-    .filter((method: string) => method === "session/new" || method === "session/load");
-  expect(established).toEqual(["session/new"]);
-}), 120_000);
-
-it("honours a thread's credential only while its turns run, and retires it on Stop, a lower approval level and bot deletion", () => fixture(async (f) => {
-  const { bot } = await f.cli("new-bot", "--name", "Credential holder");
-  const thread = bot.activeTaskId;
-  await f.turn(bot, thread, "Warm up.");
-  const token = f.launches().at(-1).token;
+function capability(turn: Turn) {
+  const mounted = turn.integrations.agents.env;
+  const token = (mounted.AI_BOT_GATE_UPSTREAM ? JSON.parse(mounted.AI_BOT_GATE_UPSTREAM).env : mounted).AI_BOT_COMMS_TOKEN;
   expect(token).toMatch(/^[a-f0-9]{48}$/);
-  expect(await f.agents(token)).toBe(401);
-  await f.hold(bot, thread, "Next question.");
-  expect(f.launches().at(-1).token).toBe(token);
-  expect(await f.agents(token)).toBe(200);
-  await f.finish(bot, thread);
-  expect(await f.agents(token)).toBe(401);
+  return token as string;
+}
 
-  await f.hold(bot, thread, "Something long.");
-  expect(await f.agents(token)).toBe(200);
-  expect((await f.api("POST", `/api/bots/${bot.id}/interrupt`, { threadId: thread })).status).toBe(200);
-  expect(await f.agents(token)).toBe(401);
-  const stopped = f.launches().length;
-  await f.hold(bot, thread, "Start again.");
-  await expect.poll(() => f.launches().length, { timeout: 15_000 }).toBe(stopped + 1);
-  const restarted = f.launches().at(-1).token;
-  expect(restarted).not.toBe(token);
-  expect(await f.agents(token)).toBe(401);
-  expect(await f.agents(restarted)).toBe(200);
-  await f.finish(bot, thread);
+async function checkMounts(thisComputer: boolean) {
+  const f = await createFixture(thisComputer);
+  try {
+    const bot = await f.newBot("Warm Pi");
+    for (const text of ["First question.", "Second question.", "Third question.", "Fourth question."]) {
+      const turn = await f.hold(bot, text);
+      expect(turn.model).toBe("fixture-model");
+      expect(Object.keys(turn.integrations)).toEqual(expect.arrayContaining([
+        "agents", ...(withBrowser ? ["browser"] : []), ...(thisComputer ? ["localComputer"] : []),
+      ]));
+      if (thisComputer) expect(turn.integrations.localComputer.env.AI_BOT_CONTROL_TOKEN).toMatch(/^[a-f0-9]{48}$/);
+      await f.finish(bot);
+    }
+    const trace = f.turns(bot);
+    expect(trace).toHaveLength(4);
+    expect(JSON.stringify(trace.at(-1)!.messages)).toContain("First question.");
+    expect(JSON.stringify(trace.at(-1)!.messages)).toContain("Fixture answer.");
+    expect(new Set(trace.map(capability)).size).toBe(1);
+  } finally { await f.close(); }
+}
 
-  expect((await f.api("PATCH", `/api/bots/${bot.id}/tasks/${thread}`, { approvalMode: "edits" })).status).toBe(200);
-  await f.turn(bot, thread, "Edit freely.");
-  const raised = f.launches().at(-1).token;
-  expect((await f.api("PATCH", `/api/bots/${bot.id}/tasks/${thread}`, { approvalMode: "ask" })).status).toBe(200);
-  const before = f.launches().length;
-  await f.hold(bot, thread, "Ask first now.");
-  await expect.poll(() => f.launches().length, { timeout: 15_000 }).toBe(before + 1);
-  const lowered = f.launches().at(-1).token;
-  expect(lowered).not.toBe(raised);
-  expect(await f.agents(raised)).toBe(401);
-  expect(await f.agents(lowered)).toBe(200);
+it("keeps Pi history and live mounts over successive turns", () => checkMounts(false), 120_000);
+itAutoThisComputer("keeps Pi history and the Auto desktop mount over successive turns", () => checkMounts(true), 120_000);
 
-  expect((await f.api("DELETE", `/api/bots/${bot.id}`)).status).toBe(200);
-  expect(await f.agents(lowered)).toBe(401);
-}), 120_000);
+it("honours a Pi conversation's credential only while a turn runs, and retires it on Stop, downgrade and deletion", async () => {
+  const f = await createFixture();
+  try {
+    const bot = await f.newBot("Credential holder");
+    const threadId = bot.activeTaskId;
+    const token = capability(await f.hold(bot, "Warm up."));
+    expect(await f.agents(token)).toBe(200);
+    await f.finish(bot);
+    expect(await f.agents(token)).toBe(401);
 
-itAutoThisComputer("keeps a thread's Claude process and ACP session across turns on Auto with this computer mounted", () => fixture(async (f) => {
-  const { bot } = await f.cli("new-bot", "--name", "Warm desktop");
-  for (const text of ["First question.", "Second question.", "Third question.", "Fourth question."]) {
-    await f.turn(bot, bot.activeTaskId, text);
-  }
-  const launches = f.launches();
-  expect(launches).toHaveLength(1);
-  expect(launches[0].servers).toEqual(expect.arrayContaining(["agents", "computer"]));
-  expect(launches[0].control).toMatch(/^[a-f0-9]{48}$/);
+    const second = capability(await f.hold(bot, "Next question."));
+    expect(second).toBe(token);
+    expect(await f.agents(second)).toBe(200);
+    await f.finish(bot);
+    expect(await f.agents(second)).toBe(401);
 
-  const { bot: acp } = await f.cli("new-bot", "--name", "Warm ACP desktop");
-  const thread = acp.activeTaskId;
-  expect((await f.api("PATCH", `/api/bots/${acp.id}/tasks/${thread}`, { modelSelection: { instanceId: "opencodeGo", model: "fixture/warm" } })).status).toBe(200);
-  for (const text of ["First question.", "Second question.", "Third question."]) await f.turn(acp, thread, text);
-  expect(f.acpServers()).toEqual(expect.arrayContaining(["agents", "computer"]));
-  const prompts = f.rpc().filter((call: any) => call.method === "session/prompt");
-  expect(prompts).toHaveLength(3);
-  const pid = prompts[0].pid;
-  expect(prompts.every((call: any) => call.pid === pid)).toBe(true);
-  const established = f.rpc().filter((call: any) => call.pid === pid).map((call: any) => call.method)
-    .filter((method: string) => method === "session/new" || method === "session/load");
-  expect(established).toEqual(["session/new"]);
-}, { thisComputer: true }), 120_000);
+    const interrupted = capability(await f.hold(bot, "Something long."));
+    expect(interrupted).toBe(token);
+    expect(await f.agents(interrupted)).toBe(200);
+    expect((await f.request("POST", "/api/bots/" + bot.id + "/interrupt", { threadId })).status).toBe(200);
+    expect(await f.agents(interrupted)).toBe(401);
+
+    const resumed = await f.hold(bot, "Start again.");
+    expect(resumed.approvalMode).toBe("full");
+    const restarted = capability(resumed);
+    expect(restarted).not.toBe(interrupted);
+    expect(await f.agents(interrupted)).toBe(401);
+    expect(await f.agents(restarted)).toBe(200);
+    await f.finish(bot);
+
+    const settings = `/api/bots/${bot.id}/tasks/${threadId}`;
+    expect((await f.request("PATCH", settings, { approvalMode: "ask" })).status).toBe(200);
+    const guarded = await f.hold(bot, "Ask first now.");
+    expect(guarded.approvalMode).toBe("ask");
+    const lowered = capability(guarded);
+    expect(lowered).not.toBe(restarted);
+    expect(await f.agents(restarted)).toBe(401);
+    expect(await f.agents(lowered)).toBe(200);
+
+    expect((await f.request("DELETE", "/api/bots/" + bot.id)).status).toBe(200);
+    expect(await f.agents(lowered)).toBe(401);
+  } finally { await f.close(); }
+}, 120_000);
