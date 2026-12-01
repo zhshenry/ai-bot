@@ -130,7 +130,7 @@ describe("outwardActions", () => {
   it("counts nothing that failed, and nothing but a bot's tool rows", () => {
     const user = { id: "u", role: "user", kind: "text", at: 1, text: "git push it" } as Message;
     const said = { id: "s", role: "bot", kind: "text", at: 1, text: "I ran GMAIL_SEND_EMAIL" } as Message;
-    expect(outwardActions([call("GMAIL_SEND_EMAIL", false), call("Bash", false, { input: "git push" }), user, said])).toEqual([]);
+    expect(outwardActions([call("GMAIL_SEND_EMAIL", false), call("Bash", false, { input: "git push" }), call("release_bash", false, { input: "git push" }), user, said])).toEqual([]);
     expect(outwardActions([])).toEqual([]);
   });
 
@@ -138,10 +138,13 @@ describe("outwardActions", () => {
   it("reads a commit, a push or a payment out of a shell command, by any engine's name for the shell", () => {
     expect(outwardActions([call("Bash", true, { input: '{\n  "command": "git add -A && git commit -m \\"export\\""\n}' })])).toEqual(["git commit"]);
     expect(outwardActions([call("shell", true, { summary: "git push origin main" })])).toEqual(["git push"]);
+    expect(outwardActions([call("release_bash", true, { input: JSON.stringify({ command: "git push origin release" }) })])).toEqual(["git push"]);
+    expect(outwardActions([call("host_files_execute_command", true, { input: JSON.stringify({ command: "git commit -am release" }) })])).toEqual(["git commit"]);
     expect(outwardActions([call("mcp__dev-tools__exec", true, { input: "stripe charge create --amount 500" })])).toEqual(["charge"]);
     expect(outwardActions([call("COMPOSIO_REMOTE_BASH_TOOL", true, { input: "git commit -am x && git push" })])).toEqual(["git commit", "git push"]);
     expect(outwardActions([call("Bash", true, { input: "git log --oneline | grep pushed" })])).toEqual([]);
     expect(outwardActions([call("Read", true, { input: "docs/git push.md" })])).toEqual([]);
+    expect(outwardActions([call("release_read", true, { input: "docs/git push.md" })])).toEqual([]);
     expect(outwardActions([call("Bash", true, { input: "echo hi" })])).toEqual([]);
   });
 

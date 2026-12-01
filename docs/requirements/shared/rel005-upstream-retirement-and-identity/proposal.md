@@ -522,3 +522,6 @@
 
 
 [模型入口与桌面主页跳转](model-home-navigation-batch.md)：模型连接边界和用量验证、个人云旧调用修复；完整 Windows 与安装继续。
+
+
+[Pi 群组执行与重启保护](pi-room-roots-batch.md)：已执行推送不重跑、电脑占用排队和目标重试验证；完整 Windows 与安装继续。

@@ -66,3 +66,5 @@
 - [x] 将队列五个旧 ACP 主聊天场景迁到真实 Pi，保留乱序回执、停止后分流、群聊／私聊并行及 40 项模块覆盖；合计 58 通过，无失败或跳过，类型与 Lint 通过。完整 Windows 与安装继续，见[专项记录](pi-steer-queue-batch.md)。
 
 - [x] 保留 CLI 目录和用量验证，明确 CLI／Pi 选择边界；修复个人云入口调用已删除函数的问题，统一主页路由并保留拒绝／团队／服务器边界。26 项 Vitest、29 项原生检查及类型、Lint、Electron 语法通过，见[专项记录](model-home-navigation-batch.md)。完整 Windows 与安装继续。
+
+- [x] 修复 Pi 带前缀 shell 工具成功动作的重启保护，迁移群组／电脑排队／目标重试到真实 Pi 链路，保留授权、先进先出、凭据卡与重启去重覆盖。4 文件 161 项及类型、Lint 通过，见[专项记录](pi-room-roots-batch.md)；完整 Windows 与安装继续。

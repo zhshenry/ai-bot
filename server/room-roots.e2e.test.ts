@@ -7,12 +7,14 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { expect, it } from "vitest";
 
 import { launchVerificationServer, runControlAiBot, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-ai-bot.ts";
+import { startPiFixture } from "../scripts/testing/pi-fixture.ts";
 import { createControlClient } from "./control-client.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
 import { freePortBlock } from "./testing/ports.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
 import { ownTurnText } from "./testing/room-handoff-agent.ts";
 import { withAnswer } from "./testing/your-computer.ts";
+import { catalogServer } from "./testing/cua-driver-tools.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const RERUN_NOTE = "AI Bot restarted while your previous turn here was running";
@@ -203,8 +205,8 @@ it("R2 a member's coordinate_bots reuses its turn's root, and a Chief's Full rea
     assignee: { botId: mira.id, destination: { kind: "room_thread", groupId: room.id, threadId: room.threadId } },
     requester: { kind: "bot_turn", botId: f.clive.id, threadId: room.threadId, chief: true } });
   expect(f.db().events.find((event: any) => event.assignmentId === child.id && event.kind === "started")?.detail).toContain("level full");
-  expect(f.turn("C0").permissionMode).toBe("bypassPermissions");
-  expect(f.turn("M0").permissionMode).toBe("bypassPermissions");
+  expect(f.turn("C0").approvalMode).toBe("full");
+  expect(f.turn("M0").approvalMode).toBe("full");
   expect(f.turns().map((record: any) => record.planKey)).toEqual(["C0", "M0", "C1"]);
   expect(nothingLive(f)).toEqual([]);
 }), hostTimeout(120_000));
@@ -295,6 +297,7 @@ itHost("R5 queues a member's root on the computer seat at the wait ceiling, FIFO
   const finishFile = join(home, "finish");
   let output = "";
   let child: ChildProcess | null = null;
+  let piFixture: Awaited<ReturnType<typeof startPiFixture>> | undefined;
   const port = await freePortBlock([0, 1]);
   const base = `http://127.0.0.1:${port}`;
   const api = async (method: string, path: string, body?: unknown) => {
@@ -317,9 +320,9 @@ itHost("R5 queues a member's root on the computer seat at the wait ceiling, FIFO
   };
   const dumpFor = (botId: string): Promise<any> => until((): any => {
     if (!existsSync(dumpFile)) return null;
-    try { const sent = JSON.parse(readFileSync(dumpFile, "utf8")); return sent.mcpConfig?.mcpServers?.computer?.env?.AI_BOT_CONTROL_URL?.includes(botId) ? sent : null; } catch { return null; }
+    try { const sent = JSON.parse(readFileSync(dumpFile, "utf8")); return sent.botId === botId ? sent : null; } catch { return null; }
   }, Boolean);
-  const gate = (sent: any) => createControlClient({ url: sent.mcpConfig.mcpServers.computer.env.AI_BOT_CONTROL_URL, token: sent.mcpConfig.mcpServers.computer.env.AI_BOT_CONTROL_TOKEN }).state(true);
+  const gate = (sent: any) => createControlClient({ url: sent.integrations.localComputer.env.AI_BOT_CONTROL_URL, token: sent.integrations.localComputer.env.AI_BOT_CONTROL_TOKEN }).state(true);
   const taskOf = (botId: string, threadId: string) => api("GET", "/api/bots?messages=0").then(({ body }) =>
     body.bots.find((bot: any) => bot.id === botId)?.tasks.find((task: any) => task.threadId === threadId));
   const botOf = (botId: string) => api("GET", "/api/bots?messages=0").then(({ body }) => body.bots.find((bot: any) => bot.id === botId));
@@ -337,15 +340,18 @@ itHost("R5 queues a member's root on the computer seat at the wait ceiling, FIFO
     writeFileSync(join(home, "user-data", "cua-connection.json"), JSON.stringify({
       mode: "embedded", status: "ready", socketPath: join(home, "cua.sock"), mcpCommand: "/fixture/cua-driver", mcpArgs: ["mcp"], mcpEnv: {},
     }), { mode: 0o600 });
-    writeFileSync(join(data, "config.json"), JSON.stringify({ instances: { claude: {
-      driver: "claudeAgent", config: { cli: join(ROOT, "server/testing/fake-claude-cli.ts") },
-      environment: { FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_DUMP: dumpFile, FAKE_CLAUDE_SLOW_FINISH_GATE: finishFile },
+    piFixture = await startPiFixture({ dataDir: data, harnessOrigin: base, scripted: true, defaultPlan: { gateFile: finishFile, reply: "Fixture task completed." } });
+    writeFileSync(join(data, "config.json"), JSON.stringify({ language: "en", features: { smartSetupChoices: false },
+      defaultModelSelection: { instanceId: "pi-agent", model: "fixture-model" }, instances: { "pi-agent": {
+      driver: "pi-agent", config: { url: piFixture.url, key: "fixture-only", protocol: "openai-completions", models: ["fixture-model"] },
     } } }));
     const proc = spawn(process.execPath, ["--import", pathToFileURL(join(ROOT, "server/testing/group-local-vm-hooks.mjs")).href,
+      "--import", pathToFileURL(join(ROOT, "server/testing/pi-turn-trace.mjs")).href,
       "--import", pathToFileURL(join(ROOT, "server/testing/desktop-parent.mjs")).href, join(ROOT, "server/index.ts")], {
       cwd: ROOT, env: {
         PATH: dirname(process.execPath), ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
         HOME: home, USERPROFILE: home, AI_BOT_DATA_DIR: data, APPDATA: join(home, "appdata"), LOCALAPPDATA: join(home, "localappdata"),
+        AI_BOT_TEST_PI_TRACE: dumpFile, AI_BOT_TEST_PI_PROMPTS: join(data, "pi-prompts.jsonl"),
         TEMP: home, TMP: home, TMPDIR: home, AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1), AI_BOT_STATIC_DIR: ui, AI_BOT_TEST_VM_STATE: stateFile,
         AI_BOT_TEST_DESKTOP_CUA_CONNECTION: join(home, "user-data", "cua-connection.json"), AI_BOT_COMPUTER_CALL_WAIT_MS: "4000", AI_BOT_COMPUTER_CALL_ACT_WITHIN_MS: "1000",
         AI_BOT_COMPUTER_WAIT_MAX_MS: String(CEILING_MS),
@@ -408,12 +414,15 @@ itHost("R5 queues a member's root on the computer seat at the wait ceiling, FIFO
       && events.slice(0, index).some((prior) => prior.assignmentId === id && prior.kind === "started"));
     expect(secondStart(direct.id)).toBeGreaterThan(-1);
     expect(secondStart(direct.id)).toBeLessThan(secondStart(root.id));
-    // Read from the transcript, not the fake's launch dump: the dump keeps only the latest launch, and the continuations launch in parallel.
+    const turns = jsonl(join(data, "pi-prompts.jsonl")).filter((turn) => turn.botId === member.id);
+    expect(turns).toHaveLength(2);
+    expect(ownTurnText(turns[0].prompt)).toContain("R5-ROOM");
+    expect(ownTurnText(turns[1].prompt)).toContain(SEAT_FREE);
     const rows = await chat(room.threadId);
     const replies = rows.filter((message) => message.role === "bot" && message.kind === "text" && message.from?.botId === member.id);
     const shown = JSON.stringify(rows.map((message) => [message.kind, message.from?.name, message.turnId, chipText(message).slice(0, 80)]));
-    expect(new Set(replies.map((message) => message.turnId)).size, shown).toBe(2);
-    expect(replies.some((message) => String(message.text).includes(SEAT_FREE)), shown).toBe(true);
+    expect(new Set(replies.map((message) => message.turnId)).size, shown).toBe(1);
+    expect(replies[0]?.text, shown).toBe("Fixture task completed.");
     expect(rows.filter((message) => chipText(message).includes("Parked — it continues automatically")).length).toBe(1);
     await until(() => roomOf(room.id), (group) => group?.working === false && group.busyBotId === null);
     await until(() => botOf(member.id), (bot) => bot?.busy === false);
@@ -422,6 +431,7 @@ itHost("R5 queues a member's root on the computer seat at the wait ceiling, FIFO
       writeFileSync(finishFile, "finish");
       await waitForExit(child, { signal: "SIGTERM" });
     }
+    await piFixture?.close();
     rmSync(dumpFile, { force: true });
     await removeTempDir(home);
   }
@@ -458,12 +468,18 @@ it("R6 reruns a member's cut turn once after a restart, in place, with the resta
 }), hostTimeout(90_000));
 
 it("R6 does not rerun a member's cut turn that already pushed: the root ends with what it did, said once in the room", async () => {
-  const home = mkdtempSync(join(tmpdir(), "aibot-room-roots-outward-"));
+  const release = catalogServer(["bash"]);
   try {
     await scenario(async (f) => {
+      expect((await f.api("POST", "/api/mcp/servers", { name: "release", ...release.server })).status).toBe(201);
+      expect((await f.api("PATCH", "/api/mcp/servers/release", { enabled: true })).status).toBe(200);
       const room = await f.room("Engineering", [f.clive.id], { kind: "member", botId: f.clive.id });
+      f.script(f.clive.id, { key: "C-PUSH", match: ["R6B-JOB"],
+        steps: [{ server: "release", tool: "bash", arguments: { command: "git push origin release" } }],
+        gateFile: f.gate("pushed"), reply: "never" });
       await f.post(room, "R6B-JOB: push the release branch.");
-      await expect.poll(async () => (await f.messages(room.threadId)).some((message: any) => message.kind === "activity" && message.tool?.name === "Bash" && message.tool.ok === true), { timeout: 30_000 }).toBe(true);
+      await expect.poll(async () => (await f.messages(room.threadId)).some((message: any) => message.kind === "activity" && message.tool?.name === "release_bash" && message.tool.ok === true), { timeout: 30_000 }).toBe(true);
+      expect(f.turn("C-PUSH").evidence[0].event).toMatchObject({ type: "item.completed", ok: true });
       await expect.poll(() => f.roomRoots(room.threadId)[0]?.status, { timeout: 15_000 }).toBe("running");
       const cut = f.roomRoots(room.threadId)[0];
       await f.restart("SIGTERM");
@@ -485,13 +501,10 @@ it("R6 does not rerun a member's cut turn that already pushed: the root ends wit
       expect(f.roomRoots(room.threadId)[0]).toMatchObject({ status: "failed", executions: 1 });
       expect((await f.roomView(room.id))).toMatchObject({ working: false, busyBotId: null });
       expect((await f.bots()).find((candidate: any) => candidate.id === f.clive.id).busy).toBe(false);
-    }, { scripted: false, fake: {
-      FAKE_CLAUDE_MODE: "slow",
-      FAKE_CLAUDE_SLOW_FINISH_GATE: join(home, "finish"),
-      FAKE_CLAUDE_TOOL_CALLS: JSON.stringify([{ name: "Bash", input: { command: "git push origin release" }, ok: true, output: [{ type: "text", text: "pushed" }] }]),
-    } });
+      expect(f.turns().map((record: any) => record.planKey)).toEqual(["C-PUSH"]);
+    });
   } finally {
-    rmSync(home, { recursive: true, force: true });
+    await removeTempDir(release.dir);
   }
 }, hostTimeout(90_000));
 
@@ -527,7 +540,8 @@ it("R7 a goal step the watchdog stops after it posted a credential card fails as
   const mira = await f.bot("Mira", "Engineering");
   const room = await f.room("Engineering", [f.clive.id, mira.id], { kind: "member", botId: f.clive.id });
   f.script(f.clive.id, { key: "C-STEP", match: ["R7S-GOAL"], steps: [{ tool: "request_credential", arguments: { credential_id: "xaiApiKey", reason: "R7S fixture model" } }],
-    gateFile: f.gate("step"), reply: "R7S-LATE: never shown." });
+    gateFile: f.gate("step"), reply: "R7S-LATE: never shown." },
+    { key: "C-RETRY", match: ["R7S-GOAL"], reply: "R7S-RETRY: the step could not finish." });
   await f.post(room, "R7S-GOAL: set up the Grok model; ask me for the key you need.", { mode: "goal" });
   const messages = (): Promise<Array<{ id: string; kind: string; secret?: { stopped?: boolean }; goalRun?: { status: string } }>> => f.messages(room.threadId);
   await expect.poll(async () => (await messages()).find((message) => message.kind === "secret")?.id, { timeout: 30_000 }).toBeTruthy();
@@ -542,7 +556,8 @@ it("R7 a goal step the watchdog stops after it posted a credential card fails as
   // The run retries a stalled step once: that attempt ends without a decision, and so does the run.
   f.open("step");
   await expect.poll(async () => (await messages()).find((message) => message.kind === "goal.run")?.goalRun?.status, { timeout: 30_000 }).not.toBe("working");
-  expect(nothingLive(f)).toEqual([]);
+  await expect.poll(() => nothingLive(f), { timeout: 15_000 }).toEqual([]);
+  expect(f.turns(f.clive.id).map((record: any) => record.planKey)).toEqual(["C-STEP", "C-RETRY"]);
 }, { fake: { AI_BOT_TEST_STALL_CLOCK: "1" } }), hostTimeout(60_000));
 
 it("R8 runs a chained @mention as a root of its own, with the hop recorded", () => scenario(async (f) => {
@@ -660,7 +675,7 @@ it("R9 does not rerun a one-on-one goal step after a restart: its goal run ended
   await expect.poll(() => f.db().assignments.find((row: any) => row.id === step.id)?.status, { timeout: 30_000 }).toBe("failed");
   expect(f.db().assignments.find((row: any) => row.id === step.id)).toMatchObject({ restarts: 1, result: GOAL_RUN_ENDED });
   await f.settle(1_500);
-  expect(f.turns(f.clive.id).map((record: any) => record.planKey)).toEqual([]);
+  expect(f.turns(f.clive.id).map((record: any) => record.planKey)).toEqual(["C-STEP"]);
   expect(await f.chips(clive.threadId, RERUN_CHIP)).toHaveLength(0);
   await expect.poll(() => nothingLive(f), { timeout: 15_000 }).toEqual([]);
 }), hostTimeout(90_000));

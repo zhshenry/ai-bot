@@ -716,5 +716,14 @@
     "rootSync": true,
     "fullWindowsRerun": false,
     "installed": false
+  },
+  "piRoomRootsBatch": {
+    "report": "pi-room-roots-batch.json",
+    "passed": 161,
+    "failed": 0,
+    "skipped": 0,
+    "rootSync": true,
+    "fullWindowsRerun": false,
+    "installed": false
   }
 }
