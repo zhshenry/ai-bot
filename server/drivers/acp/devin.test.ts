@@ -29,11 +29,11 @@ describe("Devin sign-in", () => {
     const data = join(home, ".local", "share", "devin", "credentials.toml");
     const config = join(home, ".config", "devin", "credentials.toml");
     expect(devinCredentialsFiles({ HOME: home }, "linux")).toEqual([data, config]);
-    expect(devinCredentialsFiles({ HOME: home }, "win32")).toEqual([data, config]);
+    expect(devinCredentialsFiles({ HOME: home }, "win32")).toEqual([join(home, "AppData", "Roaming", "devin", "credentials.toml")]);
     expect(devinCredentialsFiles({ HOME: home, XDG_DATA_HOME: join(scratch, "data") }, "linux"))
       .toEqual([join(scratch, "data", "devin", "credentials.toml"), config]);
     expect(devinCredentialsFiles({ HOME: home, XDG_CONFIG_HOME: join(scratch, "cfg") }, "win32"))
-      .toEqual([data, join(scratch, "cfg", "devin", "credentials.toml")]);
+      .toEqual([join(home, "AppData", "Roaming", "devin", "credentials.toml")]);
     expect(devinCredentialsFiles({ HOME: home, XDG_DATA_HOME: "  ", XDG_CONFIG_HOME: "" }, "linux")).toEqual([data, config]);
     expect(devinCredentialsFiles({ USERPROFILE: home, APPDATA: join(scratch, "roaming") }, "win32"))
       .toEqual([join(scratch, "roaming", "devin", "credentials.toml")]);
@@ -174,10 +174,13 @@ describe("Devin ACP driver", () => {
   const configCalls = () => JSON.parse(readFileSync(join(scratch, "launch.json.config.json"), "utf8")) as Array<{ method: string; params: any }>;
   const modeCalls = () => configCalls().filter((call) => call.params.configId === "mode").map((call) => call.params.value);
 
-  it("is a built-in engine in fresh and existing fleets", () => {
-    expect(BUILT_IN_DRIVERS.some((driver) => driver.driverKind === "devinAgent")).toBe(true);
-    expect(instanceConfigs({}).devin?.driver).toBe("devinAgent");
-    expect(instanceConfigs({ instances: { claude: { driver: "claudeAgent" } } }).devin?.driver).toBe("devinAgent");
+  it("does not add a retired primary engine to fresh or existing fleets", () => {
+    expect(BUILT_IN_DRIVERS.some((driver) => driver.driverKind === "devinAgent")).toBe(false);
+    expect(instanceConfigs({}).devin).toBeUndefined();
+    expect(instanceConfigs({ instances: { claude: { driver: "claudeAgent" } } }).devin).toBeUndefined();
+    const kept = instanceConfigs({ instances: { legacy: { driver: "devinAgent" } } });
+    expect(kept.legacy?.driver).toBe("devinAgent");
+    expect(kept["pi-agent"]?.driver).toBe("pi-agent");
     expect(DevinAgentDriver.metadata.displayName).toBe("Devin");
     expect(DevinAgentDriver.models).toEqual({ default: "agent-default", options: [{ id: "agent-default", label: "Devin default" }] });
   });

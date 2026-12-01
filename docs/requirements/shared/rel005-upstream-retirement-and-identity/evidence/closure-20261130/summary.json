@@ -1032,5 +1032,20 @@
     "rootSync": true,
     "fullWindowsRerun": false,
     "installed": false
+  },
+  "platformToolsBatch": {
+    "report": "platform-tools-batch.json",
+    "files": 16,
+    "passed": 225,
+    "failed": 0,
+    "skipped": 8,
+    "noNewSkips": true,
+    "typecheck": "passed",
+    "lint": "passed",
+    "i18n": "passed",
+    "aggregation": "One complete invocation of all sixteen files.",
+    "rootSync": true,
+    "fullWindowsRerun": false,
+    "installed": false
   }
 }

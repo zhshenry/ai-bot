@@ -92,6 +92,7 @@ const TEAM_ACTION_KEYS: Record<string, string> = {
   create_bot: "activity.tool.team.createBot",
   create_room: "activity.tool.team.createRoom",
   create_trigger: "activity.tool.team.createTrigger",
+  trigger_info: "activity.tool.team.triggerInfo",
   decide: "activity.tool.team.decide",
   delegate_bot: "activity.tool.team.delegateBot",
   extract: "activity.tool.team.extract",

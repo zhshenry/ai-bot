@@ -82,3 +82,5 @@ proposal.md 是具体需求的唯一入口，README.md 用于总表和分类导�
 | REL007 | 国内应用目录与 IM 消息渠道接入 | [proposal.md](shared/rel007-domestic-app-catalog-and-im-channels/proposal.md) | 🔵 设计中：方案、技术规则与分期已写，源码、隔离验证、部署与发布均未开始；六项待确认见正文 | [技术规则](shared/rel007-domestic-app-catalog-and-im-channels/spec.md)、[分期与依赖](shared/rel007-domestic-app-catalog-and-im-channels/plan.md) |
 
 进度：7 项需求；设计中 1 项，开发中 1 项，待验收 3 项，已完成 2 项。具体完成范围和后续验证以各需求正文为准。
+
+REL005 [平台与工具契约回归](shared/rel005-upstream-retirement-and-identity/platform-tools-batch.md)：225 项通过，完整 Windows 与安装门禁继续，WeLink 后补。

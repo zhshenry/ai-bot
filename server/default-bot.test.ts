@@ -237,7 +237,7 @@ describe("MausBot, every person's helper", () => {
     const other = store.createBot({ name: "Writer" });
     expect(() => store.deleteBot(maus.id)).toThrow(`${DEFAULT_BOT_NAME} can't be deleted or archived`);
     expect(store.bot(maus.id)).toBeTruthy();
-    expect(defaultBotPatchRefusal(maus, { hidden: true })).toContain(`Show ${DEFAULT_BOT_NAME} in the sidebar`);
+    expect(defaultBotPatchRefusal(maus, { hidden: true })).toContain("choose Hide in its sidebar menu");
     expect(defaultBotPatchRefusal(other, { sidebarHidden: true })).toMatch(/Only the default bot/);
     expect(defaultBotPatchRefusal(maus, { sidebarHidden: "yes" })).toBe("sidebarHidden must be true or false");
     expect(defaultBotPatchRefusal(maus, { sidebarHidden: true })).toBeNull();

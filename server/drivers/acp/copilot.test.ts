@@ -212,7 +212,7 @@ describe("GitHub Copilot ACP driver", () => {
     // A quoted value, a trailing separator or (on Windows) another case still names the same folder.
     const quoted = session("quoted", JSON.stringify(join(scratch, "aibot-acp-models-y")));
     await forgetCopilotDiscoverySession({ sessionId: "quoted", cwd: join(scratch, "aibot-acp-models-y"), env });
-    const spelled = session("spelled", `${process.platform === "win32" ? join(scratch, "AI Bot-ACP-MODELS-Z") : join(scratch, "aibot-acp-models-z")}${sep}`);
+    const spelled = session("spelled", `${process.platform === "win32" ? join(scratch, "AIBOT-ACP-MODELS-Z") : join(scratch, "aibot-acp-models-z")}${sep}`);
     await forgetCopilotDiscoverySession({ sessionId: "spelled", cwd: join(scratch, "aibot-acp-models-z"), env });
     expect([existsSync(quoted), existsSync(spelled)]).toEqual([false, false]);
     const person = session("person", join(scratch, "project"), "copilot-cli");

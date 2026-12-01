@@ -262,7 +262,7 @@ describe("removing accounts while a ChatGPT account's sign-out waits", () => {
       const gate = gates.get(second);
       if (gate) { await gate.entered; gate.release(); }
       expect((await two).status).toBe(200);
-      expect(Object.keys(cfg.instances!).sort()).toEqual(["keep", ...["chatgpt-2", "antigravity-1"].filter((id) => id !== second)].sort());
+      expect(Object.keys(cfg.instances!).sort()).toEqual(["keep", "pi-agent", ...["chatgpt-2", "antigravity-1"].filter((id) => id !== second)].sort());
       expect(persisted.at(-1) && Object.keys(persisted.at(-1)!)).not.toContain("chatgpt-1");
     } finally {
       for (const gate of gates.values()) gate.release();
@@ -281,6 +281,6 @@ describe("removing accounts while a ChatGPT account's sign-out waits", () => {
     await gates.get("chatgpt-1")!.entered;
     gates.get("chatgpt-1")!.release();
     expect((await next).status).toBe(200);
-    expect(Object.keys(cfg.instances!).sort()).toEqual(["chatgpt-2", "keep"]);
+    expect(Object.keys(cfg.instances!).sort()).toEqual(["chatgpt-2", "keep", "pi-agent"]);
   }, 30_000);
 });

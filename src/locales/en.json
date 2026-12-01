@@ -9439,6 +9439,7 @@
   "activity.tool.team.createBot": "Create bot",
   "activity.tool.team.createRoom": "Create room",
   "activity.tool.team.createTrigger": "Create trigger",
+  "activity.tool.team.triggerInfo": "Trigger info",
   "activity.tool.team.delegateBot": "Delegate bot",
   "activity.tool.team.fillLogin": "Fill login",
   "activity.tool.team.findTool": "Find tool",

@@ -9258,6 +9258,7 @@
   "activity.tool.team.createBot": "创建机器人",
   "activity.tool.team.createRoom": "创建房间",
   "activity.tool.team.createTrigger": "创建触发器",
+  "activity.tool.team.triggerInfo": "查看触发器",
   "activity.tool.team.delegateBot": "委派机器人",
   "activity.tool.team.fillLogin": "填写登录信息",
   "activity.tool.team.findTool": "查找工具",

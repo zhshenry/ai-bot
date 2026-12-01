@@ -55,10 +55,13 @@ describe("OMP ACP driver", () => {
     return { instance, recorder };
   }
 
-  it("is a built-in custom engine in fresh and existing fleets", () => {
-    expect(BUILT_IN_DRIVERS.some((driver) => driver.driverKind === "ompAgent")).toBe(true);
-    expect(instanceConfigs({}).omp?.driver).toBe("ompAgent");
-    expect(instanceConfigs({ instances: { claude: { driver: "claudeAgent" } } }).omp?.driver).toBe("ompAgent");
+  it("does not add a retired primary engine to fresh or existing fleets", () => {
+    expect(BUILT_IN_DRIVERS.some((driver) => driver.driverKind === "ompAgent")).toBe(false);
+    expect(instanceConfigs({}).omp).toBeUndefined();
+    expect(instanceConfigs({ instances: { claude: { driver: "claudeAgent" } } }).omp).toBeUndefined();
+    const kept = instanceConfigs({ instances: { legacy: { driver: "ompAgent" } } });
+    expect(kept.legacy?.driver).toBe("ompAgent");
+    expect(kept["pi-agent"]?.driver).toBe("pi-agent");
     expect(OmpAgentDriver.metadata).toMatchObject({ displayName: "OMP", access: "custom" });
   });
 

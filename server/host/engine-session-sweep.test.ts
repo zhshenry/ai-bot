@@ -184,9 +184,10 @@ describe("sweepEngineSessions", () => {
     const files = seed();
     const deep = join(claude, "projects", "-home-work", ENDED, "tool-results", "r.txt");
     writeFileSync(deep, "rewritten");
+    utimesSync(deep, new Date(NOW), new Date(NOW));
     utimesSync(join(claude, "projects", "-home-work", ENDED, "tool-results"), new Date(NOW - 10 * DAY), new Date(NOW - 10 * DAY));
     utimesSync(join(claude, "projects", "-home-work", ENDED), new Date(NOW - 10 * DAY), new Date(NOW - 10 * DAY));
-    const result = await sweepEngineSessions(await deps("on", { now: () => Date.now() + 60_000 }));
+    const result = await sweepEngineSessions(await deps("on", { now: () => NOW + 60_000 }));
     expect(result.sessions).toBe(0);
     for (const file of files.ended) expect(existsSync(file)).toBe(true);
   });

@@ -58,14 +58,15 @@ describe("Command Code ACP driver", () => {
     writeFileSync(join(home, ".commandcode", file), contents);
   };
 
-  it("is a built-in engine in fresh and existing fleets, beside a person's own custom Command Code instance", () => {
-    expect(BUILT_IN_DRIVERS.some((driver) => driver.driverKind === "commandCodeAgent")).toBe(true);
-    expect(instanceConfigs({}).commandCode?.driver).toBe("commandCodeAgent");
+  it("keeps an explicit custom configuration without auto-registering the retired primary engine", () => {
+    expect(BUILT_IN_DRIVERS.some((driver) => driver.driverKind === "commandCodeAgent")).toBe(false);
+    expect(instanceConfigs({}).commandCode).toBeUndefined();
     const existing = instanceConfigs({ instances: {
       claude: { driver: "claudeAgent" },
       cmd: { driver: "customAcp", config: { cli: "cmd acp" } },
     } });
-    expect(existing.commandCode?.driver).toBe("commandCodeAgent");
+    expect(existing.commandCode).toBeUndefined();
+    expect(existing["pi-agent"]?.driver).toBe("pi-agent");
     expect(existing.cmd?.driver).toBe("customAcp");
     expect(CommandCodeAgentDriver.metadata.access).toBe("subscription");
     expect(CommandCodeAgentDriver.models).toEqual({ default: "agent-default", options: [{ id: "agent-default", label: "Command Code default" }] });
