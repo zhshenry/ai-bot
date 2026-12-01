@@ -1,4 +1,5 @@
 // Windows listens through its built-in recognizer, driven by resources/speech-helper-windows.ps1 over stdin/stdout.
+import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

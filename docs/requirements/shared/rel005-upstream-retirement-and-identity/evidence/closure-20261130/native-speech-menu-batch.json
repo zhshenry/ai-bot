@@ -1,0 +1,53 @@
+{
+  "baseline": "df62003a7a932ebc7ea7bcef2ec80cc2ebd6de18",
+  "local": {
+    "vitest": {
+      "files": 2,
+      "passed": 37,
+      "failed": 0,
+      "skipped": 0
+    },
+    "native": {
+      "files": 1,
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    "electronSyntax": {
+      "modules": 407,
+      "status": "passed"
+    },
+    "lint": "passed"
+  },
+  "receipts": {
+    "native-menu-speech-short-before.json": "c3f3dca26e9e6ca01098256d597e731436dce5fd757ff21eea0b7a062c48e479",
+    "windows-speech-import-final.json": "0873623a5575c8a6de8a8294af5ced432c232f989b5c0e403b3e34cd3fdceece",
+    "native-menu-exit-before.json": "57cb80d9545a21ff852a1f73090e0ce31bafd346b0b5c334471232dcbf20551f",
+    "native-menu-speech-final.json": "49be40bfb37c3e24b0e18a2921622d7b86cd5404099407d59bc82898a0517f69",
+    "native-speech-transcript-final.log": "0140aea23ebbece9692093d9e69fac0dd8caebc72672323f7f732294910e0d00",
+    "native-speech-menu-electron-check.log": "4e056163d5bcbc303a9e5dff3bf62629f0e65ec771b42d94b3a3a5ad12954a87",
+    "native-speech-menu-lint-final.log": "61478c4065553712148e2804babc69c40a18edc4f422a8dee169cf9b8f6d938e"
+  },
+  "sourceFingerprints": {
+    "electron/menu.mjs": "091f10e977b697d8c286305a194dc59c69361a830b7d1ce4dbb50871ab0b7187",
+    "electron/menu.test.mjs": "b705fee578d01be467e28e0bf492c2ada6286b49c1c0040de3974990faa928ed",
+    "electron/speech.mjs": "df1649b0168f2ebc20cc942b3a39cf8dd72a22a93aa55518b1370362f4754ff3",
+    "electron/speech.test.mjs": "e7330936d79c398688e5badae65d112aab3c1e7db14ef618fdfaba2f231da756"
+  },
+  "boundaries": {
+    "rootSync": true,
+    "fullWindowsRerunAfterThisBatch": false,
+    "installationExecuted": false,
+    "welinkDeferredByUser": true,
+    "realMicrophoneTested": false,
+    "noNewSkips": true,
+    "noAppleTransportRestored": true,
+    "merged": false,
+    "released": false
+  },
+  "rootSync": {
+    "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\native-speech-menu-root-sync.json",
+    "sha256": "779622e6024b917ae721401aec6c8d88a6d3bd5567e3c4040b44a85868d79999",
+    "indexPreserved": true
+  }
+}

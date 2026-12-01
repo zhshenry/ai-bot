@@ -513,3 +513,6 @@
 
 
 [消息安全与当前设置入口](guarded-settings-contract-batch.md)：保留实际 Pi 的守护消息安全验证，修复设置 IPC、服务器入口及旧界面断言；完整 Windows 与安装继续。
+
+
+[Windows 本机语音与菜单](native-speech-menu-batch.md)：识别助手启动与退出标签修复，迁移并执行旧会话安全覆盖；完整 Windows 与安装继续。

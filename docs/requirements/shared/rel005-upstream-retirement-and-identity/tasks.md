@@ -60,3 +60,5 @@
 - [x] 修复 Pi 请求失败上报与语音失败／打断链路，保留实际 SDK、安全和附件覆盖；12 文件 216 通过、1 项既有跳过，类型与 Lint 通过。完整 Windows 与安装继续，见[专项记录](pi-voice-failure-batch.md)。
 
 - [x] 将消息安全检查迁至真实 Pi，保留幂等、权限、容量、协作与精确停止验证；修复原生快捷键设置入口，统一服务器设置跳转和 Bot 地图。328 项 Vitest 与 23 项原生检查通过，类型与 Lint 通过。完整 Windows 与安装继续，见[专项记录](guarded-settings-contract-batch.md)。
+
+- [x] 修复 Windows 识别助手遗漏导入及登录启动菜单退出标签；旧语音会话覆盖迁到 Windows 管道，37 项 Vitest 和 11 项转写原生检查通过，无跳过，Electron 语法及 Lint 通过。完整 Windows 与安装继续，见[专项记录](native-speech-menu-batch.md)。
