@@ -9,7 +9,6 @@ import { setLocale } from "@/lib/i18n";
 
 vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => true }));
 vi.mock("./DesktopCapabilities", () => ({ useDesktopCapabilities: () => ({}) }));
-const mode = vi.hoisted(() => ({ advanced: true }));
 
 const bot: Bot = { id: "reviewer", threadId: "selected", name: "Reviewer", title: "", description: "", color: "green",
   notifications: true, unread: true, messages: [], modelSelection: { instanceId: "fake", model: "test" },
@@ -27,14 +26,13 @@ const draw = () => flushSync(() => root.render(createElement(BotEditorStore, {
   value: { state, dispatch, flushBotPatches: async () => null, refreshInstances: async () => {}, refreshModels: async () => {} },
   children: createElement(BotContextMenu, { menu, onClose, onArchive: vi.fn(), onDelete: vi.fn(), onMoveToSection: vi.fn(), onNewFolder: vi.fn(), onNewTaskFolder: vi.fn() }),
 })));
-const button = (label = "Mark all conversations as read") => [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find((node) => node.textContent === label)!;
+const button = (label = "Mark as read") => [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find((node) => node.textContent === label)!;
 const response = (threadId: string) => {
   const current = state.bots[0]!;
   return new Response(JSON.stringify({ bot: { ...current, tasks: current.tasks!.map((task) => task.threadId === threadId ? { ...task, unread: false } : task) } }), { headers: { "content-type": "application/json" } });
 };
 
 beforeEach(() => {
-  mode.advanced = true;
   setLocale("en"); document.documentElement.dataset.reducedMotion = "true";
   container = document.createElement("div"); document.body.append(container); root = createRoot(container);
   state = { ...initialState, bots: [structuredClone(bot)], selectedId: "another-bot" };
@@ -43,14 +41,15 @@ beforeEach(() => {
 afterEach(() => { flushSync(() => root.unmount()); container.remove(); vi.unstubAllGlobals(); delete window.ogb; setLocale("en"); });
 
 describe("bot menu bulk reads", () => {
-  it("remains available with the full thread tree hidden, including Portuguese copy", () => {
+  it("remains available with the full thread tree hidden, including Chinese copy", () => {
     setLocale("zh"); draw();
-    expect(button("将所有对话标记为已读").disabled).toBe(false);
+    expect(button("标记为已读").disabled).toBe(false);
   });
 
-  it("disables the action when there is no unread conversation", () => {
+  it("hides the action when there is no unread conversation", () => {
+    state.bots[0]!.unread = false;
     state.bots[0]!.tasks!.forEach((task) => { task.unread = false; }); draw();
-    expect(button().disabled).toBe(true);
+    expect(button()).toBeUndefined();
   });
 
   it("guards repeat clicks, shows progress and closes only after the last read is confirmed", async () => {
@@ -104,7 +103,6 @@ describe("bot menu bulk reads", () => {
   });
 
   it("offers Simple mode Mark as read only while anything is unread", async () => {
-    mode.advanced = false;
     const fetch = vi.fn(async (_url: unknown, init?: RequestInit) => response(JSON.parse(String(init?.body)).threadId));
     vi.stubGlobal("fetch", fetch); draw();
     expect(button("Mark as unread")).toBeUndefined();
@@ -117,7 +115,6 @@ describe("bot menu bulk reads", () => {
   });
 
   it("offers no read-state action when the only unread threads are archived or routine runs", () => {
-    mode.advanced = false;
     state.bots[0]!.unread = false;
     state.bots[0]!.tasks = [
       { threadId: "selected", title: "Selected", createdAt: 1, unread: false },
@@ -160,7 +157,6 @@ describe("Simple mode's bot menu", () => {
   const more = () => document.querySelector<HTMLElement>("[data-bot-menu-more]")!;
   const flyout = () => document.querySelector('[role="menu"][aria-label="More"]');
   const point = (target: Element, y: number) => target.dispatchEvent(new MouseEvent("pointerover", { bubbles: true, clientX: 60, clientY: y }));
-  beforeEach(() => { mode.advanced = false; });
 
   it("keeps Pin, Move, Mark as read, More, Archive and Delete without the removed actions", () => {
     draw();

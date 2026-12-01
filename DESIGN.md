@@ -17,6 +17,7 @@ The sidebar entry and gallery title read “BOT模板” in Chinese and “Bot t
 The template gallery uses the 16 adapted packages in `server/team-templates.json`, with 28 roles. Catalog, preview, import and Chief suggestions read the same bundled definitions without downloading an upstream catalog. Existing bots are not rewritten.
 Vault keeps local saved logins, secrets and credential recovery. 1Password and Bitwarden integrations are retired; legacy sealed fields remain private and inert.
 The main interface always uses the compact sidebar, chat header and pill composer.
+Ordinary Bot rows offer no extra-chat or folder creation; existing work-record disclosures and group-chat controls retain their own behavior.
 Bot profiles retain Details, Library and Computer tabs. Computer shows a compact environment summary and an Open action; screen previews and environment controls live in the computer column. Browser sign-ins use the existing BrowserLogins editor behind a closed disclosure in its Browser tab, preserving its permission and busy states.
 The Chief of Staff role is labelled “总BOT” throughout the Chinese interface, including creation, permissions, badges, onboarding and error copy.
 Model text units retain “Token” / “Tokens” in the Chinese interface, including usage, context and execution records.

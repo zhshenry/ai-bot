@@ -7,7 +7,6 @@ import { formatTime, initialState, type Bot } from "@/state/store";
 vi.mock("./DesktopCapabilities", () => ({
   useDesktopCapabilities: () => ({}),
 }));
-// Advanced mode's rows: Simple mode keeps one conversation per bot, so its rows have no thread controls.
 
 import { ConfirmDialogCard } from "./ConfirmDialog";
 import { BotDeleteMenuItem } from "./BotMenuDelete";
@@ -40,7 +39,7 @@ afterEach(() => {
 });
 
 describe("BotListItem", () => {
-  it("makes a bot waiting for you louder than a preview", () => {
+  it("distinguishes waiting, teammate and working status while keeping the row quiet", () => {
     const opening = (markup: string, testId: string) => {
       const tag = markup.match(new RegExp(`<span[^>]*data-testid="${testId}"[^>]*>`))?.[0];
       expect(tag, testId).toBeTruthy();
@@ -48,17 +47,14 @@ describe("BotListItem", () => {
     };
     const waiting = renderRow(bot({ activity: "waiting-on-you" }));
     const badge = opening(waiting, "waiting-dot");
-    expect(badge).toContain('role="status"');
-    expect(badge).toContain('aria-label="Waiting for you…"');
+    expect(badge).not.toContain('role="status"');
     expect(badge).toContain('title="Waiting for you…"');
-    expect(badge).toContain("size-4");
+    expect(badge).toContain("size-2");
     expect(badge).toContain("bg-warning");
-    expect(badge).toContain("border-2");
-    expect(badge).toContain("border-panel");
     expect(badge).not.toContain("size-2.5");
     expect(badge).not.toContain("size-3");
-    expect(waiting).toContain('aria-hidden="true">!</span>');
-    expect(waiting).toContain('class="flex min-w-0 items-center gap-1.5 truncate text-[13px] leading-[18px] font-semibold text-warning"');
+    expect(waiting).not.toContain('aria-hidden="true">!</span>');
+    expect(waiting).toContain('class="flex min-w-0 items-center gap-1.5 truncate text-[13px] leading-[18px] text-warning"');
     expect(waiting).toContain('class="min-w-0 overflow-hidden whitespace-nowrap">Waiting for you…</span>');
 
     const icons = opening(renderRow(bot({ activity: "waiting-on-you" }), "icons"), "waiting-dot");
@@ -69,14 +65,15 @@ describe("BotListItem", () => {
 
     const teammate = renderRow(bot({ waitingForTeammates: true }));
     const teammateDot = opening(teammate, "teammate-wait-dot");
-    expect(teammateDot).toContain("size-2.5");
+    expect(teammateDot).toContain("size-2");
     expect(teammateDot).not.toContain("size-4");
     expect(teammate).toContain('class="min-w-0 overflow-hidden whitespace-nowrap">Waiting on a teammate…</span>');
     expect(teammate).toContain("truncate text-[13px] leading-[18px] text-ink-secondary");
     expect(teammate).not.toContain("font-semibold text-warning");
 
     const working = renderRow(bot({ busy: true }));
-    expect(opening(working, "working-dot")).toContain("size-2.5");
+    expect(opening(working, "working-dot")).toContain("size-2");
+    expect(working).toContain('<span class="sr-only">Working</span>');
     expect(working).not.toContain("waiting-dot");
     expect(working).not.toContain("font-semibold text-warning");
 
@@ -89,10 +86,10 @@ describe("BotListItem", () => {
     expect(preview).not.toContain("waiting-dot");
   });
 
-  it("offers direct New thread and New folder icons and a keyboard-accessible bot menu", () => {
+  it("offers a keyboard-accessible bot menu without ordinary chat or folder creation", () => {
     const markup = renderRow(bot());
-    expect(markup).toContain('aria-label="New thread"');
-    expect(markup).toContain('aria-label="New folder under Atlas"');
+    expect(markup).not.toContain('aria-label="New thread"');
+    expect(markup).not.toContain('aria-label="New folder under Atlas"');
     expect(markup).toContain('aria-label="Actions for Atlas"');
     expect(markup).toContain('aria-haspopup="menu"');
   });
@@ -104,16 +101,17 @@ describe("BotListItem", () => {
     expect(renderRow(bot())).not.toContain("Expand Atlas threads");
     expect(renderRow(bot())).not.toContain('data-sidebar-thread-row=');
     expect(renderRow(bot(twoThreads()))).toContain("Expand Atlas threads");
-    expect(renderRow(bot({ projects: [{ id: "p1", name: "Research" }] }))).toContain("Expand Atlas threads");
+    expect(renderRow(bot({ projects: [{ id: "p1", name: "Research" }] }))).not.toContain("Expand Atlas threads");
   });
 
-  it("keeps the native thread toggle beside, not inside, the selectable bot row", () => {
+  it("keeps the native work-record toggle keyboard discoverable", () => {
     const markup = renderRow(bot(twoThreads()));
     expect(markup).toContain('role="button" tabindex="0"');
-    expect(markup).toContain('</div><button type="button" aria-label="Expand Atlas threads" aria-expanded="false"');
     const toggle = markup.match(/<button[^>]*aria-label="Expand Atlas threads"[^>]*>/)?.[0];
-    expect(toggle).toContain("focus-visible:ring-1");
-    expect(toggle).not.toContain("hover:bg-");
+    expect(toggle).toContain('data-bot-threads-fold="atlas"');
+    expect(toggle).toContain('aria-expanded="false"');
+    expect(toggle).toContain("group-focus-within:opacity-100");
+    expect(toggle).toContain("hover:bg-raised");
   });
 
   it("previews the last reply, not the digest receipt that follows it", () => {
@@ -232,12 +230,13 @@ describe("BotListItem", () => {
     expect(markup).not.toContain('aria-label="Archive Atlas"');
   });
 
-  it("marks the Chief of Staff with one crown after the name, not a line of its own", () => {
+  it("marks the Chief on the avatar and retains its role in the tooltip", () => {
     const markup = renderRow(bot({ chiefOfStaff: true, title: "Developer" }));
     expect(markup).toContain('data-testid="chief-crown"');
     expect(markup).toContain('aria-label="Chief of Staff"');
-    expect(markup.indexOf('data-testid="chief-crown"')).toBeGreaterThan(markup.indexOf(">Atlas<"));
-    expect(markup.indexOf('data-testid="bot-role"')).toBeGreaterThan(markup.indexOf('data-testid="chief-crown"'));
+    expect(markup.match(/data-testid="chief-crown"/g)).toHaveLength(1);
+    expect(markup.indexOf('data-testid="chief-crown"')).toBeLessThan(markup.indexOf(">Atlas<"));
+    expect(markup).not.toContain('data-testid="bot-role"');
     expect(markup).not.toContain("Chief of Staff</span>");
     expect(markup).toContain('title="Atlas · Developer · Chief of Staff"');
 
@@ -247,32 +246,26 @@ describe("BotListItem", () => {
   it("keeps the title in an icons-only row's name and tooltip", () => {
     const icons = renderRow(bot({ chiefOfStaff: true, title: "  Developer " }), "icons");
     expect(icons).toContain('aria-label="Atlas · Developer · Chief of Staff"');
-    expect(icons).toContain('title="Atlas · Developer"');
+    expect(icons).toContain('title="Atlas · Developer · Chief of Staff"');
     const untitled = renderRow(bot(), "icons");
     expect(untitled).toContain('aria-label="Atlas"');
     expect(untitled).toContain('title="Atlas"');
   });
 
-  const titleLine = /<div class="truncate text-\[11px\][^"]*">([^<]*)<\/div>/;
-  const roleOf = (markup: string) => /<span data-testid="bot-role"[^>]*><span title="([^"]*)" class="([^"]*)"><span class="sr-only">, <\/span>([^<]*)<\/span>/.exec(markup);
-
-  it("shows the bot's role beside its name as one muted, truncated line, read out after the name", () => {
+  it("keeps the role in the tooltip and leaves room for the name and reply preview", () => {
     const markup = renderRow(bot({ title: "  Developer ", messages: [{ id: "b1", role: "bot", kind: "text", text: "All set.", at: 1 }] as Bot["messages"] }));
-    const role = roleOf(markup);
-    expect(role?.[1]).toBe("Developer");
-    expect(role?.[3]).toBe("Developer");
-    expect(role?.[2].split(" ")).toEqual(expect.arrayContaining(["truncate", "text-[13px]", "font-normal", "text-ink-secondary"]));
-    expect(markup.indexOf('data-testid="bot-role"')).toBeGreaterThan(markup.indexOf(">Atlas<"));
-    expect(markup.indexOf('data-testid="bot-role"')).toBeLessThan(markup.indexOf(">All set.<"));
-    expect(titleLine.test(markup)).toBe(false);
+    expect(markup).not.toContain('data-testid="bot-role"');
+    expect(markup).toContain(">All set.<");
     expect(markup).toContain('title="Atlas · Developer"');
-    expect(markup).toContain('title="Double-click to rename"');
+    expect(markup).toContain('role="button" aria-label="Rename Atlas"');
   });
 
-  it("gives way to the name: the role takes only the room left and steps aside below a word's width", () => {
-    const wrapper = /<span data-testid="bot-role" class="([^"]*)"/.exec(renderRow(bot({ title: "Developer" })))?.[1].split(" ");
-    expect(wrapper).toEqual(expect.arrayContaining(["@container", "min-w-0", "grow"]));
-    expect(roleOf(renderRow(bot({ title: "Developer" })))?.[2]).toContain("@max-[3rem]:sr-only");
+  it("retains a long role without adding a second visible name line", () => {
+    const title = "Developer ".repeat(25).trim();
+    const markup = renderRow(bot({ title }));
+    expect(markup).toContain(`title="Atlas · ${title}"`);
+    expect(markup).not.toContain('data-testid="bot-role"');
+    expect(markup).toContain(">Atlas<");
   });
 
   it("draws no role for a bot without one", () => {
@@ -284,11 +277,12 @@ describe("BotListItem", () => {
   });
 
   it("gives the Chief of Staff the same row as every other bot", () => {
-    const portrait = (markup: string) => /width="(\d+)px" height="\d+px"/.exec(markup)?.[1];
+    const portrait = (markup: string) => /--ono-size:(\d+)px/.exec(markup)?.[1];
     const rowClass = (markup: string) => /data-sidebar-bot-row="atlas" class="([^"]*)"/.exec(markup)?.[1];
     const chief = renderRow(bot({ chiefOfStaff: true, title: "Chief of staff" }));
     const plain = renderRow(bot({ title: "Developer" }));
-    expect(portrait(chief)).toBe(portrait(plain));
+    expect(portrait(chief)).toBe("42");
+    expect(portrait(plain)).toBe("42");
     expect(rowClass(chief)).toBe(rowClass(plain));
   });
 
@@ -356,9 +350,10 @@ describe("BotListItem", () => {
     const failed = renderRow(bot({ messages: failedTurn }));
     const dot = opening(failed, "failed-dot");
     expect(dot).toContain("bg-danger");
-    expect(dot).toContain('role="status"');
-    expect(dot).toContain('aria-label="Ran into a problem"');
-    expect(dot).toContain("size-2.5");
+    expect(dot).toContain('aria-hidden="true"');
+    expect(dot).toContain('title="Ran into a problem"');
+    expect(dot).toContain("size-2");
+    expect(failed).toContain('<span class="sr-only">Ran into a problem</span>');
     expect(failed).not.toContain('data-testid="waiting-dot"');
     expect(failed).not.toContain("bg-warning");
     const icons = renderRow(bot({ messages: failedTurn }), "icons");
@@ -429,7 +424,7 @@ describe("archive / delete confirmation", () => {
     expect(copy.body).toMatch(/permanently/i);
     expect(copy.body).toMatch(/any desktop it owns/i);
     expect(copy.body).toMatch(/files and browser sign-ins/i);
-    expect(copy.body).toMatch(/shared department desktops stay/i);
+    expect(copy.body).toMatch(/shared group desktops stay/i);
     expect(copy.tone).toBe("danger");
   });
 

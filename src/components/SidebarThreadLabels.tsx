@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type Dispatch, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import { ChevronRight, Clock3, Loader2, Pin, Plus, X } from "lucide-react";
+import { ChevronRight, Clock3, Loader2, Pin, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { nextRename } from "@/lib/rename";
@@ -30,13 +30,9 @@ type FillBot = FoldBot & Pick<Bot, "threadId" | "switchingTo">;
 
 export const threadLabelsId = (botId: string) => `thread-labels-${botId}`;
 
-/** Simple mode's chevron on a bot row: unfolds the bot's threads under it. A bot with one thread gets New thread here. */
-export function ThreadFoldChevron({ bot, dispatch }: { bot: FoldBot; dispatch: Dispatch<Action> }) {
+export function ThreadFoldChevron({ bot }: { bot: FoldBot }) {
   const unfolded = useThreadsUnfolded(bot.id);
-  if (!canUnfold(bot)) {
-    return <button type="button" data-bot-new-thread={bot.id} aria-label={t("task.newShort")} title={t("task.newShort")}
-      onClick={() => dispatch({ type: "newTask", botId: bot.id })} className={SLOT}><Plus size={14} /></button>;
-  }
+  if (!canUnfold(bot)) return null;
   const label = t(unfolded ? "task.collapseNamed" : "task.expandNamed", { name: bot.name });
   return (
     <button type="button" data-bot-threads-fold={bot.id} aria-expanded={unfolded} aria-controls={unfolded ? threadLabelsId(bot.id) : undefined}

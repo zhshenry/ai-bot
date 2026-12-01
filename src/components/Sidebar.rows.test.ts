@@ -1,27 +1,17 @@
 // @vitest-environment happy-dom
-// Counted through a leaf each row draws, which is not memoized here, so it renders exactly when its row does.
 import { createElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { AppState, Bot, InstanceInfo, Message, Task } from "@/state/store";
 
-const renders = vi.hoisted(() => ({ bots: [] as string[], threads: [] as string[] }));
+const renders = vi.hoisted(() => ({ bots: [] as string[] }));
 vi.mock("./RenameTitle", () => ({
   RenameTitle: ({ value }: { value: string }) => {
     renders.bots.push(value);
     return createElement("span", null, value);
   },
 }));
-vi.mock("./ConfirmDialog", async (importOriginal) => ({
-  ...await importOriginal<typeof import("./ConfirmDialog")>(),
-  // Every thread row keeps its closed delete confirmation mounted, and its body names the thread.
-  ConfirmDialog: ({ body }: { body?: unknown }) => {
-    if (typeof body === "string") renders.threads.push(body);
-    return null;
-  },
-}));
-// Threads are an Advanced-mode surface (Simple keeps one conversation per bot), so these render as Advanced.
 
 vi.mock("./DesktopCapabilities", async (importOriginal) => ({
   ...await importOriginal<typeof import("./DesktopCapabilities")>(),
@@ -71,20 +61,13 @@ async function draw() {
   flushSync(() => root.render(createElement(BotEditorStore, { value, children: createElement(Sidebar, { open: true, onClose: () => {} }) })));
   await settle();
 }
-const threadTitles = ["Report draft", "Budget check", "Old notes"];
 function counted() {
   const bots: Record<string, number> = {};
   for (const name of renders.bots) bots[name] = (bots[name] ?? 0) + 1;
-  const threads: Record<string, number> = {};
-  for (const body of renders.threads) {
-    const title = threadTitles.find((candidate) => body.includes(`“${candidate}”`));
-    if (title) threads[title] = (threads[title] ?? 0) + 1;
-  }
-  return { bots, threads };
+  return bots;
 }
 async function rowRendersAfter(change: () => void | Promise<void>) {
   renders.bots = [];
-  renders.threads = [];
   await change();
   await settle();
   return counted();
@@ -116,54 +99,54 @@ afterAll(() => {
 });
 
 describe("sidebar rows", () => {
-  it("draws every bot row and the open thread list", () => {
+  it("draws every bot and its current record labels without the old folder tree", () => {
     for (const id of ["atlas", "scout", "pepper"]) expect(document.querySelector(`[data-sidebar-bot-row="${id}"]`)).not.toBeNull();
-    for (const id of ["atlas-now", "atlas-earlier", "atlas-old"]) expect(document.querySelector(`[data-sidebar-thread-row="${id}"]`)).not.toBeNull();
-    expect(document.body.textContent).toContain(t("task.updated.hours", { count: 1 }));
+    for (const id of ["atlas-now", "atlas-earlier"]) expect(document.querySelector(`[data-thread-label="${id}"]`)).not.toBeNull();
+    expect(document.querySelector('[data-thread-label="atlas-old"]')).toBeNull();
+    expect(document.querySelector('[data-sidebar-thread-row]')).toBeNull();
   });
 
   it("renders no row for a store event no row shows", async () => {
     expect(await rowRendersAfter(update((current) => reducer(current, { type: "toggleSettings", open: true }))))
-      .toEqual({ bots: {}, threads: {} });
+      .toEqual({});
   });
 
   it("renders only the row of the bot that changed", async () => {
     expect(await rowRendersAfter(update((current) => reducer(current, { type: "botPatched", bot: { ...bot("scout"), busy: true } }))))
-      .toEqual({ bots: { Scout: 1 }, threads: {} });
+      .toEqual({ Scout: 1 });
   });
 
-  it("renders only that bot's row and its thread for a new message", async () => {
+  it("renders only the affected bot and updates its preview for a new message", async () => {
     const message = { ...reply("a3", "a2", "One more thing."), at: NOW };
     const changed = await rowRendersAfter(update((current) => reducer(current, { type: "messageAdded", threadId: "atlas-now", message })));
-    expect(changed).toEqual({ bots: { Atlas: 1 }, threads: { "Report draft": 1 } });
-    expect(document.querySelector('[data-sidebar-thread-row="atlas-now"]')?.parentElement?.textContent).toContain(t("task.updated.justNow"));
+    expect(changed).toEqual({ Atlas: 1 });
+    expect(document.querySelector('[data-sidebar-bot-row="atlas"]')?.textContent).toContain("One more thing.");
   });
 
-  it("renders only the renamed thread's row among the threads", async () => {
-    threadTitles[1] = "Budget review";
+  it("updates the record label while rendering only its owning bot", async () => {
     expect(await rowRendersAfter(update((current) => reducer(current, { type: "renameTask", botId: "atlas", threadId: "atlas-earlier", title: "Budget review" }))))
-      .toEqual({ bots: { Atlas: 1 }, threads: { "Budget review": 1 } });
+      .toEqual({ Atlas: 1 });
+    expect(document.querySelector('[data-thread-label="atlas-earlier"]')?.textContent).toContain("Budget review");
   });
 
-  it("re-renders only the thread rows with a relative stamp on the clock's tick", async () => {
+  it("does not re-render bot rows for a clock tick", async () => {
     const changed = await rowRendersAfter(() => { vi.advanceTimersByTime(30_000); });
-    expect(changed).toEqual({ bots: {}, threads: { "Report draft": 1, "Budget review": 1 } });
+    expect(changed).toEqual({});
   });
 
   it("moves the selection with exactly the two rows it changes", async () => {
     const changed = await rowRendersAfter(update((current) => reducer(current, { type: "select", id: "scout" })));
-    expect(changed.bots).toEqual({ Atlas: 1, Scout: 1 });
+    expect(changed).toEqual({ Atlas: 1, Scout: 1 });
     expect(document.querySelector('[data-sidebar-bot-row="scout"]')?.getAttribute("aria-current")).toBe("page");
-    expect(document.querySelector('[data-sidebar-thread-row="atlas-now"]')?.getAttribute("aria-current")).toBeNull();
+    expect(document.querySelector('[data-sidebar-bot-row="atlas"]')?.getAttribute("aria-current")).toBeNull();
   });
 
   it("re-renders every row when the app language changes", async () => {
     try {
       setLocale("zh");
       const changed = await rowRendersAfter(draw);
-      expect(changed.bots).toEqual({ Atlas: 1, Scout: 1, Pepper: 1 });
-      expect(Object.keys(changed.threads)).toHaveLength(3);
-      expect(document.querySelector('[data-sidebar-thread-row="atlas-earlier"]')?.parentElement?.textContent).toContain("vor 2 Std.");
+      expect(changed).toEqual({ Atlas: 1, Scout: 1, Pepper: 1 });
+      expect(document.querySelector('[data-bot-threads-fold="atlas"]')?.getAttribute("aria-label")).toBe(t("task.collapseNamed", { name: "Atlas" }));
     } finally {
       setLocale("en");
       await draw();

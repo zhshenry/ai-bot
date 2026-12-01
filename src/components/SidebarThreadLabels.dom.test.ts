@@ -5,7 +5,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bot, Task } from "@/state/store";
 import { setThreadsUnfolded } from "@/lib/thread-fold-preferences";
-import { SidebarThreadLabels } from "./SidebarThreadLabels";
+import { SidebarThreadLabels, ThreadFoldChevron } from "./SidebarThreadLabels";
 
 const now = Date.now();
 const task = (threadId: string, title: string, hoursAgo: number, extra: Partial<Task> = {}): Task =>
@@ -35,6 +35,24 @@ afterEach(() => {
 });
 
 describe("a bot's threads unfolded under its row in Simple mode", () => {
+  it("does not offer ordinary chat creation when there is only the main record", () => {
+    const bot = research({ tasks: [task("pricing", "Main chat", 1)] });
+    flushSync(() => root.render(createElement(ThreadFoldChevron, { bot })));
+    expect(host.querySelector("button")).toBeNull();
+  });
+
+  it("retains the existing record disclosure without a creation action", () => {
+    const bot = research();
+    flushSync(() => root.render(createElement(ThreadFoldChevron, { bot })));
+    const toggle = host.querySelector<HTMLButtonElement>("[data-bot-threads-fold]")!;
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(toggle.getAttribute("aria-label")).toBe("Collapse Research threads");
+    flushSync(() => toggle.click());
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(toggle.getAttribute("aria-label")).toBe("Expand Research threads");
+    expect(host.querySelector('[aria-label="New thread"]')).toBeNull();
+  });
+
   it("marks the bot's main thread, and no other row, with a mark a long title cannot push out", () => {
     render(research({ mainThreadId: "home" }));
     expect(marked()).toEqual(["home"]);

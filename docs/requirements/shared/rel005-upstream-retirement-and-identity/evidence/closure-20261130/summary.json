@@ -177,7 +177,7 @@
     "broken": []
   },
   "outstanding": [
-    "Repair the latest complete Windows Vitest failures (693 in 307 files on 4181c04d37); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
+    "Repair the latest complete Windows Vitest failures (692 in 306 files on f36d083d5c); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
     "User-relayed GrokBot live readback confirms one enabled coordinator/routine and head 17d21dc; stale routine prompt and validated final-candidate delivery remain pending",
     "Company network and authenticated WeLink CLI",
     "New release version and scope approval; real cross-version update"
@@ -259,16 +259,16 @@
     ]
   },
   "normalWindows": {
-    "run": 46551108265,
-    "sha": "4181c04d37fbd16c2a2a319ab7dc82f9ad6f0f02",
+    "run": 46556932791,
+    "sha": "f36d083d5c02105869ec51601a944e6ad8536d76",
     "status": "failed",
-    "totalFiles": 2844,
-    "failedFiles": 307,
-    "passed": 38177,
-    "failed": 693,
+    "totalFiles": 2845,
+    "failedFiles": 306,
+    "passed": 38199,
+    "failed": 692,
     "skipped": 1041,
     "installedGate": "skipped because Windows Vitest failed",
-    "report": "windows-vitest-4181c04d37.json"
+    "report": "windows-vitest-f36d083d5c.json"
   },
   "targetedAfterNormalRun": {
     "scope": "Latest full result per file; not a single full-repository run",
@@ -457,6 +457,18 @@
       "skipped": 1041,
       "installedGate": "skipped because Windows Vitest failed",
       "report": "windows-vitest-7efca9a670.json"
+    },
+    {
+      "run": 46551108265,
+      "sha": "4181c04d37fbd16c2a2a319ab7dc82f9ad6f0f02",
+      "status": "failed",
+      "totalFiles": 2844,
+      "failedFiles": 307,
+      "passed": 38177,
+      "failed": 693,
+      "skipped": 1041,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-4181c04d37.json"
     }
   ],
   "modelPickerRepair": {
@@ -555,6 +567,17 @@
     "report": "pi-handoff-contract-batch.json",
     "files": 8,
     "passed": 197,
+    "failed": 0,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46556932791,
+    "windowsStatus": "failed"
+  },
+  "sidebarRecordContractBatch": {
+    "report": "sidebar-record-contract-batch.json",
+    "files": 9,
+    "passed": 152,
     "failed": 0,
     "rootSync": true,
     "fullWindowsRerun": false,
