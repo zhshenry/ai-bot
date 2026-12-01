@@ -16,6 +16,9 @@ const create = PiAgentDriver.create;
 PiAgentDriver.create = async input => {
   const instance = await create(input);
   if (prompts) instance.adapter.onEvent(event => {
+    if (event.type === "content.delta" && event.streamKind === "assistant_text") appendFileSync(prompts + ".deltas.jsonl", JSON.stringify({
+      ...event, instanceId: input.instanceId, driverKind: instance.driverKind,
+    }) + "\n");
     if (event.type === "item.completed" && event.itemType === "tool") appendFileSync(prompts + ".tools.jsonl", JSON.stringify({
       ...event, instanceId: input.instanceId, driverKind: instance.driverKind,
     }) + "\n");

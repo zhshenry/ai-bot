@@ -234,7 +234,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
       finally {
         approval.close();
         try { await tools?.close(); } catch { failure = "Tool processes could not be stopped; check their state before retrying."; }
-        if (failure && !abort.signal.aborted) emit({ ...base(), type: "runtime.notice", message: failure });
+        if (failure && !abort.signal.aborted) emit({ ...base(), type: "runtime.error", terminal: true, message: failure });
         active.delete(turn.threadId);
         emit({ ...base(), type: "turn.completed", ok: !failure && !abort.signal.aborted && !denials.length && !lastToolFailed,
           stopReason: abort.signal.aborted ? "interrupted" : failure ? "error" : denials.length ? "permission_denied" : lastToolFailed ? "tool_failed" : "completed", usage, cost: null, ...(denials.length ? { denials } : {}) });

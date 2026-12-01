@@ -11,8 +11,8 @@ afterAll(async () => { for (const folder of folders) await removeTempDir(folder)
 
 describe("host setup", () => {
   it("pins the AppArmor exemption to one root-owned executable", () => {
-    const profile = appArmorProfile("/opt/AI Bot/resources/chrome/chrome");
-    expect(profile).toContain("profile aibot-chrome /opt/AI Bot/resources/chrome/chrome flags=(unconfined)");
+    const profile = appArmorProfile("/opt/ai-bot/resources/chrome/chrome");
+    expect(profile).toContain("profile aibot-chrome /opt/ai-bot/resources/chrome/chrome flags=(unconfined)");
     expect(profile).toContain("userns,");
     for (const path of ["/opt/**/chrome", "/home/a/chrome", "relative/chrome", "/opt/a b/chrome"]) expect(() => appArmorProfile(path)).toThrow();
   });
@@ -24,8 +24,8 @@ describe("host setup", () => {
     expect(diagnosis?.message).toContain(SANDBOX_STEPS_URL);
     expect(diagnosis?.message).not.toMatch(/browser setup/);
     // The linked steps exist, and the viewer offers the same link and command.
-    expect(readFileSync(new URL("../../../docs/deploy-vps.md", import.meta.url), "utf8")).toMatch(/^### Ubuntu 24\.04 browser sandbox$/m);
-    expect(SANDBOX_STEPS_URL.endsWith("/docs/deploy-vps.md#ubuntu-2404-browser-sandbox")).toBe(true);
+    expect(readFileSync(new URL("../../../docs/self-hosting.md", import.meta.url), "utf8")).toMatch(/^### Ubuntu 24\.04 browser sandbox$/m);
+    expect(SANDBOX_STEPS_URL.endsWith("/docs/self-hosting.md#ubuntu-2404-browser-sandbox")).toBe(true);
     const viewer = readFileSync(new URL("../../../src/lib/browser-stream-client.ts", import.meta.url), "utf8");
     expect(viewer).toContain(`"${SANDBOX_STEPS_URL}"`);
     expect(viewer).toContain(`"${LIBRARIES_COMMAND}"`);

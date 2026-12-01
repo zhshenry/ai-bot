@@ -8,6 +8,7 @@ export type PiStep = {
   server?: string;
   arguments: Record<string, unknown>;
   expectError?: boolean;
+  unavailable?: true;
   capture?: Record<string, string>;
 };
 
@@ -19,6 +20,7 @@ export type PiPlan = {
   expectContextIncludes?: string[];
   writeFiles?: Record<string, string>;
   reply?: string;
+  progress?: string;
   error?: string;
   readyFile?: string;
   gateFile?: string;

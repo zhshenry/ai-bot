@@ -47,7 +47,7 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
       const frame = (delta: Record<string, unknown>, finish: string | null) => ({ id: "fixture-completion", object: "chat.completion.chunk", created: 1, model: body.model,
         choices: [{ index: 0, delta, finish_reason: finish }], ...(finish ? { usage: { prompt_tokens: 10, completion_tokens: 3, total_tokens: 13 } } : {}) });
       const complete = (delta: Record<string, unknown>, reason: string) => {
-        res.writeHead(200, { "content-type": "text/event-stream" });
+        if (!res.headersSent) res.writeHead(200, { "content-type": "text/event-stream" });
         res.end([frame({ role: "assistant", ...delta }, null), frame({}, reason)].map(frame => `data: ${JSON.stringify(frame)}\n\n`).join("") + "data: [DONE]\n\n");
       };
       const last = completionToolMessage(body.messages);
@@ -79,11 +79,13 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
         const tool = body.tools?.find(tool => action.server
           ? tool.function.name === `${action.server}_${requested}`
           : tool.function.name === requested || tool.function.name.endsWith("_" + requested));
-        if (!tool) throw new Error("Pi fixture tool unavailable: " + requested + "; offered " + body.tools?.map(tool => tool.function.name).join(","));
+        if (action.unavailable) {
+          if (!action.expectError || tool) throw new Error("Expected an unavailable Pi tool with an explicit failure outcome: " + requested);
+        } else if (!tool) throw new Error("Pi fixture tool unavailable: " + requested + "; offered " + body.tools?.map(tool => tool.function.name).join(","));
         const id = `fixture_${turn.bot.id}_${turn.index}_${turn.step}`;
         pending.set(id, turn);
         turn.issued = { ...action, arguments: withPiCaptured(action.arguments, turn.captured) };
-        delta = { tool_calls: [{ index: 0, id, type: "function", function: { name: tool.function.name, arguments: JSON.stringify(turn.issued.arguments) } }] };
+        delta = { tool_calls: [{ index: 0, id, type: "function", function: { name: tool?.function.name ?? requested, arguments: JSON.stringify(turn.issued.arguments) } }] };
         reason = "tool_calls";
       } else {
         for (const [name, content] of Object.entries(turn.plan.writeFiles ?? {})) {
@@ -91,10 +93,18 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
           const cwd = task?.cwd === undefined ? turn.bot.cwd : task.cwd;
           writeFileSync(join(cwd ?? join(options.dataDir, "workspaces", turn.bot.id), name), content);
         }
+        if (turn.plan.progress) {
+          res.writeHead(200, { "content-type": "text/event-stream" });
+          res.write(`data: ${JSON.stringify(frame({ role: "assistant", content: turn.plan.progress }, null))}\n\n`);
+        }
         if (turn.plan.readyFile) writeFileSync(turn.plan.readyFile, "ready");
         while (turn.plan.gateFile && !existsSync(turn.plan.gateFile) && !closed) await new Promise(done => setTimeout(done, 10));
         if (closed) return;
         if (turn.plan.error) {
+          if (res.headersSent) {
+            res.end(`data: ${JSON.stringify({ error: { message: turn.plan.error } })}\n\ndata: [DONE]\n\n`);
+            return;
+          }
           res.writeHead(400, { "content-type": "application/json" });
           res.end(JSON.stringify({ error: { message: turn.plan.error } }));
           return;

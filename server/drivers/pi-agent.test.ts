@@ -251,6 +251,20 @@ describe("in-process Pi Agent runtime", () => {
     answer = () => new Response(JSON.stringify({ error: { message: "fixture authentication failed" } }), { status: 401, headers: { "content-type": "application/json" } });
     const { completed, events } = await run(fixture(), { ephemeral: true });
     expect(completed).toMatchObject({ ok: false, stopReason: "error" });
-    expect(events.some((event) => event.type === "runtime.notice")).toBe(true);expect(fx.close).toHaveBeenCalledOnce();
+    expect(events).toContainEqual(expect.objectContaining({ type: "runtime.error", terminal: true, message: expect.stringContaining("fixture authentication failed") }));
+    expect(events.some((event) => event.type === "runtime.notice")).toBe(false);
+    expect(fx.close).toHaveBeenCalledOnce();
+  });
+
+  it("retains partial text and reports a terminal stream error before completing the turn", async () => {
+    const progress = (await stream({ content: "Half is done." }).text()).split("\n\n")[0]!;
+    answer = () => new Response(`${progress}\n\ndata: ${JSON.stringify({ error: { message: "fixture stream failed" } })}\n\ndata: [DONE]\n\n`, { headers: { "content-type": "text/event-stream" } });
+    const { completed, events } = await run(fixture(), { ephemeral: true });
+    expect(completed).toMatchObject({ ok: false, stopReason: "error" });
+    expect(events).toContainEqual(expect.objectContaining({ type: "content.delta", streamKind: "assistant_text", delta: "Half is done." }));
+    const errors = events.filter(event => event.type === "runtime.error");
+    expect(errors).toEqual([expect.objectContaining({ terminal: true, message: expect.stringContaining("fixture stream failed") })]);
+    expect(events.indexOf(errors[0]!)).toBeLessThan(events.findIndex(event => event.type === "turn.completed"));
+    expect(fx.close).toHaveBeenCalledOnce();
   });
 });

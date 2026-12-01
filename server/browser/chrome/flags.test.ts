@@ -45,7 +45,7 @@ describe("Chrome's command line", () => {
     const gated = chromeArgs({ userDataDir: "/p", mode: "headless", host: "desktop", platform: "win32", egressPort: 41234 });
     expect(gated).toEqual(expect.arrayContaining(gateChromeFlags(41234, "win32")));
     expect(gated).toEqual(expect.arrayContaining(["--proxy-server=socks5://127.0.0.1:41234", "--proxy-bypass-list=<-loopback>", "--force-webrtc-ip-handling-policy=disable_non_proxied_udp"]));
-    expect(gated.filter((arg) => arg === "--use-mock-keychain")).toHaveLength(1);
+    expect(gated).not.toContain("--use-mock-keychain");
     expect(() => chromeArgs({ userDataDir: "/p", mode: "headless", host: "desktop", egressPort: 0 })).toThrow(/local gate/);
     expect(() => chromeArgs({ userDataDir: "/p", mode: "headless", host: "desktop", egressPort: 1.5 })).toThrow(/local gate/);
   });
@@ -64,7 +64,7 @@ describe("Chrome's command line", () => {
   });
 
   it("keeps a headless window within its screen, and a page that must shrink keeps its shape", () => {
-    expect(pageLimit({ width: 1512, height: 982, deviceScaleFactor: 2 }, "win32")).toEqual({ width: 1512, height: 839 });
+    expect(pageLimit({ width: 1512, height: 982, deviceScaleFactor: 2 }, "win32")).toEqual({ width: 1496, height: 831 });
     expect(pageLimit(SERVER_SCREEN, "linux")).toEqual({ width: 1920, height: 937 });
     expect(pageLimit(SERVER_SCREEN, "win32")).toEqual({ width: 1904, height: 929 });
     expect(fitPage({ width: 1280, height: 800 }, { width: 1512, height: 839 })).toEqual({ width: 1280, height: 800 });

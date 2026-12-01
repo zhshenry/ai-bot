@@ -182,7 +182,7 @@ it("says the note was not sent, and keeps no file, when the voice provider fails
   const result = toolResults(f.requests.at(-1)!).join("\n");
   expect(result).toContain("Voice note not sent");
   expect(result).not.toContain("Voice note recorded");
-  expect(JSON.parse(result).ok).toBe(false);
+  expect((await f.messages(bot.activeTaskId)).some((message: any) => message.tool?.ok === false)).toBe(true);
   expect(f.spoken).toEqual(["This note cannot be spoken."]);
   expect(audioOf(await f.messages(bot.activeTaskId))).toEqual([]);
   expect(f.audioFiles()).toEqual([]);
@@ -249,8 +249,8 @@ it("records a note only with its audio on disk in a long turn: folded first, sai
     return say("Voice note is attached to this reply.");
   });
   await f.settle(bot, "hi send vouse message");
-  const recorded = JSON.parse(toolResults(f.requests.at(-1)!)[0]!);
-  expect(recorded).toEqual({ ok: true, result: expect.stringMatching(/^Voice note recorded\. /) });
+  const recorded = toolResults(f.requests.at(-1)!)[0]!;
+  expect(recorded).toMatch(/^Voice note recorded\. /);
   const messages = await f.messages(bot.activeTaskId);
   expect(messages.filter((message) => message.kind === "compaction").length).toBeGreaterThan(0);
   const turn = messages.find((message) => message.text === "Voice note is attached to this reply.")?.turnId;

@@ -33,7 +33,7 @@ const hooks = (dir: string) => new WebhookManager({ file: join(dir, "webhooks.js
 describe("remaining credentials", () => {
   it("protects provider fields and explicit CLI instance secrets while keeping routing names usable", () => {
     const credentials = workspaceCredentials(fixture());
-    const config = { tts: { key: "fixture-voice" }, opencodeGo: { providerKeys: { VENICE_API_KEY: "fixture-venice" } }, imageGen: { customUrl: "https://images.example.test", customApiKey: "fixture-image" },
+    const config = { tts: { baseUrl: "https://speech.example.test", customKey: "fixture-voice" }, opencodeGo: { providerKeys: { VENICE_API_KEY: "fixture-venice" } }, imageGen: { customUrl: "https://images.example.test", customApiKey: "fixture-image" },
       instances: { legacy: { driver: "openai-compat", config: { url: "https://legacy.example.test", apiKeyEnv: "LEGACY_API_KEY", key: "fixture-legacy" }, environment: { LEGACY_API_KEY: "fixture-env", API_BASE_URL: "https://legacy.example.test", PUBLIC: "value" } } } };
     const protectedConfig = credentials.protectConfig(config);
     expect(JSON.stringify(protectedConfig)).not.toContain("fixture-");
@@ -61,16 +61,16 @@ describe("remaining credentials", () => {
   });
 
   it("migrates desktop fallback values without dropping other config fields", () => {
-    const dir = fixture(); writeFileSync(join(dir, "config.json"), JSON.stringify({ tts: { voice: "fixture-voice-id", key: "" } }));
+    const dir = fixture(); writeFileSync(join(dir, "config.json"), JSON.stringify({ tts: { voice: "fixture-voice-id", baseUrl: "https://speech.example.test", customKey: "" } }));
     setWorkspaceVaultKey(dir, workspaceVaultKey(dir, true)!);
-    vi.stubEnv("AI_BOT_DESKTOP_PARENT", "1"); vi.stubEnv("AI_BOT_TTS_KEY", "fixture-desktop-key");
+    vi.stubEnv("AI_BOT_DESKTOP_PARENT", "1"); vi.stubEnv("AI_BOT_CUSTOM_TTS_KEY", "fixture-desktop-key");
     const credentials = workspaceCredentials(dir); credentials.migrateConfig(dir);
     const disk = JSON.parse(readFileSync(join(dir, "config.json"), "utf8"));
-    expect(disk.tts.voice).toBe("fixture-voice-id"); expect(disk.tts.key).toMatch(/^credential:/u);
-    expect(credentials.resolveProviders(disk).tts.key).toBe("fixture-desktop-key");
-    disk.tts.key = ""; writeFileSync(join(dir, "config.json"), JSON.stringify(disk));
-    credentials.forget("provider", "tts/key"); credentials.migrateConfig(dir);
-    expect(JSON.parse(readFileSync(join(dir, "config.json"), "utf8")).tts.key).toBe("");
+    expect(disk.tts.voice).toBe("fixture-voice-id"); expect(disk.tts.customKey).toMatch(/^credential:/u);
+    expect(credentials.resolveProviders(disk).tts.customKey).toBe("fixture-desktop-key");
+    disk.tts.customKey = ""; writeFileSync(join(dir, "config.json"), JSON.stringify(disk));
+    credentials.forget("provider", "tts/customKey"); credentials.migrateConfig(dir);
+    expect(JSON.parse(readFileSync(join(dir, "config.json"), "utf8")).tts.customKey).toBe("");
   });
 
   it("migrates CLI-owned plaintext sessions without changing intentionally exported script tokens", () => {

@@ -4,8 +4,7 @@ import { describe, expect, it } from "vitest";
 import { chromeLaunchArgs, chromeLaunchEnv } from "./chrome-pipe.ts";
 
 describe("the test Chrome launcher", () => {
-  it("keeps Chrome off the person's keychain on macOS and keyring on Linux", () => {
-    expect(chromeLaunchArgs("/profile", [], "win32")).toContain("--use-mock-keychain");
+  it("uses an isolated profile and only the supported host's credential flags", () => {
     expect(chromeLaunchArgs("/profile", [], "win32")).not.toContain("--password-store=basic");
     expect(chromeLaunchArgs("/profile", [], "linux")).toContain("--password-store=basic");
     expect(chromeLaunchArgs("/profile", [], "win32").filter((arg) => /keychain|password-store/.test(arg))).toEqual([]);
@@ -14,7 +13,7 @@ describe("the test Chrome launcher", () => {
 
   it("gives Chrome the account's real home, never the test runner's throwaway one", () => {
     expect(process.env.HOME).not.toBe(userInfo().homedir);
-    expect(chromeLaunchEnv({ HOME: "/tmp/fake-home", PATH: "/bin" }, "win32")).toEqual({ HOME: userInfo().homedir, PATH: "/bin" });
+    expect(chromeLaunchEnv({ HOME: "/tmp/fake-home", PATH: "/bin" }, "linux")).toEqual({ HOME: userInfo().homedir, PATH: "/bin" });
     expect(chromeLaunchEnv({ USERPROFILE: "C:\\fake" }, "win32").USERPROFILE).toBe(userInfo().homedir);
   });
 });
