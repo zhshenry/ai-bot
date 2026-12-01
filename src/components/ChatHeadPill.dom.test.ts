@@ -2,7 +2,7 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Action, Bot, Task } from "@/state/store";
+import type { Bot, Task } from "@/state/store";
 
 const dispatch = vi.hoisted(() => vi.fn());
 vi.mock("@/state/store-select", () => ({ useStoreDispatch: () => dispatch, useStoreSelector: (select: (state: unknown) => unknown) => select({ settingsOpen: false, pendingQueued: {}, bots: [], newChat: null }) }));
@@ -20,16 +20,14 @@ let root: Root | null = null;
 const onToggle = vi.fn();
 const render = (bot: Bot) => {
   root = createRoot(document.body.appendChild(document.createElement("div")));
-  act(() => root!.render(createElement(ChatHeadPill, { bot, avatar: {} as never, privacy: null, onToggle, switcher: true })));
+  act(() => root!.render(createElement(ChatHeadPill, { bot, avatar: {} as never, privacy: null, onToggle })));
 };
 const q = <T extends Element = HTMLElement>(selector: string) => document.querySelector<T & HTMLElement>(selector);
-const chips = () => [...document.querySelectorAll<HTMLElement>("[role=option]")];
-const sent = () => dispatch.mock.calls.map(([action]) => action as Action);
 
 beforeEach(() => { dispatch.mockClear(); onToggle.mockClear(); });
 afterEach(() => { act(() => root?.unmount()); root = null; document.body.innerHTML = ""; });
 
-describe("the pill's thread switcher", () => {
+describe("the continuous chat profile pill", () => {
   it("names the open thread beside the bot, and the bot's name still opens its panel", () => {
     render(pepper(THREADS, "launch"));
     expect(q("[data-chathead-conversation]")?.textContent).toBe("Launch plan");
@@ -38,41 +36,13 @@ describe("the pill's thread switcher", () => {
     expect(q("[role=listbox]")).toBeNull();
   });
 
-  it("opens on a click, never on hover, into the threads: pinned first, the open one selected", () => {
+  it("keeps historical chats from exposing a thread picker or new-chat action", () => {
     render(pepper(THREADS, "launch"));
-    act(() => { q("[data-chathead-threads]")!.dispatchEvent(new MouseEvent("mouseover", { bubbles: true })); });
+    expect(q("[data-chathead-pill]")).not.toBeNull();
+    expect(q("[data-chathead-threads]")).toBeNull();
+    expect(q("[data-thread-chip-new]")).toBeNull();
     expect(q("[role=listbox]")).toBeNull();
-    act(() => q("[data-chathead-threads]")!.click());
-    expect(chips().map((chip) => chip.textContent)).toEqual(["Launch plan", "Weekly sales", "Berlin trip"]);
-    expect(chips()[0].getAttribute("aria-selected")).toBe("true");
-    expect(chips()[1].querySelector('[aria-label="Working"]')).not.toBeNull();
-    expect(chips()[0].querySelector('[aria-label="Pinned"]')).not.toBeNull();
-  });
-
-  it("switches to a picked thread and folds back", () => {
-    render(pepper(THREADS, "launch"));
-    act(() => q("[data-chathead-threads]")!.click());
-    act(() => chips()[2].click());
-    expect(sent()).toEqual([{ type: "switchTask", botId: "pepper", threadId: "trip" }]);
-    expect(q("[role=listbox]")).toBeNull();
-  });
-
-  it("moves between threads with the arrow keys, and folds back on Escape", () => {
-    render(pepper(THREADS, "launch"));
-    act(() => q("[data-chathead-threads]")!.click());
-    act(() => chips()[0].focus());
-    act(() => { chips()[0].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })); });
-    expect(document.activeElement).toBe(chips()[1]);
-    act(() => { chips()[1].dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
-    expect(q("[role=listbox]")).toBeNull();
-    expect(sent()).toEqual([]);
-  });
-
-  it("starts a new thread from its plus", () => {
-    render(pepper(THREADS, "launch"));
-    act(() => q("[data-chathead-threads]")!.click());
-    act(() => q("[data-thread-chip-new]")!.click());
-    expect(sent()).toEqual([{ type: "newTask", botId: "pepper" }]);
+    expect(dispatch).not.toHaveBeenCalled();
   });
 
   it("stays the plain pill for a bot with one thread", () => {

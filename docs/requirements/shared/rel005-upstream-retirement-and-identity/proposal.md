@@ -537,3 +537,6 @@
 
 
 [Pi 团队协作、会话恢复与续跑](pi-comms-batch.md)：保留通信和权限验证，修复 Pi 游标、预算交接及无文字结果；完整 Windows 与安装继续。
+
+
+[持续聊天入口与电脑侧栏焦点](continuous-ui-contract-batch.md)：清理停用切换器、验证当前导航与焦点交接；完整 Windows 与安装继续。

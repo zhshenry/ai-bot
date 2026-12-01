@@ -1,12 +1,11 @@
 // @vitest-environment happy-dom
-// Exercises the production entry point: an unmounted picker export is no proof that a person can reach this workflow.
 import { createElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bot } from "@/state/store";
 
-const access = vi.hoisted(() => ({ admin: true, advanced: true }));
+const access = vi.hoisted(() => ({ admin: true }));
 vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => access.admin }));
 
 vi.mock("./DesktopCapabilities", async (original) => ({
@@ -36,7 +35,6 @@ const menuItem = (label: string) => [...document.querySelectorAll<HTMLButtonElem
 
 beforeEach(() => {
   access.admin = true;
-  access.advanced = true;
   dispatch.mockReset();
   vi.stubGlobal("fetch", () => new Promise(() => {}));
   setLocale("en");
@@ -50,41 +48,15 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("working folder through the rendered sidebar", () => {
-  it("opens the dialog from the bot action menu and submits a new thread with its chosen path", () => {
+describe("continuous chat through the rendered sidebar", () => {
+  it("keeps the bot menu usable without offering new chats or a new-chat folder picker", () => {
     render();
     openMenu();
-    expect(menuItem("New thread")).toBeDefined();
-    flushSync(() => menuItem("New thread in a working folder…")!.click());
-    const dialog = document.querySelector<HTMLElement>('[role="dialog"][aria-label="New thread in a working folder…"]')!;
-    expect(dialog).not.toBeNull();
-    const input = dialog.querySelector<HTMLInputElement>("input")!;
-    expect(input.value).toBe("/projects/default");
+    expect(document.querySelector('[data-bot-menu][role="menu"]')).not.toBeNull();
+    expect(document.querySelectorAll('[data-bot-menu] [role="menuitem"]').length).toBeGreaterThan(0);
+    expect(menuItem("New thread")).toBeUndefined();
+    expect(menuItem("New thread in a working folder…")).toBeUndefined();
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
     expect(dispatch).not.toHaveBeenCalled();
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "/projects/next");
-    flushSync(() => input.dispatchEvent(new Event("input", { bubbles: true })));
-    flushSync(() => dialog.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
-    expect(dispatch).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ type: "newTask", botId: bot.id, cwd: "/projects/next" }));
-    flushSync(() => dispatch.mock.calls[0]![0].onCreated());
-    expect(document.querySelector('[role="dialog"]')).toBeNull();
-    expect(document.activeElement).toBe(document.querySelector('[data-sidebar-bot-row="pepper"]'));
-  });
-
-  it("retains one-click normal creation and hides explicit folders from chat-only sessions", () => {
-    access.admin = false;
-    render();
-    openMenu();
-    expect(menuItem("New thread in a working folder…")).toBeUndefined();
-    flushSync(() => menuItem("New thread")!.click());
-    expect(dispatch).toHaveBeenCalledExactlyOnceWith({ type: "newTask", botId: bot.id });
-    expect(document.querySelector('[role="dialog"]')).toBeNull();
-  });
-
-  it("keeps new-thread folder creation out of Simple mode", () => {
-    access.advanced = false;
-    render();
-    openMenu();
-    expect(menuItem("New thread")).toBeDefined();
-    expect(menuItem("New thread in a working folder…")).toBeUndefined();
   });
 });

@@ -7,8 +7,6 @@ import { setLocale } from "@/lib/i18n";
 import type { SidebarDensity } from "@/lib/sidebar-preferences";
 import { BotEditorStore, initialState, type AppState, type useStore } from "@/state/store";
 
-const mode = vi.hoisted(() => ({ advanced: false }));
-
 import { SidebarFooterNav } from "./SidebarFooterNav";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -29,12 +27,12 @@ const row = () => host.querySelector<HTMLButtonElement>('[data-sidebar-nav="file
 
 beforeEach(() => {
   setLocale("en");
-  mode.advanced = false; dispatch.mockReset(); off.mockReset();
+  dispatch.mockReset(); off.mockReset();
   host = document.createElement("div"); document.body.append(host); root = createRoot(host);
 });
 afterEach(() => { act(() => root.unmount()); host.remove(); delete window.ogb; });
 
-it("leaves Files out of Simple mode's footer and rail, since the account menu holds it", async () => {
+it("keeps the row footer and rail compact when cloud files are ready", async () => {
   bridge("idle");
   await render("comfortable");
   expect(row()).toBeNull();
@@ -42,7 +40,7 @@ it("leaves Files out of Simple mode's footer and rail, since the account menu ho
   expect(row()).toBeNull();
 });
 
-it("shows Files in Simple mode's icon column once My Cloud is Ready, and opens it", async () => {
+it("opens Files from the icon column once My Cloud is Ready", async () => {
   bridge("idle");
   await render("icons");
   expect(row()!.getAttribute("aria-label")).toBe("Files");
@@ -51,32 +49,29 @@ it("shows Files in Simple mode's icon column once My Cloud is Ready, and opens i
 });
 
 it("hides Files without a Ready My Cloud, and shows it when main says My Cloud is Ready", async () => {
-  mode.advanced = true;
   bridge("unavailable");
-  await render();
+  await render("icons");
   expect(row()).toBeNull();
   await act(async () => emit(files("syncing")));
   expect(row()).toBeTruthy();
   await act(async () => emit(files("unavailable")));
   expect(row()).toBeNull();
   delete window.ogb;
-  await render();
+  await render("icons");
   expect(row()).toBeNull();
 });
 
 it("keeps Files while signed out or offline, so the page can say what to do", async () => {
-  mode.advanced = true;
   bridge("signed-out");
-  await render();
+  await render("icons");
   expect(row()).toBeTruthy();
   await act(async () => emit(files("offline")));
   expect(row()).toBeTruthy();
 });
 
-it("in Advanced mode, Files is a row under Tools after Team map, highlighted while open", async () => {
-  mode.advanced = true;
+it("highlights Files after Team map in the icon column while its page is open", async () => {
   bridge("idle");
-  await render("comfortable", { activeView: "files" });
+  await render("icons", { activeView: "files" });
   const html = host.innerHTML;
   expect(html.indexOf('data-sidebar-nav="team-map"')).toBeLessThan(html.indexOf('data-sidebar-nav="files"'));
   expect(row()!.getAttribute("aria-current")).toBe("page");

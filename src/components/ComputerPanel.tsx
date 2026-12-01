@@ -256,7 +256,7 @@ export function ComputerPanel({
   const androidConnected = androidStatus.devices.length > 0;
   const panelTabs = computerPanelTabs({ androidConnected });
   const panelView = resolveComputerPanelView(storedPanelView, { androidConnected });
-  const panelRef = useComputerPanelEntry(profileBot.id, panelView, true, !hidden);
+  const panelRef = useComputerPanelEntry(profileBot.id, panelView, false, !hidden);
   const closePanel = () => {
     releaseComputerPanelFocus(panelRef.current, profileBot.id);
     dispatch({ type: "toggleComputer", open: false });

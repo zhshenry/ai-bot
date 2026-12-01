@@ -1,5 +1,13 @@
 # Independent threads and sidebar
 
+These are historical notes for the retired manual-chat and Simple/Advanced interfaces. Do not use the recipes below to restore those controls. Current Bots keep one continuous main chat; routines and teammate assignments retain their own execution threads. Current runtime checks are documented in [Pi runtime verification](ai-bot-pi-runtime.md).
+
+The current sidebar and chat-header regression checks are:
+
+```sh
+pnpm exec vitest run src/components/Sidebar.continuous-chat.test.ts src/components/ChatHeadPill.dom.test.ts
+```
+
 Launch the real renderer and server with only an offline provider and a
 disposable data directory:
 
@@ -158,9 +166,9 @@ The folder action is visible only to the local owner or an admin session,
 matching who may edit a bot's working folder. Sidebar folders still organize
 threads and do not determine their filesystem location.
 
-```sh
-pnpm exec vitest run server/task-cwd-api.test.ts src/components/NewTaskFolderDialog.test.ts src/components/Sidebar.working-folder.test.ts src/state/task-folder-navigation.test.ts
-```
+Retired command; its sidebar entry test has been replaced by the current continuous-chat check above:
+
+~~`pnpm exec vitest run server/task-cwd-api.test.ts src/components/NewTaskFolderDialog.test.ts src/components/Sidebar.working-folder.test.ts src/state/task-folder-navigation.test.ts`~~
 
 The API check launches the standard disposable fake-Claude fixture and proves
 the selected folder reaches both its first and continued turns. It also

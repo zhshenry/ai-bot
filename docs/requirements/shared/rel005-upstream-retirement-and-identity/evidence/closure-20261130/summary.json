@@ -832,5 +832,15 @@
     "rootSync": true,
     "fullWindowsRerun": false,
     "installed": false
+  },
+  "continuousUiContractBatch": {
+    "report": "continuous-ui-contract-batch.json",
+    "passed": 93,
+    "failed": 0,
+    "skipped": 0,
+    "retiredManualChatCasesRemoved": 7,
+    "rootSync": true,
+    "fullWindowsRerun": false,
+    "installed": false
   }
 }
