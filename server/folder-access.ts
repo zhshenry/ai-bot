@@ -23,7 +23,7 @@ export function absoluteFolderPath(value: unknown): string {
   return path.resolve(value);
 }
 function realFilePath(value: string): string {
-  try { return realpathSync(value); }
+  try { return realpathSync.native(value); }
   catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     const parent = path.dirname(value);
@@ -60,7 +60,7 @@ export class FolderAccessStore {
   async folder(value: unknown) {
     const requested = absoluteFolderPath(value);
     await this.privateFiles.assert(requested);
-    const folder = realpathSync(requested), stat = statSync(folder, { bigint: true });
+    const folder = realpathSync.native(requested), stat = statSync(folder, { bigint: true });
     await this.privateFiles.assert(folder);
     if (!stat.isDirectory()) throw denied("Choose a folder rather than a file.", 400);
     return { path: folder, dev: String(stat.dev), ino: String(stat.ino) };
@@ -86,14 +86,14 @@ export class FolderAccessStore {
     const roots = [path.join(this.dataDir, "workspaces", botId), path.join(this.dataDir, "task-workspaces", botId)];
     for (const root of roots) {
       if (!existsSync(root) || lstatSync(root).isSymbolicLink()) continue;
-      const actual = realpathSync(root), expected = path.join(realpathSync(this.dataDir), path.relative(this.dataDir, root));
+      const actual = realpathSync.native(root), expected = path.join(realpathSync.native(this.dataDir), path.relative(this.dataDir, root));
       if (folderPathKey(actual) === folderPathKey(expected) && folderContains(actual, target)) return;
     }
     for (const grant of this.read().filter(grant => grant.botId === botId && (!write || grant.access === "write"))) {
       if (!folderContains(grant.path, target)) continue;
       try {
         const stat = statSync(grant.path, { bigint: true });
-        if (folderPathKey(realpathSync(grant.path)) === folderPathKey(grant.path) && String(stat.dev) === grant.dev && String(stat.ino) === grant.ino) return;
+        if (folderPathKey(realpathSync.native(grant.path)) === folderPathKey(grant.path) && String(stat.dev) === grant.dev && String(stat.ino) === grant.ino) return;
       } catch {}
     }
     throw denied(FOLDER_ACCESS_REQUIRED);

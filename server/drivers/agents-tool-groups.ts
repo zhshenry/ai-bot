@@ -16,7 +16,7 @@ export const TOOL_GROUP_MEMBERS: Readonly<Record<ToolGroup, { tools: ReadonlySet
 };
 
 /** Groups with a bot switch of their own, kept where it was: Memory (`memoryEnabled`), Research (`xResearch`), and
- * Connected apps (`composio`) and the built-in browser (`browser`), which are whole servers. */
+ * the built-in browser (`browser`), which is a whole server. */
 export const OWN_SWITCH_TOOLS: Readonly<Record<"memory" | "research", ReadonlySet<string>>> = {
   memory: new Set(["memory_update", "memory_log"]),
   research: new Set(),
@@ -26,7 +26,7 @@ export const OWN_SWITCH_TOOLS: Readonly<Record<"memory" | "research", ReadonlySe
 export const CORE_TOOLS: ReadonlySet<string> = new Set([
   "tool_result_read", "list_shared_computers", "shared_computer", "ask_for_computer", "list_room_targets", "coordinate_bots",
   "assignment_status", "list_bots", "usage_limits", "list_rooms", "select_computer", "reset_cloud_computer", "list_threads",
-  "close_thread", "rename_thread", "start_thread", "burst", "list_models", "vm_exec", "attach_file", "show_widget", "create_options_card",
+  "rename_thread", "list_models", "vm_exec", "attach_file", "show_widget", "create_options_card",
   "post_to_room", "post_to_thread", "create_bot", "list_team_setup", "list_team_library", "propose_team_setup",
   "propose_bot_deletion", "manage_room", "request_credential", "request_folder_access", "request_sign_in", "fill_login", "send_voice_note", "decide",
   "extract", "what_changed", "message_person", "retry_thread", "session_search", "trigger_info", "trigger", "delete_trigger",

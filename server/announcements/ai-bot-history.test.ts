@@ -14,7 +14,7 @@ const dataDir = () => { const dir = mkdtempSync(join(tmpdir(), "ai-bot-history-"
 const NOW = Date.parse("2026-12-02T00:00:00Z");
 
 it("has no inherited releases, announcement cards or remote source", () => {
-  expect(BUNDLED_RELEASES.releases).toEqual([]);
+  expect(BUNDLED_RELEASES.releases).toContainEqual(expect.objectContaining({ version: "0.1.0" }));
   expect(BUNDLED_ANNOUNCEMENTS.cards).toEqual([]);
   expect(ANNOUNCEMENTS_URL).toBeNull();
   expect(RELEASES_URL).toBeNull();
@@ -38,7 +38,7 @@ it("ignores a newer upstream cache and never fetches, including forced refresh a
     await notes.ready();
     await Promise.all([cards.refresh({ force: true }), notes.refresh({ force: true })]);
     expect(cards.current()).toEqual(BUNDLED_ANNOUNCEMENTS);
-    expect(notes.releases()).toEqual([]);
+    expect(notes.releases()).toEqual(BUNDLED_RELEASES.releases);
   }
   expect(fetchMock).not.toHaveBeenCalled();
   for (const { path, text } of cached) expect(readFileSync(path, "utf8")).toBe(text);
@@ -56,13 +56,13 @@ it("keeps the publishing format usable for AI Bot's own bundled cards and releas
   expect(options.fetch).not.toHaveBeenCalled();
 });
 
-it("serves an empty AI Bot history without a network request", async () => {
+it("serves AI Bot's bundled history without a network request", async () => {
   vi.stubEnv("AI_BOT_DISABLE_ANNOUNCEMENTS", "0");
   const fetchMock = vi.fn();
   vi.stubGlobal("fetch", fetchMock);
   const { announcementRoutes } = await import("../routes/announcements.ts");
   const json = vi.fn();
   await announcementRoutes({ path: "/api/announcements", method: "GET", res: {}, json } as never);
-  expect(json).toHaveBeenCalledWith({}, 200, { cards: [], updatedAt: BUNDLED_ANNOUNCEMENTS.updatedAt, releases: [] });
+  expect(json).toHaveBeenCalledWith({}, 200, { cards: [], updatedAt: BUNDLED_ANNOUNCEMENTS.updatedAt, releases: BUNDLED_RELEASES.releases });
   expect(fetchMock).not.toHaveBeenCalled();
 });

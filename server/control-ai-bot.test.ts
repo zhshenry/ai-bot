@@ -75,10 +75,10 @@ describe("control-ai-bot command mapping", () => {
       }
       expect(installedChrome(dir, "linux")).toBe(join(browsers, "chrome-153.0.8010.36", "chrome"));
       expect(installedChrome(dir, "win32")).toBeNull();
-      const app = join(browsers, "chrome-153.0.8010.36", "Google Chrome for Testing.app", "Contents", "MacOS");
+      const app = join(browsers, "chrome-153.0.8010.36", "chrome-win64");
       mkdirSync(app, { recursive: true });
-      writeFileSync(join(app, "Google Chrome for Testing"), "");
-      expect(installedChrome(dir, "win32")).toBe(join(app, "Google Chrome for Testing"));
+      writeFileSync(join(app, "chrome.exe"), "");
+      expect(installedChrome(dir, "win32")).toBe(join(app, "chrome.exe"));
     } finally {
       // synchronous removal is fine here: nothing spawned inside the directory
       void removeTempDir(dir);
@@ -269,15 +269,34 @@ describe("control-ai-bot isolated verification loop", () => {
     }
   }, 30_000);
 
-  it("scripts the fake engine's tool calls from the launcher's environment", async () => {
-    const session = await launchVerificationServer({
-      ...process.env,
-      FAKE_CLAUDE_TOOL_CALLS: '[{"name":"Bash","input":{"command":"pnpm control:ai-bot doctor","password":"fixture-secret"},"output":{"text":"fixture healthy","api_key":"fixture-output-secret"},"ok":true},{"name":"Bash","input":{"command":"false"},"output":"fixture command failed","ok":false}]',
-    });
+  it("records real Pi tool success and failure with secrets redacted from the API and database", async () => {
+    const session = await launchVerificationServer(process.env, undefined, undefined, undefined, undefined, { scripted: true });
     const env = { AI_BOT_URL: session.info.url };
     try {
+      const program = join(session.info.dataDir, "probe.mjs");
+      writeFileSync(program, `import { createInterface } from 'node:readline';
+const reply = (id, result) => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id, result }) + '\\n');
+createInterface({ input: process.stdin }).on('line', line => {
+  const frame = JSON.parse(line);
+  if (frame.method === 'initialize') reply(frame.id, { protocolVersion: '2024-11-05', capabilities: { tools: {} } });
+  if (frame.method === 'tools/list') reply(frame.id, { tools: ['healthy', 'fail'].map(name => ({ name, description: name,
+    inputSchema: { type: 'object', properties: { command: { type: 'string' }, password: { type: 'string' } }, required: ['command'], additionalProperties: false } })) });
+  if (frame.method === 'tools/call') reply(frame.id, { content: [{ type: 'text', text: frame.params.name === 'fail'
+    ? 'fixture command failed' : JSON.stringify({ text: 'fixture healthy', api_key: 'fixture-output-secret' }) }], isError: frame.params.name === 'fail' });
+});`);
+      for (const [method, path, body, status] of [
+        ["POST", "/api/mcp/servers", { name: "probe", command: process.execPath, args: [program] }, 201],
+        ["PATCH", "/api/mcp/servers/probe", { enabled: true }, 200],
+      ] as const) {
+        const response = await fetch(session.info.url + path, { method, headers: { origin: session.info.url, "content-type": "application/json" }, body: JSON.stringify(body) });
+        expect(response.status, await response.text()).toBe(status);
+      }
       const created = await runControlAiBot(["new-bot", "--name", "Tool Script Probe"], { env }) as any;
       const botId = created.bot.id as string;
+      writeFileSync(join(session.info.dataDir, "room-plan.json"), JSON.stringify({ [botId]: { steps: [
+        { server: "probe", tool: "fail", arguments: { command: "false" }, expectError: true },
+        { server: "probe", tool: "healthy", arguments: { command: "pnpm control:ai-bot doctor", password: "fixture-secret" } },
+      ], reply: "Fixture tools completed." } }));
       await runControlAiBot(["send", "--bot", botId, "--text", "run both commands"], { env });
       const settled = await runControlAiBot(["wait", "--bot", botId, "--timeout", "20"], { env }) as any;
       expect(settled.status).toBe("settled");
@@ -285,7 +304,7 @@ describe("control-ai-bot isolated verification loop", () => {
       const tools = transcript.messages
         .filter((message: { kind?: string }) => message.kind === "activity")
         .map((message: { tool?: { name?: string; ok?: boolean } }) => ({ name: message.tool?.name, ok: message.tool?.ok }));
-      expect(tools).toEqual([{ name: "Bash", ok: true }, { name: "Bash", ok: false }]);
+      expect(tools).toEqual([{ name: "probe_fail", ok: false }, { name: "probe_healthy", ok: true }]);
       for (const message of transcript.messages.filter((message: { tool?: unknown }) => message.tool)) {
         expect(message.tool).not.toHaveProperty("input");
         expect(message.tool).not.toHaveProperty("output");
@@ -294,9 +313,9 @@ describe("control-ai-bot isolated verification loop", () => {
       expect(response.ok).toBe(true);
       const rendererTranscript = await response.json() as { messages: Array<{ kind: string; tool?: { input?: string; output?: string } }> };
       const recorded = rendererTranscript.messages.filter((message) => message.kind === "activity");
-      expect(recorded[0].tool?.input).toContain("pnpm control:ai-bot doctor");
-      expect(recorded[0].tool?.output).toContain("fixture healthy");
-      expect(recorded[1].tool?.output).toBe("fixture command failed");
+      expect(recorded[1].tool?.input).toContain("pnpm control:ai-bot doctor");
+      expect(recorded[1].tool?.output).toContain("fixture healthy");
+      expect(recorded[0].tool?.output).toBe("fixture command failed");
       expect(JSON.stringify(recorded)).not.toContain("fixture-secret");
       expect(JSON.stringify(recorded)).not.toContain("fixture-output-secret");
       // Read only the fixture database: completed previews survive hydration
@@ -328,7 +347,7 @@ describe("control-ai-bot isolated verification loop", () => {
     try {
       const doctor = await runControlAiBot(["doctor"], { env }) as any;
       expect(doctor.ok).toBe(true);
-      expect(doctor.availableEngines).toEqual(["claude"]);
+      expect(doctor.availableEngines).toEqual(["pi-agent", "claude"]);
 
       const created = await runControlAiBot(["new-bot", "--name", "Verification Probe"], { env }) as any;
       const botId = created.bot.id as string;

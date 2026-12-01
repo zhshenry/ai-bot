@@ -18,14 +18,14 @@ const mainPart = (processStart = START, extra: Record<string, unknown> = {}) => 
   from: "main", launchId: "launch-0001", processStart, appVersion: "0.1.170", platform: "win32", arch: "arm64", hidden: false,
   marks: { codeStart: 100, mainImported: 150, ready: 180, splashMade: 250, splashShown: 330, keysRead: 290, leaseTaken: 370, serverForked: 430, serverSpawned: 450, serverListening: 750, serverReady: 770, windowMade: 850, windowNavigated: 855, windowShown: 990 },
   spans: { keychain: 12, lease: 25 },
-  children: [{ name: "sysctl", ms: 3 }, { name: "ioreg", ms: 18 }, { name: "scutil", ms: 20 }, { name: "scutil", ms: 22 }],
+  children: [{ name: "wmic", ms: 3 }, { name: "reg", ms: 18 }, { name: "powershell", ms: 20 }, { name: "powershell", ms: 22 }],
   net: { accounts: { n: 1, ms: 120 } },
   ...extra,
 });
 const pagePart = (timeOrigin = START + 860, extra: Record<string, unknown> = {}) => ({
   from: "page", timeOrigin, marks: { pageResponse: 28, firstPaint: 170, sidebarDrawn: 335, chatDrawn: 340, lastLongTaskEnd: 520 }, net: { other: { n: 3, ms: 57 } }, ...extra,
 });
-const serverPart = () => ({ startedAt: START + 452, listeningAt: START + 748, children: [{ name: "ioreg", ms: 14 }, { name: "/Users/ada/bin/acme-tool", ms: 40 }], net: { updates: { n: 1, ms: 24 } } });
+const serverPart = () => ({ startedAt: START + 452, listeningAt: START + 748, children: [{ name: "reg", ms: 14 }, { name: "/Users/ada/bin/acme-tool", ms: 40 }], net: { updates: { n: 1, ms: 24 } } });
 
 describe("a launch's record", () => {
   it("joins the main process's, the page's and the server's parts on the process's own clock", () => {
@@ -42,8 +42,8 @@ describe("a launch's record", () => {
         serverStarted: 452, serverListening: 750, serverReady: 770, windowMade: 850, windowNavigated: 855, windowShown: 990,
         pageResponse: 888, firstPaint: 1030, sidebarDrawn: 1195, chatDrawn: 1200, lastLongTaskEnd: 1380 },
       spans: { keychain: 12, lease: 25, serverBoot: 296 },
-      children: [{ name: "scutil", where: "main", n: 2, ms: 42 }, { name: "ioreg", where: "main", n: 1, ms: 18 }, { name: "sysctl", where: "main", n: 1, ms: 3 },
-        { name: "other", where: "server", n: 1, ms: 40 }, { name: "ioreg", where: "server", n: 1, ms: 14 }],
+      children: [{ name: "powershell", where: "main", n: 2, ms: 42 }, { name: "reg", where: "main", n: 1, ms: 18 }, { name: "wmic", where: "main", n: 1, ms: 3 },
+        { name: "other", where: "server", n: 1, ms: 40 }, { name: "reg", where: "server", n: 1, ms: 14 }],
       net: { accounts: { n: 1, ms: 120 }, other: { n: 3, ms: 57 }, updates: { n: 1, ms: 24 } },
       parts: ["main", "page", "server"],
     });
@@ -183,9 +183,9 @@ describe("the launch record in the reports", () => {
         + "window shown p50 under 990ms p90 under 990ms max 990ms; chat drawn p50 under 1.20s p90 under 1.20s max 1.20s; "
         + "server fork to listening p50 under 320ms p90 under 320ms max 320ms; keychain read p50 under 12ms p90 under 12ms max 12ms",
     ]);
-    expect(lines[3]).toContain("2027-01-15T08:00:00Z 0.1.170 darwin arm64 (main+page+server; 31 bots, 62 conversations): codeStart 100ms");
+    expect(lines[3]).toContain("2027-01-15T08:00:00Z 0.1.170 win32 arm64 (main+page+server; 31 bots, 62 conversations): codeStart 100ms");
     expect(lines[3]).toContain("chatDrawn 1.20s");
-    expect(lines[3]).toContain("inside: keychain 12ms, lease 25ms, serverBoot 296ms; programs started: scutil 2x 42ms, ioreg 18ms, sysctl 3ms, other (server) 40ms, ioreg (server) 14ms");
+    expect(lines[3]).toContain("inside: keychain 12ms, lease 25ms, serverBoot 296ms; programs started: powershell 2x 42ms, reg 18ms, wmic 3ms, other (server) 40ms, reg (server) 14ms");
     expect(lines[3]).toContain("requests off this computer before the chat: accounts 1 in 120ms, updates 1 in 24ms, other 3 in 57ms");
     expect(launchHealth({ stats: timings.stats(), recent: timings.recent() })).toMatchObject({ launches: 1, cold: 0, recent: { chatDrawn: { p50: 1200, p90: 1200, max: 1200, n: 1 } }, last: { at: START, ms: { chatDrawn: 1200 } } });
   });
@@ -223,13 +223,13 @@ describe("parseLaunchPart", () => {
     const part = parseLaunchPart(mainPart(START, {
       marks: { ready: 180, chatDrawn: 5, serverStarted: 9, splashShown: -1, windowShown: 1e12, keysRead: "290", __proto__: { polluted: 1 }, "/Users/ada": 4 },
       spans: { keychain: 12, serverBoot: 9, "ada@example.test": 3 },
-      children: [{ name: "ioreg", ms: 5 }, { name: "IOREG", ms: 5 }, { name: "constructor", ms: 1 }, { name: "ioreg", ms: "9" }, "x", null],
+      children: [{ name: "reg", ms: 5 }, { name: "REG", ms: 5 }, { name: "constructor", ms: 1 }, { name: "reg", ms: "9" }, "x", null],
       net: { accounts: { n: 2, ms: 9 }, "intranet.acme.test": { n: 1, ms: 1 }, cloud: { n: 0, ms: 5 }, other: { n: 1, ms: -4 } },
       appVersion: "0.1.170 /Users/ada", platform: "plan9", arch: "arm64; rm -rf",
     }));
     expect(part).toEqual({
       from: "main", launchId: "launch-0001", processStart: START, marks: { ready: 180 }, spans: { keychain: 12 },
-      children: [{ name: "other", where: "main", n: 2, ms: 6 }, { name: "ioreg", where: "main", n: 1, ms: 5 }],
+      children: [{ name: "other", where: "main", n: 2, ms: 6 }, { name: "reg", where: "main", n: 1, ms: 5 }],
       net: { accounts: { n: 2, ms: 9 }, other: { n: 1, ms: 0 } }, appVersion: null, platform: null, arch: null, hidden: false,
     });
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();

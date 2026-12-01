@@ -9,10 +9,10 @@ import { EMAIL_TOOLS } from "../email/tools.ts";
 import { availableTools, catalogProfileFromEnv } from "./agents-catalog.ts";
 import { CORE_TOOLS, OWN_SWITCH_TOOLS, serverTurnedOff, TOOL_GROUP_MEMBERS, toolsOffNames } from "./agents-tool-groups.ts";
 
-/** Every host switch on: a Chief's MausBot on a server with a cloud computer, images, hosting and research. */
+/** Every host switch on: a Chief's AI Bot on a server with a cloud computer, images and hosting. */
 const FULLEST = {
   AI_BOT_BOT_ID: "bot-full", AI_BOT_SKILL_AUTHORING_ENABLED: "1", AI_BOT_SHARED_COMPUTERS_ENABLED: "1", AI_BOT_VOICE_NOTES: "1", AI_BOT_CHIEF_OF_STAFF: "1",
-  AI_BOT_COMPUTER_SELECTION: "1", AI_BOT_X_RESEARCH: "1", AI_BOT_RESEARCH: "1", AI_BOT_TEAM_PEOPLE: "1", AI_BOT_IMAGE_GENERATION: "1", AI_BOT_APP_HOSTING: "1",
+  AI_BOT_COMPUTER_SELECTION: "1", AI_BOT_TEAM_PEOPLE: "1", AI_BOT_IMAGE_GENERATION: "1", AI_BOT_APP_HOSTING: "1",
   AI_BOT_MEETINGS: "1", AI_BOT_MAUSBOT: "1",
 };
 const listed = (env: Record<string, string>) => availableTools(catalogProfileFromEnv(env));
@@ -52,7 +52,8 @@ describe("tool groups on the agents server", () => {
     for (const tool of ["show_html", "publish_page", "unpublish_page", "publish_app", "check_app_hosting", "join_meeting", "post_meeting_notes", "generate_image"]) {
       expect(left).not.toContain(tool);
     }
-    expect(left).toEqual(expect.arrayContaining(["show_widget", "memory_update", "x_search", "message_person", "app_settings"]));
+    expect(left).toEqual(expect.arrayContaining(["show_widget", "memory_update", "message_person", "app_settings"]));
+    for (const tool of ["x_search", "close_thread", "start_thread", "burst"]) expect(left).not.toContain(tool);
   });
 
   it("is the same list for a variable naming no group, an unknown one or none", () => {
