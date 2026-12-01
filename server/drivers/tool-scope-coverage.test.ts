@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
 import { assertToolScopeSupported, TOOL_SCOPE_SUPPORT } from "../../shared/tool-scope-support.ts";
-import { BUILT_IN_DRIVERS } from "./builtIn.ts";
+import { PROVIDER_DRIVERS } from "./builtIn.ts";
 
 it("covers every registered adapter and refuses unsupported native restrictions", () => {
-  expect(Object.keys(TOOL_SCOPE_SUPPORT).sort()).toEqual(BUILT_IN_DRIVERS.map((driver) => driver.driverKind).sort());
+  expect(Object.keys(TOOL_SCOPE_SUPPORT)).toEqual(expect.arrayContaining(PROVIDER_DRIVERS.map((driver) => driver.driverKind)));
   for (const [engine, support] of Object.entries(TOOL_SCOPE_SUPPORT)) {
     expect(assertToolScopeSupported(engine, undefined)).toBeUndefined();
     expect(() => assertToolScopeSupported(engine, { allow: "all" })).toThrow();

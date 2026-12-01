@@ -18,17 +18,13 @@ export interface AgentsActionTool {
 }
 
 export const AGENTS_ACTION_TOOLS: Readonly<Record<string, AgentsActionTool>> = {
-  trigger_info: { members: ["list_triggers", "list_trigger_events"], member: (args) => args.action === "events" ? "list_trigger_events" : "list_triggers" },
+  trigger_info: { members: ["list_triggers"], member: () => "list_triggers" },
   trigger: { members: ["create_trigger", "manage_trigger"], member: (args) => args.action === "create" ? "create_trigger" : "manage_trigger" },
   delete_trigger: { members: ["manage_trigger"], member: () => "manage_trigger" },
   manage_room: { members: ["manage_room", "create_room"], member: (args) => args.action === "create" ? "create_room" : "manage_room" },
   session_search: { members: ["session_search", "session_read"], member: (args) => given(args, "thread_id") || given(args, "message_id") ? "session_read" : "session_search" },
   show_widget: { members: ["show_widget", "update_widget"], member: (args) => given(args, "widget_id") ? "update_widget" : "show_widget" },
   show_html: { members: ["show_html", "update_html"], member: (args) => given(args, "app_id") ? "update_html" : "show_html" },
-  x_search: {
-    members: ["x_search", "x_user_posts", "x_post", "x_profile"],
-    member: (args) => args.action === "user_posts" ? "x_user_posts" : args.action === "post" ? "x_post" : args.action === "profile" ? "x_profile" : "x_search",
-  },
 };
 
 /** A member name that is not a listed tool, still answered as a call: an engine session that saw it, a saved skill or
@@ -44,7 +40,6 @@ const required = (args: Args, key: string): Args => ({ ...args, [key]: args[key]
 
 export const AGENTS_TOOL_ALIASES: Readonly<Record<string, AgentsAlias>> = {
   list_triggers: { tools: ["trigger_info"], resolve: (args) => as("trigger_info", { ...args, action: "list" }) },
-  list_trigger_events: { tools: ["trigger_info"], resolve: (args) => as("trigger_info", { ...args, action: "events" }) },
   create_trigger: { tools: ["trigger"], resolve: (args) => as("trigger", { ...args, action: "create" }) },
   manage_trigger: {
     tools: ["trigger", "delete_trigger"],
@@ -61,9 +56,6 @@ export const AGENTS_TOOL_ALIASES: Readonly<Record<string, AgentsAlias>> = {
   session_read: { tools: ["session_search"], resolve: (args) => as("session_search", required(required(args, "thread_id"), "message_id")) },
   update_widget: { tools: ["show_widget"], resolve: (args) => as("show_widget", required(args, "widget_id")) },
   update_html: { tools: ["show_html"], resolve: (args) => as("show_html", required(args, "app_id")) },
-  x_user_posts: { tools: ["x_search"], resolve: (args) => as("x_search", { ...args, action: "user_posts" }) },
-  x_post: { tools: ["x_search"], resolve: (args) => as("x_search", { ...args, action: "post" }) },
-  x_profile: { tools: ["x_search"], resolve: (args) => as("x_search", { ...args, action: "profile" }) },
 };
 
 const aliasOf = (name: string) => Object.hasOwn(AGENTS_TOOL_ALIASES, name) ? AGENTS_TOOL_ALIASES[name] : undefined;

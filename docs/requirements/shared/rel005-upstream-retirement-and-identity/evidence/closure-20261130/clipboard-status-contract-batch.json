@@ -210,7 +210,13 @@
       "finding what another AI tool already set up on this computer offers a skill until it is brought in, again once it or its copy changes, and never one another folder's skill named so",
       "finding what another AI tool already set up on this computer never lists, opens or returns a credential, session, history or transcript file",
       "bringing skills in copies each skill's text files once, read-only, for every bot, and leaves out binary, oversized, linked and private files"
-    ]
+    ],
+    "fullWindowsResolution": {
+      "run": 46490872607,
+      "sha": "7efca9a6703d3750a23d59d352b4d907f08286ac",
+      "passed": 28,
+      "failed": 0
+    }
   },
   "receipts": {
     "clipboard-sidebar-contract-final.json": "be1759f4582eab20a7a06910f32c03d9e08fee6f1b6252b3c28e792170422069",
@@ -257,7 +263,7 @@
     "installedGate": "skipped"
   },
   "boundaries": {
-    "fullWindowsRerunAfterThisBatch": false,
+    "fullWindowsRerunAfterThisBatch": true,
     "rootSync": true,
     "installationExecuted": false,
     "noFocusedCountsSubtractedFromFullFailures": true,
@@ -269,5 +275,17 @@
     "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\clipboard-status-contract-root-sync.json",
     "sha256": "c15994970e609dca4168e65274010e237f1b961b8047334410cb5aa66f1a781d",
     "indexPreserved": true
+  },
+  "fullWindowsAfterBatch": {
+    "run": 46490872607,
+    "sha": "7efca9a6703d3750a23d59d352b4d907f08286ac",
+    "status": "failed",
+    "totalFiles": 2844,
+    "failedFiles": 314,
+    "passed": 38135,
+    "failed": 739,
+    "skipped": 1041,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-7efca9a670.json"
   }
 }

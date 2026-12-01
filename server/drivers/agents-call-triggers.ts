@@ -1,6 +1,3 @@
-// The trigger tools a bot uses from chat: trigger_info reads (list, events), trigger changes (create, update, pause,
-// resume, run_now) and delete_trigger deletes. Every change applies at once (no confirmation card); the harness records
-// it on the automation's card with Pause, Edit and Undo.
 import { normalizeCronSchedule } from "../../shared/routine-schedule.ts";
 import { plainTimeZone } from "../../shared/plain-time-zone.ts";
 import { plainWhen } from "../plain-time.ts";
@@ -356,8 +353,7 @@ const CREATE_ONLY = ["when", "app", "event", "account", "engine", "repeat"] as c
 export async function callTriggerTool(name: string, args: Json, context: ToolCallContext): Promise<ToolCallResult> {
   const forBotId = typeof args.for_bot_id === "string" && args.for_bot_id.trim() ? args.for_bot_id.trim() : undefined;
   if (name === "trigger_info") {
-    if (args.action === "events") return { text: "Connected-app events have been removed. Use a schedule or webhook.", isError: true };
-    if (args.action !== undefined && args.action !== null && args.action !== "list") return { text: "trigger_info action is list or events.", isError: true };
+    if (args.action !== undefined && args.action !== null && args.action !== "list") return { text: "trigger_info action is list.", isError: true };
     return listTriggers(args, forBotId, context);
   }
   if (name === "trigger" && args.action === "create") {

@@ -177,7 +177,7 @@
     "broken": []
   },
   "outstanding": [
-    "Repair the latest complete Windows Vitest failures (856 in 339 files on 5ce423273a); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
+    "Repair the latest complete Windows Vitest failures (739 in 314 files on 7efca9a670); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
     "User-relayed GrokBot live readback confirms one enabled coordinator/routine and head 17d21dc; stale routine prompt and validated final-candidate delivery remain pending",
     "Company network and authenticated WeLink CLI",
     "New release version and scope approval; real cross-version update"
@@ -259,16 +259,16 @@
     ]
   },
   "normalWindows": {
-    "run": 46479450182,
-    "sha": "5ce423273a04ab85e963b886951adbfa291c7529",
+    "run": 46490872607,
+    "sha": "7efca9a6703d3750a23d59d352b4d907f08286ac",
     "status": "failed",
-    "totalFiles": 2843,
-    "failedFiles": 339,
-    "passed": 38009,
-    "failed": 856,
+    "totalFiles": 2844,
+    "failedFiles": 314,
+    "passed": 38135,
+    "failed": 739,
     "skipped": 1041,
     "installedGate": "skipped because Windows Vitest failed",
-    "report": "windows-vitest-5ce423273a.json"
+    "report": "windows-vitest-7efca9a670.json"
   },
   "targetedAfterNormalRun": {
     "scope": "Latest full result per file; not a single full-repository run",
@@ -433,6 +433,18 @@
       "skipped": 1041,
       "installedGate": "skipped because Windows Vitest failed",
       "report": "windows-vitest-59f50e0e6d.json"
+    },
+    {
+      "run": 46479450182,
+      "sha": "5ce423273a04ab85e963b886951adbfa291c7529",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 339,
+      "passed": 38009,
+      "failed": 856,
+      "skipped": 1041,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-5ce423273a.json"
     }
   ],
   "modelPickerRepair": {
@@ -500,7 +512,9 @@
     "failed": 0,
     "rootSync": true,
     "installed": false,
-    "fullWindowsRerun": false
+    "fullWindowsRerun": true,
+    "windowsRun": 46490872607,
+    "windowsStatus": "failed"
   },
   "clipboardStatusContractBatch": {
     "report": "clipboard-status-contract-batch.json",
@@ -510,6 +524,17 @@
     "environmentLimitedFailures": 4,
     "rootSync": true,
     "installed": false,
-    "fullWindowsRerun": false
+    "fullWindowsRerun": true,
+    "windowsRun": 46490872607,
+    "windowsStatus": "failed"
+  },
+  "agentsCurrentUiBatch": {
+    "report": "agents-current-ui-batch.json",
+    "files": 11,
+    "passed": 315,
+    "failed": 0,
+    "rootSync": true,
+    "fullWindowsRerun": false,
+    "installed": false
   }
 }

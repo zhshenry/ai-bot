@@ -17,8 +17,8 @@ function context(answers: { api?: unknown; response?: { ok: boolean; status: num
 describe("retired app events", () => {
   it("refuses event discovery, creation and updates before sending a request", async () => {
     const { calls, context: ctx } = context();
+    expect(await callTool("list_trigger_events", {}, ctx)).toEqual({ text: "Unknown tool: list_trigger_events", isError: true });
     for (const [name, args] of [
-      ["list_trigger_events", {}],
       ["create_trigger", { when: "app_event", name: "A", instructions: "B", app: "gmail", event: "X" }],
       ["manage_trigger", { trigger_id: "old", action: "update", changes: { filter: { contains: "urgent" } } }],
     ] as const) {
@@ -74,11 +74,11 @@ describe("the trigger tool's actions", () => {
     const deletes = async (args: Record<string, unknown>) => (await callTool("delete_trigger", args, refused.context)).text;
     expect(await deletes({})).toBe("delete_trigger needs the trigger_id from trigger_info.");
     expect(await deletes({ trigger_id: "t-1", schedule: { type: "daily", time: "09:00" } })).toBe("delete_trigger takes only trigger_id and for_bot_id.");
-    expect((await callTool("trigger_info", { action: "delete" }, refused.context)).text).toBe("trigger_info action is list or events.");
+    expect((await callTool("trigger_info", { action: "delete" }, refused.context)).text).toBe("trigger_info action is list.");
     expect(refused.calls).toEqual([]);
   });
 
-  it("lists triggers or events by action", async () => {
+  it("lists triggers and refuses unsupported actions without a request", async () => {
     const listed = context({ api: { now: "2026-10-29T09:00:00Z", timeZone: "UTC", triggers: [] } });
     expect((await callTool("trigger_info", { action: "list", for_bot_id: "helper" }, listed.context)).text).toContain("This bot has no triggers.");
     expect(listed.calls[0]!.path).toBe("/api/internal/triggers?fromBotId=scout&fromThreadId=thread-1&forBotId=helper");

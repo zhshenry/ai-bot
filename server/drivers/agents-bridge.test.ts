@@ -79,9 +79,9 @@ describe("what a bridged turn is listed", () => {
       "list_rooms",
       "select_computer",
       "attach_file",
-      "publish_page",
       "post_to_room",
       "post_to_thread",
+      "request_folder_access",
       "request_credential",
       "request_sign_in",
       "fill_login",
@@ -101,9 +101,9 @@ describe("what a bridged turn is listed", () => {
       "list_rooms",
       "select_computer",
       "attach_file",
-      "publish_page",
       "post_to_room",
       "post_to_thread",
+      "request_folder_access",
       "request_credential",
       "request_sign_in",
       "fill_login",
@@ -174,7 +174,7 @@ describe("what a bridged turn is listed", () => {
       }
     }
     // today that is publish_page and share, listed for themselves, and the two the hot list names anyway
-    expect(names(availableTools(profile({ ...FULL_CHIEF }))).filter((tool) => reportedAs(tool).some(isOutboundTool))).toEqual(["publish_page", "post_to_room", "post_to_thread", "send_voice_note", "share"]);
+    expect(names(availableTools(profile({ ...FULL_CHIEF }))).filter((tool) => reportedAs(tool).some(isOutboundTool))).toEqual(["post_to_room", "post_to_thread", "send_voice_note", "share"]);
     // and the bridge's own two names are not outward either
     for (const spelling of [...reportedAs(USE_TOOL), ...reportedAs(FIND_TOOL)]) expect(isOutboundTool(spelling), spelling).toBe(false);
     // derived, not listed by hand: a future tool named like a send is kept,
@@ -253,6 +253,13 @@ describe("what a bridged turn is listed", () => {
 });
 
 describe("find_tool", () => {
+  it("does not advertise manual extra chat tools", () => {
+    for (const { profile: turn } of everyProfile()) {
+      const listed = names(availableTools(turn));
+      for (const retired of ["start_thread", "close_thread", "burst"]) expect(listed).not.toContain(retired);
+    }
+  });
+
   it.each([
     ["schedule a recurring task every morning", "trigger"],
     ["pause or resume one of my routines", "trigger"],
@@ -263,14 +270,14 @@ describe("find_tool", () => {
     ["delete one of my routines for good", "delete_trigger"],
     ["run a shell command in the VM", "vm_exec"],
     ["add an MCP server", "mcp_server"],
-    ["see how the threads I opened are going", "list_threads"],
+    ["read an assignment status outcome and result", "assignment_status"],
+    ["read existing work records and historical conversations", "list_threads"],
     ["write a line to today's log", "memory_log"],
     ["remember a decision for the whole team", "propose_team_memory"],
     ["save this procedure as a reusable skill", "skill_manage"],
     ["create a new specialist bot", "create_bot"],
     ["rename a room or change its members", "manage_room"],
     ["use the desktop the user shared", "shared_computer"],
-    ["open a separate job for each pull request", "start_thread"],
     ["read the whole message from an old conversation", "session_search"],
     ["retry the failed thread", "retry_thread"],
     ["cron", "trigger"],
@@ -320,7 +327,7 @@ describe("find_tool", () => {
   it("reads a tool's other name, asked for exactly, as the tool it belongs to", async () => {
     const bridge = bridgeFor(FULL_CHIEF);
     expect((await found(bridge, "create_trigger")).matches[0]!.name).toBe("trigger");
-    expect((await found(bridge, "list_trigger_events")).matches[0]!.name).toBe("trigger_info");
+    expect((await found(bridge, "list_triggers")).matches[0]!.name).toBe("trigger_info");
     expect((await found(bridge, "update_widget")).matches[0]!.name).toBe("show_widget");
   });
 
