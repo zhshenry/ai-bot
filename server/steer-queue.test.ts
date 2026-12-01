@@ -1,6 +1,5 @@
-// The e2e half runs the fake ACP CLI in echo-gated mode: turns stay open until a gate file exists, and the echo carries the full prompt.
 import { spawn, type ChildProcess } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -29,9 +28,10 @@ import {
 import type { BotRecord, Message } from "./store.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
 import { freePortBlock } from "./testing/ports.ts";
+import { startPiFixture } from "../scripts/testing/pi-fixture.ts";
+import { ownTurnText } from "./testing/room-handoff-agent.ts";
 
 const SERVER_DIR = dirname(fileURLToPath(import.meta.url));
-const FAKE_CLI = join(SERVER_DIR, "testing", "fake-acp-cli.ts");
 
 function fakeBot(id: string, threadId: string, busy: boolean): BotRecord {
   return {
@@ -701,19 +701,18 @@ describe("steer-queue module", () => {
 
 });
 
-describe("steer-queue e2e (fake ACP fleet)", () => {
+describe("steer-queue e2e through the Pi SDK", () => {
   let child: ChildProcess;
+  let piFixture: Awaited<ReturnType<typeof startPiFixture>>;
   let home: string;
   let base = "";
   let stderr = "";
   let drainGate: string;
   let stopGate: string;
-  let stopRpcDump: string;
   let earlyGate: string;
   let receiptGate: string;
   let dispatchGate: string;
   let roomGate: string;
-  let roomRpcAppend: string;
   const evidence: unknown[] = [];
   let evidencePath: string;
 
@@ -745,6 +744,10 @@ describe("steer-queue e2e (fake ACP fleet)", () => {
 
   const echoes = (bot: any): any[] =>
     bot.messages.filter((m: any) => m.role === "bot" && m.kind === "text" && m.text?.startsWith("echo: "));
+  const turns = (botId: string): any[] => {
+    const path = join(home, ".aibot", "pi-prompts.jsonl");
+    return existsSync(path) ? readFileSync(path, "utf8").trim().split("\n").filter(Boolean).map(line => JSON.parse(line)).filter(turn => turn.botId === botId) : [];
+  };
 
   const until = async (probe: () => Promise<boolean>, what: string, timeoutMs = 30_000) => {
     const deadline = Date.now() + timeoutMs;
@@ -756,22 +759,50 @@ describe("steer-queue e2e (fake ACP fleet)", () => {
   };
 
   const newBot = async (instanceId: string, name: string) => {
-    return (await api("POST", "/api/bots", { name, modelSelection: { instanceId, model: "fake-model" } })).body.bot;
+    const created = await api("POST", "/api/bots", { name, modelSelection: { instanceId, model: "fake-model" } });
+    expect(created.status).toBe(201);
+    expect((await api("PATCH", `/api/bots/${created.body.bot.id}`, { approvalMode: "ask" })).status).toBe(200);
+    const recipes = {
+      steerEarly: [
+        { match: ["first before acknowledgment"], gateFile: earlyGate, reply: "echo: first before acknowledgment" },
+        { match: ["queued after acknowledgment"], gateFile: earlyGate, reply: "echo: queued after acknowledgment" },
+      ],
+      steerReceipt: [
+        { match: ["first receipt turn"], gateFile: receiptGate, reply: "echo: first receipt turn" },
+        { match: ["queued replacement"], gateFile: receiptGate, reply: "echo: queued replacement" },
+      ],
+      steer: [
+        { match: ["first task please"], gateFile: drainGate, reply: "echo: first task please" },
+        { match: ["steer two", "steer three"], gateFile: drainGate, reply: "echo: steer two\n\nsteer three" },
+        { match: ["plain follow-up"], gateFile: drainGate, reply: "echo: plain follow-up" },
+      ],
+      steerStop: [
+        { match: ["long job"], gateFile: stopGate, readyFile: stopGate + ".ready", reply: "echo: long job" },
+        { match: ["after stop please"], gateFile: stopGate, reply: "echo: after stop please" },
+      ],
+      steerRoom: [
+        { match: ["room work"], gateFile: roomGate, reply: "echo: room work" },
+        { match: ["meanwhile, direct words"], gateFile: roomGate, reply: "echo: meanwhile, direct words" },
+      ],
+    };
+    const path = join(home, ".aibot", "room-plan.json");
+    const plans = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {};
+    writeFileSync(path, JSON.stringify({ ...plans, [created.body.bot.id]: {
+      script: recipes[instanceId as keyof typeof recipes].map((plan, index) => ({ key: String(index), ...plan })),
+    } }));
+    return created.body.bot;
   };
 
   beforeAll(async () => {
-    chmodSync(FAKE_CLI, 0o755);
     home = mkdtempSync(join(tmpdir(), "aibot-steer-test-"));
     mkdirSync(join(home, ".aibot"), { recursive: true });
     mkdirSync(join(home, "gates"), { recursive: true });
     drainGate = join(home, "gates", "drain.gate");
     stopGate = join(home, "gates", "stop.gate");
-    stopRpcDump = join(home, "gates", "stop.rpc");
     earlyGate = join(home, "gates", "early-provider.gate");
     receiptGate = join(home, "gates", "receipt-provider.gate");
     dispatchGate = join(home, "gates", "early-dispatch.gate");
     roomGate = join(home, "gates", "room.gate");
-    roomRpcAppend = join(home, "gates", "room.rpc-append");
     evidencePath = join(tmpdir(), `aibot-steer-evidence-${Date.now()}-${process.pid}.json`);
     // Delay only the adapter's returned acknowledgment, reproducing completion before sendTurn resolves.
     const prelude = join(home, "delayed-dispatch.mjs");
@@ -816,56 +847,26 @@ describe("steer-queue e2e (fake ACP fleet)", () => {
       '  };',
       '};',
     ].join("\n"));
-    writeFileSync(
-      join(home, ".aibot", "config.json"),
-      JSON.stringify({
-        instances: {
-          steer: {
-            driver: "grokAgent",
-            environment: { FAKE_ACP_MODE: "echo-gated", FAKE_ACP_GATE_FILE: drainGate },
-            config: { cli: FAKE_CLI, fullAuto: true },
-          },
-          steerEarly: {
-            driver: "grokAgent",
-            environment: { FAKE_ACP_MODE: "echo-gated", FAKE_ACP_GATE_FILE: earlyGate },
-            config: { cli: FAKE_CLI, fullAuto: true },
-          },
-          steerReceipt: {
-            driver: "grokAgent",
-            environment: { FAKE_ACP_MODE: "echo-gated", FAKE_ACP_GATE_FILE: receiptGate },
-            config: { cli: FAKE_CLI, fullAuto: true },
-          },
-          // Wait for session/prompt to be in flight: an earlier interrupt is a no-op on a turn the driver has not registered.
-          steerStop: {
-            driver: "grokAgent",
-            environment: {
-              FAKE_ACP_MODE: "echo-gated",
-              FAKE_ACP_GATE_FILE: stopGate,
-              FAKE_ACP_RPC_DUMP: stopRpcDump,
-            },
-            config: { cli: FAKE_CLI, fullAuto: true },
-          },
-          // One gate holds the room's turn open while a 1:1 message arrives.
-          steerRoom: {
-            driver: "grokAgent",
-            environment: { FAKE_ACP_MODE: "echo-gated", FAKE_ACP_GATE_FILE: roomGate, FAKE_ACP_RPC_APPEND_FILE: roomRpcAppend },
-            config: { cli: FAKE_CLI, fullAuto: true },
-          },
-        },
-      }),
-    );
-
     const port = await freePortBlock([0, 1]);
     base = `http://127.0.0.1:${port}`;
+    piFixture = await startPiFixture({ dataDir: join(home, ".aibot"), harnessOrigin: base, scripted: true, models: ["fake-model"] });
+    writeFileSync(join(home, ".aibot", "config.json"), JSON.stringify({ language: "en",
+      defaultModelSelection: { instanceId: "steer", model: "fake-model" },
+      instances: Object.fromEntries(["steer", "steerEarly", "steerReceipt", "steerStop", "steerRoom"].map(instanceId => [instanceId, {
+        driver: "pi-agent", config: { url: piFixture.url, key: "fixture-only", protocol: "openai-completions", models: ["fake-model"] },
+      }])),
+    }));
     const env: NodeJS.ProcessEnv = {
       HOME: home,
       USERPROFILE: home,
       AI_BOT_PORT: String(port),
+      AI_BOT_TEST_PI_TRACE: join(home, ".aibot", "pi-turn.json"),
+      AI_BOT_TEST_PI_PROMPTS: join(home, ".aibot", "pi-prompts.jsonl"),
     };
     if (process.env.PATH) env.PATH = process.env.PATH;
     // Without SystemRoot, winsock fails to initialize in the child.
     if (process.env.SystemRoot) env.SystemRoot = process.env.SystemRoot;
-    child = spawn(process.execPath, ["--import", pathToFileURL(prelude).href, join(SERVER_DIR, "index.ts")], {
+    child = spawn(process.execPath, ["--import", pathToFileURL(prelude).href, "--import", pathToFileURL(join(SERVER_DIR, "testing/pi-turn-trace.mjs")).href, join(SERVER_DIR, "index.ts")], {
       cwd: join(SERVER_DIR, ".."),
       env,
       stdio: ["ignore", "pipe", "pipe"],
@@ -889,6 +890,7 @@ describe("steer-queue e2e (fake ACP fleet)", () => {
     // Windows' SIGTERM ends only the server, so its engines would keep their working folders in the home open:
     // the whole tree goes, and is gone, before the home is deleted.
     if (child) await killCliTree(child, 15_000);
+    await piFixture?.close();
     writeFileSync(evidencePath, JSON.stringify({ url: base, fixtureHome: home, requests: evidence, stderr }, null, 2));
     console.info(JSON.stringify({ evidencePath }));
     if (home) await removeTempDir(home);
@@ -975,6 +977,13 @@ describe("steer-queue e2e (fake ACP fleet)", () => {
       expect(replies[1].text).toContain("steer two\n\nsteer three");
       expect(replies[1].text).not.toContain("authenticated outside event");
       expect(replies[1].text).not.toContain("[The user rewound");
+      const queuedTurn = turns(bot.id)[1];
+      expect(queuedTurn.driverKind).toBe("pi-agent");
+      expect(turns(bot.id)[0].approvalMode).toBe("ask");
+      expect(queuedTurn.approvalMode).toBe("ask");
+      expect(ownTurnText(queuedTurn.prompt)).toContain("steer two\n\nsteer three");
+      expect(ownTurnText(queuedTurn.prompt)).not.toContain("authenticated outside event");
+      expect(ownTurnText(queuedTurn.prompt)).not.toContain("[The user rewound");
       const userTexts = snapshot.messages.filter((m: any) => m.role === "user").map((m: any) => m.text);
       expect(userTexts).toEqual(["first task please", "steer two", "steer three"]);
       expect(snapshot.messages.some((m: any) => m.queued)).toBe(false);
@@ -1002,13 +1011,7 @@ describe("steer-queue e2e (fake ACP fleet)", () => {
       const queued = await api("POST", `/api/bots/${bot.id}/messages`, { text: "after stop please" });
       expect(queued.body.queued).toBe(true);
 
-      await until(async () => {
-        try {
-          return readFileSync(stopRpcDump, "utf8").includes("session/prompt");
-        } catch {
-          return false;
-        }
-      }, "the hung prompt");
+      await until(async () => existsSync(stopGate + ".ready"), "the model request in flight");
       expect((await api("POST", `/api/bots/${bot.id}/interrupt`)).status).toBe(200);
 
       await until(async () => {
@@ -1035,15 +1038,7 @@ describe("steer-queue e2e (fake ACP fleet)", () => {
     "starts a person's 1:1 turn while the bot's room turn is still open",
     async () => {
       const bot = await newBot("steerRoom", "RoomBusy");
-      const roomPrompts = () => {
-        try {
-          return readFileSync(roomRpcAppend, "utf8").trim().split("\n")
-            .map((line) => JSON.parse(line))
-            .filter((entry: any) => entry.method === "session/prompt");
-        } catch {
-          return [];
-        }
-      };
+      const roomPrompts = () => turns(bot.id);
 
       // The room turn stays open until the gate exists, so the room holds the bot.
       const room = (await api("POST", "/api/groups", {

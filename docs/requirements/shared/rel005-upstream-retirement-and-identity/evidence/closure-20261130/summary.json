@@ -177,7 +177,7 @@
     "broken": []
   },
   "outstanding": [
-    "Repair the latest complete Windows Vitest failures (597 in 288 files on ef96f43fd8); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
+    "Repair the latest complete Windows Vitest failures (557 in 267 files on df62003a7a); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
     "User-relayed GrokBot live readback confirms one enabled coordinator/routine and head 17d21dc; stale routine prompt and validated final-candidate delivery remain pending",
     "Company network and authenticated WeLink CLI",
     "New release version and scope approval; real cross-version update"
@@ -259,16 +259,16 @@
     ]
   },
   "normalWindows": {
-    "run": 46567458815,
-    "sha": "ef96f43fd8df68c1bc94b6054b50c0583792d197",
+    "run": 46572870688,
+    "sha": "df62003a7a932ebc7ea7bcef2ec80cc2ebd6de18",
     "status": "failed",
     "totalFiles": 2845,
-    "failedFiles": 288,
-    "passed": 38288,
-    "failed": 597,
+    "failedFiles": 267,
+    "passed": 38328,
+    "failed": 557,
     "skipped": 1041,
     "installedGate": "skipped because Windows Vitest failed",
-    "report": "windows-vitest-ef96f43fd8.json"
+    "report": "windows-vitest-df62003a7a.json"
   },
   "targetedAfterNormalRun": {
     "scope": "Latest full result per file; not a single full-repository run",
@@ -505,6 +505,18 @@
       "skipped": 1041,
       "installedGate": "skipped because Windows Vitest failed",
       "report": "windows-vitest-a43a6fdb49.json"
+    },
+    {
+      "run": 46567458815,
+      "sha": "ef96f43fd8df68c1bc94b6054b50c0583792d197",
+      "status": "failed",
+      "totalFiles": 2845,
+      "failedFiles": 288,
+      "passed": 38288,
+      "failed": 597,
+      "skipped": 1041,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-ef96f43fd8.json"
     }
   ],
   "modelPickerRepair": {
@@ -653,14 +665,26 @@
     "failed": 0,
     "skipped": 0,
     "rootSync": true,
-    "fullWindowsRerun": false,
+    "fullWindowsRerun": true,
     "installed": false,
-    "i18n": "passed"
+    "i18n": "passed",
+    "windowsRun": 46572870688,
+    "windowsStatus": "failed"
   },
   "nativeSpeechMenuBatch": {
     "report": "native-speech-menu-batch.json",
     "passed": 37,
     "nativePassed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "rootSync": true,
+    "fullWindowsRerun": false,
+    "installed": false
+  },
+  "piSteerQueueBatch": {
+    "report": "pi-steer-queue-batch.json",
+    "files": 2,
+    "passed": 58,
     "failed": 0,
     "skipped": 0,
     "rootSync": true,

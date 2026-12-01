@@ -1,0 +1,58 @@
+{
+  "baseline": "a676363304691a1b41e40b886b39d19fb169adfe",
+  "local": {
+    "files": 2,
+    "passed": 58,
+    "failed": 0,
+    "skipped": 0,
+    "typecheck": "passed",
+    "lint": "passed",
+    "tests": [
+      {
+        "file": "scripts/testing/pi-fixture-plan.test.ts",
+        "passed": 13
+      },
+      {
+        "file": "server/steer-queue.test.ts",
+        "passed": 45
+      }
+    ]
+  },
+  "receipts": {
+    "steer-pi-current-first.json": "ae61b8a98eb3f0dc7525b28eee70878da6be543044d8a9ff26db612e1dc8157f",
+    "steer-pi-current-final.json": "645151517de3d019542798857d8cd11e72d4e23c2be2150a46189af84faf287b",
+    "steer-pi-typecheck-final.log": "728b59aba9d9069aaa45728cad8219dcc0c583cdd22e92487ec7e5bc448625b0",
+    "steer-pi-lint-final.log": "61478c4065553712148e2804babc69c40a18edc4f422a8dee169cf9b8f6d938e"
+  },
+  "sourceFingerprints": {
+    "server/steer-queue.test.ts": "d518f22c4c26e5ed40059dc83c4ba33a17cca4b5375fab4021b39ff34a83ef4b"
+  },
+  "fullWindows": {
+    "run": 46572870688,
+    "sha": "df62003a7a932ebc7ea7bcef2ec80cc2ebd6de18",
+    "status": "failed",
+    "totalFiles": 2845,
+    "failedFiles": 267,
+    "passed": 38328,
+    "failed": 557,
+    "skipped": 1041,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-df62003a7a.json"
+  },
+  "boundaries": {
+    "rootSync": true,
+    "fullWindowsRerunAfterThisBatch": false,
+    "installationExecuted": false,
+    "welinkDeferredByUser": true,
+    "noNewSkips": true,
+    "noPrimaryAcpRestored": true,
+    "noManualBotChatsRestored": true,
+    "merged": false,
+    "released": false
+  },
+  "rootSync": {
+    "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\pi-steer-queue-root-sync.json",
+    "sha256": "f232865565238eb0cad0c0a523699a84a2a96877a57bc243df2a6ab58cdb2f78",
+    "indexPreserved": true
+  }
+}
