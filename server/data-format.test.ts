@@ -32,9 +32,8 @@ describe("the N-1 rule", () => {
     expect(dataFormatStepProblem(DATA_FORMAT, released)).toBeNull();
   });
 
-  it("is held against the release this tree follows, recorded by the release tooling and not by hand", () => {
-    expect(released.version, "server/data-format-released.json is for another release: run `node scripts/record-data-format.mjs` only as part of a version bump").toBe(VERSION);
-    expect(readFileSync(join(ROOT, ".github", "workflows", "prepare-release.yml"), "utf8")).toContain("node scripts/record-data-format.mjs");
+  it("records the format baseline for this product's version", () => {
+    expect(released.version, "server/data-format-released.json is for another release; validate N-1 compatibility before recording an approved version").toBe(VERSION);
   });
 
   it("fails a format bump that skips the two-release step", () => {

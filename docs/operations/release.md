@@ -16,7 +16,9 @@ AI Bot 通过 `zhshenry/ai-bot` 发布 Windows x64 安装版，产品标识为 `
 
 普通功能按 [Issue 工作流程](issue-workflow/README.md)执行“方案与实施”和“准确 PR head 的合入收尾包”两关；发版是独立动作，必须在发布 Issue 明确批准版本、完整 candidate SHA、范围、通道和允许的发布步骤。合入、CI 绿色或环境变量都不能自行产生发布授权。用户说“只推代码，不发版”时不得改版本、打标签或上传 Release。
 
-开始前 fresh read 批准、当前 main、仓库、完整 SHA、未完成反馈与 CI，核实无撤回或版本漂移。版本只改 `package.json`；pnpm 锁文件没有根版本字段，以 `pnpm install --frozen-lockfile` 验证依赖锁。保留 Apache-2.0、NOTICE 和第三方许可证。
+开始前 fresh read 批准、当前 main、仓库、完整 SHA、未完成反馈与 CI，核实无撤回或版本漂移。产品版本号以 `package.json` 为准；pnpm 锁文件没有根版本字段，以 `pnpm install --frozen-lockfile` 验证依赖锁。保留 Apache-2.0、NOTICE 和第三方许可证。
+
+数据格式有独立的发布基线 `server/data-format-released.json`。先在旧基线上运行 `pnpm exec vitest run server/data-format.test.ts scripts/testing/record-data-format.test.ts` 验证 N-1 兼容性，再准备获批版本并运行 `node scripts/record-data-format.mjs`，将记录与版本改动一起提交。不得通过重写基线或降低格式数字消除兼容性失败；打包和校验产物不更新此记录。
 
 `CHANGELOG.md` 对应 `## [版本] - 日期`，日期在前的发布卡采用“日期 → What's new in 版本 → 一句话摘要 → 可展开条目 → 当前版本标记”，只描述 AI Bot 的实际改动。不要复制上游发布历史冒充本产品发布。
 

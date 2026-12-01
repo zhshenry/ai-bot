@@ -540,7 +540,7 @@ it("R7 a goal step the watchdog stops after it posted a credential card fails as
   const mira = await f.bot("Mira", "Engineering");
   const room = await f.room("Engineering", [f.clive.id, mira.id], { kind: "member", botId: f.clive.id });
   f.script(f.clive.id, { key: "C-STEP", match: ["R7S-GOAL"], steps: [{ tool: "request_credential", arguments: { credential_id: "xaiApiKey", reason: "R7S fixture model" } }],
-    gateFile: f.gate("step"), reply: "R7S-LATE: never shown." },
+    readyFile: f.ready("step"), gateFile: f.gate("step"), reply: "R7S-LATE: never shown." },
     { key: "C-RETRY", match: ["R7S-GOAL"], reply: "R7S-RETRY: the step could not finish." });
   await f.post(room, "R7S-GOAL: set up the Grok model; ask me for the key you need.", { mode: "goal" });
   const messages = (): Promise<Array<{ id: string; kind: string; secret?: { stopped?: boolean }; goalRun?: { status: string } }>> => f.messages(room.threadId);
@@ -548,6 +548,7 @@ it("R7 a goal step the watchdog stops after it posted a credential card fails as
   const card = (await messages()).find((message) => message.kind === "secret")!;
   const step = f.roomRoots(room.threadId)[0];
   expect(step).toMatchObject({ status: "running", goalRunId: expect.any(String) });
+  await expect.poll(() => existsSync(f.ready("step")), { timeout: 30_000 }).toBe(true);
   writeFileSync(join(f.dataDir, "stall-turns"), "now");
   try { await expect.poll(() => f.roomRoots(room.threadId)[0]?.status, { timeout: 20_000 }).toBe("failed"); } finally { rmSync(join(f.dataDir, "stall-turns"), { force: true }); }
   expect(f.roomRoots(room.threadId)[0]).toMatchObject({ id: step.id, status: "failed", outcome: "stalled", executions: 1 });

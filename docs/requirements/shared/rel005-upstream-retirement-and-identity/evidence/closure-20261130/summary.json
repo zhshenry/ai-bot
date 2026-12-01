@@ -177,7 +177,7 @@
     "broken": []
   },
   "outstanding": [
-    "Repair the latest complete Windows Vitest failures (483 in 247 files on b9dbd04888); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
+    "Repair the latest complete Windows Vitest failures (450 in 242 files on 6e6029356d); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
     "User-relayed GrokBot live readback confirms one enabled coordinator/routine and head 17d21dc; stale routine prompt and validated final-candidate delivery remain pending",
     "Company network and authenticated WeLink CLI",
     "New release version and scope approval; real cross-version update"
@@ -259,16 +259,16 @@
     ]
   },
   "normalWindows": {
-    "run": 46589181360,
-    "sha": "b9dbd04888195ef86f8452bf36c79a66008d33d0",
+    "run": 46601164963,
+    "sha": "6e6029356db9d06f3d536154491db1a2e16ad75c",
     "status": "failed",
     "totalFiles": 2843,
-    "failedFiles": 247,
-    "passed": 38396,
-    "failed": 483,
+    "failedFiles": 242,
+    "passed": 38425,
+    "failed": 450,
     "skipped": 1026,
     "installedGate": "skipped because Windows Vitest failed",
-    "report": "windows-vitest-b9dbd04888.json"
+    "report": "windows-vitest-6e6029356d.json"
   },
   "targetedAfterNormalRun": {
     "scope": "Latest full result per file; not a single full-repository run",
@@ -589,6 +589,30 @@
       "skipped": 1026,
       "installedGate": "skipped because Windows Vitest failed",
       "report": "windows-vitest-2130e1e2fc.json"
+    },
+    {
+      "run": 46589181360,
+      "sha": "b9dbd04888195ef86f8452bf36c79a66008d33d0",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 247,
+      "passed": 38396,
+      "failed": 483,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-b9dbd04888.json"
+    },
+    {
+      "run": 46598702779,
+      "sha": "4785fd225f1740cdcc2947b1caf94309904c4f59",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 246,
+      "passed": 38416,
+      "failed": 464,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-4785fd225f.json"
     }
   ],
   "modelPickerRepair": {
@@ -830,8 +854,10 @@
     "failed": 0,
     "skipped": 0,
     "rootSync": true,
-    "fullWindowsRerun": false,
-    "installed": false
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46598702779,
+    "windowsStatus": "failed"
   },
   "continuousUiContractBatch": {
     "report": "continuous-ui-contract-batch.json",
@@ -839,6 +865,20 @@
     "failed": 0,
     "skipped": 0,
     "retiredManualChatCasesRemoved": 7,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46601164963,
+    "windowsStatus": "failed"
+  },
+  "currentApiReleaseContractBatch": {
+    "report": "current-api-release-contract-batch.json",
+    "focusedPassed": 78,
+    "focusedFailed": 0,
+    "existingFormatSkipped": 2,
+    "fullApiPassed": 287,
+    "fullApiFailed": 37,
+    "fullApiExistingSkipped": 8,
     "rootSync": true,
     "fullWindowsRerun": false,
     "installed": false

@@ -140,7 +140,7 @@ describe("CloudWelcome", () => {
     render();
     await vi.waitFor(() => expect(text()).toContain("What should Studio Cloud start with?"));
     expect(text()).toContain("Welcome to Studio Cloud");
-    expect(text()).toContain("Bots on your computer come here by themselves from the MausBot app.");
+    expect(text()).toContain("Bots on your computer come here by themselves from the AI Bot app.");
     expect(host.querySelector('[data-bring-choice="fresh"]')).not.toBeNull();
     expect(host.querySelector("[data-bring-desktop]"), "this is the desktop app already").toBeNull();
     expect(host.querySelector("[data-bring-update]")).toBeNull();
@@ -157,7 +157,7 @@ describe("CloudWelcome", () => {
     fixture.state.bots = [fixture.state.bots[0]];
     window.ogb = { ...window.ogb!, cloudMove: {} } as unknown as typeof window.ogb;
     render();
-    await vi.waitFor(() => expect(host.querySelector("[data-bring-update]")?.textContent).toBe("Update MausBot to bring your bots here by itself."));
+    await vi.waitFor(() => expect(host.querySelector("[data-bring-update]")?.textContent).toBe("Update AI Bot to bring your bots here by itself."));
     expect([...host.querySelectorAll("button")].some((node) => node.textContent?.startsWith("Copy"))).toBe(false);
   });
 
@@ -193,24 +193,25 @@ describe("CloudWelcome", () => {
     expect(text()).not.toContain("Open the desktop app to bring your bots from your computer.");
   });
 
-  it("in Advanced mode, starting fresh opens the team library, and skipping is kept as skipped", async () => {
+  it("ignores the saved advanced-mode flag and retains a skipped bring step after reopening", async () => {
     localStorage.setItem("aibot-advanced-mode", "1");
     fixture.state.bots = [fixture.state.bots[0]];
     render();
-    await vi.waitFor(() => expect(button("Choose a team")).toBeDefined());
-    click("Choose a team");
-    await vi.waitFor(() => expect(host.querySelector("[data-team-library]")).not.toBeNull());
-    flushSync(() => fixture.imported!());
-    expect(hintsPut().at(-1)).toEqual([SHOWN, welcomeStepHint("bring")]);
+    await vi.waitFor(() => expect(button("Continue")).toBeDefined());
+    expect(button("Choose a team")).toBeUndefined();
+    click("Continue");
+    expect(host.querySelector("[data-team-library]")).toBeNull();
+    expect(hintsPut().at(-1)).toEqual([SHOWN, welcomeStepHint("bring"), CLOUD_SETUP_MOVE_SKIPPED]);
     expect(host.querySelector('[data-welcome-step="engine"]')).not.toBeNull();
+    fixture.state.config.onboarding = { ...EMPTY_ONBOARDING, hintsSeen: hintsPut().at(-1) };
     flushSync(() => root.unmount());
     root = createRoot(host);
     resetCloudWelcome();
     fixture.api.mockClear();
     render();
-    await vi.waitFor(() => expect(button("Skip for now")).toBeDefined());
-    click("Skip for now");
-    expect(hintsPut().at(-1)).toEqual([SHOWN, welcomeStepHint("bring"), CLOUD_SETUP_MOVE_SKIPPED]);
+    await vi.waitFor(() => expect(host.querySelector('[data-welcome-step="engine"]')).not.toBeNull());
+    expect(host.querySelector('[data-welcome-rail="bring"]')?.hasAttribute("data-skipped")).toBe(true);
+    expect(hintsPut()).toEqual([]);
   });
 
   it("in Simple mode, starting fresh starts with the assistant: no team to choose, one Continue", async () => {
@@ -351,7 +352,7 @@ describe("CloudWelcome", () => {
     render();
     await vi.waitFor(() => expect(text()).toContain("Welcome to Studio Cloud"));
     const folders = host.querySelector('[data-welcome-files="folders"]')!;
-    expect(folders.textContent).toContain("Bots on Studio Cloud use the files on this computer by themselves while it's awake and MausBot is open. There's nothing to set up.");
+    expect(folders.textContent).toContain("Bots on Studio Cloud use the files on this computer by themselves while it's awake and AI Bot is open. There's nothing to set up.");
     expect(folders.querySelector("button")).toBeNull();
   });
 
@@ -486,7 +487,7 @@ describe("CloudWelcome", () => {
       for (const label of ["More", "Choose a team", "Continue"]) expect(button(label)).toBeUndefined();
     });
 
-    it("back on its step it says in one line what is happening, with a fresh start only behind More in Advanced mode", async () => {
+    it("updates a running transfer in place without restoring advanced choices from a saved flag", async () => {
       localStorage.setItem("aibot-advanced-mode", "1");
       withSend(notice({ running: true, runningReason: "move" }));
       render();
@@ -500,10 +501,9 @@ describe("CloudWelcome", () => {
       await vi.waitFor(() => expect(text()).toContain("4 bots, 2 skills, 2 logins, 1Password, your settings, and 3 chats came over from This computer."));
       expect(text()).not.toContain("by themselves");
       expect(host.querySelector('[data-welcome-step="bring"]'), "never moved off a step the person opened").not.toBeNull();
-      click("More");
-      expect(text()).toContain("Start fresh");
-      click("Choose a team");
-      expect(host.querySelector("[data-team-library]")).not.toBeNull();
+      for (const label of ["More", "Choose a team", "Continue"]) expect(button(label)).toBeUndefined();
+      expect(host.querySelector("[data-team-library]")).toBeNull();
+      expect(rail().hasAttribute("data-finished")).toBe(true);
     });
 
     it("a whole send says what arrived and nothing about more coming", async () => {

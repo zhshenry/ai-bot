@@ -51,7 +51,7 @@
   },
   "boundaries": {
     "rootSync": true,
-    "fullWindowsRerunAfterThisBatch": false,
+    "fullWindowsRerunAfterThisBatch": true,
     "installationExecuted": false,
     "welinkDeferredByUser": true,
     "isolatedReactDomOnly": true,
@@ -66,5 +66,17 @@
     "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\continuous-ui-contract-root-sync.json",
     "sha256": "10f05b313f0719d8ece87cfe75b6b69ccf22877bde0d42fdbb8fb97809d96410",
     "indexPreserved": true
+  },
+  "fullWindowsAfterBatch": {
+    "run": 46601164963,
+    "sha": "6e6029356db9d06f3d536154491db1a2e16ad75c",
+    "status": "failed",
+    "totalFiles": 2843,
+    "failedFiles": 242,
+    "passed": 38425,
+    "failed": 450,
+    "skipped": 1026,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-6e6029356d.json"
   }
 }
