@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { once } from 'node:events'
 import { randomUUID, generateKeyPairSync, verify } from 'node:crypto'
 import { mkdtempSync, readdirSync, unlinkSync, rmdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -7,7 +8,6 @@ import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { spawn } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { freePort } from '../release/desktop-verification.mjs'
 import { createReceiver } from './server.mjs'
 import { DeliveryError, GitHubDelivery } from './github.mjs'
 import { formatIssue, normalize, issueMarker } from './payload.mjs'
@@ -22,8 +22,7 @@ async function fixture(t, github = { create: async () => 1, find: async () => nu
   let url
   async function open() {
     receiver = createReceiver({ dbPath, github, clock: () => now, rateSalt: 'test-only-salt', workerInterval: 0, ...options })
-    const safePort = await freePort()
-    await new Promise(accept => receiver.server.listen(safePort, '127.0.0.1', accept))
+    await once(receiver.server.listen(0, '127.0.0.1'), 'listening')
     url = 'http://127.0.0.1:' + receiver.server.address().port
   }
   await open()
@@ -266,7 +265,7 @@ test('the real service entrypoint still accepts and persists feedback while GitH
   writeFileSync(keyFile, keys.privateKey.export({ type: 'pkcs1', format: 'pem' }), { mode: 0o600 })
   writeFileSync(mockFile, "globalThis.fetch = async () => { throw new Error('simulated offline') }\n")
   const child = spawn(process.execPath, ['--import', pathToFileURL(mockFile).href, fileURLToPath(new URL('./server.mjs', import.meta.url))], {
-    env: { ...process.env, GITHUB_APP_ID: '123', GITHUB_INSTALLATION_ID: '456', GITHUB_REPOSITORY: 'owner/feedback', GITHUB_PRIVATE_KEY_FILE: keyFile, FEEDBACK_DB_PATH: dbPath, FEEDBACK_RATE_SALT: 'test-only-salt-longer-than-thirty-two', PORT: String(await freePort()) },
+    env: { ...process.env, GITHUB_APP_ID: '123', GITHUB_INSTALLATION_ID: '456', GITHUB_REPOSITORY: 'owner/feedback', GITHUB_PRIVATE_KEY_FILE: keyFile, FEEDBACK_DB_PATH: dbPath, FEEDBACK_RATE_SALT: 'test-only-salt-longer-than-thirty-two', PORT: '0' },
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true,
   })

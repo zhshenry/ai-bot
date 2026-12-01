@@ -15,20 +15,31 @@ export async function connectPage(port, matches) {
   const target = await until(async () => {
     try { return (await fetch(`http://127.0.0.1:${port}/json/list`).then(response => response.json())).find(target => target.type === "page" && matches(target.url)); } catch { return undefined; }
   }, 60_000, "debug page");
-  const socket = new WebSocket(target.webSocketDebuggerUrl), pending = new Map(); let id = 0;
+  const socket = new WebSocket(target.webSocketDebuggerUrl), pending = new Map(); let id = 0, onLoad;
   await new Promise((resolve, reject) => { socket.addEventListener("open", resolve, { once: true }); socket.addEventListener("error", reject, { once: true }); });
   socket.addEventListener("message", event => {
     const message = JSON.parse(String(event.data)), call = pending.get(message.id);
+    if (message.method === "Page.loadEventFired") onLoad?.();
     if (!call) return;
     pending.delete(message.id); clearTimeout(call.timer);
-    if (message.error) call.reject(new Error(message.error.message)); else call.resolve(message.result);
+    if (message.error) call.reject(new Error(call.method + ": " + message.error.message)); else call.resolve(message.result);
   });
   const send = (method, params = {}) => new Promise((resolve, reject) => {
     const current = ++id, timer = setTimeout(() => { pending.delete(current); reject(new Error("DevTools timed out: " + method)); }, 30_000);
-    pending.set(current, { resolve, reject, timer }); socket.send(JSON.stringify({ id: current, method, params }));
+    pending.set(current, { resolve, reject, timer, method }); socket.send(JSON.stringify({ id: current, method, params }));
   });
   return {
     send,
+    async reload() {
+      await send("Page.enable");
+      let timer;
+      const loaded = new Promise((resolve, reject) => {
+        onLoad = resolve;
+        timer = setTimeout(() => reject(new Error("DevTools timed out: Page.loadEventFired")), 30_000);
+      });
+      try { await Promise.all([send("Page.reload"), loaded]); }
+      finally { clearTimeout(timer); onLoad = undefined; }
+    },
     async evaluate(expression) {
       const result = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, userGesture: true });
       if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text);

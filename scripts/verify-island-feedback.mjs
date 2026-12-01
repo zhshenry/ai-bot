@@ -93,7 +93,7 @@ try {
   shelf.close(); shelf = undefined;
   report.checks.push("legacy workspace language matches the island before a desktop choice exists");
   await main.evaluate("window.ogb.desktopLanguage.set('en')");
-  await main.send("Page.reload");
+  await main.reload();
   await until(() => main.evaluate("document.documentElement?.lang === 'en' && Boolean(document.querySelector('[data-island-toggle]'))"));
   await click(main, en["island.toggle"]);
   shelf = await connectPage(desktop.port, url => url.includes("window=island") && !url.includes("island-chat"));
@@ -146,7 +146,7 @@ try {
   await shelf.evaluate("window.ogb.island.filesAdd(" + JSON.stringify([original]) + ")");
   report.checks.push("note edit keeps ID, delete/cancel works, clearing references preserves the real file");
   await input(shelf, ".island-notes textarea", "Unsent sticky draft");
-  await shelf.send("Page.reload");
+  await shelf.reload();
   await until(() => shelf.evaluate("document.querySelector('.island-notes textarea')?.value === 'Unsent sticky draft'")); report.checks.push("sticky draft survives renderer reload");
   await noteAction(shelf, en["island.edit"]);
   await until(() => shelf.evaluate("Boolean(document.querySelector('.island-note-editor .island-shelf-confirm'))"));
@@ -221,7 +221,7 @@ try {
   assert.equal(await shelf.evaluate("document.documentElement.scrollWidth <= innerWidth"), true);
   report.checks.push("side dock preserves controls without horizontal overflow");
   await shelf.evaluate("localStorage.setItem('aibot-skin','midnight')");
-  await shelf.send("Page.reload");
+  await shelf.reload();
   await until(() => shelf.evaluate("Boolean(document.querySelector('.island-shelf'))"));
   await shelf.capture(join(evidence, "island-side-dark.png"));
   await shelf.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });

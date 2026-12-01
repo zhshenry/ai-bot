@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, statSync, symlinkSync, truncateSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, statSync, symlinkSync, truncateSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -787,7 +787,10 @@ describe("a live folder page", () => {
     writeFileSync(join(dash, "build.zip"), "x");
     expect(await apps.refreshLive()).toBe(0);
     patch(THREAD, "m1", { app: { ...row("m1").app!, title: "Sales" } });
-    writeFileSync(join(dash, "data.csv"), "day,sales\n1,11\n");
+    const csv = join(dash, "data.csv");
+    const { atime, mtimeMs } = statSync(csv);
+    writeFileSync(csv, "day,sales\n1,11\n");
+    utimesSync(csv, atime, new Date(mtimeMs + 2_000));
     expect(await apps.refreshLive()).toBe(1);
     expect(row("m1").app).toMatchObject({ title: "Sales", rev: 1 });
     // The folder swapped for a link to another one: not the folder the page was shown from.
