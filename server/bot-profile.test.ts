@@ -121,7 +121,9 @@ describe("mascotBody", () => {
         "rocket, anaar, chakri, sparkler, bomb, laddu, chakli, jalebi, katli, karanji, " +
         "obj-controller, obj-barbell, obj-mug, obj-lightbulb, obj-chat, obj-sprout, obj-watering-can, obj-book, " +
         "obj-brain, obj-bull, obj-bunny, obj-camera, obj-cat, obj-cloud, obj-egg, obj-ghost, obj-magnifier, " +
-        "obj-paint-brush, obj-palette, obj-rocket, or obj-witch-hat",
+        "obj-paint-brush, obj-palette, obj-rocket, obj-witch-hat, " +
+        "ono-ring, ono-orb, ono-square, ono-drop, ono-sail, ono-hex, ono-cloud, ono-flower, ono-ghost, ono-pill, ono-star, ono-bear, " +
+        "ono-orbit, ono-grid, ono-waves, ono-plus, ono-sails, ono-half, ono-gear, ono-hexdot, ono-moon, ono-stack, ono-arch, or ono-diamond",
     });
   });
 });

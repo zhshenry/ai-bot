@@ -59,7 +59,7 @@ describe("file and process probes", () => {
   it("runs ps on macOS and Linux and tasklist on Windows, without a shell", async () => {
     const calls: unknown[] = [];
     const run = async (file: string, args: string[]) => { calls.push([file, args]); return ""; };
-    await listProcesses("win32", run); await listProcesses("linux", run); await listProcesses("win32", run);
+    await listProcesses("darwin", run); await listProcesses("linux", run); await listProcesses("win32", run);
     expect(calls).toEqual([["ps", ["-axo", "pid=,comm="]], ["ps", ["-axo", "pid=,comm="]], ["tasklist", ["/fo", "csv", "/nh"]]]);
   });
   it("lists this machine's processes, this one included", async () => {

@@ -1,4 +1,3 @@
-// Anything touching the new dir before ensureDirs() runs would make the ~/.opengrokbot rename a no-op: this pins the order.
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -22,7 +21,6 @@ beforeAll(async () => {
   home = mkdtempSync(join(tmpdir(), "aibot-legacy-test-"));
   const legacy = join(home, ".opengrokbot");
   mkdirSync(legacy, { recursive: true });
-  // A non-product shadow: an empty map would select the full default fleet, whose CLI probes are not part of this test.
   writeFileSync(join(legacy, "config.json"), JSON.stringify({
     instances: { fixture: { driver: "migration-test-shadow" } },
   }));
@@ -58,11 +56,13 @@ afterAll(async () => {
   await removeTempDir(home);
 });
 
-describe("legacy data dir", () => {
-  it("is renamed to the new name on first boot, with its contents and a fresh environment id", () => {
+describe("independent data directory", () => {
+  it("leaves another product's folder untouched and starts with its own environment id", () => {
     const fresh = join(home, ".aibot");
-    expect(existsSync(join(home, ".opengrokbot"))).toBe(false);
-    expect(readFileSync(join(fresh, "keep-me.txt"), "utf8")).toBe("carried over");
+    expect(readFileSync(join(home, ".opengrokbot", "keep-me.txt"), "utf8")).toBe("carried over");
+    expect(JSON.parse(readFileSync(join(home, ".opengrokbot", "config.json"), "utf8"))).toEqual({ instances: { fixture: { driver: "migration-test-shadow" } } });
+    expect(existsSync(join(fresh, "keep-me.txt"))).toBe(false);
+    expect(existsSync(join(fresh, "config.json"))).toBe(false);
     expect(readFileSync(join(fresh, "environment-id"), "utf8").trim()).toMatch(/^[0-9a-f-]{36}$/);
   });
 });

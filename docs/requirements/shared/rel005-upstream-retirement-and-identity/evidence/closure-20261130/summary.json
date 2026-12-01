@@ -1061,5 +1061,35 @@
     "rootSync": true,
     "fullWindowsRerun": false,
     "installed": false
+  },
+  "dataPlatformBatch": {
+    "report": "data-platform-batch.json",
+    "files": 22,
+    "passed": 372,
+    "failed": 3,
+    "skipped": 14,
+    "failures": [
+      {
+        "file": "server/memory-store.test.ts",
+        "name": "resolveMemoryPath refuses a topic file that is a symlink out of the workspace",
+        "error": "Error: EPERM: operation not permitted, symlink 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-memory-outside-ivPMoO\\secret.txt' -> 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-nIzZKo\\.aibot\\workspaces\\store-bot-60700-1\\memory\\leak.md'"
+      },
+      {
+        "file": "server/memory-store.test.ts",
+        "name": "resolveMemoryPath refuses when memory/ or memory/log itself links elsewhere",
+        "error": "Error: EPERM: operation not permitted, symlink 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-memory-outside-ivPMoO' -> 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-nIzZKo\\.aibot\\workspaces\\store-bot-60700-2\\memory'"
+      },
+      {
+        "file": "server/memory-store.test.ts",
+        "name": "resolveMemoryPath refuses when MEMORY.md itself is a symlink",
+        "error": "Error: EPERM: operation not permitted, symlink 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-memory-outside-ivPMoO\\elsewhere.md' -> 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-nIzZKo\\.aibot\\workspaces\\store-bot-60700-3\\MEMORY.md'"
+      }
+    ],
+    "typecheck": "passed",
+    "lint": "passed",
+    "noNewSkips": true,
+    "rootSync": true,
+    "fullWindowsRerun": false,
+    "installed": false
   }
 }

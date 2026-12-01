@@ -55,10 +55,12 @@ describe("Mistral (Vibe) ACP driver", () => {
     return { instance, recorder };
   }
 
-  it("is a built-in engine in fresh and existing fleets", () => {
-    expect(BUILT_IN_DRIVERS.some((driver) => driver.driverKind === "mistralVibeAgent")).toBe(true);
-    expect(instanceConfigs({}).mistralVibe?.driver).toBe("mistralVibeAgent");
-    expect(instanceConfigs({ instances: { claude: { driver: "claudeAgent" } } }).mistralVibe?.driver).toBe("mistralVibeAgent");
+  it("keeps the adapter out of the default fleet and preserves explicit configurations", () => {
+    expect(BUILT_IN_DRIVERS.some((driver) => driver.driverKind === "mistralVibeAgent")).toBe(false);
+    expect(instanceConfigs({}).mistralVibe).toBeUndefined();
+    expect(instanceConfigs({ instances: { claude: { driver: "claudeAgent" } } }).mistralVibe).toBeUndefined();
+    expect(instanceConfigs({ instances: { customVibe: { driver: "mistralVibeAgent" } } }).customVibe?.driver).toBe("mistralVibeAgent");
+    expect(instanceConfigs({})["pi-agent"]?.driver).toBe("pi-agent");
     expect(MistralVibeAgentDriver.metadata).toMatchObject({ displayName: "Mistral (Vibe)", access: "subscription" });
   });
 

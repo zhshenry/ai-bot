@@ -84,3 +84,5 @@ proposal.md 是具体需求的唯一入口，README.md 用于总表和分类导�
 进度：7 项需求；设计中 1 项，开发中 1 项，待验收 3 项，已完成 2 项。具体完成范围和后续验证以各需求正文为准。
 
 REL005 [平台与工具契约回归](shared/rel005-upstream-retirement-and-identity/platform-tools-batch.md)：225 项通过，完整 Windows 与安装门禁继续，WeLink 后补。
+
+REL005 [独立数据与平台回归](shared/rel005-upstream-retirement-and-identity/data-platform-batch.md)：372 通过，3 项本机符号链接权限失败保留待 runner，完整 Windows 与安装继续。

@@ -15,7 +15,7 @@ describe("the default data folder", () => {
     const home = mkdtempSync(join(tmpdir(), "ai-bot-data-compat-"));
     try {
       const current = join(home, ".aibot");
-      for (const name of [".onobot", ".ai-bot", ".aibot", ".opengrokbot"]) mkdirSync(join(home, name));
+      for (const name of [".onobot", ".ai-bot", ".opengrokbot"]) mkdirSync(join(home, name));
       expect(defaultDataDir({}, () => home, () => null)).toBe(current);
       expect(defaultDataDir({ AI_BOT_DATA_DIR: "explicit-new" }, () => home)).toBe("explicit-new");
       expect(defaultDataDir({ ONOBOT_DATA_DIR: "explicit-legacy" }, () => home)).toBe("explicit-legacy");

@@ -93,3 +93,5 @@
 - [x] 主 API 的 Pi／CLI 委派、模型与权限、触发器地址、浏览器、电脑排队和问题卡回归；修复触发器读取、排队设置与紧急取消。7 文件 445 通过、8 既有跳过，类型与 Lint 通过；全量 Windows 和安装仍待完成。见 [本批记录](main-api-runtime-batch.md)。
 
 - [x] 平台与工具契约：225 通过、8 既有跳过，类型、Lint 和中英文本地化通过；保留团队、导出和权限覆盖，完整 Windows 与安装继续。见[本批记录](platform-tools-batch.md)。
+
+- [x] 独立数据与平台修正：22 文件 372 通过，3 项本机符号链接 EPERM 保留待 runner，14 既有跳过，类型与 Lint 通过。见[记录](data-platform-batch.md)；完整 Windows 与安装继续。

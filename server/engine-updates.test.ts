@@ -60,11 +60,13 @@ describe("the version table", () => {
       const installs = Boolean(npmPackageOf(driver.install) || driver.install?.standalone || driver.install?.managed);
       if (installs) expect(ENGINE_VERSIONS[driver.driverKind], driver.driverKind).toBeDefined();
     }
+    const plans = enginePlans(BUILT_IN_DRIVERS);
     for (const [kind, pin] of Object.entries(ENGINE_VERSIONS)) {
-      expect(BUILT_IN_DRIVERS.some((driver) => driver.driverKind === kind), kind).toBe(true);
+      if (!BUILT_IN_DRIVERS.some((driver) => driver.driverKind === kind)) expect(plans.some((plan) => plan.driverKind === kind), kind).toBe(false);
       if (pin.target !== LATEST) expect(isNewerVersion(pin.minimum, pin.target), kind).toBe(false);
     }
-    for (const plan of enginePlans(BUILT_IN_DRIVERS)) {
+    for (const plan of plans) {
+      expect(BUILT_IN_DRIVERS.some((driver) => driver.driverKind === plan.driverKind), plan.driverKind).toBe(true);
       if (plan.standalone) expect(plan.pin.target).toBe(plan.standalone.version);
     }
   });
