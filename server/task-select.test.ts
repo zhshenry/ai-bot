@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { launchVerificationServer, type VerificationServer } from "../scripts/control-ai-bot.ts";
 
-describe("creating a chat without selecting it", () => {
+describe("legacy selection requests resolve the continuous chat", () => {
   let fixture: VerificationServer;
   const api = async (method: string, path: string, body?: unknown) => {
     const response = await fetch(`${fixture.info.url}${path}`, {
@@ -21,20 +21,26 @@ describe("creating a chat without selecting it", () => {
     await fixture?.close();
   });
 
-  it("creates a chat without switching the bot's open chat when select is false", async () => {
+  it("returns the original chat and does not add a task when select is false", async () => {
     const bot = (await api("POST", "/api/bots", { name: "Select fixture" })).body.bot;
     const created = await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Quick asks", select: false });
-    expect(created.status).toBe(201);
-    expect(created.body.task.title).toBe("Quick asks");
+    expect(created.status).toBe(200);
+    expect(created.body.task.threadId).toBe(bot.threadId);
+    expect(created.body.task.title).toBe(bot.tasks.find((task: any) => task.threadId === bot.threadId).title);
     const after = (await api("GET", "/api/bots?messages=0")).body.bots.find((b: any) => b.id === bot.id);
     expect(after.threadId).toBe(bot.threadId);
-    expect(after.tasks.map((t: any) => t.threadId)).toContain(created.body.task.threadId);
+    expect(after.tasks.map((t: any) => t.threadId)).toEqual([bot.threadId]);
   });
 
-  it("still selects a new chat by default", async () => {
+  it("returns the same chat on repeated calls without a select parameter", async () => {
     const bot = (await api("POST", "/api/bots", { name: "Default select" })).body.bot;
     const created = await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Picked" });
-    expect((await api("GET", "/api/bots?messages=0")).body.bots.find((b: any) => b.id === bot.id).threadId).toBe(created.body.task.threadId);
+    expect(created).toMatchObject({ status: 200, body: { task: { threadId: bot.threadId } } });
+    const repeated = await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Second attempt" });
+    expect(repeated).toMatchObject({ status: 200, body: { task: { threadId: bot.threadId } } });
+    const after = (await api("GET", "/api/bots?messages=0")).body.bots.find((b: any) => b.id === bot.id);
+    expect(after.threadId).toBe(bot.threadId);
+    expect(after.tasks.map((t: any) => t.threadId)).toEqual([bot.threadId]);
   });
 
   it("refuses a select that is not a boolean", async () => {

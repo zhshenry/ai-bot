@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import type { BotLibrary } from "../../../shared/bot-library";
-import type { Bot, Message } from "@/state/store";
+import { BotEditorStore, initialState, type Bot, type Message } from "@/state/store";
 
 const fixture = vi.hoisted(() => ({ dispatch: vi.fn(), opened: [] as string[], skills: [] as unknown[], skillBurger: true }));
 vi.mock("@/state/store-select", async (importOriginal) => ({
@@ -18,8 +18,11 @@ vi.mock("../bot-settings/SkillsSection", async (importOriginal) => ({
 }));
 vi.mock("@/lib/use-feature", () => ({ useFeature: () => fixture.skillBurger }));
 vi.mock("@/lib/page-open", () => ({ usePageOpener: () => (url: string) => fixture.opened.push(url) }));
+vi.mock("../ChatMoreMenu", () => ({ useChatMoreItems: () => ({ items: [] }) }));
+vi.mock("../ModelPicker", () => ({ ModelPicker: () => null, EffortRow: () => null }));
 
 const { LibraryTab, LIBRARY_SHOWN } = await import("./LibraryTab");
+const { DetailsTab } = await import("./DetailsTab");
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -96,7 +99,7 @@ it("lists what the bot made in every conversation, newest first, each with the c
   expect(files).toContain("Old notes");
   expect(host.textContent).not.toContain("Gone page");
   expect(host.textContent).not.toContain("From this conversation");
-  expect(host.querySelector('[data-panel-page="memory"]')).not.toBeNull();
+  expect(host.querySelector('[data-panel-page="memory"]')).toBeNull();
 });
 
 it("opens a page by its link, and an app from another conversation at its message there", async () => {
@@ -134,15 +137,23 @@ it("shows the newest few of a long group, then Show all opens the rest in place"
   expect(host.querySelector('[data-library-more="pages"]')).toBeNull();
 });
 
-it("counts a saved Skill Burger among the bot's skills only while Skill Burger is on", async () => {
+it("counts a saved workflow in Details when enabled and leaves the Library focused on outputs", async () => {
   fixture.skills = [
     { name: "weekly-report", source: "skill-burger:scout", enabled: true },
     { name: "tidy-notes", source: "conversation", enabled: true },
   ];
   await render(makeBot());
+  expect(host.querySelector('[data-panel-page="skills"]')).toBeNull();
+  const bot = makeBot();
+  const value = { state: { ...initialState, bots: [bot] }, dispatch: fixture.dispatch,
+    flushBotPatches: async () => null, refreshModels: async () => {}, refreshInstances: async () => {} };
+  const renderDetails = () => act(async () => root.render(createElement(BotEditorStore, { value,
+    children: createElement(DetailsTab, { bot, derived: { botRoutines: [] } as never, onOpen: () => {} }),
+  })));
+  await renderDetails();
   expect(host.querySelector('[data-panel-page="skills"]')!.textContent).toContain("2");
   fixture.skillBurger = false;
-  await render(makeBot());
+  await renderDetails();
   expect(host.querySelector('[data-panel-page="skills"]')!.textContent).toContain("1");
   expect(host.querySelector('[data-panel-page="skills"]')!.textContent).not.toContain("2");
 });

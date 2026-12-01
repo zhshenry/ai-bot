@@ -496,7 +496,7 @@ const __APP_VERSION__: string;
       credentialStore?: { unreadable(): Promise<boolean>; reset(): Promise<"reset" | "cancelled" | "quitting" | "failed" | "readable"> };
       /** Save a provider credential through Electron's OS-backed store. */
       setCredential?(
-        name: "openaiApiKey" | "anthropicApiKey" | "openrouterApiKey" | "mistralApiKey" | "cerebrasApiKey" | "groqApiKey" | "greenferenceApiKey" | "modelgoApiKey" | "metaApiKey" | "deepseekApiKey" | "openaiCompatApiKey" | "xaiApiKey" | "boxToken" | "opencodeGoApiKey" | "geminiTtsKey" | "customTtsKey" | "siliconflowTtsKey" | "minimaxTtsKey" | "jevApiKey" | "openrouterDeciderKey" | "workersAiToken" | "customDeciderKey" | "openaiImageApiKey" | "customImageApiKey" | "openaiLiveKey" | "geminiImageApiKey" | "seedreamImageApiKey" | "bailianImageApiKey" | "siliconflowImageApiKey" | "qwenTtsKey" | "doubaoTtsKey" | "tencentTtsSecretId" | "tencentTtsSecretKey" | "qwenLiveKey" | "doubaoLiveKey",
+        name: "openaiApiKey" | "anthropicApiKey" | "openrouterApiKey" | "mistralApiKey" | "cerebrasApiKey" | "groqApiKey" | "greenferenceApiKey" | "modelgoApiKey" | "metaApiKey" | "deepseekApiKey" | "openaiCompatApiKey" | "xaiApiKey" | "boxToken" | "opencodeGoApiKey" | "geminiTtsKey" | "customTtsKey" | "siliconflowTtsKey" | "minimaxTtsKey" | "jevApiKey" | "openaiImageApiKey" | "customImageApiKey" | "openaiLiveKey" | "geminiImageApiKey" | "seedreamImageApiKey" | "bailianImageApiKey" | "siliconflowImageApiKey" | "qwenTtsKey" | "doubaoTtsKey" | "tencentTtsSecretId" | "tencentTtsSecretKey" | "qwenLiveKey" | "doubaoLiveKey",
         value: string,
         options?: { everyClaudeBot?: false },
       ): Promise<ConfigStatus>;

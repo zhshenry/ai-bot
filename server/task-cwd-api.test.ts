@@ -4,8 +4,8 @@ import { expect, it } from "vitest";
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
 import { readRegistry } from "./testing/registry.ts";
 
-it("pins an explicitly chosen new-thread folder without moving existing sessions or the bot default", async () => {
-  const fixture = await launchVerificationServer();
+it("pins the continuous chat's working directory on its first turn and refuses legacy folder overrides", async () => {
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
   const evidence: unknown[] = [];
   const api = async (method: string, path: string, body?: unknown, token?: string) => {
     const response = await fetch(`${fixture.info.url}${path}`, {
@@ -32,48 +32,51 @@ it("pins an explicitly chosen new-thread folder without moving existing sessions
     const { bot } = (await api("POST", "/api/bots", { name: "Folder fixture" })).body;
     expect((await api("PATCH", `/api/bots/${bot.id}`, { cwd: original })).status).toBe(200);
     const ordinary = await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Default at first turn" });
-    expect(ordinary.status).toBe(201);
+    expect(ordinary.status).toBe(200);
+    expect(ordinary.body.task.threadId).toBe(bot.threadId);
     expect(ordinary.body.task).not.toHaveProperty("cwd");
-    const explicit = await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Chosen before first turn", cwd: `  ${chosen}  ` });
-    expect(explicit.status).toBe(201);
-    expect(explicit.body.task.cwd).toBe(chosen);
-    expect(explicit.body.bot.cwd).toBe(original);
-    const threadId = explicit.body.task.threadId;
+    const threadId = bot.threadId;
     const persisted = () => readRegistry(fixture.info.dataDir).bots.find((item: any) => item.id === bot.id);
-    expect(persisted().tasks.find((task: any) => task.threadId === threadId).cwd).toBe(chosen);
+    expect(persisted().cwd).toBe(original);
 
     const beforeInvalid = persisted().tasks.length;
-    for (const cwd of ["relative/path", join(chosen, "missing"), file, 7, [], null, ""]) {
+    for (const cwd of [chosen, "relative/path", join(chosen, "missing"), file, 7, [], null, ""]) {
       expect((await api("POST", `/api/bots/${bot.id}/tasks`, { cwd })).status).toBe(400);
     }
     expect(persisted().tasks).toHaveLength(beforeInvalid);
     expect(persisted().threadId).toBe(threadId);
     expect((await api("PATCH", `/api/bots/${bot.id}/tasks/${threadId}`, { cwd: later })).status).toBe(400);
-    expect((await api("PATCH", `/api/bots/${bot.id}`, { cwd: later })).status).toBe(200);
-
-    const run = async (task: string, text: string, expectedCwd: string) => {
-      await control(["send", "--bot", bot.id, "--task", task, "--text", text]);
-      expect((await control(["wait", "--bot", bot.id, "--task", task, "--timeout", "30"])).status).toBe("settled");
-      const dump = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8"));
-      expect(realpathSync(dump.cwd)).toBe(realpathSync(expectedCwd));
-      evidence.push({ receipt: { cwd: dump.cwd, prompt: dump.prompt } });
+    const run = async (text: string) => {
+      await control(["send", "--bot", bot.id, "--task", threadId, "--text", text]);
+      expect((await control(["wait", "--bot", bot.id, "--task", threadId, "--timeout", "30"])).status).toBe("settled");
+      const trace = readFileSync(fixture.turnPromptsPath, "utf8").trim().split("\n")
+        .map(line => JSON.parse(line)).findLast(row => row.threadId === threadId);
+      expect(trace?.driverKind).toBe("pi-agent");
+      expect(realpathSync(trace.cwd)).toBe(realpathSync(original));
+      evidence.push({ receipt: { cwd: trace.cwd, threadId: trace.threadId } });
     };
-    await run(threadId, "Check the explicitly chosen project", chosen);
-    expect((await api("PATCH", `/api/bots/${bot.id}/tasks/${threadId}`, { cwd: original })).status).toBe(400);
-    await run(threadId, "Continue in the same project", chosen);
-    await run(ordinary.body.task.threadId, "Use the current bot default", later);
-    expect(persisted().tasks.find((task: any) => task.threadId === threadId).cwd).toBe(chosen);
+    await run("Check the selected project");
+    expect((await api("PATCH", `/api/bots/${bot.id}/tasks/${threadId}`, { cwd: later })).status).toBe(400);
+    expect((await api("PATCH", `/api/bots/${bot.id}`, { cwd: later })).status).toBe(200);
+    await run("Continue in the same project");
+    expect(persisted().tasks.find((task: any) => task.threadId === threadId).cwd).toBe(original);
     expect(persisted().cwd).toBe(later);
-    await control(["messages", "--bot", bot.id, "--task", threadId, "--limit", "10"]);
+    const history = await api("GET", `/api/threads/${threadId}/messages?limit=10`);
+    expect(history.status).toBe(200);
+    expect(history.body.messages.filter((message: any) => message.role === "user").map((message: any) => message.text))
+      .toEqual(["Check the selected project", "Continue in the same project"]);
 
     const pairing = (await api("POST", "/api/auth/pairing", { scopes: ["client"] })).body;
     const session = (await api("POST", "/api/auth/pair", { code: pairing.code, label: "Chat-only fixture" })).body;
     expect(typeof session.token).toBe("string");
     const beforeClient = persisted().tasks.length;
-    expect((await api("POST", `/api/bots/${bot.id}/tasks`, { cwd: chosen }, session.token)).status).toBe(403);
-    expect((await api("POST", `/api/bots/${bot.id}/tasks`, { cwd: "missing" }, session.token)).status).toBe(403);
+    const clientOverride = await api("POST", `/api/bots/${bot.id}/tasks`, { cwd: chosen }, session.token);
+    expect(clientOverride.status).toBe(400);
+    expect(await api("POST", `/api/bots/${bot.id}/tasks`, { cwd: "missing" }, session.token)).toEqual(clientOverride);
     expect(persisted().tasks).toHaveLength(beforeClient);
-    expect((await api("POST", `/api/bots/${bot.id}/tasks`, {}, session.token)).status).toBe(201);
+    expect(await api("POST", `/api/bots/${bot.id}/tasks`, {}, session.token))
+      .toMatchObject({ status: 200, body: { task: { threadId } } });
+    expect(persisted().tasks).toHaveLength(beforeClient);
   } finally {
     const evidencePath = `${fixture.info.logPath}.task-cwd.json`;
     writeFileSync(evidencePath, JSON.stringify({ fixture: fixture.info, evidence }, null, 2));

@@ -9,7 +9,8 @@ it("the configured address always wins", () => {
 it("falls back to the session's own address only when other devices can safely use it", () => {
   expect(pairingLinkBase(null, "https://maus.example.com")).toBe("https://maus.example.com");
   expect(pairingLinkBase(null, "http://192.168.1.20:8799")).toBe("http://192.168.1.20:8799");
-  expect(pairingLinkBase(null, "http://mac-mini.tail1234.ts.net:8799")).toBe("http://mac-mini.tail1234.ts.net:8799");
+  expect(pairingLinkBase(null, "http://host.tail1234.ts.net:8799")).toBeNull();
+  expect(pairingLinkBase(null, "https://host.tail1234.ts.net")).toBe("https://host.tail1234.ts.net");
   expect(pairingLinkBase(null, "http://203.0.113.9:8799")).toBeNull();
   expect(pairingLinkBase(null, "http://maus.example.com")).toBeNull();
   expect(pairingLinkBase(null, "http://127.0.0.1:8799")).toBeNull();

@@ -9,7 +9,11 @@ vi.mock("./DesktopCapabilities", async (importOriginal) => ({
   ...await importOriginal<typeof import("./DesktopCapabilities")>(),
   useDesktopCapabilities: () => ({ capabilities: { dictation: { available: false }, host: { packaged: true, platform: "other" }, localComputer: { available: false } }, ready: true }),
 }));
-vi.mock("@/lib/cloud-guest", () => ({ useCanWriteIn: () => true, useReactor: () => "user" }));
+vi.mock("@/lib/cloud-guest", async (original) => ({
+  ...await original<typeof import("@/lib/cloud-guest")>(),
+  useCanWriteIn: () => true,
+  useReactor: () => "user",
+}));
 vi.mock("./ModelPicker", () => ({ ModelPicker: () => null }));
 
 const { ChatView } = await import("./ChatView");
@@ -74,8 +78,10 @@ afterAll(() => {
 });
 
 describe("an automation's line in the chat", () => {
-  it("lets Advanced mode hide routine updates and open the bot's run history", async () => {
+  it("keeps routine updates and approvals visible with obsolete activity preferences", async () => {
     localStorage.setItem("aibot-advanced-mode", "1");
+    localStorage.setItem("aibot-advanced-chat-automation", "hide");
+    localStorage.setItem("aibot-advanced-chat-tools", "hide");
     try {
       await draw(transcript([
         { id: "routine", parentId: "m2", role: "bot", kind: "text", text: "No new calls.", at: at(3), automation: line("run-1") },
@@ -83,28 +89,12 @@ describe("an automation's line in the chat", () => {
         { id: "pending-tool", parentId: "resolved-tool", role: "bot", kind: "options", at: at(5), automation: line("run-1", { copyOf: "tool-2", needsYou: true }), card: { title: "Pending tool call", subtitle: "Read fixture", options: ["Allow", "Deny"], requestId: "tool-2", tool: "Bash" } },
         { id: "approval", parentId: "pending-tool", role: "bot", kind: "text", text: "Please confirm.", at: at(6), automation: line("run-2", { needsYou: true }) },
       ]));
-      const button = (name: string) => [...document.querySelectorAll("button")].find((item) => item.textContent?.trim() === name)!;
-      flushSync(() => button(t("chat.automation.activity")).click());
-      flushSync(() => document.querySelector<HTMLButtonElement>('[role="switch"][aria-label="' + t("chat.automation.showInChat") + '"]')!.click());
-      expect(document.querySelector('[data-mid="routine"]')).toBeNull();
+      expect([...document.querySelectorAll("button")].find(button => button.textContent?.trim() === t("chat.automation.activity"))).toBeUndefined();
+      expect(document.querySelector('[data-mid="routine"]')?.textContent).toContain("No new calls.");
       expect(document.querySelector('[data-mid="approval"]')?.textContent).toContain("Please confirm.");
       expect(document.querySelector('[data-mid="m2"]')?.textContent).toContain("Here is the draft.");
-      expect(localStorage.getItem("aibot-advanced-chat-automation")).toBe("hide");
-      const tools = document.querySelector<HTMLButtonElement>('[role="switch"][aria-label="' + t("chat.automation.showTools") + '"]')!;
-      expect(tools.getAttribute("aria-checked")).toBe("true");
       expect(document.querySelector('[data-mid="resolved-tool"]')).not.toBeNull();
-      flushSync(() => tools.click());
-      expect(tools.getAttribute("aria-checked")).toBe("false");
-      expect(document.querySelector('[data-mid="resolved-tool"]')).toBeNull();
       expect(document.querySelector('[data-mid="pending-tool"]')).not.toBeNull();
-      expect(document.querySelector('[data-mid="approval"]')?.textContent).toContain("Please confirm.");
-      flushSync(() => tools.click());
-
-      dispatch.mockClear();
-      flushSync(() => button(t("chat.automation.openLogs")).click());
-      expect(dispatch).toHaveBeenCalledWith({ type: "showRoutines", section: "logs", botId: "pepper" });
-      flushSync(() => document.querySelector<HTMLButtonElement>('[role="switch"][aria-label="' + t("chat.automation.showInChat") + '"]')!.click());
-      expect(document.querySelector('[data-mid="routine"]')?.textContent).toContain("No new calls.");
     } finally {
       localStorage.removeItem("aibot-advanced-mode");
       localStorage.removeItem("aibot-advanced-chat-automation");

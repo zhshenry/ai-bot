@@ -1,15 +1,15 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
+import { launchVerificationServer, runControlAiBot, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-ai-bot.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
 it("survives a real server crash: queued sends keep receipts, cancellation and uncertain dispatch never replay", async () => {
-  const fixture = await launchVerificationServer();
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
   const { url, dataDir, logPath } = fixture.info;
   let restarted: ChildProcess | undefined;
   const evidence: unknown[] = [];
@@ -25,8 +25,8 @@ it("survives a real server crash: queued sends keep receipts, cancellation and u
   };
   // A second person on a paired device: what they queue stays theirs through the wait, the crash and the restart. A row
   // written straight to the database below keeps the older name-only shape.
-  const PAIRED = { name: "Safari on Mac", id: expect.stringMatching(/^p_[\w-]{22}$/) };
-  const PAIRED_ROW = { name: "Safari on Mac" };
+  const PAIRED = { name: "Chrome on Windows", id: expect.stringMatching(/^p_[\w-]{22}$/) };
+  const PAIRED_ROW = { name: "Chrome on Windows" };
   let pairedToken = "";
   const asPairedPerson = async (path: string, body: unknown) => {
     const response = await fetch(`${url}${path}`, {
@@ -40,7 +40,10 @@ it("survives a real server crash: queued sends keep receipts, cancellation and u
   };
   const messages = async (thread: string) => (await api("GET", `/api/threads/${thread}/messages?limit=100`)).messages as any[];
   const prompts = (thread: string): any[] => {
-    try { return readFileSync(join(dataDir, `${thread}.prompts`), "utf8").trim().split("\n").map((line) => JSON.parse(line)); }
+    try {
+      return readFileSync(fixture.turnPromptsPath, "utf8").trim().split("\n")
+        .map(line => JSON.parse(line)).filter(row => row.threadId === thread);
+    }
     catch (error) {
       if (error instanceof SyntaxError || (error as NodeJS.ErrnoException).code === "ENOENT") return [];
       throw error;
@@ -52,50 +55,26 @@ it("survives a real server crash: queued sends keep receipts, cancellation and u
     finally { db.close(); }
   };
   const restart = async () => {
-    const env: NodeJS.ProcessEnv = {};
-    for (const [key, value] of Object.entries(process.env)) {
-      if (["SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "LANG", "LC_ALL", "TZ"].includes(key.toUpperCase()) && value) env[key.toUpperCase()] = value;
-    }
-    Object.assign(env, {
-      HOME: dataDir, USERPROFILE: dataDir, AI_BOT_DATA_DIR: dataDir,
-      APPDATA: join(dataDir, "AppData", "Roaming"), LOCALAPPDATA: join(dataDir, "AppData", "Local"),
-      XDG_CONFIG_HOME: join(dataDir, ".config"), XDG_CACHE_HOME: join(dataDir, ".cache"),
-      XDG_DATA_HOME: join(dataDir, ".local", "share"), HERMES_HOME: join(dataDir, ".hermes"),
-      TEMP: join(dataDir, "tmp"), TMP: join(dataDir, "tmp"), TMPDIR: join(dataDir, "tmp"),
-      AI_BOT_PORT: new URL(url).port, AI_BOT_WEBHOOK_PORT: String(Number(new URL(url).port) + 1), PATH: dirname(process.execPath),
-    });
+    const env = verificationServerEnvironment({}, dataDir, Number(new URL(url).port));
     const log = openSync(logPath, "a", 0o600);
-    restarted = spawn(process.execPath, ["--experimental-strip-types", fileURLToPath(new URL("./index.ts", import.meta.url))], {
+    restarted = spawn(process.execPath, verificationServerArgs(env), {
       cwd: fileURLToPath(new URL("..", import.meta.url)), env, stdio: ["ignore", log, log],
     });
     closeSync(log);
     await expect.poll(async () => {
       expect(restarted?.exitCode, `see ${logPath}`).toBeNull();
-      try { return (await fetch(`${url}/api/health`, { signal: AbortSignal.timeout(1_000) })).ok; }
+      try {
+        const health = await fetch(`${url}/api/health`, { signal: AbortSignal.timeout(1_000) }).then(response => response.json()) as { pid?: number };
+        return health.pid === restarted?.pid;
+      }
       catch { return false; }
     }, { timeout: 20_000 }).toBe(true);
   };
   try {
-    const wrapper = join(dataDir, "queued-claude.mjs");
-    writeFileSync(wrapper, [
-      "#!/usr/bin/env node",
-      'import { existsSync } from "node:fs";',
-      'import { basename, join } from "node:path";',
-      'const thread = basename(process.cwd());',
-      `const home = ${JSON.stringify(dataDir)};`,
-      'process.env.FAKE_CLAUDE_MODE = existsSync(join(home, "restarted")) ? "happy" : "slow";',
-      'process.env.FAKE_CLAUDE_SLOW_FINISH_GATE = join(home, thread + ".gate");',
-      'process.env.FAKE_CLAUDE_PROMPTS = join(home, thread + ".prompts");',
-      // Crash the server, not unrelated processes: a fixture provider exits
-      // when its parent's pipe closes, even if its fake finish gate is shut.
-      'process.stdin.on("end", () => process.exit(0));',
-      `await import(${JSON.stringify(pathToFileURL(fileURLToPath(new URL("./testing/fake-claude-cli.ts", import.meta.url))).href)});`,
-    ].join("\n"), { mode: 0o700 });
-    await api("PATCH", "/api/instances/claude", { cli: wrapper });
-    await api("PATCH", "/api/config", { threads: { maxConcurrentPerBot: 1 } });
+    await api("PATCH", "/api/config", { language: "en", threads: { maxConcurrentPerBot: 1 } });
     const pairing = await fetch(`${url}/api/auth/pair`, {
       method: "POST",
-      headers: { "content-type": "application/json", "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) Safari/605.1" },
+      headers: { "content-type": "application/json", "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0.0.0" },
       body: JSON.stringify({ code: (await api("POST", "/api/auth/pairing", {})).code }),
     });
     const paired = await pairing.json() as any;
@@ -104,64 +83,72 @@ it("survives a real server crash: queued sends keep receipts, cancellation and u
     pairedToken = paired.token;
     const bot = (await api("POST", "/api/bots", { name: "Durable follow-ups" }, 201)).bot;
     const uncertain = (await api("POST", "/api/bots", { name: "Uncertain follow-up" }, 201)).bot;
-    const later = (await api("POST", `/api/bots/${uncertain.id}/tasks`, { title: "In-flight receipt" }, 201)).task;
+    const stopped = (await api("POST", "/api/bots", { name: "Stopped follow-up" }, 201)).bot;
     const worker = (await api("POST", "/api/bots", { name: "Channel worker" }, 201)).bot;
+    const lostWorker = (await api("POST", "/api/bots", { name: "Lost reply worker" }, 201)).bot;
+    const gate = (name: string) => join(dataDir, name + ".gate");
+    const ready = (name: string) => gate(name) + ".ready";
+    const waitForGate = (name: string) => expect.poll(() => existsSync(ready(name)), { timeout: 15_000 }).toBe(true);
+    const holds = (...names: string[]) => ({ script: [
+      ...names.map(prompt => ({ key: prompt, match: [prompt], gateFile: gate(prompt), readyFile: ready(prompt) })),
+      { key: "reply", match: [], repeat: true, reply: "Fixture task completed." },
+    ] });
+    writeFileSync(join(dataDir, "room-plan.json"), JSON.stringify({
+      [bot.id]: holds("Working before restart"),
+      [uncertain.id]: holds("Hold capacity", "A possibly executed action"),
+      [stopped.id]: holds("Hold capacity before Stop", "Stop this dispatched follow-up"),
+      [worker.id]: holds("Working channel"),
+      [lostWorker.id]: holds("Working before the reply target is lost"),
+    }));
     const channel = (await api("POST", "/api/groups", {
       name: "Durable channel", memberIds: [worker.id],
       setup: { bulletin: "", defaultResponder: { kind: "member", botId: worker.id } },
     }, 201)).group;
 
     await api("POST", `/api/bots/${bot.id}/messages`, { text: "Working before restart", threadId: bot.threadId }, 202);
-    await expect.poll(() => prompts(bot.threadId).length, { timeout: 15_000 }).toBe(1);
+    await waitForGate("Working before restart");
+    expect(prompts(bot.threadId)).toHaveLength(1);
     const replyToId = (await messages(bot.threadId)).find((message) => message.role === "user").id;
-    // Claude takes pictures into a running turn, so words for this busy
-    // thread would be steered in. Let the turn finish and have a second task
-    // hold the bot's one slot: the attachment then waits in the durable queue.
-    writeFileSync(join(dataDir, `${bot.threadId}.gate`), "finish the first task");
-    expect(await runControlAiBot(["wait", "--bot", bot.id, "--task", bot.threadId, "--url", url])).toMatchObject({ status: "settled" });
-    const holder = (await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Hold the slot" }, 201)).task;
-    // The bot's main thread is never at capacity, and it stays on the first conversation: make the holder main so the
-    // first one waits for the slot.
-    await api("PATCH", `/api/bots/${bot.id}`, { mainThreadChoice: holder.threadId });
-    await api("POST", `/api/bots/${bot.id}/messages`, { text: "Hold the slot", threadId: holder.threadId }, 202);
-    await expect.poll(() => prompts(holder.threadId).length, { timeout: 15_000 }).toBe(1);
     const attachments = join(dataDir, "attachments");
     mkdirSync(attachments, { recursive: true });
     const image = join(attachments, "123e4567-e89b-42d3-a456-426614174000.png");
     writeFileSync(image, Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j7f8AAAAASUVORK5CYII=", "base64"));
     const text = `Inspect screenshot after the first task\n\n<attached-image path="${image}" name="fixture.png" />`;
-    const body = { text, threadId: bot.threadId, replyToId, sendId: "durable_bot_send_123456" };
+    const body = { text, threadId: bot.threadId, replyToId, sendId: "durable_bot_send_123456", followUp: "queue" };
     const queued = await asPairedPerson(`/api/bots/${bot.id}/messages`, body);
-    expect(queued).toMatchObject({ queued: true, queueId: expect.any(String), reason: "capacity" });
+    expect(queued).toMatchObject({ queued: true, queueId: expect.any(String), threadId: bot.threadId });
     const cancelledBody = { ...body, text: `${text}\n\nCancelled task`, sendId: "cancelled_bot_send_123456" };
     const cancelled = await api("POST", `/api/bots/${bot.id}/messages`, cancelledBody, 202);
     await api("DELETE", `/api/bots/${bot.id}/queue/${cancelled.queueId}`, { threadId: bot.threadId });
 
     await api("POST", `/api/bots/${uncertain.id}/messages`, { threadId: uncertain.threadId, text: "Hold capacity" }, 202);
-    const uncertainBody = { threadId: later.threadId, text: "A possibly executed action", sendId: "uncertain_bot_send_123456" };
+    await waitForGate("Hold capacity");
+    const uncertainBody = { threadId: uncertain.threadId, text: "A possibly executed action", sendId: "uncertain_bot_send_123456", followUp: "queue" };
     const claimed = await api("POST", `/api/bots/${uncertain.id}/messages`, uncertainBody, 202);
-    expect(claimed).toMatchObject({ queued: true, reason: "capacity" });
-    writeFileSync(join(dataDir, `${uncertain.threadId}.gate`), "finish first task only");
-    await expect.poll(() => prompts(later.threadId).length, { timeout: 15_000 }).toBe(1);
+    expect(claimed).toMatchObject({ queued: true, threadId: uncertain.threadId });
+    writeFileSync(gate("Hold capacity"), "finish first turn");
+    await waitForGate("A possibly executed action");
+    expect(prompts(uncertain.threadId)).toHaveLength(2);
 
     // Stop revokes provider credentials before the provider reports completion;
     // it must still retire the already-dispatched queue receipt exactly once.
-    const stopped = (await api("POST", "/api/bots", { name: "Stopped follow-up" }, 201)).bot;
-    const stoppedTask = (await api("POST", `/api/bots/${stopped.id}/tasks`, { title: "Stop this follow-up" }, 201)).task;
     await api("POST", `/api/bots/${stopped.id}/messages`, { threadId: stopped.threadId, text: "Hold capacity before Stop" }, 202);
-    const stoppedBody = { threadId: stoppedTask.threadId, text: "Stop this dispatched follow-up", sendId: "stopped_bot_send_123456" };
+    await waitForGate("Hold capacity before Stop");
+    const stoppedBody = { threadId: stopped.threadId, text: "Stop this dispatched follow-up", sendId: "stopped_bot_send_123456", followUp: "queue" };
     const stoppedReceipt = await api("POST", `/api/bots/${stopped.id}/messages`, stoppedBody, 202);
-    expect(stoppedReceipt).toMatchObject({ queued: true, reason: "capacity" });
-    writeFileSync(join(dataDir, `${stopped.threadId}.gate`), "release capacity for the stopped follow-up");
-    await expect.poll(() => prompts(stoppedTask.threadId).length, { timeout: 15_000 }).toBe(1);
+    expect(stoppedReceipt).toMatchObject({ queued: true, threadId: stopped.threadId });
+    writeFileSync(gate("Hold capacity before Stop"), "finish first turn");
+    await waitForGate("Stop this dispatched follow-up");
+    expect(prompts(stopped.threadId)).toHaveLength(2);
     expect(journal()).toContainEqual({ id: stoppedReceipt.queueId, status: "dispatching" });
-    await api("POST", `/api/bots/${stopped.id}/interrupt`, { threadId: stoppedTask.threadId });
+    await api("POST", `/api/bots/${stopped.id}/interrupt`, { threadId: stopped.threadId });
     await expect.poll(() => journal().some((row) => row.id === stoppedReceipt.queueId), { timeout: 5_000 }).toBe(false);
     expect((await api("POST", `/api/bots/${stopped.id}/messages`, stoppedBody, 202)).message.queueId).toBe(stoppedReceipt.queueId);
 
     const initial = await api("POST", `/api/groups/${channel.id}/messages`, { text: "Working channel" }, 202);
+    await waitForGate("Working channel");
     const channelBody = { text: "Channel follow-up after restart", threadId: channel.threadId,
-      replyToId: initial.message.id, sendId: "durable_channel_send_123456", mode: "chat" };
+      replyToId: initial.message.id, sendId: "durable_channel_send_123456", mode: "chat", followUp: "queue" };
     const channelQueued = await api("POST", `/api/groups/${channel.id}/messages`, channelBody, 202);
     expect(channelQueued).toMatchObject({ queued: true, queueId: expect.any(String) });
     const channelCancelledBody = { ...channelBody, text: "Never run cancelled channel task", sendId: "cancelled_channel_send_123456" };
@@ -169,14 +156,14 @@ it("survives a real server crash: queued sends keep receipts, cancellation and u
     await api("DELETE", `/api/groups/${channel.id}/queue/${channelCancelled.queueId}`);
     // A queued room reply whose target is gone by the time it can run: the
     // drain cannot start the turn, and keeps the person's words in their name.
-    const lostWorker = (await api("POST", "/api/bots", { name: "Lost reply worker" }, 201)).bot;
     const lost = (await api("POST", "/api/groups", {
       name: "Lost reply channel", memberIds: [lostWorker.id],
       setup: { bulletin: "", defaultResponder: { kind: "member", botId: lostWorker.id } },
     }, 201)).group;
     const lostTarget = await api("POST", `/api/groups/${lost.id}/messages`, { text: "Working before the reply target is lost" }, 202);
+    await waitForGate("Working before the reply target is lost");
     const lostQueued = await asPairedPerson(`/api/groups/${lost.id}/messages`, {
-      text: "Reply to a message that disappears", threadId: lost.threadId, replyToId: lostTarget.message.id, sendId: "lost_reply_channel_send_123456",
+      text: "Reply to a message that disappears", threadId: lost.threadId, replyToId: lostTarget.message.id, sendId: "lost_reply_channel_send_123456", followUp: "queue",
     });
     expect(lostQueued).toMatchObject({ queued: true, queueId: expect.any(String) });
     const unappended = (await api("POST", "/api/bots", { name: "Claimed before append" }, 201)).bot;
@@ -186,7 +173,6 @@ it("survives a real server crash: queued sends keep receipts, cancellation and u
     ]));
 
     await waitForExit(fixture.child, { signal: "SIGKILL" });
-    writeFileSync(join(dataDir, "restarted"), "allow restored fake turns to finish");
     const crashed = new DatabaseSync(join(dataDir, "messages.db"));
     try {
       // The narrowest crash window: the dispatch claim reached disk, the transcript line did not. One row names its sender, one
@@ -202,11 +188,13 @@ it("survives a real server crash: queued sends keep receipts, cancellation and u
         .run(lost.threadId, lostTarget.message.id);
     } finally { crashed.close(); }
     await restart();
-    expect((await messages(stoppedTask.threadId)).some((message) => message.queueId === stoppedReceipt.queueId && message.kind === "activity")).toBe(false);
-    expect(prompts(stoppedTask.threadId)).toHaveLength(1);
+    expect((await messages(stopped.threadId)).some((message) => message.queueId === stoppedReceipt.queueId && message.kind === "activity")).toBe(false);
+    expect(prompts(stopped.threadId)).toHaveLength(2);
     await expect.poll(async () => (await messages(bot.threadId)).filter((message) => message.sendId === body.sendId).length, { timeout: 15_000 }).toBe(1);
     const settled = await runControlAiBot(["wait", "--bot", bot.id, "--task", bot.threadId, "--url", url]);
+    evidence.push({ settled, journal: journal(), recoveredBot: await messages(bot.threadId) });
     expect(settled).toMatchObject({ status: "settled" });
+    expect((await messages(bot.threadId)).filter(message => message.kind === "text" && message.text === "Fixture task completed.")).toHaveLength(1);
     expect((await api("POST", `/api/bots/${bot.id}/messages`, body, 202)).message).toMatchObject({
       sendId: body.sendId, queueId: queued.queueId, replyToId, text, sender: PAIRED,
     });
@@ -222,7 +210,7 @@ it("survives a real server crash: queued sends keep receipts, cancellation and u
     ]);
     expect((await api("POST", `/api/bots/${bot.id}/messages`, cancelledBody, 409)).error).toContain("cancelled");
     expect(prompts(bot.threadId)).toHaveLength(2);
-    expect(prompts(bot.threadId)[1].message.content).toEqual(expect.arrayContaining([expect.objectContaining({ type: "image" })]));
+    expect(prompts(bot.threadId)[1].prompt.content).toEqual(expect.arrayContaining([expect.objectContaining({ type: "image" })]));
 
     await expect.poll(async () => (await messages(channel.threadId)).filter((message) => message.sendId === channelBody.sendId).length, { timeout: 15_000 }).toBe(1);
     expect((await api("POST", `/api/groups/${channel.id}/messages`, channelBody, 202)).message).toMatchObject({
@@ -230,20 +218,22 @@ it("survives a real server crash: queued sends keep receipts, cancellation and u
     });
     expect((await api("POST", `/api/groups/${channel.id}/messages`, channelCancelledBody, 409)).error).toContain("cancelled");
     const channelSettled = await runControlAiBot(["wait", "--channel", channel.id, "--url", url]);
+    evidence.push({ channelSettled, recoveredChannel: await messages(channel.threadId) });
     expect(channelSettled).toMatchObject({ status: "settled" });
+    expect((await messages(channel.threadId)).filter(message => message.kind === "text" && message.text === "Fixture task completed.")).toHaveLength(1);
     await expect.poll(() => journal().some((row) => row.id === queued.queueId || row.id === channelQueued.queueId)).toBe(false);
-    const interrupted = await messages(later.threadId);
+    const interrupted = await messages(uncertain.threadId);
     expect(interrupted.filter((message) => message.queueId === claimed.queueId)).toEqual([
       expect.objectContaining({ role: "user", text: uncertainBody.text, sendId: uncertainBody.sendId }),
       expect.objectContaining({ kind: "activity", tool: { name: expect.stringContaining("Review the result"), ok: false, nameCode: "chat.notice.followupInterrupted" } }),
     ]);
     expect((await api("POST", `/api/bots/${uncertain.id}/messages`, uncertainBody, 202)).message.queueId).toBe(claimed.queueId);
-    expect(prompts(later.threadId)).toHaveLength(1);
+    expect(prompts(uncertain.threadId)).toHaveLength(2);
     await waitForExit(restarted, { signal: "SIGTERM" });
     await restart();
-    expect((await messages(later.threadId)).filter((message) => message.queueId === claimed.queueId)).toEqual(interrupted.filter((message) => message.queueId === claimed.queueId));
-    expect(prompts(later.threadId)).toHaveLength(1);
-    evidence.push({ settled, channelSettled, journal: journal(), recoveredBot: await messages(bot.threadId), recoveredChannel: await messages(channel.threadId), interrupted });
+    expect((await messages(uncertain.threadId)).filter((message) => message.queueId === claimed.queueId)).toEqual(interrupted.filter((message) => message.queueId === claimed.queueId));
+    expect(prompts(uncertain.threadId)).toHaveLength(2);
+    evidence.push({ journal: journal(), interrupted });
   } finally {
     await waitForExit(restarted, { signal: "SIGTERM" });
     const evidencePath = `${logPath}.chat-followups-restart.json`;

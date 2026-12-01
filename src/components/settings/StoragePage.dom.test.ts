@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // The real provider and the real Settings window in a browser tab, against a server that answers the storage route as a
-// Cloud home, a person's own computer, an older Cloud or a refusal would: who gets a Storage page, and who never asks.
+// Cloud home, a person's own computer, an older Cloud or a refusal would.
 import { createElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
@@ -49,11 +49,14 @@ async function openSettings({ storage, sessionAnswer = ADMIN, config = CONFIG, s
   storage: unknown; sessionAnswer?: object; config?: object; section?: string; bots?: object[];
 }) {
   vi.resetModules();
+  vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   requests.length = 0;
   FixtureEventSource.opened = [];
   const answers: Record<string, unknown> = {
     "/api/instances": { instances: [] }, "/api/config": config, "/api/auth/session": sessionAnswer,
     "/api/auth/sessions": { sessions: [{ id: "s1" }], current: "s1" }, "/api/routines": { routines: [], runs: [] },
+    "/api/profile/learned": { learned: [] },
+    "/api/admin-activity": { entries: [], total: 0, retentionDays: 180 },
     "/api/webhooks": { webhooks: [], attempts: [] }, "/api/bots": { bots, groups: [] },
   };
   vi.stubGlobal("EventSource", FixtureEventSource);
@@ -81,15 +84,16 @@ async function openSettings({ storage, sessionAnswer = ADMIN, config = CONFIG, s
   flushSync(() => dispatch({ type: "toggleAppSettings", open: true, section } as never));
   await settle();
 }
-const storageInNav = () => document.querySelector("button[data-settings-page='storage']");
+const dataInNav = () => document.querySelector("button[data-settings-page='data']");
+const storageSummary = () => document.querySelector("[data-storage-summary]");
 const storageReads = () => requests.filter((request) => request === `GET ${STORAGE}`).length;
 
-describe("who gets Settings → Storage", () => {
-  it("an owner or admin of a Cloud home: Storage is in the list, and opens on how full it is and its largest bots", async () => {
+describe("storage diagnostics in Data and backups", () => {
+  it("a Cloud home admin sees the report and its largest bots in Data and backups", async () => {
     await openSettings({ storage: REPORT, section: "storage" });
-    expect(storageInNav()?.textContent).toContain("Storage");
-    expect(document.querySelector("[data-settings-page-body='storage']")).not.toBeNull();
-    expect(document.querySelector("[data-storage-summary]")?.getAttribute("data-band")).toBe("near");
+    expect(dataInNav()).not.toBeNull();
+    expect(document.querySelector("[data-settings-page-body='data']")).not.toBeNull();
+    expect(storageSummary()?.getAttribute("data-band")).toBe("near");
     expect(document.querySelector("[data-storage-bot]")?.textContent).toBe("Chief7 GB");
     // Seeing it here is what keeps the sidebar's line for this band away.
     expect(localStorage.getItem("aibot.storageNotice.seen.v1:server:env-a")).toBe("near");
@@ -102,17 +106,18 @@ describe("who gets Settings → Storage", () => {
     expect(requests.filter((request) => request.startsWith("POST /api/diagnostics/storage"))).toEqual([]);
   });
 
-  it("a Team Cloud's admin: their own MausBot keeps its name, and a bot the app isn't shown reads as a private bot", async () => {
+  it("a Team Cloud admin sees their own bot's name and only a generic label for a private bot", async () => {
     const answers = { ...REPORT, storage: storageReport({ bots: [{ id: "mine", bytes: 7 * GB, files: 1 }, { id: "theirs", bytes: 3 * GB, files: 1 }] }) };
     await openSettings({ storage: answers, section: "storage", config: { ...CONFIG, team: { id: "team-1", name: "Studio" } },
-      bots: [{ id: "mine", name: "MausBot", threadId: "t1", defaultBot: { person: "ada@example.com" } }] });
-    expect([...document.querySelectorAll("[data-storage-bot]")].map((row) => row.textContent)).toEqual(["MausBot7 GB", "Private bot3 GB", "Deleted bots1.5 GB", "Other bots512 MB"]);
+      bots: [{ id: "mine", name: "AI Bot", threadId: "t1", defaultBot: { person: "ada@example.com" } }] });
+    expect([...document.querySelectorAll("[data-storage-bot]")].map((row) => row.textContent)).toEqual(["AI Bot7 GB", "Private bot3 GB", "Deleted bots1.5 GB", "Other bots512 MB"]);
   });
 
-  it("a team member who is not an admin: no Storage page, and the route is never asked", async () => {
+  it("a team member who is not an admin cannot open Data and backups or request storage diagnostics", async () => {
     await openSettings({ storage: REPORT, sessionAnswer: session(["client"]), config: { ...CONFIG, team: { id: "team-1", name: "Acme" } } });
-    expect(document.querySelector("[data-settings-page-body]")).not.toBeNull();
-    expect(storageInNav()).toBeNull();
+    expect(document.querySelector("[data-settings-page-body='app']")).not.toBeNull();
+    expect(dataInNav()).toBeNull();
+    expect(storageSummary()).toBeNull();
     expect(storageReads()).toBe(0);
   });
 
@@ -120,10 +125,10 @@ describe("who gets Settings → Storage", () => {
     ["a person's own computer (no report)", { storage: null }],
     ["an older Cloud without the route", 404],
     ["a refusal", 403],
-  ])("%s: no Storage page", async (_name, storage) => {
+  ])("%s: Data and backups stays available without a storage report", async (_name, storage) => {
     await openSettings({ storage, section: "storage" });
     expect(storageReads()).toBe(1);
-    expect(storageInNav()).toBeNull();
-    expect(document.querySelector("[data-settings-page-body='storage']")).toBeNull();
+    expect(dataInNav()).not.toBeNull();
+    expect(storageSummary()).toBeNull();
   });
 });

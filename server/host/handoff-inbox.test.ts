@@ -5,7 +5,6 @@ describe("comparing inbox paths", () => {
   it("is exact where file names are, and ignores case and slash direction on Windows", () => {
     expect(samePath("/data/task-workspaces/b/t/inbox/a.pdf", "/data/task-workspaces/b/t/inbox/a.pdf", "linux")).toBe(true);
     expect(samePath("/data/Inbox/a.pdf", "/data/inbox/a.pdf", "linux")).toBe(false);
-    expect(samePath("/data/Inbox/a.pdf", "/data/inbox/a.pdf", "win32")).toBe(false);
     expect(samePath("C:\\Users\\runneradmin\\data\\inbox\\a.pdf", "c:\\users\\RunnerAdmin\\data\\inbox\\A.PDF", "win32")).toBe(true);
     expect(samePath("C:\\data\\inbox\\a.pdf", "C:/data/inbox/a.pdf", "win32")).toBe(true);
     // A short name, a junction's target or another folder is another path: only the operating system's own answer is compared.
@@ -28,7 +27,7 @@ describe("comparing inbox paths", () => {
 
   it("names a copy for the receiver with the platform's own separators", () => {
     expect(inboxDisplayPath("ana", "a1", "report.pdf", "linux")).toBe("inbox/ana/a1/report.pdf");
-    expect(inboxDisplayPath("ana", "a1-returned", "report.pdf", "win32")).toBe("inbox/ana/a1-returned/report.pdf");
+    expect(inboxDisplayPath("ana", "a1-returned", "report.pdf", "win32")).toBe("inbox\\ana\\a1-returned\\report.pdf");
     expect(inboxDisplayPath("ana", "a1", "report.pdf", "win32")).toBe("inbox\\ana\\a1\\report.pdf");
   });
 });

@@ -5,7 +5,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { TraceDetail, TraceRootSummary } from "../../../shared/usage-trace";
 import { BotEditorStore, initialState, reducer, type Bot } from "@/state/store";
-import { setLocale } from "@/lib/i18n";
+import { setLocale, t } from "@/lib/i18n";
 import { ExecutionPanel } from "./ExecutionPanel";
 import { DigestChip } from "../DigestChip";
 import { publishLiveFrame } from "@/lib/live-events";
@@ -80,6 +80,37 @@ it("filters failure records without replacing the chat or opening a second panel
   expect(document.querySelectorAll("article")).toHaveLength(1);
   expect(document.querySelectorAll('[data-bot-record-panel="execution"]')).toHaveLength(1);
   expect(dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "select" }));
+});
+
+it("switches the technical view to the selected participant without replacing the execution", async () => {
+  const original = globalThis.fetch;
+  vi.stubGlobal("fetch", async (path: string) => {
+    const response = await original(path);
+    if (!String(path).includes("/api/usage/traces/" + failed.id)) return response;
+    const next = await response.json() as TraceDetail;
+    const turn = next.turns[0]!;
+    turn.children.push({ ...turn, id: "helper~assist", threadId: "helper", turnId: "assist", botId: "helper-bot", botName: "Helper", children: [] });
+    return Response.json(next);
+  });
+  await mount();
+  const summary = [...document.querySelectorAll("summary")].find(item => item.textContent?.includes("Technical details"))!;
+  flushSync(() => {
+    (summary.parentElement as HTMLDetailsElement).open = true;
+    summary.parentElement!.dispatchEvent(new Event("toggle"));
+  });
+  const select = await vi.waitFor(() => {
+    const control = document.querySelector<HTMLSelectElement>('select[data-look="select"]');
+    expect(control?.labels?.[0]?.textContent).toBe(t("execution.participant"));
+    return control!;
+  });
+  expect(select.value).toBe(failed.id);
+  flushSync(() => {
+    select.value = "helper~assist";
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await vi.waitFor(() => expect(fetched.some(path => path.includes("/helper/events?"))).toBe(true));
+  expect(select.value).toBe("helper~assist");
+  expect(document.querySelectorAll("article")).toHaveLength(3);
 });
 
 it("uses the Bot panel's scroll and Escape handling when embedded below its tabs", async () => {

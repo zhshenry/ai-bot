@@ -266,24 +266,21 @@ describe.skipIf(process.platform !== "win32" || Number(os.release().split(".")[0
   });
 });
 
-for (const [releaseVersion, macos] of [["21.6.0", "12"], ["23.6.0", "14"]]) {
-  it(`keeps the too-old-macOS reason on macOS ${macos} when the person retries`, async () => {
-    vi.spyOn(process, "platform", "get").mockReturnValue("win32");
-    vi.spyOn(os, "release").mockReturnValue(releaseVersion);
-    try {
-      cua.registerCuaIpc();
-      const retry = fixture.handlers.get("cua:linux-retry");
-      await expect(retry({ senderFrame: { url: "http://127.0.0.1:19777/" } })).resolves.toMatchObject({
-        enabled: false,
-        status: "error",
-        reasonCode: "macos-version-unsupported",
-      });
-      expect(fixture.hosts).toHaveLength(0);
-    } finally {
-      vi.restoreAllMocks();
-    }
-  });
-}
+it.each(["darwin", "freebsd"])("declines retries on the unsupported platform %s", async (platform) => {
+  vi.spyOn(process, "platform", "get").mockReturnValue(platform);
+  try {
+    cua.registerCuaIpc();
+    const retry = fixture.handlers.get("cua:linux-retry");
+    await expect(retry({ senderFrame: { url: "http://127.0.0.1:19777/" } })).resolves.toMatchObject({
+      enabled: false,
+      status: "unavailable",
+      reasonCode: "unsupported-platform",
+    });
+    expect(fixture.hosts).toHaveLength(0);
+  } finally {
+    vi.restoreAllMocks();
+  }
+});
 
 it("does not add blocking subprocess calls to Electron runtime modules", () => {
   const root = dirname(fileURLToPath(import.meta.url));

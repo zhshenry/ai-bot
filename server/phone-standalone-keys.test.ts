@@ -1,5 +1,3 @@
-// The standalone companion (`pnpm companion` beside a headless server) forwards a phone as plain loopback carrying only
-// its mark: the harness still lets that phone change nothing but keys, and test nothing but the key it pasted.
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -20,7 +18,7 @@ async function provider() {
   return { heard, server, url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1` };
 }
 
-it("a phone through the standalone companion changes only keys, keeps them in config.json, and tests only the key it pasted", async () => {
+it("legacy companion requests cannot save credentials, read saved keys, or redirect a key test", async () => {
   const saved = await provider();
   const elsewhere = await provider();
   const fixture = await launchVerificationServer();
@@ -30,16 +28,14 @@ it("a phone through the standalone companion changes only keys, keeps them in co
   try {
     expect(await send("PUT", "/api/config", { signIn: { admins: ["x@y.z"] } })).toBe(403);
     expect(disk().signIn?.admins ?? []).toEqual([]);
-    // That query says the desktop already put the key in its encrypted store; a phone's key is in no such store.
-    expect(await send("PUT", "/api/config?secretStorage=external", { mistral: { key: "phone-key" } })).toBe(200);
-    expect(disk().mistral.key).toBe("phone-key");
+    expect(await send("PUT", "/api/config?secretStorage=external", { mistral: { key: "phone-key" } })).toBe(403);
+    expect(disk().mistral?.key).toBeUndefined();
 
     expect(await send("PUT", "/api/config", { openaiCompat: { url: saved.url, key: "saved-key" } }, {})).toBe(200);
-    expect(await send("POST", "/api/keys/test", { provider: "openaiCompat", url: elsewhere.url })).toBe(400);
-    expect(await send("POST", "/api/keys/test", { provider: "openaiCompat", key: "pasted-key", url: elsewhere.url })).toBe(200);
+    expect(await send("POST", "/api/keys/test", { provider: "openaiCompat", url: elsewhere.url })).toBe(403);
+    expect(await send("POST", "/api/keys/test", { provider: "openaiCompat", key: "pasted-key", url: elsewhere.url })).toBe(403);
     expect(elsewhere.heard).toEqual([]);
-    // The server's own model discovery calls the saved address too, so this hears more than the test.
-    expect(saved.heard).toContain("Bearer pasted-key");
+    expect(saved.heard).not.toContain("Bearer pasted-key");
 
     // The computer itself still tests its saved key against an address it names.
     expect(await send("POST", "/api/keys/test", { provider: "openaiCompat", url: elsewhere.url }, {})).toBe(200);

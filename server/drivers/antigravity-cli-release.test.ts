@@ -51,7 +51,8 @@ describe("Antigravity CLI release manifests", () => {
     expect(antigravityCliTarget("linux", "ia32")).toBeNull();
     expect(parseAntigravityCliRelease(manifest, "freebsd", "x64")).toBeNull();
     for (const value of [null, "text", 7, []]) expect(parseAntigravityCliRelease(value, "win32", "arm64")).toBeNull();
-    expect(parseAntigravityCliRelease({ ...manifest, sha512: "A".repeat(128) }, "win32", "arm64")?.sha512).toBe("a".repeat(128));
+    const windowsUrl = "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.7-123/windows-arm/cli_windows_arm64.exe";
+    expect(parseAntigravityCliRelease({ ...manifest, url: windowsUrl, sha512: "A".repeat(128) }, "win32", "arm64")?.sha512).toBe("a".repeat(128));
   });
 
   it("reads musl from the host's loader", () => {

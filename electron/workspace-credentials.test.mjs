@@ -57,28 +57,29 @@ describe("workspace credential migration", () => {
     expect(config.xai.key).toBe("xai-secret");
   });
 
-  it("keeps the Jev and OpenRouter decision keys apart, with the model and provider left in the file", () => {
+  it("migrates active decision and chat keys without exporting retired provider secrets", () => {
     const result = migrateWorkspaceCredentials({
       decider: { provider: "openrouter", openrouterModel: "openai/gpt-4o-mini", key: "jev-secret", openrouterKey: "sk-or-secret", enabled: true },
       openrouter: { key: "engine-openrouter-key" },
-    }, {});
-    expect(result.credentials).toEqual({ jevApiKey: "jev-secret", openrouterDeciderKey: "sk-or-secret", openrouterApiKey: "engine-openrouter-key" });
-    expect(result.config.decider).toEqual({ provider: "openrouter", openrouterModel: "openai/gpt-4o-mini", enabled: true });
+    }, { openrouterDeciderKey: "old-encrypted-secret" });
+    expect(result.credentials).toEqual({ jevApiKey: "jev-secret", openrouterApiKey: "engine-openrouter-key", openrouterDeciderKey: "old-encrypted-secret" });
+    expect(result.config.decider).toEqual({ provider: "openrouter", openrouterModel: "openai/gpt-4o-mini", openrouterKey: "sk-or-secret", enabled: true });
     expect(result.config.openrouter).toEqual({});
     expect(workspaceCredentialEnv(result.credentials)).toEqual({
       AI_BOT_JEV_API_KEY: "jev-secret",
-      AI_BOT_OPENROUTER_DECIDER_KEY: "sk-or-secret",
       AI_BOT_OPENROUTER_API_KEY: "engine-openrouter-key",
     });
   });
 
-  it("moves a custom endpoint's key to the store and leaves its address, model and protocol in the file", () => {
-    const result = migrateWorkspaceCredentials({
+  it("ignores a retired custom decision endpoint and keeps its existing config intact", () => {
+    const config = {
       decider: { provider: "custom", customKey: "gw-secret", customBaseUrl: "https://gw.example.com/v1", customModel: "m-1", customApi: "decisions" },
-    }, {});
-    expect(result.credentials).toEqual({ customDeciderKey: "gw-secret" });
-    expect(result.config.decider).toEqual({ provider: "custom", customBaseUrl: "https://gw.example.com/v1", customModel: "m-1", customApi: "decisions" });
-    expect(workspaceCredentialEnv(result.credentials)).toEqual({ AI_BOT_CUSTOM_DECIDER_KEY: "gw-secret" });
+    };
+    const result = migrateWorkspaceCredentials(config, { customDeciderKey: "old-encrypted-secret", workersAiToken: "retired-worker-secret" });
+    expect(result.configChanged).toBe(false);
+    expect(result.credentialsChanged).toBe(false);
+    expect(result.config).toEqual(config);
+    expect(workspaceCredentialEnv(result.credentials)).toEqual({});
   });
 
   it("is idempotent: a second boot over migrated output changes nothing", () => {

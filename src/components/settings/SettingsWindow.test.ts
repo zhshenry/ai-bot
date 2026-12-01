@@ -90,7 +90,9 @@ describe("consolidated Settings window", () => {
     expect(html).toContain('data-settings-block="updates"');
     expect(html).toContain('Preview diagnostics, send feedback and check its progress.');
     expect(html.slice(html.indexOf('data-settings-page-body="about"'))).not.toContain('Keyboard shortcuts');
-    expect(html).toContain('About AI Bot');
+    expect(html).toContain('data-about-app=');
+    expect(html).toMatch(/<h3[^>]*>AI Bot<\/h3>/);
+    expect(html).toContain('data-about-links="true"');
     expect(html).not.toContain('Replay welcome tour');
     expect(html).not.toContain('Replay app tour');
     expect(html).not.toContain('discord.gg');

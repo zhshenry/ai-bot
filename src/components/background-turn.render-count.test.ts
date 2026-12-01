@@ -59,7 +59,7 @@ const missing = () => Promise.resolve(new Response(JSON.stringify({ error: "not 
 const { StoreProvider, useStore } = await import("@/state/store");
 const { SettingsModal, TriggersPage, BotSettingsDialog } = await import("./lazy-screens");
 await Promise.all([SettingsModal.preload(), TriggersPage.preload(), BotSettingsDialog.preload()]);
-const { CommandPalette, openCommandPalette } = await import("./CommandPalette");
+const { CommandPalette } = await import("./CommandPalette");
 const { InboxPanel } = await import("./inbox/InboxPanel");
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = false;
 
@@ -111,6 +111,7 @@ beforeAll(async () => {
   vi.stubGlobal("fetch", (input: string) => {
     const path = String(input).replace(/\?.*$/, "");
     if (path === "/api/bots") return json({ bots: Array.from({ length: 12 }, (_, i) => ({ ...announced(i), messages: [] })), groups: [] });
+    if (/^\/api\/bots\/[^/]+\/memory\/file$/.test(path)) return json({ path: "MEMORY.md", text: "", exists: true, hash: "fixture-memory" });
     if (path in answers) return json(answers[path]);
     return /^\/api\/bots\/[^/]+\/overview$/.test(path) ? missing() : json({});
   });
@@ -160,9 +161,9 @@ describe("another bot's turn", () => {
   it("draws nothing in the command palette, closed or open", async () => {
     await show("palette");
     expect(await drawnByAnotherBotsTurn()).toEqual([]);
-    flushSync(() => openCommandPalette());
+    flushSync(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, cancelable: true })));
     await settle();
-    expect(document.querySelectorAll('[role="dialog"] button').length).toBeGreaterThan(0);
+    expect(document.querySelector('[role="dialog"] input'), document.body.textContent ?? "").not.toBeNull();
     expect(await drawnByAnotherBotsTurn()).toEqual([]);
   });
 

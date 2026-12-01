@@ -177,7 +177,7 @@
     "broken": []
   },
   "outstanding": [
-    "Repair the latest complete Windows Vitest failures (167 in 103 files on 3ca173a24b); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
+    "Repair the latest complete Windows Vitest failures (133 in 84 files on 7b602fbd3b); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
     "User-relayed GrokBot live readback confirms one enabled coordinator/routine and head 17d21dc; stale routine prompt and validated final-candidate delivery remain pending",
     "Company network and authenticated WeLink CLI",
     "New release version and scope approval; real cross-version update"
@@ -259,16 +259,16 @@
     ]
   },
   "normalWindows": {
-    "run": 46710970260,
-    "sha": "3ca173a24b3c18808b9fc4f295044716c5fb2d22",
+    "run": 46719296864,
+    "sha": "7b602fbd3ba2f59566b20f3eed822062d1c27e09",
     "status": "failed",
     "totalFiles": 2843,
-    "failedFiles": 103,
-    "passed": 38726,
-    "failed": 167,
+    "failedFiles": 84,
+    "passed": 38760,
+    "failed": 133,
     "skipped": 1026,
     "installedGate": "skipped because Windows Vitest failed",
-    "report": "windows-vitest-3ca173a24b.json"
+    "report": "windows-vitest-7b602fbd3b.json"
   },
   "targetedAfterNormalRun": {
     "scope": "Latest full result per file; not a single full-repository run",
@@ -733,6 +733,18 @@
       "skipped": 1026,
       "installedGate": "skipped because Windows Vitest failed",
       "report": "windows-vitest-92d2eb8391.json"
+    },
+    {
+      "run": 46710970260,
+      "sha": "3ca173a24b3c18808b9fc4f295044716c5fb2d22",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 103,
+      "passed": 38726,
+      "failed": 167,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-3ca173a24b.json"
     }
   ],
   "modelPickerRepair": {
@@ -1321,7 +1333,7 @@
     "skipped": 0,
     "typecheck": "passed",
     "lint": "passed",
-    "fullWindowsRerun": false,
+    "fullWindowsRerun": true,
     "installed": false,
     "reports": [
       {
@@ -1341,6 +1353,36 @@
         "files": 18,
         "passed": 272,
         "sha256": "9bc57eac2200625709264258c4883c017b6dc00d11642edcc8e3b70582143c68"
+      }
+    ],
+    "windowsRun": 46719296864,
+    "windowsStatus": "failed"
+  },
+  "chatSettingsBatch": {
+    "baseline": "7b602fbd3ba2f59566b20f3eed822062d1c27e09",
+    "files": 34,
+    "passed": 345,
+    "failed": 1,
+    "skipped": 13,
+    "typecheck": "passed",
+    "lint": "passed",
+    "knownLocalFailure": "cloud-lending file symlink safety: EPERM on this workstation. Existing assertion remains enabled.",
+    "fullWindowsRerun": false,
+    "installed": false,
+    "reports": [
+      {
+        "name": "chat-settings-boundaries",
+        "omit": [
+          "/server/memory-routes.test.ts"
+        ],
+        "sha256": "f281435d89302c81aab57e36b4846dad7fb2a528e994239bf145a00899100930"
+      },
+      {
+        "name": "memory-import-model-rerun",
+        "omit": [
+          "/server/mistral-key-flow.test.ts"
+        ],
+        "sha256": "33d9d43bf9524d97a22ef8803e3ba665b3d32b09bba37804653afeca035219e0"
       }
     ]
   }

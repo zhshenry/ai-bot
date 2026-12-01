@@ -19,7 +19,7 @@ import { Select } from "./Select";
 import { cn } from "@/lib/cn";
 import { localizeComputerProblem } from "@/lib/computer-messages";
 import { computerInventoryRequest, jsonPostRequest, type ComputerApiRequest } from "@/lib/computer-requests";
-import { useStore } from "@/state/store";
+import { useStoreSelector } from "@/state/store-select";
 import { VpsComputersCard } from "./VpsComputersCard"; import { KeysLink } from "./keys/KeysLink"; import { serverFetch } from "@/lib/relay-server";
 import { type CloudComputerInventoryInstance, type CloudComputerInventoryPayload, type CloudPostActionOverrides, type ComputerStateKind, cloudComputerInventoryStateKind, reconcileCloudInventorySnapshot, reconcileCloudInventoryPayload, cloudComputerCanSleep } from "./local-computer-inventory.ts";
 export type { CloudComputerInventoryInstance, CloudComputerInventoryPayload, CloudPostActionOverride, CloudPostActionOverrides, ComputerStateKind } from "./local-computer-inventory.ts";
@@ -668,7 +668,7 @@ function SafetyLine({ perBot, path }: { perBot: boolean; path: string }) {
 }
 
 export function LocalComputerSection({ privateOnly = false, maintenance = false, initialOpen = false, onSetupPrivate }: { privateOnly?: boolean; maintenance?: boolean; initialOpen?: boolean; onSetupPrivate?: () => void }) {
-  const cloudHome = useStore().state.config?.cloudHome === true;
+  const cloudHome = useStoreSelector((state) => state.config?.cloudHome === true);
   const [maintenanceOpen, setMaintenanceOpen] = useState(initialOpen);
   const [technicalOpen, setTechnicalOpen] = useState(false);
   const [sharedTechnicalOpen, setSharedTechnicalOpen] = useState(false);

@@ -7,7 +7,7 @@ import type { OnboardingStatus } from "@/lib/onboarding";
 /** A saved credential: whether it is set and, for admins, its last four characters. The key itself never comes back. */
 export interface SavedKey { configured: boolean; last4?: string }
 
-export type NestedKeyName = "geminiTtsKey" | "customTtsKey" | "siliconflowTtsKey" | "minimaxTtsKey" | "jevApiKey" | "openrouterDeciderKey" | "workersAiToken" | "customDeciderKey" | "openaiImageApiKey" | "customImageApiKey" | "openaiLiveKey" | "geminiImageApiKey" | "seedreamImageApiKey" | "bailianImageApiKey" | "siliconflowImageApiKey" | "qwenTtsKey" | "doubaoTtsKey" | "tencentTtsSecretId" | "tencentTtsSecretKey" | "qwenLiveKey" | "doubaoLiveKey";
+export type NestedKeyName = "geminiTtsKey" | "customTtsKey" | "siliconflowTtsKey" | "minimaxTtsKey" | "jevApiKey" | "openaiImageApiKey" | "customImageApiKey" | "openaiLiveKey" | "geminiImageApiKey" | "seedreamImageApiKey" | "bailianImageApiKey" | "siliconflowImageApiKey" | "qwenTtsKey" | "doubaoTtsKey" | "tencentTtsSecretId" | "tencentTtsSecretKey" | "qwenLiveKey" | "doubaoLiveKey";
 
 export interface ImageSlotStatus { provider: ImageProvider; model: string; configured: boolean }
 

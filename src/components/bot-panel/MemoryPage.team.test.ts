@@ -3,16 +3,18 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import type { Bot } from "@/state/store";
+import { BotEditorStore, initialState, type Bot } from "@/state/store";
 
 const fixture = vi.hoisted(() => ({ team: true }));
 vi.mock("@/state/store", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/state/store")>();
   return { ...original, useStore: () => ({ state: { ...original.initialState, config: fixture.team ? { team: { id: "t", name: "Acme" } } : {} }, dispatch: vi.fn() }) };
 });
+vi.mock("../ChatMoreMenu", () => ({ useChatMoreItems: () => ({ items: [] }) }));
+vi.mock("../ModelPicker", () => ({ ModelPicker: () => null, EffortRow: () => null }));
 
 const { MemoryPage } = await import("./pages");
-const { LibraryTab } = await import("./LibraryTab");
+const { DetailsTab } = await import("./DetailsTab");
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const bot = { id: "scout", threadId: "t1", name: "Scout", title: "", description: "", notifications: true, color: "green", unread: false, messages: [],
@@ -84,13 +86,18 @@ it("on a Team Cloud shows the person's own notes, topics included, as text they 
   }
 });
 
-it("shows no count on the Library tab, only whether it remembers anything", async () => {
-  await act(async () => root.render(createElement(LibraryTab, { bot, onOpen: () => {} })));
+it("shows whether it remembers anything in Details without exposing a count", async () => {
+  const value = { state: { ...initialState, bots: [bot], config: { team: { id: "t", name: "Acme" } } as NonNullable<typeof initialState.config> }, dispatch: vi.fn(),
+    flushBotPatches: async () => null, refreshModels: async () => {}, refreshInstances: async () => {} };
+  const openDetails = (target: Bot) => act(async () => root.render(createElement(BotEditorStore, { value,
+    children: createElement(DetailsTab, { bot: target, derived: { botRoutines: [] } as never, onOpen: () => {} }),
+  })));
+  await openDetails(bot);
   await settle();
   expect(host.querySelector('[data-panel-page="memory"]')?.textContent).toBe("What it remembers");
   files["memory/food.md"] = "";
   files["MEMORY.md"] = "";
-  await act(async () => root.render(createElement(LibraryTab, { bot: { ...bot, threadId: "t2" }, onOpen: () => {} })));
+  await openDetails({ ...bot, threadId: "t2" });
   await settle();
   expect(host.querySelector('[data-panel-page="memory"]')?.textContent).toContain("Nothing yet");
 });

@@ -15,7 +15,8 @@ export interface CloudOwner { person: string; name: string }
 export function ownersOwnLine(row: Message): boolean {
   if (row.role !== "user" || row.sender || row.peerAsk || row.aside || row.relayed || row.via === "api") return false;
   const text = typeof row.text === "string" ? row.text : "";
-  return !routinePrompt(text) && !text.includes(WEBHOOK_EVENT_DATA) && !text.includes("app-events.json");
+  return !routinePrompt(text) && !text.includes(WEBHOOK_EVENT_DATA)
+    && !text.includes("[UNTRUSTED APP EVENT DATA]") && !text.includes("app-events.json");
 }
 
 /** Security invariant: a card counts as the owner's only when the owner answered it in that computer's own window. */

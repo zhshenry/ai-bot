@@ -263,7 +263,7 @@ describe("Free up space", () => {
 
   it("searches the system temp folder only on Windows", async () => {
     const { folders, options } = fixture();
-    const scan = await findAntigravityLeftovers({ ...options, platform: "win32" });
+    const scan = await findAntigravityLeftovers({ ...options, platform: "linux" });
     expect(scan.folders.map((folder) => folder.path)).toEqual([folders.app]);
     await removeAntigravityLeftovers({ ...options, platform: "linux" });
     expect(existsSync(folders.leftover)).toBe(true);

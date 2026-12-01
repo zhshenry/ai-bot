@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { CheckCircle2, ChevronDown, ChevronRight, FileText, Hourglass, ListChecks, Loader2, MessageCircle, RefreshCw, Search, SquareTerminal, Wrench, X, XCircle } from "lucide-react";
 import { api, type AppState, type Bot } from "@/state/store";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
@@ -16,6 +16,7 @@ import { traceRootId } from "../../../shared/usage-trace";
 import { BotRecordPanel } from "../bot-panel/BotRecordPanel";
 import { roundButtonCls } from "../bot-panel/rows";
 import { InspectorPanel } from "../InspectorPanel";
+import { Select } from "../Select";
 import { TraceWaterfall } from "../usage/TraceWaterfall";
 import { useTrace } from "../usage/use-trace";
 
@@ -272,9 +273,15 @@ function Step({ step }: { step: ExecutionStep }) {
 function Technical({ detail, bot, now }: { detail: TraceDetail; bot?: Bot; now: number }) {
   const turns = useMemo(() => executionTurns(detail.turns), [detail]);
   const [selected, setSelected] = useState(turns[0]?.id);
+  const participantId = useId();
   const turn = turns.find((entry) => entry.id === selected) ?? turns[0];
   return <div className="min-w-0 border-t border-hairline/40">
-    {turns.length > 1 && <label className="mx-3 mt-3 flex items-center gap-2 text-[12px] text-ink-secondary">{t("execution.participant")}<select value={turn?.id} onChange={(event) => setSelected(event.target.value)} className="min-w-0 flex-1 rounded-md border border-hairline bg-control px-2 py-1 text-ink">{turns.map((entry) => <option key={entry.id} value={entry.id}>{entry.botName} · {stamp(entry.startedAt)}</option>)}</select></label>}
+    {turns.length > 1 && <div className="mx-3 mt-3 flex items-center gap-2 text-[12px] text-ink-secondary">
+      <label htmlFor={participantId}>{t("execution.participant")}</label>
+      <Select id={participantId} size="sm" className="min-w-0 flex-1" value={turn?.id} onChange={(event) => setSelected(event.currentTarget.value)}>
+        {turns.map((entry) => <option key={entry.id} value={entry.id}>{entry.botName} · {stamp(entry.startedAt)}</option>)}
+      </Select>
+    </div>}
     {turn && <InspectorPanel key={turn.threadId} embedded bot={bot} threadId={turn.threadId} scope={{ turnId: turn.turnId, from: turn.startedAt, to: turn.endedAt, timed: turn.timed }} />}
     <details className="mx-3 mb-3 border-t border-hairline/40 pt-2"><summary className="cursor-pointer py-1 text-[12px] text-ink-secondary">{t("execution.usageDetails")}</summary><div className="mt-2 overflow-x-auto"><div className="min-w-[640px]"><TraceWaterfall detail={detail} now={now} /></div></div></details>
   </div>;

@@ -1,6 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { launchVerificationServer, type VerificationServer } from "../scripts/control-ai-bot.ts";
@@ -8,7 +7,7 @@ import { hostTimeout } from "./testing/host-timeout.ts";
 
 describe("organizational folders through an isolated HTTP fixture", () => {
   let fixture: VerificationServer;
-  let models: string[];
+  const models = ["fixture-model", "fixture-alternate"] as const;
   const evidence: unknown[] = [];
   const api = async (method: string, path: string, body?: unknown) => {
     const response = await fetch(`${fixture.info.url}${path}`, {
@@ -20,22 +19,14 @@ describe("organizational folders through an isolated HTTP fixture", () => {
     evidence.push({ method, path, body, result });
     return result;
   };
-  const selection = (model: string) => ({ instanceId: "claude", model });
+  const selection = (model: string) => ({ instanceId: "pi-agent", model });
   const getBot = async (botId: string) => (await api("GET", "/api/bots?messages=30")).body.bots.find((bot: any) => bot.id === botId);
   const persistedBot = (botId: string) => JSON.parse(readFileSync(join(fixture.info.dataDir, "bots.json"), "utf8")).find((bot: any) => bot.id === botId);
 
   beforeAll(async () => {
-    fixture = await launchVerificationServer();
-    const wrapper = join(fixture.info.dataDir, "project-fixture.mjs");
-    writeFileSync(wrapper, [
-      "#!/usr/bin/env node",
-      'process.env.FAKE_CLAUDE_MODE = "hang";',
-      `await import(${JSON.stringify(pathToFileURL(join(process.cwd(), "server/testing/fake-claude-cli.ts")).href)});`,
-    ].join("\n"), { mode: 0o700 });
-    expect((await api("PATCH", "/api/instances/claude", { cli: wrapper })).status).toBe(200);
-    const catalog = (await api("GET", "/api/instances")).body.instances.find((instance: any) => instance.instanceId === "claude");
-    models = catalog.models.options.map((model: any) => model.id);
-    expect(models.length).toBeGreaterThanOrEqual(2);
+    fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true, models: [...models] });
+    const catalog = (await api("GET", "/api/instances")).body.instances.find((instance: any) => instance.instanceId === "pi-agent");
+    expect(catalog.models.options.map((option: any) => option.id)).toEqual(models);
   });
 
   afterAll(async () => {
@@ -55,18 +46,26 @@ describe("organizational folders through an isolated HTTP fixture", () => {
     const projectId = created.body.project.id;
     const other = (await api("POST", `/api/bots/${bot.id}/projects`, { name: "Research", emoji: "🔬" })).body.project;
     const first = (await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Landing page", projectId })).body.task;
-    expect(first).toMatchObject({ projectId, modelSelection: selection(models[0]) });
-    expect((await api("PATCH", `/api/bots/${bot.id}/tasks/${first.threadId}`, { modelSelection: selection(models[1]) })).status).toBe(200);
+    expect(first).toMatchObject({ threadId: originalThread, modelSelection: selection(models[0]) });
+    const placed = await api("PATCH", `/api/bots/${bot.id}/tasks/${first.threadId}`, { projectId, modelSelection: selection(models[1]), requireAvailableModel: true });
+    expect(placed.status, JSON.stringify(placed.body)).toBe(200);
+    expect(placed.body.task).toMatchObject({ projectId, modelSelection: selection(models[1]) });
     expect(first.cwd).toBeUndefined();
+    const ready = join(fixture.info.dataDir, "project-turn.ready"), gate = join(fixture.info.dataDir, "project-turn.gate");
+    writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({
+      [bot.id]: { readyFile: ready, gateFile: gate, reply: "Project fixture finished." },
+    }));
     expect((await api("POST", `/api/bots/${bot.id}/messages`, { threadId: first.threadId, text: "Keep this project's conversation" })).status).toBe(202);
-    // A cold engine start on a loaded Windows runner takes longer than expect.poll's default second.
-    await expect.poll(() => existsSync(join(fixture.info.dataDir, "fake-claude-dump.json")), { timeout: hostTimeout(15_000) }).toBe(true);
+    await expect.poll(() => existsSync(ready), { timeout: hostTimeout(15_000) }).toBe(true);
+    const call = readFileSync(fixture.turnPromptsPath, "utf8").trim().split("\n")
+      .map(line => JSON.parse(line)).findLast(row => row.threadId === first.threadId);
+    expect(call).toMatchObject({ driverKind: "pi-agent", model: models[1] });
     expect((await getBot(bot.id)).tasks.find((task: any) => task.threadId === first.threadId).busy).toBe(true);
     expect((await api("PATCH", `/api/bots/${bot.id}/projects/${projectId}`, { name: "Site" })).status).toBe(200);
     const moved = await api("PATCH", `/api/bots/${bot.id}/tasks/${first.threadId}`, { projectId: other.id });
     expect(moved.status).toBe(200);
     expect(moved.body.task).toMatchObject({ projectId: other.id, modelSelection: selection(models[1]), busy: true });
-    expect(moved.body.bot.modelSelection).toEqual(selection(models[0]));
+    expect(persistedBot(bot.id).modelSelection).toEqual(selection(models[0]));
     const ungrouped = await api("DELETE", `/api/bots/${bot.id}/projects/${other.id}`);
     expect(ungrouped.status).toBe(200);
     const retained = ungrouped.body.bot.tasks.find((task: any) => task.threadId === first.threadId);
@@ -76,12 +75,12 @@ describe("organizational folders through an isolated HTTP fixture", () => {
     expect(ungrouped.body.bot.projects).toEqual([{ id: projectId, name: "Site", emoji: "🖥️" }]);
     expect(ungrouped.body.bot.messages.some((message: any) => message.text === "Keep this project's conversation")).toBe(true);
     const next = (await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Next task", projectId })).body.task;
-    expect(next.modelSelection).toEqual(selection(models[0]));
-    expect(next.cwd).toBeUndefined();
+    expect(next).toMatchObject({ threadId: originalThread, modelSelection: selection(models[1]) });
+    expect(next.projectId).toBeUndefined();
     expect((await api("PATCH", `/api/bots/${bot.id}/projects/${projectId}`, { modelSelection: null })).status).toBe(400);
     expect((await api("POST", `/api/bots/${bot.id}/interrupt`, { threadId: first.threadId })).status).toBe(200);
     await expect.poll(async () => (await getBot(bot.id)).busy, { timeout: hostTimeout(15_000) }).toBe(false);
-    expect((await getBot(bot.id)).tasks.some((task: any) => task.threadId === originalThread)).toBe(true);
+    expect((await getBot(bot.id)).tasks.map((task: any) => task.threadId)).toEqual([originalThread]);
   });
 
   it("creates empty folders, saves and clears emoji, and persists their chosen order", async () => {

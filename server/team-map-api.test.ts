@@ -1,4 +1,3 @@
-// The only provider is the launcher's fake CLI; the teammate waits on a gate.
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
@@ -10,12 +9,12 @@ it("shows coordinate_bots work on the team map while it runs, with ids only", as
   const api = async (path: string) => (await fetch(`${fixture.info.url}${path}`)).json() as Promise<any>;
   const control = (args: string[]) => runControlAiBot([...args, "--url", fixture.info.url]) as Promise<any>;
   try {
-    const sender = (await control(["new-bot", "--name", "Map sender"])).bot;
-    const teammate = (await control(["new-bot", "--name", "Map teammate"])).bot;
+    const sender = (await control(["new-bot", "--name", "Map sender", "--section", "Map fixture"])).bot;
+    const teammate = (await control(["new-bot", "--name", "Map teammate", "--section", "Map fixture"])).bot;
     const gate = join(fixture.info.dataDir, "map-teammate.gate");
     writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({
       [sender.id]: {
-        steps: [{ arguments: { bot_ids: [teammate.id], request_key: "map-check", message: "PRIVATE_REQUEST_TEXT" } }],
+        steps: [{ arguments: { bot_ids: [teammate.id], message: "PRIVATE_REQUEST_TEXT", reply: "resume" } }],
         reply: "Sent.", resumeReply: "The teammate finished.",
       },
       [teammate.id]: { gateFile: gate, reply: "PRIVATE_RESULT_TEXT" },

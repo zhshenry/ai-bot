@@ -277,7 +277,7 @@ export async function launchVerificationServer(
   /** A stand-in enterprise layer (the folder shape core loads) and the key
    * it should accept, so a recipe can prove entitled behaviour offline. */
   enterprise?: { dir: string; licenseKey: string },
-  room?: Pick<Parameters<typeof startPiFixture>[0], "scripted" | "generateText">,
+  room?: Pick<Parameters<typeof startPiFixture>[0], "scripted" | "generateText" | "models">,
   /** Optional repository-owned fake providers for multi-engine setup checks. */
   extraProviders: Array<"pi" | "codex" | "cline" | "copilot" | "customAcp" | "opencode" | "kimi" | "grok"> = [],
   /** Programmatic tests only: an owned loopback Boat provider, never a live account. */
@@ -312,8 +312,9 @@ export async function launchVerificationServer(
   const evidenceDir = join(tmpdir(), "aibot-verification-evidence");
   mkdirSync(evidenceDir, { recursive: true });
   const logPath = join(evidenceDir, `server-${Date.now()}-${process.pid}.log`);
+  const models = room?.models?.length ? room.models : ["fixture-model"];
   const piFixture = await startPiFixture({ dataDir, harnessOrigin: url, ownerToken: parentEnv.AI_BOT_TEST_DESKTOP_OWNER_TOKEN,
-    scripted: room?.scripted === true, generateText: room?.generateText });
+    scripted: room?.scripted === true, generateText: room?.generateText, models });
   mkdirSync(join(dataDir, ".claude"), { recursive: true });
   writeFileSync(join(dataDir, ".claude", "settings.json"), JSON.stringify({ model: "fixture-model" }));
   const imageApi = parentEnv.AI_BOT_FAKE_IMAGE_API_URL?.trim() ?? "";
@@ -325,9 +326,9 @@ export async function launchVerificationServer(
     ...(imageGen ? { imageGen } : {}),
     // A setup card's answers would be one more engine call at every new bot, taking replies a test scripts for its turns.
     features: { smartSetupChoices: false },
-    defaultModelSelection: { instanceId: "pi-agent", model: "fixture-model" },
+    defaultModelSelection: { instanceId: "pi-agent", model: models[0] },
     instances: {
-      "pi-agent": { driver: "pi-agent", displayName: "Verification Pi", config: { url: piFixture.url, key: "fixture-pi-key", protocol: "openai-completions", models: ["fixture-model"] } },
+      "pi-agent": { driver: "pi-agent", displayName: "Verification Pi", config: { url: piFixture.url, key: "fixture-pi-key", protocol: "openai-completions", models } },
       ...(extraProviders.includes("kimi") ? { kimi: {
         driver: "kimiAgent", displayName: "Verification Kimi",
         config: { cli: fileURLToPath(new URL("../server/testing/fake-acp-cli.ts", import.meta.url)) },

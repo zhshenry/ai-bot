@@ -1,6 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -26,33 +25,19 @@ describe("memory routes through an isolated HTTP fixture", () => {
     return { status: response.status, body: await response.json() };
   };
   const workspace = () => join(fixture.info.dataDir, "workspaces", botId);
+  const memoryGate = () => join(fixture.info.dataDir, "memory-write.gate");
 
   beforeAll(async () => {
-    fixture = await launchVerificationServer();
-    // A CLI stand-in that, on a real turn, drops a topic file into the workspace named by memory-target.txt, as a file tool would.
-    const target = join(fixture.info.dataDir, "memory-target.txt");
-    const wrapper = join(fixture.info.dataDir, "memory-fixture.mjs");
-    writeFileSync(wrapper, [
-      "#!/usr/bin/env node",
-      'import { mkdirSync, readFileSync, writeFileSync } from "node:fs";',
-      'import { dirname } from "node:path";',
-      `if (process.argv.includes("stream-json")) {`,
-      `  try {`,
-      `    const target = readFileSync(${JSON.stringify(target)}, "utf8").trim();`,
-      `    mkdirSync(dirname(target), { recursive: true });`,
-      `    writeFileSync(target, "- the user prefers short replies\\n");`,
-      `  } catch {}`,
-      `}`,
-      `await import(${JSON.stringify(pathToFileURL(join(process.cwd(), "server/testing/fake-claude-cli.ts")).href)});`,
-    ].join("\n"), { mode: 0o700 });
-    expect((await api("PATCH", "/api/instances/claude", { cli: wrapper })).status).toBe(200);
-    const catalog = (await api("GET", "/api/instances")).body.instances.find((instance: { instanceId: string }) => instance.instanceId === "claude");
-    const model = catalog.models.options[0].id;
-    const created = await api("POST", "/api/bots", { name: "Scout", modelSelection: { instanceId: "claude", model } });
+    fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
+    const created = await api("POST", "/api/bots", { name: "Scout" });
     expect(created.status).toBe(201);
     botId = created.body.bot.id;
     threadId = created.body.bot.threadId;
-    writeFileSync(target, join(workspace(), "memory", "learned.md"));
+    writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [botId]: { script: [
+      { key: "learn", match: ["remember that I like short replies"],
+        readyFile: memoryGate() + ".ready", gateFile: memoryGate() },
+      { key: "disabled", match: ["Memory is off in this fixture."] },
+    ] } }));
   });
 
   afterAll(async () => {
@@ -166,13 +151,14 @@ describe("memory routes through an isolated HTTP fixture", () => {
     expect((await api("POST", `/api/bots/${botId}/memory/open`, {})).status).toBe(400);
   });
 
-  it("journals what a turn wrote with a file tool as the bot's, tied to the chat", async () => {
+  it("journals a topic written during a turn as the bot's, tied to the chat", async () => {
     mkdirSync(join(workspace(), "memory"), { recursive: true });
     expect((await api("POST", `/api/bots/${botId}/messages`, { threadId, text: "remember that I like short replies" })).status).toBe(202);
-    await expect.poll(async () => {
-      const bots = (await api("GET", "/api/bots?messages=1")).body.bots;
-      return bots.find((bot: { id: string }) => bot.id === botId)?.busy;
-    }, { timeout: 15_000 }).toBe(false);
+    await expect.poll(() => existsSync(memoryGate() + ".ready"), { timeout: 15_000 }).toBe(true);
+    writeFileSync(join(workspace(), "memory", "learned.md"), "- the user prefers short replies\n");
+    writeFileSync(memoryGate(), "finish");
+    const settled = await runControlAiBot(["wait", "--bot", botId, "--url", fixture.info.url]) as { status: string; messages: unknown[] };
+    expect(settled.status, JSON.stringify(settled.messages)).toBe("settled");
     expect(readFileSync(join(workspace(), "memory", "learned.md"), "utf8")).toContain("short replies");
     await expect.poll(async () => {
       const { entries } = (await api("GET", `/api/bots/${botId}/memory/journal`)).body;
@@ -191,14 +177,15 @@ describe("memory routes through an isolated HTTP fixture", () => {
     expect((await api("POST", `/api/bots/${botId}/memory/tidy`)).status).toBe(409);
     const before = (await api("GET", `/api/bots/${botId}/memory`)).body;
     const logSizes = (overview: typeof before) => overview.logs.map((log: { path: string; bytes: number }) => [log.path, log.bytes]);
-    const target = join(fixture.info.dataDir, "memory-target.txt");
-    writeFileSync(target, join(fixture.info.dataDir, "scratch.txt"));
 
     expect((await api("POST", `/api/bots/${botId}/messages`, { threadId, text: "Memory is off in this fixture." })).status).toBe(202);
-    await runControlAiBot(["wait", "--bot", botId, "--timeout", "30"], { env: { AI_BOT_URL: fixture.info.url } });
-    const dump = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")) as { systemPrompt?: string };
-    expect(dump.systemPrompt).not.toContain("Your memory (MEMORY.md)");
-    expect(dump.systemPrompt).not.toContain("Use memory_update");
+    expect(await runControlAiBot(["wait", "--bot", botId, "--url", fixture.info.url])).toMatchObject({ status: "settled" });
+    const evidence = readFileSync(join(fixture.info.dataDir, "room-plan.json.evidence.jsonl"), "utf8").trim().split("\n")
+      .map(line => JSON.parse(line)).find(turn => turn.planKey === "disabled");
+    const context = evidence.system + "\n" + JSON.stringify(evidence.prompt);
+    expect(context).not.toContain("Your memory (MEMORY.md)");
+    expect(context).not.toContain("- legacy note");
+    expect(context).not.toContain("Use memory_update");
     const after = (await api("GET", `/api/bots/${botId}/memory`)).body;
     expect(logSizes(after)).toEqual(logSizes(before));
     expect(readFileSync(join(workspace(), "MEMORY.md"), "utf8")).toBe("- legacy note\n");

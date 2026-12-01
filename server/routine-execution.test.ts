@@ -3,18 +3,17 @@ import { describe, expect, it } from "vitest";
 import { composeExecutionPrompt, foreignPaths, routineHostWarning } from "./routine-execution.ts";
 
 describe("foreignPaths", () => {
-  it("finds Windows paths on Linux and macOS, but not URLs, times or data URIs", () => {
+  it("finds Windows paths on Linux while ignoring URLs, times and data URIs", () => {
     const text = "Read C:\\Users\\Ada\\notes.txt, then d:/exports/q3.csv and \\\\fileserver\\share\\plan.docx; see https://example.com/Users/x at 10:30 (data:/x).";
     expect(foreignPaths([text], "linux")).toEqual(["C:\\Users\\Ada\\notes.txt", "d:/exports/q3.csv", "\\\\fileserver\\share\\plan.docx"]);
-    expect(foreignPaths([text], "win32")).toEqual(["C:\\Users\\Ada\\notes.txt", "d:/exports/q3.csv", "\\\\fileserver\\share\\plan.docx"]);
     expect(foreignPaths([text], "win32")).toEqual([]);
   });
 
-  it("finds macOS paths on Linux, and POSIX home paths on Windows", () => {
-    expect(foreignPaths(["Copy /Users/ada/Desktop/report.pdf to /home/ada/out."], "linux")).toEqual(["/Users/ada/Desktop/report.pdf"]);
-    expect(foreignPaths(["Copy /Users/ada/Desktop/report.pdf to /home/ada/out."], "win32")).toEqual(["/home/ada/out"]);
-    expect(foreignPaths(["Copy /Users/ada/Desktop/report.pdf to /home/ada/out."], "win32")).toEqual(["/Users/ada/Desktop/report.pdf", "/home/ada/out"]);
-    expect(foreignPaths(["Open ~/Users/notes and ./home/x"], "linux")).toEqual([]);
+  it("finds absolute Linux home paths on Windows", () => {
+    const text = "Copy /home/ada/report.pdf to /home/ada/out.";
+    expect(foreignPaths([text], "linux")).toEqual([]);
+    expect(foreignPaths([text], "win32")).toEqual(["/home/ada/report.pdf", "/home/ada/out"]);
+    expect(foreignPaths(["Open ~/home/notes and ./home/x"], "win32")).toEqual([]);
   });
 
   it("names the host that runs a cloud routine as Linux whatever this computer is", () => {

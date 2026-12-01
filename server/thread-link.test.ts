@@ -1,4 +1,5 @@
-import { rmSync } from "node:fs";
+import { rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { launchVerificationServer, type VerificationServer } from "../scripts/control-ai-bot.ts";
@@ -21,7 +22,7 @@ describe("thread link through an isolated HTTP fixture", () => {
     .find((bot: any) => bot.id === botId).tasks.find((task: any) => task.threadId === threadId);
 
   beforeAll(async () => {
-    fixture = await launchVerificationServer({ ...process.env, FAKE_CLAUDE_REPLIES: JSON.stringify(["Opened https://github.com/o/r/pull/12 for review."]) });
+    fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
   });
   afterAll(async () => {
     if (!fixture) return;
@@ -49,6 +50,9 @@ describe("thread link through an isolated HTTP fixture", () => {
 
   it("suggests the pull request a reply links once the turn completes", async () => {
     const bot = (await api("POST", "/api/bots", { name: "Link suggestion" })).body.bot;
+    writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({
+      [bot.id]: { reply: "Opened https://github.com/o/r/pull/12 for review." },
+    }));
     expect((await api("POST", `/api/bots/${bot.id}/messages`, { text: "open the PR", threadId: bot.threadId })).status).toBe(202);
     const deadline = Date.now() + 20_000;
     while (!persistedTask(bot.id, bot.threadId)?.link && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 100));

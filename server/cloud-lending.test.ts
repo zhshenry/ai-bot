@@ -101,30 +101,30 @@ describe("the owner's routines", () => {
 });
 
 describe("cloudLendingRefusalText", () => {
-  const mac = { room: false, fromBefore: false, device: "PC" as const };
-  const room = { ...mac, room: true };
+  const pc = { room: false, fromBefore: false, device: "PC" as const };
+  const room = { ...pc, room: true };
   it("says when a bot opened the conversation, or a webhook posted in it, and names both steps when the bot's memory is locked too", () => {
-    expect(cloudLendingRefusalText("someone-else", { ...mac, botOpened: true })).toContain("A bot opened this conversation, so it can't use your Mac.");
-    expect(cloudLendingRefusalText("someone-else", { ...mac, outside: true })).toContain("A webhook or a routine you didn't write posted in this conversation, so it can't use your Mac.");
-    expect(cloudLendingRefusalText("someone-else", { ...mac, botOpened: true, memoryChanged: true })).toContain("reviewing memory alone does not authorize outside messages");
+    expect(cloudLendingRefusalText("someone-else", { ...pc, botOpened: true })).toContain("A bot opened this conversation, so it can't use your PC.");
+    expect(cloudLendingRefusalText("someone-else", { ...pc, outside: true })).toContain("A webhook or a routine you didn't write posted in this conversation, so it can't use your PC.");
+    expect(cloudLendingRefusalText("someone-else", { ...pc, botOpened: true, memoryChanged: true })).toContain("reviewing memory alone does not authorize outside messages");
     expect(cloudLendingRefusalText("unproven", { ...room, memoryChanged: true })).toContain("tap Mark reviewed, then ask here yourself.");
   });
   it("in a group chat, points to a new thread there or to asking there", () => {
-    expect(cloudLendingRefusalText("someone-else", { ...room, fromBefore: true })).toBe("This conversation has messages from before My Cloud, so it can't use your Mac. Start a new thread in this group chat to use it.");
-    expect(cloudLendingRefusalText("someone-else", room)).toBe("Someone else wrote in this conversation, so it can't use your Mac. Start a new thread in this group chat to use it.");
-    expect(cloudLendingRefusalText("unproven", room)).toBe("Only your own messages in a group chat, and the bots that answer them there, can use your Mac. Ask here yourself to use it.");
+    expect(cloudLendingRefusalText("someone-else", { ...room, fromBefore: true })).toBe("This conversation has messages from before My Cloud, so it can't use your PC. Start a new thread in this group chat to use it.");
+    expect(cloudLendingRefusalText("someone-else", room)).toBe("Someone else wrote in this conversation, so it can't use your PC. Start a new thread in this group chat to use it.");
+    expect(cloudLendingRefusalText("unproven", room)).toBe("Only your own messages in a group chat, and the bots that answer them there, can use your PC. Ask here yourself to use it.");
   });
   it("calls the computer what it is", () => {
     expect(cloudLendingRefusalText("unproven", { ...room, device: "PC" })).toContain("your PC");
-    expect(cloudLendingRefusalText("unproven", { ...mac, device: "computer" })).not.toMatch(/\bMac\b/u);
+    expect(cloudLendingRefusalText("unproven", { ...pc, device: "computer" })).toContain("your computer");
   });
   it("never offers another bot chat or a context reset as permission, but keeps the owner's approval card", () => {
     for (const why of ["unproven", "not-owner", "someone-else", "memory-changed"] as const) {
-      for (const options of [mac, { ...mac, fromBefore: true }, { ...mac, outside: true }, { ...mac, botOpened: true, memoryChanged: true }]) {
+      for (const options of [pc, { ...pc, fromBefore: true }, { ...pc, outside: true }, { ...pc, botOpened: true, memoryChanged: true }]) {
         expect(cloudLendingRefusalText(why, options)).not.toMatch(/start a new|start fresh|open another/i);
       }
     }
-    expect(cloudLendingRefusalText("someone-else", { ...mac, outside: true, onCard: true })).toContain("until you allow it on the card in this chat");
+    expect(cloudLendingRefusalText("someone-else", { ...pc, outside: true, onCard: true })).toContain("until you allow it on the card in this chat");
   });
 });
 

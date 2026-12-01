@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { lstatSync, mkdirSync, readFileSync, readlinkSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -42,12 +42,19 @@ describe("bringing in another AI tool's setup through the desktop app's own serv
     mkdirSync(dirname(full), { recursive: true });
     writeFileSync(full, text);
   };
-  /** One turn of `bot` on the fixture Claude: what it was told, how it was launched, and its task folder. */
+  const traces = (threadId: string) => existsSync(fixture.turnPromptsPath) ? readFileSync(fixture.turnPromptsPath, "utf8").trim().split("\n")
+    .map(line => JSON.parse(line) as { cwd: string; threadId: string; driverKind: string; systemPrompt: string; prompt: unknown; text: string })
+    .filter(turn => turn.threadId === threadId) : [];
   const turn = async (bot: { id: string; threadId: string }, text: string) => {
     const url = fixture.info.url;
+    const before = traces(bot.threadId).length;
     await runControlAiBot(["send", "--bot", bot.id, "--task", bot.threadId, "--text", text, "--url", url]);
-    await runControlAiBot(["wait", "--bot", bot.id, "--task", bot.threadId, "--timeout", "60", "--url", url]);
-    const dump = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")) as { argv: string[]; cwd: string; systemPrompt?: string; prompt?: unknown };
+    expect(await runControlAiBot(["wait", "--bot", bot.id, "--task", bot.threadId, "--timeout", "60", "--url", url]))
+      .toMatchObject({ status: "settled" });
+    const newTurns = traces(bot.threadId).slice(before);
+    expect(newTurns).toHaveLength(1);
+    const [dump] = newTurns;
+    expect(dump.driverKind).toBe("pi-agent");
     const linked = (family: string, name: string) => {
       try {
         const link = join(dump.cwd, family, "skills", name);
@@ -57,14 +64,14 @@ describe("bringing in another AI tool's setup through the desktop app's own serv
         return null;
       }
     };
-    return { argv: dump.argv, system: dump.systemPrompt ?? "", message: JSON.stringify(dump.prompt ?? ""), linked };
+    return { system: dump.systemPrompt, message: JSON.stringify(dump.prompt), linked };
   };
   const copyOf = (name: string) => resolve(fixture.info.dataDir, "imported-skills", name);
 
   beforeAll(async () => {
     globalThis.fetch = (input, init = {}) => realFetch(input, { ...init,
       headers: { ...Object.fromEntries(new Headers(init.headers)), "x-ai-bot-desktop-owner": owner } });
-    fixture = await launchVerificationServer({ ...process.env, AI_BOT_TEST_DESKTOP_OWNER_TOKEN: owner });
+    fixture = await launchVerificationServer({ ...process.env, AI_BOT_TEST_DESKTOP_OWNER_TOKEN: owner }, undefined, undefined, undefined, undefined, { scripted: true });
   });
   afterAll(async () => {
     globalThis.fetch = realFetch;
@@ -110,7 +117,7 @@ describe("bringing in another AI tool's setup through the desktop app's own serv
       expect(told.system).toContain(`- release-notes: Writes release notes from merged changes. Read ${JSON.stringify(join(copyOf("release-notes"), "SKILL.md"))}.`);
       expect(told.linked(".claude", "release-notes")).toBe(copyOf("release-notes"));
       expect(told.linked(".agents", "review-pr")).toBe(copyOf("review-pr"));
-      expect(told.argv).not.toContain("--add-dir");
+      expect(existsSync(fixture.fixtureDumpPath)).toBe(false);
     }
     // The prompt preview in Bot Settings says the same.
     const preview = JSON.parse((await api("GET", `/api/bots/${later.id}/system-prompt`)).text) as { sections: Array<{ id: string; text: string }> };
@@ -132,17 +139,15 @@ describe("bringing in another AI tool's setup through the desktop app's own serv
     }
   });
 
-  it("with Also use my Claude Code skills on, a Claude turn sees each Claude Code skill once, from its own folder", async () => {
+  it("with the Claude Code skill setting on, Pi still sees one imported copy of each skill", async () => {
     expect((await api("PATCH", "/api/config", { features: { claudeUserSkills: true } })).status).toBe(200);
     const starter = (JSON.parse((await api("GET", "/api/bots")).text) as { bots: Array<{ id: string; threadId: string; name: string }> }).bots
       .find((bot) => bot.name !== "Later Bot")!;
     const told = await turn(starter, "Write them again");
-    expect(told.argv).toContain("--add-dir");
-    expect(told.system).not.toContain("release-notes");
-    expect(told.linked(".claude", "release-notes")).toBeNull();
-    // Codex's skill is not in ~/.claude/skills, so Claude still gets that one from this computer.
-    expect(told.system).toContain("- review-pr: Reviews a pull request.");
-    expect(told.linked(".claude", "review-pr")).toBe(copyOf("review-pr"));
+    expect(told.system.match(/^- release-notes:/gm)).toHaveLength(1);
+    expect(told.system.match(/^- review-pr:/gm)).toHaveLength(1);
+    expect(told.linked(".agents", "release-notes")).toBe(copyOf("release-notes"));
+    expect(told.linked(".agents", "review-pr")).toBe(copyOf("review-pr"));
   });
 
   it("switches a skill from this computer off for one bot only, with the skills library off or on", async () => {
@@ -172,15 +177,15 @@ describe("bringing in another AI tool's setup through the desktop app's own serv
     const later = bots.find((bot) => bot.name === "Later Bot")!;
     const room = JSON.parse((await api("POST", "/api/groups", {
       name: "Release room", memberIds: [later.id], setup: { bulletin: "", defaultResponder: { kind: "member", botId: later.id } },
-    })).text).group as { id: string };
+    })).text).group as { id: string; threadId: string };
     expect((await api("POST", `/api/groups/${room.id}/messages`, { text: "Room marker 7c1: review the release" })).status).toBe(202);
-    const dumped = () => JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")) as { prompt?: unknown; systemPrompt?: string };
-    await expect.poll(() => JSON.stringify(dumped().prompt ?? "").includes("Room marker 7c1"), { timeout: 20_000 }).toBe(true);
-    const system = dumped().systemPrompt ?? "";
+    expect(await runControlAiBot(["wait", "--channel", room.id, "--url", fixture.info.url])).toMatchObject({ status: "settled" });
+    const dump = traces(room.threadId).find(turn => turn.text.includes("Room marker 7c1"));
+    expect(dump).toMatchObject({ driverKind: "pi-agent", cwd: join(fixture.info.dataDir, "workspaces", later.id) });
+    const system = dump!.systemPrompt;
     expect(system).toContain("Skills from this computer:");
     expect(system).toContain("- review-pr: Reviews a pull request.");
-    // "Also use my Claude Code skills" is still on from above: Claude has release-notes from its own folder.
-    expect(system).not.toContain("release-notes");
+    expect(system.match(/^- release-notes:/gm)).toHaveLength(1);
   });
 
   it("brings Hermes Agent's and OpenClaw's skills and MCP servers in, and never their secrets or Hermes' own skills", async () => {

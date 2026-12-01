@@ -80,20 +80,21 @@ const open = async () => {
   requests.length = 0;
   flushSync(() => dispatch({ type: "toggleAppSettings", open: true, section: "overview" }));
   await settle();
-  expect(document.querySelector("[data-settings-page-body='overview']")).not.toBeNull();
+  expect(document.querySelector("[data-settings-page-body='desktops']")).not.toBeNull();
 };
 const close = async () => {
   flushSync(() => dispatch({ type: "toggleAppSettings", open: false }));
   await settle();
 };
 
-describe("opening Settings on Overview", () => {
-  it("asks for the session once, and in a browser tab shows none of this computer's own rows", async () => {
+describe("opening the legacy Overview link in Runtime", () => {
+  it("asks for the session once and only reads the server's available runtime status", async () => {
     expect(seen.config, "the store holds the config before Settings opens").not.toBeNull();
     await open();
     expect(gets("/api/auth/session")).toBe(1);
     expect([...document.querySelectorAll("[data-glance]")].map((row) => row.getAttribute("data-glance"))).toEqual(["cli"]);
-    expect(gets("/api/local-computer")).toBe(0);
+    expect(gets("/api/local-computer")).toBeGreaterThan(0);
+    expect(requests.filter(request => /^(POST|PUT|PATCH|DELETE) .*computer/.test(request))).toEqual([]);
     await close();
   });
 
