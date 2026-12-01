@@ -19,7 +19,7 @@ afterAll(() => rmSync(scratch, { recursive: true, force: true }));
 describe("acpMediaUri", () => {
   it("keeps the drive letter out of the path on Windows and percent-encodes the rest", () => {
     expect(acpMediaUri("D:\\a b\\c.mp4", "win32")).toBe("file:D:/a%20b/c.mp4");
-    expect(acpMediaUri("/Users/k/a b.png", "win32")).toBe("file:///Users/k/a%20b.png");
+    expect(acpMediaUri("/home/k/a b.png", "linux")).toBe("file:///home/k/a%20b.png");
   });
 });
 

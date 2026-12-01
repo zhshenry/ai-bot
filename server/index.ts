@@ -7100,7 +7100,7 @@ async function finalScreenFrame(_botId: string, threadId: string): Promise<Frame
   return frame;
 }
 
-function threadTitleGate(bot: Pick<BotRecord, "modelSelection">): { ok: true; instance: ProviderInstance } | { ok: false; refusal: string } {
+function threadTitleGate(bot: Pick<BotRecord, "id" | "modelSelection">): { ok: true; instance: ProviderInstance } | { ok: false; refusal: string } {
   if (hostedModels && !hostedModels.allows(bot.modelSelection)) return { ok: false, refusal: hostedModels.error() };
   const instance = registry.get(bot.modelSelection.instanceId);
   if (!instance?.generateText) return { ok: false, refusal: "this bot's model can't generate a title — rename the thread instead" };
@@ -7108,6 +7108,7 @@ function threadTitleGate(bot: Pick<BotRecord, "modelSelection">): { ok: true; in
   if (refusal) return { ok: false, refusal };
   try {
     assertWithinBudget(cfg, DATA_DIR);
+    usageCapGate.assertTurn(bot.id, true);
   } catch (error) {
     return { ok: false, refusal: error instanceof Error ? error.message : String(error) };
   }

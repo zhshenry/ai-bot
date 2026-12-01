@@ -47,7 +47,7 @@ describe("framingOf", () => {
     expect(verdict("aibot.example.com", "https://aibot.example.com")).toBe("allowed");
     expect(verdict("*.example.com", "https://aibot.example.com")).toBe("allowed");
     expect(verdict("*.example.com", "https://example.com")).toBe("blocked");
-    expect(verdict("https://AI Bot.example.com/", "https://aibot.example.com")).toBe("allowed");
+    expect(verdict("https://AiBot.example.com/", "https://aibot.example.com")).toBe("allowed");
     expect(verdict("https://aibot.example.com:443", "https://aibot.example.com")).toBe("allowed");
     expect(verdict("http://aibot.example.com:80", "https://aibot.example.com")).toBe("unknown");
     expect(framingOf({ "content-security-policy": "frame-ancestors; default-src *" }, PAGE, APP)).toBe("blocked");

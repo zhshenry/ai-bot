@@ -17,6 +17,7 @@
     "resumeCursors": {},
     "createdAt": 1794819601000,
     "section": "Engineering",
+    "mainThreadChoice": "<id-2>",
     "tasks": [
       {
         "threadId": "<id-2>",
@@ -48,6 +49,7 @@
       "claude": "session-a"
     },
     "createdAt": 1794819600000,
+    "mainThreadChoice": "<id-5>",
     "tasks": [
       {
         "threadId": "<id-4>",
@@ -66,7 +68,7 @@
         "archivedAt": 1794819603000
       },
       {
-        "threadId": "<id-5>",
+        "threadId": "<id-6>",
         "title": "Renamed thread",
         "createdAt": 1794819602000,
         "updatedAt": 1794819602000,
@@ -79,7 +81,7 @@
         "snoozedUntil": 1794906000000
       },
       {
-        "threadId": "<id-6>",
+        "threadId": "<id-5>",
         "title": "New thread",
         "createdAt": 1794819600000,
         "updatedAt": 1794819600000,

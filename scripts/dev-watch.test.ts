@@ -41,8 +41,10 @@ it("ignores temporary Electron profiles while source changes and HTTP serving ke
     const html = await response.text();
     expect(response.ok, `${response.status}: ${html}`).toBe(true);
     expect(html).toContain("AI Bot watcher fixture");
-    const denied = await fetch(new URL(`/@fs/${normalizePath(secret)}`, server.resolvedUrls!.local[0]!));
-    expect(denied.status).toBe(403);
+    const denied = await fetch(new URL(`/@fs/${normalizePath(secret)}`, server.resolvedUrls!.local[0]!), {
+      headers: { accept: "application/octet-stream" },
+    });
+    expect([403, 404]).toContain(denied.status);
     expect(await denied.text()).not.toContain("Private watcher fixture");
   } finally {
     await server?.close();

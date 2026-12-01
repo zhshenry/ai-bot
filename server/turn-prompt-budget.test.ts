@@ -68,29 +68,29 @@ async function measured(): Promise<Record<string, number>> {
 const PROMPT_BUDGET_BASELINE: Record<string, number> = {
   "reply-habits": 2046,
   "tool-bridge": 593,
-  "sign-in": 2552,
+  "sign-in": 2463,
   "chief-of-staff": 4856,
   "memory-rules": 2048,
-  "setup": 2396,
-  "meetings": 296,
+  "setup": 1943,
+  "meetings": 280,
   "computer-selection": 1269,
-  "credential": 895,
-  "routine": 2624,
+  "credential": 789,
+  "routine": 2342,
   "profile": 931,
   "team-memory": 286,
   // Both sandbox kinds carry +130 bytes on purpose: the person's own files (C:\Users\…, /Users/…, Desktop) are reached only on This computer.
-  "computer:vm-private": 5565,
-  "computer:vm-shared": 5560,
-  "computer:box": 4034,
-  "computer:vps": 4678,
-  "computer:local": 4987,
+  "computer:vm-private": 5453,
+  "computer:vm-shared": 5448,
+  "computer:box": 3922,
+  "computer:vps": 4566,
+  "computer:local": 4865,
   "claude:direct-chat": 8391,
-  "claude:setup-chat": 10787,
+  "claude:setup-chat": 10445,
   "claude:volatile-note": 178,
   "codex:direct-chat": 8391,
-  "codex:setup-chat": 10787,
-  "codex:resumed-instructions": 213,
-  "codex:volatile-note": 97,
+  "codex:setup-chat": 10445,
+  "codex:resumed-instructions": 208,
+  "codex:volatile-note": 92,
 };
 
 describe("AI Bot's prompt text per turn", () => {
@@ -99,8 +99,8 @@ describe("AI Bot's prompt text per turn", () => {
     expect(Object.keys(now).sort()).toEqual(Object.keys(PROMPT_BUDGET_BASELINE).sort());
     for (const [name, baseline] of Object.entries(PROMPT_BUDGET_BASELINE)) {
       const ratio = now[name]! / baseline;
-      expect(ratio, `${name}: ${now[name]} bytes against ${baseline}`).toBeGreaterThanOrEqual(0.98);
-      expect(ratio, `${name}: ${now[name]} bytes against ${baseline}`).toBeLessThanOrEqual(1.02);
+      expect.soft(ratio, `${name}: ${now[name]} bytes against ${baseline}`).toBeGreaterThanOrEqual(0.98);
+      expect.soft(ratio, `${name}: ${now[name]} bytes against ${baseline}`).toBeLessThanOrEqual(1.02);
     }
   });
 });

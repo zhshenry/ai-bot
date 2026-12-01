@@ -55,12 +55,12 @@ describe("the Team admin's signed read and changes", () => {
       apps: { available: true, services: [{ slug: "gmail", status: "ACTIVE", accounts: [{ id: "ca_1", alias: "team@acme.test", status: "ACTIVE" }] }] },
       mcp: [{ name: "linear", transport: "http", host: "mcp.linear.app", enabled: true, signedIn: true, secrets: ["Authorization"] },
         { name: "files", transport: "stdio", host: null, enabled: false, signedIn: null, secrets: ["FILES_TOKEN"] }],
-      keys: [{ id: "treg", configured: true }, { id: "voice", configured: false, included: true }],
+      keys: [],
       ai: { keys: [{ id: "anthropic", configured: true }, { id: "openai", configured: false }, { id: "openrouter", configured: false }],
         engines: [{ id: "claude", name: "Claude", authenticated: true, account: { email: "mira@gmail.com", organization: null, method: "login" } }, { id: "codex", name: "Codex", authenticated: false, account: null }] },
     });
     expect(JSON.stringify(summary)).not.toMatch(/never-shown|token=|sse\?/);
-    expect(teamAdminSummary({ apps: null, mcp: [], status: {}, voice: { key: true, included: false }, engines: [] })).toMatchObject({ apps: { available: false, services: [] }, keys: [{ id: "treg", configured: false }, { id: "voice", configured: true }] });
+    expect(teamAdminSummary({ apps: null, mcp: [], status: {}, voice: { key: true, included: false }, engines: [] })).toMatchObject({ apps: { available: false, services: [] }, keys: [] });
   });
 
   it("answers the Admin's signed read on a Team Cloud, and refuses a wrong key, a replay and an unsigned read", async () => {

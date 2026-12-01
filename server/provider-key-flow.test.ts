@@ -79,12 +79,17 @@ it("saving and replacing a workspace key reaches an existing bot's next request 
     await api("PUT", "/api/config", { openaiCompat: { key: "fixture-replacement-key" } });
     await send("fixture reply 2");
     expect(received).toEqual(["Bearer fixture-first-key", "Bearer fixture-replacement-key"]);
-    const disk = JSON.parse(readFileSync(join(fixture.info.dataDir, "config.json"), "utf8"));
-    expect(disk.openaiCompat.key).toBe("fixture-replacement-key");
+    const saved = readFileSync(join(fixture.info.dataDir, "config.json"), "utf8");
+    const disk = JSON.parse(saved);
+    expect(disk.openaiCompat.key).toMatch(/^credential:/);
+    expect(saved).not.toMatch(/fixture-(first|replacement)-key/);
     const cleared = await api("PUT", "/api/config", { openaiCompat: { key: "" } });
     expect(cleared.openaiCompat.configured).toBe(false);
-    const { instances } = await api("GET", "/api/instances");
-    expect(instances.find((instance: { instanceId: string }) => instance.instanceId === "openaiCompat").snapshot.state).toBe("unavailable");
+    await api("POST", `/api/bots/${bot.id}/messages`, { text: "Check the connection without the key." });
+    await expect.poll(() => received.length, { timeout: 10_000 }).toBe(3);
+    expect(received[2]).not.toMatch(/fixture-(first|replacement)-key/);
+    await sse.until(frame => frame.kind === "message" && frame.threadId === bot.threadId
+      && frame.message?.kind === "activity" && frame.message?.tool?.ok === false);
     const publicState = JSON.stringify([await api("GET", "/api/bots"), await api("GET", "/api/config"), sse.frames]);
     const logs = readFileSync(fixture.info.logPath, "utf8");
     for (const key of ["fixture-first-key", "fixture-replacement-key"]) {
@@ -97,9 +102,6 @@ it("saving and replacing a workspace key reaches an existing bot's next request 
     await new Promise<void>((resolve) => provider.close(() => resolve()));
   }
 });
-
-/** An OpenAI-compatible model with no listed efforts offers the manual levels. */
-const EFFORTS = ["low", "medium", "high", "xhigh", "max"].map((id) => ({ id, label: id }));
 
 it("switching the workspace endpoint moves discovery and existing chats without changing a private connection", async () => {
   const received: Array<{ provider: string; path: string; key: string }> = [];
@@ -134,6 +136,7 @@ it("switching the workspace endpoint moves discovery and existing chats without 
   const api = fixtureApi(fixture.info.url);
   const sse = await openSse(`${fixture.info.url}/api/events`);
   try {
+    const privateId = "openai-compat-private-fixture";
     const privateConnection = {
       driver: "openai-compat", config: { url: urls[0], key: "fixture-private-key" },
     };
@@ -146,22 +149,30 @@ it("switching the workspace endpoint moves discovery and existing chats without 
         ...initialConfig.instances,
         // Older config writes could persist the inherited workspace URL here.
         openaiCompat: { driver: "openai-compat", config: { url: urls[0] } },
-        privateApi: privateConnection,
+        [privateId]: privateConnection,
       },
     }));
     await api("PUT", "/api/config", { openaiCompat: { key: "fixture-first-key" } });
+    const savedPrivate = JSON.parse(readFileSync(configPath, "utf8")).instances[privateId];
+    expect(savedPrivate.config).toMatchObject({ url: urls[0], key: expect.stringMatching(/^credential:/) });
     await api("POST", "/api/instances/openaiCompat/refresh-models");
     const { bot } = await api("POST", "/api/bots", {
       name: "Endpoint switch fixture", modelSelection: { instanceId: "openaiCompat", model: "fixture-shared-model" },
     });
     const send = async (target: { id: string; threadId: string }, expectedReply: string) => {
       await api("POST", `/api/bots/${target.id}/messages`, { text: "Reply briefly for the endpoint test." });
-      const replyFrame = await sse.until((frame) => frame.kind === "message" && frame.threadId === target.threadId
-        && frame.message?.role === "bot" && frame.message?.text === expectedReply);
+      await expect.poll(async () => {
+        const { messages } = await api("GET", `/api/threads/${target.threadId}/messages?limit=40`);
+        return messages.findLast((message: { role: string; kind: string }) => message.role === "bot" && message.kind === "text")?.text;
+      }, { timeout: 15_000 }).toBe(expectedReply);
       const { bots } = await api("GET", "/api/bots?messages=10");
       const current = bots.find((candidate: { id: string }) => candidate.id === target.id);
-      if (current.busy) await sse.until((frame) => frame.kind === "bot" && frame.bot?.id === target.id && !frame.bot.busy
-        && frame.seq > replyFrame.seq);
+      if (current.busy) await expect.poll(async () => {
+        const { bots } = await api("GET", "/api/bots?messages=0");
+        return bots.find((candidate: { id: string }) => candidate.id === target.id)?.busy;
+      }, { timeout: 10_000 }).toBe(false);
+      await sse.until(frame => frame.kind === "message" && frame.threadId === target.threadId
+        && frame.message?.role === "bot" && frame.message?.text === expectedReply);
     };
     await send(bot, "first provider reply");
 
@@ -170,17 +181,19 @@ it("switching the workspace endpoint moves discovery and existing chats without 
     expect(received.filter((request) => request.provider === "first").map((request) => request.key))
       .not.toContain("Bearer fixture-second-key");
     expect(instances.find((instance: { instanceId: string }) => instance.instanceId === "openaiCompat").models.options)
-      .toEqual(["fixture-shared-model", "fixture-second-model"].map((id) => ({ id, label: id, custom: true, variants: EFFORTS })));
+      .toEqual(["fixture-shared-model", "fixture-second-model"].map(id => ({ id, label: id, contextWindow: 128_000 })));
     await send(bot, "second provider reply");
     expect(received).toContainEqual({ provider: "second", path: "/v1/chat/completions", key: "Bearer fixture-second-key" });
 
     const { bot: privateBot } = await api("POST", "/api/bots", {
-      name: "Private endpoint fixture", modelSelection: { instanceId: "privateApi", model: "fixture-shared-model" },
+      name: "Private endpoint fixture", modelSelection: { instanceId: privateId, model: "fixture-shared-model" },
+      requireAvailableModel: true,
     });
     await send(privateBot, "first provider reply");
     expect(received).toContainEqual({ provider: "first", path: "/v1/chat/completions", key: "Bearer fixture-private-key" });
-    const disk = JSON.parse(readFileSync(join(fixture.info.dataDir, "config.json"), "utf8"));
-    expect(disk.instances.privateApi).toEqual(privateConnection);
+    const saved = readFileSync(configPath, "utf8");
+    expect(JSON.parse(saved).instances[privateId]).toEqual(savedPrivate);
+    expect(saved).not.toMatch(/fixture-(first|second|private)-key/);
     expect(received.filter((request) => request.provider === "first").map((request) => request.key))
       .not.toContain("Bearer fixture-second-key");
   } finally {

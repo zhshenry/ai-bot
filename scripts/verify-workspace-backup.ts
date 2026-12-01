@@ -6,12 +6,14 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { launchVerificationServer, runControlAiBot, type VerificationServer } from "./control-ai-bot.ts";
+import { workspaceCredentials } from "../server/credential-store.ts";
 import { waitForExit } from "../server/testing/cleanup.ts";
 import { escapeAttribute } from "../src/lib/composer-attachments.ts";
 import type { WorkspaceBackupExportStatus } from "../shared/workspace-backup.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PASSWORD = "fixture-backup-password-only";
+const FIXTURE_REPLY = "Fixture task completed.";
 
 /** Same temporary home and exact port, but a new process. The launcher's
  * close() still owns cleanup; stop this replacement before calling it. */
@@ -19,7 +21,9 @@ async function restartFixture(fixture: VerificationServer): Promise<ChildProcess
   await waitForExit(fixture.child, { signal: "SIGTERM" });
   const dataDir = fixture.info.dataDir;
   const config = JSON.parse(readFileSync(join(dataDir, "config.json"), "utf8"));
-  assert.equal(resolve(config.instances.claude.config.cli), join(ROOT, "server", "testing", "fake-claude-cli.ts"));
+  const model = config.instances["pi-agent"];
+  assert.equal(model.driver, "pi-agent");
+  assert.match(new URL(model.config.url).origin, /^http:\/\/127\.0\.0\.1:\d+$/u);
   const env: NodeJS.ProcessEnv = {};
   for (const key of ["SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "LANG", "LC_ALL", "TZ"]) {
     if (process.env[key]) env[key] = process.env[key];
@@ -35,7 +39,7 @@ async function restartFixture(fixture: VerificationServer): Promise<ChildProcess
     TEMP: temp, TMP: temp, TMPDIR: temp, HERMES_HOME: join(home, ".hermes"),
     AI_BOT_DATA_DIR: dataDir, AI_BOT_PORT: new URL(fixture.info.url).port,
     AI_BOT_WEBHOOK_PORT: String(Number(new URL(fixture.info.url).port) + 1),
-    FAKE_CLAUDE_MODE: "happy", FAKE_CLAUDE_DUMP: fixture.fixtureDumpPath,
+    AI_BOT_TEST_SEALED_PATH: "1",
     PATH: dirname(process.execPath),
   });
   const log = openSync(fixture.info.logPath, "a", 0o600);
@@ -62,7 +66,7 @@ async function restartFixture(fixture: VerificationServer): Promise<ChildProcess
 }
 
 async function launchBackupFixture(): Promise<VerificationServer> {
-  const fixture = await launchVerificationServer({});
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
   try {
     // The general fixture uses DATA_DIR as HOME. Backups intentionally reject
     // auth homes among portable files, so keep this fixture's home excluded.
@@ -110,12 +114,17 @@ export async function verifyWorkspaceBackup(report: (event: unknown) => void = (
     // saves deliberately contact the provider, so seed only this owned file.
     const configPath = join(source.info.dataDir, "config.json");
     const savedConfig = JSON.parse(readFileSync(configPath, "utf8"));
-    savedConfig.tts = { ...savedConfig.tts, key: "fixture-voice-key" };
+    savedConfig.tts = { provider: "qwen", qwenKey: "fixture-voice-key", voice: "Cherry" };
     writeFileSync(configPath, JSON.stringify(savedConfig), { mode: 0o600 });
+    workspaceCredentials(source.info.dataDir).migrateConfig(source.info.dataDir);
     const destinationConfigPath = join(destination.info.dataDir, "config.json");
     const destinationConfig = JSON.parse(readFileSync(destinationConfigPath, "utf8"));
-    destinationConfig.tts = { key: "destination-voice-key", provider: "elevenlabs", voice: "destination-voice" };
+    destinationConfig.tts = { provider: "qwen", qwenKey: "destination-voice-key", voice: "Serena" };
     writeFileSync(destinationConfigPath, JSON.stringify(destinationConfig), { mode: 0o600 });
+    const destinationCredentials = workspaceCredentials(destination.info.dataDir);
+    destinationCredentials.migrateConfig(destination.info.dataDir);
+    const savedDestinationConfig = JSON.parse(readFileSync(destinationConfigPath, "utf8"));
+    assert.match(savedDestinationConfig.tts.qwenKey, /^credential:/u);
 
     // A reviewed skill and memory seed are written only into our fixture;
     // the real server must list/enable and later restore the exact content.
@@ -148,7 +157,7 @@ export async function verifyWorkspaceBackup(report: (event: unknown) => void = (
     await control(source, "messages", "--bot", bot.id, "--limit", "20");
     const before = (await api(source, "GET", "/api/bots?messages=200")).body;
     const original = before.bots.find((candidate: { id: string }) => candidate.id === bot.id);
-    assert.ok(original.messages.some((message: { text?: string }) => message.text?.includes("hello from fake claude")));
+    assert.ok(original.messages.some((message: { role: string; text?: string }) => message.role === "bot" && message.text === FIXTURE_REPLY));
     const oldBytes = readFileSync(join(destination.info.dataDir, "bots.json"));
     const clientState = { "aibot-skin": "default", "aibot-drafts": JSON.stringify({ [bot.threadId]: "Keep draft" }), "aibot-webhook-credentials": "private-source-webhook-url", "unrelated-auth-token": "must-not-transfer" };
     const legacy = await api(source, "POST", "/api/workspace-backup/export", { password: PASSWORD, clientState });
@@ -229,9 +238,14 @@ export async function verifyWorkspaceBackup(report: (event: unknown) => void = (
     assert.deepEqual((await api(destination, "GET", `/api/bots/${bot.id}/skills`)).body, sourceSkills);
     const restoredConfig = JSON.parse(readFileSync(join(destination.info.dataDir, "config.json"), "utf8"));
     assert.equal(restoredConfig.profile.name, "Workspace backup fixture");
-    assert.deepEqual(restoredConfig.tts, destinationConfig.tts);
-    assert.deepEqual(restoredConfig.instances, destinationConfig.instances);
-    assert.equal((await api(destination, "GET", "/api/config")).body.tts.configured, true);
+    assert.deepEqual(restoredConfig.tts, savedDestinationConfig.tts);
+    assert.deepEqual(restoredConfig.instances, savedDestinationConfig.instances);
+    assert.deepEqual(destinationCredentials.resolveProviders(restoredConfig).tts, destinationConfig.tts);
+    const restoredVoice = (await api(destination, "GET", "/api/config")).body.tts;
+    assert.equal(restoredVoice.provider, "qwen");
+    assert.equal(restoredVoice.voice, destinationConfig.tts.voice);
+    assert.equal(restoredVoice.configured, true);
+    assert.equal(Object.hasOwn(restoredVoice, "qwenKey"), false);
     const status = (await api(destination, "GET", "/api/workspace-backup/status")).body;
     assert.equal(status.lastRestoreId, preview.body.id);
     assert.ok(status.safetyCopyPath.startsWith(join(destination.info.dataDir, ".backups")));
@@ -243,6 +257,9 @@ export async function verifyWorkspaceBackup(report: (event: unknown) => void = (
     await control(destination, "messages", "--bot", bot.id, "--limit", "20");
     const continued = (await api(destination, "GET", "/api/bots?messages=200")).body.bots.find((candidate: { id: string }) => candidate.id === bot.id);
     assert.ok(continued.messages.length > restored.messages.length);
+    assert.equal(continued.threadId, restored.threadId);
+    assert.ok(continued.messages.some((message: { id: string; role: string; text?: string }) => message.role === "bot" && message.text === FIXTURE_REPLY &&
+      !restored.messages.some((old: { id: string }) => old.id === message.id)));
     for (const message of restored.messages) assert.deepEqual(continued.messages.find((candidate: { id: string }) => candidate.id === message.id), message);
     const result = { ok: true, identicalIds: true, transcriptPreserved: true, conversationContinued: true, attachmentBytesPreserved: true, skillAndProfilePreserved: true, sourceCredentialsExcluded: true, destinationCredentialsUnchanged: true, clientStateAllowlisted: true, oldDataSafetyCopy: true, evidencePath, logs: [source.info.logPath, destination.info.logPath] };
     record(result);

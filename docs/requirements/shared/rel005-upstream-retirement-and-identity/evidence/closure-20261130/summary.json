@@ -177,7 +177,7 @@
     "broken": []
   },
   "outstanding": [
-    "Repair the latest complete Windows Vitest failures (218 in 127 files on 92d2eb8391); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
+    "Repair the latest complete Windows Vitest failures (167 in 103 files on 3ca173a24b); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
     "User-relayed GrokBot live readback confirms one enabled coordinator/routine and head 17d21dc; stale routine prompt and validated final-candidate delivery remain pending",
     "Company network and authenticated WeLink CLI",
     "New release version and scope approval; real cross-version update"
@@ -259,16 +259,16 @@
     ]
   },
   "normalWindows": {
-    "run": 46704071408,
-    "sha": "92d2eb83911ec683acb42ff0c8acda89cf9896c3",
+    "run": 46710970260,
+    "sha": "3ca173a24b3c18808b9fc4f295044716c5fb2d22",
     "status": "failed",
     "totalFiles": 2843,
-    "failedFiles": 127,
-    "passed": 38675,
-    "failed": 218,
+    "failedFiles": 103,
+    "passed": 38726,
+    "failed": 167,
     "skipped": 1026,
     "installedGate": "skipped because Windows Vitest failed",
-    "report": "windows-vitest-92d2eb8391.json"
+    "report": "windows-vitest-3ca173a24b.json"
   },
   "targetedAfterNormalRun": {
     "scope": "Latest full result per file; not a single full-repository run",
@@ -721,6 +721,18 @@
       "skipped": 1026,
       "installedGate": "skipped because Windows Vitest failed",
       "report": "windows-vitest-88242cee2a.json"
+    },
+    {
+      "run": 46704071408,
+      "sha": "92d2eb83911ec683acb42ff0c8acda89cf9896c3",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 127,
+      "passed": 38675,
+      "failed": 218,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-92d2eb8391.json"
     }
   ],
   "modelPickerRepair": {
@@ -1246,7 +1258,7 @@
     "typecheck": "passed",
     "lint": "passed",
     "installed": false,
-    "fullWindowsRerun": false,
+    "fullWindowsRerun": true,
     "reports": [
       {
         "name": "current-pi-desktop-cloud",
@@ -1297,6 +1309,39 @@
         "sha256": "5261ebfcca96fc5260f641f50a72aa36c7cddd8deeb671209e54409b69fe87ae"
       }
     ],
-    "packagedServerSmoke": "passed on the previous runner and localization candidate"
+    "packagedServerSmoke": "passed on the previous runner and localization candidate",
+    "windowsRun": 46710970260,
+    "windowsStatus": "failed"
+  },
+  "capAndPlatformBatch": {
+    "baseline": "3ca173a24b3c18808b9fc4f295044716c5fb2d22",
+    "files": 23,
+    "passed": 289,
+    "failed": 0,
+    "skipped": 0,
+    "typecheck": "passed",
+    "lint": "passed",
+    "fullWindowsRerun": false,
+    "installed": false,
+    "reports": [
+      {
+        "name": "caps-vault-backup",
+        "files": 5,
+        "passed": 17,
+        "sha256": "b30a70bcbc6e3a4102cd3f037bde37df9a3d05473216163f0b3de3a9f4591361"
+      },
+      {
+        "name": "cap-capture-verified",
+        "files": 1,
+        "passed": 9,
+        "sha256": "ca791c829d8e7f94b3f9aadef5b85f46cfa2f72772fabe53d87f1fc2d2f30554"
+      },
+      {
+        "name": "platform-security-verified",
+        "files": 18,
+        "passed": 272,
+        "sha256": "9bc57eac2200625709264258c4883c017b6dc00d11642edcc8e3b70582143c68"
+      }
+    ]
   }
 }

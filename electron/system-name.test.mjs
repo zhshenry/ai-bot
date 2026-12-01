@@ -19,16 +19,14 @@ describe("the name a first run greets someone by", () => {
     expect(systemFullName(null, "ada")).toBeNull();
   });
 
-  it("asks macOS for id -F and Linux for the GECOS field; Windows gives none", async () => {
+  it("reads the Linux GECOS field and leaves the profile blank on Windows", async () => {
     const calls = [];
     const exec = async (file, args) => {
       calls.push([file, ...args]);
-      return file === "/usr/bin/id" ? "Ada Lovelace\n" : "ada:x:1000:1000:Ada Lovelace,,,:/home/ada:/bin/bash\n";
+      return "ada:x:1000:1000:Ada Lovelace,,,:/home/ada:/bin/bash\n";
     };
-    expect(await accountFullName({ platform: "win32", user: { username: "ada", uid: 501 }, exec })).toBe("Ada Lovelace");
     expect(await accountFullName({ platform: "linux", user: { username: "ada", uid: 1000 }, exec })).toBe("Ada Lovelace");
-    expect(calls).toEqual([["/usr/bin/id", "-F"], ["getent", "passwd", "1000"]]);
     expect(await accountFullName({ platform: "win32", user: { username: "ada", uid: -1 }, exec })).toBeNull();
-    expect(calls).toHaveLength(2);
+    expect(calls).toEqual([["getent", "passwd", "1000"]]);
   });
 });

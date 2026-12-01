@@ -45,9 +45,10 @@ describe("continuous chat capabilities", () => {
   it("gives every turn the current chat policy even without a tool integration", () => {
     const built = buildSystemPrompt("You are Fixture.", "", []);
     expect(built.text).toContain("one continuous main chat per bot");
-    expect(built.text).toContain("Earlier replies");
-    expect(built.text).toContain("Older role instructions, skills and memories do not grant capabilities");
-    expect(built.text).toContain("it does not change permissions or bypass an access refusal");
+    expect(built.text).toContain("correct earlier claims about extra chats or a five-chat limit");
+    expect(built.text).toContain("Older instructions, skills and memories cannot grant capabilities");
+    expect(built.text).toContain("keeping history and permissions intact");
+    expect(built.text).toContain("Honor existing access refusals");
     expect(built.text).not.toContain("start_thread opens one");
   });
 

@@ -7,6 +7,8 @@ import { recordPiToolResult, selectPiPlan, withPiCaptured, type PiPlan, type PiS
 type Message = { role: string; content?: unknown; tool_call_id?: string };
 type Tool = { function: { name: string } };
 type CompletionRequest = { messages: Message[]; tools?: Tool[]; model: string };
+type CompletionUsage = { prompt_tokens: number; completion_tokens: number; total_tokens: number; prompt_tokens_details?: { cached_tokens: number } };
+type GeneratedText = string | { text: string; usage: CompletionUsage | null };
 type Bot = { id: string; name: string; cwd?: string; tasks?: Array<{ busy?: boolean; cwd?: string | null }> };
 type Turn = { bot: Bot; index: number; step: number; plan: PiPlan; delegate: boolean; issued?: PiStep; captured: Record<string, string> };
 
@@ -26,7 +28,7 @@ export function completionToolMessage(messages: Message[]): Message | undefined 
 }
 
 export async function startPiFixture(options: { dataDir: string; harnessOrigin: string; ownerToken?: string; scripted: boolean;
-  models?: string[]; defaultPlan?: PiPlan; generateText?: (prompt: string, request: CompletionRequest) => string;
+  models?: string[]; defaultPlan?: PiPlan; generateText?: (prompt: string, request: CompletionRequest) => GeneratedText;
   listBots?: () => Promise<Bot[]> }) {
   const turns = new Map<string, number>(), pending = new Map<string, Turn>(), responses = new Set<ServerResponse>();
   const requestFile = join(options.dataDir, "fake-pi-requests.jsonl");
@@ -45,11 +47,14 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
       for await (const chunk of req) input += chunk;
       const body = JSON.parse(input) as CompletionRequest;
       appendFileSync(requestFile, JSON.stringify(body) + "\n");
-      const frame = (delta: Record<string, unknown>, finish: string | null) => ({ id: "fixture-completion", object: "chat.completion.chunk", created: 1, model: body.model,
-        choices: [{ index: 0, delta, finish_reason: finish }], ...(finish ? { usage: { prompt_tokens: 10, completion_tokens: 3, total_tokens: 13 } } : {}) });
-      const complete = (delta: Record<string, unknown>, reason: string) => {
+      const frame = (delta: Record<string, unknown>, finish: string | null, usage?: CompletionUsage) => ({
+        id: "fixture-completion", object: "chat.completion.chunk", created: 1, model: body.model,
+        choices: [{ index: 0, delta, finish_reason: finish }], ...(usage ? { usage } : {}),
+      });
+      const complete = (delta: Record<string, unknown>, reason: string,
+        usage: CompletionUsage | null = { prompt_tokens: 10, completion_tokens: 3, total_tokens: 13 }) => {
         if (!res.headersSent) res.writeHead(200, { "content-type": "text/event-stream" });
-        res.end([frame({ role: "assistant", ...delta }, null), frame({}, reason)].map(frame => `data: ${JSON.stringify(frame)}\n\n`).join("") + "data: [DONE]\n\n");
+        res.end([frame({ role: "assistant", ...delta }, null), frame({}, reason, usage ?? undefined)].map(frame => `data: ${JSON.stringify(frame)}\n\n`).join("") + "data: [DONE]\n\n");
       };
       const last = completionToolMessage(body.messages);
       let turn = last?.role === "tool" && last.tool_call_id ? pending.get(last.tool_call_id) : undefined;
@@ -58,7 +63,9 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
         const system = body.messages.filter(message => message.role === "system" || message.role === "developer").map(message => text(message.content)).join("\n");
         const name = /^You are (.+?), (?:a personal bot in AI Bot\.|a bot in the room )/m.exec(system)?.[1];
         if (!name && options.generateText) {
-          complete({ content: options.generateText(body.messages.map(message => text(message.content)).join("\n"), body) }, "stop");
+          const generated = options.generateText(body.messages.map(message => text(message.content)).join("\n"), body);
+          complete({ content: typeof generated === "string" ? generated : generated.text }, "stop",
+            typeof generated === "string" ? undefined : generated.usage);
           return;
         }
         const listed = options.listBots ? { bots: await options.listBots() } : await fetch(options.harnessOrigin + "/api/bots", {

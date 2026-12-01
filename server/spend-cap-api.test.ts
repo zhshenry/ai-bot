@@ -1,307 +1,249 @@
-// The isolated fake-engine fixture with a stand-in enterprise layer granting `budgets` and `billing`; no real licence, engine or provider.
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { launchVerificationServer, runControlAiBot, type VerificationServer } from "../scripts/control-ai-bot.ts";
-import { removeTempDir } from "./testing/cleanup.ts";
-import { openSse } from "./testing/sse.ts";
+import type { startPiFixture } from "../scripts/testing/pi-fixture.ts";
 import { CAPTURE_MARKER } from "./memory-capture.ts";
 import { ORGANIZE_MARKER } from "./memory-organize.ts";
 import { TIDY_MARKER } from "./memory-tidy.ts";
+import { openSse } from "./testing/sse.ts";
 import { readUsage } from "./usage-ledger.ts";
 
-describe("spend cap and prices through real turns", () => {
+const TURN_TOKENS = 13;
+const TOKENS = { prompt_tokens: 10, completion_tokens: 3, total_tokens: TURN_TOKENS };
+const CAP_NOTICE = "Usage cap reached";
+
+describe("usage caps through real Pi turns", () => {
   let session: VerificationServer;
-  let layerDir: string;
+  let oneShot: NonNullable<Parameters<typeof startPiFixture>[0]["generateText"]>;
 
   beforeEach(async () => {
-    // The folder shape core looks for: <dir>/server/index.js exporting register().
-    layerDir = mkdtempSync(join(tmpdir(), "aibot-fake-layer-"));
-    mkdirSync(join(layerDir, "server"));
-    writeFileSync(join(layerDir, "server", "index.js"), 'export async function register() { return { customer: "Fixture Co", features: ["budgets", "billing"], expiresAt: "2099-01-01" }; }\n');
-    session = await launchVerificationServer(process.env, undefined, undefined, undefined, { dir: layerDir, licenseKey: "fixture-key" });
+    oneShot = (prompt) => {
+      if (prompt.includes(CAPTURE_MARKER)) return '[{"text":"Project codename is Bluebird","kind":"fact","evidence":"project codename is Bluebird","confidence":0.9}]';
+      if (prompt.includes(ORGANIZE_MARKER)) return '{"moves":[]}';
+      if (prompt.includes(TIDY_MARKER)) return '{"pairs":[]}';
+      return "Fixture work title";
+    };
+    session = await launchVerificationServer(process.env, undefined, undefined, undefined, undefined, {
+      scripted: true, generateText: (prompt, request) => oneShot(prompt, request),
+    });
   }, 60_000);
 
-  afterEach(async () => {
-    console.info(JSON.stringify(session.info));
-    await session.close();
-    await removeTempDir(layerDir);
-  });
+  afterEach(async () => { await session?.close(); });
 
   const control = (args: string[]) => runControlAiBot([...args, "--url", session.info.url]) as Promise<any>;
-  const api = (path: string, init: RequestInit = {}) => fetch(`${session.info.url}${path}`, init);
-  const put = (body: unknown) => api("/api/config", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  const send = (botId: string, text: string) => api(`/api/bots/${encodeURIComponent(botId)}/messages`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
+  const api = async (method: string, path: string, body?: unknown, token?: string) => {
+    const response = await fetch(session.info.url + path, {
+      method,
+      headers: { "content-type": "application/json", origin: session.info.url, ...(token ? { authorization: "Bearer " + token } : {}) },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+    return { status: response.status, body: await response.json() as any };
+  };
+  const send = (botId: string, text: string) => api("POST", "/api/bots/" + botId + "/messages", { text });
+  const settled = async (kind: "--bot" | "--channel", id: string) => {
+    expect(await control(["wait", kind, id, "--timeout", "30"])).toMatchObject({ status: "settled" });
+  };
+  const setCap = async (limit: number) => {
+    const response = await api("PUT", "/api/usage/caps", { stops: "everything", server: { monthlyTokens: limit } });
+    expect(response.status, JSON.stringify(response.body)).toBe(200);
+    expect(response.body).toMatchObject({ stops: "everything", server: { monthlyTokens: limit } });
+  };
+  const rows = () => readUsage(session.info.dataDir, { from: new Date(Date.now() - 86_400_000), to: new Date() });
+  const cap = async () => (await api("GET", "/api/usage/caps")).body.caps.find((row: any) => row.id === "server:month:tokens");
+  const group = async (name: string, memberIds: string[], defaultResponder: { kind: "everyone" } | { kind: "member"; botId: string }) => {
+    const response = await api("POST", "/api/groups", { name, memberIds, setup: { bulletin: "", defaultResponder } });
+    expect(response.status, JSON.stringify(response.body)).toBe(201);
+    return response.body.group as { id: string; threadId: string };
+  };
+  const lines = async (threadId: string) => (await api("GET", "/api/threads/" + threadId + "/messages?limit=50")).body.messages as any[];
 
-  it("books memory helper usage and checks the cap before every background call", async () => {
-    await session.close();
-    const routes = join(layerDir, "memory-replies.json");
-    const dump = join(layerDir, "memory-call.json");
-    writeFileSync(routes, JSON.stringify({
-      [CAPTURE_MARKER]: '[{"text":"Project codename is Bluebird","kind":"fact","evidence":"project codename is Bluebird","confidence":0.9}]',
-      [ORGANIZE_MARKER]: '{"moves":[]}',
-      [TIDY_MARKER]: '{"pairs":[]}',
-    }));
-    session = await launchVerificationServer({ ...process.env, FAKE_CLAUDE_TEXT_ROUTES: routes, FAKE_CLAUDE_TEXT_DUMP: dump },
-      undefined, undefined, undefined, { dir: layerDir, licenseKey: "fixture-key" });
-    const created = await api("/api/bots", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Budgeted memory" }) });
-    expect(created.status).toBe(201);
-    const { bot } = await created.json() as any;
-    const memory = `/api/bots/${bot.id}/memory`;
-    const json = (method: string, body?: unknown): RequestInit => ({ method, headers: { "content-type": "application/json" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
-    const rows = () => readUsage(session.info.dataDir, { from: new Date(Date.now() - 86_400_000), to: new Date() }).filter((row) => row.botId === bot.id);
+  it("books memory work and checks the cap before each model request in one upkeep pass", async () => {
+    const { bot } = await control(["new-bot", "--name", "Budgeted memory"]);
+    const memory = "/api/bots/" + bot.id + "/memory";
+    const note = Array.from({ length: 5 }, (_, i) => "- 2026-01-01 · Project note " + i + "\n").join("");
+    expect((await api("PUT", memory + "/file", {
+      path: "MEMORY.md", text: note + "- 2026-01-01 · Expired appointment · until 2026-01-02\n",
+    })).status).toBe(200);
+    expect((await api("PUT", "/api/config", { memory: { captureQuietMs: 1_000 } })).status).toBe(200);
+    await setCap(TURN_TOKENS);
+    const called: string[] = [];
+    const reply = oneShot;
+    oneShot = (prompt, request) => { called.push(prompt); return reply(prompt, request); };
+
     const tidy = async () => {
-      const response = await api(`${memory}/tidy`, json("POST"));
-      expect(response.status).toBe(200);
-      return (await response.json() as any).report;
+      const result = await api("POST", memory + "/tidy");
+      expect(result.status).toBe(200);
+      return result.body.report;
     };
-    const text = async () => (await (await api(`${memory}/file?path=MEMORY.md`)).json() as any).text as string;
-    expect((await api(`${memory}/file`, json("PUT", { path: "MEMORY.md", text:
-      Array.from({ length: 5 }, (_, i) => `- 2026-01-01 · Project note ${i}\n`).join("") +
-      "- 2026-01-01 · Expired appointment · until 2026-01-02\n" }))).status).toBe(200);
-    expect((await put({ budgets: { monthlyUsd: 0.01 }, memory: { captureQuietMs: 1_000 } })).status).toBe(200);
-
-    const notices = await openSse(`${session.info.url}/api/events`);
-    try {
-      expect(await tidy()).toMatchObject({ expired: 1, contradictionsChecked: false });
-      await notices.until((frame) => frame.kind === "notify" && frame.notification?.kind === "spend", 5_000);
-      const notice = notices.frames.find((frame) => frame.kind === "notify" && frame.notification?.kind === "spend");
-      // Notification navigation needs a real chat, not the ledger-only ID.
-      expect(notice.notification).toMatchObject({ botId: bot.id, threadId: bot.threadId });
-    } finally {
-      notices.close();
-    }
+    expect(await tidy()).toMatchObject({ expired: 1, contradictionsChecked: false });
     await expect.poll(rows).toHaveLength(1);
+    expect(called).toHaveLength(1);
+    expect(called[0]).toContain(ORGANIZE_MARKER);
     expect(rows()[0]).toMatchObject({
-      botId: bot.id, botName: bot.name, driverKind: "claudeAgent", model: "claude-haiku-5-5",
-      input: 15, output: 5, cachedInput: 2, costUsd: 0.01, costSource: "reported",
+      botId: bot.id, botName: bot.name, driverKind: "pi-agent", model: "fixture-model",
+      input: TOKENS.prompt_tokens, output: TOKENS.completion_tokens, costUsd: null,
       trigger: { kind: "bot", botId: bot.id }, threadId: expect.stringMatching(/^memory-/),
     });
-    const atCap = readFileSync(dump, "utf8");
-    expect(JSON.parse(atCap).prompt).toContain(ORGANIZE_MARKER);
-    expect(await text()).not.toContain("Expired appointment");
+    expect(await cap()).toMatchObject({ reached: true, used: TURN_TOKENS });
+    const notices = (await api("GET", "/api/notifications")).body.notifications.filter((notice: any) => notice.title === CAP_NOTICE);
+    expect(notices).toHaveLength(1);
+    expect(notices[0]).toMatchObject({ botId: bot.id, threadId: bot.activeTaskId });
+    expect((await api("GET", memory + "/file?path=MEMORY.md")).body.text).not.toContain("Expired appointment");
+
     expect(await tidy()).toMatchObject({ contradictionsChecked: false });
-    expect(readFileSync(dump, "utf8")).toBe(atCap);
+    expect(called).toHaveLength(1);
     expect(rows()).toHaveLength(1);
 
-    expect((await put({ budgets: { monthlyUsd: 0.03 } })).status).toBe(200);
+    await setCap(TURN_TOKENS * 5);
     expect(await tidy()).toMatchObject({ contradictionsChecked: true });
-    await expect.poll(rows).toHaveLength(2);
-    expect(new Set(rows().map((row) => row.threadId)).size).toBe(2);
-    const lastTidyCall = readFileSync(dump, "utf8");
-    expect(JSON.parse(lastTidyCall).prompt).toContain(TIDY_MARKER);
+    expect(called.some(prompt => prompt.includes(TIDY_MARKER))).toBe(true);
+    await expect.poll(rows).toHaveLength(called.length);
+    const usage = rows();
+    expect(usage.length).toBeGreaterThan(1);
+    expect(new Set(usage.map(row => row.threadId)).size).toBe(usage.length);
 
-    expect((await send(bot.id, "Project codename is Bluebird.")).status).toBeLessThan(300);
-    await control(["wait", "--bot", bot.id, "--timeout", "30"]);
-    await expect.poll(async () => (await (await api(`${memory}/upkeep`)).json() as any).lastCapture,
+    const memoryText = async () => (await api("GET", memory + "/file?path=MEMORY.md")).body.text as string;
+    const usedTurns = usage.length;
+    await setCap(TURN_TOKENS * (usedTurns + 1));
+    expect((await send(bot.id, "Project codename is Bluebird.")).status).toBe(202);
+    await settled("--bot", bot.id);
+    await expect.poll(async () => (await api("GET", memory + "/upkeep")).body.lastCapture,
       { timeout: 15_000 }).toMatchObject({ added: 0 });
-    expect(readFileSync(dump, "utf8")).toBe(lastTidyCall);
-    expect(await text()).not.toContain("Bluebird");
+    expect(called.some(prompt => prompt.includes(CAPTURE_MARKER))).toBe(false);
+    expect(await memoryText()).not.toContain("Bluebird");
 
-    expect((await put({ budgets: { monthlyUsd: 0.045 } })).status).toBe(200);
-    expect((await send(bot.id, "Remember the project codename is Bluebird.")).status).toBeLessThan(300);
-    await control(["wait", "--bot", bot.id, "--timeout", "30"]);
-    await expect.poll(text, { timeout: 15_000 }).toContain("Bluebird");
-    await expect.poll(rows).toHaveLength(5);
-    expect(JSON.parse(readFileSync(dump, "utf8")).prompt).toContain(CAPTURE_MARKER);
-    const usage = await (await api("/api/usage")).json() as any;
-    expect(usage.budget).toMatchObject({ exceeded: true });
-    expect(usage.budget.spentUsd).toBeCloseTo(0.05);
-    expect(rows().filter((row) => row.threadId.startsWith("memory-"))).toHaveLength(3);
-  }, 120_000);
+    await setCap(TURN_TOKENS * (usedTurns + 3));
+    expect((await send(bot.id, "Remember the project codename is Bluebird.")).status).toBe(202);
+    await settled("--bot", bot.id);
+    await expect.poll(memoryText, { timeout: 15_000 }).toContain("Bluebird");
+    await expect.poll(rows).toHaveLength(usedTurns + 3);
+    expect(called.filter(prompt => prompt.includes(CAPTURE_MARKER))).toHaveLength(1);
+    expect(await cap()).toMatchObject({ reached: true, used: TURN_TOKENS * (usedTurns + 3) });
+  }, 90_000);
 
   it.each([
-    { name: "missing usage stays unpriced", metadata: {}, costUsd: null, costSource: undefined },
-    { name: "reported zero stays reported", metadata: { total_cost_usd: 0 }, costUsd: 0, costSource: "reported" },
-    { name: "tokens without cost are estimated", metadata: { usage: { input_tokens: 10, output_tokens: 5 } }, costUsd: 0.0000035, costSource: "estimated" },
-  ])("memory helper accounting: $name", async ({ metadata, costUsd, costSource }) => {
-    await session.close();
-    session = await launchVerificationServer({ ...process.env,
-      FAKE_CLAUDE_TEXT_RESULT: JSON.stringify({ type: "result", result: '{"moves":[]}', ...metadata }),
-    }, undefined, undefined, undefined, { dir: layerDir, licenseKey: "fixture-key" });
+    { label: "missing token metadata", usage: null, input: 0, output: 0 },
+    { label: "reported zero tokens", usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 }, input: 0, output: 0 },
+    { label: "measured tokens", usage: { ...TOKENS, prompt_tokens_details: { cached_tokens: 2 } }, input: 10, output: 3 },
+  ])("accounts for memory requests with $label", async ({ usage, input, output }) => {
     const { bot } = await control(["new-bot", "--name", "Helper usage"]);
-    expect((await api(`/api/bots/${bot.id}/memory/file`, {
-      method: "PUT", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ path: "MEMORY.md", text: "- 2026-01-01 · Prefers concise replies\n" }),
-    })).status).toBe(200);
-    expect((await api(`/api/bots/${bot.id}/memory/tidy`, { method: "POST" })).status).toBe(200);
-    const rows = () => readUsage(session.info.dataDir, { from: new Date(Date.now() - 86_400_000), to: new Date() });
+    const prompts: string[] = [];
+    oneShot = (prompt) => { prompts.push(prompt); return { text: '{"moves":[]}', usage }; };
+    const memory = "/api/bots/" + bot.id + "/memory";
+    expect((await api("PUT", memory + "/file", { path: "MEMORY.md", text: "- 2026-01-01 · Prefers concise replies\n" })).status).toBe(200);
+    expect((await api("POST", memory + "/tidy")).status).toBe(200);
+    expect(prompts).toHaveLength(1);
+    expect(prompts[0]).toContain(ORGANIZE_MARKER);
     await expect.poll(rows).toHaveLength(1);
-    expect(rows()[0]!.costUsd).toBe(costUsd);
-    expect(rows()[0]!.costSource).toBe(costSource);
+    expect(rows()[0]).toMatchObject({ botId: bot.id, driverKind: "pi-agent", input, output, costUsd: null });
+    expect(rows()[0]?.costSource).toBeUndefined();
+    if (usage && "prompt_tokens_details" in usage) expect(rows()[0]?.cachedInput).toBe(2);
   }, 60_000);
 
-  it("refuses the next turn once the month reaches the cap, prices turns, and lets a raised cap through", async () => {
-    const edition = (await (await api("/api/edition")).json()) as { edition: string; features: string[] };
-    expect(edition).toMatchObject({ edition: "enterprise", features: ["billing", "budgets"] });
-
-    // The fake engine reports $0.01 per turn: a $0.015 cap allows two turns and refuses the third.
-    expect((await put({ budgets: { monthlyUsd: 0.015, warnAtPercent: 50 }, billing: { currency: "USD", prices: { default: { inputPerMillion: 1000, outputPerMillion: 2000 } } } })).status).toBe(200);
-    const created = await control(["new-bot", "--name", "Cap probe"]);
-    const botId = created.bot.id as string;
-
-    const opened = (await (await api("/api/auth/pairing", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scopes: ["client"] }) })).json()) as { code: string };
-    const paired = (await (await api("/api/auth/pair", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: opened.code, label: "Member phone" }) })).json()) as { token: string };
-    const adminStream = await openSse(`${session.info.url}/api/events`);
-    const memberStream = await openSse(`${session.info.url}/api/events`, { authorization: `Bearer ${paired.token}` });
-    const spendNotices = (frames: any[]) => frames.filter((frame) => frame.kind === "notify" && frame.notification?.kind === "spend");
-
+  it("stops at the current monthly cap, reports only to the owner, and resumes after raising it", async () => {
+    expect((await api("GET", "/api/edition")).body).toEqual({ edition: "oss", features: [] });
+    expect((await api("PUT", "/api/config", {
+      budgets: { monthlyUsd: 0.015 },
+      billing: { currency: "USD", prices: { default: { inputPerMillion: 1000, outputPerMillion: 2000 } } },
+    })).status).toBe(200);
+    await setCap(TURN_TOKENS * 2);
+    const { bot } = await control(["new-bot", "--name", "Cap probe"]);
+    const opened = await api("POST", "/api/auth/pairing", { scopes: ["client"] });
+    expect(opened.status).toBe(200);
+    const paired = await api("POST", "/api/auth/pair", { code: opened.body.code, label: "Member fixture" });
+    expect(paired.status).toBe(200);
+    const memberToken = paired.body.token as string;
+    const adminStream = await openSse(session.info.url + "/api/events");
+    const memberStream = await openSse(session.info.url + "/api/events", { authorization: "Bearer " + memberToken });
+    const capNotices = (frames: any[]) => frames.filter(frame => frame.kind === "notify" && frame.notification?.title === CAP_NOTICE);
     try {
       for (const text of ["first", "second"]) {
-        expect((await send(botId, text)).status).toBeLessThan(300);
-        expect(JSON.stringify(await control(["wait", "--bot", botId, "--timeout", "30"]))).toContain("settled");
+        expect((await send(bot.id, text)).status).toBeLessThan(300);
+        await settled("--bot", bot.id);
       }
-      await adminStream.until((frame) => frame.kind === "notify" && frame.notification?.title === "Monthly spend limit reached", 20_000);
-      expect(spendNotices(adminStream.frames).map((frame) => frame.notification)).toEqual([
-        expect.objectContaining({ kind: "spend", botId, title: "Spend is at 67% of the monthly limit", body: expect.stringContaining("$0.01 of $0.015 spent this month") }),
-        expect.objectContaining({ kind: "spend", botId, title: "Monthly spend limit reached" }),
-      ]);
-      expect(memberStream.frames.some((frame) => frame.kind === "notify" && frame.notification?.kind === "done")).toBe(true);
-      expect(spendNotices(memberStream.frames)).toEqual([]);
+      await adminStream.until(frame => frame.kind === "notify" && frame.notification?.title === CAP_NOTICE, 10_000);
+      expect(capNotices(adminStream.frames)).toHaveLength(1);
+      expect(capNotices(memberStream.frames)).toEqual([]);
+      expect((await api("GET", "/api/usage/caps", undefined, memberToken)).status).toBe(403);
+      const refused = await send(bot.id, "third");
+      expect(refused.status).toBe(409);
+      expect(refused.body).toMatchObject({ code: "spend_cap", error: expect.stringContaining("monthly usage cap") });
+      const usage = (await api("GET", "/api/usage?groupBy=bot")).body;
+      expect(usage.budget).toBeNull();
+      expect(usage.billing).toBeFalsy();
+      expect(usage.groups).toEqual([expect.objectContaining({ turns: 2, unpriced: 2, costUsd: null })]);
+      expect(usage.total).toMatchObject({ turns: 2, input: 20, output: 6 });
+      const csv = await fetch(session.info.url + "/api/usage.csv");
+      expect(csv.headers.get("content-type")).toContain("text/csv");
+      const csvLines = (await csv.text()).trim().split("\n");
+      expect(csvLines).toHaveLength(3);
+      expect(csvLines[0]).not.toContain("billable_usd");
+      expect(await cap()).toMatchObject({ reached: true, used: TURN_TOKENS * 2 });
+      await setCap(TURN_TOKENS * 5);
+      expect((await send(bot.id, "after raising the cap")).status).toBeLessThan(300);
+      await settled("--bot", bot.id);
+      expect(await cap()).toMatchObject({ reached: false, used: TURN_TOKENS * 3 });
+      expect(rows()).toHaveLength(3);
     } finally {
       adminStream.close();
       memberStream.close();
     }
-    const refused = await send(botId, "third");
-    expect(refused.status).toBe(409);
-    expect(await refused.json()).toMatchObject({ code: "spend_cap", error: expect.stringContaining("$0.015") });
+  }, 90_000);
 
-    const usage = (await (await api("/api/usage?groupBy=bot")).json()) as any;
-    expect(usage.budget).toMatchObject({ monthlyUsd: 0.015, exceeded: true, warn: true });
-    expect(usage.budget.spentUsd).toBeCloseTo(0.02, 6);
-    expect(usage.billing).toEqual({ currency: "USD" });
-    expect(usage.groups).toHaveLength(1);
-    expect(usage.groups[0].turns).toBe(2);
-    const perTurn = (usage.total.input / 2) * 1000 / 1_000_000 + (usage.total.output / 2) * 2000 / 1_000_000;
-    expect(usage.total.billableUsd).toBeCloseTo(perTurn * 2, 9);
-    expect(usage.groups[0].billableUsd).toBeCloseTo(perTurn * 2, 9);
-    const csv = await (await api("/api/usage.csv")).text();
-    expect(csv.split("\n")[0]).toContain("billable_usd");
-
-    expect((await put({ budgets: { monthlyUsd: 1 } })).status).toBe(200);
-    expect((await send(botId, "fourth")).status).toBeLessThan(300);
-    expect(JSON.stringify(await control(["wait", "--bot", botId, "--timeout", "30"]))).toContain("settled");
-    const raised = (await (await api("/api/usage")).json()) as any;
-    expect(raised.total.turns).toBe(3);
-    expect(raised.budget).toMatchObject({ monthlyUsd: 1, exceeded: false });
-  }, 150_000);
-
-  it.each([1, 2])("blocks a goal after %i paid turn(s) without retrying or spending another turn", async (allowedTurns) => {
-    await session.close();
-    const replyState = join(layerDir, "reply-state");
-    session = await launchVerificationServer({
-      ...process.env,
-      FAKE_CLAUDE_REPLIES: JSON.stringify([
-        'Delegating the check.<aibot-goal>{"status":"continue","next":"Worker","instruction":"Check the draft"}</aibot-goal>',
-        "The draft has been checked.",
-      ]),
-      FAKE_CLAUDE_REPLY_STATE: replyState,
-    }, undefined, undefined, undefined, { dir: layerDir, licenseKey: "fixture-key" });
-    expect((await put({ budgets: { monthlyUsd: allowedTurns * 0.01 } })).status).toBe(200);
-    const lead = (await control(["new-bot", "--name", "Lead"])).bot;
-    const worker = (await control(["new-bot", "--name", "Worker"])).bot;
-    const created = await api("/api/groups", {
-      method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ name: "Budgeted goal", memberIds: [lead.id, worker.id],
-        setup: { bulletin: "", defaultResponder: { kind: "member", botId: lead.id } } }),
-    });
-    expect(created.status).toBe(201);
-    const { group } = await created.json() as any;
-    expect((await api(`/api/groups/${group.id}/messages`, {
-      method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text: "Check the draft and report back", mode: "goal" }),
-    })).status).toBe(202);
-    await control(["wait", "--channel", group.id, "--timeout", "30"]);
-
-    const page = await (await api(`/api/threads/${group.threadId}/messages?limit=50`)).json() as any;
-    const goal = page.messages.find((message: any) => message.kind === "goal.run")?.goalRun;
-    expect(goal).toMatchObject({ status: "blocked", turnCount: allowedTurns,
-      detail: expect.stringMatching(/reached its monthly spend limit/i) });
-    const capErrors = page.messages.filter((message: any) => message.kind === "activity" &&
-      /reached its monthly spend limit/i.test(message.tool?.name ?? ""));
-    expect(capErrors).toHaveLength(1);
+  it.each([1, 2])("blocks the next goal turn after %i model turn(s) without retrying", async (allowedTurns) => {
+    await setCap(TURN_TOKENS * allowedTurns);
+    const { bot: lead } = await control(["new-bot", "--name", "Lead"]);
+    const { bot: worker } = await control(["new-bot", "--name", "Worker"]);
+    writeFileSync(join(session.info.dataDir, "room-plan.json"), JSON.stringify({
+      [lead.id]: { reply: 'Delegating the check.\n<aibot-goal>{"status":"continue","next":"Worker","instruction":"Check the draft"}</aibot-goal>' },
+      [worker.id]: { reply: "The draft has been checked." },
+    }));
+    const room = await group("Budgeted goal", [lead.id, worker.id], { kind: "member", botId: lead.id });
+    expect((await api("POST", "/api/groups/" + room.id + "/messages", { text: "Check the draft and report back", mode: "goal" })).status).toBe(202);
+    await settled("--channel", room.id);
+    const page = await lines(room.threadId);
+    const goal = page.find(message => message.kind === "goal.run")?.goalRun;
+    expect(goal).toMatchObject({ status: "blocked", turnCount: allowedTurns, detail: expect.stringContaining("monthly usage cap") });
+    expect(page.filter(message => /monthly usage cap/i.test(message.tool?.name ?? ""))).toHaveLength(1);
     expect(JSON.stringify(page)).not.toContain("retrying once");
-    expect(Number(readFileSync(replyState, "utf8"))).toBe(allowedTurns);
-    const usage = await (await api("/api/usage")).json() as any;
-    expect(usage.total.turns).toBe(allowedTurns);
-    expect(usage.budget.exceeded).toBe(true);
-  }, 150_000);
+    expect(rows()).toHaveLength(allowedTurns);
+    expect(await cap()).toMatchObject({ reached: true, used: TURN_TOKENS * allowedTurns });
+  }, 90_000);
 
-  it("sends no automatic title call once the workspace is at its spend cap", async () => {
-    await session.close();
-    const routes = join(layerDir, "title-replies.json");
-    const log = join(layerDir, "one-shots.jsonl");
-    writeFileSync(routes, JSON.stringify({ "Reply with only a short title": "Fixture title" }));
-    session = await launchVerificationServer({ ...process.env, FAKE_CLAUDE_TEXT_ROUTES: routes, FAKE_CLAUDE_TEXT_LOG: log },
-      undefined, undefined, undefined, { dir: layerDir, licenseKey: "fixture-key" });
-    const logged = () => { try { return readFileSync(log, "utf8"); } catch { return ""; } };
-    const titleCalls = (text: string) => logged().split("\n").filter((line) => line.includes("short title") && line.includes(text));
-    const json = (body: unknown): RequestInit => ({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-    expect((await put({ budgets: { monthlyUsd: 0.01 } })).status).toBe(200);
+  it("does not make a title request for a chat or room message refused at the cap", async () => {
+    await setCap(TURN_TOKENS);
     const { bot } = await control(["new-bot", "--name", "Cap title probe"]);
     expect((await send(bot.id, "Plan the spring offsite")).status).toBeLessThan(300);
-    await control(["wait", "--bot", bot.id, "--timeout", "30"]);
-    // Under the cap, the first message is named by the engine; the turn's $0.01 then reaches the cap.
-    await expect.poll(() => titleCalls("Plan the spring offsite").length, { timeout: 15_000 }).toBe(1);
+    await settled("--bot", bot.id);
+    const requestLog = join(session.info.dataDir, "fake-pi-requests.jsonl");
+    expect(existsSync(requestLog)).toBe(true);
+    const before = readFileSync(requestLog, "utf8");
+    expect(before).toContain("Plan the spring offsite");
+    expect((await send(bot.id, "Draft the venue shortlist")).status).toBe(409);
+    const room = await group("Capped room", [bot.id], { kind: "everyone" });
+    const sent = await api("POST", "/api/groups/" + room.id + "/messages", { text: "Book the venue for the team" });
+    expect([202, 409]).toContain(sent.status);
+    if (sent.status === 202) {
+      expect(await control(["wait", "--channel", room.id, "--timeout", "30"])).toMatchObject({ status: "failed" });
+      expect((await lines(room.threadId)).filter(message => /monthly usage cap/i.test(message.tool?.name ?? ""))).toHaveLength(1);
+    } else expect(sent.body.error).toContain("monthly usage cap");
+    expect(readFileSync(requestLog, "utf8").split("\n").length).toBe(before.split("\n").length);
+    expect(await cap()).toMatchObject({ reached: true, used: TURN_TOKENS });
+  }, 60_000);
 
-    const task = await api(`/api/bots/${bot.id}/tasks`, json({}));
-    const { threadId } = (await task.json() as any).task;
-    expect((await api(`/api/bots/${bot.id}/messages`, json({ text: "Draft the venue shortlist", threadId }))).status).toBe(409);
-    const room = await api("/api/groups", json({ name: "Capped room", memberIds: [bot.id], setup: { bulletin: "", defaultResponder: { kind: "everyone" } } }));
-    expect(room.status).toBe(201);
-    const { group } = await room.json() as { group: { id: string } };
-    expect((await api(`/api/groups/${encodeURIComponent(group.id)}/messages`, json({ text: "Book the venue for the team" }))).status).toBe(409);
-    await new Promise((resolve) => setTimeout(resolve, 1_000));
-    expect([...titleCalls("Draft the venue shortlist"), ...titleCalls("Book the venue for the team")]).toEqual([]);
-  }, 150_000);
-
-  it("refuses the next room member at execution time once the cap is reached", async () => {
-    const edition = (await (await api("/api/edition")).json()) as { edition: string; features: string[] };
-    expect(edition).toMatchObject({ edition: "enterprise", features: ["billing", "budgets"] });
-
-    // The fake engine reports $0.01 per turn: a $0.01 cap lets the first room member finish, then blocks the second before dispatch.
-    expect((await put({
-      budgets: { monthlyUsd: 0.01, warnAtPercent: 50 },
-      billing: { currency: "USD", prices: { default: { inputPerMillion: 1000, outputPerMillion: 2000 } } },
-    })).status).toBe(200);
-
-    const first = (await control(["new-bot", "--name", "Room A"])) as { bot: { id: string } };
-    const second = (await control(["new-bot", "--name", "Room B"])) as { bot: { id: string } };
-
-    const roomRes = await api("/api/groups", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        name: "Cap room",
-        memberIds: [first.bot.id, second.bot.id],
-        setup: { bulletin: "", defaultResponder: { kind: "everyone" } },
-      }),
-    });
-    expect(roomRes.status).toBe(201);
-    const room = (await roomRes.json()) as { group: { id: string; threadId: string } };
-
-    const sent = await api(`/api/groups/${encodeURIComponent(room.group.id)}/messages`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text: "hello team" }),
-    });
-    expect(sent.status).toBe(202);
-
-    await control(["wait", "--channel", room.group.id, "--timeout", "30"]);
-
-    const page = (await (await api(`/api/threads/${encodeURIComponent(room.group.threadId)}/messages?limit=20`)).json()) as any;
-    const botTextReplies = page.messages.filter((m: any) => m.role === "bot" && m.kind === "text");
-    expect(botTextReplies).toHaveLength(1);
-
-    const capHit = page.messages.find(
-      (m: any) => m.role === "bot" && m.kind === "activity" && /reached its monthly spend limit/i.test(m.tool?.name ?? ""),
-    );
-    expect(capHit).toBeTruthy();
-
-    const usage = (await (await api("/api/usage")).json()) as any;
-    expect(usage.budget).toMatchObject({ monthlyUsd: 0.01, exceeded: true, warn: true });
-    expect(usage.total.turns).toBe(1);
-  }, 150_000);
+  it("blocks the next room member at execution time once the monthly cap is reached", async () => {
+    await setCap(TURN_TOKENS);
+    const { bot: first } = await control(["new-bot", "--name", "Room A"]);
+    const { bot: second } = await control(["new-bot", "--name", "Room B"]);
+    const room = await group("Cap room", [first.id, second.id], { kind: "everyone" });
+    expect((await api("POST", "/api/groups/" + room.id + "/messages", { text: "hello team" })).status).toBe(202);
+    await settled("--channel", room.id);
+    const page = await lines(room.threadId);
+    expect(page.filter(message => message.role === "bot" && message.kind === "text")).toHaveLength(1);
+    expect(page.filter(message => message.kind === "activity" && /monthly usage cap/i.test(message.tool?.name ?? ""))).toHaveLength(1);
+    expect(await cap()).toMatchObject({ reached: true, used: TURN_TOKENS });
+    expect(rows()).toHaveLength(1);
+  }, 60_000);
 });

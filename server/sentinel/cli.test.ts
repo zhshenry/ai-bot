@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { appendFileSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -86,7 +86,7 @@ describe("ai-bot sentinel", () => {
 
   it("parses its options and defaults the output to a folder of its own, outside the data", () => {
     const parsed = parseSentinelArgs(["--data-dir", "/data/aibot"], {});
-    expect(parsed).toMatchObject({ dataDir: expect.stringMatching(/aibot$/), out: expect.stringMatching(/aibot-sentinel[\\/]data-[0-9a-f]{12}$/), json: false });
+    expect(parsed).toMatchObject({ dataDir: expect.stringMatching(/aibot$/), out: expect.stringMatching(/ai-bot-sentinel[\\/]data-[0-9a-f]{12}$/), json: false });
     expect("out" in parsed && parsed.out.includes(join("data", "aibot"))).toBe(false);
     expect(parseSentinelArgs(["--queue-wait", "600", "--cost", "2.5", "--json"], { AI_BOT_DATA_DIR: "/d" })).toMatchObject({ queueWaitMs: 600_000, costUsd: 2.5, json: true });
     expect(parseSentinelArgs(["--cost", "-1"], {})).toEqual({ error: expect.stringContaining("--cost"), json: false });
@@ -128,16 +128,26 @@ describe("ai-bot sentinel", () => {
   it("--check-install reports a schedule whose node or script has moved", () => {
     const lines: string[] = [];
     const io = { log: (line: string) => lines.push(line), error: (line: string) => lines.push(line) };
-    const unit = "/Users/maus/Library/LaunchAgents/com.aibot.sentinel.plist";
-    const plist = `<key>ProgramArguments</key>\n<array>\n<string>/old/node</string>\n<string>/Applications/AI Bot.app/Contents/Resources/server/ai-bot.js</string>\n<string>sentinel</string>\n</array>`;
-    const host = (present: string[]) => ({ platform: "win32" as const, home: "/Users/maus", exists: (path: string) => path === unit || present.includes(path), read: () => plist });
-    expect(runSentinelCli(["--check-install"], io, {}, host(["/Applications/AI Bot.app/Contents/Resources/server/ai-bot.js"]))).toBe(1);
-    expect(lines.join("\n")).toContain("stale install: /Users/maus/Library/LaunchAgents/com.aibot.sentinel.plist needs /old/node, which no longer exists; rerun ai-bot service install --sentinel");
+    const home = "/home/fixture";
+    const units = posix.join(home, ".config", "systemd", "user");
+    const unit = posix.join(units, "ai-bot-sentinel.service");
+    const timer = posix.join(units, "ai-bot-sentinel.timer");
+    const script = "/opt/AI Bot/server/ai-bot.js";
+    const service = '[Service]\nExecStart="/old/node" "' + script + '" sentinel\n';
+    const host = (present: string[]) => ({ platform: "linux" as const, home, exists: (path: string) => path === unit || present.includes(path), read: () => service });
+    expect(runSentinelCli(["--check-install"], io, {}, host([script, timer]))).toBe(1);
+    expect(lines.join("\n")).toContain("stale install: " + unit + " needs /old/node, which no longer exists; rerun ai-bot service install --sentinel");
     lines.length = 0;
-    expect(runSentinelCli(["--check-install", "--json"], io, {}, host(["/old/node", "/Applications/AI Bot.app/Contents/Resources/server/ai-bot.js"]))).toBe(0);
-    expect(JSON.parse(lines[0]!)).toMatchObject({ ok: true, status: "ok", node: "/old/node" });
+    expect(runSentinelCli(["--check-install", "--json"], io, {}, host(["/old/node", script, timer]))).toBe(0);
+    expect(JSON.parse(lines[0]!)).toMatchObject({ ok: true, status: "ok", node: "/old/node", script });
+    lines.length = 0;
+    expect(runSentinelCli(["--check-install", "--json"], io, {}, host(["/old/node", script]))).toBe(1);
+    expect(JSON.parse(lines[0]!)).toMatchObject({ status: "stale", missing: [timer] });
     lines.length = 0;
     expect(runSentinelCli(["--check-install"], io, {}, { ...host([]), exists: () => false })).toBe(1);
     expect(lines.join("\n")).toContain("install one with ai-bot service install --sentinel");
+    lines.length = 0;
+    expect(runSentinelCli(["--check-install", "--json"], io, {}, { ...host([]), platform: "win32" })).toBe(1);
+    expect(JSON.parse(lines[0]!)).toEqual({ ok: false, status: "unsupported" });
   });
 });

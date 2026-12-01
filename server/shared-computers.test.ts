@@ -245,6 +245,7 @@ describe("a dropped channel recovers by itself", () => {
   it("a server that stops answers its held poll and every later call as restarting, never as a lost sign-in", async () => {
     const { broker, computer } = screen();
     const held = broker.poll(computer.id, alice.session, secret);
+    broker.close();
     await expect(held).rejects.toMatchObject({ status: 503, message: expect.stringMatching(/restarting/) });
     await expect(broker.poll(computer.id, alice.session, secret)).rejects.toMatchObject({ status: 503 });
     expect(() => broker.liveJob(computer.id, alice.session, secret, randomUUID())).toThrow(expect.objectContaining({ status: 503 }));
@@ -452,13 +453,13 @@ describe("server-side scope check (audit M1)", () => {
     expect(sharedComputerScopeRefusal({ ...lent, terminal: true }, { action: "run_command" })).toBeNull();
   });
   it("says where the person lends apps and screen, in the refusal and in the list a bot reads", () => {
-    const steps = "AI Bot on that Mac lends them by itself once macOS allows it Accessibility and Screen Recording: tell the person in one sentence to allow both for AI Bot in System Settings → Privacy & Security on that Mac, and to update AI Bot there if it is an older version.";
+    const steps = "AI Bot on that PC lends them by itself once its computer control works: tell the person in one sentence to check computer control in AI Bot on that PC, and to update AI Bot there if it is an older version.";
     expect(sharedComputerScopeRefusal({ ...lent, platform: "win32" }, { action: "computer_call" })).toBe(`Apps and screen are not lent to this server. ${steps}`);
-    expect(sharedComputerScopeRefusal({ ...lent, platform: "win32" }, { action: "computer_call" })).toContain("AI Bot on that PC lends them by itself once its computer control works");
+    expect(sharedComputerScopeRefusal({ ...lent, platform: "linux" }, { action: "computer_call" })).toContain("AI Bot on that computer lends them by itself once its computer control works");
     expect(sharedComputerScopeRefusal(lent, { action: "computer_call" })).not.toMatch(/Settings|use-my-computer/u);
     const broker = new SharedComputers(() => true);
-    const mac = { ...registration(), platform: "win32" as const };
-    broker.register(mac, alice, secret);
+    const pc = { ...registration(), platform: "win32" as const };
+    broker.register(pc, alice, secret);
     expect(broker.screenNotLent(alice.person)).toEqual({ screen: `Desktop does not lend its apps and screen. ${steps}` });
     expect(broker.screenNotLent(bob.person)).toEqual({});
     expect(broker.screenNotLent(null)).toEqual({});
@@ -542,7 +543,7 @@ describe("MCP servers a lent computer runs for this server", () => {
 
   it("refuses a desktop too old to run them, and a command server where the terminal isn't lent; an address needs no terminal", () => {
     expect(sharedComputerScopeRefusal({ ...lender(), mcpServers: undefined }, { action: "mcp_tools", server: address })).toContain("older AI Bot");
-    expect(sharedComputerScopeRefusal(lender(), { action: "mcp_call", server: command })).toBe("notes starts a program on Ada's Mac, which doesn't let this server run programs right now. Tell the person in one sentence that they can turn on \"Let Clouds run commands on this Mac\" from the AI Bot icon in its menu bar.");
+    expect(sharedComputerScopeRefusal(lender(), { action: "mcp_call", server: command })).toBe("notes starts a program on Ada's Mac, which doesn't let this server run programs right now. Tell the person in one sentence that they can turn on \"Let Clouds run commands on this PC\" from the AI Bot icon in its taskbar.");
     expect(sharedComputerScopeRefusal(lender(), { action: "mcp_call", server: command }, "ask_for_computer")).toContain('Call ask_for_computer with need "terminal"');
     expect(sharedComputerScopeRefusal(lender({ terminal: true }), { action: "mcp_call", server: command })).toBeNull();
     expect(sharedComputerScopeRefusal(lender(), { action: "mcp_tools", server: address })).toBeNull();
@@ -603,6 +604,7 @@ describe("MCP servers a lent computer runs for this server", () => {
     await vi.advanceTimersByTimeAsync(31_000);
     await stuck;
     const closed = expect(blocked).rejects.toThrow(/Workspace stopped/);
+    broker.close();
     await closed;
   });
 });

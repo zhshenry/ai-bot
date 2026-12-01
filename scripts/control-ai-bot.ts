@@ -277,7 +277,7 @@ export async function launchVerificationServer(
   /** A stand-in enterprise layer (the folder shape core loads) and the key
    * it should accept, so a recipe can prove entitled behaviour offline. */
   enterprise?: { dir: string; licenseKey: string },
-  room?: { scripted: boolean },
+  room?: Pick<Parameters<typeof startPiFixture>[0], "scripted" | "generateText">,
   /** Optional repository-owned fake providers for multi-engine setup checks. */
   extraProviders: Array<"pi" | "codex" | "cline" | "copilot" | "customAcp" | "opencode" | "kimi" | "grok"> = [],
   /** Programmatic tests only: an owned loopback Boat provider, never a live account. */
@@ -312,7 +312,8 @@ export async function launchVerificationServer(
   const evidenceDir = join(tmpdir(), "aibot-verification-evidence");
   mkdirSync(evidenceDir, { recursive: true });
   const logPath = join(evidenceDir, `server-${Date.now()}-${process.pid}.log`);
-  const piFixture = await startPiFixture({ dataDir, harnessOrigin: url, ownerToken: parentEnv.AI_BOT_TEST_DESKTOP_OWNER_TOKEN, scripted: room?.scripted === true });
+  const piFixture = await startPiFixture({ dataDir, harnessOrigin: url, ownerToken: parentEnv.AI_BOT_TEST_DESKTOP_OWNER_TOKEN,
+    scripted: room?.scripted === true, generateText: room?.generateText });
   mkdirSync(join(dataDir, ".claude"), { recursive: true });
   writeFileSync(join(dataDir, ".claude", "settings.json"), JSON.stringify({ model: "fixture-model" }));
   const imageApi = parentEnv.AI_BOT_FAKE_IMAGE_API_URL?.trim() ?? "";
