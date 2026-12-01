@@ -276,7 +276,7 @@ describe("the Automations list switch", () => {
 
   describe("by department", () => {
     const sectioned = [{ ...botA, section: "Social" }, { ...botB, section: "Dev" }, { ...botB, id: "bot-c", name: "Atlas", threadId: "thread-c" }] as unknown as Bot[];
-    const department = () => container.querySelector<HTMLSelectElement>('select[aria-label="All departments"]');
+    const department = () => container.querySelector<HTMLSelectElement>('select[aria-label="All groups"]');
     const pick = (value: string) => { department()!.value = value; department()!.dispatchEvent(new Event("change", { bubbles: true })); };
 
     it("offers no department question when no bot sits in a department", () => {
@@ -291,7 +291,7 @@ describe("the Automations list switch", () => {
       fixture.state.routines = [routine, { ...routine, id: "dev-routine", name: "Dev check", botId: "bot-b" }, { ...routine, id: "general-routine", name: "General check", botId: "bot-c" }];
       fixture.state.webhooks = [];
       mountPage();
-      expect([...department()!.options].map((option) => option.textContent)).toEqual(["All departments", "Dev", "Social", "General"]);
+      expect([...department()!.options].map((option) => option.textContent)).toEqual(["All groups", "Dev", "Social", "General"]);
       expect(["routine-1", "dev-routine", "general-routine"].every((id) => row(id))).toBe(true);
       flushSync(() => pick("Dev"));
       expect(row("dev-routine")).not.toBeNull();
@@ -314,7 +314,7 @@ describe("the Automations list switch", () => {
       fixture.state.bots = sectioned.map((bot) => bot.id === "bot-b" ? { ...bot, section: "Social" } : bot);
       rerender();
       expect(department()!.value).toBe("all");
-      expect([...department()!.options].map((option) => option.textContent)).toEqual(["All departments", "Social", "General"]);
+      expect([...department()!.options].map((option) => option.textContent)).toEqual(["All groups", "Social", "General"]);
       expect(["routine-1", "dev-routine", "general-routine"].every((id) => row(id))).toBe(true);
       flushSync(() => pick([...department()!.options].find((option) => option.textContent === "General")!.value));
       fixture.state.bots = sectioned.map((bot) => ({ ...bot, section: "Social" }));
@@ -341,7 +341,7 @@ describe("the Automations list switch", () => {
       expect(container.querySelectorAll("[data-automation]")).toHaveLength(4);
     });
 
-    it("clears a bot picked in a department that then disappears, so nothing stays filtered under All departments", async () => {
+    it("clears a bot picked in a department that then disappears, so nothing stays filtered under All groups", async () => {
       fixture.state.bots = sectioned;
       fixture.state.sections = ["Dev", "Social"];
       fixture.state.webhooks = [];
@@ -386,10 +386,10 @@ describe("on a Cloud", () => {
   it("never asks the person to keep the app open for another app's automation", () => {
     const [automation] = automationsFrom({ routines: [], webhooks: [webhook] as never, runs: [] });
     const props = { automation: automation!, sentence: "s", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn() };
-    expect(mount(createElement(AutomationPanel, props)).textContent).toContain("Keep MausBot open so it can receive.");
+    expect(mount(createElement(AutomationPanel, props)).textContent).toContain("Keep AI Bot open so it can receive.");
     root!.unmount();
     fixture.state.config = { cloudHome: true };
-    expect(mount(createElement(AutomationPanel, props)).textContent).not.toContain("Keep MausBot open");
+    expect(mount(createElement(AutomationPanel, props)).textContent).not.toContain("Keep AI Bot open");
   });
 });
 

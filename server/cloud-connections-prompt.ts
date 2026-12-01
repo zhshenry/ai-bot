@@ -2,11 +2,9 @@
 // from this Cloud's own state on each turn: an MCP server that needs a sign-in here, connected apps assigned to the
 // bot but not connected here, an MCP server that runs on the person's computer, and what stayed on the
 // computer the bots moved here from. So the bot says so in plain words, with the link that connects it.
-import type { ConnectorToolGrant } from "../shared/wire.ts";
-
 import type { McpAuthState } from "./mcp-oauth.ts";
 import { isRemoteMcpServer, parseStoredMcpServer } from "./mcp-registry.ts";
-import { signsInOnlyElsewhere, type McpServerApp } from "./mcp-server-app.ts";
+import { signsInOnlyElsewhere } from "./mcp-server-app.ts";
 import { stayedConnectors, stayedWhyText } from "./cloud-connections-stayed.ts";
 
 export interface ConnectionPromptSources {
@@ -18,20 +16,16 @@ export interface ConnectionPromptSources {
   programs?(): readonly string[];
 }
 
-export type ConnectionPromptBot = { mcpServers?: string[]; connectorTools?: Record<string, ConnectorToolGrant> };
-
-/** The connected app a server stands for, when this turn could use that app instead: the same rule the turn's MCP servers
- * are swapped by (team-connections-host.ts `mcpServerApps`). */
-export type ConnectionPromptAppFor = (name: string, url: string) => McpServerApp | null;
+export type ConnectionPromptBot = { mcpServers?: string[] };
 
 /** `origin`: My Cloud's public address, where `/?connect=<id>` opens the page that connects it. `lent`, in a turn: by
  * name, why each of the bot's servers that runs on the person's computer can't be reached now; one left out reaches the
- * turn through that computer. `appFor`, in a turn: the connected app each server stands for. */
-export function createConnectionPrompt(sources: ConnectionPromptSources, origin: string): (bot: ConnectionPromptBot, lent?: ReadonlyMap<string, string>, appFor?: ConnectionPromptAppFor) => string {
+ * turn through that computer. */
+export function createConnectionPrompt(sources: ConnectionPromptSources, origin: string): (bot: ConnectionPromptBot, lent?: ReadonlyMap<string, string>) => string {
 
   const link = (id: string) => `${origin}/?connect=${encodeURIComponent(id)}`;
 
-  return (bot, lent, _appFor) => {
+  return (bot, lent) => {
     const toConnect: string[] = [];
     const elsewhereOnly: string[] = [];
     const elsewhere = new Map<string, string[]>();

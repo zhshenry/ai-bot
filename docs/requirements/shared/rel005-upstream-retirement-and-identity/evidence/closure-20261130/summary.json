@@ -177,7 +177,7 @@
     "broken": []
   },
   "outstanding": [
-    "Repair the latest complete Windows Vitest failures (536 in 262 files on 62761caa63); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
+    "Repair the latest complete Windows Vitest failures (528 in 260 files on 660bb968c1); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
     "User-relayed GrokBot live readback confirms one enabled coordinator/routine and head 17d21dc; stale routine prompt and validated final-candidate delivery remain pending",
     "Company network and authenticated WeLink CLI",
     "New release version and scope approval; real cross-version update"
@@ -259,16 +259,16 @@
     ]
   },
   "normalWindows": {
-    "run": 46579064810,
-    "sha": "62761caa637485c4b480a9f0e374922b85986d66",
+    "run": 46581324656,
+    "sha": "660bb968c10b9671665e28db42a0c6b7461a305a",
     "status": "failed",
     "totalFiles": 2845,
-    "failedFiles": 262,
-    "passed": 38363,
-    "failed": 536,
+    "failedFiles": 260,
+    "passed": 38371,
+    "failed": 528,
     "skipped": 1026,
     "installedGate": "skipped because Windows Vitest failed",
-    "report": "windows-vitest-62761caa63.json"
+    "report": "windows-vitest-660bb968c1.json"
   },
   "targetedAfterNormalRun": {
     "scope": "Latest full result per file; not a single full-repository run",
@@ -541,6 +541,18 @@
       "skipped": 1026,
       "installedGate": "skipped because Windows Vitest failed",
       "report": "windows-vitest-81c7038b4d.json"
+    },
+    {
+      "run": 46579064810,
+      "sha": "62761caa637485c4b480a9f0e374922b85986d66",
+      "status": "failed",
+      "totalFiles": 2845,
+      "failedFiles": 262,
+      "passed": 38363,
+      "failed": 536,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-62761caa63.json"
     }
   ],
   "modelPickerRepair": {
@@ -737,14 +749,25 @@
     "failed": 0,
     "skipped": 0,
     "rootSync": true,
-    "fullWindowsRerun": false,
-    "installed": false
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46581324656,
+    "windowsStatus": "failed"
   },
   "currentHostControlBatch": {
     "report": "current-host-control-batch.json",
     "passed": 73,
     "failed": 0,
     "skipped": 1,
+    "rootSync": true,
+    "fullWindowsRerun": false,
+    "installed": false
+  },
+  "connectionSpeechContractBatch": {
+    "report": "connection-speech-contract-batch.json",
+    "passed": 64,
+    "failed": 0,
+    "skipped": 0,
     "rootSync": true,
     "fullWindowsRerun": false,
     "installed": false

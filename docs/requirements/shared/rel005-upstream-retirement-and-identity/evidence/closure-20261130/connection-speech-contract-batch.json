@@ -1,0 +1,60 @@
+{
+  "baseline": "e60df3d8d9bf3358c1cb6d9d9a2b48489be2dabd",
+  "local": {
+    "vitest": {
+      "files": 7,
+      "passed": 64,
+      "failed": 0,
+      "skipped": 0
+    },
+    "typecheck": "passed",
+    "lint": "passed"
+  },
+  "receipts": {
+    "connection-speech-contract-before.json": "de74961782fd9f2816ea8904ba73eb8f8eb9bb8fc7067ff234ca2fd0b4a39141",
+    "connection-speech-contract-first.json": "039cdf8a48ceb68b1395397fea8f89a78599248d7e7cdcad9614ec5730f15dde",
+    "mailbox-refused-cache-before.json": "a49ecedc7434875509407f16105e1e99190fd12cdf1b19aae49ea564d2b4745d",
+    "connection-speech-contract-final.json": "696ef87e6182e2ce5c46b2340c7ffca050ffe26686a93b11ccf7bb3a71e8ecc9",
+    "connection-speech-typecheck-final.log": "728b59aba9d9069aaa45728cad8219dcc0c583cdd22e92487ec7e5bc448625b0",
+    "connection-speech-lint-final.log": "61478c4065553712148e2804babc69c40a18edc4f422a8dee169cf9b8f6d938e"
+  },
+  "sourceFingerprints": {
+    "server/cloud-connections-host.ts": "750bb88567fad3b888d8aa0a39db03fa30b7535ca3050b94abd7845bb38e7c63",
+    "server/cloud-connections-prompt.test.ts": "d94dc97b1462f97f0803c3ac677640a7ae21931387c7ee770de749a97ad20567",
+    "server/cloud-connections-prompt.ts": "200953dce2a76206b8acfcdf9d4bdf53936d80c536cac8e4b33a6461ec0c69de",
+    "server/index.ts": "22da0e7fd95f7930e14f0c538245a3a9dfe9581f78cdb386b330b29a99688885",
+    "src/components/automations/automations.test.ts": "a31fc379bb639d93b5113e6d36e8121b2de87565f0c49ec0963a0141ef88e49e",
+    "src/lib/connected-apps-outages.test.ts": "ebe0aff0bce92ea305f46dce884e5a12d27792a054e3648af97a2e4a8df37e6b",
+    "src/lib/connected-apps.ts": "4c3038b55da0ecd5448493d2686285ade095d58d809dc1e014c76c0b0f3d452e",
+    "src/lib/use-composer-dictation.recorded.test.ts": "ea202a5adf395d47307b9f8c84c335d350e3669ea2a43d98b5078003d30be454"
+  },
+  "fullWindows": {
+    "run": 46581324656,
+    "sha": "660bb968c10b9671665e28db42a0c6b7461a305a",
+    "status": "failed",
+    "totalFiles": 2845,
+    "failedFiles": 260,
+    "passed": 38371,
+    "failed": 528,
+    "skipped": 1026,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-660bb968c1.json"
+  },
+  "boundaries": {
+    "rootSync": true,
+    "fullWindowsRerunAfterThisBatch": false,
+    "installationExecuted": false,
+    "welinkDeferredByUser": true,
+    "noVendorServiceOrMicrophoneUsed": true,
+    "noLiveAppDataUsed": true,
+    "noRetiredAppServiceRestored": true,
+    "noNewSkips": true,
+    "merged": false,
+    "released": false
+  },
+  "rootSync": {
+    "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\connection-speech-contract-root-sync.json",
+    "sha256": "e3c49ce4588cc4a42e9fbf695d7020eb63cdbb92214b06e8a460550e27597088",
+    "indexPreserved": true
+  }
+}

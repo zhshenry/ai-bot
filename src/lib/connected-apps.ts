@@ -39,7 +39,10 @@ export function preloadConnectedApps(force = false, background = false): Promise
   type ConnectedAnswer = EmailStatus;
   connectorStatusRequest = unlessRefused<ConnectedAnswer | null>("/api/email", () => api("/api/email", force || background ? { ...(force ? { headers: { "cache-control": "no-cache" } } : {}), ...(background ? { background: true } : {}) } : undefined), null)
     .then((response): ConnectorInventory => {
-      if (!response) return REFUSED_INVENTORY;
+      if (!response) {
+        cachedConnectorStatus = null;
+        return REFUSED_INVENTORY;
+      }
       const services: Record<string, ConnectorStatus> = { [EMAIL_SLUG]: { connected: response.state === "connected" } };
       cachedConnectorStatus = services;
       cachedConnectorStatusAt = Date.now();

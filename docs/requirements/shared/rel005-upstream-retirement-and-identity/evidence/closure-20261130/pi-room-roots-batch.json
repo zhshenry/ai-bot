@@ -38,7 +38,7 @@
   },
   "boundaries": {
     "rootSync": true,
-    "fullWindowsRerunAfterThisBatch": false,
+    "fullWindowsRerunAfterThisBatch": true,
     "installationExecuted": false,
     "welinkDeferredByUser": true,
     "isolatedMcpAndModelOnly": true,
@@ -53,5 +53,17 @@
     "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\pi-room-roots-root-sync.json",
     "sha256": "467598388b671fe3b1a34f7d3106b2f53c4a2bd11e169353f079c1f84d8f18b3",
     "indexPreserved": true
+  },
+  "fullWindowsAfterBatch": {
+    "run": 46581324656,
+    "sha": "660bb968c10b9671665e28db42a0c6b7461a305a",
+    "status": "failed",
+    "totalFiles": 2845,
+    "failedFiles": 260,
+    "passed": 38371,
+    "failed": 528,
+    "skipped": 1026,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-660bb968c1.json"
   }
 }
