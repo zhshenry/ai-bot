@@ -27,7 +27,8 @@ import {
   withClaudeBedrockInfo,
 } from "../claude-bedrock.ts";
 import { updateClaudeCli } from "../claude-update.ts";
-import { instanceConfigs, persistableInstanceConfigs, saveConfig, withInstanceCli, type AppConfig } from "../config.ts";
+import { DATA_DIR, instanceConfigs, persistableInstanceConfigs, saveConfig, withInstanceCli, type AppConfig } from "../config.ts";
+import { workspaceCredentials } from "../credential-store.ts";
 import { discoverPiModels, piModelKey } from "../pi-model-discovery.ts";
 import { addEndpoint, addEndpointSchema, changeEndpointAddress, endpointBaseUrl, endpointModelsReadable, isAddedEndpoint, localServerAlreadyAdded, withEndpointUrls } from "../openai-compat-endpoints.ts";
 import { findOllama, probeOllama } from "../drivers/ollama.ts";
@@ -403,7 +404,9 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
             providerConfigBusy.set(true);
             try {
               const instances = persistableInstanceConfigs(cfg);
-              await discoverAgentEndpointModels(instances[instanceId]);
+              const saved = instances[instanceId];
+              const { environment } = workspaceCredentials(DATA_DIR).resolveInstance(instanceId, saved);
+              await discoverAgentEndpointModels({ ...saved, environment });
               await persistProviderInstance(instanceId, instances);
             } finally { providerConfigBusy.set(false); }
           }

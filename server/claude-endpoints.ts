@@ -9,6 +9,7 @@ import type { ClaudeEndpointInfo } from "../shared/claude-endpoint.ts";
 import { assertSeparateClaudeAccount } from "./claude-accounts.ts";
 import { DATA_DIR, persistableInstanceConfigs, type AppConfig } from "./config.ts";
 import type { InstanceConfig, InstanceConfigMap } from "./contracts.ts";
+import { workspaceCredentials } from "./credential-store.ts";
 import { officialModels } from "./agent-endpoint-models.ts";
 import { CLAUDE_MODEL_ID } from "./drivers/claude-model-extras.ts";
 import { endpointBaseUrl } from "./openai-compat-endpoints.ts";
@@ -162,7 +163,8 @@ export function updateClaudeEndpoint(cfg: AppConfig, instanceId: string, body: E
     const value = body[field] !== undefined ? body[field] : entry.environment?.[key];
     if (value !== undefined) fields[field] = value;
   }
-  const secret = body.token ?? entry.environment?.ANTHROPIC_AUTH_TOKEN ?? entry.environment?.ANTHROPIC_API_KEY;
+  const savedEnvironment = body.token === undefined ? workspaceCredentials(DATA_DIR).resolveInstance(instanceId, entry).environment : undefined;
+  const secret = body.token ?? savedEnvironment?.ANTHROPIC_AUTH_TOKEN ?? savedEnvironment?.ANTHROPIC_API_KEY;
   if (!secret) throw Object.assign(new Error("Enter the endpoint's token."), { status: 400 });
   instances[instanceId] = {
     ...entry,

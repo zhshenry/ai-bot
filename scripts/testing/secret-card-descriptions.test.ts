@@ -21,7 +21,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function producedCard(target: CredentialTargetId, reason: string, language?: string): Promise<Message> {
+async function requestCard(target: CredentialTargetId, reason: string, language?: string) {
   const store = new Store(() => ({ instanceId: "fixture", model: "fixture-model" }));
   const bot = store.createBot({ name: "Scout" });
   const cards = createSecretCards({
@@ -38,8 +38,13 @@ async function producedCard(target: CredentialTargetId, reason: string, language
     threadLanguage: () => language,
   });
   const response = await cards.requestCredential(bot, bot.threadId, { credentialId: target, reason });
+  return { response, messages: store.messagesFor(bot.threadId) };
+}
+
+async function producedCard(target: CredentialTargetId, reason: string, language?: string): Promise<Message> {
+  const { response, messages } = await requestCard(target, reason, language);
   expect(response.status).toBe(201);
-  return store.messagesFor(bot.threadId).find((message) => message.id === response.body.messageId)! as Message;
+  return messages.find((message) => message.id === response.body.messageId)! as Message;
 }
 
 const render = (message: Message) => renderToStaticMarkup(createElement(SecretRequestCard, { botId: "bot-1", threadId: "thread-1", message }));
@@ -52,7 +57,7 @@ const localizedTargets = [
 ] as const;
 
 describe("credential descriptions from the real producer to the renderer", () => {
-  it.each(Object.keys(CREDENTIAL_TARGETS) as CredentialTargetId[])("preserves the complete English description for %s", async (target) => {
+  it.each((Object.keys(CREDENTIAL_TARGETS) as CredentialTargetId[]).filter(target => target !== "onePasswordToken"))("preserves the complete English description for %s", async (target) => {
     const reason = "For today's report <draft>.";
     const message = await producedCard(target, reason);
     const description = `${CREDENTIAL_TARGETS[target].description} ${reason} Scout can use it but never read it back.`;
@@ -65,6 +70,12 @@ describe("credential descriptions from the real producer to the renderer", () =>
       setLocale("pt-br");
       expect(render(message)).toContain(escapedText(description));
     }
+  });
+
+  it("refuses a new request for a retired 1Password token", async () => {
+    const { response, messages } = await requestCard("onePasswordToken", "Fixture request.");
+    expect(response.status).toBe(400);
+    expect(messages.some(message => message.secret)).toBe(false);
   });
 
   it.each(localizedTargets)("keeps the reason and guarantee when localizing %s", async (target, base) => {

@@ -77,14 +77,15 @@ it("validates account requests and does not allow client-only sessions to add pr
   expect(readFileSync(join(home, "config.json"), "utf8")).toBe(saved);
 });
 
-it("adds independent accounts, switches a bot between their models, and preserves them across server restart", async () => {
+it("preserves independent Antigravity account records across restart without offering a retired chat model", async () => {
   const ids: string[] = [];
   for (const displayName of ["  Personal  ", "Work"]) {
     const created = await api("POST", "/api/instances/antigravity-accounts", { displayName, sourceInstanceId: "google-original" });
     expect(created.status, JSON.stringify(created.body)).toBe(201);
     const id = created.body.instanceId as string; ids.push(id);
     const instance = created.body.instances.find((row: any) => row.instanceId === id);
-    expect(instance).toMatchObject({ displayName: displayName.trim(), driverKind: "antigravityAgent", cli, snapshot: { authenticated: false }, authentication: { method: "callback-url" } });
+    expect(instance).toMatchObject({ displayName: displayName.trim(), driverKind: "antigravityAgent", cli, snapshot: { state: "unavailable" } });
+    expect(instance.authentication).toBeUndefined();
     expect(existsSync(tokenPath(id))).toBe(false);
     expect(JSON.stringify(instance)).not.toMatch(/synthetic-do-not-copy|refresh_token|client_secret/);
   }
@@ -93,24 +94,20 @@ it("adds independent accounts, switches a bot between their models, and preserve
   for (const id of ids) {
     expect(saved.instances[id].config).toEqual({ cli });
     expect(saved.instances[id]).not.toHaveProperty("environment");
-    writeFileSync(tokenPath(id), "{}"); // Synthetic sign-in, never a Google token.
-    expect((await api("POST", `/api/instances/${id}/refresh-models`, {})).status).toBe(200);
+    mkdirSync(join(tokenPath(id), ".."), { recursive: true });
+    writeFileSync(tokenPath(id), JSON.stringify({ account: id }));
   }
   const created = await api("POST", "/api/bots", { name: "Google switch fixture", modelSelection: { instanceId: ids[0], model: "gemini-fixture" }, requireAvailableModel: true });
-  expect(created.status, JSON.stringify(created.body)).toBe(201);
-  const changed = await api("PATCH", `/api/bots/${created.body.bot.id}/model`, { instanceId: ids[1], model: "gemini-fixture" });
-  expect(changed.status, JSON.stringify(changed.body)).toBe(200);
+  expect(created.status, JSON.stringify(created.body)).toBe(400);
   expect(readFileSync(tokenPath("google-original"), "utf8")).toBe("{}");
   await waitForExit(child, { signal: "SIGTERM" });
   await launch(Number(new URL(base).port));
-  // Until the start-up read reaches an engine, the list answers from the last run's recorded status, which kill() on
-  // Windows (no exit handlers) leaves up to a second behind.
-  await vi.waitFor(async () => {
-    const list = await api("GET", "/api/instances");
-    for (const id of ids) expect(list.body.instances.find((row: any) => row.instanceId === id).snapshot.authenticated).toBe(true);
-  }, { timeout: 15_000, interval: 250 });
-  const bots = await api("GET", "/api/bots");
-  expect(bots.body.bots.find((bot: any) => bot.id === created.body.bot.id).modelSelection).toMatchObject({ instanceId: ids[1], model: "gemini-fixture" });
+  const list = await api("GET", "/api/instances");
+  for (const [id, name] of [[ids[0], "Personal"], [ids[1], "Work"]]) {
+    expect(list.body.instances.find((row: any) => row.instanceId === id)).toMatchObject({ displayName: name, snapshot: { state: "unavailable" } });
+    expect(JSON.parse(readFileSync(tokenPath(id), "utf8"))).toEqual({ account: id });
+  }
+  expect(JSON.stringify(list.body)).not.toMatch(/synthetic-do-not-copy|refresh_token|client_secret/);
 }, 40_000);
 
 it("removes an unused added account but never the original Antigravity account", async () => {

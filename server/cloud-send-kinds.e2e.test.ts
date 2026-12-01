@@ -1,27 +1,36 @@
-// Everything else the one-time move carries, end to end: this computer's server and a Cloud home
-// (scripts/testing/cloud-send-fixture.ts) with main's own wiring between them and the connected-apps service with a fake
-// Composio behind it. Automations, bot files, memory, the bot and conversation fields, a row over 1 MB, skill extras and
-// a model on the home network; then the check, and a move run again. Disposable homes; no network.
+// The one-time move between disposable homes: automations, files, memory, conversation fields,
+// a row over 1 MB, skill extras, and model credentials that must stay on the source computer.
 import { randomBytes, randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { itemKey } from "../electron/cloud-send-parts.mjs";
 import type { CloudSendOutcome } from "../electron/cloud-send.mjs";
 import { launchCloudSendFixture, type CloudSendFixture } from "../scripts/testing/cloud-send-fixture.ts";
+import { startPiFixture } from "../scripts/testing/pi-fixture.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
 
 const TOKEN = `ops_fake-kinds-${randomBytes(8).toString("hex")}`;
 const HOME_MODEL_KEY = `sk-fake-home-${randomBytes(8).toString("hex")}`;
 let fx: CloudSendFixture;
-let replyFile = "";
+let pi: Awaited<ReturnType<typeof startPiFixture>>;
+const normalReply = "Fixture turn completed.";
+const fixtureReply = { reply: normalReply };
+const primary = { instanceId: "pi-agent", model: "fixture-model" };
+const planning = { instanceId: primary.instanceId, model: "fixture-planning" };
 
 beforeAll(async () => {
-  fx = await launchCloudSendFixture({ onePasswordToken: TOKEN, desktopEngine: `process.env.FAKE_CLAUDE_REPLY_FILE = process.env.HOME + "/long-reply.txt";` });
-  replyFile = join(fx.root, "desktop", "long-reply.txt");
+  fx = await launchCloudSendFixture({ onePasswordToken: TOKEN });
+  pi = await startPiFixture({ dataDir: dataDir("desktop"), harnessOrigin: "http://127.0.0.1", scripted: true,
+    defaultPlan: fixtureReply, generateText: () => "OK", models: [primary.model, planning.model],
+    listBots: async () => (await fx.local("GET", "/api/bots")).body.bots });
+  const configured = await fx.local("POST", "/api/instances/pi-agent", { instanceId: primary.instanceId, displayName: "Fixture Pi",
+    url: pi.url, key: "fixture-only", protocol: "openai-completions", models: [primary.model, planning.model] });
+  expect(configured.status, JSON.stringify(configured.body)).toBe(200);
 }, hostTimeout(90_000));
 afterAll(async () => {
   await fx?.close();
+  await pi?.close();
 });
 
 type Side = CloudSendFixture["local"];
@@ -60,7 +69,7 @@ let first: CloudSendOutcome;
 
 it("a move carries the automations, files, memory, fields and skills, and its check finds all of it there", async () => {
   const { local, onCloud } = fx;
-  nova = (await local("POST", "/api/bots", { name: "Nova", modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } })).body.bot;
+  nova = (await local("POST", "/api/bots", { name: "Nova", modelSelection: primary })).body.bot;
   expect((await local("PATCH", `/api/bots/${nova.id}`, { soul: "You are Nova.", section: "Ops" })).status).toBe(200);
   await turn(local, nova, nova.threadId, "Hello Nova.");
   // Nova reached My Cloud once before, with an older app's Send: from then on each side keeps its own memory.
@@ -87,24 +96,26 @@ it("a move carries the automations, files, memory, fields and skills, and its ch
 
   // The bot fields Send everything left out, and a bot archived here.
   project = (await local("POST", `/api/bots/${nova.id}/projects`, { name: "Launch", emoji: "🚀" })).body.project.id;
-  expect((await local("PATCH", `/api/bots/${nova.id}`, { pinned: true, chiefOfStaff: true, fallback: [{ instanceId: "claude", model: "claude-haiku-5" }] })).status).toBe(200);
+  expect((await local("PATCH", `/api/bots/${nova.id}`, { pinned: true, chiefOfStaff: true })).status).toBe(200);
   old = (await local("POST", "/api/bots", { name: "Old" })).body.bot;
   expect((await local("PATCH", `/api/bots/${old.id}`, { soul: "Retired.", hidden: true })).status).toBe(200);
 
-  // A conversation with its own project, model, approval and snooze; a room conversation with its own time limit.
-  plan = (await local("POST", `/api/bots/${nova.id}/tasks`, { title: "Plan", projectId: project })).body.task;
+  // The main conversation's settings and a room conversation's own time limit.
+  plan = (await local("POST", `/api/bots/${nova.id}/tasks`, { title: "Plan" })).body.task;
+  expect(plan.threadId).toBe(nova.threadId);
   await turn(local, nova, plan.threadId, "Plan the launch.");
   const snooze = Date.now() + 86_400_000;
-  expect((await local("PATCH", `/api/bots/${nova.id}/tasks/${plan.threadId}`, { snoozedUntil: snooze, approvalMode: "edits", modelSelection: { instanceId: "claude", model: "claude-opus-5" } })).status).toBe(200);
+  const planSettings = await local("PATCH", `/api/bots/${nova.id}/tasks/${plan.threadId}`, { projectId: project, snoozedUntil: snooze, approvalMode: "ask", modelSelection: planning });
+  expect(planSettings.status, JSON.stringify(planSettings.body)).toBe(200);
   room = (await local("POST", "/api/groups", { name: "Standup", memberIds: [nova.id], setup: { bulletin: "Daily.", defaultResponder: { kind: "mentions" } } })).body.group;
   expect((await local("POST", `/api/groups/${room.id}/messages`, { text: "Notes for the standup.", threadId: room.threadId })).status).toBeLessThan(300);
   expect((await local("PATCH", `/api/groups/${room.id}/tasks/${room.threadId}`, { turnTimeoutMinutes: 45 })).status).toBe(200);
 
   // A reply over 1 MB.
   longRow = `${"Report line. ".repeat(100_000)}End.`;
-  writeFileSync(replyFile, longRow);
-  await turn(local, nova, nova.threadId, "Write the long report.");
-  rmSync(replyFile);
+  fixtureReply.reply = longRow;
+  try { await turn(local, nova, nova.threadId, "Write the long report."); }
+  finally { fixtureReply.reply = normalReply; }
 
   // Skill extras: one imported, one of the person's Claude Code skills used in place, and a library skill Nova is given.
   const skillMd = (name: string, body: string) => `---\nname: ${name}\ndescription: ${body}\n---\n\n${body}\n`;
@@ -134,7 +145,7 @@ it("a move carries the automations, files, memory, fields and skills, and its ch
   mkdirSync(join(dataDir("cloud"), "workspaces", nova.id), { recursive: true });
   writeFileSync(join(dataDir("cloud"), "workspaces", nova.id, "notes.md"), "Notes My Cloud wrote.\n");
 
-  // Automations: a routine naming this computer's folder with a finished run, a scheduled call, a webhook and an app event.
+  // Automations: a routine naming this computer's folder with a finished run, a scheduled call and a webhook.
   const routine = (await local("POST", "/api/routines", { name: "Morning report", prompt: `Read ${dataDir("desktop")}/workspaces/${nova.id}/notes.md and report.`,
     botId: nova.id, schedule: { type: "daily", time: "09:00", weekdays: [1, 2, 3, 4, 5] }, durationMinutes: 15 })).body;
   routineId = (routine.routine ?? routine).id;
@@ -195,10 +206,10 @@ it("a move carries the automations, files, memory, fields and skills, and its ch
   expect(team.map((entry) => entry.name).sort()).toEqual(["Dana", "PO"]);
 
   // The bot and conversation fields.
-  expect(await botOn(onCloud, nova.id)).toMatchObject({ pinned: true, chiefOfStaff: true, fallback: [{ instanceId: "claude", model: "claude-haiku-5" }], projects: [{ id: project, name: "Launch", emoji: "🚀" }] });
+  expect(await botOn(onCloud, nova.id)).toMatchObject({ pinned: true, chiefOfStaff: true, projects: [{ id: project, name: "Launch", emoji: "🚀" }] });
   expect(await botOn(onCloud, old.id)).toMatchObject({ hidden: true });
   const planThere = ((await botOn(onCloud, nova.id)).tasks as Array<Record<string, any>>).find((task) => task.threadId === plan.threadId)!;
-  expect(planThere).toMatchObject({ projectId: project, snoozedUntil: snooze, approvalMode: "edits", modelSelection: { instanceId: "claude", model: "claude-opus-5" } });
+  expect(planThere).toMatchObject({ projectId: project, snoozedUntil: snooze, approvalMode: "ask", modelSelection: planning });
   const roomThere = ((await onCloud("GET", "/api/cloud-send/chats")).body.conversations as Array<{ threadId: string; settings: Record<string, unknown> }>).find((head) => head.threadId === room.threadId);
   expect(roomThere?.settings).toMatchObject({ turnTimeoutMinutes: 45 });
 

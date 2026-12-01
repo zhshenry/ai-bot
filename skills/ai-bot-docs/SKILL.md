@@ -45,7 +45,7 @@ is unavailable, distinguish documented behavior from unverified local state.
 ## Local data and changes
 
 The default data directory is `~/.aibot/` (`%USERPROFILE%\.aibot` on Windows).
-`AI_BOT_DATA_DIR`, `AI_BOT_DATA_DIR` or `ONOBOT_DATA_DIR` can select another
+`AI_BOT_DATA_DIR` or `ONOBOT_DATA_DIR` can select another
 directory. Use the running installation's resolved directory; do not merge
 old folders or infer that an old folder is active merely because it exists.
 

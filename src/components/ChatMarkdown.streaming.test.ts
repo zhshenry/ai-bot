@@ -93,22 +93,17 @@ describe("a reply's Markdown while it streams", () => {
     expect(parsed, "an open fence is not parsed").toEqual(["Here:\n\n"]);
     const block = host.querySelector(".chat-code-block")!;
     expect(block.textContent).toContain("const a = 1;\nconst b");
-    const actions = block.querySelector(".chat-code-actions")!;
-    expect(actions.classList.contains("invisible")).toBe(true);
-    expect(actions.hasAttribute("inert")).toBe(true);
+    expect(block.querySelector("[data-code-plate]")).toBeNull();
 
     draw("Here:\n\n```ts\nconst a = 1;\nconst b = 2;\n```\n\nDone", true);
-    const closed = host.querySelector(".chat-code-actions")!;
-    expect(closed.classList.contains("invisible")).toBe(false);
-    expect(closed.hasAttribute("inert")).toBe(false);
+    expect(host.querySelector('[data-code-plate] button[aria-label="Copy code"]')).not.toBeNull();
   });
 
   it("keeps a fence's actions hidden while it is open inside a parsed block", () => {
     draw("Text right above\n```py\nprint(1)", true);
-    const actions = host.querySelector(".chat-code-actions")!;
-    expect(actions.hasAttribute("inert")).toBe(true);
+    expect(host.querySelector("[data-code-plate]")).toBeNull();
     draw("Text right above\n```py\nprint(1)\n```", true);
-    expect(host.querySelector(".chat-code-actions")!.hasAttribute("inert")).toBe(false);
+    expect(host.querySelector('[data-code-plate] button[aria-label="Copy code"]')).not.toBeNull();
   });
 
   /** Streams `text` in deltas of `step` characters and returns the characters handed to each parser along the way. */

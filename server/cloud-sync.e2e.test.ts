@@ -8,6 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { createCloudFilesService } from "../electron/cloud-sync.mjs";
+import { startPiFixture } from "../scripts/testing/pi-fixture.ts";
 import { cloudPairingSignature } from "./cloud-home.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
 import { freePortBlock } from "./testing/ports.ts";
@@ -16,9 +17,11 @@ const SERVER_DIR = dirname(fileURLToPath(import.meta.url));
 const HOST = "aibot-t-0123456789ab.fly.dev";
 const PC_ORIGIN = `https://${HOST}`;
 const secret = randomBytes(32).toString("base64url");
+const selection = { instanceId: "pi-agent", model: "fixture-model" };
 let home: string;
 let base: string;
 let child: ChildProcess;
+let piFixture: Awaited<ReturnType<typeof startPiFixture>>;
 let log = "";
 let ownerToken = "";
 
@@ -57,33 +60,26 @@ beforeAll(async () => {
   home = mkdtempSync(join(tmpdir(), "aibot-cloud-sync-e2e-"));
   const dataDir = join(home, ".aibot");
   mkdirSync(dataDir, { recursive: true });
-  const cli = join(home, "fixture-claude.mjs");
-  writeFileSync(cli, `#!/usr/bin/env node
-if (process.argv[2] === "auth") {
-  console.log(JSON.stringify({ loggedIn: true, email: "person@example.test" }));
-  process.exit(0);
-}
-await import(${JSON.stringify(pathToFileURL(join(SERVER_DIR, "testing", "fake-claude-cli.ts")).href)});
-`, { mode: 0o755 });
+  const port = await freePortBlock([0, 1]);
+  base = `http://127.0.0.1:${port}`;
+  piFixture = await startPiFixture({ dataDir, harnessOrigin: base, scripted: true, defaultPlan: { reply: "Fixture report is ready." },
+    generateText: () => "OK", listBots: async () => (await api("GET", "/api/bots")).body.bots });
   writeFileSync(join(dataDir, "config.json"), JSON.stringify({
-    instances: {
-      ...Object.fromEntries(["codex", "cursor", "githubCopilot", "openaiCompat", "qwen", "hermes", "pi"].map((id) => [id, { driver: "not-a-real-driver" }])),
-      claude: { driver: "claudeAgent", displayName: "Claude", config: { cli } },
-    },
+    features: { smartSetupChoices: false }, defaultModelSelection: selection,
+    instances: { "pi-agent": { driver: "pi-agent", config: { url: piFixture.url, key: "fixture-only", protocol: "openai-completions", models: [selection.model] } } },
   }));
   mkdirSync(join(home, "web"));
   writeFileSync(join(home, "web", "index.html"), "<!doctype html><title>AI Bot</title>");
-  const port = await freePortBlock([0, 1]);
-  base = `http://127.0.0.1:${port}`;
-  const offlinePrelude = `data:text/javascript,${encodeURIComponent('globalThis.fetch = async () => new Response("offline fixture", { status: 503 });')}`;
+  const offlinePrelude = `data:text/javascript,${encodeURIComponent(`const real = globalThis.fetch; globalThis.fetch = async (url, init) => String(url).startsWith(${JSON.stringify(piFixture.url + "/")}) ? real(url, init) : new Response("offline fixture", { status: 503 });`)}`;
   const roomyDisk = pathToFileURL(join(SERVER_DIR, "testing", "roomy-disk.mjs")).href;
   child = spawn(process.execPath, ["--import", roomyDisk, "--import", offlinePrelude, join(SERVER_DIR, "index.ts")], {
     cwd: join(SERVER_DIR, ".."),
     env: {
-      PATH: process.env.PATH,
+      PATH: dirname(process.execPath),
       ...(process.env.PATHEXT ? { PATHEXT: process.env.PATHEXT } : {}),
       ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
       HOME: home, USERPROFILE: home, AI_BOT_DATA_DIR: dataDir, AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1), AI_BOT_STATIC_DIR: join(home, "web"),
+      APPDATA: join(home, "appdata"), LOCALAPPDATA: join(home, "localappdata"),
       AI_BOT_CLOUD_ROLE: "home", AI_BOT_CLOUD_MACHINE_ID: "3f9c2a4e-8b1d-4c6e-9a7f-2d5e8c1b0a93", AI_BOT_CLOUD_ADMIN_URL: "https://cloud.example.test",
       AI_BOT_CLOUD_BOOTSTRAP_SECRET: secret, AI_BOT_PUBLIC_URL: `https://${HOST}`, AI_BOT_SYNC_ROOT: join(home, "Synced"),
     },
@@ -103,6 +99,7 @@ await import(${JSON.stringify(pathToFileURL(join(SERVER_DIR, "testing", "fake-cl
 
 afterAll(async () => {
   if (child) await waitForExit(child, { signal: "SIGTERM" });
+  await piFixture?.close();
   if (home) await removeTempDir(home);
 });
 
@@ -125,7 +122,7 @@ it("shares a PC folder as a read-only copy: changes go to My Cloud, a bot's edit
   const project = join(pcHome, "Clients");
   mkdirSync(project, { recursive: true });
   writeFileSync(join(project, "brief.md"), "the brief");
-  const created = await api("POST", "/api/bots", { body: { name: "Files fixture", modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } } });
+  const created = await api("POST", "/api/bots", { body: { name: "Files fixture", modelSelection: selection } });
   expect(created.status, JSON.stringify(created.body)).toBe(201);
   const service = desktop(pcHome);
   try {
@@ -166,7 +163,7 @@ it("shares a PC folder as a read-only copy: changes go to My Cloud, a bot's edit
 
 it("a bot's turn wakes the desktop, and its new work comes down to Documents/MausBot/<bot>/<conversation>", async () => {
   const pcHome = realpathSync(mkdtempSync(join(tmpdir(), "aibot-files-pc-")));
-  const created = await api("POST", "/api/bots", { body: { name: "Report Owl", modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } } });
+  const created = await api("POST", "/api/bots", { body: { name: "Report Owl", modelSelection: selection } });
   const bot = created.body.bot as { id: string; threadId: string };
   const service = desktop(pcHome);
   try {

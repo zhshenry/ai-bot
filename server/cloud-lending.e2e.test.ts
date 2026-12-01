@@ -2,13 +2,14 @@
 // can connect, so what a guest left behind is written into the records while the server is stopped.
 import { randomBytes, randomUUID } from "node:crypto";
 import { spawn, type ChildProcess } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { createComputerSharing } from "../electron/computer-sharing.mjs";
+import { startPiFixture } from "../scripts/testing/pi-fixture.ts";
 import { cloudPairingSignature } from "./cloud-home.ts";
 import { WATCHER_OPTIONS_CARD_BOT_ID } from "../shared/options-card.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
@@ -18,9 +19,11 @@ import { freePortBlock } from "./testing/ports.ts";
 const SERVER_DIR = dirname(fileURLToPath(import.meta.url));
 const HOST = "aibot-t-0123456789ab.fly.dev";
 const secret = randomBytes(32).toString("base64url");
+const selection = { instanceId: "pi-agent", model: "fixture-model" };
 let home = "";
 let base = "";
 let child: ChildProcess;
+let piFixture: Awaited<ReturnType<typeof startPiFixture>>;
 let log = "";
 let owner = "";
 let connector: ReturnType<typeof createComputerSharing> | undefined;
@@ -53,35 +56,29 @@ async function adminPairing(): Promise<string> {
   return paired.body.token;
 }
 
-type Turn = { argv: string[]; cwd: string; systemPrompt?: string; mcpConfig: { mcpServers: { agents: { command: string; args: string[]; env: Record<string, string> } } } };
-/** The latest turn `agentsFor` found, and the dump it was in. */
+type Turn = { botId: string; threadId: string; systemPrompt: string; integrations: { agents?: { command: string; args: string[]; env: Record<string, string> } } };
 let turn: Turn;
-let turnDump = "";
-/** Ends the held turn that dumped itself there, as a model's last reply would. */
-const finish = (dump: string) => writeFileSync(join(turnDumps(), dump.replace(/\.json$/u, ".finish")), "");
-const turnDumps = () => join(home, "turns");
-const readTurns = () => new Map(readdirSync(turnDumps()).filter((name) => name.endsWith(".json")).flatMap((name) => {
-  try { return [[name, readFileSync(join(turnDumps(), name), "utf8")] as const]; } catch { return []; }
-}));
+const dataDir = () => join(home, ".aibot");
+const gate = () => join(dataDir(), "release-pi-turn");
+const prompts = () => join(dataDir(), "pi-prompts.jsonl");
+const readTurns = (): Turn[] => !existsSync(prompts()) ? [] : readFileSync(prompts(), "utf8").split("\n").flatMap(line => {
+  try { return [JSON.parse(line) as Turn]; } catch { return []; }
+});
 
 /** Each engine process dumps its own turn, so the turns a restart resumes never take the place of this one. `threadId`
  * may be found only once `start` is done (a routine's run, whose conversation the scheduler makes): the wait for the
  * turn then starts from there. */
 async function agentsFor(start: () => Promise<void>, botId: string, threadId?: string | (() => Promise<string>)) {
-  const before = readTurns();
+  rmSync(gate(), { force: true });
+  const before = readTurns().length;
   await start();
   if (typeof threadId === "function") threadId = await threadId();
   await expect.poll(() => {
-    for (const [name, text] of readTurns()) {
-      if (before.get(name) === text) continue;
-      let found: Turn;
-      try { found = JSON.parse(text) as Turn; } catch { continue; }
-      const env = found.mcpConfig?.mcpServers?.agents?.env;
-      if (env?.AI_BOT_BOT_ID === botId && (!threadId || env.AI_BOT_THREAD_ID === threadId)) { turn = found; turnDump = name; return true; }
-    }
-    return false;
+    const found = readTurns().slice(before).find(row => row.botId === botId && (!threadId || row.threadId === threadId) && row.integrations.agents);
+    if (found) turn = found;
+    return Boolean(found);
   }, { timeout: 15_000 }).toBe(true);
-  return turn.mcpConfig.mcpServers.agents;
+  return turn.integrations.agents!;
 }
 
 async function proxyFor(start: () => Promise<void>, botId: string, threadId?: Parameters<typeof agentsFor>[2]) {
@@ -111,49 +108,35 @@ function lend(env: { id: string; name: string; origin: string }, desktop: Pick<P
 
 beforeAll(async () => {
   home = mkdtempSync(join(tmpdir(), "aibot-cloud-lending-"));
-  const dataDir = join(home, ".aibot");
-  mkdirSync(dataDir, { recursive: true });
-  mkdirSync(turnDumps());
-  const cli = join(home, "fixture-claude.mjs");
-  writeFileSync(cli, `#!/usr/bin/env node
-if (process.argv[2] === "auth") { console.log(JSON.stringify({ loggedIn: true, email: "person@example.test" })); process.exit(0); }
-process.env.FAKE_CLAUDE_VERSION = "2.1.284";
-// One-shot runs (a new chat's title) dump elsewhere, so they never take the place of the turn a test is waiting for.
-// A held turn ends well once its own finish file exists (finish()).
-if (process.argv[2] !== "--version") { process.env.FAKE_CLAUDE_DUMP = ${JSON.stringify(join(home, "turns"))} + "/" + process.pid + ".json"; process.env.FAKE_CLAUDE_TEXT_DUMP = ${JSON.stringify(join(home, "one-shot.json"))}; process.env.FAKE_CLAUDE_MODE = "hang"; process.env.FAKE_CLAUDE_FINISH_GATE = ${JSON.stringify(join(home, "turns"))} + "/" + process.pid + ".finish"; }
-await import(${JSON.stringify(pathToFileURL(join(SERVER_DIR, "testing", "fake-claude-cli.ts")).href)});
-`, { mode: 0o755 });
-  // No `features` block: the maintainer flag is off, as on every Cloud home.
-  writeFileSync(join(dataDir, "config.json"), JSON.stringify({ instances: {
-    ...Object.fromEntries(["codex", "cursor", "githubCopilot", "openaiCompat", "qwen", "hermes", "pi"].map((id) => [id, { driver: "not-a-real-driver" }])),
-    claude: { driver: "claudeAgent", displayName: "Claude", config: { cli } },
-    // A model that uses the Mac, asks a question, and uses it again once the
-    // card is answered (fake-acp-cli.ts "lend-question").
-    grok: { driver: "grokAgent", environment: { FAKE_ACP_MODE: "lend-question" }, config: { cli: join(SERVER_DIR, "testing", "fake-acp-cli.ts"), fullAuto: false } },
-  } }));
-  chmodSync(join(SERVER_DIR, "testing", "fake-acp-cli.ts"), 0o755);
+  mkdirSync(dataDir(), { recursive: true });
+  port = await freePortBlock([0, 1]);
+  base = `http://127.0.0.1:${port}`;
+  piFixture = await startPiFixture({ dataDir: dataDir(), harnessOrigin: base, scripted: true, generateText: () => "OK",
+    defaultPlan: { gateFile: gate(), reply: "fixture turn completed" },
+    listBots: async () => (await api("GET", "/api/bots", { token: owner })).body.bots });
+  writeFileSync(join(dataDir(), "config.json"), JSON.stringify({ features: { smartSetupChoices: false }, defaultModelSelection: selection,
+    instances: { "pi-agent": { driver: "pi-agent", config: { url: piFixture.url, key: "fixture-only", protocol: "openai-completions", models: [selection.model] } } } }));
   // A Cloud home starts a new engine only while the machine has room for it, holding each new turn's share for 90 s, and
   // most turns here keep running: by the asking bot's turn they hold about 11 GB. Read from the test machine, room is
   // whatever the test files running beside this one leave, so that turn could wait for memory past every wait below.
-  writeFileSync(join(dataDir, "host-memory.json"), JSON.stringify({ totalBytes: 64 * 1024 ** 3, availableBytes: 60 * 1024 ** 3, swapFreeBytes: 0, oomKills: 0, fullStall10: 0 }));
-  port = await freePortBlock([0, 1]);
-  base = `http://127.0.0.1:${port}`;
+  writeFileSync(join(dataDir(), "host-memory.json"), JSON.stringify({ totalBytes: 64 * 1024 ** 3, availableBytes: 60 * 1024 ** 3, swapFreeBytes: 0, oomKills: 0, fullStall10: 0 }));
   await boot();
   owner = await adminPairing();
 }, hostTimeout(30_000));
 
 let port = 0;
 async function boot() {
-  const dataDir = join(home, ".aibot");
   const offlinePrelude = `data:text/javascript,${encodeURIComponent('const real = globalThis.fetch; globalThis.fetch = async (url, init) => String(url).startsWith("http://127.0.0.1:") ? real(url, init) : new Response("offline fixture", { status: 503 });')}`;
   // The memory gate's seam (testing/memory-gate-hooks.mjs): this machine's memory is host-memory.json's, on every OS.
   const memoryGate = pathToFileURL(join(SERVER_DIR, "testing", "memory-gate-hooks.mjs")).href;
-  child = spawn(process.execPath, ["--import", offlinePrelude, "--import", memoryGate, join(SERVER_DIR, "index.ts")], {
+  const trace = pathToFileURL(join(SERVER_DIR, "testing", "pi-turn-trace.mjs")).href;
+  child = spawn(process.execPath, ["--import", offlinePrelude, "--import", memoryGate, "--import", trace, join(SERVER_DIR, "index.ts")], {
     cwd: join(SERVER_DIR, ".."),
     env: {
-      PATH: process.env.PATH, ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
+      PATH: dirname(process.execPath), ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
       // The seam takes only a fixture whose home is its data folder.
-      HOME: dataDir, USERPROFILE: dataDir, AI_BOT_DATA_DIR: dataDir, AI_BOT_TEST_MEMORY_GATE: "1", AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1),
+      HOME: dataDir(), USERPROFILE: dataDir(), AI_BOT_DATA_DIR: dataDir(), AI_BOT_TEST_MEMORY_GATE: "1", AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1),
+      APPDATA: join(home, "appdata"), LOCALAPPDATA: join(home, "localappdata"), AI_BOT_TEST_PI_TRACE: join(dataDir(), "pi-turn.json"), AI_BOT_TEST_PI_PROMPTS: prompts(),
       AI_BOT_CLOUD_ROLE: "home", AI_BOT_CLOUD_MACHINE_ID: "3f9c2a4e-8b1d-4c6e-9a7f-2d5e8c1b0a93", AI_BOT_CLOUD_ADMIN_URL: "https://cloud.example.test",
       AI_BOT_CLOUD_BOOTSTRAP_SECRET: secret, AI_BOT_PUBLIC_URL: `https://${HOST}`,
     },
@@ -174,6 +157,7 @@ afterAll(async () => {
   connector?.close();
   for (const proxy of proxies) proxy.kill();
   if (child) await waitForExit(child, { signal: "SIGTERM" });
+  await piFixture?.close();
   if (home) await removeTempDir(home);
 });
 
@@ -186,7 +170,7 @@ it("offers lending on a Cloud home with the maintainer flag still off", async ()
 it("on a Cloud home the owner's answer to an options card is recorded as the owner's", async () => {
   // Only the Watcher bot creates options cards (server/options-card.ts), so
   // give a bot the Watcher's id: create it, then restart on its data.
-  const made = (await api("POST", "/api/bots", { token: owner, body: { name: "Watcher", modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } } })).body.bot;
+  const made = (await api("POST", "/api/bots", { token: owner, body: { name: "Watcher", modelSelection: selection } })).body.bot;
   for (const proxy of proxies.splice(0)) proxy.kill();
   await waitForExit(child, { signal: "SIGTERM" });
   const botsFile = join(home, ".aibot", "bots.json");
@@ -220,7 +204,7 @@ it("My Cloud remembers a lent computer across its restart, says it is offline by
   // A new bot each time: the fixture engine holds every turn open, so a second message to one bot would only queue.
   let asked = 0;
   const ask = async () => {
-    const bot = (await api("POST", "/api/bots", { token: owner, body: { name: `Lent checker ${++asked}`, modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } } })).body.bot;
+    const bot = (await api("POST", "/api/bots", { token: owner, body: { name: `Lent checker ${++asked}`, modelSelection: selection } })).body.bot;
     return proxyFor(async () => {
       expect((await api("POST", `/api/bots/${bot.id}/messages`, { token: owner, body: { text: "Read plan.md from my computer." } })).status).toBe(202);
     }, bot.id);
@@ -315,7 +299,7 @@ it("paused, the PC still hears a bot that needs it: one card in the chat, the ap
   lending.pause();
   await expect.poll(async () => (await lentNow()).computers.length, { timeout: 5000 }).toBe(0);
 
-  const bot = (await api("POST", "/api/bots", { token: owner, body: { name: "Asker", modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } } })).body.bot;
+  const bot = (await api("POST", "/api/bots", { token: owner, body: { name: "Asker", modelSelection: selection } })).body.bot;
   const call = await proxyFor(async () => {
     expect((await api("POST", `/api/bots/${bot.id}/messages`, { token: owner, body: { text: "Open the invoice in Excel on my computer." } })).status).toBe(202);
   }, bot.id);
@@ -351,7 +335,7 @@ it("a routine the bot changes in the owner's own chat keeps the lent computer on
   const lent = (listing: any) => JSON.parse(listing.content[0].text);
   const applied = (result: unknown) => { const text = JSON.stringify(result); expect(text).not.toContain("isError\":true"); return text; };
   const made = (result: unknown) => /trigger id ([\w-]+)/u.exec(applied(result))?.[1] ?? "";
-  const bot = (await api("POST", "/api/bots", { token: owner, body: { name: "Morning reader", modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } } })).body.bot;
+  const bot = (await api("POST", "/api/bots", { token: owner, body: { name: "Morning reader", modelSelection: selection } })).body.bot;
   const chat = async () => (await api("GET", `/api/threads/${bot.threadId}/messages`, { token: owner })).body.messages as any[];
   const ownerAsks = (text: string) => proxyFor(async () => {
     expect((await api("POST", `/api/bots/${bot.id}/messages`, { token: owner, body: { text, threadId: bot.threadId } })).status).toBe(202);
@@ -374,9 +358,9 @@ it("a routine the bot changes in the owner's own chat keeps the lent computer on
       seen.add(started!.id);
       return started!.threadId!;
     });
-    const dump = turnDump, runId = started!.id;
+    const runId = started!.id;
     return { call, runId, trigger: started!.triggerSource, ended: async () => {
-      finish(dump);
+      writeFileSync(gate(), "release");
       let row: Awaited<ReturnType<typeof runs>>[number] | undefined;
       await expect.poll(async () => (row = (await runs()).find((run) => run.id === runId))?.status, { timeout: hostTimeout(20_000) }).toMatch(/^(completed|failed)$/u);
       return row!;

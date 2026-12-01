@@ -191,7 +191,7 @@ export function CodePlate({ copied, onCopy, copyLabel, items }: {
           : copied === "copied" ? <Check size={16} className="text-success" aria-hidden="true" />
             : <Copy size={16} aria-hidden="true" />}
       </button>
-      {copied !== "idle" && <span role="status" className="sr-only">{copied === "failed" ? t("common.copyFailed") : t("code.copiedTitle")}</span>}
+      <span role="status" className="sr-only">{copied === "failed" ? t("common.copyFailed") : copied === "copied" ? t("code.copiedTitle") : ""}</span>
       <SidebarPopoverMenu items={items} ariaLabel={t("chat.more")} placement="above" align="end" triggerTitle={t("chat.more")}
         triggerClassName="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
         renderTrigger={() => <span className={PLATE_BUTTON}><MoreHorizontal size={16} aria-hidden="true" /></span>} />

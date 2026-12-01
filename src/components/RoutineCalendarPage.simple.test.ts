@@ -10,7 +10,6 @@ const fixture = vi.hoisted(() => {
   vi.stubGlobal("window", {});
   vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {} });
   return {
-    advanced: false,
     values: [] as unknown[],
     index: 0,
     state: undefined as AppState | undefined,
@@ -111,7 +110,6 @@ const routineItem = (definition: Routine, run: RoutineRun | null = null) =>
   ({ kind: "routine" as const, id: `next-${definition.id}`, at: definition.nextRunAt ?? 0, durationMinutes: 30, routine: definition, run });
 
 beforeEach(() => {
-  fixture.advanced = false;
   fixture.values = [];
   fixture.index = 0;
   fixture.dispatch.mockClear();
@@ -280,7 +278,7 @@ describe("routine editor", () => {
   }));
   const hidden = ['<select aria-label="Repeat"', "Routine safety limit", "Runs the whole job on the bot&#x27;s cloud desktop", "Add attachment", "Post results to", "Routine type"];
 
-  it("keeps Simple mode to the basics with everything else behind More options", () => {
+  it("keeps the basics visible with everything else behind More options", () => {
     const html = editor();
     for (const text of ["New routine", 'placeholder="What should happen?"', "Who does it", "When", "Once", "Every day", "Weekdays", "Every week", "More options"]) {
       expect(html, text).toContain(text);
@@ -302,10 +300,10 @@ describe("routine editor", () => {
     expect(html).not.toMatch(/aria-pressed="true"/);
   });
 
-  it("shows a saved startup choice when the simple editor opens", () => {
+  it("shows a saved startup choice when the editor opens", () => {
     const html = editor({ ...routine, runOnStartup: true });
     expect(html).toContain('aria-expanded="true"');
-    expect(html).toMatch(/<input type="checkbox" aria-label="Also run when MausBot starts"[^>]*checked[^>]*>/);
+    expect(html).toMatch(/<input type="checkbox" aria-label="Also run when AI Bot starts"[^>]*checked[^>]*>/);
   });
 
   it("offers Remember the last run for a repeating routine, off unless the routine has it", () => {
@@ -378,21 +376,20 @@ describe("routine editor", () => {
   });
 
   it("shows a routine with no thread of its own reporting into the bot's main thread", () => {
-    fixture.advanced = true;
     const { resultsThreadId: _chosen, ...unchosen } = routine;
     const destination = (html: string) => html.slice(html.indexOf("Post results to")).match(/^[\s\S]*?<\/select>/)![0];
-    expect(destination(editor(unchosen))).toContain('<option value="new" selected="">The bot&#x27;s main thread</option>');
-    expect(destination(editor(routine))).toContain('<option value="brief-thread" selected="">Morning briefs</option>');
+    expect(destination(editor({ ...unchosen, runOnStartup: true }))).toContain('<option value="new" selected="">The bot&#x27;s main thread</option>');
+    expect(destination(editor({ ...routine, runOnStartup: true }))).toContain('<option value="brief-thread" selected="">Morning briefs</option>');
   });
 
-  it("leaves the Advanced editor as it was", () => {
-    fixture.advanced = true;
-    const html = editor();
-    for (const text of ['placeholder="Add title"', '<select aria-label="Repeat"', "Assign a bot", "Runs the whole job on the bot&#x27;s cloud desktop", "Post results to", "Routine type", "New event"]) {
+  it("reveals scheduling, destination and attachments without leaving the editor", () => {
+    const props = { seed: { kind: "routine" as const, at: Date.now() + 3_600_000, durationMinutes: 30, botIds: [bot.id] }, bots: [bot], onClose: vi.fn(), onSavedCall: vi.fn() };
+    click(buttons(capture(() => EventEditor(props))).get("More options"));
+    fixture.index = 0;
+    const html = renderToStaticMarkup(createElement(EventEditor, props));
+    for (const text of ['aria-expanded="true"', 'placeholder="What should happen?"', '<select aria-label="Repeat"', "Post results to", "Add attachment", "Routine safety limit"]) {
       expect(html, text).toContain(text);
     }
-    expect(html).not.toContain("More options");
-    expect(html).not.toContain("What should happen?");
   });
 });
 

@@ -177,7 +177,7 @@
     "broken": []
   },
   "outstanding": [
-    "Repair the latest complete Windows Vitest failures (133 in 84 files on 7b602fbd3b); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
+    "Repair the latest complete Windows Vitest failures (71 in 46 files on e3a57f0a8e); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
     "User-relayed GrokBot live readback confirms one enabled coordinator/routine and head 17d21dc; stale routine prompt and validated final-candidate delivery remain pending",
     "Company network and authenticated WeLink CLI",
     "New release version and scope approval; real cross-version update"
@@ -259,16 +259,16 @@
     ]
   },
   "normalWindows": {
-    "run": 46719296864,
-    "sha": "7b602fbd3ba2f59566b20f3eed822062d1c27e09",
+    "run": 46735189218,
+    "sha": "e3a57f0a8e11b1e453e6752f8526b11057ca11bf",
     "status": "failed",
     "totalFiles": 2843,
-    "failedFiles": 84,
-    "passed": 38760,
-    "failed": 133,
+    "failedFiles": 46,
+    "passed": 38823,
+    "failed": 71,
     "skipped": 1026,
     "installedGate": "skipped because Windows Vitest failed",
-    "report": "windows-vitest-7b602fbd3b.json"
+    "report": "windows-vitest-e3a57f0a8e.json"
   },
   "targetedAfterNormalRun": {
     "scope": "Latest full result per file; not a single full-repository run",
@@ -745,6 +745,18 @@
       "skipped": 1026,
       "installedGate": "skipped because Windows Vitest failed",
       "report": "windows-vitest-3ca173a24b.json"
+    },
+    {
+      "run": 46719296864,
+      "sha": "7b602fbd3ba2f59566b20f3eed822062d1c27e09",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 84,
+      "passed": 38760,
+      "failed": 133,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-7b602fbd3b.json"
     }
   ],
   "modelPickerRepair": {
@@ -1432,5 +1444,59 @@
         "sha256": "0077e0856e7f56913e95b068950c225cdc8e4be7809c957b6c8feeef70734701"
       }
     ]
+  },
+  "piAccountCloudAndUiBatch": {
+    "partialRun": 46732147866,
+    "partialSha": "bf52c566be638745acf6b1cba6cce334bbabc407",
+    "partialTests": {
+      "passed": 24351,
+      "failed": 51,
+      "skipped": 527
+    },
+    "completedCiRun": 46735189218,
+    "completedCiSha": "e3a57f0a8e11b1e453e6752f8526b11057ca11bf",
+    "credentialLifecycleTests": 3,
+    "focused": [
+      {
+        "report": "cloud-accounts-docs.json",
+        "passed": 59,
+        "skipped": 0,
+        "files": [
+          "scripts/testing/secret-card-descriptions.test.ts",
+          "server/claude-account-api.test.ts",
+          "server/cloud-lending.e2e.test.ts",
+          "server/cloud-sync.e2e.test.ts",
+          "server/skill-ai-bot-docs.test.ts"
+        ]
+      },
+      {
+        "report": "account-ui-final.json",
+        "passed": 237,
+        "skipped": 6,
+        "files": [
+          "server/antigravity-account-api.test.ts",
+          "server/claude-endpoints.test.ts",
+          "server/codex-endpoints.test.ts",
+          "server/credential-store.test.ts",
+          "src/components/ChatMarkdown.block-actions.test.ts",
+          "src/components/ChatMarkdown.streaming.test.ts",
+          "src/components/ChatMarkdown.test.ts",
+          "src/components/RoutineCalendarPage.simple.test.ts",
+          "src/components/RoutineScheduleNote.test.ts",
+          "server/routes/instances-antigravity-native.test.ts"
+        ]
+      },
+      {
+        "report": "cloud-move-pi.json",
+        "passed": 2,
+        "skipped": 0,
+        "files": [
+          "server/cloud-send-kinds.e2e.test.ts"
+        ]
+      }
+    ],
+    "fullWindowsRerun": false,
+    "installedGate": "not run",
+    "weLink": "deferred per user"
   }
 }
