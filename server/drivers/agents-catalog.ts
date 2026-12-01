@@ -1,5 +1,5 @@
 // The agents tool catalog and which tools a turn sees: definitions only, no environment, no calls.
-import { CREDENTIAL_TARGETS } from "../../shared/credential-request.ts";
+import { CREDENTIAL_TARGETS, isConfigCredentialTarget, type CredentialTargetId } from "../../shared/credential-request.ts";
 import { EMAIL_CREDENTIAL } from "../../shared/email.ts";
 import { OPTIONS_CARD_LIMITS, WATCHER_OPTIONS_CARD_BOT_ID } from "../../shared/options-card.ts";
 import { FILE_MAX_BYTES, limitMegabytes } from "../../shared/upload-limits.ts";
@@ -449,13 +449,13 @@ const TOOL_DEFINITIONS = [
   {
     name: "request_credential",
     description:
-      "Ask the person for a secret on a secure card in the app or a QR-paired phone, never in chat. credential_id: a key AI Bot keeps (onePasswordToken: a 1Password service account token; email: a mailbox on any mail host, one card for its address and password, or for its outgoing server when it is connected but can't send). Other secrets: label, reason, delivery (a saved one returns at once). You never see the value; end the turn, and you resume when they save or decline.",
+      "Ask the person for a secret on a secure card in the app, never in chat. Use credential_id for a supported AI or application key, or email for a mailbox on any mail host (one card for its address and password, or for its outgoing server when it is connected but can't send). Other secrets: label, reason, delivery (a saved one returns at once). You never see the value; end the turn, and you resume when they save or decline.",
     inputSchema: {
       type: "object",
       properties: {
         credential_id: {
           type: "string",
-          enum: [...Object.keys(CREDENTIAL_TARGETS), EMAIL_CREDENTIAL],
+          enum: [...(Object.keys(CREDENTIAL_TARGETS) as CredentialTargetId[]).filter(isConfigCredentialTarget), EMAIL_CREDENTIAL],
         },
         address: { type: "string", description: "credential_id email only: the mailbox's address, when you know it." },
         label: { type: "string", description: "Other secret's card title, e.g. Stripe secret key." },
@@ -489,7 +489,7 @@ const TOOL_DEFINITIONS = [
   {
     name: "fill_login",
     description:
-      "Sign in with a login the person saved in AI Bot or in their connected 1Password. Call it on the login page open in your browser: AI Bot types the username, password and any one-time code itself (also one emailed to a connected mailbox), submits each step, and says where the page went; you never see them. A login fills on its own site, such as any page of example.com. With no saved login for the site, sign in another way the person allowed, or call request_sign_in.",
+      "Sign in with a login the person saved in AI Bot. Call it on the login page open in your browser: AI Bot types the username, password and any one-time code itself (also one emailed to a connected mailbox), submits each step, and says where the page went; you never see them. A login fills on its own site, such as any page of example.com. With no saved login for the site, sign in another way the person allowed, or call request_sign_in.",
     inputSchema: {
       type: "object",
       additionalProperties: false,

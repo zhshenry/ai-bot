@@ -184,9 +184,9 @@ describe("resolve, update, remove", () => {
 
   it("lets the person edit and delete, and keeps the file private", () => {
     const { entry } = memory.propose("", { kind: "term", name: "AI Bot", detail: "AI Bot" }, source);
-    const edited = memory.update("", entry.id, { detail: "AI Bot, the app", aliases: ["AI Bot"] });
+    const edited = memory.update("", entry.id, { detail: "AI Bot, the app", aliases: ["AI Bot", "Helper"] });
     expect(edited?.detail).toBe("AI Bot, the app");
-    expect(edited?.aliases).toEqual(["AI Bot"]);
+    expect(edited?.aliases).toEqual(["Helper"]);
     expect(memory.remove("", entry.id)).toBe(true);
     expect(memory.remove("", entry.id)).toBe(false);
     if (process.platform !== "win32") expect(statSync(join(dir, "team-memory.json")).mode & 0o777).toBe(0o600);
@@ -261,7 +261,7 @@ it("rejects stale edits, deletion and pending replacements while retaining the o
   expect(() => memory.remove("", old.id, old.revision)).toThrow(TeamMemoryConflict);
   expect(() => memory.resolve("", next.entry.id, "accept")).toThrow(TeamMemoryConflict);
   expect(memory.list("")[0].history?.[0].detail).toBe("Blue");
-  expect(new TeamMemoryConflict()).toMatchObject({ message: "This department memory changed. Reload it before saving or approving.", errorKey: "serverError.department.memoryChanged" });
+  expect(new TeamMemoryConflict()).toMatchObject({ message: "This group memory changed. Reload it before saving or approving.", errorKey: "serverError.department.memoryChanged" });
   expect(new TeamMemoryConflict("Another wording")).not.toHaveProperty("errorKey");
 });
 

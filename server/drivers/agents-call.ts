@@ -1,7 +1,7 @@
 // Runs one agents tool: check arguments, call the harness, render the model's text. Stateless;
 // per-turn limits are the harness's, since one proxy can serve many turns of a warm engine.
 import { agentsCallMember, resolveAgentsCall } from "../../shared/agents-tool-names.ts";
-import { CREDENTIAL_TARGETS, isCredentialTargetId } from "../../shared/credential-request.ts";
+import { CREDENTIAL_TARGETS, isConfigCredentialTarget, isCredentialTargetId } from "../../shared/credential-request.ts";
 import { rankSkills } from "../../shared/skill-fit.ts";
 import { isSkillSwitchAction, skillSwitchVerb } from "../../shared/skill-request.ts";
 import { EMAIL_CREDENTIAL } from "../../shared/email.ts";
@@ -605,7 +605,7 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
     const credentialId = args.credential_id;
     if (credentialId === undefined || credentialId === "") return requestCustomSecret(args, context);
     if (credentialId === EMAIL_CREDENTIAL) return requestEmailCard(args, context);
-    if (!isCredentialTargetId(credentialId)) {
+    if (!isCredentialTargetId(credentialId) || !isConfigCredentialTarget(credentialId)) {
       return { text: "request_credential needs a supported credential_id.", isError: true };
     }
     const reason = typeof args.reason === "string" ? args.reason.trim().slice(0, 240) : "";
@@ -621,11 +621,8 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
     if (r.alreadyConfigured) {
       return { text: `${r.label ?? CREDENTIAL_TARGETS[credentialId].label} is already configured. Continue the task.` };
     }
-    if (credentialId === "onePasswordToken") {
-      return { text: `A secure ${r.label ?? CREDENTIAL_TARGETS[credentialId].label} request is ready: the person pastes it into its card in AI Bot, on their computer or in My Cloud, and AI Bot checks it with 1Password before keeping it. End this turn; AI Bot will resume the task after they save or decline. Never ask them to paste the token into chat, and never pass it to a command line.` };
-    }
     return {
-      text: `A secure ${r.label ?? CREDENTIAL_TARGETS[credentialId].label} request is now in this conversation, and the person was notified. The desktop app and a freshly QR-paired mobile app show its secure entry card; older mobile pairings explain how to pair again or finish on the computer. End this turn; AI Bot will resume the task after the user saves or declines. Never ask them to paste the key into chat.`,
+      text: `A secure ${r.label ?? CREDENTIAL_TARGETS[credentialId].label} request is now in this conversation, and the person was notified. Its secure entry card is in the desktop app. End this turn; AI Bot will resume the task after the user saves or declines. Never ask them to paste the key into chat.`,
     };
   }
   if (name === "request_sign_in") {

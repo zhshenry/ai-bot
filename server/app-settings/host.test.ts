@@ -118,13 +118,20 @@ describe("reads", () => {
     expect(JSON.parse(String(got.body.text))).toMatchObject({ id: "rooms.turnTimeoutMinutes", value: "30", allowed: "1 to 1440 minutes", change: "set applies at once, with Undo on the card" });
   });
 
-  it("names the per-bot connected apps switch as the bot panel does, so find reaches it by those words", async () => {
+  it("routes connected apps to the Apps panel without presenting tool groups as an app-access switch", async () => {
     const { host, turn } = fixture();
-    const found = JSON.parse(String((await host.handle({ action: "find", query: "connected apps" }, turn)).body.text)) as Array<{ id: string }>;
-    expect(found.map((hit) => hit.id)).toContain("bots.settings");
+    const found = JSON.parse(String((await host.handle({ action: "find", query: "connected apps" }, turn)).body.text));
+    expect(found[0]).toMatchObject({ id: "apps.connections", tier: "owner-only", where: "the Apps panel (Connect apps, at the bottom of the sidebar)" });
     const got = JSON.parse(String((await host.handle({ action: "get", id: "bots.settings" }, turn)).body.text)) as { help: string };
-    expect(got.help).toContain("connected apps");
     expect(got.help).not.toContain("Composio apps");
+  });
+
+  it("does not advertise or change retired cache warming", async () => {
+    const { host, turn, set, botPatches } = fixture();
+    const got = JSON.parse(String((await host.handle({ action: "get", id: "bots.settings" }, turn)).body.text)) as { help: string };
+    expect(got.help).not.toContain("keeping its cache warm");
+    expect((await set("bots.settings", { botId: "kiwi", cacheKeepWarm: true })).status).toBe(400);
+    expect(botPatches).toEqual([]);
   });
 
   it("names current places without removed pairing or billing paths", async () => {
@@ -361,6 +368,16 @@ describe("AI engines", () => {
 });
 
 describe("secret tier", () => {
+  it("does not expose or request a retired password-manager credential", async () => {
+    const { host, turn, set, credentialCards, saved } = fixture();
+    const found = await host.handle({ action: "find", query: "1Password" }, turn);
+    expect(String(found.body.text)).toMatch(/^No setting you can change matches "1Password"\./);
+    const refused = await set("keys.onePasswordToken");
+    expect(refused.status).toBe(404);
+    expect(credentialCards).toEqual([]);
+    expect(saved).toEqual([]);
+  });
+
   it("never takes a value, posts the secret card instead, and shows keys only as set or not set", async () => {
     const { host, set, credentialCards, messages, turn, dataDir } = fixture();
     const withValue = await set("keys.openaiApiKey", OPENAI_KEY);

@@ -368,6 +368,7 @@ describe("shared sentences", () => {
     expect(TRIGGER_PROMPT).toContain("give follow_up only when they asked for something to be done at that moment");
     expect(TRIGGER_PROMPT).not.toMatch(/pending|explicitly asks/);
     expect(CREDENTIAL_PROMPT).toContain("secure credential request");
+    expect(CREDENTIAL_PROMPT).not.toMatch(/1Password|onePasswordToken|QR-paired/);
     expect(CREDENTIAL_PROMPT).not.toContain("applied immediately");
   });
 });

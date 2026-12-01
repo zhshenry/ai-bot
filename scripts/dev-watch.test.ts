@@ -23,7 +23,7 @@ it("ignores temporary Electron profiles while source changes and HTTP serving ke
     server = await createServer({
       configFile: false, root,
       optimizeDeps: { noDiscovery: true },
-      server: { host: "127.0.0.1", port: 0, watch: config.server?.watch },
+      server: { host: "127.0.0.1", port: 0, watch: config.server?.watch, fs: { strict: true, allow: [root] } },
     });
     const changes: string[] = [], errors: unknown[] = [];
     server.watcher.on("change", (path) => changes.push(normalizePath(path)));

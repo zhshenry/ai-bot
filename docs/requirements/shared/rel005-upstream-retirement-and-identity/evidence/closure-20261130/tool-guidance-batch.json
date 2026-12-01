@@ -1,0 +1,119 @@
+{
+  "baseline": "e84ca724b949e7adc4ba06efe3a2685bd21c1c57",
+  "local": {
+    "files": {
+      "scripts/testing/file-size-ratchet.test.ts": {
+        "passed": 1,
+        "report": "tool-guidance-final-verified.json"
+      },
+      "server/system-prompt.test.ts": {
+        "passed": 56,
+        "report": "tool-guidance-final-verified.json"
+      },
+      "server/team-memory.test.ts": {
+        "passed": 32,
+        "report": "tool-guidance-final-verified.json"
+      },
+      "src/lib/team-bulk-settings.test.ts": {
+        "passed": 17,
+        "report": "tool-guidance-final-verified.json"
+      },
+      "server/app-settings/host.test.ts": {
+        "passed": 58,
+        "report": "tool-guidance-final-verified.json"
+      },
+      "server/drivers/agents-call-cards.test.ts": {
+        "passed": 21,
+        "report": "tool-guidance-final-verified.json"
+      },
+      "server/drivers/agents-catalog-wire.test.ts": {
+        "passed": 55,
+        "report": "tool-guidance-final-verified.json"
+      },
+      "server/host/secret-cards.test.ts": {
+        "passed": 36,
+        "report": "tool-guidance-final-verified.json"
+      },
+      "scripts/dev-watch.test.ts": {
+        "passed": 1,
+        "report": "watch-explicit-root.json"
+      }
+    },
+    "passed": 277,
+    "failed": 0,
+    "skipped": 0,
+    "typecheck": "passed",
+    "lint": "passed"
+  },
+  "sourceFingerprints": {
+    "scripts/dev-watch.test.ts": "73e439afbe713485d1e61c0b7d5f35f9627dd61e1088667adf770bfbe48faf03",
+    "server/app-settings/host.test.ts": "c78919cef44f467f4278f4306b80c1e29bddc4a9a4231120753b478c45058e4d",
+    "server/app-settings/registry-bots.ts": "eec002efa1cbd05d5f9ecfe12ef54527507308c1610d7a5d48e60811b4f001f7",
+    "server/app-settings/registry.ts": "1d04b3ff0d8885acca6b9a5808db20e53498e12233f6c851d081652f12d11e3c",
+    "server/drivers/agents-call-cards.test.ts": "130cf56667063e317b17d3e8ec62ee9496c9c2cf050ab1bd9f6890a2b95e350c",
+    "server/drivers/agents-call.ts": "daad0eed81b231e816f70d3cc4731ee0cad3122642407b88a737e88b5f73e0b2",
+    "server/drivers/agents-catalog-goldens/full.tools-list.json": "a4c0b367906275e4d38889c9043fee44421e032986d123cd1a082a384e30e47d",
+    "server/drivers/agents-catalog-goldens/profiles.json": "aac657c7f45197b49be1603e870eaf7a605aa5b6e3077f73eea76abf8da1684c",
+    "server/drivers/agents-catalog.ts": "f43a5882eb90c53647483b353b1cf08497c9a4c285faabddc028af66efb7c89b",
+    "server/host/secret-cards.test.ts": "26f0fb70b6edbe2cc2c1d41338979eec2f1c2c95ff5a8a7510467f823905656c",
+    "server/host/secret-cards.ts": "a3688644eee40f7ad4339bde66ecfd46e9d993ba29679f07b7cfdfa7bcd744ed",
+    "server/system-prompt.test.ts": "58164ae4f056cebe44261641e11812c21e7b91050a98a58906ea8653b06fcb65",
+    "server/system-prompt.ts": "31fe91a61c5dfc768020f57be4183702e9d814d35cc60dc4c9116c8fd7db17a2",
+    "server/team-memory.test.ts": "6814733bde722f6e3e9fe49ddda9f9c002ea61d86140738b86e0e38d861953cf",
+    "src/lib/team-bulk-settings.test.ts": "83845ce696c20a000b3c5b8212377e62073c776ed89e57f2bb18651893c642bb"
+  },
+  "receipts": {
+    "current-copy-contract-before.json": "670dd8bffbc52df9eec11a444f6a0772fc412f14558bc5c7670aa5df76f1d895",
+    "tool-guidance-before.json": "5a7cad425b2ce5edae99567ca5d05e8ab1b0cf9a6218899cdefca26ee1440949",
+    "retired-credential-before.json": "1fc19e6f43b1a9cb8e287ac58d738cf9c35806eaa269b1e0273524d5d8e28c52",
+    "current-settings-guide-before.json": "b28455f786d76a9628e7358fcd79c52ae1ea5754de7f4510761258705fb5ccbf",
+    "tool-guidance-goldens-update.json": "22916dde762baf5cc0330a09c13187bcdd91fa58e5df941ca54ff9447216e7dd",
+    "tool-guidance-final-verified.json": "d93a93eeea25f936149f56925daacbaf2386cf0a79fafbdceb351fb83ee1ffd8",
+    "watch-explicit-root.json": "c00c3299613824ad46da2cf4e35c2ac5dcf3266f4fbf33cda82ef8223b173762",
+    "tool-guidance-typecheck.log": "728b59aba9d9069aaa45728cad8219dcc0c583cdd22e92487ec7e5bc448625b0",
+    "tool-guidance-lint.log": "61478c4065553712148e2804babc69c40a18edc4f422a8dee169cf9b8f6d938e"
+  },
+  "fullWindows": {
+    "run": 46637316964,
+    "sha": "e84ca724b949e7adc4ba06efe3a2685bd21c1c57",
+    "status": "failed",
+    "totalFiles": 2843,
+    "failedFiles": 229,
+    "passed": 38500,
+    "failed": 381,
+    "skipped": 1026,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-e84ca724b9.json"
+  },
+  "boundaries": {
+    "rootSync": true,
+    "fullWindowsRerunAfterThisBatch": false,
+    "installationExecuted": false,
+    "noNewSkips": true,
+    "noRetiredServiceRestored": true,
+    "noSearchMatchingRelaxed": true,
+    "noCatalogBudgetRelaxed": true,
+    "noSavedCredentialsDeleted": true,
+    "historicalCredentialTypesRemain": true,
+    "watcherFixtureUsesExplicitRestrictedRoot": true,
+    "welinkDeferredByUser": true,
+    "userDataUsed": false,
+    "noVersionBump": true,
+    "merged": false,
+    "released": false
+  },
+  "sharedCatalogValidation": {
+    "passed": 55,
+    "failed": 0,
+    "skipped": 0,
+    "report": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\tool-guidance-shared-goldens-verified.json",
+    "sha256": "01d234035fba79ea2c5c5797d2fc1d09ff77c47231e1f1870217224a869aaed7",
+    "candidateGoldensNotCopiedOverSharedChanges": true,
+    "rootHeadAndIndexPreserved": true
+  },
+  "rootSync": {
+    "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\tool-guidance-root-sync.json",
+    "sha256": "9857fdb75428a6df7de17d409c92340beffb941ac127bbc14333776a8496b032",
+    "indexPreserved": true
+  }
+}

@@ -177,7 +177,7 @@
     "broken": []
   },
   "outstanding": [
-    "Repair the latest complete Windows Vitest failures (399 in 231 files on e578b8e703); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
+    "Repair the latest complete Windows Vitest failures (381 in 229 files on e84ca724b9); then complete the build and installed gate. Subsequent focused checks do not change the full-run result.",
     "User-relayed GrokBot live readback confirms one enabled coordinator/routine and head 17d21dc; stale routine prompt and validated final-candidate delivery remain pending",
     "Company network and authenticated WeLink CLI",
     "New release version and scope approval; real cross-version update"
@@ -259,16 +259,16 @@
     ]
   },
   "normalWindows": {
-    "run": 46628247545,
-    "sha": "e578b8e7033615a6dcec88c75ab7df79bb8f057a",
+    "run": 46637316964,
+    "sha": "e84ca724b949e7adc4ba06efe3a2685bd21c1c57",
     "status": "failed",
     "totalFiles": 2843,
-    "failedFiles": 231,
-    "passed": 38482,
-    "failed": 399,
+    "failedFiles": 229,
+    "passed": 38500,
+    "failed": 381,
     "skipped": 1026,
     "installedGate": "skipped because Windows Vitest failed",
-    "report": "windows-vitest-e578b8e703.json"
+    "report": "windows-vitest-e84ca724b9.json"
   },
   "targetedAfterNormalRun": {
     "scope": "Latest full result per file; not a single full-repository run",
@@ -649,6 +649,18 @@
       "skipped": 1026,
       "installedGate": "skipped because Windows Vitest failed",
       "report": "windows-vitest-d856f74354.json"
+    },
+    {
+      "run": 46628247545,
+      "sha": "e578b8e7033615a6dcec88c75ab7df79bb8f057a",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 231,
+      "passed": 38482,
+      "failed": 399,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-e578b8e703.json"
     }
   ],
   "modelPickerRepair": {
@@ -957,6 +969,18 @@
     "failed": 0,
     "skipped": 0,
     "retiredServiceCasesRemoved": 3,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46637316964,
+    "windowsStatus": "failed"
+  },
+  "toolGuidanceBatch": {
+    "report": "tool-guidance-batch.json",
+    "files": 9,
+    "passed": 277,
+    "failed": 0,
+    "skipped": 0,
     "rootSync": true,
     "fullWindowsRerun": false,
     "installed": false

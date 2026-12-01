@@ -52,6 +52,12 @@ function fixture(language?: string, linked?: (vaultStore: VaultStore) => SecretC
 }
 
 describe("the card a bot asks for a key or secret with", () => {
+  it("rejects a retired password-manager credential without creating a card", async () => {
+    const { cards, lines, bot } = fixture();
+    expect(await cards.requestCredential(bot, "ledger-main", { credentialId: "onePasswordToken" })).toMatchObject({ status: 400 });
+    expect(lines).toEqual([]);
+  });
+
   it.each([
     ["greenferenceApiKey", "secretCard.greenference.description"],
     ["modelgoApiKey", "secretCard.modelgo.description"],
