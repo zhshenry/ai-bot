@@ -9,8 +9,7 @@
           "tool": "coordinate_bots",
           "argKeys": [
             "bot_ids",
-            "message",
-            "request_key"
+            "message"
           ],
           "errored": false
         }

@@ -50,8 +50,7 @@
                 "bot_ids": [
                   "@bot2"
                 ],
-                "message": "<redacted>",
-                "request_key": "redacted-request"
+                "message": "<redacted>"
               },
               "tool": "coordinate_bots"
             }

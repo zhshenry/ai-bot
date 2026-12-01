@@ -49,6 +49,12 @@
       "bot": "auto"
     },
     {
+      "kind": "waitForTurns",
+      "bot": "auto",
+      "count": 1,
+      "timeoutMs": 20000
+    },
+    {
       "kind": "send",
       "bot": "holder",
       "text": "Hold the VM for this fixture."
@@ -146,8 +152,8 @@
     {
       "kind": "turnOrder",
       "bots": [
-        "holder",
-        "auto"
+        "auto",
+        "holder"
       ]
     }
   ]

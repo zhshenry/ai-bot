@@ -25,7 +25,6 @@
                 "bot_ids": [
                   "@lead"
                 ],
-                "request_key": "build",
                 "message": "Implement the CSV export"
               }
             }
@@ -68,6 +67,12 @@
       "kind": "waitForBusy",
       "bot": "chief",
       "busy": false,
+      "timeoutMs": 20000
+    },
+    {
+      "kind": "waitForTurns",
+      "bot": "lead",
+      "count": 1,
       "timeoutMs": 20000
     },
     {
@@ -118,7 +123,6 @@
             "bot_ids": [
               "@lead"
             ],
-            "request_key": "build",
             "message": "Implement the CSV export"
           }
         }
@@ -128,8 +132,8 @@
       "kind": "turnOrder",
       "bots": [
         "chief",
-        "chief",
         "lead",
+        "chief",
         "chief"
       ]
     },

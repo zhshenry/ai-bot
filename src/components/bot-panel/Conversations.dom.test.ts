@@ -96,36 +96,18 @@ afterEach(() => {
 });
 
 describe("a bot's conversations in its panel", () => {
-  it("offers the public web conversation link alongside the app link in Advanced mode, and copies its exact address", async () => {
-    
-    const writeText = vi.fn(() => Promise.resolve());
-    vi.stubGlobal("navigator", { clipboard: { writeText } });
+  it.each([true, false])("keeps historical actions local whether this workspace has a public address (%s)", async (hasPublicAddress) => {
     const previous = fixture.api.getMockImplementation()!;
     fixture.api.mockImplementation((path: string) => path === "/api/settings/custom-domain"
-      ? Promise.resolve({ publicUrl: "https://chat.example/" }) : previous(path));
-    try {
-      render(research());
-      click(host.querySelector('[aria-label="Actions for Translate the launch post"]'));
-      await vi.waitFor(() => expect(document.querySelector("[data-thread-overlay]")?.textContent).toContain("Copy link (HTTPS)"));
-      const buttons = [...document.querySelector("[data-thread-overlay]")!.querySelectorAll("button")];
-      expect(buttons.some((button) => button.textContent === "Copy link")).toBe(true);
-      click(buttons.find((button) => button.textContent === "Copy link (HTTPS)")!);
-      expect(writeText).toHaveBeenCalledWith("https://chat.example/?thread=launch&bot=research");
-    } finally { vi.unstubAllGlobals();  }
-  });
-
-  it("keeps the app link available in Advanced mode when the public-address request fails", async () => {
-    
-    const previous = fixture.api.getMockImplementation()!;
-    fixture.api.mockImplementation((path: string) => path === "/api/settings/custom-domain"
-      ? Promise.reject(new Error("not permitted")) : previous(path));
+      ? hasPublicAddress ? Promise.resolve({ publicUrl: "https://chat.example/" }) : Promise.reject(new Error("not permitted"))
+      : previous(path));
     render(research());
     click(host.querySelector('[aria-label="Actions for Translate the launch post"]'));
     await Promise.resolve();
     const menu = document.querySelector("[data-thread-overlay]")!;
-    expect([...menu.querySelectorAll("button")].some((button) => button.textContent === "Copy link")).toBe(true);
-    expect(menu.textContent).not.toContain("Copy link (HTTPS)");
-    
+    expect(menu.textContent).toContain("Rename thread");
+    expect(menu.textContent).not.toContain("Copy link");
+    expect(fixture.api.mock.calls.some(([path]) => path === "/api/settings/custom-domain")).toBe(false);
   });
 
   it("lists three, newest first, with the open one marked, and Show N more opens the rest", () => {

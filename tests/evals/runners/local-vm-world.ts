@@ -1,10 +1,13 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { removeTempDir, waitForExit } from "../../../server/testing/cleanup.ts";
 import { freePortBlock } from "../../../server/testing/ports.ts";
+import { catalogServer } from "../../../server/testing/cua-driver-tools.ts";
+import { startPiFixture } from "../../../scripts/testing/pi-fixture.ts";
+import { verificationServerArgs, verificationServerEnvironment } from "../../../scripts/control-ai-bot.ts";
 import type { Scenario, Step } from "../types.ts";
 import { buildScriptedPlan } from "../providers/mock/scripted-plan.ts";
 import { BaseWorld, type WorldContext } from "./base-world.ts";
@@ -21,6 +24,8 @@ export class LocalVmWorld extends BaseWorld {
   private fixtureHome = "";
   private stateFile = "";
   private dumpFile = "";
+  private catalogDir = "";
+  private piFixture: Awaited<ReturnType<typeof startPiFixture>> | undefined;
   private planPath = "";
   private stderr = "";
   private computers = new Map<string, { url: string; token: string }>();
@@ -28,8 +33,8 @@ export class LocalVmWorld extends BaseWorld {
   override async boot(scenario: Scenario): Promise<void> {
     this.fixtureHome = mkdtempSync(join(tmpdir(), "aibot-evals-vm-"));
     this.stateFile = join(this.fixtureHome, "vm.json");
-    this.dumpFile = join(this.fixtureHome, "dump.json");
     const data = join(this.fixtureHome, "data");
+    this.dumpFile = join(data, "pi-turn.json");
     const ui = join(this.fixtureHome, "static");
     this.planPath = join(data, "room-plan.json");
     mkdirSync(join(ui, "assets"), { recursive: true });
@@ -37,40 +42,35 @@ export class LocalVmWorld extends BaseWorld {
     writeFileSync(join(ui, "assets", "eval.css"), "body{}");
     mkdirSync(data, { recursive: true });
     this.vmState({});
+    const port = await freePortBlock([0, 1]);
+    const base = "http://127.0.0.1:" + port;
+    this.piFixture = await startPiFixture({ dataDir: data, harnessOrigin: base, scripted: true });
+    const catalog = catalogServer(["screenshot", "click"]);
+    this.catalogDir = catalog.dir;
+    const [program] = catalog.server.args;
+    writeFileSync(program, `Object.assign(process.env, ${JSON.stringify(catalog.server.env)});\n${readFileSync(program, "utf8")}`);
     writeFileSync(join(data, "config.json"), JSON.stringify({
       instances: {
-        claude: {
-          driver: "claudeAgent",
-          config: { cli: join(ROOT, "server", "testing", "fake-claude-cli.ts") },
-          environment: { FAKE_CLAUDE_ROOM_PLAN: this.planPath, FAKE_CLAUDE_DUMP: this.dumpFile },
+        "pi-agent": {
+          driver: "pi-agent",
+          config: { url: this.piFixture.url, key: "fixture-only", protocol: "openai-completions", models: ["fixture-model"] },
         },
       },
     }));
-    const port = await freePortBlock([0, 1]);
     const hooks = pathToFileURL(join(ROOT, "server", "testing", "group-local-vm-hooks.mjs")).href;
     const env: NodeJS.ProcessEnv = {
-      PATH: dirname(process.execPath),
-      HOME: this.fixtureHome,
-      USERPROFILE: this.fixtureHome,
-      AI_BOT_DATA_DIR: data,
-      APPDATA: join(this.fixtureHome, "appdata"),
-      LOCALAPPDATA: join(this.fixtureHome, "localappdata"),
-      TEMP: this.fixtureHome,
-      TMP: this.fixtureHome,
-      TMPDIR: this.fixtureHome,
-      AI_BOT_PORT: String(port),
-      AI_BOT_WEBHOOK_PORT: String(port + 1),
+      ...verificationServerEnvironment(process.env, data, port),
       AI_BOT_STATIC_DIR: ui,
       AI_BOT_TEST_VM_STATE: this.stateFile,
-      ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
+      AI_BOT_TEST_VM_CATALOG: program,
     };
-    const child = this.child = spawn(process.execPath, ["--import", hooks, join(ROOT, "server", "index.ts")], {
+    mkdirSync(join(data, "tmp"), { recursive: true });
+    const child = this.child = spawn(process.execPath, ["--import", hooks, ...verificationServerArgs(env)], {
       cwd: ROOT,
       env,
       stdio: ["ignore", "pipe", "pipe"],
     });
     this.child.stderr?.on("data", (chunk) => (this.stderr += chunk));
-    const base = "http://127.0.0.1:" + port;
     await waitUntil(
       "VM fixture server to come up",
       async () => {
@@ -113,9 +113,6 @@ export class LocalVmWorld extends BaseWorld {
     writeFileSync(this.stateFile, JSON.stringify(state));
   }
 
-  /** The fake engine dumps once per process; reads must tolerate a torn
-   * partial write, and every read consumes the file so the next dump is
-   * unambiguous. */
   private async readDump(timeoutMs: number): Promise<any> {
     const dump = await waitUntil(
       "engine dump",
@@ -146,8 +143,8 @@ export class LocalVmWorld extends BaseWorld {
       }
       case "captureComputer": {
         const dump = await this.readDump(20_000);
-        const computer = dump?.mcpConfig?.mcpServers?.computer;
-        if (!computer?.env?.AI_BOT_CONTROL_URL) throw new Error("no computer mount in dump: " + JSON.stringify(dump?.mcpConfig ?? null));
+        const computer = dump?.integrations?.localComputer;
+        if (!computer?.env?.AI_BOT_CONTROL_URL) throw new Error("no computer mount in the Pi turn");
         this.computers.set(step.bot, { url: computer.env.AI_BOT_CONTROL_URL, token: computer.env.AI_BOT_CONTROL_TOKEN });
         return "computer gate captured for " + step.bot;
       }
@@ -170,6 +167,8 @@ export class LocalVmWorld extends BaseWorld {
     } catch {
     }
     if (this.child !== undefined) await waitForExit(this.child, { signal: "SIGTERM" });
+    await this.piFixture?.close();
+    if (this.catalogDir) await removeTempDir(this.catalogDir);
     await removeTempDir(this.fixtureHome);
   }
 }

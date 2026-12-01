@@ -126,7 +126,7 @@ class ParticipantMap {
 /** Argument skeleton: keys stay (they are tool schema, not user data),
  * values become type-preserving placeholders; participant references map
  * to @bot keys so replay dispatches to the synthetic bots. */
-function skeletonArguments(args: Record<string, unknown> | undefined, participants: ParticipantMap): Record<string, unknown> {
+function skeletonArguments(tool: string, args: Record<string, unknown> | undefined, participants: ParticipantMap): Record<string, unknown> {
   if (args === undefined) return {};
   const skeleton = (value: unknown, depth: number): unknown => {
     if (depth > 6) return "<redacted>";
@@ -145,16 +145,9 @@ function skeletonArguments(args: Record<string, unknown> | undefined, participan
     }
     return value;
   };
- return Object.fromEntries(
-    Object.entries(args).map(([key, value]) => {
-      // coordinate_bots validates request_key as [\\w-]{1,100} server-side;
-      // a markup placeholder would be refused and the recorded dispatch
-      // could never replay. The key is an opaque slug, never content worth
-      // preserving, so it always becomes the same replay-safe placeholder.
-      if (key === "request_key") return [key, "redacted-request"];
-      return [key, skeleton(value, 0)];
-    }),
-  );
+  return Object.fromEntries(Object.entries(args)
+    .filter(([key]) => tool !== "coordinate_bots" || key !== "request_key")
+    .map(([key, value]) => [key, skeleton(value, 0)]));
 }
 
 /** Participant references (@botN) inside a coordinate_bots call's skeleton
@@ -220,7 +213,7 @@ export function redactThread(exported: GoldenThreadExport): RedactionResult {
         openTurn ??= { botKey: ownerKey, steps: [] };
         openTurn.steps.push({
           tool: message.tool.name,
-          arguments: skeletonArguments(message.tool.arguments, participants),
+          arguments: skeletonArguments(message.tool.name, message.tool.arguments, participants),
         });
         continue;
       }

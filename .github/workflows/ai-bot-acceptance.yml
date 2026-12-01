@@ -39,8 +39,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - name: Install locked dependencies in an isolated store
+        run: pnpm install --frozen-lockfile --store-dir "$env:RUNNER_TEMP/aibot-pnpm-store"
       - name: Prepare Electron test runtime
         run: node --input-type=commonjs -e "require('electron')"
       - name: Prepare test evidence
@@ -81,8 +81,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - name: Install locked dependencies in an isolated store
+        run: pnpm install --frozen-lockfile --store-dir "$env:RUNNER_TEMP/aibot-pnpm-store"
       - name: Prepare Git file utility for cross-platform updater fixtures
         shell: pwsh
         run: |

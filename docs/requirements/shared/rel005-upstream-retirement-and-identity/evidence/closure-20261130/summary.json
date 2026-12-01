@@ -1385,5 +1385,52 @@
         "sha256": "33d9d43bf9524d97a22ef8803e3ba665b3d32b09bba37804653afeca035219e0"
       }
     ]
+  },
+  "partialWindowsRun": {
+    "run": 46728565364,
+    "sha": "556173e34b53851bdbf1fc57f2548de20740fd3e",
+    "validShards": 5,
+    "emptyShards": [
+      3,
+      6,
+      8
+    ],
+    "passed": 25035,
+    "failed": 59,
+    "skipped": 733,
+    "failedFiles": 33,
+    "installed": false
+  },
+  "piModelAndEvalBatch": {
+    "baseline": "556173e34b53851bdbf1fc57f2548de20740fd3e",
+    "files": 10,
+    "passed": 84,
+    "failed": 0,
+    "skipped": 0,
+    "fullWindowsRerun": false,
+    "installed": false,
+    "typecheck": "passed",
+    "lint": "passed",
+    "actionlint": "passed",
+    "reports": [
+      {
+        "name": "model-and-evals-verified",
+        "passed": 16,
+        "files": 5,
+        "sha256": "734543c178767ce246399ff9e8deafb0f99ab0192c87b47b7e46b864be6233cc"
+      },
+      {
+        "name": "room-access-pi",
+        "passed": 24,
+        "files": 1,
+        "sha256": "c24930f9f6e5486bccafd8d6b4276d448ea647f48c035f52a440375e137b93a3"
+      },
+      {
+        "name": "current-conversation-surfaces-rerun",
+        "passed": 44,
+        "files": 4,
+        "sha256": "0077e0856e7f56913e95b068950c225cdc8e4be7809c957b6c8feeef70734701"
+      }
+    ]
   }
 }
