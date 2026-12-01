@@ -1118,5 +1118,108 @@
     "rootSync": true,
     "fullWindowsRerun": false,
     "installed": false
+  },
+  "partialWindows": {
+    "run": 46690319795,
+    "sha": "996df8d206bb91a0fb80da3d120a20c6c7635700",
+    "complete": false,
+    "installed": false,
+    "files": 2486,
+    "passed": 34285,
+    "failed": 208,
+    "skipped": 936,
+    "failedFiles": 120,
+    "shards": [
+      {
+        "shard": 1,
+        "artifact": 15511149498,
+        "digest": "sha256:19192aa94f0cecb611d16ba7d028a423d0903dd942eb8f2545f7574bdafe8115",
+        "passed": 4277,
+        "failed": 19,
+        "skipped": 196,
+        "files": 356
+      },
+      {
+        "shard": 2,
+        "artifact": 15511875931,
+        "digest": "sha256:4d5c81dd05100c5d9e4d8468ab9d7ac3cab1fcf6d4fe1530f62532fd2e259699",
+        "passed": 5315,
+        "failed": 29,
+        "skipped": 108,
+        "files": 354
+      },
+      {
+        "shard": 3,
+        "artifact": 15511812649,
+        "digest": "sha256:450eca99b4f0e133b7bc391c8e05266067c2fe7e1f5dd145dfc8e7451afe33d4",
+        "passed": 4386,
+        "failed": 30,
+        "skipped": 100,
+        "files": 356
+      },
+      {
+        "shard": 4,
+        "artifact": 15512356999,
+        "digest": "sha256:d31e599949e2bc3d32cca56d95beaa2764b3f49cb84c73531ad218174f158bc2",
+        "passed": 5751,
+        "failed": 28,
+        "skipped": 203,
+        "files": 355
+      },
+      {
+        "shard": 5,
+        "artifact": 15513280044,
+        "digest": "sha256:8d7be81d3a3bd4c35a3913dfc535ef977b2c2f98bff2f01d725de711e50c00f9",
+        "passed": 4710,
+        "failed": 46,
+        "skipped": 129,
+        "files": 356
+      },
+      {
+        "shard": 6,
+        "artifact": 15511712418,
+        "digest": "sha256:3acc8a08101f3f19558931e8f5293a0f7d7912721fdcc9839bbbd8783ccf6661",
+        "passed": 4956,
+        "failed": 28,
+        "skipped": 103,
+        "files": 356
+      },
+      {
+        "shard": 7,
+        "artifact": 15511922742,
+        "digest": "sha256:fddfb78f09b04e8f6aeafa80e84faa12aa59f3dd6b8de3394e75a0f4814c5283",
+        "passed": 4890,
+        "failed": 28,
+        "skipped": 97,
+        "files": 353
+      },
+      {
+        "shard": 8,
+        "artifact": 15511565104,
+        "digest": "sha256:ca7ca15c6cffbff7c26a0c745d6167c7814a57f5416423f9ceb7a9c3071c365a",
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0,
+        "files": 0
+      }
+    ],
+    "startupError": "Shard 8: 357 errors resolving vitest/runners before test execution.",
+    "logSha256": "92b0b5dad51f2b5e8d04d9a54d97f1dd3b206cdd6a4baf4c48aebfac08c249fc"
+  },
+  "runnerLocalizationBatch": {
+    "baseline": "996df8d206bb91a0fb80da3d120a20c6c7635700",
+    "files": 19,
+    "passed": 653,
+    "failed": 0,
+    "skipped": 0,
+    "typecheck": "passed",
+    "lint": "passed",
+    "i18n": "passed",
+    "fullWindowsRerun": false,
+    "installed": false,
+    "reports": {
+      "localization-contract-final.json": "347138fe0b7e4d20bd391c4c7dcf4e8674ac3378eb5baef8bb12dc32ea47c874",
+      "ci-retry-public-runner.json": "9c1a4fb420f265c2d1ba080eae536d204fcba2c39aa2fa9ce2461a392f352dc1"
+    }
   }
 }

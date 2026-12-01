@@ -88,3 +88,5 @@ REL005 [平台与工具契约回归](shared/rel005-upstream-retirement-and-ident
 REL005 [独立数据与平台回归](shared/rel005-upstream-retirement-and-identity/data-platform-batch.md)：372 通过，3 项本机符号链接权限失败保留待 runner，完整 Windows 与安装继续。
 
 REL005 [当前统一界面契约](shared/rel005-upstream-retirement-and-identity/current-view-contract-batch.md)：22 文件 178 项及类型、Lint 通过，完整 Windows 与安装继续。
+
+REL005 [分片启动与本地化复查](shared/rel005-upstream-retirement-and-identity/windows-regression-20261130.md#分片启动异常与定向复查) 已通过 653 项定向检查，待完整 Windows 回归及安装确认。

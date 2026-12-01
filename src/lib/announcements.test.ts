@@ -132,7 +132,7 @@ describe("remembering", () => {
 
 describe("what the page knows", () => {
   it("the platform from the browser", () => {
-    expect(announcementPlatform("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36")).toBe("linux");
+    expect(announcementPlatform("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36")).toBeNull();
     expect(announcementPlatform("Mozilla/5.0 (Windows NT 10.0; Win64; x64)")).toBe("windows");
     expect(announcementPlatform("Mozilla/5.0 (X11; Linux x86_64)")).toBe("linux");
     expect(announcementPlatform("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)")).toBe("ios");

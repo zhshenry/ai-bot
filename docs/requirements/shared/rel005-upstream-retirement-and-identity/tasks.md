@@ -97,3 +97,5 @@
 - [x] 独立数据与平台修正：22 文件 372 通过，3 项本机符号链接 EPERM 保留待 runner，14 既有跳过，类型与 Lint 通过。见[记录](data-platform-batch.md)；完整 Windows 与安装继续。
 
 - [x] 统一界面契约与真实面板导航点击：22 文件 178 项通过，类型与 Lint 通过，无新增跳过；产品组件不变。见[专项记录](current-view-contract-batch.md)，完整 Windows 与安装继续。
+
+- [x] 修复测试运行器启动兼容，校正本地化和例行任务契约。去重后 19 个文件 653 项定向检查通过，类型、Lint 和词汇检查通过。完整分片和安装结果继续记录在 [Windows 回归](windows-regression-20261130.md)。

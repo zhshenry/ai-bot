@@ -195,15 +195,13 @@ export function sessionHolds(input: { resumes: boolean; messages: ReadonlyArray<
   return replayed.length <= (input.maxMessages ?? 40) && replayed.reduce((bytes, message) => bytes + Buffer.byteLength(message.text ?? ""), 0) <= input.budgetBytes;
 }
 
-/** A second start whose engine session will not hold the first start's message: one moved to a backup AI or waiting out a
- * usage limit, or a routine that calls a /command, which is only expanded where it is sent. */
-const startsAfresh = (run: Pick<RoutineRun, "retried" | "attentionCode">, prompt: string): boolean =>
-  run.retried === "usage_limit" || run.attentionCode === "routines.server.backupSignedOut" || run.attentionCode === "routines.server.backupAi"
+const startsAfresh = (run: Pick<RoutineRun, "retried">, prompt: string): boolean =>
+  run.retried === "usage_limit"
   || /(?:^|\s)\/[A-Za-z][\w:-]*/.test(prompt);
 
 /** What a run's start sends: `first`, what its first start sent, alone; for the one second start, the short note when the
  * engine resumes a session that already holds `first` (`said`), else `first` again with the note. */
-export function startPrompt(run: Pick<RoutineRun, "retried" | "attentionCode">, prompt: string, first: string, said: (first: string) => boolean): string {
+export function startPrompt(run: Pick<RoutineRun, "retried">, prompt: string, first: string, said: (first: string) => boolean): string {
   if (!run.retried) return first;
   return !startsAfresh(run, prompt) && said(first) ? continueNote(run.retried) : `${first}\n\n${retryNote(run.retried)}`;
 }

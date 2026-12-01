@@ -190,11 +190,10 @@ describe("a run's one second start", () => {
     console.log(`second start: ${second!.prompt.length} characters sent instead of ${first!.prompt.length + second!.prompt.length}`);
   });
 
-  it("sends the routine's instructions again when the engine will not hold them: a backup AI, a usage-limit wait, a /command", () => {
+  it("sends instructions again after a usage-limit wait, for a slash command, or without the previous context", () => {
     const said = () => true;
     expect(startPrompt({ retried: "provider" }, "Sync the CRM", "FIRST", said)).not.toContain("FIRST");
     expect(startPrompt({ retried: "usage_limit" }, "Sync the CRM", "FIRST", said)).toMatch(/^FIRST\n\n/);
-    expect(startPrompt({ retried: "failed", attentionCode: "routines.server.backupSignedOut" }, "Sync the CRM", "FIRST", said)).toMatch(/^FIRST\n\n/);
     expect(startPrompt({ retried: "provider" }, "/weekly-report for the CRM", "FIRST", said)).toMatch(/^FIRST\n\n/);
     expect(startPrompt({ retried: "provider" }, "Sync the CRM", "FIRST", () => false)).toMatch(/^FIRST\n\n/);
   });
