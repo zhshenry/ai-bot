@@ -161,6 +161,14 @@ try {
   await chat.capture(join(evidence, "island-messages-pending.png"));
   await click(chat, en["island.conversation"]);
   report.checks.push("assistant Chat and pending Messages tabs");
+  for (const [language, copy] of [["en", en], ["zh", zh], ["en", en]]) {
+    await main.evaluate(`window.ogb.desktopLanguage.set(${JSON.stringify(language)})`);
+    const prompt = JSON.stringify(copy["island.promptToday"]);
+    const composer = JSON.stringify(copy["composer.placeholder.bot"].replace("{name}", bot.name));
+    await until(() => chat.evaluate(`document.querySelector('.island-chat-welcome .island-prompts button')?.textContent === ${prompt} &&
+      document.querySelector('[data-composer-row] textarea')?.getAttribute('aria-label') === ${composer}`), 10_000, "assistant welcome and composer in " + language);
+  }
+  report.checks.push("open assistant welcome and composer follow desktop language switches");
   await input(main, "[data-composer-row] textarea", "Main window unsent fixture");
   await input(chat, "[data-composer-row] textarea", "Message from island fixture");
   assert.equal(await main.evaluate("document.querySelector('[data-composer-row] textarea').value"), "Main window unsent fixture");

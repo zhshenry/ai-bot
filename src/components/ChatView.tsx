@@ -93,7 +93,8 @@ import { BotExchangeLine } from "./BotExchangeLine";
 import { LiveCallChip } from "./LiveCallPill";
 import { effectivePlace, type EffectivePlace } from "@/lib/place";
 import { cn } from "@/lib/cn";
-import { activeLocale, intlLocale, t } from "@/lib/i18n";
+import { intlLocale, t } from "@/lib/i18n";
+import { useActiveLocale } from "@/lib/use-active-locale";
 import { COMPACT_BUBBLE } from "@/lib/compact-chip";
 import { groupTranscript, isStatusActivity, turnDurations, workedLabel } from "@/lib/activity-runs";
 import { StatusActivityRow } from "@/components/StatusActivityRow";
@@ -787,7 +788,7 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
   const showToolCalls = showToolCallsEnabled(state.config) && (true);
   const tts = state.config?.tts;
   const localVoice = false;
-  const locale = activeLocale();
+  const locale = useActiveLocale();
   const busy = Boolean(bot.busy);
   const stoppedAt = useStoppedAt(bot.threadId);
   const openedAt = useThreadOpenedAt(bot.threadId);

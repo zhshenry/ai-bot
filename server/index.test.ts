@@ -26,7 +26,6 @@ import { readHandoffs } from "./testing/handoff-rows.ts";
 import { FILE_MAX_BYTES, IMAGE_MAX_BYTES } from "./attachments.ts";
 import { computerPrompt, SIGN_IN_PROMPT } from "./system-prompt.ts";
 
-import { workerPort } from "./testing/worker-port.ts";
 import { startPiFixture } from "../scripts/testing/pi-fixture.ts";
 import { launchVerificationServer } from "../scripts/control-ai-bot.ts";
 import { piTaskFixture } from "./testing/pi-task-fixture.ts";
@@ -41,9 +40,9 @@ const SERVER_DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(SERVER_DIR, "..");
 const FAKE_CLAUDE_CLI = join(SERVER_DIR, "testing", "fake-claude-cli.ts");
 const FAKE_MCP_SERVER = join(SERVER_DIR, "testing", "fake-mcp-server.ts");
-const PORT = workerPort(18800, 10_000);
+const PORT = await freePortBlock([0], 18_800, 10_000);
 const BASE = `http://127.0.0.1:${PORT}`;
-const WEBHOOK_PORT = workerPort(39000, 10_000);
+const WEBHOOK_PORT = await freePortBlock([0], 39_000, 10_000);
 const WEBHOOK_BASE = `http://127.0.0.1:${WEBHOOK_PORT}`;
 const TEST_CAPABILITY_KEY = "index-fixture-internal-capability";
 
