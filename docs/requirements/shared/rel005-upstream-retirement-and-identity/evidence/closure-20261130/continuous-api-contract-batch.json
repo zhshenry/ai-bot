@@ -1,0 +1,139 @@
+{
+  "baseline": "d856f7435499bdc4d89c3136c8b4d35c64a140bd",
+  "local": {
+    "focused": {
+      "apiPassed": 7,
+      "runtimePassed": 53,
+      "backupCasePassed": 1,
+      "totalPassed": 61,
+      "failed": 0,
+      "existingPlatformSkipped": 1,
+      "nameFilteredNotRunIsNotSkip": true
+    },
+    "fullApi": {
+      "passed": 294,
+      "failed": 30,
+      "existingSkipped": 8,
+      "casesRetained": 332,
+      "newFailuresAgainstLatestWindows": []
+    },
+    "fullChatApps": {
+      "passed": 47,
+      "failed": 2,
+      "skipped": 0,
+      "environmentFailures": [
+        {
+          "name": "a folder page will not record a video reached by a link out of the bot's folders",
+          "reason": "Host cannot create file/directory symbolic links (EPERM). No skip or product change applied."
+        },
+        {
+          "name": "a live folder page uses the card's current title, skips files a read leaves out, and stops at a folder swapped for a link",
+          "reason": "Host cannot create file/directory symbolic links (EPERM). No skip or product change applied."
+        }
+      ]
+    },
+    "runtimeWholeFiles": [
+      {
+        "file": "dev-watch.test.ts",
+        "passed": 1,
+        "failed": 0,
+        "existingSkipped": 0
+      },
+      {
+        "file": "server-update.test.ts",
+        "passed": 17,
+        "failed": 0,
+        "existingSkipped": 0
+      },
+      {
+        "file": "render.test.ts",
+        "passed": 7,
+        "failed": 0,
+        "existingSkipped": 0
+      },
+      {
+        "file": "jev-only.test.ts",
+        "passed": 1,
+        "failed": 0,
+        "existingSkipped": 0
+      },
+      {
+        "file": "bot-holds.test.ts",
+        "passed": 7,
+        "failed": 0,
+        "existingSkipped": 0
+      },
+      {
+        "file": "own-mcp-http.test.ts",
+        "passed": 9,
+        "failed": 0,
+        "existingSkipped": 1
+      },
+      {
+        "file": "grok.test.ts",
+        "passed": 11,
+        "failed": 0,
+        "existingSkipped": 0
+      }
+    ],
+    "typecheck": "passed",
+    "lint": "passed",
+    "allApiAndChatCasesRetained": true,
+    "productCodeChanged": false
+  },
+  "sourceFingerprints": {
+    "scripts/dev-watch.test.ts": "ec5ceb481b1abfa7527605f48681a5e110ff15b1b935eaef69542982e15a3263",
+    "server/chat-apps.test.ts": "47589330006fe6eee867609bb2c4a14820ecd47c3a6b24ab1381feb2b3d31a5c",
+    "server/data/render.test.ts": "76c7a0853b9d1780b3432b27e37d03a90150317f0365f0ae20f37d5c39c97e12",
+    "server/extractor/jev-only.test.ts": "042f35b44f55793160f82a899a4b29b11890b92df700a98dd0c8f7cbc2df68df",
+    "server/host/bot-holds.test.ts": "8c83f1ec5c8c9218ec458914523d5fef7a88c464bc98ba1c967c5e8924b6d481",
+    "server/index.test.ts": "baf1ab925904559159e188236d54316b99fbf25e750e6567d076a8ccc759b035",
+    "server/routes/own-mcp-http.test.ts": "e0ab0830f80133f0d2c2ee4d3c129846f0d14b1cb2cfced3a8a2a04b8552ab9d",
+    "server/server-update.test.ts": "03d4f37f065500d19f06d5d6794ee93d2b574fb455326fe959c497fb363a49af",
+    "server/tts/grok.test.ts": "b64faab9dbe7f9d522247d552575d6018acda3c57a48449c5bfd1f0bfa36c0fd"
+  },
+  "receipts": {
+    "continuous-api-before.json": "16ffc36e81a19c37dae50e114fa74013d3ed884a8adc89cbc8f30f77b2b7afa3",
+    "continuous-api-first.json": "a6953a8f72450900cc24dc8cd13e293fe56ff02a498eab27bd4237ee6e895d96",
+    "continuous-api-full-first.json": "4f57de0c12d005dd107157afec99cb47fd73a452cd41f641f35625a2cda624fd",
+    "runtime-contracts-before.json": "89ceaa414a1c0d2a1c503b6a197780f6a969a07e7b92b1ab83f41bb830276d87",
+    "runtime-contracts-final.json": "90ef342301d9ac4016c5aa6d1ea189114a7b9c830a2fbcbbb15e6b1c7f8cb48d",
+    "live-backup-before.json": "9afd8e02fb92467b6ad6b6428f9abd3f0bd38b77dfcbc9f9c58476609554a853",
+    "live-backup-final.json": "84af590d2992a9a0605c5d827c43646d6323ddb5c4d2a6f1748d3f12a24562a0",
+    "continuous-contract-typecheck-final.log": "728b59aba9d9069aaa45728cad8219dcc0c583cdd22e92487ec7e5bc448625b0",
+    "continuous-contract-lint-final.log": "61478c4065553712148e2804babc69c40a18edc4f422a8dee169cf9b8f6d938e"
+  },
+  "fullWindows": {
+    "run": 46622607912,
+    "sha": "d856f7435499bdc4d89c3136c8b4d35c64a140bd",
+    "status": "failed",
+    "totalFiles": 2843,
+    "failedFiles": 238,
+    "passed": 38469,
+    "failed": 412,
+    "skipped": 1026,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-d856f74354.json"
+  },
+  "boundaries": {
+    "rootSync": true,
+    "fullWindowsRerunAfterThisBatch": false,
+    "installationExecuted": false,
+    "noNewSkips": true,
+    "welinkDeferredByUser": true,
+    "noNewManualChat": true,
+    "noNativePrimaryChatRestored": true,
+    "noDataHashingFeatureAdded": true,
+    "watcherWindowsFailureNotClaimedFixed": true,
+    "hostSymbolicLinkPrivilegesUnchanged": true,
+    "userDataUsed": false,
+    "noVersionBump": true,
+    "merged": false,
+    "released": false
+  },
+  "rootSync": {
+    "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\continuous-api-contract-root-sync.json",
+    "sha256": "781b804a1874d443675d81c9bdf7d4fd45038bdd784f8b9ad76a766486b5eaac",
+    "indexPreserved": true
+  }
+}

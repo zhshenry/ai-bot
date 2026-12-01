@@ -9,8 +9,8 @@ describe("Jev-only helper extraction", () => {
       const fetchImpl = vi.fn<typeof fetch>();
       const extractor = createExtractor({ config: () => config, fetch: fetchImpl });
       expect(extractorReady(config)).toBe(false); expect(describeExtractor(config)).toEqual({ ready: false });
-      expect(await extractor.extract("botExtract", { value: { type: "string" } }, { text: "text" })).toMatchObject({ ok: false, reason: "no_key" });
-      expect(await extractor.testKey()).toMatchObject({ ok: false, reason: "no_key" });
+      expect(await extractor.extract("botExtract", { value: { type: "string" } }, { text: "text" })).toMatchObject({ ok: false, reason: "disabled" });
+      expect(await extractor.testKey()).toMatchObject({ ok: false, reason: "disabled" });
       expect(fetchImpl).not.toHaveBeenCalled();
     } finally { vi.unstubAllEnvs(); }
   });

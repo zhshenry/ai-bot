@@ -807,12 +807,15 @@ describe("a live folder page", () => {
     live.mockReturnValue([{ threadId: THREAD, messageId: "m1" }]);
     await apps.refreshLive();
     busy = true;
-    writeFileSync(join(dash, "data.csv"), "day,sales\n1,13\n");
+    const updated = "day,sales\n1,13\n2,26\n";
+    writeFileSync(join(dash, "data.csv"), updated);
     expect(await apps.refreshLive()).toBe(0);
     expect(row("m1").app).toMatchObject({ rev: 0 });
+    expect(apps.docs.readFile(row("m1").app!.doc, "data.csv")?.toString()).toBe("day,sales\n1,10\n");
     busy = false;
     expect(await apps.refreshLive()).toBe(1);
     expect(row("m1").app).toMatchObject({ rev: 1 });
+    expect(apps.docs.readFile(row("m1").app!.doc, "data.csv")?.toString()).toBe(updated);
   });
 
   it("tries a folder again later when it was briefly not found, without another change", async () => {

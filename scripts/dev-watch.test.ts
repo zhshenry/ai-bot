@@ -36,8 +36,9 @@ it("ignores temporary Electron profiles while source changes and HTTP serving ke
     expect(changes).not.toContain(normalizePath(journal));
     expect(errors).toEqual([]);
     const response = await fetch(server.resolvedUrls!.local[0]!);
-    expect(response.ok).toBe(true);
-    expect(await response.text()).toContain("AI Bot watcher fixture");
+    const html = await response.text();
+    expect(response.ok, `${response.status}: ${html}`).toBe(true);
+    expect(html).toContain("AI Bot watcher fixture");
   } finally {
     await server?.close();
     rmSync(target, { recursive: true, force: true });

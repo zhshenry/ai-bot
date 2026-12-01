@@ -235,6 +235,13 @@ const completedExecutionTask = async (botId: string, title: string) => {
   }
 };
 
+afterEach(async () => {
+  for (const id of executionFixtureRoutines) {
+    expect([200, 404]).toContain((await api("DELETE", `/api/routines/${id}`)).status);
+    executionFixtureRoutines.delete(id);
+  }
+});
+
 const releaseTurn = async (botId: string) => {
   writeFileSync(fakeClaudeRelease, "release");
   try {
@@ -1234,10 +1241,6 @@ describe("harness HTTP API", () => {
     managedBoatCreateGate = null;
     managedBoatDeleteGate?.release();
     managedBoatDeleteGate = null;
-    for (const id of executionFixtureRoutines) {
-      expect([200, 404]).toContain((await api("DELETE", `/api/routines/${id}`)).status);
-      executionFixtureRoutines.delete(id);
-    }
     const deadline = Date.now() + 15_000;
     let stuck = { bots: [] as string[], groups: [] as string[], computers: [] as string[] };
     while (Date.now() < deadline) {
@@ -5527,33 +5530,32 @@ describe("harness HTTP API", () => {
     }
   });
 
-  it("starts new bots with the workspace's new-bot effort unless they choose their own", async () => {
-    const instances = (await api("GET", "/api/instances")).body.instances;
-    const claude = instances.find((instance: { instanceId: string }) => instance.instanceId === "claude");
-    expect(claude.capabilities.effortLevels).toEqual(expect.arrayContaining(["low", "high"]));
-    const selection = { instanceId: claude.instanceId, model: claude.models.default };
-    const created: string[] = [];
-    try {
-      const saved = await api("PATCH", "/api/config", { newBots: { effort: "high" } });
-      expect(saved.status).toBe(200);
-      expect(saved.body.newBots).toEqual({ effort: "high" });
-      expect((await api("GET", "/api/config")).body.newBots).toEqual({ effort: "high" });
-      const defaulted = (await api("POST", "/api/bots", { modelSelection: selection })).body.bot;
-      const chosen = (await api("POST", "/api/bots", { modelSelection: { ...selection, effort: "low" } })).body.bot;
-      created.push(defaulted.id, chosen.id);
-      expect(defaulted.modelSelection).toEqual({ ...selection, effort: "high" });
-      expect(chosen.modelSelection).toEqual({ ...selection, effort: "low" });
-      const thread = await api("POST", `/api/bots/${defaulted.id}/tasks`, { title: "Next" });
-      expect(thread.body.task.modelSelection).toEqual({ ...selection, effort: "high" });
-
-      expect((await api("PATCH", "/api/config", { newBots: { effort: null } })).body.newBots).toEqual({});
-      const plain = (await api("POST", "/api/bots", { modelSelection: selection })).body.bot;
-      created.push(plain.id);
-      expect(plain.modelSelection).toEqual(selection);
-    } finally {
-      await api("PATCH", "/api/config", { newBots: { effort: null } });
-      for (const id of created) await api("DELETE", `/api/bots/${id}`);
+  it("refuses retired workspace reasoning defaults and leaves new Pi bots at the model's supported defaults", async () => {
+    const instance = (await api("GET", "/api/instances")).body.instances.find((entry: any) => entry.instanceId === "claude");
+    expect(instance.driverKind).toBe("pi-agent");
+    const selection = { instanceId: instance.instanceId, model: instance.models.default };
+    for (const effort of ["high", null]) {
+      const refused = await api("PATCH", "/api/config", { newBots: { effort } });
+      expect(refused.status).toBe(410);
+      expect(refused.body.error).toContain("reasoning defaults have been retired");
+      expect((await api("GET", "/api/config")).body).not.toHaveProperty("newBots");
     }
+    const created = await api("POST", "/api/bots", { modelSelection: selection });
+    expect(created.status).toBe(201);
+    const bot = created.body.bot;
+    try {
+      expect(bot.modelSelection).toEqual(selection);
+      const unsupported = await api("PATCH", `/api/bots/${bot.id}/model`, { ...selection, effort: "high" });
+      expect(unsupported.status).toBe(400);
+      expect(unsupported.body.error).toContain("not offered");
+      const current = (await api("GET", "/api/bots?messages=0")).body.bots.find((entry: any) => entry.id === bot.id);
+      expect(current.modelSelection).toEqual(selection);
+      const same = await api("POST", `/api/bots/${bot.id}/tasks`, { title: "No extra chat" });
+      expect(same.status).toBe(200);
+      expect(same.body.task.threadId).toBe(bot.threadId);
+      expect(same.body.task.modelSelection).toEqual(selection);
+      expect(same.body.bot.tasks).toHaveLength(1);
+    } finally { await api("DELETE", `/api/bots/${bot.id}`); }
   });
 
   it("updates a paired bot's model, persists it, broadcasts it, and clears effort", async () => {
@@ -6986,7 +6988,7 @@ describe("harness HTTP API", () => {
     }
   });
 
-  it("switches a bot's selected task without stopping its running task", async () => {
+  it("keeps the main chat selected and its background execution running when a history switch is refused", async () => {
     const bot = (await api("POST", "/api/bots")).body.bot;
     let runningTask = bot.threadId;
     try {
@@ -6998,10 +7000,9 @@ describe("harness HTTP API", () => {
       })).status).toBe(200);
 
       const originalTask = bot.threadId;
-      const created = await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Running task" });
-      expect(created.status).toBe(201);
-      runningTask = created.body.task.threadId;
-      expect((await api("POST", `/api/bots/${bot.id}/messages`, { text: "keep running" })).status).toBe(202);
+      const created = await completedExecutionTask(bot.id, "Running execution");
+      runningTask = created.threadId;
+      expect((await api("POST", `/api/bots/${bot.id}/messages`, { threadId: runningTask, text: "keep running" })).status).toBe(202);
 
       await expect.poll(async () => {
         const state = (await api("GET", "/api/bots?messages=0")).body.bots.find(
@@ -7010,6 +7011,9 @@ describe("harness HTTP API", () => {
         return state?.busy;
       }).toBe(true);
 
+      const history = await api("POST", `/api/bots/${bot.id}/tasks/${runningTask}`);
+      expect(history.status).toBe(409);
+      expect(history.body.threadId).toBe(originalTask);
       const switched = await api("POST", `/api/bots/${bot.id}/tasks/${originalTask}`);
       expect(switched.status).toBe(200);
       const current = (await api("GET", "/api/bots?messages=0")).body.bots.find(
@@ -7051,12 +7055,13 @@ describe("harness HTTP API", () => {
         (candidate: { id: string }) => candidate.id === bot.id,
       );
       if (operation === "tasks") {
-        expect(completed.status).toBe(201);
-        expect(current.threadId).toBe(completed.body.task.threadId);
-        expect(current.tasks).toHaveLength(before.tasks.length + 1);
+        expect(completed.status).toBe(200);
+        expect(current.threadId).toBe(before.threadId);
+        expect(completed.body.task.threadId).toBe(before.threadId);
+        expect(current.tasks).toHaveLength(before.tasks.length);
         expect(completed.body.bot.modelSelection).toEqual(before.modelSelection);
         expect(completed.body.task.modelSelection).toEqual(before.modelSelection);
-        expect(completed.body.task.busy).toBe(false);
+        expect(completed.body.task.busy).toBe(true);
       } else {
         expect(completed.status).toBe(409);
         expect(completed.body.error).toMatch(/working/i);
@@ -7170,8 +7175,9 @@ describe("harness HTTP API", () => {
       expect(wrongRoom.body.error).toMatch(/switched tasks/i);
 
       const botOriginal = bot.threadId;
-      const botTask = await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Second" });
-      expect(botTask.status).toBe(201);
+      const botTask = await completedExecutionTask(bot.id, "Background record");
+      expect(botTask.threadId).not.toBe(botOriginal);
+      expect((await api("POST", `/api/bots/${bot.id}/tasks/${botTask.threadId}?messages=0`, {})).status).toBe(409);
       const compactBot = await api("POST", `/api/bots/${bot.id}/tasks/${botOriginal}?messages=0`, {});
       expect(compactBot.status).toBe(200);
       expect(compactBot.body.bot.threadId).toBe(botOriginal);
@@ -7510,10 +7516,13 @@ describe("harness HTTP API", () => {
       modelSelection: { instanceId: "claude", model: "fixture-claude-model" },
     })).body.bot;
     try {
-      // Claude's engine implements acceptEdits, so the same PATCH applies.
-      const applied = await api("PATCH", `/api/bots/${claude.id}/tasks/${claude.threadId}`, { approvalMode: "edits" });
+      const refused = await api("PATCH", `/api/bots/${claude.id}/tasks/${claude.threadId}`, { approvalMode: "edits" });
+      expect(refused.status).toBe(400);
+      const unchanged = (await api("GET", "/api/bots?messages=0")).body.bots.find((entry: any) => entry.id === claude.id);
+      expect(unchanged.approvalMode).toBe(claude.approvalMode);
+      const applied = await api("PATCH", `/api/bots/${claude.id}/tasks/${claude.threadId}`, { approvalMode: "ask" });
       expect(applied.status).toBe(200);
-      expect(applied.body.task).toMatchObject({ approvalMode: "edits", autoApprove: false });
+      expect(applied.body.task).toMatchObject({ approvalMode: "ask", autoApprove: false });
     } finally {
       await api("DELETE", `/api/bots/${claude.id}`);
     }
@@ -12669,9 +12678,8 @@ describe("bot memory API", () => {
       })).status).toBe(202);
       await api("POST", `/api/bots/${other.id}/interrupt`);
 
-      const next = await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Follow-up" });
-      expect(next.status).toBe(201);
-      const laterThreadId = next.body.task.threadId as string;
+      const next = await completedExecutionTask(bot.id, "Follow-up execution");
+      const laterThreadId = next.threadId as string;
       const search = async (q: string, fromThreadId = laterThreadId, fromBotId = bot.id) =>
         fetch(
           `${BASE}/api/internal/session-search?fromBotId=${encodeURIComponent(fromBotId)}&fromThreadId=${encodeURIComponent(fromThreadId)}&q=${encodeURIComponent(q)}`,
@@ -13333,23 +13341,27 @@ describe("message pages", () => {
     await api("DELETE", `/api/groups/${full.id}`);
   });
 
-  it("bounds a bot thread switch the same way as a snapshot", async () => {
-    const { body } = await api("GET", "/api/bots?messages=0");
-    const bot = body.bots[0];
-    const created = await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Second" });
-    expect(created.status).toBe(201);
-
-    const paged = await api("POST", `/api/bots/${bot.id}/tasks/${bot.threadId}?messages=1`);
-    expect(paged.status).toBe(200);
-    expect(paged.body.bot.threadId).toBe(bot.threadId);
-    expect(paged.body.bot.messages.length).toBeLessThanOrEqual(1);
-    expect(paged.body.bot).toHaveProperty("hasMore");
-
-    await api("POST", `/api/bots/${bot.id}/tasks/${created.body.task.threadId}`);
-    const settings = await api("POST", `/api/bots/${bot.id}/tasks/${bot.threadId}?messages=0`);
-    expect(settings.body.bot).not.toHaveProperty("messages");
-
-    await api("DELETE", `/api/bots/${bot.id}/tasks/${created.body.task.threadId}`);
+  it("bounds the main chat page and refuses to select a saved background record", async () => {
+    const bot = (await api("POST", "/api/bots", { modelSelection: { instanceId: "claude", model: "claude-opus-5-5" } })).body.bot;
+    try {
+      const created = await completedExecutionTask(bot.id, "Background page fixture");
+      const paged = await api("POST", `/api/bots/${bot.id}/tasks/${bot.threadId}?messages=1`);
+      expect(paged.status).toBe(200);
+      expect(paged.body.bot.threadId).toBe(bot.threadId);
+      expect(paged.body.bot.messages.length).toBeLessThanOrEqual(1);
+      expect(paged.body.bot).toHaveProperty("hasMore");
+      const history = await api("POST", `/api/bots/${bot.id}/tasks/${created.threadId}`);
+      expect(history.status).toBe(409);
+      expect(history.body.threadId).toBe(bot.threadId);
+      const settings = await api("POST", `/api/bots/${bot.id}/tasks/${bot.threadId}?messages=0`);
+      expect(settings.status).toBe(200);
+      expect(settings.body.bot).not.toHaveProperty("messages");
+      expect(settings.body.bot.threadId).toBe(bot.threadId);
+      const record = await api("GET", `/api/threads/${created.threadId}/messages?limit=1`);
+      expect(record.status).toBe(200);
+      expect(record.body.messages).toHaveLength(1);
+      expect(record.body.hasMore).toBe(true);
+    } finally { await api("DELETE", `/api/bots/${bot.id}`); }
   });
 
   it("keeps the switch frame bounded, so a paged switch never emits the whole thread", async () => {

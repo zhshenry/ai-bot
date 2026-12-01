@@ -55,7 +55,11 @@ describe("Grok voice", () => {
     expect(() => speak(missing, "hi")).toThrow("Add an xAI key");
     expect(await listVoices(missing)).toEqual([]);
     expect(seen).toHaveLength(0);
-    expect(describeVoice(config)).toEqual({ configured: true, ready: true, provider: "xai", voice: "ara", baseUrl: "", model: "" });
+    const described = describeVoice(config);
+    expect(described).toMatchObject({ configured: true, ready: true, provider: "xai", voice: "ara", baseUrl: "", model: "" });
+    expect(described).not.toHaveProperty("key");
+    expect(JSON.stringify(described)).not.toContain("fixture-xai-key");
+    expect(JSON.stringify(describeVoice(missing))).not.toContain("eleven-key");
     const noVoice: AppConfig = { xai: config.xai, tts: { provider: "xai" } };
     expect(voiceReady(noVoice)).toBe(false);
     expect(voiceReady(noVoice, "eve")).toBe(true);

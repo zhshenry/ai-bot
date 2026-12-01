@@ -123,7 +123,7 @@
   },
   "boundaries": {
     "rootSync": true,
-    "fullWindowsRerunAfterThisBatch": false,
+    "fullWindowsRerunAfterThisBatch": true,
     "installationExecuted": false,
     "welinkDeferredByUser": true,
     "noNewSkips": true,
@@ -142,5 +142,17 @@
     "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\pi-task-approval-root-sync.json",
     "sha256": "c56e13bde1b44032bfc9d4646be610139ec45c3ab4b1ac641b7842c8277f8a2f",
     "indexPreserved": true
+  },
+  "fullWindowsAfterBatch": {
+    "run": 46622607912,
+    "sha": "d856f7435499bdc4d89c3136c8b4d35c64a140bd",
+    "status": "failed",
+    "totalFiles": 2843,
+    "failedFiles": 238,
+    "passed": 38469,
+    "failed": 412,
+    "skipped": 1026,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-d856f74354.json"
   }
 }

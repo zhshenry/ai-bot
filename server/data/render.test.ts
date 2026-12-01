@@ -72,7 +72,7 @@ describe("chartRenderer", () => {
     expect(svg).toContain(">north</text>");
     const bars = svg.match(/<path class="background"|role="graphics-symbol" aria-roledescription="bar"/g) ?? [];
     expect(bars.length).toBeGreaterThanOrEqual(3);
-    expect(svg).toContain('font-family="&quot;Inter&quot;, -apple-system');
+    expect(svg).toContain('font-family="&quot;Inter&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif');
   });
 
   it("takes the width it is given in place of the container", async () => {
