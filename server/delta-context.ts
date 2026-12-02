@@ -290,7 +290,7 @@ export class Handoffs {
     if (event.type === "session.started") {
       if (!event.sessionId || event.sessionId === pending.session || pending.accepted) return;
       pending.session = event.sessionId;
-      pending.replaced = event.sessionId !== pending.resumeCursor;
+      pending.replaced = event.sessionId !== pending.resumeCursor || event.rebuilt === true;
       pending.rebuilt = event.rebuilt === true;
       // Nothing the old session held is trusted for its replacement.
       if (pending.replaced) this.store.write(pending.botId, event.threadId, pending.instanceId, { ids: [] });

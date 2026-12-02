@@ -1,4 +1,3 @@
-// Real server, fake Claude CLI with a slow `auth status` (each probe may take up to its 8 s timeout).
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -6,8 +5,9 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { afterEach, expect, it } from "vitest";
-import { runControlAiBot, verificationServerEnvironment } from "../scripts/control-ai-bot.ts";
+import { runControlAiBot, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-ai-bot.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
+import { startPiFixture } from "../scripts/testing/pi-fixture.ts";
 import { freePortBlock } from "./testing/ports.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -15,28 +15,41 @@ const FAKE_CLI = join(ROOT, "server/testing/fake-claude-cli.ts");
 
 const homes: string[] = [];
 const children: ChildProcess[] = [];
+const providers: Array<Awaited<ReturnType<typeof startPiFixture>>> = [];
 
 afterEach(async () => {
   for (const child of children.splice(0)) await waitForExit(child, { signal: "SIGTERM" });
+  for (const provider of providers.splice(0)) await provider.close();
   for (const home of homes.splice(0)) await removeTempDir(home);
 });
 
 function freshHome(more: Record<string, unknown> = {}): string {
   const home = mkdtempSync(join(tmpdir(), "aibot-boot-readiness-"));
   homes.push(home);
+  mkdirSync(join(home, ".claude"), { recursive: true });
+  writeFileSync(join(home, ".claude", "settings.json"), JSON.stringify({ model: "fixture-model" }));
   mkdirSync(join(home, "tmp"), { recursive: true });
   writeFileSync(join(home, "config.json"), JSON.stringify({
-    instances: { claude: { driver: "claudeAgent", displayName: "Verification fixture", config: { cli: FAKE_CLI } }, ...more },
+    instances: { claude: { driver: "claudeAgent", cliConnected: true, displayName: "Verification fixture", config: { cli: FAKE_CLI } }, ...more },
   }));
   return home;
 }
 
-async function boot(home: string, knobs: Record<string, string> = {}) {
+async function boot(home: string, knobs: Record<string, string> = {}, configureChat = true) {
   const port = await freePortBlock([0, 1]);
   const base = `http://127.0.0.1:${port}`;
-  const child = spawn(process.execPath, ["--experimental-strip-types", join(ROOT, "server/index.ts")], {
-    cwd: ROOT,
-    env: verificationServerEnvironment({ ...process.env, ...knobs }, home, port),
+  if (configureChat) {
+    const models = ["fixture-model"];
+    const provider = await startPiFixture({ dataDir: home, harnessOrigin: base, scripted: true, models, defaultPlan: { reply: "Ready." }, generateText: () => "Fixture summary" });
+    providers.push(provider);
+    const configFile = join(home, "config.json"), config = JSON.parse(readFileSync(configFile, "utf8"));
+    config.defaultModelSelection = { instanceId: "pi-agent", model: models[0] };
+    config.instances["pi-agent"] = { driver: "pi-agent", config: { url: provider.url, key: "fixture-only", protocol: "openai-completions", models } };
+    writeFileSync(configFile, JSON.stringify(config));
+  }
+  const env = { ...verificationServerEnvironment(process.env, home, port), ...knobs };
+  const child = spawn(process.execPath, verificationServerArgs(env), {
+    cwd: ROOT, env,
     stdio: ["ignore", "pipe", "pipe"],
   });
   children.push(child);
@@ -58,13 +71,13 @@ async function boot(home: string, knobs: Record<string, string> = {}) {
 }
 
 it("makes a first run's starter bot on the engine a new bot gets", async () => {
-  const server = await boot(freshHome());
+  const server = await boot(freshHome(), {}, false);
   const { bots } = await server.get("/api/bots?messages=0");
   expect(bots).toHaveLength(1);
-  expect(bots[0].modelSelection).toMatchObject({ instanceId: "claude", model: expect.stringMatching(/.+/) });
+  expect(bots[0].modelSelection).toMatchObject({ instanceId: "pi-agent", model: "" });
 });
 
-it("answers on a later start while an engine CLI is still being probed, and runs turns once it has answered", async () => {
+it("answers direct and group chats while a local application is being probed and reports its detected version and local configuration", async () => {
   const home = freshHome();
   const first = await boot(home);
   const [starter] = (await first.get("/api/bots?messages=0")).bots;
@@ -73,14 +86,15 @@ it("answers on a later start while an engine CLI is still being probed, and runs
   await first.stop();
 
   const probes = join(home, "probes.log");
-  const release = join(home, "release-auth");
+  const release = join(home, "release-version");
   const dump = join(home, "fake-claude-dump.json");
-  const server = await boot(home, { FAKE_CLAUDE_PROBE_LOG: probes, FAKE_CLAUDE_HOLD_AUTH: release });
+  const server = await boot(home, { FAKE_CLAUDE_PROBE_LOG: probes, FAKE_CLAUDE_HOLD_VERSION: release });
+  const probing = server.get("/api/instances?fresh=1");
   // The probe the server is still waiting on is alive: health did not wait
   // for it (the server would have killed it at its timeout first).
   let held = 0;
   await expect.poll(() => {
-    held = existsSync(probes) ? Number(/^auth (\d+)$/m.exec(readFileSync(probes, "utf8"))?.[1] ?? 0) : 0;
+    held = existsSync(probes) ? Number(/^version (\d+)$/m.exec(readFileSync(probes, "utf8"))?.[1] ?? 0) : 0;
     return held;
   }, { timeout: 10_000 }).toBeGreaterThan(0);
   expect(() => process.kill(held, 0)).not.toThrow();
@@ -91,14 +105,14 @@ it("answers on a later start while an engine CLI is still being probed, and runs
   expect(existsSync(dump)).toBe(false);
   expect(() => process.kill(held, 0)).not.toThrow();
   writeFileSync(release, "");
+  await probing;
 
   expect((await server.control("wait", "--bot", starter.id, "--task", starter.threadId, "--timeout", "30")).status).toBe("settled");
   expect((await server.control("wait", "--channel", room.id, "--timeout", "30")).status).toBe("settled");
-  const seen = JSON.parse(readFileSync(dump, "utf8"));
-  expect(seen.argv[seen.argv.indexOf("--autocompact") + 1]).toBe("200000");
-  const { instances } = await server.get("/api/instances");
-  expect(instances.find((instance: { instanceId: string }) => instance.instanceId === "claude")?.snapshot)
-    .toMatchObject({ state: "available", authenticated: true });
+  const prompts = readFileSync(join(home, "pi-prompts.jsonl"), "utf8");
+  expect(prompts).toContain("Right after the start, in a room");
+  await expect.poll(async () => (await server.get("/api/instances")).instances.find((instance: { instanceId: string }) => instance.instanceId === "claude")?.snapshot)
+    .toMatchObject({ state: "available", version: expect.stringContaining("Claude Code") });
 }, 60_000);
 
 it.skipIf(process.platform === "win32")("runs a turn on a later start once its own engine has answered, while another engine's CLI is still being probed", async () => {
@@ -108,16 +122,16 @@ it.skipIf(process.platform === "win32")("runs a turn on a later start once its o
   const slowCli = join(scratch, "slow-claude");
   writeFileSync(slowCli, `#!/bin/sh\nFAKE_CLAUDE_PROBE_LOG='${slowProbes}' FAKE_CLAUDE_HOLD_VERSION='${slowRelease}' exec '${FAKE_CLI}' "$@"\n`, { mode: 0o755 });
   writeFileSync(slowRelease, "");
-  const home = freshHome({ slow: { driver: "claudeAgent", displayName: "Slow fixture", config: { cli: slowCli } } });
+  const home = freshHome({ slow: { driver: "claudeAgent", cliConnected: true, displayName: "Slow fixture", config: { cli: slowCli } } });
   const first = await boot(home);
   const [starter] = (await first.get("/api/bots?messages=0")).bots;
-  expect(starter.modelSelection.instanceId).toBe("claude");
+  expect(starter.modelSelection.instanceId).toBe("pi-agent");
   await first.stop();
 
   rmSync(slowRelease);
   rmSync(slowProbes, { force: true });
-  const dump = join(home, "fake-claude-dump.json");
   const server = await boot(home);
+  const probing = server.get("/api/instances?fresh=1");
   let held = 0;
   await expect.poll(() => {
     held = existsSync(slowProbes) ? Number(/^version (\d+)$/m.exec(readFileSync(slowProbes, "utf8"))?.[1] ?? 0) : 0;
@@ -127,9 +141,9 @@ it.skipIf(process.platform === "win32")("runs a turn on a later start once its o
   await server.control("send", "--bot", starter.id, "--task", starter.threadId, "--text", "Right after the start");
   expect((await server.control("wait", "--bot", starter.id, "--task", starter.threadId, "--timeout", "6")).status).toBe("settled");
   expect(() => process.kill(held, 0)).not.toThrow();
-  const seen = JSON.parse(readFileSync(dump, "utf8"));
-  expect(seen.argv[seen.argv.indexOf("--autocompact") + 1]).toBe("200000");
+  expect(readFileSync(join(home, "pi-prompts.jsonl"), "utf8")).toContain("Right after the start");
   writeFileSync(slowRelease, "");
+  await probing;
 }, 60_000);
 
 it("starts the words a later start restored before a message sent while the engines are read", async () => {
@@ -145,11 +159,13 @@ it("starts the words a later start restored before a message sent while the engi
   } finally { db.close(); }
 
   const probes = join(home, "probes.log");
-  const release = join(home, "release-auth");
-  const server = await boot(home, { FAKE_CLAUDE_PROBE_LOG: probes, FAKE_CLAUDE_HOLD_AUTH: release });
-  await expect.poll(() => existsSync(probes) && /^auth \d+$/m.test(readFileSync(probes, "utf8")), { timeout: 10_000 }).toBe(true);
+  const release = join(home, "release-version");
+  const server = await boot(home, { FAKE_CLAUDE_PROBE_LOG: probes, FAKE_CLAUDE_HOLD_VERSION: release });
+  const probing = server.get("/api/instances?fresh=1");
+  await expect.poll(() => existsSync(probes) && /^version \d+$/m.test(readFileSync(probes, "utf8")), { timeout: 10_000 }).toBe(true);
   await server.control("send", "--bot", starter.id, "--task", starter.threadId, "--text", "Sent while the engines are read");
   writeFileSync(release, "");
+  await probing;
 
   const said = async () => ((await server.get(`/api/threads/${starter.threadId}/messages?limit=100`)).messages as Array<{ role: string; text?: string }>)
     .filter((message) => message.role === "user").map((message) => message.text);

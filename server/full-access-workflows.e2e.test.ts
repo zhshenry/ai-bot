@@ -3,11 +3,13 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { closeSync, existsSync, openSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
+import { launchVerificationServer, runControlAiBot, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-ai-bot.ts";
 import { waitForExit } from "./testing/cleanup.ts";
+import { piTaskFixture } from "./testing/pi-task-fixture.ts";
+import type { PiBotPlan } from "../scripts/testing/pi-fixture-plan.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
 import { readRegistry, writeRegistry } from "./testing/registry.ts";
 
@@ -15,12 +17,14 @@ it("applies requested Full Access workflows through MCP without duplicate approv
   const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
   const { url, dataDir, logPath } = fixture.info;
   const planPath = join(dataDir, "room-plan.json");
-  const plans: Record<string, { turns: any[] }> = {};
+  const plans: Record<string, PiBotPlan> = {};
   const evidence: unknown[] = [];
   const guardedRoutes = new Map<string, string>();
   let restarted: ChildProcess | undefined;
-  const providerTurns = (): any[] => existsSync(`${planPath}.evidence.jsonl`)
+  const setupTurns = new Set<string>();
+  const allTurns = (): any[] => existsSync(`${planPath}.evidence.jsonl`)
     ? readFileSync(`${planPath}.evidence.jsonl`, "utf8").trim().split("\n").filter(Boolean).map(line => JSON.parse(line)) : [];
+  const providerTurns = () => allTurns().filter(turn => !setupTurns.has(turn.fixtureTurnId));
   const api = async (method: string, path: string, body?: unknown, status = 200, token?: string) => {
     const response = await fetch(`${url}${path}`, { method,
       headers: { "content-type": "application/json", origin: url, ...(token ? { authorization: `Bearer ${token}` } : {}) },
@@ -35,12 +39,11 @@ it("applies requested Full Access workflows through MCP without duplicate approv
   const bots = async () => (await api("GET", "/api/bots")).bots as any[];
   const messages = async (threadId: string) => (await api("GET", `/api/threads/${threadId}/messages?limit=100`)).messages as any[];
   const unanswered = async (threadId: string) => (await messages(threadId)).filter(message => message.card && !message.card.answered && !message.card.dismissed);
-  const step = (tool: string, args: unknown, expectError = false) => ({ tool, arguments: args, expectError });
+  const step = (tool: string, args: Record<string, unknown>, expectError = false) => ({ tool, arguments: args, expectError });
   const run = async (bot: any, threadId: string, text: string, steps: any[], options: { pending?: boolean; resumeReply?: string; guarded?: "ask" | "full" } = {}) => {
     const before = providerTurns().length;
     const reply = `Fixture result ${before}: ${text}`;
-    (plans[bot.id] ??= { turns: [] }).turns.push({ steps, reply });
-    if (options.resumeReply) plans[bot.id].turns.push({ reply: options.resumeReply });
+    plans[bot.id] = { steps, reply, resumeReply: options.resumeReply };
     writeFileSync(planPath, JSON.stringify(plans));
     const guardedInput = options.guarded ? { threadId, text, sendId: randomUUID(), expectedApprovalMode: options.guarded,
       expectedActiveLeafId: (await api("GET", `/api/threads/${threadId}/messages?limit=1`)).activeLeafId } : undefined;
@@ -48,13 +51,13 @@ it("applies requested Full Access workflows through MCP without duplicate approv
       : await cli("send", "--bot", bot.id, "--task", threadId, "--text", text);
     const expectedTurns = options.resumeReply ? 3 : 1; // caller, requested teammate, caller's one summary
     await expect.poll(() => providerTurns().length, { timeout: 25_000 }).toBe(before + expectedTurns);
-    expect((await cli("wait", "--bot", bot.id, "--task", threadId, "--timeout", "25")).status).toBe(options.pending ? "needs-user" : "settled");
+    expect((await cli("wait", "--bot", bot.id, "--task", threadId, "--timeout", "25")).status).toBe(options.pending ? "needs-user" : steps.at(-1)?.expectError ? "failed" : "settled");
     const turns = providerTurns().slice(before);
     const caller = turns.find(turn => turn.botId === bot.id);
     expect(caller.threadId).toBe(threadId);
     expect(caller.evidence.filter((entry: any) => entry.step)).toHaveLength(steps.length);
     for (const [index, call] of caller.evidence.filter((entry: any) => entry.step).entries()) {
-      expect(Boolean(call.response.error || call.response.result?.isError)).toBe(Boolean(steps[index].expectError));
+      expect(call.event.ok === false).toBe(Boolean(steps[index].expectError));
     }
     expect((await messages(threadId)).filter(message => message.role === "bot" && message.text === reply)).toHaveLength(1);
     if (!options.pending) expect(await unanswered(threadId)).toHaveLength(0);
@@ -73,21 +76,9 @@ it("applies requested Full Access workflows through MCP without duplicate approv
     return caller;
   };
   const restart = async () => {
-    const env: NodeJS.ProcessEnv = {};
-    for (const [key, value] of Object.entries(process.env)) {
-      if (["SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "LANG", "LC_ALL", "TZ"].includes(key.toUpperCase()) && value) env[key.toUpperCase()] = value;
-    }
-    Object.assign(env, {
-      HOME: dataDir, USERPROFILE: dataDir, AI_BOT_DATA_DIR: dataDir,
-      APPDATA: join(dataDir, "AppData", "Roaming"), LOCALAPPDATA: join(dataDir, "AppData", "Local"),
-      XDG_CONFIG_HOME: join(dataDir, ".config"), XDG_CACHE_HOME: join(dataDir, ".cache"),
-      XDG_DATA_HOME: join(dataDir, ".local", "share"), HERMES_HOME: join(dataDir, ".hermes"),
-      TEMP: join(dataDir, "tmp"), TMP: join(dataDir, "tmp"), TMPDIR: join(dataDir, "tmp"),
-      AI_BOT_PORT: new URL(url).port, AI_BOT_WEBHOOK_PORT: String(Number(new URL(url).port) + 1), PATH: dirname(process.execPath),
-      FAKE_CLAUDE_MODE: "happy", FAKE_CLAUDE_DUMP: fixture.turnTracePath,
-    });
+    const env = verificationServerEnvironment(process.env, dataDir, Number(new URL(url).port));
     const log = openSync(logPath, "a", 0o600);
-    restarted = spawn(process.execPath, ["--experimental-strip-types", fileURLToPath(new URL("./index.ts", import.meta.url))], {
+    restarted = spawn(process.execPath, verificationServerArgs(env), {
       cwd: fileURLToPath(new URL("..", import.meta.url)), env, stdio: ["ignore", log, log],
     });
     closeSync(log);
@@ -100,12 +91,20 @@ it("applies requested Full Access workflows through MCP without duplicate approv
   try {
     const chief = (await cli("new-bot", "--name", "Clive", "--section", "Operations")).bot;
     await api("PATCH", `/api/bots/${chief.id}`, { chiefOfStaff: true });
-    const ask = (await api("POST", `/api/bots/${chief.id}/tasks`, { title: "Ask sibling" }, 201)).task;
+    const tasks = piTaskFixture(dataDir, async (method, path, body) => {
+      const status = method === "POST" ? 201 : 200;
+      return { status, body: await api(method, path, body, status) };
+    });
+    const ask = await tasks.completedTask(chief.id, "Ask sibling");
+    const interrupted = await tasks.completedTask(chief.id, "Restart while awaiting teammate");
+    await tasks.close();
+    for (const turn of allTurns()) setupTurns.add(turn.fixtureTurnId);
     const peer = (await cli("new-bot", "--name", "Ada", "--section", "Operations")).bot;
     // Ada's own level is an explicit Ask, so the Chief's Full has something to raise.
     await api("PATCH", `/api/bots/${peer.id}`, { approvalMode: "ask" });
     const inverse = (await cli("new-bot", "--name", "Thread Full", "--section", "Private")).bot;
     const modelSelection = chief.modelSelection;
+    await cli("new-bot", "--name", "Research contact", "--section", "Research");
     await api("PATCH", "/api/config", { features: { skillAuthoring: true } });
 
     // This is fixture setup, not a production grant endpoint or bypass flag.
@@ -138,36 +137,33 @@ it("applies requested Full Access workflows through MCP without duplicate approv
 
     const skill = (name: string, instruction: string) => `---\nname: ${name}\ndescription: Summarize fixture-only monthly activity.\n---\n\n# Monthly fixture review\n\n${instruction}\n`;
     const schedule = { type: "cron", expression: "0 9 1 * *", timeZone: "America/New_York" };
-    const specialist = (name: string, section: string) => ({ action: "create", key: name,
-      fields: { name, title: "Research specialist", soul: "Use only fixture evidence.", section, modelSelection } });
     const created = await run(chief, chief.activeTaskId,
       "Set up my monthly reporting profile, save its reusable skill, schedule 9am New York time on the first of each month, and create Mira in Research.", [
-        step("propose_profile", { title: "Monthly reporting Chief", soul: "Report only verified fixture results.", reason: "Requested reporting profile" }),
+        step("propose_profile", { title: "Monthly reporting Chief", description: "Coordinates monthly fixture reports", soul: "Report only verified fixture results.", reason: "Requested reporting profile" }),
         step("list_triggers", {}),
         step("create_trigger", { when: "schedule", name: "Monthly fixture report", instructions: "Summarize fixture-only monthly results.", schedule }),
         step("skills_list", {}),
         step("skill_manage", { action: "create", skill_md: skill("monthly-fixture-review", "Read fixture notes and summarize the month."), source: "conversation" }),
-        step("list_team_setup", {}),
-        step("propose_team_setup", { reason: "Requested Research specialist and Chief description", newTeams: ["Research"], operations: [
-          specialist("Mira", "Research"), { action: "update", botId: chief.id, fields: { description: "Coordinates monthly fixture reports" } },
-        ] }),
+        step("list_bots", {}),
+        step("create_bot", { name: "Mira", section: "Research", role: "Research specialist", instructions: "Use only fixture evidence.", modelSelection }),
         step("create_bot", { name: "Theo", role: "Totals checker", instructions: "Check fixture totals before each report." }),
       ], { guarded: "full" });
-    expect(created.permissionMode).toBe("bypassPermissions");
-    for (const entry of created.evidence.filter((item: any) => ["propose_profile", "create_trigger", "skill_manage", "propose_team_setup"].includes(item.step?.tool))) {
+    expect(created.approvalMode).toBe("full");
+    for (const entry of created.evidence.filter((item: any) => ["propose_profile", "create_trigger", "skill_manage"].includes(item.step?.tool))) {
       // Triggers never wait on anything: their tool says so in its own words.
-      expect(entry.response.result.content[0].text).toContain(entry.step.tool === "create_trigger" ? "Do not ask for confirmation" : "No additional confirmation is needed");
-      expect(entry.response.result.content[0].text).not.toContain("End this turn and wait");
+      expect(entry.event.output).toContain(entry.step.tool === "create_trigger" ? "Do not ask for confirmation" : "No additional confirmation is needed");
+      expect(entry.event.output).not.toContain("End this turn and wait");
     }
     const updatedChief = (await bots()).find(bot => bot.id === chief.id);
-    expect(updatedChief).toMatchObject({ title: "Monthly reporting Chief", description: "Coordinates monthly fixture reports", soul: "Report only verified fixture results.", approvalMode: "full", managedSections: ["Research"] });
-    const createdTheo = created.evidence.find((item: any) => item.step?.tool === "create_bot");
-    expect(createdTheo.response.result.content[0].text).toMatch(/^Created @Theo in Operations/);
+    expect(updatedChief).toMatchObject({ title: "Monthly reporting Chief", description: "Coordinates monthly fixture reports", soul: "Report only verified fixture results.", approvalMode: "full" });
+    expect(created.tools).not.toEqual(expect.arrayContaining([expect.stringContaining("propose_team_setup")]));
+    const createdTheo = created.evidence.find((item: any) => item.step?.arguments.name === "Theo");
+    expect(createdTheo.event.output).toMatch(/^Created @Theo in Operations/);
     expect((await bots()).find(bot => bot.name === "Theo")).toMatchObject({ section: "Operations", title: "Totals checker",
       soul: "Check fixture totals before each report.", approvalMode: "full", autoApprove: false });
     const mira = (await bots()).find(bot => bot.name === "Mira");
     expect(mira).toMatchObject({ section: "Research", approvalMode: "full", autoApprove: false });
-    const apps = (bot: any) => ({ composio: bot.composio, connectorTools: bot.connectorTools, connectorScopes: bot.connectorScopes, mcpServers: bot.mcpServers });
+    const apps = (bot: any) => ({ connectorTools: bot.connectorTools, connectorScopes: bot.connectorScopes, mcpServers: bot.mcpServers });
     for (const made of [mira, (await bots()).find(bot => bot.name === "Theo")]) expect(apps(made)).toEqual(apps(updatedChief));
     const routine = (await api("GET", "/api/routines")).routines.find((item: any) => item.name === "Monthly fixture report");
     expect(routine).toMatchObject({ botId: chief.id, enabled: true, schedule });
@@ -179,15 +175,16 @@ it("applies requested Full Access workflows through MCP without duplicate approv
 
     const dump = JSON.parse(readFileSync(fixture.turnTracePath, "utf8"));
     const lateToken = dump.integrations.agents.env.AI_BOT_COMMS_TOKEN;
-    await api("POST", "/api/internal/team-setup-requests", { plan: { reason: "Late fixture token", operations: [specialist("Must not exist", "Operations")] } }, 401, lateToken);
+    await api("POST", "/api/internal/team-setup-requests", { plan: { reason: "Late fixture token", operations: [{ action: "create", fields: { name: "Must not exist" } }] } }, 401, lateToken);
 
-    await run(chief, chief.activeTaskId, "Update the named monthly skill, pause the report, update Mira, then delete Mira as requested.", [
+    await run(chief, chief.activeTaskId, "Update the named monthly skill and pause the report.", [
       step("skill_manage", { action: "update", skill_name: "monthly-fixture-review", skill_md: skill("monthly-fixture-review", "Read fixture notes, verify totals, and report missing data."), source: "conversation" }),
       step("list_triggers", {}), step("manage_trigger", { action: "pause", trigger_id: routine.id }),
-      step("propose_team_setup", { reason: "Requested Mira update", operations: [{ action: "update", botId: mira.id, fields: { title: "Verified research specialist" } }] }),
-      step("propose_bot_deletion", { bot_id: mira.id, reason: "User explicitly requested removal after the fixture check" }),
-      step("propose_team_setup", { reason: "Out-of-scope fixture check", operations: [{ action: "update", botId: inverse.id, fields: { title: "Must not apply" } }] }, true),
     ]);
+    expect((await bots()).find(bot => bot.id === inverse.id).title).not.toBe("Must not apply");
+    const edited = await api("PATCH", `/api/bots/${mira.id}`, { title: "Verified research specialist" });
+    expect(edited.bot.title).toBe("Verified research specialist");
+    await api("DELETE", `/api/bots/${mira.id}`);
     expect((await bots()).some(bot => bot.id === mira.id)).toBe(false);
     expect((await api("GET", "/api/routines")).routines.find((item: any) => item.id === routine.id)).toMatchObject({ enabled: false, nextRunAt: null, schedule });
     expect((await api("GET", `/api/bots/${chief.id}/skills/monthly-fixture-review`)).text).toContain("verify totals");
@@ -195,28 +192,33 @@ it("applies requested Full Access workflows through MCP without duplicate approv
     expect(updatedSkills.skills).toEqual([expect.objectContaining({ name: "monthly-fixture-review", enabled: true })]);
     expect(updatedSkills.staged).toHaveLength(0);
 
-    plans[peer.id] = { turns: [{ reply: "Fixture peer verified the reporting instructions." }] };
+    plans[peer.id] = { reply: "Fixture peer verified the reporting instructions." };
     await run(chief, chief.activeTaskId, "Have Ada independently verify the fixture reporting instructions and return the result.", [
-      step("coordinate_bots", { bot_ids: [peer.id], request_key: "verify-monthly", message: "Verify the fixture reporting instructions and state your result." }),
+      step("coordinate_bots", { bot_ids: [peer.id], message: "Verify the fixture reporting instructions and state your result." }),
     ], { guarded: "full", resumeReply: "Ada verified the fixture reporting instructions; requested work is complete." });
     const handoffs = readHandoffs(dataDir);
     expect(handoffs.length).toBeGreaterThan(0);
     expect(handoffs.every((node: any) => node.status === "completed")).toBe(true);
     expect(providerTurns().filter(turn => turn.botId === peer.id)).toHaveLength(1);
     const peerTurn = providerTurns().find(turn => turn.botId === peer.id)!;
-    expect(peerTurn.permissionMode).toBe("bypassPermissions");
+    expect(peerTurn.approvalMode).toBe("full");
     expect((await bots()).find(bot => bot.id === peer.id).approvalMode ?? "ask").toBe("ask");
     expect(await unanswered(peerTurn.threadId)).toHaveLength(0);
     expect((await messages(peerTurn.threadId)).some(message => message.kind === "activity" && /^Full access — handed on by Clive, a Chief of Staff on Full access$/.test(message.tool?.name ?? ""))).toBe(true);
-    evidence.push({ delegatedFullAccess: { peerThreadId: peerTurn.threadId, permissionMode: peerTurn.permissionMode } });
+    evidence.push({ delegatedFullAccess: { peerThreadId: peerTurn.threadId, approvalMode: peerTurn.approvalMode } });
 
     const askTurn = await run(chief, ask.threadId, "Change my own profile, routine and named skill, and add a specialist in this Ask task.", [
       step("propose_profile", { title: "Applied in Ask", reason: "Applies at every level" }),
       step("create_trigger", { when: "schedule", name: "Own Ask report", instructions: "Report from the Ask task.", schedule }),
       step("skill_manage", { action: "create", skill_md: skill("own-ask-review", "Applies at once as the bot's own skill."), source: "conversation" }),
-      step("propose_team_setup", { reason: "Ask task specialist", operations: [specialist("Ask specialist", "Operations")] }),
+      step("create_bot", { name: "Ask specialist", role: "Research specialist", instructions: "Use only fixture evidence." }),
     ], { guarded: "ask" });
-    expect(askTurn.permissionMode).not.toBe("bypassPermissions");
+    expect(askTurn.approvalMode).toBe("ask");
+    const historicalSend = await api("POST", `/api/bots/${chief.id}/messages/guarded`, {
+      threadId: ask.threadId, text: "New request on completed work", sendId: randomUUID(), expectedApprovalMode: "ask",
+      expectedActiveLeafId: (await api("GET", `/api/threads/${ask.threadId}/messages?limit=1`)).activeLeafId,
+    }, 409);
+    expect(historicalSend).toMatchObject({ error: expect.stringContaining("只读"), threadId: chief.activeTaskId });
     expect(await unanswered(ask.threadId)).toHaveLength(0);
     expect((await bots()).find(bot => bot.id === chief.id).title).toBe("Applied in Ask");
     expect((await bots()).some(bot => bot.name === "Ask specialist")).toBe(true);
@@ -238,7 +240,7 @@ it("applies requested Full Access workflows through MCP without duplicate approv
     const inverseTurn = await run(inverse, inverse.activeTaskId, "Apply my requested title in this Full Access task even though my bot default is Ask.", [
       step("propose_profile", { title: "Applied from Full task", reason: "User requested this title" }),
     ], { guarded: "full" });
-    expect(inverseTurn.permissionMode).toBe("bypassPermissions");
+    expect(inverseTurn.approvalMode).toBe("full");
     expect((await bots()).find(bot => bot.id === inverse.id)).toMatchObject({ title: "Applied from Full task", approvalMode: "ask" });
     expect(await unanswered(chief.activeTaskId)).toHaveLength(0);
     expect(providerTurns()).toHaveLength(7);
@@ -253,14 +255,13 @@ it("applies requested Full Access workflows through MCP without duplicate approv
     evidence.push({ persistedBots: persisted, routines: await api("GET", "/api/routines"), handoffs,
       fullMessages: await messages(chief.activeTaskId), askMessages: await messages(ask.threadId), inverseMessages: await messages(inverse.activeTaskId) });
 
-    const interrupted = (await api("POST", `/api/bots/${chief.id}/tasks`, { title: "Restart while awaiting teammate" }, 201)).task;
     const gate = join(dataDir, "restart-peer.gate");
     const peerWorking = join(dataDir, "restart-peer.ready");
-    plans[chief.id].turns.push({ steps: [step("coordinate_bots", { bot_ids: [peer.id], request_key: "restart-proof", message: "Wait at the isolated fixture gate." })],
-      reply: "Assigned the restart check" }, { reply: "Reviewed the resumed check" });
-    plans[peer.id].turns.push({ gateFile: gate, readyFile: peerWorking, reply: "The gated check finished" });
+    plans[chief.id] = { steps: [step("coordinate_bots", { bot_ids: [peer.id], message: "Wait at the isolated fixture gate." })],
+      reply: "Assigned the restart check", resumeReply: "Reviewed the resumed check" };
+    plans[peer.id] = { gateFile: gate, readyFile: peerWorking, reply: "The gated check finished" };
     writeFileSync(planPath, JSON.stringify(plans));
-    const pendingInput = { threadId: interrupted.threadId, text: "Coordinate the gated restart check.", sendId: randomUUID(), expectedActiveLeafId: null, expectedApprovalMode: "full" };
+    const pendingInput = { threadId: interrupted.threadId, text: "Coordinate the gated restart check.", sendId: randomUUID(), expectedActiveLeafId: (await api("GET", `/api/threads/${interrupted.threadId}/messages?limit=1`)).activeLeafId, expectedApprovalMode: "full" };
     const pendingReceipt = await api("POST", `/api/bots/${chief.id}/messages/guarded`, pendingInput, 202);
     const pendingRoute = `/api/bots/${chief.id}/requests/${pendingInput.sendId}?threadId=${interrupted.threadId}`;
     await expect.poll(async () => {
@@ -281,7 +282,7 @@ it("applies requested Full Access workflows through MCP without duplicate approv
     await expect.poll(async () => (await messages(interrupted.threadId)).some(message => message.text === "Reviewed the resumed check"), { timeout: 25_000 }).toBe(true);
     const [rerun, review] = providerTurns().slice(beforeRestart);
     expect(providerTurns()).toHaveLength(beforeRestart + 2);
-    expect(rerun).toMatchObject({ botId: peer.id, resumed: false, permissionMode: "bypassPermissions" });
+    expect(rerun).toMatchObject({ botId: peer.id, resumed: false, approvalMode: "full" });
     expect(JSON.stringify(rerun.prompt)).toContain("this turn continues it");
     expect(review).toMatchObject({ botId: chief.id, threadId: interrupted.threadId, resumed: true });
     expect(JSON.stringify(review.prompt)).toContain("A restart cut these teammates' turns: Ada (resumed once in place");
@@ -299,7 +300,7 @@ it("applies requested Full Access workflows through MCP without duplicate approv
     await waitForExit(restarted, { signal: "SIGTERM" });
     const evidencePath = `${logPath}.full-access.json`;
     writeFileSync(evidencePath, JSON.stringify({ fixture: fixture.info, evidence, providerTurns: providerTurns().map(turn => ({
-      botId: turn.botId, threadId: turn.threadId, turnIndex: turn.turnIndex, permissionMode: turn.permissionMode,
+      botId: turn.botId, threadId: turn.threadId, turnIndex: turn.turnIndex, approvalMode: turn.approvalMode,
       resumed: turn.resumed, calls: turn.evidence.filter((entry: any) => entry.step),
     })) }, null, 2));
     console.info(JSON.stringify({ logPath, evidencePath }));

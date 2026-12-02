@@ -30,7 +30,7 @@ export function completionToolMessage(messages: Message[]): Message | undefined 
 }
 
 export async function startPiFixture(options: { dataDir: string; harnessOrigin: string; ownerToken?: string; scripted: boolean;
-  models?: string[]; defaultPlan?: PiPlan | ((model: string) => PiPlan); generateText?: (prompt: string, request: CompletionRequest) => GeneratedText;
+  models?: string[]; defaultPlan?: PiPlan | ((model: string) => PiPlan); generateText?: (prompt: string, request: CompletionRequest) => GeneratedText | Promise<GeneratedText>;
   listBots?: () => Promise<Bot[]> }) {
   const turns = new Map<string, number>(), pending = new Map<string, Turn>(), sdkTurns = new Map<string, Turn>(), responses = new Set<ServerResponse>();
   const requestFile = join(options.dataDir, "fake-pi-requests.jsonl");
@@ -67,7 +67,8 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
         const system = body.messages.filter(message => message.role === "system" || message.role === "developer").map(message => text(message.content)).join("\n");
         const name = /^You are (.+?), (?:a personal bot in AI Bot\.|a bot in the room )/m.exec(system)?.[1];
         if (!name && options.generateText) {
-          const generated = options.generateText(body.messages.map(message => text(message.content)).join("\n"), body);
+          const generated = await options.generateText(body.messages.map(message => text(message.content)).join("\n"), body);
+          if (closed) return;
           complete({ content: typeof generated === "string" ? generated : generated.text }, "stop",
             typeof generated === "string" ? undefined : generated.usage);
           return;
@@ -139,7 +140,7 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
         delta = { content: [reply, ...steered].join("\n") };
         reason = "stop";
       }
-      complete(delta, reason);
+      complete(delta, reason, turn.plan.usage);
     } catch (error) {
       if (!closed) { res.writeHead(500, { "content-type": "application/json" }); res.end(JSON.stringify({ error: { message: String(error) } })); }
     }

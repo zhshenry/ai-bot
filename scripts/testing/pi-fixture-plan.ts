@@ -23,6 +23,7 @@ export type PiPlan = {
   reply?: string;
   progress?: string;
   progressAfterGate?: string;
+  usage?: { prompt_tokens: number; completion_tokens: number; total_tokens: number };
   echoSteered?: boolean;
   delayMs?: number;
   error?: string;

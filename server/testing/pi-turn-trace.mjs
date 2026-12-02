@@ -47,7 +47,7 @@ Agent.prototype.prompt = function (...args) {
     const { turn, instanceId, driverKind } = record;
     record.fixtureTurnId = randomUUID();
     const trace = { at: Date.now(), fixtureTurnId: record.fixtureTurnId, instanceId, driverKind, botId: turn.botId, threadId: turn.threadId, model: turn.model, cwd: turn.cwd,
-      systemPrompt: this.state.systemPrompt, sessionId: this.sessionId, resumeCursor: turn.resumeCursor, sessionReset: turn.sessionReset,
+      systemPrompt: this.state.systemPrompt, thinkingLevel: this.state.thinkingLevel, sessionId: this.sessionId, resumeCursor: turn.resumeCursor, sessionReset: turn.sessionReset,
       integrations: turn.integrations, tools: this.state.tools.map(tool => tool.name),
       prompt: args[0], messages: this.state.messages, text: turn.text, approvalMode: turn.approvalMode };
     writeFileAtomic(file, JSON.stringify(trace), { durable: false });

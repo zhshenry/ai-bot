@@ -11,6 +11,7 @@ import { newEventId, newId, type DriverCreateInput, type ProviderDriver, type Pr
 import { ASK_USER_TOOL, ASK_USER_TOOL_DEFINITION, askQuestionSummary, parseAskQuestions, questionChoices } from "../../shared/ask-question.ts";
 import { allowsTool, parseToolScope } from "../../shared/tool-scope.ts";
 import { redactSecretsInText } from "../redact.ts";
+import { recoveryPromptFor } from "../resume-recovery.ts";
 import { createChatToolApproval, refusal } from "./chat-tool-approval.ts";
 import { assertImageTransport, chatImageBudget, chatUserContent, type ChatContentPart } from "./chat-images.ts";
 import { mountChatTools, withHostFileTools, type ChatToolResult, type ChatToolSession } from "./chat-mcp-tools.ts";
@@ -206,14 +207,21 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
           });
         }
         let messages: AgentMessage[] = [];
-        if (!turn.sessionReset && turn.resumeCursor === session) {
-          try { messages = JSON.parse(readFileSync(file, "utf8")) as AgentMessage[]; }
-          catch { if (turn.resumeCursor) emit({ ...base(), type: "runtime.notice", message: "Pi 会话文件不可用，正在从已保存的聊天记录恢复上下文。" }); }
+        const resuming = !turn.sessionReset && turn.resumeCursor === session;
+        if (resuming) {
+          try {
+            const stored: unknown = JSON.parse(readFileSync(file, "utf8"));
+            if (Array.isArray(stored) && stored.every(message => typeof message?.role === "string")) {
+              // Pi Agent Core 1.6 replays persisted system/tool declarations; the harness owns their current values.
+              messages = stored.filter(message => message.role !== "system");
+            }
+          } catch { /* The transcript below can recover a missing or unreadable session. */ }
         }
-        // Pi Agent Core 1.6 replays persisted system/tool declarations; the harness owns their current values.
-        messages = messages.filter(message => message.role !== "system");
         const rebuilding = messages.length === 0;
-        if (rebuilding) messages = (turn.transcript ?? []).map((entry): AgentMessage => entry.role === "user"
+        const lostSession = resuming && rebuilding;
+        const recovery = lostSession ? recoveryPromptFor({ recoveryText: turn.recoveryText, currentText: turn.text, failure: "before-accept" }) : undefined;
+        if (lostSession) emit({ ...base(), type: "runtime.notice", message: "Pi 会话文件不可用，正在从已保存的聊天记录恢复上下文。" });
+        if (rebuilding && !recovery?.replayed) messages = (turn.transcript ?? []).map((entry): AgentMessage => entry.role === "user"
           ? { role: "user", content: entry.text, timestamp: Date.now() }
           : { role: "assistant", content: [{ type: "text", text: entry.text }], api: config.protocol, provider: input.instanceId, model: model.id, usage: emptyUsage(), stopReason: "stop", timestamp: Date.now() });
         const agent = new Agent({ initialState: { model, messages, systemPrompt: turn.system ?? "", tools: registered, thinkingLevel: turn.effort === "ultra" ? "max" : turn.effort === "none" ? "off" : turn.effort ?? "off" },
@@ -270,8 +278,8 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
             emit({ ...base(), type: "item.completed", itemType: "tool", itemId: event.toolCallId, ok: !event.isError, output });
           }
         });
-        emit({ ...base(), type: "session.started", sessionId: turn.ephemeral ? null : session, model: model.id });
-        const content = chatUserContent({ ...turn, images: rebuilding ? [...turn.transcriptImages ?? [], ...turn.images ?? []] : turn.images });
+        emit({ ...base(), type: "session.started", sessionId: turn.ephemeral ? null : session, model: model.id, ...(lostSession ? { rebuilt: true } : {}) });
+        const content = chatUserContent({ ...turn, text: recovery?.text ?? turn.text, images: rebuilding ? [...turn.transcriptImages ?? [], ...turn.images ?? []] : turn.images });
         if (typeof content !== "string") { assertImageTransport(config.url);retainImages(content); }
         try { await agent.prompt({ role: "user", content: typeof content === "string" ? content : imageParts(content), timestamp: Date.now() }); }
         finally {

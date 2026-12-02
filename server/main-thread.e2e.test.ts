@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
-import { readRegistry } from "./testing/registry.ts";
+import { readRegistry, writeRegistry } from "./testing/registry.ts";
 import { launchRestartableServer } from "./testing/restartable-server.ts";
 
 async function launch() {
@@ -42,7 +42,7 @@ async function launch() {
 }
 
 it("stamps askedAt where a person writes, never for a routine, a webhook, start_thread, a teammate's hand-off or a Slack relay", async () => {
-  const { fixture, dataDir, api, cli, wire, stamps, thread, idle, said, replied, finished } = await launch();
+  const { fixture, dataDir, api, cli, wire, stamps, tasks, idle, said, replied, finished } = await launch();
   try {
     // One turn at a time per bot, each step settling first, so every turn meets its own scripted entry.
     await api("PUT", "/api/config", { threads: { maxConcurrentPerBot: 1 } });
@@ -50,29 +50,29 @@ it("stamps askedAt where a person writes, never for a routine, a webhook, start_
     const { bot: teammate } = await cli("new-bot", "--name", "Teammate");
     writeFileSync(join(dataDir, "room-plan.json"), JSON.stringify({
       [bot.id]: { turns: [
-        { steps: [{ tool: "start_thread", arguments: { title: "Side job", message: "Check the side job." } }], reply: "Opened a side job." },
-        { reply: "Side job checked." },
+        { steps: [{ tool: "start_thread", unavailable: true, expectError: true, arguments: { title: "Side job", message: "Check the side job." } }], reply: "Continuing in this chat." },
         { reply: "Relayed line handled." },
         { reply: "Routine report." },
         { reply: "Webhook handled." },
         { reply: "Hand-off done." },
       ] },
       [teammate.id]: { turns: [
-        { steps: [{ arguments: { bot_ids: [bot.id], message: "Take this over.", thread: "new", reply: "none" } }], reply: "Handed it over." },
+        { steps: [{ arguments: { bot_ids: [bot.id], message: "Take this over." } }], reply: "Handed it over.", resumeReply: "Received the result." },
       ] },
     }));
     const first = bot.activeTaskId as string;
     await cli("send", "--bot", bot.id, "--task", first, "--text", "Open a side job.");
-    const side = await thread(bot.id, "Side job");
-    await replied(bot.id, side.threadId, "Side job checked.");
+    await replied(bot.id, first, "Continuing in this chat.");
+    expect((await wire(bot.id)).tasks.map((task: any) => task.threadId)).toEqual([first]);
     const asked = stamps(bot.id);
     expect(asked).toEqual({ [first]: expect.any(Number) });
-    expect(side.openedBy).toMatchObject({ botId: bot.id });
 
-    // Slack's worker relays a person's line through the guarded route.
-    const { task: relayed } = await api("POST", `/api/bots/${bot.id}/tasks`, { title: "From Slack", approvalMode: "ask" }, 201);
+
+    const { task: relayed } = await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Relayed message", approvalMode: "ask" });
+    expect(relayed.threadId).toBe(first);
     await api("POST", `/api/bots/${bot.id}/messages/guarded`, {
-      threadId: relayed.threadId, sendId: randomUUID(), text: "Sent from Slack.", expectedActiveLeafId: null,
+      threadId: relayed.threadId, sendId: randomUUID(), text: "Sent from Slack.", expectedApprovalMode: (await wire(bot.id)).approvalMode,
+      expectedActiveLeafId: (await api("GET", `/api/threads/${first}/messages?limit=1`)).activeLeafId,
     }, 202);
     await replied(bot.id, relayed.threadId, "Relayed line handled.");
     expect(await said(relayed.threadId)).toContain("relayed: Sent from Slack.");
@@ -93,7 +93,8 @@ it("stamps askedAt where a person writes, never for a routine, a webhook, start_
     await replied(bot.id, webhookThread, "Webhook handled.");
 
     await cli("send", "--bot", teammate.id, "--task", teammate.activeTaskId, "--text", "Hand this to Asker.");
-    const handoff = await thread(bot.id, "Take this over.");
+    await expect.poll(async () => (await tasks(bot.id)).some(task => task.openedBy?.botId === teammate.id), { timeout: 20_000 }).toBe(true);
+    const handoff = (await tasks(bot.id)).find(task => task.openedBy?.botId === teammate.id);
     await replied(bot.id, handoff.threadId, "Hand-off done.");
     await idle(teammate.id);
     const handed = (await api("GET", `/api/threads/${handoff.threadId}/messages?limit=50`)).messages as any[];
@@ -111,7 +112,7 @@ it("stamps askedAt where a person writes, never for a routine, a webhook, start_
 }, 120_000);
 
 it("moves no main thread for a teammate's work or results or a team incident; results and incidents are news where they land", async () => {
-  const { fixture, dataDir, api, cli, wire, tasks, stamps, thread, idle, said, replied } = await launch();
+  const { fixture, dataDir, api, cli, wire, tasks, stamps, thread, idle, said, replied, finished } = await launch();
   try {
     await api("PUT", "/api/config", { threads: { maxConcurrentPerBot: 1 } });
     const asker = (await cli("new-bot", "--name", "Asker", "--section", "Ops")).bot;
@@ -120,20 +121,23 @@ it("moves no main thread for a teammate's work or results or a team incident; re
     await api("PATCH", `/api/bots/${chief.id}`, { chiefOfStaff: true });
     writeFileSync(join(dataDir, "room-plan.json"), JSON.stringify({
       [asker.id]: { script: [
-        { key: "open", match: ["Open a side job that asks Teammate."],
-          steps: [{ tool: "start_thread", arguments: { title: "Side job", message: "Ask Teammate to check the books." } }], reply: "Opened a side job." },
+        { key: "open", match: ["Remember the accounts."], reply: "Noted." },
         { key: "ask", match: ["Ask Teammate to check the books."], steps: [{ arguments: { bot_ids: [teammate.id], message: "BOOKS: check the books." } }], reply: "Asked Teammate." },
         { key: "review", match: ["Your downstream room requests have settled."], reply: "Side job done: the books balance." },
       ] },
       [teammate.id]: { script: [
         { key: "books", match: ["BOOKS: check the books."], reply: "The books balance." },
-        { key: "crash", match: ["Reconcile the invoices."], fail: true },
+        { key: "crash", match: ["Reconcile the invoices."], error: "Isolated provider declined the reconciliation." },
       ] },
       [chief.id]: { script: [{ key: "incident", match: ["incident report"], reply: "Incident noted." }] },
     }));
 
-    await cli("send", "--bot", asker.id, "--task", asker.activeTaskId, "--text", "Open a side job that asks Teammate.");
-    const side = await thread(asker.id, "Side job");
+    await cli("send", "--bot", asker.id, "--task", asker.activeTaskId, "--text", "Remember the accounts.");
+    await replied(asker.id, asker.activeTaskId, "Noted.");
+    const { routine } = await api("POST", "/api/routines", { name: "Side job", prompt: "Ask Teammate to check the books.", botId: asker.id,
+      enabled: false, schedule: { type: "interval", everyMinutes: 60, anchorAt: Date.now() + 3_600_000 } }, 201);
+    const { run } = await api("POST", `/api/routines/${routine.id}/run`, undefined, 201);
+    const side = { threadId: await finished((candidate) => candidate.id === run.id) };
     await replied(asker.id, side.threadId, "Side job done: the books balance.");
     const work = (await tasks(teammate.id)).find((task) => task.openedBy?.kind === "work");
     expect(await said(work.threadId)).toContain("The books balance.");
@@ -149,7 +153,8 @@ it("moves no main thread for a teammate's work or results or a team incident; re
     expect((await wire(asker.id)).mainThreadId).toBe(asker.activeTaskId);
     expect((await wire(teammate.id)).mainThreadId).toBe(teammate.activeTaskId);
     expect((await wire(chief.id)).mainThreadId).toBe(chief.activeTaskId);
-    expect((await tasks(asker.id)).find((task) => task.threadId === side.threadId).unread).toBe(true);
+    expect(run.resultsThreadId).toBe(asker.activeTaskId);
+    expect((await said(run.resultsThreadId)).some(message => String(message).includes("books balance"))).toBe(true);
     expect((await tasks(chief.id)).find((task) => task.threadId === incidents.threadId).unread).toBe(true);
   } finally {
     await fixture.close();
@@ -188,296 +193,58 @@ it("marks a job's review answer and a webhook post unread where they land", asyn
   }
 }, 120_000);
 
-it("keeps the main thread an install already had across an update, then moves it only when the person does or archives it", async () => {
-  const server = await launchRestartableServer();
-  const api = async (method: string, path: string, body?: unknown, status = 200) => {
-    const response = await fetch(`${server.url}${path}`, {
-      method, headers: { "content-type": "application/json", origin: server.url },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    });
-    const value = await response.json() as any;
-    expect(response.status, `${method} ${path}: ${JSON.stringify(value)}`).toBe(status);
-    return value;
-  };
-  const cli = (...args: string[]) => runControlAiBot([...args, "--url", server.url]) as Promise<any>;
-  try {
-    const { bot } = await cli("new-bot", "--name", "Keeper");
-    const first = bot.activeTaskId as string;
-    const main = async () => (await api("GET", "/api/bots")).bots.find((candidate: any) => candidate.id === bot.id).mainThreadId;
-    const open = async (title: string) => (await api("POST", `/api/bots/${bot.id}/tasks`, { title, approvalMode: "ask" }, 201)).task.threadId as string;
-    const write = async (threadId: string) => {
-      await cli("send", "--bot", bot.id, "--task", threadId, "--text", "Note this.");
-      await expect.poll(async () => ((await api("GET", `/api/threads/${threadId}/messages?limit=50`)).messages as any[]).some((message) => message.role !== "user"), { timeout: 20_000 }).toBe(true);
-      await expect.poll(async () => (await api("GET", "/api/bots")).bots.find((candidate: any) => candidate.id === bot.id).busy, { timeout: 20_000 }).toBe(false);
+it.each(["explicit choice", "kept selection", "oldest conversation", "stale saved choice"] as const)(
+  "migrates a previous install using its %s and preserves its other chat as readable history", async selection => {
+    const server = await launchRestartableServer({ scripted: true });
+    const call = async (method: string, path: string, body?: unknown) => {
+      const response = await fetch(server.url + path, { method, headers: { origin: server.url, "content-type": "application/json" },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+      return { status: response.status, body: await response.json() as any };
     };
-    const saved = () => readRegistry(server.dataDir).bots.find((candidate: any) => candidate.id === bot.id);
-    const second = await open("Second");
-    const third = await open("Third");
-    await write(second);
-
-    // What an install saved before a main thread was kept: threads stamped where the person wrote, and no choice.
-    await server.stop();
-    const file = join(server.dataDir, "bots.json");
-    writeFileSync(file, JSON.stringify((JSON.parse(readFileSync(file, "utf8")) as any[]).map(({ mainThreadChoice: _choice, mainThreadKept: _kept, ...rest }) => rest)));
-    expect(saved().tasks.find((task: any) => task.threadId === second).askedAt).toEqual(expect.any(Number));
-    await server.start();
-    expect(await main(), "the thread the person last wrote in, as before the update").toBe(second);
-    await write(third);
-    expect(await main()).toBe(second);
-    await server.stop();
-    expect(saved()).toMatchObject({ mainThreadKept: { id: second } });
-    expect(saved().mainThreadChoice).toBeUndefined();
-    await server.start();
-    expect(await main()).toBe(second);
-
-    await api("PATCH", `/api/bots/${bot.id}/tasks/${second}`, { archivedAt: Date.now() });
-    expect(await main(), "the oldest open conversation the person started takes over").toBe(first);
-    await api("PATCH", `/api/bots/${bot.id}/tasks/${second}`, { archivedAt: null });
-    await write(second);
-    expect(await main(), "reopening the old main thread moves nothing").toBe(first);
-
-    await api("PATCH", `/api/bots/${bot.id}`, { mainThreadChoice: third });
-    expect(await main()).toBe(third);
-    await api("PATCH", `/api/bots/${bot.id}/tasks/${third}`, { archivedAt: Date.now() });
-    expect(await main()).toBe(first);
-    await api("PATCH", `/api/bots/${bot.id}/tasks/${third}`, { archivedAt: null });
-    expect(await main()).toBe(first);
-    await api("DELETE", `/api/bots/${bot.id}/tasks/${first}`);
-    expect(await main(), "deleting it moves it once more").toBe(second);
-  } finally {
-    await server.close();
-  }
-}, 180_000);
-
-it("keeps the selected thread as the main one across an update for a bot nobody wrote to", async () => {
-  const server = await launchRestartableServer();
-  const api = async (method: string, path: string, body?: unknown, status = 200) => {
-    const response = await fetch(`${server.url}${path}`, {
-      method, headers: { "content-type": "application/json", origin: server.url },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    });
-    const value = await response.json() as any;
-    expect(response.status, `${method} ${path}: ${JSON.stringify(value)}`).toBe(status);
-    return value;
-  };
-  try {
-    const { bot } = await runControlAiBot(["new-bot", "--name", "Quiet", "--url", server.url]) as any;
-    const first = bot.activeTaskId as string;
-    const main = async () => (await api("GET", "/api/bots")).bots.find((candidate: any) => candidate.id === bot.id).mainThreadId;
-    const saved = () => readRegistry(server.dataDir).bots.find((candidate: any) => candidate.id === bot.id);
-    const second = (await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Second", approvalMode: "ask" }, 201)).task.threadId as string;
-
-    // What an install saved before a main thread was kept: no choice, the second thread selected, nothing written anywhere.
-    await server.stop();
-    const file = join(server.dataDir, "bots.json");
-    writeFileSync(file, JSON.stringify((JSON.parse(readFileSync(file, "utf8")) as any[]).map(({ mainThreadChoice: _choice, mainThreadKept: _kept, ...rest }) => rest)));
-    expect(saved()).toMatchObject({ threadId: second });
-    expect(saved().tasks.some((task: any) => task.askedAt !== undefined)).toBe(false);
-    await server.start();
-    expect(await main(), "the selected thread, as before the update").toBe(second);
-    await api("POST", `/api/bots/${bot.id}/tasks/${first}`);
-    expect((await api("GET", "/api/bots")).bots.find((candidate: any) => candidate.id === bot.id).threadId).toBe(first);
-    expect(await main(), "selecting another thread moves nothing").toBe(second);
-    await server.stop();
-    expect(saved()).toMatchObject({ mainThreadKept: { id: second } });
-    expect(saved().mainThreadChoice).toBeUndefined();
-    await server.start();
-    expect(await main()).toBe(second);
-  } finally {
-    await server.close();
-  }
-}, 120_000);
-
-it("moves an archived or deleted main thread to the only open one, a thread the bot opened, and keeps it there", async () => {
-  const { fixture, dataDir, api, cli, wire, thread, replied } = await launch();
-  try {
-    const { bot } = await cli("new-bot", "--name", "Keeper");
-    writeFileSync(join(dataDir, "room-plan.json"), JSON.stringify({
-      [bot.id]: { turns: [
-        { steps: [{ tool: "start_thread", arguments: { title: "Side job", message: "Check the side job." } }], reply: "Opened a side job." },
-        { reply: "Side job checked." },
-      ] },
-    }));
-    const first = bot.activeTaskId as string;
-    await cli("send", "--bot", bot.id, "--task", first, "--text", "Open a side job.");
-    const side = await thread(bot.id, "Side job");
-    await replied(bot.id, side.threadId, "Side job checked.");
-    expect(side.openedBy).toMatchObject({ botId: bot.id });
-    const main = async () => (await wire(bot.id)).mainThreadId;
-    const open = async (title: string) => (await api("POST", `/api/bots/${bot.id}/tasks`, { title, approvalMode: "ask" }, 201)).task.threadId as string;
-
-    await api("PATCH", `/api/bots/${bot.id}`, { mainThreadChoice: first });
-    expect(await main()).toBe(first);
-    await api("PATCH", `/api/bots/${bot.id}/tasks/${first}`, { archivedAt: Date.now() });
-    expect(await main(), "the thread the bot opened is the only one open").toBe(side.threadId);
-    await api("PATCH", `/api/bots/${bot.id}/tasks/${first}`, { archivedAt: null });
-    expect(await main(), "reopening the old main thread moves nothing").toBe(side.threadId);
-
-    await api("PATCH", `/api/bots/${bot.id}`, { mainThreadChoice: first });
-    expect(await main()).toBe(first);
-    await api("DELETE", `/api/bots/${bot.id}/tasks/${first}`);
-    expect(await main()).toBe(side.threadId);
-    await open("Later");
-    expect(await main(), "a thread the person opens afterwards moves nothing").toBe(side.threadId);
-  } finally {
-    await fixture.close();
-  }
-}, 120_000);
-
-it("leaves an install's memory where it was when the update saves its main thread, and moves it only with the person's own choice", async () => {
-  const server = await launchRestartableServer();
-  const api = async (method: string, path: string, body?: unknown, status = 200) => {
-    const response = await fetch(`${server.url}${path}`, {
-      method, headers: { "content-type": "application/json", origin: server.url },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    });
-    const value = await response.json() as any;
-    expect(response.status, `${method} ${path}: ${JSON.stringify(value)}`).toBe(status);
-    return value;
-  };
-  const cli = (...args: string[]) => runControlAiBot([...args, "--url", server.url]) as Promise<any>;
-  try {
-    const { bot } = await cli("new-bot", "--name", "Counsel");
-    const oldest = bot.activeTaskId as string;
-    const main = async () => (await api("GET", "/api/bots")).bots.find((candidate: any) => candidate.id === bot.id).mainThreadId;
-    const ownNotes = async (threadId: string) => (await api("GET", `/api/bots/${bot.id}/memory/thread/${threadId}`)).scoped as boolean;
-    const saved = () => readRegistry(server.dataDir).bots.find((candidate: any) => candidate.id === bot.id);
-    const written = (await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Acme NDA", approvalMode: "ask" }, 201)).task.threadId as string;
-    await cli("send", "--bot", bot.id, "--task", written, "--text", "Note this.");
-    await expect.poll(async () => ((await api("GET", `/api/threads/${written}/messages?limit=50`)).messages as any[]).some((message) => message.role !== "user"), { timeout: 20_000 }).toBe(true);
-    await expect.poll(async () => (await api("GET", "/api/bots")).bots.find((candidate: any) => candidate.id === bot.id).busy, { timeout: 20_000 }).toBe(false);
-
-    // What an install saved before a main thread was kept: no choice, so the oldest conversation held the bot's memory.
-    await server.stop();
-    const file = join(server.dataDir, "bots.json");
-    writeFileSync(file, JSON.stringify((JSON.parse(readFileSync(file, "utf8")) as any[]).map(({ mainThreadChoice: _choice, mainThreadKept: _kept, ...rest }) => rest)));
-    await server.start();
-    expect(await main(), "the thread the person last wrote in, as before the update").toBe(written);
-    expect([await ownNotes(oldest), await ownNotes(written)], "the oldest conversation still holds the bot's memory").toEqual([false, true]);
-    await api("POST", `/api/bots/${bot.id}/tasks/${oldest}`);
-    await server.stop();
-    expect(saved()).toMatchObject({ mainThreadKept: { id: written } });
-    expect(saved().mainThreadChoice).toBeUndefined();
-    await server.start();
-    expect([await main(), await ownNotes(oldest), await ownNotes(written)]).toEqual([written, false, true]);
-
-    await api("PATCH", `/api/bots/${bot.id}`, { mainThreadChoice: written });
-    expect([await main(), await ownNotes(oldest), await ownNotes(written)], "the person's choice takes the bot's memory, as it did").toEqual([written, true, false]);
-    await server.stop();
-    expect(saved()).toMatchObject({ mainThreadChoice: written });
-    expect(saved().mainThreadKept).toBeUndefined();
-  } finally {
-    await server.close();
-  }
-}, 180_000);
-
-it("shows the main thread the person chose in an older version, not the one saved for them before that", async () => {
-  const server = await launchRestartableServer();
-  const api = async (method: string, path: string, body?: unknown, status = 200) => {
-    const response = await fetch(`${server.url}${path}`, {
-      method, headers: { "content-type": "application/json", origin: server.url },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    });
-    const value = await response.json() as any;
-    expect(response.status, `${method} ${path}: ${JSON.stringify(value)}`).toBe(status);
-    return value;
-  };
-  const cli = (...args: string[]) => runControlAiBot([...args, "--url", server.url]) as Promise<any>;
-  try {
-    const { bot } = await cli("new-bot", "--name", "Returner");
-    const oldest = bot.activeTaskId as string;
-    const main = async () => (await api("GET", "/api/bots")).bots.find((candidate: any) => candidate.id === bot.id).mainThreadId;
-    const saved = () => readRegistry(server.dataDir).bots.find((candidate: any) => candidate.id === bot.id);
-    const file = join(server.dataDir, "bots.json");
-    const rewrite = (change: (record: any) => any) => writeFileSync(file, JSON.stringify((JSON.parse(readFileSync(file, "utf8")) as any[]).map(change)));
-    const written = (await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Written", approvalMode: "ask" }, 201)).task.threadId as string;
-    const bystander = (await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Bystander", approvalMode: "ask" }, 201)).task.threadId as string;
-    await cli("send", "--bot", bot.id, "--task", written, "--text", "Note this.");
-    await expect.poll(async () => ((await api("GET", `/api/threads/${written}/messages?limit=50`)).messages as any[]).some((message) => message.role !== "user"), { timeout: 20_000 }).toBe(true);
-    await expect.poll(async () => (await api("GET", "/api/bots")).bots.find((candidate: any) => candidate.id === bot.id).busy, { timeout: 20_000 }).toBe(false);
-
-    await server.stop();
-    rewrite(({ mainThreadChoice: _choice, mainThreadKept: _kept, ...rest }) => rest);
-    await server.start();
-    expect(await main()).toBe(written);
-    await api("POST", `/api/bots/${bot.id}/tasks/${oldest}`);
-    await server.stop();
-    expect(saved().mainThreadKept).toEqual({ id: written });
-
-    // An older version knows only mainThreadChoice: the person's pick there leaves the thread saved for them on disk.
-    rewrite((record) => ({ ...record, mainThreadChoice: oldest }));
-    await server.start();
-    expect(await main(), "the person's later choice").toBe(oldest);
-
-    await api("PATCH", `/api/bots/${bot.id}/tasks/${oldest}`, { archivedAt: Date.now() });
-    expect(await main(), "the oldest open conversation takes over").toBe(written);
-    await api("PATCH", `/api/bots/${bot.id}/tasks/${oldest}`, { archivedAt: null });
-    expect(await main(), "reopening the choice moves nothing").toBe(written);
-    await api("POST", `/api/bots/${bot.id}/tasks/${bystander}`);
-    await server.stop();
-    expect(saved()).toMatchObject({ mainThreadChoice: oldest, mainThreadKept: { id: written, under: oldest } });
-    await server.start();
-    expect(await main()).toBe(written);
-
-    // The older version again, clearing the choice: the substitute was kept under a choice that is gone.
-    await server.stop();
-    rewrite(({ mainThreadChoice: _choice, ...rest }) => rest);
-    await server.start();
-    expect(await main(), "what a bot with no choice shows: the conversation the person last wrote in").toBe(written);
-  } finally {
-    await server.close();
-  }
-}, 180_000);
-
-it("drops the thread saved for a bot once an older version chooses another, so clearing that choice does not bring it back", async () => {
-  const server = await launchRestartableServer();
-  const api = async (method: string, path: string, body?: unknown, status = 200) => {
-    const response = await fetch(`${server.url}${path}`, {
-      method, headers: { "content-type": "application/json", origin: server.url },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    });
-    const value = await response.json() as any;
-    expect(response.status, `${method} ${path}: ${JSON.stringify(value)}`).toBe(status);
-    return value;
-  };
-  const cli = (...args: string[]) => runControlAiBot([...args, "--url", server.url]) as Promise<any>;
-  try {
-    const { bot } = await cli("new-bot", "--name", "Switcher");
-    const chosen = bot.activeTaskId as string;
-    const main = async () => (await api("GET", "/api/bots")).bots.find((candidate: any) => candidate.id === bot.id).mainThreadId;
-    const saved = () => readRegistry(server.dataDir).bots.find((candidate: any) => candidate.id === bot.id);
-    const file = join(server.dataDir, "bots.json");
-    const rewrite = (change: (record: any) => any) => writeFileSync(file, JSON.stringify((JSON.parse(readFileSync(file, "utf8")) as any[]).map(change)));
-    const writeIn = async (threadId: string) => {
-      await cli("send", "--bot", bot.id, "--task", threadId, "--text", "Note this.");
-      await expect.poll(async () => ((await api("GET", `/api/threads/${threadId}/messages?limit=50`)).messages as any[]).some((message) => message.role !== "user"), { timeout: 20_000 }).toBe(true);
-      await expect.poll(async () => (await api("GET", "/api/bots")).bots.find((candidate: any) => candidate.id === bot.id).busy, { timeout: 20_000 }).toBe(false);
-    };
-    const kept = (await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Kept", approvalMode: "ask" }, 201)).task.threadId as string;
-    const later = (await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Later", approvalMode: "ask" }, 201)).task.threadId as string;
-    await writeIn(kept);
-
-    await server.stop();
-    rewrite(({ mainThreadChoice: _choice, mainThreadKept: _kept, ...rest }) => rest);
-    await server.start();
-    expect(await main()).toBe(kept);
-    await api("POST", `/api/bots/${bot.id}/tasks/${chosen}`);
-    await server.stop();
-    expect(saved().mainThreadKept).toEqual({ id: kept });
-
-    // An older version knows only mainThreadChoice: the person picks another thread there.
-    rewrite((record) => ({ ...record, mainThreadChoice: chosen }));
-    await server.start();
-    expect(await main(), "the person's later choice").toBe(chosen);
-    await writeIn(later);
-    await server.stop();
-    expect(saved().mainThreadKept, "the thread kept under no choice is gone from disk").toBeUndefined();
-
-    // The older version again, clearing the choice.
-    rewrite(({ mainThreadChoice: _choice, ...rest }) => rest);
-    await server.start();
-    expect(await main(), "what a bot with no choice shows: the conversation the person last wrote in").toBe(later);
-  } finally {
-    await server.close();
-  }
-}, 180_000);
+    try {
+      const bot = (await runControlAiBot(["new-bot", "--name", "Keeper", "--url", server.url]) as any).bot;
+      const later = bot.activeTaskId as string, oldest = randomUUID();
+      writeFileSync(server.planPath, JSON.stringify({ [bot.id]: { reply: "Original history preserved." } }));
+      const commands = (...args: string[]) => runControlAiBot([...args, "--url", server.url]) as Promise<any>;
+      await commands("send", "--bot", bot.id, "--task", later, "--text", "Remember the original specification.");
+      expect((await commands("wait", "--bot", bot.id, "--task", later, "--timeout", "30")).status).toBe("settled");
+      const messages = async (id: string) => (await call("GET", `/api/threads/${id}/messages`)).body.messages as any[];
+      const originals = await messages(later);
+      expect(originals.some(m => m.text === "Original history preserved.")).toBe(true);
+      await server.stop();
+      const { bots } = readRegistry(server.dataDir);
+      const record = bots.find(entry => entry.id === bot.id);
+      const restored = record.tasks.find((entry: any) => entry.threadId === later);
+      record.tasks.push({ threadId: oldest, title: "Older conversation", createdAt: restored.createdAt - 10_000, resumeCursors: {} });
+      restored.askedAt = Date.now();
+      record.threadId = later;
+      delete record.mainThreadChoice; delete record.mainThreadKept;
+      if (selection === "explicit choice") record.mainThreadChoice = later;
+      if (selection === "kept selection") record.mainThreadKept = { id: later };
+      if (selection === "stale saved choice") {
+        record.mainThreadChoice = oldest;
+        record.mainThreadKept = { id: later };
+      }
+      writeRegistry(server.dataDir, { bots });
+      await server.start();
+      const canonical = ["explicit choice", "kept selection"].includes(selection) ? later : oldest;
+      const history = canonical === later ? oldest : later;
+      for (let pass = 0; pass < 2; pass++) {
+        const view = (await call("GET", "/api/bots")).body.bots.find((entry: any) => entry.id === bot.id);
+        expect(view).toMatchObject({ mainThreadId: canonical, threadId: canonical });
+        const oldTask = readRegistry(server.dataDir).bots.find(entry => entry.id === bot.id).tasks.find((entry: any) => entry.threadId === history);
+        expect(oldTask.archivedAt).toEqual(expect.any(Number));
+        expect((await messages(later)).map(m => m.id)).toEqual(originals.map(m => m.id));
+        if (!pass) {
+          expect(await call("POST", `/api/bots/${bot.id}/tasks`, { title: "Another chat" })).toMatchObject({ status: 200, body: { task: { threadId: canonical } } });
+          expect(await call("POST", `/api/bots/${bot.id}/tasks/${history}`)).toMatchObject({ status: 409, body: { threadId: canonical } });
+          expect(await call("POST", `/api/bots/${bot.id}/messages`, { threadId: history, text: "Write to archived work" })).toMatchObject({ status: 409, body: { threadId: canonical } });
+          expect((await call("DELETE", `/api/bots/${bot.id}/tasks/${canonical}`)).status).toBe(409);
+          expect((await call("PATCH", `/api/bots/${bot.id}/tasks/${canonical}`, { archivedAt: Date.now() })).status).toBe(409);
+          expect((await call("GET", `/api/bots/${bot.id}/memory/thread/${canonical}`)).body.scoped).toBe(false);
+          expect((await call("GET", `/api/bots/${bot.id}/memory/thread/${history}`)).body.scoped).toBe(true);
+          await server.stop(); await server.start();
+        }
+      }
+    } finally { await server.close(); }
+  }, 120_000);

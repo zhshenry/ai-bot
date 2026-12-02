@@ -70,7 +70,7 @@ export interface BotMessageRouteDeps {
   groupSpeakers: ReadonlyMap<string, { botId: string }>;
   desktopManaged: boolean;
   cloudHome: boolean;
-  DirectSendRefused: abstract new (...args: never[]) => { readonly status: number; readonly body: Record<string, unknown> };
+  DirectSendRefused: new (status: number, body: Record<string, unknown>) => { readonly status: number; readonly body: Record<string, unknown> };
   acceptDirectSend(input: DirectSendInput, guardedStart?: (currentAtStart: BotRecord) => Promise<DirectSendReceipt>): Promise<DirectSendReceipt>;
   directSendRefusal(botId: string, threadId: string): { status: number; body: Record<string, unknown> } | null;
   startTurn(botId: string, text: string, opts?: {
@@ -237,9 +237,9 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       const threadId = body.threadId ?? bot.threadId;
       const oldConversation = store.taskByThread(bot.id, threadId);
       const continuousThreadId = bot.mainThreadChoice ?? bot.threadId;
-      if (threadId !== continuousThreadId && oldConversation && !oldConversation.routineRunId && !oldConversation.openedBy && oldConversation.activity !== "parked.computer") {
-        return json(res, 409, { error: "历史聊天记录只读，请回到 Bot 的持续聊天。", threadId: continuousThreadId });
-      }
+      const readOnlyConversation = threadId !== continuousThreadId && oldConversation && !oldConversation.routineRunId && !oldConversation.openedBy && oldConversation.activity !== "parked.computer"
+        ? { error: "历史聊天记录只读，请回到 Bot 的持续聊天。", threadId: continuousThreadId } : null;
+      if (readOnlyConversation && !guarded) return json(res, 409, readOnlyConversation);
       if ((pressed || fromAnApp) && store.groupByThread(threadId)) return json(res, 409, { error: ROOM_VIEW_ONLY });
       const notYours = cloudGuestSendRefusal(auth, threadId);
       if (notYours) return json(res, 403, { error: notYours });
@@ -313,6 +313,7 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       const sender = messageSender(auth);
       const guardedStart = guarded
         ? async (currentAtStart: BotRecord): Promise<DirectSendReceipt> => {
+            if (readOnlyConversation) throw new DirectSendRefused(409, readOnlyConversation);
             // No await between these checks and startTurn: never steer or enqueue under stale permissions.
             const expectedMode = body.expectedApprovalMode ?? "ask";
             if (approvalModeFor(currentAtStart) !== expectedMode ||

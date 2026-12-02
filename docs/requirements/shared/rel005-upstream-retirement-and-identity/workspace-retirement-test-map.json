@@ -310,6 +310,253 @@
         "server/parallel-threads.e2e.test.ts",
         "server/native-cli-apps.test.ts"
       ]
+    },
+    {
+      "file": "server/context-compaction.e2e.test.ts",
+      "title": "Compact now runs Claude Code's own compaction and keeps the conversation on a session of that engine",
+      "reason": "Native CLI primary chat was retired. Pi conversation compaction is exercised through the server and native CLI protocol behavior is exercised at its driver.",
+      "replacement": [
+        "server/context-compaction.e2e.test.ts",
+        "server/host/conversation-compaction.test.ts",
+        "server/drivers/claude.test.ts",
+        "server/drivers/claude-warm-summary.test.ts"
+      ]
+    },
+    {
+      "file": "server/context-compaction.e2e.test.ts",
+      "title": "\\n",
+      "reason": "Native CLI primary chat was retired. Pi conversation compaction is exercised through the server and native CLI protocol behavior is exercised at its driver.",
+      "replacement": [
+        "server/context-compaction.e2e.test.ts",
+        "server/host/conversation-compaction.test.ts",
+        "server/drivers/codex-compact.test.ts",
+        "server/host/warm-summary-host.test.ts"
+      ]
+    },
+    {
+      "file": "server/context-compaction.e2e.test.ts",
+      "title": "Compact now compacts a Codex conversation in place on its kept process: the next message goes on in the same thread, with nothing resent and nothing folded",
+      "reason": "Native CLI primary chat was retired. Pi conversation compaction is exercised through the server and native CLI protocol behavior is exercised at its driver.",
+      "replacement": [
+        "server/context-compaction.e2e.test.ts",
+        "server/host/conversation-compaction.test.ts",
+        "server/drivers/codex-compact.test.ts",
+        "server/host/warm-summary-host.test.ts"
+      ]
+    },
+    {
+      "file": "server/context-compaction.e2e.test.ts",
+      "title": "books the usage Codex reports for a compaction, and the next turn still counts its own",
+      "reason": "Native CLI primary chat was retired. Pi conversation compaction is exercised through the server and native CLI protocol behavior is exercised at its driver.",
+      "replacement": [
+        "server/context-compaction.e2e.test.ts",
+        "server/host/conversation-compaction.test.ts",
+        "server/drivers/codex-compact.test.ts",
+        "server/host/warm-summary-host.test.ts"
+      ]
+    },
+    {
+      "file": "server/context-compaction.e2e.test.ts",
+      "title": "folds, as before engines compacted themselves, when the person set where to fold",
+      "reason": "Native CLI primary chat was retired. Pi conversation compaction is exercised through the server and native CLI protocol behavior is exercised at its driver.",
+      "replacement": [
+        "server/context-compaction.e2e.test.ts",
+        "server/host/conversation-compaction.test.ts",
+        "server/drivers/codex-compact.test.ts",
+        "server/host/warm-summary-host.test.ts"
+      ]
+    },
+    {
+      "file": "server/context-compaction.e2e.test.ts",
+      "title": "folds, as it always did, when the process the last turn left is gone",
+      "reason": "Native CLI primary chat was retired. Pi conversation compaction is exercised through the server and native CLI protocol behavior is exercised at its driver.",
+      "replacement": [
+        "server/context-compaction.e2e.test.ts",
+        "server/host/conversation-compaction.test.ts",
+        "server/drivers/codex-compact.test.ts",
+        "server/host/warm-summary-host.test.ts"
+      ]
+    },
+    {
+      "file": "server/context-compaction.e2e.test.ts",
+      "title": "folds the branch the person is on, and sends the other thread nothing, after switching to another branch",
+      "reason": "Native CLI primary chat was retired. Pi conversation compaction is exercised through the server and native CLI protocol behavior is exercised at its driver.",
+      "replacement": [
+        "server/context-compaction.e2e.test.ts",
+        "server/host/conversation-compaction.test.ts",
+        "server/drivers/codex-compact.test.ts",
+        "server/host/warm-summary-host.test.ts"
+      ]
+    },
+    {
+      "file": "server/context-compaction.e2e.test.ts",
+      "title": "folds, rather than report a compaction the next message would not use, when the thread moves to the bot's own folder",
+      "reason": "Native CLI primary chat was retired. Pi conversation compaction is exercised through the server and native CLI protocol behavior is exercised at its driver.",
+      "replacement": [
+        "server/context-compaction.e2e.test.ts",
+        "server/host/conversation-compaction.test.ts",
+        "server/drivers/codex-compact.test.ts",
+        "server/host/warm-summary-host.test.ts"
+      ]
+    },
+    {
+      "file": "server/context-compaction.e2e.test.ts",
+      "title": "folds when the effort the thread holds is set back to the default, which would make the next message start over",
+      "reason": "Native CLI primary chat was retired. Pi conversation compaction is exercised through the server and native CLI protocol behavior is exercised at its driver.",
+      "replacement": [
+        "server/context-compaction.e2e.test.ts",
+        "server/host/conversation-compaction.test.ts",
+        "server/drivers/codex-compact.test.ts",
+        "server/host/warm-summary-host.test.ts"
+      ]
+    },
+    {
+      "file": "server/context-compaction.e2e.test.ts",
+      "title": "folds when the account was signed into another one since the last turn, and never sends the old process the request",
+      "reason": "Native CLI primary chat was retired. Pi conversation compaction is exercised through the server and native CLI protocol behavior is exercised at its driver.",
+      "replacement": [
+        "server/context-compaction.e2e.test.ts",
+        "server/host/conversation-compaction.test.ts",
+        "server/drivers/codex-compact.test.ts",
+        "server/host/warm-summary-host.test.ts"
+      ]
+    },
+    {
+      "file": "server/context-compaction.e2e.test.ts",
+      "title": "folds when Codex does not compact",
+      "reason": "Native CLI primary chat was retired. Pi conversation compaction is exercised through the server and native CLI protocol behavior is exercised at its driver.",
+      "replacement": [
+        "server/context-compaction.e2e.test.ts",
+        "server/host/conversation-compaction.test.ts",
+        "server/drivers/codex-compact.test.ts",
+        "server/host/warm-summary-host.test.ts"
+      ]
+    },
+    {
+      "file": "server/context-compaction.e2e.test.ts",
+      "title": "books a compaction Codex sends no usage notification for as a row of no tokens and no cost",
+      "reason": "Native CLI primary chat was retired. Pi conversation compaction is exercised through the server and native CLI protocol behavior is exercised at its driver.",
+      "replacement": [
+        "server/context-compaction.e2e.test.ts",
+        "server/host/conversation-compaction.test.ts",
+        "server/drivers/codex-compact.test.ts",
+        "server/host/warm-summary-host.test.ts"
+      ]
+    },
+    {
+      "file": "server/context-compaction.e2e.test.ts",
+      "title": "writes nothing, and folds nothing, when the effort the thread holds was set back to the default while Codex compacted",
+      "reason": "Native CLI primary chat was retired. Pi conversation compaction is exercised through the server and native CLI protocol behavior is exercised at its driver.",
+      "replacement": [
+        "server/context-compaction.e2e.test.ts",
+        "server/host/conversation-compaction.test.ts",
+        "server/drivers/codex-compact.test.ts",
+        "server/host/warm-summary-host.test.ts"
+      ]
+    },
+    {
+      "file": "server/context-compaction.e2e.test.ts",
+      "title": "lets a second click do nothing while the first runs, and again once it is done",
+      "reason": "Native CLI primary chat was retired. Pi conversation compaction is exercised through the server and native CLI protocol behavior is exercised at its driver.",
+      "replacement": [
+        "server/context-compaction.e2e.test.ts",
+        "server/host/conversation-compaction.test.ts",
+        "server/drivers/codex-compact.test.ts",
+        "server/host/warm-summary-host.test.ts"
+      ]
+    },
+    {
+      "file": "server/context-compaction.e2e.test.ts",
+      "title": "leaves the first turn of another engine after a Codex compaction to replay the conversation as it always does",
+      "reason": "Native CLI primary chat was retired. Pi conversation compaction is exercised through the server and native CLI protocol behavior is exercised at its driver.",
+      "replacement": [
+        "server/context-compaction.e2e.test.ts",
+        "server/host/conversation-compaction.test.ts",
+        "server/drivers/codex-compact.test.ts",
+        "server/host/warm-summary-host.test.ts"
+      ]
+    },
+    {
+      "file": "server/context-compaction.e2e.test.ts",
+      "title": "respects the selected account's native compaction setting",
+      "reason": "Native CLI primary chat was retired. Pi conversation compaction is exercised through the server and native CLI protocol behavior is exercised at its driver.",
+      "replacement": [
+        "server/context-compaction.e2e.test.ts",
+        "server/host/conversation-compaction.test.ts",
+        "server/drivers/claude.test.ts",
+        "server/drivers/claude-warm-summary.test.ts"
+      ]
+    },
+    {
+      "file": "server/context-compaction.e2e.test.ts",
+      "title": "on a 200k model",
+      "reason": "Native CLI primary chat was retired. Pi conversation compaction is exercised through the server and native CLI protocol behavior is exercised at its driver.",
+      "replacement": [
+        "server/context-compaction.e2e.test.ts",
+        "server/host/conversation-compaction.test.ts",
+        "server/drivers/claude.test.ts",
+        "server/drivers/claude-warm-summary.test.ts"
+      ]
+    },
+    {
+      "file": "server/main-thread.e2e.test.ts",
+      "title": "keeps the main thread an install already had across an update, then moves it only when the person does or archives it",
+      "reason": "A Bot has one continuous conversation. Previous selections and messages are tested across real restarts, with memory scope and read-only history verified.",
+      "replacement": [
+        "server/main-thread.e2e.test.ts",
+        "server/routes/continuous-chat.test.ts",
+        "server/continuous-memory.test.ts"
+      ]
+    },
+    {
+      "file": "server/main-thread.e2e.test.ts",
+      "title": "keeps the selected thread as the main one across an update for a bot nobody wrote to",
+      "reason": "A Bot has one continuous conversation. Previous selections and messages are tested across real restarts, with memory scope and read-only history verified.",
+      "replacement": [
+        "server/main-thread.e2e.test.ts",
+        "server/routes/continuous-chat.test.ts",
+        "server/continuous-memory.test.ts"
+      ]
+    },
+    {
+      "file": "server/main-thread.e2e.test.ts",
+      "title": "moves an archived or deleted main thread to the only open one, a thread the bot opened, and keeps it there",
+      "reason": "A Bot has one continuous conversation. Previous selections and messages are tested across real restarts, with memory scope and read-only history verified.",
+      "replacement": [
+        "server/main-thread.e2e.test.ts",
+        "server/routes/continuous-chat.test.ts",
+        "server/continuous-memory.test.ts"
+      ]
+    },
+    {
+      "file": "server/main-thread.e2e.test.ts",
+      "title": "leaves an install's memory where it was when the update saves its main thread, and moves it only with the person's own choice",
+      "reason": "A Bot has one continuous conversation. Previous selections and messages are tested across real restarts, with memory scope and read-only history verified.",
+      "replacement": [
+        "server/main-thread.e2e.test.ts",
+        "server/routes/continuous-chat.test.ts",
+        "server/continuous-memory.test.ts"
+      ]
+    },
+    {
+      "file": "server/main-thread.e2e.test.ts",
+      "title": "shows the main thread the person chose in an older version, not the one saved for them before that",
+      "reason": "A Bot has one continuous conversation. Previous selections and messages are tested across real restarts, with memory scope and read-only history verified.",
+      "replacement": [
+        "server/main-thread.e2e.test.ts",
+        "server/routes/continuous-chat.test.ts",
+        "server/continuous-memory.test.ts"
+      ]
+    },
+    {
+      "file": "server/main-thread.e2e.test.ts",
+      "title": "drops the thread saved for a bot once an older version chooses another, so clearing that choice does not bring it back",
+      "reason": "A Bot has one continuous conversation. Previous selections and messages are tested across real restarts, with memory scope and read-only history verified.",
+      "replacement": [
+        "server/main-thread.e2e.test.ts",
+        "server/routes/continuous-chat.test.ts",
+        "server/continuous-memory.test.ts"
+      ]
     }
   ],
   "retiredPackagingAssertions": [

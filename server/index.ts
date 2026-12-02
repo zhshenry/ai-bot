@@ -2275,9 +2275,10 @@ async function defaultSelection(saved: ModelSelection | null = cfg.defaultModelS
   const selected = selectDefaultModelSelection(available, saved && providerConfigs()[saved.instanceId]?.driver === PI_AGENT_DRIVER ? saved : undefined, selectionContext);
   return selected.instanceId ? selected : { instanceId: PI_AGENT_INSTANCE, model: "" };
 }
+const CLI_CHAT_REFUSAL = "Bot 使用 Pi 主引擎；CLI 在连接应用中作为工具调用。";
 const selectionContext = {
   company: (instanceId: string) => managedDesktop.owns(instanceId),
-  refusal: (instance: SelectableInstance) => instance.driverKind !== PI_AGENT_DRIVER ? "Bot 使用 Pi 主引擎；CLI 在连接应用中作为工具调用。" : policyModelRefusal(instance),
+  refusal: (instance: SelectableInstance) => instance.driverKind !== PI_AGENT_DRIVER ? CLI_CHAT_REFUSAL : policyModelRefusal(instance),
   answered: (instance: SelectableInstance) => testedAi.answered(instance), // what its test message showed (server/tested-ai.ts)
 };
 
@@ -2373,6 +2374,8 @@ function checkedModelSelection(
     return { ok: false, status: 409, ...userError("serverError.model.botBusy") };
   }
   const target = registry.get(selection.instanceId);
+  const driver = target?.driverKind ?? providerConfigs()[selection.instanceId]?.driver;
+  if (driver && driver !== PI_AGENT_DRIVER) return { ok: false, status: 400, error: CLI_CHAT_REFUSAL };
   if (providerInstancesChanging.has(selection.instanceId)) {
     return { ok: false, status: 409, ...userError("serverError.model.accountUpdating") };
   }
@@ -7489,7 +7492,7 @@ async function beginTurn(
           handoff: strictResume ? {
             botId: bot.id, instanceId, config, resumeCursor: typeof resumeCursor === "string" ? resumeCursor : undefined,
             ...(instance.driverKind === "codex" ? { effort: effort ?? null } : {}),
-            started: sessionStart(contextOrder, contextTurnText !== userTurnText ? windowIds : [], carried),
+            started: sessionStart(contextOrder, nativeReplay || contextTurnText !== userTurnText ? windowIds : [], carried),
             recovery: sessionStart(contextOrder, recoveryText !== undefined ? windowIds : [], carried),
             resumed: sessionStart(contextOrder, [], [...placed, ...carried]),
             placed, carried, own: [userMessage.id, ...(opts?.excludeMessageIds ?? [])],

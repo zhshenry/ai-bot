@@ -10,7 +10,7 @@ import { waitForExit } from "./testing/cleanup.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
 
 it("recovers queued/due work and a waiting routine's imported hand-off after restart", async () => {
-  const fixture = await launchVerificationServer();
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
   const { url, dataDir, logPath } = fixture.info;
   let restarted: ChildProcess | undefined;
   const api = async (method: string, path: string, body?: unknown) => {
@@ -107,7 +107,7 @@ it("recovers queued/due work and a waiting routine's imported hand-off after res
     }));
 
     const env = verificationServerEnvironment(process.env, dataDir, Number(new URL(url).port));
-    env.AI_BOT_DESKTOP_LAUNCH_ID = "previous-desktop-launch";
+    env.AI_BOT_DESKTOP_LAUNCH_ID = "next-desktop-launch";
     const log = openSync(logPath, "a", 0o600);
     restarted = spawn(process.execPath, verificationServerArgs(env), {
       cwd: fileURLToPath(new URL("..", import.meta.url)), env, stdio: ["ignore", log, log],

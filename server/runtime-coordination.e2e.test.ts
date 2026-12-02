@@ -1,3 +1,4 @@
+import { piTaskFixture } from "./testing/pi-task-fixture.ts";
 import { spawn, type ChildProcess } from "node:child_process";
 import { closeSync, existsSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -59,6 +60,7 @@ async function scenario(test: (f: any) => Promise<void>) {
       try { parsed = JSON.parse(raw); } catch {}
       return { status: response.status, body: parsed };
     };
+    const tasks = piTaskFixture(dataDir, api);
     const cli = (...args: string[]) => runControlAiBot([...args, "--url", url]) as Promise<any>;
     const bot = async (name: string, section: string) => (await cli("new-bot", "--name", name, "--section", section)).bot;
     const clive = await bot("Clive", "Leadership");
@@ -112,7 +114,7 @@ async function scenario(test: (f: any) => Promise<void>) {
       }, { timeout: 30_000 }).toBe(true);
     };
     try {
-      await test({ api, clive, mira, dataDir, script, say, db, roots, children, eventsOf, turns, turn, own, body, told, messages, chips, said, final,
+      await test({ api, tasks, clive, mira, dataDir, script, say, db, roots, children, eventsOf, turns, turn, own, body, told, messages, chips, said, final,
         gate, open, ready, settle, restart });
     } catch (error) {
       // What the fakes were told and what the chats hold, for a failure that only says a poll never matched.
@@ -253,16 +255,20 @@ it("S2b resumes the Chief once with a parked question, keeps one question chip a
   expect(await unread(f.clive.id, job)).toBe(false);
   expect(await unread(f.mira.id, work)).toBe(false);
 
-  const check = (await f.api("POST", `/api/bots/${f.clive.id}/tasks`, { title: "Check on Mira" })).body.task.threadId as string;
+  const check = (await f.tasks.completedTask(f.clive.id, "Check on Mira")).threadId as string;
+  await f.tasks.close();
   f.script(f.clive.id, { key: "C1", match: ["S2B-CHECK"], reply: "C1: checked.", steps: [
     { tool: "list_threads", arguments: {} },
-    { tool: "close_thread", arguments: { thread_id: work }, expectError: true },
+    { tool: "close_thread", arguments: { thread_id: work }, unavailable: true, expectError: true },
   ] });
   await f.say(f.clive.id, check, "S2B-CHECK: how is Mira's tagging going?");
-  await expect.poll(() => f.turn("C1")?.evidence?.length ?? 0, { timeout: 30_000 }).toBeGreaterThanOrEqual(4);
-  const [listed, refused] = f.turn("C1").evidence.slice(-2).map((entry: any) => entry.response.result.content[0].text as string);
+  await expect.poll(() => f.turn("C1")?.evidence?.length ?? 0, { timeout: 30_000 }).toBe(2);
+  const checked = f.turn("C1");
+  const listed = checked.evidence.find((entry: any) => entry.step.tool === "list_threads").event.output as string;
+  expect(checked.tools.some((name: string) => name.endsWith("close_thread"))).toBe(false);
   expect(listed).toMatch(new RegExp(`\\(on @Mira, waiting on the person\\) \\[thread id: ${work}\\]`));
-  expect(refused).toContain("waiting on the person's answer");
+  expect(checked.evidence.find((entry: any) => entry.step.tool === "close_thread").event.ok).toBe(false);
+  expect(f.children().find((node: any) => node.id === parked.id)?.status).toBe("needs_input");
 }), hostTimeout(90_000));
 
 it("S3 runs a cut teammate turn again once after a restart and resumes the Chief with the report", () => scenario(async (f) => {
@@ -284,7 +290,7 @@ it("S3 runs a cut teammate turn again once after a restart and resumes the Chief
   await f.restart("SIGTERM");
   f.open("mira");
 
-  await expect.poll(() => f.turns(f.mira.id).map((record: any) => record.planKey), { timeout: 30_000 }).toEqual(["M-RERUN"]);
+  await expect.poll(() => f.turns(f.mira.id).map((record: any) => record.planKey), { timeout: 30_000 }).toEqual(["M-CUT", "M-RERUN"]);
   const rerun = f.body(f.turn("M-RERUN")).trimStart();
   expect(rerun.startsWith(RERUN_NOTE), rerun.slice(0, 300)).toBe(true);
   expect(rerun.indexOf(RERUN_NOTE)).toBeLessThan(rerun.indexOf(ENVELOPE_MARK));
@@ -296,7 +302,7 @@ it("S3 runs a cut teammate turn again once after a restart and resumes the Chief
   await f.final(job, "S3-FINAL", 45_000);
   await expect.poll(() => f.roots()[0]?.status, { timeout: 15_000 }).toBe("completed");
   await f.settle(500);
-  expect(f.turns(f.mira.id).map((record: any) => record.planKey)).toEqual(["M-RERUN"]);
+  expect(f.turns(f.mira.id).map((record: any) => record.planKey)).toEqual(["M-CUT", "M-RERUN"]);
   expect(f.turns(f.clive.id).map((record: any) => [record.planKey, record.resumed])).toEqual([["C0", false], ["C1", true]]);
   const resume = f.told(f.turn("C1"));
   expect(resume).toContain(REPORT_FROM_MIRA);

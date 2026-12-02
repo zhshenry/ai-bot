@@ -1,6 +1,7 @@
 import { readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { createHash } from "node:crypto";
+import { piTaskFixture } from "./testing/pi-task-fixture.ts";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { launchVerificationServer, runControlAiBot, type VerificationServer } from "../scripts/control-ai-bot.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
@@ -12,6 +13,7 @@ describe("routine delegation through the isolated harness", () => {
   let fixture: VerificationServer;
   let source: any;
   let peer: any;
+  let tasks: ReturnType<typeof piTaskFixture>;
   let evidence: unknown[];
   const raw = async (method: string, path: string, body?: unknown, token?: string) => {
     const response = await fetch(fixture.info.url + path, {
@@ -28,7 +30,7 @@ describe("routine delegation through the isolated harness", () => {
     return value;
   };
   const control = (args: string[]) => runControlAiBot([...args, "--url", fixture.info.url]);
-  const file = (threadId: string, extension: string) => join(fixture.info.dataDir, `${threadId}.${extension}`);
+  const file = (threadId: string, extension: string) => extension === "json" ? fixture.turnTracePath + "." + createHash("sha256").update(threadId).digest("hex") : join(fixture.info.dataDir, `${threadId}.${extension}`);
   const finish = (threadId: string) => writeFileSync(file(threadId, "gate"), "finish isolated turn");
   const dump = async (threadId: string) => {
     let parsed: any;
@@ -51,7 +53,7 @@ describe("routine delegation through the isolated harness", () => {
     await expect.poll(() => Boolean(peerWork(threadId)), { timeout: 15_000 }).toBe(true);
     return peerWork(threadId)!;
   };
-  const token = async (threadId: string) => (await dump(threadId)).mcpConfig.mcpServers.agents.env.AI_BOT_COMMS_TOKEN as string;
+  const token = async (threadId: string) => (await dump(threadId)).integrations.agents.env.AI_BOT_COMMS_TOKEN as string;
   const start = async () => {
     const { routine } = await api("POST", "/api/routines", {
       name: "Delegated report", prompt: "Ask the peer for evidence, then report its result.", botId: source.id,
@@ -71,24 +73,12 @@ describe("routine delegation through the isolated harness", () => {
   /** The isolated fake runs every bot: one slot per bot makes "busy" mean busy. */
   const oneSlotPerBot = () => api("PATCH", "/api/config", { threads: { maxConcurrentPerBot: 1 } });
   beforeEach(async () => {
-    fixture = await launchVerificationServer();
+    fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
     evidence = [{ fixture: fixture.info }];
     source = (await control(["new-bot", "--name", "Routine owner"]) as any).bot;
     peer = (await control(["new-bot", "--name", "Routine peer"]) as any).bot;
-    const wrapper = join(fixture.info.dataDir, "routine-gated.mjs");
-    writeFileSync(wrapper, [
-      "#!/usr/bin/env node",
-      'import { readFileSync } from "node:fs";',
-      'import { join } from "node:path";',
-      'const at = process.argv.indexOf("--mcp-config");',
-      'const thread = at < 0 ? "probe" : JSON.parse(readFileSync(process.argv[at + 1], "utf8")).mcpServers?.agents?.env?.AI_BOT_THREAD_ID ?? "probe";',
-      // Every bot turn carries the agents server, so each is gated on its own thread's gate file.
-      'process.env.FAKE_CLAUDE_MODE = thread === "probe" ? "happy" : "slow";',
-      `process.env.FAKE_CLAUDE_SLOW_FINISH_GATE = join(${JSON.stringify(fixture.info.dataDir)}, thread + ".gate");`,
-      `process.env.FAKE_CLAUDE_DUMP = join(${JSON.stringify(fixture.info.dataDir)}, thread + ".json");`,
-      `await import(${JSON.stringify(pathToFileURL(join(process.cwd(), "server/testing/fake-claude-cli.ts")).href)});`,
-    ].join("\n"), { mode: 0o700 });
-    await api("PATCH", "/api/instances/claude", { cli: wrapper });
+    tasks = piTaskFixture(fixture.info.dataDir, raw);
+    for (const bot of [source, peer]) tasks.setPlan(bot.id, { gateFile: file("{{threadId}}", "gate"), reply: "Isolated report completed.", resumeReply: "{{prompt}}" });
   }, 30_000);
   afterEach(async () => {
     if (!fixture) return;
@@ -96,13 +86,14 @@ describe("routine delegation through the isolated harness", () => {
     writeFileSync(path, JSON.stringify({ evidence, final: await api("GET", "/api/routines").catch(() => null),
       bots: await api("GET", "/api/bots?messages=0").catch(() => null), rows: rows() }, null, 2));
     console.info(JSON.stringify({ logPath: fixture.info.logPath, evidencePath: path }));
-    await fixture.close();
+    try { await tasks?.close(); } finally { await fixture.close(); }
   });
 
   it("waits for a busy peer, then resumes the same routine as a routine turn and records the final report", async () => {
     await oneSlotPerBot();
-    const peerThread = (await botState(peer.id)).threadId;
-    await control(["send", "--bot", peer.id, "--text", "An existing task occupies the peer."]);
+    const peerThread = (await tasks.completedTask(peer.id, "Existing peer work")).threadId as string;
+    unlinkSync(file(peerThread, "json"));
+    await control(["send", "--bot", peer.id, "--task", peerThread, "--text", "An existing task occupies the peer."]);
     expect((await dump(peerThread)).systemPrompt).not.toContain("Execute this routine now:");
     const run = await start();
     expect((await dump(run.threadId)).systemPrompt).toContain("Execute this routine now:");
@@ -138,6 +129,8 @@ describe("routine delegation through the isolated harness", () => {
     { capacity: 1, resume: "raise" },
   ])("resumes the waiting routine once a slot frees at capacity $capacity, on $resume", async ({ capacity, resume }) => {
     await api("PATCH", "/api/config", { threads: { maxConcurrentPerBot: capacity } });
+    const occupied = [];
+    for (let index = 0; index < capacity; index++) occupied.push(await tasks.completedTask(source.id, `Occupied ${index}`));
     const run = await start();
     await delegate(run.threadId);
     finish(run.threadId);
@@ -147,7 +140,8 @@ describe("routine delegation through the isolated harness", () => {
 
     const occupiedThreads: string[] = [];
     for (let index = 0; index < capacity; index++) {
-      const { task } = await api("POST", `/api/bots/${source.id}/tasks`, { title: `Occupied ${index}` });
+      const task = occupied[index];
+      unlinkSync(file(task.threadId, "json"));
       occupiedThreads.push(task.threadId);
       await api("POST", `/api/bots/${source.id}/messages`, { threadId: task.threadId, text: "Hold this task open." });
       await dump(task.threadId);
@@ -203,17 +197,24 @@ describe("routine delegation through the isolated harness", () => {
     evidence.push({ reusedCompletedExecution: true, transcript: await messages(run.threadId) });
   }, 45_000);
 
-  it("keeps a failed routine's queued hand-off on the runtime through a provider reload without reviving the run", async () => {
+  it("keeps a failed routine's queued hand-off on the runtime through a provider failure and reconnection without reviving the run", async () => {
     await oneSlotPerBot();
-    const peerThread = (await botState(peer.id)).threadId;
-    await control(["send", "--bot", peer.id, "--text", "An existing task occupies the peer."]);
+    const peerThread = (await tasks.completedTask(peer.id, "Existing peer work")).threadId as string;
+    unlinkSync(file(peerThread, "json"));
+    await control(["send", "--bot", peer.id, "--task", peerThread, "--text", "An existing task occupies the peer."]);
     await dump(peerThread);
+    tasks.setPlan(source.id, { gateFile: file("{{threadId}}", "gate"), error: "The isolated provider rejected its credential.", errorStatus: 401 });
     const run = await start();
     const { receipts } = await delegate(run.threadId);
     const work = await awaitPeerWork(run.threadId);
     expect(work).toMatchObject({ id: receipts[0].requestId, status: "queued" });
-    // A workspace Anthropic key reaches the fixture's Claude engine, so the save rebuilds it without a credential probe.
-    await api("PUT", "/api/config", { anthropic: { key: "fixture-anthropic-key" } });
+    const reconnect = () => raw("POST", "/api/instances/pi-agent", { instanceId: "pi-agent", displayName: "Verification Pi", key: "fixture-replacement-key" });
+    const invalidated = await reconnect();
+    expect(invalidated.status).toBe(409);
+    expect((await runState(run.id)).status).toBe("running");
+    tasks.setPlan(source.id, { gateFile: file("{{threadId}}", "gate"), reply: "Isolated report completed.", resumeReply: "{{prompt}}" });
+    finish(run.threadId);
+    finish(peerThread);
     await expect.poll(async () => (await runState(run.id))?.status).toBe("failed");
     const failed = await runState(run.id);
     const health = (await api("GET", "/api/routines")).routines.find((routine: any) => routine.id === run.routineId);
@@ -230,6 +231,7 @@ describe("routine delegation through the isolated harness", () => {
     await control(["wait", "--bot", source.id, "--task", run.threadId]);
     expect(await runState(run.id)).toMatchObject({ status: "failed", finishedAt: failed.finishedAt, error: failed.error });
     expect((await api("GET", "/api/routines")).routines.find((routine: any) => routine.id === run.routineId).failureStreak).toBe(1);
+    expect((await reconnect()).status).toBe(200);
     evidence.push({ providerReloadKeptRuntimeHandoff: true, runId: run.id, transcript: await messages(run.threadId) });
   }, 60_000);
 
