@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
@@ -20,7 +20,7 @@ const reportFile = resolve(".aibot-scratch/verify-evidence/ai-bot-upgrade/upgrad
 mkdirSync(dirname(reportFile), { recursive: true });
 const report = { candidate, verifier: process.env.GITHUB_SHA, oldVersion, version, status: "running", checks: [] };
 const accept = (name) => { report.checks.push(name); console.log(name); };
-const executable = join(mkdtempSync(join(tmpdir(), "ai-bot-upgrade-")), "app", "AI Bot.exe");
+const executable = join(realpathSync.native(mkdtempSync(join(tmpdir(), "ai-bot-upgrade-"))), "app", "AI Bot.exe");
 const appBundle = join(dirname(executable), "resources", "app.asar");
 const publishedBundleSha256 = "f4a4ecd5ffac923ea496eeb1f08ce0cb52a54d19affc783e624721439270b0c3";
 const bundleSha256 = () => createHash("sha256").update(readFileSync(appBundle)).digest("hex");
@@ -126,6 +126,7 @@ try {
     report.windows = await windowsInstallDetails();
   }
   if (restarted) {
+    assert.equal(String(restarted.version).split(".").slice(0, 3).join("."), version);
     await until(hasWorkspace, 90_000, "workspace after the automatic restart");
     report.automaticRestart = restarted;
     accept("The updater automatically started v0.2.0");
