@@ -1,3 +1,5 @@
+import { isNativeOfficeWrite } from "../shared/native-office.ts";
+import { GMAIL_MCP_CONFIRMATION } from "../shared/gmail-mcp.ts";
 // Nothing here decides whether an action is safe: each level is the provider's own permission mode passed through, and a
 // request reaching this process is one the provider left for a person. The app's own grants are Full access, the person's
 // exact saved commands and remembered MCP tools that send nothing, Approve for me's web search, and a bot's plain reads of its own files
@@ -7,6 +9,7 @@ import { supportsApprovalMode, type ApprovalMode } from "../shared/approval-mode
 import { failedTurnTool, type FailedTurnTool } from "../shared/failed-turn.ts";
 import { isOutboundTool } from "../shared/outbound.ts";
 import type { ProviderAdapter, RequestOutcome } from "./contracts.ts";
+import { isRideTransaction } from "./ride-mcp.ts";
 
 /** An expired ask must never become a fresh Allow/Deny card. */
 export async function deliverFullAccessApproval(
@@ -82,6 +85,7 @@ export type AutoVerdictSource =
   | "native-approval"
   | "explicit-approval-block"
   | "outbound-guard"
+  | "transaction-guard"
   | "safety-floor"
   | "no-grant";
 
@@ -108,6 +112,8 @@ export function autoVerdict(
   if (ASKS_A_PERSON.has(bareToolName(tool))) {
     return { approve: null, source: "no-grant" };
   }
+  if ((isRideTransaction(tool) || isNativeOfficeWrite(tool))) return { approve: null, source: "transaction-guard" };
+  if (tool === GMAIL_MCP_CONFIRMATION) return { approve: null, source: "explicit-approval-block" };
   // Full's promise is literal, sandbox widening included; entering Full is consent-gated by the bot PATCH endpoint.
   if (mode === "full") return { approve: `approved ${tool} (full access)`, source: "full-access" };
   if (context?.requiresExplicitApproval) return { approve: null, source: "explicit-approval-block" };
@@ -136,6 +142,7 @@ export function undeliveredApprovalTool(
 /** The client translates by key and falls back to this text, which the server keeps sending for older cards. */
 export const HELD_NOTE = {
   "approval.held.outbound": "This sends something on your behalf, so it asks you first.",
+  "approval.held.transaction": "Each ride booking or cancellation needs your confirmation, including at Full access.",
   "approval.held.native": "The provider requires your approval for this action.",
   "approval.held.sandbox":
     "This loosens the AI's own safety limits, so only Full access can approve it automatically.",
@@ -151,6 +158,7 @@ export function approvalHeldNote(context: {
 }): HeldNoteKey | undefined {
   if (!context.permission) return undefined;
   if (context.source === "outbound-guard") return "approval.held.outbound";
+  if (context.source === "transaction-guard") return "approval.held.transaction";
   if (context.source === "explicit-approval-block") return "approval.held.sandbox";
   if (context.source === "native-approval") return "approval.held.native";
   return undefined;

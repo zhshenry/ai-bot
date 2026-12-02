@@ -1,3 +1,4 @@
+import { isNativeOfficeWrite, nativeOfficeApp } from "../../shared/native-office.ts";
 // Per-turn MCP transport for the Chat Completions runtime: approval is the caller's, and only
 // registered, schema-validated calls arrive here.
 import { createHash, randomBytes } from "node:crypto";
@@ -20,6 +21,7 @@ import { CALL_TOOL, DESCRIBE_TOOL, SEARCH_TOOL, ToolDirectory, directoryCallTarg
 import { AppObserver, modelVisible, withUiExtension } from "../mcp-app-observer.ts";
 import { appMountFor, mcpStdioServer } from "../mcp-gate-config.ts";
 import { REMOTE_MCP_STARTUP_MS, remoteMcpSpec } from "../mcp-http.ts";
+import { isRideTransaction } from "../ride-mcp.ts";
 import { compileToolSchema, schemaProblems, serverToolValidator, type ServerToolCheck } from "../mcp-schema-validator.ts";
 import { fitToolList, withoutDanglingReferences } from "../mcp-tool-schema.ts";
 import { listsComputerTool } from "../computer-tool-list.ts";
@@ -33,6 +35,7 @@ import type { ServerText } from "../../shared/server-text.ts";
 import { allowsTool, canUseMcpServer, parseToolScope, type ToolScope } from "../../shared/tool-scope.ts";
 import { OWN_APPS_SERVER } from "../../shared/own-apps.ts";
 import { CHAT_TOOL_LIMIT, type ToolBudget } from "../../shared/tool-budget.ts";
+import type { McpElicitation, McpFormAnswer } from "../gmail-mcp.ts";
 
 export interface ChatToolDefinition {
   type: "function";
@@ -41,7 +44,7 @@ export interface ChatToolDefinition {
 export interface ChatToolResult { text: string; ok: boolean; images?: ChatImagePart[] }
 /** How a call is shown and granted. A grant names the exact tool on the server as launched; the
  * person's own computer never gets a session-wide one. */
-export interface ChatToolCallView { title: string; /** mcp__<server>__<tool>: the name a saved grant knows it by. */ permissionTool?: string; input: Record<string, unknown>; ask: boolean; grant?: string }
+export interface ChatToolCallView { title: string; /** mcp__<server>__<tool>: the name a saved grant knows it by. */ permissionTool?: string; input: Record<string, unknown>; ask: boolean; grant?: string; alwaysConfirm?: true }
 /** A dispatched operation may already have taken effect: never retry it through a new round. */
 export class ChatToolSessionError extends Error {}
 export interface SkippedChatMcpServer { server: string; reason: string }
@@ -104,6 +107,7 @@ export function agentsStartupMs(env: Record<string, string | undefined> = proces
  * waits only for the built-ins a turn acts through (agents, a computer, the browser); the rest are listed by `join` once
  * started. `onSettled` hears each server's name once it has listed its tools or failed. */
 export interface ChatToolMountOptions {
+  elicit?: McpElicitation;
   startupMs?: number;
   hostComputerMs?: number;
   conversation?: string;
@@ -156,17 +160,22 @@ export class ChatMcpClient {
   private failure?: string;
   private stderrTail = "";
   private readonly configured: string[];
-  private pending = new Map<number, { method: string; resolve(value: unknown): void; reject(error: Error): void }>();
+  private readonly elicit: McpElicitation | undefined;
+  private waitingForInput = false;
+  private readonly inputAbort = new AbortController();
+  private pending = new Map<number, { method: string; resolve(value: unknown): void; reject(error: Error): void; pause(): void; resume(): void }>();
 
   /** `configured`: a server the person set up, whose own environment passes the bot box as theirs. */
-  constructor(server: Server, computerUse = false, configured = false) {
+  constructor(server: Server, computerUse = false, configured = false, elicit?: McpElicitation) {
+    this.elicit = elicit;
     this.frameBytes = computerUse ? 32 * 1024 * 1024 : FRAME_BYTES;
     this.configured = Object.values(server.env).filter((value) => value.length >= 6);
+    const runtimeEnv = nativeOfficeApp(server) ? { ...server.env, AI_BOT_OFFICE_CONFIRMED_CHAT: "1" } : server.env;
     try {
       // The desktop shell inherits Finder's bare PATH, where `npx`-style servers cannot find `node`.
       this.child = spawnCli(server.command, server.args, {
-        stdio: ["pipe", "pipe", "pipe"], env: chatMcpEnvironment(server.env),
-        ...(configured ? { box: { allowEnv: Object.keys(server.env), configured: true } } : {}),
+        stdio: ["pipe", "pipe", "pipe"], env: chatMcpEnvironment(runtimeEnv),
+        ...(configured ? { box: { allowEnv: Object.keys(runtimeEnv), configured: true } } : {}),
       }, "bot");
     } catch { throw new Error("MCP server could not start; check its command and installation"); }
     this.child.stdout.setEncoding("utf8");
@@ -203,6 +212,7 @@ export class ChatMcpClient {
   close(): Promise<void> {
     if (this.closing) return this.closing;
     this.closed = true;
+    this.inputAbort.abort();
     // Read before the pending rejections below: only a call still in flight at entry is genuinely uncertain.
     const inFlight = this.pending.size > 0;
     for (const entry of this.pending.values()) entry.reject(new Error("MCP session closed"));
@@ -228,6 +238,20 @@ export class ChatMcpClient {
     this.child.stdin.write(encoded);
   }
 
+  private async answerForm(id: string | number, form: unknown): Promise<void> {
+    let answer: McpFormAnswer = { action: "decline" };
+    if (!this.waitingForInput && this.elicit && object(form)) {
+      this.waitingForInput = true;
+      for (const pending of this.pending.values()) pending.pause();
+      try { answer = await this.elicit(form, this.inputAbort.signal); } catch {}
+      finally {
+        this.waitingForInput = false;
+        for (const pending of this.pending.values()) pending.resume();
+      }
+    }
+    if (!this.closed) try { this.write({ jsonrpc: "2.0", id, result: answer }); } catch {}
+  }
+
   private onData(chunk: string): void {
     if (this.closed) return;
     this.buffer += chunk;
@@ -244,6 +268,7 @@ export class ChatMcpClient {
       if (!object(message) || message.jsonrpc !== "2.0") return this.fail(new Error("MCP server returned an invalid RPC envelope"));
       if (typeof message.method === "string") {
         if (typeof message.id === "number" || typeof message.id === "string") {
+          if (message.method === "elicitation/create") { void this.answerForm(message.id, message.params); continue; }
           try { this.write({ jsonrpc: "2.0", id: message.id, error: { code: -32601, message: "Client method not supported" } }); }
           catch { return this.fail(new Error("MCP server input closed")); }
         }
@@ -266,6 +291,7 @@ export class ChatMcpClient {
     const id = this.nextId++;
     try {
       return await new Promise((resolve, reject) => {
+        let timer: ReturnType<typeof setTimeout> | undefined;
         const finish = (error?: Error, value?: unknown) => {
           clearTimeout(timer);
           signal.removeEventListener("abort", cancel);
@@ -277,10 +303,15 @@ export class ChatMcpClient {
           catch {}
           finish(aborted());
         };
-        const timer = setTimeout(() => finish(new Error(timedOut)), timeout);
-        timer.unref();
+        const resume = () => {
+          clearTimeout(timer);
+          if (this.waitingForInput) return;
+          timer = setTimeout(() => finish(new Error(timedOut)), timeout);
+          timer.unref();
+        };
+        resume();
         signal.addEventListener("abort", cancel, { once: true });
-        this.pending.set(id, { method, resolve: (value) => finish(undefined, value), reject: (error) => finish(error) });
+        this.pending.set(id, { method, resolve: (value) => finish(undefined, value), reject: (error) => finish(error), pause: () => clearTimeout(timer), resume });
         try { this.write({ jsonrpc: "2.0", id, method, params }); }
         catch { finish(new Error("MCP request could not be sent")); }
       });
@@ -296,7 +327,7 @@ export class ChatMcpClient {
       if (Date.now() >= deadline) throw new Error(STARTUP_TIMED_OUT);
       return deadline - Date.now();
     };
-    const handshake = { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "ai-bot-chat", version: "1" } };
+    const handshake = { protocolVersion: "2024-11-05", capabilities: this.elicit ? { elicitation: { form: {} } } : {}, clientInfo: { name: "ai-bot-chat", version: "1" } };
     let initialized: unknown;
     if (observer?.mount.extension) {
       try { initialized = await this.call("initialize", withUiExtension(handshake), signal, remaining(), true, STARTUP_TIMED_OUT); }
@@ -582,7 +613,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     const remote = remoteMcpSpec(server) !== undefined;
     const apps = appMountFor(name, { integrations });
     if (apps && !remote) observers.set(name, new AppObserver(apps));
-    const stdio = mcpStdioServer(server, { nodeEnv: { ELECTRON_RUN_AS_NODE: "1" }, ...(remote ? { directory: { name, ...(scope ? { toolScope: scope } : {}) } } : {}), ...(apps && remote ? { apps } : {}) });
+    const stdio = mcpStdioServer(server, { nodeEnv: { ELECTRON_RUN_AS_NODE: "1" }, confirmRideTransactions: true, ...(remote ? { directory: { name, ...(scope ? { toolScope: scope } : {}) } } : {}), ...(apps && remote ? { apps } : {}) });
     if (!stdio) throw new Error("MCP server configuration is invalid");
     if (remote) searchable.add(name);
     servers.push([name, { command: stdio.command, args: stdio.args ?? [], env: stdio.env ?? {} }]);
@@ -767,7 +798,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     // Concurrent starts, consumed in config order so names and collision suffixes stay stable.
     const mounts = servers.map(async ([name, descriptor], index): Promise<Mounted> => {
       if (signal.aborted || closed) throw aborted();
-      const client = new ChatMcpClient(descriptor, computerUse, index >= builtIns);
+      const client = new ChatMcpClient(descriptor, computerUse, index >= builtIns, options.elicit);
       clients.push(client);
       started.set(name, client);
       startedAt[index] = client;
@@ -841,9 +872,11 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   const viewOf = (tool: RegisteredTool, args: Record<string, unknown>, title: string): ChatToolCallView => {
     const runs = target(tool, args);
     if (runs === undefined || tool.agents) return { title, input: args, ask: false };
-    const grant = !tool.hostComputer ? JSON.stringify([tool.server, tool.launch, runs]) : undefined, permissionTool = `mcp__${tool.server}__${runs}`;
-    if (!tool.searched || tool.name !== CALL_TOOL) return { title, permissionTool, input: args, ask: true, ...(grant ? { grant } : {}) };
-    return { title: chatToolName(tool.server, runs), permissionTool, input: object(args.arguments) ? args.arguments : {}, ask: true, ...(grant ? { grant } : {}) };
+    const alwaysConfirm = (isRideTransaction(runs) || isNativeOfficeWrite(runs));
+    const grant = !tool.hostComputer && !alwaysConfirm ? JSON.stringify([tool.server, tool.launch, runs]) : undefined, permissionTool = `mcp__${tool.server}__${runs}`;
+    const confirmation = alwaysConfirm ? { alwaysConfirm: true as const } : {};
+    if (!tool.searched || tool.name !== CALL_TOOL) return { title, permissionTool, input: args, ask: true, ...(grant ? { grant } : {}), ...confirmation };
+    return { title: chatToolName(tool.server, runs), permissionTool, input: object(args.arguments) ? args.arguments : {}, ask: true, ...(grant ? { grant } : {}), ...confirmation };
   };
   const view = (name: string, args: Record<string, unknown>): ChatToolCallView => {
     if (name === standIn?.definition.function.name) return { title: name, input: args, ask: false };

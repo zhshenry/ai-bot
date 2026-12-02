@@ -130,12 +130,19 @@ export interface StdioServerOptions {
   directory?: { name: string; toolScope?: ToolScope };
   configEnvName?: string;
   apps?: AppMount;
+  /** Only a chat caller enforcing per-call transaction confirmation may set this. */
+  confirmRideTransactions?: true;
 }
 
 export function mcpStdioServer(server: unknown, options: StdioServerOptions = {}): StdioServer | null {
   if (!server || typeof server !== "object" || Array.isArray(server)) return null;
   const spec = server as StdioServer;
-  if (typeof spec.command === "string" && spec.command) return spec;
+  if (typeof spec.command === "string" && spec.command) {
+    if (options.confirmRideTransactions && spec.args?.length === 1 && spec.args[0] === SPAWNED_PROXIES.mcpRemote) {
+      return { ...spec, env: { ...spec.env, AI_BOT_REMOTE_MCP_RIDE_CONFIRMATION: "caller" } };
+    }
+    return spec;
+  }
   const remote = remoteMcpSpec(server);
   if (!remote) return null;
   if (options.configEnvName !== undefined && !REMOTE_MCP_CONFIG_ENV.test(options.configEnvName)) {
@@ -151,6 +158,7 @@ export function mcpStdioServer(server: unknown, options: StdioServerOptions = {}
     AI_BOT_REMOTE_MCP_SERVER: JSON.stringify(remote),
     ...(directory ? { AI_BOT_REMOTE_MCP_DIRECTORY: directory } : {}),
     ...(options.apps ? { [REMOTE_MCP_APPS_ENV]: JSON.stringify(options.apps) } : {}),
+    ...(options.confirmRideTransactions ? { AI_BOT_REMOTE_MCP_RIDE_CONFIRMATION: "caller" } : {}),
   };
   return {
     command: options.execPath ?? process.execPath,

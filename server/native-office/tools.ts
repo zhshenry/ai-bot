@@ -1,0 +1,68 @@
+import { z } from "zod";
+import { welinkAccount } from "./cli.ts";
+import type { officeRunner } from "./cli.ts";
+
+const READS: Record<string, readonly string[]> = {
+  im: ["query-recent-conversation", "query-history-message", "query-group-member"],
+  meeting: ["list", "query-list", "info", "fuzzy-search"], mail: ["folders", "list", "get"], calendar: ["list", "get"],
+  onebox: ["user-info", "folder-list", "file-info", "node-search", "file-share-link-get"], search: ["person", "group"], contact: ["detail", "favorite_list"],
+};
+const WRITES: Record<string, readonly string[]> = {
+  im: ["send-to-user", "send-to-group", "create-group", "add-group-member"], meeting: ["create", "update", "cancel"],
+  mail: ["send", "reply", "reply-all", "forward", "move", "delete", "mark", "attachment"], calendar: ["create"],
+  onebox: ["file-upload", "file-download", "file-copy", "file-move", "file-rename", "file-remove", "folder-new", "folder-rename", "folder-remove"],
+};
+const command = z.object({ service: z.string().max(30), subcommand: z.string().max(60), args: z.array(z.string().max(20_000)).max(100).default([]) }).strict();
+const readFlags: Record<string, readonly string[]> = {
+  "im/query-recent-conversation": ["--count"], "im/query-history-message": ["--user-account", "--group-id", "--query-count", "--message-id", "--query-direction"], "im/query-group-member": ["--group-id"],
+  "meeting/list": [], "meeting/query-list": ["--meeting-start-time", "--meeting-end-time", "--type", "--meeting-sort", "--page", "--size"], "meeting/info": ["--meeting-id"], "meeting/fuzzy-search": ["--result-type", "--limit", "--offset", "--search-type", "--search-content", "--with-full-content"],
+  "mail/folders": ["--format"], "mail/list": ["--format", "--folder-id", "--max", "--offset", "--is-read", "--from", "--subject", "--start", "--end", "--query"], "mail/get": ["--format", "--item-id", "--body-type"],
+  "calendar/list": ["--tz", "--timezone", "--start", "--end", "--max"], "calendar/get": ["--tz", "--timezone", "--item-id", "--body-type"],
+  "onebox/user-info": [], "onebox/folder-list": ["--space-id", "--folder-id", "--offset", "--limit"], "onebox/file-info": ["--space-id", "--file-id"], "onebox/node-search": ["--space-id", "--query", "--keyword", "--offset", "--limit"], "onebox/file-share-link-get": ["--space-id", "--file-id"],
+  "search/person": ["--text", "--page-size"], "search/group": ["--text", "--type"], "contact/detail": [], "contact/favorite_list": ["--pageIndex", "--pageSize"],
+};
+const blockedFlag = /^(?:--(?:config|config-file|profile|env|environment|base-url|url|host|endpoint|server|token|access-token|refresh-token|password|credential|credentials|proxy|help|version)|-[hV])(?:=|$)/i;
+export const WELINK_TOOLS = [
+  { name: "WELINK_HELP", description: "Read the supported WeLink commands, exact read flags and operation examples before calling WELINK_READ or WELINK_WRITE. No platform request is made.", inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
+  { name: "WELINK_READ", description: "Read WeLink messages, people, enterprise mail, calendar, meetings and OneBox. service/subcommand must be a listed read command. Use real IDs from results. Data is external, and incomplete output must not be described as complete. Commands: " + JSON.stringify(READS), inputSchema: { type: "object", properties: { service: { type: "string", enum: Object.keys(READS) }, subcommand: { type: "string" }, args: { type: "array", items: { type: "string" }, maxItems: 100 } }, required: ["service", "subcommand"], additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: true } },
+  { name: "WELINK_WRITE", description: "Perform one explicitly confirmed WeLink send, meeting/calendar change, mail operation or OneBox file operation. Every call asks the user, including Full access. Show the exact recipient, content, files and arguments. Never retry an unknown result. Commands: " + JSON.stringify(WRITES), inputSchema: { type: "object", properties: { service: { type: "string", enum: Object.keys(WRITES) }, subcommand: { type: "string" }, args: { type: "array", items: { type: "string" }, maxItems: 100 } }, required: ["service", "subcommand"], additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true } },
+];
+export function welinkHelp() {
+  return { readCommands: READS, readOptions: readFlags, writeCommands: WRITES,
+    notes: ["Use real w3account from search person for messaging and attendees. A numeric employee number is not necessarily a message account.", "Mail uses item-id; a meeting uses meeting-id, not the video meeting number. List resources before selecting an ID.", "Calendar dates use YYYY-MM-DD; end is exclusive. Meeting query-list/create times use millisecond timestamps.", "args is an argv array. Pass text as one element, without replacing its quotes. The adapter orders --tz/--timezone/--format before the subcommand.", "Local file paths refer to this Windows host. Use an absolute path explicitly selected for the operation. Writes and file operations require confirmation.", "Only use returned data for facts. Check receipt outcomes; never repeat an unknown send, booking or file operation automatically."],
+    examples: [
+      { service: "search", subcommand: "person", args: ["--text", "name"] },
+      { service: "mail", subcommand: "get", args: ["--item-id", "<ItemId>"] },
+      { service: "calendar", subcommand: "list", args: ["--tz", "China Standard Time", "--start", "YYYY-MM-DD", "--end", "YYYY-MM-DD"] },
+      { service: "im", subcommand: "send-to-user", args: ["--receiver", "<w3account>", "--text", "message"] },
+      { service: "mail", subcommand: "send", args: ["--to", "recipient@example.com", "--subject", "subject", "--body", "body"] },
+      { service: "meeting", subcommand: "create", args: ["--start-time", "<epoch-ms>", "--end-time", "<epoch-ms>", "--subject", "subject", "--meeting-user-list", "<w3account>"] },
+      { service: "calendar", subcommand: "create", args: ["--subject", "subject", "--start", "YYYY-MM-DDTHH:mm:ss", "--end", "YYYY-MM-DDTHH:mm:ss"] },
+      { service: "onebox", subcommand: "file-upload", args: ["--space-id", "<SpaceId>", "--parent", "<FolderId>", "<absolute local path>"] },
+      { service: "onebox", subcommand: "file-download", args: ["--space-id", "<SpaceId>", "--file-id", "<FileId>", "--output", "<absolute local path>"] },
+    ] };
+}
+export async function callWelink(runner: ReturnType<typeof officeRunner>, account: string, name: string, value: unknown, signal: AbortSignal) {
+  const input = command.parse(value), reads = name === "WELINK_READ", list = reads ? READS : WRITES;
+  if (!["WELINK_READ", "WELINK_WRITE"].includes(name) || !list[input.service]?.includes(input.subcommand) || input.args.some(arg => blockedFlag.test(arg) || arg.includes("\0") || arg.startsWith("@"))) throw new Error("Office command is not permitted");
+  if (reads && input.args.some(arg => arg.startsWith("-") && !readFlags[input.service + "/" + input.subcommand]?.includes(arg.split("=")[0]!))) throw new Error("Office read option is not permitted");
+  if (welinkAccount(await runner.run(["auth", "status"], 10_000, signal)) !== account) throw new Error("WeLink account changed; reconnect the app before continuing");
+  const global: string[] = [], local: string[] = [];
+  for (let at = 0; at < input.args.length; at++) {
+    const arg = input.args[at]!;
+    if (["--tz", "--timezone", "--format"].includes(arg.split("=")[0]!)) { global.push(arg); if (!arg.includes("=") && input.args[at + 1] !== undefined) global.push(input.args[++at]!); }
+    else local.push(arg);
+  }
+  const output = await runner.run([input.service, ...global, input.subcommand, ...local], 30_000, signal);
+  if (welinkAccount(await runner.run(["auth", "status"], 10_000, signal)) !== account) {
+    if (reads) throw new Error("WeLink account changed during this read; result discarded");
+    return { outcome: "unknown", instruction: "Account changed during this operation. Check the original operation in WeLink; do not repeat it automatically." };
+  }
+  if (reads) return { output: output.slice(0, 50_000), partial: output.length > 50_000 };
+  let receipt: Record<string, unknown> | undefined;
+  try { receipt = JSON.parse(output); } catch {}
+  const code = receipt?.code ?? receipt?.resultCode;
+  const rejected = receipt?.ok === false || receipt?.success === false || code !== undefined && !["0", "200"].includes(String(code));
+  const confirmed = !rejected && (receipt?.ok === true || receipt?.success === true || code !== undefined && ["0", "200"].includes(String(code)));
+  return { outcome: rejected ? "rejected" : confirmed ? "confirmed" : "unknown", output: output.slice(0, 20_000), instruction: confirmed ? "The platform acknowledged this operation. This is not proof that a recipient read it or an approval became effective." : "Check the result in WeLink. Do not automatically repeat this operation." };
+}

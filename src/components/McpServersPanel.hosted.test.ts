@@ -5,28 +5,32 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { HOSTED_MCP_APPS, type HostedApp } from "@/lib/hosted-mcp-apps";
 import { setLocale } from "@/lib/i18n";
+import type { Bot } from "@/state/store";
 
 const fixture = vi.hoisted(() => ({
   api: vi.fn(),
   runMcpSignIn: vi.fn(),
   openBotSettings: vi.fn(),
   dispatch: vi.fn(),
+  flush: vi.fn(),
   store: { config: null as unknown, bots: [] as unknown[] },
 }));
 vi.mock("@/state/store", () => ({
   api: fixture.api,
-  useStore: () => ({ state: fixture.store, dispatch: fixture.dispatch }),
+  useStore: () => ({ state: fixture.store, dispatch: fixture.dispatch, flushBotPatches: fixture.flush }),
 }));
+vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => true }));
 vi.mock("@/lib/mcp-sign-in", async (original) => ({
   ...(await original<typeof import("@/lib/mcp-sign-in")>()),
   runMcpSignIn: fixture.runMcpSignIn,
 }));
 vi.mock("@/lib/app-links", () => ({ openExternalLink: vi.fn(async () => {}) }));
-vi.mock("@/lib/mcp-servers", () => ({ updateMcpServers: vi.fn() }));
+vi.mock("@/lib/mcp-servers", async original => ({ ...await original<typeof import("@/lib/mcp-servers")>(), updateMcpServers: vi.fn() }));
 vi.mock("./bot-panel/panel-link", () => ({ openBotSettings: fixture.openBotSettings }));
 
 import { openExternalLink } from "@/lib/app-links";
 import { McpServersPanel } from "./McpServersPanel";
+import { t } from "@/lib/i18n";
 
 interface Listing { name: string; type: "http"; url: string; headerKeys: string[]; enabled: boolean; auth: "signed-in" | "needs-sign-in"; managedBy?: string }
 const listing = (app: HostedApp, extra: Partial<Listing> = {}): Listing => ({ name: app.id, type: "http", url: app.url, headerKeys: [], enabled: false, auth: "needs-sign-in", ...extra });
@@ -62,7 +66,11 @@ beforeEach(() => {
   servers = [];
   shown = () => true;
   own = undefined;
-  fixture.store = { config: null, bots: [{ id: "atlas", name: "Atlas", hidden: false }, { id: "ghost", name: "Ghost", hidden: true }] };
+  fixture.store = { config: null, bots: [{ id: "atlas", name: "Atlas", hidden: false, color: "blue" }, { id: "ghost", name: "Ghost", hidden: true }] };
+  fixture.dispatch.mockImplementation(action => {
+    if (action.type === "updateBot") fixture.store.bots = fixture.store.bots.map(entry => (entry as Bot).id === action.botId ? { ...(entry as Bot), ...action.patch } : entry);
+  });
+  fixture.flush.mockImplementation(async id => fixture.store.bots.find(entry => (entry as Bot).id === id));
   fixture.runMcpSignIn.mockResolvedValue({ phase: "succeeded", flowId: "00000000-0000-4000-8000-000000000000", authorizationUrl: null });
   fixture.api.mockImplementation((path: string, init?: RequestInit) => {
     const body = init?.body ? JSON.parse(init.body as string) : undefined;
@@ -93,7 +101,48 @@ afterEach(async () => {
   host.remove();
 });
 
-describe.each(HOSTED_MCP_APPS.filter((app) => !("key" in app)))("The $label card", (app) => {
+describe("Gmail Google OAuth setup", () => {
+  const app = HOSTED_MCP_APPS.find(app => app.id === "gmail")!;
+  const enter = async (label: string, value: string) => {
+    const input = card(app).querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
+    await act(async () => input.dispatchEvent(new Event("input", { bubbles: true })));
+  };
+  it("collects OAuth client configuration before creating a disabled connection and opening Google authorization", async () => {
+    await mount(); await act(async () => button(app, "Connect").click());
+    expect(added()).toHaveLength(0); expect(fixture.runMcpSignIn).not.toHaveBeenCalled();
+    expect(button(app, t("gmailMcp.authorize")).disabled).toBe(true);
+    await enter(t("mcp.oauth.clientId"), "fixture.apps.googleusercontent.com");
+    await enter(t("mcp.oauth.clientSecret"), "fixture-google-secret");
+    await act(async () => button(app, t("gmailMcp.authorize")).click()); await settle();
+    expect(added()).toEqual([{ name: "gmail", type: "http", url: app.url, headers: {}, enabled: false, oauth: { clientId: "fixture.apps.googleusercontent.com", clientSecret: "fixture-google-secret", scopes: app.oauth!.scopes } }]);
+    expect(fixture.runMcpSignIn).toHaveBeenCalledWith("gmail", expect.anything());
+    expect(card(app).querySelector('input[type="password"]')).toBeNull();
+    await act(async () => testRequest!.resolve({ ok: false, error: "fixture scope not approved" })); await settle();
+    expect(card(app).textContent).toContain("fixture scope not approved");
+    expect(servers[0]!.enabled).toBe(false);
+  });
+  it("clears canceled client secrets and restores focus without creating a connection", async () => {
+    await mount(); await act(async () => button(app, "Connect").click());
+    await enter(t("mcp.oauth.clientSecret"), "discard-this-secret");
+    await act(async () => card(app).querySelector("input")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })));
+    expect(added()).toHaveLength(0); expect(document.activeElement).toBe(button(app, "Connect"));
+    await act(async () => button(app, "Connect").click());
+    expect(card(app).querySelector<HTMLInputElement>('input[type="password"]')!.value).toBe("");
+  });
+  it("reuses an existing OAuth connection and exposes its setup editor without duplicating it", async () => {
+    servers = [{ ...listing(app, { name: "my-google" }), oauth: { clientId: "saved-client", clientSecretConfigured: true, scopes: app.oauth!.scopes } } as Listing];
+    await mount(); await act(async () => button(app, "Connect").click()); await settle();
+    expect(added()).toHaveLength(0); expect(fixture.runMcpSignIn).toHaveBeenCalledWith("my-google", expect.anything());
+    await act(async () => testRequest!.resolve({ ok: false, error: "Reconnect fixture" })); await settle();
+    await act(async () => button(app, t("gmailMcp.changeSetup")).click());
+    expect(card(app).querySelector<HTMLInputElement>(`input[aria-label="${t("mcp.oauth.clientId")}"]`)!.value).toBe("saved-client");
+    expect(card(app).querySelector<HTMLInputElement>('input[type="password"]')!.value).toBe("");
+    expect(button(app, t("gmailMcp.authorize")).disabled).toBe(false);
+  });
+});
+
+describe.each(HOSTED_MCP_APPS.filter((app) => !("key" in app) && !app.oauth))("The $label card", (app) => {
   async function connect() {
     await act(async () => button(app, "Connect").click());
     await settle();
@@ -253,6 +302,7 @@ describe.each(HOSTED_MCP_APPS.filter((app) => "key" in app))("The $label key car
     expect(openExternalLink).toHaveBeenCalledExactlyOnceWith(app.key.url);
     expect(document.activeElement).toBe(keyField());
     expect(keyField().getAttribute("aria-label")).toBe(`${app.label} API key`);
+    expect(card(app).textContent).toContain(t(app.key.hint ?? "hostedMcp.keySetupHint", { service: app.label }));
     expect((button(app, "Connect") as HTMLButtonElement).disabled).toBe(true);
     await typeKey("  ");
     expect((button(app, "Connect") as HTMLButtonElement).disabled).toBe(true);
@@ -285,6 +335,15 @@ describe.each(HOSTED_MCP_APPS.filter((app) => "key" in app))("The $label key car
     expect(calls("PATCH")).toEqual([[`/api/mcp/servers/${app.id}`, { enabled: true }]]);
     expect(card(app).querySelector('[aria-label="Connected"]')).not.toBeNull();
     expect(card(app).querySelector('input[type="password"]')).toBeNull();
+  });
+
+  it("preserves existing server constraints when replacing its token", async () => {
+    servers = [listing(app, { headerKeys: ["authorization", "X-MCP-Readonly", "X-MCP-Toolsets"] })];
+    await mount();
+    await connectWith("replacement");
+    expect(calls("PUT")[0]?.[1].headers).toEqual({ "X-MCP-Readonly": true, "X-MCP-Toolsets": true, Authorization: "Bearer replacement" });
+    await act(async () => testRequest!.resolve({ ok: true, tools: [{ name: "any" }] }));
+    await settle();
   });
 
   it("leaves the server off and says the key was refused when the service turns it down", async () => {
@@ -347,20 +406,25 @@ describe.each(HOSTED_MCP_APPS.filter((app) => "key" in app))("The $label key car
     expect(openExternalLink).toHaveBeenCalledTimes(1);
   });
 
-  it("opens a visible bot's MCP access settings", async () => {
+  it("saves a visible bot's access on the connected app without leaving Apps", async () => {
+    servers = [listing(app, { enabled: true, auth: "signed-in", headerKeys: ["Authorization"] })];
     await mount();
-    const buttons = [...card(app).querySelectorAll("details button")];
-    expect(buttons.map((element) => element.textContent)).toEqual(["Manage Atlas’s access"]);
-    await act(async () => (buttons[0] as HTMLButtonElement).click());
-    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "togglePlugins", open: false });
-    expect(fixture.openBotSettings).toHaveBeenCalledWith(fixture.dispatch, "access", { botId: "atlas", page: "mcp" });
+    const access = card(app).querySelector<HTMLDetailsElement>("[data-app-bot-access]")!;
+    expect(access.textContent).toContain("Atlas");
+    expect(access.textContent).not.toContain("Ghost");
+    access.open = true;
+    await act(async () => access.querySelector<HTMLButtonElement>('[role="switch"]')!.click());
+    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "updateBot", botId: "atlas", patch: { mcpServers: [] } });
+    expect(access.textContent).toContain("Saved");
+    expect(fixture.openBotSettings).not.toHaveBeenCalled();
+    expect(fixture.dispatch).not.toHaveBeenCalledWith({ type: "togglePlugins", open: false });
   });
 });
 
 describe("the food service tiles", () => {
   it("shows both services with bundled official logos and explains Luckin's pickup limit", async () => {
     await mount();
-    for (const app of HOSTED_MCP_APPS) {
+    for (const app of HOSTED_MCP_APPS.filter((entry) => "image" in entry.icon)) {
       const image = card(app).querySelector("img");
       expect(image?.getAttribute("src")).toMatch(/^\/app-logos\//);
       expect(image?.getAttribute("alt")).toBe("");

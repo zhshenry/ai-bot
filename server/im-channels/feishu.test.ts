@@ -1,0 +1,98 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { CredentialStore } from "../credential-store.ts";
+import { VaultStore, LOGINS_FILE } from "../vault-store.ts";
+import { feishuFixtureMessage, startFakeFeishu } from "../testing/fake-feishu.ts";
+import { PrivateMessageChannel, type PrivateChannelDeps } from "./private-channel.ts";
+import { createFeishuTransport, feishuTextMessage } from "./feishu-transport.ts";
+
+const clean: Array<() => void | Promise<void>> = [], appId = "cli_0123456789abcdef";
+afterEach(async () => { for (const close of clean.splice(0).reverse()) await close(); });
+function fixture(over: Partial<PrivateChannelDeps> = {}) {
+  const dir = over.dataDir ?? mkdtempSync(join(tmpdir(), "ai-bot-feishu-"));
+  if (!over.dataDir) clean.push(() => rmSync(dir, { recursive: true, force: true }));
+  const replies: Array<{ id: string; text: string; uuid: string }> = [];
+  const run = vi.fn<PrivateChannelDeps["run"]>().mockResolvedValue("fixture answer"), answer = vi.fn<PrivateChannelDeps["answer"]>().mockResolvedValue();
+  const transport = { start: vi.fn(async () => {}), close: vi.fn(), state: () => "connected" as const, reply: vi.fn(async (id: string, text: string, uuid: string) => { replies.push({ id, text, uuid }); }) };
+  const openThread = vi.fn((botId: string, openId: string) => `${botId}-${openId}`);
+  const credentials = new CredentialStore(new VaultStore({ dataDir: dir }));
+  const channel = new PrivateMessageChannel({ channel: "feishu", parse: feishuTextMessage, dataDir: dir, credentials, supported: true, bots: () => [{ id: "main", name: "Main", defaultBot: {} }, { id: "second", name: "Second" }], openThread, threadExists: () => true, run, answer, language: () => "en", transport: () => transport, ...over });
+  clean.push(() => channel.close());
+  return { dir, channel, replies, run, answer, transport, openThread };
+}
+async function pair(f: ReturnType<typeof fixture>, openId = "ou_fixture", chatId = "oc_fixture") {
+  f.channel.receive(feishuFixtureMessage(`pair-${openId}`, "hello", openId, chatId));
+  await vi.waitFor(() => expect(f.replies.some(reply => reply.text.includes("Pairing code:"))).toBe(true));
+  const code = f.replies.findLast(reply => reply.id === `pair-${openId}`)!.text.match(/\d{6}/)![0]; f.channel.pair(code); return code;
+}
+
+describe("Feishu private messages", () => {
+  it("rejects group, bot, malformed, empty and oversized messages", () => {
+    const valid = feishuFixtureMessage("m1", "hello"); expect(feishuTextMessage(valid)?.text).toBe("hello");
+    for (const value of [null, {}, { ...valid, sender: { ...valid.sender, sender_type: "app" } }, ...[{ chat_type: "group" }, { message_type: "image" }, { content: "{" }, { content: '{"text":" "}' }, { content: JSON.stringify({ text: "x".repeat(12001) }) }].map(patch => ({ ...valid, message: { ...valid.message, ...patch } }))]) expect(feishuTextMessage(value)).toBeNull();
+  });
+  it("seals both credentials, exposes no secret, and forgets it on disconnect", async () => {
+    const f = fixture(); await f.channel.configure(appId, "fixture-secret");
+    expect(f.channel.status()).toMatchObject({ appId, hasSecret: true, enabled: true });
+    for (const raw of [JSON.stringify(f.channel.status()), readFileSync(join(f.dir, "im-feishu.json"), "utf8"), readFileSync(join(f.dir, LOGINS_FILE), "utf8")]) expect(raw).not.toContain("fixture-secret");
+    await f.channel.configure(appId); expect(f.channel.status().hasSecret).toBe(true);
+    await expect(f.channel.configure("bad", "secret")).rejects.toThrow();
+    f.channel.disconnect(); expect(f.channel.status()).toMatchObject({ hasSecret: false, enabled: false, accounts: [] });
+  });
+  it("requires an expiring one-time pairing code before starting a Bot", async () => {
+    let now = 100; const f = fixture({ now: () => now }); await f.channel.configure(appId, "secret");
+    f.channel.receive(feishuFixtureMessage("stranger", "do work")); await vi.waitFor(() => expect(f.replies).toHaveLength(1)); expect(f.run).not.toHaveBeenCalled();
+    const code = f.replies[0]!.text.match(/\d{6}/)![0]; now += 5 * 60_000; expect(() => f.channel.pair(code)).toThrow();
+    const valid = await pair(f); expect(() => f.channel.pair(valid)).toThrow();
+    f.channel.receive(feishuFixtureMessage("work", "do work")); await vi.waitFor(() => expect(f.replies.some(reply => reply.text === "fixture answer")).toBe(true)); expect(f.run).toHaveBeenCalledTimes(1);
+  });
+  it("deduplicates received messages across reconnects and state reloads", async () => {
+    const f = fixture(); await f.channel.configure(appId, "secret"); await pair(f);
+    const message = feishuFixtureMessage("once", "work"); f.channel.receive(message); f.channel.receive(message); await vi.waitFor(() => expect(f.run).toHaveBeenCalledTimes(1));
+    await f.channel.reconnect(); f.channel.receive(message); expect(f.run).toHaveBeenCalledTimes(1);
+    f.channel.close(); const restored = fixture({ dataDir: f.dir }); await restored.channel.start(); restored.channel.receive(message); expect(restored.run).not.toHaveBeenCalled();
+  });
+  it("isolates each account and Bot and switches without invoking a model", async () => {
+    const f = fixture(); await f.channel.configure(appId, "secret"); await pair(f); await pair(f, "ou_other", "oc_other");
+    f.channel.receive(feishuFixtureMessage("first", "work")); f.channel.receive(feishuFixtureMessage("other", "work", "ou_other", "oc_other")); await vi.waitFor(() => expect(f.run).toHaveBeenCalledTimes(2));
+    expect(new Set(f.run.mock.calls.map(([input]) => input.threadId)).size).toBe(2);
+    f.channel.receive(feishuFixtureMessage("switch", "/bot Second")); await vi.waitFor(() => expect(f.channel.status().accounts[0]?.botId).toBe("second"));
+    f.channel.receive(feishuFixtureMessage("second", "work")); await vi.waitFor(() => expect(f.run).toHaveBeenCalledTimes(3)); expect(f.run.mock.calls[2]![0]).toMatchObject({ botId: "second", threadId: "second-ou_fixture" });
+    f.channel.revoke(f.channel.status().accounts[0]!.id); await f.channel.start(); f.channel.receive(feishuFixtureMessage("revoked", "work")); expect(f.run).toHaveBeenCalledTimes(3);
+  });
+  it("binds answer codes to the paired account, request kind and one use", async () => {
+    let finish!: (text: string) => void;
+    const f = fixture(); f.run.mockImplementation(input => { input.request({ id: "ask1", threadId: input.threadId, kind: "question", text: "Which one?" }); return new Promise(resolve => { finish = resolve; }); });
+    await f.channel.configure(appId, "secret"); await pair(f); await pair(f, "ou_other", "oc_other"); f.channel.receive(feishuFixtureMessage("work", "ask"));
+    await vi.waitFor(() => expect(f.replies.some(reply => /answer [A-F0-9]{8}/.test(reply.text))).toBe(true));
+    const code = f.replies.find(reply => /answer [A-F0-9]{8}/.test(reply.text))!.text.match(/answer ([A-F0-9]{8})/)![1];
+    f.channel.receive(feishuFixtureMessage("wrong-account", `answer ${code} no`, "ou_other", "oc_other")); f.channel.receive(feishuFixtureMessage("wrong-kind", `allow ${code}`)); await new Promise(resolve => setImmediate(resolve)); expect(f.answer).not.toHaveBeenCalled();
+    f.channel.receive(feishuFixtureMessage("answer", `answer ${code} first`)); await vi.waitFor(() => expect(f.answer).toHaveBeenCalledWith("main-ou_fixture", "ask1", "answer", "first"));
+    f.channel.receive(feishuFixtureMessage("answer-twice", `answer ${code} second`)); expect(f.answer).toHaveBeenCalledTimes(1); finish("done");
+  });
+  it("retries only delivery with its persisted UUID, without repeating the Bot", async () => {
+    const f = fixture(); await f.channel.configure(appId, "secret"); await pair(f); f.transport.reply.mockRejectedValue(new Error("offline"));
+    f.channel.receive(feishuFixtureMessage("delivery", "work")); await vi.waitFor(() => expect(f.channel.status().pendingReplies).toBe(2));
+    const saved = JSON.parse(readFileSync(join(f.dir, "im-feishu.json"), "utf8")); const final = saved.replies.find((reply: { text: string }) => reply.text === "fixture answer");
+    f.transport.reply.mockImplementation(async (id, text, uuid) => { f.replies.push({ id, text, uuid }); }); f.channel.retryReplies();
+    await vi.waitFor(() => expect(f.channel.status().pendingReplies).toBe(0)); expect(f.replies.find(reply => reply.text === "fixture answer")?.uuid).toBe(final.id); expect(f.run).toHaveBeenCalledTimes(1);
+  });
+  it("reports interrupted queued work after restart instead of replaying it", async () => {
+    const f = fixture(); await f.channel.configure(appId, "secret"); await pair(f); const path = join(f.dir, "im-feishu.json"), saved = JSON.parse(readFileSync(path, "utf8")); f.channel.close();
+    saved.runs = [{ id: "interrupted", accountId: saved.accounts[0].id, messageId: "unfinished" }]; writeFileSync(path, JSON.stringify(saved));
+    const restored = fixture({ dataDir: f.dir }); await restored.channel.start(); await vi.waitFor(() => expect(restored.replies.some(reply => reply.text.includes("interrupted"))).toBe(true)); expect(restored.run).not.toHaveBeenCalled();
+  });
+  it("refuses team workspaces", async () => { const f = fixture({ supported: false }); await expect(f.channel.configure(appId, "secret")).rejects.toThrow(/team/); });
+});
+
+it("uses the official SDK for WebSocket events, REST replies and reconnects against loopback", async () => {
+  const gateway = await startFakeFeishu(); clean.push(() => gateway.close());
+  const receive = vi.fn(); const transport = await createFeishuTransport({ appId, appSecret: "disposable-fixture-secret" }, receive, gateway.origin); clean.push(() => transport.close());
+  await transport.start(); await vi.waitFor(() => expect(transport.state()).toBe("connected"));
+  const message = feishuFixtureMessage("wire", "hello"); gateway.emit(message); await vi.waitFor(() => expect(receive).toHaveBeenCalledWith(expect.objectContaining(message)));
+  await transport.reply("wire", "reply", "fixture-delivery"); expect(gateway.replies).toEqual([{ messageId: "wire", text: "reply", uuid: "fixture-delivery" }]);
+  gateway.drop(); await vi.waitFor(() => expect(gateway.credentials.length).toBeGreaterThan(1), { timeout: 5000 }); await vi.waitFor(() => expect(transport.state()).toBe("connected"));
+  await expect(createFeishuTransport({ appId, appSecret: "secret" }, receive, "https://example.test")).rejects.toThrow(/loopback/);
+});

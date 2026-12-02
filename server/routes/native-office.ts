@@ -1,0 +1,33 @@
+import { z } from "zod";
+import type { NativeOfficeConnections } from "../native-office/connections.ts";
+import { ownerOrAdmin } from "../request-auth.ts";
+import { PASS, type RouteHandler } from "./table.ts";
+
+export function nativeOfficeRoutes(connections: NativeOfficeConnections): RouteHandler {
+  return async ({ path, method, auth, req, res, json, readBody }) => {
+    if (!path.startsWith("/api/native-office/")) return PASS;
+    if (!ownerOrAdmin(auth)) return json(res, 403, { error: "Only the owner or an administrator can manage office connections" });
+    const match = /^\/api\/native-office\/(welink|weclaw)(?:\/(connect|login))?$/.exec(path); if (!match) return PASS;
+    const id = match[1] as "welink" | "weclaw";
+    res.setHeader("Cache-Control", "no-store");
+    try {
+      if (method === "GET" && !match[2]) return json(res, 200, connections.status(id));
+      if (!connections.status(id).supported) return json(res, 409, { error: "Office connections require a personal Windows host" });
+      if (method === "POST" && match[2] === "connect") {
+        const body = z.object({ executable: z.string().trim().max(2048).optional() }).strict().parse(await readBody(req));
+        const controller = new AbortController(); let loginId: string | undefined;
+        const closed = () => { if (!res.writableEnded) { controller.abort(); if (loginId) connections.cancel(loginId); } };
+        res.once("close", closed);
+        try {
+          const next = await connections.connect(id, body.executable, controller.signal); loginId = next.login?.id;
+          if (controller.signal.aborted) { if (loginId) connections.cancel(loginId); return; }
+          return json(res, 200, next);
+        } finally { res.off("close", closed); }
+      }
+      if (method === "DELETE" && match[2] === "login" && id === "welink") { const body = z.object({ id: z.string().uuid() }).strict().parse(await readBody(req)); connections.cancel(body.id); }
+      else if (method === "DELETE" && !match[2]) await connections.disconnect(id);
+      else return PASS;
+      return json(res, 200, connections.status(id));
+    } catch { return json(res, 400, { error: "Check the installed component, login and existing MCP connection; do not repeat an uncertain write" }); }
+  };
+}

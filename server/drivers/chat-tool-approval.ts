@@ -1,12 +1,14 @@
+import { isNativeOfficeWrite } from "../../shared/native-office.ts";
 // Per-turn ask gate. Register before publishing: a harness listener may answer synchronously.
 import { newId, type RequestOutcome, type RuntimeEvent } from "../contracts.ts";
 import { floorBlockForToolCall, type FloorBlock } from "../safety-floor-gate.ts";
 import type { AskQuestion } from "../../shared/ask-question.ts";
 import type { ChatToolCallView } from "./chat-mcp-tools.ts";
 import { REFUSED_NEXT_STEP } from "../reply-habits.ts";
+import { isRideTransaction } from "../ride-mcp.ts";
 
 /** `grant`: what "Always allow this session" would keep allowed; absent when the card can only allow once. */
-interface Ask { id: string; tool: string; summary: string; grant?: string }
+interface Ask { id: string; tool: string; summary: string; grant?: string; requiresExplicitApproval?: true }
 type Source = Extract<RuntimeEvent, { type: "request.resolved" }>["source"];
 
 interface Card {
@@ -42,13 +44,15 @@ export function createChatToolApproval(options: {
     /** The floor's block, already logged, for a call this gate would answer itself (Full access or a kept session
      * allow), or null. A card a person answers is never touched. */
     floored(call: { full: boolean; threadId: string; botId?: string; shown: ChatToolCallView; summary?: string }): FloorBlock | null {
-      if (!call.shown.ask || !(call.full || covered(call.shown.grant))) return null;
+      if (!call.shown.ask || call.shown.alwaysConfirm || !(call.full || covered(call.shown.grant))) return null;
       return floorBlockForToolCall({ threadId: call.threadId, botId: call.botId, tool: call.shown.title, summary: call.summary, input: call.shown.input });
     },
-    ask(tool: string, summary: string, grant?: string, id: string = newId()): Promise<boolean> {
+    ask(tool: string, summary: string, grant?: string, id: string = newId(), explicit = false): Promise<boolean> {
       if (closed || options.signal.aborted || pending.has(id)) return Promise.resolve(false);
+      const requiresExplicitApproval = explicit || isRideTransaction(tool) || isNativeOfficeWrite(tool);
+      if (requiresExplicitApproval) grant = undefined;
       if (covered(grant)) return Promise.resolve(true);
-      const ask: Ask = { id, tool, summary, ...(grant !== undefined && options.granted ? { grant } : {}) };
+      const ask: Ask = { id, tool, summary, ...(grant !== undefined && options.granted ? { grant } : {}), ...(requiresExplicitApproval ? { requiresExplicitApproval: true } : {}) };
       return new Promise((resolve) => {
         let timer: ReturnType<typeof setTimeout>;
         const card: Card = {

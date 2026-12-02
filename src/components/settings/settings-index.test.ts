@@ -5,8 +5,8 @@ import { fullContext, LEGACY_SETTINGS, SETTINGS_INDEX, SETTINGS_PAGES, isSetting
 const context = fullContext();
 const search = (query: string) => searchSettings(query, context, entry => en[entry.labelKey], page => en[page.labelKey]);
 describe("consolidated settings destinations", () => {
-  it("offers ten canonical pages in the agreed order", () => {
-    expect(visiblePages(context).map(page => page.id)).toEqual(["app", "appearance", "island", "shortcuts", "ai", "bots", "desktops", "data", "vault", "about"]);
+  it("offers the canonical pages, with Messaging channels next to AI", () => {
+    expect(visiblePages(context).map(page => page.id)).toEqual(["app", "appearance", "island", "shortcuts", "ai", "im", "bots", "desktops", "data", "vault", "about"]);
     expect(isSettingsPage("plan")).toBe(false);
     expect(isSettingsPage("devices")).toBe(false);
   });

@@ -1,0 +1,45 @@
+import type { ChannelConnectionState } from "../../shared/im-channels.ts";
+
+export interface FeishuCredentials { appId: string; appSecret: string }
+export interface FeishuTransport {
+  start(): Promise<void>;
+  close(): void;
+  state(): ChannelConnectionState;
+  reply(messageId: string, text: string, uuid: string): Promise<void>;
+}
+export type FeishuTransportFactory = (credentials: FeishuCredentials, receive: (event: unknown) => void) => FeishuTransport | Promise<FeishuTransport>;
+
+export async function createFeishuTransport(credentials: FeishuCredentials, receive: (event: unknown) => void, fixtureOrigin?: string): Promise<FeishuTransport> {
+  if (fixtureOrigin && !/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(fixtureOrigin)) throw new Error("Feishu fixture requires a loopback origin");
+  const { Client, Domain, EventDispatcher, LoggerLevel, WSClient } = await import("@larksuiteoapi/node-sdk");
+  const logger = { debug() {}, error() {}, warn() {}, info() {}, trace() {} };
+  const config = { ...credentials, domain: fixtureOrigin ?? Domain.Feishu, loggerLevel: LoggerLevel.error, logger };
+  const client = new Client(config), socket = new WSClient(config);
+  const dispatcher = new EventDispatcher({ logger }).register({ "im.message.receive_v1": event => { receive(event); } });
+  return {
+    start: () => socket.start({ eventDispatcher: dispatcher }),
+    close: () => socket.close({ force: true }),
+    state: () => {
+      const state = socket.getConnectionStatus().state;
+      return state === "idle" ? "disconnected" : state;
+    },
+    async reply(messageId, text, uuid) {
+      const result = await client.im.v1.message.reply({ path: { message_id: messageId }, data: { msg_type: "text", content: JSON.stringify({ text }), uuid } });
+      if (result.code !== 0) throw new Error("Feishu refused the reply");
+    },
+  };
+}
+
+export interface FeishuTextMessage { messageId: string; chatId: string; openId: string; text: string }
+const record = (value: unknown): Record<string, unknown> | null => value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
+
+export function feishuTextMessage(event: unknown): FeishuTextMessage | null {
+  const data = record(event), message = record(data?.message), sender = record(data?.sender), identity = record(sender?.sender_id);
+  if (!message || sender?.sender_type !== "user" || message.chat_type !== "p2p" || message.message_type !== "text") return null;
+  const { message_id: messageId, chat_id: chatId, content } = message, openId = identity?.open_id;
+  if (![messageId, chatId, openId].every(value => typeof value === "string" && value.length > 0 && value.length <= 200) || typeof content !== "string" || content.length > 48_000) return null;
+  try {
+    const text = record(JSON.parse(content))?.text;
+    return typeof text === "string" && text.trim() && text.length <= 12_000 ? { messageId: messageId as string, chatId: chatId as string, openId: openId as string, text } : null;
+  } catch { return null; }
+}

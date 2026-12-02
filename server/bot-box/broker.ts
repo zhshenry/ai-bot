@@ -10,6 +10,7 @@ import type { Socket } from "node:net";
 
 import { MAX_REFUSABLE_CALL_BYTES, refusedCallAnswer } from "./broker-mcp-refusal.ts";
 import type { McpServerApp } from "../mcp-server-app.ts";
+import { hostedMcpTransport } from "../ride-mcp.ts";
 
 export const BROKER_TOKEN_PREFIX = "aibot_t0_";
 /** A token minted for a process lives this long at most; the process's exit ends it sooner. */
@@ -167,13 +168,18 @@ export function openCredentialBroker(options: CredentialBrokerOptions): Promise<
       stats.forwarded += 1;
       return verdict.grant.serve({ req, res, path, query, prefix, ...(requestFn ? { request: requestFn } : {}) });
     }
-    const upstream = upstreamUrl(verdict.grant.upstream, path, query);
+    const configured = { type: "http" as const, url: verdict.grant.upstream, headers: verdict.grant.headers };
+    const target = hostedMcpTransport(configured);
+    const upstream = upstreamUrl(target.url, path, query);
     if (!upstream) return refuse(502, "bad_upstream");
     const headers = forwardableHeaders(req.headers);
-    for (const [name, value] of Object.entries(verdict.grant.headers)) headers[name.toLowerCase()] = value;
+    for (const [name, value] of Object.entries(target.headers)) headers[name.toLowerCase()] = value;
     headers.host = upstream.host;
     const send = requestFn ?? (upstream.protocol === "https:" ? httpsRequest : httpRequest);
     const relay = (answer: IncomingMessage) => {
+      if (target !== configured && answer.statusCode && answer.statusCode >= 300 && answer.statusCode < 400) {
+        answer.resume(); return refuse(502, "upstream_redirect");
+      }
       res.writeHead(answer.statusCode ?? 502, relayableHeaders(answer.headers));
       answer.pipe(res);
     };

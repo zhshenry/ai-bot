@@ -87,7 +87,7 @@ const fileSchema = z.object({
   /** Backend-only app tokens: a pointer is usable only as Authorization for its saved server and official endpoint. */
   mcpCredentials: z.record(z.string(), z.object({ server: z.string(), url: z.string(), value: z.string().min(1) })).optional(),
   credentials: z.record(z.string(), z.object({
-    kind: z.enum(["model", "mcp", "mcp-oauth", "provider", "instance", "member-mcp", "member-app", "cli-session", "email", "webhook"]), owner: z.string(), target: z.string(), field: z.string(),
+    kind: z.enum(["model", "mcp", "mcp-oauth", "provider", "instance", "member-mcp", "member-app", "cli-session", "email", "webhook", "im-channel"]), owner: z.string(), target: z.string(), field: z.string(),
     value: z.string(), redactions: z.array(z.string()).optional(),
   })).optional(),
   /** A pasted GitHub token per sign-in (`owner`, or a Team Cloud member's person key): server-side git and GitHub calls

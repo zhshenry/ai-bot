@@ -1,0 +1,54 @@
+import { execFile, spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { basename, delimiter, dirname, isAbsolute, join, resolve } from "node:path";
+import { stripVTControlCharacters } from "node:util";
+import type { NativeOfficeApp } from "../../shared/native-office.ts";
+import { loopbackOrigin } from "../im-channels/transport.ts";
+
+export const officeFixture = () => loopbackOrigin(process.env.AI_BOT_TEST_OFFICE_ORIGIN);
+export function officeEnvironment(source: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  const names = new Set(["PATH", "PATHEXT", "COMSPEC", "SYSTEMROOT", "WINDIR", "SYSTEMDRIVE", "HOME", "USERPROFILE", "HOMEDRIVE", "HOMEPATH", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "PROGRAMFILES", "PROGRAMFILES(X86)", "TEMP", "TMP", "USERNAME", "USERDOMAIN", "COMPUTERNAME", "LANG", "LC_ALL", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "ALL_PROXY", "SSL_CERT_FILE", "SSL_CERT_DIR", "CURL_CA_BUNDLE"]);
+  return Object.fromEntries(Object.entries(source).filter(([key]) => names.has(key.toUpperCase())));
+}
+export function officeExecutable(id: NativeOfficeApp, specified?: string): string {
+  const name = `${id}-cli.exe`;
+  if (officeFixture()) return specified || name;
+  if (specified) {
+    if (!isAbsolute(specified) || basename(specified).toLowerCase() !== name || !existsSync(specified)) throw new Error("Invalid office executable");
+    return resolve(specified);
+  }
+  const roots = [join(dirname(process.execPath), "resources"), join(dirname(process.execPath), "..", "resources"), join(dirname(process.cwd()), "cmo_workbench", "vendor")];
+  const paths = [...roots.map(root => join(root, id, name)), join(process.env.ProgramFiles || "C:/Program Files", "WeClaw Desktop/resources/bundled/opencode", name), join(process.env["ProgramFiles(x86)"] || "C:/Program Files (x86)", "UniAssistant/resources/bundled/opencode", name), ...(process.env.PATH || "").split(delimiter).filter(Boolean).map(root => join(root.replace(/^"|"$/g, ""), name))];
+  return paths.find(file => existsSync(file)) || "";
+}
+export const welinkAccount = (raw: string): string => {
+  const text = stripVTControlCharacters(raw);
+  if (/cannot connect to WeLink PC/i.test(text) || !/^(?:[ \t]*User Token:[ \t]*valid\b|[ \t]*Refresh Token:[ \t]*valid\b|[ \t]*Status:[ \t]*authenticated\b)/im.test(text)) return "";
+  return text.match(/^[ \t]*UID:[ \t]*([a-z0-9]+)[ \t]*\r?$/im)?.[1]?.toLowerCase() || "";
+};
+export function officeRunner(id: NativeOfficeApp, executable: string, fixtureOrigin?: string) {
+  const fixture = loopbackOrigin(fixtureOrigin) ?? officeFixture();
+  const invokeFixture = async (args: string[], signal: AbortSignal, data?: (text: string) => void) => {
+    const response = await fetch(fixture + "/" + id, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ args }), signal });
+    if (!response.ok) throw new Error("Office fixture failed");
+    let text = ""; const decoder = new TextDecoder();
+    for await (const chunk of response.body!) { const part = decoder.decode(chunk, { stream: true }); text += part; if (text.length > 8 * 1024 * 1024) throw new Error("Office output too large"); data?.(part); }
+    return text;
+  };
+  return {
+    run(args: string[], timeoutMs = 30_000, signal?: AbortSignal): Promise<string> {
+      const deadline = AbortSignal.timeout(timeoutMs), combined = signal ? AbortSignal.any([deadline, signal]) : deadline;
+      if (fixture) return invokeFixture(args, combined);
+      return new Promise((done, reject) => execFile(executable, args, { env: officeEnvironment(), windowsHide: true, timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024, signal: combined }, (error, out) => error ? reject(new Error("Office command failed; check connection and operation result.")) : done(stripVTControlCharacters(out))));
+    },
+    login(data: (text: string) => void, signal: AbortSignal): Promise<void> {
+      const combined = AbortSignal.any([signal, AbortSignal.timeout(120_000)]);
+      if (fixture) return invokeFixture(["auth", "login", "--env", "pro"], combined, data).then(() => {});
+      return new Promise((done, reject) => {
+        const child = spawn(executable, ["auth", "login", "--env", "pro"], { env: officeEnvironment(), windowsHide: true, stdio: ["ignore", "pipe", "pipe"], signal: combined });
+        child.stdout.setEncoding("utf8").on("data", data); child.stderr.setEncoding("utf8").on("data", data);
+        child.once("error", reject); child.once("close", code => code === 0 ? done() : reject(new Error("Office login failed")));
+      });
+    },
+  };
+}

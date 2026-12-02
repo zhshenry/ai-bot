@@ -38,7 +38,7 @@ export function withBotApp(
     if (!apps[slug]) return undefined;
     delete apps[slug];
   }
-  return { apps };
+  return { ...scopes, apps };
 }
 
 export function appSwitchPatch(

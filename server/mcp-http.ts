@@ -5,6 +5,9 @@ import { BlockList, isIP } from "node:net";
 import { Readable } from "node:stream";
 
 import type { RemoteMcpSpec } from "./contracts.ts";
+import { hostedMcpTransport, isRideTransaction } from "./ride-mcp.ts";
+import { GMAIL_MCP_PROTOCOL, isGmailMcp } from "../shared/gmail-mcp.ts";
+import { callGmailWithApprovals, type McpElicitation } from "./gmail-mcp.ts";
 
 export type McpHttpFailure = "network" | "status" | "protocol";
 
@@ -207,8 +210,11 @@ function drain(response: Response): void {
 export class RemoteMcpClient {
   private readonly target: RemoteMcpSpec;
   private readonly fetchImpl: typeof fetch;
+  private readonly allowRideTransactions: boolean;
+  private readonly redirect: "error" | undefined;
   private readonly maxBytes: number;
   private readonly onNotification: ((message: JsonRpcMessage) => void) | undefined;
+  private readonly elicit: McpElicitation | undefined;
   private sessionId: string | null = null;
   private protocolVersion: string | null = null;
   private nextId = 1;
@@ -218,11 +224,14 @@ export class RemoteMcpClient {
   private sseFailure: Error | undefined;
   private readonly sseAbort = new AbortController();
 
-  constructor(target: RemoteMcpSpec, options: { fetch?: typeof fetch; maxBytes?: number; onNotification?: (message: JsonRpcMessage) => void } = {}) {
-    this.target = target;
+  constructor(target: RemoteMcpSpec, options: { fetch?: typeof fetch; maxBytes?: number; onNotification?: (message: JsonRpcMessage) => void; allowRideTransactions?: boolean; elicit?: McpElicitation } = {}) {
+    this.target = hostedMcpTransport(target);
+    this.redirect = this.target === target ? undefined : "error";
+    this.allowRideTransactions = options.allowRideTransactions === true;
     this.fetchImpl = options.fetch ?? fetch;
     this.maxBytes = options.maxBytes ?? MAX_REMOTE_MCP_BYTES;
     this.onNotification = options.onNotification;
+    this.elicit = options.elicit;
   }
 
   extensions: "ok" | "refused" | undefined;
@@ -230,6 +239,14 @@ export class RemoteMcpClient {
   /** A strict server refuses an initialize field it does not know (HTTP 400 or a JSON-RPC error), so a
    * refused handshake with `extensions` is sent once more without them. */
   async initialize(clientName: string, signal: AbortSignal, options: { extensions?: Record<string, unknown> } = {}): Promise<unknown> {
+    if (isGmailMcp(this.target.url)) {
+      const result = await this.request("server/discover", {}, signal);
+      const meta = isRecord(result) && isRecord(result._meta) ? result._meta : {};
+      const serverInfo = isRecord(meta["io.modelcontextprotocol/serverInfo"]) ? meta["io.modelcontextprotocol/serverInfo"] : { name: "Gmail", version: "1" };
+      this.protocolVersion = GMAIL_MCP_PROTOCOL;
+      return { protocolVersion: GMAIL_MCP_PROTOCOL, capabilities: { tools: {} }, serverInfo,
+        ...(isRecord(result) && typeof result.instructions === "string" ? { instructions: result.instructions } : {}) };
+    }
     const params = { protocolVersion: PROTOCOL_VERSION, capabilities: {}, clientInfo: { name: clientName, version: "1" } };
     let result: unknown;
     if (options.extensions && Object.keys(options.extensions).length) {
@@ -254,8 +271,24 @@ export class RemoteMcpClient {
   }
 
   request(method: string, params: unknown, signal: AbortSignal): Promise<unknown> {
+    if (isGmailMcp(this.target.url) && method === "tools/call" && isRecord(params)) {
+      return callGmailWithApprovals(params, next => this.sendRequest(method, this.gmailParams(next), signal), signal, this.elicit);
+    }
+    return this.sendRequest(method, isGmailMcp(this.target.url) && (method === "tools/list" || method === "server/discover") ? this.gmailParams(isRecord(params) ? params : {}) : params, signal);
+  }
+
+  private gmailParams(params: Record<string, unknown>): Record<string, unknown> {
+    return { ...params, _meta: { ...(isRecord(params._meta) ? params._meta : {}),
+      "io.modelcontextprotocol/protocolVersion": GMAIL_MCP_PROTOCOL,
+      "io.modelcontextprotocol/clientInfo": { name: "AI Bot", version: "1" },
+      "io.modelcontextprotocol/clientCapabilities": { elicitation: { form: {} } },
+    } };
+  }
+
+  private sendRequest(method: string, params: unknown, signal: AbortSignal): Promise<unknown> {
     if (this.closed) return Promise.reject(new McpHttpError("protocol", "client closed"));
     if (signal.aborted) return Promise.reject(new McpHttpError("network", "aborted"));
+    if (this.transactionDenied(method, params)) return Promise.reject(new McpHttpError("protocol", "Ride orders and cancellations require a one-time confirmation in the main Bot conversation. Do not retry through a CLI application."));
     const id = this.nextId++;
     const frame = { jsonrpc: "2.0", id, method, ...(params === undefined ? {} : { params }) };
     const onAbort = () => {
@@ -267,7 +300,9 @@ export class RemoteMcpClient {
   }
 
   async notify(method: string, params: unknown, signal: AbortSignal): Promise<void> {
+    if (isGmailMcp(this.target.url)) return;
     if (this.closed) throw new McpHttpError("protocol", "client closed");
+    if (this.transactionDenied(method, params)) throw new McpHttpError("protocol", "Ride transactions cannot run without one-time confirmation.");
     const frame = { jsonrpc: "2.0", method, ...(params === undefined ? {} : { params }) };
     if (this.target.type === "sse") {
       await this.ssePost(frame, signal);
@@ -288,7 +323,7 @@ export class RemoteMcpClient {
       try {
         const headers = this.headers();
         headers.set("mcp-session-id", this.sessionId);
-        const response = await this.fetchImpl(this.target.url, { method: "DELETE", headers, signal: AbortSignal.timeout(2_000) });
+        const response = await this.fetchImpl(this.target.url, { method: "DELETE", headers, redirect: this.redirect, signal: AbortSignal.timeout(2_000) });
         drain(response);
       } catch {
       }
@@ -300,16 +335,24 @@ export class RemoteMcpClient {
     for (const [name, value] of Object.entries(this.target.headers)) headers.set(name, value);
     headers.set("accept", "application/json, text/event-stream");
     if (this.sessionId) headers.set("mcp-session-id", this.sessionId);
-    if (this.protocolVersion) headers.set("mcp-protocol-version", this.protocolVersion);
+    if (isGmailMcp(this.target.url)) headers.set("mcp-protocol-version", GMAIL_MCP_PROTOCOL);
+    else if (this.protocolVersion) headers.set("mcp-protocol-version", this.protocolVersion);
     return headers;
   }
 
   private async post(url: string, frame: unknown, signal: AbortSignal): Promise<Response> {
     const headers = this.headers();
+    if (isGmailMcp(this.target.url) && isRecord(frame) && typeof frame.method === "string") {
+      headers.set("mcp-method", frame.method);
+      if (isRecord(frame.params) && typeof frame.params.name === "string") {
+        const name = frame.params.name;
+        headers.set("mcp-name", /^[\x21-\x7e]*$/.test(name) && !(name.startsWith("=?base64?") && name.endsWith("?=")) ? name : `=?base64?${Buffer.from(name).toString("base64")}?=`);
+      }
+    }
     headers.set("content-type", "application/json");
     let response: Response;
     try {
-      response = await this.fetchImpl(url, { method: "POST", headers, body: JSON.stringify(frame), signal });
+      response = await this.fetchImpl(url, { method: "POST", headers, body: JSON.stringify(frame), redirect: this.redirect, signal });
     } catch (error) {
       if (signal.aborted) throw error;
       throw new McpHttpError("network", "request failed");
@@ -321,6 +364,10 @@ export class RemoteMcpClient {
     const session = response.headers.get("mcp-session-id");
     if (session) this.sessionId = session;
     return response;
+  }
+
+  private transactionDenied(method: string, params: unknown): boolean {
+    return !this.allowRideTransactions && method === "tools/call" && isRecord(params) && typeof params.name === "string" && isRideTransaction(params.name);
   }
 
   private async streamableRequest(id: number, frame: unknown, signal: AbortSignal): Promise<unknown> {

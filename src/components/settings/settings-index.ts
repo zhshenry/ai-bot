@@ -1,5 +1,5 @@
 
-import { Archive, Bot, Info, Keyboard, LockKeyhole, Monitor, Palette, PanelTop, Sliders, Sparkles, type LucideIcon } from "lucide-react";
+import { Archive, Bot, Info, Keyboard, LockKeyhole, MessagesSquare, Monitor, Palette, PanelTop, Sliders, Sparkles, type LucideIcon } from "lucide-react";
 import type { LocaleKey } from "@/locales";
 import type { AppSettingsSection, SettingsPageId } from "@/state/store";
 
@@ -61,6 +61,8 @@ export const SETTINGS_PAGES: readonly SettingsPage[] = [
     synonyms: ["keyboard shortcuts", "hotkeys", "cheat sheet", "键盘快捷键", "快捷键"] },
   { id: "ai", owner: "place", labelKey: "settings.group.ai", icon: Sparkles, when: adminPage,
     synonyms: ["ai", "models", "providers", "api keys", "ollama", "lm studio", "image", "speech", "realtime", "模型", "图像", "语音"] },
+  { id: "im", owner: "place", labelKey: "imChannels.title", icon: MessagesSquare, when: ctx => ctx.admin && !ctx.client && !ctx.team,
+    synonyms: ["feishu", "lark", "weixin", "wechat", "qq", "messages", "channels", "飞书", "微信", "消息渠道", "聊天"] },
   { id: "bots", owner: "place", labelKey: "settings.page.botRules", icon: Bot, when: notClient,
     synonyms: ["bots", "defaults", "limits", "rules", "skills", "workflows", "机器人", "默认", "规则", "技能"] },
   { id: "desktops", owner: "place", labelKey: "settings.page.runtime", icon: Monitor, when: adminPage,
@@ -161,6 +163,9 @@ const desk = (ctx: SettingsContext) => ctx.desktop && !ctx.client;
 const hereOnly = (ctx: SettingsContext) => ctx.here;
 
 export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
+  { id: "im-weixin", page: "im", anchor: "im-weixin", labelKey: "imChannels.weixin", synonyms: ["weixin", "wechat", "微信", "qr", "扫码"] },
+  { id: "im-qq", page: "im", anchor: "im-qq", labelKey: "imChannels.qq", synonyms: ["qq", "机器人", "私聊"] },
+  { id: "im-feishu", page: "im", anchor: "im-feishu", labelKey: "imChannels.feishu", synonyms: ["feishu", "lark", "飞书", "pairing", "配对"] },
   { id: "wake-automations", page: "desktops", labelKey: "settings.search.wakeAutomations", jump: "automations", when: hereOnly, topFor: ["sleep", "overnight", "scheduled"], synonyms: ["awake"] },
   { id: "always-on", page: "app", anchor: "startup", labelKey: "settings.general.background", when: hereOnly,
     topFor: ["always on", "always-on", "home server", "spare computer", ], synonyms: ["mini", "server at home", "run all day", "24/7", "open at login", "awake"] },

@@ -32,6 +32,8 @@ import { fitToolListResult } from "./mcp-tool-schema.ts";
 import { toolSchemaProfileFromEnv } from "./tool-schema-profile.ts";
 import { capToolListResult, toolLimitFromEnv } from "./tool-count-limit.ts";
 import { APP_EXTENSION_KEY } from "../shared/app.ts";
+import type { McpFormAnswer } from "./gmail-mcp.ts";
+import { isGmailMcp } from "../shared/gmail-mcp.ts";
 
 type Json = Record<string, unknown>;
 function isRecord(value: unknown): value is Json {
@@ -62,7 +64,7 @@ class Refusal extends Error {
   }
 }
 
-const SETTINGS = ["AI_BOT_REMOTE_MCP_SERVER", "AI_BOT_REMOTE_MCP_DIRECTORY", REMOTE_MCP_APPS_ENV];
+const SETTINGS = ["AI_BOT_REMOTE_MCP_SERVER", "AI_BOT_REMOTE_MCP_DIRECTORY", REMOTE_MCP_APPS_ENV, "AI_BOT_REMOTE_MCP_RIDE_CONFIRMATION"];
 /** Codex hands every MCP child one shared environment, so a mount names its own record; settings leave this env once read. */
 function privateSettings(): Record<string, string | undefined> {
   if (process.argv.length === 2) {
@@ -130,7 +132,7 @@ const configured: string[] = (() => {
     if (value.trim().length >= 4) values.add(value.trim());
     for (const word of value.split(/\s+/)) if (word.length >= 8) values.add(word);
   }
-  return [...values].filter((value) => value.length >= 4).sort((a, b) => b.length - a.length);
+  return [...values].flatMap((value) => [value, encodeURIComponent(value)]).filter((value) => value.length >= 4).sort((a, b) => b.length - a.length);
 })();
 function remoteErrorText(detail: string): string {
   let text = detail.slice(0, REMOTE_ERROR_CHARS * 8);
@@ -163,8 +165,25 @@ let searching = false;
 const context: DirectoryContext = { server: directory?.server ?? "" };
 
 const closed = new AbortController();
+const googleGmail = isGmailMcp(spec.url);
+const forms = new Map<string, (answer: McpFormAnswer) => void>();
+let formId = 0;
 const viaProxy = plainHttpProxyFetch(process.env);
 const client = new RemoteMcpClient(spec, {
+  elicit: (form, signal) => new Promise((resolve) => {
+    const id = `gmail-form-${++formId}`;
+    const finish = (answer: McpFormAnswer) => {
+      if (!forms.delete(id)) return;
+      signal.removeEventListener("abort", cancel);
+      resolve(answer);
+    };
+    const cancel = () => finish({ action: "cancel" });
+    forms.set(id, finish);
+    signal.addEventListener("abort", cancel, { once: true });
+    if (signal.aborted) cancel();
+    else send({ jsonrpc: "2.0", id, method: "elicitation/create", params: form });
+  }),
+  allowRideTransactions: settings.AI_BOT_REMOTE_MCP_RIDE_CONFIRMATION === "caller",
   maxBytes: MAX_REMOTE_MCP_BYTES,
   ...(viaProxy ? { fetch: viaProxy } : {}),
   onNotification: (message) => {
@@ -336,12 +355,14 @@ async function handle(message: Json): Promise<void> {
   const controller = new AbortController();
   pending.set(id, controller);
   // Engines keep their own tool-call deadline (Gemini CLI and Qwen Code wait ten minutes) and cancel through this proxy.
-  const deadline = message.method !== "tools/call" ? 30_000 : directory ? 120_000 : undefined;
+  const deadline = message.method !== "tools/call" ? 30_000 : directory && !googleGmail ? 120_000 : undefined;
   const signal = deadline === undefined ? controller.signal : AbortSignal.any([controller.signal, AbortSignal.timeout(deadline)]);
   try {
     const result = directory ? await directed(message, signal) : await upstream(message.method, message.params, signal);
     if (message.method === "initialize") initialized = true;
-    send({ jsonrpc: "2.0", id: message.id, result: message.method === "tools/list" ? capToolListResult(fitToolListResult(result, SCHEMA_PROFILE, logFit), TOOL_LIMIT, logFit) : result });
+    const protocol = isRecord(message.params) ? message.params.protocolVersion : undefined;
+    const downstream = googleGmail && message.method === "initialize" && isRecord(result) ? { ...result, protocolVersion: typeof protocol === "string" && ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25", "2026-07-28"].includes(protocol) ? protocol : "2025-06-18" } : result;
+    send({ jsonrpc: "2.0", id: message.id, result: message.method === "tools/list" ? capToolListResult(fitToolListResult(downstream, SCHEMA_PROFILE, logFit), TOOL_LIMIT, logFit) : downstream });
   } catch (failure) {
     // Transport failures may carry URLs or header values: never relayed.
     let code = -32603;
@@ -364,6 +385,12 @@ input.on("line", (line) => {
   let value: unknown;
   try { value = JSON.parse(line); } catch { error(null, -32700, "Invalid JSON-RPC frame"); return; }
   if (!isRecord(value)) { error(null, -32600, "Invalid JSON-RPC frame"); return; }
+  if (value.method === undefined && typeof value.id === "string" && forms.has(value.id)) {
+    const answer = value.result;
+    forms.get(value.id)!(isRecord(answer) && (answer.action === "accept" || answer.action === "decline" || answer.action === "cancel")
+      ? { action: answer.action, ...(isRecord(answer.content) ? { content: answer.content } : {}) } : { action: "decline" });
+    return;
+  }
   const task = handle(value);
   tasks.add(task);
   void task.finally(() => tasks.delete(task));
@@ -376,7 +403,7 @@ async function shutdown(): Promise<void> {
   closed.abort();
   await Promise.allSettled(tasks);
   await client.close();
-  process.exit(0);
+  process.exitCode = 0;
 }
 input.on("close", () => { void shutdown(); });
 process.on("SIGTERM", () => { void shutdown(); });

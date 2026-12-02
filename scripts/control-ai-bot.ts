@@ -185,6 +185,8 @@ export function verificationServerEnvironment(parentEnv: NodeJS.ProcessEnv, data
   if (parentEnv.AI_BOT_TEST_ORG_LIBRARY_KEY) childEnv.AI_BOT_TEST_ORG_LIBRARY_KEY = parentEnv.AI_BOT_TEST_ORG_LIBRARY_KEY;
   // Enables POST /api/testing/internal-capability for a bot's tool routes; the route refuses without it.
   if (parentEnv.AI_BOT_TEST_INTERNAL_CAPABILITY_KEY) childEnv.AI_BOT_TEST_INTERNAL_CAPABILITY_KEY = parentEnv.AI_BOT_TEST_INTERNAL_CAPABILITY_KEY;
+  if (parentEnv.AI_BOT_TEST_FEISHU_ORIGIN && /^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(parentEnv.AI_BOT_TEST_FEISHU_ORIGIN)) childEnv.AI_BOT_TEST_FEISHU_ORIGIN = parentEnv.AI_BOT_TEST_FEISHU_ORIGIN;
+  for (const key of ["AI_BOT_TEST_WEIXIN_ORIGIN", "AI_BOT_TEST_QQ_ORIGIN", "AI_BOT_TEST_OFFICE_ORIGIN", "AI_BOT_TEST_GMAIL_ORIGIN", "AI_BOT_TEST_GITHUB_ORIGIN"] as const) if (parentEnv[key] && /^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(parentEnv[key])) childEnv[key] = parentEnv[key];
   // One log line per browser call and preview frame.
   if (parentEnv.AI_BOT_BROWSER_TIMING === "1") childEnv.AI_BOT_BROWSER_TIMING = "1";
   // The limits of a turn nobody is watching (server/host/unattended-turns.ts), brought within a test's reach.
@@ -258,6 +260,8 @@ export function verificationServerArgs(childEnv: NodeJS.ProcessEnv): string[] {
   return [
     "--experimental-strip-types",
     ...(childEnv.AI_BOT_TEST_PI_TRACE ? hook("pi-turn-trace.mjs") : []),
+    ...(childEnv.AI_BOT_TEST_GMAIL_ORIGIN ? hook("gmail-transport.mjs") : []),
+    ...(childEnv.AI_BOT_TEST_GITHUB_ORIGIN ? hook("github-transport.mjs") : []),
     ...(childEnv.AI_BOT_TEST_FAIL_AUDIO_APPEND_ONCE === "1" ? hook("fail-audio-append-once.mjs") : []),
     ...(childEnv.AI_BOT_TEST_DESKTOP_OWNER_TOKEN || childEnv.AI_BOT_TEST_DESKTOP_CUA_CONNECTION ? hook("desktop-parent.mjs") : []),
     ...(process.platform === "win32" && childEnv.AI_BOT_AGENT_BROWSER_PATH?.endsWith(".cjs") ? hook("agent-browser-script.mjs") : []),

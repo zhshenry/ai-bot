@@ -322,7 +322,7 @@ export interface Bot extends DefaultBotFields, Pick<WireBot, "mascotFaceColor" |
   managedSections?: string[];
   createdBy?: string; reportsTo?: string;
   connectorTools?: Record<string, ConnectorToolGrant>;
-  connectorScopes?: { apps: Record<string, "read" | "write"> }; phoneApps?: import("../../shared/retired-device-types").LegacyPhoneApps;
+  connectorScopes?: import("../../shared/connector-scopes").ConnectorScopes; phoneApps?: import("../../shared/retired-device-types").LegacyPhoneApps;
   outbound?: { policy: "ask" | "allow" };
   browser?: boolean;
   recordBrowserSteps?: boolean;
@@ -471,7 +471,7 @@ export type AppSettingsSection = SettingsPageId | LegacySettingsPageId
   | "desktopWorkspaces" | "organization" | "cloudAccount" | "experimental" | "connections" | "decisionModel" | "imageGeneration"
   | "engines" | "companion" | "remote" | "computer" | "logins" | "botAccess" | "activity" | "backups" | "workspaces"
   | "skills" | "import" | "updates" | "phone" | "general" | "usage" | "islandSettings";
-export type SettingsPageId = "app" | "appearance" | "island" | "shortcuts" | "ai" | "bots" | "desktops" | "data" | "vault" | "about";
+export type SettingsPageId = "app" | "appearance" | "island" | "shortcuts" | "ai" | "im" | "bots" | "desktops" | "data" | "vault" | "about";
 export type LegacySettingsPageId = "overview" | "devices" | "transfer" | "storage" | "people" | "installations" | "account" | "plan" | "personalization" | "features";
 
 export type BotSettingsSection =

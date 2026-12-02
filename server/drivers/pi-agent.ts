@@ -16,6 +16,7 @@ import { assertImageTransport, chatImageBudget, chatUserContent, type ChatConten
 import { mountChatTools, withHostFileTools, type ChatToolResult, type ChatToolSession } from "./chat-mcp-tools.ts";
 import { PI_AGENT_DRIVER, PI_AGENT_INSTANCE, type PiModelCatalog, type PiProtocol } from "../../shared/pi-agent.ts";
 import { discoverPiModels, piModelKey } from "../pi-model-discovery.ts";
+import { GMAIL_MCP_CONFIRMATION, gmailApprovalPrompt } from "../../shared/gmail-mcp.ts";
 import { writeTurnHandoff, type HandoffInput } from "../turn-continuation.ts";
 
 export { PI_AGENT_DRIVER, PI_AGENT_INSTANCE };
@@ -109,7 +110,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
     const abort = new AbortController(), turnId = newId();
     const base = () => ({ eventId: newEventId(), provider: PI_AGENT_DRIVER, threadId: turn.threadId, turnId, createdAt: new Date().toISOString() });
     const approval = createChatToolApproval({ signal: abort.signal,
-      open: (ask) => emit({ ...base(), type: "request.opened", requestType: "permission", requestId: ask.id, tool: ask.tool, summary: ask.summary }),
+      open: (ask) => emit({ ...base(), type: "request.opened", requestType: "permission", requestId: ask.id, tool: ask.tool, summary: ask.summary, requiresExplicitApproval: ask.requiresExplicitApproval }),
       resolved: (ask, allowed, source) => emit({ ...base(), type: "request.resolved", requestId: ask.id, behavior: allowed ? "allow" : "deny", source }),
       openQuestion: (ask, questions) => emit({ ...base(), type: "request.opened", requestType: "question", requestId: ask.id, tool: ask.tool, summary: ask.summary, questions, choices: questionChoices(questions) }),
       resolvedQuestion: (ask, answered, source) => emit({ ...base(), type: "request.resolved", requestId: ask.id, behavior: answered ? "answer" : "deny", source }),
@@ -133,7 +134,19 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         return { content: [{ type: "text" as const, text }, ...imageParts(result.images ?? [])], details: { ok: result.ok }, isError: !result.ok };
       };
       try {
-        tools = await mountChatTools(withHostFileTools(turn.integrations), abort.signal, true, parsed.scope, turn.mcpCallTimeoutMs, undefined, turn.cwd, safe);
+        tools = await mountChatTools(withHostFileTools(turn.integrations), abort.signal, true, parsed.scope, turn.mcpCallTimeoutMs, undefined, turn.cwd, safe, undefined, {
+          elicit: async (form, signal) => {
+            const prompt = gmailApprovalPrompt(form);
+            if (!prompt || signal.aborted) return { action: "decline" };
+            const requestId = newId();
+            const cancel = () => approval.settle(requestId, "deny", "system");
+            signal.addEventListener("abort", cancel, { once: true });
+            try {
+              const allowed = await approval.ask(GMAIL_MCP_CONFIRMATION, safe(prompt), undefined, requestId, true);
+              return allowed ? { action: "accept", content: { approval_choice: "ALLOW_ONCE" } } : { action: "decline" };
+            } finally { signal.removeEventListener("abort", cancel); }
+          },
+        });
         for (const message of await tools.join() ?? []) emit({ ...base(), type: "runtime.notice", message: safe(message) });
         const registered: AgentTool[] = tools.definitions.map(({ function: definition }) => ({
           name: definition.name, label: definition.name, description: definition.description, parameters: definition.parameters, replay: "never",
@@ -143,7 +156,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
             const shown = tools!.view(definition.name, args), summary = safe(JSON.stringify(shown.input));
             const full = (turn.approvalModeNow?.() ?? turn.approvalMode) === "full";
             const blocked = approval.floored({ full, threadId: turn.threadId, botId: turn.botId, shown, summary });
-            const allowed = !blocked && (full || !shown.ask || await approval.ask(shown.permissionTool ?? shown.title, summary));
+            const allowed = !blocked && ((!shown.alwaysConfirm && full) || !shown.ask || await approval.ask(shown.permissionTool ?? shown.title, summary));
             abort.signal.throwIfAborted();
             if (!allowed) { denials.push(shown.title);return textResult({ ok: false, text: refusal(blocked, (message) => emit({ ...base(), type: "runtime.notice", message })) }); }
             return textResult(await tools!.execute(definition.name, args, abort.signal));

@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { HOSTED_MCP_APPS, hostedConnections, hostedMcpApp, hostedServerName, ownMcpServer } from "./hosted-mcp-apps";
 
 describe("retired hosted apps", () => {
-  it("offers only the two official food apps and ignores retired connection counts", () => {
-    expect(HOSTED_MCP_APPS.map((app) => app.id)).toEqual(["mcd", "luckin"]);
-    expect(hostedConnections([{ type: "http", url: "https://mcp.agentmail.to/mcp", enabled: true, auth: "signed-in" }])).toEqual({ mcd: false, luckin: false });
+  it("offers official food and travel apps and ignores retired connection counts", () => {
+    expect(HOSTED_MCP_APPS.map((app) => app.id)).toEqual(["gmail", "github", "mcd", "luckin", "amap", "amap-ride", "didi"]);
+    expect(Object.values(hostedConnections([{ type: "http", url: "https://mcp.agentmail.to/mcp", enabled: true, auth: "signed-in" }])).every((connected) => !connected)).toBe(true);
     expect(hostedMcpApp({ type: "http", url: "https://mcp.whop.com/mcp" })).toBeUndefined();
   });
 
@@ -20,7 +20,8 @@ describe("retired hosted apps", () => {
 describe.each(HOSTED_MCP_APPS)("the official $label endpoint", (app) => {
   it("recognizes only its exact HTTP endpoint, independently of its saved name", () => {
     expect(hostedMcpApp({ type: "http", url: app.url })).toBe(app);
-    expect(hostedMcpApp({ type: "http", url: `${app.url}/` })).toBe(app);
+    expect(hostedMcpApp({ type: "http", url: app.url.endsWith("/") ? app.url.slice(0, -1) : `${app.url}/` })).toBe(app);
+    expect(hostedMcpApp({ type: "http", url: `${app.url.replace(/\/$/, "")}//` })).toBeUndefined();
     expect(ownMcpServer({ name: "my-food", type: "http", url: app.url })).toBe(false);
     expect(hostedMcpApp({ type: "sse", url: app.url })).toBeUndefined();
     expect(hostedMcpApp({ type: "http", url: `${app.url}?token=example` })).toBeUndefined();
@@ -31,6 +32,12 @@ describe.each(HOSTED_MCP_APPS)("the official $label endpoint", (app) => {
   });
 
   it("counts a connection only when enabled and holding an Authorization header", () => {
+    if (app.oauth) {
+      expect(hostedConnections([{ type: "http", url: app.url, enabled: true, auth: "signed-in" }])[app.id]).toBe(true);
+      expect(hostedConnections([{ type: "http", url: app.url, enabled: false, auth: "signed-in" }])[app.id]).toBe(false);
+      expect(hostedConnections([{ type: "http", url: app.url, enabled: true, headerKeys: ["Authorization"], auth: "needs-sign-in" }])[app.id]).toBe(false);
+      return;
+    }
     for (const [enabled, headerKeys, connected] of [
       [false, ["Authorization"], false],
       [true, [], false],

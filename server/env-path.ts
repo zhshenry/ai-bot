@@ -1,3 +1,4 @@
+import { nativeOfficeApp } from "../shared/native-office.ts";
 
 // so every agent CLI spawn goes through augmentedPath().
 import { spawn } from "node:child_process";
@@ -468,6 +469,7 @@ function resolveWord(cli: string, args: string[], env?: NodeJS.ProcessEnv): Reso
 }
 
 export function resolveCliSpawn(cli: string, args: string[], env?: NodeJS.ProcessEnv): ResolvedSpawn {
+  if (cli === process.execPath && nativeOfficeApp({ command: cli, args })) return { command: cli, args, env: { ELECTRON_RUN_AS_NODE: "1" } };
   // An existing file wins over the tokenizer: candidate paths with spaces arrive unquoted.
   const trimmed = cli.trim();
   if (trimmed.includes(" ") && existsSync(trimmed)) return resolveWord(trimmed, args, env);

@@ -1,5 +1,5 @@
 export interface CredentialScope {
-  kind: "model" | "mcp" | "mcp-oauth" | "provider" | "instance" | "member-mcp" | "member-app" | "cli-session" | "email" | "webhook";
+  kind: "model" | "mcp" | "mcp-oauth" | "provider" | "instance" | "member-mcp" | "member-app" | "cli-session" | "email" | "webhook" | "im-channel";
   owner: string;
   target: string;
   field: string;

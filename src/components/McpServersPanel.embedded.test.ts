@@ -20,8 +20,9 @@ vi.mock("react", async (original) => {
 });
 vi.mock("@/state/store", () => ({
   api: vi.fn(() => new Promise(() => {})),
-  useStore: () => ({ state: { config: null }, dispatch: vi.fn() }),
+  useStore: () => ({ state: { config: null, bots: [{ id: "atlas", name: "Atlas", color: "blue" }], instances: [] }, dispatch: vi.fn() }),
 }));
+vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => true }));
 import { HOSTED_MCP_APPS } from "@/lib/hosted-mcp-apps";
 import { McpServersPanel } from "./McpServersPanel";
 import { setLocale } from "@/lib/i18n";
@@ -105,7 +106,8 @@ describe("Your MCP servers inside the Apps pop-up", () => {
       expect(setup).toContain('type="password"');
       expect(setup).toContain('autoComplete="off"');
       expect(setup).toContain('aria-describedby="hosted-key-hint-' + app.id + '"');
-    } else expect(html).toContain("No API key needed");
+    } else if (app.oauth) expect(html).toContain('src="/app-logos/gmail.png"');
+    else expect(html).toContain("No API key needed");
     expect(html).not.toContain("<textarea");
     expect(html).not.toContain("MCP servers");
     expect(html).not.toContain("Paste config");
@@ -122,7 +124,7 @@ describe("Your MCP servers inside the Apps pop-up", () => {
     const html = render(true);
     expect(html).toContain(`data-hosted-server="${app.id}"`);
     expect(html).toContain(`Disconnect ${app.label.replaceAll("'", "&#x27;")}`);
-    expect(html).toContain("Bot access");
+    expect(html).toContain("Which bots can use");
   });
 
   it.each(HOSTED_MCP_APPS)("does not brand an unrelated endpoint just because its name is $id", (app) => {

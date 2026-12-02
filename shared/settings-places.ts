@@ -8,7 +8,7 @@ export interface SettingsPlace {
   only?: string;
 }
 
-export const SETTINGS_HOW_TO_OPEN = "Open Settings from the profile menu or Ctrl+,. The ten sections are General, Appearance, Desktop island (desktop app only), Keyboard shortcuts, AI, Bot defaults and rules, Runtime environments, Data and backups, Vault, and About. The right Bot panel uses Details for capabilities and records, Library for outputs, Computer for its environment, and the gear for Bot settings.";
+export const SETTINGS_HOW_TO_OPEN = "Open Settings from the profile menu or Ctrl+,. The sections are General, Appearance, Desktop island (desktop app only), Keyboard shortcuts, AI, Messaging channels, Bot defaults and rules, Runtime environments, Data and backups, Vault, and About. Messaging channels supports Feishu, WeChat and QQ in personal workspaces, for the owner or admins. The right Bot panel uses Details for capabilities and records, Library for outputs, Computer for its environment, and the gear for Bot settings.";
 
 export const SETTINGS_PLACES = [
   {"id":"page:app","path":"Settings → General","words":["general","profile","language","notifications","typing","startup","通用","个人资料","语言","通知"]},
@@ -16,11 +16,15 @@ export const SETTINGS_PLACES = [
   {"id":"page:island","path":"Settings → Desktop island","words":["desktop island","shelf","dock","灵动岛","置物架"],"only":"the desktop app"},
   {"id":"page:shortcuts","path":"Settings → Keyboard shortcuts","words":["keyboard shortcuts","hotkeys","cheat sheet","键盘快捷键","快捷键"]},
   {"id":"page:ai","path":"Settings → AI","words":["ai","models","providers","api keys","ollama","lm studio","image","speech","realtime","模型","图像","语音"]},
+  {"id":"page:im","path":"Settings → Messaging channels","words":["feishu","lark","weixin","wechat","qq","messages","channels","飞书","微信","消息渠道","聊天"]},
   {"id":"page:bots","path":"Settings → Bot defaults and rules","words":["bots","defaults","limits","rules","skills","workflows","机器人","默认","规则","技能"]},
   {"id":"page:desktops","path":"Settings → Runtime environments","words":["runtime","computer","desktop","browser","proxy","socks5","docker","podman","container","vps","cloud desktops","运行环境","本机","浏览器","私有桌面","云桌面"]},
   {"id":"page:data","path":"Settings → Data and backups","words":["data","storage","attachments","audit","import","export","backup","restore","grok","数据","备份","迁移","恢复"]},
   {"id":"page:vault","path":"Settings → Vault","words":["vault","password","logins","secrets","2fa","保险库","密码","密钥"]},
   {"id":"page:about","path":"Settings → About","words":["about","help","feedback","diagnostics","logs","updates","version","关于","帮助","反馈","诊断","日志","更新","版本"]},
+  {"id":"im-weixin","path":"Settings → Messaging channels → WeChat","words":["weixin","wechat","微信","qr","扫码"]},
+  {"id":"im-qq","path":"Settings → Messaging channels → QQ","words":["qq","机器人","私聊"]},
+  {"id":"im-feishu","path":"Settings → Messaging channels → Feishu","words":["feishu","lark","飞书","pairing","配对"]},
   {"id":"wake-automations","path":"Automations, in the sidebar","words":["keep this computer awake for scheduled automations","awake"]},
   {"id":"always-on","path":"Settings → General → Keep running in the background","words":["always on","always-on","home server","spare computer","mini","server at home","run all day","24/7","open at login","awake"],"only":"the desktop app, on this computer's own page"},
   {"id":"domain","path":"Settings → Runtime environments → Address","words":["domain","dns","https","custom domain"],"only":"a Cloud's or server's own page"},

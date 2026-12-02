@@ -1,3 +1,5 @@
+import { NativeOfficeCard, NATIVE_OFFICE_APPS } from "./NativeOfficeCard";
+import type { NativeOfficeApp } from "../../shared/native-office";
 import { useDeferredValue, useEffect, useRef, useState } from "react";
 import { Bot as BotIcon, ChevronRight, RefreshCw, Search, Server, X } from "lucide-react";
 import type { Bot, InstanceInfo } from "@/state/store";
@@ -48,11 +50,10 @@ export function botsWithLimitedServiceTools(bots: Bot[], instances: InstanceInfo
   });
 }
 
-/** Whether a hosted app's card shows: it matches the search, and the filter is All, or Connected and it isn't known to be
- * disconnected (unknown while its servers load). */
+/** Matches search within the selected category, or connections not yet known to be disconnected. */
 export function hostedShown(app: HostedApp, search: string, filter: AppsFilter, connected: HostedConnections | null): boolean {
   const matches = !search || `${app.label} ${app.keywords} ${t(app.description)}`.toLowerCase().includes(search.toLowerCase().trim());
-  return matches && (filter === "all" || (filter === "connected" && connected?.[app.id] !== false));
+  return matches && (filter === "all" || filter === app.category || (filter === "connected" && connected?.[app.id] !== false));
 }
 
 
@@ -69,7 +70,16 @@ export function connectorSetupNotice(state: {
   return { key: "connectors.notConfigured", tone: "warning" };
 }
 
-export type AppsFilter = "all" | "connected" | "mcp" | "local-ai";
+type AppCategory = "company" | "travel" | "food" | "email" | "developer-tools";
+export type AppsFilter = "all" | "connected" | "mcp" | "local-ai" | AppCategory;
+
+const APP_CATEGORIES: readonly { id: AppCategory; label: LocaleKey }[] = [
+  { id: "company", label: "apps.filter.company" },
+  { id: "travel", label: "apps.filter.travel" },
+  { id: "food", label: "apps.filter.food" },
+  { id: "email", label: "apps.filter.email" },
+  { id: "developer-tools", label: "apps.category.developerTools" },
+];
 
 export const APPS_PREVIEW_COUNT = 48;
 
@@ -87,29 +97,31 @@ export function PluginsPanel() {
   const dialogRef = useRef<HTMLDivElement>(null);
   const [typed, setSearch] = useState("");
   const search = useDeferredValue(typed).trim().toLowerCase();
-  const [connectedOnly, setConnectedOnly] = useState(false);
+  const [appsFilter, setAppsFilter] = useState<AppsFilter>("all");
   const [hostedConnected, setHostedConnected] = useState<HostedConnections | null>(null);
   const [mcpServers, setMcpServers] = useState<McpServerListing[]>([]);
   const [cardsRefresh, setCardsRefresh] = useState(0);
+  const [officeConnected, setOfficeConnected] = useState<Partial<Record<NativeOfficeApp, boolean>>>({});
   const [emailConnected, setEmailConnected] = useState<boolean | null>(null);
-  const filter: AppsFilter = surface === "mcp" || surface === "local-ai" ? surface : connectedOnly ? "connected" : "all";
+  const filter: AppsFilter = surface === "mcp" || surface === "local-ai" ? surface : appsFilter;
   const listing = search && filter === "connected" ? "all" : filter;
   const shownHosted = new Set(HOSTED_MCP_APPS.filter((app) => hostedShown(app, search, listing, hostedConnected)).map((app) => app.id));
-  const shown = (words: string, connected: boolean | null) => (!search || words.toLowerCase().includes(search))
-    && (listing === "all" || listing === "connected" && connected !== false);
-  const showEmail = filter !== "local-ai" && shown(`email mail imap smtp mailbox ${t("email.title")} ${t("email.description")}`, emailConnected);
+  const shown = (words: string, connected: boolean | null, category: AppCategory | "local-ai") => (!search || words.toLowerCase().includes(search))
+    && (listing === "all" || listing === category || listing === "connected" && connected !== false);
+  const showEmail = shown(`email mail imap smtp mailbox ${t("email.title")} ${t("email.description")}`, emailConnected, "email");
+  const shownOffice = NATIVE_OFFICE_APPS.filter(id => shown(`${id} ${t(`nativeOffice.${id}`)} ${t(`nativeOffice.${id}Description`)}`, officeConnected[id] ?? null, "company"));
   const cliApps = NATIVE_APPS.map((definition) => ({ definition,
     instance: instances.find((instance) => instance.instanceId === definition.instanceId && instance.driverKind === definition.driverKind),
     words: `${definition.name} ${definition.command} ${t(definition.source === "cli" ? "nativeCli.cliGroup" : "nativeCli.desktopGroup")} ${t("piAgent.cliApps")}`,
   }));
   const shownClis = cliApps.filter(({ words, instance }) => filter === "local-ai"
     ? !search || words.toLowerCase().includes(search)
-    : shown(words, instance?.cliConnected === true));
+    : shown(words, instance?.cliConnected === true, "local-ai"));
   const ownServers = mcpServers.filter(ownMcpServer);
   const ownServerShown = (server: McpServerListing) => matchesCatalogSearch(`${server.name} ${isRemoteMcpListing(server) ? server.url : [server.command, ...server.args].join(" ")}`, search);
   const connectedCount = HOSTED_MCP_APPS.filter((app) => hostedConnected?.[app.id] === true).length + ownServers.filter(mcpServerConnected).length
-    + Number(emailConnected === true) + cliApps.filter(({ instance }) => instance?.cliConnected === true).length;
-  const hasOtherCards = shownHosted.size > 0 || showEmail
+    + NATIVE_OFFICE_APPS.filter(id => officeConnected[id] === true).length + Number(emailConnected === true) + cliApps.filter(({ instance }) => instance?.cliConnected === true).length;
+  const hasOtherCards = shownHosted.size > 0 || showEmail || shownOffice.length > 0
     || filter === "connected" && ownServers.some((server) => mcpServerConnected(server) && ownServerShown(server));
   const hasCards = hasOtherCards || shownClis.length > 0;
   const inventoryReady = hostedConnected !== null && emailConnected !== null;
@@ -117,7 +129,7 @@ export function PluginsPanel() {
   const appGrants = useAppGrants({ status: NO_SERVICES, emailConnected, inventoryReady: emailConnected !== null });
   const close = () => dispatch({ type: "togglePlugins", open: false });
   const chooseFilter = (next: AppsFilter) => {
-    setConnectedOnly(next === "connected");
+    setAppsFilter(next === "mcp" || next === "local-ai" ? "all" : next);
     dispatch({ type: "togglePlugins", open: true, surface: next === "mcp" || next === "local-ai" ? next : "apps" });
   };
 
@@ -187,11 +199,13 @@ export function PluginsPanel() {
           </label>
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("apps.categoriesAria")}>
             <button type="button" data-apps-filter="all" aria-pressed={filter === "all"} onClick={() => chooseFilter("all")} className={cn(pill, pillTone(filter === "all"))}>{t("apps.filter.all")}</button>
-            <button type="button" data-apps-filter="mcp" aria-pressed={filter === "mcp"} onClick={() => chooseFilter(filter === "mcp" ? "all" : "mcp")} className={cn(pill, pillTone(filter === "mcp"))}>
-              <Server size={14} aria-hidden="true" />{t("apps.filter.mcp")}
-            </button>
+            {APP_CATEGORIES.map(({ id, label }) => <button key={id} type="button" data-apps-category={id} data-apps-filter={id}
+              aria-pressed={filter === id} onClick={() => chooseFilter(id)} className={cn(pill, pillTone(filter === id))}>{t(label)}</button>)}
             <button type="button" data-apps-filter="local-ai" aria-pressed={filter === "local-ai"} onClick={() => chooseFilter(filter === "local-ai" ? "all" : "local-ai")} className={cn(pill, pillTone(filter === "local-ai"))}>
               <BotIcon size={14} aria-hidden="true" />{t("piAgent.cliApps")}
+            </button>
+            <button type="button" data-apps-filter="mcp" aria-pressed={filter === "mcp"} onClick={() => chooseFilter(filter === "mcp" ? "all" : "mcp")} className={cn(pill, pillTone(filter === "mcp"))}>
+              <Server size={14} aria-hidden="true" />{t("apps.filter.mcp")}
             </button>
           </div>
         </header>
@@ -215,13 +229,14 @@ export function PluginsPanel() {
               </div>}
             </section>}
             <div className={filter === "local-ai" || (!hasOtherCards && shownClis.length > 0) ? "hidden" : "contents"}>
-            <AppsSection id="apps-grid-title" title={search ? t("connectors.section.results") : filter === "connected" ? t("connectors.section.yours") : t("connectors.section.available")}
+            <AppsSection id="apps-grid-title" title={search ? t("connectors.section.results") : filter === "connected" ? t("connectors.section.yours") : t(APP_CATEGORIES.find(category => category.id === filter)?.label ?? "connectors.section.available")}
               after={!hasCards && <div className="flex min-h-40 flex-col items-center justify-center text-center" role="status">
                 <div className="text-[14px] font-medium text-ink">{listing === "connected" ? empty.title : t("connectors.noAppsFound")}</div>
                 <div className="mt-1 text-[13px] text-ink-secondary">{listing === "connected" ? empty.description : t("connectors.tryDifferentSearch")}</div>
               </div>}>
               <McpServersPanel hostedCards={{ shown: (id) => shownHosted.has(id), onConnections: setHostedConnected, onServers: setMcpServers,
                 ...(filter === "connected" ? { ownServers: { shown: ownServerShown, manage: () => chooseFilter("mcp") } } : {}) }} refreshKey={cardsRefresh} />
+              {NATIVE_OFFICE_APPS.map(id => <div key={id} className={shownOffice.includes(id) ? "contents" : "hidden"}><NativeOfficeCard id={id} refreshKey={cardsRefresh} onConnection={(id, connected) => setOfficeConnected(current => current[id] === connected ? current : { ...current, [id]: connected })} /></div>)}
               <div data-native-card="email" className={showEmail ? "contents" : "hidden"}><EmailCard refreshKey={cardsRefresh} onConnection={setEmailConnected} /></div>
             </AppsSection>
             </div>

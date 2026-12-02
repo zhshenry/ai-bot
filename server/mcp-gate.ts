@@ -229,7 +229,7 @@ for (const key of Object.keys(childEnv)) if (key.startsWith("AI_BOT_GATE_")) del
 const resolved = resolveCliSpawn(spec.command, spec.args ?? []);
 const child = spawn(resolved.command, resolved.args, {
   stdio: ["pipe", "pipe", "pipe"],
-  env: childEnv,
+  env: { ...childEnv, ...resolved.env },
   shell: false,
   // a console app spawned from the desktop shell flashes a window otherwise
   ...(process.platform === "win32" ? { windowsHide: true } : {}),

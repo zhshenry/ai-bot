@@ -110,10 +110,10 @@ describe("scoped remote MCP subprocess", () => {
   let waiter: ((line: string) => void) | undefined;
   let stderr: string;
 
-  function start(descriptor: NonNullable<ReturnType<typeof gateServer>>) {
+  function start(descriptor: NonNullable<ReturnType<typeof mcpStdioServer>>) {
     lines = [];
     stderr = "";
-    child = spawn(descriptor.command, ["--experimental-strip-types", "--no-warnings", ...descriptor.args], {
+    child = spawn(descriptor.command, ["--experimental-strip-types", "--no-warnings", ...(descriptor.args ?? [])], {
       stdio: "pipe", env: { ...process.env, ...descriptor.env },
     });
     child.stderr.on("data", (chunk) => { stderr += chunk.toString(); });
@@ -148,6 +148,21 @@ describe("scoped remote MCP subprocess", () => {
     scratch = undefined;
   });
 
+  it.each([false, true])("enforces the chat caller's transaction confirmation boundary: %s", async (confirmedCaller) => {
+    fixture = await remoteFixture("http");
+    start(mcpStdioServer(fixture.spec, confirmedCaller ? { confirmRideTransactions: true } : {})!);
+    await initialize();
+    send({ id: 2, method: "tools/call", params: { name: "taxi_create_order", arguments: {} } });
+    const reply = await answer();
+    if (confirmedCaller) {
+      expect(reply.result.content[0].text).toBe("read completed");
+      expect(fixture.calls).toEqual(["taxi_create_order"]);
+    } else {
+      expect(reply.error.message).toContain("one-time confirmation");
+      expect(fixture.calls).toEqual([]);
+    }
+  });
+
   it.each(["http", "event-stream", "sse"] as const)("filters and executes over %s with private headers and orderly shutdown", async (mode) => {
     fixture = await remoteFixture(mode);
     const gated = gateServer({ name: "notes", server: fixture.spec, budget: 0, threadId: "fixture", toolScope: { allow: ["mcp:notes:read"] } });
@@ -166,7 +181,7 @@ describe("scoped remote MCP subprocess", () => {
     expect((await answer()).result.content[0].text).toBe("read completed");
     expect(fixture.calls).toEqual(["read"]);
     const stopped = once(child!, "close"); child!.stdin.end();
-    expect((await stopped)[0]).toBe(0);
+    expect((await stopped)[0], stderr).toBe(0);
     await fixture.closed;
     expect(fixture.frames.filter((frame) => frame.method === "notifications/initialized")).toHaveLength(1);
   });

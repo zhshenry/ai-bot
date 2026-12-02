@@ -213,7 +213,7 @@ function HitRow({ ctx, place, hit, query, onHit }: { ctx: SettingsContext; place
   );
 }
 
-const PAGE_OWNER: Record<SettingsPageId, SettingsOwner> = { app: "app", appearance: "app", island: "app", shortcuts: "app", ai: "place", bots: "place", desktops: "place", data: "place", vault: "place", about: "app" };
+const PAGE_OWNER: Record<SettingsPageId, SettingsOwner> = { app: "app", appearance: "app", island: "app", shortcuts: "app", ai: "place", im: "place", bots: "place", desktops: "place", data: "place", vault: "place", about: "app" };
 const PAGE_KEY = Object.fromEntries(NAV_ORDER.map(id => [id, pageById(id).labelKey])) as Record<SettingsPageId, Parameters<typeof t>[0]>;
 
 /** A result's second line: its owner and its page ("This computer › Devices"), or what a jump opens. */

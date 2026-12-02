@@ -100,6 +100,19 @@ describe("chat tool approval lifecycle", () => {
 });
 
 describe("Always allow this session", () => {
+  it("ignores remembered grants and never saves a session grant for ride transactions", async () => {
+    const granted = new Set(["old-ride-grant"]), open = vi.fn();
+    const gate = createChatToolApproval({ signal: new AbortController().signal, open, resolved: vi.fn(), openQuestion: vi.fn(), resolvedQuestion: vi.fn(), granted });
+    const first = gate.ask("mcp__amap_ride__confirm_order", "Fixture ride", "old-ride-grant");
+    const request = open.mock.calls[0][0];
+    expect(request).toMatchObject({ requiresExplicitApproval: true });
+    expect(request.grant).toBeUndefined();
+    gate.answer(request.id, "allow", undefined, true); await expect(first).resolves.toBe(true);
+    const second = gate.ask("mcp__amap_ride__confirm_order", "Another fixture ride", "old-ride-grant");
+    expect(open).toHaveBeenCalledTimes(2);
+    gate.answer(open.mock.calls[1][0].id, "deny"); await expect(second).resolves.toBe(false);
+    expect(granted).toEqual(new Set(["old-ride-grant"]));
+  });
   it("keeps an allow for the exact tool the card named, for the conversation's later asks", async () => {
     const granted = new Set<string>();
     const open = vi.fn();
