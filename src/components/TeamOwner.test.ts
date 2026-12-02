@@ -56,7 +56,7 @@ describe("who looks after a team bot, in the sidebar", () => {
   it("a department's menu sets no owner for all its bots and opens no map of who owns what", () => {
     const items = renderToStaticMarkup(createElement(TeamMenuItems, { onAddBots: vi.fn(), onRename: vi.fn(), onShare: vi.fn(), onDelete: vi.fn(), onSetForAll: vi.fn() }));
     expect(items).not.toMatch(/looks? after|owner/i);
-    expect(items).toContain("Rename group");
+    expect(items).toContain("Rename team");
   });
 });
 

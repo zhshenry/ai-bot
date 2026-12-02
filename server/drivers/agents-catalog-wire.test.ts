@@ -383,9 +383,9 @@ describe("agents proxy tools/list golden", () => {
   it("writes the trigger fields out once, for every action of the trigger tool", () => {
     type TriggerTool = Tool & { inputSchema: { properties: Record<string, unknown> } };
     const trigger = toolsOf(wires[FULL]!).find((tool) => tool.name === "trigger") as TriggerTool;
-    expect(Object.keys(trigger.inputSchema.properties)).toEqual(expect.arrayContaining(["action", "trigger_id", "when", "name", "instructions", "schedule", "run_on", "timeout_minutes", "clear_timeout", "continuity", "overlap", "run_on_startup"]));
+    expect(Object.keys(trigger.inputSchema.properties)).toEqual(expect.arrayContaining(["action", "trigger_id", "when", "name", "instructions", "schedule", "run_on", "timing", "result_mode", "same_conversation"]));
     expect(trigger.inputSchema.properties).not.toHaveProperty("for_bot_id");
-    for (const field of ["changes", "filter", "event_config", "app", "account"]) expect(trigger.inputSchema.properties).not.toHaveProperty(field);
+    for (const field of ["changes", "filter", "event_config", "app", "account", "timeout_minutes", "clear_timeout", "continuity", "overlap", "run_on_startup"]) expect(trigger.inputSchema.properties).not.toHaveProperty(field);
     for (const wire of Object.values(wires)) expect(wire.match(/"every_minutes":/g)).toHaveLength(1);
   });
 

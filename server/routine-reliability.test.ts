@@ -315,7 +315,7 @@ describe("a spaced routine and a home that sleeps", () => {
     await h.tickAt(START + 76 * MINUTE);
     expect(h.started).toHaveLength(4);
     h.done("thread-4");
-    expect(h.manager.nextDueAt()).toBe(START + 80 * MINUTE);
+    expect(h.manager.nextDueAt()).toBe(START + 81 * MINUTE);
   });
 });
 

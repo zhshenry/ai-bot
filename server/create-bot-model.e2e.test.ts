@@ -29,9 +29,9 @@ it("Chief creation uses the workspace default or a validated explicit model with
     // At Ask too, each creation applies at once: AI Bot adds no card of its own.
     await api("PATCH", `/api/bots/${chief.id}`, { chiefOfStaff: true, approvalMode: "ask", connectorScopes: { apps: { gmail: "read" } } });
     await api("POST", `/api/bots/${chief.id}/messages`, { text: "Prepare a specialist." }, 202);
-    await expect.poll(() => existsSync(fixture.fixtureDumpPath), { timeout: 15_000 }).toBe(true);
-    const dump = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8"));
-    let token = dump.mcpConfig.mcpServers.agents.env.AI_BOT_COMMS_TOKEN;
+    await expect.poll(() => existsSync(fixture.turnTracePath), { timeout: 15_000 }).toBe(true);
+    const dump = JSON.parse(readFileSync(fixture.turnTracePath, "utf8"));
+    let token = dump.integrations.agents.env.AI_BOT_COMMS_TOKEN;
     const create = (name: string, modelSelection?: unknown, expected = 201) => api("POST", "/api/internal/create-bot", {
       fromBotId: chief.id, fromThreadId: chief.threadId, name,
       role: "Specialist", instructions: "Complete assigned work.",
@@ -86,10 +86,10 @@ it("Chief creation uses the workspace default or a validated explicit model with
     });
     await api("PATCH", "/api/config", { defaultModelSelection: explicit });
     unlinkSync(gate);
-    unlinkSync(fixture.fixtureDumpPath);
+    unlinkSync(fixture.turnTracePath);
     await api("POST", `/api/bots/${chief.id}/messages`, { text: "Prepare the next specialist." }, 202);
-    await expect.poll(() => existsSync(fixture.fixtureDumpPath), { timeout: 15_000 }).toBe(true);
-    token = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")).mcpConfig.mcpServers.agents.env.AI_BOT_COMMS_TOKEN;
+    await expect.poll(() => existsSync(fixture.turnTracePath), { timeout: 15_000 }).toBe(true);
+    token = JSON.parse(readFileSync(fixture.turnTracePath, "utf8")).integrations.agents.env.AI_BOT_COMMS_TOKEN;
     const updated = applied(await create("Updated default specialist"));
     writeFileSync(gate, "finish");
     await idle();

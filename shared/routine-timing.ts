@@ -23,6 +23,7 @@ export function cleanRoutineTiming(value: unknown): RoutineTiming | undefined {
 export function routineDispatchAt(
   routine: { id?: string; nextRunAt: number | null; createdAt?: number; timing?: RoutineTiming },
   runs: readonly { routineId?: string; startedAt?: number; manual?: boolean; triggerSource?: string }[] = [],
+  now?: number,
 ): number | null {
   if (routine.nextRunAt === null) return null;
   let due = routine.nextRunAt;
@@ -34,7 +35,7 @@ export function routineDispatchAt(
     due = Math.max(due, routine.createdAt ?? -Infinity);
   }
   for (const run of runs) {
-    if (routine.id && run.routineId === routine.id && run.startedAt !== undefined
+    if (routine.id && run.routineId === routine.id && run.startedAt !== undefined && (now === undefined || run.startedAt <= now)
       && (run.triggerSource ?? (run.manual ? "manual" : "schedule")) === "schedule") due = Math.max(due, run.startedAt + ROUTINE_MIN_GAP_MS);
   }
   return due;

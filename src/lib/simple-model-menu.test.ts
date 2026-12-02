@@ -289,17 +289,17 @@ describe("the Simple model menu", () => {
     expect(modelName(cursor, "gone-model")).toBe("gone-model");
   });
 
-  it("names the picked Antigravity thinking level on the current model, as its row in the list does (#4160)", () => {
+  it("names the picked Pi model variant on the current model and in the list", () => {
     const variants = [{ id: "low", label: "Low" }, { id: "medium", label: "Medium" }];
-    const gemini = engine("antigravity", "antigravityAgent", "Google Gemini", "subscription", [
+    const gemini = engine("pi-gemini", "pi-agent", "Google Gemini", "subscription", [
       { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash", variants },
     ], { capabilities: { modelVariants: true } });
-    const picked = menu([gemini], { selection: { instanceId: "antigravity", model: "gemini-3.8-flash", variant: "medium" } });
+    const picked = menu([gemini], { selection: { instanceId: "pi-gemini", model: "gemini-3.8-flash", variant: "medium" } });
     expect(picked.current).toMatchObject({ label: "Gemini 3.8 Flash · Medium" });
     expect(picked.current?.title).toBe("Google Gemini · Gemini 3.8 Flash · Medium");
-    const pickedLow = menu([gemini], { selection: { instanceId: "antigravity", model: "gemini-3.8-flash", variant: "low" } });
+    const pickedLow = menu([gemini], { selection: { instanceId: "pi-gemini", model: "gemini-3.8-flash", variant: "low" } });
     expect(pickedLow.current).toMatchObject({ label: "Gemini 3.8 Flash · Low" });
-    expect(rows(picked)).toEqual(["Gemini 3.8 Flash · Low"]);
+    expect(rows(picked)).toEqual(["Gemini 3.8 Flash"]);
     expect(modelName(gemini, "gemini-3.8-flash")).toBe("Gemini 3.8 Flash");
     expect(modelName(gemini, "gemini-3.8-flash", "gone")).toBe("Gemini 3.8 Flash");
     expect(modelName({ ...gemini, driverKind: "opencodeGo" }, "gemini-3.8-flash", "medium")).toBe("Gemini 3.8 Flash");

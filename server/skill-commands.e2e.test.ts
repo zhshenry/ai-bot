@@ -25,9 +25,9 @@ it("calls a skill mid-message from what a person typed, never from a webhook, an
     expect(response.status, `${method} ${path}: ${JSON.stringify(result).slice(0, 400)}`).toBeLessThan(300);
     return result;
   };
-  const dump = (): any => { try { return JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")); } catch { return {}; } };
+  const dump = (): any => { try { return JSON.parse(readFileSync(fixture.turnTracePath, "utf8")); } catch { return {}; } };
   const prompt = (): string => {
-    const content = dump().prompt?.message?.content;
+    const content = dump().prompt?.content;
     return Array.isArray(content) ? content.map((block: { text?: string }) => block.text ?? "").join("\n") : String(content ?? "");
   };
   const reached = (marker: string) => expect.poll(prompt, { timeout: hostTimeout(30_000) }).toContain(marker);
@@ -50,7 +50,7 @@ it("calls a skill mid-message from what a person typed, never from a webhook, an
     // Another bot's words, while its own turn holds a live capability.
     await api("POST", `/api/bots/${asker.id}/messages`, { threadId: asker.threadId, sendId: sendId(), text: "asker-start" });
     await reached("asker-start");
-    const comms: string = dump().mcpConfig.mcpServers.agents.env.AI_BOT_COMMS_TOKEN;
+    const comms: string = dump().integrations.agents.env.AI_BOT_COMMS_TOKEN;
     const page = await api("POST", "/api/internal/options-card", { tool: "show_html", html: "<p>Pick a slot</p>", title: "Booking" }, comms);
     await api("POST", "/api/internal/coordinate-bots", { botIds: [scout.id], reply: "none", message: "/standup peer-marker please /standup now\n/standup again" }, comms);
     await reached("peer-marker");

@@ -10,7 +10,7 @@ const startsLater = (run: Run, now: number) => run.status === "queued" && (run.r
 /** Every time a run is due: enabled routines' next runs and queued runs' retries. A routine with checks counts only the
  * next time they have something to do on time (`checksDue`). */
 const dueTimes = (routines: readonly Due[], runs: readonly Run[], now: number, checksDue: (routine: Due) => number | undefined) =>
-  [...routines.filter((routine) => routine.enabled).map((routine) => routine.checks ? checksDue(routine) : routineDispatchAt(routine, runs)),
+  [...routines.filter((routine) => routine.enabled).map((routine) => routine.checks ? checksDue(routine) : routineDispatchAt(routine, runs, now)),
     ...runs.filter((run) => startsLater(run, now)).map((run) => run.retryAt)].filter((at): at is number => typeof at === "number");
 
 /** The longest a sleeping Cloud home leaves its routines' checks unread. */
@@ -50,7 +50,7 @@ export function schedulerDueOf<R extends Due>(routines: readonly R[], runs: read
   let at = Infinity;
   for (const routine of routines) {
     if (!routine.enabled || skip(routine)) continue;
-    const next = routine.checks ? Math.min(routine.nextRunAt ?? Infinity, routine.wakeAt ?? Infinity) : routineDispatchAt(routine, runs) ?? Infinity;
+    const next = routine.checks ? Math.min(routine.nextRunAt ?? Infinity, routine.wakeAt ?? Infinity) : routineDispatchAt(routine, runs, now) ?? Infinity;
     if (next !== Infinity) at = Math.min(at, routine.checks ? Math.max(next, checksFrom) : next);
   }
   for (const run of runs) {

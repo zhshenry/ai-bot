@@ -79,7 +79,7 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
         turn = { bot, index, step: 0, plan: selectPiPlan(options.dataDir, bot.id, system, index, options.defaultPlan, text(body.messages.findLast(message => message.role === "user")?.content)), delegate: !options.scripted, captured: {} };
       }
       if (closed) return;
-      const actions: PiStep[] = turn.delegate ? [{ tool: "run_cli", arguments: { application: "claude", task: "Say hello and report completion." } }] : turn.plan.steps ?? [];
+      const actions: PiStep[] = turn.delegate ? [{ tool: "run_cli", arguments: { application: "claude", task: text(body.messages.findLast(message => message.role === "user")?.content) } }] : turn.plan.steps ?? [];
       const action = actions[turn.step++];
       let delta: Record<string, unknown>, reason: string;
       if (action) {

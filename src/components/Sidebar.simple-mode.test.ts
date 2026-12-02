@@ -380,7 +380,7 @@ describe("bot-first sidebar", () => {
       menu: { botId: bot.id, x: 0, y: 0 }, onClose: vi.fn(), onArchive: vi.fn(), onDelete: vi.fn(), onMoveToSection: vi.fn(), onNewFolder: vi.fn(), onNewTaskFolder: vi.fn(),
     }));
     for (const label of ["New thread", "New folder", "Edit Profile", "Set as main thread"]) expect(markup).not.toContain(label);
-    for (const label of ["Move to group", "More", "Archive", "Delete"]) expect(markup).toContain(label);
+    for (const label of ["Move to team", "More", "Archive", "Delete"]) expect(markup).toContain(label);
   });
 
   it("never offers retired chat actions for owners, members or private work records", () => {

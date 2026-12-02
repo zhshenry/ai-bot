@@ -14,7 +14,7 @@ import { openSse } from "./testing/sse.ts";
 
 /** A fixture turn's launch instructions plus its own message, where changed parts arrive when the process was kept warm. */
 const told = (turn: any): string => {
-  const content = turn.prompt?.message?.content;
+  const content = turn.prompt?.content;
   return `${turn.system}\n${typeof content === "string" ? content : JSON.stringify(content ?? "")}`;
 };
 
@@ -61,21 +61,21 @@ async function fixtureSession(test: (f: any) => Promise<void>, fakeEnv: NodeJS.P
 it("sends cross-bot work onward without resuming either sender", () => fixture(async f => {
   const gate = join(f.session.info.dataDir, "sent-work-ready");
   f.plan[f.chief.id] = { steps: [{ arguments: {
-    bot_ids: [f.lead.id], message: "Own the release and send final QA to Reviewer.", thread: "new", reply: "none",
+    bot_ids: [f.lead.id], message: "Own the release and send final QA to Reviewer.", thread: "standing", reply: "none",
   } }], reply: "Release sent" };
   f.plan[f.lead.id] = { steps: [{ arguments: {
-    bot_ids: [f.specialist.id], message: "Own final release QA.", thread: "new", reply: "none",
+    bot_ids: [f.specialist.id], message: "Own final release QA.", thread: "standing", reply: "none",
   } }], reply: "QA sent onward" };
   f.plan[f.specialist.id] = { gateFile: gate, reply: "Release QA complete" };
 
   await f.start();
   expect((await f.wait()).status).toBe("settled");
   const sendOf = (botId: string) => f.evidence().find((turn: any) => turn.botId === botId)?.evidence
-    .find((entry: any) => entry.step?.arguments?.reply === "none")?.response.result;
+    .find((entry: any) => entry.step?.arguments?.reply === "none")?.event;
   const leadSend = () => sendOf(f.lead.id);
   await expect.poll(leadSend, { timeout: 15_000 }).toBeTruthy();
-  expect(leadSend().isError).toBeFalsy();
-  const sentThread = (botId: string) => JSON.parse(sendOf(botId).content[0].text).receipts[0].threadId;
+  expect(leadSend().ok).toBe(true);
+  const sentThread = (botId: string) => JSON.parse(sendOf(botId).output).receipts[0].threadId;
   await expect.poll(async () => (await f.api("/api/bots?messages=0")).bots
     .find((bot: any) => bot.id === f.specialist.id)?.busy, { timeout: 15_000 }).toBe(true);
   await f.api(`/api/bots/${f.lead.id}`, { visibility: "admins" }, "PATCH");
@@ -84,8 +84,8 @@ it("sends cross-bot work onward without resuming either sender", () => fixture(a
   const bots = (await f.api("/api/bots")).bots;
   const leadThread = bots.find((bot: any) => bot.id === f.lead.id).tasks.find((task: any) => task.threadId === sentThread(f.chief.id));
   const qaThread = bots.find((bot: any) => bot.id === f.specialist.id).tasks.find((task: any) => task.threadId === sentThread(f.lead.id));
-  expect(leadThread.title).toBe("Own the release and send final QA to Reviewer.");
-  expect(qaThread.title).toBe("Own final release QA.");
+  expect(leadThread.title).toBe("@Clive · work");
+  expect(qaThread.title).toBe("@Engineering lead · work");
   const qaMessages = await f.messages(qaThread.threadId);
   expect(qaMessages.some((message: any) => message.text === "Release QA complete")).toBe(true);
   expect(qaMessages.some((message: any) => message.tool?.name?.includes("Send failed"))).toBe(false);
@@ -96,7 +96,7 @@ it("sends cross-bot work onward without resuming either sender", () => fixture(a
 it("lets a teammate answer a one-way ask in the thread that asked, with a notice and nothing more", () => fixture(async f => {
   const asking = f.chief.activeTaskId;
   f.plan[f.chief.id] = { steps: [{ arguments: {
-    bot_ids: [f.lead.id], message: `Ask the person which day suits, then tell me in thread ${asking}.`, thread: "new", reply: "none",
+    bot_ids: [f.lead.id], message: `Ask the person which day suits, then tell me in thread ${asking}.`, thread: "standing", reply: "none",
   } }], reply: "Asked Engineering", byPrompt: [{ promptIncludes: "Tuesday suits", plan: { reply: "Got Tuesday from Engineering" } }] };
   f.plan[f.lead.id] = { steps: [
     { arguments: { bot_ids: [f.chief.id], message: "Tuesday suits, please plan for it", thread: asking }, expectError: true },
@@ -105,10 +105,10 @@ it("lets a teammate answer a one-way ask in the thread that asked, with a notice
   await f.start();
   const sends = () => f.evidence().find((turn: any) => turn.botId === f.lead.id)?.evidence.filter((entry: any) => entry.step?.arguments?.thread === asking);
   await expect.poll(() => sends()?.length, { timeout: 15_000 }).toBe(2);
-  const [work, notice] = sends().map((entry: any) => entry.response.result);
+  const [work, notice] = sends().map((entry: any) => entry.event);
   expect(JSON.stringify(work)).toContain("handed you work: answer it there with reply");
-  expect(notice.isError).toBeFalsy();
-  expect(JSON.parse(notice.content[0].text).receipts[0]).toMatchObject({ threadId: asking });
+  expect(notice.ok).toBe(true);
+  expect(JSON.parse(notice.output).receipts[0]).toMatchObject({ threadId: asking });
   await expect.poll(async () => (await f.messages(asking)).some((message: any) => message.text === "Got Tuesday from Engineering"), { timeout: 15_000 }).toBe(true);
   expect((await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.chief.id).tasks.filter((task: any) => task.title?.includes("Tuesday"))).toEqual([]);
 }), 60_000);
@@ -116,7 +116,7 @@ it("lets a teammate answer a one-way ask in the thread that asked, with a notice
 it("marks a failed one-way send so restart recovery cannot duplicate its notice", () => fixture(async f => {
   // The failed send reports an incident to Clive, the lead's Chief; answering it must not send the task again.
   f.plan[f.chief.id] = { steps: [{ arguments: {
-    bot_ids: [f.lead.id], message: "Try the task", thread: "new", reply: "none",
+    bot_ids: [f.lead.id], message: "Try the task", thread: "standing", reply: "none",
   } }], reply: "Sent", byPrompt: [{ promptIncludes: "[From AI Bot · incident report", plan: { reply: "Noted the failed send" } }] };
   f.plan[f.lead.id] = { fail: true };
   await f.start();
@@ -147,8 +147,8 @@ it("lets a bot ask a bot in another department directly, with nothing set up fir
   const asked = f.evidence().find((turn: any) => turn.botId === f.lead.id);
   expect(asked.system).toContain("You can reach every other bot on this team, in every department");
   expect(asked.system).toContain("Clive — General assistant (Leadership) [Chief of Staff]");
-  const response = asked.evidence.find((entry: any) => entry.step).response;
-  expect(response.result.isError).toBeFalsy();
+  const response = asked.evidence.find((entry: any) => entry.step).event;
+  expect(response.ok).toBe(true);
   const child = f.nodes().find((node: any) => node.parentId);
   expect(child).toMatchObject({ botId: f.chief.id, mode: "consult", status: "completed" });
   const said = await f.messages(f.lead.activeTaskId);
@@ -355,14 +355,14 @@ it.each(["resume", "stop", "failed resume", "failed root"] as const)("keeps a gu
 
 it("opens a fresh thread on a teammate with coordinate_bots thread \"new\" and gets the result back", () => fixture(async f => {
   const originalLead = await f.messages(f.lead.activeTaskId);
-  f.plan[f.chief.id] = { steps: [{ arguments: { bot_ids: [f.lead.id], message: "NEW_THREAD_BRIEF verify the CSV export yourself", thread: "new" } }],
+  f.plan[f.chief.id] = { steps: [{ arguments: { bot_ids: [f.lead.id], message: "NEW_THREAD_BRIEF verify the CSV export yourself", thread: "standing" } }],
     reply: "Opened a fresh thread", resumeReply: "The fresh thread reported back" };
   f.plan[f.lead.id] = { reply: "NEW_THREAD_RESULT verified" };
   await f.start();
   expect((await f.wait()).status).toBe("settled");
-  const answered = f.evidence()[0].evidence.find((entry: any) => entry.step?.arguments?.thread === "new").response.result;
-  expect(answered.isError).toBeFalsy();
-  expect(answered.content[0].text).not.toMatch(/Deprecated|alias/);
+  const answered = f.evidence()[0].evidence.find((entry: any) => entry.step?.arguments?.thread === "standing").event;
+  expect(answered.ok).toBe(true);
+  expect(answered.output).not.toMatch(/Deprecated|alias/);
   const child = f.nodes().find((node: any) => node.botId === f.lead.id);
   expect(child).toMatchObject({ mode: "work", reply: "resume", status: "completed", text: expect.stringContaining("NEW_THREAD_BRIEF") });
   const lead = (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.lead.id);
@@ -376,7 +376,7 @@ it("opens a fresh thread on a teammate with coordinate_bots thread \"new\" and g
 it("closes a thread \"new\" opened once its result is back, and opens it again for a follow-up sent to it", () => fixture(async f => {
   const gate = join(f.session.info.dataDir, "follow-up.gate");
   const opening = [
-    { steps: [{ arguments: { bot_ids: [f.lead.id], message: "FRESH_BRIEF verify the CSV export yourself", thread: "new" } }], reply: "Opened a fresh thread" },
+    { steps: [{ arguments: { bot_ids: [f.lead.id], message: "FRESH_BRIEF verify the CSV export yourself", thread: "standing" } }], reply: "Opened a fresh thread" },
     { reply: "The fresh thread reported back" },
   ];
   f.plan[f.chief.id] = { turns: opening };
@@ -414,7 +414,7 @@ it("reruns an identical brief with rework=true in the archived thread \"new\" op
   const brief = "REWORK_BRIEF run the export check";
   const gate = join(f.session.info.dataDir, "rework.gate");
   const opening = [
-    { steps: [{ arguments: { bot_ids: [f.lead.id], message: brief, thread: "new" } }], reply: "Opened a fresh thread" },
+    { steps: [{ arguments: { bot_ids: [f.lead.id], message: brief, thread: "standing" } }], reply: "Opened a fresh thread" },
     { reply: "The fresh thread reported back" },
   ];
   f.plan[f.chief.id] = { turns: opening };
@@ -432,9 +432,9 @@ it("reruns an identical brief with rework=true in the archived thread \"new\" op
   f.save();
   await f.cli("send", "--bot", f.chief.id, "--task", f.chief.activeTaskId, "--text", "Have them run it once more in that thread.");
   await expect.poll(() => f.nodes().filter((node: any) => node.botId === f.lead.id).at(-1)?.status, { timeout: 15_000 }).toBe("running");
-  const [sent] = f.evidence().filter((turn: any) => turn.botId === f.chief.id).at(-1).evidence.filter((entry: any) => entry.step).map((entry: any) => entry.response.result);
-  expect(sent.isError).toBeFalsy();
-  expect(JSON.parse(sent.content[0].text).receipts[0]).toMatchObject({ outcome: "queued", threadId: child.threadId });
+  const [sent] = f.evidence().filter((turn: any) => turn.botId === f.chief.id).at(-1).evidence.filter((entry: any) => entry.step).map((entry: any) => entry.event);
+  expect(sent.ok).toBe(true);
+  expect(JSON.parse(sent.output).receipts[0]).toMatchObject({ outcome: "queued", threadId: child.threadId });
   const reopened = await leadTask(child.threadId);
   expect(reopened).not.toHaveProperty("archivedAt");
   expect(reopened).not.toHaveProperty("closedBy");
@@ -445,7 +445,7 @@ it("reruns an identical brief with rework=true in the archived thread \"new\" op
 }), 90_000);
 
 it("lets the opener list and close a thread \"new\" opened after it was archived", () => fixture(async f => {
-  f.plan[f.chief.id] = { steps: [{ arguments: { bot_ids: [f.lead.id], message: "LISTED_BRIEF verify the CSV export yourself", thread: "new" } }],
+  f.plan[f.chief.id] = { steps: [{ arguments: { bot_ids: [f.lead.id], message: "LISTED_BRIEF verify the CSV export yourself", thread: "standing" } }],
     reply: "Opened a fresh thread", resumeReply: "The fresh thread reported back" };
   f.plan[f.lead.id] = { reply: "LISTED_RESULT verified" };
   await f.start();
@@ -460,17 +460,17 @@ it("lets the opener list and close a thread \"new\" opened after it was archived
   f.save();
   await f.cli("send", "--bot", f.chief.id, "--task", f.chief.activeTaskId, "--text", "Find the finished engineering thread and close it.");
   expect((await f.wait()).status).toBe("settled");
-  const [listed, closed] = f.evidence().at(-1).evidence.filter((entry: any) => entry.step).map((entry: any) => entry.response.result);
+  const [listed, closed] = f.evidence().at(-1).evidence.filter((entry: any) => entry.step).map((entry: any) => entry.event);
   const { title } = (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.lead.id).tasks.find((task: any) => task.threadId === child.threadId);
-  expect(listed.content[0].text).toContain(`- #${title} (on @Engineering lead, closed, archived: no longer in the person's sidebar) [thread id: ${child.threadId}]`);
-  expect(closed.isError).toBeFalsy();
-  expect(closed.content[0].text).toBe(`#${title} on @Engineering lead was already closed by @Clive, so nothing changed. It is archived: it is no longer in the person's sidebar.`);
+  expect(listed.output).toContain(`- #${title} (on @Engineering lead, closed, archived: no longer in the person's sidebar) [thread id: ${child.threadId}]`);
+  expect(closed.ok).toBe(true);
+  expect(closed.output).toBe(`#${title} on @Engineering lead was already closed by @Clive, so nothing changed. It is archived: it is no longer in the person's sidebar.`);
 }), 60_000);
 
 it("keeps a thread \"new\" opened open when a person wrote in it before its result came back", () => fixture(async f => {
   const gate = join(f.session.info.dataDir, "person-wrote.gate");
   f.plan[f.chief.id] = { turns: [
-    { steps: [{ arguments: { bot_ids: [f.lead.id], message: "JOINED_BRIEF verify the CSV export yourself", thread: "new" } }], reply: "Opened a fresh thread" },
+    { steps: [{ arguments: { bot_ids: [f.lead.id], message: "JOINED_BRIEF verify the CSV export yourself", thread: "standing" } }], reply: "Opened a fresh thread" },
     { reply: "The fresh thread reported back" },
   ] };
   f.plan[f.lead.id] = { turns: [{ gateFile: gate, reply: "JOINED_RESULT verified" }, { reply: "JOINED_RESULT noted" }] };
@@ -492,13 +492,13 @@ it("keeps a thread \"new\" opened open when a person wrote in it before its resu
 }), 90_000);
 
 it("names a fresh teammate thread with coordinate_bots title", () => fixture(async f => {
-  f.plan[f.chief.id] = { steps: [{ arguments: { bot_ids: [f.lead.id], message: "TITLED_BRIEF verify the CSV export yourself", thread: "new", title: "CSV export: verify" } }],
+  f.plan[f.chief.id] = { steps: [{ arguments: { bot_ids: [f.lead.id], message: "TITLED_BRIEF verify the CSV export yourself", thread: "standing", title: "CSV export: verify" } }],
     reply: "Opened a titled thread", resumeReply: "The titled thread reported back" };
   f.plan[f.lead.id] = { reply: "TITLED_RESULT verified" };
   await f.start();
   expect((await f.wait()).status).toBe("settled");
-  const answered = f.evidence()[0].evidence.find((entry: any) => entry.step?.arguments?.title).response.result;
-  expect(answered.isError).toBeFalsy();
+  const answered = f.evidence()[0].evidence.find((entry: any) => entry.step?.arguments?.title).event;
+  expect(answered.ok).toBe(true);
   const child = f.nodes().find((node: any) => node.botId === f.lead.id);
   const lead = (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.lead.id);
   expect(lead.tasks.find((task: any) => task.threadId === child.threadId)).toMatchObject({ title: "CSV export: verify", openedBy: { botId: f.chief.id, name: "Clive" } });
@@ -524,9 +524,9 @@ it("lets the opener find and close the completed task", () => fixture(async f =>
   const inspection = f.evidence().at(-1).evidence;
   const listed = inspection.filter((entry: any) => entry.step?.tool === "list_threads");
   expect(listed).toHaveLength(2);
-  expect(listed[0].response.result.content[0].text).toContain(child.threadId);
-  expect(listed[0].response.result.content[0].text).not.toContain(f.lead.activeTaskId);
-  expect(listed[1].response.result.content[0].text).toContain("closed");
+  expect(listed[0].event.output).toContain(child.threadId);
+  expect(listed[0].event.output).not.toContain(f.lead.activeTaskId);
+  expect(listed[1].event.output).toContain("closed");
   const closedLead = (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.lead.id);
   expect(closedLead.tasks.find((task: any) => task.threadId === child.threadId).closedBy).toMatchObject({ botId: f.chief.id });
   expect((await f.messages(child.threadId)).some((message: any) => message.text === "Implemented and reviewer confirmed checks")).toBe(true);
@@ -542,8 +542,8 @@ it("lets a bot rename only the thread it is working in", () => fixture(async f =
   await f.cli("send", "--bot", f.chief.id, "--task", f.chief.activeTaskId, "--text", "Terminei o design e a skill de carrossel pra cliente Acme, pode dar um nome melhor a esta conversa?");
   expect((await f.wait()).status).toBe("settled");
   const step = f.evidence().at(-1).evidence.find((entry: any) => entry.step?.tool === "rename_thread");
-  expect(step.response.result.isError).toBeFalsy();
-  expect(step.response.result.content[0].text).toContain("#Acme: carousel design");
+  expect(step.event.ok).toBe(true);
+  expect(step.event.output).toContain("#Acme: carousel design");
   const chief = (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.chief.id);
   const renamed = chief.tasks.find((task: any) => task.threadId === f.chief.activeTaskId);
   expect(renamed.title).toBe("Acme: carousel design");
@@ -576,8 +576,8 @@ it("does not treat self-opened work or an abandoned human branch as new human au
   await providerFinished(2);
   expect((await childWait()).status).toBe("needs-user");
   const attempt = f.evidence()[1].evidence.find((entry: any) => entry.step?.tool === "post_to_room");
-  expect(attempt.response.result.isError).toBe(true);
-  expect(attempt.response.result.content[0].text).toContain("nobody has answered");
+  expect(attempt.event.ok).toBe(false);
+  expect(attempt.event.output).toContain("nobody has answered");
   expect((await f.messages(room.activeTaskId)).filter((message: any) => message.peerPost)).toHaveLength(2);
   const secret = (await f.messages(child.threadId)).find((message: any) => message.kind === "secret");
   expect(secret).toBeDefined();
@@ -644,7 +644,7 @@ it("uses recipient bot defaults for its new task, never the sender's or its sele
 
 const sendReceipts = (f: any, botId: string) => f.evidence().filter((turn: any) => turn.botId === botId)
   .flatMap((turn: any) => turn.evidence.filter((entry: any) => entry.step))
-  .map((entry: any) => JSON.parse(entry.response.result.content[0].text).receipts[0]);
+  .map((entry: any) => JSON.parse(entry.event.output).receipts[0]);
 
 it("continues one recipient thread for every follow-up from the same conversation", () => fixture(async f => {
   f.plan[f.lead.id] = { turns: [{ reply: "Export implemented" }, { reply: "Header row added" }, { reply: "Write-up published" }] };
@@ -680,9 +680,9 @@ it("continues one recipient thread for every follow-up from the same conversatio
   // Claude snapshots the system prompt at the session's first request, so briefs must travel in their user turns.
   const leadTurns = f.evidence().filter((turn: any) => turn.botId === f.lead.id);
   expect(leadTurns.map((turn: any) => turn.threadId)).toEqual([first.threadId, first.threadId, first.threadId]);
-  for (const [index, brief] of briefs.entries()) expect(leadTurns[index].prompt.message.content).toContain(brief);
+  for (const [index, brief] of briefs.entries()) expect(leadTurns[index].prompt.content).toContain(brief);
   expect(leadTurns.every((turn: any) => turn.system.includes("current request and returned results arrive in the user turn"))).toBe(true);
-  expect(leadTurns.every((turn: any) => turn.snapshotMode === "off")).toBe(true);
+  expect(leadTurns.every((turn: any) => turn.driverKind === "pi-agent")).toBe(true);
   for (const brief of briefs) expect(leadTurns.every((turn: any) => !turn.system.includes(brief))).toBe(true);
   const receipts = sendReceipts(f, f.chief.id);
   expect(receipts.map((receipt: any) => receipt.threadId)).toEqual([first.threadId, first.threadId, first.threadId]);
@@ -831,13 +831,13 @@ it.each<[string, Record<string, unknown>, string]>([
   await expect.poll(() => f.evidence().filter((turn: any) => turn.botId === f.chief.id).length, { timeout: 30_000 }).toBe(3);
   expect((await f.wait()).status).toBe("settled");
   const results = f.evidence().filter((turn: any) => turn.botId === f.chief.id)
-    .flatMap((turn: any) => turn.evidence.filter((entry: any) => entry.step)).map((entry: any) => entry.response.result);
+    .flatMap((turn: any) => turn.evidence.filter((entry: any) => entry.step)).map((entry: any) => entry.event);
   const [sent, repeated] = results;
   const rerun = results.at(-1);
-  expect(repeated.isError).toBe(true);
-  expect(repeated.content[0].text).toContain(refusal);
-  if (how === "finished") expect(results[2].content[0].text).toContain("Only use rework=true for concrete additional work.");
-  const [first, again] = [sent, rerun].map((result: any) => JSON.parse(result.content[0].text).receipts[0]);
+  expect(repeated.ok).toBe(false);
+  expect(repeated.output).toContain(refusal);
+  if (how === "finished") expect(results[2].output).toContain("Only use rework=true for concrete additional work.");
+  const [first, again] = [sent, rerun].map((result: any) => JSON.parse(result.output).receipts[0]);
   expect(again).toMatchObject({ outcome: "queued", threadId: first.threadId });
   expect(again.requestId).not.toBe(first.requestId);
   expect(f.evidence().filter((turn: any) => turn.botId === f.lead.id).map((turn: any) => turn.threadId)).toEqual([first.threadId, first.threadId]);
@@ -1044,7 +1044,7 @@ it("withholds direct results when the sender's peers list cuts the teammate off 
   expect(JSON.stringify(resumed), told(resumed).slice(-1_500)).not.toContain("PRIVATE_ENGINEERING_RESULT");
   const child = f.nodes().find((node: any) => node.parentId);
   expect(child.status, `${JSON.stringify(child)}\n${told(resumed).slice(-1_500)}`).toBe("failed");
-  expect(resumed.prompt.message.content).toContain("Result withheld");
+  expect(resumed.prompt.content).toContain("Result withheld");
 }), 45_000);
 
 it("retains returned direct reports for follow-up turns but rechecks reach before replay", () => fixture(async f => {
@@ -1061,7 +1061,7 @@ it("retains returned direct reports for follow-up turns but rechecks reach befor
   f.save();
   await f.api(`/api/bots/${f.chief.id}/messages/${followup.id}/edit`, { threadId: f.chief.activeTaskId, text: "Check the earlier engineering report" });
   expect((await f.wait()).status).toBe("settled");
-  expect(f.evidence().filter((turn: any) => turn.botId === f.chief.id).at(-1).prompt.message.content).toContain("PRIVATE_ENGINEERING_FACT_8347");
+  expect(f.evidence().filter((turn: any) => turn.botId === f.chief.id).at(-1).prompt.content).toContain("PRIVATE_ENGINEERING_FACT_8347");
   await f.api(`/api/bots/${f.chief.id}`, { visibility: "admins" }, "PATCH");
   f.plan[f.chief.id] = { reply: "Access removed", expectContextIncludes: ["Teammate result withheld"] };
   f.save();
@@ -1069,7 +1069,7 @@ it("retains returned direct reports for follow-up turns but rechecks reach befor
   await f.api(`/api/bots/${f.chief.id}/messages/${edited.id}/edit`, { threadId: f.chief.activeTaskId, text: "What can you access now?" });
   expect((await f.wait()).status).toBe("settled");
   const final = f.evidence().filter((turn: any) => turn.botId === f.chief.id).at(-1);
-  expect(final.prompt.message.content).toContain("Teammate result withheld");
+  expect(final.prompt.content).toContain("Teammate result withheld");
   expect(JSON.stringify({ system: final.system, prompt: final.prompt })).not.toContain("PRIVATE_ENGINEERING_FACT_8347");
 }), 45_000);
 
@@ -1104,7 +1104,7 @@ it("sends each teammate result once in the turn that reviews it", () => fixture(
   f.plan[f.lead.id].resumeReply = "LEAD_RESULT_ONCE implemented and verified";
   await f.start();
   expect((await f.wait()).status).toBe("settled");
-  const text = String(f.evidence().filter((turn: any) => turn.botId === f.chief.id).at(-1).prompt.message.content);
+  const text = String(f.evidence().filter((turn: any) => turn.botId === f.chief.id).at(-1).prompt.content);
   expect(text).toContain("Your downstream room requests have settled.");
   expect(text.split("LEAD_RESULT_ONCE").length - 1).toBe(1);
 }), 45_000);
@@ -1117,7 +1117,7 @@ it("gives a teammate each request once, never also as a bare assistant line", ()
     await f.cli("send", "--bot", f.chief.id, "--task", f.chief.activeTaskId, "--text", `Delegate the ${key} request.`);
     expect((await f.wait()).status).toBe("settled");
   }
-  const second = String(f.evidence().filter((turn: any) => turn.botId === f.lead.id).at(-1).prompt.message.content);
+  const second = String(f.evidence().filter((turn: any) => turn.botId === f.lead.id).at(-1).prompt.content);
   expect(second.split("REQUEST_SECOND").length - 1).toBe(1);
   expect(second).not.toMatch(/^Assistant: @/m);
 }, { FAKE_CLAUDE_MODE: "dead-session" }), 60_000);
@@ -1162,8 +1162,8 @@ it("continues a teammate's step cap in place and stops it once it makes no progr
     expect(f.eventsOf(child.id).filter((kind: string) => kind === "continued")).toHaveLength(1);
     expect(f.eventsOf(child.id)).toContain("stalled");
     const resumed = f.evidence().find((turn: any) => turn.botId === f.chief.id && turn.resumed);
-    expect(resumed.prompt.message.content).toContain("Stopped after 2 continuations without progress");
-    expect(resumed.prompt.message.content).not.toContain("assign what is left");
+    expect(resumed.prompt.content).toContain("Stopped after 2 continuations without progress");
+    expect(resumed.prompt.content).not.toContain("assign what is left");
     const chip = (await f.messages(f.chief.activeTaskId)).find((message: any) => message.roomRequest?.phase === "result");
     expect(chip.tool.name).toContain("Engineering lead — failed: Stopped after 200 tool calls without a final answer");
     expect((await f.messages(f.chief.activeTaskId)).filter((message: any) => message.roomRequest?.phase === "result")).toHaveLength(1);
@@ -1186,7 +1186,7 @@ it("tells the Chief a teammate's provider refused the turn, in the provider's wo
     expect(child.result).toContain("429");
     expect(child.result).toContain("Rate limit reached for loop-model: 30 requests per minute");
     const resumed = f.evidence().find((turn: any) => turn.botId === f.chief.id && turn.resumed);
-    expect(resumed.prompt.message.content).toContain("Rate limit reached for loop-model");
+    expect(resumed.prompt.content).toContain("Rate limit reached for loop-model");
   } finally { await close(); }
 }), 45_000);
 
@@ -1221,8 +1221,8 @@ it("tells the Chief a teammate's turn stopped because its engine's settings chan
   expect(child.status).toBe("failed");
   expect(child.result).toMatch(/^Turn interrupted — provider settings changed\.(?: |$)/);
   const resumed = f.evidence().find((turn: any) => turn.botId === f.chief.id && turn.resumed);
-  expect(resumed.prompt.message.content).toContain("Turn interrupted — provider settings changed.");
-  expect(resumed.prompt.message.content).not.toContain("The coordinated turn was interrupted");
+  expect(resumed.prompt.content).toContain("Turn interrupted — provider settings changed.");
+  expect(resumed.prompt.content).not.toContain("The coordinated turn was interrupted");
 }), 45_000);
 
 // Each title reply is keyed to the job it names, so a thread named from the wrong message would show it.
@@ -1246,8 +1246,8 @@ it("names a thread a teammate opened from the job it was handed, once, unless th
     { steps: [{ arguments: { bot_ids: [f.lead.id], message: "Add the header row to that export" } }], reply: "Assigned the header row" },
     { reply: "The header row is in" },
     { steps: [
-      { arguments: { bot_ids: [f.specialist.id], message: "Spec the PDF export", thread: "new", reply: "none" } },
-      { arguments: { bot_ids: [f.specialist.id], message: "Run the release QA", thread: "new", title: "Release QA", reply: "none" } },
+      { arguments: { bot_ids: [f.specialist.id], message: "Spec the PDF export", thread: "standing", reply: "none" } },
+      { arguments: { bot_ids: [f.specialist.id], message: "Run the release QA", thread: "standing", title: "Release QA", reply: "none" } },
     ], reply: "Sent both" },
   ] };
   f.save();

@@ -45,7 +45,7 @@ it("recovers queued/due work and a waiting routine's imported hand-off after res
     const cron = (await api("POST", "/api/routines", {
       name: "Cron due at startup", prompt: "Recover one cron run, not every missed minute", botId: cronBot.id,
       enabled: false,
-      schedule: { type: "cron", expression: "* * * * *", timeZone: "UTC" },
+      schedule: { type: "cron", expression: "*/5 * * * *", timeZone: "UTC" },
     })).routine;
     const manual = (await api("POST", "/api/routines", {
       name: "Queued before restart", prompt: "Finish the queued request", botId: queuedBot.id,
@@ -58,9 +58,9 @@ it("recovers queued/due work and a waiting routine's imported hand-off after res
     const startupBot = (await api("POST", "/api/bots", { name: "Restart on startup" })).bot;
     const onStartup = (await api("POST", "/api/routines", {
       name: "Runs when the app starts", prompt: "Report once at startup", botId: startupBot.id,
-      runOnStartup: true, schedule: { type: "interval", everyMinutes: 1440, anchorAt: Date.now() + 2 * 24 * 60 * 60_000 },
+      schedule: { type: "interval", everyMinutes: 1440, anchorAt: Date.now() + 2 * 24 * 60 * 60_000 },
     })).routine;
-    expect(onStartup.runOnStartup).toBe(true);
+    expect(onStartup.runOnStartup).toBeUndefined();
     expect((await api("GET", "/api/routines")).runs.some((run: RoutineRun) => run.routineId === onStartup.id)).toBe(false);
     await waitForExit(fixture.child, { signal: "SIGTERM" });
 
@@ -73,9 +73,10 @@ it("recovers queued/due work and a waiting routine's imported hand-off after res
     await scheduler.tick();
     expect(scheduler.listRuns().find((run) => run.id === queued.id)?.status).toBe("queued");
     const disk = JSON.parse(readFileSync(file, "utf8"));
+    disk.routines.find((routine: { id: string }) => routine.id === onStartup.id).runOnStartup = true;
     disk.startupLaunchId = "previous-desktop-launch";
     const dueAt = Date.now() - 1_000;
-    const cronDueAt = Math.floor(Date.now() / 60_000) * 60_000 - 5 * 60_000;
+    const cronDueAt = Math.floor(Date.now() / 300_000) * 300_000 - 300_000;
     disk.routines.find((routine: { id: string }) => routine.id === cron.id).enabled = true;
     disk.routines.find((routine: { id: string }) => routine.id === cron.id).nextRunAt = cronDueAt;
     disk.routines.find((routine: { id: string }) => routine.id === scheduled.id).schedule.at = dueAt;
@@ -139,14 +140,12 @@ it("recovers queued/due work and a waiting routine's imported hand-off after res
     expect(runs, readFileSync(logPath, "utf8").slice(-4_000)).toEqual(expect.arrayContaining([
       expect.objectContaining({ routineId: scheduled.id, scheduledFor: dueAt, status: "completed" }),
       expect.objectContaining({ routineId: cron.id, triggerSource: "schedule", status: "completed" }),
-      // Found five minutes late, the every-minute rule runs its newest minute; the ones before it are counted on one row.
       expect.objectContaining({ routineId: cron.id, scheduledFor: cronDueAt, status: "missed", skipped: expect.objectContaining({ firstAt: cronDueAt }) }),
       expect.objectContaining({ id: queued.id, routineId: manual.id, status: "completed" }),
       expect.objectContaining({ routineId: onStartup.id, triggerSource: "startup", status: "completed" }),
       expect.objectContaining({ id: "interrupted-run", status: "completed" }),
     ]));
     expect(runs.filter(run => run.routineId === onStartup.id)).toHaveLength(1);
-    // The every-minute rule fires again whenever a minute begins while this test waits, so recovery is judged on the minutes up to the first one that ran.
     const cronRuns = runs.filter((run) => run.routineId === cron.id);
     const ranFor = Math.min(...cronRuns.filter((run) => run.status === "completed").map((run) => run.scheduledFor));
     expect(ranFor).toBeGreaterThanOrEqual(cronDueAt + 5 * 60_000);
@@ -154,7 +153,6 @@ it("recovers queued/due work and a waiting routine's imported hand-off after res
       .toEqual([[cronDueAt, "missed"], [ranFor, "completed"]]);
     const laterMinutes = cronRuns.filter((run) => run.scheduledFor > ranFor).map((run) => run.scheduledFor);
     expect(new Set(laterMinutes).size).toBe(laterMinutes.length);
-    // The ledger beside routines.json holds one record for the minute that ran and one that counts the minutes before it.
     const history = (await api("GET", `/api/routines?history=${cron.id}`)).occurrences as Array<Record<string, unknown>>;
     expect(history).toEqual(expect.arrayContaining([
       expect.objectContaining({ dueAt: ranFor, state: "ran", attempts: 1 }),
@@ -172,7 +170,7 @@ it("recovers queued/due work and a waiting routine's imported hand-off after res
     expect(resumedThread.some((message) => message.tool?.name?.startsWith("Resumed with Waiting routine's peer results"))).toBe(true);
     const restoredCron = async () => (await api("GET", "/api/routines")).routines.find((routine: { id: string }) => routine.id === cron.id);
     expect((await restoredCron()).schedule).toEqual(cron.schedule);
-    await expect.poll(async () => (await restoredCron()).nextRunAt - Date.now(), { timeout: 15_000 }).toBeGreaterThan(0);
+    await expect.poll(async () => (await restoredCron()).nextRunAt, { timeout: 15_000 }).toBeGreaterThanOrEqual(ranFor + 300_000);
     const recoveredPeer = (await api("GET", "/api/bots")).bots.find((bot: { id: string }) => bot.id === orphanPeer.id);
     expect(recoveredPeer.messages.some((message: { text?: string }) => message.text?.includes("This waiting routine's hand-off survives the restart"))).toBe(true);
     await expect.poll(async () => Boolean((await api("GET", "/api/bots?messages=0")).bots.find((bot: { id: string }) => bot.id === orphanPeer.id).busy), { timeout: 15_000 }).toBe(false);

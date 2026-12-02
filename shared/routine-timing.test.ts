@@ -32,4 +32,10 @@ describe("routine execution timing", () => {
     expect(routineDispatchAt({ id: "r", nextRunAt: nominal }, [{ routineId: "r", startedAt: nominal - 60_000, manual: false }])).toBe(nominal - 60_000 + ROUTINE_MIN_GAP_MS);
     expect(routineDispatchAt({ id: "r", nextRunAt: nominal }, [{ routineId: "other", startedAt: nominal, manual: false }])).toBe(nominal);
   });
+  it("keeps the minimum gap after a clock rollback without holding a routine behind future timestamps", () => {
+    const runs = [{ routineId: "r", startedAt: nominal + 86_400_000, manual: false },
+      { routineId: "r", startedAt: nominal - 60_000, manual: false }];
+    expect(routineDispatchAt({ id: "r", nextRunAt: nominal }, runs, nominal)).toBe(nominal - 60_000 + ROUTINE_MIN_GAP_MS);
+    expect(routineDispatchAt({ id: "r", nextRunAt: nominal }, runs.slice(0, 1), nominal)).toBe(nominal);
+  });
 });

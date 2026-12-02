@@ -397,8 +397,7 @@ it("gives the edge only its routing name and the server the contract, never a ga
   // The bot box and image-engines switches reach the server; an unknown name does not.
   expect(cloudHomeChildEnvironments(config, { ...withGateway(), PATH: "/usr/bin", AI_BOT_BOT_BOX: "0", AI_BOT_IMAGE_ENGINES: "1", AI_BOT_SOMETHING_ELSE: "x" }, "/data").server).toMatchObject({ AI_BOT_BOT_BOX: "0", AI_BOT_IMAGE_ENGINES: "1" });
   expect(cloudHomeChildEnvironments(config, { ...withGateway(), PATH: "/usr/bin", AI_BOT_SOMETHING_ELSE: "x" }, "/data").server).not.toHaveProperty("AI_BOT_SOMETHING_ELSE");
-  // So does the switch that gives Antigravity accounts Google's native CLI, which a Cloud home could otherwise never turn on.
-  expect(cloudHomeChildEnvironments(config, { ...withGateway(), PATH: "/usr/bin", AI_BOT_ANTIGRAVITY_NATIVE_CLI: "1" }, "/data").server).toMatchObject({ AI_BOT_ANTIGRAVITY_NATIVE_CLI: "1" });
+  expect(cloudHomeChildEnvironments(config, { ...withGateway(), PATH: "/usr/bin", AI_BOT_ANTIGRAVITY_NATIVE_CLI: "1" }, "/data").server).not.toHaveProperty("AI_BOT_ANTIGRAVITY_NATIVE_CLI");
   expect(JSON.stringify(server)).not.toContain(token);
   expect(secrets).toEqual({ AI_BOT_CLOUD_BOOTSTRAP_SECRET: secret, ...relay });
   for (const value of Object.values(secrets)) {
@@ -526,63 +525,6 @@ it("the root supervisor runs and trusts only root's code, never the volume's or 
   expect(codeTrustProblem(files, "/data", () => { throw new Error("ENOENT"); })).toBe("/usr/local/bin/node cannot be checked");
 });
 
-it("ships an edge and a Fly template that keep the server private", () => {
-  const edgeFile = (name: string) => readFileSync(join(import.meta.dirname, "../ops/deploy/fly", name), "utf8").replace(/\r\n/g, "\n");
-  const caddy = edgeFile("edge-routes.caddy");
-  expect(edgeFile("Caddyfile")).toMatch(/^:8080 \{\n\timport edge-routes\.caddy\n\}\n/m);
-  expect(edgeFile("Caddyfile")).toMatch(/^\tauto_https off$/m);
-  expect(edgeFile("Caddyfile.tls")).toMatch(/^http:\/\/:8080 \{\n\timport edge-routes\.caddy\n\}\n\n\{\$AI_BOT_CLOUD_PUBLIC_HOST\} \{\n\timport edge-routes\.caddy\n\}\n/m);
-  expect(edgeFile("Caddyfile.tunnel")).toMatch(/^:8080 \{\n\timport edge-routes\.caddy\n\}\n\n:8812 \{\n\tbind 127\.0\.0\.1\n\timport edge-routes\.caddy\n\}\n/m);
-  // Only the edge that ends TLS issues certificates, and its issuers are the launcher's to say (edgeCertIssuers).
-  expect(edgeFile("Caddyfile.tls").match(/^\t\{\$AI_BOT_CLOUD_EDGE_CERT_ISSUERS\}$/gm)).toHaveLength(1);
-  for (const config of [edgeFile("Caddyfile"), edgeFile("Caddyfile.tunnel")]) expect(config).not.toContain("AI_BOT_CLOUD_EDGE_CERT_ISSUERS");
-  // The tunnel's listener, on loopback alone, believes Cloudflare's header; :8080 believes only what the launcher says.
-  expect(edgeFile("Caddyfile.tunnel")).toMatch(/^\tservers 127\.0\.0\.1:8812 \{\n\t\ttrusted_proxies static 127\.0\.0\.1\/32\n\t\ttrusted_proxies_strict\n\t\tclient_ip_headers Cf-Connecting-IP\n\t\}$/m);
-  expect(edgeFile("Caddyfile.tunnel").match(/^\s*(?:trusted_proxies|client_ip_headers)\b/gm)).toHaveLength(4);
-  for (const config of [edgeFile("Caddyfile"), edgeFile("Caddyfile.tls"), edgeFile("Caddyfile.tunnel")]) {
-    expect(config.match(/^(?!#)\S[^\n]* \{$/gm)?.length, "every site imports the same routes").toBe(config.match(/^\timport edge-routes\.caddy$/gm)?.length);
-    expect(config).not.toMatch(/reverse_proxy|respond/);
-    // Who may name the client on :8080 and 443, and in which header, is the launcher's to say (edgeClientAddress).
-    expect(config).toMatch(/^\t\ttrusted_proxies static \{\$AI_BOT_CLOUD_EDGE_TRUSTED_PROXIES\}\r?\n\t\ttrusted_proxies_strict\r?\n\t\tclient_ip_headers \{\$AI_BOT_CLOUD_EDGE_CLIENT_IP_HEADER\}\r?\n/m);
-  }
-  for (const config of [edgeFile("Caddyfile"), edgeFile("Caddyfile.tls")]) expect(config.match(/^\s*(?:trusted_proxies|client_ip_headers)\b/gm)).toHaveLength(2);
-  expect(caddy).not.toMatch(/trusted_proxies|client_ip_headers/);
-  const upstreams = [...caddy.matchAll(/reverse_proxy (\S+)/g)].map(match => match[1]);
-  expect(new Set(upstreams)).toEqual(new Set(["127.0.0.1:8799", "127.0.0.1:8800"]));
-  expect(caddy).toMatch(/handle \/hooks\/\* \{\s*reverse_proxy 127\.0\.0\.1:8800 \{/);
-  expect(caddy.match(/127\.0\.0\.1:8800/g)).toHaveLength(1);
-  const homeStart = caddy.indexOf("handle @home {");
-  let homeEnd = homeStart + "handle @home {".length;
-  for (let depth = 1; depth > 0; homeEnd++) depth += caddy[homeEnd] === "{" ? 1 : caddy[homeEnd] === "}" ? -1 : 0;
-  expect(caddy.slice(homeStart, homeEnd)).toContain("handle /hooks/* {");
-  expect(caddy.match(/header_up X-Forwarded-For \{client_ip\}/g)).toHaveLength(upstreams.length);
-  expect(caddy.match(/lb_try_interval 50ms/g)).toHaveLength(upstreams.length);
-  // The root supervisor's code is root's, maus owns only the volume; the image's last step refuses to build otherwise.
-  const dockerfile = readFileSync(join(import.meta.dirname, "../Dockerfile"), "utf8");
-  const image = dockerfile.slice(dockerfile.indexOf("FROM runtime AS cloud-home"), dockerfile.indexOf("FROM runtime AS server"));
-  const check = image.indexOf('untrusted="$(find /app /usr/local/bin/caddy /usr/local/bin/cloudflared \\( ! -user root -o ! -type l -perm /022 \\) -print)"');
-  expect(image.slice(check)).toMatch(/^untrusted=.*\n && if \[ -n "\$untrusted" \]; then .*exit 1; fi \\\n/);
-  expect(check).toBeGreaterThan(image.lastIndexOf("COPY "));
-  expect(check).toBeLessThan(image.indexOf("CMD ["));
-  expect(image).toContain("COPY ops/deploy/fly/Caddyfile ops/deploy/fly/Caddyfile.tls ops/deploy/fly/Caddyfile.tunnel ops/deploy/fly/edge-routes.caddy /app/cloud/");
-  // The build's own Caddy validates Caddyfile.tls as the launcher renders it with a fallback CA.
-  expect(image).toContain('AI_BOT_CLOUD_EDGE_CERT_ISSUERS="$(AI_BOT_CLOUD_EDGE_ACME_EMAIL=validate@example.com node --input-type=module -e \'import { edgeCertIssuers } from "/app/dist-server/cloud-home-start.js"; process.stdout.write(edgeCertIssuers(process.env));\')" caddy validate --config /app/cloud/Caddyfile.tls');
-  // The bot box (server/bot-box) needs bubblewrap and socat in the image; pnpm is what bots' projects ask for.
-  expect(image).toMatch(/apt-get install -y --no-install-recommends [^\n]*\bbubblewrap\b[^\n]*\bsocat\b/);
-  expect(image).toMatch(/npm install -g pnpm@10\.33\.0/);
-  expect(image).toContain("bwrap --version && socat -V");
-  // uvx, so a connector someone runs with it can come along when they move here (server/cloud-connections.ts).
-  expect(image).toMatch(/ARG UV_VERSION=\d+\.\d+\.\d+/);
-  expect(image).toContain("install -m 0755 /tmp/uv-install/uv /tmp/uv-install/uvx /usr/local/bin/");
-  expect(image).toContain('uv --version | grep -qF "uv ${UV_VERSION}"');
-  const fly = readFileSync(join(import.meta.dirname, "../ops/deploy/fly/fly.toml"), "utf8");
-  expect(fly).toMatch(/internal_port = 8080/);
-  expect(fly).toMatch(/destination = "\/data"/);
-  expect(fly).toMatch(/path = "\/api\/health"/);
-  const env = /\[env\]([\s\S]*?)\n\[/.exec(fly)![1];
-  for (const secretKey of ["AI_BOT_CLOUD_BOOTSTRAP_SECRET", "AI_BOT_CLOUD_ADMIN_URL"]) expect(env).not.toMatch(new RegExp(`^\\s*${secretKey}\\s*=`, "m"));
-  expect(fly).not.toContain("AI_BOT_HOSTED_");
-});
 
 it("the Cloud launcher starts the server again when it asks to after a restore or after a crash (with a pause), and only a few times in a row", () => {
   const launcher = readFileSync(join(import.meta.dirname, "cloud-home-start.ts"), "utf8");

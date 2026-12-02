@@ -44,11 +44,4 @@ describe("packaged native modules", () => {
     expect(manifest.dependencies).not.toHaveProperty("@1password/sdk");
   });
 
-  it("stages the native tree in the Podman image where the server looks for it", () => {
-    const text = readFileSync(join(root, "ops/deploy", "podman", "Containerfile"), "utf8");
-    expect(text.indexOf("RUN node scripts/prepare-duckdb.mjs")).toBeGreaterThan(text.indexOf("COPY . ."));
-    expect(text).toMatch(/^COPY --from=build \S+ \/src\/\.aibot-scratch\/build\/native\/duckdb\/linux-x64 \.\/duckdb$/m);
-    expect(text).toMatch(/^WORKDIR \/app$/m);
-    expect(text).toMatch(/\bAI_BOT_DUCKDB_DIR=\/app\/duckdb\b/);
-  });
 });

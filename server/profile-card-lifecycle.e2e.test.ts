@@ -31,7 +31,7 @@ it("applies the bot's own alert and voice changes at once, refuses a stale Undo,
     await control("send", "--bot", bot.id, "--task", bot.threadId, "--text", "Review my profile preferences.");
     let token = "";
     await expect.poll(() => {
-      try { token = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")).mcpConfig.mcpServers.agents.env.AI_BOT_COMMS_TOKEN; }
+      try { token = JSON.parse(readFileSync(fixture.turnTracePath, "utf8")).integrations.agents.env.AI_BOT_COMMS_TOKEN; }
       catch { return false; }
       return Boolean(token);
     }, { timeout: 15_000 }).toBe(true);
@@ -48,12 +48,12 @@ it("applies the bot's own alert and voice changes at once, refuses a stale Undo,
     const undo = (requestId: string, expected = 200) => api("POST", `/api/threads/${bot.threadId}/undo`, { requestId }, expected);
     expect(await undo(applied.at(-1)!.requestId, 409)).toMatchObject({ code: "changed-since" });
     expect((await control("wait", "--bot", bot.id, "--task", bot.threadId, "--timeout", "20")).status).toBe("settled");
-    const previousPid = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")).pid;
+    const previousPid = JSON.parse(readFileSync(fixture.turnTracePath, "utf8")).pid;
     unlinkSync(gate);
     await control("send", "--bot", bot.id, "--task", bot.threadId, "--text", "Propose fresh preferences after the old cards expired.");
-    await expect.poll(() => JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")).pid,
+    await expect.poll(() => JSON.parse(readFileSync(fixture.turnTracePath, "utf8")).pid,
       { timeout: 15_000 }).not.toBe(previousPid);
-    token = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")).mcpConfig.mcpServers.agents.env.AI_BOT_COMMS_TOKEN;
+    token = JSON.parse(readFileSync(fixture.turnTracePath, "utf8")).integrations.agents.env.AI_BOT_COMMS_TOKEN;
     const toggle = await propose({ notifications: false, speakReplies: true });
     const credential = (reason: string) => api("POST", "/api/internal/request-credential", {
       fromBotId: bot.id, fromThreadId: bot.threadId, credentialId: "openaiImageApiKey", reason,

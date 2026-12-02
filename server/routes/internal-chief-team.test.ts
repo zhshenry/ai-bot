@@ -51,66 +51,46 @@ async function serve(caller: BotRecord, library: () => Promise<LibraryTeamRoles[
   return { state, get };
 }
 
-describe("what a Chief of Staff reads about its team", () => {
-  it("gives an active Chief the library's teams and roles, read only", async () => {
+describe("active bot team library access", () => {
+  it.each([false, true])("gives an active bot read-only library access with chief flag %s", async chiefOfStaff => {
     const library = vi.fn(async () => TEAMS);
-    const { get } = await serve(bot("chief", { chiefOfStaff: true }), library);
+    const { get } = await serve(bot("reader", { chiefOfStaff }), library);
     expect(await get("/api/internal/team-library")).toEqual({ status: 200, body: { teams: TEAMS } });
     expect(library).toHaveBeenCalledOnce();
+    expect(await get("/api/internal/team-setup-catalog")).toEqual({ status: 403,
+      body: { error: "Team setup is managed by the person. Use list_bots for existing groups." } });
   });
 
-  it("refuses any other bot before it reads anything", async () => {
+  it("refuses hidden and missing bots before loading the library", async () => {
     const library = vi.fn(async () => TEAMS);
-    const { get } = await serve(bot("helper"), library);
-    for (const path of ["/api/internal/team-library", "/api/internal/team-setup-catalog"]) {
-      expect(await get(path)).toEqual({ status: 403, body: { error: "Only an active Chief may plan team setup" } });
-    }
+    const { get, state } = await serve(bot("hidden", { hidden: true }), library);
+    expect((await get("/api/internal/team-library")).status).toBe(403);
+    state.caller = null;
+    expect((await get("/api/internal/team-library")).status).toBe(403);
     expect(library).not.toHaveBeenCalled();
-    const hidden = await serve(bot("archived", { chiefOfStaff: true, hidden: true }), library);
-    expect((await hidden.get("/api/internal/team-library")).status).toBe(403);
   });
 
-  it("says plainly when the library can't be reached", async () => {
-    const { get } = await serve(bot("chief", { chiefOfStaff: true }), async () => { throw new Error("GitHub returned HTTP 503"); });
-    expect(await get("/api/internal/team-library")).toEqual({
-      status: 502, body: { error: "The team library can't be reached right now. Build the team from what the person asked." },
-    });
+  it("says plainly when the library cannot be reached", async () => {
+    const { get } = await serve(bot("reader"), async () => { throw new Error("GitHub returned HTTP 503"); });
+    expect(await get("/api/internal/team-library")).toEqual({ status: 502,
+      body: { error: "The team library can't be reached right now. Build the team from what the person asked." } });
   });
 
-  it("answers nothing once the turn's capability expired or the bot stopped being the Chief while the library loaded", async () => {
-    const loading: Array<(teams: LibraryTeamRoles[]) => void> = [];
-    const { state, get } = await serve(bot("chief", { chiefOfStaff: true }), () => new Promise((resolve) => { loading.push(resolve); }));
-    const expired = get("/api/internal/team-library");
-    await vi.waitFor(() => expect(loading).toHaveLength(1));
-    state.active = false;
-    loading[0]!(TEAMS);
-    expect((await expired).status).toBe(401);
-    state.active = true;
-    const demoted = get("/api/internal/team-library");
-    await vi.waitFor(() => expect(loading).toHaveLength(2));
-    state.caller = bot("chief");
-    loading[1]!(TEAMS);
-    expect((await demoted).status).toBe(403);
+  it("rechecks capability expiry and hidden or deleted callers after loading", async () => {
+    for (const changed of ["expired", "hidden", "deleted"] as const) {
+      let loaded: ((teams: LibraryTeamRoles[]) => void) | undefined;
+      const { get, state } = await serve(bot("reader"), () => new Promise(resolve => { loaded = resolve; }));
+      const pending = get("/api/internal/team-library");
+      await vi.waitFor(() => expect(loaded).toBeDefined());
+      if (changed === "expired") state.active = false;
+      else state.caller = changed === "hidden" ? bot("reader", { hidden: true }) : null;
+      loaded!(TEAMS);
+      expect((await pending).status).toBe(changed === "expired" ? 401 : 403);
+    }
   });
 
-  it("lists the teams, reachable teammates and exact model choices a Chief plans team setup with", async () => {
-    const chief = bot("chief", { chiefOfStaff: true, section: "Work" });
-    const { get } = await serve(chief, async () => TEAMS, {
-      teams: ["", "Work", "Private"],
-      bots: [chief, bot("writer", { section: "Work", title: "Writer" }), bot("gone", { section: "Work", hidden: true }), bot("other", { section: "Private" })],
-    });
-    expect((await get("/api/internal/team-setup-catalog")).body).toMatchObject({
-      teams: ["Work"],
-      bots: [
-        { id: "chief", section: "Work", chiefOfStaff: true },
-        { id: "writer", title: "Writer", section: "Work", chiefOfStaff: false, modelSelection: { instanceId: "claude", model: "sonnet" } },
-      ],
-      instances: [{ instanceId: "claude", driverKind: "claudeAgent", displayName: "Claude", state: "available", effortLevels: ["low", "high"] }],
-    });
-  });
-
-  it("leaves every other route to the next handler", async () => {
-    const { get } = await serve(bot("chief", { chiefOfStaff: true }), async () => TEAMS);
+  it("leaves unrelated routes to the next handler", async () => {
+    const { get } = await serve(bot("reader"), async () => TEAMS);
     expect(await get("/api/internal/team-setup-requests")).toEqual({ status: 404, body: { from: "next routes" } });
   });
 });

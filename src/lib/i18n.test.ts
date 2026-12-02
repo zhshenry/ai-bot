@@ -50,10 +50,10 @@ describe("t", () => {
   it("keeps group lifecycle labels available through English fallback, with interpolated names and counts", () => {
     // A saved language whose pack was removed falls back to English.
     setLocale("hi");
-    expect(t("team.create")).toBe("Create group");
+    expect(t("team.create")).toBe("Create team");
     expect(t("team.moveTo", { name: "Research" })).toBe("Move bots to Research");
     expect(t("team.moveMany", { count: 2 })).toBe("Move 2 bots");
-    expect(t("team.deleteTitle", { name: "Research" })).toBe("Delete Research group?");
+    expect(t("team.deleteTitle", { name: "Research" })).toBe("Delete Research team?");
     expect(t("team.instructionsTitle", { name: "Research" })).toBe("Research shared instructions");
   });
 

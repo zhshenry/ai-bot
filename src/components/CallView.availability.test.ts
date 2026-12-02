@@ -49,7 +49,7 @@ describe("call capability guidance", () => {
     }, "other"), false, null);
     expect(help).toEqual({
       label: "Calls where you take turns need the desktop app",
-      reason: "Calls listen from this computer and need AI Bot on Windows or Linux.",
+      reason: "Calls listen from this computer and need AI Bot on Windows.",
     });
   });
 

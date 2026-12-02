@@ -108,10 +108,10 @@ it("keeps the bot's own engine on the cloud computer, and a failed place never b
   const task = async (botId: string, threadId: string) =>
     (await apiOk("GET", "/api/bots")).bots.find((bot: any) => bot.id === botId).tasks.find((entry: any) => entry.threadId === threadId);
   const dump = async () => {
-    await expect.poll(() => existsSync(fixture.fixtureDumpPath), { timeout: 15_000 }).toBe(true);
+    await expect.poll(() => existsSync(fixture.turnTracePath), { timeout: 15_000 }).toBe(true);
     let parsed: any = null;
     await expect.poll(() => {
-      try { parsed = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")); return true; } catch { return false; }
+      try { parsed = JSON.parse(readFileSync(fixture.turnTracePath, "utf8")); return true; } catch { return false; }
     }, { timeout: 5_000 }).toBe(true);
     return parsed;
   };
@@ -121,15 +121,15 @@ it("keeps the bot's own engine on the cloud computer, and a failed place never b
     rmSync(gate, { force: true });
   };
   const hostedTurn = async (botId: string, threadId: string, model: string) => {
-    rmSync(fixture.fixtureDumpPath, { force: true });
+    rmSync(fixture.turnTracePath, { force: true });
     const before = commands.length;
     await control(["send", "--bot", botId, "--task", threadId, "--text", "Take a screenshot of the hosted desktop."]);
-    await expect.poll(() => existsSync(fixture.fixtureDumpPath) || prompts > 0, { timeout: 15_000 }).toBe(true);
+    await expect.poll(() => existsSync(fixture.turnTracePath) || prompts > 0, { timeout: 15_000 }).toBe(true);
     expect(prompts, "the turn was handed to Boat's own runner").toBe(0);
     const sent = await dump();
     expect(sent.argv[sent.argv.indexOf("--model") + 1]).toBe(model);
     expect(sent.systemPrompt).toContain("You control the assigned cloud computer");
-    const computer = sent.mcpConfig.mcpServers.computer;
+    const computer = sent.integrations.localComputer;
     expect(computer.args).toEqual([expect.stringMatching(/harness-mcp-proxy\.(?:ts|js)$/), "computer"]);
     expect(computer.env.AI_BOT_MCP_TOKEN_COMPUTER).toEqual(expect.any(String));
     expect(computer.env.AI_BOT_HARNESS_URL).toBe(fixture.info.url);
@@ -178,9 +178,9 @@ it("keeps the bot's own engine on the cloud computer, and a failed place never b
 
     const autoThread = (await apiOk("POST", `/api/bots/${bot.id}/tasks`, {})).task.threadId as string;
     const callsBeforeAuto = boatCalls;
-    rmSync(fixture.fixtureDumpPath, { force: true });
+    rmSync(fixture.turnTracePath, { force: true });
     await control(["send", "--bot", bot.id, "--task", autoThread, "--text", "what is 2+2?"]);
-    expect((await dump()).mcpConfig?.mcpServers?.computer?.args?.[1]).not.toBe("computer");
+    expect((await dump()).integrations.localComputer?.args?.[1]).not.toBe("computer");
     await finish(bot.id, autoThread);
     expect(boatCalls - callsBeforeAuto, "an Auto turn read the Boat account").toBe(0);
     expect((await task(bot.id, autoThread)).surface).toBeUndefined();

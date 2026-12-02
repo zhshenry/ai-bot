@@ -123,6 +123,7 @@ describe("app_settings show_card", () => {
     expect(Object.keys(SETTINGS_CARDS)).toEqual([...SETTINGS_CARD_IDS]);
     expect(properties.card.description).toBe("show_card: ai-sign-in " + SETTINGS_CARDS["ai-sign-in"].when + ".");
     expect(properties.action.enum).toContain("show_card");
-    expect(APP_SETTINGS_TOOL_DEFINITION.description).toContain("you cannot change it or see what it shows");
+    expect(APP_SETTINGS_TOOL_DEFINITION.description).toContain("Find and inspect settings");
+    expect(properties.action.enum).toContain("set");
   });
 });

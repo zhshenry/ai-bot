@@ -43,7 +43,7 @@ it("shows exact headroom to a solo turn and keeps restricted usage out of a chat
       let active: ReturnType<typeof createHarnessClient> | undefined;
       await expect.poll(async () => {
         let token: string;
-        try { token = JSON.parse(readFileSync(fixtureDumpPath, "utf8")).mcpConfig.mcpServers.agents.env.AI_BOT_COMMS_TOKEN; } catch { return false; }
+        try { token = JSON.parse(readFileSync(fixtureDumpPath, "utf8")).integrations.agents.env.AI_BOT_COMMS_TOKEN; } catch { return false; }
         if (!token) return false;
         active = createHarnessClient(url, token);
         return (await active.apiResponse(botUsagePath)).status === 200;

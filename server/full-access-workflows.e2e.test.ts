@@ -84,7 +84,7 @@ it("applies requested Full Access workflows through MCP without duplicate approv
       XDG_DATA_HOME: join(dataDir, ".local", "share"), HERMES_HOME: join(dataDir, ".hermes"),
       TEMP: join(dataDir, "tmp"), TMP: join(dataDir, "tmp"), TMPDIR: join(dataDir, "tmp"),
       AI_BOT_PORT: new URL(url).port, AI_BOT_WEBHOOK_PORT: String(Number(new URL(url).port) + 1), PATH: dirname(process.execPath),
-      FAKE_CLAUDE_MODE: "happy", FAKE_CLAUDE_DUMP: fixture.fixtureDumpPath,
+      FAKE_CLAUDE_MODE: "happy", FAKE_CLAUDE_DUMP: fixture.turnTracePath,
     });
     const log = openSync(logPath, "a", 0o600);
     restarted = spawn(process.execPath, ["--experimental-strip-types", fileURLToPath(new URL("./index.ts", import.meta.url))], {
@@ -177,8 +177,8 @@ it("applies requested Full Access workflows through MCP without duplicate approv
       .map((row: any) => `${row.tool}:${row.decision}:${row.source}`).sort())
       .toEqual(["schedule_routine:auto-approved:full-access", "stage_skill:auto-approved:full-access", "update_profile:auto-approved:full-access"]);
 
-    const dump = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8"));
-    const lateToken = dump.mcpConfig.mcpServers.agents.env.AI_BOT_COMMS_TOKEN;
+    const dump = JSON.parse(readFileSync(fixture.turnTracePath, "utf8"));
+    const lateToken = dump.integrations.agents.env.AI_BOT_COMMS_TOKEN;
     await api("POST", "/api/internal/team-setup-requests", { plan: { reason: "Late fixture token", operations: [specialist("Must not exist", "Operations")] } }, 401, lateToken);
 
     await run(chief, chief.activeTaskId, "Update the named monthly skill, pause the report, update Mira, then delete Mira as requested.", [

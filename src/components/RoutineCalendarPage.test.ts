@@ -51,7 +51,7 @@ describe("failures on the Automations page", () => {
     schedule: { type: "daily" as const, time: "09:00", weekdays: [1, 2, 3, 4, 5] }, durationMinutes: 30, nextRunAt: Date.now() + 3_600_000, createdAt: 0, updatedAt: 0,
   });
 
-  it("shows a schedule that failed twice running as Needs you, first, with Run now to fix it", () => {
+  it("shows a schedule that failed twice first with Needs you and an edit action", () => {
     fixture.state = { ...initialState, bots: [bot], routines: [routine("fine", "Fine brief"), routine("broken", "Broken report")], routineRuns: [
       { ...failed, id: "f1", scheduledFor: 200, createdAt: 200 }, { ...failed, id: "f2", scheduledFor: 100, createdAt: 100 }, completed,
     ] };
@@ -59,7 +59,7 @@ describe("failures on the Automations page", () => {
     expect(markup.indexOf("writes the broken report")).toBeGreaterThan(-1);
     expect(markup.indexOf("writes the broken report")).toBeLessThan(markup.indexOf("writes the fine brief"));
     expect(markup).toContain("Needs you: It didn&#x27;t finish the last 2 times.");
-    expect(markup).toContain("Run now</button>");
+    expect(markup).toContain("Edit</button>");
   });
 
   it("keeps a schedule Working after one failure it recovered from, with no problem pill or run logs", () => {

@@ -36,7 +36,7 @@ it("lets an admin pause a department, and resume it once paused", async () => {
   const onRead = vi.fn();
   await act(async () => root.render(menu(onRead)));
   const pause = container.querySelector<HTMLButtonElement>('[data-team-pause="pause"]')!;
-  expect(pause.textContent).toBe("Pause group");
+  expect(pause.textContent).toBe("Pause team");
   await act(async () => pause.click());
   expect(fixture.calls).toEqual([{ path: "/api/paused", body: { kind: "department", id: "Sales", paused: true } }]);
   expect(onRead).toHaveBeenCalled();
@@ -45,14 +45,14 @@ it("lets an admin pause a department, and resume it once paused", async () => {
   fixture.config = configStatusFromFrame(pausedFrame);
   await act(async () => root.render(menu()));
   const resume = container.querySelector<HTMLButtonElement>('[data-team-pause="resume"]');
-  expect(resume?.textContent).toBe("Resume group");
+  expect(resume?.textContent).toBe("Resume team");
   await act(async () => resume!.click());
   expect(fixture.calls.at(-1)).toEqual({ path: "/api/paused", body: { kind: "department", id: "Sales", paused: false } });
 
   const resumedFrame = { ...baseFrame, pausedByPerson: { bots: [], departments: [] }, heldBots: [] };
   fixture.config = configStatusFromFrame(resumedFrame);
   await act(async () => root.render(menu()));
-  expect(container.querySelector('[data-team-pause="pause"]')?.textContent).toBe("Pause group");
+  expect(container.querySelector('[data-team-pause="pause"]')?.textContent).toBe("Pause team");
 });
 
 it("offers nothing to someone who is not an owner or admin", async () => {

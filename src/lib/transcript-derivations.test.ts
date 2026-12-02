@@ -85,10 +85,10 @@ describe("transcriptLookups", () => {
 });
 
 describe("formatTime", () => {
-  it("says what toLocaleTimeString said, in the browser's own locale", () => {
+  it("says what toLocaleTimeString said, in the selected English locale", () => {
     const options = { hour: "numeric", minute: "2-digit" } as const;
     for (const at of [0, 1_700_000_000_000, Date.UTC(2026, 2, 8, 6, 59), Date.UTC(2026, 9, 3, 23, 30), Date.now()]) {
-      expect(formatTime(at)).toBe(new Date(at).toLocaleTimeString([], options));
+      expect(formatTime(at)).toBe(new Date(at).toLocaleTimeString("en", options));
     }
   });
 });

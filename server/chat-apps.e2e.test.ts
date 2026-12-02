@@ -24,9 +24,9 @@ it("shows, replaces and serves a bot's page, and carries its context and its mes
     expect(response.status, JSON.stringify(result).slice(0, 400)).toBe(expected);
     return result;
   };
-  const dump = () => JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8"));
+  const dump = () => JSON.parse(readFileSync(fixture.turnTracePath, "utf8"));
   const turnPrompt = (): string => {
-    const content = dump().prompt?.message?.content;
+    const content = dump().prompt?.content;
     return Array.isArray(content) ? content.map((block: { text?: string }) => block.text ?? "").join("\n") : String(content ?? "");
   };
   try {
@@ -39,7 +39,7 @@ it("shows, replaces and serves a bot's page, and carries its context and its mes
     await api("POST", `/api/bots/${bot.id}/messages`, { threadId: bot.threadId, text: "Count my coffees", sendId: "apps-e2e-send-000000001" }, 202);
     let token = "";
     await expect.poll(() => {
-      try { token = dump().mcpConfig.mcpServers.agents.env.AI_BOT_COMMS_TOKEN; } catch { return false; }
+      try { token = dump().integrations.agents.env.AI_BOT_COMMS_TOKEN; } catch { return false; }
       return Boolean(token);
     }, { timeout: 15_000 }).toBe(true);
     expect(await card({ tool: "show_html", html: "", title: "Empty" }, 400, token)).toMatchObject({ error: expect.stringMatching(/^html:/) });

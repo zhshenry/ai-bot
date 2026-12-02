@@ -85,8 +85,8 @@ async function scenario(test: (f: any) => Promise<void>) {
       let found = "";
       await expect.poll(() => {
         try {
-          const dump = JSON.parse(readFileSync(session.fixtureDumpPath, "utf8"));
-          const env = dump.mcpConfig?.mcpServers?.agents?.env;
+          const dump = JSON.parse(readFileSync(session.turnTracePath, "utf8"));
+          const env = dump.integrations.agents?.env;
           if (env?.AI_BOT_THREAD_ID !== threadId) return false;
           found = env.AI_BOT_COMMS_TOKEN;
           return Boolean(found);

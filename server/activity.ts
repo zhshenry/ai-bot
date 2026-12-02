@@ -227,6 +227,7 @@ export function describedTool(name: string, input?: unknown): Described {
         return { ...ownApp(call.label === "Searched X" ? "X" : "Research"), ...call };
       }
       const member = (AGENTS_ACTION_TOOLS[action]?.members.length ?? 0) > 1 ? agentsCallMember(action, callArguments(input)) : action;
+      if (member === "propose_team_memory") return { ...ownAction("Team", member, TEAM_ACTION_KEYS), label: "Save account shared memory" };
       return Object.hasOwn(RESEARCH_TOOL_LABELS, member) ? RESEARCH_TOOL_LABELS[member]! : ownAction("Team", member, TEAM_ACTION_KEYS);
     }
     if (server === "email") return { app: "Email", appKey: "activity.app.email", label: humanize(action.replace(/^EMAIL_/, "")) };

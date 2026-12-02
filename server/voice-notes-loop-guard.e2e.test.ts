@@ -97,9 +97,9 @@ it("keeps a recorded note when the loop guard stops the turn, and with every rep
 
     const { bot } = await control(["new-bot", "--name", "Looping voice bot"]);
     await control(["send", "--bot", bot.id, "--task", bot.activeTaskId, "--text", "go"]);
-    await expect.poll(() => existsSync(fixture.fixtureDumpPath), { timeout: 30_000 }).toBe(true);
-    const launched = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")) as { mcpConfig: { mcpServers: Record<string, McpServer> } };
-    const recorded = await callAgentsTool(launched.mcpConfig.mcpServers.agents!, "send_voice_note", { text: "Checking the repository now." });
+    await expect.poll(() => existsSync(fixture.turnTracePath), { timeout: 30_000 }).toBe(true);
+    const launched = JSON.parse(readFileSync(fixture.turnTracePath, "utf8")) as { integrations: Record<string, McpServer>; };
+    const recorded = await callAgentsTool(launched.integrations.agents!, "send_voice_note", { text: "Checking the repository now." });
     expect(recorded.isError).toBeFalsy();
     expect(recorded.text).toContain("Voice note recorded");
     writeFileSync(release, "go");

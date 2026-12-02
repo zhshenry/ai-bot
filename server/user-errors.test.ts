@@ -22,10 +22,10 @@ describe("user errors", () => {
     });
   });
 
-  it("keeps the English the group and page refusals had", () => {
-    expect(userError("serverError.department.shareSkillLimit", { count: 64 }).error).toBe("A group can share at most 64 skills. Choose fewer skills and try again.");
+  it("uses consistent team names in English and keeps page refusal codes", () => {
+    expect(userError("serverError.department.shareSkillLimit", { count: 64 }).error).toBe("A team can share at most 64 skills. Choose fewer skills and try again.");
     expect(userError("serverError.department.shareSkillClash", { skill: "pricing" }).error)
-      .toBe('Two bots in this group have different skills named "pricing". Leave that skill out and try again.');
+      .toBe('Two bots in this team have different skills named "pricing". Leave that skill out and try again.');
     expect(userError("serverError.page.versionGone")).toEqual({ error: "That version of the page is no longer kept.", errorKey: "serverError.page.versionGone" });
     expect(refusalBody(userError("serverError.team.noSuchPhone"))).toEqual({ error: "no such phone", errorKey: "serverError.team.noSuchPhone" });
   });

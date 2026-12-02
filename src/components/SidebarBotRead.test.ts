@@ -161,10 +161,10 @@ describe("Simple mode's bot menu", () => {
   it("keeps Pin, Move, Mark as read, More, Archive and Delete without the removed actions", () => {
     draw();
     expect([...sheet().querySelectorAll("button")].map((node) => node.textContent)).toEqual([
-      "Pin", "Move to group", "Mark as read", "More", "Archive", "Delete",
+      "Pin", "Move to team", "Mark as read", "More", "Archive", "Delete",
     ]);
     expect([...sheet().children].map((node) => node.getAttribute("role") === "separator" ? "|" : node.textContent)).toEqual([
-      "Pin", "Move to group", "Mark as read", "More", "|", "Archive", "Delete",
+      "Pin", "Move to team", "Mark as read", "More", "|", "Archive", "Delete",
     ]);
     expect(button("Rename")).toBeUndefined();
     expect(button("Copy conversation ID")).toBeUndefined();

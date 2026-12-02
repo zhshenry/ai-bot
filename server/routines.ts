@@ -1023,7 +1023,7 @@ export class RoutineManager {
         if (over) await this.stopRun(Object.assign(run, over.codes), over.text, "limit-reached");
       }
       const isDue = (routine: Routine) => !this.closing && routine.enabled && this.targetState(routine) !== "missing" && (!routine.checks
-        ? (routineDispatchAt(routine, this.runs) ?? Infinity) <= now
+        ? ((routine.nextRunAt ?? Infinity) <= now && this.ledger.decided(routine.id, routine.nextRunAt!)) || (routineDispatchAt(routine, this.runs, now) ?? Infinity) <= now
         : now >= this.bootedAt + CHECK_BOOT_HOLD_MS && [routine.nextRunAt, routine.wakeAt].some((at) => at != null && at <= now));
       // An unanswered wait gives way to its routine's next occurrence, which would otherwise be skipped behind it.
       for (const routine of this.routines.filter(isDue)) {

@@ -25,7 +25,7 @@ import { hostTimeout } from "./testing/host-timeout.ts";
 import { childEnv } from "./testing/aibot-env.ts";
 
 type McpServer = { command: string; args: string[]; env: Record<string, string> };
-type Launched = { pid: number; systemPrompt: string; systemPromptFile: string; mcpConfig: { mcpServers: Record<string, McpServer> } };
+type Launched = { pid: number; systemPrompt: string; systemPromptFile: string; integrations: Record<string, McpServer>; };
 type Answer = {
   id: number;
   result?: { tools?: BridgeTool[]; content?: Array<{ text: string }>; isError?: boolean };
@@ -50,9 +50,9 @@ async function withFixture(run: (helpers: {
       },
       control: (args) => runControlAiBot([...args, "--url", fixture.info.url]),
       launched: async () => {
-        await expect.poll(() => existsSync(fixture.fixtureDumpPath), { timeout: 30_000 }).toBe(true);
-        const value = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")) as Launched;
-        rmSync(fixture.fixtureDumpPath, { force: true });
+        await expect.poll(() => existsSync(fixture.turnTracePath), { timeout: 30_000 }).toBe(true);
+        const value = JSON.parse(readFileSync(fixture.turnTracePath, "utf8")) as Launched;
+        rmSync(fixture.turnTracePath, { force: true });
         return value;
       },
     });
@@ -112,7 +112,7 @@ it("defers the agents tools instead of bridging them while Claude Code's tool se
       if (switched) expect((await api("PATCH", "/api/config", { features: { agentsToolBridge: true } })).status).toBe(200);
       await control(["send", "--bot", bot.id, "--text", text]);
       const turn = await launched();
-      const agents = turn.mcpConfig.mcpServers.agents!;
+      const agents = turn.integrations.agents!;
       expect(agents.env.AI_BOT_AGENTS_TOOL_BRIDGE, `switch ${switched}`).toBe("0");
       expect(agents.env[DEFER_TOOLS_ENV], `switch ${switched}`).toBe("1");
       expect(turn.systemPrompt).not.toContain(AGENTS_TOOL_BRIDGE_PROMPT.trim());
@@ -135,7 +135,7 @@ it("keeps a turn on the whole catalog until the switch is on, then mounts the br
     // Off by default: the whole catalog, no bridge tools, nothing in the prompt.
     await control(["send", "--bot", bot.id, "--text", "Stay active."]);
     const before = await launched();
-    const unbridged = before.mcpConfig.mcpServers.agents!;
+    const unbridged = before.integrations.agents!;
     expect(unbridged.env.AI_BOT_AGENTS_TOOL_BRIDGE).toBe("0");
     // With tool search off nothing is marked deferred (agents-claude-defer.ts).
     expect(unbridged.env[DEFER_TOOLS_ENV]).toBeUndefined();
@@ -159,7 +159,7 @@ it("keeps a turn on the whole catalog until the switch is on, then mounts the br
     await control(["send", "--bot", bot.id, "--text", "Stay active again."]);
     const after = await launched();
     expect(after.pid).not.toBe(before.pid);
-    const bridged = after.mcpConfig.mcpServers.agents!;
+    const bridged = after.integrations.agents!;
     expect(bridged.env.AI_BOT_AGENTS_TOOL_BRIDGE).toBe("1");
     // it rides the first message's note, which is trimmed: the rule's leading space goes
     const rule = AGENTS_TOOL_BRIDGE_PROMPT.trim();
@@ -234,10 +234,10 @@ it("keeps a turn on the whole catalog until the switch is on, then mounts the br
     const { channel } = await control(["new-channel", "--name", "Bridge room", "--members", bot.id]);
     await control(["send-channel", "--channel", channel.id, "--text", "Stay active in this room."]);
     const room = await launched();
-    expect(room.mcpConfig.mcpServers.agents!.env.AI_BOT_AGENTS_TOOL_BRIDGE).toBe("1");
+    expect(room.integrations.agents!.env.AI_BOT_AGENTS_TOOL_BRIDGE).toBe("1");
     // A room refuses widgets, pages and a computer pick, so its turn is not listed them.
-    expect(room.mcpConfig.mcpServers.agents!.env).toMatchObject({ AI_BOT_ROOM: "1", AI_BOT_COMPUTER_SELECTION: "0" });
-    expect(after.mcpConfig.mcpServers.agents!.env.AI_BOT_ROOM).toBe("0");
+    expect(room.integrations.agents!.env).toMatchObject({ AI_BOT_ROOM: "1", AI_BOT_COMPUTER_SELECTION: "0" });
+    expect(after.integrations.agents!.env.AI_BOT_ROOM).toBe("0");
     expect(room.systemPrompt).toContain(rule);
     await control(["interrupt", "--channel", channel.id]);
     await control(["wait", "--channel", channel.id, "--timeout", "30"]);
@@ -257,7 +257,7 @@ it("leaves every gate and limit where it was: a tool selection, a Chief-only too
     await control(["send", "--bot", selected.id, "--text", "Stay active."]);
     const gatedTurn = await launched();
     // With a selection the engine is handed the gate, which starts the proxy.
-    const gate = gatedTurn.mcpConfig.mcpServers.agents!;
+    const gate = gatedTurn.integrations.agents!;
     expect(JSON.parse(gate.env.AI_BOT_GATE_TOOL_SCOPE!)).toEqual(toolScope);
     expect((JSON.parse(gate.env.AI_BOT_GATE_UPSTREAM!) as McpServer).env.AI_BOT_AGENTS_TOOL_BRIDGE).toBe("0");
     expect(gatedTurn.systemPrompt).not.toContain("find_tool");
@@ -277,7 +277,7 @@ it("leaves every gate and limit where it was: a tool selection, a Chief-only too
     const { bot } = await control(["new-bot", "--name", "Limits bridge fixture"]);
     await control(["send", "--bot", bot.id, "--text", "Stay active."]);
     const turn = await launched();
-    const bridged = turn.mcpConfig.mcpServers.agents!;
+    const bridged = turn.integrations.agents!;
     expect(bridged.env.AI_BOT_AGENTS_TOOL_BRIDGE).toBe("1");
     expect(bridged.env.AI_BOT_BOT_ID).toBe(bot.id);
 

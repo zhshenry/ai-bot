@@ -101,3 +101,5 @@ REL005 [当前统一界面契约](shared/rel005-upstream-retirement-and-identity
 REL005 [分片启动与本地化复查](shared/rel005-upstream-retirement-and-identity/windows-regression-20261130.md#分片启动异常与定向复查) 已通过 653 项定向检查，待完整 Windows 回归及安装确认。
 
 REL005 [Pi 电脑、云端与权限复查](shared/rel005-upstream-retirement-and-identity/windows-regression-20261130.md#pi-电脑云端与权限复查) 的 390 项定向检查通过，待完整 Windows 回归及安装确认。
+
+2026-12-02：REL005 已获授权退役多人云端团队与访客借用，保留历史读取、导出及权限隔离；实施与验证任务见 [REL005 方案](shared/rel005-upstream-retirement-and-identity/proposal.md#多人云端团队与访客借用退役)。REL002 v0.2.1 仍处于候选整合和回归阶段，[完整回归未通过](shared/rel002-release-and-issue-workflow/release-v0.2.1-20261202.md#完整回归与后续修复)，尚未合入 main 或发布。

@@ -641,6 +641,8 @@ describe("the files", () => {
     expect(h.report().due.boot).toEqual(NONE);
 
     await h.tickAt(START);
+    expect(h.started).toEqual([]);
+    await h.tickAt(START + 1_000);
     expect(h.started).toEqual(["thread-1"]);
     expect(h.runs()).toHaveLength(2_000);
     const seq = h.report().seq;

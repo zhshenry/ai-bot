@@ -25,8 +25,7 @@ const shards = (os: string): Job[] =>
 const gate = (conclusion: string | null): Job => ({ name: "CI", conclusion, steps: started });
 /** Every platform's every vitest shard ran and passed, and so did the gate: the full lane. */
 const green = (): Job[] => [gate("success"), ...Object.keys(VITEST_SHARDS).flatMap(shards)];
-/** A push to main or a merge group: the gate and every Linux shard passed, nothing else ran. */
-const mainLane = (): Job[] => [gate("success"), ...shards("ubuntu-latest")];
+const mainLane = (): Job[] => [gate("success"), ...shards("windows-latest").slice(0, -1)];
 /** A docs- or version-only run: the gate passes with vitest skipped. */
 const scoped = (): Job[] => [gate("success"), { name: "vitest (${{ matrix.os }}, shard ${{ matrix.shard }}/4)", conclusion: "skipped", steps: [] }];
 /** A real test failure: the shard started and failed. */
@@ -93,12 +92,12 @@ describe("what a CI run proves", () => {
     expect(judgeRun([gate("success"), vitest("ubuntu-latest", "success"), vitest("windows-latest", "skipped")])).toBe("scoped");
   });
 
-  it("is partial when only some platforms' shards ran, as on a push to main or in a merge group", () => {
+  it("is partial when a required Windows shard did not run", () => {
     expect(judgeRun(mainLane())).toBe("partial");
     for (const [os, count] of Object.entries(VITEST_SHARDS)) {
       expect(judgeRun(green().filter(job => job.name !== `vitest (${os}, shard ${count}/${count})`)), os).toBe("partial");
     }
-    expect(judgeRun([...mainLane(), ...shards("windows-latest")])).toBe("green");
+    expect(judgeRun([...mainLane(), ...shards("windows-latest").slice(-1)])).toBe("green");
   });
 
   it("tells a runner that never came from a test that failed", () => {
@@ -189,7 +188,7 @@ describe("release CI gate", () => {
   });
 });
 
-describe("a run of Linux's shards alone is no proof", () => {
+describe("a partial Windows matrix is no proof", () => {
   it.each(["push", "merge_group"])("starts CI in the lane after the commit's green %s run", async (event) => {
     const { calls, options } = fakeGitHub([
       { runs: [run(1, event, "completed")], jobs: { 1: mainLane() } },
@@ -215,7 +214,7 @@ describe("a run of Linux's shards alone is no proof", () => {
     expect(calls).toEqual([]);
   });
 
-  it("fails the release when its own lane ran only some platforms", async () => {
+  it("fails the release when its own lane missed a required Windows shard", async () => {
     const { calls, options } = fakeGitHub([
       { runs: [] },
       { runs: [run(2, "workflow_dispatch", "completed", "release-ci/v0.1.94")], jobs: { 2: mainLane() } },

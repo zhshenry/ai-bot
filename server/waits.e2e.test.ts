@@ -22,17 +22,17 @@ async function scout(name: string) {
     expect(response.status, JSON.stringify(result)).toBe(expected);
     return result;
   };
-  const dump = () => JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8"));
+  const dump = () => JSON.parse(readFileSync(fixture.turnTracePath, "utf8"));
   const turnPrompt = (): string => {
     try {
-      const content = dump().prompt?.message?.content;
+      const content = dump().prompt?.content;
       return Array.isArray(content) ? content.map((block: { text?: string }) => block.text ?? "").join("\n") : String(content ?? "");
     } catch { return ""; }
   };
   const turnToken = async () => {
     let token = "";
     await expect.poll(() => {
-      try { token = dump().mcpConfig.mcpServers.agents.env.AI_BOT_COMMS_TOKEN; } catch { return false; }
+      try { token = dump().integrations.agents.env.AI_BOT_COMMS_TOKEN; } catch { return false; }
       return Boolean(token);
     }, { timeout: 15_000 }).toBe(true);
     return token;

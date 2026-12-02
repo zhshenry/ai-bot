@@ -138,11 +138,11 @@ describe("connecting an AI in the welcome", () => {
     expect(aiChoices([])).toEqual({ recommended: undefined, others: [] });
   });
 
-  it("recommends in the same order the new-bot default uses: then Gemini, then Grok, then the rest as listed", () => {
+  it("recommends in the same order the new-bot default uses: then Grok and the rest, without recommending the retired Gemini connection", () => {
     const kimi = row("kimi", "kimiAgent");
     const grok = row("grok", "grokAgent");
     const antigravity = row("antigravity", "antigravityAgent");
-    expect(aiChoices([kimi, grok, antigravity]).recommended).toBe(antigravity);
+    expect(aiChoices([kimi, grok, antigravity]).recommended).toBe(grok);
     expect(aiChoices([kimi, grok])).toEqual({ recommended: grok, others: [kimi] });
     expect(aiChoices([kimi, row("droid", "droidAgent")]).recommended).toBe(kimi);
   });

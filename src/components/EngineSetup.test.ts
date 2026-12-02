@@ -48,10 +48,10 @@ describe("managed engine setup errors", () => {
   function managed(snapshot: InstanceInfo["snapshot"]): InstanceInfo {
     return {
       ...instance(snapshot),
-      instanceId: "antigravity",
-      driverKind: "antigravityAgent",
-      displayName: "Antigravity",
-      install: { managed: { label: "Install official Antigravity", downloadBytes: 1024 } },
+      instanceId: "claude",
+      driverKind: "claudeAgent",
+      displayName: "Claude Code",
+      install: { managed: { label: "Install official Claude Code", downloadBytes: 1024 } },
     };
   }
 
@@ -61,12 +61,12 @@ describe("managed engine setup errors", () => {
   }
 
   it("shows profile failures without claiming the runtime is missing", () => {
-    const reason = "Cannot write Antigravity profile settings (EACCES).";
+    const reason = "Cannot write Claude Code profile settings (EACCES).";
     const engine = managed({ state: "unavailable", reason });
     const markup = render(engine);
     expect(markup).toContain(reason);
     expect(markup).toContain('role="alert"');
-    expect(markup).toContain("Install Google Antigravity CLI");
+    expect(markup).toContain("There isn’t a one-line installer for this platform.");
     expect(engineStatus(engine)).toBe("Setup required");
     expect(markup).not.toMatch(/CLI not found|Not installed/);
   });
@@ -81,8 +81,8 @@ describe("managed engine setup errors", () => {
     const engine = managed({ state: "available", authenticated: false, version: "1.1.1" });
     const markup = render(engine);
     expect(engineStatus(engine)).toBe("Sign-in required");
-    expect(markup).toContain("Sign in with Google");
-    expect(markup).not.toContain("Install Google Antigravity CLI");
+    expect(markup).toContain("Sign in");
+    expect(markup).not.toContain("Install Google Claude Code CLI");
   });
 });
 

@@ -74,12 +74,12 @@ function plusMenu(admin: boolean | null, team = false) {
 
 describe("the sidebar's + menu", () => {
   it("offers a new bot, a department and templates to someone who can make one, and while that isn't known yet", () => {
-    for (const admin of [true, null]) expect(plusMenu(admin)).toEqual(["New bot", "New group chat", "Add group", "Bot templates"]);
+    for (const admin of [true, null]) expect(plusMenu(admin)).toEqual(["New bot", "New group chat", "Add team", "Bot templates"]);
   });
 
   it("offers a team's User a new bot of their own, and departments and templates only to its admins", () => {
     expect(plusMenu(false, true)).toEqual(["New bot", "New group chat"]);
-    expect(plusMenu(true, true)).toEqual(["New bot", "New group chat", "Add group", "Bot templates"]);
+    expect(plusMenu(true, true)).toEqual(["New bot", "New group chat", "Add team", "Bot templates"]);
   });
 
   it("offers neither to someone without the admin scope anywhere else, who keeps New group chat", () => {
@@ -110,7 +110,7 @@ describe("the sidebar's + menu with a long bot name (simple mode)", () => {
 
   it("has no new-conversation action or bot-name row", () => {
     const labels = withLongBot().filter((node) => node.props.role === "menuitem").map((node) => words(node.props.children));
-    expect(labels).toEqual(["New bot", "New group chat", "Add group", "Bot templates"]);
+    expect(labels).toEqual(["New bot", "New group chat", "Add team", "Bot templates"]);
     expect(labels.join(" ")).not.toContain(longName);
   });
 });

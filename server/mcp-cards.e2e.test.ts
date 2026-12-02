@@ -24,7 +24,7 @@ async function onAsk(run: (f: {
     expect(response.status, `${method} ${path}: ${JSON.stringify(result).slice(0, 400)}`).toBe(expected);
     return result;
   };
-  const dump = () => { try { return JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")); } catch { return null; } };
+  const dump = () => { try { return JSON.parse(readFileSync(fixture.turnTracePath, "utf8")); } catch { return null; } };
   const config = () => JSON.parse(readFileSync(join(fixture.info.dataDir, "config.json"), "utf8"));
   try {
     const iris = (await api("POST", "/api/bots", { name: "Iris" }, 201)).bot;
@@ -35,7 +35,7 @@ async function onAsk(run: (f: {
       await api("POST", `/api/bots/${iris.id}/messages`, { threadId: iris.threadId, text: "Add the notes server", sendId: "mcp-card-e2e-send-0001" }, 202);
       let first: any;
       await expect.poll(() => { first = dump(); return JSON.stringify(first?.prompt ?? "").includes("Add the notes server"); }, { timeout: 20_000 }).toBe(true);
-      const token: string = first.mcpConfig.mcpServers.agents.env.AI_BOT_COMMS_TOKEN;
+      const token: string = first.integrations.agents.env.AI_BOT_COMMS_TOKEN;
       const added = await api("POST", "/api/internal/mcp-servers", { action: "add", name: "notes", command: process.execPath, args: ["--experimental-strip-types", "--no-warnings", FAKE_MCP] }, 201, token);
       expect(added.text).toContain("A card is now visible to the person. End this turn and wait for the decision.");
       expect(config().mcpServers.notes.enabled).toBe(false);

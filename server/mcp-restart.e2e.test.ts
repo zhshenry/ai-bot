@@ -22,7 +22,7 @@ it("restart keeps the key and replaces the warm process, and so does turning the
     });
     return { status: response.status, body: await response.json() as any };
   };
-  const dump = () => JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8"));
+  const dump = () => JSON.parse(readFileSync(fixture.turnTracePath, "utf8"));
   /** The key the server itself starts with, behind the tool gate the turn mounts it through. */
   const mailKey = (started: any): string | undefined => {
     const mounted = started.mcpConfig.mcpServers.mail;
@@ -38,7 +38,7 @@ it("restart keeps the key and replaces the warm process, and so does turning the
     expect((await api("POST", `/api/bots/${bot.id}/messages`, { threadId: bot.threadId, text, sendId: `restart-e2e-send-${String(sends).padStart(4, "0")}` })).status).toBe(202);
     await expect.poll(() => { try { return JSON.stringify(dump().prompt).includes(text); } catch { return false; } }, { timeout: 30_000 }).toBe(true);
     const started = dump();
-    const internal = (path: string, body: unknown) => api("POST", path, body, started.mcpConfig.mcpServers.agents.env.AI_BOT_COMMS_TOKEN);
+    const internal = (path: string, body: unknown) => api("POST", path, body, started.integrations.agents.env.AI_BOT_COMMS_TOKEN);
     const done = async () => {
       writeFileSync(gate, "");
       await expect.poll(async () => (await api("GET", "/api/bots?messages=0")).body.bots.find((one: any) => one.id === bot.id).busy, { timeout: 20_000 }).toBe(false);

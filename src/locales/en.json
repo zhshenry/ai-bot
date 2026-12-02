@@ -11035,7 +11035,7 @@
   "sidebar.menu.phoneDevices.portal": "Signed in through your organization",
   "sidebar.menu.plan.used": "{plan} · {percent}% used this week",
   "sidebar.menu.plan.free": "Free · Add a Cloud",
-  "sidebar.menu.switchPlace": "Switch workspace",
+  "sidebar.menu.switchPlace": "Switch installation",
   "sidebar.menu.signedInTo": "Signed in to {place}",
   "settings.plan.openCloud": "Open {place}",
   "settings.search.advancedNote": "Shown from search. This is an Advanced setting.",

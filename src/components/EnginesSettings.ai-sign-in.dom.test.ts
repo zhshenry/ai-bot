@@ -51,10 +51,11 @@ const show = async () => {
 const rows = () => [...container.querySelectorAll("[data-simple-engine]")].map((row) => row.getAttribute("data-simple-engine"));
 
 describe("the AI sign-in card in chat", () => {
-  it("lists only the accounts a person signs in to: Claude, ChatGPT or Codex, Antigravity", async () => {
+  it("lists only the accounts a person signs in to: Claude and ChatGPT or Codex", async () => {
     await show();
     expect(container.querySelector('[data-settings-card="ai-sign-in"] [data-ai-sign-in]')).not.toBeNull();
-    expect(rows()).toEqual(["claude", "codex", "antigravity"]);
+    expect(rows()).toEqual(["claude", "codex"]);
+    expect(container.textContent).not.toContain("Google Gemini");
     const text = container.textContent ?? "";
     for (const absent of ["Groq", "Gateway", "Bedrock", "Custom endpoint", "Keep caches warm"]) expect(text, absent).not.toContain(absent);
     expect(container.querySelector("[data-hidden-engine]")).toBeNull();

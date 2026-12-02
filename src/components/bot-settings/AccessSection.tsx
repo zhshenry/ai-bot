@@ -104,7 +104,7 @@ export function WorkingFolder({ bot }: { bot: Bot }) {
     <div className="rounded-xl bg-card p-4">
       <div className="text-[15px] font-medium text-ink">{t("botAccess.folder.title")}</div>
       <div className="mt-0.5 text-[13px] text-ink-secondary">{t("botAccess.folder.description")}</div>
-      <ProposalStatus bot={bot} kind="chief" />
+      <ProposalStatus bot={bot} kind="owner" />
       {canPick ? (
         <div className="mt-3 flex items-center gap-2">
           <div className="min-w-0 flex-1 truncate rounded-lg border border-hairline/40 bg-inset px-3 py-2 font-mono text-[13px] text-ink" title={bot.cwd}>

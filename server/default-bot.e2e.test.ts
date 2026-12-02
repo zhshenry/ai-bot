@@ -63,10 +63,10 @@ it("makes MausBot a new install's first bot, never deleted, hidden by its switch
     expect((await bots()).find((bot) => bot.id === maus.id)?.chiefOfStaff).toBeFalsy();
 
     await control(["send", "--bot", maus.id, "--text", "Stay active."]);
-    await expect.poll(() => existsSync(fixture.fixtureDumpPath), { timeout: 30_000 }).toBe(true);
-    const launched = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")) as { systemPrompt: string; mcpConfig: { mcpServers: Record<string, McpServer> } };
-    rmSync(fixture.fixtureDumpPath, { force: true });
-    const agents = launched.mcpConfig.mcpServers.agents!;
+    await expect.poll(() => existsSync(fixture.turnTracePath), { timeout: 30_000 }).toBe(true);
+    const launched = JSON.parse(readFileSync(fixture.turnTracePath, "utf8")) as { systemPrompt: string; integrations: Record<string, McpServer>; };
+    rmSync(fixture.turnTracePath, { force: true });
+    const agents = launched.integrations.agents!;
     expect(agents.env.AI_BOT_CHIEF_OF_STAFF).toBe("1");
     expect(launched.systemPrompt).toContain("You are also this person's MausBot");
     expect(launched.systemPrompt).toContain("but you are not the Chief");
@@ -89,10 +89,10 @@ it("lets MausBot read the unread notifications and mark finished work read, not 
   const control = (args: string[]) => runControlAiBot([...args, "--url", fixture.info.url]) as Promise<any>;
   const launch = async (botId: string) => {
     await control(["send", "--bot", botId, "--text", "Stay active."]);
-    await expect.poll(() => existsSync(fixture.fixtureDumpPath), { timeout: 30_000 }).toBe(true);
-    const dump = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")) as { mcpConfig: { mcpServers: Record<string, McpServer> } };
-    rmSync(fixture.fixtureDumpPath, { force: true });
-    return dump.mcpConfig.mcpServers.agents!;
+    await expect.poll(() => existsSync(fixture.turnTracePath), { timeout: 30_000 }).toBe(true);
+    const dump = JSON.parse(readFileSync(fixture.turnTracePath, "utf8")) as { integrations: Record<string, McpServer>; };
+    rmSync(fixture.turnTracePath, { force: true });
+    return dump.integrations.agents!;
   };
   const text = (answer: Answer) => answer.result?.content?.[0]?.text ?? "";
   try {
