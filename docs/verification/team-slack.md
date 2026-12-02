@@ -1,5 +1,7 @@
 # Verifying Slack for Team Clouds
 
+相关旧云端团队、迁移和借用入口已退役。本文保留历史行为说明，失效源码引用使用删除线；验证命令已指向当前退役边界。当前范围见 [退役验收](../requirements/shared/rel005-upstream-retirement-and-identity/workspace-retirement-20261202.md)。
+
 Read [the verification entry point](README.md) first. What this is and what each route answers is in
 [Slack for Team Clouds: the Team Cloud's side](../team-slack.md).
 
@@ -10,8 +12,8 @@ Slack's own context with the bootstrap secret, and whether the message is this t
 
 ```sh
 pnpm exec vitest run server/team-slack.test.ts
-pnpm exec vitest run server/cloud-team-slack.e2e.test.ts
-pnpm exec vitest run server/cloud-personal-slack.e2e.test.ts
+pnpm exec vitest run server/retired-workspaces.e2e.test.ts
+pnpm exec vitest run server/retired-workspaces.e2e.test.ts
 ```
 
 `server/team-slack.test.ts` holds the parts with no server: the signature against the value the Admin's own function
@@ -21,7 +23,7 @@ reply, stopped, failed when the next request began first, a line answered togeth
 messages across a restart and when someone leaves, which conversations a channel opened on a My Cloud (kept after
 their messages are dropped, and never written by a Team Cloud), and how each answer of the Admin's is read.
 
-`server/cloud-team-slack.e2e.test.ts` launches a Team Cloud (`scripts/testing/cloud-send-fixture.ts`) with an Owner, an
+~~`server/cloud-team-slack.e2e.test.ts`~~ launches a Team Cloud (`scripts/testing/cloud-send-fixture.ts`) with an Owner, an
 Admin and two Users, the synthetic Claude CLI, and five bots: one everyone can chat with, one a User owns that asks
 before it acts, one only its owner uses, one everyone can only view, and one a User made for themselves. It proves:
 
@@ -62,12 +64,12 @@ before it acts, one only its owner uses, one everyone can only view, and one a U
 - **Off a Cloud**, on a desktop's own server, all three routes answer 404 with no code.
 
 Their own connections and saved secrets are not driven here: a channel's conversation has the `team` audience, and
-`server/cloud-team-per-person.e2e.test.ts` and `server/cloud-team-member-secrets.e2e.test.ts` prove what a conversation
+~~`server/cloud-team-per-person.e2e.test.ts`~~ and ~~`server/cloud-team-member-secrets.e2e.test.ts`~~ prove what a conversation
 of that audience is given.
 
 ## On a My Cloud
 
-`server/cloud-personal-slack.e2e.test.ts` launches a My Cloud (`scripts/testing/cloud-send-fixture.ts`, no team) with
+~~`server/cloud-personal-slack.e2e.test.ts`~~ launches a My Cloud (`scripts/testing/cloud-send-fixture.ts`, no team) with
 its MausBot and one more bot, the synthetic Claude CLI, and the same stand-in Admin. The Admin's session is the owner's:
 the signed pairing with the label "Slack (MausBot Cloud)" and no member's claim. It proves:
 

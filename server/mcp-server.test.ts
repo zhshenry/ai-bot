@@ -626,6 +626,21 @@ describe("waiting on a conversation's job", () => {
     }
   });
 
+  it.each([
+    [{ turnTerminal: true, turnSucceeded: true }, "settled"],
+    [{ turnTerminal: true, turnSucceeded: false }, "failed"],
+    [{ turnSucceeded: true }, "failed"],
+    [{}, "failed"],
+  ])("keeps terminal errors until a later host turn completes: %j", async (completion, status) => {
+    const tail = [
+      { id: "u1", at: 1, role: "user", kind: "text", text: "Delegate and review" },
+      { id: "e1", at: 2, role: "bot", kind: "activity", tool: { name: "error: source turn failed", ok: false, terminal: true } },
+      { id: "m1", at: 3, role: "bot", kind: "text", text: "The teammate returned and the review finished", ...completion },
+    ];
+    const fixture = server({ fleet: bot(), tail, jobs: [{ state: "completed", version: "v1" }] });
+    expect(await handleToolCall("wait_for_conversation", { target_type: "bot", target_id: "bot-1", timeout_seconds: 1 }, fixture.fetcher)).toMatchObject({ status });
+  });
+
   it("reads a failed turn that left a quota-switch offer as failed: nothing waits on the offer", async () => {
     const failure = [
       { id: "u1", at: 1, role: "user", kind: "text", text: "Summarise the quarter" },

@@ -215,7 +215,7 @@ describe("who may read it", () => {
     expect(sessions.hasChatOnlyAccess()).toBe(true);
     expect(ask(teamSession("member"))).toMatchObject({ auth: null, status: 403 });
     expect(ask(chatOnly)).toMatchObject({ auth: null, status: 403 });
-    expect(ask(teamSession("admin")).auth).toMatchObject({ kind: "session" });
+    expect(ask(teamSession("admin"))).toMatchObject({ auth: null, status: 403 });
     expect(ask(sessions.issue({ label: "PC", scopes: ["admin", "client"] }).token).auth).toMatchObject({ kind: "session" });
   });
 });

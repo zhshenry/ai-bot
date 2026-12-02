@@ -1,5 +1,7 @@
 # Automations report into the bot's chat
 
+相关旧云端团队、迁移和借用入口已退役。本文保留历史行为说明，失效源码引用使用删除线；验证命令已指向当前退役边界。当前范围见 [退役验收](../requirements/shared/rel005-upstream-retirement-and-identity/workspace-retirement-20261202.md)。
+
 A run of a schedule, a Run now, a startup run, a webhook or an app event still
 works in its own hidden conversation with a fresh session. What it leaves in
 the chat it reports to (the bot's main chat unless the routine chose another):
@@ -57,7 +59,7 @@ waits on a teammate, is never taken for the run's result or failure.
 pnpm exec vitest run server/automation-reports.test.ts server/automation-reports.e2e.test.ts \
   server/routine-results.e2e.test.ts server/triggers.e2e.test.ts server/routines.test.ts \
   server/today.test.ts server/recent-work.test.ts src/components/ChatView.automation.test.ts src/lib/automations.test.ts
-pnpm exec vitest run server/cloud-routine-level.e2e.test.ts server/cloud-lending-memory.e2e.test.ts server/card-answerers.e2e.test.ts
+pnpm exec vitest run server/retired-workspaces.e2e.test.ts server/card-answerers.e2e.test.ts
 ```
 
 The end-to-end file runs the real server and Claude driver with the scripted

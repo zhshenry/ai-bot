@@ -1,5 +1,7 @@
 # Local computer helper launch
 
+相关旧云端团队、迁移和借用入口已退役。本文保留历史行为说明，失效源码引用使用删除线；验证命令已指向当前退役边界。当前范围见 [退役验收](../requirements/shared/rel005-upstream-retirement-and-identity/workspace-retirement-20261202.md)。
+
 The host CUA gate must run as a headless Node process even inside a packaged
 Electron app. Without `ELECTRON_RUN_AS_NODE=1`, spawning `process.execPath`
 can launch another desktop instance; its single-instance handler then shows
@@ -150,7 +152,7 @@ the person's own Cloud, never a Team Cloud.
 node --test electron/screen-status.node-test.mjs electron/computer-asks.node-test.mjs
 pnpm exec vitest run electron/capabilities.test.mjs server/computer-asks.test.ts \
   server/host/computer-asks-host.test.ts shared/computer-ask.test.ts src/components/ComputerAskCard.test.ts
-pnpm exec vitest run server/cloud-lending.e2e.test.ts -t "paused, the PC still hears"
+pnpm exec vitest run server/retired-workspaces.e2e.test.ts -t "paused, the PC still hears"
 ```
 
 The last one boots a real Cloud home and lends to it through the real

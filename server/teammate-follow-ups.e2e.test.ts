@@ -71,10 +71,10 @@ async function scenario(test: (f: any) => Promise<void>) {
     const turn = (key: string) => jsonl(`${planPath}.evidence.jsonl`).find((candidate) => candidate.planKey === key);
     const told = (key: string): string => { const record = turn(key); return `${record?.system ?? ""}\n${ownTurnText(record?.prompt)}`; };
     /** All a turn was given, its launch instructions and notes included. */
-    const given = (key: string): string => { const record = turn(key); return `${record?.system ?? ""}\n${JSON.stringify(record?.prompt ?? "")}`; };
+    const given = (key: string): string => { const record = turn(key); return `${record?.system ?? ""}\n${JSON.stringify(record?.messages ?? [])}\n${JSON.stringify(record?.prompt ?? "")}`; };
     /** What each coordinate_bots step of a turn got back: its receipts, or a refusal's words. */
     const replies = (key: string): any[] => (turn(key)?.evidence ?? []).filter((entry: any) => entry?.step && !entry.step.tool)
-      .map((entry: any) => { const text = String(entry.response.result.content[0].text); return entry.response.result.isError ? text : JSON.parse(text); });
+      .map((entry: any) => { const text = String(entry.event.output); return !entry.event.ok ? text : JSON.parse(text); });
     const messages = async (threadId: string): Promise<any[]> => (await api("GET", `/api/threads/${threadId}/messages?limit=300`)).body.messages ?? [];
     const said = async (threadId: string, text: string) => (await messages(threadId))
       .filter((message) => message.role === "bot" && message.kind === "text" && String(message.text).includes(text)).length;
@@ -140,7 +140,7 @@ it("Q2 takes Clive's reply to Mira's thread as the answer to the card her ask to
     { key: "C-REPLY", match: ["Q2-SAG"], steps: [{ arguments: { bot_ids: [f.mira.id], message: "Only the footer text" } }], reply: "C-REPLY: passed on." },
     { key: "C1", match: [SETTLED, REPORT_FROM_MIRA], reply: "Q2-FINAL: the fix is in." });
   f.script(f.mira.id, { key: "M1", match: ["Q2-BRIEF"], timeoutMs: 90_000,
-    steps: [{ server: "ogb", tool: "ask_user", arguments: { question, choices: ["Only the footer text", "The footer and the welcome text"] }, capture: { answer: "([\\s\\S]+)" } }],
+    steps: [{ tool: "ask_user", arguments: { questions: [{ question, options: [{ label: "Only the footer text" }, { label: "The footer and the welcome text" }] }] }, capture: { answer: "([\\s\\S]+)" } }],
     reply: "Q2-RESULT: done with {{answer}}" });
   await f.say(f.clive.id, f.job, "Q2-JOB: have Mira apply the fix.");
   await expect.poll(() => f.children()[0]?.status, { timeout: 30_000 }).toBe("running");
@@ -190,18 +190,19 @@ it("F1 hands Clive's correction to the turn Mira is running for him, and her one
   }
 }), hostTimeout(90_000));
 
-it("F2 sends Clive's follow-up to the one thread he names, among those he opened on Mira, and its result comes back to him", () => scenario(async (f) => {
+it("F2 sends Clive's follow-up to the one thread he names, in the existing assignment, and its result comes back to him", () => scenario(async (f) => {
   f.script(f.clive.id,
     { key: "C0", match: ["F2-JOB"], steps: [
-      { arguments: { bot_ids: [f.mira.id], message: "F2-A-BRIEF: draft report A.", thread: "new", title: "Report A" } },
-      { arguments: { bot_ids: [f.mira.id], message: "F2-B-BRIEF: draft report B.", thread: "new", title: "Report B" } }], reply: "C0: two reports under way." },
+      { arguments: { bot_ids: [f.mira.id], message: "F2-A-BRIEF: draft report A.", thread: "standing", title: "Report A" } },
+      { arguments: { bot_ids: [f.mira.id], message: "F2-B-BRIEF: draft report B.", thread: "standing", title: "Report B" } }], reply: "C0: two reports under way." },
     { key: "C1", match: [SETTLED, "F2-JOB"], reply: "F2-DRAFTS: both reports are drafted." });
   f.script(f.mira.id,
     { key: "MA", match: ["F2-A-BRIEF"], reply: "F2-A-RESULT: report A drafted." },
     { key: "MB", match: ["F2-B-BRIEF"], reply: "F2-B-RESULT: report B drafted." });
   await f.say(f.clive.id, f.job, "F2-JOB: have Mira draft reports A and B.");
   await expect.poll(async () => await f.said(f.job, "F2-DRAFTS"), { timeout: 30_000 }).toBe(1);
-  const threadA = (await f.tasks(f.mira.id)).find((task: any) => task.title === "Report A")!.threadId as string;
+  const threadA = f.replies("C0")[0].receipts[0].threadId;
+  expect(f.turn("MA").threadId).toBe(threadA);
   const before = (await f.tasks(f.mira.id)).length;
 
   f.script(f.clive.id,
@@ -242,7 +243,7 @@ it("F4 keeps a second assignment Clive hands Mira in the same turn its own job, 
 
 const PERSON_QUESTION = "Keep the old pricing page as a backup?";
 const askThePerson = (f: any, key: string) => f.script(f.mira.id, { key: "M1", match: [key], timeoutMs: 90_000,
-  steps: [{ server: "ogb", tool: "ask_user", arguments: { question: PERSON_QUESTION, choices: ["Keep it", "Delete it"] }, capture: { answer: "([\\s\\S]+)" } }],
+  steps: [{ tool: "ask_user", arguments: { questions: [{ question: PERSON_QUESTION, options: [{ label: "Keep it" }, { label: "Delete it" }] }] }, capture: { answer: "([\\s\\S]+)" } }],
   reply: `${key}-RESULT: done with {{answer}}` });
 const asking = async (f: any, chat: string) => (await f.messages(chat)).find((message: any) => message.card?.subtitle === PERSON_QUESTION)?.card;
 

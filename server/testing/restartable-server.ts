@@ -68,7 +68,8 @@ export async function launchRestartableServer(options: { scripted?: boolean; dat
     await waitForExit(child, { signal: "SIGTERM", graceMs: 15_000 });
     child = undefined;
   };
-  await start();
+  try { await start(); }
+  catch (error) { await stop(); await pi.close(); await removeTempDir(dataDir); throw error; }
   return {
     url, port, dataDir, logPath, planPath, hooksUrl: `http://127.0.0.1:${port + 1}`,
     start, stop,

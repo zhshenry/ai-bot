@@ -1,5 +1,3 @@
-// The real server with the Local VM's container boundary replaced and a stub Boat: a person
-// takes the one shared Local VM from a phone or the desktop, and every bot working on it waits until they hand it back.
 import { spawn, type ChildProcess } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { once } from "node:events";
@@ -11,6 +9,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
+import { startPiFixture } from "../scripts/testing/pi-fixture.ts";
 import { writeFileAtomic } from "./atomic.ts";
 import { CONTROL_HANDED_BACK } from "./control-client.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
@@ -31,6 +30,7 @@ describe("a person's hold on the shared Local VM", () => {
   let home = "", base = "", stateFile = "", dumpFile = "", finishFile = "", output = "";
   let child: ChildProcess | null = null;
   let boatServer: Server;
+  let piFixture: Awaited<ReturnType<typeof startPiFixture>>;
   let boatRow: { id: string; name: string; state: string } | null = null;
   let holdBoatList: Promise<void> | null = null;
   let boatListHeld = false;
@@ -96,17 +96,21 @@ describe("a person's hold on the shared Local VM", () => {
     if (!existsSync(dumpFile)) return null;
     try {
       const sent = JSON.parse(readFileSync(dumpFile, "utf8"));
-      return JSON.stringify(sent.prompt ?? "").includes(text) ? sent : null;
+      return (sent.text ?? "").includes(text) ? sent.integrations : null;
     } catch { return null; }
   }, Boolean);
+  const commsToken = (mounts: { agents: { env: Record<string, string> } }): string => {
+    const env = mounts.agents.env;
+    return (env.AI_BOT_GATE_UPSTREAM ? JSON.parse(env.AI_BOT_GATE_UPSTREAM).env : env).AI_BOT_COMMS_TOKEN;
+  };
   const busy = async (botId: string, threadId: string) => (await ok("GET", "/api/bots?messages=0")).bots
     .find((bot: any) => bot.id === botId)?.tasks?.find((task: any) => task.threadId === threadId)?.busy === true;
   /** Starts a slow turn and answers with its MCP mounts once the fake engine has it. */
   const startTurn = async (botId: string, threadId: string) => {
     const text = `Work on the desktop ${randomUUID()}`;
     await ok("POST", `/api/bots/${botId}/messages`, { text, threadId });
-    const servers = (await dumpFor(text)).mcpConfig.mcpServers;
-    return { computer: servers.computer, comms: servers.agents.env.AI_BOT_COMMS_TOKEN as string };
+    const mounts = await dumpFor(text);
+    return { computer: mounts.localComputer, comms: commsToken(mounts) };
   };
   const finishTurns = async (...turns: Array<[string, string]>) => {
     writeFileSync(finishFile, "finish");
@@ -166,18 +170,21 @@ describe("a person's hold on the shared Local VM", () => {
       return res.end("{}");
     });
     await new Promise<void>(resolve => boatServer.listen(0, "127.0.0.1", resolve));
-    writeFileSync(join(data, "config.json"), JSON.stringify({ box: { token: "box_one" }, instances: { claude: {
-      driver: "claudeAgent", config: { cli: join(ROOT, "server/testing/fake-claude-cli.ts") },
-      environment: { FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_DUMP: dumpFile, FAKE_CLAUDE_SLOW_FINISH_GATE: finishFile },
-    } } }));
     const port = await freePortBlock([0, 1]);
     base = `http://127.0.0.1:${port}`;
+    piFixture = await startPiFixture({ dataDir: data, harnessOrigin: base, scripted: true, defaultPlan: { gateFile: finishFile, reply: "Fixture task completed." } });
+    writeFileSync(join(data, "config.json"), JSON.stringify({
+      language: "en", features: { smartSetupChoices: false }, box: { token: "box_one" },
+      defaultModelSelection: { instanceId: "pi-agent", model: "fixture-model" },
+      instances: { "pi-agent": { driver: "pi-agent", config: { url: piFixture.url, key: "fixture-only", protocol: "openai-completions", models: ["fixture-model"] } } },
+    }));
     startServer = async () => {
       child = spawn(process.execPath, ["--import", pathToFileURL(join(ROOT, "server/testing/group-local-vm-hooks.mjs")).href,
-        join(ROOT, "server/index.ts")], {
+        "--import", pathToFileURL(join(ROOT, "server/testing/pi-turn-trace.mjs")).href, join(ROOT, "server/index.ts")], {
         cwd: ROOT, env: {
           PATH: dirname(process.execPath), ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
           HOME: home, USERPROFILE: home, AI_BOT_DATA_DIR: data,
+          AI_BOT_TEST_PI_TRACE: dumpFile, AI_BOT_TEST_PI_PROMPTS: join(data, "pi-prompts.jsonl"),
           APPDATA: join(home, "appdata"), LOCALAPPDATA: join(home, "localappdata"),
           TEMP: home, TMP: home, TMPDIR: home,
           AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1), AI_BOT_STATIC_DIR: ui, AI_BOT_TEST_VM_STATE: stateFile,
@@ -198,7 +205,7 @@ describe("a person's hold on the shared Local VM", () => {
     if (seeded) await ok("PATCH", `/api/bots/${seeded.id}`, { chiefOfStaff: false });
     const { code } = await ok("POST", "/api/auth/pairing", {});
     const paired = await fetch(`${base}/api/auth/pair`, {
-      method: "POST", headers: { "content-type": "application/json", "user-agent": "Fixture phone" }, body: JSON.stringify({ code }),
+      method: "POST", headers: { "content-type": "application/json", "user-agent": "Fixture local client" }, body: JSON.stringify({ code }),
     });
     phoneToken = ((await paired.json()) as { token: string }).token;
     witness = (await newBot("Witness")).id;
@@ -233,6 +240,7 @@ describe("a person's hold on the shared Local VM", () => {
   afterAll(async () => {
     sse?.close();
     if (child) await waitForExit(child, { signal: "SIGTERM" });
+    await piFixture?.close();
     if (boatServer) await new Promise<void>(resolve => boatServer.close(() => resolve()));
     if (home) await removeTempDir(home);
   });
@@ -335,7 +343,7 @@ describe("a person's hold on the shared Local VM", () => {
       page => JSON.stringify(page).includes("A person is using it."));
     expect(existsSync(dumpFile)).toBe(false);
     await control(api, witness, { action: "release" });
-    expect((await dumpFor(text)).mcpConfig.mcpServers.computer).toBeTruthy();
+    expect((await dumpFor(text)).localComputer).toBeTruthy();
     await finishTurns([worker.id, worker.threadId]);
   }, 30_000);
 
@@ -473,7 +481,7 @@ describe("a person's hold on the shared Local VM", () => {
     const threadId = where === "a room thread" ? (await ok("POST", `/api/groups/${group.id}/tasks`, {})).task.threadId : undefined;
     const text = `Work on the desktop ${randomUUID()}`;
     await ok("POST", `/api/groups/${group.id}/messages`, { text, ...(threadId ? { threadId } : {}) });
-    await askSignIn((await dumpFor(text)).mcpConfig.mcpServers.agents.env.AI_BOT_COMMS_TOKEN, "a.example");
+    await askSignIn(commsToken(await dumpFor(text)), "a.example");
     writeFileSync(finishFile, "finish");
     expect((await control(api, witness)).body.helpReason).toBeTruthy();
     if (threadId) await until(() => api("POST", `/api/groups/${group.id}/tasks/${group.threadId}`, {}), response => response.status === 200);
@@ -489,7 +497,7 @@ describe("a person's hold on the shared Local VM", () => {
     const threadId: string = how === "the room" ? group.threadId : (await ok("POST", `/api/groups/${group.id}/tasks`, {})).task.threadId;
     const text = `Work on the desktop ${randomUUID()}`;
     await ok("POST", `/api/groups/${group.id}/messages`, { text, ...(how === "the room" ? {} : { threadId }) });
-    await askSignIn((await dumpFor(text)).mcpConfig.mcpServers.agents.env.AI_BOT_COMMS_TOKEN, "a.example");
+    await askSignIn(commsToken(await dumpFor(text)), "a.example");
     writeFileSync(finishFile, "finish");
     expect((await control(api, witness)).body.helpReason).toBeTruthy();
     const since = sse.frames.length;

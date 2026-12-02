@@ -14,9 +14,10 @@ import { toolDetailPreview } from "./tool-summary.ts";
 
 describe("the catalog's names", () => {
   it("are every tool a turn could be given, whoever may call it, and neither of the bridge's own", () => {
-    for (const tool of ["coordinate_bots", "list_triggers", "vm_exec", "create_bot", "shared_computer", "skill_manage", "send_voice_note", "create_options_card", "memory_log"]) {
+    for (const tool of ["coordinate_bots", "list_triggers", "vm_exec", "create_bot", "skill_manage", "send_voice_note", "create_options_card", "memory_log"]) {
       expect(CATALOG_TOOL_NAMES.has(tool), tool).toBe(true);
     }
+    for (const name of ["shared_computer", "list_shared_computers", "ask_for_computer"]) expect(CATALOG_TOOL_NAMES.has(name)).toBe(false);
     expect(CATALOG_TOOL_NAMES.has(FIND_TOOL)).toBe(false);
     expect(CATALOG_TOOL_NAMES.has(USE_TOOL)).toBe(false);
     expect(CATALOG_TOOL_NAMES.size).toBeGreaterThan(30);

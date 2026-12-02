@@ -1,11 +1,10 @@
-import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { connect, type Socket } from "node:net";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
 
 it("does not retarget a deleted room asker's late answer to the current speaker", async () => {
-  const fixture = await launchVerificationServer({ ...process.env, FAKE_CLAUDE_MODE: "hang" });
+  const fixture = await launchVerificationServer(process.env, undefined, undefined, undefined, undefined, { scripted: true });
   const api = async (method: string, path: string, body?: unknown): Promise<{ status: number; body: any }> => {
     const response = await fetch(`${fixture.info.url}${path}`, {
       method,
@@ -15,7 +14,6 @@ it("does not retarget a deleted room asker's late answer to the current speaker"
     return { status: response.status, body: await response.json() };
   };
   const cli = (...args: string[]) => runControlAiBot(args, { env: { AI_BOT_URL: fixture.info.url } }) as Promise<any>;
-  let socket: Socket | undefined;
   console.log(`late-question source fixture: ${fixture.info.logPath}`);
   try {
     const original = (await cli("new-bot", "--name", "Original asker")).bot;
@@ -27,30 +25,19 @@ it("does not retarget a deleted room asker's late answer to the current speaker"
       .find((group: any) => group.id === room.id)?.busyBotId;
     const working = async () => Boolean((await api("GET", "/api/bots?messages=0")).body.groups
       .find((group: any) => group.id === room.id)?.working);
+    writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({
+      [original.id]: { steps: [{ tool: "ask_user", arguments: { questions: [{ question: "Which file should I update?", options: [{ label: "README" }, { label: "Guide" }] }] } }], reply: "Question answered" },
+      [current.id]: { gateFile: join(fixture.info.dataDir, "current-speaker-release"), reply: "Current speaker finished" },
+    }));
 
     expect((await api("POST", `/api/groups/${room.id}/messages`, {
       text: "@Original asker: Ask a question", threadId,
     })).status).toBe(202);
     await expect.poll(speaker, { timeout: 15_000 }).toBe(original.id);
-    await expect.poll(() => {
-      try { return JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")).mcpConfig?.mcpServers?.ogb?.args[1]; }
-      catch { return undefined; }
-    }, { timeout: 5_000 }).toEqual(expect.any(String));
-    const dump = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8"));
-    socket = connect(dump.mcpConfig.mcpServers.ogb.args[1]);
-    socket.on("error", () => {});
-    await new Promise<void>((resolve, reject) => {
-      socket!.once("connect", resolve);
-      socket!.once("error", reject);
-    });
-    const requestId = randomUUID();
-    socket.write(JSON.stringify({
-      t: "ask", kind: "question", id: requestId, tool: "AskUserQuestion",
-      input: { questions: [{ question: "Which file should I update?", options: [{ label: "README" }, { label: "Guide" }] }] },
-    }) + "\n");
-    await expect.poll(async () => (await messages()).find(message => message.card?.requestId === requestId),
-      { timeout: 5_000 }).toBeTruthy();
-    const question = (await messages()).find(message => message.card?.requestId === requestId)!;
+    const questionForOriginal = async () => (await messages()).find(message => message.card?.requestType === "question" && message.from?.botId === original.id);
+    await expect.poll(questionForOriginal, { timeout: 10_000 }).toBeTruthy();
+    const question = (await questionForOriginal())!;
+    const requestId = question.card.requestId;
     expect(question.from.botId).toBe(original.id);
     expect((await api("POST", `/api/groups/${room.id}/interrupt`, {})).status).toBe(200);
     await expect.poll(working, { timeout: 5_000 }).toBe(false);
@@ -75,7 +62,6 @@ it("does not retarget a deleted room asker's late answer to the current speaker"
     await expect.poll(working, { timeout: 5_000 }).toBe(false);
     expect((await messages()).some(message => message.role === "user" && message.replyToId === question.id)).toBe(false);
   } finally {
-    socket?.destroy();
     await fixture.close();
   }
 }, 45_000);

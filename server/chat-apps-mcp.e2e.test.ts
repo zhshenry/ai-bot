@@ -1,16 +1,12 @@
-import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
-import { once } from "node:events";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 
 import { launchVerificationServer } from "../scripts/control-ai-bot.ts";
 import { APP_EXTENSION_KEY } from "../shared/app.ts";
 import { CSP_META_PREFIX } from "../shared/app-frame/document.ts";
-import { APP_ONLY_REFUSAL } from "./mcp-app-observer.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
 
 const FAKE_APP = fileURLToPath(new URL("./testing/fake-stdio-app-server.ts", import.meta.url));
@@ -20,9 +16,8 @@ it("learns a server's apps, observes its tool call into an app row, and runs its
   const scratch = mkdtempSync(join(tmpdir(), "aibot-chat-apps-mcp-"));
   const gate = join(scratch, "finish");
   const frames = join(scratch, "frames.jsonl");
-  const fixture = await launchVerificationServer({ FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_SLOW_FINISH_GATE: gate, FAKE_CLAUDE_VERSION: "2.1.270" });
+  const fixture = await launchVerificationServer(process.env, undefined, undefined, undefined, undefined, { scripted: true });
   const evidence: unknown[] = [];
-  let engineSide: ChildProcessWithoutNullStreams | undefined;
   const api = async (method: string, path: string, body?: unknown, expected = 200, token?: string) => {
     const response = await fetch(fixture.info.url + path, {
       method, headers: { "content-type": "application/json", origin: fixture.info.url, ...(token ? { authorization: `Bearer ${token}` } : {}) },
@@ -33,7 +28,7 @@ it("learns a server's apps, observes its tool call into an app row, and runs its
     expect(response.status, JSON.stringify(result).slice(0, 400)).toBe(expected);
     return result;
   };
-  const dump = () => JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8"));
+  const dump = () => JSON.parse(readFileSync(fixture.turnTracePath, "utf8"));
   const logged = () => existsSync(frames) ? readFileSync(frames, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line)) : [];
   try {
     await api("POST", "/api/mcp/servers", { name: "board", command: process.execPath, args: ["--experimental-strip-types", "--no-warnings", FAKE_APP], env: { FAKE_APP_LOG: frames } }, 201);
@@ -46,27 +41,21 @@ it("learns a server's apps, observes its tool call into an app row, and runs its
     expect((await api("GET", "/api/mcp/servers")).servers.find((server: any) => server.name === "board")).toMatchObject({ enabled: true, apps: true });
 
     const bot = (await api("POST", "/api/bots", { name: "Scout" }, 201)).bot;
+    await api("PATCH", `/api/bots/${bot.id}/tasks/${bot.threadId}`, { approvalMode: "full", acknowledgeLocalAuto: true });
+    writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [bot.id]: {
+      steps: [{ tool: "board_save_board", arguments: {}, unavailable: true, expectError: true }, { server: "board", tool: "show_board", arguments: { cards: 4 } }],
+      gateFile: gate, reply: "Board shown.",
+    } }));
     await api("POST", `/api/bots/${bot.id}/messages`, { threadId: bot.threadId, text: "Show me the board", sendId: "apps-mcp-e2e-send-0001" }, 202);
     let mounts: any;
     await expect.poll(() => {
-      try { mounts = dump().mcpConfig.mcpServers; } catch { return false; }
-      return Boolean(mounts?.agents && mounts?.board);
+      try { mounts = dump().integrations; } catch { return false; }
+      return Boolean(mounts?.agents && mounts?.custom?.board);
     }, { timeout: 15_000 }).toBe(true);
     const token: string = mounts.agents.env.AI_BOT_COMMS_TOKEN;
-    expect(mounts.board.args[0]).toContain("mcp-gate");
-    expect(JSON.parse(mounts.board.env.AI_BOT_GATE_APPS)).toEqual({ server: "board", harnessUrl: fixture.info.url, token, extension: true });
-
-    engineSide = spawn(mounts.board.command, ["--experimental-strip-types", "--no-warnings", ...mounts.board.args], { stdio: "pipe", env: { ...process.env, ...mounts.board.env } });
-    const lines = createInterface({ input: engineSide.stdout })[Symbol.asyncIterator]();
-    const ask = async (id: number, method: string, params?: unknown) => {
-      engineSide!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id, method, ...(params ? { params } : {}) })}\n`);
-      return JSON.parse((await lines.next()).value as string);
-    };
-    await ask(1, "initialize", { protocolVersion: "2025-11-25", capabilities: { roots: {} }, clientInfo: { name: "claude-code", version: "2.1.270" } });
-    expect((await ask(2, "tools/list")).result.tools.map((tool: { name: string }) => tool.name)).toEqual(["show_board", "paint_board", "peek_board", "plain_echo", "query_result"]);
-    expect((await ask(3, "tools/call", { name: "save_board", arguments: {} })).error.message).toBe(APP_ONLY_REFUSAL);
-    const called = await ask(4, "tools/call", { name: "show_board", arguments: { cards: 4 }, _meta: { "claudecode/toolUseId": "toolu_e2e" } });
-    expect(called.result.content[0].text).toBe("Board with 4 cards");
+    expect(mounts.mcpApps.board).toEqual({ extension: true });
+    expect(dump().tools).toEqual(expect.arrayContaining(["board_show_board", "board_paint_board", "board_peek_board", "board_plain_echo"]));
+    expect(dump().tools).not.toContain("board_save_board");
 
     const transcript = async (): Promise<any[]> => (await api("GET", `/api/threads/${bot.threadId}/messages`)).messages;
     let row: any;
@@ -92,7 +81,6 @@ it("learns a server's apps, observes its tool call into an app row, and runs its
     const rpc = (body: Record<string, unknown>, expected = 200) => api("POST", `/api/bots/${bot.id}/apps/${row.id}/rpc`, { threadId: bot.threadId, ...body }, expected);
     expect(await rpc({ method: "tools/call", params: { name: "save_board", arguments: { state: "s1" } } })).toMatchObject({ content: [{ type: "text", text: "Saved" }] });
     expect(logged().filter((frame) => frame.method === "tools/call").map((frame) => frame.params)).toContainEqual({ name: "save_board", arguments: { state: "s1" } });
-    // A new bot starts at Full access: its app's change runs with no card.
     expect(await rpc({ method: "tools/call", params: { name: "paint_board", arguments: { color: "red" } } })).toMatchObject({ content: [{ type: "text", text: "Painted red" }] });
     expect(await rpc({ method: "tools/call", params: { name: "peek_board", arguments: {} } }, 403)).toEqual({ error: { code: -32602, message: "That tool is not available to apps." } });
     expect((await rpc({ method: "resources/read", params: { uri: BOARD_URI } })).contents[0].uri).toBe(BOARD_URI);
@@ -106,7 +94,6 @@ it("learns a server's apps, observes its tool call into an app row, and runs its
     expect(await rpc({ method: "tools/list" }, 410)).toMatchObject({ blocked: { reason: "apps-off", text: "Apps from Fake App are switched off in Settings" } });
     expect(await api("GET", `/api/threads/${bot.threadId}/messages/${row.id}/app`)).toMatchObject({ can: { serverTools: false }, blocked: { reason: "apps-off" } });
   } finally {
-    if (engineSide && engineSide.exitCode === null) { const closed = once(engineSide, "close"); engineSide.kill(); await closed; }
     const evidencePath = `${fixture.info.logPath}.chat-apps-mcp.json`;
     writeFileSync(evidencePath, JSON.stringify(evidence, null, 2));
     console.info(JSON.stringify({ evidencePath, logPath: fixture.info.logPath }));

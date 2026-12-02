@@ -271,7 +271,7 @@ it.each(["darwin", "freebsd"])("declines retries on the unsupported platform %s"
   try {
     cua.registerCuaIpc();
     const retry = fixture.handlers.get("cua:linux-retry");
-    await expect(retry({ senderFrame: { url: "http://127.0.0.1:19777/" } })).resolves.toMatchObject({
+    expect(await retry({ senderFrame: { url: "http://127.0.0.1:19777/" } })).toMatchObject({
       enabled: false,
       status: "unavailable",
       reasonCode: "unsupported-platform",

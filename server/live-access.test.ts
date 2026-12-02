@@ -1,3 +1,4 @@
+import { remoteWorkspaceRetirement } from "../shared/retired-workspaces.ts";
 import { geminiLiveCallRefusal } from "./live-access.ts";
 // Every way a call start reaches the server, through the sign-in gate and then the Azure limit, as the server runs them.
 import { mkdtempSync, rmSync } from "node:fs";
@@ -42,7 +43,7 @@ function verdict(headers: Record<string, string>, place: Place = {}): string {
   return refusal ? `limit: ${refusal}` : "gets a call";
 }
 
-const bearer = (token: string) => ({ ...REMOTE, authorization: `Bearer ${token}` });
+const bearer = (token: string) => ({ ...LOCAL, authorization: `Bearer ${token}` });
 const device = (scopes: Scope[]) => bearer(sessions.issue({ label: "Device", scopes }).token);
 function teamMember(role: TeamRole, phone = false) {
   const email = `${role}@acme.test`;
@@ -55,6 +56,7 @@ const portal = (scopes: Scope[]) => bearer(sessions.issuePortal({ email: "person
 const SERVICE = { resolve: { loopbackTrust: "service" as const } };
 const CALL = "gets a call";
 const AT_LIMIT = `limit: ${LIVE_AZURE_REFUSAL}`;
+const RETIRED = `sign-in gate 403: ${remoteWorkspaceRetirement.error}`;
 const AT_SIGN_IN = `sign-in gate 403: ${LIVE_AZURE_REFUSAL}`;
 
 describe("an Azure Live call", () => {
@@ -102,18 +104,18 @@ describe("an Azure Live call", () => {
 
   describe("on a Team Cloud", () => {
     const place = { ...SERVICE, othersOnLoopback: true };
-    it("goes to a Super admin and an Admin", () => {
-      expect(verdict(teamMember("owner"), place)).toBe(CALL);
-      expect(verdict(teamMember("admin"), place)).toBe(CALL);
+    it("refuses former team administrator sessions", () => {
+      expect(verdict(teamMember("owner"), place)).toBe(RETIRED);
+      expect(verdict(teamMember("admin"), place)).toBe(RETIRED);
     });
     it("is refused in plain words to a User, on the app or their phone", () => {
-      expect(verdict(teamMember("member"), place)).toBe(AT_SIGN_IN);
-      expect(verdict(teamMember("member", true), place)).toBe(AT_SIGN_IN);
+      expect(verdict(teamMember("member"), place)).toBe(RETIRED);
+      expect(verdict(teamMember("member", true), place)).toBe(RETIRED);
     });
     it("is refused to a sign-in that only moves a bot in, whoever's it is", () => {
       const moving = bearer(sessions.issueMoveIn({ label: "Move in", email: "admin@acme.test", teamRole: "admin", bot: "bot1" }).token);
-      expect(verdict(moving, { ...place, resolve: { ...SERVICE.resolve, restricted: moveInRefusal } })).toBe("sign-in gate 403: This sign-in only moves one bot in.");
-      expect(verdict(moving, place)).toBe(AT_LIMIT);
+      expect(verdict(moving, { ...place, resolve: { ...SERVICE.resolve, restricted: moveInRefusal } })).toBe(RETIRED);
+      expect(verdict(moving, place)).toBe(RETIRED);
     });
     it("is refused to a bot's shell", () => {
       expect(verdict(LOCAL, place)).toMatch(/^sign-in gate 403: forbidden: on this shared server/);
@@ -126,11 +128,11 @@ describe("an Azure Live call", () => {
       sessions.close();
       sessions = new SessionRegistry({ file: join(dir, "portal-sessions.json"), portalMembership: true });
     });
-    it("goes to a workspace admin", () => {
-      expect(verdict(portal(["admin", "client"]), place)).toBe(CALL);
+    it("refuses a former workspace administrator", () => {
+      expect(verdict(portal(["admin", "client"]), place)).toBe(RETIRED);
     });
     it("is refused to anyone else, and to a local request even where an operator made loopback the owner", () => {
-      expect(verdict(portal(["client"]), place)).toBe(AT_SIGN_IN);
+      expect(verdict(portal(["client"]), place)).toBe(RETIRED);
       expect(verdict(LOCAL, place)).toMatch(/^sign-in gate 403: forbidden: on this shared server/);
       expect(verdict(LOCAL, { othersOnLoopback: true, resolve: { loopbackTrust: "owner" } })).toBe(AT_LIMIT);
     });
@@ -140,7 +142,7 @@ describe("an Azure Live call", () => {
     // A published page lives on another origin, and an inline one is sandboxed (`Origin: null`).
     const riding = (origin: string) => {
       const token = sessions.issue({ label: "Admin", scopes: ["admin", "client"] }).token;
-      return { ...REMOTE, cookie: `${COOKIE}=${token}`, origin };
+      return { ...LOCAL, cookie: `${COOKIE}=${token}`, origin };
     };
     it("is refused, though the browser holds an admin's cookie", () => {
       expect(verdict(riding("https://abc.example.page"))).toBe("sign-in gate 403: forbidden: cross-origin request");
@@ -188,7 +190,7 @@ describe("a Gemini Live call", () => {
 
   it("is refused in its own words to a chat-only session, a team User and a local request others share", () => {
     expect(verdict(device(["client"]), GEMINI)).toBe(`sign-in gate 403: ${LIVE_GEMINI_REFUSAL}`);
-    expect(verdict(teamMember("member"), TEAM)).toBe(`sign-in gate 403: ${LIVE_GEMINI_REFUSAL}`);
+    expect(verdict(teamMember("member"), TEAM)).toBe(RETIRED);
     expect(verdict(LOCAL, { ...GEMINI, othersOnLoopback: true })).toBe(`limit: ${LIVE_GEMINI_REFUSAL}`);
   });
 });

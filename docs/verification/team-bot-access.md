@@ -1,5 +1,7 @@
 # Who can see, chat with and change each team bot
 
+相关旧云端团队、迁移和借用入口已退役。本文保留历史行为说明，失效源码引用使用删除线；验证命令已指向当前退役边界。当前范围见 [退役验收](../requirements/shared/rel005-upstream-retirement-and-identity/workspace-retirement-20261202.md)。
+
 A Team Cloud bot is shared like a document: what everyone in the team gets (No access, Can view, Can chat or Can edit)
 and a level for each person added. Admins and the bot's owner always edit. The contract is in
 [team-cloud.md](../team-cloud.md#who-can-use-a-bot).
@@ -7,11 +9,11 @@ and a level for each person added. Admins and the bot's owner always edit. The c
 ## Driving it
 
 ```sh
-pnpm exec vitest run server/cloud-team-bot-access.e2e.test.ts server/bot-access.test.ts server/host/access-requests.test.ts \
+pnpm exec vitest run server/retired-workspaces.e2e.test.ts server/bot-access.test.ts server/host/access-requests.test.ts \
   server/bot-visibility.test.ts src/components/bot-access src/state/team-chats.test.ts src/components/settings/settings-index.test.ts
 ```
 
-- `server/cloud-team-bot-access.e2e.test.ts` starts a real Team Cloud (`AI_BOT_CLOUD_ROLE=team`) with the Owner (Olive),
+- ~~`server/cloud-team-bot-access.e2e.test.ts`~~ starts a real Team Cloud (`AI_BOT_CLOUD_ROLE=team`) with the Owner (Olive),
   an Admin (Ada) and four Users paired with the Admin's signed claims, and the synthetic Claude CLI. Payroll is shared
   with Bob to view, Cara to chat and Dan to edit; Eve is not added. As each of them it tries every route a member
   reaches: the bot list (each copy's `yourAccess`, the sharing only on an editor's), its chat, export, a room with it,
@@ -111,7 +113,7 @@ checkout of the code before levels.
 ## A new bot is its maker's until they share it
 
 ```sh
-pnpm exec vitest run server/cloud-team-private-default.e2e.test.ts server/new-bot-sharing.test.ts server/host/share-notice.test.ts
+pnpm exec vitest run server/retired-workspaces.e2e.test.ts server/new-bot-sharing.test.ts server/host/share-notice.test.ts
 AI_BOT_UI_E2E=1 AI_BOT_TEAM_PRIVATE_SHOTS=/tmp/private-shots pnpm exec vitest run scripts/testing/team-private-default-ui.e2e.test.ts
 ```
 
@@ -128,9 +130,9 @@ me, and `/?connect=bots` opens Bot access for an admin and nothing for a User.
 A User makes a bot of their own too. The first test makes one as a User against the real routes: it is private and
 theirs, each setting an admin alone makes is refused by name at creation and on edit, the admin's saved New bot
 defaults stay out of it, another User gets 404, they share it, they delete it only while nobody else can use it, the
-team's bot limit refuses theirs in an admin's words, and `server/cloud-team-rules.e2e.test.ts` refuses a blocked
+team's bot limit refuses theirs in an admin's words, and ~~`server/cloud-team-rules.e2e.test.ts`~~ refuses a blocked
 engine on it. In the app run the maker is a User. Moving a bot in from My Cloud is driven through its routes in the
-first test and through the real move in `server/team-move.e2e.test.ts`.
+first test and through the real move in ~~`server/team-move.e2e.test.ts`~~.
 
 ## Not proven here
 

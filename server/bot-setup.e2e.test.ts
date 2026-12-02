@@ -20,7 +20,7 @@ it("dispatches setup and canonical standing instructions through the real isolat
     const turn = async (text: string) => {
       await runControlAiBot(["send", "--bot", bot.id, "--text", text], { env });
       await runControlAiBot(["wait", "--bot", bot.id, "--timeout", "30"], { env });
-      return JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8"));
+      return JSON.parse(readFileSync(fixture.turnTracePath, "utf8"));
     };
     const setup = await turn("/setup Help me track garden watering");
     expect(setup.systemPrompt).toContain("The user explicitly asked you to set yourself up");
@@ -40,7 +40,7 @@ it("dispatches setup and canonical standing instructions through the real isolat
       expect.objectContaining({ field: "soul" }),
     ]));
     const messages = await runControlAiBot(["messages", "--bot", bot.id, "--limit", "10"], { env });
-    expect(JSON.stringify(messages)).toContain("hello from fake claude");
+    expect(JSON.stringify(messages)).toContain("Fixture task completed.");
   } finally {
     await fixture.close();
   }

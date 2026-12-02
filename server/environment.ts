@@ -133,19 +133,10 @@ export function environmentDescriptor(input: { environmentId: string; desktopMan
     platform: process.platform === "win32" ? "win32" : process.platform === "linux" ? "linux" : "other",
     version: serverVersion(),
     capabilities: {
-      remoteSessions: true,
-      // Never advertise a protocol this server would refuse.
-      // lendingDetails: a lent computer may say its platform, and this server remembers what was lent to it.
-      ...(input.sharedComputers === true ? { sharedComputers: true as const, lendingDetails: true as const, commandTimeouts: true as const, longCommands: true as const, fileEdits: true as const } : {}),
-      ...(input.sharedComputers === true && input.cloudHome === true ? { deviceLink: true as const } : {}),
-      ...(input.sharedComputers === true && input.cloudTeam !== true ? { lentMcp: true as const, mcpCaller: true as const } : {}),
-      ...(input.sharedComputers === true && input.cloudHome === true && input.cloudTeam !== true ? { myChromeLink: true as const, computerAsks: true as const } : {}),
-      ...(input.cloudHome === true ? { cloudHome: true as const, move: 1 as const } : {}),
-      ...(input.ownHome === true && input.cloudHome !== true ? { move: 1 as const } : {}),
-      ...(input.cloudHome === true && input.cloudTeam === true ? { cloudTeam: true as const } : {}),
+      remoteSessions: false,
       selfUpdate: input.desktopManaged ? "desktop-managed" : "operator",
       ...(input.desktopManaged ? {} : { install: serverInstall() }),
-      emailSignIn: input.emailSignIn === true,
+      emailSignIn: false,
       jobs: true,
     },
   };

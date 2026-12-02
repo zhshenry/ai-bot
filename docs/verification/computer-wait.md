@@ -1,5 +1,7 @@
 # Waiting for a shared computer
 
+相关旧云端团队、迁移和借用入口已退役。本文保留历史行为说明，失效源码引用使用删除线；验证命令已指向当前退役边界。当前范围见 [退役验收](../requirements/shared/rel005-upstream-retirement-and-identity/workspace-retirement-20261202.md)。
+
 Run the real-server fixture in an isolated home, with a local Boat API stub:
 
 ```sh
@@ -7,7 +9,7 @@ pnpm exec vitest run server/index.test.ts -t 'shares one team computer|dispatche
 pnpm exec vitest run server/index.test.ts -t 'queues computer waiters in arrival order'
 pnpm exec vitest run server/index.test.ts -t 'parks the turn at the wait ceiling|routes a goal run around a member parked'
 pnpm exec vitest run server/runtime-roots.e2e.test.ts server/room-roots.e2e.test.ts
-pnpm exec vitest run server/turn-resources.test.ts server/group-local-vm.e2e.test.ts server/shared-computers.e2e.test.ts
+pnpm exec vitest run server/turn-resources.test.ts server/group-local-vm.e2e.test.ts server/retired-workspaces.e2e.test.ts
 pnpm exec vitest run server/managed-desktop-cleanup.test.ts
 pnpm exec vitest run server/group-local-vm.e2e.test.ts -t 'queue place without naming|not that another thread has it|once the turn holds the seat|person.s hold, not another thread|handed it back at once while it waited'
 pnpm exec vitest run server/computer-wait.test.ts server/computer-control.test.ts server/turn-resources.test.ts server/host/computer-gate-answers.test.ts server/mcp-bridge.test.ts server/saved-steps/computer-client.test.ts

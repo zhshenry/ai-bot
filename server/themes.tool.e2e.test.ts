@@ -33,18 +33,18 @@ const providerTurns = (): any[] => existsSync(`${planPath}.evidence.jsonl`)
   ? readFileSync(`${planPath}.evidence.jsonl`, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line)) : [];
 const step = (args: Record<string, unknown>, extra: Record<string, unknown> = {}) => ({ tool: "app_settings", arguments: args, ...extra });
 const results = (turn: any) => turn.evidence.filter((entry: any) => entry.step).map((entry: any) => ({
-  isError: Boolean(entry.response.error || entry.response.result?.isError),
-  text: (entry.response.result?.content ?? []).map((part: any) => part.text).join("\n") || JSON.stringify(entry.response.error ?? null),
+  isError: !entry.event.ok,
+  text: entry.event.output,
 }));
 const promptOf = (turn: any) => JSON.stringify(turn.prompt);
 const run = async (key: string, text: string, steps: unknown[]) => {
   plans[bot.id]!.script.push({ key, match: [key], steps, reply: `Done: ${key}`, timeoutMs: 20_000 });
   writeFileSync(planPath, JSON.stringify(plans));
   expect((await api("POST", `/api/bots/${bot.id}/messages`, { threadId: bot.threadId, text: `${key}: ${text}` })).status).toBe(202);
-  let turn: any;
-  await expect.poll(() => (turn = providerTurns().find((candidate) => candidate.planKey === key)) !== undefined, { timeout: 30_000 }).toBe(true);
+  const turn = () => providerTurns().find((candidate) => candidate.planKey === key);
+  await expect.poll(() => turn() !== undefined, { timeout: 30_000 }).toBe(true);
   await expect.poll(async () => (await api("GET", "/api/bots")).body.bots.every((one: any) => !one.busy), { timeout: 20_000 }).toBe(true);
-  return turn;
+  return turn();
 };
 
 beforeAll(async () => {

@@ -102,13 +102,16 @@ describe("the box's environment allow-list", () => {
     expect(Object.keys(kept).sort()).toEqual(["AI_BOT_CHATGPT_TOKEN", "AI_BOT_CODEX_API_KEY"]);
   });
 
-  it("keeps what Antigravity's runtime is started with: its harness, its file storage switch and the browser hook", () => {
-    for (const name of ["ANTIGRAVITY_HARNESS_PATH", "AGY_ACP_FORCE_FILE_STORAGE", "BROWSER", "GEMINI_HOME"]) expect(boxEnvironmentAllows(name), name).toBe(true);
+  it("rejects retired Antigravity runtime settings and keeps the browser hook", () => {
+    for (const name of ["ANTIGRAVITY_HARNESS_PATH", "AGY_ACP_FORCE_FILE_STORAGE"]) expect(boxEnvironmentAllows(name), name).toBe(false);
+    expect(boxEnvironmentAllows("GEMINI_HOME")).toBe(true);
+    expect(boxEnvironmentAllows("BROWSER")).toBe(true);
   });
 
-  it("keeps what Antigravity's native CLI is started with: no self-update, and the SSH_CONNECTION that keeps its sign-in in the profile", () => {
-    for (const name of ["AGY_CLI_DISABLE_AUTO_UPDATE", "SSH_CONNECTION"]) expect(boxEnvironmentAllows(name), name).toBe(true);
-    expect(boxEnvironment({ SSH_CONNECTION: "127.0.0.1 0 127.0.0.1 0", AGY_CLI_DISABLE_AUTO_UPDATE: "1" })).toEqual({ SSH_CONNECTION: "127.0.0.1 0 127.0.0.1 0", AGY_CLI_DISABLE_AUTO_UPDATE: "1" });
+  it("rejects the retired native CLI setting while preserving an explicitly loopback SSH context", () => {
+    expect(boxEnvironmentAllows("AGY_CLI_DISABLE_AUTO_UPDATE")).toBe(false);
+    expect(boxEnvironmentAllows("SSH_CONNECTION")).toBe(true);
+    expect(boxEnvironment({ SSH_CONNECTION: "127.0.0.1 0 127.0.0.1 0", AGY_CLI_DISABLE_AUTO_UPDATE: "1" })).toEqual({ SSH_CONNECTION: "127.0.0.1 0 127.0.0.1 0" });
     // A server started over SSH: its own session's addresses never reach a box.
     expect(boxEnvironment({ SSH_CONNECTION: "203.0.113.7 51234 10.0.0.5 22", PATH: "/usr/bin" })).toEqual({ PATH: "/usr/bin" });
   });

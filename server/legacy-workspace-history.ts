@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { lstatSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 export const LEGACY_WORKSPACE_READ_ONLY = "This record belongs to a retired shared workspace. Its history can be read or exported, but it cannot run.";
@@ -7,7 +7,9 @@ export const LEGACY_WORKSPACE_READ_ONLY = "This record belongs to a retired shar
 export function legacyWorkspaceHistory(dataDir: string) {
   const read = (name: string): Record<string, any> => {
     const file = join(dataDir, name);
-    if (!existsSync(file)) return {};
+    const stat = lstatSync(file, { throwIfNoEntry: false });
+    if (!stat) return {};
+    if (!stat.isFile() || stat.isSymbolicLink()) throw new Error(`Cannot read historical workspace permissions: ${name}`);
     const value: unknown = JSON.parse(readFileSync(file, "utf8"));
     if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error(`Cannot read historical workspace permissions: ${name}`);
     return value as Record<string, any>;

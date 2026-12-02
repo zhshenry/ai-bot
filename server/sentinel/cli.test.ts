@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { appendFileSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, posix } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -124,30 +124,11 @@ describe("ai-bot sentinel", () => {
     expect(again.added).toBe(1);
     expect(again.touched).toMatchObject([{ kind: "tool_error", count: 2 }]);
   });
-
-  it("--check-install reports a schedule whose node or script has moved", () => {
+  it.each(["linux", "win32"] as const)("reports the retired installation probe on %s without reading service files", platform => {
     const lines: string[] = [];
     const io = { log: (line: string) => lines.push(line), error: (line: string) => lines.push(line) };
-    const home = "/home/fixture";
-    const units = posix.join(home, ".config", "systemd", "user");
-    const unit = posix.join(units, "ai-bot-sentinel.service");
-    const timer = posix.join(units, "ai-bot-sentinel.timer");
-    const script = "/opt/AI Bot/server/ai-bot.js";
-    const service = '[Service]\nExecStart="/old/node" "' + script + '" sentinel\n';
-    const host = (present: string[]) => ({ platform: "linux" as const, home, exists: (path: string) => path === unit || present.includes(path), read: () => service });
-    expect(runSentinelCli(["--check-install"], io, {}, host([script, timer]))).toBe(1);
-    expect(lines.join("\n")).toContain("stale install: " + unit + " needs /old/node, which no longer exists; rerun ai-bot service install --sentinel");
-    lines.length = 0;
-    expect(runSentinelCli(["--check-install", "--json"], io, {}, host(["/old/node", script, timer]))).toBe(0);
-    expect(JSON.parse(lines[0]!)).toMatchObject({ ok: true, status: "ok", node: "/old/node", script });
-    lines.length = 0;
-    expect(runSentinelCli(["--check-install", "--json"], io, {}, host(["/old/node", script]))).toBe(1);
-    expect(JSON.parse(lines[0]!)).toMatchObject({ status: "stale", missing: [timer] });
-    lines.length = 0;
-    expect(runSentinelCli(["--check-install"], io, {}, { ...host([]), exists: () => false })).toBe(1);
-    expect(lines.join("\n")).toContain("install one with ai-bot service install --sentinel");
-    lines.length = 0;
-    expect(runSentinelCli(["--check-install", "--json"], io, {}, { ...host([]), platform: "win32" })).toBe(1);
+    const host = { platform, home: "/fixture", exists: () => { throw new Error("Unexpected filesystem probe"); }, read: () => { throw new Error("Unexpected service read"); } };
+    expect(runSentinelCli(["--check-install", "--json"], io, {}, host)).toBe(1);
     expect(JSON.parse(lines[0]!)).toEqual({ ok: false, status: "unsupported" });
   });
 });

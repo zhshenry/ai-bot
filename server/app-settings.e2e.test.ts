@@ -38,8 +38,8 @@ const providerTurns = (): any[] => existsSync(`${planPath}.evidence.jsonl`)
 const step = (args: Record<string, unknown>, expectError = false) => ({ tool: "app_settings", arguments: args, expectError });
 /** Each app_settings call of a finished turn, as the bot heard it. */
 const results = (turn: any) => turn.evidence.filter((entry: any) => entry.step).map((entry: any) => ({
-  args: entry.step.arguments, isError: Boolean(entry.response.error || entry.response.result?.isError),
-  text: (entry.response.result?.content ?? []).map((part: any) => part.text).join("\n") || JSON.stringify(entry.response.error ?? null),
+  args: entry.step.arguments, isError: !entry.event.ok,
+  text: entry.event.output,
 }));
 const idle = () => expect.poll(async () => (await api("GET", "/api/bots")).bots.every((one: any) => !one.busy), { timeout: 20_000 }).toBe(true);
 
@@ -50,10 +50,10 @@ const start = async (key: string, steps: unknown[], timeoutMs = 20_000) => {
   await api("POST", `/api/bots/${bot.id}/messages`, { threadId: bot.threadId, text: `${key}: please change my settings.` }, 202);
 };
 const finished = async (key: string) => {
-  let turn: any;
-  await expect.poll(() => (turn = providerTurns().find((candidate) => candidate.planKey === key)) !== undefined, { timeout: 30_000 }).toBe(true);
+  const turn = () => providerTurns().find((candidate) => candidate.planKey === key);
+  await expect.poll(() => turn() !== undefined, { timeout: 30_000 }).toBe(true);
   await idle();
-  return turn;
+  return turn();
 };
 
 beforeAll(async () => {
@@ -101,7 +101,7 @@ it("a Full-access owner turn finds a safe setting, applies it with an applied ca
     step({ action: "set", id: "rooms.turnTimeoutMinutes", value: "45" }),
   ]);
   const turn = await finished("SAFE-1");
-  expect(turn.permissionMode, "the turn ran on Full access").toBe("bypassPermissions");
+  expect(turn.approvalMode, "the turn ran on Full access").toBe("full");
   const [found, applied] = results(turn);
   expect(found.isError).toBe(false);
   expect(JSON.parse(found.text).map((hit: any) => hit.id)).toContain("rooms.turnTimeoutMinutes");
@@ -171,7 +171,7 @@ it("a key is never taken as a value: set with a value is refused, set without on
   const turn = await finished("SECRET");
   const [refused, carded] = results(turn);
   expect(refused).toMatchObject({ isError: true, text: expect.stringMatching(/^Never send a key or token as a value\./) });
-  expect(carded).toMatchObject({ isError: false, text: expect.stringMatching(/^A secure card for xAI API key is ready in MausBot\./) });
+  expect(carded).toMatchObject({ isError: false, text: expect.stringMatching(/^A secure card for xAI API key is ready in AI Bot\./) });
   const added = (await messages(bot.threadId)).slice(before);
   expect(added.filter((message) => message.kind === "secret").map((message) => message.secret), "one secure card").toEqual([expect.objectContaining({ label: "xAI API key" })]);
   const everything = JSON.stringify({ results: results(turn).map((result: any) => result.text), messages: await messages(bot.threadId), decisions: (await api("GET", "/api/decisions")).decisions, config: config() });

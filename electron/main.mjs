@@ -1,5 +1,5 @@
-import { installRetiredWorkspaceIpc } from "./retired-workspaces.mjs";
 import "../shared/require-supported-host.mjs";
+import { installRetiredWorkspaceIpc } from "./retired-workspaces.mjs";
 import "../shared/runtime-identity.cjs";
 import { installRetiredPhoneAccess } from "./retired-phone-access.mjs";
 import { colorDotIcons, createCloudLook, lookFile } from "./server-look.mjs";

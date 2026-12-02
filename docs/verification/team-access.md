@@ -1,5 +1,7 @@
 # Chief authority over additional departments
 
+相关旧云端团队、迁移和借用入口已退役。本文保留历史行为说明，失效源码引用使用删除线；验证命令已指向当前退役边界。当前范围见 [退役验收](../requirements/shared/rel005-upstream-retirement-and-identity/workspace-retirement-20261202.md)。
+
 Every bot reaches every other bot, in any department, with nothing to set up:
 departments are folders, not walls. What a department decides is authority. A
 Chief's own department is always its own; in its profile, open **Permissions →
@@ -20,7 +22,7 @@ Run these checks against disposable fixtures only:
 
 ```sh
 pnpm exec vitest run server/peer-roster.test.ts server/peer-roster-owners.test.ts server/chief-of-staff.test.ts server/runtime-coordinator.test.ts server/bot-overview.test.ts src/components/bot-settings/PermissionsSection.test.ts --maxWorkers=2
-pnpm exec vitest run server/room-coordination.e2e.test.ts server/direct-coordination.e2e.test.ts server/cloud-team-open-reach.e2e.test.ts --maxWorkers=2
+pnpm exec vitest run server/room-coordination.e2e.test.ts server/direct-coordination.e2e.test.ts server/retired-workspaces.e2e.test.ts --maxWorkers=2
 AI_BOT_UI_E2E=1 pnpm exec vitest run scripts/testing/team-access-ui.e2e.test.ts --maxWorkers=1
 ```
 

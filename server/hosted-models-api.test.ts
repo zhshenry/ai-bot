@@ -1,4 +1,4 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { tmpdir } from "node:os";
@@ -7,10 +7,16 @@ import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { freePortBlock } from "./testing/ports.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
 import { SessionRegistry } from "./sessions.ts";
+import { remoteWorkspaceRefusal } from "../shared/retired-workspaces.ts";
 
 const root = resolve(import.meta.dirname, "..");
 const modelToken = `aibot_workspace_${"s".repeat(43)}`;
+const modelGrants = {
+  AI_BOT_HOSTED_MODELS: JSON.stringify({ anthropic: ["fixture-model"], openai: ["fixture-model"], openrouter: ["fixture/model"] }),
+  AI_BOT_HOSTED_MODEL_TOKEN: modelToken, AI_BOT_HOSTED_CLAUDE_CLI: "fixture-cli-must-not-run", AI_BOT_HOSTED_CODEX_CLI: "fixture-cli-must-not-run",
+};
 let home: string, port: number, token: string, child: ChildProcess | undefined, log = "";
+let legacyEnv: NodeJS.ProcessEnv;
 
 function call(method: string, path: string, body?: object) {
   return new Promise<{ status: number; body: any; headers: Record<string, unknown> }>((resolve, reject) => {
@@ -35,17 +41,16 @@ beforeAll(async () => {
   writeFileSync(join(layer, "server/index.ts"), `import { writeFileSync } from 'node:fs'; writeFileSync(${JSON.stringify(join(home, "loaded"))}, 'unexpected'); export function register() { return { features: ['admin'] }; }`);
   token = new SessionRegistry({ file: join(data, "sessions.json") }).issue({ label: "Historical model admin", scopes: ["admin", "client"] }).token;
   port = await freePortBlock([0, 1]);
+  legacyEnv = {
+    PATH: dirname(process.execPath), ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
+    HOME: home, USERPROFILE: home, APPDATA: join(home, "appdata"), LOCALAPPDATA: join(home, "localappdata"),
+    TEMP: home, TMP: home, AI_BOT_DATA_DIR: data, AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1),
+    AI_BOT_ENTERPRISE_DIR: layer, AI_BOT_LICENSE_KEY: "retired-model-fixture-only",
+    AI_BOT_ADMIN_URL: "https://admin.example.test",
+    AI_BOT_PUBLIC_URL: "https://workspace.example.test", AI_BOT_LOOPBACK_TRUST: "owner",
+  };
   child = spawn(process.execPath, [join(root, "server/index.ts")], {
-    cwd: root, env: {
-      PATH: dirname(process.execPath), ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-      HOME: home, USERPROFILE: home, APPDATA: join(home, "appdata"), LOCALAPPDATA: join(home, "localappdata"),
-      TEMP: home, TMP: home, AI_BOT_DATA_DIR: data, AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1),
-      AI_BOT_ENTERPRISE_DIR: layer, AI_BOT_LICENSE_KEY: "retired-model-fixture-only",
-      AI_BOT_ADMIN_URL: "https://admin.example.test", AI_BOT_ADMIN_WORKSPACE: "fixture", AI_BOT_ADMIN_MEMBERSHIP: "portal",
-      AI_BOT_PUBLIC_URL: "https://workspace.example.test", AI_BOT_LOOPBACK_TRUST: "owner",
-      AI_BOT_HOSTED_MODELS: JSON.stringify({ anthropic: ["fixture-model"], openai: ["fixture-model"], openrouter: ["fixture/model"] }),
-      AI_BOT_HOSTED_MODEL_TOKEN: modelToken, AI_BOT_HOSTED_CLAUDE_CLI: "fixture-cli-must-not-run", AI_BOT_HOSTED_CODEX_CLI: "fixture-cli-must-not-run",
-    }, stdio: ["ignore", "pipe", "pipe"],
+    cwd: root, env: legacyEnv, stdio: ["ignore", "pipe", "pipe"],
   });
   child.stdout!.on("data", chunk => log += chunk);
   child.stderr!.on("data", chunk => log += chunk);
@@ -61,11 +66,26 @@ afterAll(async () => {
 });
 
 it.each([
+  [{ AI_BOT_ADMIN_WORKSPACE: "fixture", AI_BOT_ADMIN_MEMBERSHIP: "portal" }, remoteWorkspaceRefusal.error],
+  [{}, "Hosted model access requires complete portal-managed configuration."],
+] as const)("rejects hosted model grants before loading a license adapter (%j)", (identity, reason) => {
+  const result = spawnSync(process.execPath, [join(root, "server/index.ts")], {
+    cwd: root, env: { ...legacyEnv, ...modelGrants, ...identity },
+    encoding: "utf8", timeout: 15_000,
+  });
+  expect(result.error).toBeUndefined();
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(reason);
+  expect(result.stderr).not.toContain(modelToken);
+  expect(existsSync(join(home, "loaded"))).toBe(false);
+});
+
+it.each([
   ["GET", "/api/instances"], ["GET", "/api/config"], ["GET", "/api/health/hosted"],
   ["POST", "/api/bots"], ["PATCH", "/api/bots/old/model"], ["PATCH", "/api/bots/old"],
   ["PATCH", "/api/bots/old/tasks/old-thread"], ["PUT", "/api/config"],
   ["POST", "/api/instances/claude/claude-login"], ["POST", "/api/instances/codex/codex-login"],
-] as const)("a complete legacy model catalog and admin session cannot reopen %s %s", async (method, path) => {
+] as const)("a legacy admin session cannot reopen %s %s on a partially configured host", async (method, path) => {
   const response = await call(method, path, method === "GET" ? undefined : {
     name: "Must not activate hosted models", modelSelection: { instanceId: "claude", model: "fixture-model" },
   });
@@ -74,7 +94,7 @@ it.each([
   expect(JSON.stringify(response)).not.toContain("/api/gateway/");
 });
 
-it("does not load a historical license adapter even with model grants", () => {
+it("does not load a historical license adapter on a partially configured host", () => {
   expect(existsSync(join(home, "loaded"))).toBe(false);
   expect(log).not.toContain("enterprise edition for");
 });

@@ -23,9 +23,32 @@
     "/api/team-files",
     "/api/slack/team",
     "/api/auth/exchange",
-    "/api/auth/email"
+    "/api/auth/email",
+    "/api/bot-link",
+    "/api/bot-moves"
   ],
-  "localAuthenticationPaths": ["/api/auth/pairing", "/api/auth/pair", "/api/pair"],
-  "ipcPrefixes": ["sharing:", "lend:", "cloud-account:", "cloud-send:", "team-move:", "one-home:", "own-home:", "two-places:", "organization:", "accounts:", "places-together:"],
-  "ipcChannels": ["workspaces:probe", "workspaces:add", "workspaces:make-home", "workspaces:home-offers"]
+  "localAuthenticationPaths": [
+    "/api/auth/pairing",
+    "/api/auth/pair",
+    "/api/pair"
+  ],
+  "ipcPrefixes": [
+    "sharing:",
+    "lend:",
+    "cloud-account:",
+    "cloud-send:",
+    "team-move:",
+    "one-home:",
+    "own-home:",
+    "two-places:",
+    "organization:",
+    "accounts:",
+    "places-together:"
+  ],
+  "ipcChannels": [
+    "workspaces:probe",
+    "workspaces:add",
+    "workspaces:make-home",
+    "workspaces:home-offers"
+  ]
 }

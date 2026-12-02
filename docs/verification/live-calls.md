@@ -1,5 +1,7 @@
 # Live calls: the call id and the call record
 
+相关旧云端团队、迁移和借用入口已退役。本文保留历史行为说明，失效源码引用使用删除线；验证命令已指向当前退役边界。当前范围见 [退役验收](../requirements/shared/rel005-upstream-retirement-and-identity/workspace-retirement-20261202.md)。
+
 A Live call (OpenAI GPT-Live as the voice, the bot as the brain) leaves two
 things in its chat. Every request spoken on it carries the call's id, and a call
 that went live leaves one "call" row when it ends, which the desktop draws as a
@@ -116,7 +118,7 @@ without the admin scope `live.provider`, never `azureEndpoint` or
 `azureDeployment`. `server/live-access.test.ts` runs each caller above through
 the sign-in gate and the limit. `server/live-azure-access.e2e.test.ts` does it on
 the full server with a made-up key and its `fetch` stubbed.
-`server/hosted-access.test.ts` does it for a shared workspace, with no key saved,
+~~`server/hosted-access.test.ts`~~ does it for a shared workspace, with no key saved,
 so a caller who gets through stops at the setup prompt.
 
 ## A custom endpoint as the Live provider

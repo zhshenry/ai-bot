@@ -104,7 +104,6 @@ const deferredGate = (): DeferredGate => {
 };
 let managedBoatListGate: DeferredGate | null = null;
 let managedBoatCreateGate: DeferredGate | null = null;
-let managedBoatDeleteGate: DeferredGate | null = null;
 const managedBoatRejectedTokens = new Set<string>();
 const managedBoatCreateBodies: Array<Record<string, unknown>> = [];
 type ManagedBoatCreateMode = "refuse" | "ambiguous" | "fail-rename" | "success";
@@ -1106,11 +1105,6 @@ beforeAll(async () => {
           res.statusCode = 409;
           return res.end(JSON.stringify({ ok: false, message: "confirmation mismatch" }));
         }
-        const deleteGate = managedBoatDeleteGate;
-        if (deleteGate) {
-          deleteGate.enter();
-          await deleteGate.wait;
-        }
         if (managedBoatDeleteRemovesRow) {
           managedBoatRows = managedBoatRows.filter((row) => row.id !== deleteMatch[1]);
           managedBoatCreatedIds.delete(deleteMatch[1]!);
@@ -1253,8 +1247,6 @@ describe("harness HTTP API", () => {
     managedBoatListGate = null;
     managedBoatCreateGate?.release();
     managedBoatCreateGate = null;
-    managedBoatDeleteGate?.release();
-    managedBoatDeleteGate = null;
     const deadline = Date.now() + 15_000;
     let stuck = { bots: [] as string[], groups: [] as string[], computers: [] as string[] };
     while (Date.now() < deadline) {
@@ -2584,10 +2576,7 @@ describe("harness HTTP API", () => {
         setup: { bulletin: "", defaultResponder: { kind: "member", botId: outsider.id } },
       })).body.group;
       const nonChief = await createOperator(outsiderChannel.threadId, "Non-Chief Operator", outsider.id);
-      expect(nonChief).toEqual({
-        status: 403,
-        body: { error: "only a section's Chief of Staff can create operator bots" },
-      });
+      expect(nonChief).toMatchObject({ status: 201, body: { state: "applied" } });
       const denied = await createOperator(outsiderChannel.threadId, "Forbidden Operator");
       expect(denied).toEqual({
         status: 403,
@@ -2696,47 +2685,41 @@ describe("harness HTTP API", () => {
       for (const bot of bots) expect((await api("DELETE", `/api/bots/${bot.id}`)).status).toBe(200);
     }
   });
-
-  it("binds Chief room management to the bearer and rechecks it after a slow body", async () => {
-    const chief = (await api("POST", "/api/bots")).body.bot;
+  it("binds Bot room management to the bearer and rechecks membership after a slow body", async () => {
+    const bot = (await api("POST", "/api/bots")).body.bot;
     const peer = (await api("POST", "/api/bots")).body.bot;
-    const room = (await api("POST", "/api/groups", { name: "Guarded room", memberIds: [chief.id, peer.id] })).body.group;
+    const room = (await api("POST", "/api/groups", { name: "Guarded room", memberIds: [bot.id, peer.id] })).body.group;
     let held: Awaited<ReturnType<typeof delayedJsonBody>> | undefined;
     try {
-      await api("PATCH", `/api/bots/${chief.id}`, { chiefOfStaff: true });
-      const nonChiefToken = await mintTestCapability(BASE, peer.id, peer.threadId);
       for (const route of ["create-room", "manage-room"] as const) {
-        const body = route === "create-room" ? { name: "Must not exist", memberIds: [peer.id] }
-          : { roomId: room.id, action: "rename", name: "Must not change" };
+        const body = route === "create-room" ? { name: "Member room", memberIds: [peer.id] } : { roomId: room.id, action: "rename", name: "Member rename" };
         expect((await chiefRoomRequest(BASE, "", route, body)).status).toBe(401);
-        expect((await chiefRoomRequest(BASE, nonChiefToken, route, body)).status).toBe(403);
-        const forged = await chiefRoomRequest(BASE, nonChiefToken, route, { ...body, fromBotId: chief.id, fromThreadId: chief.threadId });
+        const peerToken = await mintTestCapability(BASE, peer.id, peer.threadId);
+        const accepted = await chiefRoomRequest(BASE, peerToken, route, body);
+        expect(accepted.status).toBe(route === "create-room" ? 201 : 200);
+        if (route === "create-room") await api("DELETE", `/api/groups/${accepted.body.id}`);
+        const forged = await chiefRoomRequest(BASE, peerToken, route, { ...body, fromBotId: bot.id, fromThreadId: bot.threadId });
         expect(forged.status).toBe(403);
         expect(forged.body.error).toMatch(/different bot/);
-        let token = await mintTestCapability(BASE, chief.id, chief.threadId);
+        const token = await mintTestCapability(BASE, bot.id, bot.threadId);
         expect((await chiefRoomRequest(BASE, token, route, { ...body, fromThreadId: peer.threadId })).status).toBe(403);
         held = await delayedJsonBody("POST", `/api/internal/${route}`, body, { authorization: `Bearer ${token}` });
-        await mintTestCapability(BASE, chief.id, chief.threadId);
-        const expired = await held.finish();
-        expect(expired.status).toBe(401);
-        expect(expired.body.error).toMatch(/turn has already ended/);
-        held.close();
-        held = undefined;
-        token = await mintTestCapability(BASE, chief.id, chief.threadId, { kind: "connectors" });
-        expect((await chiefRoomRequest(BASE, token, route, body)).status).toBe(403);
+        await mintTestCapability(BASE, bot.id, bot.threadId);
+        expect((await held.finish()).status).toBe(401);
+        held.close(); held = undefined;
+        const external = await mintTestCapability(BASE, bot.id, bot.threadId, { kind: "connectors" });
+        expect((await chiefRoomRequest(BASE, external, route, body)).status).toBe(403);
       }
-      const token = await mintTestCapability(BASE, chief.id, chief.threadId);
-      held = await delayedJsonBody("POST", "/api/internal/manage-room", { roomId: room.id, action: "rename", name: "Demoted" }, { authorization: `Bearer ${token}` });
-      await api("PATCH", `/api/bots/${chief.id}`, { chiefOfStaff: false });
+      const token = await mintTestCapability(BASE, bot.id, bot.threadId);
+      held = await delayedJsonBody("POST", "/api/internal/manage-room", { roomId: room.id, action: "rename", name: "Not a member" }, { authorization: `Bearer ${token}` });
+      expect((await api("PATCH", `/api/groups/${room.id}`, { memberIds: [peer.id] })).status).toBe(200);
       expect((await held.finish()).status).toBe(403);
       const groups = (await api("GET", "/api/bots?messages=0")).body.groups;
-      expect(groups.find((group: { id: string }) => group.id === room.id).name).toBe("Guarded room");
-      expect(groups.some((group: { name: string }) => group.name === "Must not exist")).toBe(false);
-      expect((await fetch(`${BASE}/api/internal/move-bot`, { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify({ targetBotId: peer.id, section: "Elsewhere" }) })).status).toBe(404);
+      expect(groups.find((group: { id: string }) => group.id === room.id).name).toBe("Member rename");
     } finally {
       held?.close();
       await api("DELETE", `/api/groups/${room.id}`);
-      await api("DELETE", `/api/bots/${chief.id}`);
+      await api("DELETE", `/api/bots/${bot.id}`);
       await api("DELETE", `/api/bots/${peer.id}`);
     }
   });
@@ -2907,13 +2890,13 @@ describe("harness HTTP API", () => {
     }
   });
 
-  it("lets only a Chief read the team library from its turn", async () => {
+  it("lets every active Bot read the shared template library from its turn", async () => {
     const helper = (await api("POST", "/api/bots")).body.bot;
     try {
       const token = await mintTestCapability(BASE, helper.id, helper.threadId);
       const response = await fetch(`${BASE}/api/internal/team-library`, { headers: { authorization: `Bearer ${token}` } });
-      expect(response.status).toBe(403);
-      expect(await response.json()).toEqual({ error: "Only an active Chief may plan team setup" });
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ teams: expect.any(Array) });
     } finally {
       await api("DELETE", `/api/bots/${helper.id}`);
     }
@@ -4427,69 +4410,27 @@ describe("harness HTTP API", () => {
     }
   });
 
-  it("keeps a deletion target that changes during slow cloud cleanup", async () => {
-    const chief = (await api("POST", "/api/bots", { name: "Deletion Chief", section: "Deletion race" })).body.bot;
-    const target = (await api("POST", "/api/bots", { name: "Deletion Target", section: "Deletion race" })).body.bot;
-    let targetDeleted = false;
+  it("refuses automated bot deletion before touching a managed Boat desktop", async () => {
+    const chief = (await api("POST", "/api/bots", { name: "Deletion Chief" })).body.bot;
+    const target = (await api("POST", "/api/bots", { name: "Deletion Target" })).body.bot;
     try {
       expect((await api("PATCH", `/api/bots/${chief.id}`, { chiefOfStaff: true, approvalMode: "ask" })).status).toBe(200);
-      expect((await api("PUT", "/api/config", { box: { token: "box_route" } })).status).toBe(200);
-      managedBoatRows = [{
-        id: "bx_456789ab",
-        name: managedBoatNameForFixture(target.id),
-        state: "archived",
-      }];
-
-      // Applies at Ask too: the Chief's own deletion request runs the guarded lifecycle, with no card.
+      await api("PUT", "/api/config", { box: { token: "box_route" } });
+      managedBoatRows = [{ id: "bx_456789ab", name: managedBoatNameForFixture(target.id), state: "archived" }];
       const token = await mintTestCapability(BASE, chief.id, chief.threadId);
-      managedBoatDeleteGate = deferredGate();
-      const deleting = fetch(`${BASE}/api/internal/bot-deletion-requests`, {
-        method: "POST",
-        headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-        body: JSON.stringify({
-          fromBotId: chief.id,
-          fromThreadId: chief.threadId,
-          targetBotId: target.id,
-          reason: "Verify a deletion stays bound to the exact target profile",
-        }),
+      const response = await fetch(`${BASE}/api/internal/bot-deletion-requests`, {
+        method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+        body: JSON.stringify({ fromBotId: chief.id, fromThreadId: chief.threadId, targetBotId: target.id, reason: "Remove this bot" }),
       });
-      await managedBoatDeleteGate.entered;
-      const changed = await api("PATCH", `/api/bots/${target.id}`, {
-        title: "Changed while cloud cleanup was pending",
-      });
-      expect(changed.status).toBe(200);
-      managedBoatDeleteGate.release();
-      managedBoatDeleteGate = null;
-
-      const response = await deleting;
-      expect(response.status).toBe(201);
-      expect(await response.json()).toMatchObject({
-        applied: false,
-        state: "cancelled",
-        result: { state: "cancelled", error: expect.stringMatching(/deletion target changed/i) },
-      });
-      const fleet = (await api("GET", "/api/bots?messages=0")).body.bots;
-      expect(fleet.find((candidate: { id: string }) => candidate.id === target.id)).toMatchObject({
-        title: "Changed while cloud cleanup was pending",
-      });
-      expect(managedBoatDeleteConfirmations).toHaveLength(1);
+      expect(response.status).toBe(403);
+      expect(await response.json()).toMatchObject({ error: expect.stringContaining("Only the person can delete bots") });
+      expect(managedBoatDeleteConfirmations).toHaveLength(0);
+      expect((await api("GET", "/api/bots?messages=0")).body.bots).toContainEqual(expect.objectContaining({ id: target.id, name: target.name }));
     } finally {
-      managedBoatDeleteGate?.release();
-      managedBoatDeleteGate = null;
       managedBoatRows = [];
-      managedBoatDeleteConfirmations.length = 0;
-      await api("POST", `/api/bots/${chief.id}/interrupt`, {}).catch(() => undefined);
-      const removed = await api("DELETE", `/api/bots/${target.id}`).catch(() => undefined);
-      targetDeleted = removed?.status === 200 || removed?.status === 404;
-      if (!targetDeleted) await api("DELETE", `/api/bots/${target.id}`).catch(() => undefined);
-      // Clear the Boat token before deleting the Chief: with a token set, a busy bot's delete is refused with 409.
-      await api("PUT", "/api/config", { box: { token: "" } }).catch(() => undefined);
-      // interruptTurn is asynchronous: wait for the Chief to settle, or the delete guards refuse it.
-      await expect.poll(async () =>
-        (await api("GET", "/api/bots?messages=0")).body.bots.find((bot: { id: string }) => bot.id === chief.id)?.busy !== true,
-      { timeout: 15_000 }).toBe(true);
-      await api("DELETE", `/api/bots/${chief.id}`).catch(() => undefined);
-      expect((await api("GET", "/api/bots")).body.bots.some((bot: { id: string }) => bot.id === chief.id)).toBe(false);
+      await api("PUT", "/api/config", { box: { token: "" } });
+      await api("DELETE", `/api/bots/${target.id}`);
+      await api("DELETE", `/api/bots/${chief.id}`);
       boatRouteCalls.length = 0;
     }
   });
@@ -8558,7 +8499,7 @@ describe("harness HTTP API", () => {
     }
   });
 
-  it.each([false, true])("completes remote MCP OAuth only in its initiating admin session (pre-registered: %s)", async (registered) => {
+  it.each([false, true])("completes local MCP OAuth only in its initiating admin session (pre-registered: %s)", async (registered) => {
     const client = { clientId: "headless-corp", clientSecret: "headless-private-secret", scopes: ["mcp", "offline_access"] };
     const oauth = await startFakeOAuth(registered ? { noRegistration: true, preRegistered: { [client.clientId]: client.clientSecret } } : {});
     const fake = await startFakeHttpMcp({ acceptBearer: oauth.isValid, wwwAuthenticate: oauth.challenge });
@@ -8576,7 +8517,7 @@ describe("harness HTTP API", () => {
     const remote = async (token: string, method: string, path: string, body?: unknown) => {
       const response = await fetch(`${BASE}${path}`, {
         method,
-        headers: { authorization: `Bearer ${token}`, "x-forwarded-for": "192.0.2.10", "content-type": "application/json" },
+        headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       });
       return { status: response.status, body: await response.json() as any, cache: response.headers.get("cache-control") };
@@ -8590,7 +8531,7 @@ describe("harness HTTP API", () => {
       const started = await remote(alice, "POST", base);
       expect(started.status).toBe(200);
       expect(started.cache).toBe("no-store");
-      expect(started.body.auth.pasteBack).toBe(true);
+      expect(started.body.auth.pasteBack).toBeUndefined();
       const path = `${base}/${started.body.auth.flowId}`;
       const approval = await fetch(started.body.auth.authorizationUrl, { redirect: "manual" });
       const callbackUrl = approval.headers.get("location")!;
@@ -8626,57 +8567,6 @@ describe("harness HTTP API", () => {
     }
   });
 
-  it("brings a sign-in started in a browser on another computer back to this server's https address", async () => {
-    const oauth = await startFakeOAuth();
-    const fake = await startFakeHttpMcp({ acceptBearer: oauth.isValid, wwwAuthenticate: oauth.challenge });
-    const opened = await api("POST", "/api/auth/pairing", { scopes: ["admin", "client"] });
-    const token = (await api("POST", "/api/auth/pair", { code: opened.body.code })).body.token as string;
-    // What the edge proxy in front of My Cloud hands the server; node's fetch drops a custom Host header.
-    const viaProxy = (method: string, path: string, headers: Record<string, string> = {}, body?: unknown) =>
-      new Promise<{ status: number; text: string; headers: Record<string, unknown> }>((resolve, reject) => {
-        const req = request({
-          hostname: "127.0.0.1", port: PORT, path, method,
-          headers: { host: "cloud.example", "x-forwarded-proto": "https", "x-forwarded-for": "192.0.2.20", ...headers },
-        }, (res) => {
-          let raw = "";
-          res.on("data", (chunk) => (raw += chunk));
-          res.on("end", () => resolve({ status: res.statusCode ?? 0, text: raw, headers: res.headers }));
-        });
-        req.on("error", reject);
-        req.end(body === undefined ? undefined : JSON.stringify(body));
-      });
-    const signedIn = { authorization: `Bearer ${token}`, origin: "https://cloud.example", "content-type": "application/json" };
-    const base = "/api/mcp/servers/whop/sign-in";
-    try {
-      expect((await api("POST", "/api/mcp/servers", { name: "whop", url: fake.url })).status).toBe(201);
-      const started = await viaProxy("POST", base, signedIn);
-      expect(started.status).toBe(200);
-      const auth = JSON.parse(started.text).auth;
-      expect(auth.pasteBack).toBeUndefined();
-      expect(new URL(auth.authorizationUrl).searchParams.get("redirect_uri")).toBe("https://cloud.example/mcp-oauth/callback");
-      const callback = new URL((await fetch(auth.authorizationUrl, { redirect: "manual" })).headers.get("location")!);
-      expect(callback.origin + callback.pathname).toBe("https://cloud.example/mcp-oauth/callback");
-
-      const forged = new URL(callback);
-      forged.searchParams.set("state", "forged");
-      expect((await viaProxy("GET", forged.pathname + forged.search)).status).toBe(400);
-      expect(JSON.parse((await viaProxy("GET", `${base}/${auth.flowId}`, signedIn)).text).auth.phase).toBe("waiting");
-
-      const page = await viaProxy("GET", callback.pathname + callback.search);
-      expect(page.status).toBe(200);
-      expect(page.text).toBe("Signed in. You can close this tab and return to AI Bot.");
-      expect(page.headers).toMatchObject({ "cache-control": "no-store", "referrer-policy": "no-referrer", "content-type": "text/plain; charset=utf-8" });
-      expect(page.text).not.toContain(callback.searchParams.get("code"));
-      expect(JSON.parse((await viaProxy("GET", `${base}/${auth.flowId}`, signedIn)).text).auth.phase).toBe("succeeded");
-      expect((await viaProxy("GET", callback.pathname + callback.search)).status).toBe(409);
-      expect(oauth.counts.token).toBe(1);
-      expect((await api("POST", "/api/mcp/servers/whop/test")).body.ok).toBe(true);
-    } finally {
-      await api("DELETE", "/api/mcp/servers/whop").catch(() => undefined);
-      await viaProxy("POST", "/api/auth/logout", signedIn).catch(() => undefined);
-      await oauth.close();
-    }
-  });
 
   it("round-trips the UI language and clears it back to system", async () => {
     const set = await api("PUT", "/api/config", { language: "de" });
@@ -9201,8 +9091,8 @@ describe("harness HTTP API", () => {
       }
     });
 
-    it("never offers it to a bot made with a description", async () => {
-      const bot = (await api("POST", "/api/bots", { name: "Described", description: "Files bugs." })).body.bot;
+    it("never offers it to a bot with standing role instructions", async () => {
+      const bot = (await api("POST", "/api/bots", { name: "Described", settings: { soul: "File bugs and verify the fix." } })).body.bot;
       try {
         expect(bot.messages[0].setupOffer).toBeUndefined();
         expect((await api("PATCH", `/api/bots/${bot.id}`, { modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } })).status).toBe(200);
@@ -9333,7 +9223,7 @@ describe("harness HTTP API", () => {
   it("keeps skill authoring on by default and persists an explicit opt-out", async () => {
     const before = await api("GET", "/api/config");
     expect(before.status).toBe(200);
-    expect(before.body.features).toEqual({ browser: false, skillAuthoring: true, skillReview: false, skillReviewSteps: 10, skillsLibrary: false, shareLearnedSkills: "off", showToolCalls: false, sharedComputers: false, claudeUserMcp: false, claudeUserSkills: false, autoRecall: true, roomMemoryCapture: false, parallelRoomJobs: true, savedSteps: true, savedStepsHere: false, skillBurger: true, threadTabs: false, usbPhoneTakeover: false });
+    expect(before.body.features).toEqual({ browser: false, skillAuthoring: true, skillReview: false, skillReviewSteps: 10, skillsLibrary: false, shareLearnedSkills: "off", showToolCalls: false, sharedComputers: false, claudeUserMcp: false, claudeUserSkills: false, autoRecall: true, roomMemoryCapture: false, parallelRoomJobs: true, savedSteps: true, savedStepsHere: false, threadTabs: false });
     const untouched = JSON.parse(readFileSync(join(home, ".aibot", "config.json"), "utf8"));
     expect(untouched.features?.skillAuthoring).toBeUndefined();
     expect(untouched.features?.skillReview).toBeUndefined();
@@ -9343,21 +9233,26 @@ describe("harness HTTP API", () => {
       features: { skillAuthoring: false },
     });
     expect(saved.status).toBe(200);
-    expect(saved.body.features).toEqual({ browser: false, skillAuthoring: false, skillReview: false, skillReviewSteps: 10, skillsLibrary: false, shareLearnedSkills: "off", showToolCalls: false, sharedComputers: false, claudeUserMcp: false, claudeUserSkills: false, autoRecall: true, roomMemoryCapture: false, parallelRoomJobs: true, savedSteps: true, savedStepsHere: false, skillBurger: true, threadTabs: false, usbPhoneTakeover: false });
+    expect(saved.body.features).toEqual({ browser: false, skillAuthoring: false, skillReview: false, skillReviewSteps: 10, skillsLibrary: false, shareLearnedSkills: "off", showToolCalls: false, sharedComputers: false, claudeUserMcp: false, claudeUserSkills: false, autoRecall: true, roomMemoryCapture: false, parallelRoomJobs: true, savedSteps: true, savedStepsHere: false, threadTabs: false });
 
     const disk = JSON.parse(readFileSync(join(home, ".aibot", "config.json"), "utf8"));
     // Earlier browser coverage may have persisted its own toggle: opting out must preserve sibling settings.
     expect(disk.features).toEqual({ ...untouched.features, skillAuthoring: false });
 
-    const burger = await api("PATCH", "/api/config", { features: { skillBurger: false, threadTabs: true, roomFeed: true } });
-    expect(burger.body.features).toMatchObject({ skillBurger: false, threadTabs: true });
-    expect(burger.body.features).not.toHaveProperty("roomFeed");
-    expect(JSON.parse(readFileSync(join(home, ".aibot", "config.json"), "utf8")).features).toMatchObject({ skillBurger: false, threadTabs: true });
-    await api("PATCH", "/api/config", { features: { skillBurger: true, threadTabs: false } });
+    const tabs = await api("PATCH", "/api/config", { features: { threadTabs: true, skillBurger: false, usbPhoneTakeover: true, roomFeed: true } });
+    expect(tabs.status).toBe(200);
+    expect(tabs.body.features.threadTabs).toBe(true);
+    const persisted = JSON.parse(readFileSync(join(home, ".aibot", "config.json"), "utf8")).features;
+    expect(persisted.threadTabs).toBe(true);
+    for (const retired of ["skillBurger", "usbPhoneTakeover", "roomFeed"]) {
+      expect(tabs.body.features).not.toHaveProperty(retired);
+      expect(persisted).not.toHaveProperty(retired);
+    }
+    await api("PATCH", "/api/config", { features: { threadTabs: false } });
 
     const tools = await api("PATCH", "/api/config", { features: { showToolCalls: true } });
     expect(tools.status).toBe(200);
-    expect(tools.body.features).toEqual({ browser: false, skillAuthoring: false, skillReview: false, skillReviewSteps: 10, skillsLibrary: false, shareLearnedSkills: "off", showToolCalls: true, sharedComputers: false, claudeUserMcp: false, claudeUserSkills: false, autoRecall: true, roomMemoryCapture: false, parallelRoomJobs: true, savedSteps: true, savedStepsHere: false, skillBurger: true, threadTabs: false, usbPhoneTakeover: false });
+    expect(tools.body.features).toEqual({ browser: false, skillAuthoring: false, skillReview: false, skillReviewSteps: 10, skillsLibrary: false, shareLearnedSkills: "off", showToolCalls: true, sharedComputers: false, claudeUserMcp: false, claudeUserSkills: false, autoRecall: true, roomMemoryCapture: false, parallelRoomJobs: true, savedSteps: true, savedStepsHere: false, threadTabs: false });
 
     const bot = (await api("POST", "/api/bots", {})).body.bot;
     try {
@@ -10860,7 +10755,15 @@ describe("harness HTTP API", () => {
       expect((await read({}, "")).status).toBe(401);
       expect((await read({ fromBotId: other.id })).status).toBe(403);
       expect((await read({ fromThreadId: other.threadId })).status).toBe(403);
-      expect((await read({ forBotId: other.id })).status).toBe(403);
+      const peer = await read({ forBotId: other.id });
+      expect(peer.status).toBe(200);
+      expect(peer.body.triggers).toEqual([expect.objectContaining({ id: routineIds[1], kind: "schedule", enabled: false })]);
+      const peerDetail = await read({ forBotId: other.id, triggerId: routineIds[1]! });
+      expect(peerDetail.body.trigger.id).toBe(routineIds[1]);
+      for (const result of [peer.body.triggers[0], peerDetail.body.trigger]) {
+        for (const key of ["instructions", "prompt", "address", "recentFires", "latestRun"]) expect(result).not.toHaveProperty(key);
+      }
+      expect((await read({ forBotId: other.id, triggerId: routineIds[1]!, includeAddress: "1" })).status).toBe(403);
       expect((await read({ includeAddress: "1" })).status).toBe(400);
       const listed = await read();
       expect(listed.status).toBe(200);
@@ -10870,9 +10773,10 @@ describe("harness HTTP API", () => {
       expect(JSON.stringify(listed.body)).not.toContain(hook.body.credential.secret);
       expect((await read({ triggerId: routineIds[1]! })).body).toMatchObject({ missing: true });
       const detail = await read({ triggerId: webhookId });
-      expect(detail.body.trigger).not.toHaveProperty("address");
+      expect(detail.body).not.toHaveProperty("address");
+      expect(JSON.stringify(detail.body)).not.toContain(hook.body.credential.secret);
       const address = await read({ triggerId: webhookId, includeAddress: "1" });
-      expect(address.body.trigger.address).toMatchObject({ url: hook.body.credential.url, bearer: hook.body.credential.secret });
+      expect(address.body.address).toMatchObject({ url: hook.body.credential.url, bearer: hook.body.credential.secret });
     } finally {
       if (webhookId) await api("DELETE", `/api/webhooks/${webhookId}`);
       for (const id of routineIds) await api("DELETE", `/api/routines/${id}`);
@@ -10880,17 +10784,12 @@ describe("harness HTTP API", () => {
     }
   });
 
-  it("applies a bot's own chat-created trigger and a teammate's at once, each with its card", async () => {
+  it("runs a bot's own chat-created trigger and keeps its result in the owner's chat", async () => {
     const bot = (await api("POST", "/api/bots", {})).body.bot;
     let routineId = "";
     let orphanRoutineId = "";
     let legacyRoutineId = "";
-    let adminToken = "";
     try {
-      const opened = await api("POST", "/api/auth/pairing", { scopes: ["admin", "client"] });
-      const paired = await api("POST", "/api/auth/pair", { code: opened.body.code, label: "Trigger settings fixture" });
-      expect(paired.status).toBe(200);
-      adminToken = paired.body.token;
       const selected = await api("PATCH", `/api/bots/${bot.id}`, {
         approvalMode: "ask",
         modelSelection: { instanceId: "claude", model: "claude-sonnet-5" },
@@ -11038,62 +10937,8 @@ describe("harness HTTP API", () => {
           },
         }),
       });
-      expect(crossProposed.status).toBe(201);
-      // Applied at once for a teammate too (Triggers v2): no card waits on the person.
-      const crossProposal = z.object({ requestId: z.string(), state: z.literal("applied"), result: z.object({ resultId: z.string() }).passthrough() }).passthrough().parse(await crossProposed.json());
-      const crossState = (await api("GET", "/api/bots")).body;
-      const crossCard = crossState.bots
-        .find((candidate: { id: string }) => candidate.id === bot.id)
-        ?.messages.find((message: { card?: { requestId?: string } }) => message.card?.requestId === crossProposal.requestId);
-      expect(crossCard?.card.title).toContain(`for @${teammate.name}`);
-      const crossRoutine = (await api("GET", "/api/routines")).body.routines
-        .find((routine: { id: string }) => routine.id === crossProposal.result.resultId);
-      expect(crossRoutine).toMatchObject({ botId: teammate.id, sourceThreadId: bot.threadId, enabled: true });
-      expect((await api("PATCH", `/api/bots/${teammate.id}`, {
-        modelSelection: { instanceId: "ghost", model: "unavailable-fixture" },
-      })).status).toBe(200);
-      expect((await api("POST", `/api/bots/${teammate.id}/read`, { threadId: teammate.threadId })).status).toBe(200);
-      const crossEvents = await openSse(`${BASE}/api/events`);
-      let crossRun;
-      try {
-        crossRun = await api("POST", `/api/routines/${crossRoutine.id}/run`);
-        const failedNotice = await crossEvents.until(
-          (frame) => frame.kind === "notify" && frame.notification?.kind === "routine-failed",
-          5_000,
-        );
-        expect(failedNotice.notification).toMatchObject({ botId: teammate.id, threadId: teammate.threadId });
-      } finally {
-        crossEvents.close();
-      }
-      expect(crossRun.status).toBe(201);
-      await expect.poll(async () => {
-        const destination = (await api("GET", `/api/threads/${teammate.threadId}/messages`)).body;
-        return destination.messages.filter(
-          (message: { automation?: { runId?: string; failed?: true } }) =>
-            message.automation?.runId === crossRun.body.run.id && message.automation?.failed === true,
-        );
-      }, { timeout: 5_000 }).toHaveLength(1);
-      expect((await api("GET", `/api/threads/${bot.threadId}/messages`)).body.messages.some(
-        (message: { automation?: { runId?: string }; routineRun?: { runId?: string } }) =>
-          message.automation?.runId === crossRun.body.run.id || message.routineRun?.runId === crossRun.body.run.id,
-      )).toBe(false);
-      const crossStateAfterRun = (await api("GET", "/api/bots?messages=0")).body;
-      expect(crossStateAfterRun.bots.find((candidate: { id: string }) => candidate.id === teammate.id)
-        ?.tasks.find((task: { threadId: string }) => task.threadId === teammate.threadId)?.unread).toBe(true);
-
-      const movedResponse = await fetch(`${BASE}/api/bots/${teammate.id}`, { method: "PATCH", headers: { authorization: `Bearer ${adminToken}`, "content-type": "application/json" }, body: JSON.stringify({ section: "Private routine work" }) });
-      const moved = { status: movedResponse.status, body: await movedResponse.json() };
-      expect(moved.status, JSON.stringify(moved.body)).toBe(200);
-      const movedRun = await api("POST", `/api/routines/${crossRoutine.id}/run`);
-      expect(movedRun.status).toBe(201);
-      await expect.poll(async () => {
-        const runs = (await api("GET", "/api/routines")).body.runs;
-        return runs.find((run: { id: string }) => run.id === movedRun.body.run.id)?.status;
-      }, { timeout: 5_000 }).toBe("failed");
-      expect((await api("GET", `/api/threads/${bot.threadId}/messages`)).body.messages.some(
-        (message: { automation?: { runId?: string }; routineRun?: { runId?: string } }) =>
-          message.automation?.runId === movedRun.body.run.id || message.routineRun?.runId === movedRun.body.run.id,
-      )).toBe(false);
+      expect(crossProposed.status).toBe(403);
+      expect((await api("GET", "/api/routines")).body.routines.filter((routine: { botId: string }) => routine.botId === teammate.id)).toHaveLength(0);
       await api("DELETE", `/api/bots/${teammate.id}`);
 
       // The fixture turn is hung: once stopped, the ghost provider forces a deterministic dispatch failure.
@@ -11231,6 +11076,7 @@ describe("harness HTTP API", () => {
           type: "interval",
           everyMinutes: 15,
           anchorAt: Date.parse("2026-08-28T10:00:00Z"),
+          timeZone: "UTC",
           weekdays: [1, 3, 5],
           window: { start: "09:00", end: "17:00" },
           endsAt: Date.parse("2026-09-30T18:00:00Z"),
@@ -11255,8 +11101,8 @@ describe("harness HTTP API", () => {
         }).passthrough()),
       }).parse(await listed.json());
       const legacyResult = listedBody.triggers.find((routine) => routine.id === legacyRoutineId)!;
-      expect(legacyResult.continuity).toBe(true);
-      expect(legacyResult.runOnStartup).toBe(true);
+      expect(legacyResult).not.toHaveProperty("continuity");
+      expect(legacyResult).not.toHaveProperty("runOnStartup");
       expect(legacyResult.instructions).not.toContain(fakeSecret);
       expect(legacyResult.name).not.toContain(fakeNameSecret);
       expect(legacyResult.instructions).toContain("redacted");
@@ -11265,6 +11111,7 @@ describe("harness HTTP API", () => {
         type: "interval",
         everyMinutes: 15,
         anchorAt: "2026-08-28T10:00:00.000Z",
+        timeZone: "UTC",
         weekdays: ["monday", "wednesday", "friday"],
         window: { start: "09:00", end: "17:00" },
         endsAt: "2026-09-30T18:00:00.000Z",
@@ -11283,7 +11130,6 @@ describe("harness HTTP API", () => {
       expect(wrongThread.status).toBe(403);
     } finally {
       if (legacyRoutineId) await api("DELETE", `/api/routines/${legacyRoutineId}`);
-      if (adminToken) await fetch(`${BASE}/api/auth/logout`, { method: "POST", headers: { authorization: `Bearer ${adminToken}` } });
       if (orphanRoutineId) await api("DELETE", `/api/routines/${orphanRoutineId}`);
       if (routineId) await api("DELETE", `/api/routines/${routineId}`);
       await api("POST", `/api/bots/${bot.id}/interrupt`);
@@ -11291,7 +11137,7 @@ describe("harness HTTP API", () => {
     }
   });
 
-  it("acts on a teammate's trigger at once, and only while that teammate is in its department", async () => {
+  it("keeps automation changes with their owner across groups and Chief status", async () => {
     const chief = (await api("POST", "/api/bots", { name: "Acting chief" })).body.bot;
     let teammateId = "";
     let outsiderId = "";
@@ -11336,7 +11182,7 @@ describe("harness HTTP API", () => {
         forBotId: outsider.id,
       });
       expect(outOfSection.status).toBe(403);
-      expect(z.object({ error: z.string() }).parse(await outOfSection.json()).error).toMatch(/set up by bots in its own group or by its Chief/);
+      expect(z.object({ error: z.string() }).parse(await outOfSection.json()).error).toMatch(/only its own automations/i);
 
       const unknown = await post({
         fromBotId: chief.id,
@@ -11354,7 +11200,8 @@ describe("harness HTTP API", () => {
         triggerId: ownRoutine.id,
         forBotId: teammate.id,
       });
-      expect(wrongOwner.status).toBe(404);
+      expect(wrongOwner.status).toBe(403);
+      expect((await api("PATCH", `/api/bots/${chief.id}`, { chiefOfStaff: true })).status).toBe(200);
 
       const proposed = await post({
         fromBotId: chief.id,
@@ -11363,17 +11210,8 @@ describe("harness HTTP API", () => {
         triggerId: teammateRoutine.id,
         forBotId: teammate.id,
       });
-      expect(proposed.status).toBe(201);
-      const proposal = z.object({ requestId: z.string(), state: z.literal("applied") }).passthrough().parse(await proposed.json());
-      const proposerState = (await api("GET", "/api/bots")).body;
-      const card = proposerState.bots
-        .find((candidate: { id: string }) => candidate.id === chief.id)
-        ?.messages.find((message: { card?: { requestId?: string } }) => message.card?.requestId === proposal.requestId);
-      expect(card?.card.title).toContain(`for @${teammate.name}`);
-
-      const paused = (await api("GET", "/api/routines")).body.routines
-        .find((routine: { id: string }) => routine.id === teammateRoutine.id);
-      expect(paused).toMatchObject({ botId: teammate.id, enabled: false });
+      expect(proposed.status).toBe(403);
+      expect((await api("GET", "/api/routines")).body.routines).toContainEqual(expect.objectContaining({ id: teammateRoutine.id, enabled: true }));
 
       expect((await api("PATCH", `/api/bots/${teammate.id}`, { section: "Moved away" })).status).toBe(200);
       const refused = await post({
@@ -11384,9 +11222,7 @@ describe("harness HTTP API", () => {
         forBotId: teammate.id,
       });
       expect(refused.status).toBe(403);
-      const stillPaused = (await api("GET", "/api/routines")).body.routines
-        .find((routine: { id: string }) => routine.id === teammateRoutine.id);
-      expect(stillPaused).toMatchObject({ enabled: false });
+      expect((await api("GET", "/api/routines")).body.routines).toContainEqual(expect.objectContaining({ id: teammateRoutine.id, enabled: true }));
     } finally {
       await api("DELETE", `/api/bots/${chief.id}`);
       if (teammateId) await api("DELETE", `/api/bots/${teammateId}`);
@@ -11394,7 +11230,7 @@ describe("harness HTTP API", () => {
     }
   });
 
-  it("applies a teammate's triggers at once, with no open-card budget to run out of", async () => {
+  it("repeated cross-bot requests never create a routine or block the owner's next request", async () => {
     const bot = (await api("POST", "/api/bots", {})).body.bot;
     const teammate = (await api("POST", "/api/bots", {})).body.bot;
     try {
@@ -11408,10 +11244,9 @@ describe("harness HTTP API", () => {
       const routine = (name: string) => ({ name, instructions: `Run ${name}.`, schedule: { type: "weekly", time: "09:00", weekdays: ["monday"] }, runOn: "maus" });
       for (let index = 0; index < 9; index += 1) {
         const teammates = await post({ action: "create", kind: "schedule", forBotId: teammate.id, routine: routine(`Teammate ${index}`) });
-        expect(teammates.status).toBe(201);
-        expect(await teammates.json()).toMatchObject({ state: "applied" });
+        expect(teammates.status).toBe(403);
       }
-      expect((await api("GET", "/api/routines")).body.routines.filter((candidate: { botId: string }) => candidate.botId === teammate.id)).toHaveLength(9);
+      expect((await api("GET", "/api/routines")).body.routines.filter((candidate: { botId: string }) => candidate.botId === teammate.id)).toHaveLength(0);
       const own = await post({ action: "create", kind: "schedule", routine: routine("Own brief") });
       expect(own.status).toBe(201);
       const applied = z.object({ state: z.literal("applied"), result: z.object({ resultId: z.string() }).passthrough() }).passthrough().parse(await own.json());
@@ -11502,7 +11337,7 @@ describe("harness HTTP API", () => {
     }
   });
 
-  it("only lets a section's Chief of Staff change another bot's profile, which applies at Ask with an Undo", async () => {
+  it("keeps a teammate's title private to its owner and allows a reversible peer name change", async () => {
     const a = (await api("POST", "/api/bots", { name: "Ari" })).body.bot;
     const b = (await api("POST", "/api/bots", { name: "Bo" })).body.bot;
     try {
@@ -11537,12 +11372,19 @@ describe("harness HTTP API", () => {
           changes: { title: "Lead scout" }, reason: "testing the Chief rule",
         }),
       });
-      const appliedResponse = await propose();
-      expect(appliedResponse.status).toBe(201);
-      const applied = z.object({ requestId: z.string(), state: z.literal("applied"), appliedBy: z.literal("level") }).passthrough().parse(await appliedResponse.json());
-      expect(await botTitle(b.id)).toBe("Lead scout");
-      expect((await api("POST", `/api/threads/${a.threadId}/undo`, { requestId: applied.requestId })).body).toMatchObject({ ok: true, undone: true });
+      expect((await propose()).status).toBe(403);
       expect(await botTitle(b.id)).toBe("");
+      const rename = await fetch(`${BASE}/api/internal/profile-requests`, {
+        method: "POST", headers: internalHeaders,
+        body: JSON.stringify({ fromBotId: a.id, fromThreadId: a.threadId, forBotId: b.id, changes: { name: "Scout" }, reason: "Name this teammate" }),
+      });
+      expect(rename.status).toBe(201);
+      const renamed = await rename.json() as { requestId: string; state: string };
+      expect(renamed.state).toBe("applied");
+      const names = async () => (await api("GET", "/api/bots")).body.bots.find((bot: { id: string }) => bot.id === b.id).name;
+      expect(await names()).toBe("Scout");
+      expect((await api("POST", `/api/threads/${a.threadId}/undo`, { requestId: renamed.requestId })).body).toMatchObject({ ok: true, undone: true });
+      expect(await names()).toBe("Bo");
 
       expect((await api("PATCH", `/api/bots/${a.id}`, { chiefOfStaff: false })).status).toBe(200);
       expect((await propose()).status).toBe(403);
@@ -12381,40 +12223,16 @@ describe("harness HTTP API", () => {
   });
 });
 
-describe("section context API", () => {
-  it("keeps user-managed briefs isolated by live section and clears them explicitly", async () => {
-    const work = (await api("POST", "/api/bots")).body.bot;
-    const personal = (await api("POST", "/api/bots")).body.bot;
-    try {
-      await api("PATCH", `/api/bots/${work.id}`, { section: "Work" });
-      await api("PATCH", `/api/bots/${personal.id}`, { section: "Personal" });
-
-      const saved = await api("PUT", "/api/section-context?section=Work", { text: "# Goals\n- Ship Friday" });
-      expect(saved.status).toBe(200);
-      expect(saved.body).toMatchObject({ section: "Work", label: "Work", text: "# Goals\n- Ship Friday" });
-      expect(saved.body.updatedAt).toEqual(expect.any(Number));
-
-      const read = await api("GET", "/api/section-context?section=%20Work%20");
-      expect(read.body.text).toBe("# Goals\n- Ship Friday");
-      expect((await api("GET", "/api/section-context?section=Personal")).body.text).toBe("");
-      expect((await api("GET", "/api/section-context?section=")).body.label).toBe("General");
-
-      const cleared = await api("PUT", "/api/section-context?section=Work", { text: "  " });
-      expect(cleared.body).toMatchObject({ text: "", updatedAt: null });
-      expect((await api("GET", "/api/section-context?section=Work")).body.text).toBe("");
-    } finally {
-      await api("DELETE", `/api/bots/${work.id}`);
-      await api("DELETE", `/api/bots/${personal.id}`);
+describe("retired section context API", () => {
+  it("refuses group brief reads and writes without altering the historical registry", async () => {
+    const file = join(home, ".aibot", "section-contexts.json");
+    const before = existsSync(file) ? readFileSync(file) : null;
+    for (const section of ["", "Work", "Personal"]) {
+      const path = `/api/section-context?section=${section}`;
+      expect((await api("GET", path)).status).toBe(404);
+      expect((await api("PUT", path, { text: "Do not import into shared memory" })).status).toBe(404);
     }
-  });
-
-  it("rejects missing, unknown, invalid, and oversized section context writes", async () => {
-    expect((await api("GET", "/api/section-context")).status).toBe(400);
-    expect((await api("PUT", "/api/section-context?section=Missing", { text: "x" })).status).toBe(404);
-    expect((await api("PUT", "/api/section-context?section=", { text: 7 })).status).toBe(400);
-    const oversized = await api("PUT", "/api/section-context?section=", { text: "x".repeat(24_001) });
-    expect(oversized.status).toBe(400);
-    expect(oversized.body.error).toContain("24KB");
+    expect(existsSync(file) ? readFileSync(file) : null).toEqual(before);
   });
 });
 
@@ -13277,8 +13095,8 @@ describe("bot memory API", () => {
       expect(before.body.sections[0]).toEqual({
         id: "persona",
         label: "Identity",
-        text: "You are Kiwi, a personal bot in AI Bot. Role: Tracker. About: Files bugs.",
-        bytes: 73,
+        text: "You are Kiwi, a personal bot in AI Bot. Role: Tracker.",
+        bytes: Buffer.byteLength("You are Kiwi, a personal bot in AI Bot. Role: Tracker."),
       });
       expect(before.body.sections.map((s: { id: string }) => s.id)).not.toContain("soul");
       // A new bot has no memory yet: the preview shows how memory works, and the notes section once there is something in it.
@@ -13709,10 +13527,10 @@ describe("message pages", () => {
     const viaEdge = { "x-forwarded-for": "198.51.100.30", "x-forwarded-proto": "https" };
     const pairing = await api("POST", "/api/auth/pairing", { scopes: ["client"] });
     const paired = await fetch(`${BASE}/api/auth/pair`, {
-      method: "POST", headers: { ...viaEdge, "content-type": "application/json" }, body: JSON.stringify({ code: pairing.body.code, label: "Cloud browser", cookie: true }),
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: pairing.body.code, label: "Local browser", cookie: true }),
     });
     expect(paired.status).toBe(200);
-    const browser = { ...viaEdge, cookie: paired.headers.get("set-cookie")!.split(";", 1)[0]! };
+    const browser = { cookie: paired.headers.get("set-cookie")!.split(";", 1)[0]! };
     try {
       truncateSync(video, size);
       const marks = openSync(video, "r+");

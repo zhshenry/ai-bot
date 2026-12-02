@@ -1,5 +1,7 @@
 # Shared-workspace governance: bot visibility and admin activity
 
+相关旧云端团队、迁移和借用入口已退役。本文保留历史行为说明，失效源码引用使用删除线；验证命令已指向当前退役边界。当前范围见 [退役验收](../requirements/shared/rel005-upstream-retirement-and-identity/workspace-retirement-20261202.md)。
+
 Two things an admin of a workspace several people share needs: to keep a bot
 (HR, finance) away from members who should not see it, and to see who changed
 what. The operator-facing description is in
@@ -104,7 +106,7 @@ above passed. Before that rebase (main `0bb37982` plus #1708),
 `server/runtime-coordinator.test.ts`, `server/chief-of-staff.test.ts`,
 `server/thread-capacity-api.test.ts`, `server/cli-service-trust.e2e.test.ts`
 and the Settings/People/session UI tests passed on macOS.
-`server/hosted-access.test.ts` passed except once for its 8-second licence
+~~`server/hosted-access.test.ts`~~ passed except once for its 8-second licence
 expiry case, which failed under load and passed when rerun alone.
 
 Mutation checks, each restored afterwards, turned a named test red: the

@@ -1,5 +1,7 @@
 # Adding people to a hosted workspace
 
+相关旧云端团队、迁移和借用入口已退役。本文保留历史行为说明，失效源码引用使用删除线；验证命令已指向当前退役边界。当前范围见 [退役验收](../requirements/shared/rel005-upstream-retirement-and-identity/workspace-retirement-20261202.md)。
+
 ## Sub-features
 
 - Settings → People: who may sign in with an emailed code, their role, when
@@ -22,10 +24,10 @@
 ## Driving it
 
 ```sh
-pnpm exec vitest run server/people-invite.test.ts server/email-signin.test.ts src/components/PeopleSection.test.ts src/lib/session.test.ts
+pnpm exec vitest run server/retired-workspaces.e2e.test.ts src/components/PeopleSection.test.ts src/lib/session.test.ts
 ```
 
-`server/people-invite.test.ts` boots the real server with no sign-in list and a
+~~`server/people-invite.test.ts`~~ boots the real server with no sign-in list and a
 stubbed control plane, then walks the card's own requests: the owner adds the
 first admin, the admin signs in with the emailed code and invites a user,
 the user's link serves the sign-in page, the user gets a chat-only cookie

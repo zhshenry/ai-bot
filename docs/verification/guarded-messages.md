@@ -1,5 +1,7 @@
 # Guarded external messages
 
+相关旧云端团队、迁移和借用入口已退役。本文保留历史行为说明，失效源码引用使用删除线；验证命令已指向当前退役边界。当前范围见 [退役验收](../requirements/shared/rel005-upstream-retirement-and-identity/workspace-retirement-20261202.md)。
+
 External interfaces can submit a pinned task message through
 `POST /api/bots/:botId/messages/guarded`. Check the authenticated
 `GET /api/health` response for `capabilities.guardedMessages: 1` first. An older
@@ -150,7 +152,7 @@ shared task.
 Run the operator-policy and Full/Ask workflow checks:
 
 ```sh
-pnpm exec vitest run server/hosted-access.test.ts server/full-access-workflows.e2e.test.ts server/store.test.ts
+pnpm exec vitest run server/retired-workspaces.e2e.test.ts server/full-access-workflows.e2e.test.ts server/store.test.ts
 ```
 
 The hosted-access tests now verify that legacy portal/license configuration cannot reopen the retired hosted routes. The Full workflow exercises exact Full/Ask

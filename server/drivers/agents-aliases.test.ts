@@ -20,7 +20,7 @@ const LISTED = new Set(availableTools(catalogProfileFromEnv(EVERYTHING)).map((to
 const CALLS: Record<string, Json> = {
   list_triggers: { trigger_id: "t-1", include_address: true },
   create_trigger: { when: "webhook", name: "Leads", instructions: "Draft a reply.", webhook_event_types: ["lead"] },
-  manage_trigger: { trigger_id: "t-1", action: "update", changes: { name: "Morning news", continuity: true } },
+  manage_trigger: { trigger_id: "t-1", action: "update", changes: { name: "Morning news", result_mode: "chat" } },
   create_room: { name: "Launch", member_bot_ids: ["bot-a"], bulletin: "Ship it." },
   session_read: { thread_id: "thread-old", message_id: "message-old" },
   update_widget: { widget_id: "m7", widget: WIDGET_SAMPLES.buildStatus },
@@ -84,7 +84,7 @@ describe("the agents tools' aliases", () => {
     const call = (env: Record<string, string>, name: string) => agentsMcp({ ...EVERYTHING, AI_BOT_HARNESS_URL: "http://127.0.0.1:9", ...env })(
       { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: CALLS[name] } } as Json,
     );
-    expect(await call({ AI_BOT_CHIEF_OF_STAFF: "0" }, "create_room")).toMatchObject({ error: { code: -32602, message: "Unknown tool: create_room" } });
+    expect(await call({ AI_BOT_TOOLS_OFF: "pages" }, "update_html")).toMatchObject({ error: { code: -32602, message: "Unknown tool: update_html" } });
     expect(await call({ AI_BOT_X_RESEARCH: "0" }, "x_profile")).toMatchObject({ error: { message: "Unknown tool: x_profile" } });
     const reached = await call({}, "create_room") as { result?: { isError: boolean } };
     expect(reached.result?.isError).toBe(true);
@@ -103,7 +103,7 @@ describe("the agents action tools", () => {
   /** Every call each action tool makes, by its action or by the id that picks it. */
   const CALLS_OF: Record<string, Record<string, number>> = {
     trigger_info: { list: READ },
-    trigger: { create: CHANGE, update: CHANGE, pause: CHANGE, resume: CHANGE, run_now: CHANGE },
+    trigger: { create: CHANGE, update: CHANGE, pause: CHANGE, resume: CHANGE },
     delete_trigger: { delete: DELETE },
     manage_room: { create: CHANGE, add_members: CHANGE, remove_members: CHANGE, set_members: CHANGE, rename: CHANGE, set_bulletin: CHANGE, new_thread: CHANGE },
     session_search: { search: READ, read: READ },

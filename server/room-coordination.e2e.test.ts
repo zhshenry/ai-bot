@@ -3,7 +3,7 @@ import { closeSync, openSync, readdirSync, readFileSync, writeFileSync } from "n
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlAiBot, verificationServerEnvironment } from "../scripts/control-ai-bot.ts";
+import { launchVerificationServer, runControlAiBot, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-ai-bot.ts";
 import { handleToolCall, request } from "../scripts/mcp-server.ts";
 import { PEER_ACCESS_HELP } from "./peer-roster.ts";
 import { ENVELOPE_MARK } from "./runtime/envelope.ts";
@@ -20,9 +20,10 @@ async function withRooms(test: (f: any) => Promise<void>) {
   const restart = async (signal: NodeJS.Signals) => {
     await waitForExit(restarted ?? session.child, { signal });
     const log = openSync(session.info.logPath, "a", 0o600);
-    restarted = spawn(process.execPath, ["--experimental-strip-types", fileURLToPath(new URL("./index.ts", import.meta.url))], {
+    const childEnv = verificationServerEnvironment(process.env, session.info.dataDir, Number(new URL(session.info.url).port));
+    restarted = spawn(process.execPath, verificationServerArgs(childEnv), {
       cwd: fileURLToPath(new URL("..", import.meta.url)), stdio: ["ignore", log, log],
-      env: verificationServerEnvironment(process.env, session.info.dataDir, Number(new URL(session.info.url).port)) });
+      env: childEnv });
     closeSync(log);
     await expect.poll(() => fetch(`${session.info.url}/api/health`, { signal: AbortSignal.timeout(1_000) }).then(r => r.ok, () => false), { timeout: 20_000 }).toBe(true);
   };
@@ -73,10 +74,10 @@ async function releaseAfterWithhold(f: any, gateFile: string) {
 it.each(["", "Leadership"])("lists and coordinates with a supervising Chief and same-section peer in the same room (Chief section %j)", section => withRooms(async f => {
   await jobsTakeTurns(f);
   const chief = await addSupervisingChief(f, section);
-  f.plan[f.sender.id].steps = [{ arguments: { bot_ids: [chief.id, f.target.id], message: "Review the work here" } }];
+  f.plan[f.sender.id].steps = [{ tool: "list_room_targets", arguments: {} }, { arguments: { bot_ids: [chief.id, f.target.id], message: "Review the work here" } }];
   f.plan[f.target.id] = { reply: "Built CSV", expectContextIncludes: ["[LIVE TEAMMATES]", `[id: ${f.sender.id}]`] };
   await f.start(); expect((await f.wait()).status).toBe("settled");
-  const discovery = JSON.parse(f.provider().find((turn: any) => turn.botId === f.sender.id).evidence[1].result.content[0].text);
+  const discovery = JSON.parse(f.provider().find((turn: any) => turn.botId === f.sender.id).evidence.find((entry: any) => entry.step.tool === "list_room_targets").event.output);
   expect(discovery.rooms.find((room: any) => room.id === f.source.id).members.map((bot: any) => bot.id)).toEqual(expect.arrayContaining([chief.id, f.target.id]));
   const children = f.nodes().filter((node: any) => node.parentId);
   expect(children.map((node: any) => node.botId).sort()).toEqual([chief.id, f.target.id].sort());
@@ -90,9 +91,9 @@ it("coordinates in a room that mixes departments, with a Chief that manages none
   const outsider = (await f.cli("new-bot", "--name", "Outsider", "--section", "Finance")).bot;
   await f.tool("update_channel", { channel_id: f.source.id, member_ids: [f.sender.id, f.target.id, chief.id, outsider.id] });
   f.plan[outsider.id] = { reply: "Finance numbers checked" };
-  f.plan[f.sender.id].steps = [{ arguments: { bot_ids: [chief.id, outsider.id], message: "Review the work here" } }];
+  f.plan[f.sender.id].steps = [{ tool: "list_room_targets", arguments: {} }, { arguments: { bot_ids: [chief.id, outsider.id], message: "Review the work here" } }];
   await f.start(); expect((await f.wait()).status).toBe("settled");
-  const discovery = JSON.parse(f.provider().find((turn: any) => turn.botId === f.sender.id).evidence[1].result.content[0].text);
+  const discovery = JSON.parse(f.provider().find((turn: any) => turn.botId === f.sender.id).evidence.find((entry: any) => entry.step.tool === "list_room_targets").event.output);
   expect(discovery.rooms.find((room: any) => room.id === f.source.id).members.map((bot: any) => bot.id)).toEqual(expect.arrayContaining([chief.id, outsider.id]));
   const children = f.handoffs();
   expect(children.map((node: any) => node.botId).sort()).toEqual([chief.id, outsider.id].sort());
@@ -221,7 +222,7 @@ it("does not turn incidental mentions into extra participants in initiating or d
 }), 45_000);
 
 it("returns a provider failure to the sender and resumes it to handle the failure", () => withRooms(async f => {
-  f.plan[f.target.id].fail = true;
+  f.plan[f.target.id].error = "Isolated fixture provider failure";
   await f.start(); expect((await f.wait()).status).toBe("settled");
   const child = f.nodes().find((n: any) => n.parentId);
   expect(child.status).toBe("failed");
@@ -231,23 +232,21 @@ it("returns a provider failure to the sender and resumes it to handle the failur
 }), 45_000);
 
 it("receipts a retried duplicate of a failed hand-off as failed, not queued behind a resume that never comes", () => withRooms(async f => {
-  f.plan[f.target.id].fail = true;
+  f.plan[f.target.id].error = "Isolated fixture provider failure";
   f.plan[f.sender.id].resumeSteps = [{ arguments: f.plan[f.sender.id].steps[0].arguments, expectError: true }];
   await f.start(); expect((await f.wait()).status).toBe("settled");
-  // The main Chief got department A when it was made, so it also hears of the failed run, in a turn of its own.
   const chief = (await f.api("/api/bots")).bots.find((bot: any) => bot.chiefOfStaff);
   expect(chief.managedSections).toEqual(["A"]);
-  await expect.poll(() => f.provider().filter((turn: any) => turn.botId === chief.id)
-    .map((turn: any) => /incident report.*Engineer's run in the room \\"Engineering\\" failed/.test(JSON.stringify(turn.prompt))), { timeout: 15_000 }).toEqual([true]);
+  expect(f.provider().filter((turn: any) => turn.botId === chief.id)).toEqual([]);
   expect(f.provider().map((turn: any) => turn.botId).filter((id: string) => id !== chief.id)).toEqual([f.sender.id, f.target.id, f.sender.id]);
   const [assigned, retried] = f.provider().filter((turn: any) => turn.botId === f.sender.id);
   expect(assigned.resumed).toBe(false);
-  const first = JSON.parse(assigned.evidence.find((entry: any) => entry.step).response.result.content[0].text);
+  const first = JSON.parse(assigned.evidence.find((entry: any) => entry.step).event.output);
   expect(first.receipts[0]).toMatchObject({ botId: f.target.id, outcome: "queued" });
   expect(retried.resumed).toBe(true);
-  const retry = retried.evidence.find((entry: any) => entry.step).response.result;
-  expect(retry.isError).toBe(true);
-  expect(retry.content[0].text).toContain("not sent again: it failed; send it with rework=true to retry");
+  const retry = retried.evidence.find((entry: any) => entry.step).event;
+  expect(retry.ok).toBe(false);
+  expect(retry.output).toContain("not sent again: it failed; send it with rework=true to retry");
   expect(f.handoffs()).toHaveLength(1);
 }), 45_000);
 
@@ -317,7 +316,7 @@ it("consults multiple existing members and returns once, with no discussion prer
     expect(JSON.stringify(f.provider().find((turn: any) => turn.botId === id).prompt).match(/Give one risk from your role/g)).toHaveLength(1);
   }
 
-  const tools = f.provider()[0].evidence[0].result.tools.map((t: any) => t.name);
+  const tools = f.provider()[0].tools.map((name: string) => name.replace(/^agents_/, ""));
   expect(tools).toContain("coordinate_bots");
   expect(tools).toContain("request_credential");
   for (const old of ["discuss_room", "assign_room_member", "delegate_bot", "ask_bot", "send_to_bot", "check_delegation", "wait_delegation"]) {
@@ -367,7 +366,7 @@ it.each([
   expect(f.handoffs()).toEqual([]);
   expect(await f.messages(f.destination.activeTaskId)).toEqual([]);
   const refused = f.provider().find((turn: any) => turn.botId === f.sender.id)
-    .evidence.find((entry: any) => entry.step).response.result.content[0].text;
+    .evidence.find((entry: any) => entry.step).event.output;
   if (hidden) expect(refused).toBe(`The bot with id "${botId}" is no longer available — call list_bots for the ones you can reach`);
   else {
     expect(refused.startsWith(`No bot with id or name "${botId}" — call list_bots and copy the exact id from the result. You can reach: `)).toBe(true);
@@ -390,7 +389,7 @@ it("resolves a unique teammate name in a bot_ids slot, and refuses an ambiguous 
   f.savePlan(); await f.cli("send-channel", "--channel", f.source.id, "--text", "@Director Ask again");
   expect((await f.wait()).status).toBe("settled");
   const refused = f.provider().filter((turn: any) => turn.botId === f.sender.id).at(-1)
-    .evidence.find((entry: any) => entry.step).response.result.content[0].text;
+    .evidence.find((entry: any) => entry.step).event.output;
   expect(refused).toContain(`2 teammates you can reach are named "${f.target.name}", so nothing was sent:`);
   expect(refused).toContain(`(id ${f.target.id})`);
   expect(refused).toContain(`(id ${twin.id})`);
@@ -408,7 +407,7 @@ it("does not repeat a shared brief or rerun recipients on an identical tool retr
   const turns = f.provider().map((turn: any) => turn.botId);
   expect([turns[0], turns.at(-1)]).toEqual([f.sender.id, f.sender.id]);
   expect(turns.slice(1, -1).sort()).toEqual([f.target.id, reviewer.id].sort());
-  const retry = JSON.parse(f.provider()[0].evidence.filter((e: any) => e.step)[1].response.result.content[0].text);
+  const retry = JSON.parse(f.provider()[0].evidence.filter((e: any) => e.step)[1].event.output);
   expect(retry.receipts.every((r: any) => r.detail.startsWith("already sent"))).toBe(true);
 }), 45_000);
 
@@ -486,13 +485,14 @@ it("hands work a Chief addresses into its room to the bots it just made, which a
     expect(task.openedBy).toMatchObject({ botId: f.sender.id, threadId: f.source.activeTaskId, kind: "work" });
   }
   const turns = f.provider();
+  const sdkTurns = readFileSync(join(f.session.info.dataDir, "pi-prompts.jsonl"), "utf8").trim().split("\n").map(line => JSON.parse(line));
   for (const bot of made3) {
-    const turn = turns.find((entry: any) => entry.botId === bot.id);
+    const turn = sdkTurns.find((entry: any) => entry.botId === bot.id);
     expect(turn.threadId).toBe(children.find((node: any) => node.botId === bot.id).threadId);
     expect(JSON.stringify(turn.prompt)).toContain("Draft your part of the Sales OS");
-    expect(`${turn.system}${JSON.stringify(turn.prompt)}`).not.toContain("SOURCE_ONLY");
+    expect(`${turn.systemPrompt}${JSON.stringify(turn.prompt)}`).not.toContain("SOURCE_ONLY");
   }
-  const sent = JSON.parse(turns.find((entry: any) => entry.botId === f.sender.id).evidence.at(-1).response.result.content[0].text);
+  const sent = JSON.parse(turns.find((entry: any) => entry.botId === f.sender.id).evidence.at(-1).event.output);
   expect(sent.receipts.map((receipt: any) => receipt.detail)).toEqual(names.map(() => expect.stringContaining("it isn't in this room, so it got this directly")));
 
   const room = await f.messages(f.source.activeTaskId);
@@ -501,7 +501,7 @@ it("hands work a Chief addresses into its room to the bots it just made, which a
   expect(notes.map((m: any) => [m.sentDirectly, m.threadRef.botId, m.threadRef.threadId])).toEqual(made3.map((bot: any) =>
     [{ name: bot.name }, bot.id, children.find((node: any) => node.botId === bot.id).threadId]));
   const results = room.filter((m: any) => m.roomRequest?.phase === "result");
-  expect(results.map((m: any) => m.tool.output).sort()).toEqual(made3.map((bot: any) => `Result from ${bot.id}`).sort());
+  expect(results.map((m: any) => m.tool.output)).toEqual(names.map(() => "Fixture task completed."));
   expect(turns.filter((entry: any) => entry.botId === f.sender.id).map((entry: any) => entry.resumed)).toEqual([false, true]);
   expect(room.filter((m: any) => m.text === "Sales OS parts reviewed")).toHaveLength(1);
   expect(room.filter((m: any) => m.card && !m.card.autoApplied && !m.card.answered)).toEqual([]);

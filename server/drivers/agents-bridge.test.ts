@@ -277,7 +277,6 @@ describe("find_tool", () => {
     ["save this procedure as a reusable skill", "skill_manage"],
     ["create a new specialist bot", "create_bot"],
     ["rename a room or change its members", "manage_room"],
-    ["use the desktop the user shared", "shared_computer"],
     ["read the whole message from an old conversation", "session_search"],
     ["retry the failed thread", "retry_thread"],
     ["cron", "trigger"],
@@ -293,7 +292,6 @@ describe("find_tool", () => {
     ["make a new room", "manage_room"],
     // delete_trigger shares the word
     ["my skills", "skills_list"],
-    ["computers shared with this workspace", "list_shared_computers"],
   ])("returns the hidden tool among its few matches for a looser request: %s", async (query, expected) => {
     expect(names((await found(bridgeFor(FULL_CHIEF), query)).matches)).toContain(expected);
   });

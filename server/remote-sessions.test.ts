@@ -6,7 +6,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { PAIRING_LOCKOUT } from "./sessions.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
 import { openSse } from "./testing/sse.ts";
 import { workerPort } from "./testing/worker-port.ts";
@@ -24,6 +23,7 @@ let child: ChildProcess;
 let stderr = "";
 
 /** A non-loopback Host and a distinct forwarded source, so the pairing lockout is exercised only on purpose. */
+const local = (_source: string, extra: Record<string, string> = {}) => ({ host: `127.0.0.1:${PORT}`, ...extra });
 const remote = (source: string, extra: Record<string, string> = {}) => ({ host: REMOTE_HOST, "x-forwarded-for": source, ...extra });
 
 /** Plain node:http: fetch silently drops a custom Host header. */
@@ -187,14 +187,12 @@ describe("before pairing", () => {
     expect(descriptor.body.version).toBe("9.9.9-test");
     // Exact, so a new pre-pairing field has to be added here on purpose.
     expect(descriptor.body.capabilities).toEqual({
-      remoteSessions: true,
+      remoteSessions: false,
       selfUpdate: "operator",
       // How it was installed, so a client's update note offers the command that fits.
       install: expect.any(String),
       emailSignIn: false,
       jobs: true,
-      // A server nobody else signs in to can be its owner's bots' home: it takes their move once they pair.
-      move: 1,
     });
     const refused = await call("/api/bots", { headers: remote("10.0.0.1") });
     expect(refused.status).toBe(403);
@@ -229,31 +227,31 @@ describe("pairing", () => {
 
   it("refuses to mint or list codes from a client-only session", async () => {
     const opened = await pairingCode(["client"]);
-    const paired = await call("/api/auth/pair", { method: "POST", headers: remote("10.0.0.2"), body: JSON.stringify({ code: opened.code, label: "viewer" }) });
+    const paired = await call("/api/auth/pair", { method: "POST", headers: local("10.0.0.2"), body: JSON.stringify({ code: opened.code, label: "viewer" }) });
     expect(paired.status).toBe(200);
-    const denied = await call("/api/auth/pairing", { method: "POST", headers: remote("10.0.0.2", { authorization: `Bearer ${paired.body.token}` }), body: "{}" });
+    const denied = await call("/api/auth/pairing", { method: "POST", headers: local("10.0.0.2", { authorization: `Bearer ${paired.body.token}` }), body: "{}" });
     expect(denied.status).toBe(403);
     expect(denied.body.error).toContain("lacks the admin scope");
-    expect((await call("/api/bots", { headers: remote("10.0.0.2", { authorization: `Bearer ${paired.body.token}` }) })).status).toBe(200);
+    expect((await call("/api/bots", { headers: local("10.0.0.2", { authorization: `Bearer ${paired.body.token}` }) })).status).toBe(200);
   });
 
   it("rechecks an admin session after a slow pairing body before minting a code", async () => {
     const opened = await pairingCode();
     const paired = await call("/api/auth/pair", {
       method: "POST",
-      headers: remote("10.0.0.22"),
+      headers: local("10.0.0.22"),
       body: JSON.stringify({ code: opened.code, label: "revoked admin" }),
     });
     expect(paired.status).toBe(200);
     const held = await delayedCall("/api/auth/pairing", {
-      headers: remote("10.0.0.22", { authorization: `Bearer ${paired.body.token}` }),
+      headers: local("10.0.0.22", { authorization: `Bearer ${paired.body.token}` }),
       body: { label: "must not be minted after revocation", scopes: ["admin", "client"] },
     });
     try {
       const revoked = await call(`/api/auth/sessions/${paired.body.session.id}`, { method: "DELETE" });
       expect(revoked.status).toBe(200);
       expect((await call("/api/auth/session", {
-        headers: remote("10.0.0.22", { authorization: `Bearer ${paired.body.token}` }),
+        headers: local("10.0.0.22", { authorization: `Bearer ${paired.body.token}` }),
       })).status).toBe(401);
 
       const late = await held.finish();
@@ -270,22 +268,22 @@ describe("pairing", () => {
 
   it("exchanges a code exactly once, with a bearer token for native clients", async () => {
     const opened = await pairingCode();
-    const wrong = await call("/api/auth/pair", { method: "POST", headers: remote("10.0.0.3"), body: JSON.stringify({ code: "AAAA-AAAA-AAAA" }) });
+    const wrong = await call("/api/auth/pair", { method: "POST", headers: local("10.0.0.3"), body: JSON.stringify({ code: "AAAA-AAAA-AAAA" }) });
     expect(wrong.status).toBe(401);
     expect(wrong.body.error).toMatch(/wrong or has expired/);
     const paired = await call("/api/auth/pair", {
       method: "POST",
-      headers: remote("10.0.0.3", { "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) Safari/605.1" }),
+      headers: local("10.0.0.3", { "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) Safari/605.1" }),
       body: JSON.stringify({ code: opened.code.toLowerCase() }),
     });
     expect(paired.status).toBe(200);
     expect(paired.body.token).toMatch(/^aibot_sess_/);
     expect(paired.body.session.label).toBe("Safari");
     expect(paired.body.environment.label).toBe("cab mini");
-    const again = await call("/api/auth/pair", { method: "POST", headers: remote("10.0.0.3"), body: JSON.stringify({ code: opened.code }) });
+    const again = await call("/api/auth/pair", { method: "POST", headers: local("10.0.0.3"), body: JSON.stringify({ code: opened.code }) });
     expect(again.status).toBe(401);
 
-    const bearer = remote("10.0.0.3", { authorization: `Bearer ${paired.body.token}` });
+    const bearer = local("10.0.0.3", { authorization: `Bearer ${paired.body.token}` });
     expect((await call("/api/bots", { headers: bearer })).status).toBe(200);
     const me = await call("/api/auth/session", { headers: bearer });
     expect(me.body).toMatchObject({ kind: "session", via: "bearer", label: "Safari", scopes: ["admin", "client"] });
@@ -299,7 +297,7 @@ describe("pairing", () => {
     } finally {
       stream.close();
     }
-    const reused = await call(`/api/events?ticket=${ticket.body.ticket}`, { headers: remote("10.0.0.3") });
+    const reused = await call(`/api/events?ticket=${ticket.body.ticket}`, { headers: local("10.0.0.3") });
     expect(reused.status).toBe(401);
 
     const sessionsList = await call("/api/auth/sessions");
@@ -317,7 +315,7 @@ describe("pairing", () => {
     const opened = await pairingCode();
     const res = await call("/api/auth/pair", {
       method: "POST",
-      headers: remote("10.0.0.4", { "x-forwarded-proto": "https" }),
+      headers: local("10.0.0.4"),
       body: JSON.stringify({ code: opened.code, label: "iPad in the kitchen", cookie: true }),
     });
     expect(res.status).toBe(200);
@@ -326,27 +324,27 @@ describe("pairing", () => {
     expect(setCookie).toMatch(new RegExp(`^aibot_session_${PORT}_[a-f0-9]{12}=aibot_sess_`));
     expect(setCookie).toContain("HttpOnly");
     expect(setCookie).toContain("SameSite=Lax");
-    expect(setCookie).toContain("Secure");
+    expect(setCookie).not.toContain("Secure");
     const cookie = setCookie.split(";")[0];
 
-    const sameOrigin = await call("/api/bots", { headers: remote("10.0.0.4", { cookie, origin: `http://${REMOTE_HOST}` }) });
+    const sameOrigin = await call("/api/bots", { headers: local("10.0.0.4", { cookie, origin: `http://127.0.0.1:${PORT}` }) });
     expect(sameOrigin.status).toBe(200);
     const refreshed = header(sameOrigin.headers, "set-cookie");
     expect(refreshed.split(";")[0]).toBe(cookie);
     expect(refreshed).toMatch(/Max-Age=\d+/);
     expect(refreshed).toContain("HttpOnly");
-    const stranger = await call("/api/bots", { headers: remote("10.0.0.4", { cookie: `${cookie.split("=")[0]}=aibot_sess_nope`, origin: `http://${REMOTE_HOST}` }) });
+    const stranger = await call("/api/bots", { headers: local("10.0.0.4", { cookie: `${cookie.split("=")[0]}=aibot_sess_nope`, origin: `http://127.0.0.1:${PORT}` }) });
     expect(stranger.status).toBe(401);
     expect(header(stranger.headers, "set-cookie")).toBe("");
-    const noOrigin = await call("/api/auth/session", { headers: remote("10.0.0.4", { cookie }) });
+    const noOrigin = await call("/api/auth/session", { headers: local("10.0.0.4", { cookie }) });
     expect(noOrigin.body).toMatchObject({ kind: "session", via: "cookie", label: "iPad in the kitchen" });
-    const csrf = await call("/api/bots", { method: "POST", headers: remote("10.0.0.4", { cookie, origin: "https://evil.example" }), body: "{}" });
+    const csrf = await call("/api/bots", { method: "POST", headers: local("10.0.0.4", { cookie, origin: "https://evil.example" }), body: "{}" });
     expect(csrf.status).toBe(403);
     expect(csrf.body.error).toBe("forbidden: cross-origin request");
 
-    const logout = await call("/api/auth/logout", { method: "POST", headers: remote("10.0.0.4", { cookie }) });
+    const logout = await call("/api/auth/logout", { method: "POST", headers: local("10.0.0.4", { cookie }) });
     expect(header(logout.headers, "set-cookie")).toContain("Max-Age=0");
-    expect((await call("/api/bots", { headers: remote("10.0.0.4", { cookie }) })).status).toBe(401);
+    expect((await call("/api/bots", { headers: local("10.0.0.4", { cookie }) })).status).toBe(401);
   });
 
   it("pairs a native companion app on its own route, with the body shape it sends", async () => {
@@ -355,7 +353,7 @@ describe("pairing", () => {
 
     const paired = await call("/api/pair", {
       method: "POST",
-      headers: remote("10.0.0.31"),
+      headers: local("10.0.0.31"),
       body: JSON.stringify({ credential: opened.credential, deviceName: "Pixel 9", pairRequestId: "11111111-2222-4333-8444-555555555555" }),
     });
     expect(paired.status).toBe(200);
@@ -368,20 +366,20 @@ describe("pairing", () => {
     expect(typeof paired.body.device.createdAt).toBe("number");
     expect(typeof paired.body.device.lastSeenAt).toBe("number");
 
-    const used = await call("/api/bots", { headers: remote("10.0.0.31", { authorization: `Bearer ${paired.body.token}` }) });
+    const used = await call("/api/bots", { headers: local("10.0.0.31", { authorization: `Bearer ${paired.body.token}` }) });
     expect(used.status).toBe(200);
     const listed = await call("/api/auth/sessions");
     expect(listed.body.sessions.some((s: { label: string }) => s.label === "Pixel 9")).toBe(true);
 
     const again = await call("/api/pair", {
       method: "POST",
-      headers: remote("10.0.0.32"),
+      headers: local("10.0.0.32"),
       body: JSON.stringify({ credential: opened.credential, deviceName: "Pixel 9" }),
     });
     expect(again.status).toBe(401);
     const byCode = await call("/api/auth/pair", {
       method: "POST",
-      headers: remote("10.0.0.32"),
+      headers: local("10.0.0.32"),
       body: JSON.stringify({ code: opened.code, label: "same window" }),
     });
     expect(byCode.status).toBe(401);
@@ -397,7 +395,7 @@ describe("pairing", () => {
     const opened = await pairingCode(["client"]);
     const refused = await call("/api/pair", {
       method: "POST",
-      headers: remote("10.0.0.33", { "content-type": "text/plain" }),
+      headers: local("10.0.0.33", { "content-type": "text/plain" }),
       body: opened.credential,
     });
     expect(refused.status).toBe(415);
@@ -405,26 +403,26 @@ describe("pairing", () => {
 
   it("only accepts JSON for the exchange, and replays a lost response by attempt id", async () => {
     const opened = await pairingCode();
-    const form = await call("/api/auth/pair", { method: "POST", headers: { ...remote("10.0.0.20"), "content-type": "application/x-www-form-urlencoded" }, body: `code=${opened.code}` });
+    const form = await call("/api/auth/pair", { method: "POST", headers: { ...local("10.0.0.20"), "content-type": "application/x-www-form-urlencoded" }, body: `code=${opened.code}` });
     expect(form.status).toBe(415);
-    const first = await call("/api/auth/pair", { method: "POST", headers: remote("10.0.0.20"), body: JSON.stringify({ code: opened.code, attemptId: "attempt-first-0001" }) });
+    const first = await call("/api/auth/pair", { method: "POST", headers: local("10.0.0.20"), body: JSON.stringify({ code: opened.code, attemptId: "attempt-first-0001" }) });
     expect(first.status).toBe(200);
-    const replay = await call("/api/auth/pair", { method: "POST", headers: remote("10.0.0.21"), body: JSON.stringify({ code: opened.code, attemptId: "attempt-first-0001" }) });
+    const replay = await call("/api/auth/pair", { method: "POST", headers: local("10.0.0.21"), body: JSON.stringify({ code: opened.code, attemptId: "attempt-first-0001" }) });
     expect(replay.status).toBe(200);
     expect(replay.body.token).toBe(first.body.token);
-    const other = await call("/api/auth/pair", { method: "POST", headers: remote("10.0.0.20"), body: JSON.stringify({ code: opened.code, attemptId: "attempt-other-0002" }) });
+    const other = await call("/api/auth/pair", { method: "POST", headers: local("10.0.0.20"), body: JSON.stringify({ code: opened.code, attemptId: "attempt-other-0002" }) });
     expect(other.status).toBe(401);
   });
 
   it("ends a live event stream the moment its session is revoked", async () => {
     const opened = await pairingCode();
-    const paired = await call("/api/auth/pair", { method: "POST", headers: remote("10.0.0.30"), body: JSON.stringify({ code: opened.code, label: "stream" }) });
-    const bearer = remote("10.0.0.30", { authorization: `Bearer ${paired.body.token}` });
+    const paired = await call("/api/auth/pair", { method: "POST", headers: local("10.0.0.30"), body: JSON.stringify({ code: opened.code, label: "stream" }) });
+    const bearer = local("10.0.0.30", { authorization: `Bearer ${paired.body.token}` });
     const ticket = await call("/api/auth/stream-ticket", { method: "POST", headers: bearer });
     const ended = new Promise<{ hello: boolean; endedMs: number }>((resolve, reject) => {
       const startedAt = Date.now();
       let hello = false;
-      const req = request({ host: "127.0.0.1", port: PORT, path: `/api/events?ticket=${ticket.body.ticket}`, method: "GET", headers: { accept: "text/event-stream", ...remote("10.0.0.30") } }, (res) => {
+      const req = request({ host: "127.0.0.1", port: PORT, path: `/api/events?ticket=${ticket.body.ticket}`, method: "GET", headers: { accept: "text/event-stream", ...local("10.0.0.30") } }, (res) => {
         res.setEncoding("utf8");
         res.on("data", (chunk: string) => {
           if (chunk.includes('"kind":"hello"')) {
@@ -449,9 +447,9 @@ describe("pairing", () => {
 
   it("gives a client-scope session chat but not the machine: allow-list, display-only edits, stripped config", async () => {
     const opened = await pairingCode(["client"]);
-    const paired = await call("/api/auth/pair", { method: "POST", headers: remote("10.0.0.40"), body: JSON.stringify({ code: opened.code, label: "viewer" }) });
+    const paired = await call("/api/auth/pair", { method: "POST", headers: local("10.0.0.40"), body: JSON.stringify({ code: opened.code, label: "viewer" }) });
     expect(paired.status).toBe(200);
-    const h = (extra: Record<string, string> = {}) => remote("10.0.0.40", { authorization: `Bearer ${paired.body.token}`, ...extra });
+    const h = (extra: Record<string, string> = {}) => local("10.0.0.40", { authorization: `Bearer ${paired.body.token}`, ...extra });
     expect((await call("/api/bots", { headers: h() })).status).toBe(200);
     for (const [method, path] of [["POST", "/api/cli-test"], ["GET", "/api/instances"], ["POST", "/api/webhooks"], ["GET", "/api/mcp/servers"], ["POST", "/api/local-computer/run"]] as const) {
       const r = await call(path, { method, headers: h(), body: method === "POST" ? "{}" : undefined });
@@ -484,10 +482,10 @@ describe("pairing", () => {
     async function pair(scopes: string[], source: string) {
       const opened = await pairingCode(scopes);
       const paired = await call("/api/auth/pair", {
-        method: "POST", headers: remote(source), body: JSON.stringify({ code: opened.code }),
+        method: "POST", headers: local(source), body: JSON.stringify({ code: opened.code }),
       });
       expect(paired.status).toBe(200);
-      return remote(source, { authorization: `Bearer ${paired.body.token}` });
+      return local(source, { authorization: `Bearer ${paired.body.token}` });
     }
     const clientHeaders = await pair(["client"], "10.0.0.41");
     const adminHeaders = await pair(["admin", "client"], "10.0.0.42");
@@ -558,16 +556,14 @@ describe("pairing", () => {
     }
   });
 
-  it("locks a source out after repeated bad codes and says how long", async () => {
-    for (let i = 0; i < PAIRING_LOCKOUT.failures; i++) {
-      const r = await call("/api/auth/pair", { method: "POST", headers: remote("10.0.0.99"), body: JSON.stringify({ code: `BAD${i}-BADB-ADBA` }) });
-      expect(r.status).toBe(401);
-    }
+  it("refuses every remote code exchange, including a valid code, while local authentication remains available", async () => {
     const opened = await pairingCode();
-    const locked = await call("/api/auth/pair", { method: "POST", headers: remote("10.0.0.99"), body: JSON.stringify({ code: opened.code }) });
-    expect(locked.status).toBe(429);
-    expect(locked.body.error).toMatch(/^Too many wrong codes\. Try again at \d{2}:\d{2} UTC\.$/);
-    expect((await call("/api/auth/pair", { method: "POST", headers: remote("10.0.0.100"), body: JSON.stringify({ code: opened.code }) })).status).toBe(200);
-    expect(stderr).toMatch(/pairing refused from 10\.0\.0\.99/);
+    for (const code of ["BADX-BADB-ADBA", opened.code]) {
+      const refused = await call("/api/auth/pair", { method: "POST", headers: remote("203.0.113.99"), body: JSON.stringify({ code }) });
+      expect(refused.status).toBe(403);
+      expect(refused.body.code).toBe("remote_workspace_retired");
+    }
+    expect((await call("/api/auth/pair", { method: "POST", headers: local("local"), body: JSON.stringify({ code: opened.code }) })).status).toBe(200);
+    expect(stderr).not.toContain(opened.code);
   });
 });

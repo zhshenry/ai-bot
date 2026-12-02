@@ -124,17 +124,19 @@ describe("in-process Pi Agent runtime", () => {
     expect(fx.close).toHaveBeenCalledOnce();
   });
 
-  it("stops after 200 executed tools and retains a continuation handoff", async () => {
-    answer = (_body, n) => stream({ tool_calls: [{ index: 0, id: `call-${n}`, type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls");
+  it.each([
+    ["fixture_sum", 200, false], ["missing_tool", 0, false], ["missing_tool", 0, true],
+  ] as const)("caps %s calls and retains a continuation handoff (executed: %s, repeated IDs: %s)", async (name, executed, repeated) => {
+    answer = (_body, n) => stream({ tool_calls: [{ index: 0, id: repeated ? "same-call" : `call-${n}`, type: "function", function: { name, arguments: '{"x":4}' } }] }, "tool_calls");
     const { completed, events } = await run(fixture(), { ephemeral: true });
-    expect(fx.execute).toHaveBeenCalledTimes(200);
+    expect(fx.execute).toHaveBeenCalledTimes(executed);
     expect(completed).toMatchObject({ ok: false, stopReason: "error" });
     expect(events).toContainEqual(expect.objectContaining({ type: "runtime.error", terminal: true, message: expect.stringMatching(/^Stopped after 200 tool calls without a final answer\./) }));
     const cap = events.find(event => event.type === "cap.exhausted");
     expect(cap).toMatchObject({ reason: "cap", handoffPath: expect.any(String) });
     if (cap?.type !== "cap.exhausted") throw new Error("missing Pi continuation handoff");
     const handoff = readFileSync(cap.handoffPath, "utf8");
-    expect(handoff).toContain("fixture_sum");
+    if (executed) expect(handoff).toContain("fixture_sum");
     expect(handoff).toContain("Tool calls used: 200");
     rmSync(cap.handoffPath);
     expect(fx.close).toHaveBeenCalledOnce();

@@ -1,5 +1,7 @@
 # Hosted Slack management entry point
 
+相关旧云端团队、迁移和借用入口已退役。本文保留历史行为说明，失效源码引用使用删除线；验证命令已指向当前退役边界。当前范围见 [退役验收](../requirements/shared/rel005-upstream-retirement-and-identity/workspace-retirement-20261202.md)。
+
 Read [the verification entry point](README.md) first. On a hosted organization
 workspace, agent settings gain a Slack section with one link, Manage in Admin,
 which opens the configured Admin service's `/slack?workspace=<workspace>&bot=<agent>`
@@ -26,7 +28,7 @@ its own visitors.
 Run these disposable fixtures:
 
 ```sh
-pnpm exec vitest run server/hosted-slack.test.ts server/routes/hosted-slack.test.ts server/request-auth.test.ts server/hosted-access.test.ts
+pnpm exec vitest run server/hosted-slack.test.ts server/routes/hosted-slack.test.ts server/request-auth.test.ts server/retired-workspaces.e2e.test.ts
 pnpm exec vitest run src/components/bot-settings/SlackSection.test.ts
 AI_BOT_UI_E2E=1 pnpm exec vitest run scripts/testing/slack-management-ui.e2e.test.ts
 pnpm typecheck

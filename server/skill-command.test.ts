@@ -83,12 +83,12 @@ describe("words a person typed", () => {
     expect(libraryHost.turnSkillFiles(mate, "thread", engine)).toContain(librarySkillFilePath(name));
   });
 
-  it("offers only enabled skill files for driver staging", () => {
+  it("keeps only enabled skill files and does not stage retired primary CLI settings", () => {
     const bot = botWith("standup");
     const record = { id: bot } as BotRecord;
     expect(host.turnSkillFiles(record, "thread")).toEqual([enabledSkillFile(bot, "standup")]);
     expect(host.turnSettings(record, "thread", { instanceId: "antigravity", driverKind: "antigravityAgent" }, true))
-      .toMatchObject({ skillFiles: [enabledSkillFile(bot, "standup")], mcpFromUserConfig: false });
+      .toMatchObject({ mcpFromUserConfig: false });
     expect(host.turnSettings(record, "thread", { instanceId: "claude", driverKind: "claudeAgent" }, false))
       .not.toHaveProperty("skillFiles");
     expect("error" in setSkillEnabled(bot, "standup", false)).toBe(false);

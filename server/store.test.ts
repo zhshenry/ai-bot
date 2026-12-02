@@ -598,12 +598,12 @@ describe("Store", () => {
     expect(bot.modelSelection).toEqual(selection());
   });
 
-  it("offers Set me up on a blank bot's greeting, never on one given a role or instructions", () => {
+  it("offers setup on the greeting when a bot has no standing instructions", () => {
     const store = new Store(selection, undefined, undefined, "en");
     const greeting = (bot: BotRecord) => store.messagesFor(bot.threadId)[0];
     expect(greeting(store.createBot())).toMatchObject({ role: "bot", kind: "text", setupOffer: true });
     expect(greeting(store.createBot({ soul: "Only water the garden." }))?.setupOffer).toBeUndefined();
-    expect(greeting(store.createBot({ description: "Files bugs." }))?.setupOffer).toBeUndefined();
+    expect(greeting(store.createBot({ description: "Files bugs." }))?.setupOffer).toBe(true);
     expect(greeting(store.createBot({ soul: "  \n", description: " " }))?.setupOffer).toBe(true);
   });
 
@@ -615,7 +615,8 @@ describe("Store", () => {
       "Research and digging into topics", "Keeping an eye on things for me", "Email, calendar and messages",
       "Bookings, shopping and errands", "Data, spreadsheets and reports",
     ]);
-    expect(greeting(store.createBot({ description: "Files bugs." }))?.setupChoices).toBeUndefined();
+    expect(greeting(store.createBot({ description: "Files bugs." }))?.setupChoices).toEqual(greeting(store.createBot())?.setupChoices);
+    expect(greeting(store.createBot({ soul: "File bugs and verify the fixes." }))?.setupChoices).toBeUndefined();
     language = "zh-CN";
     expect(greeting(store.createBot())?.setupChoices?.[0]).toBe("研究和深入探讨主题");
   });

@@ -12,6 +12,7 @@ export interface PeerDeliveryReceipt {
   /** A refusal that only says there is nothing left for this message to do: the bot reads it and finishes, and no turn
    * fails on it. Anything that broke stays absent. */
   instructionOnly?: true;
+  title?: string;
   taskId?: string;
   requestId?: string;
   threadId?: string;
@@ -27,6 +28,7 @@ export function peerDeliveryReceipt(receipt: PeerDeliveryReceipt): PeerDeliveryR
     botId: receipt.botId,
     ...(receipt.botName ? { botName: receipt.botName } : {}),
     outcome: receipt.outcome,
+    ...(receipt.title ? { title: clip(receipt.title, 80) } : {}),
     detail: clip(receipt.detail, DETAIL_MAX) || "no detail recorded",
     ...(receipt.instructionOnly ? { instructionOnly: true as const } : {}),
     ...(receipt.taskId ? { taskId: receipt.taskId } : {}),

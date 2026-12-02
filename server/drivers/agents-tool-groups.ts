@@ -24,11 +24,11 @@ export const OWN_SWITCH_TOOLS: Readonly<Record<"memory" | "research", ReadonlySe
 
 /** What every bot keeps: talking to the person and its team, its own setup, routines and waits, and its computer. */
 export const CORE_TOOLS: ReadonlySet<string> = new Set([
-  "tool_result_read", "list_shared_computers", "shared_computer", "ask_for_computer", "list_room_targets", "coordinate_bots",
+  "tool_result_read", "list_room_targets", "coordinate_bots",
   "assignment_status", "list_bots", "usage_limits", "list_rooms", "select_computer", "reset_cloud_computer", "list_threads",
   "rename_thread", "list_models", "vm_exec", "attach_file", "show_widget", "create_options_card",
-  "post_to_room", "post_to_thread", "create_bot", "list_team_setup", "list_team_library", "propose_team_setup",
-  "propose_bot_deletion", "manage_room", "request_credential", "request_folder_access", "request_sign_in", "fill_login", "send_voice_note", "decide",
+  "post_to_room", "post_to_thread", "create_bot", "list_team_library",
+  "manage_room", "request_credential", "request_folder_access", "request_sign_in", "fill_login", "send_voice_note", "decide",
   "extract", "what_changed", "message_person", "retry_thread", "session_search", "trigger_info", "trigger", "delete_trigger",
   "wait_until", "list_waits", "cancel_wait", "check_back", "propose_profile", "propose_model", "propose_team_memory", "skills_list",
   "skill_manage", "mcp_server", "app_settings", "list_unread_notifications", "mark_notifications_read",

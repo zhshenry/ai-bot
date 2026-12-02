@@ -123,6 +123,8 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
     void (async () => {
       let tools: ChatToolSession | undefined, failure: string | undefined, lastToolFailed = false;
       let capped = false, calls = 0;
+      const toolCallNumbers = new Map<string, number>();
+      const capFailure = "Stopped after 200 tool calls without a final answer. The steps so far already ran, so ask only for what's left.";
       const performed: HandoffInput["messages"] = [], started = new Map<string, { name: string; arguments: string }>();
       const denials: string[] = [], usage = { input: 0, output: 0, cachedInput: 0 };
       const retainImages = chatImageBudget();
@@ -216,12 +218,14 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         const agent = new Agent({ initialState: { model, messages, systemPrompt: turn.system ?? "", tools: registered, thinkingLevel: turn.effort === "ultra" ? "max" : turn.effort === "none" ? "off" : turn.effort ?? "off" },
           streamFn: streams[config.protocol], getApiKey: () => key || "local", sessionId: session, toolExecution: "sequential",
           beforeToolCall: async ({ toolCall, args }) => {
-            if (++calls <= 200) {
+            const number = toolCallNumbers.get(toolCall.id) ?? ++calls;
+            toolCallNumbers.delete(toolCall.id);
+            if (number <= 200) {
               started.set(toolCall.id, { name: toolCall.name, arguments: safe(JSON.stringify(args)) });
               return;
             }
             capped = true;
-            failure = "Stopped after 200 tool calls without a final answer. The steps so far already ran, so ask only for what's left.";
+            failure = capFailure;
             return { block: true, terminate: true, reason: failure };
           } });
         running.agent = agent;
@@ -233,6 +237,8 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
             if (change.type === "text_delta" || change.type === "thinking_delta") emit({ ...base(), type: "content.delta", streamKind: change.type === "text_delta" ? "assistant_text" : "reasoning_text", delta: safe(change.delta) });
           } else if (event.type === "message_end" && event.message.role === "assistant") {
             const message = event.message as AssistantMessage;
+            for (const part of message.content) if (part.type === "toolCall") toolCallNumbers.set(part.id, ++calls);
+            if (calls > 200) { capped = true;failure = capFailure;agent.abort(); }
             const text = message.content.flatMap((part) => part.type === "text" ? [part.text] : []).join("");
             if (text.trim()) emit({ ...base(), type: "item.completed", itemType: "assistant_text", text: safe(text) });
             usage.input += message.usage.input + message.usage.cacheRead + message.usage.cacheWrite;
@@ -265,12 +271,13 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         if (agent.state.errorMessage) failure = safe(agent.state.errorMessage);
       } catch (error) { failure = safe(error instanceof Error ? error.message : String(error)); }
       finally {
+        if (capped) failure = capFailure;
         approval.close();
         try { await tools?.close(); } catch { failure = "Tool processes could not be stopped; check their state before retrying."; }
         if (failure && !abort.signal.aborted) emit({ ...base(), type: "runtime.error", terminal: true, message: failure });
-        if (capped && failure?.startsWith("Stopped after 200 tool calls") && !abort.signal.aborted) {
+        if (capped && failure === capFailure && !abort.signal.aborted) {
           const handoffPath = writeTurnHandoff({ threadId: turn.threadId, turnId, model: turn.model, usage, hasUsage: true, failure,
-            toolCalls: started.size, task: safe(turn.text), messages: performed });
+            toolCalls: Math.min(calls, 200), task: safe(turn.text), messages: performed });
           if (handoffPath) emit({ ...base(), type: "cap.exhausted", handoffPath, reason: "cap" });
         }
         active.delete(turn.threadId);

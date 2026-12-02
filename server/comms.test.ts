@@ -465,7 +465,8 @@ describe("routine comms e2e on the Pi job runtime", () => {
 
       expect(operator).toMatchObject({
         title: "Product designer",
-        description: "Design and review the user experience.",
+        description: "",
+        soul: "Design and review the user experience.",
         section: "Launch",
         autoApprove: false,
         approvalMode: "full",

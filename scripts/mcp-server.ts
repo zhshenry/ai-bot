@@ -647,7 +647,9 @@ function dispatchFailedAfterLatestUser(messages: Array<Record<string, any>>): bo
   const turnMessages = messages.slice(lastUser + 1);
   // Only an explicit terminal receipt overrides prose. Existing providers
   // also emit diagnostics on intentional cancellation, which remain settled.
-  if (turnMessages.some((message) => message.tool?.terminal === true && message.tool.ok === false)) return true;
+  const failed = turnMessages.findLastIndex((message) => message.tool?.terminal === true && message.tool.ok === false);
+  const completed = turnMessages.findLastIndex((message) => message.turnTerminal === true && message.turnSucceeded === true);
+  if (failed >= 0) return completed <= failed;
   if (turnMessages.some((message) => message.role === "bot" && message.kind === "text" && message.text?.trim())) {
     return false;
   }

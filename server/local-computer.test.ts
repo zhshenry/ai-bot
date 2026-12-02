@@ -32,8 +32,8 @@ describe("local computer descriptor contract", () => {
       platform: "win32" as const, scope: "local-computer" as const, generation: "fixture-generation",
     };
     const gated = gatedLocalComputer(connection, { url: "http://127.0.0.1:1234/control", token: "fixture-token" });
-    expect(gated).toMatchObject({ command: process.execPath, args: ["--experimental-strip-types", SPAWNED_PROXIES.localComputer], platform: "linux", scope: "local-computer", generation: connection.generation });
-    expect(gated.env).toEqual({ ...connection.env, ELECTRON_RUN_AS_NODE: "1", AI_BOT_CUA_COMMAND: connection.command, AI_BOT_CUA_ARGS: JSON.stringify(connection.args), AI_BOT_CUA_PLATFORM: "linux", AI_BOT_CONTROL_URL: "http://127.0.0.1:1234/control", AI_BOT_CONTROL_TOKEN: "fixture-token", AI_BOT_COMPUTER_JOURNAL: "0" });
+    expect(gated).toMatchObject({ command: process.execPath, args: ["--experimental-strip-types", SPAWNED_PROXIES.localComputer], platform: "win32", scope: "local-computer", generation: connection.generation });
+    expect(gated.env).toEqual({ ...connection.env, ELECTRON_RUN_AS_NODE: "1", AI_BOT_CUA_COMMAND: connection.command, AI_BOT_CUA_ARGS: JSON.stringify(connection.args), AI_BOT_CUA_PLATFORM: "win32", AI_BOT_CONTROL_URL: "http://127.0.0.1:1234/control", AI_BOT_CONTROL_TOKEN: "fixture-token", AI_BOT_COMPUTER_JOURNAL: "0" });
     expect(gated.args.join(" ")).not.toContain("fixture-token");
     expect(connection.env).not.toHaveProperty("AI_BOT_CONTROL_TOKEN");
   });

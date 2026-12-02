@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { verificationServerEnvironment } from "../scripts/control-ai-bot.ts";
+import { remoteWorkspaceRefusal } from "../shared/retired-workspaces.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
 import { freePortBlock } from "./testing/ports.ts";
 import { excludedWorkspaceAuthPath } from "./workspace-backup-policy.ts";
@@ -156,7 +157,7 @@ describe("ChatGPT plan accounts over isolated HTTP", () => {
     ] as const) {
       const refused = await api("POST", "/api/instances/chatgpt/auth/start", {}, { ...owner, [header]: value });
       expect(refused.status).toBe(403);
-      expect(refused.body.error).toMatch(/^Continue with ChatGPT on the computer running AI Bot: this sign-in finishes in a browser there\./);
+      expect(refused.body.error).toBe(remoteWorkspaceRefusal.error);
       expect(refused.body).not.toHaveProperty("auth");
     }
   });

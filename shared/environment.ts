@@ -13,7 +13,7 @@ export interface EnvironmentDescriptor {
   version: string;
   capabilities: {
     /** Pairing and sessions are available (this build). */
-    remoteSessions: true;
+    remoteSessions: boolean;
     /** Only while the maintainer flag `features.sharedComputers` is on; otherwise absent, like a build without the feature. */
     sharedComputers?: true;
     lendingDetails?: true;

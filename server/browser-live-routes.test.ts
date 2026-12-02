@@ -26,12 +26,12 @@ beforeAll(async () => {
 
   const clientPairing = await call("POST", "/api/auth/pairing", { scopes: ["client"] });
   expect(clientPairing.status).toBe(200);
-  const client = await call("POST", "/api/auth/pair", { code: clientPairing.body.code, label: "Browser client fixture" }, remote);
+  const client = await call("POST", "/api/auth/pair", { code: clientPairing.body.code, label: "Browser client fixture" });
   expect(client.status).toBe(200);
   clientToken = client.body.token;
 
   const ownerPairing = await call("POST", "/api/auth/pairing", { scopes: ["admin", "client"] });
-  const owner = await call("POST", "/api/auth/pair", { code: ownerPairing.body.code, label: "Browser owner fixture", cookie: true }, remote);
+  const owner = await call("POST", "/api/auth/pair", { code: ownerPairing.body.code, label: "Browser owner fixture", cookie: true });
   expect(owner.status).toBe(200);
   ownerCookie = owner.headers.get("set-cookie")!.split(";")[0]!;
 }, 30_000);
@@ -44,19 +44,19 @@ describe("live browser route authorization", () => {
     const body = method === "POST" ? { viewerId: "forged", type: "take" } : undefined;
     expect((await call(method, path, body, remote)).status).toBe(403);
     expect((await call("PATCH", "/api/config", { features: { browser: true } })).status).toBe(200);
-    const client = await call(method, path, body, { ...remote, authorization: `Bearer ${clientToken}` });
+    const client = await call(method, path, body, { authorization: `Bearer ${clientToken}` });
     expect(client.status).toBe(503);
     expect(client.body.error).toContain("Install the browser");
-    const crossOrigin = await call(method, path, body, { ...remote, cookie: ownerCookie, origin: "https://attacker.invalid" });
+    const crossOrigin = await call(method, path, body, { cookie: ownerCookie, origin: "https://attacker.invalid" });
     expect(crossOrigin.status).toBe(403);
     expect(crossOrigin.body.error).toContain("cross-origin");
     // No native browser is installed or launched in this fixture; the built-in browser is on by default, so the first gate met is the missing engine.
     expect((await call("PATCH", "/api/config", { features: { browser: true } })).status).toBe(200);
-    const onByDefault = await call(method, path, body, { ...remote, cookie: ownerCookie });
+    const onByDefault = await call(method, path, body, { cookie: ownerCookie });
     expect(onByDefault.status).toBe(503);
     expect(onByDefault.body.error).toContain("Install the browser");
     expect((await call("PATCH", "/api/config", { features: { browser: false } })).status).toBe(200);
-    const owner = await call(method, path, body, { ...remote, cookie: ownerCookie });
+    const owner = await call(method, path, body, { cookie: ownerCookie });
     expect(owner.status).toBe(409);
     expect(owner.body.error).toContain("Enable this bot's browser");
   });
@@ -65,10 +65,10 @@ describe("live browser route authorization", () => {
     const path = `/api/bots/${botId}/browser/${suffix}`;
     expect((await call("PATCH", "/api/config", { features: { browser: true } })).status).toBe(200);
     expect((await call(method, path, undefined, remote)).status).toBe(403);
-    const client = await call(method, path, undefined, { ...remote, authorization: `Bearer ${clientToken}` });
+    const client = await call(method, path, undefined, { authorization: `Bearer ${clientToken}` });
     expect(client.status).toBe(503);
     expect(client.body.error).toContain("Install the browser");
-    const crossOrigin = await call(method, path, undefined, { ...remote, cookie: ownerCookie, origin: "https://attacker.invalid" });
+    const crossOrigin = await call(method, path, undefined, { cookie: ownerCookie, origin: "https://attacker.invalid" });
     expect(crossOrigin.status).toBe(403);
   });
 
@@ -80,13 +80,13 @@ describe("live browser route authorization", () => {
       socket.addEventListener("close", (event) => resolve(event.code));
     });
     expect(await refused(remote)).toBe(1006);
-    expect(await refused({ ...remote, cookie: ownerCookie, origin: "https://attacker.invalid" })).toBe(1006);
-    const plain = await fetch(stream.replace(/^ws/, "http"), { headers: { ...remote, authorization: `Bearer ${clientToken}` } });
+    expect(await refused({ cookie: ownerCookie, origin: "https://attacker.invalid" })).toBe(1006);
+    const plain = await fetch(stream.replace(/^ws/, "http"), { headers: { authorization: `Bearer ${clientToken}` } });
     expect(plain.status).toBe(426);
   });
 
   it("does not let client sessions change the bot's browser identity or shared logins", async () => {
-    const headers = { ...remote, authorization: `Bearer ${clientToken}` };
+    const headers = { authorization: `Bearer ${clientToken}` };
     expect((await call("PATCH", `/api/bots/${botId}`, { browserProfile: "guest" }, headers)).status).toBe(403);
     expect((await call("PATCH", "/api/config", { browserProfiles: [], expectedBrowserProfiles: [] }, headers)).status).toBe(403);
   });

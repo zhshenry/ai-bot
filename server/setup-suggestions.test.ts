@@ -204,7 +204,7 @@ describe("the card's answers", () => {
       (s) => s.store.appendMessage(s.bot.threadId, { role: "user", kind: "text", text: "hello" }),
       (s) => cancelSetupRequest(s.store, s.bot.id, s.bot.threadId),
       (s) => s.store.patchTask(s.bot.id, s.bot.threadId, { setupRequest: { at: Date.now() } }),
-      (s) => s.store.patchBot(s.bot.id, { description: "Keeps the books." }),
+      (s) => s.store.patchBot(s.bot.id, { soul: "Keeps the books." }),
     ];
     for (const act of acts) {
       let answer!: (text: string) => void;
@@ -359,7 +359,7 @@ describe("renaming a new bot before its card is answered", () => {
       (s) => s.store.appendMessage(s.bot.threadId, { role: "user", kind: "text", text: "hello" }),
       (s) => s.store.patchTask(s.bot.id, s.bot.threadId, { setupRequest: { at: Date.now() } }),
       (s) => cancelSetupRequest(s.store, s.bot.id, s.bot.threadId),
-      (s) => s.store.patchBot(s.bot.id, { description: "Hires people." }),
+      (s) => s.store.patchBot(s.bot.id, { soul: "Hires people." }),
     ];
     for (const act of acts) {
       const s = setup();

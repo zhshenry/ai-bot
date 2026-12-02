@@ -21,6 +21,7 @@ export type PiPlan = {
   writeFiles?: Record<string, string>;
   reply?: string;
   progress?: string;
+  delayMs?: number;
   error?: string;
   readyFile?: string;
   gateFile?: string;
@@ -42,7 +43,7 @@ export function selectPiPlan(dataDir: string, botId: string, system: string, ind
   const turn = rows(join(dataDir, "pi-prompts.jsonl")).findLast(row => row.botId === botId && row.systemPrompt === system
     && (prompt === undefined || ownTurnText(row.prompt) === ownTurnText({ content: prompt })));
   if (!turn) throw new Error("Scripted Pi response has no matching SDK turn trace");
-  const context = system + "\n" + JSON.stringify(turn.prompt);
+  const context = system + "\n" + JSON.stringify(turn.messages) + "\n" + JSON.stringify(turn.prompt);
   const base = bot.byPrompt?.find(rule => context.includes(rule.promptIncludes))?.plan ?? bot;
   const previous = rows(path + ".evidence.jsonl").filter(row => row.botId === botId);
   const used = new Set(previous.map(row => row.planKey));

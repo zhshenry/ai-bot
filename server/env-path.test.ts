@@ -384,7 +384,7 @@ describe("augmentedPath", () => {
     expect(parts).not.toContain(join(homedir(), ".volta", "bin"));
   });
 
-  it.skipIf(process.platform !== "win32")("finds Antigravity installed after launch", () => {
+  it.skipIf(process.platform !== "win32")("does not discover the retired Antigravity binary", () => {
     const previous = process.env.LOCALAPPDATA;
     const localAppData = mkdtempSync(join(tmpdir(), "aibot-localappdata-"));
     try {
@@ -392,7 +392,7 @@ describe("augmentedPath", () => {
       const agyBin = join(localAppData, "agy", "bin");
       mkdirSync(agyBin, { recursive: true });
       resetPathCacheForTests();
-      expect(augmentedPath().split(delimiter)).toContain(agyBin);
+      expect(augmentedPath().split(delimiter)).not.toContain(agyBin);
     } finally {
       if (previous === undefined) delete process.env.LOCALAPPDATA;
       else process.env.LOCALAPPDATA = previous;

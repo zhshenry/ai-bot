@@ -628,8 +628,7 @@ describe("agents-proxy MCP surface", () => {
     const list = await rpc("tools/list");
     expect(list.result.tools.map((t: { name: string }) => t.name)).toEqual([
       "tool_result_read",
-      "list_shared_computers",
-      "shared_computer",
+
       "list_room_targets",
       "coordinate_bots",
       "assignment_status",
@@ -759,7 +758,6 @@ describe("agents-proxy MCP surface", () => {
     const list = await rpc("tools/list");
     const readNames = [
       "tool_result_read",
-      "list_shared_computers",
       "assignment_status", "list_bots", "usage_limits", "list_rooms", "list_threads",
       "list_models",
       "what_changed", "session_search", "trigger_info", "list_waits", "skills_list",
@@ -784,7 +782,7 @@ describe("agents-proxy MCP surface", () => {
     const list = await rpc("tools/list");
     const create = list.result.tools.find((t: { name: string }) => t.name === "trigger");
     expect(create.inputSchema.required).toEqual(["action"]);
-    expect(create.inputSchema.properties.action.enum).toEqual(["create", "update", "pause", "resume", "run_now"]);
+    expect(create.inputSchema.properties.action.enum).toEqual(["create", "update", "pause", "resume"]);
     expect(Object.keys(create.inputSchema.properties)).not.toContain("changes");
     expect(create.inputSchema.properties.when.enum).toEqual(["schedule", "webhook", "limit_reset"]);
     expect(create.inputSchema.properties.repeat.enum).toEqual(["once", "every_reset"]);
@@ -797,7 +795,8 @@ describe("agents-proxy MCP surface", () => {
     expect(schedule.properties.expression.description).toContain("MON#2");
     expect(schedule.properties.timeZone.description).toContain("IANA");
     expect(create.description).toContain("Create it in this turn, without asking to confirm");
-    expect(fullInputSchema("trigger")).toMatchObject({ properties: { timeout_minutes: { minimum: 5, maximum: 240 }, schedule: { properties: { every_minutes: { minimum: 5, maximum: 1_440 } } } } });
+    expect(fullInputSchema("trigger")).toMatchObject({ properties: { schedule: { properties: { every_minutes: { minimum: 5, maximum: 1_440 } } } } });
+    expect(create.inputSchema.properties).not.toHaveProperty("timeout_minutes");
     expect(schedule.properties.weekdays.items.enum).toEqual([
       "monday",
       "tuesday",
@@ -808,10 +807,7 @@ describe("agents-proxy MCP surface", () => {
       "sunday",
     ]);
     expect(create.inputSchema.properties).not.toHaveProperty("duration_minutes");
-    expect(create.inputSchema.properties.timeout_minutes.description).toContain("5 to 240");
-    expect(create.inputSchema.properties.continuity).toMatchObject({ type: "boolean" });
-    expect(create.inputSchema.properties.run_on_startup).toMatchObject({ type: "boolean" });
-    expect(create.inputSchema.properties.clear_timeout.type).toBe("boolean");
+    for (const key of ["timeout_minutes", "continuity", "run_on_startup", "clear_timeout"]) expect(create.inputSchema.properties).not.toHaveProperty(key);
     expect(schedule.properties.every_minutes.description).toContain("5 to 1440");
     expect(schedule.properties.window_start.type).toBe("string");
     expect(schedule.properties.window_end.type).toBe("string");
@@ -1559,9 +1555,7 @@ describe("agents-proxy MCP surface", () => {
       schedule: { type: "weekly", time: "09:00", weekdays: ["monday", "friday"] },
       run_on: "maus",
       duration_minutes: 45,
-      timeout_minutes: 15,
-      continuity: true,
-      run_on_startup: true,
+      result_mode: "chat",
     });
     expect(lastRoutineRequestBody).toEqual({
       fromBotId: "bot-asker",
@@ -1573,9 +1567,7 @@ describe("agents-proxy MCP surface", () => {
         instructions: "Summarize today's priorities.",
         schedule: { type: "weekly", time: "09:00", weekdays: ["monday", "friday"] },
         runOn: "maus",
-        timeoutMinutes: 15,
-        continuity: true,
-        runOnStartup: true,
+        resultMode: "chat",
       },
     });
     expect(res.result.content[0].text).toContain("applied at once");
@@ -1613,18 +1605,12 @@ describe("agents-proxy MCP surface", () => {
     expect(res.result.content[0].text).toContain("Do not claim it was applied");
   });
 
-  it("forwards for_bot_id when the routine is for another bot", async () => {
+  it("refuses creating another bot's automation before contacting the harness", async () => {
     lastRoutineRequestBody = null;
-    const res = await callTool("create_trigger", { when: "schedule",
-      name: "Teammate brief",
-      instructions: "Summarize for the teammate.",
-      schedule: { type: "weekly", time: "08:00", weekdays: ["tuesday"] },
-      for_bot_id: "bot-helper",
-    });
-    expect(lastRoutineRequestBody.forBotId).toBe("bot-helper");
-    expect(lastRoutineRequestBody.routine).not.toHaveProperty("forBotId");
-    expect(lastRoutineRequestBody.routine).not.toHaveProperty("for_bot_id");
-    expect(res.result.isError).toBeFalsy();
+    const res = await callTool("create_trigger", { when: "schedule", name: "Teammate brief", instructions: "Do not schedule on the teammate.", schedule: { type: "daily", time: "08:00" }, for_bot_id: "bot-helper" });
+    expect(res.result.isError).toBe(true);
+    expect(res.result.content[0].text).toContain("An automation belongs to its bot.");
+    expect(lastRoutineRequestBody).toBeNull();
   });
 
   it("forwards for_bot_id when the action targets another bot's routine", async () => {
@@ -1666,12 +1652,12 @@ describe("agents-proxy MCP surface", () => {
       instructions: "Check the queue.",
       schedule: { type: "interval", everyMinutes: 15, anchorAt: "2026-09-01T09:00:00+05:30" },
       runOn: "cloud",
-      timeoutMinutes: 20,
+      result_mode: "silent",
     });
     expect(res.result.isError).toBeFalsy();
     expect(lastRoutineRequestBody.routine).toMatchObject({
       runOn: "cloud",
-      timeoutMinutes: 20,
+      resultMode: "silent",
       schedule: { type: "interval", everyMinutes: 15, anchorAt: "2026-09-01T09:00:00+05:30" },
     });
   });
@@ -1802,14 +1788,14 @@ describe("agents-proxy MCP surface", () => {
     const update = await callTool("manage_trigger", {
       trigger_id: "routine-1",
       action: "update",
-      changes: { name: "Weekday brief", clear_timeout: true, continuity: false, run_on_startup: false },
+      changes: { name: "Weekday brief", result_mode: "silent" },
     });
     expect(lastRoutineRequestBody).toEqual({
       fromBotId: "bot-asker",
       fromThreadId: "thread-asker-routine",
       action: "update",
       triggerId: "routine-1",
-      changes: { name: "Weekday brief", timeoutMinutes: null, continuity: false, runOnStartup: false },
+      changes: { name: "Weekday brief", resultMode: "silent" },
     });
     expect(update.result.content[0].text).toContain("applied at once");
 
@@ -1977,7 +1963,7 @@ describe("agents-proxy MCP surface", () => {
     lastProfileRequestBody = null;
     const res = await callTool("propose_profile", { reason: "asked" });
     expect(res.result.isError).toBe(true);
-    expect(res.result.content[0].text).toContain("needs at least one of name, title, description, soul, cwd, notifications, speakReplies, or browserProfile");
+    expect(res.result.content[0].text).toContain("needs at least one of name, title, description, soul, cwd, notifications, or speakReplies.");
     expect(lastProfileRequestBody).toBeNull();
   });
 
@@ -2449,7 +2435,7 @@ describe("tool bridge", () => {
 
   /** The main child's switches: a Chief with skills and shared computers. */
   const CHIEF = { AI_BOT_SKILL_AUTHORING_ENABLED: "1", AI_BOT_SHARED_COMPUTERS_ENABLED: "1", AI_BOT_CHIEF_OF_STAFF: "1", AI_BOT_COMPUTER_SELECTION: "1" };
-  const CHIEF_ONLY = ["create_bot", "list_team_setup", "propose_team_setup", "propose_bot_deletion", "manage_room", "retry_thread"];
+  const CHIEF_ONLY = ["retry_thread"];
   const HOT = ["tool_result_read", "list_room_targets", "coordinate_bots", "list_bots", "list_rooms", "select_computer", "attach_file", "post_to_room", "post_to_thread", "request_folder_access", "request_credential", "request_sign_in", "fill_login", "message_person", "share", "memory_update"];
   let chief: Rpc;
   let plain: Rpc;
@@ -2551,7 +2537,7 @@ describe("tool bridge", () => {
   });
 
   it("use_tool runs a hidden tool end to end, with the request and the result a direct call gives", async () => {
-    const routine = { when: "schedule", name: "Morning brief", instructions: "Summarize today's priorities.", schedule: { type: "weekly", time: "09:00", weekdays: ["monday", "friday"] }, timeout_minutes: 15 };
+    const routine = { when: "schedule", name: "Morning brief", instructions: "Summarize today's priorities.", schedule: { type: "weekly", time: "09:00", weekdays: ["monday", "friday"] }, result_mode: "chat" };
     // found first, as a bot would, from how a person would ask
     expect(matchesOf(await find(chief, "schedule a recurring task every morning"))[0]!.name).toBe("trigger");
     lastRoutineRequestBody = null;
@@ -2563,7 +2549,7 @@ describe("tool bridge", () => {
     // the same capability, the same request, the same answer
     expect(lastAuth).toBe(`Bearer ${TOKEN}`);
     expect(lastRoutineRequestBody).toEqual(directBody);
-    expect(lastRoutineRequestBody).toMatchObject({ fromBotId: "bot-asker", fromThreadId: "thread-asker-routine", action: "create", routine: { name: "Morning brief", timeoutMinutes: 15 } });
+    expect(lastRoutineRequestBody).toMatchObject({ fromBotId: "bot-asker", fromThreadId: "thread-asker-routine", action: "create", routine: { name: "Morning brief", resultMode: "chat" } });
     expect(bridged.result).toEqual(direct.result);
     expect(bridged.result.content[0].text).toContain("applied at once");
     // a tool that takes nothing, called with no arguments at all

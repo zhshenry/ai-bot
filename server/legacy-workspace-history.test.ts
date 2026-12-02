@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
@@ -31,5 +31,13 @@ it("does not grant access when a historical permission file cannot be read", () 
     writeFileSync(join(dir, "thread-starters.json"), "{broken");
     expect(() => legacyWorkspaceHistory(dir)).toThrow();
     expect(readFileSync(join(dir, "thread-starters.json"), "utf8")).toBe("{broken");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+it("refuses a directory substituted for a historical permission file", () => {
+  const dir = mkdtempSync(join(tmpdir(), "aibot-historical-not-file-"));
+  try {
+    mkdirSync(join(dir, "thread-starters.json"));
+    expect(() => legacyWorkspaceHistory(dir)).toThrow(/historical workspace permissions/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

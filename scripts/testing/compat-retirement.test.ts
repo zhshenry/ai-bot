@@ -13,10 +13,10 @@ it("does not build or package retired account, relay, phone or enterprise servic
   expect(text("scripts/build-npm-package.mjs")).not.toContain("enterpriseBundle");
 });
 
-it("native and server code agree on the current owner header and CUA identity", () => {
+it("native and server code agree on the owner header and the native CUA identity", () => {
   expect(text("electron/desktop-server-auth.cjs")).toContain('"X-AI-Bot-Desktop-Owner"');
   expect(text("server/request-auth.ts")).toContain('"x-ai-bot-desktop-owner"');
-  for (const file of ["electron/cua.mjs", "electron/cua-linux-runtime.cjs", "server/local-computer.ts"]) {
+  for (const file of ["electron/cua.mjs"]) {
     expect(text(file), file).toContain('"com.aibot.app"');
     expect([...text(file).matchAll(/["'](com\.[\w.-]+\.app)["']/g)].map(match => match[1]), file).toEqual(["com.aibot.app"]);
   }

@@ -22,7 +22,7 @@ const gemini = row("gemini", "geminiAgent");
 describe("one ranking of the AIs a new person has", () => {
   it("puts a Claude account first, then a ChatGPT plan, then Gemini, then Grok, then the rest in config order", () => {
     expect(ids(rankAis([grok, kimi, droid, claude, codex, chatgpt, antigravity, openCodeFree])))
-      .toEqual(["claude", "codex", "chatgpt", "antigravity", "grok", "kimi", "droid", "opencodeGo"]);
+      .toEqual(["claude", "codex", "chatgpt", "grok", "kimi", "droid", "antigravity", "opencodeGo"]);
     expect(ids(rankAis([xai, gemini, kimi]))).toEqual(["gemini", "xai", "kimi"]);
   });
 

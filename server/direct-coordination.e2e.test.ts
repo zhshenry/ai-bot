@@ -1,14 +1,11 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
 import { request } from "../scripts/mcp-server.ts";
-import { rebuiltSessionNotice } from "./resume-recovery.ts";
-import { removeTempDir } from "./testing/cleanup.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
 import { openSse } from "./testing/sse.ts";
 
@@ -19,16 +16,16 @@ const told = (turn: any): string => {
 };
 
 /** With AI_BOT_TEST_DESKTOP_OWNER_TOKEN it runs as the desktop app runs it, every change carrying the app's owner capability. */
-async function fixture(test: (f: any) => Promise<void>, fakeEnv: NodeJS.ProcessEnv = {}) {
+async function fixture(test: (f: any) => Promise<void>, fakeEnv: NodeJS.ProcessEnv = {}, generateText?: (prompt: string) => string) {
   const desktopOwner = fakeEnv.AI_BOT_TEST_DESKTOP_OWNER_TOKEN;
   const realFetch = globalThis.fetch;
   if (desktopOwner) globalThis.fetch = (input, init = {}) => realFetch(input, { ...init,
     headers: { ...Object.fromEntries(new Headers(init.headers)), "x-ai-bot-desktop-owner": desktopOwner } });
-  try { await fixtureSession(test, fakeEnv); } finally { globalThis.fetch = realFetch; }
+  try { await fixtureSession(test, fakeEnv, generateText); } finally { globalThis.fetch = realFetch; }
 }
 
-async function fixtureSession(test: (f: any) => Promise<void>, fakeEnv: NodeJS.ProcessEnv) {
-  const session = await launchVerificationServer({ ...process.env, ...fakeEnv }, undefined, undefined, undefined, undefined, { scripted: true });
+async function fixtureSession(test: (f: any) => Promise<void>, fakeEnv: NodeJS.ProcessEnv, generateText?: (prompt: string) => string) {
+  const session = await launchVerificationServer({ ...process.env, ...fakeEnv }, undefined, undefined, undefined, undefined, { scripted: true, models: ["fixture-model", "fixture-alternative"], generateText });
   const cli = (...args: string[]) => runControlAiBot(args, { env: { AI_BOT_URL: session.info.url } }) as Promise<any>;
   const api = (path: string, body?: unknown, method = "POST") => request(path, body === undefined ? {} : { method, body: JSON.stringify(body) }, session.info.url) as Promise<any>;
   try {
@@ -118,12 +115,13 @@ it("marks a failed one-way send so restart recovery cannot duplicate its notice"
   f.plan[f.chief.id] = { steps: [{ arguments: {
     bot_ids: [f.lead.id], message: "Try the task", thread: "standing", reply: "none",
   } }], reply: "Sent", byPrompt: [{ promptIncludes: "[From AI Bot · incident report", plan: { reply: "Noted the failed send" } }] };
-  f.plan[f.lead.id] = { fail: true };
+  f.plan[f.lead.id] = { error: "Isolated fixture provider failure" };
   await f.start();
   expect((await f.wait()).status).toBe("settled");
   const failureNotice = async () => {
     const lead = (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.lead.id);
-    const tasks = lead?.tasks.filter((item: any) => item.title === "Try the task") ?? [];
+    const child = f.nodes().find((node: any) => node.parentId && node.botId === f.lead.id);
+    const tasks = lead?.tasks.filter((item: any) => item.threadId === child?.threadId) ?? [];
     expect(tasks.length).toBeLessThanOrEqual(1);
     if (!tasks[0]) return null;
     const messages = await f.messages(tasks[0].threadId);
@@ -145,8 +143,7 @@ it("lets a bot ask a bot in another department directly, with nothing set up fir
   await f.cli("send", "--bot", f.lead.id, "--task", f.lead.activeTaskId, "--text", "Please ask Clive if we can upgrade to the latest PHP version");
   expect((await f.cli("wait", "--bot", f.lead.id, "--task", f.lead.activeTaskId, "--timeout", "30")).status).toBe("settled");
   const asked = f.evidence().find((turn: any) => turn.botId === f.lead.id);
-  expect(asked.system).toContain("You can reach every other bot on this team, in every department");
-  expect(asked.system).toContain("Clive — General assistant (Leadership) [Chief of Staff]");
+  expect(asked.tools).toContain("agents_coordinate_bots");
   const response = asked.evidence.find((entry: any) => entry.step).event;
   expect(response.ok).toBe(true);
   const child = f.nodes().find((node: any) => node.parentId);
@@ -160,7 +157,8 @@ it.each([false, true])("starts independent work immediately and frees the Chief 
   const sourceGate = join(f.session.info.dataDir, "source-ready");
   const childGate = join(f.session.info.dataDir, "child-ready");
   f.plan[f.chief.id].gateFile = sourceGate;
-  f.plan[f.chief.id].fail = fail;
+  f.plan[f.chief.id].error = fail ? "Isolated fixture provider failure" : undefined;
+  f.plan[f.chief.id].byPrompt = [{ promptIncludes: "Your downstream room requests have settled.", plan: { reply: f.plan[f.chief.id].resumeReply, resumeReply: f.plan[f.chief.id].resumeReply } }];
   f.plan[f.lead.id] = { gateFile: childGate, reply: "CSV export implemented and checked", expectContextIncludes: ["[LIVE TEAMMATES]", `[id: ${f.specialist.id}]`] };
   await f.start();
   await expect.poll(() => f.nodes().find((n: any) => n.botId === f.lead.id)?.status, { timeout: 15_000 }).toBe("running");
@@ -175,7 +173,8 @@ it.each([false, true])("starts independent work immediately and frees the Chief 
   expect(f.nodes().find((n: any) => n.botId === f.lead.id).status).toBe("running");
   writeFileSync(childGate, "complete the fixture teammate");
   await expect.poll(() => f.nodes().find((n: any) => n.botId === f.chief.id)?.status, { timeout: 15_000 }).toBe("completed");
-  expect((await f.wait()).status).toBe("settled");
+  const settled = await f.wait();
+  expect(settled.status, JSON.stringify({ settled, nodes: f.nodes(), tail: (await f.messages(f.chief.activeTaskId)).slice(-6) })).toBe("settled");
   expect((await f.messages(f.chief.activeTaskId)).filter((m: any) => m.text === f.plan[f.chief.id].resumeReply)).toHaveLength(1);
   await expect.poll(async () => {
     const b = await readChief();
@@ -200,15 +199,12 @@ it("coordinates a lead and its specialist from ordinary chat, returns to Clive, 
   const bots = (await f.api("/api/bots")).bots;
   expect(bots.find((bot: any) => bot.id === f.lead.id).managedSections).toBeUndefined();
   const turn = f.evidence().find((entry: any) => entry.botId === f.lead.id);
-  const leadTools = turn.evidence[0].result.tools;
-  const tools = leadTools.map((tool: any) => tool.name);
+  const tools = turn.tools.map((name: string) => name.replace(/^agents_/, ""));
   expect(tools).toContain("coordinate_bots");
   expect(tools).toContain("assignment_status");
   for (const alias of ["delegate_bot", "ask_bot", "send_to_bot", "check_delegation", "wait_delegation"]) expect(tools).not.toContain(alias);
-  const chiefTools = f.evidence()[0].evidence[0].result.tools;
-  const selfThread = chiefTools.find((tool: any) => tool.name === "start_thread");
-  expect(selfThread.description).toContain("separate job on yourself");
-  expect(selfThread.inputSchema.properties.bot_id).toBeUndefined();
+  const chiefTools = f.evidence()[0].tools;
+  expect(chiefTools).not.toContain("agents_start_thread");
   expect(bots.find((bot: any) => bot.id === f.lead.id).tasks.find((task: any) => task.threadId === receipt.threadRef.threadId).openedBy)
     .toMatchObject({ botId: f.chief.id, name: "Clive" });
   expect(turn.system).toContain("only an actual coordinate_bots result proves that teammate participated");
@@ -255,7 +251,7 @@ it.each(["resume", "stop", "failed resume", "failed root"] as const)("keeps a gu
     await api("PATCH", `/api/bots/${f.chief.id}`, { parkDirectMessages: true });
     await api("PATCH", `/api/bots/${f.chief.id}/tasks/${threadId}`, { approvalMode: "ask" });
     f.plan[f.lead.id] = { gateFile: gate, reply: "The gated CSV export check passed" };
-    f.plan[f.chief.id].failResumed = action === "failed resume";
+    if (action === "failed resume") f.plan[f.chief.id].byPrompt = [{ promptIncludes: "Your downstream room requests have settled.", plan: { error: "Isolated resumed provider failure" } }];
     f.save();
     const before = await api("GET", `/api/threads/${threadId}/messages`);
     const accepted = await api("POST", `/api/bots/${f.chief.id}/messages/guarded`, {
@@ -353,7 +349,7 @@ it.each(["resume", "stop", "failed resume", "failed root"] as const)("keeps a gu
   }
 }), 45_000);
 
-it("opens a fresh thread on a teammate with coordinate_bots thread \"new\" and gets the result back", () => fixture(async f => {
+it("coordinates in a standing assignment lane without changing the teammate main chat", () => fixture(async f => {
   const originalLead = await f.messages(f.lead.activeTaskId);
   f.plan[f.chief.id] = { steps: [{ arguments: { bot_ids: [f.lead.id], message: "NEW_THREAD_BRIEF verify the CSV export yourself", thread: "standing" } }],
     reply: "Opened a fresh thread", resumeReply: "The fresh thread reported back" };
@@ -366,170 +362,11 @@ it("opens a fresh thread on a teammate with coordinate_bots thread \"new\" and g
   const child = f.nodes().find((node: any) => node.botId === f.lead.id);
   expect(child).toMatchObject({ mode: "work", reply: "resume", status: "completed", text: expect.stringContaining("NEW_THREAD_BRIEF") });
   const lead = (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.lead.id);
-  expect(lead.tasks.find((task: any) => task.threadId === child.threadId)).toMatchObject({ title: "NEW_THREAD_BRIEF verify the CSV export yourself", openedBy: { botId: f.chief.id, name: "Clive" } });
+  expect(lead.tasks.find((task: any) => task.threadId === child.threadId)).toMatchObject({ title: "@Clive · work", openedBy: { botId: f.chief.id, name: "Clive" } });
   expect(child.threadId).not.toBe(f.lead.activeTaskId);
   expect(await f.messages(f.lead.activeTaskId)).toEqual(originalLead);
   expect(f.evidence().map((turn: any) => turn.botId)).toEqual([f.chief.id, f.lead.id, f.chief.id]);
   expect((await f.messages(f.chief.activeTaskId)).some((message: any) => message.tool?.name === "Engineering lead replied" && message.tool.output === "NEW_THREAD_RESULT verified")).toBe(true);
-}), 45_000);
-
-it("closes a thread \"new\" opened once its result is back, and opens it again for a follow-up sent to it", () => fixture(async f => {
-  const gate = join(f.session.info.dataDir, "follow-up.gate");
-  const opening = [
-    { steps: [{ arguments: { bot_ids: [f.lead.id], message: "FRESH_BRIEF verify the CSV export yourself", thread: "standing" } }], reply: "Opened a fresh thread" },
-    { reply: "The fresh thread reported back" },
-  ];
-  f.plan[f.chief.id] = { turns: opening };
-  f.plan[f.lead.id] = { turns: [{ reply: "FRESH_RESULT verified" }, { gateFile: gate, reply: "FRESH_RESULT checked again" }] };
-  const leadTask = async (threadId: string) => (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.lead.id).tasks.find((task: any) => task.threadId === threadId);
-  const leadNodes = () => f.nodes().filter((node: any) => node.botId === f.lead.id);
-  await f.start();
-  expect((await f.wait()).status).toBe("settled");
-  const [child] = leadNodes();
-  const closed = await leadTask(child.threadId);
-  expect(closed.openedBy).not.toHaveProperty("kind");
-  expect(closed.openedBy.oneShot).toBe(true);
-  expect(closed.closedBy).toMatchObject({ botId: f.chief.id, name: "Clive" });
-  expect(closed.archivedAt).toBe(closed.closedBy.at);
-  expect((await f.messages(child.threadId)).map((message: any) => message.text).filter(Boolean).join("\n")).toContain("FRESH_RESULT verified");
-  expect(await leadTask(f.lead.activeTaskId)).not.toHaveProperty("closedBy");
-
-  f.plan[f.chief.id] = { turns: [...opening,
-    { steps: [{ arguments: { bot_ids: [f.lead.id], message: "FRESH_FOLLOW_UP check it once more", thread: child.threadId } }], reply: "Sent the follow-up" },
-    { reply: "The follow-up reported back" },
-  ] };
-  f.save();
-  await f.cli("send", "--bot", f.chief.id, "--task", f.chief.activeTaskId, "--text", "Ask them to check once more in that thread.");
-  await expect.poll(() => leadNodes().at(-1)?.status, { timeout: 15_000 }).toBe("running");
-  expect(leadNodes().map((node: any) => node.threadId)).toEqual([child.threadId, child.threadId]);
-  expect(await leadTask(child.threadId)).not.toHaveProperty("closedBy");
-  expect(await leadTask(child.threadId)).not.toHaveProperty("archivedAt");
-  writeFileSync(gate, "go");
-  expect((await f.wait()).status).toBe("settled");
-  await expect.poll(async () => (await leadTask(child.threadId)).closedBy, { timeout: 15_000 }).toMatchObject({ botId: f.chief.id });
-  expect((await leadTask(child.threadId)).archivedAt).toBeGreaterThan(closed.archivedAt);
-}), 90_000);
-
-it("reruns an identical brief with rework=true in the archived thread \"new\" opened, which leaves the archive while it runs", () => fixture(async f => {
-  const brief = "REWORK_BRIEF run the export check";
-  const gate = join(f.session.info.dataDir, "rework.gate");
-  const opening = [
-    { steps: [{ arguments: { bot_ids: [f.lead.id], message: brief, thread: "standing" } }], reply: "Opened a fresh thread" },
-    { reply: "The fresh thread reported back" },
-  ];
-  f.plan[f.chief.id] = { turns: opening };
-  f.plan[f.lead.id] = { turns: [{ reply: "REWORK_RESULT first" }, { gateFile: gate, reply: "REWORK_RESULT second" }] };
-  const leadTask = async (threadId: string) => (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.lead.id).tasks.find((task: any) => task.threadId === threadId);
-  await f.start();
-  expect((await f.wait()).status).toBe("settled");
-  const child = f.nodes().find((node: any) => node.botId === f.lead.id);
-  await expect.poll(async () => (await leadTask(child.threadId)).archivedAt, { timeout: 15_000 }).toBeTypeOf("number");
-
-  f.plan[f.chief.id] = { turns: [...opening,
-    { steps: [{ arguments: { bot_ids: [f.lead.id], message: brief, thread: child.threadId, rework: true } }], reply: "Sent it again" },
-    { reply: "The rework reported back" },
-  ] };
-  f.save();
-  await f.cli("send", "--bot", f.chief.id, "--task", f.chief.activeTaskId, "--text", "Have them run it once more in that thread.");
-  await expect.poll(() => f.nodes().filter((node: any) => node.botId === f.lead.id).at(-1)?.status, { timeout: 15_000 }).toBe("running");
-  const [sent] = f.evidence().filter((turn: any) => turn.botId === f.chief.id).at(-1).evidence.filter((entry: any) => entry.step).map((entry: any) => entry.event);
-  expect(sent.ok).toBe(true);
-  expect(JSON.parse(sent.output).receipts[0]).toMatchObject({ outcome: "queued", threadId: child.threadId });
-  const reopened = await leadTask(child.threadId);
-  expect(reopened).not.toHaveProperty("archivedAt");
-  expect(reopened).not.toHaveProperty("closedBy");
-  writeFileSync(gate, "go");
-  expect((await f.wait()).status).toBe("settled");
-  await expect.poll(async () => (await leadTask(child.threadId)).archivedAt, { timeout: 15_000 }).toBeTypeOf("number");
-  expect((await f.messages(child.threadId)).map((message: any) => message.text).filter(Boolean).join("\n")).toContain("REWORK_RESULT second");
-}), 90_000);
-
-it("lets the opener list and close a thread \"new\" opened after it was archived", () => fixture(async f => {
-  f.plan[f.chief.id] = { steps: [{ arguments: { bot_ids: [f.lead.id], message: "LISTED_BRIEF verify the CSV export yourself", thread: "standing" } }],
-    reply: "Opened a fresh thread", resumeReply: "The fresh thread reported back" };
-  f.plan[f.lead.id] = { reply: "LISTED_RESULT verified" };
-  await f.start();
-  expect((await f.wait()).status).toBe("settled");
-  const child = f.nodes().find((node: any) => node.botId === f.lead.id);
-  await expect.poll(async () => (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.lead.id).tasks
-    .find((task: any) => task.threadId === child.threadId).archivedAt, { timeout: 15_000 }).toBeTypeOf("number");
-  f.plan[f.chief.id] = { steps: [
-    { tool: "list_threads", arguments: {} },
-    { tool: "close_thread", arguments: { thread_id: child.threadId } },
-  ], reply: "Checked the finished thread" };
-  f.save();
-  await f.cli("send", "--bot", f.chief.id, "--task", f.chief.activeTaskId, "--text", "Find the finished engineering thread and close it.");
-  expect((await f.wait()).status).toBe("settled");
-  const [listed, closed] = f.evidence().at(-1).evidence.filter((entry: any) => entry.step).map((entry: any) => entry.event);
-  const { title } = (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.lead.id).tasks.find((task: any) => task.threadId === child.threadId);
-  expect(listed.output).toContain(`- #${title} (on @Engineering lead, closed, archived: no longer in the person's sidebar) [thread id: ${child.threadId}]`);
-  expect(closed.ok).toBe(true);
-  expect(closed.output).toBe(`#${title} on @Engineering lead was already closed by @Clive, so nothing changed. It is archived: it is no longer in the person's sidebar.`);
-}), 60_000);
-
-it("keeps a thread \"new\" opened open when a person wrote in it before its result came back", () => fixture(async f => {
-  const gate = join(f.session.info.dataDir, "person-wrote.gate");
-  f.plan[f.chief.id] = { turns: [
-    { steps: [{ arguments: { bot_ids: [f.lead.id], message: "JOINED_BRIEF verify the CSV export yourself", thread: "standing" } }], reply: "Opened a fresh thread" },
-    { reply: "The fresh thread reported back" },
-  ] };
-  f.plan[f.lead.id] = { turns: [{ gateFile: gate, reply: "JOINED_RESULT verified" }, { reply: "JOINED_RESULT noted" }] };
-  const leadTask = async (threadId: string) => (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.lead.id).tasks.find((task: any) => task.threadId === threadId);
-  const stream = await openSse(`${f.session.info.url}/api/events`);
-  await f.start();
-  await expect.poll(() => f.nodes().find((node: any) => node.botId === f.lead.id)?.status, { timeout: 15_000 }).toBe("running");
-  const child = f.nodes().find((node: any) => node.botId === f.lead.id);
-  await f.api(`/api/bots/${f.lead.id}/messages`, { text: "Also check the header row while you are there.", threadId: child.threadId });
-  await expect.poll(async () => (await f.messages(child.threadId)).some((message: any) => message.role === "user" && !message.peerAsk && message.text === "Also check the header row while you are there."), { timeout: 15_000 }).toBe(true);
-  writeFileSync(gate, "go");
-  expect((await f.wait()).status).toBe("settled");
-  await expect.poll(async () => (await f.messages(f.chief.activeTaskId)).some((message: any) => message.tool?.output === "JOINED_RESULT verified"), { timeout: 15_000 }).toBe(true);
-  await expect.poll(async () => (await leadTask(child.threadId)).busy, { timeout: 15_000 }).toBeFalsy();
-  stream.close();
-  expect(stream.frames.some(frame => frame.kind === "bot" && frame.bot?.id === f.lead.id
-    && frame.bot.tasks?.find((task: any) => task.threadId === child.threadId)?.closedBy)).toBe(false);
-  expect(await leadTask(child.threadId)).not.toHaveProperty("closedBy");
-}), 90_000);
-
-it("names a fresh teammate thread with coordinate_bots title", () => fixture(async f => {
-  f.plan[f.chief.id] = { steps: [{ arguments: { bot_ids: [f.lead.id], message: "TITLED_BRIEF verify the CSV export yourself", thread: "standing", title: "CSV export: verify" } }],
-    reply: "Opened a titled thread", resumeReply: "The titled thread reported back" };
-  f.plan[f.lead.id] = { reply: "TITLED_RESULT verified" };
-  await f.start();
-  expect((await f.wait()).status).toBe("settled");
-  const answered = f.evidence()[0].evidence.find((entry: any) => entry.step?.arguments?.title).event;
-  expect(answered.ok).toBe(true);
-  const child = f.nodes().find((node: any) => node.botId === f.lead.id);
-  const lead = (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.lead.id);
-  expect(lead.tasks.find((task: any) => task.threadId === child.threadId)).toMatchObject({ title: "CSV export: verify", openedBy: { botId: f.chief.id, name: "Clive" } });
-}), 45_000);
-
-it("lets the opener find and close the completed task", () => fixture(async f => {
-  await f.start();
-  expect((await f.wait()).status).toBe("settled");
-  const child = f.nodes().find((node: any) => node.botId === f.lead.id);
-  const lead = (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.lead.id);
-  expect(lead.tasks).toHaveLength(2);
-  f.plan[f.chief.id] = {
-    steps: [
-      { tool: "list_threads", arguments: {} },
-      { tool: "close_thread", arguments: { thread_id: child.threadId } },
-      { tool: "list_threads", arguments: {} },
-    ],
-    reply: "I read the result and closed its completed task",
-  };
-  f.save();
-  await f.cli("send", "--bot", f.chief.id, "--task", f.chief.activeTaskId, "--text", "Find the completed engineering task and close it after reading the result.");
-  expect((await f.wait()).status).toBe("settled");
-  const inspection = f.evidence().at(-1).evidence;
-  const listed = inspection.filter((entry: any) => entry.step?.tool === "list_threads");
-  expect(listed).toHaveLength(2);
-  expect(listed[0].event.output).toContain(child.threadId);
-  expect(listed[0].event.output).not.toContain(f.lead.activeTaskId);
-  expect(listed[1].event.output).toContain("closed");
-  const closedLead = (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.lead.id);
-  expect(closedLead.tasks.find((task: any) => task.threadId === child.threadId).closedBy).toMatchObject({ botId: f.chief.id });
-  expect((await f.messages(child.threadId)).some((message: any) => message.text === "Implemented and reviewer confirmed checks")).toBe(true);
 }), 45_000);
 
 it("lets a bot rename only the thread it is working in", () => fixture(async f => {
@@ -550,96 +387,17 @@ it("lets a bot rename only the thread it is working in", () => fixture(async f =
   expect(renamed.title).not.toBe(before);
 }), 45_000);
 
-it("does not treat self-opened work or an abandoned human branch as new human authority", () => fixture(async f => {
-  await f.api("/api/config", { threads: { maxConcurrentPerBot: 1 } }, "PUT");
-  const room = (await f.cli("new-channel", "--name", "Updates", "--members", f.chief.id, "--section", "Leadership")).channel;
-  const post = (message: string, expectError = false) => ({ tool: "post_to_room", arguments: { group_id: room.id, message }, expectError });
-  f.plan[f.chief.id] = { turns: [
-    { steps: [post("First update"), post("Second update"), { tool: "start_thread", arguments: { title: "Independent job", message: "Continue the separate check." } }], reply: "Opened the independent job" },
-    { steps: [post("A self-opened job is not another human answer", true), { tool: "request_credential", arguments: { credential_id: "ttsKey", reason: "Fixture continuation" } }], reply: "Waiting for the fixture credential decision" },
-    { reply: "This alternative human branch will be abandoned" },
-    { reply: "Continuing only the original self-opened job" },
-    { steps: [post("A real user explicitly asked for this update")], reply: "Posted the requested update" },
-  ] };
-  f.save();
-  await f.cli("send", "--bot", f.chief.id, "--task", f.chief.activeTaskId, "--text", "Post two updates and open one independent check.");
-  await expect.poll(() => f.evidence().length, { timeout: 20_000 }).toBe(2);
-  const chief = (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.chief.id);
-  const child = chief.tasks.find((task: any) => task.title === "Independent job");
-  expect(child).toBeDefined();
-  const childWait = () => f.cli("wait", "--bot", f.chief.id, "--task", child.threadId, "--timeout", "20");
-  const providerFinished = async (turns: number) => {
-    await expect.poll(() => f.evidence().length, { timeout: 20_000 }).toBe(turns);
-    await expect.poll(async () => (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.chief.id)
-      .tasks.find((task: any) => task.threadId === child.threadId).busy).toBe(false);
-  };
-  await providerFinished(2);
-  expect((await childWait()).status).toBe("needs-user");
-  const attempt = f.evidence()[1].evidence.find((entry: any) => entry.step?.tool === "post_to_room");
-  expect(attempt.event.ok).toBe(false);
-  expect(attempt.event.output).toContain("nobody has answered");
-  expect((await f.messages(room.activeTaskId)).filter((message: any) => message.peerPost)).toHaveLength(2);
-  const secret = (await f.messages(child.threadId)).find((message: any) => message.kind === "secret");
-  expect(secret).toBeDefined();
-  const opening = (await f.messages(child.threadId)).find((message: any) => message.peerAsk?.botId === f.chief.id);
-  await f.api(`/api/bots/${f.chief.id}/messages/${opening.id}/edit`, { threadId: child.threadId, text: "An alternative human request." });
-  await providerFinished(3);
-  await f.api(`/api/bots/${f.chief.id}/active-branch`, { threadId: child.threadId, messageId: secret.id });
-  expect((await f.messages(child.threadId)).some((message: any) => message.text === "An alternative human request.")).toBe(true);
-  await f.api(`/api/bots/${f.chief.id}/secret-cards/${secret.id}/dismiss`, { threadId: child.threadId });
-  await providerFinished(4);
-  expect((await childWait()).status).toBe("settled");
-  expect(f.evidence().at(-1).evidence[0].result.tools.find((tool: any) => tool.name === "start_thread").inputSchema.properties.bot_id).toBeUndefined();
-  expect((await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.chief.id).tasks).toHaveLength(2);
-  await f.cli("send", "--bot", f.chief.id, "--task", child.threadId, "--text", "Now I want you to post one new update.");
-  await providerFinished(5);
-  expect((await childWait()).status).toBe("settled");
-  expect((await f.messages(room.activeTaskId)).filter((message: any) => message.peerPost)).toHaveLength(3);
-}), 45_000);
-
-it("returns a nested coordinated result after Claude retries a transient provider exit", async () => {
-  const scratch = mkdtempSync(join(tmpdir(), "aibot-coordination-retry-"));
-  try {
-    await fixture(async f => {
-      await f.start();
-      expect((await f.wait()).status).toBe("settled");
-      expect(f.nodes()).toHaveLength(3);
-      expect(f.nodes().every((node: any) => node.status === "completed")).toBe(true);
-      expect(f.evidence().map((turn: any) => turn.botId)).toEqual([f.chief.id, f.lead.id, f.specialist.id, f.lead.id, f.chief.id]);
-      expect((await f.messages(f.chief.activeTaskId)).some((message: any) => message.text === "The requested CSV export is implemented and verified")).toBe(true);
-      expect(Number(readFileSync(join(scratch, "launches"), "utf8"))).toBeGreaterThan(5);
-    }, { FAKE_CLAUDE_TRANSIENTS: "1", FAKE_CLAUDE_STATE: join(scratch, "launches"), FAKE_CLAUDE_RETRY_SCALE: "0.001" });
-  } finally { await removeTempDir(scratch); }
-}, 45_000);
-
-// The CLI ends between turns here, so each later turn resumes and is refused.
-it("returns nested results after Claude rejects the source's prior resume cursor", () => fixture(async f => {
-  const coordination = f.plan[f.chief.id];
-  f.plan[f.chief.id] = { reply: "Earlier conversation" };
-  f.save();
-  await f.cli("send", "--bot", f.chief.id, "--task", f.chief.activeTaskId, "--text", "Hello before the task");
-  expect((await f.wait()).status).toBe("settled");
-  f.plan[f.chief.id] = coordination;
-  await f.start();
-  expect((await f.wait()).status).toBe("settled");
-  expect(f.nodes()).toHaveLength(4);
-  expect(f.nodes().every((node: any) => node.status === "completed")).toBe(true);
-  expect(f.evidence().map((turn: any) => turn.botId)).toEqual([f.chief.id, f.chief.id, f.lead.id, f.specialist.id, f.lead.id, f.chief.id]);
-  const transcript = await f.messages(f.chief.activeTaskId);
-  expect(transcript.some((message: any) => message.tool?.name === `notice: ${rebuiltSessionNotice("Claude Code")}`)).toBe(true);
-}, { FAKE_CLAUDE_MODE: "dead-session", FAKE_CLAUDE_EXIT_AFTER_TURN: "1" }), 45_000);
-
 it("uses recipient bot defaults for its new task, never the sender's or its selected old thread's settings", () => fixture(async f => {
   const models = await f.cli("models");
   const options = models.instances.find((instance: any) => instance.instanceId === f.lead.modelSelection.instanceId).models.options;
   const selected = options.find((model: any) => model.id !== f.lead.modelSelection.model);
-  await f.api(`/api/bots/${f.lead.id}/tasks/${f.lead.activeTaskId}`, { modelSelection: { instanceId: f.lead.modelSelection.instanceId, model: selected.id }, approvalMode: "edits" }, "PATCH");
+  await f.api(`/api/bots/${f.lead.id}/tasks/${f.lead.activeTaskId}`, { modelSelection: { instanceId: f.lead.modelSelection.instanceId, model: selected.id }, approvalMode: "ask" }, "PATCH");
   await f.start(); expect((await f.wait()).status).toBe("settled");
   const node = f.nodes().find((entry: any) => entry.botId === f.lead.id);
   const lead = (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.lead.id);
-  expect(lead.tasks.find((task: any) => task.threadId === f.lead.activeTaskId)).toMatchObject({ modelSelection: { model: selected.id }, approvalMode: "edits" });
+  expect(lead.tasks.find((task: any) => task.threadId === f.lead.activeTaskId)).toMatchObject({ modelSelection: { model: selected.id }, approvalMode: "ask" });
   expect(lead.tasks.find((task: any) => task.threadId === node.threadId)).toMatchObject({ modelSelection: f.lead.modelSelection, approvalMode: "full" });
-  expect(f.evidence().filter((turn: any) => turn.botId === f.lead.id).every((turn: any) => turn.model === f.lead.modelSelection.model && turn.permissionMode === "bypassPermissions")).toBe(true);
+  expect(f.evidence().filter((turn: any) => turn.botId === f.lead.id).every((turn: any) => turn.model === f.lead.modelSelection.model && turn.approvalMode === "full")).toBe(true);
 }), 45_000);
 
 const sendReceipts = (f: any, botId: string) => f.evidence().filter((turn: any) => turn.botId === botId)
@@ -715,6 +473,7 @@ it.each<[string, NodeJS.ProcessEnv]>([
   expect(told(chiefTurns()[1])).toContain("send the change to the same teammate with coordinate_bots");
   const [running, ...others] = f.nodes().filter((node: any) => node.botId === f.lead.id);
   expect(others, "the change started no second job").toEqual([]);
+  await expect.poll(() => sendReceipts(f, f.chief.id).length, { timeout: 10_000 }).toBe(2);
   expect(sendReceipts(f, f.chief.id)[1]).toMatchObject({ outcome: "injected", threadId: running.threadId, requestId: running.id });
   expect((await f.messages(running.threadId)).filter((message: any) => message.peerAsk?.name === "Clive" && message.text === "Also add a header row to that export"))
     .toHaveLength(1);
@@ -782,7 +541,7 @@ it("starts a later send in a parallel work thread while the teammate's standing 
   }
 }), 60_000);
 
-it("gives another conversation of the same Chief its own thread with the teammate", () => fixture(async f => {
+it("gives a joined room of the same Chief its own assignment lane", () => fixture(async f => {
   f.plan[f.lead.id] = { turns: [{ reply: "Export implemented" }, { reply: "Invoices exported" }] };
   f.plan[f.chief.id] = { turns: [
     { steps: [{ arguments: { bot_ids: [f.lead.id], message: "Implement the CSV export" } }], reply: "Assigned" },
@@ -792,9 +551,10 @@ it("gives another conversation of the same Chief its own thread with the teammat
   ] };
   await f.start();
   expect((await f.wait()).status).toBe("settled");
-  const other = (await f.api(`/api/bots/${f.chief.id}/tasks`, { title: "Invoices" })).task.threadId;
-  await f.cli("send", "--bot", f.chief.id, "--task", other, "--text", "Ask Engineering to export the invoices.");
-  expect((await f.cli("wait", "--bot", f.chief.id, "--task", other, "--timeout", "30")).status).toBe("settled");
+  const group = (await f.api("/api/groups", { name: "Invoices", memberIds: [f.chief.id], setup: { bulletin: "", defaultResponder: { kind: "member", botId: f.chief.id } } })).group;
+  const other = group.threadId;
+  await f.cli("send-channel", "--channel", group.id, "--text", "@Clive Ask Engineering to export the invoices.");
+  expect((await f.cli("wait", "--channel", group.id, "--timeout", "30")).status).toBe("settled");
   const work = (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.lead.id).tasks.filter((task: any) => task.openedBy?.kind === "work");
   expect(work.map((task: any) => task.openedBy.threadId).sort()).toEqual([f.chief.activeTaskId, other].sort());
   expect(new Set(f.nodes().filter((node: any) => node.botId === f.lead.id).map((node: any) => node.threadId))).toEqual(new Set(work.map((task: any) => task.threadId)));
@@ -814,7 +574,7 @@ it("runs an identical call made twice in one turn once, without an extra recipie
 
 it.each<[string, Record<string, unknown>, string]>([
   ["finished", { reply: "3 tests fail" }, "not sent again: it already finished and its result stands; send it with rework=true to run it again"],
-  ["failed", { fail: true }, "not sent again: it failed; send it with rework=true to retry"],
+  ["failed", { error: "Isolated fixture provider failure" }, "not sent again: it failed; send it with rework=true to retry"],
 ])("runs an identical brief again only with rework=true once its first run %s", (how, firstRun, refusal) => fixture(async f => {
   const brief = "Run the full test suite and report every failure";
   f.plan[f.lead.id] = { turns: [firstRun, { reply: "All tests pass" }] };
@@ -847,11 +607,12 @@ it.each<[string, Record<string, unknown>, string]>([
 it("dispatches to a spare recipient thread without waiting for unrelated work", () => fixture(async f => {
   await f.api("/api/config", { threads: { maxConcurrentPerBot: 2 } }, "PUT");
   const gate = join(f.session.info.dataDir, "unrelated-work.gate");
-  f.plan[f.lead.id] = { gateFile: gate, progress: "Unrelated work started", reply: "Unrelated work completed" };
+  const ready = join(f.session.info.dataDir, "unrelated-work.ready");
+  f.plan[f.lead.id] = { gateFile: gate, readyFile: ready, progress: "Unrelated work started", reply: "Unrelated work completed" };
   f.save();
   await f.cli("send", "--bot", f.lead.id, "--task", f.lead.activeTaskId, "--text", "My unrelated task");
   try {
-    await expect.poll(async () => (await f.messages(f.lead.activeTaskId)).some((m: any) => m.text === "Unrelated work started"), { timeout: 10_000 }).toBe(true);
+    await expect.poll(() => existsSync(ready), { timeout: 10_000 }).toBe(true);
     f.plan[f.lead.id] = { reply: "Coordinated work completed" };
     await f.start();
     await expect.poll(() => f.nodes().find((n: any) => n.parentId)?.status, { timeout: 8_000 }).toBe("completed");
@@ -877,7 +638,8 @@ it("queues a recipient at capacity, preserving its existing task and resuming on
   }, { timeout: 15_000 }).toEqual({ busy: false, waitingForTeammates: true });
   const next = await f.api(`/api/bots/${f.chief.id}/tasks`, { title: "Other conversation" });
   expect((await f.wait()).status).toBe("settled");
-  expect(await f.messages(next.task.threadId)).toEqual([]);
+  expect(next.task.threadId).toBe(f.chief.activeTaskId);
+  expect((await f.messages(next.task.threadId)).some((message: any) => message.text === "The requested CSV export is implemented and verified")).toBe(true);
   expect((await f.messages(f.lead.activeTaskId)).some((message: any) => message.text === "Unrelated work completed")).toBe(true);
   expect(f.evidence().filter((turn: any) => turn.botId === f.lead.id).map((turn: any) => turn.threadId)).toEqual([f.lead.activeTaskId, f.nodes().find((node: any) => node.parentId && node.botId === f.lead.id).threadId]);
 }), 45_000);
@@ -1017,17 +779,12 @@ it("deleting the waiting source cancels its tree and never recreates the deleted
     const waiting = (await f.api("/api/bots?messages=0")).bots.find((bot: any) => bot.id === f.chief.id);
     return !waiting.busy && waiting.tasks.find((task: any) => task.threadId === f.chief.activeTaskId)?.waitingForTeammates;
   }, { timeout: 30_000 }).toBe(true);
-  await f.api(`/api/bots/${f.chief.id}/tasks/${f.chief.activeTaskId}`, {}, "DELETE");
+  await f.api(`/api/bots/${f.chief.id}`, {}, "DELETE");
   await expect.poll(() => f.nodes().every((node: any) => node.status === "cancelled")).toBe(true);
   writeFileSync(childGate, "finish after the source was deleted");
   await expect.poll(async () => (await f.api("/api/bots?messages=0")).bots.find((bot: any) => bot.id === f.lead.id).busy, { timeout: 15_000 }).toBe(false);
   expect(f.nodes().every((node: any) => node.status === "cancelled")).toBe(true);
-  const chief = (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.chief.id);
-  expect(chief.tasks.some((task: any) => task.threadId === f.chief.activeTaskId)).toBe(false);
-  expect(await f.messages(chief.threadId)).toEqual([]);
-  for (const task of chief.tasks) {
-    expect((await f.messages(task.threadId)).some((message: any) => message.text?.includes("Must not return to a deleted task"))).toBe(false);
-  }
+  expect((await f.api("/api/bots")).bots.some((bot: any) => bot.id === f.chief.id)).toBe(false);
 }), 45_000);
 
 it("withholds direct results when the sender's peers list cuts the teammate off mid-turn", () => fixture(async f => {
@@ -1061,7 +818,7 @@ it("retains returned direct reports for follow-up turns but rechecks reach befor
   f.save();
   await f.api(`/api/bots/${f.chief.id}/messages/${followup.id}/edit`, { threadId: f.chief.activeTaskId, text: "Check the earlier engineering report" });
   expect((await f.wait()).status).toBe("settled");
-  expect(f.evidence().filter((turn: any) => turn.botId === f.chief.id).at(-1).prompt.content).toContain("PRIVATE_ENGINEERING_FACT_8347");
+  expect(JSON.stringify(f.evidence().filter((turn: any) => turn.botId === f.chief.id).at(-1))).toContain("PRIVATE_ENGINEERING_FACT_8347");
   await f.api(`/api/bots/${f.chief.id}`, { visibility: "admins" }, "PATCH");
   f.plan[f.chief.id] = { reply: "Access removed", expectContextIncludes: ["Teammate result withheld"] };
   f.save();
@@ -1069,36 +826,33 @@ it("retains returned direct reports for follow-up turns but rechecks reach befor
   await f.api(`/api/bots/${f.chief.id}/messages/${edited.id}/edit`, { threadId: f.chief.activeTaskId, text: "What can you access now?" });
   expect((await f.wait()).status).toBe("settled");
   const final = f.evidence().filter((turn: any) => turn.botId === f.chief.id).at(-1);
-  expect(final.prompt.content).toContain("Teammate result withheld");
-  expect(JSON.stringify({ system: final.system, prompt: final.prompt })).not.toContain("PRIVATE_ENGINEERING_FACT_8347");
+  expect(JSON.stringify({ system: final.system, prompt: final.prompt, messages: final.messages })).toContain("Teammate result withheld");
+  expect(JSON.stringify({ system: final.system, prompt: final.prompt, messages: final.messages })).not.toContain("PRIVATE_ENGINEERING_FACT_8347");
 }), 45_000);
-
-it("runs the owed direct follow-up while the same bot works in another thread", () => fixture(async f => {
-  const gate = join(f.session.info.dataDir, "hold-gate");
-  // The hold's turn starts while the assigning turn is still open, so each turn picks its plan by its own text.
+it("resumes the queued direct follow-up after the same Bot finishes its joined room turn", () => fixture(async f => {
+  const gate = join(f.session.info.dataDir, "hold-gate"), ready = join(f.session.info.dataDir, "hold-ready");
+  const room = (await f.api("/api/groups", { name: "Independent hold", memberIds: [f.chief.id], setup: { bulletin: "", defaultResponder: { kind: "member", botId: f.chief.id } } })).group;
   f.plan[f.chief.id] = { script: [
-    { key: "assign", match: ["Assign the check, then open an independent job"], steps: [
-      { tool: "coordinate_bots", arguments: { bot_ids: [f.specialist.id], message: "Independently verify the CSV export" } },
-      { tool: "start_thread", arguments: { title: "Independent hold", message: "Run the long independent check." } },
-    ], reply: "Assigned the check and opened the hold" },
-    { key: "hold", match: ["Run the long independent check."], gateFile: gate, reply: "The hold finished" },
-    { key: "resume", match: ["Your downstream room requests have settled."], reply: "The follow-up ran while the hold worked" },
+    { key: "hold", match: ["Run the long independent check."], gateFile: gate, readyFile: ready, reply: "The hold finished" },
+    { key: "assign", match: ["Assign the check"], steps: [{ arguments: { bot_ids: [f.specialist.id], message: "Independently verify the CSV export" } }], reply: "Assigned the check" },
+    { key: "resume", match: ["Your downstream room requests have settled."], reply: "The queued follow-up finished" },
   ] };
   f.save();
-  await f.cli("send", "--bot", f.chief.id, "--task", f.chief.activeTaskId, "--text", "Assign the check, then open an independent job that runs long.");
-  const chiefTasks = async () => (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.chief.id).tasks;
-  const holdBusy = async () => (await chiefTasks()).find((task: any) => task.title === "Independent hold")?.busy;
-  // The self-opened job stays mid-turn at its gate, so the whole-bot busy flag stays up for an unrelated thread.
-  await expect.poll(holdBusy, { timeout: 20_000 }).toBe(true);
-  const root = () => f.nodes().find((node: any) => !node.parentId);
-  await expect.poll(() => root()?.status, { timeout: 15_000 }).toBe("completed");
+  await f.cli("send-channel", "--channel", room.id, "--text", "@Clive Run the long independent check.");
+  await expect.poll(() => existsSync(ready), { timeout: 15_000 }).toBe(true);
+  const holdBusy = async () => (await f.api("/api/bots")).groups.find((group: any) => group.id === room.id)?.busyBotId === f.chief.id;
   expect(await holdBusy()).toBe(true);
-  const tasks = await chiefTasks();
-  expect(tasks.find((task: any) => task.threadId === f.chief.activeTaskId).busy).toBe(false);
-  writeFileSync(gate, "");
-  await expect.poll(holdBusy, { timeout: 10_000 }).toBe(false);
-  expect((await f.messages(f.chief.activeTaskId)).some((message: any) => message.text === "The follow-up ran while the hold worked")).toBe(true);
-}), 45_000);
+  await f.api(`/api/bots/${f.chief.id}/messages`, { threadId: f.chief.activeTaskId, text: "Assign the check to Reviewer." });
+  const root = () => f.nodes().find((node: any) => !node.parentId && node.threadId === f.chief.activeTaskId);
+  await expect.poll(() => root()?.status, { timeout: 15_000 }).toBe("resume");
+  expect(await holdBusy()).toBe(true);
+  expect(f.evidence().filter((turn: any) => turn.planKey === "resume")).toHaveLength(0);
+  writeFileSync(gate, "done");
+  await expect.poll(() => root()?.status, { timeout: 15_000 }).toBe("completed");
+  expect(await holdBusy()).toBe(false);
+  expect((await f.messages(f.chief.activeTaskId)).filter((message: any) => message.text === "The queued follow-up finished")).toHaveLength(1);
+  expect((await f.wait()).status).toBe("settled");
+}), 60_000);
 
 it("sends each teammate result once in the turn that reviews it", () => fixture(async f => {
   f.plan[f.lead.id].resumeReply = "LEAD_RESULT_ONCE implemented and verified";
@@ -1136,8 +890,8 @@ async function onLoopbackEngine(f: any, answer: (res: ServerResponse) => void): 
   });
   await new Promise<void>(resolve => llm.listen(0, "127.0.0.1", resolve));
   const port = (llm.address() as { port: number }).port;
-  await f.api("/api/config", { openaiCompat: { key: "fixture-loop-key", url: `http://127.0.0.1:${port}/v1`, model: "loop-model" } }, "PATCH");
-  await f.cli("set-model", "--bot", f.lead.id, "--instance", "openaiCompat", "--model", "loop-model");
+  const connection = await f.api("/api/instances/pi-agent", { displayName: "Coordination fixture", key: "fixture-loop-key", url: `http://127.0.0.1:${port}/v1`, models: ["loop-model"] });
+  await f.cli("set-model", "--bot", f.lead.id, "--instance", connection.instanceId, "--model", "loop-model");
   return () => new Promise<void>(resolve => llm.close(() => resolve()));
 }
 
@@ -1189,55 +943,39 @@ it("tells the Chief a teammate's provider refused the turn, in the provider's wo
     expect(resumed.prompt.content).toContain("Rate limit reached for loop-model");
   } finally { await close(); }
 }), 45_000);
-
-it("keeps a teammate working through a provider settings save that does not touch its engine", () => fixture(async f => {
+it("keeps a teammate working while an unused Pi model connection is saved", () => fixture(async f => {
   const gate = join(f.session.info.dataDir, "lead-ready");
   f.plan[f.lead.id] = { gateFile: gate, reply: "CSV export implemented and checked" };
   await f.start();
   await expect.poll(() => f.nodes().find((node: any) => node.botId === f.lead.id)?.status, { timeout: 15_000 }).toBe("running");
-  const compat = async () => (await f.api("/api/instances")).instances.find((instance: any) => instance.instanceId === "openaiCompat");
-  expect((await compat()).snapshot.state).toBe("unavailable");
-  await f.api("/api/config", { openaiCompat: { key: "fixture-compat-key", url: "http://127.0.0.1:9/v1" } }, "PATCH");
-  expect((await compat()).snapshot.state).toBe("available");
-  await f.api("/api/config", { openaiCompat: { key: "fixture-compat-key", url: "http://127.0.0.1:9/v1" } }, "PATCH");
+  const other = await f.api("/api/instances/pi-agent", { displayName: "Unused Pi fixture", key: "fixture-compat-key", url: "http://127.0.0.1:9/v1", models: ["unused-model"] });
+  await f.api("/api/instances/pi-agent", { instanceId: other.instanceId, displayName: "Unused Pi fixture", key: "fixture-compat-key", url: "http://127.0.0.1:9/v1", models: ["unused-model"] });
   expect(f.nodes().find((node: any) => node.botId === f.lead.id).status).toBe("running");
-  writeFileSync(gate, "finish the teammate");
+  writeFileSync(gate, "go");
   expect((await f.wait()).status).toBe("settled");
-  expect(f.nodes().find((node: any) => node.botId === f.lead.id)).toMatchObject({ status: "completed", result: "CSV export implemented and checked" });
-  const lead = (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.lead.id);
-  for (const task of lead.tasks) {
-    expect((await f.messages(task.threadId)).some((message: any) => message.tool?.name?.includes("provider settings changed"))).toBe(false);
-  }
+  expect(f.nodes().find((node: any) => node.botId === f.lead.id).status).toBe("completed");
 }), 45_000);
-
-it("tells the Chief a teammate's turn stopped because its engine's settings changed", () => fixture(async f => {
+it("refuses editing the active Pi model connection without interrupting its task", () => fixture(async f => {
   const gate = join(f.session.info.dataDir, "lead-ready");
-  f.plan[f.lead.id] = { gateFile: gate, reply: "Never reached" };
+  f.plan[f.lead.id] = { gateFile: gate, reply: "Work kept running" };
   await f.start();
   await expect.poll(() => f.nodes().find((node: any) => node.botId === f.lead.id)?.status, { timeout: 15_000 }).toBe("running");
-  await f.api("/api/config", { anthropic: { key: "fixture-anthropic-key" } }, "PATCH");
+  const response = await fetch(f.session.info.url + "/api/instances/pi-agent", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ instanceId: "pi-agent", displayName: "Busy Pi fixture", key: "fixture-key-change", url: "http://127.0.0.1:9/v1", models: ["fixture-model"] }) });
+  expect(response.status).toBe(409);
+  expect(f.nodes().find((node: any) => node.botId === f.lead.id).status).toBe("running");
+  writeFileSync(gate, "go");
   expect((await f.wait()).status).toBe("settled");
-  const child = f.nodes().find((node: any) => node.botId === f.lead.id);
-  expect(child.status).toBe("failed");
-  expect(child.result).toMatch(/^Turn interrupted — provider settings changed\.(?: |$)/);
-  const resumed = f.evidence().find((turn: any) => turn.botId === f.chief.id && turn.resumed);
-  expect(resumed.prompt.content).toContain("Turn interrupted — provider settings changed.");
-  expect(resumed.prompt.content).not.toContain("The coordinated turn was interrupted");
+  expect(f.nodes().find((node: any) => node.botId === f.lead.id).status).toBe("completed");
 }), 45_000);
 
-// Each title reply is keyed to the job it names, so a thread named from the wrong message would show it.
-const titledHandoffs = () => {
-  const routes = join(mkdtempSync(join(tmpdir(), "aibot-handed-title-")), "routes.json");
-  writeFileSync(routes, JSON.stringify({
-    "Message:\nImplement the CSV export": "CSV export build",
-    "Message:\nAdd the header row": "Header row follow-up",
-    "Message:\nSpec the PDF export": "PDF export spec",
-    "Message:\nRun the release QA": "Named by the model",
-  }));
-  return { FAKE_CLAUDE_TEXT_ROUTES: routes };
+const titledHandoffs = (prompt: string) => {
+  for (const [brief, title] of [["Implement the CSV export", "CSV export build"], ["Add the header row", "Header row follow-up"], ["Spec the PDF export", "PDF export spec"], ["Run the release QA", "Named by the model"]]) {
+    if (prompt.includes(brief)) return title;
+  }
+  return "NEEDS";
 };
 
-it("names a thread a teammate opened from the job it was handed, once, unless the sender named it", () => fixture(async f => {
+it("names a standing assignment once and preserves the sender's task label on each receipt", () => fixture(async f => {
   f.plan[f.lead.id] = { turns: [{ reply: "Export implemented" }, { reply: "Header row added" }] };
   f.plan[f.specialist.id] = { turns: [{ reply: "PDF spec written" }, { reply: "QA passed" }] };
   f.plan[f.chief.id] = { turns: [
@@ -1262,18 +1000,15 @@ it("names a thread a teammate opened from the job it was handed, once, unless th
     .toBe("@Clive · CSV export build");
   await send("Now ask them to add the header row.");
   await send("Now have Reviewer spec the PDF export and run the release QA.");
-  await expect.poll(async () => (await tasksOf(f.specialist.id)).map((task: any) => task.title), { timeout: 15_000 })
-    .toEqual(expect.arrayContaining(["PDF export spec", "Release QA"]));
+  const reviewerWork = async () => (await tasksOf(f.specialist.id)).filter((task: any) => task.openedBy?.kind === "work");
+  await expect.poll(async () => (await reviewerWork()).map((task: any) => task.title), { timeout: 15_000 }).toEqual(["@Clive · PDF export spec"]);
+  const [lane] = await reviewerWork();
+  const labeled = f.evidence().flatMap((turn: any) => turn.evidence).find((entry: any) => entry.step?.arguments?.title === "Release QA");
+  expect(JSON.parse(labeled.event.output).receipts).toEqual([expect.objectContaining({ title: "Release QA", threadId: lane.threadId })]);
   expect((await tasksOf(f.lead.id)).find((task: any) => task.threadId === work.threadId).title).toBe("@Clive · CSV export build");
   expect((await tasksOf(f.specialist.id)).map((task: any) => task.title)).not.toContain("Named by the model");
-}, titledHandoffs()), 90_000);
+}, {}, titledHandoffs), 90_000);
 
-// The small model's word is the fixture's: what matters here is what the runtime does with it.
-const withStatusAnswer = (answer: string) => {
-  const routes = join(mkdtempSync(join(tmpdir(), "aibot-status-reply-")), "routes.json");
-  writeFileSync(routes, JSON.stringify({ "<teammate_reply>": answer }));
-  return { FAKE_CLAUDE_TEXT_ROUTES: routes };
-};
 
 it("spends no requester turn on a reply that only acknowledged, and the reply stays in its thread", () => fixture(async f => {
   f.plan[f.chief.id] = { steps: [{ arguments: { bot_ids: [f.lead.id], message: "FYI: the mailbox moved." } }], reply: "I told the lead.", resumeReply: "This is just a confirmation, no action needed." };
@@ -1285,7 +1020,7 @@ it("spends no requester turn on a reply that only acknowledged, and the reply st
   expect(messages.some((message: any) => message.text === "This is just a confirmation, no action needed.")).toBe(false);
   expect(messages.find((message: any) => message.roomRequest?.phase === "result")?.tool?.output).toBe("Noted, thanks.");
   expect(f.nodes().every((node: any) => node.status === "completed")).toBe(true);
-}, withStatusAnswer("ACK")));
+}, {}, () => "ACK"));
 
 it("wakes the requester for a reply that carries something, in any language", () => fixture(async f => {
   f.plan[f.chief.id] = { steps: [{ arguments: { bot_ids: [f.lead.id], message: "Hast du die IMAP-Zugangsdaten?" } }], reply: "Ich habe gefragt.", resumeReply: "Es sind keine hinterlegt." };
@@ -1294,4 +1029,4 @@ it("wakes the requester for a reply that carries something, in any language", ()
   expect((await f.wait()).status).toBe("settled");
   expect(f.evidence().filter((turn: any) => turn.botId === f.chief.id)).toHaveLength(2);
   expect((await f.messages(f.chief.activeTaskId)).some((message: any) => message.text === "Es sind keine hinterlegt.")).toBe(true);
-}, withStatusAnswer("NEEDS")));
+}, {}, () => "NEEDS"));

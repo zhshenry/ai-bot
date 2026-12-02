@@ -1,5 +1,7 @@
 # Chat turns
 
+相关旧云端团队、迁移和借用入口已退役。本文保留历史行为说明，失效源码引用使用删除线；验证命令已指向当前退役边界。当前范围见 [退役验收](../requirements/shared/rel005-upstream-retirement-and-identity/workspace-retirement-20261202.md)。
+
 ## Sub-features
 
 - Create a bot through the normal profile boundary.
@@ -311,7 +313,7 @@ question stayed unanswered for 30 s and the test failed.
 ## Several people in one shared chat
 
 ```sh
-pnpm exec vitest run server/cloud-team-asker-owns.e2e.test.ts server/host/run-owner.test.ts src/components/SharedQueueLine.test.ts
+pnpm exec vitest run server/retired-workspaces.e2e.test.ts server/host/run-owner.test.ts src/components/SharedQueueLine.test.ts
 ```
 
 On a Team Cloud, whoever asked owns the run ([team-cloud.md](../team-cloud.md#whoever-asked-owns-the-run)). The

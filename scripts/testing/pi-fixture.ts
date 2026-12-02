@@ -31,7 +31,7 @@ export function completionToolMessage(messages: Message[]): Message | undefined 
 export async function startPiFixture(options: { dataDir: string; harnessOrigin: string; ownerToken?: string; scripted: boolean;
   models?: string[]; defaultPlan?: PiPlan; generateText?: (prompt: string, request: CompletionRequest) => GeneratedText;
   listBots?: () => Promise<Bot[]> }) {
-  const turns = new Map<string, number>(), pending = new Map<string, Turn>(), responses = new Set<ServerResponse>();
+  const turns = new Map<string, number>(), pending = new Map<string, Turn>(), sdkTurns = new Map<string, Turn>(), responses = new Set<ServerResponse>();
   const requestFile = join(options.dataDir, "fake-pi-requests.jsonl");
   const server = createServer(async (req, res) => {
     responses.add(res);
@@ -58,8 +58,10 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
         res.end([frame({ role: "assistant", ...delta }, null), frame({}, reason, usage ?? undefined)].map(frame => `data: ${JSON.stringify(frame)}\n\n`).join("") + "data: [DONE]\n\n");
       };
       const last = completionToolMessage(body.messages);
+      const turnKey = req.headers["x-aibot-fixture-turn"];
       let turn = last?.role === "tool" && last.tool_call_id ? pending.get(last.tool_call_id) : undefined;
       if (turn?.issued && last) recordPiToolResult(options.dataDir, turn.bot.id, turn.index, turn.issued, last, turn.captured);
+      turn ??= typeof turnKey === "string" ? sdkTurns.get(turnKey) : undefined;
       if (!turn) {
         const system = body.messages.filter(message => message.role === "system" || message.role === "developer").map(message => text(message.content)).join("\n");
         const name = /^You are (.+?), (?:a personal bot in AI Bot\.|a bot in the room )/m.exec(system)?.[1];
@@ -77,6 +79,7 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
         const index = turns.get(bot.id) ?? 0;
         turns.set(bot.id, index + 1);
         turn = { bot, index, step: 0, plan: selectPiPlan(options.dataDir, bot.id, system, index, options.defaultPlan, text(body.messages.findLast(message => message.role === "user")?.content)), delegate: !options.scripted, captured: {} };
+        if (typeof turnKey === "string") sdkTurns.set(turnKey, turn);
       }
       if (closed) return;
       const actions: PiStep[] = turn.delegate ? [{ tool: "run_cli", arguments: { application: "claude", task: text(body.messages.findLast(message => message.role === "user")?.content) } }] : turn.plan.steps ?? [];
@@ -106,6 +109,10 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
           res.write(`data: ${JSON.stringify(frame({ role: "assistant", content: turn.plan.progress }, null))}\n\n`);
         }
         if (turn.plan.readyFile) writeFileSync(turn.plan.readyFile, "ready");
+        if (turn.plan.delayMs !== undefined) {
+          if (!Number.isInteger(turn.plan.delayMs) || turn.plan.delayMs < 0 || turn.plan.delayMs > 30_000) throw new Error("Fixture response delay must be between 0 and 30000 milliseconds");
+          await new Promise(done => setTimeout(done, turn.plan.delayMs));
+        }
         while (turn.plan.gateFile && !existsSync(turn.plan.gateFile) && !closed) await new Promise(done => setTimeout(done, 10));
         if (closed) return;
         if (turn.plan.error) {

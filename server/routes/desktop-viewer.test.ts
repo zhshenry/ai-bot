@@ -39,7 +39,7 @@ const leaseKey = (id: string, botId: string, lease: string) => `${id} ${botId} $
 let targets = [SHARED_LOCAL_VM_TARGET, perBotLocalVmTarget("test-bot"), poolLocalVmTarget(1)];
 const peers = new Set<Duplex>();
 const base = "/api/desktop-viewer/local/shared";
-const remoteHeaders = { host: "workspace.example", origin: "https://workspace.example", "x-forwarded-proto": "https" };
+const remoteHeaders = { host: "127.0.0.1", origin: "http://127.0.0.1" };
 
 async function listen(server: Server): Promise<number> {
   await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
@@ -160,12 +160,12 @@ it("proxies opaque bytes and keeps workspace credentials out of the VM", async (
 });
 
 it("protects HTTP and upgrade requests with the existing session and scope checks", async () => {
-  for (const [extra, expected] of [
-    [{ cookie: "" }, 403], [{ cookie: `test_session=${member.token}` }, 403],
-    [{ origin: "https://evil.example" }, 403], [{ cookie: "test_session=revoked" }, 401],
+  for (const [extra, expectedUpgrade, expectedHttp] of [
+    [{ cookie: "" }, 401, 403], [{ cookie: `test_session=${member.token}` }, 403, 403],
+    [{ origin: "https://evil.example" }, 403, 403], [{ cookie: "test_session=revoked" }, 401, 401],
   ] as const) {
-    expect((await open(undefined, extra)).status).toBe(expected);
-    expect((await get(base, extra)).status).toBe(expected);
+    expect((await open(undefined, extra)).status).toBe(expectedUpgrade);
+    expect((await get(base, extra)).status).toBe(expectedHttp);
   }
   expect(inspected).toEqual([]);
 });

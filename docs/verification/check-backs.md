@@ -1,5 +1,7 @@
 # Check-backs: a bot comes back later by itself
 
+相关旧云端团队、迁移和借用入口已退役。本文保留历史行为说明，失效源码引用使用删除线；验证命令已指向当前退役边界。当前范围见 [退役验收](../requirements/shared/rel005-upstream-retirement-and-identity/workspace-retirement-20261202.md)。
+
 A bot calls `check_back` with a time and a note; at that time it takes a turn in the same
 conversation with the note. See [Routine schedules](../routine-schedules.md#check-back-later).
 
@@ -7,7 +9,7 @@ conversation with the note. See [Routine schedules](../routine-schedules.md#chec
 
 ```sh
 pnpm exec vitest run server/host/check-back-time.test.ts server/host/check-backs.test.ts server/routes/check-backs.test.ts src/components/CheckBackLine.dom.test.ts
-AI_BOT_TEST_PORTS=20900-20999 pnpm exec vitest run server/check-backs.e2e.test.ts server/cloud-team-check-backs.e2e.test.ts
+AI_BOT_TEST_PORTS=20900-20999 pnpm exec vitest run server/check-backs.e2e.test.ts server/retired-workspaces.e2e.test.ts
 ```
 
 Unix sockets cap their path near 104 bytes: run the e2e tests with a short `TMPDIR`.

@@ -237,8 +237,8 @@ describe("MausBot, every person's helper", () => {
     const other = store.createBot({ name: "Writer" });
     expect(() => store.deleteBot(maus.id)).toThrow(`${DEFAULT_BOT_NAME} can't be deleted or archived`);
     expect(store.bot(maus.id)).toBeTruthy();
-    expect(defaultBotPatchRefusal(maus, { hidden: true })).toContain("choose Hide in its sidebar menu");
-    expect(defaultBotPatchRefusal(other, { sidebarHidden: true })).toMatch(/Only the default bot/);
+    expect(defaultBotPatchRefusal(maus, { hidden: true })).toContain("Remove its default bot status first.");
+    expect(defaultBotPatchRefusal(other, { sidebarHidden: true })).toBe("Sidebar hiding is not supported.");
     expect(defaultBotPatchRefusal(maus, { sidebarHidden: "yes" })).toBe("sidebarHidden must be true or false");
     expect(defaultBotPatchRefusal(maus, { sidebarHidden: true })).toBe("Sidebar hiding is not supported.");
     expect(defaultBotPatchRefusal(maus, { sidebarHidden: false })).toBeNull();
@@ -303,7 +303,8 @@ describe("MausBot, every person's helper", () => {
     const member = ensureDefaultBot(store, { dataDir: DATA_DIR, person: "user@example.com", team: "Acme" })!;
     const admin = ensureDefaultBot(store, { dataDir: DATA_DIR, person: "admin@example.com", team: "Acme" })!;
     const tools = (bot: BotRecord) => availableTools(catalogProfileFromEnv({ AI_BOT_CHIEF_OF_STAFF: chiefLevel(bot) ? "1" : "0", AI_BOT_BOT_ID: bot.id })).map((tool) => tool.name);
-    expect(tools(place)).toEqual(expect.arrayContaining(["create_bot", "propose_team_setup", "retry_thread", "manage_room"]));
+    expect(tools(place)).toEqual(expect.arrayContaining(["create_bot", "retry_thread", "manage_room"]));
+    expect(tools(place)).not.toContain("propose_team_setup");
     expect([chiefLevel(member), chiefLevel(admin)]).toEqual([false, false]);
     readTeamRolesWith((email) => email === "admin@example.com" ? "admin" : email === "user@example.com" ? "member" : null);
     expect([chiefLevel(member), chiefLevel(admin)]).toEqual([false, true]);
