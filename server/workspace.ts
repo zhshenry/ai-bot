@@ -642,3 +642,7 @@ function topicIndexBlock(botId: string, fileTools: boolean): string {
     : "when a request touches one of these topics, look it up with session_search before you answer";
   return `\n\nYour topic notes (not loaded; ${how}):\n${index}`;
 }
+
+export function skillsDir(botId: string): string {
+  return join(workspaceDir(botId), "skills");
+}

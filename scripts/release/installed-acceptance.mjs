@@ -26,7 +26,7 @@ try {
     const child = spawn(installer, ["/S", "/D=" + install], { windowsHide: true });
     child.once("error", reject); child.once("exit", code => code === 0 ? resolve() : reject(new Error("Installer failed: " + code)));
   });
-  const executable = join(install, "AI Bot.exe"); assert.ok(existsSync(executable)); report.checks.push("real NSIS current-user install");
+  const executable = join(install, "AI Bot.exe"); assert.ok(existsSync(executable)); report.installedBundleSha256 = createHash("sha256").update(readFileSync(join(install, "resources", "app.asar"))).digest("hex"); report.checks.push("real NSIS current-user install");
   const port = await freePort(), env = { HOME: home, USERPROFILE: home, APPDATA: join(home, "AppData/Roaming"), AI_BOT_DATA_DIR: data, AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1) };
   const start = async () => {
     desktop = await launchDesktop({ executable, profile, env, log: join(evidence, "installed-desktop.log") });

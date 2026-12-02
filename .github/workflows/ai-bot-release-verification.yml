@@ -1,57 +1,164 @@
-name: Verify AI Bot live v0.2.0 upgrade
+name: Verify AI Bot release bytes
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Released tag to verify
+        description: Exact approved AI Bot tag (vX.Y.Z)
         required: true
         type: string
       channel:
-        description: Verify published assets
+        description: Verify draft or already published assets without rebuilding
         type: choice
-        options: [draft, published]
-        default: published
+        options:
+          - draft
+          - published
+        default: draft
+      upgrade:
+        description: Verify the installed updater after publication
+        type: boolean
+        default: false
+      from_tag:
+        description: Previous stable release for the upgrade
+        type: string
+        default: v0.2.0
+      bundle_sha256:
+        description: app.asar SHA256 from downloaded installer acceptance
+        type: string
+        default: ""
 permissions:
   contents: read
 jobs:
-  public-upgrade:
+  downloaded-installer:
+    permissions:
+      contents: write
     runs-on: windows-2022
-    timeout-minutes: 22
+    timeout-minutes: 25
     env:
-      AI_BOT_TARGET_TAG: ${{ inputs.tag }}
-      AI_BOT_RELEASE_CHANNEL: ${{ inputs.channel }}
+      AI_BOT_RELEASE_TAG: ${{ inputs.tag }}
     steps:
+      - name: Validate the exact tag
+        shell: pwsh
+        run: |
+          if ($env:AI_BOT_RELEASE_TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'A stable AI Bot tag is required' }
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          ref: ${{ inputs.tag }}
           persist-credentials: false
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
-      - name: Check the exact new release and fetch the original v0.1.0 installer
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Load verification tools from this workflow revision
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ($env:AI_BOT_TARGET_TAG -ne 'v0.2.0' -or $env:AI_BOT_RELEASE_CHANNEL -ne 'published') { throw 'Expected stable v0.2.0' }
-          $candidate = 'ae94db3e799bc9ca41f98a88979ecbc3a25ba3e5'
-          $refs = @(git ls-remote origin 'refs/tags/v0.2.0' 'refs/tags/v0.2.0^{}')
-          if ($LASTEXITCODE -ne 0 -or $refs.Count -eq 0 -or $refs[-1].Split([char]9)[0] -ne $candidate) { throw 'Remote tag is not the verified candidate' }
+          New-Item -ItemType Directory -Path scripts/release -Force | Out-Null
+          foreach ($file in @('ci-context.mjs', 'check-evidence.mjs', 'installed-acceptance.mjs', 'desktop-verification.mjs')) {
+            $tool = gh api "repos/$env:GITHUB_REPOSITORY/contents/scripts/release/${file}?ref=$env:GITHUB_SHA" | ConvertFrom-Json
+            if ($LASTEXITCODE -ne 0 -or $tool.encoding -ne 'base64') { throw "Could not load the exact verification tool: $file" }
+            [IO.File]::WriteAllBytes((Join-Path (Get-Location) "scripts/release/$file"), [Convert]::FromBase64String($tool.content))
+          }
+      - run: node scripts/release/ci-context.mjs
+      - name: Download and verify release assets
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AI_BOT_RELEASE_CHANNEL: ${{ inputs.channel }}
+        run: >
+          $stage = if ($env:AI_BOT_RELEASE_CHANNEL -eq 'draft') { '--verify-draft' } else { '--verify' }
+
+          $publisher = if (Test-Path -LiteralPath scripts/release/publish.mjs) { 'scripts/release/publish.mjs' } else {
+          'tooling/publish.mjs' }
+
+          node $publisher $stage --remote-only
+
+          if ($LASTEXITCODE -ne 0) { throw 'Release download verification failed' }
+      - name: Install those downloaded bytes without a rebuild
+        shell: pwsh
+        env:
+          AI_BOT_RELEASE_CHANNEL: ${{ inputs.channel }}
+        run: |
+          $version = $env:AI_BOT_RELEASE_TAG.Substring(1)
+          $suffix = if ($env:AI_BOT_RELEASE_CHANNEL -eq 'draft') { 'draft' } else { 'published' }
+          $installer = "release/downloads/$env:AI_BOT_RELEASE_TAG-$suffix/AI-Bot-$version-setup.exe"
+          $candidate = (git rev-parse HEAD).Trim()
+          node scripts/release/installed-acceptance.mjs --installer $installer --candidate $candidate
+          if ($LASTEXITCODE -ne 0) { throw 'Downloaded installer acceptance failed' }
+      - name: Bound the verification reports and screenshots
+        if: always()
+        id: evidence
+        run: node scripts/release/check-evidence.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.evidence.outcome == 'success'
+        with:
+          name: ai-bot-release-verification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .aibot-scratch/verify-evidence/ai-bot-acceptance
+          retention-days: 3
+          if-no-files-found: error
+    if: ${{ !inputs.upgrade }}
+  public-upgrade:
+    if: ${{ inputs.upgrade && inputs.channel == 'published' }}
+    runs-on: windows-2022
+    timeout-minutes: 22
+    env:
+      AI_BOT_TARGET_TAG: ${{ inputs.tag }}
+      AI_BOT_UPGRADE_FROM_TAG: ${{ inputs.from_tag }}
+      AI_BOT_UPGRADE_BUNDLE_SHA256: ${{ inputs.bundle_sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Verify the release and download the previous official installer
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          if ($env:AI_BOT_TARGET_TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$' -or $env:AI_BOT_UPGRADE_FROM_TAG -notmatch
+          '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Stable version tags are required' }
+
+          if ($env:AI_BOT_UPGRADE_BUNDLE_SHA256 -notmatch '^[a-f0-9]{64}$') { throw 'The accepted installed bundle SHA256 is required' }
+
+          $refs = @(git ls-remote origin "refs/tags/$env:AI_BOT_TARGET_TAG" "refs/tags/$env:AI_BOT_TARGET_TAG^{}")
+
+          if ($LASTEXITCODE -ne 0 -or $refs.Count -eq 0) { throw 'Target release tag is missing' }
+
+          $candidate = $refs[-1].Split([char]9)[0]
+
           $latest = gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" --jq '.tag_name'
-          if ($LASTEXITCODE -ne 0 -or $latest -ne 'v0.2.0') { throw 'v0.2.0 is not the current stable release' }
+
+          if ($LASTEXITCODE -ne 0 -or $latest -ne $env:AI_BOT_TARGET_TAG) { throw 'Target is not the latest stable release' }
+
           $directory = Join-Path $env:RUNNER_TEMP 'aibot-original-release'
-          gh release download v0.1.0 --repo $env:GITHUB_REPOSITORY --pattern 'AI-Bot-0.1.0-setup.exe' --pattern 'SHA256SUMS.txt' --dir $directory
-          if ($LASTEXITCODE -ne 0) { throw 'Cannot download the original v0.1.0 assets' }
-          $name = 'AI-Bot-0.1.0-setup.exe'
+
+          $oldVersion = $env:AI_BOT_UPGRADE_FROM_TAG.Substring(1)
+
+          $name = "AI-Bot-$oldVersion-setup.exe"
+
+          gh release download $env:AI_BOT_UPGRADE_FROM_TAG --repo $env:GITHUB_REPOSITORY --pattern $name --pattern 'SHA256SUMS.txt' --dir
+          $directory
+
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot download the previous release assets' }
+
           $installer = Join-Path $directory $name
+
           $expected = @(Get-Content -LiteralPath (Join-Path $directory 'SHA256SUMS.txt') | ForEach-Object {
             if ($_ -match ('^([a-f0-9]{64})\s+\*?' + [regex]::Escape($name) + '$')) { $Matches[1] }
           })
-          if ($expected.Count -ne 1 -or (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash -ine $expected[0]) { throw 'Wrong v0.1.0 installer bytes' }
+
+          if ($expected.Count -ne 1 -or (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash -ine $expected[0]) { throw 'Wrong
+          previous installer bytes' }
+
           "AI_BOT_UPGRADE_CANDIDATE=$candidate" >> $env:GITHUB_ENV
+
           "AI_BOT_ORIGINAL_INSTALLER=$installer" >> $env:GITHUB_ENV
-      - name: Verify the shipped updater and original data
-        run: node scripts/release/verify-v020-upgrade.mjs "$env:AI_BOT_ORIGINAL_INSTALLER"
+      - name: Run the shipped updater and preserve the original data
+        run: node scripts/release/verify-upgrade.mjs "$env:AI_BOT_ORIGINAL_INSTALLER"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

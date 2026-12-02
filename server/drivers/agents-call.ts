@@ -13,7 +13,7 @@ import { callTriggerTool, TRIGGER_TOOL_NAMES } from "./agents-call-triggers.ts";
 import { catalogProfileFromEnv, fullInputSchema, SHARED_COMPUTER_TOOL_NAMES } from "./agents-catalog.ts";
 import { harnessClientFromEnv } from "./agents-client.ts";
 import type { HarnessClient, Json } from "./agents-client.ts";
-import { memorySavedText, memorySearchText, threadReadText, threadsListText } from "./memory-search-text.ts";
+import { recallSpeaker, recallWhen, memorySavedText, memorySearchText, threadReadText, threadsListText } from "./memory-search-text.ts";
 import { apiAnswer, boundedAgentResult } from "./agents-result.ts";
 import { argumentNames, outOfBounds } from "./agents-schema.ts";
 import { dropBlankArguments } from "./agents-blank-arguments.ts";
@@ -196,21 +196,8 @@ function confirmationResult(r: Json, fallback: string, noun = "routine"): { text
   };
 }
 
-function recallSpeaker(hit: Json): string {
-  if (typeof hit.peer === "string" && hit.peer) return `@${hit.peer} (another bot — not your user)`;
-  if (typeof hit.from === "string" && hit.from) return hit.from;
-  return hit.role === "user" ? "user" : "you";
-}
 
 /** Local time: every other date the bot sees (since/until, the brief, daily logs) is local. */
-function recallWhen(at: unknown, dateOnly: boolean): string {
-  if (typeof at !== "number" || !Number.isFinite(at)) return "";
-  const said = new Date(at);
-  if (!Number.isFinite(said.getTime())) return "";
-  const pad = (value: number) => String(value).padStart(2, "0");
-  const day = `${said.getFullYear()}-${pad(said.getMonth() + 1)}-${pad(said.getDate())}`;
-  return dateOnly ? day : `${day} ${pad(said.getHours())}:${pad(said.getMinutes())}`;
-}
 
 export async function callTool(called: string, input: Json, context: ToolCallContext): Promise<ToolCallResult> {
   const { name, arguments: given } = resolveAgentsCall(called, input);

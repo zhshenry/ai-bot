@@ -34,7 +34,7 @@ import {
   directoryEntryState, entryExistsWithoutFollowing, formatKb, isSkillReferencePath, learnedSkillDirectoryMatches, publishReviewedRevision,
   readReferenceFiles, referenceLimitError, referencePathError, REFERENCES_ADVICE, skillReferencesSha256, STAGED_SKILL_FILE_MAX_BYTES,
 } from "./skill-storage.ts";
-import { workspaceDir } from "./workspace.ts";
+import { skillsDir, workspaceDir } from "./workspace.ts";
 import { isSkillName, parseSkillMd, scanSkillText, SKILL_FILE_MAX_BYTES, type ParsedSkill } from "../shared/skill-md.ts";
 
 export {
@@ -113,9 +113,6 @@ const skillManifestEntrySchema = z.object({
 });
 const skillManifestSchema = z.record(z.string(), skillManifestEntrySchema);
 
-function skillsDir(botId: string): string {
-  return join(workspaceDir(botId), "skills");
-}
 
 function existingSkillsRoot(botId: string): string | null {
   const root = skillsDir(botId);

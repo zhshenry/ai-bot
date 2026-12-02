@@ -49,3 +49,18 @@ export function memorySavedText(r: Json): string {
     : "\nSaved, but the lines that never move out of MEMORY.md (hand-written ones, health and safety facts) fill what loads each session, so the newest entries do not load. Tell the person their saved notes are full, and that they can remove ones they no longer need under What it remembers in your panel.";
   return `${thread ? "Saved to this conversation's notes, which load only here." : "Memory updated."}${entry}${full}`;
 }
+
+export function recallSpeaker(hit: Json): string {
+  if (typeof hit.peer === "string" && hit.peer) return `@${hit.peer} (another bot — not your user)`;
+  if (typeof hit.from === "string" && hit.from) return hit.from;
+  return hit.role === "user" ? "user" : "you";
+}
+
+export function recallWhen(at: unknown, dateOnly: boolean): string {
+  if (typeof at !== "number" || !Number.isFinite(at)) return "";
+  const said = new Date(at);
+  if (!Number.isFinite(said.getTime())) return "";
+  const pad = (value: number) => String(value).padStart(2, "0");
+  const day = `${said.getFullYear()}-${pad(said.getMonth() + 1)}-${pad(said.getDate())}`;
+  return dateOnly ? day : `${day} ${pad(said.getHours())}:${pad(said.getMinutes())}`;
+}

@@ -1,11 +1,11 @@
 // A routine as a person, a bot or an import asked for it, checked and cleaned before RoutineManager keeps it.
 import { approvalModeFor, type ApprovalMode } from "../shared/approval-mode.ts";
 import { runsOnce } from "../shared/limit-reset.ts";
-import { cleanAttachments, cleanTimeoutMinutes } from "./routine-attachments.ts";
+import { cloneAttachments, cleanAttachments, cleanTimeoutMinutes } from "./routine-attachments.ts";
 import { loadChecks, loadModelSelection } from "./routine-load.ts";
-import { cleanSchedule, RoutineScheduleError } from "./routine-schedules.ts";
+import { cloneSchedule, cleanSchedule, RoutineScheduleError } from "./routine-schedules.ts";
 import type { ModelSelection } from "../shared/wire.ts";
-import type { Routine, RoutineInput } from "./routines.ts";
+import type { Routine, RoutineInput, RoutineRun } from "./routines.ts";
 import { userErrorThrown } from "./user-errors.ts";
 import { cleanRoutineTiming } from "../shared/routine-timing.ts";
 
@@ -119,5 +119,22 @@ export function sanitizeInput(input: RoutineInput, after: number, validateCadenc
     ...(checks ? { checks } : {}),
     ...(input.access === "read-and-draft" ? { access: "read-and-draft" as const } : {}),
     ...(input.deliver === "brief" ? { deliver: "brief" as const } : {}),
+  };
+}
+
+export function cloneRoutine(routine: Routine): Routine {
+  return {
+    ...routine,
+    schedule: cloneSchedule(routine.schedule),
+    ...(routine.timing ? { timing: { ...routine.timing } } : {}),
+    attachments: cloneAttachments(routine.attachments),
+  };
+}
+
+export function cloneRun(run: RoutineRun): RoutineRun {
+  return {
+    ...run,
+    attachments: cloneAttachments(run.attachments),
+    denials: run.denials ? [...run.denials] : undefined,
   };
 }

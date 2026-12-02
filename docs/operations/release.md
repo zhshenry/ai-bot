@@ -24,9 +24,9 @@ AI Bot 通过 `zhshenry/ai-bot` 发布 Windows x64 安装版，产品标识为 `
 
 ## 构建与四项 Windows 产物
 
-在获准候选提交的干净工作区执行完整检查；区分本次失败和已存在失败，不删测试、降低断言或跳过来取得绿色。必须记录实际 head/base/tested SHA 和 run/attempt。Windows Actions 执行真实 NSIS 安装及同版本持久化，Linux 使用现有平台流程且单独记录未覆盖项。
+在获准候选提交的干净工作区执行完整检查；区分本次失败和已存在失败，不删测试、降低断言或跳过来取得绿色。必须记录实际 head/base/tested SHA 和 run/attempt。Windows Actions 执行完整回归、真实 NSIS 安装及同版本持久化。
 
-Windows 回归沿用现有 CI 的 `AI_BOT_VITEST_E2E=host` 平台划分和两个 worker，单元测试全部保留；其余通用端到端文件由既有 Linux CI 执行。Windows 安装验收不能替代 Linux 回归。
+Windows 回归使用八个分片、每片两个 worker，并设置 AI_BOT_VITEST_E2E=all，包含所有当前保留的通用端到端测试。Linux 主机与发行目标已退役，Windows 上的 Docker／WSL 工作环境继续按其对应场景验证。
 
 ```sh
 pnpm install --frozen-lockfile
@@ -75,10 +75,16 @@ pnpm release:publish
 pnpm release:verify
 ```
 
-从对应 run/attempt 的单一证据 artifact 取回 installed-acceptance.json，核对真实工作流、tag、tested SHA 和安装包 hash 后放入 release/metadata，保留原始 run 链接。正式发布前必须有匹配 candidate、版本及安装器 SHA256 的安装验收。发布后再次从公开 URL 全量下载验证。实际跨版本升级仍须用旧安装版运行内置 updater 下载新版本、重启并读回版本和原数据；不得用开发模式、手工覆盖安装或“已下载更新”冒充自动更新通过。没有旧 AI Bot 正式版时明确记“首次发布，跨版本自动更新未覆盖”，不借用 ONOSAN/上游版本。Linux AppImage/deb/rpm 的系统安装、权限、更新另按对应 runner 记录，本 Windows 脚本不宣称覆盖。
+从对应 run/attempt 的单一证据 artifact 取回 installed-acceptance.json，核对真实工作流、tag、tested SHA 和安装包 hash 后放入 release/metadata，保留原始 run 链接。正式发布前必须有匹配 candidate、版本及安装器 SHA256 的安装验收。发布后再次从公开 URL 全量下载验证。实际跨版本升级仍须用旧安装版运行内置 updater 下载新版本、重启并读回版本和原数据；不得用开发模式、手工覆盖安装或“已下载更新”冒充自动更新通过。没有旧 AI Bot 正式版时明确记“首次发布，跨版本自动更新未覆盖”，不借用 ONOSAN/上游版本。
 
 草稿读取仅为 `downloaded-installer` job 配置 `contents: write`，顶层保持只读。工作流从自身准确 revision 取得验收脚本，应用源码仍 checkout 输入的 tag；报告分别记录 candidate 与 verifier，验收器修正不需要重建既有安装包。令牌只提供给下载发行文件和验收器的步骤，不传给安装后的应用。修改草稿或正式发布时明确携带 `tag_name`，再按数字 ID 核对实际标签。
 
 ## 失败与恢复
 
 草稿阶段可用同编号、同字节继续 upload/verify；发布结果未知先按数字 ID 查询，禁止盲目再次发布。安装/校验失败保留候选、报告和草稿，阻止 publish。正式版发现问题发新修复版本，不替换旧资产。发布完成后，反馈单只有在实际修复验收通过、准确版本已发布后，才可设置 `status:resolved` 与唯一 `fixed-in:<version>` 并关闭。
+
+## v0.2.1 整合与升级验收
+
+本轮发布授权来自用户明确要求「把所有新功能合入主分支，并发布 v0.2.1」。整合候选包含本地功能快照、v0.2.0 修正和独立升级验收分支。
+
+已发布后在 release-verification 工作流设置 upgrade=true、from_tag=v0.2.0，并提供刚下载草稿安装器的 installed-acceptance.json 中 installedBundleSha256，验证旧安装版下载、替换安装包、自动重启及原便利贴 ID。默认 upgrade=false 执行完整下载与真实安装验收。

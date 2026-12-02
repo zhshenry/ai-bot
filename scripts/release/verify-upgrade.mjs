@@ -8,8 +8,8 @@ import { promisify } from "node:util";
 import { connectPage, launchDesktop, until } from "./desktop-verification.mjs";
 
 const run = promisify(execFile);
-const oldVersion = "0.1.0";
-const version = "0.2.0";
+const oldVersion = process.env.AI_BOT_UPGRADE_FROM_TAG?.slice(1);
+const version = process.env.AI_BOT_TARGET_TAG?.slice(1);
 const candidate = process.env.AI_BOT_UPGRADE_CANDIDATE;
 assert.ok(process.platform === "win32" && process.env.GITHUB_ACTIONS === "true" && process.env.RUNNER_OS === "Windows");
 assert.match(candidate ?? "", /^[a-f0-9]{40}$/);
@@ -22,7 +22,11 @@ const report = { candidate, verifier: process.env.GITHUB_SHA, oldVersion, versio
 const accept = (name) => { report.checks.push(name); console.log(name); };
 const executable = join(realpathSync.native(mkdtempSync(join(tmpdir(), "ai-bot-upgrade-"))), "app", "AI Bot.exe");
 const appBundle = join(dirname(executable), "resources", "app.asar");
-const publishedBundleSha256 = "f4a4ecd5ffac923ea496eeb1f08ce0cb52a54d19affc783e624721439270b0c3";
+const publishedBundleSha256 = process.env.AI_BOT_UPGRADE_BUNDLE_SHA256;
+assert.match(oldVersion ?? "", /^\d+\.\d+\.\d+$/);
+assert.match(version ?? "", /^\d+\.\d+\.\d+$/);
+assert.notEqual(oldVersion, version);
+assert.match(publishedBundleSha256 ?? "", /^[a-f0-9]{64}$/);
 const bundleSha256 = () => createHash("sha256").update(readFileSync(appBundle)).digest("hex");
 const localPage = url => /^http:\/\/127\.0\.0\.1:\d+\/$/.test(url);
 const noteText = "Windows cross-version upgrade persistence fixture";
@@ -49,7 +53,7 @@ const windowsInstallDetails = async () => {
   const { stdout } = await run("pwsh", ["-NoProfile", "-NonInteractive", "-Command", [
     "$appPath = $env:AI_BOT_UPGRADE_EXE",
     "$version = if (Test-Path -LiteralPath $appPath) { (Get-Item -LiteralPath $appPath).VersionInfo.ProductVersion }",
-    "$processes = @(Get-CimInstance Win32_Process -Filter \"Name = 'AI Bot.exe' or Name = 'AI-Bot-0.2.0-setup.exe' or Name = 'explorer.exe'\" | Select-Object Name,ProcessId,ParentProcessId,SessionId,ExecutablePath)",
+    "$processes = @(Get-CimInstance Win32_Process -Filter \"Name = 'AI Bot.exe' or Name = 'explorer.exe'\" | Select-Object Name,ProcessId,ParentProcessId,SessionId,ExecutablePath)",
     "$entries = @(Get-ItemProperty 'HKCU:/Software/Microsoft/Windows/CurrentVersion/Uninstall/*' -ErrorAction SilentlyContinue | Where-Object DisplayName -EQ 'AI Bot' | Select-Object DisplayVersion,InstallLocation)",
     "@{executable = $appPath; version = $version; processes = $processes; entries = $entries} | ConvertTo-Json -Depth 5 -Compress",
   ].join("\n")], {
@@ -75,15 +79,15 @@ try {
   assert.equal(await main.evaluate("window.ogb.app.version"), oldVersion);
   report.oldBundleSha256 = bundleSha256();
   assert.notEqual(report.oldBundleSha256, publishedBundleSha256);
-  accept("Official v0.1.0 installed and running");
+  accept("Official old release installed and running");
   await main.evaluate("window.ogb.island.patch({enabled:true,pinned:true})");
   const shelf = await connectPage(desktop.port, url => url.includes("window=island") && !url.includes("island-chat"));
   try {
-    await until(() => shelf.evaluate("Boolean(window.ogb?.island && document.querySelector('.island-notes textarea'))"), 60_000, "v0.1.0 shelf ready");
+    await until(() => shelf.evaluate("Boolean(window.ogb?.island && document.querySelector('.island-notes textarea'))"), 60_000, "old release shelf ready");
     await shelf.evaluate("window.ogb.island.noteSave(" + JSON.stringify(noteText) + ")");
   }
   finally { shelf.close(); }
-  const noteId = await until(() => main.evaluate("window.ogb.island.state().then(state => state.notes.find(note => note.text === " + JSON.stringify(noteText) + ")?.id)"), 15_000, "saved v0.1.0 note");
+  const noteId = await until(() => main.evaluate("window.ogb.island.state().then(state => state.notes.find(note => note.text === " + JSON.stringify(noteText) + ")?.id)"), 15_000, "saved old release note");
   const oldPid = desktop.child.pid;
 
   await main.evaluate("(() => { window.ogb.updater.onState(({enabled,status,version,messageCode,messageKey}) => { window.upgradeState = {enabled,status,version,messageCode,messageKey}; }); void window.ogb.updater.check(); return true; })()");
@@ -91,11 +95,11 @@ try {
     const state = await main.evaluate("window.upgradeState");
     if (state?.enabled === false || state?.status === "error") throw new Error("Installed updater state: " + JSON.stringify(state));
     return state?.status === "downloaded" ? state : undefined;
-  }, 300_000, "v0.2.0 verified and downloaded by v0.1.0 updater");
+  }, 300_000, "new release verified and downloaded by the installed updater");
   assert.equal(downloaded.version, version);
-  accept("In-app GitHub updater downloaded v0.2.0");
+  accept("In-app GitHub updater downloaded the new release");
   await main.evaluate("(() => { void window.ogb.updater.install(); return true; })()");
-  await until(() => desktop.child.exitCode !== null || desktop.child.signalCode !== null, 150_000, "v0.1.0 exit after Restart and install");
+  await until(() => desktop.child.exitCode !== null || desktop.child.signalCode !== null, 150_000, "old release exit after Restart and install");
   main.close();
   main = undefined;
   await desktop.close();
@@ -110,9 +114,9 @@ try {
       tested = marker;
       return digest === publishedBundleSha256;
     } catch { return false; }
-  }, 150_000, "the published v0.2.0 app bundle installed at the original path");
+  }, 150_000, "the published app bundle installed at the original path");
   report.installedBundleSha256 = publishedBundleSha256;
-  accept("The in-app updater installed the published v0.2.0 app bundle");
+  accept("The in-app updater installed the published app bundle");
 
   let restarted;
   try {
@@ -129,7 +133,7 @@ try {
     assert.equal(String(restarted.version).split(".").slice(0, 3).join("."), version);
     await until(hasWorkspace, 90_000, "workspace after the automatic restart");
     report.automaticRestart = restarted;
-    accept("The updater automatically started v0.2.0");
+    accept("The updater automatically started the new release");
     await run("taskkill", ["/PID", String(restarted.pid), "/T", "/F"], { windowsHide: true, timeout: 20_000 });
     await until(async () => !await installedProcess(), 20_000, "isolated post-update process exit");
   }
@@ -137,7 +141,7 @@ try {
   assert.equal(await main.evaluate("window.ogb.app.version"), version);
   const note = await main.evaluate("window.ogb.island.state().then(state => state.notes.find(note => note.text === " + JSON.stringify(noteText) + "))");
   assert.equal(note?.id, noteId);
-  accept("v0.2.0 reads the original note and ID from the same profile");
+  accept("The new release reads the original note and ID from the same profile");
   if (!restarted) throw new Error("The upgrade and data were verified after manually reopening the app. Automatic restart was not observed.");
   report.status = "passed";
 } catch (error) {

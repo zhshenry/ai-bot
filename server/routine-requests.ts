@@ -1,3 +1,5 @@
+import { rfc3339Instant, RoutineRequestError } from "./routine-request-schemas.ts";
+export { RoutineRequestError } from "./routine-request-schemas.ts";
 import { instructionsUpdateRefusal } from "./automation-instructions.ts";
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
@@ -49,8 +51,6 @@ const WEEKDAY_NUMBER = {
   saturday: 6,
 } as const;
 
-const RFC3339_WITH_OFFSET =
-  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,9})?(?:Z|[+-](\d{2}):(\d{2}))$/i;
 const ACTION_COPY = {
   create: { title: "Schedule", detail: "Create routine" },
   update: { title: "Update", detail: "Update routine" },
@@ -175,17 +175,6 @@ export type UndoRoutineRequestResult =
       ownersBefore?: boolean;
     };
 
-export class RoutineRequestError extends Error {
-  readonly status: number;
-  readonly terminal: boolean;
-
-  constructor(message: string, status = 400, options?: { terminal?: boolean }) {
-    super(message);
-    this.name = "RoutineRequestError";
-    this.status = status;
-    this.terminal = options?.terminal === true;
-  }
-}
 
 function text(value: string, field: string, max: number): string {
   const trimmed = value.trim();
@@ -246,35 +235,6 @@ function intervalWindow(
   return { start: value.start, end: value.end };
 }
 
-function rfc3339Instant(value: string, offsetMessage: string): number {
-  const parts = RFC3339_WITH_OFFSET.exec(value);
-  if (!parts) throw new RoutineRequestError(offsetMessage);
-  const year = Number(parts[1]);
-  const month = Number(parts[2]);
-  const day = Number(parts[3]);
-  const hour = Number(parts[4]);
-  const minute = Number(parts[5]);
-  const second = Number(parts[6]);
-  const offsetHour = Number(parts[7] ?? 0);
-  const offsetMinute = Number(parts[8] ?? 0);
-  const daysInMonth = month >= 1 && month <= 12
-    ? new Date(Date.UTC(year, month, 0)).getUTCDate()
-    : 0;
-  if (
-    day < 1 ||
-    day > daysInMonth ||
-    hour > 23 ||
-    minute > 59 ||
-    second > 59 ||
-    offsetHour > 23 ||
-    offsetMinute > 59
-  ) {
-    throw new RoutineRequestError("Choose a valid RFC3339 date and time");
-  }
-  const at = Date.parse(value);
-  if (!Number.isFinite(at)) throw new RoutineRequestError("Choose a valid RFC3339 date and time");
-  return at;
-}
 
 function normalizeSchedule(schedule: RoutineToolScheduleInput, now: number, ownEngine?: string): RoutineRequestSchedule {
   if (schedule.type === "cron") {
