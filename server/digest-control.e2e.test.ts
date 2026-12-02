@@ -1,9 +1,12 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, rmSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
 import type { WireMessage } from "../shared/wire.ts";
+import { Store } from "./store.ts";
+import { saveHookToolResult } from "./tool-result-spill.ts";
 
 it("records independent turns and room speakers through the shared control fixture", async () => {
   const fixture = await launchVerificationServer({
@@ -40,15 +43,15 @@ it("records independent turns and room speakers through the shared control fixtu
     expect(new Set(digests.map(row => row.turnId)).size).toBe(2);
     for (const row of digests) {
       expect(row.digest?.botId).toBe(first.id);
-      expect(row.digest?.tools).toMatchObject([{ name: "Bash", count: 1, failed: 0 }]);
-      expect(row.digest?.hookCoverage).toBe("full");
-      const tool = direct.find(message => message.turnId === row.turnId && message.tool?.itemId);
-      expect(tool?.tool?.fullResult).toBe(true);
+      expect(row.digest?.tools).toMatchObject([{ name: "run_cli", count: 1, failed: 0 }, { name: "Bash", count: 1, failed: 0 }]);
+      expect(row.digest?.hookCoverage).toBe("preview");
+      const tool = direct.find(message => message.turnId === row.turnId && message.tool?.name === "Bash");
+      expect(tool?.tool?.output).toContain("receipt");
+      expect(tool?.tool?.fullResult).not.toBe(true);
       expect(tool?.tool).not.toHaveProperty("outputPath");
     }
-    // The fake reuses tool ids across turns: each must have its own receipt
-    // and spill file rather than inheriting evidence from its predecessor.
-    expect(readdirSync(join(fixture.info.dataDir, "tool-results", first.activeTaskId))).toHaveLength(2);
+    const nativeCalls = direct.filter(row => row.tool?.name === "Bash");
+    expect(new Set(nativeCalls.map(row => row.tool?.itemId)).size).toBe(2);
     expect(JSON.stringify(direct)).not.toContain(fixture.info.dataDir);
     const channel = (await control(["new-channel", "--name", "Receipt room", "--members", `${first.id},${second.id}`])).channel;
     await control(["send-channel", "--channel", channel.id, "--text", "Each reply once"]);
@@ -70,3 +73,26 @@ it("records independent turns and room speakers through the shared control fixtu
     expect(existsSync(fixture.info.dataDir)).toBe(false);
   }
 }, 90_000);
+
+it("keeps full hook outputs with their original turn when an engine reuses tool IDs", () => {
+  const dir = mkdtempSync(join(tmpdir(), "aibot-hook-receipts-"));
+  try {
+    const store = new Store(() => ({ instanceId: "pi-agent", model: "fixture-model" }));
+    const thread = store.createBot({ name: "Receipts" }).threadId;
+    for (const turnId of ["first", "second"]) {
+      for (const itemId of ["read", "list"]) {
+        const row = store.appendMessage(thread, { role: "bot", kind: "activity", turnId, tool: { name: itemId, itemId, ok: true } });
+        saveHookToolResult(store, dir, thread, row, turnId + " " + itemId);
+        saveHookToolResult(store, dir, thread, row, "duplicate");
+      }
+    }
+    const spills = readdirSync(join(dir, thread)).map(name => readFileSync(join(dir, thread, name), "utf8"));
+    expect(spills.sort()).toEqual(["first list", "first read", "second list", "second read"]);
+    const tools = store.activePath(thread).filter(row => row.kind === "activity").map(row => row.tool);
+    expect(tools).toHaveLength(4);
+    for (const tool of tools) {
+      expect(tool?.fullResult).toBe(true);
+      expect(tool).not.toHaveProperty("outputPath");
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

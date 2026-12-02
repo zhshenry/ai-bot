@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
+import type { PiStep } from "../scripts/testing/pi-fixture-plan.ts";
 import { TEMPLATE_SHARE_MESSAGE } from "../shared/share-card.ts";
 
 const KEY = "sk-ant-api03-SHAREFIXTUREKEY000000000000000000";
@@ -14,10 +15,9 @@ const skill = (name: string) => `---\nname: ${name}\ndescription: ${name} steps.
 
 let fixture: Awaited<ReturnType<typeof launchVerificationServer>>;
 let work: string;
-let calls: string;
 let api: (method: string, path: string, body?: unknown) => Promise<{ status: number; body: any }>;
 const command = (...args: string[]) => runControlAiBot([...args, "--url", fixture.info.url]) as Promise<any>;
-const toolCalls = (list: unknown[]) => writeFileSync(calls, JSON.stringify(list));
+const toolCalls = (botId: string, steps: PiStep[]) => writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [botId]: { steps } }));
 const messages = async (threadId: string) => (await api("GET", `/api/threads/${threadId}/messages?limit=200`)).body.messages as any[];
 async function say(botId: string, text: string) {
   await command("send", "--bot", botId, "--text", text);
@@ -36,9 +36,7 @@ function readTree(dir: string): Record<string, string> {
 
 beforeAll(async () => {
   work = mkdtempSync(join(tmpdir(), "aibot-share-e2e-"));
-  calls = join(work, "calls.json");
-  toolCalls([]);
-  fixture = await launchVerificationServer({ ...process.env, FAKE_CLAUDE_TOOL_CALLS_FILE: calls });
+  fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
   console.log(JSON.stringify({ fixture: fixture.info }));
   api = async (method, path, body) => {
     const response = await fetch(`${fixture.info.url}${path}`, {
@@ -98,7 +96,7 @@ describe("templates on a throwaway server", () => {
     });
     expect(seeded.status, JSON.stringify(seeded.body)).toBe(201);
     const bot = seeded.body.bots[0];
-    expect((await api("PATCH", `/api/bots/${bot.id}`, { modelSelection: { instanceId: "claude", model: "cli-default" } })).status).toBe(200);
+    expect((await api("PATCH", `/api/bots/${bot.id}`, { modelSelection: { instanceId: "pi-agent", model: "fixture-model" } })).status).toBe(200);
     expect((await api("PATCH", `/api/bots/${bot.id}`, { soul: `Quote from the list. The billing key is ${KEY}.\n` })).status).toBe(200);
     expect((await api("PUT", `/api/bots/${bot.id}/memory`, { text: `# Memory\n- ${MEMORY_MARKER}\n` })).status).toBe(200);
     const mcp = await api("POST", "/api/mcp/servers", { name: "crm", type: "http", url: `https://crm.example.com/mcp/${MCP_TOKEN}` });
@@ -109,9 +107,9 @@ describe("templates on a throwaway server", () => {
     expect(routine.status, JSON.stringify(routine.body)).toBe(201);
     await say(bot.id, `Remember ${CHAT_MARKER}.`);
 
-    toolCalls([{ name: "share", server: "agents", input: { action: "export" } }]);
+    toolCalls(bot.id, [{ tool: "share", server: "agents", arguments: { action: "export" } }]);
     await say(bot.id, TEMPLATE_SHARE_MESSAGE);
-    toolCalls([]);
+    toolCalls(bot.id, []);
     const thread = await messages(bot.threadId);
     expect(thread.some((line) => line.role === "user" && line.text === TEMPLATE_SHARE_MESSAGE)).toBe(true);
     const cards = thread.filter((line) => line.template);
@@ -142,11 +140,11 @@ describe("templates on a throwaway server", () => {
     expect((await api("POST", "/api/share/import", { path: saved.body.path })).status).toBe(404);
 
     const before = (await api("GET", "/api/bots")).body.bots.length;
-    toolCalls([{ name: "share", server: "agents", input: { action: "import", path: saved.body.path } }]);
+    toolCalls(bot.id, [{ tool: "share", server: "agents", arguments: { action: "import", path: saved.body.path }, expectError: true }]);
     await say(bot.id, "Add the template I saved earlier.");
     expect((await api("GET", "/api/bots")).body.bots.length, "a path the person didn't write is refused").toBe(before);
     await say(bot.id, `Add this: ${saved.body.path}`);
-    toolCalls([]);
+    toolCalls(bot.id, []);
     expect((await api("GET", "/api/bots")).body.bots.length, "the removed action stays unavailable even with an explicit path").toBe(before);
 
     expect((await api("DELETE", `/api/share/${card.id}`)).body).toEqual({ ok: true });
@@ -161,7 +159,8 @@ describe("templates on a throwaway server", () => {
     const card = await api("POST", "/api/share/export", { department: section });
     expect(card.status, JSON.stringify(card.body)).toBe(201);
     expect(card.body).toMatchObject({ scope: "department", name: section, counts: { bots: 3, routines: 2 } });
-    const before = (await api("GET", "/api/bots")).body.bots;
+    const backup = async () => (await api("POST", "/api/teams/export", { format: "backup" })).body.bots;
+    const before = await backup();
     const target = join(work, "department");
     mkdirSync(target);
     const saved = await api("POST", `/api/share/${card.body.id}/save`, { path: target });
@@ -170,6 +169,6 @@ describe("templates on a throwaway server", () => {
     expect(Object.values(files).join("\n")).not.toMatch(/mcp\.example|https:\/\/[^\s]*crm|enabledAfterInstall: true/);
     expect((await api("POST", "/api/share/import?preview=1", { path: saved.body.path })).status).toBe(404);
     expect((await api("POST", "/api/share/import", { path: saved.body.path })).status).toBe(404);
-    expect((await api("GET", "/api/bots")).body.bots).toEqual(before);
+    expect(await backup()).toEqual(before);
   }, 120_000);
 });

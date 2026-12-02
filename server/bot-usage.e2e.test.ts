@@ -10,13 +10,13 @@ import { removeTempDir } from "./testing/cleanup.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
 import { appendUsage } from "./usage-ledger.ts";
 
-it("shows exact headroom to a solo turn and keeps restricted usage out of a chat-only device's turn", async () => {
+it("shows exact headroom to a solo turn and keeps restricted usage out of a chat-only local session's turn", async () => {
   const folder = mkdtempSync(join(tmpdir(), "aibot-bot-usage-e2e-"));
   const gate = join(folder, "finish");
   let fixture: VerificationServer | undefined;
   try {
-    fixture = await launchVerificationServer({ FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_SLOW_FINISH_GATE: gate });
-    const { info: { url, dataDir }, fixtureDumpPath } = fixture;
+    fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
+    const { info: { url, dataDir }, turnTracePath } = fixture;
     const request = (path: string, init: RequestInit = {}) => fetch(url + path, { ...init, headers: { "content-type": "application/json", origin: url, ...init.headers } });
     const create = async (name: string) => {
       const response = await request("/api/bots", { method: "POST", body: JSON.stringify({ name }) });
@@ -25,6 +25,7 @@ it("shows exact headroom to a solo turn and keeps restricted usage out of a chat
     };
     const scout = await create("Scout");
     const peer = await create("Peer");
+    writeFileSync(join(dataDir, "room-plan.json"), JSON.stringify({ [scout.id]: { gateFile: gate } }));
     const now = new Date();
     const nextMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
     for (const at of [now, nextMonth]) for (const bot of [scout, peer]) {
@@ -43,7 +44,7 @@ it("shows exact headroom to a solo turn and keeps restricted usage out of a chat
       let active: ReturnType<typeof createHarnessClient> | undefined;
       await expect.poll(async () => {
         let token: string;
-        try { token = JSON.parse(readFileSync(fixtureDumpPath, "utf8")).integrations.agents.env.AI_BOT_COMMS_TOKEN; } catch { return false; }
+        try { token = JSON.parse(readFileSync(turnTracePath, "utf8")).integrations.agents.env.AI_BOT_COMMS_TOKEN; } catch { return false; }
         if (!token) return false;
         active = createHarnessClient(url, token);
         return (await active.apiResponse(botUsagePath)).status === 200;
@@ -82,7 +83,7 @@ it("shows exact headroom to a solo turn and keeps restricted usage out of a chat
     expect(room.status, roomBody.error).toBe(201);
     const { group } = roomBody;
     expect((await request(`/api/bots/${peer.id}`, { method: "PATCH", body: JSON.stringify({ visibility: "admins" }) })).status).toBe(200);
-    const pairing = await request("/api/auth/pairing", { method: "POST", body: JSON.stringify({ label: "Chat phone", scopes: ["client"] }) });
+    const pairing = await request("/api/auth/pairing", { method: "POST", body: JSON.stringify({ label: "Local client", scopes: ["client"] }) });
     expect(pairing.status).toBe(200);
     const { code } = await pairing.json() as { code: string };
     const paired = await request("/api/auth/pair", { method: "POST", body: JSON.stringify({ code }) });

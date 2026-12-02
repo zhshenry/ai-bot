@@ -1,6 +1,6 @@
 // A skill past the very start of a message runs only from words a person typed. Everything else reaches the engine through
 // the same turn, so this drives the real server and reads what the engine was handed.
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
@@ -35,15 +35,17 @@ it("calls a skill mid-message from what a person typed, never from a webhook, an
   let sends = 0;
   const sendId = () => `skill-e2e-send-${String(++sends).padStart(10, "0")}`;
   try {
-    for (const name of ["standup", "review"]) {
-      const home = join(fixture.info.dataDir, "task-workspaces", ".claude", "skills", name);
-      mkdirSync(home, { recursive: true });
-      writeFileSync(join(home, "SKILL.md"), `---\nname: ${name}\ndescription: Writes the ${name}.\n---\n\nSummarize {input}.\n`);
-    }
-    const opened = await api("POST", "/api/auth/pairing", { label: "Ada's phone", scopes: ["client"] });
-    const person: string = (await api("POST", "/api/auth/pair", { code: opened.code, label: "Ada's phone" })).token;
+    const opened = await api("POST", "/api/auth/pairing", { label: "Ada's local client", scopes: ["client"] });
+    const person: string = (await api("POST", "/api/auth/pair", { code: opened.code, label: "Ada's local client" })).token;
     const asker = (await api("POST", "/api/bots", { name: "Asker" })).bot;
     const scout = (await api("POST", "/api/bots", { name: "Scout" })).bot;
+    for (const name of ["standup", "review"]) {
+      const description = `Writes the ${name}.`;
+      await api("POST", `/api/bots/${scout.id}/skill-template`, {
+        name, description, source: "local", enabled: true,
+        text: `---\nname: ${name}\ndescription: ${description}\n---\n\nSummarize {input}.\n`,
+      });
+    }
     const say = (text: string, token?: string, extra: Record<string, unknown> = {}) =>
       api("POST", `/api/bots/${scout.id}/messages`, { threadId: scout.threadId, sendId: sendId(), text, ...extra }, token);
 

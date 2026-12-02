@@ -1,5 +1,6 @@
 // The real server killed in the middle of a turn: what the files hold is what a later start reads.
 import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
 
@@ -39,20 +40,27 @@ it.each(["SIGKILL", "SIGTERM"] as const)("a turn and a routine run cut by %s kee
   const savedRun = () => (json(join(dataDir, "routines.json")) as { runs?: any[] } | null)?.runs?.find((row) => row.id === run.id);
   await expect.poll(() => savedRun()?.status, { timeout: hostTimeout(30_000) }).toBe("running");
 
+  await expect.poll(() => JSON.stringify(json(fixture!.fixtureDumpPath)?.prompt ?? ""), { timeout: hostTimeout(30_000) }).toContain("Summarise");
   await cli("send", "--bot", bot.id, "--task", bot.activeTaskId, "--text", "Plan the offsite");
   await expect.poll(() => Object.keys(task(bot.id, bot.activeTaskId)?.resumeCursors ?? {}).length, { timeout: hostTimeout(30_000) }).toBe(1);
 
+  await expect.poll(() => JSON.stringify(json(fixture!.fixtureDumpPath)?.prompt ?? ""), { timeout: hostTimeout(30_000) }).toContain("Plan the offsite");
   await waitForExit(fixture.child, { signal });
 
   const saved = task(bot.id, bot.activeTaskId);
   expect(saved.title).toBe("Plan the offsite");
   expect(saved.askedAt).toEqual(expect.any(Number));
   expect(saved.cwd).toEqual(expect.any(String));
-  expect(saved.resumeCursors.claude).toEqual(expect.any(String));
+  expect(saved.resumeCursors["pi-agent"]).toEqual(expect.any(String));
   expect(savedRun()).toMatchObject({ status: "running", threadId: expect.any(String) });
 
-  const native = read(join(dataDir, "native", `${bot.activeTaskId}.ndjson`)).split("\n").filter(Boolean).map((line) => JSON.parse(line));
-  expect(JSON.stringify(native.filter((row) => row.dir === "out"))).toContain("Plan the offsite");
-  // An orderly exit writes the lines still held; a kill can lose only those, the last FLUSH_MS of what the engine said.
-  if (signal === "SIGTERM") expect(native.some((row) => row.dir === "in" && row.msg?.subtype === "init")).toBe(true);
+  const db = new DatabaseSync(join(dataDir, "messages.db"), { readOnly: true });
+  try {
+    const ask = db.prepare("SELECT id FROM messages WHERE thread_id = ? AND json_extract(json, '$.text') = ?").get(bot.activeTaskId, "Plan the offsite");
+    expect(ask).toMatchObject({ id: expect.any(String) });
+  } finally { db.close(); }
+  if (signal === "SIGTERM") {
+    const log = read(join(dataDir, "events", `${bot.activeTaskId}.ndjson`)).trim().split("\n").filter(Boolean).map(line => JSON.parse(line));
+    expect(log.filter(event => event.type === "session.started").map(event => event.sessionId)).toContain(saved.resumeCursors["pi-agent"]);
+  }
 }, hostTimeout(90_000));
