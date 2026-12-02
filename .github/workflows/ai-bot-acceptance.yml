@@ -47,7 +47,7 @@ jobs:
         with:
           node-version: "24"
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile --package-import-method=copy
       - name: Verify installed schema dependency
         run: node --input-type=module -e "import { z } from 'zod'; import { realpathSync } from 'node:fs'; console.log(z.string().parse('schema
           dependency ready'), realpathSync('node_modules/zod'))"
@@ -92,7 +92,7 @@ jobs:
         with:
           node-version: "24"
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile --package-import-method=copy
       - name: Verify installed schema dependency
         run: node --input-type=module -e "import { z } from 'zod'; import { realpathSync } from 'node:fs'; console.log(z.string().parse('schema
           dependency ready'), realpathSync('node_modules/zod'))"
