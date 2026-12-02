@@ -61,7 +61,10 @@ try {
   accept("Official v0.1.0 installed and running");
   await main.evaluate("window.ogb.island.patch({enabled:true,pinned:true})");
   const shelf = await connectPage(desktop.port, url => url.includes("window=island") && !url.includes("island-chat"));
-  try { await shelf.evaluate("window.ogb.island.noteSave(" + JSON.stringify(noteText) + ")"); }
+  try {
+    await until(() => shelf.evaluate("Boolean(window.ogb?.island && document.querySelector('.island-notes textarea'))"), 60_000, "v0.1.0 shelf ready");
+    await shelf.evaluate("window.ogb.island.noteSave(" + JSON.stringify(noteText) + ")");
+  }
   finally { shelf.close(); }
   const noteId = await until(() => main.evaluate("window.ogb.island.state().then(state => state.notes.find(note => note.text === " + JSON.stringify(noteText) + ")?.id)"), 15_000, "saved v0.1.0 note");
   const oldPid = desktop.child.pid;

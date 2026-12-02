@@ -34,7 +34,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if ($env:AI_BOT_TARGET_TAG -ne 'v0.2.0' -or $env:AI_BOT_RELEASE_CHANNEL -ne 'published') { throw 'Expected stable v0.2.0' }
-          $candidate = (git rev-parse 'HEAD^').Trim()
+          $candidate = 'ae94db3e799bc9ca41f98a88979ecbc3a25ba3e5'
           $refs = @(git ls-remote origin 'refs/tags/v0.2.0' 'refs/tags/v0.2.0^{}')
           if ($LASTEXITCODE -ne 0 -or $refs.Count -eq 0 -or $refs[-1].Split([char]9)[0] -ne $candidate) { throw 'Remote tag is not the verified candidate' }
           $latest = gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" --jq '.tag_name'
