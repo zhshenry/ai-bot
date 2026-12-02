@@ -11,7 +11,7 @@ type CompletionRequest = { messages: Message[]; tools?: Tool[]; model: string };
 type CompletionUsage = { prompt_tokens: number; completion_tokens: number; total_tokens: number; prompt_tokens_details?: { cached_tokens: number } };
 type GeneratedText = string | { text: string; usage: CompletionUsage | null };
 type Bot = { id: string; name: string; cwd?: string; tasks?: Array<{ busy?: boolean; cwd?: string | null }> };
-type Turn = { bot: Bot; index: number; step: number; plan: PiPlan; delegate: boolean; issued?: PiStep; captured: Record<string, string> };
+type Turn = { bot: Bot; index: number; step: number; initialMessages: number; plan: PiPlan; delegate: boolean; issued?: PiStep; captured: Record<string, string> };
 
 const text = (content: unknown): string => typeof content === "string" ? content : Array.isArray(content)
   ? content.map(part => typeof part?.text === "string" ? part.text : "").join("\n") : "";
@@ -29,7 +29,7 @@ export function completionToolMessage(messages: Message[]): Message | undefined 
 }
 
 export async function startPiFixture(options: { dataDir: string; harnessOrigin: string; ownerToken?: string; scripted: boolean;
-  models?: string[]; defaultPlan?: PiPlan; generateText?: (prompt: string, request: CompletionRequest) => GeneratedText;
+  models?: string[]; defaultPlan?: PiPlan | ((model: string) => PiPlan); generateText?: (prompt: string, request: CompletionRequest) => GeneratedText;
   listBots?: () => Promise<Bot[]> }) {
   const turns = new Map<string, number>(), pending = new Map<string, Turn>(), sdkTurns = new Map<string, Turn>(), responses = new Set<ServerResponse>();
   const requestFile = join(options.dataDir, "fake-pi-requests.jsonl");
@@ -78,7 +78,8 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
         if (!bot) throw new Error("Pi fixture could not identify its bot: " + name);
         const index = turns.get(bot.id) ?? 0;
         turns.set(bot.id, index + 1);
-        turn = { bot, index, step: 0, plan: selectPiPlan(options.dataDir, bot.id, system, index, options.defaultPlan, text(body.messages.findLast(message => message.role === "user")?.content)), delegate: !options.scripted, captured: {} };
+        const fallback = typeof options.defaultPlan === "function" ? options.defaultPlan(body.model) : options.defaultPlan;
+        turn = { bot, index, step: 0, initialMessages: body.messages.length, plan: selectPiPlan(options.dataDir, bot.id, system, index, fallback, text(body.messages.findLast(message => message.role === "user")?.content)), delegate: !options.scripted, captured: {} };
         if (typeof turnKey === "string") sdkTurns.set(turnKey, turn);
       }
       if (closed) return;
@@ -86,6 +87,8 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
       const action = actions[turn.step++];
       let delta: Record<string, unknown>, reason: string;
       if (action) {
+        while (action.gateFile && !existsSync(action.gateFile) && !closed) await new Promise(done => setTimeout(done, 10));
+        if (closed) return;
         const requested = action.tool ?? "coordinate_bots";
         const tool = body.tools?.find(tool => action.server
           ? tool.function.name === `${action.server}_${requested}`
@@ -120,11 +123,13 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
             res.end(`data: ${JSON.stringify({ error: { message: turn.plan.error } })}\n\ndata: [DONE]\n\n`);
             return;
           }
-          res.writeHead(400, { "content-type": "application/json" });
+          res.writeHead(turn.plan.errorStatus ?? 400, { "content-type": "application/json" });
           res.end(JSON.stringify({ error: { message: turn.plan.error } }));
           return;
         }
-        delta = { content: withPiCaptured(turn.plan.reply ?? "Fixture task completed.", turn.captured) };
+        const reply = withPiCaptured(turn.plan.reply ?? "Fixture task completed.", turn.captured);
+        const steered = turn.plan.echoSteered ? body.messages.slice(turn.initialMessages).filter(message => message.role === "user").map(message => text(message.content)) : [];
+        delta = { content: [reply, ...steered].join("\n") };
         reason = "stop";
       }
       complete(delta, reason);

@@ -8,6 +8,7 @@ export type PiStep = {
   server?: string;
   arguments: Record<string, unknown>;
   expectError?: boolean;
+  gateFile?: string;
   unavailable?: true;
   capture?: Record<string, string>;
 };
@@ -21,8 +22,10 @@ export type PiPlan = {
   writeFiles?: Record<string, string>;
   reply?: string;
   progress?: string;
+  echoSteered?: boolean;
   delayMs?: number;
   error?: string;
+  errorStatus?: 401;
   readyFile?: string;
   gateFile?: string;
 };
@@ -44,10 +47,11 @@ export function selectPiPlan(dataDir: string, botId: string, system: string, ind
     && (prompt === undefined || ownTurnText(row.prompt) === ownTurnText({ content: prompt })));
   if (!turn) throw new Error("Scripted Pi response has no matching SDK turn trace");
   const context = system + "\n" + JSON.stringify(turn.messages) + "\n" + JSON.stringify(turn.prompt);
-  const base = bot.byPrompt?.find(rule => context.includes(rule.promptIncludes))?.plan ?? bot;
+  const own = ownTurnText(turn.prompt);
+  const current = system + "\n" + own;
+  const base = bot.byPrompt?.find(rule => current.includes(rule.promptIncludes))?.plan ?? bot;
   const previous = rows(path + ".evidence.jsonl").filter(row => row.botId === botId);
   const used = new Set(previous.map(row => row.planKey));
-  const own = ownTurnText(turn.prompt);
   const resumed = own.includes("Your downstream room requests have settled.");
   const matches = (entry: ScriptEntry) => entry.match.every(text => own.includes(text));
   const entry = base.script && (base.script.find(entry => !entry.repeat && !used.has(entry.key) && matches(entry)) ?? base.script.find(entry => entry.repeat && matches(entry)));

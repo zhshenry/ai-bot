@@ -10,6 +10,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { startPiFixture } from "../scripts/testing/pi-fixture.ts";
+import { catalogServer } from "./testing/cua-driver-tools.ts";
+import { piTaskFixture } from "./testing/pi-task-fixture.ts";
 import { writeFileAtomic } from "./atomic.ts";
 import { CONTROL_HANDED_BACK } from "./control-client.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
@@ -31,6 +33,8 @@ describe("a person's hold on the shared Local VM", () => {
   let child: ChildProcess | null = null;
   let boatServer: Server;
   let piFixture: Awaited<ReturnType<typeof startPiFixture>>;
+  let desktopTools: ReturnType<typeof catalogServer>;
+  let background: ReturnType<typeof piTaskFixture>;
   let boatRow: { id: string; name: string; state: string } | null = null;
   let holdBoatList: Promise<void> | null = null;
   let boatListHeld = false;
@@ -88,7 +92,7 @@ describe("a person's hold on the shared Local VM", () => {
     return bot as { id: string; threadId: string };
   };
   const newTask = async (botId: string, surface?: string) => {
-    const { task } = await ok("POST", `/api/bots/${botId}/tasks`, {});
+    const task = await background.completedTask(botId, "Desktop task");
     if (surface) await ok("PATCH", `/api/bots/${botId}/tasks/${task.threadId}`, { surface });
     return task.threadId as string;
   };
@@ -138,6 +142,7 @@ describe("a person's hold on the shared Local VM", () => {
     finishFile = join(home, "finish");
     vmState();
     const data = join(home, "data");
+    background = piTaskFixture(data, api);
     const ui = join(home, "static");
     mkdirSync(data);
     mkdirSync(join(ui, "assets"), { recursive: true });
@@ -172,6 +177,9 @@ describe("a person's hold on the shared Local VM", () => {
     await new Promise<void>(resolve => boatServer.listen(0, "127.0.0.1", resolve));
     const port = await freePortBlock([0, 1]);
     base = `http://127.0.0.1:${port}`;
+    desktopTools = catalogServer(["screenshot", "click"]);
+    const catalog = desktopTools.server.args[0];
+    writeFileSync(catalog, `Object.assign(process.env, ${JSON.stringify(desktopTools.server.env)});\n${readFileSync(catalog, "utf8")}`);
     piFixture = await startPiFixture({ dataDir: data, harnessOrigin: base, scripted: true, defaultPlan: { gateFile: finishFile, reply: "Fixture task completed." } });
     writeFileSync(join(data, "config.json"), JSON.stringify({
       language: "en", features: { smartSetupChoices: false }, box: { token: "box_one" },
@@ -184,6 +192,7 @@ describe("a person's hold on the shared Local VM", () => {
         cwd: ROOT, env: {
           PATH: dirname(process.execPath), ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
           HOME: home, USERPROFILE: home, AI_BOT_DATA_DIR: data,
+          AI_BOT_TEST_SEALED_PATH: "1", AI_BOT_TEST_VM_CATALOG: catalog,
           AI_BOT_TEST_PI_TRACE: dumpFile, AI_BOT_TEST_PI_PROMPTS: join(data, "pi-prompts.jsonl"),
           APPDATA: join(home, "appdata"), LOCALAPPDATA: join(home, "localappdata"),
           TEMP: home, TMP: home, TMPDIR: home,
@@ -239,8 +248,10 @@ describe("a person's hold on the shared Local VM", () => {
 
   afterAll(async () => {
     sse?.close();
+    await background?.close();
     if (child) await waitForExit(child, { signal: "SIGTERM" });
     await piFixture?.close();
+    if (desktopTools) await removeTempDir(desktopTools.dir);
     if (boatServer) await new Promise<void>(resolve => boatServer.close(() => resolve()));
     if (home) await removeTempDir(home);
   });
@@ -946,9 +957,9 @@ describe("a person's hold on the shared Local VM", () => {
     { row: "the shared VM while the server would show the VPS", target: "local/shared", vm: { ...READY, failed: true }, desk: true },
     { row: "its VPS while the server would show the shared VM", target: "vps", vm: READY, desk: false },
   ])("a panel's take on an unplaced conversation of an Auto bot with a VPS holds the desktop it names, $row, tells its panel so, and its hand-back with its lease ends it", async ({ target, vm, desk }) => {
-    vmState(vm);
     const a = await newBot("Ada", { cloudBackend: "vps" });
     const unplaced = await newTask(a.id);
+    vmState(vm);
     const named = target === "vps" ? `vps/${a.id}` : target;
     const id = lease();
     expect((await control(api, a.id, { action: "take", controlLeaseId: id, target: named }, unplaced)).body.owned).toBe(true);

@@ -7,11 +7,12 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
+import { startPiModelSequence } from "./testing/pi-model-sequence.ts";
 import { freePortBlock } from "./testing/ports.ts";
 
 const SERVER_DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(SERVER_DIR, "..");
-const FAKE_CLAUDE = join(SERVER_DIR, "testing", "fake-claude-cli.ts");
+let provider: Awaited<ReturnType<typeof startPiModelSequence>>;
 
 let child: ChildProcess;
 let home = "";
@@ -36,13 +37,6 @@ const api = async (method: string, path: string, body?: unknown): Promise<{ stat
   return { status: response.status, body: await response.json() };
 };
 
-const fixture = (displayName: string, environment: Record<string, string>) => ({
-  driver: "claudeAgent",
-  displayName,
-  environment,
-  config: { cli: FAKE_CLAUDE },
-});
-
 beforeAll(async () => {
   home = mkdtempSync(join(tmpdir(), "aibot-goal-wait-cap-"));
   const data = join(home, ".aibot");
@@ -51,31 +45,23 @@ beforeAll(async () => {
   mkdirSync(join(staticDir, "assets"), { recursive: true });
   writeFileSync(join(staticDir, "index.html"), "<!doctype html><title>Goal wait cap test</title>");
   writeFileSync(join(staticDir, "assets", "smoke.css"), "body{}");
-  writeFileSync(join(data, "config.json"), JSON.stringify({
-    instances: {
-      reassignLead: fixture("Reassigning lead", {
-        FAKE_CLAUDE_MODE: "happy",
-        FAKE_CLAUDE_REPLIES: JSON.stringify(reassignLeadReplies),
-        FAKE_CLAUDE_REPLY_STATE: join(home, "reassign-lead-replies.txt"),
-      }),
-      hang: fixture("Hanging teammate", { FAKE_CLAUDE_MODE: "hang" }),
-      helper: fixture("Helper", {
-        FAKE_CLAUDE_MODE: "happy",
-        FAKE_CLAUDE_REPLIES: JSON.stringify(["Here is the summary draft."]),
-        FAKE_CLAUDE_REPLY_STATE: join(home, "helper-replies.txt"),
-      }),
-      crash: fixture("Crashing lead", { FAKE_CLAUDE_MODE: "exit-early" }),
-    },
-  }));
   const port = await freePortBlock([0, 1]);
   base = `http://127.0.0.1:${port}`;
-  child = spawn(process.execPath, [join(SERVER_DIR, "index.ts")], {
+  provider = await startPiModelSequence(data, base, {
+    reassignLead: reassignLeadReplies,
+    hang: { gateFile: join(home, "hold-direct-turn") },
+    helper: "Here is the summary draft.",
+    crash: { error: "Fixture provider failed." },
+  });
+  child = spawn(process.execPath, ["--import", new URL("./testing/pi-turn-trace.mjs", import.meta.url).href, join(SERVER_DIR, "index.ts")], {
     cwd: ROOT,
     env: {
-      ...(process.env.PATH ? { PATH: process.env.PATH } : {}),
+      PATH: dirname(process.execPath), AI_BOT_TEST_SEALED_PATH: "1",
       ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
       HOME: home,
-      USERPROFILE: home,
+      USERPROFILE: home, AI_BOT_DATA_DIR: data,
+      APPDATA: join(home, "appdata"), LOCALAPPDATA: join(home, "localappdata"), TEMP: home, TMP: home, TMPDIR: home,
+      AI_BOT_TEST_PI_TRACE: join(data, "pi-turn.json"), AI_BOT_TEST_PI_PROMPTS: join(data, "pi-prompts.jsonl"),
       AI_BOT_PORT: String(port),
       AI_BOT_WEBHOOK_PORT: String(port + 1),
       AI_BOT_STATIC_DIR: staticDir,
@@ -100,13 +86,14 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (child) await waitForExit(child, { signal: "SIGTERM" });
+  await provider?.close();
   if (home) await removeTempDir(home);
 });
 
-const createBot = async (name: string, instanceId: string) =>
+const createBot = async (name: string, model: string) =>
   (await api("POST", "/api/bots", {
     name,
-    modelSelection: { instanceId, model: "claude-sonnet-5" },
+    modelSelection: { instanceId: "pi-agent", model },
     requireAvailableModel: true,
   })).body.bot;
 

@@ -175,6 +175,7 @@ it("F1 hands Clive's correction to the turn Mira is running for him, and her one
 
     await f.say(f.clive.id, f.job, "F1-MORE: tell Mira to include the tax column too.");
     await expect.poll(() => f.keys(f.clive.id), { timeout: 30_000 }).toEqual(["C0", "C-MORE"]);
+    await expect.poll(() => f.replies("C-MORE"), { timeout: 30_000 }).toHaveLength(1);
     const [sent] = f.replies("C-MORE");
     expect(sent.receipts).toEqual([expect.objectContaining({ outcome: "injected", threadId: work, requestId: f.children()[0].id })]);
     expect(f.children(), "the correction started no second job").toHaveLength(1);
@@ -222,7 +223,7 @@ it("F4 keeps a second assignment Clive hands Mira in the same turn its own job, 
   f.script(f.clive.id,
     { key: "C0", match: ["F4-JOB"], steps: [
       { arguments: { bot_ids: [f.mira.id], message: "F4-A-BRIEF: export the invoices." } },
-      { delayMs: 2_000, arguments: { bot_ids: [f.mira.id], message: "F4-B-BRIEF: export the receipts." } }], reply: "C0: two exports under way." },
+      { gateFile: f.ready("mira"), arguments: { bot_ids: [f.mira.id], message: "F4-B-BRIEF: export the receipts." } }], reply: "C0: two exports under way." },
     { key: "C1", match: [SETTLED, "F4-JOB"], reply: "F4-FINAL: both are exported." });
   f.script(f.mira.id,
     { key: "MA", match: ["F4-A-BRIEF"], readyFile: f.ready("mira"), gateFile: f.gate("mira"), reply: "F4-A-RESULT: invoices exported." },
@@ -230,6 +231,7 @@ it("F4 keeps a second assignment Clive hands Mira in the same turn its own job, 
   try {
     await f.say(f.clive.id, f.job, "F4-JOB: have Mira export the invoices and the receipts.");
     await expect.poll(() => f.keys(f.clive.id), { timeout: 30_000 }).toEqual(["C0"]);
+    await expect.poll(() => f.replies("C0"), { timeout: 30_000 }).toHaveLength(2);
     expect(existsSync(f.ready("mira")), "the first was running when the second was sent").toBe(true);
     expect(f.replies("C0").map((sent: any) => sent.receipts[0].outcome)).toEqual(["queued", "queued"]);
     expect(f.children().map((row: any) => [row.brief, row.status])).toEqual([["F4-A-BRIEF: export the invoices.", "running"], ["F4-B-BRIEF: export the receipts.", "queued"]]);
@@ -260,6 +262,7 @@ it("P1 lets Clive, as Mira's Chief, answer for the person the question she asks 
   expect(f.given("C-ANSWER"), "Clive's turn lists what Mira waits on the person for").toContain("Teammates you manage wait on the person's answer");
   expect(f.given("C-ANSWER")).toContain(chat);
   expect(f.given("C-ANSWER")).toContain(PERSON_QUESTION);
+  await expect.poll(() => f.replies("C-ANSWER"), { timeout: 30_000 }).toHaveLength(1);
   const [sent] = f.replies("C-ANSWER");
   expect(sent.receipts).toEqual([expect.objectContaining({ outcome: "injected", threadId: chat, detail: expect.stringContaining(`answered its question "${PERSON_QUESTION}" for the person`) })]);
   expect(sent.message, "an answer alone hands no work out, so Clive continues and tells the person").toContain("Answered for the person. Nothing from this call comes back or resumes you");
@@ -284,7 +287,7 @@ it("P2 refuses the person's chat with Mira to a bot that is not her Chief, and h
   await f.say(f.clive.id, f.job, "P2-SAG: tell Mira to keep it.");
   await expect.poll(() => f.keys(f.clive.id), { timeout: 30_000 }).toEqual(["C0"]);
   expect(f.given("C0")).not.toContain("Teammates you manage wait on the person's answer");
-  expect(f.replies("C0")).toEqual([`"${chat}" is not a thread you opened on Mira: use a threadId one of your coordinate_bots receipts gave, or one list_threads shows on them`]);
+  await expect.poll(() => f.replies("C0"), { timeout: 30_000 }).toEqual([`"${chat}" is not a thread you opened on Mira: use a threadId one of your coordinate_bots receipts gave, or one list_threads shows on them`]);
   expect((await asking(f, chat))?.answered).toBeUndefined();
   expect(f.children()).toEqual([]);
 }), hostTimeout(90_000));
@@ -325,7 +328,7 @@ it("P4 keeps Mira's question from a Clive turn a webhook started: it is not list
   expect(delivered.status).toBe(202);
   await expect.poll(() => f.keys(f.clive.id), { timeout: 30_000 }).toEqual(["C-HOOK"]);
   expect(f.given("C-HOOK")).not.toContain("Teammates you manage wait on the person's answer");
-  expect(f.replies("C-HOOK")).toEqual([`"${chat}" is not a thread you opened on Mira: use a threadId one of your coordinate_bots receipts gave, or one list_threads shows on them`]);
+  await expect.poll(() => f.replies("C-HOOK"), { timeout: 30_000 }).toEqual([`"${chat}" is not a thread you opened on Mira: use a threadId one of your coordinate_bots receipts gave, or one list_threads shows on them`]);
   expect((await asking(f, chat))?.answered).toBeUndefined();
   expect(f.children()).toEqual([]);
 }), hostTimeout(90_000));
@@ -343,7 +346,7 @@ it("P7 keeps Mira's question from a Clive turn a scheduled routine started: it i
   expect((await f.api("POST", `/api/routines/${routine.body.routine.id}/run`)).status).toBe(201);
   await expect.poll(() => f.keys(f.clive.id), { timeout: 30_000 }).toEqual(["C-ROUTINE"]);
   expect(f.given("C-ROUTINE")).not.toContain("Teammates you manage wait on the person's answer");
-  expect(f.replies("C-ROUTINE")).toEqual([`"${chat}" is not a thread you opened on Mira: use a threadId one of your coordinate_bots receipts gave, or one list_threads shows on them`]);
+  await expect.poll(() => f.replies("C-ROUTINE"), { timeout: 30_000 }).toEqual([`"${chat}" is not a thread you opened on Mira: use a threadId one of your coordinate_bots receipts gave, or one list_threads shows on them`]);
   expect(await asking(f, chat)).toBeDefined();
   expect((await asking(f, chat))?.answered).toBeUndefined();
   expect(f.children()).toEqual([]);
@@ -359,7 +362,7 @@ it("P5 does not take a message that names other work as the answer to Mira's que
 
   await f.say(f.clive.id, f.job, "P5-SAG: answer the other job.");
   await expect.poll(() => f.keys(f.clive.id), { timeout: 30_000 }).toEqual(["C-ANSWERS"]);
-  expect(f.replies("C-ANSWERS")).toEqual([`"${chat}" is not a thread you opened on Mira: use a threadId one of your coordinate_bots receipts gave, or one list_threads shows on them`]);
+  await expect.poll(() => f.replies("C-ANSWERS"), { timeout: 30_000 }).toEqual([`"${chat}" is not a thread you opened on Mira: use a threadId one of your coordinate_bots receipts gave, or one list_threads shows on them`]);
   expect((await asking(f, chat))?.answered).toBeUndefined();
 }), hostTimeout(90_000));
 
@@ -381,6 +384,7 @@ it("F3 refuses a thread Clive did not open on Mira, saying where thread ids come
     { arguments: { bot_ids: [f.mira.id], message: "F3-BRIEF: look at this.", thread: f.mira.activeTaskId }, expectError: true }], reply: "C0: refused." });
   await f.say(f.clive.id, f.job, "F3-JOB: have Mira look at this in her own chat.");
   await expect.poll(() => f.keys(f.clive.id), { timeout: 30_000 }).toEqual(["C0"]);
+  await expect.poll(() => f.replies("C0"), { timeout: 30_000 }).toHaveLength(1);
   const [refused] = f.replies("C0");
   expect(refused).toBe(`"${f.mira.activeTaskId}" is not a thread you opened on Mira: use a threadId one of your coordinate_bots receipts gave, or one list_threads shows on them`);
   expect(f.children()).toEqual([]);

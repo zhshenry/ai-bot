@@ -9,7 +9,7 @@ import { appendDecision } from "../decision-log.ts";
 import { UNDO_STALE } from "../direct-apply.ts";
 import type { CloudLendingRefusal } from "../cloud-lending.ts";
 
-export type TurnOwnerRefusal = "shared" | "service" | CloudLendingRefusal | "memory-changed" | "memory-changed-here";
+export type TurnOwnerRefusal = "self-profile" | "shared" | "service" | CloudLendingRefusal | "memory-changed" | "memory-changed-here";
 import { serverLine } from "../server-lines.ts";
 import type { BotRecord, GroupRecord, Store } from "../store.ts";
 import type { ThemeTool } from "../themes/tool.ts";
@@ -291,6 +291,7 @@ type NotOwners = TurnOwnerRefusal | "guest" | "unknown";
 export function whyNotOwners(why: NotOwners, where: string): string {
   const themselves = `The person can change it themselves in ${where}.`;
   switch (why) {
+    case "self-profile": return themselves;
     case "shared": return `Several people share this server, so bots never change its settings. ${themselves}`;
     case "service": return `This server is set up as a shared or hosted server, so bots never change its settings. ${themselves}`;
     case "guest": return `A guest writes in this conversation, so it is not the owner's own. ${themselves}`;

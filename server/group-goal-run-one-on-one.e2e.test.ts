@@ -9,11 +9,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
+import { startPiModelSequence } from "./testing/pi-model-sequence.ts";
 import { freePortBlock } from "./testing/ports.ts";
 
 const SERVER_DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(SERVER_DIR, "..");
-const FAKE_CLAUDE = join(SERVER_DIR, "testing", "fake-claude-cli.ts");
+let provider: Awaited<ReturnType<typeof startPiModelSequence>>;
 const envelope = (decision: Record<string, string>) => `<aibot-goal>${JSON.stringify(decision)}</aibot-goal>`;
 
 let child: ChildProcess;
@@ -32,17 +33,12 @@ const api = async (method: string, path: string, body?: unknown): Promise<{ stat
   return { status: response.status, body: await response.json() };
 };
 
-const prompts = (fixture: string): string[] => {
-  try {
-    return readFileSync(join(home, `${fixture}-prompts.jsonl`), "utf8").split("\n").filter(Boolean);
-  } catch {
-    return [];
-  }
-};
+const prompts = (model: string): string[] => readFileSync(join(home, ".aibot", "pi-prompts.jsonl"), "utf8")
+  .trim().split("\n").map(line => JSON.parse(line)).filter(row => row.model === model).map(row => JSON.stringify(row.prompt));
 
-const newBot = async (name: string, instanceId: string) => (await api("POST", "/api/bots", {
+const newBot = async (name: string, model: string) => (await api("POST", "/api/bots", {
   name,
-  modelSelection: { instanceId, model: "claude-sonnet-5" },
+  modelSelection: { instanceId: "pi-agent", model },
   requireAvailableModel: true,
 })).body.bot as { id: string; threadId: string };
 
@@ -60,59 +56,30 @@ beforeAll(async () => {
   patientGate = join(home, "patient-finish");
   const data = join(home, ".aibot");
   mkdirSync(data, { recursive: true });
-  const fixture = (name: string, environment: Record<string, string>) => ({
-    driver: "claudeAgent",
-    displayName: `${name} fixture`,
-    environment: {
-      FAKE_CLAUDE_PROMPTS: join(home, `${name}-prompts.jsonl`),
-      FAKE_CLAUDE_REPLY_STATE: join(home, `${name}-replies.txt`),
-      ...environment,
-    },
-    config: { cli: FAKE_CLAUDE },
-  });
-  writeFileSync(join(data, "config.json"), JSON.stringify({
-    instances: {
-      done: fixture("done", {
-        FAKE_CLAUDE_MODE: "happy",
-        FAKE_CLAUDE_REPLIES: JSON.stringify([
-          `I fixed the parser test.\n${envelope({ status: "continue", next: "Solo", instruction: "Fix the last failing test", detail: "One test left" })}`,
-          `Every test passes now.\n${envelope({ status: "completed", detail: "All tests pass." })}`,
-        ]),
-      }),
-      loop: fixture("loop", {
-        FAKE_CLAUDE_MODE: "happy",
-        FAKE_CLAUDE_REPLIES: JSON.stringify(Array.from({ length: 14 }, (_, index) =>
-          `Not there yet.\n${envelope({ status: "continue", next: "Looper", instruction: `Try approach ${index + 1}`, detail: "Still working" })}`)),
-      }),
-      slow: fixture("slow", {
-        FAKE_CLAUDE_MODE: "slow",
-        FAKE_CLAUDE_SLOW_FINISH_GATE: slowGate,
-        FAKE_CLAUDE_REPLIES: JSON.stringify([
-          `Halfway.\n${envelope({ status: "continue", next: "Stopper", instruction: "Finish it", detail: "Halfway" })}`,
-        ]),
-      }),
-      patient: fixture("patient", { FAKE_CLAUDE_MODE: "hang", FAKE_CLAUDE_FINISH_GATE: patientGate }),
-      crash: fixture("crash", { FAKE_CLAUDE_MODE: "exit-early" }),
-      stray: fixture("stray", {
-        FAKE_CLAUDE_MODE: "happy",
-        FAKE_CLAUDE_REPLIES: JSON.stringify([`Coder finished it.
-${envelope({ status: "completed", detail: "Done." })}`]),
-      }),
-      routine: fixture("routine", {
-        FAKE_CLAUDE_MODE: "happy",
-        FAKE_CLAUDE_REPLIES: JSON.stringify([`Reviewed.\n${envelope({ status: "completed", detail: "Scheduled review done." })}`]),
-      }),
-    },
-  }));
   const port = await freePortBlock([0, 1]);
   base = `http://127.0.0.1:${port}`;
-  child = spawn(process.execPath, [join(SERVER_DIR, "index.ts")], {
+  provider = await startPiModelSequence(data, base, {
+    done: [
+      `I fixed the parser test.\n${envelope({ status: "continue", next: "Solo", instruction: "Fix the last failing test", detail: "One test left" })}`,
+      `Every test passes now.\n${envelope({ status: "completed", detail: "All tests pass." })}`,
+    ],
+    loop: Array.from({ length: 14 }, (_, index) =>
+      `Not there yet.\n${envelope({ status: "continue", next: "Looper", instruction: `Try approach ${index + 1}`, detail: "Still working" })}`),
+    slow: { gateFile: slowGate, reply: `Halfway.\n${envelope({ status: "continue", next: "Stopper", instruction: "Finish it", detail: "Halfway" })}` },
+    patient: { gateFile: patientGate, reply: "I finished this turn." },
+    crash: { error: "Fixture provider failed." },
+    stray: `Coder finished it.\n${envelope({ status: "completed", detail: "Done." })}`,
+    routine: `Reviewed.\n${envelope({ status: "completed", detail: "Scheduled review done." })}`,
+  });
+  child = spawn(process.execPath, ["--import", new URL("./testing/pi-turn-trace.mjs", import.meta.url).href, join(SERVER_DIR, "index.ts")], {
     cwd: ROOT,
     env: {
-      ...(process.env.PATH ? { PATH: process.env.PATH } : {}),
+      PATH: dirname(process.execPath), AI_BOT_TEST_SEALED_PATH: "1",
       ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
       HOME: home,
-      USERPROFILE: home,
+      USERPROFILE: home, AI_BOT_DATA_DIR: data,
+      APPDATA: join(home, "appdata"), LOCALAPPDATA: join(home, "localappdata"), TEMP: home, TMP: home, TMPDIR: home,
+      AI_BOT_TEST_PI_TRACE: join(data, "pi-turn.json"), AI_BOT_TEST_PI_PROMPTS: join(data, "pi-prompts.jsonl"),
       AI_BOT_PORT: String(port),
       AI_BOT_WEBHOOK_PORT: String(port + 1),
     },
@@ -133,6 +100,7 @@ ${envelope({ status: "completed", detail: "Done." })}`]),
 
 afterAll(async () => {
   if (child) await waitForExit(child, { signal: "SIGTERM" });
+  await provider?.close();
   if (home) await removeTempDir(home);
 });
 

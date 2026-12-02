@@ -20,7 +20,7 @@ let legacyEnv: NodeJS.ProcessEnv;
 
 function call(method: string, path: string, body?: object) {
   return new Promise<{ status: number; body: any; headers: Record<string, unknown> }>((resolve, reject) => {
-    const req = request({ hostname: "127.0.0.1", port, path, method, headers: path === "/api/health" ? {} : {
+    const req = request({ hostname: "127.0.0.1", port, path, method, agent: false, headers: path === "/api/health" ? {} : {
       host: "workspace.example.test", "x-forwarded-for": "203.0.113.8", "x-forwarded-proto": "https",
       authorization: `Bearer ${token}`, "content-type": "application/json",
     } }, response => {
@@ -68,9 +68,12 @@ afterAll(async () => {
 it.each([
   [{ AI_BOT_ADMIN_WORKSPACE: "fixture", AI_BOT_ADMIN_MEMBERSHIP: "portal" }, remoteWorkspaceRefusal.error],
   [{}, "Hosted model access requires complete portal-managed configuration."],
-] as const)("rejects hosted model grants before loading a license adapter (%j)", (identity, reason) => {
+] as const)("rejects hosted model grants before loading a license adapter (%j)", async (identity, reason) => {
+  const data = mkdtempSync(join(home, "grant-"));
+  const grantPort = await freePortBlock([0, 1]);
   const result = spawnSync(process.execPath, [join(root, "server/index.ts")], {
-    cwd: root, env: { ...legacyEnv, ...modelGrants, ...identity },
+    cwd: root, env: { ...legacyEnv, ...modelGrants, ...identity, AI_BOT_DATA_DIR: data,
+      AI_BOT_PORT: String(grantPort), AI_BOT_WEBHOOK_PORT: String(grantPort + 1) },
     encoding: "utf8", timeout: 15_000,
   });
   expect(result.error).toBeUndefined();
