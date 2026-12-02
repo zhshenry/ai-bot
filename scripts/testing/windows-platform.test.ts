@@ -10,8 +10,18 @@ describe("Windows product validation", () => {
     expect(new Set(matrix.map(row => row.os))).toEqual(new Set(["windows-latest"]));
     expect(new Set(matrix.map(row => row.e2e))).toEqual(new Set(["all"]));
     const acceptance = parse(readFileSync(new URL("../../.github/workflows/ai-bot-acceptance.yml", import.meta.url), "utf8"));
-    expect(acceptance.jobs["windows-vitest"].env.AI_BOT_VITEST_E2E).toBe("all");
-    expect(acceptance.jobs.windows.needs).toBe("windows-vitest");
+    const shards = acceptance.jobs["windows-vitest"];
+    expect(shards.env.AI_BOT_VITEST_E2E).toBe("all");
+    expect(shards.strategy.matrix.shard).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(shards.name).toBe("windows-vitest (${{ matrix.shard }})");
+    expect(shards.steps.find((step: { name?: string }) => step.name === "Run Windows Vitest shard")?.run)
+      .toContain("vitest run --shard=${{ matrix.shard }}/8");
+    expect(shards.if).toBe("needs.regression-plan.outputs.mode == 'test'");
+    const installer = acceptance.jobs.windows;
+    expect(installer.needs).toEqual(["regression-plan", "windows-vitest"]);
+    expect(installer.if).toContain("!cancelled() && needs.regression-plan.result == 'success'");
+    expect(installer.if).toContain("needs.regression-plan.outputs.mode == 'test' && needs.windows-vitest.result == 'success'");
+    expect(installer.if).toContain("needs.regression-plan.outputs.mode == 'reuse' && needs.windows-vitest.result == 'skipped'");
   });
 
   it("does not schedule a Linux runner or ship Linux artifacts", () => {

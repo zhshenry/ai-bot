@@ -24,9 +24,13 @@ AI Bot 通过 `zhshenry/ai-bot` 发布 Windows x64 安装版，产品标识为 `
 
 ## 构建与四项 Windows 产物
 
-在获准候选提交的干净工作区执行完整检查；区分本次失败和已存在失败，不删测试、降低断言或跳过来取得绿色。必须记录实际 head/base/tested SHA 和 run/attempt。Windows Actions 执行完整回归、真实 NSIS 安装及同版本持久化。
+在与最新主干整合后的候选上提前运行 [Windows 验收工作流](../../.github/workflows/ai-bot-acceptance.yml)。手动选择候选所在分支或标签，核对实际 tested SHA。Windows 验收在 `windows-2022` 使用 `AI_BOT_VITEST_E2E=all`，八个分片各用两个 worker，包含通用端到端测试。按 run/attempt 记录 head、base、实际 tested SHA 和通过、失败、跳过的结果。失败时按[行为变更与回归](../standards/README.md#行为变更与回归)核对预期及原基线。
 
-Windows 回归使用八个分片、每片两个 worker，并设置 AI_BOT_VITEST_E2E=all，包含所有当前保留的通用端到端测试。Linux 主机与发行目标已退役，Windows 上的 Docker／WSL 工作环境继续按其对应场景验证。
+同一候选再次验收时，可以复用本仓库该工作流在 push 或手动运行中实际通过的八个 Vitest 分片。核对完整提交 SHA（包含依赖锁、工作流与用例）、Windows 镜像版本、架构及 Node 版本。八份报告须来自同一 run/attempt，且均在三天保留期内。工作流摘要及安装验收的 `context.json` 记录复用来源。候选或环境变更、分片失败、证据不全或读取失败时，重新运行完整套件。
+
+发布复盘记录两项数字。第一项是首次在发布候选阶段发现的过时测试预期数。第二项是同一候选在相同环境下重复执行完整回归的次数，复用结果单独列出。
+
+以下命令列出在干净候选工作区执行的完整检查。复用时只省去八个 Vitest 分片。Electron、打包服务、迁移及本次构建的真实安装继续验收。发布阶段还要验证实际下载的安装包和跨版本升级。
 
 ```sh
 pnpm install --frozen-lockfile

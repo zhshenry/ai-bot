@@ -340,14 +340,14 @@ const SHA = /^[a-f\d]{40}(?:[a-f\d]{24})?$/i;
 
 const git = (args) => execFileSync("git", args, { encoding: "utf8", timeout: 30_000, stdio: ["ignore", "pipe", "pipe"] });
 
-function changedFiles(range) {
+export function changedFiles(range) {
   // Disabling rename detection retains both old and new paths, including deletions.
   const diff = git(["diff", "--name-only", "--no-renames", "-z", range, "--"]);
   if (!diff || !diff.endsWith("\0")) throw new Error("Empty or invalid changed-path output");
   return diff.slice(0, -1).split("\0");
 }
 
-async function github(path) {
+export async function github(path) {
   const { GH_TOKEN, GITHUB_REPOSITORY, GITHUB_API_URL = "https://api.github.com" } = process.env;
   if (!GH_TOKEN || !GITHUB_REPOSITORY) throw new Error("GH_TOKEN and GITHUB_REPOSITORY are needed to read CI runs");
   const response = await fetch(`${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}${path}`, {

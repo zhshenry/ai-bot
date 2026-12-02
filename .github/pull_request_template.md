@@ -9,7 +9,7 @@ big changes should have an issue agreeing on the approach before code.
 
 ## How it was verified
 
-<!-- commands run, platforms tested on, what you clicked through -->
+<!-- For behavior changes, list the affected existing scenarios, changed expectations, compatibility checks and results on the integrated code. Mark pending verification. -->
 
 ## Screenshots (UI changes)
 
@@ -17,7 +17,7 @@ big changes should have an issue agreeing on the approach before code.
 
 ## Checklist
 
-- [ ] `pnpm typecheck` and `pnpm test` pass locally
+- [ ] Ran typecheck and recorded the affected regression tests and results in line with the [development standards](https://github.com/zhshenry/ai-bot/blob/main/docs/standards/README.md#行为变更与回归)
 - [ ] Server behavior changes come with tests (see CONTRIBUTING.md → Tests)
 - [ ] No `.aibot-scratch/build/server/` edits (it's build output)
 - [ ] macOS-only code is platform-gated; no `shell: true` / cmd.exe string-building
