@@ -40,14 +40,14 @@ test("Windows ignores missing or destroyed windows", () => {
   assert.deepEqual(overlays, []);
 });
 
-test("macOS and Linux keep their normalized app badges", () => {
+test("retired platforms do not receive app badges", () => {
   for (const platform of [ "linux"]) {
     const { context, overlays, counts } = harness(platform);
     context.unreadCount = 3.9;
     context.apply();
     context.unreadCount = -1;
     context.apply();
-    assert.deepEqual(counts, [3, 0]);
+    assert.deepEqual(counts, []);
     assert.deepEqual(overlays, []);
   }
 });

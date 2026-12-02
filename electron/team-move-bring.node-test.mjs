@@ -141,7 +141,7 @@ test("the native confirm and IPC refusals follow the app's current language", as
       message: "要把 Atlas 移到 Acme 吗？",
       detail: [
         "分享前，仅你和 Acme 的管理员可以使用 Atlas。",
-        "随 Atlas 一起移过去：指令、技能、文件、例行任务，以及你和 Atlas 的对话",
+        "随 Atlas 一起移过去：角色设定、技能、文件、例行任务，以及你和 Atlas 的对话",
         "你的对话在那里依然保密：只有你能看到。",
         "留在 My Cloud：Atlas 记得的内容、你的连接和 AI Bot",
         "Atlas 在“数据”中加载的表格不会迁移，仍留在我的云端。Atlas 迁入 Acme 后将无法访问这些表格。",

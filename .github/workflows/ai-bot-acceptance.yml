@@ -1,29 +1,41 @@
 name: AI Bot Windows acceptance
 on:
   pull_request:
-    branches: [ main ]
-    types: [ opened, reopened, synchronize ]
+    branches:
+      - main
+    types:
+      - opened
+      - reopened
+      - synchronize
   push:
-    branches: [ main ]
+    branches:
+      - main
   workflow_dispatch: null
 permissions:
   contents: read
 concurrency:
-  group: ai-bot-acceptance-${{ github.event_name }}-${{
-    github.event.pull_request.number || github.ref }}
+  group: ai-bot-acceptance-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
   windows-vitest:
     strategy:
       fail-fast: false
       matrix:
-        shard: [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+        shard:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+          - 7
+          - 8
     runs-on: windows-2022
     timeout-minutes: 35
     env:
-      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
       AI_BOT_VITEST_E2E: all
-      AI_BOT_VITEST_WORKERS: '2'
+      AI_BOT_VITEST_WORKERS: "2"
       AI_BOT_CI_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       AI_BOT_CI_BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
     steps:
@@ -33,22 +45,22 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: "24"
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile --force
+      - name: Verify installed schema dependency
+        run: node --input-type=module -e "import { z } from 'zod'; import { realpathSync } from 'node:fs'; console.log(z.string().parse('schema
+          dependency ready'), realpathSync('node_modules/zod'))"
       - name: Prepare Electron test runtime
         run: node --input-type=commonjs -e "require('electron')"
       - name: Prepare test evidence
         shell: pwsh
-        run: New-Item -ItemType Directory -Force
-          .aibot-scratch/verify-evidence/ai-bot-vitest | Out-Null
+        run: New-Item -ItemType Directory -Force .aibot-scratch/verify-evidence/ai-bot-vitest | Out-Null
       - name: Run every Windows Vitest file through the existing duration sequencer
         env:
           AI_BOT_VITEST_RETRY_LOG: ${{ runner.temp }}/vitest-retries.jsonl
-        run: pnpm exec vitest run --shard=${{ matrix.shard }}/8 --reporter=default
-          --reporter=json
-          --outputFile=.aibot-scratch/verify-evidence/ai-bot-vitest/shard-${{
-          matrix.shard }}.json
+        run: pnpm exec vitest run --shard=${{ matrix.shard }}/8 --reporter=default --reporter=json
+          --outputFile=.aibot-scratch/verify-evidence/ai-bot-vitest/shard-${{ matrix.shard }}.json
       - name: Report existing retry-list results
         if: ${{ !cancelled() }}
         env:
@@ -57,8 +69,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ai-bot-vitest-${{ matrix.shard }}-${{ github.sha }}-${{ github.run_attempt
-            }}
+          name: ai-bot-vitest-${{ matrix.shard }}-${{ github.sha }}-${{ github.run_attempt }}
           path: .aibot-scratch/verify-evidence/ai-bot-vitest
           retention-days: 3
           if-no-files-found: error
@@ -67,9 +78,9 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 90
     env:
-      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
       AI_BOT_VITEST_E2E: all
-      AI_BOT_VITEST_WORKERS: '2'
+      AI_BOT_VITEST_WORKERS: "2"
       AI_BOT_CI_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       AI_BOT_CI_BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
     steps:
@@ -79,9 +90,12 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: "24"
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Verify installed schema dependency
+        run: node --input-type=module -e "import { z } from 'zod'; import { realpathSync } from 'node:fs'; console.log(z.string().parse('schema
+          dependency ready'), realpathSync('node_modules/zod'))"
       - name: Prepare Git file utility for cross-platform updater fixtures
         shell: pwsh
         run: |
@@ -91,15 +105,25 @@ jobs:
       - run: node scripts/release/ci-context.mjs
       - name: Check the workflow with pinned actionlint
         shell: pwsh
-        run: |
+        run: >
           $directory = Join-Path $env:RUNNER_TEMP ('ai-bot-actionlint-' + [guid]::NewGuid().ToString('N'))
+
           New-Item -ItemType Directory -Path $directory | Out-Null
+
           $archive = Join-Path $directory 'actionlint.zip'
-          curl.exe --fail --silent --show-error --location --connect-timeout 15 --max-time 90 --proto '=https' https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_windows_amd64.zip --output $archive
+
+          curl.exe --fail --silent --show-error --location --connect-timeout 15 --max-time 90 --proto '=https'
+          https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_windows_amd64.zip --output $archive
+
           if ($LASTEXITCODE -ne 0) { throw 'actionlint download failed' }
-          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '6e7241b51e6817ea6a047693d8e6fed13b31819c9a0dd6c5a726e1592d22f6e9') { throw 'actionlint checksum mismatch' }
+
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne
+          '6e7241b51e6817ea6a047693d8e6fed13b31819c9a0dd6c5a726e1592d22f6e9') { throw 'actionlint checksum mismatch' }
+
           Expand-Archive -LiteralPath $archive -DestinationPath $directory
+
           & (Join-Path $directory 'actionlint.exe') .github/workflows/ai-bot-acceptance.yml
+
           if ($LASTEXITCODE -ne 0) { throw 'Workflow validation failed' }
       - run: pnpm typecheck
       - run: pnpm lint
