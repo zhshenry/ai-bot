@@ -35,7 +35,8 @@ it("retains empty teams, moves existing bots, and keeps legacy imports additive 
     await api("/api/sidebar-sections", "POST", { name: "Delivery" });
     await api("/api/sidebar-sections", "POST", { name: "Untouched empty", botIds: [] });
     expect((await api("/api/bots?messages=0")).sections).toEqual(expect.arrayContaining(["Research", "Engineering", "Delivery", "Untouched empty"]));
-    await api("/api/section-context?section=Delivery", "PUT", { text: "Finish research before engineering." });
+    await api("/api/section-context?section=Delivery", "PUT", { text: "Retired instructions" }, 404);
+    await api("/api/account-memory", "POST", { kind: "decision", name: "Delivery order", detail: "Finish research before engineering." }, 201);
     const moved = await api("/api/sidebar-sections", "POST", { name: "Delivery", botIds: [a.id, b.id] });
     expect(moved.bots.map((bot: any) => bot.id)).toEqual([a.id, b.id]);
     expect(moved.bots.every((bot: any) => bot.section === "Delivery")).toBe(true);
@@ -43,7 +44,7 @@ it("retains empty teams, moves existing bots, and keeps legacy imports additive 
     await api("/api/sidebar-sections?section=Delivery", "PATCH", { name: "Renamed" });
     const renamed = await api("/api/bots?messages=0");
     expect(renamed.bots.filter((bot: any) => [a.id, b.id].includes(bot.id)).every((bot: any) => bot.section === "Renamed")).toBe(true);
-    expect((await api("/api/section-context?section=Renamed")).text).toBe("Finish research before engineering.");
+    expect((await api("/api/account-memory")).entries.find((entry: any) => entry.name === "Delivery order").detail).toBe("Finish research before engineering.");
     expect(await messages()).toEqual(transcript);
     await api("/api/sidebar-sections?section=Renamed", "PATCH", { name: "Delivery" });
     const edited = await api("/api/sidebar-sections?section=Delivery", "PUT", { addBotIds: [], removeBotIds: [b.id] });
@@ -55,7 +56,7 @@ it("retains empty teams, moves existing bots, and keeps legacy imports additive 
     await api("/api/sidebar-sections", "POST", { name: "", botIds: [a.id, b.id] });
     expect((await api("/api/sidebar-sections")).sections).toContain("Delivery");
     await api("/api/sidebar-sections?section=Delivery", "PATCH", { name: "Launch" });
-    expect((await api("/api/section-context?section=Launch")).text).toBe("Finish research before engineering.");
+    expect((await api("/api/account-memory")).entries.find((entry: any) => entry.name === "Delivery order").detail).toBe("Finish research before engineering.");
     await api("/api/sidebar-sections?section=Launch", "PATCH", { name: "Untouched empty" }, 409);
 
     const imported = await api("/api/teams/import?mode=add", "POST", {
@@ -65,7 +66,7 @@ it("retains empty teams, moves existing bots, and keeps legacy imports additive 
     }, 201);
     expect(imported.bots[0].section).toBe("Launch 2");
     expect(imported.bots[0].id).not.toBe(a.id);
-    expect((await api("/api/section-context?section=Launch")).text).toBe("Finish research before engineering.");
+    expect((await api("/api/account-memory")).entries.find((entry: any) => entry.name === "Delivery order").detail).toBe("Finish research before engineering.");
     expect(await messages()).toEqual(transcript);
 
     await api(`/api/bots/${imported.bots[0].id}`, "PATCH", { hidden: true });
@@ -106,7 +107,7 @@ it("retains empty teams, moves existing bots, and keeps legacy imports additive 
     expect(state.sections).not.toContain("Delivery");
     expect(state.sections).not.toContain("Launch 2");
     expect(state.bots.find((bot: any) => bot.id === a.id).section).toBeUndefined();
-    expect((await api("/api/section-context?section=Launch")).text).toBe("Finish research before engineering.");
+    expect((await api("/api/account-memory")).entries.find((entry: any) => entry.name === "Delivery order").detail).toBe("Finish research before engineering.");
     expect(await messages()).toEqual(transcript);
     await api("/api/sidebar-sections?section=Launch", "DELETE");
     await api("/api/section-context?section=Launch", "GET", undefined, 404);
@@ -137,7 +138,7 @@ it("retains empty teams, moves existing bots, and keeps legacy imports additive 
     expect(readRegistry(dataDir).bots.find((bot: any) => bot.id === a.id).tasks).toHaveLength(1);
     expect(readRegistry(dataDir).rooms.find((group: any) => group.id === room.id).tasks).toHaveLength(1);
     await api("/api/sidebar-sections", "POST", { name: "Must not overwrite recovery data" }, 500);
-    await api("/api/section-context?section=Recovered%20bot%20team", "PUT", { text: "Must not replace the damaged file" }, 500);
+    await api("/api/section-context?section=Recovered%20bot%20team", "PUT", { text: "Must not replace the damaged file" }, 404);
     expect(readFileSync(registryFile, "utf8")).toBe(malformed);
     expect(readFileSync(logPath, "utf8")).toContain("[teams] Startup could not register team names");
     evidence.push({ malformedRegistryRestart: true, legacyBotAndGroupMigrated: true, conversationsRetained: true, laterTeamWritesRejected: true });

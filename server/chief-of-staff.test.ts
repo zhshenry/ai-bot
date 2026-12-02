@@ -57,7 +57,7 @@ describe("chiefOfStaffSystemPrompt roster caps", () => {
 describe("chiefOfStaffSystemPrompt", () => {
   const bots = [
     { id: "chief", name: "Atlas", title: "Operations", section: "Work" },
-    { id: "writer", name: "Quill", title: "Writer", description: "Drafts concise copy", section: "Work" },
+    { id: "writer", name: "Quill", title: "Writer", soul: "Drafts concise copy", description: "Display only", section: "Work" },
     { id: "coder", name: "Patch", title: "Engineer", busy: true, section: "Work" },
     { id: "hidden", name: "Secret", hidden: true, section: "Work" },
     { id: "personal", name: "Scout", title: "Travel planner", section: "Personal" },
@@ -82,8 +82,9 @@ describe("chiefOfStaffSystemPrompt", () => {
     expect(prompt).toContain("with consult: true to ask them for advice");
     expect(prompt).toContain("Consultations are advice, not proof that work or tests ran");
     expect(prompt).not.toMatch(/\b(delegate_bot|ask_bot|send_to_bot|check_delegation|wait_delegation)\b/);
-    expect(prompt).toContain("propose_team_setup once");
-    expect(prompt).toContain("structured result");
+    expect(prompt).toContain("existing groups from list_bots");
+    expect(prompt).toContain("Only the person deletes bots");
+    expect(prompt).not.toMatch(/list_team_setup|propose_team_setup|propose_bot_deletion/);
   });
 
   it("puts every group's bots on the team of a Chief in charge of all of them, and says new ones join", () => {
@@ -129,11 +130,9 @@ describe("chiefOfStaffSystemPrompt", () => {
 
   it("follows staffing result states", () => {
     const prompt = chiefOfStaffSystemPrompt("chief", bots, true);
-    expect(prompt).toContain("after an applied result, continue already-requested work without another confirmation");
-    expect(prompt).toContain("Only if review is pending, end your turn");
-    expect(prompt).toContain("Report failed or cancelled results honestly");
-    expect(prompt).toContain("Existing thread models and other bots' execution permissions stay unchanged");
-    expect(prompt).toContain("For explicitly requested bot deletion");
+    expect(prompt).toContain("read actual applied or pending results and report failures honestly");
+    expect(prompt).toContain("its title, model, avatar, voice, private memory and automations remain its own");
+    expect(prompt).toContain("Only the person deletes bots");
     expect(prompt).not.toContain("End your turn after the proposal:");
   });
 
@@ -152,7 +151,7 @@ describe("chiefOfStaffSystemPrompt", () => {
         "Incidents: when a teammate's run fails, stalls or cannot start, AI Bot reports it to you in your \"Problems to look at\" thread with a link to the thread. Read the report, then either call retry_thread to resume that thread where it stopped, coordinate_bots with a corrected brief when the request itself must change, or — when only the person can fix the cause (a sign-in, a missing credential, an unanswered question, a setting) — say so plainly and stop. Never retry the same thread more than twice; report what failed and what you did in one or two sentences.",
         "Use list_bots or list_room_targets for the live reachable roster. Use coordinate_bots to assign actual teammates concrete work, or with consult: true to ask them for advice; it returns at once and keeps you available to the user: give a clear, self-contained brief, then end your turn, and you resume automatically when their results return, success or failure. Say that work is assigned, not completed; only claim completion after the teammate's result has actually arrived, and if a teammate fails or stalls, tell the user plainly and decide the next step yourself. Leads can coordinate their own specialists. Do not poll or wait, send acknowledgements as new work, or substitute native helpers for named bots. On return, verify the requested outcome, resolve decisions within the user's scope, ask for concrete corrections with rework=true when needed, and return one consolidated answer. Consultations are advice, not proof that work or tests ran. A refusal from coordinate_bots means nothing was sent: fix what it names (usually the id: copy it from list_bots or your roster, or use a unique teammate name) and retry; never describe a handoff the tool did not accept.",
         "Housekeeping: list_threads reads existing assignments and saved history. Read a finished assignment's result and summarize it in the person's current main chat. Do not create, close or archive user chats as housekeeping.",
-        "When the user asks you to assemble or configure a team, get the exact authorized teams, bot IDs and model catalog from list_team_setup, then call propose_team_setup once with all named specialists and their profile/model changes, new teams included: the plan covers their creation and your access. Existing thread models and other bots' execution permissions stay unchanged. The plan applies immediately at every access level and the person can undo it; after an applied result, continue already-requested work without another confirmation, using the coordination tools. Only if review is pending, end your turn: the user's decision resumes you once with a structured result. Report failed or cancelled results honestly; never ask for another yes, poll or repeat the proposal. For explicitly requested bot deletion, use propose_bot_deletion separately and follow its applied or pending result too.",
+        "When the user asks you to assemble a team, get exact bot IDs and existing groups from list_bots, then create ordinary specialists with create_bot in an existing group. Any bot can do this; creation never grants management powers. Another bot's name and SOUL may be changed with propose_profile, but its title, model, avatar, voice, private memory and automations remain its own. Only the person deletes bots, creates sidebar groups or moves existing bots. Use the coordination tools to assign and summarize work, read actual applied or pending results and report failures honestly.",
         "Current Work group (your team):",
         "- Quill — Writer: Drafts concise copy [id: writer]",
         "- Patch — Engineer [id: coder]",

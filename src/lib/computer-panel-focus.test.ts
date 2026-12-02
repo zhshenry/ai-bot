@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { focusComputerPanelEntry, releaseComputerPanelFocus, rememberComputerPanelOpen, takeComputerPanelTabFocus } from "./computer-panel-focus";
+import { COMPUTER_PANEL_OPEN_EVENT, takeComputerPanelView, focusComputerPanelEntry, releaseComputerPanelFocus, rememberComputerPanelOpen, takeComputerPanelTabFocus } from "./computer-panel-focus";
 
 const rect = (patch: Partial<DOMRect>): DOMRect => ({ width: 0, height: 0, left: 0, right: 0, top: 0, bottom: 0, x: 0, y: 0, toJSON: () => ({}), ...patch }) as DOMRect;
 
@@ -25,6 +25,18 @@ afterEach(() => {
 });
 
 describe("computer panel entry focus", () => {
+  it("keeps an explicit Files request for its bot until mounted and notifies an already open panel", () => {
+    rememberComputerPanelOpen({ botId: "scout", opener: null, tabs: true, view: "files" });
+    expect(takeComputerPanelView("other")).toBeUndefined();
+    expect(takeComputerPanelView("scout")).toBe("files");
+    expect(takeComputerPanelView("scout")).toBeUndefined();
+    const listener = vi.fn(() => takeComputerPanelView("scout"));
+    window.addEventListener(COMPUTER_PANEL_OPEN_EVENT, listener);
+    try {
+      rememberComputerPanelOpen({ botId: "scout", opener: null, tabs: true, view: "files" });
+      expect(listener).toHaveReturnedWith("files");
+    } finally { window.removeEventListener(COMPUTER_PANEL_OPEN_EVENT, listener); }
+  });
   it("takes the one-shot focus for the bot that opened it, and only once", () => {
     rememberComputerPanelOpen({ botId: "scout", opener: null, tabs: true });
     expect(takeComputerPanelTabFocus("scout")).toBe(true);

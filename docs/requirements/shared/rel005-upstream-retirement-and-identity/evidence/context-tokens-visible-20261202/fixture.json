@@ -1,0 +1,6 @@
+{
+  "previewUrl": "http://127.0.0.1:5173/__context_tokens.html",
+  "apiUrl": "http://127.0.0.1:1223",
+  "helperPid": 85888,
+  "type": "Actual component with seeded usage and owned mock API; no user data or model requests"
+}

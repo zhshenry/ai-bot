@@ -9,9 +9,6 @@ import { fileURLToPath } from "node:url";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PHONE_STEP_TOOLS } from "../../shared/phone-steps.ts";
-import { createPhoneHold } from "../phone-screen/hold.ts";
-import { createPhoneGate } from "../routes/phone-gate.ts";
-import { TurnResources } from "../turn-resources.ts";
 import { TOOLS, callPhoneTool, createPhoneClaim, findPackages, launchTarget, parseDevices, parseLaunchablePackages, parseSteps, parseUiNodes, runSteps, typePhoneText, type PhoneStep } from "./phone-proxy.ts";
 
 describe("phone MCP parsing", () => {
@@ -1152,36 +1149,6 @@ describe("phone MCP calls claim before each command sent to the phone", () => {
     expect(result.isError).toBe(true);
     expect(commands.filter((command) => command.includes("input"))).toEqual([]);
     expect(left()).toBeUndefined();
-  });
-
-  it("tap_text does not tap when a person takes the phone and hands it back while the saved dump is read", async () => {
-    const resources = new TurnResources();
-    const hold = createPhoneHold({ onChange: (held) => gate.holdChanged(held) });
-    const gate = createPhoneGate({ enabled: () => true, hold, resources, claim: (owner, resource) => resources.claim(resource, owner) });
-    const turn = { threadId: "a", generation: "1" };
-    const harness = (async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
-      const request = new Request(input, init);
-      let answer = new Response(null, { status: 404 });
-      await gate.internal({
-        method: request.method, path: new URL(request.url).pathname, res: {} as never, turn, signal: request.signal,
-        json: (_res, status, body) => { answer = new Response(JSON.stringify(body), { status }); },
-        requireActive: () => {},
-        readBody: () => request.json(),
-      });
-      return answer;
-    }) as typeof fetch;
-    const { commands, adb } = adbOfPhoneThatSavesItsDump({
-      duringRead: () => {
-        hold.take();
-        hold.release();
-      },
-    });
-
-    const result = await callPhoneTool("tap_text", { text: "Where to?" }, createPhoneClaim({ AI_BOT_HARNESS_URL: "http://127.0.0.1:8799", AI_BOT_PHONE_TOKEN: "tok" }, harness), adb);
-
-    expect(result).toEqual({ content: [{ type: "text", text: HANDED_BACK_TEXT }], isError: true });
-    expect(commands.filter((command) => command.includes("input"))).toEqual([]);
-    hold.stop();
   });
 
   const KEYBOARD = onPhone("shell", "settings", "get", "secure", "default_input_method");

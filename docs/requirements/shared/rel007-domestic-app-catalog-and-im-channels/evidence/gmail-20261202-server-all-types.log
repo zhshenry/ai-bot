@@ -1,0 +1,6 @@
+server/mcp-remote-proxy.test.ts(153,11): error TS2345: Argument of type 'StdioServer' is not assignable to parameter of type '{ command: string; args: string[]; env: Record<string, string>; }'.
+  Types of property 'args' are incompatible.
+    Type 'string[] | undefined' is not assignable to type 'string[]'.
+      Type 'undefined' is not assignable to type 'string[]'.
+server/trigger-tools.test.ts(92,86): error TS2339: Property 'sameConversation' does not exist on type 'AgentTrigger'.
+  Property 'sameConversation' does not exist on type '{ instructions: string; instructionsTruncated: boolean; instructionsRedacted: boolean; id: string; kind: "schedule"; name: string; timing: RoutineTiming; resultMode: "chat" | "silent"; ... 4 more ...; latestRun: { ...; } | null; }'.

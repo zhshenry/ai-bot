@@ -1,0 +1,5 @@
+{
+  "filesCompared": 14,
+  "newWhitespaceProblems": [],
+  "existingHeadDiffIssue": "server/index.ts:2540 trailing whitespace predates this task and is outside edited lines"
+}

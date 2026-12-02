@@ -3,6 +3,9 @@
  * is a lazy screen, so the intent is recorded on open and taken by the panel's
  * first render, never by a timer on the opener's side. */
 import { useEffect, useRef, type RefObject } from "react";
+import type { ComputerPanelView } from "./computer-panel-view";
+
+export const COMPUTER_PANEL_OPEN_EVENT = "aibot-computer-panel-open";
 
 export type ComputerPanelOpen = {
   botId: string;
@@ -11,16 +14,27 @@ export type ComputerPanelOpen = {
   tabs: boolean;
   /** Open on the Browser view (the chat's Watch button during a browser call). */
   browser?: boolean;
+  view?: ComputerPanelView;
 };
 
 let pendingTabFocus: string | null = null;
 let pendingBrowserView: string | null = null;
+let pendingView: { botId: string; view: ComputerPanelView } | null = null;
 let opener: { botId: string; element: HTMLElement | null } | null = null;
 
 export function rememberComputerPanelOpen(open: ComputerPanelOpen): void {
   opener = { botId: open.botId, element: open.opener };
   pendingTabFocus = open.tabs ? open.botId : null;
   pendingBrowserView = open.browser ? open.botId : null;
+  pendingView = open.view ? { botId: open.botId, view: open.view } : null;
+  window.dispatchEvent(new Event(COMPUTER_PANEL_OPEN_EVENT));
+}
+
+export function takeComputerPanelView(botId: string): ComputerPanelView | undefined {
+  if (pendingView?.botId !== botId) return undefined;
+  const view = pendingView.view;
+  pendingView = null;
+  return view;
 }
 
 /** One shot per open, like the tab focus: whether this open asked for the Browser view. */

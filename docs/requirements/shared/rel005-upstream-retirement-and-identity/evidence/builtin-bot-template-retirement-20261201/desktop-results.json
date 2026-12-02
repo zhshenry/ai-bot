@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "scope": "Isolated Electron with temporary home, profile and data; synthetic existing Sigma/Lens and imported preset; organization listing uses an explicit renderer fixture",
+  "checks": [
+    "Chinese gallery shows the empty state without built-in cards, categories or search; Tab and Escape work without creating a Bot",
+    "Ordinary keyboard creation preserves default instructions and memory; Bot defaults and rules settings remain reachable",
+    "Existing Sigma/Lens and their memories remain unchanged; saved preset still lists and creates a Bot; default configuration is unchanged",
+    "Controlled organization listing still renders independently; English dark narrow empty state has no horizontal overflow or renderer exceptions"
+  ],
+  "pageErrors": []
+}

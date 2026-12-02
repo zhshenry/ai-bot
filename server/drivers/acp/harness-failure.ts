@@ -37,6 +37,3 @@ export function stderrFailureOf(host: AcpHost): Error | null {
   return failed.get(host) ?? null;
 }
 
-/** glog records from Google's packaged harness after which its ACP process can no longer run a turn (T3 Code's list). */
-export const ANTIGRAVITY_HARNESS_FAILURE_LOG =
-  /^[IWEF]\d{4} \d{2}:\d{2}:\d{2}\.\d+ +\d+ (?:local_connection\.py:\d+\] harness stderr: Agent run failed:|server\.py:\d+\] (?:Failed to rebuild agent for session |Agent connection lost for session ))/;

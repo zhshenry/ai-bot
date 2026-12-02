@@ -1,8 +1,6 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { AudioLines, Check, GraduationCap, ListChecks, Paperclip, Phone, Plus, Target, X } from "lucide-react";
-import { approvalModeFor } from "../../shared/approval-mode";
-import { approvalModeOptions, approvalModeOptionsFor, approvalModeSelectionRequiresLocalDesktop, shownApprovalMode, simpleApprovalName } from "@/lib/approval-mode-options";
+import { AudioLines, Check, GraduationCap, Paperclip, Phone, Plus, Target, X } from "lucide-react";
 
 import { CALL_MODES, effectiveCallMode, useCallMode } from "@/lib/call-mode";
 import { callCapabilityHelp } from "@/lib/call-capability";
@@ -17,7 +15,6 @@ import { useDesktopCapabilities } from "./DesktopCapabilities";
 import { liveLineHeldElsewhere } from "./LiveCallBar";
 import { useMenuMotion } from "./MenuMotion";
 import { nextMenuIndex, SidebarPopoverMenu, type SidebarMenuItem } from "./SidebarPopoverMenu";
-import type { ApprovalChoice } from "./thread-approval";
 import { SIMPLE_CONTROL } from "./composer-simple";
 
 /** Finish together (Work until done for one bot), shown while it is on: its name and a × that turns it off. */
@@ -40,94 +37,12 @@ export function GoalToggle({ onToggle, solo = false }: { on: boolean; onToggle: 
 
 const check = <Check size={15} className="shrink-0 text-accent" aria-hidden="true" />;
 
-/** The thread's approval level, the same choices the Advanced composer's shield offers: the level shown and its menu.
- * Simple mode names the levels as the bot panel does. */
-function approvalMenu(choice: ApprovalChoice, simple: boolean) {
-  const trusted = choice.trustedModesAvailable ?? true;
-  const mode = shownApprovalMode(choice.driverKind, approvalModeFor({ approvalMode: choice.approvalMode, autoApprove: choice.autoApprove }));
-  const all = approvalModeOptions();
-  const shown = approvalModeOptionsFor(choice.driverKind).find((option) => option.mode === mode)
-    ?? all.find((option) => option.mode === mode)
-    ?? all[0];
-  const name = (option: typeof shown) => simple ? simpleApprovalName(option.mode, choice.driverKind) : option.label;
-  const current = simple ? { ...shown, label: name(shown), chip: name(shown) } : shown;
-  const localOnly = approvalModeSelectionRequiresLocalDesktop(mode, trusted);
-  return {
-    current,
-    note: localOnly ? t("approvalMode.customLocalOnlyDot") : choice.busy ? t("approvalMode.whileWorking") : undefined,
-    items: [
-      ...approvalModeOptionsFor(choice.driverKind, trusted).map((option): SidebarMenuItem => {
-        const Icon = option.Icon;
-        return {
-          key: `approval:${option.mode}`,
-          label: name(option),
-          note: option.description,
-          icon: <Icon size={16} />,
-          active: option.mode === mode,
-          trailing: option.mode === mode ? check : undefined,
-          disabled: localOnly,
-          onSelect: () => choice.onSelect(option.mode),
-        };
-      }),
-      ...(choice.onManageCommandAllowlist ? [{
-        key: "approval:allowlist",
-        separatorBefore: true,
-        label: t("commandAllowlist.title"),
-        icon: <ListChecks size={16} />,
-        onSelect: choice.onManageCommandAllowlist,
-      } satisfies SidebarMenuItem] : []),
-    ],
-  };
-}
-
-function approvalItem(name: string, choice: ApprovalChoice, simple: boolean): SidebarMenuItem {
-  const { current, note, items } = approvalMenu(choice, simple);
-  const CurrentIcon = current.Icon;
-  return {
-    key: "approval",
-    separatorBefore: true,
-    label: t("botSettings.simple.beforeActs", { name }),
-    subtitle: current.label,
-    note,
-    icon: <CurrentIcon size={16} />,
-    onSelect: () => {},
-    submenu: items,
-  };
-}
-
-/** The thread's approval level as a small pill that opens its choices: in the composer while it is not the bot's own
- * level, and on the bot panel's Details. */
-export function ApprovalChip({ choice, quiet = false }: { choice: ApprovalChoice; quiet?: boolean }) {
-  const { current, note, items } = approvalMenu(choice, true);
-  const CurrentIcon = current.Icon;
-  return (
-    <SidebarPopoverMenu
-      items={items}
-      ariaLabel={t("approvalMode.triggerAria", { mode: current.label, provider: choice.providerName })}
-      triggerClassName="flex shrink-0 rounded-full"
-      triggerTitle={note ? `${current.label} · ${note}` : current.label}
-      renderTrigger={({ open }) => (
-        <span
-          data-approval-chip={current.mode}
-          className={cn(
-            "flex h-7 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[13px] transition-colors",
-            open ? "bg-ink/[0.11] text-ink" : quiet ? "text-ink-secondary hover:bg-ink/[0.06] hover:text-ink" : "bg-ink/[0.06] text-ink-secondary hover:bg-ink/[0.11] hover:text-ink",
-          )}
-        >
-          <CurrentIcon size={14} aria-hidden="true" />
-          {current.chip}
-        </span>
-      )}
-    />
-  );
-}
-
 /**
  * The composer's round +: attach files, Work until done (Finish together in a group) and Teach a task. A phone's + and
- * Advanced mode's also hold the thread's approval level, the call mode and where the bot works.
+ * Advanced mode's also hold the call mode and where the bot works.
  * With attaching the only choice, the + opens the file picker.
  */
-export function ComposerPlusMenu({ onAttach, goal, teach, approval, callBotId, extraItems = [], circle = false, quiet = false }: {
+export function ComposerPlusMenu({ onAttach, goal, teach, callBotId, extraItems = [], circle = false, quiet = false }: {
   onAttach: () => void;
   /** Starts a /learn draft in the field, where the composer offers /learn. */
   teach?: () => void;
@@ -138,7 +53,6 @@ export function ComposerPlusMenu({ onAttach, goal, teach, approval, callBotId, e
   /** Advanced mode's footer: a bare + that opens the full menu, submenus included. */
   quiet?: boolean;
   goal?: { on: boolean; onToggle: () => void; solo?: boolean };
-  approval?: { name: string; choice: ApprovalChoice };
   /** The bot whose call button the call mode starts, as that button's own mode menu did. */
   callBotId?: string;
 }) {
@@ -166,7 +80,6 @@ export function ComposerPlusMenu({ onAttach, goal, teach, approval, callBotId, e
     } satisfies SidebarMenuItem] : []),
     ...(teach ? [{ key: "teach", label: t("composer.teachTask"), icon: <GraduationCap size={16} />, onSelect: teach } satisfies SidebarMenuItem] : []),
     ...extraItems,
-    ...(approval ? [approvalItem(approval.name, approval.choice, true)] : []),
     ...(callBotId === undefined ? [] : CALL_MODES.map((entry, index): SidebarMenuItem => {
       const unavailable = entry.id === "turns" ? turnsHelp : null;
       return {

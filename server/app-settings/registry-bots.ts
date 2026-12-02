@@ -4,6 +4,8 @@ import { z } from "zod";
 
 import { approvalModeFor, type ApprovalMode } from "../../shared/approval-mode.ts";
 import { BOT_PROFILE_LIMITS } from "../../shared/bot-profile.ts";
+import { agentBotProfile } from "../bot-profile-access.ts";
+import { profilePatchSchema } from "../bot-profile.ts";
 import { TOOL_GROUP_LABELS, TOOL_GROUPS, type ToolGroup } from "../../shared/tool-groups.ts";
 import { EFFORT_LEVELS, MAUS_COLOR_NAMES } from "../../shared/wire.ts";
 import type { BotRecord } from "../store.ts";
@@ -81,7 +83,7 @@ const isRestore = <V extends BotInput>(value: unknown): value is { restore: Arra
 export function botEntries(deps: Pick<RegistryDeps, "bots" | "engines" | "patchBot">, writable: (spec: WritableSpec) => SettingEntry): SettingEntry[] {
   const bot = (id: string) => deps.bots().find((candidate) => candidate.id === id);
   const missing = (id: string) => ({ refusal: `No bot has the id ${id}. Use list_bots for the ids.` });
-  const everyBot = (line: (one: BotRecord) => string) => () => deps.bots().map((one) => `${one.name}: ${line(one)}`).join("; ");
+  const everyBot = (line: (one: BotRecord) => string) => (botId?: string) => deps.bots().filter((one) => !botId || one.id === botId).map((one) => `${one.name}: ${line(one)}`).join("; ");
   const resolveTargets = (value: BotInput): { bots: BotRecord[] } | { refusal: string } => {
     if (value.botIds === "all") {
       const all = deps.bots();
@@ -218,6 +220,20 @@ export function botEntries(deps: Pick<RegistryDeps, "bots" | "engines" | "patchB
       effect: (one, { color }) => ({ change: `Make ${one.name} ${color}` }), bulkEffect: (bots, { color }) => `Make ${formatBots(bots)} ${color}`, was: (one, { botId }) => ({ botId, color: one.color }), patch: (_one, { color }) => ({ color }),
     }),
     perBot({
+      id: "bots.avatar", label: "Bot avatar style", help: "Your mascot shape, colours, material and avatar crop. Picture files use bots.picture.", where: "bot-settings",
+      synonyms: ["avatar", "mascot", "shape", "face", "material"],
+      value: forSingleBot(profilePatchSchema.pick({ mascotBody: true, mascotBodyColor: true, mascotFaceColor: true, mascotMaterial: true,
+        avatarCrop: true, avatarZoom: true, avatarFocusX: true, avatarFocusY: true }).shape),
+      allowed: '{"botId", ...mascotBody, mascotBodyColor, mascotFaceColor, mascotMaterial, avatarCrop, avatarZoom, avatarFocusX, avatarFocusY}',
+      read: everyBot((one) => JSON.stringify(agentBotProfile(one).avatar)),
+      effect: (one) => ({ change: `Update ${one.name}'s avatar style` }),
+      was: (one, { botId }) => ({ botId, avatarCrop: one.avatarCrop ?? "mascot", avatarZoom: one.avatarZoom ?? 1,
+        avatarFocusX: one.avatarFocusX ?? 0.5, avatarFocusY: one.avatarFocusY ?? 0.5,
+        mascotBody: one.mascotBody ?? "cursor", mascotBodyColor: one.mascotBodyColor ?? null,
+        mascotFaceColor: one.mascotFaceColor ?? null, mascotMaterial: one.mascotMaterial ?? null }),
+      patch: (_one, { botId: _id, ...style }) => style,
+    }),
+    perBot({
       id: "bots.model", label: "Bot model", help: "The engine and model one or more bots run on, for their conversations. Ids come from list_models.", where: "bot-settings",
       synonyms: ["model", "engine", "switch model", "change model", "effort", "reasoning"],
       value: forBot({ instanceId: z.string().min(1).max(120), model: z.string().min(1).max(200), effort: z.enum(EFFORT_LEVELS).optional() }),
@@ -238,7 +254,7 @@ export function botEntries(deps: Pick<RegistryDeps, "bots" | "engines" | "patchB
       id: "bots.archived", label: "Archived bots", help: "Archive one or more bots to take them out of the sidebar, keeping their chats; false brings them back.", where: "sidebar",
       synonyms: ["archive", "unarchive", "restore bot", "hide bot", "show bot", "hidden"],
       value: forBot({ archived: z.boolean() }), allowed: `{${BOT_TARGET},"archived":true|false}`, read: () => deps.bots().filter((one) => one.hidden).map((one) => one.name).join(", "),
-      effect: (one, { archived }) => one.defaultBot && archived ? { refusal: `${one.name} is this place's own bot and is never archived. To take it out of the sidebar use sidebar.showHelper.` }
+      effect: (one, { archived }) => one.defaultBot && archived ? { refusal: `${one.name} is this place's own bot and is never archived. Remove its default bot status first.` }
         : { change: archived ? `Archive ${one.name}: it leaves the sidebar and keeps its chats${one.chiefOfStaff ? ", and stops being Chief of Staff" : ""}` : `Bring ${one.name} back to the sidebar` },
       bulkEffect: (bots, { archived }) => {
         const chiefs = archived ? bots.filter((one) => one.chiefOfStaff).map((one) => one.name) : [];
@@ -248,13 +264,6 @@ export function botEntries(deps: Pick<RegistryDeps, "bots" | "engines" | "patchB
       },
       was: (one, { botId }) => ({ botId, archived: one.hidden === true }),
       patch: (one, { archived }) => ({ hidden: archived, ...(archived && one.chiefOfStaff ? { chiefOfStaff: false } : {}) }),
-    }),
-    writable({
-      id: "sidebar.showHelper", label: "Show MausBot in the sidebar", help: "Whether this place's own bot, MausBot, has a row in the sidebar; it keeps working either way.", where: "show-helper",
-      synonyms: ["helper", "starter", "default bot", "mausbot", "show helper"], value: z.boolean(), allowed: "true or false",
-      current: () => { const helper = deps.bots().find((one) => one.defaultBot); return helper ? !helper.sidebarHidden : undefined; },
-      describe: (show: boolean) => (deps.bots().some((one) => one.defaultBot) ? { change: show ? "Show MausBot in the sidebar" : "Take MausBot out of the sidebar; it keeps working" } : { refusal: "This place has no MausBot of its own." }),
-      write: (show: boolean) => { const helper = deps.bots().find((one) => one.defaultBot); return helper ? deps.patchBot(helper.id, { sidebarHidden: !show }) : Promise.resolve("This place has no MausBot of its own."); },
     }),
     perBot({
       id: "bots.tools", label: "Bot tool groups", where: "bot-settings",

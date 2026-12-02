@@ -138,9 +138,7 @@ type BotRecord = {
     const dana: BotRecord = (await api("POST", "/api/bots", { name: "Dana", title: "Find supporting evidence", section: "Research",
       modelSelection: { instanceId: "qwen", model: "qwen3-coder-plus" } })).bot;
     await api("POST", "/api/sidebar-sections", { name: "Delivery" });
-    await api("PUT", "/api/section-context?section=Engineering", { text: "Keep the original engineering brief." });
-    await api("PUT", "/api/section-context?section=Research", { text: "Keep the original research brief." });
-    await api("PUT", "/api/section-context?section=Delivery", { text: "Review before shipping." });
+    await api("POST", "/api/account-memory", { kind: "decision", name: "Ship review", detail: "Review before shipping." });
     await control("send", "--bot", ben.id, "--text", "Remember this conversation when the team changes.");
     expect(await control("wait", "--bot", ben.id, "--timeout", "30")).toMatchObject({ status: "settled" });
     const transcript = await messages(ben.id);
@@ -254,7 +252,7 @@ type BotRecord = {
     const cardSelector = `[data-bot-id=${JSON.stringify(ben.id)}]`;
     receipts.cancelledDrop = await drag(cardSelector, { x: 0, y: 0 }, teamSelector("Research"));
     await expect.poll(snapshot).toContain('alertdialog "Move Ben to Research?"');
-    expect(await snapshot()).toContain("This changes the bot's home department and shared instructions, not just its position.");
+    expect(await snapshot()).toContain("This changes the Bot’s sidebar group. Its instructions, shared memory and private memory stay the same.");
     expect((await savedBot(ben.id)).section).toBe("Delivery");
     await click("Cancel");
     await expect.poll(snapshot).not.toContain('alertdialog "Move Ben to Research?"');
@@ -345,9 +343,7 @@ type BotRecord = {
       .toEqual(layout);
     expect((await savedBot(ben.id)).section).toBe("Delivery");
     expect(await messages(ben.id)).toEqual(transcript);
-    for (const [section, text] of [["Engineering", "Keep the original engineering brief."], ["Research", "Keep the original research brief."], ["Delivery", "Review before shipping."]]) {
-      expect((await api("GET", `/api/section-context?section=${section}`)).text).toBe(text);
-    }
+    expect((await api("GET", "/api/account-memory")).entries.find((entry: any) => entry.name === "Ship review").detail).toBe("Review before shipping.");
     await click("Fit departments to view");
     const screenshots: string[] = [];
     for (const skin of ["midnight", "daylight"]) {

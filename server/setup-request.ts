@@ -16,9 +16,9 @@ import { userError, type UserError } from "./user-errors.ts";
 
 export type SetupRequestStore = Pick<Store, "bots" | "bot" | "taskByThread" | "messagesFor" | "patchMessage" | "appendMessage" | "patchTask">;
 
-/** No role or instructions yet: what the New bot form calls Description and Instructions are empty. */
+/** Setup offers depend on standing instructions, not the public display description. */
 export function blankBot(bot: Pick<BotRecord, "soul" | "description">): boolean {
-  return !bot.soul?.trim() && !bot.description?.trim();
+  return !bot.soul?.trim();
 }
 
 /** The greeting whose setup card is open in this conversation: its first line, while the bot is blank and nothing has

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BookOpen } from "lucide-react";
 
 import { BOT_PROFILE_LIMITS } from "../../shared/bot-profile";
 import { cn } from "@/lib/cn";
@@ -7,6 +8,7 @@ import { useStore, type Bot } from "@/state/store";
 import { useBotEditor } from "./bot-settings/BotEditorContext";
 import { inputCls } from "./bot-settings/field";
 import { intlLocale, t } from "@/lib/i18n";
+import { BotInstructionsDialog } from "./BotInstructionsDialog";
 
 type SoulRead = { soul: string; revision: string; bytes: number; limit: number; file: string; drift: boolean; fileText?: string };
 
@@ -20,11 +22,12 @@ export function SoulField({
   simple?: { label: string; placeholder: string };
 }) {
   const { dispatch, flushBotPatches } = useStore();
-  const { request: api } = useBotEditor();
+  const { request: api, draft: creationDraft } = useBotEditor();
   const limit = BOT_PROFILE_LIMITS.soul;
   const [draft, setDraft] = useState(bot.soul ?? "");
   const [info, setInfo] = useState<SoulRead | null>(null);
   const [resolving, setResolving] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   useEffect(() => {
     setDraft(bot.soul ?? "");
@@ -66,20 +69,25 @@ export function SoulField({
 
   return (
     <div className="block">
-      <div className="mb-1.5 flex items-center justify-between gap-3">
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
         <label htmlFor={`bot-soul-${bot.id}`} className={simple ? "text-[12px] text-ink-secondary" : "text-[13px] text-ink-secondary"}>
           {simple ? simple.label : t("botIdentity.soul.label")}
         </label>
-        {!simple && canMigrate && (
-          <button
-            type="button"
-            disabled={resolving}
-            onClick={() => onPatch({ soul: bot.description, description: firstSentence(bot.description) })}
-            className="rounded-md px-1.5 py-1 text-[12px] font-medium text-accent-text hover:bg-accent/10"
-          >
-            {t("botIdentity.soul.moveToFile")}
+        <div className="flex flex-wrap items-center gap-2">
+          {!simple && canMigrate && (
+            <button
+              type="button"
+              disabled={resolving}
+              onClick={() => onPatch({ soul: bot.description, description: firstSentence(bot.description).slice(0, BOT_PROFILE_LIMITS.description) })}
+              className="rounded-md px-1.5 py-1 text-[12px] font-medium text-accent-text hover:bg-accent/10"
+            >
+              {t("botIdentity.soul.moveToFile")}
+            </button>
+          )}
+          <button type="button" disabled={resolving} onClick={() => setPreviewOpen(true)} className="flex items-center gap-1.5 rounded-md px-1.5 py-1 text-[12px] font-medium text-accent-text hover:bg-accent/10 disabled:opacity-50">
+            <BookOpen size={12} aria-hidden="true" /> {t("botSettings.identity.viewFull")}
           </button>
-        )}
+        </div>
       </div>
       {info?.drift && (
         <div className="mb-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-[12px] text-ink">
@@ -119,6 +127,7 @@ export function SoulField({
           {t(over ? "botIdentity.soul.bytesOver" : "botIdentity.soul.bytes", { bytes: bytes.toLocaleString(intlLocale()), limit: limit.toLocaleString(intlLocale()) })}
         </span>
       </div>}
+      {previewOpen && <BotInstructionsDialog bot={{ ...bot, soul: draft }} inline={creationDraft} onClose={() => setPreviewOpen(false)} />}
     </div>
   );
 }

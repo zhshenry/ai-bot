@@ -1,0 +1,118 @@
+{
+  "date": "2026-12-01",
+  "scope": "Approval Card popup clipping",
+  "cause": "Card overflow:hidden clipped all approval menu items while AX and geometry still reported them",
+  "codeFiles": [
+    {
+      "file": "src/components/bot-panel/rows.tsx",
+      "beforeSha256": "6bb76e9431b81c0d0936ffdc505b5ec003d0dbed9a5ab5ed3dd3023ec3ffcb02",
+      "afterSha256": "20566acbd1e9fa61c125dd7c38761910f9654882ac9c923c9344abde64cd2dbc"
+    },
+    {
+      "file": "src/components/bot-panel/SettingsPage.tsx",
+      "beforeSha256": "4427085bffe55c418108dc8ed8f2d4ceb39abf1b5231beeced69b567f85bc3e5",
+      "afterSha256": "a7fe48068a29d3c9b213c8157d88054db166b989f1a09e61ad8a74e58696a456"
+    }
+  ],
+  "tests": [
+    {
+      "file": "tests.json",
+      "total": 27,
+      "passed": 27,
+      "failed": 0
+    },
+    {
+      "file": "rows-tests.json",
+      "total": 2,
+      "passed": 2,
+      "failed": 0
+    }
+  ],
+  "typecheck": "pass",
+  "oxlint": "pass (2 changed TSX files)",
+  "viteBuild": "pass",
+  "scopedAudit": {
+    "before": {
+      "errors": 1,
+      "total": 1,
+      "unresolved": 0,
+      "violations": 1,
+      "warnings": 0
+    },
+    "after": {
+      "errors": 1,
+      "total": 1,
+      "unresolved": 0,
+      "violations": 1,
+      "warnings": 0
+    },
+    "newFindings": 0
+  },
+  "rendered": {
+    "beforeAllItemsOccluded": true,
+    "desktopAllItemsHittable": true,
+    "narrowAllItemsHittable": true,
+    "viewports": [
+      [
+        1910,
+        1075
+      ],
+      [
+        430,
+        800
+      ]
+    ],
+    "selection": "Approval Check的完全访问",
+    "allowlist": {
+      "heading": "命令允许列表",
+      "scope": "Approval Check 的已保存命令"
+    },
+    "escape": {
+      "expanded": "false",
+      "focus": "Approval Check的完全访问",
+      "settingsOpen": true
+    },
+    "console": [],
+    "otherCardsKeepClipping": true
+  },
+  "fixtureCleanup": {
+    "before": true,
+    "after": true,
+    "viewportReset": true,
+    "tabClosed": true
+  },
+  "boundaries": {
+    "realUserData": false,
+    "nativeInstalledApp": false,
+    "committed": false,
+    "pushed": false,
+    "published": false
+  },
+  "sourceSnapshots": [
+    {
+      "file": "src/components/bot-panel/rows.tsx",
+      "beforeSha256": "6bb76e9431b81c0d0936ffdc505b5ec003d0dbed9a5ab5ed3dd3023ec3ffcb02",
+      "afterSha256": "20566acbd1e9fa61c125dd7c38761910f9654882ac9c923c9344abde64cd2dbc"
+    },
+    {
+      "file": "src/components/bot-panel/SettingsPage.tsx",
+      "beforeSha256": "4427085bffe55c418108dc8ed8f2d4ceb39abf1b5231beeced69b567f85bc3e5",
+      "afterSha256": "a7fe48068a29d3c9b213c8157d88054db166b989f1a09e61ad8a74e58696a456"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "beforeSha256": "087500092af2fbeb2516c11c64b20d2aaee59fe9e84ec9fc750af53e4cab756d",
+      "afterSha256": "557b455f3598131411d57e815810340182f02720626fc1089350207db4902873"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+      "beforeSha256": "7371a9cb1b5766302e1d6abdd76255cc627ad9ec4a972760fde067dfd1718d49",
+      "afterSha256": "94a093da4acb519d77725deaeb40cde53d35b01f760a523a3e6c118ce7cb70bf"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa.md",
+      "beforeSha256": "3d0e83931730d50106196ef8a4c244e33943c87d8afd85bdfa18e74f26f2ce6a",
+      "afterSha256": "b28130f1ace381937e3d67f4a7982d9ae8a2f3e56a9c216a9bd13c0cf4e613a3"
+    }
+  ]
+}

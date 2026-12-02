@@ -182,7 +182,6 @@
 @media (prefers-reduced-transparency: reduce) {
   [data-skin^="onosan-"]:is([data-onosan-material], [data-skin-preview]) { --ono-surface: #ffffff; --ono-blur: none; }
 }
-:root[data-software-rendering][data-skin^="onosan-"] { --ono-surface: #ffffff; --ono-blur: none; }
 @media (forced-colors: active) {
   :root[data-skin^="onosan-"] :is([data-look="app"], [data-look="sidebar"], [data-look="chat"], .glass-surface, .glass-surface.apps-surface) {
     background: Canvas;

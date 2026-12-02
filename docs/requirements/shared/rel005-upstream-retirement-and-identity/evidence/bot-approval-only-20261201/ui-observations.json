@@ -1,0 +1,54 @@
+{
+  "initial": {
+    "card": "Approval Check 行动之前请求批准",
+    "chip": false,
+    "selectors": 1
+  },
+  "saved": {
+    "card": "Approval Check 行动之前完全访问",
+    "chip": false,
+    "trigger": "Approval Check的完全访问"
+  },
+  "allowlist": {
+    "title": "Approval Check详情Bot 设置适用于这个 Bot角色设定告诉 Approval Check 该如何为你工作Approval Check 行动之前完全访问回复风格默认对话式通知职务对外展示简介隔离验证用。仅用于对外展示，不作为行为指令。职责和长期规则请写在角色设定中。谁可以查看所有能登录的人更多设置从侧栏隐藏隐藏后仍会继续工作。可通过搜索找到它，在设置中重新显示。"
+  },
+  "composer": {
+    "approvalItem": false,
+    "chip": false,
+    "menu": [
+      "附加文件做到完成教它一项任务"
+    ]
+  },
+  "narrow": {
+    "card": "Approval Check 行动之前完全访问Approval Check 的操作该如何批准？了解更多请求批准命令与文件变更都需要批准代我批准该提供方没有自动审核，行为与询问相同完全访问对电脑的完全访问（风险较高）命令允许列表",
+    "height": 800,
+    "popup": {
+      "bottom": 631.2266540527344,
+      "left": 69.47294616699219,
+      "right": 561.8003387451172,
+      "top": 350.2098693847656,
+      "width": 492.327392578125
+    },
+    "scrollWidth": 600,
+    "width": 600
+  },
+  "escape": {
+    "expanded": "false",
+    "focus": "Approval Check的完全访问",
+    "settingsOpen": true
+  },
+  "menuVisibility": {
+    "display": "flex",
+    "height": 281.01678466796875,
+    "opacity": "1",
+    "text": "Approval Check 的操作该如何批准？了解更多请求批准命令与文件变更都需要批准代我批准该提供方没有自动审核，行为与询问相同完全访问对电脑的完全访问（风险较高）命令允许列表",
+    "visibility": "visible",
+    "width": 492.327392578125
+  },
+  "narrowComposer": {
+    "approvalEntry": false,
+    "chip": false,
+    "menu": "附加文件做到完成教它一项任务通话模式轮流说话需要轮流发言的通话要用桌面应用. 通话需要在这台电脑上收音，请使用 Windows 或 Linux 上的 AI Bot。实时"
+  },
+  "logs": []
+}

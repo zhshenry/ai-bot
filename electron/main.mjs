@@ -1,3 +1,4 @@
+import "../shared/require-supported-host.mjs";
 import "../shared/runtime-identity.cjs";
 import { installRetiredPhoneAccess } from "./retired-phone-access.mjs";
 import { colorDotIcons, createCloudLook, lookFile } from "./server-look.mjs";
@@ -10,11 +11,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildErrorPage, desktopViewerErrorPage, showBootFailure } from "./error-pages.mjs";
 import { startCua, stopCua, registerCuaIpc, requestComputerUse, setCuaStateListener, grantLocalComputer } from "./cua.mjs";
-import { createAndroidDeviceController } from "./android-device.mjs";
 import { finishSpeech, speechBusy, startSpeech, stopSpeech } from "./speech.mjs";
 import { installTalk } from "./talk-main.mjs";
 import { openBlankTerminal } from "./terminal-launch.mjs";
-import { disableWaylandColorManager, linuxDisablesGpu, SOFTWARE_RENDERING_ARG } from "./linux-gpu.mjs";
+
 import { contextMenuTemplate, createMediaDownloads } from "./context-menu.mjs";
 import { attachUpdaterWindow, startUpdater, registerUpdaterIpc, reopenedOutOfSight, unattendedUpdates } from "./updater.mjs"; import { installAlwaysOnHome } from "./always-on-home.mjs";
 import {
@@ -44,7 +44,7 @@ import { createLendingIndicator } from "./lending-indicator.mjs";
 import { createLendingDialogs } from "./lending-dialogs.mjs";
 import { createActivityWindow } from "./lending-activity-window.mjs";
 import { createScreenControl } from "./screen-control.mjs"; import { createAskPrompt } from "./ask-prompt.mjs";
-let desktopTray = null, linuxTray = null; // Linux: an Open/Quit icon the window never hides into, since not every desktop shows it.
+let desktopTray = null;
 import { collisionFreeDownloadPath, defaultSaveName, openFolder, openHtmlCopy, openLogsFolder, revealDownloadWhenDone, revealInFolder, withSavableFile } from "./save-file.mjs";
 import { desktopViewerPermissionAllowed } from "./desktop-viewer-permissions.mjs";
 import { appPermissionHandlers, externalLinkUrl } from "./app-permissions.mjs";
@@ -99,15 +99,15 @@ else {
 const { desktopCapabilities, nativeDesktopActions } = capabilitiesModule;
 const nativeActions = nativeDesktopActions(process.platform);
 const require = createRequire(import.meta.url);
-const { createDisplayMediaGuard, invokeDisplayMediaCallback, selectCaptureSource } = require(
+const { createDisplayMediaGuard } = require(
   "./screen-preview.cjs",
 );
-const { STAGE_PREFIX: APPIMAGE_CUA_STAGE_PREFIX } = require("./cua-linux-bundle.cjs");
+
 const { desktopViewerUrl, sameDesktopViewerOrigin } = require("./desktop-viewer.cjs");
 const { createDesktopWorkspaceManager } = require("./desktop-workspace.cjs");
 const { createTrustedApprovalModeCoordinator } = require("./approval-trusted-mode.cjs");
 const { DESKTOP_MUTATION_HEADER, desktopServerHeaders } = require("./desktop-server-auth.cjs");
-const { MIN_BOUNDS, normalizeUnreadCount, resolveWindowState } = require("./window-state.cjs");
+const { MIN_BOUNDS, resolveWindowState } = require("./window-state.cjs");
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // vite binds IPv4; a bare "localhost" can resolve to ::1.
@@ -128,25 +128,24 @@ let pendingChatLink = pendingOrganizationEntry ? null : chatLinkFromCommandLine(
 let organizationEntryReady = false;
 let mainWindow = null; const browserPanes = createBrowserPanes({ createView: (options) => new WebContentsView(options), createPopup: (options) => new BrowserWindow(options), createParking: () => new BrowserWindow({ show: false, width: 1280, height: 800, skipTaskbar: true, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } }), keepsRunning: () => hiddenStart || alwaysOnHome.on(), quitting: () => desktopShutdownStarted, fromPartition: (name) => session.fromPartition(name), owner: () => (mainWindow && !mainWindow.isDestroyed() ? mainWindow : null), chromeVersion: process.versions.chrome, log: (line) => slog(line) });
 const serverUnavailableWindows = new WeakSet();
-let unreadCount = 0;
 
 const windowStateFile = createWindowStateFile({ file: () => path.join(app.getPath("userData"), "window-state.json"), log: message => slog(message) });
 
 function applyUnreadBadge(win = mainWindow) {
-  const count = normalizeUnreadCount(unreadCount);
+
   if (process.platform === "win32") {
     if (!win || win.isDestroyed()) return;
     win.setOverlayIcon(null, "");
     return;
   }
-  if (process.platform === "linux") app.setBadgeCount(count);
+  
 }
 
 // GNOME groups the window with its desktop entry only when both identities match; set before ready.
 // A launch with --disable-gpu (a desktop entry or a user workaround) renders on the CPU too.
-const linuxSoftwareRendering = process.platform === "linux" && (linuxDisablesGpu() || app.commandLine.hasSwitch("disable-gpu"));
-if (linuxSoftwareRendering) app.disableHardwareAcceleration();
-if (process.platform === "linux") { app.setDesktopName("com.aibot.app.desktop"); disableWaylandColorManager(app.commandLine); }
+
+
+
 
 if (!app.requestSingleInstanceLock()) {
   console.log("[desktop] AI Bot is already running — focusing that window");
@@ -347,7 +346,6 @@ let desktopShutdownStarted = false;
 import { createRoutineWakeHold, rememberRoutineWake, routineWakeSettings } from "./routine-wake.mjs";
 import { CREDENTIAL_PATCH, credentialSaveError, serveCredentialSaves } from "./credential-patch.mjs";
 
-if (!["win32", "linux"].includes(process.platform)) throw new Error(`AI Bot supports Windows and Linux; unsupported platform: ${process.platform}`);
 
 /** Second wall after preload's reduced bridge: computer-controlling IPC answers only the local server's UI.
  * Declared before any handler registration (temporal dead zone). */
@@ -633,19 +631,11 @@ async function startServerPackaged() {
 }
 
 let cuaReady = Promise.resolve({ mode: "unavailable", reason: "not-started" });
-const androidDevice = createAndroidDeviceController({ resourcesPath: process.resourcesPath });
 const displayMediaGuard = createDisplayMediaGuard();
 let displayMediaRequestCount = 0;
 
 function rendererOrigin() {
   return new URL(app.isPackaged || desktopRemoteAccess ? `http://127.0.0.1:${SERVER_PORT}` : DEV_URL).origin;
-}
-
-function respondToDisplayMediaRequest(callback, response) {
-  const error = invokeDisplayMediaCallback(callback, response);
-  if (error && response.video) {
-    console.error("[screen-preview] failed to deliver selected source:", error);
-  }
 }
 
 function notifyDesktopViewer(open) {
@@ -809,10 +799,9 @@ ipcMain.on("screen:preview-intent", localOnlySync("screen:preview-intent", (even
   event.returnValue = displayMediaGuard.begin(event.senderFrame);
 }));
 
-ipcMain.on("desktop:unread-count", (event, value) => {
+ipcMain.on("desktop:unread-count", (event) => {
   const sender = BrowserWindow.fromWebContents(event.sender);
   if (!sender || sender !== mainWindow || sender.isDestroyed()) return;
-  unreadCount = normalizeUnreadCount(value);
   applyUnreadBadge(sender);
 });
 
@@ -861,9 +850,9 @@ const lendingActivity = createActivityWindow({ BrowserWindow, icon: APP_ICON, ba
 let lendingTray = null;
 function lendingIndicator() {
   lendingTray ??= createLendingIndicator({
-    Tray: linuxTray?.Borrowed ?? Tray, Menu, nativeImage, Notification, iconPath: APP_ICON, t: nativeT, onPause: () => sharingController().pause(), onActivity: () => lendingActivity.show(),
+    Tray, Menu, nativeImage, Notification, iconPath: APP_ICON, t: nativeT, onPause: () => sharingController().pause(), onActivity: () => lendingActivity.show(),
     onResume: () => void sharingController().resume()?.catch(error => slog(`lending resume: ${error?.message ?? error}`)), onStartScreen: () => void screenControl.start(),
-    onTerminal: on => void lendingDialogs.lendTerminal(on, () => sharingController().lendTerminal(on)).catch(error => slog(`lending terminal: ${error?.message ?? error}`)), onQuit: process.platform === "win32" || linuxTray ? () => app.quit() : null,
+    onTerminal: on => void lendingDialogs.lendTerminal(on, () => sharingController().lendTerminal(on)).catch(error => slog(`lending terminal: ${error?.message ?? error}`)), onQuit: process.platform === "win32" ? () => app.quit() : null,
   });
   return lendingTray;
 }
@@ -909,7 +898,7 @@ function persistEnvironments(next) {
   try { railChanged(); } catch {}
 }
 
-function applyNativeLanguage() { relabelDesktop({ menu: refreshApplicationMenu, trays: [desktopTray, linuxTray, lendingTray], window: mainWindow, title: mainWindowTitle, badge: applyUnreadBadge }); }
+function applyNativeLanguage() { relabelDesktop({ menu: refreshApplicationMenu, trays: [desktopTray, lendingTray], window: mainWindow, title: mainWindowTitle, badge: applyUnreadBadge }); }
 
 async function workspaceMenuAction(action) {
   try { await action(); } catch (error) {
@@ -1279,7 +1268,7 @@ function createWindow({ deferNavigation = false } = {}) {
       contextIsolation: true,
       preload: path.join(__dirname, "preload.cjs"),
       additionalArguments: [...desktopCompanionRendererArguments(rendererOrigin(), desktopRemoteAccess),
-        ...(app.isPackaged && !desktopRemoteAccess ? ["--aibot-company-desktop=1"] : []), `--aibot-app-version=${app.getVersion()}`, ...(linuxSoftwareRendering ? [SOFTWARE_RENDERING_ARG] : [])],
+        ...(app.isPackaged && !desktopRemoteAccess ? ["--aibot-company-desktop=1"] : []), `--aibot-app-version=${app.getVersion()}`],
     },
   });
   mainWindow = win; hiddenStart = false; chromeRail.attach(win);
@@ -1444,38 +1433,6 @@ function createWindow({ deferNavigation = false } = {}) {
           throw new Error(
             `unexpected packaged renderer URL: ${result.location} (expected ${expectedLocation})`,
           );
-        }
-        if (process.env.AI_BOT_SMOKE_BUNDLED_CUA === "1") {
-          const connection = await cuaReady;
-          const expectedDriver = path.join(
-            process.resourcesPath,
-            "cua-linux-x64",
-            "cua-driver",
-          );
-          let exactBundledPath = false;
-          try {
-            exactBundledPath =
-              Boolean(connection?.driver?.path) &&
-              fs.realpathSync(connection.driver.path) === fs.realpathSync(expectedDriver);
-          } catch {}
-          result.cuaRuntime = {
-            driverSource: connection?.driver?.source,
-            exactBundledPath,
-            appImagePrivateStage:
-              Boolean(process.env.APPIMAGE) &&
-              connection?.driver?.path !== expectedDriver &&
-              path.basename(path.dirname(connection?.driver?.path ?? "")).startsWith(
-                APPIMAGE_CUA_STAGE_PREFIX,
-              ),
-            driverPath: connection?.driver?.path,
-            driverVersion: connection?.driver?.version,
-            daemonPid: connection?.daemon?.pid,
-            socketPath: connection?.daemon?.socketPath,
-            pidFile: connection?.daemon?.socketPath
-              ? path.join(path.dirname(connection.daemon.socketPath), "driver.pid")
-              : undefined,
-            mcpEnv: connection?.mcp?.env,
-          };
         }
         result.hardwareAccelerationEnabled = app.isHardwareAccelerationEnabled();
         result.displayMediaRequests = displayMediaRequestCount;
@@ -1671,7 +1628,7 @@ const networkEnvironment = createNetworkEnvironment({ request: (url, options) =>
 ipcMain.handle("network:environment", localOnly("network:environment", (_event, force) => networkEnvironment.read(force === true)));
 const desktopIsland = installDesktopIsland({ app, BrowserWindow, ipcMain, screen, powerMonitor, dialog, shell, nativeImage,
   preload: path.join(__dirname, "preload.cjs"), icon: APP_ICON, origin: rendererOrigin, mainWindow: () => mainWindow,
-  rendererArguments: () => [...desktopCompanionRendererArguments(rendererOrigin(), desktopRemoteAccess), ...(app.isPackaged && !desktopRemoteAccess ? ["--aibot-company-desktop=1"] : []), "--ai-bot-island=1", "--aibot-app-version=" + app.getVersion(), ...(linuxSoftwareRendering ? [SOFTWARE_RENDERING_ARG] : [])],
+  rendererArguments: () => [...desktopCompanionRendererArguments(rendererOrigin(), desktopRemoteAccess), ...(app.isPackaged && !desktopRemoteAccess ? ["--aibot-company-desktop=1"] : []), "--ai-bot-island=1", "--aibot-app-version=" + app.getVersion()],
 });
 const feedback = installFeedback({ app, ipcMain, clipboard, dialog, shell, network: networkEnvironment,
   request: (url, options) => net.fetch(url, options),
@@ -1979,13 +1936,13 @@ app.whenReady().then(async () => { launchRecord.mark("ready");
     clearCache: () => session.defaultSession.clearCache(),
     log: slog,
   });
-  if (process.platform === "win32" || process.platform === "linux") {
+  if (process.platform === "win32") {
     try {
       const tray = createSystemTray({ Tray, Menu, nativeImage, iconPath: APP_ICON, t: nativeT,
         getWindow: () => mainWindow ?? (openWindowForLink?.(), mainWindow),
         onQuit: () => app.quit(),
       });
-      if (process.platform === "win32") desktopTray = tray; else linuxTray = tray;
+      desktopTray = tray;
     } catch (error) {
       slog(`system tray unavailable: ${error?.message ?? error}`);
     }
@@ -2054,55 +2011,8 @@ app.whenReady().then(async () => { launchRecord.mark("ready");
   secureCredentials = secureCredentialState.read();
   desktopRemoteAccess = null;
   // Display capture needs a one-shot renderer intent from the same frame/origin, no audio, and a user gesture.
-  if (process.platform === "linux") {
-    session.defaultSession.setDisplayMediaRequestHandler(
-      (request, callback) => {
-        displayMediaRequestCount += 1;
-        if (!displayMediaGuard.consume(request, rendererOrigin())) {
-          respondToDisplayMediaRequest(callback, {});
-          return;
-        }
-
-        const capabilities = desktopCapabilities({
-          platform: process.platform,
-          env: process.env,
-          packaged: app.isPackaged,
-        });
-        const captureHost =
-          capabilities.host.session;
-        if (!capabilities.screenPreview.available) {
-          respondToDisplayMediaRequest(callback, {});
-          return;
-        }
-
-        desktopCapturer
-          .getSources({ types: ["screen"], thumbnailSize: { width: 0, height: 0 } })
-          .then((sources) => {
-            const source = selectCaptureSource({
-              sources,
-              host: captureHost,
-              primaryDisplayId:
-                process.platform === "linux" && captureHost === "x11"
-                  ? screen.getPrimaryDisplay().id
-                  : null,
-            });
-            if (!source) {
-              console.warn(
-                `[screen-preview] rejected ${captureHost} source set (${sources.length} candidates)`,
-              );
-            }
-            respondToDisplayMediaRequest(callback, source ? { video: source } : {});
-          })
-          .catch((error) => {
-            console.warn("[screen-preview] source discovery failed:", error);
-            respondToDisplayMediaRequest(callback, {});
-          });
-      },
-      { useSystemPicker: false },
-    );
-  }
+  
   registerCuaIpc();
-  androidDevice.registerIpc(ipcMain);
   registerUpdaterIpc({ pageAllowed: updaterPageAllowed, serverPage: event => activePageOrigin(event), confirmRestart: async (version, server) => Boolean(mainWindow && !mainWindow.isDestroyed()) && (await dialog.showMessageBox(mainWindow, { type: "question", message: nativeT("native.update.forServer", { version, server }), detail: nativeT("native.update.forServerDetail"), buttons: [nativeT("native.update.restartNow"), nativeT("native.update.notNow")], defaultId: 0, cancelId: 1, noLink: true })).response === 0 });
   desktopPrefs = nativeText.prefs;
   registerDesktopPrefs({ ipcMain, cloudAccount: () => cloudAccount, prefs: desktopPrefs, localConfig: jsonFile(path.join(desktopDataDir(), "config.json")).read, cloudOffered: () => cloudAccountRestored().then(cloudOffersReady),
@@ -2114,7 +2024,7 @@ app.whenReady().then(async () => { launchRecord.mark("ready");
     page: event => senderIsLocal(event) ? "local" : cloudPageAsking(event) ?? (workspaceSenderAllowed(event, mainWindow?.webContents, environmentsState, rendererOrigin()) ? "server" : null) });
   // Before the window, so the harness has the CUA descriptor on first render.
   cuaReady =
-    !desktopRemoteAccess && (process.platform === "linux" || process.platform === "win32")
+    !desktopRemoteAccess && (process.platform === "win32")
       ? startCua().catch((e) => {
           console.error("[cua] start failed:", e);
           return { mode: "unavailable", reason: String(e) };
@@ -2278,5 +2188,5 @@ function releaseDesktopDataDirLease() {
 
 // before-quit is too early (this app defers it); will-quit is Electron's last boundary, and the process hook covers app.exit().
 app.on("will-quit", releaseDesktopDataDirLease);
-app.on("will-quit", () => { desktopTray?.destroy(); linuxTray?.destroy(); });
+app.on("will-quit", () => { desktopTray?.destroy(); });
 process.once("exit", releaseDesktopDataDirLease);

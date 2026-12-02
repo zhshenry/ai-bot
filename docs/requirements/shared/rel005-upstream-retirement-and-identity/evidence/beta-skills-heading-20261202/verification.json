@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-02",
+  "localOnly": true,
+  "tests": {
+    "files": 3,
+    "passed": 51,
+    "failed": 0
+  },
+  "frontendTypes": "passed",
+  "lint": "passed",
+  "locales": "passed",
+  "whitespace": {
+    "passed": true,
+    "files": [
+      "DESIGN.md",
+      "docs/requirements/README.md",
+      "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+      "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa.md",
+      "shared/settings-places.ts",
+      "src/components/AppSettingsRows.tsx",
+      "src/locales/en.json",
+      "src/locales/source-hashes.json",
+      "src/locales/zh.json",
+      "UX-CONTRACT.md"
+    ]
+  },
+  "ui": {
+    "desktop": "1910x1075",
+    "narrow": "430x800",
+    "singleLineTitle": true,
+    "matchingGroupStyle": true,
+    "searchNewTitle": true,
+    "oldDescriptionRemoved": true,
+    "configPreserved": true,
+    "consoleErrorsAndWarnings": 0
+  },
+  "cleanup": {
+    "dataRemoved": true,
+    "serverStopped": true,
+    "helperStopped": true,
+    "tabsClosed": true,
+    "viewportRestored": true
+  },
+  "release": "not published"
+}

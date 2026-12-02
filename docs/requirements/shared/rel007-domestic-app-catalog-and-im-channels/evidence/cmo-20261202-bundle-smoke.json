@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "scope": "Compiled server and compiled native office stdio proxies, temporary HOME/data, local synthetic CLI service only. No real CLI, account or model.",
+  "checks": [
+    "Compiled WeLink proxy lists help/read/write, reads mail, and refuses a direct write outside the main confirmed chat without calling the platform.",
+    "Compiled employee assistant proxy verifies account and occurrence before returning a transcript.",
+    "Compiled server connects and probes both bundled proxies; disconnect removes their MCP configuration without platform credentials."
+  ],
+  "pid": 7724,
+  "cleaned": true
+}

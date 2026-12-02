@@ -49,6 +49,22 @@ beforeEach(() => {
 afterEach(async () => { await Promise.all(instances.splice(0).map((instance) => instance.dispose()));vi.unstubAllGlobals(); });
 
 describe("in-process Pi Agent runtime", () => {
+  it("asks for every ride transaction at Full access and executes only the allowed call", async () => {
+    answer = (_body, n) => n <= 2 ? stream({ tool_calls: [{ index: 0, id: `ride-${n}`, type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls") : stream({ content: "The second ride was declined" });
+    fx.view.mockReturnValue({ title: "didi_taxi_create_order", input: { x: 4 }, ask: true, alwaysConfirm: true });
+    const instance = fixture(), events = recordEvents(instance.adapter);
+    await instance.adapter.sendTurn({ threadId: "ride-full", text: "Fixture rides", approvalMode: "full", ephemeral: true });
+    const first = await events.until((event) => event.type === "request.opened");
+    expect(fx.execute).not.toHaveBeenCalled();
+    expect(first).not.toHaveProperty("grant");
+    await instance.adapter.respondToRequest("ride-full", (first as Extract<RuntimeEvent, { type: "request.opened" }>).requestId!, { behavior: "allow", always: true });
+    const second = await events.until((event) => event.type === "request.opened" && event.requestId !== (first as Extract<RuntimeEvent, { type: "request.opened" }>).requestId);
+    expect(fx.execute).toHaveBeenCalledTimes(1);
+    await instance.adapter.respondToRequest("ride-full", (second as Extract<RuntimeEvent, { type: "request.opened" }>).requestId!, { behavior: "deny" });
+    await events.until((event) => event.type === "turn.completed");
+    expect(fx.execute).toHaveBeenCalledTimes(1);
+    events.stop();
+  });
   it("offers the USB phone capability used by the bundled phone guide", () => {
     expect(fixture().adapter.capabilities.phoneMcp).toBe(true);
   });

@@ -29,7 +29,7 @@ function harness(caps?: Record<string, { driverKind: string; agentsMcp: boolean 
       Object.assign(target, op.fields);
       return { id: target.id, name: target.name, action: op.action === "create" ? "created" : "updated" };
     }) };
-    chief.lastTeamSetupReceipt = { requestId: request.requestId, result }; return result;
+    bots.find((item) => item.id === request.botId)!.lastTeamSetupReceipt = { requestId: request.requestId, result }; return result;
   });
   const store = { bots, bot: (id: string) => bots.find((item) => item.id === id), messagesFor: () => messages,
     appendMessage: (_thread: string, input: { card: OptionCardData }) => { const message = { id: `message-${messages.length}`, card: input.card }; messages.push(message); return message; },
@@ -72,6 +72,98 @@ function harness(caps?: Record<string, { driverKind: string; agentsMcp: boolean 
 }
 const specialist = (key: string, section: string, modelSelection = { instanceId: "claude", model: "sonnet" }) => ({ action: "create", key,
   fields: { name: key, title: "Specialist", soul: "Finish the assigned work.", section, modelSelection } });
+
+describe("ordinary Bot creation", () => {
+  const creation = (h: ReturnType<typeof harness>, plan: unknown = { reason: "Add a specialist", operations: [specialist("Researcher", "Work")] }) => ({
+    botId: h.peer.id, threadId: h.peer.threadId, plan,
+  });
+
+  it("creates an ordinary Bot using the saved default level without giving the creator management powers", async () => {
+    const h = harness(undefined, () => "ask");
+    h.autoApply.mockReturnValue("level");
+    const result = await h.service.submitCreation(creation(h));
+    expect(result).toMatchObject({ state: "applied", applied: true });
+    expect(h.apply).toHaveBeenCalledWith(expect.objectContaining({ botId: h.peer.id, creationOnly: true, newTeams: [] }), "ask");
+    expect(h.store.bots.find((bot) => bot.name === "Researcher")).toMatchObject({ title: "Specialist", section: "Work" });
+    expect(h.peer.chiefOfStaff).not.toBe(true);
+    expect(h.peer.managedSections).toBeUndefined();
+    expect(h.store.bots.find((bot) => bot.name === "Researcher")?.chiefOfStaff).not.toBe(true);
+    expect(() => h.service.propose(creation(h))).toThrow("Only an active Chief");
+  });
+
+  it("preserves owner confirmation for a creation that cannot apply directly", async () => {
+    const h = harness();
+    const result = await h.service.submitCreation(creation(h));
+    expect(result).toMatchObject({ state: "pending", applied: false });
+    expect(h.apply).not.toHaveBeenCalled();
+    const resolved = await h.service.resolve({ botId: h.peer.id, threadId: h.peer.threadId, requestId: result.requestId, behavior: "allow" });
+    expect(resolved?.result.state).toBe("applied");
+    expect(h.peer.chiefOfStaff).not.toBe(true);
+  });
+
+  it("rejects team changes, updates, promotion, app grants and additional creations on the creation path", async () => {
+    const h = harness();
+    const item = specialist("Researcher", "Work");
+    const plans = [
+      { newTeams: ["Research"], operations: [item] },
+      { operations: [{ action: "update", botId: h.chief.id, fields: { name: "Changed" } }] },
+      { operations: [{ ...item, fields: { ...item.fields, chiefOfStaff: true } }] },
+      { operations: [specialist("Researcher", "Unknown group")] },
+      { operations: [item, specialist("Writer", "Work")] },
+    ];
+    for (const plan of plans) {
+      await expect(h.service.submitCreation(creation(h, { reason: "Add a specialist", ...plan }))).rejects.toMatchObject({ status: 403 });
+    }
+    await expect(h.service.submitCreation(creation(h, { reason: "Add a specialist", operations: [
+      { ...item, fields: { ...item.fields, mcpServers: ["private-app"] } },
+    ] }))).rejects.toMatchObject({ status: 400, message: expect.stringContaining("MCP servers can only be chosen") });
+    expect(h.apply).not.toHaveBeenCalled();
+    expect(h.store.bots).toHaveLength(2);
+  });
+
+  it("keeps general team setup and deletion restricted to Chiefs", async () => {
+    const h = harness();
+    await expect(h.service.submit(creation(h))).rejects.toMatchObject({ status: 403 });
+    await expect(h.service.submitDeletion({ botId: h.peer.id, threadId: h.peer.threadId, targetBotId: h.chief.id, reason: "Remove" })).rejects.toMatchObject({ status: 403 });
+    expect(h.apply).not.toHaveBeenCalled();
+    expect(h.deleteBot).not.toHaveBeenCalled();
+  });
+
+  it("rechecks the creator before confirming a pending creation", async () => {
+    const h = harness();
+    const result = await h.service.submitCreation(creation(h));
+    h.peer.hidden = true;
+    const resolved = await h.service.resolve({ botId: h.peer.id, threadId: h.peer.threadId, requestId: result.requestId, behavior: "allow" });
+    expect(resolved?.result.state).toBe("cancelled");
+    expect(h.apply).not.toHaveBeenCalled();
+  });
+
+  it("does not save after the creating turn's invocation lease expires", async () => {
+    const h = harness();
+    h.autoApply.mockReturnValue("level");
+    const result = await h.service.submitCreation({ ...creation(h), canCommit: () => false });
+    expect(result).toMatchObject({ state: "cancelled", applied: false });
+    expect(h.apply).not.toHaveBeenCalled();
+  });
+
+  it("lets the person undo an ordinary Bot's unused creation", async () => {
+    const h = harness();
+    h.autoApply.mockReturnValue("level");
+    const result = await h.service.submitCreation(creation(h));
+    expect(result.state).toBe("applied");
+    expect(await h.service.undo({ botId: h.peer.id, threadId: h.peer.threadId, requestId: result.requestId })).toEqual({ claimed: true, state: "undone" });
+    expect(h.store.bots).toHaveLength(2);
+    expect(h.peer.chiefOfStaff).not.toBe(true);
+  });
+
+  it("keeps the workspace Bot limit on ordinary creation", async () => {
+    const h = harness();
+    for (let index = 2; index < 100; index++) h.bot(`Existing-${index}`);
+    await expect(h.service.submitCreation(creation(h))).rejects.toMatchObject({ status: 409, message: "This setup exceeds the workspace bot limit" });
+    expect(h.apply).not.toHaveBeenCalled();
+    expect(h.store.bots).toHaveLength(100);
+  });
+});
 
 describe("reviewed Chief team setup", () => {
   it("applies a reviewed setup with the saved New bot level for the bots it creates", async () => {

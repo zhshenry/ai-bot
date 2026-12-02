@@ -1,0 +1,79 @@
+{
+  "status": "passed",
+  "scope": "Isolated Electron, temporary home/profile/data, controlled loopback Pi model and synthetic Bots only; no live account or model",
+  "checks": [
+    "Chinese gallery has one dr eggbot card; keyboard preview shows full role, memory and four skills, Back restores focus without creating a Bot",
+    "Rejected skill setup rolls the incomplete Bot back and leaves an error plus the retryable preview; no routine is created",
+    "Retry plus a repeated click creates exactly one ordinary red-drop Bot with default model/access, exact SOUL/memory and four enabled skill files; zero automations",
+    "The created Bot loads all four skills in a real Pi SDK turn, uses create_bot, and reads back the child's profile; the loopback fixture creates no healthcheck or webhook",
+    "Organization library still renders beside the single new template; English dark narrow card and full-text preview have no horizontal overflow or renderer exception"
+  ],
+  "pageErrors": [],
+  "creationRequests": 2,
+  "failedRequests": [
+    {
+      "path": "/api/bots/74995f73-2283-4f0e-a953-060a4cfc792d/skill-template",
+      "status": 422,
+      "body": "{\"error\":\"Fixture skill install rejected\"}"
+    }
+  ],
+  "createdProfile": {
+    "id": "92178228-9de2-44f3-897d-d71add9ce595",
+    "name": "dr eggbot",
+    "title": "Bot 设计师",
+    "color": "red",
+    "mascotBody": "drop",
+    "modelSelection": {
+      "instanceId": "pi-agent",
+      "model": "fixture-model"
+    },
+    "approvalMode": "ask",
+    "chiefOfStaff": false,
+    "skills": [
+      {
+        "name": "design-ai-bot",
+        "enabled": true
+      },
+      {
+        "name": "make-bot-ui",
+        "enabled": true
+      },
+      {
+        "name": "routine-healthcheck",
+        "enabled": true
+      },
+      {
+        "name": "transcript-healthcheck",
+        "enabled": true
+      }
+    ],
+    "routinesAdded": 0,
+    "webhooksAdded": 0
+  },
+  "runtime": {
+    "mode": "Real Pi SDK, loopback scripted model; fixture-only access set to Full after the default-Ask creation check",
+    "calls": [
+      {
+        "tool": "skills_list",
+        "ok": true,
+        "output": "Imported skills:\n- design-ai-bot (enabled, imported)\n- make-bot-ui (enabled, imported)\n- routine-healthcheck (enabled, imported)\n- transcript-healthcheck (enabled, imported)\n\nStaged (waiting for the user's decision):\n(none)"
+      },
+      {
+        "tool": "create_bot",
+        "ok": true,
+        "output": "Created @Fixture brief writer in General [id: 10f12654-35cb-45d0-a529-896aacc830f0]. Model: {\"instanceId\":\"pi-agent\",\"model\":\"fixture-model\"}. Assign work with coordinate_bots."
+      },
+      {
+        "tool": "list_bots",
+        "ok": true,
+        "output": "{\"id\":\"10f12654-35cb-45d0-a529-896aacc830f0\",\"name\":\"Fixture brief writer\",\"title\":\"Brief writer\",\"section\":\"\",\"model\":\"fixture-model\",\"avatar\":{\"avatarCrop\":\"mascot\",\"color\":\"red\",\"mascotBody\":\"cursor\",\"mascotBodyColor\":null,\"mascotFaceColor\":null,\"mascotMaterial\":null,\"avatarZoom\":1,\"avatarFocusX\":0.5,\"avatarFocusY\":0.5},\"soul\":\"Only draft short briefs. Never send or publish. Respond on demand; no routines.\"}"
+      }
+    ],
+    "child": {
+      "id": "10f12654-35cb-45d0-a529-896aacc830f0",
+      "name": "Fixture brief writer",
+      "soul": "Only draft short briefs. Never send or publish. Respond on demand; no routines.",
+      "chiefOfStaff": false
+    }
+  }
+}

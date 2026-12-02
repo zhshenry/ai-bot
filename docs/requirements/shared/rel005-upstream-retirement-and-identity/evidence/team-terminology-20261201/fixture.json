@@ -1,0 +1,19 @@
+{
+  "url": "http://127.0.0.1:21900",
+  "pid": 48108,
+  "dataDir": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-JIyh6O",
+  "logPath": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796134727164-44076.log",
+  "previewUrl": "http://127.0.0.1:5173/__team_terminology.html",
+  "helperPid": 44076,
+  "before": [
+    {
+      "id": "0bf0f8b0-3e44-497e-be13-9dd421e094e8",
+      "name": "设计助手",
+      "section": "研发"
+    },
+    {
+      "id": "ed9c1986-6bbf-450e-b6e6-f09b0d284efb",
+      "name": "Fixture Starter"
+    }
+  ]
+}

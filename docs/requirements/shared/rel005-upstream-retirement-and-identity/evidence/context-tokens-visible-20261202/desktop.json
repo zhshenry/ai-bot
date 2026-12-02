@@ -1,0 +1,24 @@
+{
+  "buttons": [
+    {
+      "disabled": false,
+      "text": "压缩上下文"
+    },
+    {
+      "disabled": false,
+      "text": "从零开始"
+    }
+  ],
+  "detailsToggle": false,
+  "focusedPanel": true,
+  "height": 1075,
+  "panel": {
+    "height": 159.92303466796875,
+    "text": "上下文已用 46%59k / 128k Tokens压缩上下文从零开始",
+    "width": 287.9897155761719,
+    "x": 1014.4880981445312,
+    "y": 829.9673461914062
+  },
+  "scrollWidth": 1910,
+  "width": 1910
+}

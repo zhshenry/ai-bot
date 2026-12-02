@@ -183,10 +183,10 @@ it("keeps activity, shared memory and policy changes admin-only", async () => {
   const b = await bot("Trust authority");
   expect((await api("GET", `/api/bots/${b.id}/activity`)).status).toBe(200);
   expect((await api("GET", `/api/bots/${b.id}/activity`, undefined, member)).status).toBe(403);
-  expect((await api("GET", "/api/team-memory?section=", undefined, member)).status).toBe(403);
-  expect((await api("POST", "/api/team-memory?section=", { kind: "term", name: "Denied", detail: "not admin" }, member)).status).toBe(403);
-  expect((await api("PATCH", "/api/team-memory/fixture?section=", { detail: "not admin" }, member)).status).toBe(403);
-  expect((await api("DELETE", "/api/team-memory/fixture?section=", undefined, member)).status).toBe(403);
+  expect((await api("GET", "/api/account-memory", undefined, member)).status).toBe(403);
+  expect((await api("POST", "/api/account-memory", { kind: "term", name: "Denied", detail: "not admin" }, member)).status).toBe(403);
+  expect((await api("PATCH", "/api/account-memory/fixture", { detail: "not admin" }, member)).status).toBe(403);
+  expect((await api("DELETE", "/api/account-memory/fixture", undefined, member)).status).toBe(403);
   for (const patch of [{ outbound: { policy: "allow" } }, { connectorScopes: null }]) {
     expect((await api("PATCH", `/api/bots/${b.id}`, patch, member)).status).toBe(403);
   }
@@ -408,19 +408,19 @@ it("honors Ask every time enabled while a Full-access send is waiting for dispat
   expect(relayed).toHaveLength(before + 1);
 });
 
-it("applies a bot's team fact at Ask with an Undo only an admin may use, and still refuses restricted memory", async () => {
+it("applies an account-shared fact at Ask with an Undo only an admin may use, and still refuses restricted memory", async () => {
   const b = await bot("Team facts");
   const token = await mint(b.id, b.threadId, "agents");
   const propose = (detail: string) => api("POST", "/api/internal/team-memory",
     { fromBotId: b.id, fromThreadId: b.threadId, kind: "person", name: "Alex", detail }, token);
-  const remembered = async () => (await api("GET", "/api/team-memory?section=")).body.entries
+  const remembered = async () => (await api("GET", "/api/account-memory")).body.entries
     .filter((entry: any) => entry.name === "Alex" && entry.status === "accepted").map((entry: any) => entry.detail);
   const first = await propose("original");
   expect(first.status, JSON.stringify(first.body)).toBe(201);
   expect(first.body).toMatchObject({ status: "applied", state: "applied" });
   expect(await remembered()).toEqual(["original"]);
   expect((await cards(b.threadId)).find((row: any) => row.card?.requestId === first.body.requestId).card)
-    .toMatchObject({ title: "Remembered for the team", answered: "allow", autoApplied: true, options: [] });
+    .toMatchObject({ title: "Remembered for the account", answered: "allow", autoApplied: true, options: [] });
   const replacement = await propose("replacement");
   expect(replacement.body.state).toBe("applied");
   expect(await remembered()).toEqual(["replacement"]);
@@ -438,7 +438,7 @@ it("applies a bot's team fact at Ask with an Undo only an admin may use, and sti
   const roomToken = await mint(publicBot.id, roomThread, "agents");
   expect((await api("POST", "/api/internal/team-memory", { fromBotId: publicBot.id, fromThreadId: roomThread,
     kind: "term", name: "Private room term", detail: "cannot share with sibling bots" }, roomToken)).status).toBe(403);
-  expect((await api("POST", "/api/team-memory?section=", { kind: "term", name: "Human", detail: "approved by admin" })).status).toBe(201);
+  expect((await api("POST", "/api/account-memory", { kind: "term", name: "Human", detail: "approved by admin" })).status).toBe(201);
 });
 
 it("puts a bot's fact into every teammate's prompt at once, and Undo takes it back out", async () => {
@@ -451,7 +451,7 @@ it("puts a bot's fact into every teammate's prompt at once, and Undo takes it ba
   expect(JSON.stringify((await api("GET", `/api/bots/${b.id}/system-prompt`)).body)).toContain(detail);
   expect((await api("POST", `/api/threads/${b.threadId}/undo`, { requestId: proposed.body.requestId })).body).toMatchObject({ ok: true, undone: true });
   expect(JSON.stringify((await api("GET", `/api/bots/${b.id}/system-prompt`)).body)).not.toContain(detail);
-  expect((await api("GET", "/api/team-memory?section=")).body.entries.some((entry: any) => entry.name === name)).toBe(false);
+  expect((await api("GET", "/api/account-memory")).body.entries.some((entry: any) => entry.name === name)).toBe(false);
   expect((await cards(b.threadId)).find((row: any) => row.card?.requestId === proposed.body.requestId).card).toMatchObject({ undone: true });
   expect((await api("POST", `/api/threads/${b.threadId}/undo`, { requestId: proposed.body.requestId })).body).toMatchObject({ alreadyUndone: true });
 });

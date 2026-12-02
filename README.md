@@ -143,7 +143,7 @@ SHA256SUMS.txt
 
 ## 当前验证边界
 
-- v0.1.0 已通过 Windows x64 安装与公开文件下载验收；Linux 安装和首次真实跨版本升级尚未验收。
+- 当前产品仅支持 Windows x64；Linux 主机版本与 Antigravity 接入已退役，见[退役验收](docs/requirements/shared/rel005-upstream-retirement-and-identity/platform-antigravity-retirement-20261202.md)。v0.1.0 已通过 Windows x64 安装与公开文件下载验收；首次真实跨版本升级尚未验收。
 - 全量回归仍存在失败与未完成项，详见[发布验收记录](docs/verification/release-v0.1.0-20261129.md)。
 - 应用内公网反馈已完成服务器接收、私有 GitHub 建单、状态回执和同编号去重的线上验收，也可以导出反馈包。WeLink 送达和 GrokBot 接管仍未完成线上验收，见[反馈链路核查](docs/verification/feedback-live-20261129.md)。
 - 本机 AI 软件的真实账号、外部模型、可选云服务及 USB 手机等能力需要对应环境；模拟回归不代表这些服务或硬件全部验证通过。

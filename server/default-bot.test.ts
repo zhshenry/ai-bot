@@ -231,7 +231,7 @@ describe("MausBot, every person's helper", () => {
     expect(mdb.attentionRows(0).filter((row) => row.kind === "options")).toEqual([]);
   });
 
-  it("is hidden, never deleted or archived, and a hidden MausBot is never made again", () => {
+  it("rejects sidebar hiding and protects the default bot while retaining legacy records", () => {
     const store = new Store(selection);
     const maus = boot(store)!;
     const other = store.createBot({ name: "Writer" });
@@ -240,7 +240,8 @@ describe("MausBot, every person's helper", () => {
     expect(defaultBotPatchRefusal(maus, { hidden: true })).toContain("choose Hide in its sidebar menu");
     expect(defaultBotPatchRefusal(other, { sidebarHidden: true })).toMatch(/Only the default bot/);
     expect(defaultBotPatchRefusal(maus, { sidebarHidden: "yes" })).toBe("sidebarHidden must be true or false");
-    expect(defaultBotPatchRefusal(maus, { sidebarHidden: true })).toBeNull();
+    expect(defaultBotPatchRefusal(maus, { sidebarHidden: true })).toBe("Sidebar hiding is not supported.");
+    expect(defaultBotPatchRefusal(maus, { sidebarHidden: false })).toBeNull();
     store.patchBot(maus.id, { sidebarHidden: true });
     const restarted = new Store(selection);
     boot(restarted);
@@ -296,7 +297,7 @@ describe("MausBot, every person's helper", () => {
     expect(store.bots).toHaveLength(3);
   });
 
-  it("holds a Chief's tools, never more than its member: a User's MausBot holds none", () => {
+  it("shares basic Bot tools across roles while thread retry remains a Chief tool", () => {
     const store = new Store(selection);
     const place = boot(store)!;
     const member = ensureDefaultBot(store, { dataDir: DATA_DIR, person: "user@example.com", team: "Acme" })!;
@@ -306,7 +307,8 @@ describe("MausBot, every person's helper", () => {
     expect([chiefLevel(member), chiefLevel(admin)]).toEqual([false, false]);
     readTeamRolesWith((email) => email === "admin@example.com" ? "admin" : email === "user@example.com" ? "member" : null);
     expect([chiefLevel(member), chiefLevel(admin)]).toEqual([false, true]);
-    expect(tools(member)).not.toContain("create_bot");
+    expect(tools(member)).toContain("create_bot");
+    expect(tools(member)).not.toContain("retry_thread");
     expect(tools(admin)).toContain("create_bot");
   });
 

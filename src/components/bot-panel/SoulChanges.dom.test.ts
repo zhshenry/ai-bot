@@ -53,10 +53,10 @@ it("says who changed the instructions, the bot, an outside edit or a team setup,
   fixture.rows = [row({ id: "r3", actor: "bot", via: "card:m1" }), row({ id: "r2", via: "disk", added: 0, removed: 1 }), row({ id: "r1", actor: "bot", via: "team-setup" })];
   await render();
   const list = host.querySelector("[data-panel-row=soul-changes]")!;
-  expect(list.textContent).toContain("Scout added 1 line to the instructions");
-  expect(list.textContent).toContain("You removed 1 line from the instructions");
+  expect(list.textContent).toContain("Scout added 1 line to the role instructions");
+  expect(list.textContent).toContain("You removed 1 line from the role instructions");
   expect(list.textContent).toContain("changed outside the app");
-  expect(list.textContent).toContain("Team setup added 1 line to the instructions");
+  expect(list.textContent).toContain("Team setup added 1 line to the role instructions");
   const undo = [...list.querySelectorAll("button")].find((button) => button.textContent?.includes("Undo"))!;
   await act(async () => { undo.click(); });
   expect(fixture.flushBotPatches).toHaveBeenCalledWith("scout");

@@ -1,0 +1,68 @@
+{
+  "order": [
+    "providers",
+    "images",
+    "voice-calls",
+    "routing",
+    "ai-capabilities"
+  ],
+  "desktop": {
+    "height": 1075,
+    "local": "接入本地模型检测 Ollama 或 LM Studio，加入上方的模型连接。",
+    "order": [
+      {
+        "bottom": 376.0377655029297,
+        "id": "providers",
+        "y": 250.046630859375
+      },
+      {
+        "bottom": 456.02842712402344,
+        "id": "images",
+        "y": 408.0340270996094
+      },
+      {
+        "bottom": 722.0032196044922,
+        "id": "voice-calls",
+        "y": 488.0246887207031
+      },
+      {
+        "bottom": 801.9939117431641,
+        "id": "routing",
+        "y": 753.99951171875
+      },
+      {
+        "bottom": 897.9827079772949,
+        "id": "ai-capabilities",
+        "y": 833.9901733398438
+      }
+    ],
+    "width": 1910
+  },
+  "narrow": {
+    "height": 800,
+    "hit": true,
+    "last": true,
+    "overflow": false,
+    "width": 430
+  },
+  "localEntryExpanded": {
+    "desktop": true,
+    "narrow": true,
+    "panels": [
+      "Ollama",
+      "LM Studio"
+    ]
+  },
+  "consoleErrors": [],
+  "focusedRegression": {
+    "passed": 1,
+    "failed": 0,
+    "notSelected": 35
+  },
+  "types": "passed",
+  "lint": "passed",
+  "uiBuild": "passed",
+  "whitespace": "passed",
+  "fixtureOnly": true,
+  "published": false
+}

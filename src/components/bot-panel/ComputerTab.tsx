@@ -34,7 +34,7 @@ export function useOpenComputer(bot: Pick<Bot, "id">) {
   const layout = use(BotComputerLayoutContext);
   return (view?: ComputerPanelView) => {
     if (!open || view) writeComputerPanelView(bot.id, view ?? "computer");
-    rememberComputerPanelOpen({ botId: bot.id, opener: document.activeElement instanceof HTMLElement ? document.activeElement : null, tabs: true });
+    rememberComputerPanelOpen({ botId: bot.id, opener: document.activeElement instanceof HTMLElement ? document.activeElement : null, tabs: true, view });
     dispatch({ type: "toggleComputer", open: true });
     if (open && (layout?.computerVisible ?? true)) focusComputerPanelEntry(document.querySelector("[data-computer-panel]"));
   };

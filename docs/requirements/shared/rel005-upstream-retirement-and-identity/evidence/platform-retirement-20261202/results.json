@@ -1,0 +1,90 @@
+{
+  "date": "2026-12-02",
+  "started": "2026-12-01",
+  "capturedAt": "2026-12-01T16:37:45.074Z",
+  "head": "6ba6a39cb071e6c45639c30aad90999059064dd1",
+  "scope": "Current main workspace only; no old-candidate synchronization, commit, push, installation or release",
+  "tests": {
+    "focused": {
+      "files": 11,
+      "passed": 196,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failures": []
+    },
+    "shared": {
+      "files": 14,
+      "passed": 421,
+      "failed": 1,
+      "skipped": 74,
+      "todo": 0,
+      "failures": [
+        {
+          "file": "src/lib/team-bulk-settings.test.ts",
+          "name": "team-wide settings is offered in the team menu only when the caller passes the owner's action",
+          "message": "AssertionError: expected '<button type=\"button\" role=\"menuitem\"…' to contain 'Set for all bots in this group…'\n   "
+        }
+      ]
+    },
+    "desktop": {
+      "files": 11,
+      "passed": 346,
+      "failed": 2,
+      "skipped": 13,
+      "todo": 0,
+      "failures": [
+        {
+          "file": "src/lib/glass-surface.test.ts",
+          "name": "glass surface lives outside every skin block, and every skin still defines the tokens it reads",
+          "message": "AssertionError: expected [ …(15) ] to have a length of 21 but got 15\n   "
+        },
+        {
+          "file": "src/lib/glass-surface.test.ts",
+          "name": "glass surface sits in a safe area clear of the window's own buttons, at every window size",
+          "message": "AssertionError: PluginsPanel.tsx: expected 'import { useDeferredValue, useEffect,…' to match /className=\"glass-surface glass-popup /\n   "
+        }
+      ]
+    },
+    "docs-check": {
+      "files": 2,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failures": []
+    }
+  },
+  "ui": {
+    "status": "passed",
+    "scope": "Owned isolated server and headless Windows Chrome; disposable home/profile; no user data, provider sign-in, install or paid API",
+    "browser": "Browser plugin not available; local Playwright",
+    "checks": [
+      "Retired HTTP endpoints return 410 and leave synthetic saved configuration and credentials untouched",
+      "Running fleet retains Pi and exposes no Antigravity driver",
+      "Rendered model settings retain supported connections and have no Antigravity account, setup or sign-in entry",
+      "Rendered runtime settings have no Linux host-control setup; existing desktop environment settings remain available",
+      "430px settings layout has no document horizontal overflow",
+      "A normal Pi SDK turn settles with a response through the owned loopback model fixture"
+    ],
+    "pageErrors": []
+  },
+  "checks": {
+    "frontendTypes": "passed",
+    "productionServerTypes": "passed",
+    "frontendBuild": "passed",
+    "bundledServer": "passed",
+    "packagedServerSmoke": "passed",
+    "electronSyntax": "passed, 394 modules",
+    "changedCodeLint": "passed",
+    "localeCatalogs": "passed",
+    "deletedImports": "none",
+    "completeServerTypes": "blocked by two pre-existing test type errors",
+    "fullWindowsRunner": "not run",
+    "realNSISInstall": "not run"
+  },
+  "preExistingTypeErrors": [
+    "server/mcp-remote-proxy.test.ts:153 StdioServer optional args versus required args",
+    "server/trigger-tools.test.ts:92 AgentTrigger sameConversation is not present on every variant"
+  ]
+}

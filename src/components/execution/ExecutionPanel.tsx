@@ -198,11 +198,12 @@ export function ExecutionPanel({ bot, target, embedded = false }: { bot?: Bot; t
 
 function ExecutionCard({ root, bot, activity, open, focused, onToggle, onSnapshot }: { root: TraceRootSummary; bot?: Bot; activity: ActivityRow[]; open: boolean; focused: boolean; onToggle(): void; onSnapshot(detail: TraceDetail): void }) {
   const bots = useStoreSelector(state => state.bots);
+  const title = runTitle(root, bots);
   const [detail, setDetail] = useState<TraceDetail | null>(null);
   const loaded = useCallback((next: TraceDetail) => { setDetail(next); onSnapshot(next); }, [onSnapshot]);
   return <article className={cn("min-w-0 overflow-hidden rounded-[12px] border border-hairline/50 bg-app", focused && "ring-1 ring-inset ring-accent/30")} data-execution-focused={focused}>
-    <button type="button" aria-expanded={open} onClick={onToggle} className="w-full cursor-pointer px-3 py-3 text-left hover:bg-raised/40">
-      <span className="flex items-start gap-2"><span className="min-w-0 flex-1 break-words text-[14px] font-medium leading-5 text-ink">{runTitle(root, bots)}</span><RunStatus root={root} detail={detail} /><time className="shrink-0 pt-0.5 text-[12px] tabular-nums text-ink-secondary">{stamp(root.startedAt)}</time>{open ? <ChevronDown size={14} className="mt-1 shrink-0 text-ink-secondary" /> : <ChevronRight size={14} className="mt-1 shrink-0 text-ink-secondary" />}</span>
+    <button type="button" aria-expanded={open} onClick={onToggle} className="w-full cursor-pointer px-3 py-2 text-left hover:bg-raised/40">
+      <span className="flex items-center gap-2"><span title={title} className="min-w-0 flex-1 truncate text-[14px] font-medium leading-5 text-ink">{title}</span><RunStatus root={root} detail={detail} /><time className="shrink-0 text-[12px] tabular-nums text-ink-secondary">{stamp(root.startedAt)}</time>{open ? <ChevronDown size={14} className="shrink-0 text-ink-secondary" /> : <ChevronRight size={14} className="shrink-0 text-ink-secondary" />}</span>
       <RunMeta root={root} />
     </button>
     {open && <ExecutionDetail root={root} bot={bot} activity={activity} onLoaded={loaded} />}

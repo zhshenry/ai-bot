@@ -1,0 +1,83 @@
+{
+  "status": "passed",
+  "scope": "Owned isolated Electron, temporary ledger/profile/home, synthetic Token records only",
+  "browser": "Browser plugin not available; regular Playwright via owned Electron CDP",
+  "checks": [
+    {
+      "label": "Live API: empty ledger, no currency fields, no-store, invalid zone and client denial passed"
+    },
+    {
+      "label": "Live API: three-year history and cached input counted exactly once",
+      "totals": {
+        "asOf": "2026-12-01T07:42:11.902Z",
+        "timeZone": "Asia/Shanghai",
+        "today": {
+          "input": 21000,
+          "output": 5000,
+          "cachedInput": 13000,
+          "total": 26000,
+          "partialTurns": 0,
+          "unavailableTurns": 0
+        },
+        "month": {
+          "input": 21000,
+          "output": 5000,
+          "cachedInput": 13000,
+          "total": 26000,
+          "partialTurns": 0,
+          "unavailableTurns": 0
+        },
+        "allTime": {
+          "input": 1061000,
+          "output": 265000,
+          "cachedInput": 733000,
+          "total": 1326000,
+          "partialTurns": 0,
+          "unavailableTurns": 0
+        }
+      }
+    },
+    {
+      "label": "Chinese desktop: canonical settings Tab, real totals, input/output/cache breakdown and no money"
+    },
+    {
+      "label": "Keyboard refresh reads newly appended usage"
+    },
+    {
+      "label": "Settings search and return from sibling About page reach the same Token Tab"
+    },
+    {
+      "label": "Page states: error/retry, delayed read with disabled refresh, and explicit empty ledger passed"
+    },
+    {
+      "label": "Live API: unreadable historical month returns 503 rather than zero"
+    },
+    {
+      "label": "English dark 390px layout and reduced motion retain exact totals without horizontal overflow",
+      "width": 390,
+      "document": 390,
+      "card": {
+        "x": 17,
+        "y": 213,
+        "width": 346,
+        "height": 264,
+        "top": 213,
+        "right": 363,
+        "bottom": 477,
+        "left": 17
+      },
+      "rootSkin": "midnight"
+    },
+    {
+      "label": "Escape closes settings; no renderer page errors"
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 410 (Gone)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 410 (Gone)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "pageErrors": []
+}

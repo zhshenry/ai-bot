@@ -1,0 +1,6 @@
+server/routine-schedules.ts(58,95): error TS2339: Property 'timeZone' does not exist on type '{ type: "daily"; time: string; weekdays: number[]; }'.
+server/routine-schedules.ts(58,127): error TS2339: Property 'timeZone' does not exist on type '{ type: "daily"; time: string; weekdays: number[]; }'.
+server/routine-schedules.ts(136,88): error TS2339: Property 'timeZone' does not exist on type '{ type: "daily"; time: string; weekdays: number[]; }'.
+server/routine-schedules.ts(136,164): error TS2339: Property 'timeZone' does not exist on type '{ type: "daily"; time: string; weekdays: number[]; }'.
+server/routine-schedules.ts(198,16): error TS2339: Property 'timeZone' does not exist on type '{ type: "daily"; time: string; weekdays: number[]; }'.
+server/routine-schedules.ts(198,149): error TS2339: Property 'timeZone' does not exist on type '{ type: "daily"; time: string; weekdays: number[]; }'.

@@ -8,7 +8,6 @@ import { activeLocale, activePackComplete, t } from "@/lib/i18n";
 import { updaterMessage, useUpdaterState } from "@/lib/updater";
 import { productName } from "../lib/brand";
 import { BrowserProfilesManager } from "./BrowserProfilesManager";
-import { UsbPhoneTakeoverSettings } from "./UsbPhoneTakeoverSettings";
 import { MoreText, SettingRow, SettingsGroup, SettingsRows, Switch } from "./SettingsPrimitives";
 import { LearnedSkillsSettings } from "./ShareLearnedSkillsSettings";
 
@@ -218,7 +217,7 @@ export function ExperimentalFeaturesRow() {
   };
 
   return (
-    <SettingsGroup label={t("settings.experimental.title")} description={t("settings.experimental.short")} block="early-features">
+    <SettingsGroup label={t("settings.experimental.title")} block="early-features">
       <SettingsRows>
         <SettingRow title={t("settings.experimental.skillAuthoring")} tag={t("settings.early.tag")} subtitle={<MoreText short={t("settings.experimental.skillAuthoringShort")} long={t("settings.experimental.skillAuthoringDetail")} />}
           message={error ? <span role="alert" className="text-danger">{error}</span> : undefined}>
@@ -231,7 +230,6 @@ export function ExperimentalFeaturesRow() {
           />
         </SettingRow>
         <LearnedSkillsSettings />
-        <UsbPhoneTakeoverSettings />
       </SettingsRows>
     </SettingsGroup>
   );

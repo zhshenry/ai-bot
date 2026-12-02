@@ -1,4 +1,15 @@
-# Departments and shared instructions
+# Bot groups and account shared memory
+
+2026-12-01：分组共享指示与分组记忆已退役，当前范围见
+[REL013](../requirements/shared/rel013-account-shared-memory/proposal.md)。
+账号共享记忆使用独立存储，Bot 迁组不切换规则或记忆；历史数据不自动合并。
+当前验收以该需求的 [QA](../requirements/shared/rel013-account-shared-memory/qa.md)
+为准，包含实际 Pi 回合、隔离重启、权限边界与设置界面。
+
+下文保留此前团队组织、模板和电脑验收记录。其中关于共享指示的描述是历史行为，
+不能用于恢复已退役入口；当前生命周期与画布脚本已改用账号共享记忆。
+
+## Historical department verification
 
 A department (the sidebar's bot group; `section` in the data and API) is a named membership group. It can be empty, and it
 never limits which bots work together: every bot reaches every other bot, and a department only decides which Chief is in

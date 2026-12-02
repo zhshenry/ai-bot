@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-01",
+  "scope": "Compact execution cards and single-line titles",
+  "tests": {
+    "passed": 12,
+    "failed": 0
+  },
+  "types": "passed",
+  "strictLint": "passed",
+  "build": "passed with existing Rollup annotation and chunk-size warnings",
+  "whitespace": "passed",
+  "ui": {
+    "desktop": {
+      "height": 1075,
+      "width": 1910
+    },
+    "narrow": {
+      "height": 800,
+      "width": 430
+    },
+    "records": 5,
+    "titleHeightPx": 20,
+    "headerHeightPx": 58,
+    "cardHeightPx": 60,
+    "fullTitleTooltip": true,
+    "statusAndTimeInside": true,
+    "noHorizontalOverflow": true,
+    "keyboardExpandCollapse": true,
+    "consoleErrors": 0
+  },
+  "isolatedFixture": {
+    "data": "temporary",
+    "model": "scripted loopback via real Pi SDK",
+    "closed": true
+  },
+  "release": "local only; not committed, pushed, installed or released"
+}

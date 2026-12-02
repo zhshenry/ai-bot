@@ -30,17 +30,11 @@ const render = (props: Parameters<typeof ComposerContextMenu>[0]) => act(async (
 });
 const trigger = () => host.querySelector<HTMLButtonElement>("[data-composer-context] > button")!;
 const panel = () => host.querySelector<HTMLElement>("[data-context-panel]");
-let detailsAtOpen = false;
 const press = (element: HTMLElement) => act(async () => {
   element.click(); await new Promise((resolve) => setTimeout(resolve, 0));
-  const details = panel()?.querySelector<HTMLButtonElement>("[data-context-details]");
-  if (element === trigger() && detailsAtOpen && details?.getAttribute("aria-expanded") === "false") {
-    details.click(); await new Promise((resolve) => setTimeout(resolve, 0));
-  }
 });
-const words = () => panel()!.textContent!.replace("Detailed settings", "").replace(/\s+/g, " ");
+const words = () => panel()!.textContent!.replace(/\s+/g, " ");
 const requests = () => fetched.mock.calls.map(([url, init]) => [String(url).replace(/^.*(?=\/api\/)/, ""), JSON.parse(String((init as RequestInit).body))]);
-const advancedMode = () => { detailsAtOpen = true; };
 const posted = () => requests().filter(([path]) => !path.endsWith("/context"));
 const counted: ContextBreakdown = {
   tokens: 136_000, window: 200_000,
@@ -56,7 +50,6 @@ const counted: ContextBreakdown = {
 };
 
 beforeEach(() => {
-  detailsAtOpen = false;
   breakdown = null;
   fetched = vi.fn(async (url: unknown) => new Response(String(url).endsWith("/context") ? JSON.stringify({ threadId: "t1", breakdown }) : "{}", { status: 200, headers: { "content-type": "application/json" } }));
   vi.stubGlobal("fetch", fetched);
@@ -75,18 +68,17 @@ afterEach(() => {
 
 describe("the composer's context button", () => {
   it("names how full the chat is and opens a panel with the share used and both actions", async () => {
-    breakdown = counted;
     await render({ bot: chat({ tokens: 136_000, window: 200_000 }) });
     expect(trigger().getAttribute("aria-label")).toBe("Context 68%");
     expect(trigger().getAttribute("aria-expanded")).toBe("false");
     expect(panel()).toBeNull();
     await press(trigger());
     expect(trigger().getAttribute("aria-expanded")).toBe("true");
-    expect(words()).toBe("Context68% usedCompact contextStart fresh");
+    expect(words()).toBe("Context68% used136k of 200k tokensCompact contextStart fresh");
     expect(panel()!.querySelector("[data-context-meter]")!.getAttribute("data-context-meter")).toBe("68");
     expect([...panel()!.querySelectorAll<HTMLButtonElement>("[data-context-compact], [data-context-fresh]")].map((button) => [button.textContent, button.disabled]))
       .toEqual([["Compact context", false], ["Start fresh", false]]);
-    expect(requests()).toEqual([]);
+    expect(requests()).toEqual([["/api/bots/b1/context", { threadId: "t1" }]]);
     await act(async () => { window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); });
     expect(panel()).toBeNull();
   });
@@ -124,20 +116,19 @@ describe("the composer's context button", () => {
     expect(document.activeElement).toBe(trigger());
   });
 
-  it("keeps token counts out of Simple mode: a reading without a window shows as none, a room bot by name alone", async () => {
+  it("shows measured tokens without a known window, in both a chat and a room", async () => {
     await render({ bot: chat({ tokens: 170_000 }) });
     expect(trigger().getAttribute("aria-label")).toBe("Context");
     await press(trigger());
-    expect(words()).toBe("ContextNo reading yet. It shows after the bot's next reply.Compact contextStart fresh");
+    expect(words()).toBe("Context170k tokensCompact contextStart fresh");
     await press(trigger());
     await render({ group: { id: "g1", memberContext: { s: { tokens: 170_000 } } } as unknown as Group, members: [{ id: "s", name: "Scout" }] as Bot[] });
     await press(trigger());
-    expect(words()).toBe("Context of each bot in this roomScoutCompact context");
-    expect(requests()).toEqual([]);
+    expect(words()).toBe("Context of each bot in this roomScout170k tokensCompact context");
+    expect(requests()).toEqual([["/api/bots/b1/context", { threadId: "t1" }]]);
   });
 
-  it("in Advanced mode adds the tokens and asks the engine what fills the context when the panel opens", async () => {
-    advancedMode();
+  it("shows tokens and asks the engine what fills the context as soon as the panel opens", async () => {
     breakdown = counted;
     await render({ bot: chat({ tokens: 136_000, window: 200_000 }) });
     expect(requests()).toEqual([]);
@@ -154,7 +145,6 @@ describe("the composer's context button", () => {
   });
 
   it("takes the total from the engine's count when it differs from the last turn's reading", async () => {
-    advancedMode();
     breakdown = {
       tokens: 6_000, window: 200_000,
       categories: [
@@ -188,7 +178,6 @@ describe("the composer's context button", () => {
   });
 
   it("shows no count after the chat was summarized, even when the engine still answers, until a new turn ends", async () => {
-    advancedMode();
     const before: ContextBreakdown = {
       tokens: 6_000, window: 200_000,
       categories: [{ id: "system_prompt", kind: "used", tokens: 1_900 }, { id: "messages", kind: "used", tokens: 4_100 }, { id: "free_space", kind: "free", tokens: 194_000 }],
@@ -228,7 +217,6 @@ describe("the composer's context button", () => {
   });
 
   it("drops the count and asks again when another branch of the conversation is picked", async () => {
-    advancedMode();
     const bot = chat({ tokens: 12, window: 200_000 }, {
       id: "b5", activeLeafId: "m2",
       messages: [line("m1", "user"), line("m2", "bot", "text", { parentId: "m1" }), line("m2b", "bot", "text", { parentId: "m1" })],
@@ -249,7 +237,6 @@ describe("the composer's context button", () => {
   });
 
   it("keeps the total alone when the engine has no count, and the last count on screen while a new one loads", async () => {
-    advancedMode();
     await render({ bot: chat({ tokens: 136_000, window: 200_000 }, { id: "b2" }) });
     await press(trigger());
     expect(words()).toContain("68% used");
@@ -274,7 +261,6 @@ describe("the composer's context button", () => {
   });
 
   it("keeps the newest count when an older request answers last, also for a panel mounted afterwards", async () => {
-    advancedMode();
     const bot = chat({ tokens: 12, window: 200_000 }, { id: "b5" });
     const waiting: Array<(response: Response) => void> = [];
     fetched.mockImplementation(() => new Promise<Response>((resolve) => waiting.push(resolve)));
@@ -313,15 +299,14 @@ describe("the composer's context button", () => {
     expect(words()).toContain("No reading yet");
   });
 
-  it("in Advanced mode adds each room bot's tokens under its share, and keeps them out of Simple mode", async () => {
+  it("always shows each room bot's tokens under its share, including after reopening", async () => {
     const members = [{ id: "s", name: "Scout" }, { id: "q", name: "Quill" }] as Bot[];
     const group = { id: "g1", memberContext: { s: { tokens: 170_000, window: 200_000 }, q: { tokens: 41_400, window: 200_000 } } } as unknown as Group;
     const meters = () => [...panel()!.querySelectorAll("[data-context-member] [data-context-meter]")].map((meter) => [...meter.children].map((part) => part.textContent));
     await render({ group, members });
     await press(trigger());
-    expect(meters()).toEqual([["Scout85% used", ""], ["Quill21% used", ""]]);
+    expect(meters()).toEqual([["Scout85% used", "", "170k of 200k tokens"], ["Quill21% used", "", "41.4k of 200k tokens"]]);
     await press(trigger());
-    advancedMode();
     await render({ group, members });
     await press(trigger());
     expect(meters()).toEqual([["Scout85% used", "", "170k of 200k tokens"], ["Quill21% used", "", "41.4k of 200k tokens"]]);

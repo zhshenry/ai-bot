@@ -726,24 +726,6 @@ function failRpc(msg: { method: string; id: unknown }): boolean {
   return true;
 }
 
-const antigravityConversations = process.env.FAKE_ACP_AGY_STEPS_FILE && process.env.GEMINI_HOME
-  ? `${process.env.GEMINI_HOME}/antigravity-acp/conversations` : null;
-if (antigravityConversations) mkdirSync(antigravityConversations, { recursive: true });
-
-function appendAntigravitySteps(sessionId: unknown): void {
-  const file = process.env.FAKE_ACP_AGY_STEPS_FILE, directory = antigravityConversations;
-  if (!file || !directory || typeof sessionId !== "string" || !existsSync(file)) return;
-  const { DatabaseSync } = process.getBuiltinModule("node:sqlite");
-  const database = new DatabaseSync(`${directory}/${sessionId}.db`);
-  try {
-    database.exec("CREATE TABLE IF NOT EXISTS steps (idx INTEGER PRIMARY KEY, step_type INTEGER, step_payload BLOB)");
-    const insert = database.prepare("INSERT INTO steps (step_type, step_payload) VALUES (?, ?)");
-    for (const [type, text] of JSON.parse(readFileSync(file, "utf8")) as Array<[number, string]>) insert.run(type, Buffer.from(text));
-  } finally {
-    database.close();
-  }
-}
-
 async function httpMcpCall(entry: AnyMcpEntry, name: string, args: Record<string, unknown>): Promise<string> {
   const post = await httpMcp(entry, { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "fake-acp", version: "1" } });
   const result = await post({ id: 2, method: "tools/call", params: { name, arguments: args } });
@@ -1366,7 +1348,6 @@ function handle(msg: any) {
       if (process.env.FAKE_ACP_DUMP && process.env.FAKE_ACP_DUMP_PROMPT === "1") {
         writeFileSync(`${process.env.FAKE_ACP_DUMP}.prompt.json`, JSON.stringify(msg.params?.prompt ?? null, null, 2));
       }
-      appendAntigravitySteps(msg.params?.sessionId);
       if (process.env.FAKE_ACP_PROMPT_STDERR) {
         process.stderr.write(`${process.env.FAKE_ACP_PROMPT_STDERR}\n`);
         if (process.env.FAKE_ACP_PROMPT_STDERR_THEN === "hang") return;

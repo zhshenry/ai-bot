@@ -1,0 +1,879 @@
+[
+  {
+    "definitions": 4,
+    "files": 4,
+    "sameContext": false,
+    "rows": [
+      {
+        "file": "server/drivers/acp/devin.test.ts",
+        "line": 207,
+        "title": "starts nothing when the instance is created",
+        "contexts": [
+          "\"Devin ACP driver\""
+        ],
+        "scope": "7438",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "c19e0edda9a7dfc09bf90441c91644c69eb9e32c1b22e7356d3bfedb7293026f",
+        "tokenLength": 176,
+        "matchers": [
+          "toBe"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\n    await create();\n    expect(existsSync(join(scratch, \"launch.json\"))).toBe(false);\n  }"
+      },
+      {
+        "file": "server/drivers/acp/kiro.test.ts",
+        "line": 153,
+        "title": "starts nothing when the instance is created",
+        "contexts": [
+          "\"Kiro ACP driver\""
+        ],
+        "scope": "5862",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "c19e0edda9a7dfc09bf90441c91644c69eb9e32c1b22e7356d3bfedb7293026f",
+        "tokenLength": 176,
+        "matchers": [
+          "toBe"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\n    await create();\n    expect(existsSync(join(scratch, \"launch.json\"))).toBe(false);\n  }"
+      },
+      {
+        "file": "server/drivers/acp/mistral-vibe.test.ts",
+        "line": 100,
+        "title": "starts nothing when the instance is created",
+        "contexts": [
+          "\"Mistral (Vibe) ACP driver\""
+        ],
+        "scope": "883",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "c19e0edda9a7dfc09bf90441c91644c69eb9e32c1b22e7356d3bfedb7293026f",
+        "tokenLength": 176,
+        "matchers": [
+          "toBe"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\n    await create();\n    expect(existsSync(join(scratch, \"launch.json\"))).toBe(false);\n  }"
+      },
+      {
+        "file": "server/drivers/acp/omp.test.ts",
+        "line": 94,
+        "title": "starts nothing when the instance is created",
+        "contexts": [
+          "\"OMP ACP driver\""
+        ],
+        "scope": "955",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "c19e0edda9a7dfc09bf90441c91644c69eb9e32c1b22e7356d3bfedb7293026f",
+        "tokenLength": 176,
+        "matchers": [
+          "toBe"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n    await create();\r\n    expect(existsSync(join(scratch, \"launch.json\"))).toBe(false);\r\n  }"
+      }
+    ]
+  },
+  {
+    "definitions": 2,
+    "files": 1,
+    "sameContext": false,
+    "rows": [
+      {
+        "file": "scripts/release-ci.test.ts",
+        "line": 148,
+        "title": "stops on a red gate instead of retrying it",
+        "contexts": [
+          "\"release CI gate\""
+        ],
+        "scope": "6908",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "466e8b86b1629a2d4d5e8d4ea49650b29de0a1ddac454a7634693602938d501c",
+        "tokenLength": 532,
+        "matchers": [
+          "toMatchObject",
+          "toEqual"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n    const { calls, options } = fakeGitHub([{ runs: [run(1, \"push\", \"completed\")], jobs: { 1: red() } }]);\r\n    expect(await waitForReleaseCi(options)).toMatchObject({ ok: false, reason: expect.stringContaining(\"failed: run 1\") });\r\n    expect(call"
+      },
+      {
+        "file": "scripts/release-ci.test.ts",
+        "line": 212,
+        "title": "still stops on the commit's red push run",
+        "contexts": [
+          "\"a run of Linux's shards alone is no proof\""
+        ],
+        "scope": "10620",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "466e8b86b1629a2d4d5e8d4ea49650b29de0a1ddac454a7634693602938d501c",
+        "tokenLength": 532,
+        "matchers": [
+          "toMatchObject",
+          "toEqual"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n    const { calls, options } = fakeGitHub([{ runs: [run(1, \"push\", \"completed\")], jobs: { 1: red() } }]);\r\n    expect(await waitForReleaseCi(options)).toMatchObject({ ok: false, reason: expect.stringContaining(\"failed: run 1\") });\r\n    expect(call"
+      }
+    ]
+  },
+  {
+    "definitions": 2,
+    "files": 1,
+    "sameContext": false,
+    "rows": [
+      {
+        "file": "src/components/ApprovalCard.i18n.test.ts",
+        "line": 42,
+        "title": "renders a pending command approval in Chinese",
+        "contexts": [
+          "\"Chinese approval cards\""
+        ],
+        "scope": "1088",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "3f7b00e7bd6669a37f56fb56e51282a6f8909805b45853e4ee0a6c2023418712",
+        "tokenLength": 559,
+        "matchers": [
+          "toContain",
+          "toContain",
+          "toContain"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n    setLocale(\"zh\");\r\n    const { message } = commandApproval();\r\n\r\n    const markup = renderToStaticMarkup(createElement(ApprovalCard, {\r\n      bot: { name: \"Mochi\" } as Bot,\r\n      message,\r\n    }));\r\n\r\n    expect(markup).toContain(\"Mochi 想执行命令\""
+      },
+      {
+        "file": "src/components/ApprovalCard.i18n.test.ts",
+        "line": 149,
+        "title": "renders a pending command approval in Chinese",
+        "contexts": [
+          "\"Chinese approval cards with authored titles and wire options\""
+        ],
+        "scope": "4132",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "3f7b00e7bd6669a37f56fb56e51282a6f8909805b45853e4ee0a6c2023418712",
+        "tokenLength": 559,
+        "matchers": [
+          "toContain",
+          "toContain",
+          "toContain"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n    setLocale(\"zh\");\r\n    const { message } = commandApproval();\r\n\r\n    const markup = renderToStaticMarkup(createElement(ApprovalCard, {\r\n      bot: { name: \"Mochi\" } as Bot,\r\n      message,\r\n    }));\r\n\r\n    expect(markup).toContain(\"Mochi 想执行命令\""
+      }
+    ]
+  },
+  {
+    "definitions": 2,
+    "files": 1,
+    "sameContext": false,
+    "rows": [
+      {
+        "file": "src/components/ApprovalCard.i18n.test.ts",
+        "line": 56,
+        "title": "renders a denied command approval in Chinese",
+        "contexts": [
+          "\"Chinese approval cards\""
+        ],
+        "scope": "1088",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "612f323205cdb20f065556c76ff173dc2ddcd9f4142144e6538066eec0fe2afb",
+        "tokenLength": 328,
+        "matchers": [
+          "toContain"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n    setLocale(\"zh\");\r\n    const { message } = commandApproval(\"deny\");\r\n\r\n    const markup = renderToStaticMarkup(createElement(ApprovalCard, { message }));\r\n\r\n    expect(markup).toContain(\"已拒绝\");\r\n  }"
+      },
+      {
+        "file": "src/components/ApprovalCard.i18n.test.ts",
+        "line": 163,
+        "title": "renders a denied command approval in Chinese",
+        "contexts": [
+          "\"Chinese approval cards with authored titles and wire options\""
+        ],
+        "scope": "4132",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "612f323205cdb20f065556c76ff173dc2ddcd9f4142144e6538066eec0fe2afb",
+        "tokenLength": 328,
+        "matchers": [
+          "toContain"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n    setLocale(\"zh\");\r\n    const { message } = commandApproval(\"deny\");\r\n\r\n    const markup = renderToStaticMarkup(createElement(ApprovalCard, { message }));\r\n\r\n    expect(markup).toContain(\"已拒绝\");\r\n  }"
+      }
+    ]
+  },
+  {
+    "definitions": 2,
+    "files": 1,
+    "sameContext": false,
+    "rows": [
+      {
+        "file": "src/components/ApprovalCard.i18n.test.ts",
+        "line": 65,
+        "title": "renders the pending approval strip in Chinese",
+        "contexts": [
+          "\"Chinese approval cards\""
+        ],
+        "scope": "1088",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "b335561a00d8d15d4a4b137b392dcd2e42786e03f6f23e53ec7d9ba75c8cdc44",
+        "tokenLength": 705,
+        "matchers": [
+          "toContain",
+          "toContain",
+          "toContain",
+          "toContain",
+          "toContain"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n    setLocale(\"zh\");\r\n    const { pending } = commandApproval();\r\n\r\n    const markup = renderToStaticMarkup(createElement(PendingApprovalPanel, {\r\n      pending,\r\n      count: 3,\r\n      index: 1,\r\n    }));\r\n\r\n    expect(markup).toContain('aria-lab"
+      },
+      {
+        "file": "src/components/ApprovalCard.i18n.test.ts",
+        "line": 172,
+        "title": "renders the pending approval strip in Chinese",
+        "contexts": [
+          "\"Chinese approval cards with authored titles and wire options\""
+        ],
+        "scope": "4132",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "b335561a00d8d15d4a4b137b392dcd2e42786e03f6f23e53ec7d9ba75c8cdc44",
+        "tokenLength": 705,
+        "matchers": [
+          "toContain",
+          "toContain",
+          "toContain",
+          "toContain",
+          "toContain"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n    setLocale(\"zh\");\r\n    const { pending } = commandApproval();\r\n\r\n    const markup = renderToStaticMarkup(createElement(PendingApprovalPanel, {\r\n      pending,\r\n      count: 3,\r\n      index: 1,\r\n    }));\r\n\r\n    expect(markup).toContain('aria-lab"
+      }
+    ]
+  },
+  {
+    "definitions": 2,
+    "files": 1,
+    "sameContext": false,
+    "rows": [
+      {
+        "file": "src/components/ApprovalCard.i18n.test.ts",
+        "line": 82,
+        "title": "speaks a command approval in Chinese",
+        "contexts": [
+          "\"Chinese approval cards\""
+        ],
+        "scope": "1088",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "619f98fa2b8673efb0252a54b108257088207887c5c98f7d5f368f3732262ab1",
+        "tokenLength": 262,
+        "matchers": [
+          "toBe"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n    setLocale(\"zh\");\r\n    const { pending } = commandApproval();\r\n\r\n    expect(spokenApprovalPrompt(pending, \"Mochi\")).toBe(\r\n      \"Mochi 想执行命令。pnpm test。我要允许吗？\",\r\n    );\r\n  }"
+      },
+      {
+        "file": "src/components/ApprovalCard.i18n.test.ts",
+        "line": 189,
+        "title": "speaks a command approval in Chinese",
+        "contexts": [
+          "\"Chinese approval cards with authored titles and wire options\""
+        ],
+        "scope": "4132",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "619f98fa2b8673efb0252a54b108257088207887c5c98f7d5f368f3732262ab1",
+        "tokenLength": 262,
+        "matchers": [
+          "toBe"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n    setLocale(\"zh\");\r\n    const { pending } = commandApproval();\r\n\r\n    expect(spokenApprovalPrompt(pending, \"Mochi\")).toBe(\r\n      \"Mochi 想执行命令。pnpm test。我要允许吗？\",\r\n    );\r\n  }"
+      }
+    ]
+  },
+  {
+    "definitions": 2,
+    "files": 1,
+    "sameContext": false,
+    "rows": [
+      {
+        "file": "src/components/ApprovalCard.i18n.test.ts",
+        "line": 91,
+        "title": "renders command approval actions in Chinese",
+        "contexts": [
+          "\"Chinese approval cards\""
+        ],
+        "scope": "1088",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "e7a222753110fb447cbf8db9cb73afc06e3a87d023050b4c8e5d4502573b07d5",
+        "tokenLength": 899,
+        "matchers": [
+          "toContain",
+          "toContain",
+          "toContain",
+          "toContain",
+          "toContain"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n    setLocale(\"zh\");\r\n    const { pending } = commandApproval();\r\n\r\n    const markup = renderToStaticMarkup(createElement(\r\n      StoreProvider,\r\n      null,\r\n      createElement(PendingApprovalActions, {\r\n        pending,\r\n        threadId: \"thre"
+      },
+      {
+        "file": "src/components/ApprovalCard.i18n.test.ts",
+        "line": 254,
+        "title": "renders command approval actions in Chinese",
+        "contexts": [
+          "\"Chinese approval cards with authored titles and wire options\""
+        ],
+        "scope": "4132",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "e7a222753110fb447cbf8db9cb73afc06e3a87d023050b4c8e5d4502573b07d5",
+        "tokenLength": 899,
+        "matchers": [
+          "toContain",
+          "toContain",
+          "toContain",
+          "toContain",
+          "toContain"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n    setLocale(\"zh\");\r\n    const { pending } = commandApproval();\r\n\r\n    const markup = renderToStaticMarkup(createElement(\r\n      StoreProvider,\r\n      null,\r\n      createElement(PendingApprovalActions, {\r\n        pending,\r\n        threadId: \"thre"
+      }
+    ]
+  },
+  {
+    "definitions": 2,
+    "files": 2,
+    "sameContext": false,
+    "rows": [
+      {
+        "file": "src/components/HtmlFilePreview.dom.test.ts",
+        "line": 32,
+        "title": "keeps the connection hint when the request itself fails",
+        "contexts": [
+          "\"HTML file preview errors\""
+        ],
+        "scope": "1151",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "041ae86c1a6d09e1268d4ba77bf505276475d1d9477c442522b8bc308f86ff58",
+        "tokenLength": 248,
+        "matchers": [
+          "toContain"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n    await open(async () => { throw new TypeError(\"Failed to fetch\"); });\r\n    expect(alertText()).toContain(\"Check your connection\");\r\n  }"
+      },
+      {
+        "file": "src/components/MarkdownFilePreview.dom.test.ts",
+        "line": 68,
+        "title": "keeps the connection hint when the request itself fails",
+        "contexts": [
+          "\"Markdown file preview errors and encodings\""
+        ],
+        "scope": "1065",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "041ae86c1a6d09e1268d4ba77bf505276475d1d9477c442522b8bc308f86ff58",
+        "tokenLength": 248,
+        "matchers": [
+          "toContain"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n    await open(async () => { throw new TypeError(\"Failed to fetch\"); });\r\n    expect(alertText()).toContain(\"Check your connection\");\r\n  }"
+      }
+    ]
+  },
+  {
+    "definitions": 2,
+    "files": 2,
+    "sameContext": false,
+    "rows": [
+      {
+        "file": "server/hosted-access.test.ts",
+        "line": 84,
+        "title": "does not load the historical license module",
+        "contexts": [],
+        "scope": "",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "034a4d1a06ff1a8d51a8d9c2a7cd365503134ac7894b2e798e87e08021cf3b45",
+        "tokenLength": 233,
+        "matchers": [
+          "toBe",
+          "toContain"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\n  expect(existsSync(join(home, \"loaded\"))).toBe(false);\n  expect(log).not.toContain(\"enterprise edition for\");\n}"
+      },
+      {
+        "file": "server/hosted-models-api.test.ts",
+        "line": 77,
+        "title": "does not load a historical license adapter even with model grants",
+        "contexts": [],
+        "scope": "",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "034a4d1a06ff1a8d51a8d9c2a7cd365503134ac7894b2e798e87e08021cf3b45",
+        "tokenLength": 233,
+        "matchers": [
+          "toBe",
+          "toContain"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\n  expect(existsSync(join(home, \"loaded\"))).toBe(false);\n  expect(log).not.toContain(\"enterprise edition for\");\n}"
+      }
+    ]
+  },
+  {
+    "definitions": 2,
+    "files": 2,
+    "sameContext": false,
+    "rows": [
+      {
+        "file": "server/drivers/agents-bridge-wire.test.ts",
+        "line": 238,
+        "title": "round-trips through JSON.parse unchanged, so a parsed golden can stand for the bytes",
+        "contexts": [
+          "\"agents proxy tools/list golden with the tool bridge on\""
+        ],
+        "scope": "12071",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "c854e2dd7e3ce7cbc7482388d0941782d705ff725458aa0a9cedf2b232ab8f00",
+        "tokenLength": 226,
+        "matchers": [
+          "toBe"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n    for (const wire of Object.values(wires)) expect(JSON.stringify(JSON.parse(wire))).toBe(wire);\r\n  }"
+      },
+      {
+        "file": "server/drivers/agents-catalog-wire.test.ts",
+        "line": 188,
+        "title": "round-trips through JSON.parse unchanged, so a parsed golden can stand for the bytes",
+        "contexts": [
+          "\"agents proxy tools/list golden\""
+        ],
+        "scope": "9306",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "c854e2dd7e3ce7cbc7482388d0941782d705ff725458aa0a9cedf2b232ab8f00",
+        "tokenLength": 226,
+        "matchers": [
+          "toBe"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\n    for (const wire of Object.values(wires)) expect(JSON.stringify(JSON.parse(wire))).toBe(wire);\n  }"
+      }
+    ]
+  },
+  {
+    "definitions": 2,
+    "files": 2,
+    "sameContext": false,
+    "rows": [
+      {
+        "file": "server/drivers/agents-bridge-wire.test.ts",
+        "line": 242,
+        "title": "the fullest bridged profile is byte-identical to its golden",
+        "contexts": [
+          "\"agents proxy tools/list golden with the tool bridge on\""
+        ],
+        "scope": "12071",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "4cc13e8a79458c8d8ef631cf6021fa3ce03cbfce12bb2ae24b3e43c1820af400",
+        "tokenLength": 336,
+        "matchers": [
+          "toEqual",
+          "toBe"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n    const golden = readJson(goldenPath);\r\n    const wire = wires[FULL]!;\r\n    // Structural first: a readable diff naming the tool and field that moved.\r\n    expect(JSON.parse(wire)).toEqual(golden);\r\n    // Then the bytes: key order and number fo"
+      },
+      {
+        "file": "server/drivers/agents-catalog-wire.test.ts",
+        "line": 192,
+        "title": "the fullest profile is byte-identical to its golden",
+        "contexts": [
+          "\"agents proxy tools/list golden\""
+        ],
+        "scope": "9306",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "4cc13e8a79458c8d8ef631cf6021fa3ce03cbfce12bb2ae24b3e43c1820af400",
+        "tokenLength": 336,
+        "matchers": [
+          "toEqual",
+          "toBe"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\n    const golden = readJson(goldenPath);\n    const wire = wires[FULL]!;\n    expect(JSON.parse(wire)).toEqual(golden);\n    expect(wire).toBe(JSON.stringify(golden));\n  }"
+      }
+    ]
+  },
+  {
+    "definitions": 2,
+    "files": 2,
+    "sameContext": false,
+    "rows": [
+      {
+        "file": "server/drivers/agents-bridge-wire.test.ts",
+        "line": 251,
+        "title": "every bridged profile matches its pinned tool names, byte count and sha256",
+        "contexts": [
+          "\"agents proxy tools/list golden with the tool bridge on\""
+        ],
+        "scope": "12071",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "a886ab5ad90ddd15d21b9e483fbfe0d1c5f254dcc28e1d2aadc4b796eb752e44",
+        "tokenLength": 131,
+        "matchers": [
+          "toEqual"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n    expect(manifestOf(wires)).toEqual(readJson(manifestPath));\r\n  }"
+      },
+      {
+        "file": "server/drivers/agents-catalog-wire.test.ts",
+        "line": 210,
+        "title": "every profile matches its pinned tool names, byte count and sha256",
+        "contexts": [
+          "\"agents proxy tools/list golden\""
+        ],
+        "scope": "9306",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "a886ab5ad90ddd15d21b9e483fbfe0d1c5f254dcc28e1d2aadc4b796eb752e44",
+        "tokenLength": 131,
+        "matchers": [
+          "toEqual"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\n    expect(manifestOf(wires)).toEqual(readJson(manifestPath));\n  }"
+      }
+    ]
+  },
+  {
+    "definitions": 2,
+    "files": 2,
+    "sameContext": false,
+    "rows": [
+      {
+        "file": "server/drivers/claude-login-auth.test.ts",
+        "line": 192,
+        "title": "forcibly stops a logout that ignores graceful termination",
+        "contexts": [
+          "\"Claude server-owned sign-in\"",
+          "\"sign-out\""
+        ],
+        "scope": "4480/7708",
+        "parameterized": false,
+        "callee": "it.skipIf(process.platform === \"win32\")",
+        "bodyHash": "c3a38ff29066fca9b92ffeaf2726a767eb75881061538a852f67963d838cf3c3",
+        "tokenLength": 1391,
+        "matchers": [
+          "toBe",
+          "toBe",
+          "toBe",
+          "toBeUndefined"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n      signedIn();\r\n      const controller = create(\"logout-ignore-term\", { startupTimeoutMs: 1500 });\r\n      let outcome = \"pending\";\r\n      const pending = controller.signOut().then(() => { outcome = \"succeeded\"; }, () => { outcome = \"failed\"; })"
+      },
+      {
+        "file": "server/drivers/codex-device-auth.test.ts",
+        "line": 177,
+        "title": "forcibly stops a logout that ignores graceful termination",
+        "contexts": [
+          "\"Codex server-owned device authentication\"",
+          "\"sign-out\""
+        ],
+        "scope": "4843/8147",
+        "parameterized": false,
+        "callee": "it.skipIf(process.platform === \"win32\")",
+        "bodyHash": "c3a38ff29066fca9b92ffeaf2726a767eb75881061538a852f67963d838cf3c3",
+        "tokenLength": 1391,
+        "matchers": [
+          "toBe",
+          "toBe",
+          "toBe",
+          "toBeUndefined"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n      signedIn();\r\n      const controller = create(\"logout-ignore-term\", { startupTimeoutMs: 1500 });\r\n      let outcome = \"pending\";\r\n      const pending = controller.signOut().then(() => { outcome = \"succeeded\"; }, () => { outcome = \"failed\"; })"
+      }
+    ]
+  },
+  {
+    "definitions": 2,
+    "files": 2,
+    "sameContext": false,
+    "rows": [
+      {
+        "file": "server/drivers/claude-login-auth.test.ts",
+        "line": 210,
+        "title": "disposal stops an in-progress logout before returning",
+        "contexts": [
+          "\"Claude server-owned sign-in\"",
+          "\"sign-out\""
+        ],
+        "scope": "4480/7708",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "627644c81871f69d7070a56cfab561c617296eee8a3cf7af0e48a8060c1a9b0c",
+        "tokenLength": 1297,
+        "matchers": [
+          "toBe",
+          "toBe",
+          "toBeUndefined"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n      signedIn();\r\n      const controller = create(\"logout-hang\", { startupTimeoutMs: 10_000 });\r\n      const pending = controller.signOut().catch(() => {});\r\n      let pid: number | undefined;\r\n      try {\r\n        await expect.poll(() => existsS"
+      },
+      {
+        "file": "server/drivers/codex-device-auth.test.ts",
+        "line": 195,
+        "title": "disposal stops an in-progress logout before returning",
+        "contexts": [
+          "\"Codex server-owned device authentication\"",
+          "\"sign-out\""
+        ],
+        "scope": "4843/8147",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "627644c81871f69d7070a56cfab561c617296eee8a3cf7af0e48a8060c1a9b0c",
+        "tokenLength": 1297,
+        "matchers": [
+          "toBe",
+          "toBe",
+          "toBeUndefined"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n      signedIn();\r\n      const controller = create(\"logout-hang\", { startupTimeoutMs: 10_000 });\r\n      const pending = controller.signOut().catch(() => {});\r\n      let pid: number | undefined;\r\n      try {\r\n        await expect.poll(() => existsS"
+      }
+    ]
+  },
+  {
+    "definitions": 2,
+    "files": 2,
+    "sameContext": false,
+    "rows": [
+      {
+        "file": "server/drivers/claude.test.ts",
+        "line": 4822,
+        "title": "declares the effort levels the CLI accepts",
+        "contexts": [
+          "\"ClaudeDriver turns (fake CLI)\""
+        ],
+        "scope": "21901",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "2f7736691df05bbe6ade3217b49e8e9762d5df35db4da27c4add1a2a5c3e4fe5",
+        "tokenLength": 251,
+        "matchers": [
+          "toEqual"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\n    await create();\n    expect(instance.adapter.capabilities.effortLevels).toEqual([\n      \"low\", \"medium\", \"high\", \"xhigh\", \"max\",\n    ]);\n  }"
+      },
+      {
+        "file": "server/drivers/codex.test.ts",
+        "line": 4600,
+        "title": "declares the effort levels the app-server accepts",
+        "contexts": [
+          "\"CodexDriver turns (fake app-server)\""
+        ],
+        "scope": "8501",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "2f7736691df05bbe6ade3217b49e8e9762d5df35db4da27c4add1a2a5c3e4fe5",
+        "tokenLength": 251,
+        "matchers": [
+          "toEqual"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\n    await create();\n    expect(instance.adapter.capabilities.effortLevels).toEqual([\n      \"low\", \"medium\", \"high\", \"xhigh\", \"max\",\n    ]);\n  }"
+      }
+    ]
+  },
+  {
+    "definitions": 2,
+    "files": 2,
+    "sameContext": false,
+    "rows": [
+      {
+        "file": "server/drivers/groq.test.ts",
+        "line": 172,
+        "title": "reports a rejected key without exposing it in canonical errors",
+        "contexts": [
+          "\"Groq provider\""
+        ],
+        "scope": "678",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "2c14d060e5e60105f12b5fe469975d86a06c56c4b11dd43523d1b7d71ee054c4",
+        "tokenLength": 826,
+        "matchers": [
+          "toMatchObject",
+          "toContain",
+          "toMatchObject"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n    reply = (_body, res) => {\r\n      res.writeHead(401, { \"content-type\": \"application/json\" });\r\n      res.end(JSON.stringify({ error: { message: `Invalid API key: ${fixtureKey}` } }));\r\n    };\r\n    const instance = await create({ url: base });\r\n"
+      },
+      {
+        "file": "server/drivers/meta.test.ts",
+        "line": 139,
+        "title": "reports a rejected key without exposing it in canonical errors",
+        "contexts": [
+          "\"Meta provider\""
+        ],
+        "scope": "720",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "2c14d060e5e60105f12b5fe469975d86a06c56c4b11dd43523d1b7d71ee054c4",
+        "tokenLength": 826,
+        "matchers": [
+          "toMatchObject",
+          "toContain",
+          "toMatchObject"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n    reply = (_body, res) => {\r\n      res.writeHead(401, { \"content-type\": \"application/json\" });\r\n      res.end(JSON.stringify({ error: { message: `Invalid API key: ${fixtureKey}` } }));\r\n    };\r\n    const instance = await create({ url: base });\r\n"
+      }
+    ]
+  },
+  {
+    "definitions": 2,
+    "files": 2,
+    "sameContext": false,
+    "rows": [
+      {
+        "file": "server/browser/cdp/s4-actions.e2e.test.ts",
+        "line": 386,
+        "title": "sent nothing that enables Runtime, binds into pages or evaluates in the page's world uninvited",
+        "contexts": [],
+        "scope": "",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "5f43d60950b11c03d1f566d7b03230cd02678aa392b12a099452ea26a6412565",
+        "tokenLength": 202,
+        "matchers": [
+          "toBeGreaterThan",
+          "toEqual"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n    expect(run.trace.length).toBeGreaterThan(100);\r\n    expect(forbiddenCommands()).toEqual([]);\r\n  }"
+      },
+      {
+        "file": "server/browser/cdp/s4-pages.e2e.test.ts",
+        "line": 349,
+        "title": "sent nothing that enables Runtime, binds into pages or evaluates in the page's world uninvited",
+        "contexts": [],
+        "scope": "",
+        "parameterized": false,
+        "callee": "it",
+        "bodyHash": "5f43d60950b11c03d1f566d7b03230cd02678aa392b12a099452ea26a6412565",
+        "tokenLength": 202,
+        "matchers": [
+          "toBeGreaterThan",
+          "toEqual"
+        ],
+        "sourceAssertions": false,
+        "classAssertions": false,
+        "directAssertion": true,
+        "bodyPreview": "{\r\n    expect(run.trace.length).toBeGreaterThan(100);\r\n    expect(forbiddenCommands()).toEqual([]);\r\n  }"
+      }
+    ]
+  }
+]

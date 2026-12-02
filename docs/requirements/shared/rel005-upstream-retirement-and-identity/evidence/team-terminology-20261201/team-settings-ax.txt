@@ -1,0 +1,4 @@
+Browser tab: 18, Title: "AI Bot", URL: "http://127.0.0.1:5173/__team_terminology.html".
+The following is a diff from the previous accessibility tree with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+~						16 pop up button (collapsed, opacity: 0) Description: 研发 团队的操作, Secondary Actions: Expand
+The focused UI element is 109 button 关闭团队设置

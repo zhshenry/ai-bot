@@ -34,10 +34,9 @@ export function someoneElsesDefaultBot(bot: DefaultBotFields, viewer: string | n
   return Boolean(bot.defaultBot && person && person !== (viewer ?? ""));
 }
 
-/** MausBot with its Show switch off, or someone else's. The switch is MausBot's alone: a bot demoted while it was off
- * stays listed. */
+/** Another person's default bot never belongs in the viewer's sidebar. */
 export function hiddenFromSidebar(bot: DefaultBotFields, viewer: string | null | undefined): boolean {
-  return Boolean(bot.defaultBot && bot.sidebarHidden) || someoneElsesDefaultBot(bot, viewer);
+  return someoneElsesDefaultBot(bot, viewer);
 }
 
 export function myDefaultBot<T extends DefaultBotFields>(bots: readonly T[], viewer: string | null | undefined): T | undefined {

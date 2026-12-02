@@ -156,8 +156,6 @@ function setProposalResponse(tool: string, response: unknown) {
 
 const proposalCases = [
   { tool: "propose_profile", args: { name: "Kiwi" } },
-  { tool: "propose_team_setup", args: { reason: "Fixture plan", operations: [{ action: "update", botId: "bot-helper", fields: { title: "Fixture" } }] } },
-  { tool: "propose_bot_deletion", args: { bot_id: "bot-helper", reason: "User requested deletion" } },
   { tool: "skill_manage", args: { action: "create", skill_md: "---\nname: fixture-skill\ndescription: Fixture only\n---\n# Fixture\n", source: "conversation" } },
   { tool: "skill_manage", args: { action: "update", skill_name: "fixture-skill", skill_md: "---\nname: fixture-skill\ndescription: Updated fixture\n---\n# Fixture\n", source: "conversation" } },
 ];
@@ -530,9 +528,9 @@ describe("agents-proxy MCP surface", () => {
     expect(credential.description).not.toContain("apply the change immediately");
     for (const name of ["manage_room"]) {
       const description = list.result.tools.find((entry: { name: string }) => entry.name === name).description;
-      expect(description).toContain("Follow the tool result under the effective access level");
+      expect(description).toContain("six members including you");
       expect(description).not.toContain("If peer approval is enabled");
-      expect(description).toContain("without trying another route");
+      expect(description).toContain("a room you belong to");
     }
   });
 
@@ -563,23 +561,11 @@ describe("agents-proxy MCP surface", () => {
     expect(response.result.content[0].text).not.toContain("No additional confirmation is needed");
   });
 
-  it.each(["failed", "cancelled", "denied"])("does not misreport a %s team result as applied or pending", async state => {
-    teamRequestResponse = { state, result: { state, error: "Fixture target changed", bots: [], newTeams: [] } };
-    const response = await callTool("propose_team_setup", { reason: "Fixture plan", operations: [{ action: "update", botId: "bot-helper", fields: { title: "Fixture" } }] });
-    expect(response.result.isError).toBe(true);
-    expect(response.result.content[0].text).toContain("Fixture target changed");
-    expect(response.result.content[0].text).toContain("Do not claim it was applied");
-    expect(response.result.content[0].text).not.toContain("review card is visible");
-  });
-
-  it("reports committed deletion cleanup attention without asking to apply deletion again", async () => {
-    teamRequestResponse = { state: "applied", result: { state: "applied", error: "Saved, but cleanup needs attention", bots: [{ id: "bot-helper", action: "deleted" }], newTeams: [] } };
-    const response = await callTool("propose_bot_deletion", { bot_id: "bot-helper" });
-    expect(response.result.isError).toBeFalsy();
-    expect(response.result.content[0].text).toContain("Applied the requested bot deletion");
-    expect(response.result.content[0].text).toContain("Needs attention: Saved, but cleanup needs attention");
-    expect(lastTeamRequestBody.targetBotId).toBe("bot-helper");
-    expect(lastTeamRequestBody).not.toHaveProperty("approvalMode");
+  it.each(["list_team_setup", "propose_team_setup", "propose_bot_deletion"])("refuses retired person-only operation %s before reaching the harness", async name => {
+    lastTeamRequestBody = null;
+    const response = await callTool(name, {});
+    expect(response.error).toMatchObject({ code: -32602, message: `Unknown tool: ${name}` });
+    expect(lastTeamRequestBody).toBeNull();
   });
 
   it("retains the skill's post-commit receipt warning without requesting another approval", async () => {
@@ -653,8 +639,6 @@ describe("agents-proxy MCP surface", () => {
       "select_computer",
       "list_threads",
       "rename_thread",
-      "run_workflow",
-      "workflow_edit",
       "list_models",
       "vm_exec",
       "attach_file",
@@ -663,10 +647,7 @@ describe("agents-proxy MCP surface", () => {
       "post_to_room",
       "post_to_thread",
       "create_bot",
-      "list_team_setup",
       "list_team_library",
-      "propose_team_setup",
-      "propose_bot_deletion",
       "manage_room",
       "request_folder_access",
       "request_credential",
@@ -780,7 +761,7 @@ describe("agents-proxy MCP surface", () => {
       "tool_result_read",
       "list_shared_computers",
       "assignment_status", "list_bots", "usage_limits", "list_rooms", "list_threads",
-      "list_models", "list_team_setup",
+      "list_models",
       "what_changed", "session_search", "trigger_info", "list_waits", "skills_list",
     ];
     expect(list.result.tools.filter((tool: any) => tool.annotations?.readOnlyHint)
@@ -1428,8 +1409,8 @@ describe("agents-proxy MCP surface", () => {
     const list = await rpc("tools/list");
     const tool = list.result.tools.find((t: { name: string }) => t.name === "session_search");
     expect(tool.inputSchema.required).toBeUndefined();
-    expect(Object.keys(tool.inputSchema.properties)).toEqual(["query", "since", "until", "limit", "scope", "thread_id", "message_id"]);
-    expect(tool.description).toContain("OWN earlier conversations");
+    expect(Object.keys(tool.inputSchema.properties)).toEqual(["query", "since", "until", "limit", "scope", "bot_id", "thread_id", "message_id"]);
+    expect(tool.description).toContain("Search your earlier conversations");
 
     const res = await callTool("session_search", { query: "audit broken links", limit: 5 });
     expect(lastSessionSearchUrl).toContain("fromBotId=bot-asker");
@@ -1482,7 +1463,7 @@ describe("agents-proxy MCP surface", () => {
 
   it("session_search lists memory-file hits by file, ahead of conversation hits, and forwards the scope", async () => {
     const list = await rpc("tools/list");
-    expect(list.result.tools.find((t: { name: string }) => t.name === "session_search").inputSchema.properties.scope.enum).toEqual(["all", "conversations", "memory", "team", "threads"]);
+    expect(list.result.tools.find((t: { name: string }) => t.name === "session_search").inputSchema.properties.scope.enum).toEqual(["all", "conversations", "memory", "team", "threads", "account"]);
     sessionSearchResponse = {
       hits: [{ threadId: "thread-old", messageId: "m-audit", at: Date.UTC(2026, 8, 1), role: "bot", snippet: "the [audit] found three [broken] [links]", task: "Site audit", current: false }],
       memoryHits: [
@@ -1508,7 +1489,7 @@ describe("agents-proxy MCP surface", () => {
     sessionSearchResponse = { hits: [], memoryHits: [], teamHits: [{ id: "shared-rule", key: "project/colour", name: "Colour", detail: "Use amber", source: { threadId: "shared-room", messageId: "decision" } }] };
     const shared = await callTool("session_search", { query: "colour", scope: "team" });
     expect(lastSessionSearchUrl).toContain("scope=team");
-    expect(shared.result.content[0].text).toContain("Accepted team memory");
+    expect(shared.result.content[0].text).toContain("Accepted account-shared memory");
     expect(shared.result.content[0].text).toContain("source thread shared-room message decision");
     expect(shared.result.content[0].text).toContain("Use amber");
     await callTool("session_search", { query: "railway", scope: "everything" });
@@ -2214,7 +2195,7 @@ describe("standing external runtime", () => {
   it("sees the same one tool surface as every turn: the switches it sets change nothing", async () => {
     const list = await externalRpc("tools/list");
     // the main child is a Chief's turn that may pick its computer; this one is neither, so only those differ
-    const chiefOnly = ["create_bot", "list_team_setup", "list_team_library", "propose_team_setup", "propose_bot_deletion", "manage_room", "retry_thread"];
+    const chiefOnly = ["retry_thread"];
     const everyTurn = (await rpc("tools/list")).result.tools.filter((tool: any) => !chiefOnly.includes(tool.name) && tool.name !== "select_computer");
     const names = list.result.tools.map((tool: any) => tool.name);
     expect(names).toEqual(everyTurn.map((tool: any) => tool.name));
@@ -2328,28 +2309,28 @@ describe("with computer sharing off and no Chief of Staff (the defaults)", () =>
     }
   });
 
-  it("shows a bot that is not a Chief none of the Chief-only tools or parameters", async () => {
+  it("gives ordinary bots basic collaboration while withholding retired operations and Chief thread retry", async () => {
     type ListedTool = { name: string; description: string; inputSchema: { properties: Record<string, unknown> } };
     const tools = new Map(((await gatedRpc("tools/list")).result.tools as ListedTool[]).map((tool) => [tool.name, tool]));
-    for (const name of ["create_bot", "list_team_setup", "propose_team_setup", "propose_bot_deletion", "manage_room", "retry_thread"]) {
+    for (const name of ["list_team_setup", "propose_team_setup", "propose_bot_deletion", "retry_thread"]) {
       expect(tools.has(name), name).toBe(false);
     }
-    for (const name of ["propose_profile", "propose_model"]) {
+    for (const name of ["propose_model", "trigger", "delete_trigger"]) {
       expect(tools.get(name)!.inputSchema.properties).not.toHaveProperty("for_bot_id");
-      expect(tools.get(name)!.description).not.toContain("for_bot_id");
     }
-    expect(tools.get("trigger")!.inputSchema.properties).toHaveProperty("for_bot_id");
+    for (const name of ["create_bot", "manage_room", "list_team_library"]) expect(tools.has(name)).toBe(true);
+    for (const name of ["propose_profile", "trigger_info"]) expect(tools.get(name)!.inputSchema.properties).toHaveProperty("for_bot_id");
   });
 
-  it("refuses a Chief-only tool called by name without reaching the harness", async () => {
+  it("lets an ordinary bot create a bot and a room through the same harness", async () => {
     lastCreateBody = null;
     lastCreateRoomBody = null;
     const created = await gatedRpc("tools/call", { name: "create_bot", arguments: { name: "Scout", role: "Ops", instructions: "Work." } });
-    expect(created.error).toMatchObject({ code: -32602, message: "Unknown tool: create_bot" });
+    expect(created.result.isError).toBeFalsy();
     const room = await gatedRpc("tools/call", { name: "create_room", arguments: { name: "Ops", member_bot_ids: ["bot-helper"] } });
-    expect(room.error).toMatchObject({ code: -32602, message: "Unknown tool: create_room" });
-    expect(lastCreateBody).toBeNull();
-    expect(lastCreateRoomBody).toBeNull();
+    expect(room.result.isError).toBeFalsy();
+    expect(lastCreateBody).toMatchObject({ name: "Scout" });
+    expect(lastCreateRoomBody).toMatchObject({ name: "Ops" });
   });
 });
 
@@ -2604,16 +2585,13 @@ describe("tool bridge", () => {
     }
   });
 
-  it("refuses a Chief-only tool to a bot that is not a Chief without reaching the harness, and hands a Chief-only parameter to the harness to refuse", async () => {
+  it("shares creation through the bridge and gives peer profile requests the same server validation", async () => {
     lastCreateBody = null;
     lastCreateRoomBody = null;
-    expect(refusalOf(await use(plain, "create_bot", { name: "Scout", role: "Ops", instructions: "Work." }))).toBe("Unknown tool: create_bot");
-    expect(refusalOf(await use(plain, "create_room", { name: "Ops", member_bot_ids: ["bot-helper"] }))).toBe("Unknown tool: create_room");
-    expect(lastCreateBody).toBeNull();
-    expect(lastCreateRoomBody).toBeNull();
-    // A parameter only a Chief has is the harness's to refuse (index.ts
-    // chiefPeerTargetRule), on a bridged call exactly as on a direct one: the
-    // proxy hands both on with the same request.
+    expect((await use(plain, "create_bot", { name: "Scout", role: "Ops", instructions: "Work." })).result.isError).toBeFalsy();
+    expect((await use(plain, "create_room", { name: "Ops", member_bot_ids: ["bot-helper"] })).result.isError).toBeFalsy();
+    expect(lastCreateBody).toMatchObject({ name: "Scout" });
+    expect(lastCreateRoomBody).toMatchObject({ name: "Ops" });
     const other = { title: "Lead", reason: "asked", for_bot_id: "bot-helper" };
     lastProfileRequestBody = null;
     const direct = await plain("tools/call", { name: "propose_profile", arguments: other });
@@ -2717,6 +2695,6 @@ describe("tool bridge", () => {
     expect(direct.result.isError).toBeFalsy();
     expect(lastRoutineQuery).toContain("fromBotId=bot-asker");
     // and a name outside the profile called directly is the protocol error it always was
-    expect((await plain("tools/call", { name: "create_bot", arguments: {} })).error).toEqual({ code: -32602, message: "Unknown tool: create_bot" });
+    expect((await plain("tools/call", { name: "retry_thread", arguments: {} })).error).toEqual({ code: -32602, message: "Unknown tool: retry_thread" });
   });
 });

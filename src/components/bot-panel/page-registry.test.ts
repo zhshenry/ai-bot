@@ -31,14 +31,17 @@ describe("the bot panel's page registry", () => {
   });
 
   it("draws the Simple pages on their tabs: settings on Details, what it keeps on Library, where it works on Computer", () => {
-    expect(PANEL_PAGES).toEqual(["settings", "apps", "routines", "visibility", "memory", "skills", "execution", "folder", "browser", "where"]);
+    expect(PANEL_PAGES).toEqual(["settings", "routines", "visibility", "memory", "skills", "execution", "browser", "where"]);
     const home = Object.fromEntries(PANEL_PAGES.map((page) => [page, PAGES[page].home]));
     expect(home).toEqual({
-      settings: "details", apps: "details", routines: "details", visibility: "details",
-      memory: "details", skills: "details", execution: "details", folder: "details",
+      settings: "details", routines: "details", visibility: "details",
+      memory: "details", skills: "details", execution: "details",
       browser: "computer", where: "computer",
     });
     expect(isPanelPage("mcp")).toBe(false);
+    expect(isPanelPage("apps")).toBe(false);
+    expect(isPanelPage("folder")).toBe(false);
+    expect(PAGES.folder.home).toBe("computer");
   });
 
   it("names every page, its intro and every tab in English copy", () => {

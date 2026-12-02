@@ -7,7 +7,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bot, BotSettingsSection } from "@/state/store";
 
-const fixture = vi.hoisted(() => ({ dispatch: vi.fn(), settingsOpen: false, bots: [] as Bot[], team: null as null | { admin: boolean; me: { email: string } } }));
+const fixture = vi.hoisted(() => ({ dispatch: vi.fn(), openComputer: vi.fn(), settingsOpen: false, bots: [] as Bot[], team: null as null | { admin: boolean; me: { email: string } } }));
 vi.mock("@/state/store", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/state/store")>();
   return {
@@ -30,14 +30,14 @@ vi.mock("@/lib/use-organization-branding", () => ({ useOrganizationBranding: () 
 const stub = (name: string) => (props: Record<string, unknown>) =>
   createElement("div", { [`data-stub-${name}`]: true, "data-editing-instructions": props.editingInstructions === true ? "true" : undefined });
 vi.mock("./DetailsTab", () => ({
-  DetailsTab: ({ onOpen }: { onOpen: (page: string) => void }) =>
+  DetailsTab: ({ onOpen, onOpenFiles }: { onOpen: (page: string) => void; onOpenFiles: () => void }) =>
     createElement("div", { "data-stub-details": true },
       ...["memory", "skills", "folder", "execution"].map((page) => createElement("button", {
-        key: page, "data-panel-page": page, onClick: () => onOpen(page),
+        key: page, "data-panel-page": page, onClick: () => page === "folder" ? onOpenFiles() : onOpen(page),
       }, page))),
 }));
 vi.mock("./LibraryTab", () => ({ LibraryTab: stub("library") }));
-vi.mock("./ComputerTab", () => ({ ComputerTab: stub("computer") }));
+vi.mock("./ComputerTab", () => ({ ComputerTab: stub("computer"), useOpenComputer: () => fixture.openComputer }));
 vi.mock("./pages", () => ({
   PageBody: ({ page, editingInstructions }: { page: string; editingInstructions?: boolean }) =>
     createElement("div", { "data-stub-page": page, "data-editing-instructions": editingInstructions === true ? "true" : undefined },
@@ -88,6 +88,7 @@ const onWindowKey = (event: KeyboardEvent) => {
 
 beforeEach(() => {
   fixture.dispatch.mockReset();
+  fixture.openComputer.mockReset();
   fixture.bots = [];
   fixture.team = null;
   onClose.mockReset();
@@ -109,20 +110,29 @@ afterEach(() => {
 });
 
 describe("named links into the bot panel", () => {
+  it("opens Files for the selected bot directly from Details", () => {
+    render(null);
+    click(host.querySelector('[data-panel-page="folder"]'));
+    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "select", id: bot.id });
+    expect(fixture.openComputer).toHaveBeenCalledWith("files");
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(page()).toBeNull();
+  });
   it("opens on the page a link names, and moves there when a link arrives while it is open", async () => {
-    openBotSettings(fixture.dispatch, "access", { page: "apps" });
+    openBotSettings(fixture.dispatch, "access", { page: "memory" });
     render("access");
     await settle();
-    expect(page()).toBe("apps");
+    expect(page()).toBe("memory");
 
     flushSync(() => openBotSettings(fixture.dispatch, "access", { page: "folder" }));
     await settle();
-    expect(page()).toBe("folder");
+    expect(fixture.openComputer).toHaveBeenCalledWith("files");
+    expect(onClose).toHaveBeenCalled();
 
-    // MCP servers are listed on the apps page.
     flushSync(() => openBotSettings(fixture.dispatch, "access", { page: "mcp" }));
     await settle();
-    expect(page()).toBe("apps");
+    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "togglePlugins", open: true, surface: "mcp" });
+    expect(page()).not.toBe("apps");
 
     flushSync(() => openBotSettings(fixture.dispatch, "access"));
     await settle();
@@ -193,7 +203,7 @@ describe("the panel's tabs", () => {
     }
   });
 
-  it.each(["memory", "skills", "folder", "execution"])("opens %s from Details with a focused page and returns to its context", async (id) => {
+  it.each(["memory", "skills", "execution"])("opens %s from Details with a focused page and returns to its context", async (id) => {
     render(null);
     await settle();
     click(host.querySelector(`[data-panel-page="${id}"]`));

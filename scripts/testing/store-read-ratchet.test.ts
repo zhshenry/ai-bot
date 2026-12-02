@@ -96,7 +96,6 @@ const READS: Record<string, number> = {
   "src/components/ProIntroduction.tsx": 3,
   "src/components/PublishedPageCard.tsx": 1,
   "src/components/QuestionCard.tsx": 2,
-  "src/components/ReadyBotGallery.tsx": 1,
   "src/components/RemoteAgentSettingsPanel.tsx": 1,
   "src/components/RoomBulletin.tsx": 1,
   "src/components/RoomChiefAbsent.tsx": 1,

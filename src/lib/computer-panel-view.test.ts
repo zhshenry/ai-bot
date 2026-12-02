@@ -41,28 +41,23 @@ describe("computer panel view persistence", () => {
 });
 
 describe("computer panel view availability", () => {
-  it("drops the Android tab once its device disconnects", () => {
-    expect(resolveComputerPanelView("android", { androidConnected: true })).toBe("android");
-    expect(resolveComputerPanelView("android", { androidConnected: false })).toBe("computer");
+  it("returns a retired phone bookmark to Screen", () => {
+    expect(readComputerPanelView("scout", { getItem: () => "android" })).toBe("computer");
+    expect(resolveComputerPanelView("android")).toBe("computer");
   });
 
-  it("keeps Files available with or without an Android device", () => {
-    expect(resolveComputerPanelView("files", { androidConnected: false })).toBe("files");
-    expect(resolveComputerPanelView("files", { androidConnected: true })).toBe("files");
+  it("keeps Files available", () => {
+    expect(resolveComputerPanelView("files")).toBe("files");
   });
 
-  it("shows Simple the Android tab, after Computer, only while a device is connected", () => {
-    expect(computerPanelTabs({ androidConnected: true })).toEqual(["computer", "android", "browser", "data", "files"]);
-    expect(computerPanelTabs({ androidConnected: false })).toEqual(["computer", "browser", "data", "files"]);
-    expect(resolveComputerPanelView("android", { androidConnected: true })).toBe("android");
-    expect(resolveComputerPanelView("android", { androidConnected: false })).toBe("computer");
+  it("offers only Screen, Browser, Data and Files", () => {
+    expect(computerPanelTabs()).toEqual(["computer", "browser", "data", "files"]);
   });
 
   it("keeps a view whose trigger is on the row", () => {
     for (const view of ["computer", "browser", "data"] as const) {
-      expect(resolveComputerPanelView(view, { androidConnected: true })).toBe(view);
-      expect(resolveComputerPanelView(view, { androidConnected: false })).toBe(view);
+      expect(resolveComputerPanelView(view)).toBe(view);
     }
-    expect(resolveComputerPanelView("files", { androidConnected: false })).toBe("files");
+    expect(resolveComputerPanelView("files")).toBe("files");
   });
 });

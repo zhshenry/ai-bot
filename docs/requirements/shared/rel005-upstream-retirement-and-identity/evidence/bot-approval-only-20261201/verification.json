@@ -1,0 +1,229 @@
+{
+  "date": "2026-12-01",
+  "scope": "One Bot approval selector for the continuous chat; no composer approval override UI",
+  "componentTests": {
+    "before": {
+      "total": 125,
+      "passed": 123,
+      "failed": 2,
+      "failures": [
+        {
+          "file": "src/components/Composer.phone.test.ts",
+          "title": "the phone composer moves Advanced mode's row of buttons into the +"
+        },
+        {
+          "file": "src/components/Composer.phone.test.ts",
+          "title": "the phone composer gives Advanced mode on a wider screen its quiet footer + instead of the round one"
+        }
+      ]
+    },
+    "after": {
+      "total": 129,
+      "passed": 127,
+      "failed": 2,
+      "failures": [
+        {
+          "file": "src/components/Composer.phone.test.ts",
+          "title": "the phone composer moves Advanced mode's row of buttons into the +"
+        },
+        {
+          "file": "src/components/Composer.phone.test.ts",
+          "title": "the phone composer gives Advanced mode on a wider screen its quiet footer + instead of the round one"
+        }
+      ]
+    },
+    "newFailures": 0
+  },
+  "checks": {
+    "frontendTypecheck": "pass",
+    "scopedOxlint": "pass (12 TS/TSX files)",
+    "localeCatalog": "pass",
+    "isolatedViteBuild": "pass",
+    "scopedStaticAudit": {
+      "before": {
+        "errors": 1,
+        "total": 1,
+        "unresolved": 0,
+        "violations": 1,
+        "warnings": 0
+      },
+      "after": {
+        "errors": 1,
+        "total": 1,
+        "unresolved": 0,
+        "violations": 1,
+        "warnings": 0
+      },
+      "newFindings": 0,
+      "existingRule": "form.textarea-resize-missing"
+    }
+  },
+  "runtime": {
+    "url": "http://127.0.0.1:21052",
+    "legacyDefault": "full",
+    "legacyMainChat": "ask",
+    "savedDefault": "full",
+    "savedMainChat": "full",
+    "independentBotUnchanged": true,
+    "appConsoleErrorsOrWarnings": [],
+    "fixtureExited": 0,
+    "fixtureDataRemoved": true,
+    "viewportReset": true,
+    "tabClosed": true
+  },
+  "limitations": [
+    "Two unchanged baseline phone layout assertions fail",
+    "Unit mocks print denied localhost:3000 read requests in both baseline and final runs",
+    "Browser screenshots show collapsed controls; expanded popup was verified by AX/DOM and component tests",
+    "No installed native app, real model, real permissions or user data used",
+    "Source snapshots may include concurrent work; hashes identify the compared files without claiming ownership of every difference"
+  ],
+  "release": {
+    "committed": false,
+    "pushed": false,
+    "packaged": false,
+    "published": false
+  },
+  "sourceSnapshots": [
+    {
+      "before": "src/components/bot-panel/SettingsPage.tsx",
+      "after": "src/components/bot-panel/SettingsPage.tsx",
+      "beforeSha256": "896fafef633900426f75fcdd48e28d52f5d763de9be6eb62047fec5413dd663a",
+      "afterSha256": "4427085bffe55c418108dc8ed8f2d4ceb39abf1b5231beeced69b567f85bc3e5",
+      "whitespaceCheck": "pass"
+    },
+    {
+      "before": "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+      "after": "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+      "beforeSha256": "ee3a1c3b9cf4d90efd7749ab1a3bbb01315e0706ad1445dd6b4cef1677efb20b",
+      "afterSha256": "f328737285208f1c4236faf56b20ebdf93f8046c7bbd3254c4f1a11fac505913",
+      "whitespaceCheck": "pass"
+    },
+    {
+      "before": "src/components/ApprovalModeSelector.tsx",
+      "after": "src/components/ApprovalModeSelector.tsx",
+      "beforeSha256": "f769560797eb49732ce8038647569d66591e7151f8c432c274554434737feaf4",
+      "afterSha256": "4f8fd85114b4bbdd43f2528e1c7cb2feb2e5ec37dd0da152359260a193dffffa",
+      "whitespaceCheck": "pass"
+    },
+    {
+      "before": "src/components/Composer.tsx",
+      "after": "src/components/Composer.tsx",
+      "beforeSha256": "4536caed0c57e008035908e8845a533e47a0a6f74dcd6357ebfff15f56f061d1",
+      "afterSha256": "e9a6261709040a25a6e0cd641a9591bad96e34de006e8d57c82a1099fc7bfd4d",
+      "whitespaceCheck": "pass"
+    },
+    {
+      "before": "src/components/ComposerPlusMenu.tsx",
+      "after": "src/components/ComposerPlusMenu.tsx",
+      "beforeSha256": "cea694503c34ff72e01ffb972b1c391a7eac5ed3ee998249631577d39b461aca",
+      "afterSha256": "5fbecfcde3c030eaadef41d9ae0596eba40968c1e24f14540126f8ef6b68ae95",
+      "whitespaceCheck": "pass"
+    },
+    {
+      "before": "src/components/ComposerAdvancedTools.tsx",
+      "after": "src/components/ComposerAdvancedTools.tsx",
+      "beforeSha256": "bd54f7d87744f7fb2c840bd4180a752f25663886a7a6a145a44f551f343f5fc0",
+      "afterSha256": "082d36f9894651ac1b6f88bb7e2b44111217a27ece315f5a35105711a82289e9",
+      "whitespaceCheck": "pass"
+    },
+    {
+      "before": "src/components/PhonePlus.tsx",
+      "after": "src/components/PhonePlus.tsx",
+      "beforeSha256": "0a12fa2284dba5c76b230b671eb8290833a007e0e471c15b36abcd7fe1e440e6",
+      "afterSha256": "1435a89dc4d814613f65ffa3ed2e4c4f0ee1b05c86b5af57a8d901884f4a61da",
+      "whitespaceCheck": "pass"
+    },
+    {
+      "before": "src/components/thread-approval.tsx",
+      "after": "src/components/bot-approval.tsx",
+      "beforeSha256": "a6683d38e5faffa95884134483f4f806a0642a4154fd2fc7c7bc8ddd2c584367",
+      "afterSha256": "8b54b9dd29f9c3b0678b56b543f771adf9f15cf87cdc4671a33fd9d68b992f67",
+      "whitespaceCheck": "pass"
+    },
+    {
+      "before": "src/components/Composer.simple.test.ts",
+      "after": "src/components/Composer.simple.test.ts",
+      "beforeSha256": "dd95457e41d4cb55614e73213a3bae7cb786a09587d134307d16b11fa76d6489",
+      "afterSha256": "3b36eb9f8f9a6587102a7ffe614067612aae15e56717738d75341f9e83064861",
+      "whitespaceCheck": "pass"
+    },
+    {
+      "before": "src/components/Composer.advanced.test.ts",
+      "after": "src/components/Composer.advanced.test.ts",
+      "beforeSha256": "e3c0c82023b1d64c4c4ff2ef42f4a8f0fd96a3ab24a08fd7454fdbf1da2845c0",
+      "afterSha256": "dc2a0dfe5980fd437c4f9b4863593b69c33b1cbca19f015affb63155e012d1ce",
+      "whitespaceCheck": "pass"
+    },
+    {
+      "before": "src/components/Composer.phone.test.ts",
+      "after": "src/components/Composer.phone.test.ts",
+      "beforeSha256": "54a8324aa9c82aff00ab327ebbf4c35c70ee13e46603cec34935cea03726b43d",
+      "afterSha256": "9a6231964fcbf79cbdf5474b6eddaa96478b56e0e56630a5826f76d3a42ef6bf",
+      "whitespaceCheck": "pass"
+    },
+    {
+      "before": "src/components/ChatView.controls.test.ts",
+      "after": "src/components/ChatView.controls.test.ts",
+      "beforeSha256": "692f1c4dc60cc86ece819b4d76a52fbf8b56007db97e47c4230e7adc9f115aba",
+      "afterSha256": "1282d74387875a7621321d0ce00b38152969a6abb22454d7af4dbf35e6a7fa8c",
+      "whitespaceCheck": "pass"
+    },
+    {
+      "before": "src/locales/en.json",
+      "after": "src/locales/en.json",
+      "beforeSha256": "cb53dc082359172b1c40653f8dac2566c7ad6417af0ff1008a4a3dc827976fa1",
+      "afterSha256": "4914b72c3e8c9155e688c7a10503710e400a438678e218a74ba848cbef354fbd",
+      "whitespaceCheck": "pass"
+    },
+    {
+      "before": "src/locales/zh.json",
+      "after": "src/locales/zh.json",
+      "beforeSha256": "d356ba38e8d3224dcc6d6770aad43daa8279a7ed4a88054642ce3ef7639153be",
+      "afterSha256": "a234819e188bb301317df3cda73e283d0be2a61524e01335a6115e180cc20775",
+      "whitespaceCheck": "pass"
+    },
+    {
+      "before": "src/locales/source-hashes.json",
+      "after": "src/locales/source-hashes.json",
+      "beforeSha256": "62a6b4898476c98c89f9ba3e5d9662dd318dd11063c2c1469f116202c83f5aef",
+      "afterSha256": "2d593f6c46298aa7c4eed4f438a58d9cebd83af7079a98e9cd1b7910fcd361ca",
+      "whitespaceCheck": "pass"
+    },
+    {
+      "before": "DESIGN.md",
+      "after": "DESIGN.md",
+      "beforeSha256": "b27d2ec76bc140cbb9c2713712bbacdcc29c2023372e5de5f97b3f719cb5c372",
+      "afterSha256": "f3682776fb41bdbb9b1843e36ace56601b85ac81af07d311fdd2812e9725bec8",
+      "whitespaceCheck": "pass"
+    },
+    {
+      "before": "UX-CONTRACT.md",
+      "after": "UX-CONTRACT.md",
+      "beforeSha256": "9e37cdacd2356b5c4d663247e5a8b7433419ff041aef07528c1ed2ca5dbaf684",
+      "afterSha256": "0126dc45721025e5efad8437785ccc84cb4562c73413409ca20a069a688c81fb",
+      "whitespaceCheck": "pass"
+    },
+    {
+      "before": "docs/requirements/README.md",
+      "after": "docs/requirements/README.md",
+      "beforeSha256": "3fe23f0189f026209bb3715c43ab908bff9266438447a04bf6d5b07f0758bc10",
+      "afterSha256": "087500092af2fbeb2516c11c64b20d2aaee59fe9e84ec9fc750af53e4cab756d",
+      "whitespaceCheck": "pass"
+    },
+    {
+      "before": "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+      "after": "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+      "beforeSha256": "5ac52f78e1d01776bdf0f1cb150a30801fc49f3b4997dc87d06f9f966d5e8d2f",
+      "afterSha256": "7371a9cb1b5766302e1d6abdd76255cc627ad9ec4a972760fde067dfd1718d49",
+      "whitespaceCheck": "pass"
+    },
+    {
+      "before": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa.md",
+      "after": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa.md",
+      "beforeSha256": "3bce0926a55113b91e673fcb5cf816bedff7e8998eec4a9155154cef33d73008",
+      "afterSha256": "3d0e83931730d50106196ef8a4c244e33943c87d8afd85bdfa18e74f26f2ce6a",
+      "whitespaceCheck": "pass"
+    }
+  ]
+}

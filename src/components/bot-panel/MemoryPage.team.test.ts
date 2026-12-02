@@ -90,7 +90,7 @@ it("shows whether it remembers anything in Details without exposing a count", as
   const value = { state: { ...initialState, bots: [bot], config: { team: { id: "t", name: "Acme" } } as NonNullable<typeof initialState.config> }, dispatch: vi.fn(),
     flushBotPatches: async () => null, refreshModels: async () => {}, refreshInstances: async () => {} };
   const openDetails = (target: Bot) => act(async () => root.render(createElement(BotEditorStore, { value,
-    children: createElement(DetailsTab, { bot: target, derived: { botRoutines: [] } as never, onOpen: () => {} }),
+    children: createElement(DetailsTab, { bot: target, derived: { botRoutines: [] } as never, onOpen: () => {}, onOpenFiles: () => {} }),
   })));
   await openDetails(bot);
   await settle();

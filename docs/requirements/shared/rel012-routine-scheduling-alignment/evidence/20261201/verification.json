@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-01",
+  "status": "Local implementation and scoped isolated verification complete; unpublished",
+  "tests": {
+    "files": 14,
+    "total": 560,
+    "passed": 558,
+    "failed": [
+      {
+        "file": "src/components/RoutineCalendarPage.simple.test.ts",
+        "test": "routine editor shows a routine with no thread of its own reporting into the bot's main thread",
+        "status": "failed"
+      },
+      {
+        "file": "src/components/RoutineCalendarPage.simple.test.ts",
+        "test": "routine editor leaves the Advanced editor as it was",
+        "status": "failed"
+      }
+    ],
+    "sourceReports": [
+      "tests-final.json",
+      "last-tests.json",
+      "protocol-tests-final.json",
+      "scheduler-final.json",
+      "automations-final.json"
+    ]
+  },
+  "checks": {
+    "typescript": 0,
+    "strictOxlint": 0,
+    "localeCatalogs": 0,
+    "viteBuild": 0,
+    "scopedWhitespace": "No new errors; pre-existing server/index.ts whitespace retained and baseline-verified"
+  },
+  "fixtures": [
+    {
+      "url": "http://127.0.0.1:21704",
+      "temporaryDataRemoved": true
+    },
+    {
+      "url": "http://127.0.0.1:21738",
+      "temporaryDataRemoved": true
+    }
+  ],
+  "sourceHashes": {
+    "DESIGN.md": "8cb942b8c8634ab6d522aed0c350f4f8218043a0132838feabc7ffdb8ac491fd",
+    "docs/requirements/README.md": "07ade0153063f7119e7ea1605da9fcd7ea36fe17bdd620719399ba9579af91ab",
+    "docs/routine-schedules.md": "6898c4f2c219990f1c6f62107839f7f0550af04ac6b1f93365579a61dd820fd2",
+    "server/automation-reports.ts": "0f8a695040e9bc139c594b75a2a7e4a6440042faf26096c6f0e030e7fc2d8d11",
+    "server/drivers/agents-call-triggers.test.ts": "89c00a0584a08719500a934d475729c8d966c54d4f8209e03d679ff4b42c5ca2",
+    "server/drivers/agents-call-triggers.ts": "f370ab2e69ab66a965b1c8c7e628eacd5d7cb44c71133e25646b159e61bc6fe8",
+    "server/drivers/agents-catalog.ts": "5a444185ef233f3e16d65ac2cbec4d74e7486946d475be4bc467ab45d825778c",
+    "server/index.ts": "0c93e18cfb8aaa447f144490048a72416dafa1d80f70ab84eeb26e221bcafe6f",
+    "server/routine-due.ts": "cf16bf4897543eb97878b1af945850f2ba74ad5e3632d4aa7f14be28a0369635",
+    "server/routine-input.ts": "af19919a4fe1df764c40f93df420920c62014b47f0364f0b1fdb57424955ecf1",
+    "server/routine-intervals.ts": "b18a09d5a0824e2aed3da60b5d9f41eee3a4e70b90d2ecece326cf20dedee967",
+    "server/routine-load.ts": "7477bdf9847e8fa8f760943d4a1e3b6df88fd493cc6861fa997c8e9fbf0917c6",
+    "server/routine-request-schemas.ts": "bcad0afe6693e9b29cbdedbd1ef8952811ea5b6f1043125dcb7d91fd4570fea2",
+    "server/routine-requests.test.ts": "1fe090f31bf73e13ca62edd9ead54b9f13af31b417c2b9a504c7ba8476f37cd7",
+    "server/routine-requests.ts": "2311a0f3d2f728df6778a765d3428652f322788d4703631d10647b90cf8acb39",
+    "server/routine-run-definition.ts": "892f9ea18ddda4a7a08b5d29f5bd9b6b0bc105887d67f6c60066a5f16dcfdb15",
+    "server/routine-schedules.ts": "9a8bdf44d5e037354dc04d47223818db22400cc536427f765ea51ac2d3eb0518",
+    "server/routines.test.ts": "8951be02fbeda3cc6658dba5ea121c016b19c1b347cd14be6d46a673eee9e145",
+    "server/routines.ts": "ec8f70600b654c12d6aa0be248fe3d89be9602651302b7b50c1c71d918bc4b47",
+    "server/trigger-tools.test.ts": "ff26a1966e58b638242825352c998b737f62635bd2e2ee05fd853fdf2b4fa3a4",
+    "server/trigger-tools.ts": "62a38e98999324da56b0e71c82e49c9be1fb8f8bee453f82464560e70576a64e",
+    "shared/routine-request.ts": "293cf4f139f23918dfda988682cba05962433ae137b790ff617c26cf85d7187b",
+    "shared/routine-schedule.ts": "8aefa821606bc7a0b1a433bde0b4bf61c09c47b2cf9d56f3c0b05e7cf57467c4",
+    "shared/routines.ts": "e6d2afaab36bdc1c772463c389568883c45db787f9c8447fa9b5a4d7cf4b6c8c",
+    "src/components/automations/AutomationPanel.tsx": "d9c8ca1c7e4609256311f5339cf29f7e722106cde5da84732dba69614a5860dc",
+    "src/components/automations/automations.test.ts": "f10b23ce5ab282001b502c95407593d92f6b148608c98637fa7b159a052277ab",
+    "src/components/automations/parts.tsx": "bd4c27be2558d4d09744001b0b6250a37020366cde457b86137c60e6b90c8d3f",
+    "src/components/RoutineCalendarPage.simple.test.ts": "f33cb9f1b48f6d73701e21f881cc693ccebd71670dde7f8f136ad52224298508",
+    "src/components/RoutineCalendarPage.tsx": "ebe70faa529cddb80a2091ca5d58981441ec85c281ed04b02e382dc112105976",
+    "src/components/routines/cron-editor.ts": "777db173b55d0b7c72969da4dac568546c13a87254c6744da233b73e72f7b103",
+    "src/components/routines/RoutineList.tsx": "83c3503e88ffaf180640aaacc7dd389f137e51a81f5edc244edf6061630544c0",
+    "src/lib/routine-calendar.ts": "0ad5c983f1574afc607d4f97b87534891602df28a9e0f2c79348b73bac3c604e",
+    "UX-CONTRACT.md": "724b7be94747cc0fd8a4fe8670dda3d95457f7a93b413f8ff8c3466285d8f936",
+    "shared/routine-timing.ts": "f049a38fbb110009506cb31cf6f8875293889bde4982b57365a2da6e8aa1ab9f",
+    "shared/routine-timing.test.ts": "74c9ec78ba7233b23c6f9de3778e4eacd1fd135aab7ec0006c9d2e47fca1e24e",
+    "src/components/routines/cron-editor.test.ts": "8c86ae580ea015718b703fb5c0c47c26c344c100a492a6ff046821a2a4e7e9bf",
+    "docs/requirements/shared/rel012-routine-scheduling-alignment/proposal.md": "e8fa7b3f55cb5f8b007f435be4fbc2a6454eb8c466ede6c248184073589f639b",
+    "docs/requirements/shared/rel012-routine-scheduling-alignment/spec.md": "97c8f9566acef6e1df1c2c4ea84b3eae723000c58011ccfcded0abaf5856f8fb",
+    "docs/requirements/shared/rel012-routine-scheduling-alignment/qa.md": "f600e01fdec001b2e05b371aa5d07037dd1d3b11b8e4a64b7f0718af02807561",
+    "src/locales/en.json": "1d9762c757e688afa5917b44bdfb9da49939cc30ca8abbab3ba87ef2068f8442",
+    "src/locales/zh.json": "07639f2d54872079b523ba080e3ddd10b6c2fd0321a28fc59674ad0ed34fc84f",
+    "src/locales/source-hashes.json": "8548e271a96a131c7e510179a088d22eec7ebdd63a8c7ed36eff470f4e84d1f7"
+  },
+  "publicSources": [
+    "https://docs.grok.com/grok-bot/skills-routines-and-automations",
+    "https://docs.grok.com/grok-bot/troubleshooting"
+  ]
+}

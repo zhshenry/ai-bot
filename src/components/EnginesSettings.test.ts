@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Bot, InstanceInfo } from "@/state/store";
 import { EnginesSettings } from "./EnginesSettings";
 import { accountActions } from "./EngineAccounts";
-import { AntigravityFreeSpace, formatDiskSize } from "./AntigravityFreeSpace";
 
 const fixture = vi.hoisted(() => ({ instances: [] as InstanceInfo[], bots: [] as Bot[], config: undefined as Record<string, unknown> | undefined }));
 vi.mock("@/state/store", async (importOriginal) => ({
@@ -147,7 +146,6 @@ describe("Settings → Engines → setup cards", () => {
     for (const [instance, label, other] of [
       [claude, "Add another Claude account", "Add another ChatGPT account"],
       [chatgpt, "Add another ChatGPT account", "Add another Claude account"],
-      [{ instanceId: "antigravity", driverKind: "antigravityAgent", displayName: "Antigravity", cliDefault: "agy_acp_server", snapshot: { state: "available", authenticated }, models: { default: "gemini", options: [] } } as InstanceInfo, "Add Google account", "Add another ChatGPT account"],
     ] as const) {
       fixture.instances = [instance];
       const html = renderToStaticMarkup(createElement(EnginesSettings));
@@ -190,52 +188,6 @@ describe("Settings → Engines → setup cards", () => {
     expect(renderToStaticMarkup(createElement(EnginesSettings))).not.toContain(note);
     fixture.instances = [{ ...chatgpt, readOnly: true }];
     expect(renderToStaticMarkup(createElement(EnginesSettings))).not.toContain(note);
-  });
-
-  it("shows the actual Google account email, and only that it is signed in with Google when the email is not known", () => {
-    vi.stubGlobal("window", {});
-    fixture.bots = [];
-    const instance: InstanceInfo = { instanceId: "google-work", driverKind: "antigravityAgent", displayName: "Work", cliDefault: "agy_acp_server", snapshot: { state: "available", authenticated: true, account: { email: "work@example.test" } }, models: { default: "gemini", options: [] } };
-    fixture.instances = [instance];
-    expect(renderToStaticMarkup(createElement(EnginesSettings))).toContain("work@example.test");
-    delete instance.snapshot.account;
-    expect(renderToStaticMarkup(createElement(EnginesSettings))).toContain("Signed in with Google");
-    expect(renderToStaticMarkup(createElement(EnginesSettings))).not.toContain("unavailable");
-    instance.snapshot.authenticated = false;
-    expect(renderToStaticMarkup(createElement(EnginesSettings))).not.toContain("Signed in with Google");
-  });
-
-  it("offers removal for an added Antigravity account only", () => {
-    vi.stubGlobal("window", {});
-    vi.stubGlobal("navigator", { userAgent: "Linux" });
-    fixture.bots = [];
-    const account = (instanceId: string): InstanceInfo => ({
-      instanceId, driverKind: "antigravityAgent", displayName: "Google account", cliDefault: "agy_acp_server",
-      snapshot: { state: "available", authenticated: true }, models: { default: "gemini", options: [] },
-    });
-    fixture.instances = [account("antigravity")];
-    expect(renderToStaticMarkup(createElement(EnginesSettings))).not.toContain(">Remove<");
-    fixture.instances = [account("antigravity-work")];
-    expect(renderToStaticMarkup(createElement(EnginesSettings))).toContain(">Remove<");
-  });
-
-  it("offers Sign out for a signed-in Antigravity account, including the first one", () => {
-    vi.stubGlobal("window", {});
-    vi.stubGlobal("navigator", { userAgent: "Linux" });
-    fixture.bots = [];
-    const account = (instanceId: string, authenticated: boolean, signOut: boolean): InstanceInfo => ({
-      instanceId, driverKind: "antigravityAgent", displayName: "Google account", cliDefault: "agy_acp_server",
-      snapshot: { state: "available", authenticated }, models: { default: "gemini", options: [] },
-      authentication: { method: "callback-url", signOut },
-    });
-    fixture.instances = [account("antigravity", true, true)];
-    expect(renderToStaticMarkup(createElement(EnginesSettings))).toContain(">Sign out<");
-    fixture.instances = [account("antigravity-work", true, true)];
-    expect(renderToStaticMarkup(createElement(EnginesSettings))).toContain(">Sign out<");
-    fixture.instances = [account("antigravity", false, true)];
-    expect(renderToStaticMarkup(createElement(EnginesSettings))).not.toContain(">Sign out<");
-    fixture.instances = [account("antigravity", true, false)];
-    expect(renderToStaticMarkup(createElement(EnginesSettings))).not.toContain(">Sign out<");
   });
 
   it("shows every Company provider as read-only while preserving personal controls", () => {
@@ -296,23 +248,6 @@ describe("Settings → Engines → setup cards", () => {
     expect(renderToStaticMarkup(createElement(EnginesSettings))).not.toContain("data-engine-warning-notice");
   });
 
-  it("exposes managed Antigravity setup and keeps custom engines free of cloud sign-in", () => {
-    vi.stubGlobal("window", {});
-    vi.stubGlobal("navigator", { userAgent: "Linux" });
-    fixture.bots = [];
-    fixture.instances = [{
-      instanceId: "agy", displayName: "Antigravity", driverKind: "antigravityAgent", cliDefault: "agy",
-      snapshot: { state: "available", authenticated: false }, models: { default: "model", options: [] },
-      install: { managed: { label: "Install Antigravity", downloadBytes: 10 } },
-    }];
-    const html = renderToStaticMarkup(createElement(EnginesSettings));
-    expect(html).toContain("Sign in with Google");
-    expect(html).toContain("Set up");
-    expect(html).toContain("CLI path and updates");
-    fixture.instances[0].access = "custom";
-    expect(renderToStaticMarkup(createElement(EnginesSettings))).not.toContain("Sign in with Google");
-  });
-
   it("keeps an API-key engine listed after its key is saved, with the key masked and Replace beside it", () => {
     vi.stubGlobal("window", {});
     vi.stubGlobal("navigator", { userAgent: "Linux" });
@@ -347,54 +282,6 @@ describe("Settings → Engines → setup cards", () => {
     fixture.instances = [{ ...openai({ state: "available", authenticated: true, version: null }), managed: { organizationId: "org", organizationName: "Acme" } }];
     expect(renderToStaticMarkup(createElement(EnginesSettings))).not.toContain("data-key-row");
     fixture.config = undefined;
-  });
-});
-
-describe("Settings → Engines → Antigravity → Free up space", () => {
-  const antigravity = (freeUpSpace?: boolean): InstanceInfo => ({
-    instanceId: "agy", displayName: "Antigravity", driverKind: "antigravityAgent", cliDefault: "agy",
-    snapshot: { state: "available", authenticated: true }, models: { default: "model", options: [] },
-    ...(freeUpSpace ? { freeUpSpace } : {}),
-  });
-
-  it("appears only where the server says the engine leaves files behind (Antigravity on Windows)", () => {
-    vi.stubGlobal("window", {});
-    vi.stubGlobal("navigator", { userAgent: "Linux" });
-    fixture.bots = [];
-    fixture.instances = [antigravity(true)];
-    const html = renderToStaticMarkup(createElement(EnginesSettings));
-    expect(html).toContain("Leftover files");
-    expect(html).toContain("Free up space");
-    expect(html).toContain("Nothing is deleted until you confirm.");
-    fixture.instances = [antigravity()];
-    expect(renderToStaticMarkup(createElement(EnginesSettings))).not.toContain("Free up space");
-  });
-
-  it("says how much it found before offering to delete", () => {
-    const found = renderToStaticMarkup(createElement(AntigravityFreeSpace, {
-      instance: antigravity(true), initial: { kind: "found", bytes: 2.5 * 1024 ** 3, complete: true },
-    }));
-    expect(found).toContain("Found 2.5 GB of leftover files.");
-    expect(found).toContain("Delete them");
-    expect(found).toContain("Cancel");
-    const partial = renderToStaticMarkup(createElement(AntigravityFreeSpace, {
-      instance: antigravity(true), initial: { kind: "found", bytes: 340 * 1024 ** 2, complete: false },
-    }));
-    expect(partial).toContain("Found at least 340 MB of leftover files.");
-  });
-
-  it("reports what it freed and what it had to leave", () => {
-    const done = renderToStaticMarkup(createElement(AntigravityFreeSpace, {
-      instance: antigravity(true), initial: { kind: "done", freedBytes: 1.26 * 1024 ** 3, remaining: 1 },
-    }));
-    expect(done).toContain("Freed 1.3 GB.");
-    expect(done).toContain("Some files are still in use and were left alone.");
-    const nothing = renderToStaticMarkup(createElement(AntigravityFreeSpace, {
-      instance: antigravity(true), initial: { kind: "done", freedBytes: 0, remaining: 2 },
-    }));
-    expect(nothing).not.toContain("Freed");
-    expect(nothing).toContain("Some files are still in use and were left alone.");
-    expect(formatDiskSize(10)).toBe("less than 1 MB");
   });
 });
 
@@ -549,4 +436,14 @@ describe("Settings → Engines → custom Claude endpoints", () => {
     expect(html).toContain("data-claude-bedrock-endpoints");
     expect(html).toContain('data-claude-bedrock="claude-bedrock-1"');
   });
+});
+
+
+it("keeps custom CLI connections free of account sign-in controls", () => {
+  vi.stubGlobal("window", {});
+  fixture.instances = [{ instanceId: "custom-claude", driverKind: "claudeAgent", displayName: "Custom CLI", access: "custom", snapshot: { state: "available", authenticated: false }, models: { default: "sonnet", options: [] } }];
+  fixture.bots = [];
+  const html = renderToStaticMarkup(createElement(EnginesSettings));
+  expect(html).toContain("Model providers and accounts");
+  expect(html).not.toMatch(/<button[^>]*>Sign in<\/button>/);
 });

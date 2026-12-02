@@ -1,0 +1,85 @@
+{
+  "scope": "Isolated Electron, fake provider and temporary workspace; only a temporary Bot is created",
+  "checks": [
+    {
+      "label": "Template identity omits duplicate role selection and AI avatar generation",
+      "locale": "zh",
+      "name": "Assistant",
+      "job": "General assistant",
+      "description": "Answers questions, drafts text, and takes on whatever you hand it.",
+      "startingRole": false,
+      "generation": false,
+      "jobLabel": true,
+      "upload": true,
+      "mascot": true,
+      "bodyWidth": 730,
+      "bodyClientWidth": 730,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "label": "The selected Assistant template keeps its Soul",
+      "soul": "You are a capable, plain-spoken assistant.\nAsk one clarifying question when a request is ambiguous; otherwise do the work and show the result.\nLead with the answer, then the detail. Keep replies short and concrete, and use lists only when they help.\nSay plainly when you are unsure or could not check something, and never present a guess as a fact.\nWhen a task will take several steps, say what you are about to do in one line before doing it."
+    },
+    {
+      "label": "Editing a template draft does not create a Bot"
+    },
+    {
+      "label": "Chinese narrow draft keeps identity fields and avatar controls within the modal",
+      "locale": "zh",
+      "name": "Template identity fixture",
+      "job": "隔离验收职务",
+      "description": "Answers questions, drafts text, and takes on whatever you hand it.",
+      "startingRole": false,
+      "generation": false,
+      "jobLabel": true,
+      "upload": true,
+      "mascot": true,
+      "bodyWidth": 396,
+      "bodyClientWidth": 396,
+      "width": 430,
+      "documentWidth": 430
+    },
+    {
+      "label": "Create saves the edited name and job with the template Soul and description",
+      "botId": "93d887a2-288e-4519-ae0a-23933a1480bb",
+      "title": "隔离验收职务"
+    },
+    {
+      "label": "Cancel closes the template draft without creating another Bot"
+    },
+    {
+      "label": "English dark draft uses Job and keeps the same template creation controls",
+      "locale": "en",
+      "name": "Assistant",
+      "job": "General assistant",
+      "description": "Answers questions, drafts text, and takes on whatever you hand it.",
+      "startingRole": false,
+      "generation": false,
+      "jobLabel": true,
+      "upload": true,
+      "mascot": true,
+      "bodyWidth": 730,
+      "bodyClientWidth": 730,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "label": "English dark narrow draft preserves layout and labels",
+      "locale": "en",
+      "name": "Assistant",
+      "job": "General assistant",
+      "description": "Answers questions, drafts text, and takes on whatever you hand it.",
+      "startingRole": false,
+      "generation": false,
+      "jobLabel": true,
+      "upload": true,
+      "mascot": true,
+      "bodyWidth": 396,
+      "bodyClientWidth": 396,
+      "width": 430,
+      "documentWidth": 430
+    }
+  ],
+  "status": "passed"
+}

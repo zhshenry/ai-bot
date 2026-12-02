@@ -12,6 +12,8 @@ import type { McpServerApp } from "../mcp-server-app.ts";
 import { serverLine } from "../server-lines.ts";
 import { botBox, type BoxBroker } from "./box.ts";
 import { brokerUrl } from "./broker.ts";
+import { hostedMcpQueryKey } from "../../shared/hosted-mcp.ts";
+import { mcpStdioServer } from "../mcp-gate-config.ts";
 
 export interface BrokerTurn { botId: string; threadId: string }
 
@@ -62,7 +64,9 @@ export function brokerRemoteMcp(
   }
   for (const name of brokered) {
     const server = custom[name] as McpServerSpec & { url: string; type?: string };
-    out[name] = { ...server, url: brokerUrl(broker.port, token, mcpGrantName(name)), headers: {} } as McpServerSpec;
+    const target = { ...server, url: brokerUrl(broker.port, token, mcpGrantName(name)), headers: {} } as McpServerSpec;
+    const proxy = hostedMcpQueryKey(server.url) ? mcpStdioServer(target) : null;
+    out[name] = proxy ? { command: proxy.command, args: proxy.args ?? [], env: proxy.env ?? {} } : target;
   }
   return out;
 }

@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-02",
+  "localOnly": true,
+  "names": [
+    "技能编写",
+    "自动创建与改进技能"
+  ],
+  "changes": {
+    "localeKeys": [
+      "settings.experimental.skillAuthoring",
+      "settings.experimental.skillAuthoringAria",
+      "settings.experimental.skillReview",
+      "settings.experimental.skillReviewNeedsAuthoring",
+      "settings.experimental.skillReviewAria",
+      "settings.experimental.shareSkillsNeedsAuthoring",
+      "settings.experimental.skillAuthoringShort",
+      "settings.experimental.skillReviewShort"
+    ],
+    "componentLogicChanged": false,
+    "defaultsChanged": false
+  },
+  "tests": {
+    "files": 5,
+    "passed": 55,
+    "failed": 0
+  },
+  "locales": "passed",
+  "whitespace": {
+    "passed": true,
+    "files": [
+      "DESIGN.md",
+      "docs/requirements/README.md",
+      "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+      "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa.md",
+      "shared/settings-places.ts",
+      "src/locales/en.json",
+      "src/locales/source-hashes.json",
+      "src/locales/zh.json",
+      "UX-CONTRACT.md"
+    ]
+  },
+  "ui": {
+    "desktop": "1910x1075",
+    "narrow": "430x800",
+    "titlesSingleLine": true,
+    "newNameSearch": true,
+    "dependencyHints": "passed",
+    "configPreserved": true,
+    "consoleErrorsAndWarnings": 0
+  },
+  "cleanup": {
+    "serverStopped": true,
+    "helperStopped": true,
+    "dataRemoved": true,
+    "viewportReset": true,
+    "tabsClosed": true
+  },
+  "notPerformed": [
+    "Full repository regression",
+    "Production build",
+    "Native installation",
+    "Real model requests or skill generation",
+    "Commit, push or release"
+  ]
+}

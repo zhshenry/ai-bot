@@ -1,4 +1,5 @@
 import { normalizeCronSchedule } from "../../shared/routine-schedule.ts";
+import { cleanRoutineTiming } from "../../shared/routine-timing.ts";
 import { plainTimeZone } from "../../shared/plain-time-zone.ts";
 import { plainWhen } from "../plain-time.ts";
 
@@ -11,10 +12,10 @@ export const TRIGGER_TOOL_NAMES: ReadonlySet<string> = new Set(["trigger_info", 
 
 const LIST_ROUTE = "/api/internal/triggers";
 const APP_ONLY = ["app", "event", "account"] as const;
-const SAME_CONVERSATION_ONLY = "same_conversation applies only to when=webhook or when=schedule.";
+const SAME_CONVERSATION_ONLY = "same_conversation applies only to when=webhook.";
 const REQUEST_ROUTE = "/api/internal/trigger-requests";
 const TAKES = () => ` trigger takes ${argumentNames(fullInputSchema("trigger"))}.`;
-const SCHEDULE_ONLY = ["schedule", "timeout_minutes", "timeoutMinutes", "clear_timeout", "continuity", "overlap", "run_on_startup", "runOnStartup"] as const;
+const SCHEDULE_ONLY = ["schedule", "timing", "result_mode"] as const;
 
 function jsonRecord(value: unknown): value is Json {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -35,7 +36,7 @@ const SHORT_WEEKDAYS = {
 
 const SUPPORTED_SCHEDULES =
   'Supported schedules: {"type":"once","at":"2026-09-01T09:00:00+05:30"} (future RFC3339 with explicit offset), ' +
-  '{"type":"weekly","time":"09:00","weekdays":["monday","friday"]}, {"type":"daily","time":"09:00"} (the computer\'s local time), ' +
+  '{"type":"weekly","time":"09:00","weekdays":["monday","friday"]}, {"type":"daily","time":"09:00"} (the user timezone from trigger_info; optional timeZone), ' +
   '{"type":"interval","every_minutes":15,"weekdays":["monday","friday"],"window_start":"09:00","window_end":"17:00"} (every_minutes 5 to 1440; optional starts_at and ends_at), ' +
   'or {"type":"cron","expression":"0 9 1 * *","timeZone":"Asia/Kolkata"} (monthly at 09:00 on day 1; five fields, L for the last day, MON#2 for the second Monday, ' +
   'no seconds, year or @ macros, and an explicit IANA timezone).';
@@ -60,9 +61,9 @@ function normalizeScheduleInput(args: Json): NormalizedSchedule {
   const fields = type === "once"
     ? ["type", "at"]
     : type === "weekly" || type === "daily"
-      ? ["type", "time", "weekdays"]
+      ? ["type", "time", "weekdays", "timeZone"]
       : type === "interval"
-        ? ["type", "every_minutes", "everyMinutes", "starts_at", "anchorAt", "weekdays", "every_day", "window_start", "window_end", "window", "all_day", "ends_at", "endsAt", "never_ends"]
+        ? ["type", "every_minutes", "everyMinutes", "starts_at", "anchorAt", "weekdays", "every_day", "window_start", "window_end", "window", "all_day", "ends_at", "endsAt", "never_ends", "timeZone"]
         : type === "cron"
           ? ["type", "expression", "timeZone"]
           : type === "limit_reset"
@@ -73,7 +74,7 @@ function normalizeScheduleInput(args: Json): NormalizedSchedule {
   if (unsupported) {
     const hint = type === "once" && unsupported === "timeZone"
       ? 'A once schedule takes no "timeZone": its zone is the offset inside "at", for example 2026-09-01T09:00:00+05:30.'
-      : "Weekly and daily times use the computer's timezone from trigger_info.";
+      : "Weekly and daily times use the user timezone from trigger_info; timeZone may be supplied.";
     return { error: `Unsupported ${type} schedule field "${unsupported}". ${hint} ${SUPPORTED_SCHEDULES}` };
   }
   if (type === "cron") {
@@ -113,7 +114,7 @@ function normalizeScheduleInput(args: Json): NormalizedSchedule {
       if (!full) return { error: `Unsupported weekday "${String(day)}". Use full names: ${WEEKDAYS.join(", ")}.` };
       if (!normalized.includes(full)) normalized.push(full);
     }
-    return { schedule: { type: "weekly", time, weekdays: normalized } };
+    return { schedule: { type: "weekly", time, weekdays: normalized, ...(raw.timeZone ? { timeZone: raw.timeZone } : {}) } };
   }
   if (type === "interval") {
     for (const flag of ["every_day", "all_day", "never_ends"]) {
@@ -192,6 +193,7 @@ function normalizeScheduleInput(args: Json): NormalizedSchedule {
         ...(intervalWeekdays !== undefined ? { weekdays: intervalWeekdays } : {}),
         ...(window !== undefined ? { window } : {}),
         ...(endsAt !== undefined ? { endsAt } : {}),
+        ...(raw.timeZone ? { timeZone: raw.timeZone } : {}),
       },
     };
   }
@@ -218,42 +220,22 @@ function routineAction(value: unknown): RoutineAction | null {
 
 function routineFields(args: Json): { fields: Json; error?: string } {
   const fields: Json = {};
+  const retired = ["timeout_minutes", "timeoutMinutes", "clear_timeout", "continuity", "overlap", "run_on_startup", "runOnStartup", "attachments", "bot_id", "for_bot_id"].find(key => args[key] != null);
+  if (retired) return { fields, error: `${retired} is no longer configurable. An automation belongs to its bot.` };
+  if (args.timing !== undefined) {
+    try { const timing = cleanRoutineTiming(args.timing); if (timing) fields.timing = timing; }
+    catch (cause) { return { fields, error: cause instanceof Error ? cause.message : String(cause) }; }
+  }
+  if (args.result_mode !== undefined) {
+    if (args.result_mode !== "chat" && args.result_mode !== "silent") return { fields, error: "result_mode must be chat or silent." };
+    fields.resultMode = args.result_mode;
+  }
   const destination = (value: unknown) => value === "box" ? "cloud" : value;
   if (args.run_on != null && args.runOn != null && destination(args.run_on) !== destination(args.runOn)) {
     return { fields, error: "Choose one run_on destination; run_on and runOn disagree." };
   }
-  if (args.timeout_minutes != null && args.timeoutMinutes != null && args.timeout_minutes !== args.timeoutMinutes) {
-    return { fields, error: "Choose one timeout_minutes limit; timeout_minutes and timeoutMinutes disagree." };
-  }
   const runOn = destination(args.run_on ?? args.runOn);
-  const timeoutMinutes = args.timeout_minutes ?? args.timeoutMinutes;
-  if (runOn != null && runOn !== "maus" && runOn !== "cloud") {
-    return { fields, error: 'Use run_on="maus" for the bot’s current model and configured computer (including VPS), or run_on="box" only for the bot’s cloud computer. Legacy "cloud" also means box.' };
-  }
-  if (timeoutMinutes != null && (
-    typeof timeoutMinutes !== "number" || !Number.isInteger(timeoutMinutes) || timeoutMinutes < 5 || timeoutMinutes > 240
-  )) {
-    return { fields, error: "timeout_minutes must be a whole number from 5 to 240. Use clear_timeout to remove a limit." };
-  }
-  if (args.continuity != null && typeof args.continuity !== "boolean") {
-    return { fields, error: "continuity must be true or false." };
-  }
-  if (args.run_on_startup != null && args.runOnStartup != null && args.run_on_startup !== args.runOnStartup) {
-    return { fields, error: "Choose one run_on_startup value; run_on_startup and runOnStartup disagree." };
-  }
-  const runOnStartup = args.run_on_startup ?? args.runOnStartup;
-  if (runOnStartup != null && typeof runOnStartup !== "boolean") {
-    return { fields, error: "run_on_startup must be true or false." };
-  }
-  if (args.overlap !== undefined && args.overlap !== "skip" && args.overlap !== "queue") {
-    return { fields, error: "overlap must be skip or queue." };
-  }
-  if (args.clear_timeout != null && typeof args.clear_timeout !== "boolean") {
-    return { fields, error: "clear_timeout must be true or false." };
-  }
-  if (args.clear_timeout === true && timeoutMinutes != null) {
-    return { fields, error: "Choose timeout_minutes or clear_timeout, not both." };
-  }
+  if (runOn != null && runOn !== "maus" && runOn !== "cloud") return { fields, error: "Choose the bot computer or its cloud computer." };
   if (typeof args.name === "string") fields.name = args.name.trim();
   if (typeof args.instructions === "string") fields.instructions = args.instructions.trim();
   if (args.schedule !== undefined && args.schedule !== null) {
@@ -262,11 +244,6 @@ function routineFields(args: Json): { fields: Json; error?: string } {
     fields.schedule = normalized.schedule;
   }
   if (runOn != null) fields.runOn = runOn;
-  if (args.clear_timeout === true) fields.timeoutMinutes = null;
-  else if (timeoutMinutes != null) fields.timeoutMinutes = timeoutMinutes;
-  if (typeof args.continuity === "boolean") fields.continuity = args.continuity;
-  if (args.overlap !== undefined) fields.overlap = args.overlap;
-  if (typeof runOnStartup === "boolean") fields.runOnStartup = runOnStartup;
   return { fields };
 }
 
@@ -317,7 +294,7 @@ function closingWords(r: Json, action: string): string {
   const plain = zone ? plainTimeZone(zone) : "";
   const next = typeof r.nextRunAt === "number" && zone ? `${plainWhen(r.nextRunAt, zone)} ${plain}` : "";
   if (next && action === "create") {
-    return `In a sentence or two of plain words, tell the person what you set up and what you assumed: when it runs, saying the time zone as "${plain}", never as a zone id; where its results will appear (here in this chat); what each run covers; and that the first run is ${next}.`;
+    return `In a sentence or two of plain words, tell the person what you set up and what you assumed: when it runs, saying the time zone as "${plain}", never as a zone id; where configured results will appear, or that this task runs silently; what each run covers; and that the first run is ${next}.`;
   }
   if (next && (action === "update" || action === "resume")) return `Tell the person in one plain sentence what changed, saying the time zone as "${plain}", and that the next run is ${next}.`;
   return "Tell the person in one sentence what will happen.";
@@ -364,7 +341,8 @@ export async function callTriggerTool(name: string, args: Json, context: ToolCal
   // Deleting is its own tool, so an engine's remembered allow for trigger never covers it.
   if (name === "trigger" && args.action === "delete") return { text: "trigger does not delete: call delete_trigger with the trigger_id.", isError: true };
   const action = name === "delete_trigger" ? "delete" : routineAction(args.action);
-  if (!action) return { text: `trigger needs action: create, or update, pause, resume or run_now with a trigger_id from trigger_info.${name === "trigger" ? TAKES() : ""}`, isError: true };
+  if (action === "run_now") return { text: "Immediate automation runs are no longer available.", isError: true };
+  if (!action) return { text: `trigger needs action: create, or update, pause or resume with a trigger_id from trigger_info.${name === "trigger" ? TAKES() : ""}`, isError: true };
   if (!triggerId) return { text: `${name === "delete_trigger" ? "delete_trigger" : `trigger action=${action}`} needs the trigger_id from trigger_info.`, isError: true };
   const createOnly = CREATE_ONLY.find((key) => args[key] !== undefined && args[key] !== null);
   if (createOnly) return { text: `${createOnly} applies only to action=create.`, isError: true };
@@ -377,7 +355,7 @@ export async function callTriggerTool(name: string, args: Json, context: ToolCal
   } else if (Object.keys(fields).length) {
     return { text: name === "delete_trigger" ? "delete_trigger takes only trigger_id and for_bot_id." : `The ${action} action changes no fields; send them with action=update.`, isError: true };
   }
-  const done = action === "run_now" ? `Started trigger ${triggerId} once now` : `Applied ${action} to trigger ${triggerId}`;
+  const done = `Applied ${action} to trigger ${triggerId}`;
   return request(body, context, done);
 }
 
@@ -398,7 +376,7 @@ async function listTriggers(args: Json, forBotId: string | undefined, context: T
     if (r.missing === true) return { text: `${r.error} (${clock})` };
     return { text: `${r.error} (${clock})`, isError: true };
   }
-  if (r.trigger) return { text: `Trigger (${clock}):\n${JSON.stringify(r.trigger, null, 2)}` };
+  if (r.trigger) return { text: `Trigger (${clock}):\n${JSON.stringify(r.trigger, null, 2)}${r.address ? `\nPrivate address: ${JSON.stringify(r.address)}` : ""}${r.addressRefused ? `\n${String(r.addressRefused)}` : ""}` };
   const triggers = Array.isArray(r.triggers) ? r.triggers : [];
   if (!triggers.length) return { text: `This bot has no triggers. Current time: ${now}. Timezone: ${timeZone}.` };
   return { text: `This bot's triggers (${clock}):\n${JSON.stringify(triggers, null, 2)}` };
@@ -431,6 +409,7 @@ async function createTrigger(args: Json, forBotId: string | undefined, context: 
   }
   const label = `the ${when === "webhook" ? "webhook" : "schedule"} trigger “${String(fields.name)}”`;
   if (when === "schedule") {
+    if (fields.sameConversation !== undefined) return { text: "Scheduled runs start independently; describe any history lookup in the instructions.", isError: true };
     if (!fields.schedule) return { text: `A schedule trigger needs schedule. ${SUPPORTED_SCHEDULES}`, isError: true };
     if (fields.eventTypes) return { text: "webhook_event_types applies only to when=webhook.", isError: true };
     if (fields.payloadFilter) return { text: "webhook_payload_filter applies only to when=webhook.", isError: true };

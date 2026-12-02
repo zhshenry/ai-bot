@@ -9,15 +9,39 @@ it. The change applies at once; its card shows the rule, its timezone and the
 next three dates, with Edit, Pause and Undo. The scheduler wakes the bot at the
 matching time; no model runs in the background to check the date.
 
-A routine can also name **checks** (calendar, mail, other routines' runs): plain
-code that runs on each tick before any AI turn, so a quiet tick costs nothing.
-See [Proactive routines](proactive-routines.md).
+## Current task settings
 
-In **Automations → Schedule**, choose **Monthly**, **Yearly**, or **Custom cron
-(advanced)** in the existing routine editor. Monthly offers days 1–31 and
-**Last day**. The timezone defaults to your browser's zone for a new preset and
-can be changed. Saved cron routines retain their own zone even on another
-computer. Editing just a title or instructions preserves the exact schedule.
+As of 2026-12-01, [REL012](requirements/shared/rel012-routine-scheduling-alignment/proposal.md)
+defines the public editor and Bot tools:
+
+- A task belongs to its Bot. The editor shows its owner without an executor
+  selector; neither the editor nor Bot tools pre-attach files to scheduled work.
+- Use once, daily, workdays, weekly, intervals of at least five minutes, or
+  five-field Cron. Monthly and yearly rules use Cron. New daily and interval
+  rules capture the user's IANA timezone, and Cron retains its explicit zone.
+  Legacy rules without a zone keep their original local-clock behavior.
+- New recurring tasks default to flexible execution, up to 15 minutes early
+  and 15 minutes late. One-time reminders default to exact. Each side accepts
+  integer minutes from 0 to 1440; zero disallows adjustment on that side.
+  A stable offset selects a minute inside the window across restarts, while
+  `nextRunAt` remains the nominal occurrence. The app must be running; offline
+  or busy computers can still start late. Exact is not a hard realtime promise.
+- Newly configured Cron rules reject gaps under five minutes. A runtime guard
+  also keeps scheduled starts at least five minutes apart, including legacy
+  rules. Unrelated edits preserve legacy Cron expressions and stored fields.
+- Results may report to the Bot's chat or run silently. Silent runs retain
+  execution records and necessary approval requests, but send no completion
+  or failure report and no corresponding completion/failure notification.
+- Overlap, per-task timeout, carrying previous results, startup runs and Run
+  now have no public editor or Bot-tool controls. Existing data, internal
+  scheduling/timeout guards, logs and legacy authenticated HTTP compatibility
+  remain. These are local implementation details, not claims about Grok's internals.
+
+Connected-app event watches and automatic email patrol remain retired:
+connecting email does not create a task. Webhooks retain multiple event-name
+filters and secret-address/Bearer/header authentication. This is not a claim
+of cross-app OR listeners or supplier-specific signature verification.
+Slack/Teams result delivery is outside REL012.
 
 ## Check back later
 
@@ -230,7 +254,7 @@ use an appropriate event/webhook workflow instead of a fake weekly schedule.
   held back share one Missed row. While it is spaced, the routine's next due
   time (what wakes a sleeping Cloud, keeps a desktop awake, and holds back a
   restart) is the first occurrence after the spacing, not one it will skip.
-  The first run whose cloud desktop starts, **Run now**, or any change to the
+  The first run whose cloud desktop starts, a legacy manual invocation, or any change to the
   routine ends the spacing.
 - A routine that an earlier version turned off after three such failures is
   turned back on, once per installation, at the first start of a version with
@@ -247,10 +271,10 @@ use an appropriate event/webhook workflow instead of a fake weekly schedule.
 - A run stops when it reaches its limit, ends as failed with the limit named
   ("Stopped: this run ran longer than the 3-hour limit"), and the schedule
   carries on. A run that had already delivered its report keeps it: its row
-  says the work was partly done. A routine may set its own limit, 5 minutes to 24 hours: that one
+  says the work was partly done. A legacy routine may retain its own limit, 5 minutes to 24 hours: that one
   counts the time since the run started, less the time its approvals and
   questions were open. Without one, the default applies to every run, whether
-  the schedule, an event or **Run now** started it: 3 hours of work for a
+  the schedule, an event or a legacy manual invocation started it: 3 hours of work for a
   bot's run, 12 hours for a room goal's run (which stays running across every
   member's turn). A server whose routines run longer may set another default
   (`AI_BOT_ROUTINE_RUN_LIMIT_HOURS`). Work is the time the run spent running since its current
@@ -289,7 +313,7 @@ use an appropriate event/webhook workflow instead of a fake weekly schedule.
   nobody's answer, the run stops with "Stopped: nobody answered the approval to
   use …" and the routine-failed notification. A run still waiting when its
   routine's next occurrence is due gives way to that occurrence.
-- An unattended run (scheduled, webhook or Run now) recovers from a passing
+- An unattended run (scheduled, webhook or a legacy manual invocation) recovers from a passing
   failure by itself, the same on the desktop, a headless server and a Cloud
   home (`server/routine-recovery.ts`):
   - Its engine stalled, AI Bot restarted while it ran, the provider

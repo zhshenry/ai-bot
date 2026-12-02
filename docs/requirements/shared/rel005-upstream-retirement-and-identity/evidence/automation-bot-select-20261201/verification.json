@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-01",
+  "status": "local implementation and isolated UI acceptance complete",
+  "scope": "Only the New automation Bot picker opts in; settings retain the shared picker style and unrelated outside selects retain native appearance.",
+  "source": [
+    "src/components/Select.tsx",
+    "src/components/automations/NewAutomation.tsx",
+    "src/styles.css"
+  ],
+  "checks": {
+    "targetedTests": {
+      "passed": 4,
+      "failed": 0
+    },
+    "frontendTypes": "passed",
+    "lint": "passed",
+    "locales": "passed",
+    "build": "passed",
+    "isolatedDesktop": "passed",
+    "settingsRegression": "passed"
+  },
+  "knownFailure": "Select.guard.test.ts detects an existing page-local native select at src/components/execution/ExecutionPanel.tsx:278; this task does not edit that file.",
+  "release": "not committed, pushed or released"
+}

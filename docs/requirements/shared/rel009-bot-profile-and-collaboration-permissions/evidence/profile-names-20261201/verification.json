@@ -1,0 +1,354 @@
+{
+  "date": "2026-12-01",
+  "scope": "Local Bot profile terminology and SOUL-only role preview",
+  "released": false,
+  "tests": {
+    "baseline": {
+      "file": "tests-before.json",
+      "files": 4,
+      "total": 83,
+      "passed": 82,
+      "failed": 1,
+      "failures": [
+        {
+          "file": "src/components/ApprovalCard.test.ts",
+          "test": "ApprovalCard for a change that applied on its own reads team setup and team memory as one line, with Undo except for a deletion"
+        }
+      ]
+    },
+    "extendedBaseline": {
+      "file": "extended-before.json",
+      "files": 6,
+      "total": 82,
+      "passed": 81,
+      "failed": 1,
+      "failures": [
+        {
+          "file": "server/setup-request.test.ts",
+          "test": "pressing Set me up speaks the app's language"
+        }
+      ]
+    },
+    "bugReproduction": {
+      "file": "bug-reproduced.json",
+      "files": 1,
+      "total": 3,
+      "passed": 0,
+      "failed": 3,
+      "failures": [
+        {
+          "file": "src/components/BotInstructionsDialog.test.ts",
+          "test": "BotInstructionsDialog renders the complete multiline role instructions rather than the public bio"
+        },
+        {
+          "file": "src/components/BotInstructionsDialog.test.ts",
+          "test": "BotInstructionsDialog renders a clear empty state for blank instructions"
+        },
+        {
+          "file": "src/components/BotInstructionsDialog.test.ts",
+          "test": "BotInstructionsDialog does not use the public bio as role instructions when SOUL is absent"
+        }
+      ]
+    },
+    "finalBatch": {
+      "file": "tests-final.json",
+      "files": 13,
+      "total": 187,
+      "passed": 184,
+      "failed": 3,
+      "failures": [
+        {
+          "file": "server/presets.test.ts",
+          "test": "preset store adds a team file's presets as file presets, once per identical file, and a failed import removes them again"
+        },
+        {
+          "file": "server/setup-request.test.ts",
+          "test": "pressing Set me up speaks the app's language"
+        },
+        {
+          "file": "src/components/ApprovalCard.test.ts",
+          "test": "ApprovalCard for a change that applied on its own reads team setup and team memory as one line, with Undo except for a deletion"
+        }
+      ]
+    },
+    "windowsEpermFollowup": {
+      "file": "presets-recheck.json",
+      "files": 1,
+      "total": 10,
+      "passed": 10,
+      "failed": 0,
+      "failures": []
+    }
+  },
+  "checks": {
+    "frontendTypes": "passed",
+    "serverTypes": "passed",
+    "changedFileLint": "passed",
+    "localeCatalog": {
+      "status": "passed",
+      "languages": 2,
+      "englishKeys": 12088
+    },
+    "uiBuild": "passed with existing chunk-size notice",
+    "whitespace": "passed for changes against task snapshots",
+    "staticAudit": {
+      "scope": "Three edited UI components plus DESIGN.md and UX-CONTRACT.md",
+      "before": {
+        "errors": 1,
+        "total": 1,
+        "unresolved": 0,
+        "violations": 1,
+        "warnings": 0
+      },
+      "after": {
+        "errors": 1,
+        "total": 1,
+        "unresolved": 0,
+        "violations": 1,
+        "warnings": 0
+      },
+      "addedFindings": 0,
+      "existingFinding": "form.textarea-resize-missing in SoulField.tsx"
+    }
+  },
+  "localeDiff": {
+    "en": [
+      "approval.applied.field.title",
+      "approval.applied.field.soul",
+      "settings.profile.everyBotRulesPlaceholder",
+      "chat.startFresh.hint",
+      "botSettings.simple.instructions",
+      "botPanel.page.blurb",
+      "botSettings.sections.soul",
+      "botSettings.soul.description",
+      "botOverview.setup.soul",
+      "botIdentity.soul.label",
+      "botIdentity.soul.moveToFile",
+      "botIdentity.soul.contextHelp",
+      "botIdentity.dialog.title",
+      "botIdentity.dialog.close",
+      "botIdentity.dialog.empty",
+      "botIdentity.dialog.emptyHelp",
+      "botIdentity.dialog.contextHelp",
+      "memory.journal.instructions",
+      "teamMove.goes",
+      "remoteAgent.description",
+      "botOverview.restoreSoul.title",
+      "botOverview.restoreSoul.body",
+      "botOverview.restoreSoul.confirm",
+      "serverError.preset.empty",
+      "serverError.setup.hasInstructions",
+      "template.row.instructions"
+    ],
+    "zh": [
+      "approval.applied.field.title",
+      "approval.applied.field.soul",
+      "settings.profile.everyBotRulesPlaceholder",
+      "botSettings.simple.instructions",
+      "botPanel.page.blurb",
+      "botSettings.sections.soul",
+      "botSettings.soul.description",
+      "botOverview.setup.soul",
+      "botIdentity.soul.label",
+      "botIdentity.soul.moveToFile",
+      "botIdentity.soul.contextHelp",
+      "botIdentity.dialog.title",
+      "botIdentity.dialog.close",
+      "botIdentity.dialog.empty",
+      "botIdentity.dialog.emptyHelp",
+      "botIdentity.dialog.contextHelp",
+      "memory.journal.instructions",
+      "teamMove.goes",
+      "serverError.setup.hasInstructions",
+      "remoteAgent.description",
+      "botOverview.restoreSoul.title",
+      "botOverview.restoreSoul.body",
+      "botOverview.restoreSoul.confirm",
+      "serverError.preset.empty",
+      "chat.startFresh.hint",
+      "template.row.instructions"
+    ]
+  },
+  "ui": {
+    "fixture": "Independent temporary data with scripted Pi runtime and actual built UI; SOUL entered and saved through the UI",
+    "observations": "ui-observations.json",
+    "desktop": "1910x1075 CSS pixels",
+    "narrow": "600x800 CSS pixels",
+    "temporaryBrowserClosed": true,
+    "viewportReset": true,
+    "ownedServerProcessTreeStopped": true,
+    "liveUserDataTouched": false
+  },
+  "limits": [
+    "No installer or release verification",
+    "No real account or cloud multiplayer deployment",
+    "Full batch retains two baseline failures plus a Windows EPERM import failure; full preset file subsequently passed 10/10 without code changes",
+    "Static audit retains one existing resize-y finding and is not a whole-repository pass"
+  ],
+  "sourceFiles": [
+    {
+      "file": "src/components/BotInstructionsDialog.tsx",
+      "beforeSha256": "0f2a565f904f4abcb3e2b08246172b84d11a6bf97069e8e46de4142a3386efb8",
+      "afterSha256": "4bf53678d02ce2005921ce586399d644d4a9ebcbf11565d27530bc33b02b0c3e"
+    },
+    {
+      "file": "src/components/BotInstructionsDialog.test.ts",
+      "beforeSha256": "33069e29277c000080dedecbe27ff913b2613bd7d54456cbd46766771d4f42f8",
+      "afterSha256": "4c263b672a072b66c538b1bed50a914158acac8d4dfce4a0b4268bf23babf12e"
+    },
+    {
+      "file": "src/components/BotRoleFields.dom.test.ts",
+      "beforeSha256": null,
+      "afterSha256": "44428d12235b2c5ecbe267a33f791d431e86c24a4df68ea01fe04354b745351d"
+    },
+    {
+      "file": "src/components/SoulField.tsx",
+      "beforeSha256": "82725bc158ba470a083752025c5fd5e413c01f47753999d6c310ab66c301de14",
+      "afterSha256": "510df3a1772326a4791675ae44ce6de86aec78481240dd50f18bb308ae23e137"
+    },
+    {
+      "file": "src/components/bot-settings/IdentitySection.tsx",
+      "beforeSha256": "cb30dd1cd527c03ab8b5dbd70c5af31bd136cc16a22814e344209912e4e01697",
+      "afterSha256": "b4cfc5d0b848a13c1f32cac979fd8196824bff2d5360d8e1f407a950eaa75a75"
+    },
+    {
+      "file": "src/components/ApprovalCard.test.ts",
+      "beforeSha256": "66e1e398067976dadbe8821bdf8dca8f76b53de8d98b6f956d4c251b1a7d6697",
+      "afterSha256": "5fd56595b89ece74db1b2da26fda43f79182b546443ae9720a53af7c9057457b"
+    },
+    {
+      "file": "src/components/NewBotDialog.test.ts",
+      "beforeSha256": "9cc424805ddbb339b8a93d06d7fd36e75669207b6907ceb554fa8e52b28f7d6b",
+      "afterSha256": "b08e24610c8ad3a713e82d3f84c6cb42c013a0d4d787b054f9421f0c7e9a5c9c"
+    },
+    {
+      "file": "src/components/bot-panel/SoulChanges.dom.test.ts",
+      "beforeSha256": "c519fb85f4eb0fecb8ebc47ba4feb540b99e76f51f0f9b4f735c1075d2492df5",
+      "afterSha256": "61e757b63f8b0e9d250421b1a51421ccdd7ac5b9f81c9e0975af4e9151817802"
+    },
+    {
+      "file": "src/components/TemplateCard.test.ts",
+      "beforeSha256": "42d4ecaf8ec7c1276430a206342916cbd33a33c4d932e1562781d830c47e705d",
+      "afterSha256": "eae8e3bba0ae0bdb8483f86ca1bc5327cf96b14bd6946055927067bd58d028e7"
+    },
+    {
+      "file": "src/lib/bot-overview-text.ts",
+      "beforeSha256": "a4af4a8b20695a1252daffe9fb5abecbf1b442cd4de96bff05028725aac4cb32",
+      "afterSha256": "27bb05c500f4ddcc44523de2e1bca565a0f7e8d82d6120bab46e337e22b1ff20"
+    },
+    {
+      "file": "src/lib/bot-overview-text.test.ts",
+      "beforeSha256": "a96ffa705eadbb677d7113828a9a2ead5c283d64d8ac7ce90aef60c31225c98f",
+      "afterSha256": "7e32845c560bdc0c867d7f2e28f0702e3ecfb541c32b4189712f3ffb45c312cb"
+    },
+    {
+      "file": "server/user-errors.ts",
+      "beforeSha256": "63cd2a7d994a4a3cb0cf1376324c648a5e404fb13312c659a267dd25bb4080d0",
+      "afterSha256": "07a5ad0ede95b831fb9c3ad5c21267c5c382e5d771be57ca0b7e7dd2651ec6d1"
+    },
+    {
+      "file": "server/setup-request.test.ts",
+      "beforeSha256": "8e98a2c98f83c4f48c9a5e3e5b69b63e275327c7ffd625711cd3dde881f61fcd",
+      "afterSha256": "527fc20a3730a2881e93551eb0d14ad49335ff566557c9e20e3f9628b399c292"
+    },
+    {
+      "file": "server/index.test.ts",
+      "beforeSha256": "eda27ed4e7791ec74da12219e65f5d76d764dab98ca332f9c833211a7e99c4e8",
+      "afterSha256": "dd9ca142f081a3101c1902b2efe192fa112849cdb5856641f916234798a8672d"
+    },
+    {
+      "file": "src/locales/en.json",
+      "beforeSha256": "4b6cf4cd90027b22579852c456efbb115158bf3594bb9dc6ce87d635c00501bc",
+      "afterSha256": "9c042b259b5c1fdbd4f19a1b476d2544b2a359ee5259b9f56465d57fe9151cf9"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "beforeSha256": "7c1487a4228f215afc96765505f950da5c3ce9bd0624c4144ba46a36e2790bc2",
+      "afterSha256": "1fda7edd34d34ffc585ae1c5e81b6e656a858733f80a73d78d3f640b5bbbaf8e"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "beforeSha256": "e44af987f68c85bfc099794e90691bb043efed48908122b13ad5d68692749dd3",
+      "afterSha256": "8fb449f8434ac488e88d30e74c6a799a674a17df599c7f28f27d2e7ab50401de"
+    },
+    {
+      "file": "DESIGN.md",
+      "beforeSha256": "3464c9b9e9c258e66bfed8bed7a1ba6b40705f7543e491f756fe1e99bbdc990e",
+      "afterSha256": "13f4364236ca54ea2d56ebc583aa25da62a421d489f8bd90bc351eed47e4e090"
+    },
+    {
+      "file": "UX-CONTRACT.md",
+      "beforeSha256": "63100f9f89d1ed8cdc33f7e3e040d88dbb72c71acb19bb6b29ee34e1a4d4755a",
+      "afterSha256": "5534240627310b32592a5142c337b66fadc6ad0d53fadff9adece7e8f5aef8f9"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "beforeSha256": "9882148f6d8c44007560bd3a1b455e8d4f6505acb4a6177fcee6ad61c303bdc3",
+      "afterSha256": "d9c6d07214fe43b359a7e8b3272c1122db9a3af56556b22f09d7e0174eadd301"
+    },
+    {
+      "file": "docs/requirements/shared/rel009-bot-profile-and-collaboration-permissions/proposal.md",
+      "beforeSha256": "5b94d02fbe59bdf418ca8a338540841931a17dea44f01a54285393b047b8bf14",
+      "afterSha256": "54323cb3586375e3737a89f40b3e6a8df665c8ec87462a467711415485d389f5"
+    },
+    {
+      "file": "docs/requirements/shared/rel009-bot-profile-and-collaboration-permissions/qa.md",
+      "beforeSha256": "51da04cf80a4928a189ac461f0fa1942d45a36d5ec716ca385feca797aaceb84",
+      "afterSha256": "3ed93b4ec1039e777b1900083b586ac002a7667d9be6d23ced8f0bc219761cc1"
+    }
+  ],
+  "retained": [
+    {
+      "file": "tests-before.json",
+      "sha256": "83a0d6e53d0501a088e62bfd5ecfc58c487130f4c83c41352556ad8142bb434a"
+    },
+    {
+      "file": "extended-before.json",
+      "sha256": "41194a5c338e1a7308ee5a31b0f69e70af20610fc0808fb3567ea6ca692b5b90"
+    },
+    {
+      "file": "bug-reproduced.json",
+      "sha256": "9ebe4661904b0917bfc6dcbc857d58d3fd0d76d3ccf2a0056c417a50d9773334"
+    },
+    {
+      "file": "tests-final.json",
+      "sha256": "2dd29f57bc674f2eb8f597e62849166b181e8dd5a4cd9204d0b1597f4f07ff4d"
+    },
+    {
+      "file": "presets-recheck.json",
+      "sha256": "d215454c5fe9b71d3a2e74e0b9631df2fb804134f0f8e12e47993f8e03a72b5e"
+    },
+    {
+      "file": "audit-before.json",
+      "sha256": "c30a1ab3fb004b10e1b83b55e3d675ea68985568f6707e1bedd61ebad1cdcabe"
+    },
+    {
+      "file": "audit-after.json",
+      "sha256": "644acd329c12dbe57892a5d2ac32d6f28baa298b3a1e2257f694833a400c9f0c"
+    },
+    {
+      "file": "ui-observations.json",
+      "sha256": "e52c33b1b0a1bba32ff60d65696f9257774a3189aa02dcf032d98a5bf5a1f75b"
+    },
+    {
+      "file": "build-final.log",
+      "sha256": "3bb5c274108f5509d4ab2f576867fe30260a6147f4a4bbd0745efc60228df558"
+    },
+    {
+      "file": "role-settings-final.jpg",
+      "sha256": "fa81178d36edb9a8c73c2139bb28fa0169b1db3838ef2c88375e0c654a03cc86"
+    },
+    {
+      "file": "role-preview-desktop.jpg",
+      "sha256": "12ce3dd07ea60280a1959c4a6ea7df78d718d88961b095345be28781bb7dee9e"
+    },
+    {
+      "file": "role-preview-empty.jpg",
+      "sha256": "3f15745ecfe2b96fa42c41bd46d3bebcf6b16334336c8ad15e72f758eeb6d1ca"
+    },
+    {
+      "file": "role-preview-narrow.jpg",
+      "sha256": "09248967cc7c2bf43aeae7c2d3be19c1b7ab401d9d9e035bde3056194870bae9"
+    }
+  ]
+}

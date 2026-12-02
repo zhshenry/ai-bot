@@ -93,13 +93,12 @@ The permanent form of this recipe is `scripts/testing/control-ai-bot-ui.e2e.test
 AI_BOT_UI_E2E=1 pnpm exec vitest run scripts/testing/control-ai-bot-ui.e2e.test.ts
 ```
 
-A run of two real steps or more (a command that changed something, an app
-action, a file written, a page opened) also floats the **Skill Burger** card in
-the chat's corner: one layer per step, the ask on its top bun, and **Add skill**
-as its bottom bun, which saves the run as a workflow skill in one click, with
-an Undo. Its unit and DOM tests are `shared/skill-burger/draft.test.ts`,
-`server/skill-burger/*.test.ts` and
-`src/components/skill-burger/SkillBurger.dom.test.ts`.
+Runs do not offer a workflow-save card. Reusable methods are ordinary skills:
+an explicit chat request can create a SKILL.md through skill authoring, while
+automatic skill learning keeps its own setting and trigger. Saved workflows
+are retained on disk but excluded from skill loading. Current retirement
+checks and isolated UI evidence are recorded in
+[REL005](../requirements/shared/rel005-upstream-retirement-and-identity/skill-workflow-retirement-20261201.md).
 
 For activity detail, click **More → Inspector → Run Log**. It shows the selected
 conversation's recorded commands, statuses and timestamps; command previews

@@ -48,7 +48,7 @@ const navPages = (html: string) => [...html.matchAll(/data-settings-page="([a-z]
 
 describe("consolidated Settings window", () => {
   it("renders eleven uniform navigation rows", () => {
-    expect(navPages(render("app"))).toEqual(["app", "appearance", "island", "shortcuts", "ai", "im", "bots", "desktops", "data", "vault", "about"]);
+    expect(navPages(render("app"))).toEqual(["app", "appearance", "island", "shortcuts", "ai", "usage", "bots", "desktops", "data", "vault", "about"]);
   });
   it("moves the island controls out of Appearance into their own page", () => {
     vi.stubGlobal("window", desktopHere({ island: {} }));
@@ -90,9 +90,7 @@ describe("consolidated Settings window", () => {
     expect(html).toContain('data-settings-block="updates"');
     expect(html).toContain('Preview diagnostics, send feedback and check its progress.');
     expect(html.slice(html.indexOf('data-settings-page-body="about"'))).not.toContain('Keyboard shortcuts');
-    expect(html).toContain('data-about-app=');
-    expect(html).toMatch(/<h3[^>]*>AI Bot<\/h3>/);
-    expect(html).toContain('data-about-links="true"');
+    expect(html).toContain('About AI Bot');
     expect(html).not.toContain('Replay welcome tour');
     expect(html).not.toContain('Replay app tour');
     expect(html).not.toContain('discord.gg');

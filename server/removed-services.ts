@@ -11,6 +11,8 @@ export function withoutRemovedServices(value: JsonValue): JsonValue {
   if (result.features && typeof result.features === "object" && !Array.isArray(result.features)) {
     const features = { ...result.features };
     delete features.phonePush;
+    delete features.usbPhoneTakeover;
+    delete features.skillBurger;
     result.features = features;
   }
   if (result.decider && typeof result.decider === "object" && !Array.isArray(result.decider)) {

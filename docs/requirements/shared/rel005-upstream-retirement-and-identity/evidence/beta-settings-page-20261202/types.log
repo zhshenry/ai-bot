@@ -1,0 +1,1 @@
+src/components/settings/SettingsNav.tsx(216,7): error TS2741: Property 'beta' is missing in type '{ app: "app"; appearance: "app"; island: "app"; shortcuts: "app"; ai: "place"; usage: "place"; im: "place"; bots: "place"; desktops: "place"; data: "place"; vault: "place"; about: "app"; }' but required in type 'Record<SettingsPageId, SettingsOwner>'.

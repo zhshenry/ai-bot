@@ -240,14 +240,7 @@ describe("routine drawer", () => {
     expect(details(routineItem({ ...routine, runOn: "cloud" })).html).toContain("Cloud desktop");
   });
 
-  it("Run now and Pause send the same requests as before", () => {
-    const { tree } = details(routineItem(routine));
-    const controls = buttons(tree);
-    click(controls.get("Run now"));
-    expect(fixture.dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "runRoutine", routineId: routine.id }));
-    click(controls.get("Pause routine"));
-    expect(fixture.api).toHaveBeenCalledWith(`/api/routines/${routine.id}`, { method: "PATCH", body: JSON.stringify({ enabled: false }) });
-  });
+  it("omits Run now and keeps Pause", () => { const { tree } = details(routineItem(routine)); const controls = buttons(tree); expect(controls.has("Run now")).toBe(false); click(controls.get("Pause routine")); expect(fixture.api).toHaveBeenCalledWith(`/api/routines/${routine.id}`, { method: "PATCH", body: JSON.stringify({ enabled: false }) }); });
 
   it("offers Resume and a Paused pill for a paused routine", () => {
     const pausedRoutine = { ...routine, enabled: false };
@@ -296,21 +289,13 @@ describe("routine editor", () => {
   it("opens More options for a schedule the basics cannot show", () => {
     const html = editor(cronRoutine);
     expect(html).toContain('aria-expanded="true"');
-    for (const text of hidden.filter((text) => text !== "Routine type")) expect(html, text).toContain(text);
+    for (const text of hidden.filter((text) => !["Routine type", "Routine safety limit", "Add attachment"].includes(text))) expect(html, text).toContain(text);
     expect(html).not.toMatch(/aria-pressed="true"/);
   });
 
-  it("shows a saved startup choice when the editor opens", () => {
-    const html = editor({ ...routine, runOnStartup: true });
-    expect(html).toContain('aria-expanded="true"');
-    expect(html).toMatch(/<input type="checkbox" aria-label="Also run when AI Bot starts"[^>]*checked[^>]*>/);
-  });
+  it("keeps saved startup and safety settings out of the task editor", () => { const html=editor({ ...routine, runOnStartup:true, timeoutMinutes:360, overlap:"queue" }); expect(html).not.toContain("Also run when"); expect(html).not.toContain("Routine safety limit"); expect(html).not.toContain("While a run"); });
 
-  it("offers Remember the last run for a repeating routine, off unless the routine has it", () => {
-    expect(editor(routine)).toMatch(/<input type="checkbox" aria-label="Remember the last run"(?![^>]*checked)[^>]*>/);
-    expect(editor({ ...routine, continuity: true })).toMatch(/<input type="checkbox" aria-label="Remember the last run"[^>]*checked[^>]*>/);
-    expect(editor(routine)).toContain("Each run starts with the previous run&#x27;s report");
-  });
+  it("does not offer carried results or a pre-attached file on a routine", () => { const html=editor({ ...routine, continuity:true }); expect(html).not.toContain("Remember the last run"); expect(html).not.toContain("Add attachment"); expect(html).toContain("Execution timing"); expect(html).toContain("Run silently"); });
 
   it("schedules a goal in the bot's own chat when no group is chosen", () => {
     const ownGoal: Routine = { ...routine, id: "own-goal", name: "Ship the fix", target: "room-goal", groupId: undefined, resultsThreadId: undefined };
@@ -332,31 +317,30 @@ describe("routine editor", () => {
     expect(editor()).not.toContain("Remember the last run");
   });
 
-  it("saves the switch with the routine, and turning it off saves false", () => {
-    const props = {
-      seed: { kind: "routine" as const, at: Date.now() + 3_600_000, durationMinutes: 30, botIds: [bot.id], routine },
-      bots: [bot], onClose: vi.fn(), onSavedCall: vi.fn(),
-    };
-    fixture.values = [];
-    let tree = capture(() => EventEditor(props));
-    const toggle = () => tree.find((node) => node.type === "input" && node.props["aria-label"] === "Remember the last run")!;
-    (toggle().props.onChange as (event: unknown) => void)({ target: { checked: true } });
-    tree = capture(() => EventEditor(props));
-    expect(toggle().props.checked).toBe(true);
-    click(buttons(tree).get("Save"));
-    const [path, init] = fixture.api.mock.calls.at(-1) as unknown as [string, { method: string; body: string }];
-    expect(path).toBe(`/api/routines/${routine.id}`);
-    expect(init.method).toBe("PATCH");
-    expect(JSON.parse(init.body)).toMatchObject({ continuity: true });
+  it("preserves legacy execution fields by omitting them from an edit", () => {
+    const saved={...routine, continuity:true, timeoutMinutes:360, overlap:"queue" as const, runOnStartup:true};
+    const props={seed:{kind:"routine" as const,at:Date.now()+3_600_000,durationMinutes:30,botIds:[bot.id],routine:saved},bots:[bot],onClose:vi.fn(),onSavedCall:vi.fn()};
+    click(buttons(capture(()=>EventEditor(props))).get("Save"));
+    const [,init]=fixture.api.mock.calls.at(-1) as unknown as [string,{body:string}]; const body=JSON.parse(init.body);
+    expect(body.botId).toBe(routine.botId); for(const key of ["continuity","timeoutMinutes","overlap","runOnStartup","attachments"]) expect(body).not.toHaveProperty(key);
+    expect(body).toMatchObject({timing:{type:"exact"},resultMode:"chat",schedule:{timeZone:expect.any(String)}});
+  });
 
-    fixture.values = [];
-    const on = { ...props, seed: { ...props.seed, routine: { ...routine, continuity: true } } };
-    tree = capture(() => EventEditor(on));
-    (toggle().props.onChange as (event: unknown) => void)({ target: { checked: false } });
-    tree = capture(() => EventEditor(on));
+  it("saves a one-sided flexible window and silent results together", () => {
+    const props = { seed: { kind: "routine" as const, at: Date.now() + 3_600_000, durationMinutes: 30, botIds: [bot.id], routine }, bots: [bot], onClose: vi.fn(), onSavedCall: vi.fn() };
+    let tree = capture(() => EventEditor(props));
+    const change = (label: string, value: string) => {
+      const field = tree.find(element => element.props["aria-label"] === label)!;
+      (field.props.onChange as (event: unknown) => void)({ target: { value } });
+      tree = capture(() => EventEditor(props));
+    };
+    change("Execution timing", "flexible");
+    change("Up to this many minutes early", "0");
+    change("Up to this many minutes late", "7");
+    change("Results", "silent");
     click(buttons(tree).get("Save"));
-    const [, off] = fixture.api.mock.calls.at(-1) as unknown as [string, { body: string }];
-    expect(JSON.parse(off.body)).toMatchObject({ continuity: false });
+    const [, init] = fixture.api.mock.calls.at(-1) as unknown as [string, { body: string }];
+    expect(JSON.parse(init.body)).toMatchObject({ timing: { type: "flexible", earlyMinutes: 0, lateMinutes: 7 }, resultMode: "silent" });
   });
 
   it("turns a one-time routine that already happened back on when it is saved with a new time, and leaves any other's switch alone", async () => {
@@ -432,14 +416,7 @@ describe("a new routine's audience on a team's Cloud", () => {
     expect(opened({ ...quotes, threadId: "main" }).saved().resultsThreadId).toBe("main");
   });
 
-  it("opened where no chat is on screen, or moved to another bot, it is private until the person chooses", () => {
-    expect(opened({ ...quotes, threadId: "main" }, { activeView: "routines" }).saved().resultsThreadId).toBe("just-me");
-    const form = opened({ ...quotes, threadId: "main" });
-    const picker = form.tree().find(named("BotPicker"))!.props as { onChange: (ids: string[]) => void };
-    picker.onChange(["other"]);
-    expect(form.line().value, "the shared chat on screen was Quotes', not Other's").toBe("just-me");
-    expect(form.saved().resultsThreadId).toBe("just-me");
-  });
+  it("keeps the owner fixed and preserves the private destination off the chat", () => { expect(opened({ ...quotes, threadId:"main" },{activeView:"routines"}).saved().resultsThreadId).toBe("just-me"); const form=opened({ ...quotes, threadId:"main" }); expect(form.tree().find(named("BotPicker"))).toBeUndefined(); expect((form.saved() as { botId?: string }).botId).toBe(quotes.id); });
 
   it("off a team the form is as it was: no line, and the bot's own results chat", () => {
     const form = opened(quotes, { config: initialState.config });

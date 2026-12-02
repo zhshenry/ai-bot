@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "scope": "Isolated Electron, temporary home/profile/data, synthetic existing Scout only",
+  "browser": "Browser plugin not available; regular local Playwright via owned Electron CDP",
+  "checks": [
+    "Chinese gallery has five templates, no Everyday category, and Scout/research searches return none",
+    "Retained Dev preview still opens by keyboard and Back restores the five-template gallery",
+    "English dark narrow gallery retains five templates without overflow or an empty Everyday category",
+    "Existing synthetic Scout and its memory are unchanged; no extra Bot or renderer exception"
+  ],
+  "pageErrors": []
+}

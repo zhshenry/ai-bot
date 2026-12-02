@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { browserUnavailableReason } from "@/lib/feature-flags";
 import { ChevronDown, ChevronRight, FolderOpen, Plus } from "lucide-react";
 
 import { api, type Bot } from "@/state/store";
 import { useBotEditor } from "./BotEditorContext";
-import { FolderAccessSettings } from "../FolderAccessSettings";
+import { openBotSettings } from "../bot-panel/panel-link";
 import { VpsAliasField } from "./VpsAliasField";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -42,40 +42,63 @@ import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-se
  * Claude keeps sessions per project folder, so the server pins each task's folder on its first turn. PATCHed directly,
  * not via updateBot: the server validates the path, and a rejected folder must not stick in local state.
  */
-export function useWorkingFolder(bot: Pick<Bot, "id" | "cwd">) {
+export function useWorkingFolder(bot: Pick<Bot, "id" | "cwd">, applyToMainThread = false) {
   const { request: api } = useBotEditor();
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const alive = useRef(true), lock = useRef(false), target = useRef(bot.id);
+  target.current = bot.id;
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const canPick = Boolean(window.ogb?.pickFolder);
 
   const save = async (cwd: string | null) => {
+    if (lock.current || !alive.current || target.current !== bot.id) return false;
+    lock.current = true;
     setSaving(true);
     setError(null);
     try {
-      await api(`/api/bots/${bot.id}`, { method: "PATCH", body: JSON.stringify({ cwd }) });
-      setDraft(null);
+      await api(`/api/bots/${bot.id}`, { method: "PATCH", body: JSON.stringify({ cwd, ...(applyToMainThread ? { applyToMainThread: true } : {}) }) });
+      if (alive.current && target.current === bot.id) setDraft(null);
+      return true;
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      if (alive.current && target.current === bot.id) setError(e instanceof Error ? e.message : String(e));
+      return false;
     } finally {
-      setSaving(false);
+      lock.current = false;
+      if (alive.current && target.current === bot.id) setSaving(false);
     }
   };
   const pick = async () => {
-    const chosen = await window.ogb?.pickFolder?.(bot.cwd);
-    if (chosen) void save(chosen);
+    if (lock.current) return false;
+    lock.current = true;
+    setSaving(true);
+    try {
+      const chosen = await window.ogb?.pickFolder?.(bot.cwd);
+      lock.current = false;
+      if (chosen) return await save(chosen);
+    } catch (e) {
+      if (alive.current && target.current === bot.id) setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      lock.current = false;
+      if (alive.current && target.current === bot.id) setSaving(false);
+    }
+    return false;
   };
   return { draft, setDraft, error, saving, canPick, save, pick };
 }
 
 export function WorkingFolder({ bot }: { bot: Bot }) {
   const editor = useBotEditor();
+  const dispatch = useStoreDispatch();
   const { capabilities } = useDesktopCapabilities();
   const home = capabilities.host.homeDir;
   const { draft, setDraft, error, saving, canPick, save, pick } = useWorkingFolder(bot);
   const task = bot.tasks?.find((t) => t.threadId === bot.threadId);
   const pinned = task?.cwd;
   const pinnedElsewhere = pinned !== undefined && (pinned ?? undefined) !== bot.cwd && !isOwnThreadFolder(pinned, bot.id, bot.threadId);
+
+  if (!editor.draft) return <button type="button" className="ui-button" onClick={() => openBotSettings(dispatch, "access", { botId: bot.id, page: "folder" })}>{t("computer.files.folder")}</button>;
 
   return <>
     <div className="rounded-xl bg-card p-4">
@@ -123,7 +146,6 @@ export function WorkingFolder({ bot }: { bot: Bot }) {
         </div>
       )}
     </div>
-    {!editor.draft && <FolderAccessSettings key={bot.id} botId={bot.id} request={editor.request} />}
   </>;
 }
 

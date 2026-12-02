@@ -14,7 +14,7 @@ import { DATA_DIR, EVENTS_DIR, NATIVE_DIR, loadBrowserProfileIdAliases } from ".
 import * as mdb from "./message-db.ts";
 import { forgetBotMemoryJournal, journalFile } from "./memory-journal.ts";
 import { runCommand, type Command } from "./commands.ts";
-import { workspaceDir } from "./workspace.ts";
+import { ensureTaskWorkspace, workspaceDir } from "./workspace.ts";
 import type { Destination } from "./surface.ts";
 import { newId, type ModelSelection } from "./contracts.ts";
 import { pickBotName } from "./names.ts";
@@ -1779,6 +1779,25 @@ export class Store {
     saveRegistryFor("bots.json", "the thread's usage", () => this.saveBotThread(botId, threadId, "later"));
     this.emit({ type: "bot", botId, threadId });
     return task.usage;
+  }
+
+  setWorkingFolder(botId: string, threadId: string, cwd: string | undefined): BotRecord | null {
+    const bot = this.own(botId);
+    const task = this.taskByThread(botId, threadId);
+    if (!bot || !task) return null;
+    const folder = cwd ?? ensureTaskWorkspace(botId, threadId);
+    if (bot.cwd === cwd && task.cwd === folder) return bot;
+    this.commitBotChange(bot, "the working folder", () => {
+      bot.cwd = cwd;
+      if (task.cwd !== folder) {
+        task.cwd = folder;
+        task.resumeCursors = {};
+        task.rewound = true;
+        if (bot.threadId === threadId) this.mirrorActiveTask(bot, task);
+      }
+    });
+    this.emit({ type: "bot", botId, threadId });
+    return bot;
   }
 
   unpinTaskCwd(threadId: string): boolean {

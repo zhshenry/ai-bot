@@ -10,3 +10,4 @@
 | REL005 | [上游残留退役与 AI Bot 身份统一](rel005-upstream-retirement-and-identity/proposal.md) |
 | REL006 | [CLI 与桌面端内置引擎独立连接](rel006-native-cli-and-desktop-connections/proposal.md) |
 | REL007 | [国内应用目录与 IM 消息渠道接入](rel007-domestic-app-catalog-and-im-channels/proposal.md) |
+| REL011 | [Dr Eggbot Bot 设计师模板](rel011-dr-eggbot-template/proposal.md) |

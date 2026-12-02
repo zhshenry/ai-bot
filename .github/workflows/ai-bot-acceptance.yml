@@ -1,33 +1,28 @@
 name: AI Bot Windows acceptance
 on:
   pull_request:
-    branches: [main]
-    types: [opened, reopened, synchronize]
+    branches: [ main ]
+    types: [ opened, reopened, synchronize ]
   push:
-    branches: [main]
-  workflow_dispatch:
-    inputs:
-      platform_supplement:
-        description: Run the isolated data-link, systemd and container supplement
-        type: boolean
-        default: false
+    branches: [ main ]
+  workflow_dispatch: null
 permissions:
   contents: read
 concurrency:
-  group: ai-bot-acceptance-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}-${{ inputs.platform_supplement && 'platform' || 'windows' }}
+  group: ai-bot-acceptance-${{ github.event_name }}-${{
+    github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
   windows-vitest:
-    if: ${{ inputs.platform_supplement != true }}
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [ 1, 2, 3, 4, 5, 6, 7, 8 ]
     runs-on: windows-2022
     timeout-minutes: 35
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
-      AI_BOT_VITEST_E2E: host
+      AI_BOT_VITEST_E2E: all
       AI_BOT_VITEST_WORKERS: '2'
       AI_BOT_CI_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       AI_BOT_CI_BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
@@ -39,19 +34,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Install locked dependencies in an isolated store
-        run: pnpm install --frozen-lockfile --package-import-method=copy --store-dir "$env:RUNNER_TEMP/aibot-pnpm-store"
-      - name: Verify the locked schema package can load
-        run: node --input-type=module -e "import { z } from 'zod'; z.string().parse('ready')"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - name: Prepare Electron test runtime
         run: node --input-type=commonjs -e "require('electron')"
       - name: Prepare test evidence
         shell: pwsh
-        run: New-Item -ItemType Directory -Force .aibot-scratch/verify-evidence/ai-bot-vitest | Out-Null
+        run: New-Item -ItemType Directory -Force
+          .aibot-scratch/verify-evidence/ai-bot-vitest | Out-Null
       - name: Run every Windows Vitest file through the existing duration sequencer
         env:
           AI_BOT_VITEST_RETRY_LOG: ${{ runner.temp }}/vitest-retries.jsonl
-        run: pnpm exec vitest run --shard=${{ matrix.shard }}/8 --reporter=default --reporter=json --outputFile=.aibot-scratch/verify-evidence/ai-bot-vitest/shard-${{ matrix.shard }}.json
+        run: pnpm exec vitest run --shard=${{ matrix.shard }}/8 --reporter=default
+          --reporter=json
+          --outputFile=.aibot-scratch/verify-evidence/ai-bot-vitest/shard-${{
+          matrix.shard }}.json
       - name: Report existing retry-list results
         if: ${{ !cancelled() }}
         env:
@@ -60,18 +57,18 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ai-bot-vitest-${{ matrix.shard }}-${{ github.sha }}-${{ github.run_attempt }}
+          name: ai-bot-vitest-${{ matrix.shard }}-${{ github.sha }}-${{ github.run_attempt
+            }}
           path: .aibot-scratch/verify-evidence/ai-bot-vitest
           retention-days: 3
           if-no-files-found: error
   windows:
-    if: ${{ inputs.platform_supplement != true }}
     needs: windows-vitest
     runs-on: windows-2022
     timeout-minutes: 90
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
-      AI_BOT_VITEST_E2E: host
+      AI_BOT_VITEST_E2E: all
       AI_BOT_VITEST_WORKERS: '2'
       AI_BOT_CI_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       AI_BOT_CI_BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
@@ -83,10 +80,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Install locked dependencies in an isolated store
-        run: pnpm install --frozen-lockfile --package-import-method=copy --store-dir "$env:RUNNER_TEMP/aibot-pnpm-store"
-      - name: Verify the locked schema package can load
-        run: node --input-type=module -e "import { z } from 'zod'; z.string().parse('ready')"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - name: Prepare Git file utility for cross-platform updater fixtures
         shell: pwsh
         run: |
@@ -133,99 +128,5 @@ jobs:
         with:
           name: ai-bot-acceptance-${{ github.run_id }}-${{ github.run_attempt }}
           path: .aibot-scratch/verify-evidence/ai-bot-acceptance
-          retention-days: 3
-          if-no-files-found: error
-  platform-data:
-    if: ${{ inputs.platform_supplement == true }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-2022, ubuntu-24.04]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 35
-    env:
-      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
-      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
-      AI_BOT_VITEST_WORKERS: '2'
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: pnpm
-      - id: install
-        run: pnpm install --frozen-lockfile
-      - name: Prepare evidence and Windows POSIX file utility
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force .aibot-scratch/verify-evidence/rel005-platform | Out-Null
-          if ($IsWindows) {
-            $utilities = Join-Path (Split-Path (Get-Command git.exe).Source -Parent) '../usr/bin'
-            if (-not (Test-Path (Join-Path $utilities 'mv.exe'))) { throw 'Git mv utility is missing' }
-            $utilities >> $env:GITHUB_PATH
-          }
-      - name: Backup and Codex data-link protection
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm exec vitest run server/workspace-backup.test.ts server/drivers/codex.test.ts server/drivers/codex-shared-home.test.ts --maxWorkers=2 --reporter=json --outputFile=.aibot-scratch/verify-evidence/rel005-platform/data-links.json
-      - name: Full Electron Node regression
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        shell: pwsh
-        run: |
-          node --test --test-concurrency=2 --test-reporter=tap 'electron/*.node-test.mjs' > .aibot-scratch/verify-evidence/rel005-platform/electron.tap 2>&1
-          $result = $LASTEXITCODE
-          Get-Content .aibot-scratch/verify-evidence/rel005-platform/electron.tap -Tail 9
-          exit $result
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: rel005-platform-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
-          path: .aibot-scratch/verify-evidence/rel005-platform
-          retention-days: 3
-          if-no-files-found: error
-  platform-runtime:
-    if: ${{ inputs.platform_supplement == true }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 50
-    env:
-      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
-      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: pnpm
-      - id: install
-        run: pnpm install --frozen-lockfile
-      - name: Actual systemd lifecycle in the disposable runner
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: node scripts/testing/linux-systemd-acceptance.mjs
-      - name: Build candidate container without publishing it
-        id: image
-        if: ${{ !cancelled() }}
-        run: docker build --target server --tag ai-bot-rel005:acceptance .
-      - name: Actual non-root container startup and persistence
-        if: ${{ !cancelled() && steps.image.outcome == 'success' }}
-        run: node scripts/testing/docker-runtime-acceptance.mjs ai-bot-rel005:acceptance
-      - name: Load the same candidate image into Podman
-        id: podman
-        if: ${{ !cancelled() && steps.image.outcome == 'success' }}
-        run: |
-          if ! command -v podman; then sudo apt-get update && sudo apt-get install -y podman; fi
-          docker save ai-bot-rel005:acceptance | sudo podman load
-      - name: Actual Podman startup and persistence
-        if: ${{ !cancelled() && steps.podman.outcome == 'success' }}
-        run: sudo --preserve-env=GITHUB_SHA "$(command -v node)" scripts/testing/docker-runtime-acceptance.mjs ai-bot-rel005:acceptance podman
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: rel005-runtime-${{ github.sha }}-${{ github.run_attempt }}
-          path: .aibot-scratch/verify-evidence/rel005-platform
           retention-days: 3
           if-no-files-found: error

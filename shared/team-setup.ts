@@ -40,6 +40,8 @@ export interface TeamSetupRequest {
   requesterRevision: string;
   operations: TeamSetupOperation[];
   newTeams: string[];
+  /** Server-issued create_bot request: one ordinary bot in the requester's group, with no team changes. */
+  creationOnly?: true;
   deletion?: { botId: string; name: string; expectedRevision: string };
   result?: TeamSetupResult;
   resumed?: boolean;

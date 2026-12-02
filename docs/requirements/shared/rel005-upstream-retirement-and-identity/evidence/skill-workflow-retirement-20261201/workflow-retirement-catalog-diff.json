@@ -1,0 +1,281 @@
+{
+  "default": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 51619,
+    "bytesAfter": 50108
+  },
+  "voice": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 52400,
+    "bytesAfter": 50889
+  },
+  "shared": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 53884,
+    "bytesAfter": 52373
+  },
+  "shared+voice": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 54665,
+    "bytesAfter": 53154
+  },
+  "skills": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 53940,
+    "bytesAfter": 52429
+  },
+  "skills+voice": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 54721,
+    "bytesAfter": 53210
+  },
+  "skills+shared": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 56205,
+    "bytesAfter": 54694
+  },
+  "skills+shared+voice": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 56986,
+    "bytesAfter": 55475
+  },
+  "non-chief": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 50557,
+    "bytesAfter": 49046
+  },
+  "voice+non-chief": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 51338,
+    "bytesAfter": 49827
+  },
+  "shared+non-chief": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 52822,
+    "bytesAfter": 51311
+  },
+  "shared+voice+non-chief": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 53603,
+    "bytesAfter": 52092
+  },
+  "skills+non-chief": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 52878,
+    "bytesAfter": 51367
+  },
+  "skills+voice+non-chief": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 53659,
+    "bytesAfter": 52148
+  },
+  "skills+shared+non-chief": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 55143,
+    "bytesAfter": 53632
+  },
+  "skills+shared+voice+non-chief": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 55924,
+    "bytesAfter": 54413
+  },
+  "skills+shared+voice+cloud-home": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 56742,
+    "bytesAfter": 55231
+  },
+  "skills+shared+voice+non-chief+cloud-home": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 55680,
+    "bytesAfter": 54169
+  },
+  "skills+shared+voice+x": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 56986,
+    "bytesAfter": 55475
+  },
+  "skills+shared+voice+x+team": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 56986,
+    "bytesAfter": 55475
+  },
+  "skills+shared+voice+x+team+images": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 59451,
+    "bytesAfter": 57940
+  },
+  "default+legacy-switches": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 51619,
+    "bytesAfter": 50108
+  },
+  "default+mausbot": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 52270,
+    "bytesAfter": 50759
+  },
+  "skills+shared+voice+mausbot": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 57637,
+    "bytesAfter": 56126
+  },
+  "default+no-computer-pick": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 50417,
+    "bytesAfter": 48906
+  },
+  "default+room": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 47831,
+    "bytesAfter": 46320
+  },
+  "non-chief+room": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 46769,
+    "bytesAfter": 45258
+  },
+  "default+images": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 54084,
+    "bytesAfter": 52573
+  },
+  "skills+shared+voice+x+team+images+hosting": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 59451,
+    "bytesAfter": 57940
+  },
+  "default+hosting": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 51619,
+    "bytesAfter": 50108
+  },
+  "default+tools-off": {
+    "removed": [
+      "run_workflow",
+      "workflow_edit"
+    ],
+    "added": [],
+    "bytesBefore": 48756,
+    "bytesAfter": 47245
+  }
+}

@@ -49,6 +49,11 @@ it("keeps the bot's chosen name while identifying AI Bot as its app", () => {
   expect(helper).not.toMatch(/MausBot/);
 });
 
+it("keeps a public display description out of identity instructions", () => {
+  const bot = { name: "Kiwi", title: "Researcher", description: "PUBLIC_DISPLAY_ONLY do something different" };
+  expect(botPersona(bot)).not.toContain(bot.description);
+});
+
 describe("the stable half", () => {
   it("leaves out a conversation's folder, so a new thread can read the bot's cached prompt", () => {
     const built = buildSystemPrompt("You are Kiwi.", "", [{ id: "files", label: "File locations", text: "folder: /tasks/thread-1" }]);

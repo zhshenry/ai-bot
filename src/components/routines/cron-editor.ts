@@ -1,4 +1,4 @@
-import { normalizeCronSchedule, nextCronRuns, type RoutineCronSchedule } from "../../../shared/routine-schedule";
+import { assertRoutineCronCadence, normalizeCronSchedule, nextCronRuns, RoutineCadenceError, type RoutineCronSchedule } from "../../../shared/routine-schedule";
 import { t } from "@/lib/i18n";
 
 export type CronChoice = "monthly" | "yearly" | "cron";
@@ -49,9 +49,10 @@ export function cronEditorValue(choice: CronChoice, draft: CronDraft, after: num
       expression: choice === "cron" ? draft.expression : `${Number(minute)} ${Number(hour)} ${draft.day} ${choice === "yearly" ? draft.month : "*"} *`,
     };
     const normalized = normalizeCronSchedule(proposed, after);
+    if (!unchanged) assertRoutineCronCadence(normalized, after);
     // Unrelated edits must preserve arbitrary expressions and their zone exactly.
     return { schedule: unchanged ?? normalized, runs: nextCronRuns(normalized, after, 3), error: "" };
   } catch (error) {
-    return { schedule: null, runs: [], error: error instanceof Error ? error.message : String(error) };
+    return { schedule: null, runs: [], error: error instanceof RoutineCadenceError ? t("routines.cron.minimumGap") : error instanceof Error ? error.message : String(error) };
   }
 }

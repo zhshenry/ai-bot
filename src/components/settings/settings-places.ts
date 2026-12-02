@@ -4,7 +4,7 @@
 import type { SettingsPlace } from "../../../shared/settings-places.ts";
 import { fullContext, pageById, SETTINGS_INDEX, SETTINGS_PAGES, type SettingsContext, type SettingsIndexEntry, type SettingsPage } from "./settings-index.ts";
 
-const HOW_TO_OPEN = "Open Settings from the profile menu or Ctrl+,. The sections are General, Appearance, Desktop island (desktop app only), Keyboard shortcuts, AI, Messaging channels, Bot defaults and rules, Runtime environments, Data and backups, Vault, and About. Messaging channels supports Feishu, WeChat and QQ in personal workspaces, for the owner or admins. The right Bot panel uses Details for capabilities and records, Library for outputs, Computer for its environment, and the gear for Bot settings.";
+const HOW_TO_OPEN = "Open Settings from the profile menu or Ctrl+,. The sections are General, Appearance, Desktop island (desktop app only), Keyboard shortcuts, AI, Token usage, Messaging channels, Bot defaults and rules, Runtime environments, Data and backups, Vault, BETA, and About. BETA contains early-access browser and skill features. Token usage shows recorded workspace totals to the owner or admins. Messaging channels supports Feishu, WeChat and QQ in personal workspaces, for the owner or admins. The right Bot panel uses Details for capabilities and records, Library for outputs, Computer for its environment, and the gear for Bot settings.";
 
 const ARROW = " → ";
 const JUMPS: Record<NonNullable<SettingsIndexEntry["jump"]>, string> = {

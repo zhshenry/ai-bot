@@ -1,0 +1,21 @@
+{
+  "botPicker": 0,
+  "early": "0",
+  "footer": [
+    {
+      "bottom": 761.2522735595703,
+      "label": "取消"
+    },
+    {
+      "bottom": 761.2522735595703,
+      "label": "保存"
+    }
+  ],
+  "late": "7",
+  "overflow": false,
+  "result": "silent",
+  "viewport": {
+    "height": 800,
+    "width": 430
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-01",
+  "implementation": "local",
+  "released": false,
+  "tests": {
+    "core-tests": {
+      "passed": 141,
+      "failed": 0,
+      "success": true
+    },
+    "trust-memory-tests": {
+      "passed": 2,
+      "failed": 0,
+      "success": true
+    },
+    "tool-memory-tests": {
+      "passed": 15,
+      "failed": 0,
+      "success": true
+    },
+    "bridge-tests": {
+      "passed": 43,
+      "failed": 0,
+      "success": true
+    }
+  },
+  "rendered": "passed",
+  "projectGates": {
+    "frontendTypes": "failed: EnginesSettings and ProviderIcons errors from concurrent engine cleanup",
+    "backendTypes": "failed: engine cleanup references, MCP test optional args and AgentTrigger test mismatch",
+    "build": "failed: ProviderIcons.tsx unexpected export",
+    "lint": "one no-useless-spread warning in skills-library.ts from concurrent cleanup",
+    "locales": "catalog validation passed; separate server-error names and stale routine-line tests still fail"
+  },
+  "scope": "Only isolated fixtures; live app/data untouched; legacy group data archived without automatic import.",
+  "finalChangedTests": {
+    "passed": 38,
+    "failed": 0
+  }
+}

@@ -6,6 +6,7 @@ import { t } from "@/lib/i18n";
 import type { EmailConnectAnswer, EmailConnectRequest, EmailServerFields, EmailSignInHint, EmailStatus } from "../../shared/email";
 import { EMAIL_FIELD, EMAIL_LINK, EMAIL_PILL, EmailCheckLines, EmailMailbox, EmailSignInNote, OutgoingServerInputs } from "./EmailMailbox";
 import { SidebarPopoverMenu } from "./SidebarPopoverMenu";
+import { AppBotAccess } from "./AppBotAccess";
 
 export function EmailIcon() {
   return (
@@ -169,6 +170,7 @@ export function EmailCard({ refreshKey = 0, onConnection }: {
       <div className="flex flex-col gap-3 ps-[52px]">
         {done && <p role="status" className="mt-1.5 text-[12px] text-ink-secondary">{done}</p>}
         {accounts.map((account) => <EmailMailbox key={`${account.address}:${account.connectedAt}`} compact account={account} onChanged={load} />)}
+        {connected && <AppBotAccess app={t("email.title")} access={{ kind: "email" }} />}
         {error && <p role="alert" className="text-[12px] text-danger">{error}</p>}
         {open && <EmailConnectForm submit={connect} footer={<p className="text-[12px] leading-relaxed text-ink-secondary">{t("email.help")}</p>} />}
         {connected && !open && (

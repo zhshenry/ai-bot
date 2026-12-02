@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "scope": "Isolated Electron, temporary home/profile/data, synthetic existing Quill only",
+  "browser": "Browser plugin not available; regular local Playwright via owned Electron CDP",
+  "checks": [
+    "Chinese gallery has three templates, no empty category, and Quill/writing searches return none",
+    "Retained Sigma preview still opens by keyboard and Back restores the three-template gallery",
+    "English dark narrow gallery retains three templates without overflow or an empty Everyday category",
+    "Existing synthetic Quill and its memory are unchanged; no extra Bot or renderer exception"
+  ],
+  "pageErrors": []
+}

@@ -154,6 +154,21 @@ describe("a routine's panel", () => {
     expect(container.querySelector("[data-testid=automation-instructions]")!.textContent).toBe(prompt);
     expect(container.textContent).not.toContain("(new…");
     expect(container.querySelector("[data-automation-status]")!.textContent).toBe("On");
+    expect([...container.querySelectorAll("button")].some(candidate => candidate.textContent?.trim() === "Run now")).toBe(false);
+  });
+
+  it("opens editing after repeated scheduled failures without manually starting another run", () => {
+    const routine = { id: "routine-1", name: "Daily brief", prompt: "Summarize.", botId: "bot-a", enabled: true, schedule: { type: "daily", time: "09:00", weekdays: [1] }, nextRunAt: now + 86_400_000 };
+    const runs = [0, 1].map(index => ({ id: `failed-${index}`, routineId: routine.id, botId: botA.id, status: "failed", scheduledFor: now - index * 1_000, createdAt: now - index * 1_000, error: "Temporary provider error." }));
+    const [automation] = automationsFrom({ routines: [routine] as never, webhooks: [], runs: runs as never });
+    const onEdit = vi.fn();
+    const container = mount(createElement(AutomationPanel, { automation: automation!, sentence: "s", onClose: vi.fn(), onEdit, onDeleted: vi.fn() }));
+    const fix = container.querySelector<HTMLButtonElement>("[data-automation-status] button")!;
+    expect(fix.textContent).toBe("Edit");
+    expect([...container.querySelectorAll("button")].some(candidate => candidate.textContent?.trim() === "Run now")).toBe(false);
+    flushSync(() => fix.click());
+    expect(onEdit).toHaveBeenCalledOnce();
+    expect(fixture.api).not.toHaveBeenCalled();
   });
 
   it("falls back to its sentence when it has no name", () => {

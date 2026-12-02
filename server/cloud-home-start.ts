@@ -1,3 +1,4 @@
+import "../shared/require-supported-host.mjs";
 // The Cloud home image's entry point: a root supervisor of two `maus` children, the server on 127.0.0.1:8799 and the Caddy
 // edge on 0.0.0.0:8080, the only listener the network reaches, always forwarding X-Forwarded-*, so no remote request gets
 // loopback trust. Secrets never ride a child's environment (/proc/<pid>/environ stays readable by the same user): the
@@ -34,9 +35,6 @@ export function passwdIds(passwd: string, name: string): { uid: number; gid: num
  * gives the server belongs here too (docker-image.test.ts checks): without AI_BOT_DUCKDB_DIR the server found neither the
  * 1Password SDK nor DuckDB, which the image keeps in /app/duckdb, and said 1Password was "not available in this build". */
 const SERVER_ENV_NAMES = new Set([
-  // Antigravity accounts with no runtime of their own run Google's native CLI (server/drivers/antigravity-cli-install.ts):
-  // the Admin or a test home sets it, and without the name here a Cloud home could never turn it on.
-  "AI_BOT_ANTIGRAVITY_NATIVE_CLI",
   "PATH", "SHELL", "HOSTNAME", "LANG", "LANGUAGE", "TZ", "TERM", "TMPDIR", "NO_COLOR", "NODE_ENV", "NODE_EXTRA_CA_CERTS", "SSL_CERT_FILE", "SSL_CERT_DIR",
   "AGENT_BROWSER_EXECUTABLE_PATH", "AI_BOT_STATIC_DIR", "AI_BOT_DATA_DIR", "AI_BOT_DUCKDB_DIR",
   "AI_BOT_CLOUD_ROLE", "AI_BOT_CLOUD_MACHINE_ID", "AI_BOT_CLOUD_ADMIN_URL", "AI_BOT_CLOUD_IMAGE", "AI_BOT_PUBLIC_URL", "AI_BOT_WEBHOOK_PUBLIC_URL",

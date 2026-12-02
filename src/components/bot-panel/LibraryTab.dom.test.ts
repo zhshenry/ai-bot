@@ -4,25 +4,19 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import type { BotLibrary } from "../../../shared/bot-library";
-import { BotEditorStore, initialState, type Bot, type Message } from "@/state/store";
+import { type Bot, type Message } from "@/state/store";
 
-const fixture = vi.hoisted(() => ({ dispatch: vi.fn(), opened: [] as string[], skills: [] as unknown[], skillBurger: true }));
+const fixture = vi.hoisted(() => ({ dispatch: vi.fn(), opened: [] as string[] }));
 vi.mock("@/state/store-select", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/state/store-select")>(),
   useStoreDispatch: () => fixture.dispatch,
 }));
 vi.mock("./use-memory-doc", () => ({ useMemoryDoc: () => ({ docs: null, error: false }) }));
-vi.mock("../bot-settings/SkillsSection", async (importOriginal) => ({
-  ...await importOriginal<typeof import("../bot-settings/SkillsSection")>(),
-  useManagedSkills: () => ({ skills: fixture.skills, loading: false }),
-}));
-vi.mock("@/lib/use-feature", () => ({ useFeature: () => fixture.skillBurger }));
 vi.mock("@/lib/page-open", () => ({ usePageOpener: () => (url: string) => fixture.opened.push(url) }));
 vi.mock("../ChatMoreMenu", () => ({ useChatMoreItems: () => ({ items: [] }) }));
 vi.mock("../ModelPicker", () => ({ ModelPicker: () => null, EffortRow: () => null }));
 
 const { LibraryTab, LIBRARY_SHOWN } = await import("./LibraryTab");
-const { DetailsTab } = await import("./DetailsTab");
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -50,8 +44,6 @@ let root: Root;
 beforeEach(() => {
   fixture.dispatch.mockReset();
   fixture.opened.length = 0;
-  fixture.skills = [];
-  fixture.skillBurger = true;
   requests.length = 0;
   library = {
     pages: [
@@ -135,25 +127,4 @@ it("shows the newest few of a long group, then Show all opens the rest in place"
   expect(rows("app")).toHaveLength(30);
   expect(host.querySelector('[data-library-more="apps"]')).toBeNull();
   expect(host.querySelector('[data-library-more="pages"]')).toBeNull();
-});
-
-it("counts a saved workflow in Details when enabled and leaves the Library focused on outputs", async () => {
-  fixture.skills = [
-    { name: "weekly-report", source: "skill-burger:scout", enabled: true },
-    { name: "tidy-notes", source: "conversation", enabled: true },
-  ];
-  await render(makeBot());
-  expect(host.querySelector('[data-panel-page="skills"]')).toBeNull();
-  const bot = makeBot();
-  const value = { state: { ...initialState, bots: [bot] }, dispatch: fixture.dispatch,
-    flushBotPatches: async () => null, refreshModels: async () => {}, refreshInstances: async () => {} };
-  const renderDetails = () => act(async () => root.render(createElement(BotEditorStore, { value,
-    children: createElement(DetailsTab, { bot, derived: { botRoutines: [] } as never, onOpen: () => {} }),
-  })));
-  await renderDetails();
-  expect(host.querySelector('[data-panel-page="skills"]')!.textContent).toContain("2");
-  fixture.skillBurger = false;
-  await renderDetails();
-  expect(host.querySelector('[data-panel-page="skills"]')!.textContent).toContain("1");
-  expect(host.querySelector('[data-panel-page="skills"]')!.textContent).not.toContain("2");
 });

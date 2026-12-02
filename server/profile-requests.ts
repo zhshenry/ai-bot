@@ -2,6 +2,7 @@
 import { soulDiffLines } from "../shared/line-diff.ts";
 import { BOT_PROFILE_LIMITS } from "../shared/bot-profile.ts";
 import { PROFILE_REQUEST_FIELDS, type ProfileRequestCardData, type ProfileRequestChanges } from "../shared/profile-request.ts";
+import { crossBotProfileRefusal } from "./bot-profile-access.ts";
 import {
   browserProfileLabel, checkBrowserProfileChange, resolveBrowserProfile, settleBrowserChange,
   type BrowserChangeCleanup, type BrowserProfileGuards,
@@ -21,12 +22,12 @@ const NO_SUCH_BOT = "That bot no longer exists";
 const LABELS: Record<Exclude<(typeof PROFILE_REQUEST_FIELDS)[number], "soul" | "cwd">, string> = {
   name: "Name",
   title: "Title",
-  description: "Description",
+  description: "Public display description",
   notifications: "Notifications",
   speakReplies: "Speak replies",
 };
 const PRIVATE_WORKSPACE = "its private workspace";
-const CHOOSE_ONE = "Choose at least one of name, title, description, soul, cwd, notifications, speakReplies, browserProfile";
+const CHOOSE_ONE = "Choose at least one of name, title, description, soul, cwd, notifications, speakReplies";
 const BROWSER_PROFILE_FIELD = "browserProfile";
 const OWN_BROWSER_PROFILE_REFUSAL = (current: string) =>
   `A bot can't switch its own browser profile: it is mid-turn, and the profile only changes while it is idle. It uses ${current} now. The person picks another one from the profile menu in this bot's Browser tab.`;
@@ -278,6 +279,8 @@ export class ProfileRequestService {
     const target = this.store.bot(targetBotId);
     if (!target) throw new ProfileRequestError(NO_SUCH_BOT, 404);
     const crossBot = targetBotId !== args.botId;
+    const fieldRefusal = crossBot ? crossBotProfileRefusal(Object.keys(changes)) : null;
+    if (fieldRefusal) throw new ProfileRequestError(fieldRefusal, 403);
     if (crossBot && this.validateTarget) {
       const refusal = this.validateTarget(args.botId, targetBotId);
       if (refusal) throw new ProfileRequestError(refusal, 403);
@@ -475,6 +478,8 @@ export class ProfileRequestService {
       }
       if (!target) throw new ProfileRequestError(NO_SUCH_BOT, 404, { terminal: true });
       const crossBot = payload.targetBotId !== payload.botId;
+      const fieldRefusal = crossBot ? crossBotProfileRefusal(Object.keys(payload.changes)) : null;
+      if (fieldRefusal) throw new ProfileRequestError(fieldRefusal, 403, { terminal: true });
       if (crossBot && this.validateTarget) {
         const refusal = this.validateTarget(payload.botId, payload.targetBotId);
         if (refusal) throw new ProfileRequestError(refusal, 404, { terminal: true });

@@ -6,8 +6,6 @@ import { toolsOffFromEnv, type ToolGroup } from "../../shared/tool-groups.ts";
  * authenticates and scopes every call. */
 export interface CatalogProfile {
   skillAuthoring: boolean;
-  /** Skill Burgers are on here: run_workflow and workflow_edit are mounted. Absent means on. */
-  skillBurger?: boolean;
   sharedComputers: boolean;
   voiceNotes: boolean;
   /** A treg key or a Cloud plan's research credential is held and this bot's research switch is on: x_search is mounted.
@@ -47,7 +45,6 @@ export interface CatalogProfile {
 export function catalogProfileFromEnv(env: NodeJS.ProcessEnv): CatalogProfile {
   return {
     skillAuthoring: env.AI_BOT_SKILL_AUTHORING_ENABLED === "1",
-    skillBurger: env.AI_BOT_SKILL_BURGER !== "0",
     sharedComputers: env.AI_BOT_SHARED_COMPUTERS_ENABLED === "1",
     voiceNotes: env.AI_BOT_VOICE_NOTES === "1",
     xResearch: env.AI_BOT_X_RESEARCH === "1",

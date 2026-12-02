@@ -154,8 +154,8 @@ export type RuntimeEvent = RuntimeEventBase &
          * way. */
         origin?: "tool" | "output";
         approvalScope?: "local-computer";
-        /** Provider asks to widen its configured sandbox. Only explicit Full
-         * access may answer this automatically; Auto/remembered grants may not. */
+        /** Refuses remembered grants. Full may answer provider sandbox widening;
+         * per-transaction confirmation still applies. */
         requiresExplicitApproval?: boolean;
         /** Whether the provider's own automatic reviewer was running when it
          * raised this request. Claude reports its effective permission mode in

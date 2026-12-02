@@ -497,7 +497,7 @@ describe("propose_team_memory", () => {
       },
     }));
     expect(result.isError).not.toBe(true);
-    expect(result.text).toContain("Applied the team memory entry for OKR.");
+    expect(result.text).toContain("Applied the account-shared memory entry for OKR.");
     expect(result.text).not.toContain("confirmation card");
   });
 });

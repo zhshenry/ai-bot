@@ -7,14 +7,14 @@ import { t } from "@/lib/i18n";
 import { productName } from "@/lib/brand";
 import { useStoreSelector } from "@/state/store-select";
 import type { SettingsPlace } from "./settings-context";
-import { pageById, SETTINGS_PAGES, type SearchHit, type SettingsContext, type SettingsOwner, type SettingsPage, type SettingsPageId } from "./settings-index";
+import { pageById, type SearchHit, type SettingsContext, type SettingsOwner, type SettingsPage, type SettingsPageId } from "./settings-index";
 import { useUpdaterState } from "@/lib/updater";
 import { keySection, type KeyEntry } from "../keys/key-catalog";
 import { desktopAppVersion } from "@/lib/app-links";
 
 export const NAV_ITEM = "relative flex h-8 w-full shrink-0 cursor-pointer items-center gap-2 rounded-lg px-[9px] py-[7px] text-left text-[13px] leading-5 text-ink transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
-const NAV_ORDER = SETTINGS_PAGES.map(page => page.id);
+const NAV_ORDER: readonly SettingsPageId[] = ["app", "appearance", "island", "shortcuts", "ai", "usage", "im", "bots", "desktops", "data", "vault", "beta", "about"];
 
 /** The place's one status line under its name: bots on This computer, power on a Cloud. */
 export function usePlaceSubLine(place: SettingsPlace): string {
@@ -213,7 +213,7 @@ function HitRow({ ctx, place, hit, query, onHit }: { ctx: SettingsContext; place
   );
 }
 
-const PAGE_OWNER: Record<SettingsPageId, SettingsOwner> = { app: "app", appearance: "app", island: "app", shortcuts: "app", ai: "place", im: "place", bots: "place", desktops: "place", data: "place", vault: "place", about: "app" };
+const PAGE_OWNER: Record<SettingsPageId, SettingsOwner> = { app: "app", appearance: "app", island: "app", shortcuts: "app", ai: "place", usage: "place", im: "place", bots: "place", desktops: "place", data: "place", vault: "place", beta: "place", about: "app" };
 const PAGE_KEY = Object.fromEntries(NAV_ORDER.map(id => [id, pageById(id).labelKey])) as Record<SettingsPageId, Parameters<typeof t>[0]>;
 
 /** A result's second line: its owner and its page ("This computer › Devices"), or what a jump opens. */

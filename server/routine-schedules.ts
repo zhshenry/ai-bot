@@ -1,6 +1,6 @@
 // What a routine's schedule is and when it next runs: parsed from input, loaded from disk, cloned and merged on edits.
 import { AFTER_RESET_MS, type LimitResetSchedule, type LimitResetScheduleInput } from "../shared/limit-reset.ts";
-import { normalizeCronSchedule, nextCronRuns, type RoutineCronSchedule } from "../shared/routine-schedule.ts";
+import { assertRoutineCronCadence, normalizeCronSchedule, normalizeRoutineTimeZone, nextCronRuns, type RoutineCronSchedule } from "../shared/routine-schedule.ts";
 import type { RoutineIntervalWindow } from "../shared/routines.ts";
 import { clockMinutes, INTERVAL_RESTRICTION_SEARCH_MS, intervalAllowsOccurrence, intervalHasRestrictions, MAX_DATE_MS, nextAlignedInterval } from "./routine-intervals.ts";
 
@@ -8,6 +8,7 @@ export interface RoutineIntervalSchedule {
   type: "interval";
   everyMinutes: number;
   anchorAt: number;
+  timeZone?: string;
   /** Local weekdays (`0` is Sunday). Missing means every day. */
   weekdays?: number[];
   window?: RoutineIntervalWindow;
@@ -22,7 +23,7 @@ export type RoutineIntervalScheduleInput = Omit<RoutineIntervalSchedule, "weekda
 
 export type RoutineSchedule =
   | { type: "once"; at: number }
-  | { type: "daily"; time: string; weekdays: number[] }
+  | { type: "daily"; time: string; weekdays: number[]; timeZone?: string }
   | RoutineCronSchedule
   | RoutineIntervalSchedule
   | LimitResetSchedule;
@@ -48,12 +49,13 @@ export function cloneSchedule(schedule: RoutineSchedule): RoutineSchedule {
       type: "interval",
       everyMinutes: schedule.everyMinutes,
       anchorAt: schedule.anchorAt,
+      ...(schedule.timeZone ? { timeZone: schedule.timeZone } : {}),
       ...(schedule.weekdays ? { weekdays: [...schedule.weekdays] } : {}),
       ...(schedule.window ? { window: { ...schedule.window } } : {}),
       ...(schedule.endsAt === undefined ? {} : { endsAt: schedule.endsAt }),
     };
   }
-  return { type: "daily", time: schedule.time, weekdays: [...schedule.weekdays] };
+  return { type: "daily", time: schedule.time, weekdays: [...schedule.weekdays], ...(schedule.timeZone ? { timeZone: schedule.timeZone } : {}) };
 }
 
 function cleanIntervalWeekdays(value: unknown): number[] | undefined {
@@ -110,8 +112,12 @@ export class RoutineScheduleError extends Error {
 
 const ENGINE_ID = /^[\w.:-]{1,128}$/;
 
-function parseSchedule(schedule: RoutineScheduleInput, after: number): RoutineSchedule {
-  if (schedule?.type === "cron") return normalizeCronSchedule(schedule, after);
+function parseSchedule(schedule: RoutineScheduleInput, after: number, validateCadence = true): RoutineSchedule {
+  if (schedule?.type === "cron") {
+    const normalized = normalizeCronSchedule(schedule, after);
+    if (validateCadence) assertRoutineCronCadence(normalized, after);
+    return normalized;
+  }
   if (schedule?.type === "limit_reset") {
     const engine = typeof schedule.engine === "string" ? schedule.engine.trim() : "";
     if (!ENGINE_ID.test(engine)) throw new Error("Choose which AI's limit to wait for");
@@ -127,7 +133,7 @@ function parseSchedule(schedule: RoutineScheduleInput, after: number): RoutineSc
   if (schedule?.type === "daily") {
     const time = String(schedule.time ?? "");
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new Error("Time must use HH:MM");
-    return { type: "daily", time, weekdays: cleanDays(schedule.weekdays) };
+    return { type: "daily", time, weekdays: cleanDays(schedule.weekdays), ...(schedule.timeZone === undefined ? {} : { timeZone: normalizeRoutineTimeZone(schedule.timeZone) }) };
   }
   if (schedule?.type === "interval") {
     const { everyMinutes, anchorAt } = schedule;
@@ -149,6 +155,7 @@ function parseSchedule(schedule: RoutineScheduleInput, after: number): RoutineSc
       type: "interval",
       everyMinutes,
       anchorAt,
+      ...(schedule.timeZone === undefined ? {} : { timeZone: normalizeRoutineTimeZone(schedule.timeZone) }),
       ...(weekdays ? { weekdays } : {}),
       ...(window ? { window } : {}),
       ...(endsAt === undefined ? {} : { endsAt }),
@@ -157,14 +164,14 @@ function parseSchedule(schedule: RoutineScheduleInput, after: number): RoutineSc
   throw new Error("Choose a supported schedule");
 }
 
-export function cleanSchedule(schedule: RoutineScheduleInput, after: number): RoutineSchedule {
-  try { return parseSchedule(schedule, after); }
+export function cleanSchedule(schedule: RoutineScheduleInput, after: number, validateCadence = true): RoutineSchedule {
+  try { return parseSchedule(schedule, after, validateCadence); }
   catch (error) { throw new RoutineScheduleError((error as Error).message); }
 }
 
 export function loadSchedule(value: unknown, after: number): RoutineSchedule | null {
   try {
-    return cleanSchedule(value as RoutineScheduleInput, after);
+    return parseSchedule(value as RoutineScheduleInput, after, false);
   } catch {
     return null;
   }
@@ -188,6 +195,7 @@ export function nextOccurrence(schedule: RoutineSchedule, after: number): number
     return null;
   }
   const [hour, minute] = schedule.time.split(":").map(Number);
+  if (schedule.timeZone) return nextCronRuns({ type: "cron", expression: `${minute} ${hour} * * ${schedule.weekdays.join(",")}`, timeZone: schedule.timeZone }, after, 1)[0] ?? null;
   const weekdays = new Set(cleanDays(schedule.weekdays));
   for (let offset = 0; offset <= 8; offset++) {
     const d = new Date(after);
@@ -202,8 +210,10 @@ export function mergeScheduleUpdate(
   current: RoutineSchedule,
   incoming: RoutineScheduleInput,
 ): RoutineScheduleInput {
+  if (current.type === "daily" && incoming.type === "daily" && incoming.timeZone === undefined && current.timeZone) return { ...incoming, timeZone: current.timeZone };
   if (current.type !== "interval" || incoming.type !== "interval") return incoming;
   const merged: RoutineIntervalScheduleInput = { ...incoming };
+  if (!Object.hasOwn(incoming, "timeZone") && current.timeZone) merged.timeZone = current.timeZone;
   if (!Object.hasOwn(incoming, "weekdays") && current.weekdays) {
     merged.weekdays = [...current.weekdays];
   }

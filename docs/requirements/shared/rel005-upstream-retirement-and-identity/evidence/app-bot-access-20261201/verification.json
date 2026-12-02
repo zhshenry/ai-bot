@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-01",
+  "scope": "App bot access entry consolidation",
+  "status": "implemented and isolated verification complete; local only",
+  "tests": {
+    "baseline": 106,
+    "focusedPassed": 114,
+    "focusedTotal": 114,
+    "expandedPassed": 151,
+    "expandedTotal": 152,
+    "expandedFailures": [
+      "plugins modal translation translates the in-chat connector card"
+    ]
+  },
+  "checks": {
+    "clientTypes": "passed",
+    "serverTypes": "passed",
+    "changedFileLint": "passed",
+    "locales": "passed",
+    "uiBuild": "passed",
+    "scopedStaticAudit": {
+      "before": {
+        "errors": 2,
+        "total": 2,
+        "unresolved": 0,
+        "violations": 2,
+        "warnings": 0
+      },
+      "after": {
+        "errors": 2,
+        "total": 2,
+        "unresolved": 0,
+        "violations": 2,
+        "warnings": 0
+      },
+      "newFindings": []
+    },
+    "browser": {
+      "inheritedMinutesAccess": true,
+      "existingDevRestrictionPreserved": true,
+      "saveConfirmed": true,
+      "reloadPersistence": true,
+      "otherBotsUnchanged": true,
+      "botSettingsAppEntryCount": 0,
+      "keyboardFocusRetained": true,
+      "narrow": {
+        "width": 600,
+        "height": 800,
+        "documentOverflow": false,
+        "accessWidth": 443,
+        "accessScrollWidth": 443
+      },
+      "consoleErrors": 0
+    }
+  },
+  "limits": [
+    "No real mail or food-service accounts used",
+    "No new full-suite or installer acceptance",
+    "Two unchanged scoped static findings remain; full-repository audit was not completed"
+  ],
+  "release": {
+    "committed": false,
+    "pushed": false,
+    "packaged": false,
+    "published": false
+  }
+}

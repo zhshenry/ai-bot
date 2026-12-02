@@ -1,3 +1,4 @@
+import "../shared/require-supported-host.mjs";
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -7,7 +8,6 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 
-if (!["win32", "linux"].includes(process.platform)) throw new Error(`AI Bot supports Windows and Linux; unsupported platform: ${process.platform}`);
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const dev = process.argv.includes("--dev");

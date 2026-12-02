@@ -21,7 +21,7 @@ export const levelWithin = (level: ApprovalMode, limit: ApprovalMode): boolean =
  * as Kimi, Pi's computer confirms). */
 export function supportsApprovalMode(driverKind: string | undefined, mode: ApprovalMode): boolean {
   if (mode === "custom") return driverKind === "codex";
-  if (mode === "edits") return ["claudeAgent", "grokAgent", "antigravityAgent", "qwenAgent", "geminiAgent", "hermesAgent"].includes(driverKind ?? "");
+  if (mode === "edits") return ["claudeAgent", "grokAgent", "qwenAgent", "geminiAgent", "hermesAgent"].includes(driverKind ?? "");
   return true;
 }
 

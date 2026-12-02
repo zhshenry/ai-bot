@@ -1,0 +1,77 @@
+{
+  "date": "2026-11-30",
+  "scope": "Simplify identity editing for template-created Bots and unify Job naming",
+  "implementation": "complete",
+  "sourceChanges": [
+    "src/components/NewBotDialog.tsx",
+    "src/components/BotProfileAvatarCard.tsx",
+    "src/components/NewBotDialog.test.ts",
+    "src/components/BotProfileAvatarCard.test.ts",
+    "src/locales/en.json",
+    "src/locales/zh.json",
+    "src/locales/source-hashes.json"
+  ],
+  "behavior": {
+    "templateStartingRole": "hidden",
+    "defaultsStartingRole": "retained",
+    "draftAvatarGeneration": "hidden",
+    "savedBotAvatarGeneration": "retained",
+    "uploadAndMascot": "retained",
+    "identityLabels": [
+      "Name / 名称",
+      "Job / 职务",
+      "Blurb / 简介"
+    ],
+    "dataFields": "name, title and description unchanged; no separate short-name field"
+  },
+  "regression": {
+    "files": 6,
+    "passed": 78,
+    "failed": 0
+  },
+  "isolatedUi": {
+    "status": "passed",
+    "checks": 8,
+    "widths": [
+      1150,
+      430
+    ],
+    "locales": [
+      "zh",
+      "en"
+    ],
+    "themes": [
+      "light",
+      "midnight"
+    ],
+    "createdBots": 1,
+    "cancelCreatesBot": false,
+    "templateSoulAndDescriptionPreserved": true,
+    "editedNameAndTitlePersisted": true,
+    "screenshotsViewed": 4
+  },
+  "checks": {
+    "frontendTypes": "passed",
+    "changedTsOxlint": "passed",
+    "localeCatalogs": "passed",
+    "isolatedViteBuild": "passed",
+    "localeHashChanges": [
+      "locales.zh.botSettings.identity.title",
+      "locales.zh.botSettings.identity.titlePlaceholder"
+    ]
+  },
+  "limits": [
+    "Python static UI audit could not run: no installed interpreter",
+    "Actual image generation and OS file picker were not exercised",
+    "Only a temporary workspace Bot was created; no real user data or credentials",
+    "No commit, push, package or release"
+  ],
+  "evidence": [
+    "template-bot-identity-20261130-tests.json",
+    "template-bot-identity-20261130-rendered.json",
+    "template-bot-identity-20261130-identity-top-zh.png",
+    "template-bot-identity-20261130-identity-fields-zh.png",
+    "template-bot-identity-20261130-identity-narrow-zh.png",
+    "template-bot-identity-20261130-identity-narrow-en.png"
+  ]
+}

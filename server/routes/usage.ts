@@ -6,6 +6,7 @@ import type { UsageCapView } from "../host/usage-cap-gate.ts";
 import {
   flushUsageLedger,
   parseUsageRange,
+  readAllUsage,
   readUsage,
   summarizeUsage,
   usageCsv,
@@ -16,6 +17,7 @@ import {
   type UsageSplitBy,
 } from "../usage-ledger.ts";
 import { insightReadRange, summarizeInsights, validTimeZone } from "../usage-insights.ts";
+import { summarizeTokenUsage } from "../token-usage.ts";
 import { DETAIL_MAX, ERROR_MAX } from "../usage-trace/detail.ts";
 import type { ToolReceipt, TraceRecorder } from "../usage-trace/recorder.ts";
 import { createTraceService, PAGE_MAX, type TraceServiceDeps } from "../usage-trace/service.ts";
@@ -65,6 +67,19 @@ export function notBilledShare(rows: readonly UsageRow[], onPlan: (instanceId: s
 export function createUsageRoutes(deps: UsageRouteDeps): RouteHandler {
   const traces = createTraceService({ dataDir: deps.dataDir, recorder: deps.recorder, messages: deps.messages, liveBot: deps.liveBot });
   return async ({ res, url, path, method, auth, json }) => {
+    if (method === "GET" && path === "/api/usage/tokens") {
+      const timeZone = validTimeZone(url.searchParams.get("tz") ?? "UTC");
+      if (!timeZone) return json(res, 400, { error: "tz must be an IANA time zone" });
+      res.setHeader("cache-control", "no-store");
+      try {
+        await flushUsageLedger(deps.dataDir);
+        const now = new Date();
+        const rows = readAllUsage(deps.dataDir, now).map(deps.rowFor(auth));
+        return json(res, 200, summarizeTokenUsage(rows, timeZone, now));
+      } catch {
+        return json(res, 503, { error: "Could not read Token usage" });
+      }
+    }
     if (method === "GET" && path === "/api/usage/traces") {
       const range = parseUsageRange(url.searchParams.get("from"), url.searchParams.get("to"));
       if (!range) return json(res, 400, { error: "from and to must be YYYY-MM-DD, from no later than to, at most a year apart" });

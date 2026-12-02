@@ -54,6 +54,13 @@ describe("switching one app on or off for a bot", () => {
   it("keeps a read-only app read-only when it is already on", () => {
     expect(withBotApp({ apps: { gmail: "read" } }, connected, "gmail", true)).toBeUndefined();
   });
+
+  it("preserves account restrictions when a different app changes", () => {
+    const scopes = { apps: { gmail: "read" as const }, accounts: { gmail: ["work"] } };
+    expect(withBotApp(scopes, connected, "slack", true)).toEqual({
+      apps: { gmail: "read", slack: "write" }, accounts: { gmail: ["work"] },
+    });
+  });
 });
 
 describe("the patch one app switch saves", () => {

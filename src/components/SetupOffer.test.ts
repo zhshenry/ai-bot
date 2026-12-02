@@ -82,7 +82,7 @@ describe("the setup card under a new bot's greeting", () => {
     fixture.bots = [bot({ soul: "Only water the garden." })];
     expect(renderOffer(offered).html).toBe("");
     fixture.bots = [bot({ description: "Files bugs." })];
-    expect(renderOffer(offered).html).toBe("");
+    expect(renderOffer(offered).html).not.toBe("");
     fixture.bots = [bot()];
     fixture.instances = [{ instanceId: "claude", capabilities: { agentsMcp: false } }];
     expect(renderOffer(offered).html).toBe("");

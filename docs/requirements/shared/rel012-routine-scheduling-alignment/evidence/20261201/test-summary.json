@@ -1,0 +1,24 @@
+{
+  "files": 14,
+  "total": 560,
+  "passed": 558,
+  "failed": [
+    {
+      "file": "src/components/RoutineCalendarPage.simple.test.ts",
+      "test": "routine editor shows a routine with no thread of its own reporting into the bot's main thread",
+      "status": "failed"
+    },
+    {
+      "file": "src/components/RoutineCalendarPage.simple.test.ts",
+      "test": "routine editor leaves the Advanced editor as it was",
+      "status": "failed"
+    }
+  ],
+  "sourceReports": [
+    "tests-final.json",
+    "last-tests.json",
+    "protocol-tests-final.json",
+    "scheduler-final.json",
+    "automations-final.json"
+  ]
+}

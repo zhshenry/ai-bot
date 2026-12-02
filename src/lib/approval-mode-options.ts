@@ -22,11 +22,9 @@ const APPROVAL_MODE_KEYS: ReadonlyArray<{
 ];
 
 /** Simple mode's name for a level: the label Advanced mode's selector shows, so a level has one name in both modes.
- * Custom drops the config file Advanced names. Antigravity's full-access grant shows as Auto, as it does in Advanced. */
-export function simpleApprovalName(mode: ApprovalMode, driverKind?: string): string {
-  if (mode === "custom") return t("botSettings.simple.custom");
-  if (driverKind === "antigravityAgent" && mode === "full") return t("approvalMode.antigravity.label");
-  return t(APPROVAL_MODE_KEYS.find((entry) => entry.mode === mode)!.labelKey);
+ * Custom drops the config file Advanced names. */
+export function simpleApprovalName(mode: ApprovalMode, _driverKind?: string): string {
+  if (mode === "custom") return t("botSettings.simple.custom");  return t(APPROVAL_MODE_KEYS.find((entry) => entry.mode === mode)!.labelKey);
 }
 
 export interface ApprovalModeOption {
@@ -50,19 +48,8 @@ export function approvalModeOptions(): ApprovalModeOption[] {
 export function approvalModeOptionsFor(driverKind: string, trustedModesAvailable = true) {
   return approvalModeOptions()
     .filter((option) => supportsApprovalMode(driverKind, option.mode)
-      // Antigravity has no native reviewer: its full-access grant is shown as Auto below, and the real Auto, which
-      // behaves as Ask, is not offered.
-      && (driverKind !== "antigravityAgent" || option.mode !== "auto")
       && (trustedModesAvailable || option.mode !== "custom"))
     .map((option) => {
-      if (driverKind === "antigravityAgent" && option.mode === "full") {
-        return {
-          ...option,
-          label: t("approvalMode.antigravity.label"),
-          chip: t("approvalMode.auto.chip"),
-          description: t("approvalMode.antigravity.desc"),
-        };
-      }
       return option.mode === "auto" && !hasNativeAutoReview(driverKind)
         ? { ...option, description: t("approvalMode.noNativeReview") }
         : option;
@@ -77,7 +64,6 @@ export function approvalModeSelectionRequiresLocalDesktop(
   return currentMode === "custom" && !trustedModesAvailable;
 }
 
-/** The mode to show as chosen. Security: old Antigravity Auto settings still ask; never display or silently grant the new Auto until it is chosen. */
-export function shownApprovalMode(driverKind: string, savedMode: ApprovalMode): ApprovalMode {
-  return driverKind === "antigravityAgent" && savedMode === "auto" ? "ask" : savedMode;
+export function shownApprovalMode(_driverKind: string, savedMode: ApprovalMode): ApprovalMode {
+  return savedMode;
 }

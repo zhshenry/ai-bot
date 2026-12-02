@@ -1,0 +1,94 @@
+{
+  "tests": {
+    "passed": 33,
+    "failed": 0
+  },
+  "headingsAligned": true,
+  "desktop": {
+    "headings": [
+      {
+        "style": {
+          "color": "rgba(28, 28, 28, 0.68)",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "lineHeight": "18px"
+        },
+        "text": "图像",
+        "x": 763.95751953125
+      },
+      {
+        "style": {
+          "color": "rgba(28, 28, 28, 0.68)",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "lineHeight": "18px"
+        },
+        "text": "语音与通话",
+        "x": 763.95751953125
+      },
+      {
+        "style": {
+          "color": "rgba(28, 28, 28, 0.68)",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "lineHeight": "18px"
+        },
+        "text": "决策",
+        "x": 763.95751953125
+      }
+    ],
+    "height": 1075,
+    "localModelsLast": true,
+    "width": 1910
+  },
+  "narrow": {
+    "headings": [
+      {
+        "style": {
+          "color": "rgba(28, 28, 28, 0.68)",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "lineHeight": "18px"
+        },
+        "text": "图像",
+        "x": 32.74253463745117
+      },
+      {
+        "style": {
+          "color": "rgba(28, 28, 28, 0.68)",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "lineHeight": "18px"
+        },
+        "text": "语音与通话",
+        "x": 32.74253463745117
+      },
+      {
+        "style": {
+          "color": "rgba(28, 28, 28, 0.68)",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "lineHeight": "18px"
+        },
+        "text": "决策",
+        "x": 32.74253463745117
+      }
+    ],
+    "height": 800,
+    "localModelsLast": true,
+    "width": 430
+  },
+  "disclosuresPreserved": {
+    "images": true,
+    "routing": true
+  },
+  "checks": {
+    "types": "passed",
+    "lint": "passed",
+    "locales": "passed",
+    "uiBuild": "passed",
+    "whitespace": "passed"
+  },
+  "fixtureOnly": true,
+  "published": false
+}

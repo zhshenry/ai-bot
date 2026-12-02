@@ -1,0 +1,53 @@
+{
+  "status": "passed",
+  "scope": "Isolated Electron, temporary home/profile/data, loopback MCP and scripted real Pi SDK only. Official-card probe responses are mocked in the renderer; no real account or order.",
+  "checks": [
+    "Real Pi SDK at Full access: estimate runs, booking waits for allow-once, a later cancellation asks again despite always=true and denial sends no cancellation upstream.",
+    "Five existing-style cards render; Gaode and DiDi aliases filter the new travel apps.",
+    "Real fixture APIs seal each key, save clean URLs, retry a rejected key, enable only after successful renderer-mocked probes, and show connected cards without returning secret values.",
+    "Disconnect removes each travel connection from actual isolated configuration.",
+    "English dark narrow layout renders the same cards and password setup with no horizontal overflow or renderer exceptions."
+  ],
+  "pageErrors": [],
+  "cardProbes": [
+    "amap",
+    "amap",
+    "amap-ride",
+    "didi"
+  ],
+  "fixture": {
+    "url": "http://127.0.0.1:27200",
+    "pid": 83564,
+    "dataDir": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel007-apps-20261201\\temp\\aibot-verify-data-w0Mfpm",
+    "logPath": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel007-apps-20261201\\temp\\aibot-verification-evidence\\server-1796132254866-74884.log"
+  },
+  "runtimeBotId": "4bbf8c91-0c05-47e9-8e56-ee38a86652b5",
+  "runtimeThreadId": "77d7962f-2ccd-460b-915e-f8c70d2bb25e",
+  "runtime": {
+    "approvalMode": "full",
+    "calls": [
+      "aibot.sign-in-check",
+      "aibot.sign-in-check",
+      "taxi_estimate",
+      "taxi_create_order"
+    ],
+    "cards": [
+      "0df7e428-86b0-4ca4-a4ab-9320cdef90a4",
+      "800154d8-16f7-420c-8145-f363560e7d76"
+    ],
+    "outcomes": [
+      {
+        "tool": "taxi_estimate",
+        "ok": true
+      },
+      {
+        "tool": "taxi_create_order",
+        "ok": true
+      },
+      {
+        "tool": "taxi_cancel_order",
+        "ok": false
+      }
+    ]
+  }
+}

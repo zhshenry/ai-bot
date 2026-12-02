@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-01",
+  "platform": "win32",
+  "node": "v24.16.0",
+  "frontendTypesExitCode": 0,
+  "serverTypesExitCode": 0,
+  "isolation": "Temporary server and fake providers only; source test stops and restarts its own server."
+}

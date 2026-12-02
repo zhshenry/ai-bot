@@ -61,9 +61,9 @@ let root: Root;
 let container: HTMLDivElement;
 const render = (props: Parameters<typeof Composer>[0]) => flushSync(() => root.render(createElement(Composer, props)));
 const plus = () => container.querySelector<HTMLElement>("[data-composer-plus]")?.closest("button") ?? null;
-const popover = () => document.body.querySelector<HTMLElement>('[data-sidebar-popover-menu="anchored"]');
 const item = (key: string) => document.body.querySelector<HTMLButtonElement>(`[data-menu-key="${key}"]`);
-const keys = () => [...document.body.querySelector<HTMLElement>("[data-composer-menu]")!.querySelectorAll("[data-menu-key]")].map((row) => row.getAttribute("data-menu-key"));
+const menu = () => document.body.querySelector<HTMLElement>("[data-composer-menu], [data-sidebar-popover-menu=\"anchored\"]");
+const keys = () => [...menu()!.querySelectorAll("[data-menu-key]")].map((row) => row.getAttribute("data-menu-key"));
 const classes = (selector: string) => container.querySelector(selector)!.className.split(" ");
 const click = (element: Element | null) => {
   if (!element) throw new Error("nothing to click");
@@ -79,7 +79,7 @@ const type = (value: string) => {
 const sendButton = () => container.querySelector<HTMLButtonElement>('button[aria-label="Send message"]');
 function openPlus() {
   click(plus());
-  expect(document.body.querySelector("[data-composer-menu]")).not.toBeNull();
+  expect(menu()).not.toBeNull();
 }
 
 beforeEach(() => {
@@ -130,7 +130,7 @@ describe("the unified composer in a bot chat", () => {
     expect(fixture.call?.fill).toBe(botButtonTone("purple").fill);
   });
 
-  it("keeps file, goal and learning actions in Add without duplicating environment, permissions or call settings", () => {
+  it("keeps approvals out of Add while preserving file, goal and learning actions", () => {
     render({ bot });
     openPlus();
     expect(keys()).toEqual(["attach", "goal", "teach"]);
@@ -173,17 +173,12 @@ describe("the unified composer in a bot chat", () => {
     expect(container.querySelector("[data-goal-chip]")).toBeNull();
   });
 
-  it("shows a conversation permission override and resets it without changing the Bot default", () => {
+  it("keeps a saved permission override out of the composer", () => {
     render({ bot: { ...bot, tasks: [{ ...task, approvalMode: "full" }] } });
-    const chip = container.querySelector("[data-approval-chip]")!;
-    expect(chip.getAttribute("data-approval-chip")).toBe("full");
-    click(chip.closest("button"));
-    expect(popover()).not.toBeNull();
-    click(item("approval:ask"));
-    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "updateTask", botId: "atlas", threadId: "atlas-thread", patch: { approvalMode: "ask" } });
-    expect(bot.approvalMode).toBe("ask");
-    render({ bot });
     expect(container.querySelector("[data-approval-chip]")).toBeNull();
+    openPlus();
+    expect(item("approval")).toBeNull();
+    expect(bot.approvalMode).toBe("ask");
   });
 
   it("shows the place mark only while this conversation is pinned to a place", () => {

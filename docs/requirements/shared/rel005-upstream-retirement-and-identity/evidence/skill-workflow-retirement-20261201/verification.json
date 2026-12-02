@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-01",
+  "status": "local implementation and isolated acceptance passed",
+  "release": "not committed, pushed or released",
+  "core": {
+    "passed": 238,
+    "failed": 0
+  },
+  "config": {
+    "passed": 1
+  },
+  "catalog": {
+    "passed": 97,
+    "failed": 1,
+    "baselineReproduced": true,
+    "profileCount": 31
+  },
+  "proxyExtension": {
+    "passed": 151,
+    "failed": 9,
+    "baselineReproduced": true
+  },
+  "libraryExtension": {
+    "failed": 1,
+    "baselineReproduced": true
+  },
+  "checks": {
+    "frontendTypes": "passed",
+    "scopedLint": "passed",
+    "locales": "passed",
+    "uiBuild": "passed",
+    "serverTypes": "blocked by two errors in untouched tests",
+    "desktop": "passed"
+  },
+  "preexistingWhitespace": {
+    "server/drivers/agents-call.ts": true,
+    "server/index.ts": true
+  },
+  "scope": "Workflow feature removed; ordinary SKILL authoring and automatic learning kept. Old records retained without being offered to the runtime. Verification uses only temporary data and local fixtures."
+}

@@ -8,7 +8,6 @@ import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { SettingRow, Switch } from "../../SettingsPrimitives";
 
 const COPY: Record<Feature, { title: LocaleKey; line: LocaleKey }> = {
-  skillBurger: { title: "settings.features.skillBurger", line: "settings.features.skillBurgerLine" },
   threadTabs: { title: "settings.features.threadTabs", line: "settings.features.threadTabsLine" },
   teamBoard: { title: "settings.features.teamBoard", line: "settings.features.teamBoardLine" },
 };

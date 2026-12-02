@@ -3,6 +3,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setLocale } from "@/lib/i18n";
+import { readComputerPanelView } from "@/lib/computer-panel-view";
 import type { Bot } from "@/state/store";
 
 const fixture = vi.hoisted(() => ({ dispatch: vi.fn(), section: "library" }));
@@ -29,6 +30,7 @@ beforeEach(() => {
   setLocale("en");
   fixture.dispatch.mockReset();
   fixture.section = "library";
+  localStorage.clear();
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
@@ -52,7 +54,7 @@ describe("Bot panel library and resource navigation", () => {
   it("opens resources from Details and returns before opening the single Bot settings page", () => {
     fixture.section = "overview";
     show();
-    for (const page of ["memory", "skills", "folder", "execution"]) {
+    for (const page of ["memory", "skills", "execution"]) {
       click(`button[data-panel-page="${page}"]`);
       expect(host.querySelector("[data-opened-panel-page]")?.getAttribute("data-opened-panel-page")).toBe(page);
       click("button[data-panel-back]");
@@ -61,5 +63,14 @@ describe("Bot panel library and resource navigation", () => {
     click("button[data-panel-gear]");
     expect(host.querySelector('[data-opened-panel-page="settings"]')).not.toBeNull();
     expect(fixture.dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "toggleSettings", section: "access" }));
+    click("button[data-panel-back]");
+    fixture.dispatch.mockClear();
+    click('button[data-panel-page="folder"]');
+    expect(fixture.dispatch.mock.calls.map(([action]) => action)).toEqual([
+      { type: "select", id: bot.id },
+      { type: "toggleSettings", open: false },
+      { type: "toggleComputer", open: true },
+    ]);
+    expect(readComputerPanelView(bot.id)).toBe("files");
   });
 });

@@ -20,9 +20,11 @@ describe("createBotFields", () => {
       .toMatchObject({ role: "Lead", soul: "Fix bugs." });
   });
 
-  it("refuses a bot outside the Chief's department, an archived bot and an unknown id", () => {
+  it("copies a role across groups, but refuses another account, an archived bot and an unknown id", () => {
     const bots = [chief, bot("other", "Sales"), bot("gone", "Work", { hidden: true })];
-    for (const copyFromBotId of ["other", "gone", "missing", 7]) {
+    expect(createBotFields({ name: "New", copyFromBotId: "other" }, chief, bots)).toMatchObject({ soul: "Fix bugs." });
+    bots.push(bot("foreign", "Work", { reportsTo: "other@example.com" }));
+    for (const copyFromBotId of ["foreign", "gone", "missing", 7]) {
       expect(createBotFields({ name: "New", copyFromBotId }, chief, bots)).toMatchObject({ status: 404 });
     }
   });
@@ -30,5 +32,14 @@ describe("createBotFields", () => {
   it("refuses a copy whose soul would pass the size limit", () => {
     const big = bot("big", "Work", { soul: "x".repeat(24_000) });
     expect(createBotFields({ name: "New", copyFromBotId: "big", instructions: "more" }, chief, [chief, big])).toMatchObject({ status: 400 });
+  });
+
+  it("lets an ordinary creator copy a peer's readable role", () => {
+    const creator = bot("creator", "Work");
+    const peer = bot("peer", "Work");
+    expect(createBotFields({ name: "New", role: "Writer", instructions: "Write." }, creator, [creator, peer]))
+      .toMatchObject({ name: "New", soul: "Write." });
+    expect(createBotFields({ name: "Copy", copyFromBotId: peer.id }, creator, [creator, peer]))
+      .toMatchObject({ name: "Copy", soul: "Fix bugs.", role: "Bug fixer" });
   });
 });

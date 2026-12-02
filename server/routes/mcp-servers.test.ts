@@ -84,6 +84,9 @@ async function serve(options: { ownsVault?: boolean; keys?: Parameters<typeof cr
 it.each([
   ["mcd", "https://mcp.mcd.cn"],
   ["luckin", "https://gwmcp.lkcoffee.com/order/user/mcp"],
+  ["amap", "https://mcp.amap.com/mcp"],
+  ["amap-ride", "https://mcp.amap.com/rest/amap_car/dev/mcp"],
+  ["didi", "https://mcp.didichuxing.com/mcp-servers"],
 ])("%s HTTP setup, retry, test and disconnect keep app tokens behind Vault references", async (name, url) => {
   const vault = workspaceCredentials(DATA_DIR).vault;
   const keys = createMcpKeys({ store: vault, linked: { fresh: async () => {}, byId: () => null } });

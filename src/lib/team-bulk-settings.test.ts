@@ -40,14 +40,11 @@ describe("team-wide settings", () => {
       bot("ask", { approvalMode: "ask" }),
       bot("already", { approvalMode: "full" }),
       bot("working", { approvalMode: "ask", busy: true }),
-      bot("antigravity", { approvalMode: "ask", modelSelection: { instanceId: "ag", model: "x" } }),
     ];
-    const plan = planTeamChange(bots, [...instances, engine("ag", "antigravityAgent", ["x"])], { kind: "approval", mode: "full" });
-    expect(plan.map((row) => row.status)).toEqual(["apply", "unchanged", "apply", "apply"]);
+    const plan = planTeamChange(bots, instances, { kind: "approval", mode: "full" });
+    expect(plan.map((row) => row.status)).toEqual(["apply", "unchanged", "apply"]);
     expect(plan[0]).toMatchObject({ patch: { approvalMode: "full", applyToAllThreads: true } });
     expect(plan[2]).toMatchObject({ patch: { approvalMode: "full", applyToAllThreads: true } });
-    const auto = planTeamChange([bots[3]!], [engine("ag", "antigravityAgent", ["x"])], { kind: "approval", mode: "auto" });
-    expect(auto[0]).toMatchObject({ status: "skip", reason: "Ag does not offer this approval level" });
     expect(planTeamChange([bot("codex", { modelSelection: { instanceId: "codex", model: "gpt-5" } })], instances,
       { kind: "approval", mode: "edits" })[0]).toMatchObject({ status: "skip" });
   });

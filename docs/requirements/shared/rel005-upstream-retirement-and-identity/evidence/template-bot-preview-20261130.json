@@ -1,0 +1,78 @@
+{
+  "date": "2026-11-30",
+  "scope": "Read-only preview before creating a ready-made Bot; edit through existing Bot settings after creation",
+  "implementation": "complete",
+  "sourceChanges": [
+    "src/components/ReadyBotPreview.tsx",
+    "src/components/ReadyBotPreview.dom.test.ts",
+    "src/components/NewBotDialog.tsx",
+    "src/components/NewBotDialog.test.ts",
+    "src/components/ReadyBotGallery.tsx",
+    "src/lib/ready-bots.ts",
+    "src/locales/en.json",
+    "src/locales/zh.json",
+    "src/locales/source-hashes.json"
+  ],
+  "behavior": {
+    "identity": "read-only avatar, name, job and description",
+    "sections": [
+      "Soul",
+      "Memory",
+      "Skills",
+      "Routines",
+      "Apps"
+    ],
+    "defaultsEditor": "retained",
+    "creationValidationAndConsent": "unchanged",
+    "savedBotEditing": "existing flow retained and verified"
+  },
+  "regression": {
+    "files": 7,
+    "passed": 81,
+    "failed": 0
+  },
+  "isolatedUi": {
+    "status": "passed",
+    "checks": 12,
+    "widths": [
+      1150,
+      430
+    ],
+    "locales": [
+      "zh",
+      "en"
+    ],
+    "themes": [
+      "light",
+      "midnight"
+    ],
+    "createdBots": 1,
+    "cancelCreatesBot": false,
+    "templateIdentityAndSoulPreserved": true,
+    "includedRoutinesPaused": true,
+    "postCreationJobEditPersisted": true,
+    "screenshotsViewed": 5
+  },
+  "checks": {
+    "frontendTypes": "passed",
+    "changedTsOxlint": "passed",
+    "localeCatalogs": "passed",
+    "isolatedViteBuild": "passed",
+    "localeHashChanges": "10 new readyBots.preview keys only"
+  },
+  "limits": [
+    "Python static UI audit unavailable: no installed interpreter",
+    "Nonempty skills and memory covered by DOM tests; native fixture uses empty skills and memory",
+    "Only a temporary workspace Bot was created and edited; no real accounts or credentials",
+    "No commit, push, package or release"
+  ],
+  "evidence": [
+    "template-bot-preview-20261130-tests.json",
+    "template-bot-preview-20261130-rendered.json",
+    "template-bot-preview-20261130-overview-zh.png",
+    "template-bot-preview-20261130-routines-zh.png",
+    "template-bot-preview-20261130-narrow-zh.png",
+    "template-bot-preview-20261130-edited-after-creation-zh.png",
+    "template-bot-preview-20261130-narrow-en.png"
+  ]
+}

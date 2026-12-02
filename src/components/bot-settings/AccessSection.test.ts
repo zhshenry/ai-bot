@@ -399,16 +399,19 @@ describe("AccessSection parts", () => {
   });
 });
 
-describe("working folder note", () => {
+describe("saved bot working folder entry", () => {
   const folderCard = (bot: Bot) => renderToStaticMarkup(createElement(StoreProvider, null, createElement(AccessSection, { bot, derived: makeDerived(), parts: ["folder"] })));
   const inFolder = (cwd: string | null, botCwd?: string) => makeBot({ ...(botCwd ? { cwd: botCwd } : {}), tasks: [{ threadId: "thread-1", cwd }] as unknown as Bot["tasks"] });
 
-  it("calls a thread pinned only to a folder chosen for it, or to an earlier working folder, never to its own folder", () => {
+  it("offers the unified Files entry without another editor or default-only note", () => {
     for (const own of ["/data/.aibot/task-workspaces/bot-1/thread-1", "C:\\Users\\Ada\\.aibot\\task-workspaces\\bot-1\\thread-1"]) {
       expect(folderCard(inFolder(own, "/projects/site"))).not.toContain("This task is pinned");
       expect(folderCard(inFolder(own))).not.toContain("This task is pinned");
     }
-    expect(folderCard(inFolder("/projects/old", "/projects/site"))).toContain("This task is pinned to /projects/old.");
+    const markup = folderCard(inFolder("/projects/old", "/projects/site"));
+    expect(markup).toContain("Working folder");
+    expect(markup).not.toContain("<form");
+    expect(markup).not.toContain("This task is pinned");
     expect(folderCard(inFolder("/projects/site", "/projects/site"))).not.toContain("This task is pinned");
   });
 });

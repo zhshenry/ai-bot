@@ -20,6 +20,19 @@ const run = (id: string, routineId: string, botId: string, output = "done"): Rou
 });
 
 describe("listTriggers", () => {
+  it("strictly projects another bot's automation summaries without prompts, outputs or addresses", () => {
+    const input = { botId: "peer", routines: [routine("r1", "peer", "PRIVATE PROMPT")],
+      webhooks: [{ ...webhook("w1", "peer"), payloadFilter: { secret: "PRIVATE FILTER" } }],
+      runs: [run("x1", "r1", "peer", "PRIVATE OUTPUT")], timeZone: "UTC", now, summaryOnly: true };
+    const listed = listTriggers(input);
+    expect(listed.triggers).toHaveLength(2);
+    expect(Object.keys(listed.triggers![0]!).sort()).toEqual(["id", "kind", "name", "enabled", "schedule", "nextRunAt"].sort());
+    expect(Object.keys(listed.triggers![1]!).sort()).toEqual(["id", "kind", "name", "enabled"].sort());
+    expect(JSON.stringify(listed)).not.toMatch(/PRIVATE|instructions|Fires|endpoint|eventTypes|payloadFilter|latestRun/);
+    expect(listTriggers({ ...input, triggerId: "r1" }).trigger).not.toHaveProperty("recentFires");
+    expect(listTriggers({ ...input, triggerId: "missing" }).missing).toBe(true);
+  });
+
   it.each(["schedule", "webhook", "app_event"])("reads complete %s instructions only for an owned trigger id", (kind) => {
     const prompt = "Review the queue.\n".repeat(250) + "Keep this final instruction.";
     const input = {
@@ -66,7 +79,7 @@ describe("listTriggers", () => {
     expect(listed.triggers![0]).toMatchObject({ schedule: { type: "weekly", time: "09:00", weekdays: ["monday", "tuesday", "wednesday", "thursday", "friday"] } });
   });
 
-  it("says for every kind whether its runs continue one conversation", () => {
+  it("omits retired scheduled continuity while preserving event continuity", () => {
     const listed = listTriggers({
       botId: "bot-a", routines: [{ ...routine("r1", "bot-a"), sameConversation: true }],
       webhooks: [{ ...webhook("w1", "bot-a"), sameConversation: true }, webhook("w2", "bot-a")],
@@ -76,8 +89,8 @@ describe("listTriggers", () => {
       ],
       runs: [], timeZone: "UTC", now,
     });
-    expect(Object.fromEntries(listed.triggers!.map((trigger) => [trigger.id, trigger.sameConversation])))
-      .toEqual({ r1: true, w1: true, w2: false, a1: true, a2: false });
+    expect(Object.fromEntries(listed.triggers!.map((trigger) => [trigger.id, "sameConversation" in trigger ? trigger.sameConversation : undefined])))
+      .toEqual({ r1: undefined, w1: true, w2: false, a1: true, a2: false });
   });
 
   it("gives one trigger with its recent fires, and says plainly when the id is not the bot's", () => {
@@ -121,9 +134,17 @@ describe("parseTriggerRequest", () => {
     expect(parseTriggerRequest({ ...source, action: "update", triggerId: "a1", changes: { event: "SLACK_X" } }, isSchedule))
       .toMatchObject({ ok: false, error: expect.stringContaining("delete it and create a new one") });
     expect(parseTriggerRequest({ ...source, action: "update", triggerId: "r1", changes: { sameConversation: true } }, isSchedule))
-      .toMatchObject({ ok: true, kind: "schedule", proposal: { action: "update", routineId: "r1", changes: { sameConversation: true } } });
+      .toMatchObject({ ok: false, error: expect.stringContaining("no longer configurable") });
     expect(parseTriggerRequest({ ...source, action: "create", kind: "email", routine: {} }, isSchedule)).toMatchObject({ ok: false });
     expect(parseTriggerRequest({ ...source, action: "create", kind: "schedule", routine: {}, extra: 1 }, isSchedule)).toMatchObject({ ok: false });
+  });
+
+  it("routes timing and silent delivery only to schedules and rejects manual runs", () => {
+    const changes = { timing: { type: "flexible", earlyMinutes: 0, lateMinutes: 7 }, resultMode: "silent" };
+    expect(parseTriggerRequest({ ...source, action: "update", triggerId: "r1", changes }, isSchedule))
+      .toMatchObject({ ok: true, kind: "schedule", proposal: { action: "update", changes } });
+    expect(parseTriggerRequest({ ...source, action: "update", triggerId: "w1", changes }, isSchedule)).toMatchObject({ ok: false });
+    expect(parseTriggerRequest({ ...source, action: "run_now", triggerId: "r1" }, isSchedule)).toMatchObject({ ok: false });
   });
 });
 
@@ -134,10 +155,12 @@ describe("triggerTarget", () => {
     c: { id: "bot-c", name: "C", section: "Sales" },
   };
   const lookup = (id: string) => Object.values(bots).find((bot) => bot.id === id);
-  it("needs no target for the sender, names a teammate, and refuses one outside the section", () => {
+  it("writes only the sender's triggers, even when a peer shares its section", () => {
     expect(triggerTarget(bots.a, undefined, lookup)).toEqual({});
     expect(triggerTarget(bots.a, "bot-a", lookup)).toEqual({});
-    expect(triggerTarget(bots.a, "bot-b", lookup)).toEqual({ forBot: { botId: "bot-b", name: "B" } });
+    expect(triggerTarget(bots.a, "bot-b", lookup)).toMatchObject({ status: 403 });
+    const chief = { ...bots.a, chiefOfStaff: true };
+    expect(triggerTarget(chief, "bot-b", (id) => lookup(id) ?? chief)).toMatchObject({ status: 403 });
     expect(triggerTarget(bots.a, "bot-c", lookup)).toMatchObject({ status: 403 });
     expect(triggerTarget(bots.a, "bot-zzz", lookup)).toMatchObject({ status: 404 });
     expect(triggerTarget(bots.a, "  ", lookup)).toMatchObject({ status: 400 });

@@ -70,9 +70,8 @@ function profiles(): Record<string, Profile> {
 }
 
 const PROFILES = profiles();
-const CHIEF_ONLY_TOOLS = ["create_bot", "list_team_setup", "list_team_library", "propose_team_setup", "propose_bot_deletion", "manage_room", "retry_thread"];
-const CHIEF_TARGET_TOOLS = ["propose_profile", "propose_model"];
-const CHIEF_PROFILE_TARGET = " A Chief of Staff may pass for_bot_id (from list_bots) for a requested change to another bot in its section.";
+const CHIEF_ONLY_TOOLS = ["retry_thread"];
+const CHIEF_TARGET_TOOLS = ["reset_cloud_computer"];
 const TEAMWORK_TOOLS = ["list_room_targets", "coordinate_bots", "assignment_status", "list_bots", "list_rooms", "list_threads", "post_to_room"];
 const AI_BOT_TOOLS = ["list_unread_notifications", "mark_notifications_read"];
 /** MausBot's tools may make its list at most this much longer than the same Chief's without them. */
@@ -85,37 +84,37 @@ const FULL = "skills+shared+voice+x+team+images+hosting";
 
 /** Bytes when the budget was last set; a profile may move at most 2% either way (lower it to lock in a win). */
 const BUDGET_BASELINE: Record<string, number> = {
-  "default": 56482,
-  "voice": 57263,
-  "shared": 58747,
-  "shared+voice": 59528,
-  "skills": 58803,
-  "skills+voice": 59584,
-  "skills+shared": 61068,
-  "skills+shared+voice": 61849,
-  "non-chief": 47902,
-  "voice+non-chief": 48683,
-  "shared+non-chief": 50167,
-  "shared+voice+non-chief": 50948,
-  "skills+non-chief": 50223,
-  "skills+voice+non-chief": 51004,
-  "skills+shared+non-chief": 52488,
-  "skills+shared+voice+non-chief": 53269,
-  "skills+shared+voice+cloud-home": 61605,
-  "skills+shared+voice+non-chief+cloud-home": 53025,
-  "skills+shared+voice+x": 61849,
-  "skills+shared+voice+x+team": 61849,
-  "skills+shared+voice+x+team+images": 63796,
-  "default+legacy-switches": 56482,
-  "default+mausbot": 57133,
-  "skills+shared+voice+mausbot": 62500,
-  "default+no-computer-pick": 55280,
-  "default+room": 52694,
-  "non-chief+room": 44114,
-  "default+images": 58429,
-  "skills+shared+voice+x+team+images+hosting": 63796,
-  "default+hosting": 56482,
-  "default+tools-off": 53619
+  "default": 50108,
+  "voice": 50889,
+  "shared": 52373,
+  "shared+voice": 53154,
+  "skills": 52429,
+  "skills+voice": 53210,
+  "skills+shared": 54694,
+  "skills+shared+voice": 55475,
+  "non-chief": 49046,
+  "voice+non-chief": 49827,
+  "shared+non-chief": 51311,
+  "shared+voice+non-chief": 52092,
+  "skills+non-chief": 51367,
+  "skills+voice+non-chief": 52148,
+  "skills+shared+non-chief": 53632,
+  "skills+shared+voice+non-chief": 54413,
+  "skills+shared+voice+cloud-home": 55231,
+  "skills+shared+voice+non-chief+cloud-home": 54169,
+  "skills+shared+voice+x": 55475,
+  "skills+shared+voice+x+team": 55475,
+  "skills+shared+voice+x+team+images": 57940,
+  "default+legacy-switches": 50108,
+  "default+mausbot": 50759,
+  "skills+shared+voice+mausbot": 56126,
+  "default+no-computer-pick": 48906,
+  "default+room": 46320,
+  "non-chief+room": 45258,
+  "default+images": 52573,
+  "skills+shared+voice+x+team+images+hosting": 57940,
+  "default+hosting": 50108,
+  "default+tools-off": 47245
 };
 
 const RPC_PREFIX = '{"jsonrpc":"2.0","id":1,"result":';
@@ -320,30 +319,34 @@ describe("agents proxy tools/list golden", () => {
     }
   });
 
-  it("shows only a Chief of Staff the Chief-only tools, and for_bot_id on another bot's profile or model", () => {
+  it("shares basic profile, room and creation tools across roles and removes person-only operations", () => {
     type SchemaTool = Tool & { description: string; inputSchema: { properties: Record<string, unknown> } };
     const nonChief = Object.keys(PROFILES).filter((name) => PROFILES[name]!.env.AI_BOT_CHIEF_OF_STAFF === "0");
     expect(nonChief).toHaveLength(10);
     for (const name of nonChief) {
       const chiefTools = toolsOf(wires[name.startsWith("non-chief") ? name.replace("non-chief", "default") : name.replace("+non-chief", "")]!) as SchemaTool[];
       const tools = new Map((toolsOf(wires[name]!) as SchemaTool[]).map((tool) => [tool.name, tool]));
+      expect(tools.has("create_bot"), name).toBe(true);
       expect(chiefTools.map((tool) => tool.name)).toEqual(expect.arrayContaining(CHIEF_ONLY_TOOLS));
       expect([...tools.keys()], name).toEqual(chiefTools.map((tool) => tool.name).filter((tool) => !CHIEF_ONLY_TOOLS.includes(tool)));
       for (const chiefTool of chiefTools.filter((tool) => tools.has(tool.name))) {
         let expected: SchemaTool = chiefTool;
-        if (CHIEF_TARGET_TOOLS.includes(chiefTool.name)) {
-          const { for_bot_id: forBotId, browserProfile, ...properties } = chiefTool.inputSchema.properties;
-          expect(forBotId, `${name}: ${chiefTool.name}`).toBeDefined();
-          expect(browserProfile !== undefined, `${name}: ${chiefTool.name}`).toBe(chiefTool.name === "propose_profile");
-          expected = { ...chiefTool, description: chiefTool.description.replace(CHIEF_PROFILE_TARGET, ""), inputSchema: { ...chiefTool.inputSchema, properties } };
+        if (chiefTool.name === "reset_cloud_computer") {
+          const { for_bot_id: target, ...properties } = chiefTool.inputSchema.properties;
+          expect(target, name).toBeDefined();
+          expected = { ...chiefTool, inputSchema: { ...chiefTool.inputSchema, properties } };
         }
         expect(JSON.stringify(tools.get(chiefTool.name)), `${name}: ${chiefTool.name}`).toBe(JSON.stringify(expected));
       }
-      expect(chiefTools.find((tool) => tool.name === "propose_profile")!.description).toContain(CHIEF_PROFILE_TARGET);
-      expect(JSON.stringify(CHIEF_TARGET_TOOLS.map((tool) => tools.get(tool)))).not.toContain("for_bot_id");
+      for (const retired of ["list_team_setup", "propose_team_setup", "propose_bot_deletion"]) expect(tools.has(retired)).toBe(false);
+      for (const shared of ["manage_room", "list_team_library"]) expect(tools.has(shared)).toBe(true);
+      expect(tools.get("propose_profile")!.inputSchema.properties).toHaveProperty("for_bot_id");
       expect(JSON.stringify(tools.get("propose_profile"))).not.toContain("browserProfile");
-      for (const trigger of ["trigger_info", "trigger", "delete_trigger"]) {
-        expect(tools.get(trigger)!.inputSchema.properties, `${name}: ${trigger}`).toHaveProperty("for_bot_id");
+      expect(tools.get("create_bot")!.inputSchema.properties).toHaveProperty("copy_from_bot_id");
+      expect(tools.get("create_bot")!.inputSchema.properties).toHaveProperty("section");
+      expect(tools.get("trigger_info")!.inputSchema.properties).toHaveProperty("for_bot_id");
+      for (const own of ["propose_model", "trigger", "delete_trigger"]) {
+        expect(tools.get(own)!.inputSchema.properties, `${name}: ${own}`).not.toHaveProperty("for_bot_id");
       }
     }
   });
@@ -380,7 +383,8 @@ describe("agents proxy tools/list golden", () => {
   it("writes the trigger fields out once, for every action of the trigger tool", () => {
     type TriggerTool = Tool & { inputSchema: { properties: Record<string, unknown> } };
     const trigger = toolsOf(wires[FULL]!).find((tool) => tool.name === "trigger") as TriggerTool;
-    expect(Object.keys(trigger.inputSchema.properties)).toEqual(expect.arrayContaining(["action", "trigger_id", "when", "name", "instructions", "schedule", "run_on", "timeout_minutes", "clear_timeout", "continuity", "overlap", "run_on_startup", "for_bot_id"]));
+    expect(Object.keys(trigger.inputSchema.properties)).toEqual(expect.arrayContaining(["action", "trigger_id", "when", "name", "instructions", "schedule", "run_on", "timeout_minutes", "clear_timeout", "continuity", "overlap", "run_on_startup"]));
+    expect(trigger.inputSchema.properties).not.toHaveProperty("for_bot_id");
     for (const field of ["changes", "filter", "event_config", "app", "account"]) expect(trigger.inputSchema.properties).not.toHaveProperty(field);
     for (const wire of Object.values(wires)) expect(wire.match(/"every_minutes":/g)).toHaveLength(1);
   });

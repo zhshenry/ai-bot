@@ -126,12 +126,12 @@ describe("the Just me / Team switch at the top of a team's sidebar", () => {
     expect(fixture.calls).toEqual([]);
   });
 
-  it("never lands on a bot the person keeps out of their sidebar", async () => {
+  it("includes the viewer's own bot despite a legacy sidebar hiding flag", async () => {
     setTeamSide("team");
-    sidebar(acme({ selectedId: "room-1", bots: [{ ...MINE, sidebarHidden: true } as Bot, bot()] }));
+    sidebar(acme({ selectedId: "room-1", bots: [{ ...MINE, sidebarHidden: true, tasks: [task("mine-main", "Inbox", { private: true })] } as Bot, bot()] }));
     act(() => option("me")!.click());
     await settle();
-    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "switchTask", botId: "scout", threadId: "ada-own" });
+    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "switchTask", botId: "mine", threadId: "mine-main" });
   });
 
   it("lands on a regular bot left with a Show switch off, as the sidebar lists it", async () => {

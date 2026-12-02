@@ -7,7 +7,7 @@ import { CODEX_USAGE_LIMIT_REACHED, CODEX_USAGE_URL } from "../../shared/codex-u
 import { failedTurnTool } from "../../shared/failed-turn";
 import { PROVIDER_SAFETY_GUIDANCE } from "../../shared/provider-safety";
 import { en } from "@/locales";
-import { useThreadApproval, type ApprovalChoice } from "./thread-approval";
+import { useBotApproval, type ApprovalChoice } from "./bot-approval";
 import { chiefOfStaffBadge } from "./BotRole";
 
 const fixture = vi.hoisted(() => {
@@ -335,7 +335,7 @@ describe("glass header", () => {
 
 function approvalControl(of: Bot): ApprovalChoice | undefined {
   let choice: ApprovalChoice | undefined;
-  function Probe() { choice = useThreadApproval(of).choice; return null; }
+  function Probe() { choice = useBotApproval(of).choice; return null; }
   renderToStaticMarkup(createElement(Probe));
   return choice;
 }
@@ -388,7 +388,7 @@ describe("thread control placement", () => {
     const choice = approvalControl({ ...bot, approvalMode: "ask" });
     expect(choice?.trustedModesAvailable).toBe(true);
     choice!.onSelect("custom");
-    expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "updateTask", botId: "bot", threadId: "selected", patch: { approvalMode: "custom" } });
+    expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "updateBot", botId: "bot", patch: { approvalMode: "custom", applyToAllThreads: true } });
     delete window.ogb;
   });
 
@@ -400,7 +400,7 @@ describe("thread control placement", () => {
       const choice = approvalControl({ ...bot, approvalMode: "ask" });
       expect(choice?.trustedModesAvailable).toBe(bridge);
       choice!.onSelect("full");
-      expect(fixture.dispatch).toHaveBeenCalledExactlyOnceWith({ type: "updateTask", botId: "bot", threadId: "selected", patch: { approvalMode: "full" } });
+      expect(fixture.dispatch).toHaveBeenCalledExactlyOnceWith({ type: "updateBot", botId: "bot", patch: { approvalMode: "full", applyToAllThreads: true } });
       expect(markup).not.toContain('role="alertdialog"');
       delete window.ogb;
     }
@@ -623,7 +623,7 @@ describe("thread control placement", () => {
     expect(badge[2].split(" ")).toContain("@max-4xl/chathead:sr-only");
   });
 
-  it("shows the selected conversation's model in the header and scopes approval changes to it", () => {
+  it("shows the selected model in the header while approvals belong to the Bot", () => {
     fixture.menus = [];
     const markup = renderToStaticMarkup(createElement(ChatView, { bot }));
     expect(markup.match(/data-test-model-control/g)).toHaveLength(1);
@@ -635,7 +635,7 @@ describe("thread control placement", () => {
     const choice = approvalControl({ ...bot, approvalMode: "ask" });
     expect(choice?.approvalMode).toBe("ask");
     choice!.onSelect("auto");
-    expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "updateTask", botId: "bot", threadId: "selected", patch: { approvalMode: "auto" } });
+    expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "updateBot", botId: "bot", patch: { approvalMode: "auto", applyToAllThreads: true } });
   });
 
   it("keeps the model in Simple mode's header", () => {
@@ -650,13 +650,13 @@ describe("thread control placement", () => {
     }
   });
 
-  it("changes a working conversation's approval level without changing its identity", () => {
+  it("changes a working Bot's approval level without changing its identity", () => {
     fixture.menus = [];
     renderToStaticMarkup(createElement(ChatView, { bot: { ...bot, busy: true, tasks: (bot.tasks ?? []).map((task) => ({ ...task, busy: true })) } }));
     const choice = approvalControl({ ...bot, busy: true, approvalMode: "ask" });
     expect(choice?.busy).toBe(true);
     choice!.onSelect("full");
-    expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "updateTask", botId: "bot", threadId: "selected", patch: { approvalMode: "full" } });
+    expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "updateBot", botId: "bot", patch: { approvalMode: "full", applyToAllThreads: true } });
   });
 
   it("offers remote clients the model picker but keeps approval changes on the host", () => {

@@ -1,0 +1,10 @@
+{
+  "test": "src/lib/org-library.test.ts",
+  "expected": "Update MausBot to add this",
+  "actualRendered": "Update AI Bot to add this",
+  "key": "orgLibrary.updateApp",
+  "before": "Update {app} to add this",
+  "after": "Update {app} to add this",
+  "unchanged": true,
+  "boundary": "Existing brand expectation mismatch; organization renderer, i18n brand injection and assertion were not changed by this task"
+}

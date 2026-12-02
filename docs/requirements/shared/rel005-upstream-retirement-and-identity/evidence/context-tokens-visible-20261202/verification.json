@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-02",
+  "scope": "Composer context popup only; no global settings changes",
+  "tests": {
+    "before": {
+      "passed": 18,
+      "failed": 0
+    },
+    "after": {
+      "passed": 18,
+      "failed": 0
+    },
+    "files": 2
+  },
+  "checks": {
+    "frontendTypecheckExit": 0,
+    "changedFilesLintExit": 0,
+    "whitespace": true
+  },
+  "ui": {
+    "environment": "Actual component with seeded usage and owned mock HTTP API",
+    "browser": "CUA in-app browser",
+    "url": "http://127.0.0.1:5173/__context_tokens.html",
+    "desktop": [
+      1910,
+      1075
+    ],
+    "narrow": [
+      430,
+      800
+    ],
+    "defaultTokensVisible": true,
+    "detailsRowRemoved": true,
+    "emptyUnknownWindowBusyRoomStates": true,
+    "noOverflow": true,
+    "escapeReturnsFocus": true,
+    "actionRoutesRetainedInMock": true,
+    "freshPageConsoleErrors": 0
+  },
+  "limitations": [
+    "Component preview, not an installed app or full App integration; seeded usage is not actual model billing or live context measurement.",
+    "Initial sandbox preview was unreachable; approved isolated launch outside the sandbox completed the UI check.",
+    "Fixture hot update emitted a duplicate createRoot warning before reload; a fresh page repeated opening with no errors or warnings."
+  ],
+  "cleanup": {
+    "previewTabsClosed": true,
+    "viewportReset": true,
+    "ownedPreviewServiceExited": true,
+    "failedNavigationTabUnmarkedForAutomaticCleanup": true
+  },
+  "delivery": "Local changes only; no commit, push, or release"
+}

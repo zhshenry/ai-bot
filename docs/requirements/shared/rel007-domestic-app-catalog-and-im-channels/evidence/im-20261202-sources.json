@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-02",
+  "weixin": {
+    "repository": "https://github.com/Tencent/openclaw-weixin",
+    "commit": "ffc7ae1686e84da944579af37f4fbef522183688",
+    "protocolVersion": "3.0.0-beta-1",
+    "protocol": "https://github.com/Tencent/openclaw-weixin/blob/ffc7ae1686e84da944579af37f4fbef522183688/docs/protocol.md"
+  },
+  "qq": {
+    "repository": "https://github.com/tencent-connect/qqbot-nodejs",
+    "package": "@tencent-connect/qqbot-nodejs",
+    "version": "1.0.6",
+    "license": "MIT",
+    "referenceRepository": "https://github.com/tencent-connect/openclaw-qqbot",
+    "referenceCommit": "89988812442583bf47c34b89f9abf5fd4b85df0b"
+  },
+  "qr": {
+    "package": "qrcode-generator",
+    "version": "2.0.4",
+    "license": "MIT"
+  },
+  "qqQrExcluded": {
+    "package": "@tencent-connect/qqbot-connector",
+    "version": "1.2.0",
+    "licenseMetadata": "UNLICENSED",
+    "installed": false
+  },
+  "materialDirectory": ".aibot-scratch/verify-tools/rel007-im-20261202/vendor/"
+}

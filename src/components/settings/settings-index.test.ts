@@ -5,8 +5,8 @@ import { fullContext, LEGACY_SETTINGS, SETTINGS_INDEX, SETTINGS_PAGES, isSetting
 const context = fullContext();
 const search = (query: string) => searchSettings(query, context, entry => en[entry.labelKey], page => en[page.labelKey]);
 describe("consolidated settings destinations", () => {
-  it("offers the canonical pages, with Messaging channels next to AI", () => {
-    expect(visiblePages(context).map(page => page.id)).toEqual(["app", "appearance", "island", "shortcuts", "ai", "im", "bots", "desktops", "data", "vault", "about"]);
+  it("offers thirteen canonical pages in the agreed order", () => {
+    expect(visiblePages(context).map(page => page.id)).toEqual(["app", "appearance", "island", "shortcuts", "ai", "usage", "im", "bots", "desktops", "data", "vault", "beta", "about"]);
     expect(isSettingsPage("plan")).toBe(false);
     expect(isSettingsPage("devices")).toBe(false);
   });
@@ -21,14 +21,28 @@ describe("consolidated settings destinations", () => {
     expect(resolveSettingsTarget("updates", context)).toEqual({ page: "about", anchor: "updates" });
     expect(resolveSettingsTarget("islandSettings", context)).toEqual({ page: "island", anchor: "island" });
     expect(resolveSettingsTarget("backups", context)).toEqual({ page: "data", anchor: "backups" });
+    expect(resolveSettingsTarget("experimental", context)).toEqual({ page: "beta", anchor: "early" });
   });
   it("handles stale or unknown persisted requests safely", () => {
     expect(resolveSettingsTarget("removed-page" as never, context)).toEqual({ page: "app" });
   });
   it("does not expose admin controls to team members", () => {
     const member = fullContext({ team: true, admin: false });
-    expect(visiblePages(member).map(page => page.id)).toEqual(["app", "appearance", "island", "shortcuts", "bots", "vault", "about"]);
+    expect(visiblePages(member).map(page => page.id)).toEqual(["app", "appearance", "island", "shortcuts", "bots", "vault", "beta", "about"]);
+    for (const overrides of [{ team: true }, { client: true }, { admin: false }]) expect(visiblePages(fullContext(overrides)).some(page => page.id === "im")).toBe(false);
     expect(resolveSettingsTarget("ai", member)).toEqual({ page: "app", missing: "ai" });
+    expect(resolveSettingsTarget("usage", member)).toEqual({ page: "app", missing: "usage" });
+    expect(visiblePages(fullContext({ client: true })).some(page => page.id === "usage")).toBe(false);
+    expect(visiblePages(fullContext({ team: false, admin: false })).some(page => page.id === "usage")).toBe(false);
+    expect(searchSettings("chrome driver", member, entry => en[entry.labelKey], page => en[page.labelKey]).some(hit => hit.entry.id === "browser-engine")).toBe(false);
+    expect(resolveSettingsTarget("beta", fullContext({ client: true }))).toEqual({ page: "app", missing: "beta" });
+  });
+  it("offers the island only in the desktop app outside remote-client mode", () => {
+    for (const overrides of [{ desktop: false }, { client: true }]) {
+      const ctx = fullContext(overrides);
+      expect(visiblePages(ctx).some(page => page.id === "island")).toBe(false);
+      expect(resolveSettingsTarget("islandSettings", ctx)).toEqual({ page: "app", missing: "island" });
+    }
   });
   it("offers the island only in the desktop app outside remote-client mode", () => {
     for (const overrides of [{ desktop: false }, { client: true }]) {
@@ -52,6 +66,8 @@ describe("consolidated settings destinations", () => {
     ["feedback", "about"], ["diagnostics", "about"], ["version", "about"], ["关于", "about"], ["更新", "about"],
     ["hotkeys", "shortcuts"], ["快捷键", "shortcuts"],
     ["desktop island", "island"], ["灵动岛", "island"], ["置物架", "island"],
+    ["feishu", "im"], ["飞书", "im"], ["tokens", "usage"], ["总量", "usage"], ["累计", "usage"],
+    ["beta", "beta"], ["抢先", "beta"], ["write skills", "beta"], ["自动学习技能", "beta"],
   ])("finds %s in %s", (query, page) => { expect(search(query).some(hit => hit.entry.page === page)).toBe(true); });
   it("keeps CLI connection management separate from model connections", () => {
     expect(search("native cli").find(hit => hit.entry.id === "native-cli")?.entry.jump).toBe("local-ai");
@@ -59,7 +75,7 @@ describe("consolidated settings destinations", () => {
   });
   it("locates the directly visible browser controls", () => {
     expect(search("socks5").find(hit => hit.entry.id === "browser-proxy")?.entry.anchor).toBe("browser-proxy");
-    expect(search("chrome driver").find(hit => hit.entry.id === "browser-engine")?.entry.anchor).toBe("new-browser");
+    expect(search("chrome driver").find(hit => hit.entry.id === "browser-engine")?.entry).toMatchObject({ page: "beta", anchor: "new-browser" });
   });
   it("locates logs in About's troubleshooting disclosure", () => {
     expect(search("日志")[0]?.entry).toMatchObject({ id: "troubleshooting", page: "about", anchor: "troubleshooting" });

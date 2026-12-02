@@ -1,0 +1,42 @@
+{
+  "scope": "Application category UI only",
+  "tests": {
+    "files": 7,
+    "passed": 137,
+    "failed": 0
+  },
+  "desktop": {
+    "groups": 4,
+    "passed": true,
+    "rendererErrors": 0,
+    "temporaryDataRemoved": true
+  },
+  "checks": [
+    {
+      "command": "node node_modules/typescript/bin/tsc -b --pretty false",
+      "exitCode": 0,
+      "log": "typecheck.log"
+    },
+    {
+      "command": "node node_modules/oxlint/bin/oxlint --deny-warnings src/components/PluginsPanel.tsx src/components/PluginsPanel.native.test.ts src/lib/hosted-mcp-apps.ts",
+      "exitCode": 0,
+      "log": "lint.log"
+    },
+    {
+      "command": "node scripts/generate-locale.mjs --check",
+      "exitCode": 0,
+      "log": "locales.log"
+    },
+    {
+      "command": "git diff --check -- <changed files>",
+      "exitCode": 0,
+      "log": "diff-check.log"
+    },
+    {
+      "command": "node node_modules/vite/bin/vite.js build --outDir .aibot-scratch/build/ui/rel007-categories-20261202",
+      "exitCode": 0,
+      "note": "Existing highlight pseudo-element, dependency annotation and large-chunk build warnings."
+    }
+  ],
+  "release": "No installer update, deployment or release"
+}

@@ -1,0 +1,247 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/workflow-retirement-20261201/baseline
+
+------------------x------------------------------------·················x················x····················x························x··x····x·························x········x········------------·····x··········
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > writes the trigger fields out once, for every action of the trigger tool
+AssertionError: expected [ 'action', 'trigger_id', …(12) ] to deeply equal ArrayContaining{…}
+
+- Expected
++ Received
+
+- ArrayContaining [
++ [
+    "action",
+    "trigger_id",
+    "when",
+    "name",
+    "instructions",
+    "schedule",
++   "webhook_event_types",
++   "webhook_payload_filter",
+    "run_on",
+-   "timeout_minutes",
+-   "clear_timeout",
+-   "continuity",
+-   "overlap",
+-   "run_on_startup",
++   "timing",
++   "result_mode",
++   "same_conversation",
++   "engine",
++   "repeat",
+  ]
+
+ ❯ server/drivers/agents-catalog-wire.test.ts:386:57
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  server/drivers/agents-proxy.test.ts > agents-proxy MCP surface > answers the MCP handshake and lists the agents tools
+AssertionError: expected 'Ask the person for a secret on a secu…' to contain 'on a secure card in the app or a QR-p…'
+
+Expected: "on a secure card in the app or a QR-paired phone, never in chat"
+Received: "Ask the person for a secret on a secure card in the app, never in chat. Use credential_id for a supported AI or application key, or email for a mailbox on any mail host (one card for its address and password, or for its outgoing server when it is connected but can't send). Other secrets: label, reason, delivery (a saved one returns at once). You never see the value; end the turn, and you resume when they save or decline."
+
+ ❯ server/drivers/agents-proxy.test.ts:705:36
+    703|     }
+    704|     const credential = tool("request_credential");
+    705|     expect(credential.description).toContain("on a secure card in the …
+       |                                    ^
+    706|     expect(credential.description).toContain("onePasswordToken: a 1Pas…
+    707|     expect(credential.description).toContain("You never see the value"…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  server/drivers/agents-proxy.test.ts > agents-proxy MCP surface > publishes a flat trigger schedule schema that survives provider conversion
+AssertionError: expected [ 'create', 'update', 'pause', …(1) ] to deeply equal [ 'create', 'update', 'pause', …(2) ]
+
+- Expected
++ Received
+
+  [
+    "create",
+    "update",
+    "pause",
+    "resume",
+-   "run_now",
+  ]
+
+ ❯ server/drivers/agents-proxy.test.ts:787:55
+    785|     const create = list.result.tools.find((t: { name: string }) => t.n…
+    786|     expect(create.inputSchema.required).toEqual(["action"]);
+    787|     expect(create.inputSchema.properties.action.enum).toEqual(["create…
+       |                                                       ^
+    788|     expect(Object.keys(create.inputSchema.properties)).not.toContain("…
+    789|     expect(create.inputSchema.properties.when.enum).toEqual(["schedule…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  server/drivers/agents-proxy.test.ts > agents-proxy MCP surface > requests an allowlisted credential without putting a secret in the request
+AssertionError: expected 'A secure OpenCode API key request is …' to contain 'freshly QR-paired mobile app show its…'
+
+Expected: "freshly QR-paired mobile app show its secure entry card"
+Received: "A secure OpenCode API key request is now in this conversation, and the person was notified. Its secure entry card is in the desktop app. End this turn; AI Bot will resume the task after the user saves or declines. Never ask them to paste the key into chat."
+
+ ❯ server/drivers/agents-proxy.test.ts:1081:40
+    1079|     });
+    1080|     expect(res.result.content[0].text).toContain("secure OpenCode API …
+    1081|     expect(res.result.content[0].text).toContain("freshly QR-paired mo…
+       |                                        ^
+    1082|     expect(res.result.content[0].text).toContain("older mobile pairing…
+    1083|     expect(res.result.content[0].text).toContain("End this turn");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  server/drivers/agents-proxy.test.ts > agents-proxy MCP surface > creates a weekly schedule trigger that applies at once, never asking for confirmation
+AssertionError: expected null to deeply equal { fromBotId: 'bot-asker', …(4) }
+
+- Expected:
+{
+  "action": "create",
+  "fromBotId": "bot-asker",
+  "fromThreadId": "thread-asker-routine",
+  "kind": "schedule",
+  "routine": {
+    "continuity": true,
+    "instructions": "Summarize today's priorities.",
+    "name": "Morning brief",
+    "runOn": "maus",
+    "runOnStartup": true,
+    "schedule": {
+      "time": "09:00",
+      "type": "weekly",
+      "weekdays": [
+        "monday",
+        "friday",
+      ],
+    },
+    "timeoutMinutes": 15,
+  },
+}
+
++ Received:
+null
+
+ ❯ server/drivers/agents-proxy.test.ts:1565:36
+    1563|       run_on_startup: true,
+    1564|     });
+    1565|     expect(lastRoutineRequestBody).toEqual({
+       |                                    ^
+    1566|       fromBotId: "bot-asker",
+    1567|       fromThreadId: "thread-asker-routine",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  server/drivers/agents-proxy.test.ts > agents-proxy MCP surface > forwards for_bot_id when the routine is for another bot
+TypeError: Cannot read properties of null (reading 'forBotId')
+ ❯ server/drivers/agents-proxy.test.ts:1623:35
+    1621|       for_bot_id: "bot-helper",
+    1622|     });
+    1623|     expect(lastRoutineRequestBody.forBotId).toBe("bot-helper");
+       |                                   ^
+    1624|     expect(lastRoutineRequestBody.routine).not.toHaveProperty("forBotI…
+    1625|     expect(lastRoutineRequestBody.routine).not.toHaveProperty("for_bot…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  server/drivers/agents-proxy.test.ts > agents-proxy MCP surface > preserves execution settings copied from list_triggers
+AssertionError: expected true to be falsy
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ server/drivers/agents-proxy.test.ts:1670:32
+    1668|       timeoutMinutes: 20,
+    1669|     });
+    1670|     expect(res.result.isError).toBeFalsy();
+       |                                ^
+    1671|     expect(lastRoutineRequestBody.routine).toMatchObject({
+    1672|       runOn: "cloud",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  server/drivers/agents-proxy.test.ts > agents-proxy MCP surface > forwards trigger updates and destructive actions, each reported as applied
+AssertionError: expected null to deeply equal { fromBotId: 'bot-asker', …(4) }
+
+- Expected:
+{
+  "action": "update",
+  "changes": {
+    "continuity": false,
+    "name": "Weekday brief",
+    "runOnStartup": false,
+    "timeoutMinutes": null,
+  },
+  "fromBotId": "bot-asker",
+  "fromThreadId": "thread-asker-routine",
+  "triggerId": "routine-1",
+}
+
++ Received:
+null
+
+ ❯ server/drivers/agents-proxy.test.ts:1806:36
+    1804|       changes: { name: "Weekday brief", clear_timeout: true, continuit…
+    1805|     });
+    1806|     expect(lastRoutineRequestBody).toEqual({
+       |                                    ^
+    1807|       fromBotId: "bot-asker",
+    1808|       fromThreadId: "thread-asker-routine",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  server/drivers/agents-proxy.test.ts > agents-proxy MCP surface > propose_profile refuses an empty change set without calling the harness
+AssertionError: expected 'propose_profile needs at least one of…' to contain 'needs at least one of name, title, de…'
+
+Expected: "needs at least one of name, title, description, soul, cwd, notifications, speakReplies, or browserProfile"
+Received: "propose_profile needs at least one of name, title, description, soul, cwd, notifications, or speakReplies."
+
+ ❯ server/drivers/agents-proxy.test.ts:1979:40
+    1977|     const res = await callTool("propose_profile", { reason: "asked" });
+    1978|     expect(res.result.isError).toBe(true);
+    1979|     expect(res.result.content[0].text).toContain("needs at least one o…
+       |                                        ^
+    1980|     expect(lastProfileRequestBody).toBeNull();
+    1981|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  server/drivers/agents-proxy.test.ts > tool bridge > use_tool runs a hidden tool end to end, with the request and the result a direct call gives
+AssertionError: expected null to match object { fromBotId: 'bot-asker', …(3) }
+
+- Expected:
+{
+  "action": "create",
+  "fromBotId": "bot-asker",
+  "fromThreadId": "thread-asker-routine",
+  "routine": {
+    "name": "Morning brief",
+    "timeoutMinutes": 15,
+  },
+}
+
++ Received:
+null
+
+ ❯ server/drivers/agents-proxy.test.ts:2565:36
+    2563|     expect(lastAuth).toBe(`Bearer ${TOKEN}`);
+    2564|     expect(lastRoutineRequestBody).toEqual(directBody);
+    2565|     expect(lastRoutineRequestBody).toMatchObject({ fromBotId: "bot-ask…
+       |                                    ^
+    2566|     expect(bridged.result).toEqual(direct.result);
+    2567|     expect(bridged.result.content[0].text).toContain("applied at once"…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  10 failed | 139 passed | 66 skipped (215)
+   Start at  21:34:03
+   Duration  5.24s (transform 1.22s, setup 1.77s, import 304ms, tests 2.71s, environment 0ms)
+

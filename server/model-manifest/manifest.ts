@@ -261,7 +261,7 @@ export function withCliVersionGate(catalog: ModelCatalog, engine: ManifestEngine
   return { ...catalog, default: usable(catalog.default) ? catalog.default : fallback ?? catalog.default, options };
 }
 
-/** The manifest's list prices and the model each alias names (Antigravity's thinking-level ids). */
+/** The manifest's list prices and the model each alias names. */
 export function currentPrices(): { prices: Readonly<Record<string, ManifestPrice>>; aliases: ReadonlyMap<string, string> } {
   const manifest = modelManifest().current();
   const aliases = new Map<string, string>();

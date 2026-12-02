@@ -1937,6 +1937,19 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(seen.argv[seen.argv.indexOf("--setting-sources") + 1]).toBe("project");
   });
 
+  it.each(["https://mcp.amap.com/mcp", "https://mcp.amap.com/rest/amap_car/dev/mcp", "https://mcp.didichuxing.com/mcp-servers"])("mounts travel app %s through the private proxy without CLI transaction grants", async (url) => {
+    await create();
+    const dump = join(scratch, "travel-mcp.json"); process.env.FAKE_CLAUDE_DUMP = dump;
+    await instance.adapter.sendTurn({ threadId: "travel-mcp", text: "hi", integrations: { custom: { travel: { type: "http", url, headers: { Authorization: "Bearer fixture-travel-key" } } } } });
+    await recorder.until((event) => event.type === "turn.completed");
+    const seen = JSON.parse(readFileSync(dump, "utf8")), mounted = seen.mcpConfig.mcpServers.travel;
+    const proxy = mounted.env.AI_BOT_GATE_UPSTREAM ? JSON.parse(mounted.env.AI_BOT_GATE_UPSTREAM) : mounted;
+    expect(proxy.args[0]).toContain("mcp-remote-proxy");
+    expect(JSON.parse(proxy.env.AI_BOT_REMOTE_MCP_SERVER)).toMatchObject({ url, headers: { Authorization: "Bearer fixture-travel-key" } });
+    expect(proxy.env).not.toHaveProperty("AI_BOT_REMOTE_MCP_RIDE_CONFIRMATION");
+    expect(JSON.stringify(seen.argv)).not.toContain("fixture-travel-key");
+  });
+
   it("mounts a url server in the CLI's own shape, header values in the private file", async () => {
     await create();
     const dump = join(scratch, "remote-mcp.json");

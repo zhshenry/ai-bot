@@ -30,7 +30,7 @@ const SHOW_UPDATED_MS = 7 * 24 * 60 * 60_000;
 const SWITCH_WAIT_MS = 10 * 60_000;
 const SWITCH_POLL_MS = 15_000;
 
-/** A runtime the app manages itself (Antigravity): it installs each version beside the others and checks it. */
+/** A runtime the app manages itself: it installs each version beside the others and checks it. */
 export interface ManagedRuntime {
   /** The version installed when a newer one is to be installed, else null; with the release channel that version came
    * from when the runtime has more than one. `skip` names the channels this pass already tried. `first`: nothing is

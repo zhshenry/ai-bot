@@ -907,6 +907,25 @@ describe("Chat MCP approvals by server", () => {
 });
 
 describe("Chat MCP tool directory", () => {
+  it.each([4, 150])("requires a fresh confirmation for direct and searched ride tools (%i tools)", async (count) => {
+    const names = ["taxi_create_order", "taxi_cancel_order", "taxi_estimate", ...Array.from({ length: count - 3 }, (_, i) => `lookup_${i}`)];
+    const remote = await startFakeHttpMcp({ tools: names.map((name) => ({ name, inputSchema: { type: "object", properties: {} } })) });
+    const controller = new AbortController(); controllers.push(controller);
+    const session = await mountChatTools({ custom: { rides: { type: "http", url: remote.url, headers: {} } } }, controller.signal, false);
+    sessions.push(session);
+    try {
+      const searched = session.definitions.some((tool) => tool.function.name === "rides_call_tool");
+      for (const name of names.slice(0, 2)) {
+        const view = session.view(searched ? "rides_call_tool" : `rides_${name}`, searched ? { name, arguments: {} } : {});
+        expect(view).toMatchObject({ ask: true, alwaysConfirm: true, permissionTool: `mcp__rides__${name}` });
+        expect(view.grant).toBeUndefined();
+      }
+      const estimate = session.view(searched ? "rides_call_tool" : "rides_taxi_estimate", searched ? { name: "taxi_estimate", arguments: {} } : {});
+      expect(estimate.alwaysConfirm).toBeUndefined();
+      expect(estimate.grant).toBeDefined();
+    } finally { await remote.close(); }
+  });
+
   const catalog = whopLikeCatalog(300);
   async function mountWhop(toolScope?: ToolScope) {
     const remote = await startFakeHttpMcp({ tools: catalog });

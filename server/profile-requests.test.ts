@@ -106,6 +106,27 @@ function harness(options: { name: string; chiefOfStaff?: boolean }) {
 }
 
 describe("ProfileRequestService", () => {
+  it("limits new public descriptions to 140 characters while keeping standing instructions unchanged", () => {
+    const { store, bot } = harness({ name: "Scout" });
+    store.patchBot(bot.id, { soul: "Keep this role." });
+    const service = new ProfileRequestService({ store, autoApply: () => "full-access" });
+    service.submit({ botId: bot.id, threadId: bot.threadId, changes: { description: "x".repeat(140) }, reason: "requested" });
+    expect(bot).toMatchObject({ description: "x".repeat(140), soul: "Keep this role." });
+    expect(() => service.submit({ botId: bot.id, threadId: bot.threadId, changes: { description: "x".repeat(141) }, reason: "requested" }))
+      .toThrow(expect.objectContaining({ status: 400 }));
+    expect(bot.soul).toBe("Keep this role.");
+  });
+
+  it.each(["title", "description", "notifications", "speakReplies", "cwd"])("refuses another bot's %s even for a Chief and keeps the whole patch atomic", (field) => {
+    const { service, store, bot, addBot } = harness({ name: "Chief", chiefOfStaff: true });
+    const peer = addBot({ name: "Peer" });
+    expect(() => service.submit({ botId: bot.id, threadId: bot.threadId, targetBotId: peer.id,
+      changes: { name: "Should not apply", [field]: field === "cwd" ? process.cwd() : field === "notifications" || field === "speakReplies" ? true : "Changed" }, reason: "requested" }))
+      .toThrow(expect.objectContaining({ status: 403 }));
+    expect(peer.name).toBe("Peer");
+    expect(store.messagesFor(bot.threadId)).toEqual([]);
+  });
+
   it("applies Full Access from the source thread without exposing an unanswered card and claims replays", () => {
     const { store, bot } = harness({ name: "Scout" });
     bot.approvalMode = "full";
@@ -346,7 +367,7 @@ describe("ProfileRequestService", () => {
   it("still cancels a proposal after its target bot was deleted", () => {
     const { service, store, bot, addBot } = harness({ name: "Chief" });
     const peer = addBot({ name: "Peer" });
-    const proposed = service.propose({ botId: bot.id, threadId: bot.threadId, targetBotId: peer.id, changes: { title: "Tracker" }, reason: "r" });
+    const proposed = service.propose({ botId: bot.id, threadId: bot.threadId, targetBotId: peer.id, changes: { soul: "Track work" }, reason: "r" });
     store.bots.delete(peer.id);
     expect(service.resolve({ botId: bot.id, threadId: bot.threadId, requestId: proposed.requestId, behavior: "deny" }))
       .toEqual({ claimed: true, state: "denied" });
@@ -396,7 +417,7 @@ describe("ProfileRequestService", () => {
     const peer = addBot({ name: "Peer" });
     let refuse: string | null = null;
     service.validateTarget = () => refuse;
-    const { requestId, title } = service.propose({ botId: bot.id, threadId: bot.threadId, targetBotId: peer.id, changes: { title: "Analyst" }, reason: "r" });
+    const { requestId, title } = service.propose({ botId: bot.id, threadId: bot.threadId, targetBotId: peer.id, changes: { soul: "Analyze work" }, reason: "r" });
     expect(title).toBe("Update @Peer's profile?");
     const card = store.messagesFor(bot.threadId).at(-1)!.card!;
     expect(card.subtitle.split("\n")[0]).toBe("Whose profile: @Peer");
@@ -407,10 +428,10 @@ describe("ProfileRequestService", () => {
     expect(service.resolve({ botId: bot.id, threadId: bot.threadId, requestId, behavior: "allow" }))
       .toMatchObject({ claimed: true, state: "invalid", status: 409 });
     expect(store.messagesFor(bot.threadId).at(-1)!.card).toMatchObject({ expired: true, options: [] });
-    const fresh = service.propose({ botId: bot.id, threadId: bot.threadId, targetBotId: peer.id, changes: { title: "Analyst" }, reason: "r" });
+    const fresh = service.propose({ botId: bot.id, threadId: bot.threadId, targetBotId: peer.id, changes: { soul: "Analyze work" }, reason: "r" });
     expect(service.resolve({ botId: bot.id, threadId: bot.threadId, requestId: fresh.requestId, behavior: "allow" }))
       .toMatchObject({ state: "applied", targetBotId: peer.id });
-    expect(store.bot(peer.id)!.title).toBe("Analyst");
+    expect(store.bot(peer.id)!.soul).toBe("Analyze work");
     expect(store.bot(bot.id)!.title).toBe("");
   });
 
@@ -516,12 +537,12 @@ describe("a bot's profile changes below Full access", () => {
     expect(own).toMatchObject({ state: "applied", appliedBy: "level" });
     expect(bot.title).toBe("Researcher");
     expect(store.messagesFor(bot.threadId)[0]?.card).toMatchObject({ autoApplied: true, answered: "allow", options: [] });
-    const other = service.submit({ botId: bot.id, threadId: bot.threadId, targetBotId: peer.id, changes: { title: "Changed" }, reason: "asked" });
+    const other = service.submit({ botId: bot.id, threadId: bot.threadId, targetBotId: peer.id, changes: { soul: "Changed" }, reason: "asked" });
     expect(other).toMatchObject({ state: "applied", appliedBy: "level" });
-    expect(peer.title).toBe("Changed");
+    expect(peer.soul).toBe("Changed");
     expect(store.messagesFor(bot.threadId)[1]?.card).toMatchObject({ autoApplied: true, answered: "allow", options: [] });
     expect(service.undo({ botId: bot.id, threadId: bot.threadId, requestId: other.requestId })).toMatchObject({ state: "undone", targetBotId: peer.id });
-    expect(peer.title).toBe("");
+    expect(peer.soul).toBe("");
   });
 
   it("applies its own working folder at Ask, and Undo puts the old one back", () => {

@@ -10,7 +10,7 @@ import { ChatShareMenu } from "@/components/ChatMoreMenu";
 import { useCaptionChrome } from "../DesktopCapabilities";
 import type { useBotSettingsDerived } from "../bot-settings/useBotSettingsDerived";
 import { AvatarEditorCard } from "./AvatarEditorCard";
-import { ComputerTab } from "./ComputerTab";
+import { ComputerTab, useOpenComputer } from "./ComputerTab";
 import { DetailsTab } from "./DetailsTab";
 import { LibraryTab } from "./LibraryTab";
 import { PANEL_TABS, PAGES, TAB_LABEL, type PanelTab, type PanelTarget, type PanelPageId } from "./page-registry";
@@ -35,6 +35,12 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
   const { dragProps } = useCaptionChrome();
   const layout = use(BotComputerLayoutContext);
   const dispatch = useStoreDispatch();
+  const openComputer = useOpenComputer(bot);
+  const openFiles = () => {
+    dispatch({ type: "select", id: bot.id });
+    onClose();
+    openComputer("files");
+  };
   const link = usePanelLink();
   const [tab, setTab] = useState<PanelTab>(() => initialTarget(linkedSection, link, execution).tab);
   const [stack, setStack] = useState<PanelPageId[]>(() => {
@@ -76,6 +82,10 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
 
   // A new link re-runs this even when it names the section already linked, so a repeated link lands there again.
   useEffect(() => {
+    if (linkedSection && link?.section === linkedSection && link.page === "folder") {
+      openFiles();
+      return;
+    }
     if (execution || linkedSection) go(initialTarget(linkedSection, link, execution));
   }, [linkedSection, link, execution, executionTarget]);
 
@@ -183,7 +193,7 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
         )}
         {page === null ? (
           <div id="bot-panel-content" role="tabpanel" aria-labelledby={"bot-panel-tab-" + tab}>
-            {tab === "details" && <DetailsTab bot={bot} derived={derived} onOpen={openPage} />}
+            {tab === "details" && <DetailsTab bot={bot} derived={derived} onOpen={openPage} onOpenFiles={openFiles} />}
             {tab === "library" && <LibraryTab bot={bot} onOpen={openPage} />}
             {tab === "computer" && <ComputerTab bot={bot} />}
           </div>

@@ -3,6 +3,7 @@
 import { z } from "zod";
 
 import type { RoutineRequestOperation } from "../shared/routine-request.ts";
+import { cleanRoutineTiming } from "../shared/routine-timing.ts";
 import { ROUTINE_CHECKS, type RoutineCheck } from "../shared/routines.ts";
 import { isEffortLevel, type ModelSelection } from "../shared/wire.ts";
 import { isModelVariant } from "./contracts.ts";
@@ -92,10 +93,15 @@ export function loadModelSelection(value: unknown): ModelSelection | undefined {
 export function loadRoutine(routine: Routine, now: number): Routine | null {
   const schedule = loadSchedule(routine.schedule, now);
   if (!schedule) return null;
+  let timing;
+  try { timing = cleanRoutineTiming(routine.timing); }
+  catch { return null; }
   const target = loadTarget(routine.target);
   const loaded: Routine = {
     ...routine,
     schedule,
+    timing,
+    resultMode: routine.resultMode === "silent" ? "silent" : undefined,
     target,
     groupId: loadGroupId(routine.groupId, target),
     runOn: routine.runOn ?? "maus",
@@ -124,6 +130,7 @@ export function loadRun(run: RoutineRun): RoutineRun {
   const target = loadTarget(run.target);
   const loaded: RoutineRun = {
     ...run,
+    resultMode: run.resultMode === "silent" ? "silent" : undefined,
     target,
     goalStatus: loadGoalStatus(run.goalStatus, target),
     groupId: loadGroupId(run.groupId, target),

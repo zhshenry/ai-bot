@@ -41,7 +41,7 @@ export function LabelAction({ children, onClick, ...rest }: { children: ReactNod
   );
 }
 
-export function Card({ label, action, anchor, children }: { label?: ReactNode; action?: ReactNode; anchor?: string; children: ReactNode }) {
+export function Card({ label, action, anchor, overflowVisible = false, children }: { label?: ReactNode; action?: ReactNode; anchor?: string; overflowVisible?: boolean; children: ReactNode }) {
   
   return (
     <section data-panel-card={anchor}>
@@ -49,7 +49,8 @@ export function Card({ label, action, anchor, children }: { label?: ReactNode; a
       <div
         data-panel-card-surface=""
         className={cn(
-          "divide-y divide-ink/[0.05] overflow-hidden max-md:rounded-[16px] max-md:border-hairline max-md:bg-card",
+          "divide-y divide-ink/[0.05] max-md:rounded-[16px] max-md:border-hairline max-md:bg-card",
+          overflowVisible ? "overflow-visible" : "overflow-hidden",
           "rounded-[12px] bg-composer ring-1 ring-inset ring-ink/[0.06] max-md:border max-md:ring-0",
         )}
       >

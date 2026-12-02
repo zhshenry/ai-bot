@@ -109,6 +109,24 @@ function fixture(options: { owner?: boolean; ownerRefusal?: TurnOwnerRefusal; gu
 }
 
 describe("reads", () => {
+  it("allows self avatar and voice changes with Undo, refusing retired sidebar settings", async () => {
+    const { host, turn, set, bots, botPatches, undo } = fixture({ owner: false, ownerRefusal: "service" });
+    expect((await set("bots.avatar", JSON.stringify({ botId: turn.botId, mascotBody: "star" }))).status).toBe(200);
+    expect(bots.find((bot) => bot.id === turn.botId)?.mascotBody).toBe("star");
+    expect(await undo()).toMatchObject({ claimed: true, state: "undone" });
+    expect(bots.find((bot) => bot.id === turn.botId)?.mascotBody).toBe("cursor");
+    expect((await set("bots.settings", JSON.stringify({ botId: turn.botId, voice: "Warm", notifications: false }))).status).toBe(200);
+    const count = botPatches.length;
+    expect((await set("bots.sidebarHidden", JSON.stringify({ botId: turn.botId, hidden: true }))).status).toBe(404);
+    expect((await set("sidebar.showHelper", false)).status).toBe(404);
+    expect((await set("bots.settings", JSON.stringify({ botId: "clive", voice: "Changed" }))).status).toBe(403);
+    expect((await set("bots.approvalModes", JSON.stringify({ botId: turn.botId, mode: "full" }))).status).toBe(403);
+    expect((await set("bots.settings", JSON.stringify({ botId: turn.botId, computer: "local" }))).status).toBe(403);
+    expect(botPatches).toHaveLength(count);
+    const read = await host.handle({ action: "get", id: "bots.name" }, turn);
+    expect(String(read.body.text)).not.toContain("Clive");
+  });
+
   it("find lists matches with tier, value and where; get adds help and allowed values", async () => {
     const { host, turn } = fixture();
     const found = await host.handle({ action: "find", query: "bots.defaultModel" }, turn);
@@ -167,7 +185,7 @@ describe("reads", () => {
     expect((await host.handle({ action: "get", id: "general.language" }, turn)).status).toBe(200);
     const refused = await set("general.language", "de");
     expect(refused.status).toBe(403);
-    expect(refused.body.error).toContain("owner's own conversation");
+    expect(refused.body.error).toContain("Only your own name, avatar, voice and profile settings can change here");
     expect(saved).toEqual([]);
   });
 
@@ -179,7 +197,7 @@ describe("reads", () => {
       expect(refused.status).toBe(403);
       expect(saved).toEqual([]);
       const error = String(refused.body.error);
-      expect(error).toMatch(/^Settings change only in the owner's own conversation\. Nothing changed; you may still read settings\. /);
+      expect(error).toMatch(/^Only your own name, avatar, voice and profile settings can change here\./);
       expect(error).toContain(`The person can change it themselves in ${where}.`);
       return error;
     };
@@ -458,7 +476,7 @@ describe("pictures from a file the bot names", () => {
   });
 
   it("stores nothing when the turn may not change settings, the bot is unknown or the file is refused", async () => {
-    const notOwner = fixture({ owner: false });
+    const notOwner = fixture({ owner: false, guest: true });
     expect((await notOwner.set("bots.picture", { botId: "kiwi", path: "a.png" })).status).toBe(403);
     expect((await notOwner.set("profile.photo", { path: "a.png" })).status).toBe(403);
     expect(notOwner.pictureFiles.taken).toEqual([]);

@@ -1,6 +1,7 @@
 // The relocation guard's scan is the only VPS call this route makes; the mocked scan stands in for SSH
 // and lets each test mutate the store mid-scan deterministically.
-import { rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -63,6 +64,7 @@ function fixture(extra: Partial<BotPatchRouteDeps> = {}) {
     levelOf: () => "chat",
     mainThreadTasks: (botId: string) => store.tasks(botId).filter((task) => !privateThreads.has(task.threadId)),
     activeGroupTurnForBot: () => null,
+    threadBusy: () => false,
     ...extra,
   } as unknown as BotPatchRouteDeps;
   const handler = createBotPatchRoutes(deps);
@@ -86,6 +88,106 @@ function fixture(extra: Partial<BotPatchRouteDeps> = {}) {
   };
   return { store, bot, activeVpsThreads, privateThreads, patch };
 }
+
+describe("PATCH /api/bots/:id working folder", () => {
+  const directory = (name: string) => {
+    const path = join(DATA_DIR, name);
+    mkdirSync(path, { recursive: true });
+    return path;
+  };
+
+  it("changes the default and main folder together, preserving history, approvals, other bots and existing files", async () => {
+    const { store, bot, patch } = fixture();
+    const before = directory("before"), after = directory("after");
+    const main = bot.threadId;
+    store.patchBot(bot.id, { cwd: before, mainThreadChoice: main });
+    store.patchTask(bot.id, main, { cwd: before, resumeCursors: { claude: "session" }, alwaysAllow: ["Read"] });
+    store.appendMessage(main, { role: "user", kind: "text", text: "Keep this conversation", at: 1 });
+    const history = store.createTask(bot.id, "History", false)!;
+    store.patchTask(bot.id, history.threadId, { cwd: before, archivedAt: 1 });
+    const routine = store.createTask(bot.id, "Routine", false)!;
+    store.patchTask(bot.id, routine.threadId, { cwd: before, routineRunId: "run" });
+    store.switchTask(bot.id, routine.threadId);
+    const other = store.createBot({ name: "Other", cwd: before });
+    writeFileSync(join(before, "keep.txt"), "Leave me here");
+    expect((await patch(bot.id, { cwd: after, applyToMainThread: true })).status).toBe(200);
+    const restored = new Store(() => sonnet);
+    expect(restored.bot(bot.id)?.cwd).toBe(after);
+    expect(restored.taskByThread(bot.id, main)).toMatchObject({ cwd: after, resumeCursors: {}, rewound: true, alwaysAllow: ["Read"] });
+    expect(restored.messagesFor(main).some((message) => message.text === "Keep this conversation")).toBe(true);
+    expect(restored.taskByThread(bot.id, history.threadId)?.cwd).toBe(before);
+    expect(restored.taskByThread(bot.id, routine.threadId)?.cwd).toBe(before);
+    expect(restored.bot(other.id)?.cwd).toBe(before);
+    expect(readFileSync(join(before, "keep.txt"), "utf8")).toBe("Leave me here");
+    expect(existsSync(join(after, "keep.txt"))).toBe(false);
+  });
+
+  it("resets the main chat to its private working folder, not its memory directory", async () => {
+    const { store, bot, patch } = fixture();
+    const before = directory("project");
+    store.patchBot(bot.id, { cwd: before });
+    store.patchTask(bot.id, bot.threadId, { cwd: before });
+    expect((await patch(bot.id, { cwd: null, applyToMainThread: true })).status).toBe(200);
+    expect(store.bot(bot.id)?.cwd).toBeUndefined();
+    const cwd = join(DATA_DIR, "task-workspaces", bot.id, bot.threadId);
+    expect(new Store(() => sonnet).taskByThread(bot.id, bot.threadId)?.cwd).toBe(cwd);
+    expect(existsSync(cwd)).toBe(true);
+  });
+
+  it.each(["busy", "thread", "group", "private"])("rejects a %s main chat without changing its folder", async (condition) => {
+    const { store, bot, patch, privateThreads } = fixture({
+      threadBusy: () => condition === "thread",
+      activeGroupTurnForBot: () => condition === "group" ? {} as never : null,
+    });
+    const before = directory("before"), after = directory("after");
+    store.patchBot(bot.id, { cwd: before, busy: condition === "busy" });
+    store.patchTask(bot.id, bot.threadId, { cwd: before });
+    if (condition === "private") privateThreads.add(bot.threadId);
+    expect((await patch(bot.id, { cwd: after, applyToMainThread: true })).status).toBe(409);
+    expect(store.bot(bot.id)?.cwd).toBe(before);
+    expect(store.taskByThread(bot.id, bot.threadId)?.cwd).toBe(before);
+  });
+
+  it("rejects invalid paths and mixed patches, and keeps a same-folder native session", async () => {
+    const { store, bot, patch } = fixture();
+    const cwd = directory("project");
+    store.patchTask(bot.id, bot.threadId, { cwd, resumeCursors: { claude: "session" } });
+    for (const body of [{ cwd: "relative", applyToMainThread: true }, { applyToMainThread: true }, { cwd, applyToMainThread: "yes" }, { cwd, applyToMainThread: true, name: "Changed" }]) {
+      expect((await patch(bot.id, body)).status).toBe(400);
+      expect(store.bot(bot.id)?.name).toBe("Scout");
+      expect(store.taskByThread(bot.id, bot.threadId)?.cwd).toBe(cwd);
+    }
+    expect((await patch(bot.id, { cwd, applyToMainThread: true })).status).toBe(200);
+    expect(store.bot(bot.id)?.cwd).toBe(cwd);
+    expect(store.taskByThread(bot.id, bot.threadId)?.resumeCursors).toEqual({ claude: "session" });
+  });
+
+  it("keeps legacy cwd-only writes default-only and rejects paired-device synchronization", async () => {
+    const { store, bot, patch } = fixture();
+    const before = directory("before"), after = directory("after");
+    store.patchTask(bot.id, bot.threadId, { cwd: before });
+    expect((await patch(bot.id, { cwd: after })).status).toBe(200);
+    expect(store.taskByThread(bot.id, bot.threadId)?.cwd).toBe(before);
+    expect((await patch(bot.id, { cwd: before, applyToMainThread: true }, { headers: { "x-ai-bot-companion": "1" } })).status).toBe(403);
+    expect(store.bot(bot.id)?.cwd).toBe(after);
+  });
+
+  it("rolls back both directory fields and native cursors if persistence fails", async () => {
+    const { store, bot, patch } = fixture();
+    const before = directory("before"), after = directory("after");
+    store.patchBot(bot.id, { cwd: before });
+    store.patchTask(bot.id, bot.threadId, { cwd: before, resumeCursors: { claude: "session" } });
+    const save = vi.spyOn(store as unknown as { saveBots(): void }, "saveBots").mockImplementation(() => { throw new Error("fixture disk full"); });
+    try {
+      await expect(patch(bot.id, { cwd: after, applyToMainThread: true })).rejects.toThrow("working folder");
+      expect(store.bot(bot.id)?.cwd).toBe(before);
+      expect(store.taskByThread(bot.id, bot.threadId)).toMatchObject({ cwd: before, resumeCursors: { claude: "session" } });
+    } finally { save.mockRestore(); }
+    const restored = new Store(() => sonnet);
+    expect(restored.bot(bot.id)?.cwd).toBe(before);
+    expect(restored.taskByThread(bot.id, bot.threadId)?.cwd).toBe(before);
+  });
+});
 
 describe("PATCH /api/bots/:id memory model", () => {
   it("saves a model from the bot's OpenRouter connection and restores Automatic on null", async () => {

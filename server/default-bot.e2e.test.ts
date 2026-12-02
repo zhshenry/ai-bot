@@ -47,23 +47,14 @@ it("makes MausBot a new install's first bot, never deleted, hidden by its switch
 
     const refused = await api("DELETE", `/api/bots/${maus.id}`);
     expect(refused.status).toBe(409);
-    expect(refused.body.error).toBe(`${maus.name} can't be deleted or archived. To take it off the sidebar, choose Hide in its menu, or turn off "Show ${maus.name} in the sidebar" in Settings → General.`);
+    expect(refused.body.error).toBe(`${maus.name} can't be deleted or archived while it is the default bot. Remove its default bot status first.`);
     expect((await api("PATCH", `/api/bots/${maus.id}`, { hidden: true })).status).toBe(400);
-    expect((await api("PATCH", `/api/bots/${maus.id}`, { sidebarHidden: true })).status).toBe(200);
-    expect((await bots()).find((bot) => bot.id === maus.id)?.sidebarHidden).toBe(true);
+    expect((await api("PATCH", `/api/bots/${maus.id}`, { sidebarHidden: true })).status).toBe(400);
+    expect((await api("PATCH", `/api/bots/${maus.id}`, { name: "Do not rename", sidebarHidden: true })).status).toBe(400);
+    expect((await bots()).find((bot) => bot.id === maus.id)?.name).toBe(maus.name);
+    expect((await bots()).find((bot) => bot.id === maus.id)?.sidebarHidden).not.toBe(true);
     expect((await api("PATCH", `/api/bots/${maus.id}`, { sidebarHidden: false })).status).toBe(200);
     expect((await bots()).find((bot) => bot.id === maus.id)?.sidebarHidden).toBe(false);
-    // A hidden MausBot comes back when it is renamed or moved to a department, unless the change itself says hidden.
-    const hiddenAfter = async (patch: Record<string, unknown>) => {
-      expect((await api("PATCH", `/api/bots/${maus.id}`, { sidebarHidden: true })).status).toBe(200);
-      expect((await api("PATCH", `/api/bots/${maus.id}`, patch)).status).toBe(200);
-      return (await bots()).find((bot) => bot.id === maus.id)?.sidebarHidden;
-    };
-    expect(await hiddenAfter({ color: "blue" })).toBe(true);
-    expect(await hiddenAfter({ name: "Nova" })).toBe(false);
-    expect(await hiddenAfter({ section: "C Suite" })).toBe(false);
-    expect(await hiddenAfter({ section: "C Suite" })).toBe(true);
-    expect(await hiddenAfter({ name: "Nova Two", sidebarHidden: true })).toBe(true);
     expect((await api("PATCH", `/api/bots/${maus.id}`, { name: maus.name, section: null, sidebarHidden: false })).status).toBe(200);
 
     const { bot: clive } = await control(["new-bot", "--name", "Clive"]);

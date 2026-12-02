@@ -14939,6 +14939,7 @@ var require_AppImageUpdater = __commonJS({
         if (!path2.isAbsolute(appImageFile) || appImageFile.includes("\0")) {
           throw (0, builder_util_runtime_1.newError)(`APPIMAGE env is not a valid absolute path: "${appImageFile}"`, "ERR_UPDATER_OLD_FILE_NOT_FOUND");
         }
+        (0, fs_1.unlinkSync)(appImageFile);
         let destination;
         const existingBaseName = path2.basename(appImageFile);
         const installerPath = this.installerPath;
@@ -14949,11 +14950,9 @@ var require_AppImageUpdater = __commonJS({
         if (path2.basename(installerPath) === existingBaseName || !/\d+\.\d+\.\d+/.test(existingBaseName)) {
           destination = appImageFile;
         } else {
-          destination = appImageFile;
+          destination = path2.join(path2.dirname(appImageFile), path2.basename(installerPath));
         }
-        const stagedDestination = `${destination}.new`;
-        (0, child_process_1.execFileSync)("mv", ["-f", installerPath, stagedDestination]);
-        (0, fs_1.renameSync)(stagedDestination, destination);
+        (0, child_process_1.execFileSync)("mv", ["-f", installerPath, destination]);
         if (destination !== appImageFile) {
           this.emit("appimage-filename-updated", destination);
         }
@@ -14962,16 +14961,7 @@ var require_AppImageUpdater = __commonJS({
           APPIMAGE_SILENT_INSTALL: "true"
         };
         if (options.isForceRunAfter) {
-          const previousSilentInstall = process.env.APPIMAGE_SILENT_INSTALL;
-          try {
-            process.env.APPIMAGE_SILENT_INSTALL = env.APPIMAGE_SILENT_INSTALL;
-            if (require("electron").app.relaunch({ execPath: destination, args: [] }) === false) {
-              throw new Error("Could not schedule the updated AppImage to restart");
-            }
-          } finally {
-            if (previousSilentInstall === undefined) delete process.env.APPIMAGE_SILENT_INSTALL;
-            else process.env.APPIMAGE_SILENT_INSTALL = previousSilentInstall;
-          }
+          this.spawnLog(destination, [], env);
         } else {
           env.APPIMAGE_EXIT_AFTER_INSTALL = "true";
           (0, child_process_1.execFileSync)(destination, [], { env });

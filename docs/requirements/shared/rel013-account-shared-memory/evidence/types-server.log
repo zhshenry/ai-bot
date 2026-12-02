@@ -1,0 +1,16 @@
+server/drivers/acp/acp.test.ts(27,41): error TS2307: Cannot find module '../antigravity.ts' or its corresponding type declarations.
+server/drivers/acp/hermes-steer.test.ts(13,35): error TS2307: Cannot find module '../antigravity.ts' or its corresponding type declarations.
+server/drivers/acp/turn-health.test.ts(11,54): error TS2307: Cannot find module '../antigravity.ts' or its corresponding type declarations.
+server/engine-limits.ts(107,131): error TS2304: Cannot find name 'ANTIGRAVITY_USAGE_LIMITS'.
+server/host/skills-library.ts(322,18): error TS6133: 'bot' is declared but its value is never read.
+server/host/skills-library.ts(322,34): error TS6133: 'threadId' is declared but its value is never read.
+server/host/skills-library.ts(322,52): error TS6133: 'instance' is declared but its value is never read.
+server/index.ts(143,578): error TS6133: 'persistableInstanceConfigs' is declared but its value is never read.
+server/index.ts(2329,3): error TS6133: 'namedByBot' is declared but its value is never read.
+server/limit-resets.test.ts(7,67): error TS2307: Cannot find module './drivers/antigravity-usage-limits.ts' or its corresponding type declarations.
+server/mcp-remote-proxy.test.ts(153,11): error TS2345: Argument of type 'StdioServer' is not assignable to parameter of type '{ command: string; args: string[]; env: Record<string, string>; }'.
+  Types of property 'args' are incompatible.
+    Type 'string[] | undefined' is not assignable to type 'string[]'.
+      Type 'undefined' is not assignable to type 'string[]'.
+server/trigger-tools.test.ts(92,86): error TS2339: Property 'sameConversation' does not exist on type 'AgentTrigger'.
+  Property 'sameConversation' does not exist on type '{ instructions: string; instructionsTruncated: boolean; instructionsRedacted: boolean; id: string; kind: "schedule"; name: string; timing: RoutineTiming; resultMode: "chat" | "silent"; ... 4 more ...; latestRun: { ...; } | null; }'.

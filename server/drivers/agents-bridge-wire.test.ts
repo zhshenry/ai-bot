@@ -78,7 +78,7 @@ function profiles(): Record<string, Record<string, string>> {
 
 const PROFILES = profiles();
 /** Refused by the server to every bot that is not a Chief of Staff. */
-const CHIEF_ONLY_TOOLS = ["create_bot", "list_team_setup", "propose_team_setup", "propose_bot_deletion", "manage_room", "retry_thread"];
+const CHIEF_ONLY_TOOLS = ["retry_thread"];
 /** The profile that mounts the most: its bridged list is checked in whole. */
 const FULL = "skills+shared+voice+x+team+images+hosting";
 
@@ -212,7 +212,7 @@ const namedHidden = (wire: string) => {
 const BRIDGE_REQUESTS = [
   { method: "tools/call", params: { name: FIND_TOOL, arguments: { query: "schedule a recurring task every morning" } } },
   { method: "tools/call", params: { name: USE_TOOL, arguments: { arguments: { thread_id: 7 } } } },
-  { method: "tools/call", params: { name: USE_TOOL, arguments: { name: "create_bot", arguments: {} } } },
+  { method: "tools/call", params: { name: USE_TOOL, arguments: { name: "retry_thread", arguments: {} } } },
 ];
 
 let wires: Record<string, string> = {};
@@ -363,8 +363,7 @@ describe("agents proxy with the tool bridge on, from the packaged bundle", () =>
     expect((JSON.parse(found!.result!.content![0]!.text) as { matches: Tool[] }).matches[0]!.name).toBe("trigger");
     expect(shapeless!.result!.isError).toBe(true);
     expect(shapeless!.result!.content![0]!.text).toContain('use_tool needs { "name": ');
-    // a bot that is not a Chief: create_bot is not one of its tools
-    expect(outside!.result).toEqual({ content: [{ type: "text", text: "Unknown tool: create_bot" }], isError: true });
+    expect(outside!.result).toEqual({ content: [{ type: "text", text: "Unknown tool: retry_thread" }], isError: true });
     expect([found, shapeless, outside]).toEqual(fromSource);
     // the argument checker a first draft bundled is gone: no schema compiler rides in the proxy
     expect(source).not.toMatch(/ajv/i);

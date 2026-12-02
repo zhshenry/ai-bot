@@ -140,6 +140,27 @@ describe("automation reports", () => {
     rmSync(DATA_DIR, { recursive: true, force: true });
   });
 
+  it("keeps a silent result in its run without posting or notifying the main chat", () => {
+    const f = fixture();
+    const run = f.finished("A file was prepared.", "Silent task", { resultMode: "silent" });
+    f.reports.runSettled(run, `turn-${run.id}`);
+    expect(f.added()).toEqual([]);
+    expect(f.notified).toEqual([]);
+    expect(f.runs.get(run.id)?.report).toEqual({ state: "quiet" });
+    expect(f.store.messagesFor(run.threadId!)).toEqual(expect.arrayContaining([expect.objectContaining({ text: "A file was prepared." })]));
+    expect(f.create().speaksFor(run)).toBe(true);
+  });
+
+  it("keeps silent failures out of result notifications while leaving the failed run inspectable", () => {
+    const f = fixture();
+    const run = f.finished(null, "Silent task", { resultMode: "silent", status: "failed", error: "Fixture refusal" });
+    f.reports.runFailed(run, "Fixture refusal");
+    expect(f.added()).toEqual([]);
+    expect(f.notified).toEqual([]);
+    expect(f.runs.get(run.id)?.error).toBe("Fixture refusal");
+    expect(f.reports.speaksFor(run)).toBe(true);
+  });
+
   it("writes a run's reply into the chat it reports to as one bot line named after the automation", () => {
     const f = fixture();
     const run = f.finished("Acme replied about the order.");

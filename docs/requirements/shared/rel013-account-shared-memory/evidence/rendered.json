@@ -1,0 +1,139 @@
+{
+  "status": "passed",
+  "environment": "Disposable server and Electron profile, real Pi SDK with loopback scripted model. Browser plugin unavailable; repository native CDP harness.",
+  "checks": [
+    "Real restart archives version-one group data without import; retired endpoints return 404, group-scoped account query returns 400; global rules and private memory retain their boundaries.",
+    "Real Pi turns save and search shared facts across groups; source attribution, correction, Undo, stale revision 409 and pinning work. Group moves preserve private and shared files; legacy memory stays byte-for-byte unchanged.",
+    "The real settings dialog creates, edits and deletes an account-shared note through the live fixture APIs.",
+    "Settings has one account-wide memory manager, no group context controls. Actual Electron rendering passes at 1440/430px, Daylight/Midnight, standard menu picker and nested Escape. Shared notes survive a second restart."
+  ],
+  "views": [
+    {
+      "viewport": 1440,
+      "skin": "daylight",
+      "x": 360,
+      "y": 186.875,
+      "width": 720,
+      "height": 466.25,
+      "overflow": false,
+      "title": "账号共享记忆",
+      "appearance": "base-select",
+      "text": "账号共享记忆\n\n本账号所有 Bot 共用的稳定人物、地点、决策和术语，不随 Bot 分组变化。Bot 保存后会在聊天中提示并可撤销；部分受限场景需要确认。各 Bot 的私有记忆独立保留。\n\n1 条已采纳的记忆中有 1 条会自动加载，其余仍可搜索。可将重要事实置顶，优先加载。\n\n术语\nProject Atlas\nWriter · 2026/12/1 · 已加载\n历史版本\n人物\n位置\n决策\n术语\n添加\n取消"
+    },
+    {
+      "viewport": 430,
+      "skin": "daylight",
+      "x": 16,
+      "y": 158.75,
+      "width": 398,
+      "height": 522.5,
+      "overflow": false,
+      "title": "账号共享记忆",
+      "appearance": "base-select",
+      "text": "账号共享记忆\n\n本账号所有 Bot 共用的稳定人物、地点、决策和术语，不随 Bot 分组变化。Bot 保存后会在聊天中提示并可撤销；部分受限场景需要确认。各 Bot 的私有记忆独立保留。\n\n1 条已采纳的记忆中有 1 条会自动加载，其余仍可搜索。可将重要事实置顶，优先加载。\n\n术语\nProject Atlas\nWriter · 2026/12/1 · 已加载\n历史版本\n人物\n位置\n决策\n术语\n添加\n取消"
+    },
+    {
+      "viewport": 430,
+      "skin": "midnight",
+      "x": 16,
+      "y": 158.75,
+      "width": 398,
+      "height": 522.5,
+      "overflow": false,
+      "title": "账号共享记忆",
+      "appearance": "base-select",
+      "text": "账号共享记忆\n\n本账号所有 Bot 共用的稳定人物、地点、决策和术语，不随 Bot 分组变化。Bot 保存后会在聊天中提示并可撤销；部分受限场景需要确认。各 Bot 的私有记忆独立保留。\n\n1 条已采纳的记忆中有 1 条会自动加载，其余仍可搜索。可将重要事实置顶，优先加载。\n\n术语\nProject Atlas\nWriter · 2026/12/1 · 已加载\n历史版本\n人物\n位置\n决策\n术语\n添加\n取消"
+    }
+  ],
+  "groupButtons": [
+    {
+      "text": "Finance",
+      "aria": "排列 Finance 团队"
+    },
+    {
+      "text": "将机器人移至 Finance",
+      "aria": "将机器人移至 Finance"
+    },
+    {
+      "text": "重命名团队",
+      "aria": "重命名 Finance 团队"
+    },
+    {
+      "text": "删除团队",
+      "aria": "删除 Finance 团队"
+    },
+    {
+      "text": "Design",
+      "aria": "排列 Design 团队"
+    },
+    {
+      "text": "将机器人移至 Design",
+      "aria": "将机器人移至 Design"
+    },
+    {
+      "text": "重命名团队",
+      "aria": "重命名 Design 团队"
+    },
+    {
+      "text": "删除团队",
+      "aria": "删除 Design 团队"
+    },
+    {
+      "text": "Writer总BOT",
+      "aria": "编辑 Writer"
+    },
+    {
+      "text": "",
+      "aria": "与 Writer 聊天"
+    },
+    {
+      "text": "Pfixture-model",
+      "aria": "变更 Writer 的默认模型"
+    },
+    {
+      "text": "Reader机器人",
+      "aria": "编辑 Reader"
+    },
+    {
+      "text": "",
+      "aria": "与 Reader 聊天"
+    },
+    {
+      "text": "Pfixture-model",
+      "aria": "变更 Reader 的默认模型"
+    },
+    {
+      "text": "",
+      "aria": "缩小"
+    },
+    {
+      "text": "100%",
+      "aria": "缩放以查看所有团队"
+    },
+    {
+      "text": "",
+      "aria": "放大"
+    }
+  ],
+  "fields": [
+    {
+      "aria": "Project Atlas 详情",
+      "placeholder": ""
+    },
+    {
+      "aria": "名称",
+      "placeholder": "名称"
+    },
+    {
+      "aria": "详情",
+      "placeholder": "每个机器人都应知道的信息"
+    }
+  ],
+  "console": {
+    "errors": [],
+    "console": []
+  },
+  "serverTail": ".0.1:21191\nAI Bot local edition\nlocal requests: owner trust (self-hosted default)\nlocal requests: AI_BOT_DEV_TRUST_LOCAL_BROWSER=1: browsers on this machine act as the owner (development only)\nbrand: default\nai-bot server on http://127.0.0.1:21190\n[aibot-turn] bot=313efbe9-374c-4bb5-b80b-183f622d2722 text=\"FIXTURE_SAVE_ATLAS\" images=0 depth=0 card=false\n[aibot-turn] bot=e514b77e-2d45-4525-96fc-c172586a8fcc text=\"FIXTURE_READ_ATLAS\" images=0 depth=0 card=false\n[aibot-turn] bot=e514b77e-2d45-4525-96fc-c172586a8fcc text=\"FIXTURE_READ_AFTER_MOVE\" images=0 depth=0 card=false\n[aibot-turn] bot=313efbe9-374c-4bb5-b80b-183f622d2722 text=\"FIXTURE_CORRECT_ATLAS\" images=0 depth=0 card=false\nbot box: off (not-cloud)\nai-bot webhook receiver on http://127.0.0.1:21191\nAI Bot local edition\nlocal requests: owner trust (self-hosted default)\nlocal requests: AI_BOT_DEV_TRUST_LOCAL_BROWSER=1: browsers on this machine act as the owner (development only)\nbrand: default\nai-bot server on http://127.0.0.1:21190\n",
+  "dataRemoved": true,
+  "cleanedUp": true
+}

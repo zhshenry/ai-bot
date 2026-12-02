@@ -1,11 +1,11 @@
 import { instructionsUpdateRefusal } from "./automation-instructions.ts";
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { routineRunLimits } from "./routine-run-limits.ts";
 import { formatInstant, routineCronText } from "./routine-cron-text.ts";
 import { conversationLanguage, serverLine } from "./server-lines.ts";
 import { plainClock, plainTimeZone, plainWeekdays } from "../shared/plain-time-zone.ts";
-import { normalizeCronSchedule, nextCronRuns } from "../shared/routine-schedule.ts";
+import { assertRoutineCronCadence, normalizeCronSchedule, normalizeRoutineTimeZone, nextCronRuns } from "../shared/routine-schedule.ts";
+import { defaultRoutineTiming } from "../shared/routine-timing.ts";
 import { newId } from "./contracts.ts";
 import { UNDO_STALE, type DirectApply, type DirectApplyCheck } from "./direct-apply.ts";
 import { redactSecretsInText } from "./redact.ts";
@@ -279,7 +279,9 @@ function rfc3339Instant(value: string, offsetMessage: string): number {
 function normalizeSchedule(schedule: RoutineToolScheduleInput, now: number, ownEngine?: string): RoutineRequestSchedule {
   if (schedule.type === "cron") {
     try {
-      return normalizeCronSchedule(schedule, now);
+      const normalized = normalizeCronSchedule(schedule, now);
+      assertRoutineCronCadence(normalized, now);
+      return normalized;
     } catch (error) {
       throw new RoutineRequestError(error instanceof Error ? error.message : "Invalid cron schedule");
     }
@@ -327,6 +329,7 @@ function normalizeSchedule(schedule: RoutineToolScheduleInput, now: number, ownE
     return {
       type: "interval",
       everyMinutes: schedule.everyMinutes,
+      ...(schedule.timeZone ? { timeZone: normalizeRoutineTimeZone(schedule.timeZone) } : {}),
       ...(anchorAt === undefined ? {} : { anchorAt }),
       ...(schedule.weekdays == null ? {} : { weekdays: intervalWeekdays(schedule.weekdays) }),
       ...(schedule.window == null ? {} : { window: intervalWindow(schedule.window, schedule.everyMinutes) }),
@@ -343,7 +346,7 @@ function normalizeSchedule(schedule: RoutineToolScheduleInput, now: number, ownE
     if (number === undefined) throw new RoutineRequestError(`Unsupported weekday: ${day}`);
     return number;
   });
-  return { type: "daily", time: schedule.time, weekdays: [...new Set(weekdays)].sort() };
+  return { type: "daily", time: schedule.time, weekdays: [...new Set(weekdays)].sort(), ...(schedule.timeZone ? { timeZone: normalizeRoutineTimeZone(schedule.timeZone) } : {}) };
 }
 
 function normalizeScheduleChanges(
@@ -367,6 +370,8 @@ function normalizeDefinition(input: RoutineToolDefinitionInput, now: number, own
     name: text(input.name, "name", 80),
     instructions: text(input.instructions, "instructions", 20_000),
     schedule: normalizeSchedule(input.schedule, now, ownEngine),
+    ...(input.timing ? { timing: input.timing } : {}),
+    ...(input.resultMode ? { resultMode: input.resultMode } : {}),
     runOn: runOn(input.runOn),
     durationMinutes: duration(input.durationMinutes),
     ...(timeoutMinutes == null ? {} : { timeoutMinutes }),
@@ -378,6 +383,8 @@ function normalizeDefinition(input: RoutineToolDefinitionInput, now: number, own
 
 function normalizeChanges(input: RoutineToolChangesInput, now: number, ownEngine?: string): RoutineRequestChanges {
   const changes: RoutineRequestChanges = {};
+  if (input.timing !== undefined) changes.timing = input.timing;
+  if (input.resultMode !== undefined) changes.resultMode = input.resultMode;
   if (input.name !== undefined) changes.name = text(input.name, "name", 80);
   if (input.instructions !== undefined) changes.instructions = text(input.instructions, "instructions", 20_000);
   if (input.schedule !== undefined) changes.schedule = normalizeScheduleChanges(input.schedule, now, ownEngine);
@@ -405,9 +412,12 @@ function normalizedOperation(
   validated: ParsedRoutineProposal,
   now: number,
   engines?: LimitResetEngines,
+  timeZone?: string,
 ): RoutineRequestOperation {
   const ownEngine = engines?.botEngine(validated.forBot?.botId ?? botId);
   if (validated.action === "create") {
+    const schedule = validated.routine.schedule;
+    if ((schedule.type === "weekly" || schedule.type === "interval") && !schedule.timeZone && timeZone) schedule.timeZone = timeZone;
     const operation: Extract<RoutineRequestOperation, { action: "create" }> = {
       action: "create",
       routine: normalizeDefinition(validated.routine, now, ownEngine),
@@ -421,6 +431,8 @@ function normalizedOperation(
   const current = ownedRoutine(manager, id, ownerBotId);
   if (!current) throw new RoutineRequestError("That routine does not exist", 404);
   if (validated.action === "update") {
+    const schedule = validated.changes.schedule;
+    if ((schedule?.type === "weekly" || schedule?.type === "interval") && !schedule.timeZone && timeZone) schedule.timeZone = "timeZone" in current.schedule ? current.schedule.timeZone ?? timeZone : timeZone;
     const changes = normalizeChanges(validated.changes, now, ownEngine);
     const refusal = instructionsUpdateRefusal(current.prompt, changes.instructions);
     if (refusal) throw new RoutineRequestError(refusal, 409);
@@ -452,12 +464,13 @@ export function asSchedule(schedule: RoutineRequestSchedule, now: number): Routi
       type: "interval",
       everyMinutes: schedule.everyMinutes,
       anchorAt: schedule.anchorAt ?? now,
+      ...(schedule.timeZone ? { timeZone: schedule.timeZone } : {}),
       ...(schedule.weekdays === undefined ? {} : { weekdays: [...schedule.weekdays] }),
       ...(schedule.window === undefined ? {} : { window: { ...schedule.window } }),
       ...(schedule.endsAt === undefined ? {} : { endsAt: schedule.endsAt }),
     };
   }
-  return { type: "daily", time: schedule.time, weekdays: [...schedule.weekdays] };
+  return { type: "daily", time: schedule.time, weekdays: [...schedule.weekdays], ...(schedule.timeZone ? { timeZone: schedule.timeZone } : {}) };
 }
 
 function schedulePatch(
@@ -604,6 +617,8 @@ function effectiveDefinition(operation: RoutineRequestOperation, manager: Routin
     name: existing.name,
     instructions: existing.prompt,
     schedule: requestSchedule(existing.schedule),
+    ...(existing.timing ? { timing: existing.timing } : {}),
+    ...(existing.resultMode ? { resultMode: existing.resultMode } : {}),
     runOn: existing.runOn,
     durationMinutes: existing.durationMinutes,
     ...(existing.timeoutMinutes === undefined ? {} : { timeoutMinutes: existing.timeoutMinutes }),
@@ -676,12 +691,12 @@ function cardCopy(
   const status = remainsPaused ? " · Remains paused" : "";
   // Credential-shaped values never travel back through the bot's MCP response or into the transcript.
   const visibleInstructions = redactSecretsInText(definition.instructions);
-  const runLimit = definition.timeoutMinutes === undefined
-    ? `default run limit (${routineRunLimits().runMinutes / 60} hours of work)`
-    : `${definition.timeoutMinutes} min limit`;
+  const timing = definition.timing ?? (operation.action === "create" ? defaultRoutineTiming(definition.schedule.type === "once" || definition.schedule.type === "limit_reset") : { type: "exact" as const });
+  const timingText = timing.type === "exact" ? serverLine(language, "server.routines.card.exact") : serverLine(language, "server.routines.card.flexible", { early: timing.earlyMinutes, late: timing.lateMinutes });
+  const resultsText = serverLine(language, definition.resultMode === "silent" ? "server.routines.card.resultsSilent" : "server.routines.card.resultsChat");
   return {
     title,
-    summary: `${actionLabel} “${name}”${forSuffix} · ${when} · ${destination} · ${runLimit}${status}`,
+    summary: `${actionLabel} “${name}”${forSuffix} · ${when} · ${destination} · ${timingText} · ${resultsText}${status}`,
     detail: [
       `Action: ${actionCopy.detail}`,
       `Name: ${name}`,
@@ -692,9 +707,12 @@ function cardCopy(
         ? [`Next 3 runs (${plainTimeZone(scheduleTimeZone)}): ${nextCronRuns(definition.schedule, now, 3).map((at) => formatInstant(at, scheduleTimeZone)).join(" · ")}`]
         : []),
       `Runs on: ${destination}`,
-      `Run limit: ${definition.timeoutMinutes === undefined ? "No limit" : `${definition.timeoutMinutes} minutes`}`,
-      `Continuity: ${definition.sameConversation ? serverLine(language, "server.routines.card.conversationKept") : definition.continuity ? "Carries the previous run's report into the next run" : "Each run starts fresh"}`,
-      `While busy: ${definition.overlap === "queue" ? "Queue one scheduled run; skip further occurrences until it starts" : "Skip overlapping scheduled occurrences"}`,
+      timingText,
+      resultsText,
+      ...(definition.timeoutMinutes === undefined ? [] : [`Run limit: ${definition.timeoutMinutes} minutes`]),
+      ...(definition.sameConversation || definition.continuity ? [`Continuity: ${definition.sameConversation ? serverLine(language, "server.routines.card.conversationKept") : "Carries the previous run's report into the next run"}`] : []),
+      ...(definition.overlap === "queue" ? ["While busy: Queue one scheduled run; skip further occurrences until it starts"] : []),
+      ...(operation.action === "update" && operation.changes.overlap === "skip" ? ["While busy: Skip overlapping scheduled occurrences"] : []),
       ...(definition.runOnStartup || (operation.action === "update" && operation.changes.runOnStartup !== undefined)
         ? [`On startup: ${definition.runOnStartup ? serverLine(language, "server.routines.card.runOnStartup") : "Runs only on its schedule"}`]
         : []),
@@ -718,6 +736,8 @@ function inputFromDefinition(definition: RoutineRequestDefinition, botId: string
     runOn: definition.runOn,
     enabled: true,
     schedule: asSchedule(definition.schedule, now),
+    timing: definition.timing ?? defaultRoutineTiming(definition.schedule.type === "once" || definition.schedule.type === "limit_reset"),
+    ...(definition.resultMode ? { resultMode: definition.resultMode } : {}),
     durationMinutes: definition.durationMinutes,
     ...(definition.timeoutMinutes === undefined ? {} : { timeoutMinutes: definition.timeoutMinutes }),
     ...(definition.continuity ? { continuity: true } : {}), ...(definition.sameConversation ? { sameConversation: true } : {}),
@@ -732,6 +752,8 @@ function updateFromChanges(
   currentSchedule: RoutineSchedule,
 ): Partial<RoutineInput> {
   const patch: Partial<RoutineInput> = {};
+  if (changes.timing !== undefined) patch.timing = changes.timing;
+  if (changes.resultMode !== undefined) patch.resultMode = changes.resultMode;
   if (changes.name !== undefined) patch.name = changes.name;
   if (changes.instructions !== undefined) patch.prompt = changes.instructions;
   if (changes.schedule !== undefined) patch.schedule = schedulePatch(changes.schedule, now, currentSchedule);
@@ -807,9 +829,12 @@ function revalidateOperation(operation: RoutineRequestOperation, manager: Routin
     const definition = operation.routine;
     const owner = operation.forBot?.botId ?? botId;
     const schedule = asSchedule(definition.schedule, now);
+    const comparable = (value: RoutineSchedule) => value.type === "daily" || value.type === "interval" ? { ...requestSchedule(value), timeZone: value.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone } : requestSchedule(value);
     const duplicate = manager.listRoutines().find((routine) => {
       if (!routine.enabled || routine.target !== "bot" || routine.botId !== owner
         || routine.runOn !== definition.runOn || routine.prompt !== definition.instructions
+        || (definition.timing !== undefined && JSON.stringify(routine.timing) !== JSON.stringify(definition.timing))
+        || (routine.resultMode ?? "chat") !== (definition.resultMode ?? "chat")
         || routine.durationMinutes !== definition.durationMinutes
         || routine.timeoutMinutes !== definition.timeoutMinutes
         || Boolean(routine.continuity) !== Boolean(definition.continuity) || Boolean(routine.sameConversation) !== Boolean(definition.sameConversation)
@@ -817,13 +842,13 @@ function revalidateOperation(operation: RoutineRequestOperation, manager: Routin
         || Boolean(routine.runOnStartup) !== Boolean(definition.runOnStartup)
         || (routine.attachments?.length ?? 0) > 0) return false;
       if (schedule.type === "limit_reset" || routine.schedule.type === "limit_reset") {
-        return schedule.type === routine.schedule.type && isDeepStrictEqual(requestSchedule(schedule), requestSchedule(routine.schedule));
+        return schedule.type === routine.schedule.type && isDeepStrictEqual(comparable(schedule), comparable(routine.schedule));
       }
       const candidate = schedule.type === "interval" && routine.schedule.type === "interval"
         && definition.schedule.type === "interval" && definition.schedule.anchorAt === undefined
         ? { ...schedule, anchorAt: routine.schedule.anchorAt }
         : schedule;
-      return isDeepStrictEqual(candidate, routine.schedule);
+      return isDeepStrictEqual(comparable(candidate), comparable(routine.schedule));
     });
     if (duplicate) {
       // The tool cannot choose a result destination.
@@ -894,6 +919,8 @@ function routineSnapshot(routine: Routine): RoutineRequestSnapshot | undefined {
     name: routine.name,
     instructions: routine.prompt,
     schedule: requestSchedule(routine.schedule),
+    ...(routine.timing ? { timing: routine.timing } : {}),
+    ...(routine.resultMode ? { resultMode: routine.resultMode } : {}),
     runOn: routine.runOn,
     durationMinutes: routine.durationMinutes,
     ...(routine.timeoutMinutes === undefined ? {} : { timeoutMinutes: routine.timeoutMinutes }),
@@ -913,6 +940,8 @@ function restorePatch(before: RoutineRequestSnapshot, now: number): Partial<Rout
   return {
     name: before.name,
     prompt: before.instructions,
+    timing: before.timing ?? { type: "exact" },
+    resultMode: before.resultMode ?? "chat",
     runOn: before.runOn,
     schedule: schedule.type === "interval"
       ? { ...schedule, weekdays: schedule.weekdays ?? null, window: schedule.window ?? null, endsAt: schedule.endsAt ?? null }
@@ -970,7 +999,7 @@ export class RoutineRequestService {
     if (!parsedProposal.success) {
       throw new RoutineRequestError(schemaIssue(parsedProposal.error, "Invalid routine proposal"));
     }
-    const operation = normalizedOperation(this.routines, botId, parsedProposal.data, at, this.engines);
+    const operation = normalizedOperation(this.routines, botId, parsedProposal.data, at, this.engines, this.timeZone());
     if (operation.forBot && this.validateTarget) {
       const refusal = this.validateTarget(botId, operation.forBot);
       if (refusal) throw new RoutineRequestError(refusal, 403);

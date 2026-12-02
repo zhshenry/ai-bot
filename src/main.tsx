@@ -9,7 +9,6 @@ import { loadPageLanguage } from "./lib/language-preference";
 import { applySkinChoice, readSkinChoice } from "./lib/skins";
 import { applyChatWidth, readChatWidth } from "./lib/chat-width";
 import { applyFont, readFont } from "./lib/fonts";
-import { applySoftwareRendering } from "./lib/software-rendering";
 import { loadTheme, startTheme } from "./lib/theme/runtime";
 import { BrowserSignInPage } from "./pair/BrowserSignInPage";
 import { PairPage, TeamLeftPage } from "./pair/PairPage";
@@ -23,7 +22,6 @@ import "./styles.css";
 
 applySkinChoice(readSkinChoice());
 applyFont(readFont());
-applySoftwareRendering();
 applyChatWidth(readChatWidth());
 startTheme();
 const pageLanguage = loadPageLanguage();

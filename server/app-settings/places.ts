@@ -6,7 +6,7 @@ const PLACES: readonly SettingsPlace[] = SETTINGS_PLACES;
 const byId = new Map(PLACES.map((place) => [place.id, place]));
 
 const RETIRED_PLACES = {
-  "show-helper": "page:appearance", "sidebar-color": "page:appearance", "sidebar-picture": "page:appearance",
+  "sidebar-color": "page:appearance", "sidebar-picture": "page:appearance",
   wifi: "page:desktops", relay: "page:desktops", "keep-awake": "page:desktops", pair: "page:desktops", "https-address": "page:desktops",
 } as const satisfies Record<string, SettingsPlaceId>;
 

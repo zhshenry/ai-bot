@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "scope": "Temporary HOME/data/profile, real Pi SDK and native Feishu/QQ SDKs; all platform REST/WS and model services are loopback fixtures. No real account or message.",
+  "checks": [
+    "Chinese Settings: local WeChat QR/PIN authorization and QQ/Feishu credentials connect; all three accounts pair independently and saved secrets are cleared from forms.",
+    "Real Pi/native platform roundtrips succeed for WeChat, QQ and Feishu; questions return only through their originating channel; cross-channel answer tokens are rejected.",
+    "Three isolated Ask threads under a Full Bot; desktop and other-channel history absent. A connected private MCP works in desktop chat and is unavailable in all IM turns. Groups and duplicate messages do not invoke Pi.",
+    "Platform credentials, WeChat reply context and polling cursor are kept out of public responses and plaintext channel files.",
+    "QQ reconnects using its native SDK; WeChat restores polling. English dark 430px settings render without horizontal overflow or renderer exceptions.",
+    "Revoked accounts return to pairing; disconnect clears each channel's credentials and access without executing a Bot."
+  ],
+  "pageErrors": [],
+  "threads": {
+    "weixin": "dc58fc0c-4b82-4393-8764-9f451d3a1e4d",
+    "qq": "53fb5446-6176-4f12-a4e3-d82998b218e7",
+    "feishu": "a69b0598-a589-4dff-91fd-11095d2651d5"
+  },
+  "fixture": {
+    "url": "http://127.0.0.1:27723",
+    "pid": 81272,
+    "dataDir": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\rel007-im-20261202\\temp\\aibot-verify-data-9T1wbd",
+    "logPath": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\rel007-im-20261202\\temp\\aibot-verification-evidence\\server-1796143913231-65396.log"
+  }
+}

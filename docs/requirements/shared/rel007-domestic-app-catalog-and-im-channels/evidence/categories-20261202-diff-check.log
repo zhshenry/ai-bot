@@ -1,0 +1,8 @@
+warning: in the working copy of 'DESIGN.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'UX-CONTRACT.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/PluginsPanel.native.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/PluginsPanel.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/lib/hosted-mcp-apps.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/locales/en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/locales/source-hashes.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/locales/zh.json', LF will be replaced by CRLF the next time Git touches it

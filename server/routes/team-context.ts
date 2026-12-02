@@ -1,29 +1,22 @@
-// Both routes take the section as a query parameter, required even for General ("").
 import { z } from "zod";
 
-import { SECTION_CONTEXT_MAX_BYTES, readSectionContext, sectionContextKey, sectionContextLabel, writeSectionContext } from "../section-context.ts";
-import { sectionKey, type Store } from "../store.ts";
 import { TEAM_MEMORY_KINDS, TeamMemory, TeamMemoryConflict, type TeamMemoryKind } from "../team-memory.ts";
-import { userError, userErrorFields } from "../user-errors.ts";
+import { userErrorFields } from "../user-errors.ts";
 import { PASS, type RouteHandler } from "./table.ts";
 
 export interface TeamContextRouteDeps {
-  store: Pick<Store, "sections" | "bots" | "groups">;
   teamMemory: Pick<TeamMemory, "list" | "propose" | "resolve" | "update" | "remove" | "promptSelection">;
 }
 
 export function createTeamContextRoutes(deps: TeamContextRouteDeps): RouteHandler {
-  const { store, teamMemory } = deps;
+  const { teamMemory } = deps;
   return async ({ req, res, url, path, method, json, readBody }) => {
+    if (path.startsWith("/api/account-memory") && url.searchParams.has("section")) return json(res, 400, { error: "Account shared memory is independent of sidebar groups." });
     let m: RegExpMatchArray | null = null;
-    // Bots receive the brief in their system context, but no agent tool can write it: one bot cannot change every teammate's turns.
-    if (path === "/api/team-memory" && (method === "GET" || method === "POST")) {
-      if (!url.searchParams.has("section")) return json(res, 400, { error: "section is required" });
-      const section = sectionContextKey(url.searchParams.get("section") ?? "");
-      if (section && !store.sections.includes(section)) return json(res, 404, userError("serverError.department.notFound"));
-      if (section.length > 60) return json(res, 400, { error: "section must be at most 60 characters" });
+    if (path === "/api/account-memory" && (method === "GET" || method === "POST")) {
+      const section = undefined;
       if (method === "GET") {
-        return json(res, 200, { section, label: sectionContextLabel(section), entries: teamMemory.list(section), loadedIds: teamMemory.promptSelection(section).loadedIds });
+        return json(res, 200, { entries: teamMemory.list(section), loadedIds: teamMemory.promptSelection(section).loadedIds });
       }
       const body = await readBody(req);
       if (!body || typeof body !== "object" || !(TEAM_MEMORY_KINDS as readonly string[]).includes(String(body.kind))) {
@@ -43,10 +36,9 @@ export function createTeamContextRoutes(deps: TeamContextRouteDeps): RouteHandle
         return json(res, 400, { error: error instanceof Error ? error.message : String(error) });
       }
     }
-    m = path.match(/^\/api\/team-memory\/([\w-]+)$/);
+    m = path.match(/^\/api\/account-memory\/([\w-]+)$/);
     if (m && (method === "PATCH" || method === "DELETE")) {
-      if (!url.searchParams.has("section")) return json(res, 400, { error: "section is required" });
-      const section = sectionContextKey(url.searchParams.get("section") ?? "");
+      const section = undefined;
       const body = method === "DELETE" ? { expectedRevision: url.searchParams.get("revision") } : await readBody(req);
       if (!body || typeof body.expectedRevision !== "string" || !body.expectedRevision) return json(res, 428, { error: "Reload this memory and send its expectedRevision." });
       try {
@@ -66,44 +58,6 @@ export function createTeamContextRoutes(deps: TeamContextRouteDeps): RouteHandle
       }
     }
 
-    if (path === "/api/section-context" && (method === "GET" || method === "PUT")) {
-      if (!url.searchParams.has("section")) return json(res, 400, { error: "section is required" });
-      const requested = url.searchParams.get("section") ?? "";
-      const section = sectionContextKey(requested);
-      if (section.length > 60) return json(res, 400, { error: "section must be at most 60 characters" });
-      const exists =
-        section === "" ||
-        store.sections.includes(section) ||
-        store.bots.some((bot) => !bot.hidden && sectionKey(bot.section) === section) ||
-        store.groups.some((group) => sectionKey(group.section) === section);
-      if (!exists) return json(res, 404, userError("serverError.department.missing"));
-
-      if (method === "GET") {
-        const context = readSectionContext(section);
-        return json(res, 200, {
-          section,
-          label: sectionContextLabel(section),
-          text: context?.text ?? "",
-          updatedAt: context?.updatedAt ?? null,
-          maxBytes: SECTION_CONTEXT_MAX_BYTES,
-        });
-      }
-
-      const parsed = z.object({ text: z.string() }).safeParse(await readBody(req));
-      if (!parsed.success) return json(res, 400, { error: "text must be a string" });
-      if (Buffer.byteLength(parsed.data.text, "utf8") > SECTION_CONTEXT_MAX_BYTES) {
-        return json(res, 400, { error: `section context is capped at ${SECTION_CONTEXT_MAX_BYTES / 1000}KB` });
-      }
-      const context = writeSectionContext(section, parsed.data.text);
-      return json(res, 200, {
-        ok: true,
-        section,
-        label: sectionContextLabel(section),
-        text: context?.text ?? "",
-        updatedAt: context?.updatedAt ?? null,
-        maxBytes: SECTION_CONTEXT_MAX_BYTES,
-      });
-    }
     return PASS;
   };
 }

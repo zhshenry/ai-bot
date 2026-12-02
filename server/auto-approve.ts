@@ -99,7 +99,7 @@ export function autoVerdict(
   mode: ApprovalMode,
   tool: string,
   context?: {
-    /** The provider asks to widen its sandbox rather than perform one action; only explicit Full may answer. */
+    /** The request cannot use remembered tool or command grants. */
     requiresExplicitApproval?: boolean;
     /** Exact bot/provider/folder/command match against the person's saved rules. */
     commandAllowed?: boolean;
@@ -141,8 +141,8 @@ export function undeliveredApprovalTool(
 
 /** The client translates by key and falls back to this text, which the server keeps sending for older cards. */
 export const HELD_NOTE = {
-  "approval.held.outbound": "This sends something on your behalf, so it asks you first.",
   "approval.held.transaction": "Each ride booking or cancellation needs your confirmation, including at Full access.",
+  "approval.held.outbound": "This sends something on your behalf, so it asks you first.",
   "approval.held.native": "The provider requires your approval for this action.",
   "approval.held.sandbox":
     "This loosens the AI's own safety limits, so only Full access can approve it automatically.",
@@ -157,8 +157,8 @@ export function approvalHeldNote(context: {
   permission: boolean;
 }): HeldNoteKey | undefined {
   if (!context.permission) return undefined;
-  if (context.source === "outbound-guard") return "approval.held.outbound";
   if (context.source === "transaction-guard") return "approval.held.transaction";
+  if (context.source === "outbound-guard") return "approval.held.outbound";
   if (context.source === "explicit-approval-block") return "approval.held.sandbox";
   if (context.source === "native-approval") return "approval.held.native";
   return undefined;

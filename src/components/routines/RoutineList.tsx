@@ -46,6 +46,7 @@ export function RoutineList({ routines, runs, bots, pausedBots, heldBots, loadin
             : <span className={cn("shrink-0 rounded-full bg-inset px-2 py-0.5 text-[10px]", routine.enabled && routine.nextRunAt != null ? "text-accent" : "text-ink-secondary")}>{routineScheduleState(routine)}</span>}
         </div>
         {(switched || routineNextLabel(routine) !== routineScheduleState(routine)) && <div className="mt-2 text-[12px] text-ink-secondary">{routineNextLabel(routine)}</div>}
+        <div className="mt-1 text-[11px] text-ink-secondary">{routine.timing?.type === "flexible" ? t("routines.timing.summary", { early: routine.timing.earlyMinutes, late: routine.timing.lateMinutes }) : t("routines.timing.exact")}{routine.resultMode === "silent" && ` · ${t("routines.resultMode.silent")}`}</div>
         <div className="mt-1 flex items-start justify-between gap-2">
           <div className="min-w-0 text-[12px]">
             {latest ? <><span className={routineRunTone(latest)}>{t("routines.latestRun", { status: routineRunLabel(latest) })}</span><span className="block text-[11px] text-ink-secondary">{routineDateTime(latest.finishedAt ?? latest.startedAt ?? latest.scheduledFor)}</span></> : <span className="text-ink-secondary">{t("routines.neverRun")}</span>}

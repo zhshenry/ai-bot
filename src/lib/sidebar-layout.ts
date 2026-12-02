@@ -3,7 +3,7 @@ import type { ConnectorCardData } from "../../shared/connector-card";
 import { t } from "./i18n";
 import type { LocaleKey } from "@/locales";
 import type { DefaultBotFields } from "../../shared/default-bot";
-import { hiddenFromSidebar, someoneElsesDefaultBot } from "./default-bot";
+import { hiddenFromSidebar } from "./default-bot";
 import { botShowsUnread } from "./bot-unread";
 
 export const PINNED_SECTION_ID = "builtin:pinned";
@@ -114,8 +114,7 @@ export function partitionSidebarBots<T extends SidebarBot>(
   options?: { universalPins?: boolean; viewerEmail?: string | null; welcoming?: string | null; searching?: boolean },
 ) {
   const universalPins = options?.universalPins === true;
-  // A search also finds the viewer's own MausBot when it is hidden from the sidebar, so it can always be reached.
-  const listed = (bot: T) => !hiddenFromSidebar(bot, options?.viewerEmail) || (options?.searching === true && Boolean(bot.defaultBot) && !someoneElsesDefaultBot(bot, options.viewerEmail));
+  const listed = (bot: T) => !hiddenFromSidebar(bot, options?.viewerEmail);
   const visible = bots.filter((bot) => !bot.hidden && listed(bot) && bot.id !== options?.welcoming);
   // The pin flag is the server's, the same on every client. Only the main Chief keeps its own top slot when pins are
   // not universal (a device's layout choice); a pinned Chief of a group is listed with the other pinned bots.
@@ -126,7 +125,6 @@ export function partitionSidebarBots<T extends SidebarBot>(
   const sectionedBots = visible.filter(
     (bot) => !bot.chiefOfStaff && Boolean(bot.section) && !pinnedIds.has(bot.id),
   );
-  // A search can list two unsectioned Chiefs (the viewer's hidden MausBot and a shared Chief); the second is a bot row.
   const unsectionedBots = visible.filter(
     (bot) => (!bot.chiefOfStaff || (options?.searching === true && bot !== unsectionedChief)) && !bot.section && !pinnedIds.has(bot.id),
   );

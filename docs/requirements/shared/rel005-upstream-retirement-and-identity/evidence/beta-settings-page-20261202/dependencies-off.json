@@ -1,0 +1,36 @@
+{
+  "radios": [
+    {
+      "checked": "false",
+      "disabled": true,
+      "name": "关闭"
+    },
+    {
+      "checked": "true",
+      "disabled": true,
+      "name": "询问"
+    },
+    {
+      "checked": "false",
+      "disabled": true,
+      "name": "自动"
+    }
+  ],
+  "switches": [
+    {
+      "checked": "false",
+      "disabled": false,
+      "name": "使用新浏览器"
+    },
+    {
+      "checked": "false",
+      "disabled": false,
+      "name": "允许机器人草拟技能"
+    },
+    {
+      "checked": "false",
+      "disabled": true,
+      "name": "允许机器人自动学习技能"
+    }
+  ]
+}

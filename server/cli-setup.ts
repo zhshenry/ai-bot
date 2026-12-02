@@ -143,7 +143,7 @@ const NATIVE: readonly NativeChoice[] = [
     id: "gemini", driver: "geminiAgent", label: "Gemini CLI — Gemini API key", cli: "gemini", pkg: "@google/gemini-cli",
     key: { env: "GEMINI_API_KEY", url: "https://aistudio.google.com/apikey" },
     // Google stopped serving Gemini CLI to consumer Google sign-ins on 2026-06-18.
-    note: "Gemini CLI no longer accepts personal Google sign-ins; use a Gemini API key. For a Google account, use the Antigravity engine in the app.",
+    note: "Gemini CLI no longer accepts personal Google sign-ins; use a Gemini API key.",
   },
   {
     id: "deepseek", driver: "deepseekAgent", label: "DeepSeek Harness — DeepSeek API key", cli: "dsh", pkg: "@deepseek-ai/dsh",

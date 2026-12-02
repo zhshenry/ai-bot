@@ -390,8 +390,6 @@ export interface ProviderSnapshot {
   authenticated?: boolean;
   /** The CLI path runs another program: it answered --version as something other than this engine's own CLI. */
   notEngineCli?: true;
-  /** The account runs Google's native Antigravity CLI, not the pinned (Classic) runtime. */
-  nativeCli?: true;
   /** Not ready because its runtime is being installed on this computer right now. */
   installing?: true;
   /** Display identity from the provider CLI, never credentials; `method` is a personal login or the workspace API key. */

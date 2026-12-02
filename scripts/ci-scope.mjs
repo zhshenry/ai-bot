@@ -4,29 +4,22 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // The ci.yml jobs a pull request runs only when its change can affect them;
-// `static` and the `CI` gate always run. Besides these job ids a scope's checks
 
-// where the event runs it), and the subsets in VITEST_SUBSETS.
 export const SELECTABLE_JOBS = [
-  "build", "vitest", "behavior-evals", "packaged-server", "windows-cua", "cloudflared-linux-arm64",
-  "foss", "ui-smoke", "browser-identity", "package-linux", "browser-driver",
+  "build", "vitest", "behavior-evals", "packaged-server", "windows-cua", "ui-smoke", "browser-identity", "browser-driver",
 ];
 
 
-// the packaged server inside Electron, so a server change and a desktop change
-// can affect the same checks.
 const SERVER_CHECKS = [
-  "build", "linux-tests", "host-tests", "behavior-evals", "packaged-server", "foss",
-  "ui-smoke", "browser-identity", "browser-driver", "package-linux",
-];
-const EVERY_CHECK = [...SERVER_CHECKS, "windows-cua", "cloudflared-linux-arm64"];
+  "build", "host-tests", "behavior-evals", "packaged-server", "ui-smoke", "browser-identity", "browser-driver", ];
+const EVERY_CHECK = [...SERVER_CHECKS, "windows-cua", ];
 
 /** What a pull request's change in each area can affect. */
 export const AREA_CHECKS = {
   docs: ["docs-tests"],
   locales: ["build", "locale-tests"],
-  web: ["build", "linux-tests", "ui-smoke"],
-  "script-tests": ["linux-tests", "host-tests", "ui-smoke", "browser-identity"],
+  web: ["build", "host-tests", "ui-smoke"],
+  "script-tests": ["host-tests", "ui-smoke", "browser-identity"],
   server: SERVER_CHECKS,
   desktop: SERVER_CHECKS,
   // The Windows CUA job starts these the way the installed app does, then lends the PC's screen through them.
@@ -37,13 +30,7 @@ export const AREA_CHECKS = {
   everything: EVERY_CHECK,
 };
 
-/** The vitest files a pull request runs on Linux when it runs no full Linux
- * shards, as vitest filters. Locale tests: every test that reads a translation
- * other than English (the renderer's files take about nine minutes in one
- * process), with the Electron node tests, which compare their own copy of some
- * strings with every catalog, and the server's tests of its lines in other
- * languages (they load server/server-line-packs.ts). Docs tests: every test that
- * reads the docs. */
+/** Focused suites selected for documentation or translation changes. */
 export const VITEST_SUBSETS = {
   "locale-tests": {
     part: "locale tests",
@@ -240,7 +227,7 @@ export const FULL_SCOPE = { areas: ["everything"], checks: [...EVERY_CHECK].sort
 export const MAIN_SCOPE = {
   areas: ["main"],
   checks: [
-    "behavior-evals", "browser-identity", "build", "foss", "host-tests", "linux-tests", "packaged-server",
+    "behavior-evals", "browser-identity", "build", "host-tests", "packaged-server",
     "ui-smoke",
   ],
 };
@@ -253,43 +240,6 @@ export function selectCiScope(files) {
   const areas = Array.isArray(files) && files.length > 0 ? [...new Set(files.map(areaOf))].sort() : ["everything"];
   if (areas.includes("everything")) return FULL_SCOPE;
   return { areas, checks: [...new Set(areas.flatMap((area) => AREA_CHECKS[area]))].sort() };
-}
-
-/** The pull request label that runs the Windows jobs whatever the change. */
-export const WINDOWS_LABEL = "windows";
-
-/** Paths whose change can break Windows first: Windows by name, the desktop app and its installer, the dependencies,
- * the scripts that build, package or smoke the app, and what decides how the Windows shards run. */
-export const WINDOWS_PATH = new RegExp([
-  String.raw`(?:^|[/._-])(?:win|win32|win64|windows|nsis|powershell|pwsh)(?:[/._-]|$)`,
-  String.raw`\.(?:ps1|psm1|psd1|cmd|bat|exe|msi|nsh|nsi)$`,
-  String.raw`^(?:electron|build|third_party)/`,
-  String.raw`^(?:electron-builder\.yml|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.npmrc|\.gitattributes|vite\.config\.ts)$`,
-  String.raw`^\.github/workflows/ci\.yml$|^scripts/ci-scope\.mjs$`,
-  String.raw`^scripts/testing/(?:host-e2e\.ts|duration-sequencer\.ts|vitest-shard-weights\.json|ci-retry-[^/]+)$|^server/testing/host-timeout\.ts$`,
-  String.raw`^scripts/(?:build|bundle|prepare|package|smoke|after-pack|stage)[^/]*$`,
-].join("|"), "i");
-
-/** A changed line of code that names Windows or one of its APIs. */
-export const WINDOWS_TEXT = new RegExp([
-  String.raw`\bwin32\b|\bWindows\b|\bwindows-latest\b|[Pp]ower[Ss]hell|\bpwsh\b|\bcmd\.exe\b|\.exe\b|\bpath\.win32\b`,
-  String.raw`\b(?:USERPROFILE|LOCALAPPDATA|APPDATA|PATHEXT|ComSpec)\b|\bwindows(?:Hide|VerbatimArguments)\b`,
-].join("|"));
-
-/** Why a pull request runs the Windows jobs, or null when nothing in it is Windows-sensitive: its label, a path above,
- * an e2e file the Windows shards also run (`hostE2e`), or a changed line in `lines` (`git diff -U0` of its code). */
-export function windowsReason({ files, labels = [], hostE2e = [], lines = () => [] }) {
-  if (labels.includes(WINDOWS_LABEL)) return `the "${WINDOWS_LABEL}" label`;
-  const file = files.find((path) => WINDOWS_PATH.test(path) || hostE2e.includes(path));
-  if (file) return file;
-  let changed;
-  try {
-    changed = lines();
-  } catch (error) {
-    return `a change whose lines could not be read (${error.message})`;
-  }
-  const line = changed.find((text) => /^[+-](?![+-]{2} )/.test(text) && WINDOWS_TEXT.test(text));
-  return line ? `the changed line ${JSON.stringify(line.slice(0, 80))}` : null;
 }
 
 /** True when two package.json texts differ only in the top-level "version"
@@ -326,12 +276,10 @@ export function selectPushScope(files, show) {
 
 
 
-// Linux, and on Windows only when its change can break Windows (windowsReason);
-// a push to main and a merge group run Linux and Windows. The full lane adds
 
-export const ALL_OS = ["ubuntu-latest", "windows-latest"];
-export const LINUX_OS = ["ubuntu-latest"];
-export const WINDOWS_OS = ["ubuntu-latest", "windows-latest"];
+export const ALL_OS = ["windows-latest"];
+
+export const WINDOWS_OS = ["windows-latest"];
 
 /** Events whose runs test every platform: the nightly run, manual runs and the release lane (a manual run). */
 export const FULL_LANE_EVENTS = ["schedule", "workflow_dispatch"];
@@ -344,23 +292,17 @@ export function laneOf(event) {
 }
 
 
-// shard runs one file at a time: four took 24 minutes each on average in November 2026, and about one in eight hit
 
-// (the smokes, browser identity and the browser driver) wait for a free one.
-export const VITEST_SHARDS = { "ubuntu-latest": 8, "windows-latest": 8 };
+export const VITEST_SHARDS = { "windows-latest": 8 };
 
-// Test files at once on each platform's runner (AI_BOT_VITEST_WORKERS, vite.config.ts). A Linux shard mostly waits on real
-// servers and fake engines: its 4 vCPU sat 70% idle one file at a time, and four files take a third of the time. A
-// Windows shard one file at a time took 9 to 14 minutes (Nov 10 2026) and set the length of every run that has one;
-// its runner has 4 vCPU too, so it runs two files at once.
-export const VITEST_WORKERS = { "ubuntu-latest": 4, "windows-latest": 2 };
+export const VITEST_WORKERS = { "windows-latest": 2 };
 
 /** ci.yml's vitest matrix: every shard of every selected platform, and which e2e files that platform runs. */
 export function vitestMatrix(oses) {
   return {
     include: oses.flatMap((os) => Array.from({ length: VITEST_SHARDS[os] }, (_, i) => ({
       os, part: `shard ${i + 1}/${VITEST_SHARDS[os]}`, shard: i + 1, shards: VITEST_SHARDS[os], files: "",
-      e2e: os === "ubuntu-latest" ? "all" : "host", node_tests: i === 0, workers: VITEST_WORKERS[os],
+      e2e: "all", node_tests: i === 0, workers: VITEST_WORKERS[os],
     }))),
   };
 }
@@ -368,14 +310,14 @@ export function vitestMatrix(oses) {
 /** What ci.yml runs for a scope on an event whose suite covers `oses`: the
  * selected job ids and the vitest matrix. */
 export function ciOutputs({ checks }, oses) {
-  const platforms = oses.filter((os) => checks.includes(os === "ubuntu-latest" ? "linux-tests" : "host-tests"));
+  const platforms = checks.includes("host-tests") ? oses : [];
   const { include } = vitestMatrix(platforms);
   for (const [check, { part, files, shards, nodeTests }] of Object.entries(VITEST_SUBSETS)) {
-    if (platforms.includes("ubuntu-latest") || !checks.includes(check)) continue;
+    if (platforms.includes("windows-latest") || !checks.includes(check)) continue;
     for (let shard = 1; shard <= shards; shard++) {
       include.push({
-        os: "ubuntu-latest", part: shards > 1 ? `${part} ${shard}/${shards}` : part, shard, shards,
-        files: files.join(" "), e2e: "all", node_tests: nodeTests && shard === 1, workers: VITEST_WORKERS["ubuntu-latest"],
+        os: "windows-latest", part: shards > 1 ? `${part} ${shard}/${shards}` : part, shard, shards,
+        files: files.join(" "), e2e: "all", node_tests: nodeTests && shard === 1, workers: VITEST_WORKERS["windows-latest"],
       });
     }
   }
@@ -391,28 +333,8 @@ export function ciOutputs({ checks }, oses) {
   };
 }
 
-/** The outputs for a static job that does the Linux work itself (on a Boat VM, `AI_BOT_CI_LINUX_IN_STATIC`): the Linux
- * vitest entries, behavior evals and the Linux packaged server smoke become `linux_lanes`
- * (scripts/ci-linux-lanes.mjs), and the jobs left with nothing to run drop out of the selection. */
-export function moveLinuxIntoStatic(outputs) {
-  const vitest = outputs.jobs.includes("vitest") ? outputs.vitest_matrix.include : [];
-  const others = vitest.filter((entry) => entry.os !== "ubuntu-latest");
-  const packagedOs = outputs.packaged_server_os.filter((os) => os !== "ubuntu-latest");
-  const packaged = outputs.jobs.includes("packaged-server");
-  return {
-    ...outputs,
-    jobs: outputs.jobs.filter((job) => job !== "behavior-evals" && !(job === "vitest" && others.length === 0)
-      && !(job === "packaged-server" && packagedOs.length === 0)),
-    // A job that drops out keeps its old matrix: GitHub refuses an empty one, even for a skipped job.
-    vitest_matrix: others.length > 0 ? { include: others } : outputs.vitest_matrix,
-    packaged_server_os: packaged && packagedOs.length > 0 ? packagedOs : outputs.packaged_server_os,
-    linux_lanes: {
-      vitest: vitest.filter((entry) => entry.os === "ubuntu-latest"),
-      evals: outputs.jobs.includes("behavior-evals"),
-      packaged_server: packaged && outputs.packaged_server_os.includes("ubuntu-latest"),
-    },
-  };
-}
+
+
 
 const SHA = /^[a-f\d]{40}(?:[a-f\d]{24})?$/i;
 
@@ -423,13 +345,6 @@ function changedFiles(range) {
   const diff = git(["diff", "--name-only", "--no-renames", "-z", range, "--"]);
   if (!diff || !diff.endsWith("\0")) throw new Error("Empty or invalid changed-path output");
   return diff.slice(0, -1).split("\0");
-}
-
-/** The added and removed lines of a range's code, docs and translations left out. */
-function changedCodeLines(range) {
-  return execFileSync("git", [
-    "diff", "-U0", "--no-renames", "--no-color", "--no-ext-diff", range, "--", ".", ":(exclude)*.md", ":(exclude)docs/**", ":(exclude)src/locales/**",
-  ], { encoding: "utf8", timeout: 30_000, maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] }).split("\n");
 }
 
 async function github(path) {
@@ -444,19 +359,6 @@ async function github(path) {
 }
 
 const ciRuns = async (sha) => (await github(`/actions/workflows/ci.yml/runs?head_sha=${sha}&per_page=100`)).workflow_runs;
-
-/** A pull request's labels as they are now, so a label added after the push counts when the run is re-run; the
- * event's own list when GitHub cannot be read. */
-async function pullRequestLabels(pr) {
-  const fromEvent = (Array.isArray(pr?.labels) ? pr.labels : []).map((label) => label?.name).filter((name) => typeof name === "string");
-  if (!Number.isSafeInteger(pr?.number) || !process.env.GH_TOKEN || !process.env.GITHUB_REPOSITORY) return fromEvent;
-  try {
-    return (await github(`/issues/${pr.number}/labels?per_page=100`)).map((label) => label.name);
-  } catch (error) {
-    console.warn(`CI scope: reading the pull request's labels from its event (${error.message})`);
-    return fromEvent;
-  }
-}
 
 /** Did the commit before this push get a green CI run of its own? Main keeps
  * one run going and one waiting, and a push replaces the waiting run: if the
@@ -491,18 +393,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       }
       const files = changedFiles(`${base}...${head}`);
       scope = selectCiScope(files);
-      vitestOs = LINUX_OS;
-      if (scope.checks.includes("host-tests")) {
-        const why = windowsReason({
-          files,
-          labels: await pullRequestLabels(pr),
-          hostE2e: Object.keys((await import("./testing/host-e2e.ts")).HOST_E2E),
-          lines: () => changedCodeLines(`${base}...${head}`),
-        });
-        if (why) vitestOs = WINDOWS_OS;
-        console.log(why ? `CI scope: Windows runs for ${why}`
-          : `CI scope: nothing here can break Windows first, so its jobs wait for main (label the PR "${WINDOWS_LABEL}" and re-run to run them)`);
-      }
+      vitestOs = WINDOWS_OS;
     } catch (error) {
       console.warn(`CI scope: using all checks because the pull request diff is unavailable: ${error.message}`);
     }
@@ -527,13 +418,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       console.warn(`CI scope: using main's checks because the push diff or its CI is unavailable: ${error.message}`);
     }
   }
-  const linuxInStatic = process.env.AI_BOT_CI_LINUX_IN_STATIC === "true";
-  const outputs = linuxInStatic ? moveLinuxIntoStatic(ciOutputs(scope, vitestOs)) : ciOutputs(scope, vitestOs);
+  const outputs = ciOutputs(scope, vitestOs);
   console.log(`CI scope: ${scope.areas.join(", ")} -> ${outputs.jobs.join(", ") || "static checks only"}`);
-  if (linuxInStatic) {
-    const { vitest, evals, packaged_server: packaged } = outputs.linux_lanes;
-    console.log(`CI scope: this job runs ${vitest.length} Linux vitest lane(s)${evals ? ", behavior evals" : ""}${packaged ? ", the packaged server smoke" : ""}`);
-  }
+  
   appendFileSync(
     process.env.GITHUB_OUTPUT,
     Object.entries(outputs).map(([key, value]) => `${key}=${typeof value === "boolean" ? value : JSON.stringify(value)}\n`).join(""),

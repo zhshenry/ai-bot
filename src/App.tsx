@@ -23,7 +23,7 @@ import { ForkPanel } from "@/components/ForkPanel";
 import { PHONE_LAYOUT, SIDEBAR_AND_NARROW_PANEL_FIT, SIDEBAR_AND_PANEL_FIT, SIDEBAR_INLINE, TWO_SIDE_PANELS_FIT, useMediaQuery } from "@/lib/use-media-query";
 import { anySidePanel, panelsMovingSidebar, sidebarFoldsForPanel, type OpenSidePanels } from "@/lib/sidebar-fold";
 import { preloadConnectedApps } from "@/lib/connected-apps";
-import { ActivityPanel, AnnouncementsPage, BotSettingsDialog, ComputerPanel, FilesView, InboxPanel, LocalVmWorkspace, PluginsPanel, preloadScreens, RemoteAgentSettingsPanel, SkillBurgersPage, RemoteDesktopPanel, RoomPanel, SettingsModal, TeamFilesPage, TeamMapPage, TriggersPage } from "@/components/lazy-screens";
+import { ActivityPanel, AnnouncementsPage, BotSettingsDialog, ComputerPanel, FilesView, InboxPanel, LocalVmWorkspace, PluginsPanel, preloadScreens, RemoteAgentSettingsPanel, RemoteDesktopPanel, RoomPanel, SettingsModal, TeamFilesPage, TeamMapPage, TriggersPage } from "@/components/lazy-screens";
 
 import { closeRoomPanel, useRoomPanelShown } from "@/lib/room-panel";
 import { closeFilePreview, useFilePreview } from "@/lib/file-preview";
@@ -79,7 +79,7 @@ import { AppPreviewPanel } from "@/components/published-apps/AppPreviewPanel";
 import { phoneBackStep, phoneBackSteps } from "@/lib/phone-back";
 import { useDesktopNotificationOpens, useExternalChatLinks } from "@/hooks/use-external-chat-links"; import { useNewBotFromOtherPlace } from "@/lib/places-together";
 import { useReadShownChatOnFocus } from "@/hooks/use-read-shown-chat";
-import { usePresence } from "@/hooks/use-presence"; import { useFeature } from "@/lib/use-feature";
+import { usePresence } from "@/hooks/use-presence";
 import { ChatNotice } from "@/components/ChatErrorBanner";
 import { loadingLine } from "@/lib/app-loading";
 import { useAiSwitchKeeper } from "@/lib/ai-switch";
@@ -168,7 +168,6 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
   const { open: drawerOpen, show: openDrawer, hide: hideDrawer, noteAction: noteDrawerAction, back: drawerBack, backSteps: drawerBackSteps } = useBotListDrawer({ selectedId: state.selectedId, botThread: chatBot?.threadId, groupThread: group?.threadId,
     view: state.activeView, pluginsOpen: state.pluginsOpen, settingsOpen: state.settingsOpen });
   const closeDrawer = useCallback(() => { hideDrawer(); menuButtonRef.current?.focus(); }, [hideDrawer]);
-  const skillBurger = useFeature("skillBurger");
   const roomPanelOpen = useRoomPanelShown({ group, state, simple: !remoteClient });
   const sidePanels: OpenSidePanels = {
     simple: true, remoteClient, bot: (Boolean(bot) && state.settingsOpen) || (executionOpen && Boolean(executionBot)), room: roomPanelOpen, inbox: inboxShown, inboxWide: inboxPanel.wide === true,
@@ -469,8 +468,6 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
         <FilesView />
       ) : state.activeView === "web-panel" ? (
         <WebPanelPage />
-      ) : state.activeView === "skill-burgers" && skillBurger ? (
-        <SkillBurgersPage />
       ) : state.activeView === "announcements" ? (
         <AnnouncementsPage />
       ) : state.activeView === "team-files" && state.config?.team ? (

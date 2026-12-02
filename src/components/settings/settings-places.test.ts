@@ -25,6 +25,7 @@ describe("the places bots cite", () => {
     expect(place("computer-connections")).toBeUndefined();
     expect(place("language")?.path).toBe("Settings → General → Language");
     expect(place("page:about")?.path).toBe("Settings → About");
+    expect(place("page:usage")?.path).toBe("Settings → Token usage");
     expect(place("help")?.path).toBe("Settings → About → Help");
     expect(place("updates")?.path).toBe("Settings → About → Updates");
     expect(place("shortcuts")?.path).toBe("Settings → Keyboard shortcuts");

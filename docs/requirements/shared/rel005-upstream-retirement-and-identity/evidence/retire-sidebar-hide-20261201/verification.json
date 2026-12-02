@@ -1,0 +1,295 @@
+{
+  "date": "2026-12-01",
+  "scope": "Retire sidebar-only Bot hiding across UI, filtering and tools; reject new hiding writes",
+  "tests": {
+    "before": {
+      "total": 192,
+      "passed": 190,
+      "failed": 2,
+      "failures": [
+        {
+          "file": "src/components/TeamSideSwitch.dom.test.ts",
+          "name": "the Just me / Team switch at the top of a team's sidebar lands on a regular bot left with a Show switch off, as the sidebar lists it"
+        },
+        {
+          "file": "server/app-settings/host.test.ts",
+          "name": "reads names the per-bot connected apps switch as the bot panel does, so find reaches it by those words"
+        }
+      ]
+    },
+    "after": {
+      "total": 192,
+      "passed": 191,
+      "failed": 1,
+      "failures": [
+        {
+          "file": "server/app-settings/host.test.ts",
+          "name": "reads names the per-bot connected apps switch as the bot panel does, so find reaches it by those words"
+        }
+      ]
+    },
+    "newFailures": [],
+    "additional": {
+      "places": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "failures": []
+      },
+      "realPiCapabilities": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "failures": []
+      }
+    }
+  },
+  "staticChecks": {
+    "frontendTypes": "pass",
+    "serverTypes": "pass",
+    "oxlint": {
+      "status": "pass",
+      "files": 26
+    },
+    "localeCatalogs": "pass; 9 keys removed per language",
+    "finalViteBuild": "pass",
+    "scopedDesignAudit": {
+      "scope": "7 changed UI implementation files plus DESIGN and UX-CONTRACT",
+      "before": {
+        "errors": 1,
+        "total": 1,
+        "unresolved": 0,
+        "violations": 1,
+        "warnings": 0
+      },
+      "after": {
+        "errors": 1,
+        "total": 1,
+        "unresolved": 0,
+        "violations": 1,
+        "warnings": 0
+      },
+      "newFindings": 0,
+      "existingRule": "form.textarea-resize-missing"
+    }
+  },
+  "runtime": {
+    "url": "http://127.0.0.1:21465",
+    "regularAndDefaultPatchRejected": true,
+    "mixedPatchAtomic": true,
+    "settingsAndMenusRetired": true,
+    "viewports": [
+      [
+        1910,
+        1075
+      ],
+      [
+        430,
+        800
+      ]
+    ],
+    "legacyVisibility": "Persistence compatibility and sidebar unit/DOM tests; runtime UI fixture uses new Bots",
+    "cleanup": {
+      "fixtureExited": 0,
+      "fixtureDataRemoved": true,
+      "viewportReset": true,
+      "tabClosed": true
+    }
+  },
+  "boundaries": {
+    "realUserDataChanged": false,
+    "installedNativeAppVerified": false,
+    "defaultBotLegacyCliE2eRun": false,
+    "archivedBotsAndAccountVisibilityPreserved": true,
+    "committed": false,
+    "pushed": false,
+    "published": false
+  },
+  "sourceSnapshots": [
+    {
+      "file": "src/components/DefaultBotControls.tsx",
+      "beforeSha256": "d50ef86d58866626aa21d6b2f18a7b4d70e01abc60abc8a7997a5771cf1a125a",
+      "afterSha256": "bf2c730e1586f86707a247f6d4212993f8c0752367b6644d3979d0c772928db5"
+    },
+    {
+      "file": "src/components/SidebarBotMenu.tsx",
+      "beforeSha256": "1c0f66346e911c27ddda09803d655ea6a5fc7829e73d8d6133d91ec647796108",
+      "afterSha256": "1bfc3ba66f7c415b3ee05a259e12e27727dfeb0c8efc0dd8d8d054987383ccbf"
+    },
+    {
+      "file": "src/components/bot-panel/SettingsPage.tsx",
+      "beforeSha256": "a7fe48068a29d3c9b213c8157d88054db166b989f1a09e61ad8a74e58696a456",
+      "afterSha256": "5b9856ff68cabb3e473772b2a3bb811c27f684be65e03ce7c9e1dd60b459d239"
+    },
+    {
+      "file": "src/components/bot-settings/IdentitySection.tsx",
+      "beforeSha256": "b4cfc5d0b848a13c1f32cac979fd8196824bff2d5360d8e1f407a950eaa75a75",
+      "afterSha256": "e53af603aa7e8b6896e5e471ee6168eac601212d09970fbb62d62a761b6628cb"
+    },
+    {
+      "file": "src/components/MausBotWelcome.tsx",
+      "beforeSha256": "f28ce785de8be542a030bb1528ec1fa8e54a1e545fc15de039fe9a8f8d796a57",
+      "afterSha256": "4e9a6b49df9e98e18dbdcbc0e46262d4ea033290652f00991f72f056abf9210b"
+    },
+    {
+      "file": "src/components/MausBotWelcome.test.ts",
+      "beforeSha256": "2862c9e7eb6f84f89ed31ad7af2e08a678450366bfbac45b63cc44ff4404125f",
+      "afterSha256": "80d34ed2bbe9ed78851d7feb3b079afbff7faab741a149f8e822105d52b54696"
+    },
+    {
+      "file": "src/lib/default-bot.ts",
+      "beforeSha256": "2284bd5dda03b31dbe19f0602fff3468c457e7785e6c7017e378b68ee4ba6cb2",
+      "afterSha256": "a77225b559a54eca3d08f9924d17184475e4d8279ac53c3d8924435ceabef263"
+    },
+    {
+      "file": "src/lib/default-bot.test.ts",
+      "beforeSha256": "ca781ab2775062dec3e29c5a24a72eccef39429743fb03d4c4002c4431c99d5a",
+      "afterSha256": "ae97b58dc41f1c544d7dbb4a0721479012ad3e4d191a2930bbfed1897db9379a"
+    },
+    {
+      "file": "src/lib/sidebar-layout.ts",
+      "beforeSha256": "2ae02fcdad0a0614bfd77654437c8828503852006f88f0b41e3745884620d28c",
+      "afterSha256": "ea9ab1208e6d39c18c12e126febe04dbfc1a6297567e5960335b98021bb5384c"
+    },
+    {
+      "file": "src/lib/sidebar-layout.test.ts",
+      "beforeSha256": "25dab9e2d7aaf0cfaaeaadafccb2d30c5cee23c3b26b761a1c5ad7019418303e",
+      "afterSha256": "dc0dcb86707dd10c6b36bc4fd9d2fdb3221a0c549d5635712195be2427a4dd3c"
+    },
+    {
+      "file": "src/components/TeamSideSwitch.dom.test.ts",
+      "beforeSha256": "b8c5709f21f24ca747daa3daa1f2eab05e517a42b3647b14dca24c872331819f",
+      "afterSha256": "8d875e67af44499ff7ed9e8d13b446c15d8bfaacfa428207f60c6ab5acbd7ce9"
+    },
+    {
+      "file": "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+      "beforeSha256": "f328737285208f1c4236faf56b20ebdf93f8046c7bbd3254c4f1a11fac505913",
+      "afterSha256": "92e7076eadf36aab5d7662cce60ec9ce16661137b39de298641052dd5ca0923c"
+    },
+    {
+      "file": "src/components/BotRoleFields.dom.test.ts",
+      "beforeSha256": "44428d12235b2c5ecbe267a33f791d431e86c24a4df68ea01fe04354b745351d",
+      "afterSha256": "dfc56c2d391c5414f3db7dac0d272bbb201900630357f540d066ce7b87c70aff"
+    },
+    {
+      "file": "server/default-bot.ts",
+      "beforeSha256": "3790242c1ec7f01c17b2dd3b4a1f9d79f52f7c73b1a8a50a8ef1d29825fcea0f",
+      "afterSha256": "7e48c718176fd00f03603184a6a231d04ed5220c789dffe7cbd1064aa8f04b3e"
+    },
+    {
+      "file": "server/default-bot.test.ts",
+      "beforeSha256": "671f0d26624644729e31f40d8b7385cd39ccaa2e0a3deacabc2e491ed2aa937f",
+      "afterSha256": "7c414caa12c68c3d86f8d82396dcdc81a4c9c999e23bb53d8031a3ae7574b7e1"
+    },
+    {
+      "file": "server/default-bot.e2e.test.ts",
+      "beforeSha256": "ba62463684c295f6537b6859680e25ae2b0d27ae13f25d78ee23fc3468bfb282",
+      "afterSha256": "03062ad3a9861e612096c65d4b1c95772aafeb91d3c15a7c6cf2fcba46c556cd"
+    },
+    {
+      "file": "server/app-settings/registry-bots.ts",
+      "beforeSha256": "7718abc79761cab89eef8be732f35beebcd4113b038b3e6472d9ba5ec4f6c7d5",
+      "afterSha256": "e83e143ce20db976d143549f4bcbeaf0f16b844b0530280618c85caaeecd65e9"
+    },
+    {
+      "file": "server/app-settings/self-bot-settings.ts",
+      "beforeSha256": "bb0cb124eb671e8d92f350c78c0aae53425d20e73ce2592a8990c75784521bdc",
+      "afterSha256": "30aa674b0c30c7e105198d43758b3b56c51a2125aa5fcb61a8e599459b7b8ef7"
+    },
+    {
+      "file": "server/app-settings/self-bot-settings.test.ts",
+      "beforeSha256": "222019fe2f38efcd326437076122442deb7f6ff22c31e4e9bbf7842236f5eb86",
+      "afterSha256": "d8b197436bdc7768c9d84cbfa74dcc2595a414c1795c7b7be78eb8830674f645"
+    },
+    {
+      "file": "server/app-settings/host.test.ts",
+      "beforeSha256": "f4848bd73629d3de946ad3d825751e6bdcdfe0ccdfd244115bc5601839618f84",
+      "afterSha256": "609e082ce8f194686ffe9355b4e97643f98a35b4c25a7869596c2414abc4318f"
+    },
+    {
+      "file": "server/drivers/agents-app-settings-tool.ts",
+      "beforeSha256": "dd292150021eaeb33440bcd13eddae3203bead84a91f42fdb7be7af99e07bedd",
+      "afterSha256": "37e361deac69f6c8a484ed82eaeea6eddb6258a856d3c760aa06d8fdc227414e"
+    },
+    {
+      "file": "server/bot-profile-access.ts",
+      "beforeSha256": "f38b75310e1bd432d964c63c62672e381a88d15356e6a8ab65aaefb21bcafc5b",
+      "afterSha256": "2cc1ba7bf897c931b9ea62ba120b37faf2a21ff7f9de93112eb38afcd984e3f5"
+    },
+    {
+      "file": "server/bot-profile-access.test.ts",
+      "beforeSha256": "6455bac10fab125fffff044774202245fb10ef9c47ec93209d0f81f4392c1793",
+      "afterSha256": "eaf5e36020f6b6ef03509f36ead7983fad7a986859c2cb1c063dc4add5cf91e6"
+    },
+    {
+      "file": "server/bot-capabilities.e2e.test.ts",
+      "beforeSha256": "b86d08374b6f4735e99b37598418e78f96ebaa38e66e79613fb4799675104f3e",
+      "afterSha256": "cebda43b767699ae1484e80bfe20ae7d2914553a67962623baca6a607ab0fa34"
+    },
+    {
+      "file": "shared/default-bot.ts",
+      "beforeSha256": "ac49e53698d8d0903027fa085f4181855e3db241fda04573a81cf46973e36d4f",
+      "afterSha256": "d7cab1ffc723184c2d0b1aeac808f0f183051eded83e87fefac104b77e4a8f56"
+    },
+    {
+      "file": "src/locales/en.json",
+      "beforeSha256": "4914b72c3e8c9155e688c7a10503710e400a438678e218a74ba848cbef354fbd",
+      "afterSha256": "074d2a8b82ab61d86770faada8676d9888aa79b5897c2b00cef7c7786d25723d"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "beforeSha256": "a234819e188bb301317df3cda73e283d0be2a61524e01335a6115e180cc20775",
+      "afterSha256": "2234848fec1f4fd3effad271019de917e45caa623fe0e9ad87af8583caba9a1a"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "beforeSha256": "2d593f6c46298aa7c4eed4f438a58d9cebd83af7079a98e9cd1b7910fcd361ca",
+      "afterSha256": "2d593f6c46298aa7c4eed4f438a58d9cebd83af7079a98e9cd1b7910fcd361ca"
+    },
+    {
+      "file": "UX-CONTRACT.md",
+      "beforeSha256": "0126dc45721025e5efad8437785ccc84cb4562c73413409ca20a069a688c81fb",
+      "afterSha256": "626baeec1275fb059ce5dfb0fef71c4448440d931a948efbbc412fe2fa0d0010"
+    },
+    {
+      "file": "DESIGN.md",
+      "beforeSha256": "f3682776fb41bdbb9b1843e36ace56601b85ac81af07d311fdd2812e9725bec8",
+      "afterSha256": "a077af78505f73753cd1adba7766a0b5d4d0ee5444c881a464cc2bd05050a417"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "beforeSha256": "557b455f3598131411d57e815810340182f02720626fc1089350207db4902873",
+      "afterSha256": "f91c1ba2355c484d3a8cf0a3fd7a226e52fcf6daf30914f4934d15cc63d22650"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+      "beforeSha256": "1f0139ee233413d6de8ee01e1d7641d444275b180509fec439b86bd5bbaf5aaf",
+      "afterSha256": "24638011d16cb80a07bd29e7927680de09727baf9052c9959a34675c92caec45"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa.md",
+      "beforeSha256": "b28130f1ace381937e3d67f4a7982d9ae8a2f3e56a9c216a9bd13c0cf4e613a3",
+      "afterSha256": "5d6005a021a803358aabba57880ef2832854763118f14929e3b5b8f6c3422ff4"
+    },
+    {
+      "file": "docs/requirements/shared/rel009-bot-profile-and-collaboration-permissions/proposal.md",
+      "beforeSha256": "54323cb3586375e3737a89f40b3e6a8df665c8ec87462a467711415485d389f5",
+      "afterSha256": "1b4131115bb94bf1a3aac785de8e99a038e34e25c925e0b34f425f815ae8ba1f"
+    },
+    {
+      "file": "docs/requirements/shared/rel009-bot-profile-and-collaboration-permissions/tools.md",
+      "beforeSha256": "2c388c7a5f831373d55378b3719958fb3f1ef3aee9d767b64e59d4e15a5a31c6",
+      "afterSha256": "c3bacd1f0d8bd93dad1d585d1f422dfbfed56cdbc78ea960d9e2637ded8cb72a"
+    },
+    {
+      "file": "server/app-settings/places.ts",
+      "beforeSha256": "f708adf466a577790651f8bf840a9a1d2d77c24ac13d5c00557c660d73bdfa64",
+      "afterSha256": "28754078093d7f551236c0ec505f70c4abd67e7d388820773c166a59236ba824"
+    },
+    {
+      "file": "docs/requirements/shared/rel009-bot-profile-and-collaboration-permissions/qa.md",
+      "beforeSha256": "3ed93b4ec1039e777b1900083b586ac002a7667d9be6d23ced8f0bc219761cc1",
+      "afterSha256": "476f7ff9cdc631483d6d46013be3d9185db9b16423433f06358f2e0c0899ab12"
+    }
+  ]
+}

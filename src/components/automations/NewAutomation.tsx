@@ -78,7 +78,7 @@ export function NewAutomation({ initialText = "", onClose, onSetUpYourself }: {
             {bots.length > 1 && (
               <label className="mt-3 flex items-center gap-2 text-[13px] text-ink-secondary">
                 {t("automations.newBox.bot")}
-                <Select size="sm" value={botId} onChange={(event) => setBotId(event.target.value)} aria-label={t("automations.newBox.bot")} className="max-w-[220px]">
+                <Select popup="menu" size="sm" value={botId} onChange={(event) => setBotId(event.target.value)} aria-label={t("automations.newBox.bot")} className="max-w-[220px]">
                   {bots.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
                 </Select>
               </label>

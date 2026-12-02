@@ -22,24 +22,23 @@ import { isActiveTurnRefusal, isRemoteScreenshotContention } from "@/lib/remote-
 import { SimpleVpsChoices } from "./SimpleVpsChoices";
 import { placeManagedBy, worksOnChoices, worksOnSelected } from "./WorksOnGrid";
 import { useDesktopCapabilities } from "./DesktopCapabilities";
-import { AndroidDevicePanel, useAndroidUsbDevices } from "./AndroidDevicePanel";
 import { BrowserPanel, type BrowserSignIn } from "./BrowserPanel";
 import { BrowserLogins } from "./bot-panel/browser-logins";
 import { usePanelPage, type PanelPage } from "@/lib/page-open";
 const DataPanel = lazy(() => import("./data/DataPanel").then((module) => ({ default: module.DataPanel })));
 const loadLiveDesktop = () => import("./LiveDesktop").then((module) => ({ default: module.LiveDesktop }));
 const LiveDesktop = lazy(loadLiveDesktop);
-import { browserAvailable, browserUnavailableReason, builtInBrowserEnabled, usbPhoneTakeoverEnabled } from "@/lib/feature-flags";
+import { browserAvailable, browserUnavailableReason, builtInBrowserEnabled } from "@/lib/feature-flags";
 import { parseComputerHelp, transitionComputerControlLease, type ComputerControlAction } from "@/lib/computer-control";
 import { openProviderDesktop, useComputerTakeover } from "./computer-takeover";
 import { SignInBanner } from "./SignInRequestCard";
 import { FullScreenButton } from "./FullScreenButton"; import { LocalScreenPreview } from "./LocalScreenPreview";
-import { LinuxLocalControl } from "./LinuxLocalControl";
+
 import { WindowsLocalControl } from "./WindowsLocalControl";
 import { LocalComputerAutoWarning } from "./LocalComputerAutoWarning";
 import { busyBoatView, instanceSupportsLocalComputer, localComputerDisabledReason, localComputerSelectable, pageOnRemoteServer, persistedComputerSelectionMatches, isReadyBoatState, resolveBoatPanelAction, shouldPollCloudPreview } from "@/lib/local-computer"; import { LendHere } from "./LendComputerSwitch";
-import { moveBetweenTabs, PANEL_TABS, panelTabProps, scrollTabsWithWheel, TAB_PANEL_FOCUS, tabPanelProps, useAndroidTabFallback } from "./computer-panel-tabs";
-import { focusComputerPanelEntry, releaseComputerPanelFocus, useComputerPanelEntry, useComputerPanelEscape } from "@/lib/computer-panel-focus";
+import { moveBetweenTabs, PANEL_TABS, panelTabProps, scrollTabsWithWheel, TAB_PANEL_FOCUS, tabPanelProps } from "./computer-panel-tabs";
+import { COMPUTER_PANEL_OPEN_EVENT, focusComputerPanelEntry, releaseComputerPanelFocus, takeComputerPanelView, useComputerPanelEntry, useComputerPanelEscape } from "@/lib/computer-panel-focus";
 import { PANEL_MIN_WIDTH, useComputerPanelResize } from "./computer-panel-resize";
 import {
   computerPanelTabs,
@@ -150,7 +149,6 @@ export function ComputerPanel({
   const canManageVm = profileBot.computer === "vm" && livePlace === "vm";
   const { capabilities, ready: capabilitiesReady } = useDesktopCapabilities();
   const localAvailable = capabilities.localComputer.available;
-  const isLinux = capabilities.host.platform === "linux";
   const providerSupportsLocal = instanceSupportsLocalComputer(state.instances, bot);
   const localSelectable = placeOffered("local", state.config) && localComputerSelectable({ capabilities, providerSupportsLocal });
   const [localAutoWarningTarget, setLocalAutoWarningTarget] = useState<string | null>(null);
@@ -252,10 +250,8 @@ export function ComputerPanel({
   const [storedPanelView, setPanelView] = useState<ComputerPanelView>(() => readComputerPanelView(bot.id));
   const requestedDataResult = state.dataResultFocus?.botId === bot.id ? state.dataResultFocus : undefined;
   const [dataRequest, setDataRequest] = useState<{ id: string; requestId: number }>();
-  const androidStatus = useAndroidUsbDevices(usbPhoneTakeoverEnabled(state.config));
-  const androidConnected = androidStatus.devices.length > 0;
-  const panelTabs = computerPanelTabs({ androidConnected });
-  const panelView = resolveComputerPanelView(storedPanelView, { androidConnected });
+  const panelTabs = computerPanelTabs();
+  const panelView = resolveComputerPanelView(storedPanelView);
   const panelRef = useComputerPanelEntry(profileBot.id, panelView, false, !hidden);
   const closePanel = () => {
     releaseComputerPanelFocus(panelRef.current, profileBot.id);
@@ -319,6 +315,16 @@ export function ComputerPanel({
   }, [panelTargetKey, bot.id, bot.computer, browserEnabled]);
 
   useEffect(() => {
+    const openRequestedView = () => {
+      const view = takeComputerPanelView(bot.id);
+      if (view) selectPanelView(view);
+    };
+    window.addEventListener(COMPUTER_PANEL_OPEN_EVENT, openRequestedView);
+    openRequestedView();
+    return () => window.removeEventListener(COMPUTER_PANEL_OPEN_EVENT, openRequestedView);
+  }, [bot.id]);
+
+  useEffect(() => {
     if (!requestedDataResult || requestedDataResult.consumed) return;
     explicitPanelView.current = true;
     setDataRequest(requestedDataResult);
@@ -362,7 +368,6 @@ export function ComputerPanel({
     };
   }, [bot.id]);
 
-  useAndroidTabFallback(bot.id, androidStatus, setPanelView);
   useEffect(() => {
     vmReadinessAttempts.current = 0;
   }, [bot.id, bot.computer]);
@@ -586,7 +591,6 @@ export function ComputerPanel({
     retry,
     capabilitiesReady,
     localSelectable,
-    isLinux,
     providerSupportsLocal,
     selectedInstance?.driverKind,
     vmSupported,
@@ -766,7 +770,7 @@ export function ComputerPanel({
   // 15+), so repeated empty frames mean denied.
   const [localMisses, setLocalMisses] = useState(0);
   useEffect(() => {
-    if (panelView !== "computer" || phase !== "local" || !computerStatusCurrent || !window.ogb || isLinux || !pageVisible) return;
+    if (panelView !== "computer" || phase !== "local" || !computerStatusCurrent || !window.ogb || !pageVisible) return;
     let alive = true;
     setLocalMisses(0);
     const shoot = async () => {
@@ -784,12 +788,12 @@ export function ComputerPanel({
       alive = false;
       clearInterval(timer);
     };
-  }, [panelView, phase, computerStatusCurrent, isLinux, pageVisible, bot.busy, bot.id, bot.threadId]);
+  }, [panelView, phase, computerStatusCurrent, pageVisible, bot.busy, bot.id, bot.threadId]);
 
   const frameSrc = !computerStatusCurrent ? null :
     phase === "vm"
       ? vmFrame
-      : phase === "local" && !isLinux
+      : phase === "local"
       ? localFrame
       : cloudPreviewReady || (bot.computer === "cloud" && phase === "starting")
         ? polledFrame && `data:${polledFrame.mime};base64,${polledFrame.png}`
@@ -1314,11 +1318,7 @@ export function ComputerPanel({
         </div>
       ) : panelView === "files" ? (
         <div {...tabPanelProps("files")} className={cn("flex min-h-0 flex-1 flex-col", TAB_PANEL_FOCUS)}>
-          <ComputerFilesPane bot={bot} />
-        </div>
-      ) : panelView === "android" && androidConnected ? (
-        <div {...tabPanelProps("android")} className={cn("flex-1 overflow-y-auto px-4 pt-2", TAB_PANEL_FOCUS)}>
-          <AndroidDevicePanel status={androidStatus} serverPhones={usbPhoneTakeoverEnabled(state.config)} />
+          <ComputerFilesPane key={`${bot.id}:${bot.threadId}`} bot={bot} />
         </div>
       ) : (
       <div {...tabPanelProps("computer")} className={cn("flex-1 overflow-y-auto px-4 pb-4", TAB_PANEL_FOCUS)}>
@@ -1391,7 +1391,7 @@ export function ComputerPanel({
             />
           ) : (
             <div className="flex flex-col items-center gap-2 px-6 text-center text-ink-secondary">
-              {phase === "checking" || phase === "starting" || (phase === "busy-boat" && busyBoat.spinner) || phase === "vm" || (phase === "local" && !isLinux) ? (
+              {phase === "checking" || phase === "starting" || (phase === "busy-boat" && busyBoat.spinner) || phase === "vm" || (phase === "local") ? (
                 <Loader2 size={18} className="animate-spin" />
               ) : phase === "off" ? (
                 <Power size={22} />
@@ -1408,9 +1408,7 @@ export function ComputerPanel({
                   : phase === "vm"
                     ? t("computer.capturingVm")
                   : phase === "local"
-                    ? isLinux
-                      ? t("computer.linuxReady")
-                      : localMisses >= 3
+                    ? localMisses >= 3
                       ? t("computer.needsScreenPerm")
                       : t("computer.capturingLocal")
                     : vmResumable
@@ -1606,7 +1604,7 @@ export function ComputerPanel({
         {canManageCloud && cloudBackend !== "vps" && phase !== "unconfigured" && phase !== "team-boat" && teamComputer?.botId !== bot.id && <CloudComputerRecoveryRow botId={bot.id} name={bot.name} always />}
         {phase !== "team-boat" && (bot.computer !== undefined || computerStatusCurrent) && <>
           <LocalScreenPreview />
-          <LinuxLocalControl />
+          
           <WindowsLocalControl />
         </>}
 

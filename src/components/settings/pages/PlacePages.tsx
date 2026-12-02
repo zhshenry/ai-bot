@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
+import { AccountMemoryDialog } from "../../TeamMemoryDialog";
 import { t } from "@/lib/i18n";
 import { skillsLibraryEnabled } from "@/lib/feature-flags";
 import { useStoreSelector } from "@/state/store-select";
 import { AdminOnly } from "../../AdminOnly";
 import { PausedBotsButton } from "../../AwakeBotsPicker";
-import { BrowserProxyRow, BuiltInBrowserRow, NewBrowserSettings, ServerSitesRow } from "../../BrowserSettingsRows";
+import { BrowserProxyRow, BuiltInBrowserRow, ServerSitesRow } from "../../BrowserSettingsRows";
 import { CustomDomainSettings } from "../../CustomDomainSettings";
 import { DecisionModelSettings } from "../../DecisionModelSettings";
 import { PiModelSettings } from "../../PiModelSettings";
@@ -27,10 +28,9 @@ import { SkillsSection } from "../../SkillsSection";
 import { ThreadConcurrencySettings } from "../../ThreadConcurrencySettings";
 import { PlaceStatusGroup } from "../PlaceStatusRows";
 import { KeysPage } from "../../keys/KeysPage";
-import { BrowserProfilesRow, ExperimentalFeaturesRow } from "../../AppSettingsRows";
+import { BrowserProfilesRow } from "../../AppSettingsRows";
 import { ServerUpdateRow } from "../../ServerUpdateRow";
 import { versionLine } from "../settings-context";
-import { FeatureRow } from "./FeaturesPage";
 import { useSettingsShell } from "../settings-shell";
 import { AdvancedPagePart, AdvancedSection } from "../AdvancedSection";
 
@@ -87,14 +87,18 @@ export function AiPage() {
       <div data-settings-block="providers" className="flex min-w-0 scroll-mt-4 flex-col gap-[var(--settings-section-gap,24px)]">
         <PiModelSettings />
       </div>
-      <div data-settings-block="ai-capabilities" className="scroll-mt-4"><KeysPage bare only={AI_CAPABILITIES} /></div>
-      <AdvancedSection anchor="images" label={t("settings.ai.images")} description={t("imageGen.introShort")}><ImageGenerationSettings showHeading={false} showDescription={false} /></AdvancedSection>
+      <SettingsGroup label={t("aiServices.imagesGroup")} block="image-services">
+        <AdvancedSection anchor="images" label={t("settings.ai.images")} description={t("imageGen.introShort")}><ImageGenerationSettings showHeading={false} showDescription={false} /></AdvancedSection>
+      </SettingsGroup>
       <SettingsGroup label={t("aiServices.voiceCalls")} block="voice-calls">
         <SettingsRows><DeviceCallModeRow /></SettingsRows>
         <AdvancedSection anchor="speech-service" label={t("aiServices.speech")} description={t("aiServices.speechLine")}><SpeechServiceSettings showHeading={false} showDescription={false} /></AdvancedSection>
         <AdvancedSection anchor="realtime-service" label={t("aiServices.realtime")} description={t("aiServices.realtimeLine")}><RealtimeServiceSettings showHeading={false} showDescription={false} /></AdvancedSection>
       </SettingsGroup>
-      <AdvancedSection anchor="routing" label={t("aiServices.decisionsConfig")} description={t("aiServices.decisionsLine")}><DecisionModelSettings showDescription={false} /></AdvancedSection>
+      <SettingsGroup label={t("aiServices.decisionsGroup")} block="decision-services">
+        <AdvancedSection anchor="routing" label={t("aiServices.decisionsConfig")} description={t("aiServices.decisionsLine")}><DecisionModelSettings showDescription={false} /></AdvancedSection>
+      </SettingsGroup>
+      <div data-settings-block="ai-capabilities" className="scroll-mt-4"><KeysPage bare only={AI_CAPABILITIES} /></div>
     </AdminOnly>
   </>;
 }
@@ -103,9 +107,12 @@ export function BotsPage() {
   const { ctx } = useSettingsShell();
   const config = useStoreSelector((state) => state.config);
   const paused = (config?.pausedBots?.length ?? 0) > 0 && config?.awakeLimit !== undefined;
+  const [sharedMemoryOpen, setSharedMemoryOpen] = useState(false);
   return <>
     {paused && <AdvancedPagePart anchor="awake"><SettingsGroup block="awake"><SettingsRows><SettingRow title={t("settings.bots.awakeTitle")} subtitle={t("settings.bots.awakeLine")}><PausedBotsButton /></SettingRow></SettingsRows></SettingsGroup></AdvancedPagePart>}
     {config?.everyBotRules !== undefined && <AdvancedPagePart anchor="rules"><SettingsGroup label={t("settings.bots.sharedRules")} block="rules"><Card><EveryBotRules /></Card></SettingsGroup></AdvancedPagePart>}
+    <AdminOnly><SettingsGroup label={t("teamMemory.title")} block="account-memory"><SettingsRows><SettingRow title={t("teamMemory.title")} subtitle={t("teamMemory.shortDescription")}><button type="button" className="ui-button ui-button-sm" onClick={() => setSharedMemoryOpen(true)}>{t("teamMemory.manage")}</button></SettingRow></SettingsRows></SettingsGroup></AdminOnly>
+    {sharedMemoryOpen && <AccountMemoryDialog onClose={() => setSharedMemoryOpen(false)} />}
     {!(ctx.team && !ctx.admin) && <SettingsGroup label={t("settings.simple.more.limits")} block="limits">
       <SettingsRows selectWidth={160}>
         <div data-settings-block="group-turns" className="contents"><RoomTurnTimeoutSettings /></div>
@@ -113,9 +120,7 @@ export function BotsPage() {
         <ThreadConcurrencySettings />
       </SettingsRows>
     </SettingsGroup>}
-    <SettingsGroup label={t("settings.features.skillBurger")} block="features"><SettingsRows><FeatureRow name="skillBurger" /></SettingsRows></SettingsGroup>
     {skillsLibraryEnabled(config) && <AdvancedPagePart anchor="skills"><div data-settings-block="skills"><SkillsSection /></div></AdvancedPagePart>}
-    <div data-settings-block="early"><ExperimentalFeaturesRow /></div>
   </>;
 }
 
@@ -125,7 +130,7 @@ export function DesktopsPage() {
     <div data-settings-block="runtime-status"><PlaceStatusGroup /></div>
     <AdvancedPagePart anchor="browser"><SettingsGroup label={t("settings.desktops.browserSection")} block="browser">
       <SettingsRows><BuiltInBrowserRow /></SettingsRows>
-      <div data-settings-block="browser-advanced" className="contents"><SettingsRows><ServerSitesRow /><div data-settings-block="browser-proxy" className="contents"><BrowserProxyRow /></div><div data-settings-block="new-browser" className="flex min-w-0 flex-col"><NewBrowserSettings /></div></SettingsRows></div>
+      <div data-settings-block="browser-advanced" className="contents"><SettingsRows><ServerSitesRow /><div data-settings-block="browser-proxy" className="contents"><BrowserProxyRow /></div></SettingsRows></div>
     </SettingsGroup></AdvancedPagePart>
     {place.kind === "server" && !ctx.here && <AdvancedSection anchor="address"><CustomDomainSettings /></AdvancedSection>}
     <AdvancedPagePart anchor="desktops"><AdminOnly><DesktopKinds /></AdminOnly></AdvancedPagePart>

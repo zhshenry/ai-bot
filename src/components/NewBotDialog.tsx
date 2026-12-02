@@ -1,11 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Plus, Trash2, X } from "lucide-react";
-import { api, BotEditorStore, useStore, type Bot, type InstanceInfo, type ModelSelection } from "@/state/store";
+import { api, BotEditorStore, useStore, type Bot } from "@/state/store";
 import { BotCreationDraft, EMPTY_BOT_DEFAULTS } from "@/lib/bot-creation-draft";
 import { createConfiguredBot, preparedBotTemplate } from "@/lib/create-configured-bot";
-import { BOT_ROLES, roleProfilePatch } from "@/lib/bot-roles";
-import { checkerTemplate, readyBot, readyBotTemplate } from "@/lib/ready-bots";
-import { modelName } from "@/lib/simple-model-menu";
 import { chosenPreset, presetDraftPatch, presetGroups, presetPictureFile, presetSummaryLines, type BotPreset } from "@/lib/bot-presets";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -40,19 +37,15 @@ const SECTION_KEYS: Record<Section, LocaleKey> = {
   Model: "botSettings.sections.model", Permissions: "botSettings.sections.permissions", "Voice & alerts": "botSettings.sections.voice",
 };
 
-/** The bot editor over the New bot defaults: saving them (`defaultsMode`), or a ready-made bot from Templates to review
- * before it is created. */
 export function NewBotDialog(props: NewBotDialogProps) {
   return <Layer modal><NewBotEditor {...props} /></Layer>;
 }
 
 interface NewBotDialogProps {
   defaultsMode?: boolean; onClose: () => void; onCreated?: (bot: Bot) => void | Promise<void>;
-  /** A ready-made bot from the Templates gallery, filled in over the person's New bot defaults. */
-  readyBotId?: string;
 }
 
-function NewBotEditor({ defaultsMode = false, onClose, onCreated, readyBotId }: NewBotDialogProps) {
+function NewBotEditor({ defaultsMode = false, onClose, onCreated }: NewBotDialogProps) {
   const isTop = useIsTopLayer();
   const parent = useStore();
   const [, render] = useState(0);
@@ -78,24 +71,17 @@ function NewBotEditor({ defaultsMode = false, onClose, onCreated, readyBotId }: 
   const dialog = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
-  const [checkerModel, setCheckerModel] = useState<{ other: ModelSelection | null; start: ModelSelection } | undefined>(undefined);
   useEffect(() => {
     let cancelled = false;
-    const ready = defaultsMode || !readyBotId ? undefined : readyBot(readyBotId);
-    void api<BotDefaultsAnswer & { checkerModelSelection?: ModelSelection | null }>(`/api/bot-defaults${ready?.checker ? "?checker=1" : ""}`)
+    void api<BotDefaultsAnswer>("/api/bot-defaults")
       .then(result => {
         if (cancelled) return;
-        const defaults = startingTemplate(result, !defaultsMode);
-        const template = ready ? readyBotTemplate(defaults, ready) : defaults;
-        const start = ready?.checker ? checkerTemplate(template, result.checkerModelSelection) : template;
-        const next = new BotCreationDraft(start, () => render(value => value + 1));
-        if (ready) next.role = ready.id;
-        if (ready?.checker && start.profile.modelSelection) setCheckerModel({ other: result.checkerModelSelection ?? null, start: start.profile.modelSelection });
+        const next = new BotCreationDraft(startingTemplate(result, !defaultsMode), () => render(value => value + 1));
         setDraft(next);
         setReady(true);
       }).catch(cause => { if (!cancelled) setError(String(cause)); });
     return () => { cancelled = true; };
-  }, [defaultsMode, readyBotId]);
+  }, [defaultsMode]);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => () => draft.dispose(), [draft]);
   // Disabling the focused Create button drops focus to the page in Chromium.
@@ -169,7 +155,6 @@ function NewBotEditor({ defaultsMode = false, onClose, onCreated, readyBotId }: 
         <button type="button" onClick={() => closeRef.current()} aria-label={t("common.close")}
           className="flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-control hover:text-ink disabled:opacity-40"><X size={18} className="pointer-events-none" /></button>
       </div>
-        {ready && checkerModel !== undefined && <CheckerModelLine bot={bot} {...checkerModel} instances={parent.state.instances} />}
         {team && !defaultsMode && teamName && <WhoCanUse team={teamName} everyone={everyone} disabled={saving} onChange={setEveryone} />}
         {choosesVisibility && (
           <div className="flex flex-wrap items-center gap-2 px-5 pt-3 text-[13px] text-ink-secondary" data-new-bot-visibility>
@@ -225,17 +210,6 @@ function NewBotEditor({ defaultsMode = false, onClose, onCreated, readyBotId }: 
   </div>;
 }
 
-/** Which AI a checker from Templates checks on: another provider's, or, with no other ready, the same one. Only while the
- * review is still on the model it started on: once the person picks another, the picker says which. */
-export function CheckerModelLine({ bot, other, start, instances }: { bot: Bot; other: ModelSelection | null; start: ModelSelection; instances: readonly InstanceInfo[] }) {
-  const selection = bot.modelSelection;
-  if (selection.instanceId !== start.instanceId || selection.model !== start.model) return null;
-  const model = modelName(instances.find(instance => instance.instanceId === selection.instanceId), selection.model);
-  return <p data-new-bot-checker-model={other ? "other" : "same"} className="px-5 pt-3 text-[13px] text-ink-secondary">
-    {other ? t("readyBots.checker.otherAi", { name: bot.name, model }) : t("readyBots.checker.sameAi", { name: bot.name })}
-  </p>;
-}
-
 /** A team bot is its maker's until they share it; this is the one place to share it with everyone from the start. */
 function WhoCanUse({ team, everyone, disabled, onChange }: { team: string; everyone: boolean; disabled: boolean; onChange(everyone: boolean): void }) {
   return <label data-new-bot-shared={everyone ? "everyone" : "me"} className="flex flex-wrap items-center gap-2 border-b border-hairline/40 bg-raised/30 px-5 py-2.5 text-[13px] text-ink-secondary">
@@ -254,7 +228,7 @@ function DraftSection({ active, draft, defaultsMode, owner }: { active: Section;
   const team = useTeamPeople();
   const derived = useBotSettingsDerived(bot);
   if (active === "Identity") return <div className="space-y-4">
-    <StartingRole draft={draft} defaultsMode={defaultsMode} />
+    {!defaultsMode && <StartingRole draft={draft} />}
     <IdentitySection bot={bot} patch={derived.patch} activeState={derived.activeState} mascotMotion={null}
       namePlaceholder={defaultsMode ? t("newBot.randomName") : undefined} />
     <label className="block text-[13px] text-ink-secondary">{t("newBot.team")}
@@ -279,29 +253,24 @@ function DraftSection({ active, draft, defaultsMode, owner }: { active: Section;
   return <VoiceSection bot={bot} derived={derived} />;
 }
 
-function StartingRole({ draft, defaultsMode }: { draft: BotCreationDraft; defaultsMode: boolean }) {
+function StartingRole({ draft }: { draft: BotCreationDraft }) {
   const [presets, setPresets] = useState<BotPreset[]>([]);
   const [loads, setLoads] = useState(0);
   const [error, setError] = useState("");
   const presetPicture = useRef(false);
   useEffect(() => {
-    if (defaultsMode) return;
     let cancelled = false;
     void api<{ presets: BotPreset[] }>("/api/bot-presets")
       .then(result => { if (!cancelled) setPresets(result.presets); })
       .catch(() => { if (!cancelled) setPresets([]); });
     return () => { cancelled = true; };
-  }, [defaultsMode, loads]);
+  }, [loads]);
   const chosen = draft.preset ? presets.find(preset => preset.id === draft.preset!.id) : undefined;
   const choose = async (value: string) => {
     setError("");
     const preset = value.startsWith("preset:") ? presets.find(candidate => candidate.id === value.slice("preset:".length)) : undefined;
     if (!preset) {
       draft.choosePreset(undefined);
-      const role = BOT_ROLES.find(role => role.id === value);
-      draft.chooseRole(role?.id);
-      const look = role && readyBot(role.id)?.look;
-      if (role) draft.patch({ ...roleProfilePatch(role), ...look });
       return;
     }
     draft.patch(presetDraftPatch(preset));
@@ -329,7 +298,7 @@ function StartingRole({ draft, defaultsMode }: { draft: BotCreationDraft; defaul
       setError(cause instanceof Error ? cause.message : String(cause));
     }
   };
-  const roles = BOT_ROLES.map(role => <option key={role.id} value={role.id}>{role.title}</option>);
+  if (presets.length === 0) return null;
   return <div>
     <label className="block text-[13px] text-ink-secondary">{t("newBot.startingRole")}
       <Select size="lg" className="mt-1.5 w-full" value={draft.preset ? `preset:${draft.preset.id}` : ""} onChange={event => void choose(event.target.value)}>
@@ -337,7 +306,6 @@ function StartingRole({ draft, defaultsMode }: { draft: BotCreationDraft; defaul
         {presetGroups(presets).map(group => <optgroup key={group.label} label={group.label}>
           {group.presets.map(preset => <option key={preset.id} value={`preset:${preset.id}`}>{preset.name}</option>)}
         </optgroup>)}
-        {presets.length ? <optgroup label={t("newBot.builtInRoles")}>{roles}</optgroup> : roles}
       </Select>
     </label>
     {chosen && <div className="mt-2 space-y-1 rounded-lg bg-card px-3 py-2.5 text-[13px] text-ink-secondary" data-new-bot-preset>

@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-02",
+  "typecheckUi": {
+    "command": "node node_modules/typescript/bin/tsc -b --pretty false",
+    "exitCode": 0
+  },
+  "compileServer": {
+    "command": "node node_modules/typescript/bin/tsc -p tsconfig.server.build.json --pretty false",
+    "exitCode": 0
+  },
+  "bundleServer": {
+    "command": "node scripts/bundle-server.mjs",
+    "exitCode": 0
+  },
+  "buildUi": {
+    "command": "node node_modules/vite/bin/vite.js build --outDir .aibot-scratch/build/ui/rel007-im-20261202",
+    "exitCode": 0,
+    "warning": "Existing large chunk warning"
+  },
+  "lint": {
+    "command": "node node_modules/oxlint/bin/oxlint --deny-warnings <changed sources>; server/index.ts separately",
+    "exitCode": 0
+  },
+  "locale": {
+    "command": "node scripts/generate-locale.mjs --check",
+    "exitCode": 0
+  },
+  "settingsPlaces": {
+    "verifiedIn": "settings-places.test.ts in focused Vitest report"
+  },
+  "typecheckAllServer": {
+    "command": "node node_modules/typescript/bin/tsc -p tsconfig.server.json --noEmit --pretty false",
+    "exitCode": 1,
+    "existingErrors": [
+      "server/mcp-remote-proxy.test.ts:153",
+      "server/trigger-tools.test.ts:92"
+    ]
+  },
+  "focusedTests": {
+    "files": 11,
+    "total": 121,
+    "passed": 121
+  },
+  "isolatedDesktop": {
+    "status": "passed",
+    "checks": 6
+  },
+  "bundledChannels": {
+    "status": "passed",
+    "checks": 3,
+    "temporaryServiceDataRemoved": true
+  },
+  "temporarySourceServiceDataRemoved": true,
+  "realAccounts": false,
+  "installedRelease": false
+}

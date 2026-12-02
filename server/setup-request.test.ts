@@ -39,6 +39,8 @@ describe("the Set me up offer", () => {
     const other = s.store.createTask(s.bot.id, "Another chat", false)!;
     expect(openSetupOffer(s.store, s.bot.id, other.threadId)).toBeNull();
     s.store.patchBot(s.bot.id, { description: "Files bugs." });
+    expect(openSetupOffer(s.store, s.bot.id, s.threadId)).not.toBeNull();
+    s.store.patchBot(s.bot.id, { soul: "Files bugs." });
     expect(openSetupOffer(s.store, s.bot.id, s.threadId)).toBeNull();
   });
 
@@ -134,7 +136,7 @@ describe("pressing Set me up", () => {
     const s = setup();
     s.store.patchBot(s.bot.id, { soul: "Only water the garden." });
     expect(askForSetup(s.store, s.bot.id, s.threadId, "en")).toEqual({
-      ok: false, status: 409, error: "This bot already has instructions. To change its job, type /setup and what you'd like it to do.", errorKey: "serverError.setup.hasInstructions",
+      ok: false, status: 409, error: "This bot already has role instructions. To change its job, type /setup and what you'd like it to do.", errorKey: "serverError.setup.hasInstructions",
     });
     const fresh = setup();
     fresh.take(fresh.say("hello"));
@@ -241,7 +243,7 @@ describe("the line after the press", () => {
   it("clears without setting up when the bot was given instructions after the press", () => {
     const s = setup();
     askForSetup(s.store, s.bot.id, s.threadId, "en");
-    s.store.patchBot(s.bot.id, { description: "Files bugs." });
+    s.store.patchBot(s.bot.id, { soul: "Files bugs." });
     const line = s.say("sort my inbox");
     expect(s.take(line)).toBe(false);
     expect(s.waiting()).toBeUndefined();

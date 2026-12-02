@@ -1,0 +1,36 @@
+{
+  "status": "passed",
+  "scope": "Isolated HOME, data and Electron profile; Google OAuth/MCP routes intercepted by an owned loopback protocol fixture. Actual Pi SDK with a loopback model. No real Google account, mail or model API.",
+  "checks": [
+    "Chinese Email category has Gmail and ordinary mail. Gmail collects OAuth client configuration, creates one disabled official MCP connection and encrypts its client secret before authorization.",
+    "OAuth cancellation consumes no token. Google-shaped consent validates PKCE, client credentials, scopes and callback state; real callback and stdio MCP probing succeed before enabling the card.",
+    "Actual Pi reads a synthetic Gmail message. Full access still displays Google's exact send preview, resumes only after allow-once, sends once, and rejects the second action without a lasting grant or automatic retry.",
+    "The initial short-lived access token refreshes through the configured Google-shaped token endpoint; MCP probing and the Pi turn succeed with the replacement token.",
+    "English dark 430px Email category has no horizontal overflow. Disconnect disables Gmail and revokes its token through the fixture endpoint."
+  ],
+  "pageErrors": [],
+  "fixture": {
+    "url": "http://127.0.0.1:28124",
+    "pid": 82880,
+    "dataDir": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\rel007-gmail-20261202\\temp\\aibot-verify-data-14C7zv",
+    "logPath": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\rel007-gmail-20261202\\temp\\aibot-verification-evidence\\server-1796152584261-85604.log"
+  },
+  "googleCounts": {
+    "token": 1,
+    "refresh": 1,
+    "revoke": 1,
+    "denied": 1
+  },
+  "sent": [
+    {
+      "to": "fixture@example.test",
+      "subject": "APPROVED"
+    }
+  ],
+  "rpcMethods": [
+    "server/discover",
+    "tools/list",
+    "tools/call"
+  ],
+  "fixtureDataRemoved": true
+}

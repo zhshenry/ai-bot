@@ -1,0 +1,43 @@
+{
+  "before": {
+    "passed": 31,
+    "failed": 2
+  },
+  "after": {
+    "passed": 31,
+    "failed": 2
+  },
+  "existingFailures": [
+    "counts a saved Skill Burger among the bot's skills only while Skill Burger is on",
+    "lists what the bot made in every conversation, newest first, each with the conversation it came from"
+  ],
+  "newFailures": [],
+  "checks": {
+    "types": "passed",
+    "lint": "passed",
+    "locales": "passed",
+    "uiBuild": "passed",
+    "whitespace": "passed"
+  },
+  "renderedComponents": [
+    "ComputerFilesPane has only working folder and collapsed permissions even with file changes",
+    "Library retains CSV preview and save controls",
+    "Library downloads through exact shared message and encoded URL",
+    "Library retains outside-workspace refusal and clears stale errors on thread switch"
+  ],
+  "browser": {
+    "status": "unavailable",
+    "reason": "Windows GetCursorPos failed with access denied (0x80070005) before page inspection",
+    "newScreenshots": false
+  },
+  "fixture": {
+    "isolatedOnly": true,
+    "simulatedPiFileReplyPrepared": true,
+    "stopped": true
+  },
+  "release": {
+    "committed": false,
+    "pushed": false,
+    "published": false
+  }
+}

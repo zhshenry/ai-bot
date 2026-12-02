@@ -12,7 +12,7 @@ describe("named links into a bot's settings", () => {
   it("opens settings exactly as toggleSettings did, with or without a bot", () => {
     const dispatch = vi.fn();
     openBotSettings(dispatch, "usage");
-    openBotSettings(dispatch, "access", { botId: "atlas", page: "apps" });
+    openBotSettings(dispatch, "access", { botId: "atlas", page: "folder" });
     expect(dispatch.mock.calls).toEqual([
       [{ type: "toggleSettings", open: true, section: "usage" }],
       [{ type: "toggleSettings", open: true, section: "access", botId: "atlas" }],
@@ -21,13 +21,21 @@ describe("named links into a bot's settings", () => {
   });
 
   it("lands the access callers on the Simple page that holds what they are about, else on the Computer tab", () => {
-    expect(linkTarget("access", link({ section: "access", page: "apps" }))).toEqual({ tab: "details", page: "apps" });
-    expect(linkTarget("access", link({ section: "access", page: "folder" }))).toEqual({ tab: "details", page: "folder" });
-    // MCP servers are listed on the apps page; Simple mode has no tool-selection page, so that link opens the Computer tab.
-    expect(linkTarget("access", link({ section: "access", page: "mcp" }))).toEqual({ tab: "details", page: "apps" });
+    expect(linkTarget("access", link({ section: "access", page: "apps" }))).toEqual({ tab: "computer" });
+    expect(linkTarget("access", link({ section: "access", page: "folder" }))).toEqual({ tab: "computer" });
+    expect(linkTarget("access", link({ section: "access", page: "mcp" }))).toEqual({ tab: "computer" });
     expect(linkTarget("access", link({ section: "access", page: "tools" }))).toEqual({ tab: "computer" });
     // A plain Access link (the team map's computer button) still opens the Computer tab, where Works on lives.
     expect(linkTarget("access", link({ section: "access" }))).toEqual({ tab: "computer" });
+  });
+
+  it.each(["apps", "mcp"] as const)("opens the unified Apps window for a %s link", page => {
+    const dispatch = vi.fn();
+    openBotSettings(dispatch, "access", { botId: "atlas", page });
+    expect(dispatch.mock.calls).toEqual([
+      [{ type: "toggleSettings", open: false }],
+      [{ type: "togglePlugins", open: true, surface: page }],
+    ]);
   });
 
   it("lands a link that names a card on that card, on its section's tab, and on no other section", () => {

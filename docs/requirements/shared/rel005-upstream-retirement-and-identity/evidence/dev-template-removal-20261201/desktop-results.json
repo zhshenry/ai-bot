@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "scope": "Isolated Electron, temporary home/profile/data, synthetic existing Dev only",
+  "browser": "Browser plugin not available; regular local Playwright via owned Electron CDP",
+  "checks": [
+    "Chinese gallery has four templates, no empty category, and Dev/coding searches return none",
+    "Retained Quill preview still opens by keyboard and Back restores the four-template gallery",
+    "English dark narrow gallery retains four templates without overflow or an empty Everyday category",
+    "Existing synthetic Dev and its memory are unchanged; no extra Bot or renderer exception"
+  ],
+  "pageErrors": []
+}

@@ -4,6 +4,19 @@
 
 日期：2026-11-29。状态：源码实施完成，平台验收待补。改动在本地；未提交、推送或发版，未操作线上服务和用户工作区。
 
+## 应用授权入口统一
+
+2026-12-01，本地源码及专项隔离验收完成。邮箱、内置 MCP 应用、自定义 MCP 在应用卡片的默认收起区管理逐 Bot 权限；Bot 设置移除独立入口，旧 apps／mcp 跳转打开统一应用窗口。连接继承规则与服务端授权不变。修改单个应用时同时修复保留其他应用账号范围的问题，Bot 的连接权限类型复用已有共享契约。
+
+- 修改前专项 106/106；修改后 7 文件 114/114。新增覆盖默认继承与原限制不因查看而改变、单 Bot 授权、其他应用只读及账号范围和工具选择保留、保存失败与重试、重复操作阻止、管理员边界、MCP 归属与健康限制、旧链接重定向。内置 MCP 卡片验证权限直接保存且不离开应用窗口。
+- 扩展到应用面板的 11 文件 152 项中 151 通过，1 条非本次范围断言失败：`PluginsPanel.i18n.test.ts` 的聊天内 Gmail 连接卡片仍要求「安全连接」，当前 `ConnectorCard` 对非 MCP 卡片返回退役不可用态。本次未修改该组件或断言。
+- `node node_modules/typescript/bin/tsc -b --pretty false`、服务端 `tsc -p tsconfig.server.json`、变更文件 Oxlint、`node scripts/generate-locale.mjs --check` 和独立目录 Vite 构建通过。仅更新已复核文案的源哈希。
+- 变更界面源码副本的严格静态审计：修改前与修改后均为同两条问题，分别是邮箱旧表单未声明 noValidate、Bot 设置已有 textarea 未声明 resize-none；新授权组件无新增发现。全仓审计未在限定时间内完成，不据此声明全仓通过；保持本次入口调整的范围。
+- 隔离服务器 `http://127.0.0.1:20995` 使用独立临时 HOME／数据和回环假 MCP。真实页面中初始 Dev 受限关闭、Minutes 继承开启；开启 Dev 显示已保存，刷新后权限保留。其他 Bot 不变，Bot 设置中「可使用的应用」数量为零。键盘 Space 保存后保留开关焦点；600×800 CSS 像素时页面无横向溢出，授权区 clientWidth 与 scrollWidth 同为 443；控制台错误与警告为零。截图已查看。
+- 浏览器使用 CUA 的隔离隐藏标签；未使用用户应用或数据。邮箱保存／失败／重试与权限边界通过组件验证，未验证真实邮箱传输；内置餐饮服务使用 DOM 组件夹具，未连接真实账号；本次未执行新的全量或安装验收。
+
+[汇总](evidence/app-bot-access-20261201/verification.json)、[专项测试](evidence/app-bot-access-20261201/tests-focused.json)、[扩展测试](evidence/app-bot-access-20261201/tests-expanded.json)、[浏览器检查](evidence/app-bot-access-20261201/browser-checks.json)、[修改前静态审计](evidence/app-bot-access-20261201/audit-before.json)、[修改后静态审计](evidence/app-bot-access-20261201/audit-after.json)、[应用授权区](evidence/app-bot-access-20261201/apps-desktop.jpg)、[窄窗](evidence/app-bot-access-20261201/apps-narrow.jpg)与[Bot 设置](evidence/app-bot-access-20261201/bot-settings.jpg)。本地修改，未提交、推送、部署、打包或发布。
+
 ## 左侧列表展开与自动折叠
 
 2026-11-30，左栏头部增加展开／收起按钮，自动折叠后按钮与 Ctrl+\\ 仍有效。聊天优先使用 520→480px 弹性空间，自动恢复展开额外预留 64px。手动展开优先保留左栏，资料与电脑不足并排时切换显示；全部右侧内容关闭后恢复自动布局，主动选择图标栏的偏好仍保存。
@@ -400,3 +413,272 @@
 中间测量是在快捷键已复用分组、标题行高度尚未统一时执行，记录了普通分组 74px 与 AI／保险库 80px 的差异；不作为改动前快捷键页面的截图。最终验收只浏览临时工作区并调整临时语言／主题，没有写入用户资料或凭据。
 
 [汇总](evidence/settings-heading-alignment-20261130.json)、[快捷键与标题导航回归](evidence/settings-heading-alignment-20261130-tests.json)、[共享组件回归](evidence/settings-heading-alignment-20261130-primitives-tests.json)、[中间测量](evidence/settings-heading-alignment-20261130-probe.json)、[最终测量](evidence/settings-heading-alignment-20261130-rendered.json)、[通用](evidence/settings-heading-alignment-20261130-app-desktop-zh.png)、[快捷键](evidence/settings-heading-alignment-20261130-shortcuts-desktop-zh.png)、[AI](evidence/settings-heading-alignment-20261130-ai-desktop-zh.png)、[保险库](evidence/settings-heading-alignment-20261130-vault-desktop-zh.png)、[中文窄窗](evidence/settings-heading-alignment-20261130-shortcuts-narrow-zh.png)、[英文窄窗](evidence/settings-heading-alignment-20261130-shortcuts-narrow-en.png)。未提交、推送、打包或发布。
+
+## 模板创建身份精简
+
+2026-11-30，NewBotDialog 仅在现成模板创建时隐藏 StartingRole，新建默认值保留原角色选择。BotProfileAvatarCard 复用现有 BotEditorContext.draft 区分草稿与已保存 Bot；草稿不挂载 AI 头像生成，上传、裁剪和吉祥物沿用原逻辑，已保存编辑器仍显示生成入口。中英文 identity.title 及占位文案与资料栏的 Job／职务统一，名称和简介不变；底层 name、title、description 字段及已保存 Bot 均未迁移，没有新增简称字段。
+
+**回归与静态检查：** NewBotDialog、BotProfileAvatarCard、ReadyBotGallery、bot-creation-draft、create-configured-bot、ready-bots 六个文件 78 项全部通过。新增用例验证模板不能再被初始角色选择覆盖、默认值仍可选择角色，以及草稿隐藏生成时保留上传／吉祥物、已保存编辑器保留生成。前端类型、四个变更 TS 文件 Oxlint、语言目录及独立 Vite 构建通过；语言检查修改前也通过，源哈希仅变化 locales.zh.botSettings.identity.title 与 titlePlaceholder 两项。Python 静态 UI 审计因未安装解释器未运行。
+
+**隔离界面：** 8 项真实 Electron 检查通过。1150px 中文模板身份页无初始角色和 AI 生成区域，保留上传、吉祥物与职务字段；模板 Assistant 的 SOUL 仍含原规则。编辑草稿不增加 Bot；430px 中文布局无横向溢出。经真实界面创建后，通过隔离 API 核对编辑后的名称、职务、模板 SOUL 和简介均已保存，Bot 总数只加一；再次打开模板并取消不增加 Bot。英文深色在桌面与 430px 窄窗使用 Job 文案且保留相同边界。四张截图已查看。
+
+所有写入仅发生在验证器创建的临时工作区，没有读取真实凭据或调用真实图片厂商。已保存 Bot 的生成入口由组件回归覆盖，未执行真实图片生成，也没有打开系统文件选择器上传头像。
+
+[汇总](evidence/template-bot-identity-20261130.json)、[回归](evidence/template-bot-identity-20261130-tests.json)、[界面运行](evidence/template-bot-identity-20261130-rendered.json)、[身份页顶部](evidence/template-bot-identity-20261130-identity-top-zh.png)、[身份字段](evidence/template-bot-identity-20261130-identity-fields-zh.png)、[中文窄窗](evidence/template-bot-identity-20261130-identity-narrow-zh.png)、[英文窄窗](evidence/template-bot-identity-20261130-identity-narrow-en.png)。未提交、推送、打包或发布。
+
+## 模板只读创建预览
+
+2026-11-30，现成 Bot 模板入口使用 ReadyBotPreview，顶部显示实际草稿的头像、名称、职务与简介，下方分角色设定、记忆、技能、例行任务和应用。分类使用原生按钮、aria-current、aria-controls 及具名内容区；正文按文本呈现，不执行模板中的 HTML。预览不挂载资料编辑器，新建默认值仍走原 DraftSection；创建共享范围、原生批准、模型校验、提交锁与失败清理沿用原逻辑。应用名称字典从模板列表移到 ready-bots，与预览共用，未改变名称。
+
+**回归与静态检查：** ReadyBotPreview、NewBotDialog、BotProfileAvatarCard、ReadyBotGallery、bot-creation-draft、create-configured-bot、ready-bots 七个测试文件共 81 项全部通过。新增三项 DOM 用例验证纯文本／无编辑控件、分类切换及启停状态、不改草稿和空状态；模板分支用例改为验证挂载预览、默认值保留原编辑器。前端类型、六个变更 TS 文件 Oxlint、语言目录与独立 Vite 构建通过，十个新文案哈希无其他键变化。Python 静态 UI 审计因未安装解释器未运行。
+
+**隔离界面：** 12 项真实 Electron 检查通过。1150px 中文 Inbox 预览及五个分类均无 input、textarea、select 或可编辑正文，身份信息与模板一致；应用分类用 Enter 切换。浏览不增加 Bot。430px 中文无水平溢出；真实创建后重新读取最终资料，名称、职务、简介和 SOUL 保持模板值，包含的例行任务均暂停。随后从原 Bot 资料栏修改职务，并通过隔离 API 确认保存。重新打开模板再取消不增加 Bot；英文深色 430px 预览继续只读。五张截图已查看。
+
+首次脚本保存了创建流程中间的 Bot 响应，在资料写入完成前检查 SOUL，发生时序断言失败；最终脚本在创建弹窗关闭后重新读取最终资料通过，没有为此修改产品创建逻辑。技能非空、记忆非空及空状态由 DOM 回归覆盖；原生界面实测模板的技能／记忆为空、例行任务与应用非空。只创建并编辑临时工作区中的一个 Bot，没有连接真实邮箱、启用例行任务、访问真实凭据或调用真实模型厂商。
+
+[汇总](evidence/template-bot-preview-20261130.json)、[回归](evidence/template-bot-preview-20261130-tests.json)、[界面运行](evidence/template-bot-preview-20261130-rendered.json)、[资料概览](evidence/template-bot-preview-20261130-overview-zh.png)、[例行任务](evidence/template-bot-preview-20261130-routines-zh.png)、[中文窄窗](evidence/template-bot-preview-20261130-narrow-zh.png)、[创建后编辑](evidence/template-bot-preview-20261130-edited-after-creation-zh.png)、[英文窄窗](evidence/template-bot-preview-20261130-narrow-en.png)。未提交、推送、打包或发布。
+
+## 模板库卡片与详情优化
+
+2026-11-30，参考用户提供的 Grok Bot 截图调整模板库。顶部使用原有分类按钮与全宽搜索框，现成 Bot 卡片居中展示现有头像、名称和职务；完整介绍进入详情阅读。社区模板采用同样的轻底色卡片，保留真实简介、成员数、技能数、应用及配置时间。卡片使用单一原生按钮，具有完整可访问名称；没有虚构作者或认证标记。详情头像、名称与说明纵向排列，顶部增加返回模板按钮，页脚仍需确认创建。
+
+**行为边界：** 分类仍仅筛选现成 Bot，搜索仍匹配现成 Bot 与社区目录；组织库、模板数据及包导入逻辑不变。返回恢复搜索、分类与原卡片焦点。旧配对客户端分支仍使用既有直接创建行为，其卡片沿用“添加”动作名称；普通入口使用“查看”。数量上限、创建校验、默认值编辑及共享权限沿用原实现。
+
+**回归与静态检查：** ReadyBotGallery、TeamLibraryPanel、ReadyBotPreview、NewBotDialog、BotProfileAvatarCard、ready-bots、create-configured-bot、bot-creation-draft 共 8 个文件 83 项全部通过。前端类型、六个变更 TS 文件 Oxlint、语言目录与独立 Vite 构建通过；源哈希仅新增 locales.zh.readyBots.viewAria。构建仍有已有的大 chunk 提示。Python 静态 UI 审计因没有已安装的解释器未运行，没有将其列为通过。
+
+**隔离界面：** 12 项真实 Electron 检查通过。1150px 中文模板库保留 13 个现成 Bot 与 16 个社区模板，分类位于搜索上方，搜索框宽度 974px、控件高度 44px，卡片四列且没有嵌套交互控件。首次社区目录请求用隔离脚本模拟 503，现成 Bot 仍可见，重试随后读取真实隔离目录成功。设计分类只保留 Lens；无匹配查询保留筛选与搜索。Enter 打开只读详情，返回后查询、分类及焦点恢复且 Bot 数不变；社区卡片也可用 Enter 打开既有包详情，返回保留查询，不自动导入。430px 中文与英文深色模板库均为单列，模板库和详情没有水平溢出。最后实际创建一个临时 Inbox Bot，名称、职务、简介与 SOUL 保持模板数据，包含的一项例行任务仍暂停。七张代表截图已查看。
+
+全部运行与写入发生在独立验证器创建的临时工作区。社区首次失败为前端状态模拟，其后的目录读取、包详情与创建均使用隔离服务；未导入社区团队、连接真实邮箱、调用真实模型或修改用户正式数据。组织库与旧配对客户端没有在原生窗口连接实测，既有分支由回归覆盖。
+
+[汇总](evidence/template-marketplace-20261130.json)、[回归](evidence/template-marketplace-20261130-tests.json)、[界面运行](evidence/template-marketplace-20261130-rendered.json)、[模板库](evidence/template-marketplace-20261130-gallery-zh.png)、[社区卡片](evidence/template-marketplace-20261130-community-zh.png)、[只读详情](evidence/template-marketplace-20261130-detail-zh.png)、[社区包详情](evidence/template-marketplace-20261130-package-detail-zh.png)、[中文窄窗](evidence/template-marketplace-20261130-gallery-narrow-zh.png)、[英文深色窄窗](evidence/template-marketplace-20261130-gallery-narrow-en.png)、[英文深色详情](evidence/template-marketplace-20261130-detail-narrow-en.png)。未提交、推送、打包或发布。
+
+## 社区模板展示移除
+
+2026-11-30，按用户截图移除模板库整个社区区块。TeamLibraryPanel 不再加载社区目录、读取社区详情或执行社区包导入，社区标题、卡片、加载和重试状态一并删除；组织模板详情分支保留。新增闲置的前端 team-catalog 辅助模块删除，中英文各移除 24 个社区专用文案，翻译哈希同步移除。现成 Bot 搜索无匹配时沿用原提示，清空后恢复列表。服务端团队定义、推荐流程及已有用户数据不改动。
+
+**回归与静态检查：** 7 个文件共 72 项中 71 通过、1 失败。失败是 org-library.test.ts 仍期待“Update MausBot to add this”，当前界面为“Update AI Bot to add this”；该测试、组织库渲染器和对应文案未在本次修改，已保存本次修改前后相同的 orgLibrary.updateApp 模板值作为核对记录，没有为取得绿色改写该断言。前端类型、三个变更 TS 文件 Oxlint、12082 个中英文文案与独立 Vite 构建通过。Python 静态 UI 审计因未安装解释器未运行。
+
+**隔离界面：** 7 项真实 Electron 检查通过。1150px 中文及 430px 中文／英文深色模板库保留 13 个现成 Bot，不含社区标题和卡片；打开、搜索、预览、返回及创建期间 /api/team-library/ 请求数为零。查询无匹配时有提示，清空后恢复列表；设计分类、键盘 Enter、只读预览、返回后分类和卡片焦点保持可用。实际在临时工作区创建一个 Inbox Bot，模板名称、职务与 SOUL 保留，包含的例行任务仍暂停。四张截图已查看，无水平溢出。组织模板分支未连接真实组织验收；现存组织库回归失败按上文保留。
+
+[汇总](evidence/community-templates-removal-20261130.json)、[回归](evidence/community-templates-removal-20261130-tests.json)、[界面运行](evidence/community-templates-removal-20261130-rendered.json)、[品牌断言核对](evidence/community-templates-removal-20261130-brand-assertion-baseline.json)、[移除文案](evidence/community-templates-removal-20261130-removed-locale-keys.json)、[模板库底部](evidence/community-templates-removal-20261130-gallery-bottom-zh.png)、[中文空结果](evidence/community-templates-removal-20261130-empty-zh.png)、[中文窄窗](evidence/community-templates-removal-20261130-narrow-zh.png)、[英文深色空结果](evidence/community-templates-removal-20261130-empty-narrow-en.png)。未操作真实用户配置，未提交、推送、打包或发布。
+
+## Bot 审批入口去重
+
+此节为首次去重的历史记录；随后用户确认普通 Bot 不区分多个对话，最终实现与验收见 [Bot 审批统一到持续聊天](#bot-审批统一到持续聊天)。下述输入框审批菜单已在最终实现中移除，历史证据不覆盖当前状态。
+
+2026-12-01，Bot 设置的「行动之前」移除下方重复的当前对话菜单，只保留 Bot 级切换，并明确「适用于这个 Bot 的所有对话」。当前对话的原选择集中到输入框「＋ → 当前对话审批方式」，保留引擎对应选项、命令允许列表和原确认／权限机制；对话覆盖值不同时，输入框继续显示原状态胶囊。未更改默认模式、保存字段或服务端策略。
+
+主输入框的原平面菜单不支持子菜单，因此有对话审批时复用既有 SidebarPopoverMenu；紧凑触发按钮及 280px 菜单宽度保留，群聊原菜单不增加 Bot 审批项。没有新增第二套子菜单、审批处理器或接口。
+
+| 验证 | 实际结果 |
+| --- | --- |
+| 组件基线 | 8 文件 118 项，116 通过、2 失败；均为 Composer.phone.test.ts 对已退役布局的既有断言。 |
+| 最终回归 | 9 文件 125 项，123 通过、相同 2 项失败。新增 6 条设置范围／旧模式保护用例，以及 1 条输入框当前对话范围用例均通过。 |
+| 类型与静态检查 | 前端 tsc -b、6 个改动代码文件的 oxlint、语言包检查均通过；本次中英文各新增 2 个范围文案键，语言包检查通过；其他并行新增键保留，不计入本次文案范围。 |
+| 构建 | 独立 Vite 构建通过，保留项目已有分块大小提示。 |
+| 设计审计 | 三个改动组件及设计约定的前后同范围严格审计均仅有 SettingsPage 原有对外简介 textarea 的 resize-y 提示，新增发现为零；不宣称全仓库审计通过。 |
+| 实际保存 | 独立临时数据、脚本 Pi 夹具及实际构建；Bot 设置从请求批准切到完全访问，输入框对话菜单同步显示完全访问。随后只将当前对话改为请求批准，Bot 默认值仍为完全访问；刷新后保留。接口另行确认 Bot=full、当前 task=ask，独立对照 Bot 仍为 ask。 |
+| 界面与键盘 | 桌面 1910×1075、窄窗 CSS 600×800 均通过。审批卡片只含一组切换；窄窗文档宽度 600、子菜单右边界约 592，无横向溢出。右方向键展开子菜单，第一次 Esc 返回当前对话审批行，第二次 Esc 返回「添加」按钮。 |
+| 清理与控制台 | 浏览器应用日志无 error／warn；窗口尺寸已恢复，临时标签页已关闭，夹具通过自己的 close 流程正常退出并清理临时数据。未操作用户正式应用或数据。 |
+
+保留的两条失败：手机旧 Advanced 布局断言期待 place 菜单，以及宽屏 quiet footer；本次没有恢复这些退役布局。既有组件基线及最终批次还打印了未模拟的 localhost:3000 只读连接 EACCES；这些请求未到达服务。实际界面使用独立 21035 端口，所有保存均有结果核对。
+
+目前普通 Bot 使用一条持续聊天。本次实际验证 Bot 默认值、当前持续聊天的覆盖值及另一个 Bot，未在运行中创建额外普通聊天；既有旧模式、受限提供方与远程客户端分支由组件回归覆盖。未验收原生安装包、真实模型执行或真实权限弹窗，也未提交、推送或发布。
+
+[汇总与源文件哈希](evidence/approval-entry-20261201/verification.json) · [组件基线](evidence/approval-entry-20261201/tests-before.json) · [最终组件回归](evidence/approval-entry-20261201/tests-final.json) · [独立保存结果](evidence/approval-entry-20261201/api-final.json) · [实际界面观察](evidence/approval-entry-20261201/ui-observations.json)
+
+![Bot 设置仅保留一组审批切换](evidence/approval-entry-20261201/settings-desktop.jpg)
+
+![输入框的当前对话审批菜单](evidence/approval-entry-20261201/conversation-menu-desktop.jpg)
+
+![窄窗审批设置](evidence/approval-entry-20261201/settings-narrow.jpg)
+
+![窄窗当前对话子菜单](evidence/approval-entry-20261201/conversation-menu-narrow.jpg)
+
+## Bot 审批统一到持续聊天
+
+2026-12-01，按用户确认的单条持续聊天模型，Bot 设置只保留一个审批下拉框；桌面、手机和兼容旧布局的输入框不再出现「当前对话审批方式」或权限覆盖胶囊。原引擎支持的审批级别、本机 Auto 确认、受信桌面限制和 Bot 级命令允许列表继续使用原逻辑。没有改动服务端权限策略、默认模式、原生桥或保存字段。
+
+旧数据可能存在 Bot 默认值与持续聊天覆盖值不同的情况。设置页展示持续聊天实际生效的值，打开设置不写权限。用户明确选择后通过既有 applyToAllThreads 同步保存；即使选择值已等于 Bot 默认值，只要旧覆盖不同仍会保存，不自动迁移或提升既有权限。
+
+| 验证 | 实际结果 |
+| --- | --- |
+| 组件基线与回归 | 9 文件基线 125 项，123 通过、2 失败；最终 129 项，127 通过、相同 2 项失败。11 条设置用例覆盖唯一入口、旧覆盖、无操作、模式选择、本机确认、Bot 级允许列表、受信桌面限制及 Esc 焦点。 |
+| 类型、Lint、文案和构建 | 前端 tsc -b、12 个变更 TS／TSX 文件 Oxlint、语言目录检查及独立 Vite 构建通过。仅移除上一版新增的两条范围文案，中英文与源哈希同步；并行工作新增键保留。 |
+| 设计审计 | 7 个实现文件及设计约定的同范围严格审计，前后均为 SettingsPage 原有对外简介 textarea 的 resize-y 提示，新增发现为零；不宣称全仓库审计通过。 |
+| 旧覆盖与保存 | 实际构建使用独立临时数据和脚本 Pi，初始 Bot=full、持续聊天=ask，设置显示请求批准。打开不改变权限，明确选择完全访问后刷新仍显示完全访问；接口最终核对 Bot=full、持续聊天=full，对照 Bot 始终为 ask。 |
+| 界面与窄窗 | 桌面与 CSS 600×800 窄窗均无输入框审批入口／胶囊。设置仅有一个审批选择器；窄窗文档宽度 600，展开菜单边界约 69～562、底部 631，未超出视口。Esc 只关闭菜单，设置页保持打开并恢复触发按钮焦点。 |
+| 允许列表与原生边界 | 实际从设置菜单打开 Bot 级命令允许列表，Pi 夹具不支持保存命令规则，未新增规则；本机 Auto 确认和远程／受信桌面限制由组件回归覆盖，没有连接真实原生审批桥或真实模型执行。 |
+| 清理与控制台 | 测试页无 error／warn，视口已恢复，临时页关闭；夹具通过自己的 close 流程退出，临时数据目录已移除。未操作用户正式应用、数据、凭据或原生安装包。 |
+
+保留的两条失败与基线完全相同：Composer.phone.test.ts 仍期待已退役的 place 菜单，以及宽屏 quiet footer。本次没有恢复这些布局。基线和最终组件批次均含未模拟的 localhost:3000 只读连接 EACCES，请求未到达服务；实际界面只使用独立 21052 端口。
+
+截图已查看，记录了唯一选择器与输入框状态；浏览器截图未捕获展开的浮层画面，展开内容、可见样式、尺寸和键盘退出另由无障碍树、只读 DOM 与组件回归核对，不将截图当作展开浮层的视觉证据。未提交、推送、打包或发布。
+
+后续更正：用户反馈后确认上述浮层实际被父卡片裁切，上一轮自身尺寸、可见样式和无障碍树不足以证明可见、可点击；此项上轮验收不充分。原证据保留，实际渲染与命中结果以 [审批下拉裁切修复](#审批下拉裁切修复) 为准。
+
+[汇总与源文件哈希](evidence/bot-approval-only-20261201/verification.json) · [组件基线](evidence/bot-approval-only-20261201/tests-before.json) · [最终组件回归](evidence/bot-approval-only-20261201/tests-final.json) · [初始权限](evidence/bot-approval-only-20261201/api-initial.json) · [最终权限](evidence/bot-approval-only-20261201/api-final.json) · [界面与菜单观察](evidence/bot-approval-only-20261201/ui-observations.json)
+
+![隔离桌面中唯一的 Bot 审批选择器](evidence/bot-approval-only-20261201/settings-desktop.jpg)
+
+![隔离窄窗中统一保存后的 Bot 审批设置](evidence/bot-approval-only-20261201/settings-narrow.jpg)
+
+## 审批下拉裁切修复
+
+2026-12-01，审批菜单仍在 Card 的 overflow-hidden 内，选项自身位置正常但被父级裁切。本次共享 Card 只增加默认关闭的 overflowVisible，SettingsPage 的审批卡片显式开启；其他四个卡片仍为 hidden，没有修改审批模式、处理器、保存或权限逻辑。
+
+隔离旧构建端口 21126 复现：审批卡片底部约 340px，四项菜单中心的 elementFromPoint 全部命中下层通知或资料内容。修复后独立构建端口 21124，桌面 1910×1075 四项均命中自身；菜单完整显示在卡片外。实际点击完全访问后按钮更新，再打开底部命令允许列表，标题和 Bot 作用范围正确。430×800 窄窗菜单左右约 69～392、底部约 631px，文档宽度 430，四项均命中自身；Esc 仅收起菜单，设置页仍打开且焦点回到触发按钮。前后截图及桌面／窄窗已实际查看，不再仅凭无障碍树和包围盒判断通过。
+
+SettingsPage.approval.dom、ApprovalModeSelector、ApprovalModeSelector.allowlist 与 rows 四个既有测试文件共 29 项全部通过；前端 tsc -b、两个变更 TSX 文件 Oxlint、独立 Vite 构建通过。两个变更实现文件和设计约定的前后严格审计均只有原有简介 textarea resize-y 提示，新增发现为零。未扩大到此前两条手机退役布局失败的全批回归。
+
+测试页无控制台 error／warn、框架错误遮罩或空页；测试后恢复视口并关闭标签页，两个夹具均通过 close 退出且数据目录已移除。只读命中检测使用 DOM，实际选择使用浏览器正常点击；未使用强制点击、脚本触发点击或修改用户正式应用。未验收已安装原生窗口，未提交、推送、打包或发布。
+
+[汇总](evidence/approval-popup-clipping-20261201/verification.json) · [界面与命中记录](evidence/approval-popup-clipping-20261201/ui-observations.json) · [审批回归](evidence/approval-popup-clipping-20261201/tests.json) · [共享卡片回归](evidence/approval-popup-clipping-20261201/rows-tests.json) · [修复前截图](evidence/approval-popup-clipping-20261201/before.jpg) · [桌面修复截图](evidence/approval-popup-clipping-20261201/after-desktop.jpg) · [窄窗修复截图](evidence/approval-popup-clipping-20261201/after-narrow.jpg)。
+
+## Bot 侧栏隐藏退役
+
+2026-12-01，按用户补充的「不支持隐藏」退役整项能力。Bot 设置与身份编辑器移除隐藏卡片，默认 Bot 右键菜单移除隐藏项；共享控件只保留原有改为普通 Bot 的动作。中英文各删除 9 个专用文案键，源哈希同步。旧欢迎流程两种结束动作都不会再写入隐藏。
+
+侧栏筛选不再使用 sidebarHidden，但继续隔离其他账号的默认 Bot、排除归档 Bot；搜索不再是找回旧隐藏 Bot 的前提。兼容类型与存储记录保留旧字段，没有批量重写用户数据。Bot 自己的资料查询不再输出隐藏设置，app_settings 删除 bots.sidebarHidden、sidebar.showHelper 和旧操作位置指引。HTTP PATCH 对 sidebarHidden=true 返回 400，拒绝包含其他资料变更的混合请求，不发生部分保存；false 仅用于兼容清除旧标记。
+
+**回归与静态检查：** 10 文件基线 192 项中 190 通过、2 失败；最终同批 192 项中 191 通过、1 失败，没有新增失败。旧隐藏状态可显示后，原有团队侧栏一项失败自然通过；新选择到本人默认 Bot 的测试补齐该夹具的私有会话标记。唯一保留失败是 host.test.ts 期待已退役「可使用的应用」设置被搜索命中，与本次无关。普通／默认 Bot 的旧标记可见、其他账号默认 Bot 仍不公开、欢迎流程不再隐藏、设置无隐藏卡片、工具项不存在与HTTP PATCH 拒绝均有针对性覆盖。操作位置目录 5 项另外全过。
+
+前端及服务端类型、26 个变更 TS／TSX 文件的 Oxlint、语言目录检查及最终独立 Vite 构建通过。7 个改动 UI 实现文件与设计约定的前后严格审计，均只有 SettingsPage 已有的对外简介 textarea resize-y 提示，新增发现为零，不宣称全仓库审计通过。
+
+**隔离执行与界面：** 实际 Pi 工具与认证内部 API 的既有能力场景 1 项通过，旧隐藏设置与默认 Bot 显示设置均返回 404，其他资料、同账号读取和群聊边界继续按原规则执行。独立 UI 夹具端口 21465，普通 Bot 和默认 Bot 的隐藏请求均返回 400，附带的重命名未被保存。桌面 1910×1075 与窄窗 430×800 的设置均无隐藏／显示入口，普通及默认 Bot 右键菜单也无隐藏项；原菜单其余动作保留。三张截图已查看，窄窗文档宽度 430，无横向溢出，应用控制台无 error／warn。
+
+当前 UI 夹具创建的是新 Bot；旧隐藏标记的可见性由真实持久化记录兼容测试及侧栏组件／分组函数回归证明，没有对用户已有 Bot 批量清标记。完整身份编辑器由组件回归覆盖，未在原生安装包中打开；旧默认 Bot CLI 端到端文件未作为本次通过批次。测试完成后视口恢复、标签页关闭、夹具通过 close 退出并移除临时数据。未修改用户正式应用、账号或数据，未提交、推送、打包或发布。
+
+[汇总与源文件哈希](evidence/retire-sidebar-hide-20261201/verification.json) · [基线](evidence/retire-sidebar-hide-20261201/tests-before.json) · [最终回归](evidence/retire-sidebar-hide-20261201/tests-final.json) · [实际 Pi 能力场景](evidence/retire-sidebar-hide-20261201/capabilities-e2e.json) · [位置目录](evidence/retire-sidebar-hide-20261201/places-tests.json) · [HTTP 拒绝与无部分保存](evidence/retire-sidebar-hide-20261201/api-retirement.json) · [界面观察](evidence/retire-sidebar-hide-20261201/ui-observations.json) · [桌面设置](evidence/retire-sidebar-hide-20261201/settings-desktop.jpg) · [窄窗设置](evidence/retire-sidebar-hide-20261201/settings-narrow.jpg) · [默认 Bot 菜单](evidence/retire-sidebar-hide-20261201/default-menu.jpg)。
+
+## Bot 工作文件夹页面合并
+
+2026-12-01，用户同意统一目录选择、文件夹权限和最近文件变更。现只在「电脑 → 文件」提供已保存 Bot 的编辑，详情和旧目录链接打开同一页；创建草稿保留初始目录选择。
+
+- 185 项相关检查通过、4 项既有跳过，含目录原子保存／失败回滚、忙碌／私有会话拒绝、历史与例行任务不受影响、文件授权不扩大、原生选择器取消和焦点返回。
+- 类型、严格 Lint、语言及独立构建通过；实际 Pi SDK 确认目录切换、聊天内容延续和未授权目录拒绝。
+- 桌面和实际 430×800 窄窗核对入口、直接编辑、授权折叠／加载／撤销、长路径、按钮命中和键盘退出；普通隔离页确认保存后实时更新。目录选择不移动文件，不授予额外目录访问权。
+
+[证据和范围说明](evidence/unified-bot-files-20261201/README.md) · [页面截图](evidence/unified-bot-files-20261201/merged-files.jpg) · [结果](evidence/unified-bot-files-20261201/verification.json)。桌面主人身份使用隔离测试桥接模拟，未操作真实 Electron 系统选择器，不代表安装或发版验收。当前仅本地改动，未提交、推送或发布。
+
+## 文件产出统一到资料库
+
+2026-12-01，按用户确认移除电脑文件页“在此聊天中更改”列表及空状态，文件产出统一由资料库展示；目录选择和目录权限继续留在电脑文件页。资料库的数据与文件访问机制保持原实现，三项文件操作回归改为从资料库执行。
+
+基线及修改后均为 31 项通过、2 项相同的既有失败；失败仍查找已迁至详情页的记忆／技能入口，本次未扩大修改范围。文件预览和保存控件、精确消息下载授权、编码 URL、越界拒绝及错误清理回归通过。类型、严格 Lint、语言、独立 UI 构建及修改空白检查通过。
+
+已准备隔离模型生成的 CSV 回复，但浏览器工具因 Windows GetCursorPos 拒绝访问而无法检查桌面或窄窗，本轮没有新截图，浏览器验收待补。隔离服务已关闭，不影响正式数据。未提交、推送或发布。
+
+[完整范围与限制](evidence/library-file-only-20261201/README.md) · [结果](evidence/library-file-only-20261201/verification.json) · [基线](evidence/library-file-only-20261201/tests-before.json) · [修改后](evidence/library-file-only-20261201/tests-after.json)。
+
+## 消息处理选项命名精简
+
+2026-12-01，设置选项及选中后的文案统一为“引导／排队”，英文为 Steer／Queue；保存值、默认值、消息处理和快捷键逻辑保持原实现。输入框发送菜单改为读取已有独立说明键，继续显示改动前的完整解释。
+
+语言目录、TypeScript 和指定组件严格 Lint 通过；send-key.test.ts 中“offers steer, queue and restart beside Send”定向回归 1 项通过，其他 27 项本次未选中。未新增测试或进行原生安装包／浏览器验收，未提交、推送或发布。
+
+[验证结果](evidence/follow-up-labels-20261201/verification.json) · [定向回归](evidence/follow-up-labels-20261201/test.json)。
+
+## 接入本地模型入口移至底部
+
+2026-12-01，仅将既有 ai-capabilities 区块从模型连接下方移到 AI 页最后，位于决策模型配置之后；卡片属性、权限包装、锚点、检测和保存逻辑不变。DESIGN 与 UX-CONTRACT 同步当前顺序。
+
+本地模型链接定位定向回归 1 项通过、35 项未选中；TypeScript、指定组件严格 Lint、独立 UI 构建及修改空白检查通过。临时数据／模拟模型服务的桌面及 430×800 窄窗均确认入口为最后一项，原入口能展开 Ollama 与 LM Studio，折叠后仍在页尾；窄窗按钮命中正确且无水平溢出，浏览器控制台无相关错误。没有点击添加连接或修改模型配置。
+
+[验收结果](evidence/local-models-bottom-20261201/verification.json) · [窄窗截图](evidence/local-models-bottom-20261201/ai-order-narrow.jpg) · [定位回归](evidence/local-models-bottom-20261201/test.json) · [构建日志](evidence/local-models-bottom-20261201/build.log)。临时视口已恢复、标签页已关闭、隔离服务已退出；未访问正式应用数据，未提交、推送或发布。
+
+## AI 图像与决策分组标题
+
+2026-12-01，图像生成和决策模型配置外各增加一个现有 SettingsGroup，标题分别为“图像”“决策”。复用语音与通话分组的标题组件，不更改原 images／routing 折叠锚点、内容或表单；本地模型入口继续位于最下方。
+
+33 项既有服务连接组件回归通过，语言目录、TypeScript、指定文件严格 Lint、独立构建和修改空白检查通过。隔离模型／临时数据页面确认桌面与实际 430×800 窄窗三组标题的字号、字重、颜色、行高和左边界一致；图像与决策入口仍可展开。未添加连接或发送真实模型请求，临时视口、页面和服务验收后关闭。未提交、推送或发布。
+
+[验证结果](evidence/ai-section-headings-20261201/verification.json) · [截图](evidence/ai-section-headings-20261201/ai-headings.jpg) · [组件回归](evidence/ai-section-headings-20261201/tests.json) · [构建日志](evidence/ai-section-headings-20261201/build.log)。
+
+## 执行记录卡片紧凑显示
+
+2026-12-01，执行记录名称改为单行省略，悬停可查看全名；卡片上下内边距由 12px 缩为 8px，状态、时间居中，用量和展开详情继续沿用原实现。
+
+12 项既有执行记录和 Bot 详情入口回归通过，TypeScript、指定组件严格 Lint、独立构建及修改空白检查通过。隔离临时数据与模拟模型通过真实 Pi SDK 生成 5 条中英文任务记录：桌面 320px Bot 侧栏及实际 430×800 窄窗均确认标题高约 20px、收起按钮约 58px（含边框卡片约 60px），长标题省略、状态和时间无越界，无页面水平溢出；窄窗 Enter 展开实际处理步骤，再按 Enter 收起。浏览器控制台无错误或警告。
+
+[验证结果](evidence/compact-execution-records-20261201/verification.json) · [窄窗截图](evidence/compact-execution-records-20261201/compact-records.jpg) · [组件回归](evidence/compact-execution-records-20261201/tests.json) · [桌面测量](evidence/compact-execution-records-20261201/ui-desktop.json) · [窄窗测量](evidence/compact-execution-records-20261201/ui-narrow.json)。未访问正式应用数据；临时视口、页面和服务均已关闭，未提交、推送或发布。
+
+## USB 手机观看与接管退役
+
+2026-12-01：本地实现及专项隔离验收完成。309 项定向回归、18 项原生检查、旧配置清理、接口退役与宽窄窗界面通过；全局类型和扩展失败分别保留，未发布。见[实际检查、边界与证据](usb-phone-viewer-retirement-20261201.md)。
+
+## 技能流程退役
+
+2026-12-01：技能流程整体退役，普通技能编写和自动学习保留。238 项直接相关回归、配置接口、工具快照、前端类型、语言、严格 Lint、构建及宽窄窗隔离桌面验收通过。扩展失败已在修改前快照复现，服务端类型的 2 处外部测试错误另列；未提交、推送或发布。见[范围、实际检查与证据](skill-workflow-retirement-20261201.md)。
+
+## 工作区切换入口命名与禁用
+
+2026-12-01，按用户要求保留入口，中文改为「切换工作区」，英文为 Switch workspace；复用菜单已有 disabled 状态。存在其他可打开的实际工作区时启用，即使已有左侧工作区栏也不隐藏此行；只有当前工作区、尚无列表、不可打开条目和账号占位项均不启用。没有新增接口，没有创建、迁移、删除或切换用户工作区。
+
+- 单工作区：入口可见、disabled=true、opacity=0.6；实际指针点击后桥接调用仍为 0。键盘遍历跳过此项。
+- 多工作区：入口可见且启用，点击调用原生菜单桥接一次；此夹具以模拟桥接记录调用，没有打开真实原生选择器或真实切换。
+- 不可打开条目、账号占位项：两类均 disabled=true。
+- 使用真实 SidebarFooter／SidebarProfileMenu 的隔离预览，API 只连接临时服务；实际 430 × 800 窄窗无横向溢出。预览用模拟原生列表提供四类状态，不能替代真实 Electron 多服务器连接验收。
+- TypeScript、严格 Oxlint、翻译目录检查退出 0；SidebarProfileMenu.test.ts 49 项和 SidebarPopoverMenu.test.ts 4 项，共 53 项通过。首次 JSON 报告未收集测试，设置工作区 TEMP/TMP 后用默认报告器运行通过；没有据空报告声称通过。未运行全仓回归和安装发布。
+
+[验证清单与源码哈希](evidence/workspace-switch-entry-20261201/verification.json) · [浏览器测量](evidence/workspace-switch-entry-20261201/browser.json) · [类型](evidence/workspace-switch-entry-20261201/types.txt) · [lint](evidence/workspace-switch-entry-20261201/lint.txt) · [翻译](evidence/workspace-switch-entry-20261201/locales.txt)
+
+![单工作区入口置灰](evidence/workspace-switch-entry-20261201/disabled-menu.jpg)
+
+## 自动化新建 Bot 下拉样式统一
+
+2026-12-01：4 项共享下拉和自动化输入法回归通过，前端类型、严格 Lint、双语言目录、独立 UI 构建与差异空白检查通过。共享下拉扫描另有 1 项既有失败，指向执行记录页内原生 select（ExecutionPanel.tsx:278），不属于本次修改。
+
+隔离 Electron、临时数据和本地 Pi 模型验证：闭合按钮高 34px、文字与箭头居中；浮层宽 200px、圆角 12px、4px 内边距、32px 选项，灰色悬停及尾部勾选正确。Home／End／方向键及 Enter 能选择，第一次 Esc 仅收起列表；1440px Daylight 和 430px Daylight／Midnight 均无水平溢出或选项裁切。设置请求实际经原聊天路径送达所选 Bot；仅模拟接收请求，不创建真实定时任务。目标交互无控制台错误或警告，原设置下拉的现有隔离脚本复验通过。临时服务与桌面均关闭。
+
+[结果](evidence/automation-bot-select-20261201/verification.json) · [交互测量](evidence/automation-bot-select-20261201/rendered.json) · [菜单截图](evidence/automation-bot-select-20261201/menu-detail.png) · [窄窗深色](evidence/automation-bot-select-20261201/dark-menu.png) · [设置回归](evidence/automation-bot-select-20261201/settings-regression.json)。未提交、推送或发布。
+
+## 机器人团队命名统一
+
+2026-12-01，将同一机器人侧栏 section 的系统用语统一为「团队」，保留「团队地图」。实际更新 127 个中英文文案，涵盖添加／创建、管理、移动机器人、共享设置、地图、筛选、回执与错误提示；内部字段、接口、权限、存量名称、群聊及其他通用分组含义不变。DESIGN 与 UX-CONTRACT 已同步。
+
+11 个既有测试文件的修改前／后结果均为 82 项、78 通过、4 项相同旧文案断言失败；前端类型、指定测试文件严格 Lint、首次语言检查通过。最后全工作区语言检查遇到并行新增 imChannels.privacy 源变化提示，本项检查键的哈希与插值单独通过。较早英文设置页的 SettingsNav 翻译标签报错独立记录，未当作本项通过证据。
+
+隔离临时数据的真实源代码 App 已验证中文桌面和实际 430×800 窄窗菜单与表单、重名提示、创建「运营」后侧栏／地图同步、原机器人名称和归属保留，以及重命名取消与团队设置打开。最终团队流程控制台无错误、菜单无越界；临时页面与服务已关闭，视口恢复，测试数据删除。未访问正式数据，未提交、推送或发布。
+
+[范围与限制](evidence/team-terminology-20261201/README.md) · [汇总结果](evidence/team-terminology-20261201/verification.json) · [入口截图](evidence/team-terminology-20261201/add-team-menu-detail.jpg) · [窄窗创建表单](evidence/team-terminology-20261201/create-team-narrow.jpg)。
+
+## 上下文 Tokens 默认显示
+
+2026-12-02，仅修改 ComposerContextMenu：移除「详细设置」开关及 detailed 参数，直接显示已有 Tokens、窗口和占比；分类明细在数据源提供时直接显示，群聊成员同样常显。原空状态、未知窗口、失效保护、操作与焦点逻辑保留。
+
+18 项既有相关回归在修改前后均通过，前端类型、指定文件严格 Lint 和修改空白检查通过。真实组件的模拟用量／自有模拟 HTTP API 预览已验证桌面 1910×1075 和窄窗 430×800、默认计数、无数据、未知上限、忙碌禁用、群聊、Esc 焦点返回以及原操作路由；浮层无越界。干净标签页无错误或警告，初始预览连接超时与夹具热更新提示及处理过程保留在证据中。
+
+这不是完整 App、真实模型用量或原生安装验收。临时服务与预览页已关闭、视口恢复；未访问正式数据，未提交、推送或发布。
+
+[范围、命令和限制](evidence/context-tokens-visible-20261202/README.md) · [结果](evidence/context-tokens-visible-20261202/verification.json) · [截图](evidence/context-tokens-visible-20261202/tokens-visible.jpg)。
+
+## Antigravity 与 Linux 主机退役 · 2026-12-02
+
+本地实现、保留旧数据的负向检查与隔离界面已完成。Windows 发行、旧回归副本整合、全量 runner 和真实安装尚未执行；实际通过、跳过及范围外失败见[专项记录](platform-antigravity-retirement-20261202.md)。
+
+## BETA 设置独立页
+
+2026-12-02，在关于之前新增 BETA，集中 Chrome 控制引擎、机器人编写技能、自动学习技能及共享学到的技能。复用原组件、保存与依赖，保留权限与已有值；常规浏览器设置留在运行环境，原页不重复。搜索、旧 experimental 入口、Bot 设置地图及中英文标题同步。
+
+最终 8 文件 82/82 定向回归、前端类型、严格 Lint、语言及修改空白检查通过。真实 App 临时服务器／数据／模拟模型验证桌面 1910×1075 与窄窗 430×800、搜索、原页去重、依赖禁用、刷新保存与键盘打开；无水平溢出，浏览器控制台无错误或警告。临时配置六项跟踪值恢复且与初值一致；未触发模型请求或实际浏览器引擎切换。
+
+这是专项隔离 App 验收，未运行全仓回归、生产打包或真实 Electron 安装。首次类型遗漏修复记录及沙箱外隔离启动过程保留。临时页面、服务与数据已清理，视口恢复；未提交、推送或发布。
+
+[范围、检查与限制](evidence/beta-settings-page-20261202/README.md) · [最终回归](evidence/beta-settings-page-20261202/tests-final.json) · [汇总](evidence/beta-settings-page-20261202/verification.json) · [截图](evidence/beta-settings-page-20261202/beta-desktop.jpg)。
+
+## BETA 技能分组标题
+
+2026-12-02，按截图将「抢先体验功能」标题与下方通用说明简化为单行「技能学习与共享」，与「浏览器」保持同一小标题样式。中英文、搜索和 Bot 设置地图同步，三项技能控件及保存逻辑不变。
+
+51 项既有设置索引／地图回归、前端类型、严格 Lint、语言与差异空白检查通过。临时服务器、数据和模拟模型的真实 App 验证桌面 1910×1075、窄窗 430×800：两个标题均为单行 13px／18px、字重 400、左边界相同，无水平溢出，旧说明不再出现，新名称可搜索定位。原配置保留，控制台无错误或警告；页面、服务和数据已清理、视口恢复。未发起模型请求、生产打包、原生安装、提交、推送或发布。
+
+[范围、结果与截图](evidence/beta-skills-heading-20261202/README.md)。
+
+## 技能功能名称优化
+
+2026-12-02，将「允许机器人自行编写技能」简化为「技能编写」，将「自动学习技能」明确为「自动创建与改进技能」。后台回顾返回 create／update 两类变化，名称覆盖现有能力。同步中英文说明、无障碍名称、技能编写前置提示与 Bot 设置地图，旧名称仍可通过既有搜索别名查找。没有修改组件、配置字段、默认值或运行机制。
+
+55 项既有设置索引、前后端设置地图、自动学习提示与共享依赖回归通过，语言及本轮差异空白检查通过。隔离真实 App／临时数据／模拟模型确认桌面和 430px 窄窗名称单行、无溢出，新名称可搜索，关闭技能编写时两个依赖均显示新名称且保持禁用；恢复后原配置不变。控制台无错误或警告，临时服务／页面／数据清理且视口恢复。未运行全仓回归、生产打包、模型请求或真实技能生成；未提交、推送或发布。
+
+[范围、检查与截图](evidence/skill-feature-names-20261202/README.md)。

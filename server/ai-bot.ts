@@ -1,3 +1,4 @@
+import "../shared/require-supported-host.mjs";
 import "../shared/runtime-identity.cjs";
 import { main } from "./cli.ts";
 import { endQuietlyOnClosedPipe, exitAfterFlush } from "./exit.ts";

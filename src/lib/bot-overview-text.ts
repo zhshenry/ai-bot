@@ -116,5 +116,5 @@ const HISTORY_FIELD: Record<string, LocaleKey> = {
 
 export function recentChangeText(summary: string, locale = activeLocale()): string {
   const field = /^(\w+): /.exec(summary)?.[1];
-  return locale === "en" || !field || !Object.hasOwn(HISTORY_FIELD, field) ? summary : `${t(HISTORY_FIELD[field]!)}: ${summary.slice(field.length + 2)}`;
+  return !field || !Object.hasOwn(HISTORY_FIELD, field) || (locale === "en" && !["title", "description", "soul"].includes(field)) ? summary : `${t(HISTORY_FIELD[field]!)}: ${summary.slice(field.length + 2)}`;
 }

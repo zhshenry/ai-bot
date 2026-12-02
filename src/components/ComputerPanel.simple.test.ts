@@ -25,7 +25,6 @@ const fixture = vi.hoisted(() => {
     seed: {} as Record<string, unknown>,
     config: {} as FeatureFlagConfig & { cloudHome?: boolean; box?: { configured: boolean; last4?: string } },
     instances: [] as InstanceInfo[],
-    android: false,
     dispatch: (() => {}) as (...args: unknown[]) => void,
     api: (() => Promise.resolve({})) as (...args: unknown[]) => Promise<unknown>,
     setAdvancedMode: (() => {}) as (enabled: boolean) => void,
@@ -69,10 +68,6 @@ vi.mock("./DesktopCapabilities", () => ({
       localComputer: fixture.localComputer,
     },
   }),
-}));
-vi.mock("./AndroidDevicePanel", () => ({
-  AndroidDevicePanel: () => null,
-  useAndroidUsbDevices: () => ({ devices: fixture.android ? [{ serial: "p1" }] : [] }),
 }));
 vi.mock("./BrowserPanel", () => ({ BrowserPanel: () => createElement("div", null, "BROWSER-PANEL") }));
 vi.mock("./CloudScreenPreview", () => ({ CloudScreenPreview: () => null }));
@@ -187,7 +182,6 @@ beforeEach(() => {
   phaseIndex = -1;
   fixture.config = { features: { browser: true }, browserEngine: { kind: "engine" } };
   fixture.instances = [engine()];
-  fixture.android = false;
   fixture.dispatch = vi.fn();
   fixture.api = vi.fn(() => Promise.resolve({ features: { browser: true } }));
   fixture.setAdvancedMode = vi.fn();
@@ -226,18 +220,14 @@ describe("Computer panel tabs", () => {
     }
   });
 
-  it("shows Screen, Browser, Data and Files in Simple mode, and Android after Screen while a phone is connected", () => {
+  it("shows only Screen, Browser, Data and Files in Simple mode", () => {
     expect(tabs(render(makeBot()))).toEqual(["Screen", "Browser", "Data", "Files"]);
-    fixture.android = true;
-    expect(tabs(render(makeBot()))).toEqual(["Screen", "Phone", "Browser", "Data", "Files"]);
   });
 
   it("keeps the same complete tab row when an old global mode preference is present", () => {
     fixture.advanced = true;
-    fixture.android = true;
-    expect(tabs(render(makeBot()))).toEqual(["Screen", "Phone", "Browser", "Data", "Files"]);
+    expect(tabs(render(makeBot()))).toEqual(["Screen", "Browser", "Data", "Files"]);
     fixture.config = {};
-    fixture.android = false;
     expect(tabs(render(makeBot()))).toEqual(["Screen", "Browser", "Data", "Files"]);
   });
 

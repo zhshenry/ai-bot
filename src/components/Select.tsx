@@ -23,19 +23,21 @@ export function Select({
   className,
   variant = "field",
   size = "md",
-  onKeyDown,
+  popup = "native",
+  onKeyDownCapture,
   ...props
-}: Omit<ComponentProps<"select">, "size"> & { variant?: keyof typeof VARIANTS; size?: keyof typeof SIZES }) {
+}: Omit<ComponentProps<"select">, "size"> & { variant?: keyof typeof VARIANTS; size?: keyof typeof SIZES; popup?: "native" | "menu" }) {
   // Settings shares a ghost select; a card can set one width for all its controls.
   const settings = useContext(SettingsLook);
+  const menu = settings || popup === "menu";
   if (settings) variant = "ghost";
   return (
-    <div data-settings-select={settings ? "" : undefined} className={cn("relative inline-flex min-w-0", settings ? "min-w-[var(--settings-select-min-width,160px)] max-w-[240px] [width:var(--settings-select-width,auto)]" : className)}>
+    <div data-select-menu={menu ? "" : undefined} data-settings-select={settings ? "" : undefined} className={cn("relative inline-flex min-w-0", settings ? "min-w-[var(--settings-select-min-width,160px)] max-w-[240px] [width:var(--settings-select-width,auto)]" : className)}>
       <select
         {...props} data-look="select"
-        onKeyDown={(event) => {
-          if (settings && event.key === "Escape" && event.currentTarget.matches(":open")) event.stopPropagation();
-          onKeyDown?.(event);
+        onKeyDownCapture={(event) => {
+          if (menu && event.key === "Escape" && event.currentTarget.matches(":open")) event.stopPropagation();
+          onKeyDownCapture?.(event);
         }}
         className={cn(
           "peer min-w-0 cursor-pointer appearance-none truncate [color-scheme:var(--code-color-scheme)] [&_option]:bg-menu [&_option]:text-ink disabled:cursor-default disabled:opacity-50",

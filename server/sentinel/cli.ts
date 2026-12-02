@@ -24,7 +24,7 @@ ai-bot sentinel --check-install [--json]
 Scans an AI Bot data dir, read-only, for failed tool calls, stopped or
 timed-out turns, long queue waits, expensive turns and retry loops, and keeps
 them as issues in issues.jsonl, outside the data dir: in
-$XDG_STATE_HOME/ai-bot-sentinel (~/.local/state/…), or in --out. Issues
+$XDG_STATE_HOME/aibot-sentinel (~/.local/state/…), or in --out. Issues
 point at the evidence by id and carry a normalized one-line title; they never
 copy tool output or message text.
 

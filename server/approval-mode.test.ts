@@ -17,7 +17,7 @@ import { createApprovalModeSupport } from "./harness-capabilities.ts";
 
 describe("approval modes", () => {
   it("carries Full silently to any engine that runs it; Custom never crosses engines", () => {
-    for (const driver of ["codex", "claudeAgent", "grokAgent", "antigravityAgent", "piAgent", "customAcp"]) {
+    for (const driver of ["codex", "claudeAgent", "grokAgent", "piAgent", "customAcp"]) {
       expect(modelSwitchNeedsAsk("ask", "codex", driver)).toBe(false);
       expect(modelSwitchNeedsAsk("auto", "codex", driver)).toBe(false);
       expect(modelSwitchNeedsAsk("full", "codex", driver)).toBe(false);
@@ -31,12 +31,12 @@ describe("approval modes", () => {
     expect(modelSwitchNeedsAsk("full", "codex", undefined)).toBe(false);
   });
   it("only exposes implemented provider capabilities", () => {
-    for (const driver of ["codex", "claudeAgent", "antigravityAgent", "cursorAgent", "grokAgent", "opencodeGo", "qwenAgent", "geminiAgent", "hermesAgent"]) {
+    for (const driver of ["codex", "claudeAgent", "cursorAgent", "grokAgent", "opencodeGo", "qwenAgent", "geminiAgent", "hermesAgent"]) {
       expect(supportsApprovalMode(driver, "full")).toBe(true);
       expect(supportsApprovalMode(driver, "custom")).toBe(driver === "codex");
       // Qwen's `--approval-mode auto` is an LLM classifier; Gemini and Hermes have no reviewer
       expect(hasNativeAutoReview(driver)).toBe(["codex", "claudeAgent", "cursorAgent", "grokAgent", "qwenAgent"].includes(driver));
-      expect(supportsApprovalMode(driver, "edits")).toBe(["claudeAgent", "grokAgent", "antigravityAgent", "qwenAgent", "geminiAgent", "hermesAgent"].includes(driver));
+      expect(supportsApprovalMode(driver, "edits")).toBe(["claudeAgent", "grokAgent", "qwenAgent", "geminiAgent", "hermesAgent"].includes(driver));
     }
     expect(supportsApprovalMode(undefined, "full")).toBe(true);
     expect(supportsApprovalMode(undefined, "edits")).toBe(false);

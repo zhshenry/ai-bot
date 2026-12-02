@@ -132,7 +132,7 @@ describe("RoutineRequestService", () => {
   describe("duplicate creation", () => {
     const existingInput: RoutineInput = {
       botId: "bot-a", name: "Already scheduled", prompt: "Summarize the overnight support queue.",
-      schedule: { type: "daily", time: "09:00", weekdays: [1, 3] },
+      schedule: { type: "daily", time: "09:00", weekdays: [1, 3], timeZone: "Asia/Kolkata" },
     };
 
     it("refuses a renamed duplicate before creating another approval card", async () => {
@@ -185,7 +185,7 @@ describe("RoutineRequestService", () => {
     it("matches implicit interval starts without ignoring an explicitly chosen phase or restrictions", async () => {
       const { service, routines, clock } = harness();
       const anchorAt = clock.now;
-      routines.create({ ...existingInput, schedule: { type: "interval", everyMinutes: 60, anchorAt } });
+      routines.create({ ...existingInput, schedule: { type: "interval", everyMinutes: 60, anchorAt, timeZone: "Asia/Kolkata" } });
       clock.now += 30_000;
       const propose = (schedule: RoutineToolDefinitionInput["schedule"]) => service.propose({
         botId: "bot-a", threadId: "thread-a", proposal: createProposal({ schedule }),
@@ -428,7 +428,7 @@ describe("RoutineRequestService", () => {
       threadId: "thread-plain",
       proposal: createProposal(),
     });
-    expect(plain.detail).toContain("Continuity: Each run starts fresh");
+    expect(plain.detail).toContain("each run starts a fresh session");
 
     const proposed = await service.propose({
       botId: "bot-a",
@@ -506,17 +506,20 @@ describe("RoutineRequestService", () => {
       operation: {
         routine: {
           durationMinutes: routine.durationMinutes,
+          ...(routine.timing ? { timing:routine.timing } : {}),
+          ...(routine.resultMode ? { resultMode:routine.resultMode } : {}),
           schedule: routine.schedule.type === "once"
             ? { at: routine.schedule.at, type: "once" }
             : routine.schedule.type === "interval"
               ? {
                   anchorAt: routine.schedule.anchorAt,
+                  ...(routine.schedule.timeZone ? { timeZone:routine.schedule.timeZone } : {}),
                   everyMinutes: routine.schedule.everyMinutes,
                   type: "interval",
                 }
               : routine.schedule.type === "cron" || routine.schedule.type === "limit_reset"
                 ? { ...routine.schedule }
-                : { weekdays: [...routine.schedule.weekdays], time: routine.schedule.time, type: "daily" },
+                : { ...routine.schedule, weekdays: [...routine.schedule.weekdays], time: routine.schedule.time, type: "daily" },
           instructions: routine.instructions,
           runOn: routine.runOn,
           name: routine.name,
@@ -791,7 +794,7 @@ describe("RoutineRequestService", () => {
     expect(proposed.summary).toContain("Monday, Friday");
     expect(proposed.summary).toContain("during 9:00–17:00 India time");
     expect(proposed.summary).toContain("Sep 30, 2026");
-    expect(proposed.summary).toContain("default run limit (3 hours of work)");
+    expect(proposed.summary).toContain("Flexible: up to 15 minutes early and 15 minutes late");
     expect(store.messagesFor("thread-a")[0]?.card?.routineRequest?.operation).toMatchObject({
       action: "create",
       routine: {
@@ -854,6 +857,7 @@ describe("RoutineRequestService", () => {
     expect(cleared.schedule).toEqual({
       type: "interval",
       everyMinutes: 15,
+      timeZone: "Asia/Kolkata",
       anchorAt: Date.parse("2026-08-28T10:07:00Z"),
     });
 
@@ -2018,6 +2022,15 @@ describe("a bot's own routine changes", () => {
     vi.spyOn(store, "patchMessage").mockImplementation(() => { throw new Error("receipt write failed"); });
     const run = await service.submit({ botId: "bot-a", threadId: "ask-thread", proposal: { action: "run_now", routineId: created.result!.resultId } });
     expect(run).toMatchObject({ state: "applied", appliedBy: "self", result: { settlementPending: true } });
+  });
+
+  it.each([undefined, { type: "flexible" as const, earlyMinutes: 0, lateMinutes: 7 }])("restores legacy or explicit timing and chat delivery when an update is undone: %j", async timing => {
+    const { service, routines } = own();
+    const routine = routines.create({ name: "Existing", prompt: "Summarize", botId: "bot-a", schedule: { type: "daily", time: "09:00", weekdays: [1], timeZone: "Asia/Kolkata" }, ...(timing ? { timing } : {}) });
+    const updated = await service.submit({ botId: "bot-a", threadId: "ask-thread", proposal: { action: "update", routineId: routine.id, changes: { timing: { type: "flexible", earlyMinutes: 15, lateMinutes: 15 }, resultMode: "silent" } } });
+    expect(routines.listRoutines()[0]).toMatchObject({ timing: { type: "flexible", earlyMinutes: 15, lateMinutes: 15 }, resultMode: "silent" });
+    expect(undo(service, updated.requestId)).toMatchObject({ state: "undone" });
+    expect(routines.listRoutines()[0]).toMatchObject({ timing: timing ?? { type: "exact" }, resultMode: "chat" });
   });
 
   it("undoes run on startup: an update switches it back off, a delete restores it", async () => {

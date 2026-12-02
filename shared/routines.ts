@@ -2,6 +2,7 @@
  * snapshot and the `routine` / `routine.run` live frames. */
 import type { LimitResetSchedule, LimitResetScheduleInput } from "./limit-reset.ts";
 import type { RoutineCronSchedule } from "./routine-schedule.ts";
+import type { RoutineTiming } from "./routine-timing.ts";
 import type { ModelSelection } from "./wire.ts";
 import type { ServerTextParams } from "./server-text.ts";
 
@@ -14,11 +15,12 @@ export type RoutineSchedule =
   | RoutineCronSchedule
   | LimitResetSchedule
   | { type: "once"; at: number }
-  | { type: "daily"; time: string; weekdays: number[] }
+  | { type: "daily"; time: string; weekdays: number[]; timeZone?: string }
   | {
     type: "interval";
     everyMinutes: number;
     anchorAt: number;
+    timeZone?: string;
     /** Local weekdays (Sunday = 0). Missing means every day. */
     weekdays?: number[];
     /** Local wall-clock window. Missing means all day. */
@@ -34,6 +36,7 @@ export type RoutineScheduleInput =
     type: "interval";
     everyMinutes: number;
     anchorAt: number;
+    timeZone?: string;
     /** `null` explicitly restores the every-day default on updates. */
     weekdays?: number[] | null;
     /** `null` explicitly restores the all-day default on updates. */
@@ -152,6 +155,8 @@ export interface Routine {
   runOn: RoutineRunOn;
   enabled: boolean;
   schedule: RoutineSchedule;
+  timing?: RoutineTiming;
+  resultMode?: "chat" | "silent";
   durationMinutes: number;
   /** How many minutes a run may take before it is stopped, 5 to 1,440. Missing means the default limit on its work:
    * ROUTINE_RUN_LIMIT_MINUTES, or ROUTINE_GOAL_RUN_LIMIT_MINUTES for a room goal. */
@@ -199,6 +204,7 @@ export interface RoutineRun {
   id: string;
   routineId: string;
   routineName: string;
+  resultMode?: "chat" | "silent";
   prompt?: string;
   durationMinutes?: number;
   timeoutMinutes?: number;
@@ -266,6 +272,8 @@ export interface RoutineInput {
   runOn?: RoutineRunOn;
   enabled?: boolean;
   schedule: RoutineScheduleInput;
+  timing?: RoutineTiming;
+  resultMode?: "chat" | "silent";
   durationMinutes?: number;
   /** `null` explicitly removes the limit; omission preserves it on updates. */
   timeoutMinutes?: number | null;

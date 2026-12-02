@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-01",
+  "status": "Local implementation and isolated renderer verification complete; unpublished",
+  "checks": {
+    "typescript": {
+      "exitCode": 0
+    },
+    "strictOxlint": {
+      "exitCode": 0
+    },
+    "localeCatalogs": {
+      "exitCode": 0
+    },
+    "unitTests": {
+      "exitCode": 0,
+      "passed": 53,
+      "files": 2,
+      "command": "node node_modules/vitest/vitest.mjs run src/components/SidebarProfileMenu.test.ts src/components/SidebarPopoverMenu.test.ts --reporter=default",
+      "environment": "TEMP/TMP set to the task workspace scratch directory"
+    }
+  },
+  "sourceHashes": {
+    "src/components/SidebarProfileMenu.tsx": "d42c27756e28edb074d288d00fc58af833c32627d121a786d4747642564559ee",
+    "src/locales/en.json": "4a0c1786cd86c923f2da1be2d9d9f30cd32e9af165237136ada81e6f27b20ecb",
+    "src/locales/zh.json": "a01c3b41c3e6b42e427fbc9a24902ba03e53940b2d1b55be0ef2c662173feb51",
+    "src/locales/source-hashes.json": "253846a9a96cd61a983fc069db6a80ce57cacbfc85524bfe9c2fb827ca7577ac"
+  },
+  "fixture": {
+    "url": "http://127.0.0.1:21817",
+    "pid": 40648,
+    "dataDir": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-cgx437",
+    "logPath": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796133103397-65172.log",
+    "previewUrl": "http://127.0.0.1:5173/__workspace_switch.html",
+    "helperPid": 65172,
+    "temporaryDataRemoved": true
+  },
+  "limitations": [
+    "Native workspace bridge was mocked; no user workspace was changed",
+    "No full-suite, installer or release verification"
+  ]
+}

@@ -4,8 +4,6 @@ import { describe, expect, it } from "vitest";
 const require = createRequire(import.meta.url);
 const {
   desktopCapabilities,
-  linuxLocalControlSupport,
-  linuxSession,
   localComputerReady,
   nativeDesktopActions,
 } = require("./capabilities.cjs");
@@ -92,7 +90,6 @@ describe("desktop capabilities", () => {
 
   it.each([
     ["win32", { available: true, engine: "windows-speech", onDevice: true }],
-    ["linux", { available: true, engine: "server-speech", onDevice: false }],
   ])("listens on %s, but not from a server's page", (platform, dictation) => {
     expect(desktopCapabilities({ platform, env: { DISPLAY: ":0" } }).dictation).toEqual(dictation);
     expect(desktopCapabilities({ platform, remote: true }).dictation).toEqual({
@@ -120,165 +117,6 @@ describe("desktop capabilities", () => {
     });
   });
 
-  it("offers direct Xorg preview without enabling local control", () => {
-    const capabilities = desktopCapabilities({
-      platform: "linux",
-      env: { XDG_SESSION_TYPE: "x11", DISPLAY: ":0" },
-      localConnection: { mode: "embedded" },
-    });
-
-    expect(capabilities.screenPreview).toEqual({ available: true, interaction: "direct" });
-    expect(capabilities.localComputer.available).toBe(false);
-  });
-
-  it("offers portal-mediated Wayland preview and fails closed when headless", () => {
-    expect(
-      desktopCapabilities({
-        platform: "linux",
-        env: { XDG_SESSION_TYPE: "wayland", WAYLAND_DISPLAY: "wayland-0", DISPLAY: ":0" },
-      }).screenPreview,
-    ).toEqual({ available: true, interaction: "portal-picker" });
-    expect(desktopCapabilities({ platform: "linux", env: {} }).screenPreview).toEqual({
-      available: false,
-      interaction: "none",
-      reasonCode: "headless-session",
-    });
-  });
-
-  it("detects Wayland before XWayland and distinguishes X11 and headless Linux", () => {
-    expect(linuxSession("linux", { WAYLAND_DISPLAY: "wayland-0", DISPLAY: ":0" })).toBe("wayland");
-    expect(
-      linuxSession("linux", {
-        XDG_SESSION_TYPE: "x11",
-        WAYLAND_DISPLAY: "wayland-0",
-        DISPLAY: ":0",
-      }),
-    ).toBe("wayland");
-    expect(linuxSession("linux", { XDG_SESSION_TYPE: "x11", DISPLAY: ":0" })).toBe("x11");
-    expect(linuxSession("linux", {})).toBe("headless");
-  });
-
-  it("re-enables local control only on X11 and keeps Wayland/headless fail-closed", () => {
-    expect(
-      linuxLocalControlSupport("linux", { XDG_SESSION_TYPE: "x11", DISPLAY: ":0" }),
-    ).toEqual({ available: true, session: "x11" });
-    expect(
-      linuxLocalControlSupport("linux", {
-        XDG_SESSION_TYPE: "wayland",
-        WAYLAND_DISPLAY: "wayland-0",
-        DISPLAY: ":0",
-      }),
-    ).toMatchObject({
-      available: false,
-      session: "wayland",
-      reasonCode: "linux-wayland-seat-safety-blocked",
-    });
-    expect(linuxLocalControlSupport("linux", {})).toMatchObject({
-      available: false,
-      session: "headless",
-      reasonCode: "headless-session",
-    });
-  });
-
-  it("keeps Fedora's GNOME Wayland blocked and points it to a cloud desktop, not Ubuntu on Xorg", () => {
-    const wayland = { XDG_SESSION_TYPE: "wayland", WAYLAND_DISPLAY: "wayland-0" };
-    const fedora = linuxLocalControlSupport("linux", { ...wayland, XDG_CURRENT_DESKTOP: "GNOME", XDG_SESSION_DESKTOP: "gnome" });
-    expect(fedora).toMatchObject({ available: false, session: "wayland", reasonCode: "linux-wayland-seat-safety-blocked" });
-    expect(fedora.message).not.toMatch(/Ubuntu/);
-    expect(fedora.message).toMatch(/Fedora, use a cloud desktop/);
-    const ubuntu = linuxLocalControlSupport("linux", { ...wayland, XDG_CURRENT_DESKTOP: "ubuntu:GNOME" });
-    expect(ubuntu.message).toBe(
-      "Local control is not available on Wayland yet. Sign out and choose Ubuntu on Xorg to use This computer.",
-    );
-
-    const blocked = { mode: "unavailable", reasonCode: "linux-wayland-seat-safety-blocked" };
-    const capabilitiesFor = (env, remote = false) =>
-      desktopCapabilities({ platform: "linux", env: { ...wayland, ...env }, localConnection: blocked, remote }).localComputer;
-    expect(capabilitiesFor({ XDG_CURRENT_DESKTOP: "GNOME" }).ubuntuDesktop).toBe(false);
-    expect(capabilitiesFor({ XDG_CURRENT_DESKTOP: "ubuntu:GNOME" }).ubuntuDesktop).toBe(true);
-    expect(capabilitiesFor({ XDG_CURRENT_DESKTOP: "GNOME" }, true).ubuntuDesktop).toBeUndefined();
-    expect(capabilitiesFor({}).ubuntuDesktop).toBeUndefined();
-    expect(linuxLocalControlSupport("linux", wayland).message).toMatch(/Ubuntu on Xorg/);
-    expect(desktopCapabilities({ platform: "linux", env: { XDG_SESSION_TYPE: "x11", DISPLAY: ":0" } }).localComputer)
-      .not.toHaveProperty("ubuntuDesktop");
-  });
-
-  describe("Omarchy (Hyprland) detection matrix", () => {
-    const hyprland = {
-      XDG_SESSION_TYPE: "wayland",
-      WAYLAND_DISPLAY: "wayland-1",
-      XDG_CURRENT_DESKTOP: "Hyprland",
-      HYPRLAND_INSTANCE_SIGNATURE: "6f2a0c1e_1762560000_123456789",
-    };
-
-    it("allows This computer on Hyprland only while Cua's plugin is active", () => {
-      expect(linuxLocalControlSupport("linux", hyprland, { hyprlandPlugin: "active" })).toEqual({
-        available: true,
-        session: "wayland",
-        compositor: "hyprland",
-      });
-    });
-
-    it("gives one plain sentence on how to turn the plugin on when it is off", () => {
-      for (const hyprlandPlugin of ["inactive", undefined, "anything"]) {
-        const support = linuxLocalControlSupport("linux", hyprland, { hyprlandPlugin });
-        expect(support).toMatchObject({
-          available: false,
-          session: "wayland",
-          compositor: "hyprland",
-          reasonCode: "linux-hyprland-plugin-required",
-        });
-        expect(support.message).toMatch(/install and enable cua-hyprland-plugin.*cua\.ai\/docs\/cua-sdk\/guides\/omarchy/);
-      }
-    });
-
-    it("keeps every other Wayland desktop blocked, whatever a plugin probe said", () => {
-      for (const env of [
-        { ...hyprland, XDG_CURRENT_DESKTOP: "ubuntu:GNOME", HYPRLAND_INSTANCE_SIGNATURE: undefined },
-        { ...hyprland, XDG_CURRENT_DESKTOP: "KDE", HYPRLAND_INSTANCE_SIGNATURE: undefined },
-        { ...hyprland, XDG_CURRENT_DESKTOP: "sway", HYPRLAND_INSTANCE_SIGNATURE: undefined },
-        { ...hyprland, XDG_CURRENT_DESKTOP: "ubuntu:GNOME" },
-        { ...hyprland, HYPRLAND_INSTANCE_SIGNATURE: "" },
-      ]) {
-        expect(linuxLocalControlSupport("linux", env, { hyprlandPlugin: "active" }), JSON.stringify(env)).toMatchObject({
-          available: false,
-          session: "wayland",
-          reasonCode: "linux-wayland-seat-safety-blocked",
-        });
-      }
-    });
-
-    it("leaves X11 unchanged, even with Hyprland variables around", () => {
-      const x11 = { XDG_SESSION_TYPE: "x11", DISPLAY: ":0" };
-      expect(linuxLocalControlSupport("linux", x11)).toEqual({ available: true, session: "x11" });
-      expect(linuxLocalControlSupport("linux", { ...x11, HYPRLAND_INSTANCE_SIGNATURE: "a", XDG_CURRENT_DESKTOP: "Hyprland" }, { hyprlandPlugin: "inactive" }))
-        .toEqual({ available: true, session: "x11" });
-    });
-
-    it("reports a ready Omarchy runtime only with the full Hyprland contract", () => {
-      const connection = {
-        schemaVersion: 1,
-        mode: "linux-wayland-hyprland-supervised",
-        platform: "linux",
-        session: "wayland",
-        compositor: "hyprland",
-        enabled: true,
-        status: "ready",
-        driver: { path: "/usr/bin/cua-driver", version: "0.41.3", source: "system-package" },
-      };
-      expect(localComputerReady("linux", connection)).toBe(true);
-      expect(localComputerReady("linux", { ...connection, compositor: "gnome-mutter" })).toBe(false);
-      expect(localComputerReady("linux", { ...connection, session: "x11" })).toBe(false);
-      expect(localComputerReady("linux", { ...connection, status: "starting" })).toBe(false);
-      expect(desktopCapabilities({ platform: "linux", env: hyprland, localConnection: connection }).localComputer).toMatchObject({
-        available: true,
-        support: "limited",
-        compositor: "hyprland",
-        driverSource: "system-package",
-      });
-    });
-  });
-
   it("never treats an embedded-looking Linux connection as local control", () => {
     expect(localComputerReady("linux", { mode: "embedded" })).toBe(false);
     expect(localComputerReady("win32", { mode: "unavailable" })).toBe(false);
@@ -287,39 +125,6 @@ describe("desktop capabilities", () => {
     expect(localComputerReady("win32", { mode: "embedded" })).toBe(false);
     expect(localComputerReady("win32", { ...readyConnection(), mcpArgs: [] })).toBe(false);
     expect(localComputerReady("win32", { ...readyConnection(), mcpArgs: ["other"] })).toBe(false);
-  });
-
-  it("enables limited Linux control only for the complete supervised X11 contract", () => {
-    const connection = {
-      schemaVersion: 1,
-      mode: "linux-x11-supervised",
-      platform: "linux",
-      session: "x11",
-      enabled: true,
-      status: "ready",
-      driver: {
-        path: "/home/test/.local/bin/cua-driver",
-        version: "0.41.3",
-        source: "user-local",
-      },
-    };
-    expect(
-      desktopCapabilities({
-        platform: "linux",
-        env: { XDG_SESSION_TYPE: "x11", DISPLAY: ":0" },
-        localConnection: connection,
-      }).localComputer,
-    ).toMatchObject({
-      available: true,
-      support: "limited",
-      enabled: true,
-      status: "ready",
-      driverVersion: "0.41.3",
-      driverSource: "user-local",
-    });
-    expect(localComputerReady("linux", { ...connection, session: "wayland" })).toBe(false);
-    expect(localComputerReady("linux", { ...connection, status: "starting" })).toBe(false);
-    expect(localComputerReady("linux", { ...connection, schemaVersion: 2 })).toBe(false);
   });
 
   it("rejects even a forged ready Wayland contract until its real-seat gate is lifted", () => {
@@ -348,4 +153,11 @@ describe("desktop capabilities", () => {
       compositor: "gnome-mutter",
     });
   });
+});
+
+it("never revives Linux local control or speech from a saved descriptor", () => {
+  const caps = desktopCapabilities({ platform: "linux", env: { DISPLAY: ":0", XDG_SESSION_TYPE: "x11" }, localConnection: { ...readyConnection(), platform: "linux", enabled: true, status: "ready" } });
+  expect(caps.localComputer).toMatchObject({ available: false, enabled: false, support: "unsupported" });
+  expect(caps.dictation).toMatchObject({ available: false, engine: "none" });
+  expect(caps.screenPreview).toMatchObject({ available: false });
 });

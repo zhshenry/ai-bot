@@ -23,7 +23,7 @@ export function FixButton({ automation, status, actions, onEdit, className }: {
 }) {
   const dispatch = useStoreDispatch();
   if (status.state !== "needs-you" || !status.fix) return null;
-  const fix = status.fix;
+  const fix = status.fix === "run" && automation.kind === "schedule" ? "edit" : status.fix;
   const waiting = fix === "answer" ? runAwaitingAnswer(automation.runs) : undefined;
   const onClick = () => {
     if (fix === "answer") actions.openRun(automation, waiting);

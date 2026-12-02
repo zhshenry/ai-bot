@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-02",
+  "requirement": "REL005",
+  "localOnly": true,
+  "features": [
+    "Chrome control engine",
+    "Skill authoring",
+    "Automatic skill learning",
+    "Learned-skill sharing"
+  ],
+  "tests": {
+    "files": 8,
+    "total": 82,
+    "passed": 82,
+    "failed": 0
+  },
+  "checks": {
+    "frontendTypes": "passed",
+    "strictLint": "passed",
+    "locales": "passed",
+    "whitespace": "passed",
+    "sourceLocaleDelta": "settings.page.beta only",
+    "browserConsole": "no errors or warnings"
+  },
+  "ui": {
+    "desktop": "1910x1075",
+    "narrow": "430x800",
+    "search": "passed",
+    "originalPagesDeduplicated": true,
+    "dependencies": "passed",
+    "persistenceReload": "passed",
+    "originalSettingsPreserved": true
+  },
+  "cleanup": {
+    "serverStopped": true,
+    "helperStopped": true,
+    "dataRemoved": true,
+    "viewportRestored": true,
+    "previewTabsClosed": true
+  },
+  "notPerformed": [
+    "Full repository regression",
+    "Production packaging",
+    "Native Electron installation",
+    "Real model requests",
+    "Real Chrome engine switching or download",
+    "Commit, push or release"
+  ],
+  "sourceHashes": {
+    "DESIGN.md": "b2f272455f9e318b9c6ef2a608522dfae46fbee7475488c261eacf53db48a636",
+    "shared/settings-places.ts": "0038ce84b1a2a394ce057d73420db4de2263c1ab84e673f84c12a5d1aa9ef2e1",
+    "src/components/settings/pages/PlacePages.tsx": "b2b13ff2a5cd6a937101e1e48b3018fa98280857134b841b6e3fa18c2521443d",
+    "src/components/settings/pages/SettingsPageBody.tsx": "dc2c6ab3ecee25c590bc14df5ed86bfb91ef963414b8f6bcfb8d219a5964f6b4",
+    "src/components/settings/settings-index.test.ts": "7de4bdd9795ce4632b4dae31970bdd187a921beb6d299e8534509fd822616b80",
+    "src/components/settings/settings-index.ts": "006e56a216bfdd2c88f8cec8b78c1ab1ae173c1dd5d4e34336f984e669350848",
+    "src/components/settings/SettingsNav.dom.test.ts": "c5f7a9518ad65254ee66f92a3bfa722f9eccb94cef772654c81056bec85b64e3",
+    "src/components/settings/SettingsNav.tsx": "d04446ff6d77cdc847bfb6bd2788f23091bd369d4689b7e571af6b0afedfc7d0",
+    "src/locales/en.json": "c6a8eb0c0b79606c7d7f0a25bfa5ba5a714c62ee3ae76f53421b18102799950c",
+    "src/locales/source-hashes.json": "59c370bdea8fd2bb8b61f7cc49396c6f6410d90ccc604f0246494d80f964093d",
+    "src/locales/zh.json": "47a505feeaa002d39bfa36e487ddad9dcef14a300b2030f5fc7a16c60d4466ca",
+    "src/state/store.tsx": "c6e4e6f6e0bdb77591a4222d1a87dc979b2aae8245d007594667e4174a095cb4",
+    "UX-CONTRACT.md": "52ad4dd55bc5242311c065a2b29a69df2e16be9217d9ae1009b5f800a7767610",
+    "src/components/settings/pages/BetaPage.tsx": "719182fd332a4d9eddb529771ad6d8a01a58a41e4c1ef2fd011df88886914e07",
+    "src/components/settings/settings-places.ts": "2280570ac77a21a15dd3d8279b939000db8c183e797f7892ca1a7457be29e8e8",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md": "ece84c28e3e1c72bc4358d6331289309e12148e820116c0ff97cdca985472f96",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa.md": "57ed27e713e61dd2dff76efcdfe1babfbb3802869770a8834039a4e6f22954f5",
+    "docs/requirements/README.md": "6d081bee64d2c583823d790de85b6f697817dc6f5320ee5e7879ce2aec20f5d9"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "method": "Stopped verified owned fixture processes after stdin was closed",
+  "serverPid": 83980,
+  "helperPid": 87852,
+  "temporaryDataRemoved": true
+}

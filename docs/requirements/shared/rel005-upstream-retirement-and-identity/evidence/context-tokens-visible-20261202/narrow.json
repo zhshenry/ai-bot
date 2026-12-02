@@ -1,0 +1,14 @@
+{
+  "detailsToggle": false,
+  "height": 800,
+  "panel": {
+    "height": 159.92303466796875,
+    "text": "上下文已用 46%59k / 128k Tokens压缩上下文从零开始",
+    "width": 287.9897155761719,
+    "x": 113.11216735839844,
+    "y": 555.3404541015625
+  },
+  "scrollWidth": 430,
+  "tokensVisible": true,
+  "width": 430
+}

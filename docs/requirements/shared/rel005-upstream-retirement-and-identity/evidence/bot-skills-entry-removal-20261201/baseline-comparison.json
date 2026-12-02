@@ -1,0 +1,13 @@
+{
+  "unchangedFailures": [
+    {
+      "name": "Skills library review and assignment controls requires the same source review before enabling a per-bot library skill",
+      "error": "TypeError: Cannot read properties of null (reading 'useCallback')"
+    },
+    {
+      "name": "Skills library review and assignment controls shows a skill from this computer with this bot's switch, and no way to delete the one copy every bot shares",
+      "error": "TypeError: Cannot read properties of null (reading 'useCallback')"
+    }
+  ],
+  "newFailures": []
+}

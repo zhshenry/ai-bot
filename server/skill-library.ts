@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { basename, join } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
+import { isRetiredWorkflowSource } from "../shared/retired-workflow.ts";
 import { mkdirSync, renameSync } from "node:fs";
 import { z } from "zod";
 
@@ -413,6 +414,7 @@ export function setLibrarySkillEveryBot(
 
 export function listLibrarySkills(root: string = skillsLibraryRoot()): LibrarySkillListing[] {
   return Object.values(readSkillLibraryIndex(root))
+    .filter((entry) => !isRetiredWorkflowSource(entry.source))
     .map((entry) => librarySkillListing(root, entry))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -512,7 +514,7 @@ function storeLibraryFolder(
 export function readLibrarySkillFile(name: string, root: string = skillsLibraryRoot()): string | null {
   if (!isSkillName(name)) return null;
   const entry = readSkillLibraryIndex(root)[name];
-  if (!entry) return null;
+  if (!entry || isRetiredWorkflowSource(entry.source)) return null;
   try {
     const text = readFileSync(join(librarySkillDirectory(root, name), "SKILL.md"), "utf8");
     return sha256Hex(text) === entry.sha256 ? text : null;

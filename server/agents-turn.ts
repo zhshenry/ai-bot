@@ -18,7 +18,7 @@ export interface AgentsConversation {
   botDriven?: boolean;
   /** `x`: a research credential is held (a treg key or a plan's); `research`: research works for it too; `appHosting`:
    * the plan's included app hosting reaches this server. */
-  host: { skillAuthoring: boolean; skillBurger?: boolean; sharedComputers: boolean; cloudHome: boolean; team: boolean; voiceNotes: boolean; x: boolean; research: boolean; imageGeneration: boolean; meetings?: boolean; appHosting?: boolean; localVm: boolean };
+  host: { skillAuthoring: boolean; sharedComputers: boolean; cloudHome: boolean; team: boolean; voiceNotes: boolean; x: boolean; research: boolean; imageGeneration: boolean; meetings?: boolean; appHosting?: boolean; localVm: boolean };
 }
 
 /** What one turn may do. Its bearer carries this to the harness, which checks it on every call. */
@@ -42,7 +42,6 @@ export function agentsServerEnv(conversation: AgentsConversation, turn: AgentsTu
     AI_BOT_THREAD_ID: conversation.threadId,
     AI_BOT_COMMS_TOKEN: bearer(turn),
     AI_BOT_SKILL_AUTHORING_ENABLED: flag(host.skillAuthoring),
-    AI_BOT_SKILL_BURGER: flag(host.skillBurger !== false),
     AI_BOT_MEMORY_ENABLED: flag(bot.memoryEnabled !== false),
     AI_BOT_SHARED_COMPUTERS_ENABLED: flag(host.sharedComputers),
     AI_BOT_CLOUD_HOME: flag(host.cloudHome), AI_BOT_TEAM_PEOPLE: flag(host.team), AI_BOT_ROOM: flag(conversation.room),

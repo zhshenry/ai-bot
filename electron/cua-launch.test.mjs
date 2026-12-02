@@ -293,3 +293,13 @@ it("does not add blocking subprocess calls to Electron runtime modules", () => {
     expect(matches.length, name).toBeLessThanOrEqual(allowed[name] ?? 0);
   }
 });
+
+
+it("keeps retired Linux control commands unavailable without starting a Windows helper", async () => {
+  cua.registerCuaIpc();
+  for (const action of ["status", "enable", "disable", "retry"]) {
+    const handler = fixture.handlers.get("cua:linux-" + action);
+    expect(await handler({ senderFrame: { url: "http://127.0.0.1:19777/" } })).toMatchObject({ enabled: false, status: "unavailable", reasonCode: "unsupported-platform" });
+  }
+  expect(fixture.hosts).toHaveLength(0);
+});

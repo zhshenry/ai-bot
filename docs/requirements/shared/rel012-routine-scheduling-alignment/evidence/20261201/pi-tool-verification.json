@@ -1,0 +1,211 @@
+{
+  "runtime": "real Pi SDK with loopback scripted model",
+  "initialFixtureError": "The first query omitted required action=list; corrected script passed without product changes.",
+  "successfulSteps": [
+    {
+      "threadId": "75041baf-cb85-4c9e-828b-c3c2cb7d3aee",
+      "instanceId": "pi-agent",
+      "step": {
+        "tool": "trigger",
+        "arguments": {
+          "action": "create",
+          "when": "schedule",
+          "name": "工具静默验证",
+          "instructions": "完成隔离检查，不发送报告。",
+          "schedule": {
+            "type": "once",
+            "at": "2026-12-02T13:23:49.489Z"
+          },
+          "timing": {
+            "type": "flexible",
+            "earlyMinutes": 0,
+            "lateMinutes": 7
+          },
+          "result_mode": "silent"
+        },
+        "capture": {
+          "routineId": "trigger id ([A-Za-z0-9_-]+)"
+        }
+      },
+      "message": {
+        "role": "tool",
+        "content": "Created the schedule trigger “工具静默验证” (trigger id 067cb6ba-6595-4348-b682-1771efe62c6e). It applied at once; the person sees it right here in the chat, with Pause, Edit and Undo.\n\nSchedule “工具静默验证” · Dec 2, 2026, 9:23 PM China time · Bot’s current model, where it usually works · 弹性执行：最多提前 0 分钟、延后 7 分钟 · 只运行，不通知；保留执行记录\n\nAction: Create routine\nName: 工具静默验证\nSchedule: Dec 2, 2026, 9:23 PM China time\nNext run: Dec 2, 2026, 9:23 PM\nRuns on: Bot’s current model, where it usually works\n弹性执行：最多提前 0 分钟、延后 7 分钟\n只运行，不通知；保留执行记录\nWill run once; that run starts a fresh session.\n\nInstructions:\n完成隔离检查，不发送报告。\n\nDo not ask for confirmation. In a sentence or two of plain words, tell the person what you set up and what you assumed: when it runs, saying the time zone as \"China time\", never as a zone id; where configured results will appear, or that this task runs silently; what each run covers; and that the first run is tomorrow (Wednesday, December 2) at 9:23 PM China time.",
+        "tool_call_id": "fixture_3324d58a-f8c1-4d96-955a-02efdd03a4d2_2_1"
+      },
+      "event": {
+        "eventId": "ev-mx4qamnb-g",
+        "provider": "pi-agent",
+        "threadId": "75041baf-cb85-4c9e-828b-c3c2cb7d3aee",
+        "turnId": "b8205efa-6d98-4c72-9645-bddb5a7fd5f8",
+        "createdAt": "2026-12-01T13:24:17.831Z",
+        "type": "item.completed",
+        "itemType": "tool",
+        "itemId": "fixture_3324d58a-f8c1-4d96-955a-02efdd03a4d2_2_1",
+        "ok": true,
+        "output": "Created the schedule trigger “工具静默验证” (trigger id 067cb6ba-6595-4348-b682-1771efe62c6e). It applied at once; the person sees it right here in the chat, with Pause, Edit and Undo.\n\nSchedule “工具静默验证” · Dec 2, 2026, 9:23 PM China time · Bot’s current model, where it usually works · 弹性执行：最多提前 0 分钟、延后 7 分钟 · 只运行，不通知；保留执行记录\n\nAction: Create routine\nName: 工具静默验证\nSchedule: Dec 2, 2026, 9:23 PM China time\nNext run: Dec 2, 2026, 9:23 PM\nRuns on: Bot’s current model, where it usually works\n弹性执行：最多提前 0 分钟、延后 7 分钟\n只运行，不通知；保留执行记录\nWill run once; that run starts a fresh session.\n\nInstructions:\n完成隔离检查，不发送报告。\n\nDo not ask for confirmation. In a sentence or two of plain words, tell the person what you set up and what you assumed: when it runs, saying the time zone as \"China time\", never as a zone id; where configured results will appear, or that this task runs silently; what each run covers; and that the first run is tomorrow (Wednesday, December 2) at 9:23 PM China time.",
+        "instanceId": "pi-agent",
+        "driverKind": "pi-agent"
+      }
+    },
+    {
+      "threadId": "75041baf-cb85-4c9e-828b-c3c2cb7d3aee",
+      "instanceId": "pi-agent",
+      "step": {
+        "tool": "trigger_info",
+        "arguments": {
+          "action": "list",
+          "trigger_id": "067cb6ba-6595-4348-b682-1771efe62c6e"
+        }
+      },
+      "message": {
+        "role": "tool",
+        "content": "Trigger (current time: 2026-12-01T13:25:11.647Z; timezone: Asia/Shanghai):\n{\n  \"id\": \"067cb6ba-6595-4348-b682-1771efe62c6e\",\n  \"kind\": \"schedule\",\n  \"name\": \"工具静默验证\",\n  \"instructions\": \"完成隔离检查，不发送报告。\",\n  \"instructionsTruncated\": false,\n  \"instructionsRedacted\": false,\n  \"timing\": {\n    \"type\": \"flexible\",\n    \"earlyMinutes\": 0,\n    \"lateMinutes\": 7\n  },\n  \"resultMode\": \"silent\",\n  \"enabled\": true,\n  \"runOn\": \"maus\",\n  \"schedule\": {\n    \"type\": \"once\",\n    \"at\": \"2026-12-02T13:23:49.489Z\"\n  },\n  \"nextRunAt\": \"2026-12-02T13:23:49.489Z\",\n  \"latestRun\": null,\n  \"recentFires\": []\n}",
+        "tool_call_id": "fixture_3324d58a-f8c1-4d96-955a-02efdd03a4d2_3_1"
+      },
+      "event": {
+        "eventId": "ev-mx4qbs6c-q",
+        "provider": "pi-agent",
+        "threadId": "75041baf-cb85-4c9e-828b-c3c2cb7d3aee",
+        "turnId": "397aaaee-d4cf-4990-a0b4-71c8a74af5c4",
+        "createdAt": "2026-12-01T13:25:11.652Z",
+        "type": "item.completed",
+        "itemType": "tool",
+        "itemId": "fixture_3324d58a-f8c1-4d96-955a-02efdd03a4d2_3_1",
+        "ok": true,
+        "output": "Trigger (current time: 2026-12-01T13:25:11.647Z; timezone: Asia/Shanghai):\n{\n  \"id\": \"067cb6ba-6595-4348-b682-1771efe62c6e\",\n  \"kind\": \"schedule\",\n  \"name\": \"工具静默验证\",\n  \"instructions\": \"完成隔离检查，不发送报告。\",\n  \"instructionsTruncated\": false,\n  \"instructionsRedacted\": false,\n  \"timing\": {\n    \"type\": \"flexible\",\n    \"earlyMinutes\": 0,\n    \"lateMinutes\": 7\n  },\n  \"resultMode\": \"silent\",\n  \"enabled\": true,\n  \"runOn\": \"maus\",\n  \"schedule\": {\n    \"type\": \"once\",\n    \"at\": \"2026-12-02T13:23:49.489Z\"\n  },\n  \"nextRunAt\": \"2026-12-02T13:23:49.489Z\",\n  \"latestRun\": null,\n  \"recentFires\": []\n}",
+        "instanceId": "pi-agent",
+        "driverKind": "pi-agent"
+      }
+    },
+    {
+      "threadId": "75041baf-cb85-4c9e-828b-c3c2cb7d3aee",
+      "instanceId": "pi-agent",
+      "step": {
+        "tool": "trigger",
+        "arguments": {
+          "action": "update",
+          "trigger_id": "067cb6ba-6595-4348-b682-1771efe62c6e",
+          "timing": {
+            "type": "exact"
+          },
+          "result_mode": "chat"
+        }
+      },
+      "message": {
+        "role": "tool",
+        "content": "Applied update to trigger 067cb6ba-6595-4348-b682-1771efe62c6e (trigger id 067cb6ba-6595-4348-b682-1771efe62c6e). It applied at once; the person sees it right here in the chat, with Pause, Edit and Undo.\n\nUpdate “工具静默验证” · Dec 2, 2026, 9:23 PM China time · Bot’s current model, where it usually works · 准时执行 · 回报到这个 Bot 的聊天\n\nAction: Update routine\nName: 工具静默验证\nSchedule: Dec 2, 2026, 9:23 PM China time\nNext run: Dec 2, 2026, 9:23 PM\nRuns on: Bot’s current model, where it usually works\n准时执行\n回报到这个 Bot 的聊天\nWill run once; that run starts a fresh session.\n\nInstructions:\n完成隔离检查，不发送报告。\n\nDo not ask for confirmation. Tell the person in one plain sentence what changed, saying the time zone as \"China time\", and that the next run is tomorrow (Wednesday, December 2) at 9:23 PM China time.",
+        "tool_call_id": "fixture_3324d58a-f8c1-4d96-955a-02efdd03a4d2_3_2"
+      },
+      "event": {
+        "eventId": "ev-mx4qbs7t-t",
+        "provider": "pi-agent",
+        "threadId": "75041baf-cb85-4c9e-828b-c3c2cb7d3aee",
+        "turnId": "397aaaee-d4cf-4990-a0b4-71c8a74af5c4",
+        "createdAt": "2026-12-01T13:25:11.705Z",
+        "type": "item.completed",
+        "itemType": "tool",
+        "itemId": "fixture_3324d58a-f8c1-4d96-955a-02efdd03a4d2_3_2",
+        "ok": true,
+        "output": "Applied update to trigger 067cb6ba-6595-4348-b682-1771efe62c6e (trigger id 067cb6ba-6595-4348-b682-1771efe62c6e). It applied at once; the person sees it right here in the chat, with Pause, Edit and Undo.\n\nUpdate “工具静默验证” · Dec 2, 2026, 9:23 PM China time · Bot’s current model, where it usually works · 准时执行 · 回报到这个 Bot 的聊天\n\nAction: Update routine\nName: 工具静默验证\nSchedule: Dec 2, 2026, 9:23 PM China time\nNext run: Dec 2, 2026, 9:23 PM\nRuns on: Bot’s current model, where it usually works\n准时执行\n回报到这个 Bot 的聊天\nWill run once; that run starts a fresh session.\n\nInstructions:\n完成隔离检查，不发送报告。\n\nDo not ask for confirmation. Tell the person in one plain sentence what changed, saying the time zone as \"China time\", and that the next run is tomorrow (Wednesday, December 2) at 9:23 PM China time.",
+        "instanceId": "pi-agent",
+        "driverKind": "pi-agent"
+      }
+    },
+    {
+      "threadId": "75041baf-cb85-4c9e-828b-c3c2cb7d3aee",
+      "instanceId": "pi-agent",
+      "step": {
+        "tool": "trigger",
+        "arguments": {
+          "action": "update",
+          "trigger_id": "067cb6ba-6595-4348-b682-1771efe62c6e",
+          "timing": {
+            "type": "flexible",
+            "earlyMinutes": 0,
+            "lateMinutes": 7
+          },
+          "result_mode": "silent"
+        }
+      },
+      "message": {
+        "role": "tool",
+        "content": "Applied update to trigger 067cb6ba-6595-4348-b682-1771efe62c6e (trigger id 067cb6ba-6595-4348-b682-1771efe62c6e). It applied at once; the person sees it right here in the chat, with Pause, Edit and Undo.\n\nUpdate “工具静默验证” · Dec 2, 2026, 9:23 PM China time · Bot’s current model, where it usually works · 弹性执行：最多提前 0 分钟、延后 7 分钟 · 只运行，不通知；保留执行记录\n\nAction: Update routine\nName: 工具静默验证\nSchedule: Dec 2, 2026, 9:23 PM China time\nNext run: Dec 2, 2026, 9:23 PM\nRuns on: Bot’s current model, where it usually works\n弹性执行：最多提前 0 分钟、延后 7 分钟\n只运行，不通知；保留执行记录\nWill run once; that run starts a fresh session.\n\nInstructions:\n完成隔离检查，不发送报告。\n\nDo not ask for confirmation. Tell the person in one plain sentence what changed, saying the time zone as \"China time\", and that the next run is tomorrow (Wednesday, December 2) at 9:23 PM China time.",
+        "tool_call_id": "fixture_3324d58a-f8c1-4d96-955a-02efdd03a4d2_3_3"
+      },
+      "event": {
+        "eventId": "ev-mx4qbs8y-w",
+        "provider": "pi-agent",
+        "threadId": "75041baf-cb85-4c9e-828b-c3c2cb7d3aee",
+        "turnId": "397aaaee-d4cf-4990-a0b4-71c8a74af5c4",
+        "createdAt": "2026-12-01T13:25:11.746Z",
+        "type": "item.completed",
+        "itemType": "tool",
+        "itemId": "fixture_3324d58a-f8c1-4d96-955a-02efdd03a4d2_3_3",
+        "ok": true,
+        "output": "Applied update to trigger 067cb6ba-6595-4348-b682-1771efe62c6e (trigger id 067cb6ba-6595-4348-b682-1771efe62c6e). It applied at once; the person sees it right here in the chat, with Pause, Edit and Undo.\n\nUpdate “工具静默验证” · Dec 2, 2026, 9:23 PM China time · Bot’s current model, where it usually works · 弹性执行：最多提前 0 分钟、延后 7 分钟 · 只运行，不通知；保留执行记录\n\nAction: Update routine\nName: 工具静默验证\nSchedule: Dec 2, 2026, 9:23 PM China time\nNext run: Dec 2, 2026, 9:23 PM\nRuns on: Bot’s current model, where it usually works\n弹性执行：最多提前 0 分钟、延后 7 分钟\n只运行，不通知；保留执行记录\nWill run once; that run starts a fresh session.\n\nInstructions:\n完成隔离检查，不发送报告。\n\nDo not ask for confirmation. Tell the person in one plain sentence what changed, saying the time zone as \"China time\", and that the next run is tomorrow (Wednesday, December 2) at 9:23 PM China time.",
+        "instanceId": "pi-agent",
+        "driverKind": "pi-agent"
+      }
+    },
+    {
+      "threadId": "75041baf-cb85-4c9e-828b-c3c2cb7d3aee",
+      "instanceId": "pi-agent",
+      "step": {
+        "tool": "trigger",
+        "arguments": {
+          "action": "pause",
+          "trigger_id": "067cb6ba-6595-4348-b682-1771efe62c6e"
+        }
+      },
+      "message": {
+        "role": "tool",
+        "content": "Applied pause to trigger 067cb6ba-6595-4348-b682-1771efe62c6e (trigger id 067cb6ba-6595-4348-b682-1771efe62c6e). It applied at once; the person sees it right here in the chat, with Pause, Edit and Undo.\n\nPause “工具静默验证” · Dec 2, 2026, 9:23 PM China time · Bot’s current model, where it usually works · 弹性执行：最多提前 0 分钟、延后 7 分钟 · 只运行，不通知；保留执行记录\n\nAction: Pause routine\nName: 工具静默验证\nSchedule: Dec 2, 2026, 9:23 PM China time\nNext run: None — this routine will be paused\nRuns on: Bot’s current model, where it usually works\n弹性执行：最多提前 0 分钟、延后 7 分钟\n只运行，不通知；保留执行记录\n\nInstructions:\n完成隔离检查，不发送报告。\n\nDo not ask for confirmation. Tell the person in one sentence what will happen.",
+        "tool_call_id": "fixture_3324d58a-f8c1-4d96-955a-02efdd03a4d2_3_4"
+      },
+      "event": {
+        "eventId": "ev-mx4qbsa5-z",
+        "provider": "pi-agent",
+        "threadId": "75041baf-cb85-4c9e-828b-c3c2cb7d3aee",
+        "turnId": "397aaaee-d4cf-4990-a0b4-71c8a74af5c4",
+        "createdAt": "2026-12-01T13:25:11.789Z",
+        "type": "item.completed",
+        "itemType": "tool",
+        "itemId": "fixture_3324d58a-f8c1-4d96-955a-02efdd03a4d2_3_4",
+        "ok": true,
+        "output": "Applied pause to trigger 067cb6ba-6595-4348-b682-1771efe62c6e (trigger id 067cb6ba-6595-4348-b682-1771efe62c6e). It applied at once; the person sees it right here in the chat, with Pause, Edit and Undo.\n\nPause “工具静默验证” · Dec 2, 2026, 9:23 PM China time · Bot’s current model, where it usually works · 弹性执行：最多提前 0 分钟、延后 7 分钟 · 只运行，不通知；保留执行记录\n\nAction: Pause routine\nName: 工具静默验证\nSchedule: Dec 2, 2026, 9:23 PM China time\nNext run: None — this routine will be paused\nRuns on: Bot’s current model, where it usually works\n弹性执行：最多提前 0 分钟、延后 7 分钟\n只运行，不通知；保留执行记录\n\nInstructions:\n完成隔离检查，不发送报告。\n\nDo not ask for confirmation. Tell the person in one sentence what will happen.",
+        "instanceId": "pi-agent",
+        "driverKind": "pi-agent"
+      }
+    },
+    {
+      "threadId": "75041baf-cb85-4c9e-828b-c3c2cb7d3aee",
+      "instanceId": "pi-agent",
+      "step": {
+        "tool": "trigger_info",
+        "arguments": {
+          "action": "list",
+          "trigger_id": "067cb6ba-6595-4348-b682-1771efe62c6e"
+        }
+      },
+      "message": {
+        "role": "tool",
+        "content": "Trigger (current time: 2026-12-01T13:25:11.812Z; timezone: Asia/Shanghai):\n{\n  \"id\": \"067cb6ba-6595-4348-b682-1771efe62c6e\",\n  \"kind\": \"schedule\",\n  \"name\": \"工具静默验证\",\n  \"instructions\": \"完成隔离检查，不发送报告。\",\n  \"instructionsTruncated\": false,\n  \"instructionsRedacted\": false,\n  \"timing\": {\n    \"type\": \"flexible\",\n    \"earlyMinutes\": 0,\n    \"lateMinutes\": 7\n  },\n  \"resultMode\": \"silent\",\n  \"enabled\": false,\n  \"runOn\": \"maus\",\n  \"schedule\": {\n    \"type\": \"once\",\n    \"at\": \"2026-12-02T13:23:49.489Z\"\n  },\n  \"nextRunAt\": null,\n  \"latestRun\": null,\n  \"recentFires\": []\n}",
+        "tool_call_id": "fixture_3324d58a-f8c1-4d96-955a-02efdd03a4d2_3_5"
+      },
+      "event": {
+        "eventId": "ev-mx4qbsaw-12",
+        "provider": "pi-agent",
+        "threadId": "75041baf-cb85-4c9e-828b-c3c2cb7d3aee",
+        "turnId": "397aaaee-d4cf-4990-a0b4-71c8a74af5c4",
+        "createdAt": "2026-12-01T13:25:11.816Z",
+        "type": "item.completed",
+        "itemType": "tool",
+        "itemId": "fixture_3324d58a-f8c1-4d96-955a-02efdd03a4d2_3_5",
+        "ok": true,
+        "output": "Trigger (current time: 2026-12-01T13:25:11.812Z; timezone: Asia/Shanghai):\n{\n  \"id\": \"067cb6ba-6595-4348-b682-1771efe62c6e\",\n  \"kind\": \"schedule\",\n  \"name\": \"工具静默验证\",\n  \"instructions\": \"完成隔离检查，不发送报告。\",\n  \"instructionsTruncated\": false,\n  \"instructionsRedacted\": false,\n  \"timing\": {\n    \"type\": \"flexible\",\n    \"earlyMinutes\": 0,\n    \"lateMinutes\": 7\n  },\n  \"resultMode\": \"silent\",\n  \"enabled\": false,\n  \"runOn\": \"maus\",\n  \"schedule\": {\n    \"type\": \"once\",\n    \"at\": \"2026-12-02T13:23:49.489Z\"\n  },\n  \"nextRunAt\": null,\n  \"latestRun\": null,\n  \"recentFires\": []\n}",
+        "instanceId": "pi-agent",
+        "driverKind": "pi-agent"
+      }
+    }
+  ]
+}

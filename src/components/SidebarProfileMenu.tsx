@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { ArrowUpRight, Archive, ArrowDownToLine, ArrowLeftRight, Check, Cloud, FolderOpen, Globe, Info, Keyboard, Laptop, LifeBuoy, Loader2, LogOut, MessageSquare, Sparkles, FolderTree, Hamburger, RefreshCw, Settings as SettingsIcon, UserRound, UsersRound, Zap } from "lucide-react";
+import { ArrowUpRight, Archive, ArrowDownToLine, ArrowLeftRight, Check, Cloud, FolderOpen, Globe, Info, Keyboard, Laptop, LifeBuoy, Loader2, LogOut, MessageSquare, Sparkles, FolderTree, RefreshCw, Settings as SettingsIcon, UserRound, UsersRound, Zap } from "lucide-react";
 import { accountLine, useAccountSummary } from "./settings/account-summary";
 
 import { useSettingsPlace } from "./settings/settings-place";
@@ -12,7 +12,7 @@ import { SignOutConfirm } from "./settings/SignOutConfirm";
 import { FeedbackDialog } from "./feedback/FeedbackDialog";
 import { CloudTile } from "@/components/CloudTile";
 import type { WorkspacePlace } from "./DesktopWorkspaceSwitcher";
-import { railShown, usePlaces } from "@/lib/places";
+import { usePlaces } from "@/lib/places";
 
 import { useWebPanels } from "@/lib/web-panel-preferences";
 import { useAutomationsNeedYou } from "./SidebarFooterNav";
@@ -33,7 +33,7 @@ import { RELEASES_URL, appVersion, openExternalLink } from "@/lib/app-links";
 import { pageIsThisComputer } from "@/lib/companion-bridge";
 
 import { shortcutLabel } from "./ShortcutHint";
-import { useOtherServerName } from "@/lib/other-server"; import { useFeature } from "@/lib/use-feature";
+import { useOtherServerName } from "@/lib/other-server";
 import { profileForSession, readSessionState, type SessionState } from "@/lib/session";
 
 
@@ -233,14 +233,13 @@ export function useServerUpdateItem(enabled: boolean): UpdateEntry | null {
   };
 }
 
-export function toolMenuItems({ activeView, automationsNeedYou, onAutomations, onTeamMap, onFiles, onSkillBurgers, onTeamFiles, archived }: {
+export function toolMenuItems({ activeView, automationsNeedYou, onAutomations, onTeamMap, onFiles, onTeamFiles, archived }: {
   activeView: string;
   automationsNeedYou: boolean;
   onAutomations: () => void;
   onTeamMap: () => void;
   /** set once My Cloud's files are ready to open */
   onFiles?: () => void;
-  onSkillBurgers?: () => void;
   /** set only on a Team Cloud: its shared folder */
   onTeamFiles?: () => void;
   archived?: ArchivedBots;
@@ -249,7 +248,6 @@ export function toolMenuItems({ activeView, automationsNeedYou, onAutomations, o
     { key: "automations", label: t("sidebar.nav.automations"), icon: <Zap size={16} />, active: activeView === "routines", attention: automationsNeedYou, onSelect: onAutomations },
     { key: "team-map", label: t("sidebar.nav.teamMap"), icon: <UsersRound size={16} />, active: activeView === "team-map", onSelect: onTeamMap },
     ...(onFiles ? [{ key: "files", label: t("sidebar.nav.files"), icon: <FolderOpen size={16} />, active: activeView === "files", onSelect: onFiles }] : []),
-    ...(onSkillBurgers ? [{ key: "skill-burgers", label: t("skillBurger.list.title"), icon: <Hamburger size={16} />, active: activeView === "skill-burgers", onSelect: onSkillBurgers }] : []),
     ...(onTeamFiles ? [{ key: "team-files", label: t("sidebar.nav.teamFiles"), icon: <FolderTree size={16} />, active: activeView === "team-files", onSelect: onTeamFiles }] : []),
     ...(archived?.count ? [{ key: "archived", label: t("sidebar.archived.title"), icon: <Archive size={16} />, value: String(archived.count), onSelect: archived.open }] : []),
   ];
@@ -451,7 +449,6 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
 } = {}) {
   const { state, dispatch } = useStore();
   const simple = account !== undefined;
-  const skillBurger = useFeature("skillBurger");
   const webPanels = useWebPanels();
   const automationsNeedYou = useAutomationsNeedYou();
   const place = useSettingsPlace();
@@ -482,7 +479,8 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
   const profile = profileForSession(state.config?.profile, session);
   const name = profileLabel(profile);
   const remote = window.ogb?.remoteClient?.active === true;
-  const besideRail = railShown(usePlaces());
+  const places = usePlaces();
+  const canSwitchWorkspace = places.places.some((place) => place.kind !== "account" && place.opens && !place.active);
   const filesReady = useCloudFilesReady();
   const desktop = Boolean(window.ogb);
   const openSettings = (section: AppSettingsSection) => dispatch({ type: "toggleAppSettings", open: true, section });
@@ -500,8 +498,8 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
       onOpen: () => openSettings("account"),
     },
     plan: null,
-    switchPlace: !besideRail && desktop && !remote && window.ogb?.workspaces && account?.place.switchable
-      ? { key: "switch-place", label: t("sidebar.menu.switchPlace"), icon: <ArrowLeftRight size={16} />, chevron: true, onSelect: account.place.openMenu } : null,
+    switchPlace: desktop && !remote && window.ogb?.workspaces && account
+      ? { key: "switch-place", label: t("sidebar.menu.switchPlace"), icon: <ArrowLeftRight size={16} />, chevron: true, disabled: !account.place.switchable || !canSwitchWorkspace, onSelect: account.place.openMenu } : null,
     accounts: [],
     // Simple's own places to go, at every width: the phone's round avatar has them too.
     ...(account || (circle && true) ? { simple: {
@@ -511,7 +509,6 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
         onAutomations: () => dispatch({ type: "showRoutines", view: "list" }),
         onTeamMap: () => dispatch({ type: "showTeamMap" }),
         onFiles: filesReady ? () => dispatch({ type: "showFiles" }) : undefined,
-        onSkillBurgers: skillBurger ? () => dispatch({ type: "showSkillBurgers" }) : undefined,
         onTeamFiles: state.config?.team ? () => dispatch({ type: "showTeamFiles" }) : undefined,
         archived: account?.archived,
       }), ...webPanels.map((panel, index): SidebarMenuItem => ({ key: `web-panel-${panel.id}`, label: panel.name, icon: <Globe size={16} />,

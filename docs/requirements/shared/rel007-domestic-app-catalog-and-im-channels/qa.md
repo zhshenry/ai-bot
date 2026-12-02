@@ -1,0 +1,217 @@
+# REL007 首批应用与 IM 私聊首版验收
+
+日期：2026-12-01；微信与 QQ 补充验收于 2026-12-02。范围见 [tasks.md](tasks.md)。本地实现及隔离验收完成，不代表真实账号或正式安装版已验收。
+
+## 官方接入依据
+
+- 高德地图：[MCP 概述](https://lbs.amap.com/api/mcp-server/summary)、[获取 Web 服务 Key](https://lbs.amap.com/api/mcp-server/create-project-and-key)。连接地址 `https://mcp.amap.com/mcp`，密钥为网址参数 `key`。
+- 高德打车：[官方接入文档](https://lbs.amap.com/api/skill/ready-to-use/amap-ride-hailing-skill)。独立地址 `https://mcp.amap.com/rest/amap_car/dev/mcp`，使用 Web 服务 Key；包含估价、确认下单、取消和查单。
+- 滴滴：[官方开发者文档](https://mcp.didichuxing.com/api)。生产地址 `https://mcp.didichuxing.com/mcp-servers`，个人 MCP Key 放在网址参数；工具由账号权限决定，生成 App 链接与直接下单是不同能力。
+
+## 实现边界
+
+三张卡片复用麦当劳、瑞幸的界面和加密凭据流程，不新增分类或另一套连接管理。配置保存干净地址和凭据引用，密钥只在私有传输时转换为网址参数。测试仅握手和取工具清单，启用前不会替用户叫车。
+
+主 Bot 对 `confirm_order`、`cancel_order`、`taxi_create_order`、`taxi_cancel_order` 强制逐次确认，Full 和会话总是允许均不能跳过。原生 CLI 应用的远程代理拒绝这些调用，查询、估价不受此限制。未接入 IM；没有无人值守交易支持。
+
+## 验证记录
+
+| 检查 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 卡片、认证、传输、加密凭据、交易确认的 13 个相关测试文件 | 396 通过、0 失败、21 跳过。含 3 个已单独对照的 Windows 关闭用例，其余为现有平台条件跳过；未运行近 4 万项全量测试 | [定向测试原始报告](evidence/scoped-tests.json) |
+| Claude CLI 与兼容聊天运行时的相关路径 | 19 通过、0 失败；335 项未匹配本次筛选 | [CLI 与聊天回归报告](evidence/cli-and-chat-tests.json) |
+| 主 Bot 真实 Pi SDK + loopback 模型 + loopback MCP | Full 下估价可执行；下单前等待允许一次；客户端提交 `always=true` 后，下一次取消仍出独立确认卡；拒绝后上游没有收到取消请求 | [隔离记录](evidence/isolated-desktop-and-pi.json) |
+| 桌面连接流程 | 三张新卡可搜索；拒绝 Key 后保留为禁用，重试通过才启用；真实夹具 API 保存无密钥地址及 `credential:` 引用；公开接口不返回密钥；断开删除对应连接 | 同上；仅工具探测响应由浏览器夹具模拟，不冒充真实平台握手 |
+| UI | 中文浅色、英文深色和 430px 窄窗通过，无水平溢出或 renderer exception。外部平台链接由临时 Electron 启动垫片记录，没有打开用户浏览器 | [中文连接状态](evidence/apps-connected-zh.png)、[高德打车说明](evidence/amap-ride-connected-zh.png)、[英文深色窄窗](evidence/apps-en-dark-narrow.png) |
+| 静态检查与构建 | `tsc -b`、改动范围 Oxlint、语言目录检查、UI 构建均通过。构建保留 CSS `::highlight`、依赖注释和大 chunk 等既有提示 | [检查记录](evidence/static-checks.md)、[UI 构建日志](evidence/build.log) |
+
+验证工具与临时报告分别在 `.aibot-scratch/verify-tools/rel007-apps-20261201/`、`.aibot-scratch/verify-evidence/rel007-apps-20261201/`。每次启动均使用临时 HOME、数据目录、桌面 profile、假 CLI 或 loopback 模型／MCP；未操作用户正在使用的应用数据。
+
+## 原有 Windows 关闭异常
+
+`server/mcp-remote-proxy.test.ts` 中的三种传输关闭用例（HTTP、event-stream、SSE）在当前 Windows Node 环境触发 `src/win/async.c:94` 的 `UV_HANDLE_CLOSING` 断言，退出码 `3221226505`。首次回归实际记录了这三项失败，未当作通过。
+
+另取本次改动前保存的 HTTP 客户端和远程代理源码，与当前源码分别接到同一个本地模拟服务。两者执行查询成功后都以同一个断言和退出码结束，见 [修改前／后对照](evidence/windows-shutdown-baseline.json)。最终相关回归仅排除这三个已单独留证的关闭用例；没有改写断言放行或顺带修改进程退出行为。
+
+## 官方应用图标补充验收（2026-12-01）
+
+用户指定使用官方图片。高德地图和高德打车共用官方高德 App 图标，滴滴使用其官方 App 图标，来源为相应发布者的 App Store 列表。保存 512 × 512 原图、本地打包，不裁剪或重绘；来源、原始 URL 与文件摘要见 [图标来源](../../../../public/app-logos/README.md)。
+
+- 原有应用目录与卡片组件两组测试共 70 项通过，0 失败；[原始报告](evidence/official-icons-tests.json)。本轮未重跑全量或出行后端测试。
+- TypeScript、改动文件 Oxlint、UI 构建通过。
+- 隔离 Electron 验证中文浅色桌面、英文深色 430px 窄窗：三张卡片均从本地加载 512 × 512 原图，沿用 40px 显示尺寸，未出现图片加载失败、水平溢出或 renderer exception；[界面记录](evidence/official-icons-ui.json)。
+- 截图：[中文浅色](evidence/official-icons-zh-light.png)、[英文深色窄窗](evidence/official-icons-en-dark-narrow.png)。本轮没有 Bot 回合、账号连接、外部链接打开或订单调用。
+
+## 后续验收边界
+
+真实三家 Key、真实账号只读调用、真实订单、外部部署和正式发布均未执行。
+
+下一步在应用卡片内填写各平台 Key，逐家验证握手、工具清单及不产生订单的调用。高德用 Web 服务 Key，滴滴用个人 MCP Key；不要在聊天中提交密钥。出行专用的起终点／车型／预估价确认摘要仍属于后续真实接口联调范围，当前只验证通用工具参数确认卡。
+
+## 飞书消息渠道首版（2026-12-01）
+
+用户确认先做飞书私聊基础链路，不等待高德／滴滴真实 Key 联调。本地实现及隔离验收完成；尚无真实飞书应用凭据，未做真实账号、外部部署、安装包或正式发布验收。
+
+### 官方依据与边界
+
+- 官方 [Node SDK](https://github.com/larksuite/node-sdk/blob/main/README.md)、[长连接事件订阅](https://open.feishu.cn/document/ukTMukTMukTM/uYDNxYjL2QTM24iN0EjN/event-subscription-configure-)、[回复消息接口](https://open.feishu.cn/document/server-docs/im-v1/message/reply)。当前使用正确的包名 `@larksuiteoapi/node-sdk`，固定 1.77.0。
+- 设置 → 消息渠道 → 飞书：填写自建应用 App ID／App Secret 并连接，再把飞书收到的六位配对码填入设置。默认主 Bot 接待，可按账号调整或用 `/bot 完整名称` 切换。
+- 本轮只做个人工作区的私聊文字及追问答复。独立会话不继承桌面历史和授权，电脑、Shell、MCP、应用工具不可用。群聊、附件、主动通知、团队、微信和 QQ 均未实现；飞书云文档 MCP 与这条消息渠道不同。
+- 去重窗口为最近 5,000 条消息；单账号最多十条在途／待处理消息，出站最多重试五次。中断不自动重跑 Bot；不把这些边界写成跨平台 exactly-once 保证。
+
+### 实际验证
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 定向测试 | 10 个文件、112 项全部通过，未跑全量；覆盖消息校验、配对期限与重用、跨账号／Bot 隔离、去重、撤销、一次性答复码、持久出站 UUID、恢复后不重跑、管理员权限、凭据封存、官方 SDK 协议收发／重连及既有 Bot API／设置回归 | [原始报告](evidence/feishu-tests.json) |
+| 设置目录补充说明 | 生成索引与当前目录一致，1 项复核通过（已包含在上述测试范围内，不重复计数） | [复核报告](evidence/feishu-settings-places-tests.json) |
+| 真实 Pi SDK 与官方飞书 SDK 隔离链路 | 5 项检查通过：陌生消息不运行 Pi；在设置连接与配对；原生追问经飞书答复并返回最终文本；桌面 Full 下仍建 Ask 专属线程且不含桌面历史、CLI／应用工具不可用；重复事件、重连、解除配对和断开均符合边界 | [结果](evidence/feishu-ui.json)、[Pi 提示记录](evidence/feishu-pi-prompts.jsonl)、[工具对应事件](evidence/feishu-pi-tools.jsonl)、[Pi 执行证据](evidence/feishu-pi-evidence.jsonl)、[服务日志](evidence/feishu-server.log) |
+| 设置界面 | 中文浅色桌面与英文深色 430px 窄窗通过；Secret 保存后清空且不回填，按钮不折字，无水平溢出或 renderer exception | [中文](evidence/feishu-zh-light.png)、[英文窄窗](evidence/feishu-en-dark-narrow.png) |
+| 静态与构建 | `tsc -b`、生产服务编译／打包、改动范围 Oxlint、语言目录检查、UI 构建通过；服务端整体 `tsc -p tsconfig.server.json` 未通过，见下项 | [UI 构建](evidence/feishu-build.log)、[静态检查](evidence/feishu-static-checks.md) |
+
+打包后的独立服务另做连接与配对冒烟通过，确认官方 SDK 在 ESM 打包环境中可初始化、收事件并回复；[结果](evidence/feishu-bundle-smoke.json)、[服务日志](evidence/feishu-bundle-smoke-server.log)。生产服务类型检查和编译通过，未制作安装包。
+
+服务端整体类型检查当前仍报告两个本次未改动测试的类型错误：`server/mcp-remote-proxy.test.ts:153` 的可选 `args` 与必填参数不匹配，以及 `server/trigger-tools.test.ts:92` 对联合类型读取 `sameConversation`。本轮第一次服务端类型检查已出现这两项；未通过修改测试或无关代码掩盖。飞书新增文件没有剩余类型错误，实际服务启动及完整收发已按上表独立验证。见 [原始输出](evidence/feishu-server-typecheck.log)。
+
+启动均使用临时 HOME、数据目录与 Electron profile；飞书 REST／WebSocket 及模型均为本机协议夹具。没有连接真实飞书、发送真实消息、调用真实订单或修改用户正在使用的应用。末次夹具已关闭，临时服务数据目录已移除。脚本与临时输出分别在 `.aibot-scratch/verify-tools/rel007-feishu-20261201/`、`.aibot-scratch/verify-evidence/rel007-feishu-20261201/`。
+
+### 后续真实验收
+
+由用户在设置中填写自建应用凭据，确认启用机器人、长连接、`im.message.receive_v1`、私聊接收／发送权限并发布版本，再验证真实配对、追问答复及断线恢复。此轮不需要提供高德／滴滴 Key，也不在聊天里收集 App Secret。
+
+## 微信与 QQ 私聊首版（2026-12-02）
+
+用户确认飞书之后继续微信，再做 QQ，不等待飞书真实账号联调。本轮完成三家共用私聊宿主、微信原生扫码／手机校验及 QQ 官方 SDK 接入，保留飞书状态与凭据兼容。Bot 连接建议卡继续按用户要求暂缓。
+
+### 官方依据与实施范围
+
+- 微信依据腾讯 [公开协议](https://github.com/Tencent/openclaw-weixin/blob/ffc7ae1686e84da944579af37f4fbef522183688/docs/protocol.md)、[登录实现](https://github.com/Tencent/openclaw-weixin/blob/ffc7ae1686e84da944579af37f4fbef522183688/src/auth/login-qr.ts) 与同提交包版本 `3.0.0-beta-1`。本机直接调用协议，未安装或运行 OpenClaw；版本头沿用上游前缀。支持本人扫码自绑定、手机数字校验和私聊文字；不实现替他人绑定的实名流程。
+- QQ 使用腾讯 [Node SDK](https://github.com/tencent-connect/qqbot-nodejs)，固定 MIT 的 `@tencent-connect/qqbot-nodejs@1.0.6`；[事件框架](https://bot.q.qq.com/wiki/develop/api-v2/dev-prepare/interface-framework/event-emit.html) 与[官方参考插件](https://github.com/tencent-connect/openclaw-qqbot/tree/89988812442583bf47c34b89f9abf5fd4b85df0b)用于核实 C2C 事件与连接方式。当前设置接收 App ID／App Secret；官方扫码连接器 `@tencent-connect/qqbot-connector@1.2.0` 的 npm 元数据标记 `UNLICENSED`，没有安装或移植。扫码不作为 QQ 首版功能。
+- 本机二维码库为 MIT 的 `qrcode-generator@2.0.4`。协议参考提交和包来源记录在 [来源摘要](evidence/im-20261202-sources.json)，原始下载材料留在本轮 `.aibot-scratch/verify-tools/rel007-im-20261202/vendor/`。
+- 三家均只支持个人工作区私聊文字与 Bot 追问答复。渠道账号先配对，再进入该渠道／账号／Bot 的 Ask 专属会话；桌面 Full、桌面历史、电脑、Shell、MCP 和连接应用工具不沿用。群聊、媒体、主动通知、原生审批按钮、转交及团队支持未实现。
+- 微信令牌、回复上下文及轮询游标加密保存。微信返回基址限制为受信微信 HTTPS 源，阻止 HTTP 自动重定向；uint64 消息标识原文保留。QQ 回复序号落盘，重试保留同一序号。QQ 最终文本最多 3,000 Unicode 字符，超出时提示在 AI Bot 查看完整回复；这不是对平台配额的承诺。
+
+### 实际检查
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 定向回归 | 11 个文件、121 项全部通过，未跑全量。覆盖微信协议、扫码／校验／取消／过期、失效令牌、游标与上下文封存、uint64、域名限制；QQ 官方 SDK 收发／重连／回复序号／长度；三家宿主、管理边界、凭据、既有 Bot API 和设置回归 | [原始报告](evidence/im-20261202-tests.json) |
+| 隔离 Electron 与实际 SDK | 6 组检查通过：中英文设置连接／配对；微信和 QQ 原生追问经正确渠道答复；跨渠道答复码拒绝；桌面 Full 下三家仍各有 Ask 线程且不含其它历史；桌面可用的私有 MCP 在 IM 不可用；群聊／重复事件不调用模型；密钥与上下文不泄漏；重连、撤销和断开符合边界 | [结果](evidence/im-20261202-ui.json)、[Pi 提示](evidence/im-20261202-pi-prompts.jsonl)、[工具对应事件](evidence/im-20261202-pi-tools.jsonl)、[执行证据](evidence/im-20261202-pi-evidence.jsonl)、[服务日志](evidence/im-20261202-server.log) |
+| 打包服务 | 编译打包后的独立服务中，微信二维码／手机校验与 QQ、飞书 SDK 均可连接、接收、回复配对码、配对和断开；三家全部通过，临时服务数据清理完成 | [结果](evidence/im-20261202-bundle-smoke.json)、[服务日志](evidence/im-20261202-bundle-smoke-server.log) |
+| 界面 | 中文浅色桌面、英文深色 430px 窄窗通过；二维码本机可显示、校验框可用，秘密字段保存后清空，无水平溢出或 renderer exception | [扫码／校验](evidence/im-20261202-weixin-qr-pin-zh.png)、[微信已配对](evidence/im-20261202-weixin-paired-zh.png)、[QQ 已配对](evidence/im-20261202-qq-paired-zh.png)、[QQ 窄窗](evidence/im-20261202-qq-en-dark-narrow.png)、[微信窄窗](evidence/im-20261202-weixin-en-dark-narrow.png) |
+| 静态与构建 | `tsc -b`、生产服务 TypeScript 编译、服务打包、UI 构建、改动范围 Oxlint、语言目录检查通过；设置导航和生成索引一致性已计入 121 项 | [检查摘要](evidence/im-20261202-static-checks.json)、[UI 构建](evidence/im-20261202-ui-build.log)、[服务打包](evidence/im-20261202-server-bundle.log) |
+
+整体服务端 `tsc -p tsconfig.server.json --noEmit` 仍报告上节已有的两项测试类型错误：`server/mcp-remote-proxy.test.ts:153` 的可选 `args` 不匹配，以及 `server/trigger-tools.test.ts:92` 的联合类型属性访问。本轮新增渠道代码没有类型错误，生产服务编译及实际隔离收发通过；未改动这两项测试掩盖检查结果。见 [原始输出](evidence/im-20261202-server-typecheck.log)。UI 构建保留现有大 chunk 提示，没有为本需求扩散拆包。
+
+验证使用临时 HOME、数据目录、Electron profile，以及本机模拟的微信 HTTP、QQ／飞书 REST 与 WebSocket 和模型服务；运行了真实 Pi SDK、官方平台 SDK 及实际生产服务入口，没有连接真实平台账号、发送真实消息、请求真实模型或修改用户正在使用的应用。末次夹具已关闭，服务临时数据目录已移除。运行脚本在 `.aibot-scratch/verify-tools/rel007-im-20261202/`；生成输出在 `.aibot-scratch/verify-evidence/rel007-im-20261202/`，上表保留的证据为原文件副本。
+
+### 后续真实验收
+
+入口：设置 → 消息渠道。微信点显示二维码，用本人微信扫码并在手机确认；如果手机要求数字校验，在设置中输入。QQ 在开放平台创建机器人、准备 C2C 权限后，把 App ID／App Secret 填入设置。平台首次收到私聊只返回六位配对码，再在电脑设置配对，选择接待 Bot 或账号 Bot 后才开始对话。
+
+真实账号可用性、授权／权限、审核、配额、真实私聊与恢复仍未验收，不以本机模拟结果替代。微信灰度与账号能力以实际扫码结果为准；QQ 不预先承诺主体范围或固定消息配额。无需在聊天中发送 App Secret、微信令牌或手机校验码。本轮没有更新安装包、部署服务或正式发布。
+
+## CMO 办公连接迁移（2026-12-02）
+
+用户确认本轮先迁 WeLink、员工助手。New API 暂缓，CodeAI 留到与 Codex 等开发工具统一接入；W3／PIC、会议室预约本轮不迁移。CMO 里的 W3 门户服务和权限技能用于查看待办／申请、查群组权限、填写并确认提交 PIC 申请。会议室预约由 CMO 的适配层连接独立的秘书终结者组件；本仓库不能确认该程序本体为自研，真实园区预约仍待验收。
+
+### 实现与来源
+
+- 两项是「应用」窗口中的办公工具连接。WeLink 合并消息、联系人、企业邮件、日历、会议和 OneBox；员工助手独立读取会议纪要、逐字稿、WeNote。不新增 Bot、W3 网页卡或手机消息渠道，也不放开现有 IM 线程的工具边界。
+- 来源为 CMO 当前工作区的 `electron/welink-cli.ts`、`modules/welink/ai-tools.ts`、`electron/weclaw-content.ts`、`shared/weclaw-content.ts` 及相应测试。会议材料解析与场次核验迁入 `server/native-office/meeting-content.ts` 和 `shared/office-meeting.ts`；工具、CLI、应用权限和确认流程适配 AI Bot。
+- CLI 由用户已安装组件或 CMO vendor 提供，也可填写对应程序的绝对路径。本轮没有下载、复制或打包这两个平台二进制；正式版会打包 AI Bot 自己的办公代理。平台登录仍由原组件管理，AI Bot 不读取或复制 CMO 数据库及平台凭据文件。
+- WeLink 逐次确认写入，Full 不跳过，原生 CLI 引擎直连拒绝写入。绑定账号改变时旧连接拒绝操作；未知回执不自动重放。员工助手沿用账号和具体场次核验，候选、生成中、无权限与无法核验均独立返回。
+
+### 实际检查
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 定向回归 | 11 个文件、333 项：315 通过、17 跳过、1 项既有失败。覆盖新增连接、CMO 会议资料解析、确认、应用权限和 MCP 运行时；Antigravity 退役断言已在修改前源码复现 | [报告](evidence/cmo-20261202-tests.json)、[基线对照](evidence/cmo-20261202-baseline-env-tests.json) |
+| 实际 Pi 与隔离 Electron | 6 组检查通过：WeLink 二维码授权／关闭取消／重新连接，员工助手连接，stdio MCP 探测，真实 Pi 读取模拟邮件与已核验会议材料，Full 下逐次确认且拒绝不执行，账号切换阻止旧绑定，每 Bot 撤权移除工具，搜索、计数、窄窗和断开 | [结果](evidence/cmo-20261202-ui.json)、[Pi 提示](evidence/cmo-20261202-pi-prompts.jsonl)、[工具事件](evidence/cmo-20261202-pi-tools.jsonl)、[执行证据](evidence/cmo-20261202-pi-evidence.jsonl)、[服务日志](evidence/cmo-20261202-server.log) |
+| 打包服务与代理 | 3 组检查通过：编译服务注册与探测两项代理；WeLink 读邮件，直连写入被拒且未调用平台；员工助手核验场次后返回逐字稿；断开清理 MCP 项 | [结果](evidence/cmo-20261202-bundle-smoke.json)、[服务日志](evidence/cmo-20261202-bundle-server.log) |
+| 界面 | 中文浅色与英文深色 430px 窄窗通过；两张独立卡，Bot 权限沿用原组件，OneBox 搜索命中 WeLink，无水平溢出或 renderer exception | [扫码](evidence/cmo-20261202-welink-qr-zh.png)、[已连接](evidence/cmo-20261202-office-connected-zh.png)、[英文窄窗](evidence/cmo-20261202-office-en-dark-narrow.png) |
+| 静态与构建 | UI 类型检查、生产服务类型检查和打包、UI 构建、定向 Oxlint、语言目录检查通过；整体服务端测试类型检查边界见下文 | [检查摘要](evidence/cmo-20261202-static-checks.json)、[UI 构建](evidence/cmo-20261202-ui-build.log)、[服务打包](evidence/cmo-20261202-server-bundle.log) |
+
+整体服务端类型检查仍有前两轮已记录的 `mcp-remote-proxy.test.ts:153` 和 `trigger-tools.test.ts:92` 两项测试类型错误，本轮没有新增类型错误。见 [原始输出](evidence/cmo-20261202-server-all-typecheck.log)。`env-path.test.ts` 中仍断言探测已退役的 Antigravity，修改前保留源码下也复现同一失败；未为本轮改动该无关测试。未运行四万项全量回归，也未将带既有失败的扩展检查宣称为全绿。
+
+运行使用临时 HOME、数据目录和 Electron profile。平台层只通过 loopback 返回合成 CLI 响应，模型层使用实际 Pi SDK 与本机脚本响应；没有启动真实 WeLink／员工助手 CLI、访问真实账号或发送真实消息。服务及代理均关闭，服务临时数据已移除。可复查脚本与过程文件保留在 `.aibot-scratch/verify-tools/rel007-cmo-20261202/`，生成证据在 `.aibot-scratch/verify-evidence/rel007-cmo-20261202/`，上表证据为原输出副本。
+
+### 后续真实验收
+
+个人 Windows 主机打开「应用」，连接 WeLink 或员工助手；组件未发现时填写对应 exe 的绝对路径。WeLink 需打开 PC 客户端，并按需扫码；员工助手需先登录并展开悬浮球。验证真实账号、CLI 版本、内网可达性和读取；发送、修改及文件操作通过主 Bot 对话的人为确认后验收。断开只撤销 AI Bot 连接，原组件登录保留。正式安装包、部署与发布尚未执行。
+
+## 应用分类（2026-12-02）
+
+用户确认公司标签包含 WeLink、员工助手，其余当前应用按出行、餐饮、邮件、本机 AI 和 MCP 分类。使用现有胶囊样式，没有扩充应用接入。范围与行为见 [spec.md 第 13 节](spec.md#13-应用分类2026-12-02)。
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 定向回归 | 7 文件共 137 项通过，无跳过；覆盖四个分类的具体内容、分类内搜索与清空、全部恢复、已连接计数／切换、本机 AI 及 MCP 管理，并回归托管卡片的连接和权限组件 | [原始报告](evidence/categories-20261202-tests.json) |
+| 隔离 Electron | 4 组通过；公司仅两张办公卡，出行三张、餐饮两张、邮件一张；搜索不跨分类，切换保留文字；全部、已连接、本机 AI 及 MCP 管理正确切换，无重复计数或 renderer exception | [结果](evidence/categories-20261202-ui.json)、[服务日志](evidence/categories-20261202-server.log) |
+| 布局 | 中文浅色桌面和英文深色 430px 窄窗通过；七个胶囊换行后均可见、可点击，没有水平溢出 | [公司](evidence/categories-20261202-company-zh.png)、[出行](evidence/categories-20261202-travel-zh.png)、[英文公司](evidence/categories-20261202-company-en-dark-narrow.png)、[英文餐饮](evidence/categories-20261202-food-en-dark-narrow.png) |
+| 静态与构建 | UI 类型检查、定向 Oxlint、中英文目录检查、差异空白检查及 UI 生产构建通过 | [检查摘要](evidence/categories-20261202-static-checks.json)、[类型检查](evidence/categories-20261202-typecheck.log)、[语言检查](evidence/categories-20261202-locales.log) |
+
+桌面使用隔离 HOME、数据与 Electron profile；两项办公连接仅访问 loopback 模拟 CLI。夹具自带一个自定义 MCP，加上两项办公连接，已连接总计为 3；本机 AI 11 张，全部应用卡共 19 张。未调用真实办公组件、账号或模型，也未发送消息。服务和桌面已关闭，临时服务数据已移除。可复查工具位于 `.aibot-scratch/verify-tools/rel007-categories-20261202/verify.mjs`，过程输出位于对应 `verify-evidence/` 目录，上表证据保留原输出副本。
+
+首次桌面脚本把夹具自带的 MCP 连接漏算，断言失败后仅修正脚本的全局计数预期；未更改产品连接行为。类型检查过程中另一路设置页的 beta 所属映射曾未补齐，待该文件更新后重新检查通过。未运行四万项全量回归；本轮没有更新安装包、部署或正式发布。
+
+## Gmail 官方 MCP（2026-12-02）
+
+用户在核对 [Google 官方配置指南](https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server) 后确认新增 Gmail。实现为「应用 → 邮件」中的直接 MCP 卡片，沿用 OAuth、加密保险库、每 Bot 权限、搜索、计数和确认卡；普通 IMAP／SMTP 邮件保留。不是安装 Codex 的 Gmail 插件或恢复 Composio。协议与边界见 [spec.md 第 14 节](spec.md#14-gmail-官方-mcp2026-12-02)。
+
+### 来源与实际发现
+
+- Gmail 地址为 `https://gmailmcp.googleapis.com/mcp/v1`。OAuth 客户端与 scope 来自上述指南；Google 确认与恢复格式来自 [Workspace MCP elicitation](https://developers.google.com/workspace/guides/mcp-elicitation)，请求头按 [MCP 2026-07-28 Streamable HTTP](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/basic/transports/streamable-http.mdx) 适配。
+- 对真实 Google 公开服务使用项目中的 `RemoteMcpClient` 完成 `server/discover`、`tools/list` 与 OAuth 发现，取得 30 个工具 schema 和 Google 发行方；没有授权账号或调用邮箱工具。实际服务要求 discovery 请求也带协议／客户端 `_meta`，所有 POST 都带 `Mcp-Method`，工具调用另带 `Mcp-Name`；已按实际接口修正。当前公开工具 schema 没有 `x-mcp-header` 参数。
+- Gmail 图标来自本机 OpenAI 官方 Gmail 插件 0.1.10 的原始资产，未重绘，来源及摘要见 `public/app-logos/README.md`。
+
+### 实际检查
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 定向回归 | 12 个文件共 289 项通过，0 失败／跳过；覆盖卡片、OAuth、刷新竞态、传统 MCP、Google 传输与审批、Full 自动批准拦截及用户确认期间暂停调用倒计时 | [原始报告](evidence/gmail-20261202-tests.json) |
+| 隔离 Pi／Electron | 5 组通过：中文邮件分类两张卡、客户端配置与密钥加密；取消与真实回调校验；实际 Pi 读合成邮件、Full 下展示原预览并只发送获批一次、拒绝不执行；短效 Token 刷新；英文深色 430px 与断开撤销 | [结果](evidence/gmail-20261202-ui.json)、[Pi 输入](evidence/gmail-20261202-pi-prompts.jsonl)、[工具事件](evidence/gmail-20261202-pi-tools.jsonl)、[执行证据](evidence/gmail-20261202-pi-evidence.jsonl)、[服务日志](evidence/gmail-20261202-server.log) |
+| 打包代理 | 2 组通过：编译产物转换旧版 stdio 握手并探测工具；读合成邮件、allow-once 执行一次、拒绝未发送，表单无长期选项 | [结果](evidence/gmail-20261202-bundle-smoke.json)、[代理日志](evidence/gmail-20261202-bundle-proxy.log)、[打包输出](evidence/gmail-20261202-server-bundle.log) |
+| Google 公开接口 | 真实端点发现、30 个工具 schema、Google OAuth 元数据通过；仅元数据，不访问邮箱 | [探测报告](evidence/gmail-20261202-public-probe.json) |
+| 界面 | 中文桌面及英文深色 430px 窄窗通过，无水平溢出和 renderer exception；卡片保留普通邮件入口 | [配置](evidence/gmail-20261202-setup-zh.png)、[已连接](evidence/gmail-20261202-connected-zh.png)、[英文窄窗](evidence/gmail-20261202-en-dark-narrow.png) |
+| 静态与构建 | UI 类型、生产服务类型、定向 Oxlint、语言目录、UI 构建与服务打包通过；全服务测试类型边界见下文 | [检查摘要](evidence/gmail-20261202-static-checks.json)、[UI 构建](evidence/gmail-20261202-ui-build.log)、[UI 类型](evidence/gmail-20261202-ui-types.log)、[生产服务类型](evidence/gmail-20261202-server-types.log)、[语言目录](evidence/gmail-20261202-locales.log) |
+
+整体服务端 `tsc -p tsconfig.server.json --noEmit` 仍有上几轮已留证的两项测试类型错误：`mcp-remote-proxy.test.ts:153` 可选 args 不匹配、`trigger-tools.test.ts:92` 联合类型属性访问。本轮没有新增类型错误；生产服务类型检查通过，未修改无关测试。见 [原始输出](evidence/gmail-20261202-server-all-types.log)。未运行四万项全量测试。
+
+首次实际 Pi 检查发现现有 Full 会在普通显式批准标志前自动放行。已对 Google 确认工具单独拦截，不改变其它 Full 语义，并补五种模式与保存授权的回归；最终夹具验证 Full 下仍产生两张人工确认、只执行允许的一次。早期刷新脚本主动使未过期 Token 失效，触发现有探测的重新登录提示；末次改为短效 Token 到期后验证正常刷新，没有据此声称任意失效 Token 均可无条件自动恢复。另修正了脚本等待异步授权取消和撤销的时序，未放宽最终验收条件。
+
+桌面／Pi 使用隔离 HOME、数据目录和 Electron profile，Google OAuth／MCP 由严格 loopback 夹具接管；真实 OAuth 管理器校验 PKCE、state、发行方和回调。模型使用实际 Pi SDK 与本机脚本响应，最终记录为 Token 兑换 1、刷新 1、撤销 1、拒绝 1，合成邮件只发送 1 次，没有真实 Google 账号、真实邮件或模型调用。夹具进程均已关闭，临时数据已移除。公开 Google 探测独立于此夹具且仅获取元数据。可复查工具位于 `.aibot-scratch/verify-tools/rel007-gmail-20261202/`，上表证据均保留原输出副本。
+
+### 后续真实验收
+
+入口：应用 → 邮件 → Gmail → 连接。按照卡片内官方说明在 Google Cloud 启用 Gmail API 与 Gmail MCP API，创建桌面 OAuth 客户端并勾选 AI 智能体用途；在卡片填写 Client ID／客户端密钥，登录 Google 并授权。客户端密钥不在聊天中提供；这不是 Gmail 密码。真实账号可用性、Google 项目与同意屏幕配置、实际读取和人工确认写入仍需验收。原生 CLI 的真实 Gmail 调用、安装包、部署和正式发布本轮未验收或执行。
+
+## GitHub 官方 MCP（2026-12-02）
+
+用户在核对 GitHub 官方 MCP 的 Issue 操作范围后确认接入。本轮在「应用 → 开发者工具」新增 GitHub 卡片，通过 PAT 连接官方远程端点，复用现有加密保险库、探测、Bot 权限和审批。技术规则见 [spec.md 第 15 节](spec.md#15-github-官方-mcp2026-12-02)。
+
+### 来源与实现
+
+- 官方地址、Token 认证及远程工具集见 [GitHub MCP](https://github.com/github/github-mcp-server)、[远程服务](https://github.com/github/github-mcp-server/blob/main/docs/remote-server.md) 与 [配置指南](https://github.com/github/github-mcp-server/blob/main/docs/server-configuration.md)。默认工具集包含 Issues、PR、仓库等；具体操作受账号、PAT 和组织权限约束。
+- 卡片指引创建细粒度 PAT、选择仓库和 Issues 读写权限；按任务补充代码及 PR 权限。首次连接打开官方 Token 页面，提交／重试不重复打开；取消和 Escape 清草稿并恢复焦点，失败保持禁用，探测成功才启用。Token 在现有保险库加密，同地址的既有 MCP 归到同一卡片，不重复计数。重填 Token 通过原值引用保留其它头信息，包括只读和工具集限制。
+- 图标来自 GitHub 官方资产，原图随应用打包，来源与 SHA-256 在 `public/app-logos/README.md`。新增开发者工具分类，不迁移本机 AI 应用分类或推进其它 pending 接入。
+- 对真实 GitHub 仅使用已有 OAuth 发现代码读取公开元数据，确认发行方 `https://github.com/login/oauth` 且没有动态注册端点。OAuth 需要预先配置 App，见 [宿主接入说明](https://github.com/github/github-mcp-server/blob/main/docs/host-integration.md)。当前内置卡片使用 PAT，不将现成的 Codex 登录或其它产品凭据复制进来。
+
+### 实际检查
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 定向回归 | 4 文件共 141 项通过，0 失败／跳过；覆盖官方地址与斜线、分类和搜索、Token 失败／重试／取消、保留只读和工具范围、计数、Bot 权限、既有 Gmail 与出行／餐饮卡片 | [原始报告](evidence/github-20261202-tests.json) |
+| 实际 Pi／Electron | 4 组通过：官方图标与 PAT 设置、Escape 清草稿、无效 Token 不启用、加密与公开响应不回传 Token；Ask 下读取合成 Issue、批准后只创建一次、拒绝不提交；每 Bot 撤权后下一轮无 GitHub 工具；英文深色 430px、分类搜索、已连接唯一项与断开清理 | [结果](evidence/github-20261202-ui.json)、[实际 Pi 输入](evidence/github-20261202-pi-prompts.jsonl)、[工具事件](evidence/github-20261202-pi-tools.jsonl)、[执行证据](evidence/github-20261202-pi-evidence.jsonl)、[服务日志](evidence/github-20261202-server.log) |
+| 打包代理 | 2 组通过：编译产物通过 PAT 请求官方源、握手与工具发现；读取和创建合成 Issue 各一次 | [结果](evidence/github-20261202-bundle-smoke.json)、[代理日志](evidence/github-20261202-bundle-proxy.log)、[打包输出](evidence/github-20261202-server-bundle.log) |
+| 界面 | 中文桌面与英文深色 430px 无水平溢出或 renderer exception；八个分类胶囊换行，GitHub 单独展示 | [配置](evidence/github-20261202-setup-zh.png)、[已连接](evidence/github-20261202-connected-zh.png)、[英文窄窗](evidence/github-20261202-en-dark-narrow.png) |
+| 公开授权元数据 | 真实 GitHub OAuth 发现成功；没有使用账号 Token 或读写仓库 | [结果](evidence/github-20261202-public-auth.json) |
+| 静态与构建 | UI、生产服务类型、定向 Oxlint、语言目录、UI 构建、服务打包及差异空白检查通过 | [摘要](evidence/github-20261202-static-checks.json)、[UI 类型](evidence/github-20261202-ui-types.log)、[生产服务类型](evidence/github-20261202-server-types.log)、[语言](evidence/github-20261202-locales.log)、[UI 构建](evidence/github-20261202-ui-build.log) |
+
+桌面测试使用临时 HOME、数据目录和 Electron profile，GitHub 官方源被显式 loopback 夹具接管。运行实际 Pi SDK 与本机模型脚本；外链只在该 Electron 测试进程记录，未打开用户浏览器。最终只创建一项合成 Issue，拒绝项未到达服务，撤权后的实际 Pi 提示不再含 GitHub 工具；没有真实 PAT、真实仓库变更、账号访问或模型 API 调用。夹具进程关闭，临时服务数据已移除。脚本和原始过程文件在 `.aibot-scratch/verify-tools/rel007-github-20261202/` 与对应 `verify-evidence/`，上表证据保留原输出副本。
+
+初版脚本未处理尚无 MCP 配置的空状态，并且创建 Bot 时继承了夹具的 Full 默认值；后一次未能验证人工拒绝，执行了两项合成写入。已修正脚本的空状态、显式创建设置和 Ask 断言，最终验证拒绝生效，没有为通过检查改变产品的 Full 策略。重填 Token 时发现其它既有头信息会被替换，已保留原值引用并补定向回归。全服务测试类型的两项既有错误见上节 Gmail 记录；本轮只执行 UI 与生产服务类型检查及 141 项相关测试，没有运行四万项全量回归。
+
+### 后续真实验收
+
+应用 → 开发者工具 → GitHub → 连接。在卡片内填写自己的 PAT；管理 Issue 时选择对应仓库并授予 Issues 读写权限，读取代码或管理 PR 时再按指引补充权限。账号及组织策略、真实 Issue／PR 操作、Token 过期与续用仍需用户真实账号验收。断开只删除本地保存的连接和 Token，GitHub 端撤销在 Token 管理页完成。本轮未更新安装包、部署或正式发布。

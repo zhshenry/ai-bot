@@ -74,10 +74,15 @@ export function ApprovalModeSelector({
   useEffect(() => {
     if (!open) return;
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     };
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
+    window.addEventListener("keydown", closeOnEscape, true);
+    return () => window.removeEventListener("keydown", closeOnEscape, true);
   }, [open]);
 
   const CurrentIcon = current.Icon;
@@ -133,7 +138,7 @@ export function ApprovalModeSelector({
             "absolute z-40 w-[340px] overflow-hidden", MENU_SHEET,
             menuDirection === "up" ? "bottom-full mb-2" : "top-full mt-2",
             align === "right" ? "right-0" : "left-0",
-            wide && "w-full min-w-[340px]",
+            wide && "w-full min-w-0",
             motion.className,
           )}
         >

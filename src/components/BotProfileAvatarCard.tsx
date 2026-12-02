@@ -10,6 +10,7 @@ import { AvatarFraming, OrganizationAvatarIcons, RESET_MASCOT_PATCH, useAvatarIm
 import { t } from "@/lib/i18n";
 import { OnoMascotPicker } from "./OnoMascotPicker";
 import { MascotMaterialPicker } from "./MascotMaterialPicker";
+import { useBotEditor } from "./bot-settings/BotEditorContext";
 
 export function BotProfileAvatarCard({
   bot,
@@ -22,6 +23,7 @@ export function BotProfileAvatarCard({
   mascotMotion: { kind: Exclude<MausMotion, "none">; nonce: number } | null;
   onPatch: (patch: AvatarPatch) => void;
 }) {
+  const { draft } = useBotEditor();
   const { fileRef, crop, uploading, generating, busy, error, upload, removeImage, generate } = useAvatarImage(bot, onPatch);
 
   return (
@@ -115,12 +117,12 @@ export function BotProfileAvatarCard({
           </>
         )}
 
-        <AvatarImageGenerator
+        {!draft && <AvatarImageGenerator
           botLabel={bot.title || bot.name}
           disabled={uploading}
           generating={generating}
           onGenerate={generate}
-        />
+        />}
 
         {error && <div role="alert" className="mt-3 text-[12px] text-danger">{error}</div>}
       </div>

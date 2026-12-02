@@ -161,7 +161,8 @@ describe("live startup context", () => {
 
   it("writes one-line instructions from the bot's own profile", () => {
     const text = liveInstructions({ name: "  Rigel\n", title: "QA", description: "Line one\nline two" });
-    expect(text.split("\n")[0]).toBe("You are Rigel, QA, an AI agent that runs in AI Bot on the user's own computer. Line one line two");
+    expect(text.split("\n")[0]).toBe("You are Rigel, QA, an AI agent that runs in AI Bot on the user's own computer.");
+    expect(text).not.toContain("Line one");
     expect(text).toContain("Never answer it yourself.");
   });
 

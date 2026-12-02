@@ -6,7 +6,6 @@ import { fileURLToPath } from "node:url";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { freePortBlock } from "./testing/ports.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
-import { fakePhone, usbPhoneLine } from "./testing/fake-phone.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 let child: ChildProcess;
@@ -124,13 +123,12 @@ beforeAll(async () => {
   } } }));
   const port = await freePortBlock([0, 1]);
   base = `http://127.0.0.1:${port}`;
-  const serverAdb = fakePhone({ devices: usbPhoneLine(USB_PHONE), under: fixtureHome }).adbPath;
   child = spawn(process.execPath, [join(ROOT, "server/index.ts")], {
     cwd: ROOT, env: {
       PATH: process.env.PATH, HOME: fixtureHome, USERPROFILE: fixtureHome, AI_BOT_DATA_DIR: data,
       APPDATA: join(fixtureHome, "appdata"), LOCALAPPDATA: join(fixtureHome, "localappdata"),
       TEMP: fixtureHome, TMP: fixtureHome, TMPDIR: fixtureHome,
-      AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1), AI_BOT_STATIC_DIR: ui, AI_BOT_ADB_PATH: serverAdb,
+      AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1), AI_BOT_STATIC_DIR: ui,
     }, stdio: ["ignore", "pipe", "pipe"],
   });
   child.stdout!.on("data", () => {});
@@ -168,25 +166,16 @@ const makeRoom = async (name: string, botId: string) => {
 };
 const roomIdle = (groupId: string) => until(() => api("GET", "/api/bots?messages=0"), s => s.groups.find((g: any) => g.id === groupId)?.working !== true);
 
-describe("features.usbPhoneTakeover on the real server", () => {
-  it("is off until set, is kept once set, and the USB phone list answers only while it is on", async () => {
-    const reported = async () => (await api("GET", "/api/config")).features.usbPhoneTakeover;
-    const list = () => fetch(base + "/api/usb-phones");
-    expect(await reported()).toBe(false);
-    expect((await list()).status).toBe(404);
-    try {
-      await api("PATCH", "/api/config", { features: { usbPhoneTakeover: true } });
-      expect(await reported()).toBe(true);
-      expect(JSON.parse(readFileSync(join(fixtureHome, "data", "config.json"), "utf8")).features.usbPhoneTakeover).toBe(true);
-      expect(await (await list()).json()).toEqual({
-        available: true,
-        devices: [{ serial: USB_PHONE, state: "device", connection: "usb", model: "Pixel 8 Pro" }],
-      });
-    } finally {
-      await api("PATCH", "/api/config", { features: { usbPhoneTakeover: false } });
-    }
-    expect(await reported()).toBe(false);
-    expect((await list()).status).toBe(404);
+describe("retired USB phone viewing", () => {
+  it("cannot be restored through an old feature flag", async () => {
+    const reported = async () => (await api("GET", "/api/config")).features;
+    expect(await reported()).not.toHaveProperty("usbPhoneTakeover");
+    await api("PATCH", "/api/config", { features: { usbPhoneTakeover: true } });
+    expect(await reported()).not.toHaveProperty("usbPhoneTakeover");
+    const stored = JSON.parse(readFileSync(join(fixtureHome, "data", "config.json"), "utf8"));
+    expect(stored.features).not.toHaveProperty("usbPhoneTakeover");
+    expect((await fetch(base + "/api/usb-phones")).status).toBe(404);
+    expect((await fetch(base + "/api/usb-phones/" + USB_PHONE + "/stream")).status).toBe(404);
   });
 });
 

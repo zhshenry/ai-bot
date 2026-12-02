@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
 vi.mock("@/state/store", () => ({ api: request }));
-import { TeamMemoryDialog } from "./TeamMemoryDialog";
+import { AccountMemoryDialog } from "./TeamMemoryDialog";
 
 let root: Root;
 let host: HTMLDivElement;
@@ -20,14 +20,14 @@ beforeEach(() => {
 });
 afterEach(() => { flushSync(() => root.unmount()); host.remove(); });
 async function render() {
-  flushSync(() => root.render(createElement(TeamMemoryDialog, { section: "Editing", label: "Editing", onClose: () => undefined })));
+  flushSync(() => root.render(createElement(AccountMemoryDialog, { onClose: () => undefined })));
   await vi.waitFor(() => expect(document.querySelector('[aria-label="Colour detail"]')).not.toBeNull());
 }
 
 it("keeps the user's unsaved text after a conflict and reloads the latest version", async () => {
   let reads = 0;
   request.mockImplementation(async (_path: string, init?: RequestInit) => {
-    if (init?.method === "PATCH") throw new Error("This department memory changed. Reload it before saving or approving.");
+    if (init?.method === "PATCH") throw new Error("This shared memory changed. Reload it before saving or approving.");
     reads++;
     return { entries: [{ ...entry, ...(reads > 1 ? { detail: "Amber", revision: "revision-two" } : {}) }], loadedIds: [entry.id] };
   });
@@ -69,7 +69,7 @@ it("re-enables controls after refreshing a response without capacity data", asyn
 it("retains one entry's failed draft when another entry saves successfully", async () => {
   const other = { ...entry, id: "other", name: "Audio" };
   request.mockImplementation(async (path: string, init?: RequestInit) => {
-    if (init?.method === "PATCH" && path.includes("/note?")) throw new Error("conflict");
+    if (init?.method === "PATCH" && path.endsWith("/note")) throw new Error("conflict");
     return { entries: [entry, other], loadedIds: [entry.id, other.id] };
   });
   await render();

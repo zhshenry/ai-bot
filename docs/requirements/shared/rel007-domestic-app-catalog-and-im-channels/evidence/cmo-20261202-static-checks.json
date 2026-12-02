@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-02",
+  "scope": [
+    "WeLink",
+    "Employee assistant"
+  ],
+  "uiTypecheck": {
+    "command": "tsc -b",
+    "exitCode": 0
+  },
+  "productionServerTypecheck": {
+    "command": "tsc -p tsconfig.server.build.json",
+    "exitCode": 0
+  },
+  "bundle": {
+    "command": "node scripts/bundle-server.mjs",
+    "exitCode": 0
+  },
+  "uiBuild": {
+    "command": "vite build --outDir .aibot-scratch/build/ui/rel007-cmo-20261202",
+    "exitCode": 0,
+    "warning": "Existing large chunk warning"
+  },
+  "lint": {
+    "command": "oxlint --deny-warnings <changed sources>",
+    "exitCode": 0
+  },
+  "locale": {
+    "command": "node scripts/generate-locale.mjs --check",
+    "exitCode": 0
+  },
+  "tests": {
+    "files": 11,
+    "total": 333,
+    "passed": 315,
+    "failed": 1,
+    "skipped": 17,
+    "existingFailure": "augmentedPath finds Antigravity installed after launch",
+    "baselineReproduced": true
+  },
+  "isolatedDesktop": {
+    "status": "passed",
+    "checks": 6,
+    "temporaryServiceDataRemoved": true
+  },
+  "compiled": {
+    "status": "passed",
+    "checks": 3,
+    "temporaryServiceDataRemoved": true
+  },
+  "allServerTypecheck": {
+    "existingErrors": [
+      "server/mcp-remote-proxy.test.ts:153",
+      "server/trigger-tools.test.ts:92"
+    ],
+    "status": "failed"
+  },
+  "realAccounts": false,
+  "realCli": false,
+  "release": false
+}

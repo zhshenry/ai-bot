@@ -5,7 +5,7 @@ import type { api as requestApi } from "@/state/api";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { SettingRow, SettingsGroup, SettingsRows } from "./SettingsPrimitives";
 
-export function FolderAccessSettings({ botId, request: api }: { botId: string; request: typeof requestApi }) {
+export function FolderAccessSettings({ botId, request: api, extraFoldersOnly = false }: { botId: string; request: typeof requestApi; extraFoldersOnly?: boolean }) {
   const owner = useOwnerOrAdmin();
   const [data, setData] = useState<FolderAccessResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -30,10 +30,10 @@ export function FolderAccessSettings({ botId, request: api }: { botId: string; r
     finally { lock.current = false; if (alive.current) setSaving(null); }
   };
   if (owner === false) return null;
-  return <SettingsGroup label={t("folderAccess.settingsTitle")} description={t("folderAccess.settingsHint")} block="folder-access">
+  const content = <>
     {data ? <>
       <SettingsRows>
-        <SettingRow title={t("folderAccess.workspace")} subtitle={<span className="break-all">{data.workspace}</span>}><span className="text-[13px] text-ink-secondary">{t("folderAccess.mode.write")}</span></SettingRow>
+        {!extraFoldersOnly && <SettingRow title={t("folderAccess.workspace")} subtitle={<span className="break-all">{data.workspace}</span>}><span className="text-[13px] text-ink-secondary">{t("folderAccess.mode.write")}</span></SettingRow>}
         {data.grants.map(grant => <SettingRow key={grant.id} title={t(grant.access === "write" ? "folderAccess.mode.write" : "folderAccess.mode.read")} subtitle={<span className="break-all">{grant.path}</span>}>
           <button type="button" className="ui-button" disabled={saving !== null} aria-label={t("folderAccess.revokeLabel", { path: grant.path })} onClick={() => void revoke(grant.id)}>{t(saving === grant.id ? "folderAccess.revoking" : "folderAccess.revoke")}</button>
         </SettingRow>)}
@@ -42,5 +42,6 @@ export function FolderAccessSettings({ botId, request: api }: { botId: string; r
     </> : !error && <p role="status" className="text-[13px] text-ink-secondary">{t("folderAccess.loading")}</p>}
     {notice && <p role="status" className="text-[13px] text-ink-secondary">{t("folderAccess.revoked")}</p>}
     {error && <p role="alert" className="text-[13px] text-danger">{error}{" "}<button type="button" className="cursor-pointer text-accent-text hover:underline" disabled={saving !== null} onClick={() => void refresh()}>{t("connectors.action.retry")}</button></p>}
-  </SettingsGroup>;
+  </>;
+  return extraFoldersOnly ? <div className="flex flex-col gap-3"><p className="text-[13px] leading-[18px] text-ink-secondary">{t("folderAccess.settingsHint")}</p>{content}</div> : <SettingsGroup label={t("folderAccess.settingsTitle")} description={t("folderAccess.settingsHint")} block="folder-access">{content}</SettingsGroup>;
 }

@@ -1,0 +1,6 @@
+{
+  "status": "Existing whitespace retained outside this task",
+  "file": "server/index.ts",
+  "line": 2541,
+  "unchangedFromTaskBaseline": true
+}

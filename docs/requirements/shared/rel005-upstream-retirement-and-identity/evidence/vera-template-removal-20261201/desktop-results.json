@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "scope": "Isolated Electron, temporary home/profile/data, synthetic existing Vera and worker only",
+  "browser": "Browser plugin not available; regular local Playwright via owned Electron CDP",
+  "checks": [
+    "Chinese gallery has two templates and Work/Design categories; Vera/Checker searches return none",
+    "Sigma preview opens by keyboard and Back restores both cards; defaults use the standard API without a checker caption",
+    "English dark narrow gallery retains two templates without horizontal overflow or an empty Writing category",
+    "Existing synthetic Vera, its memory and the worker's checker reference are unchanged; no extra Bot or renderer exception"
+  ],
+  "pageErrors": [],
+  "defaultsRequests": [
+    "/api/bot-defaults"
+  ]
+}

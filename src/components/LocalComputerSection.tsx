@@ -668,7 +668,7 @@ function SafetyLine({ perBot, path }: { perBot: boolean; path: string }) {
 }
 
 export function LocalComputerSection({ privateOnly = false, maintenance = false, initialOpen = false, onSetupPrivate }: { privateOnly?: boolean; maintenance?: boolean; initialOpen?: boolean; onSetupPrivate?: () => void }) {
-  const cloudHome = useStoreSelector((state) => state.config?.cloudHome === true);
+  const cloudHome = useStoreSelector(state => state.config?.cloudHome === true);
   const [maintenanceOpen, setMaintenanceOpen] = useState(initialOpen);
   const [technicalOpen, setTechnicalOpen] = useState(false);
   const [sharedTechnicalOpen, setSharedTechnicalOpen] = useState(false);

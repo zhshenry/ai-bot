@@ -1,0 +1,283 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+stderr | server/skills.test.ts > skills prompt index budget > reports the applicable entry or byte limit and excludes disabled skills
+Skills index for bot test-bot-k9su69qf: 8 enabled skills omitted by 4000-byte cap: skill-23, skill-24, skill-25, skill-26, skill-27, skill-28, skill-29, skill-30
+
+stderr | server/skills.test.ts > skills prompt index budget > explains when even the first entry cannot fit
+Skills index for bot test-bot-tndr70dm: 1 enabled skills omitted by 4000-byte cap: alpha
+
+stderr | server/skills.test.ts > skills prompt index budget > fits the exact UTF-8 boundary and reserves notice bytes when it grows
+Skills index for bot test-bot-my145c9c: 2 enabled skills omitted by 4000-byte cap: alpha, bravo
+Skills index for bot test-bot-my145c9c: 1 enabled skills omitted by 4000-byte cap: alpha
+
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+stderr | src/components/bot-panel/LibraryTab.dom.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+·····································································································x···x·······································x················x····················x························x··x····x·························x········x·························x····························································································································
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/drivers/agents-proxy.test.ts > agents-proxy MCP surface > answers the MCP handshake and lists the agents tools
+AssertionError: expected 'Ask the person for a secret on a secu…' to contain 'on a secure card in the app or a QR-p…'
+
+Expected: "on a secure card in the app or a QR-paired phone, never in chat"
+Received: "Ask the person for a secret on a secure card in the app, never in chat. Use credential_id for a supported AI or application key, or email for a mailbox on any mail host (one card for its address and password, or for its outgoing server when it is connected but can't send). Other secrets: label, reason, delivery (a saved one returns at once). You never see the value; end the turn, and you resume when they save or decline."
+
+ ❯ server/drivers/agents-proxy.test.ts:703:36
+    701|     }
+    702|     const credential = tool("request_credential");
+    703|     expect(credential.description).toContain("on a secure card in the …
+       |                                    ^
+    704|     expect(credential.description).toContain("onePasswordToken: a 1Pas…
+    705|     expect(credential.description).toContain("You never see the value"…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  server/drivers/agents-proxy.test.ts > agents-proxy MCP surface > publishes a flat trigger schedule schema that survives provider conversion
+AssertionError: expected [ 'create', 'update', 'pause', …(1) ] to deeply equal [ 'create', 'update', 'pause', …(2) ]
+
+- Expected
++ Received
+
+  [
+    "create",
+    "update",
+    "pause",
+    "resume",
+-   "run_now",
+  ]
+
+ ❯ server/drivers/agents-proxy.test.ts:785:55
+    783|     const create = list.result.tools.find((t: { name: string }) => t.n…
+    784|     expect(create.inputSchema.required).toEqual(["action"]);
+    785|     expect(create.inputSchema.properties.action.enum).toEqual(["create…
+       |                                                       ^
+    786|     expect(Object.keys(create.inputSchema.properties)).not.toContain("…
+    787|     expect(create.inputSchema.properties.when.enum).toEqual(["schedule…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  server/drivers/agents-proxy.test.ts > agents-proxy MCP surface > requests an allowlisted credential without putting a secret in the request
+AssertionError: expected 'A secure OpenCode API key request is …' to contain 'freshly QR-paired mobile app show its…'
+
+Expected: "freshly QR-paired mobile app show its secure entry card"
+Received: "A secure OpenCode API key request is now in this conversation, and the person was notified. Its secure entry card is in the desktop app. End this turn; AI Bot will resume the task after the user saves or declines. Never ask them to paste the key into chat."
+
+ ❯ server/drivers/agents-proxy.test.ts:1079:40
+    1077|     });
+    1078|     expect(res.result.content[0].text).toContain("secure OpenCode API …
+    1079|     expect(res.result.content[0].text).toContain("freshly QR-paired mo…
+       |                                        ^
+    1080|     expect(res.result.content[0].text).toContain("older mobile pairing…
+    1081|     expect(res.result.content[0].text).toContain("End this turn");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  server/drivers/agents-proxy.test.ts > agents-proxy MCP surface > creates a weekly schedule trigger that applies at once, never asking for confirmation
+AssertionError: expected null to deeply equal { fromBotId: 'bot-asker', …(4) }
+
+- Expected:
+{
+  "action": "create",
+  "fromBotId": "bot-asker",
+  "fromThreadId": "thread-asker-routine",
+  "kind": "schedule",
+  "routine": {
+    "continuity": true,
+    "instructions": "Summarize today's priorities.",
+    "name": "Morning brief",
+    "runOn": "maus",
+    "runOnStartup": true,
+    "schedule": {
+      "time": "09:00",
+      "type": "weekly",
+      "weekdays": [
+        "monday",
+        "friday",
+      ],
+    },
+    "timeoutMinutes": 15,
+  },
+}
+
++ Received:
+null
+
+ ❯ server/drivers/agents-proxy.test.ts:1563:36
+    1561|       run_on_startup: true,
+    1562|     });
+    1563|     expect(lastRoutineRequestBody).toEqual({
+       |                                    ^
+    1564|       fromBotId: "bot-asker",
+    1565|       fromThreadId: "thread-asker-routine",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  server/drivers/agents-proxy.test.ts > agents-proxy MCP surface > forwards for_bot_id when the routine is for another bot
+TypeError: Cannot read properties of null (reading 'forBotId')
+ ❯ server/drivers/agents-proxy.test.ts:1621:35
+    1619|       for_bot_id: "bot-helper",
+    1620|     });
+    1621|     expect(lastRoutineRequestBody.forBotId).toBe("bot-helper");
+       |                                   ^
+    1622|     expect(lastRoutineRequestBody.routine).not.toHaveProperty("forBotI…
+    1623|     expect(lastRoutineRequestBody.routine).not.toHaveProperty("for_bot…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  server/drivers/agents-proxy.test.ts > agents-proxy MCP surface > preserves execution settings copied from list_triggers
+AssertionError: expected true to be falsy
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ server/drivers/agents-proxy.test.ts:1668:32
+    1666|       timeoutMinutes: 20,
+    1667|     });
+    1668|     expect(res.result.isError).toBeFalsy();
+       |                                ^
+    1669|     expect(lastRoutineRequestBody.routine).toMatchObject({
+    1670|       runOn: "cloud",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  server/drivers/agents-proxy.test.ts > agents-proxy MCP surface > forwards trigger updates and destructive actions, each reported as applied
+AssertionError: expected null to deeply equal { fromBotId: 'bot-asker', …(4) }
+
+- Expected:
+{
+  "action": "update",
+  "changes": {
+    "continuity": false,
+    "name": "Weekday brief",
+    "runOnStartup": false,
+    "timeoutMinutes": null,
+  },
+  "fromBotId": "bot-asker",
+  "fromThreadId": "thread-asker-routine",
+  "triggerId": "routine-1",
+}
+
++ Received:
+null
+
+ ❯ server/drivers/agents-proxy.test.ts:1804:36
+    1802|       changes: { name: "Weekday brief", clear_timeout: true, continuit…
+    1803|     });
+    1804|     expect(lastRoutineRequestBody).toEqual({
+       |                                    ^
+    1805|       fromBotId: "bot-asker",
+    1806|       fromThreadId: "thread-asker-routine",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  server/drivers/agents-proxy.test.ts > agents-proxy MCP surface > propose_profile refuses an empty change set without calling the harness
+AssertionError: expected 'propose_profile needs at least one of…' to contain 'needs at least one of name, title, de…'
+
+Expected: "needs at least one of name, title, description, soul, cwd, notifications, speakReplies, or browserProfile"
+Received: "propose_profile needs at least one of name, title, description, soul, cwd, notifications, or speakReplies."
+
+ ❯ server/drivers/agents-proxy.test.ts:1977:40
+    1975|     const res = await callTool("propose_profile", { reason: "asked" });
+    1976|     expect(res.result.isError).toBe(true);
+    1977|     expect(res.result.content[0].text).toContain("needs at least one o…
+       |                                        ^
+    1978|     expect(lastProfileRequestBody).toBeNull();
+    1979|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  server/drivers/agents-proxy.test.ts > tool bridge > use_tool runs a hidden tool end to end, with the request and the result a direct call gives
+AssertionError: expected null to match object { fromBotId: 'bot-asker', …(3) }
+
+- Expected:
+{
+  "action": "create",
+  "fromBotId": "bot-asker",
+  "fromThreadId": "thread-asker-routine",
+  "routine": {
+    "name": "Morning brief",
+    "timeoutMinutes": 15,
+  },
+}
+
++ Received:
+null
+
+ ❯ server/drivers/agents-proxy.test.ts:2563:36
+    2561|     expect(lastAuth).toBe(`Bearer ${TOKEN}`);
+    2562|     expect(lastRoutineRequestBody).toEqual(directBody);
+    2563|     expect(lastRoutineRequestBody).toMatchObject({ fromBotId: "bot-ask…
+       |                                    ^
+    2564|     expect(bridged.result).toEqual(direct.result);
+    2565|     expect(bridged.result.content[0].text).toContain("applied at once"…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  src/components/bot-panel/LibraryTab.dom.test.ts > lists what the bot made in every conversation, newest first, each with the conversation it came from
+AssertionError: expected null not to be null
+ ❯ src/components/bot-panel/LibraryTab.dom.test.ts:97:64
+     95|   expect(host.textContent).not.toContain("Gone page");
+     96|   expect(host.textContent).not.toContain("From this conversation");
+     97|   expect(host.querySelector('[data-panel-page="memory"]')).not.toBeNul…
+       |                                                                ^
+     98| });
+     99|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  src/components/bot-panel/LibraryTab.dom.test.ts > excludes retired workflows from the bot skill count
+TypeError: Cannot read properties of null (reading 'textContent')
+ ❯ src/components/bot-panel/LibraryTab.dom.test.ts:141:57
+    139|   ];
+    140|   await render(makeBot());
+    141|   expect(host.querySelector('[data-panel-page="skills"]')!.textContent…
+       |                                                         ^
+    142|   expect(host.querySelector('[data-panel-page="skills"]')!.textContent…
+    143| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+
+ Test Files  2 failed | 9 passed (11)
+      Tests  11 failed | 391 passed (402)
+   Start at  21:27:15
+   Duration  26.44s (transform 6.26s, setup 6.56s, import 5.73s, tests 9.37s, environment 1.24s)
+
