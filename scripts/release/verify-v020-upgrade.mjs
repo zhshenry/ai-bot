@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
@@ -21,6 +21,9 @@ mkdirSync(dirname(reportFile), { recursive: true });
 const report = { candidate, verifier: process.env.GITHUB_SHA, oldVersion, version, status: "running", checks: [] };
 const accept = (name) => { report.checks.push(name); console.log(name); };
 const executable = join(mkdtempSync(join(tmpdir(), "ai-bot-upgrade-")), "app", "AI Bot.exe");
+const appBundle = join(dirname(executable), "resources", "app.asar");
+const publishedBundleSha256 = "f4a4ecd5ffac923ea496eeb1f08ce0cb52a54d19affc783e624721439270b0c3";
+const bundleSha256 = () => createHash("sha256").update(readFileSync(appBundle)).digest("hex");
 const localPage = url => /^http:\/\/127\.0\.0\.1:\d+\/$/.test(url);
 const noteText = "Windows cross-version upgrade persistence fixture";
 const hasWorkspace = async () => {
@@ -42,6 +45,18 @@ const installedProcess = async () => {
   });
   return stdout.trim() ? JSON.parse(stdout) : null;
 };
+const windowsInstallDetails = async () => {
+  const { stdout } = await run("pwsh", ["-NoProfile", "-NonInteractive", "-Command", [
+    "$appPath = $env:AI_BOT_UPGRADE_EXE",
+    "$version = if (Test-Path -LiteralPath $appPath) { (Get-Item -LiteralPath $appPath).VersionInfo.ProductVersion }",
+    "$processes = @(Get-CimInstance Win32_Process -Filter \"Name = 'AI Bot.exe' or Name = 'AI-Bot-0.2.0-setup.exe' or Name = 'explorer.exe'\" | Select-Object Name,ProcessId,ParentProcessId,SessionId,ExecutablePath)",
+    "$entries = @(Get-ItemProperty 'HKCU:/Software/Microsoft/Windows/CurrentVersion/Uninstall/*' -ErrorAction SilentlyContinue | Where-Object DisplayName -EQ 'AI Bot' | Select-Object DisplayVersion,InstallLocation)",
+    "@{executable = $appPath; version = $version; processes = $processes; entries = $entries} | ConvertTo-Json -Depth 5 -Compress",
+  ].join("\n")], {
+    env: { ...process.env, AI_BOT_UPGRADE_EXE: executable }, windowsHide: true, timeout: 15_000,
+  });
+  return JSON.parse(stdout);
+};
 
 let desktop, main;
 async function start() {
@@ -58,6 +73,8 @@ try {
   assert.ok(existsSync(executable));
   await start();
   assert.equal(await main.evaluate("window.ogb.app.version"), oldVersion);
+  report.oldBundleSha256 = bundleSha256();
+  assert.notEqual(report.oldBundleSha256, publishedBundleSha256);
   accept("Official v0.1.0 installed and running");
   await main.evaluate("window.ogb.island.patch({enabled:true,pinned:true})");
   const shelf = await connectPage(desktop.port, url => url.includes("window=island") && !url.includes("island-chat"));
@@ -69,7 +86,7 @@ try {
   const noteId = await until(() => main.evaluate("window.ogb.island.state().then(state => state.notes.find(note => note.text === " + JSON.stringify(noteText) + ")?.id)"), 15_000, "saved v0.1.0 note");
   const oldPid = desktop.child.pid;
 
-  await main.evaluate("(() => { window.ogb.updater.onState(({enabled,status,version}) => { window.upgradeState = {enabled,status,version}; }); void window.ogb.updater.check(); return true; })()");
+  await main.evaluate("(() => { window.ogb.updater.onState(({enabled,status,version,messageCode,messageKey}) => { window.upgradeState = {enabled,status,version,messageCode,messageKey}; }); void window.ogb.updater.check(); return true; })()");
   const downloaded = await until(async () => {
     const state = await main.evaluate("window.upgradeState");
     if (state?.enabled === false || state?.status === "error") throw new Error("Installed updater state: " + JSON.stringify(state));
@@ -83,24 +100,56 @@ try {
   main = undefined;
   await desktop.close();
 
-  const restarted = await until(async () => {
-    const process = await installedProcess();
-    return process && process.pid !== oldPid && String(process.version).split(".").slice(0, 3).join(".") === version ? process : undefined;
-  }, 180_000, "v0.2.0 process opened automatically from the original installation");
-  await until(hasWorkspace, 120_000, "workspace after the automatic restart");
-  report.automaticRestart = restarted;
-  accept("Updater installed and automatically started v0.2.0");
-  await run("taskkill", ["/PID", String(restarted.pid), "/T", "/F"], { windowsHide: true, timeout: 20_000 });
-  await until(async () => !await installedProcess(), 20_000, "isolated post-update process exit");
+  let tested = "";
+  await until(() => {
+    try {
+      const stats = statSync(appBundle);
+      const marker = stats.size + ":" + stats.mtimeMs;
+      if (marker === tested) return false;
+      const digest = bundleSha256();
+      tested = marker;
+      return digest === publishedBundleSha256;
+    } catch { return false; }
+  }, 150_000, "the published v0.2.0 app bundle installed at the original path");
+  report.installedBundleSha256 = publishedBundleSha256;
+  accept("The in-app updater installed the published v0.2.0 app bundle");
+
+  let restarted;
+  try {
+    restarted = await until(async () => {
+      const process = await installedProcess();
+      return process && process.pid !== oldPid ? process : undefined;
+    }, 50_000, "automatic restart from the original installation");
+  } catch (error) {
+    if (!String(error).includes("Timed out waiting for automatic restart")) throw error;
+    report.automaticRestart = null;
+    report.windows = await windowsInstallDetails();
+  }
+  if (restarted) {
+    await until(hasWorkspace, 90_000, "workspace after the automatic restart");
+    report.automaticRestart = restarted;
+    accept("The updater automatically started v0.2.0");
+    await run("taskkill", ["/PID", String(restarted.pid), "/T", "/F"], { windowsHide: true, timeout: 20_000 });
+    await until(async () => !await installedProcess(), 20_000, "isolated post-update process exit");
+  }
   await start();
   assert.equal(await main.evaluate("window.ogb.app.version"), version);
   const note = await main.evaluate("window.ogb.island.state().then(state => state.notes.find(note => note.text === " + JSON.stringify(noteText) + "))");
   assert.equal(note?.id, noteId);
   accept("v0.2.0 reads the original note and ID from the same profile");
+  if (!restarted) throw new Error("The upgrade and data were verified after manually reopening the app. Automatic restart was not observed.");
   report.status = "passed";
 } catch (error) {
   report.status = "failed";
   report.error = String(error);
+  if (!report.windows) {
+    try { report.windows = await windowsInstallDetails(); } catch {}
+  }
+  const logs = join(profile, "logs", "updater.log");
+  if (existsSync(logs)) {
+    report.updaterLog = readFileSync(logs, "utf8").trim().split("\n").slice(-20)
+      .map(line => line.replace(/https?:\/\/[^\s"]+\?[^\s"]+/gu, "[asset URL]"));
+  }
   throw error;
 } finally {
   main?.close();
