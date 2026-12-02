@@ -276,7 +276,7 @@ export function createRoomSessions(deps: RoomSessionsDeps): RoomSessions {
     speakers.set(instance.instanceId, { botId, at });
 
     const idleMs = roomSessionIdleMs(instance.driverKind);
-    if (idleMs === undefined || instance.adapter.capabilities.strictResume !== true || !input.hooks || input.guestConfined) {
+    if (idleMs === undefined || instance.adapter.capabilities.strictResume !== true || (instance.driverKind === "claudeAgent" && !input.hooks) || input.guestConfined) {
       drop(threadId, botId);
       const untracked = traces.get(threadId)?.get(botId);
       if (untracked) untracked.ended = undefined;
@@ -342,6 +342,7 @@ export function createRoomSessions(deps: RoomSessionsDeps): RoomSessions {
     if (flight.turnId && event.turnId && event.turnId !== flight.turnId) return;
     if (event.type === "session.started") {
       if (event.sessionId) flight.session = event.sessionId;
+      if (event.rebuilt) delete flight.cursor;
       return;
     }
     inFlight.delete(event.threadId);

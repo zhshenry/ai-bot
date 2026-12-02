@@ -174,6 +174,19 @@ describe("renderRoomDelta", () => {
 });
 
 describe("which engines keep a room session", () => {
+  it("resumes the Pi SDK session without a CLI hook channel", () => {
+    const r = room();
+    const input = { instance: engine("pi", "pi-agent"), hooks: false };
+    r.say("First line.");
+    const start = r.run("editor", "pi-session", { reply: "First reply." }, input);
+    expect(start.result.mode).toBe("start");
+    r.say("Second line.");
+    const next = r.dispatch("editor", input);
+    expect(next.result.mode).toBe("resume");
+    expect(next.result.send.resumeCursor).toBe("pi-session");
+    expect(next.result.text).not.toContain("First line.");
+  });
+
   it("tracks Claude and Pi sessions for the configured idle window", () => {
     expect(Object.keys(ROOM_SESSION_ENGINES)).toEqual(["claudeAgent", "pi-agent"]);
     expect(roomSessionIdleMs("claudeAgent", {})).toBe(10 * 60_000);
@@ -765,18 +778,17 @@ describe("room sessions: the session a turn really ran in", () => {
     expect(r.dispatch("editor").result.mode).toBe("start");
   });
 
-  it("credits the session a driver rebuilt from the recovery text with the window", () => {
+  it.each(["S1", "S2"])("credits the full recovery window when a driver rebuilds session %s", session => {
     const r = room();
     r.say("Cut the intro.");
     r.run("editor", "S1");
     r.say("Trim the middle.");
     const refused = r.dispatch("editor");
     expect(refused.result.send.resumeCursor).toBe("S1");
-    // the driver could not reopen S1 and went on in S2, from recoveryText
-    r.finish(refused, "S2", { rebuilt: true, reply: "Trimmed." });
+    r.finish(refused, session, { rebuilt: true, reply: "Trimmed." });
     r.say("Tighten the outro.");
     const next = r.dispatch("editor");
-    expect(next.result.send.resumeCursor).toBe("S2");
+    expect(next.result.send.resumeCursor).toBe(session);
     expect(r.body(next)).toBe(`${NOTE}\nOmkar: Tighten the outro.`);
   });
 
