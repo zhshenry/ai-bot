@@ -11,6 +11,7 @@ import { newEventId, newId, type DriverCreateInput, type ProviderDriver, type Pr
 import { ASK_USER_TOOL, ASK_USER_TOOL_DEFINITION, askQuestionSummary, parseAskQuestions, questionChoices } from "../../shared/ask-question.ts";
 import { allowsTool, parseToolScope } from "../../shared/tool-scope.ts";
 import { redactSecretsInText } from "../redact.ts";
+import { extractMcpImages } from "../mcp-tool-images.ts";
 import { engineFailureKind, usageLimitWait } from "./engine-errors.ts";
 import { httpErrorDetail } from "./openai-chat-refusals.ts";
 import { classifyError } from "./retry.ts";
@@ -301,6 +302,9 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
             const called = started.get(event.toolCallId);
             if (called) performed.push({ role: "assistant", tool_calls: [{ function: called }] }, { role: "tool", content: JSON.stringify({ ok: !event.isError, text: output }) });
             emit({ ...base(), type: "item.completed", itemType: "tool", itemId: event.toolCallId, ok: !event.isError, output });
+            for (const image of extractMcpImages(result.content)) {
+              emit({ ...base(), type: "item.completed", itemType: "assistant_image", data: image.data, fromTool: true });
+            }
           }
         });
         emit({ ...base(), type: "session.started", sessionId: turn.ephemeral ? null : session, model: model.id, ...(lostSession ? { rebuilt: true } : {}) });

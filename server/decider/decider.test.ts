@@ -268,7 +268,7 @@ describe("the key check", () => {
 
 describe("settings rules", () => {
   it("saving a key switches the decider and its room job on", () => {
-    expect(deciderSavePatch({ key: " tsk_new " }, undefined)).toEqual({ ok: true, patch: { key: "tsk_new", enabled: true, jobs: { roomRouting: true } } });
+    expect(deciderSavePatch({ key: " tsk_new " }, undefined)).toEqual({ ok: true, patch: { provider: "jev", key: "tsk_new", enabled: true, jobs: { roomRouting: true } } });
     expect(deciderSavePatch({ key: "tsk_new" }, { enabled: false, jobs: { roomRouting: false } }))
       .toMatchObject({ ok: true, patch: { enabled: true, jobs: { roomRouting: true } } });
   });

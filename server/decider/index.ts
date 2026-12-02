@@ -57,7 +57,11 @@ export function deciderSavePatch(patch: Partial<DeciderConfig>, current: Decider
   if (Object.keys(patch).some(key => !allowed.has(key)) || (patch.provider && patch.provider !== "jev" && patch.provider !== "off")) return { ok: false, ...userError("serverError.decider.jevOnly") };
   if (patch.baseUrl !== undefined && patch.baseUrl.trim() !== (current?.baseUrl?.trim() || "https://api.typesafe.ai") && !patch.key?.trim()) return { ok: false, ...userError("serverError.decider.keyRequired") };
   const next = { ...patch, ...(patch.key !== undefined ? { key: patch.key.trim() } : {}), ...(patch.jobs ? { jobs: { ...current?.jobs, ...patch.jobs } } : {}) };
-  if (next.key) { next.enabled ??= true; next.jobs = { ...current?.jobs, roomRouting: true, ...patch.jobs }; }
+  if (next.key) {
+    next.provider ??= "jev";
+    next.enabled ??= true;
+    next.jobs = { ...current?.jobs, roomRouting: true, ...patch.jobs };
+  }
   const key = next.key ?? current?.key?.trim();
   if (!key && next.key === "") next.enabled = false;
   if (next.enabled === true && !key) return { ok: false, ...userError("serverError.decider.keyRequired") };

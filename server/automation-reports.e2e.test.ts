@@ -1,9 +1,6 @@
-// Automations report into the bot's chat, end to end: the real server and Claude driver, the scripted fake engine
-// answering each turn by what it was sent, and the permission broker reached the way the CLI's proxy reaches it.
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { connect, type Socket } from "node:net";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, expect, it } from "vitest";
 
 import { launchVerificationServer, runControlAiBot, type VerificationServer } from "../scripts/control-ai-bot.ts";
@@ -13,19 +10,17 @@ import { openSse, type SseRecorder } from "./testing/sse.ts";
 
 let fixture: VerificationServer | undefined;
 let events: SseRecorder | undefined;
-let broker: Socket | undefined;
 afterEach(async () => {
-  broker?.destroy();
   events?.close();
   if (fixture) {
     console.info(JSON.stringify({ logPath: fixture.info.logPath }));
     await fixture.close();
   }
-  fixture = events = broker = undefined;
+  fixture = events = undefined;
 });
 
 type ScriptEntry = {
-  key: string; match: string[]; reply: string; repeat?: boolean; gateFile?: string; expectContextIncludes?: string[]; fail?: boolean;
+  key: string; match: string[]; reply: string; repeat?: boolean; gateFile?: string; expectContextIncludes?: string[]; error?: string;
   steps?: Array<{ tool: string; arguments: Record<string, unknown> }>;
 };
 
@@ -77,26 +72,16 @@ async function server(env: NodeJS.ProcessEnv = {}) {
   return { url, dataDir, api, cli, bot, main, script, messages, lines, runs, run, routine, runNow, settled, reported, savedBot, notified, header, chiefRows, toldOnlyReplyLeaves };
 }
 
-/** The run's permission broker, reached the way the CLI's proxy reaches it; what it answers lands in the returned list. */
-async function brokerOf(s: Awaited<ReturnType<typeof server>>, threadId: string): Promise<any[]> {
-  const dump = join(s.dataDir, "fake-claude-dump.json");
-  await expect.poll(() => {
-    try { return JSON.parse(readFileSync(dump, "utf8")).mcpConfig?.mcpServers?.agents?.env?.AI_BOT_THREAD_ID === threadId; } catch { return false; }
-  }, { timeout: 20_000 }).toBe(true);
-  const socketPath = JSON.parse(readFileSync(dump, "utf8")).mcpConfig.mcpServers.ogb.args.at(-1);
-  const socket = broker = connect(socketPath);
-  socket.on("error", () => {});
-  await new Promise<void>((resolve, reject) => { socket.once("connect", resolve); socket.once("error", reject); });
-  const answers: any[] = [];
-  let buffered = "";
-  socket.on("data", (chunk) => {
-    buffered += chunk.toString();
-    for (let at = buffered.indexOf("\n"); at >= 0; at = buffered.indexOf("\n")) {
-      answers.push(JSON.parse(buffered.slice(0, at)));
-      buffered = buffered.slice(at + 1);
-    }
-  });
-  return answers;
+function question(question: string, options: string[]) {
+  return { tool: "ask_user", arguments: { questions: [{ question, options: options.map(label => ({ label })) }] } };
+}
+
+function toolAnswer(dataDir: string, threadId: string) {
+  const file = join(dataDir, "room-plan.json.evidence.jsonl");
+  if (!existsSync(file)) return undefined;
+  return readFileSync(file, "utf8").trim().split("\n").map(line => JSON.parse(line))
+    .filter(turn => turn.threadId === threadId).flatMap(turn => turn.evidence)
+    .find(result => result.step.tool === "ask_user" && result.event.ok)?.event.output;
 }
 
 it("reports each run into the main chat as the bot's own line, writes nothing for a quiet run, and keeps every run one click away", async () => {
@@ -191,14 +176,11 @@ it("holds a report while the person's own turn runs in the main chat, never dela
 it("copies a question a run waits on into the main chat, and the answer given there carries the run on", async () => {
   const s = await server();
   const gate = join(s.dataDir, "finish-run");
-  s.script([{ key: "run", match: [s.header("Inbox watch")], reply: "Used the Work account: two new orders.", gateFile: gate }]);
+  s.script([{ key: "run", match: [s.header("Inbox watch")], steps: [question("Which account should I check?", ["Work", "Personal"])], reply: "Used the Work account: two new orders.", gateFile: gate }]);
   const routineId = await s.routine("Inbox watch");
   const id = await s.runNow(routineId);
-  await s.settled(id, "running");
-  const { threadId } = await s.run(id);
-  const answers = await brokerOf(s, threadId);
-  broker!.write(JSON.stringify({ t: "ask", kind: "question", id: "which-account", tool: "ask_user", input: { question: "Which account should I check?" } }) + "\n");
   await s.settled(id, "waiting");
+  const { threadId } = await s.run(id);
   await expect.poll(async () => (await s.messages(s.main)).find((message) => message.kind === "options")?.card?.requestId, { timeout: 20_000 }).toBeTruthy();
   const copy = (await s.messages(s.main)).find((message) => message.kind === "options");
   expect(copy.automation).toMatchObject({ runId: id, needsYou: true, executionThreadId: threadId, name: "Inbox watch" });
@@ -207,7 +189,7 @@ it("copies a question a run waits on into the main chat, and the answer given th
   expect(s.notified().some((notification) => notification.kind === "question" && notification.threadId === s.main)).toBe(true);
 
   await s.api("POST", `/api/threads/${s.main}/respond`, { requestId: copy.card.requestId, behavior: "answer", message: "Work" });
-  await expect.poll(() => answers.find((answer) => answer.id === "which-account"), { timeout: 20_000 }).toMatchObject({ t: "answer", behavior: "answer", message: "Work", source: "user" });
+  await expect.poll(() => toolAnswer(s.dataDir, threadId), { timeout: 20_000 }).toContain("Work");
   await s.settled(id, "running");
   await expect.poll(async () => {
     const settledCopy = (await s.messages(s.main)).find((message) => message.id === copy.id);
@@ -274,15 +256,14 @@ it("takes a 👍 on a run's question in the chat as the answer, with that report
 it("answers the run itself when the person gives a 👍 to the copy of the question it waits on", async () => {
   const s = await server();
   const gate = join(s.dataDir, "finish-run");
-  s.script([{ key: "run", match: [s.header("Inbox watch")], reply: "Checked the Work account: two new orders.", gateFile: gate }]);
+  s.script([{ key: "run", match: [s.header("Inbox watch")], steps: [question("Should I check the Work account?", ["Yes", "No"])], reply: "Checked the Work account: two new orders.", gateFile: gate }]);
   const id = await s.runNow(await s.routine("Inbox watch"));
-  await s.settled(id, "running");
-  const answers = await brokerOf(s, (await s.run(id)).threadId);
-  broker!.write(JSON.stringify({ t: "ask", kind: "question", id: "work-account", tool: "ask_user", input: { question: "Should I check the Work account?" } }) + "\n");
+  await s.settled(id, "waiting");
+  const { threadId } = await s.run(id);
   await expect.poll(async () => (await s.lines()).find((message) => message.kind === "options")?.card?.requestId, { timeout: 20_000 }).toBeTruthy();
   const copy = (await s.lines()).find((message) => message.kind === "options");
   expect(await s.api("POST", `/api/threads/${s.main}/messages/${copy.id}/reactions`, { emoji: "👍", on: true })).toMatchObject({ delivery: "answered" });
-  await expect.poll(() => answers.find((answer) => answer.id === "work-account"), { timeout: 20_000 }).toMatchObject({ t: "answer", behavior: "answer", source: "user" });
+  await expect.poll(() => toolAnswer(s.dataDir, threadId), { timeout: 20_000 }).toMatch(/yes|👍/i);
   await s.settled(id, "running");
   writeFileSync(gate, "done");
   await s.reported(id, "posted");
@@ -342,7 +323,7 @@ it("still reports the person's own failed turn in a chat a run once continued", 
   const s = await server();
   s.script([
     { key: "continue", match: [s.header("Finish the report")], reply: "Picked up where I stopped: the report is done." },
-    { key: "person", match: ["Plan the launch."], reply: "never", fail: true },
+    { key: "person", match: ["Plan the launch."], reply: "never", error: "Scripted addressed agent failure" },
   ]);
   const { routine } = await s.api("POST", "/api/routines", {
     name: "Finish the report", prompt: "Do the Finish the report check.", botId: s.bot.id, schedule: { type: "limit_reset", engine: "claude" },
@@ -366,7 +347,7 @@ it("does not take a person's failed turn in a run's conversation for the run's o
   const samGate = join(s.dataDir, "sam-counts");
   s.script([
     { key: "run", match: [s.header("Stock check")], steps: [{ tool: "coordinate_bots", arguments: { bot_ids: [sam.id], message: "Count the boxes in stock." } }], reply: "Asked Sam to count the stock." },
-    { key: "person", match: ["Any news?"], reply: "never", fail: true },
+    { key: "person", match: ["Any news?"], reply: "never", error: "Scripted addressed agent failure" },
     { key: "resume", match: ["42 boxes"], reply: "We have 42 boxes in stock." },
   ], { [sam.id]: [{ key: "count", match: ["Count the boxes in stock."], reply: "Counted 42 boxes.", gateFile: samGate }] });
   const id = await s.runNow(await s.routine("Stock check"));
@@ -388,8 +369,8 @@ it("says in the main chat, once per run of failures, that an automation could no
   const s = await server();
   // The automatic second start does not repeat the routine's header; it fails the same way, so both runs end on one error.
   s.script([
-    { key: "run", match: [s.header("Inbox watch")], reply: "never", fail: true, repeat: true },
-    { key: "retry", match: ["this run's first start"], reply: "never", fail: true, repeat: true },
+    { key: "run", match: [s.header("Inbox watch")], reply: "never", error: "Scripted addressed agent failure", repeat: true },
+    { key: "retry", match: ["this run's first start"], reply: "never", error: "Scripted addressed agent failure", repeat: true },
   ]);
   const routineId = await s.routine("Inbox watch");
   const first = await s.runNow(routineId);
@@ -460,21 +441,21 @@ it("brings the files a run sent with attach_file into its report", async () => {
 }, 120_000);
 
 it("leaves the images a run's tools returned in the run, and reports the files it sent", async () => {
-  const calls = join(mkdtempSync(join(tmpdir(), "aibot-report-files-")), "tool-calls.json");
-  fixture = await launchVerificationServer({ ...process.env, FAKE_CLAUDE_TOOL_CALLS_FILE: calls });
-  const { url, dataDir } = fixture.info;
-  const api = async (method: string, path: string, body?: unknown) => (await fetch(`${url}${path}`, {
-    method, headers: { "content-type": "application/json", origin: url }, ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-  })).json() as Promise<any>;
-  const { bot } = await runControlAiBot(["new-bot", "--name", "Pepper", "--url", url]) as any;
+  const s = await server();
+  const { bot, dataDir, api } = s;
   const folder = join(dataDir, "workspaces", bot.id);
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, "brief.pdf"), "%PDF-brief");
-  const page = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
-  writeFileSync(calls, JSON.stringify([
-    { name: "Read", input: { file_path: "brief.pdf" }, output: [{ type: "image", source: { type: "base64", media_type: "image/png", data: page } }] },
-    { name: "attach_file", server: "agents", input: { path: join(folder, "brief.pdf") } },
-  ]));
+  const contentFile = join(dataDir, "report-image.json");
+  writeFileSync(contentFile, JSON.stringify([{ type: "image", mimeType: "image/png", data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" }]));
+  await api("POST", "/api/mcp/servers", { name: "report", command: process.execPath,
+    args: [fileURLToPath(new URL("./testing/fake-mcp-server.ts", import.meta.url))], env: { FAKE_MCP_CONTENT_FILE: contentFile } }, 201);
+  await api("PATCH", "/api/mcp/servers/report", { enabled: true });
+  await api("PATCH", `/api/bots/${bot.id}`, { mcpServers: ["report"], approvalMode: "full" });
+  s.script([{ key: "daily", match: [s.header("Daily brief")], steps: [
+    { tool: "report_read_notes", arguments: {} },
+    { tool: "attach_file", arguments: { path: join(folder, "brief.pdf") } },
+  ], reply: "Here is the daily brief." }]);
   const { routine } = await api("POST", "/api/routines", {
     name: "Daily brief", prompt: "Do the Daily brief check.", botId: bot.id, enabled: false,
     schedule: { type: "interval", everyMinutes: 60, anchorAt: Date.now() + 3_600_000 },

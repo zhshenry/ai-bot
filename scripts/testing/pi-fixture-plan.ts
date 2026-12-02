@@ -37,6 +37,7 @@ type ScriptEntry = PiPlan & { key: string; match: string[]; repeat?: boolean };
 export type PiBotPlan = PiPlan & {
   turns?: PiPlan[];
   script?: ScriptEntry[];
+  byThread?: Record<string, PiBotPlan>;
   byPrompt?: Array<{ promptIncludes: string; plan: PiBotPlan }>;
 };
 const rows = (file: string): Array<Record<string, any>> => existsSync(file)
@@ -53,7 +54,7 @@ export function selectPiPlan(dataDir: string, botId: string, system: string, ind
   const context = system + "\n" + JSON.stringify(turn.messages) + "\n" + JSON.stringify(turn.prompt);
   const own = ownTurnText(turn.prompt);
   const current = system + "\n" + own;
-  const base = bot.byPrompt?.find(rule => current.includes(rule.promptIncludes))?.plan ?? bot;
+  const base = bot.byThread?.[turn.threadId] ?? bot.byPrompt?.find(rule => current.includes(rule.promptIncludes))?.plan ?? bot;
   const previous = rows(path + ".evidence.jsonl").filter(row => row.botId === botId);
   const used = new Set(previous.map(row => row.planKey));
   const resumed = own.includes("Your downstream room requests have settled.");

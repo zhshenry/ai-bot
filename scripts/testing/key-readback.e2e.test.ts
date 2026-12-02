@@ -39,6 +39,7 @@ const EXTRA_PATCH: Record<string, (key: string) => Record<string, unknown>> = {
 };
 
 let stub: Server;
+let jevUrl: string;
 let fixture: VerificationServer;
 let server: ChildProcess;
 const stubCalls: string[] = [];
@@ -111,7 +112,8 @@ beforeAll(async () => {
   fixture = await launchVerificationServer();
   await waitForExit(fixture.child, { signal: "SIGTERM" });
   const configFile = join(fixture.info.dataDir, "config.json");
-  const decider = { baseUrl: `${origin}/jev` };
+  jevUrl = `${origin}/jev`;
+  const decider = { baseUrl: jevUrl };
   writeFileSync(configFile, JSON.stringify({ ...JSON.parse(readFileSync(configFile, "utf8")), decider }));
   const env = {
     ...verificationServerEnvironment({}, fixture.info.dataDir, Number(new URL(fixture.info.url).port)),
@@ -151,6 +153,7 @@ it("saves every kind of credential, reads it back and shows it masked to its las
       const last4 = key.slice(-4);
       const patch = (value: string) => entry.target ? entry.target.patch(value, true) : EXTRA_PATCH[entry.id]!(value);
       geminiModelKeys.length = 0;
+      if (entry.id === "jev") expect((await call("GET", "/api/config")).body.decider).toMatchObject({ baseUrl: jevUrl });
       const saved = await call("PUT", `/api/config${storage}`, patch(key));
       expect(saved.status, `${entry.id}${storage}: ${JSON.stringify(saved.body)}`).toBe(200);
       for (const sent of geminiModelKeys) expect(sent, `${entry.id}${storage} verification key`).toBe(key);

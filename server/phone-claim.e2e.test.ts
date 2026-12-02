@@ -1,23 +1,20 @@
-import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { spawn } from "node:child_process";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { freePortBlock } from "./testing/ports.ts";
-import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
+import { launchVerificationServer, type VerificationServer } from "../scripts/control-ai-bot.ts";
+import { writeFileAtomic } from "./atomic.ts";
 
-const ROOT = fileURLToPath(new URL("..", import.meta.url));
-let child: ChildProcess;
+let fixture: VerificationServer;
+const plans: Record<string, { gateFile: string; reply: string }> = {};
 let fixtureHome = "";
 let base = "";
 let dumpFile = "";
 let finishFile = "";
-let stderr = "";
 const PHONE_BUSY_ERROR = "another thread is using the phone";
 const USB_PHONE = "PHONE1";
 const api = async (method: string, path: string, body?: unknown) => {
-  const r = await fetch(base + path, { method, headers: { "content-type": "application/json" },
+  const r = await fetch(base + path, { method, headers: { "content-type": "application/json", origin: base },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
   const result = await r.json() as any;
   expect(r.ok, `${method} ${path}: ${JSON.stringify(result)}`).toBe(true);
@@ -28,11 +25,10 @@ async function until<T>(read: () => T | Promise<T>, accept: (value: T) => boolea
   for (;;) {
     const value = await read();
     if (accept(value)) return value;
-    if (Date.now() >= end) throw new Error(`Fixture wait expired: ${JSON.stringify(value)}\n${stderr}`);
+    if (Date.now() >= end) throw new Error(`Fixture wait expired: ${JSON.stringify(value)}`);
     await new Promise(r => setTimeout(r, 40));
   }
 }
-// The fake CLI writes its dump in one go; a poll can land mid-write, so a partial file is "not yet".
 const dump = () => until(() => {
   if (!existsSync(dumpFile)) return null;
   try { return JSON.parse(readFileSync(dumpFile, "utf8")); } catch { return null; }
@@ -40,8 +36,8 @@ const dump = () => until(() => {
 const idle = (botId: string) => until(() => api("GET", "/api/bots?messages=0"), s => !s.bots.find((b: any) => b.id === botId)?.busy);
 const busy = (botId: string) => until(() => api("GET", "/api/bots?messages=0"), s => s.bots.find((b: any) => b.id === botId)?.busy === true);
 const phoneSpec = (d: any) => {
-  expect(d.mcpConfig?.mcpServers?.phone, "phone tools should be mounted").toBeTruthy();
-  return d.mcpConfig.mcpServers.phone;
+  expect(d.integrations?.phone, "phone tools should be mounted").toBeTruthy();
+  return d.integrations.phone;
 };
 const holdDirectTurn = async (botId: string, text: string) => {
   rmSync(dumpFile, { force: true });
@@ -108,41 +104,14 @@ async function withPhoneProxy<T>(spec: any, run: (call: (name: string) => Promis
 }
 
 beforeAll(async () => {
-  fixtureHome = mkdtempSync(join(tmpdir(), "aibot-phone-claim-"));
-  writeFileSync(join(fixtureHome, "devices"), 'process.stdout.write("List of devices attached\\n");');
-  dumpFile = join(fixtureHome, "dump.json");
+  fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
+  base = fixture.info.url;
+  fixtureHome = fixture.info.dataDir;
+  dumpFile = fixture.turnTracePath;
   finishFile = join(fixtureHome, "finish");
-  const data = join(fixtureHome, "data");
-  const ui = join(fixtureHome, "static");
-  mkdirSync(data); mkdirSync(join(ui, "assets"), { recursive: true });
-  writeFileSync(join(ui, "index.html"), "<title>Phone claim</title>");
-  writeFileSync(join(ui, "assets", "test.css"), "body{}");
-  writeFileSync(join(data, "config.json"), JSON.stringify({ instances: { claude: {
-    driver: "claudeAgent", config: { cli: join(ROOT, "server/testing/fake-claude-cli.ts") },
-    environment: { FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_DUMP: dumpFile, FAKE_CLAUDE_SLOW_FINISH_GATE: finishFile },
-  } } }));
-  const port = await freePortBlock([0, 1]);
-  base = `http://127.0.0.1:${port}`;
-  child = spawn(process.execPath, [join(ROOT, "server/index.ts")], {
-    cwd: ROOT, env: {
-      PATH: process.env.PATH, HOME: fixtureHome, USERPROFILE: fixtureHome, AI_BOT_DATA_DIR: data,
-      APPDATA: join(fixtureHome, "appdata"), LOCALAPPDATA: join(fixtureHome, "localappdata"),
-      TEMP: fixtureHome, TMP: fixtureHome, TMPDIR: fixtureHome,
-      AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1), AI_BOT_STATIC_DIR: ui,
-    }, stdio: ["ignore", "pipe", "pipe"],
-  });
-  child.stdout!.on("data", () => {});
-  child.stderr!.on("data", c => { stderr += c; });
-  await until(async () => {
-    if (child.exitCode !== null) throw new Error(stderr);
-    try { return (await fetch(base + "/api/health")).ok; } catch { return false; }
-  }, Boolean);
+  writeFileSync(join(fixtureHome, "devices"), 'process.stdout.write("List of devices attached\\n");');
 });
-afterAll(async () => {
-  if (finishFile) writeFileSync(finishFile, "finish");
-  await waitForExit(child, { signal: "SIGTERM" });
-  if (fixtureHome) await removeTempDir(fixtureHome);
-});
+afterAll(async () => { await fixture?.close(); });
 const bots: string[] = [];
 const rooms: string[] = [];
 afterEach(async () => {
@@ -155,6 +124,8 @@ afterEach(async () => {
   }
 });
 const makeBot = (name: string) => api("POST", "/api/bots", { name }).then(r => {
+  plans[r.bot.id] = { gateFile: finishFile, reply: "Finished." };
+  writeFileAtomic(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify(plans));
   bots.push(r.bot.id);
   return r.bot;
 });
@@ -172,7 +143,7 @@ describe("retired USB phone viewing", () => {
     expect(await reported()).not.toHaveProperty("usbPhoneTakeover");
     await api("PATCH", "/api/config", { features: { usbPhoneTakeover: true } });
     expect(await reported()).not.toHaveProperty("usbPhoneTakeover");
-    const stored = JSON.parse(readFileSync(join(fixtureHome, "data", "config.json"), "utf8"));
+    const stored = JSON.parse(readFileSync(join(fixtureHome, "config.json"), "utf8"));
     expect(stored.features).not.toHaveProperty("usbPhoneTakeover");
     expect((await fetch(base + "/api/usb-phones")).status).toBe(404);
     expect((await fetch(base + "/api/usb-phones/" + USB_PHONE + "/stream")).status).toBe(404);

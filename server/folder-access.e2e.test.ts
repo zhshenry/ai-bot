@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -47,6 +47,8 @@ it("parks a folder request, approves it only on its own controls, resumes work, 
     let shown: any;
     await expect.poll(async () => { shown = (await cards()).find(message => message.card?.folderAccess); return Boolean(shown); }, { timeout: 20_000 }).toBe(true);
     const requestId = shown.card.requestId;
+    const displayedPath = shown.card.folderAccess.path;
+    expect(displayedPath).toBe(realpathSync.native(external));
     expect(shown.card.folderAccess.access).toBe("read"); expect(liveCardKind(shown.card)).toBe("review");
     const permissions = new FolderAccessStore(fixture.info.dataDir, fixture.info.dataDir);
     expect(permissions.list(bot.id)).toEqual([]);
@@ -54,9 +56,11 @@ it("parks a folder request, approves it only on its own controls, resumes work, 
     expect(permissions.list(bot.id)).toEqual([]);
     await expect.poll(async () => (await api("GET", "/api/bots")).body.bots.every((one: { busy?: boolean }) => !one.busy), { timeout: 20_000 }).toBe(true);
     const endpoint = `/api/bots/${bot.id}/folder-access/${requestId}?threadId=${encodeURIComponent(bot.threadId)}`;
-    const approved = await api("POST", endpoint, { behavior: "allow", path: external });
+    expect((await api("POST", endpoint, { behavior: "allow", path: scratch })).status).toBe(409);
+    expect(permissions.list(bot.id)).toEqual([]);
+    const approved = await api("POST", endpoint, { behavior: "allow", path: displayedPath });
     expect(approved.status, JSON.stringify(approved.body)).toBe(200);
-    expect(permissions.list(bot.id)).toMatchObject([{ path: external, access: "read" }]);
+    expect(permissions.list(bot.id)).toMatchObject([{ path: displayedPath, access: "read" }]);
     await expect.poll(() => requests.some(text => text.includes("Folder access approved for this bot only")), { timeout: 20_000 }).toBe(true);
     await expect.poll(async () => (await api("GET", "/api/bots")).body.bots.every((one: { busy?: boolean }) => !one.busy), { timeout: 20_000 }).toBe(true);
     const agent = await api("POST", "/api/testing/internal-capability", { botId: bot.id, threadId: bot.threadId, kind: "agents" });
@@ -76,7 +80,7 @@ it("parks a folder request, approves it only on its own controls, resumes work, 
     const [grant] = permissions.list(bot.id);
     expect((await api("DELETE", `/api/bots/${bot.id}/folder-access/${grant!.id}`)).status).toBe(200);
     expect((await relay({ name: "read_file", arguments: { path: join(external, "report.txt") } }))!.isError).toBe(true);
-    expect((await api("POST", endpoint, { behavior: "allow", path: external })).status).toBe(200);
+    expect((await api("POST", endpoint, { behavior: "allow", path: displayedPath })).status).toBe(200);
     expect(permissions.list(bot.id)).toEqual([]);
   } finally { await fixture.close(); model.closeAllConnections(); await new Promise<void>(resolve => model.close(() => resolve())); rmSync(scratch, { recursive: true, force: true }); }
 }, 90_000);

@@ -34,7 +34,8 @@ else {
       if (process.env.FAKE_MCP_CALL_FILE) writeFileSync(process.env.FAKE_MCP_CALL_FILE, JSON.stringify(frame.params));
       // FAKE_MCP_RESULT_FILE: what every call answers, read at call time
       const text = process.env.FAKE_MCP_RESULT_FILE ? readFileSync(process.env.FAKE_MCP_RESULT_FILE, "utf8") : "Fixture notes read through MCP.";
-      process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", id: frame.id, result: { content: [{ type: "text", text }] } })}\n`);
+      const content = process.env.FAKE_MCP_CONTENT_FILE ? JSON.parse(readFileSync(process.env.FAKE_MCP_CONTENT_FILE, "utf8")) : [{ type: "text", text }];
+      process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", id: frame.id, result: { content } })}\n`);
     }
   });
 }
