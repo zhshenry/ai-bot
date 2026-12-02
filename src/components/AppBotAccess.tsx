@@ -5,7 +5,8 @@ import { appSwitchPatch, botAppScope } from "@/lib/bot-app-access";
 import { t } from "@/lib/i18n";
 import { mcpServersOfBot, mcpSwitch, type McpServerSummary } from "@/lib/mcp-servers";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
-import { useStore, type Bot } from "@/state/store";
+import type { Bot } from "@/state/store";
+import { useStoreActions, useStoreSelector } from "@/state/store-select";
 import { EMAIL_SLUG } from "../../shared/email";
 import { BotAvatar } from "./Avatar";
 import { botsForApps } from "./AppGrantPrompt";
@@ -14,7 +15,9 @@ import { BotSwitch } from "./bot-panel/rows";
 type AppAccess = { kind: "email" } | { kind: "mcp"; server: McpServerSummary; servers: McpServerSummary[] };
 
 export function AppBotAccess({ app, access, disabled = false }: { app: string; access: AppAccess; disabled?: boolean }) {
-  const { state, dispatch, flushBotPatches } = useStore();
+  const allBots = useStoreSelector(state => state.bots);
+  const instances = useStoreSelector(state => state.instances);
+  const { dispatch, flushBotPatches } = useStoreActions();
   const admin = useOwnerOrAdmin();
   const [saving, setSaving] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -23,8 +26,8 @@ export function AppBotAccess({ app, access, disabled = false }: { app: string; a
 
   if (admin !== true) return null;
   const bots = access.kind === "email"
-    ? botsForApps(state.bots, state.instances)
-    : state.bots.filter(bot => !bot.hidden && (!access.server.bot || access.server.bot === bot.id));
+    ? botsForApps(allBots, instances)
+    : allBots.filter(bot => !bot.hidden && (!access.server.bot || access.server.bot === bot.id));
   if (!bots.length) return null;
 
   const allowed = (bot: Pick<Bot, "connectorScopes" | "connectorTools" | "mcpServers">) => access.kind === "email"
