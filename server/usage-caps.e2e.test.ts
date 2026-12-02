@@ -1,6 +1,3 @@
-// Usage caps on a real server with the scripted engine, whose every turn books $0.01: a cap set through the owner's route
-// lets the turn that reaches it finish, then refuses a Bot API call and a webhook, counts a routine's scheduled run on one
-// skipped row, tells the owner once, still answers the owner's own message, and lets everything start again once raised.
 import { randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -27,21 +24,32 @@ const client = (url: string) => {
   };
   return { call, ok };
 };
-const outside = async (endpoint: string, key: string, message: string) => {
-  const response = await fetch(endpoint, { method: "POST", headers: { authorization: `Bearer ${key}`, "content-type": "application/json" }, body: JSON.stringify({ message }) });
-  return { status: response.status, retryAfter: response.headers.get("retry-after"), body: await response.json() as any };
+const deliver = async (url: string, message: string) => {
+  const response = await fetch(url, { method: "POST", headers: { "content-type": "application/json", "idempotency-key": randomUUID() }, body: JSON.stringify({ message }) });
+  return { status: response.status, body: await response.json() as { runId: string; error?: string } };
+};
+const completed = async (ok: ReturnType<typeof client>["ok"], runId: string) => {
+  let run: any;
+  await expect.poll(async () => {
+    run = (await ok("GET", "/api/routines")).runs.find((entry: any) => entry.id === runId);
+    return run?.status;
+  }, { timeout: hostTimeout(30_000) }).toBe("completed");
+  return (await ok("GET", `/api/threads/${run.threadId}/messages?limit=100`)).messages as any[];
 };
 const newBot = async (url: string, name: string) => (await runControlAiBot(["new-bot", "--name", name, "--url", url]) as { bot: { id: string; activeTaskId: string } }).bot;
 const replies = async (ok: ReturnType<typeof client>["ok"], threadId: string) =>
   ((await ok("GET", `/api/threads/${threadId}/messages?limit=200`)).messages as any[]).filter((line) => line.role === "bot" && line.kind === "text").length;
 
 it("stops unattended work at a reached cap with one line each and one notice, keeps the owner's own message running, and resumes when raised", async () => {
-  fixture = await launchVerificationServer({ ...process.env, FAKE_CLAUDE_VERSION: "2.1.284" });
+  fixture = await launchVerificationServer(undefined, undefined, undefined, undefined, undefined, { scripted: true, models: ["gpt-6-sol"] });
   const { url, logPath } = fixture.info;
   const { call, ok } = client(url);
   const scout = await newBot(url, "Scout");
   const other = await newBot(url, "Other");
-  const api = await ok("POST", `/api/bots/${scout.id}/bot-api`, { enabled: true });
+  const reply = "Processed the isolated event.";
+  const pricedTurn = { reply, usage: { prompt_tokens: 4000, completion_tokens: 200, total_tokens: 4200 } };
+  writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [scout.id]: pricedTurn, [other.id]: pricedTurn }));
+  expect((await call("POST", `/api/bots/${scout.id}/bot-api`, { enabled: true })).status).toBe(410);
   const hook = await ok("POST", "/api/webhooks", { name: "New lead", prompt: "Handle the lead.", botId: scout.id });
 
   // Nothing is capped until the owner sets a cap.
@@ -53,24 +61,22 @@ it("stops unattended work at a reached cap with one line each and one notice, ke
   expect(set.caps).toEqual([expect.objectContaining({ id: `bot:${scout.id}:day:usd`, limit: 0.01, used: 0, reached: false })]);
   expect(JSON.parse(readFileSync(`${fixture.info.dataDir}/config.json`, "utf8")).usageCaps).toEqual({ stops: "unattended", server: {}, bots: { [scout.id]: { dailyUsd: 0.01 } } });
 
-  // The call that reaches the cap is answered in full: nothing is cut off mid-turn.
-  const first = await outside(api.url, api.key, "Hello");
-  expect([first.status, first.body.reply]).toEqual([200, "hello from fake claude"]);
+  const first = await deliver(hook.credential.url, "Hello");
+  expect(first.status).toBe(202);
+  expect((await completed(ok, first.body.runId)).some(line => line.role === "bot" && line.text === reply)).toBe(true);
   await expect.poll(async () => (await ok("GET", "/api/usage/caps")).caps[0], { timeout: hostTimeout(20_000) }).toMatchObject({ used: 0.01, percent: 100, warn: true, reached: true });
 
-  // A Bot API call and a webhook delivery each get a clear refusal, and each is listed where its owner looks.
-  const refused = await outside(api.url, api.key, "Hello again");
+  const refused = await deliver(hook.credential.url, "Hello again");
   expect(refused.status).toBe(429);
-  expect(refused.body.error).toMatch(/^This bot has reached a usage cap its owner set, so it takes no new calls for now\. Try again after \d{4}-/);
-  expect(Number(refused.retryAfter)).toBeGreaterThan(0);
-  expect((await ok("GET", `/api/bots/${scout.id}/bot-api`)).calls[0]).toMatchObject({ outcome: "rejected", statusCode: 429, reason: expect.stringContaining("Scout’s daily usage cap ($0.01) is reached") });
-  const delivery = await fetch(hook.credential.url, { method: "POST", headers: { "content-type": "application/json", "idempotency-key": "lead-1" }, body: JSON.stringify({ lead: "Ada" }) });
-  expect(delivery.status).toBe(429);
-  expect((await delivery.json() as any).error).toContain("Scout’s daily usage cap ($0.01) is reached");
+  expect(refused.body.error).toContain("Scout’s daily usage cap ($0.01) is reached");
+  const attempts = (await ok("GET", "/api/webhooks")).attempts.filter((entry: any) => entry.webhookId === hook.webhook.id);
+  expect(attempts).toContainEqual(expect.objectContaining({ outcome: "rejected", statusCode: 429, reason: expect.stringContaining("Scout’s daily usage cap ($0.01) is reached") }));
+  expect(attempts).toContainEqual(expect.objectContaining({ outcome: "accepted", runId: first.body.runId }));
 
   // A scheduled run is skipped and counted on one row; its routine stays on and nothing asks for attention.
-  const { routine } = await ok("POST", "/api/routines", { name: "Hourly check", prompt: "Check.", botId: scout.id, schedule: { type: "interval", everyMinutes: 60, anchorAt: Date.now() + 3_000 } });
-  await expect.poll(async () => (await ok("GET", "/api/routines")).runs.filter((run: any) => run.routineId === routine.id).map((run: any) => run.status), { timeout: hostTimeout(90_000), interval: 1_000 }).toEqual(["missed"]);
+  const { routine } = await ok("POST", "/api/routines", { name: "Hourly check", prompt: "Check.", botId: scout.id, enabled: true, timing: { type: "exact" }, schedule: { type: "interval", everyMinutes: 60, anchorAt: Date.now() + 3_000 } });
+  expect(routine.nextRunAt).toBeLessThan(Date.now() + 10_000);
+  await expect.poll(async () => (await ok("GET", "/api/routines")).runs.filter((run: any) => run.routineId === routine.id).map((run: any) => run.status), { timeout: hostTimeout(35_000), interval: 500 }).toEqual(["missed"]);
   const state = await ok("GET", "/api/routines");
   const skipped = state.runs.find((run: any) => run.routineId === routine.id);
   expect(skipped).toMatchObject({ skipped: { count: 1, behind: expect.stringMatching(new RegExp(`^cap:${routine.id}:bot:.+:day:usd:\\d{4}-\\d\\d-\\d\\d$`)) }, errorCode: "routines.server.capSkippedOne" });
@@ -83,8 +89,10 @@ it("stops unattended work at a reached cap with one line each and one notice, ke
   const before = await replies(ok, scout.activeTaskId);
   expect((await call("POST", `/api/bots/${scout.id}/messages`, { text: "Are you there?", threadId: scout.activeTaskId, sendId: randomUUID() })).status).toBeLessThan(300);
   await expect.poll(() => replies(ok, scout.activeTaskId), { timeout: hostTimeout(30_000) }).toBe(before + 1);
-  const otherApi = await ok("POST", `/api/bots/${other.id}/bot-api`, { enabled: true });
-  expect((await outside(otherApi.url, otherApi.key, "Hello")).status).toBe(200);
+  const otherHook = await ok("POST", "/api/webhooks", { name: "Other events", prompt: "Handle this event.", botId: other.id });
+  const otherDelivery = await deliver(otherHook.credential.url, "Hello");
+  expect(otherDelivery.status).toBe(202);
+  expect((await completed(ok, otherDelivery.body.runId)).some(line => line.text === reply)).toBe(true);
 
   // In a room too: the owner's line gets its answer from the capped bot.
   const room = (await ok("POST", "/api/groups", { name: "Desk", memberIds: [scout.id, other.id], setup: { bulletin: "", defaultResponder: { kind: "member", botId: scout.id } } })).group;
@@ -95,7 +103,7 @@ it("stops unattended work at a reached cap with one line each and one notice, ke
   expect(roomLines.filter((line) => /usage cap/.test(line.tool?.name ?? ""))).toEqual([]);
 
   // One notice for the cap, however many runs it skipped, and one line in the server log; no card anywhere.
-  expect((await outside(api.url, api.key, "And again")).status).toBe(429);
+  expect((await deliver(hook.credential.url, "And again")).status).toBe(429);
   const notices = ((await ok("GET", "/api/notifications")).notifications as any[]).filter((notice) => notice.title === "Usage cap reached");
   expect(notices).toHaveLength(1);
   expect(notices[0].body).toContain("Scout’s daily usage cap ($0.01) is reached");
@@ -118,8 +126,9 @@ it("stops unattended work at a reached cap with one line each and one notice, ke
 
   // Raising the cap is all it takes: the next call is answered.
   await ok("PUT", "/api/usage/caps", { bots: { [scout.id]: { dailyUsd: 5 } } });
-  const resumed = await outside(api.url, api.key, "Back?");
-  expect([resumed.status, resumed.body.reply]).toEqual([200, "hello from fake claude"]);
+  const resumed = await deliver(hook.credential.url, "Back?");
+  expect(resumed.status).toBe(202);
+  expect((await completed(ok, resumed.body.runId)).some(line => line.text === reply)).toBe(true);
 
   // The Usage page's own data carries the caps for the owner, and how much of the period is unpriced or not billed.
   const today = new Date().toISOString().slice(0, 10);
@@ -134,14 +143,16 @@ it("takes a headless server's caps from the environment, and they win over the s
   const { url } = fixture.info;
   const { ok } = client(url);
   const scout = await newBot(url, "Scout");
-  const api = await ok("POST", `/api/bots/${scout.id}/bot-api`, { enabled: true });
+  const hook = await ok("POST", "/api/webhooks", { name: "Headless events", prompt: "Handle this event.", botId: scout.id });
   expect(await ok("PUT", "/api/usage/caps", { stops: "everything", server: { dailyTokens: 1_000_000_000 } }))
     .toMatchObject({ stops: "unattended", server: { dailyTokens: 1_000_000_000 }, env: { stops: true, server: ["dailyTokens"] }, caps: [expect.objectContaining({ id: "server:day:tokens", limit: 1 })] });
-  expect((await outside(api.url, api.key, "Hello")).status).toBe(200);
+  const first = await deliver(hook.credential.url, "Hello");
+  expect(first.status).toBe(202);
+  await completed(ok, first.body.runId);
   await expect.poll(async () => (await ok("GET", "/api/usage/caps")).caps[0].reached, { timeout: hostTimeout(20_000) }).toBe(true);
-  const refused = await outside(api.url, api.key, "Hello again");
+  const refused = await deliver(hook.credential.url, "Hello again");
   expect(refused.status).toBe(429);
-  expect((await ok("GET", `/api/bots/${scout.id}/bot-api`)).calls[0].reason).toContain("the daily usage cap for all bots (1 tokens) is reached");
+  expect(refused.body.error).toContain("the daily usage cap for all bots (1 tokens) is reached");
 }, hostTimeout(180_000));
 
 it("lets a run that already started carry on when its hand-off comes back after the cap is reached, and the owner's webhook test run", async () => {

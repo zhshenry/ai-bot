@@ -85,7 +85,9 @@
     "server/team-welcome.e2e.test.ts",
     "scripts/testing/team-own-chat.e2e.test.ts",
     "server/cloud-legacy-origin.e2e.test.ts",
-    "server/bot-api-team.e2e.test.ts"
+    "server/bot-api-team.e2e.test.ts",
+    "server/client-notifications.e2e.test.ts",
+    "server/check-work-team.e2e.test.ts"
   ],
   "currentCoverage": [
     "server/retired-workspaces.e2e.test.ts",
@@ -100,7 +102,12 @@
     "electron/retired-workspaces.node-test.mjs",
     "electron/preload.node-test.mjs",
     "server/starter-bots.e2e.test.ts",
-    "server/bot-api.e2e.test.ts"
+    "server/bot-api.e2e.test.ts",
+    "server/check-work.e2e.test.ts",
+    "server/check-work-restart.e2e.test.ts",
+    "server/notification-read.e2e.test.ts",
+    "server/routes/notifications.test.ts",
+    "server/routes/notifications-admin.test.ts"
   ],
   "retained": "Local Bot groups and coordination, CLI applications, MCP, Gmail/GitHub, private Docker/Podman desktops, Boat desktop environments and historical reading/export",
   "retiredCases": [
@@ -754,6 +761,118 @@
       "replacement": [
         "server/workspace-banner.e2e.test.ts",
         "server/retired-workspaces.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/trust-controls.e2e.test.ts",
+      "title": "honors Send without asking for explicit draft-and-send requests without classifying their wording",
+      "reason": "Removed Composio relay and its remote attachment storage; local email and Gmail MCP use their own approval flows",
+      "replacement": [
+        "server/trust-controls.e2e.test.ts",
+        "server/email/sending.test.ts",
+        "server/email/send-turn-lifetime.test.ts",
+        "server/gmail-mcp.test.ts",
+        "server/mcp-http.gmail.test.ts",
+        "server/outbound-hold.test.ts",
+        "server/gmail-draft-policy.test.ts"
+      ]
+    },
+    {
+      "file": "server/trust-controls.e2e.test.ts",
+      "title": "retains Gmail draft limits through delegated work and the requester's resumed turn",
+      "reason": "Removed Composio relay and its remote attachment storage; local email and Gmail MCP use their own approval flows",
+      "replacement": [
+        "server/trust-controls.e2e.test.ts",
+        "server/email/sending.test.ts",
+        "server/email/send-turn-lifetime.test.ts",
+        "server/gmail-mcp.test.ts",
+        "server/mcp-http.gmail.test.ts",
+        "server/outbound-hold.test.ts",
+        "server/gmail-draft-policy.test.ts"
+      ]
+    },
+    {
+      "file": "server/trust-controls.e2e.test.ts",
+      "title": "honors Ask every time on Full-access delegated and resumed turns without relying on wording or a draft write",
+      "reason": "Removed Composio relay and its remote attachment storage; local email and Gmail MCP use their own approval flows",
+      "replacement": [
+        "server/trust-controls.e2e.test.ts",
+        "server/email/sending.test.ts",
+        "server/email/send-turn-lifetime.test.ts",
+        "server/gmail-mcp.test.ts",
+        "server/mcp-http.gmail.test.ts",
+        "server/outbound-hold.test.ts",
+        "server/gmail-draft-policy.test.ts"
+      ]
+    },
+    {
+      "file": "server/trust-controls.e2e.test.ts",
+      "title": "sends 35 in a day at Full access with no sending rule, with no refusal and no card, and a routine sends too",
+      "reason": "Removed Composio relay and its remote attachment storage; local email and Gmail MCP use their own approval flows",
+      "replacement": [
+        "server/trust-controls.e2e.test.ts",
+        "server/email/sending.test.ts",
+        "server/email/send-turn-lifetime.test.ts",
+        "server/gmail-mcp.test.ts",
+        "server/mcp-http.gmail.test.ts",
+        "server/outbound-hold.test.ts",
+        "server/gmail-draft-policy.test.ts"
+      ]
+    },
+    {
+      "file": "server/trust-controls.e2e.test.ts",
+      "title": "rechecks %s revocation after project-session metadata and before the actual send",
+      "reason": "Removed Composio relay and its remote attachment storage; local email and Gmail MCP use their own approval flows",
+      "replacement": [
+        "server/trust-controls.e2e.test.ts",
+        "server/email/sending.test.ts",
+        "server/email/send-turn-lifetime.test.ts",
+        "server/gmail-mcp.test.ts",
+        "server/mcp-http.gmail.test.ts",
+        "server/outbound-hold.test.ts",
+        "server/gmail-draft-policy.test.ts"
+      ]
+    },
+    {
+      "file": "server/trust-controls.e2e.test.ts",
+      "title": "lists a send's file on its card and uploads nothing when %s revocation lands before the send",
+      "reason": "Removed Composio relay and its remote attachment storage; local email and Gmail MCP use their own approval flows",
+      "replacement": [
+        "server/trust-controls.e2e.test.ts",
+        "server/email/sending.test.ts",
+        "server/email/send-turn-lifetime.test.ts",
+        "server/gmail-mcp.test.ts",
+        "server/mcp-http.gmail.test.ts",
+        "server/outbound-hold.test.ts",
+        "server/gmail-draft-policy.test.ts"
+      ]
+    },
+    {
+      "file": "server/trust-controls.e2e.test.ts",
+      "title": "does not consume a Gmail draft reservation when the fresh scope check refuses dispatch",
+      "reason": "Removed Composio relay and its remote attachment storage; local email and Gmail MCP use their own approval flows",
+      "replacement": [
+        "server/trust-controls.e2e.test.ts",
+        "server/email/sending.test.ts",
+        "server/email/send-turn-lifetime.test.ts",
+        "server/gmail-mcp.test.ts",
+        "server/mcp-http.gmail.test.ts",
+        "server/outbound-hold.test.ts",
+        "server/gmail-draft-policy.test.ts"
+      ]
+    },
+    {
+      "file": "server/trust-controls.e2e.test.ts",
+      "title": "honors Ask every time enabled while a Full-access send is waiting for dispatch",
+      "reason": "Removed Composio relay and its remote attachment storage; local email and Gmail MCP use their own approval flows",
+      "replacement": [
+        "server/trust-controls.e2e.test.ts",
+        "server/email/sending.test.ts",
+        "server/email/send-turn-lifetime.test.ts",
+        "server/gmail-mcp.test.ts",
+        "server/mcp-http.gmail.test.ts",
+        "server/outbound-hold.test.ts",
+        "server/gmail-draft-policy.test.ts"
       ]
     }
   ],

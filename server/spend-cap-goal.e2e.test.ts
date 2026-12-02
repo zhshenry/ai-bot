@@ -1,149 +1,49 @@
-// The isolated fake-engine fixture with a stand-in enterprise layer granting `budgets` and `billing`, and a scripted coordinator reply.
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { expect, it } from "vitest";
+import type { WireBot, WireGroup } from "../shared/wire.ts";
+import { launchVerificationServer } from "../scripts/control-ai-bot.ts";
 
-import { launchVerificationServer, runControlAiBot, type VerificationServer } from "../scripts/control-ai-bot.ts";
-import { removeTempDir } from "./testing/cleanup.ts";
-
-describe("spend cap inside a team goal run", () => {
-  let session: VerificationServer;
-  let layerDir: string;
-
-  beforeEach(async () => {
-    layerDir = mkdtempSync(join(tmpdir(), "aibot-fake-layer-goal-"));
-    mkdirSync(join(layerDir, "server"));
-    writeFileSync(join(layerDir, "server", "index.js"), 'export async function register() { return { customer: "Fixture Co", features: ["budgets", "billing"], expiresAt: "2099-01-01" }; }\n');
-    session = await launchVerificationServer({
-      ...process.env,
-      // FAKE_CLAUDE_REPLY_STATE unset: every invocation replays index 0, so an accidental retry would price another turn.
-      FAKE_CLAUDE_REPLIES: JSON.stringify([
-        'The plan is ready.\n<aibot-goal>{"status":"continue","next":"Worker","instruction":"Do the thing","detail":"Plan ready"}</aibot-goal>',
-      ]),
-    }, undefined, undefined, undefined, { dir: layerDir, licenseKey: "fixture-key" });
-  }, 60_000);
-
-  afterEach(async () => {
-    console.info(JSON.stringify(session.info));
-    await session.close();
-    await removeTempDir(layerDir);
-  });
-
-  const control = (args: string[]) => runControlAiBot([...args, "--url", session.info.url]) as Promise<any>;
-  const api = (path: string, init: RequestInit = {}) => fetch(`${session.info.url}${path}`, init);
-  const put = (body: unknown) => api("/api/config", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-
-  it("ends a capped goal as a blocked run with the cap detail, without retrying the refusal", async () => {
-    expect((await (await api("/api/edition")).json())).toMatchObject({ edition: "enterprise", features: ["billing", "budgets"] });
-
-    // The fake engine reports $0.01 per turn: a $0.01 cap lets the coordinator's goal turn finish, then blocks the next at execution.
-    expect((await put({
-      budgets: { monthlyUsd: 0.01, warnAtPercent: 50 },
-      billing: { currency: "USD", prices: { default: { inputPerMillion: 1000, outputPerMillion: 2000 } } },
-    })).status).toBe(200);
-
-    const lead = (await control(["new-bot", "--name", "Lead"])) as { bot: { id: string } };
-    const worker = (await control(["new-bot", "--name", "Worker"])) as { bot: { id: string } };
-
-    const roomRes = await api("/api/groups", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        name: "Capped goal room",
-        memberIds: [lead.bot.id, worker.bot.id],
-        setup: { bulletin: "", defaultResponder: { kind: "member", botId: lead.bot.id } },
-      }),
+it.each(["solo", "group"] as const)("ends a %s goal at the local workspace cap without retrying or starting the next step", async kind => {
+  const fixture = await launchVerificationServer(undefined, undefined, undefined, undefined, undefined, { scripted: true });
+  const api = async <T = unknown>(path: string, method = "GET", body?: unknown) => {
+    const response = await fetch(fixture.info.url + path, {
+      method, headers: { "content-type": "application/json", origin: fixture.info.url },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
-    expect(roomRes.status).toBe(201);
-    const room = (await roomRes.json()) as { group: { id: string; threadId: string } };
-
-    // The send itself clears the cap ($0 spent); the run's second turn is what must hit it.
-    const sent = await api(`/api/groups/${encodeURIComponent(room.group.id)}/messages`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text: "ship the plan", mode: "goal" }),
-    });
-    expect(sent.status).toBe(202);
-
-    await control(["wait", "--channel", room.group.id, "--timeout", "30"]);
-
-    const page = (await (await api(`/api/threads/${encodeURIComponent(room.group.threadId)}/messages?limit=50`)).json()) as any;
-    const goalCard = page.messages.find((m: any) => m.role === "bot" && m.kind === "goal.run");
-    expect(goalCard).toBeTruthy();
-    expect(goalCard.goalRun.status).toBe("blocked");
-    expect(goalCard.goalRun.detail).toContain("monthly spend limit");
-
-    const capMessages = page.messages.filter(
-      (m: any) => m.role === "bot" && m.kind === "activity" && /reached its monthly spend limit/i.test(m.tool?.name ?? ""),
-    );
-    expect(capMessages).toHaveLength(1);
-
-    expect(page.messages.some((m: any) => /retrying once/i.test(m.tool?.name ?? ""))).toBe(false);
-
-    const usage = (await (await api("/api/usage")).json()) as any;
-    expect(usage.budget).toMatchObject({ monthlyUsd: 0.01, exceeded: true, warn: true });
+    const result = await response.json();
+    expect(response.ok, `${method} ${path}: ${JSON.stringify(result)}`).toBe(true);
+    return result as T;
+  };
+  try {
+    const { bot } = await api<{ bot: WireBot }>("/api/bots", "POST", { name: "Lead" });
+    let path = `/api/bots/${bot.id}/messages`, threadId = bot.threadId, next = bot.name;
+    if (kind === "group") {
+      const { bot: worker } = await api<{ bot: WireBot }>("/api/bots", "POST", { name: "Worker" });
+      const { group } = await api<{ group: WireGroup }>("/api/groups", "POST", { name: "Capped goal room", memberIds: [bot.id, worker.id],
+        setup: { bulletin: "", defaultResponder: { kind: "member", botId: bot.id } } });
+      path = `/api/groups/${group.id}/messages`;
+      threadId = group.threadId;
+      next = worker.name;
+    }
+    await api("/api/usage/caps", "PUT", { stops: "everything", server: { dailyTokens: 1 } });
+    const decision = { status: "continue", next, instruction: "Finish the next step", detail: "Plan ready" };
+    writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({
+      [bot.id]: { reply: `Plan ready.\n<aibot-goal>${JSON.stringify(decision)}</aibot-goal>` },
+    }));
+    const messages = async (): Promise<any[]> => (await api<{ messages: any[] }>(`/api/threads/${threadId}/messages?limit=100`)).messages;
+    await api(path, "POST", { text: "Finish the plan", mode: "goal", threadId });
+    await expect.poll(async () => (await messages()).find(message => message.kind === "goal.run")?.goalRun.status,
+      { timeout: 30_000 }).toBe("blocked");
+    const page = await messages();
+    const cap = /daily usage cap/i;
+    const goal = page.find(message => message.kind === "goal.run").goalRun;
+    expect(goal.detail).toMatch(cap);
+    expect(goal.turnCount).toBe(1);
+    expect(page.filter(message => message.role === "bot" && message.kind === "activity" && cap.test(message.tool?.name ?? ""))).toHaveLength(1);
+    expect(page.some(message => /retrying once/i.test(message.tool?.name ?? ""))).toBe(false);
+    const usage = await api<{ caps: { caps: unknown[] }; total: { turns: number } }>("/api/usage");
+    expect(usage.caps.caps).toContainEqual(expect.objectContaining({ id: "server:day:tokens", reached: true }));
     expect(usage.total.turns).toBe(1);
-  }, 150_000);
-});
-
-describe("spend cap inside a one-on-one goal", () => {
-  let session: VerificationServer;
-  let layerDir: string;
-
-  beforeEach(async () => {
-    layerDir = mkdtempSync(join(tmpdir(), "aibot-fake-layer-solo-goal-"));
-    mkdirSync(join(layerDir, "server"));
-    writeFileSync(join(layerDir, "server", "index.js"), 'export async function register() { return { customer: "Fixture Co", features: ["budgets", "billing"], expiresAt: "2099-01-01" }; }\n');
-    session = await launchVerificationServer({
-      ...process.env,
-      // Every invocation replays index 0, so an accidental retry would price another turn.
-      FAKE_CLAUDE_REPLIES: JSON.stringify([
-        'Half done.\n<aibot-goal>{"status":"continue","next":"Solo","instruction":"Finish the thing","detail":"Half done"}</aibot-goal>',
-      ]),
-    }, undefined, undefined, undefined, { dir: layerDir, licenseKey: "fixture-key" });
-  }, 60_000);
-
-  afterEach(async () => {
-    console.info(JSON.stringify(session.info));
-    await session.close();
-    await removeTempDir(layerDir);
-  });
-
-  const control = (args: string[]) => runControlAiBot([...args, "--url", session.info.url]) as Promise<any>;
-  const api = (path: string, init: RequestInit = {}) => fetch(`${session.info.url}${path}`, init);
-  const put = (body: unknown) => api("/api/config", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-
-  it("ends a capped one-on-one goal as blocked with the cap detail, without retrying the refusal", async () => {
-    expect((await put({
-      budgets: { monthlyUsd: 0.01, warnAtPercent: 50 },
-      billing: { currency: "USD", prices: { default: { inputPerMillion: 1000, outputPerMillion: 2000 } } },
-    })).status).toBe(200);
-    const { bot } = (await control(["new-bot", "--name", "Solo"])) as { bot: { id: string } };
-    const threadId = ((await (await api("/api/bots?messages=0")).json()) as any).bots.find((b: any) => b.id === bot.id).threadId as string;
-
-    const sent = await api(`/api/bots/${encodeURIComponent(bot.id)}/messages`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text: "finish the thing", mode: "goal", threadId: threadId }),
-    });
-    expect(sent.status).toBe(202);
-
-    let card: any;
-    await expect.poll(async () => {
-      const page = (await (await api(`/api/threads/${encodeURIComponent(threadId)}/messages?limit=50`)).json()) as any;
-      card = page.messages.find((m: any) => m.kind === "goal.run");
-      return card?.goalRun.status;
-    }, { timeout: 30_000 }).toBe("blocked");
-    expect(card.goalRun.detail).toContain("monthly spend limit");
-    expect(card.goalRun.turnCount).toBe(1);
-
-    const page = (await (await api(`/api/threads/${encodeURIComponent(threadId)}/messages?limit=50`)).json()) as any;
-    expect(page.messages.filter((m: any) => m.role === "bot" && m.kind === "activity" && /reached its monthly spend limit/i.test(m.tool?.name ?? ""))).toHaveLength(1);
-    expect(page.messages.some((m: any) => /retrying once/i.test(m.tool?.name ?? ""))).toBe(false);
-
-    const usage = (await (await api("/api/usage")).json()) as any;
-    expect(usage.budget).toMatchObject({ monthlyUsd: 0.01, exceeded: true });
-    expect(usage.total.turns).toBe(1);
-  }, 150_000);
-});
+  } finally { await fixture.close(); }
+}, 90_000);
