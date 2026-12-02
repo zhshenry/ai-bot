@@ -50,7 +50,7 @@ it("pausing a department pauses its bots, keeps the pause through a rename, and 
   expect(await ok("POST", "/api/paused", { kind: "department", id: "Sales", paused: true })).toMatchObject({ departments: ["Sales"], heldBots: expect.arrayContaining([bo.id]) });
   const refused = await send(bo, "Hello.");
   expect(refused.status).toBe(409);
-  expect(JSON.stringify(refused.body)).toContain("Sales department");
+  expect(refused.body).toMatchObject({ code: "bot_held", error: expect.stringContaining("Sales team") });
   expect((await send(cy, "Hello.")).status).toBeLessThan(300);
 
   await ok("PATCH", "/api/sidebar-sections?section=Sales", { name: "Revenue" });

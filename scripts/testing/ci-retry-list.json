@@ -10,13 +10,6 @@
     },
     {
       "file": "server/delta-context.e2e.test.ts",
-      "test": "offers a steer written into a resume the provider then rejected on the next turn",
-      "owner": "milind-soni",
-      "reason": "Failed 7 runs (6 branches, 2 main runs) since Sep 24, Windows; same commit later green.",
-      "since": "2026-10-08"
-    },
-    {
-      "file": "server/delta-context.e2e.test.ts",
       "test": "gives a replacement session the full assignment when a result returns after its resume was rejected",
       "owner": "milind-soni",
       "reason": "Failed 5 runs since Sep 24, mostly Windows; same commit later green.",

@@ -27,10 +27,9 @@ it("reads, edits and verifies long automation instructions through the real MCP 
       await control("send", "--bot", bot.id, "--task", bot.activeTaskId, "--text", "Check this fixture automation.");
       await expect.poll(() => turns().length, { timeout: 20_000 }).toBe(count + 1);
       await control("wait", "--bot", bot.id, "--task", bot.activeTaskId, "--timeout", "20");
-      const response = turns().at(-1).evidence.find((entry: any) => entry.step?.tool === name).response;
-      expect(response.error).toBeUndefined();
-      expect(Boolean(response.result.isError)).toBe(expectError);
-      return response.result.content[0].text as string;
+      const outcome = turns().at(-1).evidence.find((entry: any) => entry.step?.tool === name).event;
+      expect(outcome.ok).toBe(!expectError);
+      return outcome.output as string;
     };
     const detail = async (id: string) => {
       const text = await tool("trigger_info", { action: "list", trigger_id: id });

@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
+import { ownTurnText } from "./testing/room-handoff-agent.ts";
 
 function dailyLogs(root: string): Array<{ path: string; text: string }> {
   const out: Array<{ path: string; text: string }> = [];
@@ -22,7 +23,7 @@ function dailyLogs(root: string): Array<{ path: string; text: string }> {
 }
 
 it("carries a bot's recent 1:1 work into a room turn, tells the room, logs the turn, and carries the room back", async () => {
-  const fixture = await launchVerificationServer();
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
   const env = { AI_BOT_URL: fixture.info.url };
   const api = async (method: string, path: string, body?: unknown) => {
     const response = await fetch(`${fixture.info.url}${path}`, {
@@ -33,31 +34,21 @@ it("carries a bot's recent 1:1 work into a room turn, tells the room, logs the t
     expect(response.ok, JSON.stringify(result)).toBe(true);
     return result;
   };
-  const dump = () => {
-    try {
-      // SAFETY: the fake CLI writes exactly this shape; a missing or partial file reads as no dump yet
-      return JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")) as { systemPrompt?: string; prompt?: unknown };
-    } catch {
-      return undefined;
-    }
-  };
-  // A warm process keeps its launch-time instructions; a part that changed since arrives in the turn's own message.
-  const given = () => {
-    const sent = dump();
-    const content = (sent?.prompt as { message?: { content?: unknown } } | undefined)?.message?.content;
-    const text = typeof content === "string" ? content
-      : Array.isArray(content) ? content.map((part: { text?: unknown }) => typeof part?.text === "string" ? part.text : "").join("\n") : "";
-    return `${sent?.systemPrompt ?? ""}\n${text}`;
+  const given = (threadId: string) => {
+    if (!existsSync(fixture.turnTracePath)) return "";
+    const turn = JSON.parse(readFileSync(fixture.turnTracePath, "utf8"));
+    return turn.threadId === threadId ? turn.systemPrompt + "\n" + ownTurnText(turn.prompt) : "";
   };
   try {
     // SAFETY: control-ai-bot returns the created bot record under `bot`
-    const { bot: lead } = await runControlAiBot(["new-bot", "--name", "Lead"], { env }) as { bot: { id: string; threadId: string } };
+    const { bot: lead } = await runControlAiBot(["new-bot", "--name", "Lead"], { env }) as { bot: { id: string; activeTaskId: string } };
     // SAFETY: same shape as above
     const { bot: helper } = await runControlAiBot(["new-bot", "--name", "Helper"], { env }) as { bot: { id: string } };
 
     await runControlAiBot(["send", "--bot", lead.id, "--text", "Please reconcile the September invoices."], { env });
     await runControlAiBot(["wait", "--bot", lead.id, "--timeout", "30"], { env });
-    const first = given();
+    const first = given(lead.activeTaskId);
+    expect(first).toContain("Please reconcile the September invoices.");
     expect(first).not.toContain("Your recent work");
 
     await expect.poll(() => dailyLogs(fixture.info.dataDir).some((log) => log.path.includes(lead.id) && /from (chat|thread) /.test(log.text)), { timeout: 10_000 }).toBe(true);
@@ -70,12 +61,9 @@ it("carries a bot's recent 1:1 work into a room turn, tells the room, logs the t
       setup: { bulletin: "", defaultResponder: { kind: "member", botId: lead.id } },
     }) as { group: { id: string; threadId: string } };
     await api("POST", `/api/groups/${group.id}/messages`, { text: "Lead, what did you do today?" });
-    await expect.poll(() => {
-      const text = dump()?.systemPrompt ?? "";
-      return text.includes("Reply to the conversation above as") || JSON.stringify(dump()?.prompt ?? "").includes("Reply to the conversation above as");
-    }, { timeout: 30_000 }).toBe(true);
-    await runControlAiBot(["wait", "--bot", lead.id, "--timeout", "30"], { env });
-    const room = given();
+    await expect.poll(() => given(group.threadId), { timeout: 30_000 }).toContain("Reply to the conversation above as");
+    await runControlAiBot(["wait", "--channel", group.id, "--timeout", "30"], { env });
+    const room = given(group.threadId);
     expect(room).toContain("Your recent work");
     expect(room).toMatch(/- today \d{2}:\d{2} · 1:1 with User · (?:"[^"]*" · )?you said: "/);
     const exported = await api("GET", `/api/threads/${group.threadId}/export?format=json`) as { messages?: Array<{ kind?: string; tool?: { name?: string } }> };
@@ -85,7 +73,7 @@ it("carries a bot's recent 1:1 work into a room turn, tells the room, logs the t
 
     await runControlAiBot(["send", "--bot", lead.id, "--text", "And now?"], { env });
     await runControlAiBot(["wait", "--bot", lead.id, "--timeout", "30"], { env });
-    const second = given();
+    const second = given(lead.activeTaskId);
     expect(second).toContain("Your recent work");
     expect(second).toContain('room "Standup" · you said: "');
     expect(dailyLogs(fixture.info.dataDir).find((log) => log.path.includes(lead.id))!.text).toContain('from room "Standup"');

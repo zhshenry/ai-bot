@@ -5,7 +5,7 @@ import { launchVerificationServer } from "../scripts/control-ai-bot.ts";
 import type { LiveSettings } from "../shared/wire.ts";
 
 describe("Live credential config authorization", () => {
-  it("refuses paired client replacement and clearing while preserving owner/admin settings writes", async () => {
+  it("permits local owner and admin credential changes, denies local clients and retired remote pairing", async () => {
     const fixture = await launchVerificationServer();
     const remote = { "x-forwarded-for": "198.51.100.18", "x-forwarded-proto": "https" };
     const api = async (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) => {
@@ -25,10 +25,12 @@ describe("Live credential config authorization", () => {
     const pair = async (scopes: string[]) => {
       const opened = await api("POST", "/api/auth/pairing", { scopes });
       expect(opened.status).toBe(200);
-      const paired = await api("POST", "/api/auth/pair", { code: opened.body.code, label: "Live auth fixture" }, remote);
+      const fields = { code: opened.body.code, label: "Live auth fixture" };
+      expect((await api("POST", "/api/auth/pair", fields, remote)).status).toBe(403);
+      const paired = await api("POST", "/api/auth/pair", fields);
       expect(paired.status).toBe(200);
       expect(paired.body.token).toBeTypeOf("string");
-      return { ...remote, authorization: `Bearer ${paired.body.token}` };
+      return { authorization: `Bearer ${paired.body.token}` };
     };
 
     try {
@@ -38,8 +40,10 @@ describe("Live credential config authorization", () => {
 
       expect((await api("PATCH", "/api/config", { live: { key: "fixture-live-owner" } })).status).toBe(200);
       expect((await api("PUT", "/api/config", { live: { key: "fixture-live-admin" } }, admin)).status).toBe(200);
-      expect(persistedLive()?.key).toBe("fixture-live-admin");
+      const adminRef = persistedLive()?.key;
+      expect(adminRef).toMatch(/^credential:/);
       const before = readFileSync(join(fixture.info.dataDir, "config.json"), "utf8");
+      expect(before).not.toContain("fixture-live-admin");
       for (const method of ["PUT", "PATCH"]) {
         for (const path of ["/api/config", "/api/config?secretStorage=external"]) {
           for (const key of ["fixture-live-client", ""]) {
@@ -56,15 +60,16 @@ describe("Live credential config authorization", () => {
 
       expect((await api("PATCH", "/api/config", { live: { voice: "alloy", idleMinutes: 7 } })).status).toBe(200);
       expect((await api("PATCH", "/api/live/settings", { voice: "ash", idleMinutes: 9 }, admin)).status).toBe(200);
-      expect(persistedLive()).toMatchObject({ key: "fixture-live-admin", voice: "ash", idleMinutes: 9 });
+      expect(persistedLive()).toMatchObject({ key: adminRef, voice: "ash", idleMinutes: 9 });
       expect((await api("PATCH", "/api/live/settings", { key: "fixture-live-client" }, admin)).status).toBe(400);
-      expect(persistedLive()?.key).toBe("fixture-live-admin");
+      expect(persistedLive()?.key).toBe(adminRef);
 
       expect((await api("PATCH", "/api/config", { live: { key: "" } }, admin)).status).toBe(200);
       expect(persistedLive()?.key).toBe("");
       expect((await api("GET", "/api/config")).body.live?.configured).toBe(false);
       expect((await api("PUT", "/api/config", { live: { key: "fixture-live-restored" } })).status).toBe(200);
-      expect(persistedLive()?.key).toBe("fixture-live-restored");
+      expect(persistedLive()?.key).toMatch(/^credential:/);
+      expect(readFileSync(join(fixture.info.dataDir, "config.json"), "utf8")).not.toContain("fixture-live-restored");
       console.info(JSON.stringify(fixture.info));
     } finally {
       await fixture.close();

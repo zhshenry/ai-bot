@@ -1,6 +1,3 @@
-// Every credential on the keys page, saved through a real server the way its row saves it, read back from GET
-// /api/config and shown masked. The services that check a key before it is kept (Boat, Composio, ElevenLabs, Fish Audio
-// the decision models and Postiz) answer from one loopback stand-in, so nothing leaves this machine.
 import { spawn, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { closeSync, openSync, readFileSync, writeFileSync } from "node:fs";
@@ -25,11 +22,20 @@ const { KeyCatalogRow } = await import("@/components/keys/KeysPage");
 const { setLocale } = await import("@/lib/i18n");
 
 const ROOT = new URL("../..", import.meta.url);
-const ACCOUNT_ID = "0123456789abcdef0123456789abcdef";
-const PREFIX: Record<string, string> = { box: "boat_", composio: "ak_", elevenlabs: "sk_" };
 const EXTRA_PATCH: Record<string, (key: string) => Record<string, unknown>> = {
-  workersAi: (key) => ({ decider: { workersAiToken: key, workersAiAccountId: ACCOUNT_ID } }),
+  imageGemini: (key) => ({ imageGen: { geminiKey: key } }),
   imageCustom: (key) => ({ imageGen: { customApiKey: key } }),
+  customTts: (key) => ({ tts: { customKey: key } }),
+  siliconflowTts: (key) => ({ tts: { siliconflowKey: key } }),
+  minimaxTts: (key) => ({ tts: { minimaxKey: key } }),
+  imageSeedream: (key) => ({ imageGen: { seedreamKey: key } }),
+  imageBailian: (key) => ({ imageGen: { bailianKey: key } }),
+  imageSiliconflow: (key) => ({ imageGen: { siliconflowKey: key } }),
+  qwenTts: (key) => ({ tts: { qwenKey: key } }),
+  doubaoTts: (key) => ({ tts: { doubaoKey: key } }),
+  tencentTts: (key) => ({ tts: { tencentSecretId: key ? "fixture-id" : "", tencentSecretKey: key } }),
+  qwenLive: (key) => ({ live: { qwenKey: key } }),
+  doubaoLive: (key) => ({ live: { doubaoKey: key } }),
 };
 
 let stub: Server;
@@ -66,17 +72,8 @@ beforeAll(async () => {
     const raw = bytes.toString("utf8");
     stubCalls.push(`${req.method} ${url.split("?")[0]}`);
     const reply = (status: number, body: unknown) => { res.writeHead(status, { "content-type": "application/json" }); res.end(JSON.stringify(body)); };
-    if (url === "/postiz/mcp") {
-      const frame = JSON.parse(raw || "{}") as { id?: number; method?: string };
-      if (frame.id === undefined) { res.writeHead(202).end(); return; }
-      const result = frame.method === "initialize" ? { protocolVersion: "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "Postiz MCP", version: "1" } }
-        : { tools: [{ name: "integrationList", inputSchema: { type: "object" } }] };
-      return reply(200, { jsonrpc: "2.0", id: frame.id, result });
-    }
+    if (url === "/jev/v1/systemone") return reply(200, { answers: { answer: { type: "noul", noul: 0.9 } } });
     if (url.startsWith("/sandboxes")) return reply(200, { ok: true, sandboxes: [], pageInfo: { nextCursor: null } });
-    if (url.startsWith("/composio/tool_router/session")) {
-      return reply(201, { session_id: "trs_readback", mcp: { type: "http", url: "https://app.composio.dev/tool_router/v3/trs_readback/mcp" }, config: { user_id: "aibot_readback" } });
-    }
     if (url === "/gemini/interactions") {
       const input = JSON.parse(raw);
       if (req.headers["x-goog-api-key"] !== "fixture-gemini-secret" || input.generation_config.speech_config[0].voice !== "Puck") return reply(400, {});
@@ -106,8 +103,6 @@ beforeAll(async () => {
       }
       return reply(200, { text: "hello from deepseek", request_id: "fixture", duration_ms: 1000 });
     }
-    if (url.startsWith("/eleven/voices")) return reply(200, { voices: [] });
-    if (url.startsWith("/fish/model")) return reply(200, { items: [], total: 0 });
     return reply(404, { error: "not in the stand-in" });
   });
   await new Promise<void>((resolve) => stub.listen(0, "127.0.0.1", resolve));
@@ -116,13 +111,12 @@ beforeAll(async () => {
   fixture = await launchVerificationServer();
   await waitForExit(fixture.child, { signal: "SIGTERM" });
   const configFile = join(fixture.info.dataDir, "config.json");
-  const decider = { baseUrl: `${origin}/jev`, openrouterBaseUrl: `${origin}/openrouter`, workersAiBaseUrl: `${origin}/cf` };
+  const decider = { baseUrl: `${origin}/jev` };
   writeFileSync(configFile, JSON.stringify({ ...JSON.parse(readFileSync(configFile, "utf8")), decider }));
   const env = {
     ...verificationServerEnvironment({}, fixture.info.dataDir, Number(new URL(fixture.info.url).port)),
-    AI_BOT_BOAT_API: origin, AI_BOT_COMPOSIO_API: `${origin}/composio`, AI_BOT_COMPOSIO_TOOLKITS_API: `${origin}/composio`,
+    AI_BOT_BOAT_API: origin,
     AI_BOT_GEMINI_TTS_API: `${origin}/gemini`, AI_BOT_DEEPSEEK_SPEECH_API: `${origin}/deepseek`,
-    AI_BOT_ELEVENLABS_API: `${origin}/eleven`, AI_BOT_FISH_AUDIO_API: `${origin}/fish`, AI_BOT_POSTIZ_CLOUD_URL: `${origin}/postiz`,
   };
   const log = openSync(fixture.info.logPath, "a", 0o600);
   server = spawn(process.execPath, verificationServerArgs(env), { cwd: fileURLToPath(ROOT), env, stdio: ["ignore", log, log] });
@@ -147,12 +141,13 @@ it("saves every kind of credential, reads it back and shows it masked to its las
   setLocale("en");
   expect(saveds.map((entry) => entry.id)).toEqual([
     "openai", "anthropic", "xai", "openrouter", "mistral", "cerebras", "groq", "greenference", "modelgo", "meta", "deepseek", "opencodeGo", "openaiCompat",
-    "liveKey", "elevenlabs", "geminiTts", "fishAudio", "box", "composio", "treg", "postiz", "jev", "openrouterHelper", "workersAi", "imageOpenai", "imageCustom",
+    "liveKey", "geminiTts", "box", "jev", "imageOpenai", "imageGemini", "imageCustom", "customTts", "siliconflowTts", "minimaxTts",
+    "imageSeedream", "imageBailian", "imageSiliconflow", "qwenTts", "doubaoTts", "tencentTts", "qwenLive", "doubaoLive",
   ]);
   for (const storage of ["", "?secretStorage=external"]) {
     for (const entry of saveds) {
       if (storage && !entry.target?.slot) continue;
-      const key = `${PREFIX[entry.id] ?? "fx-"}${entry.id}-${randomBytes(6).toString("hex")}`;
+      const key = `${entry.id === "box" ? "boat_" : "fx-"}${entry.id}-${randomBytes(6).toString("hex")}`;
       const last4 = key.slice(-4);
       const patch = (value: string) => entry.target ? entry.target.patch(value, true) : EXTRA_PATCH[entry.id]!(value);
       geminiModelKeys.length = 0;
@@ -165,7 +160,7 @@ it("saves every kind of credential, reads it back and shows it masked to its las
       if (storage) expect(readFileSync(join(fixture.info.dataDir, "config.json"), "utf8"), `${entry.id} config.json`).not.toContain(key);
       expect(JSON.stringify(config), entry.id).not.toContain(key);
       view.config = config;
-      const html = renderToStaticMarkup(createElement(KeyCatalogRow, { entry }));
+      const html = renderToStaticMarkup(createElement(KeyCatalogRow, { entry, visible: true }));
       expect(html, entry.id).toContain(`••••••••${last4}`);
       expect(html, entry.id).toMatch(/>(Connected|Saved)</);
       expect(html, entry.id).not.toContain(key);
@@ -175,7 +170,7 @@ it("saves every kind of credential, reads it back and shows it masked to its las
     }
   }
   expect(stubCalls).toEqual(expect.arrayContaining([
-    "GET /sandboxes", "POST /composio/tool_router/session", "GET /eleven/voices", "GET /fish/model", "POST /jev/v1/systemone", "POST /alpha/decisions", "POST /postiz/mcp",
+    "GET /sandboxes", "GET /gemini/models", "POST /jev/v1/systemone",
   ]));
 }, hostTimeout(180_000));
 
@@ -206,8 +201,8 @@ it("speaks and hears through DeepSeek with the existing DeepSeek key on the isol
   const speak = (body: unknown) => fetch(`${fixture.info.url}/api/tts/speak`, { method: "POST", headers: { "content-type": "application/json", origin: fixture.info.url }, body: JSON.stringify(body) });
   const hear = (audio: Buffer) => fetch(`${fixture.info.url}/api/tts/transcribe`, { method: "POST", headers: { "content-type": "audio/wav", origin: fixture.info.url }, body: audio });
   deepseekCalls.length = 0;
-  expect((await call("PUT", "/api/config", { tts: { provider: "elevenlabs" }, deepseek: { key: "fixture-deepseek-secret" } })).status).toBe(200);
-  const chosen = (await call("PUT", "/api/config", { tts: { provider: "deepseek", fishKey: "" } })).body;
+  expect((await call("PUT", "/api/config", { tts: { provider: "none" }, deepseek: { key: "fixture-deepseek-secret" } })).status).toBe(200);
+  const chosen = (await call("PUT", "/api/config", { tts: { provider: "deepseek" } })).body;
   expect(chosen.tts).toMatchObject({ provider: "deepseek", configured: true, ready: true, voice: "stella" });
   expect(JSON.stringify(chosen)).not.toContain("fixture-deepseek-secret");
   expect((await call("GET", "/api/tts/voices")).body.voices).toEqual([{ id: "stella", label: "Stella (female)" }, { id: "tide", label: "Tide (male)" }]);
@@ -219,7 +214,7 @@ it("speaks and hears through DeepSeek with the existing DeepSeek key on the isol
   expect(sample.headers.get("content-type")).toBe("audio/wav");
   expect(Buffer.from(await sample.arrayBuffer()).equals(pcmWav(0.25, 24_000))).toBe(true);
   expect(JSON.parse(deepseekCalls.at(-1)!.body.toString())).toEqual({ text: "Hello from the fixture", voice_id: "stella", format: "wav", filter_markdown: true });
-  expect((await speak({ text: "Fallback", voiceId: "elevenlabs-voice" })).status).toBe(200);
+  expect((await speak({ text: "Fallback", voiceId: "other-service-voice" })).status).toBe(200);
   expect(JSON.parse(deepseekCalls.at(-1)!.body.toString()).voice_id).toBe("tide");
   const refused = await speak({ text: "please refuse this" });
   expect(refused.status).toBe(502);
@@ -241,8 +236,8 @@ it("speaks and hears through DeepSeek with the existing DeepSeek key on the isol
   expect(await missing.json()).toMatchObject({ errorKey: "serverError.voice.deepseekKeyRequired" });
   expect((await call("PUT", "/api/config", { deepseek: { key: "fixture-deepseek-secret" } })).body.tts).toMatchObject({ configured: true, ready: true });
   expect((await hear(pcmWav(1))).status).toBe(200);
-  expect((await call("PUT", "/api/config", { tts: { provider: "fish" } })).body.tts).toMatchObject({ provider: "fish", voice: "" });
-  expect(await (await hear(pcmWav(1))).json()).toMatchObject({ errorKey: "serverError.voice.fishKeyRequired" });
+  expect((await call("PUT", "/api/config", { tts: { provider: "none" } })).body.tts).toMatchObject({ provider: "none", voice: "" });
+  expect(await (await hear(pcmWav(1))).json()).toMatchObject({ errorKey: "serverError.voice.deepseekKeyRequired" });
   expect(readFileSync(fixture.info.logPath, "utf8")).not.toContain("fixture-deepseek-secret");
   console.log(JSON.stringify({ deepseekSpeech: "passed", fixture: fixture.info }));
 });

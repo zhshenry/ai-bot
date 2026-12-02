@@ -13,7 +13,7 @@ const FAKE_MCP = fileURLToPath(new URL("./testing/fake-mcp-server.ts", import.me
 it("a bot's server from a conversation folder is kept in its own folder, and a server that doesn't start rides along on no bot's turns", async () => {
   const scratch = mkdtempSync(join(tmpdir(), "aibot-own-mcp-"));
   const gate = join(scratch, "finish");
-  const fixture = await launchVerificationServer({ FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_SLOW_FINISH_GATE: gate });
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
   const api = async (method: string, path: string, body?: unknown, expected = 200, token?: string) => {
     const response = await fetch(fixture.info.url + path, {
       method, headers: { "content-type": "application/json", origin: fixture.info.url, ...(token ? { authorization: `Bearer ${token}` } : {}) },
@@ -27,15 +27,16 @@ it("a bot's server from a conversation folder is kept in its own folder, and a s
   const turnOf = async (bot: { id: string; threadId: string }) => {
     sends += 1;
     const text = `Use your tools, take ${sends}`;
+    writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [bot.id]: { gateFile: gate, reply: text } }));
     await api("POST", `/api/bots/${bot.id}/messages`, { threadId: bot.threadId, text, sendId: `own-mcp-e2e-send-${String(sends).padStart(4, "0")}` }, 202);
     let dump: any;
     await expect.poll(() => {
-      try { dump = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")); } catch { return false; }
-      return String(dump.cwd).includes(bot.id) && JSON.stringify(dump.prompt).includes(text);
+      try { dump = JSON.parse(readFileSync(fixture.turnTracePath, "utf8")); } catch { return false; }
+      return dump.botId === bot.id && dump.threadId === bot.threadId && JSON.stringify(dump.prompt).includes(text);
     }, { timeout: 20_000 }).toBe(true);
-    return { mounts: dump.mcpConfig.mcpServers as Record<string, any>, settled: async () => {
+    return { mounts: dump.integrations as Record<string, any>, settled: async () => {
       await expect.poll(async () => (await api("GET", `/api/threads/${bot.threadId}/messages`)).messages
-        .some((message: any) => message.role === "bot" && String(message.text).startsWith("reply to:") && String(message.text).includes(text)), { timeout: 20_000 }).toBe(true);
+        .some((message: any) => message.role === "bot" && message.text === text), { timeout: 20_000 }).toBe(true);
     } };
   };
   try {
@@ -71,11 +72,11 @@ it("a bot's server from a conversation folder is kept in its own folder, and a s
 
     const pauls = (await turnOf(paul)).mounts;
     expect(pauls.agents).toBeDefined();
-    expect(JSON.stringify(pauls.sketch), "every bot reaches Iris's folder here").toContain(JSON.stringify(kept).slice(1, -1));
-    expect(pauls.broken, "a server that doesn't start for Paul").toBeUndefined();
+    expect(JSON.stringify(pauls.custom?.sketch), "every bot reaches Iris's folder here").toContain(JSON.stringify(kept).slice(1, -1));
+    expect(pauls.custom?.broken, "a server that doesn't start for Paul").toBeUndefined();
     const iriss = (await turnOf(iris)).mounts;
-    expect(JSON.stringify(iriss.sketch), "Iris's turn starts it from its own folder").toContain(JSON.stringify(kept).slice(1, -1));
-    expect(iriss.broken).toBeUndefined();
+    expect(JSON.stringify(iriss.custom?.sketch), "Iris's turn starts it from its own folder").toContain(JSON.stringify(kept).slice(1, -1));
+    expect(iriss.custom?.broken).toBeUndefined();
 
     const notices = (await api("GET", "/api/notifications")).notifications.filter((entry: any) => entry.kind === "notice");
     expect(notices.map((entry: any) => entry.body)).toEqual(["The Broken tool doesn't start, so it's off for now. It comes back on its own once it starts."]);

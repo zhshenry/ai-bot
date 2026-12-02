@@ -1,5 +1,3 @@
-// A bot reloads a command server it changed, on a real server with a warm engine process: the saved key stays, a
-// secretRef stays one-use, and the next turn gets a new process. Nothing here reaches the user's data or port 8799.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -11,10 +9,10 @@ import { hostTimeout } from "./testing/host-timeout.ts";
 
 const FAKE_MCP = fileURLToPath(new URL("./testing/fake-mcp-server.ts", import.meta.url));
 
-it("restart keeps the key and replaces the warm process, and so does turning the server off and on in one turn", async () => {
+it("reloads the MCP configuration on Pi's next turn after restart or disable and enable, preserving the one-use key", async () => {
   const scratch = mkdtempSync(join(tmpdir(), "aibot-mcp-restart-"));
   const gate = join(scratch, "finish");
-  const fixture = await launchVerificationServer({ FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_SLOW_FINISH_GATE: gate });
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
   const api = async (method: string, path: string, body?: unknown, token?: string) => {
     const response = await fetch(fixture.info.url + path, {
       method, headers: { "content-type": "application/json", origin: fixture.info.url, ...(token ? { authorization: `Bearer ${token}` } : {}) },
@@ -23,10 +21,8 @@ it("restart keeps the key and replaces the warm process, and so does turning the
     return { status: response.status, body: await response.json() as any };
   };
   const dump = () => JSON.parse(readFileSync(fixture.turnTracePath, "utf8"));
-  /** The key the server itself starts with, behind the tool gate the turn mounts it through. */
-  const mailKey = (started: any): string | undefined => {
-    const mounted = started.mcpConfig.mcpServers.mail;
-    return (mounted.env.AI_BOT_GATE_UPSTREAM ? JSON.parse(mounted.env.AI_BOT_GATE_UPSTREAM) : mounted).env.MAIL_KEY;
+  const mailEnv = (started: any): Record<string, string> => {
+    return started.integrations.custom.mail.env;
   };
   let sends = 0;
   let bot: { id: string; threadId: string };
@@ -47,6 +43,7 @@ it("restart keeps the key and replaces the warm process, and so does turning the
   };
   try {
     bot = (await api("POST", "/api/bots", { name: "Iris" })).body.bot;
+    writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [bot.id]: { gateFile: gate, reply: "Checked." } }));
     const setup = await turn();
     const asked = await setup.internal("/api/internal/request-credential", { fromBotId: bot.id, fromThreadId: bot.threadId, label: "Mail key", reason: "To read the mail.", delivery: "ref" });
     expect(asked.status, JSON.stringify(asked.body)).toBe(201);
@@ -66,9 +63,9 @@ it("restart keeps the key and replaces the warm process, and so does turning the
 
     const launched = await turn();
     await launched.done();
-    expect(mailKey(launched.started)).toBe("kept-key-value");
+    expect(mailEnv(launched.started).MAIL_KEY).toBe("kept-key-value");
     const warm = await turn();
-    expect(warm.started.pid, "with nothing changed the warm process takes the next turn").toBe(launched.started.pid);
+    expect(mailEnv(warm.started).AI_BOT_MCP_RESTART).toBe(mailEnv(launched.started).AI_BOT_MCP_RESTART);
     const restarted = await warm.internal("/api/internal/mcp-servers", { action: "restart", name: "mail" });
     expect(restarted.status, JSON.stringify(restarted.body)).toBe(200);
     expect(restarted.body.text).toContain("Its saved keys stay");
@@ -78,16 +75,16 @@ it("restart keeps the key and replaces the warm process, and so does turning the
     await warm.done();
 
     const fresh = await turn();
-    expect(fresh.started.pid, "a restart starts a new process").not.toBe(warm.started.pid);
-    expect(mailKey(fresh.started)).toBe("kept-key-value");
+    expect(Number(mailEnv(fresh.started).AI_BOT_MCP_RESTART)).toBeGreaterThan(Number(mailEnv(warm.started).AI_BOT_MCP_RESTART ?? 0));
+    expect(mailEnv(fresh.started).MAIL_KEY).toBe("kept-key-value");
     expect((await fresh.internal("/api/internal/mcp-servers", { action: "disable", name: "mail" })).status).toBe(200);
     expect((await fresh.internal("/api/internal/mcp-servers", { action: "enable", name: "mail" })).status).toBe(200);
     await fresh.done();
 
     const cycled = await turn();
     await cycled.done();
-    expect(cycled.started.pid, "off and on in one turn starts a new process too").not.toBe(fresh.started.pid);
-    expect(mailKey(cycled.started)).toBe("kept-key-value");
+    expect(Number(mailEnv(cycled.started).AI_BOT_MCP_RESTART)).toBeGreaterThan(Number(mailEnv(fresh.started).AI_BOT_MCP_RESTART));
+    expect(mailEnv(cycled.started).MAIL_KEY).toBe("kept-key-value");
     const onDisk = readFileSync(join(fixture.info.dataDir, "config.json"), "utf8");
     expect(JSON.parse(onDisk).mcpServers.mail.env).toEqual({ MAIL_KEY: expect.stringMatching(/^vault:[0-9a-f-]{36}$/u) });
     expect(onDisk).not.toContain("kept-key-value");

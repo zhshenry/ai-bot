@@ -737,6 +737,24 @@
         "server/index.test.ts",
         "server/surface.test.ts"
       ]
+    },
+    {
+      "file": "server/workspace-banner.e2e.test.ts",
+      "title": "its Super admin sets the banner, a member sees it and can't change it, and nobody signed out gets it",
+      "reason": "Hosted team roles are retired. The local fixture verifies owner writes, paired read-only access, metadata removal and denial of unsigned browser requests.",
+      "replacement": [
+        "server/workspace-banner.e2e.test.ts",
+        "server/retired-workspaces.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/workspace-banner.e2e.test.ts",
+      "title": "a solo Cloud's owner changes My Cloud's picture, and Remove clears it",
+      "reason": "Hosted workspace backgrounds are retired. The local desktop owner uploads, reads and removes a picture in an isolated installation.",
+      "replacement": [
+        "server/workspace-banner.e2e.test.ts",
+        "server/retired-workspaces.e2e.test.ts"
+      ]
     }
   ],
   "retiredPackagingAssertions": [

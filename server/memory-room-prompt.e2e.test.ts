@@ -1,10 +1,10 @@
 // Against the real server: the two prompts are assembled in two places, and only the assembled bytes prove they agree.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
 
 it("gives a room turn the memory_update guidance, not the file-tools one", async () => {
-  const fixture = await launchVerificationServer();
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
   const env = { AI_BOT_URL: fixture.info.url };
   const api = async (method: string, path: string, body?: unknown) => {
     const response = await fetch(`${fixture.info.url}${path}`, {
@@ -15,14 +15,9 @@ it("gives a room turn the memory_update guidance, not the file-tools one", async
     expect(response.ok, JSON.stringify(result)).toBe(true);
     return result;
   };
-  const dump = () => {
-    try {
-      // SAFETY: the fake CLI writes exactly this shape; a missing or partial file reads as no dump yet
-      return JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")) as { systemPrompt?: string; prompt?: unknown };
-    } catch {
-      return undefined;
-    }
-  };
+  const dump = () => existsSync(fixture.turnTracePath)
+    ? JSON.parse(readFileSync(fixture.turnTracePath, "utf8")) as { systemPrompt: string; prompt: unknown }
+    : undefined;
   try {
     // SAFETY: control-ai-bot returns the created bot record under `bot`
     const { bot: lead } = await runControlAiBot(["new-bot", "--name", "Lead"], { env }) as { bot: { id: string } };
@@ -45,7 +40,7 @@ it("gives a room turn the memory_update guidance, not the file-tools one", async
       const text = dump()?.systemPrompt ?? "";
       return text.includes("Reply to the conversation above as") || JSON.stringify(dump()?.prompt ?? "").includes("Reply to the conversation above as");
     }, { timeout: 30_000 }).toBe(true);
-    await runControlAiBot(["wait", "--bot", lead.id, "--timeout", "30"], { env });
+    await runControlAiBot(["wait", "--channel", group.id, "--timeout", "30"], { env });
     const room = dump()?.systemPrompt ?? "";
     expect(room).toContain("Change MEMORY.md only with memory_update");
     expect(room).not.toContain("update it with your file tools");

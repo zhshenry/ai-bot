@@ -8,7 +8,7 @@ import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai
 const FAKE_MCP = fileURLToPath(new URL("./testing/fake-mcp-server.ts", import.meta.url));
 const command = { command: process.execPath, args: ["--experimental-strip-types", FAKE_MCP] };
 type Bot = { id: string; threadId: string; mcpServers?: string[] };
-type Dump = { pid: number; systemPrompt: string | null; mcpConfig: { mcpServers: Record<string, unknown> } };
+type Dump = { tools: string[]; systemPrompt: string; integrations: { custom?: Record<string, unknown> } };
 
 async function withFixture(mode: string, run: (helpers: {
   api: (method: string, path: string, body?: unknown, headers?: Record<string, string>) => Promise<{ status: number; body: any }>;
@@ -40,12 +40,12 @@ async function withFixture(mode: string, run: (helpers: {
         return result;
       },
       dump: async () => {
-        await expect.poll(() => existsSync(fixture.fixtureDumpPath), { timeout: 15_000 }).toBe(true);
-        const dump = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")) as Dump;
-        evidence.push({ mounted: Object.keys(dump.mcpConfig.mcpServers), pid: dump.pid, system: dump.systemPrompt });
+        await expect.poll(() => existsSync(fixture.turnTracePath), { timeout: 15_000 }).toBe(true);
+        const dump = JSON.parse(readFileSync(fixture.turnTracePath, "utf8")) as Dump;
+        evidence.push({ mounted: Object.keys(dump.integrations.custom ?? {}), tools: dump.tools, system: dump.systemPrompt });
         return dump;
       },
-      clearDump: () => rmSync(fixture.fixtureDumpPath, { force: true }),
+      clearDump: () => rmSync(fixture.turnTracePath, { force: true }),
     });
   } finally {
     await fixture.close();
@@ -82,7 +82,7 @@ it("imports atomically and mounts the selected MCP servers in fresh direct and r
       clearDump();
       await control(["send", "--bot", bot.id, "--text", "Reply briefly."]);
       const mounted = await dump();
-      expect(Object.keys(mounted.mcpConfig.mcpServers).filter((name) => ["notes", "constructor"].includes(name))).toEqual(expected);
+      expect(Object.keys(mounted.integrations.custom ?? {}).filter((name) => ["notes", "constructor"].includes(name))).toEqual(expected);
       expect((await control(["wait", "--bot", bot.id, "--timeout", "30"])).status).toBe("settled");
       return mounted;
     };
@@ -93,17 +93,18 @@ it("imports atomically and mounts the selected MCP servers in fresh direct and r
     expect(first.systemPrompt).toContain('an MCP server for you: "notes"');
     await selected([]);
     const removed = await turn([]);
-    expect(removed.pid).not.toBe(first.pid);
+    expect(first.tools).toContain("notes_read_notes");
+    expect(removed.tools).not.toContain("notes_read_notes");
     expect(removed.systemPrompt).not.toContain("MCP server for you");
     await selected(null);
-    expect((await turn(["notes", "constructor"])).pid).not.toBe(removed.pid);
+    expect((await turn(["notes", "constructor"])).tools).toEqual(expect.arrayContaining(["notes_read_notes", "constructor_read_notes"]));
     await selected(["constructor"]);
     const { channel } = await control(["new-channel", "--name", "MCP room", "--members", bot.id]);
     clearDump();
     await control(["send-channel", "--channel", channel.id, "--text", "Reply once."]);
     const room = await dump();
-    expect(Object.keys(room.mcpConfig.mcpServers)).toContain("constructor");
-    expect(Object.keys(room.mcpConfig.mcpServers)).not.toContain("notes");
+    expect(Object.keys(room.integrations.custom ?? {})).toContain("constructor");
+    expect(Object.keys(room.integrations.custom ?? {})).not.toContain("notes");
     expect(room.systemPrompt).toContain('an MCP server for you: "constructor"');
     expect((await control(["wait", "--channel", channel.id, "--timeout", "30"])).status).toBe("settled");
     await control(["messages", "--channel", channel.id, "--limit", "10"]);

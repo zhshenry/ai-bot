@@ -69,20 +69,26 @@ async function addAccount(displayName: string) {
   return { id: response.body.instanceId as string, dir: instance.claudeAccount.configDir as string, instance };
 }
 
-async function addBot(instanceId: string) {
-  const response = await api("POST", "/api/bots", {
-    name: "Fixture bot", modelSelection: { instanceId, model: MODEL }, requireAvailableModel: true,
-  });
-  expect(response.status, JSON.stringify(response.body)).toBe(201);
-  return response.body.bot;
-}
-
 async function addBotOn(instanceId: string, model: string) {
   const response = await api("POST", "/api/bots", {
     name: "Endpoint bot", modelSelection: { instanceId, model }, requireAvailableModel: true,
   });
   expect(response.status, JSON.stringify(response.body)).toBe(201);
   return response.body.bot;
+}
+
+async function seedAccountHistory(rows: Array<{ botId: string; instanceId: string; model: string }>) {
+  await waitForExit(child, { signal: "SIGTERM" });
+  const registry = readRegistry(dataDir);
+  const threads = rows.map(({ botId, instanceId, model }) => {
+    const threadId = randomUUID();
+    registry.bots.find(row => row.id === botId)!.tasks.push({ threadId, title: "Prior CLI execution", createdAt: Date.now(),
+      modelSelection: { instanceId, model }, resumeCursors: { [instanceId]: "fixture-prior-session" }, lastInstanceId: instanceId });
+    return threadId;
+  });
+  writeRegistry(dataDir, registry);
+  await launch();
+  return threads;
 }
 
 async function bot(id: string) {
@@ -116,11 +122,11 @@ await import(${JSON.stringify(pathToFileURL(join(SERVER_DIR, "testing", "fake-cl
 `, { mode: 0o755 });
   const port = await freePortBlock([0, 1]);
   base = `http://127.0.0.1:${port}`;
-  piFixture = await startPiFixture({ dataDir, harnessOrigin: base, scripted: true });
+  piFixture = await startPiFixture({ dataDir, harnessOrigin: base, scripted: true, models: ["fixture-model", "model-a", "model-b"] });
   writeFileSync(join(dataDir, "config.json"), JSON.stringify({
     features: { smartSetupChoices: false },
     instances: {
-      "pi-agent": { driver: "pi-agent", config: { url: piFixture.url, key: "isolated-pi-key", protocol: "openai-completions", models: ["fixture-model"] } },
+      "pi-agent": { driver: "pi-agent", config: { url: piFixture.url, key: "isolated-pi-key", protocol: "openai-completions", models: ["fixture-model", "model-a", "model-b"] } },
       ghost: { driver: "not-a-real-driver", displayName: "Preserved shadow" },
       // The `claude` product fleet auto-adds these IDs unless configured.
       // Pin shadows so this test never probes an installed provider CLI.
@@ -190,8 +196,9 @@ describe("Claude account HTTP API", () => {
     const id = created.body.instanceId;
     const instance = created.body.instances.find((row: any) => row.instanceId === id);
     expect(instance.models.options).toEqual(expect.arrayContaining([expect.objectContaining({ id: "model-a", custom: true }), expect.objectContaining({ id: "model-b", custom: true })]));
-    const first = await addBotOn(id, "model-a");
-    const second = await addBotOn(id, "model-b");
+    expect((await api("POST", "/api/bots", { name: "Rejected primary", modelSelection: { instanceId: id, model: "model-a" } })).status).toBe(400);
+    const first = await addBotOn(PI_SELECTION.instanceId, "model-a");
+    const second = await addBotOn(PI_SELECTION.instanceId, "model-b");
     expect((await bot(first.id)).modelSelection.model).toBe("model-a");
     expect((await bot(second.id)).modelSelection.model).toBe("model-b");
     if (engine === "claude") {
@@ -278,9 +285,10 @@ describe("Claude account HTTP API", () => {
     expect((await api("PATCH", `/api/instances/${id}/codex-endpoint`, { token: "codex-api-rotated-secret" })).status).toBe(200);
     expect(saved().instances[id].config.endpoint.models).toEqual(["another-model"]);
     expect(resolved(id).environment?.AI_BOT_CODEX_API_KEY).toBe("codex-api-rotated-secret");
-    const bot = await addBotOn(id, "another-model");
+    const bot = await addBotOn(PI_SELECTION.instanceId, PI_SELECTION.model);
+    await seedAccountHistory([{ botId: bot.id, instanceId: id, model: "another-model" }]);
     expect((await api("DELETE", `/api/instances/${id}`)).status).toBe(409);
-    expect((await api("PATCH", `/api/bots/${bot.id}/model`, PI_SELECTION)).status).toBe(200);
+    expect((await api("DELETE", `/api/bots/${bot.id}`)).status).toBe(200);
     expect((await api("DELETE", `/api/instances/${id}`)).status).toBe(200);
     expect(saved().instances[id]).toBeUndefined();
     for (const baseUrl of ["http://gateway.example/v1", "https://user:secret@gateway.example/v1", "invalid"]) {
@@ -343,42 +351,29 @@ describe("Claude account HTTP API", () => {
     expect((await api("DELETE", "/api/instances/ghost")).status).toBe(400);
   });
 
-  it("keeps per-bot account selections separate and protects directories referenced by bots or past tasks", async () => {
-    const first = await addAccount("History account");
-    const second = await addAccount("Other bot account");
-    const firstBot = await addBot(first.id);
-    const secondBot = await addBot(second.id);
-    expect((await bot(firstBot.id)).modelSelection.instanceId).toBe(first.id);
-    expect((await bot(secondBot.id)).modelSelection.instanceId).toBe(second.id);
-    const changeDirectory = () => api("PATCH", `/api/instances/${first.id}`, { configDir: join(home, "different-history-account") });
-    expect((await changeDirectory()).status).toBe(409);
-    expect((await api("DELETE", `/api/instances/${first.id}`)).status).toBe(409);
+  it("keeps each bot's historical account and protects its directory while current conversations use Pi", async () => {
+    const first = await addAccount("First historical account");
+    const second = await addAccount("Other historical account");
+    const firstBot = await addBotOn(PI_SELECTION.instanceId, PI_SELECTION.model);
+    const secondBot = await addBotOn(PI_SELECTION.instanceId, PI_SELECTION.model);
+    const [firstThread, secondThread] = await seedAccountHistory([
+      { botId: firstBot.id, instanceId: first.id, model: MODEL },
+      { botId: secondBot.id, instanceId: second.id, model: MODEL },
+    ]);
+    for (const [record, threadId, account] of [[firstBot, firstThread, first], [secondBot, secondThread, second]] as const) {
+      expect(await bot(record.id)).toMatchObject({ threadId: record.threadId, modelSelection: PI_SELECTION,
+        tasks: expect.arrayContaining([expect.objectContaining({ threadId, modelSelection: { instanceId: account.id, model: MODEL } })]) });
+      expect((await api("PATCH", `/api/instances/${account.id}`, { configDir: join(home, "different-history-account") })).status).toBe(409);
+      expect((await api("DELETE", `/api/instances/${account.id}`)).status).toBe(409);
+      expect(saved().instances[account.id].config.configDir).toBe(account.dir);
+    }
     expect((await api("POST", `/api/bots/${firstBot.id}/messages`, { text: "record fixture history" })).status).toBe(202);
     await idle(firstBot.id);
-    expect(JSON.stringify((await bot(firstBot.id)).messages)).toContain("Pi Agent");
+    expect(JSON.stringify((await bot(firstBot.id)).messages)).toContain("Fixture task completed.");
     expect(existsSync(join(first.dir, "spawn.json"))).toBe(false);
     const reopened = await api("POST", `/api/bots/${firstBot.id}/tasks`, { title: "Continue fixture" });
     expect(reopened).toMatchObject({ status: 200, body: { task: { threadId: firstBot.threadId } } });
-    expect((await api("PATCH", `/api/bots/${firstBot.id}/model`, PI_SELECTION)).status).toBe(200);
-    expect(await bot(firstBot.id)).toMatchObject({ threadId: firstBot.threadId, modelSelection: PI_SELECTION });
     expect(JSON.stringify((await bot(firstBot.id)).messages)).toContain("record fixture history");
-    expect((await bot(secondBot.id)).modelSelection.instanceId).toBe(second.id);
-
-    await waitForExit(child, { signal: "SIGTERM" });
-    const { bots } = readRegistry(dataDir);
-    const archivedId = randomUUID();
-    const record = bots.find(entry => entry.id === firstBot.id);
-    record.tasks.push({ threadId: archivedId, title: "Prior CLI execution", createdAt: Date.now(),
-      modelSelection: { instanceId: first.id, model: MODEL }, resumeCursors: { [first.id]: "fixture-prior-session" }, lastInstanceId: first.id });
-    writeRegistry(dataDir, { bots });
-    await launch();
-
-    expect(await bot(firstBot.id)).toMatchObject({ threadId: firstBot.threadId, modelSelection: PI_SELECTION,
-      tasks: expect.arrayContaining([expect.objectContaining({ threadId: archivedId, modelSelection: { instanceId: first.id, model: MODEL } })]) });
-    expect((await changeDirectory()).status).toBe(409);
-    expect(saved().instances[first.id].config.configDir).toBe(first.dir);
-    expect((await bot(secondBot.id)).modelSelection).toEqual(PI_SELECTION);
-    expect(saved().instances[second.id].config.configDir).toBe(second.dir);
   });
 
   it("rejects busy Pi connection edits while sibling changes preserve the running turn and later SSE events", async () => {
@@ -456,7 +451,7 @@ describe("Claude account HTTP API", () => {
       },
     });
 
-    const endpointBot = await addBotOn(id, "deepseek-chat");
+    expect((await api("POST", "/api/bots", { modelSelection: { instanceId: id, model: "deepseek-chat" } })).status).toBe(400);
     const directory = saved().instances[id].config.configDir as string;
     const launch = await runClaudeFixture(id, "deepseek-chat");
     expect(launch.env).toMatchObject({
@@ -489,7 +484,6 @@ describe("Claude account HTTP API", () => {
     mkdirSync(directory, { recursive: true });
     const marker = join(directory, "user-owned-marker.txt");
     writeFileSync(marker, "Keep the endpoint's own files");
-    expect((await api("PATCH", `/api/bots/${endpointBot.id}/model`, PI_SELECTION)).status).toBe(200);
     expect((await api("DELETE", `/api/instances/${id}`)).status).toBe(200);
     expect(saved().instances).not.toHaveProperty(id);
     expect(readFileSync(marker, "utf8")).toBe("Keep the endpoint's own files");

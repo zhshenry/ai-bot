@@ -2,14 +2,14 @@
 // bot's next turn is listed neither while its teammate keeps both; turning Data off takes its server out of the turn.
 // One loopback stub stands in for Boat (so this server has meetings) and for the image provider. No network.
 import { createServer } from "node:http";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
 import { request } from "../scripts/mcp-server.ts";
 
 const MEETINGS = ["join_meeting", "meeting_status", "post_in_meeting_chat", "leave_meeting", "post_meeting_notes"];
-const PAGES = ["show_html", "publish_page", "unpublish_page", "share"];
+const PAGES = ["show_html", "share"];
 
 it("lists a bot none of the groups its person turned off, from its next turn, and leaves other bots alone", async () => {
   const stub = createServer((_req, res) => { res.writeHead(404, { "content-type": "application/json" }); res.end("{}"); });
@@ -20,17 +20,13 @@ it("lists a bot none of the groups its person turned off, from its next turn, an
   const api = (path: string, body?: unknown, method = "POST") =>
     request(path, body === undefined ? {} : { method, body: JSON.stringify(body) }, session.info.url) as Promise<any>;
   const planPath = join(session.info.dataDir, "room-plan.json");
-  const evidenceFor = (botId: string) => {
-    const lines = existsSync(`${planPath}.evidence.jsonl`) ? readFileSync(`${planPath}.evidence.jsonl`, "utf8").trim().split("\n").filter(Boolean) : [];
-    return lines.map((line) => JSON.parse(line)).filter((entry: any) => entry.botId === botId).at(-1);
-  };
-  /** One turn with no tool steps: the tools its agents server listed, and what its engine was started with. */
   const turn = async (bot: any) => {
     writeFileSync(planPath, JSON.stringify({ [bot.id]: { steps: [], reply: "Done." } }));
     await cli("send", "--bot", bot.id, "--task", bot.activeTaskId, "--text", "Hello.");
     expect((await cli("wait", "--bot", bot.id, "--task", bot.activeTaskId, "--timeout", "30")).status).toBe("settled");
-    const launch = JSON.parse(readFileSync(session.fixtureDumpPath, "utf8"));
-    return { tools: evidenceFor(bot.id).evidence[0].result.tools.map((tool: any) => tool.name) as string[], launch };
+    const launch = JSON.parse(readFileSync(session.turnTracePath, "utf8"));
+    expect(launch).toMatchObject({ botId: bot.id, threadId: bot.activeTaskId });
+    return { tools: (launch.tools as string[]).filter(name => name.startsWith("agents_")).map(name => name.slice(7)), launch };
   };
   try {
     const groups = (await api("/api/config", undefined, "GET")).toolGroups as string[];
@@ -55,10 +51,10 @@ it("lists a bot none of the groups its person turned off, from its next turn, an
     expect(other.launch.systemPrompt).not.toContain("turned off some of your tools");
 
     if (groups.includes("data")) {
-      expect(Object.keys(after.launch.mcpConfig.mcpServers)).toContain("data");
+      expect(Object.keys(after.launch.integrations)).toContain("data");
       await api(`/api/bots/${quiet.id}`, { toolsOff: ["data"] }, "PATCH");
       const dataOff = await turn(quiet);
-      expect(Object.keys(dataOff.launch.mcpConfig.mcpServers)).not.toContain("data");
+      expect(Object.keys(dataOff.launch.integrations)).not.toContain("data");
       expect(dataOff.tools).toEqual(expect.arrayContaining([...MEETINGS, ...PAGES]));
     }
 
