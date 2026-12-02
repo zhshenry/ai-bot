@@ -11,6 +11,7 @@ import { writeFileAtomic } from "./atomic.ts";
 import { cloudHomePrompt } from "./system-prompt.ts";
 import { availableTools, catalogProfileFromEnv } from "./drivers/agents-catalog.ts";
 import { CONTROL_HANDED_BACK, CONTROL_REFUSAL_PLAIN, controlRefusal, createControlClient } from "./control-client.ts";
+import { hostTimeout } from "./testing/host-timeout.ts";
 import { freePortBlock } from "./testing/ports.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
@@ -51,8 +52,8 @@ const api = async (method: string, path: string, body?: unknown) => {
   expect(r.ok, `${method} ${path}: ${JSON.stringify(result)}`).toBe(true);
   return result;
 };
-async function until<T>(read: () => T | Promise<T>, accept: (value: T) => boolean): Promise<T> {
-  const end = Date.now() + 15_000;
+async function until<T>(read: () => T | Promise<T>, accept: (value: T) => boolean, ms = 15_000): Promise<T> {
+  const end = Date.now() + ms;
   for (;;) {
     const value = await read();
     if (accept(value)) return value;
@@ -164,12 +165,13 @@ beforeAll(async () => {
         AI_BOT_USER_DATA: join(fixtureHome, "user-data"), AI_BOT_TEST_DESKTOP_CUA_CONNECTION: cuaDescriptor,
       }, stdio: ["ignore", "pipe", "pipe"],
     });
-    child.stdout!.on("data", () => {});
-    child.stderr!.on("data", c => { stderr += c; });
+    stderr = "";
+    child.stdout!.on("data", c => { stderr = (stderr + c).slice(-12000); });
+    child.stderr!.on("data", c => { stderr = (stderr + c).slice(-12000); });
     await until(async () => {
-      if (child.exitCode !== null) throw new Error(stderr);
-      try { return (await fetch(base + "/api/health")).ok; } catch { return false; }
-    }, Boolean);
+      if (child.exitCode !== null || child.signalCode !== null) throw new Error(stderr);
+      try { return (await fetch(base + "/api/health", { signal: AbortSignal.timeout(1_000) })).ok; } catch { return false; }
+    }, Boolean, hostTimeout(20_000));
     await stepDownSeededChief();
   };
   await startServer();
@@ -369,7 +371,7 @@ describe("Group Local VM ownership on the real isolated server", () => {
       await waitForExit(child, { signal: "SIGTERM" });
       await startServer();
     }
-  }, 45_000);
+  }, hostTimeout(45_000));
 
   it("recovers only previously provisioned Auto VMs after idle removal and server restart, within the instance cap", async () => {
     vmState({ containers: [] });

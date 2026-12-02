@@ -5,14 +5,14 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { createServer, type Server } from "node:http";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
+import { startPiModelSequence } from "./testing/pi-model-sequence.ts";
 import { freePortBlock } from "./testing/ports.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const FAKE_CLAUDE = join(ROOT, "server/testing/fake-claude-cli.ts");
 const INCLUDED = `box_aibot_${randomUUID()}`;
 const IDLE_MS = 1_500;
 const FRAME = Buffer.from("/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==", "base64");
@@ -24,6 +24,7 @@ type Call = { method: string; path: string; at: number };
 
 describe("a cloud computer goes to sleep after use and wakes on the next", () => {
   let home = "";
+  let provider: Awaited<ReturnType<typeof startPiModelSequence>>;
   let data = "";
   let gate = "";
   let usesGate = "";
@@ -70,18 +71,24 @@ describe("a cloud computer goes to sleep after use and wakes on the next", () =>
     await apiOk("PATCH", `/api/bots/${bot.id}`, { browser: false, ...patch });
     return bot as { id: string; name: string; threadId: string };
   };
-  const model = (instanceId: string) => ({ modelSelection: { instanceId, model: "claude-sonnet-5" } });
+  const model = (model: string) => ({ modelSelection: { instanceId: "pi-agent", model } });
 
   async function launch() {
-    const port = await freePortBlock([0, 1]);
+    const port = base ? Number(new URL(base).port) : await freePortBlock([0, 1]);
     base = `http://127.0.0.1:${port}`;
+    provider ??= await startPiModelSequence(data, base, {
+      uses: { steps: [{ tool: "screenshot", server: "computer", arguments: {} }] },
+      slow: { gateFile: gate },
+      usesSlow: { steps: [{ tool: "screenshot", server: "computer", arguments: {} }], gateFile: usesGate },
+    });
     output = "";
     const relayBase = `http://127.0.0.1:${(relay.address() as { port: number }).port}`;
-    child = spawn(process.execPath, [join(ROOT, "server/index.ts")], {
+    child = spawn(process.execPath, ["--import", new URL("./testing/pi-turn-trace.mjs", import.meta.url).href, join(ROOT, "server/index.ts")], {
       cwd: ROOT,
       env: {
-        PATH: process.env.PATH, ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
+        PATH: dirname(process.execPath), AI_BOT_TEST_SEALED_PATH: "1", ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
         HOME: home, USERPROFILE: home, AI_BOT_DATA_DIR: data, TEMP: home, TMP: home, TMPDIR: home,
+        AI_BOT_TEST_PI_TRACE: join(data, "pi-turn.json"), AI_BOT_TEST_PI_PROMPTS: join(data, "pi-prompts.jsonl"),
         AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1),
         AI_BOT_BOAT_API: `${relayBase}/own-key-must-not-be-used`,
         AI_BOT_CLOUD_BOAT_URL: `${relayBase}/relay/api/box/v1`,
@@ -164,21 +171,12 @@ describe("a cloud computer goes to sleep after use and wakes on the next", () =>
     // A fake ssh, so VPS commands reach the fake docker instead of a real host.
     writeFileSync(join(home, "bin", "ssh"), "#!/bin/sh\nexit 0\n");
     chmodSync(join(home, "bin", "ssh"), 0o755);
-    writeFileSync(join(data, "config.json"), JSON.stringify({ instances: {
-      // Every turn first takes one screenshot through the cloud computer's tools, as a model's first computer call does.
-      uses: { driver: "claudeAgent", config: { cli: FAKE_CLAUDE }, environment: { FAKE_CLAUDE_USES_CLOUD_COMPUTER: "1" } },
-      // Works until the gate file exists, touching no computer.
-      slow: { driver: "claudeAgent", config: { cli: FAKE_CLAUDE }, environment: { FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_SLOW_FINISH_GATE: gate } },
-      // One screenshot, then works until its own gate file exists.
-      usesSlow: { driver: "claudeAgent", config: { cli: FAKE_CLAUDE }, environment: {
-        FAKE_CLAUDE_USES_CLOUD_COMPUTER: "1", FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_SLOW_FINISH_GATE: usesGate,
-      } },
-    } }));
     await launch();
   }, 60_000);
 
   afterAll(async () => {
     if (child) await waitForExit(child, { signal: "SIGTERM" });
+    await provider?.close();
     if (relay) await new Promise<void>(resolve => { relay.closeAllConnections(); relay.close(() => resolve()); });
     if (home) await removeTempDir(home);
   });

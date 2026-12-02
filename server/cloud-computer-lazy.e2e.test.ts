@@ -4,18 +4,18 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { createServer, type Server } from "node:http";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { CONTROL_WAITED, CONTROL_WAITED_HELD } from "./control-client.ts";
 import { CLOUD_COMPUTER_DEAD_WAITING, CLOUD_COMPUTER_NEEDS_PERSON, CLOUD_COMPUTER_REPLACED_BY_PERSON, cloudComputerSetAsideNotice } from "../shared/cloud-computer-recovery.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
+import { startPiModelSequence } from "./testing/pi-model-sequence.ts";
 import { freePortBlock } from "./testing/ports.ts";
 import { openSse, type SseRecorder } from "./testing/sse.ts";
 import { withoutTurnClock } from "./testing/turn-clock-text.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const FAKE_CLAUDE = join(ROOT, "server/testing/fake-claude-cli.ts");
 const INCLUDED = `box_aibot_${randomUUID()}`;
 // A one-pixel JPEG: what the relay hands back as a screen frame.
 const FRAME = Buffer.from("/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==", "base64");
@@ -25,6 +25,7 @@ type Request = { method: string; path: string };
 
 describe("a cloud computer starts only when the bot uses it", () => {
   let home = "";
+  let provider: Awaited<ReturnType<typeof startPiModelSequence>>;
   let data = "";
   let dumpFile = "";
   let finishFile = "";
@@ -87,7 +88,7 @@ describe("a cloud computer starts only when the bot uses it", () => {
     (await apiOk("GET", `/api/threads/${threadId}/messages?limit=60`)).messages
       .filter((message: any) => message.tool?.name?.startsWith("error:"));
   const selectComputer = (sent: any, surface?: string) => {
-    const agents = sent.mcpConfig.mcpServers.agents;
+    const agents = sent.integrations.agents;
     const upstream = agents.env.AI_BOT_GATE_UPSTREAM ? JSON.parse(agents.env.AI_BOT_GATE_UPSTREAM).env : agents.env;
     return fetch(`${base}/api/internal/computer/select`, {
       method: surface ? "POST" : "GET",
@@ -102,7 +103,7 @@ describe("a cloud computer starts only when the bot uses it", () => {
   /** One JSON-RPC request on the mounted cloud computer, exactly as
    * harness-mcp-proxy sends it for the engine. */
   const computerCall = async (sent: any, method: string, params: unknown = {}) => {
-    const env = sent.mcpConfig.mcpServers.computer.env;
+    const env = sent.integrations.localComputer.env;
     const response = await fetch(new URL("/api/internal/computer/mcp", env.AI_BOT_HARNESS_URL), {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${env.AI_BOT_MCP_TOKEN_COMPUTER}` },
@@ -123,7 +124,7 @@ describe("a cloud computer starts only when the bot uses it", () => {
   const cloudBot = async (name: string, patch: Record<string, unknown> = {}) => {
     const { bot } = await apiOk("POST", "/api/bots", { name });
     await apiOk("PATCH", `/api/bots/${bot.id}`, {
-      modelSelection: { instanceId: "claude", model: "claude-sonnet-5" }, browser: false, computer: "cloud", ...patch,
+      modelSelection: { instanceId: "pi-agent", model: "desktop" }, browser: false, computer: "cloud", ...patch,
     });
     return bot as { id: string; name: string; threadId: string };
   };
@@ -211,30 +212,19 @@ describe("a cloud computer starts only when the bot uses it", () => {
     dumpFile = join(home, "dump.json");
     finishFile = join(home, "finish");
     mkdirSync(data, { recursive: true });
-    writeFileSync(join(data, "config.json"), JSON.stringify({ instances: {
-      claude: {
-        driver: "claudeAgent", config: { cli: FAKE_CLAUDE },
-        environment: { FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_DUMP: dumpFile, FAKE_CLAUDE_SLOW_FINISH_GATE: finishFile },
-      },
-      // The same CLI, whose every turn first takes one screenshot through
-      // the cloud computer's tools, as a model's first computer call does.
-      uses: {
-        driver: "claudeAgent", config: { cli: FAKE_CLAUDE },
-        environment: { FAKE_CLAUDE_USES_CLOUD_COMPUTER: "1" },
-      },
-      // The same CLI, signed out: what a Cloud with no AI sign-in yet runs.
-      "claude-out": {
-        driver: "claudeAgent", config: { cli: FAKE_CLAUDE },
-        environment: { FAKE_CLAUDE_MODE: "not-logged-in", FAKE_CLAUDE_AUTH: "out" },
-      },
-    } }));
     const port = await freePortBlock([0, 1]);
     base = `http://127.0.0.1:${port}`;
-    child = spawn(process.execPath, [join(ROOT, "server/index.ts")], {
+    provider = await startPiModelSequence(data, base, {
+      desktop: { gateFile: finishFile, reply: "Desktop turn complete." },
+      screenshot: { steps: [{ tool: "screenshot", server: "computer", arguments: {} }] },
+      rejected: { errorStatus: 401, error: "Invalid API key." },
+    });
+    child = spawn(process.execPath, ["--import", new URL("./testing/pi-turn-trace.mjs", import.meta.url).href, join(ROOT, "server/index.ts")], {
       cwd: ROOT,
       env: {
-        PATH: process.env.PATH, ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
+        PATH: dirname(process.execPath), AI_BOT_TEST_SEALED_PATH: "1", ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
         HOME: home, USERPROFILE: home, AI_BOT_DATA_DIR: data, TEMP: home, TMP: home, TMPDIR: home,
+        AI_BOT_TEST_PI_TRACE: dumpFile, AI_BOT_TEST_PI_PROMPTS: join(data, "pi-prompts.jsonl"),
         AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1),
         // An own key would go here; nothing may use it.
         AI_BOT_BOAT_API: `${relayBase}/own-key-must-not-be-used`,
@@ -257,10 +247,8 @@ describe("a cloud computer starts only when the bot uses it", () => {
       if (child!.exitCode !== null) throw new Error(`the server exited:\n${output}`);
       try { return (await fetch(`${base}/api/health`)).ok; } catch { return false; }
     }, Boolean, 30_000);
-    // Chief first makes the seeded bot its team's Chief, which answers a teammate's failed run with a Problems to look at
-    // turn of its own on Claude: its dump would stand in for the turn under test. Stepped down, each dump is the test's own.
     const seeded = (await apiOk("GET", "/api/bots?messages=0")).bots.find((bot: any) => bot.chiefOfStaff);
-    await apiOk("PATCH", `/api/bots/${seeded.id}`, { chiefOfStaff: false });
+    if (seeded) await apiOk("PATCH", `/api/bots/${seeded.id}`, { chiefOfStaff: false });
     events = await openSse(`${base}/api/events`);
     await events.until(frame => frame.kind === "hello");
   }, 60_000);
@@ -268,6 +256,7 @@ describe("a cloud computer starts only when the bot uses it", () => {
   afterAll(async () => {
     events?.close();
     if (child) await waitForExit(child, { signal: "SIGTERM" });
+    await provider?.close();
     if (relay) await new Promise<void>(resolve => { relay.closeAllConnections(); relay.close(() => resolve()); });
     if (home) await removeTempDir(home);
   });
@@ -287,35 +276,36 @@ describe("a cloud computer starts only when the bot uses it", () => {
     const bot = await cloudBot("Chatter");
     const before = requests.length;
     const sent = await startTurn(bot.id, "hi");
-    expect(sent.mcpConfig.mcpServers.computer?.args).toEqual([expect.stringMatching(/harness-mcp-proxy\.(?:ts|js)$/), "computer"]);
+    expect(sent.integrations.localComputer?.args).toEqual([expect.stringMatching(/harness-mcp-proxy\.(?:ts|js)$/), "computer"]);
     expect(sent.systemPrompt).toContain("assigned cloud computer");
     const listed = await computerCall(sent, "tools/list");
     expect(listed.body.result.tools.map((tool: { name: string }) => tool.name)).toContain("screenshot");
     await finish(bot.id);
-    expect(withoutTurnClock((await lastReply(bot.id))?.text ?? "")).toContain("reply to: hi");
+    expect(withoutTurnClock((await lastReply(bot.id))?.text ?? "")).toBe("Desktop turn complete.");
     expect(requests.slice(before)).toEqual([]);
     expect(starts(bot.id)).toEqual([]);
     await apiOk("DELETE", `/api/bots/${bot.id}`);
   }, 30_000);
 
-  it("a second turn on Cloud computer runs in the engine the first one started, and its tools answer only while a turn runs", async () => {
+  it("resumes cloud computer access in the same Pi chat and revokes it on interrupt", async () => {
     const bot = await cloudBot("Returner");
     const first = await startTurn(bot.id, "hi");
     await finish(bot.id);
     expect((await computerCall(first, "tools/list")).status).toBe(401);
     const second = await startTurn(bot.id, "again");
-    expect(second.pid).toBe(first.pid);
+    expect(second.threadId).toBe(first.threadId);
+    expect(second.fixtureTurnId).not.toBe(first.fixtureTurnId);
     expect((await computerCall(first, "tools/list")).body.result.tools.map((tool: { name: string }) => tool.name)).toContain("screenshot");
     await finish(bot.id);
     expect((await computerCall(first, "tools/list")).status).toBe(401);
-    // A stop ends the engine and the credential with it: the next turn starts its own, with a new one.
     const third = await startTurn(bot.id, "once more");
-    expect(third.pid).toBe(first.pid);
+    expect(third.threadId).toBe(first.threadId);
     await apiOk("POST", `/api/bots/${bot.id}/interrupt`, { threadId: bot.threadId });
     await idle(bot.id);
     const fourth = await startTurn(bot.id, "after the stop");
-    expect(fourth.pid).not.toBe(first.pid);
-    expect(fourth.mcpConfig.mcpServers.computer.env.AI_BOT_MCP_TOKEN_COMPUTER).not.toBe(first.mcpConfig.mcpServers.computer.env.AI_BOT_MCP_TOKEN_COMPUTER);
+    expect(fourth.threadId).toBe(first.threadId);
+    expect((await computerCall(third, "tools/list")).status).toBe(401);
+    expect(fourth.integrations.localComputer.env.AI_BOT_MCP_TOKEN_COMPUTER).not.toBe(first.integrations.localComputer.env.AI_BOT_MCP_TOKEN_COMPUTER);
     expect((await computerCall(first, "tools/list")).status).toBe(401);
     await finish(bot.id);
     await apiOk("DELETE", `/api/bots/${bot.id}`);
@@ -330,7 +320,7 @@ describe("a cloud computer starts only when the bot uses it", () => {
     rmSync(finishFile, { force: true });
     await apiOk("POST", `/api/groups/${group.id}/messages`, { text: "hi" });
     const sent = await dump();
-    expect(sent.mcpConfig.mcpServers.computer?.args?.at(-1)).toBe("computer");
+    expect(sent.integrations.localComputer?.args?.at(-1)).toBe("computer");
     await finish(bot.id);
     expect(requests.slice(before)).toEqual([]);
     await apiOk("DELETE", `/api/groups/${group.id}`);
@@ -449,21 +439,21 @@ describe("a cloud computer starts only when the bot uses it", () => {
     await finish(bot.id);
 
     const waiting = "Stranded's cloud computer stopped responding. Replace computer in the computer panel gives it a new one; files only on the old computer are lost.";
-    const line = `Stranded's cloud computer stopped responding, so MausBot gave it a new one. The old one is kept with its files until ${until} in Settings → Runtime environments → Desktops, then deleted.`;
+    const line = `Stranded's cloud computer stopped responding, so AI Bot gave it a new one. The old one is kept with its files until ${until} in Settings → Runtime environments → Desktops, then deleted.`;
     expect(await recoveryLines(bot.id)).toEqual([`recovery: ${waiting}`, `recovery: ${line}`]);
     expect(inboxNotices(bot.id)).toEqual([waiting, line]);
     stops.on = false;
     await apiOk("DELETE", `/api/bots/${bot.id}`);
   }, 60_000);
 
-  it("a signed-out engine fails with the existing sign-in row and no relay call", async () => {
-    const bot = await cloudBot("Signed out", { modelSelection: { instanceId: "claude-out", model: "claude-sonnet-5" } });
+  it("an invalid model key is reported in the chat without calling the desktop relay", async () => {
+    const bot = await cloudBot("Signed out", { modelSelection: { instanceId: "pi-agent", model: "rejected" } });
     const before = requests.length;
     await apiOk("POST", `/api/bots/${bot.id}/messages`, { text: "hi" });
     const row = await failedRow(bot.id);
     await idle(bot.id);
-    expect(row.tool).toMatchObject({ ok: false, setup: true });
-    expect(row.tool.name).toMatch(/Not logged in/);
+    expect(row.tool.ok).toBe(false);
+    expect(row.tool.name).toMatch(/401|invalid api key/i);
     expect(requests.slice(before)).toEqual([]);
     await apiOk("DELETE", `/api/bots/${bot.id}`);
   }, 30_000);
@@ -480,7 +470,7 @@ describe("a cloud computer starts only when the bot uses it", () => {
 
     await apiOk("PATCH", `/api/bots/${bot.id}`, { computer: null });
     const sent = await startTurn(bot.id, "Which computers can you use?");
-    const agents = sent.mcpConfig.mcpServers.agents;
+    const agents = sent.integrations.agents;
     const upstream = agents.env.AI_BOT_GATE_UPSTREAM ? JSON.parse(agents.env.AI_BOT_GATE_UPSTREAM).env : agents.env;
     const selection = await fetch(`${base}/api/internal/computer/select`, {
       headers: { authorization: `Bearer ${upstream.AI_BOT_COMMS_TOKEN}` },
@@ -525,7 +515,7 @@ describe("a cloud computer starts only when the bot uses it", () => {
     const fresh = await cloudBot("Fresh", { computer: null });
     const sender = await cloudBot("Sender", { computer: null });
     const before = { creates: creates(), resumes: resumes() };
-    const agents = (await startTurn(sender.id, "Hand the desktop check over")).mcpConfig.mcpServers.agents;
+    const agents = (await startTurn(sender.id, "Hand the desktop check over")).integrations.agents;
     const token = (agents.env.AI_BOT_GATE_UPSTREAM ? JSON.parse(agents.env.AI_BOT_GATE_UPSTREAM).env : agents.env).AI_BOT_COMMS_TOKEN;
     const handed = async (botId: string, call: Record<string, unknown>) => {
       rmSync(dumpFile, { force: true });
@@ -539,12 +529,12 @@ describe("a cloud computer starts only when the bot uses it", () => {
       return sent;
     };
     const work = await handed(writer.id, { message: "Check the weather site on your desktop" });
-    expect(work.mcpConfig.mcpServers.computer?.args).toEqual([expect.stringMatching(/harness-mcp-proxy\.(?:ts|js)$/), "computer"]);
+    expect(work.integrations.localComputer?.args).toEqual([expect.stringMatching(/harness-mcp-proxy\.(?:ts|js)$/), "computer"]);
     expect(work.systemPrompt).toContain("assigned cloud computer");
     const consult = await handed(asked.id, { message: "Which weather site do you use?", consult: true });
-    expect(consult.mcpConfig.mcpServers.computer).toBeUndefined();
+    expect(consult.integrations.localComputer).toBeUndefined();
     const none = await handed(fresh.id, { message: "Check the weather site on your desktop" });
-    expect(none.mcpConfig.mcpServers.computer).toBeUndefined();
+    expect(none.integrations.localComputer).toBeUndefined();
     writeFileSync(finishFile, "finish");
     for (const bot of [writer, asked, fresh, sender]) await idle(bot.id);
     // Mounting is lazy: nothing was created or woken without a computer call.
@@ -559,7 +549,7 @@ describe("a cloud computer starts only when the bot uses it", () => {
   it("a room member whose cloud computer can't start says why in the room, once, under its own name", async () => {
     refuse.creates = true;
     try {
-      const bot = await cloudBot("Roomie", { modelSelection: { instanceId: "uses", model: "claude-sonnet-5" } });
+      const bot = await cloudBot("Roomie", { modelSelection: { instanceId: "pi-agent", model: "screenshot" } });
       const { group } = await apiOk("POST", "/api/groups", { name: "Refused room", memberIds: [bot.id] });
       await apiOk("PATCH", `/api/groups/${group.id}/setup`, { action: "skip" });
       await apiOk("POST", `/api/groups/${group.id}/messages`, { text: "take a screenshot of your desktop" });
@@ -582,7 +572,7 @@ describe("a cloud computer starts only when the bot uses it", () => {
     refuse.creates = true;
     try {
       const { bot } = await apiOk("POST", "/api/bots", { name: "Runner" });
-      await apiOk("PATCH", `/api/bots/${bot.id}`, { modelSelection: { instanceId: "uses", model: "claude-sonnet-5" }, browser: false });
+      await apiOk("PATCH", `/api/bots/${bot.id}`, { modelSelection: { instanceId: "pi-agent", model: "screenshot" }, browser: false });
       const { routine } = await apiOk("POST", "/api/routines", {
         name: "Cloud check", botId: bot.id, prompt: "Screenshot the desktop.", runOn: "cloud", enabled: false,
         schedule: { type: "interval", everyMinutes: 60, anchorAt: Date.now() + 3_600_000 },

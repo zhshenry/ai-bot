@@ -1,18 +1,17 @@
-// The real server, the fake Claude CLI and a stub of the Admin's Boat relay, with the call wait and the start budget
-// shortened; disposable home, no network.
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { spawn, type ChildProcess } from "node:child_process";
 import { createServer, type Server, type ServerResponse } from "node:http";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
+import { piTaskFixture } from "./testing/pi-task-fixture.ts";
+import { startPiModelSequence } from "./testing/pi-model-sequence.ts";
 import { freePortBlock } from "./testing/ports.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const FAKE_CLAUDE = join(ROOT, "server/testing/fake-claude-cli.ts");
 const INCLUDED = `box_aibot_${randomUUID()}`;
 const FRAME = Buffer.from("/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==", "base64");
 /** One computer call waits this long on a start; the whole start, this long. */
@@ -22,6 +21,8 @@ const STILL_STARTING = "The cloud computer is still starting. This call was not 
 
 describe("a slow cloud computer start", () => {
   let home = "";
+  let tasks: ReturnType<typeof piTaskFixture>;
+  let provider: Awaited<ReturnType<typeof startPiModelSequence>>;
   let dumpFile = "";
   let finishFile = "";
   let base = "";
@@ -59,16 +60,21 @@ describe("a slow cloud computer start", () => {
   const task = async (botId: string) => (await api("GET", "/api/bots?messages=40")).bots.find((bot: any) => bot.id === botId);
   const failedRows = async (botId: string) => (await task(botId))?.messages.filter((message: any) => message.tool?.name?.startsWith("error:")) ?? [];
   const startTurn = async (botId: string, text: string, threadId?: string) => {
-    rmSync(dumpFile, { force: true });
+    const id = threadId ?? (await task(botId)).threadId;
+    const traceFile = dumpFile + "." + createHash("sha256").update(id).digest("hex");
+    rmSync(traceFile, { force: true });
     if (!threadId) rmSync(finishFile, { force: true });
     await api("POST", `/api/bots/${botId}/messages`, { text, ...(threadId ? { threadId } : {}) });
     return until((): any => {
-      if (!existsSync(dumpFile)) return null;
-      try { return JSON.parse(readFileSync(dumpFile, "utf8")); } catch { return null; }
+      if (!existsSync(traceFile)) return null;
+      try {
+        const turn = JSON.parse(readFileSync(traceFile, "utf8"));
+        return turn.botId === botId && turn.text.includes(text) ? turn : null;
+      } catch { return null; }
     }, Boolean);
   };
   const screenshot = async (sent: any) => {
-    const env = sent.mcpConfig.mcpServers.computer.env;
+    const env = sent.integrations.localComputer.env;
     const response = await fetch(new URL("/api/internal/computer/mcp", env.AI_BOT_HARNESS_URL), {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${env.AI_BOT_MCP_TOKEN_COMPUTER}` },
@@ -80,7 +86,7 @@ describe("a slow cloud computer start", () => {
   };
   const cloudBot = async (name: string) => {
     const { bot } = await api("POST", "/api/bots", { name });
-    await api("PATCH", `/api/bots/${bot.id}`, { modelSelection: { instanceId: "claude", model: "claude-sonnet-5" }, browser: false, computer: "cloud" });
+    await api("PATCH", `/api/bots/${bot.id}`, { modelSelection: { instanceId: "pi-agent", model: "desktop" }, browser: false, computer: "cloud" });
     return bot as { id: string; threadId: string };
   };
 
@@ -139,19 +145,21 @@ describe("a slow cloud computer start", () => {
     dumpFile = join(home, "dump.json");
     finishFile = join(home, "finish");
     mkdirSync(data, { recursive: true });
-    writeFileSync(join(data, "config.json"), JSON.stringify({ instances: {
-      claude: {
-        driver: "claudeAgent", config: { cli: FAKE_CLAUDE },
-        environment: { FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_DUMP: dumpFile, FAKE_CLAUDE_SLOW_FINISH_GATE: finishFile },
-      },
-    } }));
     const port = await freePortBlock([0, 1]);
     base = `http://127.0.0.1:${port}`;
-    child = spawn(process.execPath, [join(ROOT, "server/index.ts")], {
+    tasks = piTaskFixture(data, async (method, path, body) => {
+      const response = await fetch(base + path, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      return { status: response.status, body: await response.json() };
+    });
+    provider = await startPiModelSequence(data, base, {
+      desktop: { gateFile: finishFile, reply: "Desktop turn complete." },
+    });
+    child = spawn(process.execPath, ["--import", new URL("./testing/pi-turn-trace.mjs", import.meta.url).href, join(ROOT, "server/index.ts")], {
       cwd: ROOT,
       env: {
-        PATH: process.env.PATH, ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
+        PATH: dirname(process.execPath), AI_BOT_TEST_SEALED_PATH: "1", ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
         HOME: home, USERPROFILE: home, AI_BOT_DATA_DIR: data, TEMP: home, TMP: home, TMPDIR: home,
+        AI_BOT_TEST_PI_TRACE: dumpFile, AI_BOT_TEST_PI_PROMPTS: join(data, "pi-prompts.jsonl"),
         AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1),
         AI_BOT_BOAT_API: `${relayBase}/own-key-must-not-be-used`,
         AI_BOT_CLOUD_BOAT_URL: `${relayBase}/relay/api/box/v1`,
@@ -170,7 +178,9 @@ describe("a slow cloud computer start", () => {
   }, 60_000);
 
   afterAll(async () => {
+    await tasks?.close();
     if (child) await waitForExit(child, { signal: "SIGTERM" });
+    await provider?.close();
     for (const res of held) res.destroy();
     if (relay) await new Promise<void>(resolve => { relay.closeAllConnections(); relay.close(() => resolve()); });
     if (home) await removeTempDir(home);
@@ -214,10 +224,10 @@ describe("a slow cloud computer start", () => {
 
   it("while another conversation has the computer, a call says so, not that it is starting", async () => {
     const bot = await cloudBot("Shared starter");
+    const sibling = await tasks.completedTask(bot.id, "Second look");
     const first = await startTurn(bot.id, "Open the cloud desktop");
     await until(() => screenshot(first), result => !result.isError, 20_000);
     // A second conversation of the same bot, while the first holds the computer.
-    const { task: sibling } = await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Second look" });
     const second = await startTurn(bot.id, "Look at the cloud desktop too", sibling.threadId);
     const answer = await screenshot(second);
     expect(answer.isError).toBe(true);

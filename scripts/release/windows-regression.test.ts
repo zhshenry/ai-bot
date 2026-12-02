@@ -131,7 +131,8 @@ describe("Windows acceptance", () => {
       const head = git("rev-parse", "HEAD");
       const eventPath = join(directory, "event.json");
       const outputPath = join(directory, "output");
-      const env = { ...process.env, GITHUB_EVENT_PATH: eventPath, GITHUB_SHA: head, GITHUB_RUN_ID: "99",
+      const hostEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(github_|gh_token$|image(os|version)$|runner_arch$)/i.test(key)));
+      const env = { ...hostEnv, GITHUB_EVENT_PATH: eventPath, GITHUB_SHA: head, GITHUB_RUN_ID: "99",
         GITHUB_RUN_ATTEMPT: "1", GITHUB_STEP_SUMMARY: join(directory, "summary"), GITHUB_OUTPUT: outputPath,
         GITHUB_REPOSITORY: repository, GH_TOKEN: "", ImageOS: "win22", ImageVersion: "20260101.1", RUNNER_ARCH: "X64" };
       const mode = (eventName: string, payload: object) => {

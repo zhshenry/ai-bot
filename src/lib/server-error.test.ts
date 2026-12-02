@@ -44,7 +44,7 @@ describe("a refusal the server names by key", () => {
   });
 
   it("says group and page refusals in Chinese, with English fallback when parameters are missing", () => {
-    const clash = { error: 'Two bots in this team have different skills named "pricing". Leave that skill out and try again.',
+    const clash = { error: 'Two bots in this group have different skills named "pricing". Leave that skill out and try again.',
       errorKey: "serverError.department.shareSkillClash", errorParams: { skill: "pricing" } };
     const gone = { error: "That version of the page is no longer kept.", errorKey: "serverError.page.versionGone" };
     setLocale("zh");
