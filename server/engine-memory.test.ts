@@ -809,16 +809,16 @@ describe("an engine's adapter on a Cloud home", () => {
     expect(seen.slice(2).map((event) => event.type === "runtime.error" ? event.message : event.type)).toEqual([memoryStopText(false), "turn.completed"]);
   });
 
-  it("makes a chat-runtime turn wait for memory, as its MCP servers need it", async () => {
+  it.each(["pi-agent", "openai-compat"])("makes %s wait for the memory its MCP servers need", async (kind) => {
     const h = host({ available: 300 * MB });
     h.memory.turnStarted("busy"); h.spawn("busy");
-    const { instance, sent } = fakeInstance("openai-compat");
+    const { instance, sent } = fakeInstance(kind);
     const decorated = withEngineMemory(instance, h.memory);
     const seen: RuntimeEvent[] = [];
     decorated.adapter.onEvent((event) => seen.push(event));
     const turn = decorated.adapter.sendTurn({ threadId: "t1", text: "hi" } as SendTurnInput);
     await settle();
-    expect(seen).toEqual([expect.objectContaining({ type: "runtime.notice", threadId: "t1", provider: "openai-compat", message: memoryWaitText(1) })]);
+    expect(seen).toEqual([expect.objectContaining({ type: "runtime.notice", threadId: "t1", provider: kind, message: memoryWaitText(1) })]);
     expect(sent).toEqual([]);
     await decorated.adapter.interruptTurn("t1");
     await expect(turn).rejects.toBeInstanceOf(TurnNotStartedError);

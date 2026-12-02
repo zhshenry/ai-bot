@@ -259,7 +259,6 @@ export function verificationServerArgs(childEnv: NodeJS.ProcessEnv): string[] {
   const hook = (file: string) => ["--import", pathToFileURL(join(ROOT, "server", "testing", file)).href];
   return [
     "--experimental-strip-types",
-    ...(childEnv.AI_BOT_TEST_PI_TRACE ? hook("pi-turn-trace.mjs") : []),
     ...(childEnv.AI_BOT_TEST_GMAIL_ORIGIN ? hook("gmail-transport.mjs") : []),
     ...(childEnv.AI_BOT_TEST_GITHUB_ORIGIN ? hook("github-transport.mjs") : []),
     ...(childEnv.AI_BOT_TEST_FAIL_AUDIO_APPEND_ONCE === "1" ? hook("fail-audio-append-once.mjs") : []),
@@ -269,6 +268,7 @@ export function verificationServerArgs(childEnv: NodeJS.ProcessEnv): string[] {
     ...(childEnv.AI_BOT_TEST_STALL_CLOCK === "1" ? hook("stall-clock-hooks.mjs") : []),
     ...(childEnv.AI_BOT_TEST_RESUME_CLOCK === "1" ? hook("resume-clock-hooks.mjs") : []),
     ...(childEnv.AI_BOT_TEST_MEMORY_GATE === "1" ? hook("memory-gate-hooks.mjs") : []),
+    ...(childEnv.AI_BOT_TEST_PI_TRACE ? hook("pi-turn-trace.mjs") : []),
     join(ROOT, "server", "index.ts"),
   ];
 }

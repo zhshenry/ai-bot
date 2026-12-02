@@ -47,7 +47,8 @@ async function launch(env: NodeJS.ProcessEnv) {
     await expect.poll(async () => until(await run(), await made()), { timeout: hostTimeout(60_000), interval: 250 }).toBe(true);
     // A call the engine was about to make would land within its 600 ms cadence.
     await new Promise((resolve) => setTimeout(resolve, 2_000));
-    return { run: await run(), made: await made(), stops: (await rows()).flatMap((message) => failedTurnCause(message.tool?.name ?? "") ?? []) };
+    const activity = await rows();
+    return { run: await run(), made: await made(), delegated: activity.filter(message => message.tool?.name === "run_cli").length, stops: activity.flatMap((message) => failedTurnCause(message.tool?.name ?? "") ?? []) };
   };
   return { play };
 }
@@ -70,7 +71,8 @@ it("a run repeating one failure is stopped at the loop guard's count, and one th
 
   const requestStop = "this turn had nobody waiting on it and made 10 requests to its AI, its limit — the turn was stopped";
   const going = await play("Keeps going", DIFFERENT_CALLS, (run) => run?.status === "failed");
-  expect(going.made).toBe(10);
+  expect(going.delegated).toBe(1);
+  expect(going.made + going.delegated).toBe(10);
   expect(going.stops).toEqual([requestStop]);
   expect(going.run).toMatchObject({ status: "failed", error: `T${requestStop.slice(1)}` });
 }, hostTimeout(180_000));

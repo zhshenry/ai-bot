@@ -3,7 +3,7 @@ import { closeSync, existsSync, openSync, readFileSync, writeFileSync } from "no
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlAiBot, verificationServerEnvironment } from "../scripts/control-ai-bot.ts";
+import { launchVerificationServer, runControlAiBot, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-ai-bot.ts";
 import { handleToolCall, request } from "../scripts/mcp-server.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
@@ -63,7 +63,7 @@ it("boots, starts an interrupted routine once more, and reports it back to its s
 }, 60_000);
 
 it("keeps a routine waiting through a restart, reruns its cut teammate once, and completes it", async () => {
-  const fixture = await launchVerificationServer();
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
   const { url, dataDir, logPath } = fixture.info;
   let restarted: ChildProcess | undefined;
   try {
@@ -82,10 +82,15 @@ it("keeps a routine waiting through a restart, reruns its cut teammate once, and
       { ...node, id: "cut-root", key: "root", botId: chief.id, threadId: chief.activeTaskId, text: "Have Engineering build the export", createdAt: at, status: "source", reported: true, executions: 1 },
       { ...node, id: "cut-work", parentId: "cut-root", key: "build", botId: mate.id, threadId: mate.activeTaskId, text: "Build the export", createdAt: at + 1, startedAt: at + 2, status: "running", reported: false },
     ]));
+    const gate = join(dataDir, "complete-export");
+    writeFileSync(join(dataDir, "room-plan.json"), JSON.stringify({
+      [mate.id]: { gateFile: gate, reply: "Export assembled" },
+      [chief.id]: { reply: "Weekly export delivered", resumeReply: "Weekly export delivered" },
+    }));
     const log = openSync(logPath, "a", 0o600);
-    restarted = spawn(process.execPath, ["--experimental-strip-types", fileURLToPath(new URL("./index.ts", import.meta.url))], {
-      cwd: fileURLToPath(new URL("..", import.meta.url)),
-      env: { ...verificationServerEnvironment(process.env, dataDir, Number(new URL(url).port)), FAKE_CLAUDE_MODE: "happy" },
+    const env = verificationServerEnvironment(process.env, dataDir, Number(new URL(url).port));
+    restarted = spawn(process.execPath, verificationServerArgs(env), {
+      cwd: fileURLToPath(new URL("..", import.meta.url)), env,
       stdio: ["ignore", log, log],
     });
     closeSync(log);
@@ -98,12 +103,13 @@ it("keeps a routine waiting through a restart, reruns its cut teammate once, and
     expect(existsSync(join(dataDir, "room-handoffs.json.migrated"))).toBe(true);
     expect(await run()).toMatchObject({ status: "waiting" });
     expect((await run()).error).toBeUndefined();
+    writeFileSync(gate, "finish");
     await expect.poll(() => nodes().find((n: any) => n.id === "cut-work")?.status, { timeout: 20_000 }).toBe("completed");
-    expect(nodes().find((n: any) => n.id === "cut-work")).toMatchObject({ restarts: 1, executions: 1, result: expect.stringContaining("hello from fake claude") });
+    expect(nodes().find((n: any) => n.id === "cut-work")).toMatchObject({ restarts: 1, executions: 1, result: expect.stringContaining("Export assembled") });
     const mates = (await request(`/api/threads/${mate.activeTaskId}/messages`, {}, url) as any).messages as any[];
     expect(mates.filter((m) => m.tool?.name === "Resuming after a restart")).toHaveLength(1);
     await expect.poll(async () => (await run())?.status, { timeout: 30_000 }).toBe("completed");
-    expect((await run()).output).toContain("hello from fake claude");
+    expect((await run()).output).toContain("Weekly export delivered");
     await expect.poll(() => nodes().find((n: any) => n.id === "cut-root")?.status, { timeout: 15_000 }).toBe("completed");
     const chiefs = (await request(`/api/threads/${chief.activeTaskId}/messages`, {}, url) as any).messages as any[];
     expect(chiefs.some((m) => m.tool?.name === "Mira was cut off by a restart; resuming")).toBe(true);

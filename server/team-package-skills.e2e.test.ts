@@ -6,7 +6,7 @@ import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai
 import { request } from "../scripts/mcp-server.ts";
 
 it("a bot template carries its skills, which arrive disabled; originals stay; a failed install rolls back", async () => {
-  const fixture = await launchVerificationServer();
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
   console.log(JSON.stringify({ fixture: fixture.info }));
   const url = fixture.info.url;
   const post = (path: string, body: unknown) => request(path, { method: "POST", body: JSON.stringify(body) }, url);
@@ -58,7 +58,8 @@ it("a bot template carries its skills, which arrive disabled; originals stay; a 
     try {
       const saved = await post(`/api/share/${card.id}/save`, { path: savedTo });
       expect(readFileSync(join(saved.path, "skills", "source-check", "SKILL.md"), "utf8")).toBe(sharedText);
-      copied = await post("/api/share/import", { path: saved.path });
+      await expect(post("/api/share/import", { path: saved.path })).rejects.toThrow(/404/);
+      copied = await post("/api/teams/import", document);
     } finally {
       rmSync(savedTo, { recursive: true, force: true });
     }
@@ -66,16 +67,19 @@ it("a bot template carries its skills, which arrive disabled; originals stay; a 
     expect(target).toBeDefined();
     expect((await request(`/api/bots/${target.id}/skills`, {}, url)).skills.map((skill: { name: string; enabled: boolean }) => [skill.name, skill.enabled]).sort())
       .toEqual([["private-notes", false], ["source-check", false]]);
+    writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [target.id]: { reply: "Isolated copy is ready." } }));
     await command("send", "--bot", target.id, "--text", "Confirm this isolated copy is ready.");
     expect(await command("wait", "--bot", target.id, "--timeout", "30")).toMatchObject({ status: "settled" });
     const messages = await command("messages", "--bot", target.id, "--limit", "10");
-    expect(JSON.stringify(messages)).toContain("hello from fake claude");
-    expect(readFileSync(fixture.fixtureDumpPath, "utf8")).not.toContain("SKILL_FIXTURE_MARKER");
+    expect(JSON.stringify(messages)).toContain("Isolated copy is ready.");
+    const prompt = JSON.stringify(JSON.parse(readFileSync(fixture.turnTracePath, "utf8")).prompt);
+    expect(prompt).toContain("Confirm this isolated copy is ready.");
+    expect(prompt).not.toContain("SKILL_FIXTURE_MARKER");
     const after = await request("/api/bots", {}, url);
     // The main Chief is in charge of every department, so each imported one became its too; nothing else changed.
     expect(before.bots.filter((bot: { chiefOfStaff?: boolean }) => bot.chiefOfStaff)).toHaveLength(1);
     for (const bot of before.bots) expect(after.bots.find((value: { id: string }) => value.id === bot.id))
-      .toEqual(bot.chiefOfStaff ? { ...bot, managedSections: [...(bot.managedSections ?? []), imported.section] } : bot);
+      .toEqual(bot.chiefOfStaff ? { ...bot, managedSections: [...new Set([...(bot.managedSections ?? []), imported.section, copied.section])] } : bot);
     const backup = await post("/api/teams/export", { format: "backup" });
     expect(JSON.stringify(backup)).not.toContain("SKILL_FIXTURE_MARKER");
     console.log(JSON.stringify({ ok: true, rollback: true, importedSkillsDisabled: true, messages, logPath: fixture.info.logPath }));

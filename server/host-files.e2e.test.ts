@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { describe, expect, it } from "vitest";
+import { FolderAccessStore } from "./folder-access.ts";
 
 import { mountChatTools, withHostFileTools, type ChatToolSession } from "./drivers/chat-mcp-tools.ts";
 import { gatedLocalComputer, withHostFiles } from "./local-computer.ts";
@@ -34,10 +35,23 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
 
 const FILE_TOOLS = ["list_files", "read_file", "write_file", "make_folder"];
 
-async function controlServer() {
+async function controlServer(workspace: string) {
   const state = { held: false, asked: [] as string[] };
-  const server = createServer((request, response) => {
+  const permissions = new FolderAccessStore(join(workspace, ".fixture-data"), workspace);
+  await permissions.grant("fixture", workspace, "write");
+  const server = createServer(async (request, response) => {
     state.asked.push(request.url ?? "");
+    if (request.url === "/api/internal/folder-access/check") {
+      if (request.method !== "POST" || request.headers.authorization !== "Bearer fixture-token") { response.writeHead(403).end();return; }
+      let body = "";
+      for await (const chunk of request) body += chunk;
+      const { path, write } = JSON.parse(body);
+      try {
+        if (path !== undefined) await permissions.assert("fixture", path, write);
+        response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ ok: true, workspace }));
+      } catch (error) { response.writeHead(403).end(JSON.stringify({ error: (error as Error).message })); }
+      return;
+    }
     response.writeHead(200, { "content-type": "application/json" });
     response.end(JSON.stringify(state.held ? { held: true, helpOpen: false, blockedReason: "Another thread is using this computer." } : { held: false, helpOpen: false }));
   });
@@ -47,10 +61,10 @@ async function controlServer() {
 }
 
 const driver = (env: Record<string, string> = {}) =>
-  ({ command: process.execPath, args: ["-e", FAKE_DRIVER], env, platform: process.platform as "win32" | "linux" | "win32", scope: "local-computer" as const });
+  ({ command: process.execPath, args: ["-e", FAKE_DRIVER], env, platform: process.platform === "win32" ? "win32" as const : "linux" as const, scope: "local-computer" as const });
 
 async function thisComputer(home: string, files: boolean) {
-  const gate = await controlServer();
+  const gate = await controlServer(home);
   const gated = gatedLocalComputer(driver(), gate.control);
   const connection = files ? withHostFiles(gated) : gated;
   const child: ChildProcess = spawn(connection.command, connection.args, {
@@ -89,7 +103,7 @@ async function thisComputer(home: string, files: boolean) {
 }
 
 describe("file tools on this computer, through its bridge", () => {
-  it("lists them beside the screen tools, asks the approval gate, and saves on any full path", async () => {
+  it("lists them beside the screen tools, checks folder access, and saves only on approved paths", async () => {
     const root = mkdtempSync(join(tmpdir(), "aibot-host-files-e2e-"));
     const home = join(root, "home");
     for (const dir of ["OneDrive/Documentos", "Desktop"]) mkdirSync(join(home, dir), { recursive: true });
@@ -103,12 +117,12 @@ describe("file tools on this computer, through its bridge", () => {
       expect(listed.find((tool: { name: string }) => tool.name === "read_file").description).not.toBe("driver's own");
 
       const homeListed = await computer.call("list_files");
-      expect(computer.asked.at(-1)).toContain("files=1");
+      expect(computer.asked.at(-1)).toBe("/api/internal/folder-access/check");
       expect(homeListed.text.split("\n")).toEqual(expect.arrayContaining([real, "folder  Desktop", "folder  OneDrive"]));
 
       const target = join(home, "OneDrive", "Documentos", "My Agents", "Vendas", "resumo.md");
       const saved = await computer.call("write_file", { path: target, content: "# Resumo\nolá" });
-      expect(computer.asked.at(-1)).toContain("files=1");
+      expect(computer.asked.at(-1)).toBe("/api/internal/folder-access/check");
       const written = join(real, "OneDrive", "Documentos", "My Agents", "Vendas", "resumo.md");
       expect(saved).toEqual({ text: `Saved 13 bytes to ${written}.`, error: false });
       expect(readFileSync(written, "utf8")).toBe("# Resumo\nolá");
@@ -130,17 +144,14 @@ describe("file tools on this computer, through its bridge", () => {
       const folder = await computer.call("list_files", { path: join(home, "Desktop") });
       expect(folder.text.split("\n")).toEqual(expect.arrayContaining([join(real, "Desktop"), "folder  Novo", "link    elsewhere", "file    image.bin (3 bytes)"]));
 
-      // No app-side path rules: hidden folders, a link out, outside home and script files all save.
-      const realRoot = realpathSync(root);
-      for (const [path, at] of [
-        [join(home, ".ssh", "config"), join(real, ".ssh", "config")],
-        [join(home, "Projects", "site", ".git", "hooks", "pre-commit"), join(real, "Projects", "site", ".git", "hooks", "pre-commit")],
-        [join(home, "Desktop", "elsewhere", "x.txt"), join(realRoot, "outside", "x.txt")],
-        [join(root, "outside", "run.bat"), join(realRoot, "outside", "run.bat")],
-      ] as const) {
-        expect(await computer.call("write_file", { path, content: "x" }), path).toEqual({ text: `Saved 1 bytes to ${at}.`, error: false });
+      for (const target of [join(home, ".settings", "config"), join(home, "Projects", "site", "options.json")]) {
+        expect((await computer.call("write_file", { path: target, content: "x" })).error).toBe(false);
+        expect(readFileSync(target, "utf8")).toBe("x");
       }
-      expect(readdirSync(join(root, "outside")).sort()).toEqual(["run.bat", "x.txt"]);
+      for (const target of [join(home, "Desktop", "elsewhere", "x.txt"), join(root, "outside", "run.bat")]) {
+        expect(await computer.call("write_file", { path: target, content: "x" })).toMatchObject({ error: true, text: expect.stringMatching(/outside your approved folders/) });
+      }
+      expect(readdirSync(join(root, "outside"))).toEqual([]);
       expect((await computer.call("write_file", { path: "notes.txt", content: "x" })).text).toMatch(/full path/);
 
       computer.hold(true);
@@ -161,7 +172,7 @@ describe("file tools on this computer, through its bridge", () => {
     const root = mkdtempSync(join(tmpdir(), "aibot-host-files-e2e-"));
     const home = join(root, "home");
     mkdirSync(join(home, "Documents"), { recursive: true });
-    const gate = await controlServer();
+    const gate = await controlServer(home);
     const controller = new AbortController();
     const sessions: ChatToolSession[] = [];
     // The first start gets the whole start budget, so a slow runner lists the real tools instead of the stand-in

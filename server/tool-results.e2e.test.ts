@@ -4,10 +4,11 @@ import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
+import { piTaskFixture } from "./testing/pi-task-fixture.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
 it("bounds a real roster, retrieves its tail, isolates owners and expires stopped capabilities", async () => {
-  const fixture = await launchVerificationServer({ FAKE_CLAUDE_MODE: "hang" });
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
   const proxies: ChildProcess[] = [];
   const evidence: unknown[] = [];
   const cli = async (...args: string[]) => {
@@ -21,12 +22,14 @@ it("bounds a real roster, retrieves its tail, isolates owners and expires stoppe
       ...(body === undefined ? {} : { body: JSON.stringify(body) }), signal: AbortSignal.timeout(10_000) });
     return { status: response.status, body: await response.json() as any };
   };
-  const dumpFile = join(fixture.info.dataDir, "fake-claude-dump.json");
+  const tasks = piTaskFixture(fixture.info.dataDir, (method, path, body) => api(path, body, undefined, method));
+  const dumpFile = fixture.turnTracePath;
   const held = async (bot: any, threadId = bot.activeTaskId) => {
+    tasks.setPlan(bot.id, { gateFile: join(fixture.info.dataDir, "hold-" + threadId) });
     rmSync(dumpFile, { force: true });
     await cli("send", "--bot", bot.id, "--task", threadId, "--text", "Hold this isolated verification turn open.");
     await expect.poll(() => existsSync(dumpFile), { timeout: 15_000 }).toBe(true);
-    const mounted = JSON.parse(readFileSync(dumpFile, "utf8")).mcpConfig.mcpServers.agents;
+    const mounted = JSON.parse(readFileSync(dumpFile, "utf8")).integrations.agents;
     expect(mounted.env.AI_BOT_THREAD_ID).toBe(threadId);
     const proxy = spawn(mounted.command, mounted.args, { cwd: process.cwd(),
       env: { ...mounted.env, PATH: process.env.PATH, HOME: fixture.info.dataDir }, stdio: ["pipe", "pipe", "pipe"] });
@@ -56,8 +59,9 @@ it("bounds a real roster, retrieves its tail, isolates owners and expires stoppe
     // A large real roster, not a fake HTTP response; no turns run on these profiles, so no model capacity is used.
     for (let i = 0; i < 70; i++) {
       expect((await api("/api/bots", { name: `Roster-${String(i).padStart(2, "0")} ${"n".repeat(80)}`,
-        title: "t".repeat(190), description: "d".repeat(150), computer: "off" })).status).toBe(201);
+        title: "t".repeat(190), description: "d".repeat(140), computer: "off" })).status).toBe(201);
     }
+    const sibling = await tasks.completedTask(bot.id, "Sibling scope");
     const first = await held(bot);
     const result = await first.tool("list_bots");
     expect(result.isError).toBeFalsy();
@@ -83,7 +87,6 @@ it("bounds a real roster, retrieves its tail, isolates owners and expires stoppe
     for (let i = 0; i < 70; i++) expect(preview.slice(0, 16_000) + tail).toContain(`Roster-${String(i).padStart(2, "0")}`);
     evidence.push({ preview, read, tailIncludesLastBot: true });
     expect((await api(`/api/internal/tool-result?id=${id}`)).status).toBe(401);
-    const sibling = (await api(`/api/bots/${bot.id}/tasks`, { title: "Sibling scope" })).body.task;
     const second = await held(bot, sibling.threadId);
     expect((await second.tool("tool_result_read", { id })).isError).toBe(true);
     expect((await api(`/api/internal/tool-result?id=${id}&fromThreadId=${bot.threadId}`, undefined, second.token)).status).toBe(403);

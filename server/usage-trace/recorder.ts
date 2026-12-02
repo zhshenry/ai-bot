@@ -2,6 +2,7 @@
 // send, and hands the turn's timing, parent and outcome to its usage row when the turn is booked.
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { RuntimeEvent } from "../../shared/runtime-events.ts";
+import { PI_AGENT_DRIVER } from "../../shared/pi-agent.ts";
 import { TOOL_NAMESPACE } from "../../shared/tool-surface.ts";
 import type { TraceParent, TraceStatus, TraceTokens, TraceUsageStatus } from "../../shared/usage-trace.ts";
 import { onJsonBody, parsedBodyOf } from "../harness/http.ts";
@@ -87,7 +88,7 @@ const EXPECT_TTL_MS = 60_000;
 /** Claude reports each model call; Codex a thread's running total; the OpenAI-style chat engines a turn's running total. */
 const PER_CALL = new Set(["claude"]);
 const THREAD_TOTALS = new Set(["codex"]);
-const TURN_TOTALS = new Set(["grok", "groq", "greenference", "modelgo", "cerebras", "mistral", "minimax", "meta", "openai-compat"]);
+const TURN_TOTALS = new Set([PI_AGENT_DRIVER, "grok", "groq", "greenference", "modelgo", "cerebras", "mistral", "minimax", "meta", "openai-compat"]);
 const MAX_LINKS = 5_000;
 const ENDED_GRACE_MS = 120_000;
 const RECEIPT_SLACK_MS = 3_000;
@@ -189,7 +190,8 @@ export function createTraceRecorder(options: { dataDir: string; now?: () => numb
     const id = `${turn.threadId}:${turn.turnId}:${itemId}`;
     if (turn.tools.has(id) || turn.byItem.has(itemId)) return;
     const startedAt = at(event);
-    const name = event.title ?? "tool";
+    const title = event.title ?? "tool";
+    const name = event.provider === PI_AGENT_DRIVER ? title.replace(/^agents_/, "") : title;
     closeStep(turn, startedAt);
     const receipt = turn.receipts.find((tool) => !tool.itemId && bare(tool.name) === bare(name) && Math.abs(tool.startedAt - startedAt) <= RECEIPT_SLACK_MS);
     if (receipt) {

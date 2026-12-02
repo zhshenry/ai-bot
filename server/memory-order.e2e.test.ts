@@ -17,11 +17,10 @@ async function fixture(test: (f: any) => Promise<void>) {
   const cli = (...args: string[]) => runControlAiBot(args, { env: { AI_BOT_URL: session.info.url } }) as Promise<any>;
   const api = (path: string, body?: unknown, method = "POST") => request(path, body === undefined ? {} : { method, body: JSON.stringify(body) }, session.info.url) as Promise<any>;
   const planPath = join(dataDir, "room-plan.json");
-  /** The bots whose turns have ended, in the order they did. With room for one at a time that is the order they ran in. */
-  const ended = (): string[] => existsSync(`${planPath}.evidence.jsonl`) ? readFileSync(`${planPath}.evidence.jsonl`, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line).botId) : [];
+  const started = (): string[] => existsSync(`${planPath}.evidence.jsonl`) ? readFileSync(`${planPath}.evidence.jsonl`, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line).botId) : [];
   const bot = async (name: string) => (await cli("new-bot", "--name", name, "--section", "Team")).bot;
   const messages = async (threadId: string) => (await api(`/api/threads/${threadId}/messages`)).messages as any[];
-  try { await test({ session, dataDir, cli, api, planPath, ended, bot, messages, free }); }
+  try { await test({ session, dataDir, cli, api, planPath, started, bot, messages, free }); }
   finally { await session.close(); }
 }
 
@@ -51,8 +50,8 @@ it("starts the person's own line ahead of a hand-off that was already waiting fo
   await f.cli("send", "--bot", person.id, "--task", person.activeTaskId, "--text", "My own question.");
   await expect.poll(async () => (await f.messages(person.activeTaskId)).some((message: any) => message.tool?.name?.includes("Waiting for memory")), { timeout: 30_000 }).toBe(true);
   writeFileSync(gate, "finish");
-  await expect.poll(() => f.ended().includes(second.id) && f.ended().includes(person.id), { timeout: 40_000 }).toBe(true);
-  expect(f.ended().indexOf(person.id)).toBeLessThan(f.ended().indexOf(second.id));
+  await expect.poll(() => f.started().includes(second.id) && f.started().includes(person.id), { timeout: 40_000 }).toBe(true);
+  expect(f.started().indexOf(person.id)).toBeLessThan(f.started().indexOf(second.id));
 }), 120_000);
 
 it("on Starter, hand-offs to busy bots start at once: one thread per bot holds only what a person or a routine starts", () => fixture(async (f) => {
@@ -122,5 +121,5 @@ it("a typed stop ends a turn waiting for memory at once and never starts it, and
   writeFileSync(gate, "finish");
   await expect.poll(async () => (await f.api("/api/bots?messages=0", undefined, "GET")).bots.find((bot: any) => bot.id === running.id).busy, { timeout: 30_000 }).toBe(false);
   await new Promise((resolve) => setTimeout(resolve, 1_500));
-  expect(f.ended()).toEqual([running.id]);
+  expect(f.started()).toEqual([running.id]);
 }), 120_000);

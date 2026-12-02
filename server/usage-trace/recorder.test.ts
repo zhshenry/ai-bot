@@ -114,11 +114,11 @@ describe("trace recorder", () => {
     expect(tools[1]).toMatchObject({ status: "ended", endedAt: T0 + 1_200, detail: "example.com/pricing" });
   });
 
-  it("takes AI Bot's own timing for the tools it serves, and keeps a served call the engine never reported", async () => {
+  it.each([["claude", "mcp__agents__coordinate_bots", "mcp__agents__coordinate_bots"], ["pi-agent", "agents_coordinate_bots", "coordinate_bots"]])("matches %s tool calls with their server receipt, and keeps an unreported call", async (provider, title, expected) => {
     const dir = dataDir();
     const recorder = createTraceRecorder({ dataDir: dir });
     recorder.observe(started("bot", "t1", 0));
-    recorder.observe(tool("bot", "t1", 1_000, "toolu_9", "mcp__agents__coordinate_bots"));
+    recorder.observe({ ...tool("bot", "t1", 1_000, "toolu_9", title), provider });
     recorder.receipt("bot", { name: "coordinate_bots", startedAt: T0 + 1_150, endedAt: T0 + 1_900, ok: true });
     recorder.observe(done("bot", "t1", 2_000, "toolu_9"));
     recorder.receipt("bot", { name: "list_room_targets", startedAt: T0 + 3_000, endedAt: T0 + 3_400, ok: false, error: "Not allowed" });
@@ -127,7 +127,7 @@ describe("trace recorder", () => {
     await flushSpans(dir);
     const spans = (await readSpans(dir, daysBetween(T0, T0), new Set(["bot:t1"]))).get("bot:t1")!;
     expect(spans.filter((span) => span.kind === "tool").map((span) => span.kind === "tool" && [span.name, span.startedAt - T0, span.endedAt! - T0, span.timedBy, span.status]))
-      .toEqual([["mcp__agents__coordinate_bots", 1_150, 1_900, "aibot", "ok"], ["list_room_targets", 3_000, 3_400, "aibot", "error"]]);
+      .toEqual([[expected, 1_150, 1_900, "aibot", "ok"], ["list_room_targets", 3_000, 3_400, "aibot", "error"]]);
     expect(spans.filter((span) => span.kind === "step").map((span) => [span.startedAt - T0, span.endedAt! - T0]))
       .toEqual([[0, 1_000], [2_000, 3_000], [3_400, 5_000]]);
   });
@@ -223,6 +223,17 @@ describe("trace recorder", () => {
       await new Promise<void>((resolve) => server.close(() => resolve()));
       await response.catch(() => undefined);
     }
+  });
+
+  it("records Pi token use per step from cumulative turn totals", () => {
+    const recorder = createTraceRecorder({ dataDir: dataDir(), now: () => T0 + 400 });
+    recorder.observe(started("bot", "t", 0, "pi-agent"));
+    recorder.observe(usage("bot", "t", 100, { input: 20, output: 4, cachedInput: 5 }, "pi-agent"));
+    recorder.observe(tool("bot", "t", 200, "call", "list_rooms"));
+    recorder.observe(done("bot", "t", 300, "call"));
+    recorder.observe(usage("bot", "t", 400, { input: 50, output: 11, cachedInput: 8 }, "pi-agent"));
+    const steps = recorder.liveTurns()[0]!.spans.filter((span) => span.kind === "step");
+    expect(steps.map((step) => step.tokens)).toEqual([{ input: 20, output: 4, cachedInput: 5 }, { input: 30, output: 7, cachedInput: 3 }]);
   });
 
   it("takes each Codex turn's share of the thread's running total", () => {
