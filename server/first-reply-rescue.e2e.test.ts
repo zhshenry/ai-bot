@@ -1,18 +1,12 @@
-// Real server, the repository's fake Claude held silent: the first-reply rescue end to end.
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it, vi } from "vitest";
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
-import { removeTempDir } from "./testing/cleanup.ts";
 import { openSse } from "./testing/sse.ts";
 
 it("posts one rescue notice into a silent first reply, readable as plain text, and settles it when the reply starts", async () => {
-  const scratch = mkdtempSync(join(tmpdir(), "aibot-first-reply-"));
-  const release = join(scratch, "release");
-  const fixture = await launchVerificationServer({
-    ...process.env, FAKE_CLAUDE_MODE: "hang", FAKE_CLAUDE_RELEASE: release, AI_BOT_FIRST_REPLY_NOTICE_MS: "1500",
-  });
+  const fixture = await launchVerificationServer({ AI_BOT_FIRST_REPLY_NOTICE_MS: "1500" }, undefined, undefined, undefined, undefined, { scripted: true });
+  const release = join(fixture.info.dataDir, "first-reply-release");
   const { url } = fixture.info;
   const control = (args: string[]) => runControlAiBot([...args, "--url", url]) as Promise<any>;
   const api = async (method: string, path: string) => {
@@ -25,6 +19,7 @@ it("posts one rescue notice into a silent first reply, readable as plain text, a
   const stream = await openSse(`${url}/api/events`, { origin: url });
   try {
     const { bot } = await control(["new-bot", "--name", "Maus"]);
+    writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [bot.id]: { gateFile: release, reply: "released" } }));
     const threadId = bot.activeTaskId;
     const instanceId = bot.modelSelection.instanceId;
     const ai = ((await api("GET", "/api/instances")).instances as any[]).find((instance) => instance.instanceId === instanceId).displayName;
@@ -60,6 +55,5 @@ it("posts one rescue notice into a silent first reply, readable as plain text, a
   } finally {
     stream.close();
     await fixture.close();
-    removeTempDir(scratch);
   }
 }, 120_000);

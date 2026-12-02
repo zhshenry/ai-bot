@@ -83,7 +83,6 @@
     "server/cli-service-trust.e2e.test.ts": 4,
     "server/cli-stop.e2e.test.ts": 20,
     "server/cli.test.ts": 15,
-    "server/client-notifications.e2e.test.ts": 17,
     "server/cline-engine.e2e.test.ts": 3,
     "server/cloud-computer-auto-sleep.e2e.test.ts": 101,
     "server/cloud-computer-lazy.e2e.test.ts": 23,

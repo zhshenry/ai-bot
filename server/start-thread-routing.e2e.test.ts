@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
 
-it("rejects a misspelled start_thread recipient without creating work, then delivers the corrected handoff", async () => {
+it("rejects a misspelled handoff recipient without creating work, then delivers the corrected handoff", async () => {
   const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
   const { url, dataDir, logPath } = fixture.info;
   const planPath = join(dataDir, "room-plan.json");
@@ -25,7 +25,7 @@ it("rejects a misspelled start_thread recipient without creating work, then deli
   try {
     const sender = (await cli("new-bot", "--name", "Coordinator", "--section", "Review")).bot;
     const recipient = (await cli("new-bot", "--name", "Reviewer", "--section", "Review")).bot;
-    await api("PATCH", `/api/bots/${sender.id}`, { chiefOfStaff: true });
+    await api("PATCH", `/api/bots/${sender.id}`, { chiefOfStaff: true, managedSections: ["Review"], acknowledgePeerScope: true });
     const taskIds = async () => (await api("GET", "/api/bots")).bots
       .filter((bot: any) => [sender.id, recipient.id].includes(bot.id))
       .map((bot: any) => ({ id: bot.id, threads: bot.tasks.map((task: any) => task.threadId) }));
@@ -34,8 +34,8 @@ it("rejects a misspelled start_thread recipient without creating work, then deli
     const message = "Check the fixture patch and report the result.";
     const plans = {
       [sender.id]: { turns: [
-        { steps: [{ tool: "start_thread", arguments: { bot: recipient.name, title, message }, expectError: true }], reply: "The recipient argument was refused." },
-        { steps: [{ tool: "coordinate_bots", arguments: { bot_ids: [recipient.id], thread: "new", title, message, request_key: "fixture-review" } }], reply: "Sent the review." },
+        { steps: [{ tool: "coordinate_bots", arguments: { bot: recipient.name, title, message }, expectError: true }], reply: "The recipient argument was refused." },
+        { steps: [{ tool: "coordinate_bots", arguments: { bot_ids: [recipient.id], title, message } }], reply: "Sent the review." },
         { reply: "The reviewer finished." },
       ] },
       [recipient.id]: { reply: "Fixture patch reviewed." },
@@ -44,10 +44,10 @@ it("rejects a misspelled start_thread recipient without creating work, then deli
     await cli("send", "--bot", sender.id, "--task", sender.activeTaskId, "--text", "Ask Reviewer to review the fixture patch.");
     expect((await cli("wait", "--bot", sender.id, "--task", sender.activeTaskId, "--timeout", "30")).status).toBe("settled");
     expect(await taskIds()).toEqual(before);
-    const rejected = turns().find(turn => turn.botId === sender.id).evidence.find((entry: any) => entry.step?.tool === "start_thread");
-    expect(rejected.response.result.isError).toBe(true);
-    expect(rejected.response.result.content[0].text).toContain('unknown arguments "bot"');
-    evidence.push({ rejected: rejected.response.result, tasksAfterRefusal: await taskIds() });
+    const rejected = turns().find(turn => turn.botId === sender.id).evidence.find((entry: any) => entry.step?.tool === "coordinate_bots");
+    expect(rejected.event.ok).toBe(false);
+    expect(rejected.event.output).toContain("bot: unknown field");
+    evidence.push({ rejected: rejected.event.output, tasksAfterRefusal: await taskIds() });
 
     await cli("send", "--bot", sender.id, "--task", sender.activeTaskId, "--text", "Use coordinate_bots to send the review.");
     await expect.poll(() => turns().find(turn => turn.botId === recipient.id), { timeout: 30_000 }).toBeTruthy();

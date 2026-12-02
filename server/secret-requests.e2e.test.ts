@@ -1,43 +1,27 @@
-// A real Cloud home and its agents tools: a bot asks for two secrets AI Bot does not keep, the person types each
-// into its card, and the bot uses them. Each recognisable value is then searched for in everything the server wrote (the
-// data folder, its events, transcripts, usage spans and logs), every answer it gave, every tool result and its own log.
-// Both are saved to the Vault for the bot, sealed, so asking again needs no card. The file secret is found only in its
-// private files; the ref secret only in the MCP server settings it was saved into.
 import { randomBytes } from "node:crypto";
 import { type ChildProcess, spawn } from "node:child_process";
-import { lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { lstatSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { createInterface } from "node:readline";
-import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { cloudHomeConfiguration, cloudPairingSignature } from "./cloud-home.ts";
-import { cloudHomeChildEnvironments, spawnWithSecrets } from "./cloud-home-start.ts";
-import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
+import { launchVerificationServer, type VerificationServer } from "../scripts/control-ai-bot.ts";
+import { VaultStore } from "./vault-store.ts";
+import { createMcpKeys } from "./vault/mcp-keys.ts";
+import { SECRET_FOLDER } from "./secret-folder.ts";
+import { waitForExit } from "./testing/cleanup.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
-import { freePortBlock } from "./testing/ports.ts";
 
-const SERVER_DIR = dirname(fileURLToPath(import.meta.url));
-const HOST = "aibot-t-5ec2e7f1a0b9.fly.dev";
 const FILE_CANARY = `sk_test_FILECANARY${randomBytes(12).toString("hex")}`;
 const REF_CANARY = `ntn_REFCANARY${randomBytes(12).toString("hex")}`;
-const bootstrap = randomBytes(32).toString("base64url");
+let fixture: VerificationServer;
 let home = "";
-let base = "";
-let child: ChildProcess;
-let log = "";
-let owner = "";
 const said: string[] = [];
 const proxies: ChildProcess[] = [];
 
 async function api(method: string, path: string, body?: unknown) {
-  const response = await fetch(`${base}${path}`, {
+  const response = await fetch(fixture.info.url + path, {
     method,
-    headers: {
-      host: HOST, "x-forwarded-for": "203.0.113.9", "x-forwarded-proto": "https", origin: `https://${HOST}`,
-      ...(owner ? { authorization: `Bearer ${owner}` } : {}),
-      ...(body === undefined ? {} : { "content-type": "application/json" }),
-    },
+    headers: { "content-type": "application/json", origin: fixture.info.url },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await response.text();
@@ -47,27 +31,14 @@ async function api(method: string, path: string, body?: unknown) {
   return { status: response.status, body: parsed };
 }
 
-async function pairOwner(): Promise<string> {
-  const body = JSON.stringify({ label: "AI Bot app (Cloud)", ttlSeconds: 300 });
-  const timestamp = String(Math.floor(Date.now() / 1000)), nonce = randomBytes(16).toString("base64url");
-  const response = await fetch(`${base}/api/cloud/pairing`, { method: "POST", headers: {
-    host: HOST, "x-forwarded-for": "203.0.113.9", "x-forwarded-proto": "https", "content-type": "application/json",
-    "x-aibot-cloud-timestamp": timestamp, "x-aibot-cloud-nonce": nonce, "x-aibot-cloud-signature": `v1=${cloudPairingSignature(bootstrap, timestamp, nonce, body)}`,
-  }, body });
-  const granted = await response.json() as { code: string };
-  const paired = await api("POST", "/api/auth/pair", { code: granted.code });
-  expect(paired.status, JSON.stringify(paired.body)).toBe(200);
-  return paired.body.token;
-}
-
 async function proxyFor(start: () => Promise<void>) {
-  const dump = join(home, "spawn.json");
+  const dump = fixture.turnTracePath;
   await start();
   let agents: { command: string; args: string[]; env: Record<string, string> } | undefined;
   await expect.poll(() => {
-    try { agents = JSON.parse(readFileSync(dump, "utf8")).mcpConfig.mcpServers.agents; return true; } catch { return false; }
+    try { agents = JSON.parse(readFileSync(dump, "utf8")).integrations.agents; return Boolean(agents); } catch { return false; }
   }, { timeout: 15_000 }).toBe(true);
-  const proxy = spawn(agents!.command, agents!.args, { env: { PATH: process.env.PATH, HOME: home, ...agents!.env }, stdio: ["pipe", "pipe", "pipe"] });
+  const proxy = spawn(agents!.command, agents!.args, { env: { PATH: dirname(process.execPath), HOME: home, USERPROFILE: home, SystemRoot: process.env.SystemRoot, ...agents!.env }, stdio: ["pipe", "pipe", "pipe"] });
   proxies.push(proxy);
   const replies = new Map<number, (value: any) => void>();
   createInterface({ input: proxy.stdout! }).on("line", (line) => { const message = JSON.parse(line); replies.get(message.id)?.(message.result); replies.delete(message.id); });
@@ -88,47 +59,13 @@ async function proxyFor(start: () => Promise<void>) {
 }
 
 beforeAll(async () => {
-  home = mkdtempSync(join(tmpdir(), "aibot-secret-requests-"));
-  const dataDir = join(home, ".aibot");
-  mkdirSync(dataDir, { recursive: true });
-  const cli = join(home, "fixture-claude.mjs");
-  writeFileSync(cli, `#!/usr/bin/env node
-if (process.argv[2] === "auth") { console.log(JSON.stringify({ loggedIn: true, email: "person@example.test" })); process.exit(0); }
-process.env.FAKE_CLAUDE_VERSION = "2.1.284";
-if (process.argv[2] !== "--version") { process.env.FAKE_CLAUDE_DUMP = ${JSON.stringify(join(home, "spawn.json"))}; process.env.FAKE_CLAUDE_MODE = "hang"; }
-await import(${JSON.stringify(pathToFileURL(join(SERVER_DIR, "testing", "fake-claude-cli.ts")).href)});
-`, { mode: 0o755 });
-  writeFileSync(join(dataDir, "config.json"), JSON.stringify({ instances: {
-    ...Object.fromEntries(["codex", "cursor", "githubCopilot", "openaiCompat", "qwen", "hermes", "pi", "grok"].map((id) => [id, { driver: "not-a-real-driver" }])),
-    claude: { driver: "claudeAgent", displayName: "Claude", config: { cli } },
-  } }));
-  const port = await freePortBlock([0, 1]);
-  base = `http://127.0.0.1:${port}`;
-  const contract = { AI_BOT_CLOUD_ROLE: "home", AI_BOT_CLOUD_MACHINE_ID: "7d1c3b5a-2e4f-4a6b-8c9d-0e1f2a3b4c5d", AI_BOT_CLOUD_ADMIN_URL: "https://cloud.example.test",
-    AI_BOT_CLOUD_BOOTSTRAP_SECRET: bootstrap, AI_BOT_PUBLIC_URL: `https://${HOST}` };
-  const imageEnv = { PATH: process.env.PATH, AI_BOT_DUCKDB_DIR: join(home, "empty-tree"), ...contract };
-  const { server, secrets } = cloudHomeChildEnvironments(cloudHomeConfiguration(imageEnv)!, imageEnv, home);
-  const offline = `data:text/javascript,${encodeURIComponent('const real = globalThis.fetch; globalThis.fetch = async (url, init) => String(url).startsWith("http://127.0.0.1:") ? real(url, init) : new Response("offline fixture", { status: 503 });')}`;
-  child = spawnWithSecrets(process.execPath, ["--import", offline, join(SERVER_DIR, "index.ts")], {
-    ...server, AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1), USERPROFILE: home,
-    ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-  }, secrets, null, true);
-  child.stdout?.on("data", (chunk) => { log += chunk; });
-  child.stderr?.on("data", (chunk) => { log += chunk; });
-  const deadline = Date.now() + 20_000;
-  for (;;) {
-    if (child.exitCode !== null) throw new Error(`the Cloud home exited:\n${log}`);
-    try { if ((await fetch(`${base}/api/health`)).ok) break; } catch {}
-    if (Date.now() > deadline) throw new Error(`the Cloud home did not start:\n${log}`);
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-  owner = await pairOwner();
+  fixture = await launchVerificationServer(undefined, undefined, undefined, undefined, undefined, { scripted: true });
+  home = fixture.info.dataDir;
 }, hostTimeout(30_000));
 
 afterAll(async () => {
-  for (const proxy of proxies) proxy.kill();
-  if (child) await waitForExit(child, { signal: "SIGTERM" });
-  if (home) await removeTempDir(home);
+  await Promise.all(proxies.map(proxy => waitForExit(proxy, { signal: "SIGTERM" })));
+  await fixture?.close();
 });
 
 /** Every file under `root` that holds `needle`, as a path from `root`; links are not followed. */
@@ -147,13 +84,14 @@ function filesHolding(root: string, needle: string): string[] {
 }
 
 it("keeps a file secret and a ref secret out of every record, and the bot uses each once", async () => {
-  const bot = (await api("POST", "/api/bots", { name: "Ledger", modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } })).body.bot;
+  const bot = (await api("POST", "/api/bots", { name: "Ledger" })).body.bot;
+  writeFileSync(join(home, "room-plan.json"), JSON.stringify({ [bot.id]: { reply: "Ready", gateFile: join(home, "end-turn") } }));
   const tools = await proxyFor(async () => {
     expect((await api("POST", `/api/bots/${bot.id}/messages`, { text: "Set up Stripe test charges and Notion's MCP." })).status).toBe(202);
   });
   const listed = (await tools.list()).tools.find((tool: any) => tool.name === "request_credential");
   expect(Object.keys(listed.inputSchema.properties)).toEqual(["credential_id", "address", "label", "reason", "placeholder", "delivery", "replace"]);
-  expect(listed.inputSchema.properties.credential_id.enum).toEqual(expect.arrayContaining(["composioApiKey", "openaiApiKey", "anthropicApiKey"]));
+  expect(listed.inputSchema.properties.credential_id.enum).toEqual(expect.arrayContaining(["email", "openaiApiKey", "anthropicApiKey"]));
   const cards = async () => (await api("GET", `/api/threads/${bot.threadId}/messages`)).body.messages.filter((message: any) => message.kind === "secret");
   const save = (cardId: string, value: unknown) => api("POST", `/api/bots/${bot.id}/secret-cards/${cardId}/save`, { threadId: bot.threadId, value });
 
@@ -167,7 +105,7 @@ it("keeps a file secret and a ref secret out of every record, and the bot uses e
   expect(await save(fileCard.id, "")).toMatchObject({ status: 400 });
   expect(await save(fileCard.id, FILE_CANARY)).toMatchObject({ status: 200, body: { provided: true } });
   expect(await save(fileCard.id, FILE_CANARY)).toMatchObject({ status: 409, body: { error: "this secret was already saved" } });
-  const cardFile = join(home, ".aibot", "workspaces", bot.id, ".aibot-secrets", bot.threadId, fileCard.id);
+  const cardFile = join(home, "workspaces", bot.id, SECRET_FOLDER, bot.threadId, fileCard.id);
   expect(readFileSync(cardFile, "utf8")).toBe(FILE_CANARY);
   const fileText = (await tools.call("request_credential", { label: "Stripe secret key", reason: "To create test charges.", delivery: "file" })).text;
   expect((await cards()).at(-1).id, "the Vault answers with no card").toBe(fileCard.id);
@@ -175,7 +113,7 @@ it("keeps a file secret and a ref secret out of every record, and the bot uses e
   expect(secretFile.startsWith(dirname(cardFile)), fileText).toBe(true);
   expect(fileText).toContain("never print, echo, log or copy it anywhere else");
   expect(readFileSync(secretFile, "utf8")).toBe(FILE_CANARY);
-  expect(statSync(secretFile).mode & 0o777).toBe(0o600);
+  if (process.platform !== "win32") expect(statSync(secretFile).mode & 0o777).toBe(0o600);
 
   // A one-use secretRef for mcp_server.
   await tools.call("request_credential", { label: "Notion key", reason: "For Notion's MCP server.", delivery: "ref" });
@@ -192,8 +130,13 @@ it("keeps a file secret and a ref secret out of every record, and the bot uses e
 
   const added = await tools.call("mcp_server", { action: "add", name: "notion", url: "https://mcp.notion.test/mcp", headers: { Authorization: `Bearer ${ref}`, "Notion-Version": "2022-06-28" } });
   expect(added).toEqual({ isError: false, text: expect.stringMatching(/^Added MCP server notion and turned it on\. Test: /u) });
-  const config = JSON.parse(readFileSync(join(home, ".aibot", "config.json"), "utf8"));
-  expect(config.mcpServers.notion.headers).toEqual({ Authorization: expect.stringMatching(/^Bearer vault:[0-9a-f-]{36}$/u), "Notion-Version": "2022-06-28" });
+  const config = JSON.parse(readFileSync(join(home, "config.json"), "utf8"));
+  const saved = config.mcpServers.notion;
+  expect(saved.headers).toEqual({ Authorization: expect.stringMatching(/^Bearer vault:[0-9a-f-]{36}$/u), "Notion-Version": expect.stringMatching(/^credential:[0-9a-f-]{36}$/u) });
+  const keys = createMcpKeys({ store: new VaultStore({ dataDir: home }), linked: { fresh: async () => {}, byId: () => null } });
+  const resolved = keys.resolve("notion", saved, bot.id);
+  expect(resolved.ok && resolved.server.headers.Authorization === `Bearer ${REF_CANARY}`).toBe(true);
+  expect(resolved.ok && resolved.server.headers["Notion-Version"]).toBe("2022-06-28");
   expect(JSON.stringify(config)).not.toContain(REF_CANARY);
   const reused = await tools.call("mcp_server", { action: "add", name: "notion2", url: "https://mcp.notion.test/mcp", headers: { Authorization: `Bearer ${ref}` } });
   expect(reused).toEqual({ isError: true, text: `${ref} was already used: each secretRef works once. Ask again with request_credential.` });
@@ -207,7 +150,7 @@ it("keeps a file secret and a ref secret out of every record, and the bot uses e
   // Only the secret files hold one value, and nothing plain holds the other: the Vault keeps both sealed.
   expect(filesHolding(home, FILE_CANARY).sort()).toEqual([relative(home, cardFile), relative(home, secretFile)].sort());
   expect(filesHolding(home, REF_CANARY)).toEqual([]);
-  for (const where of [...said, log]) {
+  for (const where of [...said, readFileSync(fixture.info.logPath, "utf8")]) {
     expect(where).not.toContain(FILE_CANARY);
     expect(where).not.toContain(REF_CANARY);
   }

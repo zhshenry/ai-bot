@@ -1,21 +1,21 @@
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { connect, type Socket } from "node:net";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 
 import { launchVerificationServer } from "../scripts/control-ai-bot.ts";
-import { removeTempDir } from "./testing/cleanup.ts";
+
+const launch = () => launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
+type Fixture = Awaited<ReturnType<typeof launch>>;
+function replies(fixture: Fixture, botId: string, texts: string[]) {
+  writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [botId]: { turns: texts.map(reply => ({ reply })) } }));
+}
+function prompts(fixture: Fixture): string[] {
+  const file = join(fixture.info.dataDir, "pi-prompts.jsonl");
+  return existsSync(file) ? readFileSync(file, "utf8").trim().split("\n").filter(Boolean).map(line => JSON.parse(line).text) : [];
+}
 
 it("answers a bot's yes-or-no question with a 👍, and the bot goes on by itself", async () => {
-  const scratch = mkdtempSync(join(tmpdir(), "aibot-reactions-"));
-  const promptLog = join(scratch, "prompts.jsonl");
-  const fixture = await launchVerificationServer({
-    FAKE_CLAUDE_REPLIES: JSON.stringify(["I drafted the email to Sam. Shall I send it?", "Sent it to Sam.", "Glad it helped.", "Understood: I'll recall it.", "Then it stays sent."]),
-    FAKE_CLAUDE_REPLY_STATE: join(scratch, "reply-state"),
-    FAKE_CLAUDE_TOOL_CALLS: "[]",
-    FAKE_CLAUDE_PROMPTS: promptLog,
-  });
+  const fixture = await launch();
   const evidence: unknown[] = [];
   const api = async (method: string, path: string, body?: unknown, expected = 200) => {
     const response = await fetch(fixture.info.url + path, {
@@ -27,12 +27,9 @@ it("answers a bot's yes-or-no question with a 👍, and the bot goes on by itsel
     expect(response.status, JSON.stringify(result)).toBe(expected);
     return result;
   };
-  const prompts = (): string[] => existsSync(promptLog) ? readFileSync(promptLog, "utf8").trim().split("\n").map((line) => {
-    const content = JSON.parse(line)?.message?.content;
-    return Array.isArray(content) ? content.map((block: { text?: string }) => block.text ?? "").join("\n") : String(content ?? "");
-  }) : [];
   try {
     const bot = (await api("POST", "/api/bots", { name: "Scout" }, 201)).bot;
+    replies(fixture, bot.id, ["I drafted the email to Sam. Shall I send it?", "Sent it to Sam.", "Glad it helped.", "Understood: I'll recall it.", "Then it stays sent."]);
     const transcript = async (): Promise<any[]> => (await api("GET", `/api/threads/${bot.threadId}/messages`)).messages;
     const settled = (reply: string) => expect.poll(async () => {
       const bots = (await api("GET", "/api/bots?messages=0")).bots;
@@ -59,10 +56,10 @@ it("answers a bot's yes-or-no question with a 👍, and the bot goes on by itsel
       ["user", "👍"],
       ["bot", "Sent it to Sam."],
     ]);
-    expect(prompts()).toHaveLength(2);
-    expect(JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")).systemPrompt).toContain(
+    expect(prompts(fixture)).toHaveLength(2);
+    expect(JSON.parse(readFileSync(fixture.turnTracePath, "utf8")).systemPrompt).toContain(
       "A plain yes or no needs no widget: ask in one short sentence; a word or 👍/👎 on your message comes back as their reply.");
-    const reactionPrompt = prompts()[1]!;
+    const reactionPrompt = prompts(fixture)[1]!;
     evidence.push({ reactionPrompt });
     expect(reactionPrompt).toContain("The current message is the person's reaction: they reacted 👍 to your earlier message instead of typing a reply.");
     expect(reactionPrompt).toContain("If it asked them something or offered to do something, 👍 means yes, go ahead: this is their answer, continue without asking again.");
@@ -72,26 +69,26 @@ it("answers a bot's yes-or-no question with a 👍, and the bot goes on by itsel
     expect(await react(asked.id, "👍", false)).toMatchObject({ delivery: "none", message: { id: asked.id } });
     expect(await react(asked.id, "👍", true)).toMatchObject({ delivery: "none", message: { reactions: [{ emoji: "👍", by: "user" }] } });
     expect((await transcript()).filter((message) => message.role === "user")).toHaveLength(2);
-    expect(prompts()).toHaveLength(2);
+    expect(prompts(fixture)).toHaveLength(2);
 
     const sent = afterYes.find((message) => message.text === "Sent it to Sam.");
     expect(await react(sent.id, "❤️")).toMatchObject({ delivery: "noted", message: { reactions: [{ emoji: "❤️", by: "user" }] } });
     expect((await api("GET", "/api/bots?messages=0")).bots.find((candidate: any) => candidate.id === bot.id).busy).toBeFalsy();
-    expect(prompts()).toHaveLength(2);
+    expect(prompts(fixture)).toHaveLength(2);
 
     await api("POST", `/api/bots/${bot.id}/messages`, { threadId: bot.threadId, text: "Thanks!" }, 202);
     await settled("Glad it helped.");
-    const thanks = prompts()[2]!;
+    const thanks = prompts(fixture)[2]!;
     evidence.push({ thanks });
     expect(thanks).toMatch(/\(\S+ reacted ❤️ to your message “Sent it to Sam\.”\.\)\n\nThanks!/);
     expect(thanks).not.toContain("reacted 👍");
 
     expect(await react(asked.id, "👎", true)).toMatchObject({ delivery: "started", message: { reactions: [{ emoji: "👎", by: "user" }] } });
     await settled("Understood: I'll recall it.");
-    expect(prompts()[3]).toContain("they reacted 👎 to your earlier message instead of typing a reply.\n👎 means no, not that.");
+    expect(prompts(fixture)[3]).toContain("they reacted 👎 to your earlier message instead of typing a reply.\n👎 means no, not that.");
     expect(await react(asked.id, "👍", true)).toMatchObject({ delivery: "started" });
     await settled("Then it stays sent.");
-    expect(prompts()[4]).toContain("they reacted 👍 to your earlier message instead of typing a reply.\n👍 answers that message. If it asked them something or offered to do something, 👍 means yes, go ahead");
+    expect(prompts(fixture)[4]).toContain("they reacted 👍 to your earlier message instead of typing a reply.\n👍 answers that message. If it asked them something or offered to do something, 👍 means yes, go ahead");
     const answers = (await transcript()).filter((message) => message.reaction);
     expect(answers.map((message) => [message.reaction, message.sendId.slice(-1)])).toEqual([["👍", "y"], ["👎", "n"], ["👍", "y"]]);
     expect(new Set(answers.map((message) => message.sendId)).size).toBe(3);
@@ -102,23 +99,16 @@ it("answers a bot's yes-or-no question with a 👍, and the bot goes on by itsel
     writeFileSync(`${fixture.info.logPath}.reactions.json`, JSON.stringify(evidence, null, 2));
     console.info(JSON.stringify({ evidencePath: `${fixture.info.logPath}.reactions.json`, logPath: fixture.info.logPath }));
     await fixture.close();
-    await removeTempDir(scratch);
   }
 }, 90_000);
 
-type Fixture = Awaited<ReturnType<typeof launchVerificationServer>>;
-
 it("leaves a conversation's title alone when a 👍 is the first thing the person says in it", async () => {
-  const scratch = mkdtempSync(join(tmpdir(), "aibot-reaction-title-"));
-  const fixture = await launchVerificationServer({
-    FAKE_CLAUDE_REPLIES: JSON.stringify(["Happy to help. What first?"]),
-    FAKE_CLAUDE_REPLY_STATE: join(scratch, "reply-state"),
-    FAKE_CLAUDE_TOOL_CALLS: "[]",
-  });
+  const fixture = await launch();
   const evidence: unknown[] = [];
   const api = client(fixture, evidence);
   try {
     const bot = (await api("POST", "/api/bots", { name: "Scout" }, 201)).bot;
+    replies(fixture, bot.id, ["Happy to help. What first?"]);
     const transcript = async (): Promise<any[]> => (await api("GET", `/api/threads/${bot.threadId}/messages`)).messages;
     const greeting = (await transcript()).find((message) => message.role === "bot" && message.kind === "text");
     expect(await api("POST", `/api/threads/${bot.threadId}/messages/${greeting.id}/reactions`, { emoji: "👍", on: true }))
@@ -129,7 +119,6 @@ it("leaves a conversation's title alone when a 👍 is the first thing the perso
     expect(task.title).toMatch(/^New (thread|task)$/);
   } finally {
     await fixture.close();
-    await removeTempDir(scratch);
   }
 }, 90_000);
 
@@ -147,70 +136,46 @@ function client(fixture: Fixture, evidence: unknown[]) {
 }
 
 it("allows an open approval with a 👍 on its card and denies one with a 👎", async () => {
-  const scratch = mkdtempSync(join(tmpdir(), "aibot-reaction-cards-"));
-  const gate = join(scratch, "finish");
-  const fixture = await launchVerificationServer({ FAKE_CLAUDE_MODE: "hang", FAKE_CLAUDE_FINISH_GATE: gate });
+  const fixture = await launch();
   const evidence: unknown[] = [];
   const api = client(fixture, evidence);
-  let broker: Socket | undefined;
   try {
     const bot = (await api("POST", "/api/bots", { name: "Pusher" }, 201)).bot;
     await api("PATCH", `/api/bots/${bot.id}`, { approvalMode: "ask" });
-    await api("POST", `/api/bots/${bot.id}/messages`, { threadId: bot.threadId, text: "Push the branch." }, 202);
-    await expect.poll(() => existsSync(fixture.fixtureDumpPath), { timeout: 15_000 }).toBe(true);
-    const socketPath = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")).mcpConfig.mcpServers.ogb.args[1] as string;
-    broker = connect(socketPath);
-    await new Promise<void>((resolve, reject) => { broker!.once("connect", resolve); broker!.once("error", reject); });
-    const answers: Array<{ id: string; behavior: string }> = [];
-    let buffer = "";
-    broker.on("data", (chunk) => {
-      buffer += chunk.toString();
-      for (let end = buffer.indexOf("\n"); end >= 0; end = buffer.indexOf("\n")) {
-        const frame = JSON.parse(buffer.slice(0, end));
-        buffer = buffer.slice(end + 1);
-        if (frame.t === "answer") answers.push(frame);
-      }
-    });
-    const card = async (requestId: string) => (await api("GET", `/api/threads/${bot.threadId}/messages`)).messages
-      .find((message: any) => message.card?.requestId === requestId);
-
-    for (const [requestId, emoji, behavior] of [["push-1", "👍", "allow"], ["push-2", "👎", "deny"]] as const) {
-      broker.write(JSON.stringify({ t: "ask", id: requestId, kind: "permission", tool: "Bash", input: { command: "git push origin feature" } }) + "\n");
-      await expect.poll(() => card(requestId), { timeout: 10_000 }).toMatchObject({ kind: "options", card: { requestId, tool: "Bash" } });
-      const shown = await card(requestId);
+    writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [bot.id]: {
+      steps: ["First status check", "Second status check"].map((task, i) => ({ tool: "run_cli", arguments: { application: "claude", task }, expectError: i === 1 })),
+      reply: "Both decisions received.",
+    } }));
+    await api("POST", `/api/bots/${bot.id}/messages`, { threadId: bot.threadId, text: "Run two local status checks." }, 202);
+    const transcript = async (): Promise<any[]> => (await api("GET", `/api/threads/${bot.threadId}/messages`)).messages;
+    const answered = new Set<string>();
+    for (const [emoji, behavior] of [["👍", "allow"], ["👎", "deny"]] as const) {
+      const card = async () => (await transcript()).find(message => message.card?.requestId && !message.card.answered && !answered.has(message.card.requestId));
+      await expect.poll(card, { timeout: 15_000 }).toMatchObject({ kind: "options" });
+      const shown = await card();
+      answered.add(shown.card.requestId);
       expect(await api("POST", `/api/threads/${bot.threadId}/messages/${shown.id}/reactions`, { emoji, on: true }))
         .toMatchObject({ delivery: "answered", message: { reactions: [{ emoji, by: "user" }] } });
-      await expect.poll(() => answers.find((answer) => answer.id === requestId), { timeout: 10_000 }).toMatchObject({ behavior });
-      expect((await card(requestId)).card).toMatchObject({ answered: behavior, answeredBy: { kind: "loopback", via: "reaction" } });
+      expect((await transcript()).find(message => message.id === shown.id).card).toMatchObject({ answered: behavior, answeredBy: { kind: "loopback", via: "reaction" } });
     }
+    await expect.poll(async () => (await transcript()).some(message => message.text === "Both decisions received."), { timeout: 15_000 }).toBe(true);
+    const results = readFileSync(join(fixture.info.dataDir, "pi-prompts.jsonl.tools.jsonl"), "utf8").trim().split("\n").map(line => JSON.parse(line));
+    expect(results.filter(row => !row.itemId.startsWith("native-")).map(row => row.ok)).toEqual([true, false]);
     expect((await api("GET", `/api/threads/${bot.threadId}/messages`)).messages.filter((message: any) => message.role === "user")).toHaveLength(1);
-    writeFileSync(gate, "finish");
   } finally {
-    broker?.destroy();
     writeFileSync(`${fixture.info.logPath}.reaction-cards.json`, JSON.stringify(evidence, null, 2));
     await fixture.close();
-    await removeTempDir(scratch);
   }
 }, 90_000);
 
 it("in a room, gives the 👍 to the member that asked, by name", async () => {
-  const scratch = mkdtempSync(join(tmpdir(), "aibot-reaction-room-"));
-  const promptLog = join(scratch, "prompts.jsonl");
-  const fixture = await launchVerificationServer({
-    FAKE_CLAUDE_REPLIES: JSON.stringify(["Shall I post the launch note?", "Posted it.", "Noted."]),
-    FAKE_CLAUDE_REPLY_STATE: join(scratch, "reply-state"),
-    FAKE_CLAUDE_TOOL_CALLS: "[]",
-    FAKE_CLAUDE_PROMPTS: promptLog,
-  });
+  const fixture = await launch();
   const evidence: unknown[] = [];
   const api = client(fixture, evidence);
-  const prompts = (): string[] => existsSync(promptLog) ? readFileSync(promptLog, "utf8").trim().split("\n").map((line) => {
-    const content = JSON.parse(line)?.message?.content;
-    return Array.isArray(content) ? content.map((block: { text?: string }) => block.text ?? "").join("\n") : String(content ?? "");
-  }) : [];
   try {
     const scout = (await api("POST", "/api/bots", { name: "Scout" }, 201)).bot;
     const otter = (await api("POST", "/api/bots", { name: "Otter" }, 201)).bot;
+    replies(fixture, otter.id, ["Shall I post the launch note?", "Posted it.", "Noted."]);
     const room = (await api("POST", "/api/groups", {
       name: "Launch", memberIds: [scout.id, otter.id], setup: { bulletin: "", defaultResponder: { kind: "member", botId: otter.id } },
     }, 201)).group;
@@ -232,11 +197,11 @@ it("in a room, gives the 👍 to the member that asked, by name", async () => {
     expect(after.find((message) => message.role === "user" && message.replyToId === asked.id))
       .toMatchObject({ text: "@Otter: 👍", reaction: "👍" });
     expect(after.find((message) => message.text === "Posted it.").from).toMatchObject({ botId: otter.id });
-    const answered = prompts()[1]!;
+    const answered = prompts(fixture)[1]!;
     evidence.push({ answered });
     expect(answered).toContain(": [reacted 👍 to Otter: “Shall I post the launch note?”]");
     expect(answered).not.toContain("@Otter: 👍");
-    expect(JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")).systemPrompt)
+    expect(JSON.parse(readFileSync(fixture.turnTracePath, "utf8")).systemPrompt)
       .toContain("A \"[reacted 👍 to …]\" line is that person's whole reply to the message it names: 👍 means yes, go ahead when that message asked them something or offered to do something, and only got it (start no new work) when it just told them something; 👎 means no.");
 
     const posted = after.find((message) => message.text === "Posted it.");
@@ -244,12 +209,11 @@ it("in a room, gives the 👍 to the member that asked, by name", async () => {
       .toMatchObject({ delivery: "noted" });
     await api("POST", `/api/groups/${room.id}/messages`, { threadId: room.threadId, text: "Thanks, both." }, 202);
     await settled("Noted.");
-    const thanked = prompts()[2]!;
+    const thanked = prompts(fixture)[2]!;
     evidence.push({ thanked });
     expect(thanked).toMatch(/Otter: Posted it\.\n\(\S+ reacted 🎉\)/);
   } finally {
     writeFileSync(`${fixture.info.logPath}.reaction-room.json`, JSON.stringify(evidence, null, 2));
     await fixture.close();
-    await removeTempDir(scratch);
   }
 }, 90_000);

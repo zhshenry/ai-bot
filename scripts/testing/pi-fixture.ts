@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { resolveAgentsCall } from "../../shared/agents-tool-names.ts";
 import { freePortBlock } from "../../server/testing/ports.ts";
-import { recordPiToolResult, selectPiPlan, withPiCaptured, type PiPlan, type PiStep } from "./pi-fixture-plan.ts";
+import { piTraceForRequest, recordPiToolResult, selectPiPlan, withPiCaptured, type PiPlan, type PiStep } from "./pi-fixture-plan.ts";
 
 type Message = { role: string; content?: unknown; tool_call_id?: string };
 type Tool = { function: { name: string } };
@@ -76,12 +76,13 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
         const listed = options.listBots ? { bots: await options.listBots() } : await fetch(options.harnessOrigin + "/api/bots", {
           headers: { origin: options.harnessOrigin, ...(options.ownerToken ? { "x-ai-bot-desktop-owner": options.ownerToken } : {}) },
         }).then(response => response.json() as Promise<{ bots: Bot[] }>);
-        const bot = listed.bots.find(bot => bot.name === name);
+        const trace = typeof turnKey === "string" ? piTraceForRequest(options.dataDir, turnKey) : undefined;
+        const bot = listed.bots.find(bot => trace ? bot.id === trace.botId : bot.name === name);
         if (!bot) throw new Error("Pi fixture could not identify its bot: " + name);
         const index = turns.get(bot.id) ?? 0;
         turns.set(bot.id, index + 1);
         const fallback = typeof options.defaultPlan === "function" ? options.defaultPlan(body.model) : options.defaultPlan;
-        turn = { bot, index, step: 0, initialMessages: body.messages.length, plan: selectPiPlan(options.dataDir, bot.id, system, index, fallback, text(body.messages.findLast(message => message.role === "user")?.content)), delegate: !options.scripted, captured: {} };
+        turn = { bot, index, step: 0, initialMessages: body.messages.length, plan: selectPiPlan(options.dataDir, bot.id, system, index, fallback, text(body.messages.findLast(message => message.role === "user")?.content), trace), delegate: !options.scripted, captured: {} };
         if (typeof turnKey === "string") sdkTurns.set(turnKey, turn);
       }
       if (closed) return;

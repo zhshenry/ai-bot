@@ -2,37 +2,43 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
+import { piTaskFixture } from "./testing/pi-task-fixture.ts";
 
 it("keeps ordinary work out of setup and carries explicit bot defaults and file locations into rooms", async () => {
-  const fixture = await launchVerificationServer();
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true, models: ["garden-a", "garden-b"] });
   const evidence: unknown[] = [{ fixture: fixture.info }];
   const control = async (args: string[]) => {
     const result = await runControlAiBot([...args, "--url", fixture.info.url]) as any;
     evidence.push({ command: args, result });
     return result;
   };
-  const api = async (method: string, path: string, body?: unknown, status?: number) => {
+  const request = async (method: string, path: string, body?: unknown) => {
     const response = await fetch(`${fixture.info.url}${path}`, {
       method, headers: { "content-type": "application/json" },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
     const result = await response.json() as any;
     evidence.push({ method, path, body, status: response.status });
-    if (status) expect(response.status, JSON.stringify(result)).toBe(status);
-    else expect(response.ok, JSON.stringify(result)).toBe(true);
-    return result;
+    return { status: response.status, body: result };
+  };
+  const tasks = piTaskFixture(fixture.info.dataDir, request);
+  const api = async (method: string, path: string, body?: unknown, status?: number) => {
+    const result = await request(method, path, body);
+    if (status) expect(result.status, JSON.stringify(result.body)).toBe(status);
+    else expect(result.status, JSON.stringify(result.body)).toBeLessThan(300);
+    return result.body;
   };
   const receipt = () => {
-    const dump = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8"));
+    const dump = JSON.parse(readFileSync(fixture.turnTracePath, "utf8"));
     // Never retain the launch environment/MCP config: it holds fixture tokens.
-    const result = { model: dump.argv[dump.argv.indexOf("--model") + 1], system: dump.systemPrompt as string, prompt: dump.prompt };
+    const result = { model: dump.model, system: dump.systemPrompt as string, prompt: dump.text };
     evidence.push({ receipt: result });
     return result;
   };
   try {
     const catalog = await control(["models"]);
-    const [a, b] = catalog.instances.find((item: any) => item.instanceId === "claude").models.options.map((item: any) => item.id);
-    const selection = (model: string) => ({ instanceId: "claude", model });
+    const [a, b] = catalog.instances.find((item: any) => item.instanceId === "pi-agent").models.options.map((item: any) => item.id);
+    const selection = (model: string) => ({ instanceId: "pi-agent", model });
     const { bot } = await api("POST", "/api/bots", { name: "Garden helper", title: "Gardener", modelSelection: selection(a) });
     const direct = async (text: string) => {
       await control(["send", "--bot", bot.id, "--task", bot.threadId, "--text", text]);
@@ -56,8 +62,7 @@ it("keeps ordinary work out of setup and carries explicit bot defaults and file 
     expect(JSON.stringify(afterSetup.prompt)).toContain("Never mind setup");
 
     await api("PATCH", `/api/bots/${bot.id}`, { soul: "You look after the garden. Keep its watering plan.", description: "Garden helper" });
-    const { task: sibling } = await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Sibling follows the bot" });
-    // Change an inactive task, not the newly selected sibling.
+    const sibling = await tasks.completedTask(bot.id, "Sibling follows the bot");
     await api("PATCH", `/api/bots/${bot.id}/tasks/${bot.threadId}`, { modelSelection: selection(b), updateBotDefault: true });
     expect((await direct("Tell me your responsibility in one sentence.")).model).toBe(b);
     const { group } = await api("POST", "/api/groups", {
@@ -78,7 +83,7 @@ it("keeps ordinary work out of setup and carries explicit bot defaults and file 
     const state = (await api("GET", "/api/bots")).bots.find((item: any) => item.id === bot.id);
     expect(state.modelSelection).toEqual(selection(b));
     expect(state.tasks.find((task: any) => task.threadId === sibling.threadId)).toMatchObject({ modelSelection: selection(b), followsBotModel: true });
-    const { task: future } = await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Future uses default" });
+    const future = await tasks.completedTask(bot.id, "Future uses default");
     expect(future.modelSelection).toEqual(selection(b));
 
     await api("PATCH", `/api/bots/${bot.id}/tasks/${bot.threadId}`, { modelSelection: selection(a) });
@@ -93,6 +98,6 @@ it("keeps ordinary work out of setup and carries explicit bot defaults and file 
     const evidencePath = `${fixture.info.logPath}.bot-continuity.json`;
     writeFileSync(evidencePath, JSON.stringify(evidence, null, 2));
     console.info(JSON.stringify({ evidencePath }));
-    await fixture.close();
+    try { await tasks.close(); } finally { await fixture.close(); }
   }
 }, 90_000);

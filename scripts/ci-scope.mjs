@@ -54,8 +54,6 @@ export const VITEST_SUBSETS = {
       "server/body-thread-guards.e2e.test.ts",
       "server/retired-workspaces.e2e.test.ts",
       "server/legacy-workspace-history.e2e.test.ts",
-      "server/check-work-team.e2e.test.ts",
-      "server/client-notifications.e2e.test.ts",
       "server/continuous-chat-capabilities.test.ts",
       "shared/app-protocol.test.ts",
       "server/cloud-connections.e2e.test.ts",

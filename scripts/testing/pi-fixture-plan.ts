@@ -43,12 +43,18 @@ export type PiBotPlan = PiPlan & {
 const rows = (file: string): Array<Record<string, any>> => existsSync(file)
   ? readFileSync(file, "utf8").trim().split("\n").filter(Boolean).map(line => JSON.parse(line)) : [];
 
-export function selectPiPlan(dataDir: string, botId: string, system: string, index: number, fallback?: PiPlan, prompt?: string): PiPlan {
+export function piTraceForRequest(dataDir: string, turnId: string) {
+  const turn = rows(join(dataDir, "pi-prompts.jsonl")).findLast(row => row.fixtureTurnId === turnId);
+  if (!turn) throw new Error("Model request has no matching SDK turn ID");
+  return turn;
+}
+
+export function selectPiPlan(dataDir: string, botId: string, system: string, index: number, fallback?: PiPlan, prompt?: string, trace?: Record<string, any>): PiPlan {
   const path = join(dataDir, "room-plan.json");
   const plans = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) as Record<string, PiBotPlan> : {};
   const bot = plans[botId];
   if (!bot) return fallback ?? {};
-  const turn = rows(join(dataDir, "pi-prompts.jsonl")).findLast(row => row.botId === botId && row.systemPrompt === system
+  const turn = trace ?? rows(join(dataDir, "pi-prompts.jsonl")).findLast(row => row.botId === botId && row.systemPrompt === system
     && (prompt === undefined || ownTurnText(row.prompt) === ownTurnText({ content: prompt })));
   if (!turn) throw new Error("Scripted Pi response has no matching SDK turn trace");
   const context = system + "\n" + JSON.stringify(turn.messages) + "\n" + JSON.stringify(turn.prompt);

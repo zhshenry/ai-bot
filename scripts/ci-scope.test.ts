@@ -179,8 +179,6 @@ describe("CI outputs", () => {
       "server/body-thread-guards.e2e.test.ts",
       "server/retired-workspaces.e2e.test.ts",
       "server/legacy-workspace-history.e2e.test.ts",
-      "server/check-work-team.e2e.test.ts",
-      "server/client-notifications.e2e.test.ts",
       "server/continuous-chat-capabilities.test.ts",
       "shared/app-protocol.test.ts",
       "server/cloud-connections.e2e.test.ts",
@@ -411,7 +409,7 @@ describe("the repository's import graph", () => {
       .filter((file) => importClosure([file]).some((loaded) => /^src\/locales\/(?!en\.json$)/.test(loaded) || readers.has(join(ROOT, loaded))))
       .map((file) => relative(ROOT, file).split("\\").join("/"));
     expect(affected).toContain("scripts/generate-locale.test.mjs");
-    expect(affected).toContain("server/client-notifications.e2e.test.ts");
+    expect(affected).toContain("server/continuous-chat-capabilities.test.ts");
     // The Electron node tests, which compare their own copy of some strings with every catalog, run on the locale tests' first shard.
     expect(affected.filter((file) => !VITEST_SUBSETS["locale-tests"].files.some((filter) => file.includes(filter)))).toEqual([]);
   });

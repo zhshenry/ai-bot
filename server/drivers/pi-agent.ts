@@ -367,7 +367,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
       onEvent: (listener) => { listeners.add(listener);return () => listeners.delete(listener); },
     },
     generateText: async (text, options = {}) => {
-      const model = modelFor(options.model);options.checkModel?.(model.id);options.signal?.throwIfAborted();
+      const model = modelFor(options.model ?? options.fallback?.model);options.checkModel?.(model.id);options.signal?.throwIfAborted();
       const agent = new Agent({ initialState: { model, tools: [] }, streamFn: streams[config.protocol], getApiKey: () => key || "local" });
       const abort = () => agent.abort();options.signal?.addEventListener("abort", abort, { once: true });
       try {
