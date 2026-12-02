@@ -11,6 +11,7 @@ import type { TeamComputers } from "./team-computers.ts";
 import { removeBotFolder, soulFile, soulHash, writeSoulMirror } from "./bot-folder.ts";
 import type { BotProfilePatch } from "./bot-profile.ts";
 import { DATA_DIR, EVENTS_DIR, NATIVE_DIR, loadBrowserProfileIdAliases } from "./config.ts";
+import { legacyWorkspaceHistory } from "./legacy-workspace-history.ts";
 import * as mdb from "./message-db.ts";
 import { forgetBotMemoryJournal, journalFile } from "./memory-journal.ts";
 import { runCommand, type Command } from "./commands.ts";
@@ -203,6 +204,7 @@ function taskCountsAsBotUnread(task: { unread?: boolean; routineRunId?: string; 
 }
 
 export class Store {
+  private historicalWorkspace = legacyWorkspaceHistory(DATA_DIR);
   bots: BotRecord[] = []; /** Bots that live in another of the person's places (server/bot-link/), by their address here: found by id, never listed, counted, saved, moved or backed up. */ standIns = new Map<string, BotRecord>();
   groups: GroupRecord[] = []; /** Told before a delete of these conversations is tried; "thread.deleted" follows only for those that went. Must not throw. */ threadsGoing: (threadIds: readonly string[]) => void = () => {};
   private threads = new ThreadCache(() => this.busyThreadIds());
@@ -2106,13 +2108,14 @@ export class Store {
   ensureContinuousChat(botId: string): TaskRecord | null {
     const bot = this.own(botId);
     if (!bot) return null;
-    const conversations = this.tasks(botId).filter((task) => !task.routineRunId && !task.openedBy && !task.private);
+    const histories = this.tasks(botId).filter((task) => !task.routineRunId && !task.openedBy && !task.private);
+    const conversations = histories.filter(task => !this.historicalWorkspace.thread(task.threadId));
     const chosen = conversations.find((task) => task.threadId === bot.mainThreadChoice)
       ?? conversations.find((task) => bot.mainThreadKept?.under === bot.mainThreadChoice && task.threadId === bot.mainThreadKept?.id)
       ?? [...conversations].sort((a, b) => a.createdAt - b.createdAt)[0]
       ?? this.createTask(botId);
     if (!chosen) return null;
-    const legacy = conversations.filter((task) => task !== chosen && task.archivedAt === undefined);
+    const legacy = histories.filter((task) => task !== chosen && task.archivedAt === undefined);
     if (bot.mainThreadChoice !== chosen.threadId || bot.threadId !== chosen.threadId || chosen.archivedAt !== undefined || legacy.length) {
       this.commitBotChange(bot, "the continuous conversation", () => {
         bot.mainThreadChoice = chosen.threadId;delete bot.mainThreadKept;delete chosen.archivedAt;

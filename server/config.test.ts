@@ -659,14 +659,14 @@ describe("configuration boundaries", () => {
     expect(() => parseConfigPatch({ features: { shareLearnedSkills: "always" } })).toThrow("features.shareLearnedSkills");
   });
 
-  it("keeps computer sharing off unless config.json explicitly turns it on", () => {
+  it("keeps computer borrowing disabled when an old config enabled it", () => {
     expect(sharedComputersEnabled({})).toBe(false);
     expect(sharedComputersEnabled({ features: {} })).toBe(false);
     expect(sharedComputersEnabled({ features: { skillAuthoring: true } })).toBe(false);
     expect(sharedComputersEnabled({ features: { sharedComputers: false } })).toBe(false);
-    expect(sharedComputersEnabled({ features: { sharedComputers: true } })).toBe(true);
+    expect(sharedComputersEnabled({ features: { sharedComputers: true } })).toBe(false);
     expect(parseConfigPatch({ features: { sharedComputers: true } })).toEqual({
-      features: { sharedComputers: true },
+      features: { sharedComputers: false },
     });
     expect(() => parseConfigPatch({ features: { sharedComputers: "yes" } })).toThrow(
       "features.sharedComputers",

@@ -7,6 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { verificationServerArgs, verificationServerEnvironment } from "../../scripts/control-ai-bot.ts";
+import { startPiFixture } from "../../scripts/testing/pi-fixture.ts";
 import { removeTempDir, waitForExit } from "./cleanup.ts";
 import { freePortBlock } from "./ports.ts";
 
@@ -34,7 +35,10 @@ export async function launchRestartableServer(options: { scripted?: boolean; dat
   mkdirSync(join(dataDir, "tmp"), { recursive: true });
   const planPath = join(dataDir, "room-plan.json");
   if (options.scripted) writeFileSync(planPath, "{}");
-  writeFileSync(join(dataDir, "config.json"), JSON.stringify({ language: "en", instances: { claude: {
+  const url = `http://127.0.0.1:${port}`;
+  const pi = await startPiFixture({ dataDir, harnessOrigin: url, scripted: options.scripted === true, models: ["fixture-model"] });
+  writeFileSync(join(dataDir, "config.json"), JSON.stringify({ language: "en", features: { smartSetup: false }, defaultModelSelection: { instanceId: "pi-agent", model: "fixture-model" }, instances: {
+    "pi-agent": { driver: "pi-agent", displayName: "Verification Pi", config: { url: pi.url, key: "fixture-pi-key", protocol: "openai-completions", models: ["fixture-model"] } }, claude: {
     driver: "claudeAgent", displayName: "Verification fixture", config: { cli: join(ROOT, "server", "testing", "fake-claude-cli.ts") },
     ...(options.scripted ? { environment: { FAKE_CLAUDE_ROOM_PLAN: planPath } } : {}),
   } } }, null, 2));
@@ -42,7 +46,6 @@ export async function launchRestartableServer(options: { scripted?: boolean; dat
   const evidenceDir = join(tmpdir(), "aibot-verification-evidence");
   mkdirSync(evidenceDir, { recursive: true });
   const logPath = join(evidenceDir, `restartable-${Date.now()}-${process.pid}.log`);
-  const url = `http://127.0.0.1:${port}`;
   let child: ChildProcess | undefined;
 
   const start = async () => {
@@ -69,6 +72,6 @@ export async function launchRestartableServer(options: { scripted?: boolean; dat
   return {
     url, port, dataDir, logPath, planPath, hooksUrl: `http://127.0.0.1:${port + 1}`,
     start, stop,
-    close: async () => { await stop(); await removeTempDir(dataDir); },
+    close: async () => { await stop(); await pi.close(); await removeTempDir(dataDir); },
   };
 }

@@ -39,6 +39,13 @@ require.cache[electronEntry] = {
 };
 require("./preload.cjs");
 
+test("does not expose retired hosted-workspace or computer-lending controls", () => {
+  for (const key of ["computerSharing", "lendComputer", "twoPlaces", "organization", "accounts", "placesTogether"]) {
+    assert.equal(exposed.api[key], undefined, key);
+  }
+  for (const key of ["workspaces", "environments", "home", "island"]) assert.ok(exposed.api[key], key);
+});
+
 const emit = (channel, ...args) => {
   for (const handler of listeners.get(channel) ?? []) handler({}, ...args);
 };

@@ -78,43 +78,43 @@ const AI_BOT_TOOLS = ["list_unread_notifications", "mark_notifications_read"];
 const AI_BOT_ADDS = 0.02;
 const RESEARCH_TOOLS = ["x_search", "research_search", "research_endpoint", "research_call"];
 /** Only on the person's own Cloud: never on the fullest profile, a Team Cloud's. */
-const OWN_CLOUD_TOOLS = ["ask_for_computer"];
+const OWN_CLOUD_TOOLS: string[] = [];
 /** The fullest profile, checked in whole; every other one is pinned by tool names, bytes and sha256. */
 const FULL = "skills+shared+voice+x+team+images+hosting";
 
 /** Bytes when the budget was last set; a profile may move at most 2% either way (lower it to lock in a win). */
 const BUDGET_BASELINE: Record<string, number> = {
-  "default": 50108,
-  "voice": 50889,
-  "shared": 52373,
-  "shared+voice": 53154,
-  "skills": 52429,
-  "skills+voice": 53210,
-  "skills+shared": 54694,
-  "skills+shared+voice": 55475,
-  "non-chief": 49046,
-  "voice+non-chief": 49827,
-  "shared+non-chief": 51311,
-  "shared+voice+non-chief": 52092,
-  "skills+non-chief": 51367,
-  "skills+voice+non-chief": 52148,
-  "skills+shared+non-chief": 53632,
-  "skills+shared+voice+non-chief": 54413,
-  "skills+shared+voice+cloud-home": 55231,
-  "skills+shared+voice+non-chief+cloud-home": 54169,
-  "skills+shared+voice+x": 55475,
-  "skills+shared+voice+x+team": 55475,
-  "skills+shared+voice+x+team+images": 57940,
-  "default+legacy-switches": 50108,
-  "default+mausbot": 50759,
-  "skills+shared+voice+mausbot": 56126,
-  "default+no-computer-pick": 48906,
-  "default+room": 46320,
-  "non-chief+room": 45258,
-  "default+images": 52573,
-  "skills+shared+voice+x+team+images+hosting": 57940,
-  "default+hosting": 50108,
-  "default+tools-off": 47245
+  "default": 50206,
+  "voice": 50987,
+  "shared": 50206,
+  "shared+voice": 50987,
+  "skills": 52527,
+  "skills+voice": 53308,
+  "skills+shared": 52527,
+  "skills+shared+voice": 53308,
+  "non-chief": 49144,
+  "voice+non-chief": 49925,
+  "shared+non-chief": 49144,
+  "shared+voice+non-chief": 49925,
+  "skills+non-chief": 51465,
+  "skills+voice+non-chief": 52246,
+  "skills+shared+non-chief": 51465,
+  "skills+shared+voice+non-chief": 52246,
+  "skills+shared+voice+cloud-home": 52379,
+  "skills+shared+voice+non-chief+cloud-home": 51317,
+  "skills+shared+voice+x": 53308,
+  "skills+shared+voice+x+team": 53308,
+  "skills+shared+voice+x+team+images": 55773,
+  "default+legacy-switches": 50206,
+  "default+mausbot": 50857,
+  "skills+shared+voice+mausbot": 53959,
+  "default+no-computer-pick": 49004,
+  "default+room": 46418,
+  "non-chief+room": 45356,
+  "default+images": 52671,
+  "skills+shared+voice+x+team+images+hosting": 55773,
+  "default+hosting": 50206,
+  "default+tools-off": 47343
 };
 
 const RPC_PREFIX = '{"jsonrpc":"2.0","id":1,"result":';
@@ -256,10 +256,10 @@ describe("agents proxy tools/list golden", () => {
     for (const name of Object.keys(PROFILES)) expect(names(wires[name]!), name).toContain("message_person");
   });
 
-  it("mounts ask_for_computer only on a person's own Cloud that is lent their computer, never a Team Cloud", () => {
-    for (const [name, profile] of Object.entries(PROFILES)) {
-      expect(toolsOf(wires[name]!).some((tool) => tool.name === "ask_for_computer"), name)
-        .toBe(profile.env.AI_BOT_CLOUD_HOME === "1" && profile.env.AI_BOT_SHARED_COMPUTERS_ENABLED === "1" && profile.env.AI_BOT_TEAM_PEOPLE !== "1");
+  it("never mounts computer borrowing tools, including with saved cloud and sharing flags", () => {
+    for (const name of Object.keys(PROFILES)) {
+      const tools = toolsOf(wires[name]!).map(tool => tool.name);
+      for (const retired of ["ask_for_computer", "list_shared_computers", "shared_computer"]) expect(tools, name).not.toContain(retired);
     }
     const team = catalogProfileFromEnv({ ...PROFILES["skills+shared+voice+cloud-home"]!.env, AI_BOT_TEAM_PEOPLE: "1", AI_BOT_BOT_ID: "bot-golden" });
     expect(availableTools(team).map((tool) => tool.name)).not.toContain("ask_for_computer");

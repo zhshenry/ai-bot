@@ -88,8 +88,8 @@ const featureConfigSchema = z.object({
   showToolCalls: z.boolean().optional(),
   /** Built-in browser. On unless false; each bot also has its own switch. */
   browser: z.boolean().optional(),
-  /** Computer sharing. Off unless true, set by hand: there is no Settings toggle. */
-  sharedComputers: z.boolean().optional(),
+  /** Computer borrowing is unavailable; saved flags are read as disabled. */
+  sharedComputers: z.boolean().transform(() => false).optional(),
   claudeUserMcp: z.boolean().optional(), // Claude bots also load this machine's Claude Code MCP servers. Off unless true: tools cost tokens.
   claudeUserSkills: z.boolean().optional(), // Claude bots also load the skills in ~/.claude/skills, in place. Off unless true.
   /** Retired: generated thread titles are always on. Still accepted so older config files load. */
@@ -499,9 +499,9 @@ export function builtInBrowserEnabled(cfg: AppConfig, _env: NodeJS.ProcessEnv = 
 }
 
 /** Security: every paired session may lend its computer only when true, because a read-only folder grant can still be escalated to a shell. */
-export function sharedComputersEnabled(cfg: AppConfig): boolean { return cfg.features?.sharedComputers === true; }
+export function sharedComputersEnabled(_cfg: AppConfig): boolean { return false; }
 /** A self-hosted server's own admin pairings may lend their computer unless this is false (each desktop asks its person first). */
-export function ownerLendingEnabled(cfg: AppConfig): boolean { return cfg.features?.sharedComputers !== false; }
+export function ownerLendingEnabled(_cfg: AppConfig): boolean { return false; }
 
 export function claudeUserMcpEnabled(cfg: Pick<AppConfig, "features">): boolean {
   return cfg.features?.claudeUserMcp === true;

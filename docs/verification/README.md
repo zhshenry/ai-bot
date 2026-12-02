@@ -1,5 +1,7 @@
 # Verifying AI Bot
 
+多人云端工作区、外部访客借用与跨工作区迁移已退役。当前本机登录、历史读取、导出和权限边界以 [2026-12-02 退役验收](../requirements/shared/rel005-upstream-retirement-and-identity/workspace-retirement-20261202.md) 为准；下方旧云团队与借用指南仅保存历史说明，不能用于恢复这些执行路径。
+
 手动网址快捷入口退役、旧记录保留及聊天页面固定保留见 [2026-11-29 常用网页退役验收](../requirements/shared/rel005-upstream-retirement-and-identity/qa.md#常用网页退役)。
 
 AI 图像、语音、实时通话及高级设置的单层卡片、分隔行和同行操作见 [2026-11-29 布局验收](../requirements/shared/rel005-upstream-retirement-and-identity/qa.md#ai-设置卡片层级)。

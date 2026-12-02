@@ -11,6 +11,18 @@ const instances = { "pi-agent": { driver: "pi-agent" }, claude: { driver: "claud
 const selection = { instanceId: "pi-agent", model: "fixture-model" };
 
 describe("Pi continuous-chat migration", () => {
+  it("starts a local chat while keeping a former guest's conversation available as archived history", () => {
+    const original = new Store(() => selection), bot = original.createBot({ name: "Retained Bot" }, { seedMessages: false });
+    const oldThread = bot.threadId;
+    original.appendMessage(oldThread, { role: "user", kind: "text", text: "Private guest history" });
+    writeFileSync(join(DATA_DIR, "thread-starters.json"), JSON.stringify({ [oldThread]: "p_1234567890123456789012" }));
+    const restored = new Store(() => selection);
+    migratePiBots(restored, instances, selection);
+    expect(restored.bot(bot.id)?.threadId).not.toBe(oldThread);
+    expect(restored.taskByThread(bot.id, oldThread)?.archivedAt).toBeTypeOf("number");
+    expect(restored.messagesFor(oldThread).map(row => row.text)).toEqual(["Private guest history"]);
+    expect(restored.ensureContinuousChat(bot.id)?.threadId).toBe(restored.bot(bot.id)?.threadId);
+  });
   it("drops an obsolete backup list while preserving the chosen model, bot and chat history", () => {
     const store = new Store(() => selection);
     const bot = store.createBot({ modelSelection: selection }, { seedMessages: false });

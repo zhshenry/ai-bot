@@ -14,21 +14,6 @@ ipcRenderer.on("chat:open", (_event, link) => {
   for (const listener of chatLinkListeners) listener(link);
 });
 
-// A new bot asked for from the person's other place is made only by a page that is listening soon after: held for a
-// page still starting, then forgotten, so a sign-in document or an older page never makes one later.
-const NEW_BOT_HELD_MS = 10_000;
-let pendingNewBotAt = null;
-const newBotListeners = new Set();
-const hearNewBot = () => {
-  pendingNewBotAt = null;
-  void ipcRenderer.invoke("places-together:new-bot-heard").catch(() => {});
-  for (const listener of newBotListeners) listener();
-};
-ipcRenderer.on("places-together:new-bot", () => {
-  if (!newBotListeners.size) { pendingNewBotAt = Date.now(); return; }
-  hearNewBot();
-});
-ipcRenderer.on("places-together:new-bot-cancel", () => { pendingNewBotAt = null; });
 let pendingNotificationOpen = null;
 const notificationOpenListeners = new Set();
 ipcRenderer.on("desktop-notifications:open", (_event, target) => {
@@ -81,7 +66,7 @@ function railKeepsItsSize() {
 if (typeof window !== "undefined") {
   for (const type of ["resize", "DOMContentLoaded"]) window.addEventListener(type, () => { leaveRailRoom(); railKeepsItsSize(); });
 }
-const REMOTE_SAFE = new Set(["platform", "app", "getCapabilities", "onCapabilitiesChanged", "applySkin", "setUnreadCount", "permStatus", "workspaces", "rail", "placesTogether", "desktopNotices", "desktopNotifications", "desktopLanguage", "updatesConsent", "windowControls", "onOpenAppSettings", "appUpdate", "lendComputer"]);
+const REMOTE_SAFE = new Set(["platform", "app", "getCapabilities", "onCapabilitiesChanged", "applySkin", "setUnreadCount", "permStatus", "workspaces", "rail", "desktopNotices", "desktopNotifications", "desktopLanguage", "updatesConsent", "windowControls", "onOpenAppSettings", "appUpdate"]);
 /** My Cloud's own page once it is the person's home (main checks the sender again): it is this app's page then. */
 const HOME_PAGE = ["home", "onChatLink", "exportDiagnostics", "openLogsFolder", "openAtLogin", "callActive"];
 function updaterOffered() {
@@ -456,96 +441,16 @@ const bridge = {
     },
   },
   // This computer's page and My Cloud's own page (main refuses any other): the other one's bots, listed beside this one's.
-  placesTogether: process.argv.includes("--aibot-company-desktop=1") ? {
-    state: () => ipcRenderer.invoke("places-together:state"),
-    set: on => isLocalPage || navigator.userActivation?.isActive === true
-      ? ipcRenderer.invoke("places-together:set", on === true) : Promise.reject(new Error("Turn the switch to list both places' bots.")),
-    open: botId => isLocalPage || navigator.userActivation?.isActive === true
-      ? ipcRenderer.invoke("places-together:open", String(botId)) : Promise.reject(new Error("Choose a bot to open it.")),
-    onChanged: cb => {
-      const handler = () => cb();
-      ipcRenderer.on("places-together:changed", handler);
-      return () => ipcRenderer.removeListener("places-together:changed", handler);
-    },
-    newBotChoice: () => ipcRenderer.invoke("places-together:new-bot-choice"),
-    newBot: () => isLocalPage || navigator.userActivation?.isActive === true
-      ? ipcRenderer.invoke("places-together:new-bot") : Promise.reject(new Error("Choose where the new bot lives.")),
-    onNewBot: cb => {
-      newBotListeners.add(cb);
-      if (pendingNewBotAt !== null && Date.now() - pendingNewBotAt <= NEW_BOT_HELD_MS) hearNewBot();
-      pendingNewBotAt = null;
-      return () => newBotListeners.delete(cb);
-    },
-  } : undefined,
+  placesTogether: undefined,
   // This computer's page only (never in REMOTE_SAFE, and main refuses any other): bots in two places, brought together on one.
-  twoPlaces: {
-    state: () => ipcRenderer.invoke("two-places:state"),
-    accept: key => ipcRenderer.invoke("two-places:accept", String(key)),
-    dismiss: key => ipcRenderer.invoke("two-places:dismiss", String(key)),
-    onChanged: cb => {
-      const handler = () => cb();
-      ipcRenderer.on("two-places:changed", handler);
-      return () => ipcRenderer.removeListener("two-places:changed", handler);
-    },
-  },
+  twoPlaces: undefined,
   // Who is signed in on this device: this app's own pages only (main checks the sender). No token ever comes through here.
-  accounts: process.argv.includes("--aibot-company-desktop=1") ? {
-    list: () => ipcRenderer.invoke("accounts:list"),
-    signOut: id => ipcRenderer.invoke("accounts:sign-out", String(id)),
-    addStart: email => ipcRenderer.invoke("accounts:add-start", String(email)),
-    addVerify: code => ipcRenderer.invoke("accounts:add-verify", String(code)),
-    addBrowser: () => ipcRenderer.invoke("accounts:add-browser"),
-    addReopen: () => ipcRenderer.invoke("accounts:add-reopen"),
-    addResult: () => ipcRenderer.invoke("accounts:add-result"),
-    addCancel: () => ipcRenderer.invoke("accounts:add-cancel"),
-    sheetPending: () => ipcRenderer.invoke("accounts:sheet-pending"),
-    sheetClosed: () => ipcRenderer.invoke("accounts:sheet-closed"),
-    onChanged: cb => {
-      const handler = () => cb();
-      ipcRenderer.on("accounts:changed", handler);
-      return () => ipcRenderer.removeListener("accounts:changed", handler);
-    },
-    onOpenSheet: cb => {
-      const handler = () => cb();
-      ipcRenderer.on("accounts:open-sheet", handler);
-      return () => ipcRenderer.removeListener("accounts:open-sheet", handler);
-    },
-  } : undefined,
-  organization: process.argv.includes("--aibot-company-desktop=1") ? {
-    settingsOpened: () => ipcRenderer.invoke("organization:settings-opened"),
-    state: () => ipcRenderer.invoke("organization:state"),
-    begin: input => ipcRenderer.invoke("organization:begin", input),
-    reopen: () => ipcRenderer.invoke("organization:reopen"),
-    cancelEnrollment: () => ipcRenderer.invoke("organization:cancel"),
-    refresh: () => ipcRenderer.invoke("organization:refresh"),
-    disconnect: () => ipcRenderer.invoke("organization:disconnect"),
-    onState: cb => {
-      const handler = (_event, state) => cb(state);
-      ipcRenderer.on("organization:state-changed", handler);
-      return () => ipcRenderer.removeListener("organization:state-changed", handler);
-    },
-  } : undefined,
-  computerSharing: {
-    state: id => ipcRenderer.invoke("sharing:state", id),
-    chooseFolder: () => ipcRenderer.invoke("sharing:folder"),
-    save: (id, grant) => ipcRenderer.invoke("sharing:save", id, grant),
-    revoke: id => ipcRenderer.invoke("sharing:revoke", id),
-    activity: id => ipcRenderer.invoke("sharing:activity", id),
-    servers: () => ipcRenderer.invoke("sharing:servers"),
-    allow: id => ipcRenderer.invoke("sharing:allow", id),
-    pause: () => ipcRenderer.invoke("sharing:pause"),
-    resume: () => ipcRenderer.invoke("sharing:resume"),
-  },
+  accounts: undefined,
+  organization: undefined,
+  computerSharing: undefined,
   // The one switch for lending this computer to a server of the person's own (server-lending.mjs). On a server's own page
   // it is about that server only (main ignores the id), and a change needs the person's own click.
-  lendComputer: {
-    state: id => ipcRenderer.invoke("lend:state", isLocalPage ? id : null),
-    set: (id, on) => isLocalPage || navigator.userActivation?.isActive === true
-      ? ipcRenderer.invoke("lend:set", isLocalPage ? id : null, on === true) : Promise.reject(new Error("Use the switch to change this.")),
-    allowScreen: id => isLocalPage || navigator.userActivation?.isActive === true
-      ? ipcRenderer.invoke("lend:allow-screen", isLocalPage ? id : null) : Promise.reject(new Error("Use the button to allow this.")),
-    wish: isLocalPage ? (address, on) => ipcRenderer.invoke("lend:wish", String(address ?? ""), on === true) : undefined,
-  },
+  lendComputer: undefined,
   confirm: message => ipcRenderer.invoke("dialog:confirm", message),
   /** The window onto My Cloud once it is the person's home: this computer's screen while My Cloud can't be opened, and
    * on My Cloud's own page a new session when its own has ended. */

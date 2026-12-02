@@ -1,13 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import test from "node:test";
 import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
 
 import { botRow, botRows, CLOUD_EVERY_MS, createPlacesTogether, FRESH_MS, installPlacesTogether, LOOK_EVERY_MS, OPEN_WAIT_MS, makesNewBots, NEW_BOT_ACK_MS, NEW_BOT_WAIT_MS, otherHome, parseTogether, readyAis } from "./places-together.mjs";
 
-const HERE = dirname(fileURLToPath(import.meta.url));
 const CLOUD = "https://mine.cloud.test";
 const answer = (status, body, headers = {}) => ({ ok: status < 400, status, headers: { get: (name) => headers[name] ?? null }, json: async () => body, body: { cancel: async () => {} } });
 const bot = (id, name, over = {}) => ({ id, threadId: `t-${id}`, name, title: "", color: "blue", mascotBody: "classic", ...over });
@@ -426,20 +422,10 @@ test("only this computer's page and My Cloud's own page are answered", async () 
   assert.equal(handlers.get("places-together:set")({ page: "cloud" }, false).on, false, "either page may turn it off");
 });
 
-test("main wires it to the one rule for this app's own pages, and the preload offers it to those pages only through main", () => {
-  const main = readFileSync(join(HERE, "main.mjs"), "utf8");
-  assert.match(main, /installPlacesTogether\(\{ ipcMain, asking: cloudPageAsking, /);
-  assert.match(main, /desktopNotifications\.arrived\(\); placesTogether\.arrived\(\);/);
-  assert.match(main, /let cloudAccount = null,/);
-  assert.doesNotMatch(main, /cloudAccount = (?:await )?(?:create|install)/, "the retired account sign-in cannot change scope; scope clearing is covered directly above");
-  assert.match(main, /placesTogether\.navigated\(homeOfUrl\(url\)\)/);
-  assert.match(main, /powerChecked: async \(\) => \{ const account = cloudAccount; if \(!account\) return false; await account\.refresh\(\); return Date\.now\(\) - \(account\.state\(\)\.verifiedAt \?\? 0\) < 5_000; \}/);
-  assert.match(main, /focused: \(\) => powerMonitor\.getSystemIdleState\(60\) !== "locked" && Boolean\(mainWindow && !mainWindow\.isDestroyed\(\) && mainWindow\.isFocused\(\)\)/);
-  assert.equal(main.match(/places-together:/g).length, 1, "main sends only that the list changed, never the list");
-  const preload = readFileSync(join(HERE, "preload.cjs"), "utf8");
-  assert.match(preload.match(/const REMOTE_SAFE = new Set\(\[([^\]]*)\]\)/)[1], /"placesTogether"/);
-  const bridge = preload.slice(preload.indexOf("  placesTogether: "), preload.indexOf("  twoPlaces: {"));
-  assert.deepEqual(bridge.match(/"places-together:[a-z-]+"/g), ['"places-together:state"', '"places-together:set"', '"places-together:open"', '"places-together:changed"', '"places-together:changed"', '"places-together:new-bot-choice"', '"places-together:new-bot"']);
+test("the preload exposes no cross-workspace Bot controls", () => {
+  const { api, invoked } = loadPreload();
+  assert.equal(api.placesTogether, undefined);
+  assert.deepEqual(invoked, []);
 });
 
 test("the ＋'s other place: that place opens and is told to make the bot itself, once its page has loaded", async () => {
@@ -641,34 +627,14 @@ function loadPreload() {
   return { api, channels, invoked };
 }
 
-test("the preload holds a new bot asked for before the page has listened, and tells main the page heard", async () => {
+test("the preload does not queue cross-workspace Bot creation", () => {
   const { api, channels, invoked } = loadPreload();
-  channels.get("places-together:new-bot")({});
-  assert.deepEqual(invoked, [], "nothing heard it yet");
-  let made = 0;
-  const stop = api.placesTogether.onNewBot(() => { made += 1; });
-  assert.equal(made, 1);
-  assert.deepEqual(invoked, [["places-together:new-bot-heard"]]);
-  channels.get("places-together:new-bot")({});
-  assert.equal(made, 2);
-  stop();
-  assert.equal(await api.placesTogether.newBot(), true);
-  assert.deepEqual(invoked.at(-1), ["places-together:new-bot"]);
+  assert.equal(api.placesTogether, undefined);
+  assert.equal(channels.has("places-together:new-bot"), false);
+  assert.deepEqual(invoked, []);
 });
 
-test("the preload forgets a new bot nobody listened for: when main says so, and by itself after ten seconds", async (t) => {
-  const told = loadPreload();
-  told.channels.get("places-together:new-bot")({});
-  told.channels.get("places-together:new-bot-cancel")({});
-  let made = 0;
-  told.api.placesTogether.onNewBot(() => { made += 1; });
-  assert.equal(made, 0);
-
-  t.mock.timers.enable({ apis: ["Date"], now: 1_000_000 });
-  const late = loadPreload();
-  late.channels.get("places-together:new-bot")({});
-  t.mock.timers.setTime(1_000_000 + 10_001);
-  late.api.placesTogether.onNewBot(() => { made += 1; });
-  assert.equal(made, 0, "a page that starts listening later, such as after a sign-in, makes no bot");
-  assert.deepEqual(late.invoked, []);
+test("the preload keeps no timer for retired cross-workspace requests", () => {
+  const { channels } = loadPreload();
+  assert.equal(channels.has("places-together:new-bot-cancel"), false);
 });

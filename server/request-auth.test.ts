@@ -29,6 +29,7 @@ import {
   serializeSessionCookie,
   sessionCookieName,
 } from "./request-auth.ts";
+import { remoteWorkspaceRefusal } from "../shared/retired-workspaces.ts";
 import { SESSION_TTL_MS, SessionRegistry } from "./sessions.ts";
 
 
@@ -58,7 +59,7 @@ describe("loopback rules (moved from the server entry, behaviour unchanged)", ()
 
 describe("origin and cookies", () => {
   it("derives the request origin from Host and the proxy's scheme", () => {
-    expect(requestOrigin(request({ host: "bots.example.com" }))).toBe("http://bots.example.com");
+    expect(requestOrigin(request({ host: "localhost:8799" }))).toBe("http://localhost:8799");
     expect(requestOrigin(request({ host: "Bots.Example.com", "x-forwarded-proto": "https" }))).toBe("https://bots.example.com");
     expect(requestOrigin(request({ host: "a:8799", "x-forwarded-proto": "https, http" }))).toBe("https://a:8799");
     expect(requestOrigin(request({}))).toBeNull();
@@ -211,7 +212,7 @@ describe("resolveRequestAuth", () => {
   let sessions: SessionRegistry;
   const cookieName = "aibot_session_8799_env";
   const resolve = (headers: Record<string, string>, path = "/api/bots", method = "GET") =>
-    resolveRequestAuth(request(headers, method), { sessions, cookieName, streamPath: "/api/events", url: new URL(path, "http://x") });
+    resolveRequestAuth(request({ host: "localhost:8799", ...headers }, method), { sessions, cookieName, streamPath: "/api/events", url: new URL(path, "http://x") });
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), "aibot-auth-"));
@@ -219,14 +220,14 @@ describe("resolveRequestAuth", () => {
   });
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
-  it("treats a request the companion carries for a web session as remote: only its own session counts", () => {
+  it("refuses remote relay requests even with a saved local session", () => {
     const carried = (headers: Record<string, string>) =>
       ({ host: "127.0.0.1:8799", "x-forwarded-for": "relay-web-1", ...(headers.authorization ? { authorization: headers.authorization } : {}) });
     const forged = { "x-forwarded-for": "127.0.0.1", "x-real-ip": "127.0.0.1", cookie: `${cookieName}=stolen`, origin: "http://127.0.0.1:8799" };
     expect(resolve(carried(forged)).auth).toBeNull();
     expect(resolve(carried({ ...forged, authorization: "Bearer aibot_sess_wrong" })).auth).toBeNull();
     const { token } = sessions.issue({ label: "web", scopes: ["admin", "client"] });
-    expect(resolve(carried({ ...forged, authorization: `Bearer ${token}` })).auth?.kind).toBe("session");
+    expect(resolve(carried({ ...forged, authorization: `Bearer ${token}` }))).toMatchObject({ auth: null, status: 403, error: remoteWorkspaceRefusal.error });
     // From the companion on this machine, the lockout counts this device, never every device as one.
     expect(requestSource({ headers: carried(forged), socket: { remoteAddress: "127.0.0.1" } } as unknown as IncomingMessage)).toBe("relay-web-1");
   });
@@ -272,7 +273,7 @@ describe("resolveRequestAuth", () => {
     const { ticket } = sessions.issueStreamTicket(email.session.id);
     expect(resolve({ host: "localhost", cookie: `${cookieName}=${email.token}` }).auth?.kind).toBe("session");
     allowed = ["client"];
-    for (const host of ["bots.example.com", "localhost"]) {
+    for (const host of ["localhost:8799", "localhost"]) {
       expect(resolve({ host, cookie: `${cookieName}=${email.token}` })).toMatchObject({ auth: null, status: 401 });
       expect(resolve({ host, authorization: `Bearer ${email.token}` })).toMatchObject({ auth: null, status: 401 });
       expect(resolve({ host }, `/api/events?ticket=${ticket}`)).toMatchObject({ auth: null, status: 401 });
@@ -289,21 +290,21 @@ describe("resolveRequestAuth", () => {
     if (!result.ok) throw new Error(result.error);
     const { token, session } = result;
     clock += SESSION_TTL_MS / 2 + 1;
-    const csrf = resolve({ host: "bots.example.com", cookie: `${cookieName}=${token}`, origin: "https://evil.example" }, "/api/bots", "POST");
+    const csrf = resolve({ host: "localhost:8799", cookie: `${cookieName}=${token}`, origin: "https://evil.example" }, "/api/bots", "POST");
     expect(csrf.error).toBe("forbidden: cross-origin request");
     expect(sessions.list()[0]?.expiresAt).toBe(session.expiresAt);
     const overScope = resolve({ authorization: `Bearer ${token}` }, "/api/webhooks", "POST");
     expect(overScope.status).toBe(403);
     expect(sessions.list()[0]?.expiresAt).toBe(session.expiresAt);
     const { ticket } = sessions.issueStreamTicket(session.id);
-    const stream = resolve({ host: "bots.example.com" }, `/api/events?ticket=${ticket}`);
+    const stream = resolve({ host: "localhost:8799" }, `/api/events?ticket=${ticket}`);
     expect(stream.auth?.kind === "session" && stream.auth.via).toBe("ticket");
     expect(sessions.list()[0]?.expiresAt).toBe(session.expiresAt);
-    const ok = resolve({ host: "bots.example.com", cookie: `${cookieName}=${token}`, origin: "http://bots.example.com" });
+    const ok = resolve({ host: "localhost:8799", cookie: `${cookieName}=${token}`, origin: "http://localhost:8799" });
     expect(ok.auth?.kind).toBe("session");
     expect(sessions.list()[0]?.expiresAt).toBe(clock + SESSION_TTL_MS);
     clock += SESSION_TTL_MS + 1;
-    const expired = resolve({ host: "bots.example.com", cookie: `${cookieName}=${token}`, origin: "http://bots.example.com" });
+    const expired = resolve({ host: "localhost:8799", cookie: `${cookieName}=${token}`, origin: "http://localhost:8799" });
     expect(expired.status).toBe(401);
     expect(sessions.list()).toEqual([]);
   });
@@ -374,59 +375,44 @@ describe("resolveRequestAuth", () => {
     const rewritten = resolve({ host: "127.0.0.1:8799", "x-forwarded-proto": "https", "x-forwarded-for": "203.0.113.9" });
     expect(rewritten.auth).toBeNull();
     const token = pairedToken();
-    expect(resolve({ host: "localhost", "x-forwarded-for": "203.0.113.9", authorization: `Bearer ${token}` }).auth?.kind).toBe("session");
+    expect(resolve({ host: "localhost", "x-forwarded-for": "203.0.113.9", authorization: `Bearer ${token}` }).auth).toBeNull();
   });
 
-  it("admits a bearer session from any host and reports how it authenticated", () => {
+  it("refuses saved credentials on a remote host", () => {
     const token = pairedToken();
-    const r = resolve({ host: "100.64.0.9:8799", authorization: `Bearer ${token}` });
-    expect(r.auth?.kind).toBe("session");
-    expect(r.auth?.kind === "session" && r.auth.via).toBe("bearer");
+    expect(resolve({ host: "100.64.0.9:8799", authorization: `Bearer ${token}` })).toMatchObject({ auth: null, status: 403, error: remoteWorkspaceRefusal.error });
+  });
+
+  it.each([
+    { membershipAuthority: "portal" }, { membershipAuthority: "team" },
+    { teamRole: "owner" }, { teamRole: "admin" }, { teamRole: "member" }, { moveIn: "former-bot" },
+  ])("does not turn historical team credentials into a local owner: %j", fields => {
+    const token = pairedToken(["admin", "client"]);
+    const record = sessions.authenticate(token);
+    if (!record) throw new Error("Missing fixture session");
+    Object.assign(record, fields);
+    const before = record.expiresAt;
+    expect(resolve({ host: "localhost:8799", authorization: `Bearer ${token}` })).toMatchObject({ auth: null, status: 403, error: remoteWorkspaceRefusal.error });
+    expect(record.expiresAt).toBe(before);
   });
 
   it("admits the cookie only same-origin, so a foreign page cannot ride it", () => {
     const token = pairedToken();
-    const ok = resolve({ host: "bots.example.com", cookie: `${cookieName}=${token}`, origin: "http://bots.example.com" });
+    const ok = resolve({ host: "localhost:8799", cookie: `${cookieName}=${token}`, origin: "http://localhost:8799" });
     expect(ok.auth?.kind).toBe("session");
-    const csrf = resolve({ host: "bots.example.com", cookie: `${cookieName}=${token}`, origin: "https://evil.example" }, "/api/bots", "POST");
+    const csrf = resolve({ host: "localhost:8799", cookie: `${cookieName}=${token}`, origin: "https://evil.example" }, "/api/bots", "POST");
     expect(csrf.auth).toBeNull();
     expect(csrf.status).toBe(403);
     expect(csrf.error).toBe("forbidden: cross-origin request");
   });
 
-  it("takes a moved Cloud home's configured former address as its own, and no other, whatever X-Forwarded-Host says", () => {
+  it("refuses a former hosted-workspace origin even with a valid saved session", () => {
     const token = pairedToken();
-    const { credential } = sessions.openPairing({ browser: true, owner: "ada@example.test" });
-    const browser = sessions.exchange({ code: credential, label: "Chrome on Mac", source: "1.2.3.4", browser: true });
-    if (!browser.ok) throw new Error(browser.error);
-    // What the old address's forwarder sends: Host rewritten to this home's name, the page's own Origin kept.
-    const forwarded = (origin: string, cookie = token, extra: Record<string, string> = {}) => ({
-      host: "aibot-u-1.homes.example", "x-forwarded-proto": "https", "x-forwarded-for": "203.0.113.9", "x-forwarded-host": "aibot-u-1.fly.dev",
-      cookie: `${cookieName}=${cookie}`, origin, ...extra,
-    });
-    const page = { "sec-fetch-site": "same-origin", "sec-fetch-dest": "empty" };
     try {
-      acceptLegacyOrigins(["https://aibot-u-1.fly.dev"]);
-      expect(resolve(forwarded("https://aibot-u-1.fly.dev"), "/api/bots", "POST").auth?.kind).toBe("session");
-      expect(resolve(forwarded("https://AIBOT-U-1.fly.dev "), "/api/bots", "POST").auth?.kind).toBe("session");
-      expect(resolve(forwarded("https://aibot-u-1.fly.dev", browser.token, page), "/api/bots", "POST").auth?.kind).toBe("session");
-      expect(resolve(forwarded("https://aibot-u-1.fly.dev"), "/api/events").auth?.kind).toBe("session");
-      expect(isSameOrigin(request({ host: "aibot-u-1.homes.example", "x-forwarded-proto": "https", origin: "https://aibot-u-1.fly.dev", upgrade: "websocket" }))).toBe(true);
-      expect(provesSameOrigin(request({ host: "aibot-u-1.homes.example", "x-forwarded-proto": "https", origin: "https://aibot-u-1.fly.dev" }))).toBe(true);
-      // Only the exact origin: not another app on the same provider, its http twin, a port, or a name X-Forwarded-Host gives.
-      for (const origin of ["https://aibot-u-2.fly.dev", "http://aibot-u-1.fly.dev", "https://aibot-u-1.fly.dev:8443", "https://evil.example"]) {
-        const refused = resolve(forwarded(origin), "/api/bots", "POST");
-        expect(refused, origin).toMatchObject({ auth: null, status: 403, error: "forbidden: cross-origin request" });
-      }
-      expect(isSameOrigin(request({ host: "aibot-u-1.homes.example", "x-forwarded-proto": "https", "x-forwarded-host": "evil.example", origin: "https://evil.example" }))).toBe(false);
-      // Never loopback trust: the former address is a remote page's, so a request with no session is still refused.
-      expect(resolve({ host: "127.0.0.1:8799", origin: "https://aibot-u-1.fly.dev" }).auth).toBeNull();
-    } finally {
-      acceptLegacyOrigins([]);
-    }
-    const unconfigured = resolve(forwarded("https://aibot-u-1.fly.dev"), "/api/bots", "POST");
-    expect(unconfigured).toMatchObject({ auth: null, status: 403, error: "forbidden: cross-origin request" });
-    expect(isSameOrigin(request({ host: "aibot-u-1.homes.example", "x-forwarded-proto": "https", "x-forwarded-host": "aibot-u-1.fly.dev", origin: "https://aibot-u-1.fly.dev" }))).toBe(false);
+      acceptLegacyOrigins(["https://old-home.example"]);
+      const refused = resolve({ host: "localhost", "x-forwarded-for": "203.0.113.9", origin: "https://old-home.example", authorization: `Bearer ${token}` });
+      expect(refused).toMatchObject({ auth: null, status: 403, error: remoteWorkspaceRefusal.error });
+    } finally { acceptLegacyOrigins([]); }
   });
 
   it("lets a browser sign-in's session make changes only when the browser says the request is its own page's", () => {
@@ -434,9 +420,9 @@ describe("resolveRequestAuth", () => {
     const signedIn = sessions.exchange({ code: credential, label: "Chrome on Mac", source: "1.2.3.4", browser: true });
     if (!signedIn.ok) throw new Error(signedIn.error);
     const cookie = `${cookieName}=${signedIn.token}`;
-    const cloud = { host: "aibot-u-0123456789ab.fly.dev", "x-forwarded-proto": "https", cookie };
+    const cloud = { host: "localhost:8799", cookie };
     expect(resolve(cloud).auth?.kind).toBe("session");
-    expect(resolve({ ...cloud, origin: "https://aibot-u-0123456789ab.fly.dev" }, "/api/bots", "POST").auth?.kind).toBe("session");
+    expect(resolve({ ...cloud, origin: "http://localhost:8799" }, "/api/bots", "POST").auth?.kind).toBe("session");
     expect(resolve({ ...cloud, "sec-fetch-site": "same-origin" }, "/api/bots", "DELETE").auth?.kind).toBe("session");
     for (const [headers, method] of [[{}, "POST"], [{}, "PUT"], [{}, "PATCH"], [{}, "DELETE"], [{ "sec-fetch-site": "none" }, "POST"], [{ "sec-fetch-site": "cross-site" }, "POST"],
       [{ "sec-fetch-site": "same-site" }, "POST"], [{ origin: "https://evil.example", "sec-fetch-site": "same-origin" }, "POST"]] as const) {
@@ -453,7 +439,7 @@ describe("resolveRequestAuth", () => {
     expect(resolve({ ...cloud, "sec-fetch-site": "same-origin" }, connectorRefresh, "GET").auth?.kind).toBe("session");
     expect(resolve({ ...cloud, "sec-fetch-site": "same-site" }, "/api/bots", "GET").auth?.kind).toBe("session");
     const paired = pairedToken();
-    expect(resolve({ host: "aibot-u-0123456789ab.fly.dev", "x-forwarded-proto": "https", cookie: `${cookieName}=${paired}` }, "/api/bots", "POST").auth?.kind).toBe("session");
+    expect(resolve({ host: "localhost:8799", cookie: `${cookieName}=${paired}` }, "/api/bots", "POST").auth?.kind).toBe("session");
     expect(provesSameOrigin(request({ host: "a.example", origin: "http://a.example" }))).toBe(true);
     expect(provesSameOrigin(request({ host: "a.example" }))).toBe(false);
     expect(provesSameOrigin(request({ host: "a.example", origin: "https://evil.example", "sec-fetch-site": "same-origin" }))).toBe(false);
@@ -464,25 +450,26 @@ describe("resolveRequestAuth", () => {
     const session = sessions.authenticate(token);
     if (!session) throw new Error("no session");
     const { ticket } = sessions.issueStreamTicket(session.id);
-    expect(resolve({ host: "bots.example.com" }, `/api/events?ticket=${ticket}`).auth?.kind).toBe("session");
-    expect(resolve({ host: "bots.example.com" }, `/api/events?ticket=${ticket}`).status).toBe(401);
+    expect(resolve({ host: "localhost:8799" }, `/api/events?ticket=${ticket}`).auth?.kind).toBe("session");
+    expect(resolve({ host: "localhost:8799" }, `/api/events?ticket=${ticket}`).status).toBe(401);
     const { ticket: other } = sessions.issueStreamTicket(session.id);
-    expect(resolve({ host: "bots.example.com" }, `/api/bots?ticket=${other}`).auth).toBeNull();
+    expect(resolve({ host: "localhost:8799" }, `/api/bots?ticket=${other}`).auth?.kind).toBe("loopback");
+    expect(resolve({ host: "localhost:8799" }, `/api/events?ticket=${other}`).auth?.kind).toBe("session");
   });
 
   it("enforces scope: a client-only session cannot manage pairing or write config", () => {
     const token = pairedToken(["client"]);
-    const denied = resolve({ host: "bots.example.com", authorization: `Bearer ${token}` }, "/api/auth/pairing", "POST");
+    const denied = resolve({ host: "localhost:8799", authorization: `Bearer ${token}` }, "/api/auth/pairing", "POST");
     expect(denied.status).toBe(403);
     expect(denied.error).toContain("lacks the admin scope");
     const mcpDenied = resolve(
-      { host: "bots.example.com", authorization: `Bearer ${token}` },
+      { host: "localhost:8799", authorization: `Bearer ${token}` },
       "/api/mcp/servers/github/test",
       "POST",
     );
     expect(mcpDenied.status).toBe(403);
     expect(mcpDenied.error).toContain("lacks the admin scope");
-    expect(resolve({ host: "bots.example.com", authorization: `Bearer ${token}` }, "/api/bots").auth?.kind).toBe("session");
+    expect(resolve({ host: "localhost:8799", authorization: `Bearer ${token}` }, "/api/bots").auth?.kind).toBe("session");
   });
 
   it.each([
@@ -509,7 +496,7 @@ describe("resolveRequestAuth", () => {
     expect(requiredScope(method, path.split("?")[0]!)).toBe("admin");
     const client = pairedToken(["client"]);
     const admin = pairedToken(["admin"]);
-    const headers = { host: "bots.example.com", "x-forwarded-proto": "https", origin: "https://bots.example.com" };
+    const headers = { host: "localhost:8799", origin: "http://localhost:8799", "sec-fetch-site": "same-origin" };
     const clientCredentials: Record<string, string>[] = [{ authorization: `Bearer ${client}` }, { cookie: `${cookieName}=${client}` }];
     for (const credential of clientCredentials) {
       const denied = resolve({ ...headers, ...credential }, path, method);
@@ -526,7 +513,7 @@ describe("resolveRequestAuth", () => {
     const session = sessions.authenticate(token);
     if (!session) throw new Error("no session");
     sessions.revoke(session.id);
-    const remote = resolve({ host: "bots.example.com", authorization: `Bearer ${token}` });
+    const remote = resolve({ host: "localhost:8799", authorization: `Bearer ${token}` });
     expect(remote.status).toBe(401);
     expect(remote.error).toMatch(/expired or was revoked; pair this device again/);
     expect(resolve({ host: "127.0.0.1:8799", cookie: `${cookieName}=${token}` })).toMatchObject({ auth: null, status: 401 });
@@ -571,7 +558,7 @@ describe("an IPC listener (ai-bot serve --tunnel) is remote by construction", ()
     expect(requestSource(overSocket({}))).toBe("unknown");
   });
 
-  it("never grants loopback trust over the socket, even with a loopback Host and no forwarded headers; a session works", () => {
+  it("never grants loopback trust over the socket, even with a loopback Host and no forwarded headers; old credentials remain refused", () => {
     const dir = mkdtempSync(join(tmpdir(), "aibot-auth-ipc-"));
     try {
       const sessions = new SessionRegistry({ file: join(dir, "sessions.json") });
@@ -584,7 +571,7 @@ describe("an IPC listener (ai-bot serve --tunnel) is remote by construction", ()
       const paired = sessions.exchange({ code, label: "phone", source: "203.0.113.9" });
       if (!paired.ok) throw new Error(paired.error);
       const admitted = resolveRequestAuth(overSocket({ host: "c-1.aibot.com", authorization: `Bearer ${paired.token}` }), gate);
-      expect(admitted.auth?.kind).toBe("session");
+      expect(admitted).toMatchObject({ auth: null, status: 403, error: remoteWorkspaceRefusal.error });
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -26,10 +26,10 @@ function preload({ company = true } = {}) {
   return { bridge, invoked };
 }
 
-test("the preload bridge reopens with no renderer-supplied address, and only on the company desktop", async () => {
+test("the preload does not reopen a retired organisation account", () => {
   const f = preload();
-  await f.bridge.organization.reopen("https://attacker.example.test", { verificationUri: "https://attacker.example.test" });
-  assert.deepEqual(f.invoked, [["organization:reopen"]]);
+  assert.equal(f.bridge.organization, undefined);
+  assert.deepEqual(f.invoked, []);
   assert.equal(preload({ company: false }).bridge.organization, undefined);
 });
 

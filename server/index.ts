@@ -1,4 +1,6 @@
 import "../shared/require-supported-host.mjs";
+import { legacyWorkspaceHistory, LEGACY_WORKSPACE_READ_ONLY } from "./legacy-workspace-history.ts";
+import { remoteWorkspaceRefusal, remoteWorkspaceRetirement, retiredWorkspacePath } from "../shared/retired-workspaces.ts";
 import { defaultBotPerson } from "../shared/default-bot.ts";
 import type { ImChannelId } from "../shared/im-channels.ts";
 import { createWeixinTransport, weixinTextMessage } from "./im-channels/weixin.ts";
@@ -147,7 +149,7 @@ import { canManage, canReach, inChargeOfEvery, livePeerRoster, livePeerRosterBlo
 import { containerComputerAction, containerComputerFrame, containerComputerStatus, containerExec, containerRuntimeStatus, localVmWakeAction, perBotLocalVmTarget, poolLocalVmTarget, SHARED_LOCAL_VM_TARGET, setupCommands, VM_WORKSPACE_GUEST, type LocalVmTarget, type Runtime } from "./container-computer.ts";
 import { containerComputerMcp } from "./local-vm-box.ts";
 import { attachedFileLine, attachForTurn, saveBotAttachment } from "./bot-attachment.ts";
-import { cacheUntilConfigChanges, ensureDirs, instanceConfigs, loadConfig, changedInstanceIds, engineLaunches, localVmIdleTimeoutMinutes, localVmMaxInstances, localVmMode, localVmPreservesInstalledApps, localVmResources, roomTurnTimeoutMinutes, mcpCallTimeoutMinutes, threadEventLogMaxBytes, threadEventLogRetentionDays, saveConfig, showToolCallsEnabled, claudeUserMcpEnabled, skillAuthoringEnabled, skillReviewEnabled, skillReviewSteps, autoRecallEnabled, captureQuietMs, roomMemoryCaptureEnabled, tidyHour, sharedComputersEnabled, ownerLendingEnabled, builtInBrowserEnabled, type AppConfig, vpsResources, vpsSshAlias, DATA_DIR, EVENTS_DIR, onConfigSaved, CLAUDE_API_INSTANCE, openCodeProviderKeys } from "./config.ts";
+import { cacheUntilConfigChanges, ensureDirs, instanceConfigs, loadConfig, changedInstanceIds, engineLaunches, localVmIdleTimeoutMinutes, localVmMaxInstances, localVmMode, localVmPreservesInstalledApps, localVmResources, roomTurnTimeoutMinutes, mcpCallTimeoutMinutes, threadEventLogMaxBytes, threadEventLogRetentionDays, saveConfig, showToolCallsEnabled, claudeUserMcpEnabled, skillAuthoringEnabled, skillReviewEnabled, skillReviewSteps, autoRecallEnabled, captureQuietMs, roomMemoryCaptureEnabled, tidyHour, sharedComputersEnabled, builtInBrowserEnabled, type AppConfig, vpsResources, vpsSshAlias, DATA_DIR, EVENTS_DIR, onConfigSaved, CLAUDE_API_INSTANCE, openCodeProviderKeys } from "./config.ts";
 import { splitNativeAppSources } from "./native-apps.ts";
 import { serveStatic } from "./static-files.ts";
 import { startUpkeep } from "./host/start-upkeep.ts";
@@ -384,6 +386,7 @@ import { ThreadStarters } from "./thread-starters.ts"; import { createConversati
 import { appendAdminAction, BOT_AUDIT_FIELDS, botAuditSnapshot, botChangeRows, TEAM_BOT_AUDIT_FIELDS, configChangeRows, flushAdminActivity, pruneAdminActivity, sharedSignIn, signInListsOf, type AdminActionRow, type AdminActor } from "./admin-activity.ts";
 import { frameForMember, memberBody, memberBot, memberFramePayload, noteSeen, notFoundFor, pathSubject, routineForViewer, routineRunVisible, routineVisible, sameAudience, VisibleSet, type FrameContext, type StreamSeen, type Viewer } from "./bot-visibility.ts";
 import { describeBrand, loadBrand } from "./brand.ts";
+import { publicStatus } from "./routes/public-status.ts";
 import { deliverSseFrame, openSseHeartbeat } from "./sse-fanout.ts"; import { createBotFrames, takesFrame, type BotFrameForm } from "./host/bot-frames.ts";
 
 // Keep these two last, so loading the route table leaves module start-up order as is.
@@ -508,6 +511,7 @@ const sessions = new SessionRegistry({
 const deviceLinks = new DeviceLinks(); const sharedComputers = new SharedComputers(id => sessions.isLive(id), new LentComputers(join(DATA_DIR, "lent-computers.json")), deviceLinks, lentCopies); sharedComputers.wokeAt = () => cloudPowerNow()?.sleptUntil() ?? null; let startedFromSleep = false;
 // A Cloud home's secrets come over the launcher's pipe, never this process's environment.
 const CLOUD_SECRETS = BOOT_CLOUD_SECRETS;
+const historicalWorkspace = legacyWorkspaceHistory(DATA_DIR);
 const CLOUD_ENV: NodeJS.ProcessEnv = { ...process.env, ...CLOUD_SECRETS };
 const CLOUD_HOME = cloudHomeConfiguration(CLOUD_ENV);
 const CLOUD_TEAM = CLOUD_HOME?.team ?? null, CLOUD_PERSONAL = CLOUD_HOME !== null && CLOUD_TEAM === null, TEAM_LABEL = CLOUD_TEAM ? { label: CLOUD_TEAM.name } : {};
@@ -515,7 +519,7 @@ const CLOUD_TEAM = CLOUD_HOME?.team ?? null, CLOUD_PERSONAL = CLOUD_HOME !== nul
 const appLanguage = (): string | undefined => cfg.language ?? CLOUD_TEAM?.language; const personLanguages = createPersonLanguages({ dataDir: DATA_DIR, configured: appLanguage, privateTo: (threadId) => teamHost.privateTo(threadId) }); const threadLanguage = personLanguages.forThread; setConversationLanguage(threadLanguage);
 if (CLOUD_HOME) { repairMovedWorkspacePaths(DATA_DIR); acceptLegacyOrigins(CLOUD_HOME.legacyOrigins); }
 if (CLOUD_PERSONAL) sessions.requireAdmin(userError("serverError.cloud.personal"));
-const lendingEnabled = () => sharedComputersEnabled(cfg) || CLOUD_HOME !== null || ownHome.here(); const ownerLends = () => ownerLendingEnabled(cfg) && ownHome.takesMove(); const botLending = () => lendingEnabled() || (ownerLends() && sharedComputers.anyLent()); // ownerLends: a server only its one owner signs in to (own-home.ts) takes that owner's computer by default, never anyone else's (routes/shared-computers.ts); the desktop asks its person first, and the public description stays as it was.
+const lendingEnabled = () => false; const ownerLends = () => false; const botLending = () => false;
 const CLOUD_HOME_LENDER = "cloud-home";
 
 const cloudRoutineAuthors = CLOUD_HOME ? createCloudRoutineAuthors(join(DATA_DIR, "lending-routines.json")) : null;
@@ -2537,7 +2541,7 @@ const outsideLineage = createOutsideLineage({
   writer: (routineId) => cloudRoutineAuthors?.writer(routineId), starters: (threadId) => cloudThreadStarters(threadId), guestOpened: cloudGuestOpened, ownerPerson: cloudOwnerPerson,
   node: (id) => coordinator.node(id), active: () => coordinator.active(), language: (threadId) => threadLanguage(threadId),
 });
-const { outsideDrivenThread, cloudGuestDriven, cloudGuestDrivenHandoff, outsideWorkStaysHere, confinedWhy, guestEngineRefusal } = outsideLineage; const botApiManager = new BotApiManager(), /** One person's server (own-home.ts: no members, at most one admin and by address), read live; a personal Cloud is its owner's. */ botApiAsOwnerAvailable = () => sharedWorkspaceFullAccessEnabled() || (!HOSTED_WORKSPACE && !CLOUD_TEAM && oneOwner({ managed: false, shared: sharedMembership(), admins: signInAllowList().admins })); /** Fenced unless its key acts as the owner now (bot-api-host.ts). */ function restrictedExternalThread(id: string): boolean { const owner = store.botByThread(id), task = owner && store.taskByThread(owner.id, id); return Boolean(task?.imChannel || (owner && task?.botApi && !(task.botApiAsOwner && botApiManager.actsAsOwner(owner.id) && botApiAsOwnerAvailable()))); }
+const { outsideDrivenThread, cloudGuestDriven, cloudGuestDrivenHandoff, outsideWorkStaysHere, confinedWhy, guestEngineRefusal } = outsideLineage; const botApiManager = new BotApiManager(), /** One person's server (own-home.ts: no members, at most one admin and by address), read live; a personal Cloud is its owner's. */ botApiAsOwnerAvailable = () => sharedWorkspaceFullAccessEnabled() || (!HOSTED_WORKSPACE && !CLOUD_TEAM && oneOwner({ managed: false, shared: sharedMembership(), admins: signInAllowList().admins })); /** Fenced unless its key acts as the owner now (bot-api-host.ts). */ function restrictedExternalThread(id: string): boolean { if (historicalWorkspace.thread(id)) return true; const owner = store.botByThread(id), task = owner && store.taskByThread(owner.id, id); return Boolean(task?.imChannel || (owner && task?.botApi && !(task.botApiAsOwner && botApiManager.actsAsOwner(owner.id) && botApiAsOwnerAvailable()))); }
 const { messagePage, messagePageBefore, messageWindow } = messagePages(store); const setupRecovery = createSetupRecovery(store);
 const replyVoiceNotes = createReplyVoiceNotes({ store, config: () => cfg, voiceReady: tts.voiceReady, speak: tts.speak, save: saveAudio, remove: deleteAttachment, redact: redactSecretsInText, language: threadLanguage });
 const { cloudLendingTurn, cloudLendingRefusalNotice, cloudLendingRefusalForBot, cloudLendingRefusal, cloudThreadStarters, cloudBotOpened, cloudLendingView, cloudReportFromOthers, handsOnLending, handedInUnproven, roomTurnStarted, roomTurnEnded, roomRun } = createCloudLendingTurns({
@@ -4836,7 +4840,7 @@ const memoryUpkeep = createMemoryUpkeep({
   sourceLabel: (botId, threadId) => memorySourceLabel({ room: store.groupByThread(threadId), task: store.taskByThread(teamHost.baseBotId(botId), threadId), threadId }),
   mayCapture: (botId, threadId) => {
     const room = store.groupByThread(threadId);
-    if (cloudGuestDriven(threadId)) return false;
+    if (cloudGuestDriven(threadId) || historicalWorkspace.thread(threadId)) return false;
     return !room || roomCaptureAllowed(room, store.bot(teamHost.baseBotId(botId)));
   },
   restoreTurn: (botId, threadId, turnId) => {
@@ -4848,7 +4852,7 @@ const memoryUpkeep = createMemoryUpkeep({
     return captureTurnFor(threadId, turnId);
   },
   ...(lendingMemory ? { writing: <T>(botId: string, write: () => T): T => lendingMemory.trustedWrite(botId, write) } : {}),
-  conversations: (botId, since, until, cursors) => CLOUD_TEAM ? [] : dreamBatch(store, teamHost.baseBotId(botId), since, (threadId) => !routines?.runForThread(threadId) && !threadScoped(teamHost.baseBotId(botId), threadId) && (!CLOUD_PERSONAL || cloudOwnerOnlyThread(threadId)), CLOUD_PERSONAL ? (sender) => cloudProvenOwnerPerson(sender?.id) : undefined, until, cursors),
+  conversations: (botId, since, until, cursors) => CLOUD_TEAM ? [] : dreamBatch(store, teamHost.baseBotId(botId), since, (threadId) => !historicalWorkspace.thread(threadId) && !routines?.runForThread(threadId) && !threadScoped(teamHost.baseBotId(botId), threadId) && (!CLOUD_PERSONAL || cloudOwnerOnlyThread(threadId)), CLOUD_PERSONAL ? (sender) => cloudProvenOwnerPerson(sender?.id) : undefined, until, cursors),
   quietMs: () => captureQuietMs(cfg), tidyHour: () => tidyHour(cfg), dreamer: () => proactive.dreamer(),
   log: (line) => console.log(line),
 });
@@ -4872,6 +4876,7 @@ bus.subscribe((event: RuntimeEvent) => {
 });
 
 function captureTurnFor(threadId: string, turnId: string): CaptureTurn | null {
+  if (historicalWorkspace.thread(threadId)) return null;
   const path = store.activePath(threadId);
   const replyAt = path.findLastIndex((message) => message.role === "bot" && message.kind === "text" && message.turnId === turnId);
   if (replyAt < 0) return null;
@@ -4948,6 +4953,7 @@ function roomCaptureAllowed(room: GroupRecord, bot: BotRecord | null | undefined
 }
 
 function captureRoomTurnFor(threadId: string, botId: string, turnId: string): CaptureTurn | null {
+  if (historicalWorkspace.thread(threadId)) return null;
   const path = store.activePath(threadId);
   const replyAt = path.findLastIndex((message) => message.role === "bot" && message.kind === "text" && message.turnId === turnId && message.from?.botId === botId);
   if (replyAt < 0) return null;
@@ -6819,7 +6825,7 @@ class DirectSendRefused extends Error {
   }
 }
 
-function directSendRefusal(botId: string, threadId: string): DirectSendRefused | null { const standIn = store.standIns.get(botId); if (standIn) return new DirectSendRefused(409, { error: botMoveRefusal(standIn)!, code: "moved" });
+function directSendRefusal(botId: string, threadId: string): DirectSendRefused | null { if (historicalWorkspace.thread(threadId)) return new DirectSendRefused(410, { code: "historical_workspace_read_only", error: LEGACY_WORKSPACE_READ_ONLY }); const standIn = store.standIns.get(botId); if (standIn) return new DirectSendRefused(409, { error: botMoveRefusal(standIn)!, code: "moved" });
   try {
     assertWithinBudget(cfg, DATA_DIR); usageCapGate.assertTurn(botId, true, threadLanguage(threadId));
   } catch (error) {
@@ -7131,7 +7137,11 @@ function threadTitleGate(bot: Pick<BotRecord, "id" | "modelSelection">): { ok: t
 const titleRegenerations = new Set<string>();
 
 /** The turn's start saves its thread's bookkeeping (title, last asked, read) once, when its synchronous part returns. */
-function startTurn(...args: Parameters<typeof beginTurn>): ReturnType<typeof beginTurn> { return batchSaves(() => beginTurn(...args)); }
+function startTurn(...args: Parameters<typeof beginTurn>): ReturnType<typeof beginTurn> {
+  const threadId = args[2]?.threadId ?? store.bot(args[0])?.threadId;
+  if (threadId && historicalWorkspace.thread(threadId)) return Promise.reject(new Error(LEGACY_WORKSPACE_READ_ONLY));
+  return batchSaves(() => beginTurn(...args));
+}
 async function beginTurn(
   botId: string,
   text: string,
@@ -12001,6 +12011,9 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
     return json(res, 400, { error: "invalid request URL" });
   }
   const path = url.pathname;
+  if (retiredWorkspacePath(path)) return json(res, 410, remoteWorkspaceRefusal);
+  if (remoteWorkspaceRetirement.localAuthenticationPaths.some(prefix => path === prefix || path.startsWith(prefix + "/")) && (isProxied(req) || !isLoopbackHost(req.headers.host))) return json(res, 403, remoteWorkspaceRefusal);
+  if (!["GET", "HEAD", "OPTIONS"].includes(req.method ?? "GET") && path.split("/").some(id => historicalWorkspace.thread(id) || historicalWorkspace.routine(id))) return json(res, 410, { code: "historical_workspace_read_only", error: LEGACY_WORKSPACE_READ_ONLY });
   if (HOSTED_WORKSPACE && path !== "/api/health") return json(res, 503, { error: HOSTED_ACCESS_RETIRED, code: "enterprise_hosting_retired" });
   if (req.method === "GET" && path === "/.well-known/aibot/environment") {
     res.writeHead(308, { location: "/.well-known/ai-bot/environment" });
@@ -12139,14 +12152,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
         res.setHeader("set-cookie", serializeSessionCookie(SESSION_COOKIE, presented, { secure, maxAgeSeconds: cookieMaxAgeSeconds(gate.auth.session) }));
       }
     }
-    // Public reachability probe: a stranger learns only the app name; pid and the static flag stay behind the gate.
-    if (method === "GET" && path === "/api/health" && !gate.auth) {
-      return json(res, 200, { app: "ai-bot" });
-    }
-    // Public: the sign-in page needs the deployment's name and icon, and it holds nothing secret.
-    if (method === "GET" && path === "/api/brand" && !gate.auth) {
-      return json(res, 200, loadBrand());
-    }
+    if (!gate.auth && publicStatus({ method, path, res, json })) return;
     if (!gate.auth) return json(res, gate.status, { error: gate.error });
     if (cloudPower && gate.auth.kind === "session") cloudPower.request(path, req.headers, res); // someone using a Cloud home keeps it awake
     const auth = gate.auth;

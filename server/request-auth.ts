@@ -1,6 +1,7 @@
 // Loopback requests (Host and Origin both loopback) or paired sessions (bearer, cookie, stream ticket); a session swaps the loopback rule for same-origin (CSRF) and a scope check.
 // Browsers never get loopback trust: a page a bot opens is a browser on this machine too.
 import { TEAM_LEFT_REFUSAL } from "../shared/cloud-hints.ts";
+import { remoteWorkspaceRefusal } from "../shared/retired-workspaces.ts";
 import { isRetiredCompanionHeader, isStoredSessionCredential, storedSessionCookie } from "../shared/storage-identity.mjs";
 import type { IncomingMessage } from "node:http";
 import { timingSafeEqual } from "node:crypto";
@@ -685,6 +686,9 @@ export function resolveRequestAuth(req: IncomingMessage, options: ResolveOptions
   }
 
   if (session && via) {
+    if (isProxied(req) || !isLoopbackHost(headerValue(req.headers.host)) || session.membershipAuthority || session.teamRole || session.moveIn) {
+      return deny(403, remoteWorkspaceRefusal.error);
+    }
     if (via === "cookie" && !isSameOrigin(req)) return deny(403, "forbidden: cross-origin request");
     // A browser sign-in's session is its cookie, never a bearer token.
     if (via === "bearer" && session.cookieOnly) return deny(401, "unauthorized: this session belongs to a browser; sign in with a pairing code");

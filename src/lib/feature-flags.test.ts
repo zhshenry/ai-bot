@@ -61,12 +61,12 @@ describe("experimental feature flags", () => {
     expect(showToolCallsEnabled({ features: { showToolCalls: true } })).toBe(true);
   });
 
-  it("keeps computer sharing off unless the server says it is on", () => {
+  it("does not restore computer borrowing from an old server config", () => {
     expect(sharedComputersEnabled(null)).toBe(false);
     expect(sharedComputersEnabled({})).toBe(false);
     expect(sharedComputersEnabled({ features: {} })).toBe(false);
     expect(sharedComputersEnabled({ features: { sharedComputers: false } })).toBe(false);
-    expect(sharedComputersEnabled({ features: { sharedComputers: true } })).toBe(true);
+    expect(sharedComputersEnabled({ features: { sharedComputers: true } })).toBe(false);
   });
 
   it("keeps Learn from group chats off until it is switched on", () => {

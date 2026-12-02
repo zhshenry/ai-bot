@@ -520,7 +520,7 @@
     },
     {
       "name": "find_tool",
-      "description": "Find an AI Bot tool that is not in your tool list. Say what you want to do in a few words, or give the tool's name. Each match comes back with its description and exact input schema; run one with use_tool. Tools reached this way: list_shared_computers, shared_computer, assignment_status, usage_limits, list_threads, rename_thread, list_models, vm_exec, show_widget, show_html, create_bot, list_team_library, manage_room, decide, extract, what_changed, edit_image, generate_image, retry_thread, memory_log, session_search, trigger_info, trigger, delete_trigger, wait_until, list_waits, cancel_wait, check_back, propose_profile, propose_model, propose_team_memory, skills_list, skill_manage, mcp_server, app_settings.",
+      "description": "Find an AI Bot tool that is not in your tool list. Say what you want to do in a few words, or give the tool's name. Each match comes back with its description and exact input schema; run one with use_tool. Tools reached this way: assignment_status, usage_limits, list_threads, rename_thread, list_models, vm_exec, show_widget, show_html, create_bot, list_team_library, manage_room, decide, extract, what_changed, edit_image, generate_image, retry_thread, memory_log, session_search, trigger_info, trigger, delete_trigger, wait_until, list_waits, cancel_wait, check_back, propose_profile, propose_model, propose_team_memory, skills_list, skill_manage, mcp_server, app_settings.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
