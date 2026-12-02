@@ -131,7 +131,7 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
             res.end(`data: ${JSON.stringify({ error: { message: turn.plan.error } })}\n\ndata: [DONE]\n\n`);
             return;
           }
-          res.writeHead(turn.plan.errorStatus ?? 400, { "content-type": "application/json" });
+          res.writeHead(turn.plan.errorStatus ?? 400, { "content-type": "application/json", ...(turn.plan.retryAfter ? { "retry-after": turn.plan.retryAfter } : {}) });
           res.end(JSON.stringify({ error: { message: turn.plan.error } }));
           return;
         }

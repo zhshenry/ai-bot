@@ -7,7 +7,7 @@ import { defaultDataDir } from "./data-dir.ts";
 import { PI_AGENT_DRIVER, PI_AGENT_INSTANCE } from "../shared/pi-agent.ts";
 import { migratePiModelConnections } from "./pi-model-migration.ts";
 import { workspaceCredentials } from "./credential-store.ts";
-import { PROVIDER_CREDENTIALS } from "./provider-credentials.ts";
+import { PROVIDER_CREDENTIALS, providerCredentialScope } from "./provider-credentials.ts";
 import { signInFromEnv } from "./sign-in-env.ts";
 export { signInFromEnv };
 import { join } from "node:path";
@@ -604,6 +604,9 @@ export function loadConfig(): AppConfig {
   if (env.AI_BOT_MINIMAX_TTS_KEY !== undefined) cfg.tts.minimaxKey = env.AI_BOT_MINIMAX_TTS_KEY;
   cfg.decider = { ...cfg.decider };
   if (env.AI_BOT_JEV_API_KEY !== undefined) cfg.decider.key = env.AI_BOT_JEV_API_KEY;
+  if (cfg.live?.key?.startsWith("credential:") && env.AI_BOT_OPENAI_LIVE_KEY !== undefined) {
+    cfg.live.key = workspaceCredentials(DATA_DIR).read(cfg.live.key, providerCredentialScope("live", "key", { ...cfg.live }));
+  }
   cfg.live = liveConfigWithEnv(cfg.live, env);
   cfg.imageGen = { ...cfg.imageGen };
   if (env.AI_BOT_SILICONFLOW_IMAGE_KEY !== undefined) cfg.imageGen.siliconflowKey = env.AI_BOT_SILICONFLOW_IMAGE_KEY;

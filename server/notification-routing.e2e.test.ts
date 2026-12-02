@@ -1,31 +1,18 @@
-import { spawn, type ChildProcess } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
+import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-
+import { launchVerificationServer, type VerificationServer } from "../scripts/control-ai-bot.ts";
 import type { HandoffView } from "./coordinator.ts";
-import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
-import { freePortBlock } from "./testing/ports.ts";
+import { piTaskFixture } from "./testing/pi-task-fixture.ts";
 import { openSse } from "./testing/sse.ts";
 
-// The ordinary turn is pinned first: a gate that suppressed everything would pass every quiet case.
-
-const SERVER_DIR = dirname(fileURLToPath(import.meta.url));
-const ROOT = join(SERVER_DIR, "..");
-const FAKE_CLAUDE = join(SERVER_DIR, "testing", "fake-claude-cli.ts");
-const FAKE_ACP = join(SERVER_DIR, "testing", "fake-acp-cli.ts");
 const TEST_CAPABILITY_KEY = "notification-routing-fixture-capability";
 const TAGGED_REPLY = "Draft is up.\n\n@you three open questions are blocking Section 2 & 3.";
 
-let child: ChildProcess;
-let home = "";
-let base = "";
-let stderr = "";
-let dumpFile = "";
+const PEER_REPLY = "The fixture report is ready.";
+let fixture: VerificationServer;
+let tasks: ReturnType<typeof piTaskFixture>;
+let base: string;
 
 const api = async (
   method: string,
@@ -62,17 +49,25 @@ const botState = async (botId: string) =>
 const groupState = async (groupId: string) =>
   (await state(40)).groups.find((candidate: { id: string }) => candidate.id === groupId);
 
-const createBot = async (name: string, instanceId: string, model = "claude-sonnet-5") => {
-  const created = (await api("POST", "/api/bots", {})).body.bot;
-  // notifications on, explicitly: a silent bot would pass the "no banner" assertions for the wrong reason
-  const patched = await api("PATCH", `/api/bots/${created.id}`, {
-    name,
-    notifications: true,
-    modelSelection: { instanceId, model },
-  });
-  expect(patched.status).toBe(200);
-  return patched.body.bot;
+const createBot = async (name: string, behavior: "quick" | "tagger" | "stuck" | "curious" | "capped" = "quick") => {
+  const created = await api("POST", "/api/bots", { name, notifications: true });
+  expect(created.status, JSON.stringify(created.body)).toBe(201);
+  const bot = created.body.bot;
+  const plan = behavior === "tagger" ? { reply: TAGGED_REPLY }
+    : behavior === "stuck" ? { gateFile: join(fixture.info.dataDir, bot.id + ".gate") }
+    : behavior === "capped" ? { error: "You have reached your usage limit." }
+    : behavior === "curious" ? { steps: [{ tool: "ask_user", arguments: { questions: [{ question: "Which color?", options: [{ label: "Red" }, { label: "Blue" }] }] } }] }
+    : { reply: PEER_REPLY };
+  tasks.setPlan(bot.id, plan);
+  return bot;
 };
+
+function coordinate(botId: string, peerId: string, consult: boolean, failed = false) {
+  tasks.setPlan(botId, { turns: [
+    { steps: [{ tool: "coordinate_bots", arguments: { bot_ids: [peerId], message: "Check the fixture report.", consult } }], reply: "Requested the report." },
+    { expectContextIncludes: [failed ? "usage limit" : PEER_REPLY], reply: failed ? "Reviewed the delegation failure." : "Reviewed the result." },
+  ] });
+}
 
 const cleanup = async (groupIds: Array<string | undefined>, botIds: string[]) => {
   for (const groupId of groupIds) {
@@ -86,103 +81,12 @@ const cleanup = async (groupIds: Array<string | undefined>, botIds: string[]) =>
 };
 
 beforeAll(async () => {
-  chmodSync(FAKE_CLAUDE, 0o755);
-  chmodSync(FAKE_ACP, 0o755);
-  home = mkdtempSync(join(tmpdir(), "aibot-notification-routing-"));
-  const data = join(home, ".aibot");
-  mkdirSync(data, { recursive: true });
-  dumpFile = join(home, "quick-dump.json");
-  writeFileSync(join(data, "config.json"), JSON.stringify({
-    // These tests compare whole conversations; a setup card refreshing after a rename would change under them.
-    features: { smartSetupChoices: false },
-    instances: {
-      // answers at once; its dump is the only place to read the per-boot comms token the internal endpoints need
-      quick: {
-        driver: "claudeAgent",
-        displayName: "Quick fixture",
-        environment: { FAKE_CLAUDE_MODE: "happy", FAKE_CLAUDE_DUMP: dumpFile },
-        config: { cli: FAKE_CLAUDE },
-      },
-      tagger: {
-        driver: "claudeAgent",
-        displayName: "Tagger fixture",
-        environment: {
-          FAKE_CLAUDE_MODE: "happy",
-          FAKE_CLAUDE_REPLIES: JSON.stringify(Array.from({ length: 8 }, () => TAGGED_REPLY)),
-        },
-        config: { cli: FAKE_CLAUDE },
-      },
-      // never finishes, so a bot is held mid-room long enough to ask for hands
-      stuck: {
-        driver: "claudeAgent",
-        displayName: "Stuck fixture",
-        environment: { FAKE_CLAUDE_MODE: "hang" },
-        config: { cli: FAKE_CLAUDE },
-      },
-      // stops mid-turn to ask the person a question no rule may answer
-      curious: {
-        driver: "grokAgent",
-        displayName: "Curious fixture",
-        environment: { FAKE_ACP_MODE: "question" },
-        config: { cli: FAKE_ACP, fullAuto: true },
-      },
-      // hands one piece of work (not a consultation) to the first teammate list_bots shows, then reviews its result
-      lead: {
-        driver: "grokAgent",
-        displayName: "Lead fixture",
-        environment: { FAKE_ACP_MODE: "delegate-peer" },
-        config: { cli: FAKE_ACP, fullAuto: true },
-      },
-      // every turn stops on the account's usage cap
-      capped: {
-        driver: "claudeAgent",
-        displayName: "Capped fixture",
-        environment: { FAKE_CLAUDE_MODE: "usage-limit" },
-        config: { cli: FAKE_CLAUDE },
-      },
-      // consults the first teammate list_bots shows through the real agents proxy, and its resume says it saw the result
-      asker: {
-        driver: "grokAgent",
-        displayName: "Asker fixture",
-        environment: { FAKE_ACP_MODE: "ask-peer" },
-        config: { cli: FAKE_ACP, fullAuto: true },
-      },
-    },
-  }));
-  const port = await freePortBlock([0, 1]);
-  base = `http://127.0.0.1:${port}`;
-  child = spawn(process.execPath, [join(SERVER_DIR, "index.ts")], {
-    cwd: ROOT,
-    env: {
-      ...(process.env.PATH ? { PATH: process.env.PATH } : {}),
-      ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-      HOME: home,
-      USERPROFILE: home,
-      AI_BOT_PORT: String(port),
-      AI_BOT_WEBHOOK_PORT: String(port + 1),
-      AI_BOT_TEST_INTERNAL_CAPABILITY_KEY: TEST_CAPABILITY_KEY,
-    },
-    stdio: ["ignore", "pipe", "pipe"],
-  });
-  child.stderr!.on("data", (chunk) => (stderr += chunk));
-
-  const deadline = Date.now() + 20_000;
-  for (;;) {
-    if (child.exitCode !== null) throw new Error(`server exited ${child.exitCode}: ${stderr}`);
-    try {
-      if ((await fetch(`${base}/api/health`)).status === 200) break;
-    } catch {
-    }
-    if (Date.now() >= deadline) throw new Error(`server never became healthy: ${stderr}`);
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-
+  fixture = await launchVerificationServer({ AI_BOT_TEST_INTERNAL_CAPABILITY_KEY: TEST_CAPABILITY_KEY }, undefined, undefined, undefined, undefined, { scripted: true });
+  base = fixture.info.url;
+  tasks = piTaskFixture(fixture.info.dataDir, api);
 }, 45_000);
 
-afterAll(async () => {
-  if (child) await waitForExit(child, { signal: "SIGTERM" });
-  if (home) await removeTempDir(home);
-});
+afterAll(async () => { await fixture?.close(); });
 
 describe("an ordinary turn still announces itself", () => {
   it("badges the bot and banners the person when a person asked", async () => {
@@ -199,7 +103,7 @@ describe("an ordinary turn still announces itself", () => {
         20_000,
       );
       expect(frame.notification).toMatchObject({ threadId: bot.threadId, title: "Herald finished" });
-      expect(frame.notification.body).toContain("hello from fake claude");
+      expect(frame.notification.body).toContain(PEER_REPLY);
       expect(frame.notification.groupId).toBeUndefined();
       await expect.poll(async () => (await botState(bot.id))?.unread, { timeout: 20_000 }).toBe(true);
     } finally {
@@ -354,7 +258,7 @@ describe("a reply that tags the person", () => {
 });
 
 describe("bot-to-bot coordination is recorded, not announced", () => {
-  const handoffs = () => readHandoffs(join(home, ".aibot"));
+  const handoffs = () => readHandoffs(fixture.info.dataDir);
   const consultation = async (requestId: string) => {
     await expect.poll(() => handoffs().some((node) => node.id === requestId), { timeout: 15_000 }).toBe(true);
     return handoffs().find((node) => node.id === requestId)!;
@@ -362,7 +266,8 @@ describe("bot-to-bot coordination is recorded, not announced", () => {
 
   it("runs a consultation round trip with no badge or banner for the peer, and resumes the asker once", async () => {
     const peer = await createBot("Ink", "quick");
-    const asker = await createBot("Pen", "asker");
+    const asker = await createBot("Pen");
+    coordinate(asker.id, peer.id, true);
     const stream = await openSse(`${base}/api/events`);
     try {
       // Seeded unread, or the "no badge" checks below would pass for a hop that had just cleared it.
@@ -372,14 +277,14 @@ describe("bot-to-bot coordination is recorded, not announced", () => {
 
       expect((await api("POST", `/api/bots/${asker.id}/messages`, { text: "Pen, ask Ink whether it can take the deploy." })).status).toBe(202);
       await expect.poll(async () => ((await botState(asker.id))?.messages ?? []).some(
-        (message: { text?: string }) => message.text === "woke after delegation: saw the result",
+        (message: { text?: string }) => message.text === "Reviewed the result.",
       ), { timeout: 40_000 }).toBe(true);
       const exchange = () => handoffs().filter((node) => node.botId === asker.id || node.botId === peer.id);
       await expect.poll(() => exchange().map((node) => node.status), { timeout: 20_000 }).toEqual(["completed", "completed"]);
       const [root, consult] = exchange() as [HandoffView, HandoffView];
       expect(root).toMatchObject({ botId: asker.id, threadId: asker.threadId });
       expect(root.parentId).toBeUndefined();
-      expect(consult).toMatchObject({ botId: peer.id, parentId: root.id, mode: "consult", reply: "resume", result: expect.stringContaining("hello from fake claude") });
+      expect(consult).toMatchObject({ botId: peer.id, parentId: root.id, mode: "consult", reply: "resume", result: expect.stringContaining(PEER_REPLY) });
 
       const current = await state(40);
       const ink = current.bots.find((candidate: { id: string }) => candidate.id === peer.id);
@@ -392,7 +297,7 @@ describe("bot-to-bot coordination is recorded, not announced", () => {
       const replied = pen.messages.find(
         (message: { kind: string; tool?: { name?: string } }) => message.kind === "activity" && message.tool?.name === "Ink replied",
       );
-      expect(replied?.tool?.output).toContain("hello from fake claude");
+      expect(replied?.tool?.output).toContain(PEER_REPLY);
       expect(replied?.threadRef).toMatchObject({ botId: peer.id, threadId: consult.threadId });
       expect(ink.unread).toBe(true);
 
@@ -407,16 +312,17 @@ describe("bot-to-bot coordination is recorded, not announced", () => {
       // The hand-off turn is not the end of the job: no "done" then, and none when the results come back to the bot that
       // asked. One "done", with the reviewed answer.
       expect(notified.map((notification) => notification?.kind), JSON.stringify(notified)).toEqual(["done"]);
-      expect(notified[0]).toMatchObject({ title: "Pen finished", body: expect.stringContaining("saw the result") });
+      expect(notified[0]).toMatchObject({ title: "Pen finished", body: expect.stringContaining("Reviewed the result.") });
     } finally {
       stream.close();
       await cleanup([], [asker.id, peer.id]);
     }
   }, 60_000);
 
-  const delegate = async (employeeEngine: string) => {
-    const employee = await createBot("Ink", employeeEngine);
-    const lead = await createBot("Pen", "lead");
+  const delegate = async (behavior: "quick" | "capped") => {
+    const employee = await createBot("Ink", behavior);
+    const lead = await createBot("Pen");
+    coordinate(lead.id, employee.id, false, behavior === "capped");
     const stream = await openSse(`${base}/api/events`);
     expect((await api("POST", `/api/bots/${lead.id}/messages`, { text: "Pen, hand the export to Ink." })).status).toBe(202);
     const work = () => handoffs().find((node) => node.botId === employee.id);
@@ -436,7 +342,7 @@ describe("bot-to-bot coordination is recorded, not announced", () => {
       expect(work).toMatchObject({ mode: "work", status: "completed" });
       expect(notified.filter((notification) => notification?.botId === employee.id), JSON.stringify(notified)).toEqual([]);
       expect(notified.map((notification) => [notification?.botId, notification?.kind]), JSON.stringify(notified)).toEqual([[lead.id, "done"]]);
-      expect(notified[0]).toMatchObject({ threadId: lead.threadId, title: "Pen finished", body: expect.stringContaining("saw the result") });
+      expect(notified[0]).toMatchObject({ threadId: lead.threadId, title: "Pen finished", body: expect.stringContaining("Reviewed the result.") });
     } finally {
       await cleanup([], [lead.id, employee.id]);
     }
@@ -448,7 +354,7 @@ describe("bot-to-bot coordination is recorded, not announced", () => {
       expect(work).toMatchObject({ status: "failed" });
       const leadLines = (await api("GET", `/api/threads/${lead.threadId}/messages`)).body.messages as Array<{ kind: string; text?: string; tool?: { name?: string; ok?: boolean } }>;
       expect(leadLines.some((line) => line.kind === "activity" && line.tool?.name?.startsWith("Ink — failed") && /usage limit/.test(line.tool.name)), JSON.stringify(leadLines)).toBe(true);
-      expect(leadLines.at(-1)?.kind === "digest" ? leadLines.at(-2)?.text : leadLines.at(-1)?.text).toContain("woke after delegation failure");
+      expect(leadLines.at(-1)?.kind === "digest" ? leadLines.at(-2)?.text : leadLines.at(-1)?.text).toContain("Reviewed the delegation failure.");
       const fromEmployee = notified.filter((notification) => notification?.botId === employee.id);
       expect(fromEmployee.map((notification) => notification?.kind), JSON.stringify(notified)).toEqual(["notice"]);
       expect(fromEmployee[0]?.body).toContain("reached its limit");
@@ -460,14 +366,15 @@ describe("bot-to-bot coordination is recorded, not announced", () => {
 
   it("does not announce results coming back into a thread a bot opened", async () => {
     const boss = await createBot("Ledger", "quick");
-    const asker = await createBot("Stylus", "asker");
+    const asker = await createBot("Stylus");
     const peer = await createBot("Quill", "quick");
+    coordinate(asker.id, peer.id, true);
     const stream = await openSse(`${base}/api/events`);
     try {
       const assigned = await api(
         "POST",
         "/api/internal/coordinate-bots",
-        { botIds: [asker.id], message: "Stylus, ask Quill whether the deploy can go.", thread: "new" },
+        { botIds: [asker.id], message: "Stylus, ask Quill whether the deploy can go.", thread: "standing" },
         await capability(boss.id, boss.threadId),
       );
       expect(assigned.status, JSON.stringify(assigned.body)).toBe(200);
@@ -490,22 +397,19 @@ describe("bot-to-bot coordination is recorded, not announced", () => {
     }
   }, 90_000);
 
-  it("announces a thread a bot opened for itself only once the person asks in it", async () => {
+  it("a retired self-thread raises no notification and a person writing in the main chat still receives one", async () => {
     const bot = await createBot("Margin", "quick");
     const stream = await openSse(`${base}/api/events`);
     try {
       const opened = await api("POST", "/api/internal/threads", { title: "Sort the notes", message: "Sort the notes by date." }, await capability(bot.id, bot.threadId));
-      expect(opened.status, JSON.stringify(opened.body)).toBe(201);
-      await expect.poll(async () => ((await botState(bot.id))?.tasks ?? [])
-        .find((task: { threadId: string }) => task.threadId === opened.body.threadId)?.unread, { timeout: 20_000 }).toBe(true);
+      expect(opened).toMatchObject({ status: 410, body: { code: "continuous_chat" } });
 
       expect((await api("PATCH", `/api/bots/${bot.id}`, { name: "Margin observed" })).status).toBe(200);
       await stream.until((candidate) => candidate.kind === "bot" && candidate.bot?.id === bot.id && candidate.bot?.name === "Margin observed");
       const notified = stream.frames.filter((candidate) => candidate.kind === "notify").map((candidate) => candidate.notification);
-      expect(notified.filter((notification) => notification?.threadId === opened.body.threadId), JSON.stringify(notified)).toEqual([]);
-
-      expect((await api("POST", `/api/bots/${bot.id}/messages`, { text: "and the old ones?", threadId: opened.body.threadId })).status).toBe(202);
-      const frame = await stream.until((candidate) => candidate.kind === "notify" && candidate.notification?.threadId === opened.body.threadId, 20_000);
+      expect(notified.filter(notification => notification?.botId === bot.id)).toEqual([]);
+      expect((await api("POST", `/api/bots/${bot.id}/messages`, { text: "and the old ones?", threadId: bot.threadId })).status).toBe(202);
+      const frame = await stream.until(candidate => candidate.kind === "notify" && candidate.notification?.threadId === bot.threadId, 20_000);
       expect(frame.notification).toMatchObject({ kind: "done", title: "Margin observed finished" });
     } finally {
       stream.close();
@@ -569,7 +473,7 @@ describe("bot-to-bot coordination is recorded, not announced", () => {
       expect((await botState(peer.id))?.unread).toBeFalsy();
 
       expect((await api("PATCH", `/api/bots/${peer.id}`, {
-        modelSelection: { instanceId: "quick", model: "claude-sonnet-5" },
+        modelSelection: { instanceId: "pi-agent", model: "fixture-model" },
       })).status).toBe(200);
       expect((await api("POST", `/api/bots/${peer.id}/messages`, { text: "back? tell me when" })).status).toBe(202);
       const frame = await stream.until(
@@ -589,7 +493,7 @@ describe("bot-to-bot coordination is recorded, not announced", () => {
 
   it("still buzzes when a peer's turn stops to ask the person a question", async () => {
     const asker = await createBot("Quill", "quick");
-    const peer = await createBot("Sage", "curious", "fake-model");
+    const peer = await createBot("Sage", "curious");
     // On "Ask for approval" a peer's question is the person's; at Full access its asker answers it instead.
     for (const bot of [asker, peer]) expect((await api("PATCH", `/api/bots/${bot.id}`, { approvalMode: "ask", applyToAllThreads: true })).status).toBe(200);
     const stream = await openSse(`${base}/api/events`);

@@ -504,16 +504,6 @@ export function createBotPatchRoutes(deps: BotPatchRouteDeps): RouteHandler {
           return json(res, 400, { error: "Choose Ask for the selected thread before changing providers with elevated permissions" });
         }
       }
-      if (
-        requestedApprovalMode === "custom" &&
-        (body.approvalMode !== undefined || normalizedSelection !== undefined) &&
-        (!targetSelection || !supportsApprovalMode(targetSelection, requestedApprovalMode) ||
-          (existingBot && normalizedSelection && engineSwitchNeedsAsk(requestedApprovalMode, existingBot.modelSelection, normalizedSelection)))
-      ) {
-        return json(res, 400, {
-          error: "This provider does not support the selected approval level, or changing providers requires choosing Ask first",
-        });
-      }
       // Full access applies from any client that can reach this API; Custom moves only through the
       // desktop's private channel because it holds restrictions the person wrote.
       const requiresPrivateApprovalTransition =
@@ -522,6 +512,16 @@ export function createBotPatchRoutes(deps: BotPatchRouteDeps): RouteHandler {
       if (requiresPrivateApprovalTransition) {
         return json(res, 403, {
           error: "This approval-level change can only be made from the packaged desktop app",
+        });
+      }
+      if (
+        requestedApprovalMode === "custom" &&
+        (body.approvalMode !== undefined || normalizedSelection !== undefined) &&
+        (!targetSelection || !supportsApprovalMode(targetSelection, requestedApprovalMode) ||
+          (existingBot && normalizedSelection && engineSwitchNeedsAsk(requestedApprovalMode, existingBot.modelSelection, normalizedSelection)))
+      ) {
+        return json(res, 400, {
+          error: "This provider does not support the selected approval level, or changing providers requires choosing Ask first",
         });
       }
       if (HOSTED_WORKSPACE && requestedApprovalMode === "full" &&

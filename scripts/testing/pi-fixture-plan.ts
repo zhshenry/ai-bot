@@ -27,7 +27,8 @@ export type PiPlan = {
   echoSteered?: boolean;
   delayMs?: number;
   error?: string;
-  errorStatus?: 401;
+  errorStatus?: 401 | 429 | 503;
+  retryAfter?: string;
   readyFile?: string;
   gateFile?: string;
 };

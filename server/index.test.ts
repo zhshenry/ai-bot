@@ -3329,31 +3329,14 @@ describe("harness HTTP API", () => {
     }
   });
 
-  it("refuses a room Works-on Local VM turn for an engine without computer tools", async () => {
-    let roomId: string | undefined;
-    let botId: string | undefined;
-    try {
-      const member = (await api("POST", "/api/bots", {
-        name: "Room VM refusal",
-        modelSelection: { instanceId: "plainApi", model: "fixture-plain-model" },
-      })).body.bot;
-      botId = member.id;
-      expect((await api("PATCH", `/api/bots/${member.id}`, { computer: "vm" })).status).toBe(200);
-      const room = (await api("POST", "/api/groups", {
-        name: "Plain model VM refusal",
-        memberIds: [member.id],
-        setup: { bulletin: "", defaultResponder: { kind: "member", botId: member.id } },
-      })).body.group;
-      roomId = room.id;
-      expect((await api("POST", `/api/groups/${room.id}/messages`, { text: "work in the virtual machine" })).status).toBe(202);
-      await expect.poll(async () => JSON.stringify((await api("GET", `/api/threads/${room.threadId}/messages`)).body),
-        { timeout: 5_000 }).toMatch(/fixture-plain-model can't use a private desktop\. Choose a model that can, such as Claude or ChatGPT\. Choose another model in Room VM refusal's settings\./);
-      expect(JSON.stringify((await api("GET", `/api/threads/${room.threadId}/messages`)).body)).not.toContain("Works on to Auto");
-    } finally {
-      if (roomId) await api("POST", `/api/groups/${roomId}/interrupt`, {}).catch(() => undefined);
-      if (roomId) await api("DELETE", `/api/groups/${roomId}`).catch(() => undefined);
-      if (botId) await api("DELETE", `/api/bots/${botId}`).catch(() => undefined);
-    }
+  it("refuses a legacy chat engine before assigning its bot to a private desktop", async () => {
+    const result = await api("POST", "/api/bots", {
+      name: "Room VM refusal", computer: "vm", modelSelection: { instanceId: "plainApi", model: "fixture-plain-model" },
+    });
+    expect(result.status).toBe(400);
+    expect(result.body.error).toContain("Pi");
+    const state = await api("GET", "/api/bots?messages=0");
+    expect(state.body.bots.some((bot: { name: string }) => bot.name === "Room VM refusal")).toBe(false);
   });
 
   it("creates team computers only with consent, retains failed creates, and assigns safely", async () => {
@@ -4988,7 +4971,7 @@ describe("harness HTTP API", () => {
       expect(archivedBot.status).toBe(200);
       await api("PATCH", `/api/bots/${active.id}`, {
         name: "Atlas",
-        modelSelection: { instanceId: "ghost", model: "ghost-1" },
+        modelSelection: { instanceId: "disconnected-pi", model: "ghost-1" },
       });
       await api("PATCH", `/api/groups/${room.id}`, { defaultResponder: { kind: "mentions" } });
 
@@ -5803,8 +5786,8 @@ describe("harness HTTP API", () => {
         const before = (await isolatedApi("GET", "/api/bots?messages=0")).body.bots.find((candidate: { id: string }) => candidate.id === seeded.id);
         for (const approvalMode of ["custom", "edits"]) {
           const rejected = await isolatedApi("PATCH", "/api/bots/" + seeded.id, { approvalMode, applyToAllThreads: true });
-          expect(rejected.status, JSON.stringify(rejected.body)).toBe(400);
-          expect(rejected.body.error).toMatch(/provider.*support/i);
+          expect(rejected.status, JSON.stringify(rejected.body)).toBe(approvalMode === "custom" ? 403 : 400);
+          expect(rejected.body.error).toMatch(approvalMode === "custom" ? /packaged desktop/i : /provider.*support/i);
         }
         const refusedNative = await isolatedApi("PATCH", "/api/bots/" + seeded.id + "/model", { instanceId: "codex", model: "fixture-codex-model" });
         expect(refusedNative.status).toBe(400);
@@ -6233,14 +6216,13 @@ describe("harness HTTP API", () => {
   });
 
   it("keeps the rest of a duplicate's fields when the source engine is offline", async () => {
-    // "ghost" is an unknown driver, so the level cannot be verified; that must not cost the copy the rest of the request.
     const copy = (await api("POST", "/api/bots")).body.bot;
 
     const patched = await api("PATCH", `/api/bots/${copy.id}`, {
       name: "Reviewer copy",
       title: "Reviewer",
       description: "reads diffs",
-      modelSelection: { instanceId: "ghost", model: "ghost-1", effort: "xhigh" },
+      modelSelection: { instanceId: "disconnected-pi", model: "ghost-1", effort: "xhigh" },
     });
 
     expect(patched.status).toBe(200);
@@ -6248,7 +6230,7 @@ describe("harness HTTP API", () => {
       name: "Reviewer copy",
       title: "Reviewer",
       description: "reads diffs",
-      modelSelection: { instanceId: "ghost", model: "ghost-1", effort: "xhigh" },
+      modelSelection: { instanceId: "disconnected-pi", model: "ghost-1", effort: "xhigh" },
     });
   });
 
@@ -6849,7 +6831,7 @@ describe("harness HTTP API", () => {
       title: "Researcher",
       description: "Maps the problem before acting.",
       section: "  Work  ",
-      modelSelection: { instanceId: "  ghost  ", model: "  ghost-1  ", effort: "high" },
+      modelSelection: { instanceId: "  disconnected-pi  ", model: "  ghost-1  ", effort: "high" },
     });
     expect(created.status).toBe(201);
     const bot = created.body.bot;
@@ -6859,7 +6841,7 @@ describe("harness HTTP API", () => {
         title: "Researcher",
         description: "Maps the problem before acting.",
         section: "Work",
-        modelSelection: { instanceId: "ghost", model: "ghost-1", effort: "high" },
+        modelSelection: { instanceId: "disconnected-pi", model: "ghost-1", effort: "high" },
       });
       expect(bot.messages[0].text).toContain("Pathfinder");
       expect(bot.messages[0].text).not.toContain("Maus");
@@ -7164,7 +7146,7 @@ describe("harness HTTP API", () => {
   // This fixture's one unknown driver never resolves: these cover pass-through and replace semantics, not a live engine's list.
   it("round-trips an effort level and clears it when the key is dropped", async () => {
     const bot = (await api("POST", "/api/bots")).body.bot;
-    const selection = { instanceId: "ghost", model: "ghost-1" };
+    const selection = { instanceId: "disconnected-pi", model: "ghost-1" };
 
     const set = await api("PATCH", `/api/bots/${bot.id}`, {
       modelSelection: { ...selection, effort: "high" },
@@ -7186,7 +7168,7 @@ describe("harness HTTP API", () => {
 
   it("preserves an opaque variant separately from effort and rejects ambiguous or malformed selections", async () => {
     const bot = (await api("POST", "/api/bots")).body.bot;
-    const selection = { instanceId: "ghost", model: "ghost-1" };
+    const selection = { instanceId: "disconnected-pi", model: "ghost-1" };
     for (const variant of ["minimal", "none", "default", "custom-variant"]) {
       const set = await api("PATCH", `/api/bots/${bot.id}`, { modelSelection: { ...selection, variant } });
       expect(set.status).toBe(200);
@@ -7238,7 +7220,7 @@ describe("harness HTTP API", () => {
 
   it("stores safe approval levels and Full over HTTP, and keeps Custom on the desktop", async () => {
     const bot = (await api("POST", "/api/bots", {
-      modelSelection: { instanceId: "codex", model: "fixture-codex-model" },
+      modelSelection: { instanceId: "claude", model: "claude-sonnet-5" },
     })).body.bot;
     try {
       for (const approvalMode of ["automatic", "unsafe", true, null]) {
@@ -7326,8 +7308,8 @@ describe("harness HTTP API", () => {
       expect(refreshed.body.task).toMatchObject({ approvalMode: "full" });
 
       const custom = await api("PATCH", `/api/bots/${bot.id}`, { approvalMode: "custom" });
-      expect(custom.status).toBe(400);
-      expect(custom.body.error).toMatch(/does not support/i);
+      expect(custom.status).toBe(403);
+      expect(custom.body.error).toMatch(/packaged desktop/i);
 
       const born = await api("POST", "/api/bots", {
         modelSelection: { instanceId: "claude", model: "claude-sonnet-5" }, settings: { approvalMode: "full" },
@@ -7386,7 +7368,7 @@ describe("harness HTTP API", () => {
         if (mode === "auto") expect(await permissionModeOf(bot.id, opened[0]!)).toBe("auto");
       }
       for (const mode of ["edits", "custom"]) {
-        expect((await api("PATCH", `/api/bots/${bot.id}`, { approvalMode: mode, applyToAllThreads: true })).status).toBe(400);
+        expect((await api("PATCH", `/api/bots/${bot.id}`, { approvalMode: mode, applyToAllThreads: true })).status).toBe(mode === "custom" ? 403 : 400);
         expect(levels((await api("GET", "/api/bots?messages=0")).body.bots.find((entry: any) => entry.id === bot.id))).toEqual(["full", "full", "full"]);
       }
       expect(await permissionModeOf(bot.id, opened[1]!)).toBe("full");
@@ -7456,17 +7438,9 @@ describe("harness HTTP API", () => {
   });
 
   it("pins provider approval support at the thread settings gate", async () => {
-    const codex = (await api("POST", "/api/bots", {
-      modelSelection: { instanceId: "codex", model: "fixture-codex-model" },
-    })).body.bot;
-    try {
-      // Codex has no auto-accept-edits mode, so the thread-level PATCH must refuse Edits before any store write.
-      const refused = await api("PATCH", `/api/bots/${codex.id}/tasks/${codex.threadId}`, { approvalMode: "edits" });
-      expect(refused.status).toBe(400);
-      expect(refused.body.error).toMatch(/This provider does not support the selected approval level/);
-    } finally {
-      await api("DELETE", `/api/bots/${codex.id}`);
-    }
+    const native = await api("POST", "/api/bots", { modelSelection: { instanceId: "codex", model: "fixture-codex-model" } });
+    expect(native.status).toBe(400);
+    expect(native.body.bot).toBeUndefined();
     const claude = (await api("POST", "/api/bots", {
       modelSelection: { instanceId: "claude", model: "fixture-claude-model" },
     })).body.bot;
@@ -7761,17 +7735,21 @@ describe("harness HTTP API", () => {
   });
 
   it("rejects an empty message and explains an unavailable provider", async () => {
-    const { body } = await api("GET", "/api/bots");
-    const bot = body.bots[0];
+    const created = await api("POST", "/api/bots", { name: "Offline Pi", modelSelection: { instanceId: "disconnected-pi", model: "fixture-model" } });
+    expect(created.status).toBe(201);
+    const bot = created.body.bot;
+    try {
+      const empty = await api("POST", `/api/bots/${bot.id}/messages`, { text: "   " });
+      expect(empty.status).toBe(400);
 
-    const empty = await api("POST", `/api/bots/${bot.id}/messages`, { text: "   " });
-    expect(empty.status).toBe(400);
-
-    const send = await api("POST", `/api/bots/${bot.id}/messages`, { text: "hello?" });
-    expect(send.status).toBe(409);
-    expect(send.body.error).toContain("unavailable");
-    const afterFail = (await api("GET", "/api/bots")).body.bots.find((candidate: { id: string }) => candidate.id === bot.id);
-    expect(afterFail.messages.some((m: { role: string }) => m.role === "user")).toBe(false);
+      const send = await api("POST", `/api/bots/${bot.id}/messages`, { text: "hello?" });
+      expect(send.status).toBe(409);
+      expect(send.body.error).toContain("unavailable");
+      const afterFail = (await api("GET", "/api/bots")).body.bots.find((candidate: { id: string }) => candidate.id === bot.id);
+      expect(afterFail.messages.some((m: { role: string }) => m.role === "user")).toBe(false);
+    } finally {
+      await api("DELETE", `/api/bots/${bot.id}`);
+    }
   });
 
   it("refuses to fork a message when the provider is unavailable, without mutating", async () => {
@@ -9107,8 +9085,7 @@ describe("harness HTTP API", () => {
     it("refuses the press when the bot's AI cannot set it up", async () => {
       const bot = (await api("POST", "/api/bots", { name: "No tools" })).body.bot;
       try {
-        // A plain chat model with its tools off cannot propose a profile.
-        expect((await api("PATCH", `/api/bots/${bot.id}`, { modelSelection: { instanceId: "plainApi", model: "fixture-plain-model" } })).status).toBe(200);
+        expect((await api("PATCH", `/api/bots/${bot.id}`, { modelSelection: { instanceId: "disconnected-pi", model: "fixture-model" } })).status).toBe(200);
         expect(await api("POST", `/api/bots/${bot.id}/setup-request`, { threadId: bot.threadId })).toEqual({
           status: 409, body: { error: "This bot's AI can't set it up by itself. Tell the bot what you'd like it to do instead.", errorKey: "serverError.setup.noTools" },
         });
@@ -9351,7 +9328,7 @@ describe("harness HTTP API", () => {
   });
 
   it("opens one calendar room and posts the scheduled seed to everyone", async () => {
-    const modelSelection = { instanceId: "ghost", model: "ghost-1" };
+    const modelSelection = { instanceId: "disconnected-pi", model: "ghost-1" };
     const first = (await api("POST", "/api/bots", { name: "Calendar researcher", modelSelection })).body.bot;
     const second = (await api("POST", "/api/bots", { name: "Calendar writer", modelSelection })).body.bot;
     let callId = "";
@@ -10941,7 +10918,7 @@ describe("harness HTTP API", () => {
       expect((await api("GET", "/api/routines")).body.routines.filter((routine: { botId: string }) => routine.botId === teammate.id)).toHaveLength(0);
       await api("DELETE", `/api/bots/${teammate.id}`);
 
-      // The fixture turn is hung: once stopped, the ghost provider forces a deterministic dispatch failure.
+      // The fixture turn is hung: once stopped, the disconnected model forces a deterministic dispatch failure.
       expect((await api("POST", `/api/bots/${bot.id}/interrupt`)).status).toBe(200);
       await expect.poll(async () => {
         const current = (await api("GET", "/api/bots?messages=0")).body.bots
@@ -10952,7 +10929,7 @@ describe("harness HTTP API", () => {
       const orphanSource = await completedExecutionTask(bot.id, "Temporary routine source");
       expect((await api("POST", `/api/bots/${bot.id}/read`, { threadId: sibling.threadId })).status).toBe(200);
       expect((await api("PATCH", `/api/bots/${bot.id}`, {
-        modelSelection: { instanceId: "ghost", model: "unavailable-fixture" },
+        modelSelection: { instanceId: "disconnected-pi", model: "unavailable-fixture" },
       })).status).toBe(200);
       expect((await api("POST", `/api/bots/${bot.id}/read`, { threadId: bot.threadId })).status).toBe(200);
 
@@ -11018,7 +10995,7 @@ describe("harness HTTP API", () => {
           status: "failed",
           startedAt: expect.any(String),
           finishedAt: expect.any(String),
-          error: expect.stringMatching(/provider instance "ghost" is unavailable/i),
+          error: expect.stringMatching(/provider instance "disconnected-pi" is unavailable/i),
           executionThreadId: failedRun.threadId,
         });
       } finally {
@@ -12679,7 +12656,7 @@ describe("bot memory API", () => {
       id ? snapshot.runs.filter((run) => run.routineId === id) : [];
     try {
       expect((await api("PATCH", `/api/bots/${bot.id}`, {
-        modelSelection: { instanceId: "ghost", model: "unavailable-fixture" },
+        modelSelection: { instanceId: "disconnected-pi", model: "unavailable-fixture" },
       })).status).toBe(200);
       const missed = await api("POST", "/api/routines", {
         name: "Long-stale digest", prompt: "Summarise the week", botId: bot.id,

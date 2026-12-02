@@ -11,6 +11,8 @@ import { newEventId, newId, type DriverCreateInput, type ProviderDriver, type Pr
 import { ASK_USER_TOOL, ASK_USER_TOOL_DEFINITION, askQuestionSummary, parseAskQuestions, questionChoices } from "../../shared/ask-question.ts";
 import { allowsTool, parseToolScope } from "../../shared/tool-scope.ts";
 import { redactSecretsInText } from "../redact.ts";
+import { engineFailureKind, usageLimitWait } from "./engine-errors.ts";
+import { classifyError } from "./retry.ts";
 import { recoveryPromptFor } from "../resume-recovery.ts";
 import { createChatToolApproval, refusal } from "./chat-tool-approval.ts";
 import { assertImageTransport, chatImageBudget, chatUserContent, type ChatContentPart } from "./chat-images.ts";
@@ -39,6 +41,16 @@ const streams: Record<PiProtocol, StreamFn> = {
   "openai-responses": (model, context, options) => responses(model as Model<"openai-responses">, context, options),
   "anthropic-messages": (model, context, options) => anthropic(model as Model<"anthropic-messages">, context, options),
 };
+function providerRetryTime(response: Response): number | undefined {
+  if (response.status !== 429) return undefined;
+  const milliseconds = response.headers.get("retry-after-ms")?.trim();
+  const retryAfter = response.headers.get("retry-after")?.trim();
+  const now = Date.now();
+  const at = milliseconds && /^\d+(?:\.\d+)?$/.test(milliseconds) ? now + Number(milliseconds)
+    : retryAfter && /^\d+$/.test(retryAfter) ? now + Number(retryAfter) * 1000 : Date.parse(retryAfter ?? "");
+  return Number.isSafeInteger(at) && at > now ? at : undefined;
+}
+
 const emptyUsage = () => ({ input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } });
 
 function decodeConfig(raw: unknown): PiAgentConfig {
@@ -123,6 +135,14 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
     emit({ ...base(), type: "turn.started" });
     void (async () => {
       let tools: ChatToolSession | undefined, failure: string | undefined, lastToolFailed = false;
+      let providerFailure: string | undefined;
+      let retryAt: number | undefined;
+      const modelFetch: typeof fetch = async (resource, init) => {
+        retryAt = undefined;
+        const response = await fetch(resource, init);
+        retryAt = providerRetryTime(response);
+        return response;
+      };
       let capped = false, calls = 0;
       const toolCallNumbers = new Map<string, number>();
       const capFailure = "Stopped after 200 tool calls without a final answer. The steps so far already ran, so ask only for what's left.";
@@ -225,7 +245,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
           ? { role: "user", content: entry.text, timestamp: Date.now() }
           : { role: "assistant", content: [{ type: "text", text: entry.text }], api: config.protocol, provider: input.instanceId, model: model.id, usage: emptyUsage(), stopReason: "stop", timestamp: Date.now() });
         const agent = new Agent({ initialState: { model, messages, systemPrompt: turn.system ?? "", tools: registered, thinkingLevel: turn.effort === "ultra" ? "max" : turn.effort === "none" ? "off" : turn.effort ?? "off" },
-          streamFn: streams[config.protocol], getApiKey: () => key || "local", sessionId: session, toolExecution: "sequential",
+          streamFn: (model, context, options) => streams[config.protocol](model, context, { ...options, fetch: modelFetch }), getApiKey: () => key || "local", sessionId: session, toolExecution: "sequential",
           beforeToolCall: async ({ toolCall, args }) => {
             const number = toolCallNumbers.get(toolCall.id) ?? ++calls;
             toolCallNumbers.delete(toolCall.id);
@@ -266,7 +286,10 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
             usage.output += message.usage.output;usage.cachedInput += message.usage.cacheRead;
             const contextTokens = message.usage.input + message.usage.cacheRead + message.usage.cacheWrite + message.usage.output;
             if (contextTokens > 0) emit({ ...base(), type: "thread.token-usage.updated", ...usage, contextTokens, contextWindow: model.contextWindow });
-            if (message.stopReason === "error" || message.stopReason === "aborted") failure = safe(message.errorMessage || "Pi Agent stopped before completing the turn.");
+            if (message.stopReason === "error" || message.stopReason === "aborted") {
+              failure = safe(message.errorMessage || "Pi Agent stopped before completing the turn.");
+              if (message.stopReason === "error") providerFailure = failure;
+            }
           } else if (event.type === "tool_execution_start") {
             emit({ ...base(), type: "item.started", itemType: "tool", itemId: event.toolCallId, title: event.toolName, input: safe(JSON.stringify(event.args)) });
           } else if (event.type === "tool_execution_end") {
@@ -296,7 +319,13 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         if (capped) failure = capFailure;
         approval.close();
         try { await tools?.close(); } catch { failure = "Tool processes could not be stopped; check their state before retrying."; }
-        if (failure && !abort.signal.aborted) emit({ ...base(), type: "runtime.error", terminal: true, message: failure });
+        const providerError = providerFailure && providerFailure === failure ? providerFailure : undefined;
+        const kind = providerError ? engineFailureKind(providerError) : null;
+        const longWait = providerError !== undefined && retryAt !== undefined && usageLimitWait(429, retryAt - Date.now());
+        const limit = kind === "credits" ? "credits" : kind === "usage_limit" || longWait ? "engine" : undefined;
+        const signedOut = providerError !== undefined && !limit && classifyError({ text: providerError }).reason === "auth";
+        if (failure && !abort.signal.aborted) emit({ ...base(), type: "runtime.error", terminal: true, message: failure,
+          ...(limit ? { limit } : {}), ...(limit === "engine" && retryAt ? { limitResetsAt: retryAt } : {}), ...(signedOut || limit === "credits" ? { setup: true } : {}) });
         if (capped && failure === capFailure && !abort.signal.aborted) {
           const handoffPath = writeTurnHandoff({ threadId: turn.threadId, turnId, model: turn.model, usage, hasUsage: true, failure,
             toolCalls: Math.min(calls, 200), task: safe(turn.text), messages: performed });
@@ -304,7 +333,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         }
         active.delete(turn.threadId);
         emit({ ...base(), type: "turn.completed", ok: !failure && !abort.signal.aborted && !denials.length && !lastToolFailed,
-          stopReason: abort.signal.aborted ? "interrupted" : failure ? "error" : denials.length ? "permission_denied" : lastToolFailed ? "tool_failed" : "completed", usage, cost: null, ...(denials.length ? { denials } : {}) });
+          stopReason: abort.signal.aborted ? "interrupted" : signedOut || limit === "credits" ? "auth_required" : limit ? "quota" : failure ? "error" : denials.length ? "permission_denied" : lastToolFailed ? "tool_failed" : "completed", usage, cost: null, ...(denials.length ? { denials } : {}) });
         settle();
       }
     })();

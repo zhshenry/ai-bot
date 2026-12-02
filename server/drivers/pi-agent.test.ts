@@ -345,8 +345,8 @@ describe("in-process Pi Agent runtime", () => {
   it("reports a rejected model request as a failure and releases tool processes", async () => {
     answer = () => new Response(JSON.stringify({ error: { message: "fixture authentication failed" } }), { status: 401, headers: { "content-type": "application/json" } });
     const { completed, events } = await run(fixture(), { ephemeral: true });
-    expect(completed).toMatchObject({ ok: false, stopReason: "error" });
-    expect(events).toContainEqual(expect.objectContaining({ type: "runtime.error", terminal: true, message: expect.stringContaining("fixture authentication failed") }));
+    expect(completed).toMatchObject({ ok: false, stopReason: "auth_required" });
+    expect(events).toContainEqual(expect.objectContaining({ type: "runtime.error", terminal: true, setup: true, message: expect.stringContaining("fixture authentication failed") }));
     expect(events.some((event) => event.type === "runtime.notice")).toBe(false);
     expect(fx.close).toHaveBeenCalledOnce();
   });

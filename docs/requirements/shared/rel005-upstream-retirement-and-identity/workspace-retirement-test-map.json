@@ -557,6 +557,186 @@
         "server/routes/continuous-chat.test.ts",
         "server/continuous-memory.test.ts"
       ]
+    },
+    {
+      "file": "server/thread-aware-bots.e2e.test.ts",
+      "title": "opens a quiet thread that runs like a person's message, or waits its turn",
+      "reason": "Manual chat creation and closure by a Bot were retired. Local work uses scoped assignments and the owner retains the continuous chat.",
+      "replacement": [
+        "server/thread-aware-bots.e2e.test.ts",
+        "server/self-threads.e2e.test.ts",
+        "server/direct-coordination.e2e.test.ts",
+        "server/teammate-follow-ups.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/thread-aware-bots.e2e.test.ts",
+      "title": "refuses a title that would not fit a row, a folder the bot does not have, and a sixth thread",
+      "reason": "Manual chat creation and closure by a Bot were retired. Local work uses scoped assignments and the owner retains the continuous chat.",
+      "replacement": [
+        "server/thread-aware-bots.e2e.test.ts",
+        "server/self-threads.e2e.test.ts",
+        "server/direct-coordination.e2e.test.ts",
+        "server/teammate-follow-ups.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/thread-aware-bots.e2e.test.ts",
+      "title": "opens the thread on the model the bot picks, refuses one it cannot use, and leaves teammates on their own",
+      "reason": "Manual chat creation and closure by a Bot were retired. Local work uses scoped assignments and the owner retains the continuous chat.",
+      "replacement": [
+        "server/thread-aware-bots.e2e.test.ts",
+        "server/self-threads.e2e.test.ts",
+        "server/direct-coordination.e2e.test.ts",
+        "server/teammate-follow-ups.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/thread-aware-bots.e2e.test.ts",
+      "title": "starts on the model of the thread it was opened from, never on a teammate's",
+      "reason": "Manual chat creation and closure by a Bot were retired. Local work uses scoped assignments and the owner retains the continuous chat.",
+      "replacement": [
+        "server/thread-aware-bots.e2e.test.ts",
+        "server/self-threads.e2e.test.ts",
+        "server/direct-coordination.e2e.test.ts",
+        "server/teammate-follow-ups.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/thread-aware-bots.e2e.test.ts",
+      "title": "runs the thread on the chosen model and resumes the opener with its result",
+      "reason": "Manual chat creation and closure by a Bot were retired. Local work uses scoped assignments and the owner retains the continuous chat.",
+      "replacement": [
+        "server/thread-aware-bots.e2e.test.ts",
+        "server/self-threads.e2e.test.ts",
+        "server/direct-coordination.e2e.test.ts",
+        "server/teammate-follow-ups.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/thread-aware-bots.e2e.test.ts",
+      "title": "runs it on another engine, and refuses report_back from a room",
+      "reason": "Manual chat creation and closure by a Bot were retired. Local work uses scoped assignments and the owner retains the continuous chat.",
+      "replacement": [
+        "server/thread-aware-bots.e2e.test.ts",
+        "server/self-threads.e2e.test.ts",
+        "server/direct-coordination.e2e.test.ts",
+        "server/teammate-follow-ups.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/thread-aware-bots.e2e.test.ts",
+      "title": "lets the opener answer its own thread's question, and that thread carries on with the answer",
+      "reason": "Manual chat creation and closure by a Bot were retired. Local work uses scoped assignments and the owner retains the continuous chat.",
+      "replacement": [
+        "server/thread-aware-bots.e2e.test.ts",
+        "server/self-threads.e2e.test.ts",
+        "server/direct-coordination.e2e.test.ts",
+        "server/teammate-follow-ups.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/thread-aware-bots.e2e.test.ts",
+      "title": "lets the opener steer its own report-back thread while it runs and send it a follow-up after, never another thread of its own",
+      "reason": "Manual chat creation and closure by a Bot were retired. Local work uses scoped assignments and the owner retains the continuous chat.",
+      "replacement": [
+        "server/thread-aware-bots.e2e.test.ts",
+        "server/self-threads.e2e.test.ts",
+        "server/direct-coordination.e2e.test.ts",
+        "server/teammate-follow-ups.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/thread-aware-bots.e2e.test.ts",
+      "title": "fails a report-back thread whose model can no longer run when its turn comes, instead of running it on the bot's own model",
+      "reason": "Manual chat creation and closure by a Bot were retired. Local work uses scoped assignments and the owner retains the continuous chat.",
+      "replacement": [
+        "server/thread-aware-bots.e2e.test.ts",
+        "server/self-threads.e2e.test.ts",
+        "server/direct-coordination.e2e.test.ts",
+        "server/teammate-follow-ups.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/thread-aware-bots.e2e.test.ts",
+      "title": "opens a peer thread through the threads route, refuses inaccessible peers and oversized batches, and does not duplicate a retried request",
+      "reason": "Manual chat creation and closure by a Bot were retired. Local work uses scoped assignments and the owner retains the continuous chat.",
+      "replacement": [
+        "server/thread-aware-bots.e2e.test.ts",
+        "server/self-threads.e2e.test.ts",
+        "server/direct-coordination.e2e.test.ts",
+        "server/teammate-follow-ups.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/thread-aware-bots.e2e.test.ts",
+      "title": "lists and closes threads one teammate opened on another, never a person's thread or for a non-Chief",
+      "reason": "Manual chat creation and closure by a Bot were retired. Local work uses scoped assignments and the owner retains the continuous chat.",
+      "replacement": [
+        "server/thread-aware-bots.e2e.test.ts",
+        "server/self-threads.e2e.test.ts",
+        "server/direct-coordination.e2e.test.ts",
+        "server/teammate-follow-ups.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/thread-aware-bots.e2e.test.ts",
+      "title": "closes your own thread, auto-closes completed peer work, and refuses other or running threads",
+      "reason": "Manual chat creation and closure by a Bot were retired. Local work uses scoped assignments and the owner retains the continuous chat.",
+      "replacement": [
+        "server/thread-aware-bots.e2e.test.ts",
+        "server/self-threads.e2e.test.ts",
+        "server/direct-coordination.e2e.test.ts",
+        "server/teammate-follow-ups.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/live-azure-access.e2e.test.ts",
+      "title": "on a self-hosted server: the owner and their devices get through; a chat-only device is refused, and from then on a local request is not taken for the owner",
+      "reason": "Remote enrollment and hosted team sign-in were retired. The local route still checks the caller and binds each Azure credential to its endpoint.",
+      "replacement": [
+        "server/live-azure-access.e2e.test.ts",
+        "server/live-access.test.ts",
+        "server/retired-workspaces.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/live-azure-access.e2e.test.ts",
+      "title": "on a self-hosted server with a sign-in list: an admin's session gets through, a local request does not",
+      "reason": "Remote enrollment and hosted team sign-in were retired. The local route still checks the caller and binds each Azure credential to its endpoint.",
+      "replacement": [
+        "server/live-azure-access.e2e.test.ts",
+        "server/live-access.test.ts",
+        "server/retired-workspaces.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/live-azure-access.e2e.test.ts",
+      "title": "on a person's own Cloud: their session gets through, a bot's shell does not",
+      "reason": "Remote enrollment and hosted team sign-in were retired. The local route still checks the caller and binds each Azure credential to its endpoint.",
+      "replacement": [
+        "server/live-azure-access.e2e.test.ts",
+        "server/live-access.test.ts",
+        "server/retired-workspaces.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/notification-routing.e2e.test.ts",
+      "title": "announces a thread a bot opened for itself only once the person asks in it",
+      "reason": "Manual creation of a second chat was retired. Its refusal is silent, and person-initiated messages still notify in the main chat.",
+      "replacement": [
+        "server/notification-routing.e2e.test.ts",
+        "server/self-threads.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/index.test.ts",
+      "title": "refuses a room Works-on Local VM turn for an engine without computer tools",
+      "reason": "Legacy primary chat engines cannot be assigned a desktop. The API rejects the assignment before creating the bot; supported Pi desktop and surface selection remain covered.",
+      "replacement": [
+        "server/index.test.ts",
+        "server/surface.test.ts"
+      ]
     }
   ],
   "retiredPackagingAssertions": [

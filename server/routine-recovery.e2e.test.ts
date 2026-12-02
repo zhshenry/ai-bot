@@ -1,9 +1,8 @@
-// Unattended routine runs that recover by themselves: the real server and Claude driver, with the fake engine's mode
-// read from a file at each launch, and the stall watchdog's twenty minutes brought forward by a marker file.
 import { type ChildProcess, spawn } from "node:child_process";
-import { closeSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import type { PiPlan } from "../scripts/testing/pi-fixture-plan.ts";
+import { writeFileAtomic } from "./atomic.ts";
 import { afterEach, expect, it } from "vitest";
 
 import { launchVerificationServer, runControlAiBot, verificationServerArgs, verificationServerEnvironment, type VerificationServer } from "../scripts/control-ai-bot.ts";
@@ -28,7 +27,7 @@ afterEach(async () => {
 });
 
 async function server(env: NodeJS.ProcessEnv = {}) {
-  fixture = await launchVerificationServer({ ...process.env, ...env });
+  fixture = await launchVerificationServer(env, undefined, undefined, undefined, undefined, { scripted: true });
   const { url, dataDir, logPath } = fixture.info;
   const api = async (method: string, path: string, body?: unknown) => {
     const response = await fetch(url + path, { method, headers: { "content-type": "application/json", origin: url }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
@@ -36,23 +35,15 @@ async function server(env: NodeJS.ProcessEnv = {}) {
     expect(response.status, `${method} ${path}: ${JSON.stringify(value)}`).toBeLessThan(300);
     return value;
   };
-  const dump = join(dataDir, "claude-turn.json");
-  const engine = (mode: string, extra: Record<string, string> = {}) =>
-    writeFileSync(join(dataDir, "engine.json"), JSON.stringify({ FAKE_CLAUDE_MODE: mode, FAKE_CLAUDE_DUMP: dump, ...extra }));
-  const wrapper = join(dataDir, "claude-scripted.mjs");
-  writeFileSync(wrapper, [
-    "#!/usr/bin/env node",
-    'import { readFileSync } from "node:fs";',
-    `Object.assign(process.env, JSON.parse(readFileSync(${JSON.stringify(join(dataDir, "engine.json"))}, "utf8")));`,
-    `await import(${JSON.stringify(pathToFileURL(join(process.cwd(), "server/testing/fake-claude-cli.ts")).href)});`,
-  ].join("\n"), { mode: 0o700 });
-  engine("happy");
-  await api("PATCH", "/api/instances/claude", { cli: wrapper });
-  // Chief first makes the starter its team's Chief, which answers a teammate's failed run with a Problems to look at turn of
-  // its own on the same engine. Stepped down, what these runs tell the owner is theirs alone.
   const starter = (await api("GET", "/api/bots")).bots.find((candidate: any) => candidate.chiefOfStaff);
   await api("PATCH", `/api/bots/${starter.id}`, { chiefOfStaff: false });
   const bot = (await runControlAiBot(["new-bot", "--name", "Inbox bot", "--url", url]) as any).bot;
+  const plan = (response: PiPlan) => writeFileAtomic(join(dataDir, "room-plan.json"), JSON.stringify({ [bot.id]: response }));
+  const requests = (): Array<{ messages: Array<{ role: string; content: unknown }> }> => {
+    const file = join(dataDir, "fake-pi-requests.jsonl");
+    return existsSync(file) ? readFileSync(file, "utf8").trim().split("\n").filter(Boolean).map(line => JSON.parse(line))
+      .filter(row => String(row.messages[0]?.content).includes("You are Inbox bot")) : [];
+  };
   events = await openSse(`${url}/api/events`, { origin: url });
   const routine = async (name = "Inbox brief") => (await api("POST", "/api/routines", {
     name, prompt: "Summarise my inbox.", botId: bot.id, enabled: false, schedule: { type: "cron", expression: "0 7 * * *", timeZone: "Europe/London" },
@@ -63,31 +54,19 @@ async function server(env: NodeJS.ProcessEnv = {}) {
   const run = async (id: string) => (await runs()).find((candidate) => candidate.id === id);
   const runNow = async (routineId: string) => (await api("POST", `/api/routines/${routineId}/run`)).run;
   const notified = () => events!.frames.filter((frame) => frame.kind === "notify").map((frame) => frame.notification as { kind: string; title: string; body: string });
-  /** The engine has the turn, so the stall marker can find it watched; with `text`, the turn whose prompt says it. */
-  const engineHas = (text = "Summarise my inbox.") => expect.poll(() => {
-    try { return JSON.stringify(JSON.parse(readFileSync(dump, "utf8")).prompt).includes(text); } catch { return false; }
-  }, { timeout: hostTimeout(30_000) }).toBe(true);
-  /** The server has read the engine's announcement of its `turns`th turn in this thread: a hanging turn sends nothing
-   * after it, and a frame read once the stall marker exists starts that turn's stall window over. */
-  const engineAnnounced = (threadId: string, turns: number) => expect.poll(() => {
-    try {
-      return readFileSync(join(dataDir, "native", `${threadId}.ndjson`), "utf8").split("\n")
-        .filter((line) => line.includes('"dir":"in"') && line.includes('"subtype":"init"')).length;
-    } catch { return 0; }
-  }, { timeout: hostTimeout(30_000) }).toBeGreaterThanOrEqual(turns);
   const prompts = async (threadId: string) => ((await api("GET", `/api/threads/${threadId}/messages?limit=200`)).messages as any[])
     .filter((message) => message.role === "user").map((message) => String(message.text ?? ""));
-  return { url, dataDir, logPath, api, bot, engine, dump, engineHas, engineAnnounced, routine, runs, run, runNow, notified, prompts };
+  return { url, dataDir, logPath, api, bot, plan, requests, routine, runs, run, runNow, notified, prompts };
 }
 
 it("never starts a routine again that the turn watchdog stopped as stalled: it fails at once, and its owner hears once", async () => {
   const s = await server({ AI_BOT_TEST_STALL_CLOCK: "1" });
-  s.engine("hang");
+  const ready = join(s.dataDir, "provider-ready");
+  s.plan({ readyFile: ready, gateFile: join(s.dataDir, "hold") });
   const { id } = await s.runNow((await s.routine()).id);
-  await s.engineHas();
+  await expect.poll(() => existsSync(ready), { timeout: hostTimeout(20_000) }).toBe(true);
   const { threadId } = await s.run(id);
   // The marker stalls only the turns already watched, and quiet, when it is written.
-  await s.engineAnnounced(threadId, 1);
   writeFileSync(join(s.dataDir, "stall-turns"), "");
 
   await expect.poll(async () => (await s.run(id))?.status, { timeout: hostTimeout(30_000) }).toBe("failed");
@@ -101,16 +80,16 @@ it("never starts a routine again that the turn watchdog stopped as stalled: it f
 
 it("starts a routine that crashed again once, and it completes in the same conversation", async () => {
   const s = await server();
-  s.engine("exit-early");
+  s.plan({ progress: "Working.", error: "Connection ended before the reply was complete." });
   const { id } = await s.runNow((await s.routine()).id);
   await expect.poll(async () => (await s.run(id))?.retried, { timeout: hostTimeout(30_000) }).toBe("failed");
   const { threadId } = await s.run(id);
   expect(await s.run(id)).toMatchObject({ status: "queued" });
-  s.engine("happy");
+  s.plan({ reply: "Inbox checked." });
 
   await expect.poll(async () => (await s.run(id))?.status, { timeout: hostTimeout(60_000) }).toBe("completed");
   expect(await s.run(id)).toMatchObject({ retried: "failed", threadId });
-  const second = JSON.stringify(JSON.parse(readFileSync(s.dump, "utf8")).prompt);
+  const second = JSON.stringify(s.requests().at(-1)?.messages);
   expect(second).toContain("this run's first start failed before it finished");
   expect(second).toContain("The routine's instructions are in the message above and are not repeated here.");
   // The crashed start left no session to resume, so the conversation is replayed: the instructions arrive once, not twice.
@@ -121,7 +100,7 @@ it("starts a routine that crashed again once, and it completes in the same conve
 
 it("fails a routine that crashes again on its retry, says so, and never retries it a second time", async () => {
   const s = await server();
-  s.engine("exit-early");
+  s.plan({ progress: "Working.", error: "Connection ended before the reply was complete." });
   const { id } = await s.runNow((await s.routine()).id);
   await expect.poll(async () => (await s.run(id))?.status, { timeout: hostTimeout(90_000) }).toBe("failed");
   const failed = await s.run(id);
@@ -134,9 +113,8 @@ it("fails a routine that crashes again on its retry, says so, and never retries 
 
 it("starts a routine whose tool server is dead once, not twice: one request to the AI, and the run row says why it failed", async () => {
   const s = await server();
-  const requests = join(s.dataDir, "claude-requests.ndjson");
-  const sent = () => { try { return readFileSync(requests, "utf8").split("\n").filter(Boolean).length; } catch { return 0; } };
-  s.engine("api-error", { FAKE_CLAUDE_API_ERROR: DEAD_TOOL_SERVER, FAKE_CLAUDE_PROMPTS: requests });
+  const sent = () => s.requests().length;
+  s.plan({ error: DEAD_TOOL_SERVER });
   const { id } = await s.runNow((await s.routine()).id);
   await expect.poll(async () => (await s.run(id))?.status, { timeout: hostTimeout(30_000) }).toBe("failed");
   const failed = await s.run(id);
@@ -148,7 +126,7 @@ it("starts a routine whose tool server is dead once, not twice: one request to t
   expect(sent()).toBe(1);
   expect((await s.prompts(failed.threadId)).filter((text) => text.includes(ROUTINE_HEADER))).toHaveLength(1);
 
-  s.engine("api-error", { FAKE_CLAUDE_PROMPTS: requests });
+  s.plan({ errorStatus: 503, error: "The model service is temporarily unavailable." });
   const passing = await s.runNow((await s.routine("Calendar check")).id);
   await expect.poll(async () => (await s.run(passing.id))?.status, { timeout: hostTimeout(90_000) }).toBe("failed");
   expect(await s.run(passing.id)).toMatchObject({ retried: "provider" });
@@ -157,15 +135,14 @@ it("starts a routine whose tool server is dead once, not twice: one request to t
 
 it("picks a run that a restart cut off up again once on the next start, and never runs it twice", async () => {
   const s = await server();
-  // Exiting slowly, as taskkill does on Windows, the engine ends its turn while the server is still shutting down.
-  s.engine("hang", { FAKE_CLAUDE_EXIT_DELAY_MS: "1500" });
+  s.plan({ gateFile: join(s.dataDir, "hold") });
   const { id } = await s.runNow((await s.routine()).id);
   await expect.poll(async () => (await s.run(id))?.status, { timeout: hostTimeout(15_000) }).toBe("running");
   const { threadId } = await s.run(id);
 
   await waitForExit(fixture!.child, { signal: "SIGTERM" });
   expect(JSON.parse(readFileSync(join(s.dataDir, "routines.json"), "utf8")).runs).toMatchObject([{ id, status: "running" }]);
-  s.engine("happy");
+  s.plan({ reply: "Inbox checked." });
   const log = openSync(s.logPath, "a", 0o600);
   const env = verificationServerEnvironment({}, s.dataDir, Number(new URL(s.url).port));
   restarted = spawn(process.execPath, verificationServerArgs(env), { cwd: process.cwd(), env, stdio: ["ignore", log, log] });
@@ -174,7 +151,7 @@ it("picks a run that a restart cut off up again once on the next start, and neve
   await expect.poll(async () => (await s.run(id))?.retried, { timeout: hostTimeout(20_000) }).toBe("restarted");
   await expect.poll(async () => (await s.run(id))?.status, { timeout: hostTimeout(60_000) }).toBe("completed");
   expect(await s.runs()).toMatchObject([{ id, threadId, retried: "restarted", status: "completed" }]);
-  expect(JSON.stringify(JSON.parse(readFileSync(s.dump, "utf8")).prompt)).toContain("this run's first start was cut off when AI Bot restarted");
+  expect(JSON.stringify(s.requests().at(-1)?.messages)).toContain("this run's first start was cut off when AI Bot restarted");
   await new Promise((resolve) => setTimeout(resolve, 3_000));
   const sent = await s.prompts(threadId);
   expect(sent.filter((text) => text.includes(ROUTINE_HEADER))).toHaveLength(1);
@@ -185,13 +162,14 @@ it("picks a run that a restart cut off up again once on the next start, and neve
   expect(roots.map((node) => node.status)).toEqual(["cancelled", "completed"]);
 }, hostTimeout(120_000));
 
-it("keeps an ACP engine's run that a graceful shutdown cut off, and starts it once more on the next start", async () => {
-  fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, undefined, ["cline"]);
+it("recovers a routine interrupted while Pi was waiting for a connected ACP CLI", async () => {
+  fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true }, ["grok"]);
   const { url, dataDir, logPath } = fixture.info;
   const configPath = join(dataDir, "config.json");
   const acpMode = (mode: string) => {
     const config = JSON.parse(readFileSync(configPath, "utf8"));
-    config.instances.cline.environment.FAKE_ACP_MODE = mode;
+    config.instances.grok.cliConnected = true;
+    config.instances.grok.environment = { FAKE_ACP_MODE: mode, FAKE_ACP_DUMP: join(dataDir, "grok-job.json"), GROK_HOME: join(dataDir, ".grok") };
     writeFileSync(configPath, JSON.stringify(config));
   };
   const restart = async () => {
@@ -206,33 +184,37 @@ it("keeps an ACP engine's run that a graceful shutdown cut off, and starts it on
     method, headers: { "content-type": "application/json", origin: url }, ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   })).json() as Promise<any>;
   await waitForExit(fixture.child, { signal: "SIGTERM" });
+  mkdirSync(join(dataDir, ".grok"), { recursive: true });
+  writeFileSync(join(dataDir, ".grok", "auth.json"), "{}");
   acpMode("hang");
   await restart();
   const { bot } = await cli("new-bot", "--name", "Inbox bot");
-  await cli("set-model", "--bot", bot.id, "--instance", "cline", "--model", "cline-default");
+  writeFileAtomic(join(dataDir, "room-plan.json"), JSON.stringify({ [bot.id]: {
+    steps: [{ tool: "run_cli", arguments: { application: "grok", task: "Summarise the fixture inbox." } }], reply: "Inbox checked.",
+  } }));
   const { routine } = await api("POST", "/api/routines", { name: "Inbox brief", prompt: "Summarise my inbox.", botId: bot.id, enabled: false,
     schedule: { type: "cron", expression: "0 7 * * *", timeZone: "Europe/London" } });
   const { run } = await api("POST", `/api/routines/${routine.id}/run`);
   const read = async () => ((await api("GET", "/api/routines").catch(() => ({ runs: [] }))).runs as any[]).find((candidate) => candidate.id === run.id);
   await expect.poll(async () => (await read())?.status, { timeout: hostTimeout(15_000) }).toBe("running");
-  await new Promise((resolve) => setTimeout(resolve, 1_000));
+  await expect.poll(() => existsSync(join(dataDir, "grok-job.json.mcp.json")), { timeout: hostTimeout(20_000) }).toBe(true);
 
   await waitForExit(restarted, { signal: "SIGTERM" });
   expect(JSON.parse(readFileSync(join(dataDir, "routines.json"), "utf8")).runs).toMatchObject([{ id: run.id, status: "running" }]);
   acpMode("happy");
   await restart();
   await expect.poll(async () => (await read())?.status, { timeout: hostTimeout(60_000) }).toBe("completed");
-  expect(await read()).toMatchObject({ retried: "restarted" });
+  expect(await read()).toMatchObject({ retried: "restarted", output: "Inbox checked." });
 }, hostTimeout(120_000));
 
 it("waits for the conversation it joins to be free instead of failing, then runs there", async () => {
   const s = await server();
-  s.engine("hang", { FAKE_CLAUDE_RELEASE: join(s.dataDir, "release") });
+  s.plan({ gateFile: join(s.dataDir, "release"), reply: "released" });
   await runControlAiBot(["send", "--bot", s.bot.id, "--task", s.bot.activeTaskId, "--text", "Draft the weekly update.", "--url", s.url]);
   await expect.poll(async () => (await s.api("GET", "/api/bots")).bots.find((bot: any) => bot.id === s.bot.id)?.busy, { timeout: hostTimeout(15_000) }).toBe(true);
 
   const { routine } = await s.api("POST", "/api/routines", {
-    name: "Inbox brief", prompt: "Summarise my inbox.", botId: s.bot.id, schedule: { type: "limit_reset", engine: "claude" },
+    name: "Inbox brief", prompt: "Summarise my inbox.", botId: s.bot.id, schedule: { type: "limit_reset", engine: "pi-agent" },
   });
   const { id } = await s.runNow(routine.id);
   await expect.poll(() => s.run(id), { timeout: hostTimeout(15_000) }).toMatchObject({
@@ -250,7 +232,7 @@ it("waits for the conversation it joins to be free instead of failing, then runs
 
 it("never retries a signed-out engine, and tells the owner exactly once what to do", async () => {
   const s = await server();
-  s.engine("not-logged-in");
+  s.plan({ error: "Invalid API key for the fixture model.", errorStatus: 401 });
   const first = await s.runNow((await s.routine()).id);
   await expect.poll(async () => (await s.run(first.id))?.status, { timeout: hostTimeout(15_000) }).toBe("failed");
   const second = await s.runNow((await s.routine("Calendar check")).id);
@@ -259,7 +241,7 @@ it("never retries a signed-out engine, and tells the owner exactly once what to 
 
   for (const id of [first.id, second.id]) {
     const run = await s.run(id);
-    expect(run.error).toBe(`${SIGN_IN} The AI said: “Not logged in · Please run /login”`);
+    expect(run.error).toContain(SIGN_IN);
     expect(run.retried).toBeUndefined();
   }
   expect(s.notified()).toEqual([
@@ -271,7 +253,7 @@ it("never retries a signed-out engine, and tells the owner exactly once what to 
 it("waits for a usage limit that says when it resets, instead of failing", async () => {
   const s = await server();
   const resetsAt = Math.floor(Date.now() / 1000) + 2 * 60 * 60;
-  s.engine("usage-limit", { FAKE_CLAUDE_RATE_LIMIT: JSON.stringify({ status: "rejected", rateLimitType: "five_hour", resetsAt }) });
+  s.plan({ error: "Usage limit reached.", errorStatus: 429, retryAfter: new Date(resetsAt * 1000).toUTCString() });
   const { id } = await s.runNow((await s.routine()).id);
 
   await expect.poll(() => s.run(id), { timeout: hostTimeout(15_000) }).toMatchObject({
