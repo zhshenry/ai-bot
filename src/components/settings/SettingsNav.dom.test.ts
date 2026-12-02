@@ -31,9 +31,9 @@ beforeEach(() => {
 });
 afterEach(async () => { await act(async () => root.unmount());host.remove();vi.unstubAllGlobals(); });
 
-it("shows the ten canonical pages once in the same order", async () => {
+it("shows the eleven canonical pages once in the same order", async () => {
   await draw();
-  expect(ids()).toEqual(["app", "appearance", "island", "shortcuts", "ai", "bots", "desktops", "data", "vault", "about"]);
+  expect(ids()).toEqual(["app", "appearance", "island", "shortcuts", "ai", "im", "bots", "desktops", "data", "vault", "about"]);
   expect(new Set(ids()).size).toBe(visiblePages(simple()).length);
 });
 

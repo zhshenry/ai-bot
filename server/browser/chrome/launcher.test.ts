@@ -59,6 +59,32 @@ function launcher(machine: ReturnType<typeof linuxHost>, overrides: Partial<Cons
 const headless = (path: string) => ({ command: "/engine/agent-browser", env: { AGENT_BROWSER_EXECUTABLE_PATH: path, AGENT_BROWSER_HEADLESS: "1" } });
 
 describe("the Chrome launcher", () => {
+  it("passes Chrome itself and the preserved launch arguments to the Windows engine", async () => {
+    const machine = linuxHost();
+    const guardedEnv = { ...machine.env, AI_BOT_CHROME_PATH: machine.chrome };
+    const attached = sidecars();
+    let language = "en";
+    const chrome = launcher(machine, {
+      platform: "win32", env: guardedEnv, host: { ...machine.host, platform: "win32", env: guardedEnv },
+      sidecars: attached, language: () => language,
+    });
+    const original = headless(chrome.path);
+    const spec = { ...original, env: { ...original.env, AGENT_BROWSER_ARGS: "--disable-back-forward-cache\n--proxy-server=socks5://127.0.0.1:12345" } };
+    await chrome.ready(spec);
+    expect(spec.env.AGENT_BROWSER_EXECUTABLE_PATH).toBe(machine.chrome);
+    expect(existsSync(chrome.path)).toBe(false);
+    expect(spec.env.AGENT_BROWSER_ARGS.split("\n")).toEqual([
+      "--disable-back-forward-cache", "--proxy-server=socks5://127.0.0.1:12345", "--disable-blink-features=AutomationControlled",
+      `--user-agent=${identity("155").userAgent}`, "--screen-info={1440x900}", "--lang=en",
+    ]);
+    await chrome.started("session", spec);
+    expect(attached.ensure).toHaveBeenCalledOnce();
+    language = "zh";
+    await chrome.ready(spec);
+    expect(spec.env.AGENT_BROWSER_ARGS.split("\n").filter(arg => arg.startsWith("--lang="))).toEqual(["--lang=zh"]);
+    expect(spec.env.AGENT_BROWSER_ARGS.split("\n").filter(arg => arg.startsWith("--proxy-server="))).toHaveLength(1);
+  });
+
   it("gives agent-browser a launcher for Google Chrome installed by agent-browser, with the identity read from that binary", async () => {
     const machine = linuxHost();
     const calibrate = vi.fn(async () => identity("155"));

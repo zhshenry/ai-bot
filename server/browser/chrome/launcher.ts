@@ -13,7 +13,7 @@ import { needsNoSandbox, type ChromeIdentity } from "./identity.ts";
 import { installChromeForTesting, type ChromeForTestingPin, type DownloadProgress } from "./install.ts";
 import { chromeHost, installedGoogleChrome, resolveChromePlan, type ChromeEngine, type ChromeHost, type ChromePlan, type FoundChrome } from "./resolve.ts";
 import { IdentitySidecars } from "./sidecar.ts";
-import { browserLanguage, browserTimeZone, languageList, launcherPath, primaryScreen, writeLauncher, type LauncherBox, type LauncherSettings, type Screen } from "./wrapper.ts";
+import { browserLanguage, browserTimeZone, languageList, launcherFlags, launcherPath, primaryScreen, writeLauncher, type LauncherBox, type LauncherSettings, type Screen } from "./wrapper.ts";
 import { BROWSER_CGROUP_ENV, browserCgroupDir } from "../memory-cgroup.ts";
 
 type Ready = { kind: "ready"; chrome: FoundChrome; identity: ChromeIdentity; product: string; fingerprint: string; launcher?: LauncherSettings };
@@ -74,7 +74,7 @@ export interface ChromeLauncherOptions {
 }
 
 export class ChromeLauncher implements BrowserLaunch {
-  /** The executable agent-browser is given; the same path for every browser this data dir starts. */
+  /** The launcher path also identifies managed launch requests until Chrome is ready. */
   readonly path: string;
   private state: State = { kind: "idle" };
   private preparing: Promise<void> | null = null;
@@ -82,6 +82,7 @@ export class ChromeLauncher implements BrowserLaunch {
   private readonly options: Required<Pick<ChromeLauncherOptions, "dataDir" | "env" | "platform" | "readyWaitMs">> & ChromeLauncherOptions;
   private readonly host: ChromeHost;
   private readonly sidecars: IdentitySidecars;
+  private readonly windowsArgs = new WeakMap<LaunchSpec, string>();
   private language: (() => string | undefined) | undefined;
   private box: (() => LauncherBox | null) | null = null;
 
@@ -100,7 +101,7 @@ export class ChromeLauncher implements BrowserLaunch {
     this.box = box;
     if (this.state.kind === "ready" && this.state.launcher) {
       const launcher = { ...this.state.launcher, ...this.boxed() };
-      writeLauncher(this.path, launcher, this.options.platform);
+      if (this.options.platform !== "win32") writeLauncher(this.path, launcher, this.options.platform);
       this.state = { ...this.state, launcher };
     }
   }
@@ -153,7 +154,7 @@ export class ChromeLauncher implements BrowserLaunch {
     if (timeZone === state.launcher.timeZone) return;
     const launcher = { ...state.launcher, timeZone };
     try {
-      writeLauncher(this.path, launcher, this.options.platform);
+      if (this.options.platform !== "win32") writeLauncher(this.path, launcher, this.options.platform);
       this.state = { ...state, launcher };
       this.log(`browser: the next browser started tells time in ${timeZone ?? "the system's zone"}`);
     } catch (error) {
@@ -168,7 +169,7 @@ export class ChromeLauncher implements BrowserLaunch {
     if (language === state.launcher.language) return;
     const launcher = { ...state.launcher, language };
     try {
-      writeLauncher(this.path, launcher, this.options.platform);
+      if (this.options.platform !== "win32") writeLauncher(this.path, launcher, this.options.platform);
       this.state = { ...state, launcher };
       this.log(`browser: the next browser started uses ${language ?? "the system's language"}`);
     } catch (error) {
@@ -215,6 +216,13 @@ export class ChromeLauncher implements BrowserLaunch {
     }
     if (this.state.kind === "failed") throw new Error(`Chrome could not be started (${this.state.reason}). Try again: your next browser call uses the built-in browser.`);
     this.followLanguage();
+    if (this.options.platform === "win32" && this.state.kind === "ready" && this.state.launcher && spec.env) {
+      // agent-browser 0.45 uses CreateProcessW directly on Windows and accepts newline-delimited AGENT_BROWSER_ARGS.
+      const args = this.windowsArgs.get(spec) ?? spec.env.AGENT_BROWSER_ARGS ?? "";
+      this.windowsArgs.set(spec, args);
+      spec.env.AGENT_BROWSER_EXECUTABLE_PATH = this.state.chrome.path;
+      spec.env.AGENT_BROWSER_ARGS = [args, ...launcherFlags(this.state.launcher, "win32")].filter(Boolean).join("\n");
+    }
   }
 
   async started(session: string, spec: LaunchSpec): Promise<void> {
@@ -244,7 +252,7 @@ export class ChromeLauncher implements BrowserLaunch {
   }
 
   private uses(spec: LaunchSpec): boolean {
-    return spec.env?.AGENT_BROWSER_EXECUTABLE_PATH === this.path && !attachesToChrome(spec.env);
+    return Boolean(spec.env && (spec.env.AGENT_BROWSER_EXECUTABLE_PATH === this.path || this.windowsArgs.has(spec)) && !attachesToChrome(spec.env));
   }
 
   private fresh(state: Ready): boolean {
@@ -276,8 +284,10 @@ export class ChromeLauncher implements BrowserLaunch {
         ...this.boxed(),
         ...(platform === "linux" && browserCgroupDir(env[BROWSER_CGROUP_ENV]) ? { memoryGroup: browserCgroupDir(env[BROWSER_CGROUP_ENV])! } : {}),
       };
-      writeLauncher(this.path, launcher, platform);
-      if (platform !== "win32") await (this.options.checkLauncher ?? runsLauncher)(this.path, this.chromeEnv());
+      if (platform !== "win32") {
+        writeLauncher(this.path, launcher, platform);
+        await (this.options.checkLauncher ?? runsLauncher)(this.path, this.chromeEnv());
+      }
     }
     return { kind: "ready", chrome, identity: { userAgent: identity.userAgent, userAgentMetadata: identity.userAgentMetadata }, product: identity.product, fingerprint: chromeFingerprint(chrome.path), ...(launcher ? { launcher } : {}) };
   }

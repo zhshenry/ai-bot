@@ -3834,17 +3834,20 @@ describe("harness HTTP API", () => {
       expect(siblingMessages.some((message) => (message.tool?.name ?? "").startsWith("Waiting for its turn on this computer"))).toBe(true);
       const parkedChip = siblingMessages.find((message) => (message.tool?.name ?? "").startsWith("Computer still busy after "));
       expect(parkedChip?.tool?.ok).toBe(true);
-      const waitEvents = ((await isolatedApi("GET", `/api/threads/${sibling.threadId}/events`)).body.entries as Array<{ kind: string; data: any }>)
-        .filter((entry) => entry.kind === "runtime").map((entry) => entry.data);
+      let waitEvents: Array<{ type: string; waitedMs?: number }> = [];
+      await expect.poll(async () => {
+        waitEvents = ((await isolatedApi("GET", `/api/threads/${sibling.threadId}/events`)).body.entries as Array<{ kind: string; data: { type: string; waitedMs?: number } }>)
+          .filter((entry) => entry.kind === "runtime").map((entry) => entry.data);
+        return waitEvents.find((event) => event.type === "turn.wait_ended");
+      }, { timeout: 5_000 }).toMatchObject({
+        holder: { name: "Park holder" },
+        outcome: "parked",
+      });
       expect(waitEvents.find((event) => event.type === "turn.wait_started")).toMatchObject({
         holder: { name: "Park holder" },
         resource: expect.stringMatching(/^computer:/),
       });
-      expect(waitEvents.find((event) => event.type === "turn.wait_ended")).toMatchObject({
-        holder: { name: "Park holder" },
-        outcome: "parked",
-      });
-      expect(waitEvents.find((event) => event.type === "turn.wait_ended").waitedMs).toBeGreaterThanOrEqual(0);
+      expect(waitEvents.find((event) => event.type === "turn.wait_ended")?.waitedMs).toBeGreaterThanOrEqual(0);
       await expect.poll(async () => {
         const task = (await isolatedApi("GET", "/api/bots?messages=0")).body.bots
           .find((entry: any) => entry.id === botId)?.tasks.find((task: any) => task.threadId === sibling.threadId);

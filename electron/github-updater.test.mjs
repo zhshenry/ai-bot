@@ -24,6 +24,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.clearAllTimers(); vi.useRealTimers(); vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
   process.resourcesPath = originalResources;
   rmSync(fixture.home, { recursive: true, force: true });
 });
@@ -77,7 +78,10 @@ it("checks AI Bot GitHub Releases, downloads progress, and waits for an explicit
 
 it.each(["development", "portable", "unconfigured"])("does not check from a %s build", async reason => {
   fixture.packaged = reason !== "development";
-  if (reason === "portable") vi.stubEnv("PORTABLE_EXECUTABLE_DIR", fixture.home);
+  if (reason === "portable") {
+    vi.stubEnv("PORTABLE_EXECUTABLE_DIR", fixture.home);
+    vi.stubGlobal("process", Object.create(process, { platform: { value: "win32" } }));
+  }
   if (reason === "unconfigured") rmSync(join(fixture.home, "app-update.yml"));
   const { driver, updater, invoke } = await load();
   updater.startUpdater();

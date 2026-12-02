@@ -490,9 +490,8 @@ jobs:
     # real Chrome for Testing through AI Bot's launcher and identity connection
     # (scripts/testing/browser-identity.e2e.test.ts): a 1280x720 page whose
     # user agent and client hints are the browser's own in the page, a
-    # worker, a service worker and a cross-site frame. On Windows this is
-    # also the check that the 0.36.0-aibot.1 engine starts Chrome through the
-    # generated batch file. browser-passkey.e2e.test.ts: a passkey step's
+    # worker, a service worker and a cross-site frame. On Windows it checks
+    # that the pinned native engine starts Chrome directly. browser-passkey.e2e.test.ts: a passkey step's
     # request ends at once there, so Try another way works. The same
     # platforms as the vitest matrix.
     name: browser identity (${{ matrix.os }})
@@ -663,6 +662,6 @@ jobs:
           docker build --target runtime -t aibot-runtime:s4 .
           mkdir -p node_modules/.vite && chmod a+w . node_modules/.vite
           docker run --rm --init --shm-size=512m --user maus -e CI=true \
-            -e AI_BOT_CDP_CHROME=/opt/aibot-browser/chrome -e AI_BOT_CDP_HOST=container -e AI_BOT_BROWSER_SANDBOX=0 \
+            -e AI_BOT_CDP_CHROME=/opt/ai-bot-browser/chrome -e AI_BOT_CDP_HOST=container -e AI_BOT_BROWSER_SANDBOX=0 \
             -v "$PWD:/src" -w /src aibot-runtime:s4 \
             node node_modules/vitest/vitest.mjs run server/browser/cdp/s4- server/browser/checklist.e2e server/browser/passkey-wall.e2e server/browser/viewers/viewers.e2e server/browser/viewers/stream-v2.e2e --reporter=verbose --silent=false
