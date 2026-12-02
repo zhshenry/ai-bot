@@ -1,5 +1,7 @@
 # AI Bot 需求文档规范与总表
 
+2026-12-02，当前本地新功能已纳入 v0.2.1 整合候选，发布与最终完整验收见[本轮记录](shared/rel002-release-and-issue-workflow/release-v0.2.1-20261202.md)。下方带日期的专项结论保留各自的验证范围。
+
 [文档入口](../README.md) · [开发规范](../standards/README.md) · [GitHub 工单](../issues/README.md) · [历史资料](../archive/README.md)
 
 ## 需求资料放置规则

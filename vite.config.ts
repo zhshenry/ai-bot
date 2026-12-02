@@ -104,9 +104,10 @@ export default defineConfig({
     hookTimeout: hostTimeout(30_000),
   },
   resolve: {
-    alias: {
-      "@": fileURLToPath(new URL("./src", import.meta.url)),
-    },
+    alias: [
+      { find: /^zod$/, replacement: normalizePath(fileURLToPath(import.meta.resolve("zod"))) },
+      { find: "@", replacement: fileURLToPath(new URL("./src", import.meta.url)) },
+    ],
   },
   server: {
     // IPv4 explicitly — a bare ::1 bind makes localhost a coin-flip for
