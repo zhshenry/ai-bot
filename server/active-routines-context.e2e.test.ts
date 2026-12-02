@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
+import { piTaskFixture } from "./testing/pi-task-fixture.ts";
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
 
 it("shows a work conversation's interval monitor and stop rule in main chat, then reads back its pause", async () => {
@@ -8,20 +9,25 @@ it("shows a work conversation's interval monitor and stop rule in main chat, the
   const planPath = join(fixture.info.dataDir, "room-plan.json");
   const evidence = () => existsSync(`${planPath}.evidence.jsonl`)
     ? readFileSync(`${planPath}.evidence.jsonl`, "utf8").trim().split("\n").filter(Boolean).map(line => JSON.parse(line)) : [];
-  const api = async (method: string, path: string, body?: unknown) => {
+  const raw = async (method: string, path: string, body?: unknown) => {
     const response = await fetch(`${fixture.info.url}${path}`, { method,
       headers: { "content-type": "application/json", origin: fixture.info.url },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
     const value = await response.json() as any;
-    expect(response.ok, JSON.stringify(value)).toBe(true);
-    return value;
+    return { status: response.status, body: value };
+  };
+  const tasks = piTaskFixture(fixture.info.dataDir, raw);
+  const api = async (method: string, path: string, body?: unknown) => {
+    const result = await raw(method, path, body);
+    expect(result.status, JSON.stringify(result.body)).toBeLessThan(300);
+    return result.body;
   };
   const cli = (...args: string[]) => runControlAiBot([...args, "--url", fixture.info.url]) as Promise<any>;
   try {
     const { bot } = await cli("new-bot", "--name", "Payment fixture");
     const main = bot.activeTaskId as string;
-    const { task: work } = await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Payment work" });
+    const work = await tasks.completedTask(bot.id, "Payment work");
     const instructions = "Check the fixture payment. After successful delivery, pause this automation.";
     const turn = async (threadId: string, text: string, plan: unknown) => {
       const before = evidence().length;
@@ -31,13 +37,15 @@ it("shows a work conversation's interval monitor and stop rule in main chat, the
       await cli("wait", "--bot", bot.id, "--task", threadId, "--timeout", "20");
       return evidence().at(-1);
     };
-    await turn(work.threadId, "Watch the fixture payment hourly until delivery.", {
+    const created = await turn(work.threadId, "Watch the fixture payment hourly until delivery.", {
       steps: [{ tool: "trigger", arguments: { action: "create", when: "schedule", name: "Temporary payment monitor", instructions,
-        schedule: { type: "interval", everyMinutes: 60 } } }], reply: "The hourly monitor is ready.",
+        schedule: { type: "interval", every_minutes: 60 } } }], reply: "The hourly monitor is ready.",
     });
+    expect(created.evidence[0]?.event, JSON.stringify(created.evidence)).toMatchObject({ ok: true });
     const { routines } = await api("GET", "/api/routines");
-    expect(routines).toHaveLength(1);
-    const monitor = routines[0];
+    const monitors = routines.filter((item: { enabled: boolean }) => item.enabled);
+    expect(monitors).toHaveLength(1);
+    const monitor = monitors[0];
     expect(monitor).toMatchObject({ enabled: true, sourceThreadId: work.threadId });
     writeFileSync(planPath, JSON.stringify({ [bot.id]: { reply: "The fixture payment has not arrived." } }));
     const { run } = await api("POST", `/api/routines/${monitor.id}/run`);
@@ -57,10 +65,10 @@ it("shows a work conversation's interval monitor and stop rule in main chat, the
     expect(settled.system).toContain('"schedule":"interval"');
     expect(runPrompt).toContain(`Trigger id: ${monitor.id}`);
     const reads = settled.evidence.filter((entry: any) => entry.step?.tool === "trigger_info");
-    const readback = reads.at(-1).response.result.content[0].text;
+    const readback = reads.at(-1).event.output;
     const state = JSON.parse(readback.slice(readback.indexOf("\n") + 1));
     expect(state).toMatchObject({ id: monitor.id, enabled: false, nextRunAt: null });
     const after = await turn(main, "Confirm the final fixture state.", { reply: "The monitor remains paused." });
     expect(after.system).not.toContain('"id":"' + monitor.id + '"');
-  } finally { await fixture.close(); }
+  } finally { await tasks.close(); await fixture.close(); }
 }, 90_000);

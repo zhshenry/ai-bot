@@ -103,7 +103,7 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
         const id = `fixture_${turn.bot.id}_${turn.index}_${turn.step}`;
         pending.set(id, turn);
         turn.issued = { ...action, arguments: args };
-        delta = { tool_calls: [{ index: 0, id, type: "function", function: { name: tool?.function.name ?? requested, arguments: JSON.stringify(call.arguments) } }] };
+        delta = { ...(action.text ? { content: action.text } : {}), tool_calls: [{ index: 0, id, type: "function", function: { name: tool?.function.name ?? requested, arguments: JSON.stringify(call.arguments) } }] };
         reason = "tool_calls";
       } else {
         for (const [name, content] of Object.entries(turn.plan.writeFiles ?? {})) {

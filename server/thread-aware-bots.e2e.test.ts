@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 import { launchVerificationServer } from "../scripts/control-ai-bot.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
+import { hostTimeout } from "./testing/host-timeout.ts";
 import { piTaskFixture } from "./testing/pi-task-fixture.ts";
 import { openSse } from "./testing/sse.ts";
 
@@ -28,7 +29,7 @@ async function setup() {
   const release = (key: string) => writeFileSync(gate(key), "release");
   const token = async (threadId: string) => {
     const trace = session.turnTracePath + "." + createHash("sha256").update(threadId).digest("hex");
-    await expect.poll(() => existsSync(trace)).toBe(true);
+    await expect.poll(() => existsSync(trace), { timeout: hostTimeout(10_000) }).toBe(true);
     return JSON.parse(readFileSync(trace, "utf8")).integrations.agents.env.AI_BOT_COMMS_TOKEN as string;
   };
   const hold = async (who: { id: string; threadId: string }) => {

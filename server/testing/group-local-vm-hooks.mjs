@@ -4,6 +4,11 @@ import { registerHooks } from 'node:module';
 const state = process.env.AI_BOT_TEST_VM_STATE;
 const catalog = process.env.AI_BOT_TEST_VM_CATALOG;
 if (!state) throw new Error('An explicit isolated VM state file is required');
+// On Windows child.kill('SIGTERM') terminates Node before its shutdown handlers run.
+if (process.send) {
+  process.on('message', message => { if (message === 'stop-server') process.emit('SIGTERM'); });
+  process.channel?.unref();
+}
 const actual = new URL('../container-computer.ts?actual', import.meta.url).href;
 const atomic = new URL('../atomic.ts', import.meta.url).href;
 const mock = new URL('./group-local-vm-mock.mjs', import.meta.url).href;

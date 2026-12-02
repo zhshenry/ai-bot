@@ -26,7 +26,7 @@ export type PlaceSource = "works-on" | "pin" | "auto-pin" | "routine" | "room";
 /** The next actions a place offers. Each is one button in the app and, on a
  * stored row, one sentence a phone can read. */
 export const PLACE_ACTIONS = [
-  "choose-model", "open-tools", "sign-in", "start", "wake", "watch", "see-plan", "manage-computers",
+  "choose-model", "open-tools", "sign-in", "start", "wake", "watch", "manage-computers",
   "try-again", "open-my-cloud", "add-boat-key", "turn-on-browser", "open-team-map", "open-vm-settings",
   "clear-pin", "change-routine", "open-computer-panel",
 ] as const;
@@ -149,7 +149,7 @@ export const PLACE_EN = {
   "place.view.ccUnavailable.short": "Not available now",
   "place.view.ccUnavailable.line": "Cloud desktops can't start right now. It isn't anything you did.",
   "place.view.ccEnded.short": "Plan ended",
-  "place.view.ccEnded.line": "Your AI Bot Cloud plan has ended, so cloud desktops are off.",
+  "place.view.ccEnded.line": "Your cloud desktop subscription has ended.",
   "place.view.ccNoStart.short": "Didn't start",
   "place.view.ccNoStart.line": "{bot}'s cloud desktop didn't start.",
   "place.view.ccClearing.short": "Clearing up",
@@ -186,7 +186,6 @@ export const PLACE_EN = {
   "place.action.start": "Start it now",
   "place.action.wake": "Wake it now",
   "place.action.watch": "Watch",
-  "place.action.seePlan": "See your plan",
   "place.action.manageComputers": "Manage cloud desktops",
   "place.action.tryAgain": "Try again",
   "place.action.openMyCloud": "Open the Cloud",
@@ -213,7 +212,6 @@ export const PLACE_WORDS: Record<PlaceActionId, string> = {
   start: "Start it from the Screen panel.",
   wake: "Wake it from the Screen panel.",
   watch: "Watch it from the Screen panel.",
-  "see-plan": "See your plan on the Plan page.",
   "manage-computers": "Manage your cloud desktops in Settings → Runtime environments → Desktops.",
   "try-again": "Try again.",
   "open-my-cloud": "Open My Cloud from the menu at the top of the sidebar.",
@@ -248,10 +246,10 @@ const STATE: Record<PlaceState, { key: string; action: PlaceActionId | null }> =
   "cc-waking": { key: "ccWaking", action: "watch" },
   "cc-on": { key: "ccOn", action: "watch" },
   "cc-asleep": { key: "ccAsleep", action: "wake" },
-  "cc-no-hours": { key: "ccNoHours", action: "see-plan" },
+  "cc-no-hours": { key: "ccNoHours", action: "manage-computers" },
   "cc-at-once": { key: "ccAtOnce", action: "manage-computers" },
   "cc-unavailable": { key: "ccUnavailable", action: "try-again" },
-  "cc-ended": { key: "ccEnded", action: "see-plan" },
+  "cc-ended": { key: "ccEnded", action: "manage-computers" },
   "cc-no-start": { key: "ccNoStart", action: "try-again" },
   "cc-clearing": { key: "ccClearing", action: "try-again" },
   "cc-provider": { key: "ccProvider", action: "try-again" },
@@ -276,7 +274,7 @@ const PASSING: ReadonlySet<PlaceState> = new Set(["cc-unavailable", "cc-no-start
 /** Actions that change a setting, a sign-in or the plan: a User can't take
  * them, so the line ends "Ask an Admin to change it." instead. */
 const ADMIN_ONLY: ReadonlySet<PlaceActionId> = new Set([
-  "choose-model", "open-tools", "sign-in", "see-plan", "manage-computers", "open-my-cloud",
+  "choose-model", "open-tools", "sign-in", "manage-computers", "open-my-cloud",
   "add-boat-key", "turn-on-browser", "open-team-map", "open-vm-settings", "change-routine",
 ]);
 /** Starting or waking a computer early: a User's own message does it, so
@@ -290,7 +288,6 @@ const ACTION_KEY: Record<PlaceActionId, PlaceKey> = {
   start: "place.action.start",
   wake: "place.action.wake",
   watch: "place.action.watch",
-  "see-plan": "place.action.seePlan",
   "manage-computers": "place.action.manageComputers",
   "try-again": "place.action.tryAgain",
   "open-my-cloud": "place.action.openMyCloud",

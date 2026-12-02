@@ -1,25 +1,14 @@
-import { spawn, type ChildProcess } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { launchVerificationServer, type VerificationServer } from "../scripts/control-ai-bot.ts";
+import type { PiBotPlan } from "../scripts/testing/pi-fixture-plan.ts";
+import { piTaskFixture } from "./testing/pi-task-fixture.ts";
 
-import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
-import { freePortBlock } from "./testing/ports.ts";
-
-const SERVER_DIR = dirname(fileURLToPath(import.meta.url));
-const ROOT = join(SERVER_DIR, "..");
-const FAKE_CLAUDE = join(SERVER_DIR, "testing", "fake-claude-cli.ts");
 const HELD = (name: string) => `${name} is held (stopped by you) — @mention it or say resume`;
-
-let child: ChildProcess;
-let home = "";
-let data = "";
-let base = "";
-let stderr = "";
-let slowGate = "";
+let fixture: VerificationServer;
+let tasks: ReturnType<typeof piTaskFixture>;
+let slowGate: string;
 
 type StateMessage = {
   id: string;
@@ -32,7 +21,7 @@ type StateMessage = {
 };
 
 const api = async (method: string, path: string, body?: unknown): Promise<{ status: number; body: any }> => {
-  const response = await fetch(`${base}${path}`, {
+  const response = await fetch(fixture.info.url + path, {
     method,
     headers: body ? { "content-type": "application/json" } : {},
     body: body ? JSON.stringify(body) : undefined,
@@ -40,80 +29,25 @@ const api = async (method: string, path: string, body?: unknown): Promise<{ stat
   return { status: response.status, body: await response.json() };
 };
 
-const fixture = (displayName: string, environment: Record<string, string>) => ({
-  driver: "claudeAgent",
-  displayName,
-  environment,
-  config: { cli: FAKE_CLAUDE },
-});
-
 beforeAll(async () => {
-  home = mkdtempSync(join(tmpdir(), "aibot-room-holds-"));
-  data = join(home, ".aibot");
-  const staticDir = join(home, "static");
-  mkdirSync(data, { recursive: true });
-  mkdirSync(join(staticDir, "assets"), { recursive: true });
-  writeFileSync(join(staticDir, "index.html"), "<!doctype html><title>Room holds test</title>");
-  writeFileSync(join(staticDir, "assets", "smoke.css"), "body{}");
-  slowGate = join(home, "slow-finish");
-  writeFileSync(join(data, "config.json"), JSON.stringify({
-    instances: {
-      // Holds its turn open until the gate file exists; its closing reply echoes the prompt it was given.
-      patient: fixture("Patient fixture", { FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_SLOW_FINISH_GATE: slowGate }),
-      quick: fixture("Quick fixture", { FAKE_CLAUDE_MODE: "happy" }),
-      // a working note that names a teammate, then the actual answer
-      narrator: fixture("Narrating fixture", {
-        FAKE_CLAUDE_MODE: "happy",
-        FAKE_CLAUDE_REPLIES: JSON.stringify([["Let me check with @Ann later.", "All done here."]]),
-        FAKE_CLAUDE_REPLY_STATE: join(home, "narrator-replies.txt"),
-      }),
-      // a turn that ends on "(pass)", then the re-ask's answer
-      passer: fixture("Passing fixture", {
-        FAKE_CLAUDE_MODE: "happy",
-        FAKE_CLAUDE_REPLIES: JSON.stringify(["(pass)", "Result: the title is fixed."]),
-        FAKE_CLAUDE_REPLY_STATE: join(home, "passer-replies.txt"),
-      }),
-    },
-  }));
-  const port = await freePortBlock([0, 1]);
-  base = `http://127.0.0.1:${port}`;
-  child = spawn(process.execPath, [join(SERVER_DIR, "index.ts")], {
-    cwd: ROOT,
-    env: {
-      ...(process.env.PATH ? { PATH: process.env.PATH } : {}),
-      ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-      HOME: home,
-      USERPROFILE: home,
-      AI_BOT_PORT: String(port),
-      AI_BOT_WEBHOOK_PORT: String(port + 1),
-      AI_BOT_STATIC_DIR: staticDir,
-    },
-    stdio: ["ignore", "pipe", "pipe"],
-  });
-  child.stderr!.on("data", (chunk) => (stderr += chunk));
-  const deadline = Date.now() + 20_000;
-  for (;;) {
-    if (child.exitCode !== null) throw new Error(`server exited ${child.exitCode}: ${stderr}`);
-    try {
-      if ((await fetch(`${base}/api/health`)).status === 200) break;
-    } catch {
-    }
-    if (Date.now() >= deadline) throw new Error(`server never became healthy: ${stderr}`);
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-}, 30_000);
-
-afterAll(async () => {
-  if (child) await waitForExit(child, { signal: "SIGTERM" });
-  if (home) await removeTempDir(home);
+  fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
+  tasks = piTaskFixture(fixture.info.dataDir, api);
+  slowGate = join(fixture.info.dataDir, "slow-finish");
 });
+afterAll(async () => { await fixture?.close(); });
 
-const createBot = async (name: string, instanceId: string) =>
-  (await api("POST", "/api/bots", {
-    name,
-    modelSelection: { instanceId, model: "claude-sonnet-5" },
-    requireAvailableModel: true,
-  })).body.bot;
+const createBot = async (name: string, behavior: "quick" | "patient" | "narrator" | "passer") => {
+  const result = await api("POST", "/api/bots", { name, modelSelection: { instanceId: "pi-agent", model: "fixture-model" }, requireAvailableModel: true });
+  expect(result.status, JSON.stringify(result.body)).toBe(201);
+  const plans: Record<typeof behavior, PiBotPlan> = {
+    quick: { reply: "Ready." },
+    patient: { gateFile: slowGate, reply: "Work resumed." },
+    narrator: { steps: [{ tool: "trigger_info", arguments: { action: "list" }, text: "Let me check with @Ann later." }], reply: "All done here." },
+    passer: { turns: [{ reply: "(pass)" }, { reply: "Result: the title is fixed." }] },
+  };
+  tasks.setPlan(result.body.bot.id, plans[behavior]);
+  return result.body.bot;
+};
 
 const createRoom = async (name: string, memberIds: string[], defaultResponder: unknown) =>
   (await api("POST", "/api/groups", { name, memberIds, setup: { bulletin: "", defaultResponder } })).body.group;
@@ -170,7 +104,7 @@ describe("stop @Bot holds one room member", { timeout: 60_000 }, () => {
       const beforeResume = await snapshot(room.id);
       const beeTextsWhileHeld = botTexts(beforeResume.messages, bee.id).length;
 
-      const saved = JSON.parse(readFileSync(join(data, "groups.json"), "utf8"));
+      const saved = JSON.parse(readFileSync(join(fixture.info.dataDir, "groups.json"), "utf8"));
       const savedRoom = saved.find((group: { id: string }) => group.id === room.id);
       expect(Object.keys(savedRoom.holds)).toEqual([bee.id]);
       expect(savedRoom.heldMessages[bee.id]).toHaveLength(1);
@@ -179,14 +113,15 @@ describe("stop @Bot holds one room member", { timeout: 60_000 }, () => {
       await send(room.id, "@Bee resume");
       await expect.poll(async () => {
         const { room: current, messages } = await snapshot(room.id);
-        const latest = botTexts(messages, bee.id).at(-1)?.text ?? "";
         return {
           working: current?.working,
           held: Object.keys(current?.holds ?? {}),
           beeSpoke: botTexts(messages, bee.id).length > beeTextsWhileHeld,
-          replayed: latest.includes("While you were held") && latest.includes("Hello team"),
         };
-      }, { timeout: 15_000 }).toEqual({ working: false, held: [], beeSpoke: true, replayed: true });
+      }, { timeout: 15_000 }).toEqual({ working: false, held: [], beeSpoke: true });
+      const resumed = tasks.traces().findLast(row => row.botId === bee.id);
+      expect(resumed?.text).toContain("While you were held");
+      expect(resumed?.text).toContain("Hello team");
       expect((await snapshot(room.id)).room?.heldMessages?.[bee.id]).toBeUndefined();
     } finally {
       await cleanup(room?.id, [ann.id, bee.id]);

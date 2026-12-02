@@ -12,6 +12,7 @@ import { ASK_USER_TOOL, ASK_USER_TOOL_DEFINITION, askQuestionSummary, parseAskQu
 import { allowsTool, parseToolScope } from "../../shared/tool-scope.ts";
 import { redactSecretsInText } from "../redact.ts";
 import { engineFailureKind, usageLimitWait } from "./engine-errors.ts";
+import { httpErrorDetail } from "./openai-chat-refusals.ts";
 import { classifyError } from "./retry.ts";
 import { recoveryPromptFor } from "../resume-recovery.ts";
 import { createChatToolApproval, refusal } from "./chat-tool-approval.ts";
@@ -136,11 +137,12 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
     void (async () => {
       let tools: ChatToolSession | undefined, failure: string | undefined, lastToolFailed = false;
       let providerFailure: string | undefined;
-      let retryAt: number | undefined;
+      let retryAt: number | undefined, httpStatus: number | undefined;
       const modelFetch: typeof fetch = async (resource, init) => {
-        retryAt = undefined;
+        retryAt = undefined;httpStatus = undefined;
         const response = await fetch(resource, init);
         retryAt = providerRetryTime(response);
+        if (!response.ok) httpStatus = response.status;
         return response;
       };
       let capped = false, calls = 0;
@@ -319,7 +321,12 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         if (capped) failure = capFailure;
         approval.close();
         try { await tools?.close(); } catch { failure = "Tool processes could not be stopped; check their state before retrying."; }
-        const providerError = providerFailure && providerFailure === failure ? providerFailure : undefined;
+        const failedAtProvider = Boolean(providerFailure && providerFailure === failure);
+        if (failedAtProvider && httpStatus && failure) {
+          const detail = httpErrorDetail(failure.replace(new RegExp(`^${httpStatus}(?:[\\s:]+|$)`), ""));
+          failure = `upstream HTTP ${httpStatus}${detail ? `: ${detail}` : ""}`;
+        }
+        const providerError = failedAtProvider ? failure : undefined;
         const kind = providerError ? engineFailureKind(providerError) : null;
         const longWait = providerError !== undefined && retryAt !== undefined && usageLimitWait(429, retryAt - Date.now());
         const limit = kind === "credits" ? "credits" : kind === "usage_limit" || longWait ? "engine" : undefined;

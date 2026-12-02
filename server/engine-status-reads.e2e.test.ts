@@ -1,12 +1,12 @@
-// Real server, fake Claude CLI that logs each status probe: an engine's CLI is probed once per answer, not once per reader.
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, expect, it } from "vitest";
-import { runControlAiBot, verificationServerEnvironment } from "../scripts/control-ai-bot.ts";
+import { runControlAiBot, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-ai-bot.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
+import { startPiFixture } from "../scripts/testing/pi-fixture.ts";
 import { freePortBlock } from "./testing/ports.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -14,9 +14,11 @@ const FAKE_CLI = join(ROOT, "server/testing/fake-claude-cli.ts");
 
 const homes: string[] = [];
 const children: ChildProcess[] = [];
+const providers: Awaited<ReturnType<typeof startPiFixture>>[] = [];
 
 afterEach(async () => {
   for (const child of children.splice(0)) await waitForExit(child, { signal: "SIGTERM" });
+  for (const pi of providers.splice(0)) await pi.close();
   for (const home of homes.splice(0)) await removeTempDir(home);
 });
 
@@ -24,8 +26,10 @@ function freshHome(extra: Record<string, unknown> = {}): string {
   const home = mkdtempSync(join(tmpdir(), "aibot-engine-status-"));
   homes.push(home);
   mkdirSync(join(home, "tmp"), { recursive: true });
+  mkdirSync(join(home, ".claude"), { recursive: true });
+  writeFileSync(join(home, ".claude", "settings.json"), JSON.stringify({ model: "fixture-native" }));
   writeFileSync(join(home, "config.json"), JSON.stringify({
-    instances: { claude: { driver: "claudeAgent", displayName: "Verification fixture", config: { cli: FAKE_CLI } }, ...extra },
+    instances: { claude: { driver: "claudeAgent", cliConnected: true, displayName: "Verification fixture", config: { cli: FAKE_CLI } }, ...extra },
   }));
   return home;
 }
@@ -33,9 +37,15 @@ function freshHome(extra: Record<string, unknown> = {}): string {
 async function boot(home: string, knobs: Record<string, string> = {}) {
   const port = await freePortBlock([0, 1]);
   const base = `http://127.0.0.1:${port}`;
-  const child = spawn(process.execPath, ["--experimental-strip-types", join(ROOT, "server/index.ts")], {
-    cwd: ROOT,
-    env: verificationServerEnvironment({ ...process.env, ...knobs }, home, port),
+  const pi = await startPiFixture({ dataDir: home, harnessOrigin: base, scripted: true, defaultPlan: { reply: "Ready." } });
+  providers.push(pi);
+  const path = join(home, "config.json"), config = JSON.parse(readFileSync(path, "utf8"));
+  config.instances["pi-agent"] = { driver: "pi-agent", config: { url: pi.url, key: "fixture-only", models: ["fixture-model"] } };
+  config.defaultModelSelection = { instanceId: "pi-agent", model: "fixture-model" };
+  writeFileSync(path, JSON.stringify(config));
+  const env = verificationServerEnvironment({ ...process.env, ...knobs }, home, port);
+  const child = spawn(process.execPath, verificationServerArgs(env), {
+    cwd: ROOT, env,
     stdio: ["ignore", "pipe", "pipe"],
   });
   children.push(child);
@@ -47,12 +57,12 @@ async function boot(home: string, knobs: Record<string, string> = {}) {
     if (child.exitCode !== null) throw new Error(`server exited during boot:\n${output}`);
     try { return (await fetch(base + "/api/health")).ok; } catch { return false; }
   }, { timeout: 20_000, interval: 50 }).toBe(true);
-  const call = async (method: string, path: string, body?: unknown) => {
+  const call = async (method: string, path: string, body?: unknown, status = 200) => {
     const response = await fetch(base + path, {
       method, headers: { origin: base, ...(body === undefined ? {} : { "content-type": "application/json" }) },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-    expect(response.status, `${method} ${path}`).toBe(200);
+    expect(response.status, `${method} ${path}`).toBe(status);
     return response.json() as Promise<any>;
   };
   const stop = () => waitForExit(child, { signal: "SIGTERM" });
@@ -75,7 +85,7 @@ it.each(["slow", "empty-once"])("detects a %s CLI across concurrent status reads
     ...(mode === "slow" ? { FAKE_CLAUDE_VERSION_DELAY_MS: "9000" } : { FAKE_CLAUDE_EMPTY_VERSION_ONCE: join(home, "empty-version-returned") }),
   });
   const lists = await Promise.all([server.call("GET", "/api/instances"), server.call("GET", "/api/instances"), server.call("GET", "/api/instances")]);
-  for (const list of lists) expect(claudeStatus(list)).toMatchObject({ state: "available", authenticated: true, version: expect.stringContaining("Claude Code") });
+  for (const list of lists) expect(claudeStatus(list)).toMatchObject({ state: "available", version: expect.stringContaining("Claude Code") });
   expect(probeCount(probes, "version"), probeEvidence(probes, server.output())).toBe(mode === "slow" ? 1 : 2);
   const { bot } = await server.control("new-bot", "--name", "Detection fixture");
   const read = async () => (await server.call("GET", "/api/bots?messages=0")).bots.find((item: { id: string }) => item.id === bot.id);
@@ -100,67 +110,43 @@ it("probes the engine's CLI once on a later start while the model lists arrive a
 
   const probes = join(home, "probes.log");
   const release = join(home, "release-auth");
-  const server = await boot(home, { FAKE_CLAUDE_PROBE_LOG: probes, FAKE_CLAUDE_HOLD_AUTH: release });
-  await expect.poll(() => probeCount(probes, "auth"), { timeout: 10_000 }).toBe(1);
+  const server = await boot(home, { FAKE_CLAUDE_PROBE_LOG: probes, FAKE_CLAUDE_HOLD_VERSION: release });
+
   // Like the page: its first engine list, and one more on each model list's config frame.
   const lists = [server.call("GET", "/api/instances"), server.call("GET", "/api/instances"), server.call("GET", "/api/instances")];
-  // Every startup model list has answered by now, each asking for the new-bot default again.
-  await new Promise((resolve) => setTimeout(resolve, 1_500));
-  expect({ version: probeCount(probes, "version"), help: probeCount(probes, "help"), auth: probeCount(probes, "auth") })
-    .toEqual({ version: 1, help: 1, auth: 1 });
+  await expect.poll(() => probeCount(probes, "version"), { timeout: 10_000 }).toBe(1);
   writeFileSync(release, "");
-
-  for (const list of await Promise.all(lists)) expect(claudeStatus(list)).toMatchObject({ state: "available", authenticated: true });
-  expect(claudeStatus(await server.call("GET", "/api/instances"))).toMatchObject({ state: "available", authenticated: true });
-  expect(probeCount(probes, "auth")).toBe(1);
+  for (const list of await Promise.all(lists)) expect(claudeStatus(list)).toMatchObject({ state: "available" });
+  expect(claudeStatus(await server.call("GET", "/api/instances"))).toMatchObject({ state: "available" });
+  expect(probeCount(probes, "version")).toBe(1);
+  expect(probeCount(probes, "auth")).toBe(0);
 }, 60_000);
 
-it("probes again after a sign-out, a model refresh, a saved key and a Claude update, and reuses the last read otherwise", async () => {
-  const home = freshHome();
-  const signIn = () => {
-    mkdirSync(join(home, ".claude"), { recursive: true });
-    writeFileSync(join(home, ".claude", "fake-auth.json"), JSON.stringify({ email: "fixture@example.test" }));
-  };
-  signIn();
-  const probes = join(home, "probes.log");
-  const server = await boot(home, { FAKE_CLAUDE_AUTH: "file", FAKE_CLAUDE_PROBE_LOG: probes });
+it("refreshes the connected CLI after its local settings or executable changes and reuses cached reads", async () => {
+  const home = freshHome(), probes = join(home, "probes.log");
+  const server = await boot(home, { FAKE_CLAUDE_PROBE_LOG: probes });
   const engines = () => server.call("GET", "/api/instances");
-  // Each step reads the engines first: the read is reused, so the probe after it is the step's own.
-  const reused = async () => {
-    const before = probeCount(probes, "auth");
-    const status = claudeStatus(await engines());
-    expect(probeCount(probes, "auth")).toBe(before);
-    return { status, before };
-  };
+  const status = () => engines().then(claudeStatus);
+  expect(await status()).toMatchObject({ state: "available", version: expect.stringContaining("Claude Code") });
+  const first = probeCount(probes, "version");
+  expect((await status()).state).toBe("available");
+  expect(probeCount(probes, "version")).toBe(first);
 
-  expect(claudeStatus(await engines())).toMatchObject({ authenticated: true, account: { email: "fixture@example.test" } });
-  let step = await reused();
-
-  // The sign-out confirms itself with its own `auth status`; the engine list it answers with is read after it.
-  const signedOut = await server.call("POST", "/api/instances/claude/auth/sign-out", {});
-  expect(claudeStatus(signedOut)).toMatchObject({ authenticated: false });
-  expect(probeCount(probes, "auth")).toBeGreaterThan(step.before);
-
-  // Signed in again in a terminal: Settings' Check reads it at once.
-  step = await reused();
-  expect(step.status).toMatchObject({ authenticated: false });
-  signIn();
-  expect(claudeStatus(await server.call("POST", "/api/instances/claude/refresh-models", {}))).toMatchObject({ authenticated: true });
-  expect(probeCount(probes, "auth")).toBe(step.before + 1);
-
-  step = await reused();
-  await server.call("PUT", "/api/config", { opencodeGo: { apiKey: "fixture-opencode-key" } });
-  await engines();
-  expect(probeCount(probes, "auth")).toBe(step.before + 1);
-
-  step = await reused();
+  writeFileSync(join(home, ".claude", "settings.json"), JSON.stringify({ model: "changed-model" }));
+  const refreshed = await server.call("POST", "/api/instances/claude/refresh-models", {});
+  const native = refreshed.instances.find((row: any) => row.instanceId === "claude");
+  expect(native.models.options.map((model: { id: string }) => model.id)).toContain("changed-model");
+  expect(native.snapshot).not.toHaveProperty("authenticated");
   expect(await server.call("POST", "/api/instances/claude/claude-update", {})).toMatchObject({ ok: true });
-  await engines();
-  expect(probeCount(probes, "auth")).toBe(step.before + 1);
+  const before = probeCount(probes, "version");
+  expect((await status()).state).toBe("available");
+  expect(probeCount(probes, "version")).toBe(before + 1);
+  await status();
+  expect(probeCount(probes, "version")).toBe(before + 1);
 }, 60_000);
 
 it("hides and shows a provider without reloading its engine, and a read after a global invalidation still probes each engine once", async () => {
-  const home = freshHome({ claude2: { driver: "claudeAgent", displayName: "Second fixture", config: { cli: FAKE_CLI } } });
+  const home = freshHome({ claude2: { driver: "claudeAgent", cliConnected: true, displayName: "Second fixture", config: { cli: FAKE_CLI } } });
   const probes = join(home, "probes.log");
   const server = await boot(home, { FAKE_CLAUDE_PROBE_LOG: probes });
   const ids = (body: { instances: Array<{ instanceId: string }> }) => body.instances.map((instance) => instance.instanceId);
@@ -178,14 +164,17 @@ it("hides and shows a provider without reloading its engine, and a read after a 
   expect(await server.call("POST", "/api/instances/claude/claude-update", {})).toMatchObject({ ok: true });
   const invalidated = counts();
   expect(ids(await patch(true))).not.toContain("claude2");
-  expect(counts().auth).toBe(invalidated.auth + 2);
+  expect(counts().version).toBe(invalidated.version + 2);
   await server.call("GET", "/api/instances");
-  expect(counts().auth).toBe(invalidated.auth + 2);
+  expect(counts().version).toBe(invalidated.version + 2);
 }, 60_000);
 
-it("removing a built-in API-key instance disposes its engine though the saved fleet adds it back", async () => {
-  const server = await boot(freshHome());
-  const ids = (body: { instances: Array<{ instanceId: string }> }) => body.instances.map((instance) => instance.instanceId);
-  expect(ids(await server.call("GET", "/api/instances"))).toContain("claudeApi");
-  expect(ids(await server.call("DELETE", "/api/instances/claudeApi"))).not.toContain("claudeApi");
+it("removes an added local CLI account from the registry while keeping the built-in app and chat connection", async () => {
+  const server = await boot(freshHome({ claude2: { driver: "claudeAgent", cliConnected: true, config: { cli: FAKE_CLI } } }));
+  const ids = (body: { instances: Array<{ instanceId: string }> }) => body.instances.map(instance => instance.instanceId);
+  expect(ids(await server.call("GET", "/api/instances"))).toContain("claude2");
+  expect(ids(await server.call("DELETE", "/api/instances/claude2"))).not.toContain("claude2");
+  const current = ids(await server.call("GET", "/api/instances"));
+  expect(current).toEqual(expect.arrayContaining(["claude", "pi-agent"]));
+  expect(current).not.toContain("claude2");
 }, 60_000);

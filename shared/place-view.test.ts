@@ -80,7 +80,7 @@ describe("U1: one line and at most one action for every state", () => {
     const admin = { role: "admin" as const, server: "my-cloud" as const };
     expect(placeViewOf("cc-no-hours", { hours: 50, month: "November" }, admin)).toMatchObject({
       short: "No hours left", line: "This month's 50 cloud desktop hours are used up. They come back on 1 November.",
-      action: { id: "see-plan", label: "See your plan" },
+      action: { id: "manage-computers", label: "Manage cloud desktops" },
     });
     expect(placeViewOf("cc-at-once", { plan: "Personal", max: 1, holders: ["Ada"] }, admin).line)
       .toBe("Your Personal plan includes 1 cloud desktop, and Ada has it.");
@@ -90,7 +90,7 @@ describe("U1: one line and at most one action for every state", () => {
     expect(placeViewOf("cc-at-once", { plan: "Pro", max: 2 }, admin).line).toBe("All the cloud desktops your plan includes are in use.");
     expect(placeViewOf("cc-no-hours", {}, admin).line).toBe("This month's cloud desktop hours are used up.");
     expect(placeViewOf("cc-no-hours", { trial: true }, admin)).toMatchObject({
-      line: "The free trial's cloud desktop hours are used up. The full allowance starts with the first payment.", action: { id: "see-plan" },
+      line: "The free trial's cloud desktop hours are used up. The full allowance starts with the first payment.", action: { id: "manage-computers" },
     });
     expect(placeViewOf("cc-unavailable", {}, admin)).toMatchObject({
       short: "Not available now", line: "Cloud desktops can't start right now. It isn't anything you did.", action: { id: "try-again" },
@@ -162,13 +162,13 @@ describe("a failed place, by where it came from", () => {
 
   it("keeps a cause's own fix whatever the source", () => {
     for (const source of ["works-on", "pin", "auto-pin", "routine", "room"] as const) {
-      expect(placeRowView(row(source, "cc-no-hours"), { role: "admin" }).action?.id, source).toBe("see-plan");
+      expect(placeRowView(row(source, "cc-no-hours"), { role: "admin" }).action?.id, source).toBe("manage-computers");
     }
   });
 
   it("stores the line and its action as words a phone can read", () => {
     expect(placeRowText({ state: "cc-no-hours", params: { bot: "Scout", hours: 50, month: "November" }, source: "works-on" }))
-      .toBe("This month's 50 cloud desktop hours are used up. They come back on 1 November. See your plan on the Plan page.");
+      .toBe("This month's 50 cloud desktop hours are used up. They come back on 1 November. Manage your cloud desktops in Settings → Runtime environments → Desktops.");
     expect(placeRowText(row("auto-pin")))
       .toBe("Cloud desktops can't start right now. It isn't anything you did. This conversation is back on Auto. Send your message again.");
     expect(placeRowText(row("routine"))).toBe("Cloud desktops can't start right now. It isn't anything you did. Change where this routine runs.");

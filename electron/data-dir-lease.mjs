@@ -358,7 +358,8 @@ export function tasklistListsPid(output) {
 /** tasklist ships with every Windows and lists every running process, whatever account or session owns it. */
 function tasklistHasPid(pid) {
   try {
-    return tasklistListsPid(commandOutput("tasklist", ["/FI", `PID eq ${pid}`, "/FO", "CSV", "/NH"], 5_000));
+    const tasklist = join(process.env.SystemRoot || "C:\\Windows", "System32", "tasklist.exe");
+    return tasklistListsPid(commandOutput(tasklist, ["/FI", `PID eq ${pid}`, "/FO", "CSV", "/NH"], 5_000));
   } catch {
     return null;
   }

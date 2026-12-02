@@ -86,6 +86,12 @@ const check = (c: any) => createControlClient({ url: c.env.AI_BOT_CONTROL_URL, t
 const roomOutcome = (groupId: string) => until(() => readHandoffs(join(fixtureHome, "data")).findLast(node => node.groupId === groupId)?.outcome,
   Boolean);
 
+async function stopServer() {
+  if (!child?.connected) return waitForExit(child, { signal: "SIGTERM" });
+  child.send("stop-server");
+  await waitForExit(child, { graceMs: 10_000 });
+}
+
 beforeAll(async () => {
   fixtureHome = mkdtempSync(join(tmpdir(), "aibot-group-vm-"));
   stateFile = join(fixtureHome, "vm.json");
@@ -163,7 +169,7 @@ beforeAll(async () => {
         ...(computerWaitMaxMs ? { AI_BOT_COMPUTER_WAIT_MAX_MS: String(computerWaitMaxMs) } : {}),
         AI_BOT_COMPUTER_CALL_WAIT_MS: String(CALL_WAIT_MS),
         AI_BOT_USER_DATA: join(fixtureHome, "user-data"), AI_BOT_TEST_DESKTOP_CUA_CONNECTION: cuaDescriptor,
-      }, stdio: ["ignore", "pipe", "pipe"],
+      }, stdio: ["ignore", "pipe", "pipe", "ipc"],
     });
     stderr = "";
     child.stdout!.on("data", c => { stderr = (stderr + c).slice(-12000); });
@@ -179,7 +185,7 @@ beforeAll(async () => {
 afterAll(async () => {
   if (stateFile) vmState();
   if (finishFile) writeFileSync(finishFile, "finish");
-  await waitForExit(child, { signal: "SIGTERM" });
+  await stopServer();
   await piFixture?.close();
   if (cuaCatalog) await removeTempDir(cuaCatalog.dir);
   if (boatServer) await new Promise<void>(resolve => boatServer.close(() => resolve()));
@@ -232,7 +238,7 @@ describe("Local VM stop and resume", () => {
     expect(stopped.containers).toEqual(["shared"]);
     expect(stopped.actions).toEqual([{ action: "stop", target: "shared" }]);
     vmState({ ...stopped, idleMs: 60_000 });
-    await waitForExit(child, { signal: "SIGTERM" });
+    await stopServer();
     await startServer();
     expect((await api("GET", `/api/bots/${bot.id}/local-computer`)).stop_reason).toBe("idle");
     const started = await api("POST", "/api/local-computer/start", {});
@@ -368,7 +374,7 @@ describe("Group Local VM ownership on the real isolated server", () => {
       }
       await api("PATCH", "/api/config", { localVm: { mode: "shared", maxInstances: 2 } });
       vmState();
-      await waitForExit(child, { signal: "SIGTERM" });
+      await stopServer();
       await startServer();
     }
   }, hostTimeout(45_000));
@@ -390,7 +396,7 @@ describe("Group Local VM ownership on the real isolated server", () => {
       writeFileSync(saved, "survives idle removal");
       await api("POST", `/api/bots/${returning.id}/local-computer/remove`, {});
       await api("POST", `/api/bots/${holder.id}/local-computer/run`, {});
-      await waitForExit(child, { signal: "SIGTERM" });
+      await stopServer();
       await startServer();
 
       const turn = async (bot: any) => {
@@ -425,7 +431,7 @@ describe("Group Local VM ownership on the real isolated server", () => {
       }
       await api("PATCH", "/api/config", { localVm: { mode: "shared", maxInstances: 2 } });
       vmState();
-      await waitForExit(child, { signal: "SIGTERM" });
+      await stopServer();
       await startServer();
     }
   });
@@ -952,8 +958,7 @@ describe("Group Local VM ownership on the real isolated server", () => {
     const { bots, group } = await room();
     await send(group.id);
     await dump();
-    // A restart cuts the running turn; its rerun parks in the pre-id quarantine wait and stalls there.
-    await waitForExit(child, { signal: "SIGTERM" });
+    await waitForExit(child, { signal: "SIGKILL" });
     vmState({ wedgeClear: true }); rmSync(stateFile + ".clearwait", { force: true }); rmSync(dumpFile, { force: true });
     await startServer();
     await until(() => existsSync(stateFile + ".clearwait"), Boolean);
@@ -1022,7 +1027,7 @@ describe("Group Local VM ownership on the real isolated server", () => {
   });
 
   it("parks an eager Auto VM wait and resumes with its computer after the holder stops", async () => {
-    await waitForExit(child, { signal: "SIGTERM" });
+    await stopServer();
     await startServer(2_000);
     vmState({ containers: ["shared"] });
     rmSync(dumpFile, { force: true }); rmSync(finishFile, { force: true });
@@ -1063,13 +1068,13 @@ describe("Group Local VM ownership on the real isolated server", () => {
         await api("DELETE", `/api/bots/${bot.id}`);
       }
       vmState();
-      await waitForExit(child, { signal: "SIGTERM" });
+      await stopServer();
       await startServer();
     }
   }, 60_000);
 
   it("keeps a turn parked while a person holds the shared VM, and resumes it on the hand-back", async () => {
-    await waitForExit(child, { signal: "SIGTERM" });
+    await stopServer();
     await startServer(2_000);
     vmState({ containers: ["shared"], stopped: ["shared"] });
     rmSync(dumpFile, { force: true }); rmSync(finishFile, { force: true });
@@ -1097,7 +1102,7 @@ describe("Group Local VM ownership on the real isolated server", () => {
       await idle(bot.id);
       await api("DELETE", `/api/bots/${bot.id}`);
       vmState();
-      await waitForExit(child, { signal: "SIGTERM" });
+      await stopServer();
       await startServer();
     }
   }, 60_000);
@@ -1177,7 +1182,7 @@ describe("Group Local VM ownership on the real isolated server", () => {
   });
 
   it("tells a waiting turn its queue place without naming the private task that holds the computer, then parks it without a failure", async () => {
-    await waitForExit(child, { signal: "SIGTERM" });
+    await stopServer();
     await startServer(5_000);
     vmState(); rmSync(dumpFile, { force: true }); rmSync(finishFile, { force: true });
     const { bot: holder } = await api("POST", "/api/bots", { name: "Payroll Holder", computer: "vm", browser: false });
@@ -1206,7 +1211,7 @@ describe("Group Local VM ownership on the real isolated server", () => {
       writeFileSync(finishFile, "finish");
       for (const bot of [auto, holder]) { await api("POST", `/api/bots/${bot.id}/interrupt`, {}); await idle(bot.id); await api("DELETE", `/api/bots/${bot.id}`); }
       vmState();
-      await waitForExit(child, { signal: "SIGTERM" });
+      await stopServer();
       await startServer();
     }
   }, 60_000);

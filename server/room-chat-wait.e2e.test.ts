@@ -1,25 +1,14 @@
-import { spawn, type ChildProcess } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
+import { rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-
-import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
-import { freePortBlock } from "./testing/ports.ts";
-
-const SERVER_DIR = dirname(fileURLToPath(import.meta.url));
-const ROOT = join(SERVER_DIR, "..");
-const FAKE_CLAUDE = join(SERVER_DIR, "testing", "fake-claude-cli.ts");
+import { launchVerificationServer, type VerificationServer } from "../scripts/control-ai-bot.ts";
+import { piTaskFixture } from "./testing/pi-task-fixture.ts";
 
 const WAIT_CHIP = (name: string) => `${name} is finishing another conversation — will reply here when free`;
 
-let child: ChildProcess;
-let home = "";
-let base = "";
-let stderr = "";
-let patientFinishGate = "";
+let fixture: VerificationServer;
+let tasks: ReturnType<typeof piTaskFixture>;
+let patientFinishGate: string;
 
 type StateMessage = {
   id: string;
@@ -36,7 +25,7 @@ const api = async (
   body?: unknown,
   headers: Record<string, string> = {},
 ): Promise<{ status: number; body: any }> => {
-  const response = await fetch(`${base}${path}`, {
+  const response = await fetch(fixture.info.url + path, {
     method,
     headers: { ...(body ? { "content-type": "application/json" } : {}), ...headers },
     body: body ? JSON.stringify(body) : undefined,
@@ -44,75 +33,22 @@ const api = async (
   return { status: response.status, body: await response.json() };
 };
 
-const fixture = (displayName: string, environment: Record<string, string>) => ({
-  driver: "claudeAgent",
-  displayName,
-  environment,
-  config: { cli: FAKE_CLAUDE },
-});
-
 beforeAll(async () => {
-  home = mkdtempSync(join(tmpdir(), "aibot-room-chat-wait-"));
-  const data = join(home, ".aibot");
-  const staticDir = join(home, "static");
-  mkdirSync(data, { recursive: true });
-  mkdirSync(join(staticDir, "assets"), { recursive: true });
-  writeFileSync(join(staticDir, "index.html"), "<!doctype html><title>Room chat wait test</title>");
-  writeFileSync(join(staticDir, "assets", "smoke.css"), "body{}");
-  patientFinishGate = join(home, "patient-finish");
-  writeFileSync(patientFinishGate, "initial turns may finish");
-  writeFileSync(join(data, "config.json"), JSON.stringify({
-    instances: {
-      // A gate keeps a direct turn busy until the test observes the room's wait, rather than racing the fake CLI's 800ms closing reply.
-      patient: fixture("Patient fixture", { FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_SLOW_FINISH_GATE: patientFinishGate }),
-      quick: fixture("Quick fixture", { FAKE_CLAUDE_MODE: "happy" }),
-      summoner: fixture("Summoning fixture", {
-        FAKE_CLAUDE_MODE: "happy",
-        FAKE_CLAUDE_REPLIES: JSON.stringify(["Let me pull in @Bee for this."]),
-        FAKE_CLAUDE_REPLY_STATE: join(home, "summoner-replies.txt"),
-      }),
-    },
-  }));
-  const port = await freePortBlock([0, 1]);
-  base = `http://127.0.0.1:${port}`;
-  child = spawn(process.execPath, [join(SERVER_DIR, "index.ts")], {
-    cwd: ROOT,
-    env: {
-      ...(process.env.PATH ? { PATH: process.env.PATH } : {}),
-      ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-      HOME: home,
-      USERPROFILE: home,
-      AI_BOT_PORT: String(port),
-      AI_BOT_WEBHOOK_PORT: String(port + 1),
-      AI_BOT_STATIC_DIR: staticDir,
-    },
-    stdio: ["ignore", "pipe", "pipe"],
-  });
-  child.stderr!.on("data", (chunk) => (stderr += chunk));
-
-  const deadline = Date.now() + 20_000;
-  for (;;) {
-    if (child.exitCode !== null) throw new Error(`server exited ${child.exitCode}: ${stderr}`);
-    try {
-      if ((await fetch(`${base}/api/health`)).status === 200) break;
-    } catch {
-    }
-    if (Date.now() >= deadline) throw new Error(`server never became healthy: ${stderr}`);
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-}, 30_000);
-
-afterAll(async () => {
-  if (child) await waitForExit(child, { signal: "SIGTERM" });
-  if (home) await removeTempDir(home);
+  fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
+  tasks = piTaskFixture(fixture.info.dataDir, api);
+  patientFinishGate = join(fixture.info.dataDir, "patient-finish");
+  writeFileSync(patientFinishGate, "ready");
 });
+afterAll(async () => { await fixture?.close(); });
 
-const createBot = async (name: string, instanceId: string) =>
-  (await api("POST", "/api/bots", {
-    name,
-    modelSelection: { instanceId, model: "claude-sonnet-5" },
-    requireAvailableModel: true,
-  })).body.bot;
+const createBot = async (name: string, behavior: "quick" | "patient" | "summoner") => {
+  const result = await api("POST", "/api/bots", { name });
+  expect(result.status).toBe(201);
+  const bot = result.body.bot;
+  tasks.setPlan(bot.id, behavior === "patient" ? { gateFile: patientFinishGate, reply: "Direct and room work completed." }
+    : { reply: behavior === "summoner" ? "Let me pull in @Bee for this." : "Ready." });
+  return bot;
+};
 
 const snapshot = async (groupId: string) => {
   const state = (await api("GET", "/api/bots?messages=40")).body;
@@ -152,10 +88,10 @@ const roundSummary = (messages: StateMessage[], waitedBotId: string) => {
   };
 };
 
-const directReply = async (botId: string, needle: string) => {
-  const state = (await api("GET", "/api/bots?messages=20")).body;
-  const messages: StateMessage[] = state.bots.find((bot: { id: string }) => bot.id === botId)?.messages ?? [];
-  return messages.some((message) => message.kind === "text" && message.role === "bot" && (message.text ?? "").includes(needle));
+const directReply = async (botId: string, text: string) => {
+  const bot = (await api("GET", "/api/bots?messages=60")).body.bots.find((item: any) => item.id === botId);
+  return tasks.traces().some(row => row.botId === botId && row.threadId === bot.threadId && row.text.includes(text))
+    && bot.messages.some((row: StateMessage) => row.role === "bot" && row.text === "Direct and room work completed.");
 };
 
 const cleanup = async (roomId: string | undefined, botIds: string[]) => {

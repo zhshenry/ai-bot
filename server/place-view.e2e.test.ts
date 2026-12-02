@@ -1,10 +1,10 @@
-// Real server, fake Claude CLI and a loopback Boat whose answers each journey sets; a restartable home lets a test seed an automatic pin.
 import { spawn, type ChildProcess } from "node:child_process";
 import { createServer, type Server } from "node:http";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { startPiFixture } from "../scripts/testing/pi-fixture.ts";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { freePortBlock } from "./testing/ports.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
@@ -29,6 +29,7 @@ describe("a cloud computer that can't start, against the real server", () => {
   let base = "";
   let boatServer: Server;
   let boatApi = "";
+  let pi: Awaited<ReturnType<typeof startPiFixture>>;
   let createAnswer: { status: number; body: unknown } | null = null;
   let included = false;
   let creates = 0;
@@ -77,10 +78,11 @@ describe("a cloud computer that can't start, against the real server", () => {
     const port = await freePortBlock([0, 1]);
     base = `http://127.0.0.1:${port}`;
     output = "";
-    const proc = spawn(process.execPath, [join(ROOT, "server/index.ts")], {
+    const proc = spawn(process.execPath, ["--import", pathToFileURL(join(ROOT, "server/testing/pi-turn-trace.mjs")).href, join(ROOT, "server/index.ts")], {
       cwd: ROOT, env: {
         PATH: dirname(process.execPath), ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
         HOME: home, USERPROFILE: home, AI_BOT_DATA_DIR: data,
+        AI_BOT_TEST_PI_TRACE: join(data, "pi-turn.json"), AI_BOT_TEST_PI_PROMPTS: join(data, "pi-prompts.jsonl"),
         APPDATA: join(home, "appdata"), LOCALAPPDATA: join(home, "localappdata"),
         TEMP: home, TMP: home, TMPDIR: home, AI_BOT_TEST_SEALED_PATH: "1",
         AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1), AI_BOT_STATIC_DIR: ui,
@@ -135,18 +137,18 @@ describe("a cloud computer that can't start, against the real server", () => {
     });
     await new Promise<void>(resolve => boatServer.listen(0, "127.0.0.1", resolve));
     boatApi = `http://127.0.0.1:${(boatServer.address() as { port: number }).port}`;
+    pi = await startPiFixture({ dataDir: data, harnessOrigin: "", scripted: true, listBots: async () => (await apiOk("GET", "/api/bots")).bots,
+      defaultPlan: { steps: [{ server: "computer", tool: "screenshot", arguments: {} }], reply: "Checked the desktop." } });
     writeConfig(true);
   });
   const writeConfig = (ownKey: boolean) => writeFileSync(join(data, "config.json"), JSON.stringify({
     ...(ownKey ? { box: { token: "box_place_view_fixture" } } : {}),
-    // Every turn first takes one screenshot through the cloud computer's tools: that call, not the message, starts the cloud computer.
-    instances: { claude: {
-      driver: "claudeAgent", config: { cli: join(ROOT, "server/testing/fake-claude-cli.ts") },
-      environment: { FAKE_CLAUDE_USES_CLOUD_COMPUTER: "1" },
-    } },
+    defaultModelSelection: { instanceId: "pi-agent", model: "fixture-model" },
+    instances: { "pi-agent": { driver: "pi-agent", config: { url: pi.url, key: "fixture-only", protocol: "openai-completions", models: ["fixture-model"] } } },
   }));
   afterAll(async () => {
     await stop();
+    await pi?.close();
     if (boatServer) await new Promise<void>(resolve => boatServer.close(() => resolve()));
     if (home) await removeTempDir(home);
   });
@@ -163,7 +165,7 @@ describe("a cloud computer that can't start, against the real server", () => {
     createAnswer = HOURS;
     await send(bot.id, bot.threadId, "Open the desktop.");
     const row = await failedRow(bot.threadId);
-    expect(row.tool.name).toBe("error: This month's 50 cloud desktop hours are used up. They come back on 1 November. See your plan on the Plan page.");
+    expect(row.tool.name).toBe("error: This month's 50 cloud desktop hours are used up. They come back on 1 November. Manage your cloud desktops in Settings → Runtime environments → Desktops.");
     expect(row.tool.place).toEqual({ state: "cc-no-hours", params: { bot: "Hours Bot", plan: "Pro", hours: 50, month: "November" }, source: "works-on" });
     await idle(bot.id);
     expect(creates).toBe(1);
@@ -177,7 +179,7 @@ describe("a cloud computer that can't start, against the real server", () => {
     createAnswer = TRIAL_HOURS;
     await send(bot.id, bot.threadId, "Open the desktop.");
     const row = await failedRow(bot.threadId);
-    expect(row.tool.name).toBe("error: The free trial's cloud desktop hours are used up. The full allowance starts with the first payment. See your plan on the Plan page.");
+    expect(row.tool.name).toBe("error: The free trial's cloud desktop hours are used up. The full allowance starts with the first payment. Manage your cloud desktops in Settings → Runtime environments → Desktops.");
     expect(row.tool.place).toEqual({ state: "cc-no-hours", params: { bot: "Trial Bot", trial: true }, source: "works-on" });
     await idle(bot.id);
   }, 90_000);
@@ -212,7 +214,7 @@ describe("a cloud computer that can't start, against the real server", () => {
     expect(row.tool.place).toEqual({ state: "cc-unavailable", params: { bot: "Down Bot" }, source: "works-on" });
   }, 90_000);
 
-  it("the Admin's subscription_inactive reads as Plan ended, by its code, with See your plan", async () => {
+  it("the Admin's subscription_inactive reads as Plan ended, by its code, with Manage cloud desktops", async () => {
     included = true;
     writeConfig(false);
     await start();
@@ -221,7 +223,7 @@ describe("a cloud computer that can't start, against the real server", () => {
     createAnswer = refusal(402, "subscription_inactive", "Cloud computers are included with an active Cloud subscription.");
     await send(bot.id, bot.threadId, "Open the desktop.");
     const row = await failedRow(bot.threadId);
-    expect(row.tool.name).toBe("error: Your MausBot Cloud plan has ended, so cloud desktops are off. See your plan on the Plan page.");
+    expect(row.tool.name).toBe("error: Your cloud desktop subscription has ended. Manage your cloud desktops in Settings → Runtime environments → Desktops.");
     expect(row.tool.place).toEqual({ state: "cc-ended", params: { bot: "Ended Bot" }, source: "works-on" });
   }, 90_000);
 
@@ -242,6 +244,7 @@ describe("a cloud computer that can't start, against the real server", () => {
     expect(savedTask(bot.id, bot.threadId)?.surface).toBeUndefined();
     const createsBefore = creates;
     const after = (await messages(bot.threadId)).length;
+    writeFileSync(join(data, "room-plan.json"), JSON.stringify({ [bot.id]: { reply: "Four." } }));
     await send(bot.id, bot.threadId, "What is 2+2?");
     await until(async () => (await messages(bot.threadId)).slice(after).some(message => message.role === "bot" && message.kind === "text"), Boolean, "Auto reply");
     expect(creates).toBe(createsBefore);

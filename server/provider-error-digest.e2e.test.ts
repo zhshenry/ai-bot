@@ -34,13 +34,13 @@ it.each(REJECTIONS)("a provider HTTP $status ends the turn as failed, with the p
   });
   const control = (args: string[]) => runControlAiBot([...args, "--url", fixture.info.url]) as Promise<any>;
   try {
-    const saved = await fetch(`${fixture.info.url}/api/config`, {
-      method: "PATCH", headers: { "content-type": "application/json", origin: fixture.info.url },
-      body: JSON.stringify({ openaiCompat: { key: "synthetic-fixture-key", url: `http://127.0.0.1:${address.port}/v1`, model: "fixture-model" } }),
+    const saved = await fetch(`${fixture.info.url}/api/instances/pi-agent`, {
+      method: "POST", headers: { "content-type": "application/json", origin: fixture.info.url },
+      body: JSON.stringify({ instanceId: "pi-agent", displayName: "Fixture failures", key: "synthetic-fixture-key", url: `http://127.0.0.1:${address.port}/v1`, models: ["fixture-model"] }),
     });
     expect(saved.ok).toBe(true);
     const { bot } = await control(["new-bot", "--name", `Provider ${status}`]);
-    await control(["set-model", "--bot", bot.id, "--instance", "openaiCompat", "--model", "fixture-model"]);
+    await control(["set-model", "--bot", bot.id, "--instance", "pi-agent", "--model", "fixture-model"]);
     expect((await control(["send", "--bot", bot.id, "--task", bot.activeTaskId, "--text", "ping"])).success).toBe(true);
     const said = `upstream HTTP ${status}`;
     // The harness retries a failed turn once on its own, so the first turn is read from the top, not as the thread's tail.
@@ -56,14 +56,14 @@ it.each(REJECTIONS)("a provider HTTP $status ends the turn as failed, with the p
 
     expect(chatRequests).toBeGreaterThan(0);
     expect(failure.tool.name).toContain(said);
-    expect(failure.tool.name).toContain(message);
+    expect(failure.tool.name).toContain(`${said}: ${message}`);
     expect(digest.turnSucceeded).toBe(false);
     expect(digest.digest.error).toContain(said);
     expect(digest.digest.error).toContain(message.slice(0, 40));
     expect(digest.text).toContain(`turn failed: ${said}`);
     expect(digest.text).not.toContain("synthetic-fixture-key");
     const log = readFileSync(fixture.info.logPath, "utf8");
-    expect(log).toMatch(new RegExp(`\\[aibot-turn\\] thread=\\S+ turn=\\S+ failed: ${reason} HTTP ${status}\\n`));
+    expect(log).toMatch(new RegExp(`\\[aibot-turn\\] thread=\\S+ turn=\\S+ failed: ${reason} HTTP ${status}\\r?\\n`));
     expect(log).not.toContain(message);
     expect(log).not.toContain("synthetic-fixture-key");
   } finally {

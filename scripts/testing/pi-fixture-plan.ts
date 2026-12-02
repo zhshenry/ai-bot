@@ -4,6 +4,7 @@ import { ownTurnText } from "../../server/testing/room-handoff-agent.ts";
 import { writeFileAtomic } from "../../server/atomic.ts";
 
 export type PiStep = {
+  text?: string;
   tool?: string;
   server?: string;
   arguments: Record<string, unknown>;

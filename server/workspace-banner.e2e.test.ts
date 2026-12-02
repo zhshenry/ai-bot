@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { launchVerificationServer, type VerificationServer } from "../scripts/control-ai-bot.ts";
@@ -25,12 +25,18 @@ const ownPage = (path: string, init: RequestInit = {}) => fetch(fixture.info.url
 const pictureOf = async (send: (path: string) => Promise<Response>) => ((await (await send("/api/config")).json()) as { workspaceBanner?: unknown }).workspaceBanner ?? null;
 
 it("lets a local read-only client see the banner and denies its changes, as well as unauthenticated browser reads", async () => {
-  const opened = await ownPage("/api/auth/pairing", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scopes: ["client"] }) });
-  expect(opened.status).toBe(200);
-  const { code } = await opened.json() as { code: string };
-  const paired = await ownPage("/api/auth/pair", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code, label: "Banner reader" }) });
-  expect(paired.status).toBe(200);
-  const { token } = await paired.json() as { token: string };
+  const verifier = randomBytes(32).toString("base64url");
+  const login = async (path: string, body: unknown) => fetch(fixture.info.url + path, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+  });
+  const request = await login("/api/auth/cli-login", { scope: "client", label: "Banner reader", verifierHash: createHash("sha256").update(verifier).digest("base64url") });
+  expect(request.status).toBe(201);
+  const { id } = await request.json() as { id: string };
+  expect((await ownPage(`/api/auth/cli-login/${id}/allow`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).status).toBe(200);
+  const signedIn = await login(`/api/auth/cli-login/${id}`, { verifier });
+  expect(signedIn.status).toBe(200);
+  const { token, session } = await signedIn.json() as { token: string; session: { scopes: string[] } };
+  expect(session.scopes).toEqual(["client"]);
   const reader = (path: string, init: RequestInit = {}) => fetch(fixture.info.url + path,
     { ...init, headers: { ...init.headers as Record<string, string>, authorization: `Bearer ${token}` } });
   expect((await ownPage(BANNER)).status).toBe(404);

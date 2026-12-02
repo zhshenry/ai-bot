@@ -8,7 +8,7 @@ import { removeTempDir } from "./testing/cleanup.ts";
 it("Chief creation uses the workspace default or a validated explicit model without inheriting permissions", async () => {
   const temp = mkdtempSync(join(tmpdir(), "aibot-create-model-"));
   const gate = join(temp, "finish");
-  const fixture = await launchVerificationServer({ FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_SLOW_FINISH_GATE: gate }, undefined, undefined, undefined, undefined, undefined, ["codex"]);
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true, models: ["default-model", "chief-model", "specialist-model"] });
   const api = async (method: string, path: string, body?: unknown, expected = 200, token?: string) => {
     const response = await fetch(fixture.info.url + path, { method,
       headers: { "content-type": "application/json", origin: fixture.info.url,
@@ -19,15 +19,18 @@ it("Chief creation uses the workspace default or a validated explicit model with
     return result;
   };
   try {
-    const instances = (await api("GET", "/api/instances")).instances;
-    const claude = instances.find((item: any) => item.instanceId === "claude");
-    const codex = instances.find((item: any) => item.instanceId === "codex");
-    const defaultModel = { instanceId: "codex", model: codex.models.default, effort: "low" };
+    const defaultModel = { instanceId: "pi-agent", model: "default-model" };
+    const explicit = { instanceId: "pi-agent", model: "specialist-model" };
+    const chiefModel = { instanceId: "pi-agent", model: "chief-model" };
     await api("PATCH", "/api/config", { defaultModelSelection: defaultModel });
-    const chiefModel = { instanceId: "claude", model: claude.models.default };
+    const extra = { displayName: "Retiring catalog", url: fixture.info.url + "/unused", key: "fixture-only" };
+    const connection = await api("POST", "/api/instances/pi-agent", { ...extra, models: ["retired", "remaining"] }, 201);
+    const staleModel = { instanceId: connection.instanceId, model: "retired" };
+    const stale = (await api("POST", "/api/bots", { name: "Stale specialist", section: "Design", modelSelection: staleModel }, 201)).bot;
+    await api("POST", "/api/instances/pi-agent", { ...extra, instanceId: connection.instanceId, models: ["remaining"] });
     const chief = (await api("POST", "/api/bots", { name: "Chief", section: "Design", modelSelection: chiefModel }, 201)).bot;
-    // At Ask too, each creation applies at once: AI Bot adds no card of its own.
-    await api("PATCH", `/api/bots/${chief.id}`, { chiefOfStaff: true, approvalMode: "ask", connectorScopes: { apps: { gmail: "read" } } });
+    writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [chief.id]: { gateFile: gate, reply: "Created." } }));
+    await api("PATCH", `/api/bots/${chief.id}`, { chiefOfStaff: true, approvalMode: "ask", autoApprove: true });
     await api("POST", `/api/bots/${chief.id}/messages`, { text: "Prepare a specialist." }, 202);
     await expect.poll(() => existsSync(fixture.turnTracePath), { timeout: 15_000 }).toBe(true);
     const dump = JSON.parse(readFileSync(fixture.turnTracePath, "utf8"));
@@ -42,20 +45,13 @@ it("Chief creation uses the workspace default or a validated explicit model with
       expect(result).toMatchObject({ state: "applied", applied: true });
       return { id: result.id as string, modelSelection: result.modelSelection };
     };
-    // A bot whose model the installed CLI can no longer run; a copy of it falls back to the workspace default.
-    const staleModel = { instanceId: "claude", model: claude.models.options.find((item: any) => item.needsCliUpdate).id };
-    const stale = (await api("POST", "/api/bots", { name: "Stale specialist", section: "Design", modelSelection: staleModel }, 201)).bot;
     const before = (await api("GET", "/api/bots")).bots.length;
     const first = applied(await create("Default specialist"));
-    // The installed CLI is too old for the newest model: a proposal may not name it, and the explicit pick is one it can run.
-    const tooNew = claude.models.options.find((item: any) => item.needsCliUpdate);
-    expect(tooNew).toBeTruthy();
-    const explicit = { instanceId: "claude", model: claude.models.options.find((item: any) => item.id !== claude.models.default && !item.needsCliUpdate).id, effort: "low" };
     const second = applied(await create("Chosen specialist", explicit));
     expect((await api("GET", "/api/bots")).bots.length).toBe(before + 2);
     for (const invalid of [null, {}, { instanceId: "missing", model: "missing" },
       { ...explicit, model: "not-in-catalog" }, { ...explicit, effort: "invalid" },
-      { ...explicit, variant: "a-variant" }, { instanceId: "claude", model: tooNew.id }]) {
+      { ...explicit, variant: "a-variant" }, staleModel]) {
       await create("Invalid specialist", invalid, 400);
     }
     // A replacement copies a managed bot's soul, role and model; extra instructions come after.
@@ -77,7 +73,7 @@ it("Chief creation uses the workspace default or a validated explicit model with
     expect(bots.find((bot: any) => bot.id === chief.id).modelSelection).toEqual(chiefModel);
     for (const [id, modelSelection] of [[first.id, defaultModel], [second.id, explicit]]) {
       expect(bots.find((bot: any) => bot.id === id)).toMatchObject({
-        section: "Design", modelSelection, approvalMode: "full", autoApprove: false, connectorScopes: { apps: { gmail: "read" } },
+        section: "Design", modelSelection, approvalMode: "full", autoApprove: false,
         soul: "Complete assigned work.",
       });
     }

@@ -47,11 +47,11 @@ beforeEach(() => {
 });
 
 describe("J11: a failed place's row", () => {
-  it("says no hours are left in one line, with one button: See your plan", () => {
+  it("says no hours are left in one line, with one button: Manage cloud desktops", () => {
     const { html, buttons } = show(stored(hours), vi.fn());
     expect(html).toContain("This month&#x27;s 50 cloud desktop hours are used up. They come back on 1 November.");
     expect(buttons).toHaveLength(1);
-    expect(buttons[0]).toContain("See your plan");
+    expect(buttons[0]).toContain("Manage cloud desktops");
     expect(html).not.toContain("Retry");
     expect(html).not.toContain("<details");
   });
@@ -95,7 +95,7 @@ describe("the phone row", () => {
 
   it("carries the line and its action in words, whole, for every source", () => {
     const rows: Array<[PlaceRow, string]> = [
-      [hours, "This month's 50 cloud desktop hours are used up. They come back on 1 November. See your plan on the Plan page."],
+      [hours, "This month's 50 cloud desktop hours are used up. They come back on 1 November. Manage your cloud desktops in Settings → Runtime environments → Desktops."],
       [{ state: "cc-unavailable", params: { bot: "Scout" }, source: "auto-pin" },
         "Cloud desktops can't start right now. It isn't anything you did. This conversation is back on Auto. Send your message again."],
       [{ state: "cc-unavailable", params: { bot: "Scout" }, source: "routine" },

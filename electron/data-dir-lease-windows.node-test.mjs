@@ -69,7 +69,7 @@ test("a live but unrelated Windows pid reused within the same boot is treated as
 /**
  * The Windows liveness probes faked on any host: kill answers EPERM for the given pids (the OS answer
  * for a pid this account cannot signal — live processes of another user, and exited processes that a
- * handle still keeps referenced), tasklist answers from a PATH shim, and powershell.exe under a faked
+ * handle still keeps referenced), tasklist.exe and powershell.exe answer under a faked
  * SystemRoot. On Windows 11 wmic is absent, so the PATH shim intentionally carries no wmic. On Windows
  * itself the shims cannot execute, so only the platform and kill fakes apply and the real tasklist and
  * powershell answer for themselves.
@@ -98,16 +98,16 @@ function fakeWindowsHost(t, { epermPids = [], tasklist, powershell = null, creat
   if (realWindows) return;
 
   const { root } = temporaryDirectory("windows-tools");
-  const binDir = path.join(root, "bin");
-  mkdirSync(binDir);
+  const systemRoot = path.join(root, "windows");
+  const binDir = path.join(systemRoot, "System32");
+  mkdirSync(binDir, { recursive: true });
   const script = (name, source) => writeFileSync(name, `#!/bin/sh\n${source}\n`, { mode: 0o755 });
   if (Array.isArray(tasklist)) {
     const rows = tasklist.map((pid) => `  *"PID eq ${pid}"*) echo '"openmausbot-server.exe","${pid}","Console","1","64,000 K"' ;;`).join("\n");
-    script(path.join(binDir, "tasklist"), `case "$*" in\n${rows}\n  *) echo "INFO: No tasks are running which match the specified criteria." ;;\nesac`);
+    script(path.join(binDir, "tasklist.exe"), `case "$*" in\n${rows}\n  *) echo "INFO: No tasks are running which match the specified criteria." ;;\nesac`);
   } else if (tasklist === "error") {
-    script(path.join(binDir, "tasklist"), "exit 1");
+    script(path.join(binDir, "tasklist.exe"), "exit 1");
   }
-  const systemRoot = path.join(root, "windows");
   if (Array.isArray(powershell) || created) {
     const bin = path.join(systemRoot, "System32", "WindowsPowerShell", "v1.0");
     mkdirSync(bin, { recursive: true });

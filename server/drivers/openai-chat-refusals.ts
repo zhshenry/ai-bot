@@ -24,7 +24,10 @@ const MACHINE_CODE = /^[a-z][a-z0-9_]*$/;
 /** A failed response's own error message, then its machine code (trial-credit.ts parses it), else the raw body. */
 export function httpErrorDetail(body: string, limit = 500): string {
   let json: ProviderBody | undefined;
-  try { json = object(JSON.parse(body)); } catch { json = undefined; }
+  try {
+    const parsed: unknown = JSON.parse(body);
+    json = object(Array.isArray(parsed) ? parsed[0] : parsed);
+  } catch { json = undefined; }
   const message = json ? providerError(json) : null;
   if (!message || message === "unknown error") return body.slice(0, limit);
   const code = object(json?.error)?.code;
