@@ -22,7 +22,7 @@ it("blocks direct and group turns when an offline engine returns without support
     const created = await api("POST", "/api/bots", { name: "Returning engine fixture" });
     expect(created.status).toBe(201);
     const bot = created.body.bot;
-    const selection = { instanceId: "returning-fixture", model: "claude-sonnet-5", variant: "low" };
+    const selection = { instanceId: "returning-fixture", model: "fixture-model", variant: "low" };
     // Saving a choice while its engine is unavailable is supported: this is the offline-to-online transition under test.
     expect((await api("PATCH", `/api/bots/${bot.id}`, { modelSelection: selection })).status).toBe(200);
     const peer = await api("POST", "/api/bots", { name: "Idle peer fixture" });
@@ -37,8 +37,8 @@ it("blocks direct and group turns when an offline engine returns without support
     const configPath = join(dataDir, "config.json");
     const config = JSON.parse(readFileSync(configPath, "utf8"));
     config.instances[selection.instanceId] = {
-      driver: "claudeAgent", displayName: "Returned fixture engine",
-      config: { cli: fileURLToPath(new URL("./testing/fake-claude-cli.ts", import.meta.url)) },
+      ...config.instances["pi-agent"], displayName: "Returned fixture connection",
+      config: { ...config.instances["pi-agent"].config, key: "returning-fixture-key" },
     };
     writeFileSync(configPath, JSON.stringify(config));
     const env: NodeJS.ProcessEnv = {
@@ -63,10 +63,15 @@ it("blocks direct and group turns when an offline engine returns without support
     }, { timeout: 20_000 }).toBe(200);
     const instances = (await api("GET", "/api/instances")).body.instances;
     const returning = instances.find((entry: any) => entry.instanceId === selection.instanceId);
-    expect(returning.capabilities.modelVariants).toBe(false);
+    expect(returning.driverKind).toBe("pi-agent");
+    expect(Boolean(returning.capabilities.modelVariants)).toBe(false);
     const current = (await api("GET", "/api/bots")).body.bots.find((entry: any) => entry.id === bot.id);
     expect(current.modelSelection).toEqual(selection);
-    expect(existsSync(fixture.fixtureDumpPath)).toBe(false);
+    const requests = join(dataDir, "fake-pi-requests.jsonl");
+    const prompted = () => existsSync(requests) && readFileSync(requests, "utf8").trim().split("\n").some(line =>
+      JSON.parse(line).messages.some((message: any) => ["system", "developer"].includes(message.role) &&
+        /You are Returning engine fixture, /.test(JSON.stringify(message.content))));
+    expect(prompted()).toBe(false);
     const direct = await api("POST", `/api/bots/${bot.id}/messages`, { text: "Direct guard fixture", threadId: current.threadId });
     expect(direct.status).toBe(409);
     expect(direct.body.error).toContain("saved model variant cannot be applied");
@@ -74,13 +79,13 @@ it("blocks direct and group turns when an offline engine returns without support
     expect(sent.status).toBe(202);
     const messages = async () => {
       const rows = (await api("GET", `/api/threads/${group.threadId}/messages?limit=20`)).body.messages;
-      evidence.splice(1, 1, { direct, groupSend: sent.status, groupMessages: rows, providerPromptStarted: existsSync(fixture.fixtureDumpPath) });
+      evidence.splice(1, 1, { direct, groupSend: sent.status, groupMessages: rows, providerPromptStarted: prompted() });
       return rows;
     };
     await expect.poll(async () => (await messages()).some((message: any) =>
       message.kind === "activity" && message.tool?.ok === false && message.tool.name.includes("saved model variant cannot be applied")),
     { timeout: 10_000 }).toBe(true);
-    expect(existsSync(fixture.fixtureDumpPath), "Neither rejected turn may reach the fake provider prompt").toBe(false);
+    expect(prompted(), "Neither rejected turn may reach the fake provider prompt").toBe(false);
     evidence.push({ selection, returnedCapabilities: returning.capabilities, direct, groupSend: sent.status, groupMessages: await messages(), providerPromptStarted: false });
   } finally {
     const evidencePath = `${logPath}.model-variant-return.json`;

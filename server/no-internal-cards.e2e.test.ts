@@ -98,17 +98,21 @@ describe.each([["Full", "full"], ["Auto", "auto"]] as const)("a bot at %s", (pre
     expect(await bot(`${prefix} Chief`)).toMatchObject({ title: "Researcher", cwd: folder });
     await notice(chief.threadId, own.body.requestId);
     await decided(own.body.requestId, level);
-    const other = await api("POST", "/api/internal/profile-requests", { fromBotId: chief.id, fromThreadId: chief.threadId, forBotId: mate.id,
+    const denied = await api("POST", "/api/internal/profile-requests", { fromBotId: chief.id, fromThreadId: chief.threadId, forBotId: mate.id,
       changes: { title: "Analyst" }, reason: "The person asked." }, token);
+    expect(denied.status).toBe(403);
+    expect((await bot(`${prefix} Mate`)).title).toBe("");
+    const other = await api("POST", "/api/internal/profile-requests", { fromBotId: chief.id, fromThreadId: chief.threadId, forBotId: mate.id,
+      changes: { soul: "Check the sources." }, reason: "The person asked." }, token);
     expect(other.body.state, JSON.stringify(other.body)).toBe("applied");
-    expect((await bot(`${prefix} Mate`)).title).toBe("Analyst");
+    expect((await bot(`${prefix} Mate`)).soul).toBe("Check the sources.");
     await notice(chief.threadId, other.body.requestId);
 
     expect((await undo(chief.threadId, own.body.requestId)).body).toMatchObject({ ok: true, undone: true });
     expect(await bot(`${prefix} Chief`)).toMatchObject({ title: "" });
     expect((await bot(`${prefix} Chief`)).cwd).toBeUndefined();
     expect((await undo(chief.threadId, other.body.requestId)).body).toMatchObject({ ok: true, undone: true });
-    expect((await bot(`${prefix} Mate`)).title).toBe("");
+    expect((await bot(`${prefix} Mate`)).soul ?? "").toBe(mate.soul ?? "");
     expect((await cards(chief.threadId)).find((message) => message.card.requestId === own.body.requestId).card.undone).toBe(true);
   });
 
@@ -152,8 +156,7 @@ describe.each([["Full", "full"], ["Auto", "auto"]] as const)("a bot at %s", (pre
       kind: "term", name: `${prefix} OKR`, detail: "The quarter's three goals." }, token);
     expect(saved.status, JSON.stringify(saved.body)).toBe(201);
     expect(saved.body.state).toBe("applied");
-    const section = encodeURIComponent(`${prefix} team`);
-    const terms = async () => ((await api("GET", `/api/team-memory?section=${section}`)).body.entries as any[]).filter((entry) => entry.status === "accepted").map((entry) => entry.name);
+    const terms = async () => ((await api("GET", "/api/account-memory")).body.entries as any[]).filter((entry) => entry.status === "accepted").map((entry) => entry.name);
     expect(await terms()).toContain(`${prefix} OKR`);
     await notice(chief.threadId, saved.body.requestId);
     await decided(saved.body.requestId, level);

@@ -7,7 +7,7 @@ import { expect, it } from "vitest";
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
 
 it("keeps independent fixture chats and health requests usable during queued history scans", async () => {
-  const fixture = await launchVerificationServer();
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
   const evidence: unknown[] = [{ fixture: fixture.info }];
   const control = async (args: string[]) => {
     const result = await runControlAiBot([...args, "--url", fixture.info.url]);
@@ -63,7 +63,7 @@ it("keeps independent fixture chats and health requests usable during queued his
     for (const bot of bots) {
       const wait = await control(["wait", "--bot", bot.id, "--timeout", "30"]);
       expect(wait).toMatchObject({ status: "settled", messages: expect.arrayContaining([
-        expect.objectContaining({ role: "bot", text: "hello from fake claude" }),
+        expect.objectContaining({ role: "bot", text: "Fixture task completed." }),
       ]) });
       await control(["messages", "--bot", bot.id, "--limit", "10"]);
       const response = await fetch(`${fixture.info.url}/api/search?q=concurrent-search-probe&threadId=${bot.threadId}`);

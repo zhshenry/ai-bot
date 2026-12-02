@@ -620,7 +620,10 @@ describe("routine comms e2e on the Pi job runtime", () => {
       const resumed = sdkTurns(asker.id).at(-1)!;
       const woke = ownTurnText(resumed.prompt);
       expect(resumed.resumeCursor).toBe(session);
-      expect(JSON.stringify(resumed.messages)).toContain("ORCHID_EARLIER_CONTEXT");
+      const wire = readFileSync(join(home, ".aibot", "fake-pi-requests.jsonl"), "utf8").trim().split("\n").map(line => JSON.parse(line));
+      const continuation = wire.findLast(request => request.messages.some((message: any) => message.role === "user"
+        && JSON.stringify(message.content).includes(SETTLED) && JSON.stringify(message.content).includes(work.id)));
+      expect(JSON.stringify(continuation?.messages)).toContain("ORCHID_EARLIER_CONTEXT");
       expect(woke).toContain(SETTLED);
       expect(woke.split("hello from fake acp").length - 1).toBe(1);
       expect(woke).toContain(`[From @Helper (bot) · report on assignment ${work.id}: done · information only]`);

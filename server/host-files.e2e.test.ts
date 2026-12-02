@@ -111,7 +111,7 @@ describe("file tools on this computer, through its bridge", () => {
     symlinkSync(join(root, "outside"), join(home, "Desktop", "elsewhere"), "junction");
     const computer = await thisComputer(home, true);
     try {
-      const real = realpathSync(home);
+      const real = realpathSync.native(home);
       const listed = (await computer.rpc("tools/list")).tools;
       expect(listed.map((tool: { name: string }) => tool.name)).toEqual(["screenshot", ...FILE_TOOLS]);
       expect(listed.find((tool: { name: string }) => tool.name === "read_file").description).not.toBe("driver's own");
@@ -193,7 +193,7 @@ describe("file tools on this computer, through its bridge", () => {
       expect(Date.now() - asked).toBeLessThan(2_000);
       expect(names(warm)).toEqual(names(cold));
       const saved = await warm.execute("computer_write_file", { path: join(home, "Documents", "nota.txt"), content: "oi" }, controller.signal);
-      expect(saved).toMatchObject({ ok: true, text: `Saved 2 bytes to ${join(realpathSync(home), "Documents", "nota.txt")}.` });
+      expect(saved).toMatchObject({ ok: true, text: `Saved 2 bytes to ${join(realpathSync.native(home), "Documents", "nota.txt")}.` });
       expect(readFileSync(join(home, "Documents", "nota.txt"), "utf8")).toBe("oi");
     } finally {
       controller.abort();

@@ -48,11 +48,11 @@ it("applies the bot's own alert and voice changes at once, refuses a stale Undo,
     const undo = (requestId: string, expected = 200) => api("POST", `/api/threads/${bot.threadId}/undo`, { requestId }, expected);
     expect(await undo(applied.at(-1)!.requestId, 409)).toMatchObject({ code: "changed-since" });
     expect((await control("wait", "--bot", bot.id, "--task", bot.threadId, "--timeout", "20")).status).toBe("settled");
-    const previousPid = JSON.parse(readFileSync(fixture.turnTracePath, "utf8")).pid;
+    const previousTurn = JSON.parse(readFileSync(fixture.turnTracePath, "utf8")).fixtureTurnId;
     unlinkSync(gate);
     await control("send", "--bot", bot.id, "--task", bot.threadId, "--text", "Propose fresh preferences after the old cards expired.");
-    await expect.poll(() => JSON.parse(readFileSync(fixture.turnTracePath, "utf8")).pid,
-      { timeout: 15_000 }).not.toBe(previousPid);
+    await expect.poll(() => JSON.parse(readFileSync(fixture.turnTracePath, "utf8")).fixtureTurnId,
+      { timeout: 15_000 }).not.toBe(previousTurn);
     token = JSON.parse(readFileSync(fixture.turnTracePath, "utf8")).integrations.agents.env.AI_BOT_COMMS_TOKEN;
     const toggle = await propose({ notifications: false, speakReplies: true });
     const credential = (reason: string) => api("POST", "/api/internal/request-credential", {

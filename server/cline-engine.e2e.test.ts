@@ -1,40 +1,33 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
+import { launchVerificationServer } from "../scripts/control-ai-bot.ts";
+import { localFixtureClient } from "./testing/local-api.ts";
 
-it("offers configured Cline to Chief team setup and runs a Cline specialist in the isolated server", async () => {
+it("shows the Chief its chat models, keeps Cline out of the picker, and runs a Pi specialist", async () => {
   const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true }, ["cline"]);
   const { url, dataDir } = fixture.info;
-  const plan = join(dataDir, "room-plan.json");
-  const api = async (method: string, path: string, body?: unknown) => {
-    const response = await fetch(url + path, { method, headers: { "content-type": "application/json", origin: url },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
-    const result = await response.json();
-    expect(response.ok, JSON.stringify(result)).toBe(true);
-    return result as any;
-  };
-  const cli = (...args: string[]) => runControlAiBot([...args, "--url", url]) as Promise<any>;
+  const { request, turn } = localFixtureClient(url);
   try {
-    const chief = (await cli("new-bot", "--name", "Fixture Chief")).bot;
-    await api("PATCH", `/api/bots/${chief.id}`, { chiefOfStaff: true });
-    writeFileSync(plan, JSON.stringify({ [chief.id]: { turns: [{ steps: [{ tool: "list_team_setup", arguments: {} }], reply: "Catalog checked" }] } }));
-    await cli("send", "--bot", chief.id, "--task", chief.activeTaskId, "--text", "Check the team catalog");
-    expect((await cli("wait", "--bot", chief.id, "--task", chief.activeTaskId, "--timeout", "25")).status).toBe("settled");
-    const turn = JSON.parse(readFileSync(`${plan}.evidence.jsonl`, "utf8").trim().split("\n").at(-1)!);
-    const call = turn.evidence.find((entry: any) => entry.step?.tool === "list_team_setup");
-    const catalog = JSON.parse(call.response.result.content[0].text);
-    expect(catalog.instances).toContainEqual(expect.objectContaining({ instanceId: "cline", driverKind: "clineAgent", state: "available",
-      models: expect.objectContaining({ default: "cline-default" }) }));
-    const specialist = (await cli("new-bot", "--name", "Cline specialist")).bot;
-    await api("PATCH", `/api/bots/${specialist.id}`, { modelSelection: { instanceId: "cline", model: "cline-default" } });
-    await cli("send", "--bot", specialist.id, "--task", specialist.activeTaskId, "--text", "Hello from the Cline specialist");
-    expect((await cli("wait", "--bot", specialist.id, "--task", specialist.activeTaskId, "--timeout", "25")).status).toBe("settled");
-    const messages = (await api("GET", `/api/threads/${specialist.activeTaskId}/messages?limit=50`)).messages;
-    expect(messages.some((message: any) => message.role === "bot" && message.text?.includes("hello from fake acp"))).toBe(true);
-    const session = JSON.parse(readFileSync(join(dataDir, "cline-launch.json.session.json"), "utf8"));
-    expect(session.mcpServers).toEqual(expect.arrayContaining([expect.objectContaining({ name: "agents" })]));
-  } finally {
-    await fixture.close();
-  }
+    const chief = (await request("POST", "/api/bots", { name: "Fixture Chief" }, 201)).bot;
+    await request("PATCH", `/api/bots/${chief.id}`, { chiefOfStaff: true });
+    const specialist = (await request("POST", "/api/bots", { name: "Specialist" }, 201)).bot;
+    const instances = (await request("GET", "/api/instances")).instances;
+    expect(instances.find((entry: any) => entry.instanceId === "cline")).toMatchObject({ driverKind: "clineAgent" });
+    await request("PATCH", `/api/bots/${specialist.id}`, { modelSelection: { instanceId: "cline", model: "cline-default" }, requireAvailableModel: true }, 400);
+    const plan = join(dataDir, "room-plan.json");
+    writeFileSync(plan, JSON.stringify({
+      [chief.id]: { steps: [{ tool: "list_models", arguments: {} }], reply: "Catalog checked." },
+      [specialist.id]: { reply: "Specialist ready." },
+    }));
+    await turn(chief, "List the chat models I can use.");
+    const receipt = JSON.parse(readFileSync(plan + ".evidence.jsonl", "utf8").trim().split("\n").at(-1)!);
+    expect(receipt.tools.some((name: string) => name.endsWith("list_team_setup"))).toBe(false);
+    expect(receipt.evidence[0].event.ok).toBe(true);
+    expect(receipt.evidence[0].event.output).toContain("fixture-model");
+    expect(receipt.evidence[0].event.output).not.toContain("cline-default");
+    await turn(specialist, "Introduce yourself.");
+    const saved = (await request("GET", `/api/threads/${specialist.threadId}/messages`)).messages;
+    expect(saved).toContainEqual(expect.objectContaining({ role: "bot", text: "Specialist ready." }));
+  } finally { await fixture.close(); }
 }, 90_000);
