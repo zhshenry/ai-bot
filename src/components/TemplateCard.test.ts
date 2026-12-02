@@ -175,7 +175,7 @@ describe("a template's details", () => {
   it("lists the bots and one closed row per part, with nothing to tick", () => {
     const markup = renderToStaticMarkup(createElement(TemplateDetailsBody, { details }));
     const words = text(markup);
-    for (const part of ["Morgan", "Quill", "Role instructions", "Skills", "Routines (paused)", "Apps to connect", "Group chats", "Group brief"]) expect(words).toContain(part);
+    for (const part of ["Morgan", "Quill", "Role instructions", "Skills", "Routines (paused)", "Apps to connect", "Group chats", "Team brief"]) expect(words).toContain(part);
     expect(markup).not.toContain("type=\"checkbox\"");
     expect(markup).not.toContain("role=\"tab\"");
     expect(markup.match(/aria-expanded="false"/g)).toHaveLength(6);

@@ -291,7 +291,7 @@ describe("the Automations list switch", () => {
 
   describe("by department", () => {
     const sectioned = [{ ...botA, section: "Social" }, { ...botB, section: "Dev" }, { ...botB, id: "bot-c", name: "Atlas", threadId: "thread-c" }] as unknown as Bot[];
-    const department = () => container.querySelector<HTMLSelectElement>('select[aria-label="All groups"]');
+    const department = () => container.querySelector<HTMLSelectElement>('select[aria-label="All teams"]');
     const pick = (value: string) => { department()!.value = value; department()!.dispatchEvent(new Event("change", { bubbles: true })); };
 
     it("offers no department question when no bot sits in a department", () => {
@@ -306,7 +306,7 @@ describe("the Automations list switch", () => {
       fixture.state.routines = [routine, { ...routine, id: "dev-routine", name: "Dev check", botId: "bot-b" }, { ...routine, id: "general-routine", name: "General check", botId: "bot-c" }];
       fixture.state.webhooks = [];
       mountPage();
-      expect([...department()!.options].map((option) => option.textContent)).toEqual(["All groups", "Dev", "Social", "General"]);
+      expect([...department()!.options].map((option) => option.textContent)).toEqual(["All teams", "Dev", "Social", "General"]);
       expect(["routine-1", "dev-routine", "general-routine"].every((id) => row(id))).toBe(true);
       flushSync(() => pick("Dev"));
       expect(row("dev-routine")).not.toBeNull();
@@ -329,7 +329,7 @@ describe("the Automations list switch", () => {
       fixture.state.bots = sectioned.map((bot) => bot.id === "bot-b" ? { ...bot, section: "Social" } : bot);
       rerender();
       expect(department()!.value).toBe("all");
-      expect([...department()!.options].map((option) => option.textContent)).toEqual(["All groups", "Social", "General"]);
+      expect([...department()!.options].map((option) => option.textContent)).toEqual(["All teams", "Social", "General"]);
       expect(["routine-1", "dev-routine", "general-routine"].every((id) => row(id))).toBe(true);
       flushSync(() => pick([...department()!.options].find((option) => option.textContent === "General")!.value));
       fixture.state.bots = sectioned.map((bot) => ({ ...bot, section: "Social" }));
@@ -356,7 +356,7 @@ describe("the Automations list switch", () => {
       expect(container.querySelectorAll("[data-automation]")).toHaveLength(4);
     });
 
-    it("clears a bot picked in a department that then disappears, so nothing stays filtered under All groups", async () => {
+    it("clears a bot picked in a department that then disappears, so nothing stays filtered under All teams", async () => {
       fixture.state.bots = sectioned;
       fixture.state.sections = ["Dev", "Social"];
       fixture.state.webhooks = [];

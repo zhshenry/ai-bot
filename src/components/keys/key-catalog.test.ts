@@ -7,6 +7,9 @@ import { WORKSPACE_CREDENTIAL_ENV } from "../../../server/credential-env.ts";
 import { KEY_CATALOG, KEY_SECTIONS, keyEntry, keyForInstance, looksLikeOtherKey, savedState } from "./key-catalog";
 
 const NOT_A_PERSONS_KEY: Record<string, string> = {
+  AI_BOT_OPENROUTER_DECIDER_KEY: "retired decision provider credential remains blocked from child environments",
+  AI_BOT_WORKERS_AI_TOKEN: "retired helper credential remains blocked from child environments",
+  AI_BOT_CUSTOM_DECIDER_KEY: "retired decision provider credential remains blocked from child environments",
   AI_BOT_VAULT_KEY: "internal credential encryption, never a user setup field",
   ONOBOT_VAULT_KEY: "legacy internal credential encryption, never a user setup field",
   AI_BOT_TTS_KEY: "removed speech provider; blocked from engine child environments",

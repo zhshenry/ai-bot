@@ -103,8 +103,8 @@ describe("the phone composer", () => {
     expect(fixture.call).toMatchObject({ inverse: true });
     openPlus();
     const keys = [...menu()!.querySelectorAll("[data-menu-key]")].map((row) => row.getAttribute("data-menu-key"));
-    expect(keys).toEqual(expect.arrayContaining(["attach", "teach", "place", "call:turns", "call:live"]));
-    expect(item("place")?.textContent).toContain("Works on");
+    expect(keys).toEqual(expect.arrayContaining(["attach", "teach", "call:turns", "call:live"]));
+    expect(item("place")).toBeNull();
   });
 
   it("keeps the + inside the main row on a wider screen", () => {

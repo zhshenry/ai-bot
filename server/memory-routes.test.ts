@@ -179,10 +179,13 @@ describe("memory routes through an isolated HTTP fixture", () => {
     const logSizes = (overview: typeof before) => overview.logs.map((log: { path: string; bytes: number }) => [log.path, log.bytes]);
 
     expect((await api("POST", `/api/bots/${botId}/messages`, { threadId, text: "Memory is off in this fixture." })).status).toBe(202);
-    await runControlAiBot(["wait", "--bot", botId, "--timeout", "30"], { env: { AI_BOT_URL: fixture.info.url } });
-    const dump = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")) as { systemPrompt?: string };
-    expect(dump.systemPrompt).not.toContain("Your memory (MEMORY.md)");
-    expect(dump.systemPrompt).not.toContain("Use memory_update");
+    expect(await runControlAiBot(["wait", "--bot", botId, "--url", fixture.info.url])).toMatchObject({ status: "settled" });
+    const evidence = readFileSync(join(fixture.info.dataDir, "room-plan.json.evidence.jsonl"), "utf8").trim().split("\n")
+      .map(line => JSON.parse(line)).find(turn => turn.planKey === "disabled");
+    const context = evidence.system + "\n" + JSON.stringify(evidence.prompt);
+    expect(context).not.toContain("Your memory (MEMORY.md)");
+    expect(context).not.toContain("- legacy note");
+    expect(context).not.toContain("Use memory_update");
     const after = (await api("GET", `/api/bots/${botId}/memory`)).body;
     expect(logSizes(after)).toEqual(logSizes(before));
     expect(readFileSync(join(workspace(), "MEMORY.md"), "utf8")).toBe("- legacy note\n");

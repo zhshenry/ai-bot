@@ -162,7 +162,7 @@ describe("team-wide settings", () => {
     const base = { onAddBots: vi.fn(), onRename: vi.fn(), onShare: vi.fn(), onDelete: vi.fn() };
     expect(renderToStaticMarkup(createElement(TeamMenuItems, base))).not.toContain("Set for all bots");
     const markup = renderToStaticMarkup(createElement(TeamMenuItems, { ...base, onSetForAll: vi.fn() }));
-    expect(markup).toContain("Set for all bots in this group…");
+    expect(markup).toContain("Set for all bots in this team…");
   });
 
   it("scopes team effort choices and model switches to per-model effortLevels, including ultra", () => {

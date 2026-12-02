@@ -78,7 +78,7 @@ afterAll(() => {
 });
 
 describe("an automation's line in the chat", () => {
-  it("lets Advanced mode hide routine updates and open the bot's run history", async () => {
+  it("keeps routine updates and pending approvals visible with retired mode preferences", async () => {
     localStorage.setItem("aibot-advanced-mode", "1");
     try {
       await draw(transcript([
@@ -91,9 +91,9 @@ describe("an automation's line in the chat", () => {
       expect(document.querySelector('[data-mid="routine"]')?.textContent).toContain("No new calls.");
       expect(document.querySelector('[data-mid="approval"]')?.textContent).toContain("Please confirm.");
       expect(document.querySelector('[data-mid="m2"]')?.textContent).toContain("Here is the draft.");
-      expect(localStorage.getItem("aibot-advanced-chat-automation")).toBe("hide");
+      expect(localStorage.getItem("aibot-advanced-chat-automation")).toBeNull();
       const tools = document.querySelector<HTMLButtonElement>('[role="switch"][aria-label="' + t("chat.automation.showTools") + '"]')!;
-      expect(tools.getAttribute("aria-checked")).toBe("true");
+      expect(tools).toBeNull();
       expect(document.querySelector('[data-mid="resolved-tool"]')).not.toBeNull();
       expect(document.querySelector('[data-mid="pending-tool"]')).not.toBeNull();
     } finally {

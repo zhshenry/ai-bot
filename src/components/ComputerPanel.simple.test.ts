@@ -237,7 +237,7 @@ describe("Computer panel tabs", () => {
     expect(rendered.nodes.find((node) => node.props["data-testid"] === "where-works")).toBeDefined();
   });
 
-  it("lists the files this chat changed in the Files tab", () => {
+  it("shows the conversation working folder in the Files tab", () => {
     fixture.view.current = "files";
     const digest = (files: { added?: string[]; changed?: string[]; deleted?: string[] }) => ({
       id: Math.random().toString(36), role: "assistant", kind: "digest", text: "",
@@ -248,16 +248,17 @@ describe("Computer panel tabs", () => {
       digest({ changed: ["/Users/me/work/notes.md"], deleted: ["/Users/me/work/old.txt"] }),
     ] }));
     expect(rendered.nodes.some((node) => node.type === ComputerFilesPane)).toBe(true);
-    expect(rendered.html).toContain("notes.md");
-    expect(rendered.html).toContain("report.md");
+    expect(rendered.html).not.toContain("notes.md");
+    expect(rendered.html).not.toContain("report.md");
     expect(rendered.html).not.toContain("old.txt");
-    expect(rendered.html).toContain("~/work");
+    expect(rendered.html).toContain('data-testid="working-folder"');
     expect(rendered.html).toContain("Scout&#x27;s private folder");
   });
 
   it("explains an empty Files tab", () => {
     fixture.view.current = "files";
-    expect(render(makeBot()).html).toContain("Files Scout makes or changes in this chat will show up here.");
+    expect(render(makeBot()).html).toContain("Scout&#x27;s private folder");
+    expect(render(makeBot()).html).toContain("Changes apply to this bot&#x27;s next action. Existing files stay where they are; access to extra folders is managed separately.");
   });
 
   it("shows the selected chat's pinned folder after the bot default changes", () => {
@@ -273,8 +274,8 @@ describe("Computer panel tabs", () => {
     expect(rendered.html).toContain("~/original-project");
     expect(rendered.html).not.toContain("/workspace/new-project");
     expect(rendered.html).not.toContain("/workspace/other-project");
-    expect(rendered.html).toContain("Change default");
-    expect(rendered.html).toContain("This chat keeps its current folder.");
+    expect(rendered.html).not.toContain("Change default");
+    expect(rendered.html).toContain("Changes apply to this bot&#x27;s next action. Existing files stay where they are; access to extra folders is managed separately.");
   });
 
   it("keeps showing the pinned private folder after the bot default is cleared", () => {
@@ -296,7 +297,7 @@ describe("Computer panel tabs", () => {
     expect(rendered.html).toContain("Home folder");
     expect(rendered.html).not.toContain("/workspace/new-project");
     expect(rendered.html).not.toContain("Scout&#x27;s private folder");
-    expect(rendered.html).toContain("Change default");
+    expect(rendered.html).not.toContain("Change default");
   });
 
   it("uses the bot default until the selected chat has a folder pin", () => {

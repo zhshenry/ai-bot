@@ -11524,7 +11524,7 @@ const imChannel = (channel: ImChannelId, parse: (event: unknown) => PrivateTextM
   bots: () => store.bots.filter(bot => !bot.hidden && (!bot.defaultBot || !defaultBotPerson(bot))),
   language: () => cfg.language,
   openThread: (botId, openId) => {
-    const task = store.createTask(botId, serverLine(cfg.language, "server.imChannels.thread", { channel: serverLine(cfg.language, `server.imChannels.channel.${channel}`), account: openId.slice(-8) }), false, undefined, undefined, "ask");
+    const task = store.createTask(botId, serverLine(cfg.language, "server.imChannels.thread", { channel: serverLine(cfg.language, ({ feishu: "server.imChannels.channel.feishu", weixin: "server.imChannels.channel.weixin", qq: "server.imChannels.channel.qq" } as const)[channel]), account: openId.slice(-8) }), false, undefined, undefined, "ask");
     if (!task) throw new Error("No such bot");
     store.patchTask(botId, task.threadId, { imChannel: channel, outside: true, approvalMode: "ask", autoApprove: false, alwaysAllow: [] });
     return task.threadId;

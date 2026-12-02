@@ -359,19 +359,22 @@ describe("routine editor", () => {
     expect(await save({ ...routine, enabled: false })).not.toHaveProperty("enabled");
   });
 
-  it("shows a routine with no thread of its own reporting into the bot's main thread", () => {
+  it("shows result delivery choices for existing routines", () => {
     const { resultsThreadId: _chosen, ...unchosen } = routine;
-    const destination = (html: string) => html.slice(html.indexOf("Post results to")).match(/^[\s\S]*?<\/select>/)![0];
-    expect(destination(editor({ ...unchosen, runOnStartup: true }))).toContain('<option value="new" selected="">The bot&#x27;s main thread</option>');
-    expect(destination(editor({ ...routine, runOnStartup: true }))).toContain('<option value="brief-thread" selected="">Morning briefs</option>');
+    for (const legacy of [unchosen, routine]) {
+      const html = editor({ ...legacy, runOnStartup: true });
+      expect(html).toContain("aria-label=\"Results\"");
+      expect(html).toContain('value="chat"');
+      expect(html).toContain('value="silent"');
+    }
   });
 
-  it("reveals scheduling, destination and attachments without leaving the editor", () => {
+  it("reveals scheduling options in the editor", () => {
     const props = { seed: { kind: "routine" as const, at: Date.now() + 3_600_000, durationMinutes: 30, botIds: [bot.id] }, bots: [bot], onClose: vi.fn(), onSavedCall: vi.fn() };
     click(buttons(capture(() => EventEditor(props))).get("More options"));
     fixture.index = 0;
     const html = renderToStaticMarkup(createElement(EventEditor, props));
-    for (const text of ['aria-expanded="true"', 'placeholder="What should happen?"', '<select aria-label="Repeat"', "Post results to", "Add attachment", "Routine safety limit"]) {
+    for (const text of ['aria-expanded="true"', 'placeholder="What should happen?"', '<select aria-label="Repeat"', "Post results to", "Execution timing", "Results"]) {
       expect(html, text).toContain(text);
     }
   });

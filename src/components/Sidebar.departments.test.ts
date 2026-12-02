@@ -431,7 +431,7 @@ describe("a group's menu in Simple", () => {
   it("deletes it saying the bots stay, out of any group", () => {
     openMenu("Work").onDelete();
     const dialog = render().find((node) => node.type === ConfirmDialog && node.props.open === true)!;
-    expect(dialog.props.body).toBe("Its bots and group chats stay, with their conversations, outside any team. The team and its shared instructions are deleted. This cannot be undone.");
+    expect(dialog.props.body).toBe("Bots and group chats stay, with their conversations and memories, outside any team. This deletes the team.");
   });
 
   it("renames in place when the group menu opens from its context menu", () => {
@@ -440,7 +440,7 @@ describe("a group's menu in Simple", () => {
     work.onContextMenu!({ preventDefault: () => {}, clientX: 10, clientY: 10, currentTarget: { querySelector: () => button } } as never);
     (render().find((node) => node.type === TeamMenuItems)!.props as unknown as Parameters<typeof TeamMenuItems>[0]).onRename();
     expect(render().some((node) => node.type === TeamDialog)).toBe(false);
-    expect(header("Work").naming).toMatchObject({ value: "Work", label: "Rename Work group" });
+    expect(header("Work").naming).toMatchObject({ value: "Work", label: "Rename Work team" });
   });
 });
 

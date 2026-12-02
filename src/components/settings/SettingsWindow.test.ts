@@ -47,8 +47,8 @@ const render = (section: AppSettingsSection = fixture.section) => { fixture.sect
 const navPages = (html: string) => [...html.matchAll(/data-settings-page="([a-z]+)"/g)].map((match) => match[1]);
 
 describe("consolidated Settings window", () => {
-  it("renders eleven uniform navigation rows", () => {
-    expect(navPages(render("app"))).toEqual(["app", "appearance", "island", "shortcuts", "ai", "usage", "bots", "desktops", "data", "vault", "about"]);
+  it("renders thirteen uniform navigation rows", () => {
+    expect(navPages(render("app"))).toEqual(["app", "appearance", "island", "shortcuts", "ai", "usage", "im", "bots", "desktops", "data", "vault", "beta", "about"]);
   });
   it("moves the island controls out of Appearance into their own page", () => {
     vi.stubGlobal("window", desktopHere({ island: {} }));
@@ -90,7 +90,9 @@ describe("consolidated Settings window", () => {
     expect(html).toContain('data-settings-block="updates"');
     expect(html).toContain('Preview diagnostics, send feedback and check its progress.');
     expect(html.slice(html.indexOf('data-settings-page-body="about"'))).not.toContain('Keyboard shortcuts');
-    expect(html).toContain('About AI Bot');
+    expect(html).toContain("data-about-app");
+    expect(html).toContain("data-about-links");
+    expect(html).toContain(">GitHub<");
     expect(html).not.toContain('Replay welcome tour');
     expect(html).not.toContain('Replay app tour');
     expect(html).not.toContain('discord.gg');
