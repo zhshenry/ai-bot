@@ -93,7 +93,7 @@ describe("a card lifts a lock only for the owner's own line (server/host/cloud-l
   }
   it("his own line on a locked bot raises one for what's shut, and he's told about the card", () => {
     const { host, raised } = withLifts([own], { flagged: true });
-    expect(host.cloudLendingRefusalNotice(turn)).toBe("This bot's memory was changed in a conversation you didn't write, so it can't use your Mac until you allow it on the card in this chat.");
+    expect(host.cloudLendingRefusalNotice(turn)).toBe("This bot's memory was changed in a conversation you didn't write, so it can't use your PC until you allow it on the card in this chat.");
     expect(host.cloudLendingRefusalForBot(turn)).toContain("End your turn and say in one line that you're waiting for them");
     expect(raised).toEqual([{ botId: "b1", threadId: "t1", requestMessageId: "m1", memoryChanged: true, outside: false, botOpened: false }]);
   });
@@ -119,7 +119,7 @@ describe("a card lifts a lock only for the owner's own line (server/host/cloud-l
   it("his own line in a conversation a bot opened raises one for that, and he's told about the card", () => {
     const { host, raised } = withLifts([own], { botOpened: true });
     expect(host.cloudLendingRefusal(turn)).toBe("someone-else");
-    expect(host.cloudLendingRefusalNotice(turn)).toBe("A bot opened this conversation, so it can't use your Mac until you allow it on the card in this chat.");
+    expect(host.cloudLendingRefusalNotice(turn)).toBe("A bot opened this conversation, so it can't use your PC until you allow it on the card in this chat.");
     host.cloudLendingRefusalForBot(turn);
     expect(raised).toEqual([{ botId: "b1", threadId: "t1", requestMessageId: "m1", memoryChanged: false, outside: true, botOpened: true }]);
   });
@@ -192,7 +192,7 @@ describe("a routine someone else changed (email 1a1bca40)", () => {
       routineRefused: (...args) => { refused.push(args); },
     });
   }
-  const changed = "\"Morning inbox\" can't use your Mac because it isn't confirmed as yours: it was last changed or made outside your own chats. Open it and save it to make it yours again.";
+  const changed = "\"Morning inbox\" can't use your PC because it isn't confirmed as yours: it was last changed or made outside your own chats. Open it and save it to make it yours again.";
 
   it("its scheduled run is told, by name, how to make it theirs again", () => {
     const host = routineRun();

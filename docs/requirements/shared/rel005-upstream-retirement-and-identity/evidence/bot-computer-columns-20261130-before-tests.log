@@ -1,0 +1,61 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ❯ src/state/bot-computer-panels.test.ts (3 tests | 2 failed) 8ms
+   × selects Bot details without closing an open computer 6ms
+   × selects the computer without closing Bot details 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/state/bot-computer-panels.test.ts > selects Bot details without closing an open computer
+AssertionError: expected { modelVariantSessions: {}, …(59) } to match object { settingsOpen: true, …(2) }
+(59 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "activeRightPanel": "bot",
+    "computerOpen": true,
+    "settingsOpen": true,
+  }
+
+ ❯ src/state/bot-computer-panels.test.ts:6:16
+      4| it("selects Bot details without closing an open computer", () => {
+      5|   const next = reducer({ ...initialState, computerOpen: true }, { type…
+      6|   expect(next).toMatchObject({ settingsOpen: true, computerOpen: true,…
+       |                ^
+      7| });
+      8|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/state/bot-computer-panels.test.ts > selects the computer without closing Bot details
+AssertionError: expected { modelVariantSessions: {}, …(59) } to match object { settingsOpen: true, …(2) }
+(59 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "activeRightPanel": "computer",
+    "computerOpen": true,
+    "settingsOpen": true,
+  }
+
+ ❯ src/state/bot-computer-panels.test.ts:11:16
+      9| it("selects the computer without closing Bot details", () => {
+     10|   const next = reducer({ ...initialState, settingsOpen: true }, { type…
+     11|   expect(next).toMatchObject({ settingsOpen: true, computerOpen: true,…
+       |                ^
+     12| });
+     13|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  00:17:54
+   Duration  2.37s (transform 1.56s, setup 1.31s, import 828ms, tests 8ms, environment 0ms)
+

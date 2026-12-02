@@ -28,7 +28,7 @@ describe("retired app publishing", () => {
   });
 
   it("offers local pages and widgets without any publishing provider", () => {
-    const tools = JSON.stringify(availableTools(catalogProfileFromEnv({ OMB_APP_HOSTING: "1", OMB_CLOUD_HOME: "1" })));
+    const tools = JSON.stringify(availableTools(catalogProfileFromEnv({ AI_BOT_APP_HOSTING: "1", AI_BOT_CLOUD_HOME: "1" })));
     expect(tools).toContain("show_html");
     expect(tools).toContain("show_widget");
     for (const tool of ["publish_page", "unpublish_page", "publish_app", "check_app_hosting"]) expect(tools).not.toContain(tool);

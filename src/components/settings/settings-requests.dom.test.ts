@@ -20,7 +20,7 @@ class FixtureEventSource {
 }
 
 const CONFIG = {
-  composio: { configured: false }, box: { configured: false }, vps: { configured: false, sshAlias: "" },
+  connectedApps: { configured: false }, box: { configured: false }, vps: { configured: false, sshAlias: "" },
   rooms: { turnTimeoutMinutes: 10 }, localVm: { mode: "shared", maxInstances: 1 },
   profile: { name: "Ada", email: "ada@example.com" }, features: { savedSteps: false },
   onboarding: { completedAt: "2026-01-01", version: 1, reelSeen: true, hintsSeen: [] },

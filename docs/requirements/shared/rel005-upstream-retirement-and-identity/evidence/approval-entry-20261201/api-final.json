@@ -1,0 +1,35 @@
+{
+  "phase": "final",
+  "bots": [
+    {
+      "id": "7aec178c-a51e-40ea-b17e-a6e4f8392534",
+      "name": "Independent",
+      "approvalMode": "ask",
+      "autoApprove": false,
+      "threadId": "dd9f0579-63e4-471b-aaf8-7104573e7dd9",
+      "tasks": [
+        {
+          "threadId": "dd9f0579-63e4-471b-aaf8-7104573e7dd9",
+          "title": "New thread",
+          "approvalMode": "ask",
+          "autoApprove": false
+        }
+      ]
+    },
+    {
+      "id": "9e72f0b6-f50d-4eb9-9aa6-5876052b8d4c",
+      "name": "Approval Check",
+      "approvalMode": "full",
+      "autoApprove": false,
+      "threadId": "6aa0b727-ce2a-4cda-963a-3f219b6d8c4c",
+      "tasks": [
+        {
+          "threadId": "6aa0b727-ce2a-4cda-963a-3f219b6d8c4c",
+          "title": "New thread",
+          "approvalMode": "ask",
+          "autoApprove": false
+        }
+      ]
+    }
+  ]
+}

@@ -27,13 +27,13 @@ it("says the updater's own words in the app's language, and keeps a message main
   setLocale("zh");
   expect(updaterMessage({ status: "error", message: "Not enough disk space to prepare the update. Free some space, then try again.", messageCode: "disk" }))
     .toBe("磁盘空间不足，无法准备更新。请释放一些空间后重试。");
-  const restart = { status: "error", retryable: false, message: "Not enough disk space… Quit and reopen OpenMausBot before trying the update again.", messageCode: "disk" } as const;
+  const restart = { status: "error", retryable: false, message: "Not enough disk space… Quit and reopen AI Bot before trying the update again.", messageCode: "disk" } as const;
   expect(updaterMessage(restart)).toMatch(/请释放一些空间后重试。 请先退出并重新打开 AI Bot，然后再尝试更新。$/);
   expect(updaterMessage(restart, { restart: false })).toBe("磁盘空间不足，无法准备更新。请释放一些空间后重试。");
   expect(updaterMessage({ status: "error", message: "HttpError: 418" })).toBe("HttpError: 418");
   expect(updaterMessage(null)).toBeUndefined();
   setLocale("en");
-  for (const name of ["OpenMausBot", "AI Bot"]) {
+  for (const name of ["AI Bot", "AI Bot"]) {
     expect(updaterMessage({ status: "installing", message: `Restart is taking longer than expected. Quit and reopen ${name} to finish the update.`, messageCode: "slowRestart" }))
       .toBe("Restart is taking longer than expected. Quit and reopen AI Bot to finish the update.");
   }

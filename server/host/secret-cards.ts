@@ -13,6 +13,7 @@ import {
   SECRET_DELIVERIES,
   credentialIsConfigured,
   isCredentialTargetId,
+  isConfigCredentialTarget,
   isPendingCredentialRequest,
   isPendingCustomSecretRequest,
   isProviderCredentialTarget,
@@ -410,7 +411,7 @@ export function createSecretCards(deps: SecretCardsDeps) {
     if (!owner) return { status: 403, body: { error: "source conversation does not belong to sender" } };
     if (body.credentialId === undefined) return requestCustomSecret(from, fromThreadId, Boolean(owner.group), body);
     if (body.credentialId === EMAIL_CREDENTIAL) return requestEmailCard(from, fromThreadId, Boolean(owner.group), body);
-    if (!isCredentialTargetId(body.credentialId)) {
+    if (!isCredentialTargetId(body.credentialId) || !isConfigCredentialTarget(body.credentialId)) {
       return { status: 400, body: { error: "unsupported credential id" } };
     }
     const credentialId: CredentialTargetId = body.credentialId;

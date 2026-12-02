@@ -1,0 +1,32 @@
+{
+  "scope": "Temporary Electron profile/home and isolated empty Vault; no real user secrets or backup actions",
+  "checks": [
+    {
+      "label": "Desktop Vault omits the duplicate AI link and keeps saved items and credential recovery",
+      "duplicate": false,
+      "saved": true,
+      "recovery": true,
+      "text": "已保存的登录信息和密钥添加还没有保存任何内容。机器人拿到的是输入到页面中的密码，而不是文本。 了解更多连接与密钥备份用密码加密保存凭据副本。普通工作区备份不包含这些凭据。导出加密凭据当前工作区凭据导出备份恢复凭据先验证密码和备份范围，再确认替换已有连接。选择文件…",
+      "width": 1150,
+      "scrollWidth": 1150
+    },
+    {
+      "label": "Existing Add menu remains available",
+      "choices": [
+        "添加登录信息",
+        "添加密钥或机密信息",
+        "粘贴 .env 文件"
+      ]
+    },
+    {
+      "label": "Narrow Vault retains the same controls without an empty More group",
+      "duplicate": false,
+      "saved": true,
+      "recovery": true,
+      "text": "已保存的登录信息和密钥添加还没有保存任何内容。机器人拿到的是输入到页面中的密码，而不是文本。 了解更多连接与密钥备份用密码加密保存凭据副本。普通工作区备份不包含这些凭据。导出加密凭据当前工作区凭据导出备份恢复凭据先验证密码和备份范围，再确认替换已有连接。选择文件…",
+      "width": 600,
+      "scrollWidth": 600
+    }
+  ],
+  "status": "passed"
+}

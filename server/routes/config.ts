@@ -69,7 +69,7 @@ export interface ConfigRouteDeps {
   cloudHome: boolean;
   /** A Team Cloud shares one browser egress policy across every member. */
   cloudTeam?: boolean;
-  /** Security: a Team Cloud never takes over another installation's Composio user, since every member's bots would then get that person's apps. */
+  /** Security: a Team Cloud never takes over another installation's app credentials. */
   sharedMembership: () => boolean;
   lendingEnabled(): boolean;
   providerConfigs(): InstanceConfigMap;

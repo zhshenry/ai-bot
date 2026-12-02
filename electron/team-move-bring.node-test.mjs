@@ -23,7 +23,7 @@ const BOTS = [
 ];
 
 function fixture({ agrees = false, home = true, bots = BOTS, listedStatus = 200, t = nativeText.englishText.t } = {}) {
-  const dir = mkdtempSync(join(tmpdir(), "omb-team-bring-"));
+  const dir = mkdtempSync(join(tmpdir(), "aibot-team-bring-"));
   const handlers = new Map(), asked = [], pairs = [], labels = [];
   const journal = { value: null, read() { return this.value; }, write(next) { this.value = next; } };
   const move = installTeamMove({
@@ -36,7 +36,7 @@ function fixture({ agrees = false, home = true, bots = BOTS, listedStatus = 200,
     account: () => ({ state: () => state, pairTeam: async () => { throw new Error("no team pairing in this test"); } }),
     file: () => join(dir, "send.json"), journalFile: () => join(dir, "moves.json"), journal,
     fetch: async (url, init) => {
-      if (String(url).endsWith("/api/auth/pair")) { labels.push(JSON.parse(init.body).label); return new Response(JSON.stringify({ token: "omb_sess_fixture" }), { status: 200 }); }
+      if (String(url).endsWith("/api/auth/pair")) { labels.push(JSON.parse(init.body).label); return new Response(JSON.stringify({ token: "aibot_sess_fixture" }), { status: 200 }); }
       if (String(url).endsWith("/api/bots?messages=0")) return new Response(JSON.stringify({ bots }), { status: listedStatus });
       if (String(url).endsWith("/api/auth/logout")) return new Response("{}", { status: 200 });
       return new Response(JSON.stringify({ url, method: init?.method }), { status: 503 });
@@ -82,7 +82,7 @@ test("moves nothing until the person agrees in main's own confirm, which says th
     assert.equal(journal.value, null);
     assert.equal(asked[0].message, "Move Atlas to Acme?");
     assert.match(asked[0].detail, /no way back/);
-    assert.match(asked[0].detail, /what Atlas remembers, your connections, and MausBot/);
+    assert.match(asked[0].detail, /what Atlas remembers, your connections, and AI Bot/);
     assert.deepEqual(asked[0].buttons, ["Move to Acme", "Cancel"]);
   } finally { done(); }
 });
@@ -140,11 +140,11 @@ test("the native confirm and IPC refusals follow the app's current language", as
     assert.deepEqual(asked[1], {
       message: "要把 Atlas 移到 Acme 吗？",
       detail: [
-        "Only you and Acme's admins can use Atlas until you share it.",
+        "分享前，仅你和 Acme 的管理员可以使用 Atlas。",
         "随 Atlas 一起移过去：指令、技能、文件、例行任务，以及你和 Atlas 的对话",
         "你的对话在那里依然保密：只有你能看到。",
-        "留在 My Cloud：Atlas 记得的内容、你的连接和 MausBot",
-        "Tables Atlas loaded in Data don't move: they stay on My Cloud, where Atlas can't open them once it's in Acme.",
+        "留在 My Cloud：Atlas 记得的内容、你的连接和 AI Bot",
+        "Atlas 在“数据”中加载的表格不会迁移，仍留在我的云端。Atlas 迁入 Acme 后将无法访问这些表格。",
         "无法撤销：你不能把它移回 My Cloud。",
       ].join("\n\n"),
       buttons: ["移到 Acme", "取消"],

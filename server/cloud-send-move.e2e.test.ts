@@ -34,7 +34,7 @@ let release = "";
 const proxies: ChildProcess[] = [];
 
 beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), "omb-cloud-move-"));
+  scratch = mkdtempSync(join(tmpdir(), "aibot-cloud-move-"));
   release = join(scratch, "release");
   mkdirSync(join(scratch, "turns"));
   writeFileSync(release, "");
@@ -100,7 +100,7 @@ function everythingArrived(report: Awaited<ReturnType<CloudSendFixture["check"]>
  * starts again over its own data with those lines stripped of who wrote them, before anything reads them. */
 async function asABringLeftThem(threadIds: string[]) {
   const strip = `import { DatabaseSync } from "node:sqlite"; import { join } from "node:path";
-const db = new DatabaseSync(join(process.env.OMB_DATA_DIR, "messages.db"));
+const db = new DatabaseSync(join(process.env.AI_BOT_DATA_DIR, "messages.db"));
 const forget = db.prepare("UPDATE messages SET json = json_remove(json, '$.sender') WHERE thread_id = ? AND role = 'user'");
 for (const id of ${JSON.stringify(threadIds)}) forget.run(id);
 db.close(); delete process.env.NODE_OPTIONS;`;
@@ -119,7 +119,7 @@ async function turnDump(botId: string, threadId: string, seen: Set<string>) {
       let found: typeof dump;
       try { found = JSON.parse(readFileSync(join(scratch, "turns", name), "utf8")); } catch { continue; }
       const env = found?.mcpConfig?.mcpServers?.agents?.env;
-      if (env?.OMB_BOT_ID === botId && env.OMB_THREAD_ID === threadId) { dump = found; return true; }
+      if (env?.AI_BOT_BOT_ID === botId && env.AI_BOT_THREAD_ID === threadId) { dump = found; return true; }
     }
     return false;
   }, { timeout: 30_000 }).toBe(true);
@@ -193,13 +193,13 @@ it("a move carries everything, MCP connections and keys first, and its check fin
   for (const server of [
     { name: "dodo", command: "node", args: ["-e", "process.stdin.resume()"], env: { DODO_PAYMENTS_API_KEY: DODO_KEY } },
     { name: "docs", type: "http", url: "https://mcp.docs.example.test/mcp", headers: { Authorization: `Bearer ${DOCS_TOKEN}` } },
-    { name: "linear", type: "http", url: LINEAR_URL, oauth: { clientId: "omb-fixture-client", clientSecret: CLIENT_SECRET } },
+    { name: "linear", type: "http", url: LINEAR_URL, oauth: { clientId: "aibot-fixture-client", clientSecret: CLIENT_SECRET } },
   ]) {
     expect((await local("POST", "/api/mcp/servers", server)).status).toBe(201);
     expect((await local("PATCH", `/api/mcp/servers/${server.name}`, { enabled: true })).status).toBe(200);
   }
-  const desktopSignIns = join(fx.root, "desktop", ".openmausbot", "mcp-oauth.json");
-  writeFileSync(desktopSignIns, JSON.stringify({ servers: { linear: { url: LINEAR_URL, state: "signed-in", clientId: "omb-fixture-client", tokenAuth: "client_secret_post",
+  const desktopSignIns = join(fx.root, "desktop", ".aibot", "mcp-oauth.json");
+  writeFileSync(desktopSignIns, JSON.stringify({ servers: { linear: { url: LINEAR_URL, state: "signed-in", clientId: "aibot-fixture-client", tokenAuth: "client_secret_post",
     tokenEndpoint, tokens: { access: ACCESS, refresh: REFRESH, expiresAt: Date.now() + 3_600_000 } } } }));
   expect((await local("PATCH", "/api/config", { openrouter: { key: OPENROUTER_KEY } })).status).toBe(200);
 

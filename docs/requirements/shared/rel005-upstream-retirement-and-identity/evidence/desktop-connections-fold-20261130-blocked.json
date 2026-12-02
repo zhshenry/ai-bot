@@ -1,0 +1,7 @@
+{
+  "scope": "Isolated Electron, temporary data and an owned loopback Boat API; no real credentials, SSH connection or desktop creation",
+  "checks": [],
+  "providerRequests": [],
+  "status": "failed",
+  "error": "Error: verification server exited before it was ready; see C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\desktop-connections-fold-20261130\\temp\\aibot-verification-evidence\\server-1795972055663-29892.log\nfile:///C:/Myself/vibe_coding/ai_bot/server/routes/image-settings.ts:8\r\nimport { customImageUrl, nativeImageUrl, imageProviderKey, imageSlots,                       } from \"../image-generation.ts\";\r\n                                                           ^^^^^^^^^^\r\nSyntaxError: The requested module '../image-generation.ts' does not provide an export named 'imageSlots'\r\n    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)\r\n    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)\r\n    at async node:internal/modules/esm/loader:633:26\r\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\r\n\r\nNode.js v24.16.0\r\n"
+}

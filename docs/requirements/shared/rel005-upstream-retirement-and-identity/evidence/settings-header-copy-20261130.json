@@ -1,0 +1,63 @@
+{
+  "date": "2026-11-30",
+  "scope": "Settings-page header copy and identity icons only",
+  "implementation": "complete",
+  "isolatedUi": {
+    "status": "passed",
+    "checks": 21,
+    "widths": [
+      1150,
+      430
+    ],
+    "locales": [
+      "zh",
+      "en"
+    ],
+    "themes": [
+      "light",
+      "midnight"
+    ],
+    "screenshotsViewed": true
+  },
+  "regression": {
+    "headerAndNavigation": {
+      "passed": 18,
+      "failed": 0,
+      "evidence": "settings-header-copy-20261130-targeted-tests.json"
+    },
+    "expanded": {
+      "passed": 87,
+      "failed": 17
+    },
+    "existingFailures": [
+      "16 closed-scale failures from 15 retired component paths and their debt summary",
+      "1 SettingsWindow assertion for the obsolete About AI Bot entry; reproduced with the pre-change header"
+    ]
+  },
+  "staticChecks": {
+    "frontendTypes": "passed",
+    "changedFilesOxlint": "passed",
+    "isolatedViteBuild": "passed"
+  },
+  "limits": [
+    "Python static UI audit unavailable: no Python interpreter",
+    "No real user data, configuration writes or OS file dialogs",
+    "No commit, push, package or release"
+  ],
+  "evidence": [
+    "settings-header-copy-20261130-tests.json",
+    "settings-header-copy-20261130-before-tests.json",
+    "settings-header-copy-20261130-rendered.json",
+    "settings-header-copy-20261130-data-desktop-zh.png",
+    "settings-header-copy-20261130-desktops-desktop-zh.png",
+    "settings-header-copy-20261130-data-narrow-zh.png",
+    "settings-header-copy-20261130-data-narrow-en.png",
+    "settings-header-copy-20261130-targeted-tests.json"
+  ],
+  "changedSourceFiles": [
+    "src/components/settings/SettingsPageHeader.tsx",
+    "src/components/settings/SettingsNav.tsx",
+    "src/components/settings/SettingsPageHeader.test.ts"
+  ],
+  "finalSourceVerified": true
+}

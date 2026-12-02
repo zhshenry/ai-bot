@@ -357,12 +357,12 @@ const dumpEnv = Object.fromEntries(
     "XAI_API_KEY",
     "GROK_AGENT",
     "BOX_TOKEN",
-    "OMB_TTS_KEY",
-    "OMB_FISH_AUDIO_API_KEY",
-    "OMB_CLOUD_READY_TOKEN",
-    "OMB_CLOUD_BOOTSTRAP",
-    "OMB_LICENSE_KEY",
-    "OMB_INSTALLATION_CREDENTIAL",
+    "AI_BOT_TTS_KEY",
+    "AI_BOT_FISH_AUDIO_API_KEY",
+    "AI_BOT_CLOUD_READY_TOKEN",
+    "AI_BOT_CLOUD_BOOTSTRAP",
+    "AI_BOT_LICENSE_KEY",
+    "AI_BOT_INSTALLATION_CREDENTIAL",
     "FACTORY_API_KEY",
     "UNSLOTH_STUDIO_AUTH_TOKEN",
     "CURSOR_API_KEY",
@@ -386,7 +386,7 @@ const dumpEnv = Object.fromEntries(
     "OPENCODE_DISABLE_PROJECT_CONFIG",
     "GEMINI_API_KEY",
     "MISTRAL_API_KEY",
-    "OMB_ANTHROPIC_API_KEY",
+    "AI_BOT_ANTHROPIC_API_KEY",
     "COPILOT_ALLOW_ALL",
     "COPILOT_GITHUB_TOKEN",
     "GH_TOKEN",
@@ -724,24 +724,6 @@ function failRpc(msg: { method: string; id: unknown }): boolean {
     }, 20);
   } else fail();
   return true;
-}
-
-const antigravityConversations = process.env.FAKE_ACP_AGY_STEPS_FILE && process.env.GEMINI_HOME
-  ? `${process.env.GEMINI_HOME}/antigravity-acp/conversations` : null;
-if (antigravityConversations) mkdirSync(antigravityConversations, { recursive: true });
-
-function appendAntigravitySteps(sessionId: unknown): void {
-  const file = process.env.FAKE_ACP_AGY_STEPS_FILE, directory = antigravityConversations;
-  if (!file || !directory || typeof sessionId !== "string" || !existsSync(file)) return;
-  const { DatabaseSync } = process.getBuiltinModule("node:sqlite");
-  const database = new DatabaseSync(`${directory}/${sessionId}.db`);
-  try {
-    database.exec("CREATE TABLE IF NOT EXISTS steps (idx INTEGER PRIMARY KEY, step_type INTEGER, step_payload BLOB)");
-    const insert = database.prepare("INSERT INTO steps (step_type, step_payload) VALUES (?, ?)");
-    for (const [type, text] of JSON.parse(readFileSync(file, "utf8")) as Array<[number, string]>) insert.run(type, Buffer.from(text));
-  } finally {
-    database.close();
-  }
 }
 
 async function httpMcpCall(entry: AnyMcpEntry, name: string, args: Record<string, unknown>): Promise<string> {
@@ -1366,7 +1348,6 @@ function handle(msg: any) {
       if (process.env.FAKE_ACP_DUMP && process.env.FAKE_ACP_DUMP_PROMPT === "1") {
         writeFileSync(`${process.env.FAKE_ACP_DUMP}.prompt.json`, JSON.stringify(msg.params?.prompt ?? null, null, 2));
       }
-      appendAntigravitySteps(msg.params?.sessionId);
       if (process.env.FAKE_ACP_PROMPT_STDERR) {
         process.stderr.write(`${process.env.FAKE_ACP_PROMPT_STDERR}\n`);
         if (process.env.FAKE_ACP_PROMPT_STDERR_THEN === "hang") return;

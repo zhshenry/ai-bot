@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("electron", () => ({
-  app: { name: "OpenMausBot" },
+  app: { name: "AI Bot" },
   Menu: { buildFromTemplate: (template) => template },
 }));
 
@@ -36,11 +36,11 @@ describe("buildApplicationMenu", () => {
 
   it.each([ "linux", "win32"])("lists a saved local environment by its folder, so switching servers never fails on %s", platform => {
     const onSwitch = vi.fn();
-    const local = { id: "e1", kind: "local", name: "Work", dataDir: "/Users/me/.openmausbot-work" };
+    const local = { id: "e1", kind: "local", name: "Work", dataDir: "/Users/me/.aibot-work" };
     const tailnet = { id: "t1", name: "Mac mini", origin: "https://mac-mini.tail1f3f14.ts.net" };
     const template = build(platform, { environments: [local, tailnet], activeId: "t1", onSwitch });
     const items = template.find(entry => entry.label === "Server").submenu;
-    expect(items.find(entry => entry.label === "Work — /Users/me/.openmausbot-work")).toMatchObject({ checked: false });
+    expect(items.find(entry => entry.label === "Work — /Users/me/.aibot-work")).toMatchObject({ checked: false });
     expect(items.find(entry => entry.label === "Mac mini — mac-mini.tail1f3f14.ts.net")).toMatchObject({ checked: true });
     items.find(entry => entry.label.startsWith("Work")).click();
     expect(onSwitch).toHaveBeenCalledWith("e1");
@@ -50,7 +50,7 @@ describe("buildApplicationMenu", () => {
     const template = build(platform);
     expect(template[0].role).toBe("fileMenu");
     for (const item of template) {
-      expect(item.label).not.toBe("OpenMausBot");
+      expect(item.label).not.toBe("AI Bot");
     }
   });
 
@@ -64,10 +64,10 @@ describe("buildApplicationMenu", () => {
   });
 
   it("mirrors Add a Cloud… under the saved servers only when main offers it, and names My Cloud's line", () => {
-    const servers = [{ id: "cloud", name: "My Cloud", origin: "https://omb-u-1.fly.dev" }];
+    const servers = [{ id: "cloud", name: "My Cloud", origin: "https://aibot-u-1.fly.dev" }];
     const without = build("win32", { environments: servers }).find(entry => entry.label === "Server").submenu;
     expect(without.some(entry => entry.id === "add-cloud")).toBe(false);
-    expect(without.find(entry => entry.type === "radio" && entry.label.startsWith("My Cloud")).label).toBe("My Cloud — omb-u-1.fly.dev");
+    expect(without.find(entry => entry.type === "radio" && entry.label.startsWith("My Cloud")).label).toBe("My Cloud — aibot-u-1.fly.dev");
     const onAddCloud = vi.fn();
     const submenu = build("win32", { environments: servers, onAddCloud, sublabels: { cloud: "Always on" } }).find(entry => entry.label === "Server").submenu;
     expect(submenu.map(entry => entry.id ?? entry.label ?? entry.type).slice(0, 4)).toEqual(["This computer", "My Cloud — Always on", "add-cloud", "separator"]);
@@ -77,7 +77,7 @@ describe("buildApplicationMenu", () => {
   });
 
   it("once My Cloud is home, lists only the other saved servers with Back to My Cloud, and has no Server menu without any", () => {
-    const home = { origin: "https://omb-t-1.fly.dev", onBack: vi.fn() };
+    const home = { origin: "https://aibot-t-1.fly.dev", onBack: vi.fn() };
     const cloud = { id: "c", name: "My Cloud", origin: home.origin };
     const office = { id: "o", name: "Office", origin: "https://office.example.test" };
     const alone = build("win32", { environments: [cloud], activeId: "c", home });
@@ -97,12 +97,12 @@ describe("buildApplicationMenu", () => {
     const { t } = nativeText.createNativeText({ saved: "zh" });
     const zh = JSON.parse(readFileSync(new URL("../src/locales/zh.json", import.meta.url), "utf8"));
     const template = build("win32", { t, activeId: "local", onAddCloud: vi.fn() });
-    const server = template.find((entry) => entry.label === "Server");
+    const server = template.find((entry) => entry.label === zh["native.menu.server"]);
     expect(server.submenu[0].label).toBe(zh["place.local"]);
     expect(server.submenu.find((entry) => entry.id === "add-cloud").label).toBe("添加 Cloud…");
-    expect(template[0].submenu.find((entry) => entry.accelerator === "CmdOrCtrl+,").label).toBe("设置…");
-    expect(template[0].submenu.at(-1)).toEqual({ role: "quit", label: "退出 OpenMausBot" });
-    expect(template.map((entry) => entry.label)).toEqual(["OpenMausBot", "文件", "编辑", "Server", "显示", "窗口"]);
+    expect(template.some(entry => entry.role === "appMenu")).toBe(false);
+    expect(template[0].submenu.at(-1)).toEqual({ role: "quit", label: "退出" });
+    expect(template.map((entry) => entry.label)).toEqual(["文件", "编辑", "服务器", "显示", "窗口"]);
     for (const platform of ["win32", "linux"]) expect(build(platform, { t })[0].submenu[0].label).toBe("退出");
   });
 
@@ -134,19 +134,27 @@ describe("buildApplicationMenu", () => {
     const view = build(platform).find((entry) => entry.role === "viewMenu").submenu;
     const zoomIn = view.filter((entry) => entry.role === "zoomIn");
     expect(zoomIn.filter((entry) => entry.visible !== false)).toEqual([{ role: "zoomIn", label: "Zoom In" }]);
-    expect(zoomIn.filter((entry) => entry.accelerator === "CommandOrControl+=")).toEqual(extra ? [{ role: "zoomIn", label: "Zoom In", accelerator: "CommandOrControl+=", visible: false }] : []);
+    expect(zoomIn.filter((entry) => entry.accelerator === "Control+=")).toEqual(extra ? [{ role: "zoomIn", label: "Zoom In", accelerator: "Control+=", visible: false }] : []);
   });
 
   it("keeps Electron's English labels for every role item in English", () => {
-    const english = { close: "Close Window", undo: "Undo", redo: "Redo", cut: "Cut", copy: "Copy", paste: "Paste", pasteAndMatchStyle: "Paste and Match Style",
-      delete: "Delete", selectAll: "Select All", showSubstitutions: "Show Substitutions", toggleSmartQuotes: "Smart Quotes", toggleSmartDashes: "Smart Dashes",
-      toggleTextReplacement: "Text Replacement", startSpeaking: "Start Speaking", stopSpeaking: "Stop Speaking", reload: "Reload", forceReload: "Force Reload",
+    const english = { close: "Close", undo: "Undo", redo: "Redo", cut: "Cut", copy: "Copy", paste: "Paste",
+      delete: "Delete", selectAll: "Select All", reload: "Reload", forceReload: "Force Reload",
       toggleDevTools: "Toggle Developer Tools", resetZoom: "Actual Size", zoomIn: "Zoom In", zoomOut: "Zoom Out", togglefullscreen: "Toggle Full Screen",
-      minimize: "Minimize", zoom: "Zoom", front: "Bring All to Front", about: "About OpenMausBot", hide: "Hide OpenMausBot", hideOthers: "Hide Others",
-      unhide: "Show All", quit: "Quit OpenMausBot" };
-    for (const item of labelled(build("win32")).filter((entry) => entry.role && !entry.role.endsWith("Menu"))) expect(item.label, item.role).toBe(english[item.role]);
+      minimize: "Minimize", zoom: "Zoom", quit: "Quit" };
+    for (const platform of ["win32", "linux"]) for (const item of labelled(build(platform)).filter((entry) => entry.role && !entry.role.endsWith("Menu"))) {
+      expect(item.label, `${platform}:${item.role}`).toBe(item.role === "quit" && platform === "win32" ? "Exit" : english[item.role]);
+    }
     expect(build("win32")[0].submenu[0].label).toBe("Exit");
     expect(build("linux")[0].submenu[0].label).toBe("Quit");
     expect(build("linux").find((entry) => entry.role === "windowMenu").submenu.at(-1).label).toBe("Close");
+  });
+
+  it.each(["win32", "linux"])("keeps the platform's exit label when login startup is available on %s", platform => {
+    const onToggle = vi.fn();
+    const file = build(platform, { openAtLogin: { checked: true, onToggle } }).find(entry => entry.role === "fileMenu");
+    expect(file.submenu.at(-1)).toEqual({ role: "quit", label: platform === "win32" ? "Exit" : "Quit" });
+    file.submenu[0].click();
+    expect(onToggle).toHaveBeenCalledWith(false);
   });
 });

@@ -1,0 +1,14 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+ ✓ src/components/island/DesktopIsland.dom.test.ts (3 tests) 41ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  22:02:28
+   Duration  2.72s (transform 999ms, setup 1.40s, import 155ms, tests 41ms, environment 828ms)
+
+JSON report written to C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/island-shape-20261129/renderer-tests.json

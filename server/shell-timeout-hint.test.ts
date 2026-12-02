@@ -17,10 +17,11 @@ describe("shellTimeoutHint", () => {
     expect(hint).not.toContain("mdfind");
   });
 
-  it("points a timed-out whole-disk find at mdfind or a scoped folder", () => {
+  it("points a timed-out whole-disk find at a scoped folder with a depth limit", () => {
     for (const command of ["find / -iname '*.bin'", "ls; find / -name model.bin", "sudo find / -name x", "(find / -type f)"]) {
       const hint = shellTimeoutHint("Bash", { command }, TIMED_OUT)!;
-      expect(hint, command).toContain("mdfind -name");
+      expect(hint, command).toContain("Do not search the whole disk");
+      expect(hint, command).toContain("a specific folder");
       expect(hint, command).toContain("-maxdepth");
     }
   });

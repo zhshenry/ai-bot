@@ -1,0 +1,25 @@
+{
+  "status": "passed",
+  "scope": "source labels and translation consistency",
+  "labels": {
+    "sidebar.teamLibrary": {
+      "en": "Bot templates",
+      "zh": "BOT模板",
+      "sourceHash": "d1b931a1e329fac241d0363d0b803c51671a0caef25176f36dcd262dec9a5cc5"
+    },
+    "templates.title": {
+      "en": "Bot templates",
+      "zh": "BOT模板",
+      "sourceHash": "d1b931a1e329fac241d0363d0b803c51671a0caef25176f36dcd262dec9a5cc5"
+    }
+  },
+  "bindings": {
+    "src/components/Sidebar.tsx": "sidebar.teamLibrary",
+    "src/components/TeamLibraryPanel.tsx": "templates.title"
+  },
+  "englishKeys": 12144,
+  "chineseKeys": 12144,
+  "localeCheck": "node scripts/generate-locale.mjs --check: passed",
+  "runtimeExercised": false,
+  "installerBuilt": false
+}

@@ -1,0 +1,148 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ❯ server/app-settings/host.test.ts (56 tests | 3 failed) 348ms
+     × names current places without removed pairing or billing paths 10ms
+     × explains and refuses with where to change it: sign-in, logins, pairing, backups, the domain 4ms
+     × a window preference applies with no card to answer, and Undo puts it back 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/app-settings/host.test.ts > reads > names current places without removed pairing or billing paths
+AssertionError: expected 'Open Settings from the profile menu o…' not to match /Settings → Runtime environments|Other…/
+
+- Expected:
+/Settings → Runtime environments|Other services|Plan & billing|Advanced mode only/
+
++ Received:
+"Open Settings from the profile menu or Ctrl+,. The ten sections are General, Appearance, Desktop island (desktop app only), Keyboard shortcuts, AI, Bot defaults and rules, Runtime environments, Data and backups, Vault, and About. The right Bot panel uses Details for capabilities and records, Library for outputs, Computer for its environment, and the gear for Bot settings.
+Settings → General
+Settings → Appearance
+Settings → Desktop island (only in the desktop app)
+Settings → Keyboard shortcuts
+Settings → AI
+Settings → Bot defaults and rules
+Settings → Runtime environments
+Settings → Data and backups
+Settings → Vault
+Settings → About
+Automations, in the sidebar
+Settings → General → Keep running in the background (only in the desktop app, on this computer's own page)
+Settings → Runtime environments → Address (only in a Cloud's or server's own page)
+Settings → AI → Model connections
+Settings → AI → Connect local models
+Settings → AI → Voice and calls → Speech replies
+Settings → AI → Voice and calls → Default call mode
+Settings → General → Call mode on this device → Default call mode (only in Settings without the AI page, for team members or remote clients)
+Settings → AI → Voice and calls → Realtime calls
+Settings → AI → Model connections
+Settings → AI → Decision model configuration
+Settings → Runtime environments → Cloud desktops
+Settings → Runtime environments → Your Linux servers
+Settings → AI → Image generation
+Settings → General → Your name, photo and about you
+Settings → Bot defaults and rules → Instructions for your bots
+Settings → General → Email me when I'm away (only in a team's or a self-hosted server's Settings, for admins)
+Settings → Bot defaults and rules → Limits
+Settings → Bot defaults and rules → Limits → Parallel threads
+Settings → Bot defaults and rules → Limits → Group turns
+Settings → Bot defaults and rules → Skills (only in a place with the skills library on)
+Settings → Bot defaults and rules → Early features
+Settings → Runtime environments → Built-in browser
+Settings → Runtime environments → SOCKS5 proxy
+Settings → Runtime environments → Use the Chrome control engine
+Settings → Runtime environments → Desktops
+Settings → Runtime environments → Repeat computer tasks without AI
+Settings → Vault
+Settings → Data and backups → Bring things in → Move from Grok Bot
+Settings → Data and backups → Bring things in → From your AI apps
+Settings → Data and backups → Bring things in → Import backup
+Settings → Data and backups → Bring things in
+Settings → Data and backups → Take things out → Export full backup
+Settings → Data and backups → Take things out
+Settings → Data and backups → Storage
+Settings → Data and backups → Activity (only in AI Bot in a browser)
+Settings → General → Members
+Settings → General → Bot access
+Settings → General → Your account
+Settings → General → Organization (only in a company's managed AI Bot)
+Settings → About → Updates (only in the desktop app)
+Settings → About → Help
+Settings → General → Language
+Settings → General → Send messages with
+Settings → General → Talk shortcut (only in the desktop app)
+Settings → General → Notifications
+Settings → General → Startup (only in the desktop app)
+Settings → Appearance → Theme
+Settings → Appearance → Use the bot's color for my messages
+Settings → Desktop island → Desktop island settings (only in the desktop app)
+Settings → Appearance → Chat
+Settings → Bot defaults and rules → Skill Burger
+Connect apps → Local AI applications
+the Apps panel (Connect apps, at the bottom of the sidebar)
+a bot's own Settings (click the bot's name at the top of its chat)
+Settings → Keyboard shortcuts
+the sidebar"
+
+ ❯ server/app-settings/host.test.ts:139:24
+    137|     const places = String((await host.handle({ action: "places" }, tur…
+    138|     expect(places).toContain("Settings → AI");
+    139|     expect(places).not.toMatch(/Settings → Runtime environments|Other …
+       |                        ^
+    140|   });
+    141|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  server/app-settings/host.test.ts > owner-only tier > explains and refuses with where to change it: sign-in, logins, pairing, backups, the domain
+AssertionError: cloud.account: expected 404 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 404
+
+ ❯ server/app-settings/host.test.ts:388:34
+    386|     for (const id of ["cloud.account", "vault.logins", "data.backups",…
+    387|       const refused = await set(id, "on");
+    388|       expect(refused.status, id).toBe(403);
+       |                                  ^
+    389|       expect(refused.body.error, id).toMatch(/ is changed only by the …
+    390|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  server/app-settings/host.test.ts > every other setting applies at once with Undo, Full access or not > a window preference applies with no card to answer, and Undo puts it back
+AssertionError: expected { …(10) } to match object { Object (options, answered, ...) }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -4,7 +4,7 @@
+      "settingId": "general.openAtLogin",
+      "tier": "safe",
+    },
+    "autoApplied": true,
+    "options": [],
+-   "subtitle": "Open MausBot when you log in",
++   "subtitle": "Open AI Bot when you log in",
+  }
+
+ ❯ server/app-settings/host.test.ts:482:33
+    480|     expect(result.body.text).toContain("The user can undo it from the …
+    481|     expect(written(fx)).not.toBe(before);
+    482|     expect(fx.cards()[0]!.card).toMatchObject({ options: [], answered:…
+       |                                 ^
+    483|     expect(await fx.undo()).toEqual({ claimed: true, state: "undone" }…
+    484|     check(fx);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  3 failed | 305 passed | 2 skipped (310)
+   Start at  01:24:30
+   Duration  10.29s (transform 3.76s, setup 2.28s, import 4.49s, tests 2.83s, environment 0ms)
+

@@ -1,0 +1,14 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+ ✓ server/routes/helper-followup.test.ts (6 tests) 231ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  21:22:04
+   Duration  2.40s (transform 1.43s, setup 805ms, import 1.18s, tests 231ms, environment 0ms)
+
+JSON report written to C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/welcome-intro-trim-20261129/route-retry-tests.json

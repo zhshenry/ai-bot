@@ -10,7 +10,7 @@ export function readTeamRolesWith(resolver: TeamRoleOf): void {
   roleOf = resolver;
 }
 
-/** A Chief of Staff's powers: creating, configuring and deleting bots, rooms and routines through its tools, retrying a
+/** A Chief of Staff's management powers: configuring and deleting bots, rooms and routines through its tools, retrying a
  * teammate's thread, and its approval level passing down to the work it hands out. The Chief holds them, and so does the
  * person's MausBot (on a Team Cloud only when its member is an Owner or Admin). Being the Chief (the brief, incidents,
  * who answers a room) stays with `chiefOfStaff`. */
@@ -32,6 +32,6 @@ export function holdsMausBotTools<T extends NonNullable<RoleBot>>(bot: T | null 
 }
 
 /** The role switches a bot's agents tools are listed under: the Chief-only tools, and MausBot's notification pair. */
-export function roleToolEnv(bot: RoleBot): { OMB_CHIEF_OF_STAFF: "1" | "0"; OMB_MAUSBOT: "1" | "0" } {
-  return { OMB_CHIEF_OF_STAFF: chiefLevel(bot) ? "1" : "0", OMB_MAUSBOT: holdsMausBotTools(bot) ? "1" : "0" };
+export function roleToolEnv(bot: RoleBot): { AI_BOT_CHIEF_OF_STAFF: "1" | "0"; AI_BOT_MAUSBOT: "1" | "0" } {
+  return { AI_BOT_CHIEF_OF_STAFF: chiefLevel(bot) ? "1" : "0", AI_BOT_MAUSBOT: holdsMausBotTools(bot) ? "1" : "0" };
 }

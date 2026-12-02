@@ -1,0 +1,218 @@
+{
+  "status": "passed",
+  "environment": "Browser plugin not available; repository native CDP harness, isolated Electron profile and local Pi model fixture.",
+  "flow": "Automation menu -> New -> Bot picker -> choose Bot -> send setup request",
+  "checks": [
+    "The shared menu uses rounded corners, neutral hover, selected checkmark and native End/Enter selection; Escape leaves the owning dialog open.",
+    "430px viewport and Midnight theme keep options visible; the chosen Bot receives the original setup request via the existing chat flow."
+  ],
+  "views": [
+    {
+      "width": 1440,
+      "skin": "daylight",
+      "appearance": "base-select",
+      "trigger": {
+        "x": 534.9609375,
+        "y": 306.546875,
+        "width": 96,
+        "height": 34,
+        "centerY": 323.546875
+      },
+      "arrowCenterY": 323.546875,
+      "picker": {
+        "width": "200px",
+        "radius": "12px",
+        "padding": "4px",
+        "background": "rgb(255, 255, 255)",
+        "border": "color(srgb 0.109804 0.109804 0.109804 / 0.1)",
+        "shadow": "rgba(28, 28, 28, 0.1) 0px 10px 20px -3px, rgba(28, 28, 28, 0.1) 0px 4px 6px -4px"
+      },
+      "options": [
+        {
+          "text": "母鸡BOT",
+          "selected": true,
+          "x": 539.4609375,
+          "y": 349.046875,
+          "width": 176,
+          "height": 32,
+          "background": "rgba(28, 28, 28, 0.06)",
+          "check": "\"✓\" / \"\""
+        },
+        {
+          "text": "AI Bot",
+          "selected": false,
+          "x": 539.4609375,
+          "y": 381.046875,
+          "width": 176,
+          "height": 32,
+          "background": "rgba(0, 0, 0, 0)",
+          "check": "\"✓\" / \"\""
+        }
+      ],
+      "dialog": {
+        "x": 440,
+        "y": 128.796875,
+        "width": 560,
+        "height": 284.25
+      },
+      "overflow": false
+    },
+    {
+      "width": 430,
+      "skin": "daylight",
+      "appearance": "base-select",
+      "trigger": {
+        "x": 114.9609375,
+        "y": 295.34375,
+        "width": 96,
+        "height": 34,
+        "centerY": 312.34375
+      },
+      "arrowCenterY": 312.34375,
+      "picker": {
+        "width": "200px",
+        "radius": "12px",
+        "padding": "4px",
+        "background": "rgb(255, 255, 255)",
+        "border": "color(srgb 0.109804 0.109804 0.109804 / 0.1)",
+        "shadow": "rgba(28, 28, 28, 0.1) 0px 10px 20px -3px, rgba(28, 28, 28, 0.1) 0px 4px 6px -4px"
+      },
+      "options": [
+        {
+          "text": "母鸡BOT",
+          "selected": true,
+          "x": 119.4609375,
+          "y": 337.84375,
+          "width": 176,
+          "height": 32,
+          "background": "rgba(28, 28, 28, 0.06)",
+          "check": "\"✓\" / \"\""
+        },
+        {
+          "text": "AI Bot",
+          "selected": false,
+          "x": 119.4609375,
+          "y": 369.84375,
+          "width": 176,
+          "height": 32,
+          "background": "rgba(0, 0, 0, 0)",
+          "check": "\"✓\" / \"\""
+        }
+      ],
+      "dialog": {
+        "x": 20,
+        "y": 117.59375,
+        "width": 390,
+        "height": 284.25
+      },
+      "overflow": false
+    },
+    {
+      "width": 430,
+      "skin": "midnight",
+      "appearance": "base-select",
+      "trigger": {
+        "x": 114.9609375,
+        "y": 295.34375,
+        "width": 96,
+        "height": 34,
+        "centerY": 312.34375
+      },
+      "arrowCenterY": 312.34375,
+      "picker": {
+        "width": "200px",
+        "radius": "12px",
+        "padding": "4px",
+        "background": "rgb(44, 44, 46)",
+        "border": "color(srgb 0.960784 0.960784 0.960784 / 0.1)",
+        "shadow": "rgba(0, 0, 0, 0.7) 0px 14px 32px -10px, rgba(0, 0, 0, 0.35) 0px 2px 8px 0px"
+      },
+      "options": [
+        {
+          "text": "母鸡BOT",
+          "selected": true,
+          "x": 119.4609375,
+          "y": 337.84375,
+          "width": 176,
+          "height": 32,
+          "background": "rgba(245, 245, 245, 0.06)",
+          "check": "\"✓\" / \"\""
+        },
+        {
+          "text": "AI Bot",
+          "selected": false,
+          "x": 119.4609375,
+          "y": 369.84375,
+          "width": 176,
+          "height": 32,
+          "background": "rgba(0, 0, 0, 0)",
+          "check": "\"✓\" / \"\""
+        }
+      ],
+      "dialog": {
+        "x": 20,
+        "y": 117.59375,
+        "width": 390,
+        "height": 284.25
+      },
+      "overflow": false
+    }
+  ],
+  "runtime": {
+    "url": "http://127.0.0.1:21740/",
+    "title": "AI Bot",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) AIBot/0.1.0 Chrome/150.0.7871.250 Electron/43.7.9 Safari/537.36",
+    "baseSelect": true
+  },
+  "closed": {
+    "appearance": "base-select",
+    "trigger": {
+      "x": 534.9609375,
+      "y": 306.546875,
+      "width": 96,
+      "height": 34,
+      "centerY": 323.546875
+    },
+    "arrowCenterY": 323.546875,
+    "picker": {
+      "width": "auto",
+      "radius": "12px",
+      "padding": "4px",
+      "background": "rgb(255, 255, 255)",
+      "border": "color(srgb 0.109804 0.109804 0.109804 / 0.1)",
+      "shadow": "rgba(28, 28, 28, 0.1) 0px 10px 20px -3px, rgba(28, 28, 28, 0.1) 0px 4px 6px -4px"
+    },
+    "options": [
+      {
+        "text": "母鸡BOT",
+        "selected": true,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "background": "rgba(0, 0, 0, 0)",
+        "check": "\"✓\" / \"\""
+      },
+      {
+        "text": "AI Bot",
+        "selected": false,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "background": "rgba(0, 0, 0, 0)",
+        "check": "\"✓\" / \"\""
+      }
+    ],
+    "dialog": {
+      "x": 440,
+      "y": 128.796875,
+      "width": 560,
+      "height": 284.25
+    },
+    "overflow": false
+  },
+  "consoleErrors": [],
+  "consoleMessages": [],
+  "cleanedUp": true
+}

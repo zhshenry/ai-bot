@@ -1,0 +1,39 @@
+{
+  "height": 1075,
+  "rows": [
+    {
+      "rowText": "技能编写抢先允许机器人创建和修改自己的技能；每次更改都会显示在聊天中，并可撤销。 了解更多",
+      "title": "技能编写抢先",
+      "titleHeight": 19.99766731262207
+    },
+    {
+      "rowText": "自动创建与改进技能抢先积累足够多的工具步骤后，自动回顾对话并尝试创建或改进技能，会使用机器人的 AI。 了解更多",
+      "title": "自动创建与改进技能抢先",
+      "titleHeight": 19.99766731262207
+    },
+    {
+      "rowText": "与团队共享学到的技能抢先机器人学会的技能会进入技能库，同团队的每个机器人都会获得。 了解更多关闭询问自动",
+      "title": "与团队共享学到的技能抢先",
+      "titleHeight": 19.99766731262207
+    }
+  ],
+  "scrollWidth": 1910,
+  "switches": [
+    {
+      "checked": "false",
+      "disabled": false,
+      "name": "使用新浏览器"
+    },
+    {
+      "checked": "true",
+      "disabled": false,
+      "name": "启用技能编写"
+    },
+    {
+      "checked": "false",
+      "disabled": false,
+      "name": "自动创建与改进技能"
+    }
+  ],
+  "width": 1910
+}

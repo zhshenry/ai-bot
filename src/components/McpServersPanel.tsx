@@ -36,7 +36,7 @@ import { isRemoteMcpListing, type McpServerListing } from "./mcp-draft";
 import { HOSTED_KEY_HEADER, HOSTED_MCP_APPS, hostedConnections, hostedMcpApp, hostedServerName, mcpServerConnected, ownMcpServer, type HostedApp, type HostedConnections, type HostedMcpAppId } from "@/lib/hosted-mcp-apps";
 import { isRetiredAppServer } from "../../shared/retired-connected-apps";
 import { CHAT_TOOL_LIMIT, chatToolBudgetFit } from "../../shared/tool-budget";
-import { openBotSettings } from "./bot-panel/panel-link";
+import { AppBotAccess } from "./AppBotAccess";
 
 export interface ProbeResult {
   ok: boolean;
@@ -116,7 +116,7 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
   hideHosted?: boolean;
   refreshKey?: number;
 } = {}) {
-  const { state: store, dispatch } = useStore();
+  const { state: store } = useStore();
   const botName = (id: string) => store.bots?.find((bot) => bot.id === id)?.name ?? id;
   const policy = store.config?.managedPolicy;
   const restricted = Boolean(policy && !policy.mcp.allowCustom);
@@ -142,6 +142,9 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
   const [keys, setKeys] = useState<Partial<Record<HostedMcpAppId, string>>>({});
   const [loadError, setLoadError] = useState<string | null>(null);
   const [keySetup, setKeySetup] = useState<HostedMcpAppId | null>(null);
+  const [oauthSetup, setOauthSetup] = useState<HostedMcpAppId | null>(null);
+  const [oauthClientId, setOauthClientId] = useState("");
+  const [oauthClientSecret, setOauthClientSecret] = useState("");
   const keySetupTrigger = useRef<HTMLButtonElement | null>(null);
   useEffect(() => { if (keySetup === null) keySetupTrigger.current?.focus(); }, [keySetup]);
   const loadGeneration = useRef(0);
@@ -404,9 +407,53 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
     if (server) forgetProbe(server.name);
   };
 
+  const cancelOauthSetup = () => {
+    setOauthSetup(null);
+    setOauthClientId("");
+    setOauthClientSecret("");
+    keySetupTrigger.current?.focus();
+  };
+
+  const connectWithOauth = async (app: HostedApp, existing?: McpServerListing) => {
+    if (!app.oauth) return;
+    if (oauthSetup !== app.id) {
+      setOauthSetup(app.id);
+      setOauthClientId(existing && isRemoteMcpListing(existing) ? existing.oauth?.clientId ?? "" : "");
+      setOauthClientSecret("");
+      return;
+    }
+    const clientId = oauthClientId.trim(), secret = oauthClientSecret.trim();
+    const saved = existing && isRemoteMcpListing(existing) ? existing.oauth : undefined;
+    if (!clientId || !secret && !(saved?.clientId === clientId && saved.clientSecretConfigured)) return;
+    setBusy(`hosted:${app.id}`);
+    setCardFailure(null);
+    setNotice(null);
+    loadGeneration.current += 1;
+    let added: McpServerListing | undefined;
+    try {
+      const name = existing?.name ?? hostedServerName(app, servers ?? []);
+      const entry = { type: "http", url: app.url, headers: {}, enabled: false,
+        oauth: { clientId, clientSecret: secret || true, scopes: app.oauth.scopes } };
+      const result = await api(existing ? `/api/mcp/servers/${name}` : "/api/mcp/servers", {
+        method: existing ? "PUT" : "POST", body: JSON.stringify(existing ? entry : { name, ...entry }),
+      });
+      if (!mounted.current) return;
+      added = listed(result.servers).find(server => server.name === name && hostedOf(server) === app);
+      if (!added) throw new Error(t("hostedMcp.setupFailed", { service: app.label }));
+      cancelOauthSetup();
+    } catch (cause) {
+      if (mounted.current) setCardFailure({ id: app.id, message: cause instanceof Error ? cause.message : String(cause) });
+    } finally { if (mounted.current) setBusy(null); }
+    if (added && mounted.current) await signIn(added);
+  };
+
   const connectHosted = async (app: HostedApp) => {
     if (!servers || busy !== null || signingIn !== null) return;
     const existing = servers.find((server) => hostedOf(server) === app);
+    if (app.oauth && (oauthSetup === app.id || !existing || !isRemoteMcpListing(existing) || !existing.oauth?.clientId)) {
+      await connectWithOauth(app, existing);
+      return;
+    }
     if ("key" in app) {
       if (keySetup !== app.id) {
         setKeySetup(app.id);
@@ -446,7 +493,9 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
     const name = existing?.name ?? hostedServerName(app, servers);
     forgetProbe(name);
     try {
-      const entry = { type: "http", url: app.url, headers: { [HOSTED_KEY_HEADER]: `Bearer ${key}` }, enabled: false };
+      const keptHeaders = Object.fromEntries((existing && isRemoteMcpListing(existing) ? existing.headerKeys : [])
+        .filter(name => name.toLowerCase() !== HOSTED_KEY_HEADER.toLowerCase()).map(name => [name, true]));
+      const entry = { type: "http", url: app.url, headers: { ...keptHeaders, [HOSTED_KEY_HEADER]: `Bearer ${key}` }, enabled: false };
       listed((await api(existing ? `/api/mcp/servers/${name}` : "/api/mcp/servers", {
         method: existing ? "PUT" : "POST",
         body: JSON.stringify(existing ? entry : { name, ...entry }),
@@ -571,6 +620,8 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
     const server = servers?.find((listed) => hostedOf(listed) === app);
     const connected = Boolean(connections?.[app.id]);
     const keySetupOpen = "key" in app && !connected && keySetup === app.id;
+    const oauthSetupOpen = Boolean(app.oauth) && !connected && oauthSetup === app.id;
+    const setupOpen = keySetupOpen || oauthSetupOpen;
     const result = server && probe[server.name];
     const failed = error || (cardFailure?.id === app.id ? cardFailure.message : null) || (result && !result.ok ? result.error : null);
     const pending = busy !== null || signingIn !== null;
@@ -586,21 +637,21 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
           <p className="truncate text-[13px] leading-[18px] text-ink-secondary" title={t(app.description)}>{t(app.description)}</p>
         </div>
         {server && signingIn === server.name ? <button type="button" onClick={() => signInAbort.current?.abort()} className="inline-flex h-7 shrink-0 items-center rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink">{t("mcp.auth.cancel")}</button> :
-          <button type="button" aria-label={t(connected ? "hostedMcp.disconnect" : keySetupOpen ? "hostedMcp.cancelSetup" : "hostedMcp.connect", { service: app.label })}
-            aria-expanded={"key" in app && !connected ? keySetupOpen : undefined} aria-controls={keySetupOpen ? `hosted-key-${app.id}` : undefined}
+          <button type="button" aria-label={t(connected ? "hostedMcp.disconnect" : setupOpen ? "hostedMcp.cancelSetup" : "hostedMcp.connect", { service: app.label })}
+            aria-expanded={("key" in app || app.oauth) && !connected ? setupOpen : undefined} aria-controls={setupOpen ? `hosted-${oauthSetupOpen ? "oauth" : "key"}-${app.id}` : undefined}
             disabled={pending || (servers !== null && !connected && (Boolean(server?.managedBy) || (restricted && !policy?.mcp.allowlist.length)))}
             onClick={(event) => {
-              if ("key" in app && !connected && !keySetupOpen) keySetupTrigger.current = event.currentTarget;
-              void (servers === null ? load() : connected && server ? signOut(server, app) : keySetupOpen ? cancelKeySetup(app) : connectHosted(app));
+              if (("key" in app || app.oauth) && !connected && !setupOpen) keySetupTrigger.current = event.currentTarget;
+              void (servers === null ? load() : connected && server ? signOut(server, app) : keySetupOpen ? cancelKeySetup(app) : oauthSetupOpen ? cancelOauthSetup() : connectHosted(app));
             }}
             className="inline-flex h-7 min-w-[64px] shrink-0 items-center justify-center gap-2 rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink hover:bg-raised-hover disabled:opacity-40">
-            {pending && (mine || busy === "load") && !keySetupOpen ? <Loader2 size={14} className="animate-spin" /> : servers === null ? t("connectors.action.retry") : keySetupOpen ? t("mcp.auth.cancel") : t(connected ? "connectors.disconnect" : "connectors.action.connect")}
+            {pending && (mine || busy === "load") && !setupOpen ? <Loader2 size={14} className="animate-spin" /> : servers === null ? t("connectors.action.retry") : setupOpen ? t("mcp.auth.cancel") : t(connected ? "connectors.disconnect" : "connectors.action.connect")}
           </button>}
       </div>
       <div className="ps-[52px]">
       {"key" in app && keySetupOpen && servers !== null && <form id={`hosted-key-${app.id}`} noValidate className="mt-2 flex flex-col items-start gap-2"
         onSubmit={(event) => { event.preventDefault(); void connectHosted(app); }}>
-        <p id={`hosted-key-hint-${app.id}`} className="text-[12px] leading-relaxed text-ink-secondary">{t("hostedMcp.keySetupHint", { service: app.label })}</p>
+        <p id={`hosted-key-hint-${app.id}`} className="text-[12px] leading-relaxed text-ink-secondary">{t(app.key.hint ?? "hostedMcp.keySetupHint", { service: app.label })}</p>
         <button type="button" onClick={() => void openExternalLink(app.key.url)} className="inline-flex items-center gap-1 text-[12px] font-medium text-accent-text hover:underline">
           {t("hostedMcp.getKey", { service: app.label })}
           <ExternalLink size={11} aria-hidden="true" />
@@ -615,14 +666,25 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
           {mine && <Loader2 size={14} className="animate-spin" />}{t("connectors.action.connect")}
         </button>
       </form>}
+      {app.oauth && oauthSetupOpen && <form id={`hosted-oauth-${app.id}`} className="mt-2 flex flex-col gap-2"
+        onSubmit={event => { event.preventDefault(); void connectHosted(app); }}
+        onKeyDown={event => { if (event.key === "Escape" && !pending) { event.preventDefault(); event.stopPropagation(); cancelOauthSetup(); } }}>
+        <p className="text-[12px] leading-relaxed text-ink-secondary">{t("gmailMcp.setupHint")}</p>
+        <button type="button" className="self-start text-[12px] font-medium text-accent-text hover:underline" onClick={() => void openExternalLink(app.oauth!.setup)}>{t("gmailMcp.setupGoogle")}</button>
+        <input value={oauthClientId} onChange={event => setOauthClientId(event.target.value)} autoFocus autoComplete="off" spellCheck={false} disabled={pending}
+          aria-label={t("mcp.oauth.clientId")} placeholder={t("mcp.oauth.clientId")} className="h-8 min-w-0 rounded-lg bg-inset px-2.5 text-[13px] text-ink focus:outline-none focus:ring-1 focus:ring-accent/50" />
+        <input type="password" value={oauthClientSecret} onChange={event => setOauthClientSecret(event.target.value)} autoComplete="new-password" disabled={pending}
+          aria-label={t("mcp.oauth.clientSecret")} placeholder={t("mcp.oauth.clientSecret")} className="h-8 min-w-0 rounded-lg bg-inset px-2.5 text-[13px] text-ink focus:outline-none focus:ring-1 focus:ring-accent/50" />
+        <button type="submit" className="ui-button ui-button-primary self-end" disabled={pending || !oauthClientId.trim() || !oauthClientSecret.trim() && !(server && isRemoteMcpListing(server) && server.oauth?.clientId === oauthClientId.trim() && server.oauth.clientSecretConfigured)}>{t("gmailMcp.authorize")}</button>
+      </form>}
+      {app.oauth && server && !connected && !setupOpen && signingIn !== server.name && <button type="button" className="mt-1 text-[12px] text-ink-secondary hover:text-ink" onClick={event => { keySetupTrigger.current = event.currentTarget; void connectWithOauth(app, server); }}>{t("gmailMcp.changeSetup")}</button>}
       {failed && <p id={`hosted-key-error-${app.id}`} role="alert" className="mt-1.5 text-[12px] text-danger">{typeof failed === "string" ? failed : t(failed.key, failed.params)}</p>}
       {server && renderSignIn(server)}
       <details className="mt-1 text-[12px] text-ink-secondary">
         <summary className="cursor-pointer">{t("hostedMcp.access")}</summary>
         <p className="mt-2 leading-relaxed">{t(app.notice)}</p>
-        <p className="mt-2 leading-relaxed">{t("hostedMcp.accessHint")}</p>
-        <div className="mt-2 flex flex-wrap gap-2">{(store.bots ?? []).filter((bot) => !bot.hidden).map((bot) => <button key={bot.id} type="button" onClick={() => { dispatch({ type: "togglePlugins", open: false }); openBotSettings(dispatch, "access", { botId: bot.id, page: "mcp" }); }} className="rounded-lg bg-control px-2.5 py-1.5 text-ink hover:bg-raised-hover">{t("hostedMcp.botSettings", { name: bot.name })}</button>)}</div>
       </details>
+      {connected && server && servers && <AppBotAccess app={app.label} access={{ kind: "mcp", server, servers }} disabled={pending} />}
       </div>
     </div>;
   }
@@ -652,6 +714,7 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
       <div className="ps-[52px]">
         {failure && <p role="alert" className="mt-1.5 text-[12px] text-danger">{failure}</p>}
         {renderSignIn(server)}
+        {servers && <AppBotAccess app={server.name} access={{ kind: "mcp", server, servers }} disabled={busy !== null || signingIn !== null} />}
       </div>
     </div>;
   }
@@ -796,12 +859,8 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
                   </div>
                   {hosted && <div className="mt-3 text-[12px] leading-relaxed text-ink-secondary">
                     <p>{t(hosted.notice)}</p>
-                    <details className="mt-2">
-                      <summary className="cursor-pointer font-medium text-ink">{t("hostedMcp.access")}</summary>
-                      <p className="mt-2">{t("hostedMcp.accessHint")}</p>
-                      <div className="mt-2 flex flex-wrap gap-2">{(store.bots ?? []).filter((bot) => !bot.hidden).map((bot) => <button key={bot.id} type="button" onClick={() => { dispatch({ type: "togglePlugins", open: false }); openBotSettings(dispatch, "access", { botId: bot.id, page: "mcp" }); }} className="rounded-lg bg-control px-2.5 py-1.5 text-ink hover:bg-raised-hover">{t("hostedMcp.botSettings", { name: bot.name })}</button>)}</div>
-                    </details>
                   </div>}
+                  {server.enabled && servers && <AppBotAccess app={hosted?.label ?? server.name} access={{ kind: "mcp", server, servers }} disabled={busy !== null || signingIn !== null} />}
                   <McpAppsSwitch<McpServerListing> server={server} disabled={busy !== null || signingIn !== null} onSaved={(next) => { loadGeneration.current += 1; listed(next); }} />{renderSignIn(server)}
                   {connecting === server.name && !server.enabled && !result && (
                     <div role="status" data-mcp-testing className="mt-3 flex items-center gap-2 rounded-lg bg-raised px-3 py-2 text-[12px] text-ink-secondary">

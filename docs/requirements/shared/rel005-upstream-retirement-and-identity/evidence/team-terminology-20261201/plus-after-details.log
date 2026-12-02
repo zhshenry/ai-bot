@@ -1,0 +1,94 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+ ❯ src/components/Sidebar.plus-menu.test.ts (6 tests | 3 failed) 34ms
+     × offers a new bot, a department and templates to someone who can make one, and while that isn't known yet 11ms
+     × offers a team's User a new bot of their own, and departments and templates only to its admins 3ms
+     ✓ offers neither to someone without the admin scope anywhere else, who keeps New group chat 2ms
+     ✓ keeps the right-anchored menu no wider than the sidebar, so it can't run off the left edge 5ms
+     ✓ caps the menu by the sidebar's own cap, which is narrower than a saved width while a side panel is open 9ms
+     × has no new-conversation action or bot-name row 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/Sidebar.plus-menu.test.ts > the sidebar's + menu > offers a new bot, a department and templates to someone who can make one, and while that isn't known yet
+AssertionError: expected [ 'New bot', 'New group chat', …(2) ] to deeply equal [ 'New bot', 'New group chat', …(2) ]
+
+- Expected
++ Received
+
+  [
+    "New bot",
+    "New group chat",
+    "Add team",
+-   "Templates",
++   "Bot templates",
+  ]
+
+ ❯ src/components/Sidebar.plus-menu.test.ts:77:63
+     75| describe("the sidebar's + menu", () => {
+     76|   it("offers a new bot, a department and templates to someone who can …
+     77|     for (const admin of [true, null]) expect(plusMenu(admin)).toEqual(…
+       |                                                               ^
+     78|   });
+     79|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/components/Sidebar.plus-menu.test.ts > the sidebar's + menu > offers a team's User a new bot of their own, and departments and templates only to its admins
+AssertionError: expected [ 'New bot', 'New group chat', …(2) ] to deeply equal [ 'New bot', 'New group chat', …(2) ]
+
+- Expected
++ Received
+
+  [
+    "New bot",
+    "New group chat",
+    "Add team",
+-   "Templates",
++   "Bot templates",
+  ]
+
+ ❯ src/components/Sidebar.plus-menu.test.ts:82:34
+     80|   it("offers a team's User a new bot of their own, and departments and…
+     81|     expect(plusMenu(false, true)).toEqual(["New bot", "New group chat"…
+     82|     expect(plusMenu(true, true)).toEqual(["New bot", "New group chat",…
+       |                                  ^
+     83|   });
+     84|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/components/Sidebar.plus-menu.test.ts > the sidebar's + menu with a long bot name (simple mode) > has no new-conversation action or bot-name row
+AssertionError: expected [ 'New bot', 'New group chat', …(2) ] to deeply equal [ 'New bot', 'New group chat', …(2) ]
+
+- Expected
++ Received
+
+  [
+    "New bot",
+    "New group chat",
+    "Add team",
+-   "Templates",
++   "Bot templates",
+  ]
+
+ ❯ src/components/Sidebar.plus-menu.test.ts:113:20
+    111|   it("has no new-conversation action or bot-name row", () => {
+    112|     const labels = withLongBot().filter((node) => node.props.role === …
+    113|     expect(labels).toEqual(["New bot", "New group chat", "Add team", "…
+       |                    ^
+    114|     expect(labels.join(" ")).not.toContain(longName);
+    115|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 3 passed (6)
+   Start at  22:18:22
+   Duration  8.44s (transform 5.92s, setup 1.49s, import 5.76s, tests 34ms, environment 816ms)
+

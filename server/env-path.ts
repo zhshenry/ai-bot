@@ -1,3 +1,4 @@
+import { nativeOfficeApp } from "../shared/native-office.ts";
 
 // so every agent CLI spawn goes through augmentedPath().
 import { spawn } from "node:child_process";
@@ -22,9 +23,9 @@ function nvmBinDirs(home: string): string[] {
   }
 }
 
-/** A sealed test fixture sees only its own PATH, OMB_EXTRA_PATH, app-managed dirs and its temporary home, never this machine's CLIs or keychain. */
+/** A sealed test fixture sees only its own PATH, AI_BOT_EXTRA_PATH, app-managed dirs and its temporary home, never this machine's CLIs or keychain. */
 export function sealedFixture(): boolean {
-  return process.env.OMB_TEST_SEALED_PATH === "1";
+  return process.env.AI_BOT_TEST_SEALED_PATH === "1";
 }
 
 function knownDirs(home: string = homedir()): string[] {
@@ -58,7 +59,6 @@ function windowsKnownDirs(): string[] {
     join(appData, "npm"), // npm -g shims: claude, codex
     join(home, ".kimi-code", "bin"), // recover Kimi installs after a GUI launch too
     join(home, ".grok", "bin"), // x.ai installer
-    join(localAppData, "agy", "bin"), // Antigravity installer
     // Cursor installer: cursor-agent.* and its `agent` copies
     join(localAppData, "cursor-agent"),
     join(home, ".local", "bin"), // claude native installer
@@ -126,7 +126,7 @@ function buildPath(): string {
   const fallback = fallbackDirs.filter((d) => existsSync(d));
   return mergePaths([
     ...registeredDirs.filter((d) => existsSync(d)),
-    ...(process.env.OMB_EXTRA_PATH ? process.env.OMB_EXTRA_PATH.split(delimiter) : []),
+    ...(process.env.AI_BOT_EXTRA_PATH ? process.env.AI_BOT_EXTRA_PATH.split(delimiter) : []),
     ...(process.env.PATH ? process.env.PATH.split(delimiter) : []),
     // Keep the last login-shell result while a rescan re-probes, or rc-only CLIs vanish for the response that triggered it.
     ...(loginShellPath ? loginShellPath.split(delimiter) : []),
@@ -146,8 +146,8 @@ const PROBE_MAX_OUTPUT_BYTES = 1024 * 1024;
 function probeLoginShellPath(): void {
   const shell = process.env.SHELL || "/bin/zsh";
   // -l -i: nvm and friends live in .zshrc/.bashrc, which only interactive shells read; a marker isolates $PATH from rc noise.
-  // detached: an interactive shell makes its job the terminal's foreground, which stops `openmausbot setup` and its sign-in CLI (SIGTTOU).
-  const child = spawn(shell, ["-l", "-i", "-c", 'printf "__OMB_PATH__%s__OMB_END__" "$PATH"'], {
+  // detached: an interactive shell makes its job the terminal's foreground, which stops `aibot setup` and its sign-in CLI (SIGTTOU).
+  const child = spawn(shell, ["-l", "-i", "-c", 'printf "__AI_BOT_PATH__%s__AI_BOT_END__" "$PATH"'], {
     detached: true,
     stdio: ["ignore", "pipe", "ignore"],
   });
@@ -174,7 +174,7 @@ function probeLoginShellPath(): void {
   // background job holding it. Reading stops there, so that job's later output is never part of the answer.
   const applyIfDone = (): void => {
     if (finished || exitCode !== 0) return;
-    const m = /__OMB_PATH__([^\n]*?)__OMB_END__/.exec(stdout);
+    const m = /__AI_BOT_PATH__([^\n]*?)__AI_BOT_END__/.exec(stdout);
     if (!m) return;
     if (m[1] && m[1] !== loginShellPath) {
       loginShellPath = m[1];
@@ -468,6 +468,7 @@ function resolveWord(cli: string, args: string[], env?: NodeJS.ProcessEnv): Reso
 }
 
 export function resolveCliSpawn(cli: string, args: string[], env?: NodeJS.ProcessEnv): ResolvedSpawn {
+  if (cli === process.execPath && nativeOfficeApp({ command: cli, args })) return { command: cli, args, env: { ELECTRON_RUN_AS_NODE: "1" } };
   // An existing file wins over the tokenizer: candidate paths with spaces arrive unquoted.
   const trimmed = cli.trim();
   if (trimmed.includes(" ") && existsSync(trimmed)) return resolveWord(trimmed, args, env);

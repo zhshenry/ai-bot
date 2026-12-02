@@ -29,7 +29,7 @@
     },
     {
       "name": "list_room_targets",
-      "description": "Discover actual AI Bot teammates you can reach, in every department, and rooms. Works in a normal bot conversation too; no room is required. Returns bot and room IDs, roles and working folders, never other conversations' history. Use these bots, not native coding helpers with similar names, when the user asks their team to work together.",
+      "description": "Discover actual AI Bot teammates you can reach, in every group, and rooms. Works in a normal bot conversation too; no room is required. Returns bot and room IDs, roles and working folders, never other conversations' history. Use these bots, not native coding helpers with similar names, when the user asks their team to work together.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -68,12 +68,12 @@
           },
           "thread": {
             "type": "string",
-            "description": "standing (default), new (its own history and run), or a threadId from your receipts or list_threads."
+            "description": "standing (default) reuses the teammate assignment lane; an existing threadId from your receipts may continue that work. Creating new chats is unavailable."
           },
           "title": {
             "type": "string",
             "maxLength": 80,
-            "description": "With thread \"new\": its short sidebar name."
+            "description": "Optional short task label for the assignment receipt."
           },
           "in_my_folder": {
             "type": "boolean",
@@ -116,10 +116,16 @@
     },
     {
       "name": "list_bots",
-      "description": "List every other bot (agent) you can contact, in every department, with its department, model and current status. Call this to discover exact teammate IDs before assigning work or asking advice with coordinate_bots.",
+      "description": "List bots on your account you can contact, with name, title, standing-instruction summary, avatar, group, model and status, plus existing groups. Pass bot_id for one bot's full standing instructions and profile. Public display descriptions, private memory and automation instructions are not included. Use exact teammate IDs for coordinate_bots.",
       "inputSchema": {
         "type": "object",
-        "properties": {}
+        "additionalProperties": false,
+        "properties": {
+          "bot_id": {
+            "type": "string",
+            "description": "Optional exact bot id from the list; returns its full role and profile."
+          }
+        }
       },
       "annotations": {
         "readOnlyHint": true,
@@ -182,37 +188,6 @@
         },
         "required": [
           "path"
-        ]
-      }
-    },
-    {
-      "name": "publish_page",
-      "description": "Publish a page you made to a public link, only when the person asks to share or publish it: an .html file, or a folder with an index.html (static files and data too, up to 5 MB). Publishing the same path again, or passing page_id, updates the same link. Never publish secrets or personal details the person didn't ask to share. For a data dashboard, follow the data-dashboards skill.",
-      "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "path": {
-            "type": "string",
-            "description": "The file or folder, in your working folder."
-          },
-          "title": {
-            "type": "string",
-            "description": "A short name for the page."
-          },
-          "page_id": {
-            "type": "string",
-            "pattern": "^[a-z0-9]{20,63}$",
-            "description": "The page's id, the first part of its link."
-          },
-          "live": {
-            "type": "boolean",
-            "description": "True republishes it when its folder changes; open copies reload."
-          }
-        },
-        "required": [
-          "path",
-          "title"
         ]
       }
     },
@@ -281,8 +256,34 @@
       }
     },
     {
+      "name": "request_folder_access",
+      "description": "Ask the person to grant this bot access to a local folder outside its private workspace. Access defaults to read only; use write only when the task needs changes. A known absolute folder path is shown for confirmation; omit path when the person must choose it. Chat text, Full access and changing cwd never approve it. End the turn after showing the card; work resumes after the person's confirmation or refusal.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Absolute folder path, when known. Do not request an entire disk or home when a smaller folder is enough."
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "read",
+              "write"
+            ],
+            "default": "read"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why this folder is needed for the person's task."
+          }
+        }
+      }
+    },
+    {
       "name": "request_credential",
-      "description": "Ask the person for a secret on a secure card in the app or a QR-paired phone, never in chat. credential_id: a key AI Bot keeps (onePasswordToken: a 1Password service account token; email: a mailbox on any mail host, one card for its address and password, or for its outgoing server when it is connected but can't send). Other secrets: label, reason, delivery (a saved one returns at once). You never see the value; end the turn, and you resume when they save or decline.",
+      "description": "Ask the person for a secret on a secure card in the app, never in chat. Use credential_id for a supported AI or application key, or email for a mailbox on any mail host (one card for its address and password, or for its outgoing server when it is connected but can't send). Other secrets: label, reason, delivery (a saved one returns at once). You never see the value; end the turn, and you resume when they save or decline.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -292,12 +293,8 @@
               "xaiApiKey",
               "boxToken",
               "opencodeGoApiKey",
-              "ttsKey",
               "geminiTtsKey",
-              "fishAudioKey",
               "openaiImageApiKey",
-              "onePasswordToken",
-              "composioApiKey",
               "openaiApiKey",
               "anthropicApiKey",
               "openrouterApiKey",
@@ -382,7 +379,7 @@
     },
     {
       "name": "fill_login",
-      "description": "Sign in with a login the person saved in AI Bot or in their connected 1Password. Call it on the login page open in your browser: AI Bot types the username, password and any one-time code itself (also one emailed to a connected mailbox), submits each step, and says where the page went; you never see them. A login fills on its own site, such as any page of example.com. With no saved login for the site, sign in another way the person allowed, or call request_sign_in.",
+      "description": "Sign in with a login the person saved in AI Bot. Call it on the login page open in your browser: AI Bot types the username, password and any one-time code itself (also one emailed to a connected mailbox), submits each step, and says where the page went; you never see them. A login fills on its own site, such as any page of example.com. With no saved login for the site, sign in another way the person allowed, or call request_sign_in.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -440,42 +437,8 @@
       }
     },
     {
-      "name": "publish_app",
-      "description": "Put a site or simple app you built online on the hosting the person's Cloud plan includes: static files, no account or token. The link is public at once: publish only after the person saw or was told what it is and said yes. The same project published again keeps its link. action delete takes the app down for good, only when the person asks. Follow the publish-to-netlify skill; when the plan can't take the app, offer the person's own Netlify account.",
-      "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": [
-              "publish",
-              "delete"
-            ],
-            "description": "publish (default) or delete."
-          },
-          "path": {
-            "type": "string",
-            "description": "The folder to publish: the built output, with index.html at its top. A relative path is looked for in your shared bot folder first (sites/<app>), so every conversation names the same app."
-          },
-          "project": {
-            "type": "string",
-            "description": "The project's folder when the output is inside it (project \"shop\", path \"shop/dist\"); pass the same one every time."
-          },
-          "title": {
-            "type": "string",
-            "maxLength": 120,
-            "description": "publish: what the app is, in a few words."
-          }
-        },
-        "required": [
-          "path"
-        ]
-      }
-    },
-    {
       "name": "share",
-      "description": "Share yourself (or, as Chief, your department) as a template, no chats, memory or keys: export shows a card; publish to the community GitHub, add_to_team_library, list_team_library, import_from_team_library.",
+      "description": "Share yourself (or, as Chief, your group) as a template, no chats, memory or keys: export shows a card; publish to the community GitHub, add_to_team_library, list_team_library, import_from_team_library.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -557,7 +520,7 @@
     },
     {
       "name": "find_tool",
-      "description": "Find an OpenMausBot tool that is not in your tool list. Say what you want to do in a few words, or give the tool's name. Each match comes back with its description and exact input schema; run one with use_tool. Tools reached this way: list_shared_computers, shared_computer, assignment_status, usage_limits, list_threads, close_thread, rename_thread, run_workflow, workflow_edit, start_thread, burst, list_models, vm_exec, show_widget, show_html, unpublish_page, create_bot, list_team_setup, list_team_library, propose_team_setup, propose_bot_deletion, manage_room, x_search, research_search, research_endpoint, research_call, decide, extract, what_changed, edit_image, generate_image, report_bug, check_app_hosting, retry_thread, memory_log, session_search, trigger_info, trigger, delete_trigger, wait_until, list_waits, cancel_wait, check_back, propose_profile, propose_model, propose_team_memory, skills_list, skill_manage, mcp_server, app_settings.",
+      "description": "Find an AI Bot tool that is not in your tool list. Say what you want to do in a few words, or give the tool's name. Each match comes back with its description and exact input schema; run one with use_tool. Tools reached this way: list_shared_computers, shared_computer, assignment_status, usage_limits, list_threads, rename_thread, list_models, vm_exec, show_widget, show_html, create_bot, list_team_library, manage_room, decide, extract, what_changed, edit_image, generate_image, retry_thread, memory_log, session_search, trigger_info, trigger, delete_trigger, wait_until, list_waits, cancel_wait, check_back, propose_profile, propose_model, propose_team_memory, skills_list, skill_manage, mcp_server, app_settings.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -580,7 +543,7 @@
     },
     {
       "name": "use_tool",
-      "description": "Run one OpenMausBot tool that find_tool gave you, by its exact name, with its input as arguments. It runs exactly as if you had called it directly: the same permissions, limits and refusals apply, and its result comes back unchanged. Read the tool's description and input schema from find_tool before the first call.",
+      "description": "Run one AI Bot tool that find_tool gave you, by its exact name, with its input as arguments. It runs exactly as if you had called it directly: the same permissions, limits and refusals apply, and its result comes back unchanged. Read the tool's description and input schema from find_tool before the first call.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,

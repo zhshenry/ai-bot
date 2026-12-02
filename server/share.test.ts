@@ -19,7 +19,7 @@ const KEY = "sk-ant-api03-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 const skillText = "---\nname: triage\ndescription: Sort the inbox.\n---\n\n# Triage\n\nNewest first.\n";
 const folders: string[] = [];
 const scratch = () => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-share-test-"));
+  const dir = mkdtempSync(join(tmpdir(), "aibot-share-test-"));
   folders.push(dir);
   return dir;
 };
@@ -83,7 +83,7 @@ describe("making a template", () => {
     expect(lone.card.tagline).toBe("");
     const loneSummary = quiet.share.get(lone.card.id).details.summary ?? "";
     expect(loneSummary).toMatch(/^Shared from AI Bot\. The bot arrives as a new copy/);
-    expect(loneSummary).not.toMatch(/group chats|OpenMausBot/);
+    expect(loneSummary).not.toMatch(/group chats|Chief of Staff/);
     const titled = share.export({ scope: "bot", bot: bot() }, []);
     expect(titled.card.tagline).toBe("Inbox helper");
     expect(share.get(titled.card.id).details.summary).toBe("Keeps the inbox tidy.");

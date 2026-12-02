@@ -7,7 +7,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
 import { request } from "../scripts/mcp-server.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
 
@@ -15,7 +15,7 @@ const SETTLED = "Your downstream room requests have settled.";
 
 it("refuses a request back to a bot that is waiting on you, and the same hand-off once it has its answer", async () => {
   const session = await launchVerificationServer(process.env, undefined, undefined, undefined, undefined, { scripted: true });
-  const cli = (...args: string[]) => runControlOmb(args, { env: { OPENMAUSBOT_URL: session.info.url } }) as Promise<any>;
+  const cli = (...args: string[]) => runControlAiBot(args, { env: { AI_BOT_URL: session.info.url } }) as Promise<any>;
   const api = (path: string, body?: unknown, method = "POST") =>
     request(path, body === undefined ? {} : { method, body: JSON.stringify(body) }, session.info.url) as Promise<any>;
   try {
@@ -50,8 +50,8 @@ it("refuses a request back to a bot that is waiting on you, and the same hand-of
     // The chief of staff is answering the mail bot in its work thread when the person writes to it in its own chat.
     await cli("send", "--bot", cos.id, "--task", cos.activeTaskId, "--text", "C1-JOB: mail worked yesterday, find out why it fails");
     await expect.poll(() => said(cos.activeTaskId, "C1: Post is already asking me about this; I'll answer it there."), { timeout: 20_000 }).toBe(true);
-    const refusal = evidence().find((turn) => turn.planKey === "C1").evidence.find((entry: any) => entry.step).response.result;
-    expect(refusal.isError).toBe(true);
+    const refusal = evidence().find((turn) => turn.planKey === "C1").evidence.find((entry: any) => entry.step).event;
+    expect(refusal.ok).toBe(false);
     expect(JSON.stringify(refusal)).toContain("@Post is already waiting on you: it handed you a request");
     expect(JSON.stringify(refusal), "the waiting request's words stay in its own thread").not.toContain("P1-ASK");
 

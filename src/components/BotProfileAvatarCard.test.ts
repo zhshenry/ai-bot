@@ -7,6 +7,8 @@ import { MASCOT_BODIES } from "../../shared/mascot-bodies";
 import { botAvatarCharacters } from "../../shared/ono-avatar";
 import { bodyName } from "@/lib/mascot-names";
 import { BotProfileAvatarCard } from "./BotProfileAvatarCard";
+import { BotEditorContext } from "./bot-settings/BotEditorContext";
+import { api } from "@/state/store";
 
 function makeBot(overrides: Partial<Bot> = {}): Bot {
   return {
@@ -24,22 +26,31 @@ function makeBot(overrides: Partial<Bot> = {}): Bot {
   };
 }
 
-function renderCard(bot: Bot) {
+function renderCard(bot: Bot, draft = false) {
   return renderToStaticMarkup(
     createElement(
       StoreProvider,
       null,
-      createElement(BotProfileAvatarCard, {
+      createElement(BotEditorContext.Provider, { value: { request: api, draft } }, createElement(BotProfileAvatarCard, {
         bot,
         activeState: "idle",
         mascotMotion: null,
         onPatch: vi.fn(),
-      }),
+      })),
     ),
   );
 }
 
 describe("BotProfileAvatarCard body picker", () => {
+  it("keeps upload and mascot choices in drafts while generation stays in the saved bot editor", () => {
+    const draft = renderCard(makeBot(), true);
+    expect(draft).not.toContain("Generate with AI");
+    expect(draft).not.toContain('aria-label="Avatar generation direction"');
+    expect(draft).toContain("Upload image");
+    expect(draft).toContain("Reset mascot");
+    expect(draft).toContain('data-ono-picker');
+    expect(renderCard(makeBot())).toContain("Generate with AI");
+  });
   it("renders one option per body catalog entry, labeled by name", () => {
     const markup = renderCard(makeBot());
 

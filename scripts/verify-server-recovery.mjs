@@ -14,7 +14,7 @@ import { pollServerIdentity } from "../electron/server-boot-probe.mjs";
 import { acquireDataDirLease } from "../electron/data-dir-lease.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const flag = "--omb-server-recovery-fixture";
+const flag = "--aibot-server-recovery-fixture";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function until(check, label) {
   const deadline = Date.now() + 30_000;
@@ -109,8 +109,8 @@ if (process.versions.electron && process.argv.includes(flag)) {
           PATH: dirname(runtime), HOME: home, USERPROFILE: home,
           XDG_CONFIG_HOME: home, XDG_CACHE_HOME: home, XDG_DATA_HOME: home,
           APPDATA: home, LOCALAPPDATA: home, TMPDIR: home, TEMP: home, TMP: home,
-          OMB_DATA_DIR: dataDir, OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(webhookPort),
-          OMB_STATIC_DIR: join(output, "ui"), OMB_DESKTOP_PARENT: "1",
+          AI_BOT_DATA_DIR: dataDir, AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(webhookPort),
+          AI_BOT_STATIC_DIR: join(output, "ui"), AI_BOT_DESKTOP_PARENT: "1",
           ...lease.utilityServerLeaseEnvironment(),
           FAKE_CLAUDE_MODE: "hang", FAKE_CLAUDE_PROMPTS: join(home, "prompts.jsonl"),
           FAKE_CLAUDE_DUMP: join(home, "fake.json"),
@@ -221,9 +221,9 @@ if (process.versions.electron && process.argv.includes(flag)) {
 } else {
   assert.notEqual(process.platform, "win32", "This crash fixture uses POSIX SIGSTOP/SIGKILL");
 
-  const output = mkdtempSync(join(tmpdir(), "omb-server-recovery-"));
+  const output = mkdtempSync(join(tmpdir(), "aibot-server-recovery-"));
   const electron = createRequire(import.meta.url)("electron");
-  cpSync(join(root, "dist-server"), join(output, "server"), { recursive: true });
+  cpSync(join(root, ".aibot-scratch/build/server"), join(output, "server"), { recursive: true });
   mkdirSync(join(output, "ui"));
   writeFileSync(join(output, "ui/index.html"), "<!doctype html><title>Isolated recovery fixture</title>");
   console.log(JSON.stringify({ evidence: output }));

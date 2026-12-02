@@ -53,7 +53,7 @@ const BUSY_STOP_GAP_MS = 2 * RELIEF_COOLDOWN_MS;
 const MINUTE_MS = 60_000, DAY_MINUTES = 24 * 60;
 /** Engines that run each thread's turns in processes of their own. */
 export const ENGINE_PROCESS_KINDS: ReadonlySet<string> = new Set(["claudeAgent", "codex", "opencodeGo", "grokAgent", "geminiAgent", "kimiAgent",
-  "droidAgent", "cursorAgent", "qwenAgent", "hermesAgent", "clineAgent", "copilotAgent", "commandCodeAgent", "kiroAgent", "devinAgent", "customAcp", "piAgent", "ompAgent", "mistralVibeAgent", "antigravityAgent"]);
+  "droidAgent", "cursorAgent", "qwenAgent", "hermesAgent", "clineAgent", "copilotAgent", "commandCodeAgent", "kiroAgent", "devinAgent", "customAcp", "piAgent", "ompAgent", "mistralVibeAgent"]);
 
 /** Chat-runtime engines (openai-chat.ts) have no process of their own, but each turn starts its MCP servers, each a Node process. */
 export const CHAT_RUNTIME_KINDS: ReadonlySet<string> = new Set(["openai-compat", "cerebras", "greenference", "grok", "groq", "meta", "minimax", "mistral", "modelgo"]);
@@ -216,7 +216,7 @@ export interface EngineMemoryOptions {
   /** A self-hosted server also holds turns to a number of its own and to its container's pids limit; a Cloud home, the
    * default, keeps to memory and its plan. */
   host?: Exclude<GateHost, null>;
-  /** OMB_TURNS_MAX_RUNNING on a self-hosted server. */
+  /** AI_BOT_TURNS_MAX_RUNNING on a self-hosted server. */
   turns?: TurnsSetting;
   processes?: ProcessBudget;
   read?: () => HostMemory | null;
@@ -857,7 +857,7 @@ export class EngineMemory {
 }
 
 const HOST = gateHost();
-export const engineMemory = new EngineMemory({ enabled: HOST !== null, host: HOST ?? "cloud", turns: turnsSetting(process.env.OMB_TURNS_MAX_RUNNING) });
+export const engineMemory = new EngineMemory({ enabled: HOST !== null, host: HOST ?? "cloud", turns: turnsSetting(process.env.AI_BOT_TURNS_MAX_RUNNING) });
 
 /** Engines that keep a session over stdout and answer first (stream-json's init, JSON-RPC's initialize); every driver
  * that admits its own engines (ACP) does too. */

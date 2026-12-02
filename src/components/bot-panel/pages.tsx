@@ -1,32 +1,17 @@
 import { useConfirmation } from "../useConfirmation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { FolderOpen, Plus, Server } from "lucide-react";
+import { Plus } from "lucide-react";
 
-import { appSwitchPatch } from "@/lib/bot-app-access";
-import { skillsLibraryEnabled } from "@/lib/feature-flags";
-import { useFeature } from "@/lib/use-feature";
 import { t } from "@/lib/i18n";
-import { mcpServersForBot, mcpServersOfBot, mcpSwitch, useMcpServers } from "@/lib/mcp-servers";
 import { fetchMemoryOverview, markMemoryReviewed, MEMORY_INDEX, saveMemoryDoc, saveThreadNotes, type LendingReview } from "@/lib/memory";
-import { openExternalLink } from "@/lib/app-links";
 import type { Routine } from "@/lib/routines";
-import type { SkillImportSummary } from "../../../shared/skill-import";
-import { shortPath } from "@/lib/short-path";
-import { skillImportLines } from "@/lib/skill-import";
 import { ApiError, type AppState, type Bot } from "@/state/store";
 import { ActivityPanel as ExecutionRecords } from "../lazy-screens";
-import { useDesktopCapabilities } from "../DesktopCapabilities";
-import { connectAppFromBot } from "../AppGrantPrompt";
-import { ServiceIcon } from "../ServiceIcon";
 import { RoutineEditor } from "../RoutinesPage";
-import { useWorkingFolder } from "../bot-settings/AccessSection";
 import { useBotEditor } from "../bot-settings/BotEditorContext";
-import { FolderAccessSettings } from "../FolderAccessSettings";
 import { OrgSkillsCard } from "../bot-settings/OrgSkillsCard";
-import { SavedWorkflowsCard } from "../skill-burger/SavedWorkflowsCard";
-import { isBurgerSource } from "../../../shared/skill-burger/saved";
+import { isRetiredWorkflowSource } from "../../../shared/retired-workflow";
 import { SkillReviewDialog, skillSwitchOn, useManagedSkills, type ManagedSkill } from "../bot-settings/SkillsSection";
-import { useBotApps, type BotApp } from "../bot-settings/useBotApps";
 import { useChoosesVisibility, VisibilitySection } from "../bot-settings/VisibilitySection";
 import type { useBotSettingsDerived } from "../bot-settings/useBotSettingsDerived";
 import { RoutineList } from "../routines/RoutineList";
@@ -37,7 +22,7 @@ import { MemoryText } from "./MemoryText";
 import { LendingReviewNotice } from "../bot-settings/MemorySection";
 import { useTeamMemoryEntries } from "../conversation-share/conversation-share";
 import type { PanelPageId } from "./page-registry";
-import { BotSwitch, buttonCls, Card, ItemRow, LinkRow, NoteRow, RadioRow, RowIcon, rowCls, RowText, SwitchRow, TextRow, TrashButton } from "./rows";
+import { Card, ItemRow, LinkRow, NoteRow, rowCls, SwitchRow, TrashButton } from "./rows";
 import { useMemoryDoc } from "./use-memory-doc";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 
@@ -50,90 +35,8 @@ export interface PageContext {
 
 export const pageSurfaceCls = "flex flex-col gap-3";
 
-const SKILLS_SITE = "https://skills.sh";
-
 function errorText(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback;
-}
-
-export function AppsPage({ bot, derived }: PageContext) {
-  const dispatch = useStoreDispatch();
-  const apps = useBotApps(bot);
-  const { servers: allServers, error: mcpError } = useMcpServers();
-  const { patch, canUseConnectedApps } = derived;
-  const servers = allServers ? mcpServersOfBot(allServers, bot.id) : [];
-  const mounted = new Set(mcpServersForBot(servers, bot.mcpServers, bot.id).map((server) => server.name));
-
-  const toggle = (app: BotApp) => {
-    const next = appSwitchPatch(bot, apps.connectedSlugs, app.slug, app.scope === null);
-    if (Object.keys(next).length > 0) patch(next);
-  };
-  const toggleServer = (name: string) => {
-    if (bot.busy || mcpError) return;
-    patch({ mcpServers: mcpSwitch(servers, bot.mcpServers, name) });
-  };
-  const note = !canUseConnectedApps
-    ? t("botSettings.simple.appsCannot", { name: bot.name })
-    : apps.phase === "loading"
-      ? t("common.checking")
-      : apps.phase === "unknown"
-        ? t("botSettings.simple.appsUnknown")
-        : apps.apps.length === 0
-          ? t("botSettings.simple.appsNone")
-          : null;
-
-  return (
-    <>
-      <Card>
-        {note && <NoteRow>{note}</NoteRow>}
-        {canUseConnectedApps && apps.apps.map((app) => (
-          <div key={app.slug} data-simple-app={app.slug} className={rowCls}>
-            <ServiceIcon key={`${app.card.logo}:${app.card.domain}`} card={app.card} className="size-7 shrink-0" />
-            <div className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink">{app.label}</div>
-            <BotSwitch
-              color={bot.color}
-              checked={app.scope !== null}
-              aria-label={t("botSettings.simple.appToggle", { name: bot.name, app: app.label })}
-              disabled={Boolean(bot.busy)}
-              onClick={() => toggle(app)}
-              className="disabled:cursor-not-allowed"
-            />
-          </div>
-        ))}
-      </Card>
-      {(servers.length > 0 || mcpError) && (
-        <Card label={t("connectors.tab.mcp")}>
-          {mcpError && <NoteRow>{t("botAccess.mcpRefreshError")}</NoteRow>}
-          {servers.map((server) => (
-            <div key={server.name} data-simple-mcp={server.name} className={rowCls}>
-              <RowIcon icon={Server} />
-              <RowText
-                title={<span className="block truncate">{server.name}</span>}
-                hint={!server.enabled ? t("botAccess.mcpDisabled") : server.offFor?.includes(bot.id) ? t("mcp.offFor", { bots: bot.name }) : undefined}
-              />
-              <BotSwitch
-                color={bot.color}
-                checked={mounted.has(server.name)}
-                aria-label={t("botSettings.simple.appToggle", { name: bot.name, app: server.name })}
-                disabled={!server.enabled || Boolean(bot.busy) || mcpError}
-                onClick={() => toggleServer(server.name)}
-                className="disabled:cursor-not-allowed"
-              />
-            </div>
-          ))}
-        </Card>
-      )}
-      <Card>
-        <LinkRow
-          data-panel-link="add-app"
-          icon={Plus}
-          onClick={() => connectAppFromBot(dispatch, bot.id)}
-        >
-          {t("botPanel.apps.connectAnother")}
-        </LinkRow>
-      </Card>
-    </>
-  );
 }
 
 export function RoutinesPage({ bot, derived }: PageContext) {
@@ -244,13 +147,8 @@ function MemoryReviewNotice({ bot }: { bot: Pick<Bot, "id" | "busy"> }) {
 export function SkillsPage({ bot }: PageContext) {
   const confirmation = useConfirmation(bot.id);
   const { request: api } = useBotEditor();
-  const state = useStoreSelector((s) => ({ config: s.config }), sameFields), dispatch = useStoreDispatch();
   const skills = useManagedSkills(bot);
-  const [source, setSource] = useState("");
-  const [importing, setImporting] = useState(false);
-  const [imported, setImported] = useState<string[]>([]);
-  const libraryOn = skillsLibraryEnabled(state.config), skillBurger = useFeature("skillBurger");
-  const own = skills.skills.filter((skill) => skill.origin !== "project" && !isBurgerSource(skill.source));
+  const own = skills.skills.filter((skill) => skill.origin !== "project" && !isRetiredWorkflowSource(skill.source));
   const project = skills.skills.filter((skill) => skill.origin === "project");
 
   const remove = async (skill: ManagedSkill) => {
@@ -267,35 +165,8 @@ export function SkillsPage({ bot }: PageContext) {
       skills.setWorking("");
     }
   };
-  const importSkill = async () => {
-    const trimmed = source.trim();
-    if (!trimmed || importing) return;
-    setImporting(true);
-    skills.setError("");
-    setImported([]);
-    try {
-      const result = await api<{ imported?: SkillImportSummary[] }>(`/api/bots/${bot.id}/skills`, { method: "POST", body: JSON.stringify({ source: trimmed }) });
-      setImported(skillImportLines(result.imported ?? []));
-      setSource("");
-      await skills.refresh();
-    } catch (cause) {
-      skills.setError(errorText(cause, t("botPanel.skills.importFailed")));
-    } finally {
-      setImporting(false);
-    }
-  };
-  const browse = () => {
-    if (libraryOn) {
-      dispatch({ type: "toggleSettings", open: false });
-      dispatch({ type: "toggleAppSettings", open: true, section: "skills" });
-      return;
-    }
-    void openExternalLink(SKILLS_SITE);
-  };
-
   return (<>{confirmation.dialog}{(
     <>
-      {skillBurger && <SavedWorkflowsCard botId={bot.id} threadId={bot.threadId} />}
       <Card>
         {skills.loading ? (
           <NoteRow>{t("skills.loading")}</NoteRow>
@@ -325,20 +196,6 @@ export function SkillsPage({ bot }: PageContext) {
         </Card>
       )}
       <OrgSkillsCard bot={bot} onAdded={() => void skills.refresh()} />
-      <Card>
-        <TextRow
-          data-panel-form="skill-import"
-          value={source}
-          placeholder={t("botPanel.skills.importPlaceholder")}
-          label={t("skills.import.label")}
-          action={importing ? t("skills.import.importing") : t("common.add")}
-          disabled={importing}
-          onChange={setSource}
-          onSubmit={() => void importSkill()}
-        />
-        {imported.map((line) => <NoteRow key={line}>{line}</NoteRow>)}
-        <LinkRow data-panel-link="browse-skills" onClick={browse}>{t("botPanel.skills.browse")}</LinkRow>
-      </Card>
       {skills.reviewing && (
         <SkillReviewDialog
           skill={skills.reviewing.skill}
@@ -351,85 +208,6 @@ export function SkillsPage({ bot }: PageContext) {
       )}
     </>
   )}</>);
-}
-
-export function FolderPage({ bot }: PageContext) {
-  const editor = useBotEditor();
-  const { capabilities } = useDesktopCapabilities();
-  const home = capabilities.host?.homeDir;
-  const { draft, setDraft, error, saving, canPick, save, pick } = useWorkingFolder(bot);
-  const [choosing, setChoosing] = useState(false);
-  const chosen = Boolean(bot.cwd) || choosing;
-
-  const choose = () => {
-    if (canPick) {
-      void pick();
-      return;
-    }
-    setChoosing(true);
-  };
-
-  return (
-    <>
-      <Card>
-        <RadioRow
-          data-panel-choice="private"
-          title={t("botPanel.folder.own")}
-          hint={t("botPanel.folder.ownHint")}
-          checked={!chosen}
-          disabled={saving}
-          onClick={() => {
-            setChoosing(false);
-            if (bot.cwd) void save(null);
-          }}
-        />
-        <RadioRow
-          data-panel-choice="pick"
-          title={t("botPanel.folder.pick")}
-          hint={t("botPanel.folder.pickHint")}
-          checked={chosen}
-          disabled={saving}
-          onClick={() => { if (!bot.cwd) choose(); }}
-        />
-      </Card>
-      {chosen && (
-        <Card>
-          {canPick ? (
-            <div className={rowCls}>
-              <div className="min-w-0 flex-1 truncate rounded-lg border border-hairline/40 bg-inset px-3 py-2 font-mono text-[13px] text-ink" title={bot.cwd}>
-                {bot.cwd ? shortPath(bot.cwd, home) : <span className="text-ink-secondary">{t("botAccess.folder.private")}</span>}
-              </div>
-              <button type="button" data-panel-action="pick-folder" disabled={saving} onClick={() => void pick()} className={buttonCls}>
-                <FolderOpen size={14} aria-hidden="true" />
-                {t("botAccess.folder.choose")}
-              </button>
-            </div>
-          ) : (
-            <form noValidate
-              data-panel-form="folder-path"
-              className={rowCls}
-              onSubmit={(event) => {
-                event.preventDefault();
-                const path = (draft ?? bot.cwd ?? "").trim();
-                if (path) void save(path);
-              }}
-            >
-              <input
-                value={draft ?? bot.cwd ?? ""}
-                placeholder={t("botAccess.folder.placeholder")}
-                aria-label={t("botAccess.folder.title")}
-                onChange={(event) => setDraft(event.target.value)}
-                className="h-8 min-w-0 flex-1 rounded-lg border border-hairline bg-inset px-2.5 font-mono text-[13px] text-ink outline-none placeholder:text-ink-tertiary focus:border-accent-border"
-              />
-              <button type="submit" disabled={saving || draft === null} className={buttonCls}>{t("botAccess.folder.save")}</button>
-            </form>
-          )}
-          {error && <NoteRow tone="warn">{error}</NoteRow>}
-        </Card>
-      )}
-      {!editor.draft && <FolderAccessSettings key={bot.id} botId={bot.id} request={editor.request} />}
-    </>
-  );
 }
 
 export function BrowserPage({ bot, derived }: PageContext) {
@@ -453,8 +231,6 @@ export function PageBody({ page, onOpen, editingInstructions, onEditInstructions
       return <SettingsPage {...context} onOpen={onOpen} editingInstructions={editingInstructions} onEditInstructions={onEditInstructions} />;
     case "where":
       return <WherePage {...context} />;
-    case "apps":
-      return <AppsPage {...context} />;
     case "routines":
       return <RoutinesPage {...context} />;
     case "visibility":
@@ -465,8 +241,6 @@ export function PageBody({ page, onOpen, editingInstructions, onEditInstructions
       return <ExecutionRecords embedded bot={context.bot} target={executionTarget} />;
     case "skills":
       return <SkillsPage {...context} />;
-    case "folder":
-      return <FolderPage {...context} />;
     case "browser":
       return <BrowserPage {...context} />;
   }

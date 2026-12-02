@@ -16,10 +16,15 @@ import { readHandoffs } from "./testing/handoff-rows.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
 import { appHandsItOver } from "./testing/your-computer.ts";
 import { THIS_COMPUTER_NOT_READY } from "../shared/your-computer.ts";
+import { startPiFixture } from "../scripts/testing/pi-fixture.ts";
+import type { PiPlan } from "../scripts/testing/pi-fixture-plan.ts";
+import { catalogServer } from "./testing/cua-driver-tools.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const CALL_WAIT_MS = 3_000;
 let child: ChildProcess;
+let piFixture: Awaited<ReturnType<typeof startPiFixture>>;
+let cuaCatalog: ReturnType<typeof catalogServer>;
 let startServer: (computerWaitMaxMs?: number) => Promise<void>;
 let fixtureHome = "";
 let base = "";
@@ -34,6 +39,11 @@ let allowBoatCreation = false;
 const boatCalls: Array<{ method: string; path: string }> = [];
 const boatPrompts: Array<Record<string, unknown>> = [];
 const vmState = (state: Record<string, unknown> = {}) => writeFileAtomic(stateFile, JSON.stringify(state));
+function plan(botId: string, value: PiPlan) {
+  const file = join(fixtureHome, "data", "room-plan.json");
+  const plans = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+  writeFileAtomic(file, JSON.stringify({ ...plans, [botId]: { gateFile: finishFile, reply: "Fixture task completed.", ...value } }));
+}
 const api = async (method: string, path: string, body?: unknown) => {
   const r = await fetch(base + path, { method, headers: { "content-type": "application/json" },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
@@ -46,7 +56,12 @@ async function until<T>(read: () => T | Promise<T>, accept: (value: T) => boolea
   for (;;) {
     const value = await read();
     if (accept(value)) return value;
-    if (Date.now() >= end) throw new Error(`Fixture wait expired: ${JSON.stringify(value)}\n${stderr}`);
+    if (Date.now() >= end) {
+      const snapshot = await fetch(base + "/api/bots", { signal: AbortSignal.timeout(1_500) }).then(response => response.json()).catch(() => ({}));
+      const bots = (snapshot as any).bots?.map((bot: any) => ({ name: bot.name, busy: bot.busy, last: bot.messages?.slice(-2) }));
+      const mcpError = existsSync(stateFile + ".mcp-stderr") ? readFileSync(stateFile + ".mcp-stderr", "utf8").slice(-5000) : "";
+      throw new Error(`Fixture wait expired: ${JSON.stringify(value)}\n${stderr}\n${mcpError}\n${JSON.stringify(bots)}`);
+    }
     await new Promise(r => setTimeout(r, 40));
   }
 }
@@ -63,15 +78,15 @@ async function stepDownSeededChief() {
   if (seeded) await api("PATCH", `/api/bots/${seeded.id}`, { chiefOfStaff: false });
 }
 const idle = (botId: string) => until(() => api("GET", "/api/bots?messages=0"), s => !s.bots.find((b: any) => b.id === botId)?.busy);
-const computer = (d: any) => d.mcpConfig.mcpServers.computer;
-const gate = (c: any) => fetch(c.env.OMB_CONTROL_URL, { headers: { authorization: `Bearer ${c.env.OMB_CONTROL_TOKEN}` } });
-const check = (c: any) => createControlClient({ url: c.env.OMB_CONTROL_URL, token: c.env.OMB_CONTROL_TOKEN }).state(true);
+const computer = (d: any) => d.integrations.localComputer;
+const gate = (c: any) => fetch(c.env.AI_BOT_CONTROL_URL, { headers: { authorization: `Bearer ${c.env.AI_BOT_CONTROL_TOKEN}` } });
+const check = (c: any) => createControlClient({ url: c.env.AI_BOT_CONTROL_URL, token: c.env.AI_BOT_CONTROL_TOKEN }).state(true);
 // The runtime outcome of the room's latest coordinated turn, once it has one.
 const roomOutcome = (groupId: string) => until(() => readHandoffs(join(fixtureHome, "data")).findLast(node => node.groupId === groupId)?.outcome,
   Boolean);
 
 beforeAll(async () => {
-  fixtureHome = mkdtempSync(join(tmpdir(), "omb-group-vm-"));
+  fixtureHome = mkdtempSync(join(tmpdir(), "aibot-group-vm-"));
   stateFile = join(fixtureHome, "vm.json");
   dumpFile = join(fixtureHome, "dump.json");
   finishFile = join(fixtureHome, "finish");
@@ -101,6 +116,15 @@ beforeAll(async () => {
       return res.end(JSON.stringify(boatRow ? { sandbox: boatRow } : { error: "missing" }));
     }
     if (path.endsWith("/desktop")) return res.end(JSON.stringify({ desktopUrl: "https://desktop.fixture.invalid/" }));
+    if (path.endsWith("/commands") && req.method === "POST") {
+      const capture = typeof body.command === "string" && body.command.endsWith('test -s "$f" && echo captured');
+      if (!boatRow || (!capture && body.command !== "true")) { res.statusCode = 400; return res.end(JSON.stringify({ error: "Unsupported fixture command" })); }
+      return res.end(JSON.stringify({ exitCode: 0, stdout: capture ? "captured\n" : "", stderr: "" }));
+    }
+    if (path.endsWith("/artifacts") && boatRow) {
+      res.setHeader("content-type", "image/jpeg");
+      return res.end(readFileSync(new URL("./testing/fixtures/banner-metadata.jpg", import.meta.url)));
+    }
     if (path.endsWith("/resume") && boatRow) { boatRow.state = "idle"; return res.end("{}"); }
     // Boat's own agent: no turn may ever be handed to it.
     if (path.endsWith("/prompt") && req.method === "POST") {
@@ -111,27 +135,33 @@ beforeAll(async () => {
   });
   await new Promise<void>(resolve => boatServer.listen(0, "127.0.0.1", resolve));
   const boatPort = (boatServer.address() as { port: number }).port;
-  writeFileSync(join(data, "config.json"), JSON.stringify({ instances: { claude: {
-    driver: "claudeAgent", config: { cli: join(ROOT, "server/testing/fake-claude-cli.ts") },
-    // Its first computer call is what creates or wakes the Boat, as with a real model.
-    environment: { FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_DUMP: dumpFile, FAKE_CLAUDE_SLOW_FINISH_GATE: finishFile, FAKE_CLAUDE_USES_CLOUD_COMPUTER: "1" },
-  } } }));
   const port = await freePortBlock([0, 1]);
   base = `http://127.0.0.1:${port}`;
+  cuaCatalog = catalogServer(["screenshot", "click"]);
+  const program = cuaCatalog.server.args[0];
+  writeFileSync(program, `Object.assign(process.env, ${JSON.stringify(cuaCatalog.server.env)});\n${readFileSync(program, "utf8")}`);
+  piFixture = await startPiFixture({ dataDir: data, harnessOrigin: base, scripted: true, defaultPlan: { gateFile: finishFile, reply: "Fixture task completed." } });
+  writeFileSync(join(data, "config.json"), JSON.stringify({ language: "en", defaultModelSelection: { instanceId: "claude", model: "fixture-model" }, instances: { claude: {
+    driver: "pi-agent", config: { url: piFixture.url, key: "fixture-only", protocol: "openai-completions", models: ["fixture-model"] },
+  } } }));
   startServer = async (computerWaitMaxMs) => {
     // Started as the desktop app starts its own server, which hears the app's driver record over its parent port.
     child = spawn(process.execPath, ["--import", pathToFileURL(join(ROOT, "server/testing/group-local-vm-hooks.mjs")).href,
+      "--import", pathToFileURL(join(ROOT, "server/testing/pi-turn-trace.mjs")).href,
       "--import", pathToFileURL(join(ROOT, "server/testing/desktop-parent.mjs")).href, join(ROOT, "server/index.ts")], {
       cwd: ROOT, env: {
         PATH: dirname(process.execPath), ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-        HOME: fixtureHome, USERPROFILE: fixtureHome, OMB_DATA_DIR: data,
+        AI_BOT_TEST_SEALED_PATH: "1",
+        AI_BOT_TEST_VM_CATALOG: program,
+        HOME: fixtureHome, USERPROFILE: fixtureHome, AI_BOT_DATA_DIR: data,
+        AI_BOT_TEST_PI_TRACE: dumpFile, AI_BOT_TEST_PI_PROMPTS: join(data, "pi-prompts.jsonl"),
         APPDATA: join(fixtureHome, "appdata"), LOCALAPPDATA: join(fixtureHome, "localappdata"),
         TEMP: fixtureHome, TMP: fixtureHome, TMPDIR: fixtureHome,
-        OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(port + 1), OMB_STATIC_DIR: ui, OMB_TEST_VM_STATE: stateFile,
-        OMB_BOAT_API: `http://127.0.0.1:${boatPort}`,
-        ...(computerWaitMaxMs ? { OMB_COMPUTER_WAIT_MAX_MS: String(computerWaitMaxMs) } : {}),
-        OMB_COMPUTER_CALL_WAIT_MS: String(CALL_WAIT_MS),
-        OMB_USER_DATA: join(fixtureHome, "user-data"), OMB_TEST_DESKTOP_CUA_CONNECTION: cuaDescriptor,
+        AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1), AI_BOT_STATIC_DIR: ui, AI_BOT_TEST_VM_STATE: stateFile,
+        AI_BOT_BOAT_API: `http://127.0.0.1:${boatPort}`,
+        ...(computerWaitMaxMs ? { AI_BOT_COMPUTER_WAIT_MAX_MS: String(computerWaitMaxMs) } : {}),
+        AI_BOT_COMPUTER_CALL_WAIT_MS: String(CALL_WAIT_MS),
+        AI_BOT_USER_DATA: join(fixtureHome, "user-data"), AI_BOT_TEST_DESKTOP_CUA_CONNECTION: cuaDescriptor,
       }, stdio: ["ignore", "pipe", "pipe"],
     });
     child.stdout!.on("data", () => {});
@@ -148,6 +178,8 @@ afterAll(async () => {
   if (stateFile) vmState();
   if (finishFile) writeFileSync(finishFile, "finish");
   await waitForExit(child, { signal: "SIGTERM" });
+  await piFixture?.close();
+  if (cuaCatalog) await removeTempDir(cuaCatalog.dir);
   if (boatServer) await new Promise<void>(resolve => boatServer.close(() => resolve()));
   if (fixtureHome) await removeTempDir(fixtureHome);
 });
@@ -263,7 +295,7 @@ describe("Group Local VM ownership on the real isolated server", () => {
     const next = await room();
     await send(next.group.id);
     const current = computer(await dump());
-    expect(current.env.OMB_CONTROL_URL).toContain(next.bots[0].id);
+    expect(current.env.AI_BOT_CONTROL_URL).toContain(next.bots[0].id);
     expect((await gate(current)).status).toBe(200);
     expect((await gate(previous)).status).toBe(401);
   });
@@ -400,7 +432,7 @@ describe("Group Local VM ownership on the real isolated server", () => {
     const { bots, group } = await room();
     await send(group.id);
     const mounted: any = await dump();
-    const token = mounted.mcpConfig.mcpServers.agents.env.OMB_COMMS_TOKEN;
+    const token = mounted.integrations.agents.env.AI_BOT_COMMS_TOKEN;
     const call = (path: string, body: unknown) => fetch(base + path, {
       method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
       body: JSON.stringify(body),
@@ -446,7 +478,7 @@ describe("Group Local VM ownership on the real isolated server", () => {
       await api("POST", `/api/bots/${bot.id}/messages`, { text: "Run a command on the VM" });
       const mounted: any = await dump();
       expect(computer(mounted)).toBeTruthy();
-      const token = mounted.mcpConfig.mcpServers.agents.env.OMB_COMMS_TOKEN;
+      const token = mounted.integrations.agents.env.AI_BOT_COMMS_TOKEN;
       const response = await fetch(base + "/api/internal/vm-exec", {
         method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
         body: JSON.stringify({ command: "printf auto" }),
@@ -469,6 +501,7 @@ describe("Group Local VM ownership on the real isolated server", () => {
       // A team's shared computer is held for the whole turn, so the gated slow fake is the holder.
       for (const name of ["Computer holder", "Computer waiter"]) {
         const { bot } = await api("POST", "/api/bots", { name, section });
+        plan(bot.id, { steps: [{ tool: "screenshot", arguments: {} }] });
         bots.push(bot);
       }
       const requestId = randomUUID();
@@ -493,7 +526,7 @@ describe("Group Local VM ownership on the real isolated server", () => {
       expect(boatPrompts.length).toBe(count);
       const settled = await transcript();
       expect(JSON.stringify(settled)).not.toContain("the turn was stopped");
-      expect(JSON.stringify(settled)).toContain("reply to:");
+      expect(JSON.stringify(settled)).toContain("Fixture task completed.");
     } finally {
       vmState();
       writeFileSync(finishFile, "finish");
@@ -512,6 +545,8 @@ describe("Group Local VM ownership on the real isolated server", () => {
     vmState(); rmSync(dumpFile, { force: true }); rmSync(finishFile, { force: true });
     const { bot } = await api("POST", "/api/bots", { name: "Chat cloud selection" });
     try {
+      const ready = join(fixtureHome, bot.id + ".ready");
+      plan(bot.id, { readyFile: ready });
       await api("PUT", "/api/config", { box: { token: "box_fixture" } });
       await api("PATCH", `/api/bots/${bot.id}`, { computer: state === "missing-auto" ? "browser" : "vm", browser: false });
       const environmentId = readFileSync(join(fixtureHome, "data", "environment-id"), "utf8").trim();
@@ -525,7 +560,9 @@ describe("Group Local VM ownership on the real isolated server", () => {
       await api("POST", `/api/bots/${bot.id}/messages`, { text: "Open Chrome on the cloud VM" });
       const before: any = await dump();
       if (computer(before)) expect((await gate(computer(before))).status).toBe(200);
-      const token = before.mcpConfig.mcpServers.agents.env.OMB_COMMS_TOKEN;
+      await until(() => existsSync(ready), Boolean);
+      plan(bot.id, { steps: [{ tool: "screenshot", arguments: {} }] });
+      const token = before.integrations.agents.env.AI_BOT_COMMS_TOKEN;
       const options = await (await fetch(base + "/api/internal/computer/select", { headers: { authorization: `Bearer ${token}` } })).json() as any;
       expect(options.options.find((option: any) => option.surface === "cloud")).toMatchObject({ available: true, ready: false,
         canStart: state !== "missing-auto", canCreate: state === "missing-auto" });
@@ -542,7 +579,7 @@ describe("Group Local VM ownership on the real isolated server", () => {
       writeFileSync(finishFile, "finish");
       const continued: any = await dump();
       expect(harnessComputer(continued)).toBe(true);
-      expect(continued.argv[continued.argv.indexOf("--model") + 1]).toBe(before.argv[before.argv.indexOf("--model") + 1]);
+      expect(continued.model).toBe(before.model);
       await idle(bot.id);
       expect(boatPrompts).toHaveLength(0);
       expect(boatCalls.filter(call => call.method === "POST" && call.path === "/sandboxes")).toHaveLength(state === "wake" ? 0 : 1);
@@ -572,15 +609,15 @@ describe("Group Local VM ownership on the real isolated server", () => {
       await api("POST", `/api/bots/${bot.id}/messages`, { text: "Open Chrome on an available VM and inspect its page title" });
       const before: any = await dump();
       expect(computer(before)).toBeUndefined();
-      const token = before.mcpConfig.mcpServers.agents.env.OMB_COMMS_TOKEN;
+      const token = before.integrations.agents.env.AI_BOT_COMMS_TOKEN;
       const call = (method: string, body?: unknown) => fetch(base + "/api/internal/computer/select", { method,
         headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) });
       const available = await (await call("GET")).json() as any;
       expect(available.canSelect).toBe(true);
       expect(available.options.map((option: any) => option.surface)).toEqual(["cloud", "vm", "local", "browser"]);
-      expect(before.mcpConfig.mcpServers.agents.env.OMB_CLOUD_HOME).toBe("0");
+      expect(before.integrations.agents.env.AI_BOT_CLOUD_HOME).toBe("0");
       expect(before.systemPrompt).not.toContain(cloudHomePrompt(true));
-      expect(before.systemPrompt).not.toContain("You run on the user's OMB Cloud");
+      expect(before.systemPrompt).not.toContain("You run on the user's AI Bot Cloud");
       expect(available.options).toContainEqual(expect.objectContaining({ surface: "vm", available: true }));
       expect(available.options).toContainEqual(expect.objectContaining({ surface: "cloud", ready: false, canCreate: true }));
       expect(await (await call("POST", { surface: "auto" })).json()).toMatchObject({ status: "pending", surface: "vm" });
@@ -592,7 +629,7 @@ describe("Group Local VM ownership on the real isolated server", () => {
       expect(after.systemPrompt).toContain("Local VM");
       expect(after.systemPrompt).not.toContain("call select_computer");
       // The continuation, which may not pick again, is listed the agents tools its request was, select_computer too.
-      const agentsTools = (dumped: any) => availableTools(catalogProfileFromEnv(dumped.mcpConfig.mcpServers.agents.env));
+      const agentsTools = (dumped: any) => availableTools(catalogProfileFromEnv(dumped.integrations.agents.env));
       expect(agentsTools(after)).toEqual(agentsTools(before));
       expect(agentsTools(after).map((tool) => tool.name)).toContain("select_computer");
       await idle(bot.id);
@@ -624,7 +661,7 @@ describe("Group Local VM ownership on the real isolated server", () => {
       const suffix = createHash("sha256").update(bot.id).digest("hex").slice(0, 6);
       boatRow = { id: "bx_23456789", name: `ogb-${scope}-${prefix}-${suffix}`, state: "archived" };
       await api("POST", `/api/bots/${bot.id}/messages`, { text: "Open Chrome on an available computer" });
-      const token = ((await dump()) as any).mcpConfig.mcpServers.agents.env.OMB_COMMS_TOKEN;
+      const token = ((await dump()) as any).integrations.agents.env.AI_BOT_COMMS_TOKEN;
       const call = (method: string, body?: unknown) => fetch(base + "/api/internal/computer/select", { method,
         headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) });
       const listed = await (await call("GET")).json() as any, offered = listed.options;
@@ -646,15 +683,16 @@ describe("Group Local VM ownership on the real isolated server", () => {
     vmState(); rmSync(dumpFile, { force: true }); rmSync(finishFile, { force: true });
     const { bot } = await api("POST", "/api/bots", { name: `Computer selection ${failure}` });
     try {
+      if (failure === "failure") plan(bot.id, { error: "Fixture model request failed." });
       await api("PATCH", `/api/bots/${bot.id}`, { computer: failure === "off" ? "off" : "browser", browser: false });
       await api("POST", `/api/bots/${bot.id}/messages`, { text: "Open Chrome on the VM" });
       const sent: any = await dump();
-      const token = sent.mcpConfig.mcpServers.agents.env.OMB_COMMS_TOKEN;
+      const token = sent.integrations.agents.env.AI_BOT_COMMS_TOKEN;
       const selected = await fetch(base + "/api/internal/computer/select", { method: "POST",
         headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify({ surface: "vm" }) });
       expect(selected.status).toBe(failure === "off" ? 403 : 200);
       rmSync(dumpFile, { force: true });
-      if (failure === "failure") process.kill(sent.pid, "SIGKILL");
+      if (failure === "failure") writeFileSync(finishFile, "finish");
       else if (failure === "manual-selection") {
         const changing = await fetch(base + `/api/bots/${bot.id}/tasks/${bot.threadId}`, { method: "PATCH",
           headers: { "content-type": "application/json" }, body: JSON.stringify({ surface: "browser" }) });
@@ -668,11 +706,15 @@ describe("Group Local VM ownership on the real isolated server", () => {
         writeFileSync(finishFile, "finish");
         const next: any = await dump();
         expect(computer(next)).toBeUndefined();
-        expect(next.mcpConfig.mcpServers.agents.env.OMB_THREAD_ID).toBe(bot.threadId);
-        expect(next.prompt.message.content).toContain(text);
-        expect(next.prompt.message.content).not.toContain("The computer selection is now");
+        expect(next.integrations.agents.env.AI_BOT_THREAD_ID).toBe(bot.threadId);
+        expect(next.prompt.content).toContain(text);
+        expect(next.prompt.content).not.toContain("The computer selection is now");
       } else await api("POST", `/api/bots/${bot.id}/interrupt`, {});
       await idle(bot.id);
+      if (failure === "failure") {
+        const transcript = await api("GET", `/api/threads/${bot.threadId}/messages?limit=50`);
+        expect(JSON.stringify(transcript)).toContain("Fixture model request failed.");
+      }
       if (failure !== "new-request") expect(existsSync(dumpFile)).toBe(false);
       const state = await api("GET", "/api/bots?messages=0");
       expect(state.bots.find((b: any) => b.id === bot.id).tasks[0].surface).toBe(failure === "manual-selection" ? "browser" : undefined);
@@ -798,7 +840,7 @@ describe("Group Local VM ownership on the real isolated server", () => {
       const sent = await dump() as { systemPrompt: string };
       const c = computer(sent);
       expect(c).toBeTruthy();
-      expect(c.env.OMB_CUA_COMMAND).toBe("/fixture/cua-driver");
+      expect(c.env.AI_BOT_CUA_COMMAND).toBe("/fixture/cua-driver");
       expect(c.args.some((arg: string) => arg.includes("container-mcp"))).toBe(false);
       expect(sent.systemPrompt).toContain("You can act on the user's computer");
       expect(sent.systemPrompt).toContain("tell them it is on this computer");
@@ -825,6 +867,7 @@ describe("Group Local VM ownership on the real isolated server", () => {
   it("runs a channel speaker's own Cloud destination on its own engine with its Boat, waking it first", async () => {
     const { bots, group } = await room();
     try {
+      plan(bots[0].id, { steps: [{ tool: "screenshot", arguments: {} }] });
       await api("PUT", "/api/config", { box: { token: "box_fixture" } });
       await api("PATCH", `/api/bots/${bots[0].id}`, { computer: "cloud" });
       const environmentId = readFileSync(join(fixtureHome, "data", "environment-id"), "utf8").trim();
@@ -951,8 +994,8 @@ describe("Group Local VM ownership on the real isolated server", () => {
     expect(second.args).toEqual(first.args);
     expect((await gate(second)).status).toBe(200);
     expect((await gate(first)).status).toBe(401);
-    const impersonation = await fetch(second.env.OMB_CONTROL_URL.replace(bots[1].id, bots[0].id), {
-      headers: { authorization: `Bearer ${second.env.OMB_CONTROL_TOKEN}` },
+    const impersonation = await fetch(second.env.AI_BOT_CONTROL_URL.replace(bots[1].id, bots[0].id), {
+      headers: { authorization: `Bearer ${second.env.AI_BOT_CONTROL_TOKEN}` },
     });
     expect(impersonation.status).toBe(403);
     await stop(group.id); await idle(bots[1].id);
@@ -1008,7 +1051,7 @@ describe("Group Local VM ownership on the real isolated server", () => {
       await idle(holder.id);
       const resumed = await dump();
       expect(computer(resumed)).toBeTruthy();
-      expect(resumed).toMatchObject({ prompt: { message: { content: expect.stringContaining("Continue the task that parked waiting for it") } } });
+      expect(resumed).toMatchObject({ prompt: { content: expect.stringContaining("Continue the task that parked waiting for it") } });
       expect(JSON.parse(readFileSync(stateFile, "utf8")).actions).toEqual([{ action: "start", target: "shared" }]);
       expect((await gate(computer(resumed))).status).toBe(200);
     } finally {
@@ -1045,7 +1088,7 @@ describe("Group Local VM ownership on the real isolated server", () => {
           .toBe("waiting for the computer it needs, which another turn or a person is using");
       } finally { db.close(); }
       await api("POST", `/api/bots/${bot.id}/computer/control`, { action: "release" });
-      expect(await dump()).toMatchObject({ prompt: { message: { content: expect.stringContaining("Continue the task that parked waiting for it") } } });
+      expect(await dump()).toMatchObject({ prompt: { content: expect.stringContaining("Continue the task that parked waiting for it") } });
     } finally {
       await api("POST", `/api/bots/${bot.id}/computer/control`, { action: "release" });
       await api("POST", `/api/bots/${bot.id}/interrupt`, { threadId: bot.threadId });

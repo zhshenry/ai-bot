@@ -18,7 +18,6 @@ function setup(task: Partial<TaskRecord> = {}, options: { record?: Record<string
     latestCompaction: () => options.record as never,
     context: () => undefined,
     everyBotRules: () => options.rules,
-    sectionPrompt: () => "",
     folderToFollow: () => options.folder,
     externalMarker: (id) => id?.startsWith("__external__") ? id : undefined,
     strictResume: () => options.strict ?? true,
@@ -66,7 +65,7 @@ describe("whether the next turn carries on a session", () => {
     const check = createResumeCheck({
       store: { taskByThread: () => unapplied.live, activePath: () => withRecord } as never,
       directContext: (_bot, _thread, all) => all.map((m) => ({ id: m.id, role: m.role === "user" ? "user" as const : "assistant" as const, text: m.kind === "compaction" ? "" : m.text ?? "" })),
-      latestCompaction: () => record as never, context: () => undefined, everyBotRules: () => undefined, sectionPrompt: () => "", folderToFollow: () => undefined, externalMarker: () => undefined, strictResume: () => true, currentBot: () => unapplied.bot,
+      latestCompaction: () => record as never, context: () => undefined, everyBotRules: () => undefined, folderToFollow: () => undefined, externalMarker: () => undefined, strictResume: () => true, currentBot: () => unapplied.bot,
     });
     expect(check.nextTurnResumes(unapplied.input(), "session-1")).toBe(false);
     unapplied.live.appliedCompactionId = "m4";
@@ -112,7 +111,7 @@ describe("whether the next turn carries on a session", () => {
   it("is never true for a task that is gone", () => {
     const { check, input } = setup();
     const gone = createResumeCheck({ store: { taskByThread: () => undefined, activePath: () => messages } as never, directContext: () => [], latestCompaction: () => undefined, context: () => undefined,
-      everyBotRules: () => undefined, sectionPrompt: () => "", folderToFollow: () => undefined, externalMarker: () => undefined, strictResume: () => true, currentBot: () => input().bot });
+      everyBotRules: () => undefined, folderToFollow: () => undefined, externalMarker: () => undefined, strictResume: () => true, currentBot: () => input().bot });
     expect(gone.nextTurnResumes(input(), "session-1")).toBe(false);
     expect(check.nextTurnResumes(input(), "session-1")).toBe(true);
   });
@@ -126,5 +125,12 @@ describe("whether the next turn carries on a session", () => {
     expect(codex("a")).not.toBe(codex("b"));
     expect(codex("a")).not.toBe(codex("a", "high"));
     expect(claude("a")).not.toBe(setup().check.sessionConfigFor(bot, "claudeAgent", "a", undefined)("soul"));
+  });
+
+  it("preserves the session configuration when a bot moves between sidebar groups", () => {
+    const { check, bot } = setup({}, { rules: "be brief" });
+    const before = check.sessionConfigFor({ ...bot, section: "Finance" }, "claudeAgent", "model", undefined)("soul");
+    expect(check.sessionConfigFor({ ...bot, section: "Design" }, "claudeAgent", "model", undefined)("soul")).toBe(before);
+    expect(check.sessionConfigFor({ ...bot, section: "Design" }, "claudeAgent", "model", undefined)("different role")).not.toBe(before);
   });
 });

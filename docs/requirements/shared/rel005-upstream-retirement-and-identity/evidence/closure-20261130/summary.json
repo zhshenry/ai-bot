@@ -1,0 +1,1554 @@
+{
+  "date": "2026-11-30",
+  "applicationSnapshot": "07e0eb03b8b3c7965cec303a1b67319b0dedf17a",
+  "initialPlatformRun": {
+    "id": 46347842203,
+    "sha": "e56f41731f2aca3be23321f0e964b8fb57860a7f",
+    "platform": [
+      {
+        "artifact": "rel005-platform-ubuntu-24.04-e56f41731f2aca3be23321f0e964b8fb57860a7f-1",
+        "vitest": {
+          "passed": 392,
+          "failed": 0,
+          "skipped": 0
+        },
+        "electron": {
+          "passed": 1815,
+          "failed": 0,
+          "skipped": 5,
+          "total": 1820
+        }
+      },
+      {
+        "artifact": "rel005-platform-windows-2022-e56f41731f2aca3be23321f0e964b8fb57860a7f-1",
+        "vitest": {
+          "passed": 385,
+          "failed": 0,
+          "skipped": 7
+        },
+        "electron": {
+          "passed": 1788,
+          "failed": 0,
+          "skipped": 32,
+          "total": 1820
+        }
+      }
+    ],
+    "runtime": {
+      "systemd": {
+        "sha": "e56f41731f2aca3be23321f0e964b8fb57860a7f",
+        "scope": "Disposable runner; current CLI, synthetic legacy unit and configuration upgrade",
+        "checks": [
+          "Synthetic previous service stopped; new service starts with the same persisted workspace",
+          "Real systemd restart replaces the process and preserves application settings",
+          "CLI-generated configuration upgrade takes effect after reload and restart",
+          "Restart=always restores the killed service with its persisted workspace"
+        ],
+        "status": "passed"
+      },
+      "docker": {
+        "sha": "e56f41731f2aca3be23321f0e964b8fb57860a7f",
+        "image": "ai-bot-rel005:acceptance",
+        "scope": "Owned ephemeral container, loopback health and persistent data",
+        "checks": [
+          "Built candidate starts with a non-root server and responds inside its loopback namespace",
+          "Restart keeps fixture data in the image's data volume"
+        ],
+        "status": "passed"
+      }
+    }
+  },
+  "ui": {
+    "status": "passed",
+    "scope": "isolated development Electron + built renderer + repository fake model",
+    "checks": [
+      "Workbench top and side sizes, both dock selectors, ring assistant and return to main",
+      "legacy workspace language matches the island before a desktop choice exists",
+      "separate mascot and hover hit targets, Escape collapse and pin",
+      "real file drag-in, file reference and note create/read",
+      "note edit keeps ID, delete/cancel works, clearing references preserves the real file",
+      "sticky draft survives renderer reload",
+      "inline unsaved note confirmation preserves draft",
+      "assistant Chat and pending Messages tabs",
+      "same main Bot, same thread, reply visible in both windows, separate unsent drafts",
+      "conversation menu folds and reveals earlier messages while the main transcript stays visible",
+      "real feedback form preview, redaction, local history; no send",
+      "English and Chinese follow desktop language",
+      "side dock preserves controls without horizontal overflow",
+      "dark skin and reduced-motion layout",
+      "gear opens island display, hover, motion and fullscreen preferences",
+      "animated side collapse and expansion, header close synchronizes the main switch and preserves the shelf",
+      "full Electron restart preserves file references, note identity, edited content, unsent draft and dock preferences"
+    ],
+    "limitations": [
+      "Browser plugin unavailable; actual Electron windows driven through loopback DevTools",
+      "No live feedback submission, WeLink send, production deployment or release",
+      "No Linux desktop or installed package in this local run"
+    ]
+  },
+  "real": {
+    "status": "passed",
+    "scope": "Real Pi model calls the production run_cli tool and a real Codex Desktop engine in an isolated work directory",
+    "checks": [
+      "Configured real API model answered through Pi SDK",
+      "Pi called the production run_cli delegation once",
+      "Connected Codex Desktop engine created and read back the requested artifact",
+      "CLI result returned to the unchanged Pi conversation"
+    ],
+    "model": "DeepSeek-V4.1-Flash 1017(1.20x)",
+    "host": "open-ai.baomiao.cn",
+    "artifact": {
+      "file": "rel006-result.txt",
+      "sha256": "f43bc015a8fd79ef69ff4fb7213d60497b0825d69a0e7ca6377748b92ae61b5d"
+    },
+    "completed": {
+      "ok": true,
+      "usage": {
+        "input": 1743,
+        "output": 368,
+        "cachedInput": 768
+      }
+    },
+    "cleanedTemporaryCredentials": true
+  },
+  "feedback": {
+    "checkedAt": "2026-11-30T04:54:30.577Z",
+    "network": {
+      "kind": "public",
+      "company": false,
+      "online": true,
+      "checkedAt": 1796014470677
+    },
+    "welink": {
+      "available": false,
+      "check": "未找到 WeLink 命令行工具。可复制摘要并打开 WeLink，将反馈包交给维护人。"
+    },
+    "sent": false
+  },
+  "documentation": {
+    "date": "2026-11-30",
+    "scope": "Current requirement IDs, register entries and closure links; no historical relocation or runtime claims",
+    "status": "passed",
+    "proposals": [
+      {
+        "file": "docs\\requirements\\desktop\\rel001-desktop-island-shelf-and-bot-chat\\proposal.md",
+        "id": "REL001",
+        "listed": true,
+        "closureLinked": true
+      },
+      {
+        "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\proposal.md",
+        "id": "REL002",
+        "listed": true,
+        "closureLinked": true
+      },
+      {
+        "file": "docs\\requirements\\shared\\rel003-private-feedback-and-welink-handoff\\proposal.md",
+        "id": "REL003",
+        "listed": true,
+        "closureLinked": true
+      },
+      {
+        "file": "docs\\requirements\\shared\\rel004-requirements-and-documentation\\proposal.md",
+        "id": "REL004",
+        "listed": true,
+        "closureLinked": true
+      },
+      {
+        "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\proposal.md",
+        "id": "REL005",
+        "listed": true,
+        "closureLinked": true
+      },
+      {
+        "file": "docs\\requirements\\shared\\rel006-native-cli-and-desktop-connections\\proposal.md",
+        "id": "REL006",
+        "listed": true,
+        "closureLinked": true
+      },
+      {
+        "file": "docs\\requirements\\shared\\rel007-domestic-app-catalog-and-im-channels\\proposal.md",
+        "id": "REL007",
+        "listed": true,
+        "closureLinked": true
+      }
+    ],
+    "checkedClosureLinks": 15,
+    "broken": []
+  },
+  "outstanding": [
+    "The actual NSIS installer and initial note creation passed. On the forced same-version restart, the OS-backed Vault key failed to unlock. Reverify the same SHA's full Windows and installed acceptance after the repair.",
+    "User-relayed GrokBot live readback confirms one enabled coordinator/routine and head 17d21dc; stale routine prompt and validated final-candidate delivery remain pending",
+    "Company network and authenticated WeLink CLI",
+    "New release version and scope approval; real cross-version update"
+  ],
+  "extendedPlatformRun": {
+    "id": 46355369358,
+    "sha": "08f5e8efdc28f6750550783147dbfab0fda1229f",
+    "status": "passed",
+    "platforms": [
+      {
+        "artifact": "rel005-platform-ubuntu-24.04-08f5e8efdc28f6750550783147dbfab0fda1229f-1",
+        "dataLinks": {
+          "passed": 407,
+          "failed": 0,
+          "skipped": 0
+        },
+        "electron": {
+          "passed": 1815,
+          "failed": 0,
+          "skipped": 5,
+          "total": 1820
+        }
+      },
+      {
+        "artifact": "rel005-platform-windows-2022-08f5e8efdc28f6750550783147dbfab0fda1229f-1",
+        "dataLinks": {
+          "passed": 400,
+          "failed": 0,
+          "skipped": 7
+        },
+        "electron": {
+          "passed": 1788,
+          "failed": 0,
+          "skipped": 32,
+          "total": 1820
+        }
+      }
+    ],
+    "runtime": {
+      "systemd": {
+        "sha": "08f5e8efdc28f6750550783147dbfab0fda1229f",
+        "scope": "Disposable runner; current CLI, synthetic legacy unit and configuration upgrade",
+        "checks": [
+          "Synthetic previous service stopped; new service starts with the same persisted workspace",
+          "Real systemd restart replaces the process and preserves application settings",
+          "CLI-generated configuration upgrade takes effect after reload and restart",
+          "Restart=always restores the killed service with its persisted workspace"
+        ],
+        "status": "passed"
+      },
+      "docker-container": {
+        "sha": "08f5e8efdc28f6750550783147dbfab0fda1229f",
+        "engine": "docker",
+        "image": "ai-bot-rel005:acceptance",
+        "scope": "Owned ephemeral container, loopback health and persistent data",
+        "checks": [
+          "Built candidate starts with a non-root server and responds inside its loopback namespace",
+          "Restart keeps fixture data in the image's data volume"
+        ],
+        "status": "passed"
+      },
+      "podman-container": {
+        "sha": "08f5e8efdc28f6750550783147dbfab0fda1229f",
+        "engine": "podman",
+        "image": "ai-bot-rel005:acceptance",
+        "scope": "Owned ephemeral container, loopback health and persistent data",
+        "checks": [
+          "Built candidate starts with a non-root server and responds inside its loopback namespace",
+          "Restart keeps fixture data in the image's data volume"
+        ],
+        "status": "passed"
+      }
+    },
+    "podmanMode": "rootful in disposable runner; application process remains non-root",
+    "limitations": [
+      "Rootless Podman failed runner user-namespace initialization before starting the application",
+      "Synthetic systemd unit migration and config upgrade; no released binary cross-version upgrade",
+      "No XFCE private desktop or external cloud-desktop hardware acceptance"
+    ]
+  },
+  "normalWindows": {
+    "run": 46749985858,
+    "sha": "199215239caf133cac0687a2c15d0d367f69c379",
+    "status": "passed",
+    "totalFiles": 2843,
+    "failedFiles": 0,
+    "passed": 38897,
+    "failed": 0,
+    "skipped": 1023,
+    "installedGate": "failed",
+    "report": "windows-vitest-199215239c.json",
+    "installedEvidence": {
+      "job": 143017822762,
+      "url": "https://github.com/zhshenry/ai-bot/actions/runs/46749985858/job/143017822762",
+      "version": "0.1.0",
+      "installerSha256": "4267f61e282bc427f70e2138b729ac46b999804cc352d3840949e0b2459c6b1c",
+      "checks": [
+        "real NSIS current-user install",
+        "installed shelf create/read"
+      ],
+      "untested": [
+        "UAC / SmartScreen",
+        "cross-version automatic update",
+        "Linux"
+      ],
+      "error": "Error: Timed out waiting for debug page"
+    }
+  },
+  "targetedAfterNormalRun": {
+    "scope": "Latest full result per file; not a single full-repository run",
+    "files": [
+      {
+        "file": "server/cloud-computer-disk.test.ts",
+        "report": "expanded-mcp-driver-after.json",
+        "passed": 112,
+        "failed": 0,
+        "skipped": 8
+      },
+      {
+        "file": "server/live-call-controller.test.ts",
+        "report": "expanded-mcp-driver-after.json",
+        "passed": 130,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/drivers/chat-mcp-tools.test.ts",
+        "report": "expanded-mcp-final.json",
+        "passed": 141,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/drivers/openai-chat-tools.test.ts",
+        "report": "expanded-mcp-final.json",
+        "passed": 243,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/drivers/pi.test.ts",
+        "report": "expanded-mcp-driver-after.json",
+        "passed": 103,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/drivers/acp/acp.test.ts",
+        "report": "expanded-mcp-driver-after.json",
+        "passed": 230,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/drivers/acp/opencode-go.test.ts",
+        "report": "expanded-mcp-final.json",
+        "passed": 130,
+        "failed": 0,
+        "skipped": 4
+      }
+    ],
+    "passed": 1089,
+    "failed": 0,
+    "skipped": 12
+  },
+  "grokCoordinator": {
+    "source": "User-transferred GrokBot live read-only receipt on 2026-11-30; not a direct API call by this task",
+    "identityMatched": true,
+    "repositoryMatched": true,
+    "cachedHourlyRoutineCreated": true,
+    "liveRoutineReadback": true,
+    "latestCandidateAcknowledged": true,
+    "messageSent": false,
+    "routineChanged": false,
+    "newSchedulerCreated": false,
+    "uniqueCoordinatorReported": true,
+    "enabledRoutineCountReported": 1,
+    "activeImplementationGroupsReported": 0,
+    "scheduleReported": "CRON_TZ=Asia/Shanghai 0 * * * *",
+    "timingReported": "flexible, +/- 15 minutes",
+    "deliveryReported": "existing private app chat",
+    "routinePromptStale": true,
+    "liveReadbackSource": "user-transferred GrokBot receipt",
+    "acknowledgedCandidateHead": "17d21dc70cfd3f1a7112b34c0f888e2e75c1a91c",
+    "acknowledgementScope": "receipt snapshot before the subsequent targeted repairs"
+  },
+  "platformAndNameContrastRegression": {
+    "evidence": "platform-colors.json",
+    "passed": 800,
+    "failed": 0,
+    "skipped": 0,
+    "fullWindowsRerun": false
+  },
+  "postReceiptApplicationBaseline": "89b021c25d6864a554eba63ca0dd073f0c865049",
+  "manualSourceGuards": {
+    "evidence": "manual-source-guards.json",
+    "passed": 6,
+    "failed": 6,
+    "skipped": 2,
+    "sizeViolations": 10
+  },
+  "gateRepair": {
+    "evidence": "gate-repair.json",
+    "distinctFiles": 26,
+    "passed": 1276,
+    "failed": 0,
+    "skipped": 16,
+    "nativePassed": 125,
+    "electronFunctionalChecks": 17,
+    "fullWindowsRerun": false
+  },
+  "normalWindowsHistory": [
+    {
+      "run": 46357762611,
+      "sha": "83c43dd74ce5b2193f4e4d8df41bb43b65cb53dc",
+      "status": "failed",
+      "totalFiles": 2841,
+      "failedFiles": 424,
+      "passed": 37286,
+      "failed": 1476,
+      "skipped": 1072,
+      "installedGate": "not executed because Windows Vitest failed",
+      "report": "windows-vitest.json"
+    },
+    {
+      "run": 46386017736,
+      "sha": "b6f5c28dc15ec9a295de08a43fde7d46f7dea353",
+      "status": "failed",
+      "totalFiles": 2841,
+      "failedFiles": 408,
+      "passed": 37431,
+      "failed": 1335,
+      "skipped": 1072,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-b6f5c28dc.json"
+    },
+    {
+      "run": 46427120132,
+      "sha": "23b7ab8d4870d493c49a04c49c11a9fc465d2e22",
+      "status": "failed",
+      "totalFiles": 2842,
+      "failedFiles": 381,
+      "passed": 37708,
+      "failed": 1110,
+      "skipped": 1061,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-23b7ab8d4.json"
+    },
+    {
+      "run": 46456645794,
+      "sha": "d7a9a1c0acccb66e69810e3232ab62de5cd0ad49",
+      "status": "failed",
+      "totalFiles": 2841,
+      "failedFiles": 370,
+      "passed": 37842,
+      "failed": 981,
+      "skipped": 1047,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-d7a9a1c0a.json"
+    },
+    {
+      "run": 46471281838,
+      "sha": "59f50e0e6db59da91d7f9824ca4965619483c41e",
+      "status": "failed",
+      "totalFiles": 2841,
+      "failedFiles": 361,
+      "passed": 37916,
+      "failed": 916,
+      "skipped": 1041,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-59f50e0e6d.json"
+    },
+    {
+      "run": 46479450182,
+      "sha": "5ce423273a04ab85e963b886951adbfa291c7529",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 339,
+      "passed": 38009,
+      "failed": 856,
+      "skipped": 1041,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-5ce423273a.json"
+    },
+    {
+      "run": 46490872607,
+      "sha": "7efca9a6703d3750a23d59d352b4d907f08286ac",
+      "status": "failed",
+      "totalFiles": 2844,
+      "failedFiles": 314,
+      "passed": 38135,
+      "failed": 739,
+      "skipped": 1041,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-7efca9a670.json"
+    },
+    {
+      "run": 46551108265,
+      "sha": "4181c04d37fbd16c2a2a319ab7dc82f9ad6f0f02",
+      "status": "failed",
+      "totalFiles": 2844,
+      "failedFiles": 307,
+      "passed": 38177,
+      "failed": 693,
+      "skipped": 1041,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-4181c04d37.json"
+    },
+    {
+      "run": 46556932791,
+      "sha": "f36d083d5c02105869ec51601a944e6ad8536d76",
+      "status": "failed",
+      "totalFiles": 2845,
+      "failedFiles": 306,
+      "passed": 38199,
+      "failed": 692,
+      "skipped": 1041,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-f36d083d5c.json"
+    },
+    {
+      "run": 46560486105,
+      "sha": "09c86a26e08c5a29e9a054302fa8ce7201523538",
+      "status": "failed",
+      "totalFiles": 2845,
+      "failedFiles": 300,
+      "passed": 38238,
+      "failed": 645,
+      "skipped": 1041,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-09c86a26e0.json"
+    },
+    {
+      "run": 46563653665,
+      "sha": "a43a6fdb493842441931017a05896e0bdde9b0e2",
+      "status": "failed",
+      "totalFiles": 2845,
+      "failedFiles": 295,
+      "passed": 38236,
+      "failed": 648,
+      "skipped": 1041,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-a43a6fdb49.json"
+    },
+    {
+      "run": 46567458815,
+      "sha": "ef96f43fd8df68c1bc94b6054b50c0583792d197",
+      "status": "failed",
+      "totalFiles": 2845,
+      "failedFiles": 288,
+      "passed": 38288,
+      "failed": 597,
+      "skipped": 1041,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-ef96f43fd8.json"
+    },
+    {
+      "run": 46572870688,
+      "sha": "df62003a7a932ebc7ea7bcef2ec80cc2ebd6de18",
+      "status": "failed",
+      "totalFiles": 2845,
+      "failedFiles": 267,
+      "passed": 38328,
+      "failed": 557,
+      "skipped": 1041,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-df62003a7a.json"
+    },
+    {
+      "run": 46575893847,
+      "sha": "81c7038b4d7a15d922da00cb7a792e3e7cf553ee",
+      "status": "failed",
+      "totalFiles": 2845,
+      "failedFiles": 265,
+      "passed": 38360,
+      "failed": 543,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-81c7038b4d.json"
+    },
+    {
+      "run": 46579064810,
+      "sha": "62761caa637485c4b480a9f0e374922b85986d66",
+      "status": "failed",
+      "totalFiles": 2845,
+      "failedFiles": 262,
+      "passed": 38363,
+      "failed": 536,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-62761caa63.json"
+    },
+    {
+      "run": 46581324656,
+      "sha": "660bb968c10b9671665e28db42a0c6b7461a305a",
+      "status": "failed",
+      "totalFiles": 2845,
+      "failedFiles": 260,
+      "passed": 38371,
+      "failed": 528,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-660bb968c1.json"
+    },
+    {
+      "run": 46583274598,
+      "sha": "e60df3d8d9bf3358c1cb6d9d9a2b48489be2dabd",
+      "status": "failed",
+      "totalFiles": 2845,
+      "failedFiles": 256,
+      "passed": 38384,
+      "failed": 515,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-e60df3d8d9.json"
+    },
+    {
+      "run": 46585775733,
+      "sha": "2130e1e2fc43572886617ed782456d682cd3202b",
+      "status": "failed",
+      "totalFiles": 2845,
+      "failedFiles": 254,
+      "passed": 38396,
+      "failed": 503,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-2130e1e2fc.json"
+    },
+    {
+      "run": 46589181360,
+      "sha": "b9dbd04888195ef86f8452bf36c79a66008d33d0",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 247,
+      "passed": 38396,
+      "failed": 483,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-b9dbd04888.json"
+    },
+    {
+      "run": 46598702779,
+      "sha": "4785fd225f1740cdcc2947b1caf94309904c4f59",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 246,
+      "passed": 38416,
+      "failed": 464,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-4785fd225f.json"
+    },
+    {
+      "run": 46601164963,
+      "sha": "6e6029356db9d06f3d536154491db1a2e16ad75c",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 242,
+      "passed": 38425,
+      "failed": 450,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-6e6029356d.json"
+    },
+    {
+      "run": 46610529922,
+      "sha": "9d8982d6f83aa404fd3879c457bbb968f96d7dca",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 239,
+      "passed": 38438,
+      "failed": 437,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-9d8982d6f8.json"
+    },
+    {
+      "run": 46622607912,
+      "sha": "d856f7435499bdc4d89c3136c8b4d35c64a140bd",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 238,
+      "passed": 38469,
+      "failed": 412,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-d856f74354.json"
+    },
+    {
+      "run": 46628247545,
+      "sha": "e578b8e7033615a6dcec88c75ab7df79bb8f057a",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 231,
+      "passed": 38482,
+      "failed": 399,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-e578b8e703.json"
+    },
+    {
+      "run": 46637316964,
+      "sha": "e84ca724b949e7adc4ba06efe3a2685bd21c1c57",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 229,
+      "passed": 38500,
+      "failed": 381,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-e84ca724b9.json"
+    },
+    {
+      "run": 46642186576,
+      "sha": "9e7848b6e38a1fb55d57b5b509629d39594bcdf9",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 227,
+      "passed": 38493,
+      "failed": 393,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-9e7848b6e3.json"
+    },
+    {
+      "run": 46646024710,
+      "sha": "10dd07aecd57a4a9bb8a36759f75057b97364c1d",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 200,
+      "passed": 38545,
+      "failed": 343,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-10dd07aecd.json"
+    },
+    {
+      "run": 46664877565,
+      "sha": "b4a052a44b797a6b28fabda2bcc93d3dbcfb5810",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 200,
+      "passed": 38580,
+      "failed": 314,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-b4a052a44b.json"
+    },
+    {
+      "run": 46669496138,
+      "sha": "88242cee2aa97fee64ff3c2bd2a4894bad44a2c6",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 184,
+      "passed": 38602,
+      "failed": 292,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-88242cee2a.json"
+    },
+    {
+      "run": 46704071408,
+      "sha": "92d2eb83911ec683acb42ff0c8acda89cf9896c3",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 127,
+      "passed": 38675,
+      "failed": 218,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-92d2eb8391.json"
+    },
+    {
+      "run": 46710970260,
+      "sha": "3ca173a24b3c18808b9fc4f295044716c5fb2d22",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 103,
+      "passed": 38726,
+      "failed": 167,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-3ca173a24b.json"
+    },
+    {
+      "run": 46719296864,
+      "sha": "7b602fbd3ba2f59566b20f3eed822062d1c27e09",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 84,
+      "passed": 38760,
+      "failed": 133,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-7b602fbd3b.json"
+    },
+    {
+      "run": 46735189218,
+      "sha": "e3a57f0a8e11b1e453e6752f8526b11057ca11bf",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 46,
+      "passed": 38823,
+      "failed": 71,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-e3a57f0a8e.json"
+    },
+    {
+      "run": 46739776739,
+      "sha": "98da6e14574924c6087cd7a98d1b251140af45f9",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 33,
+      "passed": 38853,
+      "failed": 41,
+      "skipped": 1026,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-98da6e1457.json"
+    },
+    {
+      "run": 46746386992,
+      "sha": "9c544536f8e705607d83d3e502fc4fcb521d6a5f",
+      "status": "failed",
+      "totalFiles": 2843,
+      "failedFiles": 7,
+      "passed": 38868,
+      "failed": 29,
+      "skipped": 1023,
+      "installedGate": "skipped because Windows Vitest failed",
+      "report": "windows-vitest-9c544536f8.json"
+    }
+  ],
+  "modelPickerRepair": {
+    "report": "model-picker-repair.json",
+    "passed": 192,
+    "failed": 0,
+    "skipped": 0,
+    "scope": "DOM and static component regression, synthetic model metadata; no real provider reasoning or installed-app claim",
+    "rootSourceApplied": true,
+    "userIndexPreserved": true
+  },
+  "composioRetirement": {
+    "record": "../../composio-retirement-20261130.md",
+    "evidence": "composio-retirement.json",
+    "implemented": true,
+    "newFailures": 0,
+    "remainingBaselineFailures": 31,
+    "releaseGateCompleted": false
+  },
+  "piReplayRepair": {
+    "commit": "23b7ab8d4870d493c49a04c49c11a9fc465d2e22",
+    "record": "../../pi-regression-20261130.md",
+    "driverAndFocusedServicePassed": 25,
+    "rootFocusedPassed": 70,
+    "rootTypes": "passed",
+    "sourceAppliedToRoot": true,
+    "rootIndexPreserved": true
+  },
+  "welink": {
+    "deferredByUser": true,
+    "readiness": {
+      "company": false,
+      "public": true,
+      "cliAvailable": false
+    },
+    "sent": false
+  },
+  "currentContractBatch": {
+    "report": "current-contract-batch.json",
+    "focusedPassed": 191,
+    "focusedFailed": 0,
+    "nodePassed": 28,
+    "rootSync": true,
+    "installed": false,
+    "fullWindowsRerun": true,
+    "windowsRun": 46471281838,
+    "windowsStatus": "failed"
+  },
+  "ciPlatformContractBatch": {
+    "report": "ci-platform-contract-batch.json",
+    "files": 25,
+    "passed": 716,
+    "failed": 0,
+    "skipped": 2,
+    "rootSync": true,
+    "installed": false,
+    "fullWindowsRerun": true,
+    "windowsRun": 46479450182,
+    "windowsStatus": "failed"
+  },
+  "credentialModelContractBatch": {
+    "report": "credential-model-contract-batch.json",
+    "files": 9,
+    "passed": 200,
+    "failed": 0,
+    "rootSync": true,
+    "installed": false,
+    "fullWindowsRerun": true,
+    "windowsRun": 46490872607,
+    "windowsStatus": "failed"
+  },
+  "clipboardStatusContractBatch": {
+    "report": "clipboard-status-contract-batch.json",
+    "files": 27,
+    "passed": 440,
+    "failed": 0,
+    "environmentLimitedFailures": 4,
+    "rootSync": true,
+    "installed": false,
+    "fullWindowsRerun": true,
+    "windowsRun": 46490872607,
+    "windowsStatus": "failed"
+  },
+  "agentsCurrentUiBatch": {
+    "report": "agents-current-ui-batch.json",
+    "files": 11,
+    "passed": 315,
+    "failed": 0,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46551108265,
+    "windowsStatus": "failed"
+  },
+  "piHandoffContractBatch": {
+    "report": "pi-handoff-contract-batch.json",
+    "files": 8,
+    "passed": 197,
+    "failed": 0,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46556932791,
+    "windowsStatus": "failed"
+  },
+  "sidebarRecordContractBatch": {
+    "report": "sidebar-record-contract-batch.json",
+    "files": 9,
+    "passed": 152,
+    "failed": 0,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46560486105,
+    "windowsStatus": "failed"
+  },
+  "retiredEntryContractBatch": {
+    "report": "retired-entry-contract-batch.json",
+    "files": 10,
+    "passed": 301,
+    "failed": 0,
+    "skipped": 2,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46563653665,
+    "windowsStatus": "failed"
+  },
+  "piVoiceFailureBatch": {
+    "report": "pi-voice-failure-batch.json",
+    "files": 12,
+    "passed": 216,
+    "failed": 0,
+    "skipped": 1,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46567458815,
+    "windowsStatus": "failed"
+  },
+  "guardedSettingsContractBatch": {
+    "report": "guarded-settings-contract-batch.json",
+    "files": 25,
+    "passed": 328,
+    "nativePassed": 23,
+    "failed": 0,
+    "skipped": 0,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "i18n": "passed",
+    "windowsRun": 46572870688,
+    "windowsStatus": "failed"
+  },
+  "nativeSpeechMenuBatch": {
+    "report": "native-speech-menu-batch.json",
+    "passed": 37,
+    "nativePassed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46575893847,
+    "windowsStatus": "failed"
+  },
+  "piSteerQueueBatch": {
+    "report": "pi-steer-queue-batch.json",
+    "files": 2,
+    "passed": 58,
+    "failed": 0,
+    "skipped": 0,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46575893847,
+    "windowsStatus": "failed"
+  },
+  "modelHomeNavigationBatch": {
+    "report": "model-home-navigation-batch.json",
+    "passed": 26,
+    "nativePassed": 29,
+    "failed": 0,
+    "skipped": 0,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46579064810,
+    "windowsStatus": "failed"
+  },
+  "piRoomRootsBatch": {
+    "report": "pi-room-roots-batch.json",
+    "passed": 161,
+    "failed": 0,
+    "skipped": 0,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46581324656,
+    "windowsStatus": "failed"
+  },
+  "currentHostControlBatch": {
+    "report": "current-host-control-batch.json",
+    "passed": 73,
+    "failed": 0,
+    "skipped": 1,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46583274598,
+    "windowsStatus": "failed"
+  },
+  "connectionSpeechContractBatch": {
+    "report": "connection-speech-contract-batch.json",
+    "passed": 64,
+    "failed": 0,
+    "skipped": 0,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46585775733,
+    "windowsStatus": "failed"
+  },
+  "retiredGuidanceContractBatch": {
+    "report": "retired-guidance-contract-batch.json",
+    "passed": 101,
+    "failed": 0,
+    "skipped": 0,
+    "removedRetiredOrDuplicateCases": 20,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46589181360,
+    "windowsStatus": "failed"
+  },
+  "piCommsBatch": {
+    "report": "pi-comms-batch.json",
+    "passed": 397,
+    "failed": 0,
+    "skipped": 0,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46598702779,
+    "windowsStatus": "failed"
+  },
+  "continuousUiContractBatch": {
+    "report": "continuous-ui-contract-batch.json",
+    "passed": 93,
+    "failed": 0,
+    "skipped": 0,
+    "retiredManualChatCasesRemoved": 7,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46601164963,
+    "windowsStatus": "failed"
+  },
+  "currentApiReleaseContractBatch": {
+    "report": "current-api-release-contract-batch.json",
+    "focusedPassed": 78,
+    "focusedFailed": 0,
+    "existingFormatSkipped": 2,
+    "fullApiPassed": 287,
+    "fullApiFailed": 37,
+    "fullApiExistingSkipped": 8,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46610529922,
+    "windowsStatus": "failed"
+  },
+  "piTaskApprovalBatch": {
+    "report": "pi-task-approval-batch.json",
+    "passed": 119,
+    "failed": 0,
+    "skipped": 0,
+    "allCapacityAndIndependentCasesRetained": true,
+    "newRegressionCases": 6,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46622607912,
+    "windowsStatus": "failed"
+  },
+  "continuousApiContractBatch": {
+    "report": "continuous-api-contract-batch.json",
+    "focusedPassed": 61,
+    "focusedFailed": 0,
+    "existingPlatformSkipped": 1,
+    "fullApiPassed": 294,
+    "fullApiFailed": 30,
+    "fullApiExistingSkipped": 8,
+    "fullChatAppsPassed": 47,
+    "fullChatAppsEnvironmentFailed": 2,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46628247545,
+    "windowsStatus": "failed"
+  },
+  "piChiefRuntimeBatch": {
+    "report": "pi-chief-runtime-batch.json",
+    "files": 11,
+    "passed": 146,
+    "failed": 0,
+    "skipped": 0,
+    "retiredServiceCasesRemoved": 3,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46637316964,
+    "windowsStatus": "failed"
+  },
+  "toolGuidanceBatch": {
+    "report": "tool-guidance-batch.json",
+    "files": 9,
+    "passed": 277,
+    "failed": 0,
+    "skipped": 0,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46642186576,
+    "windowsStatus": "failed"
+  },
+  "platformSecurityBatch": {
+    "report": "platform-security-batch.json",
+    "files": 27,
+    "passed": 528,
+    "failed": 0,
+    "skipped": 14,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46646024710,
+    "windowsStatus": "failed"
+  },
+  "mainApiRuntimeBatch": {
+    "report": "main-api-runtime-batch.json",
+    "files": 7,
+    "passed": 445,
+    "failed": 0,
+    "skipped": 8,
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46664877565,
+    "windowsStatus": "failed"
+  },
+  "platformToolsBatch": {
+    "report": "platform-tools-batch.json",
+    "files": 16,
+    "passed": 225,
+    "failed": 0,
+    "skipped": 8,
+    "noNewSkips": true,
+    "typecheck": "passed",
+    "lint": "passed",
+    "i18n": "passed",
+    "aggregation": "One complete invocation of all sixteen files.",
+    "rootSync": true,
+    "fullWindowsRerun": true,
+    "installed": false,
+    "windowsRun": 46669496138,
+    "windowsStatus": "failed"
+  },
+  "dataPlatformBatch": {
+    "report": "data-platform-batch.json",
+    "files": 22,
+    "passed": 372,
+    "failed": 3,
+    "skipped": 14,
+    "failures": [
+      {
+        "file": "server/memory-store.test.ts",
+        "name": "resolveMemoryPath refuses a topic file that is a symlink out of the workspace",
+        "error": "Error: EPERM: operation not permitted, symlink 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-memory-outside-ivPMoO\\secret.txt' -> 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-nIzZKo\\.aibot\\workspaces\\store-bot-60700-1\\memory\\leak.md'"
+      },
+      {
+        "file": "server/memory-store.test.ts",
+        "name": "resolveMemoryPath refuses when memory/ or memory/log itself links elsewhere",
+        "error": "Error: EPERM: operation not permitted, symlink 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-memory-outside-ivPMoO' -> 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-nIzZKo\\.aibot\\workspaces\\store-bot-60700-2\\memory'"
+      },
+      {
+        "file": "server/memory-store.test.ts",
+        "name": "resolveMemoryPath refuses when MEMORY.md itself is a symlink",
+        "error": "Error: EPERM: operation not permitted, symlink 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-memory-outside-ivPMoO\\elsewhere.md' -> 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-nIzZKo\\.aibot\\workspaces\\store-bot-60700-3\\MEMORY.md'"
+      }
+    ],
+    "typecheck": "passed",
+    "lint": "passed",
+    "noNewSkips": true,
+    "rootSync": true,
+    "fullWindowsRerun": false,
+    "installed": false
+  },
+  "currentViewContractBatch": {
+    "report": "current-view-contract-batch.json",
+    "files": 22,
+    "passed": 178,
+    "failed": 0,
+    "skipped": 0,
+    "typecheck": "passed",
+    "lint": "passed",
+    "mode": "Complete DOM and static-render component files.",
+    "rootSync": true,
+    "fullWindowsRerun": false,
+    "installed": false
+  },
+  "partialWindows": {
+    "run": 46690319795,
+    "sha": "996df8d206bb91a0fb80da3d120a20c6c7635700",
+    "complete": false,
+    "installed": false,
+    "files": 2486,
+    "passed": 34285,
+    "failed": 208,
+    "skipped": 936,
+    "failedFiles": 120,
+    "shards": [
+      {
+        "shard": 1,
+        "artifact": 15511149498,
+        "digest": "sha256:19192aa94f0cecb611d16ba7d028a423d0903dd942eb8f2545f7574bdafe8115",
+        "passed": 4277,
+        "failed": 19,
+        "skipped": 196,
+        "files": 356
+      },
+      {
+        "shard": 2,
+        "artifact": 15511875931,
+        "digest": "sha256:4d5c81dd05100c5d9e4d8468ab9d7ac3cab1fcf6d4fe1530f62532fd2e259699",
+        "passed": 5315,
+        "failed": 29,
+        "skipped": 108,
+        "files": 354
+      },
+      {
+        "shard": 3,
+        "artifact": 15511812649,
+        "digest": "sha256:450eca99b4f0e133b7bc391c8e05266067c2fe7e1f5dd145dfc8e7451afe33d4",
+        "passed": 4386,
+        "failed": 30,
+        "skipped": 100,
+        "files": 356
+      },
+      {
+        "shard": 4,
+        "artifact": 15512356999,
+        "digest": "sha256:d31e599949e2bc3d32cca56d95beaa2764b3f49cb84c73531ad218174f158bc2",
+        "passed": 5751,
+        "failed": 28,
+        "skipped": 203,
+        "files": 355
+      },
+      {
+        "shard": 5,
+        "artifact": 15513280044,
+        "digest": "sha256:8d7be81d3a3bd4c35a3913dfc535ef977b2c2f98bff2f01d725de711e50c00f9",
+        "passed": 4710,
+        "failed": 46,
+        "skipped": 129,
+        "files": 356
+      },
+      {
+        "shard": 6,
+        "artifact": 15511712418,
+        "digest": "sha256:3acc8a08101f3f19558931e8f5293a0f7d7912721fdcc9839bbbd8783ccf6661",
+        "passed": 4956,
+        "failed": 28,
+        "skipped": 103,
+        "files": 356
+      },
+      {
+        "shard": 7,
+        "artifact": 15511922742,
+        "digest": "sha256:fddfb78f09b04e8f6aeafa80e84faa12aa59f3dd6b8de3394e75a0f4814c5283",
+        "passed": 4890,
+        "failed": 28,
+        "skipped": 97,
+        "files": 353
+      },
+      {
+        "shard": 8,
+        "artifact": 15511565104,
+        "digest": "sha256:ca7ca15c6cffbff7c26a0c745d6167c7814a57f5416423f9ceb7a9c3071c365a",
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0,
+        "files": 0
+      }
+    ],
+    "startupError": "Shard 8: 357 errors resolving vitest/runners before test execution.",
+    "logSha256": "92b0b5dad51f2b5e8d04d9a54d97f1dd3b206cdd6a4baf4c48aebfac08c249fc"
+  },
+  "runnerLocalizationBatch": {
+    "baseline": "996df8d206bb91a0fb80da3d120a20c6c7635700",
+    "files": 19,
+    "passed": 653,
+    "failed": 0,
+    "skipped": 0,
+    "typecheck": "passed",
+    "lint": "passed",
+    "i18n": "passed",
+    "fullWindowsRerun": true,
+    "installed": false,
+    "reports": {
+      "localization-contract-final.json": "347138fe0b7e4d20bd391c4c7dcf4e8674ac3378eb5baef8bb12dc32ea47c874",
+      "ci-retry-public-runner.json": "9c1a4fb420f265c2d1ba080eae536d204fcba2c39aa2fa9ce2461a392f352dc1"
+    },
+    "rootSync": true,
+    "windowsRun": 46704071408,
+    "windowsStatus": "failed"
+  },
+  "currentPiRuntimeBatch": {
+    "baseline": "92d2eb83911ec683acb42ff0c8acda89cf9896c3",
+    "files": 28,
+    "passed": 390,
+    "failed": 0,
+    "skipped": 2,
+    "typecheck": "passed",
+    "lint": "passed",
+    "installed": false,
+    "fullWindowsRerun": true,
+    "reports": [
+      {
+        "name": "current-pi-desktop-cloud",
+        "files": 4,
+        "passed": 38,
+        "skipped": 1,
+        "filtered": false,
+        "sha256": "facc96ff5bfe6dc63396e55d49565662b3184c4f34e8da9592bc474f2aa24a26"
+      },
+      {
+        "name": "current-shortcuts-menus",
+        "files": 12,
+        "passed": 101,
+        "skipped": 0,
+        "filtered": false,
+        "sha256": "9eb8b3c8fbe6464eb10bec8534e886196df995b31dc4627f595c78ad199549f9"
+      },
+      {
+        "name": "trigger-route-core",
+        "files": 3,
+        "passed": 16,
+        "skipped": 0,
+        "filtered": false,
+        "sha256": "284d6e5f96bbd68e10d8fe21db2f22639ec2a156e8217feff8ae2379193c3092"
+      },
+      {
+        "name": "trigger-route-e2e",
+        "files": 1,
+        "passed": 1,
+        "skipped": 332,
+        "filtered": true,
+        "sha256": "6bb802d2e744be95dfd0352df6e129d11b929af21393bd4304a460405e2502fb"
+      },
+      {
+        "name": "server-identity-permissions-final",
+        "files": 7,
+        "passed": 230,
+        "skipped": 1,
+        "filtered": false,
+        "sha256": "b89a69e14f7bc6df3e041e29900375aaa3f31a5c57b82f28e101f35e84fc4962"
+      },
+      {
+        "name": "current-archive",
+        "files": 1,
+        "passed": 4,
+        "skipped": 0,
+        "filtered": false,
+        "sha256": "5261ebfcca96fc5260f641f50a72aa36c7cddd8deeb671209e54409b69fe87ae"
+      }
+    ],
+    "packagedServerSmoke": "passed on the previous runner and localization candidate",
+    "windowsRun": 46710970260,
+    "windowsStatus": "failed"
+  },
+  "capAndPlatformBatch": {
+    "baseline": "3ca173a24b3c18808b9fc4f295044716c5fb2d22",
+    "files": 23,
+    "passed": 289,
+    "failed": 0,
+    "skipped": 0,
+    "typecheck": "passed",
+    "lint": "passed",
+    "fullWindowsRerun": true,
+    "installed": false,
+    "reports": [
+      {
+        "name": "caps-vault-backup",
+        "files": 5,
+        "passed": 17,
+        "sha256": "b30a70bcbc6e3a4102cd3f037bde37df9a3d05473216163f0b3de3a9f4591361"
+      },
+      {
+        "name": "cap-capture-verified",
+        "files": 1,
+        "passed": 9,
+        "sha256": "ca791c829d8e7f94b3f9aadef5b85f46cfa2f72772fabe53d87f1fc2d2f30554"
+      },
+      {
+        "name": "platform-security-verified",
+        "files": 18,
+        "passed": 272,
+        "sha256": "9bc57eac2200625709264258c4883c017b6dc00d11642edcc8e3b70582143c68"
+      }
+    ],
+    "windowsRun": 46719296864,
+    "windowsStatus": "failed"
+  },
+  "chatSettingsBatch": {
+    "baseline": "7b602fbd3ba2f59566b20f3eed822062d1c27e09",
+    "files": 34,
+    "passed": 345,
+    "failed": 1,
+    "skipped": 13,
+    "typecheck": "passed",
+    "lint": "passed",
+    "knownLocalFailure": "cloud-lending file symlink safety: EPERM on this workstation. Existing assertion remains enabled.",
+    "fullWindowsRerun": false,
+    "installed": false,
+    "reports": [
+      {
+        "name": "chat-settings-boundaries",
+        "omit": [
+          "/server/memory-routes.test.ts"
+        ],
+        "sha256": "f281435d89302c81aab57e36b4846dad7fb2a528e994239bf145a00899100930"
+      },
+      {
+        "name": "memory-import-model-rerun",
+        "omit": [
+          "/server/mistral-key-flow.test.ts"
+        ],
+        "sha256": "33d9d43bf9524d97a22ef8803e3ba665b3d32b09bba37804653afeca035219e0"
+      }
+    ]
+  },
+  "partialWindowsRun": {
+    "run": 46728565364,
+    "sha": "556173e34b53851bdbf1fc57f2548de20740fd3e",
+    "validShards": 5,
+    "emptyShards": [
+      3,
+      6,
+      8
+    ],
+    "passed": 25035,
+    "failed": 59,
+    "skipped": 733,
+    "failedFiles": 33,
+    "installed": false
+  },
+  "piModelAndEvalBatch": {
+    "baseline": "556173e34b53851bdbf1fc57f2548de20740fd3e",
+    "files": 10,
+    "passed": 84,
+    "failed": 0,
+    "skipped": 0,
+    "fullWindowsRerun": false,
+    "installed": false,
+    "typecheck": "passed",
+    "lint": "passed",
+    "actionlint": "passed",
+    "reports": [
+      {
+        "name": "model-and-evals-verified",
+        "passed": 16,
+        "files": 5,
+        "sha256": "734543c178767ce246399ff9e8deafb0f99ab0192c87b47b7e46b864be6233cc"
+      },
+      {
+        "name": "room-access-pi",
+        "passed": 24,
+        "files": 1,
+        "sha256": "c24930f9f6e5486bccafd8d6b4276d448ea647f48c035f52a440375e137b93a3"
+      },
+      {
+        "name": "current-conversation-surfaces-rerun",
+        "passed": 44,
+        "files": 4,
+        "sha256": "0077e0856e7f56913e95b068950c225cdc8e4be7809c957b6c8feeef70734701"
+      }
+    ]
+  },
+  "piAccountCloudAndUiBatch": {
+    "partialRun": 46732147866,
+    "partialSha": "bf52c566be638745acf6b1cba6cce334bbabc407",
+    "partialTests": {
+      "passed": 24351,
+      "failed": 51,
+      "skipped": 527
+    },
+    "completedCiRun": 46735189218,
+    "completedCiSha": "e3a57f0a8e11b1e453e6752f8526b11057ca11bf",
+    "credentialLifecycleTests": 3,
+    "focused": [
+      {
+        "report": "cloud-accounts-docs.json",
+        "passed": 59,
+        "skipped": 0,
+        "files": [
+          "scripts/testing/secret-card-descriptions.test.ts",
+          "server/claude-account-api.test.ts",
+          "server/cloud-lending.e2e.test.ts",
+          "server/cloud-sync.e2e.test.ts",
+          "server/skill-ai-bot-docs.test.ts"
+        ]
+      },
+      {
+        "report": "account-ui-final.json",
+        "passed": 237,
+        "skipped": 6,
+        "files": [
+          "server/antigravity-account-api.test.ts",
+          "server/claude-endpoints.test.ts",
+          "server/codex-endpoints.test.ts",
+          "server/credential-store.test.ts",
+          "src/components/ChatMarkdown.block-actions.test.ts",
+          "src/components/ChatMarkdown.streaming.test.ts",
+          "src/components/ChatMarkdown.test.ts",
+          "src/components/RoutineCalendarPage.simple.test.ts",
+          "src/components/RoutineScheduleNote.test.ts",
+          "server/routes/instances-antigravity-native.test.ts"
+        ]
+      },
+      {
+        "report": "cloud-move-pi.json",
+        "passed": 2,
+        "skipped": 0,
+        "files": [
+          "server/cloud-send-kinds.e2e.test.ts"
+        ]
+      }
+    ],
+    "fullWindowsRerun": false,
+    "installedGate": "not run",
+    "weLink": "deferred per user"
+  }
+}

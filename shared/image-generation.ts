@@ -79,7 +79,6 @@ export interface ImageSlotConfig {
 
 export interface ImageGenerationConfig {
   primary?: ImageSlotConfig;
-  fallback?: ImageSlotConfig;
   maxPerTurn?: number;
   /** Sent only to GPT-Image-2.6 models; they use high when it is unset. */
   complexity?: ImageComplexity;

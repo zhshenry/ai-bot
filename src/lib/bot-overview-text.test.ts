@@ -42,7 +42,9 @@ describe("the server's other overview lines", () => {
 
   it("read exactly as the server wrote them in English", () => {
     for (const line of lines) expect(overviewLineText(line)).toBe(line);
-    expect(recentChangeText("soul: 120 → 340 bytes")).toBe("soul: 120 → 340 bytes");
+    expect(recentChangeText("soul: 120 → 340 bytes")).toBe("role instructions: 120 → 340 bytes");
+    expect(recentChangeText("title: Writer → Editor")).toBe("job: Writer → Editor");
+    expect(recentChangeText("description: old → new")).toBe("public display description: old → new");
   });
 
   it("are worded in Chinese, the app names, folders, quotes and department names kept as data", () => {
@@ -62,7 +64,7 @@ describe("the server's other overview lines", () => {
       "监听“Orders”webhook。",
     ]);
     expect(overviewLineText("Computer preference: Local VM, which isn't available on My Cloud.")).toBe("工作位置：私有桌面，它在 My Cloud 上不可用。");
-    expect(recentChangeText("soul: 120 → 340 bytes")).toBe("长期指示: 120 → 340 bytes");
+    expect(recentChangeText("soul: 120 → 340 bytes")).toBe("角色设定: 120 → 340 bytes");
     expect(recentChangeText("mystery: a → b")).toBe("mystery: a → b");
     expect(overviewLineText("A line from a newer server.")).toBe("A line from a newer server.");
   });

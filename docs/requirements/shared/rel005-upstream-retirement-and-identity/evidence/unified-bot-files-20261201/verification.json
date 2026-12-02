@@ -1,0 +1,85 @@
+{
+  "passed": 185,
+  "failed": 0,
+  "skipped": [
+    {
+      "name": "sharedProjectFolder never shares a folder whose link resolves into the data folder, while a link out stays shareable",
+      "status": "skipped"
+    },
+    {
+      "name": "sharedProjectFolder returns the folder a link resolved to at check time, so retargeting it cannot move a shared task",
+      "status": "skipped"
+    },
+    {
+      "name": "sharedProjectFolder checks the data root as it really resolves, so a linked data folder is still a boundary",
+      "status": "skipped"
+    },
+    {
+      "name": "sharedProjectFolder still validates a linked folder as a plain working folder",
+      "status": "skipped"
+    }
+  ],
+  "files": [
+    {
+      "file": "server/bot-cwd.test.ts",
+      "passed": 11
+    },
+    {
+      "file": "src/components/ComputerFilesPane.test.ts",
+      "passed": 25
+    },
+    {
+      "file": "src/lib/computer-panel-focus.test.ts",
+      "passed": 13
+    },
+    {
+      "file": "src/components/bot-settings/AccessSection.test.ts",
+      "passed": 26
+    },
+    {
+      "file": "src/components/bot-panel/DetailsTab.execution.dom.test.ts",
+      "passed": 1
+    },
+    {
+      "file": "src/components/bot-panel/page-registry.test.ts",
+      "passed": 18
+    },
+    {
+      "file": "src/components/bot-panel/panel-link.test.ts",
+      "passed": 7
+    },
+    {
+      "file": "src/components/bot-panel/PanelShell.dom.test.ts",
+      "passed": 28
+    },
+    {
+      "file": "src/components/bot-panel/side-panel.dom.test.ts",
+      "passed": 4
+    },
+    {
+      "file": "server/routes/bot-patch.test.ts",
+      "passed": 52
+    }
+  ],
+  "runtime": {
+    "cwdMatchesMainChat": true,
+    "sdkCwd": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\unified-bot-files-20261201\\folders\\工作项目-很长的文件夹名称-用于窄窗换行验证",
+    "sdkSessionReset": true,
+    "conversationRetained": true,
+    "noImplicitFolderGrant": true,
+    "unauthorizedFileAccessStatus": 403,
+    "oldFileRetained": "Existing file stays in its old folder."
+  },
+  "geometry": {
+    "content": "工作文件夹更改文件夹C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\unified-bot-files-20261201\\folders\\工作项目-很长的文件夹名称-用于窄窗换行验证更改后用于 Bot 的后续执行，已有文件留在原处。额外文件夹的访问权限需另行授权。使用私有文件夹已授权文件夹在此聊天中更改Folder Check 在此聊天中创建或更改的文件会显示在这里。",
+    "focus": "更改文件夹",
+    "height": 800,
+    "overflow": false,
+    "width": 430
+  },
+  "scope": {
+    "isolatedOnly": true,
+    "published": false,
+    "installedElectronPickerTested": false
+  }
+}

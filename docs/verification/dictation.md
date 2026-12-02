@@ -4,7 +4,7 @@ The same two synthetic utterances in the isolated browser fixture:
 
 | Before: the first sentence is lost | After: both sentences and the stop control remain |
 | --- | --- |
-| ![Original composer](../screenshots/dictation/before.png) | ![Fixed composer](../screenshots/dictation/after.png) |
+| Original composer（历史附件未随仓归档，不能作为当前通过证据；原路径：`../screenshots/dictation/before.png`） | Fixed composer（历史附件未随仓归档，不能作为当前通过证据；原路径：`../screenshots/dictation/after.png`） |
 
 Run the regression tests with synthetic Japanese text:
 
@@ -17,12 +17,12 @@ pnpm exec vitest run scripts/testing/dictation.e2e.test.ts --maxWorkers=1
 Launch the isolated fake-engine browser fixture:
 
 ```sh
-node --experimental-strip-types scripts/control-omb.ts ui launch --entry dictation
+node --experimental-strip-types scripts/control-ai-bot.ts ui launch --entry dictation
 ```
 
 Use its printed `ui` handle for every command. Click `Start dictation` with
-`control-omb ui click --ui HANDLE --name ...`. This fixture never opens a microphone.
-With `control-omb ui eval --ui HANDLE --js ...`, call:
+`control-ai-bot ui click --ui HANDLE --name ...`. This fixture never opens a microphone.
+With `control-ai-bot ui eval --ui HANDLE --js ...`, call:
 
 ```js
 window.dictationFixture.hear({ text: "架空の一文目。", partial: true, utteranceFinal: true, speechStart: 0 });

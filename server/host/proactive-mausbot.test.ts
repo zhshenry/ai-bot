@@ -16,6 +16,7 @@ import { BRIEF_FILE } from "./brief.ts";
 import { createProactive, WATCH_FILE, WATCH_NAME } from "./proactive.ts";
 import { proactiveOwner } from "./proactive-owner.ts";
 import { CHECKS_FILE } from "./routine-checks.ts";
+import { WATCH_INSTRUCTIONS } from "./default-watch.ts";
 
 // MausBot owns the proactive side: the "Keep an eye on my day" routine, the brief and the add-a-key suggestion. Each
 // `start()` reads the store, the routines and the proactive files from disk, as the server does when it starts.
@@ -56,11 +57,19 @@ const watchRun = (routine: Routine, fields: Partial<RoutineRun>): RoutineRun => 
 });
 
 /** An install from before MausBot owned the watch: its Chief made it, and MausBot joined later. */
+function savedWatch(place: ReturnType<typeof start>, bot: BotRecord) {
+  const routine = place.routines.create({ name: WATCH_NAME, prompt: WATCH_INSTRUCTIONS, botId: bot.id, enabled: true,
+    schedule: { type: "interval", everyMinutes: 15, anchorAt: Date.now() + 60_000 }, checks: ["calendar", "mail", "runs"],
+    access: "read-and-draft", deliver: "brief" });
+  writeFileSync(join(DATA_DIR, WATCH_FILE), JSON.stringify({ version: 1, routineId: routine.id, createdAt: routine.createdAt }));
+  return routine;
+}
+
 function existingInstall() {
   const first = start();
   const clive = first.store.createBot({ name: "Clive" });
   first.store.setChiefOfStaff(clive.id);
-  const watch = first.proactive.ensureWatch()!;
+  const watch = savedWatch(first, clive);
   expect(watch.botId).toBe(clive.id);
   return { first, clive, watch };
 }
@@ -71,25 +80,25 @@ describe("MausBot keeps an eye on the day", () => {
     rmSync(DATA_DIR, { recursive: true, force: true });
   });
 
-  it("on a new install, its MausBot is the Chief and gets the one watch, once", () => {
+  it("on a new install, AI Bot is the Chief without an automatic external-app watch", () => {
     const first = start();
     first.store.seedIfEmpty();
     const maus = ensureDefaultBot(first.store, { dataDir: DATA_DIR })!;
     expect(maus).toMatchObject({ chiefOfStaff: true, defaultBot: {} });
-    expect(first.proactive.ensureWatch()).toMatchObject({ name: WATCH_NAME, botId: maus.id, enabled: true });
+    expect(first.proactive.ensureWatch()).toBeNull();
     const again = start();
     expect(again.proactive.ensureWatch()).toBeNull();
-    expect(again.briefing().map((routine) => routine.botId)).toEqual([maus.id]);
+    expect(again.briefing()).toEqual([]);
   });
 
-  it("on an install where MausBot comes later, the watch is made on MausBot, not the Chief", () => {
+  it("adding AI Bot to an existing install does not create an external-app watch", () => {
     const first = start();
     const clive = first.store.createBot({ name: "Clive" });
     first.store.setChiefOfStaff(clive.id);
     const maus = ensureDefaultBot(first.store, { dataDir: DATA_DIR })!;
     expect(proactiveOwner(first.store)?.id).toBe(maus.id);
-    expect(first.proactive.ensureWatch()!.botId).toBe(maus.id);
-    expect(start().briefing()).toHaveLength(1);
+    expect(first.proactive.ensureWatch()).toBeNull();
+    expect(start().briefing()).toHaveLength(0);
   });
 
   it("on an existing install, the Chief's watch moves to MausBot once, exactly as the person left it", async () => {
@@ -218,7 +227,7 @@ describe("MausBot keeps an eye on the day", () => {
     expect(after.notified.at(-1)).toMatchObject({ kind: "brief", botId: maus.id, threadId: hidden.threadId });
     expect(await after.proactive.brief.active("desktop", "UTC")).toMatchObject({ open: { botId: maus.id, threadId: hidden.threadId } });
     await after.proactive.checks.check(moved, { manual: true });
-    expect(after.store.messagesFor(hidden.threadId).filter((message) => message.setupSuggestion)).toHaveLength(1);
+    expect(after.store.messagesFor(hidden.threadId).filter((message) => message.setupSuggestion)).toEqual([]);
     expect(after.store.messagesFor(clive.threadId).filter((message) => message.setupSuggestion)).toEqual([]);
     expect(watch.id).toBe(moved.id);
   });
@@ -280,13 +289,13 @@ describe("MausBot keeps an eye on the day", () => {
     const cloud = start();
     cloud.store.seedIfEmpty();
     const starter = ensureDefaultBot(cloud.store, { dataDir: DATA_DIR })!;
-    const own = cloud.proactive.ensureWatch()!;
+    const own = savedWatch(cloud, starter);
     expect(own.botId).toBe(starter.id);
     const take = async (key: string, record: unknown, runs?: unknown) => {
       let status = 0;
       await moveKindsRoute(deps(cloud), { path: "/api/cloud-send/kind", method: "PUT", url: new URL("http://127.0.0.1/api/cloud-send/kind"), auth: {} as never, req: {} as never,
         res: { setHeader() {} } as never, json: ((_res: unknown, code: number) => { status = code; }) as never,
-        readBody: (async () => ({ v: 1, key, dataDir: "/Users/amit/.openmausbot", record, ...(runs ? { runs } : {}) })) as never });
+        readBody: (async () => ({ v: 1, key, dataDir: "/Users/amit/.aibot", record, ...(runs ? { runs } : {}) })) as never });
       return status;
     };
     cloud.store.createBot({ name: "Clive" }, { id: clive.id, seedMessages: false });

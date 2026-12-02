@@ -100,27 +100,27 @@ describe("native image providers", () => {
     await expect(generateImage(config("bailian"), { prompt: "owl" }, { fetchImpl })).rejects.toThrow("invalid image data");
   });
 
-  it("uses a backup only when the first supplier has not started work", async () => {
-    const cfg = config("seedream"); cfg.imageGen!.fallback = { provider: "bailian" };
+  it("keeps native failures and downloads on the selected supplier", async () => {
+    const cfg = config("seedream"); Object.assign(cfg.imageGen!, { fallback: { provider: "bailian" } });
     const fetchImpl = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response("key rejected", { status: 401 })).mockResolvedValueOnce(bailianImage()).mockResolvedValueOnce(new Response(PNG));
-    expect(await generateImage(cfg, { prompt: "owl" }, { fetchImpl })).toMatchObject({ provider: "bailian", usedFallback: true });
-    expect(fetchImpl).toHaveBeenCalledTimes(3);
-    cfg.imageGen!.primary = { provider: "bailian" }; cfg.imageGen!.fallback = { provider: "seedream" };
+    await expect(generateImage(cfg, { prompt: "owl" }, { fetchImpl })).rejects.toThrow("HTTP 401");
+    expect(fetchImpl).toHaveBeenCalledOnce();
+    cfg.imageGen!.primary = { provider: "bailian" }; Object.assign(cfg.imageGen!, { fallback: { provider: "seedream" } });
     fetchImpl.mockReset().mockResolvedValueOnce(bailianImage()).mockRejectedValueOnce(new Error("download failed"));
     await expect(generateImage(cfg, { prompt: "owl" }, { fetchImpl })).rejects.toThrow("download");
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
   it("recognizes a native pre-start business refusal without exposing its message", async () => {
-    const cfg = config("bailian"); cfg.imageGen!.fallback = { provider: "seedream" };
+    const cfg = config("bailian"); Object.assign(cfg.imageGen!, { fallback: { provider: "seedream" } });
     const fetchImpl = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json({ code: "InvalidApiKey", message: "fixture-bailian-key" })).mockResolvedValueOnce(inlineImage());
-    const image = await generateImage(cfg, { prompt: "owl" }, { fetchImpl });
-    expect(image.usedFallback).toBe(true); expect(image.baseError).not.toContain("fixture-bailian-key");
+    await expect(generateImage(cfg, { prompt: "owl" }, { fetchImpl })).rejects.toThrow("Bailian rejected image generation");
+    expect(fetchImpl).toHaveBeenCalledOnce();
   });
 
   it("cancels a download without starting a second billable generation", async () => {
     const controller = new AbortController();
-    const cfg = config("bailian"); cfg.imageGen!.fallback = { provider: "seedream" };
+    const cfg = config("bailian"); Object.assign(cfg.imageGen!, { fallback: { provider: "seedream" } });
     const fetchImpl = vi.fn<typeof fetch>().mockResolvedValueOnce(bailianImage()).mockImplementationOnce((_url, init) => new Promise((_resolve, reject) => init!.signal!.addEventListener("abort", () => reject(init!.signal!.reason), { once: true })));
     const pending = generateImage(cfg, { prompt: "owl" }, { fetchImpl, signal: controller.signal });
     const check = expect(pending).rejects.toThrow("cancelled");
@@ -159,16 +159,16 @@ describe("native image credential persistence", () => {
   });
 
   it("clears a running environment credential when a direct config save changes its destination", () => {
-    vi.stubEnv("OMB_BAILIAN_IMAGE_KEY", "fixture-environment-key");
+    vi.stubEnv("AI_BOT_BAILIAN_IMAGE_KEY", "fixture-environment-key");
     saveConfig({ imageGen: { bailianUrl: BAILIAN_IMAGE_URL, bailianKey: "fixture-stored-key" } });
     expect(loadConfig().imageGen?.bailianKey).toBe("fixture-environment-key");
     saveConfig({ imageGen: { bailianUrl: "https://new-workspace.cn-beijing.maas.aliyuncs.com/api/v1" } });
-    expect(process.env.OMB_BAILIAN_IMAGE_KEY).toBeUndefined();
+    expect(process.env.AI_BOT_BAILIAN_IMAGE_KEY).toBeUndefined();
     expect(loadConfig().imageGen?.bailianKey).toBe("");
   });
 
   it("removes both new credentials from engine child environments", () => {
-    const env = { OMB_SEEDREAM_IMAGE_KEY: "seedream", omb_bailian_image_key: "bailian", PUBLIC: "keep" };
+    const env = { AI_BOT_SEEDREAM_IMAGE_KEY: "seedream", ai_bot_bailian_image_key: "bailian", PUBLIC: "keep" };
     stripWorkspaceCredentialEnv(env); expect(env).toEqual({ PUBLIC: "keep" });
   });
 });

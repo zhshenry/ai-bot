@@ -132,7 +132,7 @@ afterEach(async () => {
 });
 
 async function fixture(script: Script, provider: Provider = "openai-compat", apiKey = API_KEY_CANARY) {
-  const directory = mkdtempSync(join(tmpdir(), "omb-chat-tools-"));
+  const directory = mkdtempSync(join(tmpdir(), "aibot-chat-tools-"));
   const requests: ChatRequest[] = [];
   const rpcStarted = deferred<{ name: string; args: Record<string, unknown> }>();
   const server = createServer(async (request, response) => {
@@ -1530,7 +1530,7 @@ describe("a turn with the person's Windows computer, the built-in browser and th
     const others = { localComputer: { ...catalog(CUA_DRIVER_WINDOWS_TOOLS), scope: "local-computer" as const }, browser: catalog(syntheticToolNames("agent_browser", 32)), data: catalog(syntheticToolNames("table", 5)), ...more };
     const names = Object.entries(others).flatMap(([key, server]) => key === "localComputer" ? ["computer"] : key === "custom" ? Object.keys(server as object) : [key]);
     // Started once the turn's tool session has every other server in hand, so the ones that start in the background are listed from the first request.
-    const gates = mkdtempSync(join(tmpdir(), "omb-chat-tools-settled-"));
+    const gates = mkdtempSync(join(tmpdir(), "aibot-chat-tools-settled-"));
     cleanups.push(() => removeTempDir(gates));
     mountSettled.gates = gates;
     return { ...others, agents: catalog(syntheticToolNames("agent", agents), { after: names.map((name) => join(gates, name)) }) };
@@ -1554,7 +1554,7 @@ describe("a turn with the person's Windows computer, the built-in browser and th
   });
 
   it("lists fewer tools when servers that joined after a tool call go past the provider's limit", async () => {
-    const gate = mkdtempSync(join(tmpdir(), "omb-chat-tools-gate-"));
+    const gate = mkdtempSync(join(tmpdir(), "aibot-chat-tools-gate-"));
     cleanups.push(() => removeTempDir(gate));
     const go = join(gate, "go");
     const notes = catalog(syntheticToolNames("note", 5), { after: [go] });
@@ -1588,7 +1588,7 @@ describe("a turn with the person's Windows computer, the built-in browser and th
     await f.start({ integrations: integrations(42) });
     expect(await f.completed()).toMatchObject({ ok: true });
     const names = f.requests[0].tools!.map((tool) => tool.function.name);
-    expect(names).toHaveLength(115);
+    expect(names).toHaveLength(108);
     expect(names).toContain("ask_user");
     expect(names).toEqual(expect.arrayContaining(syntheticToolNames("agents_agent", 42)));
     expect(names).toEqual(expect.arrayContaining(["computer_click", "computer_type_text", "computer_get_window_state"]));
@@ -1614,14 +1614,14 @@ describe("a turn with the person's Windows computer, the built-in browser and th
 
   it("reaches a configured server past the limit through the tool search, says so in one line, and keeps the bot's tool budget", async () => {
     const f = await fixture((_body, response) => answer(response));
-    await f.start({ botId: "mira", integrations: integrations(42, { custom: { notes: catalog(syntheticToolNames("note", 14)) } }) });
+    await f.start({ botId: "mira", integrations: integrations(42, { custom: { notes: catalog(syntheticToolNames("note", 21)) } }) });
     expect(await f.completed()).toMatchObject({ ok: true });
     const names = f.requests[0].tools!.map((tool) => tool.function.name);
-    expect(names).toHaveLength(118);
+    expect(names).toHaveLength(111);
     expect(names.slice(-4)).toEqual(["mcp_search_tools", "mcp_describe_tool", "mcp_call_tool", "ask_user"]);
     expect(f.recorder.events.filter((event) => event.type === "runtime.notice").map((event) => (event as { message: string }).message))
       .toEqual([`To fit the model's 128-tool limit, the tools of "notes" are reached through the tool search this turn.`]);
-    expect(toolBudgetOf("mira")).toEqual({ limit: 128, listed: 117, servers: [{ name: "notes", tools: 14, direct: false }] });
+    expect(toolBudgetOf("mira")).toEqual({ limit: 128, listed: 110, servers: [{ name: "notes", tools: 21, direct: false }] });
   });
 
   it("lists fewer tools once when the provider names a lower limit, learns it for the next turn, and runs the turn", async () => {
@@ -1636,7 +1636,7 @@ describe("a turn with the person's Windows computer, the built-in browser and th
       await f.start({ botId: "ines", integrations: integrations(42, { custom: { notes: catalog(syntheticToolNames("note", 14)) } }) });
       expect(await f.completed()).toMatchObject({ ok: true });
     } finally { console.warn = warn; }
-    expect(f.requests.map((request) => request.tools!.length)).toEqual([118, 110]);
+    expect(f.requests.map((request) => request.tools!.length)).toEqual([122, 110]);
     expect(f.requests[1].tools!.map((tool) => tool.function.name).slice(-4)).toEqual(["mcp_search_tools", "mcp_describe_tool", "mcp_call_tool", "ask_user"]);
     expect(f.recorder.events).toContainEqual(expect.objectContaining({ type: "runtime.notice",
       message: `To fit the model's 110-tool limit, the tools of "notes" are reached through the tool search this turn.` }));

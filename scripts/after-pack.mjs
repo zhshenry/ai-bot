@@ -1,7 +1,6 @@
 import { chmod, lstat, readFile, readdir } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
-import { LICENSE_FILES } from "./cua-linux-release.mjs";
 import {
   executableTarget,
   verifyCloudflaredExecutable,
@@ -49,7 +48,6 @@ async function validateCloudflared(resources, platform, required) {
   await requireRegularFile(executable, unixMode);
   const target = executableTarget(await readFile(executable));
   const allowed = {
-    linux: new Set(["linux-x64"]),
     win32: new Set(["win32-x64"]),
   }[platform];
   if (!allowed?.has(target)) {
@@ -97,6 +95,7 @@ async function validateDuckdb(resources, platform, arch, required) {
 // repair and revalidate the exact tree after resources are copied and before
 // either artifact target is assembled.
 export default async function afterPack(context) {
+  if (context.electronPlatformName === "linux") throw new Error("Linux packaging has been retired.");
   const resources = context.packager?.getResourcesDir?.(context.appOutDir) ?? (
     path.join(context.appOutDir, "resources")
   );
@@ -116,18 +115,4 @@ export default async function afterPack(context) {
   await validateDuckdb(resources, context.electronPlatformName, arch, Boolean(context.packager));
 
 
-  if (context.electronPlatformName !== "linux") return;
-
-  const cuaRoot = path.join(resources, "cua-linux-x64");
-  const licenses = path.join(cuaRoot, "licenses");
-  for (const directory of [context.appOutDir, resources, cuaRoot, licenses]) {
-    await requireRealDirectory(directory);
-  }
-  for (const executable of ["cua-driver", "cua-cursor-theme"]) {
-    await requireRegularFile(path.join(cuaRoot, executable), 0o755);
-  }
-  await requireRegularFile(path.join(cuaRoot, "release.json"), 0o644);
-  for (const license of LICENSE_FILES) {
-    await requireRegularFile(path.join(licenses, license), 0o644);
-  }
 }

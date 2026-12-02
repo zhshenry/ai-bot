@@ -1,0 +1,49 @@
+{
+  "invalid": [
+    {
+      "status": 400,
+      "error": "Routine occurrences must be at least 5 minutes apart"
+    },
+    {
+      "status": 400,
+      "error": "Flexible timing needs earlyMinutes and lateMinutes from 0 to 1440"
+    },
+    {
+      "status": 400,
+      "error": "Choose a valid IANA timezone such as Asia/Shanghai or UTC"
+    }
+  ],
+  "defaultRecurring": {
+    "type": "flexible",
+    "earlyMinutes": 15,
+    "lateMinutes": 15
+  },
+  "defaultOnce": {
+    "type": "exact"
+  },
+  "timeZone": "Asia/Shanghai",
+  "legacyFieldsPreserved": true,
+  "silentOutputKept": true,
+  "silentNotPosted": true,
+  "chatPosted": true,
+  "runs": [
+    {
+      "id": "c8ec2df2-0370-4353-9de1-870f69353b18",
+      "status": "completed",
+      "resultMode": "chat",
+      "report": {
+        "state": "posted",
+        "threadId": "75041baf-cb85-4c9e-828b-c3c2cb7d3aee",
+        "messageId": "54483381-76f2-48f3-b0eb-5935fc8cce44"
+      }
+    },
+    {
+      "id": "cd32a8d0-1a78-4eeb-b0a7-13f80e32df7c",
+      "status": "completed",
+      "resultMode": "silent",
+      "report": {
+        "state": "quiet"
+      }
+    }
+  ]
+}

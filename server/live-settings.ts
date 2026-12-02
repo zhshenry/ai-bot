@@ -50,7 +50,7 @@ export function liveCallEndpoint(cfg: LiveConfig, env: NodeJS.ProcessEnv = proce
 
 export function liveSetupProblem(cfg: LiveConfig): string | null {
   const provider = cfg.live?.provider;
-  const missing = provider === "qwen" || provider === "doubao" ? "Configure the domestic realtime service address, model and dedicated credential in Settings → AI → Realtime calls." : provider === "azure" ? LIVE_NEEDS_AZURE : provider === "gemini" ? LIVE_NEEDS_GEMINI
+  const missing = provider === "qwen" || provider === "doubao" ? "Configure the domestic realtime service address, model and dedicated credential in Settings → AI → Voice and calls → Realtime calls." : provider === "azure" ? LIVE_NEEDS_AZURE : provider === "gemini" ? LIVE_NEEDS_GEMINI
     : provider === "custom" ? LIVE_NEEDS_CUSTOM : LIVE_NEEDS_KEY;
   if (!liveCallKey(cfg)) return missing;
   return liveCallEndpoint(cfg) ? null : missing;

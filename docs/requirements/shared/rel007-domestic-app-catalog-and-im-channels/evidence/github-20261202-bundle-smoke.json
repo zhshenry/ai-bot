@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "scope": "Compiled remote proxy with owned synthetic GitHub endpoint and isolated HOME; no real GitHub account or issue.",
+  "checks": [
+    "Compiled proxy authenticates with a PAT header, initializes and lists Issue tools through the official GitHub URL.",
+    "Compiled proxy reads a synthetic Issue and creates exactly one synthetic Issue for an authorized caller."
+  ],
+  "fixtureHomeRemoved": true
+}

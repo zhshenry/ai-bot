@@ -13,7 +13,7 @@ const LEASE_NAME = "openmausbot-server.lease";
 const roots = [];
 
 function temporaryDirectory(name = "data") {
-  const root = mkdtempSync(path.join(tmpdir(), "omb-electron-lease-"));
+  const root = mkdtempSync(path.join(tmpdir(), "aibot-electron-lease-"));
   roots.push(root);
   const dataDir = path.join(root, name);
   mkdirSync(dataDir, { recursive: true });

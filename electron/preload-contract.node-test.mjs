@@ -6,10 +6,11 @@ import test from "node:test";
 // Node tests run without Electron: satisfy preload's require("electron") from the require cache; the real preload still runs.
 const require = createRequire(import.meta.url);
 // The company desktop's keys are part of the bridge too: the test looks at the whole of it.
-process.argv.push("--omb-company-desktop=1");
+process.argv.push("--aibot-company-desktop=1");
 const exposed = { api: null };
+const invoked = [];
 const fakeElectron = {
-  ipcRenderer: { on: () => undefined, removeListener: () => undefined, invoke: async () => undefined, send: () => undefined },
+  ipcRenderer: { on: () => undefined, removeListener: () => undefined, invoke: async (channel) => { invoked.push(channel); }, send: () => undefined },
   contextBridge: { exposeInMainWorld: (_name, api) => { exposed.api = api; } },
   webUtils: { getPathForFile: () => "" },
 };
@@ -37,4 +38,12 @@ test("a Cloud or server page keeps the bridge keys it had, and the home page its
   const remote = new Set(listed("REMOTE_SAFE")), home = new Set([...remote, ...listed("HOME_PAGE")]);
   for (const key of contract.remoteSafe) assert.ok(remote.has(key), `${key} left REMOTE_SAFE. ${KEEP}`);
   for (const key of contract.homePage) assert.ok(home.has(key), `${key} left the home page's bridge. ${KEEP}`);
+});
+
+test("retired USB viewing cannot poll, capture or send input through the old bridge", async () => {
+  const before = invoked.length;
+  assert.deepEqual(await exposed.api.androidDevice.status(), { available: false, reasonCode: "retired", devices: [] });
+  await assert.rejects(exposed.api.androidDevice.frame("PHONE1"), /no longer available/);
+  await assert.rejects(exposed.api.androidDevice.input("PHONE1", { type: "tap", x: 1, y: 1 }), /no longer available/);
+  assert.equal(invoked.length, before);
 });

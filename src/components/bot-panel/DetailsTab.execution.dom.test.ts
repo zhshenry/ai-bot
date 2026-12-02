@@ -29,7 +29,7 @@ it("opens execution records inside the current bot panel instead of replacing it
   try {
     flushSync(() => root.render(createElement(BotEditorStore, {
       value,
-      children: createElement(DetailsTab, { bot, derived: { botRoutines: [] } as never, onOpen }),
+      children: createElement(DetailsTab, { bot, derived: { botRoutines: [] } as never, onOpen, onOpenFiles: vi.fn() }),
     })));
     const entry = host.querySelector<HTMLButtonElement>('[data-panel-page="execution"]');
     expect(entry).not.toBeNull();

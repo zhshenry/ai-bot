@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { basename, join } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
+import { isRetiredWorkflowSource } from "../shared/retired-workflow.ts";
 import { mkdirSync, renameSync } from "node:fs";
 import { z } from "zod";
 
@@ -76,7 +77,7 @@ function loadSkillDirectory(directory: string): BundledSkill | null {
   return { manifest, instructions, directory };
 }
 
-export function loadBundledSkills(root = process.env.OMB_SKILLS_DIR || join(process.cwd(), "skills")): BundledSkill[] {
+export function loadBundledSkills(root = process.env.AI_BOT_SKILLS_DIR || join(process.cwd(), "skills")): BundledSkill[] {
   if (!existsSync(root)) return [];
   const skills: BundledSkill[] = [];
   for (const name of readdirSync(root).sort()) {
@@ -145,7 +146,7 @@ export function renderSkillInstructions(
 ): string {
   if (!selected.length) return "";
   return selected.map(({ manifest, instructions, directory }) =>
-    `\n\n<openmaus-skill id=${JSON.stringify(manifest.id)} version=${JSON.stringify(manifest.version)}${includeRoot ? ` root=${JSON.stringify(directory)}` : ""}>\n${instructions}\n</openmaus-skill>`,
+    `\n\n<aibot-skill id=${JSON.stringify(manifest.id)} version=${JSON.stringify(manifest.version)}${includeRoot ? ` root=${JSON.stringify(directory)}` : ""}>\n${instructions}\n</aibot-skill>`,
   ).join("");
 }
 
@@ -413,6 +414,7 @@ export function setLibrarySkillEveryBot(
 
 export function listLibrarySkills(root: string = skillsLibraryRoot()): LibrarySkillListing[] {
   return Object.values(readSkillLibraryIndex(root))
+    .filter((entry) => !isRetiredWorkflowSource(entry.source))
     .map((entry) => librarySkillListing(root, entry))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -512,7 +514,7 @@ function storeLibraryFolder(
 export function readLibrarySkillFile(name: string, root: string = skillsLibraryRoot()): string | null {
   if (!isSkillName(name)) return null;
   const entry = readSkillLibraryIndex(root)[name];
-  if (!entry) return null;
+  if (!entry || isRetiredWorkflowSource(entry.source)) return null;
   try {
     const text = readFileSync(join(librarySkillDirectory(root, name), "SKILL.md"), "utf8");
     return sha256Hex(text) === entry.sha256 ? text : null;

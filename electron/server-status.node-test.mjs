@@ -150,13 +150,14 @@ test("the network coming back, the app in front and a wake each retry; the page'
   const on = (name, fn) => events.set(name, fn);
   installServerStatus({ ipcMain: { handle: (channel, fn) => handlers.set(channel, fn) }, guard: (_channel, fn) => fn, status, app: { on }, powerMonitor: { on }, online: () => online, setInterval: (fn) => { tick = fn; return {}; } });
   assert.deepEqual(await handlers.get("environments:status")(), []);
-  handlers.get("environments:retry")({}, "vps");
-  handlers.get("environments:retry")({}, { id: "x" });
+  for (const target of ["vps", { id: "x" }]) {
+    assert.throws(() => handlers.get("environments:retry")({}, target), /Remote device management has been retired/);
+  }
   events.get("browser-window-focus")();
   events.get("resume")();
   tick();
   online = true;
   tick();
   tick();
-  assert.deepEqual(calls, ["sync", "sync", ["retry", "vps"], "sync", ["retry", undefined], ["retry", undefined], ["retry", undefined], ["retry", undefined]]);
+  assert.deepEqual(calls, ["sync", ["retry", undefined], ["retry", undefined], ["retry", undefined]]);
 });

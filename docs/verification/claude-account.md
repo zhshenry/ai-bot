@@ -43,7 +43,7 @@ pnpm build
 
 Confirmation after a forced error; the real Settings surface remains retryable:
 
-![Claude sign-out confirmation](evidence/claude-account/confirmation.png)
+Claude sign-out confirmation（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/claude-account/confirmation.png`）
 
 This offline check does not prove a real Anthropic account login or OS
 credential-store operation. No provider login was used for this review.

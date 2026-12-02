@@ -1,9 +1,10 @@
 // One section of the Apps page (PluginsPanel.tsx): its title, a note beside it, View all, and its apps in a grid.
-export function AppsSection({ id, gridRef, title, note, viewAll, after, children }: {
+export function AppsSection({ id, gridRef, title, note, description, viewAll, after, children }: {
   id: string;
   gridRef?: React.Ref<HTMLDivElement>;
   title: string;
   note?: string;
+  description?: string;
   viewAll?: { label: string; onClick: () => void };
   after?: React.ReactNode;
   children: React.ReactNode;
@@ -25,6 +26,7 @@ export function AppsSection({ id, gridRef, title, note, viewAll, after, children
           </button>
         )}
       </div>
+      {description && <p className="mb-2 px-2 text-[12px] leading-[18px] text-ink-secondary">{description}</p>}
       <div ref={gridRef} className="grid grid-cols-1 items-start gap-x-6 gap-y-1 @xl:grid-cols-2">{children}</div>
       {after}
     </section>

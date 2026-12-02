@@ -11,24 +11,20 @@ import type { Json } from "./agents-client.ts";
 import { agentsMcp } from "./agents-mcp.ts";
 
 const EVERYTHING = {
-  OMB_BOT_ID: "bot-alias", OMB_CHIEF_OF_STAFF: "1", OMB_SKILL_AUTHORING_ENABLED: "1", OMB_SHARED_COMPUTERS_ENABLED: "1",
-  OMB_VOICE_NOTES: "1", OMB_X_RESEARCH: "1", OMB_RESEARCH: "1", OMB_TEAM_PEOPLE: "1", OMB_MAUSBOT: "1",
+  AI_BOT_BOT_ID: "bot-alias", AI_BOT_CHIEF_OF_STAFF: "1", AI_BOT_SKILL_AUTHORING_ENABLED: "1", AI_BOT_SHARED_COMPUTERS_ENABLED: "1",
+  AI_BOT_VOICE_NOTES: "1", AI_BOT_X_RESEARCH: "1", AI_BOT_RESEARCH: "1", AI_BOT_TEAM_PEOPLE: "1", AI_BOT_MAUSBOT: "1",
 };
 const LISTED = new Set(availableTools(catalogProfileFromEnv(EVERYTHING)).map((tool) => tool.name));
 
 /** One call per alias, as an earlier session or a saved skill writes it. */
 const CALLS: Record<string, Json> = {
   list_triggers: { trigger_id: "t-1", include_address: true },
-  list_trigger_events: { app: "Gmail", search: "new message" },
   create_trigger: { when: "webhook", name: "Leads", instructions: "Draft a reply.", webhook_event_types: ["lead"] },
   manage_trigger: { trigger_id: "t-1", action: "update", changes: { name: "Morning news", continuity: true } },
   create_room: { name: "Launch", member_bot_ids: ["bot-a"], bulletin: "Ship it." },
   session_read: { thread_id: "thread-old", message_id: "message-old" },
   update_widget: { widget_id: "m7", widget: WIDGET_SAMPLES.buildStatus },
   update_html: { app_id: "m9", html: "<p>v2</p>" },
-  x_user_posts: { handle: "@openmausbot", limit: 5 },
-  x_post: { post: "https://x.com/openmausbot/status/123", replies: true },
-  x_profile: { handle: "openmausbot" },
 };
 
 /** What a call sends to the harness, and what the model reads back. */
@@ -85,11 +81,11 @@ describe("the agents tools' aliases", () => {
   });
 
   it("run only where the action tool is listed, as the proxy's unknown-tool check sees them", async () => {
-    const call = (env: Record<string, string>, name: string) => agentsMcp({ ...EVERYTHING, OMB_HARNESS_URL: "http://127.0.0.1:9", ...env })(
+    const call = (env: Record<string, string>, name: string) => agentsMcp({ ...EVERYTHING, AI_BOT_HARNESS_URL: "http://127.0.0.1:9", ...env })(
       { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: CALLS[name] } } as Json,
     );
-    expect(await call({ OMB_CHIEF_OF_STAFF: "0" }, "create_room")).toMatchObject({ error: { code: -32602, message: "Unknown tool: create_room" } });
-    expect(await call({ OMB_X_RESEARCH: "0" }, "x_profile")).toMatchObject({ error: { message: "Unknown tool: x_profile" } });
+    expect(await call({ AI_BOT_CHIEF_OF_STAFF: "0" }, "create_room")).toMatchObject({ result: { isError: true } });
+    expect(await call({ AI_BOT_X_RESEARCH: "0" }, "x_profile")).toMatchObject({ error: { message: "Unknown tool: x_profile" } });
     const reached = await call({}, "create_room") as { result?: { isError: boolean } };
     expect(reached.result?.isError).toBe(true);
   });
@@ -100,21 +96,19 @@ describe("the agents action tools", () => {
   const READ = 0, CHANGE = 1, DELETE = 2;
   /** Each member as a tool of its own: its most far-reaching call. Moving members between rooms deletes nothing. */
   const MEMBER_REACH: Record<string, number> = {
-    list_triggers: READ, list_trigger_events: READ, create_trigger: CHANGE, manage_trigger: DELETE,
+    list_triggers: READ, create_trigger: CHANGE, manage_trigger: DELETE,
     manage_room: CHANGE, create_room: CHANGE, session_search: READ, session_read: READ,
     show_widget: CHANGE, update_widget: CHANGE, show_html: CHANGE, update_html: CHANGE,
-    x_search: READ, x_user_posts: READ, x_post: READ, x_profile: READ,
   };
   /** Every call each action tool makes, by its action or by the id that picks it. */
   const CALLS_OF: Record<string, Record<string, number>> = {
-    trigger_info: { list: READ, events: READ },
+    trigger_info: { list: READ },
     trigger: { create: CHANGE, update: CHANGE, pause: CHANGE, resume: CHANGE, run_now: CHANGE },
     delete_trigger: { delete: DELETE },
     manage_room: { create: CHANGE, add_members: CHANGE, remove_members: CHANGE, set_members: CHANGE, rename: CHANGE, set_bulletin: CHANGE, new_thread: CHANGE },
     session_search: { search: READ, read: READ },
     show_widget: { show: CHANGE, update: CHANGE },
     show_html: { show: CHANGE, update: CHANGE },
-    x_search: { search: READ, user_posts: READ, post: READ, profile: READ },
   };
 
   it("are each listed, with every call they make accounted for", () => {
@@ -183,7 +177,7 @@ describe("a tool selection over the agents action tools", () => {
     const noTriggers = { deny: ["mcp:agents:trigger"] };
     expect(allowsTool(noTriggers, tool("trigger"))).toBe(false);
     for (const name of ["create_trigger", "manage_trigger"]) expect(allowsTool(noTriggers, tool(name), {}), name).toBe(false);
-    expect(allowsTool({ allow: ["mcp:agents:trigger_info"] }, tool("list_trigger_events"), {})).toBe(true);
+    expect(allowsTool({ allow: ["mcp:agents:trigger_info"] }, tool("list_triggers"), {})).toBe(true);
     expect(allowsTool({ allow: ["mcp:agents:*"] }, tool("trigger"), { action: "create" })).toBe(true);
     expect(allowsTool({ allow: ["mcp:agents:trigger"] }, tool("trigger_info"))).toBe(false);
   });

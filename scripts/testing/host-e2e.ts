@@ -1,7 +1,7 @@
 import { globSync } from "node:fs";
 import path from "node:path";
 
-// Most e2e files drive OMB's own logic through a real server and fake engines, which is the same on every OS, so CI
+// Most e2e files drive AI Bot's own logic through a real server and fake engines, which is the same on every OS, so CI
 
 // each one either has a test that never runs on Linux or depends on how the OS treats paths, processes or Chrome.
 export const E2E = /\.e2e\.test\.[cm]?[jt]s$/;
@@ -14,8 +14,7 @@ export const HOST_E2E: Readonly<Record<string, string>> = {
   "server/cloud-sync.e2e.test.ts": "a PC folder's paths and copies on the desktop's own file system",
   "server/desktop-computer.e2e.test.ts": "the desktop app's own server still using this computer, which Linux validates per runtime",
   "server/group-local-vm.e2e.test.ts": "This computer behind the control gate on Windows",
-  "server/headless-cli.e2e.test.ts": "the omb command line as a real process on each OS",
-  "server/host-lazy-claim.e2e.test.ts": "Auto on the person's own desktop, on Windows",
+  "server/headless-cli.e2e.test.ts": "the aibot command line as a real process on each OS",
   "server/long-running-chief.e2e.test.ts": "a teammate's screen call on the person's own desktop, Windows only",
   "server/portable-hermes.e2e.test.ts": "a portable Hermes install's launcher shims, which only Windows has",
   "server/room-roots.e2e.test.ts": "the host desktop fallback, Windows only",
@@ -30,7 +29,7 @@ export const HOST_E2E: Readonly<Record<string, string>> = {
 
 /** True on the CI shards that run only HOST_E2E of the e2e files. */
 export function hostE2eOnly(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env.OMB_VITEST_E2E === "host";
+  return env.AI_BOT_VITEST_E2E === "host";
 }
 
 /** Whether a repo-relative POSIX path is an e2e file that runs on Linux only. */

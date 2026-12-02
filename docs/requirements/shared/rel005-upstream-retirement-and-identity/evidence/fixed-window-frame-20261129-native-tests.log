@@ -1,0 +1,91 @@
+✔ two places or more: the rail's own page in a view at the window's left edge, and the page beside it moves over (9.2663ms)
+✔ a sheet of the rail's covers the whole window until it closes; only the rail's page may ask (0.8633ms)
+✔ each new document beside the rail is told again; with fewer than two places the rail goes and the page has the window (0.324ms)
+✔ the rail's page stays this app's rail: no other page, no new window; the window closing closes it (0.3569ms)
+✔ nothing to show: no view is made at all (0.2178ms)
+✔ the page beside the rail offers the button: hiding gives the page the whole window, and this desktop keeps the choice (1.0671ms)
+✔ only the page beside the rail, in its main frame, offers the button: never the rail's own page, a frame inside the page or another window (0.6004ms)
+✔ Switch to This computer: only the page beside the rail may ask, and main gets a settings page's plain name or nothing (0.7158ms)
+✔ after the page moves on, a hidden rail waits a few seconds for the new page's button: this app's page keeps it hidden, an older one gets it back (1.1786ms)
+✔ a page that stops responding, crashes or gives way to an error page gets the rail back (0.7802ms)
+✔ main's own wiring: the choice is this desktop's, and the pages hear the rail come and go (2.6802ms)
+✔ every page beside the rail, from any server, moves over by the rail's width at any zoom, and back when it goes (3.3598ms)
+✔ the rail's own page keeps its size at any zoom of this app's page (Chromium shares a host's zoom); no other page is touched (4.4998ms)
+✔ every page beside the rail, from any server, gets the button's bridge, learns only whether there is a rail to hide, and says when it draws the frame; the rail's own channels stay this app's (2.7727ms)
+✔ the accounts sheet holds the rail's page up, even for someone who hid the rail or has one place, and letting go puts things back (0.1347ms)
+✔ the rail's page that couldn't load (this app's server was restarting) loads again at the next refresh, so it isn't left a blank strip (0.1185ms)
+✔ retired promotional ids are ignored when reading or marking desktop notices (1.916ms)
+✔ a page on an older release keeps working with the longer list: its own ids record as before, and it never reads the new one (0.2557ms)
+✔ What's new, Teams and the Grok Bot move are the notices a page can record; seen notices survive a restart; a broken record never stops the app (0.3449ms)
+✔ an announcement card's mark and the last sponsor day are kept beside the fixed notices, the newest few only (1.0646ms)
+✔ the Teams What's new is one the desktop keeps, and of when Announcements was last opened only the newest (0.2828ms)
+✔ a write that fails leaves the last whole record on disk, language preference included (15.4753ms)
+✔ every page of this desktop's window reads and records the same notices; nothing else is answered (0.6478ms)
+✔ a first run's default name for the profile goes to this computer's own page only (0.1331ms)
+✔ This computer's own record counts on every page before its page loads on this build: an earlier close; the welcome's Cloud beat does not (0.2722ms)
+✔ every desktop has What's new still to show, whatever This computer's welcome record says or lacks (0.6156ms)
+✔ retired analytics choices cannot enable reporting and are ignored on preference writes (0.1825ms)
+✔ the app language picked on any page of the window is the one every page reads, and it outlives a restart (0.4311ms)
+✔ main's own words read this desktop's record from its userData folder, and follow the system's language until a pick (3.4917ms)
+✔ main hears each new pick once, from any page of the window, to draw its menus, tray and dialogs in (0.2172ms)
+✔ a page of the window says which language it shows, and main hears it only from this desktop's window (0.2612ms)
+✔ the preload exposes notices on every page and no analytics bridge (3.3972ms)
+✔ the preload gives every page of the window the app language this computer keeps (2.4061ms)
+✖ production wiring: main answers this computer's page, My Cloud's own page and the active saved server's own page, and no other (1.1676ms)
+✔ the window's rail of places is shown until the person hides it, and the choice survives a restart (0.1452ms)
+✖ the talk shortcut is on with ⌃⌥Space until changed, and the choice survives a restart (0.1007ms)
+✔ each server keeps its own Quick asks chat; nothing malformed is read back (0.2345ms)
+✖ registerDesktopPrefs works on the store main hands it (0.146ms)
+✔ ignores the retired frame choice and exposes no frame preference channels (0.1163ms)
+✔ the bridge keeps every function a page of the last two releases calls (1.2869ms)
+✔ a Cloud or server page keeps the bridge keys it had, and the home page its own (0.433ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 38
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5113.9192
+
+✖ failing tests:
+
+test at electron\desktop-prefs.node-test.mjs:313:1
+✖ production wiring: main answers this computer's page, My Cloud's own page and the active saved server's own page, and no other (1.1676ms)
+  AssertionError [ERR_ASSERTION]: main tries the ports this module names, in order
+      at TestContext.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/electron/desktop-prefs.node-test.mjs:315:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'import "../shared/runtime-identity.cjs";\nimport { installRetiredPhoneAccess } from "./retired-phone-access.mjs";\nimport { colorDotIcons, createCloudLook, lookFile } from "./server-look.mjs";\nimport { launchRecord } from "./launch-record-main.mjs"; import { app, autoUpdater as nativeAutoUpdater, BrowserWindow, Tray, WebContentsView, clipboard, desktopCapturer, dialog, ipcMain, Menu, nativeImage, Notification, net, powerMonitor, powerSaveBlocker, safeStorage, screen, session, shell, utilityProcess, nativeTheme } from "electron"; import { createBrowserPanes, fromAppWindow } from "./browser-pane-main.mjs";\nimport { createRequire } from "node:module";\nimport { randomBytes, randomUUID } from "node:crypto";\nimport fs from "node:fs";\nimport os from "node:os";\nimport path from "node:path";\nimport { fileURLToPath } from "node:url";\nimport { buildErrorPage, desktopViewerErrorPage, showBootFailure } from "./error-pages.mjs";\nimport { startCua, stopCua, registerCuaIpc, requestComputerUse, setCuaStateListener, grantLocalComputer } from "./cua.mjs";\nimport { createAndroidDeviceController } from "./android-device.mjs";\nimport { finishSpeech, speechBusy, startSpeech, stopSpeech } from "./speech.mjs";\nimport { installTalk } from "./talk-main.mjs";\nimport { openBlankTerminal } from "./terminal-launch.mjs";\nimport { disableWaylandColorManager, linuxDisablesGpu, SOFTWARE_RENDERING_ARG } from "./linux-gpu.mjs";\nimport { contextMenuTemplate, createMediaDownloads } from "./context-menu.mjs";\nimport { attachUpdaterWindow, startUpdater, registerUpdaterIpc, reopenedOutOfSight, unattendedUpdates } from "./updater.mjs"; import { installAlwaysOnHome } from "./always-on-home.mjs";\nimport {\n  appendDesktopCrashRecord,\n  buildDiagnosticsReport,\n  diagnosticsFileName,\n  formatDesktopCrashRecord,\n  installDesktopCrashListeners,\n  readSafeLogTail,\n} from "./diagnostics.mjs";\nimport { migrateWorkspaceConfigFile, workspaceCredentialEnv } from "./workspace-credentials.mjs";\nimport { loadDesktopVaultKey } from "./vault-key.mjs";\nimport { evictStartupCacheOnce } from "./startup-cache-eviction.mjs";\nimport { activateExistingWindow, releaseSingleInstanceLock } from "./single-instance.mjs";\nimport { bootFailureMessage, listeningSignal, pollServerIdentity, SERVER_BOOT_TIMEOUT_MS, SERVER_LISTENING_GRACE_MS } from "./server-boot-probe.mjs";\nimport { createServerSupervisor } from "./server-supervisor.mjs";\nimport { createNetworkEnvironment } from "./network-environment.mjs";\nimport { installDesktopIsland } from "./desktop-island.mjs";\nimport { installFeedback } from "./feedback-ipc.mjs";\nimport { serverChildLaunch } from "./server-child-launch.mjs";\nimport { chatLinkFrom, chatLinkFromCommandLine } from "./chat-link.mjs"; import { installDesktopNotifications } from "./desktop-notifications.mjs";\nimport { createOrganizationEntry, isOrganizationDeepLink, takeOrganizationDeepLink, organizationRestartIntent, withOrganizationRestartIntent, withoutOrganizationRestartIntent } from "./organization-entry.mjs";\nimport { windowBackground, windowChromeOptions } from "./window-chrome.mjs";\nimport { createAllWindowsClosedQuit } from "./window-all-closed.mjs";\nimport { createSystemTray } from "./system-tray.mjs";\nimport { createLendingIndicator } from "./lending-indicator.mjs";\nimport { createLendingDialogs } from "./lending-dialogs.mjs";\nimport { createActivityWindow } from "./lending-activity-window.mjs";\nimport { createScreenControl } from "./screen-control.mjs"; import { createAskPrompt } from "./ask-prompt.mjs";\nlet desktopTray = null, linuxTray = null; // Linux: an Open/Quit icon the window never hides into, since not every desktop shows it.\nimport { collisionFreeDownloadPath, defaultSaveName, openFolder, openHtmlCopy, openLogsFolder, revealDownloadWhenDone, revealInFolder, withSavableFile } from "./save-file.mjs";\nimport { desktopViewerPermissionAllowed } from "./desktop-viewer-permissions.mjs";\nimport { appPermissionHandlers, externalLinkUrl } from "./app-permissions.mjs";\nimport { appFrameNavigationAllowed } from "./app-frame-guard.mjs";\nimport { writeClipboardText } from "./clipboard-write.mjs";\nimport { createSecureCredentialState } from "./secure-credential-state.mjs";\n\nimport {\n  desktopCompanionAccess,\n  desktopCompanionRendererArguments,\n  startDesktopCompanionRelay,\n} from "./desktop-companion-client.mjs";\nimport { isKnownSkin, skinChrome } from "./skin-overlay.cjs";\nimport { installCredentialStoreIpc, readSecureCredentials } from "./secure-credentials.mjs";\nimport capabilitiesModule from "./capabilities.cjs";\nimport environmentsModule from "./environments.cjs";\nimport { pairingPageUrl, vouchForPlainHttpServers } from "./server-address.mjs"; import { createServerConnect } from "./server-probe.mjs"; import { checkServer, createServerStatus, installServerStatus } from "./server-status.mjs";\nimport localOriginModule from "./local-origin.cjs";\nimport { buildApplicationMenu } from "./menu.mjs";\nimport { createComputerSharing, isHomeFolder, validateSharedFolders } from "./computer-sharing.mjs"; import { installServerLending } from "./server-lending.mjs"; import { ownEnvironmentIds } from "./lent-mcp.mjs";\nimport { createHostScreenLease } from "./host-screen-lease.mjs";\nimport { acquireDataDirLease } from "./data-dir-lease.mjs";\nimport { reviveAfterFailedSwitch, switchLocalEnvironment } from "./environment-switch.mjs";\nimport { createManagedDesktopClient, createManagedDesktopRelay, createManagedDesktopStore } from "./managed-desktop.mjs";import { cloudTarget } from "./desktop-storage-paths.mjs";\nimport { createDesktopText, DESKTOP_PORTS, jsonFile, registerDesktopPrefs, relabelDesktop } from "./desktop-prefs.mjs";  \nimport { cloudPageSenderAllowed, cloudUnreachableText, createCloudPowerGate, isCloudHomeEntry, myCloudOrigin, savedCloudHomeOrigin, withCloudHome } from "./cloud-home.mjs";\nimport { installTeamJoin } from "./team-join-main.mjs";\nimport { createLendingTarget } from "./lending-target.mjs"; import { createOpenAtLogin, installOpenAtLogin } from "./open-at-login.mjs";\nimport { cleanWorkspaceDir, createCleanWorkspace, profilesDir } from "./clean-workspace.mjs"; import { createLocalProfiles, createProfileRegistry } from "./local-profiles.mjs"; import { createPlaceSwitch } from "./place-switch.mjs"; import { installOneHome } from "./one-home-main.mjs"; import { handSaved, installOwnHome } from "./own-home-main.mjs"; import { reopenSavedServer, serverOpens } from "./saved-server.mjs"; import { installTwoPlacesMain } from "./two-places-main.mjs";\nimport { createHomeWindow, installHomeWindowIpc, HOME_SCREEN_PATH } from "./home-window.mjs";\nimport { createTeamProfileSeeds } from "./team-profile-seed.mjs";\nimport { createHomePlaces } from "./home-places.mjs"; import { openStartPlace } from "./start-place.mjs"; import { installCloudRail, railPlaces } from "./cloud-rail.mjs"; import { createPlaceInboxWatch } from "./place-inbox-watch.mjs"; import { homeLook, otherOwnClouds } from "./cloud-list.mjs"; import { installPlaceLook } from "./place-look.mjs"; import { CHROME_RAIL_PATH, createChromeRail } from "./chrome-rail.mjs"; import { openComputerSettings } from "./open-computer-settings.mjs"; import { createPlacesTogether, installPlacesTogether, PLACES_TOGETHER_FILE } from "./places-together.mjs"; import { createBotLinkMain } from "./bot-link-main.mjs";\nimport { createWindowStateFile } from "./window-state-file.mjs"; import { createBootHeadStart } from "./boot-head-start.mjs";\nimport { createEnvironmentsFile, ENVIRONMENTS_SAVE_FAILED } from "./environments-file.mjs";\nimport { createOrgLibrary } from "./org-library.mjs";\n\nimport { installServerSessions, reportOwnListeners } from "./server-session.mjs";\n\n// Modified for AI Bot: application identity and isolated local data.\napp.setName("AI Bot");\nif (process.platform === "win32") app.setAppUserModelId("com.aibot.app");\nconst testUserData = !app.isPackaged && (process.env.AI_BOT_TEST_USER_DATA_DIR || process.env.ONOBOT_TEST_USER_DATA_DIR);\nconst requestedProfile = testUserData || app.commandLine.getSwitchValue("user-data-dir");\nif (requestedProfile) app.setPath("userData", path.resolve(requestedProfile));\nelse {\n  const profileRoot = process.platform === "win32" && process.env.APPDATA ? process.env.APPDATA : app.getPath("appData");\n  const currentProfile = path.join(profileRoot, "AI Bot"), legacyProfile = path.join(profileRoot, "OnOBot");\n  const profile = !fs.existsSync(currentProfile) && fs.existsSync(legacyProfile) ? legacyProfile : currentProfile;\n  fs.mkdirSync(profile, { recursive: true });\n  app.setPath("userData", profile);\n}\nconst { desktopCapabilities, nativeDesktopActions } = capabilitiesModule;\nconst nativeActions = nativeDesktopActions(process.platform);\nconst require = createRequire(import.meta.url);\nconst { createDisplayMediaGuard, invokeDisplayMediaCallback, selectCaptureSource } = require(\n  "./screen-preview.cjs",\n);\nconst { STAGE_PREFIX: APPIMAGE_CUA_STAGE_PREFIX } = require("./cua-linux-bundle.cjs");\nconst { desktopViewerUrl, sameDesktopViewerOrigin } = require("./desktop-viewer.cjs");\nconst { createDesktopWorkspaceManager } = require("./desktop-workspace.cjs");\nconst { createTrustedApprovalModeCoordinator } = require("./approval-trusted-mode.cjs");\nconst { DESKTOP_MUTATION_HEADER, desktopServerHeaders } = require("./desktop-server-auth.cjs");\nconst { MIN_BOUNDS, normalizeUnreadCount, resolveWindowState } = require("./window-state.cjs");\n\nconst __dirname = path.dirname(fileURLToPath(import.meta.url));\n// vite binds IPv4; a bare "localhost" can resolve to ::1.\nconst DEV_URL = process.env.ELECTRON_START_URL ?? "http://127.0.0.1:5199";\nconst MANAGED_DESKTOP_SERVER = app.isPackaged || (process.env.AI_BOT_DESKTOP_SERVER ?? process.env.ONOBOT_DESKTOP_SERVER) === "1";\nlet SERVER_PORT = Number(process.env.AI_BOT_PORT || 8799);\nconst APP_ICON = path.join(__dirname, "resources/app-icon.png");\nlet desktopViewerWindow = null;\nlet desktopViewerOwner = null;\nlet desktopViewerContextId = null;\nlet desktopWorkspaceManag'... 128494 more characters,
+    expected: /for \(const port of DESKTOP_PORTS\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at electron\desktop-prefs.node-test.mjs:379:1
+✖ the talk shortcut is on with ⌃⌥Space until changed, and the choice survives a restart (0.1007ms)
+  TypeError: prefs.talkShortcut is not a function
+      at TestContext.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/electron/desktop-prefs.node-test.mjs:382:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at electron\desktop-prefs.node-test.mjs:407:1
+✖ registerDesktopPrefs works on the store main hands it (0.146ms)
+  TypeError: handlers.get(...) is not a function
+      at TestContext.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/electron/desktop-prefs.node-test.mjs:412:46)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)

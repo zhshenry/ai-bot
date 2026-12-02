@@ -1,0 +1,42 @@
+{
+  "status": "passed",
+  "scope": "actual Bot Details in isolated Electron with fake Pi,temporary data and profile; Browser plugin unavailable,repository CDP helper used",
+  "checks": [
+    "zh: no suggested questions; model,execution,memory and three tabs preserved; execution opens in same panel",
+    "en: no suggested questions; model,execution,memory and three tabs preserved; execution opens in same panel",
+    "600px: no horizontal overflow"
+  ],
+  "locales": [
+    {
+      "locale": "zh",
+      "tabs": [
+        "details",
+        "library",
+        "computer"
+      ],
+      "prompts": 0,
+      "text": "模型PVerification Pi fixture-model这个 Bot执行记录这个 Bot能力与上下文它记住了什么技能无工作文件夹私有例行任务自动化添加例行任务",
+      "model": true,
+      "execution": true,
+      "resources": true
+    },
+    {
+      "locale": "en",
+      "tabs": [
+        "details",
+        "library",
+        "computer"
+      ],
+      "prompts": 0,
+      "text": "ModelPVerification Pi fixture-modelThis BotExecution recordsThis BotCapabilities and contextWhat it remembersSkillsWorking folderPrivateRoutinesAutomationsAdd a routine",
+      "model": true,
+      "execution": true,
+      "resources": true
+    }
+  ],
+  "runtime": {
+    "agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) AIBot/0.1.0 Chrome/150.0.7871.250 Electron/43.7.9 Safari/537.36",
+    "url": "http://127.0.0.1:22377"
+  },
+  "cleanedUp": true
+}

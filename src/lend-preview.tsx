@@ -51,7 +51,7 @@ const environments = [
 ];
 const capabilities = {
   host: { platform: "win32", label: "Windows", session: "", packaged: true, homeDir: "" },
-  windowChrome: "native", windowFrame: true,
+  windowChrome: "native",
   screenPreview: { available: false, interaction: "none", reasonCode: "remote-server" },
   dictation: { available: false, engine: "none", onDevice: false, reasonCode: "remote-server" },
   localComputer: { available: false, support: "unsupported", enabled: false, status: "unavailable", reasonCode: view === "panel" ? "remote-server" : undefined },

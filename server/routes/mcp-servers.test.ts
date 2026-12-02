@@ -84,6 +84,9 @@ async function serve(options: { ownsVault?: boolean; keys?: Parameters<typeof cr
 it.each([
   ["mcd", "https://mcp.mcd.cn"],
   ["luckin", "https://gwmcp.lkcoffee.com/order/user/mcp"],
+  ["amap", "https://mcp.amap.com/mcp"],
+  ["amap-ride", "https://mcp.amap.com/rest/amap_car/dev/mcp"],
+  ["didi", "https://mcp.didichuxing.com/mcp-servers"],
 ])("%s HTTP setup, retry, test and disconnect keep app tokens behind Vault references", async (name, url) => {
   const vault = workspaceCredentials(DATA_DIR).vault;
   const keys = createMcpKeys({ store: vault, linked: { fresh: async () => {}, byId: () => null } });
@@ -141,9 +144,9 @@ it("a server arriving from a move is given the Vault items it names, by id only;
   expect(given).toEqual([["stripe", [item]]]);
   expect((cfg.mcpServers as Record<string, { env: Record<string, string> }>).stripe.env).toEqual({ KEY: `vault:${item}` });
   given.length = 0;
-  expect((await fetch(`${base}/api/mcp/servers/stripe`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ command: "npx", args: ["y"], env: { KEY: true } }) })).status).toBe(200);
+  expect((await fetch(`${base}/api/mcp/servers/stripe`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ command: "npx", args: ["x"], env: { KEY: true } }) })).status).toBe(200);
   expect(given).toEqual([]);
-  const replaced = await fetch(`${base}/api/mcp/servers/stripe`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ command: "npx", args: ["y"], env: { KEY: true }, vaultKeys: [item] }) });
+  const replaced = await fetch(`${base}/api/mcp/servers/stripe`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ command: "npx", args: ["x"], env: { KEY: true }, vaultKeys: [item] }) });
   expect(replaced.status, await replaced.clone().text()).toBe(200);
   expect(given).toEqual([["stripe", [item]]]);
 });
@@ -297,7 +300,7 @@ describe.skipIf(process.platform === "win32")("Test, where bots reach URL server
   });
   /** A broker; `slash` forwards a request for the server's own address with a slash added, as the broker once did. */
   async function brokerPath(slash = false): Promise<BrokerPath> {
-    dir = mkdtempSync(join(tmpdir(), "omb-mcp-test-route-"));
+    dir = mkdtempSync(join(tmpdir(), "aibot-mcp-test-route-"));
     const request = ((target: RequestOptions, callback: Parameters<typeof httpRequest>[1]) =>
       httpRequest({ ...target, path: slash ? String(target.path).replace(/^\/mcp(?=\?|$)/, "/mcp/") : target.path }, callback as never)) as typeof httpRequest;
     broker = await openCredentialBroker({ socketPath: join(dir, "b.sock"), request });

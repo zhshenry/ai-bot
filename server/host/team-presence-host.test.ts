@@ -33,7 +33,7 @@ const session = (email: string, extra: Partial<SessionRecord> = {}): SessionReco
 /** A team with a bot's shared chat, Ada's private chat with it, Ada's own MausBot, a group chat with it and one Ben may
  * not read. */
 function setup(team = true) {
-  const dir = mkdtempSync(join(tmpdir(), "omb-presence-"));
+  const dir = mkdtempSync(join(tmpdir(), "aibot-presence-"));
   dirs.push(dir);
   const people = team ? createTeamPeople(dir) : null;
   people?.seen(ADA, "member");

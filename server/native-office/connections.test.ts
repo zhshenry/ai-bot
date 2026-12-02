@@ -1,0 +1,87 @@
+import { afterEach, describe, expect, test } from "vitest";
+import { createServer } from "node:http";
+import { NativeOfficeConnections } from "./connections.ts";
+import { officeEnvironment, officeRunner, welinkAccount } from "./cli.ts";
+import { callWelink } from "./tools.ts";
+import { nativeOfficeApp, isNativeOfficeWrite } from "../../shared/native-office.ts";
+import { weclawAccount } from "./meeting-content.ts";
+import { nativeOfficeRoutes } from "../routes/native-office.ts";
+import { PASS } from "../routes/table.ts";
+import { autoVerdict } from "../auto-approve.ts";
+import { resolveCliSpawn } from "../env-path.ts";
+
+const cleanup: Array<() => unknown> = [];
+afterEach(async () => { delete process.env.AI_BOT_TEST_OFFICE_ORIGIN; for (const fn of cleanup.splice(0).reverse()) await fn(); });
+async function fixture() {
+  const calls: Array<{ id: string; args: string[] }> = []; let account = "z00123456", loggedIn = true, receipt = '{"code":200}', loginResponse: import("node:http").ServerResponse | undefined;
+  const server = createServer(async (req, res) => {
+    const chunks: Buffer[] = []; for await (const chunk of req) chunks.push(chunk); const { args } = JSON.parse(Buffer.concat(chunks).toString());
+    const id = req.url!.slice(1); calls.push({ id, args });
+    if (args[0] === "auth" && args[1] === "login") { loginResponse = res; res.write("+--------+\n| █ ▄ █ |\n+--------+\n"); return; }
+    if (args[0] === "auth") return res.end(loggedIn ? `UID: ${account}\nUser Token: valid (expires in 1h)\n` : "User Token: expired");
+    if (args[0] === "whoami") return res.end(JSON.stringify({ status: "success", answer: JSON.stringify({ account }) }));
+    res.end(receipt);
+  });
+  await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve)); const origin = `http://127.0.0.1:${(server.address() as import("node:net").AddressInfo).port}`;
+  process.env.AI_BOT_TEST_OFFICE_ORIGIN = origin;
+  cleanup.push(async () => { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); });
+  return { calls, origin, switch(value: string) { account = value; }, loggedIn(value: boolean) { loggedIn = value; }, receipt(value: string) { receipt = value; }, confirm() { loggedIn = true; loginResponse!.end("Login successful\n"); }, hasLogin: () => Boolean(loginResponse) };
+}
+function host() {
+  const servers: Record<string, any> = {};
+  const config = { add(name: string, spec: any) { servers[name] = spec; return { status: 201, body: {} }; }, remove(name: string) { delete servers[name]; return { status: 200, body: {} }; } };
+  const connection = new NativeOfficeConnections({ supported: true, servers: () => servers, config }); cleanup.push(() => connection.cancel()); return { servers, connection };
+}
+
+describe("native office connections", () => {
+  test("binds two independent accounts without persisting platform credentials and disconnect removes each MCP entry", async () => {
+    await fixture(); const { servers, connection } = host();
+    for (const id of ["welink", "weclaw"] as const) { const status = await connection.connect(id); expect(status.connected).toBe(true); expect(status.account).toBe("z00123456"); expect(nativeOfficeApp(servers[id])).toBe(id); }
+    expect(JSON.stringify(servers)).not.toMatch(/password|refresh.token|User Token/); await connection.disconnect("welink"); expect(servers.welink).toBeUndefined(); expect(connection.status("weclaw").connected).toBe(true);
+  });
+  test("keeps pending QR ephemeral, supports cancel, then connects only after rechecking login", async () => {
+    const f = await fixture(); f.loggedIn(false); const { connection } = host(); const start = await connection.connect("welink"); expect(start.connected).toBe(false);
+    await expect.poll(() => connection.status("welink").login?.qr).toContain("+--------+"); const first = connection.status("welink").login!.id;
+    connection.cancel(first); expect(connection.status("welink").login).toBeUndefined(); await connection.connect("welink"); await expect.poll(() => f.hasLogin()).toBe(true); await expect.poll(() => connection.status("welink").login?.qr).toContain("+--------+"); f.confirm();
+    await expect.poll(() => connection.status("welink").connected).toBe(true); expect(connection.status("welink").login?.qr).toBeUndefined();
+  });
+  test("rejects account switches before calls, unsafe read flags and unlisted commands", async () => {
+    const f = await fixture(), runner = officeRunner("welink", "fixture"), signal = new AbortController().signal;
+    await expect(callWelink(runner, "z00123456", "WELINK_READ", { service: "mail", subcommand: "send", args: [] }, signal)).rejects.toThrow("not permitted");
+    await expect(callWelink(runner, "z00123456", "WELINK_READ", { service: "mail", subcommand: "list", args: ["--output", "outside.txt"] }, signal)).rejects.toThrow("not permitted");
+    await expect(callWelink(runner, "z00123456", "WELINK_WRITE", { service: "im", subcommand: "send-to-user", args: ["--env=other"] }, signal)).rejects.toThrow("not permitted");
+    expect(f.calls).toHaveLength(0); f.switch("z00987654"); await expect(callWelink(runner, "z00123456", "WELINK_READ", { service: "mail", subcommand: "list" }, signal)).rejects.toThrow("account changed"); expect(f.calls.every(call => call.args[0] === "auth")).toBe(true);
+  });
+  test("uses CLI global option order, returns bounded reads, and never retries an uncertain write", async () => {
+    const f = await fixture(), runner = officeRunner("welink", "fixture"), signal = new AbortController().signal;
+    f.receipt("x".repeat(60_000)); expect(await callWelink(runner, "z00123456", "WELINK_READ", { service: "calendar", subcommand: "list", args: ["--tz", "China Standard Time", "--max", "20"] }, signal)).toMatchObject({ partial: true });
+    expect(f.calls[1]!.args).toEqual(["calendar", "--tz", "China Standard Time", "list", "--max", "20"]);
+    f.receipt("ambiguous result"); expect(await callWelink(runner, "z00123456", "WELINK_WRITE", { service: "im", subcommand: "send-to-user", args: ["--receiver", "peer", "--text", "hello"] }, signal)).toMatchObject({ outcome: "unknown" }); expect(f.calls.filter(call => call.args[0] === "im")).toHaveLength(1);
+  });
+  test("parses only authenticated platform status and decoded employee identity", () => {
+    expect(welinkAccount("UID: owner\nUser Token: expired")).toBe(""); expect(welinkAccount("UID: owner\nRefresh Token: valid")).toBe("owner");
+    expect(weclawAccount('{"status":"success","answer":"{\\"account\\":\\"Owner\\"}"}')).toBe("owner");
+    expect(isNativeOfficeWrite("mcp__welink__WELINK_WRITE")).toBe(true); expect(nativeOfficeApp({ command: "x", args: ["unrelated", "welink"] })).toBeUndefined();
+  });
+  test("Full access and remembered rules cannot auto approve WeLink writes", () => {
+    expect(autoVerdict("full", "mcp__welink__WELINK_WRITE")).toMatchObject({ approve: null });
+  });
+  test("the desktop executable launches its office bridge as Node without storing a protected runtime flag", () => {
+    const executable = process.execPath;
+    try {
+      process.execPath = "C:/fixture/AI Bot.exe";
+      const result = resolveCliSpawn(process.execPath, ["C:/fixture/native-office-mcp.js", "welink", "welink-cli.exe", "owner"]);
+      expect(result.env).toEqual({ ELECTRON_RUN_AS_NODE: "1" });
+    } finally { process.execPath = executable; }
+  });
+  test("native components receive OS paths and proxy settings without Bot or model secrets", () => {
+    expect(officeEnvironment({ Path: "fixture-path", USERPROFILE: "fixture-home", HTTPS_PROXY: "fixture-proxy", AI_BOT_VAULT_KEY: "private", OPENAI_API_KEY: "private", ANTHROPIC_API_KEY: "private" })).toEqual({ Path: "fixture-path", USERPROFILE: "fixture-home", HTTPS_PROXY: "fixture-proxy" });
+  });
+  test("service callers cannot read, connect, cancel login or disconnect", async () => {
+    const { connection } = host(), route = nativeOfficeRoutes(connection);
+    for (const [method, path] of [["GET", "/api/native-office/welink"], ["POST", "/api/native-office/welink/connect"], ["DELETE", "/api/native-office/welink/login"], ["DELETE", "/api/native-office/weclaw"]]) {
+      let status = 0; const ctx = { path, method, auth: { kind: "service", scopes: [] }, json: (_: unknown, code: number) => { status = code; }, res: {}, readBody: () => { throw new Error("must not read"); } };
+      expect(await route(ctx as never)).not.toBe(PASS); expect(status).toBe(403);
+    }
+  });
+});

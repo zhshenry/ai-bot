@@ -10,7 +10,7 @@ const OWNER = key("owner"), NOBODY = key("nobody");
 const MACHINE = "3f9c2a4e-8b1d-4c6e-9a7f-2d5e8c1b0a93";
 const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
-const folder = () => { const dir = mkdtempSync(join(tmpdir(), "omb-cloud-owner-")); dirs.push(dir); return dir; };
+const folder = () => { const dir = mkdtempSync(join(tmpdir(), "aibot-cloud-owner-")); dirs.push(dir); return dir; };
 
 /** A v0.1.91 Cloud home's data at a boot: sessions, thread openers, routines with writers and fingerprints, and who wrote lines and answered cards. */
 interface World {
@@ -201,10 +201,10 @@ describe("a Cloud home is personal: settling who its owner was (server/cloud-own
     settleCloudOwnership(options(w, undefined, {}, log));
     expect(w.unpinned).toEqual(["guest"]);
     expect(w.paused).toEqual(["theirs"]);
-    expect(log.filter((line) => line.includes("Settings → Devices, and remove"))).toHaveLength(1);
+    expect(log.filter((line) => line.includes("Settings → Runtime environments, and remove"))).toHaveLength(1);
     const again: string[] = [];
     settleCloudOwnership(options(w, undefined, {}, again));
-    expect(again.join("\n")).not.toContain("Settings → Devices, and remove");
+    expect(again.join("\n")).not.toContain("Settings → Runtime environments, and remove");
     expect(w.paused).toEqual(["theirs"]);
   });
 

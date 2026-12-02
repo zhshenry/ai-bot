@@ -8,6 +8,8 @@ import { OwnedFile } from "./atomic.ts"; import { saveSoon } from "./save-batch.
 import { redactSecretsInText } from "./redact.ts";
 import { activeRunsOf, nextDueOf, schedulerDueOf, wakeHoldOf } from "./routine-due.ts";
 import { startDueTimer, type DueTimer } from "./due-timer.ts";
+import { routineDispatchAt } from "../shared/routine-timing.ts";
+import type { RoutineTiming } from "../shared/routine-timing.ts";
 import type { GroupGoalRunStatus } from "../shared/group-goal-run.ts";
 import type { RoutineRequestOperation } from "../shared/routine-request.ts";
 import type { ModelSelection } from "../shared/wire.ts";
@@ -62,6 +64,8 @@ export interface Routine extends RoutineTroubleCode {
   runOn: RoutineRunOn;
   enabled: boolean;
   schedule: RoutineSchedule;
+  timing?: RoutineTiming;
+  resultMode?: "chat" | "silent";
   durationMinutes: number;
   timeoutMinutes?: number;
   attachments?: RoutineContextAttachment[];
@@ -101,6 +105,7 @@ export interface RoutineRun extends RoutineLineCodes, RoutineOwnerMark, WakeRetr
   id: string;
   routineId: string;
   routineName: string;
+  resultMode?: "chat" | "silent";
   prompt?: string;
   durationMinutes?: number;
   timeoutMinutes?: number;
@@ -188,6 +193,8 @@ export interface RoutineInput {
   runOn?: RoutineRunOn;
   enabled?: boolean;
   schedule: RoutineScheduleInput;
+  timing?: RoutineTiming;
+  resultMode?: "chat" | "silent";
   durationMinutes?: number;
   timeoutMinutes?: number | null;
   attachments?: RoutineContextAttachment[];
@@ -311,6 +318,7 @@ function cloneRoutine(routine: Routine): Routine {
   return {
     ...routine,
     schedule: cloneSchedule(routine.schedule),
+    ...(routine.timing ? { timing: { ...routine.timing } } : {}),
     attachments: cloneAttachments(routine.attachments),
   };
 }
@@ -624,7 +632,9 @@ export class RoutineManager {
       checks: Object.hasOwn(patch, "checks") ? patch.checks : routine.checks,
       access: Object.hasOwn(patch, "access") ? patch.access : routine.access,
       deliver: Object.hasOwn(patch, "deliver") ? patch.deliver : routine.deliver,
-    }, now);
+      timing: patch.timing ?? routine.timing,
+      resultMode: patch.resultMode ?? routine.resultMode,
+    }, now, patch.schedule !== undefined && JSON.stringify(patch.schedule) !== JSON.stringify(routine.schedule));
     clean.schedule = this.timedSchedule(clean.schedule, routine.id);
     if (this.targetState(clean) === "missing") throw new Error(this.missingTargetMessage(clean.target));
     const scheduleChanged = JSON.stringify(clean.schedule) !== JSON.stringify(routine.schedule);
@@ -1028,7 +1038,7 @@ export class RoutineManager {
         if (over) await this.stopRun(Object.assign(run, over.codes), over.text, "limit-reached");
       }
       const isDue = (routine: Routine) => !this.closing && routine.enabled && this.targetState(routine) !== "missing" && (!routine.checks
-        ? routine.nextRunAt != null && routine.nextRunAt <= now
+        ? (routineDispatchAt(routine, this.runs) ?? Infinity) <= now
         : now >= this.bootedAt + CHECK_BOOT_HOLD_MS && [routine.nextRunAt, routine.wakeAt].some((at) => at != null && at <= now));
       // An unanswered wait gives way to its routine's next occurrence, which would otherwise be skipped behind it.
       for (const routine of this.routines.filter(isDue)) {

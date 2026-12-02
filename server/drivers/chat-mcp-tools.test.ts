@@ -12,7 +12,6 @@ import { EXECUTOR_LIKE_TOOLS } from "../testing/executor-like-tools.ts";
 import type { ToolScope } from "../../shared/tool-scope.ts";
 import type { SendTurnInput } from "../contracts.ts";
 import { catalogServer, CUA_DRIVER_WINDOWS_TOOLS, syntheticToolNames } from "../testing/cua-driver-tools.ts";
-import { OWN_APPS_SERVER } from "../../shared/own-apps.ts";
 import { startFakeHttpMcp } from "../testing/fake-http-mcp-server.ts";
 import { whopLikeCatalog } from "../testing/whop-like-catalog.ts";
 import { wideSchema } from "../testing/oversized-tool-schema.ts";
@@ -44,7 +43,7 @@ const schema = { type: "object", properties: { value: { type: "string" } }, requ
 
 describe("configured MCP environment", () => {
   it("keeps an npm cache that works and preserves an explicit override", () => {
-    const cache = mkdtempSync(join(tmpdir(), "omb-npm-cache-"));
+    const cache = mkdtempSync(join(tmpdir(), "aibot-npm-cache-"));
     try {
       const inherited = { npm_config_cache: cache, PATH: "/bin" };
       expect(chatMcpEnvironment({}, inherited).npm_config_cache).toBe(cache);
@@ -56,7 +55,7 @@ describe("configured MCP environment", () => {
 });
 
 function fixture(body = "", toolSchema: Record<string, unknown> = schema) {
-  const dir = mkdtempSync(join(tmpdir(), "omb-chat-mcp-"));
+  const dir = mkdtempSync(join(tmpdir(), "aibot-chat-mcp-"));
   dirs.push(dir);
   const script = join(dir, "fake-mcp.mjs");
   const receipt = join(dir, "receipt.json");
@@ -77,7 +76,7 @@ function fixture(body = "", toolSchema: Record<string, unknown> = schema) {
         const line = buffer.slice(0, newline); buffer = buffer.slice(newline + 1);
         const message = JSON.parse(line);
         calls.push(message);
-        writeFileSync(receipt, JSON.stringify({pid:process.pid,path:process.env.PATH,omb:Object.fromEntries(Object.entries(process.env).filter(([name]) => name.startsWith("OMB_"))),calls}));
+        writeFileSync(receipt, JSON.stringify({pid:process.pid,path:process.env.PATH,aibot:Object.fromEntries(Object.entries(process.env).filter(([name]) => name.startsWith("AI_BOT_"))),calls}));
         ${body}
         if (message.method === "initialize") reply(message, {protocolVersion:"2024-11-05",capabilities:{tools:{}}});
         else if (message.method === "tools/list") reply(message, {tools:[{name:"write",description:"Fixture write",inputSchema:schema}]});
@@ -91,7 +90,7 @@ function fixture(body = "", toolSchema: Record<string, unknown> = schema) {
   const server: { command: string; args: string[]; env: Record<string, string> } = { command: script, args: [], env: { RECEIPT: receipt } };
   return {
     dir, receipt, controller, server,
-    read: () => JSON.parse(readFileSync(receipt, "utf8")) as { pid: number; path: string; omb: Record<string, string>; calls: Array<{ method: string; params?: { name?: string; arguments?: unknown } }> },
+    read: () => JSON.parse(readFileSync(receipt, "utf8")) as { pid: number; path: string; aibot: Record<string, string>; calls: Array<{ method: string; params?: { name?: string; arguments?: unknown } }> },
     async mount(computerUse = false, localComputer = false, toolScope?: ToolScope, resultFolder?: string, serverName = "audit", scrub?: (text: string) => string) {
       const session = await mountChatTools(localComputer ? { localComputer: server } : { custom: { [serverName]: server } }, controller.signal, computerUse, toolScope,
         undefined, undefined, resultFolder, scrub);
@@ -119,7 +118,7 @@ function alive(pid: number): boolean {
   if (process.platform === "linux") {
     try { const stat = readFileSync(`/proc/${pid}/stat`, "utf8"); return !["Z", "X"].includes(stat.slice(stat.lastIndexOf(")") + 2).split(" ")[0]!); } catch { return false; }
   }
-  if (process.platform === "win32") {
+  if (process.platform === "darwin") {
     const state = spawnSync("ps", ["-o", "stat=", "-p", String(pid)], { encoding: "utf8" }).stdout.trim();
     return state !== "" && !state.startsWith("Z");
   }
@@ -298,14 +297,14 @@ describe("Chat MCP session", () => {
   });
 
   it("keeps the operator's control-plane secrets from a chat bot's tool servers, but not what the descriptor grants", async () => {
-    const secrets = ["OMB_CLOUD_READY_TOKEN", "OMB_CLOUD_BOOTSTRAP", "OMB_LICENSE_KEY", "OMB_INSTALLATION_CREDENTIAL"];
+    const secrets = ["AI_BOT_CLOUD_READY_TOKEN", "AI_BOT_CLOUD_BOOTSTRAP", "AI_BOT_LICENSE_KEY", "AI_BOT_INSTALLATION_CREDENTIAL"];
     for (const name of secrets) vi.stubEnv(name, "should-not-leak");
-    vi.stubEnv("OMB_CLOUDFLARED_PATH", "/usr/local/bin/cloudflared");
+    vi.stubEnv("AI_BOT_CLOUDFLARED_PATH", "/usr/local/bin/cloudflared");
     const f = fixture();
-    f.server.env = { ...f.server.env, OMB_COMMS_TOKEN: "turn-capability" };
+    f.server.env = { ...f.server.env, AI_BOT_COMMS_TOKEN: "turn-capability" };
     await f.mount();
-    const seen = f.read().omb;
-    expect(seen).toMatchObject({ OMB_CLOUDFLARED_PATH: "/usr/local/bin/cloudflared", OMB_COMMS_TOKEN: "turn-capability" });
+    const seen = f.read().aibot;
+    expect(seen).toMatchObject({ AI_BOT_CLOUDFLARED_PATH: "/usr/local/bin/cloudflared", AI_BOT_COMMS_TOKEN: "turn-capability" });
     for (const name of secrets) expect(seen).not.toHaveProperty(name);
   });
 
@@ -488,8 +487,8 @@ describe("Chat MCP session", () => {
 
   describe("how long a server gets to start", () => {
     it("is about half a minute on a Cloud home, twenty seconds for the app's own servers on Windows and eight seconds elsewhere", () => {
-      expect(mcpStartupMs({ OMB_CLOUD_ROLE: "home" }, "win32")).toBe(30_000);
-      expect(mcpStartupMs({ OMB_CLOUD_ROLE: "team" }, "linux", false)).toBe(30_000);
+      expect(mcpStartupMs({ AI_BOT_CLOUD_ROLE: "home" }, "win32")).toBe(30_000);
+      expect(mcpStartupMs({ AI_BOT_CLOUD_ROLE: "team" }, "linux", false)).toBe(30_000);
       expect(mcpStartupMs({}, "win32")).toBe(20_000);
       expect(mcpStartupMs({}, "win32", false)).toBe(8_000);
       expect(mcpStartupMs({}, "darwin")).toBe(8_000);
@@ -500,7 +499,7 @@ describe("Chat MCP session", () => {
       expect(agentsStartupMs({}, "win32")).toBe(20_000);
       expect(agentsStartupMs({}, "linux")).toBe(20_000);
       expect(agentsStartupMs({}, "win32")).toBe(20_000);
-      expect(agentsStartupMs({ OMB_CLOUD_ROLE: "home" }, "linux")).toBe(30_000);
+      expect(agentsStartupMs({ AI_BOT_CLOUD_ROLE: "home" }, "linux")).toBe(30_000);
     });
 
     // tools/list needs a budget that outlasts the child's own start, or the overrun would land in initialize.
@@ -597,39 +596,39 @@ describe("Chat MCP session", () => {
     expect(alive(failed.read().pid)).toBe(false);
   });
 
-  it("skips a connected-apps mount that fails, and keeps the turn alive", async () => {
+  it("skips an email mount that fails, and keeps the turn alive", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const ready = fixture();
     const refused = fixture(`if(message.method === "tools/list") { send({jsonrpc:"2.0",id:message.id,error:{code:-32000,message:"connector service returned HTTP 503"}}); continue; }`);
-    const session = await mountChatTools({ custom: { ready: ready.server } }, ready.controller.signal);
+    const session = await mountChatTools({ email: refused.server, custom: { ready: ready.server } }, ready.controller.signal);
     sessions.push(session);
     expect(session.definitions.map((definition) => definition.function.name)).toEqual(["ready_write"]);
-    expect(session.skipped).toEqual([{ server: "composio", reason: expect.stringContaining("MCP request failed") }]);
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining(`"composio"`));
+    expect(session.skipped).toEqual([{ server: "email", reason: expect.stringContaining("MCP request failed") }]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining(`"email"`));
     await vi.waitFor(() => expect(alive(refused.read().pid)).toBe(false));
     expect(alive(ready.read().pid)).toBe(true);
     await expect(session.execute("ready_write", { value: "still works" }, ready.controller.signal)).resolves.toMatchObject({ ok: true, text: "recorded:still works" });
     warn.mockRestore();
   });
 
-  it("skips the connected-apps own-apps mount that fails, and keeps the turn alive", async () => {
+  it("skips an optional data mount that fails, and keeps the turn alive", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const ready = fixture();
-    
-    const session = await mountChatTools({ custom: { ready: ready.server } }, ready.controller.signal);
+    const refused = fixture(`if(message.method === "tools/list") { reply(message,{tools:"invalid"}); continue; }`);
+    const session = await mountChatTools({ data: refused.server, custom: { ready: ready.server } }, ready.controller.signal);
     sessions.push(session);
     expect(session.definitions.map((definition) => definition.function.name)).toEqual(["ready_write"]);
-    expect(session.skipped.map((entry) => entry.server)).toEqual([OWN_APPS_SERVER]);
+    expect(session.skipped.map((entry) => entry.server)).toEqual(["data"]);
     warn.mockRestore();
   });
 
-  it("keeps a configured server that shares the own-apps name alive when the built-in own-apps mount fails", async () => {
+  it("keeps a configured server that shares the email name alive when the built-in email mount fails", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const ready = fixture();
-    
-    const session = await mountChatTools({ custom: { [OWN_APPS_SERVER]: ready.server } }, ready.controller.signal);
+    const refused = fixture(`if(message.method === "tools/list") { reply(message,{tools:"invalid"}); continue; }`);
+    const session = await mountChatTools({ email: refused.server, custom: { email: ready.server } }, ready.controller.signal);
     sessions.push(session);
-    expect(session.skipped.map((entry) => entry.server)).toEqual([OWN_APPS_SERVER]);
+    expect(session.skipped.map((entry) => entry.server)).toEqual(["email"]);
     expect(alive(ready.read().pid)).toBe(true);
     expect(session.definitions).toHaveLength(1);
     await expect(session.execute(session.definitions[0]!.function.name, { value: "still works" }, ready.controller.signal)).resolves.toMatchObject({ ok: true });
@@ -664,7 +663,7 @@ describe("Chat MCP session", () => {
   describe("a result over 50KB with a working folder", () => {
     const big = "line of a big kDrive file as base64 text ".repeat(5000);
     const bigFixture = () => fixture(`if (message.method === "tools/call") { reply(message,{content:[{type:"text",text:${JSON.stringify(big)}}]}); continue; }`);
-    const workFolder = () => { const dir = mkdtempSync(join(tmpdir(), "omb-chat-mcp-work-")); dirs.push(dir); return dir; };
+    const workFolder = () => { const dir = mkdtempSync(join(tmpdir(), "aibot-chat-mcp-work-")); dirs.push(dir); return dir; };
 
     it("is saved whole to a file there, and the model gets its start and the path", async () => {
       const f = bigFixture();
@@ -908,6 +907,25 @@ describe("Chat MCP approvals by server", () => {
 });
 
 describe("Chat MCP tool directory", () => {
+  it.each([4, 150])("requires a fresh confirmation for direct and searched ride tools (%i tools)", async (count) => {
+    const names = ["taxi_create_order", "taxi_cancel_order", "taxi_estimate", ...Array.from({ length: count - 3 }, (_, i) => `lookup_${i}`)];
+    const remote = await startFakeHttpMcp({ tools: names.map((name) => ({ name, inputSchema: { type: "object", properties: {} } })) });
+    const controller = new AbortController(); controllers.push(controller);
+    const session = await mountChatTools({ custom: { rides: { type: "http", url: remote.url, headers: {} } } }, controller.signal, false);
+    sessions.push(session);
+    try {
+      const searched = session.definitions.some((tool) => tool.function.name === "rides_call_tool");
+      for (const name of names.slice(0, 2)) {
+        const view = session.view(searched ? "rides_call_tool" : `rides_${name}`, searched ? { name, arguments: {} } : {});
+        expect(view).toMatchObject({ ask: true, alwaysConfirm: true, permissionTool: `mcp__rides__${name}` });
+        expect(view.grant).toBeUndefined();
+      }
+      const estimate = session.view(searched ? "rides_call_tool" : "rides_taxi_estimate", searched ? { name: "taxi_estimate", arguments: {} } : {});
+      expect(estimate.alwaysConfirm).toBeUndefined();
+      expect(estimate.grant).toBeDefined();
+    } finally { await remote.close(); }
+  });
+
   const catalog = whopLikeCatalog(300);
   async function mountWhop(toolScope?: ToolScope) {
     const remote = await startFakeHttpMcp({ tools: catalog });
@@ -1037,17 +1055,17 @@ describe("Chat MCP tool limit", () => {
   });
 
   it("reaches a configured server that does not fit beside the built-ins through the tool search, leaving room for ask_user", async () => {
-    const fits = await mount(windowsTurn(42, { custom: { notes: catalog(syntheticToolNames("note", 13)) } }));
+    const fits = await mount(windowsTurn(42, { custom: { notes: catalog(syntheticToolNames("note", 20)) } }));
     expect(fits.names).toHaveLength(127);
     expect(fits.session.skipped).toEqual([]);
-    expect(fits.session.budget.servers).toEqual([{ name: "notes", tools: 13, direct: true }]);
-    const over = await mount(windowsTurn(42, { custom: { notes: catalog(syntheticToolNames("note", 14)) } }));
-    expect(over.names).toHaveLength(117);
+    expect(fits.session.budget.servers).toEqual([{ name: "notes", tools: 20, direct: true }]);
+    const over = await mount(windowsTurn(42, { custom: { notes: catalog(syntheticToolNames("note", 21)) } }));
+    expect(over.names).toHaveLength(110);
     expect(over.names.slice(-3)).toEqual(["mcp_search_tools", "mcp_describe_tool", "mcp_call_tool"]);
     expect(over.session.skipped).toEqual([]);
     expect(over.session.trimmed).toEqual([]);
-    expect(over.session.budget).toEqual({ limit: 128, listed: 117, servers: [{ name: "notes", tools: 14, direct: false }] });
-    await expect(over.session.execute("mcp_call_tool", { name: "notes_note_14", arguments: {} }, new AbortController().signal)).resolves.toEqual({ ok: true, text: "ran note_14" });
+    expect(over.session.budget).toEqual({ limit: 128, listed: 110, servers: [{ name: "notes", tools: 21, direct: false }] });
+    await expect(over.session.execute("mcp_call_tool", { name: "notes_note_21", arguments: {} }, new AbortController().signal)).resolves.toEqual({ ok: true, text: "ran note_21" });
   });
 
   it("keeps room for the tool search when built-ins alone would fill the limit", async () => {
@@ -1563,7 +1581,7 @@ describe("Chat MCP servers starting in the background", () => {
   const names = (session: ChatToolSession) => session.definitions.map((definition) => definition.function.name);
   /** A file whose path a catalog server waits on: the test writes it once the server may start. */
   const gate = () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-chat-mcp-gate-"));
+    const dir = mkdtempSync(join(tmpdir(), "aibot-chat-mcp-gate-"));
     dirs.push(dir);
     return join(dir, "go");
   };

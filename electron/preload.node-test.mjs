@@ -50,6 +50,7 @@ test("exposes the full local-shell bridge on window.ogb", () => {
   assert.equal(typeof exposed.api.onOpenAppSettings, "function");
 });
 
+
 test("desktopNotices keeps shown() for a Cloud page on an older release, and asks main nothing", async () => {
   // 0.1.135's page calls desktopNotices.shown(...) as its Cloud Pro popup opens; without it the page threw and went blank.
   const before = invocations.length;
@@ -80,13 +81,12 @@ test("browser control forwards a separate per-device capability, not the cloud g
   ]);
 });
 
-test("the talk bridge asks main over its own channels with only what it understands", async () => {
+test("the retired talk shortcut stays absent while call activity is normalized", async () => {
   const before = invocations.length;
-  await exposed.api.talkShortcut.state();
-  await exposed.api.talkShortcut.set({ enabled: false, key: "ctrl-shift-space", extra: "x" });
+  assert.equal(exposed.api.talkShortcut, undefined);
   await exposed.api.callActive(true);
   await exposed.api.callActive("yes");
-  assert.deepEqual(invocations.slice(before), [["talk-shortcut:state"], ["talk-shortcut:set", { enabled: false, key: "ctrl-shift-space" }], ["call:active", true], ["call:active", false]]);
+  assert.deepEqual(invocations.slice(before), [["call:active", true], ["call:active", false]]);
 });
 
 test("account prepare asks for the secure address over its own channel and sends nothing from the page", async () => {
@@ -160,12 +160,16 @@ test("a Settings page name from Switch to This computer reaches Settings, also b
     emit("app:open-settings", "app");
     emit("app:open-settings", "account");
     emit("app:open-settings", "phone");
+    emit("app:open-settings", "about");
+    emit("app:open-settings", "updates");
+    emit("app:open-settings", "island");
+    emit("app:open-settings", "islandSettings");
   } finally { unsubscribe(); }
-  assert.deepEqual(calls, ["app", "account", "phone"]);
+  assert.deepEqual(calls, ["app", "account", "phone", "about", "updates", "island", "islandSettings"]);
   emit("app:open-settings", "account");
   const later = exposed.api.onOpenAppSettings(section => calls.push(section));
   await Promise.resolve();
-  assert.deepEqual(calls.slice(3), ["account"]);
+  assert.deepEqual(calls.slice(7), ["account"]);
   later();
 });
 
@@ -188,4 +192,10 @@ test("the browser pane bridge asks main over its own channels with only the pane
   const input = { botId: "a", threadId: null, held: true };
   await exposed.api.browserPane.hold(input);
   assert.deepEqual(invocations.slice(before), [["browser-pane:hold", input]]);
+});
+
+test("the island layout acknowledgement forwards only its version over the dedicated channel", async () => {
+  const before = invocations.length;
+  await exposed.api.island.painted(7);
+  assert.deepEqual(invocations.slice(before), [["island:painted", 7]]);
 });

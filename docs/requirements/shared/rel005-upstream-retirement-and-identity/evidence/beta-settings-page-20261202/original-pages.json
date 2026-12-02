@@ -1,0 +1,12 @@
+{
+  "runtime": {
+    "chromeControls": 0,
+    "normalBrowser": 1,
+    "title": "运行环境"
+  },
+  "bots": {
+    "earlyBlocks": 0,
+    "skillControls": 0,
+    "title": "Bot 默认与规则"
+  }
+}

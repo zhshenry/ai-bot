@@ -10,11 +10,14 @@ import type { Message } from "./store.ts";
 import type { UsageTrigger } from "./usage-ledger.ts";
 import { BOT_TEXT_MESSAGE_INDEXES_SQL } from "./message-db-bot-text-indexes.ts";
 import { ensureMemoryIndex } from "./message-db-memory-index.ts";
-import { cjkSearchText, cjkTokenParts, ensureSearchIndex, ftsPhrase, hasCjk, withoutSearchMarks } from "./cjk-search.ts";
+import { cjkSearchText, ensureSearchIndex, withoutSearchMarks } from "./cjk-search.ts";
 import { attentionSelect } from "./message-db-attention.ts";
 import { MessageSearchWorker } from "./message-search-worker.ts";
 import { searchMessagesInDatabase, type SearchHit } from "./message-search-query.ts";
 import type { Notification, NotificationLogEntry } from "../shared/notification.ts";
+import { ftsQuery, type SearchMode } from "./message-search.ts";
+export type { SearchMode } from "./message-search.ts";
+export { recallMatchTerm, recallTerms } from "./message-search.ts";
 export type { SearchHit } from "./message-search-query.ts";
 
 const DB_FILE = () => join(DATA_DIR, "messages.db");
@@ -633,6 +636,21 @@ export function latestPersonLineAts(threadIds: readonly string[]): Map<string, n
     "AND json_extract(json, '$.peerAsk') IS NULL AND json_extract(json, '$.relayed') IS NULL");
 }
 
+export function welcomeOnlyThreads(threadIds: readonly string[]): Set<string> {
+  const ids = [...new Set(threadIds.filter((id) => id.length > 0))];
+  if (!ids.length) return new Set();
+  const rows = prepared(`SELECT value AS threadId FROM json_each(?) AS threads WHERE CASE WHEN EXISTS (
+    SELECT 1 FROM messages WHERE thread_id = threads.value AND (
+      role <> 'bot' OR kind NOT IN ('text', 'options') OR (
+        json_extract(json, '$.helperIntro') IS NOT 1 AND json_type(json, '$.helperFollowup') IS NOT 'object'
+        AND json_extract(json, '$.setupOffer') IS NOT 1
+      )
+    )
+  ) THEN 0 ELSE EXISTS (SELECT 1 FROM messages WHERE thread_id = threads.value) END`)
+    .all(JSON.stringify(ids)) as Array<{ threadId: string }>;
+  return new Set(rows.map((row) => row.threadId));
+}
+
 /** One MAX per thread, so SQLite reads the newest entry of an index on (thread_id, value) instead of every row. */
 function newestAts(threadIds: readonly string[], where: string, at = "at", index = ""): Map<string, number> {
   const ids = [...new Set(threadIds.filter((id) => id.length > 0))];
@@ -717,59 +735,6 @@ function peerAuthor(peerName: string | null, text: string): string | null {
 }
 
 const PEER_NOTE_HEAD_CHARS = 160;
-
-const STOP_WORDS = new Set(
-  "a an and are as at be by did do for from had has have how i in is it its of on or that the this to was we were what when where which who why with you your".split(" "),
-);
-
-/** Quote every token so FTS5 searches `AND`, `NOT`, `*`, `:` literally instead of parsing them. */
-function ftsQuery(query: string, mode: SearchMode = "all"): string | null {
-  const tokens = query
-    .split(/\s+/)
-    .map((token) => token.replace(/"/g, "").trim())
-    .filter(Boolean);
-  if (!tokens.length) return null;
-  const content = tokens.filter((token) => !STOP_WORDS.has(token.toLowerCase()));
-  if (mode === "any") {
-    const terms = recallTerms(query).map(recallMatchTerm).filter(Boolean);
-    return terms.length ? terms.join(" OR ") : null;
-  }
-  return (content.length ? content : tokens).map(ftsPhrase).join(" ");
-}
-
-/** FTS5's unicode61 tokenizer cannot tell "-10" from "10" or "c++" from "c", even quoted, so punctuation terms are skipped. */
-export function recallMatchTerm(term: string): string | null {
-  if (!/^[\p{L}\p{N}]+$/u.test(term)) return null;
-  if (hasCjk(term)) return ftsPhrase(term);
-  if (!/^\p{L}{4,}$/u.test(term)) return `"${term}"`;
-  const stem = term.length > 4 && term.endsWith("s") && !term.endsWith("ss") ? term.slice(0, -1) : term;
-  return `"${stem}"*`;
-}
-
-export type SearchMode = "all" | "any";
-
-const RECALL_FILLER = new Set(
-  "about again also any anything can could does don't know me my please remember remind should tell there they us would hi hello hey thanks thank ok okay yes yeah no i'm im i've i'll i'd you're quick just".split(" "),
-);
-
-const trimToken = (raw: string) => raw.replace(/"/g, "").replace(/^[\s.,;:!?()[\]{}'`“”‘’]+|[\s.,;:!?()[\]{}'`“”‘’]+$/g, "").toLowerCase();
-
-/** Words first, then the CJK bigrams, each list capped on its own so a long Chinese message cannot crowd out the words. */
-export function recallTerms(query: string): string[] {
-  const out: string[] = [];
-  const bigrams: string[] = [];
-  for (const raw of query.split(/[\s、。！？；：，（）【】《》〈〉「」『』]+|(?<=\p{L})[/,;:.—–-]+(?=\p{L})/u)) {
-    const parts = hasCjk(raw) ? cjkTokenParts(raw.toLowerCase()) : { other: [raw], bigrams: [] };
-    for (const pair of parts.bigrams) if (!bigrams.includes(pair)) bigrams.push(pair);
-    for (const token of parts.other.map(trimToken)) {
-      if (token.length < 2 && !/\d/.test(token)) continue;
-      if (!/[\p{L}\p{N}]/u.test(token)) continue;
-      if (STOP_WORDS.has(token) || RECALL_FILLER.has(token)) continue;
-      if (!out.includes(token)) out.push(token);
-    }
-  }
-  return [...out.slice(0, 16), ...bigrams.slice(0, 24)];
-}
 
 const SNIPPET_TOKENS = 48;
 

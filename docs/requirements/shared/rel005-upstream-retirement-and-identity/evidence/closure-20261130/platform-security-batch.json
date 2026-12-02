@@ -1,0 +1,249 @@
+{
+  "baseline": "9e7848b6e38a1fb55d57b5b509629d39594bcdf9",
+  "local": {
+    "files": {
+      "server/mcp-environment.test.ts": {
+        "report": "platform-locale-contract.json",
+        "passed": 3,
+        "skipped": 0
+      },
+      "server/memory-move.test.ts": {
+        "report": "platform-locale-contract.json",
+        "passed": 6,
+        "skipped": 0
+      },
+      "server/notify.test.ts": {
+        "report": "platform-locale-contract.json",
+        "passed": 21,
+        "skipped": 0
+      },
+      "server/room-lines.test.ts": {
+        "report": "platform-locale-contract.json",
+        "passed": 3,
+        "skipped": 0
+      },
+      "server/setup-request.test.ts": {
+        "report": "platform-locale-contract.json",
+        "passed": 27,
+        "skipped": 0
+      },
+      "server/shell-timeout-hint.test.ts": {
+        "report": "platform-locale-contract.json",
+        "passed": 4,
+        "skipped": 0
+      },
+      "server/vps-computer.test.ts": {
+        "report": "platform-locale-contract.json",
+        "passed": 59,
+        "skipped": 2
+      },
+      "src/lib/i18n.test.ts": {
+        "report": "platform-locale-contract.json",
+        "passed": 36,
+        "skipped": 0
+      },
+      "src/lib/server-error.test.ts": {
+        "report": "current-platform-security-verified.json",
+        "passed": 6,
+        "skipped": 0
+      },
+      "server/drivers/chat-host-computer.test.ts": {
+        "report": "platform-locale-contract.json",
+        "passed": 6,
+        "skipped": 0
+      },
+      "server/drivers/codex-update.test.ts": {
+        "report": "platform-locale-contract.json",
+        "passed": 5,
+        "skipped": 0
+      },
+      "server/host/outside-lineage.test.ts": {
+        "report": "platform-locale-contract.json",
+        "passed": 15,
+        "skipped": 0
+      },
+      "server/sentinel/paths.test.ts": {
+        "report": "platform-locale-contract.json",
+        "passed": 3,
+        "skipped": 0
+      },
+      "server/themes/tool.test.ts": {
+        "report": "current-platform-security-verified.json",
+        "passed": 10,
+        "skipped": 0
+      },
+      "electron/diagnostics.test.mjs": {
+        "report": "current-platform-security-verified.json",
+        "passed": 92,
+        "skipped": 1
+      },
+      "server/image-engines.test.ts": {
+        "report": "current-platform-security-verified.json",
+        "passed": 4,
+        "skipped": 11
+      },
+      "server/redact.test.ts": {
+        "report": "current-platform-security-verified.json",
+        "passed": 26,
+        "skipped": 0
+      },
+      "scripts/testing/file-size-ratchet.test.ts": {
+        "report": "current-platform-security-verified.json",
+        "passed": 1,
+        "skipped": 0
+      },
+      "server/browser/backends.test.ts": {
+        "report": "current-platform-security-verified.json",
+        "passed": 5,
+        "skipped": 0
+      },
+      "server/decider/decider-config.test.ts": {
+        "report": "current-platform-security-verified.json",
+        "passed": 10,
+        "skipped": 0
+      },
+      "server/drivers/agents-bridge-wire.test.ts": {
+        "report": "current-platform-security-verified.json",
+        "passed": 43,
+        "skipped": 0
+      },
+      "server/runtime/envelope.test.ts": {
+        "report": "current-platform-security-verified.json",
+        "passed": 71,
+        "skipped": 0
+      },
+      "server/cloud-send-verify.test.ts": {
+        "report": "current-team-contract.json",
+        "passed": 3,
+        "skipped": 0
+      },
+      "server/cloud-team-policy.test.ts": {
+        "report": "current-team-policy-verified.json",
+        "passed": 28,
+        "skipped": 0
+      },
+      "server/cloud-team-roster.test.ts": {
+        "report": "current-team-contract.json",
+        "passed": 8,
+        "skipped": 0
+      },
+      "server/team-slack.test.ts": {
+        "report": "current-team-contract.json",
+        "passed": 18,
+        "skipped": 0
+      },
+      "server/host/team-away.test.ts": {
+        "report": "current-team-contract.json",
+        "passed": 15,
+        "skipped": 0
+      }
+    },
+    "passed": 528,
+    "failed": 0,
+    "skipped": 14,
+    "aggregation": "Latest complete file result; failures are replaced only by whole-file reruns.",
+    "typecheck": "passed",
+    "lint": "passed"
+  },
+  "sourceFingerprints": {
+    "electron/diagnostics.test.mjs": "03d4acbbd38de80c94243828c32125543d4349948f6e7e9c7ee38b1bb33ad89c",
+    "server/browser/backends.test.ts": "90d99351013ee8f62bc545400ea1d2a80769ca39d2080195285b9c1cc06db3ce",
+    "server/cloud-send-verify.test.ts": "a41b29847888efd5838570f2c2092cc6486e61de58a701618629e7aa1fa70cd5",
+    "server/cloud-send-verify.ts": "221e7683f367d41818853a86e1da885b103d64f0c6f4f9142a55b65e00e25cb5",
+    "server/cloud-team-policy.test.ts": "20f209f547c78daa0066f86f88c39080d8cd91fa05ca2056ee6df2844c20445e",
+    "server/cloud-team-roster.test.ts": "bfd6f51d6a3a7316dd8fe4b549906560d5d74bb1a9af7ef50def7a4f1aa55348",
+    "server/decider/decider-config.test.ts": "4e007022f0e6ebc66ab687b392fe5ff7b3186bf6734da5861e71dd9ae4e82150",
+    "server/drivers/agents-bridge-wire.test.ts": "0ab02f6b15372a3c4331924910323cbba7c9e95921a0a961b10432fe643abc6c",
+    "server/drivers/agents-catalog-goldens/bridged.profiles.json": "c820e654b27a623660704752e452aaddceb386b92bf99375129867ca10d385e2",
+    "server/drivers/agents-catalog-goldens/bridged.tools-list.json": "2d4d4b195951ec762744ac9aece06a58a1af6ed50d010433834cf09c5c94b385",
+    "server/drivers/chat-host-computer.test.ts": "80dbbf607d94992558f17fba0786e0c314ee125bd84d4bf8ce3196ed31c0701e",
+    "server/drivers/codex-update.test.ts": "96e38f3e7db0d99daada32d5a6dc509e215b6c5876598abeb1e68df8ede6e2f8",
+    "server/host/outside-lineage.test.ts": "1d378c73a8e1ba0850178439c1b5a2b677817155edf14ee097a6d16b92761ddf",
+    "server/host/team-away.test.ts": "ffc05f9e8665128aaefce0ccabde811447cc8f53e761e9ffc6938e21fbbb37cb",
+    "server/image-engines.test.ts": "5faa3d331588123c2f56dec775e50582374ef41c025b34c8a0152a441da9e288",
+    "server/mcp-environment.test.ts": "71bebef69f46d544547d99f9f8baacef4f9d10fb34b4ff0b28295ba19a4941e0",
+    "server/memory-move.test.ts": "77d90c8452e54d722c672b495eebb8eee78909292e4656979bcad7f4a2210444",
+    "server/notify.test.ts": "542badf005efc04214a60fe286fecf19f00d267382d4cf2e6368e85b5434e3cd",
+    "server/redact.ts": "0c515ffecb27c344bdb09ec99cd4c5fd2e73ed219b729143b0d26ade4d9564a1",
+    "server/room-lines.test.ts": "6176b8103a1e52df366f4f5d8127d91d95ffe1d940366c0db7ab3767c5846fd1",
+    "server/runtime/envelope.test.ts": "bf37c09df95ce19e9dc92934302c02b2e440a0bc6bc82c071c41497ff218b5e9",
+    "server/sentinel/paths.test.ts": "c38a343f145f6d7f9e9606c10195567ab52013b20e580990323fee7dc93243e5",
+    "server/setup-request.test.ts": "ec7602a344ad870b85ba8c20703532d59354ac569daec961ae87e16f0e508773",
+    "server/shell-timeout-hint.test.ts": "8ecc4dd4d7e31087175c955bfcebdba126aed0f8f2ee55cfaee25c773aa85bc2",
+    "server/team-slack.test.ts": "9f2434083b1a2aa558af52523809cac8182d7bc65528bea1b25acb5e986a0195",
+    "server/themes/tool.test.ts": "e3f181abc028631497823c890b5965c65777f7552868b1887e5f8880cce1e502",
+    "server/themes/tool.ts": "f0a2212a79c78a0a4b79edb6dfc930f8f544ababb24a05e0030bb0bea522be56",
+    "server/vps-computer.test.ts": "2b9f7cecdd212d7bfc200b301079eb5ee5348b6bbc975ed1a5cf2e8266a95262",
+    "src/lib/i18n.test.ts": "e927d023804239b7cecae7e814bc3dfb563178d0234e4c338e95542e266e2e16",
+    "src/lib/server-error.test.ts": "9f7c44ce75355d4f28cb5f186faaf4dc7567b317b609c05938feb80154c4dd38"
+  },
+  "receipts": {
+    "current-platform-contract.json": "655a7209dae4fb706f63f98bb16fbcd7f00ecc8e6b4fd4b4aaed63d7afeab3ac",
+    "platform-security-final.json": "7d9d60df0532e7a418327da2ae72813f3fd4fb4937e69e900db325ed8ba51939",
+    "bridge-goldens-update.json": "0fd60b8747aefe4e8339acd8d083ab3be5da0015bc7b3943a2f0f2fcbe5f5d54",
+    "current-team-signature-vectors.json": "179ada3ae9d99e94e97286017c2bba6750d5b513b6bf0aa5d7c6b7c0e476cb4a",
+    "platform-locale-contract.json": "44fda1907ed7ea2d210814f601d91ae19338e06a12de80162e2f9738439eb965",
+    "current-platform-security-verified.json": "1d12e736bb42b83d6df2d707668b5372199801eeee4b82050eae7bf1349b2f02",
+    "current-team-contract.json": "09b99d698aa098bc6502c9956522ccbe09b7b211bf61afc0e217f6a00aa1743c",
+    "current-team-policy-verified.json": "9459aaa87ed45aae0d8460955a4e5eee4670c3ec0d7a5d625fa8e14f66e73fc2",
+    "platform-security-typecheck.log": "728b59aba9d9069aaa45728cad8219dcc0c583cdd22e92487ec7e5bc448625b0",
+    "platform-security-lint.log": "61478c4065553712148e2804babc69c40a18edc4f422a8dee169cf9b8f6d938e"
+  },
+  "fullWindows": {
+    "run": 46642186576,
+    "sha": "9e7848b6e38a1fb55d57b5b509629d39594bcdf9",
+    "status": "failed",
+    "totalFiles": 2843,
+    "failedFiles": 227,
+    "passed": 38493,
+    "failed": 393,
+    "skipped": 1026,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-9e7848b6e3.json"
+  },
+  "boundaries": {
+    "rootSync": true,
+    "fullWindowsRerunAfterThisBatch": true,
+    "installationExecuted": false,
+    "noNewSkips": true,
+    "teamAndPermissionCoverageRetained": true,
+    "logDescriptorsRedacted": true,
+    "linkedOutsideImageReadableButRejected": true,
+    "onlyLoweredBridgeBudgets": true,
+    "noRemovedLanguageRestored": true,
+    "noEnterpriseOrPairingRestored": true,
+    "noSavedCredentialsDeleted": true,
+    "externalTeamServerInteroperabilityUnverified": true,
+    "welinkDeferredByUser": true,
+    "userDataUsed": false,
+    "noVersionBump": true,
+    "merged": false,
+    "released": false
+  },
+  "sharedCatalogValidation": {
+    "passed": 43,
+    "failed": 0,
+    "skipped": 0,
+    "report": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\platform-security-shared-bridge-verified.json",
+    "sha256": "4ebd064ebd2afde9e94666f3cf98de7022a73a81dd1b62e3046ebb2d0d09946d",
+    "candidateGoldensNotCopiedOverSharedChanges": true,
+    "rootHeadAndIndexPreserved": true
+  },
+  "rootSync": {
+    "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\platform-security-root-sync.json",
+    "sha256": "3d96f33e149385003e65439b6ee4991540f53126c7d1f65885e861eca3b8784f",
+    "indexPreserved": true
+  },
+  "fullWindowsAfterBatch": {
+    "run": 46646024710,
+    "sha": "10dd07aecd57a4a9bb8a36759f75057b97364c1d",
+    "status": "failed",
+    "totalFiles": 2843,
+    "failedFiles": 200,
+    "passed": 38545,
+    "failed": 343,
+    "skipped": 1026,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-10dd07aecd.json"
+  }
+}

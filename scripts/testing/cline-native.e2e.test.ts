@@ -12,9 +12,9 @@ import { recordEvents } from "../../server/testing/events.ts";
 import { removeTempDir } from "../../server/testing/cleanup.ts";
 import type { ProviderInstance } from "../../server/contracts.ts";
 
-const cli = process.env.OMB_CLINE_NATIVE_PATH;
+const cli = process.env.AI_BOT_CLINE_NATIVE_PATH;
 (cli ? it : it.skip)("runs the native Cline CLI with its saved custom model and provider", async () => {
-  const home = mkdtempSync(join(tmpdir(), "omb-cline-native-"));
+  const home = mkdtempSync(join(tmpdir(), "aibot-cline-native-"));
   const requests: Array<{ path: string; model?: string; tools?: string[] }> = [];
   const callFile = join(home, "mcp-call.json");
   const server = createServer(async (req, res) => {
@@ -79,7 +79,7 @@ const cli = process.env.OMB_CLINE_NATIVE_PATH;
 }, 90_000);
 
 (cli ? it : it.skip)("keeps native command execution behind approvals across Full and Ask turns", async () => {
-  const home = mkdtempSync(join(tmpdir(), "omb-cline-native-permissions-"));
+  const home = mkdtempSync(join(tmpdir(), "aibot-cline-native-permissions-"));
   let marker = "", calls = 0;
   const permissions: string[] = [];
   const server = createServer(async (req, res) => {

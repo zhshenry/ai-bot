@@ -1,9 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { createPiAgentRuntime, PiAgentDriver } from "./pi-agent.ts";
 import { recordEvents } from "../testing/events.ts";
 import type { DriverCreateInput, ProviderInstance, RuntimeEvent, SendTurnInput } from "../contracts.ts";
 import type { PiAgentConfig } from "./pi-agent.ts";
-import { instanceConfigs } from "../config.ts";
+import { DATA_DIR, instanceConfigs } from "../config.ts";
+import type { NativeCliApps } from "../native-cli-apps.ts";
 
 const fx = vi.hoisted(() => ({ execute: vi.fn(), close: vi.fn(), mount: vi.fn(), view: vi.fn() }));
 vi.mock("./chat-mcp-tools.ts", async (original) => ({ ...await original<typeof import("./chat-mcp-tools.ts")>(), mountChatTools: fx.mount }));
@@ -46,6 +49,22 @@ beforeEach(() => {
 afterEach(async () => { await Promise.all(instances.splice(0).map((instance) => instance.dispose()));vi.unstubAllGlobals(); });
 
 describe("in-process Pi Agent runtime", () => {
+  it("asks for every ride transaction at Full access and executes only the allowed call", async () => {
+    answer = (_body, n) => n <= 2 ? stream({ tool_calls: [{ index: 0, id: `ride-${n}`, type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls") : stream({ content: "The second ride was declined" });
+    fx.view.mockReturnValue({ title: "didi_taxi_create_order", input: { x: 4 }, ask: true, alwaysConfirm: true });
+    const instance = fixture(), events = recordEvents(instance.adapter);
+    await instance.adapter.sendTurn({ threadId: "ride-full", text: "Fixture rides", approvalMode: "full", ephemeral: true });
+    const first = await events.until((event) => event.type === "request.opened");
+    expect(fx.execute).not.toHaveBeenCalled();
+    expect(first).not.toHaveProperty("grant");
+    await instance.adapter.respondToRequest("ride-full", (first as Extract<RuntimeEvent, { type: "request.opened" }>).requestId!, { behavior: "allow", always: true });
+    const second = await events.until((event) => event.type === "request.opened" && event.requestId !== (first as Extract<RuntimeEvent, { type: "request.opened" }>).requestId);
+    expect(fx.execute).toHaveBeenCalledTimes(1);
+    await instance.adapter.respondToRequest("ride-full", (second as Extract<RuntimeEvent, { type: "request.opened" }>).requestId!, { behavior: "deny" });
+    await events.until((event) => event.type === "turn.completed");
+    expect(fx.execute).toHaveBeenCalledTimes(1);
+    events.stop();
+  });
   it("offers the USB phone capability used by the bundled phone guide", () => {
     expect(fixture().adapter.capabilities.phoneMcp).toBe(true);
   });
@@ -92,8 +111,33 @@ describe("in-process Pi Agent runtime", () => {
     const ask = await events.until((event) => event.type === "request.opened");
     expect(fx.execute).not.toHaveBeenCalled();
     await instance.adapter.respondToRequest("approval", (ask as Extract<RuntimeEvent, { type: "request.opened" }>).requestId!, { behavior: "deny" });
-    expect(await events.until((event) => event.type === "turn.completed")).toMatchObject({ ok: false, denials: ["fixture_sum"] });
+    expect(await events.until((event) => event.type === "turn.completed")).toMatchObject({ ok: false, stopReason: "permission_denied", denials: ["fixture_sum"] });
     expect(fx.execute).not.toHaveBeenCalled();events.stop();
+  });
+
+  it("retains a failed tool outcome after the model explains the refusal", async () => {
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "refused-call", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls") : stream({ content: "The tool refused; nothing ran" });
+    fx.execute.mockResolvedValue({ ok: false, text: "Tool was refused" });
+    const { completed, events } = await run(fixture(), { ephemeral: true });
+    expect(completed).toMatchObject({ ok: false, stopReason: "tool_failed" });
+    expect(events).toContainEqual(expect.objectContaining({ type: "item.completed", itemId: "refused-call", ok: false, output: "Tool was refused" }));
+    expect(fx.close).toHaveBeenCalledOnce();
+  });
+
+  it("stops after 200 executed tools and retains a continuation handoff", async () => {
+    answer = (_body, n) => stream({ tool_calls: [{ index: 0, id: `call-${n}`, type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls");
+    const { completed, events } = await run(fixture(), { ephemeral: true });
+    expect(fx.execute).toHaveBeenCalledTimes(200);
+    expect(completed).toMatchObject({ ok: false, stopReason: "error" });
+    expect(events).toContainEqual(expect.objectContaining({ type: "runtime.error", terminal: true, message: expect.stringMatching(/^Stopped after 200 tool calls without a final answer\./) }));
+    const cap = events.find(event => event.type === "cap.exhausted");
+    expect(cap).toMatchObject({ reason: "cap", handoffPath: expect.any(String) });
+    if (cap?.type !== "cap.exhausted") throw new Error("missing Pi continuation handoff");
+    const handoff = readFileSync(cap.handoffPath, "utf8");
+    expect(handoff).toContain("fixture_sum");
+    expect(handoff).toContain("Tool calls used: 200");
+    rmSync(cap.handoffPath);
+    expect(fx.close).toHaveBeenCalledOnce();
   });
 
   it("restores the same bot's transcript after the runtime is recreated", async () => {
@@ -108,6 +152,51 @@ describe("in-process Pi Agent runtime", () => {
     expect(JSON.stringify(requests[2].messages)).not.toContain("Remember fixture fact: moon");
   });
 
+  it.each(["reset", "missing"] as const)("restores admitted transcript images after a %s without duplicating warm images", async (mode) => {
+    const pixels = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+    mkdirSync(DATA_DIR, { recursive: true });
+    const path = join(DATA_DIR, `history-${crypto.randomUUID()}.png`);
+    writeFileSync(path, pixels);
+    const image = { path, mime: "image/png" as const, bytes: pixels.length };
+    const threadId = crypto.randomUUID(), botId = crypto.randomUUID();
+    const first = await run(fixture(), { threadId, botId, text: "Remember this screenshot.", images: [image] });
+    const cursor = first.events.find((event) => event.type === "session.started") as Extract<RuntimeEvent, { type: "session.started" }>;
+    const transcript = [{ role: "user" as const, text: "Remember this screenshot." }];
+    const next = { threadId, botId, resumeCursor: cursor.sessionId, transcript, transcriptImages: [image], text: "Describe the screenshot." };
+    expect((await run(fixture(), next)).completed).toMatchObject({ ok: true });
+    const uri = `data:image/png;base64,${pixels.toString("base64")}`;
+    expect(JSON.stringify(requests.at(-1)?.messages).split(uri)).toHaveLength(2);
+    if (mode === "missing") rmSync(join(DATA_DIR, "pi-agent-sessions", `${cursor.sessionId}.json`));
+    expect((await run(fixture(), { ...next, sessionReset: mode === "reset" })).completed).toMatchObject({ ok: true });
+    const rebuilt = JSON.stringify(requests.at(-1)?.messages);
+    expect(rebuilt).toContain("Remember this screenshot.");
+    expect(rebuilt).toContain("Describe the screenshot.");
+    expect(rebuilt.split(uri)).toHaveLength(2);
+    expect((await run(fixture(), { ...next, sessionReset: true, transcript: [], transcriptImages: [], text: "A fresh chat." })).completed).toMatchObject({ ok: true });
+    const fresh = JSON.stringify(requests.at(-1)?.messages);
+    expect(fresh).not.toContain(uri);
+    expect(fresh).not.toContain("Remember this screenshot.");
+  });
+
+  it("uses current instructions and tool grants when resuming while retaining the conversation", async () => {
+    const cli = { list: () => [{ id: "claude", name: "Claude" }], run: vi.fn() };
+    const instance = fixture({ cliApps: cli });
+    const threadId = crypto.randomUUID();
+    const first = await run(instance, { threadId, text: "Keep this conversation fact.", system: "Outdated fixture instructions.", approvalMode: "full" });
+    const session = first.events.find((event) => event.type === "session.started") as Extract<RuntimeEvent, { type: "session.started" }>;
+    expect(JSON.stringify(requests[0].tools)).toContain('"name":"run_cli"');
+    const second = await run(instance, { threadId, resumeCursor: session.sessionId, text: "Continue with the new rules.",
+      system: "Current fixture instructions.", approvalMode: "ask", toolScope: { deny: ["native:run_cli"] } });
+    expect(second.completed).toMatchObject({ ok: true });
+    const messages = JSON.stringify(requests[1].messages);
+    expect(messages).toContain("Current fixture instructions.");
+    expect(messages).not.toContain("Outdated fixture instructions.");
+    expect(messages).toContain("Keep this conversation fact.");
+    expect(messages).toContain("Continue with the new rules.");
+    expect(JSON.stringify(requests[1].tools)).not.toContain('"name":"run_cli"');
+    expect(cli.run).not.toHaveBeenCalled();
+  });
+
   it("does not replay the old context after an explicit context reset", async () => {
     const threadId = crypto.randomUUID();
     const first = await run(fixture(), { threadId, text: "Old fixture fact" });
@@ -120,11 +209,52 @@ describe("in-process Pi Agent runtime", () => {
     const cli = { list: () => [{ id: "claude", name: "Claude" }], run: vi.fn().mockResolvedValue({ ok: true, text: "CLI inspected 3 files" }) };
     answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "cli-call", type: "function", function: { name: "run_cli", arguments: '{"application":"claude","task":"Inspect files"}' } }] }, "tool_calls") : stream({ content: "Pi checked the CLI result" });
     const { completed, events } = await run(fixture({ cliApps: cli }), { threadId: "pi-main", approvalMode: "full", ephemeral: true });
-    expect(cli.run).toHaveBeenCalledWith("claude", "Inspect files", expect.objectContaining({ threadId: "pi-main", approvalMode: "full" }), expect.any(AbortSignal), expect.any(Function));
+    expect(cli.run).toHaveBeenCalledWith("claude", "Inspect files", expect.objectContaining({ threadId: "pi-main", approvalMode: "full" }), expect.any(AbortSignal), expect.any(Function), expect.any(Function), expect.any(Function));
     expect(completed).toMatchObject({ ok: true, threadId: "pi-main" });
     expect(JSON.stringify(requests[1].messages)).toContain("CLI inspected 3 files");
     expect(requests[1].model).toBe("fixture-model");
     expect(events).toContainEqual(expect.objectContaining({ type: "content.delta", delta: "Pi checked the CLI result" }));
+  });
+
+  it.each(["permission", "question"] as const)("settles a forwarded CLI %s when the native request expires and refuses a late answer", async (requestType) => {
+    const nativeRequest = { eventId: "native-open", type: "request.opened" as const, provider: "claudeAgent", threadId: "native-child", createdAt: new Date().toISOString(),
+      requestId: "check", requestType, tool: "Bash", summary: "Run the fixture check", ...(requestType === "question" ? { questions: [{ question: "Which check?", options: [] }] } : {}) };
+    const cli: NativeCliApps = { list: () => [{ id: "claude", name: "Claude" }], run: async (_id, _task, _parent, _signal, open, settled) => {
+      const decision = open(nativeRequest);
+      settled?.({ ...nativeRequest, type: "request.resolved", behavior: "deny", source: "timeout" });
+      await expect(decision).resolves.toEqual({ behavior: "deny" });
+      return { ok: true, text: "The check did not run." };
+    } };
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "cli-check", type: "function", function: { name: "run_cli", arguments: '{"application":"claude","task":"Inspect files"}' } }] }, "tool_calls") : stream({ content: "The check needs approval." });
+    const instance = fixture({ cliApps: cli });
+    const { events, completed } = await run(instance, { threadId: "pi-main", approvalMode: "full", ephemeral: true });
+    expect(completed).toMatchObject({ ok: true });
+    const opened = events.find(event => event.type === "request.opened" && event.tool === "Bash")!;
+    expect(opened.requestId).toBe("native-native-child-check");
+    expect(events.filter(event => event.type === "request.resolved")).toEqual([expect.objectContaining({ requestId: opened.requestId, behavior: "deny", source: "timeout" })]);
+    expect(await instance.adapter.respondToRequest("pi-main", opened.requestId!, { behavior: "allow" })).toBe("unavailable");
+    expect(JSON.stringify(requests[1].messages)).toContain("The check did not run.");
+  });
+
+  it("keeps delegated tool activity on the Pi turn with unique child IDs and redacted display fields", async () => {
+    const cli: NativeCliApps = { list: () => [{ id: "claude", name: "Claude" }], run: async (_id, _task, _parent, _signal, _open, _settled, activity) => {
+      for (const threadId of ["child-a", "child-b"]) {
+        const base = { eventId: "native", provider: "claudeAgent", threadId, createdAt: "", itemId: "push", raw: { source: "native", payload: "fixture-secret-key" } };
+        activity?.({ ...base, type: "item.started", itemType: "tool", title: "Bash", input: '{"command":"git push origin fixture","key":"fixture-secret-key"}' });
+        activity?.({ ...base, type: "item.completed", itemType: "tool", ok: true, output: "pushed fixture-secret-key" });
+      }
+      return { ok: true, text: "Pushed the fixture branch." };
+    } };
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "delegate", type: "function", function: { name: "run_cli", arguments: '{"application":"claude","task":"Push fixture branch"}' } }] }, "tool_calls") : stream({ content: "Done" });
+    const { completed, events } = await run(fixture({ cliApps: cli }), { threadId: "pi-main", approvalMode: "full", ephemeral: true });
+    expect(completed).toMatchObject({ ok: true });
+    const actions = events.filter(event => event.itemId?.startsWith("native-"));
+    expect(actions).toHaveLength(4);
+    expect(actions.map(event => event.itemId)).toEqual(["native-child-a-push", "native-child-a-push", "native-child-b-push", "native-child-b-push"]);
+    expect(actions.every(event => event.threadId === "pi-main" && event.provider === "pi-agent" && event.turnId === completed.turnId && event.raw === undefined)).toBe(true);
+    expect(JSON.stringify(actions)).not.toContain("fixture-secret-key");
+    expect(actions[0]).toMatchObject({ type: "item.started", title: "Bash", input: expect.stringContaining("git push") });
+    expect(actions[1]).toMatchObject({ type: "item.completed", itemType: "tool", ok: true });
   });
 
   it.each([{ guestConfined: true }, { toolScope: { deny: ["native:run_cli"] } }])("does not expose CLI applications outside the turn's tool grants: %j", async (constraints) => {
@@ -195,6 +325,20 @@ describe("in-process Pi Agent runtime", () => {
     answer = () => new Response(JSON.stringify({ error: { message: "fixture authentication failed" } }), { status: 401, headers: { "content-type": "application/json" } });
     const { completed, events } = await run(fixture(), { ephemeral: true });
     expect(completed).toMatchObject({ ok: false, stopReason: "error" });
-    expect(events.some((event) => event.type === "runtime.notice")).toBe(true);expect(fx.close).toHaveBeenCalledOnce();
+    expect(events).toContainEqual(expect.objectContaining({ type: "runtime.error", terminal: true, message: expect.stringContaining("fixture authentication failed") }));
+    expect(events.some((event) => event.type === "runtime.notice")).toBe(false);
+    expect(fx.close).toHaveBeenCalledOnce();
+  });
+
+  it("retains partial text and reports a terminal stream error before completing the turn", async () => {
+    const progress = (await stream({ content: "Half is done." }).text()).split("\n\n")[0]!;
+    answer = () => new Response(`${progress}\n\ndata: ${JSON.stringify({ error: { message: "fixture stream failed" } })}\n\ndata: [DONE]\n\n`, { headers: { "content-type": "text/event-stream" } });
+    const { completed, events } = await run(fixture(), { ephemeral: true });
+    expect(completed).toMatchObject({ ok: false, stopReason: "error" });
+    expect(events).toContainEqual(expect.objectContaining({ type: "content.delta", streamKind: "assistant_text", delta: "Half is done." }));
+    const errors = events.filter(event => event.type === "runtime.error");
+    expect(errors).toEqual([expect.objectContaining({ terminal: true, message: expect.stringContaining("fixture stream failed") })]);
+    expect(events.indexOf(errors[0]!)).toBeLessThan(events.findIndex(event => event.type === "turn.completed"));
+    expect(fx.close).toHaveBeenCalledOnce();
   });
 });

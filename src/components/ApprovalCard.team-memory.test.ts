@@ -21,9 +21,9 @@ const render = () => renderToStaticMarkup(createElement(ApprovalCard, { bot: { n
 
 beforeEach(() => { fixture.admin = false; });
 
-it("offers no Undo on a department memory notice to a session that may not review team memory", () => {
+it("offers no Undo on an account memory notice to a session that may not review shared memory", () => {
   const html = render();
-  expect(html).toContain("Luna saved to department memory: Person: Ada Lovelace");
+  expect(html).toContain("Luna saved to account shared memory: Person: Ada Lovelace");
   expect(html).not.toContain(">Undo<");
 });
 

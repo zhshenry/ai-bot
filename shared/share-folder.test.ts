@@ -12,7 +12,7 @@ const skill = (name: string) => `---\nname: ${name}\ndescription: ${name} steps.
 
 function oneBot(): PackageDocument {
   return parsePackageDocument({
-    format: "openmaus.package", version: 2,
+    format: "aibot.package", version: 2,
     package: {
       id: "helper", release: "1.0.0", name: "Helper", tagline: "Answers questions.", summary: "A helpful bot.", category: "Community",
       author: { name: "MausBot user" }, license: "Unspecified", outcomes: ["Answers."], setupMinutes: 2,
@@ -59,7 +59,7 @@ describe("template folders", () => {
     for (const name of ["team.md", "botmrr.md"]) expect(readShareFolder({ [name]: legacy }).kind).toBe("package");
     const manifest = readShareFolder({ "team.mausteam.json": fixture("manifest.json") });
     expect(manifest.kind).toBe("manifest");
-    const json = readShareFolder({ "sales-desk-1.3.0.openmaus.json": fixture("full-team.v2.json") });
+    const json = readShareFolder({ "sales-desk-1.3.0.aibot.json": fixture("full-team.v2.json") });
     expect(json.kind === "package" && json.document.package.id).toBe("sales-desk");
   });
 

@@ -3,7 +3,7 @@ import { createServer, type Server } from "node:http";
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
 import { request } from "../scripts/mcp-server.ts";
 import { lastNonReceipt } from "../src/lib/receipts.ts";
 
@@ -13,7 +13,7 @@ async function withVoiceFixture(test: (f: any) => Promise<void>, options?: { fai
   const session = await launchVerificationServer(
     {
       ...process.env,
-      ...(options?.failFirstAudioAppend ? { OMB_TEST_FAIL_AUDIO_APPEND_ONCE: "1" } : {}),
+      ...(options?.failFirstAudioAppend ? { AI_BOT_TEST_FAIL_AUDIO_APPEND_ONCE: "1" } : {}),
     },
     undefined,
     undefined,
@@ -21,7 +21,7 @@ async function withVoiceFixture(test: (f: any) => Promise<void>, options?: { fai
     undefined,
     { scripted: true },
   );
-  const cli = (...args: string[]) => runControlOmb(args, { env: { OPENMAUSBOT_URL: session.info.url } }) as Promise<any>;
+  const cli = (...args: string[]) => runControlAiBot(args, { env: { AI_BOT_URL: session.info.url } }) as Promise<any>;
   const api = (path: string, body?: unknown, method = "POST") =>
     request(path, body === undefined ? {} : { method, body: JSON.stringify(body) }, session.info.url) as Promise<any>;
   let ttsServer: Server | undefined;
@@ -41,6 +41,9 @@ async function withVoiceFixture(test: (f: any) => Promise<void>, options?: { fai
         return existsSync(dir) ? readdirSync(dir).filter((name) => name.endsWith(".mp3")) : [];
       },
       savePlan: (plan: Record<string, unknown>) => writeFileSync(planPath, JSON.stringify(plan)),
+      deltas: () => existsSync(join(dataDir, "pi-prompts.jsonl.deltas.jsonl"))
+        ? readFileSync(join(dataDir, "pi-prompts.jsonl.deltas.jsonl"), "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line))
+        : [],
       evidence: () => existsSync(planPath + ".evidence.jsonl")
         ? readFileSync(planPath + ".evidence.jsonl", "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line))
         : [],
@@ -100,11 +103,11 @@ it("advertises send_voice_note to a ready bot and attaches the clip to the settl
 
   const turn = f.evidence().find((entry: any) => entry.botId === bot.id);
   expect(turn).toBeTruthy();
-  const listed = turn.evidence[0].result.tools.map((tool: any) => tool.name);
+  const listed = turn.tools.map((name: string) => name.replace(/^agents_/, ""));
   expect(listed).toContain("send_voice_note");
   const step = turn.evidence.find((entry: any) => entry.step);
-  expect(step.response.result.isError).toBeFalsy();
-  expect(step.response.result.content[0].text).toContain("Voice note recorded");
+  expect(step.event.ok).toBe(true);
+  expect(step.event.output).toContain("Voice note recorded");
 
   expect(f.seen).toEqual([{ input: note, voice: "voice-a" }]);
 
@@ -133,7 +136,7 @@ async function sendWavNote(f: any): Promise<Buffer> {
   await f.cli("send", "--bot", bot.id, "--task", bot.activeTaskId, "--text", "Send a voice note.");
   const waited = await f.cli("wait", "--bot", bot.id, "--task", bot.activeTaskId, "--timeout", "30");
   const step = f.evidence().find((entry: any) => entry.botId === bot.id).evidence.find((entry: any) => entry.step);
-  expect(step.response.result.content[0].text).toContain("Voice note recorded");
+  expect(step.event.output).toContain("Voice note recorded");
   expect(waited.status).toBe("settled");
 
   const messages = await f.messages(bot.activeTaskId);
@@ -177,7 +180,7 @@ it("hides the tool and refuses the call when no voice is configured", async () =
   const bot = (await f.cli("new-bot", "--name", "Silent bot")).bot;
   f.savePlan({
     [bot.id]: {
-      steps: [{ tool: "send_voice_note", arguments: { text: "Should not synthesize." }, expectError: true }],
+      steps: [{ tool: "send_voice_note", arguments: { text: "Should not synthesize." }, expectError: true, unavailable: true }],
       reply: "Done without a note.",
     },
   });
@@ -185,10 +188,11 @@ it("hides the tool and refuses the call when no voice is configured", async () =
   expect((await f.cli("wait", "--bot", bot.id, "--task", bot.activeTaskId, "--timeout", "30")).status).toBe("settled");
 
   const turn = f.evidence().find((entry: any) => entry.botId === bot.id);
-  const listed = turn.evidence[0].result.tools.map((tool: any) => tool.name);
+  const listed = turn.tools.map((name: string) => name.replace(/^agents_/, ""));
   expect(listed).not.toContain("send_voice_note");
   const step = turn.evidence.find((entry: any) => entry.step);
-  expect(Boolean(step.response.error || step.response.result?.isError)).toBe(true);
+  expect(step.event.ok).toBe(false);
+  expect(step.event.output).toContain("not found");
   const messages = await f.messages(bot.activeTaskId);
   expect(messages.some((m: any) => m.text === "Done without a note.")).toBe(true);
   expect(messages.some((m: any) => (m.attachments ?? []).some((a: any) => a.kind === "audio"))).toBe(false);
@@ -204,7 +208,7 @@ it("hides the tool and refuses the call when voice notes are turned off for the 
   expect(patched.bot.voiceNotes).toBe(false);
   f.savePlan({
     [bot.id]: {
-      steps: [{ tool: "send_voice_note", arguments: { text: "Should not synthesize." }, expectError: true }],
+      steps: [{ tool: "send_voice_note", arguments: { text: "Should not synthesize." }, expectError: true, unavailable: true }],
       reply: "Done without a note.",
     },
   });
@@ -212,10 +216,11 @@ it("hides the tool and refuses the call when voice notes are turned off for the 
   expect((await f.cli("wait", "--bot", bot.id, "--task", bot.activeTaskId, "--timeout", "30")).status).toBe("settled");
 
   const turn = f.evidence().find((entry: any) => entry.botId === bot.id);
-  const listed = turn.evidence[0].result.tools.map((tool: any) => tool.name);
+  const listed = turn.tools.map((name: string) => name.replace(/^agents_/, ""));
   expect(listed).not.toContain("send_voice_note");
   const step = turn.evidence.find((entry: any) => entry.step);
-  expect(Boolean(step.response.error || step.response.result?.isError)).toBe(true);
+  expect(step.event.ok).toBe(false);
+  expect(step.event.output).toContain("not found");
   const messages = await f.messages(bot.activeTaskId);
   expect(messages.some((m: any) => (m.attachments ?? []).some((a: any) => a.kind === "audio"))).toBe(false);
   expect(f.seen).toEqual([]);
@@ -241,8 +246,8 @@ it("attaches a parked voice note to a room post and delivers it exactly once", a
   expect((await f.cli("wait", "--bot", bot.id, "--task", bot.activeTaskId, "--timeout", "30")).status).toBe("settled");
 
   const post = f.evidence().find((entry: any) => entry.botId === bot.id).evidence.find((entry: any) => entry.step?.tool === "post_to_room");
-  expect(post.response.result.isError).toBeFalsy();
-  expect(post.response.result.content[0].text).toContain("with the voice note attached");
+  expect(post.event.ok).toBe(true);
+  expect(post.event.output).toContain("with the voice note attached");
 
   const roomMessages = await f.messages(room.activeTaskId);
   const posted = roomMessages.find((m: any) => m.text === "Deploy status: green.");
@@ -274,8 +279,8 @@ it("refuses a room post that asks to attach a voice note this turn never recorde
   expect((await f.cli("wait", "--bot", bot.id, "--task", bot.activeTaskId, "--timeout", "30")).status).toBe("settled");
 
   const post = f.evidence().find((entry: any) => entry.botId === bot.id).evidence.find((entry: any) => entry.step?.tool === "post_to_room");
-  expect(post.response.result.isError).toBe(true);
-  expect(post.response.result.content[0].text).toContain("call send_voice_note");
+  expect(post.event.ok).toBe(false);
+  expect(post.event.output).toContain("call send_voice_note");
   const roomMessages = await f.messages(room.activeTaskId);
   expect(roomMessages.some((m: any) => m.text === "Nothing to hear here.")).toBe(false);
   expect(f.mp3Files()).toEqual([]);
@@ -303,12 +308,12 @@ it("keeps the parked note when the room-post append fails, so a retry can attach
   const posts = f.evidence().find((entry: any) => entry.botId === bot.id).evidence
     .filter((entry: any) => entry.step?.tool === "post_to_room");
   expect(posts).toHaveLength(2);
-  const failed = posts[0].response;
-  expect(Boolean(failed.error || failed.result?.isError)).toBe(true);
-  expect(String(failed.result?.content?.[0]?.text ?? failed.error ?? "")).not.toContain("no voice note to attach");
-  const retried = posts[1].response;
-  expect(Boolean(retried.error || retried.result?.isError)).toBe(false);
-  expect(retried.result.content[0].text).toContain("with the voice note attached");
+  const failed = posts[0].event;
+  expect(failed.ok).toBe(false);
+  expect(failed.output).not.toContain("no voice note to attach");
+  const retried = posts[1].event;
+  expect(retried.ok).toBe(true);
+  expect(retried.output).toContain("with the voice note attached");
 
   // Different text, so the room's duplicate-post budget does not swallow the retry.
   const roomMessages = await f.messages(room.activeTaskId);
@@ -335,8 +340,8 @@ it("keeps a failed turn's voice note above its failure row, and a stopped turn's
   const quietNote = "Status: nothing is exported yet.";
   f.savePlan({
     // The second turn is the harness's one automatic retry after a failure.
-    [replying.id]: { turns: [{ steps: [{ tool: "send_voice_note", arguments: { text: replyNote } }], progress: "Half the export is done.", failWith: "the export step crashed" }, { steps: [], reply: "Retried." }] },
-    [quiet.id]: { turns: [{ steps: [{ tool: "send_voice_note", arguments: { text: quietNote } }], failWith: "the export step crashed" }, { steps: [], reply: "Retried." }] },
+    [replying.id]: { turns: [{ steps: [{ tool: "send_voice_note", arguments: { text: replyNote } }], progress: "Half the export is done.", error: "the export step crashed" }, { steps: [], reply: "Retried." }] },
+    [quiet.id]: { turns: [{ steps: [{ tool: "send_voice_note", arguments: { text: quietNote } }], error: "the export step crashed" }, { steps: [], reply: "Retried." }] },
     [stopped.id]: { steps: [{ tool: "send_voice_note", arguments: { text: "This note is stopped." } }], gateFile: gate, reply: "Never reached." },
   });
   const failure = (m: any) => m.kind === "activity" && String(m.tool?.name ?? "").startsWith("error:");
@@ -429,7 +434,7 @@ it("speaks every reply when the Voice setting is on: failed turns too with how t
     [muted.id]: { steps: [], reply: "Muted reply." },
     [plain.id]: { steps: [], reply: "The **report** is ready." },
     [own.id]: { steps: [{ tool: "send_voice_note", arguments: { text: "My own note." } }], reply: "Reply next to my own note." },
-    [failing.id]: { turns: [{ steps: [], progress: "Half the export is done.", failWith: "the export step crashed" }, { steps: [], reply: "Retried." }] },
+    [failing.id]: { turns: [{ steps: [], progress: "Half the export is done.", error: "the export step crashed" }, { steps: [], reply: "Retried." }] },
     [stopped.id]: { steps: [], progress: "Starting the long job.", gateFile: gate, reply: "Never reached." },
   });
 
@@ -449,7 +454,7 @@ it("speaks every reply when the Voice setting is on: failed turns too with how t
   expect((await f.messages(failing.activeTaskId)).some((m: any) => String(m.tool?.name ?? "").startsWith("error:"))).toBe(true);
 
   await f.cli("send", "--bot", stopped.id, "--task", stopped.activeTaskId, "--text", "Start the long job.");
-  await expect.poll(async () => (await f.messages(stopped.activeTaskId)).some((m: any) => m.text === "Starting the long job."), { timeout: 20_000 }).toBe(true);
+  await expect.poll(() => f.deltas().some((event: any) => event.threadId === stopped.activeTaskId && event.delta === "Starting the long job."), { timeout: 20_000 }).toBe(true);
   await f.api("/api/bots/" + stopped.id + "/interrupt", { threadId: stopped.activeTaskId });
   await f.cli("wait", "--bot", stopped.id, "--task", stopped.activeTaskId, "--timeout", "30");
   await settle(f, plain, "Once more.");

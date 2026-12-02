@@ -1,0 +1,19 @@
+{
+  "originalSettingsPreserved": true,
+  "before": {
+    "skillAuthoring": true,
+    "skillReview": false,
+    "shareLearnedSkills": "ask",
+    "skillsLibrary": true,
+    "browser": false,
+    "browserEngine": "agent-browser"
+  },
+  "after": {
+    "skillAuthoring": true,
+    "skillReview": false,
+    "shareLearnedSkills": "ask",
+    "skillsLibrary": true,
+    "browser": false,
+    "browserEngine": "agent-browser"
+  }
+}

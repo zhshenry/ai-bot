@@ -39,7 +39,7 @@ beforeEach(() => {
 describe("the add-a-key suggestion card", () => {
   it("is a plain message with Add key and Not now, in the device's words, not an approval card", () => {
     const view = render(message());
-    expect(view.html).toContain("Want me to sort your email for free? Add a Cloudflare Workers AI key (free tier) or a Jev key.");
+    expect(view.html).toContain("Add a Jev key to enable quick classification and routing.");
     expect(view.html).toContain("Add key");
     expect(view.html).toContain("Not now");
     expect(view.html).not.toContain("data-ask-card");
@@ -66,7 +66,7 @@ describe("the add-a-key suggestion card", () => {
     for (const view of [render(message()), render(message("notNow"))]) {
       expect(view.html).toContain('data-testid="helper-suggestion-from"');
       expect(view.html).toContain(`Tip from ${PRODUCT_NAME}`);
-      expect(view.html).toContain("A helper key lets a small model sort your mail without using your main AI. Jev (typesafe.ai) and Cloudflare Workers AI both offer one.");
+      expect(view.html).toContain("Jev handles classification, scoring and routing separately from the chat model. It does not extract fields.");
     }
   });
 });

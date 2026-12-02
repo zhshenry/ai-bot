@@ -1,0 +1,4 @@
+src/components/EnginesSettings.test.ts(7,54): error TS2307: Cannot find module './AntigravityFreeSpace' or its corresponding type declarations.
+src/components/EnginesSettings.tsx(16,24): error TS6133: 'AddAccount' is declared but its value is never read.
+src/components/EnginesSettings.tsx(338,63): error TS2820: Type '"accounts.removeBody"' is not assignable to type '"about.connectedTo" | "about.docs" | "about.license" | "about.releases" | "about.tagline" | "about.version" | "access.worksOn" | "accounts.add" | "accounts.addChatgpt" | ... 11984 more ... | "workspaces.working"'. Did you mean '"accounts.remove"'?
+src/components/ProviderIcons.tsx(71,1): error TS1030: 'export' modifier already seen.

@@ -22,7 +22,7 @@ export interface TeamConnectionsHostDeps {
   team: CloudTeam | null;
   dataDir: string;
   cfg: () => AppConfig;
-  /** The Admin's origin (OMB_CLOUD_ADMIN_URL): a member connects their own on their team's page there. */
+  /** The Admin's origin (AI_BOT_CLOUD_ADMIN_URL): a member connects their own on their team's page there. */
   adminOrigin: string | null;
   audienceOf(threadId: string): Audience;
   /** The person this turn generation acts for (the latest one when none is named), or null: server/host/acting-person.ts. */

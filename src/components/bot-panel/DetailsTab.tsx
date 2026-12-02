@@ -8,13 +8,11 @@ import { EffortRow, ModelPicker } from "../ModelPicker";
 import type { SidebarMenuItem } from "../SidebarPopoverMenu";
 import type { useBotSettingsDerived } from "../bot-settings/useBotSettingsDerived";
 import type { PanelPageId } from "./page-registry";
-import { TryAsking } from "./TryAsking";
 import { Card, CardLabel, LabelAction, panelActionCls, NavRow, RowIcon, rowCls, RowText } from "./rows";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { useDesktopCapabilities } from "../DesktopCapabilities";
 import { shortPath } from "@/lib/short-path";
-import { useFeature } from "@/lib/use-feature";
-import { isBurgerSource } from "../../../shared/skill-burger/saved";
+import { isRetiredWorkflowSource } from "../../../shared/retired-workflow";
 import { skillSwitchOn, useManagedSkills } from "../bot-settings/SkillsSection";
 import { useMemoryDoc } from "./use-memory-doc";
 import { panelMemoryNotes } from "./memory-notes";
@@ -48,16 +46,19 @@ export function ItemRow({ item }: { item: SidebarMenuItem }) {
   );
 }
 
-export function DetailsTab({ bot, derived, onOpen }: {
+export function DetailsTab({ bot, derived, onOpen, onOpenFiles }: {
   bot: Bot;
   derived: Derived;
   onOpen: (page: PanelPageId) => void;
+  onOpenFiles: () => void;
 }) {
   const { items } = useChatMoreItems(bot);
   const { capabilities } = useDesktopCapabilities();
-  const skills = useManagedSkills(bot), skillBurger = useFeature("skillBurger");
+  const task = bot.tasks?.find((candidate) => candidate.threadId === bot.threadId);
+  const cwd = task?.cwd === undefined ? bot.cwd : task.cwd;
+  const skills = useManagedSkills(bot);
   const memory = useMemoryDoc(bot);
-  const skillsOn = skills.skills.filter(skill => skillSwitchOn(skill) && (skillBurger || !isBurgerSource(skill.source))).length;
+  const skillsOn = skills.skills.filter(skill => skillSwitchOn(skill) && !isRetiredWorkflowSource(skill.source)).length;
   const remembers = memory.docs ? panelMemoryNotes(memory.docs).length > 0 || Boolean(memory.thread?.text.trim()) : null;
   const memoryValue = bot.memoryEnabled === false ? t("botPanel.memory.off") : remembers === false || (remembers === null && memory.error) ? t("botPanel.memory.nothingYet") : undefined;
   const dispatch = useStoreDispatch();
@@ -100,8 +101,6 @@ export function DetailsTab({ bot, derived, onOpen }: {
         />
       </section>
 
-      <TryAsking bot={bot} />
-
       {conversationItems.length > 0 && (
         <section data-panel-card="conversation">
           <CardLabel>{t("botPanel.section.conversation")}</CardLabel>
@@ -117,7 +116,7 @@ export function DetailsTab({ bot, derived, onOpen }: {
       <Card label={t("botPanel.resources")} anchor="resources">
         <NavRow data-panel-page="memory" icon={Brain} title={t("botPanel.memoryRow")} value={memoryValue} onClick={() => onOpen("memory")} />
         <NavRow data-panel-page="skills" icon={Zap} title={t("botSettings.simple.skills")} value={skills.loading ? undefined : skillsOn > 0 ? skillsOn : t("botPanel.none")} onClick={() => onOpen("skills")} />
-        <NavRow data-panel-page="folder" icon={Folder} title={t("computer.files.folder")} value={bot.cwd ? shortPath(bot.cwd, capabilities.host?.homeDir) : t("botPanel.folder.private")} onClick={() => onOpen("folder")} />
+        <NavRow data-panel-page="folder" icon={Folder} title={t("computer.files.folder")} value={cwd ? shortPath(cwd, capabilities.host?.homeDir) : t("botPanel.folder.private")} onClick={onOpenFiles} />
       </Card>
       {derived.botRoutines.length === 0 ? (
         <section data-panel-empty="routines">

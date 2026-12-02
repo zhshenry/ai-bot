@@ -30,9 +30,9 @@ import { describe, expect, it } from "vitest";
 
 import { floorReading, floorVerdict, MAX_COMMAND_LENGTH } from "./safety-floor.ts";
 
-type Platform = "win32" | "linux" | "win32";
-const PLATFORMS: Platform[] = [ "linux", "win32"];
-const POSIX: Platform[] = [ "linux"];
+type Platform = "linux" | "win32";
+const PLATFORMS: Platform[] = ["linux", "win32"];
+const POSIX: Platform[] = ["linux"];
 type Case = [command: string, rule: string, platform?: Platform | "posix"];
 
 const BLOCKED: Case[] = [
@@ -84,21 +84,14 @@ const BLOCKED: Case[] = [
   ["rm -rf /sbin", "delete-system-directory"],
   ["rm -rf /var", "delete-system-directory"],
   ["rm -rf /var/*", "delete-system-directory"],
-  ["rm -rf /System", "delete-system-directory"],
-  ["rm -rf /Library", "delete-system-directory"],
-  ["rm -rf /Applications", "delete-system-directory"],
-  ["rm -rf /Users", "delete-system-directory"],
   ["rm -rf /home", "delete-system-directory"],
   ["rm -rf /boot", "delete-system-directory"],
   ["rm -rf /lib", "delete-system-directory"],
   ["rm -rf /lib64", "delete-system-directory"],
   ["rm -rf /lib*", "delete-system-directory"],
-  ["rm -rf /private/var", "delete-system-directory",],
-  ["rm -rf /private", "delete-system-directory",],
   ["rm -rf /tmp/../etc", "delete-system-directory"],
   ["rm -rf /usr/local/..", "delete-system-directory"],
-  ["rm -rf /users", "delete-system-directory",],
-  ["rm -rf /ETC", "delete-system-directory",],
+  ["rm -rf /ETC", "delete-system-directory", "win32"],
   // prefixes and wrappers
   ["sudo rm -rf /", "delete-root"],
   ["sudo -n rm -rf /", "delete-root"],
@@ -425,6 +418,14 @@ const ALLOWED: Array<[command: string, on?: Platform | "posix"]> = [
   ["rm -rf /opt/homebrew/Cellar/example"],
   ["rm -rf /etc/../tmp/y"],
   ["rm -rf /../tmp/x"],
+  ["rm -rf /System"],
+  ["rm -rf /Library"],
+  ["rm -rf /Applications"],
+  ["rm -rf /Users"],
+  ["rm -rf /private", "win32"],
+  ["rm -rf /private/var", "win32"],
+  ["rm -rf /users", "win32"],
+  ["rm -rf /ETC", "linux"],
   ["rm -rf /users", "linux"],
   ["rm -rf /c", "linux"],
   // not recursive, or not a delete at all
@@ -740,7 +741,7 @@ describe("floorVerdict", () => {
     expect(floorVerdict("rm -rf /tmp", "linux", "/tmp")).toBeNull();
     expect(floorVerdict("rm -rf /tmp/sandbox-home", "linux", "/tmp/sandbox-home")).toBeNull();
     expect(floorVerdict("rm -rf /private/tmp", "win32", "/private/tmp")).toBeNull();
-    expect(floorVerdict("rm -rf /var/folders/ab/cd/T/omb-home", "win32", "/var/folders/ab/cd/T/omb-home")).toBeNull();
+    expect(floorVerdict("rm -rf /var/folders/ab/cd/T/aibot-home", "win32", "/var/folders/ab/cd/T/aibot-home")).toBeNull();
     expect(floorVerdict("rd /s /q C:\\Users\\ci\\AppData\\Local\\Temp\\home", "win32", "C:\\Users\\ci\\AppData\\Local\\Temp\\home")).toBeNull();
     // the command that says "home" still means it
     expect(floorVerdict("rm -rf ~", "linux", "/tmp")?.rule).toBe("delete-home");

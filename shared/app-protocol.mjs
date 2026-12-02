@@ -5,5 +5,5 @@ export const APP_PROTOCOL = `${APP_SCHEME}:`;
 export function canonicalAppLink(value) {
   if (typeof value !== "string") return null;
   const text = value.trim();
-  return /^(?:aibot|openmausbot):\/\//i.test(text) ? text.replace(/^[^:]+:/, APP_PROTOCOL) : null;
+  return /^aibot:\/\//i.test(text) ? text.replace(/^[^:]+:/, APP_PROTOCOL) : null;
 }

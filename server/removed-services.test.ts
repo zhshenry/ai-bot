@@ -28,13 +28,13 @@ describe("removed speech providers", () => {
 it("disables a retired image primary without switching to a paid fallback", () => {
   const cfg = parseStoredConfig({ imageGen: { primary: { provider: "higgsfield", model: "old" }, fallback: { provider: "openai", model: "gpt-image-2" } }, openai: { key: "keep-model-key" } });
   expect(cfg.imageGen?.primary).toEqual({ provider: "none", model: "" });
-  expect(cfg.imageGen?.fallback).toBeUndefined();
+  expect(cfg.imageGen).not.toHaveProperty("fallback");
   expect(cfg.openai?.key).toBe("keep-model-key");
 });
 
 it("disables retired Live environment providers without falling back to a saved OpenAI key", () => {
   for (const provider of ["fish", "elevenlabs", "off"]) {
-    const live = liveConfigWithEnv({ provider: "openai", key: "keep-openai-key" }, { OMB_LIVE_PROVIDER: provider });
+    const live = liveConfigWithEnv({ provider: "openai", key: "keep-openai-key" }, { AI_BOT_LIVE_PROVIDER: provider });
     expect(live.provider).toBe("off");
     expect(liveCallKey({ live, openai: { key: "existing-model-key" } } as Parameters<typeof liveCallKey>[0])).toBeNull();
   }

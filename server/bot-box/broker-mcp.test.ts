@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { connect, createServer, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { RemoteMcpSpec } from "../contracts.ts";
 import { RemoteMcpClient } from "../mcp-http.ts";
@@ -11,6 +11,8 @@ import { startFakeHttpMcp } from "../testing/fake-http-mcp-server.ts";
 import { BOX_BROKER_PORT, type BoxBroker } from "./box.ts";
 import { brokerRemoteMcp, forgetBrokeredMcp, mcpGrantName, mcpReconnectLine, retryBrokeredMcp } from "./broker-mcp.ts";
 import { openCredentialBroker, type CredentialBroker } from "./broker.ts";
+import { HOSTED_MCP_ENDPOINTS } from "../../shared/hosted-mcp.ts";
+import { mcpStdioServer } from "../mcp-gate-config.ts";
 
 const custom = {
   notion: { type: "http" as const, url: "https://mcp.notion.example/mcp", headers: { authorization: "Bearer notion-secret" } },
@@ -18,13 +20,27 @@ const custom = {
 };
 
 describe("remote MCP servers through the broker", () => {
+  it.each(["amap", "amap-ride", "didi"] as const)("keeps %s behind the private transport and enables transactions only for a confirming chat caller", (id) => {
+    const mint = vi.fn((input: Parameters<BoxBroker["mintForThread"]>[0]) => ({ token: "fixture-broker-token", expiresAt: Date.now() + 60000, grants: input.grants, botId: input.botId ?? null, threadId: input.threadId }));
+    const broker = { port: BOX_BROKER_PORT, mintForThread: mint, touchThread: vi.fn(), revokeThread: vi.fn(), lookup: vi.fn() } as unknown as BoxBroker;
+    const out = brokerRemoteMcp({ [id]: { type: "http", url: HOSTED_MCP_ENDPOINTS[id], headers: { Authorization: "Bearer private-travel-key" } } }, { botId: "fixture", threadId: id }, broker);
+    const proxy = mcpStdioServer(out[id])!;
+    expect(proxy.args?.[0]).toContain("mcp-remote-proxy");
+    expect(JSON.stringify(proxy)).not.toContain("private-travel-key");
+    expect(proxy.env).not.toHaveProperty("AI_BOT_REMOTE_MCP_RIDE_CONFIRMATION");
+    const target = JSON.parse(proxy.env!.AI_BOT_REMOTE_MCP_SERVER);
+    expect(target.url).toContain("127.0.0.1"); expect(target.headers).toEqual({});
+    expect(mcpStdioServer(proxy, { confirmRideTransactions: true })!.env).toHaveProperty("AI_BOT_REMOTE_MCP_RIDE_CONFIRMATION", "caller");
+    expect(mint.mock.calls[0]?.[0]).toMatchObject({ grants: { [mcpGrantName(id)]: { upstream: HOSTED_MCP_ENDPOINTS[id], headers: { Authorization: "Bearer private-travel-key" } } } });
+  });
+
   let dir: string, credentials: CredentialBroker;
   afterEach(async () => { await credentials?.close(); if (dir) rmSync(dir, { recursive: true, force: true }); forgetBrokeredMcp(); });
   // The broker listens on a unix socket, which Windows refuses at a file path; the box runs only on a Linux Cloud home
   // (detect.ts says "not-linux" anywhere else), so Windows gets "off" below.
   const withBroker = it.skipIf(process.platform === "win32");
   const broker = async (): Promise<BoxBroker> => {
-    dir = mkdtempSync(join(tmpdir(), "omb-bmcp-"));
+    dir = mkdtempSync(join(tmpdir(), "aibot-bmcp-"));
     credentials = await openCredentialBroker({ socketPath: join(dir, "b.sock") });
     return { port: BOX_BROKER_PORT, mintForThread: credentials.mintForThread, touchThread: credentials.touchThread, revokeThread: credentials.revokeThread, lookup: credentials.lookup };
   };
@@ -35,7 +51,7 @@ describe("remote MCP servers through the broker", () => {
     const notion = out.notion as { type: string; url: string; headers: Record<string, string> };
     expect(notion.type).toBe("http");
     expect(notion.headers).toEqual({});
-    const match = /^http:\/\/127\.0\.0\.1:18080\/b\/(omb_t0_[a-f0-9]{48})\/mcp-notion$/.exec(notion.url);
+    const match = /^http:\/\/127\.0\.0\.1:18080\/b\/(aibot_t0_[a-f0-9]{48})\/mcp-notion$/.exec(notion.url);
     expect(match).not.toBeNull();
     expect(JSON.stringify(out)).not.toContain("notion-secret");
     expect(credentials.lookup(match![1]!, "mcp-notion")).toMatchObject({ ok: true, botId: "b1", threadId: "t1", grant: { upstream: "https://mcp.notion.example/mcp", headers: { authorization: "Bearer notion-secret" } } });
@@ -61,7 +77,7 @@ describe("remote MCP servers through the broker", () => {
     const appFor = () => ({ slug: "gmail", label: "Gmail", connected });
     const servers = { gmail: { type: "http" as const, url: "https://gmailmcp.googleapis.com/mcp/v1", headers: {} } };
     const url = (out: Record<string, unknown>, name: string) => (out[name] as { url: string }).url;
-    const token = (address: string) => /\/b\/(omb_t0_[a-f0-9]{48})\//.exec(address)![1]!;
+    const token = (address: string) => /\/b\/(aibot_t0_[a-f0-9]{48})\//.exec(address)![1]!;
     const turn = { botId: "b1", threadId: "t1" };
     const first = url(brokerRemoteMcp(servers, turn, b, appFor), "gmail");
     expect(credentials.lookup(token(first), "mcp-gmail")).toMatchObject({ ok: true, grant: { mcpApp: { slug: "gmail", label: "Gmail", connected: false } } });

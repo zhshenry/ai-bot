@@ -12,7 +12,7 @@ function preload({ company = true } = {}) {
   const invoked = [];
   let bridge;
   const context = vm.createContext({
-    process: { platform: "fixture", argv: [`--omb-local-origin=${ORIGIN}`, ...(company ? ["--omb-company-desktop=1"] : [])] },
+    process: { platform: "fixture", argv: [`--aibot-local-origin=${ORIGIN}`, ...(company ? ["--aibot-company-desktop=1"] : [])] },
     location: { origin: ORIGIN }, TextEncoder, localStorage: { getItem: () => null },
     require: name => {
       assert.equal(name, "electron");
@@ -39,7 +39,7 @@ function section(start, end) {
   assert.ok(from >= 0 && to > from, `Main-process test section moved: ${start}`);
   return mainSource.slice(from, to);
 }
-const registrations = section("const workspaceOnly =", 'ipcMain.on("company-backups:client-state"');
+const registrations = section("const workspaceOnly =", 'ipcMain.handle("organization:disconnect"');
 
 function main() {
   const handlers = new Map(), calls = [];

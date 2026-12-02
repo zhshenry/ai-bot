@@ -40,8 +40,8 @@ async function picked(file: Opened, name: string): Promise<Picked> {
   const [{ bytesRead }, stat] = await Promise.all([file.handle.read(head, 0, head.length, 0), file.handle.stat()]);
   return { file, name, size: stat.size, kind: pictureKind(head.subarray(0, bytesRead)) };
 }
-const HEIC = "That is a HEIC photo, which the app cannot show. Ask the person to send it as a JPEG or PNG (on an iPhone: share it, Options, Most Compatible), or, if you have a shell, convert it  and pass the new file.";
-const TOO_BIG = `A theme file may be up to ${THEME_LIMITS.assetBytes / 1024 / 1024} MB. Ask the person for a smaller one, or, if you have a shell, shrink it  and pass the new file.`;
+const HEIC = "That is a HEIC photo, which the app cannot show. Ask the person to send it as a JPEG or PNG (on an iPhone: share it, Options, Most Compatible), or, if you have a shell, convert it to JPEG or PNG and pass the new file.";
+const TOO_BIG = `A theme file may be up to ${THEME_LIMITS.assetBytes / 1024 / 1024} MB. Ask the person for a smaller one, or, if you have a shell, shrink it and pass the new file.`;
 /** The guide's veil over a picture background (shared/theme.ts; src/lib/theme/palette.test.ts holds it readable). */
 const VEIL = "color-mix(in srgb, var(--color-app) 62%, transparent)";
 const NOT_FOUND = "That file is not in your workspace or this conversation's attachments, or it cannot be read.";

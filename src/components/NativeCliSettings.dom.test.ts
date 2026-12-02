@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { InstanceInfo } from "@/state/store";
 import { setLocale, t } from "@/lib/i18n";
-import { CLI_DEFAULT_MODEL, NATIVE_CLIS } from "../../shared/native-cli";
+import { CLI_DEFAULT_MODEL, NATIVE_APPS } from "../../shared/native-cli";
 
 const fx = vi.hoisted(() => ({ instances: [] as InstanceInfo[], api: vi.fn(), refresh: vi.fn(), readModels: vi.fn(), openFolder: vi.fn(), terminal: vi.fn() }));
 vi.mock("@/state/store", () => ({ api: (path: string, init: RequestInit) => fx.api(path, init) }));
@@ -26,7 +26,7 @@ const instance = (overrides: Partial<InstanceInfo> = {}): InstanceInfo => ({
 } as InstanceInfo);
 const cli = () => host.querySelector<HTMLElement>('[data-native-cli]')!;
 const button = (text: string) => [...cli().querySelectorAll("button")].find((node) => node.textContent === text)!;
-const draw = async (onHost = false) => { await act(async () => root.render(createElement(NativeCliAppCard, { definition: NATIVE_CLIS.find((entry) => entry.driverKind === fx.instances[0].driverKind)!, instance: fx.instances[0], onHost }))); };
+const draw = async (onHost = false) => { await act(async () => root.render(createElement(NativeCliAppCard, { definition: NATIVE_APPS.find((entry) => entry.instanceId === fx.instances[0].instanceId)!, instance: fx.instances[0], onHost }))); };
 const expand = async () => { await act(async () => cli().querySelector<HTMLButtonElement>("[data-cli-details]")!.click()); };
 
 beforeEach(async () => {
@@ -218,33 +218,33 @@ const codex = (overrides: Partial<InstanceInfo> = {}) => instance({
   instanceId: "codex", driverKind: "codex", displayName: "Codex", cliDefault: "codex", cliCandidates: [STANDALONE_CODEX, DESKTOP_CODEX], ...overrides,
 });
 
-it("shows CLI and Desktop as distinct program sources within one Codex application", async () => {
+it("keeps Desktop programs out of the independent Codex CLI connection", async () => {
   fx.instances = [codex()]; await draw();
   expect(host.querySelectorAll('[data-native-cli="codex"]')).toHaveLength(1);
   expect(cli().textContent).toContain(t("nativeCli.codexCli")); await expand();
   await act(async () => button(t("nativeCli.setPath")).click());
   const options = [...cli().querySelectorAll("select option")].map((option) => option.textContent);
   expect(options).toContain(`${t("nativeCli.codexCli")} · ${STANDALONE_CODEX}`);
-  expect(options).toContain(`${t("nativeCli.codexDesktop")} · ${DESKTOP_CODEX}`);
+  expect(options).not.toContain(`${t("nativeCli.codexDesktop")} · ${DESKTOP_CODEX}`);
   expect(fx.api).not.toHaveBeenCalled();
 });
 
 it("validates and saves the chosen Desktop path without connecting it automatically", async () => {
-  fx.instances = [codex()]; fx.api.mockImplementation(async (path: string) => path === "/api/cli-test" ? { ok: true } : {});
-  await draw(); await expand(); await act(async () => button(t("nativeCli.setPath")).click());
+  fx.instances = [codex({ instanceId: "codex-desktop" })]; fx.api.mockImplementation(async (path: string) => path === "/api/cli-test" ? { ok: true } : {});
+  await draw(); await expand(); await act(async () => button(t("nativeCli.setProgramPath")).click());
   await act(async () => { const select = cli().querySelector("select")!; select.value = DESKTOP_CODEX; select.dispatchEvent(new Event("change", { bubbles: true })); });
   expect(cli().querySelector<HTMLInputElement>("input")!.value).toBe(DESKTOP_CODEX);
   await act(async () => cli().querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
   expect(fx.api).toHaveBeenCalledWith("/api/cli-test", { method: "POST", body: JSON.stringify({ cli: DESKTOP_CODEX, driver: "codex" }) });
-  expect(fx.api).toHaveBeenCalledWith("/api/instances/codex", { method: "PATCH", body: JSON.stringify({ cli: DESKTOP_CODEX }) });
+  expect(fx.api).toHaveBeenCalledWith("/api/instances/codex-desktop", { method: "PATCH", body: JSON.stringify({ cli: DESKTOP_CODEX }) });
   expect(fx.api.mock.calls.some(([, init]) => init?.body?.includes('"cliConnected":true'))).toBe(false);
   expect(cli().querySelector("form")).toBeNull();
 });
 
 it("keeps the Desktop choice and error visible when a path save fails", async () => {
-  fx.instances = [codex({ cli: DESKTOP_CODEX })];
+  fx.instances = [codex({ instanceId: "codex-desktop", cli: DESKTOP_CODEX })];
   fx.api.mockImplementation(async (path: string) => { if (path === "/api/cli-test") return { ok: true }; throw new Error("Path save failed"); });
-  await draw(); await expand(); await act(async () => button(t("nativeCli.setPath")).click());
+  await draw(); await expand(); await act(async () => button(t("nativeCli.setProgramPath")).click());
   await act(async () => cli().querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
   expect(cli().querySelector('[role="alert"]')?.textContent).toBe("Path save failed");
   expect(cli().querySelector<HTMLInputElement>("input")!.value).toBe(DESKTOP_CODEX);
@@ -253,7 +253,7 @@ it("keeps the Desktop choice and error visible when a path save fails", async ()
 });
 
 it("uses the detected Desktop executable when opening native setup", async () => {
-  fx.instances = [codex({ cliCandidates: [DESKTOP_CODEX], install: { platform: "win32" } as InstanceInfo["install"] })];
+  fx.instances = [codex({ instanceId: "codex-desktop", cliCandidates: [DESKTOP_CODEX], install: { platform: "win32" } as InstanceInfo["install"] })];
   await draw(); await expand(); await act(async () => button(t("nativeCli.terminal")).click());
   expect(fx.terminal).toHaveBeenCalledWith(`& '${DESKTOP_CODEX}'`);
 });
@@ -264,24 +264,25 @@ const desktopApps = [
   { id: "deepseek", kind: "deepseekAgent", name: "DSH", command: "dsh", path: "C:\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin\\dsh.cmd" },
 ];
 
-it.each(desktopApps)("selects and validates the $name Desktop engine on its existing application card", async (app) => {
+it.each(desktopApps)("selects and validates the $name Desktop engine on its own connection card", async (app) => {
   const cliPath = `C:\\Tools\\${app.command}.exe`;
-  fx.instances = [instance({ instanceId: app.id, driverKind: app.kind, cliDefault: app.command, cliCandidates: [cliPath, app.path] })];
+  fx.instances = [instance({ instanceId: `${app.id}-desktop`, driverKind: app.kind, cliDefault: app.command, cliCandidates: [cliPath, app.path] })];
   fx.api.mockImplementation(async (path: string) => path === "/api/cli-test" ? { ok: true } : {});
-  await draw();await expand();await act(async () => button(t("nativeCli.setPath")).click());
+  await draw();await expand();await act(async () => button(t("nativeCli.setProgramPath")).click());
   expect(host.querySelectorAll(`[data-native-cli="${app.kind}"]`)).toHaveLength(1);
-  expect(cli().querySelector(`[data-native-runtime="${app.kind}"]`)?.textContent).toContain(cliPath);
+  expect(cli().querySelector(`[data-native-runtime="${app.kind}"]`)?.textContent).toContain(app.path);
   const options = [...cli().querySelectorAll("select option")].map((option) => option.textContent);
   expect(options).toContain(`${t("nativeCli.desktopSource", { name: app.name })} · ${app.path}`);
+  expect(options.some((option) => option?.includes(cliPath))).toBe(false);
   await act(async () => { const select = cli().querySelector("select")!;select.value = app.path;select.dispatchEvent(new Event("change", { bubbles: true })); });
   await act(async () => cli().querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
   expect(fx.api).toHaveBeenCalledWith("/api/cli-test", { method: "POST", body: JSON.stringify({ cli: app.path, driver: app.kind }) });
-  expect(fx.api).toHaveBeenCalledWith(`/api/instances/${app.id}`, { method: "PATCH", body: JSON.stringify({ cli: app.path }) });
+  expect(fx.api).toHaveBeenCalledWith(`/api/instances/${app.id}-desktop`, { method: "PATCH", body: JSON.stringify({ cli: app.path }) });
   expect(fx.api.mock.calls.some(([, init]) => init?.body?.includes('"cliConnected":true'))).toBe(false);
 });
 
 it.each(desktopApps)("opens $name setup through the selected Desktop engine", async (app) => {
-  fx.instances = [instance({ instanceId: app.id, driverKind: app.kind, cliDefault: app.command, cliCandidates: [app.path], install: { platform: "win32" } as InstanceInfo["install"] })];
+  fx.instances = [instance({ instanceId: `${app.id}-desktop`, driverKind: app.kind, cliDefault: app.command, cliCandidates: [app.path], install: { platform: "win32" } as InstanceInfo["install"] })];
   await draw();await expand();await act(async () => button(t("nativeCli.terminal")).click());
   const command = app.id === "cursor" ? `& '${app.path.replace(/index\.js$/, "node.exe")}' '${app.path}' login` : `& '${app.path}'`;
   expect(fx.terminal).toHaveBeenCalledWith(command);

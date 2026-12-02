@@ -38,7 +38,7 @@ No personal provider account, real credentials, or user workspace is used.
 
 ```sh
 pnpm exec vitest run src/components/AttachmentGallery.test.ts src/components/AttachmentPreview.test.ts src/components/ToolActivity.test.ts src/components/SettingsPrimitives.test.ts src/components/ShortcutHint.test.ts server/message-file.test.ts scripts/testing/verification-docs.test.ts
-pnpm exec vitest run server/tool-summary.test.ts server/control-omb.test.ts server/drivers/claude.test.ts server/drivers/codex.test.ts server/drivers/pi.test.ts server/drivers/acp/acp.test.ts
+pnpm exec vitest run server/tool-summary.test.ts server/control-ai-bot.test.ts server/drivers/claude.test.ts server/drivers/codex.test.ts server/drivers/pi.test.ts server/drivers/acp/acp.test.ts
 pnpm typecheck
 pnpm lint
 pnpm check:contrast
@@ -54,9 +54,9 @@ Attachment tests cover existing file authorization, MIME checks, a 25 MB cap
 
 Manually driven with computer use against the isolated fixture:
 
-- [Desktop settings](evidence/chat-polish/settings-desktop.png)
-- [Narrow, light settings](evidence/chat-polish/settings-narrow.png)
-- [Expanded tool input/result](evidence/chat-polish/chat-details.png)
+- Desktop settings（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/chat-polish/settings-desktop.png`）
+- Narrow, light settings（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/chat-polish/settings-narrow.png`）
+- Expanded tool input/result（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/chat-polish/chat-details.png`）
 
 Successful, failed, and missing tool results were observed; redacted details
 survived reload. The local MP4 decoded at 1592×1524, duration 14.03 s, and playback

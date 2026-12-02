@@ -1,0 +1,165 @@
+{
+  "baseline": "e578b8e7033615a6dcec88c75ab7df79bb8f057a",
+  "local": {
+    "files": {
+      "dev-watch.test.ts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "report": "chief-roots-guarded-first.json"
+      },
+      "long-running-chief.e2e.test.ts": {
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "report": "chief-roots-guarded-first.json"
+      },
+      "native-cli-apps.test.ts": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "report": "chief-roots-guarded-first.json"
+      },
+      "runtime-roots.e2e.test.ts": {
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "report": "chief-comms-final.json"
+      },
+      "turn-outcome.test.ts": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "report": "chief-roots-guarded-first.json"
+      },
+      "pi-fixture-plan.test.ts": {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "report": "chief-roots-guarded-first.json"
+      },
+      "pi-agent.test.ts": {
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "report": "chief-roots-guarded-first.json"
+      },
+      "independent-threads-api.test.ts": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "report": "chief-threads-verified.json"
+      },
+      "thread-capacity-api.test.ts": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "report": "chief-threads-verified.json"
+      },
+      "file-size-ratchet.test.ts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "report": "chief-comms-final.json"
+      },
+      "comms.test.ts": {
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "report": "chief-comms-final.json"
+      }
+    },
+    "passed": 146,
+    "failed": 0,
+    "skipped": 0,
+    "aggregation": "Latest complete result per file; earlier failures are replaced only by complete file reruns, never subtracted.",
+    "typecheck": "passed",
+    "lint": "passed",
+    "newRegressionCases": 3,
+    "validChiefCasesRetained": 9,
+    "rootCasesRetained": 12,
+    "retiredComposioCasesRemoved": 3
+  },
+  "sourceFingerprints": {
+    "scripts/dev-watch.test.ts": "cd5ecb75f64c4d7ad02f46db8a2c67c6ebe55186069e9bde2bf156206aeb0935",
+    "scripts/testing/pi-fixture-plan.test.ts": "07b32617e54dde9c678269d4f863ae15f887c295f335ff26927b4b0bd3924613",
+    "scripts/testing/pi-fixture-plan.ts": "0684027928f08a0f82901c86c3b9a1d5129f5dc49763733849f33336fef105bd",
+    "server/drivers/pi-agent.test.ts": "a6b39d51edc55f5d142aad7273fac940642b24982fd5e94b34c19edcda94fb12",
+    "server/drivers/pi-agent.ts": "cba290e29322944be80e3443c10b1aaead7472f3a4c6b9822014a965aa04c115",
+    "server/independent-threads-api.test.ts": "f2ed15d9d02121acd687ad45eb1627885912b11ddb89aebf07ebc149a65de67d",
+    "server/long-running-chief.e2e.test.ts": "2150570693f51339b3c594b7462d0ad9589b58943cd205819673ea8b9087414f",
+    "server/native-cli-apps.test.ts": "3490fc6ddfea44d938bf128762922d408ddb46403ead539b3ed9bf14002a6aa7",
+    "server/native-cli-apps.ts": "4fe5a106a9e38dbb9cc8a49390c9ed3ac6405bdad241522a6ce1e024e0c4848f",
+    "server/runtime-roots.e2e.test.ts": "c4971d604f1f73b0647042d1c6d42b517ed26404f5e555dc7bf163d13f300e02",
+    "server/testing/delegated-approval-cli.mjs": "9918c58e2cfc8a51148e60142539ffe0080494b2f4df2611ae6ca0696a67ce04",
+    "server/testing/pi-task-fixture.ts": "99f6948801e992e37619cdab5f5711de26383f8d9d2b92ccf6091b34877a0e42",
+    "server/thread-capacity-api.test.ts": "f415becb50884d9b43b8dc60d2dddaa4c8dd3368a4b3c9198ad855135276737b"
+  },
+  "receipts": {
+    "native-activity-before.json": "11583e274d2202d5eb5fedd1a8f28ae920640241b79b09b676c305023d008e21",
+    "pi-plan-script-rule-before.json": "830343e80243507dcd8b1c252474db77e562160ebc91b9334ba31475e8f17f31",
+    "native-activity-first.json": "848cd6ef53ffb75c849087bcf1fdd2c646fdfe9f2464210b2e18543a7175d07c",
+    "chief-runtime-before.json": "593569a5d5bf7c2d46f1f648e25ddffad9a020be742d2316a513f63df6a61f6d",
+    "chief-runtime-first.json": "2361e3988188c3bc4ac3b8dc607f0dace0ba11ef8207f3999c8dc5aa01b5b56b",
+    "chief-runtime-second.json": "a4cfa50b7811ac1f7a741675723f312f4469cad5ce004e2cbd4407b7a3e91375",
+    "chief-approval-third.json": "de6c9be012ab0bc9dc9647aeb3969cbec1de025e3b149c89e089d577bfcd51f6",
+    "chief-runtime-fourth.json": "9cd2974f9b76aec7e68e6573d9b122e20988a74533322038602dcfe9f32d2cab",
+    "chief-runtime-full-fifth.json": "a0ca027f6e76869f3f601d9d9c8c038a2fd36b7560543e5d9bb019bc06fd96c7",
+    "chief-roots-guarded-first.json": "677776f1a88ff6e3e98fd8edd28271435d67e24dbe226547aab8a614d78f1a36",
+    "chief-roots-regression-final.json": "8243c76e36585bfa8c80b1e4d1a3d0c63bfe74e855a716bbd20bf1a5718959b4",
+    "chief-comms-final.json": "6f14b1202d1a6f805ee079681303e54cae290e2065924d80d58dbfae9d99436d",
+    "chief-threads-final.json": "59833889661457d73e6c588c2d1f7ec662ad62f2b220a73cc06a5357956955ed",
+    "chief-threads-verified.json": "07dbea4c8ab0a421637bac68b6ee9a9e27c79a6d91721d7528f8dba0fa6808d1",
+    "chief-runtime-typecheck-final.log": "728b59aba9d9069aaa45728cad8219dcc0c583cdd22e92487ec7e5bc448625b0",
+    "chief-runtime-lint-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "chief-runtime-typecheck-verified.log": "728b59aba9d9069aaa45728cad8219dcc0c583cdd22e92487ec7e5bc448625b0",
+    "chief-runtime-lint-verified.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "fullWindows": {
+    "run": 46628247545,
+    "sha": "e578b8e7033615a6dcec88c75ab7df79bb8f057a",
+    "status": "failed",
+    "totalFiles": 2843,
+    "failedFiles": 231,
+    "passed": 38482,
+    "failed": 399,
+    "skipped": 1026,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-e578b8e703.json"
+  },
+  "boundaries": {
+    "rootSync": true,
+    "fullWindowsRerunAfterThisBatch": true,
+    "installationExecuted": false,
+    "noNewSkips": true,
+    "noNativePrimaryChatRestored": true,
+    "noManualExtraChatRestored": true,
+    "noRealGitPushInFixtures": true,
+    "nativeCommandsAreProtocolStandIns": true,
+    "controlGateUsesActualSdkCapability": true,
+    "physicalComputerToolsUnverified": true,
+    "noViteFsRestrictionDisabled": true,
+    "welinkDeferredByUser": true,
+    "userDataUsed": false,
+    "noVersionBump": true,
+    "merged": false,
+    "released": false
+  },
+  "rootSync": {
+    "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\pi-chief-runtime-root-sync.json",
+    "sha256": "afced39cb771fa8fb300679a30829e6982255a7532f9d5cfe9b74c680537d49c",
+    "indexPreserved": true
+  },
+  "fullWindowsAfterBatch": {
+    "run": 46637316964,
+    "sha": "e84ca724b949e7adc4ba06efe3a2685bd21c1c57",
+    "status": "failed",
+    "totalFiles": 2843,
+    "failedFiles": 229,
+    "passed": 38500,
+    "failed": 381,
+    "skipped": 1026,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-e84ca724b9.json"
+  }
+}

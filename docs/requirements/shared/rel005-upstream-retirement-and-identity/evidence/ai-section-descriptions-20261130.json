@@ -1,0 +1,759 @@
+{
+  "date": "2026-11-30",
+  "status": "implemented-and-isolated-verified",
+  "released": false,
+  "scope": "Move image, speech, realtime and advanced-decision introductions beside their disclosure titles; retain connection behavior",
+  "changes": [
+    "Shared disclosure supports a secondary description beside its title with natural wrapping",
+    "Title and helper retain separate accessible name/description associations",
+    "Introductions remain visible when collapsed and are not repeated in expanded content",
+    "Standalone service settings retain their existing default headings and descriptions"
+  ],
+  "verification": {
+    "baseline": {
+      "passed": 43,
+      "failed": 0
+    },
+    "functional": {
+      "passed": 43,
+      "failed": 0
+    },
+    "typecheck": "passed",
+    "changedFileLint": "passed",
+    "locale": "passed, existing keys reused",
+    "build": "passed with existing dependency annotation and chunk-size warnings",
+    "changedFunctionsUiAudit": {
+      "errors": 0,
+      "total": 0,
+      "unresolved": 0,
+      "violations": 0,
+      "warnings": 0
+    },
+    "ui": {
+      "scope": "Disposable Electron profile/home and scripted Pi workspace",
+      "headers": [
+        {
+          "anchor": "images",
+          "label": "zh collapsed",
+          "title": "图像生成",
+          "description": "当你要求生成图片时机器人会用它，机器人头像也会用。",
+          "titleRect": {
+            "x": 384.0984802246094,
+            "y": 467.0767822265625,
+            "width": 56.744171142578125,
+            "height": 19.98968505859375,
+            "right": 440.8426513671875
+          },
+          "descriptionRect": {
+            "x": 452.8364562988281,
+            "y": 468.57598876953125,
+            "width": 488.9742126464844,
+            "height": 17.99072265625,
+            "right": 941.8106689453125
+          },
+          "headerRect": {
+            "x": 368.10675048828125,
+            "y": 453.083984375,
+            "width": 623.6781616210938,
+            "height": 47.975250244140625,
+            "right": 991.784912109375
+          },
+          "insideHeader": true,
+          "copies": 1,
+          "open": "false",
+          "headerOverflow": false,
+          "descriptionOverflow": false,
+          "documentWidth": 1150,
+          "viewport": 1150
+        },
+        {
+          "anchor": "images",
+          "label": "zh expanded",
+          "title": "图像生成",
+          "description": "当你要求生成图片时机器人会用它，机器人头像也会用。",
+          "titleRect": {
+            "x": 384.0402526855469,
+            "y": 467.0314025878906,
+            "width": 56.761474609375,
+            "height": 19.995758056640625,
+            "right": 440.8017272949219
+          },
+          "descriptionRect": {
+            "x": 452.7991943359375,
+            "y": 468.53106689453125,
+            "width": 489.12347412109375,
+            "height": 17.9962158203125,
+            "right": 941.9226684570312
+          },
+          "headerRect": {
+            "x": 368.0436096191406,
+            "y": 453.0343322753906,
+            "width": 623.8685302734375,
+            "height": 47.989898681640625,
+            "right": 991.9121398925781
+          },
+          "insideHeader": true,
+          "copies": 1,
+          "open": "true",
+          "headerOverflow": false,
+          "descriptionOverflow": false,
+          "documentWidth": 1150,
+          "viewport": 1150
+        },
+        {
+          "anchor": "speech-service",
+          "label": "zh collapsed",
+          "title": "语音回复",
+          "description": "将机器人回复转成语音，在同一处配置供应商、API 地址、密钥、模型和音色。",
+          "titleRect": {
+            "x": 384,
+            "y": 583,
+            "width": 56.7734375,
+            "height": 20,
+            "right": 440.7734375
+          },
+          "descriptionRect": {
+            "x": 452.7734375,
+            "y": 584.5,
+            "width": 489.2265625,
+            "height": 18,
+            "right": 942
+          },
+          "headerRect": {
+            "x": 368,
+            "y": 569,
+            "width": 624,
+            "height": 48,
+            "right": 992
+          },
+          "insideHeader": true,
+          "copies": 1,
+          "open": "false",
+          "headerOverflow": false,
+          "descriptionOverflow": false,
+          "documentWidth": 1150,
+          "viewport": 1150
+        },
+        {
+          "anchor": "speech-service",
+          "label": "zh expanded",
+          "title": "语音回复",
+          "description": "将机器人回复转成语音，在同一处配置供应商、API 地址、密钥、模型和音色。",
+          "titleRect": {
+            "x": 384,
+            "y": 583,
+            "width": 56.7734375,
+            "height": 20,
+            "right": 440.7734375
+          },
+          "descriptionRect": {
+            "x": 452.7734375,
+            "y": 584.5,
+            "width": 489.2265625,
+            "height": 18,
+            "right": 942
+          },
+          "headerRect": {
+            "x": 368,
+            "y": 569,
+            "width": 624,
+            "height": 48,
+            "right": 992
+          },
+          "insideHeader": true,
+          "copies": 1,
+          "open": "true",
+          "headerOverflow": false,
+          "descriptionOverflow": false,
+          "documentWidth": 1150,
+          "viewport": 1150
+        },
+        {
+          "anchor": "realtime-service",
+          "label": "zh collapsed",
+          "title": "实时通话",
+          "description": "用于实时语音对话。自定义服务需支持 OpenAI Realtime 协议。",
+          "titleRect": {
+            "x": 384,
+            "y": 663,
+            "width": 56.7734375,
+            "height": 20,
+            "right": 440.7734375
+          },
+          "descriptionRect": {
+            "x": 452.7734375,
+            "y": 664.5,
+            "width": 489.2265625,
+            "height": 18,
+            "right": 942
+          },
+          "headerRect": {
+            "x": 368,
+            "y": 649,
+            "width": 624,
+            "height": 48,
+            "right": 992
+          },
+          "insideHeader": true,
+          "copies": 1,
+          "open": "false",
+          "headerOverflow": false,
+          "descriptionOverflow": false,
+          "documentWidth": 1150,
+          "viewport": 1150
+        },
+        {
+          "anchor": "realtime-service",
+          "label": "zh expanded",
+          "title": "实时通话",
+          "description": "用于实时语音对话。自定义服务需支持 OpenAI Realtime 协议。",
+          "titleRect": {
+            "x": 384,
+            "y": 663,
+            "width": 56.7734375,
+            "height": 20,
+            "right": 440.7734375
+          },
+          "descriptionRect": {
+            "x": 452.7734375,
+            "y": 664.5,
+            "width": 489.2265625,
+            "height": 18,
+            "right": 942
+          },
+          "headerRect": {
+            "x": 368,
+            "y": 649,
+            "width": 624,
+            "height": 48,
+            "right": 992
+          },
+          "insideHeader": true,
+          "copies": 1,
+          "open": "true",
+          "headerOverflow": false,
+          "descriptionOverflow": false,
+          "documentWidth": 1150,
+          "viewport": 1150
+        },
+        {
+          "anchor": "routing",
+          "label": "zh collapsed",
+          "title": "高级设置",
+          "description": "独立配置 Jev，用于分类、判断和分流；此连接不提供字段提取。",
+          "titleRect": {
+            "x": 384,
+            "y": 743,
+            "width": 56.7734375,
+            "height": 20,
+            "right": 440.7734375
+          },
+          "descriptionRect": {
+            "x": 452.7734375,
+            "y": 744.5,
+            "width": 489.2265625,
+            "height": 18,
+            "right": 942
+          },
+          "headerRect": {
+            "x": 368,
+            "y": 729,
+            "width": 624,
+            "height": 48,
+            "right": 992
+          },
+          "insideHeader": true,
+          "copies": 1,
+          "open": "false",
+          "headerOverflow": false,
+          "descriptionOverflow": false,
+          "documentWidth": 1150,
+          "viewport": 1150
+        },
+        {
+          "anchor": "routing",
+          "label": "zh expanded",
+          "title": "高级设置",
+          "description": "独立配置 Jev，用于分类、判断和分流；此连接不提供字段提取。",
+          "titleRect": {
+            "x": 384,
+            "y": 743,
+            "width": 56.7734375,
+            "height": 20,
+            "right": 440.7734375
+          },
+          "descriptionRect": {
+            "x": 452.7734375,
+            "y": 744.5,
+            "width": 489.2265625,
+            "height": 18,
+            "right": 942
+          },
+          "headerRect": {
+            "x": 368,
+            "y": 729,
+            "width": 624,
+            "height": 48,
+            "right": 992
+          },
+          "insideHeader": true,
+          "copies": 1,
+          "open": "true",
+          "headerOverflow": false,
+          "descriptionOverflow": false,
+          "documentWidth": 1150,
+          "viewport": 1150
+        },
+        {
+          "anchor": "images",
+          "label": "en dark collapsed",
+          "title": "Image generation",
+          "description": "Bots use this when you ask for an image, and bot avatars use it too.",
+          "titleRect": {
+            "x": 389.03326416015625,
+            "y": 470.82232666015625,
+            "width": 111.47509765625,
+            "height": 19.47296142578125,
+            "right": 500.50836181640625
+          },
+          "descriptionRect": {
+            "x": 512.192138671875,
+            "y": 472.28277587890625,
+            "width": 420.13665771484375,
+            "height": 17.525665283203125,
+            "right": 932.3287963867188
+          },
+          "headerRect": {
+            "x": 373.45489501953125,
+            "y": 457.1912536621094,
+            "width": 607.5562744140625,
+            "height": 46.735076904296875,
+            "right": 981.0111694335938
+          },
+          "insideHeader": true,
+          "copies": 1,
+          "open": "false",
+          "headerOverflow": false,
+          "descriptionOverflow": false,
+          "documentWidth": 1150,
+          "viewport": 1150
+        },
+        {
+          "anchor": "images",
+          "label": "en dark expanded",
+          "title": "Image generation",
+          "description": "Bots use this when you ask for an image, and bot avatars use it too.",
+          "titleRect": {
+            "x": 389.03326416015625,
+            "y": 470.82232666015625,
+            "width": 111.47509765625,
+            "height": 19.47296142578125,
+            "right": 500.50836181640625
+          },
+          "descriptionRect": {
+            "x": 512.192138671875,
+            "y": 472.28277587890625,
+            "width": 420.13665771484375,
+            "height": 17.525665283203125,
+            "right": 932.3287963867188
+          },
+          "headerRect": {
+            "x": 373.45489501953125,
+            "y": 457.1912536621094,
+            "width": 607.5562744140625,
+            "height": 46.735076904296875,
+            "right": 981.0111694335938
+          },
+          "insideHeader": true,
+          "copies": 1,
+          "open": "true",
+          "headerOverflow": false,
+          "descriptionOverflow": false,
+          "documentWidth": 1150,
+          "viewport": 1150
+        },
+        {
+          "anchor": "speech-service",
+          "label": "en dark collapsed",
+          "title": "Speech replies",
+          "description": "Turns bot replies into speech. Configure the provider, API URL, key, model and voice together.",
+          "titleRect": {
+            "x": 387.06976318359375,
+            "y": 778.309326171875,
+            "width": 95.80996704101562,
+            "height": 19.6785888671875,
+            "right": 482.8797302246094
+          },
+          "descriptionRect": {
+            "x": 494.6868591308594,
+            "y": 779.7852783203125,
+            "width": 441.4147033691406,
+            "height": 35.42138671875,
+            "right": 936.1015625
+          },
+          "headerRect": {
+            "x": 371.326904296875,
+            "y": 766.502197265625,
+            "width": 613.9710693359375,
+            "height": 60.5115966796875,
+            "right": 985.2979736328125
+          },
+          "insideHeader": true,
+          "copies": 1,
+          "open": "false",
+          "headerOverflow": false,
+          "descriptionOverflow": false,
+          "documentWidth": 1150,
+          "viewport": 1150
+        },
+        {
+          "anchor": "speech-service",
+          "label": "en dark expanded",
+          "title": "Speech replies",
+          "description": "Turns bot replies into speech. Configure the provider, API URL, key, model and voice together.",
+          "titleRect": {
+            "x": 387.06976318359375,
+            "y": 778.309326171875,
+            "width": 95.80996704101562,
+            "height": 19.6785888671875,
+            "right": 482.8797302246094
+          },
+          "descriptionRect": {
+            "x": 494.6868591308594,
+            "y": 779.7852783203125,
+            "width": 441.4147033691406,
+            "height": 35.42138671875,
+            "right": 936.1015625
+          },
+          "headerRect": {
+            "x": 371.326904296875,
+            "y": 766.502197265625,
+            "width": 613.9710693359375,
+            "height": 60.5115966796875,
+            "right": 985.2979736328125
+          },
+          "insideHeader": true,
+          "copies": 1,
+          "open": "true",
+          "headerOverflow": false,
+          "descriptionOverflow": false,
+          "documentWidth": 1150,
+          "viewport": 1150
+        },
+        {
+          "anchor": "realtime-service",
+          "label": "en dark collapsed",
+          "title": "Realtime calls",
+          "description": "For live voice conversations. A custom service must support the OpenAI Realtime protocol.",
+          "titleRect": {
+            "x": 386.35919189453125,
+            "y": 1102.3939208984375,
+            "width": 91.68154907226562,
+            "height": 19.7529296875,
+            "right": 478.0407409667969
+          },
+          "descriptionRect": {
+            "x": 489.89251708984375,
+            "y": 1103.8753662109375,
+            "width": 447.57440185546875,
+            "height": 35.555419921875,
+            "right": 937.4669189453125
+          },
+          "headerRect": {
+            "x": 370.55682373046875,
+            "y": 1090.5421142578125,
+            "width": 616.2925415039062,
+            "height": 60.7403564453125,
+            "right": 986.849365234375
+          },
+          "insideHeader": true,
+          "copies": 1,
+          "open": "false",
+          "headerOverflow": false,
+          "descriptionOverflow": false,
+          "documentWidth": 1150,
+          "viewport": 1150
+        },
+        {
+          "anchor": "realtime-service",
+          "label": "en dark expanded",
+          "title": "Realtime calls",
+          "description": "For live voice conversations. A custom service must support the OpenAI Realtime protocol.",
+          "titleRect": {
+            "x": 385.7972106933594,
+            "y": 1103.8525390625,
+            "width": 91.95468139648438,
+            "height": 19.811767578125,
+            "right": 477.75189208984375
+          },
+          "descriptionRect": {
+            "x": 489.63897705078125,
+            "y": 1105.33837890625,
+            "width": 448.90777587890625,
+            "height": 35.6612548828125,
+            "right": 938.5467529296875
+          },
+          "headerRect": {
+            "x": 369.94775390625,
+            "y": 1091.9654541015625,
+            "width": 618.1284790039062,
+            "height": 60.9212646484375,
+            "right": 988.0762329101562
+          },
+          "insideHeader": true,
+          "copies": 1,
+          "open": "true",
+          "headerOverflow": false,
+          "descriptionOverflow": false,
+          "documentWidth": 1150,
+          "viewport": 1150
+        },
+        {
+          "anchor": "routing",
+          "label": "en dark collapsed",
+          "title": "Advanced settings",
+          "description": "A separate Jev connection for classification and routing. Field extraction is not provided by this connection.",
+          "titleRect": {
+            "x": 385.3546447753906,
+            "y": 1305.0703125,
+            "width": 121.73977661132812,
+            "height": 19.858154296875,
+            "right": 507.09442138671875
+          },
+          "descriptionRect": {
+            "x": 519.00927734375,
+            "y": 1306.559814453125,
+            "width": 420.3878173828125,
+            "height": 35.74462890625,
+            "right": 939.3970947265625
+          },
+          "headerRect": {
+            "x": 369.4681091308594,
+            "y": 1293.155517578125,
+            "width": 619.5743408203125,
+            "height": 61.063720703125,
+            "right": 989.0424499511719
+          },
+          "insideHeader": true,
+          "copies": 1,
+          "open": "false",
+          "headerOverflow": false,
+          "descriptionOverflow": false,
+          "documentWidth": 1150,
+          "viewport": 1150
+        },
+        {
+          "anchor": "routing",
+          "label": "en dark expanded",
+          "title": "Advanced settings",
+          "description": "A separate Jev connection for classification and routing. Field extraction is not provided by this connection.",
+          "titleRect": {
+            "x": 385.3546447753906,
+            "y": 1305.0703125,
+            "width": 121.73977661132812,
+            "height": 19.858154296875,
+            "right": 507.09442138671875
+          },
+          "descriptionRect": {
+            "x": 519.00927734375,
+            "y": 1306.559814453125,
+            "width": 420.3878173828125,
+            "height": 35.74462890625,
+            "right": 939.3970947265625
+          },
+          "headerRect": {
+            "x": 369.4681091308594,
+            "y": 1293.155517578125,
+            "width": 619.5743408203125,
+            "height": 61.063720703125,
+            "right": 989.0424499511719
+          },
+          "insideHeader": true,
+          "copies": 1,
+          "open": "true",
+          "headerOverflow": false,
+          "descriptionOverflow": false,
+          "documentWidth": 1150,
+          "viewport": 1150
+        },
+        {
+          "anchor": "images",
+          "label": "en dark 430px",
+          "title": "Image generation",
+          "description": "Bots use this when you ask for an image, and bot avatars use it too.",
+          "titleRect": {
+            "x": 33,
+            "y": 97.5,
+            "width": 114.4921875,
+            "height": 20,
+            "right": 147.4921875
+          },
+          "descriptionRect": {
+            "x": 159.4921875,
+            "y": 99,
+            "width": 193.5078125,
+            "height": 54,
+            "right": 353
+          },
+          "headerRect": {
+            "x": 17,
+            "y": 85.5,
+            "width": 386,
+            "height": 79.5,
+            "right": 403
+          },
+          "insideHeader": true,
+          "copies": 1,
+          "open": "true",
+          "headerOverflow": false,
+          "descriptionOverflow": false,
+          "documentWidth": 430,
+          "viewport": 430
+        },
+        {
+          "anchor": "speech-service",
+          "label": "en dark 430px",
+          "title": "Speech replies",
+          "description": "Turns bot replies into speech. Configure the provider, API URL, key, model and voice together.",
+          "titleRect": {
+            "x": 33,
+            "y": 560.5,
+            "width": 97.375,
+            "height": 20,
+            "right": 130.375
+          },
+          "descriptionRect": {
+            "x": 142.375,
+            "y": 562,
+            "width": 210.625,
+            "height": 54,
+            "right": 353
+          },
+          "headerRect": {
+            "x": 17,
+            "y": 548.5,
+            "width": 386,
+            "height": 79.5,
+            "right": 403
+          },
+          "insideHeader": true,
+          "copies": 1,
+          "open": "true",
+          "headerOverflow": false,
+          "descriptionOverflow": false,
+          "documentWidth": 430,
+          "viewport": 430
+        },
+        {
+          "anchor": "realtime-service",
+          "label": "en dark 430px",
+          "title": "Realtime calls",
+          "description": "For live voice conversations. A custom service must support the OpenAI Realtime protocol.",
+          "titleRect": {
+            "x": 33,
+            "y": 522.5,
+            "width": 92.828125,
+            "height": 20,
+            "right": 125.828125
+          },
+          "descriptionRect": {
+            "x": 137.828125,
+            "y": 524,
+            "width": 215.171875,
+            "height": 54,
+            "right": 353
+          },
+          "headerRect": {
+            "x": 17,
+            "y": 510.5,
+            "width": 386,
+            "height": 79.5,
+            "right": 403
+          },
+          "insideHeader": true,
+          "copies": 1,
+          "open": "true",
+          "headerOverflow": false,
+          "descriptionOverflow": false,
+          "documentWidth": 430,
+          "viewport": 430
+        },
+        {
+          "anchor": "routing",
+          "label": "en dark 430px",
+          "title": "Advanced settings",
+          "description": "A separate Jev connection for classification and routing. Field extraction is not provided by this connection.",
+          "titleRect": {
+            "x": 33,
+            "y": 365,
+            "width": 122.609375,
+            "height": 20,
+            "right": 155.609375
+          },
+          "descriptionRect": {
+            "x": 33,
+            "y": 387,
+            "width": 320,
+            "height": 54,
+            "right": 353
+          },
+          "headerRect": {
+            "x": 17,
+            "y": 353,
+            "width": 386,
+            "height": 100,
+            "right": 403
+          },
+          "insideHeader": true,
+          "copies": 1,
+          "open": "true",
+          "headerOverflow": false,
+          "descriptionOverflow": false,
+          "documentWidth": 430,
+          "viewport": 430
+        }
+      ],
+      "checks": [
+        "All four descriptions sit beside their title, are visible when collapsed and appear once when expanded",
+        "Image connection edit/cancel preserves the existing return focus",
+        "Keyboard toggling retains the title as the accessible name and the helper as its description",
+        "English Midnight and all four 430px headers retain complete wrapping descriptions without horizontal overflow"
+      ],
+      "consoleErrors": [],
+      "status": "passed"
+    }
+  },
+  "staticAuditBoundary": {
+    "fullChangedFiles": {
+      "errors": 1,
+      "total": 1,
+      "unresolved": 0,
+      "violations": 1,
+      "warnings": 0
+    },
+    "archivedBefore": {
+      "errors": 1,
+      "total": 1,
+      "unresolved": 0,
+      "violations": 1,
+      "warnings": 0
+    },
+    "finding": {
+      "category": "violation",
+      "file": ".aibot-scratch/verify-tools/ai-section-descriptions-20261130/audit-source/SettingsPrimitives.tsx",
+      "line": 24,
+      "message": "Enabled literal button has no detectable action or submit behavior.",
+      "remediation": "Connect the button to a real action, make it a submit button, or disable/remove it.",
+      "ruleId": "affordance.actionless-button",
+      "severity": "error"
+    },
+    "explanation": "The unchanged Switch primitive forwards onClick through its button-props spread; the scanner cannot detect that callback. The same line/rule exists in the archived before sources. The audited edited disclosure functions and other edited components have no findings; no action or lint rule was suppressed."
+  },
+  "limits": [
+    "Temporary Electron profile, temporary home and scripted Pi; no user data or real credentials modified",
+    "20 header samples cover four sections, collapsed/expanded Chinese Daylight, English Midnight and 430px wrapping",
+    "Image editor opens/cancels with return focus; keyboard toggle and browser error collection pass",
+    "The 43 existing shared-setting and service tests pass both before and after; no live vendor, installer or full-project regression claimed",
+    "No commit or release"
+  ]
+}

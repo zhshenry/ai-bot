@@ -11,16 +11,18 @@ import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
 import { freePortBlock } from "./testing/ports.ts";
 
 const SERVER_DIR = dirname(fileURLToPath(import.meta.url));
-// Every shared-list name plus one more under OMB_CLOUD_, so a credential added later is covered. Not the hosted model pair:
+// Every shared-list name plus one more under AI_BOT_CLOUD_, so a credential added later is covered. Not the hosted model pair:
 // a desktop holding either refuses to boot unless it is a complete portal-managed workspace.
-const HOSTED_ONLY = ["OMB_HOSTED_MODELS", "OMB_HOSTED_MODEL_TOKEN"];
+const HOSTED_ONLY = ["AI_BOT_HOSTED_MODELS", "AI_BOT_HOSTED_MODEL_TOKEN"];
 const secretNames = [...new Set<string>([
-  ...WORKSPACE_CREDENTIAL_ENV, ...PROVIDER_CREDENTIAL_ENV, ...CONTROL_PLANE_ENV, "OMB_CLOUD_FIXTURE_TOKEN",
+  ...WORKSPACE_CREDENTIAL_ENV, ...PROVIDER_CREDENTIAL_ENV, ...CONTROL_PLANE_ENV, "AI_BOT_CLOUD_FIXTURE_TOKEN",
 ])].filter((name) => !HOSTED_ONLY.includes(name));
 const secrets: Record<string, string> = Object.fromEntries(secretNames.map((name) => {
   const unique = randomBytes(12).toString("hex");
   return [name, name.endsWith("_URL") ? `https://fixture-${unique}.example.test/v1` : `fixture-${name.toLowerCase()}-${unique}`];
 }));
+const vaultKey = randomBytes(32).toString("hex");
+for (const name of ["AI_BOT_VAULT_KEY", "ONOBOT_VAULT_KEY"]) if (name in secrets) secrets[name] = vaultKey;
 const kept = { HTTPS_PROXY: "http://proxy.example.test:3128", NO_PROXY: "localhost,127.0.0.1" };
 let home: string;
 let base: string;
@@ -54,8 +56,8 @@ function expectNoCredentials(file: string) {
 }
 
 beforeAll(async () => {
-  home = mkdtempSync(join(tmpdir(), "omb-cli-probe-env-"));
-  const dataDir = join(home, ".openmausbot");
+  home = mkdtempSync(join(tmpdir(), "aibot-cli-probe-env-"));
+  const dataDir = join(home, ".aibot");
   mkdirSync(dataDir, { recursive: true });
   // Answers like a signed-in Claude Code; `probe` (the CLI test) and
   // `update` (the Claude update) record the environment they ran with.
@@ -82,7 +84,7 @@ else if (args.at(-1) === "--version") console.log("9.9.9 (Claude Code)");
       PATH: process.env.PATH,
       ...(process.env.PATHEXT ? { PATHEXT: process.env.PATHEXT } : {}),
       ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-      HOME: home, USERPROFILE: home, OMB_DATA_DIR: dataDir, OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(port + 1),
+      HOME: home, USERPROFILE: home, AI_BOT_DATA_DIR: dataDir, AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1),
       ...kept,
       ...secrets,
     },

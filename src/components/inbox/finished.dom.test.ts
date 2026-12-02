@@ -4,7 +4,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bot, Group, Task } from "@/state/store";
-import { t } from "@/lib/i18n";
+import { setLocale, t } from "@/lib/i18n";
 import { FinishedThreads, finishedThreads } from "./FinishedThreads";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -23,10 +23,18 @@ beforeEach(() => {
 });
 afterEach(() => {
   act(() => root.unmount());
+  setLocale("en");
   document.body.innerHTML = "";
 });
 
 describe("the finished list", () => {
+  it.each([["en", "Recently read"], ["zh", "最近已读"]])("labels read conversations accurately in %s", async (locale, label) => {
+    setLocale(locale);
+    await mount([bot("eli", [task("recent")])]);
+    expect(document.querySelector("[data-inbox-finished]")?.getAttribute("aria-label")).toBe(label);
+    expect(document.querySelector("[data-inbox-finished]")?.textContent).toContain(label);
+  });
+
   it("says how long ago each conversation last moved", async () => {
     const bots = [bot("eli", [task("recent", { updatedAt: NOW - 5 * 60_000 }), task("older", { updatedAt: NOW - 3 * 60 * 60_000 })])];
     await mount(bots);

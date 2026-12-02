@@ -19,10 +19,10 @@ const { values } = parseArgs({
     json: { type: "boolean", default: false },
   },
 });
-const chrome = values.chrome ?? process.env.OMB_CDP_CHROME ?? "";
+const chrome = values.chrome ?? process.env.AI_BOT_CDP_CHROME ?? "";
 if (!chrome) throw new Error("Name a Chrome with --chrome PATH.");
 // The test service reads which Chrome to run when it loads.
-process.env.OMB_CDP_CHROME = chrome;
+process.env.AI_BOT_CDP_CHROME = chrome;
 
 const { displayScreen } = await import("../server/browser/display.ts");
 const { FixtureServer } = await import("../server/browser/cdp/testing/fixtures.ts");
@@ -86,7 +86,7 @@ const route = createBrowserViewerRoutes({
     answerFileChooser: async () => false,
     download: () => undefined,
   },
-  browser: async (botId) => ({ botId, session: target.session, spec: { command: "omb-cdp", args: [target.key], env: {} } }),
+  browser: async (botId) => ({ botId, session: target.session, spec: { command: "aibot-cdp", args: [target.key], env: {} } }),
   authorize: async () => null,
   current: () => true,
   restartRefusal: () => null,

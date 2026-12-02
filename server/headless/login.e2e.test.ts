@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { launchVerificationServer, type VerificationServer } from "../../scripts/control-omb.ts";
+import { launchVerificationServer, type VerificationServer } from "../../scripts/control-ai-bot.ts";
 import { removeTempDir } from "../testing/cleanup.ts";
 import { runHeadless, type HeadlessOptions } from "./main.ts";
 import type { HeadlessIo } from "./output.ts";
@@ -12,7 +12,7 @@ import type { HeadlessIo } from "./output.ts";
 describe("ai-bot login, then status, bots, stop and threads against the desktop app's own server", () => {
   let fixture: VerificationServer;
   const owner = randomBytes(32).toString("base64url");
-  const home = mkdtempSync(join(tmpdir(), "omb-cli-home-"));
+  const home = mkdtempSync(join(tmpdir(), "aibot-cli-home-"));
   const asApp = async (method: string, path: string, body?: unknown) => {
     const response = await fetch(`${fixture.info.url}${path}`, {
       method, headers: { "content-type": "application/json", "x-ai-bot-desktop-owner": owner, origin: fixture.info.url },
@@ -31,7 +31,7 @@ describe("ai-bot login, then status, bots, stop and threads against the desktop 
     const realFetch = globalThis.fetch;
     globalThis.fetch = (input, init = {}) => realFetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init.headers)), "x-ai-bot-desktop-owner": owner } });
     try {
-      fixture = await launchVerificationServer({ ...process.env, OMB_TEST_DESKTOP_OWNER_TOKEN: owner }, undefined, undefined, undefined, undefined, undefined, ["pi"]);
+      fixture = await launchVerificationServer({ ...process.env, AI_BOT_TEST_DESKTOP_OWNER_TOKEN: owner }, undefined, undefined, undefined, undefined, undefined, ["pi"]);
     } finally {
       globalThis.fetch = realFetch;
     }
@@ -68,7 +68,7 @@ describe("ai-bot login, then status, bots, stop and threads against the desktop 
     expect(login.err).toContain("AI Bot is asking you to allow this terminal");
     const signedIn = JSON.parse(login.out);
     expect(signedIn).toMatchObject({ ok: true, storedIn: "file", session: { scopes: ["admin", "client"] } });
-    expect(login.out).not.toMatch(/omb_sess_/);
+    expect(login.out).not.toMatch(/aibot_sess_/);
 
     const whoami = await cli(["whoami"]);
     expect(whoami).toMatchObject({ code: 0, out: expect.stringContaining("full control") });
@@ -131,7 +131,7 @@ describe("ai-bot login, then status, bots, stop and threads against the desktop 
 
 describe("ai-bot login against a server started with ai-bot serve", () => {
   let fixture: VerificationServer;
-  const home = mkdtempSync(join(tmpdir(), "omb-cli-serve-home-"));
+  const home = mkdtempSync(join(tmpdir(), "aibot-cli-serve-home-"));
   const cli = async (argv: string[]) => {
     const out: string[] = [], err: string[] = [];
     const io: HeadlessIo = { out: (text) => out.push(text), err: (text) => err.push(text), readStdin: async () => "" };

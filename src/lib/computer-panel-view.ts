@@ -1,17 +1,14 @@
-export type ComputerPanelView = "computer" | "android" | "browser" | "files" | "data";
+export type ComputerPanelView = "computer" | "browser" | "files" | "data";
 
-type PanelTabsContext = { androidConnected: boolean };
-
-export function computerPanelTabs({ androidConnected }: PanelTabsContext): ComputerPanelView[] {
-  const android = androidConnected ? (["android"] as const) : [];
-  return ["computer", ...android, "browser", "data", "files"];
+export function computerPanelTabs(): ComputerPanelView[] {
+  return ["computer", "browser", "data", "files"];
 }
 
-export function resolveComputerPanelView(view: ComputerPanelView, context: PanelTabsContext): ComputerPanelView {
-  return computerPanelTabs(context).includes(view) ? view : "computer";
+export function resolveComputerPanelView(view: string): ComputerPanelView {
+  return computerPanelTabs().find((tab) => tab === view) ?? "computer";
 }
 
-const STORAGE_PREFIX = "omb-computer-panel-view";
+const STORAGE_PREFIX = "aibot-computer-panel-view";
 
 function storageKey(botId: string): string {
   return `${STORAGE_PREFIX}:${botId}`;
@@ -23,7 +20,7 @@ export function readComputerPanelView(
 ): ComputerPanelView {
   try {
     const value = storage.getItem(storageKey(botId));
-    if (value === "android" || value === "browser" || value === "files" || value === "data") return value;
+    if (value === "browser" || value === "files" || value === "data") return value;
   } catch {
   }
   return "computer";

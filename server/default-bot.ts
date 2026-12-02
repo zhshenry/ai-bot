@@ -19,14 +19,15 @@ const LEGACY_DEFAULT_BOT_NAMES = new Set(["MausBot", "OnOBot"]);
 export const HELPER_ASKS = ["What are my bots up to?", "Set up a bot for my inbox", "Make me a morning routine", "How do I connect my email?"];
 
 export function defaultBotRefusal(name: string): string {
-  return `${name} can't be deleted or archived. To take it off the sidebar, choose Hide in its sidebar menu.`;
+  return `${name} can't be deleted or archived while it is the default bot. Remove its default bot status first.`;
 }
 
 /** Why a PATCH may not change this bot so, or null. `defaultBot: null` demotes the bot to a regular one and is always
  * allowed on a default bot; any other `defaultBot` value is refused — the flag is set at creation, never by PATCH. */
 export function defaultBotPatchRefusal(bot: BotRecord | null, body: Record<string, unknown>): string | null {
   for (const key of ["sidebarHidden", "welcomed"]) if (body[key] !== undefined && typeof body[key] !== "boolean") return `${key} must be true or false`;
-  if ((body.sidebarHidden !== undefined || body.welcomed !== undefined) && !bot?.defaultBot) return "Only the default bot is hidden this way; archive or delete other bots.";
+  if (body.sidebarHidden === true) return "Sidebar hiding is not supported.";
+  if (body.welcomed !== undefined && !bot?.defaultBot) return "Only the default bot has a welcome state.";
   if (body.defaultBot !== undefined && body.defaultBot !== null) return "defaultBot can only be cleared (null), never set by a patch";
   return body.hidden === true && bot?.defaultBot ? defaultBotRefusal(bot.name) : null;
 }
@@ -35,8 +36,6 @@ export function ownsDefaultBot(bot: BotRecord | null | undefined, email: string 
   return Boolean(email && bot?.defaultBot && defaultBotPerson(bot) === email.trim().toLowerCase());
 }
 
-/** The English intro: who MausBot is, what it does here, and that it is looking around (its follow-up comes after, from
- * helper-followup.ts). Clients that know `helperIntro` say it in the viewer's own language. */
 export function helperIntroMessage(bot: Pick<BotRecord, "name" | "chiefOfStaff">, team?: string | null): Omit<Message, "id" | "at"> {
   const title = bot.chiefOfStaff ? `Hey! I'm ${bot.name}. I'm new here.` : `Hi! I'm ${bot.name}, your helper for everything here.`;
   const subtitle = [
@@ -46,7 +45,6 @@ export function helperIntroMessage(bot: Pick<BotRecord, "name" | "chiefOfStaff">
         ? "Ask me how to do anything here. I can set up bots, apps and routines with you."
         : "Ask me how to do anything here. I can set up bots, apps and routines with you, and keep an eye on your day.",
     team ? `On ${team}, I'm here for you and look after your own bots.` : "",
-    "I'm taking a look around to see if there's anything I can pick up for you. I'll follow up in a moment.",
   ].filter(Boolean).join(" ");
   return { role: "bot", kind: "options", text: `${title} ${subtitle}`, helperIntro: true, card: { title, subtitle, options: [...HELPER_ASKS], fixedOptions: true } };
 }

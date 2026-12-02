@@ -15,7 +15,7 @@ import { keepFirefoxProfileBeforeRemove, keepInstalledAppsBeforeRemove } from ".
 
 export type LocalVmUpdateNeed = "image" | "recreate";
 
-/** A desktop OpenMausBot made, or a durable folder left by one, that this release cannot run without updating. */
+/** A desktop AI Bot made, or a durable folder left by one, that this release cannot run without updating. */
 export function localVmUpdateNeed(status: ContainerComputerStatus, workspaceExists: boolean): LocalVmUpdateNeed | null {
   if (!status.runtime || !status.daemonUp) return null;
   if (status.container === "missing") return workspaceExists && !status.image && status.create_supported ? "image" : null;
@@ -23,7 +23,7 @@ export function localVmUpdateNeed(status: ContainerComputerStatus, workspaceExis
   return status.image ? "recreate" : "image";
 }
 
-/** A VPS desktop OpenMausBot made whose image this release no longer runs. Replacing it deletes its files, so a person does it. */
+/** A VPS desktop AI Bot made whose image this release no longer runs. Replacing it deletes its files, so a person does it. */
 export function vpsDesktopOutdated(status: {
   configured?: boolean; daemonUp?: boolean; container?: string; managed?: boolean; imageMatches?: boolean;
 } | null | undefined): boolean {
@@ -48,7 +48,7 @@ export const LOCAL_VM_UPDATING_PROBLEM =
 
 export function localVmUpdateNote(failure: string | null): string {
   return failure
-    ? ` This bot's Local VM desktop runs an older version and could not be updated automatically (${failure}), so no computer is mounted this turn. Work that needs no screen can go ahead. If the request needs the desktop, do not use another computer: say plainly that its desktop needs updating, and that the person can update it in Settings → Desktops & browser.`
+    ? ` This bot's Local VM desktop runs an older version and could not be updated automatically (${failure}), so no computer is mounted this turn. Work that needs no screen can go ahead. If the request needs the desktop, do not use another computer: say plainly that its desktop needs updating, and that the person can update it in Settings → Runtime environments.`
     : " This bot's Local VM desktop is being updated to the new version after an app update, which usually takes a few minutes, so no computer is mounted this turn. Work that needs no screen can go ahead. If the request needs the desktop, do not use another computer: say plainly that its desktop is being updated and will be ready in a few minutes.";
 }
 
@@ -92,7 +92,7 @@ export function createLocalVmUpdater(deps: LocalVmUpdaterDeps) {
   const entries = new Map<string, Entry>();
   const fine = new Set<string>();
   const pollMs = deps.pollMs ?? 1_000;
-  const waitMs = deps.waitMs ?? Math.max(1_000, Number(process.env.OMB_LOCAL_VM_UPDATE_WAIT_MS) || 20 * 60_000);
+  const waitMs = deps.waitMs ?? Math.max(1_000, Number(process.env.AI_BOT_LOCAL_VM_UPDATE_WAIT_MS) || 20 * 60_000);
   const keepSignIns = deps.keepSignIns ?? keepFirefoxProfileBeforeRemove;
   const keepApps = deps.keepApps ?? keepInstalledAppsBeforeRemove;
   const workspaceExists = deps.workspaceExists ?? localVmWorkspaceExists;
@@ -215,7 +215,7 @@ export function createLocalVmUpdater(deps: LocalVmUpdaterDeps) {
         await sleep(200);
       }
       const failure = entries.get(target.key)?.failure;
-      if (failure) throw new Error(`this bot's desktop could not be updated automatically (${failure}) — update it in Settings → Desktops & browser`);
+      if (failure) throw new Error(`this bot's desktop could not be updated automatically (${failure}) — update it in Settings → Runtime environments`);
     },
     /** After boot: the image is built once, then each old desktop is recreated as soon as nothing uses it. */
     async sweep(): Promise<void> {

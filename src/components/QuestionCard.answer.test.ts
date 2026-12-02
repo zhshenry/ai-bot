@@ -106,14 +106,14 @@ describe("QuestionCard answered in one step", () => {
     expect(host.querySelector('[role="radiogroup"]')).toBeNull();
     const field = host.querySelector("textarea")!;
     expect(field.getAttribute("dir")).toBe("auto");
-    type(field, "omb-preview");
+    type(field, "aibot-preview");
     press(field, { key: "Enter", shiftKey: true });
     expect(dispatch).not.toHaveBeenCalled();
     press(field, { key: "Enter" });
     expect(dispatch).not.toHaveBeenCalled();
     act(() => button("Done")!.click());
     expect(dispatch).toHaveBeenCalledTimes(1);
-    expect(dispatch.mock.calls[0]![0].message).toContain("A: omb-preview");
+    expect(dispatch.mock.calls[0]![0].message).toContain("A: aibot-preview");
   });
 
   it("sends nothing from an empty open question", () => {

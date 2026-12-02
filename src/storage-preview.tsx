@@ -38,7 +38,7 @@ const storage = state === "none" ? { storage: null } : { storage: report, now: {
   server: "5d0c6f2e-9c1a-4c57-8f0e-2b7a1d3e4f50" };
 
 const CONFIG = {
-  composio: { configured: false }, box: { configured: false }, vps: { configured: false, sshAlias: "" },
+  connectedApps: { configured: false }, box: { configured: false }, vps: { configured: false, sshAlias: "" },
   rooms: { turnTimeoutMinutes: 10 }, localVm: { mode: "shared", maxInstances: 1 },
   profile: { name: "Maya Shah", email: "maya@example.com" }, features: { savedSteps: false },
   onboarding: { completedAt: "2026-01-01", version: 1, reelSeen: true, hintsSeen: [] },
@@ -67,9 +67,9 @@ class QuietEventSource {
 }
 Object.assign(window, { EventSource: QuietEventSource });
 try {
-  for (const key of Object.keys(localStorage)) if (key.startsWith("openmausbot.storageNotice.seen.v1")) localStorage.removeItem(key);
+  for (const key of Object.keys(localStorage)) if (key.startsWith("aibot.storageNotice.seen.v1")) localStorage.removeItem(key);
   // Simple mode, the default for a new install, unless ?mode=advanced.
-  localStorage.setItem("omb-advanced-mode", params.get("mode") === "advanced" ? "1" : "0");
+  localStorage.setItem("aibot-advanced-mode", params.get("mode") === "advanced" ? "1" : "0");
 } catch { /* blocked storage */ }
 
 const [{ StoreProvider }, { useStoreDispatch, useStoreSelector }, { SettingsModal }, { SidebarFooter }, { applySkin, readSkin, SKIN_IDS }, { loadLocale }] = await Promise.all([

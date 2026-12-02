@@ -1,0 +1,31 @@
+{
+  "serverTypecheck": 0,
+  "implementation": "local, not committed or released",
+  "removedLocaleKeys": 15,
+  "unitChecks": {
+    "passed": 354,
+    "skipped": 2,
+    "failed": 4
+  },
+  "preserved": [
+    "Existing group topics and messages",
+    "Ordinary forks",
+    "Group visibility and permission rules"
+  ],
+  "remainingFailures": [
+    "BotThreads: All threads entry expectation",
+    "GroupView: Advanced mode layout expectation",
+    "RoomHeader: Advanced mode controls expectation",
+    "server/index: savedStepsHere expects Windows support rather than actual capability"
+  ],
+  "localeCheck": 0,
+  "removedFiles": 15,
+  "date": "2026-11-30",
+  "changedFileLint": 0,
+  "frontendTypecheck": 0,
+  "audit": "Strict audit of nine modified frontend files: 3 findings in unchanged controls; full src scan interrupted without a complete result",
+  "userData": "No live app or user data accessed",
+  "feature": "Retired room feed; ordinary group chat retained",
+  "runtimeChecks": 5,
+  "build": 0
+}

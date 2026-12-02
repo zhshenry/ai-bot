@@ -122,10 +122,10 @@ describe("a starred model", () => {
     toggleFavoriteModel("claude", "haiku-5");
     forgetFavoriteModelsForTest();
     expect(favoriteModels().has(favoriteKey("claude", "haiku-5"))).toBe(true);
-    stored.set("omb-favorite-models", "{not json");
+    stored.set("aibot-favorite-models", "{not json");
     forgetFavoriteModelsForTest();
     expect(favoriteModels().size).toBe(0);
-    stored.set("omb-favorite-models", JSON.stringify({ a: 1 }));
+    stored.set("aibot-favorite-models", JSON.stringify({ a: 1 }));
     forgetFavoriteModelsForTest();
     expect(favoriteModels().size).toBe(0);
   });
@@ -303,6 +303,7 @@ describe("the Simple model menu", () => {
     expect(modelName(gemini, "gemini-3.8-flash")).toBe("Gemini 3.8 Flash");
     expect(modelName(gemini, "gemini-3.8-flash", "gone")).toBe("Gemini 3.8 Flash");
     expect(modelName({ ...gemini, driverKind: "opencodeGo" }, "gemini-3.8-flash", "medium")).toBe("Gemini 3.8 Flash");
+    expect(modelName({ ...gemini, driverKind: "pi-agent" }, "gemini-3.8-flash", "medium")).toBe("Gemini 3.8 Flash · Medium");
     expect(modelName(gemini, "gemini-3.8-flash", "low")).toBe("Gemini 3.8 Flash · Low");
   });
 

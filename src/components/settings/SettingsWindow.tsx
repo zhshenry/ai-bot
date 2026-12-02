@@ -24,7 +24,7 @@ import { SettingsSkeletonCard, SettingsUnreachable } from "./SettingsStates";
 
 const NARROW = "(max-width: 767.98px)";
 const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
-const OPENED = "omb-settings-opened";
+const OPENED = "aibot-settings-opened";
 
 function markOpened(): void {
   try { if (!localStorage.getItem(OPENED)) localStorage.setItem(OPENED, String(Date.now())); } catch { /* storage may be blocked */ }
@@ -103,9 +103,14 @@ export function SettingsWindow() {
     if (entry.jump === "local-ai") { close(); dispatch({ type: "togglePlugins", open: true, surface: "local-ai" }); return; }
     if (entry.jump === "apps") { close(); dispatch({ type: "togglePlugins", open: true }); return; }
     if (entry.jump === "automations") { close(); dispatch({ type: "showRoutines", view: "list" }); return; }
-    if (entry.jump === "shortcuts") { close(); dispatch({ type: "toggleShortcuts", open: true }); return; }
     if (entry.jump === "bot") { close(); return; }
     if (hit.elsewhere) { computer.open?.(); return; }
+    if (entry.id === "cloud-desktop" || entry.id === "server-desktop") {
+      setQuery("");
+      setNarrowPage(true);
+      dispatch(openKeySettings(entry.id === "cloud-desktop" ? "box" : "vps"));
+      return;
+    }
     go(entry.page, entry.anchor);
   };
   useEffect(() => {

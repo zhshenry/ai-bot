@@ -28,6 +28,7 @@ import { heldFrom } from "../host/room-reads.ts";
 import { unreadTargetTask } from "../task-record.ts";
 import { MAX_MCP_SERVERS, mcpServerNameError } from "../mcp-registry.ts";
 import type { MemoryUpkeep } from "../memory-upkeep.ts";
+import { mainThread, mainThreadToKeep } from "../main-thread.ts";
 
 import { profileSnapshot } from "../profile-revision.ts";
 import { recordProfileChange } from "../profile-versions.ts";
@@ -103,6 +104,11 @@ export function createBotPatchRoutes(deps: BotPatchRouteDeps): RouteHandler {
     checkedModelSelection, engineSwitchNeedsAsk, currentBrowserSession, interruptAllDirectThreads, cancelGroupTurnOperations,
     revokeInternalCapabilitiesForThread, runningTurnInstance, closeOpenApprovals, assertTeamComputerChangeIdle, forgetTemporaryBrowser,
   } = deps;
+  const workingFolderThread = (bot: BotRecord) => {
+    const tasks = deps.mainThreadTasks(bot.id);
+    const chosen = bot.mainThreadKept?.id && bot.mainThreadKept.under === bot.mainThreadChoice ? bot.mainThreadKept.id : bot.mainThreadChoice;
+    return mainThread(tasks, mainThreadToKeep(tasks, chosen, bot.threadId) ?? chosen);
+  };
   const pinnedClientThread = pinnedClientThreadGuard(store);
   return async ({ req, res, path, method, auth, json, readBody }) => {
     let m: RegExpMatchArray | null = null;
@@ -141,6 +147,13 @@ export function createBotPatchRoutes(deps: BotPatchRouteDeps): RouteHandler {
       }
       const existingBot = store.bot(m[1]); const defaultBotRefused = defaultBotPatchRefusal(existingBot, body);
       if (defaultBotRefused) return json(res, 400, { error: defaultBotRefused });
+      if (body.applyToMainThread !== undefined && typeof body.applyToMainThread !== "boolean") {
+        return json(res, 400, { error: "applyToMainThread must be true or false" });
+      }
+      if (body.applyToMainThread === true && (body.cwd === undefined || Object.keys(body).some((key) => key !== "cwd" && key !== "applyToMainThread"))) {
+        return json(res, 400, { error: "applyToMainThread goes with cwd only" });
+      }
+      const folderThreadId = body.applyToMainThread === true && existingBot ? workingFolderThread(existingBot) : undefined;
       if (existingBot && typeof body.unread === "boolean" && deps.shownThread && deps.personMarkThread?.(auth, deps.shownThread(auth, existingBot), body.unread)) {
         delete body.unread;
         if (!Object.keys(body).length) return json(res, 200, { bot: wireBot(existingBot) } satisfies BotUpdateResponse);
@@ -210,8 +223,6 @@ export function createBotPatchRoutes(deps: BotPatchRouteDeps): RouteHandler {
       for (const key of ["unread", "cloudBackend", "color", "mascotExpression", "mascotBody", "pinned", "hidden", "sidebarHidden", "welcomed"] as const) {
         if (body[key] !== undefined) patch[key] = body[key];
       }
-      // null clears the default-bot mark, demoting the bot to a regular (deletable) one. MausBot's Show switch goes
-      // with it: a regular bot is never hidden this way, and has no switch to show it again.
       if (body.defaultBot === null && existingBot?.defaultBot) Object.assign(patch, { defaultBot: undefined, sidebarHidden: undefined });
       const computerSpecified = Object.prototype.hasOwnProperty.call(body, "computer");
       let requestedComputer = existingBot?.computer;
@@ -260,8 +271,7 @@ export function createBotPatchRoutes(deps: BotPatchRouteDeps): RouteHandler {
         patch.outbound = policy;
       }
       if (body.composio !== undefined) {
-        if (typeof body.composio !== "boolean") return json(res, 400, { error: "composio must be true or false" });
-        patch.composio = body.composio;
+        return json(res, 410, { error: "The connected-app service has been removed. Use per-app permissions instead.", code: "app_retired" });
       }
       // An admin decision, so not on the client-writable profile surface.
       if (body.voiceNotes !== undefined) {
@@ -452,10 +462,12 @@ export function createBotPatchRoutes(deps: BotPatchRouteDeps): RouteHandler {
           break;
         }
       }
+      let workingFolder: string | undefined;
       if (body.cwd !== undefined) {
         const checked = validateBotCwd(body.cwd);
         if (!checked.ok) return json(res, 400, { error: checked.error });
-        patch.cwd = checked.cwd ?? undefined;
+        workingFolder = checked.cwd ?? undefined;
+        patch.cwd = workingFolder;
       }
       if (body.hidden === true && existingBot?.chiefOfStaff && body.chiefOfStaff !== false) {
         return json(res, 400, { error: "choose another Chief of Staff before hiding this bot" });
@@ -683,10 +695,23 @@ export function createBotPatchRoutes(deps: BotPatchRouteDeps): RouteHandler {
           (freshBrowserBot.busy || browserRuntime.heldBy(currentBrowserSession(freshBrowserBot.id, freshBrowserBot.browserProfile)))) {
         return json(res, 409, { error: "Stop the bot and release browser control before changing its profile." });
       }
+      if (body.applyToMainThread === true && freshBrowserBot) {
+        const mainThreadId = workingFolderThread(freshBrowserBot);
+        const task = deps.mainThreadTasks(freshBrowserBot.id).find((candidate) => candidate.threadId === mainThreadId);
+        if (!mainThreadId || mainThreadId !== folderThreadId || !task || task.routineRunId || task.archivedAt !== undefined) {
+          return json(res, 409, { error: "The bot's main chat changed. Reopen Files and try again." });
+        }
+        if (freshBrowserBot.busy || threadBusy(freshBrowserBot.id, mainThreadId) || activeGroupTurnForBot(freshBrowserBot.id)) {
+          return json(res, 409, { error: "Stop the bot before changing its working folder." });
+        }
+      }
       // A mark goes out with its hold in one frame, below.
       delete patch.unread;
       if (Array.isArray(patch.alwaysAllow)) dropRemovedGrants(store, deps.turnBots?.values() ?? [], m[1], patch.alwaysAllow);
-      if (profile.patch.soul !== undefined) {
+      if (body.applyToMainThread === true) {
+        if (!folderThreadId) return json(res, 404, { error: "no such bot" });
+        bot = store.setWorkingFolder(m[1], folderThreadId, workingFolder);
+      } else if (profile.patch.soul !== undefined) {
         if (freshBrowserBot) assertTeamComputerChangeIdle(freshBrowserBot, { ...freshBrowserBot, ...patch } as BotRecord);
       // Runtime fields keep their fail-closed order; only the profile fields commit atomically.
         const runtimePatch = { ...patch };

@@ -34,10 +34,9 @@ export function someoneElsesDefaultBot(bot: DefaultBotFields, viewer: string | n
   return Boolean(bot.defaultBot && person && person !== (viewer ?? ""));
 }
 
-/** MausBot with its Show switch off, or someone else's. The switch is MausBot's alone: a bot demoted while it was off
- * stays listed. */
+/** Another person's default bot never belongs in the viewer's sidebar. */
 export function hiddenFromSidebar(bot: DefaultBotFields, viewer: string | null | undefined): boolean {
-  return Boolean(bot.defaultBot && bot.sidebarHidden) || someoneElsesDefaultBot(bot, viewer);
+  return someoneElsesDefaultBot(bot, viewer);
 }
 
 export function myDefaultBot<T extends DefaultBotFields>(bots: readonly T[], viewer: string | null | undefined): T | undefined {
@@ -102,7 +101,7 @@ export function setupSteps(input: { aiReady: boolean; ownBots: number; onCloud: 
   ];
 }
 
-export type IntroChip = "ai" | "apps" | "import" | "phone";
+export type IntroChip = "ai" | "apps" | "phone";
 
 export interface IntroFacts {
   aiReady: boolean;
@@ -113,8 +112,6 @@ export interface IntroFacts {
   /** Known to have a connected app or a paired phone; unknown counts as not yet. */
   appsConnected?: boolean;
   phonePaired?: boolean;
-  /** This computer has skills or MCP servers from another AI tool to bring in. */
-  importFound?: boolean;
 }
 
 /** At most this many chips under MausBot's look around: a step done or tapped leaves, and the next takes its place. */
@@ -127,8 +124,6 @@ export function introChips(input: IntroFacts): IntroChip[] {
   const fresh = input.ownBots === 0;
   return [
     ...(input.aiReady ? [] : ["ai" as const]),
-    ...(fresh && !input.appsConnected ? ["apps" as const] : []),
-    ...(fresh && input.importFound ? ["import" as const] : []),
     ...(fresh && !input.phonePaired ? ["phone" as const] : []),
   ];
 }

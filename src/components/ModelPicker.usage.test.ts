@@ -1,6 +1,4 @@
 // @vitest-environment happy-dom
-// The usage bars inside the model button, in both modes, in the narrow header and in the bot panel, and the same rows
-// at the top of the open model menu, under a ring for every connected AI that reports usage.
 import { createElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
@@ -10,7 +8,6 @@ import type { EngineLimit } from "../../shared/limit-reset";
 import type { Bot, InstanceInfo } from "@/state/store";
 
 const fixture = vi.hoisted(() => ({
-  advanced: false,
   api: vi.fn(async (..._args: unknown[]) => ({}) as unknown),
 }));
 vi.mock("@/state/store", async (importOriginal) => ({
@@ -61,7 +58,6 @@ const settle = async () => {
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
-  fixture.advanced = false;
   remember([usage(38)]);
   document.documentElement.dataset.reducedMotion = "true";
   vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(() => {});
@@ -76,34 +72,27 @@ afterEach(() => {
 });
 
 describe("the model button's usage bars", () => {
-  for (const advanced of [false, true]) {
-    it(`sit just after the model name and before the chevron, and name the usage for a screen reader (${advanced ? "Advanced" : "Simple"})`, () => {
-      fixture.advanced = advanced;
-      render();
-      const parts = [...chip().querySelectorAll("[data-usage-bars], svg.lucide-chevron-down")];
-      expect(parts.map((part) => part.hasAttribute("data-usage-bars") ? "bars" : "chevron")).toEqual(["bars", "chevron"]);
-      expect(chip().textContent).toContain("Claude Sonnet 5");
-      expect(chip().textContent?.indexOf("Claude Sonnet 5")).toBeLessThan(chip().textContent!.indexOf("Claude: 38% used, resets 3:40 PM"));
-    });
-  }
+  it(`keep a saved CLI model id before usage and the chevron, and name usage for a screen reader`, () => {
+    render();
+    const parts = [...chip().querySelectorAll("[data-usage-bars], svg.lucide-chevron-down")];
+    expect(parts.map((part) => part.hasAttribute("data-usage-bars") ? "bars" : "chevron")).toEqual(["bars", "chevron"]);
+    expect(chip().textContent).toContain("claude-sonnet-5");
+    expect(chip().textContent?.indexOf("claude-sonnet-5")).toBeLessThan(chip().textContent!.indexOf("Claude: 38% used, resets 3:40 PM"));
+  });
 
-  for (const advanced of [false, true]) {
-    it(`follow the bot's own engine when two engines report usage (${advanced ? "Advanced" : "Simple"})`, () => {
-      fixture.advanced = advanced;
-      const codex: EngineLimit = { ...usage(91), engine: "codex", name: "Codex", driver: "codex", windows: [{ window: "weekly", usedPercent: 91, resetsAt: RESET }] };
-      remember([usage(38), codex]);
-      flushSync(() => root.render(createElement(ModelPicker, { bot: { ...scout, modelSelection: { instanceId: "codex", model: "gpt-5" } }, threadId: scout.threadId })));
-      expect(chip().querySelector("[data-usage-bars]")?.getAttribute("data-usage-bars")).toBe("near");
-      expect(chip().textContent).toContain("Codex: 91% used");
-      expect(chip().textContent).not.toContain("Claude: 38% used");
-      render(true);
-      expect(chip().querySelector("[data-usage-bars]")?.getAttribute("data-usage-bars")).toBe("fine");
-      expect(chip().textContent).toContain("Claude: 38% used");
-    });
-  }
+  it(`follow the bot's own engine when two engines report usage`, () => {
+    const codex: EngineLimit = { ...usage(91), engine: "codex", name: "Codex", driver: "codex", windows: [{ window: "weekly", usedPercent: 91, resetsAt: RESET }] };
+    remember([usage(38), codex]);
+    flushSync(() => root.render(createElement(ModelPicker, { bot: { ...scout, modelSelection: { instanceId: "codex", model: "gpt-5" } }, threadId: scout.threadId })));
+    expect(chip().querySelector("[data-usage-bars]")?.getAttribute("data-usage-bars")).toBe("near");
+    expect(chip().textContent).toContain("Codex: 91% used");
+    expect(chip().textContent).not.toContain("Claude: 38% used");
+    render(true);
+    expect(chip().querySelector("[data-usage-bars]")?.getAttribute("data-usage-bars")).toBe("fine");
+    expect(chip().textContent).toContain("Claude: 38% used");
+  });
 
-  it("show in Advanced's composer footer, where the model now sits, outside the narrow header's hiding", () => {
-    fixture.advanced = true;
+  it("show in the composer footer outside the narrow header's hiding", () => {
     flushSync(() => root.render(createElement(ModelPicker, { bot: scout, threadId: scout.threadId, quiet: true })));
     const bars = chip().querySelector("[data-usage-bars]");
     expect(bars?.getAttribute("data-usage-bars")).toBe("fine");
@@ -116,40 +105,38 @@ describe("the model button's usage bars", () => {
     remember([{ ...usage(0), usedPercent: null, window: null, resetsAt: null, windows: [] }]);
     render();
     expect(chip().querySelector("[data-usage-bars]")).toBeNull();
-    expect(chip().textContent).toBe("Claude Sonnet 5");
+    expect(chip().textContent).toBe("claude-sonnet-5");
   });
 
-  it("hide in the narrow header while there is room, and widen its square to warn", () => {
-    fixture.advanced = true;
-    render();
-    expect(chip().className).toContain("@max-4xl/chathead:has-[[data-usage-warn]]:w-auto");
-    expect(chip().querySelector("[data-usage-glyph]")?.getAttribute("class")).toContain("@max-4xl/chathead:hidden");
+  it("keeps usage warnings when the header pill folds and expands", () => {
+    flushSync(() => root.render(createElement(ModelPicker, { bot: scout, threadId: scout.threadId, folded: true })));
+    expect(chip().hasAttribute("data-folded")).toBe(true);
+    expect(chip().getAttribute("aria-label")).toBe("claude-sonnet-5");
     remember([usage(95)]);
     expect(chip().querySelector("[data-usage-warn]")).not.toBeNull();
-    expect(chip().querySelector("[data-usage-glyph]")?.getAttribute("class")).not.toContain("@max-4xl/chathead:hidden");
+    expect(chip().textContent).toContain("Claude: 95% used");
+    render();
+    expect(chip().hasAttribute("data-folded")).toBe(false);
+    expect(chip().querySelector("[data-usage-warn]")).not.toBeNull();
   });
 
   it("keep showing in the bot panel, which has no narrow header", () => {
-    fixture.advanced = true;
     render(true);
     expect(chip().className).not.toContain("has-[[data-usage-warn]]");
     expect(chip().querySelector("[data-usage-glyph]")?.getAttribute("class")).not.toContain("@max-4xl/chathead:hidden");
   });
 
-  for (const advanced of [false, true]) {
-    it(`open as rows at the top of the model menu, for keyboard and touch (${advanced ? "Advanced" : "Simple"})`, async () => {
-      fixture.advanced = advanced;
-      render();
-      flushSync(() => chip().click());
-      await settle();
-      const menu = document.querySelector<HTMLElement>("[data-model-picker-content]")!;
-      expect(menu.firstElementChild?.hasAttribute("data-usage-menu")).toBe(true);
-      expect([...menu.querySelectorAll("[data-usage-row]")].map((row) => row.getAttribute("data-usage-row"))).toEqual(["5-hour", "weekly"]);
-      flushSync(() => chip().querySelector("[data-usage-bars]")!.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" })));
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      expect(document.querySelector("[data-usage-card]")).toBeNull();
-    });
-  }
+  it(`open as rows at the top of the model menu, for keyboard and touch`, async () => {
+    render();
+    flushSync(() => chip().click());
+    await settle();
+    const menu = document.querySelector<HTMLElement>("[data-model-picker-content]")!;
+    expect(menu.firstElementChild?.hasAttribute("data-usage-menu")).toBe(true);
+    expect([...menu.querySelectorAll("[data-usage-row]")].map((row) => row.getAttribute("data-usage-row"))).toEqual(["5-hour", "weekly"]);
+    flushSync(() => chip().querySelector("[data-usage-bars]")!.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" })));
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(document.querySelector("[data-usage-card]")).toBeNull();
+  });
 
   it("leave the menu without rows for an engine with no usage", async () => {
     remember([]);
@@ -172,18 +159,15 @@ describe("the model menu's usage rings", () => {
   const rings = (menu: HTMLElement) => [...menu.querySelectorAll<HTMLButtonElement>("[data-usage-engine]")];
   const shownRows = (menu: HTMLElement) => [...menu.querySelectorAll("[data-usage-row]")].map((row) => row.getAttribute("data-usage-row"));
 
-  for (const advanced of [false, true]) {
-    it(`show one ring for every AI that reports usage, coloured by how much is left (${advanced ? "Advanced" : "Simple"})`, async () => {
-      fixture.advanced = advanced;
-      remember([usage(38), other("codex", "Codex", 91), other("gemini", "Gemini", 100, true), { ...other("local", "Local", 0), usedPercent: null, windows: [] }]);
-      const menu = await openMenu();
-      expect(menu.firstElementChild?.hasAttribute("data-usage-menu")).toBe(true);
-      expect(rings(menu).map((ring) => [ring.dataset.usageEngine, ring.textContent, ring.querySelector("[data-usage-ring]")?.getAttribute("data-usage-ring")]))
-        .toEqual([["claude", "Claude", "fine"], ["codex", "Codex", "near"], ["gemini", "Gemini", "out"]]);
-      expect(rings(menu).map((ring) => ring.querySelector("[data-usage-ring]")?.getAttribute("class")?.match(/text-\w+/)?.[0])).toEqual(["text-success", "text-warning", "text-danger"]);
-      expect(rings(menu).map((ring) => ring.getAttribute("aria-label"))).toEqual(["Claude: 38% used, resets 3:40 PM", "Codex: 91% used, resets 3:40 PM", "Gemini: at its limit, resets 3:40 PM"]);
-    });
-  }
+  it(`show one ring for every AI that reports usage, coloured by how much is left`, async () => {
+    remember([usage(38), other("codex", "Codex", 91), other("gemini", "Gemini", 100, true), { ...other("local", "Local", 0), usedPercent: null, windows: [] }]);
+    const menu = await openMenu();
+    expect(menu.firstElementChild?.hasAttribute("data-usage-menu")).toBe(true);
+    expect(rings(menu).map((ring) => [ring.dataset.usageEngine, ring.textContent, ring.querySelector("[data-usage-ring]")?.getAttribute("data-usage-ring")]))
+      .toEqual([["claude", "Claude", "fine"], ["codex", "Codex", "near"], ["gemini", "Gemini", "out"]]);
+    expect(rings(menu).map((ring) => ring.querySelector("[data-usage-ring]")?.getAttribute("class")?.match(/text-\w+/)?.[0])).toEqual(["text-success", "text-warning", "text-danger"]);
+    expect(rings(menu).map((ring) => ring.getAttribute("aria-label"))).toEqual(["Claude: 38% used, resets 3:40 PM", "Codex: 91% used, resets 3:40 PM", "Gemini: at its limit, resets 3:40 PM"]);
+  });
 
   it("start on the bot's own AI, and show another AI's rows when its ring is pressed", async () => {
     remember([usage(38), other("codex", "Codex", 91)]);
@@ -224,22 +208,6 @@ describe("the model menu's usage rings", () => {
     const menu = await openMenu();
     expect(menu.querySelector("[data-usage-rings]")).toBeNull();
     expect(shownRows(menu)).toEqual(["5-hour", "weekly"]);
-  });
-
-  it("name Antigravity's windows as Gemini's, and show a full one at its limit with nothing to retry since it holds no turns", async () => {
-    remember([usage(38), { ...usage(100), engine: "antigravity", name: "Antigravity", driver: "antigravity", meter: "Gemini",
-      windows: [{ window: "5-hour", usedPercent: 100, resetsAt: RESET }, { window: "weekly", usedPercent: 40, resetsAt: RESET }] }]);
-    const menu = await openMenu();
-    expect(rings(menu).map((ring) => [ring.dataset.usageEngine, ring.querySelector("[data-usage-ring]")?.getAttribute("data-usage-ring")]))
-      .toEqual([["claude", "fine"], ["antigravity", "out"]]);
-    expect(rings(menu)[1]!.getAttribute("aria-label")).toBe("Antigravity (Gemini): 100% used, resets 3:40 PM");
-    flushSync(() => rings(menu)[1]!.click());
-    expect(shownRows(menu)).toEqual(["5-hour", "weekly"]);
-    expect(menu.querySelector("[data-usage-rows]")?.textContent).toContain("Antigravity usage");
-    expect([...menu.querySelectorAll("[data-usage-row] > div > span:first-child")].map((label) => label.textContent)).toEqual(["Gemini 5-hour", "Gemini weekly"]);
-    expect(menu.querySelector("[data-usage-row='5-hour'] [data-usage-track]")?.getAttribute("class")).toContain("bg-danger");
-    expect(menu.querySelector("[data-usage-check]")).toBeNull();
-    expect(menu.querySelector("[data-usage-release]")).toBeNull();
   });
 
   it("show another AI's ring, with no rows until it is pressed, when the bot's own AI reports no usage", async () => {

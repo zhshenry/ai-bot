@@ -73,7 +73,7 @@ vi.mock("node:child_process", async (original) => {
 let cua;
 let localOriginModule;
 beforeEach(async () => {
-  fixture.home = mkdtempSync(join(tmpdir(), "omb-cua-async-"));
+  fixture.home = mkdtempSync(join(tmpdir(), "aibot-cua-async-"));
   fixture.script = "setTimeout(() => process.exit(0), 120)";
   fixture.socketReady = false;
   fixture.children = [];
@@ -82,7 +82,7 @@ beforeEach(async () => {
   fixture.hosts = [];
   fixture.hostOptions = [];
   fixture.handlers.clear();
-  vi.stubEnv("OPENMAUSBOT_CUA_EMBEDDED", "1");
+  vi.stubEnv("AI_BOT_CUA_EMBEDDED", "1");
   vi.stubEnv("CUA_DRIVER_PATH", "/fixture/cua-driver");
   vi.resetModules();
   cua = await import("./cua.mjs");
@@ -227,7 +227,7 @@ describe.skipIf(process.platform !== "win32" || Number(os.release().split(".")[0
     await expect.poll(() => fixture.hosts.length, { timeout: 5_000 }).toBe(2);
     await expect.poll(() => JSON.parse(readFileSync(join(fixture.home, "cua-connection.json"), "utf8")).mode, { timeout: 5_000 }).toBe("embedded");
     expect(fixture.hostOptions[1].socketPath).toBe(fixture.hostOptions[0].socketPath);
-    expect(fixture.hostOptions[0].socketPath).toContain("cua-omb-");
+    expect(fixture.hostOptions[0].socketPath).toContain("cua-aibot-");
   });
 
   it("does not restart a helper the app stopped", async () => {
@@ -266,25 +266,6 @@ describe.skipIf(process.platform !== "win32" || Number(os.release().split(".")[0
   });
 });
 
-for (const [releaseVersion, macos] of [["21.6.0", "12"], ["23.6.0", "14"]]) {
-  it(`keeps the too-old-macOS reason on macOS ${macos} when the person retries`, async () => {
-    vi.spyOn(process, "platform", "get").mockReturnValue("win32");
-    vi.spyOn(os, "release").mockReturnValue(releaseVersion);
-    try {
-      cua.registerCuaIpc();
-      const retry = fixture.handlers.get("cua:linux-retry");
-      await expect(retry({ senderFrame: { url: "http://127.0.0.1:19777/" } })).resolves.toMatchObject({
-        enabled: false,
-        status: "error",
-        reasonCode: "macos-version-unsupported",
-      });
-      expect(fixture.hosts).toHaveLength(0);
-    } finally {
-      vi.restoreAllMocks();
-    }
-  });
-}
-
 it("does not add blocking subprocess calls to Electron runtime modules", () => {
   const root = dirname(fileURLToPath(import.meta.url));
   // These synchronous ownership checks need separate lifecycle work: the boot ID read, the Windows creation-time query, Linux group validation.
@@ -295,4 +276,14 @@ it("does not add blocking subprocess calls to Electron runtime modules", () => {
     const matches = readFileSync(join(root, name), "utf8").match(/\b(?:spawnSync|execFileSync|execSync)\b/g) ?? [];
     expect(matches.length, name).toBeLessThanOrEqual(allowed[name] ?? 0);
   }
+});
+
+
+it("keeps retired Linux control commands unavailable without starting a Windows helper", async () => {
+  cua.registerCuaIpc();
+  for (const action of ["status", "enable", "disable", "retry"]) {
+    const handler = fixture.handlers.get("cua:linux-" + action);
+    expect(await handler({ senderFrame: { url: "http://127.0.0.1:19777/" } })).toMatchObject({ enabled: false, status: "unavailable", reasonCode: "unsupported-platform" });
+  }
+  expect(fixture.hosts).toHaveLength(0);
 });

@@ -32,7 +32,7 @@ const ABORTED = -3;
  *   args: () => string[],
  *   url: () => string,
  *   wanted: () => boolean,
- *   prefs?: () => { railHidden(): boolean, setRailHidden(hidden: boolean): void, windowFrame?(): boolean } | null,
+ *   prefs?: () => { railHidden(): boolean, setRailHidden(hidden: boolean): void } | null,
  *   changed?: () => void,
  *   log?: (line: string) => void,
  *   openComputer?: ((page: string) => unknown) | null,
@@ -117,7 +117,7 @@ export function createChromeRail({ createView, preload, args, url, wanted, prefs
     attach(next) {
       win = next;
       shown = false; expanded = false; held = false; offered = false; hung = false; told = "";
-      framed = prefs()?.windowFrame?.() !== false;
+      framed = true;
       // The window's first document has the same time as any other to offer the button and to draw the frame.
       if (choseHidden()) startGrace(); else stopGrace();
       awaitFrame();

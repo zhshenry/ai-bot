@@ -336,7 +336,7 @@ describe("SecretRequestCard credential saves", () => {
   });
 
   it("saves the Composio key in the desktop store's slot, as Settings does", async () => {
-    const setCredential = vi.fn().mockResolvedValue({ composio: { configured: true } });
+    const setCredential = vi.fn().mockResolvedValue({ connectedApps: { configured: true } });
     vi.stubGlobal("window", { ogb: { setCredential } });
     fixture.api.mockResolvedValueOnce({ ok: true });
     await submit("composioApiKey", "ak_ZZtestSECRET0123456789");
@@ -391,7 +391,7 @@ describe("SecretRequestCard custom secrets", () => {
     expect(file).toContain("Saved to a private file your bot&#x27;s commands can read for 24 hours, then deleted.");
     expect(file).not.toContain("Where to get this key");
     const ref = view({ target: "customSecret", label: "Notion key", reason: "For Notion.", helpUrl: "", delivery: "ref" });
-    expect(ref).toContain("MausBot keeps it for one use by its own tools. Your bot never sees it");
+    expect(ref).toContain("AI Bot keeps it for one use by its own tools. Your bot never sees it");
   });
 });
 

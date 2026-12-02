@@ -25,7 +25,6 @@ vi.mock("@/lib/thread-preferences", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/lib/thread-preferences")>(),
   useShowThreads: () => true,
 }));
-const mode = vi.hoisted(() => ({ advanced: true }));
 
 vi.mock("./SidebarPopoverMenu", async (importOriginal) => ({
   ...await importOriginal<typeof import("./SidebarPopoverMenu")>(),
@@ -64,6 +63,7 @@ let host: HTMLDivElement;
 let root: Root;
 const render = (shown: Bot) => act(() => root.render(createElement(ChatView, { bot: shown })));
 const mascot = () => host.querySelector(".turn-presence");
+const detail = () => (mascot()?.firstElementChild as HTMLElement | null)?.title ?? null;
 /** The line as it reads: the phrase fading out is not part of it. */
 const statusLine = () => {
   const line = host.querySelector("[data-turn-status]")?.cloneNode(true) as HTMLElement | undefined;
@@ -80,21 +80,19 @@ beforeEach(() => {
   root = createRoot(host);
 });
 afterEach(() => {
-  mode.advanced = true;
   act(() => root.unmount());
   host.remove();
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 
-describe("Simple mode's working line", () => {
+describe("the working line", () => {
   it("is the bot's 28px avatar and one quiet friendly phrase, with the timer and size kept in its tooltip", () => {
-    mode.advanced = false;
     engine({ type: "turn.started" });
     render(busyBot([ask]));
     expect(mascot()).not.toBeNull();
     expect(statusLine()).toBe("Thinking it through");
-    expect(mascot()!.innerHTML).toContain('width="28px"');
+    expect(mascot()!.querySelector<HTMLElement>(".ono-avatar")?.style.getPropertyValue("--ono-size")).toBe("28px");
     const row = mascot()!.firstElementChild as HTMLElement;
     expect([...row.classList]).toEqual(expect.arrayContaining(["h-9", "ps-2", "gap-2"]));
     expect(row.title).toMatch(/^Working · /);
@@ -111,7 +109,6 @@ describe("Simple mode's working line", () => {
   });
 
   it("says Teammates working while the bot waits on its teammates", () => {
-    mode.advanced = false;
     const waiting = busyBot([ask, intro], false);
     render({ ...waiting, waitingForTeammates: true, tasks: waiting.tasks!.map((task) => ({ ...task, waitingForTeammates: true })) });
     expect(statusLine()).toBe("Teammates working");
@@ -124,16 +121,17 @@ describe("the mascot and its status line through a long turn", () => {
     engine({ type: "item.completed", itemType: "assistant_text", text: intro.text! } as Partial<RuntimeEvent>);
     render(busyBot([ask, intro]));
     expect(mascot(), "the bot said a sentence mid-turn: the mascot must not vanish").not.toBeNull();
-    expect(statusLine()).toBe("Working · 1m 12s");
+    expect(statusLine()).toBe("Thinking it through");
+    expect(detail()).toBe("Working · 1m 12s · Thinking it through");
 
     engine({ type: "turn.progress", activity: "write", itemId: "toolu_write", bytes: 0 } as Partial<RuntimeEvent>);
     engine({ type: "turn.progress", activity: "write", itemId: "toolu_write", file: "index.html", bytes: 14 * 1024 + 300 } as Partial<RuntimeEvent>);
-    expect(statusLine()).toBe("Working · 1m 12s · Writing index.html · 14 KB");
+    expect(statusLine()).toBe("Writing some code");
+    expect(detail()).toBe("Working · 1m 12s · Writing index.html · 14 KB");
 
-    // Ten silent minutes: no frame, no row. Nothing times the mascot out; the line says how long it has been quiet.
     act(() => void vi.advanceTimersByTime(10 * 60_000));
     expect(mascot()).not.toBeNull();
-    expect(statusLine()).toBe("Working · 11m 12s · Writing index.html · 14 KB · nothing new for 10 min");
+    expect(detail()).toBe("Working · 11m 12s · Writing index.html · 14 KB");
   });
 
   it("stays through a long silent tool, keeping the call's own words while it runs", () => {
@@ -141,18 +139,19 @@ describe("the mascot and its status line through a long turn", () => {
     engine({ type: "turn.progress", activity: "command", itemId: "toolu_bash", bytes: 20 } as Partial<RuntimeEvent>);
     engine({ type: "item.started", itemType: "tool", itemId: "toolu_bash", title: "Bash" } as Partial<RuntimeEvent>);
     render(busyBot([ask, intro, bash]));
-    expect(statusLine()).toBe("Working · 1m 12s · Running a command");
+    expect(statusLine()).toBe("Running a few commands");
+    expect(detail()).toBe("Working · 1m 12s · Running a command");
     for (let beat = 0; beat < 20; beat++) {
       act(() => void vi.advanceTimersByTime(30_000));
       engine({ type: "item.updated", itemType: "tool" } as Partial<RuntimeEvent>);
     }
     expect(mascot()).not.toBeNull();
-    // The phrase may rest on its alternate by now; the call is still the one running.
-    expect(statusLine()).toMatch(/^Working · 11m 12s · (Running a command|Checking the output)$/);
+    expect(detail()).toMatch(/^Working · 11m 12s · (Running a command|Checking the output)$/);
 
     engine({ type: "item.completed", itemType: "tool", itemId: "toolu_bash", ok: true } as Partial<RuntimeEvent>);
     render(busyBot([ask, intro, { ...bash, tool: { ...bash.tool!, ok: true } }]));
-    expect(statusLine(), "with nothing reported, the line is its timer alone").toBe("Working · 11m 12s");
+    expect(statusLine()).toBe("Thinking it through");
+    expect(detail()).toBe("Working · 11m 12s · Thinking it through");
   });
 
   it("clears when the turn ends, even before busy winds down", () => {
@@ -183,10 +182,12 @@ describe("the mascot and its status line through a long turn", () => {
     engine({ type: "turn.completed", ok: true } as Partial<RuntimeEvent>);
     const next: Message = { id: "next", role: "user", kind: "text", at: started + 90_000, text: "Add a chart" };
     render(busyBot([ask, intro, next]));
-    expect(statusLine(), "a new prompt shows the line before the new turn's first frame").toBe("Working · 1m 12s");
+    expect(statusLine(), "a new prompt shows the line before the new turn's first frame").toBe("Thinking it through");
+    expect(detail()).toBe("Working · 1m 12s · Thinking it through");
     engine({ type: "turn.started", turnId: "t2" } as Partial<RuntimeEvent>);
     engine({ type: "content.delta", turnId: "t2", streamKind: "reasoning_text", delta: "Plan the chart" } as Partial<RuntimeEvent>);
-    expect(statusLine()).toBe("Working · 1m 12s · Thinking");
+    expect(statusLine()).toBe("Thinking it through");
+    expect(detail()).toBe("Working · 1m 12s · Thinking");
   });
 });
 
@@ -203,7 +204,8 @@ describe("what the bot is doing right now", () => {
     engine({ type: "item.started", itemType: "tool", itemId: "b1", title: "Bash" } as Partial<RuntimeEvent>);
     engine({ type: "turn.progress", activity: "command", itemId: "b1", target: "scrape.py", detail: "python3 scrape.py --pages 40", quiet: { kind: "busy" } } as Partial<RuntimeEvent>);
     render(busyBot([ask, search, bash]));
-    expect(statusLine()).toBe("Working · 1m 12s · Running scrape.py · busy, no output yet");
+    expect(statusLine()).toBe("Running scrape.py · busy, no output yet");
+    expect(detail()).toBe("Working · 1m 12s · Running scrape.py");
     expect(host.querySelector("[data-turn-now]")?.getAttribute("title")).toBe("python3 scrape.py --pages 40");
     expect(toggle()?.getAttribute("aria-label")).toBe("What Pepper is doing");
     expect(host.querySelector("[data-now-card]")).toBeNull();
@@ -213,7 +215,7 @@ describe("what the bot is doing right now", () => {
     const seen: Array<ReturnType<typeof useActivityFocus>> = [];
     const probe = createRoot(document.createElement("div"));
     act(() => probe.render(createElement(() => { seen.push(useActivityFocus("bot")); return null; })));
-    act(() => [...host.querySelectorAll<HTMLButtonElement>("[data-now-card] button")].find((button) => button.textContent === "Open activity")!.click());
+    act(() => [...host.querySelectorAll<HTMLButtonElement>("[data-now-card] button")].find((button) => button.textContent === "Open execution records")!.click());
     expect(dispatch).toHaveBeenCalledWith({ type: "toggleActivity", open: true });
     expect(seen.at(-1)).toEqual({ botId: "bot", threadId: THREAD, turnId: "t1" });
     act(() => probe.unmount());
@@ -225,13 +227,13 @@ describe("what the bot is doing right now", () => {
     engine({ type: "turn.progress", activity: "command", itemId: "b1", target: "scrape.py", quiet: { kind: "output", at: started + 72_000 - 125_000 },
       tail: ["page 39 of 40", "page 40 of 40"] } as Partial<RuntimeEvent>);
     render(busyBot([ask, bash]));
-    expect(statusLine()).toBe("Working · 1m 12s · Running scrape.py · last output 2 min ago");
+    expect(statusLine()).toBe("Running scrape.py · last output 2 min ago");
+    expect(detail()).toBe("Working · 1m 12s · Running scrape.py");
     act(() => toggle()!.click());
     expect(host.querySelector("[data-now-output]")?.textContent).toBe("page 39 of 40\npage 40 of 40");
   });
 
-  it("is the same calm line in Simple mode, where the card unfolds too", () => {
-    mode.advanced = false;
+  it("keeps an idle step's status while its card unfolds", () => {
     engine({ type: "turn.started" });
     engine({ type: "item.started", itemType: "tool", itemId: "b1", title: "Bash" } as Partial<RuntimeEvent>);
     engine({ type: "turn.progress", activity: "command", itemId: "b1", target: "scrape.py", quiet: { kind: "idle" } } as Partial<RuntimeEvent>);

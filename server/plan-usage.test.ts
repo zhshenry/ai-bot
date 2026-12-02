@@ -290,7 +290,7 @@ describe("an OpenCode Go allowance", () => {
 describe("plan usage fetcher", () => {
   it("does not call fetch when the Claude token is expired", async () => {
     const fetchImpl = vi.fn<PlanFetch>();
-    const configDir = join(tmpdir(), "omb-plan-usage-claude");
+    const configDir = join(tmpdir(), "aibot-plan-usage-claude");
     const reads: string[] = [];
     const report = await fetchPlanUsage([account("claude", { id: "work", name: "Work Claude", configDir })], {
       fetch: fetchImpl,
@@ -575,7 +575,7 @@ describe("plan usage fetcher", () => {
       chatgpt: { driver: "codex", displayName: "ChatGPT plan", config: { authMode: "chatgpt-plan" } },
       "chatgpt-work": { driver: "codex", displayName: "Work", config: { authMode: "chatgpt-plan" } },
     };
-    const accounts = planAccountsFromInstances(instances, { OMB_CLOUD_ROLE: "home" });
+    const accounts = planAccountsFromInstances(instances, { AI_BOT_CLOUD_ROLE: "home" });
     expect(accounts).toEqual([
       { id: "codex", name: "Codex", driver: "codex", environment: {} },
       { id: "chatgpt", name: "ChatGPT plan", driver: "codex", environment: { CODEX_HOME: chatgptAccountHome("chatgpt") } },

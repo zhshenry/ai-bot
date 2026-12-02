@@ -10,7 +10,7 @@ import "../../src/styles.css";
 // The voice-latency harness opts in with ?ombVoiceProbe=1; the recorder in
 // src/lib/voice-latency-probe stays inert without this sink.
 if (new URLSearchParams(location.search).has("ombVoiceProbe")) {
-  (window as typeof window & { __ombVoiceProbe?: unknown[] }).__ombVoiceProbe = [];
+  (window as typeof window & { __aibotVoiceProbe?: unknown[] }).__aibotVoiceProbe = [];
 }
 // Tests use English accessibility names from the first render, including after a reload.
 if (languageChoice() === null) setLanguageChoice("en");

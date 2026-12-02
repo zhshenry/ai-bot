@@ -1,0 +1,364 @@
+{
+  "at": "2026-12-01T04:28:47.742Z",
+  "head": "6ba6a39cb071e6c45639c30aad90999059064dd1",
+  "delivery": "local only; not committed, pushed or released",
+  "reports": {
+    "baseline-tests": {
+      "total": 331,
+      "passed": 328,
+      "failed": 3,
+      "failures": [
+        {
+          "file": "server/default-bot.test.ts",
+          "name": "MausBot, every person's helper is hidden, never deleted or archived, and a hidden MausBot is never made again"
+        },
+        {
+          "file": "server/default-bot.test.ts",
+          "name": "MausBot, every person's helper holds a Chief's tools, never more than its member: a User's MausBot holds none"
+        },
+        {
+          "file": "server/app-settings/host.test.ts",
+          "name": "reads names the per-bot connected apps switch as the bot panel does, so find reaches it by those words"
+        }
+      ]
+    },
+    "acceptance-tests": {
+      "total": 631,
+      "passed": 626,
+      "failed": 5,
+      "failures": [
+        {
+          "file": "server/bot-profile.test.ts",
+          "name": "mascotBody maps an unknown body to a readable message"
+        },
+        {
+          "file": "server/setup-request.test.ts",
+          "name": "pressing Set me up speaks the app's language"
+        },
+        {
+          "file": "src/locales/words.test.ts",
+          "name": "English copy says Organization and installation, not Organisation or workspace"
+        },
+        {
+          "file": "src/locales/words.test.ts",
+          "name": "hardcoded copy does not bring back the retired workspace and Organisation phrases"
+        },
+        {
+          "file": "server/app-settings/host.test.ts",
+          "name": "reads names the per-bot connected apps switch as the bot panel does, so find reaches it by those words"
+        }
+      ]
+    },
+    "profile-boundary-tests": {
+      "total": 50,
+      "passed": 50,
+      "failed": 0,
+      "failures": []
+    },
+    "prompt-final-tests": {
+      "total": 71,
+      "passed": 71,
+      "failed": 0,
+      "failures": []
+    },
+    "protocol-final-tests": {
+      "total": 244,
+      "passed": 244,
+      "failed": 0,
+      "failures": []
+    },
+    "bridge-final-tests": {
+      "total": 114,
+      "passed": 114,
+      "failed": 0,
+      "failures": []
+    },
+    "final-runtime-tests": {
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "failures": []
+    },
+    "room-runtime-tests": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "failures": []
+    }
+  },
+  "images": {
+    "public-description-settings.png": {
+      "sha256": "f9cccd0c8ea90195b26b8223955cfb18069e48eabcf152bbad3428a0bae014ff",
+      "width": 65536,
+      "height": 4292542531
+    },
+    "hidden-bot-search.png": {
+      "sha256": "d0fb6210399e4d890ca6ed64836cd26cbe539d52e8cbf6376f9717cfc616a95c",
+      "width": 65536,
+      "height": 4292542531
+    }
+  },
+  "lint": {
+    "diagnostics": [],
+    "number_of_files": 32,
+    "number_of_rules": 98,
+    "threads_count": 16,
+    "start_time": 0.050728
+  },
+  "typecheck": {
+    "frontend": "tsc -b --force: exit 0",
+    "server": "tsc -p tsconfig.server.json --noEmit: exit 0"
+  },
+  "ui": {
+    "fixture": "isolated static build with synthetic Bot records",
+    "title": "AI Bot",
+    "consoleErrors": 0,
+    "maxLength": 140,
+    "savedDescription": true,
+    "sidebarRestored": true,
+    "mobileViewport": "not tested",
+    "staticAudit": "Python unavailable; audit_project.py could not run"
+  },
+  "changedSnapshots": [
+    {
+      "path": "DESIGN.md",
+      "before": "c7fd831ac600f73b4d98f9be693a3a21c11924fc73c5d0e836df2b7fdc17bf37",
+      "after": "8e55dbc498f004bac2204741fccd8dde07969b6d3432188ec0c8b123acf80a4a"
+    },
+    {
+      "path": "docs/requirements/README.md",
+      "before": "7cae79e3bdb1246a98babcc822bad1e3d4bb87c747dcc639682ef21fe047a5b3",
+      "after": "d388b1f95f6ae30f0b33f27bf42b4ae16c3a2b0fab5dcbe40282824a29d668cc"
+    },
+    {
+      "path": "server/app-settings/host.test.ts",
+      "before": "546d76be67241b629cb5b85698838716fbcc9ffabf330267ec10fb337dda043f",
+      "after": "f4848bd73629d3de946ad3d825751e6bdcdfe0ccdfd244115bc5601839618f84"
+    },
+    {
+      "path": "server/app-settings/host.ts",
+      "before": "7e2fbb45dea0fda312a158acfff36297aab116faf8da6db67207e34f0f1069cb",
+      "after": "8eac2e42c5ab2d1e7d70493cd25ac527e20cfdb8aa01dd25a514d510dd10bf6a"
+    },
+    {
+      "path": "server/app-settings/registry-bots.ts",
+      "before": "7288564c7bb898c5b95b4b865b9651af928a358730289d18c7e36106f87216ae",
+      "after": "7718abc79761cab89eef8be732f35beebcd4113b038b3e6472d9ba5ec4f6c7d5"
+    },
+    {
+      "path": "server/app-settings/registry.ts",
+      "before": "6230b775951cb0d5c3df8a2d30020da8146fbd35b26081aa567569c1f639ba56",
+      "after": "3dca28f0fecb6f8853e5010cd9067e7d195b22368b2bdfccb131a02842070819"
+    },
+    {
+      "path": "server/chief-of-staff.ts",
+      "before": "f202164e5f4804b79adf48a2abb5d501a32b40e85eb49ad9484b886cc3a8ac87",
+      "after": "d58b65cb0f618b365d9400fec615d3a82f967e5ed44798d73943f6ba206f9a81"
+    },
+    {
+      "path": "server/create-bot-all.e2e.test.ts",
+      "before": "8b2510b67d677d198a25862bd931b75138face1562faf5ccb7b731c4e61c8376",
+      "after": "6bc806db3428a322a325e09dd4fcb27fb8d116d0fb4f732549b565c129393d26"
+    },
+    {
+      "path": "server/create-bot-fields.ts",
+      "before": "a1126916d1804cf706b1f7ec3241d11ebd3f6448435b88bd7f3d6032d80ba0c5",
+      "after": "1cc8d4413d1189907fe919608fbbe321c77133021586a57c4b5d31178ffe8e3b"
+    },
+    {
+      "path": "server/default-bot.test.ts",
+      "before": "633375ba19878f2f1547bfb30cc3803900abe824f600fd558a0255e896b06641",
+      "after": "671f0d26624644729e31f40d8b7385cd39ccaa2e0a3deacabc2e491ed2aa937f"
+    },
+    {
+      "path": "server/default-bot.ts",
+      "before": "05aad4adf41165c0b9ee7a326423689419ae59c8d4907ac9f1c777d767321a53",
+      "after": "3790242c1ec7f01c17b2dd3b4a1f9d79f52f7c73b1a8a50a8ef1d29825fcea0f"
+    },
+    {
+      "path": "server/drivers/agents-aliases.test.ts",
+      "before": "b998e9467ae3f42586c5a03cfa4a19dfa186cfd4f0b1fedcf85c18c9f15023d2",
+      "after": "ac5ac90c61df07574fc80e08bcb8b184ee5ffdc185d4578ec50ad39f60adc457"
+    },
+    {
+      "path": "server/drivers/agents-bridge-wire.test.ts",
+      "before": "c4c754e5eb5531003debb3a2cdc9515c54839aed0068365f37032221757f7520",
+      "after": "15906e45fdc8c0ed77aa602958a431f4ce55807641bc55c2f2efc0739cd8b553"
+    },
+    {
+      "path": "server/drivers/agents-bridge.test.ts",
+      "before": "ec099468bbcbb1ee0618bfc724ffca4ea7596c0ad209ade24c115087a8f0a338",
+      "after": "3054ce9d3ad26f1f66dbd1173c77ec3cbfa2abbd8bcf970711e3d701d45ff11f"
+    },
+    {
+      "path": "server/drivers/agents-call-triggers.ts",
+      "before": "4eafdbcbc70a862b76fff9d03e7e074fafd4e0299f951e317cf044147fae4e18",
+      "after": "48cbc7fc233c53b185cc4e68963caafbbfd5d27d0cd5426680ee37d3ad061b75"
+    },
+    {
+      "path": "server/drivers/agents-call.ts",
+      "before": "89e3c0959560839a7af348878e464f15eda76598695b043d3fd81e350ac75275",
+      "after": "40d7c035ff77513c603851dd1119dd2fd49fb8d3191364c335d882c7c6dea7f6"
+    },
+    {
+      "path": "server/drivers/agents-catalog-goldens/bridged.profiles.json",
+      "before": "afe98bf7245c0b8a5a5464751a05f7e52255bc4c956764f4c474d93b72d27b68",
+      "after": "b24a631ffcb39efddc308d22cb9549f592f41476f5741c19a2a13c5e316b9284"
+    },
+    {
+      "path": "server/drivers/agents-catalog-goldens/bridged.tools-list.json",
+      "before": "7b526bdaded2ec163a18bb05401bf201c455c9f98b3eefd059b40537ec84774f",
+      "after": "68ceacf93666cc7101d039f776710fd401a828f7f173cb8398ceb43cd71d5253"
+    },
+    {
+      "path": "server/drivers/agents-catalog-goldens/full.tools-list.json",
+      "before": "dc4cc59a9bb236d9da3c014ae991f8f2e343451735b7bc371b55947fb3cda8dc",
+      "after": "d1d524325385df680ea9532e5da2d2753d0b697b753bb2df522a2d9862e36208"
+    },
+    {
+      "path": "server/drivers/agents-catalog-goldens/profiles.json",
+      "before": "f446ce1927f6eba92b03ef056704c8d07dd2be6f2d476499b5305965a6d9edd2",
+      "after": "50135ec84053b660802032bf77143bb2af3f76a517925b51aec938c5b7c2b895"
+    },
+    {
+      "path": "server/drivers/agents-catalog-wire.test.ts",
+      "before": "a12f353012bdb17bf592f44e82ecca2cf4da8f26d450b4284b4f8fe22c2a8ca6",
+      "after": "fa5e592b0a11d50a66483db591dc2b906036043dbec3b983ee3838616e9fdf3a"
+    },
+    {
+      "path": "server/drivers/agents-catalog.ts",
+      "before": "fd796330480332130dc872fcbe575367a5b5a49b2194376a817210edc33c696b",
+      "after": "b54d2f75a81e42acaec0535e3f19d9f7835d6b0a1a9364cd4a2b4587530c02b4"
+    },
+    {
+      "path": "server/drivers/agents-proxy.test.ts",
+      "before": "a194b68e0aae31dd2d0893348a8f5628c5e36a2783b01559bd7e3ce748939b99",
+      "after": "9a31045c40df3fd7af23cfe6a5670edbe62d347f0939b0badc87a35017b6859f"
+    },
+    {
+      "path": "server/host/resume-check.ts",
+      "before": "b83db83797b30bf700980ca5cac30adcd8ae492401a9b63f408c96cc62aeae4a",
+      "after": "66d2002cc99dccf6c3c421e7ec363855129baa6375e19cb51a7169869e30f6a4"
+    },
+    {
+      "path": "server/host/skills-library.ts",
+      "before": "fa351d2bde08f37704d265cb91221fdce2d96c445f4dceae5758255493461347",
+      "after": "99aab855e836f71934a2f9187033e9cd45b25f47a96878a27b03943983f58dc3"
+    },
+    {
+      "path": "server/index.ts",
+      "before": "b4ad028674fca3b557bb15023e03934e073d19928a943fe04646dd593ec209c6",
+      "after": "05b20fde4eb6186b3d7c49b4402d9c614c7c0eb7265ebfc5cc2b2c2058d8574a"
+    },
+    {
+      "path": "server/live-call.test.ts",
+      "before": "aa62803eb291dc1c9ac759bde970f80f87b83bba9d0aa6b21b4bf805b0b35d6e",
+      "after": "e02659a83ca21095e350ca63784216aa62902acd208619a3eb1c37f0cbb7d8d3"
+    },
+    {
+      "path": "server/live-call.ts",
+      "before": "64c51e993438acb8d82faf77426cf6e29bb418e312a31ea2c4cace3dafbf6991",
+      "after": "ac25a8218fe9412b2d0e81c5ac822e62df80c5777b219d0642c1ec4345b1cb55"
+    },
+    {
+      "path": "server/peer-roster.ts",
+      "before": "46bea930b35b863761f2f08b7299a54096fb6c540021ab2f5ab1fcce396290c9",
+      "after": "9d2c732e6b5bccab1add5405a4cfe9a9a88593fb128bb9a3260c12994660c21f"
+    },
+    {
+      "path": "server/profile-requests.test.ts",
+      "before": "8344ff29f79414a7f611de2c9b2c0965c80d3f7f1aeb3df56047c2445d499a01",
+      "after": "cbaf6f164a2e0639672f49614a294dc72fc298fc5d79f5031cba3eaa8779cb73"
+    },
+    {
+      "path": "server/profile-requests.ts",
+      "before": "9e51a79c0f694fbf957c8cc04fc0aaffbf48ebf7b5d629a655c0662b99927f0f",
+      "after": "dee452d60daa6d53f63ddfecdffd89c4b612e4e763f9fe4e961e7a2c1b8e49ef"
+    },
+    {
+      "path": "server/setup-request.test.ts",
+      "before": "678da04dd11a0335e0fffc2a0ed1dd4ce53b6330e85059d3275336a7c6dcb263",
+      "after": "8e98a2c98f83c4f48c9a5e3e5b69b63e275327c7ffd625711cd3dde881f61fcd"
+    },
+    {
+      "path": "server/setup-request.ts",
+      "before": "09912c5a029a4e37d816b83a6bd83a6694b7f16b901ffe6f703e78c93a455f41",
+      "after": "c8db487a0cd1a915d3a47c5a6c39911a08c46ae3ba25937c2486eeed4d4baeb9"
+    },
+    {
+      "path": "server/system-prompt.ts",
+      "before": "8f147ae46b712935d4b6bc138dd03f7639ef31f63def7f4710668de91bb14b97",
+      "after": "a9532f9b760fbdb11f0518cd10505df9587225fa634cd8c2731f3dd8784dacbf"
+    },
+    {
+      "path": "server/team-setup-requests.test.ts",
+      "before": "2e0611c4ed5814310fb29279567b4154be5717c8023548a1a860f6a8437efdb0",
+      "after": "c9c3091c3ea58f32a6d406eb23529aea033ae5e6ee25b92e6b50de7fda7a3e45"
+    },
+    {
+      "path": "server/team-setup-requests.ts",
+      "before": "bda040c345601979a1fbdc59c6ce32f4e0a49707fa51912cb9065b486a66bcac",
+      "after": "0d9435c9e854be8ee6de3862dc307319fa6a3c5bed2f7ff5cfc692aabcf0fe9e"
+    },
+    {
+      "path": "server/trigger-tools.test.ts",
+      "before": "6670a248fe77c6bae565e8245f6ebb3ffccc8d8e6a17ccfa2962f33d9bcd0f40",
+      "after": "29dc437d072c49601f01700ea50cf8b6476ae1316e71c286407ba41b3e9199e9"
+    },
+    {
+      "path": "server/trigger-tools.ts",
+      "before": "2a43c67a40194e6faeecdb11c953425fe360fb70cfa0042b0f3ccff75d320a81",
+      "after": "c118c99e071b5f68a5161526003ab9b3445c65277b9178a8d98ad3d875e3ad4b"
+    },
+    {
+      "path": "shared/bot-profile.ts",
+      "before": "80415aab3e5efb47b82c34a9f55fb72b141c0cb373b170f1447571d0d6a7d735",
+      "after": "f4487231f4bf283cbef7076b2b0918dcfe2844b41bb7491edf70fd7ee9c6ed2d"
+    },
+    {
+      "path": "src/components/bot-settings/IdentitySection.tsx",
+      "before": "6803b183dc91b4772c014cc6fd0f4f6431de7272091337a0b1de7835fd4b048f",
+      "after": "cb30dd1cd527c03ab8b5dbd70c5af31bd136cc16a22814e344209912e4e01697"
+    },
+    {
+      "path": "src/components/SetupOffer.tsx",
+      "before": "1d3307927355561703ce76ebda2a1def23169c4af24bffc5e2c3dfe791e18483",
+      "after": "d992e5f653c0a79e32bae722c8dae1575389ed5fa6a94ffd402fb630ff656ab1"
+    },
+    {
+      "path": "src/components/SoulField.tsx",
+      "before": "18c2045ee98e92f87bad49d6645287cfeabd685cb227e68f0b09caa8c9b19581",
+      "after": "82725bc158ba470a083752025c5fd5e413c01f47753999d6c310ab66c301de14"
+    },
+    {
+      "path": "src/lib/default-bot.test.ts",
+      "before": "63f6b93382a827eb400b29697e7720f3183efb33d70974995ebaba8f251eab37",
+      "after": "ca781ab2775062dec3e29c5a24a72eccef39429743fb03d4c4002c4431c99d5a"
+    },
+    {
+      "path": "src/lib/default-bot.ts",
+      "before": "3a95aba7139c22d580b772cfa20e8fda5a4b5ae50e3fd0998172c18ac9117ce4",
+      "after": "2284bd5dda03b31dbe19f0602fff3468c457e7785e6c7017e378b68ee4ba6cb2"
+    },
+    {
+      "path": "src/lib/sidebar-layout.test.ts",
+      "before": "a80abaa4936f6d07504a6418f1f0682980229967568becb89630b836c314d342",
+      "after": "25dab9e2d7aaf0cfaaeaadafccb2d30c5cee23c3b26b761a1c5ad7019418303e"
+    },
+    {
+      "path": "src/locales/source-hashes.json",
+      "before": "cc1c994c81ff58366bb5c61cb84bb6b4e53a427a324b4874b59057f2a4bdd9a7",
+      "after": "7bb3eebdf6180b3886be935109c9d3f60d64762d664c3803e1f50fcb7f375dfa"
+    },
+    {
+      "path": "src/locales/zh.json",
+      "before": "e21d384b35dfc1f10cb160bca8b5af4fe08f7de6f2d58bdc81544e97f91dddcd",
+      "after": "4d9a21e9a2d491154d376b5940fe65c03ee0ced4f23da45ce83da86a52885d18"
+    },
+    {
+      "path": "UX-CONTRACT.md",
+      "before": "584092b675f97bec6f28b5b80a8f461df7573ea2cb237d73fd9294c95fa4907a",
+      "after": "7e67fd57f6cf034e4af5fbde45516353d88d2c3cc9f2813f35e43d0dd16ca3e3"
+    }
+  ]
+}

@@ -18,7 +18,7 @@ fixture.state.bots = [bot];
 describe("continuous chat header", () => {
   it.each([false, true])("has no conversation tabs or new-thread button in Advanced=%s, even when an old feature flag is set", (advanced) => {
     fixture.advanced = advanced;
-    localStorage.setItem("omb-show-threads", "1");
+    localStorage.setItem("aibot-show-threads", "1");
     const markup = renderToStaticMarkup(createElement(Fragment, null,
       createElement(HeaderThreadTabs, { bot }), createElement(NewThreadHeaderButton, { botId: bot.id })));
     expect(markup).toBe("");

@@ -16,7 +16,7 @@ it("the packaged native owner header authorizes current server mutations", () =>
     const options = { sessions: new SessionRegistry({ file: join(directory, "sessions.json") }), cookieName: "session", streamPath: "/api/events", url: new URL("http://127.0.0.1:8799/api/bots"), loopbackMutationToken: token };
     expect(resolveRequestAuth(request, options).auth?.kind).toBe("loopback");
     delete request.headers["x-ai-bot-desktop-owner"];
-    request.headers["x-openmausbot-desktop-owner"] = token;
+    request.headers["x-aibot-desktop-owner"] = token;
     expect(resolveRequestAuth(request, options).auth).toBeNull();
   } finally {
     rmSync(directory, { recursive: true, force: true });

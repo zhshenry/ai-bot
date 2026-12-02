@@ -51,7 +51,7 @@ export function isAppOrigin(url: string, appOrigin: string): boolean {
   }
 }
 
-/** The stored list, keeping only entries that still validate, at most six.
+/** The stored list, keeping only entries that still validate, at most six of each kind.
  * Never throws: a corrupt value reads as no panels. */
 export function parseWebPanels(raw: string | null | undefined): WebPanel[] {
   if (!raw) return [];
@@ -64,24 +64,27 @@ export function parseWebPanels(raw: string | null | undefined): WebPanel[] {
   if (!Array.isArray(value)) return [];
   const panels: WebPanel[] = [];
   const seen = new Set<string>();
+  let pages = 0, urls = 0;
   for (const entry of value) {
-    if (panels.length >= MAX_WEB_PANELS) break;
     if (!entry || typeof entry !== "object") continue;
     const { id, name, url, page } = entry as Record<string, unknown>;
     if (typeof id !== "string" || !id || seen.has(id) || typeof name !== "string") continue;
     if (page !== undefined) {
+      if (pages >= MAX_WEB_PANELS) continue;
       const ref = chatPageRef(page);
       const title = pinnedPageName(name);
       if (!ref || !title) continue;
       seen.add(id);
       panels.push({ id, name: title, page: ref });
+      pages++;
       continue;
     }
-    if (typeof url !== "string") continue;
+    if (typeof url !== "string" || urls >= MAX_WEB_PANELS) continue;
     const check = validateWebPanel({ name, url });
     if (!check.ok) continue;
     seen.add(id);
     panels.push({ id, name: check.name, url: check.url });
+    urls++;
   }
   return panels;
 }

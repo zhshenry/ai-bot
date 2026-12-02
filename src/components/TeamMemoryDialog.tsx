@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { Brain, Check, Loader2, Pin, Plus, Trash2, X } from "lucide-react";
 
 
@@ -9,6 +8,7 @@ import { imeComposing } from "@/lib/send-key";
 import type { LocaleKey } from "@/locales";
 import { cn } from "@/lib/cn";
 import { Select } from "./Select";
+import { Layer } from "./Layer";
 
 type Kind = "person" | "place" | "decision" | "term";
 
@@ -34,7 +34,7 @@ const KINDS: Array<{ kind: Kind; titleKey: LocaleKey; hintKey: LocaleKey }> = [
   { kind: "term", titleKey: "teamMemory.kind.terms", hintKey: "teamMemory.kind.termsHint" },
 ];
 
-export function TeamMemoryDialog({ section, label, onClose }: { section: string; label: string; onClose: () => void }) {
+export function AccountMemoryDialog({ onClose }: { onClose: () => void }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [loadedIds, setLoadedIds] = useState<string[]>([]);
@@ -45,12 +45,11 @@ export function TeamMemoryDialog({ section, label, onClose }: { section: string;
   const generation = useRef(0);
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState<{ kind: Kind; name: string; detail: string }>({ kind: "term", name: "", detail: "" });
-  const query = `section=${encodeURIComponent(section)}`;
 
   const load = useCallback(async () => {
     const requestGeneration = ++generation.current;
     try {
-      const result: { entries: Entry[]; loadedIds: string[] } = await api(`/api/team-memory?${query}`);
+      const result: { entries: Entry[]; loadedIds: string[] } = await api(`/api/account-memory`);
       if (generation.current !== requestGeneration) return;
       setEntries(result.entries);
       setLoadedIds(result.loadedIds);
@@ -59,7 +58,7 @@ export function TeamMemoryDialog({ section, label, onClose }: { section: string;
       if (generation.current !== requestGeneration) return;
       setError(cause instanceof Error ? cause.message : String(cause));
     }
-  }, [query]);
+  }, []);
 
   useEffect(() => {
     setEntries(null);
@@ -115,11 +114,11 @@ export function TeamMemoryDialog({ section, label, onClose }: { section: string;
   };
 
   const accept = (entry: Entry) =>
-    run(entry.id, () => api(`/api/team-memory/${entry.id}?${query}`, { method: "PATCH", body: JSON.stringify({ accept: true, expectedRevision: entry.revision }) }));
-  const remove = (entry: Entry) => run(entry.id, () => api(`/api/team-memory/${entry.id}?${query}&revision=${entry.revision}`, { method: "DELETE" }));
+    run(entry.id, () => api(`/api/account-memory/${entry.id}`, { method: "PATCH", body: JSON.stringify({ accept: true, expectedRevision: entry.revision }) }));
+  const remove = (entry: Entry) => run(entry.id, () => api(`/api/account-memory/${entry.id}?revision=${entry.revision}`, { method: "DELETE" }));
   const editDetail = (entry: Entry, detail: string, name?: string) => {
     if (detail.trim() === entry.detail && (name === undefined || name === entry.name)) return;
-    void run(entry.id, () => api(`/api/team-memory/${entry.id}?${query}`, { method: "PATCH", body: JSON.stringify({ detail, ...(name === undefined ? {} : { name }), expectedRevision: entry.revision }) })).then(saved => setUnsaved(current => {
+    void run(entry.id, () => api(`/api/account-memory/${entry.id}`, { method: "PATCH", body: JSON.stringify({ detail, ...(name === undefined ? {} : { name }), expectedRevision: entry.revision }) })).then(saved => setUnsaved(current => {
       const next = { ...current };
       if (saved) delete next[entry.id]; else next[entry.id] = { name: name ?? entry.name, text: detail };
       return next;
@@ -127,7 +126,7 @@ export function TeamMemoryDialog({ section, label, onClose }: { section: string;
   };
   const add = () => {
     if (!draft.name.trim() || !draft.detail.trim()) return;
-    void run(null, () => api(`/api/team-memory?${query}`, { method: "POST", body: JSON.stringify(draft) })).then((saved) => {
+    void run(null, () => api(`/api/account-memory`, { method: "POST", body: JSON.stringify(draft) })).then((saved) => {
       if (!saved) return;
       setDraft({ kind: draft.kind, name: "", detail: "" });
       setAdding(false);
@@ -136,7 +135,7 @@ export function TeamMemoryDialog({ section, label, onClose }: { section: string;
 
   const proposed = (entries ?? []).filter((entry) => entry.status === "proposed");
 
-  return createPortal(
+  return <Layer modal>
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 sm:p-6"
       onMouseDown={(event) => event.target === event.currentTarget && onClose()}
@@ -154,7 +153,7 @@ export function TeamMemoryDialog({ section, label, onClose }: { section: string;
             <div className="flex items-center gap-2">
               <Brain size={19} className="text-accent" />
               <h2 id="team-memory-title" className="text-[20px] font-semibold tracking-[-0.01em] text-ink">
-                {t("teamMemory.title", { name: label })}
+                {t("teamMemory.title")}
               </h2>
             </div>
             <p className="mt-1.5 max-w-[560px] text-[13px] leading-relaxed text-ink-secondary">
@@ -250,7 +249,7 @@ export function TeamMemoryDialog({ section, label, onClose }: { section: string;
                         </span>
                         {!!entry.history?.length && <details className="mt-1 text-[11px] text-ink-secondary"><summary>{t("teamMemory.history")}</summary>{entry.history.map((version, index) => <div key={index} className="mt-1">{new Date(version.at).toLocaleDateString(intlLocale())}: {version.name} — {version.detail} <button disabled={busyId !== null} onClick={() => editDetail(entry, version.detail, version.name)} className="underline">{t("teamMemory.restore")}</button></div>)}</details>}
                       </span>
-                      <button aria-label={t(entry.pinned ? "teamMemory.unpin" : "teamMemory.pin", { name: entry.name })} aria-pressed={entry.pinned ?? false} disabled={busyId !== null} className="p-1 text-ink-secondary hover:text-accent" onClick={() => void run(entry.id, () => api(`/api/team-memory/${entry.id}?${query}`, { method: "PATCH", body: JSON.stringify({ pinned: !entry.pinned, expectedRevision: entry.revision }) }))}><Pin size={13} /></button>
+                      <button aria-label={t(entry.pinned ? "teamMemory.unpin" : "teamMemory.pin", { name: entry.name })} aria-pressed={entry.pinned ?? false} disabled={busyId !== null} className="p-1 text-ink-secondary hover:text-accent" onClick={() => void run(entry.id, () => api(`/api/account-memory/${entry.id}`, { method: "PATCH", body: JSON.stringify({ pinned: !entry.pinned, expectedRevision: entry.revision }) }))}><Pin size={13} /></button>
                       <button
                         onClick={() => void remove(entry)}
                         disabled={busyId !== null}
@@ -269,7 +268,7 @@ export function TeamMemoryDialog({ section, label, onClose }: { section: string;
           {adding ? (
             <div className="rounded-xl border border-hairline/40 bg-card p-3">
               <div className="flex flex-wrap items-center gap-2">
-                <Select size="sm"
+                <Select size="sm" popup="menu"
                   value={draft.kind}
                   onChange={(event) => setDraft({ ...draft, kind: event.target.value as Kind })}
                   aria-label={t("teamMemory.kindLabel")}
@@ -322,7 +321,6 @@ export function TeamMemoryDialog({ section, label, onClose }: { section: string;
           )}
         </div>
       </div>
-    </div>,
-    document.body,
-  );
+    </div>
+  </Layer>;
 }

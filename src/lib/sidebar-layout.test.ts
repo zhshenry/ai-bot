@@ -94,17 +94,19 @@ describe("sidebar virtual sections", () => {
     expect(home.section).toBe("Home");
   });
 
-  it("finds the viewer's own hidden MausBot in a search, never someone else's", () => {
+  it("ignores legacy sidebar hiding flags while keeping other people's default bots private", () => {
     const mine = { id: "nova", defaultBot: {}, sidebarHidden: true, section: "C Suite" };
     const theirs = { id: "theirs", defaultBot: { person: "sam@example.com" }, section: "C Suite" };
-    expect(partitionSidebarBots([mine, theirs], { viewerEmail: null }).sectionedBots).toEqual([]);
+    expect(partitionSidebarBots([mine, theirs], { viewerEmail: null }).sectionedBots).toEqual([mine]);
     expect(partitionSidebarBots([mine, theirs], { viewerEmail: null, searching: true }).sectionedBots).toEqual([mine]);
     const plain = { id: "plain", sidebarHidden: true, section: "C Suite" };
     expect(partitionSidebarBots([plain], { viewerEmail: null }).sectionedBots).toEqual([plain]);
+    expect(partitionSidebarBots([plain], { viewerEmail: null, searching: true }).sectionedBots).toEqual([plain]);
     const hiddenMaus = { id: "maus", chiefOfStaff: true, sidebarHidden: true, defaultBot: {} };
     const sharedChief = { id: "shared", chiefOfStaff: true };
     const found = partitionSidebarBots([hiddenMaus, sharedChief], { viewerEmail: null, searching: true });
     expect([found.unsectionedChief, ...found.unsectionedBots]).toEqual([hiddenMaus, sharedChief]);
+    expect(partitionSidebarBots([hiddenMaus, sharedChief], { viewerEmail: null }).unsectionedChief).toBe(hiddenMaus);
     expect(partitionSidebarBots([hiddenMaus, sharedChief], { viewerEmail: null }).unsectionedBots).toEqual([]);
   });
 

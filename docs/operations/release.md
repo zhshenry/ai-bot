@@ -4,7 +4,7 @@ AI Bot 通过 `zhshenry/ai-bot` 发布 Windows x64 安装版，产品标识为 `
 
 ## 客户端更新
 
-正式安装版使用 electron-updater 的 GitHub Releases 提供方，启动 30 秒后检查一次，此后每 4 小时检查；用户也可在「设置 → 通用 → 更新」手动检查。发现新版后自动下载，显示下载进度，校验通过后由用户点击「重启并安装」。普通退出、锁屏或空闲不会自行安装。不接受预发布版或降级版本。
+正式安装版使用 electron-updater 的 GitHub Releases 提供方，启动 30 秒后检查一次，此后每 4 小时检查；用户也可在「设置 → 关于 → 更新」手动检查。发现新版后自动下载，显示下载进度，校验通过后由用户点击「重启并安装」。普通退出、锁屏或空闲不会自行安装。不接受预发布版或降级版本。
 
 客户端同时要求打包环境和随包的 `resources/app-update.yml`，运行时把来源固定为本产品仓库，不继承上游或其他产品的更新源。开发模式及无更新配置的构建明确说明不可自动更新；暂无正式 Release 或更新文件缺失时显示可重试的发布源提示，不冒充已经检查到最新。
 
@@ -16,7 +16,9 @@ AI Bot 通过 `zhshenry/ai-bot` 发布 Windows x64 安装版，产品标识为 `
 
 普通功能按 [Issue 工作流程](issue-workflow/README.md)执行“方案与实施”和“准确 PR head 的合入收尾包”两关；发版是独立动作，必须在发布 Issue 明确批准版本、完整 candidate SHA、范围、通道和允许的发布步骤。合入、CI 绿色或环境变量都不能自行产生发布授权。用户说“只推代码，不发版”时不得改版本、打标签或上传 Release。
 
-开始前 fresh read 批准、当前 main、仓库、完整 SHA、未完成反馈与 CI，核实无撤回或版本漂移。版本只改 `package.json`；pnpm 锁文件没有根版本字段，以 `pnpm install --frozen-lockfile` 验证依赖锁。保留 Apache-2.0、NOTICE 和第三方许可证。
+开始前 fresh read 批准、当前 main、仓库、完整 SHA、未完成反馈与 CI，核实无撤回或版本漂移。产品版本号以 `package.json` 为准；pnpm 锁文件没有根版本字段，以 `pnpm install --frozen-lockfile` 验证依赖锁。保留 Apache-2.0、NOTICE 和第三方许可证。
+
+数据格式有独立的发布基线 `server/data-format-released.json`。先在旧基线上运行 `pnpm exec vitest run server/data-format.test.ts scripts/testing/record-data-format.test.ts` 验证 N-1 兼容性，再准备获批版本并运行 `node scripts/record-data-format.mjs`，将记录与版本改动一起提交。不得通过重写基线或降低格式数字消除兼容性失败；打包和校验产物不更新此记录。
 
 `CHANGELOG.md` 对应 `## [版本] - 日期`，日期在前的发布卡采用“日期 → What's new in 版本 → 一句话摘要 → 可展开条目 → 当前版本标记”，只描述 AI Bot 的实际改动。不要复制上游发布历史冒充本产品发布。
 
@@ -24,7 +26,7 @@ AI Bot 通过 `zhshenry/ai-bot` 发布 Windows x64 安装版，产品标识为 `
 
 在获准候选提交的干净工作区执行完整检查；区分本次失败和已存在失败，不删测试、降低断言或跳过来取得绿色。必须记录实际 head/base/tested SHA 和 run/attempt。Windows Actions 执行真实 NSIS 安装及同版本持久化，Linux 使用现有平台流程且单独记录未覆盖项。
 
-Windows 回归沿用现有 CI 的 `OMB_VITEST_E2E=host` 平台划分和两个 worker，单元测试全部保留；其余通用端到端文件由既有 Linux CI 执行。Windows 安装验收不能替代 Linux 回归。
+Windows 回归沿用现有 CI 的 `AI_BOT_VITEST_E2E=host` 平台划分和两个 worker，单元测试全部保留；其余通用端到端文件由既有 Linux CI 执行。Windows 安装验收不能替代 Linux 回归。
 
 ```sh
 pnpm install --frozen-lockfile
@@ -45,7 +47,7 @@ pnpm release:dry-run
 3. `latest.yml`
 4. `SHA256SUMS.txt`
 
-`tooling/prepare-release.mjs` 校验元数据的版本、安装器名、大小及 SHA512，并记录前三项 SHA256；`tooling/release-assets.mjs` 对本地和下载文件执行相同校验。普通 `package:win` 保留无发布源配置；只有 `electron-builder.release.yml` 使用本产品 GitHub 源，打包也使用 `--publish never`。平台构建不上传发布物，不修改正式 latest。
+`scripts/release/prepare-release.mjs` 校验元数据的版本、安装器名、大小及 SHA512，并记录前三项 SHA256；`scripts/release/release-assets.mjs` 对本地和下载文件执行相同校验。普通 `package:win` 保留无发布源配置；只有 `electron-builder.release.yml` 使用本产品 GitHub 源，打包也使用 `--publish never`。平台构建不上传发布物，不修改正式 latest。
 
 ## 草稿、安装、正式发布
 
@@ -63,7 +65,7 @@ v0.1.0 已发布的五项资产包含便携 ZIP，按原样保留。复核历史
 从 **刚下载的草稿安装器**在一次性 Windows Actions runner 执行。不要在用户的 Windows 账号运行真安装验收，因为 NSIS 会写该账号的安装登记。可用 `.github/workflows/ai-bot-release-verification.yml`，选择准确 tag 和 draft/published；此工作流只下载已构建的字节，不重建、不发布：
 
 ```sh
-node tooling/installed-acceptance.mjs --installer <下载的安装器> --candidate <完整 SHA>
+node scripts/release/installed-acceptance.mjs --installer <下载的安装器> --candidate <完整 SHA>
 ```
 
 脚本只支持 Windows，在独立 HOME、userData、数据目录和安装目录中运行真实安装后的程序，验证页面启动、灵动岛置物架、便利贴读写及重启恢复；报告写入 `release/metadata/installed-acceptance.json`。默认应用数据和正在使用的桌面不作测试目标。UI 证据与报告按当轮总量限制提交，不把安装包当截图附件。

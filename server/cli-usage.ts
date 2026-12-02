@@ -34,7 +34,7 @@ export const HEADLESS_USAGE = `Drive a running workspace (scripts, CI, other age
   ai-bot token create NAME --out FILE [--expires 90d]    a token for CI that ends on its date (token list, token revoke ID)
   ai-bot new-bot | new-channel | set-model | edit | mcp
 
-  Server: --url URL (or AI_BOT_URL), --port N (or OMB_PORT), else the one you signed in to, else this computer's.
+  Server: --url URL (or AI_BOT_URL), --port N (or AI_BOT_PORT), else the one you signed in to, else this computer's.
   Token: your ai-bot login, or AI_BOT_TOKEN or --token-file FILE for scripts. --json prints one JSON document;
   progress goes to stderr (--quiet drops it). Exit: 0 done, 1 failed, 2 usage, 4 needs login, 5 not allowed,
   6 busy, 7 not found. ai-bot help VERB for the details.`;
@@ -75,8 +75,8 @@ access  who may sign in with an emailed code at /pair: an address or
         Takes effect at once, no restart.
 service keep the server running across reboots: writes a systemd unit
         (Linux) for the same serve options and
-        prints the commands that install it. Run from npx, it first
-        installs a copy of this version next to your data for the service.
+        prints the commands that install it. Run from a permanent checkout
+        or a local packaged bundle.
 browser install: the bots' browser engine (agent-browser, pinned) into the
         data dir, and Chrome for Testing into the user's browser cache.
         --with-deps also installs
@@ -89,7 +89,7 @@ fleet   many client workspaces on one Linux server, each its own account,
         --dry-run always prints. Install the package permanently first.
         init --operator USER also installs the fleet agent, a root service
         on a Unix socket only USER may open, so the workspace running as
-        USER manages the others from Settings → Installations.
+        USER manages the others from Workspaces.
 
 Ways in (pick one; --lan can join any):
 --public-url you already have HTTPS in front (cloudflared, Caddy, nginx):
@@ -108,6 +108,5 @@ Ways in (pick one; --lan can join any):
 
 ${HEADLESS_USAGE}
 
-Install once with \`npm install -g ai-bot\`, then type \`ai-bot\`.
-Or run without a global install: \`npx ai-bot\`. Node 24+ is required.
+Development checkout: \`pnpm bot --help\`. Node 24+ is required.
 `;

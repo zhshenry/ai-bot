@@ -1,0 +1,215 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+ ❯ src/components/bot-panel/PanelShell.dom.test.ts (28 tests | 9 failed) 1617ms
+     ✓ opens on the page a link names, and moves there when a link arrives while it is open 138ms
+     ✓ follows the same link again after the panel has moved on 77ms
+     ✓ opens Bot settings with the Instructions editor for a soul link, and closes it when the panel moves on 36ms
+     ✓ scrolls a permissions link to Before it acts on the Bot settings page 28ms
+     × lands usage, history, voice and visibility links on the Details tab, with no Advanced page 50ms
+     ✓ are Details, Library and Computer, opening on Details, each drawing its own tab 50ms
+     × keeps the bot profile and tabs while opening memory below them 46ms
+     × keeps the bot profile and tabs while opening skills below them 15ms
+     × keeps the bot profile and tabs while opening folder below them 14ms
+     × keeps the bot profile and tabs while opening execution below them 32ms
+     × returns to execution records when a new receipt arrives after changing tabs 27ms
+     ✓ has a round Share button that shares the bot as a template or copies or downloads the conversation, a gear for Bot settings, and Close 47ms
+     ✓ opens Bot settings from the gear on any tab, with Back to Details 52ms
+     ✓ puts the name right under the avatar, with no call button beside it 42ms
+     × names the bot, opens the bot panel, and dots another conversation that needs a look 2ms
+     ✓ says the panel is open and points at it, then hides the hover chevron 1ms
+     ✓ names the conversation on screen when it is not the bot's main one 2ms
+     ✓ has no dot when the other conversations are quiet, and says who can read a team chat 1ms
+     × goes back from a drill-in page instead of closing the panel, though the panel sits in a dialog 27ms
+     × closes the Share menu first, on a tab and on a page, and only the next Escape reaches the panel 82ms
+     ✓ moves focus into the avatar editor, and back to the avatar however it closes 116ms
+     ✓ gives focus back to the data-panel-rename button after Enter, so the next Escape still works 92ms
+     ✓ gives focus back to the data-panel-rename button after Escape, so the next Escape still works 93ms
+     ✓ gives focus back to the data-panel-label button after Enter, so the next Escape still works 95ms
+     ✓ gives focus back to the data-panel-label button after Escape, so the next Escape still works 93ms
+     ✓ gives this bot's body to every other bot that wears another one 94ms
+     ✓ on a Team Cloud, leaves out the bots this person may not restyle 78ms
+     ✓ is not offered once every bot wears this body, or while the bot shows a picture 186ms
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+DOMException [NotSupportedError]: Failed to load iframe page "about:blank". Iframe page loading is disabled.
+    at HTMLIFrameElement.#loadPage (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/html-iframe-element/HTMLIFrameElement.js:334:27)
+    at HTMLIFrameElement.[connectedToDocument] (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/html-iframe-element/HTMLIFrameElement.js:230:23)
+    at HTMLIFrameElement.[connectedToNode] (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/node/Node.js:801:53)
+    at HTMLElement.[connectedToNode] (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/node/Node.js:793:58)
+    at HTMLDivElement.[appendChild] (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/node/Node.js:421:45)
+    at HTMLDivElement.[appendChild] (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/element/Element.js:1102:62)
+    at HTMLDivElement.appendChild (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/node/Node.js:314:48)
+    at ParentNodeUtility.append (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/parent-node/ParentNodeUtility.js:19:28)
+    at HTMLDivElement.append (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/element/Element.js:510:27)
+    at panel (C:/Myself/vibe_coding/ai_bot/src/components/bot-panel/side-panel.dom.test.ts:19:7)
+DOMException [NotSupportedError]: Failed to load iframe page "about:blank". Iframe page loading is disabled.
+    at HTMLIFrameElement.#loadPage (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/html-iframe-element/HTMLIFrameElement.js:334:27)
+    at HTMLIFrameElement.[connectedToDocument] (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/html-iframe-element/HTMLIFrameElement.js:230:23)
+    at HTMLIFrameElement.[connectedToNode] (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/node/Node.js:801:53)
+    at HTMLElement.[connectedToNode] (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/node/Node.js:793:58)
+    at HTMLDivElement.[appendChild] (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/node/Node.js:421:45)
+    at HTMLDivElement.[appendChild] (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/element/Element.js:1102:62)
+    at HTMLDivElement.appendChild (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/node/Node.js:314:48)
+    at ParentNodeUtility.append (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/parent-node/ParentNodeUtility.js:19:28)
+    at HTMLDivElement.append (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/element/Element.js:510:27)
+    at panel (C:/Myself/vibe_coding/ai_bot/src/components/bot-panel/side-panel.dom.test.ts:19:7)
+DOMException [NotSupportedError]: Failed to load iframe page "about:blank". Iframe page loading is disabled.
+    at HTMLIFrameElement.#loadPage (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/html-iframe-element/HTMLIFrameElement.js:334:27)
+    at HTMLIFrameElement.[connectedToDocument] (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/html-iframe-element/HTMLIFrameElement.js:230:23)
+    at HTMLIFrameElement.[connectedToNode] (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/node/Node.js:801:53)
+    at HTMLElement.[connectedToNode] (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/node/Node.js:793:58)
+    at HTMLDivElement.[appendChild] (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/node/Node.js:421:45)
+    at HTMLDivElement.[appendChild] (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/element/Element.js:1102:62)
+    at HTMLDivElement.appendChild (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/node/Node.js:314:48)
+    at ParentNodeUtility.append (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/parent-node/ParentNodeUtility.js:19:28)
+    at HTMLDivElement.append (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/element/Element.js:510:27)
+    at panel (C:/Myself/vibe_coding/ai_bot/src/components/bot-panel/side-panel.dom.test.ts:19:7)
+DOMException [NotSupportedError]: Failed to load iframe page "about:blank". Iframe page loading is disabled.
+    at HTMLIFrameElement.#loadPage (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/html-iframe-element/HTMLIFrameElement.js:334:27)
+    at HTMLIFrameElement.[connectedToDocument] (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/html-iframe-element/HTMLIFrameElement.js:230:23)
+    at HTMLIFrameElement.[connectedToNode] (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/node/Node.js:801:53)
+    at HTMLElement.[connectedToNode] (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/node/Node.js:793:58)
+    at HTMLDivElement.[appendChild] (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/node/Node.js:421:45)
+    at HTMLDivElement.[appendChild] (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/element/Element.js:1102:62)
+    at HTMLDivElement.appendChild (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/node/Node.js:314:48)
+    at ParentNodeUtility.append (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/parent-node/ParentNodeUtility.js:19:28)
+    at HTMLDivElement.append (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/element/Element.js:510:27)
+    at panel (C:/Myself/vibe_coding/ai_bot/src/components/bot-panel/side-panel.dom.test.ts:19:7)
+ ✓ src/components/bot-panel/side-panel.dom.test.ts (4 tests) 29ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/bot-panel/PanelShell.dom.test.ts > named links into the bot panel > lands usage, history, voice and visibility links on the Details tab, with no Advanced page
+AssertionError: history: expected [ null, 'settings' ] to deeply equal [ 'details', null ]
+
+- Expected
++ Received
+
+  [
+-   "details",
+    null,
++   "settings",
+  ]
+
+ ❯ src/components/bot-panel/PanelShell.dom.test.ts:173:40
+    171|       render(section);
+    172|       await settle();
+    173|       expect([tab(), page()], section).toEqual(["details", null]);
+       |                                        ^
+    174|     }
+    175|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  src/components/bot-panel/PanelShell.dom.test.ts > the panel's tabs > keeps the bot profile and tabs while opening memory below them
+ FAIL  src/components/bot-panel/PanelShell.dom.test.ts > the panel's tabs > keeps the bot profile and tabs while opening skills below them
+ FAIL  src/components/bot-panel/PanelShell.dom.test.ts > the panel's tabs > keeps the bot profile and tabs while opening folder below them
+ FAIL  src/components/bot-panel/PanelShell.dom.test.ts > the panel's tabs > keeps the bot profile and tabs while opening execution below them
+AssertionError: expected null to be 'library' // Object.is equality
+
+- Expected:
+"library"
+
++ Received:
+null
+
+ ❯ src/components/bot-panel/PanelShell.dom.test.ts:206:19
+    204|     click(host.querySelector(`[data-panel-page="${id}"]`));
+    205|     expect(page()).toBe(id);
+    206|     expect(tab()).toBe("library");
+       |                   ^
+    207|     expect(host.querySelector("[data-panel-avatar]")).toBe(avatar);
+    208|     expect(host.querySelector("[data-panel-name-row]")).toBe(name);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  src/components/bot-panel/PanelShell.dom.test.ts > the panel's tabs > returns to execution records when a new receipt arrives after changing tabs
+AssertionError: expected [ null, 'execution' ] to deeply equal [ 'library', 'execution' ]
+
+- Expected
++ Received
+
+  [
+-   "library",
++   null,
+    "execution",
+  ]
+
+ ❯ src/components/bot-panel/PanelShell.dom.test.ts:230:29
+    228|     show("first");
+    229|     await settle();
+    230|     expect([tab(), page()]).toEqual(["library", "execution"]);
+       |                             ^
+    231|     const avatar = host.querySelector("[data-panel-avatar]");
+    232|     click(host.querySelector('[data-panel-tab="computer"]'));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  src/components/bot-panel/PanelShell.dom.test.ts > the chat header's pill > names the bot, opens the bot panel, and dots another conversation that needs a look
+TypeError: Cannot read properties of null (reading 'getAttribute')
+ ❯ src/components/bot-panel/PanelShell.dom.test.ts:303:62
+    301|       expect(button.hasAttribute("aria-controls")).toBe(false);
+    302|       expect(header.querySelector("[data-chathead-chevron]")).not.toBe…
+    303|       expect(header.querySelector("[data-chathead-elsewhere]")!.getAtt…
+       |                                                              ^
+    304|       click(button);
+    305|       expect(onToggle).toHaveBeenCalledOnce();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  src/components/bot-panel/PanelShell.dom.test.ts > Escape in the bot panel > goes back from a drill-in page instead of closing the panel, though the panel sits in a dialog
+AssertionError: expected [ 'details', null ] to deeply equal [ 'library', null ]
+
+- Expected
++ Received
+
+  [
+-   "library",
++   "details",
+    null,
+  ]
+
+ ❯ src/components/bot-panel/PanelShell.dom.test.ts:368:29
+    366|     const event = press(back, "Escape");
+    367|     expect(event.defaultPrevented).toBe(true);
+    368|     expect([tab(), page()]).toEqual(["library", null]);
+       |                             ^
+    369|     expect(dialogCloses).not.toHaveBeenCalled();
+    370|     // On a tab, Escape is the dialog's: it closes the panel.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  src/components/bot-panel/PanelShell.dom.test.ts > Escape in the bot panel > closes the Share menu first, on a tab and on a page, and only the next Escape reaches the panel
+AssertionError: expected [ 'details', null ] to deeply equal [ 'library', null ]
+
+- Expected
++ Received
+
+  [
+-   "library",
++   "details",
+    null,
+  ]
+
+ ❯ src/components/bot-panel/PanelShell.dom.test.ts:396:29
+    394|     expect(page()).toBe("skills");
+    395|     press(moreButton(), "Escape");
+    396|     expect([tab(), page()]).toEqual(["library", null]);
+       |                             ^
+    397|     expect(dialogCloses).not.toHaveBeenCalled();
+    398|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  9 failed | 23 passed (32)
+   Start at  21:25:52
+   Duration  7.92s (transform 2.27s, setup 1.62s, import 2.00s, tests 1.65s, environment 2.08s)
+
+JSON report written to C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/bot-panel-tab-color-20261129/tests.json

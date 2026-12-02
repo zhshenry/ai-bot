@@ -5,7 +5,7 @@ import { hostname } from "node:os";
 import { join } from "node:path";
 
 import { answerConnection, connectionFingerprints, launchersOnPath, listConnections, releaseConnection, signInDigest } from "./cloud-connections.ts";
-import { createConnectionPrompt, type ConnectionPromptAppFor, type ConnectionPromptBot } from "./cloud-connections-prompt.ts";
+import { createConnectionPrompt, type ConnectionPromptBot } from "./cloud-connections-prompt.ts";
 import { createStayedNotices, type StayedNoticesDeps } from "./cloud-connections-stayed.ts";
 import { movedFrom } from "./cloud-send-arrived.ts";
 import type { AppConfig } from "./config.ts";
@@ -39,7 +39,7 @@ export interface CloudConnectionsHostDeps {
 }
 
 export function createCloudConnectionsHost(deps: CloudConnectionsHostDeps) {
-  const label = (process.env.OMB_ENVIRONMENT_LABEL?.trim() || hostname()).slice(0, 120).trim() || "the person's computer";
+  const label = (process.env.AI_BOT_ENVIRONMENT_LABEL?.trim() || hostname()).slice(0, 120).trim() || "the person's computer";
   const computer: McpRunsOn = { environmentId: deps.environmentId, label };
   let commands: string[] | null = null;
   const mcpAuth = (name: string, url: string) => deps.mcpOAuth.authState(name, url);
@@ -84,7 +84,7 @@ export function createCloudConnectionsHost(deps: CloudConnectionsHostDeps) {
       return answerConnection(what.id, sources());
     },
 
-    prompt: (bot: ConnectionPromptBot, lent?: ReadonlyMap<string, string>, appFor?: ConnectionPromptAppFor): string => prompt?.(bot, lent, appFor) ?? "",
+    prompt: (bot: ConnectionPromptBot, lent?: ReadonlyMap<string, string>): string => prompt?.(bot, lent) ?? "",
     /** What stayed on the person's computer: said when the move ends, and in the first conversation with each bot. */
     moved: (language?: string): void => stayed?.moved(language),
     personTurn: (bot: Parameters<NonNullable<typeof stayed>["personTurn"]>[0], threadId: string): void => stayed?.personTurn(bot, threadId),

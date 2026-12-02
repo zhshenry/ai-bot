@@ -14,9 +14,7 @@ import {
 import { isNativeSkillEnabled } from "../native-skill-choices.ts";
 import { nativeSkillListing, nativeSkills, projectSkillListing, projectSkills, projectSkillsPrompt, readNativeSkillFile, type NativeSkill } from "../native-skills.ts";
 import { redactSecretsInText } from "../redact.ts";
-import { readSectionContext } from "../section-context.ts";
-import { librarySkillFilePath, librarySkillOptOuts, listLibrarySkills, readLibrarySkillFile, readSkillLibraryIndex, skillsLibraryEnabled } from "../skill-library.ts";
-import { findWorkflowSkill, skillBurgerEnabled, workflowSkillsPrompt } from "../skill-burger/store.ts";
+import { librarySkillOptOuts, listLibrarySkills, readLibrarySkillFile, readSkillLibraryIndex, skillsLibraryEnabled } from "../skill-library.ts";
 import { librarySkillFiles, ownSkillFiles, type StoredSkillFiles } from "../skill-side-files.ts";
 import {
   conversationAssignedSkills,
@@ -54,11 +52,6 @@ type ReceiptArgs = {
 };
 
 
-/** A burger's inputs and the values it was saved with, so a run takes this request's values and says when it reuses one. */
-function burgerInputs(workflow: { args: Record<string, { default?: unknown }> }): string {
-  const args = Object.entries(workflow.args).slice(0, 8);
-  return args.length ? ` Its inputs: ${args.map(([arg, value]) => `${arg}${value.default === undefined ? "" : ` (saved: ${JSON.stringify(value.default).slice(0, 80)})`}`).join(", ")}; a run without one uses the saved value.` : "";
-}
 export interface SkillsLibraryHostDeps {
   store: Store;
   cfg: AppConfig;
@@ -91,11 +84,9 @@ export function createSkillsLibraryHost(deps: SkillsLibraryHostDeps) {
   /** The bot's own skills, and its library skills while the library is on; an imported skill of the same name yields. */
   const ownSkills = (bot: BotRecord) =>
     skillsLibraryEnabled(cfg) ? resolveBotSkills(bot.id, bot.assignedSkills ?? []) : listSkills(bot.id);
-  /** What the bot is for, as its settings and its department's shared instructions say: what its skills from this
-   * computer are picked by. */
   const aboutBot = (bot: BotRecord): string => {
     const live = store.bot(bot.id) ?? bot;
-    return [live.name, live.description, live.soul, live.section, readSectionContext(live.section)?.text].filter(Boolean).join("\n");
+    return [live.name, live.title, live.soul].filter(Boolean).join("\n");
   };
   const listBotSkills = (bot: BotRecord, threadId = bot.threadId): SkillListing[] => {
     const own = ownSkills(bot);
@@ -316,8 +307,7 @@ export function createSkillsLibraryHost(deps: SkillsLibraryHostDeps) {
       const thread = threadId ?? bot.threadId;
       const project = thread ? projectInUse(bot, thread, cwd, instance, assigned) : [];
       return skillsSystemPrompt(bot.id, assigned, threadId === undefined ? undefined : conversationStartedAt(threadId)) +
-        importedSkillsPrompt(listed, available.length - listed.length) + projectSkillsPrompt(project) +
-        (skillsLibraryEnabled(cfg) || !skillBurgerEnabled(cfg) ? "" : workflowSkillsPrompt(bot.id)); // with the library on, saved workflows are every-bot library skills already
+        importedSkillsPrompt(listed, available.length - listed.length) + projectSkillsPrompt(project);
     },
 
     /** The imported skills a turn links into its task folder: the same ones its index lists, so an engine that loads
@@ -329,11 +319,8 @@ export function createSkillsLibraryHost(deps: SkillsLibraryHostDeps) {
     turnSkillFiles,
 
     /** `cwd`: the turn's folder, whose project skills win over the person's own of the same name. */
-    turnSettings(bot: BotRecord, threadId: string, instance: TurnInstance, restrictsMcp: boolean, cwd?: string) {
-      return {
-        ...settingsTurnFields(cfg, DATA_DIR, restrictsMcp, undefined, cwd),
-        ...(instance.driverKind === "antigravityAgent" ? { skillFiles: turnSkillFiles(bot, threadId, instance) } : {}),
-      };
+    turnSettings(_bot: BotRecord, _threadId: string, _instance: TurnInstance, restrictsMcp: boolean, cwd?: string) {
+      return settingsTurnFields(cfg, DATA_DIR, restrictsMcp, undefined, cwd);
     },
 
     /** Each `/name` called for one of the bot's own, library or imported skills, one its engine loads by itself, or one its
@@ -358,11 +345,7 @@ export function createSkillsLibraryHost(deps: SkillsLibraryHostDeps) {
         add(nativesFor(bot, threadId, instance, cwd).filter((skill) => !switched.has(skill.name) && isNativeSkillEnabled(bot.id, skill.name)));
       }
       if (files.size < mentioned.length) add(projectInUse(bot, threadId, cwd, instance, assigned).filter((skill) => !skill.modelOnly));
-      // A Skill Burger runs exactly with run_workflow, from any bot.
-      const burgers = !skillBurgerEnabled(cfg) ? [] : mentioned.flatMap((name) => { const found = findWorkflowSkill(bot.id, name); return found ? [{ name, found }] : []; });
-      for (const { name } of burgers) if (!files.has(name)) files.set(name, librarySkillFilePath(name));
-      const expanded = skillCommandTurnText(text, files, typed, ownStart);
-      return burgers.length ? `${expanded}\n\n${burgers.map(({ name, found }) => `/${name} is a saved Skill Burger: run it with the run_workflow tool (name "${name}"), filling its args from the request, rather than by hand.${burgerInputs(found.workflow)}`).join(" ")}` : expanded;
+      return skillCommandTurnText(text, files, typed, ownStart);
     },
 
     shareNote(bot: BotRecord, threadId: string, enabled: boolean): TurnShareNote {

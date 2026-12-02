@@ -27,16 +27,16 @@ import {
 const flag = (on: boolean) => (on ? "1" : "0");
 const profile = (options: { chief?: boolean; skills?: boolean; shared?: boolean; voice?: boolean; cloudHome?: boolean; memory?: boolean; images?: boolean; botId?: string } = {}): CatalogProfile =>
   catalogProfileFromEnv({
-    OMB_BOT_ID: options.botId ?? "bot-bridge",
-    OMB_CHIEF_OF_STAFF: flag(options.chief ?? false),
-    OMB_SKILL_AUTHORING_ENABLED: flag(options.skills ?? false),
-    OMB_SHARED_COMPUTERS_ENABLED: flag(options.shared ?? false),
-    OMB_VOICE_NOTES: flag(options.voice ?? false),
-    OMB_CLOUD_HOME: flag(options.cloudHome ?? false),
-    OMB_MEMORY_ENABLED: flag(options.memory ?? true),
+    AI_BOT_BOT_ID: options.botId ?? "bot-bridge",
+    AI_BOT_CHIEF_OF_STAFF: flag(options.chief ?? false),
+    AI_BOT_SKILL_AUTHORING_ENABLED: flag(options.skills ?? false),
+    AI_BOT_SHARED_COMPUTERS_ENABLED: flag(options.shared ?? false),
+    AI_BOT_VOICE_NOTES: flag(options.voice ?? false),
+    AI_BOT_CLOUD_HOME: flag(options.cloudHome ?? false),
+    AI_BOT_MEMORY_ENABLED: flag(options.memory ?? true),
     // A person's own request, which may pick its computer.
-    OMB_COMPUTER_SELECTION: "1",
-    OMB_IMAGE_GENERATION: flag(options.images ?? false),
+    AI_BOT_COMPUTER_SELECTION: "1",
+    AI_BOT_IMAGE_GENERATION: flag(options.images ?? false),
   });
 
 /** Every switch combination the harness can ask for, as the wire test's
@@ -55,7 +55,7 @@ function everyProfile(): Array<{ name: string; profile: CatalogProfile }> {
 const bridgeFor = (options: Parameters<typeof profile>[0] = {}) => createToolBridge(availableTools(profile(options)) as BridgeTool[]);
 const names = (tools: readonly { name: string }[]) => tools.map((tool) => tool.name);
 const FULL_CHIEF = { chief: true, skills: true, shared: true, voice: true } as const;
-const CHIEF_ONLY = ["create_bot", "list_team_setup", "propose_team_setup", "propose_bot_deletion", "manage_room", "retry_thread"];
+const CHIEF_ONLY = ["retry_thread"];
 
 type Match = { name: string; description: string; inputSchema: Record<string, unknown> };
 type FindPayload = { matches: Match[]; next: string };
@@ -79,9 +79,9 @@ describe("what a bridged turn is listed", () => {
       "list_rooms",
       "select_computer",
       "attach_file",
-      "publish_page",
       "post_to_room",
       "post_to_thread",
+      "request_folder_access",
       "request_credential",
       "request_sign_in",
       "fill_login",
@@ -101,9 +101,9 @@ describe("what a bridged turn is listed", () => {
       "list_rooms",
       "select_computer",
       "attach_file",
-      "publish_page",
       "post_to_room",
       "post_to_thread",
+      "request_folder_access",
       "request_credential",
       "request_sign_in",
       "fill_login",
@@ -174,7 +174,7 @@ describe("what a bridged turn is listed", () => {
       }
     }
     // today that is publish_page and share, listed for themselves, and the two the hot list names anyway
-    expect(names(availableTools(profile({ ...FULL_CHIEF }))).filter((tool) => reportedAs(tool).some(isOutboundTool))).toEqual(["publish_page", "post_to_room", "post_to_thread", "send_voice_note", "share"]);
+    expect(names(availableTools(profile({ ...FULL_CHIEF }))).filter((tool) => reportedAs(tool).some(isOutboundTool))).toEqual(["post_to_room", "post_to_thread", "send_voice_note", "share"]);
     // and the bridge's own two names are not outward either
     for (const spelling of [...reportedAs(USE_TOOL), ...reportedAs(FIND_TOOL)]) expect(isOutboundTool(spelling), spelling).toBe(false);
     // derived, not listed by hand: a future tool named like a send is kept,
@@ -253,6 +253,13 @@ describe("what a bridged turn is listed", () => {
 });
 
 describe("find_tool", () => {
+  it("does not advertise manual extra chat tools", () => {
+    for (const { profile: turn } of everyProfile()) {
+      const listed = names(availableTools(turn));
+      for (const retired of ["start_thread", "close_thread", "burst"]) expect(listed).not.toContain(retired);
+    }
+  });
+
   it.each([
     ["schedule a recurring task every morning", "trigger"],
     ["pause or resume one of my routines", "trigger"],
@@ -263,14 +270,14 @@ describe("find_tool", () => {
     ["delete one of my routines for good", "delete_trigger"],
     ["run a shell command in the VM", "vm_exec"],
     ["add an MCP server", "mcp_server"],
-    ["see how the threads I opened are going", "list_threads"],
+    ["read an assignment status outcome and result", "assignment_status"],
+    ["read existing work records and historical conversations", "list_threads"],
     ["write a line to today's log", "memory_log"],
     ["remember a decision for the whole team", "propose_team_memory"],
     ["save this procedure as a reusable skill", "skill_manage"],
     ["create a new specialist bot", "create_bot"],
     ["rename a room or change its members", "manage_room"],
     ["use the desktop the user shared", "shared_computer"],
-    ["open a separate job for each pull request", "start_thread"],
     ["read the whole message from an old conversation", "session_search"],
     ["retry the failed thread", "retry_thread"],
     ["cron", "trigger"],
@@ -285,7 +292,6 @@ describe("find_tool", () => {
     ["check how a hand-off is going", "assignment_status"],
     ["make a new room", "manage_room"],
     // delete_trigger shares the word
-    ["delete a teammate", "propose_bot_deletion"],
     ["my skills", "skills_list"],
     ["computers shared with this workspace", "list_shared_computers"],
   ])("returns the hidden tool among its few matches for a looser request: %s", async (query, expected) => {
@@ -320,7 +326,7 @@ describe("find_tool", () => {
   it("reads a tool's other name, asked for exactly, as the tool it belongs to", async () => {
     const bridge = bridgeFor(FULL_CHIEF);
     expect((await found(bridge, "create_trigger")).matches[0]!.name).toBe("trigger");
-    expect((await found(bridge, "list_trigger_events")).matches[0]!.name).toBe("trigger_info");
+    expect((await found(bridge, "list_triggers")).matches[0]!.name).toBe("trigger_info");
     expect((await found(bridge, "update_widget")).matches[0]!.name).toBe("show_widget");
   });
 
@@ -411,7 +417,7 @@ describe("use_tool", () => {
   it("names a tool outside this turn's profile for the front end to refuse as it refuses a direct call", () => {
     // No answer of its own: the proxy's one unknown-tool check rejects it,
     // in the same words as a direct call.
-    for (const name of ["made_up", "create_bot", "skill_manage", "shared_computer", "send_voice_note", "create_options_card", FIND_TOOL, USE_TOOL]) {
+    for (const name of ["made_up", "retry_thread", "skill_manage", "shared_computer", "send_voice_note", "create_options_card", FIND_TOOL, USE_TOOL]) {
       expect(bridgeFor().use({ name, arguments: { anything: true } }), name).toEqual({ name, arguments: { anything: true } });
     }
   });
@@ -517,8 +523,8 @@ describe("seeing through a bridged call", () => {
   });
 
   it("starts an agents server unbridged for a mount whose selection matches the name in the call", () => {
-    const bridged = { command: "node", args: ["agents-proxy.js"], env: { OMB_BOT_ID: "bot-1", [TOOL_BRIDGE_ENV]: "1" } };
-    expect(unbridgedServer(bridged)).toEqual({ command: "node", args: ["agents-proxy.js"], env: { OMB_BOT_ID: "bot-1", [TOOL_BRIDGE_ENV]: "0" } });
+    const bridged = { command: "node", args: ["agents-proxy.js"], env: { AI_BOT_BOT_ID: "bot-1", [TOOL_BRIDGE_ENV]: "1" } };
+    expect(unbridgedServer(bridged)).toEqual({ command: "node", args: ["agents-proxy.js"], env: { AI_BOT_BOT_ID: "bot-1", [TOOL_BRIDGE_ENV]: "0" } });
     // the turn's own integration is not touched
     expect(bridged.env[TOOL_BRIDGE_ENV]).toBe("1");
     // nothing to do: already unbridged, another server, or one with no environment

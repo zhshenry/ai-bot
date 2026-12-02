@@ -48,20 +48,22 @@ describe("social-posts template", () => {
     expect(template).toMatch(/Preview: a close likeness/);
   });
 
-  it("counts X as X does: weighted characters, a whole emoji as 2, any link as 23", () => {
+  it("counts perceived characters for the local preview without claiming X publishing limits", () => {
     mount(post({ x: { text: "a".repeat(280) } }));
     expect(warnings("x")).toEqual([]);
     mount(post({ x: { text: "a".repeat(281) } }));
-    expect(warnings("x")[0]).toContain("281 of 280 characters: 1 over");
+    expect(checks("x")[0]).toContain("281 characters");
+    expect(warnings("x")).toEqual([]);
     mount(post({ x: { text: `${"a".repeat(278)}👨‍👩‍👧‍👦` } }));
-    expect(checks("x")[0]).toContain("280 of 280");
+    expect(checks("x")[0]).toContain("279 characters");
     mount(post({ x: { text: `${"中".repeat(140)}a` } }));
-    expect(warnings("x")[0]).toContain("281 of 280");
+    expect(checks("x")[0]).toContain("141 characters");
     mount(post({ x: { text: `https://example.com/${"p".repeat(400)}` } }));
-    expect(checks("x")[0]).toContain("23 of 280");
+    expect(checks("x")[0]).toContain("420 characters");
+    expect(checks("x")[1]).toContain("Check the platform's current rules before publishing");
   });
 
-  it("warns past each platform's sourced limit, and never on a platform that publishes none", () => {
+  it("summarizes local content without asserting current platform publishing limits", () => {
     mount(post({
       threads: { text: `${"a".repeat(497)}👍` },
       linkedin: { text: "a".repeat(3001), media: images(301) },
@@ -72,39 +74,41 @@ describe("social-posts template", () => {
       reels: { text: "a".repeat(2201), media: [{ video: "", width: 1920, height: 1080, duration: 901 }] },
       shorts: { media: [{ video: "", width: 1920, height: 1080, duration: 181 }] },
     }));
-    expect(warnings("threads")[0]).toContain("501 of 500");
-    expect(warnings("linkedin")).toEqual(expect.arrayContaining([expect.stringContaining("3001 of 3000"), expect.stringContaining("301 pages")]));
-    expect(warnings("instagram")).toEqual(expect.arrayContaining([expect.stringContaining("31 hashtags"), expect.stringContaining("21 @ tags"), expect.stringContaining("21 items")]));
-    expect(warnings("x")).toEqual([expect.stringContaining("5 items: X takes up to 4")]);
-    expect(checks("facebook")).toEqual([]);
-    expect(warnings("tiktok")[0]).toContain("2201 of 2200");
-    expect(warnings("reels")).toEqual(expect.arrayContaining([expect.stringContaining("2201 of 2200"), expect.stringContaining("recommends 9:16"), expect.stringContaining("901 s")]));
-    expect(warnings("shorts")).toEqual(expect.arrayContaining([expect.stringContaining("must be square or vertical"), expect.stringContaining("181 s")]));
+    expect(checks("threads")[0]).toContain("498 characters");
+    expect(checks("linkedin")[0]).toContain("3001 characters · 301 media items");
+    expect(checks("instagram")[0]).toContain("21 media items · 31 hashtags · 21 mentions");
+    expect(checks("x")[0]).toContain("2 characters · 5 media items");
+    expect(checks("facebook")[0]).toContain("70000 characters · 30 media items");
+    for (const id of ["threads", "linkedin", "instagram", "x", "facebook", "tiktok", "reels", "shorts"]) {
+      expect(warnings(id)).toEqual([]);
+      expect(checks(id)[1]).toContain("preview only. Check the platform's current rules before publishing");
+    }
   });
 
-  it("uses TikTok's larger description limit for a photo post", () => {
+  it("summarizes a TikTok photo draft without inventing a publishing quota", () => {
     mount(post({ tiktok: { text: "a".repeat(3000), media: images(2) } }));
     expect(warnings("tiktok")).toEqual([]);
-    expect(checks("tiktok")[0]).toContain("3000 of 4000");
+    expect(checks("tiktok")[0]).toContain("3000 characters · 2 media items");
   });
 
-  it("says where LinkedIn can cut the text, as a note and not a warning", () => {
+  it("retains the full LinkedIn draft without a claimed server cutoff", () => {
     mount(post({ linkedin: { text: `${"a".repeat(140)} end of hook, and more words after it` } }));
     expect(warnings("linkedin")).toEqual([]);
-    expect(checks("linkedin").join()).toContain("...see more");
-    expect(checks("linkedin").join()).toContain("end of h");
+    expect(panel("linkedin").querySelector(".clip")!.textContent).toContain("end of hook, and more words after it");
+    expect(checks("linkedin")[0]).toContain("177 characters");
     mount(post({ linkedin: { text: "a".repeat(150) } }));
-    expect(checks("linkedin").join()).not.toContain("see more");
+    expect(checks("linkedin")[0]).toContain("150 characters");
   });
 
-  it("flags an image of the wrong shape, and a carousel whose slides differ, from the sizes it is given", () => {
+  it("keeps differently shaped draft images without claiming a platform validation result", () => {
     mount(post({ instagram: { media: [{ src: "a.png", width: 2400, height: 800 }] } }));
-    expect(warnings("instagram")[0]).toContain("3:1");
-    expect(warnings("instagram")[0]).toContain("4:5 to 1.91:1");
+    expect(panel("instagram").querySelector(".frame img")!.getAttribute("src")).toBe("a.png");
+    expect(checks("instagram")[0]).toContain("1 media items");
     mount(post({ instagram: { media: [{ src: "a.png", width: 1080, height: 1350 }] } }));
     expect(warnings("instagram")).toEqual([]);
     mount(post({ instagram: { media: [{ src: "a.png", width: 1080, height: 1350 }, { src: "b.png", width: 1080, height: 1080 }] } }));
-    expect(checks("instagram").join()).toContain("first one's shape");
+    expect(panel("instagram").querySelectorAll(".swipe-item")).toHaveLength(2);
+    expect(checks("instagram")[0]).toContain("2 media items");
   });
 
   it("draws a swipeable carousel with dots on Instagram and a paged document on LinkedIn", () => {
@@ -119,7 +123,7 @@ describe("social-posts template", () => {
     expect(panel("linkedin").querySelectorAll(".slide-points li")).toHaveLength(2);
   });
 
-  it("plays a video it can, shows a poster with a play mark when it can't, and notes the swap", () => {
+  it("plays a local video and keeps a poster and play mark on failure", () => {
     mount(post({ reels: { media: [{ video: "clip.mp4", poster: "p.jpg" }] }, shorts: { media: [{ poster: "p.jpg" }] }, tiktok: {} }));
     expect(panel("reels").querySelector("video")!.getAttribute("src")).toBe("clip.mp4");
     expect(panel("shorts").querySelector(".poster-frame .play-mark")).not.toBeNull();
@@ -127,7 +131,8 @@ describe("social-posts template", () => {
     panel("reels").querySelector("video")!.dispatchEvent(new Event("error"));
     expect(panel("reels").querySelector("video")).toBeNull();
     expect(panel("reels").querySelector(".poster-frame .play-mark")).not.toBeNull();
-    expect(checks("reels").join()).toContain("poster stands in");
+    expect(panel("reels").querySelector(".poster-frame img")!.getAttribute("src")).toBe("p.jpg");
+    expect(checks("reels")[0]).toContain("1 media items");
   });
 
   it("survives empty and odd data: initials, a failed image, right-to-left text and hostile words", () => {
@@ -138,7 +143,8 @@ describe("social-posts template", () => {
     expect(panel("facebook").querySelector(".empty-text")).not.toBeNull();
     panel("linkedin").querySelector(".frame img")!.dispatchEvent(new Event("error"));
     expect(panel("linkedin").querySelector(".missing-image")!.textContent).toBe("Gone");
-    expect(warnings("linkedin").join()).toContain("can't load here");
+    expect(warnings("linkedin")).toEqual([]);
+    expect(checks("linkedin")[1]).toContain("preview only");
 
     mount({ account: { avatar: "gone.png", name: "نور الهدى" }, posts: [{ platforms: { x: { text: "hi" } } }] });
     panel("x").querySelector(".post-avatar img")!.dispatchEvent(new Event("error"));

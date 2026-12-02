@@ -35,7 +35,7 @@ describe("choosing which bots move", () => {
     expect(botMoveLine(move("done", 12))).toEqual({ kind: "done", text: "12 bots live on My Cloud now." });
     expect(botMoveLine(move("failed")).kind).toBe("failed");
     setLocale("zh");
-    expect(botMoveLine(move("done", 1)).text).toBe("Ada lives on My Cloud now.");
+    expect(botMoveLine(move("done", 1)).text).toBe("Ada 现在位于我的云端。");
   });
 
   it("says nothing on the move's line while the person is asked, and nothing waits for it", () => {
@@ -71,7 +71,7 @@ describe("the one-time move's line", () => {
     expect(moveLine({ phase: "wait", queued: { name: "" } }, "local")?.text).toBe("Waiting for your other computer to finish moving to My Cloud. Your bots move right after.");
     expect(moveLine({ phase: "finishing", checking: { step: "chats", done: 1, total: 2, bots: 3 }, place: "Garage server" }, "local")?.text).toBe("Moving to Garage server… checking 3 bots' chats there, 50%");
     setLocale("zh");
-    expect(moveLine({ phase: "finishing", checking: { step: "chats", done: 400, total: 1000, bots: 25 } }, "local")?.text).toBe("Moving to My Cloud… checking 25 bots' chats there, 40%");
+    expect(moveLine({ phase: "finishing", checking: { step: "chats", done: 400, total: 1000, bots: 25 } }, "local")?.text).toBe("正在迁移到我的云端…正在检查 25 个机器人的聊天，40%");
   });
 
   it("says where the move is on whichever page is open, and who it waits for", () => {
@@ -93,7 +93,7 @@ describe("the one-time move's line", () => {
     expect(moveLine({ phase: "wait", waitingFor: "", waitingWhat: "sign-in", place }, "local")?.text).toBe("Moving your bots to Garage server… waiting for a sign-in to finish");
     expect(moveLine({ phase: "wait", waitingFor: "", place }, "local")?.text).toBe("Moving your bots to Garage server… waiting for your bots to finish");
     expect(moveLine({ phase: "finishing", place }, "local")?.text).toBe("Moving to Garage server… almost done");
-    expect(moveLine({ phase: "copy", updating: true, place }, "local")?.text).toBe("Update OpenMausBot on Garage server. Your bots move there once it's updated.");
+    expect(moveLine({ phase: "copy", updating: true, place }, "local")?.text).toBe("Update AI Bot on Garage server. Your bots move there once it's updated.");
     expect(moveLine({ phase: "copy", failing: { error: "Garage server has other people on it now, so your bots can't move there." }, place }, "local"))
       .toMatchObject({ kind: "failed", text: "Your bots couldn't move to Garage server yet: Garage server has other people on it now, so your bots can't move there.", retry: true, place });
     expect(moveLine({ phase: "finishing", failing: { error: null }, place }, "local")).toMatchObject({ kind: "failed", text: "Your bots couldn't move to Garage server yet.", retry: true });
@@ -127,8 +127,8 @@ describe("the one-time move's line", () => {
   });
 
   it("names what did not move and why, on a failing line and on the done line, for My Cloud and a server of the person's own", () => {
-    const items = [{ label: "tidy", error: "OpenMausBot on this computer did not answer." }, { label: "Reply to email", error: "This app automation stays on the computer it came from." }];
-    const lines = ["tidy: OpenMausBot on this computer did not answer.", "Reply to email: This app automation stays on the computer it came from."];
+    const items = [{ label: "tidy", error: "AI Bot on this computer did not answer." }, { label: "Reply to email", error: "This app automation stays on the computer it came from." }];
+    const lines = ["tidy: AI Bot on this computer did not answer.", "Reply to email: This app automation stays on the computer it came from."];
     expect(moveLine({ phase: "copy", failing: { error: "Some of this computer's things did not reach My Cloud.", items } }, "local")).toMatchObject({ kind: "failed", retry: true, extra: lines });
     expect(moveLine({ phase: "copy", failing: { error: null, items }, place: "Garage server" }, "local")).toMatchObject({ kind: "failed", retry: true, extra: lines, place: "Garage server" });
     const left = items.slice(1);
@@ -185,12 +185,12 @@ describe("a refusal the preload words before main is asked", () => {
   const unclicked = en["cloudAccount.keepHere.unclicked"];
   const keys = ["cloudAccount.keepHere.unclicked", "cloudSend.move.unclicked", "teamMove.unclicked"] as const;
 
-  it("is the preload's own sentence", () => {
+  it("does not expose the retired workspace migration bridge", () => {
     const preload = readFileSync(new URL("../../electron/preload.cjs", import.meta.url), "utf8");
-    for (const key of keys) expect(preload, key).toContain(`new Error(${JSON.stringify(en[key])})`);
+    for (const channel of ["one-home:", "cloud-send:", "team-move:"]) expect(preload).not.toContain(channel);
   });
 
-  it("each one shown on a page reads in pt-BR", () => {
+  it("localizes saved refusal messages in Chinese", () => {
     setLocale("zh");
     for (const key of keys) expect(ipcErrorText(new Error(en[key])), key).toBe(chinese[key]);
   });

@@ -39,18 +39,18 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # the packaged app ships compiled JS, so a stale dist/ or dist-server/
+      # the packaged app ships compiled JS, so a stale .aibot-scratch/build/ui/ or .aibot-scratch/build/server/
       # would ride along unsigned-for and unsealed (the 0.1.15 "damaged"
       # incident) — a fresh checkout is clean, but be explicit
       - name: clean build outputs
         shell: bash
-        run: rm -rf dist dist-server release
+        run: rm -rf .aibot-scratch/build release
       - run: pnpm package:win
       - name: Verify the bundled browser with an empty home
         run: node scripts/smoke-browser-bundle.mjs --resources "${{ github.workspace }}/release/win-unpacked/resources"
       - name: Verify the packaged server discovers its browser
         env:
-          OMB_SMOKE_DIST: ${{ github.workspace }}/release/win-unpacked/resources/server
+          AI_BOT_SMOKE_DIST: ${{ github.workspace }}/release/win-unpacked/resources/server
         run: node scripts/smoke-packaged-server.mjs --browser-bundle "${{ github.workspace }}/release/win-unpacked/resources/browser-engine"
       - name: report what was built
         shell: bash
@@ -101,8 +101,8 @@ jobs:
         shell: bash
         run: |
           res=release/win-unpacked/resources
-          HOME="$RUNNER_TEMP/omb-smoke" USERPROFILE="$RUNNER_TEMP/omb-smoke" \
-            OMB_PORT=21987 node "$res/server/index.js" > "$RUNNER_TEMP/server.log" 2>&1 &
+          HOME="$RUNNER_TEMP/aibot-smoke" USERPROFILE="$RUNNER_TEMP/aibot-smoke" \
+            AI_BOT_PORT=21987 node "$res/server/index.js" > "$RUNNER_TEMP/server.log" 2>&1 &
           pid=$!
           for _ in $(seq 1 90); do
             if curl -fsS --max-time 2 http://127.0.0.1:21987/api/health >/dev/null 2>&1; then

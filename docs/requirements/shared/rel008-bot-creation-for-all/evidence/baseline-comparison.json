@@ -1,0 +1,21 @@
+{
+  "baselineTotal": 217,
+  "baselinePassed": 208,
+  "baselineFailed": 9,
+  "currentTotal": 226,
+  "currentPassed": 217,
+  "currentFailed": 9,
+  "sameFailures": true,
+  "addedCasesPassed": 9,
+  "existingFailures": [
+    "reviewed Chief team setup reviews promotion in an authorized team without changing anything on denial",
+    "reviewed Chief team setup explains at proposal time that a team listed as new already exists, instead of the stale-card message",
+    "reviewed Chief team setup creates a Chief in a new team and permits explicit replacement regardless of operation order",
+    "reviewed Chief team setup rejects malformed leadership and promotion outside the team",
+    "reviewed Chief team setup does not advertise new team access for a Chief being demoted in the same plan",
+    "reviewed Chief team setup reviews Research, Engineering and Growth with multiple providers and explicit new-team access",
+    "reviewed Chief team setup rejects unknown models, foreign teams, missing specialists and duplicate names",
+    "team setup that applies on its own names the department and the setting that unlocks it when a bot is outside the Chief's departments",
+    "team setup that applies on its own retains model, scope, source, permission-field and deletion safety checks"
+  ]
+}

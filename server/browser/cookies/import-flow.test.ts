@@ -20,7 +20,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const LATER = Math.floor(Date.now() / 1000) + 86_400 * 30;
 
 function setup() {
-  const folder = mkdtempSync(join(tmpdir(), "omb-cookie-flow-"));
+  const folder = mkdtempSync(join(tmpdir(), "aibot-cookie-flow-"));
   folders.push(folder);
   const root = join(folder, ".config", "google-chrome");
   localState(root, { Default: "Person" });

@@ -20,8 +20,23 @@ import * as AttachmentPreview from "./AttachmentPreview";
 import * as OutsideWorkspaceProbe from "./outside-workspace-probe";
 import { messageReferencesFile } from "../../server/message-file";
 
-// Most of this file pins Advanced mode's chrome; the Simple code block has its own tests below.
-const mode = vi.hoisted(() => ({ advanced: true }));
+async function codeMenuHtml(element: React.ReactNode): Promise<string> {
+  const initial = renderToStaticMarkup(element);
+  const host = document.createElement("div"), root = createRoot(host);
+  document.body.append(host);
+  try {
+    await act(async () => root.render(element));
+    const more = host.querySelector<HTMLButtonElement>('button[aria-label="More"]');
+    expect(more).not.toBeNull();
+    await act(async () => more!.click());
+    const menu = document.querySelector('[role="menu"]');
+    expect(menu).not.toBeNull();
+    return initial + menu!.outerHTML;
+  } finally {
+    await act(async () => root.unmount());
+    host.remove();
+  }
+}
 
 vi.mock("react", async (importOriginal) => {
   const react = await importOriginal<typeof React>();
@@ -615,7 +630,7 @@ describe("application and rejected Markdown links", () => {
 });
 
 describe("a bot's link to a page it published", () => {
-  const PAGE = "https://abcdefghijklmnopqrstuvwxyz.mausbot.page/";
+  const PAGE = "https://dashboard.example.test/";
   const text = `Here is your dashboard: [Sales dashboard](${PAGE})`;
   async function clickPage(store?: Parameters<typeof BotEditorStore>[0]["value"]) {
     const host = document.createElement("div");
@@ -626,6 +641,8 @@ describe("a bot's link to a page it published", () => {
       await act(async () => root.render(store ? createElement(BotEditorStore, { value: store, children: markdown }) : markdown));
       const link = host.querySelector<HTMLAnchorElement>(`a[href="${PAGE}"]`)!;
       expect(link.textContent).toBe("Sales dashboard");
+      expect(link.target).toBe("_blank");
+      expect(link.rel).toContain("noreferrer");
       const click = new MouseEvent("click", { bubbles: true, cancelable: true });
       await act(async () => { link.dispatchEvent(click); });
       return click;
@@ -635,15 +652,15 @@ describe("a bot's link to a page it published", () => {
     }
   }
 
-  it("in the desktop app, opens like the card's Open: in the bot's browser panel, never as a message", async () => {
+  it("keeps a web link independent of the bot's computer and conversation", async () => {
     const openExternal = vi.fn(async () => {});
     window.ogb = { platform: "win32", openExternal } as unknown as typeof window.ogb;
     const dispatch = vi.fn();
     try {
       const state = { ...initialState, selectedId: "pepper", bots: [{ id: "pepper" }], config: { features: { browser: true }, browserEngine: { kind: "engine" } } };
       const click = await clickPage({ state, dispatch, flushBotPatches: async () => null, refreshInstances: async () => {}, refreshModels: async () => {} } as never);
-      expect(click.defaultPrevented).toBe(true);
-      expect(dispatch.mock.calls).toEqual([[{ type: "toggleComputer", open: true }]]);
+      expect(click.defaultPrevented).toBe(false);
+      expect(dispatch).not.toHaveBeenCalled();
       expect(openExternal).not.toHaveBeenCalled();
     } finally {
       delete window.ogb;
@@ -654,8 +671,8 @@ describe("a bot's link to a page it published", () => {
     const opened = vi.spyOn(window, "open").mockReturnValue(null);
     try {
       const click = await clickPage();
-      expect(click.defaultPrevented).toBe(true);
-      expect(opened).toHaveBeenCalledWith(PAGE, "_blank", "noopener,noreferrer");
+      expect(click.defaultPrevented).toBe(false);
+      expect(opened).not.toHaveBeenCalled();
     } finally {
       opened.mockRestore();
     }
@@ -772,14 +789,14 @@ describe("ChatMarkdown attachments", () => {
     const preview = vi.spyOn(AttachmentPreview, "MarkdownImagePreview");
     try {
       const html = renderToStaticMarkup(createElement(ChatMarkdown, {
-        text: "[Report](C:\\Users\\Maus\\.openmausbot\\report.md)\n\n![Chart](C:\\Users\\Maus\\.openmausbot\\chart.png)",
+        text: "[Report](C:\\Users\\Maus\\.aibot\\report.md)\n\n![Chart](C:\\Users\\Maus\\.aibot\\chart.png)",
         message: { threadId: "thread-1", messageId: "message-1" },
       }));
       expect(html).toContain('title="Preview: report.md"');
       expect(html).not.toContain('href=""');
       expect(html).not.toContain("Image unavailable");
-      expect(save.mock.calls[0]?.[0]).toBe("C:\\Users\\Maus\\.openmausbot\\report.md");
-      expect(preview.mock.calls[0]?.[0].filePath).toBe("C:\\Users\\Maus\\.openmausbot\\chart.png");
+      expect(save.mock.calls[0]?.[0]).toBe("C:\\Users\\Maus\\.aibot\\report.md");
+      expect(preview.mock.calls[0]?.[0].filePath).toBe("C:\\Users\\Maus\\.aibot\\chart.png");
     } finally {
       save.mockRestore();
       preview.mockRestore();
@@ -829,7 +846,7 @@ describe("ChatMarkdown attachments", () => {
     const cases: Array<[string, string]> = [
       ["I saved the report to /Users/maus/reports/q3.md, have a look.", "/Users/maus/reports/q3.md"],
       ["It's in `/Users/maus/My Reports/q3 final.md`.", "/Users/maus/My Reports/q3 final.md"],
-      [String.raw`Written to C:\Users\Maus\.openmausbot\report.md.`, String.raw`C:\Users\Maus\.openmausbot\report.md`],
+      [String.raw`Written to C:\Users\Maus\.aibot\report.md.`, String.raw`C:\Users\Maus\.aibot\report.md`],
       [String.raw`It's on \\fileserver\team\plans\roadmap.docx now.`, String.raw`\\fileserver\team\plans\roadmap.docx`],
       [String.raw`Saved /tmp/out/my\_notes.md`, "/tmp/out/my_notes.md"],
     ];
@@ -1088,75 +1105,71 @@ describe("ChatMarkdown code blocks", () => {
   it.each([
     ["tsx", "TypeScript (TSX)"],
     ["averylongunknownlanguageidentifier", "Averylongunknownlanguageidentifier"],
-  ])("lets the %s badge shrink without wrapping the count or controls", (lang, label) => {
-    const html = renderToStaticMarkup(createElement(CodeBlock, {
+  ])("keeps the %s language and line count in the menu while Copy stays reachable", async (lang, label) => {
+    const html = await codeMenuHtml(createElement(CodeBlock, {
       code: "first\nsecond", lang,
     }));
-    const badge = html.match(/<span[^>]*title="[^"]*"[^>]*>/)?.[0];
-    expect(badge).toContain(`title="${label}"`);
-    expect(badge).toContain("min-w-0 truncate");
-    expect(html).toContain("flex min-w-0 flex-1 items-center gap-2");
-    expect(html).toMatch(/<span class="[^"]*shrink-0 whitespace-nowrap[^"]*">2 lines<\/span>/);
-    expect(html).toContain("flex shrink-0 items-center gap-1 whitespace-nowrap");
-    expect(html).toContain('aria-label="Copy code to clipboard"');
-    expect(html).toContain('aria-label="Wrap long lines"');
+    expect(html).toContain(`${label} · 2 lines`);
+    expect(html).toContain('data-menu-key="about"');
+    expect(html).toContain('aria-label="Copy code"');
+    expect(html).toContain('data-menu-key="wrap"');
   });
 
-  it.each([["c++", "C++"], ["c#", "C#"]])("preserves punctuation in the %s fence label", (lang, label) => {
-    const html = renderToStaticMarkup(createElement(ChatMarkdown, {
+  it.each([["c++", "C++"], ["c#", "C#"]])("preserves punctuation in the %s fence label", async (lang, label) => {
+    const html = await codeMenuHtml(createElement(ChatMarkdown, {
       text: `\`\`\`${lang}\nint value = 1;\n\`\`\``,
     }));
-    expect(html).toContain(`>${label}</span>`);
+    expect(html).toContain(`${label} · 1 line`);
   });
 
-  it("counts deliberate blank lines before the closing fence", () => {
-    const html = renderToStaticMarkup(createElement(ChatMarkdown, {
+  it("counts deliberate blank lines before the closing fence", async () => {
+    const html = await codeMenuHtml(createElement(ChatMarkdown, {
       text: "```ts\nconst x = 1;\n\n```",
     }));
     expect(html).toContain("2 lines");
     expect(html).toContain("const x = 1;\n</pre>");
   });
 
-  it("renders normalized language badge, line count, and accessible buttons for fenced code", () => {
-    const html = renderToStaticMarkup(createElement(ChatMarkdown, {
+  it("renders the language, line count, and code actions in the menu", async () => {
+    const html = await codeMenuHtml(createElement(ChatMarkdown, {
       text: "```ts\nconst x: number = 42;\nconsole.log(x);\n```",
     }));
 
     expect(html).toContain("TypeScript");
     expect(html).toContain("2 lines");
-    expect(html).toContain('aria-label="Copy code to clipboard"');
-    expect(html).toContain('aria-label="Wrap long lines"');
-    expect(html).toContain('aria-label="Download snippet as file"');
+    expect(html).toContain('aria-label="Copy code"');
+    expect(html).toContain("Wrap lines");
+    expect(html).toContain("Save as file");
     expect(html).toContain('title="Copy code"');
-    expect(html).toContain('title="Download snippet as file"');
+    expect(html).toContain('data-menu-key="save"');
     expect(html).toContain('type="button"');
   });
 
-  it("renders singular line count and handles unknown or omitted language identifiers", () => {
-    const htmlUnknown = renderToStaticMarkup(createElement(ChatMarkdown, {
+  it("renders singular line count and handles unknown or omitted language identifiers", async () => {
+    const htmlUnknown = await codeMenuHtml(createElement(ChatMarkdown, {
       text: "```zig\nconst std = @import(\"std\");\n```",
     }));
     expect(htmlUnknown).toContain("Zig");
     expect(htmlUnknown).toContain("1 line");
 
-    const htmlOmitted = renderToStaticMarkup(createElement(ChatMarkdown, {
+    const htmlOmitted = await codeMenuHtml(createElement(ChatMarkdown, {
       text: "```\necho plain\n```",
     }));
     expect(htmlOmitted).toContain("Code");
     expect(htmlOmitted).toContain("1 line");
   });
 
-  it("renders CodeBlock component directly with proper structure and accessibility", () => {
-    const html = renderToStaticMarkup(createElement(CodeBlock, {
+  it("renders CodeBlock component directly with proper structure and accessibility", async () => {
+    const html = await codeMenuHtml(createElement(CodeBlock, {
       code: "line1\nline2\nline3\n",
       lang: "py",
     }));
 
     expect(html).toContain("Python");
     expect(html).toContain("4 lines");
-    expect(html).toContain('aria-label="Copy code to clipboard"');
-    expect(html).toContain('aria-label="Wrap long lines"');
-    expect(html).toContain('aria-label="Download snippet as file"');
+    expect(html).toContain('aria-label="Copy code"');
+    expect(html).toContain('data-menu-key="wrap"');
+    expect(html).toContain('data-menu-key="save"');
     expect(html).toContain("line1\nline2\nline3");
   });
 });
@@ -1168,7 +1181,7 @@ describe("a fence's wrap directive", () => {
     }));
 
     expect(html).toContain("whitespace-pre-wrap break-words overflow-x-hidden");
-    expect(html).toContain('aria-pressed="true"');
+    expect(html).toContain('data-code-plate');
     expect(html).not.toContain("overflow-x-auto");
   });
 
@@ -1184,8 +1197,7 @@ describe("a fence's wrap directive", () => {
       }));
 
       expect(html).toContain("whitespace-pre-wrap break-words overflow-x-hidden");
-      expect(html).toContain('aria-pressed="true"');
-      expect(html).toContain('title="Text"');
+      expect(html).toContain('data-code-plate');
       expect(html).not.toContain('title="Wrap"');
       for (const callback of effects.splice(0)) cleanup.push(callback());
       await vi.waitFor(() => expect(shiki.codeToHtml).toHaveBeenCalledWith(
@@ -1214,7 +1226,7 @@ describe("a fence's wrap directive", () => {
 
     expect(html).toContain("overflow-x-auto");
     expect(html).not.toContain("whitespace-pre-wrap");
-    expect(html).toContain('aria-pressed="false"');
+    expect(html).toContain('data-code-plate');
   });
 
   it("a mermaid fence carrying a wrap token still renders the diagram", () => {
@@ -1222,7 +1234,7 @@ describe("a fence's wrap directive", () => {
       text: "```mermaid wrap\nflowchart LR\n  Ship-->Sea\n```",
     }));
 
-    expect(html).toContain('title="Mermaid diagram"');
+    expect(html).toContain('aria-label="Copy diagram source"');
     expect(html).toContain("flowchart LR");
     expect(html).not.toContain('aria-label="Wrap long lines"');
     expect(html).not.toContain('aria-label="Download snippet as file"');
@@ -1234,8 +1246,7 @@ describe("a fence's wrap directive", () => {
     expect(getSnippetFileName(parseFenceInfo("text", "wrap").lang)).toBe("snippet.text");
   });
 
-  const wrapButton = (host: HTMLElement) =>
-    host.querySelector<HTMLButtonElement>('button[aria-pressed]')!;
+  const wrapped = (host: HTMLElement) => Boolean(host.querySelector('.chat-code-block .whitespace-pre-wrap'));
 
   it("a block already on screen opens wrapped when the fence gains a wrap token", async () => {
     const host = document.createElement("div");
@@ -1243,11 +1254,11 @@ describe("a fence's wrap directive", () => {
     const root = createRoot(host);
     try {
       await act(async () => root.render(createElement(ChatMarkdown, { text: "```text\nalpha beta\n```" })));
-      expect(wrapButton(host).getAttribute("aria-pressed")).toBe("false");
+      expect(wrapped(host)).toBe(false);
       expect(host.innerHTML).toContain("overflow-x-auto");
 
       await act(async () => root.render(createElement(ChatMarkdown, { text: "```text wrap\nalpha beta\n```" })));
-      expect(wrapButton(host).getAttribute("aria-pressed")).toBe("true");
+      expect(wrapped(host)).toBe(true);
       expect(host.innerHTML).toContain("whitespace-pre-wrap break-words overflow-x-hidden");
       expect(host.innerHTML).not.toContain("overflow-x-auto");
     } finally {
@@ -1262,10 +1273,10 @@ describe("a fence's wrap directive", () => {
     const root = createRoot(host);
     try {
       await act(async () => root.render(createElement(ChatMarkdown, { text: "```text wrap\nalpha beta\n```" })));
-      expect(wrapButton(host).getAttribute("aria-pressed")).toBe("true");
+      expect(wrapped(host)).toBe(true);
 
       await act(async () => root.render(createElement(ChatMarkdown, { text: "```text\nalpha beta\n```" })));
-      expect(wrapButton(host).getAttribute("aria-pressed")).toBe("false");
+      expect(wrapped(host)).toBe(false);
       expect(host.innerHTML).toContain("overflow-x-auto");
       expect(host.innerHTML).not.toContain("whitespace-pre-wrap break-words overflow-x-hidden");
     } finally {
@@ -1280,11 +1291,14 @@ describe("a fence's wrap directive", () => {
     const root = createRoot(host);
     try {
       await act(async () => root.render(createElement(ChatMarkdown, { text: "```text wrap\nalpha\n```" })));
-      await act(async () => wrapButton(host).click());
-      expect(wrapButton(host).getAttribute("aria-pressed")).toBe("false");
+      await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label="More"]')!.click());
+      const wrap = document.querySelector<HTMLButtonElement>('[data-menu-key="wrap"]');
+      expect(wrap?.textContent).toContain("Wrap lines");
+      await act(async () => wrap!.click());
+      expect(wrapped(host)).toBe(false);
 
       await act(async () => root.render(createElement(ChatMarkdown, { text: "```text wrap\nalpha beta gamma\n```" })));
-      expect(wrapButton(host).getAttribute("aria-pressed")).toBe("false");
+      expect(wrapped(host)).toBe(false);
       expect(host.innerHTML).toContain("overflow-x-auto");
     } finally {
       await act(async () => root.unmount());
@@ -1299,7 +1313,7 @@ describe("bidi: message content carries its own direction", () => {
   it("goes with the script that has more words, so an Arabic answer opening on a Latin name stays right-to-left", () => {
     expect(textDirection("Chrome 158 هو الإصدار الأحدث من المتصفح")).toBe("rtl");
     expect(textDirection("Node.js بيئة تشغيل لجافاسكريبت على الخادم")).toBe("rtl");
-    expect(textDirection("OpenMausBot v0.1.169 صدر في 2026-11-18 مع إصلاحات كثيرة")).toBe("rtl");
+    expect(textDirection("AI Bot v0.1.169 صدر في 2026-11-18 مع إصلاحات كثيرة")).toBe("rtl");
     expect(textDirection("The Arabic word مرحبا means hello")).toBe("ltr");
     expect(textDirection("שלום is how you say hello in Hebrew, among other things")).toBe("ltr");
   });
@@ -1498,7 +1512,7 @@ describe("mermaid diagrams", () => {
     const html = renderToStaticMarkup(createElement(ChatMarkdown, {
       text: "```mermaid\nflowchart LR\n  Ship-->Sea\n```",
     }));
-    expect(html).toContain('title="Mermaid diagram"');
+    expect(html).toContain('aria-label="Copy diagram source"');
     expect(html).toContain("flowchart LR");
     expect(html).not.toContain('aria-label="Wrap long lines"');
   });
@@ -1507,7 +1521,7 @@ describe("mermaid diagrams", () => {
     const html = renderToStaticMarkup(createElement(ChatMarkdown, {
       text: "```Mermaid\nflowchart LR\n  Ship-->Sea\n```",
     }));
-    expect(html).toContain('title="Mermaid diagram"');
+    expect(html).toContain('aria-label="Copy diagram source"');
   });
 
   it("keeps ordinary fenced code on the highlighter path", () => {
@@ -1515,7 +1529,7 @@ describe("mermaid diagrams", () => {
       text: "```ts\nconst sea = true;\n```",
     }));
     expect(html).not.toContain("Mermaid diagram");
-    expect(html).toContain('aria-label="Copy code to clipboard"');
+    expect(html).toContain('aria-label="Copy code"');
   });
 });
 
@@ -1550,14 +1564,10 @@ it("renders mermaid strictly and serves repeat views from cache", async () => {
   }
 });
 
-describe("Simple mode's code block", () => {
-  const simple = (render: () => string) => {
-    mode.advanced = false;
-    try { return render(); } finally { mode.advanced = true; }
-  };
+describe("the code block's hover plate", () => {
 
   it("drops the header bar for a quiet surface, with Copy and a ⋯ menu on a hover plate", () => {
-    const html = simple(() => renderToStaticMarkup(createElement(CodeBlock, { code: "const a = 1;", lang: "js" })));
+    const html = renderToStaticMarkup(createElement(CodeBlock, { code: "const a = 1;", lang: "js" }));
     expect(html).toMatch(/class="chat-code-block group\/code relative my-2\.5 overflow-hidden rounded-xl bg-ink\/\[0\.04\]"/);
     expect(html).not.toContain("border-hairline");
     expect(html).not.toContain('aria-label="Wrap long lines"');
@@ -1572,7 +1582,7 @@ describe("Simple mode's code block", () => {
   });
 
   it("gives a diagram the same plate instead of its header", () => {
-    const html = simple(() => renderToStaticMarkup(createElement(ChatMarkdown, { text: "```mermaid\ngraph TD; A-->B\n```" })));
+    const html = renderToStaticMarkup(createElement(ChatMarkdown, { text: "```mermaid\ngraph TD; A-->B\n```" }));
     expect(html).toContain("data-code-plate");
     expect(html).toContain('aria-label="Copy diagram source"');
     expect(html).not.toContain('title="Mermaid diagram"');

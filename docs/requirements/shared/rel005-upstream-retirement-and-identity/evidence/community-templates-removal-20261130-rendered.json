@@ -1,0 +1,58 @@
+{
+  "scope": "Isolated Electron and temporary workspace; no requests to community endpoints; one temporary Inbox Bot created",
+  "checks": [
+    {
+      "label": "Desktop gallery retains 13 ready-made Bots without community content or requests",
+      "locale": "zh",
+      "readyCount": 13,
+      "communityCards": 0,
+      "communityText": false,
+      "communityRequests": [],
+      "columns": 4,
+      "width": 1150,
+      "documentWidth": 1150,
+      "bodyWidth": 1030,
+      "bodyClientWidth": 1030
+    },
+    {
+      "label": "Unmatched search gives an empty state and clearing restores ready-made Bots"
+    },
+    {
+      "label": "Filtering, keyboard preview and Back preserve category and focus without creating"
+    },
+    {
+      "label": "Chinese narrow gallery retains one column and no community remnants",
+      "locale": "zh",
+      "readyCount": 13,
+      "communityCards": 0,
+      "communityText": false,
+      "communityRequests": [],
+      "columns": 1,
+      "width": 430,
+      "documentWidth": 430,
+      "bodyWidth": 388,
+      "bodyClientWidth": 388
+    },
+    {
+      "label": "Creating a ready-made Bot preserves template data and paused routines without community requests",
+      "botId": "9f7d1abb-a504-4531-bdf4-607aa030051e"
+    },
+    {
+      "label": "English dark narrow gallery omits community content and requests",
+      "locale": "en",
+      "readyCount": 13,
+      "communityCards": 0,
+      "communityText": false,
+      "communityRequests": [],
+      "columns": 1,
+      "width": 430,
+      "documentWidth": 430,
+      "bodyWidth": 388,
+      "bodyClientWidth": 388
+    },
+    {
+      "label": "English dark empty search remains usable without community requests"
+    }
+  ],
+  "status": "passed"
+}

@@ -1,0 +1,109 @@
+{
+  "removedTemplates": [
+    "analyst",
+    "design-critic"
+  ],
+  "remainingBuiltInTemplates": 0,
+  "deleted": [
+    "src/lib/ready-bots.ts",
+    "src/lib/bot-roles.ts",
+    "src/components/ReadyBotGallery.tsx",
+    "src/components/ReadyBotPreview.tsx",
+    "src/lib/ready-bots.test.ts",
+    "src/lib/bot-roles.test.ts",
+    "src/components/ReadyBotGallery.test.ts",
+    "src/components/ReadyBotPreview.dom.test.ts"
+  ],
+  "localeChanges": [
+    {
+      "path": "src/locales/en.json",
+      "removed": [
+        "newBot.builtInRoles",
+        "readyBots.title",
+        "readyBots.subtitle",
+        "readyBots.categories",
+        "readyBots.all",
+        "readyBots.category.work",
+        "readyBots.category.design",
+        "readyBots.add",
+        "readyBots.addAria",
+        "readyBots.viewAria",
+        "readyBots.try",
+        "readyBots.worksWith",
+        "readyBots.pausedRoutine",
+        "readyBots.preview.readOnly",
+        "readyBots.preview.empty",
+        "readyBots.preview.soulHint",
+        "readyBots.preview.memoryHint",
+        "readyBots.preview.skillsHint",
+        "readyBots.preview.routinesHint",
+        "readyBots.preview.apps",
+        "readyBots.preview.appsHint",
+        "readyBots.preview.appsNote",
+        "readyBots.preview.disabled",
+        "templates.search",
+        "templates.noneFound",
+        "templates.tryDifferentSearch",
+        "readyBots.bot.analyst.title",
+        "readyBots.bot.analyst.description",
+        "readyBots.bot.analyst.try",
+        "readyBots.bot.design-critic.title",
+        "readyBots.bot.design-critic.description",
+        "readyBots.bot.design-critic.try"
+      ],
+      "added": [
+        "templates.empty"
+      ],
+      "outOfScopeChangedKeys": [
+        "aiServices.imagesGroup",
+        "aiServices.decisionsGroup"
+      ],
+      "scope": "Only built-in template keys are verified and changed by this task; concurrent unrelated edits are preserved."
+    },
+    {
+      "path": "src/locales/zh.json",
+      "removed": [
+        "newBot.builtInRoles",
+        "readyBots.title",
+        "readyBots.subtitle",
+        "readyBots.categories",
+        "readyBots.all",
+        "readyBots.category.work",
+        "readyBots.category.design",
+        "readyBots.add",
+        "readyBots.addAria",
+        "readyBots.viewAria",
+        "readyBots.try",
+        "readyBots.worksWith",
+        "readyBots.pausedRoutine",
+        "readyBots.preview.readOnly",
+        "readyBots.preview.empty",
+        "readyBots.preview.soulHint",
+        "readyBots.preview.memoryHint",
+        "readyBots.preview.skillsHint",
+        "readyBots.preview.routinesHint",
+        "readyBots.preview.apps",
+        "readyBots.preview.appsHint",
+        "readyBots.preview.appsNote",
+        "readyBots.preview.disabled",
+        "templates.search",
+        "templates.noneFound",
+        "templates.tryDifferentSearch",
+        "readyBots.bot.analyst.title",
+        "readyBots.bot.analyst.description",
+        "readyBots.bot.analyst.try",
+        "readyBots.bot.design-critic.title",
+        "readyBots.bot.design-critic.description",
+        "readyBots.bot.design-critic.try"
+      ],
+      "added": [
+        "templates.empty"
+      ],
+      "outOfScopeChangedKeys": [
+        "aiServices.imagesGroup",
+        "aiServices.decisionsGroup"
+      ],
+      "scope": "Only built-in template keys are verified and changed by this task; concurrent unrelated edits are preserved."
+    }
+  ]
+}

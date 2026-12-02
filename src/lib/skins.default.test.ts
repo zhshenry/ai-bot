@@ -12,7 +12,7 @@ async function boot() {
   const skins = await import("./skins");
   
   skins.applySkinChoice(skins.readSkinChoice());
-  return { skin: document.documentElement.dataset.skin, advanced: false, stored: values.get("omb-skin") };
+  return { skin: document.documentElement.dataset.skin, advanced: false, stored: values.get("aibot-skin") };
 }
 
 function setOsDark(dark: boolean) {
@@ -56,7 +56,7 @@ describe("default skin", () => {
   });
 
   it.each([false, true])("pins an old system preference to its current skin once (dark: %s)", async (dark) => {
-    values.set("omb-skin", "system");
+    values.set("aibot-skin", "system");
     os.dark = dark;
     const skin = dark ? "midnight" : "daylight";
     expect(await boot()).toMatchObject({ skin, stored: skin });
@@ -71,27 +71,27 @@ describe("default skin", () => {
     skins.applySkin("meadow");
     setOsDark(true);
     expect(document.documentElement.dataset.skin).toBe("meadow");
-    expect(values.get("omb-skin")).toBe("meadow");
+    expect(values.get("aibot-skin")).toBe("meadow");
   });
 
   it("keeps an install that ran before in Midnight when nobody picked a skin", async () => {
-    values.set("omb-skin", "midnight");
+    values.set("aibot-skin", "midnight");
     expect(await boot()).toMatchObject({ skin: "midnight", stored: "midnight" });
   });
 
   it("keeps Midnight for an earlier install whose saved skin is missing or no longer exists", async () => {
-    values.set("omb-installed", "2026-01-01T00:00:00.000Z");
-    expect(await boot()).toEqual({ skin: "midnight", advanced: true, stored: "midnight" });
-    values.set("omb-skin", "retired-skin");
+    values.set("aibot-installed", "2026-01-01T00:00:00.000Z");
+    expect(await boot()).toEqual({ skin: "midnight", advanced: false, stored: "midnight" });
+    values.set("aibot-skin", "retired-skin");
     expect(await boot()).toMatchObject({ skin: "midnight", stored: "midnight" });
   });
 
   it("always honours a skin someone chose", async () => {
-    values.set("omb-skin", "lagoon");
+    values.set("aibot-skin", "lagoon");
     expect(await boot()).toMatchObject({ skin: "lagoon" });
     values.clear();
-    values.set("omb-skin", "midnight");
-    values.set("omb-advanced-mode", "0");
+    values.set("aibot-skin", "midnight");
+    values.set("aibot-advanced-mode", "0");
     expect(await boot()).toMatchObject({ skin: "midnight", advanced: false });
   });
 

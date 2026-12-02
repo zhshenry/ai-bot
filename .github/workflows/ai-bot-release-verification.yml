@@ -37,7 +37,18 @@ jobs:
           node-version: '24'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: node tooling/ci-context.mjs
+      - name: Load verification tools from this workflow revision
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Path scripts/release -Force | Out-Null
+          foreach ($file in @('ci-context.mjs', 'check-evidence.mjs', 'installed-acceptance.mjs', 'desktop-verification.mjs')) {
+            $tool = gh api "repos/$env:GITHUB_REPOSITORY/contents/scripts/release/${file}?ref=$env:GITHUB_SHA" | ConvertFrom-Json
+            if ($LASTEXITCODE -ne 0 -or $tool.encoding -ne 'base64') { throw "Could not load the exact verification tool: $file" }
+            [IO.File]::WriteAllBytes((Join-Path (Get-Location) "scripts/release/$file"), [Convert]::FromBase64String($tool.content))
+          }
+      - run: node scripts/release/ci-context.mjs
       - name: Download and verify release assets
         shell: pwsh
         env:
@@ -45,16 +56,9 @@ jobs:
           AI_BOT_RELEASE_CHANNEL: ${{ inputs.channel }}
         run: |
           $stage = if ($env:AI_BOT_RELEASE_CHANNEL -eq 'draft') { '--verify-draft' } else { '--verify' }
-          node tooling/publish.mjs $stage --remote-only
+          $publisher = if (Test-Path -LiteralPath scripts/release/publish.mjs) { 'scripts/release/publish.mjs' } else { 'tooling/publish.mjs' }
+          node $publisher $stage --remote-only
           if ($LASTEXITCODE -ne 0) { throw 'Release download verification failed' }
-      - name: Load the acceptance harness from this workflow revision
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $acceptance = gh api "repos/$env:GITHUB_REPOSITORY/contents/tooling/installed-acceptance.mjs?ref=$env:GITHUB_SHA" | ConvertFrom-Json
-          if ($LASTEXITCODE -ne 0 -or $acceptance.encoding -ne 'base64') { throw 'Could not load the exact acceptance harness' }
-          [IO.File]::WriteAllBytes((Join-Path (Get-Location) 'tooling/installed-acceptance.mjs'), [Convert]::FromBase64String($acceptance.content))
       - name: Install those downloaded bytes without a rebuild
         shell: pwsh
         env:
@@ -64,12 +68,12 @@ jobs:
           $suffix = if ($env:AI_BOT_RELEASE_CHANNEL -eq 'draft') { 'draft' } else { 'published' }
           $installer = "release/downloads/$env:AI_BOT_RELEASE_TAG-$suffix/AI-Bot-$version-setup.exe"
           $candidate = (git rev-parse HEAD).Trim()
-          node tooling/installed-acceptance.mjs --installer $installer --candidate $candidate
+          node scripts/release/installed-acceptance.mjs --installer $installer --candidate $candidate
           if ($LASTEXITCODE -ne 0) { throw 'Downloaded installer acceptance failed' }
       - name: Bound the verification reports and screenshots
         if: always()
         id: evidence
-        run: node tooling/check-evidence.mjs
+        run: node scripts/release/check-evidence.mjs
       - uses: actions/upload-artifact@v4
         if: always() && steps.evidence.outcome == 'success'
         with:

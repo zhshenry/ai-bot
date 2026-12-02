@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
-export const CHROME_PATH = process.env.OMB_CDP_CHROME ?? (process.platform === "win32" ? join(process.env.PROGRAMFILES ?? "C:/Program Files", "Google", "Chrome", "Application", "chrome.exe") : "/usr/bin/google-chrome");
+export const CHROME_PATH = process.env.AI_BOT_CDP_CHROME ?? (process.platform === "win32" ? join(process.env.PROGRAMFILES ?? "C:/Program Files", "Google", "Chrome", "Application", "chrome.exe") : "/usr/bin/google-chrome");
 
 export interface HeadlessPage {
   send: (method: string, params?: object) => Promise<any>;

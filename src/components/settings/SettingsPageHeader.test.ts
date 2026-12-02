@@ -59,7 +59,7 @@ describe("the page's one action", () => {
       page: pageById("desktops"), ctx: fullContext({ }), place: { name: "This computer", kind: "computer", color: null, named: false }, narrow, sub,
       action: createElement("button", { type: "button", "data-test-action": "" }, "Add a device"),
     })));
-    const found = { title: host.querySelector("#settings-page-title"), action: host.querySelector("[data-test-action]"), scope: host.querySelector("[data-settings-scope]") };
+    const found = { title: host.querySelector("#settings-page-title"), action: host.querySelector("[data-test-action]"), header: host.querySelector("[data-settings-header]") };
     return { ...found, done: () => { act(() => root.unmount()); host.remove(); } };
   };
 
@@ -69,10 +69,10 @@ describe("the page's one action", () => {
     done();
   });
 
-  it("sits beside the scope line where the window's own header holds the title", () => {
-    const { title, action, scope, done } = draw(true);
+  it("stays available below the window's own header in a narrow window", () => {
+    const { title, action, header, done } = draw(true);
     expect(title).toBeNull();
-    expect(action?.closest("[data-settings-header-action]")?.parentElement).toBe(scope?.parentElement);
+    expect(action?.closest("[data-settings-header-action]")?.parentElement).toBe(header);
     done();
   });
 

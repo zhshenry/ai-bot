@@ -20,7 +20,7 @@ const desktop = randomUUID(), lending = randomUUID();
 const notes = randomUUID(), big = randomUUID(), docs = randomUUID();
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), "omb-lent-copies-"));
+  dir = mkdtempSync(join(tmpdir(), "aibot-lent-copies-"));
   now = Date.UTC(2026, 9, 27, 12);
   const store = new CloudSyncStore({ dataDir: join(dir, "data"), root: join(dir, "Synced") });
   const folder = store.register({ computerId: randomUUID(), computerName: "Ash-MBP", pcPath: "/Users/ash/Notes", name: "Notes" });
@@ -62,7 +62,7 @@ describe("a lent folder while its computer is away", () => {
       { folder_id: big, name: "Photos", write: false, copy: null },
       { folder_id: docs, name: "Docs", write: false, copy: "from 2 h ago" },
     ] }]);
-    expect(away.say).toContain("Their Mac Ash-MBP is away, but the folders it lends still work from the Cloud's copy");
+    expect(away.say).toContain("Their PC Ash-MBP is away, but the folders it lends still work from the Cloud's copy");
     expect(copies.away(OWNER, [{ id: lending, name: "Ash-MBP" }])).toEqual({});
     // Lending saved again on the Mac has a new id: the same computer by name is still online.
     expect(copies.away(OWNER, [{ id: randomUUID(), name: "Ash-MBP" }])).toEqual({});
@@ -74,7 +74,7 @@ describe("a lent folder while its computer is away", () => {
     for (const action of ["edit_file", "append_file", "delete_file"]) {
       const refused = await op(action, { path: "plan.md" });
       expect(refused.isError).toBe(true);
-      expect(refused.content[0].text).toBe(`${action} needs their Mac on. While it's away, read the file and write it whole with write_file.`);
+      expect(refused.content[0].text).toBe(`${action} needs their PC on. While it's away, read the file and write it whole with write_file.`);
       expect((await copies.answer({ action, computer_id: lending, folder_id: docs, path: "a.md" }, OWNER)!).content[0].text).toBe("This folder is read-only.");
       expect((await copies.answer({ action, computer_id: randomUUID(), folder_id: notes, path: "plan.md" }, OWNER)!).content[0].text).toContain("use its computer_id");
       expect((await copies.answer({ action, computer_id: lending, folder_id: notes, path: "plan.md" }, OWNER, [{ id: randomUUID(), name: "Ash-MBP" }])!).content[0].text).toContain("is on again");
@@ -84,7 +84,7 @@ describe("a lent folder while its computer is away", () => {
   it("reads and lists from the copy and says how fresh it is", async () => {
     const read = body(await op("read_file", { path: "plan.md" }));
     expect(read).toMatchObject({ content: "the plan", bytes: 8, sha256: sha("the plan"), from: "the Cloud's copy, from 2 h ago" });
-    expect(read.note).toContain("Their Mac is away, so this comes from the Cloud's copy (from 2 h ago)");
+    expect(read.note).toContain("Their PC is away, so this comes from the Cloud's copy (from 2 h ago)");
     expect(body(await op("read_file", { path: "./drafts/intro.md" })).content).toBe("intro");
     expect(body(await op("list_files")).entries).toEqual([{ name: "drafts", type: "directory" }, { name: "plan.md", type: "file" }]);
     expect(body(await op("list_files", { path: "drafts" })).entries).toEqual([{ name: "intro.md", type: "file" }]);
@@ -93,11 +93,11 @@ describe("a lent folder while its computer is away", () => {
   it("says a file that isn't in the copy, or a folder kept only on the computer, waits for it", async () => {
     const missing = await op("read_file", { path: "node_modules/x/index.js" });
     expect(missing.isError).toBe(true);
-    expect(missing.content[0].text).toContain("only on their Mac");
-    expect(missing.content[0].text).toContain("you'll get it when their Mac is on");
+    expect(missing.content[0].text).toContain("only on their PC");
+    expect(missing.content[0].text).toContain("you'll get it when their PC is on");
     const live = await copies.answer({ action: "read_file", computer_id: lending, folder_id: big, path: "a.jpg" }, OWNER)!;
     expect(live.isError).toBe(true);
-    expect(live.content[0].text).toBe("Photos is only on their Mac: it is too big to keep a copy on the Cloud. Tell them in a few words that you'll get it when their Mac is on.");
+    expect(live.content[0].text).toBe("Photos is only on their PC: it is too big to keep a copy on the Cloud. Tell them in a few words that you'll get it when their PC is on.");
     // Not a folder action, or not a lent folder: the usual offline answer.
     expect(copies.answer({ action: "run_command", folder_id: notes }, OWNER)).toBeNull();
     expect(copies.answer({ action: "read_file", folder_id: randomUUID(), path: "plan.md" }, OWNER)).toBeNull();
@@ -113,7 +113,10 @@ describe("a lent folder while its computer is away", () => {
 
   it("never leaves the folder, and never follows a link", async () => {
     for (const path of ["../folders.json", "/etc/passwd", "a\\b", "drafts/../../x"]) expect((await op("read_file", { path })).isError, path).toBe(true);
-    symlinkSync("/etc", join(copy, "etc"));
+    const outside = join(dir, "outside");
+    mkdirSync(outside);
+    writeFileSync(join(outside, "hosts"), "outside the shared folder");
+    symlinkSync(outside, join(copy, "etc"), process.platform === "win32" ? "junction" : "dir");
     const linked = await op("read_file", { path: "etc/hosts" });
     expect(linked.isError).toBe(true);
     expect(linked.content[0].text).toContain("Symbolic links");
@@ -122,7 +125,7 @@ describe("a lent folder while its computer is away", () => {
   it("stages a write to a folder lent with editing, reads it back, and refuses what a live write refuses", async () => {
     const saved = body(await op("write_file", { path: "drafts/new.md", content: "a bot's draft" }));
     expect(saved).toMatchObject({ written: true, sha256: sha("a bot's draft"), saved: "on the Cloud" });
-    expect(saved.note).toContain("saved; it'll reach your Mac when it's on");
+    expect(saved.note).toContain("saved; it'll reach your PC when it's on");
     // The copy itself is never written: the computer stays the authority.
     expect(() => readFileSync(join(copy, "drafts", "new.md"))).toThrow();
     expect(body(await op("read_file", { path: "drafts/new.md" }))).toMatchObject({ content: "a bot's draft", from: expect.stringContaining("waiting for their computer") });

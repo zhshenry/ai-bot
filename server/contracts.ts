@@ -165,6 +165,8 @@ export interface SendTurnInput {
   recoveryText?: string;
   /** Prior turns for transcript-replay providers (API-backed drivers). */
   transcript?: Array<{ role: "user" | "assistant"; text: string }>;
+  /** Admitted images referenced by transcript, used only when rebuilding native context. Excludes images in this turn. */
+  transcriptImages?: TurnImageInput[];
   /** Bot persona (name/title/description) as a system prompt. */
   system?: string;
   /** `system` without its volatile sections (systemVolatile). A per-thread CLI process keys on this half; request-per-turn drivers
@@ -289,7 +291,7 @@ export interface ProviderAdapter {
     /** A resumeCursor turn runs in that exact native session, or fails, or starts a new one from recoveryText (session.started says
      * `rebuilt`), never a blank one. */
     strictResume?: boolean;
-    /** The engine compacts its own session as it nears its window and reports it (`context.compacted`), so OpenMausBot
+    /** The engine compacts its own session as it nears its window and reports it (`context.compacted`), so AI Bot
      * leaves that session alone and folds only one its engine left uncompacted. */
     nativeCompaction?: boolean;
     /** sendTurn can register the harness's hook helper with the engine (integrations.hooks). */
@@ -388,8 +390,6 @@ export interface ProviderSnapshot {
   authenticated?: boolean;
   /** The CLI path runs another program: it answered --version as something other than this engine's own CLI. */
   notEngineCli?: true;
-  /** The account runs Google's native Antigravity CLI, not the pinned (Classic) runtime. */
-  nativeCli?: true;
   /** Not ready because its runtime is being installed on this computer right now. */
   installing?: true;
   /** Display identity from the provider CLI, never credentials; `method` is a personal login or the workspace API key. */

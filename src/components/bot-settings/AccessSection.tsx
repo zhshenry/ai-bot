@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { browserUnavailableReason } from "@/lib/feature-flags";
 import { ChevronDown, ChevronRight, FolderOpen, Plus } from "lucide-react";
 
 import { api, type Bot } from "@/state/store";
 import { useBotEditor } from "./BotEditorContext";
-import { FolderAccessSettings } from "../FolderAccessSettings";
+import { openBotSettings } from "../bot-panel/panel-link";
 import { VpsAliasField } from "./VpsAliasField";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -42,40 +42,63 @@ import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-se
  * Claude keeps sessions per project folder, so the server pins each task's folder on its first turn. PATCHed directly,
  * not via updateBot: the server validates the path, and a rejected folder must not stick in local state.
  */
-export function useWorkingFolder(bot: Pick<Bot, "id" | "cwd">) {
+export function useWorkingFolder(bot: Pick<Bot, "id" | "cwd">, applyToMainThread = false) {
   const { request: api } = useBotEditor();
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const alive = useRef(true), lock = useRef(false), target = useRef(bot.id);
+  target.current = bot.id;
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const canPick = Boolean(window.ogb?.pickFolder);
 
   const save = async (cwd: string | null) => {
+    if (lock.current || !alive.current || target.current !== bot.id) return false;
+    lock.current = true;
     setSaving(true);
     setError(null);
     try {
-      await api(`/api/bots/${bot.id}`, { method: "PATCH", body: JSON.stringify({ cwd }) });
-      setDraft(null);
+      await api(`/api/bots/${bot.id}`, { method: "PATCH", body: JSON.stringify({ cwd, ...(applyToMainThread ? { applyToMainThread: true } : {}) }) });
+      if (alive.current && target.current === bot.id) setDraft(null);
+      return true;
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      if (alive.current && target.current === bot.id) setError(e instanceof Error ? e.message : String(e));
+      return false;
     } finally {
-      setSaving(false);
+      lock.current = false;
+      if (alive.current && target.current === bot.id) setSaving(false);
     }
   };
   const pick = async () => {
-    const chosen = await window.ogb?.pickFolder?.(bot.cwd);
-    if (chosen) void save(chosen);
+    if (lock.current) return false;
+    lock.current = true;
+    setSaving(true);
+    try {
+      const chosen = await window.ogb?.pickFolder?.(bot.cwd);
+      lock.current = false;
+      if (chosen) return await save(chosen);
+    } catch (e) {
+      if (alive.current && target.current === bot.id) setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      lock.current = false;
+      if (alive.current && target.current === bot.id) setSaving(false);
+    }
+    return false;
   };
   return { draft, setDraft, error, saving, canPick, save, pick };
 }
 
 export function WorkingFolder({ bot }: { bot: Bot }) {
   const editor = useBotEditor();
+  const dispatch = useStoreDispatch();
   const { capabilities } = useDesktopCapabilities();
   const home = capabilities.host.homeDir;
   const { draft, setDraft, error, saving, canPick, save, pick } = useWorkingFolder(bot);
   const task = bot.tasks?.find((t) => t.threadId === bot.threadId);
   const pinned = task?.cwd;
   const pinnedElsewhere = pinned !== undefined && (pinned ?? undefined) !== bot.cwd && !isOwnThreadFolder(pinned, bot.id, bot.threadId);
+
+  if (!editor.draft) return <button type="button" className="ui-button" onClick={() => openBotSettings(dispatch, "access", { botId: bot.id, page: "folder" })}>{t("computer.files.folder")}</button>;
 
   return <>
     <div className="rounded-xl bg-card p-4">
@@ -123,7 +146,6 @@ export function WorkingFolder({ bot }: { bot: Bot }) {
         </div>
       )}
     </div>
-    {!editor.draft && <FolderAccessSettings key={bot.id} botId={bot.id} request={editor.request} />}
   </>;
 }
 
@@ -610,7 +632,6 @@ export function AccessSection({
     patch,
     canUseConnectedApps,
     connectedAppsConfigured,
-    connectedAppsEnabled,
     connectorGrantState,
     canUseBrowser,
     desktopBrowser,
@@ -625,7 +646,6 @@ export function AccessSection({
   const worksOn = placeViewFor(placeFacts({
     bot, place: bot.computer ?? "auto", seat: placeSeat, config: state.config, instances: state.instances,
   }));
-  // The same list the Vault tab shows: Composio's connected accounts plus the native Email connection.
   const apps = useBotApps(bot);
   const inventoryReady = apps.phase === "ready";
   const connectedSlugs = apps.connectedSlugs;
@@ -659,56 +679,25 @@ export function AccessSection({
       {shows("folder") && <WorkingFolder bot={bot} />}
 
       {shows("apps") && <div className="rounded-xl bg-card p-4">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <div className="text-[15px] font-medium text-ink">{t("botAccess.apps.title")}</div>
-            <div className="mt-0.5 text-[13px] text-ink-secondary">
-              {!connectedAppsConfigured
-                ? t("botAccess.apps.connectInSettings")
-                : !canUseConnectedApps
-                  ? t("botAccess.apps.modelUnsupported")
-                  : connectedAppsEnabled
-                    ? connectorGrantState === "partial"
-                      ? t("botAccess.apps.partial")
-                      : connectorGrantState === "none"
-                        ? t("botAccess.apps.none")
-                        : t("botAccess.apps.enabled")
-                    : t("botAccess.apps.disabled")}
-            </div>
-            <ProposalStatus bot={bot} kind="owner" />
-          </div>
-          <Switch
-            checked={connectedAppsEnabled}
-            aria-label={t("botAccess.apps.allow")}
-            disabled={
-              !connectedAppsEnabled && (!connectedAppsConfigured || !canUseConnectedApps)
-            }
-            onClick={() => patch({ composio: !connectedAppsEnabled })}
-            title={
-              !connectedAppsEnabled && !connectedAppsConfigured
-                ? t("botAccess.apps.connectFirst")
-                : !connectedAppsEnabled && !canUseConnectedApps
-                  ? t("botAccess.apps.modelUnsupportedShort")
-                  : undefined
-            }
-            className="disabled:cursor-not-allowed"
-          />
+        <div className="text-[15px] font-medium text-ink">{t("botAccess.apps.title")}</div>
+        <div className="mt-0.5 text-[13px] text-ink-secondary">
+          {!canUseConnectedApps ? t("botAccess.apps.modelUnsupported")
+            : !connectedAppsConfigured ? t("botAccess.apps.connectInSettings")
+              : connectorGrantState === "off" || connectorGrantState === "none" ? t("botAccess.apps.none")
+                : connectorGrantState === "partial" ? t("botAccess.apps.partial") : t("botAccess.apps.enabled")}
         </div>
-        {connectedAppsEnabled && inventoryReady && (
-          <>
-            {!draft && <ConnectorScopesControl connectedSlugs={connectedSlugs} labels={appLabels} accounts={appAccounts} scopes={bot.connectorScopes} onChange={(connectorScopes) => patch({ connectorScopes })} />}
-            <ConnectorToolsGrants bot={bot} patch={patch} slugs={connectedSlugs} />
-          </>
-        )}
-        {connectedAppsEnabled && connectedAppsConfigured && (
-          <button
-            type="button"
-            onClick={() => connectAppFromBot(dispatch, bot.id)}
-            className="mt-3 flex items-center gap-1.5 rounded-lg bg-control px-3 py-2 text-[13px] text-ink hover:bg-raised-hover"
-          >
-            <Plus size={14} /> {t("botAccess.connectApp")}
-          </button>
-        )}
+        <ProposalStatus bot={bot} kind="owner" />
+        {inventoryReady && canUseConnectedApps && <>
+          {!draft && <ConnectorScopesControl connectedSlugs={connectedSlugs} labels={appLabels} accounts={appAccounts} scopes={bot.connectorScopes} onChange={(connectorScopes) => patch({ connectorScopes })} />}
+          <ConnectorToolsGrants bot={bot} patch={patch} slugs={connectedSlugs} />
+        </>}
+        <button
+          type="button"
+          onClick={() => connectAppFromBot(dispatch, bot.id)}
+          className="mt-3 flex items-center gap-1.5 rounded-lg bg-control px-3 py-2 text-[13px] text-ink hover:bg-raised-hover"
+        >
+          <Plus size={14} /> {t("botAccess.connectApp")}
+        </button>
       </div>}
 
       {shows("mcp") && <McpServersCard bot={bot} patch={patch} />}

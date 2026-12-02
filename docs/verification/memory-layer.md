@@ -25,7 +25,7 @@ verification artifacts, not the user's installed profile.
 Pi SDK background call without tools; eight full-server checks passed. Related
 message DB, replay, upkeep, forget, tool and Pi-runtime suites passed their
 final per-file checks (one existing skip). Build, changed-file oxlint and
-whitespace checks passed. An additional unchanged `recall-disclosure.test.ts`
+whitespace checks passed. An additional unchanged `server/recall-disclosure.test.ts`
 Portuguese assertion fails because pt-br is no longer shipped and falls back
 to English; this adaptation does not change that locale policy.
 
@@ -84,6 +84,6 @@ The fake engine answers the model steps with scripted JSON, so these tests
 prove the plumbing, not the quality of what a real model captures or judges
 contradictory. Check that by hand with a real Claude bot: switch upkeep on,
 mention a preference in passing, wait two minutes, and read the Memory panel.
-The `live-reply-*` scenarios of the live tier ([evals](../../evals/README.md))
+The `live-reply-*` scenarios of the live tier ([evals](../../tests/evals/README.md))
 grade a real model's replies to "remember", a research question, "Plan my
 week.", a routine and a dead link with the `reply-habits-v1` judge.

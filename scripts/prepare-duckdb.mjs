@@ -1,5 +1,5 @@
 // Stage the Data engine's native modules outside ASAR, one tree per platform
-// and CPU (dist-native/duckdb/<platform>-<arch>/node_modules/): DuckDB, resvg,
+// and CPU (.aibot-scratch/build/native/duckdb/<platform>-<arch>/node_modules/): DuckDB, resvg,
 // with each tree holding the pinned DuckDB version: a
 // binding and its libduckdb must come from the same release. Each single-arch
 
@@ -96,8 +96,8 @@ export async function packedPackage(name, version, cache, scope = SCOPE) {
 export function targetsFor(platform = process.platform, env = process.env) {
   if (platform !== "win32" && platform !== "linux") throw new Error(`Unsupported desktop platform: ${platform}`);
 
-  const arch = (platform === "linux" && env.OMB_DUCKDB_ARCH) || "x64";
-  if (arch !== "x64" && arch !== "arm64") throw new Error(`OMB_DUCKDB_ARCH must be x64 or arm64; found ${arch}`);
+  const arch = (platform === "linux" && env.AI_BOT_DUCKDB_ARCH) || "x64";
+  if (arch !== "x64" && arch !== "arm64") throw new Error(`AI_BOT_DUCKDB_ARCH must be x64 or arm64; found ${arch}`);
   return [{ platform, arch }];
 }
 
@@ -148,7 +148,7 @@ export async function verifyDuckdbTree(directory, platform, arch, version, resvg
 export async function stageDuckdb({
   root,
   nodeModules = join(root, "node_modules"),
-  stage = join(root, "dist-native", "duckdb"),
+  stage = join(root, ".aibot-scratch/build/native", "duckdb"),
   targets = targetsFor(),
   cache = join(nodeModules, ".cache", "ai-bot", "duckdb"),
   pack = packedPackage,

@@ -1,13 +1,13 @@
 // One relay URL + token pair per included service:
-//   OMB_CLOUD_BOAT_URL    + OMB_CLOUD_BOAT_TOKEN     the Boat relay, ending in /api/box/v1
-//   OMB_CLOUD_DECIDER_URL + OMB_CLOUD_DECIDER_TOKEN  the Jev relay, a Jev base URL
+//   AI_BOT_CLOUD_BOAT_URL    + AI_BOT_CLOUD_BOAT_TOKEN     the Boat relay, ending in /api/box/v1
+//   AI_BOT_CLOUD_DECIDER_URL + AI_BOT_CLOUD_DECIDER_TOKEN  the Jev relay, a Jev base URL
 // The person's own key always wins and is resolved per request; an included token goes only to its relay and is never
 // written to config.json or reported to a client.
 import { JEV_DEFAULT_BASE_URL } from "./decider/jev.ts";
 
 export const BOAT_API_DEFAULT = "https://boat.dev/api/v1";
 /** Must also be on WORKSPACE_CREDENTIAL_ENV. */
-export const INCLUDED_TOKEN_ENV = ["OMB_CLOUD_BOAT_TOKEN", "OMB_CLOUD_DECIDER_TOKEN", "OMB_CLOUD_AI_TOKEN", "OMB_CLOUD_HOSTING_TOKEN"] as const;
+export const INCLUDED_TOKEN_ENV = ["AI_BOT_CLOUD_BOAT_TOKEN", "AI_BOT_CLOUD_DECIDER_TOKEN", "AI_BOT_CLOUD_AI_TOKEN", "AI_BOT_CLOUD_HOSTING_TOKEN"] as const;
 
 export interface ServiceCredential {
   token: string;
@@ -28,8 +28,8 @@ function includedService(url: string | undefined, token: string | undefined): Se
 }
 
 const includedFrom = (env: NodeJS.ProcessEnv): Included => ({
-  boat: includedService(env.OMB_CLOUD_BOAT_URL, env.OMB_CLOUD_BOAT_TOKEN),
-  decider: includedService(env.OMB_CLOUD_DECIDER_URL, env.OMB_CLOUD_DECIDER_TOKEN),
+  boat: includedService(env.AI_BOT_CLOUD_BOAT_URL, env.AI_BOT_CLOUD_BOAT_TOKEN),
+  decider: includedService(env.AI_BOT_CLOUD_DECIDER_URL, env.AI_BOT_CLOUD_DECIDER_TOKEN),
 });
 
 let held: Included | null = null;
@@ -49,7 +49,7 @@ function resolve(own: string | undefined, providerApi: string, included: Service
   return included;
 }
 
-export const boatProviderApi = (env: NodeJS.ProcessEnv = process.env): string => env.OMB_BOAT_API || BOAT_API_DEFAULT;
+export const boatProviderApi = (env: NodeJS.ProcessEnv = process.env): string => env.AI_BOT_BOAT_API || BOAT_API_DEFAULT;
 
 export function boatCredential(own: string | undefined, env: NodeJS.ProcessEnv = process.env): ServiceCredential | null {
   return resolve(own, boatProviderApi(env), (held ?? includedFrom(env)).boat);

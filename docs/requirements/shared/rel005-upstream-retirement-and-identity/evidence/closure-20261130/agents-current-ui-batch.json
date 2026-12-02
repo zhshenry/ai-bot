@@ -1,0 +1,151 @@
+{
+  "baseline": "7efca9a6703d3750a23d59d352b4d907f08286ac",
+  "local": {
+    "files": 11,
+    "passed": 315,
+    "failed": 0,
+    "skipped": 0,
+    "tests": [
+      {
+        "file": "server/drivers/agents-aliases.test.ts",
+        "receipt": "agents-metadata-current-final-recheck.json",
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/drivers/agents-bridge.test.ts",
+        "receipt": "agents-metadata-current-final-recheck.json",
+        "passed": 72,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/drivers/agents-call-triggers.test.ts",
+        "receipt": "agents-metadata-current-final-recheck.json",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/drivers/agents-call.test.ts",
+        "receipt": "agents-metadata-current-final-recheck.json",
+        "passed": 67,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/drivers/tool-scope-coverage.test.ts",
+        "receipt": "agents-metadata-current-final-recheck.json",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "shared/tool-scope.test.ts",
+        "receipt": "agents-metadata-current-final-recheck.json",
+        "passed": 41,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "src/components/BrowserProfilesManager.test.ts",
+        "receipt": "browser-environment-current-final.json",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "src/components/Composer.advanced.test.ts",
+        "receipt": "composer-unified-current-first.json",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "src/components/Composer.simple.test.ts",
+        "receipt": "composer-unified-current-first.json",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "src/components/ComputerPanel.simple.test.ts",
+        "receipt": "browser-environment-current-final.json",
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "src/components/McpServersPanel.embedded.test.ts",
+        "receipt": "mcp-cards-current-first.json",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "build": "passed",
+    "typecheck": "passed",
+    "lint": "passed"
+  },
+  "receipts": {
+    "agents-metadata-current-final-recheck.json": "c6400853f3bb813d99b1d19c3fac314d0bbaa4e706c38c046f2d1d58c395f194",
+    "composer-unified-current-first.json": "ae322a7097ce92cc8a2a4d918d229777bb059a42cfddb1868d731adff96db629",
+    "browser-environment-current-final.json": "3edbf84ba5f100b5577171e9ff99b58135a8642d435c06089c8d091193ecdaef",
+    "mcp-cards-current-first.json": "13a84b39af7350dd62c8635d5d600df653b6267674f341c089260709549187e6",
+    "agents-composer-build-final.log": "ff74b2d0ba4d317dc29cbd1ac95d7780671e574121ea390a0abacc06ee533b05",
+    "agents-composer-lint-final.log": "61478c4065553712148e2804babc69c40a18edc4f422a8dee169cf9b8f6d938e"
+  },
+  "sourceFingerprints": {
+    "server/drivers/agents-aliases.test.ts": "b998e9467ae3f42586c5a03cfa4a19dfa186cfd4f0b1fedcf85c18c9f15023d2",
+    "server/drivers/agents-bridge.test.ts": "ec099468bbcbb1ee0618bfc724ffca4ea7596c0ad209ade24c115087a8f0a338",
+    "server/drivers/agents-call-triggers.test.ts": "dea13320eba08a7d5fe6c9a1152d4f19d1753c523699a1d852465c3cad112e86",
+    "server/drivers/agents-call-triggers.ts": "4eafdbcbc70a862b76fff9d03e7e074fafd4e0299f951e317cf044147fae4e18",
+    "server/drivers/agents-call.test.ts": "94bc3901aa12b4f656ea6b267ee93da25abe659f7050c4299787de5b17f079c7",
+    "server/drivers/agents-catalog.ts": "025919912402302850bad169d9fec1e054cb791d1ce9f16d979b5d1962fc73d2",
+    "server/drivers/tool-scope-coverage.test.ts": "6bf5ba9759393a3ecb8ee91dd09412789477e9e83df79276d27365766da79074",
+    "shared/agents-tool-names.ts": "d9d44c32b1ae92a4130e8543dfa1e6610d384731fa1179f7bd49806614fe5d0f",
+    "src/components/BrowserProfilesManager.test.ts": "5d47e8306232eaf0e0ff3e2e154afd7d518cfc3c430ffac1e111eb4c3fb645c9",
+    "src/components/Composer.advanced.test.ts": "c77b1c17b6f0cfa0d57f3354f620b87fcdcd51fd2fecf02174497343eae1d2e3",
+    "src/components/ComputerPanel.simple.test.ts": "557313db462f5b1b04b19983d3567b9d79d62ee65fc5d28ca2c1d7c5fe1d3af5",
+    "src/components/McpServersPanel.embedded.test.ts": "c70d5691b00f9f01f5a009d24be1077b484c3a02cf42a880dddd13278229eec9"
+  },
+  "fullWindows": {
+    "run": 46490872607,
+    "sha": "7efca9a6703d3750a23d59d352b4d907f08286ac",
+    "status": "failed",
+    "totalFiles": 2844,
+    "failedFiles": 314,
+    "passed": 38135,
+    "failed": 739,
+    "skipped": 1041,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-7efca9a670.json"
+  },
+  "boundaries": {
+    "rootSync": true,
+    "fullWindowsRerunAfterThisBatch": true,
+    "installationExecuted": false,
+    "welinkDeferredByUser": true,
+    "noFocusedCountsSubtractedFromFullFailures": true,
+    "merged": false,
+    "released": false
+  },
+  "rootSync": {
+    "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\agents-current-ui-root-sync.json",
+    "sha256": "0e480e7dbfaf6ce0558e40d3a00e1813b2509de8f160d15b90eb9c3eb392d5ba",
+    "indexPreserved": true
+  },
+  "fullWindowsAfterBatch": {
+    "run": 46551108265,
+    "sha": "4181c04d37fbd16c2a2a319ab7dc82f9ad6f0f02",
+    "status": "failed",
+    "totalFiles": 2844,
+    "failedFiles": 307,
+    "passed": 38177,
+    "failed": 693,
+    "skipped": 1041,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-4181c04d37.json"
+  }
+}

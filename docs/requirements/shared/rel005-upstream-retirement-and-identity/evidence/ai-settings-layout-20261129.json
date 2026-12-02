@@ -1,0 +1,553 @@
+{
+  "date": "2026-11-29",
+  "scope": "Image, speech, realtime and advanced AI settings card hierarchy",
+  "changes": [
+    "Nested settings rows inherit their card surface",
+    "Capability title appears once while descriptions remain",
+    "Connection test and edit share a row; feedback remains inline",
+    "Long provider/model text wraps within the row"
+  ],
+  "typecheck": "frontend passed",
+  "lint": "changed modules passed",
+  "localeCheck": "passed",
+  "build": "passed, isolated output; current builds preserved",
+  "tests": {
+    "functionalPassed": 55,
+    "baseline": {
+      "passed": 116,
+      "failed": 16
+    },
+    "accepted": {
+      "passed": 116,
+      "failed": 16
+    },
+    "failureNamesUnchanged": true,
+    "failures": [
+      "Settings' closed scales (§6.8) keeps the debt list honest: a file that got cleaner says so here",
+      "Settings' closed scales (§6.8) src/components/AccountMenu.tsx adds no class outside the scales",
+      "Settings' closed scales (§6.8) src/components/CacheKeepWarmSettings.tsx adds no class outside the scales",
+      "Settings' closed scales (§6.8) src/components/CloudAccountSettings.tsx adds no class outside the scales",
+      "Settings' closed scales (§6.8) src/components/CloudKeepHere.tsx adds no class outside the scales",
+      "Settings' closed scales (§6.8) src/components/CloudUsageMeter.tsx adds no class outside the scales",
+      "Settings' closed scales (§6.8) src/components/ConnectedWorkspacesSettings.tsx adds no class outside the scales",
+      "Settings' closed scales (§6.8) src/components/PairedPhones.tsx adds no class outside the scales",
+      "Settings' closed scales (§6.8) src/components/PhoneDevicesSection.tsx adds no class outside the scales",
+      "Settings' closed scales (§6.8) src/components/PlanUsage.tsx adds no class outside the scales",
+      "Settings' closed scales (§6.8) src/components/ProIntroduction.tsx adds no class outside the scales",
+      "Settings' closed scales (§6.8) src/components/ServerList.tsx adds no class outside the scales",
+      "Settings' closed scales (§6.8) src/components/ServerPairingCard.tsx adds no class outside the scales",
+      "Settings' closed scales (§6.8) src/components/SidebarPhoneButton.tsx adds no class outside the scales",
+      "Settings' closed scales (§6.8) src/components/devices/PhoneSections.tsx adds no class outside the scales",
+      "Settings' closed scales (§6.8) src/components/settings/plan-parts.tsx adds no class outside the scales"
+    ]
+  },
+  "staticAudit": "Python launcher exited 112: No installed Python found. No static premium audit result claimed.",
+  "ui": {
+    "status": "passed",
+    "before": false,
+    "visual": false,
+    "checks": [
+      "Four sections each have one card surface, aligned divided rows, no nested rounded cards and no repeated capability title; unconfigured test actions stay disabled",
+      "Connection editor retains field validation and first-error focus inside the same outer card",
+      "Saved custom image connection uses an owned loopback fake API; inline Test covers busy, success, failure and retry with a long model ID; no generated image or paid vendor call",
+      "Speech, realtime and Jev editors stay within their single card; Escape cancels and restores focus to the correct Edit action",
+      "430px viewport wraps the saved long model ID and keeps every row within its section without horizontal overflow",
+      "English dark theme retains the same card hierarchy and controls",
+      "Appearance advanced settings also retain one card surface with aligned controls after the shared primitive change"
+    ],
+    "groups": {
+      "images": {
+        "height": 297.5999450683594,
+        "cards": 1,
+        "nested": 0,
+        "headings": [],
+        "rows": [
+          {
+            "width": 624,
+            "scrollWidth": 624
+          },
+          {
+            "width": 624,
+            "scrollWidth": 624
+          },
+          {
+            "width": 624,
+            "scrollWidth": 624
+          }
+        ],
+        "overflow": false
+      },
+      "speech-service": {
+        "height": 295.6800231933594,
+        "cards": 1,
+        "nested": 0,
+        "headings": [],
+        "rows": [
+          {
+            "width": 624,
+            "scrollWidth": 624
+          },
+          {
+            "width": 624,
+            "scrollWidth": 624
+          },
+          {
+            "width": 624,
+            "scrollWidth": 624
+          }
+        ],
+        "overflow": false
+      },
+      "realtime-service": {
+        "height": 174.72000122070312,
+        "cards": 1,
+        "nested": 0,
+        "headings": [],
+        "rows": [
+          {
+            "width": 624,
+            "scrollWidth": 624
+          }
+        ],
+        "overflow": false
+      },
+      "routing": {
+        "height": 322.5599365234375,
+        "cards": 1,
+        "nested": 0,
+        "headings": [
+          "决策模型（Jev）"
+        ],
+        "rows": [
+          {
+            "width": 624,
+            "scrollWidth": 624
+          },
+          {
+            "width": 624,
+            "scrollWidth": 624
+          },
+          {
+            "width": 624,
+            "scrollWidth": 624
+          }
+        ],
+        "overflow": false
+      }
+    },
+    "scope": "Actual app renderer, fake Pi, temporary data and browser profile",
+    "browser": "Browser plugin and Playwright absent; repository isolated Electron/CDP helper reused",
+    "url": "http://127.0.0.1:20581",
+    "busyState": {
+      "disabled": true,
+      "label": "正在测试…"
+    },
+    "testError": "提供方返回了意外的结果。",
+    "pickerOpen": true,
+    "narrowGroups": {
+      "images": {
+        "height": 508,
+        "cards": 1,
+        "nested": 0,
+        "headings": [],
+        "rows": [
+          {
+            "width": 386,
+            "scrollWidth": 386
+          },
+          {
+            "width": 386,
+            "scrollWidth": 386
+          },
+          {
+            "width": 386,
+            "scrollWidth": 386
+          }
+        ],
+        "overflow": false
+      },
+      "speech-service": {
+        "height": 344,
+        "cards": 1,
+        "nested": 0,
+        "headings": [],
+        "rows": [
+          {
+            "width": 386,
+            "scrollWidth": 386
+          },
+          {
+            "width": 386,
+            "scrollWidth": 386
+          },
+          {
+            "width": 386,
+            "scrollWidth": 386
+          }
+        ],
+        "overflow": false
+      },
+      "realtime-service": {
+        "height": 200,
+        "cards": 1,
+        "nested": 0,
+        "headings": [],
+        "rows": [
+          {
+            "width": 386,
+            "scrollWidth": 386
+          }
+        ],
+        "overflow": false
+      },
+      "routing": {
+        "height": 372,
+        "cards": 1,
+        "nested": 0,
+        "headings": [
+          "决策模型（Jev）"
+        ],
+        "rows": [
+          {
+            "width": 386,
+            "scrollWidth": 386
+          },
+          {
+            "width": 386,
+            "scrollWidth": 386
+          },
+          {
+            "width": 386,
+            "scrollWidth": 386
+          }
+        ],
+        "overflow": false
+      }
+    },
+    "siblingAppearance": {
+      "height": 72,
+      "cards": 1,
+      "nested": 0,
+      "headings": [
+        "Layout"
+      ],
+      "rows": [],
+      "overflow": false
+    },
+    "comparison": {
+      "images": {
+        "beforeHeight": 389.7599792480469,
+        "afterHeight": 297.5999450683594,
+        "beforeCards": 4,
+        "afterCards": 1
+      },
+      "speech-service": {
+        "beforeHeight": 344,
+        "afterHeight": 295.6800231933594,
+        "beforeCards": 3,
+        "afterCards": 1
+      },
+      "realtime-service": {
+        "beforeHeight": 206,
+        "afterHeight": 174.72000122070312,
+        "beforeCards": 2,
+        "afterCards": 1
+      },
+      "routing": {
+        "beforeHeight": 396,
+        "afterHeight": 322.5599365234375,
+        "beforeCards": 3,
+        "afterCards": 1
+      }
+    },
+    "identity": {
+      "url": "http://127.0.0.1:20581/",
+      "title": "AI Bot",
+      "overlay": false,
+      "errors": [],
+      "content": 1075
+    },
+    "fakeRequests": [
+      {
+        "method": "GET",
+        "path": "/v1/models"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/models"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/models"
+      }
+    ]
+  },
+  "visual": {
+    "status": "passed",
+    "before": false,
+    "visual": true,
+    "checks": [
+      "Four sections each have one card surface, aligned divided rows, no nested rounded cards and no repeated capability title; unconfigured test actions stay disabled",
+      "430px viewport keeps all sections and the speech editor within the pane without horizontal overflow",
+      "English dark theme retains the same card hierarchy and controls",
+      "Appearance layout disclosure still opens with one surface; desktop-specific controls are not exercised in this browser fixture",
+      "Bot runtime limits retain aligned editable controls within one advanced settings card"
+    ],
+    "groups": {
+      "images": {
+        "height": 297.5999450683594,
+        "layoutHeight": 310,
+        "cards": 1,
+        "nested": 0,
+        "headings": [],
+        "rows": [
+          {
+            "width": 624,
+            "scrollWidth": 624
+          },
+          {
+            "width": 624,
+            "scrollWidth": 624
+          },
+          {
+            "width": 624,
+            "scrollWidth": 624
+          }
+        ],
+        "overflow": false
+      },
+      "speech-service": {
+        "height": 308,
+        "layoutHeight": 308,
+        "cards": 1,
+        "nested": 0,
+        "headings": [],
+        "rows": [
+          {
+            "width": 624,
+            "scrollWidth": 624
+          },
+          {
+            "width": 624,
+            "scrollWidth": 624
+          },
+          {
+            "width": 624,
+            "scrollWidth": 624
+          }
+        ],
+        "overflow": false
+      },
+      "realtime-service": {
+        "height": 182,
+        "layoutHeight": 182,
+        "cards": 1,
+        "nested": 0,
+        "headings": [],
+        "rows": [
+          {
+            "width": 624,
+            "scrollWidth": 624
+          }
+        ],
+        "overflow": false
+      },
+      "routing": {
+        "height": 336,
+        "layoutHeight": 336,
+        "cards": 1,
+        "nested": 0,
+        "headings": [
+          "决策模型（Jev）"
+        ],
+        "rows": [
+          {
+            "width": 624,
+            "scrollWidth": 624
+          },
+          {
+            "width": 624,
+            "scrollWidth": 624
+          },
+          {
+            "width": 624,
+            "scrollWidth": 624
+          }
+        ],
+        "overflow": false
+      }
+    },
+    "scope": "Actual app renderer, fake Pi, temporary data and browser profile",
+    "browser": "Browser plugin and Playwright absent; repository isolated Electron/CDP helper reused",
+    "url": "http://127.0.0.1:21376",
+    "narrowGroups": {
+      "images": {
+        "height": 346,
+        "layoutHeight": 346,
+        "cards": 1,
+        "nested": 0,
+        "headings": [],
+        "rows": [
+          {
+            "width": 386,
+            "scrollWidth": 386
+          },
+          {
+            "width": 386,
+            "scrollWidth": 386
+          },
+          {
+            "width": 386,
+            "scrollWidth": 386
+          }
+        ],
+        "overflow": false
+      },
+      "speech-service": {
+        "height": 344,
+        "layoutHeight": 344,
+        "cards": 1,
+        "nested": 0,
+        "headings": [],
+        "rows": [
+          {
+            "width": 386,
+            "scrollWidth": 386
+          },
+          {
+            "width": 386,
+            "scrollWidth": 386
+          },
+          {
+            "width": 386,
+            "scrollWidth": 386
+          }
+        ],
+        "overflow": false
+      },
+      "realtime-service": {
+        "height": 200,
+        "layoutHeight": 200,
+        "cards": 1,
+        "nested": 0,
+        "headings": [],
+        "rows": [
+          {
+            "width": 386,
+            "scrollWidth": 386
+          }
+        ],
+        "overflow": false
+      },
+      "routing": {
+        "height": 372,
+        "layoutHeight": 372,
+        "cards": 1,
+        "nested": 0,
+        "headings": [
+          "决策模型（Jev）"
+        ],
+        "rows": [
+          {
+            "width": 386,
+            "scrollWidth": 386
+          },
+          {
+            "width": 386,
+            "scrollWidth": 386
+          },
+          {
+            "width": 386,
+            "scrollWidth": 386
+          }
+        ],
+        "overflow": false
+      }
+    },
+    "narrowSpeechForm": {
+      "width": 386,
+      "scrollWidth": 386,
+      "keyType": "password"
+    },
+    "siblingAppearance": {
+      "height": 72,
+      "layoutHeight": 72,
+      "cards": 1,
+      "nested": 0,
+      "headings": [
+        "Layout"
+      ],
+      "rows": [],
+      "overflow": false
+    },
+    "siblingBotLimits": {
+      "height": 328,
+      "layoutHeight": 328,
+      "cards": 1,
+      "nested": 0,
+      "headings": [
+        "Limits"
+      ],
+      "rows": [
+        {
+          "width": 624,
+          "scrollWidth": 624
+        },
+        {
+          "width": 624,
+          "scrollWidth": 624
+        },
+        {
+          "width": 624,
+          "scrollWidth": 624
+        }
+      ],
+      "overflow": false
+    },
+    "comparison": {
+      "images": {
+        "beforeHeight": 389.7599792480469,
+        "afterHeight": 297.5999450683594,
+        "beforeCards": 4,
+        "afterCards": 1
+      },
+      "speech-service": {
+        "beforeHeight": 344,
+        "afterHeight": 308,
+        "beforeCards": 3,
+        "afterCards": 1
+      },
+      "realtime-service": {
+        "beforeHeight": 206,
+        "afterHeight": 182,
+        "beforeCards": 2,
+        "afterCards": 1
+      },
+      "routing": {
+        "beforeHeight": 396,
+        "afterHeight": 336,
+        "beforeCards": 3,
+        "afterCards": 1
+      }
+    },
+    "identity": {
+      "url": "http://127.0.0.1:21376/",
+      "title": "AI Bot",
+      "overlay": false,
+      "errors": [],
+      "content": 994
+    },
+    "fakeRequests": []
+  },
+  "captureBoundary": "Desktop capability, 430px overview and English dark screenshots retained and inspected. Test feedback and narrow speech editor use live DOM/state/geometry checks: capturing those dynamic states timed out. No screenshot result is inferred from DOM-only checks.",
+  "screenshots": [
+    "ai-settings-layout-20261129-before-images-zh.png",
+    "ai-settings-layout-20261129-after-images-zh.png",
+    "ai-settings-layout-20261129-after-speech-service-zh.png",
+    "ai-settings-layout-20261129-after-realtime-service-zh.png",
+    "ai-settings-layout-20261129-after-routing-zh.png",
+    "ai-settings-layout-20261129-after-images-narrow-zh.png",
+    "ai-settings-layout-20261129-after-images-en-dark.png"
+  ],
+  "release": "Local source and isolated fixtures only; no real vendor calls, live user data changes, commit, push, package or release"
+}

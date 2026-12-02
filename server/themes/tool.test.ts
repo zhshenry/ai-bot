@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -129,13 +129,15 @@ describe("app_settings theme actions", () => {
     writeFileSync(join(workspace, "Stars Big.png"), PNG);
     writeFileSync(join(outside, "secret.png"), PNG);
     writeFileSync(join(workspace, "notes.png"), "not an image");
-    symlinkSync(join(outside, "secret.png"), join(workspace, "link.png"));
+    symlinkSync(outside, join(workspace, "link"), process.platform === "win32" ? "junction" : "dir");
+    const linked = join(workspace, "link", "secret.png");
+    expect(readFileSync(linked)).toEqual(PNG);
 
     const added = await call({ action: "add_theme_asset", id: "neon", path: join(workspace, "Stars Big.png") });
     expect(added).toMatchObject({ status: 200, body: { text: expect.stringContaining('url("/api/theme-assets/neon/stars-big.png")') } });
     expect((await call({ action: "add_theme_asset", id: "neon", path: attached })).status).toBe(200);
     expect((await call({ action: "add_theme_asset", id: "neon", path: join(outside, "secret.png") })).status).toBeGreaterThanOrEqual(400);
-    expect((await call({ action: "add_theme_asset", id: "neon", path: join(workspace, "link.png") })).status).toBeGreaterThanOrEqual(400);
+    expect((await call({ action: "add_theme_asset", id: "neon", path: linked })).status).toBeGreaterThanOrEqual(400);
     expect((await call({ action: "add_theme_asset", id: "neon", path: join(workspace, "..", "outside", "secret.png") })).status).toBeGreaterThanOrEqual(400);
     expect((await call({ action: "add_theme_asset", id: "neon", path: join(attachments, "someone-elses.png") })).status).toBeGreaterThanOrEqual(400);
     expect((await call({ action: "add_theme_asset", id: "neon", path: join(workspace, "notes.png") })).status).toBe(400);
@@ -264,13 +266,13 @@ describe("app_settings theme actions", () => {
     const avif = Buffer.concat([Buffer.from([0, 0, 0, 28]), Buffer.from("ftypavif"), Buffer.from([0, 0, 0, 0]), Buffer.from("avifmif1miaf"), Buffer.alloc(32)]);
     expect([pictureKind(heic), pictureKind(avif), pictureKind(PNG), pictureKind(JPG(1)), pictureKind(Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'/>"))]).toEqual(["heic", "avif", "png", "jpg", "svg"]);
     attach(heic, "IMG_0042.HEIC", "1-img.bin");
-    expect((await call({ action: "add_theme_asset" })).body.error).toMatch(/^That is a HEIC photo.*sips -s format jpeg/);
+    expect((await call({ action: "add_theme_asset" })).body.error).toMatch(/^That is a HEIC photo.*convert it to JPEG or PNG/);
     expect((await call({ action: "add_theme_asset", path: "IMG_0042.HEIC" })).body.error).toMatch(/HEIC/);
     // Named .avif but HEIC inside: refused by its bytes.
     writeFileSync(join(workspace, "fake.avif"), heic);
     expect((await call({ action: "add_theme_asset", path: join(workspace, "fake.avif") })).status).toBe(400);
     writeFileSync(join(workspace, "huge.png"), Buffer.concat([PNG, Buffer.alloc(10 * 1024 * 1024)]));
-    expect(await call({ action: "add_theme_asset", path: join(workspace, "huge.png") })).toMatchObject({ status: 413, body: { error: expect.stringMatching(/^A theme file may be up to 10 MB\..*sips/) } });
+    expect(await call({ action: "add_theme_asset", path: join(workspace, "huge.png") })).toMatchObject({ status: 413, body: { error: expect.stringMatching(/^A theme file may be up to 10 MB\..*shrink it and pass the new file/) } });
     expect(themes.list("owner").themes).toEqual([]);
   });
 });

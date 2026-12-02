@@ -7,6 +7,7 @@ import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { skipped } from "../electron/cloud-sync-rules.mjs";
+import { SECRET_FOLDER_NAMES } from "../shared/storage-identity.mjs";
 import { uploadableFiles } from "./browser-upload.ts";
 import { listBotFiles } from "./cloud-send-files.ts";
 import { listMessageFolder, openMessageFile } from "./message-file.ts";
@@ -20,7 +21,7 @@ let workspace = "";
 let secret = "";
 
 beforeEach(() => {
-  data = mkdtempSync(join(tmpdir(), "omb-secret-folder-"));
+  data = mkdtempSync(join(tmpdir(), "aibot-secret-folder-"));
   workspace = join(data, "workspaces", "atlas");
   mkdirSync(join(workspace, SECRET_FOLDER, "thread-1"), { recursive: true });
   secret = join(workspace, SECRET_FOLDER, "thread-1", "card-1");
@@ -31,6 +32,11 @@ beforeEach(() => {
 afterEach(() => rmSync(data, { recursive: true, force: true }));
 
 describe("a bot's private secret files", () => {
+  it.each(SECRET_FOLDER_NAMES)("protects persisted secret folders named %s", folder => {
+    expect(excludedWorkspaceAuthPath(`workspaces/atlas/${folder}/t/c`)).toBe(true);
+    expect(omittedFromWorkspaceBackup(`workspaces/atlas/${folder}/t/c`)).toBe(true);
+    expect(skipped(folder, true)).toBe(true);
+  });
   it("never go into a workspace backup, a move to a Cloud or into a team, or Cloud Files", async () => {
     for (const path of [`workspaces/atlas/${SECRET_FOLDER}`, `workspaces/atlas/${SECRET_FOLDER}/thread-1/card-1`,
       `workspaces/atlas--member-ab12/${SECRET_FOLDER}/t/c`, `vm-home/${SECRET_FOLDER}/t/c`, `vm-homes/0123456789abcdef/${SECRET_FOLDER}/t/c`]) {

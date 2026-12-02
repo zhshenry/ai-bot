@@ -217,7 +217,7 @@ export function createUpdaterCoordinator(
   }
 
   function install() {
-    if (installOperation || downloadOperation) return;
+    if (!staged || installOperation || downloadOperation) return;
     actionOwnsState = true;
     if (elevatedInstall) {
       elevate();

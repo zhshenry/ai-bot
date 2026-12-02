@@ -12,7 +12,7 @@ const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 
 function fixture(personTurn = true) {
-  const dir = mkdtempSync(join(tmpdir(), "omb-edit-route-")); dirs.push(dir);
+  const dir = mkdtempSync(join(tmpdir(), "aibot-edit-route-")); dirs.push(dir);
   const root = join(dir, "working"); mkdirSync(root);
   writeFileSync(join(root, "reference.png"), PNG); writeFileSync(join(dir, "outside.png"), PNG);
   const attached: GeneratedImage[] = [];
@@ -20,7 +20,7 @@ function fixture(personTurn = true) {
     ? Response.json({ output: { choices: [{ message: { content: [{ image: "https://dashscope-result-sh.oss-cn-shanghai.aliyuncs.com/edited.png" }] } }] } })
     : String(url).endsWith("edited.png") ? new Response(PNG) : Response.json({ data: [{ b64_json: PNG.toString("base64") }] }));
   const routes = createImageToolRoutes({
-    config: () => ({ imageGen: { primary: { provider: "seedream" }, fallback: { provider: "bailian" }, seedreamKey: "seedream-key", bailianKey: "bailian-key", maxPerTurn: 1 } }),
+    config: () => ({ imageGen: { primary: { provider: "bailian" }, seedreamKey: "seedream-key", bailianKey: "bailian-key", maxPerTurn: 1 } }),
     dataDir: dir, fetchImpl, liveTurn: () => "turn", key: (thread, turn) => `${thread}:${turn}`,
     images: () => attached.length, park: (_key, image) => { attached.push(image); },
   });

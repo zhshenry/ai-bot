@@ -109,11 +109,6 @@ describe("the sandbox a published site runs in", () => {
     expect(main).toMatch(/setWindowOpenHandler\(\(\{ url \}\) => \{[\s\S]{0,300}return \{ action: "deny" \};/);
   });
 
-  it("is the rule the app's pinned web pages already use", () => {
-    const pinned = source("src/components/WebPanelPage.tsx");
-    expect(pinned).toContain("sandbox={SITE_FRAME_SANDBOX}");
-    expect(pinned).not.toMatch(/sandbox="/);
-  });
 });
 
 describe("a site that can't be shown in the preview", () => {

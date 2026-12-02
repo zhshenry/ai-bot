@@ -1,0 +1,292 @@
+{
+  "date": "2026-11-29",
+  "request": "move keyboard shortcuts to a standalone Settings Tab",
+  "implementation": {
+    "pageId": "shortcuts",
+    "navigationPosition": "after Appearance",
+    "sharedContent": "ShortcutsPage uses the existing keyboard catalog and shared SettingsGroup/SettingsRows/SettingRow",
+    "entryPoints": [
+      "Settings navigation",
+      "Settings search",
+      "account Help menu",
+      "? when not typing"
+    ],
+    "preserved": [
+      "shortcut definitions and platform keys",
+      "configured send/newline key display",
+      "search/filter/no-results and clear",
+      "shared Settings focus, Escape, scrolling and narrow back navigation"
+    ],
+    "removed": [
+      "standalone KeyboardShortcutsModal",
+      "shortcutsOpen state and toggleShortcuts action",
+      "obsolete modal-only translation keys"
+    ]
+  },
+  "checks": {
+    "compiler": {
+      "frontend": 0,
+      "server": 0
+    },
+    "build": {
+      "exitCode": 0
+    },
+    "lint": {
+      "exitCode": 0
+    },
+    "localeCatalog": {
+      "exitCode": 0,
+      "keysAtCheck": 12116
+    },
+    "targetedTests": {
+      "passed": 358,
+      "failed": 1,
+      "files": 11,
+      "failures": [
+        "src/components/thread-cycle.test.ts > Ctrl+Tab through a bot's threads > leaves other chords, a composing input method, a key a field took, and dialogs alone"
+      ]
+    },
+    "baselineComparison": {
+      "passed": 5,
+      "failed": 1,
+      "method": "Vite overlay loads the saved pre-change thread-cycle component without changing the working tree; the tested threadCycleStep helper was not modified by this task",
+      "failureUnchanged": true
+    },
+    "scopedStaticAudit": {
+      "errors": 0,
+      "scope": "exact copies of ShortcutsPage,SettingsWindow and SettingsNav checked with current project contracts"
+    },
+    "rendered": {
+      "status": "passed",
+      "scope": "actual app in isolated Electron, fake Pi server and temporary profile; Browser plugin unavailable, existing repository CDP helper used",
+      "checks": [
+        "en: navigation, list search, no-results/clear, configured send key, Settings search and ? entry",
+        "en: account Help shortcut opens the same Tab",
+        "zh: navigation, list search, no-results/clear, configured send key, Settings search and ? entry",
+        "zh: account Help shortcut opens the same Tab",
+        "600px: no horizontal overflow, back returns to settings list and the shortcut Tab reopens"
+      ],
+      "locales": [
+        {
+          "locale": "en",
+          "order": [
+            "app",
+            "appearance",
+            "shortcuts",
+            "ai",
+            "bots",
+            "desktops",
+            "data",
+            "vault",
+            "about"
+          ],
+          "shortcutCount": 19,
+          "search": true,
+          "emptyAndClear": true,
+          "sendKey": "Ctrl+Enter",
+          "settingsSearch": true,
+          "questionMarkEntry": true,
+          "singleSettingsDialog": true,
+          "AboutHasNoShortcutEntry": true,
+          "accountMenuEntry": true
+        },
+        {
+          "locale": "zh",
+          "order": [
+            "app",
+            "appearance",
+            "shortcuts",
+            "ai",
+            "bots",
+            "desktops",
+            "data",
+            "vault",
+            "about"
+          ],
+          "shortcutCount": 19,
+          "search": true,
+          "emptyAndClear": true,
+          "sendKey": "Ctrl+Enter",
+          "settingsSearch": true,
+          "questionMarkEntry": true,
+          "singleSettingsDialog": true,
+          "AboutHasNoShortcutEntry": true,
+          "accountMenuEntry": true
+        }
+      ],
+      "runtime": {
+        "agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) AIBot/0.1.0 Chrome/150.0.7871.250 Electron/43.7.9 Safari/537.36",
+        "url": "http://127.0.0.1:19832"
+      },
+      "cleanedUp": true
+    },
+    "diffCheck": {
+      "exitCode": 0
+    }
+  },
+  "sources": [
+    {
+      "file": "src/App.tsx",
+      "beforeSha256": "95a169e9410304e72955ff6cb2a972f7f5ed8c32306cd6424d3b227ebb8a1441",
+      "afterSha256": "ef2958cc0cfb57e3b9cf880a1dce52c4d491eb81eae3da272034ad48f9c3221d"
+    },
+    {
+      "file": "src/state/store.tsx",
+      "beforeSha256": "6ba66208f5d385e96d11590b30020ee6584f1b28732b581f20d377e6729de4c2",
+      "afterSha256": "4e12b4a88c795cca24df95a26b19b2a59070aca663c9b511780d56c9e48696e6"
+    },
+    {
+      "file": "src/components/KeyboardShortcutsModal.tsx",
+      "beforeSha256": "d3e62724ba5cccb38e6a0cc3981fa7cd6406214fbf581e0c1b11a2bc1ea0f8e8",
+      "afterSha256": null
+    },
+    {
+      "file": "src/components/KeyboardShortcutsModal.test.ts",
+      "beforeSha256": "ed798698ceac7f2bade4121e1e2864fa3e20d8fa730385ce23e125952c27e0d4",
+      "afterSha256": null
+    },
+    {
+      "file": "src/components/SidebarProfileMenu.tsx",
+      "beforeSha256": "421b4483d8bb21b0a26b9f10cd1d5e1836ae4de9ab4a22092dde019da6a56c0f",
+      "afterSha256": "a69c18de4cac0f46ee4337de1ef7352b0cc410632118e1a8ccdb51f54511d7fe"
+    },
+    {
+      "file": "src/components/lazy-screens.tsx",
+      "beforeSha256": "8b7e5d3c4da7f89766dadce2b9ceb0688652d85f81327fc2044fecd20017034c",
+      "afterSha256": "ac02b5e977e84d7f42539952ce429b9b68ab1581997ef109ac72e97a242412ac"
+    },
+    {
+      "file": "src/components/lazy-screens.test.ts",
+      "beforeSha256": "0d090d10dca061a74e7a3a1d866ff7100888ad4ba69d6f87319f7fd0f5af9896",
+      "afterSha256": "d1af5983d70728857cd19411e14b6c2cebd636cca02038d0b7f655e44ab9b217"
+    },
+    {
+      "file": "src/components/thread-cycle.ts",
+      "beforeSha256": "2bd18fc1249592c7a24ebd725c69cfeb02980bd7b3caa9dd0699897dd2f20ce9",
+      "afterSha256": "37e84a6986b853341f631927876b0b9e6fdf90c2d561451b126bc8a430a2b02f"
+    },
+    {
+      "file": "src/hooks/use-external-chat-links.ts",
+      "beforeSha256": "e91c2a1251abe6dd5ed0ac3b72493a9646803e132b5af542efd15250060b94dc",
+      "afterSha256": "88f54d9852dff91060387066ad7d027a2b6555ab075c885b5f307458ee670cf4"
+    },
+    {
+      "file": "src/hooks/use-external-chat-links.test.ts",
+      "beforeSha256": "6e767aa4757a51096671049bb92e72746725a944dd0c1aade25212c422fb4efd",
+      "afterSha256": "4ffe473453378e6eeeb98c5b77706ade617cd77f25c9369d263199b2b9ebf6e2"
+    },
+    {
+      "file": "src/lib/corner-popup.ts",
+      "beforeSha256": "d90b564b290d98dc35af231954c1d3696c542c4394b58a2fbc8b3a54dfe5808f",
+      "afterSha256": "b115cfb24d16a734cf4d6d214d8d6e867e5060750bd31c8ad97fb5423df87fec"
+    },
+    {
+      "file": "src/components/settings/settings-index.ts",
+      "beforeSha256": "3fc106a132f4e8cb231820942df69a861a6887e61870a290028ade9ab27fde45",
+      "afterSha256": "d83f2423dae82d9e1172b74e3934abedfb8dc39ff36d841ecbed591d915718ef"
+    },
+    {
+      "file": "src/components/settings/settings-index.test.ts",
+      "beforeSha256": "fa142fa9adae4afa1c3dfc5b028712e8c9ece28aa74d5f66b8c0b22361cfe1f1",
+      "afterSha256": "7ce921697f8d9c1af28b33aa104771ddfc6b31a088e626e55a9c8adc8abf0cde"
+    },
+    {
+      "file": "src/components/settings/SettingsNav.tsx",
+      "beforeSha256": "3a8f9b7c3880955a2fe270e25b3ebad0b86895836fd2f1db0c3d42626432524d",
+      "afterSha256": "f302f754e850609f049f0c2ae38867e902b8c93cd9e780ae8547e67ec8bab697"
+    },
+    {
+      "file": "src/components/settings/SettingsNav.dom.test.ts",
+      "beforeSha256": "2404f1ec4d468539b61494c96b3ab9e6905f61b53a80e3d4bc3470d4d7f39656",
+      "afterSha256": "24938555fe99059739b2332ea54c53a9ef91b0dd9ce8e2dce160caef52fe40ec"
+    },
+    {
+      "file": "src/components/settings/SettingsWindow.tsx",
+      "beforeSha256": "b245737b9b6e90468e7de4aceb3727b51ce068b2de6967adf6f17bc580d41f39",
+      "afterSha256": "0038f696955e8ddf2310060453a2d28eff486c65fe5b6e6af9b4dd17055819ee"
+    },
+    {
+      "file": "src/components/settings/SettingsWindow.test.ts",
+      "beforeSha256": "6795a2c8fd20d9e3321a81aa58bd581b31f48be950b201ffa2f7180f1f8fe885",
+      "afterSha256": "d6c4a3f31e8f7044b038d6e197bbe2d27a19e9e1d58f40595972ce4115a19781"
+    },
+    {
+      "file": "src/components/settings/settings-places.ts",
+      "beforeSha256": "aa0346d80b01787a09ad09caaca9d6ecaabd490ee3d9f5542cbdd2a4965b8f88",
+      "afterSha256": "fe744964f30cf3ed25d631900da05ea57f6970d9d83980b9617aad0b94f5972d"
+    },
+    {
+      "file": "src/components/settings/settings-places.test.ts",
+      "beforeSha256": "cc914aff49e4dcd4a773a4df1d4252b443424282224ad65a66d395fa6db28df5",
+      "afterSha256": "654644cee4cfdbfe5c7d7d534093b9e886be1543712e36ba55f1352c0a4713e3"
+    },
+    {
+      "file": "src/components/settings/pages/SettingsPageBody.tsx",
+      "beforeSha256": "0c4e719eeab619a96521cccab95527613e65eda16c350f0ca29dae0b3d109be2",
+      "afterSha256": "e85bdce1957dc20ec9469493e03448d2e3a4fc5646474000e72415a8b0202665"
+    },
+    {
+      "file": "src/components/settings/pages/AppPages.tsx",
+      "beforeSha256": "2ee39a6ab2268b8dca032def94be2fdb13e19a334fa82ff64bd7a5cf48577113",
+      "afterSha256": "9589c8ab36cc980f30f610974becfc79f12c9770b1d5c2237c802964df59e796"
+    },
+    {
+      "file": "src/state/store.test.ts",
+      "beforeSha256": "6992db1d5adde8346ecd9eb3124d9136d3bda76d15d86f0fae50307ee2c29ebe",
+      "afterSha256": "d535cffb3372b7ee997e0496b2f7d564dd09b41c12603d879c3190d6193c75ee"
+    },
+    {
+      "file": "src/state/bot-creation.test.ts",
+      "beforeSha256": "9d03e9ea57c5de26f97f789f67784ea2bc18f5925e2300ab6c72417644eee828",
+      "afterSha256": "fad994cc752cbacd4bcce7c54f5102ee8c73fa262b8f6f3cb0f0f0e7f93927c2"
+    },
+    {
+      "file": "shared/settings-places.ts",
+      "beforeSha256": "b5ac6c955926a74aa1a65d2cf5695f280d6818f15880b3d7a63e4dfea496df25",
+      "afterSha256": "115b87d0f5d10121c7d8d68a75c71519421ee4bd8b73f4c554a87f322908c421"
+    },
+    {
+      "file": "src/locales/en.json",
+      "beforeSha256": "1caf80b506a7841de83ccf8a04e7cefa2e06034c076ece2d0875b6567150462d",
+      "afterSha256": "9c4d1071fb326267c45e317fadc087560a345ae59a8f78eaded2377f7658601f"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "beforeSha256": "ae622cd02a5b9aecb1842275d56f1f71b4d8ea890f609121b41c58d778b843f5",
+      "afterSha256": "4b3d4a9b1e93e5e2f9212bb169313679b94a05b7315a6bc4d49ceb8c8adc98ef"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "beforeSha256": "36cf7c144a1efc17e15284a5691052bb8b9cbaf4aacd3816d0089b22c6c03f28",
+      "afterSha256": "c09e62e470b29629abef2071ff12ee4705f6739910045194725033a308518960"
+    },
+    {
+      "file": "DESIGN.md",
+      "beforeSha256": "02a6a00c8531d3ddd52f44670c43d017a14db4957b4875569b9f620ffcf3f4b3",
+      "afterSha256": "18fabd5ec076ce7ca39db43f7a4273924435785a16eae40b9c513a0ab807db5d"
+    },
+    {
+      "file": "UX-CONTRACT.md",
+      "beforeSha256": "09801b64b8daab836b7e389edaf8a8918ec3be11b826f3d1ff5320cc5bbdd047",
+      "afterSha256": "d1b5adb08be696c794b66cb46d199548dab2424f2561999193146aa7df57efc7"
+    }
+  ],
+  "newFiles": [
+    {
+      "file": "src/components/settings/pages/ShortcutsPage.tsx",
+      "sha256": "d7604f39757699b27bb087fc285ce22ecaa817bb177e45e1eb6266dd9788792a"
+    },
+    {
+      "file": "src/components/settings/pages/ShortcutsPage.test.ts",
+      "sha256": "b0e6caa834119b8fed69a7c40f9158df4040ed6d1a1241a5e4820ae5a2c2ce39"
+    }
+  ],
+  "delivery": {
+    "userDataTouched": false,
+    "isolatedServer": true,
+    "isolatedElectronProfile": true,
+    "installedAppUpdated": false,
+    "releaseBuilt": false,
+    "pushed": false
+  }
+}

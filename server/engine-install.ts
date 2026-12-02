@@ -46,7 +46,7 @@ export function npmCopyVersion(pkg: string, baseDir = DATA_DIR): string | null {
 }
 
 /** Called once at boot: engines npm installed here win over any other copy on PATH, except a Cloud image's own copies
- * with OMB_IMAGE_ENGINES=1 (image-engines.ts). A standalone build the app installed goes last instead, so a copy the
+ * with AI_BOT_IMAGE_ENGINES=1 (image-engines.ts). A standalone build the app installed goes last instead, so a copy the
  * person installs themselves takes over. */
 export function registerEnginesBinDir(baseDir = DATA_DIR, releases: readonly StandaloneRelease[] = STANDALONE_RELEASES): void {
   registerPathDir(enginesBinDir(baseDir));

@@ -1,0 +1,81 @@
+{
+  "scope": "Public unauthenticated server discovery and tool schemas only. No OAuth login or mailbox access.",
+  "initialized": {
+    "protocolVersion": "2026-07-28",
+    "capabilities": {
+      "tools": {}
+    },
+    "serverInfo": {
+      "name": "gmailmcp",
+      "version": "ESF"
+    },
+    "instructions": "This is an MCP server provided by Gmail API. The server provides tools for developers to build LLM applications on top of Gmail."
+  },
+  "tools": [
+    "create_draft",
+    "update_draft",
+    "send_message",
+    "reply",
+    "forward",
+    "list_drafts",
+    "get_draft",
+    "get_thread",
+    "get_message",
+    "search_threads",
+    "label_thread",
+    "unlabel_thread",
+    "apply_sensitive_thread_label",
+    "trash_thread",
+    "untrash_thread",
+    "mark_thread_spam",
+    "unmark_thread_spam",
+    "list_labels",
+    "label_message",
+    "update_message_labels",
+    "unlabel_message",
+    "apply_sensitive_message_label",
+    "trash_message",
+    "untrash_message",
+    "mark_message_spam",
+    "unmark_message_spam",
+    "create_label",
+    "create_filter",
+    "update_label",
+    "list_filters"
+  ],
+  "headerParameters": [],
+  "auth": {
+    "issuer": "https://accounts.google.com",
+    "authorizationEndpoint": "https://accounts.google.com/o/oauth2/v2/auth",
+    "tokenEndpoint": "https://oauth2.googleapis.com/token",
+    "revocationEndpoint": "https://oauth2.googleapis.com/revoke",
+    "scopes": [
+      "https://mail.google.com/",
+      "https://www.googleapis.com/auth/gmail.compose",
+      "https://www.googleapis.com/auth/gmail.drafts",
+      "https://www.googleapis.com/auth/gmail.drafts.create",
+      "https://www.googleapis.com/auth/gmail.drafts.readonly",
+      "https://www.googleapis.com/auth/gmail.labels",
+      "https://www.googleapis.com/auth/gmail.labels.create",
+      "https://www.googleapis.com/auth/gmail.labels.readonly",
+      "https://www.googleapis.com/auth/gmail.messages",
+      "https://www.googleapis.com/auth/gmail.messages.delete",
+      "https://www.googleapis.com/auth/gmail.messages.modify",
+      "https://www.googleapis.com/auth/gmail.messages.readonly",
+      "https://www.googleapis.com/auth/gmail.metadata",
+      "https://www.googleapis.com/auth/gmail.modify",
+      "https://www.googleapis.com/auth/gmail.readonly",
+      "https://www.googleapis.com/auth/gmail.send",
+      "https://www.googleapis.com/auth/gmail.send.self",
+      "https://www.googleapis.com/auth/gmail.settings.basic",
+      "https://www.googleapis.com/auth/gmail.settings.filters",
+      "https://www.googleapis.com/auth/gmail.settings.filters.readonly"
+    ],
+    "tokenEndpointAuthMethods": [
+      "client_secret_post",
+      "client_secret_basic"
+    ],
+    "resource": "https://gmailmcp.googleapis.com/mcp/v1",
+    "source": "protected-resource"
+  }
+}

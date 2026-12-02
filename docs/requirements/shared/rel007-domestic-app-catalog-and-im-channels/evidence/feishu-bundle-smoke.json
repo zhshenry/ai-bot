@@ -1,0 +1,5 @@
+{
+  "status": "passed",
+  "scope": "Built self-contained server, temporary home/data, official bundled SDK against a local Feishu REST/WebSocket fixture. No real account or Bot turn.",
+  "pid": 38228
+}

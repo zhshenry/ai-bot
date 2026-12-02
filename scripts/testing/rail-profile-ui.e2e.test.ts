@@ -5,7 +5,7 @@
 // turn under way, two quick clicks), a workspace's menu (Rename, Colour, Remove asked first, the open one, the last one), an
 // app restart, the rail past eight, the cloud badge in both looks, and a person with no Cloud, whose rail appears with a second
 // place. Each picture is the window as the person sees it: the rail's own page over or beside the page the window shows.
-// Pictures go to OMB_ONE_WORKSPACE_SHOTS, else the fixture's folder.
+// Pictures go to AI_BOT_ONE_WORKSPACE_SHOTS, else the fixture's folder.
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -16,12 +16,12 @@ import { parseCloudList } from "../../electron/cloud-list.mjs";
 import { resolveAgentBrowserBinary } from "../../server/browser-engine.ts";
 import { hostTimeout } from "../../server/testing/host-timeout.ts";
 import { launchCloudSendFixture, type CloudSendFixture } from "./cloud-send-fixture.ts";
-import { ensureUiBrowser, UI_TOOLS_DIR } from "./control-omb-ui.ts";
+import { ensureUiBrowser, UI_TOOLS_DIR } from "./control-ai-bot-ui.ts";
 import { launchHomeWorld, shotsDir, welcomed, type HomeWorld } from "./one-workspace-fixture.ts";
 import { decodePng, encodePng } from "./png.ts";
 
-const enabled = process.env.OMB_UI_E2E === "1" || Boolean(resolveAgentBrowserBinary({ dataDir: UI_TOOLS_DIR, env: process.env }));
-if (!enabled) console.info("skipping the rail workspaces UI e2e: set OMB_UI_E2E=1 to install the pinned browser");
+const enabled = process.env.AI_BOT_UI_E2E === "1" || Boolean(resolveAgentBrowserBinary({ dataDir: UI_TOOLS_DIR, env: process.env }));
+if (!enabled) console.info("skipping the rail workspaces UI e2e: set AI_BOT_UI_E2E=1 to install the pinned browser");
 
 const MAC = '[data-rail-place="profile:default"]';
 const WIDTH = 1280, HEIGHT = 800;
@@ -85,7 +85,7 @@ function harness(get: () => { world: HomeWorld; shots: string }) {
   let world: HomeWorld;
   let shots = "";
   let cloudEntry = "";
-  const gate = join(mkdtempSync(join(tmpdir(), "omb-rail-gate-")), "finish");
+  const gate = join(mkdtempSync(join(tmpdir(), "aibot-rail-gate-")), "finish");
   writeFileSync(gate, "");
   const h = harness(() => ({ world, shots }));
   const { until, page, rail, tiles, onLocal, picture, click, menu, fill, key, bots } = h;
@@ -118,7 +118,7 @@ function harness(get: () => { world: HomeWorld; shots: string }) {
     // The session lists My Cloud as the person's own, as the Admin does: so its circle is a rail even alone, for ＋.
     // The Admin lists https addresses only; this one's is the fixture's own edge.
     world.account.state = { ...world.account.state, clouds: parseCloudList([{ id: "c-home", name: "My Cloud", color: null, role: "owner", tier: "pro", runsOn: "cloud",
-      status: "ready", origin: "https://omb-u-fixture.fly.dev", teamId: null, primary: true }])!.map((cloud) => ({ ...cloud, origin: world.cloudOrigin })) };
+      status: "ready", origin: "https://aibot-u-fixture.fly.dev", teamId: null, primary: true }])!.map((cloud) => ({ ...cloud, origin: world.cloudOrigin })) };
     // Each page's dev server bundles what it imports on the first visit, then reloads it once: done before anything counts.
     for (const url of [`${world.localOrigin}/`, `${world.cloudOrigin}/`]) {
       await world.window.loadURL(url).catch(() => {});

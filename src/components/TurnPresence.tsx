@@ -131,6 +131,7 @@ export function TurnPresence({
   const [open, setOpen] = useState(false);
   const wasAnswering = useRef(answering);
   const root = useRef<HTMLDivElement>(null);
+  const detailRow = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const cardId = useId();
   const statusId = useId();
@@ -175,6 +176,15 @@ export function TurnPresence({
   const lead = label ?? t("chat.activity.working");
   const now = phrases && phrases.length > 0 ? phrases : null;
   const { current, previous } = useRotatingPhrase(now ?? NOTHING, phase ?? now?.[0] ?? "", seed, mounted && showWorking && now !== null);
+  useEffect(() => {
+    if (!simple || !mounted || !showWorking || since === null) return;
+    const tick = () => {
+      if (detailRow.current) detailRow.current.title = [lead, formatElapsed(Date.now() - since), detail ?? (now ? current : null), size].filter(Boolean).join(" · ");
+    };
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [simple, mounted, showWorking, since, lead, detail, now, current, size]);
   if (!mounted) return null;
   const status = showWorking && simple ? (
     <span id={statusId} className="flex min-w-0 items-baseline gap-x-1.5 text-[14px] leading-[22px] text-ink-tertiary" data-turn-status>
@@ -222,6 +232,7 @@ export function TurnPresence({
   return (
     <div ref={root} className={cn("turn-presence flex min-w-0 max-w-full flex-col items-start", className)}>
       <div
+        ref={detailRow}
         title={simple && showWorking ? [lead, since !== null ? formatElapsed(Date.now() - since) : null, detail ?? (now ? current : null), size].filter(Boolean).join(" · ") : undefined}
         className={cn(
           simple ? "flex h-9 min-w-0 max-w-full items-center gap-2 ps-2" : "flex min-w-0 max-w-full items-center gap-2",

@@ -114,6 +114,7 @@ describe("Chatterbox (local server)", () => {
       ready: true,
       voice: "alex",
       provider: "chatterbox",
+      qwenUrl: "https://dashscope.aliyuncs.com/api/v1",
       baseUrl: stubBase,
       model: "turbo-en",
     });

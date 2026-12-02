@@ -17,7 +17,7 @@ import type { TeamSetupFields, TeamSetupOperation, TeamSetupRequest, TeamSetupRe
 
 const section = (value?: string) => value?.trim() || "";
 const teamName = z.string().trim().min(1).max(60).refine(fitsOnOneLine).refine((value) => redactSecretsInText(value) === value, "Team names cannot contain credentials");
-const FIELD_LABELS: Record<string, string> = { name: "Name", title: "Title", description: "Description", section: "Department", cwd: "Working folder" };
+const FIELD_LABELS: Record<string, string> = { name: "Name", title: "Title", description: "Description", section: "Group", cwd: "Working folder" };
 const modelSelectionText = (selection: ModelSelection) =>
   `${selection.instanceId}/${selection.model}${selection.variant ? ` (variant ${selection.variant})` : " (no variant)"}${selection.effort ? ` (effort ${selection.effort})` : ""}`;
 /** One setup may edit a whole department at once (a model switch, an added rule), but each new bot still needs a close review. */
@@ -130,9 +130,10 @@ export class TeamSetupRequestService {
   private readonly options: Options;
   constructor(options: Options) { this.options = options; }
 
-  private chief(botId: string): BotRecord {
+  private requester(botId: string, creationOnly = false): BotRecord {
     const chief = this.options.store.bot(botId);
-    if (!chief || chief.hidden || !chiefLevel(chief)) throw new TeamSetupError("Only an active Chief of Staff can propose team setup", 403);
+    if (!chief || chief.hidden || (!creationOnly && !chiefLevel(chief))) throw new TeamSetupError(creationOnly
+      ? "Only an active bot can create another bot" : "Only an active Chief of Staff can propose team setup", 403);
     return chief;
   }
 
@@ -176,7 +177,14 @@ export class TeamSetupRequestService {
   }
 
   private validate(request: TeamSetupRequest, confirming: boolean, immediate = false): void {
-    const chief = this.chief(request.botId);
+    const chief = this.requester(request.botId, request.creationOnly === true);
+    if (request.creationOnly) {
+      const creation = request.operations[0];
+      if (request.deletion || request.newTeams.length || request.operations.length !== 1 || creation?.action !== "create"
+        || creation.fields.chiefOfStaff !== undefined || creation.fields.mcpServers !== undefined) {
+        throw new TeamSetupError("create_bot may only create one ordinary bot in an existing group", 403);
+      }
+    }
     if (!this.options.ownsThread(request.botId, request.threadId)) throw new TeamSetupError("The requesting conversation no longer exists", 409);
     if (immediate && !this.options.autoApply?.(request.botId, request.threadId)) throw new TeamSetupError("This conversation can no longer apply team setup on its own; ask the owner", 409);
     if (confirming && !immediate && !this.options.store.messagesFor(request.threadId).some((message) => message.card?.requestId === request.requestId && !message.card.answered && !message.card.dismissed)) throw new TeamSetupError("This setup card is no longer pending", 409);
@@ -188,7 +196,8 @@ export class TeamSetupRequestService {
       // At proposal time no card exists yet, so the stale-card wording above reads as "a review is pending".
       : `Team ${JSON.stringify(name)} already exists, so it can't be a new team. ${this.options.hasTeamAuthority(chief, name)
         ? "Leave it out of newTeams and use it as an existing team." : outsideDepartmentReason(chief, { section: name })} Nothing was proposed.`, 409);
-    const allowed = (name?: string) => request.newTeams.includes(section(name)) || this.options.hasTeamAuthority(chief, name);
+    const allowed = (name?: string) => request.creationOnly ? existingTeams.has(section(name))
+      : request.newTeams.includes(section(name)) || this.options.hasTeamAuthority(chief, name);
     const targets = new Set<string>();
     const projected = this.options.store.bots.map((bot) => ({ id: bot.id, name: bot.name, section: section(bot.section), chiefOfStaff: bot.chiefOfStaff, hidden: bot.hidden, createdBy: bot.createdBy, reportsTo: bot.reportsTo }));
     for (const operation of request.operations) {
@@ -233,10 +242,10 @@ export class TeamSetupRequestService {
     }
   }
 
-  private prepare(args: SetupArgs) {
+  private prepare(args: SetupArgs, creationOnly = false) {
     const parsed = planSchema.safeParse(args.plan);
     if (!parsed.success) throw new TeamSetupError(planProblem(parsed.error));
-    const chief = this.chief(args.botId);
+    const chief = this.requester(args.botId, creationOnly);
     const combined = new Map<string, typeof parsed.data.operations[number]>();
     for (const operation of parsed.data.operations) {
       const key = operation.action === "create" ? `create:${operation.key}` : `update:${operation.botId}`;
@@ -275,13 +284,13 @@ export class TeamSetupRequestService {
     for (const operation of operations) if (operation.botId === chief.id) Object.assign(requesterScope, operation.fields);
     const request: TeamSetupRequest = { version: 1, requestId: newId(), botId: args.botId, threadId: args.threadId,
       reason: redactSecretsInText(parsed.data.reason), createdAt: Date.now(), requesterRevision: teamSetupRevision(chief, requesterScope),
-      newTeams: [...new Set(parsed.data.newTeams)], operations };
+      newTeams: [...new Set(parsed.data.newTeams)], operations, ...(creationOnly ? { creationOnly: true as const } : {}) };
     this.validate(request, false);
     return request;
   }
 
   private prepareDeletion(args: DeletionArgs) {
-    const chief = this.chief(args.botId);
+    const chief = this.requester(args.botId);
     const target = this.options.store.bot(args.targetBotId);
     if (!target) throw new TeamSetupError("That bot no longer exists", 404);
     if (!args.reason.trim() || args.reason.length > 500) throw new TeamSetupError("A deletion reason of at most 500 characters is required");
@@ -301,6 +310,13 @@ export class TeamSetupRequestService {
     return { ...this.propose(args), applied: false, state: "pending" as const };
   }
 
+  async submitCreation(args: SetupArgs & SubmitAuthority) {
+    const request = this.prepare(args, true);
+    const grant = this.options.autoApply?.(args.botId, args.threadId) ?? null;
+    if (grant) return { ...await this.applyImmediately(request, args.from, args.canCommit), appliedBy: grant };
+    return { ...this.card(request, args.from), applied: false, state: "pending" as const };
+  }
+
   async submitDeletion(args: DeletionArgs & SubmitAuthority) {
     const grant = this.options.autoApply?.(args.botId, args.threadId) ?? null;
     if (grant) return { ...await this.applyImmediately(this.prepareDeletion(args), args.from, args.canCommit), appliedBy: grant };
@@ -310,7 +326,7 @@ export class TeamSetupRequestService {
   private cardData(request: TeamSetupRequest, immediate = false): OptionCardData {
     const permission = this.options.canPersist(request.botId, request.threadId);
     if (!permission.ok) throw new TeamSetupError(permission.error, permission.status);
-    const chief = this.chief(request.botId);
+    const chief = this.requester(request.botId, request.creationOnly === true);
     const lines = [`Why: ${request.reason}`];
     if (request.deletion) lines.push(`Delete @${request.deletion.name} (${request.deletion.botId}).`, "Permanently removes this bot, all its conversations, memory, instructions, skills, and any computer owned only by it. Generated project files and shared group computers remain. Active work or an unavailable provider can block deletion safely.");
     if (request.newTeams.length) {

@@ -1,0 +1,4 @@
+{
+  "alert": "两次计划运行至少间隔 5 分钟。",
+  "saveDisabled": true
+}

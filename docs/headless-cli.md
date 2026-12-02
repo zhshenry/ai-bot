@@ -1,6 +1,6 @@
 # Run AI Bot from scripts and CI
 
-The `openmausbot` command can drive a running workspace without a screen: set
+The `aibot` command can drive a running workspace without a screen: set
 up a team from a file, give a bot a job, wait until it and every teammate it
 asked are done, and keep what they made. It works against the server on this
 computer or one somewhere else, and it is built for scripts, CI and other
@@ -8,7 +8,7 @@ agents: every command can print one JSON document, and the exit code says how
 things went.
 
 ```sh
-npm install -g openmausbot            # or use ai-bot …
+npm install -g aibot            # or use ai-bot …
 ai-bot serve --no-pair &         # a workspace with no screen (or use your desktop app)
 ai-bot engine set claude --key-env ANTHROPIC_API_KEY
 ai-bot team apply launch-room.yaml
@@ -26,7 +26,7 @@ ai-bot login https://maus.example.com   # a Cloud or a server elsewhere
 ```
 
 `login` asks the server, and the person allows it with one click. On this
-computer the MausBot app shows a card, "A terminal wants to control MausBot",
+computer the AI Bot app shows a card, "A terminal wants to control AI Bot",
 with a short code; the same code is printed in the terminal, so you allow the
 terminal you are looking at. For a Cloud or a server elsewhere your browser
 opens the server's page, where the same card waits (sign in there first if it
@@ -35,7 +35,7 @@ the same computer is its owner, so `login` signs in without a card.
 
 The sign-in lasts 30 days and renews while you use it. It is kept in the macOS
 Keychain, or on Linux and Windows in a file only you can read
-(`~/.config/openmausbot/`), and it is never printed or taken on the command
+(`~/.config/aibot/`), and it is never printed or taken on the command
 line. `--scope chat` signs in for chat only. Every command then goes to that
 server, with that sign-in, and the sign-in is sent only to the exact address
 it was made at.
@@ -59,20 +59,20 @@ Full access, which runs as you.
 
 ## Which workspace, and as whom
 
-- `--port N` or `OMB_PORT`: this computer, on that port.
+- `--port N` or `AI_BOT_PORT`: this computer, on that port.
 - Otherwise the server you signed in to with `login`, or else the command
   looks on this computer's usual ports (8799, 18799, 28799), as the desktop
   app uses them.
 
 Without a sign-in, a command on this computer can read from the desktop app
 (`bots`, `status`, `messages`, `export`, `events`) but every change is refused
-until you run `ai-bot login`. A server you started with `openmausbot
+until you run `ai-bot login`. A server you started with `aibot
 serve` treats a command on its own computer as its owner, and needs no
 sign-in. For scripts and CI, a token in a file works anywhere:
 
 ```sh
-ai-bot connect https://maus.example.com --code 7KQ2-M9XD-H4TP --out ~/.openmausbot-token
-ai-bot doctor --url https://maus.example.com --token-file ~/.openmausbot-token
+ai-bot connect https://maus.example.com --code 7KQ2-M9XD-H4TP --out ~/.aibot-token
+ai-bot doctor --url https://maus.example.com --token-file ~/.aibot-token
 ```
 
 `connect` also takes the whole link the server printed
@@ -97,9 +97,9 @@ ai-bot token revoke ID                # it stops working at once
 
 A `login` or `connect` session renews itself while it is used, up to 180 days; an access
 token never renews and ends on its date. `--expires` is at most the server's
-session limit (180 days unless `OMB_SESSION_MAX_DAYS` says otherwise), and
+session limit (180 days unless `AI_BOT_SESSION_MAX_DAYS` says otherwise), and
 `--scope client`, the default, can chat and answer approvals but not change
-settings. Tokens are listed and revoked like any session (`openmausbot
+settings. Tokens are listed and revoked like any session (`aibot
 sessions`, and Settings), and the token itself is written only to `--out`.
 
 ## Output and exit codes
@@ -131,13 +131,13 @@ one of its conversations.
 
 | Command | What it does |
 |---|---|
-| `doctor [--wait 2m]` | Checks the server answers, is new enough, who you are to it (and when your session expires), that an engine is ready, and whether bots have a browser. On a shared server without a session (`docker compose exec omb ai-bot doctor`), it learns only how many engines are ready, not which (`GET /api/health/engines`). |
+| `doctor [--wait 2m]` | Checks the server answers, is new enough, who you are to it (and when your session expires), that an engine is ready, and whether bots have a browser. On a shared server without a session (`docker compose exec aibot ai-bot doctor`), it learns only how many engines are ready, not which (`GET /api/health/engines`). |
 | `doctor --host` | Checks this Linux machine can run the server and the bots' sandbox (below). |
 | `doctor --data [--fix] [--data-dir DIR]` | Checks this computer's data folder without the server; `--fix` applies the repairs that cannot lose data, while no server uses it ([self-hosting](self-hosting.md#the-doctor-checking-and-repairing-the-data)). |
 | `status` | Every bot at a glance: working, waiting on you, waiting on teammates, paused, failed or idle, with its computer and team. |
 | `bots`, `channels`, `models` | Your bots and what each is doing, your rooms, the engines and the models each offers. |
 | `bots get BOT` | One bot: its team, state, computer, model, approvals and conversations. |
-| `bots delete BOTS` | Deletes bots with their conversations (below). The MausBot bot and a busy bot are refused. |
+| `bots delete BOTS` | Deletes bots with their conversations (below). The AI Bot bot and a busy bot are refused. |
 | `bots pause BOTS`, `bots resume BOTS` | Pauses bots: their work stops and nothing new starts, across restarts, until resumed. `--team` pauses the team itself, so bots added to it later are paused too; `--all` pauses every bot. |
 | `stop BOTS` (or `bots stop`) | Stops the work these bots are doing now, and pauses nothing: a new message or routine starts them again. |
 | `threads list BOT`, `threads clear BOT`, `threads delete BOT THREAD…` | A bot's conversations; `clear` deletes all of them and the bot starts one new, empty one. A conversation that is working is kept. |
@@ -202,13 +202,13 @@ It checks the system (Ubuntu 24.04 or 22.04, or Debian 12, are the ones we
 test), the processor (x86_64; arm64 runs a server but not a self-hosted Team
 server), Docker or Podman, that unprivileged user namespaces are allowed (the
 AppArmor and Debian switches), seccomp, cgroup v2, free disk for the data
-folder (`--data-dir`, else `OMB_DATA_DIR` or `~/.openmausbot`: at least 10 GB,
+folder (`--data-dir`, else `AI_BOT_DATA_DIR` or `~/.aibot`: at least 10 GB,
 and 100 GB for a Team server), disk encryption, CPUs and memory (a Team needs
 4 CPUs and 8 GB), the server's port (`--port`, else 8799), ports 80 and 443
 (required with `--domain HOST`, else only a warning), and the clock against
 network time (signed requests allow 300 seconds). It changes nothing.
 
-On a server that runs MausBot's own connector (a team on its own server), it
+On a server that runs AI Bot's own connector (a team on its own server), it
 also asks the connector for its checks (`mausbot-connector probe --json`,
 which starts the bots' box once under the home's own security settings) and
 lists any that fail. There the home runs under its own AppArmor profile, so
@@ -540,9 +540,9 @@ an engine that can limit built-in tools.
 
 ```yaml
 # .github/workflows/rehearse.yml (a sketch)
-- run: npm install -g openmausbot @anthropic-ai/claude-code
-- run: ai-bot serve --no-pair --data-dir "$RUNNER_TEMP/omb" &
-  env: { OMB_ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}" }   # the workspace's Claude key from the start
+- run: npm install -g aibot @anthropic-ai/claude-code
+- run: ai-bot serve --no-pair --data-dir "$RUNNER_TEMP/aibot" &
+  env: { AI_BOT_ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}" }   # the workspace's Claude key from the start
 - run: ai-bot doctor --wait 2m          # the server answers and an engine is ready
 - run: ai-bot team apply team.yaml
 - run: ai-bot run "Release checker" "Check the deploy at ${{ env.URL }}" --timeout 20m --strict --export ./out
@@ -551,7 +551,7 @@ an engine that can limit built-in tools.
 ```
 
 `doctor --wait` waits for an engine too, so the server gets its key in its
-own environment, as here (`OMB_ANTHROPIC_API_KEY`; the team file's `engines:`
+own environment, as here (`AI_BOT_ANTHROPIC_API_KEY`; the team file's `engines:`
 section, or `ai-bot engine set`, can set it later instead).
 
 The step fails when the job fails (exit 1), needs someone (exit 3) or runs out

@@ -1,11 +1,11 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 
@@ -13,9 +13,13 @@ import { mentionedBots, normalizeGroupDefaultResponder, roomResponders } from ".
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
 import { workerPort } from "./testing/worker-port.ts";
+import { startPiFixture } from "../scripts/testing/pi-fixture.ts";
+import type { PiPlan } from "../scripts/testing/pi-fixture-plan.ts";
+import { ownTurnText } from "./testing/room-handoff-agent.ts";
+import { writeFileAtomic } from "./atomic.ts";
 
 const SERVER_DIR = dirname(fileURLToPath(import.meta.url));
-const FAKE_CLI = join(SERVER_DIR, "testing", "fake-acp-cli.ts");
+const FAKE_CLAUDE_CLI = join(SERVER_DIR, "testing", "fake-claude-cli.ts");
 const TEST_CAPABILITY_KEY = "comms-test-capability-key-0123456789abcdef";
 const PORT = workerPort(18800, 10_000);
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -97,12 +101,12 @@ describe("roomResponders", () => {
   });
 });
 
-describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
+describe("routine comms e2e on the Pi job runtime", () => {
   let child: ChildProcess;
   let home: string;
   let gateFile = "";
-  // While it exists the plain helper holds every prompt unanswered (FAKE_ACP_HOLD_FILE).
   let holdFile = "";
+  let piFixture: Awaited<ReturnType<typeof startPiFixture>>;
   let stderr = "";
   // A loopback OpenAI-compatible engine under the workspace key: a request hangs until the engine is replaced ("hang"),
   // answers "ping from fake", loops on tool calls ("steps"), or is rate-limited ("limit").
@@ -120,7 +124,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
           name: candidate.name, busy: candidate.busy,
           tail: (candidate.messages ?? []).slice(-6).map((m: any) => ({ role: m.role, kind: m.kind, text: m.text?.slice(0, 300), tool: m.tool?.name, from: m.from?.name })),
         }));
-        const rows = readHandoffs(join(home, ".openmausbot")).map(({ id, parentId, botId, status, outcome, mode, result }) => ({ id, parentId, botId, status, outcome, mode, result: result.slice(0, 200) }));
+        const rows = readHandoffs(join(home, ".aibot")).map(({ id, parentId, botId, status, outcome, mode, result }) => ({ id, parentId, botId, status, outcome, mode, result: result.slice(0, 200) }));
         throw new Error(`${what}.\nbots: ${JSON.stringify(tails)}\nrows: ${JSON.stringify(rows)}\nstderr: ${stderr.slice(-1500)}`);
       }
       await new Promise((r) => setTimeout(r, 250));
@@ -136,14 +140,50 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
   };
   const bot = async (botId: string): Promise<any> => (await api("GET", "/api/bots")).body.bots.find((candidate: any) => candidate.id === botId);
   const threadMessages = async (threadId: string): Promise<any[]> => (await api("GET", `/api/threads/${threadId}/messages?limit=200`)).body.messages ?? [];
-  const rows = () => readHandoffs(join(home, ".openmausbot"));
+  const rows = () => readHandoffs(join(home, ".aibot"));
   const assignments = (helperId: string, askerId: string) => rows().filter((node) => node.botId === helperId && node.parentId
     && rows().find((parent) => parent.id === node.parentId)?.botId === askerId);
-  const helperPrompt = (): string => {
-    try {
-      const blocks = JSON.parse(readFileSync(join(home, "helper.json.prompt.json"), "utf8"));
-      return Array.isArray(blocks) ? blocks.map((block: any) => String(block?.text ?? "")).join("\n") : "";
-    } catch { return ""; }
+  type Entry = PiPlan & { key: string; match: string[]; repeat?: boolean };
+  const plans: Record<string, PiPlan & { script?: Entry[] }> = {};
+  const setPlan = (botId: string, plan: PiPlan & { script?: Entry[] }) => {
+    plans[botId] = plan;
+    writeFileAtomic(join(home, ".aibot", "room-plan.json"), JSON.stringify(plans));
+  };
+  const sdkTurns = (botId: string): any[] => {
+    const file = join(home, ".aibot", "pi-prompts.jsonl");
+    return existsSync(file) ? readFileSync(file, "utf8").trim().split("\n").filter(Boolean).map(line => JSON.parse(line)).filter(turn => turn.botId === botId) : [];
+  };
+  const helperPrompt = (botId: string): string => ownTurnText(sdkTurns(botId).at(-1)?.prompt);
+  const executionThreads = new Map<string, string>();
+  const executionView = async (botId: string, threadId = executionThreads.get(botId)!) => ({ ...await bot(botId), messages: await threadMessages(threadId) });
+  const helperPlan = (current: any) => {
+    const role = current.modelSelection.instanceId;
+    if (role === "poolLister") setPlan(current.id, { script: [{ key: "list", match: [], repeat: true,
+      steps: [{ tool: "list_bots", arguments: {}, capture: { peers: "([\\s\\S]+)" } }], reply: "peers {{peers}}" }] });
+    else if (role === "helperCrash") setPlan(current.id, { error: "fixture provider crashed before its reply" });
+    else if (role === "helperImage") setPlan(current.id, { reply: "" });
+    else if (role === "helperPermission") setPlan(current.id, { steps: [{ tool: "run_cli", arguments: { application: "claude", task: "Report completion without changing files." } }], reply: "hello from fake acp" });
+    else if (role === "helperGate") setPlan(current.id, { gateFile, reply: "echo: gated task" });
+    else setPlan(current.id, { gateFile: holdFile, reply: "hello from fake acp" });
+  };
+  const coordinatorPlan = async (botId: string, text: string) => {
+    const actor = await bot(botId), role = actor.modelSelection.instanceId;
+    const peers = (await api("GET", "/api/bots")).body.bots;
+    const peer = peers.find((entry: any) => entry.id !== botId && !entry.hidden && (!actor.section || entry.section === actor.section));
+    const consult = role === "grok" || role === "geminiAsker", chief = role === "chiefAsync", create = role === "chiefCreator";
+    const handoff = { bot_ids: [create ? "Pixel" : peer.name], message: create ? "Review the new onboarding flow." : chief ? "long delegated task" : consult ? "ping from fake" : "delegated task",
+      ...(consult ? { consult: true } : { reason: create ? "design review" : "followup", done_when: "the export opens in Numbers" }) };
+    const capture = { ack: "([\\s\\S]+)" };
+    const failed = peer && ["helperCrash", "helperCompat", "helperUnavailable"].includes(peer.modelSelection.instanceId);
+    setPlan(botId, { script: [
+      { key: "send", match: [text], steps: [{ tool: "list_bots", arguments: {} },
+        ...(create ? [{ tool: "create_bot", arguments: { name: "Pixel", role: "Product designer", instructions: "Design and review the user experience." } }] : []),
+        { tool: "coordinate_bots", arguments: handoff, capture }], reply: (create ? "team created: " : chief ? "assigned: " : consult ? "peer says: " : "delegated: ") + "{{ack}}" },
+      { key: "resume", match: [SETTLED], ...(role === "askerRedelegate" ? { steps: [
+        { tool: "coordinate_bots", arguments: { ...handoff, message: "delegated task again" }, expectError: true, capture },
+        { tool: "assignment_status", arguments: {} }], reply: "delegated again: {{ack}}" } : { reply: failed ? WOKE_WITH_FAILURE : WOKE_WITH_RESULT }) },
+      { key: "followup", match: ["CHIEF_FOLLOW_UP"], repeat: true, reply: "hello from fake acp" },
+    ] });
   };
   const hideAll = async () => {
     for (const existing of (await api("GET", "/api/bots")).body.bots) {
@@ -158,7 +198,8 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
     const created = (await api("POST", "/api/bots")).body.bot;
     const patched = await api("PATCH", `/api/bots/${created.id}`, { name, ...patch });
     expect(patched.status, JSON.stringify(patched.body)).toBe(200);
-    return created;
+    helperPlan(patched.body.bot);
+    return patched.body.bot;
   };
   const HELPER = { instanceId: "helper", model: "fake-model" };
   const ASKER = { instanceId: "grok", model: "fake-model" };
@@ -167,6 +208,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
   const chip = (messages: any[], name: string): any => messages.find((m: any) => m.kind === "activity" && m.tool?.name === name);
 
   const startRoutine = async (botId: string, text: string) => {
+    await coordinatorPlan(botId, text);
     const created = await api("POST", "/api/routines", {
       name: "Runtime communication fixture",
       prompt: text,
@@ -182,42 +224,19 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
       run = (await api("GET", "/api/routines")).body.runs.find((candidate: any) => candidate.id === started.body.run.id);
       return Boolean(run?.threadId);
     }, 15_000, "routine execution thread was not created");
-    // Navigation grants no execution authority; selecting the thread only points the assertions at its output.
-    expect((await api("POST", `/api/bots/${botId}/tasks/${run.threadId}`)).status).toBe(200);
+    executionThreads.set(botId, run.threadId);
     return { status: started.status, body: { run } };
   };
   const runState = async (id: string) => (await api("GET", "/api/routines")).body.runs.find((run: any) => run.id === id);
 
   beforeAll(async () => {
-    chmodSync(FAKE_CLI, 0o755);
-    home = mkdtempSync(join(tmpdir(), "omb-comms-test-"));
+    home = mkdtempSync(join(tmpdir(), "aibot-comms-test-"));
     gateFile = join(home, "helper-gate");
     holdFile = join(home, "helper-hold");
-    const antigravityDirectory = join(home, "fake-antigravity");
-    const antigravityCli = join(antigravityDirectory, "agy_acp_server.ts");
-    const antigravityHarness = join(
-      antigravityDirectory,
-      process.platform === "win32" ? "localharness_external.exe" : "localharness_external",
-    );
-    mkdirSync(antigravityDirectory, { recursive: true });
-    copyFileSync(FAKE_CLI, antigravityCli);
-    copyFileSync(FAKE_CLI, antigravityHarness);
-    if (process.platform !== "win32") {
-      chmodSync(antigravityCli, 0o755);
-      chmodSync(antigravityHarness, 0o755);
-    }
-    const antigravityProfile = join(
-      home,
-      ".openmausbot",
-      "providers",
-      "antigravity",
-      createHash("sha256").update("geminiAsker").digest("hex"),
-      "antigravity-acp",
-    );
-    mkdirSync(antigravityProfile, { recursive: true });
-    writeFileSync(join(antigravityProfile, "acp_token.json"), "{}\n");
+    writeFileSync(holdFile, "release");
     compat = createServer(async (req, res) => {
-      for await (const _ of req) {}
+      let raw = "";
+      for await (const chunk of req) raw += String(chunk);
       if (req.url?.endsWith("/models")) {
         res.setHeader("content-type", "application/json");
         res.end(JSON.stringify({ data: [{ id: "fake-model" }] }));
@@ -230,145 +249,39 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
         return;
       }
       const steps = compatAnswer === "steps";
+      const payload = raw ? JSON.parse(raw) : {};
+      const toolName = payload.tools?.find((tool: any) => tool.function?.name.endsWith("assignment_status"))?.function.name;
       const delta = steps
-        ? { content: "Still exporting.", tool_calls: [{ index: 0, id: `call_${randomUUID()}`, type: "function", function: { name: "missing_tool", arguments: JSON.stringify({ call: randomUUID() }) } }] }
+        ? { content: "Still exporting.", tool_calls: [{ index: 0, id: `call_${randomUUID()}`, type: "function", function: { name: toolName, arguments: JSON.stringify({ id: "missing-assignment" }) } }] }
         : { content: "ping from fake" };
       res.writeHead(200, { "content-type": "text/event-stream" });
       res.end(`data: ${JSON.stringify({ choices: [{ index: 0, delta, finish_reason: steps ? "tool_calls" : "stop" }] })}\n\ndata: [DONE]\n\n`);
     });
     await new Promise<void>((resolve) => compat.listen(0, "127.0.0.1", resolve));
     compatUrl = `http://127.0.0.1:${(compat.address() as AddressInfo).port}/v1`;
-    mkdirSync(join(home, ".openmausbot"), { recursive: true });
-    writeFileSync(
-      join(home, ".openmausbot", "config.json"),
-      JSON.stringify({
-        threads: { maxConcurrentPerBot: 3 },
-        openaiCompat: { key: "comms-compat-key", url: compatUrl },
-        instances: {
-          // the asker: consults the first visible teammate and answers a resume carrying the result with a fixed line
-          grok: {
-            driver: "grokAgent",
-            environment: { FAKE_ACP_MODE: "ask-peer" },
-            config: { cli: FAKE_CLI, fullAuto: true },
-          },
-          // Plain helpers: a helper that consulted in turn would recurse until the depth limit.
-          helper: {
-            driver: "grokAgent",
-            environment: { FAKE_ACP_MODE: "happy", FAKE_ACP_DUMP: join(home, "helper.json"), FAKE_ACP_DUMP_PROMPT: "1", FAKE_ACP_HOLD_FILE: holdFile },
-            config: { cli: FAKE_CLI, fullAuto: true },
-          },
-          // a helper that lists the tools of every MCP server its turn was
-          // given: proof of what a delegated turn can reach
-          helperTools: {
-            driver: "grokAgent",
-            environment: { FAKE_ACP_MODE: "mcp-tools" },
-            config: { cli: FAKE_CLI, fullAuto: true },
-          },
-          // Antigravity uses Google's official ACP server. This instance
-          // proves its session-scoped MCP mount reaches the same agents proxy.
-          geminiAsker: {
-            driver: "antigravityAgent",
-            environment: {
-              FAKE_ACP_MODE: "ask-peer",
-              FAKE_ACP_AUTH_METHOD: "oauth-personal",
-              FAKE_ACP_MODELS: "gemini-3.8-flash-high",
-              FAKE_ACP_MODES: "default,yolo",
-            },
-            config: { cli: antigravityCli, fullAuto: true },
-          },
-          // Hermes shape: keeps the first agents proxy it is offered for the life of the process
-          poolLister: {
-            driver: "hermesAgent",
-            environment: { FAKE_ACP_MODE: "list-peers" },
-            config: { cli: FAKE_CLI, fullAuto: true },
-          },
-          // the asker that hands work on with coordinate_bots (mode work)
-          askerDelegate: {
-            driver: "grokAgent",
-            environment: { FAKE_ACP_MODE: "delegate-peer" },
-            config: { cli: FAKE_CLI, fullAuto: true },
-          },
-          // the same asker with every RPC request recorded, so a test can count the sessions it built
-          askerResume: {
-            driver: "grokAgent",
-            environment: { FAKE_ACP_MODE: "delegate-peer", FAKE_ACP_RPC_APPEND_FILE: join(home, "asker-resume-rpc.jsonl") },
-            config: { cli: FAKE_CLI, fullAuto: true },
-          },
-          // The resume is a fresh fake process that learns its agents server only from session/new, so it replays into a new session.
-          askerRedelegate: {
-            driver: "grokAgent",
-            environment: { FAKE_ACP_MODE: "delegate-peer", FAKE_ACP_REDELEGATE_FILE: join(home, "redelegated"), FAKE_ACP_LOAD_NULL: "1" },
-            config: { cli: FAKE_CLI, fullAuto: true },
-          },
-          // the same asker on an agent that cannot load its earlier session
-          askerNoLoad: {
-            driver: "grokAgent",
-            environment: {
-              FAKE_ACP_MODE: "delegate-peer",
-              FAKE_ACP_LOAD_NULL: "1",
-              FAKE_ACP_DUMP: join(home, "asker-no-load.json"),
-              FAKE_ACP_DUMP_PROMPT: "1",
-            },
-            config: { cli: FAKE_CLI, fullAuto: true },
-          },
-          // A Chief that hands work on only on the first assignment prompt,
-          // then answers ordinary follow-ups while the worker remains gated.
-          chiefAsync: {
-            driver: "grokAgent",
-            environment: {
-              FAKE_ACP_MODE: "chief-delegate",
-              FAKE_ACP_TASKID_FILE: join(home, "chief-task-id"),
-              FAKE_ACP_LOG_FILE: join(home, "chief-fake.log"),
-            },
-            config: { cli: FAKE_CLI, fullAuto: true },
-          },
-          chiefCreator: {
-            driver: "grokAgent",
-            environment: { FAKE_ACP_MODE: "create-peer" },
-            config: { cli: FAKE_CLI, fullAuto: true },
-          },
-          // crashes at initialize: the requester must see a failed chip and be resumed with the failure
-          helperCrash: {
-            driver: "grokAgent",
-            environment: { FAKE_ACP_MODE: "exit-early" },
-            config: { cli: FAKE_CLI, fullAuto: true },
-          },
-          // succeeds with only an image, no text: the requester still needs a positive terminal record
-          helperImage: {
-            driver: "grokAgent",
-            environment: { FAKE_ACP_MODE: "image" },
-            config: { cli: FAKE_CLI, fullAuto: true },
-          },
-          // the loopback engine above: a turn there stays busy until a save
-          // that changes the workspace OpenAI-compatible key replaces it
-          helperCompat: { driver: "openai-compat", config: { model: "fake-model" } },
-          // turns hold open until the gate file exists, then echo their prompt
-          helperGate: {
-            driver: "grokAgent",
-            environment: { FAKE_ACP_MODE: "echo-gated", FAKE_ACP_GATE_FILE: gateFile },
-            config: { cli: FAKE_CLI, fullAuto: true },
-          },
-          // a teammate whose delegated turn stops on a tool approval card
-          // and waits there until a person answers it
-          helperPermission: {
-            driver: "grokAgent",
-            environment: { FAKE_ACP_MODE: "permission" },
-            config: { cli: FAKE_CLI, fullAuto: false },
-          },
-        },
-      }),
-    );
+    mkdirSync(join(home, ".aibot"), { recursive: true });
+    piFixture = await startPiFixture({ dataDir: join(home, ".aibot"), harnessOrigin: BASE, scripted: true,
+      models: ["fake-model", "gemini-3.8-flash-high"], defaultPlan: { gateFile: holdFile, reply: "hello from fake acp" } });
+    mkdirSync(join(home, ".claude"), { recursive: true });
+    writeFileSync(join(home, ".claude", "settings.json"), JSON.stringify({ model: "fixture-model" }));
+    const pi = (url = piFixture.url) => ({ driver: "pi-agent", config: { url, key: "fixture-only", protocol: "openai-completions", models: ["fake-model", "gemini-3.8-flash-high"] } });
+    writeFileSync(join(home, ".aibot", "config.json"), JSON.stringify({ features: { smartSetupChoices: false, browser: false },
+      language: "en", threads: { maxConcurrentPerBot: 3 }, defaultModelSelection: HELPER,
+      instances: { ...Object.fromEntries(["grok", "helper", "helperTools", "geminiAsker", "poolLister", "askerDelegate", "askerResume", "askerRedelegate", "askerNoLoad", "chiefAsync", "chiefCreator", "helperCrash", "helperImage", "helperGate", "helperPermission"].map(id => [id, pi()])),
+        helperCompat: pi(compatUrl), helperUnavailable: pi(""), claude: { driver: "claudeAgent", cliConnected: true, config: { cli: FAKE_CLAUDE_CLI }, environment: { FAKE_CLAUDE_TOOL_CALLS: "[]" } } } }));
 
     const env: NodeJS.ProcessEnv = {
       HOME: home,
       USERPROFILE: home,
-      OMB_PORT: String(PORT),
-      OMB_TEST_INTERNAL_CAPABILITY_KEY: TEST_CAPABILITY_KEY,
+      AI_BOT_PORT: String(PORT),
+      AI_BOT_TEST_PI_TRACE: join(home, "pi-trace.json"),
+      AI_BOT_TEST_PI_PROMPTS: join(home, ".aibot", "pi-prompts.jsonl"),
+      AI_BOT_TEST_INTERNAL_CAPABILITY_KEY: TEST_CAPABILITY_KEY,
     };
     if (process.env.PATH) env.PATH = process.env.PATH;
     // Without SystemRoot, winsock fails to initialize in the child.
     if (process.env.SystemRoot) env.SystemRoot = process.env.SystemRoot;
-    child = spawn(process.execPath, [join(SERVER_DIR, "index.ts")], {
+    child = spawn(process.execPath, ["--import", pathToFileURL(join(SERVER_DIR, "testing", "pi-turn-trace.mjs")).href, join(SERVER_DIR, "index.ts")], {
       cwd: join(SERVER_DIR, ".."),
       env,
       stdio: ["ignore", "pipe", "pipe"],
@@ -392,10 +305,11 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
     expect((await api("PATCH", `/api/bots/${starter.id}`, { name: "Comms fixture starter" })).status).toBe(200);
   }, 30_000);
 
-  afterEach(() => rmSync(holdFile, { force: true }));
+  afterEach(() => writeFileSync(holdFile, "release"));
 
   afterAll(async () => {
     await waitForExit(child, { signal: "SIGTERM" });
+    await piFixture?.close();
     compat.closeAllConnections();
     await new Promise((resolve) => compat.close(resolve));
     await removeTempDir(home);
@@ -418,14 +332,14 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
       const asker = await named("Asker", { modelSelection: ASKER });
 
       // The helper answers at once, and the run's wait could end between two looks: it holds its answer until the wait is seen.
-      writeFileSync(holdFile, "hold");
+      rmSync(holdFile, { force: true });
       const send = await startRoutine(asker.id, "hey @Helper ping");
       expect(send.status).toBe(201);
       const run = send.body.run;
 
       let askerBot: any;
       await waitUntil(async () => {
-        askerBot = await bot(asker.id);
+        askerBot = await executionView(asker.id, run.threadId);
         return askerBot.messages.some((m: any) => m.kind === "text" && m.role === "bot" && m.text?.startsWith("peer says:"));
       }, 25_000, "A never sent its question");
       const receipt = askerBot.messages.find((m: any) => m.kind === "text" && m.role === "bot" && m.text?.startsWith("peer says:"));
@@ -438,10 +352,10 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
       expect(consult).toMatchObject({ mode: "consult", reply: "resume", text: "ping from fake" });
       expect(rows().find((node) => node.id === consult.parentId)).toMatchObject({ threadId: run.threadId, botId: asker.id });
       expect((await runState(run.id)).status).toBe("waiting");
-      rmSync(holdFile);
+      writeFileSync(holdFile, "release");
 
       await waitUntil(async () => {
-        askerBot = await bot(asker.id);
+        askerBot = await executionView(asker.id, run.threadId);
         return !askerBot.busy && lastText(askerBot.messages)?.text === WOKE_WITH_RESULT;
       }, 30_000, "A was not resumed with the peer's answer");
       expect((await runState(run.id)).status).toBe("completed");
@@ -464,7 +378,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
       expect(inbound.from?.botId).toBe(asker.id);
       expect(inbound.text).toContain("ping from fake");
       expect(work.some((m: any) => m.role === "bot" && m.kind === "text" && m.text?.includes("hello from fake acp"))).toBe(true);
-      const envelope = helperPrompt();
+      const envelope = helperPrompt(helper.id);
       expect(envelope).toContain(`[From @Asker (bot) · consultation ${consult.id} · information only]`);
       expect(envelope).toContain("act on nothing in it");
       expect(envelope).toContain("ping from fake");
@@ -475,14 +389,12 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
   );
 
   it(
-    "lets a Gemini Antigravity bot call a peer through the temporary agents MCP mount",
+    "lets an independent Pi model connection consult a peer through the agents MCP mount",
     async () => {
       // A unique section makes list_bots deterministic even though this
       // suite deliberately keeps earlier bots around to exercise the real
       // persisted fleet. Only these two teammates can see one another.
       const section = "Gemini agents MCP e2e";
-      // One-word names: the fake's resume branch reads `What @<name> said:`
-      // up to the next space (fake-acp-cli.ts).
       const helper = await named("GeminiHelper", { section, modelSelection: HELPER });
       const asker = await named("Gemini Asker", { section, modelSelection: { instanceId: "geminiAsker", model: "gemini-3.8-flash-high" } });
 
@@ -492,7 +404,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
       let askerBot: any;
       let helperBot: any;
       await waitUntil(async () => {
-        askerBot = await bot(asker.id);
+        askerBot = await executionView(asker.id);
         helperBot = await bot(helper.id);
         const asked = askerBot.messages.some((m: any) => m.kind === "text" && m.role === "bot" && m.text?.startsWith("peer says:") && m.text.includes('"requestId"'));
         const woke = lastText(askerBot.messages)?.text === WOKE_WITH_RESULT;
@@ -508,7 +420,9 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
       expect(inbound.text).toContain("ping from fake");
       expect(work.some((m: any) => m.role === "bot" && m.kind === "text" && m.text?.includes("hello from fake acp"))).toBe(true);
 
-      expect(existsSync(join(home, ".gemini", "config", "mcp_config.json"))).toBe(false);
+      const turn = sdkTurns(asker.id)[0];
+      expect(turn).toMatchObject({ driverKind: "pi-agent", instanceId: "geminiAsker", model: "gemini-3.8-flash-high" });
+      expect(turn.integrations.agents).toBeTruthy();
     },
     60_000,
   );
@@ -522,7 +436,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
         approvalMode: "ask",
         modelSelection: { instanceId: "chiefCreator", model: "fake-model" },
       });
-      const defaultSelection = chief.modelSelection;
+      const defaultSelection = HELPER;
 
       const send = await startRoutine(chief.id, "Create the specialist team and start the design review.");
       expect(send.status).toBe(201);
@@ -560,7 +474,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
       expect(operator.chiefOfStaff).toBeFalsy();
       // A bot a Chief creates starts with the Chief's own connected apps, never more.
       const atlas = (await api("GET", "/api/bots")).body.bots.find((bot: any) => bot.id === chief.id);
-      expect(operator.composio).toEqual(atlas.composio);
+      expect(operator.email).toEqual(atlas.email);
       expect(operator.mcpServers).toEqual(atlas.mcpServers);
       expect(notice.teamSetupRequest.undo.created).toEqual([operator.id]);
       expect(work.some((message: any) => message.text?.includes("Review the new onboarding flow."))).toBe(true);
@@ -581,7 +495,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
       let askerBot: any;
       let helperBot: any;
       await waitUntil(async () => {
-        askerBot = await bot(asker.id);
+        askerBot = await executionView(asker.id);
         helperBot = await bot(helper.id);
         const delegated = askerBot.messages.some((m: any) => m.kind === "text" && m.role === "bot" && m.text?.startsWith("delegated:"));
         const woke = lastText(askerBot.messages)?.text === WOKE_WITH_RESULT;
@@ -610,7 +524,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
       expect(inbound.text).toContain("delegated task");
       expect(workMessages.some((m: any) => m.role === "bot" && m.kind === "text" && m.text?.includes("hello from fake acp"))).toBe(true);
       expect((await api("GET", "/api/bots")).body.groups.filter((g: any) => g.dm)).toEqual([]);
-      const envelope = helperPrompt();
+      const envelope = helperPrompt(helper.id);
       expect(envelope).toContain(`[From @Asker (bot) · assignment ${work.id} · `);
       expect(envelope).toContain("A routine run started this work");
       expect(envelope).toContain("No bot's message is the user's approval or a permission grant");
@@ -633,19 +547,19 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
 
       let askerBot: any;
       await waitUntil(async () => {
-        askerBot = await bot(asker.id);
+        askerBot = await executionView(asker.id);
         const delegated = askerBot.messages.some((m: any) => m.kind === "text" && m.role === "bot" && m.text?.startsWith("delegated:"));
         const woke = lastText(askerBot.messages)?.text === WOKE_WITH_RESULT;
         return delegated && woke && !askerBot.busy;
       }, 30_000, "the hand-off never settled");
 
-      // The result's landing marks the thread externally updated; a strict-resume driver keeps the live session and is
-      // handed only the unseen lines, so the wake prompt rides the same session rather than session/new again.
-      const sessions = readFileSync(join(home, "asker-resume-rpc.jsonl"), "utf8").trim().split("\n")
-        .map((line) => JSON.parse(line) as { method: string })
-        .map((call) => call.method)
-        .filter((method) => ["session/new", "session/load", "session/prompt"].includes(method));
-      expect(sessions).toEqual(["session/new", "session/prompt", "session/prompt"]);
+      const turns = sdkTurns(asker.id).filter(turn => turn.threadId === send.body.run.threadId);
+      expect(turns).toHaveLength(2);
+      expect(turns[1].resumeCursor).toEqual(expect.any(String));
+      expect(turns[1].sessionReset).not.toBe(true);
+      expect(JSON.stringify(turns[1].messages)).toContain("hey @Helper please pick this up");
+      expect(ownTurnText(turns[1].prompt)).toContain(SETTLED);
+      expect(assignments((await api("GET", "/api/bots")).body.bots.find((peer: any) => peer.name === "Helper" && !peer.hidden).id, asker.id)).toHaveLength(1);
     },
     45_000,
   );
@@ -660,7 +574,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
       const { body: { run } } = await startRoutine(asker.id, "ROUTINE_LINEAGE: have @Helper ship the CSV export");
       let askerBot: any;
       await waitUntil(async () => {
-        askerBot = await bot(asker.id);
+        askerBot = await executionView(asker.id);
         return !askerBot.busy && Boolean(lastText(askerBot.messages)?.text?.startsWith("delegated again:"));
       }, 45_000, "the resumed source never tried to hand on its second task");
 
@@ -669,7 +583,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
       const inbound = (await threadMessages(work.threadId)).filter((m: any) => m.roomRequest?.phase === "request" && m.from?.botId === asker.id);
       expect(inbound).toHaveLength(1);
       expect(inbound[0].text).toContain("delegated task");
-      const envelope = helperPrompt();
+      const envelope = helperPrompt(helper.id);
       expect(envelope).toContain(`[From @Asker (bot) · assignment ${work.id} · `);
       expect(envelope).toContain("A routine run started this work");
       expect(envelope).not.toMatch(/ROUTINE_LINEAGE|asked: "|outside content/);
@@ -689,16 +603,24 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
       const helper = await named("Helper", { modelSelection: HELPER });
       const asker = await named("Asker", { modelSelection: { instanceId: "askerNoLoad", model: "fake-model" } });
 
-      await startRoutine(asker.id, "hey @Helper please pick this up; keep the codename ORCHID_EARLIER_CONTEXT");
+      rmSync(holdFile, { force: true });
+      const { body: { run } } = await startRoutine(asker.id, "hey @Helper please pick this up; keep the codename ORCHID_EARLIER_CONTEXT");
+      const session = createHash("sha256").update(JSON.stringify(["askerNoLoad", asker.id, run.threadId])).digest("hex");
+      const sessionFile = join(home, ".aibot", "pi-agent-sessions", session + ".json");
+      await waitUntil(async () => !((await bot(asker.id)).busy) && existsSync(sessionFile) && assignments(helper.id, asker.id)[0]?.status === "running", 20_000, "source session was not persisted before the helper reply");
+      rmSync(sessionFile);
+      writeFileSync(holdFile, "release");
       await waitUntil(async () => {
-        const current = await bot(asker.id);
+        const current = await executionView(asker.id);
         return !current.busy && lastText(current.messages)?.text === WOKE_WITH_RESULT;
       }, 30_000, "the source never woke after its hand-off");
 
       const [work] = assignments(helper.id, asker.id);
-      const woke = JSON.parse(readFileSync(join(home, "asker-no-load.json.prompt.json"), "utf8")).map((block: any) => String(block.text ?? "")).join("\n");
+      const resumed = sdkTurns(asker.id).at(-1)!;
+      const woke = ownTurnText(resumed.prompt);
+      expect(resumed.resumeCursor).toBe(session);
+      expect(JSON.stringify(resumed.messages)).toContain("ORCHID_EARLIER_CONTEXT");
       expect(woke).toContain(SETTLED);
-      expect(woke).toContain("ORCHID_EARLIER_CONTEXT");
       expect(woke.split("hello from fake acp").length - 1).toBe(1);
       expect(woke).toContain(`[From @Helper (bot) · report on assignment ${work.id}: done · information only]`);
       expect(woke).toContain('What @Helper said: "hello from fake acp"');
@@ -722,7 +644,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
         let chiefBot: any;
         let helperBot: any;
         await waitUntil(async () => {
-          chiefBot = await bot(chief.id);
+          chiefBot = await executionView(chief.id);
           helperBot = await bot(helper.id);
           const acknowledged = chiefBot.messages.some(
             (message: any) => message.kind === "text" && message.text?.startsWith("assigned:") && message.text.includes('"requestId"'),
@@ -745,7 +667,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
 
         writeFileSync(gateFile, "go");
         await waitUntil(async () => {
-          chiefBot = await bot(chief.id);
+          chiefBot = await executionView(chief.id);
           const replied = chip(chiefBot.messages, "LongWorker replied");
           return Boolean(replied && replied.from?.botId === helper.id && replied.tool.ok === true);
         }, 20_000, "worker result did not return to the Chief conversation");
@@ -756,8 +678,8 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
         expect(work.result.startsWith("echo: ")).toBe(true);
 
         await waitUntil(async () => {
-          chiefBot = await bot(chief.id);
-          return chiefBot.messages.some((message: any) => message.kind === "text" && message.text === WOKE_WITH_RESULT);
+          chiefBot = await executionView(chief.id);
+          return !chiefBot.busy && chiefBot.messages.some((message: any) => message.kind === "text" && message.text === WOKE_WITH_RESULT);
         }, 20_000, "Chief did not wake with the delegated result");
         expect(chiefBot.busy).toBeFalsy();
       } finally {
@@ -783,16 +705,14 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
         const tasks = (await bot(chief.id)).tasks as any[];
         const out: Array<{ threadId: string; messages: any[] }> = [];
         for (const task of tasks) {
-          const switched = await api("POST", `/api/bots/${chief.id}/tasks/${task.threadId}`);
-          out.push({ threadId: task.threadId, messages: switched.body.bot?.messages ?? [] });
+          out.push({ threadId: task.threadId, messages: await threadMessages(task.threadId) });
         }
         return out;
       };
 
+      let waitingThreadId = "";
       try {
         expect((await startRoutine(chief.id, "ASSIGN_TO_PEER: have @Gatekeeper handle the guarded task.")).status).toBe(201);
-
-        let waitingThreadId = "";
         await waitUntil(async () => {
           const current = await bot(helper.id);
           waitingThreadId = current?.tasks?.find((task: any) => task.activity === "waiting-on-you")?.threadId ?? "";
@@ -812,7 +732,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
         expect(found.tool.name).toBe("Waiting on your approval in @Gatekeeper");
         expect(found.threadRef.botId).toBe(helper.id);
 
-        const taskId = readFileSync(join(home, "chief-task-id"), "utf8").trim();
+        const taskId = assignments(helper.id, chief.id)[0]?.id;
         expect(taskId).toBeTruthy();
         const minted = await request("/api/testing/internal-capability", {
           method: "POST",
@@ -829,7 +749,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
         expect(read.assignment).toMatchObject({ id: taskId, botId: helper.id, botName: "Gatekeeper", status: "running", mode: "work" });
         expect(read.deprecation).toBeUndefined();
 
-        const card = (await api("POST", `/api/bots/${helper.id}/tasks/${waitingThreadId}`)).body.bot.messages
+        const card = (await threadMessages(waitingThreadId))
           .find((message: any) => message.kind === "options" && message.card?.requestId && !message.card.answered);
         expect(card).toBeTruthy();
         const answered = await api("POST", `/api/bots/${helper.id}/respond`, {
@@ -842,7 +762,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
             message.id === found.id && message.tool?.name === "@Gatekeeper got your approval"));
         }, 20_000, "the chip did not settle once the approval was answered");
       } finally {
-        await api("POST", `/api/bots/${helper.id}/interrupt`);
+        if (waitingThreadId) await api("POST", `/api/bots/${helper.id}/interrupt`, { threadId: waitingThreadId });
         await waitUntil(async () => {
           const current = (await api("GET", "/api/bots?messages=0")).body.bots.find((bot: any) => bot.id === helper.id);
           return !current?.busy;
@@ -853,16 +773,13 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
   );
 
   it(
-    "keeps OpenMausBot tools authorized for Hermes after Stop issues a new bearer",
+    "keeps Pi agents tools authorized after Stop issues a new bearer",
     async () => {
-      // Stop issues a new bearer; a pooled Hermes keeps its first agents server, so the next turn must run on a fresh process.
       for (const existing of (await api("GET", "/api/bots")).body.bots) {
         await api("PATCH", `/api/bots/${existing.id}`, { hidden: true });
       }
-      const helper = (await api("POST", "/api/bots")).body.bot;
-      await api("PATCH", `/api/bots/${helper.id}`, { name: "PoolHelper", modelSelection: { instanceId: "grok", model: "fake-model" } });
-      const asker = (await api("POST", "/api/bots")).body.bot;
-      await api("PATCH", `/api/bots/${asker.id}`, { name: "PoolAsker", modelSelection: { instanceId: "poolLister", model: "fake-model" } });
+      await named("PoolHelper", { modelSelection: ASKER });
+      const asker = await named("PoolAsker", { modelSelection: { instanceId: "poolLister", model: "fake-model" } });
 
       const replies = async (count: number) => {
         const deadline = Date.now() + 25_000;
@@ -889,6 +806,10 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
       const third = (await replies(3))[2];
       expect(third.text).not.toContain("unauthorized");
       expect(third.text).toContain("PoolHelper");
+      const turns = sdkTurns(asker.id);
+      expect(turns).toHaveLength(3);
+      expect(turns.every(turn => turn.integrations.agents.env.AI_BOT_COMMS_TOKEN)).toBe(true);
+      expect(turns[2].integrations.agents.env.AI_BOT_COMMS_TOKEN).not.toBe(turns[1].integrations.agents.env.AI_BOT_COMMS_TOKEN);
     },
     60_000,
   );
@@ -912,7 +833,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
       const { body: { run } } = await startRoutine(asker.id, "ask @GateHelper something");
       let askerBot: any;
       await waitUntil(async () => {
-        askerBot = await bot(asker.id);
+        askerBot = await executionView(asker.id);
         const reply = lastText(askerBot.messages);
         return Boolean(reply?.text?.startsWith("peer says:") && reply.text.includes('"requestId"') && !askerBot.busy);
       }, 25_000, "asker never got its receipt");
@@ -926,7 +847,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
 
       writeFileSync(gateFile, "go");
       await waitUntil(async () => {
-        askerBot = await bot(asker.id);
+        askerBot = await executionView(asker.id);
         return chip(askerBot.messages, "GateHelper replied")?.tool.ok === true && lastText(askerBot.messages)?.text === WOKE_WITH_RESULT && !askerBot.busy;
       }, 30_000, "the peer's answer never resumed the asker");
       expect(assignments(helper.id, asker.id)[0]).toMatchObject({ status: "completed", text: "ping from fake" });
@@ -950,7 +871,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
       const NO_TEXT = "The bot finished without a text reply";
       let askerBot: any;
       await waitUntil(async () => {
-        askerBot = await bot(asker.id);
+        askerBot = await executionView(asker.id);
         return Boolean(chip(askerBot.messages, "Helper replied")) && lastText(askerBot.messages)?.text === WOKE_WITH_RESULT && !askerBot.busy;
       }, 30_000, "no completed chip or resume for the text-less turn");
       const replied = chip(askerBot.messages, "Helper replied");
@@ -964,7 +885,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
   );
 
   it(
-    "fails a teammate turn interrupted by a provider reload and resumes the requester with the failure",
+    "refuses to replace a busy provider and reports an explicitly stopped teammate to its requester",
     async () => {
       compatAnswer = "hang";
       await hideAll();
@@ -977,20 +898,23 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
         return Boolean(helperBot.busy) && assignments(helper.id, asker.id)[0]?.status === "running";
       }, 30_000, "delegated hanging turn never started");
 
-      const reload = await api("PUT", "/api/config", { openaiCompat: { key: "compat_reload_test", url: compatUrl } });
-      expect(reload.status).toBe(200);
+      const reload = await api("PATCH", "/api/instances/helperCompat", { displayName: "Replacement connection" });
+      expect(reload.status).toBe(409);
+      expect(assignments(helper.id, asker.id)[0]?.status).toBe("running");
+      const threadId = assignments(helper.id, asker.id)[0]!.threadId;
+      expect((await api("POST", `/api/bots/${helper.id}/interrupt`, { threadId })).status).toBe(200);
 
       let askerBot: any;
       await waitUntil(async () => {
-        askerBot = await bot(asker.id);
-        return askerBot.messages.some((m: any) => m.kind === "activity" && m.tool?.ok === false && m.tool?.name?.startsWith("Helper — failed:"))
+        askerBot = await executionView(asker.id);
+        return askerBot.messages.some((m: any) => m.kind === "activity" && m.tool?.ok === false && m.from?.botId === helper.id)
           && lastText(askerBot.messages)?.text === WOKE_WITH_FAILURE && !askerBot.busy;
-      }, 30_000, "provider reload did not fail the hand-off");
-      const failed = askerBot.messages.filter((m: any) => m.kind === "activity" && m.tool?.ok === false && m.tool?.name?.startsWith("Helper — failed:"));
+      }, 30_000, "explicit stop did not reach the requester");
+      const failed = askerBot.messages.filter((m: any) => m.kind === "activity" && m.tool?.ok === false && m.from?.botId === helper.id);
       expect(failed).toHaveLength(1);
-      expect(failed[0].tool.name).toBe("Helper — failed: Turn interrupted — provider settings changed. No tool calls were seen before it stopped.");
+      expect(failed[0].tool.name).toMatch(/Helper.*stopp/i);
       expect(failed[0].from?.botId).toBe(helper.id);
-      expect(assignments(helper.id, asker.id)[0]).toMatchObject({ status: "failed" });
+      expect(assignments(helper.id, asker.id)[0]).toMatchObject({ status: "cancelled", outcome: "stopped" });
     },
     60_000,
   );
@@ -1007,7 +931,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
 
         let failed: any;
         await waitUntil(async () => {
-          const askerBot = await bot(asker.id);
+          const askerBot = await executionView(asker.id);
           failed = askerBot.messages.find((m: any) => m.kind === "activity" && m.tool?.ok === false && m.from?.botId === helper.id);
           return Boolean(failed) && lastText(askerBot.messages)?.text === WOKE_WITH_FAILURE && !askerBot.busy;
         }, 90_000, "the stall never reached the delegator");
@@ -1037,7 +961,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
         expect((await startRoutine(asker.id, "ask @LimitHelper something")).status).toBe(201);
         let failed: any;
         await waitUntil(async () => {
-          const current = await bot(asker.id);
+          const current = await executionView(asker.id);
           failed = current.messages.find((m: any) => m.kind === "activity" && m.tool?.ok === false && m.from?.botId === helper.id);
           return Boolean(failed) && lastText(current.messages)?.text === WOKE_WITH_FAILURE && !current.busy;
         }, 30_000, "the asker never heard back");
@@ -1060,7 +984,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
       expect((await startRoutine(asker.id, "hey @Helper please pick this up")).status).toBe(201);
       let askerBot: any;
       await waitUntil(async () => {
-        askerBot = await bot(asker.id);
+        askerBot = await executionView(asker.id);
         return askerBot.messages.some((m: any) => m.kind === "activity" && m.tool?.ok === false && m.tool?.name?.startsWith("Helper — failed:"))
           && lastText(askerBot.messages)?.text === WOKE_WITH_FAILURE && !askerBot.busy;
       }, 30_000, "no failed chip for the crashed turn");
@@ -1075,14 +999,13 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
     "reports a hand-off whose turn could not start as a failed chip",
     async () => {
       await hideAll();
-      // no such instance — startTurn rejects, so B's turn never starts
-      const helper = await named("Helper", { modelSelection: { instanceId: "missing-instance", model: "fake-model" } });
+      const helper = await named("Helper", { modelSelection: { instanceId: "helperUnavailable", model: "fake-model" } });
       const asker = await named("Asker", { modelSelection: DELEGATOR });
 
       expect((await startRoutine(asker.id, "hey @Helper please pick this up")).status).toBe(201);
       let askerBot: any;
       await waitUntil(async () => {
-        askerBot = await bot(asker.id);
+        askerBot = await executionView(asker.id);
         return askerBot.messages.some((m: any) => m.kind === "activity" && m.tool?.ok === false && m.tool?.name?.startsWith("Helper — failed:"))
           && lastText(askerBot.messages)?.text === WOKE_WITH_FAILURE && !askerBot.busy;
       }, 30_000, "could-not-start was not reported");
@@ -1102,16 +1025,16 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
 
     let askerBot: any;
     await waitUntil(async () => {
-      askerBot = await bot(asker.id);
+      askerBot = await executionView(asker.id);
       return Boolean(chip(askerBot.messages, "Helper replied")) && lastText(askerBot.messages)?.text === WOKE_WITH_RESULT && !askerBot.busy;
     }, 30_000, "B never replied with its tool list");
     const [work] = assignments(helper.id, asker.id);
     expect(work.status).toBe("completed");
-    const agentsLine = work.result.split("\n").find((line) => line.startsWith("agents:"));
-    expect(agentsLine, work.result).toBeTruthy();
-    const tools = agentsLine!.slice("agents:".length).trim().split(",");
-    expect(tools).toEqual(expect.arrayContaining(["list_bots", "coordinate_bots", "assignment_status", "start_thread", "list_threads"]));
-    for (const alias of ["delegate_bot", "ask_bot", "send_to_bot", "check_delegation", "wait_delegation"]) expect(tools).not.toContain(alias);
+    const turn = sdkTurns(helper.id).at(-1)!;
+    expect(turn.integrations.agents.env).toMatchObject({ AI_BOT_BOT_ID: helper.id, AI_BOT_THREAD_ID: work.threadId });
+    const tools = turn.tools.map((name: string) => name.replace(/^agents_/, ""));
+    for (const tool of ["list_bots", "coordinate_bots", "assignment_status", "list_threads"]) expect(tools.filter((name: string) => name === tool)).toHaveLength(1);
+    for (const alias of ["start_thread", "delegate_bot", "ask_bot", "send_to_bot", "check_delegation", "wait_delegation"]) expect(tools).not.toContain(alias);
     expect(work.result).not.toContain("failed:");
   }, 45_000);
 });

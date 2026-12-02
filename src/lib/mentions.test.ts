@@ -64,8 +64,8 @@ describe("mention display ranges", () => {
 });
 
 describe("the @devs tag in display ranges", () => {
-  it("is drawn like a tag, in any chat, unless a bot has that name", () => {
-    expect(matches("@devs the page froze, @Devs! but not ops@devs.test or @devsite")).toEqual(["@devs", "@Devs"]);
+  it("has no special tag, while a bot with that name still matches", () => {
+    expect(matches("@devs the page froze, @Devs! but not ops@devs.test or @devsite")).toEqual([]);
     expect(mentionRanges("@devs hi", [{ name: "Devs", color: "blue" }]).map((range) => range.color)).toEqual(["#377FE6"]);
   });
 });

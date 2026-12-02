@@ -4,8 +4,8 @@ Use installed native engine and Chrome binaries explicitly; the fixture never
 uses the operator's browser profiles, OMB home, provider logins, or API keys.
 
 ```sh
-OMB_VERIFY_BROWSER_BINARY=/absolute/path/to/agent-browser \
-OMB_VERIFY_BROWSER_CHROME=/absolute/path/to/chrome-headless-shell \
+AI_BOT_VERIFY_BROWSER_BINARY=/absolute/path/to/agent-browser \
+AI_BOT_VERIFY_BROWSER_CHROME=/absolute/path/to/chrome-headless-shell \
 node --experimental-strip-types scripts/verify-browser-live.ts
 ```
 
@@ -111,7 +111,7 @@ UI and harness, then removes its temporary data; the server log remains.
 
 ### A narrow panel filled
 
-Run `node --experimental-strip-types scripts/control-omb.ts ui launch --entry threads`, turn on
+Run `node --experimental-strip-types scripts/control-ai-bot.ts ui launch --entry threads`, turn on
 `features.browser`, allow the test page's loopback port in `browserEngine.egress.allow`, open the
 bot's screen and its Browser tab in Simple mode, and open the test page. The page must reach every
 edge of the panel at 1280 CSS pixels wide; Maximize shows it at the window's own size; a preset
@@ -126,8 +126,8 @@ from the menu (new engine) still shows bands on purpose.
 | --- | --- | --- | --- |
 | ![Before](images/browser-fill/before-midnight-maximized.png) | ![After](images/browser-fill/after-midnight-maximized.png) | ![Wide](images/browser-fill/after-midnight-advanced-wide.png) | ![Tablet](images/browser-fill/after-new-engine-tablet-preset.png) |
 
-`scripts/testing/browser-fill.e2e.test.ts` runs the agent-browser side against the pinned engine and
-`server/browser/viewers/viewers.e2e.test.ts` the new engine's (`OMB_CDP_CHROME`).
+已移除的旧截图脚本不再作为当前验证入口；下述为当时流程记录：它曾运行 the agent-browser side against the pinned engine and
+`server/browser/viewers/viewers.e2e.test.ts` the new engine's (`AI_BOT_CDP_CHROME`).
 
 `scripts/testing/browser-input.e2e.test.ts` drives input on the pinned engine through the real server: a person takes
 control, clicks a button and types a word with the action requests the panel sends, and a bot's click and fill tools
@@ -152,7 +152,7 @@ pnpm exec vitest run server/browser-engine.test.ts server/browser-runtime.test.t
   src/components/BrowserPanel.test.ts src/components/SignInRequestCard.test.ts \
   server/sign-in-request.e2e.test.ts server/login-fill.test.ts server/vault-store.test.ts \
   server/totp.test.ts server/routes/logins.test.ts src/components/VaultSettings.test.ts \
-  server/saved-login.e2e.test.ts server/onepassword.test.ts scripts/prepare-duckdb.test.mjs
+  server/saved-login.e2e.test.ts scripts/prepare-duckdb.test.mjs
 ```
 
 Those tests cover native transport lifecycle, owner/session scoping, gate races,
@@ -167,9 +167,9 @@ With an installed Playwright module, the same isolated launcher can run an
 automatic native acceptance pass, close its browsers and exit:
 
 ```sh
-OMB_VERIFY_BROWSER_BINARY=/absolute/path/to/agent-browser \
-OMB_VERIFY_BROWSER_CHROME=/absolute/path/to/chrome-headless-shell \
-OMB_VERIFY_PLAYWRIGHT=/absolute/path/to/playwright/index.mjs \
+AI_BOT_VERIFY_BROWSER_BINARY=/absolute/path/to/agent-browser \
+AI_BOT_VERIFY_BROWSER_CHROME=/absolute/path/to/chrome-headless-shell \
+AI_BOT_VERIFY_PLAYWRIGHT=/absolute/path/to/playwright/index.mjs \
 node --experimental-strip-types scripts/verify-browser-live.ts --recovery
 ```
 
@@ -220,9 +220,9 @@ does not import personal chats, provider settings, skills or browser profiles.
 Never point its requests at the user's running app.
 
 ```sh
-OMB_VERIFY_CODEX_CLI=/absolute/path/to/codex \
-OMB_VERIFY_CODEX_AUTH=/absolute/path/to/auth.json \
-OMB_VERIFY_CODEX_MODEL=your-supported-model \
+AI_BOT_VERIFY_CODEX_CLI=/absolute/path/to/codex \
+AI_BOT_VERIFY_CODEX_AUTH=/absolute/path/to/auth.json \
+AI_BOT_VERIFY_CODEX_MODEL=your-supported-model \
 node --experimental-strip-types scripts/verify-codex-surface-live.ts
 ```
 

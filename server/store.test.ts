@@ -50,7 +50,7 @@ describe("Store", () => {
     const bot = store.createBot({ name: "Mail reader" });
     const file = join(DATA_DIR, "bots.json");
     const rows = JSON.parse(readFileSync(file, "utf8")) as BotRecord[];
-    Object.assign(rows.find((row) => row.id === bot.id)!, { composio: true, connectorTools: {}, connectorScopes: { apps: { gmail: "read", googlecalendar: "write" } } });
+    Object.assign(rows.find((row) => row.id === bot.id)!, {  connectorTools: {}, connectorScopes: { apps: { gmail: "read", googlecalendar: "write" } } });
     writeFileSync(file, JSON.stringify(rows));
     const loaded = new Store(selection);
     expect(loaded.bot(bot.id)?.connectorTools).toEqual({ gmail: { tools: "*" }, googlecalendar: { tools: "*" } });
@@ -66,9 +66,9 @@ describe("Store", () => {
     const only = store.createBot({ name: "Limited bot" });
     const file = join(DATA_DIR, "bots.json");
     const rows = JSON.parse(readFileSync(file, "utf8")) as BotRecord[];
-    Object.assign(rows.find((row) => row.id === crm.id)!, { composio: true,
+    Object.assign(rows.find((row) => row.id === crm.id)!, {
       connectorTools: { gmail: { tools: "*" }, highlevel: { tools: ["HIGHLEVEL_GET_CONTACT"] } }, connectorScopes: { apps: { gmail: "read", highlevel: "write" } } });
-    Object.assign(rows.find((row) => row.id === only.id)!, { composio: true, connectorTools: { highlevel: { tools: "*" } }, connectorScopes: { apps: { highlevel: "read" } } });
+    Object.assign(rows.find((row) => row.id === only.id)!, {  connectorTools: { highlevel: { tools: "*" } }, connectorScopes: { apps: { highlevel: "read" } } });
     writeFileSync(file, JSON.stringify(rows));
 
     const loaded = new Store(selection);
@@ -952,12 +952,13 @@ describe("Store", () => {
     expect(store.activePath(bot.threadId).at(-1)?.id).toBe(orphan.id);
   });
 
-  it("persists the per-bot composio gate", () => {
+  it("persists an explicit denial for every app", () => {
     const store = new Store(selection);
     const bot = store.createBot();
-    store.patchBot(bot.id, { composio: false });
+    store.patchBot(bot.id, { connectorScopes: { apps: {} } });
     const reloaded = new Store(selection);
-    expect(reloaded.bot(bot.id)?.composio).toBe(false);
+    expect(reloaded.bot(bot.id)?.connectorScopes).toEqual({ apps: {} });
+    expect(reloaded.bot(bot.id)).not.toHaveProperty("composio");
   });
 
   it("persists per-bot connector tool grants without touching legacy records", () => {
@@ -977,7 +978,7 @@ describe("Store", () => {
     const reloaded = new Store(selection);
     expect(reloaded.bot(bot.id)?.connectorTools).toEqual(store.bot(bot.id)?.connectorTools);
     expect(reloaded.bot(legacy.id)?.connectorTools).toBeUndefined();
-    expect(reloaded.bot(legacy.id)?.composio).toBeUndefined();
+    expect(reloaded.bot(legacy.id)).not.toHaveProperty("composio");
   });
 
   it("rejects malformed connector tool grants at the store boundary", () => {
@@ -1402,7 +1403,7 @@ describe("Store", () => {
     const store = new Store(selection);
     const chief = store.createBot({ name: "Chief", section: "Ops" });
     store.patchBot(chief.id, { chiefOfStaff: true });
-    const folder = mkdtempSync(join(tmpdir(), "omb-store-cwd-"));
+    const folder = mkdtempSync(join(tmpdir(), "aibot-store-cwd-"));
     store.applyTeamSetup({ version: 1, requestId: "setup-cwd", botId: chief.id, threadId: chief.threadId,
       reason: "Requested", createdAt: 1, requesterRevision: "fixture", newTeams: [], operations: [
         { action: "create", botId: "cwd-bot", threadId: "cwd-thread", fields: { name: "Foldered", section: "Ops", modelSelection: selection(), cwd: folder } },
@@ -2740,16 +2741,16 @@ describe("soul", () => {
       ] });
     return store.bot(botId)!;
   };
-  const grantsOf = (bot: BotRecord) => ({ composio: bot.composio, connectorTools: bot.connectorTools, connectorScopes: bot.connectorScopes, mcpServers: bot.mcpServers });
+  const grantsOf = (bot: BotRecord) => ({ connectorTools: bot.connectorTools, connectorScopes: bot.connectorScopes, mcpServers: bot.mcpServers });
 
   it("starts a bot a Chief creates with the Chief's own connected apps and levels, copied, never more", () => {
     const store = new Store(selection);
     const chief = store.createBot({ name: "Ops", section: "Ops" });
-    store.patchBot(chief.id, { chiefOfStaff: true, composio: true, mcpServers: ["notes"],
+    store.patchBot(chief.id, { chiefOfStaff: true,  mcpServers: ["notes"],
       connectorTools: { gmail: { tools: ["GMAIL_FETCH_EMAILS"] }, slack: { tools: "*" } },
       connectorScopes: { apps: { gmail: "read", slack: "write" } } });
     const helper = createdBy(store, chief, "helper");
-    expect(grantsOf(helper)).toEqual({ composio: true, mcpServers: ["notes"],
+    expect(grantsOf(helper)).toEqual({  mcpServers: ["notes"],
       connectorTools: { gmail: { tools: ["GMAIL_FETCH_EMAILS"] }, slack: { tools: "*" } },
       connectorScopes: { apps: { gmail: "read", slack: "write" } } });
     expect(grantsOf(new Store(selection).bot("helper")!)).toEqual(grantsOf(helper));
@@ -2761,18 +2762,18 @@ describe("soul", () => {
 
     store.patchBot(chief.id, { connectorScopes: { apps: { slack: "read" } }, connectorTools: { slack: { tools: ["SLACK_LIST_CHANNELS"] } }, mcpServers: [] });
     const later = createdBy(store, chief, "later");
-    expect(grantsOf(later), "what the Chief has when the bot is made").toEqual({ composio: true, mcpServers: [],
+    expect(grantsOf(later), "what the Chief has when the bot is made").toEqual({  mcpServers: [],
       connectorTools: { slack: { tools: ["SLACK_LIST_CHANNELS"] } }, connectorScopes: { apps: { slack: "read" } } });
     expect(grantsOf(helper).connectorScopes, "a bot made earlier keeps its own").toEqual({ apps: { gmail: "read", slack: "write" } });
 
-    store.patchBot(chief.id, { composio: false, connectorTools: undefined, connectorScopes: undefined, mcpServers: undefined });
-    expect(grantsOf(createdBy(store, chief, "off")), "off stays off, even once the switch is turned on").toEqual({ composio: false, connectorTools: {} });
+    store.patchBot(chief.id, {  connectorTools: undefined, connectorScopes: { apps: {} }, mcpServers: undefined });
+    expect(grantsOf(createdBy(store, chief, "off")), "the child keeps the Chief's explicit denial").toEqual({ connectorScopes: { apps: {} } });
   });
 
   it("leaves a bot the person creates with today's defaults, whatever a Chief has", () => {
     const store = new Store(selection);
     const chief = store.createBot({ name: "Ops", section: "Ops" });
-    store.patchBot(chief.id, { chiefOfStaff: true, composio: false, connectorTools: {}, connectorScopes: { apps: {} }, mcpServers: [] });
+    store.patchBot(chief.id, { chiefOfStaff: true,  connectorTools: {}, connectorScopes: { apps: {} }, mcpServers: [] });
     const mine = store.createBot({ name: "Mine", section: "Ops" });
     for (const field of ["composio", "connectorTools", "connectorScopes", "mcpServers"]) expect(mine).not.toHaveProperty(field);
   });

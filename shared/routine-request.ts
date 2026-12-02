@@ -6,6 +6,7 @@
 
 import type { LimitResetRepeat } from "./limit-reset.ts";
 import type { RoutineCronSchedule } from "./routine-schedule.ts";
+import type { RoutineTiming } from "./routine-timing.ts";
 
 export type RoutineRequestRunOn = "maus" | "cloud";
 
@@ -18,12 +19,13 @@ export type RoutineRequestSchedule =
   | { type: "once"; at: number }
   /** The time is the engine's, derived when the routine is saved. */
   | { type: "limit_reset"; engine: string; repeat: LimitResetRepeat }
-  | { type: "daily"; time: string; weekdays: number[] }
+  | { type: "daily"; time: string; weekdays: number[]; timeZone?: string }
   | RoutineCronSchedule
   | {
     type: "interval";
     everyMinutes: number;
     anchorAt?: number;
+    timeZone?: string;
     /** Local weekdays (Sunday = 0). Missing means every day. */
     weekdays?: number[];
     /** Local wall-clock window. Missing means all day. */
@@ -38,6 +40,7 @@ export type RoutineRequestScheduleChanges =
     type: "interval";
     everyMinutes: number;
     anchorAt?: number;
+    timeZone?: string;
     /** `null` explicitly restores the every-day default. */
     weekdays?: number[] | null;
     /** `null` explicitly restores the all-day default. */
@@ -50,6 +53,8 @@ export interface RoutineRequestDefinition {
   name: string;
   instructions: string;
   schedule: RoutineRequestSchedule;
+  timing?: RoutineTiming;
+  resultMode?: "chat" | "silent";
   runOn: RoutineRequestRunOn;
   /** Calendar/display length only: it does not stop an active run. */
   durationMinutes: number;
@@ -59,7 +64,7 @@ export interface RoutineRequestDefinition {
   continuity?: boolean;
   /** Skip by default, or keep at most one scheduled run waiting. */
   overlap?: "skip" | "queue";
-  /** Also run once each time OpenMausBot starts. Repeating routines only. */
+  /** Also run once each time AI Bot starts. Repeating routines only. */
   runOnStartup?: boolean;
   /** Each run continues the conversation the run before worked in. */
   sameConversation?: boolean;

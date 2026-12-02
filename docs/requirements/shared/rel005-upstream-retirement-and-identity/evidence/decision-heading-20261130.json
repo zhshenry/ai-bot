@@ -1,0 +1,36 @@
+{
+  "scope": "Isolated Electron, heading rename only",
+  "checks": [
+    {
+      "label": "Chinese collapsed",
+      "title": "决策模型配置",
+      "open": "false",
+      "overflow": false
+    },
+    {
+      "label": "Chinese search opens the matching section",
+      "title": "决策模型配置",
+      "open": "true",
+      "overflow": false
+    },
+    {
+      "label": "Chinese 600px",
+      "title": "决策模型配置",
+      "open": "true",
+      "overflow": false
+    },
+    {
+      "label": "English Midnight",
+      "title": "Decision model configuration",
+      "open": "false",
+      "overflow": false
+    },
+    {
+      "label": "English Midnight 600px",
+      "title": "Decision model configuration",
+      "open": "false",
+      "overflow": false
+    }
+  ],
+  "status": "passed"
+}

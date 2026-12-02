@@ -19,13 +19,13 @@ const RELAY_PATH = "/relay/api/cloud/services/decider";
 const ROOM_INSTRUCTIONS = "Which bot in this room should answer `new_message`? Choose __everyone__ only when the message needs several members to answer.";
 const ROOM_STATE_KEYS = ["room", "humans_in_room", "bots_in_room", "recent_messages", "new_message"];
 const KEY_CHECK = {
-  state: { purpose: "OpenMausBot is checking that a decision-model key works." },
+  state: { purpose: "AI Bot is checking that a decision-model key works." },
   questions: { answer: { type: "noul", instructions: "Is this a connection check?" } },
 };
 const EXTRACT_KEY_CHECK = {
   seam: "keyCheck",
   fields: { ok: { type: "boolean", description: "Is this a connection check?" } },
-  input: { text: "OpenMausBot is checking that an extraction-model key works." },
+  input: { text: "AI Bot is checking that an extraction-model key works." },
 };
 
 /** The relay's own check of an extraction body: the key check is the only extraction this test makes. */
@@ -43,7 +43,7 @@ function relayTakes(raw: string, body: any): boolean {
   return ids.length === 1 && question?.type === "choice" && question.instructions === ROOM_INSTRUCTIONS &&
     Boolean(state) && typeof state === "object" && Object.keys(state).every((key) => ROOM_STATE_KEYS.includes(key));
 }
-const INCLUDED = `omb_decide_${randomBytes(32).toString("base64url")}`;
+const INCLUDED = `aibot_decide_${randomBytes(32).toString("base64url")}`;
 const OWN = "tsk_own_person_key_5e1c";
 let stub: Server;
 let relayUrl = "";
@@ -99,8 +99,8 @@ beforeAll(async () => {
   const stubBase = `http://127.0.0.1:${(stub.address() as AddressInfo).port}`;
   relayUrl = `${stubBase}${RELAY_PATH}`;
 
-  home = mkdtempSync(join(tmpdir(), "omb-decider-included-"));
-  data = join(home, ".openmausbot");
+  home = mkdtempSync(join(tmpdir(), "aibot-decider-included-"));
+  data = join(home, ".aibot");
   mkdirSync(data, { recursive: true });
   engineDump = join(home, "engine-dump.json");
   writeFileSync(join(data, "config.json"), JSON.stringify({
@@ -121,9 +121,9 @@ beforeAll(async () => {
       PATH: process.env.PATH,
       ...(process.env.PATHEXT ? { PATHEXT: process.env.PATHEXT } : {}),
       ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-      HOME: home, USERPROFILE: home, OMB_DATA_DIR: data, OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(port + 1),
-      OMB_CLOUD_DECIDER_URL: relayUrl,
-      OMB_CLOUD_DECIDER_TOKEN: INCLUDED,
+      HOME: home, USERPROFILE: home, AI_BOT_DATA_DIR: data, AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1),
+      AI_BOT_CLOUD_DECIDER_URL: relayUrl,
+      AI_BOT_CLOUD_DECIDER_TOKEN: INCLUDED,
     },
     stdio: ["ignore", "pipe", "pipe"],
   });

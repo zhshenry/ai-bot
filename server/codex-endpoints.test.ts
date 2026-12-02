@@ -29,15 +29,15 @@ describe("Codex direct API endpoints", () => {
 
   it("preserves a legacy encrypted field binding until a replacement key is entered", () => {
     const { instanceId, instances } = newCodexEndpoint({ instances: {} } as never, fields);
-    instances[instanceId].environment = { CODEX_HOME: "/fixture/codex", OPENMAUSBOT_CODEX_API_KEY: "legacy-private" };
+    instances[instanceId].environment = { CODEX_HOME: "/fixture/codex", AI_BOT_CODEX_API_KEY: "legacy-private" };
     const sealed = workspaceCredentials(DATA_DIR).protectConfig({ instances });
     const edited = updateCodexEndpoint(sealed as never, instanceId, { model: "another-model" }).instances[instanceId];
     expect(edited.environment).toEqual(sealed.instances[instanceId].environment);
-    expect(workspaceCredentials(DATA_DIR).resolveInstance(instanceId, edited).environment?.OPENMAUSBOT_CODEX_API_KEY).toBe("legacy-private");
+    expect(workspaceCredentials(DATA_DIR).resolveInstance(instanceId, edited).environment?.AI_BOT_CODEX_API_KEY).toBe("legacy-private");
     const replaced = updateCodexEndpoint(sealed as never, instanceId, { token: "new-secret" }).instances[instanceId];
     expect(replaced.environment).toEqual({ CODEX_HOME: "/fixture/codex", AI_BOT_CODEX_API_KEY: "new-secret" });
-    expect(codexEndpointToken({ OPENMAUSBOT_CODEX_API_KEY: "legacy" })).toBe("legacy");
-    expect(codexEndpointToken({ AI_BOT_CODEX_API_KEY: "current", OPENMAUSBOT_CODEX_API_KEY: "legacy" })).toBe("current");
+    expect(codexEndpointToken({ AI_BOT_CODEX_API_KEY: "legacy" })).toBe("legacy");
+    expect(codexEndpointToken({ AI_BOT_CODEX_API_KEY: "current" })).toBe("current");
   });
 
   it.each(["http://gateway.example/v1", "https://user:password@gateway.example/v1", "https://gateway.example/v1?key=secret", "file:///tmp/socket"])("rejects unsafe URLs (%s)", baseUrl => {

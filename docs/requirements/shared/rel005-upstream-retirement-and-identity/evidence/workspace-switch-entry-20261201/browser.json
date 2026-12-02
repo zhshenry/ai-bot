@@ -1,0 +1,46 @@
+{
+  "single": {
+    "disabled": true,
+    "label": "切换工作区",
+    "opacity": "0.6",
+    "callsAfterForcedClick": "切换菜单调用：0"
+  },
+  "multiple": {
+    "disabled": false,
+    "label": "切换工作区",
+    "opacity": "1",
+    "observedCalls": 1
+  },
+  "unavailable": {
+    "disabled": true,
+    "label": "切换工作区"
+  },
+  "accountPlaceholder": {
+    "disabled": true,
+    "label": "切换工作区"
+  },
+  "keyboardFocusedItems": [
+    "自动化",
+    "团队地图",
+    "帮助",
+    "测测试用户在这台设备上",
+    "设置Ctrl+,",
+    "自动化",
+    "团队地图"
+  ],
+  "narrow": {
+    "disabled": true,
+    "height": 800,
+    "overflow": false,
+    "width": 430
+  },
+  "menuGeometry": {
+    "height": 253.42816162109375,
+    "viewportHeight": 800,
+    "viewportWidth": 430,
+    "width": 271.9916076660156,
+    "x": 15.998133659362791,
+    "y": 489.0041809082031
+  },
+  "errors": []
+}

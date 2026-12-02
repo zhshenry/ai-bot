@@ -84,20 +84,17 @@ afterEach(() => { vi.unstubAllGlobals(); });
 describe.each([false, true])("with threads shown: %s", (shown) => {
   beforeEach(() => { fixture.showThreads = shown; });
 
-  it("opens another bot behind Edit profile as its row does, and keeps the bot on screen where it is", () => {
+  it("does not navigate through the retired Edit profile menu action", () => {
     fixture.state = { ...initialState, bots: [left("scout"), left("atlas")], selectedId: "scout", activeView: "chat" };
     const menu = (botId: string) => render(() => BotContextMenu({
       menu: { botId, x: 0, y: 0 }, onClose: vi.fn(), onArchive: vi.fn(), onDelete: vi.fn(), onMoveToSection: vi.fn(), onNewFolder: vi.fn(), onNewTaskFolder: vi.fn(),
-    })).find((node) => node.props.role === "menuitem" && label(node) === "Edit Profile")!;
-    menu("atlas").props.onClick!();
-    expect(actions()).toEqual([opened("atlas"), { type: "toggleSettings", open: true }]);
-    fixture.dispatch.mockReset();
-    menu("scout").props.onClick!();
-    expect(actions()).toEqual([{ type: "select", id: "scout" }, { type: "toggleSettings", open: true }]);
-    fixture.dispatch.mockReset();
+    })).find((node) => node.props.role === "menuitem" && label(node) === "Edit Profile");
+    expect(menu("atlas")).toBeUndefined();
+    expect(menu("scout")).toBeUndefined();
+    expect(actions()).toEqual([]);
     fixture.state = { ...fixture.state, settingsOpen: true };
-    menu("atlas").props.onClick!();
-    expect(actions()).toEqual([opened("atlas")]);
+    expect(menu("atlas")).toBeUndefined();
+    expect(actions()).toEqual([]);
   });
 
   it("opens the next bot after archiving the one on screen, and the archived one again on Undo", async () => {

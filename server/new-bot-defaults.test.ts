@@ -3,6 +3,13 @@ import { newBotApproval, newBotDefaultsSchema, resolveBotCreationDefaults } from
 import { parseConfigPatch } from "./config.ts";
 
 describe("new-bot templates", () => {
+  it("keeps a saved app denial when the removed master switch is stripped", () => {
+    const defaults = newBotDefaultsSchema.parse({ profile: { composio: false } });
+    expect(defaults.profile).toEqual({ connectorScopes: { apps: {} } });
+    expect(resolveBotCreationDefaults(defaults, {}).profile).toEqual({ connectorScopes: { apps: {} } });
+    expect(newBotDefaultsSchema.parse({ profile: { composio: true, connectorScopes: { apps: { email: "read" } } } }).profile)
+      .toEqual({ connectorScopes: { apps: { email: "read" } } });
+  });
   it("preserves restricted and empty tool defaults while allowing an explicit owner reset", () => {
     const defaults = newBotDefaultsSchema.parse({ profile: { toolScope: { allow: ["native:read", "native:read"] } } });
     expect(defaults.profile).toEqual({ toolScope: { allow: ["native:read"] } });

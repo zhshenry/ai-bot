@@ -1,40 +1,19 @@
 #!/usr/bin/env node
+import "../shared/runtime-identity.cjs";
 // Model Context Protocol (MCP) server for AI Bot over JSON-RPC 2.0 stdio,
 // for external agents (Hermes, Claude Desktop, Cursor, etc.).
 import readline from "node:readline";
-import { allowedServerOrigin, EXAMPLE_ADDRESS } from "../electron/server-address.mjs";
+
 import { isRecord, projectMessage } from "./mcp-message-projection.ts";
+import { validateBaseUrl } from "./mcp-server-url.ts";
+export { validateBaseUrl } from "./mcp-server-url.ts";
 
-/** A server's base URL: https anywhere, http only on loopback or a private network (LAN). */
-export function validateBaseUrl(url: string): string {
-  const trimmed = url.trim().replace(/\/+$/, "");
-  let parsed: URL;
-  try {
-    parsed = new URL(trimmed);
-  } catch {
-    throw new Error(`Invalid AI Bot URL: '${url}'. Start it with http:// or https://, like ${EXAMPLE_ADDRESS}`);
-  }
-  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-    throw new Error("AI Bot URL must use http:// or https://");
-  }
-  if (parsed.username || parsed.password) {
-    throw new Error("AI Bot URL must not contain credentials; use AI_BOT_TOKEN instead");
-  }
-  if ((parsed.pathname !== "/" && parsed.pathname !== "") || parsed.search || parsed.hash) {
-    throw new Error("AI Bot URL must be an origin without a path, query, or fragment");
-  }
-  if (!allowedServerOrigin(parsed.origin)) {
-    throw new Error(`${parsed.origin} is on the open internet and plain http isn't encrypted. Use the server's https:// address, or put HTTPS in front (cloudflared, Caddy).`);
-  }
-  return parsed.origin;
-}
+const configuredUrl = (process.env.AI_BOT_URL) ||
+  (process.env.AI_BOT_PORT ? `http://127.0.0.1:${process.env.AI_BOT_PORT}` : undefined);
 
-const configuredUrl = (process.env.AI_BOT_URL ?? process.env.OPENMAUSBOT_URL) ||
-  (process.env.OMB_PORT ? `http://127.0.0.1:${process.env.OMB_PORT}` : undefined);
-
-export const OMB_BASE_URL = validateBaseUrl(configuredUrl || "http://127.0.0.1:8799");
+export const AI_BOT_BASE_URL = validateBaseUrl(configuredUrl || "http://127.0.0.1:8799");
 const DISCOVERY_URLS = configuredUrl
-  ? [OMB_BASE_URL]
+  ? [AI_BOT_BASE_URL]
   : [8799, 18799, 28799].map((port) => `http://127.0.0.1:${port}`);
 let discoveredBaseUrl: string | undefined;
 
@@ -45,12 +24,12 @@ export function log(msg: string) {
 export const DEFAULT_REQUEST_TIMEOUT_MS = 30_000;
 
 function requestTimeoutMs(): number {
-  const raw = Number(process.env.AI_BOT_MCP_TIMEOUT_MS ?? process.env.OPENMAUSBOT_MCP_TIMEOUT_MS);
+  const raw = Number(process.env.AI_BOT_MCP_TIMEOUT_MS);
   return Number.isFinite(raw) && raw >= 1_000 && raw <= 120_000 ? Math.floor(raw) : DEFAULT_REQUEST_TIMEOUT_MS;
 }
 
 function sessionToken(): string | undefined {
-  return (process.env.AI_BOT_TOKEN ?? process.env.OPENMAUSBOT_TOKEN)?.trim();
+  return (process.env.AI_BOT_TOKEN)?.trim();
 }
 
 function requestHeaders(options: RequestInit): NonNullable<RequestInit["headers"]> {
@@ -114,7 +93,7 @@ export async function probeBaseUrls(candidates: string[]): Promise<string> {
 export async function resolveBaseUrl(): Promise<string> {
   if (discoveredBaseUrl) return discoveredBaseUrl;
   if (sessionToken() && !configuredUrl) {
-    throw new Error("Set AI_BOT_URL or OMB_PORT when using AI_BOT_TOKEN so credentials are never sent during port discovery");
+    throw new Error("Set AI_BOT_URL or AI_BOT_PORT when using AI_BOT_TOKEN so credentials are never sent during port discovery");
   }
   discoveredBaseUrl = await probeBaseUrls(DISCOVERY_URLS);
   return discoveredBaseUrl;
@@ -754,7 +733,7 @@ function sendReceipt(receipt: unknown) {
   };
 }
 
-/** Hooks a caller can give a long tool call (the openmausbot CLI streams progress). */
+/** Hooks a caller can give a long tool call (the aibot CLI streams progress). */
 export interface ToolCallHooks {
   /** Each new state of the job a wait watches. */
   onProgress?(job: Record<string, any>): void;
@@ -809,7 +788,7 @@ export async function handleToolCall(
       if (res?.app !== "ai-bot") throw new Error("The configured endpoint is not an AI Bot server");
       return {
         status: "connected",
-        endpoint: discoveredBaseUrl ?? OMB_BASE_URL,
+        endpoint: discoveredBaseUrl ?? AI_BOT_BASE_URL,
         app: "ai-bot",
         packaged: Boolean(res.static),
       };
@@ -1369,7 +1348,7 @@ export async function processMcpMessage(
 }
 
 /** Serve MCP on this process's stdin and stdout until stdin closes (then
- * resolves): what `pnpm mcp`, dist-server/mcp-server.js and `ai-bot mcp` run. */
+ * resolves): what `pnpm mcp`, .aibot-scratch/build/server/mcp-server.js and `ai-bot mcp` run. */
 export function runStdio(): Promise<void> {
   log("AI Bot MCP server running on stdio");
   const rl = readline.createInterface({

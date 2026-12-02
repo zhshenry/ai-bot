@@ -1,0 +1,1837 @@
+{
+  "status": "passed",
+  "scope": "Isolated Electron and temporary profile/home/server. Inventory GETs are mocked in this page only. Desktop lifecycle/resource mutations are blocked and recorded; ordinary fixture bootstrap configuration is allowed. No real Docker, cloud, VPS, models or user data mutations.",
+  "checks": [
+    {
+      "label": "zh collapsed empty",
+      "width": 1150,
+      "summary": "桌面维护查看已创建的桌面，管理资源和运行状态。暂无桌面",
+      "rows": [],
+      "section": "桌面维护查看已创建的桌面，管理资源和运行状态。暂无桌面",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 0,
+      "focus": "",
+      "buttons": [
+        {
+          "text": "桌面维护查看已创建的桌面，管理资源和运行状态。暂无桌面",
+          "hit": true,
+          "right": 992
+        }
+      ]
+    },
+    {
+      "label": "zh single empty state",
+      "width": 1150,
+      "summary": "桌面维护查看已创建的桌面，管理资源和运行状态。暂无桌面",
+      "rows": [],
+      "section": "桌面维护查看已创建的桌面，管理资源和运行状态。暂无桌面刷新暂无桌面创建私有桌面，或通过上方的云端桌面、自有服务器连接开始使用。设置私有桌面",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 0,
+      "focus": "",
+      "buttons": [
+        {
+          "text": "桌面维护查看已创建的桌面，管理资源和运行状态。暂无桌面",
+          "hit": true,
+          "right": 992
+        },
+        {
+          "text": "刷新",
+          "hit": true,
+          "right": 976
+        }
+      ]
+    },
+    {
+      "label": "zh existing setup 0",
+      "width": 1150,
+      "summary": "桌面维护查看已创建的桌面，管理资源和运行状态。暂无桌面",
+      "rows": [],
+      "dialog": "在这台电脑上设置私有桌面AI Bot 会替你检查每一步。完成一步后回到这里。1安装运行私有桌面的应用2启动它3准备好桌面详细信息关闭再次检查",
+      "section": "桌面维护查看已创建的桌面，管理资源和运行状态。暂无桌面刷新暂无桌面创建私有桌面，或通过上方的云端桌面、自有服务器连接开始使用。设置私有桌面",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 0,
+      "focus": "设置",
+      "buttons": [
+        {
+          "text": "",
+          "hit": true,
+          "right": 778.5
+        },
+        {
+          "text": "详细信息",
+          "hit": true,
+          "right": 458.2734375
+        },
+        {
+          "text": "关闭",
+          "hit": true,
+          "right": 683.7265625
+        },
+        {
+          "text": "再次检查",
+          "hit": true,
+          "right": 770.5
+        }
+      ]
+    },
+    {
+      "label": "zh existing setup 1",
+      "width": 1150,
+      "summary": "桌面维护查看已创建的桌面，管理资源和运行状态。暂无桌面",
+      "rows": [],
+      "dialog": "在这台电脑上设置私有桌面AI Bot 会替你检查每一步。完成一步后回到这里。1安装运行私有桌面的应用2启动它3准备好桌面详细信息关闭再次检查",
+      "section": "桌面维护查看已创建的桌面，管理资源和运行状态。暂无桌面刷新暂无桌面创建私有桌面，或通过上方的云端桌面、自有服务器连接开始使用。设置私有桌面",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 0,
+      "focus": "设置",
+      "buttons": [
+        {
+          "text": "",
+          "hit": true,
+          "right": 778.5
+        },
+        {
+          "text": "详细信息",
+          "hit": true,
+          "right": 458.2734375
+        },
+        {
+          "text": "关闭",
+          "hit": true,
+          "right": 683.7265625
+        },
+        {
+          "text": "再次检查",
+          "hit": true,
+          "right": 770.5
+        }
+      ]
+    },
+    {
+      "label": "zh compact list",
+      "width": 1150,
+      "summary": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local Research本机私有桌面运行中管理"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud Research云端桌面运行中管理"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server Research自有 Linux 服务器 · fixture-server运行中管理"
+        }
+      ],
+      "section": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面刷新Local Research本机私有桌面运行中管理Cloud Research云端桌面运行中管理Server Research自有 Linux 服务器 · fixture-server运行中管理技术详情运行时、镜像、存储路径与资源策略。",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 0,
+      "focus": "设置",
+      "buttons": [
+        {
+          "text": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面",
+          "hit": true,
+          "right": 992
+        },
+        {
+          "text": "刷新",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "管理",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "管理",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "管理",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "技术详情运行时、镜像、存储路径与资源策略。",
+          "hit": true,
+          "right": 992
+        }
+      ]
+    },
+    {
+      "label": "zh technical details",
+      "width": 1150,
+      "summary": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local Research本机私有桌面运行中管理"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud Research云端桌面运行中管理"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server Research自有 Linux 服务器 · fixture-server运行中管理"
+        }
+      ],
+      "section": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面刷新Local Research本机私有桌面运行中管理Cloud Research云端桌面运行中管理Server Research自有 Linux 服务器 · fixture-server运行中管理技术详情运行时、镜像、存储路径与资源策略。隔离「共享」保持原来的单桌面行为。「按机器人」让每个机器人拥有自己的容器、文件夹、查看端口、租约和空闲计时器。共享按机器人按机器人桌面的上限限制存储和主机资源用量。每个运行中的桌面最多使用设定的内存和 CPU 额度；若 config.json 未另行设置，默认为 4 GB 内存和 2 个 CPU。12345678闲置桌面在多久后停止适用于共享桌面和按机器人分配的桌面。有轮次正在运行的桌面一律不会停止。闲置停止后，文件与已安装的应用都会保留。分钟安全与存储每个机器人只在自己的私有桌面内工作。它在 /home/cua/workspace 中的文件在替换后保留。 了解更多持久文件夹：C:/fixture/private-desktop/workspaceCua Driver：fixture本地镜像：fixture-desktop-image@sha256:1234567890123456789012345678901234567890123456789012345678901234基础镜像：fixture-base-image",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 0,
+      "focus": "设置",
+      "buttons": [
+        {
+          "text": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面",
+          "hit": true,
+          "right": 992
+        },
+        {
+          "text": "刷新",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "管理",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "管理",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "管理",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "技术详情运行时、镜像、存储路径与资源策略。",
+          "hit": true,
+          "right": 992
+        }
+      ]
+    },
+    {
+      "label": "zh manage local:local-1",
+      "width": 1150,
+      "summary": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local Research本机私有桌面运行中管理"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud Research云端桌面运行中管理"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server Research自有 Linux 服务器 · fixture-server运行中管理"
+        }
+      ],
+      "dialog": "Local Research本机私有桌面 · 运行中按机器人分配的桌面已创建 1/2。 这个列表也包含旧桌面，即使它们的机器人现在改用了其他目的地。删除不再需要的 AI Bot 托管桌面以腾出名额。其持久文件夹中的文件会保留。刷新找到 1 个按机器人分配的桌面。Local Research运行中当前目的地：私有桌面删除",
+      "section": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面刷新Local Research本机私有桌面运行中管理Cloud Research云端桌面运行中管理Server Research自有 Linux 服务器 · fixture-server运行中管理技术详情运行时、镜像、存储路径与资源策略。",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 0,
+      "focus": "管理",
+      "buttons": [
+        {
+          "text": "",
+          "hit": true,
+          "right": 778.5
+        },
+        {
+          "text": "刷新",
+          "hit": true,
+          "right": 754.5
+        },
+        {
+          "text": "删除",
+          "hit": true,
+          "right": 741.5
+        }
+      ]
+    },
+    {
+      "label": "zh cancelled delete local:local-1",
+      "width": 1150,
+      "summary": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local Research本机私有桌面运行中管理"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud Research云端桌面运行中管理"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server Research自有 Linux 服务器 · fixture-server运行中管理"
+        }
+      ],
+      "dialog": "Local Research本机私有桌面 · 运行中按机器人分配的桌面已创建 1/2。 这个列表也包含旧桌面，即使它们的机器人现在改用了其他目的地。删除不再需要的 AI Bot 托管桌面以腾出名额。其持久文件夹中的文件会保留。刷新找到 1 个按机器人分配的桌面。Local Research运行中当前目的地：私有桌面删除",
+      "section": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面刷新Local Research本机私有桌面运行中管理Cloud Research云端桌面运行中管理Server Research自有 Linux 服务器 · fixture-server运行中管理技术详情运行时、镜像、存储路径与资源策略。",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 1,
+      "focus": "管理",
+      "buttons": [
+        {
+          "text": "",
+          "hit": true,
+          "right": 778.5
+        },
+        {
+          "text": "刷新",
+          "hit": true,
+          "right": 754.5
+        },
+        {
+          "text": "删除",
+          "hit": true,
+          "right": 741.5
+        }
+      ]
+    },
+    {
+      "label": "zh manage cloud:cloud-1",
+      "width": 1150,
+      "summary": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local Research本机私有桌面运行中管理"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud Research云端桌面运行中管理"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server Research自有 Linux 服务器 · fixture-server运行中管理"
+        }
+      ],
+      "dialog": "Cloud Research云端桌面 · 运行中云端桌面你的机器人的云端桌面，由 Boat 提供。删除一台会永久清除它及它的文件。包含已删除机器人遗留的桌面，方便你清理。刷新找到 1 台云端桌面。Cloud Research运行中属于这个机器人 · fixture-cloud-desktop休眠删除",
+      "section": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面刷新Local Research本机私有桌面运行中管理Cloud Research云端桌面运行中管理Server Research自有 Linux 服务器 · fixture-server运行中管理技术详情运行时、镜像、存储路径与资源策略。",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 1,
+      "focus": "管理",
+      "buttons": [
+        {
+          "text": "",
+          "hit": true,
+          "right": 778.5
+        },
+        {
+          "text": "刷新",
+          "hit": true,
+          "right": 760.5
+        },
+        {
+          "text": "休眠",
+          "hit": true,
+          "right": 673.109375
+        },
+        {
+          "text": "删除",
+          "hit": true,
+          "right": 741.5
+        }
+      ]
+    },
+    {
+      "label": "zh cancelled delete cloud:cloud-1",
+      "width": 1150,
+      "summary": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local Research本机私有桌面运行中管理"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud Research云端桌面运行中管理"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server Research自有 Linux 服务器 · fixture-server运行中管理"
+        }
+      ],
+      "dialog": "Cloud Research云端桌面 · 运行中云端桌面你的机器人的云端桌面，由 Boat 提供。删除一台会永久清除它及它的文件。包含已删除机器人遗留的桌面，方便你清理。刷新找到 1 台云端桌面。Cloud Research运行中属于这个机器人 · fixture-cloud-desktop休眠删除",
+      "section": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面刷新Local Research本机私有桌面运行中管理Cloud Research云端桌面运行中管理Server Research自有 Linux 服务器 · fixture-server运行中管理技术详情运行时、镜像、存储路径与资源策略。",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 2,
+      "focus": "管理",
+      "buttons": [
+        {
+          "text": "",
+          "hit": true,
+          "right": 778.5
+        },
+        {
+          "text": "刷新",
+          "hit": true,
+          "right": 760.5
+        },
+        {
+          "text": "休眠",
+          "hit": true,
+          "right": 673.109375
+        },
+        {
+          "text": "删除",
+          "hit": true,
+          "right": 741.5
+        }
+      ]
+    },
+    {
+      "label": "zh manage vps:fixture-server:aibot-vps-fixture-123456abcdef",
+      "width": 1150,
+      "summary": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local Research本机私有桌面运行中管理"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud Research云端桌面运行中管理"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server Research自有 Linux 服务器 · fixture-server运行中管理"
+        }
+      ],
+      "dialog": "Server Research自有 Linux 服务器 · fixture-server · 运行中自建 VPS 上的电脑AI Bot 在你 VPS 上保留的桌面。移除一个会永久清除它的文件和浏览器登录。SSH 主机：fixture-server。旧的和孤立的电脑仍会显示在这里。刷新找到 1 台桌面。Server Research运行中属于这个机器人移除",
+      "section": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面刷新Local Research本机私有桌面运行中管理Cloud Research云端桌面运行中管理Server Research自有 Linux 服务器 · fixture-server运行中管理技术详情运行时、镜像、存储路径与资源策略。",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 2,
+      "focus": "管理",
+      "buttons": [
+        {
+          "text": "",
+          "hit": true,
+          "right": 778.5
+        },
+        {
+          "text": "刷新",
+          "hit": true,
+          "right": 754.5
+        },
+        {
+          "text": "移除",
+          "hit": true,
+          "right": 741.5
+        }
+      ]
+    },
+    {
+      "label": "zh cancelled delete vps:fixture-server:aibot-vps-fixture-123456abcdef",
+      "width": 1150,
+      "summary": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local Research本机私有桌面运行中管理"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud Research云端桌面运行中管理"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server Research自有 Linux 服务器 · fixture-server运行中管理"
+        }
+      ],
+      "dialog": "Server Research自有 Linux 服务器 · fixture-server · 运行中自建 VPS 上的电脑AI Bot 在你 VPS 上保留的桌面。移除一个会永久清除它的文件和浏览器登录。SSH 主机：fixture-server。旧的和孤立的电脑仍会显示在这里。刷新找到 1 台桌面。Server Research运行中属于这个机器人移除",
+      "section": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面刷新Local Research本机私有桌面运行中管理Cloud Research云端桌面运行中管理Server Research自有 Linux 服务器 · fixture-server运行中管理技术详情运行时、镜像、存储路径与资源策略。",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 3,
+      "focus": "管理",
+      "buttons": [
+        {
+          "text": "",
+          "hit": true,
+          "right": 778.5
+        },
+        {
+          "text": "刷新",
+          "hit": true,
+          "right": 754.5
+        },
+        {
+          "text": "移除",
+          "hit": true,
+          "right": 741.5
+        }
+      ]
+    },
+    {
+      "label": "zh in-use controls",
+      "width": 1150,
+      "summary": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local Research本机私有桌面运行中管理"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud Research云端桌面使用中管理"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server Research自有 Linux 服务器 · fixture-server运行中管理"
+        }
+      ],
+      "dialog": "Cloud Research云端桌面 · 使用中云端桌面你的机器人的云端桌面，由 Boat 提供。删除一台会永久清除它及它的文件。包含已删除机器人遗留的桌面，方便你清理。刷新找到 1 台云端桌面。Cloud Research使用中属于这个机器人 · fixture-cloud-desktop更改这个机器人的桌面前，请先停止它的工作。休眠删除",
+      "section": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面刷新Local Research本机私有桌面运行中管理Cloud Research云端桌面使用中管理Server Research自有 Linux 服务器 · fixture-server运行中管理技术详情运行时、镜像、存储路径与资源策略。",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 3,
+      "focus": "管理",
+      "buttons": [
+        {
+          "text": "",
+          "hit": true,
+          "right": 778.5
+        },
+        {
+          "text": "刷新",
+          "hit": true,
+          "right": 760.5
+        }
+      ]
+    },
+    {
+      "label": "zh inventory failure",
+      "width": 1150,
+      "summary": "桌面维护查看已创建的桌面，管理资源和运行状态。状态不可用",
+      "rows": [
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud Research云端桌面需要处理管理"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server Research自有 Linux 服务器 · fixture-server需要处理管理"
+        }
+      ],
+      "section": "桌面维护查看已创建的桌面，管理资源和运行状态。状态不可用刷新Fixture desktop inventory unavailableCloud Research云端桌面需要处理管理Server Research自有 Linux 服务器 · fixture-server需要处理管理",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 3,
+      "focus": "管理",
+      "buttons": [
+        {
+          "text": "桌面维护查看已创建的桌面，管理资源和运行状态。状态不可用",
+          "hit": true,
+          "right": 992
+        },
+        {
+          "text": "刷新",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "管理",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "管理",
+          "hit": true,
+          "right": 976
+        }
+      ]
+    },
+    {
+      "label": "zh recovered inventory",
+      "width": 1150,
+      "summary": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local Research本机私有桌面运行中管理"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud Research云端桌面运行中管理"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server Research自有 Linux 服务器 · fixture-server运行中管理"
+        }
+      ],
+      "section": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面刷新Local Research本机私有桌面运行中管理Cloud Research云端桌面运行中管理Server Research自有 Linux 服务器 · fixture-server运行中管理技术详情运行时、镜像、存储路径与资源策略。",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 3,
+      "focus": "管理",
+      "buttons": [
+        {
+          "text": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面",
+          "hit": true,
+          "right": 992
+        },
+        {
+          "text": "刷新",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "管理",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "管理",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "管理",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "技术详情运行时、镜像、存储路径与资源策略。",
+          "hit": true,
+          "right": 992
+        }
+      ]
+    },
+    {
+      "label": "zh loading",
+      "width": 1150,
+      "summary": "桌面维护查看已创建的桌面，管理资源和运行状态。检测中…",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local Research本机私有桌面运行中管理"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud Research云端桌面运行中管理"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server Research自有 Linux 服务器 · fixture-server运行中管理"
+        }
+      ],
+      "section": "桌面维护查看已创建的桌面，管理资源和运行状态。检测中…刷新Local Research本机私有桌面运行中管理Cloud Research云端桌面运行中管理Server Research自有 Linux 服务器 · fixture-server运行中管理技术详情运行时、镜像、存储路径与资源策略。",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 3,
+      "focus": "管理",
+      "buttons": [
+        {
+          "text": "桌面维护查看已创建的桌面，管理资源和运行状态。检测中…",
+          "hit": true,
+          "right": 992
+        },
+        {
+          "text": "管理",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "管理",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "管理",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "技术详情运行时、镜像、存储路径与资源策略。",
+          "hit": true,
+          "right": 992
+        }
+      ]
+    },
+    {
+      "label": "zh shared management",
+      "width": 1150,
+      "summary": "桌面维护查看已创建的桌面，管理资源和运行状态。1 个桌面",
+      "rows": [
+        {
+          "id": "shared",
+          "text": "共享桌面本机私有桌面已停止管理"
+        }
+      ],
+      "dialog": "共享桌面本机私有桌面 · 已停止私有桌面这台 电脑 上供机器人浏览和工作的共享 Cua Linux 沙箱——彼此隔离、由一个持久文件夹支撑，闲置超时后自动停止。尚未就绪重新检测启动私有桌面 删除桌面技术详情",
+      "section": "桌面维护查看已创建的桌面，管理资源和运行状态。1 个桌面刷新共享桌面本机私有桌面已停止管理技术详情运行时、镜像、存储路径与资源策略。",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 3,
+      "focus": "管理",
+      "buttons": [
+        {
+          "text": "",
+          "hit": true,
+          "right": 778.5
+        },
+        {
+          "text": "重新检测",
+          "hit": true,
+          "right": 760.5
+        },
+        {
+          "text": "启动私有桌面",
+          "hit": true,
+          "right": 484.65625
+        },
+        {
+          "text": " 删除桌面",
+          "hit": true,
+          "right": 462.2734375
+        },
+        {
+          "text": "技术详情",
+          "hit": true,
+          "right": 770.5
+        }
+      ]
+    },
+    {
+      "label": "zh shared technical",
+      "width": 1150,
+      "summary": "桌面维护查看已创建的桌面，管理资源和运行状态。1 个桌面",
+      "rows": [
+        {
+          "id": "shared",
+          "text": "共享桌面本机私有桌面已停止管理"
+        }
+      ],
+      "dialog": "共享桌面本机私有桌面 · 已停止私有桌面这台 电脑 上供机器人浏览和工作的共享 Cua Linux 沙箱——彼此隔离、由一个持久文件夹支撑，闲置超时后自动停止。尚未就绪重新检测启动私有桌面 删除桌面技术详情设置打开 Docker 这类容器应用后，AI Bot 会为你设置好私有桌面。安装容器运行时启动容器运行时准备 Cua 桌面（一次性下载与构建）4创建并启动私有桌面你的文件和已安装的应用仍在。启动它即可继续。启动私有桌面显示命令安全与存储机器人只在私有桌面内工作。/home/cua/workspace 中的文件在替换后保留；其余都是临时的。 了解更多持久文件夹：C:/fixture/private-desktop/workspaceCua Driver：fixture本地镜像：fixture-desktop-image@sha256:1234567890123456789012345678901234567890123456789012345678901234基础镜像：fixture-base-image",
+      "section": "桌面维护查看已创建的桌面，管理资源和运行状态。1 个桌面刷新共享桌面本机私有桌面已停止管理技术详情运行时、镜像、存储路径与资源策略。",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 3,
+      "focus": "管理",
+      "buttons": [
+        {
+          "text": "",
+          "hit": true,
+          "right": 770.5
+        },
+        {
+          "text": "重新检测",
+          "hit": true,
+          "right": 752.5
+        },
+        {
+          "text": "启动私有桌面",
+          "hit": true,
+          "right": 484.65625
+        },
+        {
+          "text": " 删除桌面",
+          "hit": true,
+          "right": 462.2734375
+        },
+        {
+          "text": "技术详情",
+          "hit": true,
+          "right": 762.5
+        },
+        {
+          "text": "启动私有桌面",
+          "hit": true,
+          "right": 544.65625
+        },
+        {
+          "text": "显示命令",
+          "hit": true,
+          "right": 498.2734375
+        }
+      ]
+    },
+    {
+      "label": "zh narrow list",
+      "width": 600,
+      "summary": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local Research本机私有桌面运行中管理"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud Research云端桌面运行中管理"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server Research自有 Linux 服务器 · fixture-server运行中管理"
+        }
+      ],
+      "section": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面刷新Local Research本机私有桌面运行中管理Cloud Research云端桌面运行中管理Server Research自有 Linux 服务器 · fixture-server运行中管理技术详情运行时、镜像、存储路径与资源策略。",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 3,
+      "focus": "\n    ?这台电脑收件箱Fixture Starter总BOTFixture Starter今天 01:25嘿！我是 Fixture Starter，初来乍到。我是你的总BOT。我可以管理你的其他机器人。把任何事交给我，我会确保它送到合适的机器人手上。\n\n\n  \n\n设置设置运行环境适用于 这台电脑配置 Bot 可使用的操作环境；每个 Bot 在右侧“电脑”中选择使用哪个环境。运行状态本机 AI 应用1 / 11 款已检测到程序屏幕控制运行中浏览器内置浏览器机器人第一次打开网站时安装。打开本地网站让机器人打开这台电脑和你家庭网络上的网站。SOCKS5 代理可选。为内置浏览器访问公共网站配置无需认证的 SOCKS5 代理。“我的 Chrome”沿用自身设置；私有和本地地址仍受现有规则保护。保存使用 Chrome 控制引擎抢先切换 Bot 控制内置浏览器的实现；不创建新的浏览器或账号。 了解更多桌面云端桌面未设置 · 连接云桌面服务，供 Bot 使用。本机私有桌面未设置 · 为 Bot 创建独立桌面，与你正在使用的桌面分开。设置自有 Linux 服务器未设置 · 通过 SSH 连接，在服务器上运行 Bot 的独立桌面。浏览器配置添加还没有共享的配置文件。桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面刷新Local Research本机私有桌面运行中管理Cloud Research云端桌面运行中管理Server Research自有 Linux 服务器 · fixture-server运行中管理技术详情运行时、镜像、存储路径与资源策略。",
+      "buttons": [
+        {
+          "text": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面",
+          "hit": true,
+          "right": 573
+        },
+        {
+          "text": "刷新",
+          "hit": true,
+          "right": 557
+        },
+        {
+          "text": "管理",
+          "hit": true,
+          "right": 557
+        },
+        {
+          "text": "管理",
+          "hit": true,
+          "right": 557
+        },
+        {
+          "text": "管理",
+          "hit": true,
+          "right": 557
+        },
+        {
+          "text": "技术详情运行时、镜像、存储路径与资源策略。",
+          "hit": true,
+          "right": 573
+        }
+      ]
+    },
+    {
+      "label": "zh narrow management",
+      "width": 600,
+      "summary": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local Research本机私有桌面运行中管理"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud Research云端桌面运行中管理"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server Research自有 Linux 服务器 · fixture-server运行中管理"
+        }
+      ],
+      "dialog": "Cloud Research云端桌面 · 运行中云端桌面你的机器人的云端桌面，由 Boat 提供。删除一台会永久清除它及它的文件。包含已删除机器人遗留的桌面，方便你清理。刷新找到 1 台云端桌面。Cloud Research运行中属于这个机器人 · fixture-cloud-desktop休眠删除",
+      "section": "桌面维护查看已创建的桌面，管理资源和运行状态。3 个桌面刷新Local Research本机私有桌面运行中管理Cloud Research云端桌面运行中管理Server Research自有 Linux 服务器 · fixture-server运行中管理技术详情运行时、镜像、存储路径与资源策略。",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 3,
+      "focus": "管理",
+      "buttons": [
+        {
+          "text": "",
+          "hit": true,
+          "right": 503.5
+        },
+        {
+          "text": "刷新",
+          "hit": true,
+          "right": 485.5
+        },
+        {
+          "text": "休眠",
+          "hit": true,
+          "right": 398.109375
+        },
+        {
+          "text": "删除",
+          "hit": true,
+          "right": 466.5
+        }
+      ]
+    },
+    {
+      "label": "en collapsed empty",
+      "width": 1150,
+      "summary": "Desktop maintenanceView created desktops and manage their resources and status.No desktops yet",
+      "rows": [],
+      "section": "Desktop maintenanceView created desktops and manage their resources and status.No desktops yet",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 0,
+      "focus": "",
+      "buttons": [
+        {
+          "text": "Desktop maintenanceView created desktops and manage their resources and status.No desktops yet",
+          "hit": true,
+          "right": 992
+        }
+      ]
+    },
+    {
+      "label": "en single empty state",
+      "width": 1150,
+      "summary": "Desktop maintenanceView created desktops and manage their resources and status.No desktops yet",
+      "rows": [],
+      "section": "Desktop maintenanceView created desktops and manage their resources and status.No desktops yetRefreshNo desktops yetSet up a private desktop, or connect a cloud desktop service or Linux server above.Set up a private desktop",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 0,
+      "focus": "",
+      "buttons": [
+        {
+          "text": "Desktop maintenanceView created desktops and manage their resources and status.No desktops yet",
+          "hit": true,
+          "right": 992
+        },
+        {
+          "text": "Refresh",
+          "hit": true,
+          "right": 976
+        }
+      ]
+    },
+    {
+      "label": "en existing setup 0",
+      "width": 1150,
+      "summary": "Desktop maintenanceView created desktops and manage their resources and status.No desktops yet",
+      "rows": [],
+      "dialog": "Set up private desktops on this computerAI Bot checks each step for you. Come back here when one is done.1Install the app that runs private desktops2Start it3Get the desktop readyDetailsCloseCheck again",
+      "section": "Desktop maintenanceView created desktops and manage their resources and status.No desktops yetRefreshNo desktops yetSet up a private desktop, or connect a cloud desktop service or Linux server above.Set up a private desktop",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 0,
+      "focus": "Set up",
+      "buttons": [
+        {
+          "text": "",
+          "hit": true,
+          "right": 778.5
+        },
+        {
+          "text": "Details",
+          "hit": true,
+          "right": 449.4453125
+        },
+        {
+          "text": "Close",
+          "hit": true,
+          "right": 658.53125
+        },
+        {
+          "text": "Check again",
+          "hit": true,
+          "right": 770.5
+        }
+      ]
+    },
+    {
+      "label": "en existing setup 1",
+      "width": 1150,
+      "summary": "Desktop maintenanceView created desktops and manage their resources and status.No desktops yet",
+      "rows": [],
+      "dialog": "Set up private desktops on this computerAI Bot checks each step for you. Come back here when one is done.1Install the app that runs private desktops2Start it3Get the desktop readyDetailsCloseCheck again",
+      "section": "Desktop maintenanceView created desktops and manage their resources and status.No desktops yetRefreshNo desktops yetSet up a private desktop, or connect a cloud desktop service or Linux server above.Set up a private desktop",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 0,
+      "focus": "Set up",
+      "buttons": [
+        {
+          "text": "",
+          "hit": true,
+          "right": 778.5
+        },
+        {
+          "text": "Details",
+          "hit": true,
+          "right": 449.4453125
+        },
+        {
+          "text": "Close",
+          "hit": true,
+          "right": 658.53125
+        },
+        {
+          "text": "Check again",
+          "hit": true,
+          "right": 770.5
+        }
+      ]
+    },
+    {
+      "label": "en compact list",
+      "width": 1150,
+      "summary": "Desktop maintenanceView created desktops and manage their resources and status.3 desktops",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local ResearchLocal private desktopsRunningManage"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud ResearchCloud desktopsRunningManage"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server ResearchYour Linux servers · fixture-serverRunningManage"
+        }
+      ],
+      "section": "Desktop maintenanceView created desktops and manage their resources and status.3 desktopsRefreshLocal ResearchLocal private desktopsRunningManageCloud ResearchCloud desktopsRunningManageServer ResearchYour Linux servers · fixture-serverRunningManageTechnical detailsRuntime, images, storage paths and resource policies.",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 0,
+      "focus": "Set up",
+      "buttons": [
+        {
+          "text": "Desktop maintenanceView created desktops and manage their resources and status.3 desktops",
+          "hit": true,
+          "right": 992
+        },
+        {
+          "text": "Refresh",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "Manage",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "Manage",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "Manage",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "Technical detailsRuntime, images, storage paths and resource policies.",
+          "hit": true,
+          "right": 992
+        }
+      ]
+    },
+    {
+      "label": "en technical details",
+      "width": 1150,
+      "summary": "Desktop maintenanceView created desktops and manage their resources and status.3 desktops",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local ResearchLocal private desktopsRunningManage"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud ResearchCloud desktopsRunningManage"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server ResearchYour Linux servers · fixture-serverRunningManage"
+        }
+      ],
+      "section": "Desktop maintenanceView created desktops and manage their resources and status.3 desktopsRefreshLocal ResearchLocal private desktopsRunningManageCloud ResearchCloud desktopsRunningManageServer ResearchYour Linux servers · fixture-serverRunningManageTechnical detailsRuntime, images, storage paths and resource policies.IsolationShared keeps the original single-desktop behavior. Per bot gives each bot its own container, folder, viewer port, lease, and idle timer.SharedPer botMaximum per-bot desktopsLimits storage and host resource use; each running desktop may use up to its memory and CPU limits, 4 GB and 2 CPUs unless config.json sets others.12345678Stop idle desktops afterApplies to shared and per-bot desktops. A desktop with a running turn is never stopped. Idle shutdown keeps its files and installed apps.minutesSafety and storageEach bot works only inside its own private desktop. Its files in /home/cua/workspace survive replacing it. Learn moreDurable folder: C:/fixture/private-desktop/workspaceCua Driver: fixtureLocal image: fixture-desktop-image@sha256:1234567890123456789012345678901234567890123456789012345678901234Base: fixture-base-image",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 0,
+      "focus": "Set up",
+      "buttons": [
+        {
+          "text": "Desktop maintenanceView created desktops and manage their resources and status.3 desktops",
+          "hit": true,
+          "right": 992
+        },
+        {
+          "text": "Refresh",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "Manage",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "Manage",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "Manage",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "Technical detailsRuntime, images, storage paths and resource policies.",
+          "hit": true,
+          "right": 992
+        }
+      ]
+    },
+    {
+      "label": "en manage local:local-1",
+      "width": 1150,
+      "summary": "Desktop maintenanceView created desktops and manage their resources and status.3 desktops",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local ResearchLocal private desktopsRunningManage"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud ResearchCloud desktopsRunningManage"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server ResearchYour Linux servers · fixture-serverRunningManage"
+        }
+      ],
+      "dialog": "Local ResearchLocal private desktops · RunningPer-bot desktops1/2 created. This list includes old desktops even when their bot now uses another destination.Delete AI Bot-managed desktops you no longer need to free a slot. Files in their durable folders remain.Refresh1 per-bot desktop found.Local ResearchRunningCurrent destination: Private desktopDelete",
+      "section": "Desktop maintenanceView created desktops and manage their resources and status.3 desktopsRefreshLocal ResearchLocal private desktopsRunningManageCloud ResearchCloud desktopsRunningManageServer ResearchYour Linux servers · fixture-serverRunningManageTechnical detailsRuntime, images, storage paths and resource policies.",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 0,
+      "focus": "Manage",
+      "buttons": [
+        {
+          "text": "",
+          "hit": true,
+          "right": 778.5
+        },
+        {
+          "text": "Refresh",
+          "hit": true,
+          "right": 754.5
+        },
+        {
+          "text": "Delete",
+          "hit": true,
+          "right": 741.5
+        }
+      ]
+    },
+    {
+      "label": "en cancelled delete local:local-1",
+      "width": 1150,
+      "summary": "Desktop maintenanceView created desktops and manage their resources and status.3 desktops",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local ResearchLocal private desktopsRunningManage"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud ResearchCloud desktopsRunningManage"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server ResearchYour Linux servers · fixture-serverRunningManage"
+        }
+      ],
+      "dialog": "Local ResearchLocal private desktops · RunningPer-bot desktops1/2 created. This list includes old desktops even when their bot now uses another destination.Delete AI Bot-managed desktops you no longer need to free a slot. Files in their durable folders remain.Refresh1 per-bot desktop found.Local ResearchRunningCurrent destination: Private desktopDelete",
+      "section": "Desktop maintenanceView created desktops and manage their resources and status.3 desktopsRefreshLocal ResearchLocal private desktopsRunningManageCloud ResearchCloud desktopsRunningManageServer ResearchYour Linux servers · fixture-serverRunningManageTechnical detailsRuntime, images, storage paths and resource policies.",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 1,
+      "focus": "Manage",
+      "buttons": [
+        {
+          "text": "",
+          "hit": true,
+          "right": 778.5
+        },
+        {
+          "text": "Refresh",
+          "hit": true,
+          "right": 754.5
+        },
+        {
+          "text": "Delete",
+          "hit": true,
+          "right": 741.5
+        }
+      ]
+    },
+    {
+      "label": "en manage cloud:cloud-1",
+      "width": 1150,
+      "summary": "Desktop maintenanceView created desktops and manage their resources and status.3 desktops",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local ResearchLocal private desktopsRunningManage"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud ResearchCloud desktopsRunningManage"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server ResearchYour Linux servers · fixture-serverRunningManage"
+        }
+      ],
+      "dialog": "Cloud ResearchCloud desktops · RunningCloud desktopsYour bots' cloud desktops, by Boat. Deleting one erases it and its files for good.Includes desktops left behind by deleted bots so they can still be cleaned up.Refresh1 cloud desktop found.Cloud ResearchRunningOwned by this bot · fixture-cloud-desktopSleepDelete",
+      "section": "Desktop maintenanceView created desktops and manage their resources and status.3 desktopsRefreshLocal ResearchLocal private desktopsRunningManageCloud ResearchCloud desktopsRunningManageServer ResearchYour Linux servers · fixture-serverRunningManageTechnical detailsRuntime, images, storage paths and resource policies.",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 1,
+      "focus": "Manage",
+      "buttons": [
+        {
+          "text": "",
+          "hit": true,
+          "right": 778.5
+        },
+        {
+          "text": "Refresh",
+          "hit": true,
+          "right": 760.5
+        },
+        {
+          "text": "Sleep",
+          "hit": true,
+          "right": 659.4296875
+        },
+        {
+          "text": "Delete",
+          "hit": true,
+          "right": 741.5
+        }
+      ]
+    },
+    {
+      "label": "en cancelled delete cloud:cloud-1",
+      "width": 1150,
+      "summary": "Desktop maintenanceView created desktops and manage their resources and status.3 desktops",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local ResearchLocal private desktopsRunningManage"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud ResearchCloud desktopsRunningManage"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server ResearchYour Linux servers · fixture-serverRunningManage"
+        }
+      ],
+      "dialog": "Cloud ResearchCloud desktops · RunningCloud desktopsYour bots' cloud desktops, by Boat. Deleting one erases it and its files for good.Includes desktops left behind by deleted bots so they can still be cleaned up.Refresh1 cloud desktop found.Cloud ResearchRunningOwned by this bot · fixture-cloud-desktopSleepDelete",
+      "section": "Desktop maintenanceView created desktops and manage their resources and status.3 desktopsRefreshLocal ResearchLocal private desktopsRunningManageCloud ResearchCloud desktopsRunningManageServer ResearchYour Linux servers · fixture-serverRunningManageTechnical detailsRuntime, images, storage paths and resource policies.",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 2,
+      "focus": "Manage",
+      "buttons": [
+        {
+          "text": "",
+          "hit": true,
+          "right": 778.5
+        },
+        {
+          "text": "Refresh",
+          "hit": true,
+          "right": 760.5
+        },
+        {
+          "text": "Sleep",
+          "hit": true,
+          "right": 659.4296875
+        },
+        {
+          "text": "Delete",
+          "hit": true,
+          "right": 741.5
+        }
+      ]
+    },
+    {
+      "label": "en manage vps:fixture-server:aibot-vps-fixture-123456abcdef",
+      "width": 1150,
+      "summary": "Desktop maintenanceView created desktops and manage their resources and status.3 desktops",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local ResearchLocal private desktopsRunningManage"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud ResearchCloud desktopsRunningManage"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server ResearchYour Linux servers · fixture-serverRunningManage"
+        }
+      ],
+      "dialog": "Server ResearchYour Linux servers · fixture-server · RunningSelf-hosted VPS computersDesktops AI Bot keeps on your VPS. Removing one permanently erases its files and browser sign-ins.SSH host: fixture-server. Old and orphaned computers stay visible here.Refresh1 desktop found.Server ResearchRunningOwned by this botRemove",
+      "section": "Desktop maintenanceView created desktops and manage their resources and status.3 desktopsRefreshLocal ResearchLocal private desktopsRunningManageCloud ResearchCloud desktopsRunningManageServer ResearchYour Linux servers · fixture-serverRunningManageTechnical detailsRuntime, images, storage paths and resource policies.",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 2,
+      "focus": "Manage",
+      "buttons": [
+        {
+          "text": "",
+          "hit": true,
+          "right": 778.5
+        },
+        {
+          "text": "Refresh",
+          "hit": true,
+          "right": 754.5
+        },
+        {
+          "text": "Remove",
+          "hit": true,
+          "right": 741.5
+        }
+      ]
+    },
+    {
+      "label": "en cancelled delete vps:fixture-server:aibot-vps-fixture-123456abcdef",
+      "width": 1150,
+      "summary": "Desktop maintenanceView created desktops and manage their resources and status.3 desktops",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local ResearchLocal private desktopsRunningManage"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud ResearchCloud desktopsRunningManage"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server ResearchYour Linux servers · fixture-serverRunningManage"
+        }
+      ],
+      "dialog": "Server ResearchYour Linux servers · fixture-server · RunningSelf-hosted VPS computersDesktops AI Bot keeps on your VPS. Removing one permanently erases its files and browser sign-ins.SSH host: fixture-server. Old and orphaned computers stay visible here.Refresh1 desktop found.Server ResearchRunningOwned by this botRemove",
+      "section": "Desktop maintenanceView created desktops and manage their resources and status.3 desktopsRefreshLocal ResearchLocal private desktopsRunningManageCloud ResearchCloud desktopsRunningManageServer ResearchYour Linux servers · fixture-serverRunningManageTechnical detailsRuntime, images, storage paths and resource policies.",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 3,
+      "focus": "Manage",
+      "buttons": [
+        {
+          "text": "",
+          "hit": true,
+          "right": 778.5
+        },
+        {
+          "text": "Refresh",
+          "hit": true,
+          "right": 754.5
+        },
+        {
+          "text": "Remove",
+          "hit": true,
+          "right": 741.5
+        }
+      ]
+    },
+    {
+      "label": "en in-use controls",
+      "width": 1150,
+      "summary": "Desktop maintenanceView created desktops and manage their resources and status.3 desktops",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local ResearchLocal private desktopsRunningManage"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud ResearchCloud desktopsIn useManage"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server ResearchYour Linux servers · fixture-serverRunningManage"
+        }
+      ],
+      "dialog": "Cloud ResearchCloud desktops · In useCloud desktopsYour bots' cloud desktops, by Boat. Deleting one erases it and its files for good.Includes desktops left behind by deleted bots so they can still be cleaned up.Refresh1 cloud desktop found.Cloud ResearchIn useOwned by this bot · fixture-cloud-desktopStop this bot's work before changing its desktop.SleepDelete",
+      "section": "Desktop maintenanceView created desktops and manage their resources and status.3 desktopsRefreshLocal ResearchLocal private desktopsRunningManageCloud ResearchCloud desktopsIn useManageServer ResearchYour Linux servers · fixture-serverRunningManageTechnical detailsRuntime, images, storage paths and resource policies.",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 3,
+      "focus": "Manage",
+      "buttons": [
+        {
+          "text": "",
+          "hit": true,
+          "right": 778.5
+        },
+        {
+          "text": "Refresh",
+          "hit": true,
+          "right": 760.5
+        }
+      ]
+    },
+    {
+      "label": "en inventory failure",
+      "width": 1150,
+      "summary": "Desktop maintenanceView created desktops and manage their resources and status.Status unavailable",
+      "rows": [
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud ResearchCloud desktopsNeeds attentionManage"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server ResearchYour Linux servers · fixture-serverNeeds attentionManage"
+        }
+      ],
+      "section": "Desktop maintenanceView created desktops and manage their resources and status.Status unavailableRefreshFixture desktop inventory unavailableCloud ResearchCloud desktopsNeeds attentionManageServer ResearchYour Linux servers · fixture-serverNeeds attentionManage",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 3,
+      "focus": "Manage",
+      "buttons": [
+        {
+          "text": "Desktop maintenanceView created desktops and manage their resources and status.Status unavailable",
+          "hit": true,
+          "right": 992
+        },
+        {
+          "text": "Refresh",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "Manage",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "Manage",
+          "hit": true,
+          "right": 976
+        }
+      ]
+    },
+    {
+      "label": "en recovered inventory",
+      "width": 1150,
+      "summary": "Desktop maintenanceView created desktops and manage their resources and status.3 desktops",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local ResearchLocal private desktopsRunningManage"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud ResearchCloud desktopsRunningManage"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server ResearchYour Linux servers · fixture-serverRunningManage"
+        }
+      ],
+      "section": "Desktop maintenanceView created desktops and manage their resources and status.3 desktopsRefreshLocal ResearchLocal private desktopsRunningManageCloud ResearchCloud desktopsRunningManageServer ResearchYour Linux servers · fixture-serverRunningManageTechnical detailsRuntime, images, storage paths and resource policies.",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 3,
+      "focus": "Manage",
+      "buttons": [
+        {
+          "text": "Desktop maintenanceView created desktops and manage their resources and status.3 desktops",
+          "hit": true,
+          "right": 992
+        },
+        {
+          "text": "Refresh",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "Manage",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "Manage",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "Manage",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "Technical detailsRuntime, images, storage paths and resource policies.",
+          "hit": true,
+          "right": 992
+        }
+      ]
+    },
+    {
+      "label": "en loading",
+      "width": 1150,
+      "summary": "Desktop maintenanceView created desktops and manage their resources and status.Checking…",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local ResearchLocal private desktopsRunningManage"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud ResearchCloud desktopsRunningManage"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server ResearchYour Linux servers · fixture-serverRunningManage"
+        }
+      ],
+      "section": "Desktop maintenanceView created desktops and manage their resources and status.Checking…RefreshLocal ResearchLocal private desktopsRunningManageCloud ResearchCloud desktopsRunningManageServer ResearchYour Linux servers · fixture-serverRunningManageTechnical detailsRuntime, images, storage paths and resource policies.",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 3,
+      "focus": "Manage",
+      "buttons": [
+        {
+          "text": "Desktop maintenanceView created desktops and manage their resources and status.Checking…",
+          "hit": true,
+          "right": 992
+        },
+        {
+          "text": "Manage",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "Manage",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "Manage",
+          "hit": true,
+          "right": 976
+        },
+        {
+          "text": "Technical detailsRuntime, images, storage paths and resource policies.",
+          "hit": true,
+          "right": 992
+        }
+      ]
+    },
+    {
+      "label": "en shared management",
+      "width": 1150,
+      "summary": "Desktop maintenanceView created desktops and manage their resources and status.1 desktop",
+      "rows": [
+        {
+          "id": "shared",
+          "text": "Shared desktopLocal private desktopsStoppedManage"
+        }
+      ],
+      "dialog": "Shared desktopLocal private desktops · StoppedPrivate desktopsA shared Cua Linux sandbox on this computer for bots to browse and work in: isolated, backed by one durable folder, and automatically stopped after the idle timeout.Not readyCheck againStart the private desktop Delete desktopTechnical details",
+      "section": "Desktop maintenanceView created desktops and manage their resources and status.1 desktopRefreshShared desktopLocal private desktopsStoppedManageTechnical detailsRuntime, images, storage paths and resource policies.",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 3,
+      "focus": "Manage",
+      "buttons": [
+        {
+          "text": "",
+          "hit": true,
+          "right": 778.5
+        },
+        {
+          "text": "Check again",
+          "hit": true,
+          "right": 760.5
+        },
+        {
+          "text": "Start the private desktop",
+          "hit": true,
+          "right": 562.3515625
+        },
+        {
+          "text": " Delete desktop",
+          "hit": true,
+          "right": 505.125
+        },
+        {
+          "text": "Technical details",
+          "hit": true,
+          "right": 770.5
+        }
+      ]
+    },
+    {
+      "label": "en shared technical",
+      "width": 1150,
+      "summary": "Desktop maintenanceView created desktops and manage their resources and status.1 desktop",
+      "rows": [
+        {
+          "id": "shared",
+          "text": "Shared desktopLocal private desktopsStoppedManage"
+        }
+      ],
+      "dialog": "Shared desktopLocal private desktops · StoppedPrivate desktopsA shared Cua Linux sandbox on this computer for bots to browse and work in: isolated, backed by one durable folder, and automatically stopped after the idle timeout.Not readyCheck againStart the private desktop Delete desktopTechnical detailsSetupOnce a container app such as Docker is open, AI Bot sets up the private desktop for you.Install a container runtimeStart the container runtimePrepare the Cua desktop (one-time download and build)4Create and start the private desktopYour files and installed apps are still here. Start it to continue.Start the private desktopShow commandSafety and storageBots work only inside the private desktop. Files in /home/cua/workspace survive replacing it; everything else in it is disposable. Learn moreDurable folder: C:/fixture/private-desktop/workspaceCua Driver: fixtureLocal image: fixture-desktop-image@sha256:1234567890123456789012345678901234567890123456789012345678901234Base: fixture-base-image",
+      "section": "Desktop maintenanceView created desktops and manage their resources and status.1 desktopRefreshShared desktopLocal private desktopsStoppedManageTechnical detailsRuntime, images, storage paths and resource policies.",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 3,
+      "focus": "Manage",
+      "buttons": [
+        {
+          "text": "",
+          "hit": true,
+          "right": 770.5
+        },
+        {
+          "text": "Check again",
+          "hit": true,
+          "right": 752.5
+        },
+        {
+          "text": "Start the private desktop",
+          "hit": true,
+          "right": 562.3515625
+        },
+        {
+          "text": " Delete desktop",
+          "hit": true,
+          "right": 505.125
+        },
+        {
+          "text": "Technical details",
+          "hit": true,
+          "right": 762.5
+        },
+        {
+          "text": "Start the private desktop",
+          "hit": true,
+          "right": 622.3515625
+        },
+        {
+          "text": "Show command",
+          "hit": true,
+          "right": 545.2734375
+        }
+      ]
+    },
+    {
+      "label": "en narrow list",
+      "width": 600,
+      "summary": "Desktop maintenanceView created desktops and manage their resources and status.3 desktops",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local ResearchLocal private desktopsRunningManage"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud ResearchCloud desktopsRunningManage"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server ResearchYour Linux servers · fixture-serverRunningManage"
+        }
+      ],
+      "section": "Desktop maintenanceView created desktops and manage their resources and status.3 desktopsRefreshLocal ResearchLocal private desktopsRunningManageCloud ResearchCloud desktopsRunningManageServer ResearchYour Linux servers · fixture-serverRunningManageTechnical detailsRuntime, images, storage paths and resource policies.",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 3,
+      "focus": "\n    ?This computerInboxFixture StarterChief of StaffFixture StarterToday 1:25 AMHey! I'm Fixture Starter. I'm new here.I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.\n\n\n  \n\nSettingsSettingsRuntime environmentsFor This computerConfigure the environments Bots can use. Choose an environment for each Bot in its Computer tab.StatusLocal AI applications1 / 11 programs detectedScreen controlRunningBrowserBuilt-in browserInstalls the first time a bot opens a website.Open local sitesLets bots open sites on this computer and your home network.SOCKS5 proxyOptional, unauthenticated SOCKS5 proxy for public websites in the built-in browser. My Chrome keeps its own settings; private and local destinations keep existing protections.SaveUse the Chrome control engineEarlyChanges how Bots control the built-in browser; does not create another browser or account. Learn moreDesktopsCloud desktopsNot set up · Connect a cloud desktop service for your bots.Local private desktopsNot set up · Give bots a separate desktop on this computer, apart from the one you use.Set upYour Linux serversNot set up · Connect over SSH to run independent bot desktops on your server.Browser profilesAddNo shared profiles yet.Desktop maintenanceView created desktops and manage their resources and status.3 desktopsRefreshLocal ResearchLocal private desktopsRunningManageCloud ResearchCloud desktopsRunningManageServer ResearchYour Linux servers · fixture-serverRunningManageTechnical detailsRuntime, images, storage paths and resource policies.",
+      "buttons": [
+        {
+          "text": "Desktop maintenanceView created desktops and manage their resources and status.3 desktops",
+          "hit": true,
+          "right": 573
+        },
+        {
+          "text": "Refresh",
+          "hit": true,
+          "right": 557
+        },
+        {
+          "text": "Manage",
+          "hit": true,
+          "right": 557
+        },
+        {
+          "text": "Manage",
+          "hit": true,
+          "right": 557
+        },
+        {
+          "text": "Manage",
+          "hit": true,
+          "right": 557
+        },
+        {
+          "text": "Technical detailsRuntime, images, storage paths and resource policies.",
+          "hit": true,
+          "right": 573
+        }
+      ]
+    },
+    {
+      "label": "en narrow management",
+      "width": 600,
+      "summary": "Desktop maintenanceView created desktops and manage their resources and status.3 desktops",
+      "rows": [
+        {
+          "id": "local:local-1",
+          "text": "Local ResearchLocal private desktopsRunningManage"
+        },
+        {
+          "id": "cloud:cloud-1",
+          "text": "Cloud ResearchCloud desktopsRunningManage"
+        },
+        {
+          "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+          "text": "Server ResearchYour Linux servers · fixture-serverRunningManage"
+        }
+      ],
+      "dialog": "Cloud ResearchCloud desktops · RunningCloud desktopsYour bots' cloud desktops, by Boat. Deleting one erases it and its files for good.Includes desktops left behind by deleted bots so they can still be cleaned up.Refresh1 cloud desktop found.Cloud ResearchRunningOwned by this bot · fixture-cloud-desktopSleepDelete",
+      "section": "Desktop maintenanceView created desktops and manage their resources and status.3 desktopsRefreshLocal ResearchLocal private desktopsRunningManageCloud ResearchCloud desktopsRunningManageServer ResearchYour Linux servers · fixture-serverRunningManageTechnical detailsRuntime, images, storage paths and resource policies.",
+      "overflow": false,
+      "internalOverflow": false,
+      "writes": [],
+      "confirmations": 3,
+      "focus": "Manage",
+      "buttons": [
+        {
+          "text": "",
+          "hit": true,
+          "right": 503.5
+        },
+        {
+          "text": "Refresh",
+          "hit": true,
+          "right": 485.5
+        },
+        {
+          "text": "Sleep",
+          "hit": true,
+          "right": 384.4296875
+        },
+        {
+          "text": "Delete",
+          "hit": true,
+          "right": 466.5
+        }
+      ]
+    }
+  ],
+  "backend": "Current source server with a verification-only throwing stub for the unrelated missing imageSlots export. No image-setting operations are exercised. Product server files are unchanged.",
+  "runtime": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) AIBot/0.1.0 Chrome/150.0.7871.250 Electron/43.7.9 Safari/537.36",
+  "last": {
+    "label": "en narrow management",
+    "width": 600,
+    "summary": "Desktop maintenanceView created desktops and manage their resources and status.3 desktops",
+    "rows": [
+      {
+        "id": "local:local-1",
+        "text": "Local ResearchLocal private desktopsRunningManage"
+      },
+      {
+        "id": "cloud:cloud-1",
+        "text": "Cloud ResearchCloud desktopsRunningManage"
+      },
+      {
+        "id": "vps:fixture-server:aibot-vps-fixture-123456abcdef",
+        "text": "Server ResearchYour Linux servers · fixture-serverRunningManage"
+      }
+    ],
+    "dialog": "Cloud ResearchCloud desktops · RunningCloud desktopsYour bots' cloud desktops, by Boat. Deleting one erases it and its files for good.Includes desktops left behind by deleted bots so they can still be cleaned up.Refresh1 cloud desktop found.Cloud ResearchRunningOwned by this bot · fixture-cloud-desktopSleepDelete",
+    "section": "Desktop maintenanceView created desktops and manage their resources and status.3 desktopsRefreshLocal ResearchLocal private desktopsRunningManageCloud ResearchCloud desktopsRunningManageServer ResearchYour Linux servers · fixture-serverRunningManageTechnical detailsRuntime, images, storage paths and resource policies.",
+    "overflow": false,
+    "internalOverflow": false,
+    "writes": [],
+    "confirmations": 3,
+    "focus": "Manage",
+    "buttons": [
+      {
+        "text": "",
+        "hit": true,
+        "right": 503.5
+      },
+      {
+        "text": "Refresh",
+        "hit": true,
+        "right": 485.5
+      },
+      {
+        "text": "Sleep",
+        "hit": true,
+        "right": 384.4296875
+      },
+      {
+        "text": "Delete",
+        "hit": true,
+        "right": 466.5
+      }
+    ]
+  },
+  "cleanedUp": true
+}

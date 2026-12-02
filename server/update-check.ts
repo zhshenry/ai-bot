@@ -2,37 +2,37 @@
 import { existsSync } from "node:fs";
 import { join, sep } from "node:path";
 
-/** "managed" is a hosted or Cloud server that is updated for its owner. "podman" is deploy/podman's Compose recipe;
- * "podman-service" the rootless service deploy/podman/install.sh writes, whose unit sets OMB_PODMAN_SERVICE. */
+/** "managed" is a hosted or Cloud server that is updated for its owner. "podman" is ops/deploy/podman's Compose recipe;
+ * "podman-service" the rootless service ops/deploy/podman/install.sh writes, whose unit sets AI_BOT_PODMAN_SERVICE. */
 export type InstallKind = "desktop" | "managed" | "docker" | "podman" | "podman-service" | "npm" | "git" | "unknown";
 
-/** Where deploy/podman/install.sh puts the install unless told otherwise. */
-export const PODMAN_SERVICE_DIR = "~/.local/share/openmausbot";
+/** Where ops/deploy/podman/install.sh puts the install unless told otherwise. */
+export const PODMAN_SERVICE_DIR = "~/.local/share/aibot";
 
-/** The install's folder on the host, as the unit gives it in OMB_PODMAN_SERVICE (`~/…` or an absolute path). */
+/** The install's folder on the host, as the unit gives it in AI_BOT_PODMAN_SERVICE (`~/…` or an absolute path). */
 export function podmanServiceDir(env: NodeJS.ProcessEnv = process.env): string {
-  const dir = env.OMB_PODMAN_SERVICE?.trim() ?? "";
+  const dir = env.AI_BOT_PODMAN_SERVICE?.trim() ?? "";
   return /^(?:~\/|\/)[A-Za-z0-9/._@-]+$/.test(dir) && !dir.split("/").includes("..") ? dir.replace(/\/+$/, "") : PODMAN_SERVICE_DIR;
 }
 
 /** `stable` follows the promoted version; `newest` follows every release, as soon as it is published. */
 export type UpdateChannel = "stable" | "newest";
 
-/** OMB_UPDATE_CHANNEL: `newest` to hear of every release; anything else is `stable`. */
+/** AI_BOT_UPDATE_CHANNEL: `newest` to hear of every release; anything else is `stable`. */
 export function updateChannel(env: NodeJS.ProcessEnv = process.env): UpdateChannel {
-  return env.OMB_UPDATE_CHANNEL?.trim().toLowerCase() === "newest" ? "newest" : "stable";
+  return env.AI_BOT_UPDATE_CHANNEL?.trim().toLowerCase() === "newest" ? "newest" : "stable";
 }
 
 /**
- * As docs/self-hosting.md and deploy/podman/README.md give them. `version` is the one the channel names: an npm install
- * is pinned to it, and a Docker install passes it to deploy/update.sh unless that is the stable one update.sh takes anyway.
+ * As docs/self-hosting.md and ops/deploy/podman/README.md give them. `version` is the one the channel names: an npm install
+ * is pinned to it, and a Docker install passes it to ops/deploy/update.sh unless that is the stable one update.sh takes anyway.
  */
 export function updateCommand(install: InstallKind, target?: { version: string; stable: boolean }, env: NodeJS.ProcessEnv = process.env): { command: string; restart: boolean } | undefined {
   const version = target && !target.stable ? ` --version ${target.version}` : "";
   switch (install) {
     case "docker": return { command: `git pull && ./update.sh${version}`, restart: false };
     case "podman-service": return { command: `${podmanServiceDir(env)}/update.sh${version}`, restart: false };
-    case "podman": return { command: "git pull && cd deploy/podman && PODMAN_COMPOSE_PROVIDER=podman-compose podman compose --env-file .env -f compose.yaml up -d --build", restart: false };
+    case "podman": return { command: "git pull && cd ops/deploy/podman && PODMAN_COMPOSE_PROVIDER=podman-compose podman compose --env-file .env -f compose.yaml up -d --build", restart: false };
     case "npm": return undefined;
     case "git": return { command: "git pull && pnpm install", restart: true };
     default: return undefined;
@@ -49,7 +49,7 @@ export function installKind(input: {
   const exists = input.exists ?? existsSync;
   if (input.desktopManaged) return "desktop";
   if (input.managed) return "managed";
-  if ((input.env ?? process.env).OMB_PODMAN_SERVICE?.trim()) return "podman-service";
+  if ((input.env ?? process.env).AI_BOT_PODMAN_SERVICE?.trim()) return "podman-service";
   if (exists("/.dockerenv")) return "docker";
   if (exists("/run/.containerenv")) return "podman";
   if (input.serverRoot.split(sep).includes("node_modules")) return "npm";

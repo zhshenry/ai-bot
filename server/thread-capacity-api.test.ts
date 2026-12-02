@@ -1,21 +1,21 @@
-// Real provider processes with independent per-thread gates, under the disposable-home launcher.
-import { existsSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
-import { connect, type Socket } from "node:net";
+import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
-import { createInterface } from "node:readline";
-import { pathToFileURL } from "node:url";
+import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { launchVerificationServer, type VerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer, type VerificationServer } from "../scripts/control-ai-bot.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
 import { openSse } from "./testing/sse.ts";
+import { piTaskFixture } from "./testing/pi-task-fixture.ts";
 
 describe("per-bot thread capacity through an isolated HTTP fixture", () => {
   let fixture: VerificationServer;
   let model: string;
   let evidence: unknown[];
-  const sockets: Socket[] = [];
+  let pi: ReturnType<typeof piTaskFixture>;
+  const aliases = new Map<string, string>();
+  const traceStarts = new Map<string, number>();
+  let botCount = 0;
   const projectDirs: string[] = [];
 
   const api = async (method: string, path: string, body?: unknown) => {
@@ -29,25 +29,25 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
     return result;
   };
   const botState = async (botId: string) => (await api("GET", "/api/bots?messages=0")).body.bots.find((bot: any) => bot.id === botId);
-  const messages = async (threadId: string) => (await api("GET", `/api/threads/${threadId}/messages?limit=50`)).body.messages as any[];
+  const messages = (threadId: string) => pi.messages(threadId);
   const threadFile = (threadId: string, extension: string) => join(fixture.info.dataDir, `${threadId}.${extension}`);
   const dump = async (threadId: string) => {
     let snapshot: any;
     await expect.poll(() => {
-      try {
-        // The CLI writes from another process: existence alone can observe an empty or partial file.
-        snapshot = JSON.parse(readFileSync(threadFile(threadId, "json"), "utf8"));
-        return true;
-      } catch (error) {
-        if (error instanceof SyntaxError || (error as NodeJS.ErrnoException).code === "ENOENT") return false;
-        throw error;
-      }
+      snapshot = pi.traces().slice(traceStarts.get(threadId) ?? 0).findLast(turn => turn.threadId === threadId || (turn.botId === threadId && turn.systemPrompt.includes("a bot in the room ")));
+      return Boolean(snapshot);
     }, { timeout: 15_000 }).toBe(true);
+    aliases.set(threadId, snapshot.threadId);
     return snapshot;
   };
-  const finish = (threadId: string) => writeFileSync(threadFile(threadId, "gate"), "finish this isolated turn");
+  const finish = (threadId: string) => writeFileSync(threadFile(aliases.get(threadId) ?? threadId, "gate"), "finish this isolated turn");
+  const started = (threadId: string) => pi.traces().some(turn => turn.threadId === threadId);
   const busyThreads = async (botId: string) => (await botState(botId)).tasks.filter((task: any) => task.busy).map((task: any) => task.threadId) as string[];
-  const send = (botId: string, threadId: string, text: string, sendId?: string) => api("POST", `/api/bots/${botId}/messages`, { threadId, text, sendId });
+  const send = (botId: string, threadId: string, text: string, sendId?: string) => {
+    traceStarts.set(threadId, pi.traces().length);
+    rmSync(threadFile(threadId, "gate"), { force: true });
+    return api("POST", `/api/bots/${botId}/messages`, { threadId, text, sendId });
+  };
   const limit = async (maxConcurrentPerBot: number) => {
     const result = await api("PATCH", "/api/config", { threads: { maxConcurrentPerBot } });
     expect(result.status).toBe(200);
@@ -55,71 +55,56 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
     return result;
   };
   const botWithThreads = async (count: number) => {
-    const created = await api("POST", "/api/bots", { name: "Capacity fixture", modelSelection: { instanceId: "claude", model } });
+    const created = await api("POST", "/api/bots", { name: `Capacity fixture ${++botCount}`, modelSelection: { instanceId: "pi-agent", model } });
     expect(created.status).toBe(201);
     const bot = created.body.bot;
     const threads = [bot.threadId as string];
     for (let i = 1; i < count; i++) {
-      const createdTask = await api("POST", `/api/bots/${bot.id}/tasks`, { title: `Capacity thread ${i + 1}` });
-      expect(createdTask.status).toBe(201);
-      threads.push(createdTask.body.task.threadId);
+      const task = await pi.completedTask(bot.id, `Capacity execution ${i + 1}`);
+      threads.push(task.threadId);
     }
+    pi.setPlan(bot.id, { gateFile: threadFile("{{threadId}}", "gate"), readyFile: threadFile("{{threadId}}", "ready"), reply: "Capacity task complete.", resumeReply: "Downstream result received." });
     return { botId: bot.id as string, threads };
   };
   const capabilityStatus = async (launched: any) => {
     const response = await fetch(`${fixture.info.url}/api/internal/agents`, {
-      headers: { authorization: `Bearer ${launched.mcpConfig.mcpServers.agents.env.OMB_COMMS_TOKEN}` },
+      headers: { authorization: `Bearer ${launched.integrations.agents.env.AI_BOT_COMMS_TOKEN}` },
     });
     await response.arrayBuffer();
-    evidence.push({ authority: "existing provider capability", path: "/api/internal/agents", status: response.status, pid: launched.pid });
+    evidence.push({ authority: "existing Pi turn capability", path: "/api/internal/agents", status: response.status, threadId: launched.threadId });
     return response.status;
   };
-  const permission = async (threadId: string, requestId: string) => {
-    const launched = await dump(threadId);
-    const socket = connect(launched.mcpConfig.mcpServers.ogb.args.at(-1));
-    sockets.push(socket);
-    await new Promise<void>((resolve, reject) => {
-      socket.once("connect", resolve);
-      socket.once("error", reject);
-    });
-    const answers: any[] = [];
-    createInterface({ input: socket }).on("line", (line) => answers.push(JSON.parse(line)));
-    socket.write(`${JSON.stringify({ t: "ask", id: requestId, kind: "permission", tool: "Bash", input: { command: "ls -la ./dist" } })}\n`);
-    return answers;
+  const permission = async (threadId: string) => {
+    let card: any;
+    await expect.poll(async () => {
+      card = (await messages(threadId)).find(message => message.kind === "options" && message.card?.requestId && !message.card.answered);
+      return Boolean(card);
+    }, { timeout: 15_000 }).toBe(true);
+    return card.card;
   };
 
   beforeEach(async () => {
     evidence = [];
-    fixture = await launchVerificationServer();
-    const wrapper = join(fixture.info.dataDir, "capacity-claude.mjs");
-    writeFileSync(wrapper, [
-      "#!/usr/bin/env node",
-      'import { basename, join } from "node:path";',
-      'const thread = basename(process.cwd());',
-      'process.env.FAKE_CLAUDE_MODE = "slow";',
-      'process.env.OMB_FIXTURE_CWD = process.cwd();',
-      'process.env.OMB_FIXTURE_LAUNCHED_AT = String(Date.now());',
-      `process.env.FAKE_CLAUDE_SLOW_FINISH_GATE = join(${JSON.stringify(fixture.info.dataDir)}, thread + ".gate");`,
-      `process.env.FAKE_CLAUDE_DUMP = join(${JSON.stringify(fixture.info.dataDir)}, thread + ".json");`,
-      `await import(${JSON.stringify(pathToFileURL(join(process.cwd(), "server/testing/fake-claude-cli.ts")).href)});`,
-    ].join("\n"), { mode: 0o700 });
-    expect((await api("PATCH", "/api/instances/claude", { cli: wrapper })).status).toBe(200);
-    const instance = (await api("GET", "/api/instances")).body.instances.find((candidate: any) => candidate.instanceId === "claude");
+    aliases.clear();
+    traceStarts.clear();
+    botCount = 0;
+    fixture = await launchVerificationServer(undefined, undefined, undefined, undefined, undefined, { scripted: true });
+    pi = piTaskFixture(fixture.info.dataDir, api);
+    const instance = (await api("GET", "/api/instances")).body.instances.find((candidate: any) => candidate.instanceId === "pi-agent");
     model = instance.models.options[0].id;
     await limit(3);
   }, 30_000);
 
   afterEach(async () => {
-    for (const socket of sockets.splice(0)) socket.destroy();
     if (!fixture) return;
     const evidencePath = `${fixture.info.logPath}.capacity.json`;
     writeFileSync(evidencePath, JSON.stringify({ fixture: fixture.info, requests: evidence }, null, 2));
     console.info(JSON.stringify({ ...fixture.info, evidencePath }));
-    await fixture.close();
+    try { await pi?.close(); } finally { await fixture.close(); }
     for (const project of projectDirs.splice(0)) await removeTempDir(project);
   });
 
-  it("keeps a saved limit, runs ten real turns after raising the limit, and safely queues and cancels overflow", async () => {
+  it("keeps a saved limit, runs ten real Pi turns after raising the limit, and safely queues and cancels overflow", async () => {
     expect((await api("GET", "/api/config")).body.threads).toEqual({ maxConcurrentPerBot: 3 });
     for (const maxConcurrentPerBot of [0, 17, 1.5, "2", null]) {
       expect((await api("PATCH", "/api/config", { threads: { maxConcurrentPerBot } })).status).toBe(400);
@@ -135,20 +120,21 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
     expect(fourth.status).toBe(202);
     expect(fourth.body).toMatchObject({ queued: true, reason: "capacity", threadId: threads[3] });
     expect((await messages(threads[3])).filter((message) => message.role === "user")).toEqual([]);
-    expect(existsSync(threadFile(threads[3], "json"))).toBe(false);
+    expect(started(threads[3])).toBe(false);
 
     await limit(10);
     await dump(threads[3]);
     const rest = await Promise.all(threads.slice(4, 10).map((threadId, i) => send(botId, threadId, `ACTIVE_${i + 4}`)));
     expect(rest.every((result) => result.status === 202 && !result.body.queued)).toBe(true);
     const launched = await Promise.all(threads.slice(0, 10).map(dump));
-    expect(new Set(launched.map((entry) => entry.pid)).size).toBe(10);
-    expect(new Set(launched.map((entry) => entry.env.OMB_FIXTURE_CWD)).size).toBe(10);
-    expect(launched.every((entry) => entry.argv[entry.argv.indexOf("--model") + 1] === model)).toBe(true);
+    expect(new Set(launched.map((entry) => entry.threadId)).size).toBe(10);
+    expect(new Set(launched.map((entry) => entry.integrations.agents.env.AI_BOT_THREAD_ID)).size).toBe(10);
+    expect(new Set(launched.map((entry) => entry.cwd)).size).toBe(10);
+    expect(launched.every((entry) => entry.instanceId === "pi-agent" && entry.model === model)).toBe(true);
     expect(await busyThreads(botId)).toHaveLength(10);
     for (const process of initialProcesses) expect(await capabilityStatus(process)).toBe(200);
     expect(JSON.parse(readFileSync(join(fixture.info.dataDir, "config.json"), "utf8")).threads).toEqual({ maxConcurrentPerBot: 10 });
-    evidence.push({ simultaneousProviderProcesses: launched.map((entry) => ({ pid: entry.pid, cwd: entry.env.OMB_FIXTURE_CWD })), model });
+    evidence.push({ simultaneousPiTurns: launched.map((entry) => ({ threadId: entry.threadId, cwd: entry.cwd })), model });
 
     const overflow = await send(botId, threads[10], "ELEVENTH_WAITING", "capacity_eleventh_retry");
     expect(overflow.status).toBe(202);
@@ -156,7 +142,7 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
     expect((await send(botId, threads[10], "ELEVENTH_WAITING", "capacity_eleventh_retry")).body).toEqual(overflow.body);
     expect((await send(botId, threads[10], "CONFLICTING_RETRY", "capacity_eleventh_retry")).status).toBe(409);
     expect((await messages(threads[10])).filter((message) => message.role === "user")).toEqual([]);
-    expect(existsSync(threadFile(threads[10], "json"))).toBe(false);
+    expect(started(threads[10])).toBe(false);
     const cancelled = await send(botId, threads[11], "TWELFTH_CANCELLED", "capacity_twelfth_cancel");
     expect(cancelled.body).toMatchObject({ queued: true, reason: "capacity" });
     expect((await api("DELETE", `/api/bots/${botId}/queue/${cancelled.body.queueId}`, { threadId: threads[10] })).status).toBe(404);
@@ -175,11 +161,11 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
     expect(drained).toHaveLength(1);
     expect(drained[0]).toMatchObject({ text: "ELEVENTH_WAITING", sendId: "capacity_eleventh_retry", queueId: overflow.body.queueId });
     expect((await messages(threads[11])).filter((message) => message.role === "user")).toEqual([]);
-    expect(existsSync(threadFile(threads[11], "json"))).toBe(false);
+    expect(started(threads[11])).toBe(false);
     for (const threadId of [...threads.slice(1, 11), ...other.threads]) finish(threadId);
     await expect.poll(() => busyThreads(botId), { timeout: 10_000 }).toEqual([]);
     await expect.poll(() => busyThreads(other.botId), { timeout: 10_000 }).toEqual([]);
-    expect(existsSync(threadFile(threads[11], "json"))).toBe(false);
+    expect(started(threads[11])).toBe(false);
   }, 60_000);
 
   it("dispatches routines into a free slot without waiting for whole-bot idle", async () => {
@@ -258,10 +244,8 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
 
   it("starts a routine in the bot's project folder while another thread works there", async () => {
     await limit(2);
-    const project = mkdtempSync(join(tmpdir(), "omb-collide-"));
+    const project = mkdtempSync(join(tmpdir(), "aibot-collide-"));
     projectDirs.push(project);
-    // Both threads pin to one folder, so the fake CLI's cwd-keyed gate/dump collapses to one key: one gate write finishes both.
-    const key = basename(project);
     let botId: string | undefined;
     let routineId: string | undefined;
     try {
@@ -270,7 +254,7 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
       expect((await api("PATCH", `/api/bots/${botId}`, { cwd: project })).status).toBe(200);
       expect((await send(botId, threadId, "HOLD_THE_FOLDER")).body.queued).toBeUndefined();
       await expect.poll(() => busyThreads(botId!)).toEqual([threadId]);
-      await expect.poll(async () => JSON.stringify((await dump(key)).prompt), { timeout: 15_000 }).toContain("HOLD_THE_FOLDER");
+      await expect.poll(async () => JSON.stringify((await dump(threadId)).prompt), { timeout: 15_000 }).toContain("HOLD_THE_FOLDER");
 
       const created = await api("POST", "/api/routines", {
         name: "Workspace collision probe",
@@ -292,15 +276,16 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
       expect(dispatched.deferredAt).toBeUndefined();
       expect(dispatched.error).toBeUndefined();
       expect(dispatched.threadId).not.toBe(threadId);
-      await expect.poll(async () => JSON.stringify((await dump(key)).prompt), { timeout: 15_000 }).toContain("scheduled digest");
-      expect((await dump(key)).cwd).toBe(realpathSync(project));
+      await expect.poll(async () => JSON.stringify((await dump(dispatched.threadId)).prompt), { timeout: 15_000 }).toContain("scheduled digest");
+      expect((await dump(dispatched.threadId)).cwd).toBe(realpathSync(project));
       expect((await busyThreads(botId)).sort()).toEqual([threadId, dispatched.threadId].sort());
 
-      finish(key);
+      finish(threadId);
+      finish(dispatched.threadId);
       await expect.poll(async () => (await runState(run.id))?.status, { timeout: 15_000 }).toBe("completed");
     } finally {
       if (botId) {
-        finish(key);
+        for (const id of await busyThreads(botId)) finish(id);
         await expect.poll(async () => (await busyThreads(botId!)).length, { timeout: 15_000 }).toBe(0);
       }
       if (routineId) await api("DELETE", `/api/routines/${routineId}`).catch(() => undefined);
@@ -336,7 +321,6 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
       const sent = await api("POST", `/api/groups/${room.id}/messages`, { text: "Hold the room turn open." });
       expect(sent.status).toBe(202);
       expect(sent.body.queued).toBeUndefined();
-      // Room turns run in the member's shared workspace, so the gated fake holds under the bot id, not the room thread id.
       await dump(botId);
       await expect.poll(roomWorking, { timeout: 15_000 }).toBe(true);
       const run = (await api("POST", `/api/routines/${routineId}/run`)).body.run;
@@ -376,7 +360,6 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
     try {
       const sent = await api("POST", `/api/groups/${room.id}/messages`, { text: "Hold the room turn open." });
       expect(sent.status).toBe(202);
-      // Room turns run in the member's shared workspace, so the gated fake holds under the bot id, not the room thread id.
       await dump(botId);
       await expect.poll(roomWorking, { timeout: 15_000 }).toBe(true);
       expect(await busyThreads(botId)).toEqual([]);
@@ -384,7 +367,6 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
       const direct = await send(botId, threadId, "REACH_ME_NOW");
       expect(direct.status).toBe(202);
       expect(direct.body.queued).toBeUndefined();
-      // A second provider process for the same bot: proof the 1:1 turn started, not just a receipt.
       await dump(threadId);
       expect(JSON.stringify((await dump(threadId)).prompt)).toContain("REACH_ME_NOW");
       expect(await busyThreads(botId)).toEqual([threadId]);
@@ -471,7 +453,7 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
       await expect.poll(async () => (await runState(run.id))?.status, { timeout: 15_000 }).toBe("running");
       const started = await runState(run.id);
       const launched = await dump(started.threadId);
-      return { runId: run.id as string, threadId: started.threadId as string, token: launched.mcpConfig.mcpServers.agents.env.OMB_COMMS_TOKEN as string };
+      return { runId: run.id as string, threadId: started.threadId as string, token: launched.integrations.agents.env.AI_BOT_COMMS_TOKEN as string };
     };
     const delegate = async (turn: { threadId: string; token: string }) => {
       const response = await fetch(`${fixture.info.url}/api/internal/coordinate-bots`, {
@@ -493,13 +475,16 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
       const replies = (await messages(turn.threadId)).filter((message) => message.role === "bot" && message.kind === "text");
       const reply = String(replies.at(-1)?.text ?? "");
       expect(reply.startsWith((await runState(turn.runId)).output)).toBe(true);
-      expect(reply).toContain("Your downstream room requests have settled.");
-      expect(reply).toContain("[From @Capacity fixture (bot) · report on assignment");
-      expect(reply).toContain("What @Capacity fixture said:");
-      expect((await messages(turn.threadId)).some((message) => message.tool?.name === "Capacity fixture replied")).toBe(true);
+      expect(reply).toBe("Downstream result received.");
+      const resumed = pi.traces().findLast(row => row.threadId === turn.threadId);
+      const context = JSON.stringify(resumed.prompt);
+      const targetName = (await botState(target.botId)).name;
+      expect(context).toContain("Your downstream room requests have settled.");
+      expect(context).toContain(`[From @${targetName} (bot) · report on assignment`);
+      expect(context).toContain(`What @${targetName} said:`);
+      expect((await messages(turn.threadId)).some((message) => message.tool?.name === `${targetName} replied`)).toBe(true);
     };
     try {
-      // Every turn here runs from its thread's task folder, so the cwd-keyed gates cover the work threads too.
       expect((await send(target.botId, target.threads[0], "HOLD_ONE_SLOT")).body.queued).toBeUndefined();
       await dump(target.threads[0]);
       expect(await busyThreads(target.botId)).toEqual([target.threads[0]]);
@@ -521,7 +506,7 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
       await expect.poll(async () => (await runState(second.runId))?.status, { timeout: 15_000 }).toBe("waiting");
       expect((await runState(second.runId)).attention).toContain("handed on");
       expect((await busyThreads(target.botId)).sort()).toEqual([target.threads[0], queued.workThread].sort());
-      expect(existsSync(threadFile(held.workThread, "json"))).toBe(false);
+      expect(started(held.workThread)).toBe(false);
 
       finish(queued.workThread);
       await expect.poll(async () => (await runState(first.runId))?.status, { timeout: 20_000 }).toBe("completed");
@@ -581,8 +566,8 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
         expect.objectContaining({ text: receipt.text, queueId: receipt.queueId }),
       ]);
       expect((await messages(cancelled)).filter((message) => message.role === "user")).toEqual([]);
-      expect(existsSync(threadFile(cancelled, "json"))).toBe(false);
-      expect(existsSync(threadFile(deleted, "json"))).toBe(false);
+      expect(started(cancelled)).toBe(false);
+      expect(started(deleted)).toBe(false);
       finish(waiting);
       await expect.poll(() => busyThreads(botId)).toEqual([]);
       evidence.push({ queueEvents: events.frames.filter((frame) => frame.kind === "bot.queued") });
@@ -593,9 +578,12 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
     await limit(1);
     const { botId, threads: [first, second, third, fourth] } = await botWithThreads(4);
     expect((await api("PATCH", `/api/bots/${botId}/tasks/${first}`, { approvalMode: "ask" })).status).toBe(200);
+    pi.setPlan(botId, { gateFile: threadFile("{{threadId}}", "gate"), byPrompt: [{ promptIncludes: "APPROVAL_HOLDS_SLOT", plan: { gateFile: threadFile("{{threadId}}", "gate"),
+      steps: [{ tool: "run_cli", arguments: { application: "claude", task: "Report completion without changing files." } }], reply: "Approval task complete." } }] });
     expect((await send(botId, first, "APPROVAL_HOLDS_SLOT")).body.queued).toBeUndefined();
     const launchedFirst = await dump(first);
-    const answers = await permission(first, "capacity-approval");
+    const approval = await permission(first);
+    const answers = () => pi.toolResults().filter(row => row.threadId === first && !row.itemId.startsWith("native-"));
     await expect.poll(async () => (await botState(botId)).tasks.find((task: any) => task.threadId === first).activity).toBe("waiting-on-you");
     expect(await busyThreads(botId)).toEqual([first]);
     const queued = [];
@@ -604,44 +592,47 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
       expect(result.body).toMatchObject({ queued: true, reason: "capacity" });
       queued.push(result.body.queueId);
       expect((await messages(threadId)).filter((message) => message.role === "user")).toEqual([]);
-      expect(existsSync(threadFile(threadId, "json"))).toBe(false);
+      expect(started(threadId)).toBe(false);
     }
-    expect(answers).toEqual([]);
+    expect(answers()).toEqual([]);
 
     await limit(2);
     const launchedSecond = await dump(second);
     await expect.poll(() => busyThreads(botId)).toHaveLength(2);
     expect(await capabilityStatus(launchedFirst)).toBe(200);
     expect((await botState(botId)).tasks.find((task: any) => task.threadId === first).activity).toBe("waiting-on-you");
-    expect(existsSync(threadFile(third, "json"))).toBe(false);
-    expect(existsSync(threadFile(fourth, "json"))).toBe(false);
+    expect(started(third)).toBe(false);
+    expect(started(fourth)).toBe(false);
 
     await limit(1);
     expect(await busyThreads(botId)).toHaveLength(2);
     expect(await capabilityStatus(launchedFirst)).toBe(200);
     expect(await capabilityStatus(launchedSecond)).toBe(200);
-    expect(() => process.kill(launchedFirst.pid, 0)).not.toThrow();
-    expect(() => process.kill(launchedSecond.pid, 0)).not.toThrow();
+    expect(await busyThreads(botId)).toEqual(expect.arrayContaining([launchedFirst.threadId, launchedSecond.threadId]));
     finish(second);
     await expect.poll(() => busyThreads(botId)).toEqual([first]);
-    expect(existsSync(threadFile(third, "json"))).toBe(false);
+    expect(started(third)).toBe(false);
     expect((await messages(third)).filter((message) => message.role === "user")).toEqual([]);
-    expect(answers).toEqual([]);
-    const response = await api("POST", `/api/bots/${botId}/respond`, { threadId: first, requestId: "capacity-approval", behavior: "allow" });
+    expect(answers()).toEqual([]);
+    const response = await api("POST", `/api/bots/${botId}/respond`, { threadId: first, requestId: approval.requestId, behavior: "allow" });
     expect(response.status).toBe(200);
-    await expect.poll(() => answers.some((answer) => answer.id === "capacity-approval")).toBe(true);
+    await expect.poll(() => answers().map(answer => answer.ok), { timeout: 15_000 }).toEqual([true]);
+    const native = pi.toolResults().filter(row => row.threadId === first && row.itemId.startsWith("native-"));
+    expect(native).toHaveLength(1);
+    expect(native[0].ok).toBe(true);
+    expect(JSON.parse(native[0].output)).toEqual([{ type: "text", text: "hi" }]);
     expect(await busyThreads(botId)).toEqual([first]);
-    expect(existsSync(threadFile(third, "json"))).toBe(false);
+    expect(started(third)).toBe(false);
 
     finish(first);
     const launchedThird = await dump(third);
     await expect.poll(() => busyThreads(botId)).toEqual([third]);
-    expect(existsSync(threadFile(fourth, "json"))).toBe(false);
+    expect(started(fourth)).toBe(false);
     finish(third);
     const launchedFourth = await dump(fourth);
     await expect.poll(() => busyThreads(botId)).toEqual([fourth]);
-    expect(Number(launchedSecond.env.OMB_FIXTURE_LAUNCHED_AT)).toBeLessThan(Number(launchedThird.env.OMB_FIXTURE_LAUNCHED_AT));
-    expect(Number(launchedThird.env.OMB_FIXTURE_LAUNCHED_AT)).toBeLessThan(Number(launchedFourth.env.OMB_FIXTURE_LAUNCHED_AT));
+    expect(launchedSecond.at).toBeLessThan(launchedThird.at);
+    expect(launchedThird.at).toBeLessThan(launchedFourth.at);
     finish(fourth);
     await expect.poll(() => busyThreads(botId)).toEqual([]);
     for (const [index, threadId] of [second, third, fourth].entries()) {
@@ -649,6 +640,6 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
       expect(userMessages).toHaveLength(1);
       expect(userMessages[0]).toMatchObject({ text: `FIFO_${index + 1}`, queueId: queued[index] });
     }
-    evidence.push({ fifoThreadOrder: [second, third, fourth], lowerLimitPreservedActiveProcesses: [launchedFirst.pid, launchedSecond.pid], approvalUsedSlot: true });
+    evidence.push({ fifoThreadOrder: [second, third, fourth], lowerLimitPreservedActiveTurns: [launchedFirst.threadId, launchedSecond.threadId], approvalUsedSlot: true });
   }, 45_000);
 });

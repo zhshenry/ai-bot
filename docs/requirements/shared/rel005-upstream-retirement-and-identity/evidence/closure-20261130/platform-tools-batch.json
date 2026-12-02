@@ -1,0 +1,124 @@
+{
+  "baseline": "b4a052a44b797a6b28fabda2bcc93d3dbcfb5810",
+  "local": {
+    "files": 16,
+    "passed": 225,
+    "failed": 0,
+    "skipped": 8,
+    "noNewSkips": true,
+    "typecheck": "passed",
+    "lint": "passed",
+    "i18n": "passed",
+    "aggregation": "One complete invocation of all sixteen files."
+  },
+  "files": {
+    "server/activity.test.ts": {
+      "passed": 30,
+      "skipped": 0
+    },
+    "server/boat-included.test.ts": {
+      "passed": 21,
+      "skipped": 0
+    },
+    "server/chat-widgets.test.ts": {
+      "passed": 30,
+      "skipped": 0
+    },
+    "server/default-bot.test.ts": {
+      "passed": 28,
+      "skipped": 0
+    },
+    "server/grok-move-mcp.test.ts": {
+      "passed": 6,
+      "skipped": 0
+    },
+    "server/grok-move-tunnel.test.ts": {
+      "passed": 4,
+      "skipped": 0
+    },
+    "server/peer-roster-owners.test.ts": {
+      "passed": 5,
+      "skipped": 0
+    },
+    "server/recall-disclosure.test.ts": {
+      "passed": 7,
+      "skipped": 0
+    },
+    "server/team-move-scope.test.ts": {
+      "passed": 1,
+      "skipped": 0
+    },
+    "server/host/engine-session-sweep.test.ts": {
+      "passed": 19,
+      "skipped": 0
+    },
+    "server/routes/instances-antigravity-native.test.ts": {
+      "passed": 3,
+      "skipped": 0
+    },
+    "server/drivers/acp/command-code.test.ts": {
+      "passed": 10,
+      "skipped": 0
+    },
+    "server/drivers/acp/copilot.test.ts": {
+      "passed": 23,
+      "skipped": 0
+    },
+    "server/drivers/acp/devin.test.ts": {
+      "passed": 19,
+      "skipped": 0
+    },
+    "server/drivers/acp/kiro.test.ts": {
+      "passed": 12,
+      "skipped": 0
+    },
+    "server/drivers/acp/omp.test.ts": {
+      "passed": 7,
+      "skipped": 0
+    }
+  },
+  "sourceFingerprints": {
+    "server/activity.ts": "0a8405b27bebfc7245a1acda735b0dcae4157f74211218f74c438aaa5007bd8d",
+    "server/boat-included.test.ts": "b96c545b2aec1301d43fedf854adcf8fe39f23094c232b50af148156e841faba",
+    "server/chat-widgets.test.ts": "bdbff47d1bf7c0c6f5051e5fa43ac10db74fffe603e094c1c49ac20867de0d1d",
+    "server/default-bot.test.ts": "cdc066b44a0983f8322c0bc870a6333e1acb96ca847727a4eca02e2736444a71",
+    "server/drivers/acp/command-code.test.ts": "df26dcc1b7ce267575e8ecbd33f3744b51ba8e32072b3234afc872b7cc4996bb",
+    "server/drivers/acp/copilot.test.ts": "132d7f6bd56c5f1eed9c3fdf446abbb8068337c7336b0b831db83a994cb5d96c",
+    "server/drivers/acp/devin.test.ts": "cec827e2fee6b43a16974d184504954ba8a04881492df4e6d6d4d5f748150a44",
+    "server/drivers/acp/kiro.test.ts": "b236b42fb54fd7987b75b08b38bb8c48ed4d8c10207990f578c6e204fe0d7c68",
+    "server/drivers/acp/omp.test.ts": "1910eb19f23d935015f356544f0e0f5b0a2d3c777410385bfcaad9b025cbec02",
+    "server/grok-move-mcp.test.ts": "b81ba61c0b338b223b2d519843ed9328a2c4113a9b2d582f823bfbfba8fea233",
+    "server/grok-move-tunnel.test.ts": "2fcfd404263c63f41c14590951943e1e845e55d7520af2795f183fd9658bffb0",
+    "server/host/engine-session-sweep.test.ts": "d52daeaf5eb73b5e866f4f0873cf1cd75da1950c7998b198d7034822555c414e",
+    "server/peer-roster-owners.test.ts": "cd84de683f3fc3a6df4707909a8c3f90fe4f978e29aa56bb2dab64e359f3cf7c",
+    "server/recall-disclosure.test.ts": "3adefc783ead76d9e36d85f906cc83122b5b09b1dfd58dc173cf4185c27a432f",
+    "server/routes/instances-antigravity-native.test.ts": "4f19b6ef605b9fb6ba168ee90a2176f4a4c75588d08daea29bb3047a68f867e3",
+    "server/team-move-scope.test.ts": "8ea26ae7d846c53fd684561e459e0c9646c675df93dcb66368f5b2fc4433e42d",
+    "src/locales/en.json": "280ae1d1033af3c437355e091915b3d9b6aafa937d24895dc89cfa7a18bf61cf",
+    "src/locales/zh.json": "ba59a633b9160fcb3d49f25bebd81ea6955573f06750085297ff152bdc184371"
+  },
+  "receipts": {
+    "platform-tools-final.json": "8553fec870df4089592b4cce5ed6eb4d995f794f4692feccf4d68fe0c4530501",
+    "platform-tools-typecheck.log": "728b59aba9d9069aaa45728cad8219dcc0c583cdd22e92487ec7e5bc448625b0",
+    "platform-tools-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "platform-tools-i18n.log": "79a13e1b68fd6118ed8e97bbe43782ce98d73c02d2c2c19f29809cd4b2e93352"
+  },
+  "boundaries": {
+    "teamExportPermissionCoverageRetained": true,
+    "noRetiredPrimaryDriversRegistered": true,
+    "noRetiredIntegrationsRestored": true,
+    "isolatedDataOnly": true,
+    "rootSync": true,
+    "fullWindowsRerunAfterBatch": false,
+    "installationExecuted": false,
+    "welinkDeferred": true,
+    "released": false
+  },
+  "rootSync": {
+    "indexPreserved": true,
+    "preservedParallelContracts": [
+      "server/default-bot.test.ts"
+    ],
+    "rootFullTypecheckClaimed": false
+  }
+}

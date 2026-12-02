@@ -119,7 +119,7 @@ describe("a Team Cloud member's own bot", () => {
   it("takes at creation only what someone who can edit a bot may change", () => {
     expect(memberBotCreateViolation({})).toBeNull();
     expect(memberBotCreateViolation({ name: "Quotes", title: "Prices", description: "Quotes prices", color: "blue", modelSelection: { instanceId: "claude", model: "m" },
-      useDefaults: true, settings: { soul: "Be brief.", composio: true, mcpServers: ["orders"], connectorTools: {} } })).toBeNull();
+      useDefaults: true, settings: { soul: "Be brief.",  mcpServers: ["orders"], connectorTools: {} } })).toBeNull();
     for (const field of ADMIN_ONLY) {
       expect(memberBotCreateViolation({ name: "Quotes", [field]: "x" }), field).toBe(field);
       if (field !== "threadId") expect(memberBotPatchViolation({ [field]: "x" }, "edit", false, true), `${field} on edit`).toBe(field);

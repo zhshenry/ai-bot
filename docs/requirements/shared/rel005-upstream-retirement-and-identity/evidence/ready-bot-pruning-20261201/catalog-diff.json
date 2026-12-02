@@ -1,0 +1,27 @@
+{
+  "removed": [
+    "assistant",
+    "inbox",
+    "community",
+    "ops",
+    "meeting-notes",
+    "study",
+    "humanizer"
+  ],
+  "retained": [
+    "research",
+    "coder",
+    "writer",
+    "checker",
+    "analyst",
+    "design-critic"
+  ],
+  "unchanged": [
+    "research",
+    "coder",
+    "checker",
+    "analyst",
+    "design-critic"
+  ],
+  "voiceSeedPreserved": true
+}

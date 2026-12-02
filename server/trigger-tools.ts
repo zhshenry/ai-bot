@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import type { AppTrigger } from "../shared/app-triggers.ts";
 const appWhenText = (trigger: AppTrigger) => `${trigger.appName} · ${trigger.eventName}`;
-import { canManage, type RosterMember } from "./peer-roster.ts";
+import type { RosterMember } from "./peer-roster.ts";
 import { redactSecretsInText } from "./redact.ts";
 import type { Routine, RoutineRun } from "./routines.ts";
 import type { WebhookTrigger } from "./webhooks.ts";
@@ -54,12 +54,13 @@ function agentSchedule(schedule: Routine["schedule"]) {
       type: "interval" as const,
       everyMinutes: schedule.everyMinutes,
       anchorAt: new Date(schedule.anchorAt).toISOString(),
+      ...(schedule.timeZone ? { timeZone: schedule.timeZone } : {}),
       ...(schedule.weekdays === undefined ? {} : { weekdays: schedule.weekdays.map((day) => WEEKDAY_NAMES[day]) }),
       ...(schedule.window === undefined ? {} : { window: { ...schedule.window } }),
       ...(schedule.endsAt === undefined ? {} : { endsAt: new Date(schedule.endsAt).toISOString() }),
     };
   }
-  return { type: "weekly" as const, time: schedule.time, weekdays: schedule.weekdays.map((day) => WEEKDAY_NAMES[day]) };
+  return { type: "weekly" as const, time: schedule.time, weekdays: schedule.weekdays.map((day) => WEEKDAY_NAMES[day]), ...(schedule.timeZone ? { timeZone: schedule.timeZone } : {}) };
 }
 
 export function agentRoutine(routine: Routine, latestRun?: RoutineRun) {
@@ -68,17 +69,10 @@ export function agentRoutine(routine: Routine, latestRun?: RoutineRun) {
     kind: "schedule" as const,
     name: redactSecretsInText(routine.name),
     ...instructionsOf(routine.prompt),
-    continuity: routine.continuity === true,
-    sameConversation: routine.sameConversation === true,
-    overlap: routine.overlap ?? "skip",
-    runOnStartup: routine.runOnStartup === true,
-    skippedRuns: routine.skippedRuns ?? 0,
-    lastSkippedAt: timestamp(routine.lastSkippedAt),
-    failureStreak: routine.failureStreak ?? 0,
+    timing: routine.timing ?? { type: "exact" },
+    resultMode: routine.resultMode ?? "chat",
     enabled: routine.enabled,
     runOn: routine.runOn,
-    durationMinutes: routine.durationMinutes,
-    ...(routine.timeoutMinutes === undefined ? {} : { timeoutMinutes: routine.timeoutMinutes }),
     schedule: agentSchedule(routine.schedule),
     nextRunAt: timestamp(routine.nextRunAt),
     latestRun: latestRun ? agentRun(latestRun) : null,
@@ -132,18 +126,19 @@ export function agentAppTrigger(trigger: AppTrigger, latestRun?: RoutineRun) {
 }
 
 type AgentTrigger = ReturnType<typeof agentRoutine> | ReturnType<typeof agentWebhook> | ReturnType<typeof agentAppTrigger>;
+type TriggerSummary = { id: string; kind: "schedule" | "webhook" | "app_event"; name: string; enabled: boolean; schedule?: ReturnType<typeof agentSchedule>; nextRunAt?: string | null };
 export interface TriggerListing {
   now: string;
   timeZone: string;
-  triggers?: AgentTrigger[];
-  trigger?: AgentTrigger & { recentFires: Array<ReturnType<typeof agentRun>> };
+  triggers?: Array<AgentTrigger | TriggerSummary>;
+  trigger?: (AgentTrigger & { recentFires: Array<ReturnType<typeof agentRun>> }) | TriggerSummary;
   error?: string;
   /** The id asked for is not this bot's: a plain answer, not a failed call. */
   missing?: boolean;
 }
 
 /** One bot's triggers of every kind, or one trigger with its recent fires. Runs are listed newest first. */
-export function listTriggers(input: {
+interface TriggerListingInput {
   botId: string;
   triggerId?: string;
   routines: readonly Routine[];
@@ -152,7 +147,12 @@ export function listTriggers(input: {
   runs: readonly RoutineRun[];
   timeZone: string;
   now: number;
-}): TriggerListing {
+  summaryOnly?: boolean;
+}
+type FullTriggerListing = Omit<TriggerListing, "triggers" | "trigger"> & { triggers?: AgentTrigger[]; trigger?: AgentTrigger & { recentFires: Array<ReturnType<typeof agentRun>> } };
+export function listTriggers(input: TriggerListingInput & { summaryOnly?: false }): FullTriggerListing;
+export function listTriggers(input: TriggerListingInput): TriggerListing;
+export function listTriggers(input: TriggerListingInput): TriggerListing {
   const latest = new Map<string, RoutineRun>();
   for (const run of input.runs) {
     if (run.botId === input.botId && !latest.has(run.routineId)) latest.set(run.routineId, run);
@@ -161,6 +161,17 @@ export function listTriggers(input: {
   const webhooks = input.webhooks.filter((webhook) => webhook.botId === input.botId);
   const apps = (input.appTriggers ?? []).filter((trigger) => trigger.botId === input.botId);
   const header = { now: new Date(input.now).toISOString(), timeZone: input.timeZone };
+  if (input.summaryOnly) {
+    const summaries: TriggerSummary[] = [
+      ...routines.map((routine) => ({ id: routine.id, kind: "schedule" as const, name: redactSecretsInText(routine.name), enabled: routine.enabled,
+        schedule: agentSchedule(routine.schedule), nextRunAt: timestamp(routine.nextRunAt) })),
+      ...webhooks.map((hook) => ({ id: hook.id, kind: "webhook" as const, name: redactSecretsInText(hook.name), enabled: hook.enabled })),
+      ...apps.map((app) => ({ id: app.id, kind: "app_event" as const, name: redactSecretsInText(app.name), enabled: app.enabled })),
+    ];
+    if (!input.triggerId) return { ...header, triggers: summaries.slice(0, 100) };
+    const trigger = summaries.find((item) => item.id === input.triggerId);
+    return trigger ? { ...header, trigger } : { ...header, error: NO_SUCH_TRIGGER, missing: true };
+  }
   if (input.triggerId) {
     const routine = routines.find((candidate) => candidate.id === input.triggerId);
     const webhook = webhooks.find((candidate) => candidate.id === input.triggerId);
@@ -204,6 +215,10 @@ export function parseTriggerRequest(body: unknown, kindOf: (id: string) => "sche
   const parsed = triggerRequestSchema.safeParse(body);
   if (!parsed.success) return { ok: false, error: "invalid trigger request" };
   const request = parsed.data;
+  if (request.action === "run_now") return { ok: false, error: "Immediate automation runs are no longer available." };
+  const fields = request.action === "create" && request.kind === "schedule" ? request.routine : request.action === "update" && kindOf(request.triggerId) === "schedule" ? request.changes : undefined;
+  const retired = fields && typeof fields === "object" ? ["timeoutMinutes", "continuity", "sameConversation", "overlap", "runOnStartup", "attachments", "botId"].find(key => key in fields) : undefined;
+  if (retired) return { ok: false, error: `${retired} is no longer configurable on scheduled tasks.` };
   if (request.action === "create") {
     if (request.kind === "app") return { ok: true, kind: "app", forBotId: request.forBotId, operation: { action: "create", trigger: request.trigger } };
     return request.kind === "schedule"
@@ -231,7 +246,7 @@ export function parseTriggerRequest(body: unknown, kindOf: (id: string) => "sche
   return { ok: true, kind: "webhook", forBotId: request.forBotId, operation: { action: request.action, webhookId: request.triggerId, ...(changes ? { changes } : {}) } };
 }
 
-/** An automation is part of a bot's setup: another bot named by for_bot_id needs the sender's authority, not just reach. */
+/** An automation belongs to its bot; no other bot may write it, including a Chief. */
 export function triggerTarget<T extends RosterMember>(from: T, forBotId: unknown, bot: (id: string) => T | null | undefined):
   { forBot?: { botId: string; name: string } } | { status: number; error: string } {
   if (forBotId === undefined) return {};
@@ -240,6 +255,5 @@ export function triggerTarget<T extends RosterMember>(from: T, forBotId: unknown
   if (id === from.id) return {};
   const target = bot(id);
   if (!target) return { status: 404, error: "no bot with that id — call list_bots and copy the exact id from the result" };
-  if (!canManage(from, target)) return { status: 403, error: "that bot's automations are set up by bots in its own group or by its Chief, or it is unavailable. You can still hand it the work itself with coordinate_bots, or tell the person what to set up there." };
-  return { forBot: { botId: target.id, name: target.name } };
+  return { status: 403, error: "A bot can change only its own automations. Ask that bot or the person to change this one." };
 }

@@ -67,7 +67,7 @@ function send(path: string, init: CallInit, headers: Record<string, string>): Pr
   });
 }
 
-/** The box itself: a loopback Host and Origin, nothing forwarded, the way `openmausbot` on the server talks. */
+/** The box itself: a loopback Host and Origin, nothing forwarded, the way `aibot` on the server talks. */
 const owner = (path: string, init: CallInit = {}) => send(path, init, { host: `127.0.0.1:${port}`, origin: `http://127.0.0.1:${port}` });
 
 const remote = (path: string, init: CallInit = {}) =>
@@ -91,13 +91,13 @@ const as = (cookie: string) => (path: string, init: CallInit = {}) => remote(pat
 beforeAll(async () => {
   port = await freePortBlock([0, 1]);
   stub = await startMailStub();
-  home = mkdtempSync(join(tmpdir(), "omb-people-invite-"));
+  home = mkdtempSync(join(tmpdir(), "aibot-people-invite-"));
   const staticDir = join(home, "static");
-  mkdirSync(join(home, ".openmausbot"), { recursive: true });
+  mkdirSync(join(home, ".aibot"), { recursive: true });
   mkdirSync(join(staticDir, "assets"), { recursive: true });
   writeFileSync(join(staticDir, "index.html"), "<!doctype html><title>Served UI</title>");
   // No sign-in list on disk and none in the environment: nobody is welcome yet.
-  writeFileSync(join(home, ".openmausbot", "config.json"), JSON.stringify({ instances: { fixture: { driver: "people-invite-test-shadow" } } }));
+  writeFileSync(join(home, ".aibot", "config.json"), JSON.stringify({ instances: { fixture: { driver: "people-invite-test-shadow" } } }));
   child = spawn(process.execPath, [join(SERVER_DIR, "index.ts")], {
     cwd: ROOT,
     env: {
@@ -105,13 +105,13 @@ beforeAll(async () => {
       ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
       HOME: home,
       USERPROFILE: home,
-      OMB_PORT: String(port),
-      OMB_WEBHOOK_PORT: String(port + 1),
-      OMB_STATIC_DIR: staticDir,
-      OMB_PUBLIC_URL: `https://${HOST}`,
-      OMB_ENVIRONMENT_LABEL: "acme",
-      OMB_BROWSER_CONNECTION: join(home, "browser-test-connection.json"),
-      OMB_SIGNIN_SMTP_URL: stub.url, OMB_SIGNIN_SMTP_FROM: "signin@example.test",
+      AI_BOT_PORT: String(port),
+      AI_BOT_WEBHOOK_PORT: String(port + 1),
+      AI_BOT_STATIC_DIR: staticDir,
+      AI_BOT_PUBLIC_URL: `https://${HOST}`,
+      AI_BOT_ENVIRONMENT_LABEL: "acme",
+      AI_BOT_BROWSER_CONNECTION: join(home, "browser-test-connection.json"),
+      AI_BOT_SIGNIN_SMTP_URL: stub.url, AI_BOT_SIGNIN_SMTP_FROM: "signin@example.test",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });

@@ -1,0 +1,69 @@
+{
+  "baseline": "62761caa637485c4b480a9f0e374922b85986d66",
+  "local": {
+    "vitest": {
+      "files": 4,
+      "passed": 161,
+      "failed": 0,
+      "skipped": 0
+    },
+    "typecheck": "passed",
+    "lint": "passed"
+  },
+  "receipts": {
+    "room-roots-current-before.json": "47af768be68e3ef877a7d63a24511530086b3512d7fa211fa846f06d3be26ca9",
+    "room-roots-stalled-before.log": "4a588d102a52f002037a2a26c095223b81dfc7cd3472e4729ad80fee606eb27a",
+    "pi-outward-before.json": "53cf93e91a25b92781759fb54138a38e9cf71bf288af347d98c6f57c2f0fc6df",
+    "pi-room-roots-first.json": "7acaee003dc9efeeca894acbb8a4d448a2f7c836cedefa8ac34212ce978836db",
+    "pi-room-roots-final.json": "ee10c6154d90dc3c7dc76a0e51d2198c87d070bf6d77c0da8c388754f33f4bd4",
+    "pi-room-roots-typecheck-final.log": "728b59aba9d9069aaa45728cad8219dcc0c583cdd22e92487ec7e5bc448625b0",
+    "pi-room-roots-lint-final.log": "61478c4065553712148e2804babc69c40a18edc4f422a8dee169cf9b8f6d938e"
+  },
+  "sourceFingerprints": {
+    "server/room-roots.e2e.test.ts": "ef2437664b1c26d1692ff3d7795bfc7c4fea5adb3b6a20e8b31382c0d29baaa6",
+    "server/turn-outcome.test.ts": "59d78fd0876a77a561536813e478c72ab05c050c7ce4721d91112456df6a3154",
+    "server/turn-outcome.ts": "4a63054933d449fb67c869104e5309a1e7c7b338a57f3d08421d4fae83bf4d4f"
+  },
+  "fullWindows": {
+    "run": 46575893847,
+    "sha": "81c7038b4d7a15d922da00cb7a792e3e7cf553ee",
+    "status": "failed",
+    "totalFiles": 2845,
+    "failedFiles": 265,
+    "passed": 38360,
+    "failed": 543,
+    "skipped": 1026,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-81c7038b4d.json"
+  },
+  "boundaries": {
+    "rootSync": true,
+    "fullWindowsRerunAfterThisBatch": true,
+    "installationExecuted": false,
+    "welinkDeferredByUser": true,
+    "isolatedMcpAndModelOnly": true,
+    "noRealGitPushFromFixture": true,
+    "noLiveAppDataUsed": true,
+    "noPrimaryCliRestored": true,
+    "noNewSkips": true,
+    "merged": false,
+    "released": false
+  },
+  "rootSync": {
+    "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\pi-room-roots-root-sync.json",
+    "sha256": "467598388b671fe3b1a34f7d3106b2f53c4a2bd11e169353f079c1f84d8f18b3",
+    "indexPreserved": true
+  },
+  "fullWindowsAfterBatch": {
+    "run": 46581324656,
+    "sha": "660bb968c10b9671665e28db42a0c6b7461a305a",
+    "status": "failed",
+    "totalFiles": 2845,
+    "failedFiles": 260,
+    "passed": 38371,
+    "failed": 528,
+    "skipped": 1026,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-660bb968c1.json"
+  }
+}

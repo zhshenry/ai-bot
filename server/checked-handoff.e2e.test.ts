@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
 import { request } from "../scripts/mcp-server.ts";
 import { coordinateMessageMax } from "./too-long.ts";
 
@@ -9,13 +9,13 @@ import { coordinateMessageMax } from "./too-long.ts";
 // compares against something the person never gave.
 
 const told = (turn: any): string => {
-  const content = turn.prompt?.message?.content;
+  const content = turn.prompt?.content;
   return `${turn.system}\n${typeof content === "string" ? content : JSON.stringify(content ?? "")}`;
 };
 
 async function fixture(test: (f: any) => Promise<void>) {
   const session = await launchVerificationServer({ ...process.env }, undefined, undefined, undefined, undefined, { scripted: true });
-  const cli = (...args: string[]) => runControlOmb(args, { env: { OPENMAUSBOT_URL: session.info.url } }) as Promise<any>;
+  const cli = (...args: string[]) => runControlAiBot(args, { env: { AI_BOT_URL: session.info.url } }) as Promise<any>;
   const api = (path: string, options: RequestInit = {}) => request(path, options, session.info.url) as Promise<any>;
   try {
     const worker = (await cli("new-bot", "--name", "Nib")).bot;
@@ -25,12 +25,13 @@ async function fixture(test: (f: any) => Promise<void>) {
     const turns = (botId: string) => (existsSync(`${planPath}.evidence.jsonl`)
       ? readFileSync(`${planPath}.evidence.jsonl`, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line)) : [])
       .filter((turn: any) => turn.botId === botId);
-    const send = async (plan: Record<string, unknown>, text: string) => {
+    const send = async (plan: Record<string, unknown>, text: string, beforeWait?: () => Promise<void>) => {
       writeFileSync(planPath, JSON.stringify(plan));
       await cli("send", "--bot", worker.id, "--task", worker.activeTaskId, "--text", text);
+      await beforeWait?.();
       expect((await cli("wait", "--bot", worker.id, "--task", worker.activeTaskId, "--timeout", "40")).status).toBe("settled");
     };
-    await test({ dataDir, worker, checker, turns, send, api });
+    await test({ dataDir, worker, checker, turns, send, api, url: session.info.url });
   } finally { await session.close(); }
 }
 
@@ -44,7 +45,7 @@ it("carries a request as long as a hand-off takes to the checker whole, and refu
     [f.checker.id]: { reply: "pass" },
   };
   await f.send(f.plan, "Improve the dialogue and have it checked.");
-  const refused = JSON.stringify(f.turns(f.worker.id)[0].evidence.find((entry: any) => entry.step?.arguments?.message === over).response);
+  const refused = JSON.stringify(f.turns(f.worker.id)[0].evidence.find((entry: any) => entry.step?.arguments?.message === over).event);
   expect(refused).toMatch(/was not run|nothing was done/);
   const brief = told(f.turns(f.checker.id)[0]);
   expect(brief).toContain(whole);
@@ -67,39 +68,46 @@ it("passes the file the person attached on to the checker, byte for byte, and no
     [f.checker.id]: { reply: "pass" },
   };
   await f.send(f.plan, `Improve the dialogue in this chapter.\n<attached-file path="${uploaded.path}" name="chapter-3.md" />\n<attached-file path="${settings}" name="config.json" />`);
-  const [refused, outside, sent] = f.turns(f.worker.id)[0].evidence.filter((entry: any) => entry.step?.arguments?.files).map((entry: any) => entry.response.result);
+  const [refused, outside, sent] = f.turns(f.worker.id)[0].evidence.filter((entry: any) => entry.step?.arguments?.files).map((entry: any) => entry.event);
   for (const answer of [refused, outside]) expect(JSON.stringify(answer)).toContain("Nothing was sent");
-  expect(sent.isError, JSON.stringify(sent)).toBeFalsy();
-  const receipt = JSON.parse(sent.content[0].text);
+  expect(sent.ok, JSON.stringify(sent)).toBe(true);
+  const receipt = JSON.parse(sent.output);
   const { requestId, threadId } = receipt.receipts[0];
   const landed = join(f.dataDir, "task-workspaces", f.checker.id, threadId, "inbox", "nib", requestId, "chapter-3.md");
   expect(receipt.files).toContain("Passed chapter-3.md to @Vera");
   expect(readFileSync(landed, "utf8")).toBe(chapter);
 }), 90_000);
 
-it("refuses a report-back thread brief longer than a hand-off carries instead of cutting it", () => fixture(async (f) => {
+it("does not advertise or create manual report-back chats, including for an oversized brief", () => fixture(async (f) => {
   const over = longText(coordinateMessageMax + 1, "LOST-TAIL");
-  f.plan = {
-    [f.worker.id]: { steps: [{ tool: "start_thread", arguments: { title: "Second opinion", message: over, report_back: true }, expectError: true }], reply: "Could not open it" },
-  };
-  await f.send(f.plan, "Get a second opinion on this.");
-  const refused = JSON.stringify(f.turns(f.worker.id)[0].evidence.find((entry: any) => entry.step?.tool === "start_thread").response);
-  expect(refused).toContain("nothing was done");
+  const ready = join(f.dataDir, "report-back-ready"), gate = join(f.dataDir, "report-back-gate");
+  f.plan = { [f.worker.id]: { readyFile: ready, gateFile: gate, reply: "Use the continuous chat" } };
+  await f.send(f.plan, "Get a second opinion on this.", async () => {
+    try {
+      await expect.poll(() => existsSync(ready), { timeout: 15_000 }).toBe(true);
+      const turn = f.turns(f.worker.id)[0];
+      for (const name of ["agents_start_thread", "agents_close_thread", "agents_burst"]) expect(turn.tools).not.toContain(name);
+      const token = turn.integrations.agents.env.AI_BOT_COMMS_TOKEN;
+      const send = (bearer?: string) => fetch(f.url + "/api/internal/threads", { method: "POST", headers: { "content-type": "application/json", ...(bearer ? { authorization: `Bearer ${bearer}` } : {}) }, body: JSON.stringify({ title: "Second opinion", message: over, report_back: true }) });
+      expect((await send()).status).toBe(401);
+      expect((await send(token)).status).toBe(410);
+    } finally { writeFileSync(gate, "release"); }
+  });
   expect(f.turns(f.worker.id)).toHaveLength(1);
+  expect(f.turns(f.checker.id)).toHaveLength(0);
 }), 90_000);
 
-it("says which other provider's AI a checker would start on only when asked: null with one provider, the other with two", async () => {
+it("keeps Pi as the checker default and does not mistake an added CLI application for another primary AI", async () => {
   for (const extra of [[], ["codex"]] as const) {
     const session = await launchVerificationServer({ ...process.env }, undefined, undefined, undefined, undefined, { scripted: true }, [...extra]);
     const api = (path: string) => request(path, {}, session.info.url) as Promise<any>;
     try {
       const plain = await api("/api/bot-defaults");
-      expect(plain.modelSelection.instanceId).toBe("claude");
+      expect(plain.modelSelection.instanceId).toBe("pi-agent");
       expect(Object.hasOwn(plain, "checkerModelSelection")).toBe(false);
       const checker = await api("/api/bot-defaults?checker=1");
       expect(checker.modelSelection).toEqual(plain.modelSelection);
-      if (extra.length) expect(checker.checkerModelSelection).toMatchObject({ instanceId: "codex" });
-      else expect(checker.checkerModelSelection).toBeNull();
+      expect(checker.checkerModelSelection).toBeNull();
     } finally { await session.close(); }
   }
 }, 120_000);
@@ -118,6 +126,6 @@ it("keeps sending rework to the same checker under one request: no round limit, 
   await expect.poll(() => f.turns(f.worker.id).length, { timeout: 60_000 }).toBe(8);
   const reworks = f.turns(f.worker.id).flatMap((turn: any) => turn.evidence.filter((entry: any) => entry.step?.arguments?.rework));
   expect(reworks).toHaveLength(6);
-  for (const entry of reworks) expect(entry.response.result?.isError, JSON.stringify(entry.response)).toBeFalsy();
+  for (const entry of reworks) expect(entry.event.ok, JSON.stringify(entry.event)).toBe(true);
   expect(f.turns(f.checker.id)).toHaveLength(7);
 }), 120_000);

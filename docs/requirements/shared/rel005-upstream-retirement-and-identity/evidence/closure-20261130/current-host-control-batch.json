@@ -1,0 +1,74 @@
+{
+  "baseline": "660bb968c10b9671665e28db42a0c6b7461a305a",
+  "local": {
+    "vitest": {
+      "files": 10,
+      "passed": 73,
+      "failed": 0,
+      "skipped": 1
+    },
+    "existingSkip": "host-files: follows links and reports the real path",
+    "typecheck": "passed",
+    "lint": "passed"
+  },
+  "receipts": {
+    "current-host-contract-before.json": "e8635299c2f007bb80adcabb7930119546fed9d9b79d31a66f97717bfd7709f4",
+    "folder-short-path-before.json": "8adda0354274c525b653323cb6b3be50735d27d22338847f9805267b75634de3",
+    "current-host-contract-final.json": "d0a9a834c63d311dbe60ac387f71ae6cb1928f2f0f22188d63ddd590c60af69b",
+    "control-pi-contract-before.json": "19edf4bbef208d54ce1831df0f03592ad3ec71d609d7873490528814d89b04e1",
+    "current-host-control-final.json": "dd52e1503e989683142f6f6166d829aed4f1b73cbbef00e815ed505f745bc40e",
+    "current-host-typecheck-final.log": "728b59aba9d9069aaa45728cad8219dcc0c583cdd22e92487ec7e5bc448625b0",
+    "current-host-lint-final.log": "61478c4065553712148e2804babc69c40a18edc4f422a8dee169cf9b8f6d938e"
+  },
+  "sourceFingerprints": {
+    "server/announcements/ai-bot-history.test.ts": "686413c829580632b32bfa98508fa086995f1a2ba1d5fc6e565757193d0ed236",
+    "server/control-ai-bot.test.ts": "26c39f972d3cc95a2a174b2553593e3a59b71d7a033dad092b8c4178ec5ba866",
+    "server/drivers/agents-tool-groups.test.ts": "6f4fea131c1b5d537052a1fec08f1033d180eb739a3f5a1f1bda1e3f73b91788",
+    "server/drivers/agents-tool-groups.ts": "689347032eb87ffccbda361bf1ab8ceb2648554e53833558c403cdf5d369d16f",
+    "server/folder-access.test.ts": "47c1e64549c0a92c0aa11b7a91fa99aea5ea5c1a2fa84b325bee6e477308c525",
+    "server/folder-access.ts": "0daab9f2526b71b8607429cfbdaef1dc42895b1ebe307c41c15d6dc25ade31c5",
+    "server/perf/launch-timings.test.ts": "8e2c98ae25e0078c55b59e0dc5516746def1814764ceec2deccf29543b1b15eb",
+    "shared/tool-groups.ts": "17e3acf5a925ad30785bfa9ac778fc897e639646caeda7dd0dc4c6acb60f6984"
+  },
+  "fullWindows": {
+    "run": 46579064810,
+    "sha": "62761caa637485c4b480a9f0e374922b85986d66",
+    "status": "failed",
+    "totalFiles": 2845,
+    "failedFiles": 262,
+    "passed": 38363,
+    "failed": 536,
+    "skipped": 1026,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-62761caa63.json"
+  },
+  "boundaries": {
+    "rootSync": true,
+    "fullWindowsRerunAfterThisBatch": true,
+    "installationExecuted": false,
+    "welinkDeferredByUser": true,
+    "isolatedMcpAndModelOnly": true,
+    "noLiveAppDataUsed": true,
+    "noPrimaryCliRestored": true,
+    "noNewSkips": true,
+    "merged": false,
+    "released": false
+  },
+  "rootSync": {
+    "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\current-host-control-root-sync.json",
+    "sha256": "8573a4f3e95d01cb2e815e14fd8345310a812714483b0cf3a75c3d9cf26d3881",
+    "indexPreserved": true
+  },
+  "fullWindowsAfterBatch": {
+    "run": 46583274598,
+    "sha": "e60df3d8d9bf3358c1cb6d9d9a2b48489be2dabd",
+    "status": "failed",
+    "totalFiles": 2845,
+    "failedFiles": 256,
+    "passed": 38384,
+    "failed": 515,
+    "skipped": 1026,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-e60df3d8d9.json"
+  }
+}

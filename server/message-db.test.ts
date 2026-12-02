@@ -15,6 +15,7 @@ import { closeMessageDb,
   liveAppRows,
   latestMessageAts,
   latestPersonLineAts,
+  welcomeOnlyThreads,
   optionCardsForTools,
   openCardRows,
   logNotification,
@@ -55,6 +56,28 @@ describe("message-db", () => {
     closeMessageDb();
     rmSync(DATA_DIR, { recursive: true, force: true });
     mkdirSync(DATA_DIR, { recursive: true });
+  });
+
+  it("identifies only system welcome messages, including saved followups and blank-bot setup offers", () => {
+    insertMessage("welcome", msg("intro", "Introduction", { role: "bot", kind: "options", helperIntro: true }));
+    insertMessage("welcome", msg("followup", "Automatic introduction", { role: "bot", helperFollowup: { ai: "own", apps: [], bots: 0, routines: 0 } }));
+    insertMessage("setup", msg("offer", "Welcome", { role: "bot", setupOffer: true }));
+    insertMessage("normal", msg("reply", "Work result", { role: "bot" }));
+    expect([...welcomeOnlyThreads(["welcome", "setup", "normal", "empty", "welcome"])]).toEqual(["welcome", "setup"]);
+    expect([...welcomeOnlyThreads([])]).toEqual([]);
+  });
+
+  it.each([
+    { role: "user", kind: "text", text: "Hello" },
+    { role: "user", kind: "text", text: "", attachments: [{ kind: "file", name: "note.txt", path: "/api/attachments/note.txt", mime: "text/plain" }] },
+    { role: "bot", kind: "text", text: "A real answer" },
+    { role: "bot", kind: "activity", tool: { name: "read_file", ok: true } },
+    { role: "bot", kind: "digest", text: "Work completed" },
+  ] satisfies Partial<Message>[])("stops hiding a welcome once a $role $kind work message exists", (work) => {
+    insertMessage("welcome", msg("intro", "Introduction", { role: "bot", kind: "options", helperIntro: true }));
+    expect(welcomeOnlyThreads(["welcome"]).has("welcome")).toBe(true);
+    insertMessage("welcome", msg("work", "", work));
+    expect(welcomeOnlyThreads(["welcome"]).has("welcome")).toBe(false);
   });
 
   it("persists inserts, updates, and the active leaf across a reopen", () => {
@@ -296,7 +319,7 @@ describe("message-db", () => {
     );
     insertMessage("dm", msg("m-old", relayed));
     insertMessage("dm", msg("m-user", "please get the pricing audit emailed to me"));
-    insertMessage("dm", msg("m-bot", "I saw a [Message from @Scout, another bot in this OpenMausBot workspace] earlier about the pricing audit", { role: "bot" }));
+    insertMessage("dm", msg("m-bot", "I saw a [Message from @Scout, another bot in this AI Bot workspace] earlier about the pricing audit", { role: "bot" }));
     closeMessageDb();
     const raw = new DatabaseSync(join(DATA_DIR, "messages.db"));
     raw.prepare("INSERT INTO messages (thread_id, id, at, role, kind, text, json) VALUES (?, ?, ?, ?, ?, ?, ?)")

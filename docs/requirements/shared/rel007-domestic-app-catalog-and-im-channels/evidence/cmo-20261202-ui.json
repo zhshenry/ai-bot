@@ -1,0 +1,77 @@
+{
+  "status": "passed",
+  "scope": "Temporary HOME/data/profile. Real Pi SDK and native office stdio MCP against local CLI protocol fixtures; no real executable, platform account or external model.",
+  "checks": [
+    "Chinese Apps: WeLink QR cancellation on close, new authorization and employee assistant connect as two independent native MCP applications; real stdio MCP probes pass and Bot access controls render.",
+    "Actual Pi reads mail and verified meeting minutes; Full access still asks for each WeLink write, offers no lasting grant, executes the approved send once and never executes the denied send.",
+    "Changing the platform account invalidates the old binding before a business command can run.",
+    "Revoking this Bot's WeLink permission removes the tool from its next turn.",
+    "Search maps OneBox to the single WeLink card; English dark 430px Apps render without horizontal overflow or renderer errors.",
+    "Disconnect removes both MCP entries and their Bot access; no native CLI credentials are copied into AI Bot."
+  ],
+  "pageErrors": [],
+  "fixture": {
+    "url": "http://127.0.0.1:27932",
+    "pid": 85712,
+    "dataDir": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\rel007-cmo-20261202\\temp\\aibot-verify-data-5yKI2t",
+    "logPath": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\rel007-cmo-20261202\\temp\\aibot-verification-evidence\\server-1796147996181-72304.log"
+  },
+  "listed": [
+    {
+      "name": "welink",
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "C:\\Myself\\vibe_coding\\ai_bot\\server\\native-office-mcp.ts",
+        "welink",
+        "welink-cli.exe",
+        "z00123456",
+        "http://127.0.0.1:11949"
+      ],
+      "envKeys": [],
+      "enabled": true,
+      "apps": true,
+      "scope": "team"
+    },
+    {
+      "name": "weclaw",
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "C:\\Myself\\vibe_coding\\ai_bot\\server\\native-office-mcp.ts",
+        "weclaw",
+        "weclaw-cli.exe",
+        "z00123456",
+        "http://127.0.0.1:11949"
+      ],
+      "envKeys": [],
+      "enabled": true,
+      "apps": true,
+      "scope": "team"
+    }
+  ],
+  "saved": {
+    "welink": {
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "C:\\Myself\\vibe_coding\\ai_bot\\server\\native-office-mcp.ts",
+        "welink",
+        "welink-cli.exe",
+        "z00123456",
+        "http://127.0.0.1:11949"
+      ],
+      "env": {},
+      "enabled": true
+    },
+    "weclaw": {
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "C:\\Myself\\vibe_coding\\ai_bot\\server\\native-office-mcp.ts",
+        "weclaw",
+        "weclaw-cli.exe",
+        "z00123456",
+        "http://127.0.0.1:11949"
+      ],
+      "env": {},
+      "enabled": true
+    }
+  }
+}

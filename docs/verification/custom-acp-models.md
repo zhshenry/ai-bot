@@ -22,7 +22,7 @@ cannot pass.
 The test requires catalog refresh to expose the model labels, model-specific
 thinking options and capability without sending a prompt. It saves independent
 defaults on two bots and an explicit override on a sibling thread, then sends
-through `control-omb send`, `wait` and `messages` with the fixture URL explicitly
+through `control-ai-bot send`, `wait` and `messages` with the fixture URL explicitly
 pinned. The fake ACP process records only model settings, session IDs and
 synthetic request markers. Its reply includes the effective model and thought
 level, so an auxiliary call or merely successful settings save cannot satisfy
@@ -62,7 +62,7 @@ same synthetic bot/provider setup. Its custom engines advertised only
 `agent-default`, with no variant capability; the picker displayed "No models
 to show here yet." No feature code was used for this baseline.
 
-![Before: custom ACP picker has no native model choices](evidence/custom-acp-models/before.png)
+Before: custom ACP picker has no native model choices（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/custom-acp-models/before.png`）
 
 The real renderer was also opened in an isolated browser preview backed by the
 same disposable server and fake ACP engine. The operator opened the synthetic
@@ -73,9 +73,9 @@ bot still used `agent-default`. All four synthetic provider identities were
 visible in the picker. These screenshots show the implemented feature against
 the offline fixture; they are not screenshots of installed provider accounts.
 
-![Custom ACP providers and model choices](evidence/custom-acp-models/model-picker.png)
+Custom ACP providers and model choices（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/custom-acp-models/model-picker.png`）
 
-![Selected Flash model and its supported thinking choices](evidence/custom-acp-models/flash-thinking.png)
+Selected Flash model and its supported thinking choices（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/custom-acp-models/flash-thinking.png`）
 
 These checks do not establish a packaged desktop launch. The isolated E2E establishes OMB persistence
 and actual ACP transport against a fake agent; acceptance by an installed

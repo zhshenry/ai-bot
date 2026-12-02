@@ -9,12 +9,34 @@ import type { ModelSelection } from "./contracts.ts";
 import { dismissLeftoverPeerCards } from "./host/leftover-peer-cards.ts";
 import { canReach, reachablePeers } from "./peer-roster.ts";
 import { Store, type BotRecord } from "./store.ts";
+import { emailAllowedFor } from "./email/host.ts";
 
 const selection = (): ModelSelection => ({ instanceId: "claude", model: "claude-sonnet-5" });
 
 describe("data saved with a peers list, a peer-approval switch or an escalations thread", () => {
   beforeEach(() => {
     rmSync(DATA_DIR, { recursive: true, force: true });
+  });
+
+  it("persists the removed app switch as a denial and retains the bot's custom MCP grants", () => {
+    const initial = new Store(selection).createBot({ name: "Restricted" });
+    const file = join(DATA_DIR, "bots.json");
+    const saved: Array<BotRecord & { composio?: boolean }> = JSON.parse(readFileSync(file, "utf8"));
+    const record = saved.find((bot) => bot.id === initial.id)!;
+    record.composio = false;
+    record.mcpServers = ["notes"];
+    record.connectorTools = { email: { tools: "*" } };
+    writeFileSync(file, JSON.stringify(saved));
+
+    const bot = new Store(selection).bot(initial.id)!;
+    expect(bot).not.toHaveProperty("composio");
+    expect(bot.connectorScopes).toEqual({ apps: {} });
+    expect(emailAllowedFor(bot)).toBe(false);
+    expect(bot.mcpServers).toEqual(["notes"]);
+    const persisted = JSON.parse(readFileSync(file, "utf8")).find((entry: BotRecord) => entry.id === initial.id);
+    expect(persisted).not.toHaveProperty("composio");
+    expect(emailAllowedFor(persisted)).toBe(false);
+    expect(new Store(selection).bot(initial.id)!.connectorScopes).toEqual({ apps: {} });
   });
 
   it("load without them, and the bot reaches every other bot", () => {

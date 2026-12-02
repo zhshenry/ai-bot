@@ -50,7 +50,7 @@ test("paused lending lends nothing, whatever the grant says; commands only when 
 });
 
 test("the folder is shown under ~ inside the home folder on macOS and Linux, and as it is anywhere else", () => {
-  assert.equal(shownFolder("/Users/ash/code/app", "/Users/ash", "win32"), "~/code/app");
+  assert.equal(shownFolder("/Users/ash/code/app", "/Users/ash", "darwin"), "~/code/app");
   assert.equal(shownFolder("/home/ash", "/home/ash/", "linux"), "~");
   assert.equal(shownFolder("/opt/app", "/Users/ash", "win32"), "/opt/app");
   assert.equal(shownFolder("/Users/ashley/app", "/Users/ash", "win32"), "/Users/ashley/app");

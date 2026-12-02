@@ -463,8 +463,8 @@ const PENDING: Readonly<Record<string, ReadonlyArray<readonly [file: string, sni
     ["server/skill-request-card.ts", "Enable skill \" … \"?"],
     ["server/skill-request-card.ts", "Update skill \" … \"?"],
     ["server/skill-request-card.ts", "… \n\nAdds one line to the prompt index; the body is read only when used"],
-    ["server/team-memory-requests.ts", "Remembered for the team"],
-    ["server/team-memory-requests.ts", "Remember this for the team?"],
+    ["server/team-memory-requests.ts", "Remembered for the account"],
+    ["server/team-memory-requests.ts", "Share this across your account?"],
     ["server/team-setup-requests.ts", "Team setup applied"],
     ["server/team-setup-requests.ts", "Team setup not applied"],
   ],
@@ -586,7 +586,7 @@ describe("the guard", () => {
     expect(scan({
       "server/b.ts": [
         `const language = lineLanguage(person);`,
-        `store.appendMessage(id, { role: "bot", kind: "text", text: serverLine(language, "server.reports.sent", { report: id }) });`,
+        `store.appendMessage(id, { role: "bot", kind: "text", text: serverLine(language, "server.questions.notAsked", { report: id }) });`,
         `store.appendMessage(id, { role: "bot", kind: "activity", tool: { name: "data_show", ok: true } });`,
         `store.appendMessage(id, { role: "bot", kind: "text", text: reply.text });`,
         `const prompt = "Tell the person what you found, in their language.";`,
@@ -596,7 +596,7 @@ describe("the guard", () => {
   });
 
   it("finds English handed to a line from the packs", () => {
-    expect(scan({ "server/c.ts": `store.appendMessage(id, { role: "bot", kind: "text", text: serverLine(language, "server.reports.notYet", { why: "the server is down", when }) });` }))
+    expect(scan({ "server/c.ts": `store.appendMessage(id, { role: "bot", kind: "text", text: serverLine(language, "server.runs.didNotFinishWhy", { why: "the server is down", when }) });` }))
       .toEqual(["server/c.ts line: the server is down"]);
   });
 });

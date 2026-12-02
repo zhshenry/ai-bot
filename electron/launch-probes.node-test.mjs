@@ -6,24 +6,24 @@ import { promisify } from "node:util";
 import { hostKind, programName, watchLaunchWork } from "./launch-probes.mjs";
 
 test("a started program is kept under a fixed name: never its folder, its arguments or a name of its own", () => {
-  assert.equal(programName("/usr/sbin/ioreg"), "ioreg");
+  assert.equal(programName("/usr/sbin/powershell"), "powershell");
   assert.equal(programName("C:\\Windows\\System32\\reg.exe"), "reg");
-  assert.equal(programName("scutil --proxy", { shell: true }), "scutil");
-  assert.equal(programName("scutil --proxy"), "other");
-  assert.equal(programName("/Users/ada/Library/Application Support/OpenMausBot/bin/cua-driver"), "cua-driver");
-  assert.equal(programName("/Users/ada/Library/Application Support/ioreg helper/tool", { shell: true }), "other");
+  assert.equal(programName("reg --proxy", { shell: true }), "reg");
+  assert.equal(programName("reg --proxy"), "other");
+  assert.equal(programName("/Users/ada/Library/Application Support/AI Bot/bin/cua-driver"), "cua-driver");
+  assert.equal(programName("/Users/ada/Library/Application Support/powershell helper/tool", { shell: true }), "other");
   assert.equal(programName("/Users/ada/Projects/acme-merger/bin/lookup_customer"), "other");
-  assert.equal(programName("/Users/ada/ioreg-secrets/tool"), "other");
+  assert.equal(programName("/Users/ada/powershell-secrets/tool"), "other");
   assert.equal(programName(undefined), "other");
-  assert.equal(programName({ toString: () => "ioreg" }), "other");
+  assert.equal(programName({ toString: () => "powershell" }), "other");
 });
 
 test("a request is kept as the kind of its host; this computer is not a request at all", () => {
   assert.equal(hostKind("http://127.0.0.1:8799/api/health"), null);
   assert.equal(hostKind("http://localhost:5173/"), null);
-  assert.equal(hostKind("https://accounts.openmausbot.com/token?code=abc"), "accounts");
-  assert.equal(hostKind("https://omb-u-1.fly.dev/api/bots"), "cloud");
-  assert.equal(hostKind(new URL("https://c-opaque.openmausbot.com/x")), "cloud");
+  assert.equal(hostKind("https://account.example.test/token?code=abc"), "other");
+  assert.equal(hostKind("https://workspace.example.test/api/bots"), "other");
+  assert.equal(hostKind(new URL("https://workspace.example.test/x")), "other");
   assert.equal(hostKind({ url: "https://github.com/milind-soni/OpenMausBot/releases" }), "updates");
   assert.equal(hostKind("https://raw.githubusercontent.com/x/y"), "updates");
   assert.equal(hostKind("https://intranet.acme.test/q?token=abc"), "other");
@@ -57,9 +57,9 @@ test("programs are timed without changing what a caller gets back, and finish() 
   assert.equal(fake.module.ChildProcess, originals.ChildProcess);
 
   const blocking = fake.module["execFile" + "Sync"];
-  assert.equal(blocking("/usr/sbin/ioreg"), "out");
+  assert.equal(blocking("/usr/sbin/powershell"), "out");
   assert.throws(() => blocking("fail"), /exit 1/);
-  const spawned = fake.module.spawn("/usr/sbin/scutil");
+  const spawned = fake.module.spawn("/usr/sbin/reg");
   clock = 40;
   spawned.emit("exit", 0);
   const promised = promisify(fake.module.execFile)("/Users/ada/bin/acme-tool");
@@ -67,11 +67,11 @@ test("programs are timed without changing what a caller gets back, and finish() 
   assert.deepEqual(await promised, { stdout: "out", stderr: "" });
   await new Promise((resolve) => setImmediate(resolve));
 
-  assert.deepEqual(watch.counts().children, [{ name: "ioreg", ms: 0 }, { name: "other", ms: 0 }, { name: "scutil", ms: 40 }, { name: "other", ms: 0 }]);
+  assert.deepEqual(watch.counts().children, [{ name: "powershell", ms: 0 }, { name: "other", ms: 0 }, { name: "reg", ms: 40 }, { name: "other", ms: 0 }]);
   const counted = watch.finish();
   assert.equal(synced, 2);
   assert.deepEqual({ ...fake.module }, originals);
-  fake.module.spawn("ioreg").emit("exit", 0);
+  fake.module.spawn("powershell").emit("exit", 0);
   assert.deepEqual(watch.finish(), counted);
   assert.deepEqual(fake.calls.map(([kind]) => kind), ["blocking", "blocking", "spawn", "execFile.promise", "spawn"]);
 });
@@ -83,25 +83,25 @@ test("requests off this computer are counted by kind while the same promise is h
   const original = owner.fetch;
   const frozen = Object.freeze({ fetch: () => Promise.resolve() });
   const watch = watchLaunchWork({ fetchOwners: [owner, frozen, {}, null], now: () => clock });
-  const first = owner.fetch("https://accounts.openmausbot.com/token?code=abc");
+  const first = owner.fetch("https://account.example.test/token?code=abc");
   assert.equal(first, answers[0]);
   clock = 120;
   await first;
   await assert.rejects(owner.fetch("https://down.example.test/x"), /offline/);
   await owner.fetch("http://127.0.0.1:8799/api/health");
-  await owner.fetch("https://omb-u-1.fly.dev/a");
-  await owner.fetch("https://omb-u-1.fly.dev/b");
+  await owner.fetch("https://workspace.example.test/a");
+  await owner.fetch("https://workspace.example.test/b");
   await new Promise((resolve) => setImmediate(resolve));
-  assert.deepEqual(watch.finish().net, { accounts: { n: 1, ms: 120 }, other: { n: 1, ms: 0 }, cloud: { n: 2, ms: 0 } });
+  assert.deepEqual(watch.finish().net, { other: { n: 4, ms: 120 } });
   assert.equal(owner.fetch, original);
 });
 
 test("a watch with nothing to watch counts what it is told and never throws", () => {
   const watch = watchLaunchWork();
-  watch.child("/usr/sbin/sysctl", 3.4);
+  watch.child("/usr/sbin/wmic", 3.4);
   watch.request("updates", 20.6);
   watch.request(null, 5);
-  assert.deepEqual(watch.finish(), { children: [{ name: "sysctl", ms: 3 }], net: { updates: { n: 1, ms: 21 } } });
-  watch.child("ioreg", 1);
+  assert.deepEqual(watch.finish(), { children: [{ name: "wmic", ms: 3 }], net: { updates: { n: 1, ms: 21 } } });
+  watch.child("powershell", 1);
   assert.equal(watch.finish().children.length, 1);
 });

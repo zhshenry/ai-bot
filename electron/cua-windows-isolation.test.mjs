@@ -25,7 +25,7 @@ vi.mock("node:net", () => ({ default: { createConnection: vi.fn(() => { throw ne
 let cua;
 const connection = { socketPath: "\\\\.\\pipe\\fixture-owned-cua" };
 beforeEach(async () => {
-  fixture.home = mkdtempSync(join(tmpdir(), "omb-cua-win-"));
+  fixture.home = mkdtempSync(join(tmpdir(), "aibot-cua-win-"));
   fixture.hosts = [];
   fixture.packaged = false;
   fixture.handlers.clear();
@@ -34,7 +34,7 @@ beforeEach(async () => {
     get(target, key) { return key === "platform" ? "win32" : key === "resourcesPath" ? fixture.home : Reflect.get(target, key); },
   }));
   vi.stubEnv("CUA_DRIVER_PATH", join(fixture.home, "cua-driver.exe"));
-  vi.stubEnv("OPENMAUSBOT_CUA_EMBEDDED", "");
+  vi.stubEnv("AI_BOT_CUA_EMBEDDED", "");
   vi.resetModules();
   cua = await import("./cua.mjs");
 });
@@ -115,7 +115,7 @@ describe("Windows owned CUA host", () => {
 
   it("resolves the staged development executable without installing a foreign driver", () => {
     vi.stubEnv("CUA_DRIVER_PATH", "");
-    const stage = join(fixture.home, "dist-native", "cua-win32-x64");
+    const stage = join(fixture.home, ".aibot-scratch/build/native", "cua-win32-x64");
     mkdirSync(stage, { recursive: true });
     writeFileSync(join(stage, "cua-driver.exe"), "inert fixture");
     expect(cua.resolveDriverBinary()).toBe(join(stage, "cua-driver.exe"));
@@ -134,7 +134,7 @@ describe("Windows owned CUA host", () => {
 
   it("uses the staged development background daemon while retaining the CLI proxy", () => {
     vi.stubEnv("CUA_DRIVER_PATH", "");
-    const stage = join(fixture.home, "dist-native", "cua-win32-x64");
+    const stage = join(fixture.home, ".aibot-scratch/build/native", "cua-win32-x64");
     mkdirSync(stage, { recursive: true });
     const cli = join(stage, "cua-driver.exe"), background = join(stage, "cua-driver-background.exe");
     writeFileSync(cli, "inert CLI fixture");
@@ -145,7 +145,7 @@ describe("Windows owned CUA host", () => {
 
   it("reports how to prepare an incomplete development bundle", () => {
     vi.stubEnv("CUA_DRIVER_PATH", "");
-    const cli = join(fixture.home, "dist-native", "cua-win32-x64", "cua-driver.exe");
+    const cli = join(fixture.home, ".aibot-scratch/build/native", "cua-win32-x64", "cua-driver.exe");
     expect(() => cua.resolveEmbeddedDriverBinary(cli)).toThrow("run npm run build:cua:win");
   });
 

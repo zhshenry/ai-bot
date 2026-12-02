@@ -89,7 +89,7 @@ it.each(["development", "portable", "unconfigured"])("does not check from a %s b
 });
 
 it("pins a packaged feed to this product and checks every four hours", async () => {
-  writeFileSync(join(fixture.home, "app-update.yml"), "provider: github\nowner: milind-soni\nrepo: OpenMausBot\n");
+  writeFileSync(join(fixture.home, "app-update.yml"), "provider: github\nowner: milind-soni\nrepo: AI Bot\n");
   const { driver, updater, invoke } = await load();
   driver.checkForUpdates.mockImplementation(async () => { driver.emit("update-not-available"); });
   updater.startUpdater();

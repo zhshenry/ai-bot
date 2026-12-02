@@ -1,5 +1,5 @@
 
-import { Archive, Bot, LockKeyhole, Monitor, Palette, Sliders, Sparkles, type LucideIcon } from "lucide-react";
+import { Archive, Bot, ChartNoAxesColumn, FlaskConical, Info, Keyboard, LockKeyhole, MessagesSquare, Monitor, Palette, PanelTop, Sliders, Sparkles, type LucideIcon } from "lucide-react";
 import type { LocaleKey } from "@/locales";
 import type { AppSettingsSection, SettingsPageId } from "@/state/store";
 
@@ -52,11 +52,19 @@ const adminPage = (ctx: SettingsContext) => !ctx.client && !(ctx.team && !ctx.ad
 
 export const SETTINGS_PAGES: readonly SettingsPage[] = [
   { id: "app", owner: "app", labelKey: "settings.page.general", icon: Sliders, when: () => true,
-    synonyms: ["general", "profile", "language", "notifications", "typing", "startup", "updates", "version", "about", "通用", "个人资料", "语言", "通知"] },
+    synonyms: ["general", "profile", "language", "notifications", "typing", "startup", "通用", "个人资料", "语言", "通知"] },
   { id: "appearance", owner: "app", labelKey: "settings.section.appearance", icon: Palette, when: () => true,
     synonyms: ["appearance", "theme", "skin", "dark mode", "light mode", "font", "chat width", "layout", "外观", "主题", "字体"] },
+  { id: "island", owner: "app", labelKey: "island.title", icon: PanelTop, when: (ctx) => ctx.desktop && !ctx.client,
+    synonyms: ["desktop island", "shelf", "dock", "灵动岛", "置物架"] },
+  { id: "shortcuts", owner: "app", labelKey: "sidebar.menu.shortcuts", icon: Keyboard, when: () => true,
+    synonyms: ["keyboard shortcuts", "hotkeys", "cheat sheet", "键盘快捷键", "快捷键"] },
   { id: "ai", owner: "place", labelKey: "settings.group.ai", icon: Sparkles, when: adminPage,
     synonyms: ["ai", "models", "providers", "api keys", "ollama", "lm studio", "image", "speech", "realtime", "模型", "图像", "语音"] },
+  { id: "usage", owner: "place", labelKey: "tokenUsage.title", icon: ChartNoAxesColumn, when: (ctx) => ctx.admin && !ctx.client,
+    synonyms: ["token", "tokens", "usage", "consumption", "today", "month", "total", "用量", "消耗", "总量", "累计", "今日", "本月"] },
+  { id: "im", owner: "place", labelKey: "imChannels.title", icon: MessagesSquare, when: ctx => ctx.admin && !ctx.client && !ctx.team,
+    synonyms: ["feishu", "lark", "weixin", "wechat", "qq", "messages", "channels", "飞书", "微信", "消息渠道", "聊天"] },
   { id: "bots", owner: "place", labelKey: "settings.page.botRules", icon: Bot, when: notClient,
     synonyms: ["bots", "defaults", "limits", "rules", "skills", "workflows", "机器人", "默认", "规则", "技能"] },
   { id: "desktops", owner: "place", labelKey: "settings.page.runtime", icon: Monitor, when: adminPage,
@@ -65,6 +73,10 @@ export const SETTINGS_PAGES: readonly SettingsPage[] = [
     synonyms: ["data", "storage", "attachments", "audit", "import", "export", "backup", "restore", "grok", "数据", "备份", "迁移", "恢复"] },
   { id: "vault", owner: "place", labelKey: "settings.section.vault", icon: LockKeyhole, when: notClient,
     synonyms: ["vault", "password", "logins", "secrets", "2fa", "保险库", "密码", "密钥"] },
+  { id: "beta", owner: "place", labelKey: "settings.page.beta", icon: FlaskConical, when: notClient,
+    synonyms: ["beta", "experimental", "early access", "preview", "抢先", "测试功能"] },
+  { id: "about", owner: "app", labelKey: "settings.page.about", icon: Info, when: () => true,
+    synonyms: ["about", "help", "feedback", "diagnostics", "logs", "updates", "version", "关于", "帮助", "反馈", "诊断", "日志", "更新", "版本"] },
 ];
 
 export const OWNERS: readonly SettingsOwner[] = ["place", "account", "app"];
@@ -84,10 +96,9 @@ export interface SettingsTarget {
 export const LEGACY_SETTINGS: Record<Exclude<AppSettingsSection, SettingsPageId>, (ctx: SettingsContext) => SettingsTarget> = {
   overview: () => ({ page: "desktops", anchor: "runtime-status" }),
   devices: () => ({ page: "desktops", anchor: "runtime-status" }),
-  usage: () => ({ page: "bots", anchor: "limits" }),
   plan: () => ({ page: "app" }),
   general: () => ({ page: "app" }),
-  islandSettings: () => ({ page: "appearance", anchor: "island" }),
+  islandSettings: () => ({ page: "island", anchor: "island" }),
   personalization: () => ({ page: "app", anchor: "preferences" }),
   account: () => ({ page: "app", anchor: "you" }),
   organization: () => ({ page: "app", anchor: "organization" }),
@@ -97,7 +108,7 @@ export const LEGACY_SETTINGS: Record<Exclude<AppSettingsSection, SettingsPageId>
   installations: () => ({ page: "app", anchor: "installations" }),
   workspaces: () => ({ page: "app", anchor: "installations" }),
   features: () => ({ page: "bots", anchor: "features" }),
-  experimental: () => ({ page: "bots", anchor: "early" }),
+  experimental: () => ({ page: "beta", anchor: "early" }),
   connections: () => ({ page: "ai", anchor: "providers" }),
   engines: () => ({ page: "ai", anchor: "providers" }),
   speechServices: () => ({ page: "ai", anchor: "speech-service" }),
@@ -116,7 +127,7 @@ export const LEGACY_SETTINGS: Record<Exclude<AppSettingsSection, SettingsPageId>
   backups: () => ({ page: "data", anchor: "backups" }),
   import: () => ({ page: "data", anchor: "bring-in" }),
   skills: (ctx) => ({ page: "bots", ...(ctx.skills ? { anchor: "skills" } : {}) }),
-  updates: () => ({ page: "app", anchor: "updates" }),
+  updates: () => ({ page: "about", anchor: "updates" }),
 };
 
 export const isSettingsPage = (id: string | null | undefined): id is SettingsPageId => SETTINGS_PAGES.some((page) => page.id === id);
@@ -147,7 +158,7 @@ export interface SettingsIndexEntry {
   topFor?: string[];
   when?: (ctx: SettingsContext) => boolean;
   /** opens something outside Settings instead of a row */
-  jump?: "local-ai" | "apps" | "automations" | "shortcuts" | "bot";
+  jump?: "local-ai" | "apps" | "automations" | "bot";
   /** where Simple mode shows this row, when that is another page than Advanced's */
 }
 
@@ -155,17 +166,24 @@ const desk = (ctx: SettingsContext) => ctx.desktop && !ctx.client;
 const hereOnly = (ctx: SettingsContext) => ctx.here;
 
 export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
+  { id: "account-memory", page: "bots", anchor: "account-memory", labelKey: "teamMemory.title", synonyms: ["account", "shared", "memory", "账号", "共享", "记忆"], when: ctx => !ctx.team || ctx.admin },
+  { id: "im-weixin", page: "im", anchor: "im-weixin", labelKey: "imChannels.weixin", synonyms: ["weixin", "wechat", "微信", "qr", "扫码"] },
+  { id: "im-qq", page: "im", anchor: "im-qq", labelKey: "imChannels.qq", synonyms: ["qq", "机器人", "私聊"] },
+  { id: "im-feishu", page: "im", anchor: "im-feishu", labelKey: "imChannels.feishu", synonyms: ["feishu", "lark", "飞书", "pairing", "配对"] },
   { id: "wake-automations", page: "desktops", labelKey: "settings.search.wakeAutomations", jump: "automations", when: hereOnly, topFor: ["sleep", "overnight", "scheduled"], synonyms: ["awake"] },
   { id: "always-on", page: "app", anchor: "startup", labelKey: "settings.general.background", when: hereOnly,
     topFor: ["always on", "always-on", "home server", "spare computer", ], synonyms: ["mini", "server at home", "run all day", "24/7", "open at login", "awake"] },
   { id: "domain", page: "desktops", anchor: "address", labelKey: "settings.overview.address", when: (ctx) => !ctx.here && !ctx.client, synonyms: ["domain", "dns", "https", "custom domain"] },
-  { id: "providers", page: "ai", anchor: "providers", labelKey: "piAgent.connections", topFor: ["model providers", "openai compatible", "openai-compatible", "openai compat", "兼容 openai"], synonyms: ["models", "api", "url", "key", "pi", "anthropic", "responses", "模型连接", "密钥", "openai compatible", "openai-compatible", "openai compat", "兼容 openai"] },
+  { id: "providers", page: "ai", anchor: "providers", labelKey: "piAgent.connections", topFor: ["model providers", "openai compatible", "openai-compatible", "openai compat", "兼容 openai"], synonyms: ["models", "api", "url", "key", "pi", "anthropic", "responses", "router", "openrouter", "groq", "base url", "api key", "模型连接", "密钥", "openai compatible", "openai-compatible", "openai compat", "兼容 openai"] },
   { id: "local-models", page: "ai", anchor: "ai-capabilities", labelKey: "keys.section.servers", topFor: ["ollama", "lm studio", "local model", "本地模型"], synonyms: ["ollama", "lm studio", "lmstudio", "bionic", "local model", "本地模型"] },
-  { id: "voice-services", page: "ai", anchor: "speech-service", labelKey: "aiServices.speech", topFor: ["语音", "语音回复"], synonyms: ["voice", "speech", "tts", "语音", "朗读", "chatterbox"] },
-  { id: "realtime-services", page: "ai", anchor: "realtime-service", labelKey: "aiServices.realtime", topFor: ["实时通话"], synonyms: ["realtime", "live calls", "实时通话", "azure"] },
+  { id: "voice-services", page: "ai", anchor: "speech-service", labelKey: "aiServices.speech", sectionKey: "aiServices.voiceCalls", topFor: ["语音", "语音回复"], synonyms: ["voice", "speech", "tts", "语音", "朗读", "chatterbox"] },
+  { id: "call-mode", page: "ai", anchor: "voice-calls", labelKey: "call.mode.default", sectionKey: "aiServices.voiceCalls", when: adminPage, synonyms: ["call mode", "take turns", "live", "voice calls", "通话模式", "默认通话", "轮流说话", "语音与通话"] },
+  { id: "device-call-mode", page: "app", anchor: "call", labelKey: "call.mode.default", sectionKey: "settings.general.voice", when: (ctx) => !adminPage(ctx), synonyms: ["call mode", "take turns", "live", "voice calls", "通话模式", "默认通话", "轮流说话"] },
+  { id: "realtime-services", page: "ai", anchor: "realtime-service", labelKey: "aiServices.realtime", sectionKey: "aiServices.voiceCalls", topFor: ["实时通话"], synonyms: ["realtime", "live calls", "实时通话", "azure"] },
   { id: "keys", page: "ai", anchor: "providers", labelKey: "piAgent.connections", topFor: ["api keys", "api key"], synonyms: ["keys", "key", "openai", "anthropic", "api url"] },
-  { id: "routing", page: "ai", anchor: "routing", labelKey: "aiServices.decisions", synonyms: ["decision", "routing", "who answers", "jev", "typesafe", "rlcd", "决策模型"] },
-  { id: "computer-connections", page: "desktops", anchor: "computer-connections", labelKey: "aiServices.computerConnections", synonyms: ["boat", "vps", "云桌面", "服务器连接"] },
+  { id: "routing", page: "ai", anchor: "routing", labelKey: "aiServices.decisionsConfig", synonyms: ["decision", "routing", "who answers", "jev", "typesafe", "rlcd", "决策模型"] },
+  { id: "cloud-desktop", page: "desktops", anchor: "cloud-desktop", labelKey: "settings.desktops.cloud", synonyms: ["boat", "box", "cloud desktop", "云桌面", "云端桌面"] },
+  { id: "server-desktop", page: "desktops", anchor: "server-desktop", labelKey: "settings.desktops.servers", synonyms: ["vps", "ssh", "own server", "服务器连接"] },
   { id: "images", page: "ai", anchor: "images", labelKey: "settings.ai.images", synonyms: ["image generation", "images", "generate", "picture"] },
   { id: "about-you", page: "app", anchor: "you", labelKey: "settings.account.nameRow", topFor: ["name", "my name", "photo", "avatar", "picture", "profile", "profile picture", "about me"] },
   { id: "shared-rules", page: "bots", anchor: "rules", labelKey: "settings.bots.sharedRules", when: adminPage, synonyms: ["rules", "rules for every bot", "instructions"] },
@@ -174,10 +192,13 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
   { id: "parallel", page: "bots", anchor: "parallel", labelKey: "settings.threads.title", sectionKey: "settings.simple.more.limits", synonyms: ["parallel", "threads", "concurrency"] },
   { id: "group-turns", page: "bots", anchor: "group-turns", labelKey: "settings.roomTurns.title", sectionKey: "settings.simple.more.limits", synonyms: ["group", "turns"] },
   { id: "skills", page: "bots", anchor: "skills", labelKey: "settings.section.skills", when: (ctx) => ctx.skills, synonyms: ["skills", "library"] },
-  { id: "early", page: "bots", anchor: "early", labelKey: "settings.bots.early", synonyms: ["experimental", "early", "preview", "write their own skills"] },
+  { id: "early", page: "beta", anchor: "early", labelKey: "settings.bots.early", synonyms: ["experimental", "early", "preview", "抢先"] },
+  { id: "skill-authoring", page: "beta", anchor: "early", labelKey: "settings.experimental.skillAuthoring", synonyms: ["write their own skills", "write skills", "skill authoring", "编写技能"] },
+  { id: "skill-review", page: "beta", anchor: "early", labelKey: "settings.experimental.skillReview", synonyms: ["learn skills", "skill review", "自动学习技能"] },
+  { id: "share-learned-skills", page: "beta", anchor: "early", labelKey: "settings.experimental.shareSkills", when: (ctx) => ctx.skills, synonyms: ["share learned skills", "共享技能", "共享学到的技能"] },
   { id: "browser", page: "desktops", anchor: "browser", labelKey: "settings.experimental.browser", synonyms: ["browser", "profiles", "browser profiles", "open sites", "new browser"] },
-  { id: "browser-proxy", page: "desktops", anchor: "browser-advanced", labelKey: "settings.browser.proxy", synonyms: ["socks5", "proxy", "代理", "SOCKS5 代理"] },
-  { id: "browser-engine", page: "desktops", anchor: "browser-advanced", labelKey: "settings.experimental.newBrowser", synonyms: ["chrome driver", "browser engine", "agent-browser", "浏览器控制引擎"] },
+  { id: "browser-proxy", page: "desktops", anchor: "browser-proxy", labelKey: "settings.browser.proxy", synonyms: ["socks5", "proxy", "代理", "SOCKS5 代理"] },
+  { id: "browser-engine", page: "beta", anchor: "new-browser", labelKey: "settings.experimental.newBrowser", when: adminPage, synonyms: ["chrome driver", "browser engine", "agent-browser", "浏览器控制引擎"] },
   { id: "desktop-kinds", page: "desktops", anchor: "desktops", labelKey: "settings.desktops.title", topFor: ["private desktop", "sandbox", "docker", "podman", "container", "vps", "own server"], synonyms: ["cloud desktops", "desktop", "vm"] },
   { id: "saved-steps", page: "desktops", anchor: "automation", labelKey: "settings.savedSteps.title", when: (ctx) => ctx.savedSteps === true, synonyms: ["repeat", "saved steps", "without ai"] },
   { id: "vault", page: "vault", labelKey: "settings.section.vault", topFor: ["password", "passwords", "login", "logins"], synonyms: ["secrets", "2fa", "totp"] },
@@ -191,26 +212,25 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
   { id: "activity", page: "data", anchor: "activity", labelKey: "settings.section.activity", when: browserAdmin, topFor: ["activity", "audit", "audit log"], synonyms: ["history", "who did what"] },
   { id: "members", page: "app", anchor: "members", labelKey: "settings.people.members", synonyms: ["invite", "roles", "admins"] },
   { id: "bot-access", page: "app", anchor: "bot-access", labelKey: "settings.section.botAccess", synonyms: ["who can", "share", "permissions"] },
-  { id: "account", page: "app", labelKey: "settings.page.account", topFor: ["sign in", "log in", "log out", "sign out", "email"], synonyms: ["account", "mausbot cloud"] },
+  { id: "account", page: "app", labelKey: "settings.page.account", topFor: ["sign in", "log in", "log out", "sign out", "email"], synonyms: ["account", "ai bot cloud"] },
   { id: "organization", page: "app", anchor: "organization", labelKey: "settings.section.organization", when: (ctx) => ctx.organization, synonyms: ["company", "organisation", "managed"] },
-  { id: "updates", page: "app", anchor: "updates", labelKey: "settings.updates.title", when: desk, synonyms: ["update", "version", "check for updates", "release"] },
-  { id: "help", page: "app", anchor: "help", labelKey: "sidebar.menu.helpShort", synonyms: ["help center", "feedback", "diagnostics", "logs", "welcome", "welcome tour"] },
+  { id: "updates", page: "about", anchor: "updates", labelKey: "settings.updates.title", when: desk, synonyms: ["update", "version", "check for updates", "release", "更新", "版本"] },
+  { id: "troubleshooting", page: "about", anchor: "troubleshooting", labelKey: "settings.diagnostics.troubleshooting", when: desk,
+    topFor: ["logs", "log folder", "open logs folder", "troubleshooting", "日志", "日志文件夹", "故障排查"], synonyms: ["troubleshoot"] },
+  { id: "help", page: "about", anchor: "help", labelKey: "sidebar.menu.helpShort", synonyms: ["help center", "feedback", "diagnostics", "反馈", "诊断"] },
   { id: "language", page: "app", anchor: "preferences", labelKey: "settings.language.title", synonyms: ["language", "translate", "翻译"] },
   { id: "send-key", page: "app", anchor: "typing", labelKey: "settings.sendKey.title", synonyms: ["enter", "return", "shift+enter", "new line", "keyboard"] },
   { id: "talk", page: "app", anchor: "typing", labelKey: "settings.search.talk", when: desk, topFor: ["voice", "microphone", "mic", "dictation", "talk"] },
-  { id: "notifications", page: "app", anchor: "preferences", labelKey: "notifications.title", topFor: ["notifications", "notify", "alerts", "sounds"], synonyms: ["mute", "silent", "chime", "feed", "通知音效", "通知列表", "提示音"] },
+  { id: "notifications", page: "app", anchor: "preferences", labelKey: "notifications.title", topFor: ["notifications", "notify", "alerts", "sounds"], synonyms: ["mute", "silent", "chime", "通知音效", "提示音"] },
   { id: "startup", page: "app", anchor: "startup", labelKey: "settings.general.startup", when: desk, synonyms: ["open at login", "startup", "launch"] },
   { id: "theme", page: "appearance", anchor: "look", labelKey: "settings.theme.title", synonyms: ["skin", "looks", "themes"] },
   { id: "bubbles", page: "appearance", anchor: "look", labelKey: "settings.userBubbles.simpleTitle", synonyms: ["message color", "my messages", "bubbles"] },
-  { id: "desktop-island", page: "appearance", anchor: "island", labelKey: "island.settings", synonyms: ["shelf", "dock", "置物架", "桌面灵动岛"], when: (ctx) => ctx.desktop && !ctx.client },
+  { id: "desktop-island", page: "island", anchor: "island", labelKey: "island.settings", synonyms: ["shelf", "dock", "置物架", "桌面灵动岛"], when: (ctx) => ctx.desktop && !ctx.client },
   { id: "tool-calls", page: "appearance", anchor: "chat", labelKey: "settings.appearance.chat", synonyms: ["tool calls", "this run", "chat width", "font", "typeface"] },
-  { id: "layout", page: "appearance", anchor: "appearance", labelKey: "settings.appearance.layout", synonyms: ["window frame", "title bar", "pinned panels"] },
-  { id: "skill-burger-switch", page: "bots", anchor: "features", labelKey: "settings.features.skillBurger", topFor: ["skill burger", "skill burgers"], synonyms: ["burger", "saved runs", "workflows"] },
-  { id: "room-feed", page: "appearance", anchor: "features", labelKey: "settings.features.roomFeed", synonyms: ["feed", "room threads", "rooms"] },
   { id: "native-cli", page: "desktops", labelKey: "nativeCli.title", jump: "local-ai", when: (ctx) => !ctx.client, topFor: ["cli", "local cli", "native cli", "本机 cli"], synonyms: ["local ai", "本机 ai"] },
   { id: "apps", page: "app", labelKey: "settings.search.apps", jump: "apps", synonyms: ["apps", "gmail", "slack", "calendar", "notion", "connect app", "integrations"] },
   { id: "bot-settings", page: "app", labelKey: "settings.search.bot", jump: "bot", synonyms: ["approvals", "safety", "routines", "memory", "bot's notifications"] },
-  { id: "shortcuts", page: "app", labelKey: "sidebar.menu.shortcuts", jump: "shortcuts", synonyms: ["keyboard shortcuts", "hotkeys", "cheat sheet"] },
+  { id: "shortcuts", page: "shortcuts", labelKey: "sidebar.menu.shortcuts", synonyms: ["keyboard shortcuts", "hotkeys", "cheat sheet", "键盘快捷键", "快捷键"] },
 ];
 
 export interface SearchHit {

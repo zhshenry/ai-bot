@@ -36,7 +36,7 @@ async function xftScale(runCommand: Run): Promise<number> {
 }
 
 export async function displayScreen(host: HostKind, { platform = process.platform, env = process.env, runCommand = run }: { platform?: NodeJS.Platform; env?: NodeJS.ProcessEnv; runCommand?: Run } = {}): Promise<ScreenSpec> {
-  const named = parseDisplay(env.OMB_BROWSER_SCREEN?.trim() ?? "");
+  const named = parseDisplay(env.AI_BOT_BROWSER_SCREEN?.trim() ?? "");
   if (named) return named;
   if (host !== "desktop") return SERVER_SCREEN;
   try {

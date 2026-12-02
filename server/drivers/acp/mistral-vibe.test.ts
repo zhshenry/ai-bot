@@ -21,7 +21,7 @@ describe("Mistral (Vibe) ACP driver", () => {
 
   beforeEach(() => {
     ensureDirs();
-    scratch = mkdtempSync(join(tmpdir(), "omb-mistral-vibe-contract-"));
+    scratch = mkdtempSync(join(tmpdir(), "aibot-mistral-vibe-contract-"));
   });
 
   afterEach(async () => {
@@ -39,7 +39,7 @@ describe("Mistral (Vibe) ACP driver", () => {
       enabled: true,
       environment: {
         VIBE_HOME: join(scratch, "vibe-home"),
-        VIBE_KEYCHAIN_SERVICE: "omb-test-no-such-entry",
+        VIBE_KEYCHAIN_SERVICE: "aibot-test-no-such-entry",
         FAKE_ACP_AUTH_METHOD: "browser-auth",
         FAKE_ACP_IMAGE_CAPABILITY: "1",
         FAKE_ACP_AGENT_NAME: "@mistralai/mistral-vibe",
@@ -55,10 +55,12 @@ describe("Mistral (Vibe) ACP driver", () => {
     return { instance, recorder };
   }
 
-  it("is a built-in engine in fresh and existing fleets", () => {
-    expect(BUILT_IN_DRIVERS.some((driver) => driver.driverKind === "mistralVibeAgent")).toBe(true);
-    expect(instanceConfigs({}).mistralVibe?.driver).toBe("mistralVibeAgent");
-    expect(instanceConfigs({ instances: { claude: { driver: "claudeAgent" } } }).mistralVibe?.driver).toBe("mistralVibeAgent");
+  it("keeps the adapter out of the default fleet and preserves explicit configurations", () => {
+    expect(BUILT_IN_DRIVERS.some((driver) => driver.driverKind === "mistralVibeAgent")).toBe(false);
+    expect(instanceConfigs({}).mistralVibe).toBeUndefined();
+    expect(instanceConfigs({ instances: { claude: { driver: "claudeAgent" } } }).mistralVibe).toBeUndefined();
+    expect(instanceConfigs({ instances: { customVibe: { driver: "mistralVibeAgent" } } }).customVibe?.driver).toBe("mistralVibeAgent");
+    expect(instanceConfigs({})["pi-agent"]?.driver).toBe("pi-agent");
     expect(MistralVibeAgentDriver.metadata).toMatchObject({ displayName: "Mistral (Vibe)", access: "subscription" });
   });
 
@@ -130,7 +132,7 @@ describe("Mistral (Vibe) ACP driver", () => {
     const agents = (token: string) => ({
       command: process.execPath,
       args: ["/app/dist-server/agents-proxy.js"],
-      env: { OMB_HARNESS_URL: "http://127.0.0.1:8799", OMB_COMMS_TOKEN: token, OMB_BOT_ID: "sprout", OMB_THREAD_ID: "mistral-vibe-bearer" },
+      env: { AI_BOT_HARNESS_URL: "http://127.0.0.1:8799", AI_BOT_COMMS_TOKEN: token, AI_BOT_BOT_ID: "sprout", AI_BOT_THREAD_ID: "mistral-vibe-bearer" },
     });
     const reply = async (text: string, token: string, resume: boolean) => {
       const { turnId } = await instance.adapter.sendTurn({
@@ -156,7 +158,7 @@ describe("Mistral (Vibe) ACP driver", () => {
     const agents = (token: string) => ({
       command: process.execPath,
       args: ["/app/dist-server/agents-proxy.js"],
-      env: { OMB_HARNESS_URL: "http://127.0.0.1:8799", OMB_COMMS_TOKEN: token, OMB_BOT_ID: "sprout", OMB_THREAD_ID: "mistral-vibe-refused" },
+      env: { AI_BOT_HARNESS_URL: "http://127.0.0.1:8799", AI_BOT_COMMS_TOKEN: token, AI_BOT_BOT_ID: "sprout", AI_BOT_THREAD_ID: "mistral-vibe-refused" },
     });
     const run = async (text: string, token: string, resume: boolean) => {
       const { turnId } = await instance.adapter.sendTurn({

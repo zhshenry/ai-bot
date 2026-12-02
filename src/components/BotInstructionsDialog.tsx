@@ -21,6 +21,7 @@ export function BotInstructionsDialog({ bot, onClose, inline = false }: { bot: B
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
+        event.stopPropagation();
         close();
         return;
       }
@@ -44,9 +45,9 @@ export function BotInstructionsDialog({ bot, onClose, inline = false }: { bot: B
       }
     };
 
-    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKeyDown, true);
     return () => {
-      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keydown", onKeyDown, true);
       previousFocus?.focus();
     };
   }, [close]);
@@ -96,9 +97,9 @@ export function BotInstructionsDialog({ bot, onClose, inline = false }: { bot: B
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 sm:px-8 sm:py-6">
-          {bot.description.trim() ? (
+          {bot.soul?.trim() ? (
             <div className="whitespace-pre-wrap break-words rounded-xl border border-hairline/50 bg-inset px-4 py-4 text-[14px] leading-6 text-ink">
-              {bot.description}
+              {bot.soul}
             </div>
           ) : (
             <div className="rounded-xl border border-dashed border-hairline bg-inset px-5 py-12 text-center">

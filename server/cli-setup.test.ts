@@ -2,8 +2,9 @@ import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } 
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { DATA_DIR, instanceConfigs, loadConfig, PROVIDER_CREDENTIAL_ENV, WORKSPACE_CREDENTIAL_ENV, type AppConfig } from "./config.ts";
+import { DATA_DIR, instanceConfigs, loadConfig as loadStoredConfig, PROVIDER_CREDENTIAL_ENV, WORKSPACE_CREDENTIAL_ENV, type AppConfig } from "./config.ts";
 import { acquireDataDirLease } from "./data-dir-lease.ts";
+import { workspaceCredentials } from "./credential-store.ts";
 import { SetupCancelled, type SetupIo } from "./cli-prompts.ts";
 import { isSetupComplete, readCliStartup, runSetup, saveCliStartup } from "./cli-setup.ts";
 import { hasDeepSeekKey } from "./drivers/acp/deepseek.ts";
@@ -12,6 +13,31 @@ import { OpenAICompatDriver } from "./drivers/openai-compat.ts";
 
 const options = { dataDir: DATA_DIR, port: 8799 };
 const configPath = join(DATA_DIR, "config.json");
+
+function resolvedSetupConfig(saved: AppConfig): AppConfig {
+  const credentials = workspaceCredentials(DATA_DIR);
+  const resolved = { ...credentials.resolveProviders(saved), ...(saved.instances ? { instances: Object.fromEntries(
+    Object.entries(saved.instances).map(([id, entry]) => [id, credentials.resolveInstance(id, entry)]),
+  ) } : {}) };
+  const stored = JSON.stringify(saved);
+  for (const [id, entry] of Object.entries(saved.instances ?? {})) {
+    for (const section of ["config", "environment"] as const) {
+      const fields = entry[section];
+      if (!fields || typeof fields !== "object" || Array.isArray(fields)) continue;
+      for (const [name, reference] of Object.entries(fields)) {
+        if (typeof reference !== "string" || !reference.startsWith("credential:")) continue;
+        const plaintext = (resolved.instances![id]![section] as Record<string, unknown>)[name];
+        expect(reference).toMatch(/^credential:[0-9a-f-]{36}$/);
+        expect(plaintext).toBeTypeOf("string");
+        expect(stored).not.toContain(plaintext);
+      }
+    }
+  }
+  return resolved;
+}
+
+const runtimeConfig = () => resolvedSetupConfig(loadStoredConfig());
+
 const models = {
   default: "fixture-default",
   options: [
@@ -99,9 +125,9 @@ describe("native provider onboarding", () => {
       expect(deps.models).not.toHaveBeenCalled();
       expect(deps.verify).not.toHaveBeenCalled();
       expect(ui.io.choose.mock.calls[1]?.[1]).toEqual(["Fixture default", "Fixture selected", "Search models…"]);
-      expect(loadConfig().defaultModelSelection).toEqual({ instanceId: id, model: "fixture-selected" });
-      expect(loadConfig().instances?.[id]).toEqual({ driver, enabled: true });
-      expect(loadConfig().instances?.openaiCompat).toBeUndefined();
+      expect(runtimeConfig().defaultModelSelection).toEqual({ instanceId: id, model: "fixture-selected" });
+      expect(runtimeConfig().instances?.[id]).toEqual({ driver, enabled: true });
+      expect(runtimeConfig().instances?.openaiCompat).toBeUndefined();
       expect(ui.lines.join("\n")).toContain("Existing sign-in found");
       expect(await isSetupComplete(DATA_DIR)).toBe(true);
       ui.assertConsumed();
@@ -133,8 +159,8 @@ describe("native provider onboarding", () => {
     const ui = prompts({ choices: [6, 0], confirms: [true] });
     expect(await runSetup(options, ui.io, deps)).toBe(true);
     expect(deps.runCli).toHaveBeenCalledWith("/fixture/bin/claude", ["auth", "login"], original.environment);
-    expect(loadConfig().instances?.workClaude).toEqual({ ...original, enabled: true });
-    expect(loadConfig().defaultModelSelection?.instanceId).toBe("workClaude");
+    expect(runtimeConfig().instances?.workClaude).toEqual({ ...original, enabled: true });
+    expect(runtimeConfig().defaultModelSelection?.instanceId).toBe("workClaude");
     ui.assertConsumed();
   });
 
@@ -178,7 +204,7 @@ describe("native provider onboarding", () => {
     expect(ui.io.choose.mock.calls[0]?.[2]).toBe(6);
     expect(ui.io.choose.mock.calls[1]?.[2]).toBe(0);
     expect(ui.io.choose.mock.calls[1]?.[1][0]).toBe("Fixture selected");
-    expect(loadConfig().defaultModelSelection).toEqual({ instanceId: "codex", model: "fixture-selected" });
+    expect(runtimeConfig().defaultModelSelection).toEqual({ instanceId: "codex", model: "fixture-selected" });
   });
 
   it("uses the model ID when the catalog has no human-readable name", async () => {
@@ -190,7 +216,7 @@ describe("native provider onboarding", () => {
     const ui = prompts({ choices: [0, 1], confirms: [true] });
     expect(await runSetup(options, ui.io, deps)).toBe(true);
     expect(ui.io.choose.mock.calls[1]?.[1]).toEqual(["id-only", "unnamed", "Search models…"]);
-    expect(loadConfig().defaultModelSelection?.model).toBe("unnamed");
+    expect(runtimeConfig().defaultModelSelection?.model).toBe("unnamed");
     ui.assertConsumed();
   });
 
@@ -238,8 +264,8 @@ describe("native provider onboarding", () => {
       ["npm", ["install", "-g", "@moonshot-ai/kimi-code"]],
       ["kimi", ["login"], undefined],
     ]);
-    expect(loadConfig().instances?.kimi).toEqual({ driver: "kimiAgent", enabled: true });
-    expect(loadConfig().defaultModelSelection).toEqual({ instanceId: "kimi", model: "fixture-default" });
+    expect(runtimeConfig().instances?.kimi).toEqual({ driver: "kimiAgent", enabled: true });
+    expect(runtimeConfig().defaultModelSelection).toEqual({ instanceId: "kimi", model: "fixture-default" });
     ui.assertConsumed();
   });
 
@@ -253,8 +279,8 @@ describe("native provider onboarding", () => {
     expect(await runSetup(options, ui.io, deps)).toBe(true);
     expect(deps.runCli).not.toHaveBeenCalled();
     expect(deps.inspect).toHaveBeenLastCalledWith(id, { driver, enabled: true, environment: { [env]: "fixture-engine-key" } });
-    expect(loadConfig().instances?.[id]).toEqual({ driver, enabled: true, environment: { [env]: "fixture-engine-key" } });
-    expect(loadConfig().defaultModelSelection).toEqual({ instanceId: id, model: "fixture-default" });
+    expect(runtimeConfig().instances?.[id]).toEqual({ driver, enabled: true, environment: { [env]: "fixture-engine-key" } });
+    expect(runtimeConfig().defaultModelSelection).toEqual({ instanceId: id, model: "fixture-default" });
     expect(ui.lines.join("\n")).not.toContain("fixture-engine-key");
     ui.assertConsumed();
   });
@@ -266,12 +292,12 @@ describe("native provider onboarding", () => {
       deps.inspect.mockResolvedValueOnce({ snapshot: { state: "available", authenticated: false }, models });
       const ui = prompts({ choices: [choice, 0], secrets: [`fixture-${id}-key`], confirms: [true] });
       expect(await runSetup(options, ui.io, deps)).toBe(true);
-      const saved = loadConfig();
+      const saved = runtimeConfig();
       expect(instanceConfigs(saved)[id]?.environment?.[env]).toBe(`fixture-${id}-key`);
       expect(saved.tts?.geminiKey, "the speech key stays its own").toBe("fixture-speech-key");
     }
-    expect(geminiIsAuthenticated({ GEMINI_API_KEY: instanceConfigs(loadConfig()).gemini?.environment?.GEMINI_API_KEY })).toBe(true);
-    expect(hasDeepSeekKey({ DEEPSEEK_API_KEY: instanceConfigs(loadConfig()).deepseek?.environment?.DEEPSEEK_API_KEY })).toBe(true);
+    expect(geminiIsAuthenticated({ GEMINI_API_KEY: instanceConfigs(runtimeConfig()).gemini?.environment?.GEMINI_API_KEY })).toBe(true);
+    expect(hasDeepSeekKey({ DEEPSEEK_API_KEY: instanceConfigs(runtimeConfig()).deepseek?.environment?.DEEPSEEK_API_KEY })).toBe(true);
   });
 
   it("saves nothing when an engine API key is left empty", async () => {
@@ -290,7 +316,7 @@ describe("native provider onboarding", () => {
     persist({ instances: { codex: existing } });
     const ui = prompts({ choices: [0, 0], confirms: [true] });
     expect(await runSetup(options, ui.io, dependencies())).toBe(true);
-    const saved = loadConfig();
+    const saved = runtimeConfig();
     expect(saved.instances?.codex).toEqual(existing);
     expect(saved.defaultModelSelection?.instanceId).toMatch(/^codex-[\da-f]{8}$/);
     expect(saved.instances?.[saved.defaultModelSelection!.instanceId]?.driver).toBe("codex");
@@ -307,25 +333,25 @@ describe("API onboarding", () => {
   }>([
     {
       label: "explicit config key", configKey: "config-key",
-      environment: { OMB_SETUP_TEST_CUSTOM_KEY: "instance-custom-key", OPENAI_COMPAT_API_KEY: "instance-default-key" },
-      processEnvironment: { OMB_SETUP_TEST_CUSTOM_KEY: "process-custom-key", OPENAI_COMPAT_API_KEY: "process-default-key" },
+      environment: { AI_BOT_SETUP_TEST_CUSTOM_KEY: "instance-custom-key", OPENAI_COMPAT_API_KEY: "instance-default-key" },
+      processEnvironment: { AI_BOT_SETUP_TEST_CUSTOM_KEY: "process-custom-key", OPENAI_COMPAT_API_KEY: "process-default-key" },
       expected: "config-key",
     },
     {
       label: "custom instance environment key",
-      environment: { OMB_SETUP_TEST_CUSTOM_KEY: "instance-custom-key", OPENAI_COMPAT_API_KEY: "instance-default-key" },
-      processEnvironment: { OMB_SETUP_TEST_CUSTOM_KEY: "process-custom-key", OPENAI_COMPAT_API_KEY: "process-default-key" },
+      environment: { AI_BOT_SETUP_TEST_CUSTOM_KEY: "instance-custom-key", OPENAI_COMPAT_API_KEY: "instance-default-key" },
+      processEnvironment: { AI_BOT_SETUP_TEST_CUSTOM_KEY: "process-custom-key", OPENAI_COMPAT_API_KEY: "process-default-key" },
       expected: "instance-custom-key",
     },
     {
       label: "standard instance environment fallback",
       environment: { OPENAI_COMPAT_API_KEY: "instance-default-key" },
-      processEnvironment: { OMB_SETUP_TEST_CUSTOM_KEY: "process-custom-key" },
+      processEnvironment: { AI_BOT_SETUP_TEST_CUSTOM_KEY: "process-custom-key" },
       expected: "instance-default-key",
     },
     {
       label: "custom process environment fallback",
-      processEnvironment: { OMB_SETUP_TEST_CUSTOM_KEY: "process-custom-key" }, expected: "process-custom-key",
+      processEnvironment: { AI_BOT_SETUP_TEST_CUSTOM_KEY: "process-custom-key" }, expected: "process-custom-key",
     },
     {
       label: "standard process environment fallback",
@@ -335,7 +361,7 @@ describe("API onboarding", () => {
     for (const [name, value] of Object.entries(processEnvironment)) vi.stubEnv(name, value);
     const original = {
       driver: "openai-compat", ...(environment ? { environment } : {}),
-      config: { url: "https://api.example.test/v1", apiKeyEnv: "OMB_SETUP_TEST_CUSTOM_KEY", ...(configKey ? { key: configKey } : {}) },
+      config: { url: "https://api.example.test/v1", apiKeyEnv: "AI_BOT_SETUP_TEST_CUSTOM_KEY", ...(configKey ? { key: configKey } : {}) },
     };
     persist({ instances: { existing: original } });
     const deps = dependencies();
@@ -344,7 +370,7 @@ describe("API onboarding", () => {
     expect(deps.models).toHaveBeenCalledWith("https://api.example.test/v1", expected);
     expect(deps.verify).toHaveBeenCalledWith("https://api.example.test/v1", expected, "fixture-default");
     expect(ui.io.secret).not.toHaveBeenCalled();
-    expect(loadConfig().instances?.existing).toEqual({ ...original, config: { ...original.config, model: "fixture-default" } });
+    expect(runtimeConfig().instances?.existing).toEqual({ ...original, config: { ...original.config, model: "fixture-default" } });
     ui.assertConsumed();
   });
 
@@ -357,7 +383,7 @@ describe("API onboarding", () => {
     const ui = prompts({ choices: [6, 0], confirms: [true, true] });
     expect(await runSetup(options, ui.io, deps)).toBe(true);
     expect(deps.verify).toHaveBeenCalledWith("https://openrouter.ai/api/v1", "fixture-key", "fixture-default", "fireworks");
-    expect(loadConfig().instances?.routed.config).toEqual({ url: "https://openrouter.ai/api/v1", key: "fixture-key", model: "fixture-default" });
+    expect(runtimeConfig().instances?.routed.config).toEqual({ url: "https://openrouter.ai/api/v1", key: "fixture-key", model: "fixture-default" });
     ui.assertConsumed();
   });
 
@@ -368,7 +394,7 @@ describe("API onboarding", () => {
     const ui = prompts({ choices: [5, 1, 0], secrets: ["fixture-new-key"], confirms: [true, true] });
     expect(await runSetup(options, ui.io, deps)).toBe(true);
     expect(deps.verify).toHaveBeenCalledWith("https://openrouter.ai/api/v1", "fixture-new-key", "fixture-default");
-    const saved = loadConfig();
+    const saved = runtimeConfig();
     const id = saved.defaultModelSelection!.instanceId;
     const liveEntry = instanceConfigs(saved)[id]!;
     expect(liveEntry.config).toMatchObject({ provider: "" });
@@ -387,7 +413,7 @@ describe("API onboarding", () => {
     expect(await runSetup(options, ui.io, deps)).toBe(true);
     expect(ui.io.secret).toHaveBeenCalledTimes(1);
     expect(deps.verify).toHaveBeenCalledWith("https://openrouter.ai/api/v1", "fixture-new-key", "fixture-default", "fireworks");
-    const saved = loadConfig();
+    const saved = runtimeConfig();
     const id = saved.defaultModelSelection!.instanceId;
     expect(id).toMatch(/^api-[\da-f]{8}$/);
     expect(saved.instances?.pinned).toEqual(original);
@@ -419,17 +445,18 @@ describe("API onboarding", () => {
     expect(ui.io.confirm.mock.calls[0]?.[0]).toMatch(/may charge/);
     expect(ui.io.confirm.mock.invocationCallOrder[0]).toBeLessThan(deps.verify.mock.invocationCallOrder[0]!);
     expect(deps.verify.mock.invocationCallOrder[0]).toBeLessThan(ui.io.confirm.mock.invocationCallOrder[1]!);
-    const saved = JSON.parse(readFileSync(configPath, "utf8"));
-    const id = saved.defaultModelSelection.instanceId;
+    const saved = resolvedSetupConfig(JSON.parse(readFileSync(configPath, "utf8")));
+    const id = saved.defaultModelSelection!.instanceId;
     expect(id).toMatch(/^api-[\da-f]{8}$/);
     expect(saved.defaultModelSelection).toEqual({ instanceId: id, model: "fixture-selected" });
-    expect(saved.instances.oldApi).toEqual(existing.instances.oldApi);
-    expect(saved.instances[id]).toMatchObject({ driver: "openai-compat", config: { url: "https://api.openai.com/v1", key: "new-fixture-secret", model: "fixture-selected" } });
+    expect(saved.instances!.oldApi).toEqual(existing.instances.oldApi);
+    expect(saved.instances![id]).toMatchObject({ driver: "openai-compat", config: { url: "https://api.openai.com/v1", key: "new-fixture-secret", model: "fixture-selected" } });
     expect(saved).toMatchObject({ openaiCompat: existing.openaiCompat, xai: existing.xai, profile: existing.profile, futureSetting: existing.futureSetting });
     expect(readFileSync(join(DATA_DIR, "bots.json"), "utf8")).toBe(sentinel);
     expect(readFileSync(join(DATA_DIR, "messages-existing-thread.json"), "utf8")).toBe(transcript);
     expect(ui.lines.join("\n")).toMatch(/billed separately/);
-    expect(ui.lines.join("\n")).toMatch(/plaintext/);
+    expect(ui.lines.join("\n")).toMatch(/credential store/);
+    expect(ui.lines.join("\n")).not.toMatch(/plaintext/);
     expect(ui.lines.join("\n")).not.toContain("new-fixture-secret");
     if (process.platform !== "win32") expect(statSync(configPath).mode & 0o777).toBe(0o600);
     ui.assertConsumed();
@@ -475,7 +502,7 @@ describe("API onboarding", () => {
     const ui = prompts({ choices: [5, 0, 0], secrets: ["fixture-key"], answers: [" manual-chat-model "], confirms: [true, true, true] });
     expect(await runSetup(options, ui.io, deps)).toBe(true);
     expect(deps.verify).toHaveBeenCalledWith("https://api.openai.com/v1", "fixture-key", "manual-chat-model");
-    expect(loadConfig().defaultModelSelection?.model).toBe("manual-chat-model");
+    expect(runtimeConfig().defaultModelSelection?.model).toBe("manual-chat-model");
     ui.assertConsumed();
   });
 
@@ -490,7 +517,7 @@ describe("API onboarding", () => {
       "OpenAI API", "OpenRouter", "Groq", "Meta Model API", "Other OpenAI-compatible endpoint",
     ]);
     expect(deps.verify).toHaveBeenCalledWith("https://custom.example.test/v1", "fixture-custom-key", "fixture-default");
-    const cfg = loadConfig();
+    const cfg = runtimeConfig();
     expect(cfg.instances?.[cfg.defaultModelSelection!.instanceId]).toMatchObject({
       driver: "openai-compat", config: { url: "https://custom.example.test/v1", key: "fixture-custom-key" },
     });
@@ -501,7 +528,7 @@ describe("API onboarding", () => {
     const deps = dependencies();
     const first = prompts({ choices: [5, 0, 1], secrets: ["fixture-first-key"], confirms: [true, true] });
     expect(await runSetup(options, first.io, deps)).toBe(true);
-    const before = loadConfig();
+    const before = runtimeConfig();
     const priorId = before.defaultModelSelection!.instanceId;
     const prior = before.instances![priorId]!;
     const existingIds = Object.entries(before.instances!).filter(([, entry]) =>
@@ -512,12 +539,12 @@ describe("API onboarding", () => {
     expect(second.io.choose.mock.calls[0]?.[2]).toBe(chosen);
     expect(second.io.choose.mock.calls[1]?.[2]).toBe(0);
     expect(second.io.secret).not.toHaveBeenCalled();
-    expect(loadConfig().instances?.[priorId]).toEqual({
+    expect(runtimeConfig().instances?.[priorId]).toEqual({
       ...prior, config: { ...(prior.config as Record<string, unknown>), model: "fixture-default" },
     });
-    expect(Object.keys(loadConfig().instances!)).toEqual(Object.keys(before.instances!));
-    expect(loadConfig().defaultModelSelection?.instanceId).toBe(priorId);
-    expect(loadConfig().defaultModelSelection?.model).toBe("fixture-default");
+    expect(Object.keys(runtimeConfig().instances!)).toEqual(Object.keys(before.instances!));
+    expect(runtimeConfig().defaultModelSelection?.instanceId).toBe(priorId);
+    expect(runtimeConfig().defaultModelSelection?.model).toBe("fixture-default");
     expect(deps.verify).toHaveBeenLastCalledWith("https://api.openai.com/v1", "fixture-first-key", "fixture-default");
     second.assertConsumed();
   });
@@ -529,7 +556,7 @@ describe("API onboarding", () => {
     const ui = prompts({ choices: [5, 0, 20, 0], secrets: ["fixture-key"], answers: ["fixture-model-24"], confirms: [true, true] });
     expect(await runSetup(options, ui.io, deps)).toBe(true);
     expect(deps.verify).toHaveBeenCalledWith("https://api.openai.com/v1", "fixture-key", "fixture-model-24");
-    expect(loadConfig().defaultModelSelection?.model).toBe("fixture-model-24");
+    expect(runtimeConfig().defaultModelSelection?.model).toBe("fixture-model-24");
     expect(ui.io.choose.mock.calls[3]?.[1]).toEqual(["Model 24", "Search models…"]);
     ui.assertConsumed();
   });
@@ -549,7 +576,7 @@ describe("API onboarding", () => {
       return defaultIndex!;
     });
     expect(await runSetup(options, ui.io, deps)).toBe(true);
-    expect(loadConfig().defaultModelSelection).toEqual({ instanceId: "api", model: "fixture-model-24" });
+    expect(runtimeConfig().defaultModelSelection).toEqual({ instanceId: "api", model: "fixture-model-24" });
     expect(deps.verify).toHaveBeenCalledWith("https://api.example.test/v1", "fixture-key", "fixture-model-24");
     ui.assertConsumed();
   });
@@ -567,7 +594,7 @@ describe("API onboarding", () => {
     expect(await runSetup(options, ui.io, deps)).toBe(true);
     expect(ui.io.choose.mock.calls[1]?.[2]).toBe(0);
     expect(deps.verify).toHaveBeenCalledWith("https://secondary.example.test/v1", "secondary-key", "fixture-default");
-    expect(loadConfig().defaultModelSelection).toEqual({ instanceId: "secondary", model: "fixture-default" });
+    expect(runtimeConfig().defaultModelSelection).toEqual({ instanceId: "secondary", model: "fixture-default" });
     ui.assertConsumed();
   });
 });
@@ -590,7 +617,7 @@ describe("connection recovery", () => {
     expect(deps.inspect).toHaveBeenCalledTimes(2);
     expect(deps.runCli).not.toHaveBeenCalled();
     expect(deps.verify).not.toHaveBeenCalled();
-    expect(loadConfig().defaultModelSelection).toEqual({ instanceId: "codex", model: "fixture-default" });
+    expect(runtimeConfig().defaultModelSelection).toEqual({ instanceId: "codex", model: "fixture-default" });
     expect(ui.lines.join("\n")).toContain("Model access is checked by the provider when you send your first message");
     expect(ui.lines.join("\n")).not.toContain("Test reply received");
     ui.assertConsumed();
@@ -605,8 +632,8 @@ describe("connection recovery", () => {
     const ui = prompts({ choices: [0, 1, 1, 0], confirms: [true] });
     expect(await runSetup(options, ui.io, deps)).toBe(true);
     expect(deps.inspect.mock.calls.map(([id]) => id)).toEqual(["codex", "claude"]);
-    expect(loadConfig().instances?.codex).toEqual(original);
-    expect(loadConfig().defaultModelSelection).toEqual({ instanceId: "claude", model: "fixture-default" });
+    expect(runtimeConfig().instances?.codex).toEqual(original);
+    expect(runtimeConfig().defaultModelSelection).toEqual({ instanceId: "claude", model: "fixture-default" });
     ui.assertConsumed();
   });
 
@@ -649,7 +676,7 @@ describe("connection recovery", () => {
     for (let i = 0; i < 2; i++) {
       expect(ui.io.confirm.mock.invocationCallOrder[i]).toBeLessThan(deps.verify.mock.invocationCallOrder[i]!);
     }
-    const saved = loadConfig();
+    const saved = runtimeConfig();
     expect(saved.instances?.[saved.defaultModelSelection!.instanceId]?.config).toMatchObject({ key: "fixture-replacement-key" });
     expect(readFileSync(configPath, "utf8")).not.toContain("fixture-wrong-key");
     expect(ui.lines.join("\n")).not.toContain("fixture-replacement-key");
@@ -661,7 +688,7 @@ describe("connection recovery", () => {
     deps.verify.mockRejectedValue(new Error("API returned HTTP 429. Check limits."));
     const ui = prompts({ choices: [5, 0, 0, 1, 1, 0], secrets: ["fixture-unused-key"], confirms: [true, true] });
     expect(await runSetup(options, ui.io, deps)).toBe(true);
-    expect(loadConfig().defaultModelSelection).toEqual({ instanceId: "claude", model: "fixture-default" });
+    expect(runtimeConfig().defaultModelSelection).toEqual({ instanceId: "claude", model: "fixture-default" });
     expect(readFileSync(configPath, "utf8")).not.toContain("fixture-unused-key");
     expect(deps.verify).toHaveBeenCalledTimes(1);
     expect(deps.inspect).toHaveBeenCalledTimes(1);

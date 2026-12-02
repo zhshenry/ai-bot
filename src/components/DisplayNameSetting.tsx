@@ -6,7 +6,7 @@ import { SETTINGS_INPUT } from "./SettingsPrimitives";
 
 interface OwnName { displayName: string; shownAs: string }
 
-/** Settings → Your account on a self-hosted server: the name a signed-in person goes by there (GET/PUT /api/me).
+/** Settings → General → Your name, photo and about you on a self-hosted server: the name a signed-in person goes by there (GET/PUT /api/me).
  * Nothing on a team, or on the owner's own computer, which goes by the profile's name. */
 export function DisplayNameSetting() {
   const team = useStoreSelector((state) => Boolean(state.config?.team));

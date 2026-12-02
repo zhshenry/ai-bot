@@ -1,0 +1,41 @@
+{
+  "scope": "Disposable profile, scripted Pi and loopback image server with legacy backup metadata; no live vendor",
+  "checks": [
+    "Legacy backup is absent from status; real Pi tool returns the selected service's HTTP 401 after one request",
+    {
+      "label": "Chinese single-service layout",
+      "connections": 1,
+      "titlePresent": true,
+      "overflow": false
+    },
+    "Quantity saves, cancel preserves the selected model, and a model-only save keeps both provider credentials while retiring backup metadata",
+    "A subsequent Pi turn attaches an image, and the avatar HTTP endpoint uses the same saved image service",
+    {
+      "label": "Chinese 600px",
+      "connections": 1,
+      "titlePresent": true,
+      "overflow": false
+    },
+    {
+      "label": "English Midnight 600px",
+      "connections": 1,
+      "titlePresent": true,
+      "overflow": false
+    }
+  ],
+  "imageRequests": [
+    {
+      "model": "fixture-image",
+      "correctKey": true
+    },
+    {
+      "model": "fixture-image-v2",
+      "correctKey": true
+    },
+    {
+      "model": "fixture-image-v2",
+      "correctKey": true
+    }
+  ],
+  "status": "passed"
+}

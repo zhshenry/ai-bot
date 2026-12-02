@@ -1,0 +1,156 @@
+{
+  "baseline": "f36d083d5c02105869ec51601a944e6ad8536d76",
+  "local": {
+    "files": 9,
+    "passed": 152,
+    "failed": 0,
+    "skipped": 0,
+    "tests": [
+      {
+        "file": "src/components/sidebar-thread-labels.test.ts",
+        "receipt": "sidebar-continuous-final.json",
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "src/components/Sidebar.rows.test.ts",
+        "receipt": "sidebar-continuous-final.json",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "src/components/Sidebar.simple-mode.test.ts",
+        "receipt": "sidebar-continuous-final.json",
+        "passed": 45,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "src/components/SidebarBotListItem.test.ts",
+        "receipt": "sidebar-continuous-final.json",
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "src/components/SidebarBotRead.test.ts",
+        "receipt": "sidebar-continuous-final.json",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "src/components/SidebarSectionHeader.test.ts",
+        "receipt": "sidebar-continuous-final.json",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "src/components/SidebarThreadLabels.dom.test.ts",
+        "receipt": "sidebar-creation-regression-final.json",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "src/components/SidebarThreadLabels.pins.dom.test.ts",
+        "receipt": "sidebar-continuous-final.json",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "src/components/SidebarTiles.test.ts",
+        "receipt": "sidebar-continuous-final.json",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "typecheck": "passed",
+    "build": "passed",
+    "lint": "passed",
+    "consolidatedInertModeDuplicates": 10
+  },
+  "browser": {
+    "report": "sidebar-continuous/browser.json",
+    "status": "passed",
+    "checks": [
+      "en: ordinary Bot has no creation control; keyboard opens its menu, archive/delete remain, Escape closes it",
+      "en: 720x900 remains nonblank without a framework overlay",
+      "zh: ordinary Bot has no creation control; keyboard opens its menu, archive/delete remain, Escape closes it",
+      "zh: 720x900 remains nonblank without a framework overlay"
+    ],
+    "console": []
+  },
+  "staticAudit": {
+    "scope": "Two modified UI owners plus maintained DESIGN.md and UX-CONTRACT.md",
+    "status": "passed",
+    "fullProject": "Stopped after more than four minutes CPU without a result; no full-project compliance claim"
+  },
+  "receipts": {
+    "sidebar-continuous-final.json": "171eb118320e5df0dff79b0f3ed825371958487b502de6ad5c8c93bf38f5c1b8",
+    "sidebar-creation-regression-final.json": "c3f1289085f6999d85f9bcff4806206850eafbdb5a653a619e4cd411bae4883b",
+    "sidebar-continuous-build-final.log": "dc09616b617560f47dfe99f33410f467fab3dfabbaae9af84fe0841aa096273d",
+    "sidebar-continuous-typecheck-final.log": "728b59aba9d9069aaa45728cad8219dcc0c583cdd22e92487ec7e5bc448625b0",
+    "sidebar-continuous-lint-final.log": "61478c4065553712148e2804babc69c40a18edc4f422a8dee169cf9b8f6d938e",
+    "sidebar-owners-static-audit.json": "e6b8d26200bc902e1d6c4480b6cd04efd1d0b0e44f399e3916e7fcf0dfc1e27e"
+  },
+  "sourceFingerprints": {
+    "src/components/Sidebar.rows.test.ts": "a5c226299cd373c8e9c405ca394f9d78d38f2874095f9d981ceb9ebf3914c951",
+    "src/components/Sidebar.simple-mode.test.ts": "2919652af5c89748e980b078ab9cd43a66d00777ab0a717025a8e3450ea77f15",
+    "src/components/Sidebar.tsx": "4463a32b568b215a49f978646d084ac7d399e6eca3e0c1dd81ee9624b8349150",
+    "src/components/SidebarBotListItem.test.ts": "62803407f7f63a69f8a7eb1474a3fae906924d113c3c74c4223a2a7f0a656b8a",
+    "src/components/SidebarBotRead.test.ts": "ce528cb42d5f566b1887d3932efa45bcf3990d200a09c08af80db4ab718a4a06",
+    "src/components/SidebarSectionHeader.test.ts": "bd50c6753637a833e9e349375ccf72730cc0e7ee71e0c75f0d3c0946370400bf",
+    "src/components/SidebarThreadLabels.dom.test.ts": "44b7047aa9935c9d4f59efc0b876f31458440c3637b6e3c4e9799b1458c8313e",
+    "src/components/SidebarThreadLabels.tsx": "f2299a727b393a5770d490d0d37390f392d3e2bd6352c01c089956d74c0811e3",
+    "src/components/SidebarTiles.test.ts": "728ac04c1b3a806532f4d967cc95eebad037b964cfefdf05576c8e33e238b9b7"
+  },
+  "fullWindows": {
+    "run": 46556932791,
+    "sha": "f36d083d5c02105869ec51601a944e6ad8536d76",
+    "status": "failed",
+    "totalFiles": 2845,
+    "failedFiles": 306,
+    "passed": 38199,
+    "failed": 692,
+    "skipped": 1041,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-f36d083d5c.json"
+  },
+  "excludedReceipt": {
+    "file": "sidebar-continuous-first.json",
+    "reason": "Run used the shared root rather than the isolated candidate; excluded from candidate counts"
+  },
+  "boundaries": {
+    "rootSync": true,
+    "fullWindowsRerunAfterThisBatch": true,
+    "installationExecuted": false,
+    "noFocusedCountsSubtractedFromFullFailures": true,
+    "liveUserDataTouched": false,
+    "welinkDeferredByUser": true,
+    "merged": false,
+    "released": false
+  },
+  "rootSync": {
+    "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\sidebar-record-contract-root-sync.json",
+    "sha256": "4c1d1d22fdde253866a79e4bc6581eabffe012f50cec747dee4f9dd0834be05e",
+    "indexPreserved": true
+  },
+  "fullWindowsAfterBatch": {
+    "run": 46560486105,
+    "sha": "09c86a26e08c5a29e9a054302fa8ce7201523538",
+    "status": "failed",
+    "totalFiles": 2845,
+    "failedFiles": 300,
+    "passed": 38238,
+    "failed": 645,
+    "skipped": 1041,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-09c86a26e0.json"
+  }
+}

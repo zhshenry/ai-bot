@@ -19,7 +19,7 @@ const signalListeners = new Map<string, Set<(...args: any[]) => void>>();
 beforeEach(() => {
   vi.resetModules();
   launch.spawn.mockReset();
-  for (const name of ["OMB_DATA_DIR", "AI_BOT_DATA_DIR", "ONOBOT_DATA_DIR"]) vi.stubEnv(name, "");
+  for (const name of ["AI_BOT_DATA_DIR", "AI_BOT_DATA_DIR", "ONOBOT_DATA_DIR"]) vi.stubEnv(name, "");
   launch.spawn.mockImplementation((_command: string, args: string[]) => {
     const child = Object.assign(new EventEmitter(), { exitCode: null, signalCode: null, kill: vi.fn() });
     if (args.some((arg) => arg.endsWith("prepare-cua-win.mjs"))) queueMicrotask(() => child.emit("exit", 0));
@@ -55,17 +55,17 @@ describe("AI Bot startup ownership", () => {
     expect(desktop).toHaveLength(web ? 0 : 1);
     expect(ui).toHaveLength(dev ? 1 : 0);
     for (const [, , options] of calls) {
-      expect(options.env.OMB_DATA_DIR).toBe(join(homedir(), ".aibot"));
+      expect(options.env.AI_BOT_DATA_DIR).toBe(join(homedir(), ".aibot"));
       if (web) expect(options.env.AI_BOT_DESKTOP_SERVER).not.toBe("1");
       else expect(options.env.AI_BOT_DESKTOP_SERVER).toBe("1");
     }
     if (!web) expect(fetch).not.toHaveBeenCalledWith(expect.stringContaining("/api/health"), expect.anything());
   });
 
-  it.each(["OMB_DATA_DIR", "AI_BOT_DATA_DIR", "ONOBOT_DATA_DIR"])("honors an explicit %s for isolated or custom workspaces", async (name) => {
+  it.each(["AI_BOT_DATA_DIR", "AI_BOT_DATA_DIR", "ONOBOT_DATA_DIR"])("honors an explicit %s for isolated or custom workspaces", async (name) => {
     const data = join(homedir(), "custom-fixture"); vi.stubEnv(name, data);
     process.argv = [argv[0]!, "scripts/start-ai-bot.mjs", "--web"];
     await import("./start-ai-bot.mjs");
-    for (const [, , options] of launch.spawn.mock.calls) expect(options.env.OMB_DATA_DIR).toBe(data);
+    for (const [, , options] of launch.spawn.mock.calls) expect(options.env.AI_BOT_DATA_DIR).toBe(data);
   });
 });

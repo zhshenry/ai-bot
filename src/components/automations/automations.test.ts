@@ -154,6 +154,21 @@ describe("a routine's panel", () => {
     expect(container.querySelector("[data-testid=automation-instructions]")!.textContent).toBe(prompt);
     expect(container.textContent).not.toContain("(new…");
     expect(container.querySelector("[data-automation-status]")!.textContent).toBe("On");
+    expect([...container.querySelectorAll("button")].some(candidate => candidate.textContent?.trim() === "Run now")).toBe(false);
+  });
+
+  it("opens editing after repeated scheduled failures without manually starting another run", () => {
+    const routine = { id: "routine-1", name: "Daily brief", prompt: "Summarize.", botId: "bot-a", enabled: true, schedule: { type: "daily", time: "09:00", weekdays: [1] }, nextRunAt: now + 86_400_000 };
+    const runs = [0, 1].map(index => ({ id: `failed-${index}`, routineId: routine.id, botId: botA.id, status: "failed", scheduledFor: now - index * 1_000, createdAt: now - index * 1_000, error: "Temporary provider error." }));
+    const [automation] = automationsFrom({ routines: [routine] as never, webhooks: [], runs: runs as never });
+    const onEdit = vi.fn();
+    const container = mount(createElement(AutomationPanel, { automation: automation!, sentence: "s", onClose: vi.fn(), onEdit, onDeleted: vi.fn() }));
+    const fix = container.querySelector<HTMLButtonElement>("[data-automation-status] button")!;
+    expect(fix.textContent).toBe("Edit");
+    expect([...container.querySelectorAll("button")].some(candidate => candidate.textContent?.trim() === "Run now")).toBe(false);
+    flushSync(() => fix.click());
+    expect(onEdit).toHaveBeenCalledOnce();
+    expect(fixture.api).not.toHaveBeenCalled();
   });
 
   it("falls back to its sentence when it has no name", () => {
@@ -180,7 +195,7 @@ describe("Copy address", () => {
     flushSync(() => button(container, "Copy address").click());
     await vi.waitFor(() => expect(copied.texts).toEqual([kept.url]));
     expect(fixture.api.mock.calls.map(([path]) => path)).not.toContain("/api/webhooks/hook-1/rotate");
-    expect(credentials.items.get("omb-webhook-credentials")).toContain(kept.url);
+    expect(credentials.items.get("aibot-webhook-credentials")).toContain(kept.url);
   });
 
   it("makes a new one only for an address from before addresses were kept that nothing here holds", async () => {
@@ -276,7 +291,7 @@ describe("the Automations list switch", () => {
 
   describe("by department", () => {
     const sectioned = [{ ...botA, section: "Social" }, { ...botB, section: "Dev" }, { ...botB, id: "bot-c", name: "Atlas", threadId: "thread-c" }] as unknown as Bot[];
-    const department = () => container.querySelector<HTMLSelectElement>('select[aria-label="All departments"]');
+    const department = () => container.querySelector<HTMLSelectElement>('select[aria-label="All groups"]');
     const pick = (value: string) => { department()!.value = value; department()!.dispatchEvent(new Event("change", { bubbles: true })); };
 
     it("offers no department question when no bot sits in a department", () => {
@@ -291,7 +306,7 @@ describe("the Automations list switch", () => {
       fixture.state.routines = [routine, { ...routine, id: "dev-routine", name: "Dev check", botId: "bot-b" }, { ...routine, id: "general-routine", name: "General check", botId: "bot-c" }];
       fixture.state.webhooks = [];
       mountPage();
-      expect([...department()!.options].map((option) => option.textContent)).toEqual(["All departments", "Dev", "Social", "General"]);
+      expect([...department()!.options].map((option) => option.textContent)).toEqual(["All groups", "Dev", "Social", "General"]);
       expect(["routine-1", "dev-routine", "general-routine"].every((id) => row(id))).toBe(true);
       flushSync(() => pick("Dev"));
       expect(row("dev-routine")).not.toBeNull();
@@ -314,7 +329,7 @@ describe("the Automations list switch", () => {
       fixture.state.bots = sectioned.map((bot) => bot.id === "bot-b" ? { ...bot, section: "Social" } : bot);
       rerender();
       expect(department()!.value).toBe("all");
-      expect([...department()!.options].map((option) => option.textContent)).toEqual(["All departments", "Social", "General"]);
+      expect([...department()!.options].map((option) => option.textContent)).toEqual(["All groups", "Social", "General"]);
       expect(["routine-1", "dev-routine", "general-routine"].every((id) => row(id))).toBe(true);
       flushSync(() => pick([...department()!.options].find((option) => option.textContent === "General")!.value));
       fixture.state.bots = sectioned.map((bot) => ({ ...bot, section: "Social" }));
@@ -341,7 +356,7 @@ describe("the Automations list switch", () => {
       expect(container.querySelectorAll("[data-automation]")).toHaveLength(4);
     });
 
-    it("clears a bot picked in a department that then disappears, so nothing stays filtered under All departments", async () => {
+    it("clears a bot picked in a department that then disappears, so nothing stays filtered under All groups", async () => {
       fixture.state.bots = sectioned;
       fixture.state.sections = ["Dev", "Social"];
       fixture.state.webhooks = [];
@@ -386,10 +401,10 @@ describe("on a Cloud", () => {
   it("never asks the person to keep the app open for another app's automation", () => {
     const [automation] = automationsFrom({ routines: [], webhooks: [webhook] as never, runs: [] });
     const props = { automation: automation!, sentence: "s", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn() };
-    expect(mount(createElement(AutomationPanel, props)).textContent).toContain("Keep MausBot open so it can receive.");
+    expect(mount(createElement(AutomationPanel, props)).textContent).toContain("Keep AI Bot open so it can receive.");
     root!.unmount();
     fixture.state.config = { cloudHome: true };
-    expect(mount(createElement(AutomationPanel, props)).textContent).not.toContain("Keep MausBot open");
+    expect(mount(createElement(AutomationPanel, props)).textContent).not.toContain("Keep AI Bot open");
   });
 });
 

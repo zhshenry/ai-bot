@@ -1,0 +1,32 @@
+{
+  "status": "passed",
+  "scope": "actual NotificationRows, SettingsGroup and SettingsRows; isolated browser with granted permission stub and legacy enabled flags",
+  "browser": "Browser plugin unavailable; headless Chrome through repository CDP helper",
+  "views": [
+    {
+      "skin": "daylight",
+      "width": 1100,
+      "switches": [
+        {
+          "label": "机器人完成任务时通知我",
+          "checked": "true"
+        },
+        {
+          "label": "通知音效",
+          "checked": "true"
+        }
+      ]
+    },
+    {
+      "skin": "midnight",
+      "width": 1100
+    },
+    {
+      "skin": "daylight",
+      "width": 390
+    }
+  ],
+  "errors": [],
+  "switchInteractions": "device notices and sounds toggle independently and persist; legacy flags cannot add a row",
+  "cleanedUp": true
+}

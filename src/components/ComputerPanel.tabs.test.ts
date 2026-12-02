@@ -6,7 +6,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import type { AppState, Bot, InstanceInfo } from "@/state/store";
 import { setLocale, t } from "@/lib/i18n";
 
-const fixture = vi.hoisted(() => ({ advanced: true, android: false, browser: false, page: undefined as unknown }));
+const fixture = vi.hoisted(() => ({ advanced: true, browser: false, page: undefined as unknown }));
 
 vi.mock("./DesktopCapabilities", async (importOriginal) => ({
   ...await importOriginal<typeof import("./DesktopCapabilities")>(),
@@ -25,7 +25,6 @@ vi.mock("./DesktopCapabilities", async (importOriginal) => ({
 
 vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => true }));
 vi.mock("./CloudScreenPreview", () => ({ CloudScreenPreview: () => null }));
-vi.mock("./AndroidDevicePanel", () => ({ AndroidDevicePanel: () => null, useAndroidUsbDevices: () => ({ devices: fixture.android ? [{ serial: "p1" }] : [] }) }));
 vi.mock("./BrowserPanel", () => ({ BrowserPanel: ({ page }: { page?: unknown }) => { fixture.page = page; return null; } }));
 vi.mock("./CloudBackendPicker", () => ({ CloudBackendPicker: () => null }));
 vi.mock("./bot-settings/RoutinesSection", () => ({ RoutinesSection: () => null }));
@@ -102,7 +101,6 @@ beforeEach(() => {
     removeItem: (key: string) => void saved.delete(key),
   });
   fixture.advanced = true;
-  fixture.android = false;
   fixture.browser = false;
   fixture.page = undefined;
 });
@@ -205,26 +203,15 @@ describe("Computer panel tab", () => {
     expect(document.activeElement).toBe(tab("Screen"));
   });
 
-  it("moves over an Android tab that appeared", async () => {
-    fixture.android = true;
+  it("ignores old phone bookmarks and never polls the retired desktop bridge", async () => {
+    const status = vi.fn(async () => ({ available: true, devices: [{ serial: "p1" }] }));
+    vi.stubGlobal("ogb", { androidDevice: { status } });
+    localStorage.setItem("aibot-computer-panel-view:scout", "android");
     await open(makeBot());
-    expect(tabLabels()).toEqual(["Screen", "Phone", "Browser", "Data", "Files"]);
-    press("Screen", "ArrowRight");
-    await settle();
-    expect(selected()).toBe("Phone");
-  });
-
-  it("keeps one selected tab when Android disconnects", async () => {
-    fixture.android = true;
-    await open(makeBot());
-    flushSync(() => tab("Phone").click());
-    await settle();
-    expect(selected()).toBe("Phone");
-
-    fixture.android = false;
-    await open(makeBot());
-    expect(tabLabels()).not.toContain("Phone");
+    expect(tabLabels()).toEqual(["Screen", "Browser", "Data", "Files"]);
     expect(selected()).toBe("Screen");
+    expect(status).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 
   it("stops on the Files tab in Simple mode", async () => {

@@ -6,11 +6,13 @@ import { FolderAccessStore } from "./folder-access.ts";
 import { hostFileRelay } from "./host-file-tools.ts";
 import { hostFileAccessClient } from "./host-file-access-client.ts";
 import { excludedWorkspaceAuthPath } from "./workspace-backup-policy.ts";
+import { shortFixturePath } from "./testing/short-fixture-path.ts";
 
 const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 function fixture() {
-  const root = mkdtempSync(join(tmpdir(), "ai-bot-folder-access-")); dirs.push(root);
+  const temporary = mkdtempSync(join(tmpdir(), "ai-bot-folder-access-")); dirs.push(temporary);
+  const root = shortFixturePath(temporary);
   const data = join(root, "data"), home = join(root, "home"), external = join(root, "reports"), workspace = join(data, "workspaces", "alice");
   for (const dir of [workspace, home, external]) mkdirSync(dir, { recursive: true });
   writeFileSync(join(workspace, "own.txt"), "own document"); writeFileSync(join(external, "report.txt"), "private report");

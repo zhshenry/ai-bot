@@ -1,0 +1,62 @@
+{
+  "date": "2026-11-30",
+  "scope": "Align Settings page titles and top-level group labels across tabs",
+  "implementation": "complete",
+  "sourceChanges": [
+    "src/components/settings/pages/ShortcutsPage.tsx",
+    "src/styles.css"
+  ],
+  "isolatedUi": {
+    "status": "passed",
+    "checks": 22,
+    "widths": [
+      1150,
+      430
+    ],
+    "locales": [
+      "zh",
+      "en"
+    ],
+    "themes": [
+      "light",
+      "midnight"
+    ],
+    "screenshotsViewed": 6,
+    "desktopTitle": {
+      "xFromContentColumn": 16,
+      "yFromSheet": 33
+    },
+    "directFirstGroup": {
+      "pages": 9,
+      "yFromSheet": 80
+    },
+    "narrowTitleCenter": 215
+  },
+  "regression": {
+    "files": 4,
+    "passed": 25,
+    "failed": 0
+  },
+  "checks": {
+    "frontendTypes": "passed",
+    "changedTsxOxlint": "passed",
+    "isolatedViteBuild": "passed"
+  },
+  "limits": [
+    "Python static UI audit not run: no installed interpreter",
+    "About keeps app information before Help; group text shares the left edge",
+    "No real user data or configuration edits; no commit, push, package or release"
+  ],
+  "evidence": [
+    "settings-heading-alignment-20261130-rendered.json",
+    "settings-heading-alignment-20261130-probe.json",
+    "settings-heading-alignment-20261130-tests.json",
+    "settings-heading-alignment-20261130-primitives-tests.json",
+    "settings-heading-alignment-20261130-app-desktop-zh.png",
+    "settings-heading-alignment-20261130-shortcuts-desktop-zh.png",
+    "settings-heading-alignment-20261130-ai-desktop-zh.png",
+    "settings-heading-alignment-20261130-vault-desktop-zh.png",
+    "settings-heading-alignment-20261130-shortcuts-narrow-zh.png",
+    "settings-heading-alignment-20261130-shortcuts-narrow-en.png"
+  ]
+}

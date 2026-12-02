@@ -13,11 +13,13 @@ vi.mock("../settings-shell", () => ({ useSettingsShell: () => ({
 vi.mock("../settings-context", () => ({ useOtherPlaces: () => [], versionLine: () => "MausBot 0.1.178" }));
 vi.mock("../inert", () => ({ useSwitchToComputer: () => ({ name: "This computer" }), InertRow: ({ title }: { title: string }) => createElement("div", { "data-inert": title }) }));
 vi.mock("@/state/store-select", () => ({ useStoreDispatch: () => vi.fn() }));
+vi.mock("./AccountPages", () => ({ AccountPage: () => null }));
+vi.mock("../DeviceCallModeRow", () => ({ DeviceCallModeRow: () => null }));
 vi.mock("../../ConnectedWorkspacesSettings", () => ({ ConnectedWorkspacesSettings: ({ label }: { label: string }) => createElement("section", { "data-your-computers": label }) }));
 vi.mock("../../RemoteComputerSection", () => ({ RemoteComputerSection: () => null }));
 vi.mock("../../NotificationSettingsRows", () => ({ NotificationRows: () => null }));
-vi.mock("../../AppSettingsRows", async (original) => ({ ...(await original<object>()), LanguageRow: () => null, UpdatesRow: () => null, ReplayWelcomeTourRow: () => null }));
-vi.mock("../../AboutDialog", () => ({ AboutDialog: () => null }));
+vi.mock("../../AppSettingsRows", async (original) => ({ ...(await original<object>()), LanguageRow: () => null, UpdatesRow: () => null }));
+vi.mock("../../AboutAppInfo", () => ({ AboutAppInfo: () => null }));
 vi.mock("../../DesktopCapabilities", () => ({ useDesktopCapabilities: () => ({ capabilities: { host: { label: "Windows", platform: "win32" }, localComputer: { reasonCode: "remote-server", available: false } }, ready: true }) }));
 const { AppPage } = await import("./AppPages");
 
@@ -42,9 +44,10 @@ it.each([false, true])("omits the redundant device jump in advanced=%s", async (
   expect(lendComputer.state).not.toHaveBeenCalled();
   expect(host.querySelector("[data-manage-devices]")).toBeNull();
   expect(go).not.toHaveBeenCalled();
-  for (const block of ["typing", "startup", "privacy"]) {
-    expect(Boolean(host.querySelector('[data-settings-block="' + block + '"]')), block).toBe(mode);
+  for (const block of ["typing", "startup"]) {
+    expect(Boolean(host.querySelector('[data-settings-block="' + block + '"]')), block).toBe(true);
   }
+  expect(host.querySelector('[data-settings-block="privacy"]')).toBeNull();
 });
 
 it("omits the device jump on another place's app page too", async () => {

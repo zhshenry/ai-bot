@@ -30,6 +30,7 @@ import { replaySettings } from "./replay-settings.ts";
 import { EFFORT_LEVELS } from "../shared/wire.ts";
 import { isModelVariant, type InstanceConfigMap, type McpServerSpec, type ModelSelection } from "./contracts.ts";
 import { API_KEY_FLEET, DEFAULT_FLEET, OPENAI_API_INSTANCE, OPENROUTER_API_INSTANCE, CLAUDE_API_INSTANCE, PRODUCT_FLEET_ADDITIONS } from "./instance-fleets.ts";
+import { splitNativeAppSources } from "./native-apps.ts";
 import { isNativeConnection } from "../shared/native-cli.ts";
 export { CLAUDE_API_INSTANCE, OPENAI_API_INSTANCE, OPENROUTER_API_INSTANCE, XAI_API_INSTANCE } from "./instance-fleets.ts";
 import { PROVIDER_ICON_PRESETS, providerIconError } from "../shared/provider-icon.ts";
@@ -48,8 +49,6 @@ export * from "./local-vm-settings.ts";
 export * from "./vps-config.ts";
 
 const optionalText = z.string().optional();
-const LEGACY_BROWSER_PROFILE_ID = /^[A-Za-z0-9_-]{1,40}$/;
-const BROWSER_PROFILE_ID = /^[a-z0-9_-]{1,40}$/;
 
 export const DEFAULT_ROOM_TURN_TIMEOUT_MINUTES = 5;
 export const MIN_ROOM_TURN_TIMEOUT_MINUTES = 1;
@@ -77,131 +76,6 @@ const mcpConfigSchema = z.object({
     .max(MAX_MCP_CALL_TIMEOUT_MINUTES)
     .optional(),
 }).strict();
-/** A named browser session; its id names a durable Electron partition. */
-const browserProfileSchema = z.object({
-  // Lowercase only: Chromium partition directories collide on case-insensitive filesystems.
-  id: z.string().regex(BROWSER_PROFILE_ID).refine((id) => id !== "guest", "guest is reserved"),
-  name: z.string().trim().min(1).max(40),
-  /** "chrome" uses the person's own running Chrome (My Chrome); absent is the built-in browser. */
-  browser: z.literal("chrome").optional(),
-}).strict();
-const legacyBrowserProfileSchema = z.object({
-  id: z.string().regex(LEGACY_BROWSER_PROFILE_ID).refine((id) => id !== "guest", "guest is reserved"),
-  name: z.string().trim().min(1).max(40),
-  partitionId: z.string().regex(LEGACY_BROWSER_PROFILE_ID).refine((id) => id !== "guest", "guest is reserved").optional(),
-  browser: z.literal("chrome").optional(),
-}).strict();
-
-interface StoredBrowserProfileMigration {
-  profiles: BrowserProfile[];
-  aliases: ReadonlyMap<string, string>;
-}
-
-function suffixedBrowserProfileId(base: string, unavailable: ReadonlySet<string>): string {
-  for (let suffix = 2; ; suffix += 1) {
-    const ending = `-${suffix}`;
-    const candidate = `${base.slice(0, 40 - ending.length)}${ending}`;
-    if (candidate !== "guest" && !unavailable.has(candidate)) return candidate;
-  }
-}
-
-function migrateStoredBrowserProfiles(
-  profiles: Array<z.output<typeof legacyBrowserProfileSchema>>,
-): StoredBrowserProfileMigration {
-  const requestedPartitions = profiles.map((profile) => profile.partitionId ?? profile.id);
-  const rawBases = profiles.map((profile) => profile.id.toLowerCase());
-
-  const canonicalIds: Array<string | undefined> = Array(profiles.length).fill(undefined);
-  const used = new Set<string>();
-  const baseOwner = new Map<string, number>();
-  rawBases.forEach((base, index) => {
-    if (base === "guest") return;
-    const current = baseOwner.get(base);
-    if (current === undefined || (profiles[index]!.id === base && profiles[current]!.id !== base)) {
-      baseOwner.set(base, index);
-    }
-  });
-  for (const [base, index] of baseOwner) {
-    canonicalIds[index] = base;
-    used.add(base);
-  }
-  const reserved = new Set([
-    "guest",
-    ...rawBases,
-    ...requestedPartitions.map((partitionId) => partitionId.toLowerCase()),
-  ]);
-  rawBases.forEach((base, index) => {
-    if (canonicalIds[index] !== undefined) return;
-    const id = suffixedBrowserProfileId(base, new Set([...reserved, ...used]));
-    canonicalIds[index] = id;
-    used.add(id);
-  });
-
-  const partitionWinner = new Map<string, number>();
-  requestedPartitions.forEach((partitionId, index) => {
-    const folded = partitionId.toLowerCase();
-    const current = partitionWinner.get(folded);
-    if (current === undefined) {
-      partitionWinner.set(folded, index);
-      return;
-    }
-    const score = (candidate: number) => canonicalIds[candidate] === folded ? 1 : 0;
-    if (score(index) > score(current)) partitionWinner.set(folded, index);
-  });
-
-  let effectivePartitions = requestedPartitions.map((partitionId, index) =>
-    partitionWinner.get(partitionId.toLowerCase()) === index ? partitionId : canonicalIds[index]!,
-  );
-
-  const conflictingIdOwners = new Set<number>();
-  canonicalIds.forEach((id, owner) => {
-    effectivePartitions.forEach((partitionId, partitionOwner) => {
-      if (partitionOwner !== owner && partitionId.toLowerCase() === id) conflictingIdOwners.add(owner);
-    });
-  });
-  const unavailable = new Set([...reserved, ...used]);
-  for (const owner of conflictingIdOwners) {
-    const id = suffixedBrowserProfileId(rawBases[owner]!, unavailable);
-    canonicalIds[owner] = id;
-    unavailable.add(id);
-  }
-  if (conflictingIdOwners.size > 0) {
-    effectivePartitions = requestedPartitions.map((partitionId, index) =>
-      partitionWinner.get(partitionId.toLowerCase()) === index ? partitionId : canonicalIds[index]!,
-    );
-  }
-
-  const aliases = new Map<string, string>();
-  const canonical: BrowserProfile[] = profiles.map((profile, index) => {
-    const id = canonicalIds[index]!;
-    const partitionId = effectivePartitions[index]!;
-    const migrated: BrowserProfile = { id, name: profile.name };
-    if (profile.browser) migrated.browser = profile.browser;
-    if (partitionId !== id) migrated.partitionId = partitionId;
-    if (!aliases.has(profile.id)) aliases.set(profile.id, id);
-    return migrated;
-  });
-  return { profiles: canonical, aliases };
-}
-
-const legacyBrowserProfilesSchema = z.array(legacyBrowserProfileSchema).max(20);
-const storedBrowserProfilesSchema = legacyBrowserProfilesSchema.transform(
-  (profiles) => migrateStoredBrowserProfiles(profiles).profiles,
-);
-const browserProfilesSchema = z.array(browserProfileSchema).max(20).superRefine((profiles, ctx) => {
-  const seen = new Set<string>();
-  profiles.forEach((profile, index) => {
-    if (!seen.has(profile.id)) {
-      seen.add(profile.id);
-      return;
-    }
-    ctx.addIssue({
-      code: "custom",
-      path: [index, "id"],
-      message: `browser profile id ${profile.id} is duplicated`,
-    });
-  });
-});
 // Not strict: a stale client's unknown flag must be dropped, not fail the whole config.
 const featureConfigSchema = z.object({
   /** Bots may draft skills for your review. On unless false. */
@@ -232,7 +106,7 @@ const featureConfigSchema = z.object({
   /** Room jobs to several members run side by side, each in a thread of its own. On unless false. */
   parallelRoomJobs: z.boolean().optional(),
   acpPlanLines: z.boolean().optional(), // An ACP agent's plan as activity lines. Off unless true.
-}).extend({ agentsToolBridge: z.boolean().optional(), savedSteps: z.boolean().optional(), usbPhoneTakeover: z.boolean().optional(), cloudComputerAutoReplace: z.boolean().optional(), skillBurger: z.boolean().optional(), threadTabs: z.boolean().optional(), roomFeed: z.boolean().optional(), teamBoard: z.boolean().optional() }); // skillBurger: Skill Burgers in chat, the side menu and the bot panel, and the tools that run them, on unless false; threadTabs: a bot's threads as tabs above its chat, off unless true; roomFeed: a room's threads as one feed with the open thread beside it, off unless true; teamBoard: the Team Board on a Team Cloud (docs/team-board.md), off unless true; cloudComputerAutoReplace: set a dead or silent cloud computer aside (kept seven days with its files) and give its bot a new one by itself, on unless false (OMB_CLOUD_COMPUTER_AUTO_REPLACE wins); agentsToolBridge: the find_tool / use_tool bridge, off unless true; savedSteps: repeat a computer task from its saved steps, on unless false; usbPhoneTakeover: watch and take over the bots' USB phone, off unless true
+}).extend({ agentsToolBridge: z.boolean().optional(), savedSteps: z.boolean().optional(), cloudComputerAutoReplace: z.boolean().optional(), threadTabs: z.boolean().optional(), teamBoard: z.boolean().optional() }); // threadTabs: a bot's threads as tabs above its chat, off unless true; teamBoard: the Team Board on a Team Cloud (docs/team-board.md), off unless true; cloudComputerAutoReplace: set a dead or silent cloud computer aside (kept seven days with its files) and give its bot a new one by itself, on unless false (AI_BOT_CLOUD_COMPUTER_AUTO_REPLACE wins); agentsToolBridge: the find_tool / use_tool bridge, off unless true; savedSteps: repeat a computer task from its saved steps, on unless false
 const onboardingConfigSchema = z.object({
   completedAt: z.string().trim().max(40).optional(),
   version: z.number().int().min(0).max(1000).optional(),
@@ -378,7 +252,7 @@ const appConfigSchema = z.object({
     tidyHour: z.number().int().min(0).max(23).optional(),
   }).strict().optional(),
   threads: threadsConfigSchema.optional(), /** Burst mode on an open-source install; a Cloud's plan sets it instead. `maxParallel`: burst threads running at once (default 10). */ burst: z.object({ maxParallel: z.number().int().min(1).max(100).optional() }).strict().optional(),
-  /** Minimum days of decision-log month files kept; OMB_DECISION_RETENTION_DAYS wins. */
+  /** Minimum days of decision-log month files kept; AI_BOT_DECISION_RETENTION_DAYS wins. */
   decisions: z.object({ retentionDays: z.number().int().min(1).max(3650).optional() }).strict().optional(),
   loopGuard: loopGuardConfigSchema.optional(),
   safetyFloor: z.object({ enabled: z.boolean().optional() }).strict().optional(), // off by default: safetyFloorEnabled in server/safety-floor-gate.ts
@@ -454,15 +328,12 @@ export interface AppConfig extends HelperConfig {
   context?: { rebuildBytes?: number; compactAt?: number; autoCompact?: boolean; roomCompactAt?: number; roomSessions?: boolean; replayToolHistory?: boolean };
   memory?: { captureQuietMs?: number; tidyHour?: number };
   localVm?: { mode?: "shared" | "per-bot" | "pool"; maxInstances?: number; idleTimeoutMinutes?: number; preserveInstalledApps?: boolean; memoryGb?: number; cpus?: number };
-  features?: { skillAuthoring?: boolean; skillReview?: boolean; skillReviewSteps?: number; showToolCalls?: boolean; browser?: boolean; sharedComputers?: boolean; claudeUserMcp?: boolean; claudeUserSkills?: boolean; llmThreadTitles?: boolean; smartSetupChoices?: boolean; autoRecall?: boolean; skillsLibrary?: boolean; shareLearnedSkills?: "off" | "ask" | "auto"; roomMemoryCapture?: boolean; parallelRoomJobs?: boolean; acpPlanLines?: boolean; agentsToolBridge?: boolean; savedSteps?: boolean; usbPhoneTakeover?: boolean; cloudComputerAutoReplace?: boolean; skillBurger?: boolean; threadTabs?: boolean; roomFeed?: boolean; teamBoard?: boolean };
+  features?: { skillAuthoring?: boolean; skillReview?: boolean; skillReviewSteps?: number; showToolCalls?: boolean; browser?: boolean; sharedComputers?: boolean; claudeUserMcp?: boolean; claudeUserSkills?: boolean; llmThreadTitles?: boolean; smartSetupChoices?: boolean; autoRecall?: boolean; skillsLibrary?: boolean; shareLearnedSkills?: "off" | "ask" | "auto"; roomMemoryCapture?: boolean; parallelRoomJobs?: boolean; acpPlanLines?: boolean; agentsToolBridge?: boolean; savedSteps?: boolean; cloudComputerAutoReplace?: boolean; threadTabs?: boolean; teamBoard?: boolean };
   onboarding?: { completedAt?: string; version?: number; reelSeen?: boolean; hintsSeen?: string[]; firstTurnAt?: string };
   browserProfiles?: BrowserProfile[];
   browserEngine?: BrowserEngineConfig;
   instances?: InstanceConfigMap;
 }
-export type BrowserProfile = z.output<typeof browserProfileSchema> & {
-  partitionId?: string;
-};
 export type ConfigPatch = z.output<typeof appConfigPatchSchema>;
 
 /** Electron storage must use this, never the profile id. */
@@ -694,24 +565,24 @@ export function loadConfig(): AppConfig {
   }
   const env = { ...process.env };
   const fileProviders = structuredClone(cfg);
-  if (env.OMB_DESKTOP_PARENT === "1") {
+  if (env.AI_BOT_DESKTOP_PARENT === "1") {
     for (const { section, field, env: name } of PROVIDER_CREDENTIALS) {
       const value = (cfg as unknown as Record<string, Record<string, unknown> | undefined>)[section]?.[field];
       if (typeof value === "string" && (value.startsWith("credential:") || value === "")) delete env[name];
     }
   }
-  for (const [name, envName] of [["mistral", "MISTRAL_API_KEY"], ["cerebras", "CEREBRAS_API_KEY"], ["groq", "OMB_GROQ_API_KEY"], ["meta", "OMB_META_API_KEY"],
-    ["deepseek", "OMB_DEEPSEEK_API_KEY"], ["greenference", "OMB_GREENFERENCE_API_KEY"], ["modelgo", "OMB_MODELGO_API_KEY"], ["xai", "XAI_API_KEY"]] as const) {
+  for (const [name, envName] of [["mistral", "MISTRAL_API_KEY"], ["cerebras", "CEREBRAS_API_KEY"], ["groq", "AI_BOT_GROQ_API_KEY"], ["meta", "AI_BOT_META_API_KEY"],
+    ["deepseek", "AI_BOT_DEEPSEEK_API_KEY"], ["greenference", "AI_BOT_GREENFERENCE_API_KEY"], ["modelgo", "AI_BOT_MODELGO_API_KEY"], ["xai", "XAI_API_KEY"]] as const) {
     cfg[name] = { ...cfg[name], ...(env[envName] !== undefined ? { key: env[envName] } : {}) };
   }
   // Never ANTHROPIC_API_KEY: an operator's stray variable must not move every Claude bot onto API billing.
   cfg.anthropic = { ...cfg.anthropic };
-  if (env.OMB_ANTHROPIC_API_KEY !== undefined) cfg.anthropic.key = env.OMB_ANTHROPIC_API_KEY;
-  if (env.OMB_ANTHROPIC_API_URL !== undefined) cfg.anthropic.url = env.OMB_ANTHROPIC_API_URL;
+  if (env.AI_BOT_ANTHROPIC_API_KEY !== undefined) cfg.anthropic.key = env.AI_BOT_ANTHROPIC_API_KEY;
+  if (env.AI_BOT_ANTHROPIC_API_URL !== undefined) cfg.anthropic.url = env.AI_BOT_ANTHROPIC_API_URL;
   cfg.openai = { ...cfg.openai };
-  if (env.OMB_OPENAI_API_KEY !== undefined) cfg.openai.key = env.OMB_OPENAI_API_KEY;
+  if (env.AI_BOT_OPENAI_API_KEY !== undefined) cfg.openai.key = env.AI_BOT_OPENAI_API_KEY;
   cfg.openrouter = { ...cfg.openrouter };
-  if (env.OMB_OPENROUTER_API_KEY !== undefined) cfg.openrouter.key = env.OMB_OPENROUTER_API_KEY;
+  if (env.AI_BOT_OPENROUTER_API_KEY !== undefined) cfg.openrouter.key = env.AI_BOT_OPENROUTER_API_KEY;
   cfg.openaiCompat = { ...cfg.openaiCompat };
   if (env.OPENAI_COMPAT_API_KEY !== undefined) cfg.openaiCompat.key = env.OPENAI_COMPAT_API_KEY;
   if (env.OPENAI_COMPAT_URL !== undefined) cfg.openaiCompat.url = env.OPENAI_COMPAT_URL;
@@ -723,24 +594,24 @@ export function loadConfig(): AppConfig {
   if (env.OPENCODE_API_KEY !== undefined) cfg.opencodeGo.apiKey = env.OPENCODE_API_KEY;
   cfg.tts = { ...cfg.tts };
   
-  if (env.OMB_GEMINI_API_KEY !== undefined) cfg.tts.geminiKey = env.OMB_GEMINI_API_KEY;
-  if (env.OMB_CUSTOM_TTS_KEY !== undefined) cfg.tts.customKey = env.OMB_CUSTOM_TTS_KEY;
-  if (env.OMB_SILICONFLOW_TTS_KEY !== undefined) cfg.tts.siliconflowKey = env.OMB_SILICONFLOW_TTS_KEY;
-  if (env.OMB_QWEN_TTS_KEY !== undefined) cfg.tts!.qwenKey = env.OMB_QWEN_TTS_KEY;
-  if (env.OMB_DOUBAO_TTS_KEY !== undefined) cfg.tts!.doubaoKey = env.OMB_DOUBAO_TTS_KEY;
-  if (env.OMB_TENCENT_TTS_SECRET_ID !== undefined) cfg.tts!.tencentSecretId = env.OMB_TENCENT_TTS_SECRET_ID;
-  if (env.OMB_TENCENT_TTS_SECRET_KEY !== undefined) cfg.tts!.tencentSecretKey = env.OMB_TENCENT_TTS_SECRET_KEY;
-  if (env.OMB_MINIMAX_TTS_KEY !== undefined) cfg.tts.minimaxKey = env.OMB_MINIMAX_TTS_KEY;
+  if (env.AI_BOT_GEMINI_API_KEY !== undefined) cfg.tts.geminiKey = env.AI_BOT_GEMINI_API_KEY;
+  if (env.AI_BOT_CUSTOM_TTS_KEY !== undefined) cfg.tts.customKey = env.AI_BOT_CUSTOM_TTS_KEY;
+  if (env.AI_BOT_SILICONFLOW_TTS_KEY !== undefined) cfg.tts.siliconflowKey = env.AI_BOT_SILICONFLOW_TTS_KEY;
+  if (env.AI_BOT_QWEN_TTS_KEY !== undefined) cfg.tts!.qwenKey = env.AI_BOT_QWEN_TTS_KEY;
+  if (env.AI_BOT_DOUBAO_TTS_KEY !== undefined) cfg.tts!.doubaoKey = env.AI_BOT_DOUBAO_TTS_KEY;
+  if (env.AI_BOT_TENCENT_TTS_SECRET_ID !== undefined) cfg.tts!.tencentSecretId = env.AI_BOT_TENCENT_TTS_SECRET_ID;
+  if (env.AI_BOT_TENCENT_TTS_SECRET_KEY !== undefined) cfg.tts!.tencentSecretKey = env.AI_BOT_TENCENT_TTS_SECRET_KEY;
+  if (env.AI_BOT_MINIMAX_TTS_KEY !== undefined) cfg.tts.minimaxKey = env.AI_BOT_MINIMAX_TTS_KEY;
   cfg.decider = { ...cfg.decider };
-  if (env.OMB_JEV_API_KEY !== undefined) cfg.decider.key = env.OMB_JEV_API_KEY;
+  if (env.AI_BOT_JEV_API_KEY !== undefined) cfg.decider.key = env.AI_BOT_JEV_API_KEY;
   cfg.live = liveConfigWithEnv(cfg.live, env);
   cfg.imageGen = { ...cfg.imageGen };
-  if (env.OMB_SILICONFLOW_IMAGE_KEY !== undefined) cfg.imageGen.siliconflowKey = env.OMB_SILICONFLOW_IMAGE_KEY;
-  if (env.OMB_OPENAI_IMAGE_KEY !== undefined) cfg.imageGen.key = env.OMB_OPENAI_IMAGE_KEY;
-  if (env.OMB_CUSTOM_IMAGE_KEY !== undefined) cfg.imageGen.customApiKey = env.OMB_CUSTOM_IMAGE_KEY;
-  if (env.OMB_GEMINI_IMAGE_KEY !== undefined) cfg.imageGen.geminiKey = env.OMB_GEMINI_IMAGE_KEY;
-  if (env.OMB_SEEDREAM_IMAGE_KEY !== undefined) cfg.imageGen.seedreamKey = env.OMB_SEEDREAM_IMAGE_KEY;
-  if (env.OMB_BAILIAN_IMAGE_KEY !== undefined) cfg.imageGen.bailianKey = env.OMB_BAILIAN_IMAGE_KEY;
+  if (env.AI_BOT_SILICONFLOW_IMAGE_KEY !== undefined) cfg.imageGen.siliconflowKey = env.AI_BOT_SILICONFLOW_IMAGE_KEY;
+  if (env.AI_BOT_OPENAI_IMAGE_KEY !== undefined) cfg.imageGen.key = env.AI_BOT_OPENAI_IMAGE_KEY;
+  if (env.AI_BOT_CUSTOM_IMAGE_KEY !== undefined) cfg.imageGen.customApiKey = env.AI_BOT_CUSTOM_IMAGE_KEY;
+  if (env.AI_BOT_GEMINI_IMAGE_KEY !== undefined) cfg.imageGen.geminiKey = env.AI_BOT_GEMINI_IMAGE_KEY;
+  if (env.AI_BOT_SEEDREAM_IMAGE_KEY !== undefined) cfg.imageGen.seedreamKey = env.AI_BOT_SEEDREAM_IMAGE_KEY;
+  if (env.AI_BOT_BAILIAN_IMAGE_KEY !== undefined) cfg.imageGen.bailianKey = env.AI_BOT_BAILIAN_IMAGE_KEY;
   const signInEnv = signInFromEnv();
   if (signInEnv.admins || signInEnv.members) cfg.signIn = { ...cfg.signIn, ...signInEnv };
   for (const { section, field, env: name } of PROVIDER_CREDENTIALS) {
@@ -772,34 +643,34 @@ export function syncCredentialEnv(patch: Partial<Omit<AppConfig, "threads" | "ne
     [patch.xai?.key, "XAI_API_KEY"],
     [patch.mistral?.key, "MISTRAL_API_KEY"],
     [patch.cerebras?.key, "CEREBRAS_API_KEY"],
-    [patch.groq?.key, "OMB_GROQ_API_KEY"],
-    [patch.greenference?.key, "OMB_GREENFERENCE_API_KEY"], [patch.modelgo?.key, "OMB_MODELGO_API_KEY"],
-    [patch.meta?.key, "OMB_META_API_KEY"],
-    [patch.deepseek?.key, "OMB_DEEPSEEK_API_KEY"],
-    [patch.anthropic?.key, "OMB_ANTHROPIC_API_KEY"],
+    [patch.groq?.key, "AI_BOT_GROQ_API_KEY"],
+    [patch.greenference?.key, "AI_BOT_GREENFERENCE_API_KEY"], [patch.modelgo?.key, "AI_BOT_MODELGO_API_KEY"],
+    [patch.meta?.key, "AI_BOT_META_API_KEY"],
+    [patch.deepseek?.key, "AI_BOT_DEEPSEEK_API_KEY"],
+    [patch.anthropic?.key, "AI_BOT_ANTHROPIC_API_KEY"],
     [patch.openaiCompat?.key, "OPENAI_COMPAT_API_KEY"],
-    [patch.openai?.key, "OMB_OPENAI_API_KEY"],
-    [patch.openrouter?.key, "OMB_OPENROUTER_API_KEY"],
+    [patch.openai?.key, "AI_BOT_OPENAI_API_KEY"],
+    [patch.openrouter?.key, "AI_BOT_OPENROUTER_API_KEY"],
     [patch.box?.token, "BOX_TOKEN"],
     [patch.opencodeGo?.apiKey, "OPENCODE_API_KEY"],
-    [patch.tts?.geminiKey, "OMB_GEMINI_API_KEY"],
-    [patch.tts?.customKey, "OMB_CUSTOM_TTS_KEY"],
-    [patch.tts?.siliconflowKey, "OMB_SILICONFLOW_TTS_KEY"],
-    [patch.imageGen?.siliconflowKey, "OMB_SILICONFLOW_IMAGE_KEY"],
-    [patch.tts?.qwenKey, "OMB_QWEN_TTS_KEY"],
-    [patch.tts?.doubaoKey, "OMB_DOUBAO_TTS_KEY"],
-    [patch.tts?.tencentSecretId, "OMB_TENCENT_TTS_SECRET_ID"],
-    [patch.tts?.tencentSecretKey, "OMB_TENCENT_TTS_SECRET_KEY"],
-    [patch.live?.qwenKey, "OMB_QWEN_LIVE_KEY"],
-    [patch.live?.doubaoKey, "OMB_DOUBAO_LIVE_KEY"],
-    [patch.tts?.minimaxKey, "OMB_MINIMAX_TTS_KEY"],
-    [patch.decider?.key, "OMB_JEV_API_KEY"],
-    [patch.imageGen?.key, "OMB_OPENAI_IMAGE_KEY"],
-    [patch.imageGen?.customApiKey, "OMB_CUSTOM_IMAGE_KEY"],
-    [patch.imageGen?.geminiKey, "OMB_GEMINI_IMAGE_KEY"],
-    [patch.imageGen?.seedreamKey, "OMB_SEEDREAM_IMAGE_KEY"],
-    [patch.imageGen?.bailianKey, "OMB_BAILIAN_IMAGE_KEY"],
-    [patch.live?.key, "OMB_OPENAI_LIVE_KEY"]];
+    [patch.tts?.geminiKey, "AI_BOT_GEMINI_API_KEY"],
+    [patch.tts?.customKey, "AI_BOT_CUSTOM_TTS_KEY"],
+    [patch.tts?.siliconflowKey, "AI_BOT_SILICONFLOW_TTS_KEY"],
+    [patch.imageGen?.siliconflowKey, "AI_BOT_SILICONFLOW_IMAGE_KEY"],
+    [patch.tts?.qwenKey, "AI_BOT_QWEN_TTS_KEY"],
+    [patch.tts?.doubaoKey, "AI_BOT_DOUBAO_TTS_KEY"],
+    [patch.tts?.tencentSecretId, "AI_BOT_TENCENT_TTS_SECRET_ID"],
+    [patch.tts?.tencentSecretKey, "AI_BOT_TENCENT_TTS_SECRET_KEY"],
+    [patch.live?.qwenKey, "AI_BOT_QWEN_LIVE_KEY"],
+    [patch.live?.doubaoKey, "AI_BOT_DOUBAO_LIVE_KEY"],
+    [patch.tts?.minimaxKey, "AI_BOT_MINIMAX_TTS_KEY"],
+    [patch.decider?.key, "AI_BOT_JEV_API_KEY"],
+    [patch.imageGen?.key, "AI_BOT_OPENAI_IMAGE_KEY"],
+    [patch.imageGen?.customApiKey, "AI_BOT_CUSTOM_IMAGE_KEY"],
+    [patch.imageGen?.geminiKey, "AI_BOT_GEMINI_IMAGE_KEY"],
+    [patch.imageGen?.seedreamKey, "AI_BOT_SEEDREAM_IMAGE_KEY"],
+    [patch.imageGen?.bailianKey, "AI_BOT_BAILIAN_IMAGE_KEY"],
+    [patch.live?.key, "AI_BOT_OPENAI_LIVE_KEY"]];
   for (const [value, name] of secrets) {
     if (value === undefined) continue;
     if (value) process.env[name] = value;
@@ -807,7 +678,7 @@ export function syncCredentialEnv(patch: Partial<Omit<AppConfig, "threads" | "ne
   }
   const settings: Array<[value: string | undefined, name: string]> = [
     [patch.openaiCompat?.url, "OPENAI_COMPAT_URL"],
-    [patch.anthropic?.url, "OMB_ANTHROPIC_API_URL"],
+    [patch.anthropic?.url, "AI_BOT_ANTHROPIC_API_URL"],
     [patch.openaiCompat?.model, "OPENAI_COMPAT_MODEL"],
     [patch.openaiCompat?.provider, "OPENAI_COMPAT_PROVIDER"],
     ...liveSettingEnv(patch.live),
@@ -820,6 +691,8 @@ export function syncCredentialEnv(patch: Partial<Omit<AppConfig, "threads" | "ne
 }
 
 import { WORKSPACE_CREDENTIAL_ENV, CONTROL_PLANE_ENV, CONTROL_PLANE_ENV_PREFIX, stripControlPlaneEnv, stripWorkspaceCredentialEnv, PROVIDER_CREDENTIAL_ENV, OPENCODE_PROVIDER_ENV } from "./credential-env.ts";
+import { migrateStoredBrowserProfiles, legacyBrowserProfilesSchema, storedBrowserProfilesSchema, browserProfilesSchema, type BrowserProfile } from "./browser-profile-config.ts";
+export type { BrowserProfile } from "./browser-profile-config.ts";
 export { WORKSPACE_CREDENTIAL_ENV, CONTROL_PLANE_ENV, CONTROL_PLANE_ENV_PREFIX, stripControlPlaneEnv, stripWorkspaceCredentialEnv, PROVIDER_CREDENTIAL_ENV, OPENCODE_PROVIDER_ENV };
 
 export const OPENCODE_PROVIDER_KEY_LIMIT = 20;
@@ -831,10 +704,10 @@ function openCodeProviderKeyNameRefusal(name: string): string | undefined {
     return "Use the name the provider reads its key from: capitals, ending in _API_KEY, _KEY or _TOKEN, such as VENICE_API_KEY.";
   }
   if (name === "OPENCODE_API_KEY") return "Save the OpenCode key in the OpenCode API key box instead.";
-  const reserved = name.startsWith("OPENCODE_") || name.startsWith("OMB_")
+  const reserved = name.startsWith("OPENCODE_") || name.startsWith("AI_BOT_")
     || (WORKSPACE_CREDENTIAL_ENV as readonly string[]).includes(name)
     || ((PROVIDER_CREDENTIAL_ENV as readonly string[]).includes(name) && !(OPENCODE_PROVIDER_ENV as readonly string[]).includes(name));
-  return reserved ? `OpenMaus keeps ${name} for itself, so OpenCode can't be given it here. Put this key in opencode.json instead.` : undefined;
+  return reserved ? `AI Bot keeps ${name} for itself, so OpenCode can't be given it here. Put this key in opencode.json instead.` : undefined;
 }
 
 export function openCodeProviderKeys(cfg: Pick<AppConfig, "opencodeGo">): Record<string, string> {
@@ -1080,6 +953,7 @@ export function withInstanceCli(
 
 /** Materialize defaults without freezing injected workspace settings or secrets. */
 export function persistableInstanceConfigs(cfg: AppConfig): InstanceConfigMap {
+  if (cfg.instances) cfg = { ...cfg, instances: splitNativeAppSources(cfg.instances) };
   const map = instanceConfigs(cfg);
   for (const [id, entry] of Object.entries(map)) {
     const environment = cfg.instances?.[id]?.environment;
@@ -1093,6 +967,9 @@ export function persistableInstanceConfigs(cfg: AppConfig): InstanceConfigMap {
   for (const [id, entry] of Object.entries(map)) {
     if (cfg.instances?.[id]?.environment) entry.environment = { ...cfg.instances[id].environment };
     else delete entry.environment;
+  }
+  for (const [id, entry] of Object.entries(cfg.instances ?? {})) {
+    if (entry.driver === "antigravityAgent") map[id] = structuredClone(entry);
   }
   return map;
 }
@@ -1175,9 +1052,9 @@ function injectedEnvironment(cfg: AppConfig, instanceId: string, driver: string)
   if (driver === "grok" && cfg.xai?.key) environment.set("XAI_API_KEY", cfg.xai.key);
   if (driver === "claudeAgent") for (const [name, value] of Object.entries(anthropicKeyEnv(cfg.anthropic, instanceId === CLAUDE_API_INSTANCE))) environment.set(name, value);
   if (driver === "openai-compat" && instanceId === OPENAI_API_INSTANCE) {
-    if (cfg.openai?.key) environment.set("OMB_OPENAI_API_KEY", cfg.openai.key);
+    if (cfg.openai?.key) environment.set("AI_BOT_OPENAI_API_KEY", cfg.openai.key);
   } else if (driver === "openai-compat" && instanceId === OPENROUTER_API_INSTANCE) {
-    if (cfg.openrouter?.key) environment.set("OMB_OPENROUTER_API_KEY", cfg.openrouter.key);
+    if (cfg.openrouter?.key) environment.set("AI_BOT_OPENROUTER_API_KEY", cfg.openrouter.key);
   } else {
     if (driver === "openai-compat" && cfg.openaiCompat?.key)
       environment.set("OPENAI_COMPAT_API_KEY", cfg.openaiCompat.key);
@@ -1192,8 +1069,9 @@ function injectedEnvironment(cfg: AppConfig, instanceId: string, driver: string)
 }
 
 export function instanceConfigs(cfg: AppConfig): InstanceConfigMap {
-  const configured = cfg.instances && Object.keys(cfg.instances).length ? cfg.instances : null;
+  const configured = cfg.instances && Object.keys(cfg.instances).length ? splitNativeAppSources(cfg.instances) : null;
   const map: InstanceConfigMap = withoutComputerEngine(configured ? { ...configured } : { ...DEFAULT_FLEET });
+  for (const [id, entry] of Object.entries(map)) if (entry.driver === "antigravityAgent") delete map[id];
   if (!Object.hasOwn(map, PI_AGENT_INSTANCE)) map[PI_AGENT_INSTANCE] = { driver: PI_AGENT_DRIVER, displayName: "Pi Agent" };
   if (!Object.hasOwn(map, "openaiCompat") && (cfg.openaiCompat?.url || cfg.openaiCompat?.key || cfg.openaiCompat?.model)) {
     map.openaiCompat = { driver: "openai-compat", displayName: "OpenAI-compatible" };

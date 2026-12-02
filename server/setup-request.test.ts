@@ -39,6 +39,8 @@ describe("the Set me up offer", () => {
     const other = s.store.createTask(s.bot.id, "Another chat", false)!;
     expect(openSetupOffer(s.store, s.bot.id, other.threadId)).toBeNull();
     s.store.patchBot(s.bot.id, { description: "Files bugs." });
+    expect(openSetupOffer(s.store, s.bot.id, s.threadId)).not.toBeNull();
+    s.store.patchBot(s.bot.id, { soul: "Files bugs." });
     expect(openSetupOffer(s.store, s.bot.id, s.threadId)).toBeNull();
   });
 
@@ -78,6 +80,31 @@ describe("the Set me up offer", () => {
 });
 
 describe("pressing Set me up", () => {
+  it("recognizes an explicit setup command from the stored line, before queued Data context is added", () => {
+    const s = setup();
+    const line = s.say("/setup sort my inbox", s.threadId, { dataContext: { cardId: "queue-result" } });
+    const marked = s.turn(line);
+    expect(marked).toMatchObject({ text: line.text, setupRequest: true, dataContext: line.dataContext });
+    expect(setupTurnText(marked!, false)).toMatch(/^\/setup sort my inbox\n\n<data-context>/);
+    expect(s.store.messagesFor(s.threadId).find(row => row.id === line.id)?.text).toBe(line.text);
+  });
+
+  it("does not turn automated, relayed, peer or tool-less commands into setup requests", () => {
+    const s = setup();
+    expect(s.take(s.say("/setup automated"), { person: false })).toBe(false);
+    expect(s.take(s.say("/setup relayed", s.threadId, { relayed: true }))).toBe(false);
+    expect(s.take(s.say("/setup peer", s.threadId, { peerAsk: { botId: "b2", name: "Kit" } }))).toBe(false);
+    expect(s.take(s.say("/setup without tools"), { mounted: false })).toBe(false);
+  });
+
+  it("consumes a pending setup request once when the person explicitly types the command", () => {
+    const s = setup();
+    expect(askForSetup(s.store, s.bot.id, s.threadId, "en").ok).toBe(true);
+    expect(s.take(s.say("/setup sort my inbox"))).toBe(true);
+    expect(s.waiting()).toBeUndefined();
+    expect(s.take(s.say("thanks"))).toBe(false);
+  });
+
   it("answers Something else at once with the bot's own line and marks the conversation, keeping the card", () => {
     const s = setup();
     const pressed = askForSetup(s.store, s.bot.id, s.threadId, "en");
@@ -109,7 +136,7 @@ describe("pressing Set me up", () => {
     const s = setup();
     s.store.patchBot(s.bot.id, { soul: "Only water the garden." });
     expect(askForSetup(s.store, s.bot.id, s.threadId, "en")).toEqual({
-      ok: false, status: 409, error: "This bot already has instructions. To change its job, type /setup and what you'd like it to do.", errorKey: "serverError.setup.hasInstructions",
+      ok: false, status: 409, error: "This bot already has role instructions. To change its job, type /setup and what you'd like it to do.", errorKey: "serverError.setup.hasInstructions",
     });
     const fresh = setup();
     fresh.take(fresh.say("hello"));
@@ -125,10 +152,10 @@ describe("pressing Set me up", () => {
     expect(s.waiting()).toEqual({ at: expect.any(Number), by: "member-a" });
   });
 
-  it("speaks the app's language", () => {
+  it("uses English when a saved app language has been retired", () => {
     const s = setup();
     const pressed = askForSetup(s.store, s.bot.id, s.threadId, "pt-BR");
-    expect(pressed.ok && "message" in pressed && pressed.message.text).toMatch(/^Ótimo\./);
+    expect(pressed.ok && "message" in pressed && pressed.message.text).toMatch(/^Great\./);
   });
 });
 
@@ -216,7 +243,7 @@ describe("the line after the press", () => {
   it("clears without setting up when the bot was given instructions after the press", () => {
     const s = setup();
     askForSetup(s.store, s.bot.id, s.threadId, "en");
-    s.store.patchBot(s.bot.id, { description: "Files bugs." });
+    s.store.patchBot(s.bot.id, { soul: "Files bugs." });
     const line = s.say("sort my inbox");
     expect(s.take(line)).toBe(false);
     expect(s.waiting()).toBeUndefined();

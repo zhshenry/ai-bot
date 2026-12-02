@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,16 +11,13 @@ vi.mock("node:child_process", async (importOriginal) => ({
   spawn: (file, args, options) => {
     const proc = new EventEmitter();
     const arg = flag => args[args.indexOf(flag) + 1];
-    if (args.includes("-File")) {
-      // Windows: the helper talks over pipes. A copy of its script is read while it runs.
-      proc.stdout = Object.assign(new EventEmitter(), { setEncoding: () => {} });
-      proc.stdin = Object.assign(new EventEmitter(), { written: [], write(data) { this.written.push(data); return true; } });
-      proc.kill = () => { proc.killed = true; return true; };
-      const script = arg("-File");
-      fixture.launches.push({ proc, file, args, options, script, scriptText: readFileSync(script, "utf8") });
-    } else {
-      fixture.launches.push({ proc, args, output: arg("-o"), stop: arg("--stop-file"), finish: arg("--finish-file") });
-    }
+    expect(args).toContain("-File");
+    // Windows: the helper talks over pipes. A copy of its script is read while it runs.
+    proc.stdout = Object.assign(new EventEmitter(), { setEncoding: () => {} });
+    proc.stdin = Object.assign(new EventEmitter(), { written: [], write(data) { this.written.push(data); return true; } });
+    proc.kill = () => { proc.killed = true; return true; };
+    const script = arg("-File");
+    fixture.launches.push({ proc, file, args, options, script, scriptText: readFileSync(script, "utf8") });
     fixture.onLaunch();
     return proc;
   },
@@ -47,7 +44,7 @@ const launch = async () => {
   return { ...fixture.launches.at(-1), events, win, contents, close };
 };
 const pageListeners = session => PAGE_GONE.map(event => session.contents.listenerCount(event));
-const emit = (session, line) => appendFileSync(session.output, `${JSON.stringify(line)}\n`);
+const emit = (session, line) => session.proc.stdout.emit("data", `${JSON.stringify(line)}\r\n`);
 
 beforeEach(() => {
   Object.defineProperty(process, "platform", { value: "win32" });
@@ -59,7 +56,7 @@ afterEach(() => {
   Object.defineProperty(process, "platform", { value: platform });
 });
 
-describe.skipIf(platform === "win32")("native speech file transport", () => {
+describe("native speech session ownership", () => {
   it("assembles utterances before delivering them and keeps partials partial for calls", async () => {
     const session = await launch();
     emit(session, { text: "最初の文章。", partial: true, utteranceFinal: true, speechStart: 0 });
@@ -72,13 +69,13 @@ describe.skipIf(platform === "win32")("native speech file transport", () => {
       { channel: "speech:transcript", body: { text: "最初の文章。 次の文章。", partial: false } },
       { channel: "speech:end", body: { code: 0, reason: "completed" } },
     ]);
-    expect(existsSync(session.output)).toBe(false);
+    expect(existsSync(session.script)).toBe(false);
   });
 
   it("rejects results and close events from a stopped session", async () => {
     const session = await launch();
     stopSpeech();
-    expect(existsSync(session.stop)).toBe(true);
+    expect(session.proc.killed).toBe(true);
     emit(session, { text: "停止後の認識結果", partial: false });
     session.proc.emit("close", 0);
     expect(session.events).toEqual([]);
@@ -98,8 +95,8 @@ describe.skipIf(platform === "win32")("native speech file transport", () => {
   it("keeps push-to-talk finish separate from cancellation", async () => {
     const session = await launch();
     finishSpeech();
-    expect(existsSync(session.finish)).toBe(true);
-    expect(existsSync(session.stop)).toBe(false);
+    expect(session.proc.stdin.written).toEqual(["finish\n"]);
+    expect(session.proc.killed).not.toBe(true);
     emit(session, { text: "確定結果", partial: false });
     session.proc.emit("close", 0);
     expect(session.events[0].body.text).toBe("確定結果");
@@ -109,13 +106,12 @@ describe.skipIf(platform === "win32")("native speech file transport", () => {
     const heard = { lines: [], ends: [], replaced: 0 };
     return { heard, sink: { transcript: line => heard.lines.push(line), end: info => heard.ends.push(info), replaced: () => { heard.replaced += 1; } } };
   };
-  const flag = (session, name) => session.args.includes(name) ? session.args[session.args.indexOf(name) + 1] : undefined;
 
-  it("delivers a sink's session to the sink and tells the helper which keys end it", async () => {
+  it("delivers a sink's session without delegating key handling to the Windows helper", async () => {
     const { heard, sink } = sinkOf();
     await start(sink, { finishOnRelease: ["control", "option"] });
     const session = fixture.launches.at(-1);
-    expect(flag(session, "--finish-on-release")).toBe("control,option");
+    expect(session.args).not.toContain("--finish-on-release");
     expect(speechBusy()).toBe(true);
     emit(session, { text: "what's on today", partial: false });
     session.proc.emit("close", 0);
@@ -138,26 +134,26 @@ describe.skipIf(platform === "win32")("native speech file transport", () => {
     const session = fixture.launches.at(-1);
     const page = { isDestroyed: () => false, webContents: { send: () => {} } };
     stopSpeech(page); finishSpeech(page); stopSpeech(null);
-    expect(existsSync(session.stop)).toBe(false);
-    expect(existsSync(session.finish)).toBe(false);
-    finishSpeech(sink); expect(existsSync(session.finish)).toBe(true);
-    stopSpeech(sink); expect(existsSync(session.stop)).toBe(true);
+    expect(session.proc.killed).not.toBe(true);
+    expect(session.proc.stdin.written).toEqual([]);
+    finishSpeech(sink); expect(session.proc.stdin.written).toEqual(["finish\n"]);
+    stopSpeech(sink); expect(session.proc.killed).toBe(true);
     expect(speechBusy()).toBe(false);
   });
   it("a window's stop and finish reach the session that window started", async () => {
     const session = await launch();
     finishSpeech(session.win);
-    expect(existsSync(session.finish)).toBe(true);
+    expect(session.proc.stdin.written).toEqual(["finish\n"]);
     stopSpeech(session.win);
-    expect(existsSync(session.stop)).toBe(true);
+    expect(session.proc.killed).toBe(true);
     expect(speechBusy()).toBe(false);
   });
   it("another window's stop and finish leave a window's session alone", async () => {
     const session = await launch();
     const other = { isDestroyed: () => false, webContents: { send: () => {} } };
     stopSpeech(other); finishSpeech(other);
-    expect(existsSync(session.stop)).toBe(false);
-    expect(existsSync(session.finish)).toBe(false);
+    expect(session.proc.killed).not.toBe(true);
+    expect(session.proc.stdin.written).toEqual([]);
     expect(speechBusy()).toBe(true);
   });
   it("a window that closes stops the session it started, and an ended session lets go of its window", async () => {
@@ -165,7 +161,7 @@ describe.skipIf(platform === "win32")("native speech file transport", () => {
     expect(session.win.listenerCount("closed")).toBe(1);
     expect(pageListeners(session)).toEqual([1, 1]);
     session.close();
-    expect(existsSync(session.stop)).toBe(true);
+    expect(session.proc.killed).toBe(true);
     expect(speechBusy()).toBe(false);
     expect(() => session.proc.emit("close", 0)).not.toThrow();
     expect(session.events).toEqual([]);
@@ -175,10 +171,10 @@ describe.skipIf(platform === "win32")("native speech file transport", () => {
   it("a window's page that reloads or navigates away stops the session it started; a route change inside the page does not", async () => {
     const session = await launch();
     session.contents.emit("did-navigate-in-page", {}, "http://127.0.0.1:8799/#/settings");
-    expect(existsSync(session.stop)).toBe(false);
+    expect(session.proc.killed).not.toBe(true);
     expect(speechBusy()).toBe(true);
     session.contents.emit("did-navigate", {}, "http://127.0.0.1:8799/");
-    expect(existsSync(session.stop)).toBe(true);
+    expect(session.proc.killed).toBe(true);
     expect(speechBusy()).toBe(false);
     session.proc.emit("close", 0);
     expect(session.events).toEqual([]);
@@ -188,7 +184,7 @@ describe.skipIf(platform === "win32")("native speech file transport", () => {
   it("a window's page whose renderer goes away stops the session it started", async () => {
     const session = await launch();
     session.contents.emit("render-process-gone", {}, { reason: "crashed" });
-    expect(existsSync(session.stop)).toBe(true);
+    expect(session.proc.killed).toBe(true);
     expect(speechBusy()).toBe(false);
     session.proc.emit("close", 0);
     expect(session.win.listenerCount("closed")).toBe(0);
@@ -208,15 +204,24 @@ describe.skipIf(platform === "win32")("native speech file transport", () => {
     first.proc.emit("close", 0);
     for (const event of PAGE_GONE) first.contents.emit(event, {});
     first.close();
-    expect(existsSync(second.stop)).toBe(false);
+    expect(second.proc.killed).not.toBe(true);
     expect(speechBusy()).toBe(true);
   });
-  it("passes only known release modifiers", async () => {
+  it("keeps key-release handling outside the Windows recognizer", async () => {
     await start(sinkOf().sink, { finishOnRelease: ["control", "hyper", "control"] });
-    expect(flag(fixture.launches.at(-1), "--finish-on-release")).toBe("control");
+    expect(fixture.launches.at(-1).args).not.toContain("--finish-on-release");
     await start(sinkOf().sink, { finishOnRelease: ["hyper"] });
     expect(fixture.launches.at(-1).args).not.toContain("--finish-on-release");
   });
+});
+
+it("reports unavailable native speech on Linux without starting a helper", () => {
+  Object.defineProperty(process, "platform", { value: "linux" });
+  const sink = { transcript: vi.fn(), end: vi.fn(), replaced: vi.fn() };
+  startSpeech(sink);
+  expect(sink.end).toHaveBeenCalledExactlyOnceWith({ code: 2, reason: "unsupported-platform" });
+  expect(fixture.launches).toEqual([]);
+  expect(speechBusy()).toBe(false);
 });
 
 describe("Windows speech helper", () => {

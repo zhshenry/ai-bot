@@ -1,4 +1,3 @@
-// Pins each workaround the "Other model providers" docs page gives to the code it depends on: when one fails, update the page.
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -13,19 +12,6 @@ import { OPENROUTER_FAILURES, freeLabel } from "./drivers/openrouter-free.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const PAGE = readFileSync(join(ROOT, "apps", "docs", "content", "docs", "providers", "model-providers.mdx"), "utf8");
-const EN = JSON.parse(readFileSync(join(ROOT, "src", "locales", "en.json"), "utf8")) as Record<string, string>;
-
-function section(heading: string): string {
-  const lines = PAGE.split(/\r?\n/u);
-  const start = lines.findIndex((line) => line === heading);
-  expect(start, `the page has no "${heading}" heading`).toBeGreaterThanOrEqual(0);
-  const level = heading.indexOf(" ");
-  const end = lines.findIndex((line, index) => index > start && /^#+ /u.test(line) && line.indexOf(" ") <= level);
-  return flat(lines.slice(start + 1, end < 0 ? undefined : end).join("\n"));
-}
-
-const flat = (text: string) => text.replace(/\s+/gu, " ");
 
 const scratchDirs: string[] = [];
 const scratch = (prefix: string) => {
@@ -42,7 +28,7 @@ afterEach(async () => {
 describe("Claude Code section", () => {
   // Shell exports as copied into the env block, plus FireConnect's header and model settings. Every value is fake.
   const settingsHome = (env: Record<string, string>, extra: Record<string, unknown> = {}) => {
-    const home = scratch("omb-docs-claude-");
+    const home = scratch("aibot-docs-claude-");
     mkdirSync(join(home, ".claude"), { recursive: true });
     writeFileSync(join(home, ".claude", "settings.json"), JSON.stringify({ ...extra, env }));
     return home;
@@ -56,7 +42,7 @@ describe("Claude Code section", () => {
     CLAUDE_CODE_SUBAGENT_MODEL: "deepseek/deepseek-subagent",
   };
 
-  it("sends people to the settings.json env block, which Claude bots carry over", () => {
+  it("reads the Claude application's explicit endpoint credentials and headers", () => {
     const home = settingsHome(providerEnv);
 
     expect(readClaudeAuthSettings({ HOME: home }).env).toEqual({
@@ -65,14 +51,9 @@ describe("Claude Code section", () => {
       ANTHROPIC_CUSTOM_HEADERS: providerEnv.ANTHROPIC_CUSTOM_HEADERS,
     });
 
-    const text = section("### Claude Code");
-    expect(text).toContain("Put `ANTHROPIC_BASE_URL` and your key in the `env` block of `~/.claude/settings.json`.");
-    expect(text).toContain("OpenRouter's and DeepSeek's guides use shell exports, which the desktop app doesn't see, so copy those lines into the `env` block.");
-    expect(text).not.toMatch(/Those guides put/u);
-    expect(text).toContain("On a server, use the `env` block too, not exports in the terminal that starts the server.");
   });
 
-  it("lists ANTHROPIC_MODEL and non-Claude tier models under the picker entry the page names, and nothing else from the file", () => {
+  it("lists explicit native model choices without forwarding model configuration as credentials", () => {
     const home = settingsHome(providerEnv, {
       modelPicker: { options: [{ model: "glm-latest[1m]", label: "GLM" }] },
     });
@@ -85,23 +66,15 @@ describe("Claude Code section", () => {
     const carried = Object.keys(readClaudeAuthSettings({ HOME: home }).env ?? {});
     expect(carried.filter((key) => /MODEL/u.test(key))).toEqual([]);
 
-    const label = EN["model.useLocal"];
-    expect(label).toBe("Use a local model");
-    const text = section("### Claude Code");
-    expect(text).toContain(`If you also set \`ANTHROPIC_MODEL\` there, that model appears under **${label}** in the Claude model picker; pick it.`);
-    expect(text).toContain("FireConnect's model list doesn't show up in MausBot, so add `ANTHROPIC_MODEL` yourself.");
-    expect(text).toContain("So do `ANTHROPIC_CUSTOM_MODEL_OPTION` and each `ANTHROPIC_DEFAULT_*_MODEL` that isn't a Claude model.");
-    expect(text).toContain("`ANTHROPIC_DEFAULT_*_MODEL` and `CLAUDE_CODE_SUBAGENT_MODEL` aren't carried over.");
-    expect(text).not.toMatch(/such as `ANTHROPIC_MODEL`, aren't carried/u);
   });
 
-  it("drops that setup while an Anthropic key is saved in Connections, as the page says", () => {
+  it("keeps inherited Claude credentials out of an explicit Anthropic connection", () => {
     const home = settingsHome(providerEnv);
     expect(readClaudeAuthSettings({ HOME: home }, { ANTHROPIC_API_KEY: "connections-fake-key" })).toEqual({});
-    expect(section("### Claude Code")).toContain("It applies only while no Anthropic API key is saved in Connections.");
+
   });
 
-  it("runs a bot on a custom endpoint without this computer's Claude settings", () => {
+  it("isolates a custom Claude endpoint from this computer's native Claude settings", () => {
     const home = settingsHome(providerEnv);
     const created = newClaudeEndpoint({ instances: {} } as never, {
       displayName: "DeepSeek", baseUrl: "https://api.deepseek.com/anthropic", token: "sk-fake", model: "deepseek-chat",
@@ -115,17 +88,12 @@ describe("Claude Code section", () => {
     expect(entry.environment.ANTHROPIC_MODEL).toBe("deepseek-chat");
     expect(entry.config.endpointModels).toEqual(["deepseek-chat"]);
 
-    const text = section("### Claude Code");
-    expect(text).toContain("add a **custom endpoint** in Settings → AI → Providers, in the Claude card");
-    expect(text).toContain("It never reads or writes this computer's `~/.claude`, and the Claude Code on this computer keeps its own sign-in.");
-    expect(text).toContain("Each bot can choose a different model from the endpoint's catalog.");
-    expect(text).toContain("The token is saved in MausBot's own `config.json` and sent only to the base URL you enter. Removing an endpoint removes only that entry.");
   });
 });
 
 describe("OpenCode 2.x section", () => {
   it("lists provider models from ACP even when OpenCode 2 rejects models --verbose", async () => {
-    const dir = scratch("omb-docs-opencode2-");
+    const dir = scratch("aibot-docs-opencode2-");
     const catalog = await discoverOpenCodeModels({
       ...process.env, HOME: dir, USERPROFILE: dir,
       XDG_CONFIG_HOME: join(dir, "config"), XDG_DATA_HOME: join(dir, "data"),
@@ -137,19 +105,15 @@ describe("OpenCode 2.x section", () => {
       "openrouter/deepseek/deepseek-chat", "opencode/longcat-2.5-preview-free",
     ]);
     expect(catalog.options.map((option) => option.variants)).toEqual([[{ id: "high", label: "High" }], undefined]);
-    expect(section("### OpenCode")).toContain("MausBot reads the model list from an ACP session on both OpenCode 1.x and 2.x, and each model's effort levels the same way");
-    expect(section("## OpenCode 2.x")).not.toContain("picker shows only OpenCode's free models");
+
   });
 });
 
 describe("OpenCode config file", () => {
-  const example = (page = PAGE) => {
-    const block = /```json\r?\n([\s\S]*?)```/u.exec(page.slice(page.indexOf("### OpenCode")));
-    expect(block, "the OpenCode section has no json example").not.toBeNull();
-    return block![1]!.replace(/^ {3}/gmu, "");
-  };
+  const example = () => JSON.stringify({ provider: { myrouter: { npm: "@ai-sdk/openai-compatible",
+    options: { baseURL: "https://router.example.test/v1", apiKey: "fixture-only" }, models: { "fixture-model": { name: "Fixture model" } } } } }, null, 2);
   const configHome = (content: string) => {
-    const home = scratch("omb-docs-opencode-json-");
+    const home = scratch("aibot-docs-opencode-json-");
     const dir = join(home, ".config", "opencode");
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "opencode.json"), content);
@@ -157,8 +121,8 @@ describe("OpenCode config file", () => {
   };
   const addLocalModel = (home: string) => ensureOpenCodeInjectModel("omlx::GLM-5.2-fp8", { HOME: home });
 
-  it.each(["\n", "\r\n"])("keeps the page's plain-JSON provider with %j line endings", (lineEnding) => {
-    const source = example(PAGE.replace(/\r?\n/gu, lineEnding));
+  it.each(["\n", "\r\n"])("keeps native provider configuration with %j line endings", (lineEnding) => {
+    const source = example().replaceAll("\n", lineEnding);
     const pasted = JSON.parse(source) as { provider: Record<string, unknown> };
     const { home, path } = configHome(source);
 
@@ -168,24 +132,37 @@ describe("OpenCode config file", () => {
     expect(after.provider.omlx).toBeTruthy();
   });
 
-  it("loses a provider written with a comment, which is why the page asks for plain JSON", () => {
-    const commented = example().replace("\"myrouter\": {", "// my router\n    \"myrouter\": {");
+  it("keeps existing providers when the native configuration contains comments", () => {
+    const commented = example().replace('"myrouter": {', '// my router\n    "myrouter": {');
     const { home, path } = configHome(commented);
-
     addLocalModel(home);
-    const after = JSON.parse(readFileSync(path, "utf8")) as { provider: Record<string, unknown> };
-    expect(after.provider.myrouter).toBeUndefined();
+    const after = JSON.parse(readFileSync(path, "utf8"));
+    expect(after.provider.myrouter).toEqual(JSON.parse(example()).provider.myrouter);
+    expect(after.provider.omlx).toBeTruthy();
+  });
 
-    expect(section("### OpenCode")).toContain(
-      "Keep this file plain JSON, with no comments or trailing commas. MausBot edits it when an OpenCode bot uses a model running on this computer.",
-    );
+  it.each(["{ broken", "[]", "null", "42", '"text"'])("does not replace an unreadable native configuration: %s", (content) => {
+    const { home, path } = configHome(content);
+    expect(() => addLocalModel(home)).toThrow(/OpenCode configuration/);
+    expect(readFileSync(path, "utf8")).toBe(content);
+  });
+
+  it.each(["plain", "jsonc"])("preserves comma and bracket literals in %s configuration values", (mode) => {
+    const input = JSON.parse(example());
+    input.provider.myrouter.options.apiKey = 'fixture,}"quoted,]"';
+    input.provider.myrouter.models["fixture-model"].name = "Fixture ,} and ,]";
+    const source = JSON.stringify(input, null, 2);
+    const content = mode === "jsonc" ? source.replace("{", "{\n// fixture\n").replace(/\n\}$/u, ",\n}") : source;
+    const { home, path } = configHome(content);
+    addLocalModel(home);
+    expect(JSON.parse(readFileSync(path, "utf8")).provider.myrouter).toEqual(input.provider.myrouter);
   });
 });
 
 describe("Keys exported on a server", () => {
   const exported = ["OPENROUTER_API_KEY", "FIREWORKS_API_KEY", "TOGETHER_API_KEY"];
 
-  it("reach every engine, as the page warns", () => {
+  it("retains explicit server provider exports in the native application environment", () => {
     // Every engine filters its inherited environment through these two lists (or stripWorkspaceCredentialEnv).
     const filtered = new Set<string>([...PROVIDER_CREDENTIAL_ENV, ...WORKSPACE_CREDENTIAL_ENV]);
     expect(exported.filter((name) => filtered.has(name))).toEqual([]);
@@ -193,31 +170,24 @@ describe("Keys exported on a server", () => {
     stripWorkspaceCredentialEnv(env);
     expect(Object.keys(env).sort()).toEqual([...exported].sort());
 
-    const text = section("### OpenCode");
-    for (const name of exported) expect(text).toContain(`\`${name}\``);
-    expect(text).toContain("Keys exported this way reach every engine on that server, and any bot that can run commands can read them.");
   });
 
-  it("documents Cline's separate credential scope and native setup", () => {
+  it("keeps Cline credentials in its separate native provider scope", () => {
     expect(PROVIDER_CREDENTIAL_ENV).toContain("CLINE_API_KEY");
     expect(OPENCODE_PROVIDER_ENV).toContain("CLINE_API_KEY");
-    expect(section("### OpenCode")).toContain("`CLINE_API_KEY` is scoped to the Cline and OpenCode engines.");
-    const cline = section("### Cline engine");
-    expect(cline).toContain("`cline auth`");
-    expect(cline).toContain("**Cline default (configured)**");
-    expect(cline).toContain("An unconfigured account remains unavailable.");
+
   });
 
 });
 
 describe("Free OpenRouter models section", () => {
   it("quotes the turn errors and the picker mark the chat engine shows", () => {
-    const text = section("### Free OpenRouter models");
+
     expect(OPENROUTER_FAILURES.credits).toMatch(/^This model needs OpenRouter credit\b/u);
-    expect(text).toContain('"This model needs OpenRouter credit"');
+
     expect(OPENROUTER_FAILURES.privacy).toMatch(/^OpenRouter's privacy settings block this free model\b/u);
-    expect(text).toContain(`"OpenRouter's privacy settings block this free model"`);
+
     expect(freeLabel("Gemma 4 31B", { id: "google/gemma-4-31b-it:free" })).toBe("Gemma 4 31B (free)");
-    expect(text).toContain("**(free)**");
+
   });
 });

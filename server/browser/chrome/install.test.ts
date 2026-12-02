@@ -10,7 +10,7 @@ import { chromeForTestingDirectory, chromeForTestingExecutable, chromeForTesting
 
 const ARCHIVE = Buffer.from("not a real zip, but the bytes the pin names ".repeat(4_000));
 const SHA256 = createHash("sha256").update(ARCHIVE).digest("hex");
-const RELATIVE = "chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing";
+const RELATIVE = "chrome-linux64/chrome";
 
 let server: Server;
 let base = "";
@@ -36,8 +36,8 @@ afterAll(async () => {
 });
 afterEach(() => { routes.clear(); requests = 0; });
 
-const pin = (overrides: Partial<ChromeForTestingPin> = {}): ChromeForTestingPin => ({ version: "153.0.8010.47", platform: "mac-arm64", bytes: ARCHIVE.length, sha256: SHA256, ...overrides });
-const dataDir = () => { const folder = mkdtempSync(join(tmpdir(), "omb-cft-")); folders.push(folder); return folder; };
+const pin = (overrides: Partial<ChromeForTestingPin> = {}): ChromeForTestingPin => ({ version: "153.0.8010.47", platform: "linux64", bytes: ARCHIVE.length, sha256: SHA256, ...overrides });
+const dataDir = () => { const folder = mkdtempSync(join(tmpdir(), "aibot-cft-")); folders.push(folder); return folder; };
 /** Unpacks only after reading the whole archive, as unzip does. */
 const extract: Extract = async (archive, directory) => {
   expect(readFileSync(archive).equals(ARCHIVE)).toBe(true);
@@ -126,25 +126,30 @@ describe("downloading Chrome for Testing", () => {
   it("shares one download between callers, and clears what an interrupted one left, never another's live download", async () => {
     const root = dataDir();
     const version = join(root, "tools", "chrome", "153.0.8010.47");
-    mkdirSync(join(version, "mac-arm64.dead.part"), { recursive: true });
-    writeFileSync(join(version, "mac-arm64.dead.zip.part"), "half");
+    mkdirSync(join(version, "linux64.dead.part"), { recursive: true });
+    writeFileSync(join(version, "linux64.dead.zip.part"), "half");
     const hourAgo = new Date(Date.now() - 60 * 60_000);
-    for (const name of ["mac-arm64.dead.part", "mac-arm64.dead.zip.part"]) utimesSync(join(version, name), hourAgo, hourAgo);
-    writeFileSync(join(version, "mac-arm64.live.zip.part"), "still arriving");
+    for (const name of ["linux64.dead.part", "linux64.dead.zip.part"]) utimesSync(join(version, name), hourAgo, hourAgo);
+    writeFileSync(join(version, "linux64.live.zip.part"), "still arriving");
     const [first, second] = await Promise.all([
       installChromeForTesting({ dataDir: root, pin: pin(), url: `${base}/shared.zip`, extract }),
       installChromeForTesting({ dataDir: root, pin: pin(), url: `${base}/shared.zip`, extract }),
     ]);
     expect(first).toBe(second);
     expect(requests).toBe(1);
-    expect(leftovers(root)).toEqual(["mac-arm64.live.zip.part"]);
+    expect(leftovers(root)).toEqual(["linux64.live.zip.part"]);
   });
 
-  it("downloads from Google's Chrome for Testing bucket, by pinned version and platform", () => {
-    expect(chromeForTestingUrl(pin())).toBe("https://storage.googleapis.com/chrome-for-testing-public/153.0.8010.47/mac-arm64/chrome-mac-arm64.zip");
-    expect(chromeForTestingPin("win32", "arm64")).toMatchObject({ platform: "mac-arm64", bytes: 190878359 });
+  it("uses pinned supported platforms and refuses unconfigured targets before downloading", async () => {
+    expect(chromeForTestingUrl(pin())).toBe("https://storage.googleapis.com/chrome-for-testing-public/153.0.8010.47/linux64/chrome-linux64.zip");
     expect(chromeForTestingPin("linux", "x64")).toMatchObject({ platform: "linux64", bytes: 195709628 });
     expect(chromeForTestingPin("linux", "arm64")).toMatchObject({ platform: "linux-arm64", bytes: 195919275 });
     expect(chromeForTestingPin("win32", "x64")).toBeNull();
+    expect(chromeForTestingPin("win32", "arm64")).toBeNull();
+    expect(chromeForTestingPin("darwin", "arm64")).toBeNull();
+    expect(chromeForTestingPin("darwin", "x64")).toBeNull();
+    await expect(installChromeForTesting({ dataDir: dataDir(), pin: pin({ platform: "mac-arm64" }), url: `${base}/unsupported.zip`, extract }))
+      .rejects.toThrow(/no known layout/);
+    expect(requests).toBe(0);
   });
 });

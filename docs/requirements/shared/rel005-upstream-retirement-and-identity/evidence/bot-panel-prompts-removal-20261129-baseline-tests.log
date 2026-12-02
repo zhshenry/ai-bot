@@ -1,0 +1,172 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ❯ src/components/bot-panel/PanelShell.dom.test.ts (28 tests | 9 failed) 1539ms
+     × lands usage, history, voice and visibility links on the Details tab, with no Advanced page 50ms
+     × keeps the bot profile and tabs while opening memory below them 43ms
+     × keeps the bot profile and tabs while opening skills below them 15ms
+     × keeps the bot profile and tabs while opening folder below them 14ms
+     × keeps the bot profile and tabs while opening execution below them 34ms
+     × returns to execution records when a new receipt arrives after changing tabs 24ms
+     × names the bot, opens the bot panel, and dots another conversation that needs a look 2ms
+     × goes back from a drill-in page instead of closing the panel, though the panel sits in a dialog 26ms
+     × closes the Share menu first, on a tab and on a page, and only the next Escape reaches the panel 66ms
+ ❯ src/components/BotSettingsDialog.library.test.ts (2 tests | 2 failed) 16ms
+stderr | src/components/BotSettingsDialog.library.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+     × has a Library section that shows the bot's library when open 13ms
+     × opens the matching settings section from each Library row 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/BotSettingsDialog.library.test.ts > Advanced bot settings > has a Library section that shows the bot's library when open
+ FAIL  src/components/BotSettingsDialog.library.test.ts > Advanced bot settings > opens the matching settings section from each Library row
+TypeError: Cannot read properties of undefined (reading 'trim')
+ ❯ PanelHero src/components/bot-panel/PanelHero.tsx:74:27
+     72|     if (next !== bot.title.trim()) patch({ title: next });
+     73|   });
+     74|   const title = bot.title.trim();
+       |                           ^
+     75|
+     76|   return (
+ ❯ Object.react_stack_bottom_frame node_modules/.pnpm/react-dom@19.2.8_react@19.2.8/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:9808:18
+ ❯ renderWithHooks node_modules/.pnpm/react-dom@19.2.8_react@19.2.8/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5062:19
+ ❯ renderElement node_modules/.pnpm/react-dom@19.2.8_react@19.2.8/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5497:23
+ ❯ retryNode node_modules/.pnpm/react-dom@19.2.8_react@19.2.8/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6428:21
+ ❯ renderNodeDestructive node_modules/.pnpm/react-dom@19.2.8_react@19.2.8/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6367:11
+ ❯ renderNode node_modules/.pnpm/react-dom@19.2.8_react@19.2.8/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6905:18
+ ❯ renderChildrenArray node_modules/.pnpm/react-dom@19.2.8_react@19.2.8/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6674:11
+ ❯ retryNode node_modules/.pnpm/react-dom@19.2.8_react@19.2.8/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6441:13
+ ❯ renderNodeDestructive node_modules/.pnpm/react-dom@19.2.8_react@19.2.8/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6367:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  src/components/bot-panel/PanelShell.dom.test.ts > named links into the bot panel > lands usage, history, voice and visibility links on the Details tab, with no Advanced page
+AssertionError: history: expected [ null, 'settings' ] to deeply equal [ 'details', null ]
+
+- Expected
++ Received
+
+  [
+-   "details",
+    null,
++   "settings",
+  ]
+
+ ❯ src/components/bot-panel/PanelShell.dom.test.ts:173:40
+    171|       render(section);
+    172|       await settle();
+    173|       expect([tab(), page()], section).toEqual(["details", null]);
+       |                                        ^
+    174|     }
+    175|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  src/components/bot-panel/PanelShell.dom.test.ts > the panel's tabs > keeps the bot profile and tabs while opening memory below them
+ FAIL  src/components/bot-panel/PanelShell.dom.test.ts > the panel's tabs > keeps the bot profile and tabs while opening skills below them
+ FAIL  src/components/bot-panel/PanelShell.dom.test.ts > the panel's tabs > keeps the bot profile and tabs while opening folder below them
+ FAIL  src/components/bot-panel/PanelShell.dom.test.ts > the panel's tabs > keeps the bot profile and tabs while opening execution below them
+AssertionError: expected null to be 'library' // Object.is equality
+
+- Expected:
+"library"
+
++ Received:
+null
+
+ ❯ src/components/bot-panel/PanelShell.dom.test.ts:206:19
+    204|     click(host.querySelector(`[data-panel-page="${id}"]`));
+    205|     expect(page()).toBe(id);
+    206|     expect(tab()).toBe("library");
+       |                   ^
+    207|     expect(host.querySelector("[data-panel-avatar]")).toBe(avatar);
+    208|     expect(host.querySelector("[data-panel-name-row]")).toBe(name);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  src/components/bot-panel/PanelShell.dom.test.ts > the panel's tabs > returns to execution records when a new receipt arrives after changing tabs
+AssertionError: expected [ null, 'execution' ] to deeply equal [ 'library', 'execution' ]
+
+- Expected
++ Received
+
+  [
+-   "library",
++   null,
+    "execution",
+  ]
+
+ ❯ src/components/bot-panel/PanelShell.dom.test.ts:230:29
+    228|     show("first");
+    229|     await settle();
+    230|     expect([tab(), page()]).toEqual(["library", "execution"]);
+       |                             ^
+    231|     const avatar = host.querySelector("[data-panel-avatar]");
+    232|     click(host.querySelector('[data-panel-tab="computer"]'));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  src/components/bot-panel/PanelShell.dom.test.ts > the chat header's pill > names the bot, opens the bot panel, and dots another conversation that needs a look
+TypeError: Cannot read properties of null (reading 'getAttribute')
+ ❯ src/components/bot-panel/PanelShell.dom.test.ts:303:62
+    301|       expect(button.hasAttribute("aria-controls")).toBe(false);
+    302|       expect(header.querySelector("[data-chathead-chevron]")).not.toBe…
+    303|       expect(header.querySelector("[data-chathead-elsewhere]")!.getAtt…
+       |                                                              ^
+    304|       click(button);
+    305|       expect(onToggle).toHaveBeenCalledOnce();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  src/components/bot-panel/PanelShell.dom.test.ts > Escape in the bot panel > goes back from a drill-in page instead of closing the panel, though the panel sits in a dialog
+AssertionError: expected [ 'details', null ] to deeply equal [ 'library', null ]
+
+- Expected
++ Received
+
+  [
+-   "library",
++   "details",
+    null,
+  ]
+
+ ❯ src/components/bot-panel/PanelShell.dom.test.ts:368:29
+    366|     const event = press(back, "Escape");
+    367|     expect(event.defaultPrevented).toBe(true);
+    368|     expect([tab(), page()]).toEqual(["library", null]);
+       |                             ^
+    369|     expect(dialogCloses).not.toHaveBeenCalled();
+    370|     // On a tab, Escape is the dialog's: it closes the panel.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  src/components/bot-panel/PanelShell.dom.test.ts > Escape in the bot panel > closes the Share menu first, on a tab and on a page, and only the next Escape reaches the panel
+AssertionError: expected [ 'details', null ] to deeply equal [ 'library', null ]
+
+- Expected
++ Received
+
+  [
+-   "library",
++   "details",
+    null,
+  ]
+
+ ❯ src/components/bot-panel/PanelShell.dom.test.ts:396:29
+    394|     expect(page()).toBe("skills");
+    395|     press(moreButton(), "Escape");
+    396|     expect([tab(), page()]).toEqual(["library", null]);
+       |                             ^
+    397|     expect(dialogCloses).not.toHaveBeenCalled();
+    398|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  11 failed | 38 passed (49)
+   Start at  21:32:40
+   Duration  12.24s (transform 4.28s, setup 2.12s, import 5.49s, tests 1.64s, environment 2.23s)
+

@@ -11,6 +11,7 @@ import {
   parseMcpServerMutation,
   parseMcpServersImport,
   parseStoredMcpServer,
+  type StoredMcpServer,
 } from "./mcp-registry.ts";
 
 describe("a team setup plan's MCP server", () => {
@@ -53,7 +54,7 @@ describe("custom MCP registry", () => {
   });
 
   it("refuses harness-owned environment names in stored and renderer entries", () => {
-    for (const key of ["OMB_HARNESS_URL", "OGB_BOX_TOKEN"]) {
+    for (const key of ["AI_BOT_HARNESS_URL", "OGB_BOX_TOKEN"]) {
       expect(parseStoredMcpServer("notes", { command: "notes-mcp", env: { [key]: "bad" } })).toEqual({
         ok: false,
         error: `Environment variable “${key}” is reserved by AI Bot.`,
@@ -66,18 +67,18 @@ describe("custom MCP registry", () => {
   });
 
   it("lets a custom server run an Electron binary as node, and nothing else", () => {
-    const refused = "Environment variable “ELECTRON_RUN_AS_NODE” is reserved by OpenMausBot; a custom server may set it to “1” only.";
+    const refused = "Environment variable “ELECTRON_RUN_AS_NODE” is reserved by AI Bot; a custom server may set it to “1” only.";
     expect(parseStoredMcpServer("notes", { command: "notes-mcp", env: { ELECTRON_RUN_AS_NODE: "0" } })).toEqual({ ok: false, error: refused });
     expect(parseMcpServerMutation("notes", { command: "notes-mcp", env: { ELECTRON_RUN_AS_NODE: "true" } })).toEqual({ ok: false, error: refused });
     const stored = parseStoredMcpServer("bundled", {
-      command: "/Applications/App.app/Contents/MacOS/App",
+      command: "fixture-electron",
       args: ["server.js"],
       env: { ELECTRON_RUN_AS_NODE: "1" },
     });
     expect(stored).toMatchObject({ ok: true, server: { env: { ELECTRON_RUN_AS_NODE: "1" } } });
     if (!stored.ok) throw new Error(stored.error);
     // A "keep the saved value" placeholder judges the saved value.
-    expect(parseMcpServerMutation("bundled", { command: "other", env: { ELECTRON_RUN_AS_NODE: true } }, stored.server)).toMatchObject({ ok: true });
+    expect(parseMcpServerMutation("bundled", { command: "fixture-electron", args: ["server.js"], env: { ELECTRON_RUN_AS_NODE: true } }, stored.server)).toMatchObject({ ok: true });
   });
 
   it("never puts environment values in renderer listings", () => {
@@ -99,12 +100,12 @@ describe("custom MCP registry", () => {
   it("preserves write-only values only when a matching value is stored", () => {
     const existing = { command: "old", args: [], env: { TOKEN: "secret", DROP: "gone" }, enabled: true };
     expect(parseMcpServerMutation("notes", {
-      command: "new",
+      command: "old",
       env: { TOKEN: true, NEXT: "fresh" },
       enabled: true,
     }, existing)).toEqual({
       ok: true,
-      server: { command: "new", args: [], env: { TOKEN: "secret", NEXT: "fresh" }, enabled: true },
+      server: { command: "old", args: [], env: { TOKEN: "secret", NEXT: "fresh" }, enabled: true },
     });
     expect(parseMcpServerMutation("notes", { command: "new", env: { MISSING: true } }, existing)).toEqual({
       ok: false,
@@ -234,7 +235,7 @@ describe("parseMcpServersImport", () => {
     });
     expect(parseMcpServersImport('{"mcpServers": {"web": {"url": "x.example/mcp"}}}')).toMatchObject({ ok: false, error: expect.stringMatching(/full address/) });
     expect(parseMcpServersImport('{"mcpServers": {"computer": {"command": "x"}}}')).toMatchObject({ ok: false, error: expect.stringMatching(/reserved/i) });
-    expect(parseMcpServersImport('{"mcpServers": {"ok": {"command": "x", "env": {"OMB_TOKEN": "1"}}}}')).toMatchObject({ ok: false });
+    expect(parseMcpServersImport('{"mcpServers": {"ok": {"command": "x", "env": {"AI_BOT_TOKEN": "1"}}}}')).toMatchObject({ ok: false });
     expect(parseMcpServersImport("not json")).toMatchObject({ ok: false, error: expect.stringMatching(/JSON/i) });
     expect(parseMcpServersImport("[]")).toMatchObject({ ok: false });
   });
@@ -477,5 +478,24 @@ describe("a web connection that is one bot's own", () => {
 
   it("an sse connection can be one bot's own too", () => {
     expect(parseStoredMcpServer("s", { type: "sse", url: "https://s.example/sse", bot: BOT })).toMatchObject({ ok: true, server: { type: "sse", bot: BOT } });
+  });
+});
+
+describe("credentials stay bound to their MCP destination", () => {
+  it.each([
+    [{ command: "old", args: ["a"], env: { TOKEN: "credential:11111111-1111-4111-8111-111111111111" }, enabled: false }, { command: "new", args: ["a"], env: { TOKEN: true } }],
+    [{ command: "old", args: ["a"], env: { TOKEN: "saved-token" }, enabled: false }, { command: "old", args: ["b"], env: { TOKEN: true } }],
+    [{ type: "http", url: "https://one.example/mcp", headers: { Authorization: "saved-token" }, enabled: false }, { type: "http", url: "https://two.example/mcp", headers: { Authorization: true } }],
+    [{ type: "http", url: "https://one.example/mcp", headers: { Authorization: "credential:11111111-1111-4111-8111-111111111111" }, enabled: false }, { type: "sse", url: "https://one.example/mcp", headers: { Authorization: true } }],
+    [{ type: "http", url: "https://one.example/mcp", headers: {}, oauth: { clientId: "app", clientSecret: "saved-secret" }, enabled: false }, { type: "http", url: "https://two.example/mcp", headers: {}, oauth: { clientId: "app", clientSecret: true } }],
+  ])("refuses retained credentials when the destination changes: %j", (existing, incoming) => {
+    expect(parseMcpServerMutation("scoped", incoming, existing as StoredMcpServer)).toEqual({ ok: false, error: "The connection destination changed. Re-enter its saved credentials." });
+  });
+
+  it("accepts newly supplied credentials for a changed destination", () => {
+    const existing = { type: "http" as const, url: "https://one.example/mcp", headers: { Authorization: "old-token" }, enabled: false };
+    expect(parseMcpServerMutation("scoped", { type: "sse", url: "https://two.example/mcp", headers: { Authorization: "new-token" } }, existing)).toEqual({
+      ok: true, server: { type: "sse", url: "https://two.example/mcp", headers: { Authorization: "new-token" }, enabled: false },
+    });
   });
 });

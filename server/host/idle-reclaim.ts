@@ -1,6 +1,6 @@
 // When a Cloud home's volume fills, the installs of conversations nobody has used for days go first: a node_modules or
 // a Python venv a package manager makes again from the project's own lockfile, and the pnpm store that a conversation
-// folder holds for them, never the project's own files. Behind OMB_IDLE_RECLAIM, off unless set: "report" says what a
+// folder holds for them, never the project's own files. Behind AI_BOT_IDLE_RECLAIM, off unless set: "report" says what a
 // pass would shed and the bytes, and changes nothing; "remove" sheds it. Cloud homes only (index.ts starts it beside
 // the orphan sweep). Modelled on the disk budget of an open-source agent server, which sheds the git-ignored folders of
 // stopped conversations, least recently active first, while its filesystem is past a share of its size.
@@ -39,7 +39,7 @@ import { inside, linuxProcessPaths, type ConversationFolderCleanup, type FoundTr
 
 export { linuxProcessPaths };
 
-export const IDLE_RECLAIM_ENV = "OMB_IDLE_RECLAIM";
+export const IDLE_RECLAIM_ENV = "AI_BOT_IDLE_RECLAIM";
 export type IdleReclaimMode = "off" | "report" | "remove";
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Every number of the policy, in one place. None is a setting. */

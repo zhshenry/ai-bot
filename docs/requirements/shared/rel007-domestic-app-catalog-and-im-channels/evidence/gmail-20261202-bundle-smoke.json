@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "scope": "Compiled remote proxy; isolated HOME, owned loopback Google OAuth/MCP fixture, no real account or email.",
+  "checks": [
+    "Compiled proxy converts the legacy stdio handshake to Google server/discover, preserves requested downstream protocol, and lists both fixture tools.",
+    "Compiled proxy reads synthetic mail and bridges allow-once confirmation; approved send executes exactly once, declined send is not executed and no permanent choice is offered."
+  ],
+  "confirmations": 2,
+  "sent": [
+    {
+      "to": "fixture@example.test",
+      "subject": "COMPILED_APPROVED"
+    }
+  ],
+  "fixtureHomeRemoved": true
+}

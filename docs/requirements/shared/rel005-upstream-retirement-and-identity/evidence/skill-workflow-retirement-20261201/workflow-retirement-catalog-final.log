@@ -1,0 +1,188 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+··········stdout | server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > prints each bridged profile beside its unbridged twin, and what the two bridge tools cost
+agents proxy tools/list with the tool bridge on, UTF-8 bytes of the serialized result
+
+  bridged  tools  unbridged  tools  saved  profile
+    17905     18      50108     45    64%  default
+    18686     19      50889     46    63%  voice
+    17945     18      52373     47    66%  shared
+    18726     19      53154     48    65%  shared+voice
+    17932     18      52429     47    66%  skills
+    18713     19      53210     48    65%  skills+voice
+    17972     18      54694     49    67%  skills+shared
+    18753     19      55475     50    66%  skills+shared+voice
+    17891     18      49046     44    64%  non-chief
+    18672     19      49827     45    63%  voice+non-chief
+    17931     18      51311     46    65%  shared+non-chief
+    18712     19      52092     47    64%  shared+voice+non-chief
+    17918     18      51367     46    65%  skills+non-chief
+    18699     19      52148     47    64%  skills+voice+non-chief
+    17958     18      53632     48    67%  skills+shared+non-chief
+    18739     19      54413     49    66%  skills+shared+voice+non-chief
+    18769     19      55231     50    66%  skills+shared+voice+cloud-home
+    18755     19      54169     49    65%  skills+shared+voice+non-chief+cloud-home
+    18753     19      55475     50    66%  skills+shared+voice+x
+    18753     19      55475     50    66%  skills+shared+voice+x+team
+    18781     19      57940     52    68%  skills+shared+voice+x+team+images
+    17905     18      50108     45    64%  default+legacy-switches
+    17957     18      50759     47    65%  default+mausbot
+    18805     19      56126     52    66%  skills+shared+voice+mausbot
+    16703     17      48906     44    66%  default+no-computer-pick
+    16639     17      46320     39    64%  default+room
+    16625     17      45258     38    63%  non-chief+room
+    17933     18      52573     47    66%  default+images
+    18781     19      57940     52    68%  skills+shared+voice+x+team+images+hosting
+    17905     18      50108     45    64%  default+hosting
+    17301     17      47245     43    63%  default+tools-off
+
+the two bridge tools (whole definition | input schema alone); find_tool's description grows with the names it lists:
+    1057    185  find_tool  (skills+shared+voice+x+team+images+hosting)
+     712    350  use_tool  (skills+shared+voice+x+team+images+hosting)
+     948    185  find_tool  (non-chief)
+     712    350  use_tool  (non-chief)
+
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+···················································x·stdout | server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > prints per-tool and total UTF-8 bytes
+agents proxy tools/list, UTF-8 bytes of the serialized result
+
+total per profile:
+   50108  45 tools  default
+   50889  46 tools  voice
+   52373  47 tools  shared
+   53154  48 tools  shared+voice
+   52429  47 tools  skills
+   53210  48 tools  skills+voice
+   54694  49 tools  skills+shared
+   55475  50 tools  skills+shared+voice
+   49046  44 tools  non-chief
+   49827  45 tools  voice+non-chief
+   51311  46 tools  shared+non-chief
+   52092  47 tools  shared+voice+non-chief
+   51367  46 tools  skills+non-chief
+   52148  47 tools  skills+voice+non-chief
+   53632  48 tools  skills+shared+non-chief
+   54413  49 tools  skills+shared+voice+non-chief
+   55231  50 tools  skills+shared+voice+cloud-home
+   54169  49 tools  skills+shared+voice+non-chief+cloud-home
+   55475  50 tools  skills+shared+voice+x
+   55475  50 tools  skills+shared+voice+x+team
+   57940  52 tools  skills+shared+voice+x+team+images
+   50108  45 tools  default+legacy-switches
+   50759  47 tools  default+mausbot
+   56126  52 tools  skills+shared+voice+mausbot
+   48906  44 tools  default+no-computer-pick
+   46320  39 tools  default+room
+   45258  38 tools  non-chief+room
+   52573  47 tools  default+images
+   57940  52 tools  skills+shared+voice+x+team+images+hosting
+   50108  45 tools  default+hosting
+   47245  43 tools  default+tools-off
+
+per tool (skills+shared+voice+x+team+images+hosting | skills+shared+voice+non-chief); every other profile is a by-name subset with identical tool bytes:
+    4817   4817  trigger
+    2445   2445  coordinate_bots
+    2353   2353  session_search
+    2303   2303  show_widget
+    2269   2269  show_html
+    1978   1978  mcp_server
+    1957   1957  app_settings
+    1830   1830  memory_update
+    1769   1769  shared_computer
+    1740   1740  skill_manage
+    1533   1533  propose_profile
+    1527   1527  create_bot
+    1386   1386  manage_room
+    1376   1376  request_credential
+    1290      -  edit_image
+    1230   1230  post_to_room
+    1201   1201  select_computer
+    1177   1177  attach_file
+    1173      -  generate_image
+    1129   1129  propose_model
+    1103   1103  trigger_info
+    1070   1070  assignment_status
+    1061      -  retry_thread
+    1046   1046  wait_until
+     980    980  request_sign_in
+     935    935  vm_exec
+     908    908  propose_team_memory
+     844    844  post_to_thread
+     843    843  request_folder_access
+     824    824  tool_result_read
+     780    780  send_voice_note
+     753    753  fill_login
+     677    677  list_bots
+     676    676  memory_log
+     673    673  usage_limits
+     635    635  list_threads
+     622    622  decide
+     592    592  share
+     579    579  skills_list
+     573    573  what_changed
+     565    565  extract
+     541    541  list_rooms
+     505    505  rename_thread
+     500    500  list_models
+     494    494  list_shared_computers
+     459    459  check_back
+     456    456  list_room_targets
+     433    433  message_person
+     417    417  delete_trigger
+     339    339  list_waits
+     279    279  list_team_library
+     232    232  cancel_wait
+
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+····································
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > writes the trigger fields out once, for every action of the trigger tool
+AssertionError: expected [ 'action', 'trigger_id', …(12) ] to deeply equal ArrayContaining{…}
+
+- Expected
++ Received
+
+- ArrayContaining [
++ [
+    "action",
+    "trigger_id",
+    "when",
+    "name",
+    "instructions",
+    "schedule",
++   "webhook_event_types",
++   "webhook_payload_filter",
+    "run_on",
+-   "timeout_minutes",
+-   "clear_timeout",
+-   "continuity",
+-   "overlap",
+-   "run_on_startup",
++   "timing",
++   "result_mode",
++   "same_conversation",
++   "engine",
++   "repeat",
+  ]
+
+ ❯ server/drivers/agents-catalog-wire.test.ts:386:57
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 98 passed (99)
+   Start at  21:29:57
+   Duration  13.09s (transform 3.56s, setup 3.29s, import 2.09s, tests 6.02s, environment 986ms)
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

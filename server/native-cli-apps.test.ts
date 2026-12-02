@@ -30,9 +30,25 @@ function setup(stall = false) {
 }
 
 describe("CLI application delegation", () => {
+  it("delegates to the selected source and rechecks each connection independently", async () => {
+    const { apps, configs, fake } = setup();
+    const cli = "C:/Tools/claude.cmd", desktop = "C:/Roaming/Claude/claude-code/2.1.197/claude.exe";
+    configs.claude.config = { cli };
+    configs["claude-desktop"] = { driver: "claudeAgent", cliConnected: true, config: { cli: desktop } };
+    const create = vi.spyOn(fake.driver, "create");
+    expect(apps.list().map((app) => app.id)).toEqual(["claude", "claude-desktop"]);
+    await apps.run("claude", "CLI task", parent, new AbortController().signal, async () => ({ behavior: "allow" }));
+    await apps.run("claude-desktop", "Desktop task", parent, new AbortController().signal, async () => ({ behavior: "allow" }));
+    expect(create.mock.calls.map(([input]) => ({ id: input.instanceId, cli: (input.config as { cli: string }).cli }))).toEqual([
+      { id: "claude", cli }, { id: "claude-desktop", cli: desktop },
+    ]);
+    configs["claude-desktop"].cliConnected = false;
+    await expect(apps.run("claude-desktop", "Another task", parent, new AbortController().signal, async () => ({ behavior: "allow" }))).rejects.toThrow("not connected");
+    expect(apps.list().map((app) => app.id)).toEqual(["claude"]);
+  });
   it("only lists explicitly connected, configured local CLI applications", () => {
     const { apps, configs } = setup();
-    expect(apps.list()).toEqual([{ id: "claude", name: "Claude" }]);
+    expect(apps.list()).toEqual([{ id: "claude", name: "Claude Code CLI" }]);
     delete configs.claude.cliConnected;
     expect(apps.list()).toEqual([]);
     configs.claude.cliConnected = true;configs.claude.config = { endpoint: { url: "https://fixture.invalid" } };
@@ -73,6 +89,45 @@ describe("CLI application delegation", () => {
     const pending = apps.run("claude", "Wait", parent, abort.signal, vi.fn());
     await vi.waitFor(() => expect(send).toHaveBeenCalledOnce());abort.abort();
     expect(await pending).toMatchObject({ ok: false });expect(interrupt).toHaveBeenCalledOnce();expect(fake.disposed).toEqual(["claude"]);
+  });
+
+  it("forwards a native approval expiry only from the captured child conversation", async () => {
+    const { apps, fake, send } = setup(true), settled = vi.fn();
+    const pending = apps.run("claude", "Wait for approval", parent, new AbortController().signal, vi.fn(), settled);
+    await vi.waitFor(() => expect(send).toHaveBeenCalledOnce());
+    const child = fake.created.get("claude")!, threadId = send.mock.calls[0][0].threadId;
+    const resolution: RuntimeEvent = { eventId: "expired", type: "request.resolved", provider: "claudeAgent", threadId, createdAt: new Date().toISOString(), requestId: "cli-approval", behavior: "deny", source: "timeout" };
+    child.emit({ ...resolution, threadId: "another-child" });
+    expect(settled).not.toHaveBeenCalled();
+    child.emit(resolution);
+    expect(settled).toHaveBeenCalledExactlyOnceWith(resolution);
+    child.emit({ eventId: "done", type: "turn.completed", provider: "claudeAgent", threadId, createdAt: new Date().toISOString(), ok: false });
+    expect((await pending).ok).toBe(false);
+  });
+
+  it("returns the actual child failure when the CLI stops before producing text", async () => {
+    const { apps, fake, send } = setup(true);
+    const pending = apps.run("claude", "Inspect", parent, new AbortController().signal, vi.fn());
+    await vi.waitFor(() => expect(send).toHaveBeenCalledOnce());
+    const child = fake.created.get("claude")!, threadId = send.mock.calls[0][0].threadId;
+    child.emit({ eventId: "failed", type: "runtime.error", provider: "claudeAgent", threadId, createdAt: new Date().toISOString(), message: "Fixture executable stopped before initialization.", terminal: true });
+    child.emit({ eventId: "done", type: "turn.completed", provider: "claudeAgent", threadId, createdAt: new Date().toISOString(), ok: false });
+    expect(await pending).toEqual({ ok: false, text: "Fixture executable stopped before initialization." });
+  });
+
+  it("reports completed child tools before its final answer and excludes other child conversations", async () => {
+    const { apps, fake, send } = setup(true), activity = vi.fn();
+    const pending = apps.run("claude", "Push the fixture branch", parent, new AbortController().signal, vi.fn(), undefined, activity);
+    await vi.waitFor(() => expect(send).toHaveBeenCalledOnce());
+    const child = fake.created.get("claude")!, threadId = send.mock.calls[0][0].threadId;
+    const started: RuntimeEvent = { eventId: "start", type: "item.started", itemType: "tool", itemId: "push", provider: "claudeAgent", threadId, createdAt: "", title: "Bash", input: '{"command":"git push origin fixture"}' };
+    const completed: RuntimeEvent = { eventId: "finish", type: "item.completed", itemType: "tool", itemId: "push", provider: "claudeAgent", threadId, createdAt: "", ok: true, output: "pushed" };
+    child.emit({ ...started, threadId: "sibling" });
+    child.emit(started); child.emit(completed);
+    expect(activity.mock.calls.map(([event]) => event)).toEqual([started, completed]);
+    child.emit({ eventId: "done", type: "turn.completed", provider: "claudeAgent", threadId, createdAt: "", ok: true });
+    expect((await pending).ok).toBe(true);
+    expect(activity).toHaveBeenCalledTimes(2);
   });
 
   it("refuses unregistered and confined calls before creating a CLI process", async () => {

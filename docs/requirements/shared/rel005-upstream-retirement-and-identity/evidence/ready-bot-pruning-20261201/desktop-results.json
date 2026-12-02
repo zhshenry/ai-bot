@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "scope": "Owned isolated Electron/server, temporary home/profile, synthetic existing Echo/Sage and newly created Quill; no personal data or paid model",
+  "browser": "Browser plugin not available; regular local Playwright via owned Electron CDP",
+  "checks": [
+    {
+      "label": "Chinese gallery contains exactly the six retained templates and no empty Personal category"
+    },
+    {
+      "label": "Removed names return no template; meeting/rewrite searches reach Quill and category filters remain correct"
+    },
+    {
+      "label": "Quill preview includes rewrite/meeting safeguards and voice memory, remains read-only, and Back creates no Bot"
+    },
+    {
+      "label": "English dark narrow gallery and Quill preview retain the reduced catalog and readable memory"
+    },
+    {
+      "label": "Actual UI creation persists Quill instructions/voice memory with no inherited retired routine; existing Echo/Sage and default Bot stay unchanged",
+      "createdBot": "a9513c6c-f2a4-47cd-a14b-fa615c1ae1d2"
+    }
+  ],
+  "pageErrors": []
+}

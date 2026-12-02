@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { InstanceInfo, ModelSelection } from "@/state/store";
-import { choiceIsSelected, modelChoices, withTypedModels } from "./model-choices";
+import { withTypedModels } from "./model-choices";
 import { offeredEffortLevels } from "../../shared/wire";
 import { simpleModelMenu } from "./simple-model-menu";
 
@@ -10,26 +10,7 @@ vi.hoisted(() => {
   vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {} });
 });
 
-const antigravity = {
-  instanceId: "google",
-  driverKind: "antigravityAgent",
-  displayName: "Google Gemini (Antigravity)",
-  snapshot: { state: "available", version: "1.4.3" },
-  models: { default: "gemini-3.8-flash", options: [{
-    id: "gemini-3.8-flash", label: "Gemini 3.8 Flash",
-    variants: [{ id: "low", label: "Low" }, { id: "medium", label: "Medium" }, { id: "high", label: "High" }],
-  }] },
-} as InstanceInfo;
-
-describe("Antigravity model choices", () => {
-  it("presents each advertised thinking level as a selectable model row", () => {
-    const choices = modelChoices(antigravity, antigravity.models.options);
-    expect(choices.map((choice) => choice.label)).toEqual([
-      "Gemini 3.8 Flash · Low", "Gemini 3.8 Flash · Medium", "Gemini 3.8 Flash · High",
-    ]);
-    expect(choiceIsSelected(choices[1]!, { instanceId: "google", model: "gemini-3.8-flash", variant: "medium" })).toBe(true);
-  });
-});
+const claude = { instanceId: "claude", driverKind: "claudeAgent", models: { default: "sonnet", options: [] } } as unknown as InstanceInfo;
 
 describe("OpenCode models typed by hand", () => {
   const opencode = {
@@ -59,7 +40,7 @@ describe("OpenCode models typed by hand", () => {
       expect(withTypedModels([opencode], onPickle, query)[0]).toBe(opencode);
     }
     expect(withTypedModels([opencode], { instanceId: "opencode", model: "venice/retired" }, "")[0]).toBe(opencode);
-    expect(withTypedModels([antigravity], { instanceId: "google", model: `typed::${typed}` }, typed)[0]).toBe(antigravity);
+    expect(withTypedModels([claude], { instanceId: "claude", model: `typed::${typed}` }, typed)[0]).toBe(claude);
   });
 
   it("never offers or keeps listed an id under a provider OpenCode lists no model of, which it cannot run", () => {

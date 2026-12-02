@@ -1,0 +1,434 @@
+{
+  "status": "failed",
+  "baseline": true,
+  "scope": "Actual Electron with fake Pi and temporary profile/data. Actual UI send is confined to this fixture. No live user app, model, microphone, login or desktop capture. Browser plugin unavailable, repository CDP helper used.",
+  "samples": [
+    {
+      "scenario": {
+        "width": 1400,
+        "details": false,
+        "chatWidth": "full",
+        "drawerWidth": 400
+      },
+      "before": {
+        "chat": {
+          "x": 280,
+          "y": 36,
+          "width": 1120,
+          "height": 864,
+          "right": 1400
+        },
+        "viewport": {
+          "x": 280,
+          "y": 36,
+          "width": 1120,
+          "height": 864,
+          "right": 1400
+        },
+        "transcript": {
+          "x": 296,
+          "y": 36,
+          "width": 1088,
+          "height": 339,
+          "right": 1384
+        },
+        "composer": {
+          "x": 296,
+          "y": 840,
+          "width": 1088,
+          "height": 44,
+          "right": 1384
+        },
+        "drawer": null,
+        "texts": [
+          {
+            "text": "DRAWER_SENT_BEFORE 这是打开电脑前发送的消息，要完整显示在抽屉左侧。\n第二行用于验证换行后的消息布局。",
+            "x": 825.640625,
+            "y": 253,
+            "width": 546.359375,
+            "right": 1372
+          },
+          {
+            "text": "DRAWER_SENT_BEFORE 这是打开电脑前发送的消息，要完整显示在抽屉左侧。\n第二行用于验证换行后的消息布局。",
+            "x": 825.640625,
+            "y": 275,
+            "width": 243.078125,
+            "right": 1068.71875
+          }
+        ],
+        "buttons": [
+          {
+            "label": "打开 Fixture Starter 的资料",
+            "rect": {
+              "x": 763.4453125,
+              "y": 46,
+              "width": 153.109375,
+              "height": 39,
+              "right": 916.5546875
+            },
+            "clickable": true
+          },
+          {
+            "label": "Verification Pi · fixture-model\n使用 Fixture Starter 的模型",
+            "rect": {
+              "x": 1118,
+              "y": 47.5,
+              "width": 218,
+              "height": 36,
+              "right": 1336
+            },
+            "clickable": true
+          },
+          {
+            "label": "机器人的屏幕",
+            "rect": {
+              "x": 1344,
+              "y": 47.5,
+              "width": 36,
+              "height": 36,
+              "right": 1380
+            },
+            "clickable": true
+          },
+          {
+            "label": "添加",
+            "rect": {
+              "x": 304,
+              "y": 848,
+              "width": 28,
+              "height": 28,
+              "right": 332
+            },
+            "clickable": true
+          },
+          {
+            "label": "上下文",
+            "rect": {
+              "x": 1276,
+              "y": 848,
+              "width": 28,
+              "height": 28,
+              "right": 1304
+            },
+            "clickable": true
+          },
+          {
+            "label": "开始听写",
+            "rect": {
+              "x": 1312,
+              "y": 848,
+              "width": 28,
+              "height": 28,
+              "right": 1340
+            },
+            "clickable": true
+          },
+          {
+            "label": "在代理配置中设置声音后才能通话",
+            "rect": {
+              "x": 1348,
+              "y": 848,
+              "width": 28,
+              "height": 28,
+              "right": 1376
+            },
+            "clickable": true
+          }
+        ],
+        "draft": ""
+      },
+      "opened": {
+        "chat": {
+          "x": 280,
+          "y": 36,
+          "width": 1120,
+          "height": 864,
+          "right": 1400
+        },
+        "viewport": {
+          "x": 280,
+          "y": 36,
+          "width": 1120,
+          "height": 864,
+          "right": 1400
+        },
+        "transcript": {
+          "x": 296,
+          "y": 36,
+          "width": 1088,
+          "height": 391,
+          "right": 1384
+        },
+        "composer": {
+          "x": 296,
+          "y": 840,
+          "width": 688,
+          "height": 44,
+          "right": 984
+        },
+        "drawer": {
+          "x": 1000,
+          "y": 36,
+          "width": 400,
+          "height": 864,
+          "right": 1400
+        },
+        "texts": [
+          {
+            "text": "DRAWER_SENT_BEFORE 这是打开电脑前发送的消息，要完整显示在抽屉左侧。\n第二行用于验证换行后的消息布局。",
+            "x": 825.640625,
+            "y": 253,
+            "width": 546.359375,
+            "right": 1372
+          },
+          {
+            "text": "DRAWER_SENT_BEFORE 这是打开电脑前发送的消息，要完整显示在抽屉左侧。\n第二行用于验证换行后的消息布局。",
+            "x": 825.640625,
+            "y": 275,
+            "width": 243.078125,
+            "right": 1068.71875
+          }
+        ],
+        "buttons": [
+          {
+            "label": "打开 Fixture Starter 的资料",
+            "rect": {
+              "x": 763.4453125,
+              "y": 46,
+              "width": 153.109375,
+              "height": 39,
+              "right": 916.5546875
+            },
+            "clickable": true
+          },
+          {
+            "label": "Verification Pi · fixture-model",
+            "rect": {
+              "x": 1300,
+              "y": 47.5,
+              "width": 36,
+              "height": 36,
+              "right": 1336
+            },
+            "clickable": false
+          },
+          {
+            "label": "机器人的屏幕",
+            "rect": {
+              "x": 1344,
+              "y": 47.5,
+              "width": 36,
+              "height": 36,
+              "right": 1380
+            },
+            "clickable": false
+          },
+          {
+            "label": "添加",
+            "rect": {
+              "x": 304,
+              "y": 848,
+              "width": 28,
+              "height": 28,
+              "right": 332
+            },
+            "clickable": true
+          },
+          {
+            "label": "停止本轮",
+            "rect": {
+              "x": 840,
+              "y": 848,
+              "width": 28,
+              "height": 28,
+              "right": 868
+            },
+            "clickable": true
+          },
+          {
+            "label": "上下文",
+            "rect": {
+              "x": 876,
+              "y": 848,
+              "width": 28,
+              "height": 28,
+              "right": 904
+            },
+            "clickable": true
+          },
+          {
+            "label": "开始听写",
+            "rect": {
+              "x": 912,
+              "y": 848,
+              "width": 28,
+              "height": 28,
+              "right": 940
+            },
+            "clickable": true
+          },
+          {
+            "label": "在代理配置中设置声音后才能通话",
+            "rect": {
+              "x": 948,
+              "y": 848,
+              "width": 28,
+              "height": 28,
+              "right": 976
+            },
+            "clickable": true
+          }
+        ],
+        "draft": ""
+      }
+    }
+  ],
+  "runtime": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) AIBot/0.1.0 Chrome/150.0.7871.250 Electron/43.7.9 Safari/537.36",
+  "error": "AssertionError [ERR_ASSERTION]: sent message hidden by drawer: DRAWER_SENT_BEFORE 这是打开电脑前发送的消息，要完整显示在抽屉左侧。\n第二行用于验证换行后的消息布局。",
+  "failure": {
+    "chat": {
+      "x": 280,
+      "y": 36,
+      "width": 1120,
+      "height": 864,
+      "right": 1400
+    },
+    "viewport": {
+      "x": 280,
+      "y": 36,
+      "width": 1120,
+      "height": 864,
+      "right": 1400
+    },
+    "transcript": {
+      "x": 296,
+      "y": 36,
+      "width": 1088,
+      "height": 391,
+      "right": 1384
+    },
+    "composer": {
+      "x": 296,
+      "y": 840,
+      "width": 688,
+      "height": 44,
+      "right": 984
+    },
+    "drawer": {
+      "x": 1000,
+      "y": 36,
+      "width": 400,
+      "height": 864,
+      "right": 1400
+    },
+    "texts": [
+      {
+        "text": "DRAWER_SENT_BEFORE 这是打开电脑前发送的消息，要完整显示在抽屉左侧。\n第二行用于验证换行后的消息布局。",
+        "x": 825.640625,
+        "y": 253,
+        "width": 546.359375,
+        "right": 1372
+      },
+      {
+        "text": "DRAWER_SENT_BEFORE 这是打开电脑前发送的消息，要完整显示在抽屉左侧。\n第二行用于验证换行后的消息布局。",
+        "x": 825.640625,
+        "y": 275,
+        "width": 243.078125,
+        "right": 1068.71875
+      }
+    ],
+    "buttons": [
+      {
+        "label": "打开 Fixture Starter 的资料",
+        "rect": {
+          "x": 763.4453125,
+          "y": 46,
+          "width": 153.109375,
+          "height": 39,
+          "right": 916.5546875
+        },
+        "clickable": true
+      },
+      {
+        "label": "Verification Pi · fixture-model",
+        "rect": {
+          "x": 1300,
+          "y": 47.5,
+          "width": 36,
+          "height": 36,
+          "right": 1336
+        },
+        "clickable": false
+      },
+      {
+        "label": "机器人的屏幕",
+        "rect": {
+          "x": 1344,
+          "y": 47.5,
+          "width": 36,
+          "height": 36,
+          "right": 1380
+        },
+        "clickable": false
+      },
+      {
+        "label": "添加",
+        "rect": {
+          "x": 304,
+          "y": 848,
+          "width": 28,
+          "height": 28,
+          "right": 332
+        },
+        "clickable": true
+      },
+      {
+        "label": "停止本轮",
+        "rect": {
+          "x": 840,
+          "y": 848,
+          "width": 28,
+          "height": 28,
+          "right": 868
+        },
+        "clickable": true
+      },
+      {
+        "label": "上下文",
+        "rect": {
+          "x": 876,
+          "y": 848,
+          "width": 28,
+          "height": 28,
+          "right": 904
+        },
+        "clickable": true
+      },
+      {
+        "label": "开始听写",
+        "rect": {
+          "x": 912,
+          "y": 848,
+          "width": 28,
+          "height": 28,
+          "right": 940
+        },
+        "clickable": true
+      },
+      {
+        "label": "在代理配置中设置声音后才能通话",
+        "rect": {
+          "x": 948,
+          "y": 848,
+          "width": 28,
+          "height": 28,
+          "right": 976
+        },
+        "clickable": true
+      }
+    ],
+    "draft": ""
+  },
+  "body": "Fixture Starter\n\n收件箱\n你\nFixture Starter\n工作中…\nP\nVerification Pi fixture-model\n今天 23:16\n嘿！我是 Fixture Starter，初来乍到。\n我是你的总BOT。我可以管理你的其他机器人。把任何事交给我，我会确保它送到合适的机器人手上。\nDRAWER_SENT_BEFORE 这是打开电脑前发送的消息，要完整显示在抽屉左侧。\n第二行用于验证换行后的消息布局。\n23:16\n正在仔细思考\n\n\n\n电脑 · Fixture Starter\n屏幕\n浏览器\n数据\n文件\nFixture Starter 的屏幕\nFixture Starter 没有屏幕。它仍可聊天，也能处理任何不需要屏幕的工作。\nFixture Starter 的工作位置\n自动\n云端桌面\n请先连接 Boat\n私有桌面\n这台 PC\n浏览器\n已关闭\n关闭\nFixture Starter 没有屏幕。它仍可聊天，也能处理任何不需要屏幕的工作。",
+  "cleanedUp": true
+}

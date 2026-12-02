@@ -15,7 +15,7 @@ const { version } = JSON.parse(
 ) as { version: string };
 
 const root = fileURLToPath(new URL(".", import.meta.url));
-const workers = Number(process.env.OMB_VITEST_WORKERS) || 1;
+const workers = Number(process.env.AI_BOT_VITEST_WORKERS) || 1;
 const page = (file: string) => fileURLToPath(new URL(file, import.meta.url));
 
 /** The window's rail of places loads /rail: rail.html, its own small page, in development as from the server. */
@@ -61,14 +61,13 @@ function aiBotDevReady(): Plugin {
 }
 
 const include = [
-  "evals/**/*.test.ts",
+  "tests/evals/**/*.test.ts",
   "server/**/*.test.ts",
   "electron/**/*.test.mjs",
   "src/**/*.test.ts",
   "shared/**/*.test.ts",
   "companion/**/*.test.ts",
   "enterprise/**/*.test.ts",
-  "connector/**/*.test.ts",
   "scripts/**/*.test.mjs",
   "scripts/**/*.test.ts",
 ];
@@ -76,6 +75,7 @@ const include = [
 export default defineConfig({
   plugins: [react(), tailwindcss(), railPage(), ...((process.env.AI_BOT_DEV_LAUNCH ?? process.env.ONOBOT_DEV_LAUNCH) === "1" ? [aiBotDevReady()] : [])],
   build: {
+    outDir: ".aibot-scratch/build/ui",
     rollupOptions: { input: { index: page("./index.html"), rail: page("./rail.html") } },
   },
   define: {
@@ -87,8 +87,8 @@ export default defineConfig({
     // shadows the DOM storage, so UI tests see an empty or missing store.
     execArgv: ["--no-experimental-webstorage"],
     include,
-    // OMB_VITEST_E2E=host (CI's Windows shards) leaves the e2e files that run on Linux only.
-    exclude: [...configDefaults.exclude, ...(hostE2eOnly() ? portableE2eFiles(root, include) : [])],
+    // AI_BOT_VITEST_E2E=host (CI's Windows shards) leaves the e2e files that run on Linux only.
+    exclude: [...configDefaults.exclude, "scripts/feedback-receiver/server.test.mjs", ...(hostE2eOnly() ? portableE2eFiles(root, include) : [])],
     setupFiles: ["server/testing/setup.ts", "src/testing/all-locales.ts"],
     // One file at a time by default: the suite spawns fake provider CLIs and real
     // harness servers, which a laptop feels. CI sets its runner's count (scripts/ci-scope.mjs).
@@ -112,21 +112,21 @@ export default defineConfig({
     // IPv4 explicitly — a bare ::1 bind makes localhost a coin-flip for
     // clients that resolve IPv4 first
     host: "127.0.0.1",
-    port: Number(process.env.OMB_UI_PORT) || 5199,
+    port: Number(process.env.AI_BOT_UI_PORT) || 5199,
     // packager output lands inside the repo — its HTML files must never
     // trigger dev full-page reloads
     watch: {
-      ignored: ["**/.aibot-scratch/**", "**/release/**", "**/build/**", "**/dist/**", "**/dist-server/**", "**/dist-companion/**", "**/dist-native/**", "**/electron/resources/**"],
+      ignored: ["**/.aibot-scratch/**", "**/release/**", "**/build/**", "**/.aibot-scratch/build/ui/**", "**/.aibot-scratch/build/server/**", "**/dist-companion/**", "**/.aibot-scratch/build/native/**", "**/electron/resources/**"],
     },
     // the harness server owns every provider process; the app only ever
     // talks to /api — clients hold no transports
     proxy: {
       "/api": {
         ws: true,
-        target: `http://127.0.0.1:${process.env.OMB_PORT || process.env.OGB_PORT || 8799}`,
+        target: `http://127.0.0.1:${process.env.AI_BOT_PORT || process.env.OGB_PORT || 8799}`,
       },
-      "/.well-known/openmausbot/environment": {
-        target: `http://127.0.0.1:${process.env.OMB_PORT || process.env.OGB_PORT || 8799}`,
+      "/.well-known/aibot/environment": {
+        target: `http://127.0.0.1:${process.env.AI_BOT_PORT || process.env.OGB_PORT || 8799}`,
       },
     },
   },

@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "scope": "Built self-contained server with temporary HOME/data. Native WeChat QR/PIN and bundled QQ/Feishu SDKs against local REST/WebSocket fixtures. No real account or model call.",
+  "checks": [
+    "weixin: bundled transport connects, receives private text, replies with a pairing code, pairs, and disconnects without plaintext secrets.",
+    "qq: bundled transport connects, receives private text, replies with a pairing code, pairs, and disconnects without plaintext secrets.",
+    "feishu: bundled transport connects, receives private text, replies with a pairing code, pairs, and disconnects without plaintext secrets."
+  ],
+  "pid": 66428,
+  "cleaned": true
+}

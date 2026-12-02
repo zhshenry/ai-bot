@@ -27,7 +27,7 @@ it("keeps the configured executable's update command when a terminal update is n
   const cli = "'/Applications/My Codex/codex'";
   const update = await codexReleaseUpdate("codex-cli 0.167.0", cli, false);
   // PowerShell runs a quoted path only behind its call operator, so the command differs by the host's platform.
-  expect(codexUpdateCommand(cli, "win32")).toBe("'/Applications/My Codex/codex' update");
+  expect(codexUpdateCommand(cli, "linux")).toBe("'/Applications/My Codex/codex' update");
   expect(codexUpdateCommand(cli, "win32")).toBe("& '/Applications/My Codex/codex' update");
   expect(update?.command).toBe(codexUpdateCommand(cli, process.platform));
 });

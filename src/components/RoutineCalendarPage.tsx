@@ -1,4 +1,5 @@
 
+import { defaultRoutineTiming, type RoutineTiming } from "../../shared/routine-timing";
 import { boatCapableEngine } from "@/lib/remote-desktop";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { CheckCircle2, ChevronRight, CircleAlert, Clock3, Cloud, ExternalLink, FileText, Laptop, Loader2, Paperclip, Pause, Play, Repeat2, Search, Target, Trash2, UserRoundPlus, UsersRound, Video, X, XCircle } from "lucide-react";
@@ -24,7 +25,7 @@ import { limitResetWhen } from "@/lib/limit-resets";
 import { LimitResetFields, type LimitResetChoice } from "./routines/LimitResetFields";
 import { DAY_NAMES, dayName, durationLabel, niceDate, niceTime, scheduleLabel } from "@/lib/schedule-label";
 import { Select } from "./Select";
-import { isRoutineProblemRun, type Routine, type RoutineContextAttachment, type RoutineInput, type RoutineRunOn, type RoutineRun, type RoutineSchedule, type RoutineScheduleInput, type RoutineTarget } from "@/lib/routines"; import { ROUTINE_GOAL_RUN_LIMIT_MINUTES, ROUTINE_RUN_LIMIT_MAX_MINUTES, ROUTINE_RUN_LIMIT_MINUTES } from "@/lib/routines";
+import { isRoutineProblemRun, type Routine, type RoutineContextAttachment, type RoutineInput, type RoutineRunOn, type RoutineRun, type RoutineSchedule, type RoutineScheduleInput, type RoutineTarget } from "@/lib/routines";
 import { api, openBotThread, openThread, useStore, type Bot, type Group } from "@/state/store";
 import { useStoreDispatch } from "@/state/store-select";
 import { RoutineScheduleNote } from "./RoutineScheduleNote";
@@ -34,7 +35,7 @@ export { CalendarGrid } from "./routines/CalendarGrid";
 const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
 const WEEKDAYS = [1, 2, 3, 4, 5];
 const INTERVAL_PRESETS = [5, 10, 15, 30, 60];
-const EVENT_DURATION_OPTIONS = Array.from({ length: 240 / CALENDAR_SLOT_MINUTES }, (_, index) => (index + 1) * CALENDAR_SLOT_MINUTES), RUN_LIMIT_OPTIONS = [...EVENT_DURATION_OPTIONS, 300, 360, 480, 720, ROUTINE_RUN_LIMIT_MAX_MINUTES];
+const EVENT_DURATION_OPTIONS = Array.from({ length: 240 / CALENDAR_SLOT_MINUTES }, (_, index) => (index + 1) * CALENDAR_SLOT_MINUTES);
 
 export type EventKind = "routine" | "call";
 export type RoutinesLayout = "day" | "week" | "list";
@@ -267,14 +268,10 @@ export function EventEditor({
   const [date, setDate] = useState(toLocalDateInput(initialAt));
   const [startTime, setStartTime] = useState(toLocalTimeInput(initialAt));
   const [durationMinutes, setDurationMinutes] = useState(existingRoutine?.durationMinutes ?? existingCall?.durationMinutes ?? seed.durationMinutes);
-  const [timeoutMinutes, setTimeoutMinutes] = useState<number | null>(
-    existingRoutine?.timeoutMinutes ?? null,
-  );
-  const [intervalTimeoutDefaultApplied, setIntervalTimeoutDefaultApplied] = useState(Boolean(existingRoutine));
-  const [overlap, setOverlap] = useState<"skip" | "queue">(existingRoutine?.overlap ?? "skip");
-  const [continuity, setContinuity] = useState(Boolean(existingRoutine?.continuity));
-  const [runOnStartup, setRunOnStartup] = useState(Boolean(existingRoutine?.runOnStartup));
-  const [recurrence, setRecurrence] = useState<RecurrenceChoice>(seed.limitReset ? "limit_reset" : recurrenceFor(schedule, initialAt));
+  const [recurrence, setRecurrence] = useState<RecurrenceChoice>(seed.limitReset ? "limit_reset" : (schedule.type === "cron" ? "cron" : recurrenceFor(schedule, initialAt)));
+  const [timing, setTiming] = useState<RoutineTiming>(() => existingRoutine?.timing ?? (existingRoutine ? { type: "exact" } : defaultRoutineTiming(schedule.type === "once" || schedule.type === "limit_reset")));
+  const [resultMode, setResultMode] = useState<"chat" | "silent">(existingRoutine?.resultMode ?? "chat");
+  const userTimeZone = "timeZone" in schedule && schedule.timeZone ? schedule.timeZone : Intl.DateTimeFormat().resolvedOptions().timeZone;
   const [limitReset, setLimitReset] = useState<LimitResetChoice>(schedule.type === "limit_reset" ? schedule : { engine: seed.limitReset?.engine ?? "", repeat: "once" });
   const [cronDraft, setCronDraft] = useState(() => cronDraftFor(schedule.type === "cron" ? schedule : undefined, initialAt));
   const [cronChanged, setCronChanged] = useState(false);
@@ -291,7 +288,7 @@ export function EventEditor({
   const [intervalEndDate, setIntervalEndDate] = useState(() => schedule.type === "interval" && schedule.endsAt != null
     ? toLocalDateInput(schedule.endsAt)
     : toLocalDateInput(addDays(startOfDay(Math.max(Date.now(), initialAt)), 7)));
-  const [botIds, setBotIds] = useState(lockedBotId ? [lockedBotId] : existingRoutine ? [existingRoutine.botId] : existingCall?.botIds ?? seed.botIds);
+  const [botIds, setBotIds] = useState(lockedBotId ? [lockedBotId] : existingRoutine ? [existingRoutine.botId] : existingCall?.botIds ?? (seed.kind === "routine" || routinesOnly ? [seed.botIds[0] ?? (bots.some(bot => bot.id === state.selectedId) ? state.selectedId : bots[0]?.id)].filter((id): id is string => Boolean(id)) : seed.botIds));
   const [resultsThreadId, setResultsThreadId] = useState<string | null | undefined>(() => (existingRoutine ? existingRoutine.resultsThreadId : seed.resultsThreadId ?? resultsOfPlace(state, botIds[0])) ?? null);
   const selectBots = (ids: string[]) => {
     if (ids[0] !== botIds[0]) setResultsThreadId(resultsOfPlace(state, ids[0]) ?? null);
@@ -355,14 +352,11 @@ export function EventEditor({
     : null;
 
   const selectRecurrence = (choice: RecurrenceChoice) => {
-    if (choice === "interval" && !intervalTimeoutDefaultApplied) {
-      setTimeoutMinutes((current) => current ?? 30);
-      setIntervalTimeoutDefaultApplied(true);
-    }
     if (isCronChoice(choice)) {
       if (choice === "cron" && cron?.schedule) setCronDraft((draft) => ({ ...draft, expression: cron.schedule!.expression }));
       setCronChanged(true);
     }
+    if (!existingRoutine) setTiming(defaultRoutineTiming(choice === "none" || choice === "limit_reset"));
     setRecurrence(choice);
   };
 
@@ -379,6 +373,7 @@ export function EventEditor({
       setGroupId("");
       return;
     }
+    setResultMode("chat");
     setRunOn("maus");
     setAttachments([]);
     setAttachmentNotice("");
@@ -442,13 +437,10 @@ export function EventEditor({
           groupId: routineTarget === "room-goal" && groupId ? groupId : null,
           runOn: routineTarget === "room-goal" ? "maus" : runOn,
           enabled: existingRoutine && (existingRoutine.enabled || !isDone(existingRoutine, savedAt)) ? undefined : true,
-          schedule: nextSchedule,
+          schedule: nextSchedule.type === "daily" || nextSchedule.type === "interval" ? { ...nextSchedule, timeZone: userTimeZone } : nextSchedule,
+          timing,
+          resultMode,
           durationMinutes,
-          timeoutMinutes,
-          overlap,
-          continuity: routineTarget === "bot" && recurrence !== "none" && continuity,
-          runOnStartup: recurrence !== "none" && runOnStartup,
-          attachments: routineTarget === "room-goal" ? [] : attachments as RoutineContextAttachment[],
           ...(routineTarget === "bot" ? { resultsThreadId } : {}),
         };
         const response = await editorRequest(existingRoutine ? `/api/routines/${existingRoutine.id}` : "/api/routines", { method: existingRoutine ? "PATCH" : "POST", body: JSON.stringify(input) });
@@ -478,6 +470,7 @@ export function EventEditor({
     }
   };
 
+  const timingInvalid = timing.type === "flexible" && [timing.earlyMinutes, timing.lateMinutes].some(value => !Number.isInteger(value) || value < 0 || value > 1440);
   const valid = Boolean(
     name.trim()
     && (kind === "call" || description.trim())
@@ -491,7 +484,8 @@ export function EventEditor({
     && !intervalDaysInvalid
     && !intervalWindowInvalid
     && !intervalEndInvalid
-    && !cron?.error,
+    && !cron?.error
+    && !timingInvalid,
   );
   const canSwitchKind = !routinesOnly && !existingRoutine && !existingCall && !lockedBotId;
   
@@ -499,9 +493,7 @@ export function EventEditor({
     || routineTarget === "room-goal"
     || attachments.length > 0
     || runOn === "cloud"
-    || timeoutMinutes != null
-    || runOnStartup
-    || overlap === "queue");
+);
 
   useModalDialog(dialogRef, onClose);
 
@@ -559,7 +551,7 @@ export function EventEditor({
                   <option value="weekdays">{t("routines.repeat.weekdaysOption")}</option>
                   <option value="weekly">{t("routines.schedule.weeklyOn", { day: dayName(new Date(at).getDay()) })}</option>
                   <option value="custom">{t("routines.repeat.selectedWeekdays")}</option>
-                  {kind === "routine" && <><option value="monthly">{t("routines.repeat.monthly")}</option><option value="yearly">{t("routines.repeat.yearly")}</option><option value="cron">{t("routines.repeat.customCron")}</option></>}
+                  {kind === "routine" && <><option value="cron">{t("routines.repeat.customCron")}</option></>}
                   {kind === "routine" && <option value="limit_reset">{t("routines.limitReset.option")}</option>}
                 </Select>
               </div>
@@ -705,54 +697,21 @@ export function EventEditor({
                   {intervalEndInvalid && (
                     <div id="routine-interval-end-error" className="text-[11px] text-danger">{t("routines.interval.endAfterFirstRun")}</div>
                   )}
-                  <div id="routine-interval-help" className="text-[11px] leading-relaxed text-ink-secondary">{t(overlap === "queue" ? "routines.overlapQueueHelp" : "routines.overlapSkipHelp")}</div>
                 </div>
               )}
     </>
   );
-  const defaultRunLimit = durationLabel(isRoomGoal ? (state.routineRunLimits?.goalMinutes ?? ROUTINE_GOAL_RUN_LIMIT_MINUTES) : (state.routineRunLimits?.runMinutes ?? ROUTINE_RUN_LIMIT_MINUTES)), runLimitControls = kind === "routine" && (
-                <details className="rounded-xl border border-hairline/40 bg-inset/40 px-3 py-2.5">
-                  <summary className="cursor-pointer select-none text-[12px] font-medium text-ink-secondary hover:text-ink">
-                    {timeoutMinutes == null ? t("routines.runLimit.none", { duration: defaultRunLimit }) : t("routines.runLimit.some", { duration: durationLabel(timeoutMinutes) })}
-                  </summary>
-                  <div className="mt-3 border-t border-hairline/35 pt-3">
-                    <label className="flex flex-wrap items-center gap-2 text-[12px] text-ink">
-                      <span>{t("routines.runLimit.stopAfter")}</span>
-                      <Select aria-label={t("routines.runLimit.label")} value={timeoutMinutes ?? ""} onChange={(event) => setTimeoutMinutes(event.target.value ? Number(event.target.value) : null)}>
-                        <option value="">{t("routines.runLimit.noLimit", { duration: defaultRunLimit })}</option>
-                        {RUN_LIMIT_OPTIONS.map((minutes) => <option key={minutes} value={minutes}>{durationLabel(minutes)}</option>)}
-                      </Select>
-                    </label>
-                    <div className="mt-1.5 text-[11px] leading-relaxed text-ink-secondary">{t("routines.runLimit.help", { duration: defaultRunLimit })}</div>
-                    {recurrence !== "none" && <div className="mt-3">
-                      <label className="flex flex-wrap items-center gap-2 text-[12px] text-ink">
-                        <span>{t("routines.overlapLabel")}</span>
-                        <Select aria-label={t("routines.overlapLabel")} value={overlap} onChange={event => setOverlap(event.target.value === "queue" ? "queue" : "skip")}>
-                          <option value="skip">{t("routines.overlapSkip")}</option>
-                          <option value="queue">{t("routines.overlapQueue")}</option>
-                        </Select>
-                      </label>
-                      <p className="mt-1.5 text-[11px] leading-relaxed text-ink-secondary">{t(overlap === "queue" ? "routines.overlapQueueHelp" : "routines.overlapSkipHelp")}</p>
-                    </div>}
-                    {recurrence !== "none" && <label className="mt-3 flex items-start gap-2 text-[12px] text-ink">
-                      <input type="checkbox" aria-label={t("routines.runOnStartupLabel")} checked={runOnStartup} onChange={(event) => setRunOnStartup(event.target.checked)} className="mt-0.5 accent-accent" />
-                      <span>
-                        <span className="block">{t("routines.runOnStartupLabel")}</span>
-                        <span className="mt-1 block text-[11px] leading-relaxed text-ink-secondary">{t("routines.runOnStartupHelp")}</span>
-                      </span>
-                    </label>}
-                  </div>
-                </details>
-              );
-  const continuityControl = kind === "routine" && !isRoomGoal && recurrence !== "none" && (
-          <label className={cn("flex items-start gap-3 rounded-xl border border-hairline/40 bg-inset/40 px-3.5 py-3", false)}>
-            <input type="checkbox" aria-label={t("routines.continuityLabel")} checked={continuity} onChange={(event) => setContinuity(event.target.checked)} className="mt-0.5 accent-accent" />
-            <span>
-              <span className="block text-[13px] font-medium text-ink">{t("routines.continuityLabel")}</span>
-              <span className="mt-1 block text-[11px] leading-relaxed text-ink-secondary">{t("routines.continuityHelp")}</span>
-            </span>
-          </label>
-        );
+
+  const timingControls = kind === "routine" && <div className="space-y-3 rounded-xl border border-hairline/40 px-3.5 py-3">
+    <div className="text-[12px] text-ink-secondary">{t("routines.timeZone")} · {isCronChoice(recurrence) ? cronDraft.timeZone : userTimeZone}</div>
+    <label className="flex items-center justify-between gap-3 text-[13px] text-ink"><span>{t("routines.timing.label")}</span><Select aria-label={t("routines.timing.label")} value={timing.type} onChange={event => setTiming(event.target.value === "exact" ? { type: "exact" } : defaultRoutineTiming(false))}><option value="flexible">{t("routines.timing.flexible")}</option><option value="exact">{t("routines.timing.exact")}</option></Select></label>
+    {timing.type === "flexible" && <div className="flex flex-wrap gap-3">{(["earlyMinutes", "lateMinutes"] as const).map(side => <label key={side} className="flex items-center gap-2 text-[12px] text-ink-secondary"><span>{t(side === "earlyMinutes" ? "routines.timing.early" : "routines.timing.late")}</span><input type="number" min={0} max={1440} step={1} aria-invalid={timingInvalid} aria-label={t(side === "earlyMinutes" ? "routines.timing.early" : "routines.timing.late")} value={timing[side]} onChange={event => setTiming({ ...timing, [side]: Number(event.target.value) })} className="w-20 rounded-lg border border-hairline/50 bg-inset px-2 py-1.5 text-ink" /><span>{t("routines.timing.minutes")}</span></label>)}</div>}
+    {timingInvalid && <p role="alert" className="text-[12px] text-danger">{t("routines.timing.invalid")}</p>}
+    <p className="text-[11px] leading-relaxed text-ink-secondary">{t("routines.timing.help")}</p>
+    {!isRoomGoal && <><label className="flex items-center justify-between gap-3 text-[13px] text-ink"><span>{t("routines.resultMode.label")}</span><Select aria-label={t("routines.resultMode.label")} value={resultMode} onChange={event => setResultMode(event.target.value === "silent" ? "silent" : "chat")}><option value="chat">{t("routines.resultMode.chat")}</option><option value="silent">{t("routines.resultMode.silent")}</option></Select></label>
+    <p className="text-[11px] leading-relaxed text-ink-secondary">{t("routines.resultMode.help")}</p></>}
+  </div>;
+
   const resultsControl = kind === "routine" && !isRoomGoal && <div className={cn(false)}>
             <ResultsDestination bot={bots.find((bot) => bot.id === botIds[0])} value={resultsThreadId} allowCurrent={Boolean(existingRoutine)} onChange={setResultsThreadId} />
           </div>;
@@ -829,6 +788,7 @@ export function EventEditor({
               <div className="min-w-0 flex-1 space-y-3">
                 <div className="text-[13px] font-medium text-ink">{t("routines.editor.when")}</div>
                 {whenControls}
+          {timingControls}
                 <div role="group" aria-label={t("routines.editor.repeat")} className="flex flex-wrap gap-1.5">
                   {repeatChoices.map(([choice, label]) => (
                     <button
@@ -863,7 +823,7 @@ export function EventEditor({
                     <div className="mb-2 text-[13px] font-medium text-ink">{selectedRoom ? t("routines.goal.chooseLead") : t("routines.editor.who")}</div>
                     {roomMembers.length > 0 ? (
                       <>
-                        <BotPicker bots={roomMembers} selected={botIds} multiple={false} onChange={selectBots} />
+                        <div className="text-[13px] text-ink">{selectedBots[0]?.name}</div>
                         <div className="mt-2 text-[12px] text-ink-secondary">{selectedRoom ? t("routines.goal.leadHelp", { name: selectedRoom.name }) : t("routines.editor.goalOneOnOneHelp")}</div>
                       </>
                     ) : (
@@ -876,7 +836,7 @@ export function EventEditor({
                   <div className="mb-2 text-[13px] font-medium text-ink">{kind === "routine" ? (t("routines.editor.who")) : t("routines.event.addGuests")}</div>
                   {bots.length > 0 ? (
                 <>
-                  <BotPicker bots={bots} selected={botIds} multiple={kind === "call"} locked={Boolean(lockedBotId)} onChange={selectBots} />
+                  {kind === "call" ? <BotPicker bots={bots} selected={botIds} multiple locked={Boolean(lockedBotId)} onChange={selectBots} /> : <div className="text-[13px] text-ink">{selectedBots[0]?.name}</div>}
                   <div className="mt-2 text-[12px] text-ink-secondary">{kind === "routine" ? t("routines.event.botOwnsRuns") : t(selectedBots.length === 0 ? "routines.event.invitedNone" : selectedBots.length === 1 ? "routines.event.invitedOne" : "routines.event.invitedMany", { count: selectedBots.length })}</div>{kind === "routine" && <RoutineAudience team={state.config?.team} bot={selectedBots[0]} value={resultsThreadId} madeIn={existingRoutine?.sourceThreadId} />}
                 </>
               ) : (
@@ -895,7 +855,7 @@ export function EventEditor({
             <FileText size={18} className="mt-2.5 shrink-0 text-ink-secondary" />
             <textarea value={description} onChange={(event) => setDescription(event.target.value)} rows={5} aria-label={t("routines.editor.descriptionLabel")} placeholder={isRoomGoal ? t("routines.goal.instructionsPlaceholder") : kind === "routine" ? (t("routines.editor.instructionsPlaceholder")) : t("routines.event.agendaPlaceholder")} className="min-w-0 flex-1 resize-y rounded-xl border border-hairline/50 bg-inset px-3.5 py-3 text-[13px] leading-relaxed text-ink outline-none placeholder:text-ink-tertiary focus:border-accent" />
           </div>
-          {continuityControl}
+
 
           
 
@@ -921,10 +881,10 @@ export function EventEditor({
                     {repeatSelect}
                     {scheduleNote}
                     {repeatDetails}
-                    {runLimitControls}
+
                   </div>
                   {resultsControl}
-                  {attachmentsRow}
+                  {kind === "call" && attachmentsRow}
                   {runOnRow}
                 </div>
               )}
@@ -1112,9 +1072,7 @@ export function EventDetails({
   
   const showThreads = useShowThreads();
   const [working, setWorking] = useState(false);
-  const runNowPending = useRef(false);
-  const [starting, setStarting] = useState(false);
-  const [submittedRun, setSubmittedRun] = useState<RoutineRun | null | undefined>(undefined);
+  const [submittedRun] = useState<RoutineRun | null | undefined>(undefined);
   const [error, setError] = useState("");
   const isCall = item.kind === "call";
   const routine = item.kind === "routine" ? item.routine : null;
@@ -1165,27 +1123,6 @@ export function EventDetails({
     }
   };
 
-  const runRoutineNow = () => {
-    if (!routine || working || runNowPending.current) return;
-    runNowPending.current = true;
-    setStarting(true);
-    setSubmittedRun(null);
-    setWorking(true);
-    setError("");
-    // Stays pending through the store's settings flush and the POST, so a double-click cannot create two runs.
-    dispatch({
-      type: "runRoutine",
-      routineId: routine.id,
-      // Prefer later SSE records over this response, which may already be stale.
-      onStarted: setSubmittedRun,
-      onError: (cause) => setError(cause instanceof Error ? cause.message : String(cause)),
-      onSettled: () => {
-        runNowPending.current = false;
-        setStarting(false);
-        setWorking(false);
-      },
-    });
-  };
 
   const joinRoom = async () => {
     if (!call) return;
@@ -1264,6 +1201,7 @@ export function EventDetails({
             {routine?.schedule.type === "cron" && <div className="mt-2"><CronSchedulePreview schedule={routine.schedule} paused={!routine.enabled} /></div>}
           </DrawerField>
         )}
+        {routine && <><DrawerField label={t("routines.timing.label")}><div className="text-[13px] text-ink">{routine.timing?.type === "flexible" ? t("routines.timing.summary", { early: routine.timing.earlyMinutes, late: routine.timing.lateMinutes }) : t("routines.timing.exact")}</div></DrawerField><DrawerField label={t("routines.resultMode.label")}><div className="text-[13px] text-ink">{t(routine.resultMode === "silent" ? "routines.resultMode.silent" : "routines.resultMode.chat")}</div></DrawerField></>}
         {description && <DrawerField label={isCall ? t("routines.drawer.agenda") : t("routines.drawer.what")}><div className="whitespace-pre-wrap text-[13px] leading-relaxed text-ink">{description}</div></DrawerField>}
         {!isCall && (
           <DrawerField label={t("routines.drawer.runsOn")}>
@@ -1272,7 +1210,7 @@ export function EventDetails({
           </DrawerField>
         )}
         {!isCall && !isRoomGoal && <DrawerField label={t("routines.results.label")}><div className="text-[13px] text-ink">{resultsTitle}</div></DrawerField>}
-        {attachments.length > 0 && <DrawerField label={t("routines.drawer.attachments")}><AttachmentChips attachments={attachments} />{call && <div className="mt-1.5 text-[11px] leading-relaxed text-ink-secondary">{t(call.botIds.length > 1 ? "routines.drawer.callSharedHelp" : "routines.drawer.callKeptHelp")}</div>}</DrawerField>}
+        {call && attachments.length > 0 && <DrawerField label={t("routines.drawer.attachments")}><AttachmentChips attachments={attachments} />{call && <div className="mt-1.5 text-[11px] leading-relaxed text-ink-secondary">{t(call.botIds.length > 1 ? "routines.drawer.callSharedHelp" : "routines.drawer.callKeptHelp")}</div>}</DrawerField>}
         
         {!isCall && (
           <DrawerField label={t("routines.logs")} action={routine && <button type="button" onClick={() => { dispatch({ type: "showRoutines", section: "logs", routineId: routine.id, botId: routine.botId }); onClose(); }} className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-accent-text hover:bg-raised"><FileText size={11} />{t("routines.drawer.allRuns")}</button>}>
@@ -1287,7 +1225,6 @@ export function EventDetails({
       <div className="space-y-2 border-t border-hairline/40 px-4 py-3">
         {routine && (
           <div className="flex items-center gap-2">
-            <button onClick={runRoutineNow} disabled={working} className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-[12px] font-semibold text-accent-ink hover:brightness-110 disabled:opacity-50">{starting ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />}{starting ? t("routines.starting") : t("routines.runNow")}</button>
             <button disabled={working} onClick={() => void invoke(`/api/routines/${routine.id}`, "PATCH", { enabled: !routine.enabled })} title={t(routine.enabled ? "routines.drawer.pauseRoutine" : "routines.drawer.resumeRoutine")} className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-hairline/50 bg-control px-3 py-2 text-[12px] font-medium text-ink hover:bg-raised-hover disabled:opacity-40">{routine.enabled ? <Pause size={13} /> : <Play size={13} />}{routine.enabled ? t("routines.pause") : t("routines.resume")}</button>
           </div>
         )}

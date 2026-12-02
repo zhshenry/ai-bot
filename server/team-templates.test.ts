@@ -21,7 +21,7 @@ async function installation() {
     home = mkdtempSync(join(tmpdir(), "ai-bot-template-import-"));
     vi.resetModules();
     for (const key of ["HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA"]) vi.stubEnv(key, home);
-    for (const key of ["AI_BOT_DATA_DIR", "ONOBOT_DATA_DIR", "OMB_DATA_DIR", "OGB_DATA_DIR"]) vi.stubEnv(key, join(home, "data"));
+    for (const key of ["AI_BOT_DATA_DIR", "ONOBOT_DATA_DIR", "AI_BOT_DATA_DIR", "OGB_DATA_DIR"]) vi.stubEnv(key, join(home, "data"));
     const { Store } = await import("./store.ts");
     const { RoutineManager } = await import("./routines.ts");
     const skills = await import("./skills.ts");

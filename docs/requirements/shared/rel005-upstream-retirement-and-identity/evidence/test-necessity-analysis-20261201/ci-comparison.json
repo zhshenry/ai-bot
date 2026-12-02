@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-01",
+  "sourceHashes": [
+    {
+      "file": ".github/workflows/ci.yml",
+      "sha256": "58cf9eee41deaea60958fe2f2c161273ace2edd6e5e33aed1790ad8e603382fb"
+    },
+    {
+      "file": ".github/workflows/ai-bot-acceptance.yml",
+      "sha256": "6aa82280a8cbc39809b84470fcf1aa54b39ae21d9bbb153e018ef602ae359686"
+    },
+    {
+      "file": "scripts/ci-scope.mjs",
+      "sha256": "7925e0622add8aa140079bdc2c8207a30d50bd9bdd52f814c0ff05267f37a345"
+    },
+    {
+      "file": "package.json",
+      "sha256": "f448ef0943475621625b7e316ada1875b40f7aad98ac0e3f64f6d651108430f2"
+    }
+  ],
+  "ciTriggers": {
+    "workflow_dispatch": null,
+    "push": {
+      "branches": [
+        "main"
+      ]
+    },
+    "pull_request": null,
+    "merge_group": null,
+    "schedule": [
+      {
+        "cron": "17 21 * * *"
+      }
+    ]
+  },
+  "acceptanceTriggers": {
+    "pull_request": {
+      "branches": [
+        "main"
+      ],
+      "types": [
+        "opened",
+        "reopened",
+        "synchronize"
+      ]
+    },
+    "push": {
+      "branches": [
+        "main"
+      ]
+    },
+    "workflow_dispatch": {
+      "inputs": {
+        "platform_supplement": {
+          "description": "Run the isolated data-link, systemd and container supplement",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  },
+  "ciConcurrency": {
+    "group": "ci-${{ github.event_name == 'merge_group' && github.event.merge_group.head_ref || github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.event_name == 'push' && github.ref || format('{0}-{1}', github.event_name, github.ref) }}",
+    "cancel-in-progress": "${{ github.event_name == 'pull_request' }}"
+  },
+  "acceptanceConcurrency": {
+    "group": "ai-bot-acceptance-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}-${{ inputs.platform_supplement && 'platform' || 'windows' }}",
+    "cancel-in-progress": true
+  },
+  "acceptanceWindowsRunner": "windows-2022",
+  "ciWindowsRunnerLabel": "windows-latest",
+  "scenarios": [
+    {
+      "name": "docs PR",
+      "files": [
+        "docs/README.md"
+      ],
+      "windowsReason": null,
+      "areas": [
+        "docs"
+      ],
+      "ciWindowsShards": 0,
+      "acceptanceWindowsShards": 8
+    },
+    {
+      "name": "UI PR",
+      "files": [
+        "src/components/Sidebar.tsx"
+      ],
+      "windowsReason": null,
+      "areas": [
+        "web"
+      ],
+      "ciWindowsShards": 0,
+      "acceptanceWindowsShards": 8
+    },
+    {
+      "name": "desktop PR",
+      "files": [
+        "electron/main.mjs"
+      ],
+      "windowsReason": "electron/main.mjs",
+      "areas": [
+        "desktop"
+      ],
+      "ciWindowsShards": 8,
+      "acceptanceWindowsShards": 8
+    },
+    {
+      "name": "server PR",
+      "files": [
+        "server/config.ts"
+      ],
+      "windowsReason": null,
+      "areas": [
+        "server"
+      ],
+      "ciWindowsShards": 0,
+      "acceptanceWindowsShards": 8
+    },
+    {
+      "name": "main runtime push, unscoped",
+      "ciWindowsShards": 8,
+      "acceptanceWindowsShards": 8
+    }
+  ],
+  "nodeFiles": 180,
+  "nodeTestOverlap": [
+    "electron/island.node-test.mjs",
+    "electron/feedback.node-test.mjs"
+  ],
+  "limitations": [
+    "Local workflow configuration and pure scope simulation only; no GitHub workflow enablement, actual execution, billing or runtime savings measured.",
+    "Windows runner labels differ, so overlapping test selection is not proof that the OS compatibility coverage is redundant.",
+    "Node overlap executes only after prior gates pass."
+  ]
+}

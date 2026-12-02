@@ -25,7 +25,7 @@ afterEach(async () => {
 });
 
 async function serve() {
-  const dir = mkdtempSync(join(tmpdir(), "omb-login-routes-"));
+  const dir = mkdtempSync(join(tmpdir(), "aibot-login-routes-"));
   dirs.push(dir);
   const store = new VaultStore({ dataDir: dir });
   const logins = new BotLogins(store, []);

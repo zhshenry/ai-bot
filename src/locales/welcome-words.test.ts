@@ -14,10 +14,9 @@ it("the welcome's English copy uses none of the app's internal words", () => {
   expect(offending).toEqual([]);
 });
 
-it("Settings describes the welcome as it now is: no phone step, no first-bot step", async () => {
+it("Settings has no welcome replay while first-run welcome copy remains available", async () => {
   const { readFileSync } = await import("node:fs");
-  const settings = readFileSync(new URL("../components/AppSettingsRows.tsx", import.meta.url), "utf8");
-  const used = /subtitle=\{t\("(settings\.welcome\.[\w.]+)"\)\}/.exec(settings)?.[1] as keyof typeof en | undefined;
-  expect(used).toBeDefined();
-  expect(en[used!]).not.toMatch(/phone|first bot|providers/i);
+  const settings = ["AppSettingsRows.tsx", "settings/pages/AppPages.tsx"].map(file => readFileSync(new URL(`../components/${file}`, import.meta.url), "utf8")).join("\n");
+  expect(settings).not.toMatch(/replayWelcome|settings\.welcome\.replay/);
+  expect(en["onboarding.meet.title"]).toBe("Meet {app}");
 });

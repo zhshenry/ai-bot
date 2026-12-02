@@ -1,7 +1,7 @@
 export interface ConnectorCardData {
-  /** What the card connects: a Composio app (absent or "composio"), or a sign-in to an MCP server ("mcp"). */
+  /** "mcp" permits server sign-in; other stored cards are read-only. */
   source?: "composio" | "mcp";
-  /** Composio toolkit slug, or the MCP server's name. It is validated server-side before every action. */
+  /** App identifier or MCP server name, validated server-side before every action. */
   slug: string;
   label: string;
   description: string;

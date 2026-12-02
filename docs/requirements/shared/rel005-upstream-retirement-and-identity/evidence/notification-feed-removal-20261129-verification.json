@@ -1,0 +1,230 @@
+{
+  "date": "2026-11-29",
+  "request": "remove the notification-list feature highlighted in General settings",
+  "implementation": {
+    "removed": [
+      "notification-list setting and search synonym",
+      "bell, tray, filters, tray pin and UI state",
+      "window preference schema and Bot-editable registry entry",
+      "UI-only mark-all action and 27 unused translation keys"
+    ],
+    "preserved": [
+      "device notifications and sounds",
+      "notification click navigation",
+      "shared notification delivery, history and read synchronization",
+      "existing stored data, including ignored legacy list flags"
+    ]
+  },
+  "checks": {
+    "frontendTypes": {
+      "exitCode": 0
+    },
+    "serverTypes": {
+      "exitCode": 0
+    },
+    "changedFileLint": {
+      "exitCode": 0
+    },
+    "locales": {
+      "exitCode": 0,
+      "languages": 2,
+      "keys": 12112
+    },
+    "primaryTests": {
+      "passed": 324,
+      "failed": 4,
+      "files": 10,
+      "failures": [
+        "src/components/WindowFrameBar.test.ts > the window frame's top bar > in Advanced keeps the bar's arrow and the sidebar's round buttons step aside",
+        "src/components/WindowFrameBar.test.ts > the window frame's top bar > shows a download arrow in the accent while an update waits, its words in its name, and the sidebar's round buttons step aside for it",
+        "src/state/notification-open.test.ts > following a notification > selects the bot first while threads are shown, as it always has",
+        "src/state/notification-open.test.ts > launching the app on a bot > keeps the bot where it was while threads are shown, as it always has"
+      ]
+    },
+    "additionalTests": {
+      "passed": 25,
+      "failed": 5,
+      "files": 4,
+      "failures": [
+        "scripts/testing/store-read-ratchet.test.ts > whole-store reads > no file calls useStore() more often than written here",
+        "src/lib/notify.test.ts > buildNotificationOptions > keys coalescing on botId and omits a missing avatar",
+        "src/lib/notify.test.ts > desktop notifications > groups under the bot, not the thread",
+        "src/lib/notify.test.ts > desktop notifications > shows a notification after permission is granted",
+        "src/lib/notify.test.ts > on the desktop app, where main shows the banner so its click outlives the page > asks main, with the thread to come back to, and shows no banner of its own"
+      ]
+    },
+    "baseline": {
+      "primaryPassed": 27,
+      "primaryFailed": 4,
+      "additionalPassed": 20,
+      "additionalFailed": 5,
+      "sameFailureNames": true,
+      "method": "Vite pre-load overlay uses the saved pre-change copies of touched files without rewriting the working tree. The source-read ratchet scans current sources; its three offending files are outside this change.",
+      "causes": [
+        "two existing thread-navigation expectations",
+        "two existing update-indicator expectations",
+        "four existing aibot: versus ai-bot: notification-tag expectations",
+        "one existing store-read ratchet: ComputerPanelLoading, execution/ExecutionPanel, island/IslandChat"
+      ]
+    }
+  },
+  "rendered": {
+    "status": "passed",
+    "scope": "actual NotificationRows, SettingsGroup and SettingsRows; isolated browser with granted permission stub and legacy enabled flags",
+    "browser": "Browser plugin unavailable; headless Chrome through repository CDP helper",
+    "views": [
+      {
+        "skin": "daylight",
+        "width": 1100,
+        "switches": [
+          {
+            "label": "机器人完成任务时通知我",
+            "checked": "true"
+          },
+          {
+            "label": "通知音效",
+            "checked": "true"
+          }
+        ]
+      },
+      {
+        "skin": "midnight",
+        "width": 1100
+      },
+      {
+        "skin": "daylight",
+        "width": 390
+      }
+    ],
+    "errors": [],
+    "switchInteractions": "device notices and sounds toggle independently and persist; legacy flags cannot add a row",
+    "cleanedUp": true
+  },
+  "sourceChecks": {
+    "runtimeRetiredSymbolsAbsent": true,
+    "deletedComponentsAbsent": true,
+    "snapshots": [
+      {
+        "file": "scripts/testing/store-read-ratchet.test.ts",
+        "beforeSha256": "a5e06f4c165d5e48cffa15e44959f64a45cbb6a7f7ac807926a982bb2cf8f974",
+        "afterSha256": "e61b75daba1f53f3aca1dceeaeca1eaaae3d0b504b802e24d59be44d28dd4f71"
+      },
+      {
+        "file": "server/app-settings/registry-window.ts",
+        "beforeSha256": "21236a4865fe5ba3cda4f0f06f0c2fd997f4d21afde2add112decef433dd58c0",
+        "afterSha256": "7d0368870ea4088f4adfb6e8c92a28a2118e54ca7a6a3c527a9479c97a0bb023"
+      },
+      {
+        "file": "shared/app-settings.ts",
+        "beforeSha256": "e7d3813848e276bb33148ce52d1df817977e825808a8b4faaaec43e256cd5f6f",
+        "afterSha256": "9c6ba2054a70b50b5cf512ea76a917e264a763fcfc0efcb2b00f221c9ed7930a"
+      },
+      {
+        "file": "src/App.inbox-panel.test.ts",
+        "beforeSha256": "20c93c29d478fb0c4ce74b783b4fdafe550569cf9761ad8fe85c0c6de66b14fd",
+        "afterSha256": "38e0e86948d8cbe4aa1259452d69325bea79457ff2f99e2aa65d17c432b9d151"
+      },
+      {
+        "file": "src/App.tsx",
+        "beforeSha256": "6b8e25d6e9d00b5d7e8ff145219929134c85beaf99629eb6edebf0f9fb13d9ea",
+        "afterSha256": "95a169e9410304e72955ff6cb2a972f7f5ed8c32306cd6424d3b227ebb8a1441"
+      },
+      {
+        "file": "src/components/NotificationSettingsRows.test.ts",
+        "beforeSha256": "5cae13575c5ba30fb2c1c7aaa4d7a6d5c3eee958e0a034d26e2e4c377d0dc2bb",
+        "afterSha256": "2868a3dcefb2c2957eeb939c25a8e4036ab2b7b72c8841d3a0bf5fc29f2b38dc"
+      },
+      {
+        "file": "src/components/NotificationSettingsRows.tsx",
+        "beforeSha256": "42d48329d25585d126d448cbdd6fd028077a02bef4e76cd7a01fea9abf9c7f06",
+        "afterSha256": "16e1074376d77a14dbd544e5957fc9746e226f8032d74db6126ace8bdcfc739c"
+      },
+      {
+        "file": "src/components/NotificationsPanel.test.ts",
+        "beforeSha256": "c1f175e769dc37c273d728bc1fb11f2d5781bf3fb4a3bbd72ed7523e56471c16",
+        "afterSha256": null
+      },
+      {
+        "file": "src/components/NotificationsPanel.tsx",
+        "beforeSha256": "ce71bc96c178b12206a48a14ba6153973dbdd6e598a53e01bad9a4bf9d8071b7",
+        "afterSha256": null
+      },
+      {
+        "file": "src/components/WindowFrameBar.test.ts",
+        "beforeSha256": "c877044eef16770d188eb25f1077b65f4bc1cd5f2fb2780fe8264bbd45052e1b",
+        "afterSha256": "c3097eeab4242f6699f55ec603264e0715801fee3fcf72e04771ae8d2fa384f8"
+      },
+      {
+        "file": "src/components/WindowFrameBar.tsx",
+        "beforeSha256": "10099ca62845bc94f8045392aa6aa0000c72d3af328c776b5de92c563c0409d2",
+        "afterSha256": "973f743b98139a17a5ef48508e3cb4a3224aee1869b3abbc82810a8122b98eaf"
+      },
+      {
+        "file": "src/lib/notification-preferences.test.ts",
+        "beforeSha256": "fd03de0c2db4632fbe7a848b74220a9f1572ce0b48a0b052f5a0cdaff388b378",
+        "afterSha256": "630d17a6284ca05454110c80651e52b042432f17bc87f284e938d18b7389d724"
+      },
+      {
+        "file": "src/lib/notification-preferences.ts",
+        "beforeSha256": "e305a1a2130e7d82b0c6fff64586e5d87a4c8480bd3a020405060a04e3bab8da",
+        "afterSha256": "b5193dfbe75c14b228ac929957fbfcbc4c878538a1ab5dce8fd1eefacaf1ccb6"
+      },
+      {
+        "file": "src/lib/sidebar-fold.test.ts",
+        "beforeSha256": "90dfe8f26885ac290d39a4ade24edb1bd12179c90cc0b9a6cdc32a594c3a8e65",
+        "afterSha256": "d8a691de6dc1ba1691108f7a5121a48221d74f984bcc65f26172fbe3585464b3"
+      },
+      {
+        "file": "src/lib/sidebar-fold.ts",
+        "beforeSha256": "b41592c2d98f1f57f1dc267dc4c6436643c404a22f44e59342f244eb532b5a38",
+        "afterSha256": "861a11860748c6c854b026f7452a2f4dead6205ecc1194124d7d0140d5aef777"
+      },
+      {
+        "file": "src/lib/window-prefs.ts",
+        "beforeSha256": "010df40d9fffea5deefa852c0db9ff38339e4ad3bd9c009a668d1466eabaee38",
+        "afterSha256": "5d74d19e14f5f3c84446960f7c79455af37fddb2a8ca41d94ce3f1de304856f5"
+      },
+      {
+        "file": "src/locales/en.json",
+        "beforeSha256": "4b3579a4ceb6aedb9b426c985d26cf88adc338b1f10015630c59ebe818660c1a",
+        "afterSha256": "bf987cec514511fd79a9a98b5cf16c90480958a17c29a2068156f0f9515a2dae"
+      },
+      {
+        "file": "src/locales/source-hashes.json",
+        "beforeSha256": "f9e0a109b7202472418f6497020fad06052a32845fc15c9d4b2adb66c670de0e",
+        "afterSha256": "38ad178d42e3b5a7f0550d08b6afb2e230294f658509acab5289cf3552383537"
+      },
+      {
+        "file": "src/locales/zh.json",
+        "beforeSha256": "28fb0fd11bb37948eec331490131659384919056d6e141e30b7aa37c7bfae445",
+        "afterSha256": "5a5ebaa1a3159ea5289fee5223758d92ef29b6fe8408a172c7bceb69503aca2e"
+      },
+      {
+        "file": "src/state/notification-feed.ts",
+        "beforeSha256": "692f18d0b04235f8b25379648b12b97a2357d06082ea33a7de891233fde056c2",
+        "afterSha256": "d658eab26ae29399417c48795f16b13922b0d6c49d6f44c44191805ac1d23d5d"
+      },
+      {
+        "file": "src/state/store.test.ts",
+        "beforeSha256": "81bac7f3ffd2a57a3db9e4cb82d936b5ba93bbcdbf97d17eb7f9134de2d78341",
+        "afterSha256": "6992db1d5adde8346ecd9eb3124d9136d3bda76d15d86f0fae50307ee2c29ebe"
+      },
+      {
+        "file": "src/state/store.tsx",
+        "beforeSha256": "ab986be996b795f3148c48269a26a27d6356da6c73b7c1355dc23b97b217135c",
+        "afterSha256": "abbacc647aee606bb74b82fbdf3278dbcad692f07d50776ec421a1795c63d4cd"
+      },
+      {
+        "file": "src/state/thread-navigation.ts",
+        "beforeSha256": "2f6739cfd2221b3fd79ee733270488135633a28f5806d4c23cfffb65a16a9875",
+        "afterSha256": "f9a795ae51d628947a8e0706645af7ec3f22b418db4ce6fc8218d847677bd0a2"
+      }
+    ]
+  },
+  "delivery": {
+    "installedAppModified": false,
+    "releaseBuilt": false,
+    "pushed": false,
+    "userDataTouched": false
+  }
+}

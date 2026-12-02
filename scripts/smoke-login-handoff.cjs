@@ -15,7 +15,7 @@ const { once } = require("node:events");
 const { setTimeout: delay } = require("node:timers/promises");
 
 const root = resolve(__dirname, "..");
-const home = mkdtempSync(join(tmpdir(), "omb-login-handoff-smoke-"));
+const home = mkdtempSync(join(tmpdir(), "aibot-login-handoff-smoke-"));
 app.setPath("userData", join(home, "electron"));
 const owner = randomBytes(32).toString("base64url");
 const password = `fake-handoff-${randomBytes(6).toString("hex")}`;
@@ -46,9 +46,9 @@ app.whenReady().then(async () => {
   writeFileSync(join(home, "config.json"), JSON.stringify({ instances: {
     claude: { driver: "claudeAgent", config: { cli: join(root, "server/testing/fake-claude-cli.ts") } },
   } }));
-  harness = utilityProcess.fork(join(root, "dist-server/index.js"), [], { cwd: root, stdio: "pipe", env: {
-    HOME: home, USERPROFILE: home, OMB_DATA_DIR: home, PATH: "", OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(await freePort()),
-    OMB_DESKTOP_PARENT: "1", ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
+  harness = utilityProcess.fork(join(root, ".aibot-scratch/build/server/index.js"), [], { cwd: root, stdio: "pipe", env: {
+    HOME: home, USERPROFILE: home, AI_BOT_DATA_DIR: home, PATH: "", AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(await freePort()),
+    AI_BOT_DESKTOP_PARENT: "1", ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
   } });
   harness.stdout.on("data", (chunk) => { logs += chunk; });
   harness.stderr.on("data", (chunk) => { logs += chunk; });
@@ -80,7 +80,7 @@ app.whenReady().then(async () => {
   console.error(error);
   process.exitCode = 1;
 }).finally(async () => {
-  const evidence = join(tmpdir(), `omb-login-handoff-${Date.now()}.log`);
+  const evidence = join(tmpdir(), `aibot-login-handoff-${Date.now()}.log`);
   writeFileSync(evidence, logs.replaceAll(owner, "[redacted]").replaceAll(password, "[redacted]"));
   console.log(`Fixture log: ${evidence}`);
   if (harness?.pid) {

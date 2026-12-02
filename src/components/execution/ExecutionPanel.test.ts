@@ -25,7 +25,7 @@ const bot: Bot = { id: "bot", name: "AI Bot", title: "", description: "", notifi
 const detail = (root: TraceRootSummary): TraceDetail => ({ root, requestMessageId: "request-1", turns: [{
   kind: "turn", id: root.id, threadId: "thread", turnId: root.id.split("~")[1], botId: "bot", botName: "AI Bot", model: "m", driverKind: "fake",
   startedAt: root.startedAt, endedAt: root.endedAt, timed: root.timed, status: root.errors ? "error" : "ok", costUsd: root.costUsd, tokens: { input: root.input, output: root.output, cachedInput: 0 }, usageStatus: root.usageStatus,
-  children: [{ kind: "tool", id: "build", name: "shell", icon: "terminal", startedAt: at + 1_000, endedAt: at + 12_400, status: root.errors ? "error" : "ok", error: root.errors ? "Missing export" : undefined, timedBy: "omb" }],
+  children: [{ kind: "tool", id: "build", name: "shell", icon: "terminal", startedAt: at + 1_000, endedAt: at + 12_400, status: root.errors ? "error" : "ok", error: root.errors ? "Missing export" : undefined, timedBy: "aibot" }],
 }] });
 const fetched: string[] = [];
 const dispatch = vi.fn();

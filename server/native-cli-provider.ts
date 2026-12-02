@@ -1,4 +1,4 @@
-import { CLI_DEFAULT_MODEL, isNativeConnection, nativeCli } from "../shared/native-cli.ts";
+import { CLI_DEFAULT_MODEL, isNativeConnection, nativeApp, nativeCli } from "../shared/native-cli.ts";
 import type { AnyProviderDriver, DriverCreateInput, ModelCatalog, ProviderAdapter, ProviderInstance, ProviderSnapshot, SendTurnInput, TextGenerationOptions } from "./contracts.ts";
 import { cliVersionProbe } from "./cli-version-probe.ts";
 import { nativeCliConfig } from "./native-cli-config.ts";
@@ -15,6 +15,7 @@ export function withNativeCli(instance: ProviderInstance, input: DriverCreateInp
   const info = () => nativeCliConfig(definition.driverKind, environment());
   const readVersion = cliVersionProbe(input.config.cli);
   let snapshot = async (): Promise<ProviderSnapshot> => {
+    if (!input.config.cli) return { state: "unavailable", reason: `${nativeApp(input.instanceId)?.name ?? definition.name} was not found. Install its program, then check again.` };
     const env = environment();
     for (const key of Object.keys(env)) if (/KEY|TOKEN|PASSWORD|SECRET|AUTHORIZATION/i.test(key)) delete env[key];
     const probe = await readVersion(env);
@@ -32,6 +33,7 @@ export function withNativeCli(instance: ProviderInstance, input: DriverCreateInp
   const readModels = instance.refreshModels?.bind(instance);
   const sourceText = instance.generateText?.bind(instance), sourceMemoryText = instance.generateMemoryText?.bind(instance);
   const refreshModels = readModels && (async () => {
+    if (!input.config.cli) throw new Error(`${nativeApp(input.instanceId)?.name ?? definition.name} was not found. Check its installation before reading models.`);
     const before = instance.models, config = JSON.stringify(info());
     await readModels();
     if (instance.models !== before && JSON.stringify(info()) === config) {

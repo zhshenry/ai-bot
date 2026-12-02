@@ -94,7 +94,7 @@ export function buildApplicationMenu({ environments, activeId, onSwitch, onAddFr
   const atLogin = openAtLogin ? [{ id: "open-at-login", label: t("native.menu.openAtLogin"), type: "checkbox", checked: openAtLogin.checked, click: () => openAtLogin.onToggle(!openAtLogin.checked) }] : [];
   const roles = roleMenus(t);
   const template = [
-    openAtLogin ? { ...roles.file, submenu: [...atLogin, { type: "separator" }, role(t, "quit", "native.role.quit")] } : roles.file,
+    openAtLogin ? { ...roles.file, submenu: [...atLogin, { type: "separator" }, ...roles.file.submenu] } : roles.file,
     roles.edit,
     ...(home && !others.length ? [] : [server]),
     roles.view,

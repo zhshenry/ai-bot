@@ -1,0 +1,2 @@
+warning: in the working copy of '.aibot-scratch/verify-tools/routine-alignment-20261201/before/server__index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it

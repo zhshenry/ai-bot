@@ -1,0 +1,148 @@
+{
+  "baseline": "6e6029356db9d06f3d536154491db1a2e16ad75c",
+  "local": {
+    "focusedApi": {
+      "passed": 6,
+      "failed": 0,
+      "remainingNotSelected": 326
+    },
+    "roomRoots": {
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    },
+    "cloudWelcome": {
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0
+    },
+    "dataFormat": {
+      "passed": 20,
+      "failed": 0,
+      "existingSkipped": 2
+    },
+    "releaseAssetsNode": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "sourceRatchet": {
+      "passed": 1,
+      "failed": 0
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "fullApi": {
+      "passed": 287,
+      "failed": 37,
+      "existingSkipped": 8,
+      "newFailuresAgainstLatestWindows": []
+    }
+  },
+  "sourceFingerprints": {
+    "scripts/record-data-format.mjs": "cd557b6d651f6533d070f7be5792a751a37d6b9d029e6e221c837817be610491",
+    "server/data-format-released.json": "7195cbaf079660c5078709f9ffb824e751cdb1d7140b978f26f2011f40e428c5",
+    "server/data-format.test.ts": "a7b1a4742fd0facf3244d8c255ba10213f057705e19dd4ad910255e6ea560593",
+    "server/index.test.ts": "be66a6a6e90b84ceacda6108fa07c00377a5d43aaf04d4f44fa8549151b09082",
+    "server/room-roots.e2e.test.ts": "39bb5509ac472b49d46b3d0d89483e5f1ef8488ebcfbac4d70344e21c3656e2f",
+    "src/components/cloud-welcome/CloudWelcome.test.ts": "eefc59fb2a69c1e42d5bb758cf846d5a13261381464262b8fdd454c51be69551"
+  },
+  "receipts": {
+    "index-pi-contract-before.json": "8fa2f532abae2ec37b1537e0af84516dcb15b433ab0a584297c95c06f2532693",
+    "index-pi-contract-second.json": "4a49c32da314e8d4f7d4cd63f556caa82aab7702b0bd5ad48ab85b34539199f1",
+    "index-pi-approval-third.json": "a0aa2b103fde1fc09142583cfc3e235cd3d791df4e5470f157f017309a98c137",
+    "index-pi-approval-fourth.json": "0e9b4deec1eede3458d4a6ea7c7303d62e8d66f450807180c68dad25f0e56863",
+    "index-pi-contract-fifth.json": "25db1b874bf47a3ce09e6a9f032b13cb3d7d60e7c807493c73448c72c860904b",
+    "index-pi-full-diagnostic.json": "ec13eb045b9fb041c9ec08c9150fb6e0d1083a580fb45157f5983e58382a05bd",
+    "index-pi-guarded-first.json": "4d8945994c012b419d6b52b316ab90af7d76c2b9121ec59c7aaafde01c56ff4a",
+    "index-pi-full-scope-first.json": "6a28e57c5df9b3fd4844127d6f271a325b8c945386ee1dce4353c4afe24a8be1",
+    "index-pi-full-scope-second.json": "7d01324d71f7be58acd608137f99da06ad459f0b2b11a4a71e624497fe537335",
+    "cloud-welcome-current-first.json": "02c5165fb4ae4927122642a252285e2b5ff90985f5a3537143801d3567fbe8f6",
+    "data-format-current-before.json": "c4fdb4c16d5e8a67727e9963d1d5fe19ad4095d46c4446db17d3ca220fbf122e",
+    "data-format-current-final.json": "5f078cb321d02e524bb04f5ae1b2782bfd505f09f228f433cf2aca633ca6c69d",
+    "data-format-verified-release.json": "a2d8fe08c0530e0cf290d743cb5ed9014ed0abe25ee5dc034f101e2997d86e87",
+    "data-format-metadata-repair.json": "5704ae330d6dc9432f9cbe15d524da3a7877f1b32c22e4a75fbc5260f3135d1c",
+    "data-format-release-assets-final.log": "7ff35d5895c0255ac72058c180a25ef06ff95c462f37b767632b5a6a6860c696",
+    "current-api-release-ratchet-final.json": "a4f254aee105ac19d240acd3aef91ffb9a00572612af1b61cf5f369372c6eb00",
+    "current-api-release-typecheck-final.log": "728b59aba9d9069aaa45728cad8219dcc0c583cdd22e92487ec7e5bc448625b0",
+    "current-api-release-lint-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "publishedFormatBaseline": {
+    "published": {
+      "repo": "zhshenry/ai-bot",
+      "tag": "v0.1.0",
+      "tagObjectSha": "12673700da8c34074601e336054735014a364efd",
+      "commit": "0e5b1a2481d7d6875730917e24a2f6889eb075af",
+      "draft": false,
+      "publishedAt": "2026-11-29T02:51:26Z",
+      "url": "https://github.com/zhshenry/ai-bot/releases/tag/v0.1.0",
+      "declaredDataFormat": {
+        "writes": 2,
+        "reads": 2
+      },
+      "currentPackageVersion": "0.1.0",
+      "localTagCommitVerified": true
+    },
+    "before": {
+      "version": "0.1.180",
+      "writes": 2,
+      "reads": 2
+    },
+    "after": {
+      "version": "0.1.0",
+      "writes": 2,
+      "reads": 2
+    },
+    "formatSourceUnchanged": true,
+    "packageUnchanged": true,
+    "schemaNumbersUnchanged": true,
+    "noVersionBump": true
+  },
+  "excludedApiAttempt": {
+    "file": "index-pi-full-scope-first.json",
+    "cause": "EADDRINUSE; API file did not run. Only its independently passing room-roots file is used."
+  },
+  "fullWindows": {
+    "run": 46601164963,
+    "sha": "6e6029356db9d06f3d536154491db1a2e16ad75c",
+    "status": "failed",
+    "totalFiles": 2843,
+    "failedFiles": 242,
+    "passed": 38425,
+    "failed": 450,
+    "skipped": 1026,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-6e6029356d.json"
+  },
+  "boundaries": {
+    "rootSync": true,
+    "fullWindowsRerunAfterThisBatch": true,
+    "installationExecuted": false,
+    "welinkDeferredByUser": true,
+    "allApiCasesRetained": true,
+    "noNewSkips": true,
+    "noNewManualChatEntry": true,
+    "noSchemaNumberChanged": true,
+    "noVersionBump": true,
+    "noLiveAppDataUsed": true,
+    "merged": false,
+    "released": false
+  },
+  "rootSync": {
+    "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\current-api-release-contract-root-sync.json",
+    "sha256": "3f28defbc3a25ed2f309fe41b6a5115ce34700d593a257ffe6dd44173681c19a",
+    "indexPreserved": true
+  },
+  "fullWindowsAfterBatch": {
+    "run": 46610529922,
+    "sha": "9d8982d6f83aa404fd3879c457bbb968f96d7dca",
+    "status": "failed",
+    "totalFiles": 2843,
+    "failedFiles": 239,
+    "passed": 38438,
+    "failed": 437,
+    "skipped": 1026,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-9d8982d6f8.json"
+  }
+}

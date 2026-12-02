@@ -19,7 +19,7 @@ let root: string, dataDir: string, home: string, claude: string, codex: string;
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "engine-session-sweep-"));
   home = join(root, "home");
-  dataDir = join(home, ".openmausbot");
+  dataDir = join(home, ".aibot");
   claude = join(home, ".claude");
   codex = join(dataDir, "providers", "codex-own", "h1", "codex");
   mkdirSync(join(dataDir, "events"), { recursive: true });
@@ -101,9 +101,9 @@ async function deps(mode: "on" | "report", extra: Partial<EngineSessionSweepDeps
 describe("the engine sessions' switch and inputs", () => {
   it("is off unless set", () => {
     expect(engineSessionSweepMode({})).toBe("off");
-    expect(engineSessionSweepMode({ OMB_ENGINE_SESSION_SWEEP: "yes please" })).toBe("off");
-    expect(engineSessionSweepMode({ OMB_ENGINE_SESSION_SWEEP: "report" })).toBe("report");
-    expect(engineSessionSweepMode({ OMB_ENGINE_SESSION_SWEEP: "on" })).toBe("on");
+    expect(engineSessionSweepMode({ AI_BOT_ENGINE_SESSION_SWEEP: "yes please" })).toBe("off");
+    expect(engineSessionSweepMode({ AI_BOT_ENGINE_SESSION_SWEEP: "report" })).toBe("report");
+    expect(engineSessionSweepMode({ AI_BOT_ENGINE_SESSION_SWEEP: "on" })).toBe("on");
   });
 
   it("counts every cursor and handed session as live", () => {
@@ -184,9 +184,10 @@ describe("sweepEngineSessions", () => {
     const files = seed();
     const deep = join(claude, "projects", "-home-work", ENDED, "tool-results", "r.txt");
     writeFileSync(deep, "rewritten");
+    utimesSync(deep, new Date(NOW), new Date(NOW));
     utimesSync(join(claude, "projects", "-home-work", ENDED, "tool-results"), new Date(NOW - 10 * DAY), new Date(NOW - 10 * DAY));
     utimesSync(join(claude, "projects", "-home-work", ENDED), new Date(NOW - 10 * DAY), new Date(NOW - 10 * DAY));
-    const result = await sweepEngineSessions(await deps("on", { now: () => Date.now() + 60_000 }));
+    const result = await sweepEngineSessions(await deps("on", { now: () => NOW + 60_000 }));
     expect(result.sessions).toBe(0);
     for (const file of files.ended) expect(existsSync(file)).toBe(true);
   });

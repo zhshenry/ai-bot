@@ -2,7 +2,7 @@
 
 以聊天为入口的桌面 AI 工作台。让 Bot 处理任务，调用已授权的本机 AI 应用、浏览器和电脑操作，并保留过程、文件与工作产物。
 
-[下载安装包](https://github.com/zhshenry/ai-bot/releases/latest) · [更新记录](CHANGELOG.md) · [验收记录](docs/verification/README.md) · [项目 Issues](https://github.com/zhshenry/ai-bot/issues)
+[下载安装包](https://github.com/zhshenry/ai-bot/releases/latest) · [更新记录](CHANGELOG.md) · [文档入口](docs/README.md) · [验收记录](docs/verification/README.md) · [项目 Issues](https://github.com/zhshenry/ai-bot/issues)
 
 ## 工作方式
 
@@ -77,7 +77,7 @@ Windows 安装版默认使用以下位置：
 
 安装版使用 [zhshenry/ai-bot 的 GitHub Releases](https://github.com/zhshenry/ai-bot/releases) 作为更新源。
 
-- 应用会定期检查新版，也可以在「设置 → 通用 → 更新」手动检查。
+- 应用会定期检查新版，也可以在「设置 → 关于 → 更新」手动检查。
 - 发现新版后下载更新，完成后由你确认「重启并安装」。
 - 普通退出、锁屏或空闲不会自行安装更新。
 - 开发环境或未带更新配置的构建不提供自动更新。
@@ -92,7 +92,7 @@ Windows 安装版默认使用以下位置：
 
 ```powershell
 pnpm install --frozen-lockfile
-$env:OMB_DATA_DIR = Join-Path (Get-Location) ".aibot-scratch/dev-data"
+$env:AI_BOT_DATA_DIR = Join-Path (Get-Location) ".aibot-scratch/dev-data"
 pnpm dev
 ```
 
@@ -124,9 +124,9 @@ pnpm dev
 | `electron/` | 桌面窗口、系统能力、桥接和更新 |
 | `dev/previews/` | 开发预览页面入口，不进入正式构建 |
 | `shared/` | 前后端共享协议与类型 |
-| `tooling/` | 发布、安装验收和反馈接收工具 |
+| `scripts/release/` | 发布、安装验收和反馈接收工具 |
 | `scripts/` | 开发启动、构建与验证脚本 |
-| `docs/` | 功能说明、开发规范和验收记录 |
+| [`docs/`](docs/README.md) | 开发规范、需求、原型、操作流程与验收记录 |
 
 ## 发版
 
@@ -143,9 +143,9 @@ SHA256SUMS.txt
 
 ## 当前验证边界
 
-- v0.1.0 已通过 Windows x64 安装与公开文件下载验收；Linux 安装和首次真实跨版本升级尚未验收。
+- 当前产品仅支持 Windows x64；Linux 主机版本与 Antigravity 接入已退役，见[退役验收](docs/requirements/shared/rel005-upstream-retirement-and-identity/platform-antigravity-retirement-20261202.md)。v0.1.0 已通过 Windows x64 安装与公开文件下载验收；首次真实跨版本升级尚未验收。
 - 全量回归仍存在失败与未完成项，详见[发布验收记录](docs/verification/release-v0.1.0-20261129.md)。
-- 应用内在线反馈尚未接通生产服务的 AI Bot 产品映射；可以导出反馈包。GitHub 建单、WeLink 送达和 GrokBot 接管尚未完成线上验收，见[反馈链路核查](docs/verification/feedback-live-20261129.md)。
+- 应用内公网反馈已完成服务器接收、私有 GitHub 建单、状态回执和同编号去重的线上验收，也可以导出反馈包。WeLink 送达和 GrokBot 接管仍未完成线上验收，见[反馈链路核查](docs/verification/feedback-live-20261129.md)。
 - 本机 AI 软件的真实账号、外部模型、可选云服务及 USB 手机等能力需要对应环境；模拟回归不代表这些服务或硬件全部验证通过。
 
 ## 许可证

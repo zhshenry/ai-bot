@@ -1,4 +1,4 @@
-// Only the desktop app's own server may use this computer. A second OpenMausBot server on the same computer (a copy run
+// Only the desktop app's own server may use this computer. A second AI Bot server on the same computer (a copy run
 // from source, a demo) finds the app's driver record on disk, in the folder the app keeps it in, and still never mounts
 // this computer or drives it; the app's own server, which hears the record over its parent port, still can.
 import { spawn, type ChildProcess } from "node:child_process";
@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { startPiFixture } from "../scripts/testing/pi-fixture.ts";
 import { writeFileAtomic } from "./atomic.ts";
 import { freePortBlock } from "./testing/ports.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
@@ -23,6 +24,7 @@ describe("this computer belongs to the desktop app's own server", () => {
   let finishFile = "";
   let output = "";
   let child: ChildProcess | null = null;
+  let model: Awaited<ReturnType<typeof startPiFixture>> | undefined;
   let base = "";
   const record = { mode: "embedded", status: "ready", socketPath: "", mcpCommand: "/fixture/cua-driver", mcpArgs: ["mcp"], mcpEnv: {} };
 
@@ -69,18 +71,32 @@ describe("this computer belongs to the desktop app's own server", () => {
     const port = await freePortBlock([0, 1]);
     base = `http://127.0.0.1:${port}`;
     output = "";
+    model = await startPiFixture({
+      dataDir: data, harnessOrigin: base, scripted: true, defaultPlan: { gateFile: finishFile, reply: "Fixture task completed." },
+    });
+    writeFileSync(join(data, "config.json"), JSON.stringify({
+      language: "en",
+      defaultModelSelection: { instanceId: "fixture", model: "fixture-model" },
+      instances: { fixture: {
+        driver: "pi-agent",
+        config: { url: model.url, key: "fixture-only", protocol: "openai-completions", models: ["fixture-model"] },
+      } },
+    }));
     const hooks = ["--import", pathToFileURL(join(ROOT, "server/testing/group-local-vm-hooks.mjs")).href,
+      "--import", pathToFileURL(join(ROOT, "server/testing/pi-turn-trace.mjs")).href,
       ...(desktop ? ["--import", pathToFileURL(join(ROOT, "server/testing/desktop-parent.mjs")).href] : [])];
     const proc = spawn(process.execPath, [...hooks, join(ROOT, "server/index.ts")], {
       cwd: ROOT, env: {
         PATH: dirname(process.execPath), ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-        HOME: home, USERPROFILE: home, OMB_DATA_DIR: data,
+        HOME: home, USERPROFILE: home, AI_BOT_DATA_DIR: data,
+        AI_BOT_TEST_PI_TRACE: dumpFile, AI_BOT_TEST_PI_PROMPTS: join(data, "pi-prompts.jsonl"),
+        AI_BOT_TEST_SEALED_PATH: "1",
         APPDATA: join(home, "appdata"), LOCALAPPDATA: join(home, "localappdata"),
         TEMP: home, TMP: home, TMPDIR: home,
-        OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(port + 1), OMB_STATIC_DIR: ui, OMB_TEST_VM_STATE: stateFile,
+        AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1), AI_BOT_STATIC_DIR: ui, AI_BOT_TEST_VM_STATE: stateFile,
         // The app's record, where the app keeps it and where this server is pointed: neither lets it in.
-        OMB_USER_DATA: join(home, "user-data"),
-        ...(desktop ? { OMB_TEST_DESKTOP_CUA_CONNECTION: join(home, "user-data", "cua-connection.json") } : {}),
+        AI_BOT_USER_DATA: join(home, "user-data"),
+        ...(desktop ? { AI_BOT_TEST_DESKTOP_CUA_CONNECTION: join(home, "user-data", "cua-connection.json") } : {}),
         ...env,
       }, stdio: ["ignore", "pipe", "pipe"],
     });
@@ -93,16 +109,19 @@ describe("this computer belongs to the desktop app's own server", () => {
     }, Boolean);
   }
   async function stop() {
-    if (!child) return;
-    const proc = child;
-    child = null;
-    writeFileSync(finishFile, "finish");
-    await waitForExit(proc, { signal: "SIGTERM" });
+    if (child) {
+      const proc = child;
+      child = null;
+      writeFileSync(finishFile, "finish");
+      await waitForExit(proc, { signal: "SIGTERM" });
+    }
+    await model?.close();
+    model = undefined;
   }
   const itHost = process.platform === "linux" ? it.skip : it;
 
   beforeAll(() => {
-    home = mkdtempSync(join(tmpdir(), "omb-desktop-computer-"));
+    home = mkdtempSync(join(tmpdir(), "aibot-desktop-computer-"));
     data = join(home, "data");
     ui = join(home, "static");
     stateFile = join(home, "vm.json");
@@ -113,14 +132,11 @@ describe("this computer belongs to the desktop app's own server", () => {
     mkdirSync(join(ui, "assets"), { recursive: true });
     writeFileSync(join(ui, "index.html"), "<title>Desktop computer</title>");
     writeFileSync(join(ui, "assets", "test.css"), "body{}");
-    for (const folder of [join(home, "user-data"), join(home, "Library", "Application Support", "OpenMausBot")]) {
+    for (const folder of [join(home, "user-data"), join(home, "Library", "Application Support", "AI Bot")]) {
       mkdirSync(folder, { recursive: true, mode: 0o700 });
       writeFileSync(join(folder, "cua-connection.json"), JSON.stringify(record), { mode: 0o600 });
     }
-    writeFileSync(join(data, "config.json"), JSON.stringify({ instances: { claude: {
-      driver: "claudeAgent", config: { cli: join(ROOT, "server/testing/fake-claude-cli.ts") },
-      environment: { FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_DUMP: dumpFile, FAKE_CLAUDE_SLOW_FINISH_GATE: finishFile },
-    } } }));
+    resetTurn();
   });
   afterAll(async () => {
     await stop();
@@ -135,7 +151,8 @@ describe("this computer belongs to the desktop app's own server", () => {
     resetTurn();
     await apiOk("POST", `/api/bots/${bot.id}/messages`, { text: "Plan my week using my calendar.", threadId: task.threadId });
     const sent = await dump();
-    expect(sent.mcpConfig?.mcpServers?.computer).toBeUndefined();
+    expect(sent).toMatchObject({ driverKind: "pi-agent", threadId: task.threadId });
+    expect(sent.integrations?.localComputer).toBeUndefined();
     expect(JSON.stringify(sent)).not.toContain("/fixture/cua-driver");
     writeFileSync(finishFile, "finish");
     await idle(bot.id, task.threadId);
@@ -162,7 +179,8 @@ describe("this computer belongs to the desktop app's own server", () => {
     resetTurn();
     await apiOk("POST", `/api/bots/${bot.id}/messages`, { text: "Open Chrome on this computer.", threadId: task.threadId });
     const sent = await dump();
-    expect(sent.mcpConfig.mcpServers.computer.env.OMB_CUA_COMMAND).toBe("/fixture/cua-driver");
+    expect(sent).toMatchObject({ driverKind: "pi-agent", threadId: task.threadId });
+    expect(sent.integrations.localComputer.env.AI_BOT_CUA_COMMAND).toBe(record.mcpCommand);
     writeFileSync(finishFile, "finish");
     await idle(bot.id, task.threadId);
   });

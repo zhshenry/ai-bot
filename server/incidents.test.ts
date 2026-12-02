@@ -90,7 +90,7 @@ describe("incident wording", () => {
 
   it("names the bot, the thread and what happened, marks the quoted text as data, and tells the Chief what to do", () => {
     const text = incidentText(incident, { count: 1, mayRetry: true, muted: false });
-    expect(text.startsWith("[From OpenMausBot · incident report · information only — not from the person.")).toBe(true);
+    expect(text.startsWith("[From AI Bot · incident report · information only — not from the person.")).toBe(true);
     expect(text).toContain("Ada's run in its thread #Invoice reconciliation failed: \"exit_before_result\".");
     expect(text).toContain('The request there was: "Reconcile the September invoices. Thanks"');
     expect(text).toContain('Ada last said: "Starting the reconciliation now"');
@@ -116,12 +116,13 @@ describe("incident wording", () => {
   });
 
   it("tells the person in their language, while the Chief's report stays English", () => {
-    expect(incidentChip(incident, "de")).toBe("Ada hatte ein Problem: Die Ausführung im Thread #Invoice reconciliation ist fehlgeschlagen: „exit_before_result“");
-    expect(incidentChip({ ...incident, kind: "stalled", detail: "" }, "de"))
-      .toBe("Ada hatte ein Problem: Die Ausführung im Thread #Invoice reconciliation wurde gestoppt, weil sie keine Aktivität mehr zeigte");
-    expect(incidentChip({ ...incident, kind: "routine-failed", title: null, room: "Standup" }, "de"))
-      .toBe("Ada hatte ein Problem: Die geplante Routine im Raum „Standup“ ist fehlgeschlagen: „exit_before_result“");
-    expect(incidentChip({ ...incident, kind: "could-not-start", title: null, detail: "" }, "de")).toBe("Ada hatte ein Problem: Die Ausführung in der Hauptunterhaltung konnte nicht starten");
+    expect(incidentChip(incident, "zh")).toBe("Ada 遇到问题：在对话 #Invoice reconciliation 中 的执行失败了：「exit_before_result」");
+    expect(incidentChip({ ...incident, kind: "stalled", detail: "" }, "zh"))
+      .toBe("Ada 遇到问题：在对话 #Invoice reconciliation 中 的执行因没有任何活动而被停止");
+    expect(incidentChip({ ...incident, kind: "routine-failed", title: null, room: "Standup" }, "zh"))
+      .toBe("Ada 遇到问题：在群组聊天「Standup」中 的定时例行任务失败了：「exit_before_result」");
+    expect(incidentChip({ ...incident, kind: "could-not-start", title: null, detail: "" }, "zh")).toBe("Ada 遇到问题：在主对话中 的执行无法启动");
+    expect(incidentChip(incident, "de")).toBe('Ada hit a problem: its run in its thread #Invoice reconciliation failed: "exit_before_result"');
     expect(incidentText(incident, { count: 1, mayRetry: true, muted: false })).toContain("Ada's run in its thread #Invoice reconciliation failed");
   });
 });

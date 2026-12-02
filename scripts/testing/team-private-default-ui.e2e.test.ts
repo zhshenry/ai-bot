@@ -1,10 +1,10 @@
-// A team bot is its maker's until they share it, in the real app on a real Team Cloud (OMB_CLOUD_ROLE=team, each person
+// A team bot is its maker's until they share it, in the real app on a real Team Cloud (AI_BOT_CLOUD_ROLE=team, each person
 // paired with the Admin's signed claim) in headless Chrome. Rui, a User, makes a bot with New bot: it is private, under
 // Just me only, and Marta, another User, neither sees it nor reaches it by id. Rui shares it with Marta from the Share
 // button at the top right of the chat: her face shows beside it, she gets one line in her inbox and can chat, and a
 // third User still sees nothing. Rui's menu deletes a bot of his own, and says why it can't while the bot is shared. An
 // admin's Templates form states who can use a new bot, preset to Just me. `/?connect=bots` opens Bot access for an admin
-// and nothing for a User. Run with OMB_UI_E2E=1; OMB_TEAM_PRIVATE_SHOTS=DIR keeps the screenshots.
+// and nothing for a User. Run with AI_BOT_UI_E2E=1; AI_BOT_TEAM_PRIVATE_SHOTS=DIR keeps the screenshots.
 import { randomBytes } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -12,16 +12,15 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { WELCOME_VERSION } from "../../electron/onboarding-record.mjs";
 import { hostTimeout } from "../../server/testing/host-timeout.ts";
-import { SPOTLIGHTS } from "../../src/lib/first-conversation.ts";
 import { NOTICES } from "../../src/lib/notices.ts";
 import { launchCloudSendFixture, type CloudSendFixture, type CloudTeamFixture } from "./cloud-send-fixture.ts";
-import { agentBrowser, ensureUiBrowser, sessionEnv } from "./control-omb-ui.ts";
+import { agentBrowser, ensureUiBrowser, sessionEnv } from "./control-ai-bot-ui.ts";
 import { mountPreview, REPO_ROOT } from "./preview-fixture.ts";
 
-const enabled = process.env.OMB_UI_E2E === "1";
-if (!enabled) console.info("skipping the private-until-shared UI e2e: set OMB_UI_E2E=1");
+const enabled = process.env.AI_BOT_UI_E2E === "1";
+if (!enabled) console.info("skipping the private-until-shared UI e2e: set AI_BOT_UI_E2E=1");
 
-const SHOTS = process.env.OMB_TEAM_PRIVATE_SHOTS || join(REPO_ROOT, ".aibot-scratch", "team-private-default");
+const SHOTS = process.env.AI_BOT_TEAM_PRIVATE_SHOTS || join(REPO_ROOT, ".aibot-scratch", "team-private-default");
 const DESKTOP = ["1280", "800"] as const, PHONE = ["390", "844"] as const;
 const PEOPLE = { olive: "owner", ada: "admin", rui: "member", marta: "member", ben: "member" } as const;
 type Who = keyof typeof PEOPLE;
@@ -145,7 +144,7 @@ async function openAs(who: Who, size: readonly [string, string], query = "") {
     fx = await launchCloudSendFixture({ onePasswordToken: `ops_fake-private-default-${randomBytes(8).toString("hex")}`, team: { id: "team-acme-private-ui", name: "Acme" } });
     team = fx.team!;
     for (const who of Object.keys(PEOPLE) as Who[]) tokens[who] = (await team.pair({ email: address(who), role: PEOPLE[who] })).token!;
-    const onboarding = { completedAt: new Date().toISOString(), version: WELCOME_VERSION, hintsSeen: [...SPOTLIGHTS, "cloud-welcome-done", "cloud-setup-hidden"] };
+    const onboarding = { completedAt: new Date().toISOString(), version: WELCOME_VERSION, hintsSeen: ["spot.approval", "spot.connector", "cloud-welcome-done", "cloud-setup-hidden"] };
     expect((await team.as(tokens.olive, "PATCH", "/api/config", { onboarding, language: "en" })).status).toBe(200);
     for (const who of Object.keys(PEOPLE) as Who[]) {
       await team.as(tokens[who], "PUT", "/api/me/welcome", { welcomed: true });

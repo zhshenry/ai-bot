@@ -26,7 +26,6 @@ export interface EmailBot {
   id: string;
   name: string;
   color?: string;
-  composio?: boolean;
   connectorTools?: Record<string, ConnectorToolGrant>;
   connectorScopes?: ConnectorScopes;
   toolsOff?: readonly string[];
@@ -49,8 +48,7 @@ export interface EmailHostDeps {
 }
 
 /** Whether this bot gets the Email tools at all: off with connected apps off, or with a scope or grant record that leaves it out. */
-export function emailAllowedFor(bot: Pick<EmailBot, "composio" | "connectorScopes" | "connectorTools">): boolean {
-  if (bot.composio === false) return false;
+export function emailAllowedFor(bot: Pick<EmailBot, "connectorScopes" | "connectorTools">): boolean {
   if (bot.connectorScopes && !Object.hasOwn(bot.connectorScopes.apps, EMAIL_SLUG)) return false;
   if (bot.connectorTools !== undefined && !Object.hasOwn(bot.connectorTools, EMAIL_SLUG)) return false;
   return true;
@@ -126,7 +124,7 @@ export function createEmailHost(deps: EmailHostDeps) {
     available: () => allowedHere() && service.mounted(),
     integration(bot: EmailBot, mint: () => string, harnessUrl: string): { command: string; args: string[]; env: Record<string, string> } | null {
       if (!mounts(bot)) return null;
-      return { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, EMAIL_MCP_SERVER], env: { ...AGENTS_NODE_FLAG, [harnessMcpTokenEnv("email")]: mint(), OMB_HARNESS_URL: harnessUrl } };
+      return { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, EMAIL_MCP_SERVER], env: { ...AGENTS_NODE_FLAG, [harnessMcpTokenEnv("email")]: mint(), AI_BOT_HARNESS_URL: harnessUrl } };
     },
     prompt(bot: EmailBot): string {
       if (!allowedHere() || service.status().state === "unavailable" || !shown(bot)) return "";

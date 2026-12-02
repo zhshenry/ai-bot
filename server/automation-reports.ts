@@ -324,6 +324,7 @@ export function createAutomationReports(deps: AutomationReportDeps) {
     /** A run's turn ended: once the run is complete, its reply becomes one line in the chat it reports to, or nothing. */
     runSettled(run: RoutineRun, turnId?: string): void {
       if (run.target !== "bot" || run.status !== "completed" || !run.threadId) return;
+      if (run.resultMode === "silent") { deps.routines()?.noteReport(run.id, { state: "quiet" }); return; }
       if (run.deliver === "brief") return deps.brief?.(run, turnId);
       const path = store.activePath(run.threadId);
       const said = turnId ? path.findLast((message) => saidLine(message) && message.turnId === turnId) ?? path.findLast((message) => saidLine(message) && message.sentInTurn === turnId)
@@ -340,12 +341,14 @@ export function createAutomationReports(deps: AutomationReportDeps) {
     },
     /** A run failed in a way the person is told about: one line says so where its reports go. */
     runFailed(run: RoutineRun, detail: string): void {
+      if (run.resultMode === "silent") return;
       if (run.target === "bot" && run.status === "failed" && run.deliver !== "brief" && run.threadId && destination(run)) hold(run.id, { kind: "failure", run, detail });
     },
     /** This run's result, questions and failure come to its bot's chat as lines of their own, or through the brief.
      * A missed run, or one that failed before it had a conversation, has no line to say so, and keeps its card,
      * unless it delivers to the brief, which lists it as missed. */
     speaksFor(run: RoutineRun): boolean {
+      if (run.target === "bot" && run.resultMode === "silent" && run.status !== "waiting") return true;
       return run.target === "bot" && destination(run) !== null
         && (run.deliver === "brief" || (run.status !== "missed" && (run.status !== "failed" || Boolean(run.threadId))));
     },

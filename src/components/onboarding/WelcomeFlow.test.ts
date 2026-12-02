@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // The first run: two screens, then the chat. Meeting the app (and connecting an AI when none works), then the Chief of
-// Staff over the app; what it saves, where it lands, and what a reload or a replay does.
+// Staff over the app; what it saves, where it lands, and what a reload does.
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -317,14 +317,4 @@ describe("other first runs", () => {
     expect(f.onDone).toHaveBeenCalledExactlyOnceWith(null);
   });
 
-  it("a replay from Settings records nothing about a first chat", async () => {
-    f.state = { ...f.state, config: { onboarding: { ...EMPTY_ONBOARDING, completedAt: "2026-09-01T00:00:00.000Z", version: WELCOME_VERSION } } };
-    await show({ replay: true });
-    await toChief();
-    await press("Create Chief of Staff");
-    await tick(CHIEF_FADE_MS);
-    await act(async () => {});
-    expect(saved()[0].onboarding).not.toHaveProperty("hintsSeen");
-    expect(introStaged("maus"), "a replay lands in a chat that may be long under way").toBe(false);
-  });
 });

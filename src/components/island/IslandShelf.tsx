@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { t, intlLocale } from "@/lib/i18n";
+import { copyText } from "@/lib/copy-text";
 import type { IslandFile, IslandDraft as Draft, IslandNote, IslandState } from "../../../shared/desktop-island.mjs";
 import { IconButton, IslandMenu, IslandIcon } from "./IslandControls";
 
@@ -51,7 +52,9 @@ export function IslandShelf({ state, busy, run, now }: { state: IslandState; bus
   };
   const copy = async (note: IslandNote) => {
     setCopied(null);
-    if (await run(() => navigator.clipboard.writeText(note.text))) setCopied(note.id);
+    if (await run(async () => {
+      if (await copyText(note.text) !== "copied") throw new Error(t('island.failed'));
+    })) setCopied(note.id);
   };
   return <div className="island-shelf">
     <section className="island-files" aria-label={t('island.files')}>

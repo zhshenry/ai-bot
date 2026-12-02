@@ -1,0 +1,1 @@
+server/host/skills-library.ts:325:9: warning unicorn(no-useless-spread): Using a spread operator here creates a new object unnecessarily. help: Consider removing the spread operator.

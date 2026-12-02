@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ChatMarkdown } from "@/components/ChatMarkdown";
 import { DigestChip } from "@/components/DigestChip";
-import type { Message } from "@/state/store";
+import { StoreProvider, type Message } from "@/state/store";
 
 const src = join(dirname(fileURLToPath(import.meta.url)), "..");
 // windows checkouts can carry crlf line endings
@@ -49,8 +49,8 @@ describe("control scale", () => {
       digest: { turnId: "t", botId: "b", threadId: "th", at: 1, durationMs: 1, tools: [{ name: "Read", count: 2, failed: 0 }],
         files: { changed: [], added: [], deleted: [] }, memory: [], reply: "", hookCoverage: "preview" },
     };
-    expect(renderToStaticMarkup(createElement(DigestChip, { message }))).toMatch(/class="ui-chip /);
-    const html = renderToStaticMarkup(createElement(ChatMarkdown, { text: "run `pnpm test` now" }));
+    expect(renderToStaticMarkup(createElement(StoreProvider, null, createElement(DigestChip, { message })))).toMatch(/class="ui-chip /);
+    const html = renderToStaticMarkup(createElement(StoreProvider, null, createElement(ChatMarkdown, { text: "run `pnpm test` now" })));
     expect(html).toContain('class="ui-code-chip break-words [unicode-bidi:isolate]"');
     expect(html).not.toContain("text-[13px]");
   });

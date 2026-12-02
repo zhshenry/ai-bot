@@ -55,7 +55,7 @@ describe("Claude custom endpoints settings", () => {
     expect(html).not.toMatch(/tokenSaved|sk-/u);
   });
 
-  it("counts a bot that keeps the endpoint as a fallback", () => {
+  it("does not count a retired fallback field as an endpoint use", () => {
     const bot = { id: "bot-2", modelSelection: { instanceId: "claude", model: "claude-sonnet-5" },
       fallback: [{ instanceId: "claude-endpoint-fixture", model: "deepseek-chat" }] };
     vi.stubGlobal("window", {});
@@ -64,7 +64,7 @@ describe("Claude custom endpoints settings", () => {
       dispatch: vi.fn(), flushBotPatches: vi.fn(), refreshInstances: vi.fn(), refreshModels: vi.fn(),
     } as unknown as ReturnType<typeof store.useStore>);
     const html = renderToStaticMarkup(createElement(ClaudeEndpoints));
-    expect(html).toContain("1 bot(s) use this account");
+    expect(html).not.toContain("1 bot(s) use this account");
   });
 
   it("counts a task that still points at the endpoint", () => {

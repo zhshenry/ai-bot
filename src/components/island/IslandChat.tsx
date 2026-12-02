@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { StoreProvider, useStore, currentTaskBot, visibleMessages, type Bot } from "@/state/store";
+import { StoreProvider, currentTaskBot, visibleMessages, type Bot } from "@/state/store";
+import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { myDefaultBot, useViewerEmail } from "@/lib/default-bot";
 import { t } from "@/lib/i18n";
 import { effectiveLanguage, usePageLanguage, useLanguageChoice } from "@/lib/language-preference";
@@ -41,7 +42,8 @@ function IslandConversation({ bot, onProfile }: { bot: Bot; onProfile(): void })
 }
 
 function MainBotChat() {
-  const { state, dispatch } = useStore(), viewer = useViewerEmail(), { state: island } = useIslandState();
+  const state = useStoreSelector(state => ({ bots: state.bots, config: state.config, appSettingsOpen: state.appSettingsOpen, settingsOpen: state.settingsOpen, pluginsOpen: state.pluginsOpen, computerOpen: state.computerOpen, activityOpen: state.activityOpen, inspectorOpen: state.inspectorOpen, executionTarget: state.executionTarget, connected: state.connected, hydrated: state.hydrated }), sameFields);
+  const dispatch = useStoreDispatch(), viewer = useViewerEmail(), { state: island } = useIslandState();
   const bot = myDefaultBot(state.bots, viewer), [error, setError] = useState(false);
   const [tab, setTab] = useState<"chat" | "messages">("chat");
   const [visible, setVisible] = useState(!document.hidden);

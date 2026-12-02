@@ -8,7 +8,6 @@ import { activeLocale, activePackComplete, t } from "@/lib/i18n";
 import { updaterMessage, useUpdaterState } from "@/lib/updater";
 import { productName } from "../lib/brand";
 import { BrowserProfilesManager } from "./BrowserProfilesManager";
-import { UsbPhoneTakeoverSettings } from "./UsbPhoneTakeoverSettings";
 import { MoreText, SettingRow, SettingsGroup, SettingsRows, Switch } from "./SettingsPrimitives";
 import { LearnedSkillsSettings } from "./ShareLearnedSkillsSettings";
 
@@ -79,15 +78,6 @@ export function UpdatesRow({ title = t("settings.updates.title") }: { title?: st
       </button>
     </SettingRow>
   );
-}
-
-export function ReplayWelcomeTourRow() {
-  const team = useStoreSelector(state => Boolean(state.config?.team));
-  const dispatch = useStoreDispatch();
-  if (team) return null;
-  return <SettingRow title={t("settings.welcome.replay")} subtitle={t("settings.welcome.subtitleShort")}>
-    <button type="button" onClick={() => dispatch({ type: "toggleWelcome", open: true })} className="ui-button">{t("settings.welcome.replayShort")}</button>
-  </SettingRow>;
 }
 
 export function LanguageRow({ simple = false }: { simple?: boolean }) {
@@ -227,7 +217,7 @@ export function ExperimentalFeaturesRow() {
   };
 
   return (
-    <SettingsGroup label={t("settings.experimental.title")} description={t("settings.experimental.short")} block="early-features">
+    <SettingsGroup label={t("settings.experimental.title")} block="early-features">
       <SettingsRows>
         <SettingRow title={t("settings.experimental.skillAuthoring")} tag={t("settings.early.tag")} subtitle={<MoreText short={t("settings.experimental.skillAuthoringShort")} long={t("settings.experimental.skillAuthoringDetail")} />}
           message={error ? <span role="alert" className="text-danger">{error}</span> : undefined}>
@@ -240,7 +230,6 @@ export function ExperimentalFeaturesRow() {
           />
         </SettingRow>
         <LearnedSkillsSettings />
-        <UsbPhoneTakeoverSettings />
       </SettingsRows>
     </SettingsGroup>
   );

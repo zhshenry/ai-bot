@@ -43,7 +43,6 @@ export type BotPatch = Partial<
     | "liveVoice"
     | "chiefOfStaff"
     | "managedSections"
-    | "composio"
     | "browser"
     | "recordBrowserSteps"
     | "mcpServers"
@@ -73,8 +72,7 @@ export function useBotSettingsDerived(bot: Bot) {
   const trustedModesAvailable = Boolean(window.ogb?.approvals && capabilities.host.packaged);
   const canCoordinate = engine?.capabilities?.agentsMcp === true;
   const canUseConnectedApps = engine?.capabilities?.emailMcp === true;
-  const connectedAppsConfigured = (state.config?.connectedApps ?? state.config?.composio)?.configured === true;
-  const connectedAppsEnabled = bot.composio !== false;
+  const connectedAppsConfigured = state.config?.connectedApps?.configured === true;
   const connectorGrantState: ConnectorGrantsState = connectorGrantsState(bot);
   const canUseBrowser = engine?.capabilities?.browserMcp === true;
   const desktopBrowser = browserAvailable(state.config);
@@ -94,7 +92,6 @@ export function useBotSettingsDerived(bot: Bot) {
     canCoordinate,
     canUseConnectedApps,
     connectedAppsConfigured,
-    connectedAppsEnabled,
     connectorGrantState,
     canUseBrowser,
     desktopBrowser,

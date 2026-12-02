@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-02",
+  "timezone": "Asia/Shanghai",
+  "status": "passed",
+  "tests": {
+    "files": 4,
+    "passed": 141,
+    "failed": 0,
+    "skipped": 0,
+    "fullSuiteRun": false
+  },
+  "isolatedPiElectron": {
+    "groups": 4,
+    "rendererErrors": 0,
+    "writes": 1,
+    "fixtureDataRemoved": true
+  },
+  "compiledProxy": {
+    "groups": 2,
+    "fixtureHomeRemoved": true
+  },
+  "publicGithubAuth": {
+    "metadataOnly": true,
+    "issuer": "https://github.com/login/oauth",
+    "registrationEndpoint": null
+  },
+  "uiTypes": "passed",
+  "productionServerTypes": "passed",
+  "scopedLint": "passed",
+  "locales": "passed",
+  "uiBuild": "passed",
+  "serverBundle": "passed",
+  "diffWhitespace": "passed",
+  "realAccount": "not-connected-or-tested",
+  "installer": "not-updated",
+  "deployed": false,
+  "released": false
+}

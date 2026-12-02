@@ -41,7 +41,7 @@ ipcRenderer.on("desktop-notifications:open", (_event, target) => {
 
 // Only fixed actions are retained, never a destination supplied by a renderer.
 const FIXED_SETTINGS_ACTIONS = new Set(["organization", "cloud", "cloud-settings", "cloud-add", "cloud-add-howto",
-  "islandSettings", "overview", "devices", "phone", "ai", "bots", "desktops", "vault", "usage", "transfer", "storage", "data", "people", "installations", "account", "plan", "app", "general", "appearance", "personalization", "features"]);
+  "island", "islandSettings", "shortcuts", "overview", "devices", "phone", "ai", "bots", "desktops", "vault", "usage", "transfer", "storage", "data", "people", "installations", "account", "plan", "app", "general", "appearance", "personalization", "features", "about", "updates"]);
 let pendingSettingsAction = null;
 const appSettingsListeners = new Set();
 ipcRenderer.on("app:open-settings", (_event, section) => {
@@ -53,7 +53,7 @@ ipcRenderer.on("app:open-settings", (_event, section) => {
 });
 
 // The full bridge goes only to the local server's UI; a remote page gets the safe subset, and main enforces the same rule.
-const localOrigin = process.argv.find((arg) => arg.startsWith("--omb-local-origin="))?.slice("--omb-local-origin=".length) ?? null;
+const localOrigin = process.argv.find((arg) => arg.startsWith("--aibot-local-origin="))?.slice("--aibot-local-origin=".length) ?? null;
 const isLocalPage = !localOrigin || location.origin === localOrigin;
 
 // The window's own rail of places stands at its left edge (electron/chrome-rail.mjs): main says how wide, and every page
@@ -81,7 +81,7 @@ function railKeepsItsSize() {
 if (typeof window !== "undefined") {
   for (const type of ["resize", "DOMContentLoaded"]) window.addEventListener(type, () => { leaveRailRoom(); railKeepsItsSize(); });
 }
-const REMOTE_SAFE = new Set(["platform", "app", "getCapabilities", "onCapabilitiesChanged", "applySkin", "setUnreadCount", "permStatus", "workspaces", "rail", "placesTogether", "desktopNotices", "desktopNotifications", "desktopLanguage", "updatesConsent", "windowControls", "onOpenAppSettings", "windowFrame", "softwareRendering", "appUpdate", "lendComputer"]);
+const REMOTE_SAFE = new Set(["platform", "app", "getCapabilities", "onCapabilitiesChanged", "applySkin", "setUnreadCount", "permStatus", "workspaces", "rail", "placesTogether", "desktopNotices", "desktopNotifications", "desktopLanguage", "updatesConsent", "windowControls", "onOpenAppSettings", "appUpdate", "lendComputer"]);
 /** My Cloud's own page once it is the person's home (main checks the sender again): it is this app's page then. */
 const HOME_PAGE = ["home", "onChatLink", "exportDiagnostics", "openLogsFolder", "openAtLogin", "callActive"];
 function updaterOffered() {
@@ -106,7 +106,7 @@ ipcRenderer.on("desktop-language:changed", (_event, language) => {
 const onHomePage = !isLocalPage && homePage();
 const remoteKeys = isLocalPage ? REMOTE_SAFE : new Set([...REMOTE_SAFE, ...(updaterOffered() ? ["updater"] : []), ...(onHomePage ? HOME_PAGE : [])]);
 // main passes app.getVersion(): a server's page carries that server's version, so About asks this for the app's own.
-const appVersion = (process.argv.find((arg) => arg.startsWith("--omb-app-version="))?.slice("--omb-app-version=".length) ?? "").slice(0, 64);
+const appVersion = (process.argv.find((arg) => arg.startsWith("--aibot-app-version="))?.slice("--aibot-app-version=".length) ?? "").slice(0, 64);
 
 /** ipcRenderer wraps a main-process throw in "Error invoking remote method"; the page shows the text verbatim. */
 function invokeWithPlainError(channel, ...args) {
@@ -119,6 +119,7 @@ function invokeWithPlainError(channel, ...args) {
 const bridge = {
   island: {
     state: () => invokeWithPlainError("island:state"),
+    painted: version => invokeWithPlainError("island:painted", version),
     patch: value => invokeWithPlainError("island:patch", value),
     expand: (value, reduce) => invokeWithPlainError("island:expand", value, reduce),
     navigate: (destination, botId, threadId) => invokeWithPlainError("island:navigate", destination, botId, threadId),
@@ -148,8 +149,6 @@ const bridge = {
     copyWelink: id => invokeWithPlainError("feedback:copy-welink", id),
   },
   platform: process.platform,
-  /** Linux without a GPU (electron/linux-gpu.mjs): the page drops its backdrop blurs. */
-  softwareRendering: process.argv.includes("--omb-software-rendering=1"),
   /** This app's version, and whether this page is this app's own (served by this computer, not a server from the Server menu). */
   app: { version: appVersion, ownPage: isLocalPage },
   // Safe on a cloud page: the person chooses in a native menu, or a circle of the rail main listed (only for this app's
@@ -237,13 +236,6 @@ const bridge = {
       },
     } : {}),
   },
-  // The window's own frame, this desktop's choice for every page of its window; a server's page changes it only from the
-  // person's click.
-  windowFrame: {
-    state: () => ipcRenderer.invoke("window-frame:state"),
-    set: (on) => isLocalPage || navigator.userActivation?.isActive === true
-      ? ipcRenderer.invoke("window-frame:set", on === true) : Promise.reject(new Error("Choose to turn the window frame on or off.")),
-  },
   getCapabilities: () => ipcRenderer.invoke("desktop:capabilities"),
   onCapabilitiesChanged: (cb) => {
     const handler = (_event, capabilities) => cb(capabilities);
@@ -298,10 +290,9 @@ const bridge = {
   screenFrame: () => ipcRenderer.invoke("screen:frame"),
   /** Physical USB devices only; network ADB is deliberately excluded. */
   androidDevice: {
-    status: () => ipcRenderer.invoke("android-device:status"),
-    frame: (serial) => ipcRenderer.invoke("android-device:frame", serial),
-    input: (serial, payload) =>
-      ipcRenderer.invoke("android-device:input", serial, payload).then(() => undefined),
+    status: async () => ({ available: false, reasonCode: "retired", devices: [] }),
+    frame: async () => { throw new Error("USB phone viewing and takeover are no longer available."); },
+    input: async () => { throw new Error("USB phone viewing and takeover are no longer available."); },
   },
   speechStart: (options) => ipcRenderer.invoke("speech:start", options),
   speechStop: () => ipcRenderer.invoke("speech:stop"),
@@ -465,7 +456,7 @@ const bridge = {
     },
   },
   // This computer's page and My Cloud's own page (main refuses any other): the other one's bots, listed beside this one's.
-  placesTogether: process.argv.includes("--omb-company-desktop=1") ? {
+  placesTogether: process.argv.includes("--aibot-company-desktop=1") ? {
     state: () => ipcRenderer.invoke("places-together:state"),
     set: on => isLocalPage || navigator.userActivation?.isActive === true
       ? ipcRenderer.invoke("places-together:set", on === true) : Promise.reject(new Error("Turn the switch to list both places' bots.")),
@@ -498,7 +489,7 @@ const bridge = {
     },
   },
   // Who is signed in on this device: this app's own pages only (main checks the sender). No token ever comes through here.
-  accounts: process.argv.includes("--omb-company-desktop=1") ? {
+  accounts: process.argv.includes("--aibot-company-desktop=1") ? {
     list: () => ipcRenderer.invoke("accounts:list"),
     signOut: id => ipcRenderer.invoke("accounts:sign-out", String(id)),
     addStart: email => ipcRenderer.invoke("accounts:add-start", String(email)),
@@ -520,7 +511,7 @@ const bridge = {
       return () => ipcRenderer.removeListener("accounts:open-sheet", handler);
     },
   } : undefined,
-  organization: process.argv.includes("--omb-company-desktop=1") ? {
+  organization: process.argv.includes("--aibot-company-desktop=1") ? {
     settingsOpened: () => ipcRenderer.invoke("organization:settings-opened"),
     state: () => ipcRenderer.invoke("organization:state"),
     begin: input => ipcRenderer.invoke("organization:begin", input),

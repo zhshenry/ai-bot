@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react";
 
-import { parseWebPanels, type WebPanel } from "./web-panels";
+import { newWebPanelId, parseWebPanels, type WebPanel } from "./web-panels";
 
-export const WEB_PANELS_KEY = "omb-web-panels";
+export const WEB_PANELS_KEY = "aibot-web-panels";
 
 // Same shape as thread-preferences: a renderer preference that survives
 // blocked storage for this session and follows other windows' edits.
@@ -32,7 +32,7 @@ function readPanels(): WebPanel[] {
   // useSyncExternalStore needs a stable snapshot for an unchanged value.
   if (raw !== cachedRaw) {
     cachedRaw = raw;
-    cachedPanels = parseWebPanels(raw);
+    cachedPanels = parseWebPanels(raw).filter((panel) => panel.page !== undefined);
   }
   return cachedPanels;
 }
@@ -58,10 +58,18 @@ function subscribe(listener: () => void): () => void {
 }
 
 export function setWebPanels(panels: readonly WebPanel[]): void {
-  const raw = JSON.stringify(panels);
-  sessionPanels = parseWebPanels(raw);
+  sessionPanels = parseWebPanels(JSON.stringify(panels)).filter((panel) => panel.page !== undefined);
   try {
-    storage()?.setItem(WEB_PANELS_KEY, raw);
+    const store = storage();
+    const savedUrls = parseWebPanels(store?.getItem(WEB_PANELS_KEY)).filter((panel) => panel.url !== undefined);
+    const used = [...savedUrls, ...sessionPanels];
+    sessionPanels = sessionPanels.map((panel) => {
+      if (!savedUrls.some((saved) => saved.id === panel.id)) return panel;
+      const next = { ...panel, id: newWebPanelId(used) };
+      used.push(next);
+      return next;
+    });
+    store?.setItem(WEB_PANELS_KEY, JSON.stringify([...sessionPanels, ...savedUrls]));
     writeFailed = false;
   } catch {
     // Kept for this session when storage is full or blocked.
@@ -75,7 +83,7 @@ export function latestWebPanels(): readonly WebPanel[] {
   if (!writeFailed) {
     try {
       const store = storage();
-      if (store) return parseWebPanels(store.getItem(WEB_PANELS_KEY));
+      if (store) return parseWebPanels(store.getItem(WEB_PANELS_KEY)).filter((panel) => panel.page !== undefined);
     } catch {
       // Blocked storage: fall back to this session's list.
     }

@@ -7,9 +7,9 @@
 // - a turn the person stopped;
 // - a mark made after the succeeding turn started: that turn began before the sign-in lapsed.
 import type { Store } from "../store.ts";
+import { isStoredExternalContext } from "../../shared/storage-identity.mjs";
 
 /** server/index.ts parks this in lastInstanceId when a conversation was carried in from elsewhere: no engine. */
-const EXTERNAL_CONTEXT = "__openmaus_external_context__:";
 
 type Task = { lastInstanceId?: string; modelSelection?: { instanceId: string } };
 type Turn = { replayed: boolean; stopped: boolean };
@@ -31,7 +31,7 @@ export function createSetupRecovery(store: Pick<Store, "bot" | "setTaskActivity"
       const startedAt = done?.turnStartedAt;
       if (!bot || !done || startedAt === undefined) return;
       // The engine a turn was last sent to (a stand-in after a failover included), else the one the conversation is set to.
-      const engineOf = (task: Task) => task.lastInstanceId && !task.lastInstanceId.startsWith(EXTERNAL_CONTEXT)
+      const engineOf = (task: Task) => task.lastInstanceId && !isStoredExternalContext(task.lastInstanceId)
         ? task.lastInstanceId : (task.modelSelection ?? bot.modelSelection).instanceId;
       const engine = engineOf(done);
       for (const task of bot.tasks ?? []) {

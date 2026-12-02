@@ -1,13 +1,9 @@
-import { useState } from "react";
-import { DefaultBotHideRow } from "../DefaultBotControls";
-import { BookOpen } from "lucide-react";
 
 import { type Bot } from "@/state/store";
 import type { MausMotion, MausState } from "@/lib/mascot";
 import { cn } from "@/lib/cn";
 import { BOT_PROFILE_LIMITS } from "../../../shared/bot-profile";
 import { BotProfileAvatarCard } from "../BotProfileAvatarCard";
-import { BotInstructionsDialog } from "../BotInstructionsDialog";
 import { Field, inputCls } from "./field";
 import type { BotPatch } from "./useBotSettingsDerived";
 import { useBotEditor } from "./BotEditorContext";
@@ -34,7 +30,6 @@ export function IdentitySection({
   namePlaceholder?: string;
   parts?: readonly IdentityPart[];
 }) {
-  const [instructionsOpen, setInstructionsOpen] = useState(false);
   const { draft } = useBotEditor();
   const store = useStoreRef();
   const shows = (part: IdentityPart) => !parts || parts.includes(part);
@@ -81,13 +76,6 @@ export function IdentitySection({
           <label htmlFor={`bot-instructions-${bot.id}`} className="text-[13px] text-ink-secondary">
             {t("botSettings.identity.blurb")}
           </label>
-          <button
-            type="button"
-            onClick={() => setInstructionsOpen(true)}
-            className="flex items-center gap-1.5 rounded-md px-1.5 py-1 text-[12px] font-medium text-accent-text hover:bg-accent/10"
-          >
-            <BookOpen size={12} /> {t("botSettings.identity.viewFull")}
-          </button>
         </div>
         <ProposalStatus bot={bot} kind="chief" />
         <textarea
@@ -101,7 +89,7 @@ export function IdentitySection({
         />
         <div className="mt-1.5 flex items-start justify-between gap-3 text-[11px] text-ink-secondary">
           <span>{t("botSettings.identity.blurbHelp")}</span>
-          {bot.description.length > 3_000 && (
+          {bot.description.length > 100 && (
             <span className="shrink-0 tabular-nums">
               {bot.description.length.toLocaleString(intlLocale())} / {BOT_PROFILE_LIMITS.description.toLocaleString(intlLocale())}
             </span>
@@ -109,8 +97,6 @@ export function IdentitySection({
         </div>
       </div>}
 
-      <DefaultBotHideRow bot={bot} />
-      {instructionsOpen && <BotInstructionsDialog bot={bot} inline={draft} onClose={() => setInstructionsOpen(false)} />}
     </div>
   );
 }

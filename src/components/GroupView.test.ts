@@ -4,8 +4,6 @@ import { describe, expect, it, vi } from "vitest";
 
 import { StoreProvider, type Group, type Message } from "@/state/store";
 
-const mode = vi.hoisted(() => ({ advanced: false }));
-
 // Replaced whole: its context default reads window.ogb at import time.
 vi.mock("./DesktopCapabilities", () => ({
   useDesktopCapabilities: () => ({ capabilities: { dictation: { available: false } } }),
@@ -72,23 +70,21 @@ describe("room header", () => {
     createdAt: 1, setupCompletedAt: 1, messages: [],
   };
 
-  it("wraps into a name line and a control line when the column is narrow in Advanced mode", () => {
+  it("keeps the compact room identity and controls in one row", () => {
     vi.stubGlobal("window", { ogb: undefined });
-    mode.advanced = true;
     let markup: string;
     try {
       markup = renderToStaticMarkup(createElement(StoreProvider, null, createElement(GroupView, { group: room })));
     } finally {
       vi.unstubAllGlobals();
-      mode.advanced = false;
     }
     expect(markup).toContain("@container/roomhead");
     const row = /data-roomhead-row="[^"]*" class="([^"]*)"/.exec(markup)!;
-    expect(row[1].split(" ")).toContain("@max-3xl/roomhead:flex-wrap");
+    expect(row[1].split(" ")).toEqual(expect.arrayContaining(["flex", "items-center", "justify-between", "gap-3"]));
     const identity = /data-roomhead-identity="[^"]*" class="([^"]*)"/.exec(markup)!;
-    expect(identity[1].split(" ")).toEqual(expect.arrayContaining(["min-w-0", "@max-3xl/roomhead:basis-full"]));
+    expect(identity[1].split(" ")).toEqual(expect.arrayContaining(["min-w-0", "flex-col", "items-start"]));
     const controls = /data-roomhead-controls="[^"]*" class="([^"]*)"/.exec(markup)!;
-    expect(controls[1].split(" ")).toEqual(expect.arrayContaining(["@max-3xl/roomhead:ml-auto", "@max-3xl/roomhead:flex-wrap"]));
+    expect(controls[1].split(" ")).toEqual(expect.arrayContaining(["shrink-0", "items-center", "gap-1.5"]));
     expect(markup).toContain("Launch planning");
   });
 });

@@ -10,7 +10,6 @@ import { stopCause, stopFailure } from "../../server/drivers/engine-errors";
 import { unsupportedCallsFailure, unsupportedCallsNotice } from "../../server/drivers/codex-unsupported-calls";
 import { unaskedStopFailure, unaskedStopMessage } from "../../server/harness/unasked-stop";
 import "../../server/server-line-packs";
-import { droppedLine, fullLine, laterLine, notYetLine, refusedLine, sentLine } from "../../server/host/devs-report-words";
 import { sentRow } from "../../server/host/handoff-sent";
 import { userError } from "../../server/user-errors";
 import { EngineCheckLine } from "../components/EngineLiveCheck";
@@ -88,33 +87,6 @@ describe("fixed runtime notices", () => {
     setLocale("zh");
     const tool = runtimeNoticeTool(failed);
     expect(activityText(tool, tool.name)).toContain(chinese);
-  });
-});
-
-describe("report receipts", () => {
-  it.each([false, true])("keeps contact variants and English parity (later=%s)", (later) => {
-    for (const contact of [undefined, "reply@example.test"]) {
-      const make = later ? laterLine : sentLine;
-      expect(make("report-42", contact, "en")).toBe(`Sent to the MausBot team (report report-42)${later ? " after an earlier try did not go through" : ""}. Milind and Omkar get it by email${contact ? ` and will reply to ${contact}` : ""}.`);
-      expect(make("report-42", contact, "zh")).toContain("发送给 MausBot 团队（报告 report-42）");
-      if (contact) expect(make("report-42", contact, "zh")).toContain(contact);
-    }
-  });
-
-  it.each([undefined, 1, 120_000])("keeps complete wait lines and singular/plural minutes (%s)", (retryAfterMs) => {
-    const outcome = { ok: false as const, retry: true as const, why: "limited" as const, ...(retryAfterMs ? { retryAfterMs } : {}) };
-    const minutes = retryAfterMs ? Math.ceil(retryAfterMs / 60_000) : 0;
-    expect(notYetLine(outcome, "en")).toBe(`Not sent yet: the MausBot team takes only a few reports an hour from each app. The report is saved and goes on its own${minutes ? ` in about ${minutes} minute${minutes === 1 ? "" : "s"}` : " as soon as it can"}, so there is no need to send it again.`);
-    expect(notYetLine(outcome, "zh")).toContain(minutes ? `在大约 ${minutes} 分钟后` : "尽快");
-  });
-
-  it("localizes offline and refusal lines, with the diagnostic kept as data", () => {
-    expect(notYetLine({ ok: false, retry: true, why: "offline" }, "zh")).toContain("无法连接到 MausBot 团队的服务器");
-    expect(notYetLine({ ok: false, retry: true, why: "server" }, "zh")).toContain("MausBot 团队的服务器暂时无法接收");
-    expect(refusedLine("too large. \n", "en")).toBe("The MausBot team's server refused this bug report, so nothing was sent: too large.");
-    expect(refusedLine("too large. \n", "zh")).toBe("MausBot 团队的服务器拒绝了这份错误报告，因此没有发送任何内容：too large。");
-    expect(fullLine(40, "zh")).toBe("未发送：已有 40 份错误报告在等待发送给 MausBot 团队。等它们发送后，再输入一次 @devs。");
-    expect(droppedLine("zh")).toBe("此对话中的一份错误报告一周内都无法送达 MausBot 团队，因此已被丢弃。如需发送新的报告，请再输入一次 @devs。");
   });
 });
 

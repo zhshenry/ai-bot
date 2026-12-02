@@ -1,0 +1,7 @@
+{
+  "status": "failed",
+  "scope": "Isolated Electron and temporary profile/home/server. Inventory GETs are mocked in this page only. All desktop/config mutations are blocked and recorded; no real Docker, cloud, VPS, models or user data mutations.",
+  "checks": [],
+  "error": "Error: verification server exited before it was ready; see C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1795972098726-13824.log\nfile:///C:/Myself/vibe_coding/ai_bot/server/routes/image-settings.ts:8\r\nimport { customImageUrl, nativeImageUrl, imageProviderKey, imageSlots,                       } from \"../image-generation.ts\";\r\n                                                           ^^^^^^^^^^\r\nSyntaxError: The requested module '../image-generation.ts' does not provide an export named 'imageSlots'\r\n    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)\r\n    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)\r\n    at async node:internal/modules/esm/loader:633:26\r\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\r\n\r\nNode.js v24.16.0\r\n",
+  "cleanedUp": true
+}

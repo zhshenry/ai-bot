@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { closeSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlAiBot, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-ai-bot.ts";
 import { workspaceCredentials } from "./credential-store.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
@@ -33,7 +33,7 @@ it("saves desktop API credentials, previews and imports an encrypted bundle thro
     expect(JSON.stringify((await api("/api/config")).body)).not.toContain("fixture-first-xai-key");
     const passwordFile = join(dataDir, "fixture-password.txt"), out = join(dataDir, "fixture.ombcreds");
     writeFileSync(passwordFile, "fixture-recovery-password\n", { mode: 0o600 });
-    const cli = (args: string[]) => runControlOmb(["credentials", ...args, "--url", url], { env: {} });
+    const cli = (args: string[]) => runControlAiBot(["credentials", ...args, "--url", url], { env: {} });
     expect(await cli(["export", "--out", out, "--password-file", passwordFile])).toMatchObject({ ok: true, file: out });
     expect(readFileSync(out).includes(Buffer.from("fixture-first-xai-key"))).toBe(false);
     expect(await cli(["preview", "--in", out, "--password-file", passwordFile])).toMatchObject({ providers: expect.arrayContaining(["xai", "opencodeGo"]), restartRequired: true });

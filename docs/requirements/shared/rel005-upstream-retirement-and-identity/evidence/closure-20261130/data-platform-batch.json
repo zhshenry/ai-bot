@@ -1,0 +1,73 @@
+{
+  "baseline": "88242cee2aa97fee64ff3c2bd2a4894bad44a2c6",
+  "local": {
+    "files": 22,
+    "passed": 372,
+    "failed": 3,
+    "skipped": 14,
+    "failures": [
+      {
+        "file": "server/memory-store.test.ts",
+        "name": "resolveMemoryPath refuses a topic file that is a symlink out of the workspace",
+        "error": "Error: EPERM: operation not permitted, symlink 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-memory-outside-ivPMoO\\secret.txt' -> 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-nIzZKo\\.aibot\\workspaces\\store-bot-60700-1\\memory\\leak.md'"
+      },
+      {
+        "file": "server/memory-store.test.ts",
+        "name": "resolveMemoryPath refuses when memory/ or memory/log itself links elsewhere",
+        "error": "Error: EPERM: operation not permitted, symlink 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-memory-outside-ivPMoO' -> 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-nIzZKo\\.aibot\\workspaces\\store-bot-60700-2\\memory'"
+      },
+      {
+        "file": "server/memory-store.test.ts",
+        "name": "resolveMemoryPath refuses when MEMORY.md itself is a symlink",
+        "error": "Error: EPERM: operation not permitted, symlink 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-memory-outside-ivPMoO\\elsewhere.md' -> 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-nIzZKo\\.aibot\\workspaces\\store-bot-60700-3\\MEMORY.md'"
+      }
+    ],
+    "typecheck": "passed",
+    "lint": "passed",
+    "noNewSkips": true
+  },
+  "sourceFingerprints": {
+    "server/announcements/release-notes.test.ts": "3a12b33d02c3cc7a8e600d6e695dd490bd1a7fe3cc6dbc7cf08bb1426e9d7b0b",
+    "server/bot-moves.test.ts": "cb90d045694c0627807283abf5840a5a4d7d8969e99ed5ed2d5be0dcc986e6b7",
+    "server/bot-profile.test.ts": "9c6a7888d6b332b195f22c356c0ef23bd7668a9b63dcca56d4b86c1ea4f0dea8",
+    "server/connector-card-text.test.ts": "0533fd485482b7419d460e5600abd5559447e1edd5d603ae961a07d452f83939",
+    "server/data-dir.test.ts": "2ba38a6ed715c3a82f34d5e5d018995b473e2f2369a4f5f425590846ab15277e",
+    "server/drivers/acp/cline.test.ts": "12f8ff04e1c5d7960bdf0368b679acab3746ecb847c4afc2658092b9cc0c7162",
+    "server/drivers/acp/mistral-vibe.test.ts": "7532f71660233df3289f04daf72bce54596f1301d38679b9ae0de060a4adb0d9",
+    "server/engine-updates.test.ts": "cbb73e56b7d6c67c6f0016dbc055ba6e27ea367f20ca9835b5245c16dec6e23a",
+    "server/host/first-hour.test.ts": "e9e9bd36c6df1127f467e80252378bfcfe32553f6ca162207f6c95e3948b4c23",
+    "server/incidents.test.ts": "f7aae684df4e387d0d297f2c462c9dec37ac1bcf7e18b80e5fd28ec7f0f93b5f",
+    "server/legacy-migration.test.ts": "409b0431993ba310b78e873431f049a7101a4588b6135101727898cc72ff274e",
+    "server/local-models-once.test.ts": "57cd706569a3f98b7743874ae6bbd19f73e343ae4b14f382e06dbf34d05533a2",
+    "server/mcp-gate-config.test.ts": "c9f76354ed1340d2b4c8e45f1d1e8ba35797b3d20790e4345d454a172a217519",
+    "server/memory-store.test.ts": "cdd7dee3d89babb54f3a61928f2235fb3f6680bedc9d80731b3690f7a1eaf40f",
+    "server/memory-store.ts": "224ba52ab7ab1e7eaaf69ac0ac4bc5a3259ffa7bad3def2314ce8d900e213f47",
+    "server/routine-lines.ts": "748b28162a25bd39ba60427d08a424ba51fac1336345f9d8bb1ee0e4eeb7e175",
+    "server/routine-run-card.test.ts": "15eb4f1ad4ada6e258c44fb37aa1705c744c6cf0ac9d327aecd7a7b5604fe67f",
+    "server/share.test.ts": "aaf25a43f801e0bfb8a62adf4640d6dd0b03c7f59e30fb7e3efcdd2886ec1925",
+    "server/testing/worker-port.test.ts": "8531065f8caf1600721b21beb8e926d2763034ba0cedbceceb34c0ed562752e6",
+    "server/tts/tts.test.ts": "6f0faa474592e3ecb4528f16bba037b703038b3f6c4d085f0363c848c24b9060",
+    "server/wait-probes.test.ts": "7869f2f21ef38fa0ac1a885c523a1a9e3ea564fa3fb6c6efc9ec9a910e88e268"
+  },
+  "receipts": {
+    "data-platform-final.json": "8324e2c313854627e3d924ce1cef476f38f5355320cb904d123144387741847e",
+    "data-platform-typecheck.log": "728b59aba9d9069aaa45728cad8219dcc0c583cdd22e92487ec7e5bc448625b0",
+    "data-platform-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "boundaries": {
+    "noSymlinkSecurityChecksRemoved": true,
+    "teamExportPermissionCoverageRetained": true,
+    "retiredFeaturesNotRestored": true,
+    "independentOldDataVerified": true,
+    "rootSync": true,
+    "fullWindowsRerunAfterBatch": false,
+    "installationExecuted": false,
+    "welinkDeferred": true,
+    "merged": false,
+    "released": false
+  },
+  "rootSync": {
+    "indexPreserved": true,
+    "sharedFullTypecheckClaimed": false
+  }
+}

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-24T06:00:00Z",
+  "updatedAt": "2026-12-01T14:45:00.000Z",
   "engines": {
     "claude": {
       "default": "claude-sonnet-5",
@@ -136,35 +136,6 @@
           "id": "kimi-code/kimi-for-coding-highspeed",
           "name": "Kimi for Coding Highspeed",
           "status": "current"
-        }
-      ]
-    },
-    "antigravity": {
-      "default": "gemini-3.8-flash",
-      "models": [
-        {
-          "id": "gemini-3.8-flash",
-          "name": "Gemini 3.8 Flash",
-          "status": "current",
-          "aliases": [
-            "gemini-3.8-flash-high",
-            "gemini-3.8-flash-medium",
-            "gemini-3.8-flash-low"
-          ],
-          "variants": [
-            {
-              "id": "low",
-              "label": "Low"
-            },
-            {
-              "id": "medium",
-              "label": "Medium"
-            },
-            {
-              "id": "high",
-              "label": "High"
-            }
-          ]
         }
       ]
     }

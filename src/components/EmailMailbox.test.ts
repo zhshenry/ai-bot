@@ -74,12 +74,13 @@ describe("the email card", () => {
     expect(mailbox(FAILS, true)).toContain(">Try again<");
   });
 
-  it("Gmail and Outlook: one line and their own sign-in, or an app password", () => {
+  it("Google, Microsoft and Apple request an app password with the supplied account link", () => {
     const google = html(createElement(EmailSignInNote, { hint: { provider: "Google", app: "gmail", appPasswordUrl: "https://myaccount.google.com/apppasswords" } }));
-    expect(google).toContain("Sign in with Google");
+    expect(google).toContain("Google needs an app password");
+    expect(google).toContain('data-email-sign-in="app-password"');
     expect(google).toContain('href="https://myaccount.google.com/apppasswords"');
     const microsoft = html(createElement(EmailSignInNote, { hint: { provider: "Microsoft", app: "outlook" } }));
-    expect(microsoft).toContain("Sign in with Microsoft");
+    expect(microsoft).toContain("Microsoft needs an app password");
     expect(microsoft).not.toContain("href=");
     expect(html(createElement(EmailSignInNote, { hint: { provider: "Apple", appPasswordUrl: "https://account.apple.com/account/manage" } }))).toContain("Apple needs an app password");
   });

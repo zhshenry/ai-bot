@@ -32,7 +32,7 @@ if (!values.data || !values.data.includes("ai-bot-bench-")) throw new Error("--d
 mkdirSync(join(values.data, "tmp"), { recursive: true });
 const data = realpathSync(values.data);
 const entryOf = (appRoot) => {
-  const entry = values.source ? join(appRoot, "server", "index.ts") : join(appRoot, "dist-server", "desktop-entry.mjs");
+  const entry = values.source ? join(appRoot, "server", "index.ts") : join(appRoot, ".aibot-scratch/build/server", "desktop-entry.mjs");
   if (!existsSync(entry)) throw new Error(`${entry} is missing; run pnpm build:server in ${appRoot}`);
   return entry;
 };
@@ -72,13 +72,13 @@ function once({ appRoot, entry, cache }) {
       entry,
     ];
     const env = {
-      PATH: dirname(process.execPath), HOME: data, TMPDIR: join(data, "tmp"), LANG: "en_US.UTF-8", OMB_DATA_DIR: data, OMB_PORT: String(port),
-      OMB_WEBHOOK_PORT: String(port + 1), OMB_TEST_SEALED_PATH: "1", OMB_DISABLE_ANNOUNCEMENTS: "1", OMB_STATIC_DIR: join(appRoot, "dist"),
-      OMB_BENCH_EGRESS_LOG: join(dirname(data), "egress-server-start.log"), OMB_BENCH_CPU_OUT: cpuFile,
+      PATH: dirname(process.execPath), HOME: data, TMPDIR: join(data, "tmp"), LANG: "en_US.UTF-8", AI_BOT_DATA_DIR: data, AI_BOT_PORT: String(port),
+      AI_BOT_WEBHOOK_PORT: String(port + 1), AI_BOT_TEST_SEALED_PATH: "1", AI_BOT_DISABLE_ANNOUNCEMENTS: "1", AI_BOT_STATIC_DIR: join(appRoot, ".aibot-scratch/build/ui"),
+      AI_BOT_BENCH_EGRESS_LOG: join(dirname(data), "egress-server-start.log"), AI_BOT_BENCH_CPU_OUT: cpuFile,
       ...(values.node ? {} : { ELECTRON_RUN_AS_NODE: "1" }),
-      ...(values["stall-ms"] ? { OMB_BENCH_EGRESS_STALL_MS: values["stall-ms"] } : {}),
+      ...(values["stall-ms"] ? { AI_BOT_BENCH_EGRESS_STALL_MS: values["stall-ms"] } : {}),
       ...(values["slow-engines"] ? { PATH: `${slowEngines()}:${dirname(process.execPath)}` } : {}),
-      ...(values["no-cache"] || values.source ? {} : { OMB_SERVER_COMPILE_CACHE: cache }),
+      ...(values["no-cache"] || values.source ? {} : { AI_BOT_SERVER_COMPILE_CACHE: cache }),
     };
     const at = performance.now();
     const child = spawn(runtime, args, { env, cwd: join(data, "tmp"), stdio: ["ignore", "pipe", "pipe"] });

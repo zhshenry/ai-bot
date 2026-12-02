@@ -11,7 +11,7 @@ import zh from "../src/locales/zh.json" with { type: "json" };
 const retired = ["start_thread", "close_thread", "burst"];
 
 describe("continuous chat capabilities", () => {
-  it.each([{}, { OMB_CHIEF_OF_STAFF: "1" }, { OMB_AGENTS_TOOL_BRIDGE: "1" }, { OMB_ROOM: "1" }])("never advertises separate bot chats for %j", (env) => {
+  it.each([{}, { AI_BOT_CHIEF_OF_STAFF: "1" }, { AI_BOT_AGENTS_TOOL_BRIDGE: "1" }, { AI_BOT_ROOM: "1" }])("never advertises separate bot chats for %j", (env) => {
     const tools = availableTools(catalogProfileFromEnv(env));
     const names = tools.map((tool) => tool.name);
     for (const name of retired) expect(names).not.toContain(name);
@@ -21,7 +21,7 @@ describe("continuous chat capabilities", () => {
   });
 
   it.each([false, true])("refuses a remembered separate-chat call through MCP (bridge=%s)", async (bridge) => {
-    const handle = agentsMcp({ OMB_BOT_ID: "bot-fixture", OMB_THREAD_ID: "chat-fixture", OMB_AGENTS_TOOL_BRIDGE: bridge ? "1" : "0" });
+    const handle = agentsMcp({ AI_BOT_BOT_ID: "bot-fixture", AI_BOT_THREAD_ID: "chat-fixture", AI_BOT_AGENTS_TOOL_BRIDGE: bridge ? "1" : "0" });
     for (const name of retired) {
       const called = bridge ? { name: "use_tool", arguments: { name, arguments: {} } } : { name, arguments: {} };
       const result = await handle({ jsonrpc: "2.0", id: 1, method: "tools/call", params: called });
@@ -53,7 +53,7 @@ describe("continuous chat capabilities", () => {
 
   it("keeps a Chief's dynamic instructions consistent with its available tools", () => {
     const prompt = chiefOfStaffSystemPrompt("chief", [{ id: "chief", name: "Chief", chiefOfStaff: true }], true);
-    const tools = availableTools(catalogProfileFromEnv({ OMB_CHIEF_OF_STAFF: "1" }));
+    const tools = availableTools(catalogProfileFromEnv({ AI_BOT_CHIEF_OF_STAFF: "1" }));
     expect(prompt).toContain("current main chat");
     expect(prompt).toContain("Do not create, close or archive user chats");
     expect(prompt).toContain("coordinate_bots");

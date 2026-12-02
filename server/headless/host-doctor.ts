@@ -7,7 +7,7 @@ import { arch, cpus, release, totalmem } from "node:os";
 import { dirname, posix, resolve } from "node:path";
 
 import { defaultDataDir, type DataHomes } from "../data-dir.ts";
-import { PRODUCTION_CLOUD_ORIGIN } from "../devs-report-send.ts";
+
 import { EXIT, flag, usageError } from "./args.ts";
 import type { VerbContext, VerbOutcome } from "./context.ts";
 
@@ -130,7 +130,7 @@ function userNamespaceCheck(probe: HostProbe, connector: ConnectorReport | null)
     return fail("userns", "Bot sandbox: this kernel has no user namespaces", "use a stock Ubuntu or Debian kernel (CONFIG_USER_NS)");
   }
   if (sysctl("kernel.apparmor_restrict_unprivileged_userns") === "1") {
-    // A AI Bot home runs under its own AppArmor profile (omb-home-narrow), which allows them for that container alone.
+    // A AI Bot home runs under its own AppArmor profile (aibot-home-narrow), which allows them for that container alone.
     if (connector?.checks.some((check) => check.id === "box" && check.ok)) {
       return ok("userns", "Unprivileged user namespaces: AppArmor restricts them here, and AI Bot's home has them through its own AppArmor profile");
     }
@@ -289,18 +289,7 @@ export function systemProbe(): HostProbe {
         return null;
       }
     },
-    async clockOffset() {
-      try {
-        const before = Date.now();
-        const response = await fetch(PRODUCTION_CLOUD_ORIGIN, { method: "HEAD", redirect: "manual", signal: AbortSignal.timeout(5_000) });
-        const after = Date.now();
-        const date = Date.parse(response.headers.get("date") ?? "");
-        // An HTTP date is whole seconds: the server's clock was somewhere in the second after it.
-        return Number.isFinite(date) ? (before + after) / 2 - (date + 500) : null;
-      } catch {
-        return null;
-      }
-    },
+    async clockOffset() { return null; },
     async serverAnswers(port) {
       try {
         const response = await fetch(`http://127.0.0.1:${port}/api/health`, { signal: AbortSignal.timeout(2_000) });
@@ -313,7 +302,7 @@ export function systemProbe(): HostProbe {
 }
 
 export async function hostDoctor(ctx: VerbContext, probe: HostProbe = systemProbe(), homes: DataHomes = {}): Promise<VerbOutcome> {
-  const rawPort = flag(ctx.flags, "port") ?? ctx.env.OMB_PORT ?? "8799";
+  const rawPort = flag(ctx.flags, "port") ?? ctx.env.AI_BOT_PORT ?? "8799";
   const port = Number(rawPort);
   if (!Number.isInteger(port) || port < 1 || port > 65_535) throw usageError("--port must be 1-65535");
   // A Linux machine's path, also when the checks are tested on Windows.

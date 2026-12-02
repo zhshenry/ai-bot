@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-30",
+  "scope": "Keep diagnostic export visible and collapse the log-folder action",
+  "checks": {
+    "interactionAndNavigation": {
+      "passed": 41,
+      "failed": 0
+    },
+    "diagnosticContent": {
+      "passed": 78,
+      "failed": 1,
+      "notSelected": 14
+    },
+    "isolatedElectron": "passed",
+    "uiChecks": 6,
+    "frontendTypes": "passed",
+    "lint": "passed",
+    "localization": "passed",
+    "build": "passed"
+  },
+  "limitations": [
+    "Existing diagnosticsFileName assertion expects aibot-diagnostics; unchanged implementation uses ai-bot-diagnostics",
+    "Native save dialog and Explorer not opened; callbacks covered by component tests",
+    "Python unavailable; premium static audit not run"
+  ],
+  "delivery": "local source only; not committed, pushed, packaged or released"
+}

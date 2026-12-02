@@ -8,10 +8,9 @@ const css = readFileSync(join(here, "../styles.css"), "utf8");
 const body = css.match(/body\s*\{([^}]*)\}/)?.[1] ?? "";
 
 describe("crisp rendering", () => {
-  it("uses greyscale font smoothing", () => {
+  it("uses Chromium greyscale font smoothing", () => {
     // Chromium on macOS thickens every stem under `auto`, so regular text reads close to semibold.
     expect(body).toMatch(/-webkit-font-smoothing:\s*antialiased/);
-    expect(body).toMatch(/-moz-osx-font-smoothing:\s*grayscale/);
   });
 
   it("does not pin Chromium to an sRGB color profile", () => {

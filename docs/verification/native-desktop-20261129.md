@@ -1,5 +1,7 @@
 # Cursor、DSH、Claude Code Desktop 连接
 
+本记录保留合并入口时期的验收事实。当前 CLI 与桌面端已分组并使用独立连接，入口、迁移及验证边界以 [REL006 验收](../requirements/shared/rel006-native-cli-and-desktop-connections/qa.md) 为准。
+
 日期：2026-11-29。范围：Windows 桌面引擎的发现、启动、来源选择与 Pi 委派。
 
 每家保留一张本机 AI 应用卡片，在「连接应用 → 本机 AI 应用 → 模型与配置」选择程序来源。自动选择优先独立 CLI，其次使用 Desktop 引擎；手动路径优先。保存路径不会自动连接，切换路径后需要重新连接。重新检查会刷新桌面缓存位置；失效的手动路径保留供修复。

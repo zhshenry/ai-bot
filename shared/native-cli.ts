@@ -34,6 +34,27 @@ export const NATIVE_CLIS = [
 export type NativeCliKind = (typeof NATIVE_CLIS)[number]["driverKind"];
 export const nativeCli = (kind: string) => NATIVE_CLIS.find((cli) => cli.driverKind === kind);
 
+export interface NativeAppDefinition {
+  instanceId: string;
+  driverKind: NativeCliKind;
+  name: string;
+  command: string;
+  setupArgs: readonly string[];
+  source: "cli" | "desktop";
+}
+
+export const NATIVE_APPS: readonly NativeAppDefinition[] = [
+  ...NATIVE_CLIS.map((cli) => ({ ...cli, source: "cli" as const,
+    name: cli.instanceId === "claude" ? "Claude Code CLI" : cli.instanceId === "cursor" ? "Cursor Agent CLI" : `${cli.name} CLI`,
+  })),
+  ...NATIVE_CLIS.filter((cli) => DESKTOP_NATIVE_KINDS.includes(cli.driverKind)).map((cli) => ({ ...cli,
+    instanceId: `${cli.instanceId}-desktop`, source: "desktop" as const,
+    name: cli.instanceId === "claude" ? "Claude Code Desktop" : `${cli.name} Desktop`,
+  })),
+];
+
+export const nativeApp = (instanceId: string, kind?: string) => NATIVE_APPS.find((app) => app.instanceId === instanceId && (!kind || app.driverKind === kind));
+
 export function isNativeConnection(kind: string, config: unknown): boolean {
   if (!nativeCli(kind)) return false;
   const raw = config as Record<string, unknown> | undefined;

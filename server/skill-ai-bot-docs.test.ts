@@ -18,8 +18,8 @@ describe("AI Bot product guide", () => {
   });
 
   it("describes Pi, native applications and the continuous main chat", () => {
-    for (const current of ["Pi Agent", "API connection", "run_cli", "本机 AI 应用", "one continuous main chat", "Start fresh", "~/.aibot/", "OMB_DATA_DIR", "AI_BOT_DATA_DIR", "ONOBOT_DATA_DIR"]) expect(guide).toContain(current);
-    expect(guide).not.toContain("~/.openmausbot");
+    for (const current of ["Pi Agent", "API connection", "run_cli", "本机 AI 应用", "one continuous main chat", "Start fresh", "~/.aibot/", "AI_BOT_DATA_DIR", "AI_BOT_DATA_DIR", "ONOBOT_DATA_DIR"]) expect(guide).toContain(current);
+    expect(guide).not.toContain("~/.aibot");
     expect(guide).not.toContain("composio.md");
     expect(guide).not.toContain("provider's own permission mode");
   });

@@ -13,11 +13,11 @@ vi.mock("@/lib/chrome-rail", () => ({ useChromeRail: () => ({ available: true, h
 vi.mock("@/lib/updater", () => ({ useUpdaterState: () => null }));
 vi.mock("@/lib/place-look", () => ({ usePlaceLook: () => null }));
 vi.mock("@/state/store", () => ({
-  useStore: () => ({ state: { config: {}, notifications: [], notificationsOpen: false, activeView: fixture.activeView, webPanelId: fixture.webPanelId }, dispatch: fixture.dispatch }),
+  useStore: () => ({ state: { config: {}, notifications: [], activeView: fixture.activeView, webPanelId: fixture.webPanelId }, dispatch: fixture.dispatch }),
 }));
 vi.mock("./DesktopCapabilities", async (importOriginal) => ({
   ...await importOriginal<typeof import("./DesktopCapabilities")>(),
-  useDesktopCapabilities: () => ({ capabilities: { windowChrome: fixture.windowChrome, windowFrame: undefined }, ready: true }),
+  useDesktopCapabilities: () => ({ capabilities: { windowChrome: fixture.windowChrome }, ready: true }),
 }));
 
 import { setLocale } from "@/lib/i18n";
@@ -29,7 +29,7 @@ import { WindowFrameBar } from "./WindowFrameBar";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const PANELS: WebPanel[] = [
-  { id: "panel-1", name: "ToolHub", url: "http://127.0.0.1:8998/" },
+  { id: "panel-1", name: "ToolHub", page: { botId: "b", threadId: "t", messageId: "m0" } },
   { id: "panel-2", name: "Global map", page: { botId: "b", threadId: "t", messageId: "m" } },
 ];
 
@@ -84,6 +84,14 @@ async function mount(element: ReturnType<typeof createElement>) {
 const byText = (text: string) => [...document.querySelectorAll<HTMLElement>("button")].find((button) => button.textContent?.trim() === text);
 
 describe("pinned pages in the window's top bar", () => {
+  it("does not restore a saved common webpage shortcut", async () => {
+    const raw = JSON.stringify([{ id: "old-url", name: "Baidu", url: "https://www.baidu.com/" }]);
+    localStorage.setItem("aibot-web-panels", raw);
+    setWebPanels([]);
+    await mount(createElement(WindowFrameBar));
+    expect(host.querySelector("[data-frame-bar-pages]")).toBeNull();
+    expect(localStorage.getItem("aibot-web-panels")).toBe(raw);
+  });
   it("draws nothing until a page is pinned, so the bar is the official one", async () => {
     await mount(createElement(WindowFrameBar));
     expect(host.querySelector("[data-frame-bar-pages]")).toBeNull();

@@ -8,6 +8,7 @@ import type { InstanceInfo } from "@/state/store";
 const fixture = vi.hoisted(() => ({
   state: { pluginsSurface: "apps", bots: [], instances: [] as InstanceInfo[], config: null },
   connected: {} as Record<string, boolean>, email: false, x: false, postiz: false,
+  office: { welink: false, weclaw: false },
   refresh: [] as number[], dispatch: vi.fn(), refreshInstances: vi.fn(),
 }));
 vi.mock("@/state/store", () => ({ api: vi.fn(), useStore: () => ({ state: fixture.state, dispatch: fixture.dispatch }) }));
@@ -20,6 +21,13 @@ vi.mock("./McpServersPanel", () => ({ McpServersPanel: ({ embedded, hostedCards,
   return embedded ? createElement("div", { "data-mcp-servers": "" }, "Custom MCP servers")
     : createElement("div", null, HOSTED_MCP_APPS.filter(app => hostedCards?.shown(app.id)).map(app => createElement("button", { key: app.id, "data-hosted-app": app.id }, app.label)));
 } }));
+vi.mock("./NativeOfficeCard", async () => {
+  const { useEffect } = await import("react");
+  return { NATIVE_OFFICE_APPS: ["welink", "weclaw"], NativeOfficeCard: ({ id, onConnection }: { id: "welink" | "weclaw"; onConnection(id: string, connected: boolean): void }) => {
+    useEffect(() => onConnection(id, fixture.office[id]), [id]);
+    return createElement("button", { "data-office-app": id }, id);
+  } };
+});
 vi.mock("./EmailCard", () => ({ EmailCard: ({ onConnection }: { onConnection(value: boolean): void }) => {
   useEffect(() => onConnection(fixture.email), [onConnection]); return createElement("button", null, "Native Email");
 } }));
@@ -47,9 +55,11 @@ const search = async (text: string) => {
   await act(async () => { input.dispatchEvent(new Event("input", { bubbles: true })); });
 };
 const nativeShown = (id: string) => !host.querySelector(`[data-native-card="${id}"]`)!.classList.contains("hidden");
+const officeShown = (id: string) => !host.querySelector(`[data-office-app="${id}"]`)!.parentElement!.classList.contains("hidden");
 beforeEach(() => {
   fixture.state = { pluginsSurface: "apps", bots: [], instances: [], config: null };
   fixture.connected = Object.fromEntries(HOSTED_MCP_APPS.map(app => [app.id, false])); fixture.email = false; fixture.x = false; fixture.postiz = false; fixture.refresh = [];
+  fixture.office = { welink: false, weclaw: false };
   fixture.dispatch.mockClear(); vi.mocked(api).mockClear();
   fixture.refreshInstances.mockClear();
   host = document.body.appendChild(document.createElement("div")); root = createRoot(host);
@@ -62,12 +72,58 @@ it("opens native and direct MCP apps without requesting the Composio catalog, in
   expect(nativeShown("email")).toBe(true); expect(host.querySelector('[data-native-card="x"]')).toBeNull(); expect(host.querySelector('[data-native-card="postiz"]')).toBeNull();
   expect(host.querySelector("[data-mcp-servers]")).toBeNull();
   expect(api).not.toHaveBeenCalled();
-  expect(host.textContent).not.toMatch(/Composio|Gmail|Slack|Notion|Google Calendar|GitHub/);
+  expect(host.textContent).not.toMatch(/Composio|Slack|Notion|Google Calendar/);
+  expect(host.textContent).toContain("GitHub");
   expect(host.textContent).not.toContain(t("connectors.setupNeeded"));
-  expect(host.querySelectorAll("[data-apps-category]")).toHaveLength(0);
-  expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(7);
+  expect(Array.from(host.querySelectorAll("[data-apps-category]")).map(button => button.getAttribute("data-apps-category"))).toEqual(["company", "travel", "food", "email", "developer-tools"]);
+  expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(11);
+  expect(host.querySelectorAll('[data-native-app-group="cli"] [data-native-cli]')).toHaveLength(7);
+  expect(host.querySelectorAll('[data-native-app-group="desktop"] [data-native-cli]')).toHaveLength(4);
   expect(host.querySelector('[data-apps-section="apps-local-ai-title"] [data-app-tile="cli-grok"]')).not.toBeNull();
   expect(host.querySelector("#apps-local-ai-title")?.textContent).toBe(t("piAgent.cliApps"));
+});
+
+it.each([
+  ["company", [], true, false],
+  ["travel", ["amap", "amap-ride", "didi"], false, false],
+  ["food", ["mcd", "luckin"], false, false],
+  ["email", ["gmail"], false, true],
+  ["developer-tools", ["github"], false, false],
+] as const)("browses only %s applications", async (category, hosted, office, email) => {
+  await draw(); await click(`[data-apps-filter="${category}"]`);
+  expect(host.querySelector(`[data-apps-filter="${category}"]`)!.getAttribute("aria-pressed")).toBe("true");
+  expect(Array.from(host.querySelectorAll("[data-hosted-app]")).map(card => card.getAttribute("data-hosted-app"))).toEqual(hosted);
+  expect(officeShown("welink")).toBe(office); expect(officeShown("weclaw")).toBe(office);
+  expect(nativeShown("email")).toBe(email);
+  expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(0);
+  expect(host.querySelector("[data-mcp-servers]")).toBeNull();
+});
+
+it("keeps search inside its category and restores that category when cleared", async () => {
+  await draw(); await click('[data-apps-filter="company"]'); await search("WeLink");
+  expect(officeShown("welink")).toBe(true); expect(officeShown("weclaw")).toBe(false);
+  await search("didi");
+  expect(host.querySelectorAll("[data-hosted-app]")).toHaveLength(0);
+  expect(host.querySelector('[role="status"]')!.textContent).toContain(t("connectors.noAppsFound"));
+  await click('[data-apps-filter="travel"]'); expect(host.querySelector('[data-hosted-app="didi"]')).not.toBeNull();
+  await search(""); expect(host.querySelectorAll("[data-hosted-app]")).toHaveLength(3);
+  await click('[data-apps-filter="all"]');
+  expect(host.querySelectorAll("[data-hosted-app]")).toHaveLength(HOSTED_MCP_APPS.length);
+  expect(officeShown("welink")).toBe(true); expect(officeShown("weclaw")).toBe(true);
+  expect(nativeShown("email")).toBe(true); expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(11);
+});
+
+it("keeps the global connected count and connection filter while changing categories", async () => {
+  fixture.office.welink = true; fixture.connected.didi = true; fixture.email = true;
+  await draw(); await click('[data-apps-filter="company"]');
+  expect(host.querySelector('[data-apps-filter="connected"]')!.textContent).toContain(t("apps.connectedCount", { count: 3 }));
+  await click('[data-apps-filter="connected"]');
+  expect(officeShown("welink")).toBe(true); expect(officeShown("weclaw")).toBe(false);
+  expect(Array.from(host.querySelectorAll("[data-hosted-app]")).map(card => card.getAttribute("data-hosted-app"))).toEqual(["didi"]);
+  expect(nativeShown("email")).toBe(true);
+  await click('[data-apps-filter="company"]');
+  expect(officeShown("welink")).toBe(true); expect(officeShown("weclaw")).toBe(true);
+  expect(host.querySelector('[data-apps-filter="connected"]')!.getAttribute("aria-pressed")).toBe("false");
 });
 
 it("searches individual CLI cards and includes explicit connections in Connected", async () => {
@@ -89,7 +145,7 @@ it("keeps the removed AgentMail app out of search", async () => {
 });
 
 it("does not bring a removed app back through search, and clearing search restores native apps", async () => {
-  await draw(); await search("Gmail");
+  await draw(); await search("Whop");
   expect(host.querySelectorAll("[data-hosted-app]")).toHaveLength(0);
   expect(host.textContent).toContain(t("connectors.noAppsFound"));
   await search(""); expect(nativeShown("email")).toBe(true);
@@ -121,7 +177,7 @@ it("filters only local AI applications and keeps search inside that category", a
   expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "togglePlugins", open: true, surface: "local-ai" });
   fixture.state = { ...fixture.state, pluginsSurface: "local-ai" };await draw();
   expect(host.querySelector('[data-apps-filter="local-ai"]')!.getAttribute("aria-pressed")).toBe("true");
-  expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(7);
+  expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(11);
   expect(host.querySelectorAll("[data-hosted-app]")).toHaveLength(0);
   expect(nativeShown("email")).toBe(false);expect(host.querySelector("[data-mcp-servers]")).toBeNull();
   await search("Grok");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(1);
@@ -164,6 +220,6 @@ it("finds desktop-capable applications without duplicating their cards", async (
   for (const kind of ["codex", "claudeAgent", "cursorAgent", "deepseekAgent"]) expect(host.querySelectorAll(`[data-native-cli="${kind}"]`)).toHaveLength(1);
   fixture.state = { ...fixture.state, pluginsSurface: "local-ai" }; await draw();
   expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(4);
-  await search("Claude Code");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(1);
+  await search("Claude Code");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(2);
   expect(host.querySelector('[data-native-cli="claudeAgent"]')).not.toBeNull();
 });

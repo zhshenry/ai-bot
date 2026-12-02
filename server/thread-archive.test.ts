@@ -1,10 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { launchVerificationServer, type VerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer, type VerificationServer } from "../scripts/control-ai-bot.ts";
+import { piTaskFixture } from "./testing/pi-task-fixture.ts";
 import { readRegistry } from "./testing/registry.ts";
 
 describe("thread archive through an isolated HTTP fixture", () => {
   let fixture: VerificationServer;
+  let tasks: ReturnType<typeof piTaskFixture>;
   const api = async (method: string, path: string, body?: unknown) => {
     const response = await fetch(`${fixture.info.url}${path}`, {
       method,
@@ -18,17 +20,21 @@ describe("thread archive through an isolated HTTP fixture", () => {
     .find((bot: any) => bot.id === botId).tasks.find((task: any) => task.threadId === threadId);
 
   beforeAll(async () => {
-    fixture = await launchVerificationServer();
+    fixture = await launchVerificationServer(process.env, undefined, undefined, undefined, undefined, { scripted: true });
+    tasks = piTaskFixture(fixture.info.dataDir, api);
   });
   afterAll(async () => {
     if (!fixture) return;
-    await fixture.close();
+    try { await tasks?.close(); }
+    finally { await fixture.close(); }
   });
 
   it("archives and unarchives a thread over HTTP, and the flag persists to bots.json", async () => {
     const bot = (await api("POST", "/api/bots", { name: "Archive fixture" })).body.bot;
-    const task = (await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Old research" })).body.task;
+    const task = await tasks.completedTask(bot.id, "Old research");
     const at = 1700000000000;
+    expect((await api("PATCH", `/api/bots/${bot.id}/tasks/${bot.threadId}`, { archivedAt: at })).status).toBe(409);
+    expect(persistedTask(bot.id, bot.threadId).archivedAt).toBeUndefined();
     const archived = await api("PATCH", `/api/bots/${bot.id}/tasks/${task.threadId}`, { archivedAt: at });
     expect(archived.status).toBe(200);
     expect(archived.body.task.archivedAt).toBe(at);
@@ -43,7 +49,7 @@ describe("thread archive through an isolated HTTP fixture", () => {
 
   it("rejects values that are not timestamps so the flag cannot drift into junk", async () => {
     const bot = (await api("POST", "/api/bots", { name: "Archive validation" })).body.bot;
-    const task = (await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Validated" })).body.task;
+    const task = await tasks.completedTask(bot.id, "Validated");
     expect((await api("PATCH", `/api/bots/${bot.id}/tasks/${task.threadId}`, { archivedAt: "soon" })).status).toBe(400);
     expect((await api("PATCH", `/api/bots/${bot.id}/tasks/${task.threadId}`, { archivedAt: -1 })).status).toBe(400);
     expect((await api("PATCH", `/api/bots/${bot.id}/tasks/${task.threadId}`, { archivedAt: { ts: 5 } })).status).toBe(400);

@@ -1,0 +1,129 @@
+{
+  "baseline": "4181c04d37fbd16c2a2a319ab7dc82f9ad6f0f02",
+  "local": {
+    "files": 8,
+    "passed": 197,
+    "failed": 0,
+    "skipped": 0,
+    "tests": [
+      {
+        "file": "scripts/testing/pi-fixture-plan.test.ts",
+        "receipt": "pi-computer-fixture-final.json",
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/checked-handoff.e2e.test.ts",
+        "receipt": "pi-handoff-recovery-final.json",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/crossed-handoffs.e2e.test.ts",
+        "receipt": "pi-handoff-recovery-final.json",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/drivers/pi-agent.test.ts",
+        "receipt": "pi-handoff-recovery-final.json",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/group-local-vm.e2e.test.ts",
+        "receipt": "pi-computer-fixture-final.json",
+        "passed": 52,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/handoff-files.e2e.test.ts",
+        "receipt": "pi-handoff-recovery-final.json",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/host/chief-notices-retry.test.ts",
+        "receipt": "pi-handoff-recovery-final.json",
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/routine-recovery.test.ts",
+        "receipt": "pi-handoff-recovery-final.json",
+        "passed": 68,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "typecheck": "passed",
+    "lint": "passed"
+  },
+  "receipts": {
+    "pi-handoff-recovery-final.json": "b58e93446fed8b179b56c73b89ab48285339c62b7ab4d24a6d134964e9efc4d8",
+    "pi-computer-fixture-final.json": "ab874feb3c9a80bc65b5f8bcb64e1b22fc7cfc680e35a84697e325a5f10a2811",
+    "pi-refusal-retry-before.json": "e21ad991d3881e56a7a656a3b2e46717d2bc56215172d89f7a22048c1bd92f19",
+    "pi-handoff-typecheck-final.log": "728b59aba9d9069aaa45728cad8219dcc0c583cdd22e92487ec7e5bc448625b0",
+    "pi-handoff-lint-final.log": "61478c4065553712148e2804babc69c40a18edc4f422a8dee169cf9b8f6d938e"
+  },
+  "sourceFingerprints": {
+    "scripts/testing/pi-fixture-plan.ts": "f8b9563213a910ca7e2724d03397bf50d19afc3227443cb680777dd8a2f8bb47",
+    "scripts/testing/pi-fixture.ts": "d8e8ad9af1a50e8d263d7da681e2313eb470d3dba294aa037cd6db57ec96347d",
+    "server/checked-handoff.e2e.test.ts": "d6806cdc7d635da578878d08d24f2d2cd08e40e65763b520ec399b5ea0678aae",
+    "server/crossed-handoffs.e2e.test.ts": "a4e24feefb84fc92b7b8e68961e5366c81e8e4ec06dd54499369bde39f9975f6",
+    "server/drivers/pi-agent.test.ts": "45f9dddd3138e64fd89e4da53f78edaf48ba7e93b1e1b070f476f7ed2c49d83b",
+    "server/group-local-vm.e2e.test.ts": "e2b9f20175bb7a52d062ec80e0b37bc069d27b23f55539b90c29ebf7c3066d06",
+    "server/handoff-files.e2e.test.ts": "bc286cf04cfcb78751b45119c5e3eee04f15073b9953b42531faf00920feb5b7",
+    "server/host/chief-notices-retry.test.ts": "4ba8ec735702f744acea567d5c2c27679a8657603384c153753046517a62926a",
+    "server/routine-recovery.test.ts": "36f47cdb67c9b8e5e4b64aab4a93b3c8fd242dd9a988cf4930ea3ede507d5a87",
+    "server/routine-recovery.ts": "25758801fa5d5960f16ce998a4d13429cc4c6894efed29107f2d7837370fb537",
+    "server/testing/pi-turn-trace.mjs": "0e9e62300d14eddad178b34d8230e78f4a1ae20a20d019c940d21bea1b133048",
+    "scripts/testing/pi-fixture-plan.test.ts": "2bdc91d23a0661c52b6f8134dbd554d7c7c057d2ea6c3c3845bcaa7e49eefec2"
+  },
+  "fullWindows": {
+    "run": 46551108265,
+    "sha": "4181c04d37fbd16c2a2a319ab7dc82f9ad6f0f02",
+    "status": "failed",
+    "totalFiles": 2844,
+    "failedFiles": 307,
+    "passed": 38177,
+    "failed": 693,
+    "skipped": 1041,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-4181c04d37.json"
+  },
+  "boundaries": {
+    "rootSync": true,
+    "fullWindowsRerunAfterThisBatch": true,
+    "installationExecuted": false,
+    "noFocusedCountsSubtractedFromFullFailures": true,
+    "syntheticCloudProvider": true,
+    "welinkDeferredByUser": true,
+    "merged": false,
+    "released": false
+  },
+  "rootSync": {
+    "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\pi-handoff-contract-root-sync.json",
+    "sha256": "69ca7cd35281ba281af8812de8446f00aa78f2d87cf2d9dff4190173f84d1859",
+    "indexPreserved": true
+  },
+  "fullWindowsAfterBatch": {
+    "run": 46556932791,
+    "sha": "f36d083d5c02105869ec51601a944e6ad8536d76",
+    "status": "failed",
+    "totalFiles": 2845,
+    "failedFiles": 306,
+    "passed": 38199,
+    "failed": 692,
+    "skipped": 1041,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-f36d083d5c.json"
+  }
+}

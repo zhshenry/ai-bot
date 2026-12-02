@@ -1,0 +1,50 @@
+{
+  "date": "2026-11-30",
+  "scope": "Single image service; local source and disposable fixture only",
+  "implementation": "Removed backup UI, status, config and cross-provider execution; current primary and all provider credentials retained",
+  "unit": {
+    "passed": 431,
+    "baselineFailed": 1,
+    "failed": 1,
+    "skipped": 2,
+    "failure": "native image credential persistence > removes both new credentials from engine child environments",
+    "files": 10
+  },
+  "extended": {
+    "passed": 305,
+    "failureFile": "server/app-settings/host.test.ts",
+    "failed": 3,
+    "failures": [
+      "names current places without removed pairing or billing paths",
+      "explains and refuses with where to change it: sign-in, logins, pairing, backups, the domain",
+      "a window preference applies with no card to answer, and Undo puts it back"
+    ],
+    "skipped": 2,
+    "files": 3
+  },
+  "checks": {
+    "locales": "passed",
+    "staticUiAudit": "passed, 0 findings in 2 enumerated files",
+    "isolatedRuntime": "passed, 6 results",
+    "frontendTypecheck": "passed",
+    "viteBuild": "passed with warnings",
+    "productionLint": "passed",
+    "backendTypecheck": "passed"
+  },
+  "coverage": [
+    "single-service HTTP 401 and successful Pi image attachment",
+    "model save and cancel",
+    "quantity persistence",
+    "stored credentials retained and retired metadata cleared",
+    "avatar HTTP endpoint",
+    "Chinese wide and 600px",
+    "English Midnight 600px"
+  ],
+  "notVerified": [
+    "real vendors and credentials",
+    "installed release",
+    "actual image edit UI",
+    "old CLI image-generation E2E suite"
+  ],
+  "released": false
+}

@@ -1,34 +1,56 @@
 # AI Bot design rules
 
+The product host and desktop release target is Windows x64. Antigravity account, sign-in, install and update controls are retired. Saved accounts and history remain intact; retired connections do not enter the running fleet. Windows-hosted private desktops and remote Linux work environments keep their existing scope. See [REL005 retirement verification](docs/requirements/shared/rel005-upstream-retirement-and-identity/platform-antigravity-retirement-20261202.md).
+
+Bot sidebar sections are called teams in product copy: 添加团队, 创建团队, 团队名称, 团队记忆, and Team in English. Team map stays 团队地图. The sidebar and map use the same membership; shared instructions, memory, skills, defaults, filters, receipts and errors use the same term. Group chats and generic settings/tool/data groupings retain their meanings. Storage fields and routes such as section and department keep their contracts; labels do not create another entity or expand permissions.
+
 The product display name is AI Bot; its package/executable is `ai-bot` and desktop
 application ID is `com.aibot.app`. Use the existing product icon, theme tokens and
 shared components. User-authored Bot names and historical conversation content
 remain user data; only recognized built-in default names follow the product name.
 
 Modified for AI Bot: product name and local first-run entry. The visual system
-below is adopted from OpenMausBot, with the ONOSAN Bot identity described here. `src/styles.css` remains
+below is adopted from AI Bot, with the ONOSAN Bot identity described here. `src/styles.css` remains
 the runtime token owner; type scale stays unchanged. ONOSAN's optional finishes
 are owned by `src/onosan-appearance.css` and use the same semantic tokens.
 Local entry follows [UX-CONTRACT.md](UX-CONTRACT.md): open the workspace before
-model setup; configure model APIs from Settings and native CLIs from Connect apps and keep explicit welcome replay. The nine-step app spotlight tour and its replay entry are retired.
-The template gallery has no external community-repository button; its existing galleries remain available.
-The template gallery uses the 16 adapted packages in `server/team-templates.json`, with 28 roles. Catalog, preview, import and Chief suggestions read the same bundled definitions without downloading an upstream catalog. Existing bots are not rewritten.
+model setup; configure model APIs from Settings and native CLIs from Connect apps. First-run welcome content remains available to its initial setup flow; manual welcome replay is retired. The nine-step app spotlight tour and its replay entry are retired.
+The template gallery shows ready-made Bots and the organization's library. Community templates, their repository shortcut, catalog loading and package import actions are absent from this gallery.
+The Bot template gallery places the existing category chips above a full-width rounded search field. Ready-made Bots use quiet, borderless avatar cards, with one native button per card leading to the existing preview. Cards show name and job; descriptions remain available to assistive technology and in details. Category filtering and search apply to ready-made Bots; an unmatched search shows an empty state with guidance. Use the existing names and avatars without adding creator badges. Read-only Bot details have a return-to-templates action and a stacked avatar/name introduction; Create remains in the modal footer.
+The first chat welcome omits the Connect email chip; its message bubbles and existing app connection settings remain available.
+The sidebar entry and gallery title read “BOT模板” in Chinese and “Bot templates” in English.
+The bundled team definitions in `server/team-templates.json` remain available to existing server workflows and Chief suggestions, without appearing as community cards in the template gallery. Existing bots are not rewritten.
+Creating a ready-made Bot opens a read-only preview: avatar, name, job and description above section navigation for Role instructions, Memory, Skills, Routines and Apps. Use the existing Bot avatar, theme surfaces and schedule labels. The preview shows the actual creation draft and its enabled or paused states; customization uses the existing Bot settings after creation. Creation audience and approval checks retain their current rules. New Bot defaults keep their full editor without AI avatar generation; the saved Bot editor retains generation. Identity editing fields read Name, Job and Public display description; the Chinese labels are 名称、职务、对外展示简介. The public description is limited to 140 characters on new writes and is separate from role instructions. The stored title field remains the Bot's job; there is no separate short-name field. Bots have no sidebar hide action. Accessible, unarchived Bots remain listed even if older records contain a sidebarHidden flag. Account visibility and archive rules retain their existing behavior.
+Bot profile labels are Name, Job, Role instructions and Public display description;
+the Chinese labels are 名称、职务、角色设定、对外展示简介. Reuse them in editors,
+template navigation, previews, change receipts and history. Keep SOUL.md as a
+technical file name, and retain shared-group and skill instruction terminology.
+The read-only role preview belongs to the role editor, reads SOUL or its current
+creation draft, and has an explicit empty state without a public-bio fallback.
+Reuse the existing modal, focus return, theme and typography. Its trigger can
+wrap with the field heading at narrow widths; closing it preserves the editor.
+
 Vault keeps local saved logins, secrets and credential recovery. 1Password and Bitwarden integrations are retired; legacy sealed fields remain private and inert.
 The main interface always uses the compact sidebar, chat header and pill composer.
+Ordinary Bot rows offer no extra-chat or folder creation; existing work-record disclosures and group-chat controls retain their own behavior.
+Bot profiles retain Details, Library and Computer tabs. Computer shows a compact environment summary and an Open action; screen previews and environment controls live in the computer column. Browser sign-ins use the existing BrowserLogins editor behind a closed disclosure in its Browser tab, preserving its permission and busy states.
 The Chief of Staff role is labelled “总BOT” throughout the Chinese interface, including creation, permissions, badges, onboarding and error copy.
 Model text units retain “Token” / “Tokens” in the Chinese interface, including usage, context and execution records.
+
+The composer's context popup shows measured Tokens, the known window and usage share directly on every open. There is no Detailed settings row or disclosure. Provider category details appear when available; unknown limits and missing or stale readings retain their own states. Closed popups do not fetch counts.
 Bot collections are named “Group” / “Groups” in English and “分组” in Chinese across sidebar actions, dialogs, shared memory, maps and error copy. Group chats use their existing separate name.
 Bot message bubbles align to the composer's outer left edge across chat widths,
 scrollbar states and side-panel widths. Their internal content padding is preserved.
+On desktop, chat, Bot profile and computer occupy independent columns in that order. The header, transcript, user and Bot messages, chat overlays and composer use the actual chat column and its existing content cap; no message or input control sits behind either right column. Opening, closing or resizing a column reflows the available chat space without an overlay clearance offset.
 The unread boundary reads “以下为未读消息” in Chinese and “Unread messages” in English;
 its read cursor, placement and fade behavior remain unchanged.
 There is no global interface-mode switch or mode-dependent product tree. Low-frequency maintenance controls use local disclosures; search and old links open the correct disclosure without changing the main layout.
-Global and per-bot Spending pages, cost/token dashboards, and their menu/search shortcuts are absent. Execution records and the underlying usage ledger and saved safety limits remain available. Legacy Spending links land on General or Bot settings.
+Global and per-bot Spending pages and monetary dashboards remain absent. Settings → Token usage shows recorded workspace Token totals for today, this month and all time, with input, output and cached input in shared settings rows. Cache is included in input; total is input plus output. Use the viewer’s device time zone, exact locale-formatted numbers, explicit refresh and missing-report guidance. No amounts, prices, charts, export or limit forms appear. The entry follows owner/admin usage permission and is hidden from remote clients. Execution records and the underlying usage ledger and saved safety limits remain available. Legacy Spending links land on General or Bot settings.
 Usage analytics is absent: no settings row or search result, PostHog dependency,
 product-event collector, daily setup snapshot or desktop launch reporting. Local
 onboarding progress and diagnostic logs remain available.
-Bot settings and computer controls reveal their complete controls inside their
-own panel; opening them does not change the main layout.
+Bot profiles occupy a 320px column. The computer is a separate rightmost column with a 400px default and saved resize width, constrained to 360–960px and the available workspace. It uses the existing theme canvas and divider, with the current Bot name in its title. The profile pill and computer icon toggle their own panes independently. Aim for 520px of chat, allowing it to flex down to 480px before folding navigation to its 92px icon column, then automatically hiding the profile when both right panes no longer fit. Restore automatic navigation expansion only with 64px of additional room. Keep hidden panes mounted and inert, retaining their tab, inner page, scroll and computer view. At intermediate widths the corresponding entry selects one right pane; widening restores both. Keep a usable 360px chat minimum; below that, or on phones, show a full-width right workspace with header entries to switch between profile and computer. Close and Escape dismiss only the relevant pane; phone Back dismisses the selected pane first. Resizing must not steal focus from a chat draft. Chat remains interactive whenever visible, without a dimmed backdrop.
+The desktop sidebar header always offers an accessible expand/collapse button, including after automatic folding. Use the existing header button size and focus treatment, localized action labels, aria-expanded and Ctrl+\\. Manual expansion takes precedence while side content remains open: select one right pane when both no longer fit, retaining their state. Return to automatic layout after all side content closes; an explicit icon-only preference remains saved. Phones retain their existing navigation without a second toggle.
 Chat model settings expose the selected model only. Provider startup failures,
 usage limits and sign-outs do not switch to another AI or show backup-model controls.
 
@@ -65,6 +87,7 @@ display names use AI Bot. A bot keeps its chosen name. Upstream attribution,
 external service names, published CLI commands and compatibility identifiers
 retain their actual names. Help-center links are removed and feedback stays reserved until the product has its own receiver.
 The startup failure page embeds the same AI Bot icon as the desktop window, so it displays before the server is available.
+The shelf assistant entry and main-window island toggle reuse the default Bot avatar renderer and colour, with their existing icon canvas sizes.
 
 General directly shows the shared personal-profile editor for name, photo, email and about me. Profile fields belong to the workspace; language, typing, call mode and desktop notifications belong to this device. Bot-wide notification controls remain in Bot settings. Bot defaults no longer expose a new-bot reasoning-strength control or prompt-cache keepalive.
 
@@ -72,8 +95,13 @@ Message menus in bot and group chats omit Edit message, Pin message, Copy
 message ID, Fork conversation from here and Read this aloud. Reply, Copy message and the
 remaining bot actions keep their shared menu, focus and keyboard behavior.
 Sidebar bot menus omit Mark unread.
+They also omit Rename, Copy conversation ID, Hide from sidebar, Edit profile,
+Pause bot, Pause all bots, Chief assignment changes and Duplicate. An empty
+More submenu has no trigger. Pin, Move to Group and the default bot's Demote
+action remain available under their existing permissions.
 The Details tab omits Find in conversation and Start fresh; the chat's existing
 Start fresh actions remain available.
+The Details tab also omits the default Bot's Try asking heading and example-question buttons; model, execution records and resource rows keep their existing behavior.
 Bot API is retired: no card, enable switch, key generation or external message
 endpoint. Historical records remain readable. Independent Webhooks remain available.
 Bot API teammates on other servers are retired: no Settings or search entry,
@@ -90,27 +118,70 @@ versions, Point, Save to device, full screen and pins. Generic web previews and
 template copy-link controls remain. Legacy publishing requests return 410 and
 never upload, delete a remote site or restart automatic publishing.
 
-Connect apps includes McDonald's China and Luckin Coffee as official remote
+Connect apps includes McDonald's China, Luckin Coffee, Amap Maps, Amap Ride and DiDi as official remote
 MCP cards, alongside the ordinary IMAP/SMTP Email integration, Local AI
-applications and custom MCP servers. Food cards reuse the hosted key input,
+applications and custom MCP servers. These cards reuse the hosted key input,
 connection test, failure feedback, connected filter and Bot access controls.
+Gmail is a separate official Google MCP card under Email, using its bundled
+brand icon. Connect reveals the Google setup guide, Client ID and masked
+client secret fields; authorization opens Google's browser consent flow.
+Cancel or Escape clears the draft and restores Connect focus. Keep the card
+disabled until sign-in and tool discovery succeed. Google's action previews
+use the existing chat confirmation card with allow-once or decline, including
+Full access; no lasting approval is offered. Disconnect disables the connection
+and revokes its OAuth token. Keep the ordinary IMAP/SMTP mail card alongside it.
+GitHub is an official remote MCP card under Developer tools, with its bundled
+official mark. Reuse the existing key setup and connection controls, with
+GitHub-specific personal access token instructions. The token page opens only
+on initial setup or the setup link. Explain repository and Issue permissions,
+encrypt the token, enable only after a passing probe, and keep any existing
+non-authentication headers when replacing a token. Normal Bot approval settings
+govern Issue and PR operations. Disconnect removes the local connection and
+saved token; the person manages the token's revocation in GitHub.
+WeLink and Employee Assistant are two native office app cards. WeLink groups
+messages, contacts, enterprise mail, calendars, meetings and OneBox. Employee
+Assistant provides meeting materials through its own local component. Reuse
+the existing card layout, search, connected count and collapsed Bot access
+disclosure. Show component setup and QR authorization within the selected card;
+closing Apps cancels an unfinished authorization. Platform credentials remain
+with the installed components. Native office apps require a personal Windows
+host; WeLink writes always require one explicit confirmation in main chat.
 Show only Connect initially; clicking it opens the official token page in the
 browser and reveals copy-and-paste instructions, a focused password input and
 a Connect action. Submitting or retrying a token does not reopen the browser;
 the setup link can reopen the official page.
 Cancel or Escape clears the draft and returns focus to the card's Connect.
-Use neutral utensils and coffee glyphs; Luckin's description states pickup only.
+Keep the food apps' existing logos and use the official App Store artwork for travel. Amap Maps and Amap Ride share the Amap app icon; DiDi uses its own app icon. Bundle these original images locally and retain their source records. Luckin's description states pickup only.
+Travel keys are pasted through the same password input and kept in the encrypted vault. Amap Maps and Amap Ride are separate connections that may use the same Web Service key. DiDi capabilities depend on the account's access. Ride bookings and cancellations always ask once in the main Bot conversation, including at Full access; CLI applications cannot submit these transactions. Explain account prerequisites in the existing permissions disclosure.
 Whop, Agentcard, AgentMail, Vapi, Telnyx,
 AgentPhone, BubblaV, Higgsfield, X/treg and Postiz are retired: no app tiles,
 search matches, connected counts, key setup or bot research controls. Saved
 connections stay on disk but cannot mount tools, sign in, test or reconnect.
+Bot access is managed within each connected app's card through an initially
+collapsed Which bots can use this app disclosure, shared by Email, hosted MCP
+apps and custom MCP servers. Use the existing Bot avatar, switch, typography
+and theme tokens; save each change with pending, success and error feedback.
+Bot settings has no separate Available apps page. Legacy app and MCP links
+open the unified Apps window.
+Apps uses wrapping filter pills in this order: All, Company, Travel, Food &
+drink, Email, Developer tools, Local AI applications, MCP servers. Company contains WeLink and
+Employee Assistant; Travel contains Amap Maps, Amap Ride and DiDi; Food & drink
+contains McDonald's and Luckin. Email contains Gmail and ordinary IMAP/SMTP mail.
+Developer tools contains GitHub; native CLI and desktop AI apps keep their own filter.
+Search stays within the selected category and clearing it restores that category.
+Connected is a separate global view with the existing connection count.
 The full MCP server manager appears only under the MCP servers filter pill.
-All, Local AI applications and Connected retain their app-card views.
+All other filters retain their app-card views.
 
-Settings has exactly seven top-level pages: General, Appearance, AI, Bot defaults and rules, Runtime environments, Data and backups, Vault. Their stable IDs are app, appearance, ai, bots, desktops, data and vault. The registry, search catalog and Bot-facing settings map share these destinations; old links resolve to the corresponding section.
+Settings has thirteen top-level pages: General, Appearance, Desktop island, Keyboard shortcuts, AI, Token usage, Messaging channels, Bot defaults and rules, Runtime environments, Data and backups, Vault, BETA, About. Their stable IDs are app, appearance, island, shortcuts, ai, usage, im, bots, desktops, data, vault, beta and about. Desktop island appears only in the desktop app outside remote-client mode. The registry, search catalog and Bot-facing settings map share these destinations; old links resolve to the corresponding section.
 Every desktop entry is a 32px row with 13px text and a 16px outline icon; the narrow list uses 44px touch rows with 14px text. Keep consistent icon alignment, active-page styling, search and arrow/Home/End navigation.
-General contains personal profile, language, device notifications/call mode, typing, startup/background behavior, version, welcome replay, reserved feedback and About. Team away-email appears only when an authorized team preference is available. Appearance keeps theme, material, message display, font and width; layout contains the window frame. User-pinned web panels remain optional shortcuts and do not grant Bot web access. Tool layout, circle pins and universal pin options are retired.
-Runtime environments owns local CLI/screen/private-desktop status, browser controls/proxy, private and cloud desktop connections, VPS, browser profiles and advanced maintenance/saved steps. Add-device pairing, saved remote-device management, company backup, workspace-to-cloud migration and remote-client setup are retired. Persisted private records are not erased. The local background-run switch keeps login startup, AC-only idle-sleep prevention and service recovery; it does not create a remote device connection. USB Android viewing/control remains separate from retired phone pairing.
+General contains personal profile, language, device notifications/call mode, typing and startup/background behavior. Keyboard shortcuts is a searchable page using shared SettingsGroup, SettingsRows and SettingRow; its send/newline chords follow the current send-key preference. The account-menu shortcut entry and `?` open this same page without a second dialog. About shows the application icon, name, version, platform and project links directly in the page, followed by updates, feedback and diagnostics. Diagnostic export stays visible; Open logs folder is inside a default-closed Troubleshooting disclosure, with its path and error feedback. Log search opens that disclosure. The account menu opens this same About page without a second dialog. Its Help group omits welcome replay. Team away-email appears only when an authorized team preference is available. Appearance keeps theme, material, message display, font and width. Windows uses the custom title bar and rounded content frame with no switch, restart prompt or Bot-editable frame preference; saved frame choices do not change it. Other platforms retain native window chrome. Manually configured URL shortcuts are retired: no title-bar entries, Appearance controls, search results or Bot-editable setting. Saved URL records remain inert. Local chat-page previews and their pins remain available. Tool layout, circle pins and universal pin options are retired.
+
+Notifications offer device notices and sounds. There is no notification-list
+setting, bell, tray or tray pin; saved list preferences do not restore them.
+Keep ordinary notification delivery, click navigation and read synchronization.
+Runtime environments owns local CLI/screen/private-desktop status, browser controls/proxy, private and cloud desktop connections, VPS, browser profiles and advanced maintenance/saved steps. Add-device pairing, saved remote-device management, company backup, workspace-to-cloud migration and remote-client setup are retired. Persisted private records are not erased. The local background-run switch keeps login startup, AC-only idle-sleep prevention and service recovery; it does not create a remote device connection. USB Android viewing/control is retired; bot-operated USB Android tools retain their existing permissions.
+Desktop maintenance is a collapsed row with an inventory count, an empty label or an unavailable status. Expanded content lists created desktops with the owning Bot, environment, state and a Manage action; unconfigured providers do not add empty cards. Each desktop's management dialog reuses its existing lifecycle controls, confirmations and busy protections. Local runtime, image and path details and resource policies stay behind Technical details. The private-desktop setup dialog keeps setup steps and technical configuration; desktop inventory and stop/delete actions belong to maintenance. Connection rows use Local private desktops, Cloud desktops and Your Linux servers, with explicit descriptions of their scope.
 
 The sidebar account menu omits Announcements and its unread badge.
 Announcements lists only AI Bot's published releases and product announcements.
@@ -138,31 +209,33 @@ The model connection editor uses individual ID inputs with Add model and remove
 actions. Enter adds another row; long lists scroll internally. Save commits the
 connection and its model rows together; Cancel or Escape discards the draft.
 
-Connect apps groups Claude, Codex, Grok, Cursor, pi, DSH and Hermes as Local AI
+Connect apps groups seven CLI tools and four desktop app engines as Local AI
 applications, using individual tiles with the same grid as other available apps.
 All shows this group before other apps. A Local AI applications filter pill sits
-beside MCP servers and shows only these seven apps; search stays in that category.
+beside MCP servers and shows these eleven connections; search stays in that category.
 The selected category is remembered when reopening the Apps panel.
 Reuse the app tile geometry, icon size, title/description scale and Connect action;
 use one column in narrow windows and two when the app grid has room. Search,
-Connected filtering and its count include these CLI tiles. Models and setup
+Connected filtering and its count include both source groups. Models and setup
 expands only that tile, retaining Check again and the existing setup fields.
-Each CLI starts disconnected until the owner explicitly connects it. Connecting
+Each connection starts disconnected until the owner explicitly connects it. Connecting
 requires a detected executable and local configuration; detection does not prove
 authentication or a successful task. Disconnecting keeps CLI credentials and files.
 Only connected applications are offered to Pi; every delegated call rechecks the
 saved connection. Changing a CLI path disconnects it until explicitly reconnected.
-Codex remains one application with separate program sources: a standalone CLI
-and the runtime bundled with Codex Desktop. Show the selected source in its
-status and the resolved path in expanded setup. The existing path editor offers
-detected programs with source labels; validation and saving remain explicit.
-Automatic lookup prefers standalone CLIs, then Desktop, while a saved path wins.
+Local AI applications has two groups: seven CLI tools and four desktop app engines.
+Claude Code, Codex, Cursor and DSH each have independent CLI and Desktop
+connection IDs, saved paths and connection states. Grok, pi and Hermes are CLI
+tools. Show the source in each name and status and the resolved path in expanded
+setup. The path editor lists only programs from that connection's source;
+validation and saving remain explicit. Automatic lookup stays within the source,
+while a saved path wins. A missing source never borrows the other one.
 Windows discovery reads the installed Codex package and its relocated runtime,
 never the Desktop GUI launcher. Check again refreshes Desktop locations after
 updates; an unavailable fixed path stays visible for repair. Source detection
 does not connect an app or establish authentication. Both sources use the same
 native configuration, driver and Pi delegation contract.
-Cursor, Claude Code and DSH follow the same single-app source selection on
+Cursor, Claude Code and DSH use the same independent source connections on
 Windows. Discover Cursor's downloaded Agent runtime, Claude Desktop's Code
 engine cache (including MSIX redirected storage), and DeepSeek Harness's
 bundled dsh dispatcher. Invoke Cursor with its sibling Node executable and DSH
@@ -171,6 +244,11 @@ launcher as a task engine. Agent/Code caches may require a first session in the
 desktop application; configuration and sign-in follow the native CLI, without
 copying desktop account tokens. DSH delegation uses its ACP profile and leaves
 the desktop plugin profile alone.
+Desktop app engines use their bundled runtime without taking over open desktop
+windows or conversations. Migration keeps legacy Desktop paths, environment
+and connection state, and records disconnected source entries to prevent later
+automatic source changes. Each source has its own model refresh and Pi target;
+vendor-local configuration and sign-in may still be shared.
 A config folder can exist
 without a detected executable; label the directory separately and keep Open
 config folder there, once. Model reading and terminal setup require a detected,
@@ -232,17 +310,28 @@ Inbox button and account row when no status card is present.
 The desktop Inbox row sits in the fixed sidebar footer, above account and app
 controls, outside the scrolling bot list. Phone navigation keeps its existing placement.
 Inbox replaces the open right-side panel rather than adding a column. Opening
-Bot details, Computer, execution records, notifications, a room or a preview
+Bot details, Computer, execution records, a room or a preview
 replaces Inbox in turn. Closing Inbox leaves the previous panel closed. Keep
 Inbox counts, reading, actions, expand and phone-sheet behaviour unchanged.
+The read, idle conversation section is labelled “Recently read” / “最近已读”. System-welcome-only conversations stay out of it until a person message or a work record exists; titles do not determine eligibility.
 The sidebar's plus menu offers bot, group, department and template
 actions. Arbitrary package import is removed, including its dialog, HTTP endpoint, bot action and desktop install links. The template gallery and settings backup restore remain available.
+
+Sidebar groups organize Bots and do not select shared instructions or memory.
+Their menus contain membership and organization actions only. Settings → Bot
+defaults and rules owns account shared memory beside the rules for every Bot.
+The memory manager has one account scope, with sources, revisions, pinning and
+search capacity visible; it uses the shared menu Select and modal Layer so
+Escape closes the front dialog before Settings. Bot Details → Memory continues
+to manage that Bot's private notes. Shared skills are used for relevant tasks.
+Legacy group context stays archived and is never merged into account memory.
 
 The Bot panel's scroll owner reserves a stable scrollbar gutter in both modes.
 Switching Details, Library, Computer or an inner page changes only the vertical
 content: the hero, tabs and rows keep their horizontal position with or without
 overflow. Keep the existing scrollbars and panel width.
-Details owns Memory, Skills, Working folder and one Bot-wide Execution records entry. Their inner pages retain the same avatar, name and Details/Library/Computer tabs; Back returns to Details. Library shows work outputs only. Computer shows the current Bot environment, viewing and browser-session choices, with links to the global runtime editor.
+The sticky profile tabs and their lower fade use the side-panel shell's surface token in both inline and overlay layouts. Keep the segmented control's existing selection and text colours.
+Details owns Memory, Skills and one Bot-wide Execution records entry. Their inner pages retain the same avatar, name and Details/Library/Computer tabs; Back returns to Details. The Skills page lists ordinary skills, with no workflow cards, skill-link import form or Browse skills row. Skill authoring and automatic skill learning remain available; saved workflows are retired and excluded from skill loading. Its Working folder entry opens Computer → Files. Library shows work outputs only. Computer shows the current Bot environment, viewing and browser-session choices, with links to the global runtime editor.
 
 Execution records combine Activity, Inspector and per-run Usage beside the chat,
 following the [selected reference](docs/design/execution-records-reference.png).
@@ -251,7 +340,9 @@ records inside the shared Bot panel, retaining its avatar, name, tabs, width,
 16px content gutters and single scroll owner. Back returns to Details; the bot
 menu and message receipts use this same inner page. Deleted-bot history retains
 the standalone 400px canvas and full-width narrow overlay. Keep 34px round actions,
-search, All/Failed filters and dated execution cards. Expand one run
+search, All/Failed filters and dated execution cards. Run headers use 8px vertical
+padding and single-line titles with ellipsis and a full-title hover tooltip;
+status, time and usage remain visible. Expand one run
 for its tool steps, approvals, failures, duration, tokens and estimated cost.
 Technical details disclose events, raw records and the complete timing/usage
 breakdown; preserve the existing record limits, live updates, output selection,
@@ -279,7 +370,7 @@ heading where present, 13px / 18px description and 32px primary action. Keep
 loading, error and retry feedback local without changing button dimensions. Keep the
 saved panel width, resize handle and live viewers. There is no local detailed-mode
 switch or settings gear. Screen, Browser, Data and Files stay available; a connected
-Android device keeps its existing conditional tab. Old Routines bookmarks open
+USB phone viewing and takeover are retired; old Android bookmarks open Screen. Old Routines bookmarks open
 Screen, and routines remain in Bot details and Automation. Private-desktop window
 and deletion actions and cloud recovery controls appear directly on Screen under
 their existing capability, ownership and busy-state guards. Data
@@ -288,11 +379,17 @@ shares the canvas and file groups use hairline cards instead of a grey ground.
 Settings right panes follow the GROK Bot reference's spacing. The content column
 has balanced 32px side gutters, a 720px maximum width and a stable scrollbar
 gutter; narrow windows use 16px side gutters. Page titles start 32px below the
-sheet edge, with 2px between title, scope and introductory lines and 16px before
-the body. The ordinary title-and-scope header is 92px tall; title actions and
-long introductions can grow it. Keep its typography and close button position.
-Narrow windows retain their separate 48px navigation row. Appearance omits the
-device scope text and icon, making its desktop header 72px tall.
+sheet edge, with 16px before the body. All settings pages omit the header's
+scope text, identity icon and introduction. The ordinary title-only header is
+72px tall; title actions, subpage navigation and missing-page notices can grow
+it. Keep its typography and close button position. Narrow windows retain their
+separate 48px navigation row and 16px before the body, with page actions below
+the navigation when present. Setting-row descriptions and warnings remain.
+Page titles and top-level group labels share the same text start, 16px inside
+the content column. Group heading rows share the 32px settings control height,
+including rows without an action, so their text stays vertically aligned.
+Top-level group labels use SettingsGroup's heading
+row and 8px gap before their card or field, including the shortcut search.
 Groups are 32px apart (24px in narrow windows), with quiet regular-weight 13px
 labels and 8px between a label and its card. Cards share a 14px radius, 16px
 insets and hairline dividers. Rows are at least 48px tall and grow for wrapped
@@ -306,6 +403,14 @@ with their existing components.
 Settings links and search scroll to their target and keep the existing control
 focus. They do not flash a section-wide background behind headings, cards or
 footnotes. Expanded settings keep their normal theme surfaces and dividers.
+Expanded AI capabilities use one card surface with divided rows. Image, speech
+and realtime sections show their capability title once, on the disclosure.
+Their descriptions, including the advanced decision section's, sit to the right
+of the disclosure title in secondary text and stay visible when collapsed.
+They wrap naturally on narrow windows and do not repeat in the body.
+Connection Test and Edit actions share the
+summary row, with results below its details. Nested SettingsRows inherit the
+owning card rather than drawing another surface, edge or rounded rectangle.
 
 Appearance selects one fixed skin, with Daylight as the default for new installs.
 It has no Light or dark row or palette command and does not follow system appearance.
@@ -319,7 +424,7 @@ The sidebar and frame bar share one uninterrupted background field in all three
 ONOSAN materials, with no separate tint on the sidebar. Theme miniatures match.
 Settings Overview omits the In the sidebar group. Appearance and settings search
 do not link to its removed controls; saved sidebar colours and pictures stay intact.
-Runtime environments starts with local runtime status. Local CLIs count detected executables among the seven native CLI definitions, excluding embedded Pi. Detection is not connection, authentication or a successful task. Screen control reads the existing native state; private-desktop status names the missing runtime/daemon/image step and does not start a desktop on read. Keep browser/cloud/private-desktop configuration in this page, not duplicated as full editors in the Bot sidebar.
+Runtime environments starts with local runtime status. Local AI applications count detected executables among eleven source connections: seven CLI tools and four desktop app engines, excluding embedded Pi and API connections. Detection is not connection, authentication or a successful task. Screen control reads the existing native state. Browser proxy, engine and permission-gated local-site controls appear directly in the Browser group without an Advanced disclosure. Private desktop has no duplicate status row in this summary; its configuration stays in the Desktop group. Cloud desktops and the user's Linux servers each expand their existing credential or SSH editor directly below their own row, using SettingsFoldRow; no separate Computer service connections group is shown. Keep browser/cloud/private-desktop configuration in this page, not duplicated as full editors in the Bot sidebar.
 The Material row stays visible: Solid, Frosted glass or Clear glass, remembered
 independently of the skin. It is disabled for Original themes, with a reason
 that it applies only to My themes. Glass is confined to the
@@ -351,7 +456,7 @@ are still; working, hand-off and waiting have distinct motion. Pause activity
 offscreen and while the document is hidden, and honour reduced motion. No canvas
 or continuous JavaScript frame loop is used for the ONOSAN artwork.
 
-These are the rules for how OpenMausBot looks, reads and behaves. They cover
+These are the rules for how AI Bot looks, reads and behaves. They cover
 the desktop and web app in `src/`. Every UI change follows them, whoever
 writes it: a maintainer, a first-time contributor or a coding agent.
 
@@ -405,7 +510,7 @@ where they belong instead of adding new places.
   the behaviour automatic with a good default. An optional field on something
   the person sets up is fine. One exception: **Settings → Features**, a short
   list of plain on/off switches for whole features some people don't want
-  (Skill Burger, thread tabs, room feed). It's there so
+  (thread tabs). It's there so
   Simple mode can turn off one feature at a time without switching to
   Advanced. A switch goes there only when its off state is clean: the feature
   is hidden whole, and nothing the person made is lost.
@@ -543,14 +648,11 @@ element's job and never a pixel value:
   36px avatar; every row hovers at `bg-ink/[0.06]`. The sidebar is 280px wide
   in both modes; pinned bots are 95 × 92px tiles with a 60px avatar. Pinned
   pages never join them: a bot's context pages are in Details, and outputs are in Library.
-- **With Room feed on, a room is a feed of its threads.** Each row is a
-  thread's first line, its reply count, who replied and when; a row, a room
-  thread opened from anywhere, and an Inbox line open their thread in a panel
-  beside the chat (`ForkPanel`), never by moving the room's current thread,
-  which is everyone's. The feed's composer starts a new thread. Below 768px the
-  room is today's single transcript.
+- **Group chats show their current conversation.** Existing topics remain
+  accessible through the sidebar and thread picker. Notifications and Inbox
+  entries open the topic in the main chat; sending continues that topic.
 - **The sidebar stays open beside a side panel** while the chat keeps 440px:
-  from 1040px with a 320px panel (a room, Simple's inbox, Notifications), from
+  from 1040px with a 320px panel (a room, Simple's inbox), from
   1280px with a wider one. Narrower, it folds to its avatars.
 - **Simple's bot panel never moves the sidebar.** Opening or closing it leaves
   the sidebar's width and its pinned bots exactly as they were. The chat makes
@@ -637,7 +739,11 @@ and use it everywhere, rather than styling a one-off.
 | A keyboard shortcut hint | `ShortcutHint` |
 | Copy to clipboard | `copyText` from `src/lib/copy-text.ts` |
 
-`Select` owns the trigger styling, label association, disabled state and focus treatment. Its expanded option list uses the operating system's native popup, geometry and keyboard behavior.
+`Select` owns the trigger styling, label association, disabled state and focus treatment. In Settings, its expanded single-select list follows the [composer's add-menu reference](docs/requirements/shared/rel005-upstream-retirement-and-identity/design/settings-select-reference.png): a 12px radius, 0.5px settings edge, opaque `menu` background, 4px inset and the skin's shared `--shadow-popover`. Options use 14/20px text, a 32px minimum height, 8px horizontal inset and 6px corners. Hover and keyboard focus use `menu-hover`; selection uses a trailing checkmark instead of a solid accent row.
+
+Settings popups keep the trigger's width when it is at least 200px; shorter controls open a 200px menu so labels have room beside the checkmark. Align to the trigger's inline-start edge, allowing viewport collision handling to shift or open upward. Cap width at the viewport minus 16px and height at the smaller of 320px and 60dvh; long labels wrap and long lists scroll. Trigger dimensions keep their existing settings rhythm. Closed settings selects use inline flex with centered alignment, zero vertical padding and a 20px line height; the selected label and chevron share the control's vertical center in enabled, disabled and narrow layouts. Verify both the closed trigger and open picker.
+
+Styled menus use `appearance: base-select` on the shared native control and its top-layer picker. The browser retains form values, label association, typeahead, disabled options, focus and keyboard navigation. Escape closes the picker before an owning editor or dialog. Browsers without this capability retain the native picker. Settings selects use this menu automatically; the Bot selector in New automation uses `Select popup="menu"` to share the same popup rules while retaining its existing closed-control dimensions. Other selects outside Settings keep their existing appearance.
 
 ## 10. Motion
 
@@ -684,7 +790,7 @@ talks.
   a raw error code without a sentence before it.
 - **Name controls exactly as they're labelled.** If copy says "open
   Automations", the button reads "Automations" (a test checks this).
-- **Use the product's words.** "MausBot Cloud" or "the Cloud", "cloud
+- **Use the product's words.** "AI Bot Cloud" or "the Cloud", "cloud
   desktop", "This computer", "AI", "Organization". The vocabulary tests list
   the retired ones and the internal words to avoid.
 - **Show values, not explanations.** "Theme · Midnight" beats a sentence about
@@ -725,8 +831,11 @@ The main interface uses the compact sidebar, chat header and pill composer.
 There is no global mode switch. Old mode choices and mode notices are retired;
 fonts, chat width, pinned pages, drafts and saved bot settings are retained.
 
-All seven settings pages remain under their existing permission rules. Primary controls are visible; maintenance and optional service groups use local disclosures. Search and old links expand and locate the target. Opening a disclosure never changes permission, approval level or a saved Bot setting.
-A Bot's gear opens one settings surface. Unique low-frequency permissions, voice and history controls live in More settings on that page. There is no second complete detailed-settings tree. Device call mode lives in General. Computer and context diagnostics keep their own local details without changing the layout.
+All settings pages use their recorded permission rules. Primary controls are visible; maintenance and optional service groups use local disclosures. Search and old links expand and locate the target. Opening a disclosure never changes permission, approval level or a saved Bot setting.
+Bot defaults and rules shows Runtime limits directly as an ordinary group. BETA, immediately before About, contains early-access browser controls and skill authoring, automatic learning and learned-skill sharing. Keep their existing permissions, capability checks, labels, descriptions and save handlers. Browser enablement, proxy and profiles remain in Runtime environments. Its groups are Browser and Skill learning and sharing; each uses a single heading, without the generic early-feature introduction. Skill authoring is the capability switch; Automatically create and improve skills enables background conversation reviews that may create or update skills. Their labels, descriptions, accessibility names and prerequisite hints use the same terminology. Search, old experimental links and the Bot-facing settings map point to BETA; opening the page never enables a control or changes saved values.
+A Bot's gear opens one settings surface. Unique low-frequency permissions, voice and history controls live in More settings on that page. There is no second complete detailed-settings tree. Default call mode lives in AI → Voice and calls beside speech replies and realtime calls, and explicitly applies only to the current device. General retains the device preference for team members and remote clients without the AI page. Computer and context diagnostics keep their own local details without changing the layout.
+
+An ordinary Bot has one continuous chat. Its approval card has one shared ApprovalModeSelector; the composer, Add menu and phone footer have no approval choices or override chips. Keep provider-supported levels, local Auto confirmation and the Bot command allowlist in that selector. Display the continuous chat's effective level for legacy data without writing on open; an explicit selection synchronizes the Bot and existing work through the established save path. The popup fits the owning card, and Escape returns focus without closing Bot settings.
 
 ## 14. Accessibility
 
@@ -789,10 +898,11 @@ saving, preserves manual entries and ignores results for an old address. The
 legacy compatible-API form stays hidden. Ollama and LM Studio quick detection
 add to the same Pi connections; a listed model is not a verified invocation.
 
-AI settings put chat connections first, local-model and voice setup next, then
-image generation, helper models and other service credentials. Each setup
-category uses its own SettingsRows card and a meaningful category mark. Keep
-connection names, model-count tags and wrapping API addresses distinct. Reuse
+AI settings put chat connections first, then image generation, voice and calls,
+and decision-model configuration. Local-model setup is last. Each setup
+category uses its own SettingsRows card and a meaningful category mark. Images
+and Decisions use the same heading style, spacing and text start as Voice and
+calls. Keep connection names, model-count tags and wrapping API addresses distinct. Reuse
 the dedicated image/helper forms rather than repeating their credential catalog;
 explicit key links still reveal their original editor and keep it mounted.
 
@@ -824,9 +934,8 @@ reason before the Allow button. A folder picker only selects and validates the
 path; confirmation remains a separate action. Reuse AskDetail, AskError and the
 settled receipt, keep buttons stable while saving, and wrap long paths at narrow
 widths. The transcript shows a summary instead of a second set of actions.
-Folder permissions belong to Details → Working folder. Reuse SettingsGroup, SettingsRows and SettingRow for the
-private workspace, approved folders and per-folder Revoke buttons. Preserve
-loading, retry, empty and revoked states, English/Chinese strings and both skins.
+Computer → Files owns the working folder and extra-folder permissions. Library is the single collection for created or modified files, pages and apps. Show the actual working path with wrapping, an inline Change action, a native picker or manual path fallback, and an explicit Use private folder action. A confirmed change saves the Bot default and its continuous main chat together while idle; existing files stay in place. Saved Bot editors and old folder links open this same surface. Creation drafts retain their initial directory selection.
+Extra-folder permissions start collapsed and load on expansion. Reuse SettingsRows and SettingRow for approved folders and per-folder Revoke buttons. Do not display the Bot memory directory as its execution folder. Preserve loading, retry, empty and revoked states, existing reply-file grants, English/Chinese strings and both skins.
 
 AI settings group connections by capability: chat models, image generation,
 speech replies, realtime calls and Jev decisions. Reuse SettingsGroup,
@@ -846,13 +955,16 @@ its button can stop preparation or playback. Show sample errors in place, allow
 retry, and stop the sample when its provider, model or voice changes or settings
 close. Bot voice choices use these suppliers without adding another key editor.
 
-Seedream and Bailian image generation reuse the primary and backup connection
-cards. Their API base URLs remain editable for account endpoints and regional
+Seedream and Bailian image generation use the single image service connection
+card. Its API base URL remains editable for account endpoints and regional
 workspaces. Each image credential belongs to its supplier and saved address;
 changing the address requires a fresh key. Model suggestions use the existing
 datalist, with account-specific IDs still editable. The native configuration
 check states its limited result; authentication and output require a generation
-request. Preserve the existing per-reply image limit and backup policy.
+request. The settings show the image service and per-reply image limit. Generation,
+editing and avatars use the selected service and report its failures without
+switching provider. Existing provider credentials remain saved; old backup
+metadata is ignored when reading and removed on a normal save.
 
 Native image editing uses these same saved connections and the existing
 `edit_image` tool. Explain which suggested models require a reference image;
@@ -878,14 +990,28 @@ belong to Runtime environments. Vault owns local secrets and credential recovery
 search must resolve to these functional owners. New service cards do not change
 the existing typography, colors, field sizes, section spacing or settings shell.
 
-Settings and Bot context editors reuse SettingsPrimitives, SettingsDialog, Select and ConfirmDialog. Select is the shared native-backed owner, preserving platform keyboard/list behavior. Forms validate through their own handlers and show errors inline; textareas use fixed minimum heights, internal scrolling and resize-none. Simple switches save immediately, complex connection drafts use Save/Cancel, and destructive operations focus Cancel in the shared confirmation dialog. One capability has one full editor; other entries show a summary and navigate to it.
+Settings and Bot context editors reuse SettingsPrimitives, SettingsDialog, Select and ConfirmDialog. Select is the shared native-backed owner; Settings styles its top-layer picker with the menu recipe above while preserving browser keyboard and form behavior. Forms validate through their own handlers and show errors inline; textareas use fixed minimum heights, internal scrolling and resize-none. Simple switches save immediately, complex connection drafts use Save/Cancel, and destructive operations focus Cancel in the shared confirmation dialog. One capability has one full editor; other entries show a summary and navigate to it.
 
-Phone pairing, remote device management, phone app permissions and the hosted account relay are retired. Their old links may open the runtime summary, but cannot start provisioning or grant access. USB Android viewing and control remain separate. Browser and terminal sign-in to a person's own standalone server remain available; the desktop app uses its own terminal approval flow. Legacy enterprise deployment settings fail closed instead of enabling a local workspace with broader access.
+Phone pairing, remote device management, phone app permissions and the hosted account relay are retired. Their old links may open the runtime summary, but cannot start provisioning or grant access. USB Android viewing and manual control are retired; bot-operated USB Android tools retain their existing permissions. Browser and terminal sign-in to a person's own standalone server remain available; the desktop app uses its own terminal approval flow. Legacy enterprise deployment settings fail closed instead of enabling a local workspace with broader access.
 
 ## Desktop island and feedback migration
 
 The desktop island uses the Workbench desktop surface. Its edge-attached black shell, concave top corners, ring mascot, Phosphor glyphs, type scale, clock, shelf grid and note editor follow that surface in every app skin. Hovering the summary opens the shelf. The mascot opens an anchored 400 × 610 assistant with Chat and Messages tabs. The shelf is the single enabled page. Its collapsed summary displays actual local file and note counts.
 
-Shelf files are local references. Drag files into the three-column grid, open shortcuts once or ordinary files twice, and clear references through the file menu. Notes support copy, edit, inline confirmations and draft recovery. The shelf is 580 × 40 / 580 × 270 at the top and 64 × 360 / 320 × 560 at the sides. Expansion lasts 200 ms and collapse 160 ms. The assistant and main window share the default Bot thread and maintain independent drafts. The gear opens the island controls under Appearance.
+Show a new or redocked shelf only after the renderer acknowledges its current layout. Dock changes apply the target geometry without width/height interpolation; expansion and collapse on the same edge keep their existing animation. A delayed acknowledgement from an older layout cannot reveal the window.
 
-Feedback lives in General → Help using SettingsDialog, shared Select and current settings tokens. Description → saved redacted preview → explicit send; local history/receipt states remain separate from summary delivery. JSON technical data is under an inspectable disclosure. Intranet detection reuses the existing company/public reachability probe. No fake status, automatic chat/file collection or upstream product identity is introduced. Failure retains the record and allows explicit retry/export. See docs/requirements/island-feedback-release-20261128.md and docs/verification/island-feedback-release-20261128.md for scope and evidence.
+The shelf sits flush with its work-area edge. There is no configurable docking gap; saved gap values are ignored without replacing files, notes or drafts. The settings page retains its six other controls.
+
+Shelf files are local references. Drag files into the three-column grid, open shortcuts once or ordinary files twice, and clear references through the file menu. Notes support copy, edit, inline confirmations and draft recovery. The shelf is 580 × 40 / 580 × 270 at the top and 64 × 360 / 320 × 560 at the sides. Expansion lasts 200 ms and collapse 160 ms. The assistant and main window share the default Bot thread and maintain independent drafts. The gear opens Settings → Desktop island. Its independent page reuses IslandSettings, shared settings rows and the existing device preferences; Appearance has no duplicate controls.
+
+Feedback lives in General → Help using SettingsDialog, shared Select and current settings tokens. Description → saved redacted preview → explicit send; local history/receipt states remain separate from summary delivery. JSON technical data is under an inspectable disclosure. Intranet detection reuses the existing company/public reachability probe. No fake status, automatic chat/file collection or upstream product identity is introduced. Failure retains the record and allows explicit retry/export. See [REL003](docs/requirements/shared/rel003-private-feedback-and-welink-handoff/proposal.md) and docs/verification/island-feedback-release-20261128.md for scope and evidence.
+
+The previous thirteen built-in Bot templates are retired, including Sigma and Lens. The template library now offers the explicitly requested dr eggbot alongside organization packages. Its red drop avatar stays still; one card opens the actual role, memory and four full skill texts before creation. Its two healthcheck skills run only on request and bring no automations. Creation uses the existing default AI/access, consent, submission lock and rollback flow; the template adds no management grant. Imported presets remain independent, and existing Bots, memories and routines are not migrated. See [REL011](docs/requirements/shared/rel011-dr-eggbot-template/proposal.md).
+
+## Workspace switching
+
+The desktop account menu retains “Switch workspace” even when the places rail is visible. Use the menu's existing disabled style while no other workspace can open, or the native chooser is unavailable; only other entries that can open count as destinations. Keep the native chooser and data boundaries unchanged.
+
+## Routine scheduling controls
+
+The routine editor shows the owning Bot as read-only text. Its time section groups the saved user timezone, exact/flexible execution, independent early/late minute fields and chat/silent results. Reuse the shared select and input styles; keep Save and Cancel reachable in a 430 × 800 window. Recurring work defaults to a 15-minute window on each side, one-time reminders to exact. Show timing and silent status in the routine list. Remove executor selection, routine attachments, overlap, timeout, previous-result continuity, startup-run and Run now controls without changing calendar-call attachments or historical records. See [REL012](docs/requirements/shared/rel012-routine-scheduling-alignment/proposal.md).

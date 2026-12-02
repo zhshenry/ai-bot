@@ -18,21 +18,14 @@ export interface SettingsCard {
 }
 
 export const SETTINGS_CARDS: Record<SettingsCardId, SettingsCard> = {
-  "other-computers": {
-    label: "Your other computers",
-    where: "Settings → Devices",
-    when: "when the person asks how to connect or open this computer from another computer",
-    text: "Device pairing is in development. Open Settings → Devices to see saved devices and the pairing status.",
-    guide: "Tell the user device pairing is in development. Its page remains in Settings → Devices, but no new pairing codes or network sharing can be enabled.",
-  },
   "ai-sign-in": {
     label: "AI sign-in",
     where: "Settings → AI",
-    when: "when the person wants to sign in to an AI account (Claude, ChatGPT or Codex, Antigravity), or one is signed out",
-    text: "AI sign-in: the person signs in to their AI accounts in Settings → AI → Providers.",
+    when: "when the person wants to sign in to an AI account (Claude, ChatGPT or Codex), or one is signed out",
+    text: "Connect a chat model in Settings → AI → Model connections. Connect local CLI applications in Connect apps → Local AI applications.",
     guide: "Tell the user in one plain sentence to sign in on the AI they want in the card; their account never passes through you. Once it shows signed in, they can send their message again.",
     action: true,
-    path: "Settings → AI → Providers",
+    path: "Settings → AI → Model connections",
   },
 };
 
@@ -45,9 +38,9 @@ export function cardShownStatus(card: SettingsCard, on: true | null): string {
 
 /** A room draws no settings control: the bot is told so, and where the person finds it. */
 export function cardNotInRoom(card: SettingsCard): string {
-  return `No card shown: a settings control is not drawn in a room. Tell the user in one line to open ${card.path ?? `${card.where} → ${card.label}`} in MausBot on the computer itself, or to ask you in your own chat, where you can show it.`;
+  return `No card shown: a settings control is not drawn in a room. Tell the user in one line to open ${card.path ?? `${card.where} → ${card.label}`} in AI Bot on the computer itself, or to ask you in your own chat, where you can show it.`;
 }
 
 export function cardElsewhere(card: SettingsCard): string {
-  return `No card shown: ${card.label} is set in the MausBot desktop app on the computer itself, in ${card.where}. Tell the user that in one line.`;
+  return `No card shown: ${card.label} is set in the AI Bot desktop app on the computer itself, in ${card.where}. Tell the user that in one line.`;
 }

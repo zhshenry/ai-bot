@@ -4,6 +4,15 @@ import { phoneBackStep, phoneBackSteps, type PhoneBackPlace } from "./phone-back
 const CHAT: PhoneBackPlace = { calendar: false, drawerOpen: false, panelOpen: false, preview: false, appsPage: false, drawerSteps: 0 };
 
 describe("the phone's back button", () => {
+  it("closes the computer drawer before the Bot sidebar below it", () => {
+    const computer = { ...CHAT, computerOpen: true, panelOpen: true };
+    expect(phoneBackSteps(computer)).toBe(2);
+    expect(phoneBackStep(computer)).toBe("computer");
+    expect(phoneBackStep({ ...computer, computerOpen: false })).toBe("panels");
+    expect(phoneBackSteps({ ...computer, computerOpen: false })).toBe(1);
+    expect(phoneBackSteps({ ...CHAT, computerOpen: true })).toBe(1);
+  });
+
   it("has nothing to step back from on the first chat, so back leaves the app", () => {
     expect(phoneBackSteps(CHAT)).toBe(0);
   });

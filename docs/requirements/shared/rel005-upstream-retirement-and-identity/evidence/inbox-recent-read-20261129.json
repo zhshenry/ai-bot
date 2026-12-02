@@ -1,0 +1,109 @@
+{
+  "date": "2026-11-29",
+  "scope": "Inbox welcome-only filtering and Recently read naming",
+  "change": "Batch-derived welcomeOnly metadata; read idle list hides only marked system greetings until user messages or work records exist; en/zh labels updated",
+  "baseline": {
+    "passed": 67,
+    "skipped": 1
+  },
+  "reproduction": {
+    "failed": 10,
+    "reason": "New behavior and label regressions fail before the change"
+  },
+  "types": {
+    "frontend": "passed",
+    "server": "passed"
+  },
+  "build": "passed; task-only UI output; existing current builds preserved",
+  "lint": "Changed-module Oxlint exited 0",
+  "locales": "passed",
+  "staticAudit": "Unavailable: python.exe resolves to an inaccessible WindowsApps alias; no audit result claimed",
+  "tests": {
+    "totals": {
+      "passed": 107,
+      "failed": 1,
+      "skipped": 1
+    },
+    "files": [
+      {
+        "name": "C:/Myself/vibe_coding/ai_bot/server/bot-thread-frames.e2e.test.ts",
+        "status": "failed"
+      },
+      {
+        "name": "C:/Myself/vibe_coding/ai_bot/server/message-db.test.ts",
+        "status": "passed"
+      },
+      {
+        "name": "C:/Myself/vibe_coding/ai_bot/server/wire.test.ts",
+        "status": "passed"
+      },
+      {
+        "name": "C:/Myself/vibe_coding/ai_bot/src/state/bot-thread-frame.test.ts",
+        "status": "passed"
+      },
+      {
+        "name": "C:/Myself/vibe_coding/ai_bot/src/components/inbox/finished.dom.test.ts",
+        "status": "passed"
+      },
+      {
+        "name": "C:/Myself/vibe_coding/ai_bot/src/components/inbox/finished.test.ts",
+        "status": "passed"
+      },
+      {
+        "name": "C:/Myself/vibe_coding/ai_bot/src/components/inbox/InboxEverywhere.dom.test.ts",
+        "status": "passed"
+      },
+      {
+        "name": "C:/Myself/vibe_coding/ai_bot/src/components/inbox/InboxPanel.dom.test.ts",
+        "status": "passed"
+      },
+      {
+        "name": "C:/Myself/vibe_coding/ai_bot/src/components/inbox/InboxReading.dom.test.ts",
+        "status": "passed"
+      }
+    ],
+    "failures": [
+      {
+        "file": "server/bot-thread-frames.e2e.test.ts",
+        "name": "sends a thread's change alone to a stream that asked for it, the whole bot to one that did not, and saves the turn's bookkeeping together",
+        "status": "failed",
+        "failures": [
+          "AssertionError: expected [ { …(12) } ] to have a length of 3 but got 1\n    at Proxy.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at C:/Myself/vibe_coding/ai_bot/server/bot-thread-frames.e2e.test.ts:23:23\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+        ]
+      }
+    ]
+  },
+  "failureBoundary": "Expanded server/bot-thread-frames.e2e.test.ts stops at an old assertion expecting three conversations. The current unchanged tasks route ensures one continuous chat. It does not reach the frame assertions; this result remains failed.",
+  "ui": {
+    "status": "passed",
+    "checks": [
+      "Snapshot and individual task responses both derive welcomeOnly without creating another conversation",
+      "Fresh read welcome keeps the empty Inbox without a New thread row; two welcome bubbles remain in chat",
+      "Reload keeps a welcome out of Recently read",
+      "Switching to another bot keeps the unloaded welcome out of the list",
+      "Real composer submission and fake Pi reply remove welcomeOnly and show the same idle read conversation under 最近已读",
+      "Recently read row opens its original conversation after switching to another bot",
+      "Reload retains the real conversation and welcomeOnly is derived rather than persisted into user records",
+      "600px sheet has the renamed section without horizontal overflow; Escape from a focused panel control closes it",
+      "English dark theme uses Recently read while preserving the same conversation"
+    ],
+    "browser": "Browser plugin and Playwright absent; repository isolated Electron/CDP helper reused",
+    "scope": "Actual app renderer, temporary data/home and fake Pi; no live user data or provider account",
+    "playwrightInstalled": false,
+    "url": "http://127.0.0.1:20958",
+    "identity": {
+      "url": "http://127.0.0.1:20958/",
+      "title": "AI Bot",
+      "overlay": false,
+      "errors": [],
+      "content": 527
+    }
+  },
+  "screenshots": [
+    "inbox-recent-read-20261129-welcome-zh.png",
+    "inbox-recent-read-20261129-recent-read-zh.png",
+    "inbox-recent-read-20261129-recent-read-zh-narrow.png",
+    "inbox-recent-read-20261129-recent-read-en-dark.png"
+  ],
+  "release": "Local source and isolated verification only; no live user app restart, commit, push, package or release"
+}

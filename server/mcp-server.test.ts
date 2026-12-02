@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-// scripts/mcp-server.ts snapshots process.env at import time: scrub ambient OMB_* / OPENMAUSBOT_* values first.
-import "./testing/scrub-ambient-omb-env.ts";
+// scripts/mcp-server.ts snapshots process.env at import time: scrub ambient AI_BOT_* / AI_BOT_* values first.
+import "./testing/scrub-ambient-aibot-env.ts";
 
 import {
   handleToolCall,
@@ -31,7 +31,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   globalThis.fetch = ORIGINAL_FETCH;
   delete process.env.AI_BOT_TOKEN;
-  delete process.env.OPENMAUSBOT_TOKEN;
+  delete process.env.AI_BOT_TOKEN;
 });
 
 describe("MCP JSON-RPC protocol", () => {
@@ -719,7 +719,7 @@ describe("connection security and discovery", () => {
 
   it("skips a foreign process and discovers the real fallback port", async () => {
     globalThis.fetch = vi.fn(async (url: any) => {
-      if (String(url).includes(":8799")) return jsonResponse({ app: "not-openmausbot" });
+      if (String(url).includes(":8799")) return jsonResponse({ app: "not-aibot" });
       if (String(url).includes(":18799")) return jsonResponse({ app: "ai-bot" });
       throw new Error("unexpected port");
     }) as any;
@@ -727,7 +727,7 @@ describe("connection security and discovery", () => {
   });
 
   it("rejects successful non-JSON responses and sends an optional bearer token", async () => {
-    process.env.OPENMAUSBOT_TOKEN = "proxy-token";
+    process.env.AI_BOT_TOKEN = "proxy-token";
     globalThis.fetch = vi.fn(async (_url: any, options: any) => {
       expect(new Headers(options.headers).get("Authorization")).toBe("Bearer proxy-token");
       return { ...jsonResponse({}), json: vi.fn(async () => { throw new Error("not json"); }) };
@@ -757,8 +757,8 @@ describe("connection security and discovery", () => {
   });
 
   it("requires an explicit destination before sending a bearer token", async () => {
-    process.env.OPENMAUSBOT_TOKEN = "proxy-token";
-    await expect(resolveBaseUrl()).rejects.toThrow("AI_BOT_URL or OMB_PORT");
+    process.env.AI_BOT_TOKEN = "proxy-token";
+    await expect(resolveBaseUrl()).rejects.toThrow("AI_BOT_URL or AI_BOT_PORT");
   });
 
   it("validates direct tool arguments", () => {
@@ -768,9 +768,8 @@ describe("connection security and discovery", () => {
 });
 
 describe("current MCP credential names", () => {
-  it("prefers the current token on an explicitly named origin", async () => {
+  it("uses the configured current token on an explicitly named origin", async () => {
     process.env.AI_BOT_TOKEN = "current-private";
-    process.env.OPENMAUSBOT_TOKEN = "legacy-private";
     const fetcher = vi.fn<typeof fetch>(async () => jsonResponse({ ok: true }));
     globalThis.fetch = fetcher;
     await request("/api/health", {}, "http://127.0.0.1:19001");

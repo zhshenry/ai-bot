@@ -1,3 +1,4 @@
+import "../shared/runtime-identity.cjs";
 import { mkdtempSync, realpathSync } from "node:fs";
 import { homedir, tmpdir, userInfo } from "node:os";
 import { join, resolve } from "node:path";
@@ -9,7 +10,7 @@ let home: string | undefined;
 export function dataHome(): string {
   if (home !== undefined) return home;
   const real = homedir();
-  home = process.env.VITEST !== undefined && real === userInfo().homedir ? mkdtempSync(join(tmpdir(), "omb-test-home-")) : real;
+  home = process.env.VITEST !== undefined && real === userInfo().homedir ? mkdtempSync(join(tmpdir(), "aibot-test-home-")) : real;
   return home;
 }
 
@@ -22,7 +23,7 @@ export interface DataHomes { under?: () => string; realHome?: () => string | nul
 export function testRunSignal(env: Env): string | null {
   if (env.VITEST !== undefined) return "VITEST";
   if (env.NODE_ENV === "test") return "NODE_ENV=test";
-  return env.OMB_BENCH === "1" ? "OMB_BENCH=1" : null;
+  return env.AI_BOT_BENCH === "1" ? "AI_BOT_BENCH=1" : null;
 }
 
 function canonical(path: string): string {
@@ -39,18 +40,18 @@ function accountHome(): string | null {
 
 /**
  * Explicit data directory, else `.aibot` under the home.
- * Security: a test or benchmark run (testRunSignal) with no OMB_DATA_DIR never gets the person's own data folder. It
+ * Security: a test or benchmark run (testRunSignal) with no AI_BOT_DATA_DIR never gets the person's own data folder. It
  * throws instead, since the folder is fixed when server/config.ts is first imported and a later assignment is ignored.
  */
 export function defaultDataDir(env: Env = process.env, under: () => string = dataHome, realHome: () => string | null = accountHome): string {
-  const configured = env.OMB_DATA_DIR || env.AI_BOT_DATA_DIR || env.ONOBOT_DATA_DIR;
+  const configured = env.AI_BOT_DATA_DIR || env.ONOBOT_DATA_DIR;
   if (configured) return configured;
   const base = under();
   const signal = testRunSignal(env);
   if (signal) {
     const real = realHome();
     if (real && canonical(base) === canonical(real)) {
-      throw new Error(`${signal} marks this as a test or benchmark run, and OMB_DATA_DIR is not set: refusing to use the real data folder ${join(base, ".aibot")}. Set OMB_DATA_DIR to a temp folder in the environment before the process starts; setting it inside the script is too late.`);
+      throw new Error(`${signal} marks this as a test or benchmark run, and AI_BOT_DATA_DIR is not set: refusing to use the real data folder ${join(base, ".aibot")}. Set AI_BOT_DATA_DIR to a temp folder in the environment before the process starts; setting it inside the script is too late.`);
     }
   }
   return join(base, ".aibot");

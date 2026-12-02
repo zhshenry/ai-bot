@@ -86,7 +86,7 @@ describe("desktop selection and launching", () => {
 
   it.skipIf(process.platform !== "win32")("refreshes automatic sources after an update while preserving explicit choices", () => {
     for (const [key, value] of Object.entries(env())) vi.stubEnv(key, value);
-    vi.stubEnv("VITEST", "");vi.stubEnv("OMB_TEST_SEALED_PATH", "0");vi.stubEnv("PATHEXT", ".exe;.cmd");
+    vi.stubEnv("VITEST", "");vi.stubEnv("AI_BOT_TEST_SEALED_PATH", "0");vi.stubEnv("PATHEXT", ".exe;.cmd");
     const old = cursor("2026.11.21-old"), code = claude(), command = dsh();
     expect(findCliCandidates("cursor-agent", "")).toEqual([old]);
     expect(whichWin("claude", { PATH: "" })).toBe(code);expect(whichWin("dsh", { PATH: "" })).toBe(command);
@@ -102,17 +102,17 @@ describe("desktop selection and launching", () => {
 
   it.skipIf(process.platform !== "win32")("expires cached discovery and does not scan outside a sealed fixture", () => {
     for (const [key, value] of Object.entries(env())) vi.stubEnv(key, value);
-    vi.stubEnv("VITEST", "");vi.stubEnv("OMB_TEST_SEALED_PATH", "0");
+    vi.stubEnv("VITEST", "");vi.stubEnv("AI_BOT_TEST_SEALED_PATH", "0");
     const clock = vi.spyOn(Date, "now").mockReturnValue(0), first = claude();
     expect(nativeDesktopCandidates("claude")).toEqual([first]);
     const second = claude("2.1.198");expect(nativeDesktopCandidates("claude")).toEqual([first]);
     clock.mockReturnValue(60_000);expect(nativeDesktopCandidates("claude")).toEqual([second, first]);
-    vi.stubEnv("OMB_TEST_SEALED_PATH", "1");expect(findCliCandidates("claude", "")).toEqual([]);
+    vi.stubEnv("AI_BOT_TEST_SEALED_PATH", "1");expect(findCliCandidates("claude", "")).toEqual([]);
   });
 
   it.skipIf(process.platform !== "win32")("does not discover task engines from a home writable by boxed bots", () => {
     for (const [key, value] of Object.entries(env())) vi.stubEnv(key, value);
-    vi.stubEnv("VITEST", "");vi.stubEnv("OMB_TEST_SEALED_PATH", "0");cursor();claude();dsh();
+    vi.stubEnv("VITEST", "");vi.stubEnv("AI_BOT_TEST_SEALED_PATH", "0");cursor();claude();dsh();
     distrustHomePrograms(root);
     try { for (const command of ["cursor-agent", "claude", "dsh"]) expect(findCliCandidates(command, "")).toEqual([]); }
     finally { distrustHomePrograms(null); }

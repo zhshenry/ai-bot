@@ -5,12 +5,12 @@ import { appSwitchPatch, botAppScope, withBotApp } from "./bot-app-access";
 describe("what one bot may do with a connected app", () => {
   it("is everything while nobody has scoped the bot", () => {
     expect(botAppScope({}, "gmail")).toBe("write");
-    expect(botAppScope({ composio: true }, "slack")).toBe("write");
+    expect(botAppScope({  }, "slack")).toBe("write");
   });
 
   it("is off for every app while the bot's connected apps are off", () => {
-    expect(botAppScope({ composio: false }, "gmail")).toBeNull();
-    expect(botAppScope({ composio: false, connectorScopes: { apps: { gmail: "write" } } }, "gmail")).toBeNull();
+    expect(botAppScope({ connectorScopes: { apps: {} } }, "gmail")).toBeNull();
+    expect(botAppScope({  connectorScopes: { apps: {} } }, "gmail")).toBeNull();
   });
 
   it("reads a scoped bot's list: listed apps keep their scope, the rest are off", () => {
@@ -54,6 +54,13 @@ describe("switching one app on or off for a bot", () => {
   it("keeps a read-only app read-only when it is already on", () => {
     expect(withBotApp({ apps: { gmail: "read" } }, connected, "gmail", true)).toBeUndefined();
   });
+
+  it("preserves account restrictions when a different app changes", () => {
+    const scopes = { apps: { gmail: "read" as const }, accounts: { gmail: ["work"] } };
+    expect(withBotApp(scopes, connected, "slack", true)).toEqual({
+      apps: { gmail: "read", slack: "write" }, accounts: { gmail: ["work"] },
+    });
+  });
 });
 
 describe("the patch one app switch saves", () => {
@@ -77,8 +84,8 @@ describe("the patch one app switch saves", () => {
   });
 
   it("turns the bot's apps on with only that app when they were off", () => {
-    expect(appSwitchPatch({ composio: false }, connected, "youtube", true)).toEqual({
-      composio: true,
+    expect(appSwitchPatch({ connectorScopes: { apps: {} } }, connected, "youtube", true)).toEqual({
+
       connectorScopes: { apps: { youtube: "write" } },
     });
   });

@@ -20,7 +20,7 @@ import { PairingPending } from "./devices/PairingPending";
  * own /pair page with the code. `connect`: a server of theirs that signed in with their account, not connected yet. */
 export function OwnServerLink({ onBack, inline = false, aside = null }: { onBack: (() => void) | null; onConnected: () => void; connect?: { name: string } | null;
   start?: { address: string; locked: boolean; title: string } | null;
-  /** In a page that gives it its own heading (Settings → Devices): no sheet padding, heading or other-computer hint. */
+  /** In a page that gives it its own heading (Settings → Runtime environments): no sheet padding, heading or other-computer hint. */
   inline?: boolean;
   /** Beside Connect: the page's own way out (Cancel). */
   aside?: ReactNode;

@@ -29,8 +29,8 @@ Issue 协议及三份模板、Windows 检查/安装工作流、从草稿或正�
 
 ## 命令与结果
 
-- node --test electron/island.node-test.mjs electron/feedback.node-test.mjs electron/network-environment.node-test.mjs tooling/release.node-test.mjs tooling/evidence.node-test.mjs tooling/feedback-receiver/server.test.mjs：最终 41 项中 40 通过；文件 symlink 创建被本机权限拒绝，保留 1 项失败，未跳过。真实父目录 junction 检查通过。
-- 原菜单/草稿回归：SidebarProfileMenu.test.ts、drafts.test.ts 共 74 项通过。桥接契约/版本/Cloud 文件边界 6 项通过。
+- node --test electron/island.node-test.mjs electron/feedback.node-test.mjs electron/network-environment.node-test.mjs scripts/release/release.node-test.mjs scripts/release/evidence.node-test.mjs scripts/feedback-receiver/server.test.mjs：最终 41 项中 40 通过；文件 symlink 创建被本机权限拒绝，保留 1 项失败，未跳过。真实父目录 junction 检查通过。
+- 原菜单/草稿回归：src/components/SidebarProfileMenu.test.ts、src/lib/drafts.test.ts 共 74 项通过。桥接契约/版本/Cloud 文件边界 6 项通过。
 - 前端 tsc -b、后端 tsconfig.server.json --noEmit、Vite 生产构建、本次新增模块 lint、en/zh 语言目录检查、严格 scoped premium UI audit 通过。
 - 迁移前 preload 备份与当前 preload 各自 13/14：同一个退役 talk API 旧断言失败。与网络组合首次结果 19/20，不表述为全仓测试通过。原文件已有的行尾空白未顺手清理；本次新插入行经差异核对。
 

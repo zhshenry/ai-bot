@@ -10,6 +10,17 @@ const dirs: string[] = [];
 afterEach(async () => { for (const dir of dirs.splice(0)) await removeTempDir(dir); });
 
 describe("retired connected apps", () => {
+  it("retains a saved master denial as explicit app scopes without changing MCP grants", () => {
+    const bot = { composio: false, connectorScopes: { apps: { email: "write" as const } }, connectorTools: { email: { tools: "*" as const } }, mcpServers: ["notes"] };
+    expect(dropRetiredApps(bot)).toBe(true);
+    expect(bot).toEqual({ connectorScopes: { apps: {} }, connectorTools: { email: { tools: "*" } }, mcpServers: ["notes"] });
+    expect(dropRetiredApps(bot)).toBe(false);
+  });
+  it("drops the saved enabled switch without widening app or account restrictions", () => {
+    const bot = { composio: true, connectorScopes: { apps: { email: "read" as const }, accounts: { email: ["work"] } } };
+    expect(dropRetiredApps(bot)).toBe(true);
+    expect(bot).toEqual({ connectorScopes: { apps: { email: "read" }, accounts: { email: ["work"] } } });
+  });
   it("removes the retired native app grants while retaining ordinary email", () => {
     const bot = { connectorScopes: { apps: { agentmail: "write" as const, whop: "write" as const, postiz: "write" as const, email: "read" as const } }, connectorTools: { vapi: { tools: "*" as const }, email: { tools: "*" as const } } };
     expect(dropRetiredApps(bot)).toBe(true);
@@ -26,7 +37,7 @@ describe("retired connected apps", () => {
   });
 
   it("leave the data folder with their sealed tokens and key, and nothing else", () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-retired-apps-")); dirs.push(dir);
+    const dir = mkdtempSync(join(tmpdir(), "aibot-retired-apps-")); dirs.push(dir);
     const retired = ["highlevel.json.enc", "highlevel-key", "highlevel.json.enc.4242.05a7b3e0-1234-4abc-8def-0123456789ab.tmp"];
     const kept = ["logins.json.enc", "logins-key", "highlevel.md"];
     for (const name of [...retired, ...kept]) writeFileSync(join(dir, name), "x");

@@ -1,11 +1,11 @@
 import { canonicalAppLink } from "../shared/app-protocol.mjs";
 // What a person types or pastes to reach a MausBot server: a pairing link, an address, an address and a code typed
-// apart, or a code on its own. One reader for the desktop's Connect sheet, `openmausbot connect` and the MCP bridge.
+// apart, or a code on its own. One reader for the desktop's Connect sheet, `ai-bot connect` and the MCP bridge.
 
 export const PAIRING_CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 export const PAIRING_CODE_LENGTH = 12;
-const PAIRING_CREDENTIAL = /^omb_pair_[A-Za-z0-9_-]{43}$/;
-/** The port `openmausbot serve` and the desktop app listen on. */
+const PAIRING_CREDENTIAL = /^aibot_pair_[A-Za-z0-9_-]{43}$/;
+/** The port `ai-bot serve` and the desktop app listen on. */
 export const DEFAULT_PORT = 8799;
 export const EXAMPLE_ADDRESS = `http://192.168.1.20:${DEFAULT_PORT}`;
 
@@ -98,13 +98,13 @@ export function formatPairingCode(code) {
 /**
  * A pairing code as typed: `{ kind: "code", code }` (formatted XXXX-XXXX-XXXX), the high-entropy credential a QR may
  * carry, nothing, or the wrong kind of secret with what it is: an emailed sign-in code (8 digits), a code from an older
- * MausBot (6 digits), a script key (`omb_sess_…`), or not a code at all.
+ * MausBot (6 digits), a script key (`aibot_sess_…`), or not a code at all.
  */
 export function readPairingCode(raw) {
   const value = String(raw ?? "").trim();
   if (!value) return { kind: "empty" };
-  if (value.startsWith("omb_sess_")) return { kind: "wrong", problem: "scriptKey" };
-  if (value.startsWith("omb_pair_")) return PAIRING_CREDENTIAL.test(value) ? { kind: "credential", credential: value } : { kind: "wrong", problem: "notACode" };
+  if (value.startsWith("aibot_sess_")) return { kind: "wrong", problem: "scriptKey" };
+  if (value.startsWith("aibot_pair_")) return PAIRING_CREDENTIAL.test(value) ? { kind: "credential", credential: value } : { kind: "wrong", problem: "notACode" };
   const digits = value.replace(/[\s-]/g, "");
   if (/^\d{8}$/.test(digits)) return { kind: "wrong", problem: "emailCode" };
   if (/^\d{6}$/.test(digits)) return { kind: "wrong", problem: "oldCode" };

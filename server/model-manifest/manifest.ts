@@ -12,7 +12,7 @@ import { BUNDLED_MODEL_MANIFEST, bundledEngineCatalog, engineCatalogFrom } from 
 import { parseModelManifest, type ManifestEngine, type ManifestPrice, type ModelManifestData } from "./schema.ts";
 
 export const MODEL_MANIFEST_URL = "";
-export const MANIFEST_DISABLE_ENV = "OMB_DISABLE_MODEL_MANIFEST_FETCH";
+export const MANIFEST_DISABLE_ENV = "AI_BOT_DISABLE_MODEL_MANIFEST_FETCH";
 export const MANIFEST_TTL_MS = 60 * 60 * 1000;
 /** GitHub's raw CDN caches about this long, so a shorter window buys nothing. */
 export const MANIFEST_ON_DEMAND_TTL_MS = 5 * 60 * 1000;
@@ -261,7 +261,7 @@ export function withCliVersionGate(catalog: ModelCatalog, engine: ManifestEngine
   return { ...catalog, default: usable(catalog.default) ? catalog.default : fallback ?? catalog.default, options };
 }
 
-/** The manifest's list prices and the model each alias names (Antigravity's thinking-level ids). */
+/** The manifest's list prices and the model each alias names. */
 export function currentPrices(): { prices: Readonly<Record<string, ManifestPrice>>; aliases: ReadonlyMap<string, string> } {
   const manifest = modelManifest().current();
   const aliases = new Map<string, string>();

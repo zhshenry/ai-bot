@@ -30,7 +30,8 @@ describe("bot settings search", () => {
   });
 
   it("keeps the English keywords and shows everything for an empty search", () => {
-    expect(found("composio")).toEqual(["access"]);
+    expect(found("composio")).toEqual([]);
+    expect(found("browser")).toContain("access");
     expect(found("")).toHaveLength(BOT_SECTIONS.length);
   });
 

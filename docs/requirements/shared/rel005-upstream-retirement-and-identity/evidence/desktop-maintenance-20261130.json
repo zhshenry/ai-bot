@@ -1,0 +1,78 @@
+{
+  "date": "2026-11-30",
+  "status": "implemented-and-isolated-ui-verified",
+  "delivery": "Local source only; no commit, push, installer or release",
+  "changes": [
+    "Maintenance defaults collapsed and summarizes inventory count, empty or unavailable status.",
+    "One compact inventory uses Bot, environment, state and a Manage action. Empty providers do not add cards.",
+    "Selected desktop management reuses existing request, confirmation and in-use protection.",
+    "Technical details default collapsed; private setup keeps setup/configuration without inventory or stop/delete actions.",
+    "Connection labels clarify local private desktops, cloud desktops and Linux servers."
+  ],
+  "verification": {
+    "tests": {
+      "beforePassed": 50,
+      "passed": 56,
+      "failed": 2,
+      "unchangedBaselineFailures": [
+        "Local VM inventory UI shows unmanaged containers without offering an unsafe delete action",
+        "VPS computer inventory UI keeps disconnected, unavailable, and empty states distinct"
+      ]
+    },
+    "frontendTypes": "passed",
+    "changedFileLint": "passed",
+    "localeCatalogs": "passed",
+    "build": "passed",
+    "scopedStaticAudit": {
+      "errors": 0,
+      "total": 0,
+      "unresolved": 0,
+      "violations": 0,
+      "warnings": 0
+    },
+    "native": {
+      "checks": 40,
+      "status": "passed",
+      "runtime": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) AIBot/0.1.0 Chrome/150.0.7871.250 Electron/43.7.9 Safari/537.36",
+      "backend": "Current source server with a verification-only throwing stub for the unrelated missing imageSlots export. No image-setting operations are exercised. Product server files are unchanged.",
+      "cleanedUp": true,
+      "desktopMutations": 0
+    }
+  },
+  "limits": [
+    "The current source server could not start normally because an unrelated image-settings import requests a missing imageSlots export.",
+    "The UI fixture uses the current source server plus a process-local throwing stub for that export; no image-setting operations are tested and no product server file is changed.",
+    "Inventory data is simulated in the isolated page. Real Docker, cloud, VPS connections and lifecycle execution are not tested.",
+    "Two pre-existing tests still assert the retired MausBot name. Other REL005 platform acceptance remains unchanged."
+  ],
+  "sourceHashes": [
+    {
+      "path": "src/components/LocalComputerSection.tsx",
+      "sha256": "0ae01276e92f3fc2115b9cb83a4b382ddd0cdd004986b19b03c826fc1ff78fb8"
+    },
+    {
+      "path": "src/components/LocalComputerSection.maintenance.test.ts",
+      "sha256": "556a95db5003cb068f57935536b54f8e38dcf272f12392613a3a0820e6e4ef39"
+    },
+    {
+      "path": "src/components/settings/DesktopKinds.tsx",
+      "sha256": "af83a45552195dc8d5ede9c9d4a629652d2959b5a64651cb0433782def2098eb"
+    },
+    {
+      "path": "src/components/settings/pages/PlacePages.tsx",
+      "sha256": "af007ff1016e996e9641ad5f8d8266bc7b708b0b6c7f4004b393f862866daded"
+    },
+    {
+      "path": "src/locales/en.json",
+      "sha256": "2f6328e26b100d5c2bf1193d33f208511b0ff38362047b00822aa32fdaefded0"
+    },
+    {
+      "path": "src/locales/zh.json",
+      "sha256": "6243840150fb2953a1eeb8473f3c7e511e4a6fcffc6d0b888ed856e8f1e9e22a"
+    },
+    {
+      "path": "src/locales/source-hashes.json",
+      "sha256": "b1610a11c5ac9b21077b8ef1391b81cb5dc943b57dabd055847dc2f87bf061e2"
+    }
+  ]
+}

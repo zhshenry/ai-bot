@@ -7,6 +7,7 @@ export interface RosterMember extends Pick<DefaultBotFields, "defaultBot"> {
   name: string;
   title?: string;
   description?: string;
+  soul?: string;
   busy?: boolean;
   hidden?: boolean;
   section?: string;
@@ -309,7 +310,7 @@ export function renderRoster(team: readonly RosterMember[], opts: RosterOptions)
   const lines = listed.map((bot) => {
     const name = clip(bot.name, ROSTER_NAME_MAX);
     const role = clip(bot.title ?? "", ROSTER_ROLE_MAX) || "General assistant";
-    const about = opts.about ? clip(bot.description ?? "", ROSTER_ABOUT_MAX) : "";
+    const about = opts.about ? clip(bot.soul ?? "", ROSTER_ABOUT_MAX) : "";
     const department = departments ? ` (${departmentLabel(bot)})` : "";
     return `- ${name} — ${role}${department}${bot.chiefOfStaff ? " [Chief of Staff]" : ""}${about ? `: ${about}` : ""} [id: ${clip(bot.id, ROSTER_NAME_MAX)}]`;
   });

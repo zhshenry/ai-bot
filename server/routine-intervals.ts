@@ -1,6 +1,7 @@
 // When an interval routine may run: its days, its hours and its end, read in this computer's local time. Moved out of
 // routines.ts unchanged.
 import type { RoutineIntervalSchedule } from "./routine-schedules.ts";
+import { routineClock } from "../shared/routine-schedule.ts";
 
 export const MAX_DATE_MS = 8_640_000_000_000_000;
 const LOCAL_DAY_MS = 24 * 60 * 60_000;
@@ -22,10 +23,10 @@ export function intervalHasRestrictions(
 
 export function intervalAllowsOccurrence(schedule: RoutineIntervalSchedule, at: number): boolean {
   if (schedule.endsAt !== undefined && at > schedule.endsAt) return false;
-  const date = new Date(at);
-  if (schedule.weekdays && !schedule.weekdays.includes(date.getDay())) return false;
+  const clock = routineClock(at, schedule.timeZone);
+  if (schedule.weekdays && !schedule.weekdays.includes(clock.weekday)) return false;
   if (schedule.window) {
-    const minute = date.getHours() * 60 + date.getMinutes();
+    const minute = clock.hour * 60 + clock.minute;
     const start = clockMinutes(schedule.window.start)!;
     const end = clockMinutes(schedule.window.end)!;
     if (minute < start || minute >= end) return false;

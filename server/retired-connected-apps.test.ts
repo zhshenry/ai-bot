@@ -29,13 +29,13 @@ describe("retired connected apps", () => {
     expect(isRetiredAppServer("notes", { command: "node", args: [] })).toBe(false);
   });
 
-  it.each(["/api/postiz", "/api/postiz/sign-in", "/api/x/status", "/api/internal/x/search", "/api/internal/research/call"])("rejects the old route %s", async (path) => {
+  it.each(["/api/postiz", "/api/postiz/sign-in", "/api/x/status", "/api/internal/x/search", "/api/internal/research/call", "/api/composio", "/api/connectors/accounts", "/api/connectors/catalog", "/api/connectors/authorize", "/api/internal/connectors/request", "/api/internal/connectors/mcp"])("rejects the old route %s", async (path) => {
     const json = vi.fn();
     await retiredAppRoutes({ path, res: {}, json } as never);
     expect(json).toHaveBeenCalledWith({}, 410, { error: RETIRED_APP_MESSAGE, code: "app_retired" });
   });
 
   it("preserves ordinary mail, custom MCP and model provider routes", () => {
-    for (const path of ["/api/email", "/api/email/connect", "/api/mcp/servers", "/api/xai", "/api/instances/pi-agent"]) expect(isRetiredAppPath(path)).toBe(false);
+    for (const path of ["/api/email", "/api/email/connect", "/api/mcp/servers", "/api/connectors/tools", "/api/xai", "/api/instances/pi-agent"]) expect(isRetiredAppPath(path)).toBe(false);
   });
 });

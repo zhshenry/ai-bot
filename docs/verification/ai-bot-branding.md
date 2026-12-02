@@ -17,7 +17,7 @@
 | 关于页、LICENSE、NOTICE、原作者和上游仓库链接 | 来源与许可说明 |
 | MausBot Cloud、MausBot Relay、上游错误报告服务 | 对应实际外部服务，不能改名后冒充 AI Bot 自有服务 |
 | 已发布的 `openmausbot` 命令和上游服务地址 | 当前可执行的命令与真实地址 |
-| `openmausbot://`、请求头、IPC、`OMB_*`、存储键、来源签名 | 现有数据和通信兼容标识，未做字符串级迁移 |
+| `openmausbot://`、请求头、IPC、`AI_BOT_*`、存储键、来源签名 | 现有数据和通信兼容标识，未做字符串级迁移 |
 | `com.openmausbot.app` 和语音组件标识 | 原生 SDK 与权限兼容标识 |
 | `OpenMausBot Speech.app` 和“文稿 › MausBot” | 实际组件路径与输出文件夹，提示仍指向真实位置 |
 | 旧默认 Bot 名称判断、旧错误识别、测试输入 | 兼容旧记录和消息；更新提示同时验证新旧名称输入 |
@@ -47,7 +47,7 @@ Windows 实窗分别检查中英文、1280px 和 820px 桌面窗口：关于页�
 
 - `server/host/first-hour.test.ts` 仍要求德语问候；当前产品已只保留中英文，该选择会回退为英文。相关语言断言需要随已确认的语言范围更新。
 - `src/components/settings/settings-places.test.ts` 的生成记录检查不通过：现有共享设置映射还保留已下线入口的旧 ID，与当前设置索引不同。本轮仅替换其品牌文字，保留原 ID，避免顺带改变设置协议和类型。
-- `server/first-hour.e2e.test.ts` 的旧 Cloud 引导夹具仍配置 Claude CLI 作为主运行时，没有给当前 Pi 主运行时配置模型；后续连接推荐、首次查看和里程碑断言未通过。AI Bot 首次问候已单独验证通过。本轮未改造这套 Cloud 夹具。
+- ~~`server/first-hour.e2e.test.ts`~~（已移除，仅为当时记录，不是当前验证入口） 的旧 Cloud 引导夹具仍配置 Claude CLI 作为主运行时，没有给当前 Pi 主运行时配置模型；后续连接推荐、首次查看和里程碑断言未通过。AI Bot 首次问候已单独验证通过。本轮未改造这套 Cloud 夹具。
 
 工具目录快照同时对齐了当前源码中此前已实施的导入下线和持续聊天记忆说明，没有借快照更新增加产品功能。
 

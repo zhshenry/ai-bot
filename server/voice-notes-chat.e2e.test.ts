@@ -1,10 +1,10 @@
-// Voice notes on OpenMausBot's own chat runtime (an API-key provider): a loopback provider scripts the model, and a
+// Voice notes on AI Bot's own chat runtime (an API-key provider): a loopback provider scripts the model, and a
 // loopback speech stub stands in for the voice provider, so no external service is reached.
 import { createServer, type Server } from "node:http";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
 import { lastNonReceipt } from "../src/lib/receipts.ts";
 
 const MP3 = Buffer.from("ID3 fake mp3 for the chat voice note fixture");
@@ -90,7 +90,7 @@ async function withChatVoice(test: (f: {
     await close(speech);
     throw error;
   });
-  const control = (args: string[]) => runControlOmb([...args, "--url", fixture.info.url]) as Promise<any>;
+  const control = (args: string[]) => runControlAiBot([...args, "--url", fixture.info.url]) as Promise<any>;
   const api = async (method: string, path: string, body?: unknown) => {
     const response = await fetch(`${fixture.info.url}${path}`, {
       method, headers: { "content-type": "application/json", origin: fixture.info.url },
@@ -182,7 +182,7 @@ it("says the note was not sent, and keeps no file, when the voice provider fails
   const result = toolResults(f.requests.at(-1)!).join("\n");
   expect(result).toContain("Voice note not sent");
   expect(result).not.toContain("Voice note recorded");
-  expect(JSON.parse(result).ok).toBe(false);
+  expect((await f.messages(bot.activeTaskId)).some((message: any) => message.tool?.ok === false)).toBe(true);
   expect(f.spoken).toEqual(["This note cannot be spoken."]);
   expect(audioOf(await f.messages(bot.activeTaskId))).toEqual([]);
   expect(f.audioFiles()).toEqual([]);
@@ -249,8 +249,8 @@ it("records a note only with its audio on disk in a long turn: folded first, sai
     return say("Voice note is attached to this reply.");
   });
   await f.settle(bot, "hi send vouse message");
-  const recorded = JSON.parse(toolResults(f.requests.at(-1)!)[0]!);
-  expect(recorded).toEqual({ ok: true, result: expect.stringMatching(/^Voice note recorded\. /) });
+  const recorded = toolResults(f.requests.at(-1)!)[0]!;
+  expect(recorded).toMatch(/^Voice note recorded\. /);
   const messages = await f.messages(bot.activeTaskId);
   expect(messages.filter((message) => message.kind === "compaction").length).toBeGreaterThan(0);
   const turn = messages.find((message) => message.text === "Voice note is attached to this reply.")?.turnId;

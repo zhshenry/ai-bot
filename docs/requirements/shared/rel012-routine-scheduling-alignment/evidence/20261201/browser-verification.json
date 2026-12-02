@@ -1,0 +1,90 @@
+{
+  "desktop": {
+    "botPickers": 0,
+    "early": "0",
+    "late": "7",
+    "mode": "silent",
+    "pageOverflow": false,
+    "timeZone": true,
+    "viewport": {
+      "height": 1075,
+      "width": 1910
+    }
+  },
+  "narrow": {
+    "fields": [
+      {
+        "label": "标题",
+        "right": 389.6455001831054,
+        "width": 324.1604309082031,
+        "x": 65.48506927490234
+      },
+      {
+        "label": "执行时间",
+        "right": 374.90670013427734,
+        "width": 102.47200775146484,
+        "x": 272.4346923828125
+      },
+      {
+        "label": "最多提前",
+        "right": 218.98320770263672,
+        "width": 79.99066925048828,
+        "x": 138.99253845214844
+      },
+      {
+        "label": "最多延后",
+        "right": 218.98320770263672,
+        "width": 79.99066925048828,
+        "x": 138.99253845214844
+      },
+      {
+        "label": "运行结果",
+        "right": 374.9067077636719,
+        "width": 183.81529235839844,
+        "x": 191.09141540527344
+      }
+    ],
+    "footer": [
+      {
+        "bottom": 761.2985382080078,
+        "text": "取消",
+        "y": 725.8041381835938
+      },
+      {
+        "bottom": 761.2985382080078,
+        "text": "保存",
+        "y": 725.8041381835938
+      }
+    ],
+    "overflow": false,
+    "viewport": {
+      "height": 800,
+      "width": 430
+    }
+  },
+  "invalidWindow": {
+    "alert": "请填写 0–1440 之间的整数分钟。",
+    "saveDisabled": true
+  },
+  "invalidCron": {
+    "alerts": [
+      "Routine occurrences must be at least 5 minutes apart"
+    ],
+    "options": [
+      "不重复",
+      "每 X 分钟",
+      "每天",
+      "每个工作日（周一至周五）",
+      "每周周二",
+      "选定的工作日",
+      "自定义 cron（高级）",
+      "当我的 AI 用量限制重置时"
+    ],
+    "retired": [],
+    "saveDisabled": true
+  },
+  "keyboard": {
+    "editorOpen": false,
+    "profileOpen": true
+  }
+}

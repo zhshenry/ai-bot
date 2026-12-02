@@ -1,4 +1,5 @@
 import { Cron } from "croner";
+import { ROUTINE_MIN_GAP_MS } from "./routine-timing.ts";
 
 export interface RoutineCronSchedule {
   type: "cron";
@@ -9,6 +10,31 @@ export interface RoutineCronSchedule {
 
 const MAX_EXPRESSION_LENGTH = 256;
 const MAX_PREVIEW_RUNS = 1000;
+
+export function normalizeRoutineTimeZone(value: unknown): string {
+  const zone = typeof value === "string" ? value.trim() : "";
+  if (zone.length > 128 || !(zone === "UTC" || /^[A-Za-z][A-Za-z0-9_+-]*(?:\/[A-Za-z0-9_+-]+)+$/.test(zone))) throw new Error("Choose an IANA timezone such as Asia/Shanghai or UTC");
+  try { new Intl.DateTimeFormat("en-US", { timeZone: zone }).format(0); }
+  catch { throw new Error("Choose a valid IANA timezone such as Asia/Shanghai or UTC"); }
+  return zone;
+}
+
+export function routineClock(at: number, timeZone?: string) {
+  const date = new Date(at);
+  if (!timeZone) return { weekday: date.getDay(), hour: date.getHours(), minute: date.getMinutes() };
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(date);
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(item => item.type === type)!.value;
+  return { weekday: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(part("weekday")), hour: Number(part("hour")), minute: Number(part("minute")) };
+}
+
+export class RoutineCadenceError extends Error {
+  constructor() { super("Routine occurrences must be at least 5 minutes apart"); }
+}
+
+export function assertRoutineCronCadence(schedule: RoutineCronSchedule, after = Date.now()): void {
+  const runs = nextCronRuns(schedule, after, MAX_PREVIEW_RUNS);
+  if (runs.some((at, index) => index > 0 && at - runs[index - 1] < ROUTINE_MIN_GAP_MS)) throw new RoutineCadenceError();
+}
 
 function cronCalculator(value: unknown): { schedule: RoutineCronSchedule; cron: Cron } {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Choose a valid cron schedule");

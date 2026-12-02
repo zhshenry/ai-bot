@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "scope": "Current source, disposable data and Electron profile, real Pi SDK with scripted loopback model and owned CLI fixture. No live app or user data.",
+  "checks": [
+    "Old flag is ignored and never persisted; listing, saving, summary and draft routes return 404.",
+    "A two-tool CLI fixture completes without a workflow card; explicit chat request creates a normal SKILL through Pi skill_manage.",
+    {
+      "width": 1440,
+      "text": "抢先体验功能\n\n早期功能在测试期间可能会变化。\n\n允许机器人自行编写技能\n抢先\n把一次验证保存为技能，或让机器人创建一个。每次更改都会在聊天中显示并可撤销。 了解更多\n自动学习技能\n抢先\n步骤足够多后，机器人会回顾对话并可能改进自己的技能。会使用机器人的 AI。 了解更多",
+      "overflow": false,
+      "switches": 2,
+      "retired": false
+    },
+    {
+      "width": 600,
+      "text": "抢先体验功能\n\n早期功能在测试期间可能会变化。\n\n允许机器人自行编写技能\n抢先\n把一次验证保存为技能，或让机器人创建一个。每次更改都会在聊天中显示并可撤销。 了解更多\n自动学习技能\n抢先\n步骤足够多后，机器人会回顾对话并可能改进自己的技能。会使用机器人的 AI。 了解更多",
+      "overflow": false,
+      "switches": 2,
+      "retired": false
+    }
+  ],
+  "cleanedUp": true
+}

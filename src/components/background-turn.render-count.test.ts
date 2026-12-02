@@ -43,7 +43,7 @@ const json = (body: unknown) => Promise.resolve(new Response(JSON.stringify(body
 const answers: Record<string, unknown> = {
   "/api/instances": { instances: [{ instanceId: "test", driverKind: "codex", displayName: "Test", snapshot: { state: "available" }, models: { default: "m", options: [{ id: "m", label: "Model" }] } } as unknown as InstanceInfo] },
   "/api/config": {
-    anthropic: { configured: true }, composio: { configured: false }, box: { configured: false }, vps: { configured: false, sshAlias: "" },
+    anthropic: { configured: true }, connectedApps: { configured: false }, box: { configured: false }, vps: { configured: false, sshAlias: "" },
     rooms: { turnTimeoutMinutes: 10 }, mcp: { callTimeoutMinutes: 5 }, threads: { maxConcurrentPerBot: 3 }, localVm: { mode: "shared", maxInstances: 1 },
     profile: { name: "Ada", email: "ada@example.com", aboutMe: "" }, features: {}, edition: { edition: "community", features: [] }, browserProfiles: [],
     budgets: {}, billing: { currency: "USD", prices: {} }, pausedBots: [], heldBots: [], newBots: {},

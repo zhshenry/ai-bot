@@ -1,0 +1,3 @@
+Browser tab: 18, Title: "AI Bot", URL: "http://127.0.0.1:5173/__team_terminology.html".
+There has been no change in the accessibility tree.
+The focused UI element is 42 button (collapsed) Description: 添加到团队地图, Help: 添加, Secondary Actions: Expand

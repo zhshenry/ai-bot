@@ -16,13 +16,13 @@ change credentials, or control computer/VM lifecycle. Those actions stay in the 
 
 ## From the ai-bot command
 
-With the `openmausbot` npm package installed, the MCP client can run it
+With the `aibot` npm package installed, the MCP client can run it
 directly; it serves the same tools:
 
 ```json
 {
   "mcpServers": {
-    "openmausbot": { "command": "openmausbot", "args": ["mcp"], "env": { "OMB_PORT": "8799" } }
+    "aibot": { "command": "aibot", "args": ["mcp"], "env": { "AI_BOT_PORT": "8799" } }
   }
 }
 ```
@@ -37,7 +37,7 @@ Start AI Bot, then configure the MCP client to run:
 ```json
 {
   "mcpServers": {
-    "openmausbot": {
+    "aibot": {
       "command": "pnpm",
       "args": ["--dir", "/absolute/path/to/AI Bot", "mcp"]
     }
@@ -70,8 +70,8 @@ client:
    ```json
    "env": {
      "ELECTRON_RUN_AS_NODE": "1",
-     "OMB_PORT": "8799",
-     "AI_BOT_TOKEN": "omb_sess_..."
+     "AI_BOT_PORT": "8799",
+     "AI_BOT_TOKEN": "aibot_sess_..."
    }
    ```
 
@@ -89,7 +89,7 @@ macOS example:
 ```json
 {
   "mcpServers": {
-    "openmausbot": {
+    "aibot": {
       "command": "/Applications/AI Bot.app/Contents/MacOS/AI Bot",
       "args": ["/Applications/AI Bot.app/Contents/Resources/server/mcp-server.js"],
       "env": { "ELECTRON_RUN_AS_NODE": "1" }
@@ -102,7 +102,7 @@ On Windows, use the installed `AI Bot.exe` as `command`, the adjacent
 `resources\\server\\mcp-server.js` as the argument, and the same `ELECTRON_RUN_AS_NODE=1` environment value.
 The usual per-user install is under `%LOCALAPPDATA%\\Programs\\AI Bot`.
 
-On Ubuntu `.deb` installs, the executable is normally `/opt/AI Bot/openmausbot` and the script is
+On Ubuntu `.deb` installs, the executable is normally `/opt/AI Bot/aibot` and the script is
 `/opt/AI Bot/resources/server/mcp-server.js`. Use the same environment value.
 
 ## Connection discovery
@@ -111,10 +111,10 @@ With no configuration, the MCP process probes AI Bot's three desktop ports (`879
 and accepts only a health response that identifies itself as AI Bot. This handles the desktop's normal
 fallback when another local process already owns port 8799.
 
-Set `OMB_PORT` to force one local port, or `AI_BOT_URL` to use an explicit HTTP(S) origin. Plain HTTP is
+Set `AI_BOT_PORT` to force one local port, or `AI_BOT_URL` to use an explicit HTTP(S) origin. Plain HTTP is
 accepted only for loopback and private networks (LAN addresses, `*.local`); anything else needs HTTPS. An optional
 `AI_BOT_TOKEN` is sent as a bearer token for authenticated reverse proxies. When a token is set, an
-explicit `AI_BOT_URL` or `OMB_PORT` is required so the credential is never sent while probing unrelated
+explicit `AI_BOT_URL` or `AI_BOT_PORT` is required so the credential is never sent while probing unrelated
 local ports. `AI_BOT_MCP_TIMEOUT_MS` can set an HTTP timeout between 1,000 and 120,000 milliseconds.
 In packaged builds, `AI_BOT_TOKEN` is required for mutating tools as
 described above; it is not a generic reverse-proxy secret.

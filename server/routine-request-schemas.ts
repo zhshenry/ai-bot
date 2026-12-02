@@ -16,6 +16,7 @@ export function intervalWindowMinutes(window: { start: string; end: string }): n
 }
 
 export const jsonObjectSchema = z.record(z.string(), z.custom<JsonValue>());
+const timingSchema = z.discriminatedUnion("type", [z.object({ type: z.literal("exact") }).strict(), z.object({ type: z.literal("flexible"), earlyMinutes: z.number().int().min(0).max(1440), lateMinutes: z.number().int().min(0).max(1440) }).strict()]);
 export const toolIntervalWindowSchema = z.object({
   start: z.string().max(5),
   end: z.string().max(5),
@@ -27,11 +28,13 @@ export const routineToolScheduleSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("once"), at: z.string().max(64) }).strict(),
   z.object({
     type: z.literal("weekly"),
+    timeZone: z.string().max(128).optional(),
     time: z.string().max(5),
     weekdays: z.array(z.string().max(9)).min(1).max(7),
   }).strict(),
   z.object({
     type: z.literal("interval"),
+    timeZone: z.string().max(128).optional(),
     everyMinutes: z.number(),
     anchorAt: z.string().max(64).optional(),
     weekdays: z.array(z.string().max(9)).min(1).max(7).nullable().optional(),
@@ -44,6 +47,8 @@ export const routineToolDefinitionSchema = z.object({
   name: z.string().max(80),
   instructions: z.string().max(20_000),
   schedule: routineToolScheduleSchema,
+  timing: timingSchema.optional(),
+  resultMode: z.enum(["chat", "silent"]).optional(),
   runOn: z.enum(["maus", "cloud"]).optional(),
   durationMinutes: z.number().optional(),
   timeoutMinutes: z.number().nullable().optional(),
@@ -103,11 +108,13 @@ export const storedScheduleSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("once"), at: z.number().int().nonnegative() }).strict(),
   z.object({
     type: z.literal("daily"),
+    timeZone: z.string().max(128).optional(),
     time: z.string().regex(TIME),
     weekdays: storedWeekdaysSchema,
   }).strict(),
   z.object({
     type: z.literal("interval"),
+    timeZone: z.string().max(128).optional(),
     everyMinutes: z.number().int().min(5).max(1_440),
     anchorAt: z.number().int().nonnegative().max(MAX_DATE_MS).optional(),
     weekdays: storedWeekdaysSchema.optional(),
@@ -137,11 +144,13 @@ export const storedScheduleChangesSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("once"), at: z.number().int().nonnegative() }).strict(),
   z.object({
     type: z.literal("daily"),
+    timeZone: z.string().max(128).optional(),
     time: z.string().regex(TIME),
     weekdays: storedWeekdaysSchema,
   }).strict(),
   z.object({
     type: z.literal("interval"),
+    timeZone: z.string().max(128).optional(),
     everyMinutes: z.number().int().min(5).max(1_440),
     anchorAt: z.number().int().nonnegative().max(MAX_DATE_MS).optional(),
     weekdays: storedWeekdaysSchema.nullable().optional(),
@@ -174,6 +183,8 @@ export const storedDefinitionSchema = z.object({
   name: z.string().trim().min(1).max(80),
   instructions: z.string().trim().min(1).max(20_000),
   schedule: storedScheduleSchema,
+  timing: timingSchema.optional(),
+  resultMode: z.enum(["chat", "silent"]).optional(),
   runOn: z.enum(["maus", "cloud"]),
   durationMinutes: z.number().int().min(5).max(240),
   timeoutMinutes: z.number().int().min(5).max(1_440).optional(),

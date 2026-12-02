@@ -12,6 +12,8 @@ import { withUnaskedStops } from "./unasked-stop.ts";
 import { withTurnScope } from "../crash-guard.ts";
 import { usesNativeCli, withNativeCli } from "../native-cli-provider.ts";
 import { createNativeCliApps } from "../native-cli-apps.ts";
+import { nativeApp } from "../../shared/native-cli.ts";
+import { nativeAppPrograms } from "../native-apps.ts";
 import { PI_AGENT_DRIVER } from "../../shared/pi-agent.ts";
 import { withWslNotice } from "./wsl-launch.ts";
 import { modelManifest, startModelManifestRefresh } from "../model-manifest/manifest.ts";
@@ -145,6 +147,9 @@ export class ProviderRegistry {
   private readonly status: ReturnType<typeof engineStatusFile> | null;
   private readonly installStandalone: InstallStandalone;
   private readonly configuredApps: () => InstanceConfigMap;
+  private readonly nativePrograms = new Map<InstanceId, string>();
+  private nativeDecorator?: (instance: ProviderInstance) => ProviderInstance;
+  private nativeRefresh?: Promise<void>;
 
   constructor(
     drivers: readonly AnyProviderDriver[],
@@ -170,6 +175,7 @@ export class ProviderRegistry {
   }
 
   async load(configs: InstanceConfigMap, decorate?: (instance: ProviderInstance) => ProviderInstance) {
+    this.nativeDecorator = decorate;
     this.watchModelManifest();
     const slots = [...this.byId.keys()];
     const loaded = await Promise.all(
@@ -210,11 +216,17 @@ export class ProviderRegistry {
       };
     }
     try {
-      const config = entry.config === undefined ? driver.defaultConfig() : driver.decodeConfig(entry.config);
+      let config = entry.config === undefined ? driver.defaultConfig() : driver.decodeConfig(entry.config);
       // The RAW config: decodeConfig fills in the driver default, which would flag every instance as overridden.
       const rawCli = cliOfRaw(entry.config);
       if (rawCli) this.cliByInstance.set(instanceId, rawCli);
       const nativeConfig = usesNativeCli(driver, config);
+      const app = nativeConfig ? nativeApp(instanceId, entry.driver) : undefined;
+      if (app) {
+        const program = nativeAppPrograms(app, (config as { cli: string }).cli, entry.environment)[0] ?? "";
+        config = { ...config, cli: program };
+        this.nativePrograms.set(instanceId, program);
+      }
       const input = {
         instanceId,
         displayName: entry.displayName ?? driver.metadata.displayName,
@@ -360,7 +372,8 @@ export class ProviderRegistry {
     const driver = this.driversByKind.get(driverKind);
     return {
       driverKind,
-      cli: this.cliByInstance.get(instanceId) ?? entry.shadow?.cli ?? cliDefaultOf(driver) ?? null,
+      cli: this.nativePrograms.has(instanceId) ? this.nativePrograms.get(instanceId) || null
+        : this.cliByInstance.get(instanceId) ?? entry.shadow?.cli ?? cliDefaultOf(driver) ?? null,
     };
   }
 
@@ -465,6 +478,7 @@ export class ProviderRegistry {
   /** A saved CLI path that answered as another program, while the engine's own CLI is installed (the app's copy, or one
    * on PATH): the engine runs its own instead, with nobody having to Reset the path. */
   private healWrongCli(instanceId: InstanceId, snapshot: ProviderSnapshot): void {
+    if (this.nativePrograms.has(instanceId)) return;
     const driver = this.driversByKind.get(this.byId.get(instanceId)?.live?.driverKind ?? "");
     const cli = cliDefaultOf(driver);
     const saved = this.cliByInstance.get(instanceId);
@@ -535,11 +549,27 @@ export class ProviderRegistry {
     }));
   }
 
+  private refreshNativePrograms(): Promise<void> {
+    this.nativeRefresh ??= (async () => {
+      const configs = this.configuredApps();
+      for (const [id, program] of new Map(this.nativePrograms)) {
+        const entry = configs[id], app = entry && nativeApp(id, entry.driver);
+        if (!app || !usesNativeCli(this.driversByKind.get(entry.driver)!, entry.config)) continue;
+        const next = nativeAppPrograms(app, cliOfRaw(entry.config), entry.environment)[0] ?? "";
+        if (program !== next) this.byId.set(id, await this.createEntry(id, entry, this.nativeDecorator));
+      }
+    })().finally(() => { this.nativeRefresh = undefined; });
+    return this.nativeRefresh;
+  }
+
   private async describeWith(statusOf: (instance: ProviderInstance) => Promise<ProviderSnapshot>) {
+    if (this.nativePrograms.size) await this.refreshNativePrograms();
     const candidatesByName = new Map<string, string[]>();
-    const candidatesFor = (driver: AnyProviderDriver | undefined): string[] => {
+    const candidatesFor = (driver: AnyProviderDriver | undefined, instanceId: string): string[] => {
       const name = cliDefaultOf(driver);
       if (!name) return [];
+      const app = nativeApp(instanceId, driver?.driverKind);
+      if (app) return nativeAppPrograms(app);
       const cached = candidatesByName.get(name);
       if (cached) return cached;
       const found = findCliCandidates(name);
@@ -562,7 +592,7 @@ export class ProviderRegistry {
             install: withServerInstall(driver?.install, npmPresent),
             cli: entry.shadow.cli,
             cliDefault: cliDefaultOf(driver),
-            cliCandidates: candidatesFor(driver),
+            cliCandidates: candidatesFor(driver, entry.instanceId),
           };
         }
         const inst = entry.live;
@@ -597,7 +627,7 @@ export class ProviderRegistry {
           authentication: signInOf(inst),
           cli,
           cliDefault: cliDefaultOf(driver),
-          cliCandidates: candidatesFor(driver),
+          cliCandidates: candidatesFor(driver, inst.instanceId),
         };
       }),
     );
@@ -607,11 +637,13 @@ export class ProviderRegistry {
     await Promise.allSettled(this.instances().map((i) => i.dispose()));
     this.byId.clear();
     this.cliByInstance.clear();
+    this.nativePrograms.clear();
     this.lastSnapshots.clear();
     this.seeds.clear();
   }
 
   async dispose(instanceId: InstanceId) {
+    this.nativePrograms.delete(instanceId);
     const entry = this.byId.get(instanceId);
     this.byId.delete(instanceId);
     this.cliByInstance.delete(instanceId);

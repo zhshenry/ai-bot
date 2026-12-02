@@ -716,7 +716,7 @@ describe("ApprovalCard for a change that applied on its own", () => {
         expectedRevision: "r", undo: { appliedRevision: "r2" },
       },
     }));
-    expect(profile).toContain("Scout updated its profile: title, standing instructions");
+    expect(profile).toContain("Scout updated its profile: job, role instructions");
     expect(profile).toContain(">Undo<");
     const model = render(applied({
       tool: "update_model",
@@ -749,7 +749,7 @@ describe("ApprovalCard for a change that applied on its own", () => {
     expect(deleted).not.toContain(">Undo<");
     const memory = render(applied({ tool: "propose_team_memory", subtitle: "Person: Ada Lovelace — Runs the payroll review.",
       teamMemoryRequest: { section: "", entryId: "e", kind: "person", revision: "v1" } }));
-    expect(memory).toContain("Scout saved to department memory: Person: Ada Lovelace");
+    expect(memory).toContain("Scout saved to group memory: Person: Ada Lovelace");
     expect(memory).toContain(">Undo<");
     expect(memory).not.toContain("Remember");
   });

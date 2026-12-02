@@ -27,7 +27,7 @@ pnpm exec vitest run server/fleet.test.ts server/fleet-cli.test.ts server/fleet-
 ```
 
 These pin the rendered template unit (per-slug user, private `/tmp`, no new
-privileges, read-only system, the `${OMB_PORT}`-style expansion), the
+privileges, read-only system, the `${AI_BOT_PORT}`-style expansion), the
 nftables fence rules, the running and suspended Caddy site blocks, the
 environment file, the seeded config, the argument lists and their order for
 every operation, the registry kept in step, the health wait placement, the
@@ -109,9 +109,9 @@ record):
 3. `openmausbot fleet create alpha --admin you@example.test --cap 1` and the
    same for `beta`; both `https://alpha.<domain>` and `https://beta.<domain>`
    must show the pair page with a certificate.
-4. Isolation: as `omb-alpha` (`runuser -u omb-alpha -- curl -s
+4. Isolation: as `aibot-alpha` (`runuser -u aibot-alpha -- curl -s
    http://127.0.0.1:<beta port>/api/health`) the connection must be refused;
-   as root it must answer. `ls /var/lib/openmausbot/beta` as `omb-alpha` must
+   as root it must answer. `ls /var/lib/openmausbot/beta` as `aibot-alpha` must
    be denied.
 5. `fleet users alpha add other@example.test --chat-only`, sign in as that
    address, confirm chat-only scope.

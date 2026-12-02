@@ -1,0 +1,22 @@
+✔ the shelf stays hidden until its own renderer acknowledges the current layout (4.4627ms)
+✔ a docking change rejects delayed acknowledgements from both previous positions (5.1247ms)
+✔ expansion keeps the current layout visible and disabled shelves cannot reappear from an acknowledgement (3.6478ms)
+✔ file references survive restart, deduplicate and can be removed without deleting the original (6.3615ms)
+✔ missing file references can be relocated; relative paths and invalid patches do not overwrite state (5.3757ms)
+✔ notes and unsaved drafts persist, edits preserve IDs, deleting clears an associated draft (9.0252ms)
+✔ a corrupted shelf is preserved and cannot be silently replaced by an action (2.5529ms)
+✔ dock geometry remains inside small, secondary and negative-coordinate work areas (0.303ms)
+✔ local IPC requires an owned, live window's main frame at the exact origin (0.284ms)
+✔ island registration does not request feedback or create any notification subscription (0.3603ms)
+✔ display preferences migrate without replacing an existing shelf or its draft (5.3176ms)
+✔ the assistant opens towards the desktop interior at each screen edge (0.2194ms)
+✔ the bridge keeps every function a page of the last two releases calls (0.601ms)
+✔ a Cloud or server page keeps the bridge keys it had, and the home page its own (0.2906ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 122.4973

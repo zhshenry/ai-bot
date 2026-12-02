@@ -59,14 +59,14 @@ const NO_DRAG_STYLE = { WebkitAppRegion: "no-drag" } as CSSProperties;
 
 export type WindowDragProps = { "data-window-drag"?: ""; style?: CSSProperties };
 
-/** A window with no title bar of its own, which the page can frame: the person may turn that frame off. */
+/** A window with no title bar of its own, which the page frames. */
 export function windowFrameable(capabilities: Pick<DesktopCapabilities, "windowChrome"> | undefined): boolean {
   return capabilities?.windowChrome === "win-caption";
 }
 
 
-export function windowFramed(capabilities: Pick<DesktopCapabilities, "windowChrome" | "windowFrame"> | undefined): boolean {
-  return windowFrameable(capabilities) && capabilities?.windowFrame !== false;
+export function windowFramed(capabilities: Pick<DesktopCapabilities, "windowChrome"> | undefined): boolean {
+  return windowFrameable(capabilities);
 }
 
 /** A window with no title bar of its own: the page's headers drag it, framed or not. */

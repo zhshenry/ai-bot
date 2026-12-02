@@ -35,8 +35,8 @@ function tokensLine(reading: ContextReading): string {
     : t("contextMenu.tokens", { tokens: formatTokens(reading.tokens) });
 }
 
-function Meter({ reading, name, detailed }: { reading: ContextReading; name?: string; detailed: boolean }) {
-  const tokens = detailed ? tokensLine(reading) : "";
+function Meter({ reading, name }: { reading: ContextReading; name?: string }) {
+  const tokens = tokensLine(reading);
   const used = reading.percent === undefined ? tokens : t("contextMenu.used", { percent: reading.percent });
   return (
     <div data-context-meter={reading.percent ?? ""} className="flex flex-col gap-1.5 px-2 py-1">
@@ -51,7 +51,7 @@ function Meter({ reading, name, detailed }: { reading: ContextReading; name?: st
           <div className={cn("h-full rounded-full", TONE_FILL[reading.tone])} style={{ width: `${Math.min(100, reading.percent)}%` }} />
         </div>
       )}
-      {name && detailed && reading.percent !== undefined && (
+      {name && reading.percent !== undefined && (
         <div className="min-w-0 truncate text-[12px] leading-4 tabular-nums text-ink-tertiary">{tokens}</div>
       )}
     </div>
@@ -91,7 +91,7 @@ const lastBreakdown = new Map<string, { moment: string; breakdown: ContextBreakd
 const newestRequest = new Map<string, number>();
 let requests = 0;
 
-/** The engine's own count, asked for while the panel is open in Advanced mode and again whenever a turn starts or ends. The last answer
+/** The engine's own count, asked for while the panel is open and again whenever a turn starts or ends. The last answer
  * shows until the new one lands; none is asked for or shown between a summary or fresh start and the end of the next turn,
  * and a count taken on one branch of the conversation is dropped when another is picked. */
 function useContextBreakdown(bot: Bot | undefined, open: boolean): ContextBreakdown | null {
@@ -139,7 +139,7 @@ function useContextBreakdown(bot: Bot | undefined, open: boolean): ContextBreakd
   return last?.moment === moment ? last.breakdown : null;
 }
 
-function ChatContext({ bot, reading, breakdown, detailed, onDone }: { bot: Bot; reading: ContextReading | null; breakdown: ContextBreakdown | null; detailed: boolean; onDone: () => void }) {
+function ChatContext({ bot, reading, breakdown, onDone }: { bot: Bot; reading: ContextReading | null; breakdown: ContextBreakdown | null; onDone: () => void }) {
   const compact = useContextAction();
   const fresh = useContextAction();
   const messages = visibleMessages(bot);
@@ -149,7 +149,7 @@ function ChatContext({ bot, reading, breakdown, detailed, onDone }: { bot: Bot; 
   return (
     <>
       <div className={MENU_LABEL}>{t("contextMenu.title")}</div>
-      {reading && (detailed || reading.percent !== undefined) ? <Meter reading={reading} detailed={detailed} /> : <p className={MENU_NOTE}>{t("contextMenu.empty")}</p>}
+      {reading ? <Meter reading={reading} /> : <p className={MENU_NOTE}>{t("contextMenu.empty")}</p>}
       {rows && <Breakdown rows={rows} />}
       {breakdown?.autoCompact === true && <p className={MENU_NOTE}>{t("contextMenu.providerCompacts")}</p>}
       <div className={MENU_SEPARATOR} />
@@ -169,7 +169,7 @@ function ChatContext({ bot, reading, breakdown, detailed, onDone }: { bot: Bot; 
   );
 }
 
-function RoomContext({ group, members, detailed }: { group: Group; members: readonly Bot[]; detailed: boolean }) {
+function RoomContext({ group, members }: { group: Group; members: readonly Bot[] }) {
   const { pending, run } = useContextAction();
   const [target, setTarget] = useState<string | null>(null);
   const readings = roomContextReadings(group, members);
@@ -179,7 +179,7 @@ function RoomContext({ group, members, detailed }: { group: Group; members: read
       {!readings.length && <p className={MENU_NOTE}>{t("contextMenu.roomEmpty")}</p>}
       {readings.map(({ bot, reading, requested }) => (
         <div key={bot.id} data-context-member={bot.id} className="flex flex-col">
-          <Meter reading={reading} name={bot.name} detailed={detailed} />
+          <Meter reading={reading} name={bot.name} />
           {requested
             ? <p className={MENU_NOTE}>{t("contextWarning.roomRequested")}</p>
             : <button type="button" data-context-compact className={MENU_ROW} disabled={pending} title={t("contextWarning.roomHint")}
@@ -203,8 +203,7 @@ export function ComposerContextMenu({ bot, group, members, className }: { bot?: 
   useEffect(() => {
     if (open) panel.current?.focus();
   }, [open]);
-  const [detailed, setDetailed] = useState(false);
-  const breakdown = useContextBreakdown(group || !detailed ? undefined : bot, open);
+  const breakdown = useContextBreakdown(group ? undefined : bot, open);
   if (!bot && !group) return null;
   const context = bot && currentContext(bot, visibleMessages(bot));
   const fullest = group
@@ -221,10 +220,7 @@ export function ComposerContextMenu({ bot, group, members, className }: { bot?: 
       {open && (
         <div ref={panel} role="dialog" tabIndex={-1} aria-label={t("contextMenu.title")} data-context-panel
           className={cn("animate-pop-in absolute bottom-full end-0 z-50 mb-2 max-h-[min(28rem,calc(100dvh-8rem))] w-72 max-w-[calc(100vw-1.5rem)] overflow-y-auto overscroll-contain outline-none", MENU_SHEET)}>
-          <button type="button" data-context-details className={MENU_ROW} aria-expanded={detailed} onClick={() => setDetailed((value) => !value)}>
-            <Gauge size={16} className={MENU_ICON} /><span className="min-w-0 truncate">{t("settings.details.title")}</span>
-          </button>
-          {group ? <RoomContext group={group} members={members ?? []} detailed={detailed} /> : bot && <ChatContext bot={bot} reading={fullest ?? null} breakdown={breakdown} detailed={detailed} onDone={close} />}
+          {group ? <RoomContext group={group} members={members ?? []} /> : bot && <ChatContext bot={bot} reading={fullest ?? null} breakdown={breakdown} onDone={close} />}
         </div>
       )}
     </span>

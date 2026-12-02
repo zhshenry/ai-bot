@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
 vi.mock("@/state/store", () => ({ api: request }));
-import { TeamMemoryDialog } from "./TeamMemoryDialog";
+import { AccountMemoryDialog } from "./TeamMemoryDialog";
 
 let root: Root;
 let host: HTMLDivElement;
@@ -37,7 +37,7 @@ afterEach(() => {
 
 async function mount() {
   const onClose = vi.fn();
-  flushSync(() => root.render(createElement(TeamMemoryDialog, { section: "Editing", label: "Editing", onClose })));
+  flushSync(() => root.render(createElement(AccountMemoryDialog, { onClose })));
   await vi.waitFor(() => expect(document.querySelector('[aria-label="Colour detail"]')).not.toBeNull());
   return { onClose };
 }
@@ -117,7 +117,7 @@ describe("adding an entry with an input method", () => {
     press(detail, { key: "Enter" });
     await vi.waitFor(() => expect(request.mock.calls.some(([, init]) => init?.method === "POST")).toBe(true));
     const sent = request.mock.calls.find(([, init]) => init?.method === "POST")!;
-    expect(sent[0]).toBe("/api/team-memory?section=Editing");
+    expect(sent[0]).toBe("/api/account-memory");
     expect(JSON.parse(sent[1].body)).toEqual({ kind: "term", name: "Palette", detail: "lvse fang'an" });
   });
 });

@@ -1,0 +1,61 @@
+{
+  "settings": {
+    "groups": 1,
+    "height": 1075,
+    "text": "Approval Check 行动之前适用于这个 Bot 的所有对话。请求批准完全访问",
+    "threadRow": false,
+    "width": 1910
+  },
+  "beforeOverride": {
+    "botFull": "true",
+    "menu": "请求批准命令与文件变更都需要批准代我批准该提供方没有自动审核，行为与询问相同完全访问对电脑的完全访问（风险较高）命令允许列表"
+  },
+  "afterOverride": {
+    "botFull": "true",
+    "conversationChip": "ask",
+    "text": "Approval Check 行动之前适用于这个 Bot 的所有对话。请求批准完全访问"
+  },
+  "reloaded": {
+    "botFull": "true",
+    "conversationChip": "ask",
+    "threadRow": false
+  },
+  "narrowSettings": {
+    "card": "Approval Check 行动之前适用于这个 Bot 的所有对话。请求批准完全访问",
+    "height": 800,
+    "scrollWidth": 600,
+    "width": 600
+  },
+  "narrowMenu": {
+    "height": 800,
+    "menus": [
+      {
+        "bottom": 737.8731079101562,
+        "left": 15.998133659362791,
+        "name": "添加",
+        "right": 335.99578380584717,
+        "text": "附加文件做到完成教它一项任务当前对话审批方式请求批准通话模式轮流说话需要轮流发言的通话要用桌面应用. 通话需要在这台电脑上收音，请使用 Windows 或 Linux 上的 AI Bot。实时",
+        "top": 405.0023193359375
+      },
+      {
+        "bottom": 726.5974884033203,
+        "left": 318.994873046875,
+        "name": "当前对话审批方式",
+        "right": 591.9309692382812,
+        "text": "请求批准命令与文件变更都需要批准代我批准该提供方没有自动审核，行为与询问相同完全访问对电脑的完全访问（风险较高）命令允许列表",
+        "top": 518.7150268554688
+      }
+    ],
+    "scrollWidth": 600,
+    "width": 600
+  },
+  "submenuEscape": {
+    "focus": "当前对话审批方式请求批准",
+    "submenuOpen": false
+  },
+  "menuEscape": {
+    "expanded": "false",
+    "focus": "添加"
+  },
+  "logs": []
+}

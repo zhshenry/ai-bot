@@ -33,7 +33,7 @@ function canLead(bot: Bot, instances: ReturnType<typeof useStore>["state"]["inst
  * already have bots, one of those (Choose, then Confirm). It shows only where no other bot is the Chief (chiefStepFits)
  * and asks for a choice, so Escape leaves only the list. Create flies MausBot onto its sidebar tile; the chat comes when
  * it lands (`onDone`), and `onLeave` fades the scrim with the dialog. */
-export function ChiefIntro({ replay, onDone, onLeave }: { replay: boolean; onDone: (botId: string | null) => void; onLeave?: () => void }) {
+export function ChiefIntro({ onDone, onLeave }: { onDone: (botId: string | null) => void; onLeave?: () => void }) {
   const { state, dispatch } = useStore();
   const reduced = usePrefersReducedMotion();
   const viewer = useViewerEmail();
@@ -78,7 +78,7 @@ export function ChiefIntro({ replay, onDone, onLeave }: { replay: boolean; onDon
   const create = () => {
     if (leaving || !maus) return;
     const patch = createChiefPatch(maus, chief);
-    if (!replay) stageIntro(maus.id);
+    stageIntro(maus.id);
     landInSidebar({
       from: avatar.current,
       botId: maus.id,

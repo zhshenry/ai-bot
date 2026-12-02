@@ -1,0 +1,222 @@
+{
+  "status": "failed",
+  "baseline": true,
+  "scope": "Actual Electron with temporary data/profile and fake Pi; fixture computer Off. Browser plugin unavailable, repository CDP helper used. Hit-testing only, no sending, microphone, login or real desktop capture.",
+  "samples": [
+    {
+      "scenario": {
+        "width": 1400,
+        "details": false,
+        "chatWidth": "full",
+        "drawerWidth": 400
+      },
+      "before": {
+        "chat": {
+          "x": 280,
+          "y": 36,
+          "width": 1120,
+          "height": 864,
+          "right": 1400
+        },
+        "composer": {
+          "x": 296,
+          "y": 840,
+          "width": 1088,
+          "height": 44,
+          "right": 1384
+        },
+        "drawer": null,
+        "draft": "",
+        "buttons": [
+          {
+            "label": "添加",
+            "rect": {
+              "x": 304,
+              "y": 848,
+              "width": 28,
+              "height": 28,
+              "right": 332
+            },
+            "clickable": true
+          },
+          {
+            "label": "上下文",
+            "rect": {
+              "x": 1276,
+              "y": 848,
+              "width": 28,
+              "height": 28,
+              "right": 1304
+            },
+            "clickable": true
+          },
+          {
+            "label": "开始听写",
+            "rect": {
+              "x": 1312,
+              "y": 848,
+              "width": 28,
+              "height": 28,
+              "right": 1340
+            },
+            "clickable": true
+          },
+          {
+            "label": "在代理配置中设置声音后才能通话",
+            "rect": {
+              "x": 1348,
+              "y": 848,
+              "width": 28,
+              "height": 28,
+              "right": 1376
+            },
+            "clickable": true
+          }
+        ]
+      },
+      "opened": {
+        "chat": {
+          "x": 280,
+          "y": 36,
+          "width": 1120,
+          "height": 864,
+          "right": 1400
+        },
+        "composer": {
+          "x": 296,
+          "y": 840,
+          "width": 1088,
+          "height": 44,
+          "right": 1384
+        },
+        "drawer": {
+          "x": 1000,
+          "y": 36,
+          "width": 400,
+          "height": 864,
+          "right": 1400
+        },
+        "draft": "",
+        "buttons": [
+          {
+            "label": "添加",
+            "rect": {
+              "x": 304,
+              "y": 848,
+              "width": 28,
+              "height": 28,
+              "right": 332
+            },
+            "clickable": true
+          },
+          {
+            "label": "上下文",
+            "rect": {
+              "x": 1276,
+              "y": 848,
+              "width": 28,
+              "height": 28,
+              "right": 1304
+            },
+            "clickable": false
+          },
+          {
+            "label": "开始听写",
+            "rect": {
+              "x": 1312,
+              "y": 848,
+              "width": 28,
+              "height": 28,
+              "right": 1340
+            },
+            "clickable": false
+          },
+          {
+            "label": "在代理配置中设置声音后才能通话",
+            "rect": {
+              "x": 1348,
+              "y": 848,
+              "width": 28,
+              "height": 28,
+              "right": 1376
+            },
+            "clickable": false
+          }
+        ]
+      }
+    }
+  ],
+  "runtime": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) AIBot/0.1.0 Chrome/150.0.7871.250 Electron/43.7.9 Safari/537.36",
+  "error": "AssertionError [ERR_ASSERTION]: covered control: 上下文\n\nfalse !== true\n",
+  "failure": {
+    "chat": {
+      "x": 280,
+      "y": 36,
+      "width": 1120,
+      "height": 864,
+      "right": 1400
+    },
+    "composer": {
+      "x": 296,
+      "y": 840,
+      "width": 1088,
+      "height": 44,
+      "right": 1384
+    },
+    "drawer": {
+      "x": 1000,
+      "y": 36,
+      "width": 400,
+      "height": 864,
+      "right": 1400
+    },
+    "draft": "",
+    "buttons": [
+      {
+        "label": "添加",
+        "rect": {
+          "x": 304,
+          "y": 848,
+          "width": 28,
+          "height": 28,
+          "right": 332
+        },
+        "clickable": true
+      },
+      {
+        "label": "上下文",
+        "rect": {
+          "x": 1276,
+          "y": 848,
+          "width": 28,
+          "height": 28,
+          "right": 1304
+        },
+        "clickable": false
+      },
+      {
+        "label": "开始听写",
+        "rect": {
+          "x": 1312,
+          "y": 848,
+          "width": 28,
+          "height": 28,
+          "right": 1340
+        },
+        "clickable": false
+      },
+      {
+        "label": "在代理配置中设置声音后才能通话",
+        "rect": {
+          "x": 1348,
+          "y": 848,
+          "width": 28,
+          "height": 28,
+          "right": 1376
+        },
+        "clickable": false
+      }
+    ]
+  },
+  "cleanedUp": true
+}

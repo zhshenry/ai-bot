@@ -26,5 +26,7 @@ export function withoutRetiredAppServers<T>(servers: Record<string, T> | undefin
 }
 
 export function isRetiredAppPath(path: string): boolean {
-  return /^\/api\/(?:postiz|x)(?:\/|$)/.test(path) || /^\/api\/internal\/(?:x|research)(?:\/|$)/.test(path);
+  return /^\/api\/(?:postiz|x|composio)(?:\/|$)/.test(path)
+    || /^\/api\/internal\/(?:x|research|connectors)(?:\/|$)/.test(path)
+    || /^\/api\/connectors\/(?!tools(?:\/|$))/.test(path);
 }

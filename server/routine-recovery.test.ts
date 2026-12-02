@@ -31,7 +31,7 @@ const NO_HOURS = "This month's cloud desktop hours are used up. See your plan on
 type EventBody = RuntimeEvent extends infer E ? E extends RuntimeEvent ? Omit<E, "eventId" | "provider" | "threadId" | "createdAt"> : never : never;
 
 function harness(extra: Partial<RoutineManagerOptions> = {}) {
-  const dir = mkdtempSync(join(tmpdir(), "omb-routine-recovery-"));
+  const dir = mkdtempSync(join(tmpdir(), "aibot-routine-recovery-"));
   dirs.push(dir);
   let now = START;
   let tasks = 0;
@@ -124,6 +124,8 @@ describe("classifyRoutineFailure", () => {
     ["this workspace has reached its monthly spend limit of $20.00", { cause: "cap" }, { kind: "final" }],
     ["The routine was deleted before it could start", { cause: "refused" }, { kind: "final" }],
     [DENIED, { stopReason: "tool_error" }, { kind: "final" }],
+    [CRASH, { stopReason: "permission_denied" }, { kind: "final" }],
+    [CRASH, { stopReason: "tool_failed" }, { kind: "final" }],
     // A start that failed before its turn began is judged by its words, and never retried as a crash.
     [NO_HOURS, { cause: "refused" }, { kind: "final" }],
     [CRASH, { cause: "refused" }, { kind: "final" }],
@@ -244,6 +246,8 @@ describe("an unattended run that fails for a passing reason", () => {
     ["the repeat guard", (h) => h.manager.failThread("thread-1", "The bot repeated the same call 6 times, so it was stopped", { cause: "cap" })],
     ["an AI that declined", (h) => h.fail("thread-1", "I can't help with that.", { stopReason: "refusal" })],
     ["a tool call the person denied", (h) => h.fail("thread-1", DENIED, { stopReason: "tool_error" })],
+    ["a Pi approval denial", (h) => h.fail("thread-1", CRASH, { stopReason: "permission_denied" })],
+    ["a Pi tool refusal", (h) => h.fail("thread-1", CRASH, { stopReason: "tool_failed" })],
   ])("never retries a run ended by %s", async (_what, end) => {
     const h = harness();
     const run = await h.start(h.routine().id);
@@ -480,7 +484,7 @@ describe("an unattended run only its owner can fix", () => {
   });
 });
 
-describe("a run that OpenMausBot's shutdown cuts off", () => {
+describe("a run that AI Bot's shutdown cuts off", () => {
   it("stays running through the shutdown, and the next start picks it up once in its own thread", async () => {
     const h = harness();
     const run = await h.start(h.routine().id);

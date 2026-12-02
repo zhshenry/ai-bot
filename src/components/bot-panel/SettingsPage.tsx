@@ -1,34 +1,29 @@
 
 
 import { useState } from "react";
-import { AppWindow, Bell, ChevronRight, ExternalLink, Eye, FileText, MessageSquareText, ShieldCheck, Slack, Tag } from "lucide-react";
+import { Bell, ChevronRight, ExternalLink, Eye, FileText, MessageSquareText, ShieldCheck, Slack, Tag } from "lucide-react";
 
 import { cn } from "@/lib/cn";
-import { simpleApprovalName } from "@/lib/approval-mode-options";
 import { t } from "@/lib/i18n";
-import { mcpServersForBot, useMcpServers } from "@/lib/mcp-servers";
 import { requestNotificationPermission } from "@/lib/notify";
 import { firstSentence } from "@/lib/soul";
-import { currentTaskBot, type Bot } from "@/state/store";
-import type { ApprovalMode } from "../../../shared/approval-mode";
+import type { Bot } from "@/state/store";
 import { BOT_PROFILE_LIMITS } from "../../../shared/bot-profile";
 import { REPLY_STYLES, type ReplyStyle } from "../../../shared/reply-style";
-import { ApprovalChip } from "../ComposerPlusMenu";
-import { DefaultBotHideRow } from "../DefaultBotControls";
+import { ApprovalModeSelector } from "../ApprovalModeSelector";
+import { useBotApproval } from "../bot-approval";
 import { SoulField } from "../SoulField";
 import { PackageProvenance } from "../bot-settings/PackageProvenance";
 import { REPLY_STYLE_LABELS } from "../bot-settings/ReplyStyleField";
 import { useChoosesVisibility, visibilityLabel } from "../bot-settings/VisibilitySection";
-import { useBotApps } from "../bot-settings/useBotApps";
 import { useSlackManagementUrl } from "../bot-settings/useSlackManagement";
 import type { useBotSettingsDerived } from "../bot-settings/useBotSettingsDerived";
-import { useThreadApproval } from "../thread-approval";
 import { MoreBotSettings } from "./MoreBotSettings";
 import { HeavyBotRow } from "./HeavyBotRow";
 import { SoulChanges } from "./SoulChanges";
 import type { PanelPageId } from "./page-registry";
 import { buttonCls, Card, ColRow, NavRow, RowIcon, rowCls, RowText, Segmented, SwitchRow, TrashButton, type SegmentOption } from "./rows";
-import { useStoreActions, useStoreDispatch } from "@/state/store-select";
+import { useStoreActions } from "@/state/store-select";
 
 type Derived = ReturnType<typeof useBotSettingsDerived>;
 
@@ -39,33 +34,16 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
   editingInstructions?: boolean;
   onEditInstructions?: (open: boolean) => void;
 }) {
-  const dispatch = useStoreDispatch(), { flushBotPatches } = useStoreActions();
-  const apps = useBotApps(bot);
-  const { servers: allServers } = useMcpServers();
-  const approval = useThreadApproval(currentTaskBot(bot));
+  const { flushBotPatches } = useStoreActions();
   const slackUrl = useSlackManagementUrl(bot.id);
   const choosesVisibility = useChoosesVisibility();
   const [jobDraft, setJobDraft] = useState<string | null>(null);
-  const { patch, approvalMode, engine } = derived;
+  const { patch } = derived;
+  const approval = useBotApproval(bot);
   const name = bot.name;
   const commitJob = () => {
     if (jobDraft !== null && jobDraft.trim() !== bot.title.trim()) patch({ title: jobDraft.trim() });
     setJobDraft(null);
-  };
-
-  // Antigravity's old Auto still executes as Ask: show that without changing the saved mode or granting Full.
-  const displayedMode: ApprovalMode = engine?.driverKind === "antigravityAgent" && approvalMode === "auto" ? "ask" : approvalMode;
-  const actsLabel = (mode: ApprovalMode) => simpleApprovalName(mode, engine?.driverKind);
-  const actsOptions: SegmentOption<ApprovalMode>[] = [
-    { value: "ask", label: actsLabel("ask"), tooltip: t("botSettings.simple.askHint") },
-    { value: "full", label: actsLabel("full"), tooltip: t("botSettings.simple.fullHint") },
-    ...(displayedMode === "ask" || displayedMode === "full"
-      ? []
-      : [{ value: displayedMode, label: actsLabel(displayedMode), disabled: true, tooltip: displayedMode === "custom" ? t("botPanel.acts.customHint") : undefined }]),
-  ];
-  const chooseActs = (mode: ApprovalMode) => {
-    if (mode === approvalMode || (mode !== "ask" && mode !== "full")) return;
-    dispatch({ type: "updateBot", botId: bot.id, patch: { approvalMode: mode, applyToAllThreads: true } });
   };
 
   const replyOptions: SegmentOption<ReplyStyle>[] = REPLY_STYLES.map((style) => ({
@@ -81,10 +59,6 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
   const alwaysAllow = bot.alwaysAllow ?? [];
 
   const soulOpen = editingInstructions || Boolean(bot.soulDrift);
-  const enabledApps = [
-    ...apps.apps.filter((app) => app.scope !== null).map((app) => app.label),
-    ...(allServers ? mcpServersForBot(allServers, bot.mcpServers, bot.id).map((server) => server.name) : []),
-  ];
 
   return (
     <div data-panel-settings>
@@ -130,29 +104,15 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
 
       <HeavyBotRow bot={bot} />
 
-      <Card anchor="approval">
+      <Card anchor="approval" overflowVisible>
         <ColRow data-panel-row="approval">
           <div className="flex items-center gap-2.5">
             <RowIcon icon={ShieldCheck} />
             <RowText title={t("botSettings.simple.beforeActs", { name })} hint={bot.busy ? t("approvalMode.whileWorking") : undefined} />
           </div>
           <div className="pl-[38px]">
-            <Segmented
-              attr="data-approval-choice"
-              label={t("botSettings.simple.beforeActs", { name })}
-              value={displayedMode}
-              onChange={chooseActs}
-              options={actsOptions}
-            />
+            {approval.choice && <ApprovalModeSelector {...approval.choice} wide menuDirection="down" />}
           </div>
-          {approval.choice && (
-            <div data-panel-row="thread-approval" className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 pl-[38px]">
-              <span className="text-[13px] text-ink-secondary">{t("botPanel.thisConversation")}</span>
-              <span className="ms-auto flex">
-                <ApprovalChip choice={approval.choice} />
-              </span>
-            </div>
-          )}
           {alwaysAllow.length > 0 && (
             <div data-panel-row="always-allow" className="flex min-w-0 flex-col gap-1 pl-[38px]">
               <span className="text-[13px] text-ink-secondary">{t("botAccess.always.title")}</span>
@@ -198,13 +158,6 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
       </Card>
 
       <Card anchor="uses">
-        <NavRow
-          data-panel-page="apps"
-          icon={AppWindow}
-          title={t("botPanel.appsRow")}
-          value={enabledApps.length > 0 ? enabledApps.join(", ") : t("botPanel.appsNoneYet")}
-          onClick={() => onOpen?.("apps")}
-        />
         <label data-panel-row="job" className={cn(rowCls, "cursor-text")}>
           <RowIcon icon={Tag} />
           <span className="shrink-0 text-[14px] font-medium text-ink">{t("botSettings.simple.job")}</span>
@@ -229,6 +182,19 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
             className="min-w-0 flex-1 bg-transparent text-right text-[13px] text-ink-secondary outline-none placeholder:text-ink-tertiary focus:text-ink"
           />
         </label>
+        <ColRow data-panel-row="description">
+          <label htmlFor={`bot-display-description-${bot.id}`} className="text-[14px] font-medium text-ink">{t("botSettings.identity.blurb")}</label>
+          <textarea
+            id={`bot-display-description-${bot.id}`}
+            aria-label={t("botSettings.identity.blurb")}
+            maxLength={BOT_PROFILE_LIMITS.description}
+            value={bot.description ?? ""}
+            placeholder={t("botSettings.identity.blurbPlaceholder")}
+            onChange={(event) => patch({ description: event.target.value })}
+            className="min-h-[64px] w-full resize-y rounded-[8px] border border-hairline bg-transparent px-2.5 py-2 text-[13px] text-ink outline-none placeholder:text-ink-tertiary focus:border-accent"
+          />
+          <p className="text-[12px] leading-relaxed text-ink-secondary">{t("botSettings.identity.blurbHelp")}</p>
+        </ColRow>
         {slackUrl && (
           <a data-panel-row="slack" href={slackUrl} target="_blank" rel="noopener noreferrer" className={cn(rowCls, "hover:bg-ink/[0.03]")}>
             <RowIcon icon={Slack} />
@@ -249,7 +215,6 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
 
       <MoreBotSettings bot={bot} derived={derived} />
 
-      <DefaultBotHideRow bot={bot} />
       {approval.dialogs}
     </div>
   );

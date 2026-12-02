@@ -16,7 +16,7 @@ describe("Jev auxiliary configuration", () => {
   it("can read an older workspace without using its retired providers or dropping unrelated data", () => {
     const cfg = parseStoredConfig({ profile: { name: "Henry" }, decider: { enabled: true, provider: "openrouter", openrouterKey: "old-key" }, cacheKeepWarm: { enabled: true } });
     expect(cfg.profile?.name).toBe("Henry");
-    expect(cfg.decider).toEqual({ enabled: true, provider: "off" });
+    expect(cfg.decider).toEqual({ enabled: false, provider: "off" });
     expect(cfg).not.toHaveProperty("cacheKeepWarm");
   });
 });

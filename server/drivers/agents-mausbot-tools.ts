@@ -5,7 +5,7 @@ import type { ToolCallContext, ToolCallResult } from "./agents-call.ts";
 import type { Json } from "./agents-client.ts";
 import { agentToolAnnotations } from "../agent-tool-policy.ts";
 
-export const MAUSBOT_TOOL_NAMES: ReadonlySet<string> = new Set(["list_unread_notifications", "mark_notifications_read"]);
+export const AI_BOT_TOOL_NAMES: ReadonlySet<string> = new Set(["list_unread_notifications", "mark_notifications_read"]);
 
 export async function callMausBotTool(name: string, args: Json, context: ToolCallContext): Promise<ToolCallResult> {
   const { ok, body } = name === "list_unread_notifications"
@@ -14,7 +14,7 @@ export async function callMausBotTool(name: string, args: Json, context: ToolCal
   return ok ? { text: String(body.text ?? "") } : { text: String(body.error ?? "That could not be done."), isError: true };
 }
 
-export const MAUSBOT_TOOL_DEFINITIONS = [
+export const AI_BOT_TOOL_DEFINITIONS = [
   {
     name: "list_unread_notifications",
     description: "The person's unread notifications, newest first, when they ask what they missed or to tidy them up.",

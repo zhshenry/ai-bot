@@ -208,6 +208,26 @@ describe("POST /api/bots/:id/context", () => {
   });
 });
 
+describe("messages sent to a background execution", () => {
+  it("accepts a replacement while parked for a computer, keeps finished records read-only and refuses a foreign thread", async () => {
+    const { store, bot, threadId, state, post } = await fixture();
+    const execution = store.createTask(bot.id, "Background execution")!;
+    store.patchBot(bot.id, { mainThreadChoice: threadId });
+    expect((await post({ text: "Do not reopen finished work", threadId: execution.threadId })).status).toBe(409);
+    expect(state.accepted).toHaveLength(0);
+    store.setTaskActivity(bot.id, execution.threadId, "parked.computer", true);
+    expect((await post({ text: "Replace the waiting work", threadId: execution.threadId })).status).toBe(202);
+    expect(state.accepted).toHaveLength(1);
+    expect(state.accepted[0]).toMatchObject({ botId: bot.id, threadId: execution.threadId, text: "Replace the waiting work" });
+    store.setTaskActivity(bot.id, execution.threadId, "idle");
+    expect((await post({ text: "Do not reopen it after stopping", threadId: execution.threadId })).status).toBe(409);
+    const foreign = store.createBot({ name: "Another owner" });
+    store.setTaskActivity(foreign.id, foreign.threadId, "parked.computer", true);
+    expect((await post({ text: "Do not send into another bot", threadId: foreign.threadId })).status).toBe(409);
+    expect(state.accepted).toHaveLength(1);
+  });
+});
+
 describe("editing a message with no AI", () => {
   it("says what a Send says on a team, and starts no turn", async () => {
     const line = "Olive needs to connect an AI before bots can answer. I've told them.";
@@ -300,7 +320,7 @@ describe("running a request again where several people write", () => {
     for (const [by, text] of [[PRIYA, "Draft the launch post"], [PRIYA, "Draft the launch note"]] as const) {
       const { store, threadId, state, edit } = await fixture({ ...team({ person: by, admin: false }), ...startedByOther });
       const request = asked(store, threadId);
-      store.appendMessage(threadId, { role: "bot", kind: "activity", tool: { name: "turn interrupted — OpenMausBot restarted", ok: false } });
+      store.appendMessage(threadId, { role: "bot", kind: "activity", tool: { name: "turn interrupted — AI Bot restarted", ok: false } });
       expect((await edit(request.id, { threadId, text })).status).toBe(202);
       expect(state.started).toMatchObject([{ text, opts: { editedMessageId: request.id } }]);
     }

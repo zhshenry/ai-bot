@@ -1,4 +1,3 @@
-// Modified for AI Bot: local workspaces open before AI setup; Settings can replay the welcome.
 import { useEffect, useState } from "react";
 import { emailGateDone } from "@/lib/onboarding-progress";
 import { clearWelcomeDraft } from "@/lib/welcome-draft";
@@ -46,7 +45,7 @@ export function WelcomeGate({ viewer }: { viewer: WelcomeViewer | null }) {
   useEffect(() => {
     if (finished) clearWelcomeDraft();
   }, [finished]);
-  const completeLocal = Boolean(viewer && !viewer.hosted && viewer.canSave && state.connected && !state.welcomeOpen &&
+  const completeLocal = Boolean(viewer && !viewer.hosted && viewer.canSave && state.connected &&
     welcomeDue(state.config, { remoteClient, legacyDone: emailGateDone(), canSave: viewer.canSave, cloudHome: viewer.cloudHome }));
   useEffect(() => {
     if (!completeLocal) return;
@@ -59,14 +58,7 @@ export function WelcomeGate({ viewer }: { viewer: WelcomeViewer | null }) {
   }, [completeLocal, dispatch]);
   if (!viewer) return null;
   if (hostedMember(viewer)) {
-    return remoteClient ? null : (
-      <SharedWorkspaceHint
-        replay={state.welcomeOpen}
-        onClose={() => {
-          if (state.welcomeOpen) dispatch({ type: "toggleWelcome", open: false });
-        }}
-      />
-    );
+    return remoteClient ? null : <SharedWorkspaceHint />;
   }
   const due =
     !dismissed &&
@@ -80,17 +72,14 @@ export function WelcomeGate({ viewer }: { viewer: WelcomeViewer | null }) {
     });
   if (state.appSettingsOpen && (["desktopWorkspaces", "organization"].includes(state.appSettingsSection) ||
     (state.appSettingsSection === "cloudAccount" && state.appSettingsCloudLink > 0))) return null;
-  if (!state.welcomeOpen && !due) return null;
+  if (!due) return null;
   const fallback = state.bots.find((b) => !b.hidden && b.chiefOfStaff) ?? state.bots.find((b) => !b.hidden) ?? null;
-  const replay = state.welcomeOpen && !due;
   return (
     <WelcomeFlow
-      replay={replay}
       hosted={viewer.hosted}
       onDone={(botId) => {
         setDismissed(true);
-        dispatch({ type: "toggleWelcome", open: false });
-        const target = botId ?? (replay ? null : fallback?.id);
+        const target = botId ?? fallback?.id;
         if (target) dispatch({ type: "select", id: target });
       }}
     />

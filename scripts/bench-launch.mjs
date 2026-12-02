@@ -5,7 +5,7 @@
 //   pnpm build && pnpm build:server
 //   node scripts/bench-launch.mjs --root /tmp/ai-bot-bench-launch.XXXXXX [--app CHECKOUT] [--runs 7] [--cold]
 //     [--seed 30,60,300] [--label NAME] [--out FILE] [--no-asar] [--dev] [--server-prof DIR [--server-prof-tail MS]] [--quiet-ms 1500]
-// --app: the checkout whose electron/, dist/ and dist-server/ are measured (this one by default), so two checkouts run
+// --app: the checkout whose electron/, .aibot-scratch/build/ui/ and .aibot-scratch/build/server/ are measured (this one by default), so two checkouts run
 //   under the same bench. --cold: the page cache, its code cache and the server's compile cache are emptied before each
 //   launch (what the first launch after an update does); otherwise one primed profile is reused. --dev: what
 //   `pnpm dev:desktop` starts instead: electron/ from loose files, unpackaged, its page from a Vite dev server already
@@ -38,7 +38,7 @@ if (!values.root || !values.root.includes("ai-bot-bench-")) throw new Error("--r
 mkdirSync(values.root, { recursive: true });
 const root = realpathSync(values.root);
 const appRoot = resolve(values.app);
-for (const needed of ["electron/main.mjs", "dist/index.html", "dist-server/desktop-entry.mjs"]) {
+for (const needed of ["electron/main.mjs", ".aibot-scratch/build/ui/index.html", ".aibot-scratch/build/server/desktop-entry.mjs"]) {
   if (!existsSync(join(appRoot, needed))) throw new Error(`${appRoot} has no ${needed}; run pnpm build && pnpm build:server there`);
 }
 const BENCH_PORTS = [38799, 48799, 58799];
@@ -63,7 +63,7 @@ function stage() {
   if (!ports.includes("[8799, 18799, 28799]")) throw new Error("electron/desktop-ports.mjs no longer lists the ports this bench replaces");
   writeFileSync(portsFile, ports.replace("[8799, 18799, 28799]", JSON.stringify(BENCH_PORTS)));
   mkdirSync(resources, { recursive: true });
-  for (const [name, from] of [["ui", "dist"], ["server", "dist-server"], ["skills", "skills"]]) symlinkSync(join(appRoot, from), join(resources, name));
+  for (const [name, from] of [["ui", ".aibot-scratch/build/ui"], ["server", ".aibot-scratch/build/server"], ["skills", "skills"]]) symlinkSync(join(appRoot, from), join(resources, name));
   const blocker = join(paths.stage, "bench-launch-block.cjs");
   cpSync(join(HERE, "testing", "bench-launch-block.cjs"), blocker);
   let entry = appDir;
@@ -84,7 +84,7 @@ function seed() {
   mkdirSync(join(paths.data, "tmp"), { recursive: true });
   const out = execFileSync(process.execPath, ["--experimental-strip-types", join(appRoot, "scripts", "testing", "bench-desktop-seed.ts"), bots, threads, messages], {
     cwd: appRoot, encoding: "utf8", maxBuffer: 16 * 1024 * 1024,
-    env: { PATH: dirname(process.execPath), HOME: paths.data, OMB_DATA_DIR: paths.data, TMPDIR: join(paths.data, "tmp") },
+    env: { PATH: dirname(process.execPath), HOME: paths.data, AI_BOT_DATA_DIR: paths.data, TMPDIR: join(paths.data, "tmp") },
   });
   const seeded = JSON.parse(out.trim().split("\n").at(-1));
   writeFileSync(join(paths.data, "config.json"), JSON.stringify({
@@ -95,18 +95,18 @@ function seed() {
   return seeded;
 }
 
-const STORAGE = { "omb-email-gate": "skipped", "omb-simple-mode-prompt": "1", "grok-move-2026-11": "1", "teams-2026-11b": "1", "omb-advanced-mode": "0" };
+const STORAGE = { "aibot-email-gate": "skipped", "aibot-simple-mode-prompt": "1", "grok-move-2026-11": "1", "teams-2026-11b": "1", "aibot-advanced-mode": "0" };
 const electron = require("electron");
 const DEV_PAGE_PORT = BENCH_PORTS[0] - 3600;
 const fixtureEnv = () => ({
   PATH: dirname(process.execPath), HOME: paths.home, CFFIXED_USER_HOME: paths.home, TMPDIR: paths.tmp, LANG: process.env.LANG ?? "en_US.UTF-8",
-  OMB_DATA_DIR: paths.data, OMB_WEBHOOK_PORT: String(BENCH_PORTS[0] + 1), OMB_TEST_SEALED_PATH: "1", OMB_DISABLE_ANNOUNCEMENTS: "1", FAKE_CLAUDE_MODE: "happy",
-  OMB_BENCH_EGRESS_LOG: paths.egress, ...(values["server-prof"] ? { OMB_BENCH_SERVER_PROF: resolve(values["server-prof"]), OMB_BENCH_SERVER_PROF_TAIL_MS: values["server-prof-tail"] } : {}),
+  AI_BOT_DATA_DIR: paths.data, AI_BOT_WEBHOOK_PORT: String(BENCH_PORTS[0] + 1), AI_BOT_TEST_SEALED_PATH: "1", AI_BOT_DISABLE_ANNOUNCEMENTS: "1", FAKE_CLAUDE_MODE: "happy",
+  AI_BOT_BENCH_EGRESS_LOG: paths.egress, ...(values["server-prof"] ? { AI_BOT_BENCH_SERVER_PROF: resolve(values["server-prof"]), AI_BOT_BENCH_SERVER_PROF_TAIL_MS: values["server-prof-tail"] } : {}),
 });
 const answers = (url) => new Promise((done) => { const request = httpGet(url, (response) => { response.resume(); done(response.statusCode < 500); }); request.on("error", () => done(false)); request.setTimeout(2000, () => request.destroy()); });
 const devChildren = [];
 async function startDevServers() {
-  const env = { ...fixtureEnv(), OMB_PORT: String(BENCH_PORTS[0]), OMB_UI_PORT: String(DEV_PAGE_PORT) };
+  const env = { ...fixtureEnv(), AI_BOT_PORT: String(BENCH_PORTS[0]), AI_BOT_UI_PORT: String(DEV_PAGE_PORT) };
   devChildren.push(spawn(process.execPath, ["--require", staged.blocker, "--experimental-strip-types", join(appRoot, "server", "dev-server.ts")], { cwd: appRoot, env, stdio: "ignore" }));
   devChildren.push(spawn(process.execPath, [join(appRoot, "node_modules", "vite", "bin", "vite.js"), "--strictPort"], { cwd: appRoot, env, stdio: "ignore" }));
   for (const url of [`http://127.0.0.1:${BENCH_PORTS[0]}/api/health`, `http://127.0.0.1:${DEV_PAGE_PORT}/`]) {
@@ -130,7 +130,7 @@ function launch(name, { prime = false, screenshot = false } = {}) {
     ...(screenshot ? { screenshot: join(paths.results, `${values.label}-${name}.png`) } : {}),
   };
   const env = {
-    ...fixtureEnv(), OMB_BENCH_LAUNCH: JSON.stringify(config), NODE_OPTIONS: `--require ${staged.blocker}`,
+    ...fixtureEnv(), AI_BOT_BENCH_LAUNCH: JSON.stringify(config), NODE_OPTIONS: `--require ${staged.blocker}`,
     ...(values.dev ? { ELECTRON_START_URL: `http://127.0.0.1:${DEV_PAGE_PORT}` } : {}),
   };
   const args = [staged.entry, "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1 , EXCLUDE localhost", `--user-data-dir=${paths.userData}`];

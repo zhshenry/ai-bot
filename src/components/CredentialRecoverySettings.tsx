@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import type { CredentialRecoveryKind, CredentialRecoveryPreview, CredentialRecoveryStatus } from "../../shared/credential-recovery";
+import { CREDENTIAL_BACKUP_EXTENSIONS } from "../../shared/storage-identity.mjs";
 import { api } from "@/state/api";
 import { t } from "@/lib/i18n";
 import { credentialFile, credentialRecoveryRequest, downloadCredentialBackup, previewCredentialRecovery } from "@/lib/credential-recovery";
@@ -145,7 +146,7 @@ export function CredentialRecoverySettings({ onRestored }: { onRestored?: () => 
       </> : <form noValidate className="flex min-w-0 flex-col gap-4" onSubmit={submit}>
         {mode === "import" && <SettingsField label={t("backup.file")}>
           <div className="flex min-w-0 items-center gap-3">
-            <input ref={fileInput} type="file" accept=".ombcreds" className="sr-only" tabIndex={-1} disabled={busy} onChange={event => { setFile(event.target.files?.[0] ?? null); setPassword(""); setPreview(null); setReplacement(false); setError(null); }} />
+            <input ref={fileInput} type="file" accept={CREDENTIAL_BACKUP_EXTENSIONS.join(",")} className="sr-only" tabIndex={-1} disabled={busy} onChange={event => { setFile(event.target.files?.[0] ?? null); setPassword(""); setPreview(null); setReplacement(false); setError(null); }} />
             <button type="button" className="ui-button shrink-0" disabled={busy} onClick={() => fileInput.current?.click()}>{t("backup.chooseFile")}</button>
             <span className="min-w-0 break-all text-[13px] text-ink-secondary">{file?.name ?? t("backup.noFile")}</span>
           </div>

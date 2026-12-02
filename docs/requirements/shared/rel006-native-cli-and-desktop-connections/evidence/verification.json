@@ -1,0 +1,257 @@
+{
+  "date": "2026-11-29",
+  "scope": "CLI and desktop app engine source connections",
+  "types": {
+    "frontend": "passed",
+    "server": "passed"
+  },
+  "build": "passed, isolated UI output",
+  "lint": "passed for changed modules",
+  "localeCheck": "passed",
+  "tests": {
+    "totals": {
+      "passed": 426,
+      "failed": 2,
+      "skipped": 11
+    },
+    "byFile": [
+      {
+        "file": "server/built-in-instances.test.ts",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/codex-desktop.test.ts",
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/config.test.ts",
+        "passed": 222,
+        "failed": 0,
+        "skipped": 2
+      },
+      {
+        "file": "server/native-apps.test.ts",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/native-cli-apps.test.ts",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/native-cli-config.test.ts",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/native-cli-drivers.test.ts",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/native-cli-provider.test.ts",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/native-desktop.test.ts",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "src/components/NativeCliSettings.dom.test.ts",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "src/components/PluginsPanel.native.test.ts",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/drivers/pi-agent.test.ts",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/routes/instances.test.ts",
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "src/components/settings/place-status.test.ts",
+        "passed": 4,
+        "failed": 1,
+        "skipped": 0
+      },
+      {
+        "file": "src/components/settings/PlaceStatusRows.dom.test.ts",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/harness/registry.test.ts",
+        "passed": 30,
+        "failed": 0,
+        "skipped": 9
+      },
+      {
+        "file": "src/components/PluginsPanel.i18n.test.ts",
+        "passed": 4,
+        "failed": 1,
+        "skipped": 0
+      }
+    ],
+    "failures": [
+      {
+        "file": "src/components/settings/place-status.test.ts",
+        "name": "the Status rows on This computer reads the same states in Chinese",
+        "error": "AssertionError: expected '机器人现在无法使用这台电脑。请重启 AI Bot；如果没有解决，请打开「设…' to contain '「设置 → 这个应用 → 帮助」'"
+      },
+      {
+        "file": "src/components/PluginsPanel.i18n.test.ts",
+        "name": "plugins modal translation does not render retired hosted app cards in Chinese",
+        "error": "AssertionError: expected '<link rel=\"preload\" as=\"image\" href=\"…' not to contain 'data-app-tile'"
+      }
+    ],
+    "initialSixFileBaseline": {
+      "passed": 74,
+      "failed": 0
+    },
+    "translationBeforeSnapshots": {
+      "passed": 4,
+      "failed": 1
+    }
+  },
+  "ui": {
+    "status": "passed",
+    "scope": "actual app renderer and HTTP API in temporary data; exact owned program paths mapped to repository fake Codex app-server; no real vendor accounts",
+    "browser": "Browser plugin and Playwright absent; repository isolated Electron/CDP helper reused",
+    "checks": [
+      "startup migration persisted the legacy Desktop path and connection, leaving CLI disconnected",
+      "seven CLI and four Desktop cards render with separate source status",
+      "each source connects and disconnects independently through its real card and API",
+      "program picker filters the other source; Escape cancels editing; saving its path disconnects only Desktop",
+      "HTTP API rejects paths from the other source",
+      "both connections read their native model configuration and fake app-server catalog",
+      "search finds only the chosen source and restores both groups after an empty result",
+      "missing Desktop engine shows a retryable error and stays disconnected",
+      "430px layout retains both groups and expanded long Desktop paths without horizontal overflow",
+      "a new isolated server loading saved native config preserves the Desktop disconnection and selected path"
+    ],
+    "models": {
+      "cli": [
+        "cli-default",
+        "fixture-model",
+        "gpt-fake-default",
+        "gpt-page-two"
+      ],
+      "desktop": [
+        "cli-default",
+        "fixture-model",
+        "gpt-fake-default",
+        "gpt-page-two"
+      ]
+    },
+    "keyboardLimit": "The native OS picker arrow-selection could not be exercised in the hidden Electron window; selection/change and Escape were verified separately.",
+    "launches": {
+      "cli:exec:--version": 17,
+      "desktop:exec:--version": 22,
+      "cli:spawn:app-server": 1,
+      "desktop:spawn:app-server": 1
+    }
+  },
+  "localDiscovery": {
+    "scope": "read-only installed-program metadata, no authentication or task execution",
+    "results": [
+      {
+        "id": "claude",
+        "source": "cli",
+        "count": 1,
+        "allMatch": true
+      },
+      {
+        "id": "codex",
+        "source": "cli",
+        "count": 0,
+        "allMatch": true
+      },
+      {
+        "id": "grok",
+        "source": "cli",
+        "count": 1,
+        "allMatch": true
+      },
+      {
+        "id": "cursor",
+        "source": "cli",
+        "count": 0,
+        "allMatch": true
+      },
+      {
+        "id": "pi",
+        "source": "cli",
+        "count": 0,
+        "allMatch": true
+      },
+      {
+        "id": "deepseek",
+        "source": "cli",
+        "count": 0,
+        "allMatch": true
+      },
+      {
+        "id": "hermes",
+        "source": "cli",
+        "count": 0,
+        "allMatch": true
+      },
+      {
+        "id": "claude-desktop",
+        "source": "desktop",
+        "count": 1,
+        "allMatch": true
+      },
+      {
+        "id": "codex-desktop",
+        "source": "desktop",
+        "count": 2,
+        "allMatch": true
+      },
+      {
+        "id": "cursor-desktop",
+        "source": "desktop",
+        "count": 1,
+        "allMatch": true
+      },
+      {
+        "id": "deepseek-desktop",
+        "source": "desktop",
+        "count": 1,
+        "allMatch": true
+      }
+    ]
+  },
+  "release": {
+    "committed": false,
+    "pushed": false,
+    "packaged": false,
+    "installedAppUpdated": false
+  }
+}

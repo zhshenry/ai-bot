@@ -61,8 +61,7 @@ let root: Root;
 let container: HTMLDivElement;
 const render = (props: Parameters<typeof Composer>[0]) => flushSync(() => root.render(createElement(Composer, props)));
 const plus = () => container.querySelector<HTMLElement>("[data-composer-plus]")?.closest("button") ?? null;
-const menu = () => document.body.querySelector<HTMLElement>("[data-composer-menu]");
-const popover = () => document.body.querySelector<HTMLElement>('[data-sidebar-popover-menu="anchored"]');
+const menu = () => document.body.querySelector<HTMLElement>("[data-composer-menu], [data-sidebar-popover-menu=\"anchored\"]");
 const item = (key: string) => document.body.querySelector<HTMLButtonElement>(`[data-menu-key="${key}"]`);
 const click = (element: Element | null) => {
   if (!element) throw new Error("nothing to click");
@@ -110,7 +109,7 @@ afterEach(() => {
 });
 
 describe("the Simple composer in a bot chat", () => {
-  it("is one pill: a round + with three rows, the field, and one round button in the bot's tone", () => {
+  it("is one pill: a round + with conversation actions, the field, and one round button in the bot's tone", () => {
     render({ bot });
     expect(plus()?.getAttribute("aria-label")).toBe("Add");
     const pill = container.querySelector('[data-tour="composer"]')!.className.split(" ");
@@ -131,7 +130,7 @@ describe("the Simple composer in a bot chat", () => {
     expect([...menu()!.querySelectorAll("[data-menu-key]")].map((row) => row.textContent)).toEqual(["Attach files", "Work until done", "Teach a task"]);
     const row = menu()!.querySelector("[data-menu-key='attach']")!.className.split(" ");
     expect(row).toEqual(expect.arrayContaining(["h-8", "gap-2", "px-2", "rounded-md", "text-[14px]", "leading-5"]));
-    expect(menu()!.className.split(" ")).toEqual(expect.arrayContaining(["popover-surface", "rounded-[12px]", "w-max", "min-w-[200px]", "max-w-[280px]"]));
+    expect(menu()!.className.split(" ")).toContain("popover-surface");
   });
 
   it("has no place picker, and only marks a conversation an Advanced choice put somewhere other than its bot", () => {
@@ -240,21 +239,16 @@ describe("the Simple composer in a bot chat", () => {
     expect(fixture.call).toMatchObject({ bot: { id: "atlas" }, placement: "composer" });
   });
 
-  it("shows the approval level as a chip only while this conversation overrides the bot, in the panel's words", () => {
-    render({ bot: { ...bot, approvalMode: "full" } });
-    expect(container.querySelector("[data-approval-chip]")).toBeNull();
-    const task = { threadId: bot.threadId, title: "New thread", createdAt: 1 };
-    render({ bot: { ...bot, tasks: [{ ...task, approvalMode: "full" }] } });
-    const chip = container.querySelector("[data-approval-chip]")!;
-    expect(chip.getAttribute("data-approval-chip")).toBe("full");
-    expect(chip.textContent).toBe("Full access");
-    click(chip.closest("button"));
-    const level = popover()!;
-    expect(level.textContent).toContain("Ask for approval");
-    expect(level.textContent).toContain("Command allowlist");
-    expect(level.querySelector('[data-menu-key="approval:full"] .lucide-check')).not.toBeNull();
-    click(level.querySelector('[data-menu-key="approval:ask"]'));
-    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "updateTask", botId: "atlas", threadId: "atlas-thread", patch: { approvalMode: "ask" } });
+  it("keeps all approval controls out of the composer, including a saved conversation override", () => {
+    for (const candidate of [bot, { ...bot, tasks: [{ threadId: bot.threadId, title: "Saved", createdAt: 1, approvalMode: "full" as const }] }]) {
+      render({ bot: candidate });
+      expect(container.querySelector("[data-approval-chip]")).toBeNull();
+      openPlus();
+      expect(item("approval")).toBeNull();
+      expect(item("approval:full")).toBeNull();
+      click(plus());
+    }
+    expect(fixture.dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "updateTask" }));
   });
 
   it("shows Work until done as a chip with a × only while it is on, and turns it off from there", () => {

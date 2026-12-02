@@ -24,7 +24,7 @@ describe("cloudflared download retries", () => {
 
   function mockDownload() {
     vi.useFakeTimers();
-    vi.stubEnv("OMB_CLOUDFLARED_ARCHIVE_DIR", "");
+    vi.stubEnv("AI_BOT_CLOUDFLARED_ARCHIVE_DIR", "");
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
@@ -74,18 +74,6 @@ describe("cloudflared download retries", () => {
 });
 
 const PINNED_ASSETS = {
-  "darwin-arm64": {
-    name: "cloudflared-darwin-arm64.tgz",
-    sha256: "1165d14b6f6360a3b8c283d7d1100024d6ec7cd9bc9e32519e96150645f3ec55",
-    binarySha256: "f249139e0541fa589c987397d867cc16c83ab1236d31eb6782f2e4552ee9cf80",
-    archive: true,
-  },
-  "darwin-x64": {
-    name: "cloudflared-darwin-amd64.tgz",
-    sha256: "81b7b85f2376815c4f59b1aa323887b62e16ce8b67555c2e1577dc23f2a82000",
-    binarySha256: "947e2942d6a59922d80190d23b12f3ade8da16e23e3bd937182a48993b7c00db",
-    archive: true,
-  },
   "linux-x64": {
     name: "cloudflared-linux-amd64",
     sha256: "053b80b0a23031a038fdbf3c073f59f82b8f1f152aa67971d7383ffafc0dbab0",
@@ -128,22 +116,24 @@ function executableFixture(target) {
 describe("pinned cloudflared packaging", () => {
 
   it("stages the exact current target for development and self-hosting", () => {
-    expect(targetForCurrentHost("win32", "arm64")).toBe("darwin-arm64");
-    expect(targetForCurrentHost("win32", "x64")).toBe("darwin-x64");
+    expect(() => targetForCurrentHost("win32", "arm64")).toThrow(/unsupported/);
     expect(targetForCurrentHost("linux", "x64")).toBe("linux-x64");
     expect(targetForCurrentHost("linux", "arm64")).toBe("linux-arm64");
     expect(targetForCurrentHost("win32", "x64")).toBe("win32-x64");
-    expect(targetsForPreparation({ current: true, platform: "win32", arch: "arm64" })).toEqual([
-      "darwin-arm64",
+    expect(targetsForPreparation({ current: true, platform: "win32", arch: "x64" })).toEqual([
+      "win32-x64",
     ]);
     expect(targetsForPreparation({ current: false, platform: "win32", arch: "arm64" })).toEqual([
-      "darwin-arm64",
-      "darwin-x64",
+      "win32-x64",
     ]);
     expect(targetsForPreparation({ current: true, platform: "linux", arch: "arm64" })).toEqual([
       "linux-arm64",
     ]);
     expect(() => targetForCurrentHost("linux", "arm")).toThrow(/unsupported/);
+    for (const arch of ["x64", "arm64"]) {
+      expect(() => targetForCurrentHost("darwin", arch)).toThrow(/unsupported/);
+      expect(() => targetsForPreparation({ current: false, platform: "darwin", arch })).toThrow(/unsupported/);
+    }
   });
 
   it("accepts only the documented current-target CLI option", () => {
@@ -151,15 +141,15 @@ describe("pinned cloudflared packaging", () => {
     expect(parsePrepareCloudflaredArgs(["--current"])).toEqual({ current: true });
     expect(() => parsePrepareCloudflaredArgs(["--all"])).toThrow(/Usage:/);
     expect(() => parsePrepareCloudflaredArgs(["--current", "--current"])).toThrow(/Usage:/);
-    // `openmausbot serve --tunnel` stages into its data dir
-    expect(parsePrepareCloudflaredArgs(["--current", "--root", "/srv/omb"])).toEqual({ current: true, root: "/srv/omb" });
+    // `ai-bot serve --tunnel` stages into its data dir
+    expect(parsePrepareCloudflaredArgs(["--current", "--root", "/srv/aibot"])).toEqual({ current: true, root: "/srv/aibot" });
     expect(() => parsePrepareCloudflaredArgs(["--root"])).toThrow(/Usage:/);
     expect(() => parsePrepareCloudflaredArgs(["--root", "/a", "--root", "/b"])).toThrow(/Usage:/);
   });
 
-  it("stages the current target for development without narrowing package preparation", () => {
+  it("uses the app launcher while keeping package preparation explicit", () => {
     expect(packageJson.scripts["dev:desktop"]).toBe(
-      "node scripts/prepare-cloudflared.mjs --current && electron .",
+      "node scripts/start-ai-bot.mjs --dev",
     );
     expect(packageJson.scripts["build:cloudflared"]).toBe(
       "node scripts/prepare-cloudflared.mjs",
@@ -182,13 +172,14 @@ describe("pinned cloudflared packaging", () => {
     for (const target of Object.keys(PINNED_ASSETS)) {
       expect(executableTarget(executableFixture(target))).toBe(target);
     }
+    for (const target of ["darwin-arm64", "darwin-x64"]) expect(() => executableTarget(executableFixture(target))).toThrow(/unsupported/);
     expect(() => executableTarget(Buffer.from("not an executable"))).toThrow(/unsupported/);
   });
 
   it("checks architecture before accepting a pinned executable", () => {
-    const bytes = executableFixture("darwin-arm64");
-    expect(() => verifyPinnedBinary(bytes, "darwin-x64")).toThrow(/architecture mismatch/);
-    expect(() => verifyPinnedBinary(bytes, "darwin-arm64")).toThrow(/SHA-256 verification/);
+    const bytes = executableFixture("win32-x64");
+    expect(() => verifyPinnedBinary(bytes, "linux-x64")).toThrow(/architecture mismatch/);
+    expect(() => verifyPinnedBinary(bytes, "win32-x64")).toThrow(/SHA-256 verification/);
   });
 
   it.each(["linux-x64", "linux-arm64"])("rejects the wrong architecture and unpinned bytes for %s", (target) => {

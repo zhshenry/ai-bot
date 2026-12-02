@@ -50,7 +50,7 @@ describe("the connected apps as one bot sees them", () => {
     const connected = inventory({ gmail: true, slack: true });
     const scoped = botAppsFrom({ connectorScopes: { apps: { gmail: "read" } } }, connected, cards).apps;
     expect(scoped.map((app) => app.scope)).toEqual(["read", null]);
-    const off = botAppsFrom({ composio: false }, connected, cards).apps;
+    const off = botAppsFrom({ connectorScopes: { apps: {} } }, connected, cards).apps;
     expect(off.map((app) => app.scope)).toEqual([null, null]);
   });
 
@@ -69,7 +69,7 @@ describe("the connected apps as one bot sees them", () => {
     const connected = inventory({ gmail: true });
     expect(botAppsFrom({ connectorScopes: { apps: { email: "read" } } }, connected, cards, email("connected")).apps.map((app) => [app.slug, app.scope]))
       .toEqual([["email", "read"], ["gmail", null]]);
-    expect(botAppsFrom({ composio: false }, connected, cards, email("connected")).apps.map((app) => app.scope)).toEqual([null, null]);
+    expect(botAppsFrom({ connectorScopes: { apps: {} } }, connected, cards, email("connected")).apps.map((app) => app.scope)).toEqual([null, null]);
   });
 
   it("still says it does not know when the account store is unreadable, even with a mailbox connected", () => {

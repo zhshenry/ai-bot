@@ -119,13 +119,14 @@ describe("avatar image generation", () => {
   it("reports the legacy OpenAI default and only the selected provider's readiness", () => {
     expect(avatarImageStatus({})).toEqual({
       provider: "openai", configured: false, model: "gpt-image-2", customUrl: "", customModel: "",
-      primary: { provider: "openai", model: "gpt-image-2", configured: false }, fallback: null, ready: false, maxPerTurn: 4,
+      primary: { provider: "openai", model: "gpt-image-2", configured: false }, ready: false, maxPerTurn: 4,
       openaiConfigured: false, xaiConfigured: false, customKeyConfigured: false, geminiConfigured: false, openrouterConfigured: false,
       seedreamConfigured: false, bailianConfigured: false, siliconflowConfigured: false,
       seedreamUrl: "https://ark.cn-beijing.volces.com/api/v3", bailianUrl: "https://dashscope.aliyuncs.com/api/v1",
     });
-    expect(avatarImageStatus({ imageGen: { key: "k", primary: { provider: "gemini" }, fallback: { provider: "openai" } } })).toMatchObject({
-      primary: { provider: "gemini", configured: false }, fallback: { provider: "openai", configured: true }, ready: true,
+    const legacy = { imageGen: { key: "k", primary: { provider: "gemini" as const }, fallback: { provider: "openai" } } };
+    expect(avatarImageStatus(legacy)).toMatchObject({
+      primary: { provider: "gemini", configured: false }, ready: false,
     });
     expect(avatarImageStatus(OPENAI).configured).toBe(true);
     expect(avatarImageStatus({ xai: { key: "xai-secret" } }).configured).toBe(false);

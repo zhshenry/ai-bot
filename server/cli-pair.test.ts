@@ -38,7 +38,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   // The shared test setup supplies a throwaway HOME before module imports.
   dataDir = mkdtempSync(join(process.env.HOME!, "cli-pair-"));
-  vi.stubEnv("OMB_DATA_DIR", dataDir);
+  vi.stubEnv("AI_BOT_DATA_DIR", dataDir);
   options = { command: "pair", port: 18451, dataDir, tunnel: false, client: false, pair: true, json: false };
   publicUrl = advertisedOrigin;
   remoteWorkspaceId = workspaceId;
@@ -152,7 +152,7 @@ describe("ai-bot pair", () => {
 });
 
 describe("browser sign-in links", () => {
-  const credential = `omb_pair_${"b".repeat(43)}`;
+  const credential = `aibot_pair_${"b".repeat(43)}`;
   const serverName = "Miguel's computer";
   const pairingResponse = (fields: Record<string, unknown>) => {
     fetchMock.mockImplementation(async (input, init) => {
@@ -166,9 +166,9 @@ describe("browser sign-in links", () => {
   };
 
   it("keeps a proxy path in the web link", async () => {
-    pairingResponse({ url: `https://proxy.example.test/omb/pair#code=${code}`, inviteUrl: null });
+    pairingResponse({ url: `https://proxy.example.test/aibot/pair#code=${code}`, inviteUrl: null });
     expect(await runPair({ ...options, label: "Pixel" })).toBe(0);
-    expect(printed()).toContain(`https://proxy.example.test/omb/pair#code=${code}`);
+    expect(printed()).toContain(`https://proxy.example.test/aibot/pair#code=${code}`);
   });
 });
 

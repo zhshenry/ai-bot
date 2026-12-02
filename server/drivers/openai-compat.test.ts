@@ -115,7 +115,7 @@ describe("OpenAICompatDriver", () => {
     const before = process.env.OPENAI_COMPAT_MODEL;
     process.env.OPENAI_COMPAT_MODEL = "meta-llama/llama-3.3-70b-instruct";
     try {
-      const config = OpenAICompatDriver.decodeConfig({ url: "https://api.openai.com/v1", apiKeyEnv: "OMB_OPENAI_API_KEY", catalog: "openai" });
+      const config = OpenAICompatDriver.decodeConfig({ url: "https://api.openai.com/v1", apiKeyEnv: "AI_BOT_OPENAI_API_KEY", catalog: "openai" });
       expect(config).toMatchObject({ url: "https://api.openai.com/v1", catalog: "openai" });
       expect(config.model).toBeUndefined();
       const inst = await OpenAICompatDriver.create({
@@ -144,8 +144,8 @@ describe("OpenAICompatDriver", () => {
     ] }), { status: 200 })));
     const inst = await OpenAICompatDriver.create({
       instanceId: "openai", displayName: "OpenAI", enabled: true,
-      config: OpenAICompatDriver.decodeConfig({ url: "https://api.openai.com/v1", apiKeyEnv: "OMB_OPENAI_API_KEY", catalog: "openai" }),
-      environment: { OMB_OPENAI_API_KEY: "sk-fixture" },
+      config: OpenAICompatDriver.decodeConfig({ url: "https://api.openai.com/v1", apiKeyEnv: "AI_BOT_OPENAI_API_KEY", catalog: "openai" }),
+      environment: { AI_BOT_OPENAI_API_KEY: "sk-fixture" },
     });
     await vi.waitFor(() => expect(inst.models.options.map((option) => option.id)).toEqual(["gpt-5", "o3", "gpt-4.1"]));
     expect(inst.models.options.every((option) => !option.custom)).toBe(true);
@@ -174,7 +174,7 @@ describe("OpenAICompatDriver", () => {
   });
 
   it("sends an attached video to Gemini as the clip itself, and to no other server", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-gemini-video-"));
+    const dir = mkdtempSync(join(tmpdir(), "aibot-gemini-video-"));
     const clip = join(dir, "clip.mp4");
     writeFileSync(clip, Buffer.from("00000018667479706d703432", "hex"));
     const bodies: string[] = [];
@@ -233,16 +233,16 @@ describe("OpenAICompatDriver", () => {
     await inst.dispose();
   });
 
-  it("sends setup to Settings → AI → Providers instead of a terminal", async () => {
+  it("sends setup to Settings → AI → Model connections instead of a terminal", async () => {
     expect(OpenAICompatDriver.install?.command).toBeUndefined();
     expect(OpenAICompatDriver.install?.settings).toBe("connections");
-    expect(OpenAICompatDriver.install?.signInCommand).toContain("Settings → AI → Providers");
+    expect(OpenAICompatDriver.install?.signInCommand).toContain("Settings → AI → Model connections");
     const inst = await OpenAICompatDriver.create({
       instanceId: "test-setup", displayName: "Router", enabled: true,
       config: { url: "https://openrouter.ai/api/v1", apiKeyEnv: "OPENAI_COMPAT_API_KEY" }, environment: {},
     });
     const snap = await inst.snapshot();
-    expect(snap).toMatchObject({ state: "unavailable", reason: expect.stringContaining("Settings → AI → Providers") });
+    expect(snap).toMatchObject({ state: "unavailable", reason: expect.stringContaining("Settings → AI → Model connections") });
     expect(JSON.stringify(snap)).not.toContain("config.json");
     await inst.dispose();
   });
@@ -273,7 +273,7 @@ describe("OpenAICompatDriver", () => {
   });
 
   it("keeps the desktop store's workspace key away from an instance with its own URL", async () => {
-    vi.stubEnv("OMB_DESKTOP_PARENT", "1");
+    vi.stubEnv("AI_BOT_DESKTOP_PARENT", "1");
     process.env.OPENAI_COMPAT_API_KEY = "sk-or-STORE";
     const seen: string[] = [];
     vi.stubGlobal("fetch", vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
@@ -880,7 +880,7 @@ describe("OpenAICompatDriver", () => {
     ]);
     expect(messages.at(-1)).toEqual({
       role: "user",
-      content: "Context from OpenMausBot updated since this conversation started; it replaces any earlier copy:\n\nMemory: likes quiet hours.\n\nhello",
+      content: "Context from AI Bot updated since this conversation started; it replaces any earlier copy:\n\nMemory: likes quiet hours.\n\nhello",
     });
 
     await inst.adapter.sendTurn({
@@ -897,7 +897,7 @@ describe("OpenAICompatDriver", () => {
   });
 
   describe("replays what each earlier user message actually carried", () => {
-    const NOTE = "Context from OpenMausBot updated since this conversation started; it replaces any earlier copy:\n\n";
+    const NOTE = "Context from AI Bot updated since this conversation started; it replaces any earlier copy:\n\n";
     // index.ts stamps the turn text (clock, recall) but stores only what the person typed.
     const clock = (minute: string) => `Current time when this message was sent: Friday, 2026-10-09 18:${minute} UTC (UTC+00:00).\n\n`;
 
@@ -981,7 +981,7 @@ describe("OpenAICompatDriver", () => {
       expect(third.slice(0, second.length)).toEqual(second);
       expect(third.at(-1)).toEqual({
         role: "user",
-        content: "The OpenMausBot context notes from earlier in this conversation have been cleared; the standing instructions still apply.\n\nagain",
+        content: "The AI Bot context notes from earlier in this conversation have been cleared; the standing instructions still apply.\n\nagain",
       });
       await done();
     });

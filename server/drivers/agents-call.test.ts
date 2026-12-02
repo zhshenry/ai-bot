@@ -395,7 +395,7 @@ describe("memory_update", () => {
     const ctx = context({ botId: bot, client: harness(bot) });
     expect((await callTool("memory_update", { action: "append", text: "The person prefers short answers" }, ctx)).isError).toBeFalsy();
     await callTool("memory_update", { action: "append", text: "The person is in India (IST)" }, ctx);
-    writeMemoryTopic(bot, "work.md", "---\ntitle: work\naliases: [job, short answers]\n---\n- 2026-10-27 · from chat \"Remember: short answers\" (noticed) · The person wants short answers at work\n- 2026-10-27 · The person works on OpenMausBot\n");
+    writeMemoryTopic(bot, "work.md", "---\ntitle: work\naliases: [job, short answers]\n---\n- 2026-10-27 · from chat \"Remember: short answers\" (noticed) · The person wants short answers at work\n- 2026-10-27 · The person works on AI Bot\n");
     profile.aboutMe = "I live in Pune.\n- 2026-10-27 · learned by Scout · The person prefers short answers";
 
     const forgot = await callTool("memory_update", { action: "forget", old_text: "short answers" }, ctx);
@@ -497,56 +497,35 @@ describe("propose_team_memory", () => {
       },
     }));
     expect(result.isError).not.toBe(true);
-    expect(result.text).toContain("Applied the team memory entry for OKR.");
+    expect(result.text).toContain("Applied the account-shared memory entry for OKR.");
     expect(result.text).not.toContain("confirmation card");
   });
 });
 
-describe("X research tools", () => {
-  const ROUTES = { x_search: "search", x_user_posts: "user-posts", x_post: "post", x_profile: "profile" } as const;
-
-  it("sends each tool's arguments to its route and returns the JSON the route gave", async () => {
-    for (const [tool, route] of Object.entries(ROUTES)) {
-      const calls: Array<{ path: string; body: unknown }> = [];
-      const result = await callTool(tool, { query: "maus", handle: "@maus", post: "42" }, context({
-        client: {
-          api: async () => ({}),
-          apiResponse: async (path, init) => {
-            calls.push({ path, body: JSON.parse(String(init?.body)) });
-            return { ok: true, status: 200, body: { posts: [{ id: "1" }], more: false } };
-          },
-        },
-      }));
-      expect(calls).toEqual([{ path: `/api/internal/x/${route}`, body: { query: "maus", handle: "@maus", post: "42" } }]);
-      expect(result.isError).toBeUndefined();
-      expect(JSON.parse(result.text)).toEqual({ posts: [{ id: "1" }], more: false });
-    }
-  });
-
-  it("hands the bot the route's own sentence when it refuses", async () => {
-    const result = await callTool("x_search", { query: "maus" }, context({
-      client: {
-        api: async () => ({}),
-        apiResponse: async () => ({ ok: false, status: 403, body: { error: "X research is off for this bot. Turn it on in this bot's settings under Access." } }),
-      },
-    }));
-    expect(result).toEqual({ text: "X research is off for this bot. Turn it on in this bot's settings under Access.", isError: true });
+describe("unsupported research tools", () => {
+  it.each(["x_search", "x_user_posts", "x_post", "x_profile"])("refuses %s before any request", async (name) => {
+    const calls: string[] = [];
+    const result = await callTool(name, { query: "fixture", handle: "@fixture", post: "42" }, context({ client: {
+      api: async (path) => { calls.push(path); return {}; },
+      apiResponse: async (path) => { calls.push(path); return { ok: true, status: 200, body: {} }; },
+    } }));
+    expect(result).toEqual({ text: "Unknown tool: " + name, isError: true });
+    expect(calls).toEqual([]);
   });
 });
 
-describe("page tools", () => {
-  it("send the tool's arguments to their internal routes and hand back the sentence, or the refusal as an error", async () => {
-    const calls: Array<{ path: string; body: unknown }> = [];
-    const answers = [{ ok: true, status: 200, body: { ok: true, text: "Published “Bake sale” at https://abcdefghijklmnopqrstuvwxyz.mausbot.page/" } },
-      { ok: false, status: 402, body: { error: "You’ve used your 5 free pages. MausBot Cloud gives you more, and pages without the badge." } }];
-    const client = { api: async () => ({}), apiResponse: async (path: string, init?: RequestInit) => { calls.push({ path, body: JSON.parse(String(init?.body)) }); return answers.shift()!; } };
-    expect(await callTool("publish_page", { path: "site", title: "Bake sale" }, context({ client }))).toEqual({ text: "Published “Bake sale” at https://abcdefghijklmnopqrstuvwxyz.mausbot.page/" });
-    expect(await callTool("unpublish_page", { page_id: "abcdefghijklmnopqrstuvwxyz" }, context({ client })))
-      .toEqual({ text: "You’ve used your 5 free pages. MausBot Cloud gives you more, and pages without the badge.", isError: true });
-    expect(calls).toEqual([{ path: "/api/internal/pages/publish", body: { path: "site", title: "Bake sale" } },
-      { path: "/api/internal/pages/unpublish", body: { page_id: "abcdefghijklmnopqrstuvwxyz" } }]);
+describe("unsupported publishing tools", () => {
+  it.each(["publish_page", "unpublish_page", "publish_app", "check_app_hosting"])("refuses %s before any request", async (name) => {
+    const calls: string[] = [];
+    const result = await callTool(name, { path: "site", title: "Fixture" }, context({ client: {
+      api: async (path) => { calls.push(path); return {}; },
+      apiResponse: async (path) => { calls.push(path); return { ok: true, status: 200, body: {} }; },
+    } }));
+    expect(result).toEqual({ text: "App publishing is not available.", isError: true });
+    expect(calls).toEqual([]);
   });
 });
+
 describe("coordinate_bots", () => {
   const BASE = { bot_ids: ["bot-scout"], message: "Review the draft." };
 
@@ -774,7 +753,7 @@ describe("reset_cloud_computer", () => {
   it("is mounted only where a cloud computer can be had, and names another bot only for a Chief", () => {
     const tool = (env: Record<string, string>) => availableTools(catalogProfileFromEnv(env)).find((entry) => entry.name === "reset_cloud_computer");
     expect(tool({})).toBeUndefined();
-    expect(Object.keys(tool({ OMB_MEETINGS: "1" })?.inputSchema.properties ?? {})).toEqual(["why"]);
-    expect(Object.keys(tool({ OMB_MEETINGS: "1", OMB_CHIEF_OF_STAFF: "1" })?.inputSchema.properties ?? {})).toEqual(["why", "for_bot_id"]);
+    expect(Object.keys(tool({ AI_BOT_MEETINGS: "1" })?.inputSchema.properties ?? {})).toEqual(["why"]);
+    expect(Object.keys(tool({ AI_BOT_MEETINGS: "1", AI_BOT_CHIEF_OF_STAFF: "1" })?.inputSchema.properties ?? {})).toEqual(["why", "for_bot_id"]);
   });
 });

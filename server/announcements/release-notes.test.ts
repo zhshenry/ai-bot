@@ -2,6 +2,7 @@ import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import repositoryReleases from "../../announcements/releases.json" with { type: "json" };
 
 import { compareVersions } from "../../shared/announcements.ts";
 import { RELEASES_URL, type ReleaseFeed } from "../../shared/release-notes.ts";
@@ -16,7 +17,7 @@ const NOW = Date.parse("2026-12-01T10:00:00Z");
 const scratch: string[] = [];
 afterEach(() => { for (const dir of scratch.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 
-const dataDir = () => { const dir = mkdtempSync(join(tmpdir(), "omb-release-notes-")); scratch.push(dir); return dir; };
+const dataDir = () => { const dir = mkdtempSync(join(tmpdir(), "aibot-release-notes-")); scratch.push(dir); return dir; };
 const release = (version: string, items: string[] = ["**Faster.** Much."]) => ({ version, date: "2026-11-30T00:00:00Z", sections: [{ title: "Fixes", items }] });
 const feed = (updatedAt: string, releases: unknown[]) => ({ version: 1, updatedAt, releases }) as ReleaseFeed;
 const answer = (body: unknown, init: ResponseInit = { status: 200 }) => new Response(typeof body === "string" ? body : JSON.stringify(body), init);
@@ -28,7 +29,7 @@ function subject(options: { fetch?: typeof fetch; dir?: string; env?: NodeJS.Pro
 }
 
 it("bundles the repository's file: newest first, at most twenty, and well under the size an install reads", () => {
-  expect(BUNDLED_RELEASES.releases).toEqual([]);
+  expect(BUNDLED_RELEASES.releases).toEqual(repositoryReleases.releases);
   expect(BUNDLED_RELEASES.releases.length).toBeLessThanOrEqual(20);
   const versions = BUNDLED_RELEASES.releases.map((entry) => entry.version);
   expect([...versions].sort((a, b) => compareVersions(b, a) ?? 0)).toEqual(versions);

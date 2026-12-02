@@ -1,0 +1,80 @@
+[
+  {
+    "version": "baseline",
+    "transport": "http",
+    "code": 3221226505,
+    "signal": null,
+    "stderr": "Assertion failed: !(handle->flags & UV_HANDLE_CLOSING), file src\\win\\async.c, line 94\r\n",
+    "calls": [
+      {
+        "name": "read",
+        "arguments": {}
+      }
+    ]
+  },
+  {
+    "version": "baseline",
+    "transport": "event-stream",
+    "code": 3221226505,
+    "signal": null,
+    "stderr": "Assertion failed: !(handle->flags & UV_HANDLE_CLOSING), file src\\win\\async.c, line 94\r\n",
+    "calls": [
+      {
+        "name": "read",
+        "arguments": {}
+      }
+    ]
+  },
+  {
+    "version": "baseline",
+    "transport": "sse",
+    "code": 3221226505,
+    "signal": null,
+    "stderr": "Assertion failed: !(handle->flags & UV_HANDLE_CLOSING), file src\\win\\async.c, line 94\r\n",
+    "calls": [
+      {
+        "name": "read",
+        "arguments": {}
+      }
+    ]
+  },
+  {
+    "version": "current",
+    "transport": "http",
+    "code": 3221226505,
+    "signal": null,
+    "stderr": "Assertion failed: !(handle->flags & UV_HANDLE_CLOSING), file src\\win\\async.c, line 94\r\n",
+    "calls": [
+      {
+        "name": "read",
+        "arguments": {}
+      }
+    ]
+  },
+  {
+    "version": "current",
+    "transport": "event-stream",
+    "code": 3221226505,
+    "signal": null,
+    "stderr": "Assertion failed: !(handle->flags & UV_HANDLE_CLOSING), file src\\win\\async.c, line 94\r\n",
+    "calls": [
+      {
+        "name": "read",
+        "arguments": {}
+      }
+    ]
+  },
+  {
+    "version": "current",
+    "transport": "sse",
+    "code": 3221226505,
+    "signal": null,
+    "stderr": "Assertion failed: !(handle->flags & UV_HANDLE_CLOSING), file src\\win\\async.c, line 94\r\n",
+    "calls": [
+      {
+        "name": "read",
+        "arguments": {}
+      }
+    ]
+  }
+]

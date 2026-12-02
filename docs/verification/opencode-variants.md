@@ -9,10 +9,10 @@ prompt to a real model provider.
 Supply an absolute path to an independently verified OpenCode 1.18.31 binary:
 
 ```sh
-OMB_OPENCODE_E2E_CLI=/absolute/path/to/opencode pnpm exec vitest run server/opencode-variants.e2e.test.ts
+AI_BOT_OPENCODE_E2E_CLI=/absolute/path/to/opencode pnpm exec vitest run server/opencode-variants.e2e.test.ts
 ```
 
-Without `OMB_OPENCODE_E2E_CLI`, Vitest reports this test as skipped. A skip does
+Without `AI_BOT_OPENCODE_E2E_CLI`, Vitest reports this test as skipped. A skip does
 not verify the feature. The test performs no dependency installation or binary
 download. OpenCode 1.18.31 is required because this recipe exercises its ACP
 `default` effort option, which removes the explicit session variant override.
@@ -57,7 +57,7 @@ OpenCode 2.1.4 binary (`@opencode/cli`) and a loopback stand-in for the Copilot
 API:
 
 ```sh
-OMB_OPENCODE2_E2E_CLI=/absolute/path/to/opencode pnpm exec vitest run server/opencode-copilot-efforts.e2e.test.ts
+AI_BOT_OPENCODE2_E2E_CLI=/absolute/path/to/opencode pnpm exec vitest run server/opencode-copilot-efforts.e2e.test.ts
 ```
 
 The test imports a synthetic Copilot credential whose `apiEndpoint` is the
@@ -108,5 +108,5 @@ synthetic. These images establish renderer behavior, not provider acceptance.
 
 | Control | Before | After |
 | --- | --- | --- |
-| Conversation | ![Conversation before](evidence/opencode-variants/conversation-before.png) | ![Conversation after](evidence/opencode-variants/conversation-after.png) |
-| Profile | ![Profile before](evidence/opencode-variants/profile-before.png) | ![Profile after](evidence/opencode-variants/profile-after.png) |
+| Conversation | Conversation before（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/opencode-variants/conversation-before.png`） | Conversation after（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/opencode-variants/conversation-after.png`） |
+| Profile | Profile before（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/opencode-variants/profile-before.png`） | Profile after（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/opencode-variants/profile-after.png`） |

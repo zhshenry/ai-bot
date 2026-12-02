@@ -1,0 +1,44 @@
+{
+  "status": "passed",
+  "scope": "real McpServersPanel and HostedMcpIcon with isolated mocked store",
+  "browser": "Browser plugin not available; existing Chrome via repository CDP helper",
+  "views": [
+    {
+      "skin": "daylight",
+      "width": 1180,
+      "height": 250,
+      "images": {
+        "mcd": {
+          "src": "/app-logos/mcdonalds.png",
+          "naturalWidth": 192,
+          "width": 40,
+          "height": 40,
+          "alt": ""
+        },
+        "luckin": {
+          "src": "/app-logos/luckin.ico",
+          "naturalWidth": 48,
+          "width": 40,
+          "height": 40,
+          "alt": ""
+        }
+      }
+    },
+    {
+      "skin": "midnight",
+      "width": 1180,
+      "height": 250
+    },
+    {
+      "skin": "daylight",
+      "width": 390,
+      "height": 400
+    }
+  ],
+  "errors": [],
+  "apiCalls": [
+    "/api/mcp/servers"
+  ],
+  "botAccessDisclosure": "opened and closed",
+  "cleanedUp": true
+}

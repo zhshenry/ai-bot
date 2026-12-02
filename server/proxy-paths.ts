@@ -11,6 +11,7 @@ export function resolveProxy(relative: string): string {
 }
 
 export const SPAWNED_PROXIES = {
+  nativeOffice: resolveProxy("native-office-mcp"),
   harnessMcp: resolveProxy("harness-mcp-proxy"),
   localComputer: resolveProxy("local-computer-proxy"),
   permission: resolveProxy("permission-proxy"),
@@ -22,7 +23,7 @@ export const SPAWNED_PROXIES = {
   mcpRemote: resolveProxy("mcp-remote-proxy"),
   phone: resolveProxy("drivers/phone-proxy"),
   chatgptPlanToken: resolveProxy("drivers/chatgpt-plan-token-command"),
-  hook: resolveProxy("hooks/omb-hook"),
+  hook: resolveProxy("hooks/aibot-hook"),
   piMcpExtension: resolveProxy("drivers/pi-mcp-extension"),
 } as const;
 

@@ -26,7 +26,7 @@ afterEach(async () => {
 });
 
 function fixtureHome(): string {
-  const home = mkdtempSync(join(tmpdir(), "omb-setup-import-home-"));
+  const home = mkdtempSync(join(tmpdir(), "aibot-setup-import-home-"));
   homes.push(home);
   return home;
 }
@@ -43,7 +43,7 @@ const skillMd = (name: string, body = "Run scripts/extract.py on the file.") =>
   `---\nname: ${name}\ndescription: Works with ${name} files.\n---\n\n# ${name}\n\n${body}\n`;
 
 /** Records every path finding or copying touches, and how. */
-function machineFor(home: string, platform: NodeJS.Platform = "win32", env: Record<string, string | undefined> = {}) {
+function machineFor(home: string, platform: NodeJS.Platform = "linux", env: Record<string, string | undefined> = {}) {
   const ops: Array<{ op: keyof SetupFs; path: string }> = [];
   const real = thisMachine().fs;
   const seen = <T>(op: keyof SetupFs, path: string, value: T) => {
@@ -92,7 +92,7 @@ function plantTools(home: string) {
     },
     userID: SENTINEL,
   }));
-  put(home, "Library/Application Support/Claude/claude_desktop_config.json", JSON.stringify({
+  put(home, ".config/Claude/claude_desktop_config.json", JSON.stringify({
     mcpServers: {
       filesystem: { command: "npx", args: ["-y", "@modelcontextprotocol/server-filesystem", "/Users/someone/Documents"] },
       github: { command: "npx", args: ["-y", "@modelcontextprotocol/server-github"] },
@@ -265,7 +265,7 @@ describe("finding what another AI tool already set up on this computer", () => {
     expect(applySetupImport(machine, host, { skills: true, tools: true })).toMatchObject({ skills: { added: ["pdf"] }, tools: { added: ["ok"] } });
   });
 
-  it("accepts a trailing comma, gives a name OpenMausBot keeps for itself an mcp- prefix, and calls a different server by a taken name a conflict", () => {
+  it("accepts a trailing comma, gives a name AI Bot keeps for itself an mcp- prefix, and calls a different server by a taken name a conflict", () => {
     const home = fixtureHome();
     put(home, ".cursor/mcp.json", '{ "mcpServers": { "notion": { "url": "https://mcp.notion.com/mcp", }, }, }');
     put(home, ".gemini/settings.json", JSON.stringify({ mcpServers: { browser: { command: "my-browser-tool" }, github: { command: "docker", args: ["run", "github-mcp"] } } }));

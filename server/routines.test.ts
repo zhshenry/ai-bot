@@ -9,6 +9,7 @@ import { isRoutineProblemRun } from "../shared/routines.ts";
 import { ROUTINE_SUPERSEDED } from "./routine-execution.ts";
 import { noStartSpacing } from "./routine-no-start.ts";
 import { RUN_PROGRESS_WINDOW_MS } from "./routine-progress-save.ts";
+import { routineDispatchAt } from "../shared/routine-timing.ts";
 import {
   nextOccurrence,
   RoutineManager,
@@ -29,7 +30,7 @@ const routineTurn = (id: string, name: string, text: string, trigger: "schedule"
   `[${trigger === "schedule" ? "Scheduled routine" : "Routine"} ${JSON.stringify(name)} — do this now:]\nTrigger id: ${id}\n${text}`;
 
 function tempFile() {
-  const dir = mkdtempSync(join(tmpdir(), "omb-routines-"));
+  const dir = mkdtempSync(join(tmpdir(), "aibot-routines-"));
   dirs.push(dir);
   return join(dir, "routines.json");
 }
@@ -124,6 +125,41 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+describe("routine time windows and delivery persistence", () => {
+  it("dispatches at the stable window time and keeps the nominal occurrence across a restart", async () => {
+    const start = Date.parse("2026-12-01T00:00:00Z"), nominal = start + 3_600_000;
+    const h = harness(start);
+    const routine = h.manager.create({ name: "Window", botId: "bot", prompt: "Read the fixture", schedule: { type: "once", at: nominal }, timing: { type: "flexible", earlyMinutes: 15, lateMinutes: 0 }, resultMode: "silent" });
+    const due = routineDispatchAt(routine)!;
+    expect(due).toBeGreaterThanOrEqual(nominal - 15 * 60_000);
+    const restored = new RoutineManager(h.options);
+    expect(routineDispatchAt(restored.listRoutines()[0])).toBe(due);
+    h.setNow(due - 1); await restored.tick(); expect(h.started).toHaveLength(0);
+    h.setNow(due); await restored.tick(); expect(h.started).toHaveLength(1);
+    expect(restored.listRuns()[0]).toMatchObject({ scheduledFor: nominal, resultMode: "silent", status: "running" });
+    expect(new RoutineManager(h.options).listRuns()[0].resultMode).toBe("silent");
+  });
+  it("uses the saved user zone for daily schedules independently of the computer clock", () => {
+    const after = Date.parse("2026-12-01T00:00:00Z");
+    expect(nextOccurrence({ type: "daily", time: "09:00", weekdays: [0,1,2,3,4,5,6], timeZone: "Asia/Shanghai" }, after)).toBe(Date.parse("2026-12-01T01:00:00Z"));
+    expect(nextOccurrence({ type: "daily", time: "09:00", weekdays: [0,1,2,3,4,5,6], timeZone: "America/New_York" }, after)).toBe(Date.parse("2026-12-01T14:00:00Z"));
+    const h = harness(after);
+    const routine = h.manager.create({ name: "Zoned", botId: "bot", prompt: "Summarize", schedule: { type: "daily", time: "09:00", weekdays: [0,1,2,3,4,5,6], timeZone: "Asia/Shanghai" } });
+    expect(h.manager.update(routine.id, { schedule: { type: "daily", time: "10:00", weekdays: [1] } })?.schedule).toMatchObject({ time: "10:00", timeZone: "Asia/Shanghai" });
+  });
+  it("rejects newly configured minute cron but retains a legacy rule and data on a title edit", () => {
+    const h = harness();
+    const input = { name: "Legacy", botId: "bot", prompt: "Keep existing notes", schedule: { type: "cron" as const, expression: "* * * * *", timeZone: "UTC" } };
+    expect(() => h.manager.create(input)).toThrow(/5 minutes/);
+    const routine = h.manager.create({ ...input, schedule: { ...input.schedule, expression: "*/5 * * * *" }, timeoutMinutes: 360, continuity: true });
+    const file = JSON.parse(readFileSync(h.options.file!, "utf8"));
+    file.routines.find((row: { id: string }) => row.id === routine.id).schedule.expression = "* * * * *";
+    writeFileSync(h.options.file!, JSON.stringify(file));
+    const restored = new RoutineManager(h.options);
+    expect(restored.update(routine.id, { name: "Renamed" })).toMatchObject({ name: "Renamed", prompt: input.prompt, timeoutMinutes: 360, continuity: true, schedule: input.schedule });
+  });
 });
 
 describe("bounded scheduled overlap and run health", () => {
@@ -805,19 +841,19 @@ describe("cron routines use the existing persistent scheduler", () => {
     expect(h.manager.wakeHold()).toEqual({ hold: true, reason: "running" });
   });
 
-  it.each([8, 20])("catches up once with the newest slot after %i hours and counts the missed minute slots on one row", async (hours) => {
+  it.each([8, 20])("catches up once with the newest slot after %i hours and counts the missed five-minute slots on one row", async (hours) => {
     const h = harness(start);
-    const routine = h.manager.create(input({ ...monthly, expression: "* * * * *" }));
+    const routine = h.manager.create(input({ ...monthly, expression: "*/5 * * * *" }));
     h.setNow(start + hours * 3_600_000);
     await h.manager.tick(); await h.manager.tick();
     expect(h.started).toHaveLength(1);
     expect(h.manager.listRuns()).toHaveLength(2);
     expect(h.manager.listRuns()[0]).toMatchObject({ scheduledFor: start + hours * 3_600_000, status: "running" });
-    const older = (start + hours * 3_600_000 - routine.nextRunAt!) / 60_000;
+    const older = (start + hours * 3_600_000 - routine.nextRunAt!) / (5 * 60_000);
     expect(h.manager.listRuns()[1]).toMatchObject({ scheduledFor: routine.nextRunAt, status: "missed", seenAt: start + hours * 3_600_000,
-      skipped: { count: older, firstAt: routine.nextRunAt, lastAt: start + hours * 3_600_000 - 60_000 } });
+      skipped: { count: older, firstAt: routine.nextRunAt, lastAt: start + hours * 3_600_000 - 5 * 60_000 } });
     expect(h.failed).toHaveLength(0);
-    expect(h.manager.listRoutines()[0].nextRunAt).toBe(start + hours * 3_600_000 + 60_000);
+    expect(h.manager.listRoutines()[0].nextRunAt).toBe(start + hours * 3_600_000 + 5 * 60_000);
   });
 
   it("records one missed receipt when even the newest occurrence is more than twelve hours old, and advances straight to the future", async () => {
@@ -834,7 +870,7 @@ describe("cron routines use the existing persistent scheduler", () => {
 
   it("does not accumulate cron work while a previous run is queued or active", async () => {
     const h = harness(start); h.setBot("busy");
-    const routine = h.manager.create(input({ ...monthly, expression: "* * * * *" }));
+    const routine = h.manager.create(input({ ...monthly, expression: "*/5 * * * *" }));
     h.setNow(routine.nextRunAt!); await h.manager.tick();
     h.setNow(start + 5 * 60_000); await h.manager.tick();
     expect(realRuns(h.manager.listRuns())).toMatchObject([{ status: "queued" }]);
@@ -842,13 +878,13 @@ describe("cron routines use the existing persistent scheduler", () => {
     h.setNow(start + 6 * 60_000); await h.manager.tick();
     expect(realRuns(h.manager.listRuns())).toHaveLength(1); expect(h.started).toHaveLength(1);
     h.manager.handleRuntimeEvent({ eventId: "done", provider: "fake", threadId: "thread-1", createdAt: new Date().toISOString(), type: "turn.completed", ok: true });
-    h.setNow(start + 7 * 60_000); await h.manager.tick();
+    h.setNow(start + 10 * 60_000); await h.manager.tick();
     expect(realRuns(h.manager.listRuns())).toHaveLength(2); expect(h.started).toHaveLength(2);
   });
 
   it("stamps busy-target deferral, notices once past the window, then dispatches normally", async () => {
     const h = harness(start); h.setBot("busy");
-    const routine = h.manager.create(input({ ...monthly, expression: "* * * * *" }));
+    const routine = h.manager.create(input({ ...monthly, expression: "*/5 * * * *" }));
     h.setNow(routine.nextRunAt!); await h.manager.tick();
     const queued = h.manager.listRuns()[0];
     expect(queued).toMatchObject({ status: "queued", deferredAt: routine.nextRunAt });
@@ -871,7 +907,7 @@ describe("cron routines use the existing persistent scheduler", () => {
 
   it("leaves promptly dispatched runs unstamped and quiet", async () => {
     const h = harness(start); h.setBot("busy");
-    const routine = h.manager.create(input({ ...monthly, expression: "* * * * *" }));
+    const routine = h.manager.create(input({ ...monthly, expression: "*/5 * * * *" }));
     h.setNow(routine.nextRunAt!); await h.manager.tick();
     expect(h.manager.listRuns()[0]?.deferredAt).toBe(routine.nextRunAt);
     h.setBot("ready"); h.setNow(routine.nextRunAt! + 5 * 60_000); await h.manager.tick();
@@ -879,7 +915,7 @@ describe("cron routines use the existing persistent scheduler", () => {
     expect(h.started).toHaveLength(1);
     expect(realRuns(h.manager.listRuns())[0]?.status).toBe("running");
     const clean = harness(start);
-    const prompt = clean.manager.create(input({ ...monthly, expression: "* * * * *" }));
+    const prompt = clean.manager.create(input({ ...monthly, expression: "*/5 * * * *" }));
     clean.setNow(prompt.nextRunAt!); await clean.manager.tick();
     expect(clean.manager.listRuns()[0]?.deferredAt).toBeUndefined();
     expect(clean.started).toHaveLength(1);
@@ -4298,7 +4334,7 @@ describe("a reached usage cap", () => {
   /** The harness wired to the real cap gate over a ledger whose day of 2026-09-13 already used the server's 1-token cap. */
   async function cappedHarness() {
     const h = harness(start);
-    const dataDir = mkdtempSync(join(tmpdir(), "omb-routine-caps-"));
+    const dataDir = mkdtempSync(join(tmpdir(), "aibot-routine-caps-"));
     dirs.push(dataDir);
     resetUsageTotalsForTests();
     appendUsage(dataDir, { at: "2026-09-13T07:00:00.000Z", botId: "maus-1", botName: "Ada", threadId: "t", instanceId: "claude", driverKind: "claudeAgent", model: "m", input: 5, output: 0, costUsd: 0, trigger: { kind: "owner" } });

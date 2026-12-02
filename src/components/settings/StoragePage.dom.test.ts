@@ -20,7 +20,7 @@ class FixtureEventSource {
 
 const STORAGE = "/api/diagnostics/storage";
 const CONFIG = {
-  composio: { configured: false }, box: { configured: false }, vps: { configured: false, sshAlias: "" },
+  connectedApps: { configured: false }, box: { configured: false }, vps: { configured: false, sshAlias: "" },
   rooms: { turnTimeoutMinutes: 10 }, localVm: { mode: "shared", maxInstances: 1 },
   profile: { name: "Ada", email: "ada@example.com" }, features: { savedSteps: false },
   onboarding: { completedAt: "2026-01-01", version: 1, reelSeen: true, hintsSeen: [] },
@@ -92,8 +92,8 @@ describe("who gets Settings → Storage", () => {
     expect(document.querySelector("[data-storage-summary]")?.getAttribute("data-band")).toBe("near");
     expect(document.querySelector("[data-storage-bot]")?.textContent).toBe("Chief7 GB");
     // Seeing it here is what keeps the sidebar's line for this band away.
-    expect(localStorage.getItem("openmausbot.storageNotice.seen.v1:server:env-a")).toBe("near");
-    expect(localStorage.getItem("openmausbot.storageNotice.seen.v1")).toBeNull();
+    expect(localStorage.getItem("aibot.storageNotice.seen.v1:server:env-a")).toBe("near");
+    expect(localStorage.getItem("aibot.storageNotice.seen.v1")).toBeNull();
   });
 
   it("opening Storage reads the report and never starts a measurement", async () => {

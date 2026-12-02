@@ -14,8 +14,8 @@ export const VERIFY_NONCE = /^[A-Za-z0-9_-]{43,128}$/u;
 
 export const fingerprint = (nonce: string, value: unknown): string => createHmac("sha256", nonce).update(canonicalJson(value)).digest("hex");
 
-/** Each saved login and saved secret, by the key Send to My Cloud compares it under, and 1Password's token. */
-export function loginFingerprints(nonce: string, store: Pick<VaultStore, "changes" | "get" | "listSecrets" | "secret" | "onePasswordToken">): Record<string, string> {
+/** Each saved login and saved secret, by the key Send to My Cloud compares it under. */
+export function loginFingerprints(nonce: string, store: Pick<VaultStore, "changes" | "get" | "listSecrets" | "secret">): Record<string, string> {
   const out: Record<string, string> = {};
   for (const { id } of store.changes()) {
     const login = store.get(id);
@@ -26,7 +26,5 @@ export function loginFingerprints(nonce: string, store: Pick<VaultStore, "change
     const secret = store.secret(id);
     if (secret) out[itemKey.secret(id)] = fingerprint(nonce, { value: secret.value });
   }
-  const token = store.onePasswordToken();
-  if (token) out[itemKey.onePassword()] = fingerprint(nonce, { token });
   return out;
 }

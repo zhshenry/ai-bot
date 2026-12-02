@@ -73,10 +73,10 @@ describe("filterTasks", () => {
   it.each([
     ["zh", "New thread", "未命名对话"],
     ["zh", "Shared chat", "共享聊天"],
-    ["zh-tw", "New thread", "未命名對話"],
+    ["zh-tw", "New thread", "未命名对话"],
     ["zh-tw", "Shared chat", "共享聊天"],
   ])("matches %s display title for %s while preserving raw search and prefix ranking", async (locale, raw, displayed) => {
-    expect(await loadLocale(locale)).toBe(locale);
+    expect(await loadLocale(locale)).toBe("zh");
     const candidates = [
       { title: `归档${displayed}` },
       { title: raw },
@@ -93,7 +93,7 @@ describe("filterTasks", () => {
 
   const tasks = [
     { title: "Clean up" },
-    { title: "OpenMausBot Update" },
+    { title: "AI Bot Update" },
     { title: "Investment report" },
     { title: "Report drafts" },
   ];
@@ -104,7 +104,7 @@ describe("filterTasks", () => {
   });
 
   it("matches titles case-insensitively", () => {
-    expect(filterTasks(tasks, "openmaus").map((task) => task.title)).toEqual(["OpenMausBot Update"]);
+    expect(filterTasks(tasks, "ai bot").map((task) => task.title)).toEqual(["AI Bot Update"]);
   });
 
   it("ranks prefix hits ahead of substring hits, keeping input order in each tier", () => {

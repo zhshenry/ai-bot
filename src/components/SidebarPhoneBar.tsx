@@ -1,8 +1,7 @@
-import { FolderOpen, Hamburger, LayoutGrid, Puzzle, Search, UsersRound, X, Zap } from "lucide-react";
+import { FolderOpen, LayoutGrid, Puzzle, Search, UsersRound, X, Zap } from "lucide-react";
 
 import { useCloudFilesReady } from "@/lib/cloud-files";
 import { t } from "@/lib/i18n";
-import { useFeature } from "@/lib/use-feature";
 import { useStore } from "@/state/store";
 import { useAutomationsNeedYou } from "./SidebarFooterNav";
 import { SidebarPopoverMenu, type SidebarMenuItem } from "./SidebarPopoverMenu";
@@ -13,7 +12,6 @@ export function SidebarPhoneBar({ query, onQuery }: { query: string; onQuery: (q
   const { state, dispatch } = useStore();
   const automationsNeedYou = useAutomationsNeedYou();
   const filesReady = useCloudFilesReady();
-  const skillBurger = useFeature("skillBurger");
   const items: SidebarMenuItem[] = [
     {
       key: "automations",
@@ -44,13 +42,6 @@ export function SidebarPhoneBar({ query, onQuery }: { query: string; onQuery: (q
       active: state.pluginsOpen,
       onSelect: () => dispatch({ type: "togglePlugins", open: true }),
     },
-    ...(skillBurger ? [{
-      key: "skill-burgers",
-      label: t("skillBurger.list.title"),
-      icon: <Hamburger size={18} />,
-      active: state.activeView === "skill-burgers",
-      onSelect: () => dispatch({ type: "showSkillBurgers" }),
-    }] : []),
   ];
   return (
     <div data-sidebar-phone-bar className="px-3 pb-3 pt-1">

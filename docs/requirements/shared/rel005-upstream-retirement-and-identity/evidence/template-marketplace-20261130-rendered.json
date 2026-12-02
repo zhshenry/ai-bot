@@ -1,0 +1,112 @@
+{
+  "scope": "Isolated Electron and temporary workspace; mocked first catalog failure and actual successful retry; one Inbox Bot created",
+  "checks": [
+    {
+      "label": "Ready-made Bots remain available while community catalog loads"
+    },
+    {
+      "label": "Mocked catalog failure exposes Retry and actual catalog retry succeeds"
+    },
+    {
+      "label": "Chinese desktop gallery has full-width search, four columns and native card buttons",
+      "locale": "zh",
+      "columns": 4,
+      "readyCount": 13,
+      "communityCount": 16,
+      "categoryBottom": 190,
+      "searchTop": 206,
+      "searchWidth": 974,
+      "availableSearchWidth": 974,
+      "searchHeight": 44,
+      "nestedTargets": 0,
+      "bodyWidth": 1030,
+      "bodyClientWidth": 1030,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "label": "Design category filters ready-made Bots and preserves community catalog scope"
+    },
+    {
+      "label": "No-results state preserves accessible filters and search"
+    },
+    {
+      "label": "Keyboard Enter opens a read-only stacked template detail",
+      "locale": "zh",
+      "name": "Lens",
+      "title": "Design critic",
+      "description": "Gives a ranked critique of a screenshot or page: hierarchy, type, colour, copy, and accessibility.",
+      "avatarBottom": 252,
+      "nameTop": 272,
+      "sections": 5,
+      "editors": 0,
+      "back": true,
+      "bodyWidth": 990,
+      "bodyClientWidth": 990,
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "label": "Back restores search, selected category and originating card focus without creating a Bot"
+    },
+    {
+      "label": "Community card opens existing package preview; Back preserves search without importing"
+    },
+    {
+      "label": "Chinese narrow gallery uses one column without horizontal overflow",
+      "locale": "zh",
+      "columns": 1,
+      "readyCount": 13,
+      "communityCount": 16,
+      "categoryBottom": 164,
+      "searchTop": 180,
+      "searchWidth": 348,
+      "availableSearchWidth": 348,
+      "searchHeight": 44,
+      "nestedTargets": 0,
+      "bodyWidth": 388,
+      "bodyClientWidth": 388,
+      "width": 430,
+      "documentWidth": 430
+    },
+    {
+      "label": "English dark narrow gallery remains readable and keeps full-width search",
+      "locale": "en",
+      "columns": 1,
+      "readyCount": 13,
+      "communityCount": 16,
+      "categoryBottom": 164,
+      "searchTop": 180,
+      "searchWidth": 348,
+      "availableSearchWidth": 348,
+      "searchHeight": 44,
+      "nestedTargets": 0,
+      "bodyWidth": 388,
+      "bodyClientWidth": 388,
+      "width": 430,
+      "documentWidth": 430
+    },
+    {
+      "label": "English dark narrow detail stays read-only with Back and Create available",
+      "locale": "en",
+      "name": "Inbox",
+      "title": "Email triage",
+      "description": "Reads your inbox, flags what needs you, and drafts replies for approval.",
+      "avatarBottom": 218,
+      "nameTop": 238,
+      "sections": 5,
+      "editors": 0,
+      "back": true,
+      "bodyWidth": 396,
+      "bodyClientWidth": 396,
+      "width": 430,
+      "documentWidth": 430
+    },
+    {
+      "label": "Create from restyled card/detail preserves actual template data and paused routines",
+      "botId": "9b40da97-f0a6-449b-be11-51f54d56a19d",
+      "routineCount": 1
+    }
+  ],
+  "status": "passed"
+}

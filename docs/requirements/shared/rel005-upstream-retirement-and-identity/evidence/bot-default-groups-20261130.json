@@ -1,0 +1,53 @@
+{
+  "scope": "Disposable scripted Pi service and Electron profile; no live workspace or hardware",
+  "checks": [
+    {
+      "label": "Chinese default expanded",
+      "limitsTitle": "运行限制",
+      "earlyTitle": "抢先体验功能",
+      "oldFolds": 0,
+      "controls": 6,
+      "allRendered": true,
+      "overflow": false,
+      "earlyTags": 3,
+      "anchors": true
+    },
+    "Opening the two groups does not save or enable any setting",
+    "Three runtime limits persist; the existing skill-authoring switch saves and restores without enabling USB control",
+    "Search finds Runtime limits by its new Chinese title and opens the directly visible controls",
+    {
+      "label": "Chinese 600px",
+      "limitsTitle": "运行限制",
+      "earlyTitle": "抢先体验功能",
+      "oldFolds": 0,
+      "controls": 6,
+      "allRendered": true,
+      "overflow": false,
+      "earlyTags": 3,
+      "anchors": true
+    },
+    {
+      "label": "English Midnight after reload",
+      "limitsTitle": "Runtime limits",
+      "earlyTitle": "Early features",
+      "oldFolds": 0,
+      "controls": 6,
+      "allRendered": true,
+      "overflow": false,
+      "earlyTags": 3,
+      "anchors": true
+    },
+    {
+      "label": "English Midnight 600px",
+      "limitsTitle": "Runtime limits",
+      "earlyTitle": "Early features",
+      "oldFolds": 0,
+      "controls": 6,
+      "allRendered": true,
+      "overflow": false,
+      "earlyTags": 3,
+      "anchors": true
+    }
+  ],
+  "status": "passed"
+}

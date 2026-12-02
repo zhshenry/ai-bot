@@ -1,4 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
+import { GMAIL_MCP_CONFIRMATION } from "../shared/gmail-mcp.ts";
+
+it.each(["full", "auto", "ask", "custom", "edits"] as const)("requires a human for Google's Gmail confirmation in %s", mode => {
+  expect(autoVerdict(mode, GMAIL_MCP_CONFIRMATION, { toolAllowed: true, commandAllowed: true, requiresExplicitApproval: true }))
+    .toEqual({ approve: null, source: "explicit-approval-block" });
+});
 
 import englishCatalog from "../src/locales/en.json" with { type: "json" };
 
@@ -59,7 +65,15 @@ describe("autoVerdict", () => {
       expect(autoVerdict(mode, "AskUserQuestion", { toolAllowed: true }).approve).toBeNull();
     }
   });
-  it("answers only for Full access, and then answers everything", () => {
+  it.each(["full", "auto", "ask", "custom", "edits"] as const)("never auto-approves a ride transaction in %s", (mode) => {
+    for (const tool of ["confirm_order", "mcp__amap_ride__cancel_order", "mcp__didi__taxi_create_order", "mcp__didi__taxi_cancel_order"]) {
+      const verdict = autoVerdict(mode, tool, { commandAllowed: true, toolAllowed: true, ownFilesRead: true });
+      expect(verdict).toEqual({ approve: null, source: "transaction-guard" });
+      expect(approvalHeldNote({ source: verdict.source, permission: true })).toBe("approval.held.transaction");
+    }
+  });
+
+  it("honors Full access for ordinary provider requests, including sandbox widening", () => {
     expect(autoVerdict("full", "Bash")).toEqual({ approve: "approved Bash (full access)", source: "full-access" });
     expect(autoVerdict("full", "Bash", { requiresExplicitApproval: true })).toEqual({
       approve: "approved Bash (full access)",

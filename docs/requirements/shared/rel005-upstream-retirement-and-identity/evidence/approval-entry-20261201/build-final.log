@@ -1,0 +1,366 @@
+vite v7.3.8 building client environment for production...
+transforming...
+Found 2 warnings while optimizing generated CSS:
+
+Issue #1:
+│   border-radius: 4px;
+│ }
+│ ::highlight(search-result-text) {
+┆             ^-- 'highlight' is not recognized as a valid pseudo-element. Did you mean ':highlight' (pseudo-class) or is this a typo?
+┆
+│   color: var(--color-ink);
+│   background-color: color-mix(in srgb, #1084fe 35%, transparent);
+
+Issue #2:
+│   }
+│ }
+│ ::highlight(aibot-citation-source) {
+┆             ^-- 'highlight' is not recognized as a valid pseudo-element. Did you mean ':highlight' (pseudo-class) or is this a typo?
+┆
+│   background-color: color-mix(in srgb, #1084fe 35%, transparent);
+│   @supports (color: color-mix(in lab, red, red)) {
+
+node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+✓ 6006 modules transformed.
+rendering chunks...
+computing gzip size...
+.aibot-scratch/build/ui/approval-entry-20261201/index.html                                                     1.00 kB │ gzip:   0.46 kB
+.aibot-scratch/build/ui/approval-entry-20261201/rail.html                                                      1.07 kB │ gzip:   0.43 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Size3-Regular-CTq5MqoE.woff                       4.42 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Size4-Regular-Dl5lxZxV.woff2                      4.93 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/cursor-128-D_P4sIyM.webp                                4.96 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Size2-Regular-Dy4dx90m.woff2                      5.21 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Size1-Regular-mCD8mA8B.woff2                      5.47 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/geist-mono-symbols2-wght-normal-CO5SzqOn.woff2          5.81 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Size4-Regular-BF-4gkZK.woff                       5.98 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/geist-mono-cyrillic-ext-wght-normal-X_5orZeX.woff2      6.18 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Size2-Regular-oD1tc_U0.woff                       6.19 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Size1-Regular-C195tn64.woff                       6.50 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Caligraphic-Regular-Di6jR-x-.woff2                6.91 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Caligraphic-Bold-Dq_IR9rO.woff2                   6.91 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/geist-cyrillic-ext-wght-normal-DjL33-gN.woff2           7.42 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/text-changes.worker-B1Vl7z6B.js                         7.52 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Size3-Regular-DgpXs0kz.ttf                        7.59 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Caligraphic-Regular-CTRA-rTL.woff                 7.66 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/geist-mono-vietnamese-wght-normal-DadHysG0.woff2        7.70 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Caligraphic-Bold-BEiXGLvX.woff                    7.72 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/cursor-192-TWSdnzcT.webp                                7.92 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/island-icons-9pvniAeN.svg                               7.98 kB │ gzip:   3.04 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/geist-vietnamese-wght-normal-6IgcOCM7.woff2             8.00 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Script-Regular-D3wIWfF6.woff2                     9.64 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2            10.25 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_SansSerif-Regular-DDBCnlJ7.woff2                 10.34 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Size4-Regular-DWFBv043.ttf                       10.36 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Script-Regular-D5yQViql.woff                     10.59 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2             11.23 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/cursor-256-Mw4jC-Z3.webp                               11.24 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Fraktur-Regular-CTYiF6lA.woff2                   11.32 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Fraktur-Bold-CL6g_b3V.woff2                      11.35 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Size2-Regular-B7gKUWhC.ttf                       11.51 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_SansSerif-Italic-C3H0VqGB.woff2                  12.03 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_SansSerif-Bold-D1sUS0GD.woff2                    12.22 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Size1-Regular-Dbsnue_I.ttf                       12.23 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_SansSerif-Regular-CS6fqUqJ.woff                  12.32 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Caligraphic-Regular-wX97UBjC.ttf                 12.34 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Caligraphic-Bold-ATXxdsX0.ttf                    12.37 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/geist-mono-cyrillic-wght-normal-DiZS0aHC.woff2         12.94 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Fraktur-Regular-Dxdc4cR9.woff                    13.21 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Fraktur-Bold-BsDP51OF.woff                       13.30 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Typewriter-Regular-CO6r4hn1.woff2                13.57 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_SansSerif-Italic-DN2j7dab.woff                   14.11 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_SansSerif-Bold-DbIhKOiC.woff                     14.41 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/geist-mono-latin-ext-wght-normal-Bwz-egvJ.woff2        14.70 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/geist-cyrillic-wght-normal-BEAKL7Jp.woff2              15.08 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Typewriter-Regular-C0xS9mPB.woff                 16.03 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Math-BoldItalic-CZnvNsCZ.woff2                   16.40 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Math-Italic-t53AETM-.woff2                       16.44 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/geist-latin-ext-wght-normal-DC-KSUi6.woff2             16.51 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Script-Regular-C5JkGWo-.ttf                      16.65 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Main-BoldItalic-DxDJ3AOS.woff2                   16.78 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Main-Italic-NWA7e6Wa.woff2                       16.99 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Math-BoldItalic-iY-2wyZ7.woff                    18.67 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2              18.75 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Math-Italic-DA0__PXp.woff                        18.75 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/inter-greek-wght-normal-CkhJZR-_.woff2                 19.00 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Main-BoldItalic-SpSLRI95.woff                    19.41 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_SansSerif-Regular-BNo7hRIc.ttf                   19.44 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Fraktur-Regular-CB_wures.ttf                     19.57 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Fraktur-Bold-BdnERNNW.ttf                        19.58 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/table-file.worker-KkMx-SNx.js                          19.61 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Main-Italic-BMLOBm91.woff                        19.68 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_SansSerif-Italic-YYjJ1zSn.ttf                    22.36 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/geist-mono-latin-wght-normal-XN7g48iV.woff2            23.13 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_SansSerif-Bold-CFMepnvq.ttf                      24.50 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Main-Bold-Cx986IdX.woff2                         25.32 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2          25.96 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Main-Regular-B22Nviop.woff2                      26.27 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf                  27.56 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_AMS-Regular-BQhdFMY1.woff2                       28.08 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/geist-latin-wght-normal-BgDaEnEv.woff2                 29.40 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Main-Bold-Jm3AIy58.woff                          29.91 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Main-Regular-Dr94JaBh.woff                       30.77 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Math-BoldItalic-B3XSjfu4.ttf                     31.20 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Math-Italic-flOr_0UB.ttf                         31.31 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Main-BoldItalic-DzxPMmG6.ttf                     32.97 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_AMS-Regular-DMm9YOAa.woff                        33.52 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Main-Italic-3WenGoN9.ttf                         33.58 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/inter-latin-wght-normal-Dx4kXJAl.woff2                 48.26 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Main-Bold-waoOVXN0.ttf                           51.34 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_Main-Regular-ypZvNtVU.ttf                        53.58 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/KaTeX_AMS-Regular-DRggAlZN.ttf                         63.63 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2             85.07 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/windowlight-BsjLgr8t.jpg                              251.71 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/spatial-C8HLLqPG.jpg                                  272.63 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/FilePreviewPanel-CaL-qCyi.css                           4.12 kB │ gzip:   1.14 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/island-state-mJ40siA_.css                               5.79 kB │ gzip:   1.39 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/katex-BYZTj3zW.css                                     29.29 kB │ gzip:   8.05 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/island-CI6WaSH9.css                                    31.63 kB │ gzip:   5.98 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/styles-CddIz9Bx.css                                   364.69 kB │ gzip:  58.37 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/colors-Cc3OSVma.js                                      0.11 kB │ gzip:   0.12 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/channel-DblIwYeD.js                                     0.11 kB │ gzip:   0.13 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/desktop-viewer-CF-OpSo0.js                              0.13 kB │ gzip:   0.15 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/short-path-CFdoTK8t.js                                  0.15 kB │ gzip:   0.14 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/arrow-left-Dz0MXaLA.js                                  0.16 kB │ gzip:   0.16 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/range-OtVwhkKS.js                                       0.18 kB │ gzip:   0.17 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/glass-popup-5rNdxKAN.js                                 0.19 kB │ gzip:   0.18 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/chunk-2Q5K7J3B-u7KvJeJN.js                              0.19 kB │ gzip:   0.16 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/bot-profile-BVsTZM4y.js                                 0.21 kB │ gzip:   0.18 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/BotEditorContext-DQo6Kepi.js                            0.21 kB │ gzip:   0.18 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/moon-6VIEfRUx.js                                        0.21 kB │ gzip:   0.20 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/log-out-BFxGVoMJ.js                                     0.23 kB │ gzip:   0.19 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/chunk-JWPE2WC7-jRY29M3-.js                              0.23 kB │ gzip:   0.17 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/chunk-XXDRQBXY-Bvcvkkoz.js                              0.23 kB │ gzip:   0.21 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/room-turn-timeout-BNYUxB5k.js                           0.23 kB │ gzip:   0.20 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/minimize-2-D7HoiW7C.js                                  0.24 kB │ gzip:   0.19 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/message-circle-2-BZjXG6.js                              0.24 kB │ gzip:   0.21 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/database-yK5V_elR.js                                    0.24 kB │ gzip:   0.20 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/users-round-gAvORi4u.js                                 0.25 kB │ gzip:   0.21 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/arrow-right-left-BCjqDFVS.js                            0.25 kB │ gzip:   0.19 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/plug-DEICFraP.js                                        0.26 kB │ gzip:   0.19 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/file-up-CK1J46k4.js                                     0.30 kB │ gzip:   0.21 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/laptop-BlaFKx2y.js                                      0.30 kB │ gzip:   0.23 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/folder-plus-D52Ahai7.js                                 0.30 kB │ gzip:   0.23 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/hourglass-B-39nC_Q.js                                   0.36 kB │ gzip:   0.24 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/image-plus-BGwNOzZ2.js                                  0.36 kB │ gzip:   0.25 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/chunk-5VM5RSS4-BdxCKl2O.js                              0.37 kB │ gzip:   0.27 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/calendar-clock-3h7sNWWI.js                              0.37 kB │ gzip:   0.25 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/local-vm-readiness-Bo2_FCVu.js                          0.37 kB │ gzip:   0.26 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/init-Dmth1JHB.js                                        0.38 kB │ gzip:   0.19 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/hard-drive-B8COvlz7.js                                  0.39 kB │ gzip:   0.26 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/cloud-files-DokfSQP6.js                                 0.44 kB │ gzip:   0.31 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/calendar-days-DSFSCLpU.js                               0.49 kB │ gzip:   0.26 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/chunk-KQW6MTUR-S3KLKZ8-.js                              0.51 kB │ gzip:   0.36 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/minimize-CdNvPxss.js                                    0.54 kB │ gzip:   0.27 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/useConfirmation-B2J0FtAa.js                             0.55 kB │ gzip:   0.33 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/swimlanesDiagram-K3J5GTZL-HBpDYIX6.js                   0.57 kB │ gzip:   0.38 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/Layer-B93CWyVm.js                                       0.58 kB │ gzip:   0.39 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/wrench-DVlPha9F.js                                      0.60 kB │ gzip:   0.38 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/infoDiagram-5W2HQ5XZ-Dk7CEhZ6.js                        0.61 kB │ gzip:   0.42 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/keyboard-BvClUA0G.js                                    0.66 kB │ gzip:   0.34 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/use-stable-callback-CdU27wnI.js                         0.85 kB │ gzip:   0.42 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/apart-from-turns-BJs0vPPL.js                            0.88 kB │ gzip:   0.48 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/app-catalog-cache-BMIeaS3K.js                           0.90 kB │ gzip:   0.51 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/AppsSection-D-K6ID4c.js                                 0.92 kB │ gzip:   0.49 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/rail-BGC_wK7z.js                                        0.94 kB │ gzip:   0.55 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/sizeCapture-INFHLROL-CNckYBHP.js                        0.96 kB │ gzip:   0.54 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/ToolPageShell-DwwzjAVT.js                               0.98 kB │ gzip:   0.54 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/BotPickerList-BlvQrhZ7.js                               1.04 kB │ gzip:   0.60 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/remote-desktop-CsSfkXSy.js                              1.24 kB │ gzip:   0.60 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/useBotSettingsDerived-Bx55vGRI.js                       1.31 kB │ gzip:   0.73 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/x-Bw-KVzD9.js                                           1.36 kB │ gzip:   0.80 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/ordinal-BeghXfj9.js                                     1.47 kB │ gzip:   0.61 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/speech-services-Bu-zq5UX.js                             1.53 kB │ gzip:   0.59 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/MenuMotion-B26Lfc4-.js                                  1.54 kB │ gzip:   0.88 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/railroadDiagram-SM67HX2B-DsqzLyy8.js                    1.63 kB │ gzip:   0.77 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/dockerfile-BcOcwvcX.js                                  1.74 kB │ gzip:   0.60 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/abnfDiagram-YUKMZFIV-CASpl78H.js                        1.84 kB │ gzip:   0.91 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/connected-apps-C_wfF7kM.js                              1.86 kB │ gzip:   0.88 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/chunk-7TKQ45FW-BGvcMf5O.js                              1.88 kB │ gzip:   0.83 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/pegDiagram-BGZESJAR-BUzv62VY.js                         1.98 kB │ gzip:   0.94 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/ebnfDiagram-VR2GEFS7-nlT9-GLw.js                        2.03 kB │ gzip:   0.89 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/setup-import-WL1n0niO.js                                2.14 kB │ gzip:   0.89 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/activity-DrvOfG0o.js                                    2.15 kB │ gzip:   1.05 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/SignedInSites-CknWtxOG.js                               2.36 kB │ gzip:   1.10 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/BrowserDesktop-CK1Kicj2.js                              2.47 kB │ gzip:   1.29 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/diff-D97Zzqfu.js                                        2.57 kB │ gzip:   0.70 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/org-library-sQj1sPhz.js                                 2.67 kB │ gzip:   1.08 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/ShareDepartmentDialog-Bql8ac1a.js                       2.68 kB │ gzip:   1.11 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/json-Cp-IABpG.js                                        2.82 kB │ gzip:   0.78 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/InboxActive-ARJ1Tt6w.js                                 2.85 kB │ gzip:   1.29 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/computer-takeover-D3Rcfo08.js                           2.96 kB │ gzip:   1.34 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/jsonc-Des-eS-w.js                                       3.11 kB │ gzip:   0.80 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/WorksOnGrid-BakYFtpv.js                                 3.24 kB │ gzip:   1.40 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/json5-C9tS-k6U.js                                       3.25 kB │ gzip:   0.83 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/memory-DLSfP_qQ.js                                      3.31 kB │ gzip:   1.33 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/arc-UbyzOkqk.js                                         3.42 kB │ gzip:   1.46 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/MarkdownFilePreview-Do37g6hI.js                         3.73 kB │ gzip:   1.48 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/OpenAiCompatServers-BSnURqOY.js                         4.03 kB │ gzip:   1.62 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/SettingsDialog-3fu_3GxT.js                              4.25 kB │ gzip:   1.90 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/diagram-UMYRVEAY-BEf9Xrly.js                            4.31 kB │ gzip:   1.90 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/defaultLocale-CzDG__Ur.js                               4.70 kB │ gzip:   2.19 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/VoiceSetupDialog-CRh78cBD.js                            4.72 kB │ gzip:   1.97 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/native-view-obscured-CYLm10fE.js                        4.77 kB │ gzip:   2.11 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/index-DVBvMn51.js                                       4.86 kB │ gzip:   1.93 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/TeamDialog-DRIqLQfM.js                                  4.96 kB │ gzip:   2.19 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/SkillBurgersPage-B0ikBCbU.js                            5.09 kB │ gzip:   2.09 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/LiveDesktop-D5LaEjgd.js                                 5.19 kB │ gzip:   2.13 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/SavedWorkflowsCard-BJg4kKJx.js                          5.23 kB │ gzip:   2.15 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/browser-logins-QMHSjstg.js                              5.27 kB │ gzip:   2.22 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/release-highlights-gxBkQyE8.js                          5.31 kB │ gzip:   2.42 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/xml-sdJ4AIDG.js                                         5.38 kB │ gzip:   1.21 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/CookieImportDialog-BeG1qyXC.js                          5.42 kB │ gzip:   2.04 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/RemoteAgentSettingsPanel-uuj5E1Ju.js                    5.56 kB │ gzip:   2.01 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/chunk-HTAEGDNF-CQ_ipM-Q.js                              5.60 kB │ gzip:   2.59 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/IslandChat-BwtubGiW.js                                  5.70 kB │ gzip:   2.22 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/index-l8qhM20y.js                                       5.75 kB │ gzip:   2.45 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/linear-ChbPfC31.js                                      5.99 kB │ gzip:   2.46 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/diagram-YEKJPTXX-CSmJIiVQ.js                            6.11 kB │ gzip:   2.64 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/pieDiagram-CAPJLFHJ-VK7XbFAz.js                         6.32 kB │ gzip:   2.64 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/toml-vGWfd6FD.js                                        6.43 kB │ gzip:   1.28 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/proto-C7zT0LnQ.js                                       6.55 kB │ gzip:   1.42 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/WhatChangedView-B05Mgoh3.js                             6.71 kB │ gzip:   2.85 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/r-Cf5RLm7j.js                                           6.74 kB │ gzip:   1.84 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/CommandAllowlistDialog-DOCETbGR.js                      7.16 kB │ gzip:   2.57 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/WebhookTrigger-BdfboMek.js                              7.23 kB │ gzip:   2.42 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/diagram-PFPMY2P6-BDgW0L5W.js                            8.25 kB │ gzip:   3.69 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/dart-bE4Kk8sk.js                                        8.62 kB │ gzip:   2.00 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/DesktopViewer-D1px03ms.js                               8.75 kB │ gzip:   3.14 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/kotlin-BdnUsdx6.js                                      8.79 kB │ gzip:   2.13 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/makefile-CHLpvVh8.js                                    8.96 kB │ gzip:   1.77 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/ShareBotDialog-CeF_jXIf.js                              9.00 kB │ gzip:   3.34 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/index-w7JzOWFZ.js                                       9.26 kB │ gzip:   3.86 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/sass-Cj5Yp3dK.js                                        9.29 kB │ gzip:   2.49 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/cynefinDiagram-3GCD6N5R-Cl1cfnSs.js                    10.12 kB │ gzip:   3.65 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/places-BctpCfle.js                                     10.20 kB │ gzip:   3.19 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/RoomPanel-Cxf_6wCd.js                                  10.20 kB │ gzip:   3.98 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/AnnouncementsPage-0XOiNF9o.js                          10.25 kB │ gzip:   4.33 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/TeamFilesPage-780FtwRq.js                              10.33 kB │ gzip:   3.67 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/chunk-FVRAUYC3-5C5Xhyko.js                             10.41 kB │ gzip:   4.32 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/yaml-Buea-lGh.js                                       10.51 kB │ gzip:   2.27 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/new-bot-FEXfYMRv.js                                    10.53 kB │ gzip:   4.06 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/diagram-ZIFT7M5P-9QSGERf9.js                           11.02 kB │ gzip:   4.29 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/diagram-OVF4WLC6-ovyR-0Zh.js                           11.24 kB │ gzip:   3.99 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/DefaultBotControls-82NJQAJf.js                         11.46 kB │ gzip:   4.61 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/BrowserProfilesManager-D_IGgspC.js                     11.89 kB │ gzip:   3.30 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/FilesView-Ct5fUHEI.js                                  11.96 kB │ gzip:   4.01 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/wasm-MzD3tlZU.js                                       12.01 kB │ gzip:   2.19 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/remote-desktop-panel-x_tt9hY0.js                       12.09 kB │ gzip:   4.29 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/LocalVmWorkspace-xkWZ-gya.js                           12.38 kB │ gzip:   4.28 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/TeamLibraryPanel-ByU0XAaG.js                           12.66 kB │ gzip:   4.16 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/fish-BvzEVeQv.js                                       13.04 kB │ gzip:   1.74 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/GroupUsageChip-tO6lejo2.js                             13.25 kB │ gzip:   4.57 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/TeamSettingsDialog-Cxf4obbI.js                         13.39 kB │ gzip:   4.36 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/ready-bots-C7-dKVwc.js                                 13.77 kB │ gzip:   5.51 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/github-light-default-D7oLnXFd.js                       14.16 kB │ gzip:   3.04 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/github-dark-default-Cuk6v7N8.js                        14.44 kB │ gzip:   3.13 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/DesktopIsland-BpkQQXbf.js                              15.01 kB │ gzip:   4.79 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/rust-B1yitclQ.js                                       15.07 kB │ gzip:   2.72 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/lua-BaeVxFsk.js                                        15.54 kB │ gzip:   3.16 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/chunk-AW2ZBBNX-BJaZIbfk.js                             15.73 kB │ gzip:   4.41 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/ishikawaDiagram-K3B6WC7H-Ci1p779l.js                   17.50 kB │ gzip:   6.66 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/time-CZ0C3Dvk.js                                       17.58 kB │ gzip:   5.97 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/desktop-notices-Bads_V-Z.js                            17.90 kB │ gzip:   7.76 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/graphql-ChdNCCLP.js                                    18.00 kB │ gzip:   2.52 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/VoiceSettings-DgrL2gHB.js                              19.10 kB │ gzip:   5.80 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/powershell-BmBUJMz7.js                                 20.16 kB │ gzip:   4.07 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/kanban-definition-P3RFRI5V-CBiwNNiO.js                 20.32 kB │ gzip:   7.22 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/index-BTgH1d0l.js                                      20.48 kB │ gzip:   7.49 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/InboxPanel-BR20G8Qt.js                                 22.76 kB │ gzip:   7.40 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/sankeyDiagram-UM26HJRW-CAwXl-r-.js                     23.17 kB │ gzip:   8.54 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/mindmap-definition-LZFPQGKD-DeqkfXS6.js                23.21 kB │ gzip:   7.84 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/sql-CRqJ_cUM.js                                        23.43 kB │ gzip:   7.42 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/journeyDiagram-COXZFDF6-C2pyYZW8.js                    23.60 kB │ gzip:   8.36 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/graph-D8UmR1vK.js                                      23.89 kB │ gzip:   8.30 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/WelcomeGate-B3gBLCxn.js                                24.24 kB │ gzip:   8.81 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/wardleyDiagram-YMQ3BMBF-DLKb45Dp.js                    25.53 kB │ gzip:   6.81 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/scss-D5BDwBP9.js                                       27.20 kB │ gzip:   4.20 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/java-CylS5w8V.js                                       27.22 kB │ gzip:   4.26 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/cn-DaT-yT0k.js                                         27.54 kB │ gzip:   8.69 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/gitGraphDiagram-XJZIOB7I-BOtcegLD.js                   29.45 kB │ gzip:   8.72 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/GrokMoveDialog-mrg3ockT.js                             29.50 kB │ gzip:  11.28 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/erDiagram-O2IAPWRE-aRSkkvhR.js                         30.74 kB │ gzip:  10.60 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/PlacesRail-D276MgUV.js                                 30.77 kB │ gzip:   9.33 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/timeline-definition-YOQAKGHF-D-IOLUM2.js               30.91 kB │ gzip:  10.20 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/requirementDiagram-X7JNWC4A-D5051HSQ.js                31.07 kB │ gzip:   9.79 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/step-CkmJJ7wq.js                                       32.42 kB │ gzip:   9.77 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/quadrantDiagram-GDMTTRAM-CCHTfC5W.js                   34.04 kB │ gzip:   9.99 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/bash-Yzrsuije.js                                       41.48 kB │ gzip:   6.09 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/stateDiagram-v2-TBUQTH76-DosEoxHJ.js                   41.77 kB │ gzip:  14.02 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/vennDiagram-BLWOH2XV-OBInFI3e.js                       42.01 kB │ gzip:  15.72 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/blockDiagram-E7TT5TSB-JhAuYcH6.js                      42.76 kB │ gzip:  14.09 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/TriggersPage-BHD05Kva.js                               43.08 kB │ gzip:  12.57 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/xychartDiagram-TAQBALBS-DFQpgkhw.js                    44.79 kB │ gzip:  12.68 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/dagre-W4DXFKR2-CjNDMe8t.js                             46.15 kB │ gzip:  16.48 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/go-C27-OAKa.js                                         46.82 kB │ gzip:   5.18 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/ExecutionPanel-DT0WYbhf.js                             48.72 kB │ gzip:  15.73 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/css-CLj8gQPS.js                                        49.04 kB │ gzip:  11.86 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/classDiagram-v2-K4WV4PDN-DcIowebq.js                   49.90 kB │ gzip:  16.05 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/ganttDiagram-R7TSEDQI-C48mGzsc.js                      53.28 kB │ gzip:  18.35 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/EnginesSettings-DheH86e2.js                            53.34 kB │ gzip:  12.19 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/ruby-Ct1eTYOr.js                                       54.78 kB │ gzip:   7.20 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/html-pp8916En.js                                       57.25 kB │ gzip:  11.69 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/engine-javascript-D5Xfc425.js                          58.84 kB │ gzip:  20.60 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/markdown-Cvjx9yec.js                                   59.34 kB │ gzip:   5.64 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/BotSettingsDialog-DdEUdE0b.js                          61.58 kB │ gzip:  19.22 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/flowDiagram-OXPTDLAJ-DzeuvMCl.js                       63.43 kB │ gzip:  20.42 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/c4Diagram-CRA5TL53-B_yxf8QE.js                         65.85 kB │ gzip:  18.90 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/python-B6aJPvgy.js                                     69.95 kB │ gzip:   9.13 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/RoutinesPage-DBaWZAf-.js                               71.32 kB │ gzip:  18.77 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/PluginsPanel-Cw8rAKJN.js                               71.58 kB │ gzip:  20.50 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/c-BIGW1oBm.js                                          72.11 kB │ gzip:  10.51 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/BrowserPanel-CMEfDZ4Z.js                               75.04 kB │ gzip:  24.72 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/diagram-2UJZ2QOL-CUxZCuGk.js                           81.15 kB │ gzip:  25.19 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/cose-bilkent-JH36ORCC-Bpmp1MD3.js                      81.73 kB │ gzip:  22.49 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/TeamMapPage-CuD_AOMZ.js                                82.90 kB │ gzip:  25.56 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/VoiceSection-DhoFGRKC.js                               85.01 kB │ gzip:  21.59 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/ComputerPanel-rauV1u87.js                              86.24 kB │ gzip:  25.22 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/swift-C2oV4EkX.js                                      87.23 kB │ gzip:  14.84 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/core-D2pPwlrE.js                                       88.14 kB │ gzip:  28.33 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/settings-index-DgWYXgjE.js                             88.46 kB │ gzip:  26.32 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/csharp-DSvCPggb.js                                     90.19 kB │ gzip:  10.75 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/less-B1dDrJ26.js                                       97.63 kB │ gzip:  14.70 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/NewBotDialog-D5taKh8b.js                              109.57 kB │ gzip:  34.44 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/swimlanes-N4OXWK64-BnG3UIws.js                        110.86 kB │ gzip:  40.52 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/php-Csjmro_R.js                                       113.09 kB │ gzip:  28.74 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/package-format-evzMDGbm.js                            118.03 kB │ gzip:  37.65 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/sequenceDiagram-ZO4K6R2Y-CNKftJOA.js                  118.95 kB │ gzip:  31.99 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/logins-qyxGZ6gg.js                                    126.69 kB │ gzip:  46.71 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/mdx-Cmh6b_Ma.js                                       136.11 kB │ gzip:  23.35 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/architectureDiagram-47P4ROYG-0RvxE7uH.js              151.86 kB │ gzip:  43.16 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/javascript-wDzz0qaB.js                                174.83 kB │ gzip:  16.51 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/tsx-COt5Ahok.js                                       175.54 kB │ gzip:  16.51 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/jsx-g9-lgVsj.js                                       177.79 kB │ gzip:  16.61 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/typescript-BPQ3VLAy.js                                181.08 kB │ gzip:  16.04 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/desktop-connection-B7cE2Prk.js                        184.35 kB │ gzip:  55.98 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/usecaseDiagram-VIAY4XPW-BNLjFPEF.js                   189.92 kB │ gzip:  50.76 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/katex-HP8lGamR.js                                     261.31 kB │ gzip:  77.57 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/SettingsModal-DNVHACzo.js                             304.37 kB │ gzip:  78.42 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/island-state-CrsmInMl.js                              314.49 kB │ gzip: 124.05 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/App-D1y5UaPl.js                                       352.41 kB │ gzip: 102.57 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/cytoscape.esm-BB4DxJjf.js                             443.04 kB │ gzip: 141.98 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/mermaid.core-B-UJqjU9.js                              641.54 kB │ gzip: 156.30 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/cynefin-EF2NZ3EQ-DrQdyzFL.js                          654.41 kB │ gzip: 139.11 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/embed-DIxSrDga.js                                     775.18 kB │ gzip: 270.08 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/cpp-DddhVWhK.js                                       796.96 kB │ gzip:  55.59 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/zh-DhwwIAFQ.js                                        827.51 kB │ gzip: 248.14 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/styles-BLaTVzbC.js                                  1,120.36 kB │ gzip: 317.69 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/DataPanel-CUIuHdka.js                               1,145.87 kB │ gzip: 342.65 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/elk-IJKZMXRS-BEeObKNW.js                            1,476.64 kB │ gzip: 453.51 kB
+.aibot-scratch/build/ui/approval-entry-20261201/assets/FilePreviewPanel-Cf3pEmp4.js                        1,822.31 kB │ gzip: 569.62 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 46.22s

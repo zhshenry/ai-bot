@@ -1,0 +1,24 @@
+{
+  "retrievedAt": "2026-11-29T12:27:23.585Z",
+  "unmodified": true,
+  "assets": [
+    {
+      "file": "public/app-logos/mcdonalds.png",
+      "source": "https://www.mcdonalds.com.cn/files/css/favicons/android-chrome-192x192.png",
+      "officialPage": "https://www.mcdonalds.com.cn/",
+      "width": 192,
+      "height": 192,
+      "bytes": 4582,
+      "sha256": "d959167c86611e32b79bf840ea00efd9929950211ddd3249baef55d678255b0d"
+    },
+    {
+      "file": "public/app-logos/luckin.ico",
+      "source": "https://www.lkcoffee.com/favicon.ico",
+      "officialPage": "https://www.lkcoffee.com/",
+      "width": 48,
+      "height": 48,
+      "bytes": 9662,
+      "sha256": "8bb3de0a5bdc28509def31ee1c174c8aeef2b7331f350b750a6abb7de96e5c91"
+    }
+  ]
+}

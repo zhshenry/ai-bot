@@ -1,0 +1,17 @@
+{
+  "labels": {
+    "steer": "引导",
+    "queue": "排队"
+  },
+  "selectedTextUsesOptionLabel": true,
+  "sendMenuDescriptionPreserved": true,
+  "localeCheck": "passed",
+  "typeCheck": "passed",
+  "lint": "passed",
+  "focusedTest": {
+    "passed": 1,
+    "failed": 0,
+    "notSelected": 27
+  },
+  "published": false
+}

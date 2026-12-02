@@ -3,13 +3,13 @@ import { Check, ChevronRight, Loader2 } from "lucide-react";
 import { api, type InstanceInfo } from "@/state/store";
 import { useStoreActions } from "@/state/store-select";
 import { t } from "@/lib/i18n";
-import { NATIVE_CLIS } from "../../shared/native-cli";
+import type { NativeAppDefinition } from "../../shared/native-cli";
 import { InstanceProviderMark } from "./ProviderIcons";
 import { NativeCliSetup, nativeCliStatus } from "./NativeCliSettings";
 import { SettingsLook } from "./SettingsPrimitives";
 
 export function NativeCliAppCard({ definition, instance, onHost = false }: {
-  definition: (typeof NATIVE_CLIS)[number]; instance?: InstanceInfo; onHost?: boolean;
+  definition: NativeAppDefinition; instance?: InstanceInfo; onHost?: boolean;
 }) {
   const setupId = useId();
   const { refreshInstances } = useStoreActions();
@@ -33,7 +33,7 @@ export function NativeCliAppCard({ definition, instance, onHost = false }: {
     catch (error) { setError(error instanceof Error ? error.message : String(error)); }
     finally { setBusy(false); }
   };
-  return <div data-app-tile={`cli-${definition.instanceId}`} data-native-cli={definition.driverKind} data-cli-connected={connected}
+  return <div data-app-tile={`cli-${definition.instanceId}`} data-native-cli={definition.driverKind} data-native-source={definition.source} data-cli-connected={connected}
     className="flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40">
     <div className="flex items-center gap-3">
       <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-control/70" aria-hidden="true">

@@ -13,7 +13,7 @@ const fixture = vi.hoisted(() => {
   vi.stubGlobal("window", {});
   vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {} });
   return { instances: [] as InstanceInfo[], modelVariantSessions: {} as AppState["modelVariantSessions"], dispatch: vi.fn(),
-    values: [] as unknown[], index: 0, own: 0, advanced: false };
+    values: [] as unknown[], index: 0, own: 0 };
 });
 vi.mock("@/state/store-select", async (importOriginal) => (await import("@/testing/plain-store-select")).plainStoreSelect(await importOriginal()));
 vi.mock("react", async (original) => ({
@@ -40,7 +40,7 @@ const { SimpleModelMenu } = await import("./SimpleModelMenu");
 let nativeDirectory: string;
 let discovered: InstanceInfo["models"];
 beforeAll(async () => {
-  nativeDirectory = await mkdtemp(join(tmpdir(), "omb-custom-picker-ui-"));
+  nativeDirectory = await mkdtemp(join(tmpdir(), "aibot-custom-picker-ui-"));
   const fakeCli = fileURLToPath(new URL("../../server/testing/fake-custom-acp-models.ts", import.meta.url));
   discovered = await resolveCustomAcpModels({ HOME: nativeDirectory, USERPROFILE: nativeDirectory,
     PATH: dirname(process.execPath), FAKE_CUSTOM_ACP_DIRECTORY: nativeDirectory },
@@ -49,7 +49,7 @@ beforeAll(async () => {
 afterAll(async () => { vi.unstubAllGlobals(); if (nativeDirectory) await rm(nativeDirectory, { recursive: true, force: true }); });
 beforeEach(() => {
   fixture.dispatch.mockClear(); fixture.modelVariantSessions = {};
-  fixture.values = []; fixture.index = 0; fixture.own = 0; fixture.advanced = false;
+  fixture.values = []; fixture.index = 0; fixture.own = 0;
 });
 
 const engine = (instanceId: string): InstanceInfo => ({
@@ -88,34 +88,42 @@ function openPicker(selected: Bot) {
   return renderPicker(selected);
 }
 
-it.each(["zcode", "codebuddy", "qoder", "qodercn"])("offers discovered models in the complete %s picker and saves model then thinking for that bot", (instanceId) => {
-  fixture.instances = [{ ...engine(instanceId), models: discovered }];
-  const selected = bot(instanceId, "agent-default");
-  const opened = openPicker(selected);
-  const pane = opened.nodes.find((entry) => entry.type === SimpleModelMenu) as unknown as ReactElement<ComponentProps<typeof SimpleModelMenu>>;
-  const listed = pane.props.menu.groups.flatMap((group) => group.body.kind === "models" ? group.body.rows.map((row) => row.option.id) : []);
-  expect(pane.props.menu.current?.label).toBe("Agent default");
-  expect(listed).toEqual(expect.arrayContaining(["glm-5.3", "glm-5.3-flash"]));
-  expect(opened.html).toContain(">GLM-5.3-Flash</span>");
-  expect(opened.html).toContain(">GLM-5.3</span>");
-  pane.props.onPick(fixture.instances[0]!, "glm-5.3-flash");
-  expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "setModel", botId: selected.id, threadId: selected.threadId,
-    updateBotDefault: true, selection: { instanceId, model: "glm-5.3-flash" } });
-  const saved = { ...selected, modelSelection: { instanceId, model: "glm-5.3-flash" } };
-  // A model with thinking choices keeps the menu open, so its thinking row is offered right away.
-  const stillOpen = renderPicker(saved);
-  const savedPane = stillOpen.nodes.find((entry) => entry.type === SimpleModelMenu) as unknown as ReactElement<ComponentProps<typeof SimpleModelMenu>>;
-  const variants = (savedPane.props.thinking as { variants: ReactElement<ComponentProps<typeof ModelVariantRow>> }).variants;
-  expect(variants.type).toBe(ModelVariantRow);
-  const nativeRow = ModelVariantRow(variants.props);
-  const thinking = elements(nativeRow).find((entry) => entry.type === Select)!;
-  expect(stillOpen.html).toContain(">high</option>");
-  expect(stillOpen.html).not.toContain(">Max</option>");
-  thinking.props.onChange!({ target: { value: "1" } } as ChangeEvent<HTMLSelectElement>);
-  expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "setModel", botId: selected.id, threadId: selected.threadId,
-    updateBotDefault: true, selection: { instanceId, model: "glm-5.3-flash", variant: "high" } });
+it.each(["zcode", "codebuddy", "qoder", "qodercn"])("keeps %s CLI models separate from the configured Pi model and reasoning selection", (instanceId) => {
+  const native = { ...engine(instanceId), models: discovered };
+  fixture.instances = [native];
+  const previous = bot(instanceId, "agent-default");
+  const retired = openPicker(previous);
+  const retiredPane = retired.nodes.find(entry => entry.type === SimpleModelMenu) as unknown as ReactElement<ComponentProps<typeof SimpleModelMenu>>;
+  expect(discovered.options.map(option => option.id)).toEqual(expect.arrayContaining(["glm-5.3", "glm-5.3-flash"]));
+  expect(discovered.options.find(option => option.id === "glm-5.3-flash")?.variants?.map(variant => variant.id)).toContain("high");
+  expect(retiredPane.props.menu.groups).toEqual([]);
+  expect(retired.html).not.toContain(">GLM-5.3</span>");
+  expect(retired.html).not.toContain(">GLM-5.3-Flash</span>");
+  expect(fixture.dispatch).not.toHaveBeenCalled();
+
+  const connection: InstanceInfo = { instanceId: "chat-connection", driverKind: "pi-agent", displayName: "Configured API",
+    snapshot: { state: "available" }, capabilities: { effortLevels: ["low", "high"] },
+    models: { default: "glm-5.3", options: [{ id: "glm-5.3", label: "GLM-5.3" }, { id: "glm-5.3-flash", label: "GLM-5.3-Flash" }] } };
+  fixture.instances = [native, connection];
   fixture.values = []; fixture.index = 0; fixture.own = 0;
-  expect(openPicker({ ...saved, modelSelection: { ...saved.modelSelection, variant: "high" } }).html).toContain('selected="">high</option>');
+  const selected = bot(connection.instanceId, "glm-5.3");
+  const opened = openPicker(selected);
+  const pane = opened.nodes.find(entry => entry.type === SimpleModelMenu) as unknown as ReactElement<ComponentProps<typeof SimpleModelMenu>>;
+  expect(pane.props.menu.groups.map(group => group.instance.instanceId)).toEqual([connection.instanceId]);
+  expect(opened.html).toContain(">GLM-5.3</span>");
+  expect(opened.html).toContain(">GLM-5.3-Flash</span>");
+  pane.props.onPick(connection, "glm-5.3-flash");
+  expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "setModel", botId: selected.id, threadId: selected.threadId,
+    updateBotDefault: true, selection: { instanceId: connection.instanceId, model: "glm-5.3-flash" } });
+  const saved = { ...selected, modelSelection: { instanceId: connection.instanceId, model: "glm-5.3-flash" } };
+  const stillOpen = renderPicker(saved);
+  const savedPane = stillOpen.nodes.find(entry => entry.type === SimpleModelMenu) as unknown as ReactElement<ComponentProps<typeof SimpleModelMenu>>;
+  const thinking = savedPane.props.thinking;
+  expect(thinking && "levels" in thinking && thinking.levels).toEqual(["low", "high"]);
+  if (!thinking || !("levels" in thinking)) throw new Error("Expected Pi reasoning choices");
+  thinking.onPick("high");
+  expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "setModel", botId: selected.id, threadId: selected.threadId,
+    updateBotDefault: true, selection: { instanceId: connection.instanceId, model: "glm-5.3-flash", effort: "high" } });
 });
 
 it.each(["zcode", "codebuddy", "qoder", "qodercn"])("uses model-specific thinking choices and saves only the selected %s bot", (instanceId) => {
@@ -164,6 +172,7 @@ it("keeps an agent's native default label and uses a provider-neutral clear hint
   expect(row).toContain("Agent decides");
   expect(row).not.toContain("OpenCode");
   expect(row).toContain("the agent keeps its session or configured setting");
-  expect(renderPicker(selected).html).toContain("Agent decides");
+  expect(renderPicker(selected).html).not.toContain("Agent decides");
+  expect(fixture.dispatch).not.toHaveBeenCalled();
   expect(renderPicker(selected).html).not.toContain("OpenCode default");
 });

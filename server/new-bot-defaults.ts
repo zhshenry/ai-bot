@@ -5,6 +5,7 @@ import { EFFORT_LEVELS, MAUS_COLOR_NAMES } from "../shared/wire.ts";
 import { isModelVariant } from "./contracts.ts";
 import { normalizeCronSchedule } from "../shared/routine-schedule.ts";
 import { parseToolScope, type ToolScope } from "../shared/tool-scope.ts";
+import { dropRetiredAppSwitch, normalizeConnectorScopes, type ConnectorScopes } from "../shared/connector-scopes.ts";
 
 const strings = (max: number, length: number) => z.array(z.string().max(length)).max(max);
 const clock = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
@@ -25,6 +26,7 @@ function withoutRetiredFields(value: unknown): unknown {
   if (!value || typeof value !== "object" || Array.isArray(value)) return value;
   const rest = { ...(value as Record<string, unknown>) };
   for (const field of RETIRED_FIELDS) delete rest[field];
+  dropRetiredAppSwitch(rest);
   return rest;
 }
 
@@ -44,7 +46,8 @@ export const botDefaultsProfileSchema = z.preprocess(withoutRetiredFields, profi
   alwaysAllow: strings(200, 500).optional(),
   chiefOfStaff: z.boolean().optional(),
   managedSections: strings(100, 60).optional(),
-  composio: z.boolean().optional(),
+  connectorScopes: z.custom<ConnectorScopes>((value) => normalizeConnectorScopes(value) !== null, "Invalid app scopes")
+    .transform((value) => ({ ...normalizeConnectorScopes(value)! })).nullable().optional(),
   browser: z.boolean().optional(),
   browserProfile: z.string().max(100).nullable().optional(),
   mcpServers: strings(100, 100).nullable().optional(),

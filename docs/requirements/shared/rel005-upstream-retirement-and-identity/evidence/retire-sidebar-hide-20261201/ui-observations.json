@@ -1,0 +1,23 @@
+{
+  "settings": {
+    "hideControls": 0,
+    "hideRow": false,
+    "text": "适用于这个 Bot角色设定告诉 Approval Check 该如何为你工作Approval Check 行动之前完全访问回复风格默认对话式通知职务对外展示简介隔离验证用。仅用于对外展示，不作为行为指令。职责和长期规则请写在角色设定中。谁可以查看所有能登录的人更多设置"
+  },
+  "defaultMenu": {
+    "hide": false,
+    "text": "置顶移至分组改为普通机器人"
+  },
+  "regularMenu": {
+    "hide": false,
+    "text": "置顶移至分组归档删除"
+  },
+  "narrow": {
+    "height": 800,
+    "hideRow": false,
+    "hideText": false,
+    "scrollWidth": 430,
+    "width": 430
+  },
+  "logs": []
+}

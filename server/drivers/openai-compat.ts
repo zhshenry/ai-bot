@@ -16,14 +16,14 @@ import {
 const DRIVER_KIND = "openai-compat";
 const DEFAULT_IDLE_TIMEOUT_MS = 180_000;
 const idleTimeoutMs = () => {
-  const raw = process.env.OPENMAUS_OPENAI_COMPAT_IDLE_TIMEOUT_MS;
+  const raw = process.env.AI_BOT_OPENAI_COMPAT_IDLE_TIMEOUT_MS;
   if (!raw) return DEFAULT_IDLE_TIMEOUT_MS;
   const value = Number(raw);
   return Number.isSafeInteger(value) && value >= 1_000 && value <= 2_147_483_647 ? value : DEFAULT_IDLE_TIMEOUT_MS;
 };
 const LIVENESS_EVERY_MS = 30_000;
 const livenessEveryMs = () => {
-  const value = Number(process.env.OPENMAUS_OPENAI_COMPAT_PROBE_MS);
+  const value = Number(process.env.AI_BOT_OPENAI_COMPAT_PROBE_MS);
   return Number.isSafeInteger(value) && value >= 100 ? value : LIVENESS_EVERY_MS;
 };
 /** Ollama, LM Studio or llama.cpp on this machine or a home or office network: asking it for its models is free. */
@@ -57,7 +57,7 @@ const localFacts = ({ bytes, parameters, quantization, tools, vision }: OllamaMo
 const DEFAULT_KEY_ENV = "OPENAI_COMPAT_API_KEY";
 /** A provider's own key: such an instance never falls back to the workspace OpenAI-compatible key, URL,
  * model or routing. */
-const OWN_KEY_ENVS = new Set(["OMB_OPENAI_API_KEY", "OMB_OPENROUTER_API_KEY"]);
+const OWN_KEY_ENVS = new Set(["AI_BOT_OPENAI_API_KEY", "AI_BOT_OPENROUTER_API_KEY"]);
 
 const OPENAI_MODELS: ModelCatalog = {
   default: "gpt-5",
@@ -197,7 +197,7 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
   install: {
     docsUrl: "https://openrouter.ai/keys",
     settings: "connections",
-    signInCommand: "Save an OpenAI-compatible API key in Settings → AI → Providers, or set OPENAI_COMPAT_API_KEY on the server.",
+    signInCommand: "Save an OpenAI-compatible API key in Settings → AI → Model connections, or set OPENAI_COMPAT_API_KEY on the server.",
   },
   decodeConfig,
   defaultConfig: () => decodeConfig({}),
@@ -220,7 +220,7 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
     if (!savedKey && ollamaCandidate && !isOllamaServer(config) && await answersAsOllama()) await probeOllama(config.url, { timeoutMs: 1_500 });
     const apiKey = savedKey || (ollamaCandidate && isOllamaServer(config) ? OLLAMA_PLACEHOLDER_KEY : "");
     const missingKey = !ownKeyVariable || OWN_KEY_ENVS.has(config.apiKeyEnv)
-      ? "No API key — open Settings → AI → Providers."
+      ? "No API key — open Settings → AI → Model connections."
       : `no API key — set ${config.apiKeyEnv} or add it to the instance config`;
     const seeded = config.catalog === "openai" ? OPENAI_MODELS : isOpenRouterOrigin(config.url) ? DEFAULT_MODELS : NO_MODELS;
     let catalog: ModelCatalog = config.managedModels

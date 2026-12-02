@@ -75,7 +75,7 @@ describe("app language preference", () => {
   });
 
   it("counts a pick of a language the app doesn't offer as no pick, saved before or made now", async () => {
-    local.setItem("omb-language", "de");
+    local.setItem("aibot-language", "de");
     const preference = await import("./language-preference");
     expect(preference.languageChoice()).toBeNull();
     preference.setLanguageChoice("fr");
@@ -84,7 +84,7 @@ describe("app language preference", () => {
   });
 
   it("starts the pairing and sign-in pages in the saved language, not the browser's", async () => {
-    local.setItem("omb-language", "zh");
+    local.setItem("aibot-language", "zh");
     const preference = await import("./language-preference");
     expect(preference.startupLocaleTag("en-US")).toBe("zh");
     const { loadLocale, setLocale, t } = await import("./i18n");
@@ -167,7 +167,7 @@ function desktopApp(saved: string | null = null) {
 async function openPage(app: ReturnType<typeof desktopApp>, stored: string | null = null) {
   vi.resetModules();
   local = memoryStorage();
-  if (stored !== null) local.setItem("omb-language", stored);
+  if (stored !== null) local.setItem("aibot-language", stored);
   const bridge = app.page();
   browser = Object.assign(new EventTarget(), { ogb: { desktopLanguage: bridge } });
   vi.stubGlobal("localStorage", local);
@@ -184,7 +184,7 @@ describe("app language in the desktop app", () => {
     expect(app.saved()).toBe("en");
 
     const team = await openPage(app);
-    expect(team.storage.getItem("omb-language"), "the team's page has its own storage").toBeNull();
+    expect(team.storage.getItem("aibot-language"), "the team's page has its own storage").toBeNull();
     expect(team.preference.languageChoice()).toBe("en");
     expect(team.preference.effectiveLanguage(team.preference.useLanguageChoice(), "de")).toBe("en");
 

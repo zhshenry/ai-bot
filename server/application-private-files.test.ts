@@ -42,7 +42,7 @@ it("refuses junctions and hard links to the private key", async () => {
 
 it("protects CLI session files and the desktop credential document", async () => {
   const { home, call } = fixture();
-  const sessions = join(home, ".config", "openmausbot", "sessions"), desktop = join(home, "AppData", "Roaming", "AI Bot");
+  const sessions = join(home, ".config", "aibot", "sessions"), desktop = join(home, "AppData", "Roaming", "AI Bot");
   mkdirSync(sessions, { recursive: true }); mkdirSync(desktop, { recursive: true });
   writeFileSync(join(sessions, "local"), "fixture-cli-token"); writeFileSync(join(desktop, "credentials.bin"), "fixture-sealed-desktop");
   expect((await call("read_file", join(sessions, "local"))).isError).toBe(true);
@@ -50,7 +50,7 @@ it("protects CLI session files and the desktop credential document", async () =>
 });
 
 it("removes workspace and model keys from computer-helper environments, including Windows casing variants", () => {
-  const env = { Path: "fixture-path", OPENAI_API_KEY: "fixture-model", anthropic_api_key: "fixture-cli", OnObOt_VaUlT_KeY: "fixture-master", OMB_TTS_KEY: "fixture-voice", OMB_CLOUD_BOAT_TOKEN: "fixture-control", PUBLIC: "fixture-value" };
+  const env = { Path: "fixture-path", OPENAI_API_KEY: "fixture-model", anthropic_api_key: "fixture-cli", OnObOt_VaUlT_KeY: "fixture-master", AI_BOT_TTS_KEY: "fixture-voice", AI_BOT_CLOUD_BOAT_TOKEN: "fixture-control", PUBLIC: "fixture-value" };
   stripComputerCredentialEnv(env);
   expect(env).toEqual({ Path: "fixture-path", PUBLIC: "fixture-value" });
 });

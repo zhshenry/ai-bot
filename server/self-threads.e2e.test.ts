@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { expect, it } from "vitest";
-import { launchVerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer } from "../scripts/control-ai-bot.ts";
 
 type FixtureBot = { id: string; hidden?: boolean; threadId: string; busy: boolean; tasks?: Array<{ threadId: string }>; messages: Array<{ text?: string }> };
 

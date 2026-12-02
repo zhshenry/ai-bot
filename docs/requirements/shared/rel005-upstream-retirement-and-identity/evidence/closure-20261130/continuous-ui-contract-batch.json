@@ -1,0 +1,82 @@
+{
+  "baseline": "4785fd225f1740cdcc2947b1caf94309904c4f59",
+  "local": {
+    "vitest": {
+      "uiFiles": 9,
+      "uiPassed": 84,
+      "guardFiles": 2,
+      "guardPassed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "typecheck": "passed as part of build",
+    "frontendBuild": "passed",
+    "lint": "passed",
+    "retiredManualChatCasesRemoved": 7,
+    "currentAbsenceGuards": 2,
+    "remainingSwitcherSourceReferences": 0
+  },
+  "receipts": {
+    "continuous-ui-before.json": "fce2a7188276a359f6ca39dd173f39c660bea21b0fadbc1f31ebdc668a38bc01",
+    "continuous-ui-first.json": "ecb7003cc2e260c8ec68a427ca52158dd6cd26fb2ff87f371cdda551d9124d29",
+    "continuous-ui-ratchets-final.json": "daf30dd47e63042dc79cb86fffd2c5f6e50ba017ebbe183c0f81dba1ce9d8f55",
+    "continuous-ui-build-final.log": "437289557b9732a3b96df837153ea2561b3cba5f01af7b9e9dc3f5a99656b5f3",
+    "continuous-ui-lint-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "sourceFingerprints": {
+    "UX-CONTRACT.md": "a265f4e53caf8209c226db122b792ae82ec8967e559ad200bceb10e0b36d1116",
+    "src/components/ChatHeadPill.tsx": "77d97a772a29b9a0f719976577f893129381bac0d9351cbd269cd8f3ed45eb9c",
+    "src/components/ChatView.tsx": "106f73698fb6dc1137930f714a912e651a4748029a0c69a6ea49cb36feeaa372",
+    "src/components/ComputerPanel.tsx": "a8d27a995afb7d4836c3bada07012a63c8a284b79f4692577830836d343653b8",
+    "src/components/SidebarFooterNav.files.test.ts": "b60cfeff11ee99552addfd292c368cd2f252299466e93ec66e8831de3ab729a7",
+    "src/components/ChatHeadPill.dom.test.ts": "976aa8051c20028ce274ac9206f67e4d93690b94d3e3e644e6bb794f600b0c69",
+    "src/components/Sidebar.continuous-chat.test.ts": "26c58b1787f2a77a35103cdf825ad6a484e4d41f9db7dc3139cc831fd4e42549"
+  },
+  "deletedSourceGitFingerprints": {
+    "src/components/Sidebar.working-folder.test.ts": "9443537cd8185187f87861064bde14fce9b81024aaf971b38653e27aff1ca4b3",
+    "src/components/ThreadSwitcherPill.dom.test.ts": "98ad9c26155cd63ebe4c499fdf38c90754b3e98a24dbd5d996408a7bc3010f5f",
+    "src/components/ThreadSwitcherPill.tsx": "8c770c102da19e16ac35215081594ecc2e9f758844a57e8bc941c2aaaa0cbe11"
+  },
+  "fullWindows": {
+    "run": 46589181360,
+    "sha": "b9dbd04888195ef86f8452bf36c79a66008d33d0",
+    "status": "failed",
+    "totalFiles": 2843,
+    "failedFiles": 247,
+    "passed": 38396,
+    "failed": 483,
+    "skipped": 1026,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-b9dbd04888.json"
+  },
+  "boundaries": {
+    "rootSync": true,
+    "fullWindowsRerunAfterThisBatch": true,
+    "installationExecuted": false,
+    "welinkDeferredByUser": true,
+    "isolatedReactDomOnly": true,
+    "screenshotClaimed": false,
+    "noLiveAppDataUsed": true,
+    "noNewSkips": true,
+    "noManualChatsRestored": true,
+    "merged": false,
+    "released": false
+  },
+  "rootSync": {
+    "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\continuous-ui-contract-root-sync.json",
+    "sha256": "10f05b313f0719d8ece87cfe75b6b69ccf22877bde0d42fdbb8fb97809d96410",
+    "indexPreserved": true
+  },
+  "fullWindowsAfterBatch": {
+    "run": 46601164963,
+    "sha": "6e6029356db9d06f3d536154491db1a2e16ad75c",
+    "status": "failed",
+    "totalFiles": 2843,
+    "failedFiles": 242,
+    "passed": 38425,
+    "failed": 450,
+    "skipped": 1026,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-6e6029356d.json"
+  }
+}

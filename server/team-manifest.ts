@@ -1,3 +1,4 @@
+import { canonicalStoredFormat } from "../shared/storage-identity.mjs";
 import { z } from "zod";
 
 import { schemaIssue, type JsonValue } from "./schema.ts";
@@ -8,7 +9,7 @@ import { MAUS_COLOR_NAMES } from "../shared/wire.ts";
 import { BOT_PROFILE_LIMITS } from "../shared/bot-profile.ts";
 import { optionalText, requiredText } from "../shared/package-format.ts";
 
-export const TEAM_MANIFEST_FORMAT = "openmaus.team" as const;
+export const TEAM_MANIFEST_FORMAT = "aibot.team" as const;
 export const TEAM_MANIFEST_VERSION = 2 as const;
 export const LEGACY_TEAM_MANIFEST_VERSION = 1 as const;
 export const MAX_TEAM_MEMBERS = 200;
@@ -52,7 +53,7 @@ const membersSchema = z
 
 const manifestSchema = z.discriminatedUnion("version", [
   z.object({
-    format: z.literal(TEAM_MANIFEST_FORMAT, { error: "This is not an OpenMaus team file" }),
+    format: z.preprocess(canonicalStoredFormat, z.literal(TEAM_MANIFEST_FORMAT, { error: "This is not an AI Bot team file" })),
     version: z.literal(LEGACY_TEAM_MANIFEST_VERSION),
     team: z.object({
       name: requiredText(100),
@@ -66,7 +67,7 @@ const manifestSchema = z.discriminatedUnion("version", [
     }),
   }),
   z.object({
-    format: z.literal(TEAM_MANIFEST_FORMAT, { error: "This is not an OpenMaus team file" }),
+    format: z.preprocess(canonicalStoredFormat, z.literal(TEAM_MANIFEST_FORMAT, { error: "This is not an AI Bot team file" })),
     version: z.literal(TEAM_MANIFEST_VERSION),
     team: z.object({
       name: requiredText(100),
@@ -207,7 +208,7 @@ export interface ImportedMemberProfile {
 
 /** Everything an untrusted manifest may seed into a new bot, and nothing else:
  * - an allowlist built field by field, so privilege-bearing fields are structurally absent; the caller must still
- *   force composio: false and connectorTools: {} (absence means allowed);
+ *   force connectorScopes: { apps: {} } and connectorTools: {} (absence means allowed);
  * - no name captures: names are identity for @mentions, rosters and approvals, so a collision is numbered
  *   ("Scout 2"), case-insensitively; `takenNames` (lowercased) is mutated as names are claimed. */
 export function importedMemberProfile(

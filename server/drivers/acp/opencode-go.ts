@@ -374,9 +374,9 @@ export function ensureOpenCodeInjectModel(
   const path = join(dir, "opencode.json");
   let config: Record<string, unknown> = { $schema: "https://opencode.ai/config.json" };
   if (existsSync(path)) {
-    try {
-      config = JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>;
-    } catch {}
+    const parsed = parseJsonc(readFileSync(path, "utf8"));
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("OpenCode configuration could not be read as a JSON object. The file was not changed.");
+    config = parsed as Record<string, unknown>;
   }
   const providers =
     config.provider && typeof config.provider === "object" && !Array.isArray(config.provider)
@@ -481,12 +481,12 @@ function withinFolder(path: string, folder: string): boolean {
 }
 
 /** A bot's shared or private folder: bots wrote everything there, so none of it may become OpenCode configuration. */
-export function openMausOwnsWorkingFolder(cwd: string): boolean {
+export function aiBotOwnsWorkingFolder(cwd: string): boolean {
   return [join(DATA_DIR, "workspaces"), join(DATA_DIR, "task-workspaces")].some((root) =>
     withinFolder(cwd, root) && resolvePath(cwd) !== resolvePath(root));
 }
 
-/** OpenMaus folders an OpenCode bot may use without an approval card: attachments and its own shared folder.
+/** AI Bot folders an OpenCode bot may use without an approval card: attachments and its own shared folder.
  * Never one at or above the working folder: OpenCode reads opencode.json, .opencode/ and AGENTS.md from
  * every folder above it, so a planted file would configure later conversations. Known risk: the folder
  * rule covers writes too, so a bot can change or delete files in the attachments folder. */
@@ -520,7 +520,7 @@ function parseJsonc(text: string): unknown {
     } else plain += character;
   }
   try {
-    return JSON.parse(plain.replace(/,(\s*[}\]])/gu, "$1"));
+    return JSON.parse(plain.replace(/("(?:\\.|[^"\\])*")|,(\s*[}\]])/gu, (match, quoted: string | undefined, closing: string | undefined) => quoted ?? closing ?? match));
   } catch {
     return undefined;
   }
@@ -624,7 +624,7 @@ export function describeOpenCodeAccountError(
   switch (code) {
     case "invalid_credentials":
       return zen || go || !provider
-        ? "OpenCode rejected its key, or has none for this model. Add or replace the OpenCode key in Settings → AI → Providers."
+        ? "OpenCode rejected its key, or has none for this model. Add or replace the OpenCode key in Settings → AI → Model connections."
         : where.cloudHome
           ? `OpenCode's ${name} key for this model is missing or was rejected. Save it under Keys for other OpenCode providers in Settings → AI.`
           : `OpenCode's ${name} key for this model is missing or was rejected. Fix it with \`opencode auth login\`, or choose another model.`;
@@ -673,7 +673,7 @@ const support = (
     models: NO_MODELS,
     defaultCli: "opencode",
     nativeSource: "opencode.acp",
-    loginNote: "OpenCode has no usable models. Add an OpenCode key in Settings → AI → Providers.",
+    loginNote: "OpenCode has no usable models. Add an OpenCode key in Settings → AI → Model connections.",
     install: {
       command: {
         linux: "npm install -g @opencode/cli",
@@ -715,7 +715,7 @@ const support = (
     },
     spawnFingerprint: (env, config) => openCodeSpawnFingerprint(env, config.cli),
     applyTurnEnv: (env, { fullAuto, botId, cwd }) => {
-      if (openMausOwnsWorkingFolder(cwd)) env.OPENCODE_DISABLE_PROJECT_CONFIG = "1";
+      if (aiBotOwnsWorkingFolder(cwd)) env.OPENCODE_DISABLE_PROJECT_CONFIG = "1";
       if (!fullAuto) {
         allowOwnedDirectories(env, botId, cwd);
         return;

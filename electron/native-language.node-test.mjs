@@ -78,8 +78,8 @@ test("a new language redraws main's menu, both trays, the window title and the b
 
   text.set("zh");
   context.applyNativeLanguage();
-  assert.deepEqual(calls, [["menu", "Server"], ["title", "OpenMausBot — 托管于：Office（office.example.test）"], ["badge"]]);
-  assert.deepEqual(said(trays[0]), ["打开 OpenMausBot", "退出 OpenMausBot"]);
+  assert.deepEqual(calls, [["menu", "服务器"], ["title", "AI Bot — 托管于：Office（office.example.test）"], ["badge"]]);
+  assert.deepEqual(said(trays[0]), ["打开 AI Bot", "退出 AI Bot"]);
   assert.deepEqual(said(trays[1]), ["My Cloud 可以使用这台PC", "暂停", "允许 Cloud 在这台PC上运行命令", "查看活动"]);
-  assert.equal(trays[1].tip, "OpenMausBot: My Cloud 可以使用这台PC");
+  assert.equal(trays[1].tip, "AI Bot: My Cloud 可以使用这台PC");
 });

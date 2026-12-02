@@ -1,0 +1,12 @@
+{
+  "scope": "Owned temporary Electron, home and scripted Pi workspace; startup config requests legacy roomFeed=true",
+  "checks": [
+    "Legacy startup flag and stale client patch cannot enable the retired mode",
+    "Presentation-only thread summary endpoint is retired",
+    "Group opens its existing conversation in the ordinary chat despite legacy configuration",
+    "Sidebar opens an old topic, sending continues that topic, and all three conversations retain their original messages",
+    "Appearance has no retired switch and settings search has no retired result"
+  ],
+  "legacyFlagOnDisk": true,
+  "status": "passed"
+}

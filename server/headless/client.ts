@@ -1,4 +1,4 @@
-// Server: --url, --port, AI_BOT_URL or OMB_PORT, else the desktop ports. A credential never travels while a server
+// Server: --url, --port, AI_BOT_URL or AI_BOT_PORT, else the desktop ports. A credential never travels while a server
 // is being looked for; it comes from AI_BOT_TOKEN or --token-file only (a command line leaks).
 import { readFileSync } from "node:fs";
 
@@ -13,7 +13,7 @@ export type ToolHooks = Parameters<ToolCaller>[4];
 
 export interface ClientDeps {
   env: NodeJS.ProcessEnv;
-  /** control-omb: a verb that changes something never runs on a server it merely found. */
+  /** control-ai-bot: a verb that changes something never runs on a server it merely found. */
   requireExplicitForMutations?: boolean;
   callTool?: ToolCaller;
   request?: Requester;
@@ -61,7 +61,7 @@ export function readToken(flags: Flags, env: NodeJS.ProcessEnv): string | undefi
     if (!token) throw usageError(`--token-file ${file} is empty`);
     return token;
   }
-  return (env.AI_BOT_TOKEN ?? env.OPENMAUSBOT_TOKEN)?.trim() || undefined;
+  return (env.AI_BOT_TOKEN)?.trim() || undefined;
 }
 
 export function namedServer(flags: Flags, env: NodeJS.ProcessEnv): { url: string } | { port: string } | undefined {
@@ -69,9 +69,9 @@ export function namedServer(flags: Flags, env: NodeJS.ProcessEnv): { url: string
   if (url) return { url };
   const port = flag(flags, "port")?.trim();
   if (port) return { port };
-  const configuredUrl = (env.AI_BOT_URL ?? env.OPENMAUSBOT_URL)?.trim();
+  const configuredUrl = (env.AI_BOT_URL)?.trim();
   if (configuredUrl) return { url: configuredUrl };
-  return env.OMB_PORT?.trim() ? { port: env.OMB_PORT.trim() } : undefined;
+  return env.AI_BOT_PORT?.trim() ? { port: env.AI_BOT_PORT.trim() } : undefined;
 }
 
 export async function openClient(flags: Flags, deps: ClientDeps, mutating: boolean): Promise<HeadlessClient> {
@@ -95,11 +95,11 @@ export async function openClient(flags: Flags, deps: ClientDeps, mutating: boole
     baseUrl = `http://127.0.0.1:${port}`;
   } else {
     if (mutating && deps.requireExplicitForMutations) {
-      throw usageError("mutating commands require an explicit AI Bot instance", "start `control-omb launch`, then pass its URL with --url");
+      throw usageError("mutating commands require an explicit AI Bot instance", "start `control-ai-bot launch`, then pass its URL with --url");
     }
     if (token) {
       throw usageError("a token needs a named server, so it is never sent while looking for one",
-        "pass --url (or --port), or set AI_BOT_URL or OMB_PORT");
+        "pass --url (or --port), or set AI_BOT_URL or AI_BOT_PORT");
     }
     try {
       baseUrl = await mcp.probeBaseUrls(DISCOVERY_PORTS.map((port) => `http://127.0.0.1:${port}`));
@@ -146,7 +146,7 @@ export async function openClient(flags: Flags, deps: ClientDeps, mutating: boole
 }
 
 export function serverWords(message: string): string {
-  const body = /^(?:AI Bot|OpenMausBot) API error \(\d+\): ([\s\S]*)$/.exec(message)?.[1];
+  const body = /^(?:AI Bot|AI Bot) API error \(\d+\): ([\s\S]*)$/.exec(message)?.[1];
   if (body === undefined) return message;
   try {
     const said = (JSON.parse(body) as { error?: unknown }).error;

@@ -69,14 +69,15 @@ export function stallReportLines(records: readonly StallRecord[]): string[] {
   return ["Main thread stalls caught (newest last):", ...records.map((record) => `${new Date(record.at).toISOString()} ${stallLine(record)}`)];
 }
 
-/** The app's own folder: the parent of `server/` from the source, of `dist-server/` from the bundle. */
+/** The app's own folder: the parent of `server/` from the source, of `.aibot-scratch/build/server/` from the bundle. */
 function appRoot(): string {
   const here = dirname(fileURLToPath(import.meta.url));
+  if (/[\\/]\.aibot-scratch[\\/]build[\\/]server$/.test(here)) return dirname(dirname(dirname(here)));
   return /[\\/]perf$/.test(here) ? dirname(dirname(here)) : dirname(here);
 }
 
 function workerUrl(): URL | null {
-  // From the source (server/perf/), the bundle (dist-server/index.js), or a compiled copy beside this file's folder.
+  // From the source (server/perf/), the bundle (.aibot-scratch/build/server/index.js), or a compiled copy beside this file's folder.
   for (const candidate of ["../stall-watch.worker.ts", "./stall-watch.worker.js", "../stall-watch.worker.js"]) {
     const url = new URL(candidate, import.meta.url);
     if (existsSync(url)) return url;

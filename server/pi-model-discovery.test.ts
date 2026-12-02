@@ -38,10 +38,10 @@ it("reads subsequent Anthropic pages instead of silently keeping only the first 
 });
 
 it("resolves explicit credentials first and respects desktop store isolation", () => {
-  vi.stubEnv("OMB_DESKTOP_PARENT", "1");vi.stubEnv("OPENAI_COMPAT_API_KEY", "parent-fixture-key");
+  vi.stubEnv("AI_BOT_DESKTOP_PARENT", "1");vi.stubEnv("OPENAI_COMPAT_API_KEY", "parent-fixture-key");
   expect(piModelKey({ apiKeyEnv: "OPENAI_COMPAT_API_KEY" }, {})).toBeUndefined();
   expect(piModelKey({ apiKeyEnv: "OPENAI_COMPAT_API_KEY" }, { OPENAI_COMPAT_API_KEY: "injected-fixture-key" })).toBe("injected-fixture-key");
   expect(piModelKey({ key: "explicit-fixture-key", apiKeyEnv: "OPENAI_COMPAT_API_KEY" }, { OPENAI_COMPAT_API_KEY: "injected-fixture-key" })).toBe("explicit-fixture-key");
-  vi.stubEnv("OMB_DESKTOP_PARENT", "0");
+  vi.stubEnv("AI_BOT_DESKTOP_PARENT", "0");
   expect(piModelKey({ apiKeyEnv: "OPENAI_COMPAT_API_KEY" }, {})).toBeUndefined();
 });

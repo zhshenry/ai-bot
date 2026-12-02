@@ -74,7 +74,6 @@ function makeDerived(overrides: Partial<ReturnType<typeof useBotSettingsDerived>
     canCoordinate: false,
     canUseConnectedApps: true,
     connectedAppsConfigured: true,
-    connectedAppsEnabled: true,
     canUseBrowser: false,
     desktopBrowser: false,
     browserBlockedOnWindows: false,
@@ -82,7 +81,7 @@ function makeDerived(overrides: Partial<ReturnType<typeof useBotSettingsDerived>
     browserAllowed: true,
     browserEnabled: false,
     browserSelectable: false,
-    browserDisabledReason: "The built-in browser needs the OpenMausBot desktop app",
+    browserDisabledReason: "The built-in browser needs the AI Bot desktop app",
     sectionName: "General",
     currentChief: undefined,
     botRoutines: [],
@@ -309,7 +308,7 @@ describe("retired research and phone permissions", () => {
     const html = render(makeBot());
     expect(html).not.toContain("Let this bot use research");
     expect(html).not.toContain("access-phone-apps");
-    expect(html).not.toContain("Settings → AI → Other services");
+    expect(html).not.toContain("Settings → AI → Model connections");
   });
 });
 
@@ -320,7 +319,7 @@ describe("a VPS bot's own server", () => {
     const vpsBot = makeBot({ computer: "cloud", cloudBackend: "vps", vpsAlias: "alpha-vps" });
     const saved = render(vpsBot);
     expect(saved).toContain("Server (SSH alias)");
-    expect(saved).toContain("Leave empty to use production-vps from Settings → AI → Other services.");
+    expect(saved).toContain("Leave empty to use production-vps from Settings → AI → Model connections.");
     expect(saved).toContain('value="alpha-vps"');
     expect(render(makeBot({ computer: "cloud", cloudBackend: "box" }))).not.toContain("Server (SSH alias)");
     const { BotEditorContext } = await import("./BotEditorContext");
@@ -400,16 +399,19 @@ describe("AccessSection parts", () => {
   });
 });
 
-describe("working folder note", () => {
+describe("saved bot working folder entry", () => {
   const folderCard = (bot: Bot) => renderToStaticMarkup(createElement(StoreProvider, null, createElement(AccessSection, { bot, derived: makeDerived(), parts: ["folder"] })));
   const inFolder = (cwd: string | null, botCwd?: string) => makeBot({ ...(botCwd ? { cwd: botCwd } : {}), tasks: [{ threadId: "thread-1", cwd }] as unknown as Bot["tasks"] });
 
-  it("calls a thread pinned only to a folder chosen for it, or to an earlier working folder, never to its own folder", () => {
-    for (const own of ["/data/.openmausbot/task-workspaces/bot-1/thread-1", "C:\\Users\\Ada\\.openmausbot\\task-workspaces\\bot-1\\thread-1"]) {
+  it("offers the unified Files entry without another editor or default-only note", () => {
+    for (const own of ["/data/.aibot/task-workspaces/bot-1/thread-1", "C:\\Users\\Ada\\.aibot\\task-workspaces\\bot-1\\thread-1"]) {
       expect(folderCard(inFolder(own, "/projects/site"))).not.toContain("This task is pinned");
       expect(folderCard(inFolder(own))).not.toContain("This task is pinned");
     }
-    expect(folderCard(inFolder("/projects/old", "/projects/site"))).toContain("This task is pinned to /projects/old.");
+    const markup = folderCard(inFolder("/projects/old", "/projects/site"));
+    expect(markup).toContain("Working folder");
+    expect(markup).not.toContain("<form");
+    expect(markup).not.toContain("This task is pinned");
     expect(folderCard(inFolder("/projects/site", "/projects/site"))).not.toContain("This task is pinned");
   });
 });

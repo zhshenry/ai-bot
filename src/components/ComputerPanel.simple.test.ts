@@ -12,7 +12,7 @@ const fixture = vi.hoisted(() => {
   const ogb: Record<string, unknown> = {};
   vi.stubGlobal("window", { ogb });
   vi.stubGlobal("document", { visibilityState: "visible" });
-  vi.stubGlobal("localStorage", { getItem: (key: string) => key.startsWith("omb-computer-panel-view") ? view.current : null, setItem: () => {} });
+  vi.stubGlobal("localStorage", { getItem: (key: string) => key.startsWith("aibot-computer-panel-view") ? view.current : null, setItem: () => {} });
   return {
     advanced: false,
     view,
@@ -25,7 +25,6 @@ const fixture = vi.hoisted(() => {
     seed: {} as Record<string, unknown>,
     config: {} as FeatureFlagConfig & { cloudHome?: boolean; box?: { configured: boolean; last4?: string } },
     instances: [] as InstanceInfo[],
-    android: false,
     dispatch: (() => {}) as (...args: unknown[]) => void,
     api: (() => Promise.resolve({})) as (...args: unknown[]) => Promise<unknown>,
     setAdvancedMode: (() => {}) as (enabled: boolean) => void,
@@ -69,10 +68,6 @@ vi.mock("./DesktopCapabilities", () => ({
       localComputer: fixture.localComputer,
     },
   }),
-}));
-vi.mock("./AndroidDevicePanel", () => ({
-  AndroidDevicePanel: () => null,
-  useAndroidUsbDevices: () => ({ devices: fixture.android ? [{ serial: "p1" }] : [] }),
 }));
 vi.mock("./BrowserPanel", () => ({ BrowserPanel: () => createElement("div", null, "BROWSER-PANEL") }));
 vi.mock("./CloudScreenPreview", () => ({ CloudScreenPreview: () => null }));
@@ -187,7 +182,6 @@ beforeEach(() => {
   phaseIndex = -1;
   fixture.config = { features: { browser: true }, browserEngine: { kind: "engine" } };
   fixture.instances = [engine()];
-  fixture.android = false;
   fixture.dispatch = vi.fn();
   fixture.api = vi.fn(() => Promise.resolve({ features: { browser: true } }));
   fixture.setAdvancedMode = vi.fn();
@@ -226,18 +220,14 @@ describe("Computer panel tabs", () => {
     }
   });
 
-  it("shows Screen, Browser, Data and Files in Simple mode, and Android after Screen while a phone is connected", () => {
+  it("shows only Screen, Browser, Data and Files in Simple mode", () => {
     expect(tabs(render(makeBot()))).toEqual(["Screen", "Browser", "Data", "Files"]);
-    fixture.android = true;
-    expect(tabs(render(makeBot()))).toEqual(["Screen", "Phone", "Browser", "Data", "Files"]);
   });
 
   it("keeps the same complete tab row when an old global mode preference is present", () => {
     fixture.advanced = true;
-    fixture.android = true;
-    expect(tabs(render(makeBot()))).toEqual(["Screen", "Phone", "Browser", "Data", "Files"]);
+    expect(tabs(render(makeBot()))).toEqual(["Screen", "Browser", "Data", "Files"]);
     fixture.config = {};
-    fixture.android = false;
     expect(tabs(render(makeBot()))).toEqual(["Screen", "Browser", "Data", "Files"]);
   });
 
@@ -290,10 +280,10 @@ describe("Computer panel tabs", () => {
   it("keeps showing the pinned private folder after the bot default is cleared", () => {
     fixture.view.current = "files";
     const rendered = render(makeBot({ tasks: [
-      { threadId: "thread-scout", title: "Existing chat", createdAt: 1, cwd: "/Users/me/.openmausbot/task-workspaces/scout/thread-scout" },
+      { threadId: "thread-scout", title: "Existing chat", createdAt: 1, cwd: "/Users/me/.aibot/task-workspaces/scout/thread-scout" },
     ] }));
-    expect(rendered.html).toContain('title="/Users/me/.openmausbot/task-workspaces/scout/thread-scout"');
-    expect(rendered.html).toContain("~/.openmausbot/task-workspaces/scout/thread-scout");
+    expect(rendered.html).toContain('title="/Users/me/.aibot/task-workspaces/scout/thread-scout"');
+    expect(rendered.html).toContain("~/.aibot/task-workspaces/scout/thread-scout");
     expect(rendered.html).not.toContain("Scout&#x27;s private folder");
   });
 
@@ -383,7 +373,7 @@ describe("Where the bot works", () => {
     const card = rendered.nodes.find((node) => node.props["data-testid"] === "where-works")!;
     expect(rendered.html).toContain("Where Scout works");
     expect(nodes(card.props.children).find((node) => node.props.role === "group")!.props.className).toContain("grid-cols-3");
-    expect(grid(rendered).map((node) => text(node.props.children))).toEqual(["Auto", "Cloud desktop", "Private desktop", "This Mac", "Browser", "Off"]);
+    expect(grid(rendered).map((node) => text(node.props.children))).toEqual(["Auto", "Cloud desktop", "Private desktop", "This PC", "Browser", "Off"]);
     expect(placeLine(rendered)).toBe("Uses the built-in browser, a private desktop on this computer, or this computer's screen, whichever the task needs.");
   });
 
@@ -430,7 +420,7 @@ describe("Where the bot works", () => {
     const rendered = render(makeBot({ computer: "cloud" }));
     expect(placeLine(rendered)).toBe("Bots here can get their own cloud desktops from Boat, a paid service.Connect Boat");
     (rendered.nodes.find((node) => node.props["data-testid"] === "place-action")!.props.onClick as () => void)();
-    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "toggleAppSettings", open: true, section: "connections" });
+    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "toggleAppSettings", open: true, section: "computer" });
 
     fixture.ownerOrAdmin = false;
     fixture.values = [];
@@ -440,11 +430,11 @@ describe("Where the bot works", () => {
     expect(user.nodes.some((node) => node.props["data-testid"] === "place-action")).toBe(false);
   });
 
-  it("saves a Boat key pasted into the panel as one from the Computer panel", () => {
+  it("renders the Boat key editor without a retired telemetry origin", () => {
     fixture.config = { ...fixture.config, box: { configured: false } };
     fixture.seed = { phase: "unconfigured", resolved: { botId: "scout", threadId: "thread-scout", computer: "cloud", cloudBackend: "box" } };
     const rows = render(makeBot({ computer: "cloud" })).nodes.filter((node) => node.type === KeyRow);
-    expect(rows.map((node) => ({ id: node.props.id, via: node.props.via }))).toEqual([{ id: "box", via: "computer_panel" }]);
+    expect(rows.map((node) => ({ id: node.props.id, via: node.props.via }))).toEqual([{ id: "box", via: undefined }]);
   });
 
   it("keeps a Boat key saved in the panel in view, masked and connected, after the panel moves on", () => {
@@ -517,7 +507,7 @@ describe("A chat pinned to a place", () => {
     expect(fixture.dispatch).toHaveBeenCalledWith({ type: "updateTask", botId: "scout", threadId: "thread-scout", patch: { surface: null } });
 
     fresh();
-    expect(text(unpin(render(pinnedOn("local")))!.props.children)).toBe("Use This Mac");
+    expect(text(unpin(render(pinnedOn("local")))!.props.children)).toBe("Use This PC");
 
     fixture.advanced = true;
     fresh();
@@ -568,11 +558,11 @@ describe("Technical controls", () => {
     expect(advanced.buttons.some((node) => text(node.props.children).startsWith("Routines"))).toBe(false);
   });
 
-  it("hides the VM settings link in Simple", () => {
+  it("does not duplicate private desktop settings in the Bot panel", () => {
     expect(render(makeBot({ computer: "vm" })).html).not.toContain("Private desktop settings");
     fixture.advanced = true;
     fixture.values = [];
-    expect(render(makeBot({ computer: "vm" })).html).toContain("Private desktop settings");
+    expect(render(makeBot({ computer: "vm" })).html).not.toContain("Private desktop settings");
   });
 
   it("shows Take control, Full screen and Sleep under a ready cloud screen", () => {
@@ -648,7 +638,7 @@ describe("Technical controls", () => {
     (simple.nodes.find((node) => node.type === SimpleVpsChoices)!.props.onAutoStart as () => void)();
     expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "updateBot", botId: "scout", patch: { autoStartVps: true } });
     (simple.button("Open VPS settings")!.props.onClick as () => void)();
-    expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "toggleAppSettings", open: true, section: "connections" });
+    expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "toggleAppSettings", open: true, section: "computer" });
     expect(fixture.setAdvancedMode).not.toHaveBeenCalled();
   });
 });

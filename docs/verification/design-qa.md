@@ -133,7 +133,7 @@ final result: passed
 
 ## 自动检查及已知限制
 
-- 13 个相关测试文件共 237 项：231 项通过，6 项失败。失败均为 `BotSettingsDialog.simple.test.ts` 的既有会话／模型断言；使用本轮修改前保存的组件源码对照仍同样失败，详见 `baseline-tests.json` 和 `baseline.config.mts`。本轮不宣称全项目测试通过。
+- 13 个相关测试文件共 237 项：231 项通过，6 项失败。失败均为 ~~`BotSettingsDialog.simple.test.ts`~~（已移除，仅为当时记录，不是当前验证入口） 的既有会话／模型断言；使用本轮修改前保存的组件源码对照仍同样失败，详见 `baseline-tests.json` 和 `baseline.config.mts`。本轮不宣称全项目测试通过。
 - 新执行面板 DOM 交互 10／10、执行归并单元测试 8／8、真实 HTTP 端点测试 3／3 通过。端点测试使用临时隔离服务器和合成 ledger，不触发模型任务。
 - 完整类型检查及生产构建通过；涉及源码的严格 oxlint 和双语目录检查通过；父工作区字阶检查通过（30 个 CSS 文件）；`git diff --check` 通过。
 - 较早的额外 `usage-ledger-api` 端到端夹具依赖未配置的 Pi 模型，未列入本次最终 13 文件汇总，也不记为通过。没有为了验证界面启用真实模型或改用户配置。

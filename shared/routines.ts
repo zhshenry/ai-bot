@@ -2,6 +2,7 @@
  * snapshot and the `routine` / `routine.run` live frames. */
 import type { LimitResetSchedule, LimitResetScheduleInput } from "./limit-reset.ts";
 import type { RoutineCronSchedule } from "./routine-schedule.ts";
+import type { RoutineTiming } from "./routine-timing.ts";
 import type { ModelSelection } from "./wire.ts";
 import type { ServerTextParams } from "./server-text.ts";
 
@@ -14,11 +15,12 @@ export type RoutineSchedule =
   | RoutineCronSchedule
   | LimitResetSchedule
   | { type: "once"; at: number }
-  | { type: "daily"; time: string; weekdays: number[] }
+  | { type: "daily"; time: string; weekdays: number[]; timeZone?: string }
   | {
     type: "interval";
     everyMinutes: number;
     anchorAt: number;
+    timeZone?: string;
     /** Local weekdays (Sunday = 0). Missing means every day. */
     weekdays?: number[];
     /** Local wall-clock window. Missing means all day. */
@@ -34,6 +36,7 @@ export type RoutineScheduleInput =
     type: "interval";
     everyMinutes: number;
     anchorAt: number;
+    timeZone?: string;
     /** `null` explicitly restores the every-day default on updates. */
     weekdays?: number[] | null;
     /** `null` explicitly restores the all-day default on updates. */
@@ -77,7 +80,7 @@ export type RoutineAccess = "read-and-draft";
 /** Where a routine's results go. `brief`: they become rows of the main agent's brief, not chat lines of their own. */
 export type RoutineDelivery = "brief";
 
-/** Why OpenMausBot paused a routine by itself, after its owner left: no AI of theirs is signed in here any more, they
+/** Why AI Bot paused a routine by itself, after its owner left: no AI of theirs is signed in here any more, they
  * removed every connected app and server, or the plan was cancelled. It turns back on once that changes. */
 export type RoutineHoldCause = "plan_cancelled" | "no_engine" | "no_connections";
 export const ROUTINE_HOLD_CAUSES: readonly RoutineHoldCause[] = ["plan_cancelled", "no_engine", "no_connections"];
@@ -99,7 +102,7 @@ export type RoutineRunStatus =
   | "cancelled"
   | "missed";
 
-/** Why a run started a second time by itself: its engine stalled, OpenMausBot
+/** Why a run started a second time by itself: its engine stalled, AI Bot
  * restarted while it ran, the provider rate-limited it or failed for a moment,
  * it waited for its engine's usage limit to reset, or it failed some other way.
  * A run gets one. */
@@ -152,6 +155,8 @@ export interface Routine {
   runOn: RoutineRunOn;
   enabled: boolean;
   schedule: RoutineSchedule;
+  timing?: RoutineTiming;
+  resultMode?: "chat" | "silent";
   durationMinutes: number;
   /** How many minutes a run may take before it is stopped, 5 to 1,440. Missing means the default limit on its work:
    * ROUTINE_RUN_LIMIT_MINUTES, or ROUTINE_GOAL_RUN_LIMIT_MINUTES for a room goal. */
@@ -161,7 +166,7 @@ export interface Routine {
   continuity?: boolean;
   /** The model each run's thread uses instead of its bot's. Missing means the bot's model. */
   modelSelection?: ModelSelection;
-  /** Also run once each time OpenMausBot starts. */
+  /** Also run once each time AI Bot starts. */
   runOnStartup?: boolean;
   checks?: RoutineCheck[];
   access?: RoutineAccess;
@@ -185,7 +190,7 @@ export interface Routine {
   weekRuns?: { ok: number; total: number };
   /** A plain sentence when the routine names a path that cannot exist on the computer that runs it. */
   warning?: string;
-  /** Set while OpenMausBot keeps it paused because its owner left; turning it on or off clears it. */
+  /** Set while AI Bot keeps it paused because its owner left; turning it on or off clears it. */
   heldFor?: RoutineHoldCause;
   attachments?: RoutineContextAttachment[];
   sourceThreadId?: string;
@@ -199,6 +204,7 @@ export interface RoutineRun {
   id: string;
   routineId: string;
   routineName: string;
+  resultMode?: "chat" | "silent";
   prompt?: string;
   durationMinutes?: number;
   timeoutMinutes?: number;
@@ -266,6 +272,8 @@ export interface RoutineInput {
   runOn?: RoutineRunOn;
   enabled?: boolean;
   schedule: RoutineScheduleInput;
+  timing?: RoutineTiming;
+  resultMode?: "chat" | "silent";
   durationMinutes?: number;
   /** `null` explicitly removes the limit; omission preserves it on updates. */
   timeoutMinutes?: number | null;

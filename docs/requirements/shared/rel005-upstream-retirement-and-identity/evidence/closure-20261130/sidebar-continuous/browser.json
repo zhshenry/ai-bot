@@ -1,0 +1,33 @@
+{
+  "status": "passed",
+  "browser": "Browser plugin not available; project-owned isolated Electron Chromium/CDP verification",
+  "flow": "Open ordinary Bot -> keyboard-open its action menu -> close it -> narrow viewport; no extra-chat creation control",
+  "temporary": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-sidebar-current-42JBoo",
+  "checks": [
+    "en: ordinary Bot has no creation control; keyboard opens its menu, archive/delete remain, Escape closes it",
+    "en: 720x900 remains nonblank without a framework overlay",
+    "zh: ordinary Bot has no creation control; keyboard opens its menu, archive/delete remain, Escape closes it",
+    "zh: 720x900 remains nonblank without a framework overlay"
+  ],
+  "pages": [
+    {
+      "locale": "en",
+      "viewport": "1440x900",
+      "url": "http://127.0.0.1:22236/",
+      "title": "AI Bot",
+      "text": "Fixture Starter\nRegression Bot\n你好，我是 Regression Bot。你希望我帮你做什么？\nP\n\nInbox\nYou\nRegression Bot\nP\nVerification Pi fixture-model\nToday 10:14 AM\n\n你好，我是 Regression Bot。你希望我帮你做什么？\n\n10:14 AM\nPick a starting point\n\nRegression Bot sets itself up for whichever you choose, or type your own below.\n\n研究和深入探讨主题\nA\n帮我留意各种事情\nB\n电子邮件、日历和消息\nC\n预订、购物和跑腿\nD\n数据、电子表格和报告\nE\nSomething else\nF\n\n\n",
+      "overlays": 0,
+      "creation": []
+    },
+    {
+      "locale": "zh",
+      "viewport": "1440x900",
+      "url": "http://127.0.0.1:22236/",
+      "title": "AI Bot",
+      "text": "Fixture Starter\nRegression Bot\n你好，我是 Regression Bot。你希望我帮你做什么？\nP\n\n收件箱\n你\nRegression Bot\nP\nVerification Pi fixture-model\n今天 10:14\n\n你好，我是 Regression Bot。你希望我帮你做什么？\n\n10:14\n选择一个起点\n\nRegression Bot 会按你的选择进行设置，你也可以在下方输入自己的想法。\n\n研究和深入探讨主题\nA\n帮我留意各种事情\nB\n电子邮件、日历和消息\nC\n预订、购物和跑腿\nD\n数据、电子表格和报告\nE\n其他事情\nF\n\n\n",
+      "overlays": 0,
+      "creation": []
+    }
+  ],
+  "console": []
+}

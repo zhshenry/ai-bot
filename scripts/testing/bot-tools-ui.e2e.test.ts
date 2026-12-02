@@ -6,15 +6,14 @@ import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import { resolveAgentBrowserBinary } from "../../server/browser-engine.ts";
 import { waitForExit } from "../../server/testing/cleanup.ts";
-import { BOT_ROLES } from "../../src/lib/bot-roles.ts";
-import { runControlOmb } from "../control-omb.ts";
-import { UI_TOOLS_DIR } from "./control-omb-ui.ts";
+import { runControlAiBot } from "../control-ai-bot.ts";
+import { UI_TOOLS_DIR } from "./control-ai-bot-ui.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const binary = resolveAgentBrowserBinary({ dataDir: UI_TOOLS_DIR, env: process.env });
-const forced = process.env.OMB_UI_E2E === "1";
+const forced = process.env.AI_BOT_UI_E2E === "1";
 const enabled = forced || Boolean(binary);
-if (!enabled) console.log("skipping bot tools UI e2e: no agent-browser; set OMB_UI_E2E=1 to install the pinned release");
+if (!enabled) console.log("skipping bot tools UI e2e: no agent-browser; set AI_BOT_UI_E2E=1 to install the pinned release");
 const LAUNCH_TIMEOUT_MS = forced && !binary ? 600_000 : 180_000;
 
 interface FixtureInfo { ui: string; url: string; dataDir: string; logPath: string }
@@ -28,12 +27,12 @@ describe("bot setup and tools in the real renderer", () => {
     await waitForExit(child, { graceMs: 30_000 });
   });
 
-  (enabled ? it : it.skip)("makes bots at once, configures per-bot MCP access, and recovers a rejected ready-made bot", async () => {
+  (enabled ? it : it.skip)("makes bots at once and configures per-bot MCP access", async () => {
     let stdout = "";
     let stderr = "";
     // Windows kill("SIGINT") terminates immediately instead of delivering a
     // catchable signal. Ask the disposable launcher to run its normal cleanup.
-    const launcher = new URL("./control-omb-ui.ts", import.meta.url).href;
+    const launcher = new URL("./control-ai-bot-ui.ts", import.meta.url).href;
     const bootstrap = `import { launchUi } from ${JSON.stringify(launcher)};
       process.on('message', message => { if (message === 'stop') process.emit('SIGINT'); });
       try { await launchUi([]); } finally { process.disconnect(); }`;
@@ -47,7 +46,7 @@ describe("bot setup and tools in the real renderer", () => {
       if (child!.exitCode !== null || child!.signalCode !== null) throw new Error(`UI launcher exited: ${stderr}`);
       try { info = JSON.parse(stdout); return Boolean(info.ui); } catch { return false; }
     }, { timeout: LAUNCH_TIMEOUT_MS + 120_000, interval: 250 }).toBe(true);
-    const ui = (verb: string, ...args: string[]) => runControlOmb(["ui", verb, "--ui", info.ui, ...args]) as Promise<Record<string, any>>;
+    const ui = (verb: string, ...args: string[]) => runControlAiBot(["ui", verb, "--ui", info.ui, ...args]) as Promise<Record<string, any>>;
     const evaluate = async (js: string) => (await ui("eval", "--js", js)).result;
     const click = (name: string) => ui("click", "--name", name);
     const press = (keys: string) => ui("press", "--keys", keys);
@@ -67,13 +66,6 @@ describe("bot setup and tools in the real renderer", () => {
       await expect.poll(() => evaluate("Boolean(document.querySelector('[data-panel-page=\"apps\"]'))"), { timeout: 10_000 }).toBe(true);
       await evaluate("document.querySelector('[data-panel-page=\"apps\"]').click(); true");
       await expect.poll(snapshot, { timeout: 10_000 }).toContain("Connect another app");
-    };
-    const reviewReadyBot = async (name: string, title: string) => {
-      await click("New or share");
-      await click("Templates");
-      await expect.poll(snapshot, { timeout: 20_000 }).toContain(`Add ${name}, ${title}`);
-      await click(`Add ${name}, ${title}`);
-      await expect.poll(snapshot, { timeout: 10_000 }).toContain("Starting role");
     };
     const dialogCount = () => evaluate("document.querySelectorAll('[role=dialog]').length");
     const original = await bots();
@@ -112,8 +104,8 @@ describe("bot setup and tools in the real renderer", () => {
 
     // Give the selected disposable bot real usage so its header shortcut
     // exercises the same external open action as the shipped chat header.
-    await runControlOmb(["send", "--bot", created[0].id, "--text", "Reply briefly for the sidebar test.", "--url", info.url]);
-    expect((await runControlOmb(["wait", "--bot", created[0].id, "--timeout", "20", "--url", info.url]) as { status: string }).status).toBe("settled");
+    await runControlAiBot(["send", "--bot", created[0].id, "--text", "Reply briefly for the sidebar test.", "--url", info.url]);
+    expect((await runControlAiBot(["wait", "--bot", created[0].id, "--timeout", "20", "--url", info.url]) as { status: string }).status).toBe("settled");
     await openApps();
     expect(await evaluate("Boolean(document.querySelector('[data-simple-mcp]'))")).toBe(false);
     // Add the server where every app is added, from the panel's Connect another app.
@@ -164,31 +156,6 @@ describe("bot setup and tools in the real renderer", () => {
     await expect.poll(async () => (await bots()).length, { timeout: 10_000 }).toBe(beforeShortcut.length + 1);
     await expect.poll(dialogCount, { timeout: 10_000 }).toBe(0);
 
-    // A failed profile step must roll back the incomplete ready-made bot and
-    // leave its review open, over Templates, for a single successful retry.
-    const beforeFailure = await bots();
-    await evaluate(`(() => {
-      const fetch = window.fetch.bind(window);
-      window.fetch = (input, init) => {
-        const path = input instanceof Request ? input.url : String(input);
-        if (init?.method === 'PATCH' && /\\/api\\/bots\\/[^/]+$/.test(path) && typeof init.body === 'string' && JSON.parse(init.body).soul) {
-          window.fetch = fetch;
-          return Promise.resolve(new Response(JSON.stringify({error:'Fixture preset rejected'}), {status:409, headers:{'content-type':'application/json'}}));
-        }
-        return fetch(input, init);
-      };
-      return true;
-    })()`);
-    const ops = BOT_ROLES.find((role) => role.id === "ops")!;
-    await reviewReadyBot(ops.name, ops.title);
-    await click("Create bot");
-    await expect.poll(snapshot, { timeout: 10_000 }).toContain("Fixture preset rejected");
-    expect((await bots()).map(bot => bot.id)).toEqual(beforeFailure.map(bot => bot.id));
-    expect(await dialogCount()).toBe(2);
-    await click("Create bot");
-    await expect.poll(async () => (await bots()).length, { timeout: 10_000 }).toBe(beforeFailure.length + 1);
-    await expect.poll(dialogCount, { timeout: 10_000 }).toBe(0);
-    expect((await bots()).filter(bot => !beforeFailure.some(old => old.id === bot.id))).toMatchObject([{ name: ops.name, soul: ops.soul }]);
     const logs = await ui("console");
     expect((logs.messages as Array<{ type: string; text: string }>).filter((entry) => entry.type === "error")).toEqual([]);
     if (child?.connected) child.send("stop");

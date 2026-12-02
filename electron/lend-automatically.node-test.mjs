@@ -17,7 +17,7 @@ import { createLendingTarget } from "./lending-target.mjs";
 import { WORDS } from "./lending-words.mjs";
 import nativeText from "./native-text.cjs";
 
-const HOME = "https://omb-u-fixture.fly.dev", OTHER = "https://omb-c-client-a.fly.dev", TEAM = "https://omb-t-acme.fly.dev";
+const HOME = "https://aibot-u-fixture.fly.dev", OTHER = "https://aibot-c-client-a.fly.dev", TEAM = "https://aibot-t-acme.fly.dev";
 const myCloud = { id: "my-cloud", name: "My Cloud", origin: HOME, home: true };
 const clientA = { id: "client-a", name: "Client A", origin: OTHER, cloud: { id: "c-a", role: "owner" } };
 const acme = { id: "acme", name: "Acme team", origin: TEAM, team: { id: "t-acme", role: "owner" } };
@@ -29,7 +29,7 @@ const until = async (check, what, ms = 5000) => {
 };
 
 async function scratch(t) {
-  const dir = await realpath(await mkdtemp(path.join(tmpdir(), "omb-lend-automatically-")));
+  const dir = await realpath(await mkdtemp(path.join(tmpdir(), "aibot-lend-automatically-")));
   t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }));
   return dir;
 }
@@ -110,7 +110,7 @@ test("a Cloud that won't take this computer, or a signed-in My Cloud with no sav
   mac.sharing.start();
   await until(() => mac.summaries.at(-1)?.problems?.length === 1, "the refusal to be reported");
   assert.deepEqual(mac.summaries.at(-1).problems, [{ name: "My Cloud", why: "this app's sign-in to it ended. Open it from this app to sign in again." }]);
-  assert.equal(indicatorText(mac.summaries.at(-1), "PC").problems[0], "My Cloud can't use this Mac: this app's sign-in to it ended. Open it from this app to sign in again.");
+  assert.equal(indicatorText(mac.summaries.at(-1), "PC").problems[0], "My Cloud can't use this PC: this app's sign-in to it ended. Open it from this app to sign in again.");
   mac.sharing.pause();
   assert.equal(mac.summaries.at(-1).problems, undefined, "Paused is the person's own choice, not a problem");
 
@@ -131,10 +131,10 @@ test("the menu shows what is keeping a Cloud away, and one notification says so 
   const problem = { name: "My Cloud", why: "this app can't reach it." };
   indicator.update({ clouds: [], using: [], paused: false, problems: [problem] });
   assert.equal(trays.length, 1, "shown even with nothing else lent yet");
-  assert.equal(trays[0].menu[0].label, "My Cloud can't use this Mac: this app can't reach it.");
+  assert.equal(trays[0].menu[0].label, "My Cloud can't use this PC: this app can't reach it.");
   assert.equal(shown.length, 0, "a blip is no news");
   timers.shift()();
-  assert.deepEqual(shown, [{ title: "My Cloud can't use this Mac", body: "this app can't reach it." }]);
+  assert.deepEqual(shown, [{ title: "My Cloud can't use this PC", body: "this app can't reach it." }]);
   indicator.update({ clouds: ["My Cloud"], using: [], paused: false, problems: [problem] });
   assert.equal(timers.length, 0, "already told");
   indicator.update({ clouds: ["My Cloud"], using: [], paused: false, problems: [] });
@@ -506,9 +506,9 @@ test("a bot's name from a Cloud is shown only as short plain text, and its colou
 
 test("three or more names in the menu-bar title count bots as bots and Clouds as Clouds", () => {
   const bots = names => names.map(name => ({ name, color: null, cloud: "My Cloud" }));
-  assert.equal(indicatorText({ clouds: ["My Cloud"], using: ["My Cloud"], bots: bots(["A", "B", "C"]) }, "PC").title, "3 bots are using this Mac");
-  assert.equal(indicatorText({ clouds: ["My Cloud", "Client A"], using: ["My Cloud", "Client A"], bots: bots(["A", "B"]) }, "PC").title, "2 Clouds are using this Mac");
-  assert.equal(indicatorText({ clouds: ["X", "Y", "Z"], using: ["X", "Y", "Z"] }, "PC").title, "3 Clouds are using this Mac");
+  assert.equal(indicatorText({ clouds: ["My Cloud"], using: ["My Cloud"], bots: bots(["A", "B", "C"]) }, "PC").title, "3 bots are using this PC");
+  assert.equal(indicatorText({ clouds: ["My Cloud", "Client A"], using: ["My Cloud", "Client A"], bots: bots(["A", "B"]) }, "PC").title, "2 Clouds are using this PC");
+  assert.equal(indicatorText({ clouds: ["X", "Y", "Z"], using: ["X", "Y", "Z"] }, "PC").title, "3 Clouds are using this PC");
 });
 
 test("the PC's tray item ends with Quit, paused or not, when the app gives it one", () => {
@@ -595,9 +595,9 @@ test("a home server that refuses this computer is shown as waiting, never as abl
   await until(() => mac.summaries.some(summary => summary.waiting?.includes("Garage server")), "the refused server to be waiting");
   assert.equal(server.connects.length, 0);
   assert.deepEqual(mac.summaries.at(-1).clouds, ["Garage server"], "still lent, so the menu-bar item stays");
-  assert.equal(indicatorText(mac.summaries.at(-1), "PC").line, "Waiting for Garage server to accept this Mac");
+  assert.equal(indicatorText(mac.summaries.at(-1), "PC").line, "Waiting for Garage server to accept this PC");
   refuse = false;
   await until(() => server.connects.length === 1, "the server to accept on the next try", 8000);
   await until(() => mac.summaries.at(-1).waiting.length === 0, "the waiting line to go");
-  assert.equal(indicatorText(mac.summaries.at(-1), "PC").line, "Garage server can use this Mac");
+  assert.equal(indicatorText(mac.summaries.at(-1), "PC").line, "Garage server can use this PC");
 });

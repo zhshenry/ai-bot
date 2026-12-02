@@ -80,7 +80,7 @@ export function limitLine(limit: EngineLimit, now = Date.now(), separator = " ·
   return limit.resetsAt !== null && limit.resetsAt > now ? `${used}${separator}${t("limits.resets", { time: resetTime(limit.resetsAt, now) })}` : used;
 }
 
-/** An engine whose windows are its own, so its reset is the engine's; Antigravity's are Gemini's alone, shown only. */
+/** Whether the windows measure the whole engine's allowance. */
 export const timesEngineReset = (limit: EngineLimit) => !limit.meter;
 
 export const nearLimitEngines = (engines: readonly EngineLimit[]) => engines.filter((limit) => timesEngineReset(limit) && nearLimit(limit));

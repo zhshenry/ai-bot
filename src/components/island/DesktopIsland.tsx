@@ -46,6 +46,20 @@ export function DesktopIsland() {
     const tick = setInterval(() => setNow(Date.now()), 1000);
     return () => { clearInterval(tick); cancelPreview(); window.removeEventListener("resize", scale); html.classList.remove("island-document"); html.style.removeProperty("--island-scale"); };
   }, []);
+  useLayoutEffect(() => {
+    const node = root.current;
+    if (!node || !settings) return;
+    const version = state?.layoutVersion;
+    node.style.transition = "none";
+    node.getBoundingClientRect();
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        node.style.removeProperty("transition");
+        if (version !== undefined) void api.painted?.(version).catch(() => setFailed(true));
+      });
+    });
+    return () => { cancelAnimationFrame(frame); node.style.removeProperty("transition"); };
+  }, [settings?.dock, state?.layoutVersion, api]);
   useEffect(() => {
     const doc = document.documentElement;
     const leave = () => {

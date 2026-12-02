@@ -14,7 +14,7 @@ import { chromiumDatabase, fakeKeys, firefoxProfile, fixtureFiles, gcmValue, loc
 const folders: string[] = [];
 afterAll(async () => { for (const folder of folders) await removeTempDir(folder); });
 const home = () => {
-  const folder = mkdtempSync(join(tmpdir(), "omb-cookie-import-"));
+  const folder = mkdtempSync(join(tmpdir(), "aibot-cookie-import-"));
   folders.push(folder);
   return folder;
 };

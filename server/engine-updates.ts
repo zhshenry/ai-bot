@@ -30,7 +30,7 @@ const SHOW_UPDATED_MS = 7 * 24 * 60 * 60_000;
 const SWITCH_WAIT_MS = 10 * 60_000;
 const SWITCH_POLL_MS = 15_000;
 
-/** A runtime the app manages itself (Antigravity): it installs each version beside the others and checks it. */
+/** A runtime the app manages itself: it installs each version beside the others and checks it. */
 export interface ManagedRuntime {
   /** The version installed when a newer one is to be installed, else null; with the release channel that version came
    * from when the runtime has more than one. `skip` names the channels this pass already tried. `first`: nothing is
@@ -80,7 +80,7 @@ export interface UpdateSteps {
   installStandalone(release: StandaloneRelease, options: StandaloneInstallOptions): Promise<unknown>;
   handshake(command: string, args: readonly string[], env: NodeJS.ProcessEnv): Promise<string | null>;
   /** The version of the Cloud image's own copy of an npm package when that copy is the one that runs, with
-   * OMB_IMAGE_ENGINES=1 (image-engines.ts); else null. */
+   * AI_BOT_IMAGE_ENGINES=1 (image-engines.ts); else null. */
   imageVersion(pkg: string, baseDir: string): string | null;
   /** After an npm copy changed: whether the image's copies or the data folder's go first on PATH. */
   orderPath(baseDir: string): void;

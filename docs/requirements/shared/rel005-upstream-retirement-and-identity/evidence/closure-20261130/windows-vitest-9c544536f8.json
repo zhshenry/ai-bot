@@ -1,0 +1,262 @@
+{
+  "run": 46746386992,
+  "sha": "9c544536f8e705607d83d3e502fc4fcb521d6a5f",
+  "status": "failed",
+  "totalFiles": 2843,
+  "failedFiles": 7,
+  "passed": 38868,
+  "failed": 29,
+  "skipped": 1023,
+  "installedGate": "skipped because Windows Vitest failed",
+  "report": "windows-vitest-9c544536f8.json",
+  "complete": true,
+  "shards": [
+    {
+      "shard": 1,
+      "attempt": 1,
+      "artifact": 15540529433,
+      "digest": "sha256:af6af9dbc73b4c403e606c4c9b4b6982485205f7ebde6b065051c2312ea0687b",
+      "passed": 4296,
+      "failed": 0,
+      "skipped": 196,
+      "files": 356
+    },
+    {
+      "shard": 2,
+      "attempt": 1,
+      "artifact": 15539444821,
+      "digest": "sha256:a14909dd1070b94eb89a52a52357f7dc1b08cff0e65118ac8b64f2f84d69554d",
+      "passed": 5338,
+      "failed": 6,
+      "skipped": 108,
+      "files": 354
+    },
+    {
+      "shard": 3,
+      "attempt": 1,
+      "artifact": 15540033191,
+      "digest": "sha256:86a84e6dbdb901fce63932e95987d1d070e9ae57251baa12c40f94c2ef6981e5",
+      "passed": 4415,
+      "failed": 1,
+      "skipped": 100,
+      "files": 356
+    },
+    {
+      "shard": 4,
+      "attempt": 1,
+      "artifact": 15542620150,
+      "digest": "sha256:fcba073f0593058fbcb990165f346ef0dbfb5e21709a33a0649bc8da4bc80202",
+      "passed": 5783,
+      "failed": 0,
+      "skipped": 200,
+      "files": 355
+    },
+    {
+      "shard": 5,
+      "attempt": 1,
+      "artifact": 15542122414,
+      "digest": "sha256:7bc2404fdf43fe97d553a66e70a93714fa646d426a4679a3b511169896e0854a",
+      "passed": 4757,
+      "failed": 0,
+      "skipped": 129,
+      "files": 356
+    },
+    {
+      "shard": 6,
+      "attempt": 1,
+      "artifact": 15541596805,
+      "digest": "sha256:b933ec0d0198fd2a3865d3976b23d643746a7b1bc153cffd41975af93c6423f3",
+      "passed": 4977,
+      "failed": 6,
+      "skipped": 103,
+      "files": 356
+    },
+    {
+      "shard": 7,
+      "attempt": 1,
+      "artifact": 15541856671,
+      "digest": "sha256:060d5178a1e302f20af9b9af9861361fdc02ce81921f35a414f66492d9d19f31",
+      "passed": 4918,
+      "failed": 0,
+      "skipped": 97,
+      "files": 353
+    },
+    {
+      "shard": 8,
+      "attempt": 1,
+      "artifact": 15542330102,
+      "digest": "sha256:0bd8d47e9c658ea491222f9f6e081bc9aa69b0111aac8b431a0a9211e97747f3",
+      "passed": 4384,
+      "failed": 16,
+      "skipped": 90,
+      "files": 357
+    }
+  ],
+  "failures": [
+    {
+      "file": "server/index.test.ts",
+      "failed": 6,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "harness HTTP API shares one team computer across direct and room turns without overriding explicit destinations",
+          "reason": "AssertionError: expected 409 to be 202 // Object.is equality"
+        },
+        {
+          "name": "harness HTTP API queues computer waiters in arrival order and estimates the wait only from history",
+          "reason": "AssertionError: expected 409 to be 202 // Object.is equality"
+        },
+        {
+          "name": "harness HTTP API parks the turn at the wait ceiling and resumes when the computer frees",
+          "reason": "AssertionError: expected 409 to be 202 // Object.is equality"
+        },
+        {
+          "name": "harness HTTP API keeps the main chat selected and its background execution running when a history switch is refused",
+          "reason": "AssertionError: expected 409 to be 202 // Object.is equality"
+        },
+        {
+          "name": "harness HTTP API applies Full access over HTTP at once, and the bot's next turns run at Full",
+          "reason": "AssertionError: {\"error\":\"历史聊天记录只读，请回到 Bot 的持续聊天。\",\"threadId\":\"68d5e7b5-47fa-4e68-92f3-274c10be2735\"}: expected 409 to be 202 // Object.is equality"
+        },
+        {
+          "name": "harness HTTP API sets a team-wide level on the main chat and completed execution threads at every supported Pi level",
+          "reason": "AssertionError: {\"error\":\"历史聊天记录只读，请回到 Bot 的持续聊天。\",\"threadId\":\"140f75cb-4674-462c-bd8d-f7d11b6f4629\"}: expected 409 to be 202 // Object.is equality"
+        }
+      ]
+    },
+    {
+      "file": "server/surface-pins.e2e.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "surface pin provenance against the real server runs two threads of one bot on two computers at once, and keeps each choice to its own thread",
+          "reason": "AssertionError: POST /api/bots/f1b8db54-e58d-45eb-a5d2-423e0f54eb1c/messages: {\"error\":\"历史聊天记录只读，请回到 Bot 的持续聊天。\",\"threadId\":\"967dc0de-6f06-4c29-a105-a002f2aadabe\"}: expected 409 to be less than 400"
+        }
+      ]
+    },
+    {
+      "file": "server/runtime-roots.e2e.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "T10 parks a teammate's turn on its credential card, tells the Chief at once, and the key answers the teammate",
+          "reason": "AssertionError: expected { …(22) } to match object { status: 'completed', executions: 3 }"
+        }
+      ]
+    },
+    {
+      "file": "server/thread-capacity-api.test.ts",
+      "failed": 5,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "per-bot thread capacity through an isolated HTTP fixture keeps a saved limit, runs ten real Pi turns after raising the limit, and safely queues and cancels overflow",
+          "reason": "AssertionError: expected [ 202, 409, 409 ] to deeply equal [ 202, 202, 202 ]"
+        },
+        {
+          "name": "per-bot thread capacity through an isolated HTTP fixture runs the person's message in the main chat at once while task threads hold every slot",
+          "reason": "AssertionError: expected { …(2) } to match object { queued: true, …(2) }"
+        },
+        {
+          "name": "per-bot thread capacity through an isolated HTTP fixture drains a person's queued message beside the bot's room turn, so a newer send cannot overtake it",
+          "reason": "Error: expected false to be true // Object.is equality"
+        },
+        {
+          "name": "per-bot thread capacity through an isolated HTTP fixture restores cancellable queued receipts from a fresh snapshot and broadcasts complete queue changes",
+          "reason": "AssertionError: expected { …(2) } to match object { queued: true, …(3) }"
+        },
+        {
+          "name": "per-bot thread capacity through an isolated HTTP fixture counts approval waits, drains FIFO when raised or a turn finishes, and preserves active work when lowered",
+          "reason": "AssertionError: expected { …(2) } to match object { queued: true, reason: 'capacity' }"
+        }
+      ]
+    },
+    {
+      "file": "server/independent-threads-api.test.ts",
+      "failed": 6,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "independent bot tasks through the isolated control surface rejects blank memory replacements, caps saved titles, and retains project files after deletion",
+          "reason": "Error: 历史聊天记录只读，请回到 Bot 的持续聊天。"
+        },
+        {
+          "name": "independent bot tasks through the isolated control surface exposes background waiting threads and pins paired approval answers to the displayed request",
+          "reason": "Error: 历史聊天记录只读，请回到 Bot 的持续聊天。"
+        },
+        {
+          "name": "independent bot tasks through the isolated control surface keeps A and B independent across selection, models, approvals, and stopping A",
+          "reason": "Error: 历史聊天记录只读，请回到 Bot 的持续聊天。"
+        },
+        {
+          "name": "independent bot tasks through the isolated control surface runs a second engine of the same bot in the selected project folder at the same time",
+          "reason": "Error: 历史聊天记录只读，请回到 Bot 的持续聊天。"
+        },
+        {
+          "name": "independent bot tasks through the isolated control surface claims the shared computer only on first use and keeps a sibling stop from releasing it",
+          "reason": "Error: 历史聊天记录只读，请回到 Bot 的持续聊天。"
+        },
+        {
+          "name": "independent bot tasks through the isolated control surface runs an unattended task in the bot's own level, still carding what the provider asks, while a sibling runs attended",
+          "reason": "Error: 历史聊天记录只读，请回到 Bot 的持续聊天。"
+        }
+      ]
+    },
+    {
+      "file": "server/long-running-chief.e2e.test.ts",
+      "failed": 9,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "carries a consult-and-implement job over several teammate turns, through a step cap, to one final answer",
+          "reason": "AssertionError: expected 409 to be less than 300"
+        },
+        {
+          "name": "tells the Chief what happened to each approval: allowed or denied, and parks a hand-off on the person when nobody answered",
+          "reason": "AssertionError: expected 409 to be less than 300"
+        },
+        {
+          "name": "wakes the Chief after a restart cuts its teammates mid-job, and it reports (SIGTERM)",
+          "reason": "AssertionError: expected 409 to be less than 300"
+        },
+        {
+          "name": "wakes the Chief after a restart cuts its teammates mid-job, and it reports (SIGKILL)",
+          "reason": "AssertionError: expected 409 to be less than 300"
+        },
+        {
+          "name": "keeps a job running through a provider settings save that changes nothing",
+          "reason": "AssertionError: expected 409 to be less than 300"
+        },
+        {
+          "name": "tells the Chief a teammate's turn stalled, in the watchdog's words",
+          "reason": "AssertionError: expected 409 to be less than 300"
+        },
+        {
+          "name": "lets a card hold only its own job: other jobs run beside it, or say once whose card they wait behind",
+          "reason": "AssertionError: expected 409 to be less than 300"
+        },
+        {
+          "name": "tells a teammate the person's job is its task, and a routine's handoff is not the person's request",
+          "reason": "AssertionError: expected 409 to be less than 300"
+        },
+        {
+          "name": "holds a teammate's screen call while another job has the computer, and both jobs finish",
+          "reason": "AssertionError: expected 409 to be less than 300"
+        }
+      ]
+    },
+    {
+      "file": "server/browser/cookies/import-flow.test.ts",
+      "failed": 1,
+      "loadError": "",
+      "tests": [
+        {
+          "name": "a sign-in import the person starts in the app lists browsers, reads the chosen site only, and writes it into the bot's pane partition through the app",
+          "reason": "AssertionError: expected { type: 'ai-bot:browser-pane', …(3) } to deeply equal { type: 'ai-bot:browser-pane', …(3) }"
+        }
+      ]
+    }
+  ]
+}

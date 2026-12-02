@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-02",
+  "timezone": "Asia/Shanghai",
+  "status": "passed-with-existing-whole-project-type-errors",
+  "tests": {
+    "files": 12,
+    "passed": 289,
+    "failed": 0,
+    "skipped": 0,
+    "fullSuiteRun": false
+  },
+  "isolatedPiElectron": {
+    "groups": 5,
+    "rendererErrors": 0,
+    "fixtureDataRemoved": true
+  },
+  "compiledProxy": {
+    "groups": 2,
+    "fixtureHomeRemoved": true
+  },
+  "realGoogle": {
+    "publicMetadataOnly": true,
+    "toolSchemas": 30,
+    "protocol": "2026-07-28",
+    "mailboxAccess": false
+  },
+  "uiTypes": "passed",
+  "productionServerTypes": "passed",
+  "scopedLint": "passed",
+  "locales": "passed",
+  "uiBuild": "passed",
+  "serverBundle": "passed",
+  "diffWhitespace": "passed",
+  "wholeServerTypes": {
+    "status": "existing-errors",
+    "count": 2,
+    "log": "gmail-20261202-server-all-types.log"
+  },
+  "realAccount": "not-authorized-or-tested",
+  "installer": "not-updated",
+  "deployed": false,
+  "released": false
+}

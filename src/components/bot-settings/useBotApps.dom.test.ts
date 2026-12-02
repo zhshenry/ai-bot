@@ -83,7 +83,7 @@ afterEach(() => {
 });
 
 describe("app names for the settings search", () => {
-  it("stays loading while the app catalog has not answered, and stops when it fails", async () => {
+  it("resolves current app names without waiting for the retired catalog", async () => {
     // The app catalog is cached once it loads, so this test uses a fresh copy of the hook.
     vi.resetModules();
     hook = (await import("./useBotApps")).useBotApps;
@@ -92,9 +92,7 @@ describe("app names for the settings search", () => {
     await settle();
     fixture.answerEmail?.(true);
     await settle();
-    expect(view.textContent).toBe("loading:email,github");
-    fixture.answerCatalog?.(false);
-    await settle();
+    expect(fixture.answerCatalog).toBeNull();
     expect(view.textContent).toBe("ready:email,github");
   });
 

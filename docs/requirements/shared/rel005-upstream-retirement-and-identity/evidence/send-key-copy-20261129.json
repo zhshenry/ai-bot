@@ -1,0 +1,10 @@
+{
+  "scope": "Only simplified send-key helper copy; no sending behavior change",
+  "zh": "使用输入法时，Enter 可能用于确认文字。",
+  "released": false,
+  "status": "source-copy-verified",
+  "date": "2026-11-29",
+  "localeCheck": "passed",
+  "en": "When using an input method, Enter may confirm the text.",
+  "key": "settings.simple.sendKey"
+}

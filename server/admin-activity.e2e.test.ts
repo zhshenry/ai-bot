@@ -47,7 +47,7 @@ async function start() {
     env: {
       ...(process.env.PATH ? { PATH: process.env.PATH } : {}),
       ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-      HOME: home, USERPROFILE: home, OMB_PORT: String(PORT), OMB_WEBHOOK_PORT: String(PORT + 1),
+      HOME: home, USERPROFILE: home, AI_BOT_PORT: String(PORT), AI_BOT_WEBHOOK_PORT: String(PORT + 1),
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -98,8 +98,8 @@ const month = () => new Date().toISOString().slice(0, 7);
 
 posixOnly("admin activity log", () => {
   beforeAll(async () => {
-    home = mkdtempSync(join(tmpdir(), "omb-admin-activity-"));
-    data = join(home, ".openmausbot");
+    home = mkdtempSync(join(tmpdir(), "aibot-admin-activity-"));
+    data = join(home, ".aibot");
     mkdirSync(join(data, "decisions"), { recursive: true });
     writeFileSync(join(data, "config.json"), JSON.stringify({ signIn: { admins: [BOSS], members: [ADA] } }));
     // One card Ada answered earlier, as the decision log recorded it.
@@ -220,7 +220,7 @@ posixOnly("admin activity log", () => {
     // machine has made (and finished) a change of their own to the same thing.
     const slowBot = slowRequest("PATCH", `/api/bots/${bot.id}`, { parkDirectMessages: true }, BOSS);
     await new Promise((r) => setTimeout(r, 300));
-    expect((await api("PATCH", `/api/bots/${bot.id}`, { composio: false })).status).toBe(200);
+    expect((await api("PATCH", `/api/bots/${bot.id}`, { connectorScopes: { apps: {} } })).status).toBe(200);
     slowBot.release();
     expect((await slowBot.response).status).toBe(200);
     const slowConfig = slowRequest("PUT", "/api/config", { profile: { name: "Race desk" } }, BOSS);

@@ -1,7 +1,7 @@
-// "Just me / Team" at the top of a team's sidebar and the audience label by the message box, in the real app on a real Team Cloud (OMB_CLOUD_ROLE=team, each person paired
+// "Just me / Team" at the top of a team's sidebar and the audience label by the message box, in the real app on a real Team Cloud (AI_BOT_CLOUD_ROLE=team, each person paired
 // with the Admin's signed claim) in headless Chrome: what one member types under Just me reaches no other member and no
-// admin, on screen or through the API, and what they type under Team reaches both. Run with OMB_UI_E2E=1;
-// OMB_TEAM_SWITCH_SHOTS=DIR keeps the screenshots there.
+// admin, on screen or through the API, and what they type under Team reaches both. Run with AI_BOT_UI_E2E=1;
+// AI_BOT_TEAM_SWITCH_SHOTS=DIR keeps the screenshots there.
 import { randomBytes } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -9,16 +9,15 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { WELCOME_VERSION } from "../../electron/onboarding-record.mjs";
 import { hostTimeout } from "../../server/testing/host-timeout.ts";
-import { SPOTLIGHTS } from "../../src/lib/first-conversation.ts";
 import { NOTICES } from "../../src/lib/notices.ts";
 import { launchCloudSendFixture, type CloudSendFixture, type CloudTeamFixture } from "./cloud-send-fixture.ts";
-import { agentBrowser, ensureUiBrowser, sessionEnv } from "./control-omb-ui.ts";
+import { agentBrowser, ensureUiBrowser, sessionEnv } from "./control-ai-bot-ui.ts";
 import { mountPreview, REPO_ROOT } from "./preview-fixture.ts";
 
-const enabled = process.env.OMB_UI_E2E === "1";
-if (!enabled) console.info("skipping the Just me / Team UI e2e: set OMB_UI_E2E=1");
+const enabled = process.env.AI_BOT_UI_E2E === "1";
+if (!enabled) console.info("skipping the Just me / Team UI e2e: set AI_BOT_UI_E2E=1");
 
-const SHOTS = process.env.OMB_TEAM_SWITCH_SHOTS || join(REPO_ROOT, ".aibot-scratch", "team-side-switch");
+const SHOTS = process.env.AI_BOT_TEAM_SWITCH_SHOTS || join(REPO_ROOT, ".aibot-scratch", "team-side-switch");
 const PRIVATE = "Kumquat salary plan for March";
 const SHARED = "Team lunch is on Friday";
 const DESKTOP = ["1280", "800"] as const, PHONE = ["390", "844"] as const;
@@ -98,7 +97,7 @@ async function openAs(who: keyof typeof tokens, size: readonly [string, string])
       await new Promise((resolve) => setTimeout(resolve, 600));
     },
     typed: () => evaluate<string>(`document.querySelector('textarea[placeholder^="Message"]')?.value ?? ""`),
-    saved: () => evaluate<string | null>(`localStorage.getItem("omb.team-side.team-acme-switch." + ${JSON.stringify(`${who}@acme.test`)})`),
+    saved: () => evaluate<string | null>(`localStorage.getItem("aibot.team-side.team-acme-switch." + ${JSON.stringify(`${who}@acme.test`)})`),
     async reload() {
       await evaluate("location.reload(); true");
       await expect.poll(() => evaluate<boolean>(`Boolean(document.querySelector('[data-sidebar-bot-row="${scout}"]'))`), { timeout: 60_000, interval: 500 }).toBe(true);
@@ -121,7 +120,7 @@ async function openAs(who: keyof typeof tokens, size: readonly [string, string])
     tokens.olive = (await team.pair({ email: "olive@acme.test", role: "owner" })).token!;
     tokens.ada = (await team.pair({ email: "ada@acme.test", role: "member" })).token!;
     tokens.ben = (await team.pair({ email: "ben@acme.test", role: "member" })).token!;
-    const onboarding = { completedAt: new Date().toISOString(), version: WELCOME_VERSION, hintsSeen: [...SPOTLIGHTS, "cloud-welcome-done", "cloud-setup-hidden"] };
+    const onboarding = { completedAt: new Date().toISOString(), version: WELCOME_VERSION, hintsSeen: ["spot.approval", "spot.connector", "cloud-welcome-done", "cloud-setup-hidden"] };
     expect((await team.as(tokens.olive, "PATCH", "/api/config", { onboarding, language: "en" })).status).toBe(200);
     for (const who of ["ada", "ben"] as const) expect((await team.as(tokens[who], "PUT", "/api/me/welcome", { welcomed: true })).status).toBe(200);
     // Each person said yes to "Add MausBot", as its card saves it: their own helper sits at the top of their sidebar.

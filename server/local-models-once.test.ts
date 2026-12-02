@@ -69,12 +69,13 @@ describe("localModelsOnce", () => {
     expect(once(other({ ...ollama, url: "http://127.0.0.1:1234/v1" })).claude).toEqual(["claude-sonnet-5", "ollama::gemma4:26b", "ollama::qwen3:8b"]);
   });
 
-  it("reads the Other engine's address where Settings saves it, on the engine or as the shared one", () => {
+  it("keeps migrated Pi model connections separate from native CLI model alternatives", () => {
     const shared = instanceConfigs({ openaiCompat: { url: "http://127.0.0.1:11434/v1", model: "gemma4:26b" } } as AppConfig);
-    expect(shared.openaiCompat?.driver).toBe("openai-compat");
-    expect(ids(localModelsOnce([codex], directLocalModels(shared, (id, saved) => id === "openaiCompat" ? { name: "Other", models: saved } : null)).engines)).toEqual({ codex: ["gpt-5.5"] });
+    expect(shared.openaiCompat).toMatchObject({ driver: "pi-agent", config: { url: ollama.url, models: [ollama.model] } });
+    expect(ids(localModelsOnce([codex], directLocalModels(shared, (id, saved) => id === "openaiCompat" ? { name: "Other", models: saved } : null)).engines)).toEqual(ids([codex]));
     const own = instanceConfigs({ instances: { openaiCompat: { driver: "openai-compat", config: { url: "http://localhost:11434/v1", model: "gemma4:26b" } } } } as AppConfig);
-    expect(ids(localModelsOnce([codex], directLocalModels(own, (_id, saved) => ({ name: "Other", models: saved }))).engines)).toEqual({ codex: ["gpt-5.5"] });
+    expect(own.openaiCompat).toMatchObject({ driver: "pi-agent", config: { url: "http://localhost:11434/v1", models: [ollama.model] } });
+    expect(ids(localModelsOnce([codex], directLocalModels(own, (_id, saved) => ({ name: "Other", models: saved }))).engines)).toEqual(ids([codex]));
   });
 });
 

@@ -427,7 +427,7 @@ export function setupSuggestionsFor(host: SetupSuggestionsHost) {
     facts: (bot) => suggestionBasis(bot, { bots: host.store.bots, shared: host.shared(), aboutMe: host.config().profile?.aboutMe,
       languageCode: host.languageCode(), canBrowse: host.engine(bot)?.browserMcp === true && host.browserOn() && bot.browser !== false }),
     apps: (bot) => {
-      if (!host.engine(bot)?.emailMcp || bot.composio === false || !host.apps.configured()) return null;
+      if (!host.engine(bot)?.emailMcp || (bot.connectorScopes && !Object.keys(bot.connectorScopes.apps).length) || !host.apps.configured()) return null;
       const allowed = bot.connectorTools ? new Set(Object.keys(bot.connectorTools)) : null;
       const named = (found: readonly string[]) => found.filter((slug) => !allowed || allowed.has(slug)).map((slug) => appLabel(slug));
       const now = slugs();

@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
-import type { MemoryModelRun, MemoryModelStatus } from "../shared/memory-model.ts";
+import type { MemoryModelStatus } from "../shared/memory-model.ts";
 import { writeFileAtomic } from "./atomic.ts";
 import { DATA_DIR } from "./config.ts";
 import { CaptureBuffer, captureItemLimit, capturePrompt, captureSize, jsonPayload, newCandidates, parseCandidates, statedInConversation, worthCapturing, type Candidate, type CaptureBatch, type CaptureTurn } from "./memory-capture.ts";
@@ -15,6 +15,8 @@ import { recordMemoryChange } from "./memory-journal.ts";
 import { applyTidy, contradictionCandidates, contradictionPrompt, parseContradictions, planChanges, planTidy, type Contradiction } from "./memory-tidy.ts";
 import type { SideJobTextOptions } from "./side-jobs.ts";
 import { appendMemoryArchive, ARCHIVE_TOPIC, ensureWorkspace, listMemoryTopics, memoryDate, memoryEntry, memoryTopicIndex, readMemoryText, updateMemory, workspaceDir, writeMemoryFile, writeMemoryTopic } from "./workspace.ts";
+import { type TidyReport, type CaptureReport, type DreamReport, type UpkeepState } from "./memory-upkeep-reports.ts";
+export type { TidyReport, CaptureReport, DreamReport } from "./memory-upkeep-reports.ts";
 
 export { dreamBatch, dreamConversations } from "./memory-dream.ts";
 
@@ -69,53 +71,6 @@ export interface UpkeepDeps {
   writing?: <T>(botId: string, write: () => T) => T;
   now?: () => Date;
   log?: (line: string) => void;
-}
-
-export interface TidyReport {
-  at: number;
-  expired: number;
-  duplicates: number;
-  superseded: number;
-  deferred: number;
-  organized?: number;
-  contradictionsChecked: boolean;
-  topicChecks?: number;
-  topicsDeferred?: number;
-  note?: string;
-}
-
-export interface CaptureReport {
-  at: number;
-  added: number;
-  topics: number;
-  aboutMe: number;
-  organized?: number;
-  note?: string;
-}
-
-export interface DreamReport {
-  at: number;
-  conversations: number;
-  segments?: number;
-  learned: { text: string; where: string }[];
-  outdated: { was: string; now: string }[];
-  ideas: string[];
-  aboutMe: number;
-  note?: string;
-}
-
-interface UpkeepState {
-  bots: Record<string, {
-    lastTidy?: TidyReport;
-    lastCapture?: CaptureReport;
-    core?: string[];
-    topicCursor?: string;
-    lastDream?: DreamReport;
-    lastModel?: MemoryModelRun;
-    /** The last time a dream's model call answered: the next dream reads the chats after it. */
-    dreamedTo?: number;
-    dreamCursors?: Record<string, string>;
-  }>;
 }
 
 const MAX_CORE = 500;

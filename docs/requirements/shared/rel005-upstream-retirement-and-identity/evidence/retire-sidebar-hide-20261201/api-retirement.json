@@ -1,0 +1,30 @@
+{
+  "checks": [
+    {
+      "bot": "Approval Check",
+      "status": 400,
+      "error": "Sidebar hiding is not supported."
+    },
+    {
+      "bot": "Fixture Starter",
+      "status": 400,
+      "error": "Sidebar hiding is not supported."
+    }
+  ],
+  "noPartialProfileChanges": true,
+  "bots": [
+    {
+      "id": "2bfcf25a-ed16-4fe4-8d10-1e75e382a689",
+      "name": "Independent"
+    },
+    {
+      "id": "01da3ef7-cdb3-418e-970c-ba8a9f41f8a8",
+      "name": "Approval Check"
+    },
+    {
+      "id": "bec25644-730e-4550-b035-12b2a79b8e6a",
+      "name": "Fixture Starter",
+      "defaultBot": {}
+    }
+  ]
+}

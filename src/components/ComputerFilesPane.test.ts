@@ -5,12 +5,17 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bot, Message } from "@/state/store";
 
+vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => true }));
+
 vi.mock("@/state/store", async (original) => ({
   ...await original<typeof import("@/state/store")>(),
   useStore: () => ({ dispatch: vi.fn() }),
 }));
 
 import { ComputerFilesPane, recentChangedFiles, sharedFileReferences } from "./ComputerFilesPane";
+import { LibraryTab } from "./bot-panel/LibraryTab";
+
+vi.mock("./bot-panel/use-bot-library", () => ({ useBotLibrary: () => null }));
 
 const reply = (id: string, text: string, patch: Partial<Message> = {}) =>
   ({ id, role: "bot", kind: "text", at: 1, text, ...patch }) as Message;
@@ -125,10 +130,10 @@ describe("file grants in the visible conversation", () => {
   });
 });
 
-describe("recent file actions", () => {
+describe("library file actions", () => {
   let root: Root;
   let container: HTMLDivElement;
-  const render = (value: Bot) => flushSync(() => root.render(createElement(ComputerFilesPane, { bot: value })));
+  const render = (value: Bot) => flushSync(() => root.render(createElement(LibraryTab, { bot: value, onOpen: vi.fn() })));
   const saveButton = (name: string) => container.querySelector<HTMLButtonElement>(`button[aria-label="Save a copy of ${name}"]`);
 
   beforeEach(() => {
@@ -186,5 +191,97 @@ describe("recent file actions", () => {
     render(bot(messages, { threadId: "thread-2" }));
     expect(container.querySelector('[role="alert"]')).toBeNull();
     expect(saveButton("report.md")).not.toBeNull();
+  });
+});
+
+describe("unified working folder", () => {
+  let root: Root, container: HTMLDivElement;
+  const bridge = window.ogb;
+  const render = (value = bot([])) => flushSync(() => root.render(createElement(ComputerFilesPane, { bot: value })));
+  const button = (label: string) => [...container.querySelectorAll<HTMLButtonElement>("button")].find((node) => node.textContent === label)!;
+  const click = (label: string) => flushSync(() => button(label).click());
+  const enter = (value: string) => flushSync(() => {
+    const field = container.querySelector<HTMLInputElement>("input")!;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, value);
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  const submit = () => flushSync(() => container.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+  const response = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json" } });
+
+  beforeEach(() => {
+    container = document.createElement("div"); document.body.append(container); root = createRoot(container);
+    window.ogb = undefined;
+    vi.stubGlobal("fetch", vi.fn());
+  });
+  afterEach(() => {
+    flushSync(() => root.unmount()); container.remove(); window.ogb = bridge;
+    vi.restoreAllMocks(); vi.unstubAllGlobals();
+  });
+
+  it("shows the actual directory and leaves extra permissions closed without fetching", () => {
+    render(bot([reply("shared", "[report](/actual/project/report.md)"), digest(["/actual/project/report.md"])], { tasks: [{ threadId: "thread-1", cwd: "/actual/project" }] as Bot["tasks"] }));
+    expect(container.querySelector('[data-testid="working-folder"]')?.textContent).toContain("/actual/project");
+    expect(container.querySelector("details")?.open).toBe(false);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(container.textContent).not.toContain("Change default");
+    expect(container.textContent).not.toContain("report.md");
+    expect(container.querySelector('button[aria-label="Save a copy of report.md"]')).toBeNull();
+  });
+
+  it("keeps rejected paths editable and submits only cwd with main-chat synchronization", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(response({ error: "that folder doesn't exist" }, 400)).mockResolvedValueOnce(response({}));
+    render(); click("Change"); enter("/missing"); submit();
+    await vi.waitFor(() => expect(container.querySelector('[role="alert"]')?.textContent).toContain("doesn't exist"));
+    expect(container.querySelector("input")).not.toBeNull();
+    expect(container.textContent).toContain("/workspace");
+    enter("/new/project"); submit();
+    await vi.waitFor(() => expect(container.querySelector("input")).toBeNull());
+    expect(fetch).toHaveBeenLastCalledWith("/api/bots/scout", expect.objectContaining({ method: "PATCH", body: JSON.stringify({ cwd: "/new/project", applyToMainThread: true }) }));
+    expect(document.activeElement).toBe(button("Change"));
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("cancels manual editing with Escape without saving", () => {
+    render(); click("Change"); enter("/other");
+    flushSync(() => container.querySelector("input")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    expect(container.querySelector("form")).toBeNull(); expect(fetch).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(button("Change"));
+  });
+
+  it("uses the native picker, ignores cancellation and resets to the private folder explicitly", async () => {
+    const pickFolder = vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce("/native/project");
+    window.ogb = { pickFolder } as never;
+    vi.mocked(fetch).mockImplementation(async () => response({}));
+    render(); click("Change");
+    await vi.waitFor(() => expect(pickFolder).toHaveBeenCalledOnce());
+    expect(fetch).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(button("Change").disabled).toBe(false)); click("Change");
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+    expect(fetch).toHaveBeenLastCalledWith("/api/bots/scout", expect.objectContaining({ body: JSON.stringify({ cwd: "/native/project", applyToMainThread: true }) }));
+    await vi.waitFor(() => expect(button("Use private folder").disabled).toBe(false));
+    click("Use private folder");
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+    expect(fetch).toHaveBeenLastCalledWith("/api/bots/scout", expect.objectContaining({ body: JSON.stringify({ cwd: null, applyToMainThread: true }) }));
+  });
+
+  it("loads only extra folders on expansion and retains revoke and retry", async () => {
+    const grant = { id: "grant-1", path: "/shared", access: "read" };
+    vi.mocked(fetch).mockResolvedValueOnce(response({ workspace: "/memory-workspace", grants: [grant] }))
+      .mockResolvedValueOnce(response({ error: "no" }, 500)).mockResolvedValueOnce(response({ workspace: "/memory-workspace", grants: [grant] }))
+      .mockResolvedValueOnce(response({})).mockResolvedValueOnce(response({ workspace: "/memory-workspace", grants: [] }));
+    render();
+    flushSync(() => { container.querySelector("details")!.open = true; container.querySelector("details")!.dispatchEvent(new Event("toggle")); });
+    await vi.waitFor(() => expect(container.textContent).toContain("/shared"));
+    expect(container.textContent).not.toContain("/memory-workspace");
+    click("Revoke"); await vi.waitFor(() => expect(container.querySelector('[role="alert"]')).not.toBeNull());
+    click("Retry"); await vi.waitFor(() => expect(container.querySelector('[role="alert"]')).toBeNull());
+    click("Revoke"); await vi.waitFor(() => expect(container.textContent).not.toContain("/shared"));
+    expect(fetch).toHaveBeenCalledWith("/api/bots/scout/folder-access/grant-1", expect.objectContaining({ method: "DELETE" }));
+  });
+
+  it("disables directory changes while the bot is working", () => {
+    render(bot([], { busy: true }));
+    expect(button("Change").disabled).toBe(true);
+    expect(button("Use private folder").disabled).toBe(true);
   });
 });

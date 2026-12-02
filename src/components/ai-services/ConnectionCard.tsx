@@ -100,7 +100,9 @@ export function ConnectionCard({ id, title, connection, providers, hasKey, confi
   };
   return <SettingsRows>
     <SettingRow title={title} tag={t(configured ? "aiServices.configured" : "aiServices.notConfigured")}
-      subtitle={<span className="flex min-w-0 flex-col gap-0.5"><span>{providers.find((entry) => entry.provider === connection.provider)?.name ?? connection.provider}{connection.model && !providers.find((entry) => entry.provider === connection.provider)?.hideModel ? ` · ${connection.model}` : ""}</span>{connection.url && <span className="break-all">{connection.url}</span>}</span>}>
+      subtitle={<span className="flex min-w-0 flex-col gap-0.5 [overflow-wrap:anywhere]"><span>{providers.find((entry) => entry.provider === connection.provider)?.name ?? connection.provider}{connection.model && !providers.find((entry) => entry.provider === connection.provider)?.hideModel ? ` · ${connection.model}` : ""}</span>{connection.url && <span className="break-all">{connection.url}</span>}</span>}
+      message={!draft && (error || verdict) ? <span role={error ? "alert" : "status"} className={error ? "text-danger" : undefined}>{error || verdict}</span> : undefined}>
+      {!draft && onTest && <button type="button" data-service-test={id} className="ui-button ui-button-sm min-w-20" disabled={busy || !configured} onClick={() => void test()}>{t(busy ? "keys.testing" : "keys.test")}</button>}
       <button ref={opener} type="button" data-service-edit={id} className="ui-button ui-button-sm" disabled={busy} aria-expanded={draft !== null}
         onClick={() => { setError(""); setInvalid(null); setVerdict(""); setDraft({ ...connection, key: "" }); }}>{t("piAgent.editConnection")}</button>
     </SettingRow>
@@ -134,8 +136,5 @@ export function ConnectionCard({ id, title, connection, providers, hasKey, confi
         <button type="submit" className="ui-button ui-button-primary" disabled={busy}>{t(busy ? "settings.threads.saving" : "common.save")}</button>
       </SettingsFormFoot>
     </form>}
-    {!draft && onTest && <SettingsFormFoot status={<span role={error ? "alert" : "status"} className={error ? "text-danger" : undefined}>{error || verdict}</span>}>
-      <button type="button" className="ui-button" disabled={busy || !configured} onClick={() => void test()}>{t(busy ? "keys.testing" : "keys.test")}</button>
-    </SettingsFormFoot>}
   </SettingsRows>;
 }

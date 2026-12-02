@@ -10,14 +10,14 @@ import { useMenuMotion } from "./MenuMotion";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { ApiKeyEngineManage, EngineSetup, EngineUpdateNotice, EngineWarningNotice, isApiKeyEngine } from "./EngineSetup";
-import { AntigravitySwitchCli } from "./AntigravitySwitchCli";
+
 import { AppCopyNotice } from "./EngineAppCopy";
 import { forgetAppCopySwitches } from "@/state/engine-install";
-import { AccountsCard, AddAccount, accountGroupOf, accountsReady, type AccountGroup } from "./EngineAccounts";
+import { AccountsCard, accountGroupOf, accountsReady, type AccountGroup } from "./EngineAccounts";
 import { ClaudeEndpoints, CodexEndpoints } from "./ClaudeEndpoints";
 import { ClaudeBedrockEndpoints } from "./ClaudeBedrock";
 import { DEVICE_SIGN_IN_COPY, deviceSignInProvider } from "./DeviceSignIn";
-import { AntigravityFreeSpace } from "./AntigravityFreeSpace";
+
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Select } from "./Select";
 import { SettingsFoldRow, SettingsGroup, SettingsMark, SettingsRows, StatusDot } from "./SettingsPrimitives";
@@ -335,9 +335,7 @@ function EngineAdvanced({ instance }: { instance: InstanceInfo }) {
   );
 }
 
-/** Remove drops an added Antigravity account or an added server; Sign out forgets a signed-in account's sign-in (Antigravity's
- * Google one, or a CLI's own login such as Kimi's) and never hides the provider, which stays listed with Set up. */
-function EngineAccountAction({ instance, action, cli = false, removeBody = "accounts.removeBodyAntigravity" }: { instance: InstanceInfo; action: "remove" | "signOut"; cli?: boolean; removeBody?: LocaleKey }) {
+function EngineAccountAction({ instance, action, cli = false, removeBody = "accounts.removeBodyClaude" }: { instance: InstanceInfo; action: "remove" | "signOut"; cli?: boolean; removeBody?: LocaleKey }) {
   const showInstances = useShowInstances();
   const [confirming, setConfirming] = useState(false);
   const [running, setRunning] = useState(false);
@@ -375,15 +373,7 @@ function EngineAccountAction({ instance, action, cli = false, removeBody = "acco
   </>;
 }
 
-function AntigravityAddAccount({ source }: { source: InstanceInfo }) {
-  const state = useStoreSelector((s) => ({ instances: s.instances }), sameFields);
-  const [addedId, setAddedId] = useState<string | null>(null);
-  const added = addedId ? state.instances.find((instance) => instance.instanceId === addedId && instance.snapshot.authenticated !== true) : undefined;
-  return <>
-    <AddAccount label={t("engineSetup.antigravity.addAccount")} endpoint="/api/instances/antigravity-accounts" extra={{ sourceInstanceId: source.instanceId }} onAdded={setAddedId} />
-    {added && <div data-antigravity-added={added.instanceId}><EngineSetup instance={added} unframed /></div>}
-  </>;
-}
+
 
 function EngineRow({ instance, bare = false }: { instance: InstanceInfo; bare?: boolean }) {
   const policyNote = instance.policy && <p className="mb-2 text-[12px] leading-relaxed text-ink-secondary">
@@ -410,7 +400,7 @@ function EngineRow({ instance, bare = false }: { instance: InstanceInfo; bare?: 
       {/* The setup panel that first said so is gone once the engine is Ready. */}
       {engineReady(instance) && <AppCopyNotice instance={instance} className="mt-3" />}
       {instance.snapshot.update && <EngineUpdateNotice update={instance.snapshot.update} instance={instance} className="mt-3" quiet />}
-      <AntigravitySwitchCli instance={instance} />
+      
       {instance.snapshot.warning && <EngineWarningNotice warning={instance.snapshot.warning} className="mt-3" />}
       {engineReady(instance) && instance.snapshot.authenticated === true && (
         instance.authentication?.method === "device-code"
@@ -420,18 +410,11 @@ function EngineRow({ instance, bare = false }: { instance: InstanceInfo; bare?: 
           )
       )}
       {/* Not for an engine a provider key signs in: removing its own sign-in would leave it connected. */}
-      {instance.driverKind !== "antigravityAgent" && engineReady(instance) && instance.snapshot.authenticated === true && instance.authentication?.signOut === true && instance.snapshot.account?.method !== "api-key" && (
+      {engineReady(instance) && instance.snapshot.authenticated === true && instance.authentication?.signOut === true && instance.snapshot.account?.method !== "api-key" && (
         <div data-engine-sign-out={instance.instanceId} className="mt-3"><EngineAccountAction instance={instance} action="signOut" cli /></div>
       )}
-      {instance.freeUpSpace && <AntigravityFreeSpace instance={instance} />}
-      {instance.driverKind === "antigravityAgent" && (
-        <div className="mt-3 space-y-3">
-          {instance.snapshot.authenticated && <p className="break-words text-[12px] text-ink-secondary">{instance.snapshot.account?.email ?? t("engineSetup.antigravity.signedInGoogle")}</p>}
-          <AntigravityAddAccount source={instance} />
-          {instance.snapshot.authenticated === true && instance.authentication?.signOut === true && <EngineAccountAction instance={instance} action="signOut" />}
-          {instance.instanceId.startsWith("antigravity-") && <EngineAccountAction instance={instance} action="remove" />}
-        </div>
-      )}
+      
+      
       <EngineAdvanced instance={instance} />
     </EngineCard>
   );
@@ -548,7 +531,7 @@ function groupedAccounts(listed: InstanceInfo[]) {
  * Antigravity), for an owner or admin. */
 export function AiSignInSettings() {
   const state = useStoreSelector((s) => ({ instances: s.instances }), sameFields);
-  const { groups, groupOf, rows } = groupedAccounts(state.instances.filter((instance) => accountGroupOf(instance) !== null || (instance.driverKind === "antigravityAgent" && !instance.readOnly)));
+  const { groups, groupOf, rows } = groupedAccounts(state.instances.filter((instance) => accountGroupOf(instance) !== null));
   const isReady = (instance: InstanceInfo) => { const group = groupOf(instance); return group ? accountsReady(groups.get(group)!) : engineReady(instance); };
   const renderEngine = (instance: InstanceInfo, bare = false) => {
     const group = groupOf(instance);
@@ -561,7 +544,7 @@ export function AiSignInSettings() {
 
 export function EnginesSettings({ simple = false, more }: { simple?: boolean; more?: { id: string; open: boolean; onToggle: () => void } }) {
   const state = useStoreSelector((s) => ({ instances: s.instances }), sameFields);
-  // Leaving Settings ends the "now uses the copy OpenMausBot installed" lines.
+  // Leaving Settings ends the "now uses the copy AI Bot installed" lines.
   useEffect(() => forgetAppCopySwitches, []);
   const listed = state.instances.filter((i) => i.readOnly || i.cli !== undefined || i.cliDefault !== undefined || i.snapshot.state === "unavailable" || isApiKeyEngine(i) || i.claudeEndpoint !== undefined || i.claudeBedrock !== undefined || i.codexEndpoint !== undefined);
   const { groups, groupOf, rows } = groupedAccounts(listed);

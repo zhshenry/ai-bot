@@ -1,0 +1,64 @@
+{
+  "status": "passed",
+  "scope": "actual app in isolated Electron, fake Pi server and temporary profile; Browser plugin unavailable, existing repository CDP helper used",
+  "checks": [
+    "en: navigation, list search, no-results/clear, configured send key, Settings search and ? entry",
+    "en: account Help shortcut opens the same Tab",
+    "zh: navigation, list search, no-results/clear, configured send key, Settings search and ? entry",
+    "zh: account Help shortcut opens the same Tab",
+    "600px: no horizontal overflow, back returns to settings list and the shortcut Tab reopens"
+  ],
+  "locales": [
+    {
+      "locale": "en",
+      "order": [
+        "app",
+        "appearance",
+        "shortcuts",
+        "ai",
+        "bots",
+        "desktops",
+        "data",
+        "vault",
+        "about"
+      ],
+      "shortcutCount": 19,
+      "search": true,
+      "emptyAndClear": true,
+      "sendKey": "Ctrl+Enter",
+      "settingsSearch": true,
+      "questionMarkEntry": true,
+      "singleSettingsDialog": true,
+      "AboutHasNoShortcutEntry": true,
+      "accountMenuEntry": true
+    },
+    {
+      "locale": "zh",
+      "order": [
+        "app",
+        "appearance",
+        "shortcuts",
+        "ai",
+        "bots",
+        "desktops",
+        "data",
+        "vault",
+        "about"
+      ],
+      "shortcutCount": 19,
+      "search": true,
+      "emptyAndClear": true,
+      "sendKey": "Ctrl+Enter",
+      "settingsSearch": true,
+      "questionMarkEntry": true,
+      "singleSettingsDialog": true,
+      "AboutHasNoShortcutEntry": true,
+      "accountMenuEntry": true
+    }
+  ],
+  "runtime": {
+    "agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) AIBot/0.1.0 Chrome/150.0.7871.250 Electron/43.7.9 Safari/537.36",
+    "url": "http://127.0.0.1:19832"
+  },
+  "cleanedUp": true
+}

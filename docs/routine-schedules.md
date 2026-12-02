@@ -4,20 +4,44 @@ Ask a bot in ordinary language, for example:
 
 > Prepare a report at 9 am on the first of every month, in Asia/Kolkata.
 
-The bot turns calendar timing into a cron expression, and OpenMausBot validates
+The bot turns calendar timing into a cron expression, and AI Bot validates
 it. The change applies at once; its card shows the rule, its timezone and the
 next three dates, with Edit, Pause and Undo. The scheduler wakes the bot at the
 matching time; no model runs in the background to check the date.
 
-A routine can also name **checks** (calendar, mail, other routines' runs): plain
-code that runs on each tick before any AI turn, so a quiet tick costs nothing.
-See [Proactive routines](proactive-routines.md).
+## Current task settings
 
-In **Automations → Schedule**, choose **Monthly**, **Yearly**, or **Custom cron
-(advanced)** in the existing routine editor. Monthly offers days 1–31 and
-**Last day**. The timezone defaults to your browser's zone for a new preset and
-can be changed. Saved cron routines retain their own zone even on another
-computer. Editing just a title or instructions preserves the exact schedule.
+As of 2026-12-01, [REL012](requirements/shared/rel012-routine-scheduling-alignment/proposal.md)
+defines the public editor and Bot tools:
+
+- A task belongs to its Bot. The editor shows its owner without an executor
+  selector; neither the editor nor Bot tools pre-attach files to scheduled work.
+- Use once, daily, workdays, weekly, intervals of at least five minutes, or
+  five-field Cron. Monthly and yearly rules use Cron. New daily and interval
+  rules capture the user's IANA timezone, and Cron retains its explicit zone.
+  Legacy rules without a zone keep their original local-clock behavior.
+- New recurring tasks default to flexible execution, up to 15 minutes early
+  and 15 minutes late. One-time reminders default to exact. Each side accepts
+  integer minutes from 0 to 1440; zero disallows adjustment on that side.
+  A stable offset selects a minute inside the window across restarts, while
+  `nextRunAt` remains the nominal occurrence. The app must be running; offline
+  or busy computers can still start late. Exact is not a hard realtime promise.
+- Newly configured Cron rules reject gaps under five minutes. A runtime guard
+  also keeps scheduled starts at least five minutes apart, including legacy
+  rules. Unrelated edits preserve legacy Cron expressions and stored fields.
+- Results may report to the Bot's chat or run silently. Silent runs retain
+  execution records and necessary approval requests, but send no completion
+  or failure report and no corresponding completion/failure notification.
+- Overlap, per-task timeout, carrying previous results, startup runs and Run
+  now have no public editor or Bot-tool controls. Existing data, internal
+  scheduling/timeout guards, logs and legacy authenticated HTTP compatibility
+  remain. These are local implementation details, not claims about Grok's internals.
+
+Connected-app event watches and automatic email patrol remain retired:
+connecting email does not create a task. Webhooks retain multiple event-name
+filters and secret-address/Bearer/header authentication. This is not a claim
+of cross-app OR listeners or supplier-specific signature verification.
+Slack/Teams result delivery is outside REL012.
 
 ## Check back later
 
@@ -42,7 +66,7 @@ which becomes "Checked back Fri 9:00" once it runs. Cancel is optional.
 - **Limits:** at least a minute and at most 90 days ahead; 10 waiting per
   conversation and 50 per bot. Over a limit the bot is told why in one line.
 - **Reliable:** each check-back is kept in `check-backs.json`. The desktop runs
-  them only while OpenMausBot is running; a check-back that came due while the
+  them only while AI Bot is running; a check-back that came due while the
   computer slept or the app was closed runs once, late, when it is back, and
   its turn says it is late. A Cloud wakes for the next one. One that was being
   started when the server stopped is closed with a line, never started twice.
@@ -65,7 +89,7 @@ it with a new time turns it back on.
 
 Deleting a bot deletes its schedules and webhooks too, and their runs. A
 webhook's address stops working at once. Automations left behind by a bot
-deleted in an earlier version are removed the next time OpenMausBot starts, and
+deleted in an earlier version are removed the next time AI Bot starts, and
 never run meanwhile.
 
 ## Advanced cron
@@ -110,7 +134,7 @@ use an appropriate event/webhook workflow instead of a fake weekly schedule.
   own model works on its Boat. The agent tools call these `run_on: "maus"` and
   `run_on: "box"`; legacy stored `runOn: "cloud"` still means Boat and is not
   migrated to a different runner.
-- OpenMausBot must be running to dispatch routines, including cloud-targeted
+- AI Bot must be running to dispatch routines, including cloud-targeted
   routines. There is no external always-on scheduling service: the schedule
   runs inside the app on your computer — it is not Grok's or anyone's cloud —
   so a sleeping computer or a quit app runs nothing, and the app cannot wake
@@ -118,12 +142,12 @@ use an appropriate event/webhook workflow instead of a fake weekly schedule.
   in, it keeps the computer from idle-sleeping for the hour before a due
   routine and while one runs (Automations → *Keep this computer awake for
   routines*, on by default; a closed lid still sleeps). For true 24/7, run
-  OpenMausBot on a VPS — see [deploy-vps.md](deploy-vps.md).
+  AI Bot on a VPS — see [deploy-vps.md](deploy-vps.md).
 - Catching up after downtime (the app closed, the computer asleep, a Cloud
   home off or restarting): for each routine, the newest occurrence that came
   due meanwhile runs late, if it is no more than 12 hours past its time, and
   the ones before it close on one **Missed** row that counts them and says why
-  ("Missed 3 scheduled runs because this computer was asleep or OpenMausBot
+  ("Missed 3 scheduled runs because this computer was asleep or AI Bot
   was not running"; on a Cloud, "because this Cloud was asleep or
   restarting"). That row is shown as already seen: the newest one is running,
   so it asks nothing of you. When even the newest is more than 12 hours old,
@@ -230,7 +254,7 @@ use an appropriate event/webhook workflow instead of a fake weekly schedule.
   held back share one Missed row. While it is spaced, the routine's next due
   time (what wakes a sleeping Cloud, keeps a desktop awake, and holds back a
   restart) is the first occurrence after the spacing, not one it will skip.
-  The first run whose cloud desktop starts, **Run now**, or any change to the
+  The first run whose cloud desktop starts, a legacy manual invocation, or any change to the
   routine ends the spacing.
 - A routine that an earlier version turned off after three such failures is
   turned back on, once per installation, at the first start of a version with
@@ -247,13 +271,13 @@ use an appropriate event/webhook workflow instead of a fake weekly schedule.
 - A run stops when it reaches its limit, ends as failed with the limit named
   ("Stopped: this run ran longer than the 3-hour limit"), and the schedule
   carries on. A run that had already delivered its report keeps it: its row
-  says the work was partly done. A routine may set its own limit, 5 minutes to 24 hours: that one
+  says the work was partly done. A legacy routine may retain its own limit, 5 minutes to 24 hours: that one
   counts the time since the run started, less the time its approvals and
   questions were open. Without one, the default applies to every run, whether
-  the schedule, an event or **Run now** started it: 3 hours of work for a
+  the schedule, an event or a legacy manual invocation started it: 3 hours of work for a
   bot's run, 12 hours for a room goal's run (which stays running across every
   member's turn). A server whose routines run longer may set another default
-  (`OMB_ROUTINE_RUN_LIMIT_HOURS`). Work is the time the run spent running since its current
+  (`AI_BOT_ROUTINE_RUN_LIMIT_HOURS`). Work is the time the run spent running since its current
   start: the time it is queued (behind a busy bot, for its one retry, for a
   usage limit's reset) and the time it waits (on your approval or answer, on a
   conversation left with you, on work it handed to teammates) is not in it.
@@ -283,21 +307,21 @@ use an appropriate event/webhook workflow instead of a fake weekly schedule.
   start.
 - A run that asks you for an approval or an answer waits for you. Its card and
   the Routines log say what it waits for ("Waiting for your approval to use
-  COMPOSIO_SEARCH_TOOLS"), the approval notification names the routine, and the
+  a mailbox tool"), the approval notification names the routine, and the
   time it waits does not count toward its run limit, which bounds
   active work only. If the engine's own wait for an approval runs out with
   nobody's answer, the run stops with "Stopped: nobody answered the approval to
   use …" and the routine-failed notification. A run still waiting when its
   routine's next occurrence is due gives way to that occurrence.
-- An unattended run (scheduled, webhook or Run now) recovers from a passing
+- An unattended run (scheduled, webhook or a legacy manual invocation) recovers from a passing
   failure by itself, the same on the desktop, a headless server and a Cloud
   home (`server/routine-recovery.ts`):
-  - Its engine stalled, OpenMausBot restarted while it ran, the provider
+  - Its engine stalled, AI Bot restarted while it ran, the provider
     rate-limited it, or the provider failed for a moment: it starts once more
     in the same conversation after a short wait (15 s; a minute after a rate
     limit), told to check what its first start already did. A second failure
     fails it: "Failed after one automatic retry: …".
-  - A run that a shutdown or crash cut off is picked up once when OpenMausBot
+  - A run that a shutdown or crash cut off is picked up once when AI Bot
     starts again; the same run, never a copy.
   - Its bot or conversation was busy when it started: it waits there,
     checking every 30 s, for up to an hour.

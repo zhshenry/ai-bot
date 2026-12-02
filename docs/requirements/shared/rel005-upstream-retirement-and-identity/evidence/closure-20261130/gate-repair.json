@@ -1,0 +1,382 @@
+{
+  "date": "2026-11-30",
+  "parentHead": "ae9bef80c2dedd6af4a59a4bf73f52c9f0ece765",
+  "scope": "Windows push checks, existing file-size limits, current copy contracts and related isolated regression",
+  "vitest": {
+    "aggregation": "latest complete report per distinct file, no overlapping sum",
+    "files": [
+      {
+        "file": "shared/widget.test.ts",
+        "report": "current-fixture-fixes.json",
+        "passed": 44,
+        "failed": 0,
+        "skipped": 0,
+        "failedSuite": false
+      },
+      {
+        "file": "server/config.test.ts",
+        "report": "size-refactor-after.json",
+        "passed": 222,
+        "failed": 0,
+        "skipped": 2,
+        "failedSuite": false
+      },
+      {
+        "file": "server/memory-upkeep-lifecycle.test.ts",
+        "report": "size-refactor-after.json",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "failedSuite": false
+      },
+      {
+        "file": "server/memory-upkeep-writes.test.ts",
+        "report": "size-refactor-after.json",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "failedSuite": false
+      },
+      {
+        "file": "server/memory-upkeep.test.ts",
+        "report": "size-refactor-after.json",
+        "passed": 55,
+        "failed": 0,
+        "skipped": 0,
+        "failedSuite": false
+      },
+      {
+        "file": "server/message-db.test.ts",
+        "report": "size-refactor-after.json",
+        "passed": 42,
+        "failed": 0,
+        "skipped": 1,
+        "failedSuite": false
+      },
+      {
+        "file": "server/drivers/claude.test.ts",
+        "report": "size-refactor-after.json",
+        "passed": 269,
+        "failed": 0,
+        "skipped": 11,
+        "failedSuite": false
+      },
+      {
+        "file": "server/drivers/acp/acp.test.ts",
+        "report": "size-refactor-after.json",
+        "passed": 230,
+        "failed": 0,
+        "skipped": 0,
+        "failedSuite": false
+      },
+      {
+        "file": "server/mcp-server.test.ts",
+        "report": "current-fixture-fixes.json",
+        "passed": 42,
+        "failed": 0,
+        "skipped": 0,
+        "failedSuite": false
+      },
+      {
+        "file": "server/same-name-mentions.test.ts",
+        "report": "size-refactor-ui-after.json",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "failedSuite": false
+      },
+      {
+        "file": "scripts/testing/file-size-ratchet.test.ts",
+        "report": "gates-final.json",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "failedSuite": false
+      },
+      {
+        "file": "src/lib/group-routing.test.ts",
+        "report": "size-refactor-ui-after.json",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "failedSuite": false
+      },
+      {
+        "file": "src/components/LocalComputerSection.test.ts",
+        "report": "current-fixture-fixes.json",
+        "passed": 44,
+        "failed": 0,
+        "skipped": 0,
+        "failedSuite": false
+      },
+      {
+        "file": "src/components/SidebarThreadRow.test.ts",
+        "report": "size-refactor-ui-after.json",
+        "passed": 60,
+        "failed": 0,
+        "skipped": 0,
+        "failedSuite": false
+      },
+      {
+        "file": "shared/place-view.test.ts",
+        "report": "copy-paths-final.json",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "failedSuite": false
+      },
+      {
+        "file": "server/boat-errors.test.ts",
+        "report": "copy-paths-final.json",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "failedSuite": false
+      },
+      {
+        "file": "server/request-auth.test.ts",
+        "report": "copy-paths-final.json",
+        "passed": 67,
+        "failed": 0,
+        "skipped": 0,
+        "failedSuite": false
+      },
+      {
+        "file": "src/components/settings/settings-index.test.ts",
+        "report": "copy-paths-final.json",
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0,
+        "failedSuite": false
+      },
+      {
+        "file": "src/components/settings/settings-places.test.ts",
+        "report": "copy-paths-final.json",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "failedSuite": false
+      },
+      {
+        "file": "shared/computer-ask.test.ts",
+        "report": "gates-final.json",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "failedSuite": false
+      },
+      {
+        "file": "server/system-prompt.test.ts",
+        "report": "copy-paths-final.json",
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "failedSuite": false
+      },
+      {
+        "file": "src/lib/cloud-plan-x.test.ts",
+        "report": "copy-paths-final.json",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "failedSuite": false
+      },
+      {
+        "file": "server/meetings/prompt.test.ts",
+        "report": "copy-paths-final.json",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "failedSuite": false
+      },
+      {
+        "file": "server/browser/egress/registry.test.ts",
+        "report": "copy-paths-final.json",
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0,
+        "failedSuite": false
+      },
+      {
+        "file": "scripts/pre-push-check.test.ts",
+        "report": "gates-final.json",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 2,
+        "failedSuite": false
+      },
+      {
+        "file": "src/locales/vocabulary.test.ts",
+        "report": "gates-final.json",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "failedSuite": false
+      }
+    ],
+    "totals": {
+      "passed": 1276,
+      "failed": 0,
+      "skipped": 16
+    }
+  },
+  "originalSizeLimitsUnchanged": true,
+  "sizes": [
+    {
+      "file": "scripts/mcp-server.ts",
+      "lines": 1416,
+      "listed": 1411,
+      "after": 1394
+    },
+    {
+      "file": "server/config.ts",
+      "lines": 1293,
+      "listed": 1227,
+      "after": 1165
+    },
+    {
+      "file": "server/drivers/acp/core.ts",
+      "lines": 1554,
+      "listed": 1541,
+      "after": 1347
+    },
+    {
+      "file": "server/drivers/claude.ts",
+      "lines": 2020,
+      "listed": 2016,
+      "after": 1988
+    },
+    {
+      "file": "server/memory-upkeep.ts",
+      "lines": 1003,
+      "listed": null,
+      "after": 958
+    },
+    {
+      "file": "server/message-db.ts",
+      "lines": 1016,
+      "listed": null,
+      "after": 966
+    },
+    {
+      "file": "server/store.ts",
+      "lines": 2275,
+      "listed": 2256,
+      "after": 2217
+    },
+    {
+      "file": "shared/widget.ts",
+      "lines": 1007,
+      "listed": null,
+      "after": 986
+    },
+    {
+      "file": "shared/wire.ts",
+      "lines": 1003,
+      "listed": null,
+      "after": 992
+    },
+    {
+      "file": "src/components/LocalComputerSection.tsx",
+      "lines": 1512,
+      "listed": 1437,
+      "after": 1418
+    }
+  ],
+  "native": {
+    "passed": 125,
+    "failed": 0,
+    "skipped": 0,
+    "reportSha256": "497d8fdf88cb53f23fd9227dccf86899256eca93f598469d1697252c55c36afe"
+  },
+  "electron": {
+    "status": "passed",
+    "functionalChecks": 17,
+    "scope": "isolated development Electron + built renderer + repository fake model",
+    "fullThemeAudit": false
+  },
+  "build": "passed",
+  "serverBundle": "passed",
+  "typecheck": "passed",
+  "lint": "passed",
+  "i18n": "passed",
+  "packagedServerSmoke": {
+    "status": "passed",
+    "scope": "bundle copied outside repository; isolated home; not an installed NSIS app",
+    "logSha256": "a8ffd5acdc2d4dc54cfddeefc2c53c8c0b6b1cabfca2a1e8dbe39ee574ccbb7e"
+  },
+  "sharedWorkspace": {
+    "patchAppliedWithContextCheck": true,
+    "files": 51,
+    "userIndexUnchanged": true,
+    "typecheckBefore": "passed",
+    "typecheckAfter": "passed"
+  },
+  "sourceHashes": {
+    "DESIGN.md": "d3ea67c84ed2a11ef740f5710353e880967b357fd3b436e6629129f084238eaf",
+    "electron/computer-sharing.mjs": "20d0ba97d6979845b2d8c279b0bfa1850b06219b2e18be46865215652604fad2",
+    "electron/one-home-main.mjs": "1d83d5f7b0bcf371cf51d9010d6eca9ad9da3a33fe53a55bc5af2a119bbb3643",
+    "electron/one-home.mjs": "4e8ad1e6b14a22b820b758ea477ab41f80c7ed0a77ff7bc0368d81015f259fe2",
+    "electron/team-move-main.mjs": "2f16f885426a60226a587b07bc127bf86ff80fb3c53af804c3b1be12673927cd",
+    "scripts/mcp-server-url.ts": "8bbd1e009a2bd43dc912fff85a017ce6ceea99d16819dcb8ec28f50e4e0a8ec0",
+    "scripts/mcp-server.ts": "88a9daa7a0fa308293760c64ccae7c59cce1c0f772a008d36680f37340fb28fe",
+    "scripts/pre-push-check.mjs": "b8ebc6847b7928820069937044490d1553906f128a53d834fbff791ddbf067d4",
+    "scripts/pre-push-check.test.ts": "abdf5850b39eae5189160add819da0d44ca30857a405c0d8bde9ed8690d7d718",
+    "server/boat.ts": "ec1ca4251531c9ddac3cd61476cafd28299ab64403f1c1f1f96f72b84a566fd4",
+    "server/browser-profile-config.ts": "c4402399532df3b1508efcfa81a33f404c9feb741ac1fcb3e6486e90f3d2162d",
+    "server/browser/egress/registry.test.ts": "ed2d3ba67f60e8475050282388dac2d9624d4b5cb6adf282f2ac65f534a3f726",
+    "server/browser/egress/registry.ts": "af628440ad13eef3442b50ae257c7e83c96e08fe96f1734d8814559c01bef6e7",
+    "server/config.ts": "f691f6811cda1c0f42248f3d9db5d6b0821fd8495ad00fdd95081152e36c9eb2",
+    "server/drivers/acp/core.ts": "0a19e959df65a57eace11239bf08677ef54d9c7f34faa66dcdf3b9782ddbb17f",
+    "server/drivers/acp/driver-hooks.ts": "504b747183514a1144a7bbebb6c7679a722289c9c2125e9f488dacdf6c6152e7",
+    "server/drivers/claude-flags.ts": "1f57daf18864737fe749a57b03b27d326f8f1675a370edabb24f755b01f7232c",
+    "server/drivers/claude.ts": "7b0946bc2ab3dab4374cbb573c0ad202a8df2ceeb12de85d549c1cf6ef16eb68",
+    "server/host/mcp-sign-in-cards.ts": "11d3128fcef91865fef4ed4c03eafcdc5c68c9d2e87871464d93f1d10c899c94",
+    "server/index.ts": "94f63306ad799ab3369464acd68f45f3659d9bee7d146a1e9f0d14052baf847e",
+    "server/lent-computers.ts": "2a24a7cbb6a0ddfafc1f529b6c1b96571f5b0ecc267bba442dd3eb0262947d28",
+    "server/mcp-server.test.ts": "ade5b8b87d9ffabe3788a53d6479722e1a194228f5fd1692850b692f9e729ab6",
+    "server/meetings/prompt.ts": "3ba94e9423b9725194a2daaf8caa9a3f3d99ed6d4d1dab8013872880a3f757ad",
+    "server/memory-upkeep-reports.ts": "24eff6ada675a8f1dc8daee675ef9d29dde84aea7ec2338940c919555b9daaf0",
+    "server/memory-upkeep.ts": "4c4450849a761723856f7be9d8e9967d3acf617c425a40068486137bdb83a7ee",
+    "server/message-db.ts": "f68416d28e6b6703344bf3dee2d986a05ea8d0b023840a59c9ee340bc26b5c14",
+    "server/message-search.ts": "9f8237639ca431e34e0f2c5f3c4e6d5cb33b36c9b53143e65b0a86cbc668f3e2",
+    "server/request-auth.test.ts": "99b2a4b51c2e1c466e2d26522a9fac3b44accdda0bdccd3e36ab7ff99266a919",
+    "server/request-auth.ts": "5fa68b8ee8ddbd662def521d35fa9390f550b079d1e26857160b462ab86ccc87",
+    "server/room-responders.ts": "2b8797a1fb0b8b6808839f3412426402d166acd79ff02ebf960c05089a59d064",
+    "server/shared-computers.ts": "7b948fc7215768c007f06d887d02124421c361851f9324b5fac82f29ffccae11",
+    "server/store.ts": "83d2499386d6ae072b037515aa0bdf27541b02d906d0774eaf2b030fe179a5c9",
+    "server/system-prompt.test.ts": "77084de24b4b1d5ae061589dcdf22b808e557462240d7f7f796a17470a3b075b",
+    "server/system-prompt.ts": "24b21eb5478b72f5db9c1e56e6984d25e905846006cda3360509c6898ab553b6",
+    "shared/computer-ask.test.ts": "894db9d789258636349bdefe68155baa36de8ce3d342960f35e5e8aa74a3a1ae",
+    "shared/computer-ask.ts": "ad73a1f14f432ad31789a75a343c24729011087676e0b00a3c434da20979994c",
+    "shared/place-view.test.ts": "58d766edf75d1de5302f9aed784fe1e088a830b2ee17c24ac8a5e26035869792",
+    "shared/place-view.ts": "a705357afd2df26d9ce9352ca8f5dc7e092eeade3c6ef377e805f351d5af6a50",
+    "shared/settings-places.ts": "78edb71e140bf9384ea7e77e158555e0f82777aa7b9184abda976e5385a0bf07",
+    "shared/thread-order.ts": "c2ddb55ee5837de3c44e7f92bd496c97399c77cb333bbf3324473ffd6da17e19",
+    "shared/widget-limits.ts": "b37f1453449153aaee894b2b0ca8ac892548f0dd4a34f8aac7ff2c3daf6d01ac",
+    "shared/widget.test.ts": "4b8f789c4b2ad79a529c65448c5055a19639e05e7c376c0a4f79f64ab6e965f5",
+    "shared/widget.ts": "0797a3a2d4911e238fff3b1f6c8264653c04d09c7c7275ab22a9af1db16222cc",
+    "shared/wire.ts": "7d2c62b5694af89966acb3cb6facf6b6eb5f23b62be497590874b702a43b7338",
+    "src/components/LocalComputerSection.test.ts": "e26721869aebf2ab45aeba72c8a8a331b08880d415f4df0fff2dc22857b71c03",
+    "src/components/LocalComputerSection.tsx": "d1fac45e0416b39193ff4dd971a9ea742bd318301ae2f733f0383e0d3faa4160",
+    "src/components/local-computer-inventory.ts": "e44d0118ce0d093cb8c29aab8b23446d07f1ee41465fd8ee7e9d128d6a7c08fd",
+    "src/components/settings/settings-index.ts": "c8890409d63f8bdebf7ca07fb1866f20ea9d8e009abf6ec2c9d3c50eb71e8753",
+    "src/components/settings/settings-places.ts": "87fb0e3c7d18cfd5ba38d173d1d3e7cac3b1f531c5ca219c572c3e730a468786",
+    "src/lib/cloud-plan.ts": "df60f5baca18e5c50a8d7a347a0f79bf80bba138c5d6e2f2bd25082b9a3b59a3",
+    "src/locales/vocabulary.test.ts": "a4c33a8e4daf662b2965bdbf529ada704871e02b0cdbbc0bbe8ee04f7dfabad2"
+  },
+  "reports": {
+    "size-refactor-after.json": "af2ec2630fe751ee2851adb8c08b4a42b8e675434a47223f031a84a70c98ffaf",
+    "size-refactor-ui-after.json": "b7b1160fe222bf4c4dbc77a1d20ec46579102ce661bb126c38439921549ba421",
+    "current-fixture-fixes.json": "66971f54cefa29fa2af12097f7ddb8e07f4ed08fd3bb41c1caf3f326580f5eb7",
+    "copy-paths-final.json": "ada2b25d402de4a8d3583e33a2ed55e6828293afa250920b9f6f34b24f23c3e7",
+    "gates-final.json": "1fbfab526af1efed79ef51cce9add772b3cfeb9a261a0e8357a5d8d559d84672"
+  },
+  "fullWindowsRerun": "pending",
+  "installedGate": "pending",
+  "premiumFullUiAudit": "previous timeout, no new complete result",
+  "merged": false,
+  "released": false,
+  "schedulerChanged": false,
+  "weLinkSent": false
+}

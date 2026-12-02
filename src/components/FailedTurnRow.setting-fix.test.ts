@@ -31,7 +31,7 @@ vi.mock("@/lib/use-media-query", async (importOriginal) => ({ ...await importOri
 const { FailedTurnRow } = await import("./ChatView");
 
 const CREDITS = "Your OpenRouter account is out of credits. Add credits with OpenRouter, then run it again.";
-const SPEND = `${SPEND_LIMIT_REFUSAL} of $5.00 — an admin can raise it under Settings → Spending`;
+const SPEND = `${SPEND_LIMIT_REFUSAL} of $5.00 — an admin can raise it under your configured usage limits`;
 const show = (tool: NonNullable<Message["tool"]>, room = false) =>
   renderToStaticMarkup(createElement(FailedTurnRow, { tool, engine: undefined, onRetry: vi.fn(), botId: "scout", threadId: room ? undefined : "t-scout" }));
 const buttons = (html: string) => (html.match(/<button[^>]*>[\s\S]*?<\/button>/g) ?? []).map((button) => button.replace(/<[^>]+>/g, ""));
@@ -43,6 +43,25 @@ beforeEach(() => {
 });
 
 describe("a failed turn one setting fixes", () => {
+  it.each([
+    ["zh", "设置 → AI → 模型连接"],
+    ["en", "Settings → AI → Model connections"],
+  ] as const)("links the model connection path in %s and keeps Retry", (locale, path) => {
+    setLocale(locale);
+    const html = renderToStaticMarkup(createElement(FailedTurnRow, {
+      tool: failedTurnTool(`请先在「${path}」配置 Pi Agent 的 API 地址和模型。`),
+      engine: undefined, onRetry: vi.fn(), botId: "scout", threadId: "t-scout",
+    }));
+    expect(html).toContain('data-failed-turn-settings="providers"');
+    expect(buttons(html).map((label) => label.trim())).toEqual([path, locale === "zh" ? "重试" : "Retry"]);
+  });
+
+  it("keeps the model connection hint as plain text for a member without AI settings access", () => {
+    fixture.admin = false;
+    const html = show(failedTurnTool("请先在「设置 → AI → 模型连接」配置 Pi Agent 的 API 地址和模型。"));
+    expect(html).toContain("设置 → AI → 模型连接");
+    expect(html).not.toContain("data-failed-turn-settings");
+  });
   it("offers the bot's model picker when its AI is out of credits or limited, beside Retry", () => {
     for (const cause of [CREDITS, "Groq hit a rate limit (HTTP 429). Wait a minute, then run it again."]) {
       const html = show(failedTurnTool(cause));

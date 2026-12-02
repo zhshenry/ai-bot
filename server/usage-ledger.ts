@@ -241,6 +241,23 @@ export function readUsage(dataDir: string, range: { from: Date; to: Date }, { re
   return rows;
 }
 
+export function readAllUsage(dataDir: string, now = new Date()): UsageRow[] {
+  const directory = join(dataDir, DIR);
+  let files: string[];
+  try { files = readdirSync(directory); } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw error;
+  }
+  const current = `${monthKey(now)}.jsonl`;
+  const rows: UsageRow[] = [];
+  for (const file of files.filter(name => /^\d{4}-(0[1-9]|1[0-2])\.jsonl$/.test(name) && name <= current).sort()) {
+    for (const { at, row } of monthRows(join(directory, file), true)) {
+      if (at <= now.getTime()) rows.push(row);
+    }
+  }
+  return rows;
+}
+
 export function readLatestUsage(dataDir: string, now: Date, matches: (row: UsageRow) => boolean): UsageRow | undefined {
   const directory = join(dataDir, DIR);
   const current = `${monthKey(now)}.jsonl`;

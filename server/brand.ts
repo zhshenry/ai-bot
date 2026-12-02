@@ -54,7 +54,7 @@ export interface BrandStatus {
 }
 
 export function brandFile(): string {
-  return process.env.OMB_BRAND_FILE || join(DATA_DIR, "brand.json");
+  return process.env.AI_BOT_BRAND_FILE || join(DATA_DIR, "brand.json");
 }
 
 /** Never throws. */

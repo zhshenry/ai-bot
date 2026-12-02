@@ -30,7 +30,7 @@ afterEach(() => {
 const keys = (init: Partial<Record<"ctrlKey" | "metaKey" | "shiftKey", boolean>> = {}) => ({ ctrlKey: false, metaKey: false, shiftKey: false, ...init });
 
 describe("the other follow-up's key", () => {
-  it("is Ctrl/⌘ with the send key, and Shift too when Ctrl/⌘+Enter already sends", async () => {
+  it("uses Ctrl, with Shift when Ctrl+Enter already sends", async () => {
     const { alternateSend } = await import("./follow-up");
     for (const mode of SEND_KEYS) {
       expect(alternateSend(keys(), mode), mode).toBe(false);
@@ -38,19 +38,18 @@ describe("the other follow-up's key", () => {
     }
     for (const mode of ["enter", "shift-enter"] as const) {
       expect(alternateSend(keys({ ctrlKey: true }), mode)).toBe(true);
-      expect(alternateSend(keys({ metaKey: true }), mode)).toBe(true);
+      expect(alternateSend(keys({ metaKey: true }), mode)).toBe(false);
     }
     expect(alternateSend(keys({ ctrlKey: true }), "mod-enter")).toBe(false);
     expect(alternateSend(keys({ metaKey: true }), "mod-enter")).toBe(false);
     expect(alternateSend(keys({ ctrlKey: true, shiftKey: true }), "mod-enter")).toBe(true);
-    expect(alternateSend(keys({ metaKey: true, shiftKey: true }), "mod-enter")).toBe(true);
+    expect(alternateSend(keys({ metaKey: true, shiftKey: true }), "mod-enter")).toBe(false);
   });
 
-  it("is named for the platform", async () => {
+  it("labels the modifier shown by the send setting", async () => {
     const { alternateSendLabel } = await import("./follow-up");
-    expect(alternateSendLabel("enter")).toBe("⌘+Enter");
+    expect(alternateSendLabel("enter")).toBe("Ctrl+Enter");
     expect(alternateSendLabel("shift-enter")).toBe("Ctrl+Enter");
-    expect(alternateSendLabel("mod-enter")).toBe("⌘+Shift+Enter");
     expect(alternateSendLabel("mod-enter")).toBe("Ctrl+Shift+Enter");
   });
 });
@@ -70,7 +69,7 @@ describe("the follow-up setting", () => {
   });
 
   it("falls back to steering on a stored value it does not know, or storage it cannot read", async () => {
-    local.setItem("omb-follow-up", "restart");
+    local.setItem("aibot-follow-up", "restart");
     const setting = await import("./follow-up");
     expect(setting.readFollowUpDefault()).toBe("steer");
     vi.resetModules();

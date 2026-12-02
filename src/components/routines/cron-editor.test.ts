@@ -3,12 +3,26 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { CronScheduleFields, CronSchedulePreview } from "./CronScheduleFields";
 import { cronChoiceFor, cronDraftFor, cronEditorValue } from "./cron-editor";
+import { loadLocale, setLocale } from "@/lib/i18n";
 import type { RoutineCronSchedule } from "../../../shared/routine-schedule";
 
 const after = Date.parse("2026-01-10T12:00:00Z");
 const schedule: RoutineCronSchedule = { type: "cron", expression: "0 9 L * *", timeZone: "America/New_York" };
 
 describe("cron routine editor", () => {
+  it("localizes the five-minute limit and preserves legacy rules on unrelated edits", async () => {
+    const legacy = { ...schedule, expression: "* * * * *" };
+    const draft = cronDraftFor(legacy, after);
+    expect(cronEditorValue("cron", draft, after).error).toBe("Scheduled runs must be at least 5 minutes apart.");
+    expect(cronEditorValue("cron", draft, after, legacy).schedule).toBe(legacy);
+    try {
+      await loadLocale("zh");
+      expect(cronEditorValue("cron", draft, after).error).toBe("两次计划运行至少间隔 5 分钟。");
+    } finally {
+      setLocale("en");
+    }
+  });
+
   it("opens monthly and yearly presets in their saved zone, not the viewer's", () => {
     expect(cronChoiceFor(schedule)).toBe("monthly");
     expect(cronDraftFor(schedule, after)).toMatchObject({ day: "L", time: "09:00", timeZone: "America/New_York" });

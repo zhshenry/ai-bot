@@ -1,9 +1,9 @@
 // The engine versions this release was tested with, for the copies the app installs itself (npm into tools/npm, the
-// vendors' own builds into tools/standalone, Antigravity's runtime into tools/antigravity-acp). Settings' Install gives
+// vendors' own builds into tools/standalone). Settings' Install gives
 // these versions and the updater moves older copies up to them, never past them. Each npm version below was installed
 // on 2026-11-07 into a staging prefix, moved into place, and answered `--version` (and, for an ACP engine, `initialize`)
 // from there; OpenCode 1.19.4 sessions, sign-ins and settings were opened by 2.2.5 the same day.
-import { ANTIGRAVITY_RELEASE_VERSION } from "./drivers/antigravity-release.ts";
+
 import { CURSOR_STANDALONE } from "./drivers/acp/cursor-release.ts";
 import { OPENCODE_STANDALONE } from "./drivers/acp/opencode-release.ts";
 
@@ -37,7 +37,6 @@ export const ENGINE_VERSIONS: Readonly<Record<string, EngineVersionPin>> = {
   deepseekAgent: { target: "0.2.2-rc.1", minimum: "0.2.1-rc.2", acp: ["--profile", "acp"] },
   opencodeGo: { target: OPENCODE_STANDALONE.version, minimum: "1.19.4", acp: ["acp"], formerNpm: ["opencode-ai"] },
   cursorAgent: { target: CURSOR_STANDALONE.version, minimum: CURSOR_STANDALONE.version },
-  antigravityAgent: { target: ANTIGRAVITY_RELEASE_VERSION, minimum: ANTIGRAVITY_RELEASE_VERSION },
 };
 
 /** The exact npm version Install asks for; undefined follows npm's `latest` tag. */

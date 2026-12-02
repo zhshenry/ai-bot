@@ -1,0 +1,20 @@
+{
+  "buttons": [
+    "",
+    "",
+    "",
+    "收件箱",
+    "你",
+    "",
+    "",
+    "恢复",
+    "编辑",
+    "删除"
+  ],
+  "hasRunNow": false,
+  "overflow": false,
+  "viewport": {
+    "height": 1075,
+    "width": 1910
+  }
+}

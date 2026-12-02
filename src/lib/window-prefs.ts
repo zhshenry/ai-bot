@@ -10,7 +10,7 @@ import { applyChatWidth, readChatWidth } from "./chat-width";
 import { applyFont, readFont } from "./fonts";
 import { readFollowUpDefault, setFollowUpDefault } from "./follow-up";
 
-import { finishedNotificationsEnabled, notificationFeedEnabled, notificationSoundsEnabled, setFinishedNotifications, setNotificationFeed, setNotificationSounds } from "./notification-preferences";
+import { finishedNotificationsEnabled, notificationSoundsEnabled, setFinishedNotifications, setNotificationSounds } from "./notification-preferences";
 import { requestNotificationPermission } from "./notify";
 import { choosePlaceColor } from "./place-look";
 import { readSendKey, setSendKey } from "./send-key";
@@ -19,8 +19,6 @@ import { applySkinChoice, readSkinChoice } from "./skins";
 import { applyOnosanMaterial, readOnosanMaterial } from "./onosan-appearance";
 import { setShowThreads, showThreads } from "./thread-preferences";
 import { readColorUserBubbles, setColorUserBubbles } from "./user-bubble-preference";
-import { latestWebPanels, setWebPanels } from "./web-panel-preferences";
-import { newWebPanelId, validateWebPanel, type WebPanel } from "./web-panels";
 import { onWindowPrefChanged } from "./window-pref-changes";
 import { serverFetch } from "./relay-server";
 
@@ -36,24 +34,10 @@ const PREFS: { [I in WindowPrefId]: Pref<I> } = {
   "general.notificationSounds": { read: () => notificationSoundsEnabled(), write: (on) => setNotificationSounds(on) },
   "appearance.userBubbles": { read: () => readColorUserBubbles(), write: (on) => setColorUserBubbles(on) },
   "appearance.showThreads": { read: () => showThreads(), write: (on) => setShowThreads(on) },
-  "appearance.pinnedPages": {
-    read: () => latestWebPanels().flatMap((panel) => (panel.url === undefined ? [] : [{ name: panel.name, url: panel.url }])),
-    write: (pages) => {
-      // Chat pages pinned from a conversation stay; only the web pages are replaced.
-      const next: WebPanel[] = latestWebPanels().filter((panel) => panel.url === undefined);
-      for (const page of pages) {
-        const check = validateWebPanel(page, window.location.origin);
-        if (!check.ok) return;
-        next.push({ id: newWebPanelId(next), name: check.name, url: check.url });
-      }
-      setWebPanels(next);
-    },
-  },
   "appearance.showComputers": {
     read: async () => { const state = await ogb()?.rail?.state?.(); return state?.available ? !state.hidden : undefined; },
     write: (on) => ogb()?.rail?.setHidden?.(!on),
   },
-  "appearance.windowFrame": { read: async () => (await ogb()?.windowFrame?.state())?.on, write: (on) => ogb()?.windowFrame?.set(on) },
   "appearance.sidebarColor": {
     read: async () => {
       const workspaces = ogb()?.remoteClient?.active ? undefined : ogb()?.workspaces;
@@ -68,7 +52,6 @@ const PREFS: { [I in WindowPrefId]: Pref<I> } = {
     // As the row does: turning it on asks the system for permission first.
     write: async (on) => { if (!on) return setFinishedNotifications(false); if ((await requestNotificationPermission()) === "granted") setFinishedNotifications(true); },
   },
-  "general.notificationFeed": { read: () => notificationFeedEnabled(), write: (on) => setNotificationFeed(on) },
   "general.openAtLogin": { read: async () => { const state = await ogb()?.openAtLogin?.state(); return state?.available ? state.on : undefined; }, write: (on) => ogb()?.openAtLogin?.set(on) },
   "account.productEmails": {
     read: async () => { const state = await ogb()?.updatesConsent?.state(); return state?.available ? state.status === "opted_in" : undefined; },

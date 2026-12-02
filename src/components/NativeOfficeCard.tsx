@@ -1,0 +1,67 @@
+import { useEffect, useRef, useState } from "react";
+import { BriefcaseBusiness, Check, MessageCircle } from "lucide-react";
+import { NATIVE_OFFICE_APPS, type NativeOfficeApp, type NativeOfficeStatus } from "../../shared/native-office";
+import { api } from "@/state/api";
+import { t } from "@/lib/i18n";
+import { useActiveLocale } from "@/lib/use-active-locale";
+import { AppBotAccess } from "./AppBotAccess";
+import type { McpServerListing } from "./mcp-draft";
+
+export { NATIVE_OFFICE_APPS };
+export function NativeOfficeCard({ id, refreshKey, onConnection }: { id: NativeOfficeApp; refreshKey: number; onConnection(id: NativeOfficeApp, connected: boolean): void }) {
+  useActiveLocale();
+  const endpoint = `/api/native-office/${id}`, label = t(`nativeOffice.${id}`);
+  const [status, setStatus] = useState<NativeOfficeStatus | null>(null), [servers, setServers] = useState<McpServerListing[]>([]);
+  const [open, setOpen] = useState(false), [path, setPath] = useState(""), [busy, setBusy] = useState(false), [failed, setFailed] = useState(false);
+  const mounted = useRef(false), pending = useRef(false), version = useRef(0), login = useRef<string | undefined>(undefined);
+  const active = useRef<AbortController | null>(null);
+  const report = useRef(onConnection); report.current = onConnection;
+  useEffect(() => {
+    mounted.current = true; const controller = new AbortController(); active.current = controller; let timer: ReturnType<typeof setTimeout>;
+    const poll = async () => {
+      const generation = version.current;
+      try {
+        if (!pending.current) {
+          const [next, listed] = await Promise.all([api<NativeOfficeStatus>(endpoint, { signal: controller.signal, timeoutMs: 15_000, background: true }), api<{ servers: McpServerListing[] }>("/api/mcp/servers", { signal: controller.signal, background: true })]);
+          if (!controller.signal.aborted && generation === version.current) { setStatus(next); setServers(listed.servers); login.current = next.login?.state === "waiting" ? next.login.id : undefined; report.current(id, next.connected); }
+        }
+      } catch { if (!controller.signal.aborted) setFailed(true); }
+      finally { if (!controller.signal.aborted) timer = setTimeout(poll, 3000); }
+    };
+    void poll();
+    return () => { mounted.current = false; controller.abort(); clearTimeout(timer); if (login.current) void api(endpoint + "/login", { method: "DELETE", body: JSON.stringify({ id: login.current }), timeoutMs: 5000 }).catch(() => {}); };
+  }, [endpoint, id, refreshKey]);
+  async function change(method: string, suffix = "", body?: unknown) {
+    if (pending.current || !active.current) return;
+    pending.current = true; version.current++; setBusy(true); setFailed(false);
+    try {
+      const next = await api<NativeOfficeStatus>(endpoint + suffix, { method, ...(body ? { body: JSON.stringify(body) } : {}), signal: active.current.signal, timeoutMs: 20_000 });
+      if (!mounted.current) { if (next.login?.state === "waiting") void api(endpoint + "/login", { method: "DELETE", body: JSON.stringify({ id: next.login.id }) }).catch(() => {}); return; }
+      setStatus(next); report.current(id, next.connected); login.current = next.login?.state === "waiting" ? next.login.id : undefined;
+      if (next.connected) { setOpen(false); setPath(""); const listed = await api<{ servers: McpServerListing[] }>("/api/mcp/servers"); if (mounted.current) setServers(listed.servers); }
+      else setOpen(true);
+    } catch { if (mounted.current) setFailed(true); }
+    finally { pending.current = false; if (mounted.current) setBusy(false); }
+  }
+  const Icon = id === "welink" ? MessageCircle : BriefcaseBusiness;
+  const server = servers.find(server => server.name === id), waiting = status?.login?.state === "waiting";
+  return <div data-app-tile={id} className="flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40">
+    <div className="flex items-center gap-3">
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-control text-ink-secondary"><Icon size={21} /></div>
+      <div className="min-w-0 flex-1"><div className="flex items-center gap-1.5"><span className="truncate text-[14px] font-semibold text-ink">{label}</span>{status?.connected && <Check size={13} className="text-success" aria-label={t("apps.connected")} />}</div><p className="truncate text-[13px] text-ink-secondary" title={t(`nativeOffice.${id}Description`)}>{t(`nativeOffice.${id}Description`)}</p></div>
+      <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy || !status || !status.supported || waiting}
+        aria-label={t(status?.connected ? "hostedMcp.disconnect" : "hostedMcp.connect", { service: label })}
+        onClick={() => void change(status?.connected ? "DELETE" : "POST", status?.connected ? "" : "/connect", status?.connected ? undefined : path.trim() ? { executable: path.trim() } : {})}>{t(status?.connected ? "connectors.disconnect" : "connectors.action.connect")}</button>
+    </div>
+    <div className="ps-[52px] text-[12px] text-ink-secondary">
+      {status && !status.supported && <p className="mt-2">{t("nativeOffice.windowsOnly")}</p>}
+      {status?.account && <p className="mt-1 break-all">{t("nativeOffice.account", { account: status.account })}</p>}
+      {(failed || status?.problem) && <p role="alert" className="mt-2 text-danger">{t(status?.problem === "missing" ? "nativeOffice.missing" : status?.problem === "needs-login" ? `nativeOffice.${id}Login` : "nativeOffice.error")}</p>}
+      {waiting && <div className="mt-2 flex min-w-0 flex-col gap-2"><p>{t("nativeOffice.scan")}</p>{status.login?.qr && <pre aria-label={t("nativeOffice.qr")} className="max-w-full overflow-x-auto rounded-lg bg-white p-2 font-mono text-[8px] leading-[8px] text-black">{status.login.qr}</pre>}<button type="button" className="ui-button ui-button-sm self-start" disabled={busy} onClick={() => void change("DELETE", "/login", { id: status.login!.id })}>{t("mcp.auth.cancel")}</button></div>}
+      {status?.login?.state === "failed" && <p role="alert" className="mt-2 text-danger">{t("nativeOffice.loginFailed")}</p>}
+      {status?.supported && !status.connected && !waiting && <details open={open || undefined} className="mt-2" onToggle={event => setOpen(event.currentTarget.open)}><summary className="cursor-pointer">{t("nativeOffice.component")}</summary><p className="mt-2 leading-relaxed">{t(`nativeOffice.${id}Login`)}</p><input className="mt-2 h-8 w-full min-w-0 rounded-lg bg-inset px-2 text-[13px] text-ink" aria-label={t("nativeOffice.path")} placeholder={status.executable || `${id}-cli.exe`} value={path} disabled={busy} onChange={event => setPath(event.target.value)} autoComplete="off" /></details>}
+      <details className="mt-1"><summary className="cursor-pointer">{t("hostedMcp.access")}</summary><p className="mt-2 leading-relaxed">{t(id === "welink" ? "nativeOffice.welinkAccess" : "nativeOffice.weclawAccess")}</p></details>
+      {status?.connected && server && <AppBotAccess app={label} access={{ kind: "mcp", server, servers }} disabled={busy} />}
+    </div>
+  </div>;
+}

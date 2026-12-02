@@ -1,4 +1,4 @@
-// An OMB Cloud home is personal: only the owner's devices connect, each with an admin session. Every other stored session
+// An AI Bot Cloud home is personal: only the owner's devices connect, each with an admin session. Every other stored session
 // is revoked at every boot, its key recorded first, so no crash can ever make it the owner's. Earlier keys settle once
 // (and after a restore): `adopted` keys keep who opened a conversation, its level and folder; only `proven` keys (a still
 // paired admin session, or one that answered a card) feed lending, memory and recall. Routines are the owner's only with proof.
@@ -151,7 +151,7 @@ export function settleCloudOwnership(options: CloudOwnershipOptions): CloudOwner
   const stopped = attempt(options, "mark routines as nobody's", () => options.writers.reassign((person) => revoked.has(person), options.nobodyKey), []);
   if (stopped.length) attempt(options, "pause their routines", () => options.routines.pause(stopped), undefined);
   if (fresh) {
-    options.log("cloud home: only your own devices can connect now. Review Settings → Devices, and remove any device that isn't yours.");
+    options.log("cloud home: only your own devices can connect now. Review Settings → Runtime environments, and remove any device that isn't yours.");
   }
   const restoring = settling.restoring;
   if (record.settled && !restoring) return settledSets(record, settling);

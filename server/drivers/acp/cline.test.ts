@@ -23,7 +23,7 @@ describe("Cline ACP driver", () => {
 
   beforeEach(() => {
     ensureDirs();
-    scratch = mkdtempSync(join(tmpdir(), "omb-cline-contract-"));
+    scratch = mkdtempSync(join(tmpdir(), "aibot-cline-contract-"));
   });
   afterEach(async () => {
     recorder?.stop();
@@ -50,10 +50,12 @@ describe("Cline ACP driver", () => {
     return { instance, recorder };
   }
 
-  it("is discoverable in fresh and existing product fleets", () => {
-    expect(BUILT_IN_DRIVERS.some((driver) => driver.driverKind === "clineAgent")).toBe(true);
-    expect(instanceConfigs({}).cline?.driver).toBe("clineAgent");
-    expect(instanceConfigs({ instances: { claude: { driver: "claudeAgent" } } }).cline?.driver).toBe("clineAgent");
+  it("keeps the adapter out of the default fleet and preserves explicit configurations", () => {
+    expect(BUILT_IN_DRIVERS.some((driver) => driver.driverKind === "clineAgent")).toBe(false);
+    expect(instanceConfigs({}).cline).toBeUndefined();
+    expect(instanceConfigs({ instances: { claude: { driver: "claudeAgent" } } }).cline).toBeUndefined();
+    expect(instanceConfigs({ instances: { customCline: { driver: "clineAgent" } } }).customCline?.driver).toBe("clineAgent");
+    expect(instanceConfigs({})["pi-agent"]?.driver).toBe("pi-agent");
     expect(instanceConfigs({ instances: { fixture: { driver: "fake" } } }).cline).toBeUndefined();
     expect(ClineAgentDriver.models.options).toContainEqual({ id: "cline-default", label: "Cline default (configured)" });
   });
@@ -61,7 +63,7 @@ describe("Cline ACP driver", () => {
   it("preserves Cline's configured provider and mounts scoped team tools", async () => {
     const { instance, recorder } = await create();
     vi.stubEnv("CLINE_API_KEY", "cline-fixture-key");
-    vi.stubEnv("OMB_LICENSE_KEY", "operator-fixture-secret");
+    vi.stubEnv("AI_BOT_LICENSE_KEY", "operator-fixture-secret");
     vi.stubEnv("BOX_TOKEN", "workspace-fixture-secret");
     const { turnId } = await instance.adapter.sendTurn({
       threadId: "cline-chat", text: "hello", model: "cline-default", approvalMode: "ask",
@@ -76,7 +78,7 @@ describe("Cline ACP driver", () => {
     expect(launch.argv).not.toContain("cline-default");
     expect(launch.argv).not.toContain("--provider");
     expect(launch.env.CLINE_API_KEY).toBe("cline-fixture-key");
-    expect(launch.env.OMB_LICENSE_KEY).toBeUndefined();
+    expect(launch.env.AI_BOT_LICENSE_KEY).toBeUndefined();
     expect(launch.env.BOX_TOKEN).toBeUndefined();
     const session = JSON.parse(readFileSync(join(scratch, "launch.json.session.json"), "utf8"));
     expect(session.mcpServers).toEqual(expect.arrayContaining([expect.objectContaining({ name: "agents" })]));
@@ -160,7 +162,7 @@ describe("Cline ACP driver", () => {
     ]);
     calls.length = 0;
     const switched = [{ id: "provider", currentValue: "cline-pass" }, { id: "model", currentValue: "cline-pass/glm-5.3" }];
-    await CLINE_SUPPORT.configureSession!({ ...base, configOptions: switched, env: { OMB_CLINE_PROVIDER: "openai-compatible", CLINE_MODEL: "fixture-model" }, turn: { model: "cline-default" } });
+    await CLINE_SUPPORT.configureSession!({ ...base, configOptions: switched, env: { AI_BOT_CLINE_PROVIDER: "openai-compatible", CLINE_MODEL: "fixture-model" }, turn: { model: "cline-default" } });
     expect(calls).toEqual([
       ["session/set_config_option", { sessionId: "s", configId: "provider", value: "openai-compatible" }],
       ["session/set_model", { sessionId: "s", modelId: "fixture-model" }],

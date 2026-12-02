@@ -9,24 +9,16 @@ import { pathToFileURL } from "node:url";
 import localOriginModule from "./local-origin.cjs";
 import { createLocalComputerGrant } from "./local-computer-grant.mjs";
 import { driverFailure } from "./cua-failure.mjs";
-import { createHelperRestarts, followLinuxConnection } from "./cua-restart.mjs";
+import { createHelperRestarts } from "./cua-restart.mjs";
 
 const { localOnly } = localOriginModule;
 
 const require = createRequire(import.meta.url);
 const { createCuaConnectionStore } = require("./cua-connection.cjs");
-const {
-  createLinuxCuaPreferenceStore,
-  createLinuxCuaRuntime,
-  createUnavailableLinuxRuntime,
-} = require("./cua-linux-runtime.cjs");
-const {
-  cleanupAppImageCuaBundle,
-  reapStaleAppImageCuaBundles,
-  stageAppImageCuaBundle,
-} = require("./cua-linux-bundle.cjs");
-const { driverBlocked, linuxLocalControlSupport } = require("./capabilities.cjs");
-const { probeCuaHyprlandPlugin } = require("./cua-hyprland.cjs");
+
+
+const { driverBlocked } = require("./capabilities.cjs");
+
 
 const HOST_BUNDLE_ID = "com.aibot.app";
 const CUA_ENV = { CUA_DRIVER_RS_TELEMETRY_ENABLED: "0" };
@@ -46,11 +38,11 @@ const RETRY_AFTER_MS = [15_000, 60_000];
 let retryTimer = null;
 let lifecycleGeneration = 0;
 let controlRetry = null;
-let linuxRuntime = null;
-let linuxRuntimeLoading = null;
+
+
 // Omarchy without Cua's Hyprland plugin: the person can turn the plugin on, so Enable and Try again look again.
-let linuxRuntimeAwaitsPlugin = false;
-let linuxBundleStage = null;
+
+
 let stateListener = () => {};
 const connectionStore = createCuaConnectionStore({
   getUserData: () => app.getPath("userData"),
@@ -61,72 +53,18 @@ const localComputerGrant = createLocalComputerGrant({
 });
 const helperRestarts = createHelperRestarts({
   restart: async () => {
-    if (process.platform === "linux") return (await (await ensureLinuxRuntime()).retry())?.status === "ready";
+    
     const connection = await startCua({ attempt: RETRY_AFTER_MS.length });
     if (connection?.mode === "embedded") return true;
     return driverBlocked(connection?.reason) ? "needs-person" : false;
   },
-  // Linux already published its own unavailable record: a legacy-shaped one would not fit its schema.
-  report: (reason) => { if (process.platform !== "linux") persistAndNotify({ mode: "unavailable", reason }); },
+  report: (reason) => { persistAndNotify({ mode: "unavailable", reason }); },
   log: (line) => console.error(`[cua] ${line}`),
 });
 
-function ensureLinuxRuntime({ recheck = false } = {}) {
-  if (linuxRuntime && !(recheck && linuxRuntimeAwaitsPlugin)) return Promise.resolve(linuxRuntime);
-  linuxRuntimeLoading ??= loadLinuxRuntime().finally(() => {
-    linuxRuntimeLoading = null;
-  });
-  return linuxRuntimeLoading;
-}
 
-async function loadLinuxRuntime() {
-  const hyprlandPlugin = await probeCuaHyprlandPlugin({ env: process.env });
-  const support = linuxLocalControlSupport(process.platform, process.env, { hyprlandPlugin });
-  linuxRuntimeAwaitsPlugin = support.reasonCode === "linux-hyprland-plugin-required";
-  if (!support.available) {
-    linuxRuntime = createUnavailableLinuxRuntime({
-      connectionStore,
-      preferenceStore: createLinuxCuaPreferenceStore({
-        getUserData: () => app.getPath("userData"),
-      }),
-      // A blocked Wayland desktop drops an old opt-in; a missing plugin keeps it for when the plugin is on.
-      clearPreference: !linuxRuntimeAwaitsPlugin,
-      reasonCode: support.reasonCode,
-      message: support.message,
-      compositor: support.compositor,
-      onChange: (connection) => notifyState(connection),
-    });
-    return linuxRuntime;
-  }
-  try {
-    let bundledDriverPath;
-    if (app.isPackaged && !process.env.CUA_DRIVER_PATH) {
-      bundledDriverPath = path.join(process.resourcesPath, "cua-linux-x64", "cua-driver");
-      // AppImage builders may normalize the resource tree to 0755/0775: copy the pinned binaries to a fresh 0700 dir and re-verify.
-      if (process.env.APPIMAGE) {
-        reapStaleAppImageCuaBundles();
-        linuxBundleStage ??= stageAppImageCuaBundle({ resourcesPath: process.resourcesPath });
-        bundledDriverPath = linuxBundleStage.driverPath;
-      }
-    }
-    linuxRuntime = createLinuxCuaRuntime({
-      getUserData: () => app.getPath("userData"),
-      connectionStore,
-      bundledDriverPath,
-      onChange: (connection) => {
-        notifyState(connection);
-        followLinuxConnection(helperRestarts, connection);
-      },
-    });
-  } catch (error) {
-    console.error("[cua] Bundled Linux driver failed integrity validation:", error);
-    linuxRuntime = createUnavailableLinuxRuntime({
-      connectionStore,
-      onChange: (connection) => notifyState(connection),
-    });
-  }
-  return linuxRuntime;
-}
+
+
 
 /** The app's own server child gets the driver connection, and every change to it, over its private port. */
 export function grantLocalComputer(proc, isCurrent) {
@@ -163,7 +101,7 @@ export function resolveDriverBinary() {
   }
 
   if (process.platform === "win32") {
-    const staged = path.join(app.getAppPath(), "dist-native", "cua-win32-x64", "cua-driver.exe");
+    const staged = path.join(app.getAppPath(), ".aibot-scratch/build/native", "cua-win32-x64", "cua-driver.exe");
     return fs.existsSync(staged) ? staged : resolveWindowsDriver();
   }
   return null;
@@ -171,7 +109,7 @@ export function resolveDriverBinary() {
 
 export function resolveEmbeddedDriverBinary(binary) {
   if (process.platform !== "win32" || process.env.CUA_DRIVER_PATH) return binary;
-  const folder = app.isPackaged ? process.resourcesPath : path.join(app.getAppPath(), "dist-native", "cua-win32-x64");
+  const folder = app.isPackaged ? process.resourcesPath : path.join(app.getAppPath(), ".aibot-scratch/build/native", "cua-win32-x64");
   if (binary !== path.join(folder, "cua-driver.exe")) return binary;
   const background = path.join(folder, "cua-driver-background.exe");
   if (!fs.existsSync(background)) throw new Error(app.isPackaged
@@ -187,9 +125,9 @@ async function loadEmbeddedSdk() {
 }
 
 function embeddedSocketPath() {
-  if (process.platform === "win32") return `\\\\.\\pipe\\cua-omb-${process.pid}`;
-  const preferred = path.join(os.tmpdir(), `cua-omb-${process.pid}.sock`);
-  return preferred.length < 100 ? preferred : `/tmp/cua-omb-${process.pid}.sock`;
+  if (process.platform === "win32") return `\\\\.\\pipe\\cua-aibot-${process.pid}`;
+  const preferred = path.join(os.tmpdir(), `cua-aibot-${process.pid}.sock`);
+  return preferred.length < 100 ? preferred : `/tmp/cua-aibot-${process.pid}.sock`;
 }
 
 async function startEmbedded(binary, signal) {
@@ -233,7 +171,7 @@ async function startEmbedded(binary, signal) {
 }
 
 export async function startCua({ attempt = 0 } = {}) {
-  if (process.platform === "linux") return (await ensureLinuxRuntime()).initialize();
+  
   if (process.platform !== "win32") return persistAndNotify({ mode: "unavailable", reasonCode: "unsupported-platform", reason: "Local control is not available on this platform." });
   clearTimeout(retryTimer);
   retryTimer = null;
@@ -289,14 +227,7 @@ export async function stopCua() {
   lifecycleGeneration++;
   startupAbort?.abort();
   startupAbort = null;
-  if (linuxRuntime) {
-    await linuxRuntime.shutdown();
-    if (linuxBundleStage) {
-      cleanupAppImageCuaBundle(linuxBundleStage);
-      linuxBundleStage = null;
-    }
-    return;
-  }
+  
   const host = embeddedHost;
   embeddedHost = null;
   embeddedGeneration = null;
@@ -344,59 +275,13 @@ function restartCua() {
 
 
 export async function requestComputerUse() {
-  if (process.platform === "win32") return restartCua();
-  if (process.platform !== "linux") return null;
-  helperRestarts.reset();
-  try {
-    await (await ensureLinuxRuntime({ recheck: true })).enable();
-  } catch (error) {
-    console.error("[cua] Linux enable failed:", error);
-  }
-  return (await ensureLinuxRuntime()).getStatus();
+  return process.platform === "win32" ? restartCua() : null;
 }
 
 export function registerCuaIpc() {
   ipcMain.handle("cua:connection", localOnly("cua:connection", () => connectionStore.get()));
-  ipcMain.handle("cua:linux-status", localOnly("cua:linux-status", async () =>
-    process.platform === "linux"
-      ? (await ensureLinuxRuntime()).getStatus()
-      : { enabled: false, status: "unavailable", reasonCode: "unsupported-platform" },
-  ));
-  ipcMain.handle("cua:linux-enable", localOnly("cua:linux-enable", async () => {
-    if (process.platform !== "linux") {
-      return { enabled: false, status: "unavailable", reasonCode: "unsupported-platform" };
-    }
-    helperRestarts.reset();
-    try {
-      await (await ensureLinuxRuntime({ recheck: true })).enable();
-    } catch (error) {
-      console.error("[cua] Linux enable failed:", error);
-    }
-    return (await ensureLinuxRuntime()).getStatus();
-  }));
-  ipcMain.handle("cua:linux-disable", localOnly("cua:linux-disable", async () => {
-    if (process.platform !== "linux") {
-      return { enabled: false, status: "unavailable", reasonCode: "unsupported-platform" };
-    }
-    helperRestarts.reset();
-    try {
-      await (await ensureLinuxRuntime()).disable();
-    } catch (error) {
-      console.error("[cua] Linux disable failed:", error);
-    }
-    return (await ensureLinuxRuntime()).getStatus();
-  }));
-  ipcMain.handle("cua:linux-retry", localOnly("cua:linux-retry", async () => {
-    if (process.platform === "win32") return restartCua();
-    if (process.platform !== "linux") {
-      return { enabled: false, status: "unavailable", reasonCode: "unsupported-platform" };
-    }
-    helperRestarts.reset();
-    try {
-      await (await ensureLinuxRuntime({ recheck: true })).retry();
-    } catch (error) {
-      console.error("[cua] Linux retry failed:", error);
-    }
-    return (await ensureLinuxRuntime()).getStatus();
-  }));
+  for (const action of ["status", "enable", "disable", "retry"]) {
+    const channel = "cua:linux-" + action;
+    ipcMain.handle(channel, localOnly(channel, () => ({ enabled: false, status: "unavailable", reasonCode: "unsupported-platform" })));
+  }
 }

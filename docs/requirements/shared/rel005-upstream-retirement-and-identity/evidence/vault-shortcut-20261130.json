@@ -1,0 +1,28 @@
+{
+  "scope": "Remove only the redundant More / AI and app keys shortcut from Vault",
+  "tests": {
+    "passed": 3,
+    "failed": 0,
+    "notRun": 19,
+    "selection": "Existing admin permission, secret saving and env import checks; no full Vault suite run"
+  },
+  "ui": {
+    "status": "passed",
+    "checks": 3,
+    "screenshotsReviewed": 2
+  },
+  "preserved": [
+    "Saved logins and secrets",
+    "Add menu",
+    "Credential backup and restore entry points",
+    "AI model connections"
+  ],
+  "typecheck": "Frontend passed",
+  "lint": "Changed component and test passed",
+  "build": "Isolated Vite build passed",
+  "premiumAudit": {
+    "status": "not run",
+    "reason": "No installed Python found"
+  },
+  "delivery": "Local source and isolated evidence; no release"
+}

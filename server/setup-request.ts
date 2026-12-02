@@ -16,9 +16,9 @@ import { userError, type UserError } from "./user-errors.ts";
 
 export type SetupRequestStore = Pick<Store, "bots" | "bot" | "taskByThread" | "messagesFor" | "patchMessage" | "appendMessage" | "patchTask">;
 
-/** No role or instructions yet: what the New bot form calls Description and Instructions are empty. */
+/** Setup offers depend on standing instructions, not the public display description. */
 export function blankBot(bot: Pick<BotRecord, "soul" | "description">): boolean {
-  return !bot.soul?.trim() && !bot.description?.trim();
+  return !bot.soul?.trim();
 }
 
 /** The greeting whose setup card is open in this conversation: its first line, while the bot is blank and nothing has
@@ -114,6 +114,11 @@ export function takeSetupRequest(store: SetupRequestStore, turn: SetupTurn): Mes
   const { botId, threadId, line } = turn;
   if (line.role !== "user" || line.peerAsk) return null;
   if (line.setupRequest) return turn.mounted ? line : null;
+  if (turn.person && !line.relayed && parseSetupCommand(line.text ?? "")) {
+    const waiting = store.taskByThread(botId, threadId)?.setupRequest;
+    if (waiting && (!waiting.by || linePersonKey(line) === waiting.by)) store.patchTask(botId, threadId, { setupRequest: undefined });
+    return mark(store, threadId, line, turn.mounted);
+  }
   const edited = turn.editedFrom ? store.messagesFor(threadId).find((message) => message.id === turn.editedFrom) : undefined;
   if (edited?.setupRequest) {
     // Someone else's edit of the presser's line (a Team Cloud stores both senders) runs as typed.
@@ -126,8 +131,6 @@ export function takeSetupRequest(store: SetupRequestStore, turn: SetupTurn): Mes
   // Someone else in a shared place: their line runs as typed and the presser's request keeps waiting.
   if (waiting.by && linePersonKey(line) !== waiting.by) return null;
   store.patchTask(botId, threadId, { setupRequest: undefined });
-  // A command typed instead (/learn, a skill, or /setup itself) runs as typed; so does any line once the bot has been
-  // given instructions some other way.
   const bot = store.bot(botId);
   if (command(line) || !bot || !blankBot(bot)) return null;
   return mark(store, threadId, line, turn.mounted);

@@ -16,17 +16,17 @@ const person = (bugReport?: Message["bugReport"]): Message => ({ id: "m1", role:
 describe("a @devs report's status, under the message that sent it", () => {
   it("says it was received, then fixed, coming in an update, then here", () => {
     const shown = (bugReport: Message["bugReport"]) => text(renderToStaticMarkup(createElement(UserLineNote, { message: person(bugReport) })));
-    expect(shown({ id: "r1", status: "received" })).toBe("Bug report sent · Got it, we're looking");
-    expect(shown({ id: "r1", status: "fixed" })).toBe("Bug report · Fixed, coming in an update");
-    expect(shown({ id: "r1", status: "fixed", fixedIn: "0.1.135" })).toBe("Bug report · Fixed in 0.1.135, coming in your next update");
-    expect(shown({ id: "r1", status: "fixed", fixedIn: "0.1.135", running: true })).toBe("Bug report · Fixed in 0.1.135");
+    expect(shown({ id: "r1", status: "received" })).toBe("Historical report · Received");
+    expect(shown({ id: "r1", status: "fixed" })).toBe("Historical report · Fixed");
+    expect(shown({ id: "r1", status: "fixed", fixedIn: "0.1.135" })).toBe("Historical report · Fixed in 0.1.135");
+    expect(shown({ id: "r1", status: "fixed", fixedIn: "0.1.135", running: true })).toBe("Historical report · Fixed in 0.1.135");
     // A message that sent no report shows nothing.
     expect(renderToStaticMarkup(createElement(UserLineNote, { message: person() }))).toBe("");
   });
 
   it("follows the app's language", () => {
     setLocale("zh");
-    expect(text(renderToStaticMarkup(createElement(BugReportNote, { report: { id: "r1", status: "fixed", fixedIn: "0.1.135", running: true } })))).toBe("错误报告 · 已在 0.1.135 中修复");
+    expect(text(renderToStaticMarkup(createElement(BugReportNote, { report: { id: "r1", status: "fixed", fixedIn: "0.1.135", running: true } })))).toBe("历史反馈记录 · 修复版本 0.1.135");
   });
 });
 
@@ -38,9 +38,9 @@ describe("the one line that says the fix runs here", () => {
     createElement(StatusActivityRow, { message }))));
 
   it("asks whether to try again, in the app's language", () => {
-    expect(shown(line({ id: "r1", status: "fixed", fixedIn: "0.1.135", running: true }))).toBe("Fixed in 0.1.135. Want to try again?");
+    expect(shown(line({ id: "r1", status: "fixed", fixedIn: "0.1.135", running: true }))).toBe("Historical report · Fixed in 0.1.135");
     setLocale("zh");
-    expect(shown(line({ id: "r1", status: "fixed", fixedIn: "0.1.135", running: true }))).toBe("已在 0.1.135 中修复。要再试一次吗？");
+    expect(shown(line({ id: "r1", status: "fixed", fixedIn: "0.1.135", running: true }))).toBe("历史反馈记录 · 修复版本 0.1.135");
     // A client older than the field, or a row without it, reads the server's words.
     expect(shown(line())).toBe("Fixed in 0.1.135. Want to try again?");
   });

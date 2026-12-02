@@ -5,7 +5,7 @@ import { ConnectionCard, type ServiceProvider } from "./ai-services/ConnectionCa
 import { SettingRow, SettingsGroup, SettingsRows, Switch } from "./SettingsPrimitives";
 import { useState } from "react";
 
-export function DecisionModelSettings() {
+export function DecisionModelSettings({ showDescription = true }: { showDescription?: boolean }) {
   const config = useStoreSelector((state) => state.config), dispatch = useStoreDispatch();
   const decider = config?.decider;
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
@@ -20,21 +20,19 @@ export function DecisionModelSettings() {
     try { await save(patch); } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
     finally { setBusy(false); }
   };
-  return <SettingsGroup label={t("aiServices.decisions")} description={t("aiServices.decisionsLine")} block="routing">
-    <div className="flex min-w-0 flex-col gap-3">
+  return <SettingsGroup label={t("aiServices.decisions")} description={showDescription ? t("aiServices.decisionsLine") : undefined} block="routing">
+    <SettingsRows>
       <ConnectionCard id="jev" title={t("aiServices.connection")} providers={providers} configured={configured} hasKey={configured} focusKeys={["jev"]}
         connection={{ provider: "jev", url: decider?.baseUrl || providers[0]!.url, model: decider?.model || providers[0]!.model }}
         onSave={(draft) => save({ provider: "jev", baseUrl: draft.url, model: draft.model, ...(draft.key ? { key: draft.key } : {}) })}
         onRemove={() => save({ key: "" })}
         onTest={async () => { const result = await api<{ ok: boolean; latencyMs?: number; reason?: string }>("/api/decider/test", { method: "POST", body: JSON.stringify({ provider: "jev" }) }); if (!result.ok) throw new Error(t("aiServices.testFailed", { reason: result.reason ?? "" })); return t("decider.test.ok", { ms: String(result.latencyMs ?? 0) }); }} />
-      <SettingsRows>
         <SettingRow title={t("aiServices.enableDecisions")} message={error ? <span role="alert" className="text-danger">{error}</span> : undefined}>
           <Switch checked={decider?.enabled === true} disabled={!configured || busy} aria-label={t("aiServices.enableDecisions")} onClick={() => void toggle({ enabled: !decider?.enabled })} />
         </SettingRow>
         <SettingRow title={t("decider.jobs.roomRouting")} subtitle={t("decider.jobs.roomRoutingDetail")}>
           <Switch checked={decider?.enabled === true && decider.jobs.roomRouting} disabled={!decider?.enabled || busy} aria-label={t("decider.jobs.roomRouting")} onClick={() => void toggle({ jobs: { roomRouting: !decider?.jobs.roomRouting } })} />
         </SettingRow>
-      </SettingsRows>
-    </div>
+    </SettingsRows>
   </SettingsGroup>;
 }

@@ -1,5 +1,6 @@
 // Per-bot Agent Skills: imports keep their whole folder and land disabled; learned skills may add reviewed references/<topic>.md files.
 import { createHash, randomUUID } from "node:crypto";
+import { isRetiredWorkflowSource } from "../shared/retired-workflow.ts";
 import {
   closeSync,
   constants,
@@ -393,7 +394,7 @@ export function syncSkillLinks(
   }
   const manifest = readManifest(botId);
   const enabled = Object.entries(manifest).filter(
-    ([name, entry]) => entry.enabled && skillContentMatches(botId, name, entry),
+    ([name, entry]) => entry.enabled && !isRetiredWorkflowSource(entry.source) && skillContentMatches(botId, name, entry),
   );
   const desired = new Map(enabled.map(([name, entry]) => [name, skillTarget(root, name, entry)]));
   const managed = new Set<string>();
@@ -449,7 +450,7 @@ export function syncSkillLinks(
 
 /** Where syncSkillLinks links each of this bot's enabled skills. */
 export function ownSkillLinks(botId: string): Map<string, string> {
-  return new Map(Object.entries(readManifest(botId)).flatMap(([name, entry]) => entry.enabled ? [[name, skillTarget(workspaceDir(botId), name, entry)] as const] : []));
+  return new Map(Object.entries(readManifest(botId)).flatMap(([name, entry]) => entry.enabled && !isRetiredWorkflowSource(entry.source) ? [[name, skillTarget(workspaceDir(botId), name, entry)] as const] : []));
 }
 
 export interface SkillListing {
@@ -501,6 +502,7 @@ function skillListing(botId: string, name: string, entry: SkillManifestEntry): S
 export function listSkills(botId: string): SkillListing[] {
   const manifest = readManifest(botId);
   return Object.entries(manifest)
+    .filter(([, entry]) => !isRetiredWorkflowSource(entry.source))
     .map(([name, entry]) => skillListing(botId, name, entry))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -508,7 +510,7 @@ export function listSkills(botId: string): SkillListing[] {
 export function readSkillFile(botId: string, name: string): string | null {
   if (!isSkillName(name)) return null;
   const entry = readManifest(botId)[name];
-  if (!entry) return null;
+  if (!entry || isRetiredWorkflowSource(entry.source)) return null;
   const directory = skillDirectory(botId, name, entry);
   if (!directory) return null;
   let descriptor: number | null = null;

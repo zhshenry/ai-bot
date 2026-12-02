@@ -41,7 +41,6 @@ export type BotUpdatePatch = Partial<
     | "section"
     | "pinnedMessageId"
     | "chiefOfStaff"
-    | "composio"
     | "browser"
     | "browserProfile"
     | "memoryUpkeep"

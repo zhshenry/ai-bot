@@ -20,7 +20,17 @@ describe("the places bots cite", () => {
   it("names the actual consolidated locations", () => {
     const place = (id: string) => (SETTINGS_PLACES as readonly SettingsPlace[]).find(one => one.id === id);
     expect(place("keys")?.path).toBe("Settings → AI → Model connections");
+    expect(place("cloud-desktop")?.path).toBe("Settings → Runtime environments → Cloud desktops");
+    expect(place("server-desktop")?.path).toBe("Settings → Runtime environments → Your Linux servers");
+    expect(place("computer-connections")).toBeUndefined();
     expect(place("language")?.path).toBe("Settings → General → Language");
+    expect(place("page:about")?.path).toBe("Settings → About");
+    expect(place("page:usage")?.path).toBe("Settings → Token usage");
+    expect(place("help")?.path).toBe("Settings → About → Help");
+    expect(place("updates")?.path).toBe("Settings → About → Updates");
+    expect(place("shortcuts")?.path).toBe("Settings → Keyboard shortcuts");
+    expect(place("page:island")?.path).toBe("Settings → Desktop island");
+    expect(place("desktop-island")?.path).toBe("Settings → Desktop island → Desktop island settings");
     expect(place("backup-export")?.path).toContain("Settings → Data and backups");
     expect(place("add-device")).toBeUndefined();
     expect(place("page:plan")).toBeUndefined();

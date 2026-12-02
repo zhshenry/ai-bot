@@ -12,11 +12,10 @@ const maus = { id: "maus", threadId: "t1", name: "MausBot", title: "", descripti
 describe("MausBot's first-launch welcome", () => {
   it("shows once, after onboarding, and never again after either choice", () => {
     const due = (bot: Pick<Bot, "welcomed" | "hidden"> | undefined, more: Partial<Parameters<typeof mausBotWelcomeDue>[0]> = {}) =>
-      mausBotWelcomeDue({ bot, onboardingDue: false, welcomeOpen: false, ...more });
+      mausBotWelcomeDue({ bot, onboardingDue: false, ...more });
     expect(due({})).toBe(true);
     expect(due({ welcomed: true })).toBe(false);
     expect(due({}, { onboardingDue: true })).toBe(false);
-    expect(due({}, { welcomeOpen: true })).toBe(false);
     expect(due(undefined)).toBe(false);
     expect(due({ hidden: true })).toBe(false);
   });
@@ -30,9 +29,9 @@ describe("MausBot's first-launch welcome", () => {
     expect(welcomePatch(maus, draftOf(maus), true)).toEqual({ welcomed: true, sidebarHidden: false, pinned: true });
   });
 
-  it("Not now turns Show MausBot in the sidebar off, keeping what was changed, and nothing unchanged is sent", () => {
-    expect(welcomePatch(maus, draftOf(maus), false)).toEqual({ welcomed: true, sidebarHidden: true });
-    expect(welcomePatch(maus, { ...draftOf(maus), mascotBody: "star" }, false)).toEqual({ mascotBody: "star", welcomed: true, sidebarHidden: true });
+  it("Not now keeps the bot visible while saving only changed profile fields", () => {
+    expect(welcomePatch(maus, draftOf(maus), false)).toEqual({ welcomed: true, sidebarHidden: false });
+    expect(welcomePatch(maus, { ...draftOf(maus), mascotBody: "star" }, false)).toEqual({ mascotBody: "star", welcomed: true, sidebarHidden: false });
   });
 
   it("saves an empty name as AI Bot and caps a long one at the bot-name limit", () => {

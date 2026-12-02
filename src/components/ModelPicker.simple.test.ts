@@ -14,7 +14,6 @@ const fixture = vi.hoisted(() => {
   vi.stubGlobal("window", {});
   vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {} });
   return {
-    advanced: false,
     cloudHome: false,
     ownerOrAdmin: true as boolean | null,
     values: [] as unknown[],
@@ -52,8 +51,8 @@ vi.mock("@/state/store", async (importOriginal) => ({
   }),
 }));
 
-const { EffortRow, ModelPicker, ModelVariantRow, SIMPLE_POPOVER_WIDTH } = await import("./ModelPicker");
-const { FollowBotModelRow, ModelEngineRail, ModelRow } = await import("./ModelPickerFull");
+const { ModelPicker, ModelVariantRow, SIMPLE_POPOVER_WIDTH } = await import("./ModelPicker");
+const { ModelEngineRail } = await import("./ModelPickerFull");
 const { SimpleModelMenu } = await import("./SimpleModelMenu");
 const { EngineSetup } = await import("./EngineSetup");
 
@@ -76,7 +75,7 @@ const claudeModels: Option[] = [
   { id: "claude-haiku-4-5-20251001", label: "Haiku 4.5" },
 ];
 const claude = (authenticated = true, options: Option[] = claudeModels): InstanceInfo => ({
-  instanceId: "claude", driverKind: "claudeAgent", displayName: "Claude", access: "subscription",
+  instanceId: "claude", driverKind: "pi-agent", displayName: "Claude", access: "api",
   snapshot: { state: "available", version: "2.1.300", authenticated },
   models: { default: "claude-opus-5-5", options },
   capabilities: { effortLevels: levels },
@@ -91,9 +90,9 @@ const engine = (instanceId: string, driverKind: string, displayName: string, acc
 const codex = engine("codex", "codex", "Codex", "subscription", [{ id: "gpt-5.6", label: "GPT-5.6" }]);
 const grok = engine("grok", "grokAgent", "Grok", "subscription", [{ id: "grok-5", label: "Grok 5" }]);
 const cursor = engine("cursor", "cursorAgent", "Cursor", "subscription", [{ id: "auto", label: "Auto" }]);
-const openaiKey = engine("openai", "openai-compat", "OpenAI", "api", [{ id: "gpt-5.6", label: "GPT-5.6" }]);
-const claudeKey = engine("claudeApi", "claudeAgent", "Claude (API key)", "api", claudeModels);
-const local = engine("pi", "piAgent", "pi", "custom", [
+const openaiKey = engine("openai", "pi-agent", "OpenAI", "api", [{ id: "gpt-5.6", label: "GPT-5.6" }]);
+const claudeKey = engine("claudeApi", "pi-agent", "Claude (API key)", "api", claudeModels);
+const local = engine("pi", "pi-agent", "pi", "custom", [
   { id: "qwen", label: "Qwen 3", custom: true },
   { id: "mistral", label: "Mistral Small", custom: true },
   { id: "phi", label: "Phi 4", custom: true },
@@ -150,12 +149,10 @@ const labels = (rendered: Rendered, instanceId = "claude") => {
   return body?.kind === "models" ? body.rows.map((row) => row.label) : [];
 };
 const instance = (instanceId: string) => fixture.instances.find((entry) => entry.instanceId === instanceId)!;
-const toggle = (rendered: Rendered, instanceId = "claude") => pane(rendered)!.props.onToggle(instance(instanceId));
 const thinking = (rendered: Rendered) => pane(rendered)!.props.thinking as Extract<SimpleThinking, { levels: readonly EffortLevel[] }>;
 const click = (node: Node | undefined) => (node!.props.onClick as (event: { detail: number }) => void)({ detail: 1 });
 
 beforeEach(() => {
-  fixture.advanced = false;
   fixture.cloudHome = false;
   fixture.ownerOrAdmin = true;
   fixture.values = [];
@@ -168,51 +165,51 @@ beforeEach(() => {
   fixture.refreshInstances = vi.fn(() => Promise.resolve());
 });
 
-describe("the model picker in Simple mode", () => {
-  it("opens one calm list: the current model on top, its provider's other models below, then Thinking and a way to accounts", () => {
+describe("the current model connection picker", () => {
+  it("lists the complete catalog with one checked model, reasoning and model settings", () => {
     const opened = open(bot("high"));
     const html = menu(opened.html);
-    expect(opened.nodes.some((node) => node.type === ModelEngineRail)).toBe(false);
-    const current = html.indexOf("data-current-model");
-    const provider = html.indexOf('data-simple-provider="claude"');
-    const band = html.indexOf("data-simple-effort-band");
-    expect(current).toBeGreaterThan(-1);
-    expect(provider).toBeGreaterThan(current);
-    expect(band).toBeGreaterThan(provider);
-    expect(region(html, "data-current-model", 'data-simple-provider="claude"')).toContain(">Opus 5.5</span>");
-    expect(labels(opened)).toEqual(["Sonnet 5.5", "Haiku 4.5"]);
+    expect(opened.nodes.some(node => node.type === ModelEngineRail)).toBe(false);
+    expect(list(opened).modelList).toBe(true);
+    expect(list(opened).current).toBeNull();
+    expect(labels(opened)).toEqual(["Opus 5.5", "Sonnet 5.5", "Haiku 4.5"]);
+    const body = group(opened, "claude")!.body;
+    expect(body.kind).toBe("models");
+    if (body.kind !== "models") throw new Error("missing catalog");
+    expect(body.rows.filter(row => row.current).map(row => row.option.id)).toEqual(["claude-opus-5-5"]);
+    expect(html.indexOf("data-current-model")).toBeLessThan(html.indexOf("data-simple-effort-band"));
     const bottom = region(html, "data-simple-effort-band");
-    for (const step of ["Low", "Medium", "High", "X-High", "Max"]) expect(bottom).toContain(`>${step}</button>`);
+    for (const step of ["Low", "Medium", "High", "X-High", "Max"]) expect(bottom).toContain(">" + step + "</button>");
     expect(bottom).toContain(">Thinking</span>");
     expect(bottom).toContain("Manage AI accounts");
     expect(html).not.toContain(">Quick</button>");
     expect(html).not.toContain("new chats too");
   });
 
-  it("is a 324px menu on the shared menu surface, and the full picker keeps its own 420px", () => {
+  it("uses the compact shared menu and sends connection setup to AI settings", () => {
     expect(SIMPLE_POPOVER_WIDTH).toBe(324);
     fixture.instances = [claude(false)];
     const forBot = bot();
     const opened = open(forBot);
-    const content = opened.nodes.find((node) => node.props["data-model-picker-content"] !== undefined)!;
+    const content = opened.nodes.find(node => node.props["data-model-picker-content"] !== undefined)!;
     expect(String(content.props.className)).toContain("menu-surface");
     expect(String(content.props.className)).not.toMatch(/\bborder\b|shadow-2xl|rounded-2xl/);
     expect(menu(opened.html)).toContain("width:324px");
     pane(opened)!.props.onSetUp(instance("claude"), false);
-    expect(menu(render(forBot).html)).toContain("width:420px");
+    expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "toggleAppSettings", open: true, section: "engines" });
+    expect(render(forBot).nodes.some(node => node.type === EngineSetup)).toBe(false);
   });
 
-  it("lists every ready provider at once: the current one first, then sign-ins, API keys and local engines", () => {
+  it("lists API and local model connections while excluding executable CLI applications", () => {
     fixture.instances = [codex, grok, cursor, openaiKey, claudeKey, local, claude()];
     const opened = open(bot());
-    expect(list(opened).groups.map((entry) => entry.label))
-      .toEqual(["Claude", "OpenAI", "Grok", "Cursor", "OpenAI · API key", "Claude · API key", "pi"]);
+    expect(list(opened).groups.map(entry => entry.instance.instanceId)).toEqual(["claude", "openai", "claudeApi", "pi"]);
+    for (const id of ["codex", "grok", "cursor"]) expect(group(opened, id)).toBeUndefined();
     const html = menu(opened.html);
-    for (const name of ["OpenAI", "Grok", "Cursor", "OpenAI · API key", "Claude · API key", "pi"]) expect(html).toContain(`>${name}</span>`);
+    expect(html).not.toContain("data-simple-set-up");
     expect(html).not.toContain("data-simple-key");
-    expect(html).not.toContain("(API key)");
-    expect(labels(opened, "codex")).toEqual(["GPT-5.6"]);
-    expect(labels(opened, "pi")).toEqual(["Llama 4", "Gemma 4", "Qwen 3"]);
+    expect(labels(opened, "openai")).toEqual(["GPT-5.6"]);
+    expect(labels(opened, "pi")).toEqual(["Llama 4", "Gemma 4", "Qwen 3", "Mistral Small", "Phi 4", "DeepSeek R2", "Granite 4"]);
   });
 
   it("has no More row: the full picker opens only from a provider that needs setting up", () => {
@@ -230,11 +227,11 @@ describe("the model picker in Simple mode", () => {
     fixture.instances = [{ ...claude(true, named), models: { default: "sonnet-5", options: named } }];
     const forBot = bot(undefined, "claude", "sonnet-5");
     const opened = open(forBot);
-    expect(labels(opened)).toEqual(["Opus 5.5"]);
+    expect(labels(opened)).toEqual(["Sonnet 5", "Opus 5.5"]);
     const html = menu(opened.html);
-    expect(html).toContain('aria-label="Claude Opus 5.5"');
+    expect(html).toContain('aria-label="Claude Opus 5.5 · Claude"');
     expect(html).toContain(">Opus 5.5</span>");
-    expect(region(html, "data-current-model", "data-simple-provider")).toContain(">Claude Sonnet 5</span>");
+    expect(html).toContain(">Sonnet 5</span>");
     const chip = render(forBot).nodes.find((node) => node.props["data-tour"] === "model")!;
     expect(String(chip.props.title)).toContain("Claude · Claude Sonnet 5");
     expect(renderToStaticMarkup(chip)).toContain(">Claude Sonnet 5</span>");
@@ -246,32 +243,20 @@ describe("the model picker in Simple mode", () => {
     expect(html).toMatch(/title="Sonnet 5\.5( · [^"]+)?"/);
   });
 
-  it("opens a provider's long list in place with Show all, and offers a search once the menu holds more than twelve models", () => {
+  it("shows every catalog model and searches long lists without another expansion layer", () => {
     fixture.instances = [claude(true, many(15))];
     const forBot = bot(undefined, "claude", "model-1");
     const opened = open(forBot);
-    const suggested = labels(opened);
-    expect(suggested).toEqual(["Model 2", "Model 3", "Model 4", "Model 5"]);
-    expect(group(opened, "claude")!.body).toMatchObject({ toggle: "more", total: 15 });
+    expect(labels(opened)).toEqual(many(15).map(option => option.label));
+    expect(group(opened, "claude")!.body).toMatchObject({ toggle: null, total: 15 });
     expect(list(opened).search).toBe(true);
     const html = menu(opened.html);
-    expect(html).toContain("Show all 15 models");
-    expect(html).not.toContain("scroll-pt-8");
+    expect(html).not.toContain("data-simple-show-all");
+    expect(html).not.toContain("Show suggested only");
+    expect(html).toContain("overflow-y-auto");
     expect(html.indexOf("data-simple-model-search")).toBeLessThan(html.indexOf("data-current-model"));
     expect(html).toContain('aria-label="Search models"');
-
-    toggle(opened);
-    const all = render(forBot);
-    expect(labels(all)).toHaveLength(14);
-    expect(labels(all).slice(0, 4)).toEqual(suggested);
-    expect(menu(all.html)).toContain('aria-expanded="true"');
-    expect(menu(all.html)).toContain("Show suggested only");
-    expect(menu(all.html)).toContain("sticky bottom-0");
-    expect(menu(all.html)).toMatch(/data-simple-models="true" class="[^"]*scroll-pt-8 scroll-pb-12/);
-    expect(menu(all.html).match(/data-simple-models="true" class="([^"]*)"/)![1]).not.toMatch(/(^|\s)p[tbxy]?-/);
-    expect(menu(all.html)).not.toContain("before:");
-
-    pane(all)!.props.onQuery("model 1");
+    pane(opened)!.props.onQuery("model 1");
     const searched = render(forBot);
     expect(list(searched).current).toBeNull();
     expect(labels(searched)).toEqual(["Model 1", "Model 10", "Model 11", "Model 12", "Model 13", "Model 14", "Model 15"]);
@@ -282,27 +267,21 @@ describe("the model picker in Simple mode", () => {
     expect(menu(none.html)).toContain("Nothing matches “zzz”");
   });
 
-  it("folds an opened list back from the same row", () => {
+  it("keeps short catalogs fully visible without a fold or search control", () => {
     fixture.instances = [claude(true, many(8))];
-    const forBot = bot(undefined, "claude", "model-1");
-    toggle(open(forBot));
-    const opened = render(forBot);
-    expect(labels(opened)).toHaveLength(7);
-    toggle(opened);
-    const folded = render(forBot);
-    expect(labels(folded)).toHaveLength(4);
-    expect(group(folded, "claude")!.body).toMatchObject({ toggle: "more", total: 8 });
-    expect(menu(folded.html)).toContain('aria-expanded="false"');
-    expect(list(folded).search).toBe(false);
-    expect(menu(folded.html)).not.toContain("data-simple-model-search");
+    const opened = open(bot(undefined, "claude", "model-1"));
+    expect(labels(opened)).toHaveLength(8);
+    expect(group(opened, "claude")!.body).toMatchObject({ toggle: null, total: 8 });
+    expect(menu(opened.html)).not.toContain("data-simple-show-all");
+    expect(list(opened).search).toBe(false);
+    expect(menu(opened.html)).not.toContain("data-simple-model-search");
   });
 
   it("lists a local engine's models the same way, loaded ones first, and picks one", () => {
     fixture.instances = [claude(), local];
     const forBot = bot();
     const opened = open(forBot);
-    expect(labels(opened, "pi")).toEqual(["Llama 4", "Gemma 4", "Qwen 3"]);
-    toggle(opened, "pi");
+    expect(labels(opened, "pi")).toEqual(["Llama 4", "Gemma 4", "Qwen 3", "Mistral Small", "Phi 4", "DeepSeek R2", "Granite 4"]);
     expect(labels(render(forBot), "pi")).toEqual(["Llama 4", "Gemma 4", "Qwen 3", "Mistral Small", "Phi 4", "DeepSeek R2", "Granite 4"]);
     pane(render(forBot))!.props.onPick(local, "granite");
     expect(fixture.dispatch).toHaveBeenLastCalledWith(expect.objectContaining({
@@ -312,32 +291,29 @@ describe("the model picker in Simple mode", () => {
 
   it("keeps a provider's local models after its own, under a quiet Local models label", () => {
     const own = many(6);
-    const onThisMac: Option[] = [{ id: "ollama::qwen3", label: "qwen3 (Ollama)", custom: true }, { id: "ollama::llama4", label: "llama4 (Ollama)", custom: true, loaded: true }];
-    fixture.instances = [claude(true, [...own, ...onThisMac])];
+    const localModels: Option[] = [{ id: "ollama::qwen3", label: "qwen3 (Ollama)", custom: true }, { id: "ollama::llama4", label: "llama4 (Ollama)", custom: true, loaded: true }];
+    fixture.instances = [claude(true, [...own, ...localModels])];
     const forBot = bot(undefined, "claude", "model-1");
-    toggle(open(forBot));
-    const all = render(forBot);
-    expect(labels(all)).toEqual(["Model 2", "Model 3", "Model 4", "Model 5", "Model 6", "llama4 (Ollama)", "qwen3 (Ollama)"]);
-    expect(group(all, "claude")!.body).toMatchObject({ localFrom: 5 });
+    const all = open(forBot);
+    expect(labels(all)).toEqual(["Model 1", "Model 2", "Model 3", "Model 4", "Model 5", "Model 6", "llama4 (Ollama)", "qwen3 (Ollama)"]);
+    expect(group(all, "claude")!.body).toMatchObject({ localFrom: 6 });
     const html = region(menu(all.html), 'data-simple-provider="claude"', "data-simple-effort-band");
     expect(html.indexOf(">Local models</div>")).toBeGreaterThan(html.indexOf(">Model 6</span>"));
     expect(html.indexOf(">Local models</div>")).toBeLessThan(html.indexOf(">llama4 (Ollama)</span>"));
   });
 
-  it("keeps a signed-out engine's local model on top, with a way to sign in for its own", () => {
+  it("keeps a local model available while remote credentials require attention", () => {
     fixture.instances = [claude(false, [...claudeModels, { id: "ollama::qwen3", label: "qwen3 (Ollama)", custom: true }])];
-    const forBot = bot(undefined, "claude", "ollama::qwen3");
-    const opened = open(forBot);
-    expect(list(opened).current).toMatchObject({ label: "qwen3 (Ollama)", warning: false });
-    expect(group(opened, "claude")!.body).toMatchObject({ kind: "models", rows: [], signInForOwn: true });
+    const opened = open(bot(undefined, "claude", "ollama::qwen3"));
+    expect(list(opened).current).toBeNull();
+    expect(group(opened, "claude")!.body).toMatchObject({ kind: "models", signInForOwn: false });
+    expect(labels(opened)).toEqual(["qwen3 (Ollama)"]);
     const html = menu(opened.html);
-    expect(html).toContain("Sign in for Claude&#x27;s own models");
     expect(html).not.toContain(">Opus 5.5<");
-
-    pane(opened)!.props.onSetUp(instance("claude"), false);
-    const full = render(forBot);
-    expect(pane(full)).toBeUndefined();
-    expect(full.nodes.find((node) => node.type === EngineSetup)?.props).toMatchObject({ intent: "cloud" });
+    expect(html).not.toContain("data-simple-sign-in");
+    pane(opened)!.props.onManage!();
+    expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "toggleAppSettings", open: true, section: "engines" });
+    expect(render(bot()).nodes.some(node => node.type === EngineSetup)).toBe(false);
   });
 
   it("offers no sign-in row on a signed-in engine", () => {
@@ -369,7 +345,7 @@ describe("the model picker in Simple mode", () => {
     const codexEngine: InstanceInfo = {
       ...fixture.instances[0]!,
       instanceId: "codex",
-      driverKind: "codex",
+      driverKind: "pi-agent",
       displayName: "Codex",
       capabilities: { effortLevels: ["low", "medium", "high", "xhigh", "max", "ultra"] },
       models: {
@@ -403,24 +379,18 @@ describe("the model picker in Simple mode", () => {
     expect(buttonClass(chip)).not.toMatch(/\bborder\b|bg-control/);
     expect(markup).not.toContain("@max-4xl/chathead");
     expect(markup).toContain('<span data-model-pill-words="" class="min-w-0 truncate max-w-[160px]">Opus 5.5</span>');
-    expect(markup).toContain("opacity-60");
-    fixture.advanced = true;
-    const advanced = render(bot("high")).nodes.find((node) => node.props["data-tour"] === "model")!;
-    expect(renderToStaticMarkup(advanced)).toContain("· High");
-    expect(String(advanced.props.title)).toContain("High effort");
+    expect(markup).toContain("data-model-pill");
+    const contained = render(bot("high"), { contained: true }).nodes.find((node) => node.props["data-tour"] === "model")!;
+    expect(String(contained.props.title)).toContain("High thinking");
   });
 
   it("puts the header chip on an opaque surface, so scrolled transcript text cannot read through it", () => {
     const classes = () => buttonClass(render(bot()).nodes.find((node) => node.props["data-tour"] === "model")!);
     expect(classes().split(" ")).toEqual(expect.arrayContaining(["bg-composer", "ring-[0.5px]", "shadow-(--shadow-float)"]));
     expect(classes()).not.toMatch(/hover:bg-ink|aria-expanded:bg-ink/);
-    fixture.advanced = true;
-    try {
-      expect(classes().split(" ")).toEqual(expect.arrayContaining(["bg-composer", "shadow-(--shadow-float)"]));
-      expect(classes()).not.toMatch(/hover:bg-ink|aria-expanded:bg-ink/);
-    } finally {
-      fixture.advanced = false;
-    }
+    fixture.ownerOrAdmin = false;
+    expect(classes().split(" ")).toEqual(expect.arrayContaining(["bg-composer", "shadow-(--shadow-float)"]));
+    expect(classes()).not.toMatch(/hover:bg-ink|aria-expanded:bg-ink/);
   });
 
   it("leaves a contained picker on its settings row unchanged, with no floating surface", () => {
@@ -439,14 +409,15 @@ describe("the model picker in Simple mode", () => {
   });
 
   it("puts the provider before a model the catalog names in one bare word, on the chip and the current row", () => {
-    fixture.instances = [claude(), cursor];
+    fixture.instances = [claude(), { ...cursor, driverKind: "pi-agent", access: "api" }];
     const forBot = bot(undefined, "cursor", "auto");
     const chip = render(forBot).nodes.find((node) => node.props["data-tour"] === "model")!;
     expect(renderToStaticMarkup(chip)).toContain(">Cursor Auto</span>");
     expect(String(chip.props.title)).toContain("Cursor · Auto");
     const opened = open(forBot);
-    expect(list(opened).current).toMatchObject({ label: "Cursor Auto", title: "Cursor · Auto" });
-    expect(region(menu(opened.html), "data-current-model", "data-simple-provider")).toContain(">Cursor Auto</span>");
+    expect(list(opened).current).toBeNull();
+    expect(labels(opened, "cursor")).toEqual(["Auto"]);
+    expect(menu(opened.html)).toContain('aria-label="Auto · Cursor"');
   });
 
   it("marks the chip when its engine cannot run, and says why in its tooltip", () => {
@@ -494,14 +465,11 @@ describe("the model picker in Simple mode", () => {
     expect(fixture.dispatch).toHaveBeenLastCalledWith(expect.objectContaining({ updateBotDefault: true }));
   });
 
-  it("does not reuse the full picker's bot scope for a Cloud guest's Simple choice", () => {
+  it("rechecks authority when an owner becomes a guest with the model list open", () => {
     fixture.cloudHome = true;
-    fixture.advanced = true;
     const forBot = bot();
-    const full = open(forBot);
-    click(full.nodes.find((node) => node.type === "button" && node.props.children === "Thread + bot default"));
+    open(forBot);
     fixture.ownerOrAdmin = false;
-    fixture.advanced = false;
     pane(render(forBot))!.props.onPick(instance("claude"), "claude-sonnet-5-5");
     expect(fixture.dispatch).toHaveBeenLastCalledWith(expect.objectContaining({ updateBotDefault: false }));
   });
@@ -521,24 +489,24 @@ describe("the model picker in Simple mode", () => {
     });
   });
 
-  it("keeps the Advanced picker's own scope choice (this thread unless asked)", () => {
-    fixture.advanced = true;
+  it("keeps thread-only selection when authority has not loaded", () => {
+    fixture.ownerOrAdmin = null;
     const opened = open(bot());
-    expect(pane(opened)).toBeUndefined();
-    expect(opened.html).toContain("Only this thread");
+    expect(pane(opened)).toBeDefined();
+    expect(opened.html).not.toContain("Thread + bot default");
+    pane(opened)!.props.onPick(instance("claude"), "claude-sonnet-5-5");
+    expect(fixture.dispatch).toHaveBeenLastCalledWith(expect.objectContaining({ type: "setModel", updateBotDefault: false }));
   });
 
-  it.each([false, null])("offers a guest no bot scope in the full picker and keeps its picks thread-only (owner status: %s)", (ownerOrAdmin) => {
-    fixture.advanced = true;
+  it.each([false, null])("offers no bot-default scope to a guest or pending authority (%s)", (ownerOrAdmin) => {
     const forBot = bot();
-    const asOwner = open(forBot);
-    click(asOwner.nodes.find((node) => node.type === "button" && node.props.children === "Thread + bot default"));
+    open(forBot);
     fixture.ownerOrAdmin = ownerOrAdmin;
     const asGuest = render(forBot);
     expect(asGuest.html).not.toContain("Thread + bot default");
-    const effort = asGuest.nodes.find((node) => node.type === EffortRow)!;
-    expect(effort.props.updateBotDefault).toBe(false);
-    (asGuest.nodes.find((node) => (node.props.option as Option | undefined)?.id === "claude-sonnet-5-5")!.props.onPick as () => void)();
+    thinking(asGuest).onPick("high");
+    expect(fixture.dispatch).toHaveBeenLastCalledWith(expect.not.objectContaining({ updateBotDefault: true }));
+    pane(asGuest)!.props.onPick(instance("claude"), "claude-sonnet-5-5");
     expect(fixture.dispatch).toHaveBeenLastCalledWith(expect.objectContaining({ type: "setModel", updateBotDefault: false }));
   });
 
@@ -560,7 +528,7 @@ describe("the model picker in Simple mode", () => {
 
   it("lets a contained Antigravity picker return a named variant to the session setting", () => {
     const variants = [{ id: "low", label: "Low" }, { id: "high", label: "High" }];
-    fixture.instances = [{ ...engine("antigravity", "antigravityAgent", "Google Gemini", "subscription", [
+    fixture.instances = [{ ...engine("antigravity", "pi-agent", "Google Gemini", "api", [
       { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash", variants },
     ]), capabilities: { modelVariants: true } }];
     const forBot = { ...bot(undefined, "antigravity", "gemini-3.8-flash"), modelSelection: {
@@ -579,7 +547,7 @@ describe("the model picker in Simple mode", () => {
   it.each([true, false] as const)("lets the bot panel's picker return its conversation's variant to the session setting, in that conversation only (owner: %s)", (ownerOrAdmin) => {
     fixture.ownerOrAdmin = ownerOrAdmin;
     const variants = [{ id: "low", label: "Low" }, { id: "high", label: "High" }];
-    fixture.instances = [{ ...engine("antigravity", "antigravityAgent", "Google Gemini", "subscription", [
+    fixture.instances = [{ ...engine("antigravity", "pi-agent", "Google Gemini", "api", [
       { id: "gemini-4-neon", label: "Gemini 4 Neon", variants },
     ]), capabilities: { modelVariants: true } }];
     const neon = { instanceId: "antigravity", model: "gemini-4-neon" };
@@ -590,20 +558,22 @@ describe("the model picker in Simple mode", () => {
     });
   });
 
-  it("shows the picked Antigravity thinking level on the closed picker, so the pick visibly lands (#4160)", () => {
+  it("shows the configured named reasoning level on the closed picker", () => {
     const variants = [{ id: "low", label: "Low" }, { id: "medium", label: "Medium" }];
-    fixture.instances = [{ ...engine("antigravity", "antigravityAgent", "Google Gemini", "subscription", [
+    fixture.instances = [{ ...engine("antigravity", "pi-agent", "Google Gemini", "api", [
       { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash", variants },
     ]), capabilities: { modelVariants: true } }];
     const forBot = { ...bot(undefined, "antigravity", "gemini-3.8-flash"), modelSelection: {
       instanceId: "antigravity", model: "gemini-3.8-flash", variant: "medium",
     } };
-    expect(render(forBot, { contained: true }).html).toContain(">Gemini 3.8 Flash</span><span class=\"shrink-0 whitespace-pre\"> · Medium</span>");
+    const visible = render(forBot, { contained: true }).html.replace(/<[^>]*>/g, "");
+    expect(visible).toContain("Gemini 3.8 Flash");
+    expect(visible).toContain("Medium");
   });
 
   it("dispatches a picked Antigravity thinking level from its menu row (#4160)", () => {
     const variants = [{ id: "low", label: "Low" }, { id: "medium", label: "Medium" }];
-    fixture.instances = [{ ...engine("antigravity", "antigravityAgent", "Google Gemini", "subscription", [
+    fixture.instances = [{ ...engine("antigravity", "pi-agent", "Google Gemini", "api", [
       { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash", variants },
     ]), capabilities: { modelVariants: true } }];
     pane(open(bot(undefined, "antigravity", "gemini-3.8-flash"), { contained: true }))!.props.onPick(instance("antigravity"), "gemini-3.8-flash", "medium");
@@ -634,7 +604,7 @@ describe("the model picker in Simple mode", () => {
     });
   });
 
-  it("sends a provider that needs sign-in to the full picker's setup, with a way back to the list", () => {
+  it("sends a connection with missing credentials to AI settings", () => {
     fixture.instances = [claude(false)];
     const forBot = bot();
     const opened = open(forBot);
@@ -648,30 +618,28 @@ describe("the model picker in Simple mode", () => {
     pane(opened)!.props.onSetUp(instance("claude"), false);
     const full = render(forBot);
     expect(pane(full)).toBeUndefined();
-    expect(full.nodes.some((node) => node.type === ModelEngineRail)).toBe(true);
-    const back = full.nodes.find((node) => node.props["data-model-back"] !== undefined)!;
-    expect(menu(full.html)).toContain(">Back</span>");
-    click(back);
-    expect(pane(render(forBot))).toBeDefined();
+    expect(full.nodes.some(node => node.type === ModelEngineRail)).toBe(false);
+    expect(full.nodes.some(node => node.props["data-model-back"] !== undefined)).toBe(false);
+    expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "toggleAppSettings", open: true, section: "engines" });
   });
 
-  it("sets up a missing engine from its row", () => {
+  it("keeps a retired CLI unavailable without an installer in the model list", () => {
     const missing: InstanceInfo = { ...cursor, snapshot: { state: "unavailable", reason: "`cursor-agent` isn't installed" } };
     fixture.instances = [claude(), missing];
     const forBot = bot(undefined, "cursor", "auto");
     const opened = open(forBot);
-    expect(list(opened).current).toMatchObject({ meta: "Setup required", warning: true });
-    expect(list(opened).groups.map((entry) => [entry.label, entry.body.kind])).toEqual([["Cursor", "setUp"], ["Claude", "models"]]);
+    expect(list(opened).current).toMatchObject({ meta: "Unavailable", warning: true });
+    expect(list(opened).groups.map(entry => entry.instance.instanceId)).toEqual(["claude"]);
     const html = region(menu(opened.html), 'data-simple-provider="cursor"', 'data-simple-provider="claude"');
-    expect(html).toContain(">Set up</span>");
-    expect(html).toContain("data-simple-set-up");
-    pane(opened)!.props.onSetUp(missing, false);
+    expect(html).not.toContain("data-simple-set-up");
+    pane(opened)!.props.onManage!();
     const full = render(forBot);
-    expect(full.nodes.find((node) => node.type === EngineSetup)?.props).toMatchObject({ instance: missing, quiet: true });
+    expect(full.nodes.some(node => node.type === EngineSetup)).toBe(false);
+    expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "toggleAppSettings", open: true, section: "engines" });
   });
 
-  it("opens setup from the checked row when its engine cannot run, and closes from it otherwise, writing nothing", () => {
-    const missing: InstanceInfo = { ...cursor, snapshot: { state: "unavailable", reason: "`cursor-agent` isn't installed" } };
+  it("opens AI settings for an unavailable connection and closes a checked available model without a write", () => {
+    const missing: InstanceInfo = { ...cursor, driverKind: "pi-agent", access: "api", snapshot: { state: "unavailable", reason: "Connection is unavailable" } };
     fixture.instances = [claude(), missing];
     const forBot = bot(undefined, "cursor", "auto");
     const currentRow = (rendered: Rendered) =>
@@ -679,27 +647,29 @@ describe("the model picker in Simple mode", () => {
     click(currentRow(open(forBot)));
     const full = render(forBot);
     expect(pane(full)).toBeUndefined();
-    expect(full.nodes.find((node) => node.type === EngineSetup)?.props).toMatchObject({ instance: missing });
+    expect(full.nodes.some(node => node.type === EngineSetup)).toBe(false);
+    expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "toggleAppSettings", open: true, section: "engines" });
 
     fixture.values = [];
     fixture.instances = [claude()];
-    click(currentRow(open(bot())));
+    vi.mocked(fixture.dispatch).mockClear();
+    pane(open(bot()))!.props.onPick(instance("claude"), "claude-opus-5-5");
     expect(fixture.dispatch).not.toHaveBeenCalled();
     expect(render(bot()).html).not.toContain("data-model-picker-content");
   });
 
   it.each([[true, true], [false, false], [null, false]] as const)(
-    "keeps the list's rule for a pick in the full picker behind Set up (owner: %s)", (ownerOrAdmin, updatesDefault) => {
+    "keeps selection authority after returning from model settings (owner: %s)", (ownerOrAdmin, updatesDefault) => {
       fixture.ownerOrAdmin = ownerOrAdmin;
-      const missing: InstanceInfo = { ...cursor, snapshot: { state: "unavailable", reason: "`cursor-agent` isn't installed" } };
+      const connected: InstanceInfo = { ...cursor, driverKind: "pi-agent", access: "api" };
+      const missing: InstanceInfo = { ...connected, snapshot: { state: "unavailable", reason: "Connection is unavailable" } };
       fixture.instances = [claude(), missing];
       const forBot = bot();
       pane(open(forBot))!.props.onSetUp(missing, false);
-      fixture.instances = [claude(), cursor];
-      const full = render(forBot);
-      expect(menu(full.html).includes("every thread that uses the bot&#x27;s model")).toBe(updatesDefault);
-      expect(menu(full.html).includes("Thread + bot default")).toBe(updatesDefault);
-      (full.nodes.find((node) => node.type === ModelRow)!.props.onPick as () => void)();
+      fixture.instances = [claude(), connected];
+      const reopened = open(forBot);
+      expect(menu(reopened.html)).not.toContain("Thread + bot default");
+      pane(reopened)!.props.onPick(connected, "auto");
       expect(fixture.dispatch).toHaveBeenLastCalledWith(expect.objectContaining({
         type: "setModel", threadId: "thread-scout", updateBotDefault: updatesDefault,
         selection: expect.objectContaining({ instanceId: "cursor", model: "auto" }),
@@ -707,12 +677,10 @@ describe("the model picker in Simple mode", () => {
     },
   );
 
-  it("starts over in the Simple view the next time it opens", () => {
+  it("reopens the current list after visiting model settings", () => {
     fixture.instances = [claude(false)];
     const forBot = bot();
     pane(open(forBot))!.props.onSetUp(instance("claude"), false);
-    const trigger = render(forBot).nodes.find((node) => node.props["data-tour"] === "model")!;
-    (trigger.props.onClick as () => void)();
     expect(pane(open(forBot))).toBeDefined();
   });
 
@@ -720,49 +688,44 @@ describe("the model picker in Simple mode", () => {
     fixture.instances = [];
     const opened = open(bot());
     expect(list(opened).current).toMatchObject({ label: "claude-opus-5-5", meta: "Unavailable", warning: true });
-    expect(menu(opened.html)).toContain("No model providers are available.");
+    expect(menu(opened.html)).toContain("No models to show here yet.");
     expect(menu(opened.html)).toContain("Manage AI accounts");
   });
 
-  it("asks a provider with nothing to list to check again", async () => {
-    const plan: InstanceInfo = {
-      ...engine("chatgpt", "codex", "ChatGPT plan", "subscription", []),
-      snapshot: { state: "available", version: "1.0.0", authenticated: true, chatgptPlan: true },
-    };
-    fixture.instances = [claude(), plan];
-    const opened = open(bot());
-    const html = region(menu(opened.html), 'data-simple-provider="chatgpt"', "data-simple-effort-band");
+  it("refreshes the selected connection's empty catalog", async () => {
+    const connection = engine("empty-api", "pi-agent", "Empty API", "api", []);
+    fixture.instances = [claude(), connection];
+    const opened = open(bot(undefined, "empty-api", ""));
+    const html = region(menu(opened.html), 'data-simple-provider="empty-api"', "data-simple-effort-band");
     expect(html).toContain("No models to show here yet.");
     expect(html).toContain(">Check again</span>");
-    pane(opened)!.props.onCheckAgain(plan);
-    await vi.waitFor(() => expect(fixture.refreshModels).toHaveBeenCalledWith("chatgpt"));
+    pane(opened)!.props.onCheckAgain(connection);
+    await vi.waitFor(() => expect(fixture.refreshModels).toHaveBeenCalledWith("empty-api"));
     expect(fixture.refreshInstances).toHaveBeenCalled();
   });
 
-  it("says it is loading a provider's models while it asks for them, and holds every other Check again until then", async () => {
+  it("serializes catalog refreshes while the selected connection changes", async () => {
     let arrive!: () => void;
-    fixture.refreshModels = vi.fn(() => new Promise<void>((resolve) => { arrive = resolve; }));
-    const plan: InstanceInfo = {
-      ...engine("chatgpt", "codex", "ChatGPT plan", "subscription", []),
-      snapshot: { state: "available", version: "1.0.0", authenticated: true, chatgptPlan: true },
-    };
-    const work: InstanceInfo = { ...plan, instanceId: "chatgpt-work", displayName: "Work plan" };
-    fixture.instances = [claude(), plan, work];
-    const forBot = bot();
-    const other = (html: string) => region(html, 'data-simple-provider="chatgpt-work"', "data-simple-effort-band");
-    expect(other(menu(open(forBot).html))).not.toMatch(/data-simple-refresh="true"[^>]* disabled=""/);
-    pane(render(forBot))!.props.onCheckAgain(plan);
-    await vi.waitFor(() => expect(fixture.refreshModels).toHaveBeenCalledWith("chatgpt"));
-    const reading = menu(render(forBot).html);
-    const html = region(reading, 'data-simple-provider="chatgpt"', 'data-simple-provider="chatgpt-work"');
-    expect(html).toContain("Loading OpenAI models…");
-    expect(html).toContain('role="status"');
-    expect(html).not.toContain("Check again");
-    expect(other(reading)).toMatch(/data-simple-refresh="true"[^>]* disabled=""/);
-    expect(other(reading)).toContain("animate-spin");
+    fixture.refreshModels = vi.fn(() => new Promise<void>(resolve => { arrive = resolve; }));
+    const connection = engine("empty-api", "pi-agent", "Empty API", "api", []);
+    const work = { ...connection, instanceId: "work-api", displayName: "Work API" };
+    fixture.instances = [connection, work];
+    const forBot = bot(undefined, "empty-api", "");
+    const opened = open(forBot);
+    pane(opened)!.props.onCheckAgain(connection);
+    await vi.waitFor(() => expect(fixture.refreshModels).toHaveBeenCalledWith("empty-api"));
+    const reading = render(forBot);
+    expect(list(reading).busy).toBe(true);
+    expect(menu(reading.html)).toContain("Loading Empty API models…");
+    expect(menu(reading.html)).toContain('role="status"');
+    const switched = { ...forBot, modelSelection: { instanceId: "work-api", model: "" } };
+    const waiting = render(switched);
+    expect(menu(waiting.html)).toMatch(/data-simple-refresh="true"[^>]* disabled=""/);
+    pane(waiting)!.props.onCheckAgain(work);
+    expect(fixture.refreshModels).toHaveBeenCalledTimes(1);
     arrive();
-    await vi.waitFor(() => expect(region(menu(render(forBot).html), 'data-simple-provider="chatgpt"', 'data-simple-provider="chatgpt-work"')).toContain("Check again"));
-    expect(other(menu(render(forBot).html))).not.toMatch(/data-simple-refresh="true"[^>]* disabled=""/);
+    await vi.waitFor(() => expect(list(render(switched)).busy).toBe(false));
+    expect(menu(render(switched).html)).not.toMatch(/data-simple-refresh="true"[^>]* disabled=""/);
   });
 
   it("lists each ready Claude account as its own provider, and a signed-out one as one to sign in", () => {
@@ -771,9 +734,10 @@ describe("the model picker in Simple mode", () => {
     fixture.instances = [claude(), work, home];
     const forBot = bot();
     const opened = open(forBot);
-    expect(list(opened).groups.map((entry) => [entry.label, entry.body.kind]))
-      .toEqual([["Claude", "models"], ["Claude · Work", "models"], ["Claude · Home", "signIn"]]);
-    expect(list(opened).current!.meta).toBe("Claude");
+    expect(list(opened).groups.map(entry => [entry.instance.instanceId, entry.body.kind]))
+      .toEqual([["claude", "models"], ["claude-work", "models"], ["claude-home", "signIn"]]);
+    expect(list(opened).current).toBeNull();
+    expect(menu(opened.html)).toContain('data-simple-route="true"');
     pane(opened)!.props.onPick(work, "claude-sonnet-5-5");
     expect(fixture.dispatch).toHaveBeenLastCalledWith(expect.objectContaining({
       type: "setModel", selection: expect.objectContaining({ instanceId: "claude-work", model: "claude-sonnet-5-5" }),
@@ -781,22 +745,21 @@ describe("the model picker in Simple mode", () => {
     fixture.values = [];
     pane(open(forBot))!.props.onSetUp(home, false);
     const full = render(forBot);
-    expect(full.html).toContain('<option value="claude-home" selected="">Home</option>');
+    expect(full.nodes.some(node => node.type === EngineSetup)).toBe(false);
+    expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "toggleAppSettings", open: true, section: "engines" });
   });
 
-  it("lists Codex and the ChatGPT plan each under OpenAI", () => {
+  it("keeps Codex and plan CLI instances out of the chat model catalog", () => {
     const plan: InstanceInfo = {
       ...engine("chatgpt", "codex", "ChatGPT plan", "subscription", [{ id: "gpt-5.6-plan", label: "GPT-5.6 (plan)" }]),
       snapshot: { state: "available", version: "1.0.0", authenticated: true, chatgptPlan: true },
     };
     fixture.instances = [claude(), codex, plan];
     const opened = open(bot());
-    expect(list(opened).groups.map((entry) => entry.label)).toEqual(["Claude", "OpenAI · Codex", "OpenAI · ChatGPT plan"]);
-    expect(labels(opened, "chatgpt")).toEqual(["GPT-5.6 (plan)"]);
-    pane(opened)!.props.onPick(plan, "gpt-5.6-plan");
-    expect(fixture.dispatch).toHaveBeenLastCalledWith(expect.objectContaining({
-      type: "setModel", selection: expect.objectContaining({ instanceId: "chatgpt", model: "gpt-5.6-plan" }),
-    }));
+    expect(list(opened).groups.map(entry => entry.instance.instanceId)).toEqual(["claude"]);
+    expect(labels(opened, "chatgpt")).toEqual([]);
+    expect(group(opened, "codex")).toBeUndefined();
+    expect(fixture.dispatch).not.toHaveBeenCalled();
   });
 
   it("says who manages a provider its organisation blocks, with nothing to pick or set up", () => {
@@ -814,7 +777,7 @@ describe("the model picker in Simple mode", () => {
   });
 
   it("tells same-named models apart by their route", () => {
-    fixture.instances = [engine("pi", "piAgent", "pi", "custom", [
+    fixture.instances = [engine("pi", "pi-agent", "pi", "custom", [
       { id: "anthropic/claude-sonnet-4-5", label: "Claude Sonnet 4.5", custom: true, provider: "anthropic" },
       { id: "openai/gpt-5.6", label: "GPT-5.6", custom: true, provider: "openai" },
       { id: "openai/gpt-5.6-mini", label: "GPT-5.6 mini", custom: true, provider: "openai" },
@@ -823,14 +786,14 @@ describe("the model picker in Simple mode", () => {
     ])];
     const opened = open(bot(undefined, "pi", "openai/gpt-5.6"));
     const html = menu(opened.html);
-    expect(html).toContain('aria-label="Claude Sonnet 4.5 · anthropic"');
-    expect(html).toMatch(/data-simple-route="true"[^>]*>anthropic</);
-    expect(html).toMatch(/data-simple-route="true"[^>]*>amazon-bedrock</);
+    expect(html).toContain('aria-label="Claude Sonnet 4.5 · pi · anthropic"');
+    expect(html).toMatch(/data-simple-route="true"[^>]*>pi · anthropic</);
+    expect(html).toMatch(/data-simple-route="true"[^>]*>pi · amazon-bedrock</);
     expect(html).not.toMatch(/data-simple-route="true"[^>]*>openai</);
   });
 
   it("renders a model's route on its own line in a row that may grow", () => {
-    fixture.instances = [engine("pi", "piAgent", "pi", "custom", [
+    fixture.instances = [engine("pi", "pi-agent", "pi", "custom", [
       { id: "amazon-bedrock/claude-sonnet-4-5", label: "Claude Sonnet 4.5", custom: true, provider: "amazon-bedrock" },
       { id: "anthropic/claude-sonnet-4-5", label: "Claude Sonnet 4.5", custom: true, provider: "anthropic" },
     ])];
@@ -840,25 +803,23 @@ describe("the model picker in Simple mode", () => {
     const lines = row!.slice(row!.indexOf("data-simple-model-text"));
     expect(lines).toMatch(/data-simple-model-text="true" class="[^"]*\bflex-col\b/);
     expect(lines).toMatch(/<span class="truncate">Claude Sonnet 4\.5<\/span>/);
-    expect(lines).toMatch(/data-simple-route="true" class="[^"]*\btruncate\b[^"]*">anthropic</);
+    expect(lines).toMatch(/data-simple-route="true" class="[^"]*\btruncate\b[^"]*">pi · anthropic</);
     expect(row).toContain("min-h-[30px]");
     expect(row).not.toMatch(/\sh-\[30px\]/);
     expect(row).not.toContain("max-w-[45%]");
   });
 
-  it("looks for local models only when asked, on Show all where a provider offers them, never just for opening", () => {
+  it("leaves local discovery in AI settings without probing a CLI or folding model catalogs", () => {
     const codexMany = engine("codex", "codex", "Codex", "subscription", many(8));
     fixture.instances = [claude(true, many(8)), codexMany, grok, local];
     const forBot = bot(undefined, "claude", "model-1");
     const opened = open(forBot);
     expect(fixture.refreshModels).not.toHaveBeenCalled();
-    toggle(opened, "codex");
+    expect(menu(opened.html)).not.toContain("data-simple-show-all");
+    expect(group(opened, "codex")).toBeUndefined();
+    pane(opened)!.props.onManage!();
+    expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "toggleAppSettings", open: true, section: "engines" });
     expect(fixture.refreshModels).not.toHaveBeenCalled();
-    toggle(render(forBot));
-    expect(fixture.refreshModels).toHaveBeenCalledExactlyOnceWith("claude");
-    toggle(render(forBot), "pi");
-    expect(fixture.refreshModels).toHaveBeenLastCalledWith("pi");
-    expect(fixture.refreshModels).toHaveBeenCalledTimes(2);
   });
 
   it("opens AI accounts from the footer", () => {
@@ -903,11 +864,10 @@ describe("the model picker in Simple mode", () => {
     expect(plain).not.toContain("data-simple-thinking");
   });
 
-  it("leaves Advanced mode on the full picker", () => {
-    fixture.advanced = true;
+  it("keeps one model list without a second engine rail or scope tree", () => {
     const opened = open(bot());
-    expect(pane(opened)).toBeUndefined();
-    expect(opened.nodes.some((node) => node.type === ModelEngineRail)).toBe(true);
+    expect(pane(opened)).toBeDefined();
+    expect(opened.nodes.some(node => node.type === ModelEngineRail)).toBe(false);
     expect(opened.html).not.toContain("data-model-back");
   });
 });
@@ -932,7 +892,7 @@ describe("a thread's picker and its bot's model", () => {
     expect(html).toContain('title="Claude · Opus 5.5"');
     expect(html).toContain('data-follow-bot-model="true" aria-pressed="false"');
     expect(region(html, "data-follow-bot-model", 'role="separator"')).toContain(">Opus 5.5</span>");
-    expect(labels(opened)).toEqual(["Sonnet 5.5"]);
+    expect(labels(opened)).toEqual(["Opus 5.5", "Sonnet 5.5", "Haiku 4.5"]);
     expect(html).not.toContain("data-bot-model");
     pane(opened)!.props.onFollowBot();
     expect(fixture.dispatch).toHaveBeenLastCalledWith({
@@ -943,17 +903,15 @@ describe("a thread's picker and its bot's model", () => {
   it("says on the current model that a thread follows its bot, with no follow row to click", () => {
     const opened = open(scout(null));
     expect(list(opened).follow).toBe(false);
-    expect(list(opened).current!.meta).toBe("Scout's model, used in all its chats");
+    expect(list(opened).current).toBeNull();
     expect(menu(opened.html)).not.toContain("data-follow-bot-model");
     expect(render(scout(null)).nodes.find((node) => node.props["data-tour"] === "model")!.props.title).toContain("Uses Scout's model");
   });
 
-  it("keeps the full picker's follow row for Advanced", () => {
-    fixture.advanced = true;
+  it("treats following an already-followed bot model as a no-op", () => {
     const opened = open(scout(null));
-    const row = opened.nodes.find((node) => node.type === FollowBotModelRow)!;
-    expect(row.props.follows).toBe(true);
-    (row.props.onPick as () => void)();
+    expect(list(opened).follow).toBe(false);
+    pane(opened)!.props.onFollowBot();
     expect(fixture.dispatch).not.toHaveBeenCalled();
   });
 
@@ -962,15 +920,14 @@ describe("a thread's picker and its bot's model", () => {
     const opened = open(bot());
     expect(list(opened).follow).toBe(false);
     expect(menu(opened.html)).not.toContain("data-follow-bot-model");
-    expect(labels(opened)).toEqual(["Sonnet 5.5", "Haiku 4.5"]);
-    expect(list(opened).current!.meta).toBeUndefined();
+    expect(labels(opened)).toEqual(["Opus 5.5", "Sonnet 5.5", "Haiku 4.5"]);
+    expect(list(opened).current).toBeNull();
   });
 
   it("closes from the checked row without a write, so it never changes the bot's model or says threads keep their own", () => {
     const forBot = scout(null, [{ threadId: "kept", model: haiku }]);
     const simple = pane(open(forBot))!;
-    const row = nodes(SimpleModelMenu(simple.props)).find((node) => node.props["data-current-model"] !== undefined)!;
-    (row.props.onClick as (event: { detail: number }) => void)({ detail: 0 });
+    simple.props.onPick(instance("claude"), "claude-opus-5-5");
     expect(fixture.dispatch).not.toHaveBeenCalled();
     const closed = render(forBot).html;
     expect(closed).not.toContain("data-model-picker-content");
@@ -1016,56 +973,39 @@ describe("every capability of the picker stays reachable", () => {
   }
   const missingFrom = (checks: Record<string, boolean>) => Object.entries(checks).filter(([, reached]) => !reached).map(([name]) => name);
 
-  it("in Simple mode, from the chip, its menu and the full picker behind Set up", () => {
+  it("keeps current capabilities reachable from one model list and AI settings", () => {
     fixture.instances = rich();
     const forBot = followed();
-    const chip = render(forBot).nodes.find((node) => node.props["data-tour"] === "model")!;
-    const opened = open(forBot);
-    const html = menu(opened.html);
-    const simple = list(opened);
-    const body = (id: string) => group(opened, id)?.body.kind;
-    const props = pane(opened)!.props;
-    const before = {
-      "chip names the model, says it opens a dialog, and carries model, effort and follow in its tooltip":
-        chip.props["aria-haspopup"] === "dialog" && String(chip.props.title).includes("High thinking") && String(chip.props.title).includes("This thread's own model"),
-      "current model with its check": html.includes("data-current-model") && simple.current?.label === "Sonnet 5.5",
-      "use the bot's model": simple.follow && html.includes("Use Scout&#x27;s model"),
-      "the follow row carries the bot's model, once": region(html, "data-follow-bot-model", 'role="separator"').includes(">Opus 5.5</span>") && !labels(opened, "claude").includes("Opus 5.5"),
-      "every ready provider's models at once": labels(opened, "claude").length > 0 && labels(opened, "pi").length > 0,
-      "local models beside a provider's own": html.includes(">Local models</div>") && labels(opened, "claude").includes("qwen3 (Ollama)"),
-      "show every model of a provider": html.includes("data-simple-show-all"),
-      "a signed-out account signs in": body("claude-work") === "signIn",
-      "a managed provider says who manages it": body("openai") === "policy" && html.includes("Managed by Acme"),
-      "a provider with nothing listed checks again": body("chatgpt") === "empty" && html.includes("data-simple-refresh"),
-      "thinking levels in the provider's own names, and back to Default": html.includes(">X-High</button>") && html.includes(">Auto</button>"),
-      "AI accounts in Settings": html.includes("data-simple-manage"),
+    const chip = render(forBot).nodes.find(node => node.props["data-tour"] === "model")!;
+    const opened = open(forBot), html = menu(opened.html), simple = list(opened);
+    const current = group(opened, "claude")!.body;
+    const checks = {
+      "accessible trigger and scope": chip.props["aria-haspopup"] === "dialog" && String(chip.props.title).includes("High thinking") && String(chip.props.title).includes("This thread's own model"),
+      "checked catalog row": current.kind === "models" && current.rows.some(row => row.current && row.option.id === "claude-sonnet-5-5"),
+      "follow bot model": simple.follow && html.includes("Use Scout&#x27;s model"),
+      "all API and local models": labels(opened, "claude").length === 4 && labels(opened, "pi").length === 7,
+      "local models retain their grouping": html.includes(">Local models</div>") && labels(opened, "claude").includes("qwen3 (Ollama)"),
+      "no fold layer": !html.includes("data-simple-show-all"),
+      "credentials can be corrected": group(opened, "claude-work")?.body.kind === "signIn",
+      "organization policy": group(opened, "openai")?.body.kind === "policy" && html.includes("Managed by Acme"),
+      "reasoning choices": html.includes(">X-High</button>") && html.includes(">Auto</button>"),
+      "one configuration entry": html.includes("data-simple-manage"),
+      "CLI applications excluded": group(opened, "cursor") === undefined && group(opened, "chatgpt") === undefined,
     };
-    expect(missingFrom(before)).toEqual([]);
-
-    props.onToggle(local);
-    expect(labels(render(forBot), "pi").length).toBeGreaterThan(labels(opened, "pi").length);
-    props.onSetUp(signedOutWork, false);
-    const full = render(forBot);
-    const fullHtml = menu(full.html);
-    const behind = {
-      "the full picker opens in place, with a way back": pane(full) === undefined && fullHtml.includes("data-model-back"),
-      "engine rail with API keys": full.nodes.some((node) => node.type === ModelEngineRail) && fullHtml.includes(">API keys<"),
-      "this thread or the bot's default": fullHtml.includes("Only this thread") && fullHtml.includes("Thread + bot default"),
-      "engine status and refresh": fullHtml.includes("Sign-in required") && fullHtml.includes("data-model-refresh"),
-      "the account select": fullHtml.includes('<option value="claude-work" selected="">Work</option>'),
-      "install and sign-in help": full.nodes.some((node) => node.type === EngineSetup),
-      "providers and accounts, and API keys": fullHtml.includes("Model providers and accounts") && fullHtml.includes("data-model-add-api-keys"),
-    };
-    expect(missingFrom(behind)).toEqual([]);
-
+    expect(missingFrom(checks)).toEqual([]);
+    pane(opened)!.props.onSetUp(signedOutWork, false);
+    expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "toggleAppSettings", open: true, section: "engines" });
+    const settings = render(forBot);
+    expect(settings.nodes.some(node => node.type === EngineSetup || node.type === ModelEngineRail)).toBe(false);
+    expect(settings.html).not.toContain("data-model-back");
     fixture.values = [];
-    const onMissing = open({ ...forBot, modelSelection: { instanceId: "cursor", model: "auto" } });
-    expect(group(onMissing, "cursor")?.body.kind).toBe("setUp");
-    expect(list(onMissing).current).toMatchObject({ meta: "Setup required", warning: true });
+    const retired = open({ ...forBot, modelSelection: { instanceId: "cursor", model: "auto" } });
+    expect(group(retired, "cursor")).toBeUndefined();
+    expect(list(retired).current).toMatchObject({ meta: "Unavailable", warning: true });
   });
 
-  it.each([false, true])("on a paired desktop (Advanced: %s), still picks models but leaves provider settings to the host", (advanced) => {
-    fixture.advanced = advanced;
+  it.each([false, true])("keeps model settings on the remote host with owner authority=%s", ownerOrAdmin => {
+    fixture.ownerOrAdmin = ownerOrAdmin;
     fixture.instances = rich();
     const forBot = followed();
     window.ogb = { remoteClient: { active: true } } as NonNullable<Window["ogb"]>;
@@ -1075,38 +1015,34 @@ describe("every capability of the picker stays reachable", () => {
       for (const hostOnly of ["data-simple-manage", "Model providers and accounts", "data-model-add-api-keys"]) {
         expect(html, hostOnly).not.toContain(hostOnly);
       }
-      // Nothing follows the thinking levels, so no divider hangs under them.
-      if (!advanced) {
-        const band = region(html, "data-simple-effort-band");
-        expect(band).toContain(">X-High</button>");
-        expect(band.lastIndexOf('role="separator"')).toBeLessThan(band.indexOf(">X-High</button>"));
-      }
+      const band = region(html, "data-simple-effort-band");
+      expect(band).toContain(">X-High</button>");
+      expect(band.lastIndexOf('role="separator"')).toBeLessThan(band.indexOf(">X-High</button>"));
     } finally {
       delete window.ogb;
     }
   });
 
-  it("in Advanced mode, from the chip and the full picker", () => {
-    fixture.advanced = true;
+  it("keeps catalog controls and scope while omitting retired engine editors", () => {
     fixture.instances = [updated, signedOutWork, codex, plan, managed, local];
     const forBot = followed();
-    const chipHtml = renderToStaticMarkup(render(forBot).nodes.find((node) => node.props["data-tour"] === "model")!);
-    const opened = open(forBot);
-    const html = menu(opened.html);
+    const chipHtml = renderToStaticMarkup(render(forBot).nodes.find(node => node.props["data-tour"] === "model")!);
+    const opened = open(forBot), html = menu(opened.html);
     const checks = {
-      "chip shows account, model and effort": chipHtml.includes("data-model-account") && chipHtml.includes("data-model-effort"),
-      "use the bot's model, checked while following": opened.nodes.some((node) => node.type === FollowBotModelRow),
-      "engine rail with Cloud, API keys and Local, and a way to add keys": html.includes(">Cloud<") && html.includes(">API keys<") && html.includes(">Local<") && html.includes("data-rail-add-api-key"),
-      "a managed engine stays on the rail, dimmed": html.includes("Managed by Acme") && html.includes("opacity-40"),
-      "this thread or the bot's default": html.includes("Only this thread"),
-      "engine name, refresh and version": html.includes("data-model-refresh") && html.includes("2.1.300"),
-      "the Claude account select": html.includes('aria-label="Account"'),
-      "the engine's update notice": html.includes("Update Claude"),
-      "suggested models, the default and the bot's model tagged": html.includes(">Suggested<") && html.includes("(bot&#x27;s model)"),
-      "effort select": html.includes('aria-label="Reasoning effort"'),
-      "local models": html.includes("data-model-local-entry") && html.includes("1 available"),
-      "providers and accounts, and API keys": html.includes("Model providers and accounts") && html.includes("data-model-add-api-keys"),
+      "model and reasoning are named": chipHtml.includes("Sonnet 5.5") && chipHtml.includes("High thinking"),
+      "follow bot model remains reachable": list(opened).follow && html.includes("data-follow-bot-model"),
+      "policy remains visible": html.includes("Managed by Acme"),
+      "catalogs remain complete": labels(opened).length === 4 && labels(opened, "pi").length === 7,
+      "one settings editor": html.includes("data-simple-manage"),
+      "no engine rail or inline installer": !opened.nodes.some(node => node.type === ModelEngineRail || node.type === EngineSetup),
+      "no CLI updater or account editor": !html.includes("Update Claude") && !html.includes('aria-label="Account"'),
+      "no legacy tabs or scope tree": !html.includes("data-rail-add-api-key") && !html.includes("Thread + bot default"),
+      "no CLI plan in the model list": group(opened, "codex") === undefined && group(opened, "chatgpt") === undefined,
+      "reasoning stays on the current list": html.includes("data-simple-thinking") && html.includes(">Auto</button>"),
     };
     expect(missingFrom(checks)).toEqual([]);
+    pane(opened)!.props.onPick(instance("claude"), "claude-haiku-4-5-20251001");
+    expect(fixture.dispatch).toHaveBeenLastCalledWith(expect.objectContaining({ type: "setModel", threadId: "thread-scout", updateBotDefault: true,
+      selection: expect.objectContaining({ instanceId: "claude", model: "claude-haiku-4-5-20251001" }) }));
   });
 });

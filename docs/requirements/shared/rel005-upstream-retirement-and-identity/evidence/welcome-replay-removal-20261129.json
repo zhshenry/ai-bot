@@ -1,0 +1,44 @@
+{
+  "date": "2026-11-29",
+  "scope": "Remove manual welcome replay; preserve first-run content and authorized initial setup",
+  "tests": {
+    "frontend": {
+      "total": 131,
+      "passed": 131,
+      "failed": 0
+    },
+    "settingsMap": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0
+    }
+  },
+  "ui": {
+    "status": "passed",
+    "scope": "Isolated Electron settings with fake Pi; no live workspace",
+    "checks": [
+      "en: welcome replay absent; feedback, shortcuts, diagnostics and About preserved",
+      "zh: welcome replay absent; feedback, shortcuts, diagnostics and About preserved"
+    ],
+    "help": {
+      "en": "HelpSend feedbackPreview diagnostics, send feedback and check its progress.Keyboard shortcutsLogs and diagnosticsA file for support, with secrets removed. Check it before you send it. Open logs folderExport diagnostics…About AI Bot",
+      "zh": "帮助发送反馈预览诊断、提交问题并查看处理进度。键盘快捷键日志和诊断供支持团队使用的文件，已移除敏感信息。发送前请先检查。 打开日志文件夹导出诊断信息…关于 AI Bot"
+    }
+  },
+  "typecheck": "passed",
+  "lint": "passed",
+  "locales": "passed",
+  "build": "passed",
+  "staticAudit": {
+    "errors": 0,
+    "total": 0,
+    "unresolved": 0,
+    "violations": 0,
+    "warnings": 0
+  },
+  "limitations": [
+    "Isolated development Electron and mock/temporary test state",
+    "No commit, production deployment, installer update or release"
+  ],
+  "rawEvidence": ".aibot-scratch/verify-evidence/remove-welcome-replay-20261129/"
+}

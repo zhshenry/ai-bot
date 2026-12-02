@@ -432,10 +432,10 @@ describe("surfacePrompt", () => {
   it("tells a self-hosted server's bots a computer lent to it is reached through shared_computer", () => {
     const lent = [{ name: "Studio", platform: "win32" as const }];
     const vm = surfacePrompt({ computer: "vm", browser: false }, { canSelect: true, lentToServer: lent });
-    expect(vm).toContain("Their Mac (Studio) is reached only through shared_computer, never select_computer: when they ask for something on it, check list_shared_computers, then use shared_computer on it");
+    expect(vm).toContain("Their PC (Studio) is reached only through shared_computer, never select_computer: when they ask for something on it, check list_shared_computers, then use shared_computer on it");
     expect(vm).toContain("say so in one sentence and don't do it on the Local VM instead unless they ask.");
     for (const { mounted, opts } of shapes) {
-      expect(surfacePrompt(mounted, { ...opts, lentToServer: lent })).toContain("Their Mac (Studio) is reached only through shared_computer");
+      expect(surfacePrompt(mounted, { ...opts, lentToServer: lent })).toContain("Their PC (Studio) is reached only through shared_computer");
       // Nothing lent, or a Cloud home (which says it from ownComputer): no change.
       expect(surfacePrompt(mounted, { ...opts, lentToServer: [] })).toBe(surfacePrompt(mounted, opts));
       expect(surfacePrompt(mounted, { ...opts, cloudHome: true, lentToServer: lent })).toBe(surfacePrompt(mounted, { ...opts, cloudHome: true }));
@@ -444,7 +444,7 @@ describe("surfacePrompt", () => {
     const none = surfacePrompt({ computer: null, browser: false }, { lentToServer: lent });
     expect(none).not.toContain("You cannot open apps, click, or inspect a screen through AI Bot.");
     expect(none).toContain("No place's tools can open apps, click, or inspect a screen this turn.");
-    expect(surfacePrompt({ computer: "local", browser: false }, { lentToServer: lent })).toContain("Their Mac (Studio) is reached only through shared_computer");
+    expect(surfacePrompt({ computer: "local", browser: false }, { lentToServer: lent })).toContain("Their PC (Studio) is reached only through shared_computer");
   });
 
   // With This computer pickable too, the own-files line said the person's files are on this computer and never on a
@@ -456,7 +456,7 @@ describe("surfacePrompt", () => {
     expect(both).not.toContain("never one of the shared computers");
     expect(both).not.toContain("or \"my PC\") is on this computer");
     expect(both).toContain("A file or folder at a path of this computer (a path such as /home/…) is on this computer, which the Local VM cannot reach.");
-    expect(both).toContain("A file or folder on their Mac (Studio) is on that computer: reach it only through shared_computer, as above. When they don't say which computer a file is on, ask in one line.");
+    expect(both).toContain("A file or folder on their PC (Studio) is on that computer: reach it only through shared_computer, as above. When they don't say which computer a file is on, ask in one line.");
     // Nothing lent: the own-files line is unchanged.
     expect(surfacePrompt({ computer: "vm", browser: false }, { canSelect: true, lentToServer: [], thisComputer }))
       .toBe(surfacePrompt({ computer: "vm", browser: false }, { canSelect: true, thisComputer }));
@@ -626,7 +626,7 @@ describe("files on this computer while the bot works elsewhere", () => {
       .toContain("{\"botId\":\"bot-7\",\"computer\":\"local\"}");
     expect(text).not.toMatch(/Settings →/);
     const browserOnly = surfacePrompt({ computer: null, browser: true }, { canSelect: false, thisComputer: { bot: "Ada", platform: "win32" } });
-    expect(browserOnly).toContain("a path such as /Users/…");
+    expect(browserOnly).toContain("a path such as C:\\Users\\…");
     expect(browserOnly).toContain("ask the person to open Bot's screen in this chat and choose This computer under “Where Ada works”");
     expect(browserOnly).not.toContain("select_computer with surface");
   });
@@ -647,7 +647,7 @@ describe("files on this computer while the bot works elsewhere", () => {
     for (const command of [
       "ls /home/cua/workspace", "curl -s https://example.com/a:b", "echo \"ratio 3:1\"", "python3 make_report.py",
     ]) expect(namesHostPath(command, "win32"), command).toBe(false);
-    expect(namesHostPath("cat '/Users/ana/Library/Mobile Documents/notes.txt'", "win32")).toBe(true);
+    expect(namesHostPath("type 'C:\\Users\\ana\\Documents\\notes.txt'", "win32")).toBe(true);
     expect(namesHostPath("ls /home/cua/Users/x", "win32")).toBe(false);
     expect(namesHostPath("ls /home/ana/Documents", "linux")).toBe(true);
     for (const command of ["ls /home/cua/workspace && ls /home/cua", "cd /home/cua&&ls", "cd /home/cua;ls", "(cd /home/cua)", "PATH=/home/cua:/usr/bin make", "ls /home/*"]) {
@@ -673,8 +673,8 @@ describe("a vm_exec command that names this computer's own paths", () => {
 
   it("carries the switch only when the command failed and named such a path", () => {
     expect(failedOnHostPath("mkdir \"C:\\Users\\ana\\OneDrive\\Reports\"", failed, "win32")).toBe(true);
-    expect(failedOnHostPath("ls /Users/ana/Desktop", { exitCode: 2 }, "win32")).toBe(true);
-    expect(failedOnHostPath("ls /Users/ana/Desktop", { exitCode: 124, timedOut: true }, "win32")).toBe(false);
+    expect(failedOnHostPath("dir C:\\Users\\ana\\Desktop", { exitCode: 2 }, "win32")).toBe(true);
+    expect(failedOnHostPath("dir C:\\Users\\ana\\Desktop", { exitCode: 124, timedOut: true }, "win32")).toBe(false);
     expect(failedOnHostPath("ls /nope", failed, "win32")).toBe(false);
     expect(failedOnHostPath("ls /Users/ana/Desktop", failed, "linux")).toBe(false);
   });

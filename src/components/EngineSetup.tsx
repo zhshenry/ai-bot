@@ -1,7 +1,7 @@
-import { useEffect, useState, type ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
 import { NativeCliSetup } from "./NativeCliSettings";
 import { AlertTriangle, Check, Copy, Download, ExternalLink, KeyRound, Loader2, LogIn, TerminalSquare, X } from "lucide-react";
-import { api, ApiError, type InstanceInfo, useStore } from "@/state/store";
+import { api, type InstanceInfo, useStore } from "@/state/store";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { engineDisplayName } from "@/lib/engine-name";
@@ -273,201 +273,6 @@ export function EngineWarningNotice({
   );
 }
 
-/** An Antigravity account on Google's native CLI: the one it runs, or, while it runs none, the one its path names. */
-export function runsAntigravityCli(instance: InstanceInfo): boolean {
-  if (instance.driverKind !== "antigravityAgent") return false;
-  if (instance.snapshot.state === "available") return instance.snapshot.nativeCli === true;
-  return /(?:^|[\\/])antigravity(?:\.exe)?$/iu.test(instance.cli?.trim() ?? "");
-}
-
-/** A path that does not ask for the pinned runtime alone takes the Antigravity CLI when the app installs one. */
-function installsAntigravityCli(instance: InstanceInfo): boolean {
-  return instance.driverKind === "antigravityAgent" && !/^agy_acp_server$/iu.test(instance.cli?.trim() ?? "");
-}
-
-function ManagedEngineSetup({ instance, signInOnly }: { instance: InstanceInfo; signInOnly: boolean }) {
-  const { state, refreshInstances, refreshModels } = useStore();
-  const [busy, setBusy] = useState<"install" | "signin" | "complete" | "check" | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [flow, setFlow] = useState<{ flowId: string; authorizationUrl: string; pastedCode: boolean } | null>(null);
-  const [callbackUrl, setCallbackUrl] = useState("");
-  const managed = instance.install!.managed!;
-
-  const flowId = flow?.flowId;
-  useEffect(() => {
-    if (!flowId || instance.snapshot.authenticated) return;
-    let live = true;
-    const ended = (line: string | null) => {
-      if (!live) return;
-      setFlow((current) => current?.flowId === flowId ? null : current);
-      if (line) setError(line);
-    };
-    const check = async () => {
-      try {
-        const { auth } = await api(`/api/instances/${encodeURIComponent(instance.instanceId)}/auth/status?flowId=${encodeURIComponent(flowId)}`);
-        if (!live || auth.phase === "waiting" || auth.phase === "verifying") return;
-        if (auth.phase !== "succeeded") return ended(auth.phase === "expired" ? t("engineSetup.googleExpired") : auth.message ?? t("engineSetup.googleFailed"));
-        await refreshInstances();
-        await refreshModels(instance.instanceId);
-        ended(null);
-      } catch (cause) {
-        // 404: this sign-in is gone on the server (finished through the pasted redirect, or its session ended).
-        if (cause instanceof ApiError && cause.status === 404) {
-          await refreshInstances().catch(() => {});
-          ended(null);
-        }
-      }
-    };
-    const timer = window.setInterval(() => void check(), 2_000);
-    return () => { live = false; window.clearInterval(timer); };
-  }, [flowId, instance.instanceId, instance.snapshot.authenticated, refreshInstances, refreshModels]);
-
-  const run = async (kind: NonNullable<typeof busy>, action: () => Promise<void>) => {
-    setBusy(kind);
-    setError(null);
-    try { await action(); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
-    finally { setBusy(null); }
-  };
-
-  const install = () => run("install", async () => {
-    try {
-      await api(`/api/instances/${encodeURIComponent(instance.instanceId)}/install`, { method: "POST" });
-    } finally {
-      await refreshInstances().catch(() => {});
-    }
-  });
-
-  const openLink = async (link: string) => {
-    if (window.ogb?.openExternal) await window.ogb.openExternal(link);
-    else window.open(link, "_blank", "noopener,noreferrer");
-  };
-
-  const signIn = () => run("signin", async () => {
-    if (flow) return openLink(flow.authorizationUrl);
-    const { auth } = await api(`/api/instances/${encodeURIComponent(instance.instanceId)}/auth/start`, { method: "POST" });
-    if (auth.phase === "succeeded") {
-      await refreshInstances();
-      await refreshModels(instance.instanceId);
-      return;
-    }
-    if (!auth.flowId || !auth.authorizationUrl) throw new Error(t("engineSetup.googleNoLink"));
-    setFlow({ flowId: auth.flowId, authorizationUrl: auth.authorizationUrl, pastedCode: auth.kind === "pasted-code" });
-    await openLink(auth.authorizationUrl);
-  });
-
-  const complete = () => run("complete", async () => {
-    if (!flow) return;
-    await api(`/api/instances/${encodeURIComponent(instance.instanceId)}/auth/complete`, {
-      method: "POST",
-      body: JSON.stringify({ flowId: flow.flowId, callbackUrl }),
-    });
-    setCallbackUrl("");
-    await refreshInstances();
-    await refreshModels(instance.instanceId);
-  });
-
-  const check = () => run("check", async () => {
-    await refreshInstances();
-    await refreshModels(instance.instanceId);
-  });
-
-  if (!signInOnly) {
-    // The server installs it on its own too (the engine updater): the card says so and waits for it.
-    const installing = busy === "install" || instance.snapshot.installing === true;
-    return (
-      <div className="mt-3">
-        <button
-          type="button"
-          disabled={busy !== null || installing}
-          aria-busy={installing}
-          onClick={() => void install()}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2 text-[13px] font-semibold text-white hover:brightness-110 disabled:cursor-wait disabled:opacity-70"
-        >
-          {installing ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
-          {installing ? t("engineSetup.installing") : instance.driverKind === "antigravityAgent"
-            ? t(installsAntigravityCli(instance) ? "engineSetup.installAntigravityCli" : "engineSetup.installClassicRuntime")
-            : managed.label}
-        </button>
-        {!managed.sizeUnknown && <p className="mt-1.5 text-center text-[11px] text-ink-tertiary">
-          {t("engineSetup.downloadNote", { mb: Math.ceil(managed.downloadBytes / 1024 / 1024) })}
-        </p>}
-        {error && <p className="mt-2 text-[12px] text-danger">{error}</p>}
-      </div>
-    );
-  }
-
-  const cloudHome = state.config?.cloudHome === true;
-  return (
-    <div className="mt-3 space-y-2">
-      {cloudHome && !flow?.pastedCode && <p className="text-[12px] leading-relaxed text-ink-secondary">{t("engineSetup.cloudPasteHint")}</p>}
-      <button
-        type="button"
-        disabled={busy !== null}
-        onClick={() => void signIn()}
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2 text-[13px] font-semibold text-white hover:brightness-110 disabled:cursor-wait disabled:opacity-70"
-      >
-        {busy === "signin" ? <Loader2 size={14} className="animate-spin" /> : <LogIn size={14} />}
-        {busy === "signin"
-          ? t("engineSetup.startingGoogle")
-          : flow
-            ? t("engineSetup.openGoogleAgain")
-            : t("engineSetup.signInGoogle")}
-      </button>
-      {busy === "signin" && <p role="status" className="text-[12px] text-ink-secondary">{t("engineSetup.antigravitySlow")}</p>}
-      {flow?.pastedCode && (
-        <div data-code-paste className="rounded-lg border border-hairline/50 bg-app px-2.5 py-2 text-[12px] text-ink-secondary">
-          <p className="leading-relaxed">{t("engineSetup.pasteCodeHint")}</p>
-          <input
-            value={callbackUrl}
-            onChange={(event) => setCallbackUrl(event.target.value)}
-            aria-label={t("engineSetup.pasteCodeLabel")}
-            placeholder={t("engineSetup.pasteCodePlaceholder")}
-            autoComplete="off"
-            spellCheck={false}
-            className="mt-2 w-full rounded-md border border-hairline bg-inset px-2 py-1.5 text-[11px] text-ink outline-none focus:border-accent"
-          />
-          <button
-            type="button"
-            disabled={!callbackUrl.trim() || busy !== null}
-            onClick={() => void complete()}
-            className="mt-2 w-full rounded-md bg-control px-2 py-1.5 font-medium text-ink disabled:opacity-50"
-          >
-            {busy === "complete" ? t("engineSetup.sending") : t("engineSetup.sendCode")}
-          </button>
-        </div>
-      )}
-      {flow && !flow.pastedCode && (
-        <>
-          <button type="button" onClick={() => void check()} className="w-full rounded-lg bg-control px-3 py-2 text-[12px] font-semibold text-ink hover:bg-raised-hover">
-            {busy === "check" ? t("common.checking") : t("engineSetup.finishedSignIn")}
-          </button>
-          <div data-redirect-paste className="rounded-lg border border-hairline/50 bg-app px-2.5 py-2 text-[12px] text-ink-secondary">
-            <p>{t(cloudHome ? "engineSetup.cloudPasteSummary" : "engineSetup.otherComputer")}</p>
-            <p className="mt-2 leading-relaxed">{t("engineSetup.otherComputerHint")}</p>
-            <input
-              value={callbackUrl}
-              onChange={(event) => setCallbackUrl(event.target.value)}
-              aria-label={t("engineSetup.otherComputerUrl")}
-              placeholder="http://127.0.0.1:…/?code=…"
-              className="mt-2 w-full rounded-md border border-hairline bg-inset px-2 py-1.5 text-[11px] text-ink outline-none focus:border-accent"
-            />
-            <button
-              type="button"
-              disabled={!callbackUrl.trim() || busy !== null}
-              onClick={() => void complete()}
-              className="mt-2 w-full rounded-md bg-control px-2 py-1.5 font-medium text-ink disabled:opacity-50"
-            >
-              {busy === "complete" ? t("engineSetup.sending") : t("engineSetup.sendRedirect")}
-            </button>
-          </div>
-        </>
-      )}
-      {error && <p className="text-[12px] text-danger">{error}</p>}
-    </div>
-  );
-}
-
 export function isApiKeyEngine(instance: InstanceInfo | undefined): boolean {
   return Boolean(instance && keyOnlyEngine(instance));
 }
@@ -616,7 +421,7 @@ function ConfiguredEngineSetup({
   const signInCommand = install?.signInCommand;
   const signInOnly = intent === "cloud" && needsSignIn(instance);
   /** On a Cloud, an engine the app can't install there and that isn't installed: nothing the person can run will. */
-  const cloudCantInstall = cloudHome && !signInOnly && needsCli(instance) && !install?.server && !install?.managed;
+  const cloudCantInstall = cloudHome && !signInOnly && needsCli(instance) && !install?.server;
   /** A Cloud's "not installed" reason only says to install it in a terminal or use Set CLI; the card says what to do instead. */
   const cloudReasonHidden = cloudCantInstall || (cloudHome && !signInOnly && Boolean(install?.server) && instance.snapshot.notEngineCli !== true);
   const deviceSignIn = signInOnly && instance.authentication?.method === "device-code";
@@ -637,15 +442,11 @@ function ConfiguredEngineSetup({
       ? t(DEVICE_SIGN_IN_COPY[provider].description)
       : pasteSignIn
       ? t("engineSetup.claude.description")
-      : install?.managed
-      ? t("engineSetup.managedSignIn")
       : t("engineSetup.terminalSignInCheck")
     : intent === "inject"
       ? t("engineSetup.injectDesc")
       : install?.server
         ? t("engineSetup.serverInstallDesc")
-      : install?.managed
-        ? t(installsAntigravityCli(instance) ? "engineSetup.managedDescCli" : "engineSetup.managedDesc")
       : signInCommand
         ? t("engineSetup.installDescSignIn")
         : t("engineSetup.installDesc"));
@@ -725,8 +526,7 @@ function ConfiguredEngineSetup({
         <ClaudeSignIn key={instance.instanceId} instanceId={instance.instanceId}  />
       ) : install.server && !signInOnly ? (
         <ServerEngineInstall instance={instance} mode="install" command={installCommand} />
-      ) : install.managed ? (
-        <ManagedEngineSetup instance={instance} signInOnly={signInOnly} />
+      
       ) : cloudCantInstall ? (
         // A Cloud has no terminal: a command to copy, or a path to set, only invites pasting it where it can't run.
         <p data-cloud-cant-install className="mt-3 rounded-lg bg-inset px-2.5 py-2 text-[12px] leading-relaxed text-ink-secondary">
@@ -754,7 +554,7 @@ function ConfiguredEngineSetup({
         </p>
       )}
 
-      {(install.command || signInCommand) && !deviceSignIn && !browserSignIn && !pasteSignIn && !install.managed && (
+      {(install.command || signInCommand) && !deviceSignIn && !browserSignIn && !pasteSignIn && (
         <div className="mt-3 border-t border-hairline/40 pt-2">
           {!cloudHome && <p className="mb-1 text-[12px] leading-relaxed text-ink-secondary">{t("engineSetup.sameMachine")}</p>}
           {!cloudHome && needsCli(instance) && <p className="mb-1 text-[12px] leading-relaxed text-ink-secondary">{t("engineSetup.pathHint")}</p>}

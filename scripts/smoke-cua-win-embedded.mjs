@@ -16,7 +16,7 @@ if (process.platform !== "win32") {
   process.exit(1);
 }
 
-const stage = join(import.meta.dirname, "..", "dist-native", "cua-win32-x64");
+const stage = join(import.meta.dirname, "..", ".aibot-scratch/build/native", "cua-win32-x64");
 const binary = join(stage, "cua-driver.exe");
 const background = join(stage, "cua-driver-background.exe");
 const bundle = join(stage, "cua-sdk", "cua-sdk.mjs");
@@ -62,11 +62,11 @@ public static class ConsoleProbe {
 }
 '@
 [ConsoleProbe]::FreeConsole() | Out-Null
-$attached = [ConsoleProbe]::AttachConsole([uint32]$env:OMB_SMOKE_DAEMON_PID)
+$attached = [ConsoleProbe]::AttachConsole([uint32]$env:AI_BOT_SMOKE_DAEMON_PID)
 $failure = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
 if ($attached) { [ConsoleProbe]::FreeConsole() | Out-Null; throw 'Background daemon has a console' }
 if ($failure -ne 6) { throw "Console probe failed with unexpected Windows error $failure" }
-`], { windowsHide: true, timeout: 30_000, env: { ...process.env, OMB_SMOKE_DAEMON_PID: String(pid) } });
+`], { windowsHide: true, timeout: 30_000, env: { ...process.env, AI_BOT_SMOKE_DAEMON_PID: String(pid) } });
   console.log("Windows confirms the background daemon has no console");
 }
 
@@ -110,7 +110,7 @@ async function checkProxy(socketPath) {
   });
   try {
     const initialized = await request(1, "initialize", {
-      protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "openmausbot-smoke", version: "1" },
+      protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "aibot-smoke", version: "1" },
     });
     if (!initialized?.serverInfo) throw new Error("MCP initialization missing serverInfo");
     send({ method: "notifications/initialized" });

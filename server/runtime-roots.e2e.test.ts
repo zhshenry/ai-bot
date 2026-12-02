@@ -8,7 +8,7 @@ import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlAiBot, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-ai-bot.ts";
 import { createControlClient } from "./control-client.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
 import { freePortBlock } from "./testing/ports.ts";
@@ -16,16 +16,16 @@ import { hostTimeout } from "./testing/host-timeout.ts";
 import { ownTurnText } from "./testing/room-handoff-agent.ts";
 import { withAnswer } from "./testing/your-computer.ts";
 import { isTitleCall } from "./testing/title-call.ts";
+import { startPiFixture } from "../scripts/testing/pi-fixture.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const RERUN_NOTE = "OpenMausBot restarted while your previous turn here was running";
+const RERUN_NOTE = "AI Bot restarted while your previous turn here was running";
 const RERUN_CHIP = "Resuming after a restart";
-const SECRET_PROVIDED = "OpenMausBot credential update: the user securely provided";
-const CONNECTED = "OpenMausBot connection update: the user securely connected";
+const SECRET_PROVIDED = "AI Bot credential update: the user securely provided";
 const STEP_CAP_CONTINUES = "stopped at the step limit";
 const SEAT_FREE = "the computer this conversation waited for is free again";
-const SIGNED_IN = "OpenMausBot sign-in update: the person finished signing in to";
-const INTERRUPTED_OUTWARD = "Interrupted by an OpenMausBot restart after it already";
+const SIGNED_IN = "AI Bot handoff update: outcome done.";
+const INTERRUPTED_OUTWARD = "Interrupted by an AI Bot restart after it already";
 const SETTLED = "Your downstream room requests have settled.";
 const REPORT_FROM_MIRA = "[From @Mira (bot) · report on assignment";
 
@@ -93,32 +93,7 @@ async function loopbackModel() {
   };
 }
 
-async function composioStub() {
-  const connected = new Set<string>();
-  const stub = createServer(async (req, res) => {
-    const url = req.url ?? "";
-    let raw = "";
-    for await (const chunk of req) raw += chunk;
-    const reply = (status: number, body: unknown) => { res.writeHead(status, { "content-type": "application/json" }); res.end(JSON.stringify(body)); };
-    if (url.startsWith("/api/v3.1/connected_accounts") || url.startsWith("/api/v3/toolkits")) return reply(200, { items: [] });
-    if (url.startsWith("/api/v3.1/tool_router/session")) {
-      if (req.headers["x-api-key"] !== "ak_good") return reply(401, { error: { message: "invalid project key" } });
-      if (url.includes("/toolkits")) return reply(200, { items: [...connected].map((slug) => ({ slug, connected_account: { id: `ca_${slug}`, status: "ACTIVE" } })) });
-      const body = raw ? JSON.parse(raw) : {};
-      return reply(201, { session_id: "trs_roots_test", mcp: { type: "http", url: "https://app.composio.dev/tool_router/v3/trs_roots_test/mcp" }, config: { user_id: body.user_id } });
-    }
-    return reply(404, { error: "unknown" });
-  });
-  await new Promise<void>((resolve) => stub.listen(0, "127.0.0.1", resolve));
-  const origin = `http://127.0.0.1:${(stub.address() as AddressInfo).port}`;
-  return {
-    env: { OMB_COMPOSIO_API: `${origin}/api/v3.1`, OMB_COMPOSIO_TOOLKITS_API: `${origin}/api/v3` },
-    connect: (slug: string) => connected.add(slug),
-    close: async () => { stub.closeAllConnections(); await new Promise<void>((resolve) => stub.close(() => resolve())); },
-  };
-}
-
-async function scenario(test: (f: any) => Promise<void>, options: { env?: Record<string, string>; fake?: Record<string, string>; scripted?: boolean } = {}) {
+async function scenario(test: (f: any) => Promise<void>, options: { fake?: Record<string, string>; scripted?: boolean } = {}) {
   const parentEnv: NodeJS.ProcessEnv = { ...process.env, ...options.fake };
   const session = await launchVerificationServer(parentEnv, undefined, undefined, undefined, undefined, { scripted: options.scripted !== false });
   const url = session.info.url;
@@ -137,8 +112,6 @@ async function scenario(test: (f: any) => Promise<void>, options: { env?: Record
     }, { timeout: 30_000 }).toBe(true);
   };
   try {
-    // The launcher's environment is hermetic: a loopback backend the server must reach is given on a restart.
-    if (options.env) await restart("SIGTERM", options.env);
     const api = async (method: string, path: string, body?: unknown) => {
       const response = await fetch(`${url}${path}`, { method, headers: { "content-type": "application/json", origin: url },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }), signal: AbortSignal.timeout(20_000) });
@@ -147,11 +120,11 @@ async function scenario(test: (f: any) => Promise<void>, options: { env?: Record
       try { parsed = JSON.parse(raw); } catch {}
       return { status: response.status, body: parsed };
     };
-    const cli = (...args: string[]) => runControlOmb([...args, "--url", url]) as Promise<any>;
+    const cli = (...args: string[]) => runControlAiBot([...args, "--url", url]) as Promise<any>;
     const bot = async (name: string, section: string) => (await cli("new-bot", "--name", name, "--section", section)).bot;
     const clive = await bot("Clive", "Leadership");
     const planPath = join(dataDir, "room-plan.json");
-    const plan: Record<string, { script: unknown[] }> = { [clive.id]: { script: [] } };
+    const plan: Record<string, { script: unknown[] }> = options.scripted === false ? {} : { [clive.id]: { script: [] } };
     const script = (botId: string, ...entries: unknown[]) => {
       (plan[botId] ??= { script: [] }).script.push(...entries);
       writeFileSync(planPath, JSON.stringify(plan));
@@ -166,7 +139,11 @@ async function scenario(test: (f: any) => Promise<void>, options: { env?: Record
     const db = () => readRuntimeDb(dataDir);
     const roots = () => db().assignments.filter((row) => !row.parentId);
     const eventsOf = (id: string) => db().events.filter((event) => event.assignmentId === id).map((event) => event.kind);
-    const turns = (botId?: string): any[] => jsonl(`${planPath}.evidence.jsonl`).filter((turn) => !botId || turn.botId === botId);
+    const turns = (botId?: string): any[] => {
+      const scripted = jsonl(`${planPath}.evidence.jsonl`);
+      return jsonl(join(dataDir, "pi-prompts.jsonl")).filter(turn => !botId || turn.botId === botId)
+        .map(turn => ({ ...turn, ...scripted.find(entry => entry.botId === turn.botId && entry.threadId === turn.threadId && entry.at === turn.at) }));
+    };
     const turn = (key: string) => turns().find((candidate) => candidate.planKey === key);
     const own = (record: any): string => ownTurnText(record?.prompt);
     const body = (record: any): string => own(record).replace(/^\s*Current time when this message was sent:[^\n]*\n+/, "");
@@ -186,18 +163,9 @@ async function scenario(test: (f: any) => Promise<void>, options: { env?: Record
     const open = (name: string) => writeFileSync(gate(name), "open");
     const ready = (name: string) => join(dataDir, `${name}.ready`);
     const settle = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-    const token = (server: "agents" | "composio" = "agents") => {
-      const env = JSON.parse(readFileSync(session.fixtureDumpPath, "utf8")).mcpConfig.mcpServers[server].env;
-      return (server === "agents" ? env.OMB_COMMS_TOKEN : env.OMB_CONNECTOR_TOKEN) as string;
-    };
-    const internal = async (path: string, body: unknown, bearer: string) => {
-      const response = await fetch(`${url}${path}`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${bearer}` },
-        body: JSON.stringify(body), signal: AbortSignal.timeout(20_000) });
-      return { status: response.status, body: await response.json() as any };
-    };
     try {
       await test({ api, cli, clive, dataDir, script, say, db, roots, eventsOf, turns, turn, own, body, messages, chips, said, final, task,
-        gate, open, ready, settle, restart, token, internal });
+        gate, open, ready, settle, restart });
     } catch (error) {
       const summary = {
         turns: turns().map((record) => ({ planKey: record.planKey, unplanned: record.unplanned, threadId: record.threadId, own: own(record).slice(0, 700) })),
@@ -283,53 +251,6 @@ it("T2 parks the root on a credential card and runs it again with the provided l
   expect(f.roots()[0].executions).toBe(2);
 }), hostTimeout(60_000));
 
-it("T3 parks the root on connector cards and runs it again once when both connect", async () => {
-  const composio = await composioStub();
-  try {
-    await scenario(async (f) => {
-      expect((await f.api("PUT", "/api/config", { composio: { apiKey: "ak_good" } })).status).toBe(200);
-      f.script(f.clive.id,
-        { key: "C1", match: [CONNECTED, "Gmail", "Slack"], reply: "T3-DONE: mail and chat are wired." },
-        { key: "C0", match: ["T3-JOB"], readyFile: f.ready("c0"), gateFile: f.gate("c0"), reply: "T3-ASKED: connect the apps." });
-      const job = f.clive.activeTaskId;
-      await f.say(f.clive.id, job, "T3-JOB: wire up my mail and chat.");
-      await expect.poll(() => existsSync(f.ready("c0")), { timeout: 30_000 }).toBe(true);
-      const requested = await f.internal("/api/internal/connectors/request", { botId: f.clive.id, threadId: job, resumeKey: "t3-resume-key-0001", items: ["gmail", "slack"] }, f.token("composio"));
-      expect(requested.status, JSON.stringify(requested.body)).toBe(200);
-      const [gmail, slack] = requested.body.messageIds as string[];
-      f.open("c0");
-      await f.final(job, "T3-ASKED");
-      await expect.poll(() => f.roots()[0]?.status, { timeout: 15_000 }).toBe("needs_input");
-      const parked = f.roots()[0];
-      expect(parked.cards).toEqual([gmail, slack]);
-      expect(await f.task(f.clive.id, job)).toMatchObject({ busy: false, activity: "waiting-on-you" });
-      composio.connect("gmail");
-      const first = await f.api("GET", `/api/bots/${f.clive.id}/connector-cards/${gmail}/status?threadId=${job}`);
-      expect(first.body).toMatchObject({ connected: true });
-      await f.settle(500);
-      expect(f.roots()[0].status).toBe("needs_input");
-      expect(f.turns(f.clive.id).map((record: any) => record.planKey)).toEqual(["C0"]);
-      composio.connect("slack");
-      const second = await f.api("GET", `/api/bots/${f.clive.id}/connector-cards/${slack}/status?threadId=${job}`);
-      expect(second.body).toMatchObject({ connected: true });
-      await f.final(job, "T3-DONE");
-      await expect.poll(() => f.roots()[0]?.status, { timeout: 15_000 }).toBe("completed");
-      expect(f.roots()).toHaveLength(1);
-      expect(f.roots()[0]).toMatchObject({ id: parked.id, executions: 2, outcome: "done" });
-      expect(f.turns(f.clive.id).map((record: any) => record.planKey)).toEqual(["C0", "C1"]);
-      const answered = f.body(f.turn("C1")).trimStart();
-      expect(answered.startsWith(`${CONNECTED} Gmail, Slack.`), answered.slice(0, 200)).toBe(true);
-      const cards = (await f.messages(job)).filter((message: any) => message.kind === "connector");
-      expect(cards.map((message: any) => message.connector.resumed)).toEqual([true, true]);
-      expect((await f.api("POST", `/api/bots/${f.clive.id}/connector-cards/${gmail}/resume`, { threadId: job })).body).toEqual({ resumed: true });
-      await f.settle(500);
-      expect(f.roots()[0].executions).toBe(2);
-    }, { env: composio.env });
-  } finally {
-    await composio.close();
-  }
-}, hostTimeout(90_000));
-
 it("T5 reruns a person's cut turn once after a restart, with the restart note first and the resuming chip", () => scenario(async (f) => {
   const request = "T5-JOB: migrate the invoices and report.";
   f.script(f.clive.id,
@@ -355,7 +276,7 @@ it("T5 reruns a person's cut turn once after a restart, with the restart note fi
   expect(f.roots()[0]).toMatchObject({ id: cut.id, status: "completed", outcome: "done", restarts: 1, executions: 2, result: "T5-FINAL: migrated once." });
   expect(f.eventsOf(cut.id)).toContain("restart_reconciled");
   expect(await f.chips(job, RERUN_CHIP)).toHaveLength(1);
-  expect(await f.chips(job, "turn interrupted — OpenMausBot restarted")).toHaveLength(0);
+  expect(await f.chips(job, "turn interrupted — AI Bot restarted")).toHaveLength(0);
   await f.settle(500);
   expect(f.turns(f.clive.id).filter((record: any) => record.planKey === "C-RERUN")).toHaveLength(1);
 }), hostTimeout(90_000));
@@ -394,7 +315,7 @@ it("T6 continues a person's step-capped turn in place on the same root", async (
 const itHost = process.platform === "linux" ? it.skip : it;
 itHost("T7 queues a root on the computer seat at the wait ceiling and continues it when the seat frees", async () => {
   const CEILING_MS = 1_500;
-  const home = mkdtempSync(join(tmpdir(), "omb-runtime-roots-seat-"));
+  const home = mkdtempSync(join(tmpdir(), "aibot-runtime-roots-seat-"));
   const data = join(home, "data");
   const ui = join(home, "static");
   const stateFile = join(home, "vm.json");
@@ -402,6 +323,7 @@ itHost("T7 queues a root on the computer seat at the wait ceiling and continues 
   const finishFile = join(home, "finish");
   let output = "";
   let child: ChildProcess | null = null;
+  let pi: Awaited<ReturnType<typeof startPiFixture>> | undefined;
   const port = await freePortBlock([0, 1]);
   const base = `http://127.0.0.1:${port}`;
   const api = async (method: string, path: string, body?: unknown) => {
@@ -424,9 +346,9 @@ itHost("T7 queues a root on the computer seat at the wait ceiling and continues 
   };
   const dumpFor = (botId: string): Promise<any> => until((): any => {
     if (!existsSync(dumpFile)) return null;
-    try { const sent = JSON.parse(readFileSync(dumpFile, "utf8")); return sent.mcpConfig?.mcpServers?.computer?.env?.OMB_CONTROL_URL?.includes(botId) ? sent : null; } catch { return null; }
+    try { const sent = JSON.parse(readFileSync(dumpFile, "utf8")); return sent.botId === botId ? sent : null; } catch { return null; }
   }, Boolean);
-  const gate = (sent: any) => createControlClient({ url: sent.mcpConfig.mcpServers.computer.env.OMB_CONTROL_URL, token: sent.mcpConfig.mcpServers.computer.env.OMB_CONTROL_TOKEN }).state(true);
+  const gate = (sent: any) => createControlClient({ url: sent.integrations.localComputer.env.AI_BOT_CONTROL_URL, token: sent.integrations.localComputer.env.AI_BOT_CONTROL_TOKEN }).state(true);
   const taskOf = (botId: string, threadId: string) => api("GET", "/api/bots?messages=0").then(({ body }) =>
     body.bots.find((bot: any) => bot.id === botId)?.tasks.find((task: any) => task.threadId === threadId));
   const roots = () => readRuntimeDb(data).assignments.filter((row) => !row.parentId);
@@ -434,6 +356,7 @@ itHost("T7 queues a root on the computer seat at the wait ceiling and continues 
   try {
     writeFileSync(stateFile, JSON.stringify({ noContainers: true }));
     mkdirSync(data);
+    pi = await startPiFixture({ dataDir: data, harnessOrigin: base, scripted: true, defaultPlan: { gateFile: finishFile, reply: "T7-FINAL: computer work finished." } });
     mkdirSync(join(ui, "assets"), { recursive: true });
     writeFileSync(join(ui, "index.html"), "<title>Runtime roots</title>");
     writeFileSync(join(ui, "assets", "test.css"), "body{}");
@@ -441,18 +364,19 @@ itHost("T7 queues a root on the computer seat at the wait ceiling and continues 
     writeFileSync(join(home, "user-data", "cua-connection.json"), JSON.stringify({
       mode: "embedded", status: "ready", socketPath: join(home, "cua.sock"), mcpCommand: "/fixture/cua-driver", mcpArgs: ["mcp"], mcpEnv: {},
     }), { mode: 0o600 });
-    writeFileSync(join(data, "config.json"), JSON.stringify({ instances: { claude: {
-      driver: "claudeAgent", config: { cli: join(ROOT, "server/testing/fake-claude-cli.ts") },
-      environment: { FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_DUMP: dumpFile, FAKE_CLAUDE_SLOW_FINISH_GATE: finishFile },
-    } } }));
+    writeFileSync(join(data, "config.json"), JSON.stringify({ features: { smartSetupChoices: false },
+      defaultModelSelection: { instanceId: "pi-agent", model: "fixture-model" },
+      instances: { "pi-agent": { driver: "pi-agent", config: { url: pi.url, protocol: "openai-completions", models: ["fixture-model"] } } } }));
     const proc = spawn(process.execPath, ["--import", pathToFileURL(join(ROOT, "server/testing/group-local-vm-hooks.mjs")).href,
-      "--import", pathToFileURL(join(ROOT, "server/testing/desktop-parent.mjs")).href, join(ROOT, "server/index.ts")], {
+      "--import", pathToFileURL(join(ROOT, "server/testing/desktop-parent.mjs")).href,
+      "--import", pathToFileURL(join(ROOT, "server/testing/pi-turn-trace.mjs")).href, join(ROOT, "server/index.ts")], {
       cwd: ROOT, env: {
         PATH: dirname(process.execPath), ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-        HOME: home, USERPROFILE: home, OMB_DATA_DIR: data, APPDATA: join(home, "appdata"), LOCALAPPDATA: join(home, "localappdata"),
-        TEMP: home, TMP: home, TMPDIR: home, OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(port + 1), OMB_STATIC_DIR: ui, OMB_TEST_VM_STATE: stateFile,
-        OMB_TEST_DESKTOP_CUA_CONNECTION: join(home, "user-data", "cua-connection.json"), OMB_COMPUTER_CALL_WAIT_MS: "4000", OMB_COMPUTER_CALL_ACT_WITHIN_MS: "1000",
-        OMB_COMPUTER_WAIT_MAX_MS: String(CEILING_MS),
+        HOME: home, USERPROFILE: home, AI_BOT_DATA_DIR: data, APPDATA: join(home, "appdata"), LOCALAPPDATA: join(home, "localappdata"),
+        TEMP: home, TMP: home, TMPDIR: home, AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1), AI_BOT_STATIC_DIR: ui, AI_BOT_TEST_VM_STATE: stateFile,
+        AI_BOT_TEST_DESKTOP_CUA_CONNECTION: join(home, "user-data", "cua-connection.json"), AI_BOT_COMPUTER_CALL_WAIT_MS: "4000", AI_BOT_COMPUTER_CALL_ACT_WITHIN_MS: "1000",
+        AI_BOT_COMPUTER_WAIT_MAX_MS: String(CEILING_MS),
+        AI_BOT_TEST_PI_TRACE: dumpFile, AI_BOT_TEST_PI_PROMPTS: join(data, "pi-prompts.jsonl"),
       }, stdio: ["ignore", "pipe", "pipe"],
     });
     child = proc;
@@ -518,6 +442,7 @@ itHost("T7 queues a root on the computer seat at the wait ceiling and continues 
       await waitForExit(child, { signal: "SIGTERM" });
     }
     rmSync(dumpFile, { force: true });
+    await pi?.close();
     await removeTempDir(home);
   }
 }, hostTimeout(120_000));
@@ -560,52 +485,15 @@ it("T8 Stop while parked on a credential card cancels the root and stops the car
   expect(await f.task(f.clive.id, job)).toMatchObject({ busy: false, activity: "idle" });
 }), hostTimeout(60_000));
 
-it("T8 Stop while parked on connector cards cancels the root and stops the cards; connecting afterwards is kept but starts nothing", async () => {
-  const composio = await composioStub();
-  try {
-    await scenario(async (f) => {
-      expect((await f.api("PUT", "/api/config", { composio: { apiKey: "ak_good" } })).status).toBe(200);
-      f.script(f.clive.id, { key: "C0", match: ["T8C-JOB"], readyFile: f.ready("c0"), gateFile: f.gate("c0"), reply: "T8C-ASKED: connect the apps." });
-      const job = f.clive.activeTaskId;
-      await f.say(f.clive.id, job, "T8C-JOB: wire up my mail and chat.");
-      await expect.poll(() => existsSync(f.ready("c0")), { timeout: 30_000 }).toBe(true);
-      const requested = await f.internal("/api/internal/connectors/request", { botId: f.clive.id, threadId: job, resumeKey: "t8-resume-key-0001", items: ["gmail", "slack"] }, f.token("composio"));
-      expect(requested.status, JSON.stringify(requested.body)).toBe(200);
-      const [gmail, slack] = requested.body.messageIds as string[];
-      f.open("c0");
-      await f.final(job, "T8C-ASKED");
-      await expect.poll(() => f.roots()[0]?.status, { timeout: 15_000 }).toBe("needs_input");
-      expect(f.roots()[0].cards).toEqual([gmail, slack]);
-      expect((await f.api("POST", `/api/bots/${f.clive.id}/interrupt`, { threadId: job })).status).toBe(200);
-      await expect.poll(() => f.roots()[0]?.status, { timeout: 15_000 }).toBe("cancelled");
-      const cards = async () => (await f.messages(job)).filter((message: any) => message.kind === "connector").map((message: any) => message.connector);
-      expect((await cards()).map((connector: any) => connector.stopped)).toEqual([true, true]);
-      composio.connect("gmail");
-      expect((await f.api("GET", `/api/bots/${f.clive.id}/connector-cards/${gmail}/status?threadId=${job}`)).body).toMatchObject({ connected: true });
-      composio.connect("slack");
-      expect((await f.api("GET", `/api/bots/${f.clive.id}/connector-cards/${slack}/status?threadId=${job}`)).body).toMatchObject({ connected: true });
-      expect((await f.api("POST", `/api/bots/${f.clive.id}/connector-cards/${gmail}/resume`, { threadId: job })).status).toBeLessThan(500);
-      await f.settle(1_500);
-      expect((await cards()).map((connector: any) => [connector.status, connector.stopped, connector.resumed])).toEqual([["connected", true, undefined], ["connected", true, undefined]]);
-      expect(f.roots()).toHaveLength(1);
-      expect(f.roots()[0]).toMatchObject({ status: "cancelled", outcome: "stopped", executions: 1 });
-      expect(f.turns(f.clive.id).map((record: any) => record.planKey)).toEqual(["C0"]);
-      expect(await failedLines(f, job)).toEqual([]);
-    }, { env: composio.env });
-  } finally {
-    await composio.close();
-  }
-}, hostTimeout(90_000));
-
 it("T8 Stop while parked on a sign-in card cancels the root and stops the card; Cancel afterwards is saved but starts nothing", () => scenario(async (f) => {
   await browserPlace(f);
-  f.script(f.clive.id, { key: "C0", match: ["T8S-JOB"], steps: [{ tool: "request_sign_in", arguments: { site: "https://example.com/dashboard", reason: "The dashboard is behind a login." } }], reply: "T8S-ASKED: sign in to example.com." });
+  f.script(f.clive.id, { key: "C0", match: ["T8S-JOB"], steps: [{ tool: "request_sign_in", arguments: { site: "https://example.com/dashboard", instruction: "Sign in to example.com.", kind: "sign_in", target: "browser" } }], reply: "T8S-ASKED: sign in to example.com." });
   const job = f.clive.activeTaskId;
   await f.say(f.clive.id, job, "T8S-JOB: check my example.com dashboard.");
   await f.final(job, "T8S-ASKED");
   await expect.poll(() => f.roots()[0]?.status, { timeout: 15_000 }).toBe("needs_input");
   const card = (await f.messages(job)).find((message: any) => message.kind === "signin");
-  expect(f.roots()[0]).toMatchObject({ cards: [card.id], question: expect.stringContaining("sign in to example.com") });
+  expect(f.roots()[0]).toMatchObject({ cards: [card.id], question: expect.stringContaining("Sign in to example.com.") });
   expect((await f.api("POST", `/api/bots/${f.clive.id}/interrupt`, { threadId: job })).status).toBe(200);
   await expect.poll(() => f.roots()[0]?.status, { timeout: 15_000 }).toBe("cancelled");
   const stopped = (await f.messages(job)).find((message: any) => message.id === card.id).signIn;
@@ -624,18 +512,18 @@ it("T8 Stop while parked on a sign-in card cancels the root and stops the card; 
   expect(await failedLines(f, job)).toEqual([]);
 }), hostTimeout(60_000));
 
-it("T9 parks the root on a sign-in card and runs it again with the signed-in line on Done", () => scenario(async (f) => {
+it("T9 parks the root on a sign-in card and resumes with the person's unverified Done claim", () => scenario(async (f) => {
   await browserPlace(f);
   f.script(f.clive.id,
     { key: "C1", match: [SIGNED_IN, "example.com"], reply: "T9-DONE: the dashboard is open." },
-    { key: "C0", match: ["T9-JOB"], steps: [{ tool: "request_sign_in", arguments: { site: "https://example.com/dashboard", reason: "The dashboard is behind a login." } }], reply: "T9-ASKED: sign in to example.com." });
+    { key: "C0", match: ["T9-JOB"], steps: [{ tool: "request_sign_in", arguments: { site: "https://example.com/dashboard", instruction: "Sign in to example.com.", kind: "sign_in", target: "browser" } }], reply: "T9-ASKED: sign in to example.com." });
   const job = f.clive.activeTaskId;
   await f.say(f.clive.id, job, "T9-JOB: check my example.com dashboard.");
   await f.final(job, "T9-ASKED");
   await expect.poll(() => f.roots()[0]?.status, { timeout: 15_000 }).toBe("needs_input");
   const card = (await f.messages(job)).find((message: any) => message.kind === "signin");
   const parked = f.roots()[0];
-  expect(parked).toMatchObject({ status: "needs_input", cards: [card.id], executions: 1, question: expect.stringContaining("sign in to example.com") });
+  expect(parked).toMatchObject({ status: "needs_input", cards: [card.id], executions: 1, question: expect.stringContaining("Sign in to example.com.") });
   expect(card.signIn.resumed).toBeUndefined();
   expect(await f.task(f.clive.id, job)).toMatchObject({ busy: false, activity: "waiting-on-you" });
   const done = await f.api("POST", `/api/bots/${f.clive.id}/sign-in-cards/${card.id}/done`, { threadId: job });
@@ -648,7 +536,9 @@ it("T9 parks the root on a sign-in card and runs it again with the signed-in lin
   expect(f.eventsOf(parked.id)).toEqual(expect.arrayContaining(["parked", "answered", "started", "settled"]));
   expect(f.turns(f.clive.id).map((record: any) => record.planKey)).toEqual(["C0", "C1"]);
   const answered = f.body(f.turn("C1")).trimStart();
-  expect(answered.startsWith(`${SIGNED_IN} example.com.`), answered.slice(0, 200)).toBe(true);
+  expect(answered.startsWith(SIGNED_IN), answered.slice(0, 200)).toBe(true);
+  expect(answered).toContain('"Sign in to example.com."');
+  expect(answered).toContain("their claim and is unverified");
   expect((await f.messages(job)).find((message: any) => message.id === card.id).signIn).toMatchObject({ done: true, resumed: true });
   expect((await f.api("POST", `/api/bots/${f.clive.id}/sign-in-cards/${card.id}/done`, { threadId: job })).body).toEqual({ done: true, resumed: true });
   await f.settle(500);
@@ -699,10 +589,11 @@ it("T10 parks a teammate's turn on its credential card, tells the Chief at once,
 }), hostTimeout(90_000));
 
 it("T11 does not rerun a cut turn that already pushed: the root ends with what it did, said once", async () => {
-  const home = mkdtempSync(join(tmpdir(), "omb-runtime-roots-outward-"));
+  const home = mkdtempSync(join(tmpdir(), "aibot-runtime-roots-outward-"));
   try {
     await scenario(async (f) => {
       const job = f.clive.activeTaskId;
+      expect((await f.api("PATCH", `/api/bots/${f.clive.id}`, { approvalMode: "full" })).status).toBe(200);
       await f.say(f.clive.id, job, "T11-JOB: push the release branch.");
       await expect.poll(async () => (await f.messages(job)).some((message: any) => message.kind === "activity" && message.tool?.name === "Bash" && message.tool.ok === true), { timeout: 30_000 }).toBe(true);
       await expect.poll(() => f.roots()[0]?.status, { timeout: 15_000 }).toBe("running");
@@ -719,7 +610,7 @@ it("T11 does not rerun a cut turn that already pushed: the root ends with what i
       expect(line.tool.name.startsWith("error: ")).toBe(true);
       expect(line.tool.name).toContain("git push");
       expect(await f.chips(job, RERUN_CHIP)).toHaveLength(0);
-      expect(await f.chips(job, "turn interrupted — OpenMausBot restarted")).toHaveLength(0);
+      expect(await f.chips(job, "turn interrupted — AI Bot restarted")).toHaveLength(0);
       await f.settle(1_500);
       expect(f.roots()).toHaveLength(1);
       expect(f.roots()[0]).toMatchObject({ status: "failed", executions: 1 });
@@ -736,7 +627,7 @@ it("T11 does not rerun a cut turn that already pushed: the root ends with what i
   }
 }, hostTimeout(90_000));
 
-const STALL_CLOCK = { OMB_TEST_STALL_CLOCK: "1" };
+const STALL_CLOCK = { AI_BOT_TEST_STALL_CLOCK: "1" };
 
 type CardState = { status?: string; stopped?: boolean; resumed?: boolean };
 type StallFixture = {
@@ -754,6 +645,7 @@ type StallFixture = {
 };
 
 const stallOverCards = async (f: StallFixture, job: string, ids: string[]) => {
+  await expect.poll(() => existsSync(join(f.dataDir, "c0.ready")), { timeout: 15_000 }).toBe(true);
   const marker = join(f.dataDir, "stall-turns");
   writeFileSync(marker, "now");
   try { await expect.poll(() => f.roots()[0]?.status, { timeout: 20_000 }).not.toBe("running"); } finally { rmSync(marker, { force: true }); }
@@ -778,12 +670,12 @@ const answerStartsNothing = async (f: StallFixture, job: string) => {
   await expect.poll(() => roots().map((row) => row.status), { timeout: 30_000 }).toEqual(["failed", "completed"]);
   expect(roots().map((row) => [row.outcome, row.executions])).toEqual([["stalled", 1], ["done", 1]]);
   expect(await f.said(job, "AFTER-ANSWER-DONE")).toBe(1);
-  expect(f.turns(f.clive.id).map((record) => record.planKey)).toEqual(["C-AFTER"]);
+  expect(f.turns(f.clive.id).map((record) => record.planKey)).toEqual(["C0", "C-AFTER"]);
 };
 
 it("T12 a turn the watchdog stops after it posted a credential card fails as stalled and stops the card", () => scenario(async (f) => {
   f.script(f.clive.id, { key: "C0", match: ["T12-JOB"], steps: [{ tool: "request_credential", arguments: { credential_id: "xaiApiKey", reason: "T12 fixture model" } }],
-    gateFile: f.gate("c0"), reply: "T12-LATE: never shown." });
+    readyFile: f.ready("c0"), gateFile: f.gate("c0"), reply: "T12-LATE: never shown." });
   const job = f.clive.activeTaskId;
   await f.say(f.clive.id, job, "T12-JOB: set up the Grok model; ask me for the key you need.");
   await expect.poll(async () => (await f.messages(job)).find((message: { kind: string }) => message.kind === "secret")?.id, { timeout: 30_000 }).toBeTruthy();
@@ -796,36 +688,10 @@ it("T12 a turn the watchdog stops after it posted a credential card fails as sta
   await answerStartsNothing(f, job);
 }, { fake: STALL_CLOCK }), hostTimeout(60_000));
 
-it("T12 a turn the watchdog stops after it posted connector cards fails as stalled and stops the cards", async () => {
-  const composio = await composioStub();
-  try {
-    await scenario(async (f) => {
-      expect((await f.api("PUT", "/api/config", { composio: { apiKey: "ak_good" } })).status).toBe(200);
-      f.script(f.clive.id, { key: "C0", match: ["T12C-JOB"], readyFile: f.ready("c0"), gateFile: f.gate("c0"), reply: "T12C-LATE: never shown." });
-      const job = f.clive.activeTaskId;
-      await f.say(f.clive.id, job, "T12C-JOB: wire up my mail and chat.");
-      await expect.poll(() => existsSync(f.ready("c0")), { timeout: 30_000 }).toBe(true);
-      const requested = await f.internal("/api/internal/connectors/request", { botId: f.clive.id, threadId: job, resumeKey: "t12-resume-key-0001", items: ["gmail", "slack"] }, f.token("composio"));
-      expect(requested.status, JSON.stringify(requested.body)).toBe(200);
-      const [gmail, slack] = requested.body.messageIds as string[];
-      await stallOverCards(f, job, [gmail, slack]);
-      composio.connect("gmail");
-      composio.connect("slack");
-      expect((await f.api("GET", `/api/bots/${f.clive.id}/connector-cards/${gmail}/status?threadId=${job}`)).body).toMatchObject({ connected: true });
-      expect((await f.api("GET", `/api/bots/${f.clive.id}/connector-cards/${slack}/status?threadId=${job}`)).body).toMatchObject({ connected: true });
-      await answerStartsNothing(f, job);
-      const cards = (await f.messages(job)).filter((message: { kind: string }) => message.kind === "connector").map((message: { connector: CardState }) => message.connector);
-      expect(cards.map((connector: CardState) => [connector.status, connector.stopped, connector.resumed])).toEqual([["connected", true, undefined], ["connected", true, undefined]]);
-    }, { env: composio.env, fake: STALL_CLOCK });
-  } finally {
-    await composio.close();
-  }
-}, hostTimeout(90_000));
-
 it("T12 a turn the watchdog stops after it posted a sign-in card fails as stalled and stops the card", () => scenario(async (f) => {
   await browserPlace(f);
-  f.script(f.clive.id, { key: "C0", match: ["T12S-JOB"], steps: [{ tool: "request_sign_in", arguments: { site: "https://example.com/dashboard", reason: "The dashboard is behind a login." } }],
-    gateFile: f.gate("c0"), reply: "T12S-LATE: never shown." });
+  f.script(f.clive.id, { key: "C0", match: ["T12S-JOB"], steps: [{ tool: "request_sign_in", arguments: { site: "https://example.com/dashboard", instruction: "Sign in to example.com.", kind: "sign_in", target: "browser" } }],
+    readyFile: f.ready("c0"), gateFile: f.gate("c0"), reply: "T12S-LATE: never shown." });
   const job = f.clive.activeTaskId;
   await f.say(f.clive.id, job, "T12S-JOB: check my example.com dashboard.");
   await expect.poll(async () => (await f.messages(job)).find((message: { kind: string }) => message.kind === "signin")?.id, { timeout: 30_000 }).toBeTruthy();

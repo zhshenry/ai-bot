@@ -275,8 +275,9 @@ describe("a bot's page as a compact card", () => {
     expect(footer.querySelector("[data-page-icon] svg")!.getAttribute("aria-hidden")).toBe("true");
   });
 
-  it("uses the retained catalog or English fallback for the card kind", () => {
-    expect(((chinese as Record<string, string>)["chat.preview.kind"] ?? english["chat.preview.kind"])).toBe("Page");
+  it("labels the card kind in Chinese and English", () => {
+    expect(chinese["chat.preview.kind"]).toBe("页面");
+    expect(english["chat.preview.kind"]).toBe("Page");
   });
 
   it("names the version once the page has been updated", async () => {

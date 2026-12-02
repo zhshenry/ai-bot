@@ -42,6 +42,7 @@ vi.mock("@/state/store", async (importOriginal) => {
 import { Sidebar } from "./Sidebar";
 const drawSidebar = (Sidebar as unknown as { type: (props: import("react").ComponentProps<typeof Sidebar>) => import("react").ReactNode }).type;
 import { SidebarNewChatPanel } from "./SidebarNewChatPanel";
+import { NewRoomPanel } from "./SidebarNewRoomPanel";
 
 type Props = { children?: ReactNode; className?: string; onClick?: () => void; [key: string]: unknown };
 function nodes(value: ReactNode): ReactElement<Props>[] {
@@ -79,7 +80,7 @@ function press(target: unknown) {
 }
 
 const menus = [
-  { name: "New or share", label: "New or share", item: "Add group" },
+  { name: "New or share", label: "New or share", item: "Add team" },
 ];
 const text = (tree: ReactElement<Props>[]) => tree.map((node) => Children.toArray(node.props.children).filter((child) => typeof child === "string").join(" ")).join(" ");
 
@@ -137,16 +138,18 @@ describe.each(menus)("sidebar header menu: $name", ({ label, item }) => {
   });
 });
 
-describe("sidebar header menu: New chat", () => {
-  it("leads the + menu and opens the New chat panel in its place", () => {
+describe("sidebar header group creation", () => {
+  it("opens the group-chat editor from the + menu without adding another Bot chat", () => {
     trigger("New or share").props.onClick!();
-    const first = render().find((node) => node.type === "button" && text([node]).includes("New chat"));
-    expect(first).toBeDefined();
-    expect(render().some((node) => node.type === SidebarNewChatPanel)).toBe(false);
-    first!.props.onClick!();
-    vi.stubGlobal("document", { body: {} });
+    const menu = render();
+    expect(text(menu)).not.toContain("New chat");
+    const newGroup = menu.find((node) => node.props.role === "menuitem" && text([node]).includes("New group chat"));
+    expect(newGroup).toBeDefined();
+    expect(menu.some((node) => node.type === NewRoomPanel)).toBe(false);
+    newGroup!.props.onClick!();
     const tree = render();
-    expect(tree.some((node) => node.type === SidebarNewChatPanel)).toBe(true);
-    expect(text(tree)).not.toContain("Add group");
+    expect(tree.some((node) => node.type === NewRoomPanel)).toBe(true);
+    expect(tree.some((node) => node.type === SidebarNewChatPanel)).toBe(false);
+    expect(text(tree)).not.toContain("Add team");
   });
 });

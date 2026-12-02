@@ -34,7 +34,7 @@ function writeStore(dir: string, rows: Array<[string, string]>): void {
 describe("Kiro sign-in", () => {
   let scratch: string;
   beforeEach(() => {
-    scratch = mkdtempSync(join(tmpdir(), "omb-kiro-sign-in-"));
+    scratch = mkdtempSync(join(tmpdir(), "aibot-kiro-sign-in-"));
   });
   afterEach(async () => {
     await removeTempDir(scratch);
@@ -42,7 +42,8 @@ describe("Kiro sign-in", () => {
 
   it("looks for Kiro's store in the system's local data folder on each platform", () => {
     const home = join(scratch, "home");
-    expect(kiroDataDir({ HOME: home }, "win32")).toBe(join(home, "Library", "Application Support", "kiro-cli"));
+    expect(kiroDataDir({ HOME: home }, "darwin")).toBe(join(home, ".local", "share", "kiro-cli"));
+    expect(kiroDataDir({ HOME: home }, "win32")).toBe(join(home, "AppData", "Local", "kiro-cli"));
     expect(kiroDataDir({ HOME: home }, "linux")).toBe(join(home, ".local", "share", "kiro-cli"));
     expect(kiroDataDir({ HOME: home, XDG_DATA_HOME: join(scratch, "data") }, "linux")).toBe(join(scratch, "data", "kiro-cli"));
     expect(kiroDataDir({ USERPROFILE: home, LOCALAPPDATA: join(scratch, "local") }, "win32")).toBe(join(scratch, "local", "kiro-cli"));
@@ -108,7 +109,7 @@ describe("Kiro ACP driver", () => {
 
   beforeEach(() => {
     ensureDirs();
-    scratch = mkdtempSync(join(tmpdir(), "omb-kiro-contract-"));
+    scratch = mkdtempSync(join(tmpdir(), "aibot-kiro-contract-"));
   });
   afterEach(async () => {
     recorder?.stop();
@@ -133,10 +134,13 @@ describe("Kiro ACP driver", () => {
   const configCalls = () => JSON.parse(readFileSync(join(scratch, "launch.json.config.json"), "utf8")) as Array<{ method: string; params: any }>;
   const autopilot = () => configCalls().filter((call) => call.params.configId === "autopilot").map((call) => call.params.value);
 
-  it("is a built-in engine in fresh and existing fleets", () => {
-    expect(BUILT_IN_DRIVERS.some((driver) => driver.driverKind === "kiroAgent")).toBe(true);
-    expect(instanceConfigs({}).kiro?.driver).toBe("kiroAgent");
-    expect(instanceConfigs({ instances: { claude: { driver: "claudeAgent" } } }).kiro?.driver).toBe("kiroAgent");
+  it("does not add a retired primary engine to fresh or existing fleets", () => {
+    expect(BUILT_IN_DRIVERS.some((driver) => driver.driverKind === "kiroAgent")).toBe(false);
+    expect(instanceConfigs({}).kiro).toBeUndefined();
+    expect(instanceConfigs({ instances: { claude: { driver: "claudeAgent" } } }).kiro).toBeUndefined();
+    const kept = instanceConfigs({ instances: { legacy: { driver: "kiroAgent" } } });
+    expect(kept.legacy?.driver).toBe("kiroAgent");
+    expect(kept["pi-agent"]?.driver).toBe("pi-agent");
     expect(KiroAgentDriver.metadata.displayName).toBe("Kiro");
     expect(KiroAgentDriver.models).toEqual({ default: "agent-default", options: [{ id: "agent-default", label: "Kiro default" }] });
   });

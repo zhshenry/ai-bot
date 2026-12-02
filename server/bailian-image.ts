@@ -7,12 +7,11 @@ const responseSchema = z.object({
   code: z.string().optional(),
   output: z.object({ choices: z.array(z.object({ message: z.object({ content: z.array(z.object({ image: z.string().optional() })) }) })) }).optional(),
 });
-const REFUSED_BEFORE_START = new Set(["InvalidApiKey", "AccessDenied", "Arrearage", "Throttling", "Throttling.RateQuota", "Throttling.AllocationQuota"]);
 
 export async function downloadBailianImage(body: unknown, fetchImpl: typeof fetch, signal: AbortSignal): Promise<GeneratedImage> {
   const parsed = responseSchema.safeParse(body);
   if (!parsed.success) throw new Error("Bailian returned an invalid image response");
-  if (parsed.data.code) throw Object.assign(new Error("Bailian rejected image generation. Check the key, model and account balance."), { status: 502, neverStarted: REFUSED_BEFORE_START.has(parsed.data.code) });
+  if (parsed.data.code) throw Object.assign(new Error("Bailian rejected image generation. Check the key, model and account balance."), { status: 502 });
   const raw = parsed.data.output?.choices[0]?.message.content.find((part) => part.image)?.image;
   let url: URL;
   try { url = new URL(raw ?? ""); } catch { throw new Error("Bailian returned no generated image"); }

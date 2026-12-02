@@ -1,0 +1,1418 @@
+{
+  "changed": [
+    {
+      "key": "approval.applied.teamMemory",
+      "before": {
+        "en": "{name} saved to group memory: {title}",
+        "zh": "{name} 已保存到分组记忆：{title}"
+      },
+      "after": {
+        "en": "{name} saved to team memory: {title}",
+        "zh": "{name} 已保存到团队记忆：{title}"
+      }
+    },
+    {
+      "key": "approval.applied.shareSkill",
+      "before": {
+        "en": "Share with group",
+        "zh": "共享给分组"
+      },
+      "after": {
+        "en": "Share with team",
+        "zh": "共享给团队"
+      }
+    },
+    {
+      "key": "approval.applied.sharedSkillNobody",
+      "before": {
+        "en": "shared with the group",
+        "zh": "已共享给分组"
+      },
+      "after": {
+        "en": "shared with the team",
+        "zh": "已共享给团队"
+      }
+    },
+    {
+      "key": "team.create",
+      "before": {
+        "en": "Create group",
+        "zh": "创建分组"
+      },
+      "after": {
+        "en": "Create team",
+        "zh": "创建团队"
+      }
+    },
+    {
+      "key": "team.name",
+      "before": {
+        "en": "Group name",
+        "zh": "分组名称"
+      },
+      "after": {
+        "en": "Team name",
+        "zh": "团队名称"
+      }
+    },
+    {
+      "key": "team.closeDialog",
+      "before": {
+        "en": "Close group dialog",
+        "zh": "关闭分组对话框"
+      },
+      "after": {
+        "en": "Close team dialog",
+        "zh": "关闭团队对话框"
+      }
+    },
+    {
+      "key": "team.duplicate",
+      "before": {
+        "en": "A group with that name already exists. Use Move bots on its group card.",
+        "zh": "已有同名分组。请使用该分组卡片上的「移动机器人」。"
+      },
+      "after": {
+        "en": "A team with that name already exists. Use Move bots on its team card.",
+        "zh": "已有同名团队。请使用该团队卡片上的「移动机器人」。"
+      }
+    },
+    {
+      "key": "team.createIntro",
+      "before": {
+        "en": "Start empty, or choose existing bots to move here.",
+        "zh": "创建空白分组，或选择要移至此处的现有机器人。"
+      },
+      "after": {
+        "en": "Start empty, or choose existing bots to move here.",
+        "zh": "创建空白团队，或选择要移至此处的现有机器人。"
+      }
+    },
+    {
+      "key": "team.manageIntro",
+      "before": {
+        "en": "Checked bots belong to this group. Uncheck a bot to move it to General.",
+        "zh": "勾选的机器人属于这个分组。取消勾选可将机器人移至默认分组。"
+      },
+      "after": {
+        "en": "Checked bots belong to this team. Uncheck a bot to move it to General.",
+        "zh": "勾选的机器人属于这个团队。取消勾选可将机器人移至默认团队。"
+      }
+    },
+    {
+      "key": "team.renameEmpty",
+      "before": {
+        "en": "Rename empty group",
+        "zh": "重命名空白分组"
+      },
+      "after": {
+        "en": "Rename empty team",
+        "zh": "重命名空白团队"
+      }
+    },
+    {
+      "key": "team.rename",
+      "before": {
+        "en": "Rename group",
+        "zh": "重命名分组"
+      },
+      "after": {
+        "en": "Rename team",
+        "zh": "重命名团队"
+      }
+    },
+    {
+      "key": "team.renameAria",
+      "before": {
+        "en": "Rename {name} group",
+        "zh": "重命名 {name} 分组"
+      },
+      "after": {
+        "en": "Rename {name} team",
+        "zh": "重命名 {name} 团队"
+      }
+    },
+    {
+      "key": "team.deleteEmpty",
+      "before": {
+        "en": "Delete empty group",
+        "zh": "删除空白分组"
+      },
+      "after": {
+        "en": "Delete empty team",
+        "zh": "删除空白团队"
+      }
+    },
+    {
+      "key": "team.deleteAria",
+      "before": {
+        "en": "Delete {name} group",
+        "zh": "删除 {name} 分组"
+      },
+      "after": {
+        "en": "Delete {name} team",
+        "zh": "删除 {name} 团队"
+      }
+    },
+    {
+      "key": "team.deleteTitle",
+      "before": {
+        "en": "Delete {name} group?",
+        "zh": "要删除 {name} 分组吗？"
+      },
+      "after": {
+        "en": "Delete {name} team?",
+        "zh": "要删除 {name} 团队吗？"
+      }
+    },
+    {
+      "key": "team.deleteDescription",
+      "before": {
+        "en": "This deletes the empty group and its shared instructions. This cannot be undone.",
+        "zh": "这会删除空白分组及其共享指示，且无法复原。"
+      },
+      "after": {
+        "en": "This deletes the empty team and its shared instructions. This cannot be undone.",
+        "zh": "这会删除空白团队及其共享指示，且无法复原。"
+      }
+    },
+    {
+      "key": "team.deleteKeepBotsDescription",
+      "before": {
+        "en": "Bots and group chats move to General with their conversations intact. The group and its shared instructions are deleted. This cannot be undone.",
+        "zh": "机器人和群组聊天会连同对话一起移至默认分组。分组及其共享指示会被删除，且无法撤销。"
+      },
+      "after": {
+        "en": "Bots and group chats move to General with their conversations intact. The team and its shared instructions are deleted. This cannot be undone.",
+        "zh": "机器人和群组聊天会连同对话一起移至默认团队。团队及其共享指示会被删除，且无法撤销。"
+      }
+    },
+    {
+      "key": "team.deleteKeepBotsSimple",
+      "before": {
+        "en": "Its bots and group chats stay, with their conversations, outside any group. The group and its shared instructions are deleted. This cannot be undone.",
+        "zh": "其中的机器人和群组聊天会连同对话一起保留，只是不再属于任何分组。分组及其共享指示会被删除，且无法复原。"
+      },
+      "after": {
+        "en": "Its bots and group chats stay, with their conversations, outside any team. The team and its shared instructions are deleted. This cannot be undone.",
+        "zh": "其中的机器人和群组聊天会连同对话一起保留，只是不再属于任何团队。团队及其共享指示会被删除，且无法复原。"
+      }
+    },
+    {
+      "key": "team.delete",
+      "before": {
+        "en": "Delete group",
+        "zh": "删除分组"
+      },
+      "after": {
+        "en": "Delete team",
+        "zh": "删除团队"
+      }
+    },
+    {
+      "key": "team.actions",
+      "before": {
+        "en": "Actions for {name} group",
+        "zh": "{name} 分组的操作"
+      },
+      "after": {
+        "en": "Actions for {name} team",
+        "zh": "{name} 团队的操作"
+      }
+    },
+    {
+      "key": "teamSettings.menu",
+      "before": {
+        "en": "Set for all bots in this group…",
+        "zh": "为此分组的所有机器人设置…"
+      },
+      "after": {
+        "en": "Set for all bots in this team…",
+        "zh": "为此团队的所有机器人设置…"
+      }
+    },
+    {
+      "key": "teamSettings.close",
+      "before": {
+        "en": "Close group settings",
+        "zh": "关闭分组设置"
+      },
+      "after": {
+        "en": "Close team settings",
+        "zh": "关闭团队设置"
+      }
+    },
+    {
+      "key": "teamSettings.intro",
+      "before": {
+        "en": "Applies to the {count} bots in this group, one bot at a time, with the same checks as each bot's own settings. Bots that would be refused are skipped and listed with the reason.",
+        "zh": "应用于此分组的 {count} 个机器人，逐个进行，检查规则与各机器人自己的设置相同。会被拒绝的机器人将被跳过，并列出原因。"
+      },
+      "after": {
+        "en": "Applies to the {count} bots in this team, one bot at a time, with the same checks as each bot's own settings. Bots that would be refused are skipped and listed with the reason.",
+        "zh": "应用于此团队的 {count} 个机器人，逐个进行，检查规则与各机器人自己的设置相同。会被拒绝的机器人将被跳过，并列出原因。"
+      }
+    },
+    {
+      "key": "team.organizationHint",
+      "before": {
+        "en": "Groups organize your bots and share instructions. Group chats bring bots into one conversation.",
+        "zh": "分组可整理机器人并共享指示；群组聊天则可让多个机器人参与同一段对话。"
+      },
+      "after": {
+        "en": "Teams organize your bots and share instructions. Group chats bring bots into one conversation.",
+        "zh": "团队可整理机器人并共享指示；群组聊天则可让多个机器人参与同一段对话。"
+      }
+    },
+    {
+      "key": "team.instructionsHint",
+      "before": {
+        "en": "Shared instructions shown to every bot in this group at the start of each turn. Only you can edit them.",
+        "zh": "每次回合开始时，这些共享指示都会显示给分组中的所有机器人。只有你可以编辑。"
+      },
+      "after": {
+        "en": "Shared instructions shown to every bot in this team at the start of each turn. Only you can edit them.",
+        "zh": "每次回合开始时，这些共享指示都会显示给团队中的所有机器人。只有你可以编辑。"
+      }
+    },
+    {
+      "key": "team.memory",
+      "before": {
+        "en": "Group memory",
+        "zh": "分组记忆"
+      },
+      "after": {
+        "en": "Team memory",
+        "zh": "团队记忆"
+      }
+    },
+    {
+      "key": "team.memoryFor",
+      "before": {
+        "en": "{name} group memory",
+        "zh": "{name} 分组记忆"
+      },
+      "after": {
+        "en": "{name} team memory",
+        "zh": "{name} 团队记忆"
+      }
+    },
+    {
+      "key": "sidebar.section.channels",
+      "before": {
+        "en": "Group chats",
+        "zh": "群组聊天"
+      },
+      "after": {
+        "en": "Group chats",
+        "zh": "群组聊天"
+      }
+    },
+    {
+      "key": "sidebar.section.moveToContext",
+      "before": {
+        "en": "Move to group",
+        "zh": "移至分组"
+      },
+      "after": {
+        "en": "Move to team",
+        "zh": "移至团队"
+      }
+    },
+    {
+      "key": "sidebar.section.newContext",
+      "before": {
+        "en": "New group…",
+        "zh": "添加分组…"
+      },
+      "after": {
+        "en": "New team…",
+        "zh": "添加团队…"
+      }
+    },
+    {
+      "key": "sidebar.section.newContextAria",
+      "before": {
+        "en": "New group name",
+        "zh": "新分组名称"
+      },
+      "after": {
+        "en": "New team name",
+        "zh": "新团队名称"
+      }
+    },
+    {
+      "key": "sidebar.section.removeFromDepartment",
+      "before": {
+        "en": "Remove from group",
+        "zh": "移出分组"
+      },
+      "after": {
+        "en": "Remove from team",
+        "zh": "移出团队"
+      }
+    },
+    {
+      "key": "sidebar.section.newName",
+      "before": {
+        "en": "New group",
+        "zh": "新分组"
+      },
+      "after": {
+        "en": "New team",
+        "zh": "新团队"
+      }
+    },
+    {
+      "key": "sidebar.addDepartment",
+      "before": {
+        "en": "Add group",
+        "zh": "添加分组"
+      },
+      "after": {
+        "en": "Add team",
+        "zh": "添加团队"
+      }
+    },
+    {
+      "key": "sidebar.newChannel.context",
+      "before": {
+        "en": "Group (optional): Work, Personal, Client…",
+        "zh": "分组（选填）：工作、个人、客户…"
+      },
+      "after": {
+        "en": "Team (optional): Work, Personal, Client…",
+        "zh": "团队（选填）：工作、个人、客户…"
+      }
+    },
+    {
+      "key": "sidebar.newChannel.contextAria",
+      "before": {
+        "en": "Group chat group",
+        "zh": "群组聊天分组"
+      },
+      "after": {
+        "en": "Team for group chat",
+        "zh": "群组聊天所属团队"
+      }
+    },
+    {
+      "key": "sidebar.bot.moveToSection",
+      "before": {
+        "en": "Move to group",
+        "zh": "移至分组"
+      },
+      "after": {
+        "en": "Move to team",
+        "zh": "移至团队"
+      }
+    },
+    {
+      "key": "sidebar.confirm.deleteBody",
+      "before": {
+        "en": "This permanently removes {name}, its conversations, files, memory, automations, and any desktop it owns, with that desktop's files and browser sign-ins. Shared group desktops stay. This cannot be undone.",
+        "zh": "这会永久删除 {name}、它的对话、文件、记忆、自动化，以及该机器人拥有的所有桌面，包括这些桌面上的文件和浏览器登录信息。分组共享的桌面会保留。此操作无法撤销。"
+      },
+      "after": {
+        "en": "This permanently removes {name}, its conversations, files, memory, automations, and any desktop it owns, with that desktop's files and browser sign-ins. Shared team desktops stay. This cannot be undone.",
+        "zh": "这会永久删除 {name}、它的对话、文件、记忆、自动化，以及该机器人拥有的所有桌面，包括这些桌面上的文件和浏览器登录信息。团队共享的桌面会保留。此操作无法撤销。"
+      }
+    },
+    {
+      "key": "sidebar.section.deleteAria",
+      "before": {
+        "en": "Delete {name} group",
+        "zh": "删除 {name} 分组"
+      },
+      "after": {
+        "en": "Delete {name} team",
+        "zh": "删除 {name} 团队"
+      }
+    },
+    {
+      "key": "composer.mention.team",
+      "before": {
+        "en": "Group",
+        "zh": "分组"
+      },
+      "after": {
+        "en": "Team",
+        "zh": "团队"
+      }
+    },
+    {
+      "key": "composer.mention.teamOne",
+      "before": {
+        "en": "1 bot in this group",
+        "zh": "此分组中有 1 个机器人"
+      },
+      "after": {
+        "en": "1 bot in this team",
+        "zh": "此团队中有 1 个机器人"
+      }
+    },
+    {
+      "key": "composer.mention.teamMany",
+      "before": {
+        "en": "{count} bots in this group",
+        "zh": "此分组中有 {count} 个机器人"
+      },
+      "after": {
+        "en": "{count} bots in this team",
+        "zh": "此团队中有 {count} 个机器人"
+      }
+    },
+    {
+      "key": "permissions.chief.active",
+      "before": {
+        "en": "This is the primary contact for {section}. It can create and coordinate specialists in this group, then combine their work into one answer.",
+        "zh": "这是 {section} 的主要联系人。它可以创建并协调本分组的专业机器人，再把它们的工作汇总成一个答案。"
+      },
+      "after": {
+        "en": "This is the primary contact for {section}. It can create and coordinate specialists in this team, then combine their work into one answer.",
+        "zh": "这是 {section} 的主要联系人。它可以创建并协调本团队的专业机器人，再把它们的工作汇总成一个答案。"
+      }
+    },
+    {
+      "key": "permissions.chief.make",
+      "before": {
+        "en": "Make this bot the primary contact for the {section} group.",
+        "zh": "将这个机器人设为 {section} 分组的主要联系人。"
+      },
+      "after": {
+        "en": "Make this bot the primary contact for the {section} team.",
+        "zh": "将这个机器人设为 {section} 团队的主要联系人。"
+      }
+    },
+    {
+      "key": "settings.experimental.shareSkills",
+      "before": {
+        "en": "Share learned skills with the group",
+        "zh": "与分组共享学到的技能"
+      },
+      "after": {
+        "en": "Share learned skills with the team",
+        "zh": "与团队共享学到的技能"
+      }
+    },
+    {
+      "key": "settings.experimental.shareSkillsDetail",
+      "before": {
+        "en": "When a bot learns or improves a skill, it moves into the skills library and every bot in the same group gets it. Conversations already running hear about it on their next message; new ones list it. A teammate with its own skill of that name keeps it.",
+        "zh": "当机器人学到或改进一项技能时，该技能会进入技能库，同一分组的所有机器人都会获得它。正在进行的对话会在下一条消息时得知，新对话会直接列出。同名技能的机器人成员会保留自己的那一份。"
+      },
+      "after": {
+        "en": "When a bot learns or improves a skill, it moves into the skills library and every bot in the same team gets it. Conversations already running hear about it on their next message; new ones list it. A teammate with its own skill of that name keeps it.",
+        "zh": "当机器人学到或改进一项技能时，该技能会进入技能库，同一团队的所有机器人都会获得它。正在进行的对话会在下一条消息时得知，新对话会直接列出。同名技能的机器人成员会保留自己的那一份。"
+      }
+    },
+    {
+      "key": "settings.experimental.shareSkillsAria",
+      "before": {
+        "en": "How learned skills are shared with the group",
+        "zh": "学到的技能如何与分组共享"
+      },
+      "after": {
+        "en": "How learned skills are shared with the team",
+        "zh": "学到的技能如何与团队共享"
+      }
+    },
+    {
+      "key": "botPanel.page.team",
+      "before": {
+        "en": "Group",
+        "zh": "分组"
+      },
+      "after": {
+        "en": "Team",
+        "zh": "团队"
+      }
+    },
+    {
+      "key": "botPanel.page.chiefTeams",
+      "before": {
+        "en": "Additional groups",
+        "zh": "额外负责的分组"
+      },
+      "after": {
+        "en": "Additional teams",
+        "zh": "额外负责的团队"
+      }
+    },
+    {
+      "key": "canvas.description",
+      "before": {
+        "en": "Your bots, their groups, and how they work together.",
+        "zh": "你的机器人、所属分组，以及彼此的协作方式。"
+      },
+      "after": {
+        "en": "Your bots, their teams, and how they work together.",
+        "zh": "你的机器人、所属团队，以及彼此的协作方式。"
+      }
+    },
+    {
+      "key": "canvas.teamRegion",
+      "before": {
+        "en": "{name} group",
+        "zh": "{name} 分组"
+      },
+      "after": {
+        "en": "{name} team",
+        "zh": "{name} 团队"
+      }
+    },
+    {
+      "key": "canvas.teamComputer",
+      "before": {
+        "en": "Desktop for {team} group: {name}",
+        "zh": "{name} 的 {team} 分组桌面"
+      },
+      "after": {
+        "en": "Desktop for {team} team: {name}",
+        "zh": "{name} 的 {team} 团队桌面"
+      }
+    },
+    {
+      "key": "canvas.arrange",
+      "before": {
+        "en": "Arrange {name} group",
+        "zh": "排列 {name} 分组"
+      },
+      "after": {
+        "en": "Arrange {name} team",
+        "zh": "排列 {name} 团队"
+      }
+    },
+    {
+      "key": "canvas.arrangeHint",
+      "before": {
+        "en": "Drag to arrange. Arrow keys move this group; Shift moves farther.",
+        "zh": "拖动以排列。使用方向键移动分组；按住 Shift 可移动较远。"
+      },
+      "after": {
+        "en": "Drag to arrange. Arrow keys move this team; Shift moves farther.",
+        "zh": "拖动以排列。使用方向键移动团队；按住 Shift 可移动较远。"
+      }
+    },
+    {
+      "key": "canvas.arrangedBot",
+      "before": {
+        "en": "{name} arranged in {team}. Group membership is unchanged.",
+        "zh": "已在 {team} 中排列 {name}。分组成员不变。"
+      },
+      "after": {
+        "en": "{name} arranged in {team}. Team membership is unchanged.",
+        "zh": "已在 {team} 中排列 {name}。团队成员不变。"
+      }
+    },
+    {
+      "key": "canvas.moveBot",
+      "before": {
+        "en": "Move {name} to {team} · changes group membership",
+        "zh": "将 {name} 移至 {team} · 会变更分组成员"
+      },
+      "after": {
+        "en": "Move {name} to {team} · changes team membership",
+        "zh": "将 {name} 移至 {team} · 会变更团队成员"
+      }
+    },
+    {
+      "key": "canvas.moveCancelled",
+      "before": {
+        "en": "Move cancelled. Group membership is unchanged.",
+        "zh": "已取消移动。分组成员不变。"
+      },
+      "after": {
+        "en": "Move cancelled. Team membership is unchanged.",
+        "zh": "已取消移动。团队成员不变。"
+      }
+    },
+    {
+      "key": "canvas.manageTeam",
+      "before": {
+        "en": "Manage {name} group",
+        "zh": "管理 {name} 分组"
+      },
+      "after": {
+        "en": "Manage {name} team",
+        "zh": "管理 {name} 团队"
+      }
+    },
+    {
+      "key": "canvas.dropHere",
+      "before": {
+        "en": "Drag bots here, or add existing bots from the group menu.",
+        "zh": "将机器人拖动至此，或从分组菜单添加现有机器人。"
+      },
+      "after": {
+        "en": "Drag bots here, or add existing bots from the team menu.",
+        "zh": "将机器人拖动至此，或从团队菜单添加现有机器人。"
+      }
+    },
+    {
+      "key": "canvas.hint",
+      "before": {
+        "en": "Drag within a group to arrange · Drop in another group to move · Scroll to pan",
+        "zh": "在分组内拖动以排列 · 拖至另一个分组以移动 · 滚动以平移"
+      },
+      "after": {
+        "en": "Drag within a team to arrange · Drop in another team to move · Scroll to pan",
+        "zh": "在团队内拖动以排列 · 拖至另一个团队以移动 · 滚动以平移"
+      }
+    },
+    {
+      "key": "canvas.fit",
+      "before": {
+        "en": "Fit groups to view",
+        "zh": "缩放以查看所有分组"
+      },
+      "after": {
+        "en": "Fit teams to view",
+        "zh": "缩放以查看所有团队"
+      }
+    },
+    {
+      "key": "canvas.fitHint",
+      "before": {
+        "en": "Fit groups to view (0)",
+        "zh": "缩放以查看所有分组（0）"
+      },
+      "after": {
+        "en": "Fit teams to view (0)",
+        "zh": "缩放以查看所有团队（0）"
+      }
+    },
+    {
+      "key": "canvas.moveConfirmBody",
+      "before": {
+        "en": "This changes the bot's home group and shared instructions, not just its position. Its conversations and model stay with it. To arrange visually, drag within the same group.",
+        "zh": "这会更改机器人的所属分组和共享指示，而不只是它的位置。它的对话和模型会随它一起移动。若只想调整摆放，请在同一分组内拖动。"
+      },
+      "after": {
+        "en": "This changes the bot's home team and shared instructions, not just its position. Its conversations and model stay with it. To arrange visually, drag within the same team.",
+        "zh": "这会更改机器人的所属团队和共享指示，而不只是它的位置。它的对话和模型会随它一起移动。若只想调整摆放，请在同一团队内拖动。"
+      }
+    },
+    {
+      "key": "mapComposer.placeholder",
+      "before": {
+        "en": "Message your bots: tag one with @, a group, or @everyone",
+        "zh": "给机器人发消息：用 @ 标记一个机器人、一个分组或 @everyone"
+      },
+      "after": {
+        "en": "Message your bots: tag one with @, a team, or @everyone",
+        "zh": "给机器人发消息：用 @ 标记一个机器人、一个团队或 @everyone"
+      }
+    },
+    {
+      "key": "team.instructionsFactHint",
+      "before": {
+        "en": "Keep durable group facts here. Private notes stay in each bot's own Memory.",
+        "zh": "在此记录分组中长期有效的事实。私人笔记请留在各机器人自己的记忆中。"
+      },
+      "after": {
+        "en": "Keep durable team facts here. Private notes stay in each bot's own Memory.",
+        "zh": "在此记录团队中长期有效的事实。私人笔记请留在各机器人自己的记忆中。"
+      }
+    },
+    {
+      "key": "canvasComputers.hint",
+      "before": {
+        "en": "Drag a desktop onto a group, or choose its group below. Bots on Auto will use it.",
+        "zh": "把桌面拖到某个分组上，或在下方选择它的分组。设为自动的机器人会使用它。"
+      },
+      "after": {
+        "en": "Drag a desktop onto a team, or choose its team below. Bots on Auto will use it.",
+        "zh": "把桌面拖到某个团队上，或在下方选择它的团队。设为自动的机器人会使用它。"
+      }
+    },
+    {
+      "key": "canvasComputers.createHint",
+      "before": {
+        "en": "Creates a cloud desktop in your connected boat.dev account. Your Boat plan and usage charges apply. It stays unassigned until you choose a group.",
+        "zh": "在你已连接的 boat.dev 账户中创建云端桌面。会产生你的 Boat 方案及用量费用。在你选择分组之前，它保持未分配状态。"
+      },
+      "after": {
+        "en": "Creates a cloud desktop in your connected boat.dev account. Your Boat plan and usage charges apply. It stays unassigned until you choose a team.",
+        "zh": "在你已连接的 boat.dev 账户中创建云端桌面。会产生你的 Boat 方案及用量费用。在你选择团队之前，它保持未分配状态。"
+      }
+    },
+    {
+      "key": "canvasComputers.dragToTeam",
+      "before": {
+        "en": "Drag {name} to a group",
+        "zh": "把 {name} 拖到某个分组"
+      },
+      "after": {
+        "en": "Drag {name} to a team",
+        "zh": "把 {name} 拖到某个团队"
+      }
+    },
+    {
+      "key": "canvasComputers.teamFor",
+      "before": {
+        "en": "Group for {name}",
+        "zh": "{name} 所在的分组"
+      },
+      "after": {
+        "en": "Team for {name}",
+        "zh": "{name} 所在的团队"
+      }
+    },
+    {
+      "key": "canvasComputers.unassignHint",
+      "before": {
+        "en": "Unassign to move to another group.",
+        "zh": "先取消分配才能移到其他分组。"
+      },
+      "after": {
+        "en": "Unassign to move to another team.",
+        "zh": "先取消分配才能移到其他团队。"
+      }
+    },
+    {
+      "key": "canvasComputers.unassignBeforeMove",
+      "before": {
+        "en": "Unassign {computer} from {team} before moving it to another group. Its files and signed-in accounts stay on that desktop.",
+        "zh": "将 {computer} 移到其他分组之前，请先从 {team} 取消分配。它的文件和已登录的账户会留在那台桌面上。"
+      },
+      "after": {
+        "en": "Unassign {computer} from {team} before moving it to another team. Its files and signed-in accounts stay on that desktop.",
+        "zh": "将 {computer} 移到其他团队之前，请先从 {team} 取消分配。它的文件和已登录的账户会留在那台桌面上。"
+      }
+    },
+    {
+      "key": "canvasComputers.unassignBeforeMoving",
+      "before": {
+        "en": "Unassign before moving to another group",
+        "zh": "请先取消分配，再移到其他分组"
+      },
+      "after": {
+        "en": "Unassign before moving to another team",
+        "zh": "请先取消分配，再移到其他团队"
+      }
+    },
+    {
+      "key": "canvasComputers.dropOntoTeam",
+      "before": {
+        "en": "Drop onto a group",
+        "zh": "拖到某个分组上"
+      },
+      "after": {
+        "en": "Drop onto a team",
+        "zh": "拖到某个团队上"
+      }
+    },
+    {
+      "key": "canvasComputers.unassignBody",
+      "before": {
+        "en": "This removes the group default. It does not stop or delete the machine, its files, or its logins. Review the bots' Auto routing before their next task.",
+        "zh": "这会移除分组默认设置。它不会停止或删除这台机器、它的文件或它的登录信息。请在机器人下次执行任务前检查它们的「自动」路由设置。"
+      },
+      "after": {
+        "en": "This removes the team default. It does not stop or delete the machine, its files, or its logins. Review the bots' Auto routing before their next task.",
+        "zh": "这会移除团队默认设置。它不会停止或删除这台机器、它的文件或它的登录信息。请在机器人下次执行任务前检查它们的「自动」路由设置。"
+      }
+    },
+    {
+      "key": "canvasComputers.assignBody",
+      "before": {
+        "en": "Bots on Auto in this group will share this desktop's files and signed-in accounts. Bots with their own Works on setting keep it. Only one bot can use the desktop at a time. This doesn't move {app} itself or turn on 24/7 hosting.",
+        "zh": "这个分组中设为自动的机器人会共享这台桌面的文件和已登录的账户。有自己「运行位置」设置的机器人会保留该设置。同一时间只能有一个机器人使用这台桌面。这不会移动 {app} 本身，也不会开启全天候托管。"
+      },
+      "after": {
+        "en": "Bots on Auto in this team will share this desktop's files and signed-in accounts. Bots with their own Works on setting keep it. Only one bot can use the desktop at a time. This doesn't move {app} itself or turn on 24/7 hosting.",
+        "zh": "这个团队中设为自动的机器人会共享这台桌面的文件和已登录的账户。有自己「运行位置」设置的机器人会保留该设置。同一时间只能有一个机器人使用这台桌面。这不会移动 {app} 本身，也不会开启全天候托管。"
+      }
+    },
+    {
+      "key": "place.view.autoTeam.line",
+      "before": {
+        "en": "Uses {computer}, the cloud desktop this group shares.",
+        "zh": "使用 {computer}，也就是这个分组共享的云端桌面。"
+      },
+      "after": {
+        "en": "Uses {computer}, the cloud desktop this team shares.",
+        "zh": "使用 {computer}，也就是这个团队共享的云端桌面。"
+      }
+    },
+    {
+      "key": "newBot.team",
+      "before": {
+        "en": "Group",
+        "zh": "分组"
+      },
+      "after": {
+        "en": "Team",
+        "zh": "团队"
+      }
+    },
+    {
+      "key": "botAccess.teams.description",
+      "before": {
+        "en": "{name} can already talk to every bot, in any group. Pick the other groups it's also in charge of as Chief of Staff: it looks after their bots, hears about their problems, and can suggest changes to how they're set up. Its own group is always included.",
+        "zh": "{name} 已经可以与任何分组的每个机器人交谈。选择它作为总BOT另外负责的分组：它会照看这些分组的机器人、了解它们遇到的问题，并可以建议调整它们的设置。它自己的分组始终包含在内。"
+      },
+      "after": {
+        "en": "{name} can already talk to every bot, in any team. Pick the other teams it's also in charge of as Chief of Staff: it looks after their bots, hears about their problems, and can suggest changes to how they're set up. Its own team is always included.",
+        "zh": "{name} 已经可以与任何团队的每个机器人交谈。选择它作为总BOT另外负责的团队：它会照看这些团队的机器人、了解它们遇到的问题，并可以建议调整它们的设置。它自己的团队始终包含在内。"
+      }
+    },
+    {
+      "key": "botAccess.teams.legend",
+      "before": {
+        "en": "Groups {name} is in charge of",
+        "zh": "{name} 负责的分组"
+      },
+      "after": {
+        "en": "Teams {name} is in charge of",
+        "zh": "{name} 负责的团队"
+      }
+    },
+    {
+      "key": "botAccess.teams.empty",
+      "before": {
+        "en": "There are no other groups yet.",
+        "zh": "还没有其他分组。"
+      },
+      "after": {
+        "en": "There are no other teams yet.",
+        "zh": "还没有其他团队。"
+      }
+    },
+    {
+      "key": "botAccess.teams.save",
+      "before": {
+        "en": "Save groups",
+        "zh": "保存分组"
+      },
+      "after": {
+        "en": "Save teams",
+        "zh": "保存团队"
+      }
+    },
+    {
+      "key": "teamMemory.title",
+      "before": {
+        "en": "{name} group memory",
+        "zh": "{name} 分组记忆"
+      },
+      "after": {
+        "en": "{name} team memory",
+        "zh": "{name} 团队记忆"
+      }
+    },
+    {
+      "key": "teamMemory.description",
+      "before": {
+        "en": "People, places, decisions and terms every bot in this group shares. Every bot proposal waits for an admin's review before it is shared. Your own additions are shared immediately. Edit or remove anything.",
+        "zh": "这个分组的每个机器人共享的人物、地点、决策和术语。机器人提出的内容需经管理员审核后才会共享；你自己添加的内容会立即共享。你可以编辑或删除任何内容。"
+      },
+      "after": {
+        "en": "People, places, decisions and terms every bot in this team shares. Every bot proposal waits for an admin's review before it is shared. Your own additions are shared immediately. Edit or remove anything.",
+        "zh": "这个团队的每个机器人共享的人物、地点、决策和术语。机器人提出的内容需经管理员审核后才会共享；你自己添加的内容会立即共享。你可以编辑或删除任何内容。"
+      }
+    },
+    {
+      "key": "teamMemory.close",
+      "before": {
+        "en": "Close group memory",
+        "zh": "关闭分组记忆"
+      },
+      "after": {
+        "en": "Close team memory",
+        "zh": "关闭团队记忆"
+      }
+    },
+    {
+      "key": "teamMemory.loading",
+      "before": {
+        "en": "Loading group memory",
+        "zh": "正在加载分组记忆"
+      },
+      "after": {
+        "en": "Loading team memory",
+        "zh": "正在加载团队记忆"
+      }
+    },
+    {
+      "key": "botOverview.line.talksToAll",
+      "before": {
+        "en": "Can talk to all {count} other bots, in any group.",
+        "zh": "可以与任何分组的其他 {count} 个机器人交谈。"
+      },
+      "after": {
+        "en": "Can talk to all {count} other bots, in any team.",
+        "zh": "可以与任何团队的其他 {count} 个机器人交谈。"
+      }
+    },
+    {
+      "key": "botOverview.line.alsoInCharge",
+      "before": {
+        "en": "Also in charge of these groups: {departments}.",
+        "zh": "另外负责这些分组：{departments}。"
+      },
+      "after": {
+        "en": "Also in charge of these teams: {departments}.",
+        "zh": "另外负责这些团队：{departments}。"
+      }
+    },
+    {
+      "key": "serverError.department.moveChiefConflict",
+      "before": {
+        "en": "A group can have only one Chief of Staff. Change the Chief before moving this bot.",
+        "zh": "一个分组只能有一位总BOT。迁移这个机器人之前请先更换总BOT。"
+      },
+      "after": {
+        "en": "A team can have only one Chief of Staff. Change the Chief before moving this bot.",
+        "zh": "一个团队只能有一位总BOT。迁移这个机器人之前请先更换总BOT。"
+      }
+    },
+    {
+      "key": "serverError.department.membershipChanged",
+      "before": {
+        "en": "Group membership changed. Reopen the dialog and try again.",
+        "zh": "分组成员有变化。请重新打开对话框后重试。"
+      },
+      "after": {
+        "en": "Team membership changed. Reopen the dialog and try again.",
+        "zh": "团队成员有变化。请重新打开对话框后重试。"
+      }
+    },
+    {
+      "key": "serverError.department.chiefResponsibility",
+      "before": {
+        "en": "Only a Chief of Staff can be made responsible for additional groups",
+        "zh": "只有总BOT才能被指派负责额外的分组"
+      },
+      "after": {
+        "en": "Only a Chief of Staff can be made responsible for additional teams",
+        "zh": "只有总BOT才能被指派负责额外的团队"
+      }
+    },
+    {
+      "key": "serverError.department.confirmResponsibility",
+      "before": {
+        "en": "Confirm which additional groups this Chief is responsible for (acknowledgePeerScope)",
+        "zh": "确认这位总BOT负责哪些额外分组（acknowledgePeerScope）"
+      },
+      "after": {
+        "en": "Confirm which additional teams this Chief is responsible for (acknowledgePeerScope)",
+        "zh": "确认这位总BOT负责哪些额外团队（acknowledgePeerScope）"
+      }
+    },
+    {
+      "key": "serverError.owner.departmentAdmin",
+      "before": {
+        "en": "Only {team}'s admins can set who a group's bots report to.",
+        "zh": "只有 {team} 的管理员才能设置分组的机器人向谁汇报。"
+      },
+      "after": {
+        "en": "Only {team}'s admins can set who a team's bots report to.",
+        "zh": "只有 {team} 的管理员才能设置团队的机器人向谁汇报。"
+      }
+    },
+    {
+      "key": "serverError.department.readFailed",
+      "before": {
+        "en": "Saved groups and shared instructions could not be read; the existing file was left unchanged",
+        "zh": "无法读取已保存的分组和共享指令；原有文件保持不变"
+      },
+      "after": {
+        "en": "Saved teams and shared instructions could not be read; the existing file was left unchanged",
+        "zh": "无法读取已保存的团队和共享指令；原有文件保持不变"
+      }
+    },
+    {
+      "key": "serverError.department.duplicate",
+      "before": {
+        "en": "A group with that name already exists",
+        "zh": "已有同名分组"
+      },
+      "after": {
+        "en": "A team with that name already exists",
+        "zh": "已有同名团队"
+      }
+    },
+    {
+      "key": "serverError.department.renameBusy",
+      "before": {
+        "en": "Stop this group's active work before renaming it",
+        "zh": "重命名之前请先停止这个分组正在进行的工作"
+      },
+      "after": {
+        "en": "Stop this team's active work before renaming it",
+        "zh": "重命名之前请先停止这个团队正在进行的工作"
+      }
+    },
+    {
+      "key": "serverError.department.emptyFirst",
+      "before": {
+        "en": "Move all bots (including archived bots) and group chats out of this group first",
+        "zh": "请先把所有机器人（包括已归档的机器人）和群聊移出这个分组"
+      },
+      "after": {
+        "en": "Move all bots (including archived bots) and group chats out of this team first",
+        "zh": "请先把所有机器人（包括已归档的机器人）和群聊移出这个团队"
+      }
+    },
+    {
+      "key": "serverError.department.deleteBusy",
+      "before": {
+        "en": "Stop this group's active work before deleting it",
+        "zh": "删除之前请先停止这个分组正在进行的工作"
+      },
+      "after": {
+        "en": "Stop this team's active work before deleting it",
+        "zh": "删除之前请先停止这个团队正在进行的工作"
+      }
+    },
+    {
+      "key": "serverError.department.generalChief",
+      "before": {
+        "en": "General already has a Chief of Staff. Move or change this group's Chief before deleting it",
+        "zh": "“通用”已经有总BOT了。删除这个分组之前，请先迁移或更换它的总BOT"
+      },
+      "after": {
+        "en": "General already has a Chief of Staff. Move or change this team's Chief before deleting it",
+        "zh": "“通用”已经有总BOT了。删除这个团队之前，请先迁移或更换它的总BOT"
+      }
+    },
+    {
+      "key": "settings.experimental.shareSkillsShort",
+      "before": {
+        "en": "A skill a bot learns goes to the library, and every bot in its group gets it.",
+        "zh": "机器人学会的技能会进入技能库，同分组的每个机器人都会获得。"
+      },
+      "after": {
+        "en": "A skill a bot learns goes to the library, and every bot in its team gets it.",
+        "zh": "机器人学会的技能会进入技能库，同团队的每个机器人都会获得。"
+      }
+    },
+    {
+      "key": "serverError.department.chiefOnlyExtra",
+      "before": {
+        "en": "Only a Chief may manage existing additional groups",
+        "zh": "只有总BOT可以管理已有的附加分组"
+      },
+      "after": {
+        "en": "Only a Chief may manage existing additional teams",
+        "zh": "只有总BOT可以管理已有的附加团队"
+      }
+    },
+    {
+      "key": "serverError.department.confirmExtra",
+      "before": {
+        "en": "Confirm additional group access (acknowledgePeerScope)",
+        "zh": "确认附加分组的权限（acknowledgePeerScope）"
+      },
+      "after": {
+        "en": "Confirm additional team access (acknowledgePeerScope)",
+        "zh": "确认附加团队的权限（acknowledgePeerScope）"
+      }
+    },
+    {
+      "key": "serverError.department.notFound",
+      "before": {
+        "en": "No such group",
+        "zh": "没有这个分组"
+      },
+      "after": {
+        "en": "No such team",
+        "zh": "没有这个团队"
+      }
+    },
+    {
+      "key": "serverError.department.missing",
+      "before": {
+        "en": "no such group",
+        "zh": "没有这个分组"
+      },
+      "after": {
+        "en": "no such team",
+        "zh": "没有这个团队"
+      }
+    },
+    {
+      "key": "serverError.department.nameLength",
+      "before": {
+        "en": "Group name must be 1 to 60 characters",
+        "zh": "分组名称必须是 1 到 60 个字符"
+      },
+      "after": {
+        "en": "Team name must be 1 to 60 characters",
+        "zh": "团队名称必须是 1 到 60 个字符"
+      }
+    },
+    {
+      "key": "serverError.department.nameRule",
+      "before": {
+        "en": "Group name must be 1 to 60 characters without control characters",
+        "zh": "分组名称必须是 1 到 60 个字符，且不能包含控制字符"
+      },
+      "after": {
+        "en": "Team name must be 1 to 60 characters without control characters",
+        "zh": "团队名称必须是 1 到 60 个字符，且不能包含控制字符"
+      }
+    },
+    {
+      "key": "serverError.department.unassignComputer",
+      "before": {
+        "en": "Unassign this group's computer before deleting the group",
+        "zh": "删除分组之前，请先解除这个分组分配的电脑"
+      },
+      "after": {
+        "en": "Unassign this team's computer before deleting the team",
+        "zh": "删除团队之前，请先解除这个团队分配的电脑"
+      }
+    },
+    {
+      "key": "serverError.department.oneChief",
+      "before": {
+        "en": "A group can have only one Chief of Staff. Choose one Chief or use a group without one.",
+        "zh": "一个分组只能有一位总BOT。请选择一位总BOT，或使用没有总BOT的分组。"
+      },
+      "after": {
+        "en": "A team can have only one Chief of Staff. Choose one Chief or use a team without one.",
+        "zh": "一个团队只能有一位总BOT。请选择一位总BOT，或使用没有总BOT的团队。"
+      }
+    },
+    {
+      "key": "serverError.department.memoryChanged",
+      "before": {
+        "en": "This group memory changed. Reload it before saving or approving.",
+        "zh": "这个分组的记忆有变化。请重新加载后再保存或批准。"
+      },
+      "after": {
+        "en": "This team memory changed. Reload it before saving or approving.",
+        "zh": "这个团队的记忆有变化。请重新加载后再保存或批准。"
+      }
+    },
+    {
+      "key": "serverError.department.shareTooLarge",
+      "before": {
+        "en": "This group is too large to share (4 MB). Leave out pictures, starter notes or some skills and try again.",
+        "zh": "这个分组太大，无法分享（4 MB）。请去掉图片、起始笔记或部分技能后重试。"
+      },
+      "after": {
+        "en": "This team is too large to share (4 MB). Leave out pictures, starter notes or some skills and try again.",
+        "zh": "这个团队太大，无法分享（4 MB）。请去掉图片、起始笔记或部分技能后重试。"
+      }
+    },
+    {
+      "key": "serverError.department.shareSkillClash",
+      "before": {
+        "en": "Two bots in this group have different skills named \"{skill}\". Leave that skill out and try again.",
+        "zh": "这个分组里有两个机器人的技能同名“{skill}”。请去掉该项技能后重试。"
+      },
+      "after": {
+        "en": "Two bots in this team have different skills named \"{skill}\". Leave that skill out and try again.",
+        "zh": "这个团队里有两个机器人的技能同名“{skill}”。请去掉该项技能后重试。"
+      }
+    },
+    {
+      "key": "serverError.department.shareNoBots",
+      "before": {
+        "en": "Add a bot to this group before sharing it.",
+        "zh": "分享之前请先给这个分组添加机器人。"
+      },
+      "after": {
+        "en": "Add a bot to this team before sharing it.",
+        "zh": "分享之前请先给这个团队添加机器人。"
+      }
+    },
+    {
+      "key": "serverError.department.shareSkillLimit",
+      "before": {
+        "en": "A group can share at most {count} skills. Choose fewer skills and try again.",
+        "zh": "一个分组最多能分享 {count} 个技能。请减少技能后重试。"
+      },
+      "after": {
+        "en": "A team can share at most {count} skills. Choose fewer skills and try again.",
+        "zh": "一个团队最多能分享 {count} 个技能。请减少技能后重试。"
+      }
+    },
+    {
+      "key": "serverError.department.createFirst",
+      "before": {
+        "en": "Create the named group before making a Chief responsible for it",
+        "zh": "先创建这个具名分组，再让总BOT对它负责"
+      },
+      "after": {
+        "en": "Create the named team before making a Chief responsible for it",
+        "zh": "先创建这个具名团队，再让总BOT对它负责"
+      }
+    },
+    {
+      "key": "serverError.department.stopBots",
+      "before": {
+        "en": "Stop running bots before granting access to another group, or use the desktop app or a paired Full-access session.",
+        "zh": "授予其他分组权限之前请先停止运行中的机器人，或使用桌面应用或已配对的完全访问会话。"
+      },
+      "after": {
+        "en": "Stop running bots before granting access to another team, or use the desktop app or a paired Full-access session.",
+        "zh": "授予其他团队权限之前请先停止运行中的机器人，或使用桌面应用或已配对的完全访问会话。"
+      }
+    },
+    {
+      "key": "botOverview.line.peersSectionOne",
+      "before": {
+        "en": "Can talk to {count} other bot in its group.",
+        "zh": "可以和它所在分组的 {count} 个其他机器人交谈。"
+      },
+      "after": {
+        "en": "Can talk to {count} other bot in its team.",
+        "zh": "可以和它所在团队的 {count} 个其他机器人交谈。"
+      }
+    },
+    {
+      "key": "botOverview.line.peersSectionMany",
+      "before": {
+        "en": "Can talk to {count} other bots in its group.",
+        "zh": "可以和它所在分组的 {count} 个其他机器人交谈。"
+      },
+      "after": {
+        "en": "Can talk to {count} other bots in its team.",
+        "zh": "可以和它所在团队的 {count} 个其他机器人交谈。"
+      }
+    },
+    {
+      "key": "botOverview.line.peersTeamsOne",
+      "before": {
+        "en": "Can talk to {count} other bot in its allowed groups.",
+        "zh": "可以和它获准分组里的 {count} 个其他机器人交谈。"
+      },
+      "after": {
+        "en": "Can talk to {count} other bot in its allowed teams.",
+        "zh": "可以和它获准团队里的 {count} 个其他机器人交谈。"
+      }
+    },
+    {
+      "key": "botOverview.line.peersTeamsMany",
+      "before": {
+        "en": "Can talk to {count} other bots in its allowed groups.",
+        "zh": "可以和它获准分组里的 {count} 个其他机器人交谈。"
+      },
+      "after": {
+        "en": "Can talk to {count} other bots in its allowed teams.",
+        "zh": "可以和它获准团队里的 {count} 个其他机器人交谈。"
+      }
+    },
+    {
+      "key": "botOverview.line.chief",
+      "before": {
+        "en": "Coordinates its group as {role}.",
+        "zh": "作为{role}协调它的分组。"
+      },
+      "after": {
+        "en": "Coordinates its team as {role}.",
+        "zh": "作为{role}协调它的团队。"
+      }
+    },
+    {
+      "key": "botOverview.line.alsoTeams",
+      "before": {
+        "en": "May also coordinate these groups: {teams}.",
+        "zh": "还可以协调这些分组：{teams}。"
+      },
+      "after": {
+        "en": "May also coordinate these teams: {teams}.",
+        "zh": "还可以协调这些团队：{teams}。"
+      }
+    },
+    {
+      "key": "server.botHeldDepartment",
+      "before": {
+        "en": "{bot} is paused with the {department} group, so it takes no new work. Resume the group from its menu in the sidebar.",
+        "zh": "{bot} 随 {department} 分组一起暂停，不会接收新工作。请从侧栏中的分组菜单恢复。"
+      },
+      "after": {
+        "en": "{bot} is paused with the {department} team, so it takes no new work. Resume the team from its menu in the sidebar.",
+        "zh": "{bot} 随 {department} 团队一起暂停，不会接收新工作。请从侧栏中的团队菜单恢复。"
+      }
+    },
+    {
+      "key": "pause.pauseDepartment",
+      "before": {
+        "en": "Pause group",
+        "zh": "暂停分组"
+      },
+      "after": {
+        "en": "Pause team",
+        "zh": "暂停团队"
+      }
+    },
+    {
+      "key": "pause.resumeDepartment",
+      "before": {
+        "en": "Resume group",
+        "zh": "恢复分组"
+      },
+      "after": {
+        "en": "Resume team",
+        "zh": "恢复团队"
+      }
+    },
+    {
+      "key": "pause.byDepartment",
+      "before": {
+        "en": "Paused with its group: resume the group",
+        "zh": "随分组暂停：请恢复分组"
+      },
+      "after": {
+        "en": "Paused with its team: resume the team",
+        "zh": "随团队暂停：请恢复团队"
+      }
+    },
+    {
+      "key": "automations.allDepartments",
+      "before": {
+        "en": "All groups",
+        "zh": "所有分组"
+      },
+      "after": {
+        "en": "All teams",
+        "zh": "所有团队"
+      }
+    },
+    {
+      "key": "botOverview.line.allDepartments",
+      "before": {
+        "en": "In charge of every group, including new ones.",
+        "zh": "负责所有分组，包括新建分组。"
+      },
+      "after": {
+        "en": "In charge of every team, including new ones.",
+        "zh": "负责所有团队，包括新建团队。"
+      }
+    },
+    {
+      "key": "template.row.brief",
+      "before": {
+        "en": "Group brief",
+        "zh": "分组说明"
+      },
+      "after": {
+        "en": "Team brief",
+        "zh": "团队说明"
+      }
+    },
+    {
+      "key": "templateImport.kindDepartment",
+      "before": {
+        "en": "Group",
+        "zh": "分组"
+      },
+      "after": {
+        "en": "Team",
+        "zh": "团队"
+      }
+    }
+  ],
+  "excluded": [
+    "botAccess.tools.syntax",
+    "data.card.reduction.group",
+    "settings.overview.grouped",
+    "settings.overview.groupedBrowser"
+  ]
+}

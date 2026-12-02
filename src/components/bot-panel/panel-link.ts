@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 import type { Action, BotSettingsSection } from "@/state/store";
-import { isPanelPage, PAGES, sectionTarget, type PageId, type PanelTarget, type PanelPageId } from "./page-registry";
+import { isPanelPage, PAGES, sectionTarget, type PageId, type PanelTarget } from "./page-registry";
 
 /**
  * A named open of a bot's settings. The store keeps only the section, which the Simple bot panel maps to one tab or
@@ -29,6 +29,13 @@ export function openBotSettings(
   section: BotSettingsSection,
   options: { botId?: string; page?: PageId; anchor?: string } = {},
 ): void {
+  if (options.page === "apps" || options.page === "mcp") {
+    latest = null;
+    dispatch({ type: "toggleSettings", open: false });
+    dispatch({ type: "togglePlugins", open: true, surface: options.page === "mcp" ? "mcp" : "apps" });
+    for (const watch of Array.from(watchers)) watch();
+    return;
+  }
   latest = { section, ...(options.page ? { page: options.page } : {}), ...(options.anchor ? { anchor: options.anchor } : {}), nonce: (latest?.nonce ?? 0) + 1 };
   dispatch({ type: "toggleSettings", open: true, section, ...(options.botId !== undefined ? { botId: options.botId } : {}) });
   for (const watch of Array.from(watchers)) watch();
@@ -48,14 +55,11 @@ export function usePanelLink(): PanelLink | null {
   return useSyncExternalStore(subscribe, snapshot, snapshot);
 }
 
-/** Pages Advanced mode has that Simple mode folds into another page. */
-const PAGE_ALIASES: Partial<Record<PageId, PanelPageId>> = { mcp: "apps" };
-
 /** Where a named open of `section` lands: the link's page when it came with one for that section and Simple mode draws
  * that page, else the section's place, at the link's card when it named one. */
 export function linkTarget(section: BotSettingsSection, link: PanelLink | null): PanelTarget {
   const ours = link?.section === section ? link : null;
-  const page = ours?.page && (PAGE_ALIASES[ours.page] ?? ours.page);
+  const page = ours?.page;
   if (page && isPanelPage(page)) return { tab: PAGES[page].home, page };
   return ours?.anchor ? { ...sectionTarget(section), anchor: ours.anchor } : sectionTarget(section);
 }

@@ -1,0 +1,61 @@
+{
+  "status": "passed",
+  "scope": "Isolated Electron with fake Pi; no user workspace or vendor calls",
+  "checks": [
+    "Main-window toggle SVG matches main Bot geometry and palette exactly; 20px canvas",
+    "Top, left and right shelf entry SVGs match the main Bot; reduced motion remains static",
+    "Collapsed shelf retains the shared icon and still opens the assistant",
+    "Main-window toggle still closes the shelf and synchronizes its pressed state"
+  ],
+  "geometry": {
+    "toggle": {
+      "width": 20,
+      "height": 20,
+      "static": "true",
+      "figure": "ring"
+    },
+    "top": {
+      "width": 24,
+      "height": 24,
+      "static": "true",
+      "figure": "ring"
+    },
+    "left": {
+      "width": 24,
+      "height": 24,
+      "static": "true",
+      "figure": "ring"
+    },
+    "right": {
+      "width": 24,
+      "height": 24,
+      "static": "true",
+      "figure": "ring"
+    },
+    "collapsed": {
+      "width": 24,
+      "height": 24,
+      "static": "true",
+      "figure": "ring"
+    }
+  },
+  "date": "2026-11-29",
+  "typecheck": "passed",
+  "lint": "passed",
+  "build": "passed",
+  "nativeTests": {
+    "passed": 9,
+    "failed": 0
+  },
+  "staticAudit": {
+    "errors": 0,
+    "total": 0,
+    "unresolved": 0,
+    "violations": 0,
+    "warnings": 0
+  },
+  "limitations": [
+    "Isolated development Electron; no installed application update or release",
+    "Default Bot appearance; existing user-authored avatars were not changed"
+  ]
+}

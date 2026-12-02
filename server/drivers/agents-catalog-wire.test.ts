@@ -35,11 +35,11 @@ function profiles(): Record<string, Profile> {
             .filter(Boolean).join("+") || "default";
           all[name] = {
             env: {
-              OMB_SKILL_AUTHORING_ENABLED: flag(skills),
-              OMB_SHARED_COMPUTERS_ENABLED: flag(shared),
-              OMB_VOICE_NOTES: flag(voice),
-              OMB_CHIEF_OF_STAFF: flag(chief),
-              OMB_COMPUTER_SELECTION: "1",
+              AI_BOT_SKILL_AUTHORING_ENABLED: flag(skills),
+              AI_BOT_SHARED_COMPUTERS_ENABLED: flag(shared),
+              AI_BOT_VOICE_NOTES: flag(voice),
+              AI_BOT_CHIEF_OF_STAFF: flag(chief),
+              AI_BOT_COMPUTER_SELECTION: "1",
             },
           };
         }
@@ -47,36 +47,35 @@ function profiles(): Record<string, Profile> {
     }
   }
   for (const name of ["skills+shared+voice", "skills+shared+voice+non-chief"]) {
-    all[`${name}+cloud-home`] = { env: { ...all[name]!.env, OMB_CLOUD_HOME: "1" } };
+    all[`${name}+cloud-home`] = { env: { ...all[name]!.env, AI_BOT_CLOUD_HOME: "1" } };
   }
-  all["skills+shared+voice+x"] = { env: { ...all["skills+shared+voice"]!.env, OMB_X_RESEARCH: "1", OMB_RESEARCH: "1" } };
+  all["skills+shared+voice+x"] = { env: { ...all["skills+shared+voice"]!.env, AI_BOT_X_RESEARCH: "1", AI_BOT_RESEARCH: "1" } };
   // A Team Cloud mounts message_person; the fullest profile carries it.
-  all["skills+shared+voice+x+team"] = { env: { ...all["skills+shared+voice+x"]!.env, OMB_TEAM_PEOPLE: "1" } };
-  all["skills+shared+voice+x+team+images"] = { env: { ...all["skills+shared+voice+x+team"]!.env, OMB_IMAGE_GENERATION: "1" } };
+  all["skills+shared+voice+x+team"] = { env: { ...all["skills+shared+voice+x"]!.env, AI_BOT_TEAM_PEOPLE: "1" } };
+  all["skills+shared+voice+x+team+images"] = { env: { ...all["skills+shared+voice+x+team"]!.env, AI_BOT_IMAGE_GENERATION: "1" } };
   all["default+legacy-switches"] = {
-    env: { ...all.default!.env, OMB_ROOM_TURN: "1", OMB_OWN_THREAD_CREATION: "1", OMB_EXTERNAL_RUNTIME: "1", OMB_ACTIVE_WAITS: "0" },
+    env: { ...all.default!.env, AI_BOT_ROOM_TURN: "1", AI_BOT_OWN_THREAD_CREATION: "1", AI_BOT_EXTERNAL_RUNTIME: "1", AI_BOT_ACTIVE_WAITS: "0" },
   };
-  // The person's MausBot holds a Chief's powers and adds its notification pair; MAUSBOT_ADDS bounds what that costs.
-  for (const name of ["default", "skills+shared+voice"]) all[`${name}+mausbot`] = { env: { ...all[name]!.env, OMB_MAUSBOT: "1" } };
+  // The person's MausBot holds a Chief's powers and adds its notification pair; AI_BOT_ADDS bounds what that costs.
+  for (const name of ["default", "skills+shared+voice"]) all[`${name}+mausbot`] = { env: { ...all[name]!.env, AI_BOT_MAUSBOT: "1" } };
   // A chat that can never pick its computer: its Works on is Off, or it works on its team's computer. A room is one too.
-  all["default+no-computer-pick"] = { env: { ...all.default!.env, OMB_COMPUTER_SELECTION: "0" } };
-  for (const name of ["default", "non-chief"]) all[`${name}+room`] = { env: { ...all[name]!.env, OMB_COMPUTER_SELECTION: "0", OMB_ROOM: "1" } };
-  all["default+images"] = { env: { ...all.default!.env, OMB_IMAGE_GENERATION: "1" } };
-  all["skills+shared+voice+x+team+images+hosting"] = { env: { ...all["skills+shared+voice+x+team+images"]!.env, OMB_APP_HOSTING: "1" } };
-  all["default+hosting"] = { env: { ...all.default!.env, OMB_APP_HOSTING: "1" } };
+  all["default+no-computer-pick"] = { env: { ...all.default!.env, AI_BOT_COMPUTER_SELECTION: "0" } };
+  for (const name of ["default", "non-chief"]) all[`${name}+room`] = { env: { ...all[name]!.env, AI_BOT_COMPUTER_SELECTION: "0", AI_BOT_ROOM: "1" } };
+  all["default+images"] = { env: { ...all.default!.env, AI_BOT_IMAGE_GENERATION: "1" } };
+  all["skills+shared+voice+x+team+images+hosting"] = { env: { ...all["skills+shared+voice+x+team+images"]!.env, AI_BOT_APP_HOSTING: "1" } };
+  all["default+hosting"] = { env: { ...all.default!.env, AI_BOT_APP_HOSTING: "1" } };
   // A bot whose person turned groups off; the fullest profile has every group on.
-  all["default+tools-off"] = { env: { ...all.default!.env, OMB_TOOLS_OFF: "pages,meetings" } };
+  all["default+tools-off"] = { env: { ...all.default!.env, AI_BOT_TOOLS_OFF: "pages,meetings" } };
   return all;
 }
 
 const PROFILES = profiles();
-const CHIEF_ONLY_TOOLS = ["create_bot", "list_team_setup", "list_team_library", "propose_team_setup", "propose_bot_deletion", "manage_room", "retry_thread"];
-const CHIEF_TARGET_TOOLS = ["propose_profile", "propose_model"];
-const CHIEF_PROFILE_TARGET = " A Chief of Staff may pass for_bot_id (from list_bots) for a requested change to another bot in its section.";
+const CHIEF_ONLY_TOOLS = ["retry_thread"];
+const CHIEF_TARGET_TOOLS = ["reset_cloud_computer"];
 const TEAMWORK_TOOLS = ["list_room_targets", "coordinate_bots", "assignment_status", "list_bots", "list_rooms", "list_threads", "post_to_room"];
-const MAUSBOT_TOOLS = ["list_unread_notifications", "mark_notifications_read"];
+const AI_BOT_TOOLS = ["list_unread_notifications", "mark_notifications_read"];
 /** MausBot's tools may make its list at most this much longer than the same Chief's without them. */
-const MAUSBOT_ADDS = 0.02;
+const AI_BOT_ADDS = 0.02;
 const RESEARCH_TOOLS = ["x_search", "research_search", "research_endpoint", "research_call"];
 /** Only on the person's own Cloud: never on the fullest profile, a Team Cloud's. */
 const OWN_CLOUD_TOOLS = ["ask_for_computer"];
@@ -85,47 +84,47 @@ const FULL = "skills+shared+voice+x+team+images+hosting";
 
 /** Bytes when the budget was last set; a profile may move at most 2% either way (lower it to lock in a win). */
 const BUDGET_BASELINE: Record<string, number> = {
-  "default": 56482,
-  "voice": 57263,
-  "shared": 58747,
-  "shared+voice": 59528,
-  "skills": 58803,
-  "skills+voice": 59584,
-  "skills+shared": 61068,
-  "skills+shared+voice": 61849,
-  "non-chief": 47902,
-  "voice+non-chief": 48683,
-  "shared+non-chief": 50167,
-  "shared+voice+non-chief": 50948,
-  "skills+non-chief": 50223,
-  "skills+voice+non-chief": 51004,
-  "skills+shared+non-chief": 52488,
-  "skills+shared+voice+non-chief": 53269,
-  "skills+shared+voice+cloud-home": 61605,
-  "skills+shared+voice+non-chief+cloud-home": 53025,
-  "skills+shared+voice+x": 61849,
-  "skills+shared+voice+x+team": 61849,
-  "skills+shared+voice+x+team+images": 63796,
-  "default+legacy-switches": 56482,
-  "default+mausbot": 57133,
-  "skills+shared+voice+mausbot": 62500,
-  "default+no-computer-pick": 55280,
-  "default+room": 52694,
-  "non-chief+room": 44114,
-  "default+images": 58429,
-  "skills+shared+voice+x+team+images+hosting": 63796,
-  "default+hosting": 56482,
-  "default+tools-off": 53619
+  "default": 50108,
+  "voice": 50889,
+  "shared": 52373,
+  "shared+voice": 53154,
+  "skills": 52429,
+  "skills+voice": 53210,
+  "skills+shared": 54694,
+  "skills+shared+voice": 55475,
+  "non-chief": 49046,
+  "voice+non-chief": 49827,
+  "shared+non-chief": 51311,
+  "shared+voice+non-chief": 52092,
+  "skills+non-chief": 51367,
+  "skills+voice+non-chief": 52148,
+  "skills+shared+non-chief": 53632,
+  "skills+shared+voice+non-chief": 54413,
+  "skills+shared+voice+cloud-home": 55231,
+  "skills+shared+voice+non-chief+cloud-home": 54169,
+  "skills+shared+voice+x": 55475,
+  "skills+shared+voice+x+team": 55475,
+  "skills+shared+voice+x+team+images": 57940,
+  "default+legacy-switches": 50108,
+  "default+mausbot": 50759,
+  "skills+shared+voice+mausbot": 56126,
+  "default+no-computer-pick": 48906,
+  "default+room": 46320,
+  "non-chief+room": 45258,
+  "default+images": 52573,
+  "skills+shared+voice+x+team+images+hosting": 57940,
+  "default+hosting": 50108,
+  "default+tools-off": 47245
 };
 
 const RPC_PREFIX = '{"jsonrpc":"2.0","id":1,"result":';
 
 /** One tools/list `result` from a fresh proxy, sliced out of the raw stdout line, never re-serialized. */
 async function toolsListWire(entry: string, env: Record<string, string>): Promise<string> {
-  // A developer shell or an OpenMausBot turn can carry OMB_* switches; the profile must be the only source.
-  const inherited = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("OMB_")));
+  // A developer shell or an AI Bot turn can carry AI_BOT_* switches; the profile must be the only source.
+  const inherited = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("AI_BOT_")));
   const child = spawn(process.execPath, [entry], {
-    env: { ...inherited, OMB_HARNESS_URL: "http://127.0.0.1:9", OMB_BOT_ID: "bot-golden", OMB_THREAD_ID: "thread-golden", OMB_COMMS_TOKEN: "unused", ...env },
+    env: { ...inherited, AI_BOT_HARNESS_URL: "http://127.0.0.1:9", AI_BOT_BOT_ID: "bot-golden", AI_BOT_THREAD_ID: "thread-golden", AI_BOT_COMMS_TOKEN: "unused", ...env },
     stdio: ["pipe", "pipe", "inherit"],
   });
   try {
@@ -202,7 +201,7 @@ describe("agents proxy tools/list golden", () => {
       const names = toolsOf(wire).map((tool) => tool.name);
       const at = names.indexOf("delete_trigger");
       expect(at, name).toBeGreaterThan(-1);
-      const waits = PROFILES[name]!.env.OMB_ROOM === "1" ? [] : ["wait_until", "list_waits", "cancel_wait"];
+      const waits = PROFILES[name]!.env.AI_BOT_ROOM === "1" ? [] : ["wait_until", "list_waits", "cancel_wait"];
       expect(names.slice(at + 1, at + 1 + waits.length), name).toEqual(waits);
       expect(names.filter((tool) => /wait/.test(tool) && tool !== "assignment_status"), name).toEqual(waits);
     }
@@ -216,9 +215,9 @@ describe("agents proxy tools/list golden", () => {
     const full = new Map(toolsOf(wires[FULL]!).map((tool) => [tool.name, JSON.stringify(tool)]));
     for (const [name, profile] of Object.entries(PROFILES)) {
       for (const tool of toolsOf(wires[name]!)) {
-        if (profile.env.OMB_CLOUD_HOME === "1" && (tool.name === "select_computer" || OWN_CLOUD_TOOLS.includes(tool.name))) continue;
-        if (profile.env.OMB_CHIEF_OF_STAFF === "0" && CHIEF_TARGET_TOOLS.includes(tool.name)) continue;
-        if (profile.env.OMB_MAUSBOT === "1" && MAUSBOT_TOOLS.includes(tool.name)) continue;
+        if (profile.env.AI_BOT_CLOUD_HOME === "1" && (tool.name === "select_computer" || OWN_CLOUD_TOOLS.includes(tool.name))) continue;
+        if (profile.env.AI_BOT_CHIEF_OF_STAFF === "0" && CHIEF_TARGET_TOOLS.includes(tool.name)) continue;
+        if (profile.env.AI_BOT_MAUSBOT === "1" && AI_BOT_TOOLS.includes(tool.name)) continue;
         expect(JSON.stringify(tool), `${name}: ${tool.name}`).toBe(full.get(tool.name));
       }
     }
@@ -260,9 +259,9 @@ describe("agents proxy tools/list golden", () => {
   it("mounts ask_for_computer only on a person's own Cloud that is lent their computer, never a Team Cloud", () => {
     for (const [name, profile] of Object.entries(PROFILES)) {
       expect(toolsOf(wires[name]!).some((tool) => tool.name === "ask_for_computer"), name)
-        .toBe(profile.env.OMB_CLOUD_HOME === "1" && profile.env.OMB_SHARED_COMPUTERS_ENABLED === "1" && profile.env.OMB_TEAM_PEOPLE !== "1");
+        .toBe(profile.env.AI_BOT_CLOUD_HOME === "1" && profile.env.AI_BOT_SHARED_COMPUTERS_ENABLED === "1" && profile.env.AI_BOT_TEAM_PEOPLE !== "1");
     }
-    const team = catalogProfileFromEnv({ ...PROFILES["skills+shared+voice+cloud-home"]!.env, OMB_TEAM_PEOPLE: "1", OMB_BOT_ID: "bot-golden" });
+    const team = catalogProfileFromEnv({ ...PROFILES["skills+shared+voice+cloud-home"]!.env, AI_BOT_TEAM_PEOPLE: "1", AI_BOT_BOT_ID: "bot-golden" });
     expect(availableTools(team).map((tool) => tool.name)).not.toContain("ask_for_computer");
   });
 
@@ -279,7 +278,7 @@ describe("agents proxy tools/list golden", () => {
     const names = (wire: string) => toolsOf(wire).map((tool) => tool.name);
     expect(names(wires["default+images"]!).filter((tool) => tool !== "generate_image" && tool !== "edit_image")).toEqual(names(wires.default!));
     for (const [name, profile] of Object.entries(PROFILES)) {
-      expect(names(wires[name]!).includes("generate_image"), name).toBe(profile.env.OMB_IMAGE_GENERATION === "1");
+      expect(names(wires[name]!).includes("generate_image"), name).toBe(profile.env.AI_BOT_IMAGE_GENERATION === "1");
     }
   });
 
@@ -288,13 +287,13 @@ describe("agents proxy tools/list golden", () => {
     const PAGE_TOOLS = ["show_html", "publish_page", "unpublish_page", "share"];
     expect(names(wires["default+tools-off"]!)).toEqual(names(wires.default!).filter((tool) => !PAGE_TOOLS.includes(tool)));
     for (const [name, profile] of Object.entries(PROFILES)) {
-      expect(names(wires[name]!).includes("show_html"), name).toBe(profile.env.OMB_TOOLS_OFF === undefined);
+      expect(names(wires[name]!).includes("show_html"), name).toBe(profile.env.AI_BOT_TOOLS_OFF === undefined);
     }
   });
 
   it("ignores the switches that once picked a catalog profile", () => {
     expect(wires["default+legacy-switches"]).toBe(wires.default);
-    const profile = catalogProfileFromEnv({ OMB_BOT_ID: "bot-golden", OMB_CHIEF_OF_STAFF: "1", OMB_COMPUTER_SELECTION: "1", OMB_ROOM_TURN: "1", OMB_OWN_THREAD_CREATION: "1", OMB_EXTERNAL_RUNTIME: "1", OMB_ACTIVE_WAITS: "0" });
+    const profile = catalogProfileFromEnv({ AI_BOT_BOT_ID: "bot-golden", AI_BOT_CHIEF_OF_STAFF: "1", AI_BOT_COMPUTER_SELECTION: "1", AI_BOT_ROOM_TURN: "1", AI_BOT_OWN_THREAD_CREATION: "1", AI_BOT_EXTERNAL_RUNTIME: "1", AI_BOT_ACTIVE_WAITS: "0" });
     expect(JSON.stringify({ tools: availableTools(profile) })).toBe(wires.default);
     expect(profile).not.toHaveProperty("activeWaits");
     expect(profile).not.toHaveProperty("coordinating");
@@ -320,30 +319,34 @@ describe("agents proxy tools/list golden", () => {
     }
   });
 
-  it("shows only a Chief of Staff the Chief-only tools, and for_bot_id on another bot's profile or model", () => {
+  it("shares basic profile, room and creation tools across roles and removes person-only operations", () => {
     type SchemaTool = Tool & { description: string; inputSchema: { properties: Record<string, unknown> } };
-    const nonChief = Object.keys(PROFILES).filter((name) => PROFILES[name]!.env.OMB_CHIEF_OF_STAFF === "0");
+    const nonChief = Object.keys(PROFILES).filter((name) => PROFILES[name]!.env.AI_BOT_CHIEF_OF_STAFF === "0");
     expect(nonChief).toHaveLength(10);
     for (const name of nonChief) {
       const chiefTools = toolsOf(wires[name.startsWith("non-chief") ? name.replace("non-chief", "default") : name.replace("+non-chief", "")]!) as SchemaTool[];
       const tools = new Map((toolsOf(wires[name]!) as SchemaTool[]).map((tool) => [tool.name, tool]));
+      expect(tools.has("create_bot"), name).toBe(true);
       expect(chiefTools.map((tool) => tool.name)).toEqual(expect.arrayContaining(CHIEF_ONLY_TOOLS));
       expect([...tools.keys()], name).toEqual(chiefTools.map((tool) => tool.name).filter((tool) => !CHIEF_ONLY_TOOLS.includes(tool)));
       for (const chiefTool of chiefTools.filter((tool) => tools.has(tool.name))) {
         let expected: SchemaTool = chiefTool;
-        if (CHIEF_TARGET_TOOLS.includes(chiefTool.name)) {
-          const { for_bot_id: forBotId, browserProfile, ...properties } = chiefTool.inputSchema.properties;
-          expect(forBotId, `${name}: ${chiefTool.name}`).toBeDefined();
-          expect(browserProfile !== undefined, `${name}: ${chiefTool.name}`).toBe(chiefTool.name === "propose_profile");
-          expected = { ...chiefTool, description: chiefTool.description.replace(CHIEF_PROFILE_TARGET, ""), inputSchema: { ...chiefTool.inputSchema, properties } };
+        if (chiefTool.name === "reset_cloud_computer") {
+          const { for_bot_id: target, ...properties } = chiefTool.inputSchema.properties;
+          expect(target, name).toBeDefined();
+          expected = { ...chiefTool, inputSchema: { ...chiefTool.inputSchema, properties } };
         }
         expect(JSON.stringify(tools.get(chiefTool.name)), `${name}: ${chiefTool.name}`).toBe(JSON.stringify(expected));
       }
-      expect(chiefTools.find((tool) => tool.name === "propose_profile")!.description).toContain(CHIEF_PROFILE_TARGET);
-      expect(JSON.stringify(CHIEF_TARGET_TOOLS.map((tool) => tools.get(tool)))).not.toContain("for_bot_id");
+      for (const retired of ["list_team_setup", "propose_team_setup", "propose_bot_deletion"]) expect(tools.has(retired)).toBe(false);
+      for (const shared of ["manage_room", "list_team_library"]) expect(tools.has(shared)).toBe(true);
+      expect(tools.get("propose_profile")!.inputSchema.properties).toHaveProperty("for_bot_id");
       expect(JSON.stringify(tools.get("propose_profile"))).not.toContain("browserProfile");
-      for (const trigger of ["trigger_info", "trigger", "delete_trigger"]) {
-        expect(tools.get(trigger)!.inputSchema.properties, `${name}: ${trigger}`).toHaveProperty("for_bot_id");
+      expect(tools.get("create_bot")!.inputSchema.properties).toHaveProperty("copy_from_bot_id");
+      expect(tools.get("create_bot")!.inputSchema.properties).toHaveProperty("section");
+      expect(tools.get("trigger_info")!.inputSchema.properties).toHaveProperty("for_bot_id");
+      for (const own of ["propose_model", "trigger", "delete_trigger"]) {
+        expect(tools.get(own)!.inputSchema.properties, `${name}: ${own}`).not.toHaveProperty("for_bot_id");
       }
     }
   });
@@ -355,10 +358,10 @@ describe("agents proxy tools/list golden", () => {
       expect(names(`${name}+room`), name).toEqual(names(name).filter((tool) => !["select_computer", "wait_until", "list_waits", "cancel_wait", "check_back", "burst", "rename_thread"].includes(tool)));
     }
     for (const [name, profile] of Object.entries(PROFILES)) {
-      expect(names(name).includes("select_computer"), name).toBe(profile.env.OMB_COMPUTER_SELECTION === "1");
+      expect(names(name).includes("select_computer"), name).toBe(profile.env.AI_BOT_COMPUTER_SELECTION === "1");
       expect(names(name).includes("show_widget"), name).toBe(true);
-      expect(names(name).includes("show_html"), name).toBe(profile.env.OMB_TOOLS_OFF === undefined);
-      expect(names(name).includes("wait_until"), name).toBe(profile.env.OMB_ROOM !== "1");
+      expect(names(name).includes("show_html"), name).toBe(profile.env.AI_BOT_TOOLS_OFF === undefined);
+      expect(names(name).includes("wait_until"), name).toBe(profile.env.AI_BOT_ROOM !== "1");
     }
   });
 
@@ -372,7 +375,7 @@ describe("agents proxy tools/list golden", () => {
 
   it("is what the catalog module computes in-process, so another front end mounts the same tools", () => {
     for (const [name, profile] of Object.entries(PROFILES)) {
-      const tools = availableTools(catalogProfileFromEnv({ OMB_BOT_ID: "bot-golden", ...profile.env }));
+      const tools = availableTools(catalogProfileFromEnv({ AI_BOT_BOT_ID: "bot-golden", ...profile.env }));
       expect(JSON.stringify({ tools }), name).toBe(wires[name]);
     }
   });
@@ -380,7 +383,8 @@ describe("agents proxy tools/list golden", () => {
   it("writes the trigger fields out once, for every action of the trigger tool", () => {
     type TriggerTool = Tool & { inputSchema: { properties: Record<string, unknown> } };
     const trigger = toolsOf(wires[FULL]!).find((tool) => tool.name === "trigger") as TriggerTool;
-    expect(Object.keys(trigger.inputSchema.properties)).toEqual(expect.arrayContaining(["action", "trigger_id", "when", "name", "instructions", "schedule", "run_on", "timeout_minutes", "clear_timeout", "continuity", "overlap", "run_on_startup", "for_bot_id"]));
+    expect(Object.keys(trigger.inputSchema.properties)).toEqual(expect.arrayContaining(["action", "trigger_id", "when", "name", "instructions", "schedule", "run_on", "timeout_minutes", "clear_timeout", "continuity", "overlap", "run_on_startup"]));
+    expect(trigger.inputSchema.properties).not.toHaveProperty("for_bot_id");
     for (const field of ["changes", "filter", "event_config", "app", "account"]) expect(trigger.inputSchema.properties).not.toHaveProperty(field);
     for (const wire of Object.values(wires)) expect(wire.match(/"every_minutes":/g)).toHaveLength(1);
   });
@@ -400,7 +404,7 @@ describe("agents proxy tools/list from the packaged bundle", () => {
 
   it("serves the same bytes with no source tree beside it", async () => {
       // Same esbuild options as scripts/bundle-server.mjs: the proxy runs as its own process from one inlined file.
-    directory = realpathSync(mkdtempSync(join(tmpdir(), "omb-agents-proxy-bundle-")));
+    directory = realpathSync(mkdtempSync(join(tmpdir(), "aibot-agents-proxy-bundle-")));
     await build({
       entryPoints: [PROXY_SOURCE],
       bundle: true,
@@ -445,9 +449,9 @@ describe("agents proxy tools/list wire size", () => {
   it.each(Object.keys(PROFILES).filter((name) => name.endsWith("+mausbot")))("%s adds at most 2% to the same Chief's list", (name) => {
     const without = name.slice(0, -"+mausbot".length);
     const tools = toolsOf(wires[name]!).map((tool) => tool.name);
-    expect(tools.slice(-MAUSBOT_TOOLS.length)).toEqual(MAUSBOT_TOOLS);
-    expect(tools.slice(0, -MAUSBOT_TOOLS.length)).toEqual(toolsOf(wires[without]!).map((tool) => tool.name));
-    expect(bytes(wires[name]!)).toBeLessThanOrEqual(Math.floor(bytes(wires[without]!) * (1 + MAUSBOT_ADDS)));
+    expect(tools.slice(-AI_BOT_TOOLS.length)).toEqual(AI_BOT_TOOLS);
+    expect(tools.slice(0, -AI_BOT_TOOLS.length)).toEqual(toolsOf(wires[without]!).map((tool) => tool.name));
+    expect(bytes(wires[name]!)).toBeLessThanOrEqual(Math.floor(bytes(wires[without]!) * (1 + AI_BOT_ADDS)));
   });
 
   it.each(Object.keys(PROFILES))("%s stays within 2% of its budget baseline", (name) => {

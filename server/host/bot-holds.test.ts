@@ -12,7 +12,7 @@ const dirs: string[] = [];
 afterEach(async () => { for (const dir of dirs.splice(0)) await removeTempDir(dir); });
 
 function setup() {
-  const dataDir = mkdtempSync(join(tmpdir(), "omb-bot-holds-"));
+  const dataDir = mkdtempSync(join(tmpdir(), "aibot-bot-holds-"));
   dirs.push(dataDir);
   const bots = [
     { id: "ada", name: "Ada", section: "Sales" },
@@ -38,7 +38,7 @@ describe("pausing a bot or a department", () => {
     expect(holds.text("cy")).toBe("server.botHeld:Cy");
     expect(holds.text("ada")).toBe("server.botHeldDepartment:Ada:Sales");
     expect(holds.text("di")).toBeNull();
-    expect(holds.handoff("ada")).toContain("@Ada is paused by the person (its Sales department is paused)");
+    expect(holds.handoff("ada")).toContain("@Ada is paused by the person (its Sales group is paused)");
     expect(holds.handoff("di")).toBeNull();
     expect(changed).toHaveBeenCalledTimes(2);
   });

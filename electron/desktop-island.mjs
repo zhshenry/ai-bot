@@ -2,12 +2,11 @@ import { join } from "node:path";
 import { IslandStore } from "./island-store.mjs";
 import { watchFullscreen } from "./island-fullscreen.mjs";
 
-export function islandBounds(area, dock, expanded, offset = 0) {
+export function islandBounds(area, dock, expanded) {
   const [w, h] = dock === "top" ? [580, expanded ? 270 : 40] : expanded ? [320, 560] : [64, 360];
   const width = Math.max(1, Math.min(w, area.width - 24)), height = Math.max(1, Math.min(h, area.height - 12));
-  const inset = Math.min(offset, dock === "top" ? area.height - Math.max(1, Math.min(270, area.height - 12)) : area.width - Math.max(1, Math.min(320, area.width - 24)));
-  return { x: dock === "left" ? area.x + inset : dock === "right" ? area.x + area.width - width - inset : Math.round(area.x + (area.width - width) / 2),
-    y: dock === "top" ? area.y + inset : Math.round(area.y + (area.height - height) / 2), width, height };
+  return { x: dock === "left" ? area.x : dock === "right" ? area.x + area.width - width : Math.round(area.x + (area.width - width) / 2),
+    y: dock === "top" ? area.y : Math.round(area.y + (area.height - height) / 2), width, height };
 }
 
 export function islandAssistantBounds(anchor, area, dock) {
@@ -25,20 +24,26 @@ export function islandSenderAllowed(event, windows, origin) {
 export function installDesktopIsland({ app, BrowserWindow, ipcMain, screen, powerMonitor, dialog, shell, nativeImage, preload, origin, rendererArguments, mainWindow, icon }) {
   let store, island = null, chat = null, expanded = false, page = "shelf", chatPinned = true, chatRequest = 0, wantsChat = false;
   let quitting = false, dialogs = 0, motion, recovery, stopFullscreen, fullscreen = false, locked = false, suspended = false;
+  let layoutKey, layoutVersion = 0, painted = false;
   let fullscreenDetection = process.platform === "win32";
   const data = () => store ??= new IslandStore(join(app.getPath("userData"), "island"));
   const windows = () => [mainWindow(), island, chat];
   const display = () => screen.getAllDisplays().find(item => item.id === data().settings.displayId) ?? screen.getPrimaryDisplay();
-  const state = () => ({ ...data().read(), expanded, page, chatPinned, chatRequest, fullscreenDetection, displays: screen.getAllDisplays().map(({ id, label, size }) => ({ id, label: label || size.width + " × " + size.height })) });
+  const state = () => ({ ...data().read(), expanded, page, chatPinned, chatRequest, layoutVersion, fullscreenDetection, displays: screen.getAllDisplays().map(({ id, label, size }) => ({ id, label: label || size.width + " × " + size.height })) });
   const local = win => { try { return win && !win.isDestroyed() && new URL(win.webContents.getURL()).origin === origin(); } catch { return false; } };
   const broadcast = () => { const value = state(); for (const win of windows()) if (local(win)) win.webContents.send("island:changed", value); return value; };
-  const visibleBounds = (open = expanded) => islandBounds(display().workArea, data().settings.dock, open, data().settings.topOffset);
+  const visibleBounds = (open = expanded) => islandBounds(display().workArea, data().settings.dock, open);
   function bounds(animate = false) {
     clearTimeout(motion);
     if (!island || island.isDestroyed()) return;
     const area = visibleBounds();
-    if (process.platform === "darwin") { island.setBounds(area); return; }
     const frame = visibleBounds(true);
+    const nextKey = [data().settings.dock, frame.width, frame.height].join(":");
+    if (layoutKey !== nextKey) {
+      layoutKey = nextKey; layoutVersion++; painted = false;
+      island.hide();
+    }
+    if (process.platform === "darwin") { island.setBounds(area); return; }
     island.setBounds(frame);
     const shape = { x: area.x - frame.x, y: area.y - frame.y, width: area.width, height: area.height };
     if (animate && !expanded) {
@@ -55,12 +60,12 @@ export function installDesktopIsland({ app, BrowserWindow, ipcMain, screen, powe
   const canShow = () => !quitting && data().settings.enabled && !locked && !suspended && !(data().settings.hideFullscreen && fullscreen);
   function visibility() {
     if (!island || island.isDestroyed()) return;
-    if (!canShow()) { if (island.isVisible()) island.hide(); return; }
+    if (!canShow() || !painted) { if (island.isVisible()) island.hide(); return; }
     if (!island.isVisible()) island.showInactive();
     if (!island.isAlwaysOnTop()) island.setAlwaysOnTop(true, "floating");
   }
   function makeWindow(surface, options) {
-    const win = new BrowserWindow({ show: false, icon, backgroundColor: "#00000000", transparent: true, frame: false, skipTaskbar: true, maximizable: false, fullscreenable: false, ...options, webPreferences: { preload, contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, additionalArguments: rendererArguments() } });
+    const win = new BrowserWindow({ show: false, icon, backgroundColor: "#00000000", transparent: true, frame: false, skipTaskbar: true, maximizable: false, fullscreenable: false, ...options, webPreferences: { preload, contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, backgroundThrottling: surface !== "island", additionalArguments: rendererArguments() } });
     win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
     const guard = (event, url) => { try { if (new URL(url).origin === origin()) return; } catch {} event.preventDefault(); };
     win.webContents.on("will-navigate", guard);
@@ -88,7 +93,7 @@ export function installDesktopIsland({ app, BrowserWindow, ipcMain, screen, powe
     if (!island || island.isDestroyed()) {
       island = makeWindow("island", { resizable: false, alwaysOnTop: true, hasShadow: false, ...visibleBounds(true) });
       island.setAlwaysOnTop(true, "floating");
-      island.on("closed", () => { island = null; });
+      island.on("closed", () => { island = null; layoutKey = undefined; painted = false; });
     }
     if (!stopFullscreen && process.platform === "win32") stopFullscreen = watchFullscreen(value => {
       const wasAvailable = fullscreenDetection;
@@ -127,6 +132,11 @@ export function installDesktopIsland({ app, BrowserWindow, ipcMain, screen, powe
     } finally { dialogs--; }
   }
   handle("state", () => state());
+  handle("painted", (event, version) => {
+    if (event.sender !== island?.webContents) throw new Error("Only the island renderer can present its layout.");
+    if (version !== layoutVersion) return;
+    painted = true; visibility();
+  });
   handle("patch", (_event, patch) => {
     const previous = data().settings;
     data().patch(patch?.enabled === false ? { ...patch, pinned: false } : patch);

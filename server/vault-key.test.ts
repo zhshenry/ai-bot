@@ -41,7 +41,7 @@ it("accepts the legacy deployment key, strips both spellings and rejects conflic
 });
 
 it("unlocks an OS-protected key only through the private parent response", async () => {
-  const dir = fixture(); vi.stubEnv("OMB_DESKTOP_PARENT", "1");
+  const dir = fixture(); vi.stubEnv("AI_BOT_DESKTOP_PARENT", "1");
   writeFileSync(join(dir, "logins-key.bin"), "fixture-os-protected-key");
   expect(() => workspaceVaultKey(dir, true)).toThrow("locked");
   const port = Object.assign(new EventEmitter(), { postMessage: vi.fn(() => queueMicrotask(() => port.emit("message", { data: { type: "ai-bot:vault-key", dataDir: dir, key } }))) });
@@ -53,7 +53,7 @@ it("unlocks an OS-protected key only through the private parent response", async
 });
 
 it("rejects a private response for another workspace", async () => {
-  const dir = fixture(); vi.stubEnv("OMB_DESKTOP_PARENT", "1");
+  const dir = fixture(); vi.stubEnv("AI_BOT_DESKTOP_PARENT", "1");
   const port = Object.assign(new EventEmitter(), { postMessage: () => queueMicrotask(() => port.emit("message", { data: { type: "ai-bot:vault-key", dataDir: fixture(), key } })) });
   await expect(unlockDesktopVault(dir, port)).rejects.toThrow("could not be unlocked");
   expect(() => workspaceVaultKey(dir, true)).toThrow("locked");

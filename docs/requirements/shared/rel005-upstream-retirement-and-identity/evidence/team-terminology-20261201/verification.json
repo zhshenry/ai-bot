@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-01",
+  "scope": "Bot sidebar section display terminology only; existing storage and API contracts retained",
+  "labels": {
+    "inspected": 128,
+    "changed": 127,
+    "placeholdersPreserved": true,
+    "sourceHashesCurrent": true,
+    "genericGroupingsUnchanged": [
+      "botAccess.tools.syntax",
+      "data.card.reduction.group",
+      "settings.overview.grouped",
+      "settings.overview.groupedBrowser"
+    ],
+    "groupChatsPreserved": true
+  },
+  "tests": {
+    "files": 11,
+    "total": 82,
+    "passed": 78,
+    "failed": 4,
+    "baselinePassed": 78,
+    "sameBaselineFailures": true,
+    "failures": [
+      "the bot menu has one Move to item per team, none without a team or for a bot already moving; the confirm says what goes and what stays",
+      "the sidebar's + menu offers a new bot, a department and templates to someone who can make one, and while that isn't known yet",
+      "the sidebar's + menu offers a team's User a new bot of their own, and departments and templates only to its admins",
+      "the sidebar's + menu with a long bot name (simple mode) has no new-conversation action or bot-name row"
+    ]
+  },
+  "checks": {
+    "frontendTypecheckExit": 0,
+    "changedTestsLintExit": 0,
+    "initialLocaleCheckExit": 0,
+    "currentLocaleCheck": {
+      "passed": false,
+      "issue": "Concurrent imChannels.privacy English source changed; outside this task"
+    },
+    "changedFileWhitespace": true
+  },
+  "ui": {
+    "actualSourceApp": true,
+    "temporaryData": true,
+    "locale": "zh",
+    "desktop": true,
+    "narrow": {
+      "width": 430,
+      "height": 800,
+      "horizontalOverflow": false,
+      "visibleMenuInsideViewport": true
+    },
+    "createTeam": "运营",
+    "mapAndSidebarSynchronized": true,
+    "duplicateTeamRejected": true,
+    "renameCanceled": true,
+    "teamSettingsOpenedWithoutApplying": true,
+    "errorsOnFinalPage": []
+  },
+  "limits": [
+    "An earlier English settings-page visit hit an undefined translation label in SettingsNav. No settings implementation was changed or repaired by this terminology task; the later Chinese team flow had no console errors.",
+    "No installed Electron package, real account data, real model request, commit, push, or release was verified."
+  ],
+  "cleanup": {
+    "fixtureDataRemoved": true,
+    "serverAndHelperExited": true,
+    "previewTabClosed": true,
+    "viewportReset": true
+  }
+}

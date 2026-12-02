@@ -34,7 +34,7 @@ class FakeSocket extends EventTarget {
   }
 }
 
-const access = browserStreamAccess("pepper", { protocol: "http:", host: "omb.test" });
+const access = browserStreamAccess("pepper", { protocol: "http:", host: "aibot.test" });
 const target = { access, maxWidth: 800, maxHeight: 600 };
 const events = (more: Partial<PreviewStreamEvents> = {}): PreviewStreamEvents => ({
   onFrame: vi.fn(),
@@ -58,7 +58,7 @@ describe("preview stream control", () => {
 
   it("opens the bot's stream with its frame cap and panel size, and marks passive viewers", () => {
     const { client, socket } = connect();
-    expect(socket.url).toBe("ws://omb.test/api/bots/pepper/browser/stream?maxWidth=800&maxHeight=600");
+    expect(socket.url).toBe("ws://aibot.test/api/bots/pepper/browser/stream?maxWidth=800&maxHeight=600");
     client.stop();
     createPreviewStreamClient({ ...target, width: 1600, height: 1000 }, events()).stop();
     expect(new URL(FakeSocket.current.url).searchParams.get("width")).toBe("1600");
@@ -158,14 +158,14 @@ describe("preview stream downloads, uploads and messages", () => {
     const onDownload = vi.fn();
     createPreviewStreamClient(target, events({ onDownload }));
     FakeSocket.current.message(JSON.stringify({ type: "download", id: "d1", fileName: "a b.csv", sizeBytes: 3 }));
-    expect(onDownload).toHaveBeenCalledExactlyOnceWith({ fileName: "a b.csv", sizeBytes: 3, url: "http://omb.test/api/bots/pepper/browser/download/d1" });
+    expect(onDownload).toHaveBeenCalledExactlyOnceWith({ fileName: "a b.csv", sizeBytes: 3, url: "http://aibot.test/api/bots/pepper/browser/download/d1" });
   });
 
   it("offers the page's file picker with the upload route that answers it, until it closes", () => {
     const onFileChooser = vi.fn();
     createPreviewStreamClient(target, events({ onFileChooser }));
     FakeSocket.current.message(JSON.stringify({ type: "fileChooser", id: "c1", multiple: true, accept: ".txt" }));
-    expect(onFileChooser).toHaveBeenLastCalledWith({ multiple: true, accept: ".txt", uploadUrl: "http://omb.test/api/bots/pepper/browser/upload?chooser=c1", credentials: true });
+    expect(onFileChooser).toHaveBeenLastCalledWith({ multiple: true, accept: ".txt", uploadUrl: "http://aibot.test/api/bots/pepper/browser/upload?chooser=c1", credentials: true });
     FakeSocket.current.message(JSON.stringify({ type: "fileChooserClosed", id: "other" }));
     expect(onFileChooser).toHaveBeenCalledOnce();
     FakeSocket.current.message(JSON.stringify({ type: "fileChooserClosed", id: "c1" }));
@@ -202,17 +202,17 @@ describe("preview stream downloads, uploads and messages", () => {
     expect(onGone).toHaveBeenCalledOnce();
     createPreviewStreamClient(target, events({ onHostSetup }));
     FakeSocket.current.closeWith(4503, JSON.stringify({ need: "libraries" }));
-    expect(onHostSetup).toHaveBeenCalledWith({ need: "libraries", command: "sudo openmausbot browser install --with-deps" });
+    expect(onHostSetup).toHaveBeenCalledWith({ need: "libraries", command: "sudo ai-bot browser install --with-deps" });
     // An older server named a command that never existed: the viewer shows the real command, or the steps.
     createPreviewStreamClient(target, events({ onHostSetup }));
-    FakeSocket.current.closeWith(4503, JSON.stringify({ need: "libraries", command: "sudo openmausbot browser setup" }));
-    expect(onHostSetup).toHaveBeenLastCalledWith({ need: "libraries", command: "sudo openmausbot browser install --with-deps" });
+    FakeSocket.current.closeWith(4503, JSON.stringify({ need: "libraries", command: "sudo ai-bot browser setup" }));
+    expect(onHostSetup).toHaveBeenLastCalledWith({ need: "libraries", command: "sudo ai-bot browser install --with-deps" });
     createPreviewStreamClient(target, events({ onHostSetup }));
-    FakeSocket.current.closeWith(4503, JSON.stringify({ need: "sandbox", command: "sudo openmausbot browser setup" }));
+    FakeSocket.current.closeWith(4503, JSON.stringify({ need: "sandbox", command: "sudo ai-bot browser setup" }));
     expect(onHostSetup).toHaveBeenLastCalledWith({ need: "sandbox" });
     createPreviewStreamClient(target, events({ onHostSetup }));
     FakeSocket.current.closeWith(4503, JSON.stringify({ need: "container" }));
-    expect(onHostSetup).toHaveBeenLastCalledWith({ need: "container", command: "OMB_BROWSER_SANDBOX=0" });
+    expect(onHostSetup).toHaveBeenLastCalledWith({ need: "container", command: "AI_BOT_BROWSER_SANDBOX=0" });
     createPreviewStreamClient(target, events({ onHostSetup }));
     FakeSocket.current.closeWith(4503, "not json");
     expect(onHostSetup).toHaveBeenLastCalledWith({ need: "sandbox" });

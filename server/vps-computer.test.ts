@@ -687,7 +687,7 @@ describe("VPS computer", () => {
     const transfer = fake.calls.find(({ args }) => args.includes("openmausbot-preview"))!.args;
     // The exact in-container script with only the local Pillow interpreter and a disposable image swapped in; no Docker or SSH.
     const script = transfer[transfer.indexOf("-c") + 1].replace("/opt/venv/bin/python", "python3");
-    const scratch = mkdtempSync(join(tmpdir(), "omb-vps-preview-image-"));
+    const scratch = mkdtempSync(join(tmpdir(), "aibot-vps-preview-image-"));
     try {
       for (const [width, height, expected] of [[2560, 1600, [1280, 800]], [1600, 2560, [800, 1280]], [320, 200, [320, 200]]] as const) {
         const original = execFileSync("python3", ["-I", "-c", `from PIL import Image; import sys; Image.effect_noise((${width}, ${height}), 64).convert("RGBA").save(sys.stdout.buffer, format="PNG")`], { maxBuffer: 32 * 1024 * 1024 });
@@ -720,7 +720,7 @@ describe("VPS computer", () => {
     await vpsComputerScreenshot(CONFIG, BOT_ID, fake.runner);
     const transfer = fake.calls.find(({ args }) => args.includes("openmausbot-preview"))!.args;
     const originalScript = transfer[transfer.indexOf("-c") + 1];
-    const scratch = mkdtempSync(join(tmpdir(), "omb-vps-preview-fallback-"));
+    const scratch = mkdtempSync(join(tmpdir(), "aibot-vps-preview-fallback-"));
     try {
       const path = join(scratch, "preview.png");
       writeFileSync(path, screenshot);
@@ -1186,7 +1186,7 @@ describe("VPS computer", () => {
   });
 
   it("names the one way on that fits what Auto's VPS check found", () => {
-    const connection = "Check the VPS connection in Settings → AI → Other services.";
+    const connection = "Check the VPS connection in Settings → Runtime environments → Your Linux servers.";
     expect(vpsUnavailableHint({ reachable: true })).toBe("Open Computer and enable Start VPS automatically, or choose Cloud computer to start it manually.");
     expect(vpsUnavailableHint({ reachable: false })).toBe(connection);
     expect(vpsUnavailableHint({ autoStartVps: true, reachable: true })).toBe(connection);
@@ -1351,7 +1351,7 @@ describe("remote desktop tunnel ownership", () => {
 
 describe("a missing Docker CLI", () => {
   it("gives every platform it ships one install line", () => {
-    expect(dockerCliInstallCommand("win32")).toBe("brew install docker");
+    expect(dockerCliInstallCommand("darwin")).toBeNull();
     expect(dockerCliInstallCommand("win32")).toBe("winget install -e --id Docker.DockerCLI");
     expect(dockerCliInstallCommand("linux")).toBe("sudo apt install docker-ce-cli");
     expect(dockerCliInstallCommand("freebsd")).toBeNull();

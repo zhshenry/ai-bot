@@ -54,7 +54,7 @@ export interface OverviewFacts {
     | "cwd"
     | "autoApprove"
     | "approvalMode"
-    | "composio"
+    | "connectorScopes"
     | "connectorTools"
     | "browser"
     | "chiefOfStaff"
@@ -198,7 +198,9 @@ export async function connectedAppsFacts(
 }
 
 function couldUseApps(facts: OverviewFacts): boolean {
-  return facts.bot.composio !== false && facts.connectedApps.configured && Boolean(facts.engine?.emailMcp);
+  return facts.connectedApps.configured && Boolean(facts.engine?.emailMcp)
+    && (!facts.bot.connectorScopes || Object.keys(facts.bot.connectorScopes.apps).length > 0)
+    && (!facts.bot.connectorTools || Object.keys(facts.bot.connectorTools).length > 0);
 }
 
 export function grantsSummary(connectorTools: BotRecord["connectorTools"]): BotOverviewGrant[] | undefined {

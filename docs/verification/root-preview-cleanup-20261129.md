@@ -18,7 +18,7 @@
 1. 清理前的十四个预览 HTML 与原始上游快照 `134cc5f8c4ab79a8c7be71d834ab6765ae8286dd` 中的同名文件逐一一致。它们在 AI Bot 这轮设置精简、发版与 README 修改之前就已存在。
 2. 该快照的 `CONTRIBUTING.md` 第 17 行示例为 `pnpm shots '/room-card-preview.html?state=memory' --name before`，使用根路径的预览地址。
 3. 同一快照的 `docs/ci.md` 第 21 行将根目录 `*-preview.html` 列为 web 范围，CI 代码也专门识别根目录预览文件。
-4. 历史计划 `docs/plans/2026-09-09-onboarding.md` 的预览与验证章节使用 `onboarding-preview.html` 和 `src/onboarding-preview.tsx` 这一文件组合。
+4. 历史计划 `docs/archive/upstream/plans/2026-09-09-onboarding.md` 的预览与验证章节使用 `onboarding-preview.html` 和 `src/onboarding-preview.tsx` 这一文件组合。
 5. 原始与清理前的 `AGENTS.md` 都没有要求预览 HTML 必须放在根目录，也没有明确规定专用预览目录。
 
 证据指向沿用上游项目已有的开发习惯，贡献指南、设计计划中的例子和 CI 约定会强化这种做法。Vite 不要求这些预览必须位于根目录；本轮九个子目录预览及其入口模块均成功通过 HTTP 检查。

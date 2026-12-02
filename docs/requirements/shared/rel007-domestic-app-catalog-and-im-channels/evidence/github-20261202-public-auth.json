@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-02",
+  "scope": "Read-only public OAuth metadata; no user token or repository access.",
+  "issuer": "https://github.com/login/oauth",
+  "authorizationEndpoint": "https://github.com/login/oauth/authorize",
+  "tokenEndpoint": "https://github.com/login/oauth/access_token",
+  "registrationEndpoint": null,
+  "resource": "https://api.githubcopilot.com/mcp/",
+  "source": "protected-resource"
+}

@@ -1,0 +1,65 @@
+{
+  "status": "passed",
+  "scope": "Isolated Electron and temporary home/profile/data; no Bot turns, account connections, external links or orders",
+  "checks": [
+    "Chinese light desktop: all three official images load locally at 512x512 and render at the existing 40px size.",
+    "English dark 430px view: the same local images remain clear, with no horizontal overflow."
+  ],
+  "pageErrors": [],
+  "images": [
+    {
+      "locale": "zh",
+      "id": "amap",
+      "src": "http://127.0.0.1:27302/app-logos/amap.jpg",
+      "width": 512,
+      "height": 512,
+      "shown": 40,
+      "alt": ""
+    },
+    {
+      "locale": "zh",
+      "id": "amap-ride",
+      "src": "http://127.0.0.1:27302/app-logos/amap.jpg",
+      "width": 512,
+      "height": 512,
+      "shown": 40,
+      "alt": ""
+    },
+    {
+      "locale": "zh",
+      "id": "didi",
+      "src": "http://127.0.0.1:27302/app-logos/didi.jpg",
+      "width": 512,
+      "height": 512,
+      "shown": 40,
+      "alt": ""
+    },
+    {
+      "locale": "en",
+      "id": "amap",
+      "src": "http://127.0.0.1:27302/app-logos/amap.jpg",
+      "width": 512,
+      "height": 512,
+      "shown": 40,
+      "alt": ""
+    },
+    {
+      "locale": "en",
+      "id": "amap-ride",
+      "src": "http://127.0.0.1:27302/app-logos/amap.jpg",
+      "width": 512,
+      "height": 512,
+      "shown": 40,
+      "alt": ""
+    },
+    {
+      "locale": "en",
+      "id": "didi",
+      "src": "http://127.0.0.1:27302/app-logos/didi.jpg",
+      "width": 512,
+      "height": 512,
+      "shown": 40,
+      "alt": ""
+    }
+  ]
+}

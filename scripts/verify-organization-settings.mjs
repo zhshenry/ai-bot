@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const flag = "--omb-organization-fixture";
+const flag = "--aibot-organization-fixture";
 
 if (process.versions.electron && process.argv.includes(flag)) {
   const { app, BrowserWindow, ipcMain, session } = await import("electron");
@@ -109,7 +109,7 @@ if (process.versions.electron && process.argv.includes(flag)) {
     const open = async (local, path = url) => {
       const window = new BrowserWindow({ show: false, width: 820, height: 760, webPreferences: {
         preload: join(root, "electron/preload.cjs"), contextIsolation: true, sandbox: true, nodeIntegration: false,
-        additionalArguments: [`--omb-local-origin=${local ? localOrigin : "https://remote-fixture.invalid"}`, "--omb-company-desktop=1"],
+        additionalArguments: [`--aibot-local-origin=${local ? localOrigin : "https://remote-fixture.invalid"}`, "--aibot-company-desktop=1"],
       } });
       await window.loadURL(path); return window;
     };
@@ -197,7 +197,7 @@ if (process.versions.electron && process.argv.includes(flag)) {
     const beginsBeforeApp = begins;
     win.setSize(1180, 850);
     await win.loadURL(`${url}?app=1`);
-    await until(() => evaluate("document.body.textContent.includes('Meet OpenMausBot')"), "normal optional welcome flow");
+    await until(() => evaluate("document.body.textContent.includes('Meet AI Bot')"), "normal optional welcome flow");
     assert.equal(await evaluate(`Boolean(${button("Sign in with your organization")})`), false);
     assert.equal(begins, beginsBeforeApp);
     win.webContents.send("app:open-settings");
@@ -254,7 +254,7 @@ if (process.versions.electron && process.argv.includes(flag)) {
     const previousWindow = win;
     win = await open(true, activeEnvironment(readEnvironments())?.origin ?? `${url}?app=1`);
     previousWindow.destroy();
-    await until(() => evaluate("document.body.textContent.includes('Meet OpenMausBot')"), "local choice survives recreated renderer");
+    await until(() => evaluate("document.body.textContent.includes('Meet AI Bot')"), "local choice survives recreated renderer");
     assert.equal(await evaluate("typeof window.ogb.organization"), "object");
     assert.equal(new URL(win.webContents.getURL()).origin, localOrigin);
     // Simulate the already-confirmed companion disconnect's one-bit restart
@@ -276,9 +276,9 @@ if (process.versions.electron && process.argv.includes(flag)) {
   const { createServer } = await import("vite");
   const { default: react } = await import("@vitejs/plugin-react");
   const { default: tailwindcss } = await import("@tailwindcss/vite");
-  const { launchVerificationServer } = await import("./control-omb.ts");
+  const { launchVerificationServer } = await import("./control-ai-bot.ts");
   const fixture = await launchVerificationServer();
-  const output = mkdtempSync(join(tmpdir(), "omb-organization-ui-"));
+  const output = mkdtempSync(join(tmpdir(), "aibot-organization-ui-"));
   for (const name of ["home", "user-data"]) mkdirSync(join(output, name));
   const ui = await createServer({ configFile: false, root, resolve: { alias: { "@": join(root, "src") } },
     define: { __APP_VERSION__: JSON.stringify("fixture") },

@@ -19,7 +19,7 @@ const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); });
 
 async function fixture(run: EmailHostDeps["run"] = {}, bot: EmailBot | null = { id: "b1", name: "Ada", color: "blue" }, connected = true) {
-  const dataDir = mkdtempSync(join(tmpdir(), "omb-mail-host-")); dirs.push(dataDir);
+  const dataDir = mkdtempSync(join(tmpdir(), "aibot-mail-host-")); dirs.push(dataDir);
   const service = createEmailService({ dataDir, publicOnly: false, guard: openGuard, discover: { fetchText: async () => null, mx: async () => [], srv: async () => [], cname: async () => [], reverse: async () => [] }, test: { mailbox: (async () => ({ messages: 1 })) as never, sending: (async () => {}) as never } });
   if (connected) await service.connect({ address: "me@shop.example", password: PASSWORD });
   const marked: string[] = [];
@@ -38,7 +38,7 @@ const ALL_READS = {
 
 describe("a turn's Email tools", () => {
   it("saved attachments go with their conversation, and with their bot", async () => {
-    const dataDir = mkdtempSync(join(tmpdir(), "omb-mail-host-")); dirs.push(dataDir);
+    const dataDir = mkdtempSync(join(tmpdir(), "aibot-mail-host-")); dirs.push(dataDir);
     const service = createEmailService({ dataDir, publicOnly: false, guard: openGuard });
     let change: (event: { type: string; threadId?: string; botId?: string }) => void = () => {};
     createEmailHost({ service, dataDir, bot: () => null, inRoom: () => false, appendMessage: () => {}, markOutside: () => {}, onChange: (listener) => { change = listener; } });
@@ -159,7 +159,7 @@ describe("a turn's Email tools", () => {
   it("a read-only bot reads and can't send; a bot with connected apps off gets neither", async () => {
     const reader = { id: "b", name: "Ada", connectorScopes: { apps: { email: "read" as const } } };
     expect(EMAIL_TOOL_NAMES.filter((name) => emailAccess(reader, name).ok)).toEqual(EMAIL_READ_TOOL_NAMES);
-    expect(emailAllowedFor({ composio: false })).toBe(false);
+    expect(emailAllowedFor({ connectorScopes: { apps: {} } })).toBe(false);
     expect(emailAllowedFor({ connectorScopes: { apps: { gmail: "write" as const } } })).toBe(false);
     expect(emailAllowedFor({ connectorTools: { gmail: { tools: "*" } } })).toBe(false);
     expect(emailAllowedFor({})).toBe(true);
@@ -191,11 +191,11 @@ describe("a turn's Email tools", () => {
     const { host } = await fixture();
     const mount = host.integration({ id: "b", name: "A" }, () => "cap", "http://127.0.0.1:1")!;
     expect(mount.args.at(-1)).toBe("email");
-    expect(mount.env.OMB_MCP_TOKEN_EMAIL).toBe("cap");
+    expect(mount.env.AI_BOT_MCP_TOKEN_EMAIL).toBe("cap");
     expect(JSON.stringify(mount)).not.toContain(PASSWORD);
     expect(host.prompt({ id: "b", name: "A" })).toContain("me@shop.example");
     expect(host.prompt({ id: "b", name: "A" })).not.toContain(PASSWORD);
-    expect(host.prompt({ id: "b", name: "A", composio: false })).toBe("");
+    expect(host.prompt({ id: "b", name: "A", connectorScopes: { apps: {} } })).toBe("");
     expect(empty.host.available()).toBe(false);
     expect(host.available()).toBe(true);
   });

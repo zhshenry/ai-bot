@@ -12,11 +12,11 @@ describe("local deployment policy", () => {
     expect(editionStatus()).toEqual({ edition: "oss", features: [] });
   });
   it("does not create an enterprise access adapter or enable shared Full access", () => {
-    const env = { OMB_ADMIN_URL: "https://admin.example.test", OMB_PUBLIC_URL: "https://workspace.example.test", OMB_ADMIN_WORKSPACE: "acme", OMB_ADMIN_MEMBERSHIP: "portal", OMB_SHARED_WORKSPACE_FULL_ACCESS: "1" };
+    const env = { AI_BOT_ADMIN_URL: "https://admin.example.test", AI_BOT_PUBLIC_URL: "https://workspace.example.test", AI_BOT_ADMIN_WORKSPACE: "acme", AI_BOT_ADMIN_MEMBERSHIP: "portal", AI_BOT_SHARED_WORKSPACE_FULL_ACCESS: "1" };
     expect(createWorkspaceAccess({ env, sessions: new SessionRegistry({ file: join(tmpdir(), "ai-bot-policy-" + randomUUID() + ".json") }), cookieName: "fixture", closeSessionStreams: () => {} })).toBeNull();
     expect(sharedWorkspaceFullAccessConfigured(env)).toBe(false);
     expect(hostedWorkspaceConfigured(env)).toBe(true);
-    expect(hostedWorkspaceConfigured({ OMB_ADMIN_URL: "" })).toBe(true);
+    expect(hostedWorkspaceConfigured({ AI_BOT_ADMIN_URL: "" })).toBe(true);
     expect(hostedWorkspaceConfigured({})).toBe(false);
   });
   it("does not publish legacy license information", () => {

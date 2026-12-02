@@ -16,7 +16,7 @@ const excludedSlugs = [
   "team-7", "team-10", "mausbot-10", "seo-growth-2", "team-4", "1",
   "marketing", "maus", "mausbot-9", "quan-gia", "team", "team-11",
 ];
-const manifest = { format: "openmaus.team", version: 2, team: { name: "Engineering", members: [{ key: "lead", name: "Ada", title: "Tech Lead", description: "Coordinates the work", appearance: { color: "purple" } }] } };
+const manifest = { format: "aibot.team", version: 2, team: { name: "Engineering", members: [{ key: "lead", name: "Ada", title: "Tech Lead", description: "Coordinates the work", appearance: { color: "purple" } }] } };
 const response = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status, headers: { "content-type": "application/json" } });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -42,7 +42,7 @@ describe("AI Bot's adapted template library", () => {
   it.each(retained)("loads the adapted package with current instructions: %s", async (slug) => {
     const document = await fetchLibraryTeam(slug);
     const pkg = document.package;
-    expect(document.format).toBe("openmaus.package");
+    expect(document.format).toBe("aibot.package");
     expect(document.version).toBe(2);
     expect(pkg.id).toBe(slug);
     expect(pkg.notes).toContain("39aa6538882af63c85448447ef29ef9657d406f9");
@@ -51,7 +51,7 @@ describe("AI Bot's adapted template library", () => {
     for (const agent of pkg.agents) {
       expect(agent.soul).toContain("持续主聊天");
       expect(agent.soul).toContain("coordinate_bots");
-      expect(agent.soul).not.toMatch(/OpenMausBot|MausBot|Binit|黄志鹏|localhost:8765|\/Users\/|~\/|oc_[a-f0-9]{24,}|start_thread|close_thread/);
+      expect(agent.soul).not.toMatch(/MausBot|Binit|黄志鹏|localhost:8765|\/Users\/|~\/|oc_[a-f0-9]{24,}|start_thread|close_thread/);
       expect(agent.seed).toBeUndefined();
       expect(agent.connections).toBeUndefined();
       expect(agent.approval).toBeUndefined();
@@ -139,7 +139,7 @@ describe("explicit GitHub imports", () => {
     ) as unknown as typeof fetch;
 
     const loaded = await fetchGithubTeam("https://github.com/acme/team", fetcher);
-    if (loaded.format !== "openmaus.team") throw new Error("expected a legacy team");
+    if (loaded.format !== "aibot.team") throw new Error("expected a legacy team");
     expect(loaded.team.members[0]?.name).toBe("Ada");
     expect(fetcher).toHaveBeenCalledTimes(6);
   });
@@ -147,8 +147,8 @@ describe("explicit GitHub imports", () => {
   it("loads a shared team file (package v2) from GitHub as a file, without its claimed publisher", async () => {
     const shared = JSON.parse(readFileSync(join(import.meta.dirname, "..", "shared", "package-fixtures", "full-team.v2.json"), "utf8"));
     const fetcher = vi.fn(async () => response(shared)) as unknown as typeof fetch;
-    const loaded = await fetchGithubTeam("https://github.com/acme/team/blob/main/sales-desk-1.3.0.openmaus.json", fetcher);
-    if (loaded.format !== "openmaus.package" || loaded.version !== 2) throw new Error("expected a shared team");
+    const loaded = await fetchGithubTeam("https://github.com/acme/team/blob/main/sales-desk-1.3.0.aibot.json", fetcher);
+    if (loaded.format !== "aibot.package" || loaded.version !== 2) throw new Error("expected a shared team");
     expect(loaded.package.team?.name).toBe("Sales desk");
     expect(loaded.package.publisher).toBeUndefined();
   });

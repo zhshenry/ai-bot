@@ -1,0 +1,35 @@
+{
+  "scope": "Retire manually configured common webpages; preserve local URL records, chat-page pins and bot browser",
+  "directAndRelated": {
+    "files": 11,
+    "passed": 152,
+    "failed": 0
+  },
+  "retiredServerSetting": {
+    "passed": 1
+  },
+  "expandedServerSettings": {
+    "passed": 53,
+    "failed": 3,
+    "baselinePassed": 52,
+    "baselineFailed": 3,
+    "matchingExistingFailures": [
+      "every other setting applies at once with Undo, Full access or not a window preference applies with no card to answer, and Undo puts it back",
+      "owner-only tier explains and refuses with where to change it: sign-in, logins, pairing, backups, the domain",
+      "reads names current places without removed pairing or billing paths"
+    ]
+  },
+  "typecheck": "frontend and server passed",
+  "lint": "changed source and test files passed",
+  "build": "isolated Vite build passed; current build output retained",
+  "ui": {
+    "status": "passed",
+    "checks": 8,
+    "screenshotsReviewed": 4
+  },
+  "premiumAudit": {
+    "status": "not run",
+    "reason": "No installed Python found"
+  },
+  "delivery": "Local source and isolated evidence only; no commit, push, package or release"
+}

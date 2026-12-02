@@ -17,7 +17,7 @@ const SCRIPT = "import os\nprint(os.environ.get('WEEK', 'this week'))\n";
 const TOKEN = `ghp_${"z".repeat(36)}`;
 const folders: string[] = [];
 const scratch = () => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-team-templates-"));
+  const dir = mkdtempSync(join(tmpdir(), "aibot-team-templates-"));
   folders.push(dir);
   return dir;
 };

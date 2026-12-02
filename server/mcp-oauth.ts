@@ -9,6 +9,7 @@ import { discoverMcpAuth, type McpAuthMetadata } from "./mcp-oauth-discovery.ts"
 import { McpOAuthStore, type McpOAuthRecord, type McpOAuthTokens } from "./mcp-oauth-store.ts";
 import type { McpOAuthClientConfig } from "./mcp-registry.ts";
 import type { CredentialStore } from "./credential-store.ts";
+import { isGmailMcp } from "../shared/gmail-mcp.ts";
 
 export type McpSignInPhase = "waiting" | "succeeded" | "failed" | "cancelled" | "expired";
 
@@ -701,6 +702,10 @@ export class McpOAuthManager {
     authorize.searchParams.set("code_challenge", createHash("sha256").update(verifier).digest("base64url"));
     authorize.searchParams.set("code_challenge_method", "S256");
     authorize.searchParams.set("resource", meta.resource);
+    if (isGmailMcp(url)) {
+      authorize.searchParams.set("access_type", "offline");
+      authorize.searchParams.set("prompt", "consent");
+    }
     if (scopes?.length) authorize.searchParams.set("scope", scopes.join(" "));
 
     const status: McpSignInStatus = {

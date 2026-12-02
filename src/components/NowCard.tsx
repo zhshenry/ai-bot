@@ -61,7 +61,7 @@ export function useTurnNow(bot: Pick<Bot, "id" | "name" | "threadId">, messages:
   return {
     phrases: shown?.phrases,
     phase: shown?.phase,
-    size: shown?.size,
+    size: exact?.size,
     detail: advanced ? undefined : exact?.phrases[0],
     hover: exact?.hover,
     quiet,

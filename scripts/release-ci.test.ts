@@ -36,7 +36,7 @@ const runnerLost = (): Job[] => [gate("failure"), vitest("ubuntu-latest", "succe
 const cancelled = (): Job[] => [];
 
 const pkg = (version: string, extra: Record<string, unknown> = {}) =>
-  `${JSON.stringify({ name: "openmausbot", private: true, version, scripts: { test: "vitest run" }, ...extra }, null, 2)}\n`;
+  `${JSON.stringify({ name: "aibot", private: true, version, scripts: { test: "vitest run" }, ...extra }, null, 2)}\n`;
 
 /** A scripted GitHub. Each poll (one sleep) moves to the next state. */
 function fakeGitHub(polls: Array<{ runs: Run[]; jobs?: Record<number, Job[]> }>, setup: {
@@ -95,8 +95,10 @@ describe("what a CI run proves", () => {
 
   it("is partial when only some platforms' shards ran, as on a push to main or in a merge group", () => {
     expect(judgeRun(mainLane())).toBe("partial");
-    expect(judgeRun(green().filter((job) => job.name !== "vitest (macos-latest, shard 5/5)"))).toBe("partial");
-    expect(judgeRun([...mainLane(), ...shards("windows-latest")])).toBe("partial");
+    for (const [os, count] of Object.entries(VITEST_SHARDS)) {
+      expect(judgeRun(green().filter(job => job.name !== `vitest (${os}, shard ${count}/${count})`)), os).toBe("partial");
+    }
+    expect(judgeRun([...mainLane(), ...shards("windows-latest")])).toBe("green");
   });
 
   it("tells a runner that never came from a test that failed", () => {

@@ -1,0 +1,47 @@
+vite v7.3.8 building client environment for production...
+transforming...
+Found 2 warnings while optimizing generated CSS:
+
+Issue #1:
+│   border-radius: 4px;
+│ }
+│ ::highlight(search-result-text) {
+┆             ^-- 'highlight' is not recognized as a valid pseudo-element. Did you mean ':highlight' (pseudo-class) or is this a typo?
+┆
+│   color: var(--color-ink);
+│   background-color: color-mix(in srgb, #1084fe 35%, transparent);
+
+Issue #2:
+│   }
+│ }
+│ ::highlight(aibot-citation-source) {
+┆             ^-- 'highlight' is not recognized as a valid pseudo-element. Did you mean ':highlight' (pseudo-class) or is this a typo?
+┆
+│   background-color: color-mix(in srgb, #1084fe 35%, transparent);
+│   @supports (color: color-mix(in lab, red, red)) {
+
+✓ 2129 modules transformed.
+✗ Build failed in 12.71s
+error during build:
+[vite:esbuild] Transform failed with 1 error:
+C:/Myself/vibe_coding/ai_bot/src/components/ProviderIcons.tsx:71:0: ERROR: Unexpected "export"
+file: C:/Myself/vibe_coding/ai_bot/src/components/ProviderIcons.tsx:71:0
+
+Unexpected "export"
+69 |  export 
+70 |  
+71 |  export function OpenCodeMark({ size = 16, className }: IconProps) {
+   |  ^
+72 |    return (
+73 |      <svg width={size} height={size} viewBox="0 0 24 24" className={cn("fill-[var(--color-ink)]", className)} aria-hid...
+
+    at failureErrorWithLog (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1752:15)
+    at C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1019:50
+    at responseCallbacks.<computed> (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:886:9)
+    at handleIncomingPacket (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:941:12)
+    at Socket.readFromStdout (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:864:7)
+    at Socket.emit (node:events:509:28)
+    at addChunk (node:internal/streams/readable:563:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:514:3)
+    at Readable.push (node:internal/streams/readable:394:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)

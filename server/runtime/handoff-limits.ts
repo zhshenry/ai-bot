@@ -8,7 +8,7 @@ const whole = (raw: string | undefined, fallback: number): number => {
   return Number.isSafeInteger(value) && value >= 1 ? value : fallback;
 };
 
-/** OMB_HANDOFF_MAX_TURNS and OMB_HANDOFF_MAX_FAILURES: whole numbers from 1; anything else leaves the default. */
+/** AI_BOT_HANDOFF_MAX_TURNS and AI_BOT_HANDOFF_MAX_FAILURES: whole numbers from 1; anything else leaves the default. */
 export function handoffLimits(env: NodeJS.ProcessEnv = process.env): Pick<Limits, "totalExecutions" | "failedInARow"> {
-  return { totalExecutions: whole(env.OMB_HANDOFF_MAX_TURNS, HANDOFF_MAX_TURNS), failedInARow: whole(env.OMB_HANDOFF_MAX_FAILURES, HANDOFF_MAX_FAILURES) };
+  return { totalExecutions: whole(env.AI_BOT_HANDOFF_MAX_TURNS, HANDOFF_MAX_TURNS), failedInARow: whole(env.AI_BOT_HANDOFF_MAX_FAILURES, HANDOFF_MAX_FAILURES) };
 }

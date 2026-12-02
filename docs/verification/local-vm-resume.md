@@ -16,10 +16,10 @@ old locks again, including when the container reuses its home directory.
 The browser recipe uses `launchVerificationServer`, the fake engine and a
 private browser profile. It mounts the real ComputerPanel with synthetic
 desktop transport; it never contacts the host Docker daemon. Set
-`OMB_AGENT_BROWSER_PATH` and `AGENT_BROWSER_EXECUTABLE_PATH` to reuse installed
+`AI_BOT_AGENT_BROWSER_PATH` and `AGENT_BROWSER_EXECUTABLE_PATH` to reuse installed
 tools. Its receipt prints the isolated server URL and persistent log path;
-screenshots remain beside that log unless `OMB_UI_EVIDENCE_DIR` selects another
-directory. Set `OMB_UI_RECORD=1` with ffmpeg on PATH to also save `resume.mp4`.
+screenshots remain beside that log unless `AI_BOT_UI_EVIDENCE_DIR` selects another
+directory. Set `AI_BOT_UI_RECORD=1` with ffmpeg on PATH to also save `resume.mp4`.
 The readiness assertion waits for two actual status reads while the desktop is
 held unready; it uses no fixed delay.
 
@@ -53,17 +53,17 @@ Apple container, native iOS, or persistence across image replacement.
 
 ## Review evidence
 
-The [before screenshot](evidence/local-vm-resume/before.png) was captured with
+The before screenshot（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/local-vm-resume/before.png`） was captured with
 unchanged production code at upstream
 `9f0c33d00fc490491bf794704fd192046d2f31eb`, using the same disposable fixture
 and an inspected stopped-VM response. The fixture's status text reflects the
 baseline server's refusal to resume. Only the fixture transport was copied
 into that checkout.
 
-The [stopped](evidence/local-vm-resume/stopped.png),
-[starting](evidence/local-vm-resume/starting.png) and
-[ready](evidence/local-vm-resume/ready.png) screenshots show the changed panel.
-The [startup video](evidence/local-vm-resume/resume.mp4) records Start, two
+The stopped（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/local-vm-resume/stopped.png`）,
+starting（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/local-vm-resume/starting.png`） and
+ready（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/local-vm-resume/ready.png`） screenshots show the changed panel.
+The startup video（历史附件未随仓归档，不能作为当前通过证据；原路径：`evidence/local-vm-resume/resume.mp4`） records Start, two
 readiness polls with the button disabled, then the ready preview. Screenshots
 capture the real panel element; video hides only the fixture controls.
 The desktop preview is explicitly synthetic and does not claim a live remote

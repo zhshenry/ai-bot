@@ -1,7 +1,8 @@
 // Loaded only by group-local-vm.e2e.test.ts via --import. Replace the container
 // boundary, preserving the real server, lease code, MCP config and fake driver.
 import { registerHooks } from 'node:module';
-const state = process.env.OMB_TEST_VM_STATE;
+const state = process.env.AI_BOT_TEST_VM_STATE;
+const catalog = process.env.AI_BOT_TEST_VM_CATALOG;
 if (!state) throw new Error('An explicit isolated VM state file is required');
 const actual = new URL('../container-computer.ts?actual', import.meta.url).href;
 const atomic = new URL('../atomic.ts', import.meta.url).href;
@@ -43,10 +44,17 @@ registerHooks({
     if (url === mock) return { format: 'module', shortCircuit: true, source: `
       export * from ${JSON.stringify(actual)};
       import { SHARED_LOCAL_VM_TARGET, containerComputerFrame as actualFrame } from ${JSON.stringify(actual)};
+      import { containerComputerMcp as actualMcp } from ${JSON.stringify(actual)};
       import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
       import { writeFileAtomic } from ${JSON.stringify(atomic)};
       const file = ${JSON.stringify(state)};
       const read = () => JSON.parse(readFileSync(file, 'utf8'));
+      export function containerComputerMcp(...args) {
+        const launch = actualMcp(...args);
+        if (!${JSON.stringify(catalog)}) return launch;
+        return { ...launch, args: ['--import', ${JSON.stringify(import.meta.url)}, ...launch.args],
+          env: { ...launch.env, AI_BOT_TEST_VM_STATE: file, AI_BOT_TEST_VM_CATALOG: ${JSON.stringify(catalog)} } };
+      }
       export async function containerRuntimeStatus() {
         while (read().holdRuntime) { writeFileSync(file + '.runtime', '1'); await new Promise(r => setTimeout(r, 30)); }
         return { runtime: 'podman', daemonUp: true };
@@ -69,7 +77,7 @@ registerHooks({
         while (read().blocked || read().blockedTarget === target.key) await new Promise(r => setTimeout(r, 30));
         const missing = !(await containerComputerExists('podman', target));
         const stopped = read().stopped?.includes(target.key);
-        // An old desktop: made by OpenMausBot, on an image this release no longer runs (and maybe not yet rebuilt).
+        // An old desktop: made by AI Bot, on an image this release no longer runs (and maybe not yet rebuilt).
         const image = !read().imageMissing;
         const outdated = !missing && Boolean(read().outdated?.includes(target.key));
         const ready = !missing && !stopped && !outdated && image && !read().failed;
@@ -111,11 +119,21 @@ registerHooks({
       }
     ` };
     const result = nextLoad(url, context);
-    if (url.endsWith('/computer-control.ts') && process.env.OMB_TEST_LEASE_GRACE_MS) {
-      return { ...result, source: String(result.source).replace('const LEASE_GRACE_MS = 60_000;', `const LEASE_GRACE_MS = ${Number(process.env.OMB_TEST_LEASE_GRACE_MS)};`) };
+    if (url.endsWith('/mcp-bridge.ts') && catalog) {
+      const needle = 'const { command, args } = resolveCliSpawn(options.command, options.args, env);';
+      return { ...result, source: String(result.source).replace(needle,
+        `const { command, args } = options.command === 'podman' ? { command: process.execPath, args: [${JSON.stringify(catalog)}] } : resolveCliSpawn(options.command, options.args, env);`) };
     }
-    if (url.endsWith('/routes/desktop-viewer.ts') && process.env.OMB_TEST_VIEWER_RECHECK_MS) {
-      return { ...result, source: String(result.source).replace('const RECHECK_MS = 5_000;', `const RECHECK_MS = ${Number(process.env.OMB_TEST_VIEWER_RECHECK_MS)};`) };
+    if (url.endsWith('/drivers/chat-mcp-tools.ts')) {
+      const needle = 'this.child.stderr.on("data", (chunk: Buffer | string) => {';
+      return { ...result, source: `import { appendFileSync as appendVmMcpError } from 'node:fs';\n` +
+        String(result.source).replace(needle, `${needle} appendVmMcpError(${JSON.stringify(state)} + '.mcp-stderr', String(chunk));`) };
+    }
+    if (url.endsWith('/computer-control.ts') && process.env.AI_BOT_TEST_LEASE_GRACE_MS) {
+      return { ...result, source: String(result.source).replace('const LEASE_GRACE_MS = 60_000;', `const LEASE_GRACE_MS = ${Number(process.env.AI_BOT_TEST_LEASE_GRACE_MS)};`) };
+    }
+    if (url.endsWith('/routes/desktop-viewer.ts') && process.env.AI_BOT_TEST_VIEWER_RECHECK_MS) {
+      return { ...result, source: String(result.source).replace('const RECHECK_MS = 5_000;', `const RECHECK_MS = ${Number(process.env.AI_BOT_TEST_VIEWER_RECHECK_MS)};`) };
     }
     if (url.endsWith('/computer-idle.ts')) {
       return { ...result, source: `import { readFileSync as readVmIdle } from 'node:fs';\n` +
@@ -125,10 +143,10 @@ registerHooks({
       return { ...result, source: `import { readFileSync as readVmClock } from 'node:fs';\n` +
         String(result.source).replaceAll('Date.now()', `(Date.now() + (JSON.parse(readVmClock(${JSON.stringify(state)}, 'utf8')).clockOffset || 0))`) };
     }
-    if (url.endsWith('/drivers/claude.ts')) {
+    if (url.endsWith('/drivers/pi-agent.ts')) {
       return { ...result, source: `import { existsSync as existsVmRelease, readFileSync as readVmEvents, writeFileSync as writeVmEvent } from 'node:fs';\n` +
-        String(result.source).replace('for (const l of Array.from(listeners)) l(event);',
-          `if (event.type === 'turn.completed') {\n        const fixture = JSON.parse(readVmEvents(${JSON.stringify(state)}, 'utf8'));\n        if (fixture.dropCompletion) return;\n        if (fixture.holdCompletion) { writeVmEvent(${JSON.stringify(state)} + '.completionheld', event.turnId ?? ''); const timer = setInterval(() => { if (!existsVmRelease(${JSON.stringify(state)} + '.releasecompletion')) return; clearInterval(timer); writeVmEvent(${JSON.stringify(state)} + '.latecompleted', event.turnId ?? ''); for (const l of Array.from(listeners)) l(event); }, 10); return; }\n      }\n      for (const l of Array.from(listeners)) l(event);`) };
+        String(result.source).replace('for (const listener of listeners) listener(event);',
+          `if (event.type === 'turn.completed') {\n        const fixture = JSON.parse(readVmEvents(${JSON.stringify(state)}, 'utf8'));\n        if (fixture.dropCompletion) return;\n        if (fixture.holdCompletion) { writeVmEvent(${JSON.stringify(state)} + '.completionheld', event.turnId ?? ''); const timer = setInterval(() => { if (!existsVmRelease(${JSON.stringify(state)} + '.releasecompletion')) return; clearInterval(timer); writeVmEvent(${JSON.stringify(state)} + '.latecompleted', event.turnId ?? ''); for (const listener of listeners) listener(event); }, 10); return; }\n      }\n      for (const listener of listeners) listener(event);`) };
     }
     if (url.endsWith('/turn-watchdog.ts')) {
       return { ...result, source: `import { readFileSync as readVmWatch } from 'node:fs';\n` +

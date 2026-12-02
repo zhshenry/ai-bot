@@ -70,11 +70,7 @@ export interface GeneratedImage {
   mime: "image/png" | "image/jpeg" | "image/webp" | "image/gif";
 }
 
-export interface GeneratedSlotImage extends GeneratedImage, ImageSlot {
-  usedFallback: boolean;
-  /** Why the base did not make it, when the backup did. */
-  baseError?: string;
-}
+export type GeneratedSlotImage = GeneratedImage & ImageSlot;
 
 const OPENAI_SIZES: Record<ImageAspect, string> = { "1:1": "1024x1024", "16:9": "1536x1024", "9:16": "1024x1536" };
 const SEEDREAM_SIZES: Record<ImageAspect, string> = { "1:1": "2048x2048", "16:9": "2816x1584", "9:16": "1584x2816" };
@@ -153,16 +149,10 @@ export function imageProviderKey(cfg: ImageCredentials, provider: ImageProvider)
   return PROVIDERS[provider].key(cfg)?.trim() ?? "";
 }
 
-const UNREACHED_CODES = new Set(["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "EHOSTUNREACH", "ENETUNREACH"]);
-/** Answers that refuse before any work: no access, no credit, or rate limited. */
-const NOT_STARTED_STATUSES = new Set([401, 402, 403, 429]);
+const NO_RETRY_STATUSES = new Set([401, 402, 403, 429]);
 
-function fail(message: string, status: number, neverStarted = false): never {
-  throw Object.assign(new Error(message), { status, neverStarted });
-}
-
-export function shouldUseFallback(error: unknown): boolean {
-  return Boolean(error && typeof error === "object" && (error as { neverStarted?: unknown }).neverStarted === true);
+function fail(message: string, status: number): never {
+  throw Object.assign(new Error(message), { status });
 }
 
 export function customImageUrl(cfg: ImageCredentials): string {
@@ -181,28 +171,16 @@ export function nativeImageUrl(cfg: ImageCredentials, provider: "seedream" | "ba
   } catch { return ""; }
 }
 
-export function imageSlots(cfg: ImageCredentials): { primary: ImageSlot; fallback: ImageSlot | null } {
+export function primaryImageSlot(cfg: ImageCredentials): ImageSlot {
   // A key saved as a model before saves were checked is never sent or shown: the slot acts as if no model was typed.
   const keys = new Set(IMAGE_PROVIDERS.map((provider) => imageProviderKey(cfg, provider)).filter(Boolean));
   const usable = (model?: string) => {
     const id = model?.trim() ?? "";
     return id && !keys.has(id) && !looksLikeApiKey(id) ? id : "";
   };
-  // Custom has no default model, so a Custom slot saved without one uses the last model typed for Custom.
-  const resolveSlot = (provider: ImageProvider, model?: string): ImageSlot => ({
-    provider,
-    model: usable(model) || (provider === "custom" ? usable(cfg.imageGen?.customModel) : "") || IMAGE_DEFAULT_MODELS[provider],
-  });
   const saved = cfg.imageGen?.primary;
-  const primary = saved ? resolveSlot(saved.provider, saved.model) : resolveSlot(cfg.imageGen?.provider ?? "openai");
-  const backup = cfg.imageGen?.fallback;
-  const fallback = backup ? resolveSlot(backup.provider, backup.model) : null;
-  const same = fallback && fallback.provider === primary.provider && fallback.model === primary.model;
-  return { primary, fallback: same ? null : fallback };
-}
-
-export function primaryImageSlot(cfg: ImageCredentials): ImageSlot {
-  return imageSlots(cfg).primary;
+  const provider = saved?.provider ?? cfg.imageGen?.provider ?? "openai";
+  return { provider, model: usable(saved?.model) || (provider === "custom" ? usable(cfg.imageGen?.customModel) : "") || IMAGE_DEFAULT_MODELS[provider] };
 }
 
 export function imageSlotConfigured(cfg: ImageCredentials, slot: ImageSlot): boolean {
@@ -213,8 +191,7 @@ export function imageSlotConfigured(cfg: ImageCredentials, slot: ImageSlot): boo
 }
 
 export function imageGenerationReady(cfg: ImageCredentials): boolean {
-  const { primary, fallback } = imageSlots(cfg);
-  return imageSlotConfigured(cfg, primary) || Boolean(fallback && imageSlotConfigured(cfg, fallback));
+  return imageSlotConfigured(cfg, primaryImageSlot(cfg));
 }
 
 /** The image API returns base64 JSON, so a byte cap on the untrusted body is the real memory boundary. */
@@ -254,11 +231,6 @@ async function boundedResponseText(response: Response): Promise<string> {
   }
 }
 
-function unreached(error: unknown): boolean {
-  const code = (error as { cause?: { code?: unknown } } | null)?.cause?.code;
-  return typeof code === "string" && UNREACHED_CODES.has(code);
-}
-
 export async function generateImageWith(
   cfg: ImageCredentials,
   slot: ImageSlot,
@@ -268,7 +240,7 @@ export async function generateImageWith(
   cancel?: AbortSignal,
 ): Promise<GeneratedImage> {
   const provider = PROVIDERS[slot.provider];
-  if (!imageSlotConfigured(cfg, slot)) fail(provider.missing, 409, true);
+  if (!imageSlotConfigured(cfg, slot)) fail(provider.missing, 409);
   
 
   const apiKey = provider.key(cfg)?.trim();
@@ -280,17 +252,17 @@ export async function generateImageWith(
   const sfEditModel = slot.provider === "siliconflow" && ["Qwen/Qwen-Image-Edit", "Qwen/Qwen-Image-Edit-2509"].includes(slot.model);
   const nativeEditing = slot.provider === "seedream" || slot.provider === "bailian"
     || slot.provider === "siliconflow" && (sfEditModel || slot.model === "Kwai-Kolors/Kolors");
-  if (!edit && sfEditModel) fail("This Qwen-Image-Edit model requires a reference image. Use edit_image, or choose Qwen/Qwen-Image or Kolors for text-to-image.", 409, true);
-  if (edit && !multipartEdit && !nativeEditing) fail("Editing needs Seedream, Bailian Qwen-Image, SiliconFlow Qwen-Image-Edit/Kolors or GPT-Image-2.6 on OpenAI. Choose an editing model in Settings → AI → Images.", 409, true);
-  if (edit?.markup && !multipartEdit) fail("A transparent markup PNG requires GPT-Image-2.6 on OpenAI. Native image editing accepts the image and a text instruction without markup.", 409, true);
-  if (edit && sfEditModel && request.aspect) fail("SiliconFlow Qwen-Image-Edit does not accept an aspect ratio. Omit aspect to use the reference image's shape, or choose Kolors.", 409, true);
+  if (!edit && sfEditModel) fail("This Qwen-Image-Edit model requires a reference image. Use edit_image, or choose Qwen/Qwen-Image or Kolors for text-to-image.", 409);
+  if (edit && !multipartEdit && !nativeEditing) fail("Editing needs Seedream, Bailian Qwen-Image, SiliconFlow Qwen-Image-Edit/Kolors or GPT-Image-2.6 on OpenAI. Choose an editing model in Settings → AI → Image generation.", 409);
+  if (edit?.markup && !multipartEdit) fail("A transparent markup PNG requires GPT-Image-2.6 on OpenAI. Native image editing accepts the image and a text instruction without markup.", 409);
+  if (edit && sfEditModel && request.aspect) fail("SiliconFlow Qwen-Image-Edit does not accept an aspect ratio. Omit aspect to use the reference image's shape, or choose Kolors.", 409);
   let reference: string | undefined;
   if (edit && nativeEditing) {
     const mime = sniffRaster(edit.image.bytes);
     if (!mime || mime === "image/gif" || edit.image.bytes.length > IMAGE_MAX_BYTES) fail("The reference must be a PNG, JPEG or WebP image of at most 10 MB.", 400);
     reference = `data:${mime};base64,${edit.image.bytes.toString("base64")}`;
   }
-  if (request.gif && !gpt26) fail("Animated GIFs need a GPT-Image-2.6 model (Sunburst or Flare) on OpenAI", 409, true);
+  if (request.gif && !gpt26) fail("Animated GIFs need a GPT-Image-2.6 model (Sunburst or Flare) on OpenAI", 409);
   const complexity = gpt26 ? cfg.imageGen?.complexity : undefined;
   const { frames, frameDurationMs } = request.gif ?? {};
   const gif = request.gif && {
@@ -331,13 +303,13 @@ export async function generateImageWith(
       if (cancelled()) fail("Image generation was cancelled", 409);
       const timedOut = timeoutSignal.aborted || (error instanceof Error && error.name === "TimeoutError");
       if (timedOut) fail("Image generation timed out", 502);
-      fail(`Could not reach ${provider.name} image generation`, 502, unreached(error));
+      fail(`Could not reach ${provider.name} image generation`, 502);
     }
   };
   let response = await send(body);
 
   // Some Custom gateways accept only size "auto" and reject every exact size, so a failed exact size gets one retry with "auto".
-  if (!response.ok && slot.provider === "custom" && !NOT_STARTED_STATUSES.has(response.status)) {
+  if (!response.ok && slot.provider === "custom" && !NO_RETRY_STATUSES.has(response.status)) {
     await response.body?.cancel().catch(() => undefined);
     // A retry that cannot connect keeps the exact size's error; only cancel and timeout end the call there.
     const retry = await send({ ...body, size: "auto" }).catch((error: unknown) => {
@@ -351,8 +323,7 @@ export async function generateImageWith(
   if (!response.ok) {
     await response.body?.cancel().catch(() => undefined);
     // Upstream errors can repeat authorization headers or signed URLs: return only the provider and status, never the body.
-    fail(`${provider.name} image generation failed (HTTP ${response.status}, model ${slot.model})`, response.status === 401 ? 401 : 502,
-      NOT_STARTED_STATUSES.has(response.status));
+    fail(`${provider.name} image generation failed (HTTP ${response.status}, model ${slot.model})`, response.status === 401 ? 401 : 502);
   }
 
   let text: string;
@@ -403,30 +374,8 @@ export async function generateImageWith(
 export async function generateImage(
   cfg: ImageCredentials,
   request: ImageRequest,
-  options: { slot?: "primary" | "fallback"; fetchImpl?: typeof fetch; timeoutMs?: number; signal?: AbortSignal } = {},
+  options: { fetchImpl?: typeof fetch; timeoutMs?: number; signal?: AbortSignal } = {},
 ): Promise<GeneratedSlotImage> {
-  const { primary, fallback } = imageSlots(cfg);
-  const attempt = async (slot: ImageSlot, usedFallback: boolean): Promise<GeneratedSlotImage> => ({
-    ...await generateImageWith(cfg, slot, request, options.fetchImpl, options.timeoutMs, options.signal),
-    ...slot,
-    usedFallback,
-  });
-  if (options.slot === "fallback") {
-    if (!fallback) fail("No backup image provider is set", 409);
-    return attempt(fallback, true);
-  }
-  try {
-    return await attempt(primary, false);
-  } catch (error) {
-    if (!fallback || options.slot === "primary" || !shouldUseFallback(error)) throw error;
-    const baseError = error instanceof Error ? error.message : String(error);
-    try {
-      return { ...await attempt(fallback, true), baseError };
-    } catch (backupError) {
-      if (!(backupError instanceof Error)) throw backupError;
-      throw Object.assign(new Error(`${backupError.message}; the base first failed: ${baseError}`), {
-        status: (backupError as { status?: unknown }).status,
-      });
-    }
-  }
+  const selected = primaryImageSlot(cfg);
+  return { ...await generateImageWith(cfg, selected, request, options.fetchImpl, options.timeoutMs, options.signal), ...selected };
 }

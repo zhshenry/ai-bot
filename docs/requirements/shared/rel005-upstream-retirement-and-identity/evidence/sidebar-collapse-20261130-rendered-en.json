@@ -1,0 +1,2860 @@
+{
+  "status": "passed",
+  "scope": "Current source server and UI in isolated Electron, temporary profile/home/data, scripted Pi. No live user data, real AI calls, computer capture, browser installation or provisioning. Browser plugin unavailable; repository CDP helper used.",
+  "checks": [
+    {
+      "label": "en expanded entry",
+      "window": 1700,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 1420,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "bot": null,
+      "computer": null,
+      "botVisible": false,
+      "computerVisible": false,
+      "overflow": false,
+      "composer": {
+        "x": 510,
+        "y": 600,
+        "width": 960,
+        "height": 44,
+        "right": 1470,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model\nUses Fixture Starter's model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [],
+      "toggle": {
+        "label": "Collapse sidebar",
+        "expanded": "true",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": false
+      },
+      "stored": null,
+      "draft": "",
+      "sameBot": false,
+      "sameBody": true
+    },
+    {
+      "label": "en manual collapse",
+      "window": 1700,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 1608,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "bot": null,
+      "computer": null,
+      "botVisible": false,
+      "computerVisible": false,
+      "overflow": false,
+      "composer": {
+        "x": 416,
+        "y": 600,
+        "width": 960,
+        "height": 44,
+        "right": 1376,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model\nUses Fixture Starter's model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [],
+      "toggle": {
+        "label": "Expand sidebar",
+        "expanded": "false",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": true
+      },
+      "stored": "avatars",
+      "draft": "",
+      "sameBot": false,
+      "sameBody": true
+    },
+    {
+      "label": "en manual expand",
+      "window": 1700,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 1420,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "bot": null,
+      "computer": null,
+      "botVisible": false,
+      "computerVisible": false,
+      "overflow": false,
+      "composer": {
+        "x": 510,
+        "y": 600,
+        "width": 960,
+        "height": 44,
+        "right": 1470,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model\nUses Fixture Starter's model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [],
+      "toggle": {
+        "label": "Collapse sidebar",
+        "expanded": "true",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": true
+      },
+      "stored": "comfortable",
+      "draft": "",
+      "sameBot": false,
+      "sameBody": true
+    },
+    {
+      "label": "en elastic chat at 1500",
+      "window": 1500,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 500,
+        "height": 624,
+        "right": 780,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 780,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1100,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 1100,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1500,
+        "bottom": 660
+      },
+      "botVisible": true,
+      "computerVisible": true,
+      "overflow": false,
+      "composer": {
+        "x": 296,
+        "y": 600,
+        "width": 468,
+        "height": 44,
+        "right": 764,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context 0%",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [
+        {
+          "x": 404.6015625,
+          "right": 743.109375,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        },
+        {
+          "x": 404.6015625,
+          "right": 526.140625,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        }
+      ],
+      "toggle": {
+        "label": "Collapse sidebar",
+        "expanded": "true",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": false
+      },
+      "stored": "comfortable",
+      "draft": "",
+      "sameBot": true,
+      "sameBody": true,
+      "tab": "details",
+      "scroll": 80,
+      "computerTab": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "label": "en fold boundary 1480",
+      "window": 1480,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 480,
+        "height": 624,
+        "right": 760,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 760,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1080,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 1080,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1480,
+        "bottom": 660
+      },
+      "botVisible": true,
+      "computerVisible": true,
+      "overflow": false,
+      "composer": {
+        "x": 296,
+        "y": 600,
+        "width": 448,
+        "height": 44,
+        "right": 744,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context 0%",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [
+        {
+          "x": 404.6015625,
+          "right": 727.921875,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        },
+        {
+          "x": 404.6015625,
+          "right": 541.3359375,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        }
+      ],
+      "toggle": {
+        "label": "Collapse sidebar",
+        "expanded": "true",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": false
+      },
+      "stored": "comfortable",
+      "draft": "",
+      "sameBot": true,
+      "sameBody": true,
+      "tab": "details",
+      "scroll": 80,
+      "computerTab": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "label": "en auto collapse below boundary",
+      "window": 1479,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 667,
+        "height": 624,
+        "right": 759,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 759,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1079,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 1079,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1479,
+        "bottom": 660
+      },
+      "botVisible": true,
+      "computerVisible": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 635,
+        "height": 44,
+        "right": 743,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context 0%",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [
+        {
+          "x": 270.953125,
+          "right": 731,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        }
+      ],
+      "toggle": {
+        "label": "Expand sidebar",
+        "expanded": "false",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": false
+      },
+      "stored": "comfortable",
+      "draft": "",
+      "sameBot": true,
+      "sameBody": true,
+      "tab": "details",
+      "scroll": 80,
+      "computerTab": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "label": "en restore buffer 1520",
+      "window": 1520,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 708,
+        "height": 624,
+        "right": 800,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 800,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1120,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 1120,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1520,
+        "bottom": 660
+      },
+      "botVisible": true,
+      "computerVisible": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 676,
+        "height": 44,
+        "right": 784,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context 0%",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [
+        {
+          "x": 311.953125,
+          "right": 772,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        }
+      ],
+      "toggle": {
+        "label": "Expand sidebar",
+        "expanded": "false",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": false
+      },
+      "stored": "comfortable",
+      "draft": "",
+      "sameBot": true,
+      "sameBody": true,
+      "tab": "details",
+      "scroll": 80,
+      "computerTab": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "label": "en restore buffer 1543",
+      "window": 1543,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 731,
+        "height": 624,
+        "right": 823,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 823,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1143,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 1143,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1543,
+        "bottom": 660
+      },
+      "botVisible": true,
+      "computerVisible": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 699,
+        "height": 44,
+        "right": 807,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context 0%",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [
+        {
+          "x": 334.953125,
+          "right": 795,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        }
+      ],
+      "toggle": {
+        "label": "Expand sidebar",
+        "expanded": "false",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": false
+      },
+      "stored": "comfortable",
+      "draft": "",
+      "sameBot": true,
+      "sameBody": true,
+      "tab": "details",
+      "scroll": 80,
+      "computerTab": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "label": "en restore buffer 1480",
+      "window": 1480,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 668,
+        "height": 624,
+        "right": 760,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 760,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1080,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 1080,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1480,
+        "bottom": 660
+      },
+      "botVisible": true,
+      "computerVisible": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 636,
+        "height": 44,
+        "right": 744,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context 0%",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [
+        {
+          "x": 271.953125,
+          "right": 732,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        }
+      ],
+      "toggle": {
+        "label": "Expand sidebar",
+        "expanded": "false",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": false
+      },
+      "stored": "comfortable",
+      "draft": "",
+      "sameBot": true,
+      "sameBody": true,
+      "tab": "details",
+      "scroll": 80,
+      "computerTab": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "label": "en restore buffer 1543",
+      "window": 1543,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 731,
+        "height": 624,
+        "right": 823,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 823,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1143,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 1143,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1543,
+        "bottom": 660
+      },
+      "botVisible": true,
+      "computerVisible": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 699,
+        "height": 44,
+        "right": 807,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context 0%",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [
+        {
+          "x": 334.953125,
+          "right": 795,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        }
+      ],
+      "toggle": {
+        "label": "Expand sidebar",
+        "expanded": "false",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": false
+      },
+      "stored": "comfortable",
+      "draft": "",
+      "sameBot": true,
+      "sameBody": true,
+      "tab": "details",
+      "scroll": 80,
+      "computerTab": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "label": "en restore at 1544",
+      "window": 1544,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 544,
+        "height": 624,
+        "right": 824,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 824,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1144,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 1144,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1544,
+        "bottom": 660
+      },
+      "botVisible": true,
+      "computerVisible": true,
+      "overflow": false,
+      "composer": {
+        "x": 296,
+        "y": 600,
+        "width": 512,
+        "height": 44,
+        "right": 808,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context 0%",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [
+        {
+          "x": 410.40625,
+          "right": 794.4921875,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        },
+        {
+          "x": 410.40625,
+          "right": 486.3671875,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        }
+      ],
+      "toggle": {
+        "label": "Collapse sidebar",
+        "expanded": "true",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": false
+      },
+      "stored": "comfortable",
+      "draft": "",
+      "sameBot": true,
+      "sameBody": true,
+      "tab": "details",
+      "scroll": 80,
+      "computerTab": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "label": "en auto icon rail",
+      "window": 1400,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 588,
+        "height": 624,
+        "right": 680,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 680,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1000,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 1000,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1400,
+        "bottom": 660
+      },
+      "botVisible": true,
+      "computerVisible": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 556,
+        "height": 44,
+        "right": 664,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context 0%",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [
+        {
+          "x": 231.203125,
+          "right": 645.671875,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        },
+        {
+          "x": 231.203125,
+          "right": 276.78125,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        }
+      ],
+      "toggle": {
+        "label": "Expand sidebar",
+        "expanded": "false",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": false
+      },
+      "stored": "comfortable",
+      "draft": "",
+      "sameBot": true,
+      "sameBody": true,
+      "tab": "details",
+      "scroll": 80,
+      "computerTab": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "label": "en manually expanded with computer",
+      "window": 1400,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 720,
+        "height": 624,
+        "right": 1000,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 1000,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1400,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "overflow": false,
+      "composer": {
+        "x": 296,
+        "y": 600,
+        "width": 688,
+        "height": 44,
+        "right": 984,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context 0%",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [
+        {
+          "x": 511.953125,
+          "right": 972,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        }
+      ],
+      "toggle": {
+        "label": "Collapse sidebar",
+        "expanded": "true",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": true
+      },
+      "stored": "comfortable",
+      "draft": "",
+      "sameBot": true,
+      "sameBody": true,
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "label": "en select retained Bot",
+      "window": 1400,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 800,
+        "height": 624,
+        "right": 1080,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 1080,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1400,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "botVisible": true,
+      "computerVisible": false,
+      "overflow": false,
+      "composer": {
+        "x": 296,
+        "y": 600,
+        "width": 768,
+        "height": 44,
+        "right": 1064,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context 0%",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [
+        {
+          "x": 591.953125,
+          "right": 1052,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        }
+      ],
+      "toggle": {
+        "label": "Collapse sidebar",
+        "expanded": "true",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": false
+      },
+      "stored": "comfortable",
+      "draft": "",
+      "sameBot": true,
+      "sameBody": true,
+      "tab": "details",
+      "scroll": 80,
+      "computerTab": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "label": "en select retained computer",
+      "window": 1400,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 720,
+        "height": 624,
+        "right": 1000,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 1000,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1400,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "overflow": false,
+      "composer": {
+        "x": 296,
+        "y": 600,
+        "width": 688,
+        "height": 44,
+        "right": 984,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context 0%",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [
+        {
+          "x": 511.953125,
+          "right": 972,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        }
+      ],
+      "toggle": {
+        "label": "Collapse sidebar",
+        "expanded": "true",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": false
+      },
+      "stored": "comfortable",
+      "draft": "",
+      "sameBot": true,
+      "sameBody": true,
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "label": "en shortcut collapse",
+      "window": 1400,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 588,
+        "height": 624,
+        "right": 680,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 680,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1000,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 1000,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1400,
+        "bottom": 660
+      },
+      "botVisible": true,
+      "computerVisible": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 556,
+        "height": 44,
+        "right": 664,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context 0%",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [
+        {
+          "x": 231.203125,
+          "right": 645.671875,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        },
+        {
+          "x": 231.203125,
+          "right": 276.78125,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        }
+      ],
+      "toggle": {
+        "label": "Expand sidebar",
+        "expanded": "false",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": false
+      },
+      "stored": "avatars",
+      "draft": "",
+      "sameBot": true,
+      "sameBody": true,
+      "tab": "details",
+      "scroll": 80,
+      "computerTab": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "label": "en shortcut expand",
+      "window": 1400,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 720,
+        "height": 624,
+        "right": 1000,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 1000,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1400,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "overflow": false,
+      "composer": {
+        "x": 296,
+        "y": 600,
+        "width": 688,
+        "height": 44,
+        "right": 984,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context 0%",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [
+        {
+          "x": 511.953125,
+          "right": 972,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        }
+      ],
+      "toggle": {
+        "label": "Collapse sidebar",
+        "expanded": "true",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": false
+      },
+      "stored": "comfortable",
+      "draft": "",
+      "sameBot": true,
+      "sameBody": true,
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "label": "en manual preference on resize",
+      "window": 1300,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 620,
+        "height": 624,
+        "right": 900,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 900,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1300,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "overflow": false,
+      "composer": {
+        "x": 296,
+        "y": 600,
+        "width": 588,
+        "height": 44,
+        "right": 884,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context 0%",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [
+        {
+          "x": 425.6015625,
+          "right": 840.0703125,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        },
+        {
+          "x": 425.6015625,
+          "right": 471.1796875,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        }
+      ],
+      "toggle": {
+        "label": "Collapse sidebar",
+        "expanded": "true",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": false
+      },
+      "stored": "comfortable",
+      "draft": "",
+      "sameBot": true,
+      "sameBody": true,
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "label": "en both closed resets temporary preference",
+      "window": 1400,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 1120,
+        "height": 624,
+        "right": 1400,
+        "bottom": 660
+      },
+      "bot": null,
+      "computer": null,
+      "botVisible": false,
+      "computerVisible": false,
+      "overflow": false,
+      "composer": {
+        "x": 360,
+        "y": 600,
+        "width": 960,
+        "height": 44,
+        "right": 1320,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model\nUses Fixture Starter's model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context 0%",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [
+        {
+          "x": 847.953125,
+          "right": 1308,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        }
+      ],
+      "toggle": {
+        "label": "Collapse sidebar",
+        "expanded": "true",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": false
+      },
+      "stored": "comfortable",
+      "draft": "",
+      "sameBot": false,
+      "sameBody": false
+    },
+    {
+      "label": "en reopen auto layout",
+      "window": 1400,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 588,
+        "height": 624,
+        "right": 680,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 680,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1000,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 1000,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1400,
+        "bottom": 660
+      },
+      "botVisible": true,
+      "computerVisible": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 556,
+        "height": 44,
+        "right": 664,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context 0%",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [
+        {
+          "x": 231.203125,
+          "right": 645.671875,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        },
+        {
+          "x": 231.203125,
+          "right": 276.78125,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        }
+      ],
+      "toggle": {
+        "label": "Expand sidebar",
+        "expanded": "false",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": false
+      },
+      "stored": "comfortable",
+      "draft": "",
+      "sameBot": false,
+      "sameBody": false,
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "label": "en saved manual collapse persists",
+      "window": 1700,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 1608,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "bot": null,
+      "computer": null,
+      "botVisible": false,
+      "computerVisible": false,
+      "overflow": false,
+      "composer": {
+        "x": 416,
+        "y": 600,
+        "width": 960,
+        "height": 44,
+        "right": 1376,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model\nUses Fixture Starter's model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context 0%",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [
+        {
+          "x": 903.953125,
+          "right": 1364,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        }
+      ],
+      "toggle": {
+        "label": "Expand sidebar",
+        "expanded": "false",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": false
+      },
+      "stored": "avatars",
+      "draft": "",
+      "sameBot": false,
+      "sameBody": false
+    },
+    {
+      "label": "en resized computer folds first",
+      "window": 1700,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 768,
+        "height": 624,
+        "right": 860,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 860,
+        "y": 36,
+        "width": 840,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 736,
+        "height": 44,
+        "right": 844,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context 0%",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [
+        {
+          "x": 371.953125,
+          "right": 832,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        }
+      ],
+      "toggle": {
+        "label": "Expand sidebar",
+        "expanded": "false",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": false
+      },
+      "stored": "comfortable",
+      "draft": "",
+      "sameBot": false,
+      "sameBody": false,
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "label": "en resized computer restores columns",
+      "window": 1700,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 700,
+        "height": 624,
+        "right": 980,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 980,
+        "y": 36,
+        "width": 320,
+        "height": 624,
+        "right": 1300,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 1300,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "botVisible": true,
+      "computerVisible": true,
+      "overflow": false,
+      "composer": {
+        "x": 296,
+        "y": 600,
+        "width": 668,
+        "height": 44,
+        "right": 964,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context 0%",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [
+        {
+          "x": 491.953125,
+          "right": 952,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        }
+      ],
+      "toggle": {
+        "label": "Collapse sidebar",
+        "expanded": "true",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": false
+      },
+      "stored": "comfortable",
+      "draft": "",
+      "sameBot": false,
+      "sameBody": false,
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "label": "en narrow desktop",
+      "window": 900,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 448,
+        "height": 624,
+        "right": 540,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 540,
+        "y": 36,
+        "width": 360,
+        "height": 624,
+        "right": 900,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 416,
+        "height": 44,
+        "right": 524,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context 0%",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [
+        {
+          "x": 216.6015625,
+          "right": 509.53125,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        },
+        {
+          "x": 216.6015625,
+          "right": 383.71875,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        }
+      ],
+      "toggle": {
+        "label": "Expand sidebar",
+        "expanded": "false",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": false
+      },
+      "stored": "comfortable",
+      "draft": "",
+      "sameBot": false,
+      "sameBody": false,
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "label": "en narrow fixture send",
+      "window": 900,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 92,
+        "height": 624,
+        "right": 92,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 92,
+        "y": 36,
+        "width": 448,
+        "height": 624,
+        "right": 540,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 540,
+        "y": 36,
+        "width": 360,
+        "height": 624,
+        "right": 900,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "overflow": false,
+      "composer": {
+        "x": 108,
+        "y": 600,
+        "width": 416,
+        "height": 44,
+        "right": 524,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context 0%",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": true
+        }
+      ],
+      "texts": [
+        {
+          "x": 216.6015625,
+          "right": 509.53125,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        },
+        {
+          "x": 216.6015625,
+          "right": 383.71875,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        },
+        {
+          "x": 216.6015625,
+          "right": 508.8671875,
+          "text": "SIDEBAR_SENT_NARROW_en 窄窗下的发送按钮与消息均不能被挡住。"
+        },
+        {
+          "x": 216.6015625,
+          "right": 414.1015625,
+          "text": "SIDEBAR_SENT_NARROW_en 窄窗下的发送按钮与消息均不能被挡住。"
+        }
+      ],
+      "toggle": {
+        "label": "Expand sidebar",
+        "expanded": "false",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": false
+      },
+      "stored": "comfortable",
+      "draft": "",
+      "sameBot": false,
+      "sameBody": false,
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "label": "en manual expansion in narrow desktop",
+      "window": 900,
+      "full": true,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 620,
+        "height": 624,
+        "right": 900,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 280,
+        "y": 36,
+        "width": 620,
+        "height": 624,
+        "right": 900,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "overflow": false,
+      "composer": {
+        "x": 296,
+        "y": 600,
+        "width": 588,
+        "height": 44,
+        "right": 884,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": false
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "hit": false
+        },
+        {
+          "label": "Bot's screen",
+          "hit": false
+        },
+        {
+          "label": "Add",
+          "hit": false
+        },
+        {
+          "label": "Context 0%",
+          "hit": false
+        },
+        {
+          "label": "Start dictation",
+          "hit": false
+        },
+        {
+          "label": "Send message",
+          "hit": false
+        }
+      ],
+      "texts": [
+        {
+          "x": 425.6015625,
+          "right": 840.0703125,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        },
+        {
+          "x": 425.6015625,
+          "right": 471.1796875,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        },
+        {
+          "x": 425.6015625,
+          "right": 869.78125,
+          "text": "SIDEBAR_SENT_NARROW_en 窄窗下的发送按钮与消息均不能被挡住。"
+        },
+        {
+          "x": 425.6015625,
+          "right": 471.1796875,
+          "text": "SIDEBAR_SENT_NARROW_en 窄窗下的发送按钮与消息均不能被挡住。"
+        }
+      ],
+      "toggle": {
+        "label": "Collapse sidebar",
+        "expanded": "true",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": true
+      },
+      "stored": "comfortable",
+      "draft": "SIDEBAR_DRAFT_en",
+      "sameBot": false,
+      "sameBody": false,
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "label": "en phone fallback",
+      "window": 600,
+      "full": true,
+      "nav": {
+        "x": -600,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 0,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 0,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 600,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "computer": {
+        "x": 0,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 600,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "overflow": false,
+      "composer": {
+        "x": 16,
+        "y": 600,
+        "width": 568,
+        "height": 48,
+        "right": 584,
+        "bottom": 648
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": false
+        },
+        {
+          "label": "More",
+          "hit": false
+        },
+        {
+          "label": "Add",
+          "hit": false
+        },
+        {
+          "label": "Context 0%",
+          "hit": false
+        },
+        {
+          "label": "Start dictation",
+          "hit": false
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": false
+        },
+        {
+          "label": "Send message",
+          "hit": false
+        }
+      ],
+      "texts": [
+        {
+          "x": 141.6015625,
+          "right": 556.0703125,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        },
+        {
+          "x": 141.6015625,
+          "right": 187.1796875,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        },
+        {
+          "x": 141.6015625,
+          "right": 570.59375,
+          "text": "SIDEBAR_SENT_NARROW_en 窄窗下的发送按钮与消息均不能被挡住。"
+        },
+        {
+          "x": 141.6015625,
+          "right": 202.375,
+          "text": "SIDEBAR_SENT_NARROW_en 窄窗下的发送按钮与消息均不能被挡住。"
+        }
+      ],
+      "toggle": null,
+      "stored": "comfortable",
+      "draft": "SIDEBAR_DRAFT_en",
+      "sameBot": false,
+      "sameBody": false,
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "label": "en phone selects Bot",
+      "window": 600,
+      "full": true,
+      "nav": {
+        "x": -600,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 0,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 0,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 600,
+        "bottom": 660
+      },
+      "bot": {
+        "x": 0,
+        "y": 36,
+        "width": 600,
+        "height": 624,
+        "right": 600,
+        "bottom": 660
+      },
+      "computer": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "botVisible": true,
+      "computerVisible": false,
+      "overflow": false,
+      "composer": {
+        "x": 16,
+        "y": 600,
+        "width": 568,
+        "height": 48,
+        "right": 584,
+        "bottom": 648
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": false
+        },
+        {
+          "label": "More",
+          "hit": false
+        },
+        {
+          "label": "Add",
+          "hit": false
+        },
+        {
+          "label": "Context 0%",
+          "hit": false
+        },
+        {
+          "label": "Start dictation",
+          "hit": false
+        },
+        {
+          "label": "Set up a voice in an agent profile to make calls",
+          "hit": false
+        },
+        {
+          "label": "Send message",
+          "hit": false
+        }
+      ],
+      "texts": [
+        {
+          "x": 141.6015625,
+          "right": 556.0703125,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        },
+        {
+          "x": 141.6015625,
+          "right": 187.1796875,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        },
+        {
+          "x": 141.6015625,
+          "right": 570.59375,
+          "text": "SIDEBAR_SENT_NARROW_en 窄窗下的发送按钮与消息均不能被挡住。"
+        },
+        {
+          "x": 141.6015625,
+          "right": 202.375,
+          "text": "SIDEBAR_SENT_NARROW_en 窄窗下的发送按钮与消息均不能被挡住。"
+        }
+      ],
+      "toggle": null,
+      "stored": "comfortable",
+      "draft": "SIDEBAR_DRAFT_en",
+      "sameBot": false,
+      "sameBody": false,
+      "tab": "details",
+      "scroll": 0,
+      "computerTab": "computer-panel-tabs-tab-browser"
+    },
+    {
+      "label": "en draft after closing panes",
+      "window": 1700,
+      "full": false,
+      "nav": {
+        "x": 0,
+        "y": 36,
+        "width": 280,
+        "height": 624,
+        "right": 280,
+        "bottom": 660
+      },
+      "chat": {
+        "x": 280,
+        "y": 36,
+        "width": 1020,
+        "height": 624,
+        "right": 1300,
+        "bottom": 660
+      },
+      "bot": null,
+      "computer": {
+        "x": 1300,
+        "y": 36,
+        "width": 400,
+        "height": 624,
+        "right": 1700,
+        "bottom": 660
+      },
+      "botVisible": false,
+      "computerVisible": true,
+      "overflow": false,
+      "composer": {
+        "x": 310,
+        "y": 600,
+        "width": 960,
+        "height": 44,
+        "right": 1270,
+        "bottom": 644
+      },
+      "buttons": [
+        {
+          "label": "Open Fixture Starter's profile",
+          "hit": true
+        },
+        {
+          "label": "Verification Pi · fixture-model",
+          "hit": true
+        },
+        {
+          "label": "Bot's screen",
+          "hit": true
+        },
+        {
+          "label": "Add",
+          "hit": true
+        },
+        {
+          "label": "Context 0%",
+          "hit": true
+        },
+        {
+          "label": "Start dictation",
+          "hit": true
+        },
+        {
+          "label": "Send message",
+          "hit": true
+        }
+      ],
+      "texts": [
+        {
+          "x": 797.953125,
+          "right": 1258,
+          "text": "SIDEBAR_SENT_en 这条隔离消息在折叠与面板切换后应保持可见。"
+        },
+        {
+          "x": 768.2421875,
+          "right": 1258,
+          "text": "SIDEBAR_SENT_NARROW_en 窄窗下的发送按钮与消息均不能被挡住。"
+        }
+      ],
+      "toggle": {
+        "label": "Collapse sidebar",
+        "expanded": "true",
+        "shortcut": "Control+\\",
+        "hit": true,
+        "focus": false
+      },
+      "stored": "comfortable",
+      "draft": "SIDEBAR_DRAFT_en",
+      "sameBot": false,
+      "sameBody": false,
+      "computerTab": "computer-panel-tabs-tab-browser"
+    }
+  ],
+  "runtime": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) AIBot/0.1.0 Chrome/150.0.7871.250 Electron/43.7.9 Safari/537.36",
+  "cleanedUp": true
+}

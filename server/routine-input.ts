@@ -3,10 +3,11 @@ import { approvalModeFor, type ApprovalMode } from "../shared/approval-mode.ts";
 import { runsOnce } from "../shared/limit-reset.ts";
 import { cleanAttachments, cleanTimeoutMinutes } from "./routine-attachments.ts";
 import { loadChecks, loadModelSelection } from "./routine-load.ts";
-import { cleanSchedule } from "./routine-schedules.ts";
+import { cleanSchedule, RoutineScheduleError } from "./routine-schedules.ts";
 import type { ModelSelection } from "../shared/wire.ts";
 import type { Routine, RoutineInput } from "./routines.ts";
 import { userErrorThrown } from "./user-errors.ts";
+import { cleanRoutineTiming } from "../shared/routine-timing.ts";
 
 type Refusal = { status: number; error: string };
 
@@ -47,7 +48,7 @@ export function routineThreadModel(routine: Pick<Routine, "botId" | "modelSelect
   return routine?.modelSelection && keepsPermissions(checks, routine.botId, routine.modelSelection) ? routine.modelSelection : undefined;
 }
 
-export function sanitizeInput(input: RoutineInput, after: number): Omit<Routine, "id" | "createdAt" | "updatedAt" | "nextRunAt"> {
+export function sanitizeInput(input: RoutineInput, after: number, validateCadence = true): Omit<Routine, "id" | "createdAt" | "updatedAt" | "nextRunAt"> {
   const name = String(input.name ?? "").trim().slice(0, 80);
   const prompt = String(input.prompt ?? "").trim().slice(0, 20_000);
   const botId = String(input.botId ?? "").trim();
@@ -82,7 +83,12 @@ export function sanitizeInput(input: RoutineInput, after: number): Omit<Routine,
   const modelSelection = input.modelSelection == null ? undefined : loadModelSelection(input.modelSelection);
   if (input.modelSelection != null && !modelSelection) throw new Error("Choose a model: an engine, a model id, and an effort level or a variant, not both");
   if (modelSelection && target === "room-goal") throw new Error("Room goals run on their bots' own models");
-  const schedule = cleanSchedule(input.schedule, after);
+  const schedule = cleanSchedule(input.schedule, after, validateCadence);
+  let timing;
+  try { timing = cleanRoutineTiming(input.timing); }
+  catch (cause) { throw new RoutineScheduleError(cause instanceof Error ? cause.message : String(cause)); }
+  if (input.resultMode !== undefined && input.resultMode !== "chat" && input.resultMode !== "silent") throw new RoutineScheduleError("Choose chat or silent results");
+  if (input.resultMode === "silent" && target !== "bot") throw new RoutineScheduleError("Silent results are available for bot tasks");
   if (modelSelection && schedule.type === "limit_reset") throw new Error("A limit-reset routine continues its conversation on that conversation's model");
   if (sameConversation && schedule.type === "limit_reset") throw new Error("A limit-reset routine already continues its conversation");
   const asked = Array.isArray(input.checks) && input.checks.length === 0 ? null : input.checks;
@@ -100,6 +106,8 @@ export function sanitizeInput(input: RoutineInput, after: number): Omit<Routine,
     runOn,
     enabled: input.enabled !== false,
     schedule,
+    ...(timing ? { timing } : {}),
+    ...(input.resultMode ? { resultMode: input.resultMode } : {}),
     durationMinutes: Math.min(240, Math.max(5, Math.round(Number(input.durationMinutes) || 30))),
     ...(timeoutMinutes === undefined ? {} : { timeoutMinutes }),
     attachments,

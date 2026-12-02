@@ -8,7 +8,7 @@ import { z } from "zod";
 // Claude Code's `[1m]` suffix selects a model's 1M-token context.
 export const CLAUDE_MODEL_ID = /^[a-z0-9][a-z0-9._:/-]*(?:\[1m\])?$/i;
 
-export const MANIFEST_ENGINES = ["claude", "cursor", "grok", "kimi", "antigravity"] as const;
+export const MANIFEST_ENGINES = ["claude", "cursor", "grok", "kimi"] as const;
 export type ManifestEngine = (typeof MANIFEST_ENGINES)[number];
 
 /** A model id reaches the engine's command line, so each engine keeps its own rule; a download passes the same one. */
@@ -16,9 +16,7 @@ export const ENGINE_MODEL_ID: Readonly<Record<ManifestEngine, RegExp>> = {
   claude: CLAUDE_MODEL_ID,
   cursor: /^[a-z0-9][a-z0-9._:+-]*$/i,
   grok: /^[a-z0-9][a-z0-9._-]*$/i,
-  kimi: /^[a-z0-9][a-z0-9._:/-]*$/i,
-  antigravity: /^[a-z0-9][a-z0-9._-]*$/i,
-};
+  kimi: /^[a-z0-9][a-z0-9._:/-]*$/i,};
 
 const MODEL_ID_MAX = 160;
 const CLI_VERSION = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/;
@@ -89,9 +87,7 @@ function manifestSchema(objectOf: ObjectOf, nowMs: number) {
       claude: engineSchema("claude", objectOf),
       cursor: engineSchema("cursor", objectOf).optional(),
       grok: engineSchema("grok", objectOf).optional(),
-      kimi: engineSchema("kimi", objectOf).optional(),
-      antigravity: engineSchema("antigravity", objectOf).optional(),
-    }),
+      kimi: engineSchema("kimi", objectOf).optional(),    }),
     prices: z.record(z.string().max(MODEL_ID_MAX).regex(PRICE_KEY), priceEntry(objectOf)).optional(),
   });
 }

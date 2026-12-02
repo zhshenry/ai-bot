@@ -1,0 +1,97 @@
+{
+  "date": "2026-11-29",
+  "status": "implemented-and-isolated-verified",
+  "released": false,
+  "scope": "Remove the welcome skill import chip, its action/type/label and dedicated automatic detection helper; keep Settings manual import",
+  "verification": {
+    "passed": 41,
+    "failed": 0,
+    "files": 5,
+    "typecheck": "passed",
+    "lint": "passed",
+    "build": "passed with the existing chunk-size warning",
+    "locale": "zh.json: 100% (12111/12111)\r\nlocale catalogs valid (2 languages, 12111 English strings)",
+    "ui": {
+      "status": "passed",
+      "scope": "Isolated Electron, fresh profile, temporary data and scripted Pi",
+      "checks": [
+        "en: two introduction bubbles; no skill import button or automatic setup-import request; no welcome follow-up",
+        "zh: two introduction bubbles; no skill import button or automatic setup-import request; no welcome follow-up",
+        "Reload keeps the welcome free of skill import and automatic import detection",
+        "600px Chinese layout keeps two bubbles without an import button or horizontal overflow",
+        "Fresh transcript stores no automatic follow-up and no look-around promise in the greeting"
+      ],
+      "pages": {
+        "en": {
+          "lines": [
+            "Hey! I'm Fixture Starter. I'm new here.",
+            "I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot."
+          ],
+          "importChip": false,
+          "importRequests": 0,
+          "followup": false,
+          "typing": false,
+          "requests": 0,
+          "width": 1039,
+          "documentWidth": 1039
+        },
+        "zh": {
+          "lines": [
+            "嘿！我是 Fixture Starter，初来乍到。",
+            "我是你的总BOT。我可以管理你的其他机器人。把任何事交给我，我会确保它送到合适的机器人手上。"
+          ],
+          "importChip": false,
+          "importRequests": 0,
+          "followup": false,
+          "typing": false,
+          "requests": 0,
+          "width": 1039,
+          "documentWidth": 1039
+        }
+      },
+      "reloaded": {
+        "lines": [
+          "嘿！我是 Fixture Starter，初来乍到。",
+          "我是你的总BOT。我可以管理你的其他机器人。把任何事交给我，我会确保它送到合适的机器人手上。"
+        ],
+        "importChip": false,
+        "importRequests": 0,
+        "followup": false,
+        "typing": false,
+        "requests": 0,
+        "width": 1039,
+        "documentWidth": 1039
+      },
+      "narrow": {
+        "lines": [
+          "嘿！我是 Fixture Starter，初来乍到。",
+          "我是你的总BOT。我可以管理你的其他机器人。把任何事交给我，我会确保它送到合适的机器人手上。"
+        ],
+        "importChip": false,
+        "importRequests": 0,
+        "followup": false,
+        "typing": false,
+        "requests": 0,
+        "width": 600,
+        "documentWidth": 600
+      },
+      "persisted": {
+        "intros": 1,
+        "followups": 0
+      }
+    },
+    "scopedUiAudit": {
+      "errors": 0,
+      "total": 0,
+      "unresolved": 0,
+      "violations": 0,
+      "warnings": 0
+    }
+  },
+  "boundaries": [
+    "Disposable profile and scripted Pi; no live user data mutations",
+    "Settings import client and API retained; existing ImportSettings and manual-import helper tests pass",
+    "Four retired automatic-detection tests removed with their unused helper; manual import coverage retained",
+    "No real CLI import, installer, release or all-theme acceptance; existing REL005 platform work remains pending"
+  ]
+}

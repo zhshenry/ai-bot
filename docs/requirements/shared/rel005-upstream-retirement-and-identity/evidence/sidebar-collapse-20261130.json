@@ -1,0 +1,96 @@
+{
+  "date": "2026-11-30",
+  "requirement": "REL005",
+  "scope": "Left sidebar manual toggle, elastic chat width, automatic collapse and restore margin",
+  "status": "implemented-and-isolated-verified",
+  "released": false,
+  "settings": {
+    "chatComfort": 520,
+    "chatFlex": 480,
+    "restoreMargin": 64,
+    "manualExpansion": "Until all side content closes; saved icon preference unchanged"
+  },
+  "tests": {
+    "before": {
+      "passed": 46,
+      "failed": 6,
+      "total": 52
+    },
+    "after": {
+      "passed": 51,
+      "failed": 6,
+      "total": 57
+    },
+    "unchangedFailures": [
+      "sidebar foot in Simple mode keeps one Automations row in the foot and no Routines row in Advanced mode, and still one Apps",
+      "sidebar head and foot puts the top row and search in the head, the places in the foot, and the fading list between at comfortable density",
+      "sidebar head and foot puts the top row and search in the head, the places in the foot, and the fading list between at icons density",
+      "sidebar top row stacks the icons rail unchanged and keeps the icon-only switcher beneath it",
+      "the button that hides and shows the window's rail of places leads the row on Linux, round like the row's other buttons, its words saying what a click does",
+      "the button that hides and shows the window's rail of places tops the column of buttons on Linux when the sidebar shows only avatars"
+    ]
+  },
+  "checks": {
+    "frontendTypes": "passed",
+    "serverTypes": "passed",
+    "lint": "passed",
+    "locale": "passed",
+    "build": "passed",
+    "scopedAuditNewFindings": 0,
+    "scopedAuditExistingFindings": [
+      {
+        "category": "violation",
+        "file": ".aibot-scratch/verify-tools/sidebar-collapse-20261130/audit-after/src/styles.css",
+        "line": 2248,
+        "message": "Scrollbar theme does not provide both standards-based scrollbar properties.",
+        "remediation": "Add global scrollbar-color and scrollbar-width standards properties plus fallbacks.",
+        "ruleId": "scrollbar.webkit-only",
+        "severity": "error"
+      }
+    ]
+  },
+  "ui": {
+    "status": "passed",
+    "samples": 58,
+    "runtime": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) AIBot/0.1.0 Chrome/150.0.7871.250 Electron/43.7.9 Safari/537.36",
+    "scope": "Current source server and UI in isolated Electron, temporary profile/home/data, scripted Pi. No live user data, real AI calls, computer capture, browser installation or provisioning. Browser plugin unavailable; repository CDP helper used. Each locale has a fresh isolated profile.",
+    "cleanedUp": true
+  },
+  "sourceHashes": {
+    "src/App.tsx": "72d9f9c3ce2661baa423f861f2e17cf909164bacdf5a45622e4dffe281a5845a",
+    "src/components/Sidebar.tsx": "d116bad2f18b9df5cd02c4aaace1c92172c2da7ea9299c243d3bcb4b3c4a9e26",
+    "src/lib/bot-computer-layout.ts": "90c62f208f2a9f9918092161284af6c34bac361ebfc9cef1ec27ab9dd761a5b6",
+    "src/styles.css": "e8998434e723ae1dc34eda3d565672aafaa2a8321d184d61189022666871b37a",
+    "src/locales/en.json": "1a16fce280e2d13809db9f10c819dd659cf6852f3047a6ba4ff03efa3735f9cf",
+    "src/locales/zh.json": "42380a7cb4388a25832e3e1d7fe3082eabe2d6e853c21da5700316a8e39c022f",
+    "src/lib/bot-computer-layout.test.ts": "681c64cd7f4e62509f13fb1712080b44fd90abfa8fc54e980a4add1c2df2ccf3",
+    "src/components/Sidebar.header.test.ts": "b9466bb9173e7126734951a5a25b82915c53317a2fd05cfb116d4c98f786e987",
+    "src/components/computer-panel-resize.test.ts": "2fba2e7a661c5afa305da49f20da9ded178375cf3d46a21b74b73a352695d708"
+  },
+  "boundaries": [
+    "Temporary Electron/profile/home/server and scripted Pi only",
+    "No live user data, model calls, desktop capture, browser installation or remote computer connection",
+    "No commit, push, installer or release"
+  ],
+  "artifacts": [
+    "sidebar-collapse-20261130-tests-before.json",
+    "sidebar-collapse-20261130-new-checks-before.json",
+    "sidebar-collapse-20261130-tests-after.json",
+    "sidebar-collapse-20261130-typecheck.log",
+    "sidebar-collapse-20261130-server-typecheck.log",
+    "sidebar-collapse-20261130-lint.log",
+    "sidebar-collapse-20261130-locale.log",
+    "sidebar-collapse-20261130-build.log",
+    "sidebar-collapse-20261130-audit-before.json",
+    "sidebar-collapse-20261130-audit-after.json",
+    "sidebar-collapse-20261130-rendered.json",
+    "sidebar-collapse-20261130-rendered-zh.json",
+    "sidebar-collapse-20261130-rendered-en.json",
+    "sidebar-collapse-20261130-elastic-zh.png",
+    "sidebar-collapse-20261130-manual-expand-zh.png",
+    "sidebar-collapse-20261130-icons-zh.png",
+    "sidebar-collapse-20261130-elastic-en.png",
+    "sidebar-collapse-20261130-manual-expand-en.png",
+    "sidebar-collapse-20261130-icons-en.png"
+  ]
+}

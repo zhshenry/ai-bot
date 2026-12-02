@@ -229,22 +229,22 @@ describe("dragging a bot", () => {
     expect(actions()).toEqual([]);
     expect(sections()).toEqual([BOTS_SECTION_ID, CHANNELS_SECTION_ID, userSectionId("Work"), userSectionId(NEW_DEPARTMENT)]);
     const naming = header(NEW_DEPARTMENT).naming!;
-    expect(naming.value).toBe("New group");
-    expect(naming.label).toBe("New group name");
+    expect(naming.value).toBe("New team");
+    expect(naming.label).toBe("New team name");
     expect(listed()).toEqual(["bea", "dodo", "echo", "atlas", "cleo"]);
     naming.onCommit("  ");
     expect(actions()).toEqual([
-      { type: "updateBot", botId: "atlas", patch: { section: "New group" } },
-      { type: "updateBot", botId: "cleo", patch: { section: "New group" } },
+      { type: "updateBot", botId: "atlas", patch: { section: "New team" } },
+      { type: "updateBot", botId: "cleo", patch: { section: "New team" } },
     ]);
     expect(sections()).not.toContain(userSectionId(NEW_DEPARTMENT));
   });
 
   it("gives a new group the first free name, and Escape puts the bots back", () => {
-    fixture.state = { ...fixture.state, sections: ["Work", "New group"] };
+    fixture.state = { ...fixture.state, sections: ["Work", "New team"] };
     drag("cleo");
     row("bea").botDrag!.row("bea").onDrop(at() as never);
-    expect(header(NEW_DEPARTMENT).naming!.value).toBe("New group 2");
+    expect(header(NEW_DEPARTMENT).naming!.value).toBe("New team 2");
     drag("atlas");
     const over = at();
     section(userSectionId(NEW_DEPARTMENT)).onDragOver(over as never);
@@ -341,7 +341,7 @@ describe("dragging a bot", () => {
     fixture.advanced = true;
     drag("dodo");
     row("atlas").botDrag!.row("atlas").onDrop(at() as never);
-    expect(header(NEW_DEPARTMENT).naming!.value).toBe("New group");
+    expect(header(NEW_DEPARTMENT).naming!.value).toBe("New team");
   });
 });
 
@@ -422,7 +422,7 @@ describe("a group's menu in Simple", () => {
     openMenu("Work").onRename();
     expect(render().some((node) => node.type === TeamDialog)).toBe(false);
     const naming = header("Work").naming!;
-    expect([naming.value, naming.label]).toEqual(["Work", "Rename Work group"]);
+    expect([naming.value, naming.label]).toEqual(["Work", "Rename Work team"]);
     naming.onCommit("Clients");
     await vi.waitFor(() => expect(actions()).toEqual([{ type: "sections", sections: ["Clients"] }]));
     expect(fixture.requests).toEqual([{ path: "/api/sidebar-sections?section=Work", method: "PATCH", body: { name: "Clients" } }]);
@@ -431,17 +431,16 @@ describe("a group's menu in Simple", () => {
   it("deletes it saying the bots stay, out of any group", () => {
     openMenu("Work").onDelete();
     const dialog = render().find((node) => node.type === ConfirmDialog && node.props.open === true)!;
-    expect(dialog.props.body).toBe("Its bots and group chats stay, with their conversations, outside any group. The group and its shared instructions are deleted. This cannot be undone.");
+    expect(dialog.props.body).toBe("Its bots and group chats stay, with their conversations, outside any team. The team and its shared instructions are deleted. This cannot be undone.");
   });
 
-  it("keeps Advanced's rename dialog", () => {
-    fixture.advanced = true;
+  it("renames in place when the group menu opens from its context menu", () => {
     const button = { getBoundingClientRect: () => ({ right: 280, bottom: 300 }), focus: vi.fn(), isConnected: true } as unknown as HTMLButtonElement;
     const work = render().find((node) => node.type === SidebarSectionHeader && (node.props as unknown as HeaderProps).name === "Work")!.props as unknown as HeaderProps;
     work.onContextMenu!({ preventDefault: () => {}, clientX: 10, clientY: 10, currentTarget: { querySelector: () => button } } as never);
     (render().find((node) => node.type === TeamMenuItems)!.props as unknown as Parameters<typeof TeamMenuItems>[0]).onRename();
-    expect(render().some((node) => node.type === TeamDialog)).toBe(true);
-    expect(header("Work").naming).toBeUndefined();
+    expect(render().some((node) => node.type === TeamDialog)).toBe(false);
+    expect(header("Work").naming).toMatchObject({ value: "Work", label: "Rename Work team" });
   });
 });
 
@@ -467,7 +466,7 @@ describe("a bot's menu in Simple", () => {
     fixture.state = { ...fixture.state, sections: ["Work", "Home"] };
     const props = menuProps("dodo");
     const items = open(props);
-    expect(items.map(label)).toEqual(["Work", "Home", "New group…", "Remove from group"]);
+    expect(items.map(label)).toEqual(["Work", "Home", "New team…", "Remove from team"]);
     expect(items[0]!.props.disabled).toBe(true);
     (items[1]!.props.onClick as () => void)();
     (items[3]!.props.onClick as () => void)();
@@ -481,7 +480,7 @@ describe("a bot's menu in Simple", () => {
 
   it("offers only New group… to a bot in none, when there are no groups yet", () => {
     fixture.state = { ...fixture.state, sections: [], bots: [bot("atlas"), bot("bea")] };
-    expect(open(menuProps("atlas")).map(label)).toEqual(["New group…"]);
+    expect(open(menuProps("atlas")).map(label)).toEqual(["New team…"]);
   });
 });
 

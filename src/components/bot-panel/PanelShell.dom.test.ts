@@ -7,7 +7,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bot, BotSettingsSection } from "@/state/store";
 
-const fixture = vi.hoisted(() => ({ dispatch: vi.fn(), settingsOpen: false, bots: [] as Bot[], team: null as null | { admin: boolean; me: { email: string } } }));
+const fixture = vi.hoisted(() => ({ dispatch: vi.fn(), openComputer: vi.fn(), settingsOpen: false, bots: [] as Bot[], team: null as null | { admin: boolean; me: { email: string } } }));
 vi.mock("@/state/store", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/state/store")>();
   return {
@@ -29,15 +29,15 @@ vi.mock("../AvatarImageGenerator", () => ({ AvatarImageGenerator: () => null }))
 vi.mock("@/lib/use-organization-branding", () => ({ useOrganizationBranding: () => null }));
 const stub = (name: string) => (props: Record<string, unknown>) =>
   createElement("div", { [`data-stub-${name}`]: true, "data-editing-instructions": props.editingInstructions === true ? "true" : undefined });
-vi.mock("./DetailsTab", () => ({ DetailsTab: stub("details") }));
-vi.mock("./LibraryTab", () => ({
-  LibraryTab: ({ onOpen }: { onOpen: (page: string) => void }) =>
-    createElement("div", { "data-stub-library": true },
+vi.mock("./DetailsTab", () => ({
+  DetailsTab: ({ onOpen, onOpenFiles }: { onOpen: (page: string) => void; onOpenFiles: () => void }) =>
+    createElement("div", { "data-stub-details": true },
       ...["memory", "skills", "folder", "execution"].map((page) => createElement("button", {
-        key: page, "data-panel-page": page, onClick: () => onOpen(page),
+        key: page, "data-panel-page": page, onClick: () => page === "folder" ? onOpenFiles() : onOpen(page),
       }, page))),
 }));
-vi.mock("./ComputerTab", () => ({ ComputerTab: stub("computer") }));
+vi.mock("./LibraryTab", () => ({ LibraryTab: stub("library") }));
+vi.mock("./ComputerTab", () => ({ ComputerTab: stub("computer"), useOpenComputer: () => fixture.openComputer }));
 vi.mock("./pages", () => ({
   PageBody: ({ page, editingInstructions }: { page: string; editingInstructions?: boolean }) =>
     createElement("div", { "data-stub-page": page, "data-editing-instructions": editingInstructions === true ? "true" : undefined },
@@ -88,6 +88,7 @@ const onWindowKey = (event: KeyboardEvent) => {
 
 beforeEach(() => {
   fixture.dispatch.mockReset();
+  fixture.openComputer.mockReset();
   fixture.bots = [];
   fixture.team = null;
   onClose.mockReset();
@@ -109,20 +110,29 @@ afterEach(() => {
 });
 
 describe("named links into the bot panel", () => {
+  it("opens Files for the selected bot directly from Details", () => {
+    render(null);
+    click(host.querySelector('[data-panel-page="folder"]'));
+    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "select", id: bot.id });
+    expect(fixture.openComputer).toHaveBeenCalledWith("files");
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(page()).toBeNull();
+  });
   it("opens on the page a link names, and moves there when a link arrives while it is open", async () => {
-    openBotSettings(fixture.dispatch, "access", { page: "apps" });
+    openBotSettings(fixture.dispatch, "access", { page: "memory" });
     render("access");
     await settle();
-    expect(page()).toBe("apps");
+    expect(page()).toBe("memory");
 
     flushSync(() => openBotSettings(fixture.dispatch, "access", { page: "folder" }));
     await settle();
-    expect(page()).toBe("folder");
+    expect(fixture.openComputer).toHaveBeenCalledWith("files");
+    expect(onClose).toHaveBeenCalled();
 
-    // MCP servers are listed on the apps page.
     flushSync(() => openBotSettings(fixture.dispatch, "access", { page: "mcp" }));
     await settle();
-    expect(page()).toBe("apps");
+    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "togglePlugins", open: true, surface: "mcp" });
+    expect(page()).not.toBe("apps");
 
     flushSync(() => openBotSettings(fixture.dispatch, "access"));
     await settle();
@@ -165,12 +175,12 @@ describe("named links into the bot panel", () => {
     expect(scrolled.mock.contexts).toContain(host.querySelector('[data-panel-card="approval"]'));
   });
 
-  it("lands usage, history, voice and visibility links on the Details tab, with no Advanced page", async () => {
-    for (const section of ["usage", "history", "voice", "visibility", "overview"] as const) {
+  it("routes low-frequency settings to their single editor and keeps summaries in Details", async () => {
+    for (const [section, target] of [["usage", null], ["history", "settings"], ["voice", "settings"], ["visibility", "visibility"], ["overview", null]] as const) {
       openBotSettings(fixture.dispatch, section);
       render(section);
       await settle();
-      expect([tab(), page()], section).toEqual(["details", null]);
+      expect([tab(), page()], section).toEqual(target ? [null, target] : ["details", null]);
     }
   });
 });
@@ -183,7 +193,7 @@ describe("the panel's tabs", () => {
       .toEqual([["details", "Details"], ["library", "Library"], ["computer", "Computer"]]);
     expect(tab()).toBe("details");
     const strip = host.querySelector('[role="tablist"]')!.className.split(" ");
-    expect(strip).toEqual(expect.arrayContaining(["sticky", "top-0", "bg-app"]));
+    expect(strip).toEqual(expect.arrayContaining(["sticky", "top-0", "bg-(--side-panel-surface)", "after:from-(--side-panel-surface)"]));
     expect(host.querySelector('[role="tab"]')!.parentElement!.className.split(" ")).toEqual(expect.arrayContaining(["rounded-full", "bg-ink/[0.05]"]));
     expect(host.querySelector('[role="tab"]')!.className.split(" ")).toEqual(expect.arrayContaining(["h-[26px]", "text-[13px]", "bg-ink/[0.1]", "font-medium"]));
     for (const id of ["library", "computer", "details"]) {
@@ -193,29 +203,25 @@ describe("the panel's tabs", () => {
     }
   });
 
-  it.each(["memory", "skills", "folder", "execution"])("keeps the bot profile and tabs while opening %s below them", async (id) => {
+  it.each(["memory", "skills", "execution"])("opens %s from Details with a focused page and returns to its context", async (id) => {
     render(null);
     await settle();
-    click(host.querySelector('[data-panel-tab="library"]'));
-    const avatar = host.querySelector("[data-panel-avatar]");
-    const name = host.querySelector("[data-panel-name-row]");
-    const tabs = host.querySelector('[role="tablist"]');
-
     click(host.querySelector(`[data-panel-page="${id}"]`));
     expect(page()).toBe(id);
-    expect(tab()).toBe("library");
-    expect(host.querySelector("[data-panel-avatar]")).toBe(avatar);
-    expect(host.querySelector("[data-panel-name-row]")).toBe(name);
-    expect(host.querySelector('[role="tablist"]')).toBe(tabs);
+    expect(tab()).toBeNull();
+    expect(host.querySelector("[data-panel-avatar]")).toBeNull();
+    expect(host.querySelector("[data-panel-name-row]")).toBeNull();
+    expect(host.querySelector('[role="tablist"]')).toBeNull();
     expect(host.querySelectorAll("#bot-settings-title")).toHaveLength(1);
-    expect(host.querySelector('[role="tabpanel"] [data-stub-page]')?.getAttribute("data-stub-page")).toBe(id);
+    expect(host.querySelector('[data-panel-page-view] [data-stub-page]')?.getAttribute("data-stub-page")).toBe(id);
 
     click(host.querySelector("[data-panel-back]"));
-    expect([tab(), page()]).toEqual(["library", null]);
-    expect(host.querySelector("[data-stub-library]")).not.toBeNull();
-    expect(host.querySelector("[data-panel-avatar]")).toBe(avatar);
+    expect([tab(), page()]).toEqual(["details", null]);
+    expect(host.querySelector("[data-stub-details]")).not.toBeNull();
+    expect(host.querySelector("[data-panel-avatar]")).not.toBeNull();
 
     click(host.querySelector(`[data-panel-page="${id}"]`));
+    press(host.querySelector("[data-panel-back]"), "Escape");
     click(host.querySelector('[data-panel-tab="computer"]'));
     expect([tab(), page()]).toEqual(["computer", null]);
     expect(host.querySelector("[data-stub-computer]")).not.toBeNull();
@@ -227,16 +233,17 @@ describe("the panel's tabs", () => {
     }))));
     show("first");
     await settle();
-    expect([tab(), page()]).toEqual(["library", "execution"]);
+    expect([tab(), page()]).toEqual([null, "execution"]);
     const avatar = host.querySelector("[data-panel-avatar]");
+    click(host.querySelector("[data-panel-back]"));
     click(host.querySelector('[data-panel-tab="computer"]'));
     expect([tab(), page()]).toEqual(["computer", null]);
     show("second");
     await settle();
-    expect([tab(), page()]).toEqual(["library", "execution"]);
+    expect([tab(), page()]).toEqual([null, "execution"]);
     expect(host.querySelector("[data-panel-avatar]")).toBe(avatar);
     expect(press(host.querySelector("[data-stub-page]"), "Escape").defaultPrevented).toBe(true);
-    expect([tab(), page()]).toEqual(["library", null]);
+    expect([tab(), page()]).toEqual(["details", null]);
     expect(onClose).not.toHaveBeenCalled();
   });
 });
@@ -280,7 +287,7 @@ describe("the panel's top", () => {
 describe("the chat header's pill", () => {
   const withTasks: Bot = { ...bot, tasks: [
     { threadId: "thread-scout", title: "Plan the launch", createdAt: 1 },
-    { threadId: "other", title: "Older notes", createdAt: 0, unread: true },
+    { threadId: "other", title: "Background work", createdAt: 0, unread: true, openedBy: { botId: "chief", name: "Chief", at: 0 } },
   ] };
   const pill = (props: Partial<Parameters<typeof ChatHeadPill>[0]> = {}) => {
     const header = document.createElement("div");
@@ -365,10 +372,10 @@ describe("Escape in the bot panel", () => {
     back?.focus();
     const event = press(back, "Escape");
     expect(event.defaultPrevented).toBe(true);
-    expect([tab(), page()]).toEqual(["library", null]);
+    expect([tab(), page()]).toEqual(["details", null]);
     expect(dialogCloses).not.toHaveBeenCalled();
     // On a tab, Escape is the dialog's: it closes the panel.
-    press(host.querySelector('[data-panel-tab="library"]'), "Escape");
+    press(host.querySelector('[data-panel-tab="details"]'), "Escape");
     expect(dialogCloses).toHaveBeenCalledTimes(1);
   });
 
@@ -393,7 +400,7 @@ describe("Escape in the bot panel", () => {
     expect(menu()).toBeNull();
     expect(page()).toBe("skills");
     press(moreButton(), "Escape");
-    expect([tab(), page()]).toEqual(["library", null]);
+    expect([tab(), page()]).toEqual(["details", null]);
     expect(dialogCloses).not.toHaveBeenCalled();
   });
 });

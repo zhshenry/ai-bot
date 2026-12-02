@@ -27,7 +27,7 @@ describe("Cerebras provider", () => {
   });
 
   it("keeps the desktop store's workspace key away from an instance with its own URL", async () => {
-    vi.stubEnv("OMB_DESKTOP_PARENT", "1");
+    vi.stubEnv("AI_BOT_DESKTOP_PARENT", "1");
     vi.stubEnv("CEREBRAS_API_KEY", "fixture-workspace-key");
     const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
     const instance = await CerebrasDriver.create({ instanceId: "own-url", displayName: "Mine", enabled: true,
@@ -43,8 +43,8 @@ describe("Cerebras provider", () => {
     const instance = await CerebrasDriver.create({ instanceId: "empty", displayName: "Cerebras", enabled: true,
       config: CerebrasDriver.defaultConfig(), environment: {} });
     expect(await instance.snapshot()).toMatchObject({ state: "unavailable", reason: expect.stringContaining("Cerebras API key") });
-    expect((await instance.snapshot()).reason).toContain("Settings → AI → Providers");
-    expect(CerebrasDriver.install?.signInCommand).toContain("Settings → AI → Providers");
+    expect((await instance.snapshot()).reason).toContain("Settings → AI → Model connections");
+    expect(CerebrasDriver.install?.signInCommand).toContain("Settings → AI → Model connections");
     expect(fetcher).not.toHaveBeenCalled();
     await instance.dispose();
   });

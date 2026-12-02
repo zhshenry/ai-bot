@@ -1,0 +1,157 @@
+{
+  "status": "passed",
+  "baseline": false,
+  "scope": "real ChatWidthRow,FontRow and disabled OnosanMaterialRow in isolated Chrome; DOM text ranges measure the browser-rendered selected label",
+  "views": [
+    {
+      "kind": "desktop",
+      "controls": [
+        {
+          "label": "聊天宽度",
+          "text": "标准",
+          "disabled": false,
+          "x": 864,
+          "y": 68,
+          "width": 96,
+          "height": 32,
+          "centerY": 84,
+          "arrowCenterY": 84,
+          "display": "flex",
+          "alignItems": "center",
+          "lineHeight": "20px",
+          "textBox": {
+            "x": 875,
+            "y": 76,
+            "width": 26,
+            "height": 16,
+            "centerY": 84
+          },
+          "textCenterDelta": 0
+        },
+        {
+          "label": "界面字体",
+          "text": "主题默认",
+          "disabled": false,
+          "x": 864,
+          "y": 132,
+          "width": 96,
+          "height": 32,
+          "centerY": 148,
+          "arrowCenterY": 148,
+          "display": "flex",
+          "alignItems": "center",
+          "lineHeight": "20px",
+          "textBox": {
+            "x": 875,
+            "y": 140,
+            "width": 52,
+            "height": 16,
+            "centerY": 148
+          },
+          "textCenterDelta": 0
+        },
+        {
+          "label": "材质",
+          "text": "普通玻璃",
+          "disabled": true,
+          "x": 864,
+          "y": 196,
+          "width": 96,
+          "height": 32,
+          "centerY": 212,
+          "arrowCenterY": 212,
+          "display": "flex",
+          "alignItems": "center",
+          "lineHeight": "20px",
+          "textBox": {
+            "x": 875,
+            "y": 204,
+            "width": 52,
+            "height": 16,
+            "centerY": 212
+          },
+          "textCenterDelta": 0
+        }
+      ]
+    },
+    {
+      "kind": "narrow",
+      "controls": [
+        {
+          "label": "聊天宽度",
+          "text": "标准",
+          "disabled": false,
+          "x": 40,
+          "y": 112,
+          "width": 310,
+          "height": 32,
+          "centerY": 128,
+          "arrowCenterY": 128,
+          "display": "flex",
+          "alignItems": "center",
+          "lineHeight": "20px",
+          "textBox": {
+            "x": 51,
+            "y": 120,
+            "width": 26,
+            "height": 16,
+            "centerY": 128
+          },
+          "textCenterDelta": 0
+        },
+        {
+          "label": "界面字体",
+          "text": "主题默认",
+          "disabled": false,
+          "x": 40,
+          "y": 212,
+          "width": 310,
+          "height": 32,
+          "centerY": 228,
+          "arrowCenterY": 228,
+          "display": "flex",
+          "alignItems": "center",
+          "lineHeight": "20px",
+          "textBox": {
+            "x": 51,
+            "y": 220,
+            "width": 52,
+            "height": 16,
+            "centerY": 228
+          },
+          "textCenterDelta": 0
+        },
+        {
+          "label": "材质",
+          "text": "普通玻璃",
+          "disabled": true,
+          "x": 40,
+          "y": 312,
+          "width": 310,
+          "height": 32,
+          "centerY": 328,
+          "arrowCenterY": 328,
+          "display": "flex",
+          "alignItems": "center",
+          "lineHeight": "20px",
+          "textBox": {
+            "x": 51,
+            "y": 320,
+            "width": 52,
+            "height": 16,
+            "centerY": 328
+          },
+          "textCenterDelta": 0
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "runtime": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+  "popup": {
+    "radius": "12px",
+    "padding": "4px",
+    "background": "rgb(255, 255, 255)"
+  },
+  "cleanedUp": true
+}

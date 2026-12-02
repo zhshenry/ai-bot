@@ -28,7 +28,7 @@ afterEach(async () => { await act(async () => root.unmount()); container.remove(
 
 const menu = (onRead = vi.fn()) => createElement(TeamMenuItems, { department: "Sales", onRead, onAddBots: vi.fn(), onRename: vi.fn(), onShare: vi.fn(), onDelete: vi.fn() });
 const baseFrame: ConfigStatusFrame = {
-  composio: { configured: false }, box: { configured: false }, vps: { configured: false, sshAlias: "" },
+  connectedApps: { configured: false }, box: { configured: false }, vps: { configured: false, sshAlias: "" },
   rooms: { turnTimeoutMinutes: 10 }, localVm: { mode: "shared", maxInstances: 1 },
 };
 
@@ -36,7 +36,7 @@ it("lets an admin pause a department, and resume it once paused", async () => {
   const onRead = vi.fn();
   await act(async () => root.render(menu(onRead)));
   const pause = container.querySelector<HTMLButtonElement>('[data-team-pause="pause"]')!;
-  expect(pause.textContent).toBe("Pause department");
+  expect(pause.textContent).toBe("Pause group");
   await act(async () => pause.click());
   expect(fixture.calls).toEqual([{ path: "/api/paused", body: { kind: "department", id: "Sales", paused: true } }]);
   expect(onRead).toHaveBeenCalled();
@@ -45,14 +45,14 @@ it("lets an admin pause a department, and resume it once paused", async () => {
   fixture.config = configStatusFromFrame(pausedFrame);
   await act(async () => root.render(menu()));
   const resume = container.querySelector<HTMLButtonElement>('[data-team-pause="resume"]');
-  expect(resume?.textContent).toBe("Resume department");
+  expect(resume?.textContent).toBe("Resume group");
   await act(async () => resume!.click());
   expect(fixture.calls.at(-1)).toEqual({ path: "/api/paused", body: { kind: "department", id: "Sales", paused: false } });
 
   const resumedFrame = { ...baseFrame, pausedByPerson: { bots: [], departments: [] }, heldBots: [] };
   fixture.config = configStatusFromFrame(resumedFrame);
   await act(async () => root.render(menu()));
-  expect(container.querySelector('[data-team-pause="pause"]')?.textContent).toBe("Pause department");
+  expect(container.querySelector('[data-team-pause="pause"]')?.textContent).toBe("Pause group");
 });
 
 it("offers nothing to someone who is not an owner or admin", async () => {

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKe
 import { setEmailGateDone } from "@/lib/onboarding-progress";
 import { cn } from "@/lib/cn";
 import { chiefStepFits, myDefaultBot, setChiefStepOpen, useViewerEmail } from "@/lib/default-bot";
-import { beatsFor, completionPatch, firstRunPatch, markWelcomeFinished, resumeBeat, showWelcome, type BeatId } from "@/lib/onboarding";
+import { beatsFor, firstRunPatch, markWelcomeFinished, resumeBeat, showWelcome, type BeatId } from "@/lib/onboarding";
 import { clearWelcomeDraft, readWelcomeDraft, saveWelcomeDraft } from "@/lib/welcome-draft";
 import { api, useStore } from "@/state/store";
 import { ChiefIntro } from "./ChiefIntro";
@@ -50,22 +50,19 @@ function trapTab(event: ReactKeyboardEvent<HTMLElement>, root: HTMLElement | nul
  * Staff over the app itself. Its end is the chat with the bot chosen there (`onDone`). */
 export function WelcomeFlow({
   onDone,
-  replay = false,
   initialBeat,
   embedded = false,
   hosted = false,
 }: {
   onDone: (botId: string | null) => void;
-  replay?: boolean;
   initialBeat?: BeatId;
   embedded?: boolean;
   hosted?: boolean;
 }) {
   const { state, dispatch } = useStore();
   const maus = myDefaultBot(state.bots, useViewerEmail());
-  // A first run keeps its screen in this browser, so a reload resumes it; a replay starts over. A hosted place's
-  // browser may hold another person's draft.
-  const keepsDraft = !replay && !embedded && !hosted;
+  // A hosted place's browser may hold another person's draft.
+  const keepsDraft = !embedded && !hosted;
   const beats = beatsFor({ hosted });
   const [beat, setBeat] = useState<BeatId>(() => resumeBeat(beats, initialBeat ?? (keepsDraft ? readWelcomeDraft()?.beat : undefined)));
   const root = useRef<HTMLDivElement>(null);
@@ -75,12 +72,12 @@ export function WelcomeFlow({
 
   useEffect(() => {
     if (keepsDraft && !finishing.current) saveWelcomeDraft({ beat });
-  }, [beat, replay, keepsDraft]);
+  }, [beat, keepsDraft]);
 
   // A Cloud sheet opened over the welcome never switches the window away from it (CloudAddDialog).
   useEffect(() => (embedded ? undefined : showWelcome()), [embedded]);
   useEffect(() => {
-    if (!replay && !embedded && !hosted) void nameFromComputer(state.config, (config) => dispatch({ type: "configStatus", config }));
+    if (!embedded && !hosted) void nameFromComputer(state.config, (config) => dispatch({ type: "configStatus", config }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -89,17 +86,17 @@ export function WelcomeFlow({
       if (finishing.current) return;
       finishing.current = true;
       setEmailGateDone("submitted");
-      if (!replay && !embedded) markWelcomeFinished();
+      if (!embedded) markWelcomeFinished();
       if (keepsDraft) clearWelcomeDraft();
       onDone(botId);
       try {
-        const patch = replay ? completionPatch() : firstRunPatch(record.current, new Date());
+        const patch = firstRunPatch(record.current, new Date());
         const config = await api("/api/config", { method: "PUT", body: JSON.stringify(patch), signal: AbortSignal.timeout(10_000) });
         dispatch({ type: "configStatus", config });
       } catch {
       }
     },
-    [beat, dispatch, onDone, replay, embedded, keepsDraft, hosted],
+    [beat, dispatch, onDone, embedded, keepsDraft, hosted],
   );
 
   // The first screen fades away before the Chief step comes up; a timer moves on, since a hidden window runs no
@@ -165,7 +162,7 @@ export function WelcomeFlow({
       )}
     >
       {chief ? (
-        <ChiefIntro replay={replay} onLeave={fadeScrim} onDone={(botId) => void finish("completed", botId)} />
+        <ChiefIntro onLeave={fadeScrim} onDone={(botId) => void finish("completed", botId)} />
       ) : (
         <MeetScreen hosted={hosted} onNext={next} />
       )}

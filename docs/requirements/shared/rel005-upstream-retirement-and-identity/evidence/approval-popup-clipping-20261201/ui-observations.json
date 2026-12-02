@@ -1,0 +1,120 @@
+{
+  "before": {
+    "cardBottom": 339.97200775146484,
+    "cardOverflow": "hidden",
+    "items": [
+      {
+        "bottom": 481.5531578063965,
+        "hit": false,
+        "hitText": "通知",
+        "text": "请求批准命令与文件变更都需要批准",
+        "top": 428.69635009765625
+      },
+      {
+        "bottom": 556.2849502563477,
+        "hit": false,
+        "hitText": "",
+        "text": "代我批准该提供方没有自动审核，行为与询问相同",
+        "top": 485.55267333984375
+      },
+      {
+        "bottom": 631.0167617797852,
+        "hit": false,
+        "hitText": "隔离验证用。",
+        "text": "完全访问对电脑的完全访问（风险较高）",
+        "top": 560.2844848632812
+      },
+      {
+        "bottom": 668.0037002563477,
+        "hit": false,
+        "hitText": "隔离验证用。",
+        "text": "命令允许列表",
+        "top": 635.0162963867188
+      }
+    ]
+  },
+  "after": {
+    "cardBottom": 339.97200775146484,
+    "cardOverflow": "visible",
+    "height": 1075,
+    "items": [
+      {
+        "bottom": 481.55324935913086,
+        "hit": true,
+        "text": "请求批准命令与文件变更都需要批准",
+        "top": 428.6964416503906
+      },
+      {
+        "bottom": 556.2849960327148,
+        "hit": true,
+        "text": "代我批准该提供方没有自动审核，行为与询问相同",
+        "top": 485.5527648925781
+      },
+      {
+        "bottom": 631.0167770385742,
+        "hit": true,
+        "text": "完全访问对电脑的完全访问（风险较高）",
+        "top": 560.2845458984375
+      },
+      {
+        "bottom": 668.0037002563477,
+        "hit": true,
+        "text": "命令允许列表",
+        "top": 635.0162963867188
+      }
+    ],
+    "menu": {
+      "bottom": 674.7434387207031,
+      "left": 1659.1767578125,
+      "right": 1872.994384765625,
+      "top": 336.97540283203125
+    },
+    "otherCardOverflows": [
+      "hidden",
+      "hidden",
+      "hidden",
+      "hidden"
+    ],
+    "width": 1910
+  },
+  "selected": "Approval Check的完全访问",
+  "allowlist": {
+    "heading": "命令允许列表",
+    "scope": "Approval Check 的已保存命令"
+  },
+  "narrow": {
+    "height": 800,
+    "items": [
+      {
+        "hit": true,
+        "text": "请求批准命令与文件变更都需要批准"
+      },
+      {
+        "hit": true,
+        "text": "代我批准该提供方没有自动审核，行为与询问相同"
+      },
+      {
+        "hit": true,
+        "text": "完全访问对电脑的完全访问（风险较高）"
+      },
+      {
+        "hit": true,
+        "text": "命令允许列表"
+      }
+    ],
+    "menu": {
+      "bottom": 631.2266540527344,
+      "left": 69.47294616699219,
+      "right": 391.65110778808594,
+      "top": 350.2098693847656
+    },
+    "scrollWidth": 430,
+    "width": 430
+  },
+  "escape": {
+    "expanded": "false",
+    "focus": "Approval Check的完全访问",
+    "settingsOpen": true
+  },
+  "logs": []
+}

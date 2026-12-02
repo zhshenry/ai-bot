@@ -1,7 +1,6 @@
 import { botShowsUnread } from "@/lib/bot-unread";
 import type { Action, AppState, BotAnnouncement, Group } from "./store";
 import { serverFetch } from "@/lib/relay-server";
-import { roomFeedShows } from "@/lib/room-feed";
 
 /** "seen": only on screen, which a conversation the person marked unread with it open holds against; "open": the person
  * opened it again, which ends that mark. */
@@ -105,7 +104,7 @@ export function markVisibleGroupThreadsRead(state: AppState, group: Partial<Grou
   post: SendRead = sendRead): void {
   if (!focused || !(chatShows(state, group.id) || panelHolds(state, "group", group.id))) return;
   const room = chatShows(state, group.id) ? state.groups.find((candidate) => candidate.id === group.id) : undefined;
-  const shown = room && !roomFeedShows(state.config, room) ? room.threadId : undefined;
+  const shown = room?.threadId;
   const visibleThreads = visibleThreadIds(state, "group", group.id, shown);
   if (visibleThreads.length === 0) return;
   for (const threadId of visibleThreads) {

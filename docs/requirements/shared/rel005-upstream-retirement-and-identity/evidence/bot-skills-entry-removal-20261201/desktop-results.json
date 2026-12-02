@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "scope": "Isolated Electron and temporary home/profile/data, synthetic Bot and inline skill only, no provider turns",
+  "checks": [
+    "Chinese empty Skills page retains saved workflows and empty state; the import form and Browse skills row are absent",
+    "An existing skill still switches off and re-enables after source review; its contents are unchanged",
+    "English dark narrow Skills page retains the skill switch and has no import/browse controls, horizontal overflow or renderer exception"
+  ],
+  "pageErrors": []
+}

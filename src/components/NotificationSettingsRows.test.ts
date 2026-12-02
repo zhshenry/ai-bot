@@ -3,14 +3,12 @@ import { act, createElement, StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { setLocale } from "@/lib/i18n";
-import { DeviceNotificationsRow } from "./NotificationSettingsRows";
+import { DeviceNotificationsRow, NotificationRows } from "./NotificationSettingsRows";
 
 const fixture = vi.hoisted(() => ({ optedIn: true, setFinishedNotifications: vi.fn() }));
 vi.mock("@/lib/notification-preferences", () => ({
   useNotificationSounds: () => true,
   setNotificationSounds: vi.fn(),
-  useNotificationFeed: () => false,
-  setNotificationFeed: vi.fn(),
   useFinishedNotifications: () => fixture.optedIn,
   setFinishedNotifications: fixture.setFinishedNotifications,
 }));
@@ -46,6 +44,15 @@ const mount = async () => { await act(async () => root!.render(createElement(Str
 const resume = async (event: "visibilitychange" | "focus") => {
   await act(async () => (event === "focus" ? window : document).dispatchEvent(new Event(event)));
 };
+
+it.each([false, true])("keeps device and sound controls without the retired list, simple=%s", async (simple) => {
+  localStorage.setItem("aibot-notification-feed", "1");
+  await act(async () => root!.render(createElement(NotificationRows, { simple })));
+  expect(container.querySelectorAll('[role="switch"]')).toHaveLength(2);
+  expect(container.textContent).toContain("Notification sounds");
+  expect(container.textContent).not.toContain("Notification feed");
+  localStorage.removeItem("aibot-notification-feed");
+});
 
 it.each(["visibilitychange", "focus"] as const)("follows a permission changed in the browser on %s, without asking", async (event) => {
   await mount();

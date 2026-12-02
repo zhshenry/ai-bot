@@ -17,7 +17,7 @@ localStorage.setItem(GROK_MOVE_NOTICE, "1");
 localStorage.setItem(TEAMS_NOTICE, "1");
 applySkin((params.get("skin") ?? "midnight") as SkinId);
 
-const ORIGIN = "https://omb-u-fixture.fly.dev";
+const ORIGIN = "https://aibot-u-fixture.fly.dev";
 const account = {
   status: "connected", account: { id: "acct_fixture", email: "you@example.test" }, deviceId: "device-fixture",
   entitlement: { plan: "pro", tier: "pro", status: "active", expiresAt: Date.now() + 30 * 86_400_000, version: 3 },

@@ -125,7 +125,7 @@ export function useAppGrants({ status, emailConnected, inventoryReady }: { statu
     let using = 0;
     for (const bot of now.bots) {
       if (botAppScope(bot, slug) !== null) using += 1;
-      else if (bot.composio !== false || bot.id === fromBot) {
+      else if (bot.id === fromBot || (bot.connectorScopes === undefined && bot.connectorTools === undefined)) {
         now.write(bot, slug, true);
         using += 1;
       }

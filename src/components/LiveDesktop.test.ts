@@ -29,7 +29,7 @@ vi.mock("./DesktopCapabilities", async (importOriginal) => ({
 
 const { LiveDesktop } = await import("./LiveDesktop");
 const css = readFileSync("src/styles.css", "utf8");
-const noDragSelector = /\/\* Window drag regions\.[\s\S]*?\*\/\s*([^{]+)\{\s*-webkit-app-region: no-drag;/.exec(css)![1].trim();
+const noDragSelector = /([^{}]+)\{\s*-webkit-app-region: no-drag;/.exec(css)?.[1].trim();
 let root: Root;
 let props: Parameters<typeof LiveDesktop>[0];
 const draw = (patch: Partial<typeof props> = {}) => {
@@ -132,11 +132,12 @@ describe("the live desktop", () => {
   // On macOS and frameless Windows the sidebar, chat header and frame bar under the full-screen desktop are window
   // drag regions, and Electron ignores z-index for them, so a press on the top of the live screen moved the window.
   it("full screen opts the live screen out of the window drag regions beneath it", () => {
+    expect(noDragSelector).toBeDefined();
     const desktop = () => document.querySelector<HTMLElement>("[data-live-desktop]")!;
-    expect(desktop().matches(noDragSelector), "in the side panel nothing changes").toBe(false);
+    expect(desktop().matches(noDragSelector!), "in the side panel nothing changes").toBe(false);
     draw({ expanded: true });
-    expect(desktop().matches(noDragSelector)).toBe(true);
+    expect(desktop().matches(noDragSelector!)).toBe(true);
     draw({ expanded: false });
-    expect(desktop().matches(noDragSelector)).toBe(false);
+    expect(desktop().matches(noDragSelector!)).toBe(false);
   });
 });

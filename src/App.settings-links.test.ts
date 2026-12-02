@@ -36,7 +36,7 @@ const settingsOpened = () => dispatched.filter((action) => action.type === "togg
 
 afterEach(() => { delete (window as { ogb?: unknown }).ogb; fromMain = null; vi.unstubAllGlobals(); });
 
-it("main's request for This computer's update or sign-out page opens Settings on that page", () => {
+it("opens a supported native settings target and leaves an unsupported account target at the current page", () => {
   const done = renderAt("/");
   try {
     fromMain?.("app");
@@ -44,7 +44,7 @@ it("main's request for This computer's update or sign-out page opens Settings on
     fromMain?.(undefined);
     expect(settingsOpened()).toEqual([
       { type: "toggleAppSettings", open: true, section: "app" },
-      { type: "toggleAppSettings", open: true, section: "account" },
+      { type: "toggleAppSettings", open: true },
       { type: "toggleAppSettings", open: true },
     ]);
   } finally { done(); }
@@ -54,10 +54,10 @@ it("main's legacy phone request and link open Devices without pairing", () => {
   const done = renderAt("/");
   try {
     fromMain?.("phone");
-    expect(settingsOpened()).toEqual([{ type: "toggleAppSettings", open: true, section: "devices", phonePairing: false }]);
+    expect(settingsOpened()).toEqual([{ type: "toggleAppSettings", open: true, section: "devices" }]);
   } finally { done(); }
   const linked = renderAt("/?desktop-settings=phone");
   try {
-    expect(settingsOpened()).toEqual([{ type: "toggleAppSettings", open: true, section: "devices", phonePairing: false }]);
+    expect(settingsOpened()).toEqual([{ type: "toggleAppSettings", open: true, section: "devices" }]);
   } finally { linked(); }
 });

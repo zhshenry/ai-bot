@@ -4,6 +4,7 @@
 import { randomUUID } from "node:crypto";
 
 import { isSettingsCardId, SETTINGS_CARD_IDS, type AppSettingRequest, type SettingsCardId } from "../../shared/app-settings.ts";
+import { isSelfBotSetting } from "./self-bot-settings.ts";
 import { appendDecision } from "../decision-log.ts";
 import { UNDO_STALE } from "../direct-apply.ts";
 import type { CloudLendingRefusal } from "../cloud-lending.ts";
@@ -55,6 +56,7 @@ interface Undoable {
   entry: WritableEntry;
   before: unknown;
   after: string;
+  readBotId?: string;
 }
 
 export type UndoResult =
@@ -93,7 +95,8 @@ export function createAppSettings(deps: AppSettingsDeps) {
 
   const reply = (status: number, body: Record<string, unknown>) => ({ status, body });
   const refuse = (status: number, error: string) => reply(status, { error });
-  const describe = (entry: SettingEntry) => ({ id: entry.id, label: entry.label, tier: entry.tier, value: text(entry.read()), where: placePath(entry.where) });
+  const readEntry = (entry: SettingEntry, turn: Turn) => entry.read(deps.turnOwner(turn) === null ? turn.botId : undefined);
+  const describe = (entry: SettingEntry, turn: Turn) => ({ id: entry.id, label: entry.label, tier: entry.tier, value: text(readEntry(entry, turn)), where: placePath(entry.where) });
   /** Null when the turn is the owner's own; otherwise why not, so the refusal can say what the person can do instead. */
   const notOwners = (turn: Turn): NotOwners | null =>
     deps.guestDriven(turn.threadId) ? "guest" : deps.turnOwner(turn) !== null ? null : (deps.ownerRefusal?.(turn) ?? "unknown");
@@ -131,11 +134,11 @@ export function createAppSettings(deps: AppSettingsDeps) {
       skipped = batch.skipped ?? [];
     } else {
       before = await entry.current(value);
-      was = entry.read();
+      was = readEntry(entry, turn);
       const refusal = await entry.write(value);
       if (refusal) return refuse(409, refusal);
     }
-    const afterRead = entry.read();
+    const afterRead = readEntry(entry, turn);
     const after = entry.undoTag ? entry.undoTag(before) : afterRead;
     const shown: Shown = shownChange === undefined ? { before: was, after: afterRead } : { after: shownChange };
     const requestId = randomUUID();
@@ -147,7 +150,7 @@ export function createAppSettings(deps: AppSettingsDeps) {
       card: { title: serverLine(language, "server.appSettings.changed", { label: entry.label }), subtitle: shown.before === undefined ? shown.after : `${notSet(shown.before)} → ${notSet(shown.after)}`,
         options: [], requestId, tool: TOOL, fixedOptions: true, appSettingRequest, answered: "allow", dismissed: true, autoApplied: true },
     });
-    undoable.set(requestId, { entry, before, after });
+    undoable.set(requestId, { entry, before, after, ...(deps.turnOwner(turn) === null ? { readBotId: turn.botId } : {}) });
     appendDecision(deps.dataDir, { threadId: turn.threadId, requestId, botId: turn.botId, botName: bot.name, tool: TOOL, summary: `${entry.id}: ${said(shown)}`, decision: "auto-approved", source: "app-settings" });
     const done = shownChange === undefined ? `Changed ${entry.label} from ${text(was)} to ${text(afterRead)}.` : `Done: ${shownChange}. ${entry.label} now: ${text(afterRead)}.`;
     const skippedNote = skipped.length
@@ -163,7 +166,9 @@ export function createAppSettings(deps: AppSettingsDeps) {
     if (!bot) return refuse(404, "This bot no longer exists.");
     if (entry.tier === "owner-only") return refuse(403, personOnly(entry.label, entry.where));
     const notOwner = notOwners(turn);
-    if (notOwner) return refuse(403, `Settings change only in the owner's own conversation. Nothing changed; you may still read settings. ${whyNotOwners(notOwner, placePath(entry.where))}`);
+    const selfValue = entry.tier === "safe" ? parseValue(entry, body.value) : null;
+    const selfWrite = !deps.guestDriven(turn.threadId) && selfValue?.success && isSelfBotSetting(entry.id, selfValue.data, turn.botId);
+    if (notOwner && !selfWrite) return refuse(403, `Only your own name, avatar, voice and profile settings can change here. Other bots and global settings stay unchanged. ${whyNotOwners(notOwner, placePath(entry.where))}`);
     if (entry.tier === "secret") {
       if (body.value !== undefined) return refuse(400, `Never send a key or token as a value. Call set on ${entry.id} with no value: a secure card asks the user for it, and you never see it.`);
       const budget = spendWrite(turn);
@@ -236,7 +241,7 @@ export function createAppSettings(deps: AppSettingsDeps) {
     async handle(body: Record<string, unknown>, turn: Turn): Promise<{ status: number; body: Record<string, unknown> }> {
       if (body.action === "find") {
         const query = typeof body.query === "string" ? body.query : "";
-        const hits = findSettings(entries, query, FIND_LIMIT).map(describe);
+        const hits = findSettings(entries, query, FIND_LIMIT).map((entry) => describe(entry, turn));
         if (hits.length) return reply(200, { text: JSON.stringify(hits) });
         const places = findPlaces(query);
         return reply(200, { text: `No setting you can change matches ${JSON.stringify(query)}.${places.length ? ` Where the person finds it in the app: ${places.join("; ")}.` : " Try other words, or use action places."}` });
@@ -249,7 +254,7 @@ export function createAppSettings(deps: AppSettingsDeps) {
       if (body.action === "get") {
         const entry = typeof body.id === "string" ? byId.get(body.id) : undefined;
         if (!entry) return refuse(404, `No setting with id ${JSON.stringify(body.id ?? null)}. Use action find first.`);
-        return reply(200, { text: JSON.stringify({ ...describe(entry), help: entry.help, ...("allowed" in entry ? { allowed: entry.allowed } : {}),
+        return reply(200, { text: JSON.stringify({ ...describe(entry, turn), help: entry.help, ...("allowed" in entry ? { allowed: entry.allowed } : {}),
           change: entry.tier === "owner-only" ? `only the person, in ${placePath(entry.where)}` : entry.tier === "secret" ? "set with no value opens a secure card" : "set applies at once, with Undo on the card" }) });
       }
       if (body.action === "set") return set(turn, body);
@@ -266,11 +271,11 @@ export function createAppSettings(deps: AppSettingsDeps) {
       if (current.undone) return { claimed: true, state: "already_undone" };
       const change = undoable.get(args.requestId);
       if (!change || current.answered !== "allow") return { claimed: true, state: "invalid", error: "This change can't be undone here.", status: 409 };
-      const currentTag = change.entry.undoTag ? change.entry.undoTag(change.before) : change.entry.read();
+      const currentTag = change.entry.undoTag ? change.entry.undoTag(change.before) : change.entry.read(change.readBotId);
       if (currentTag !== change.after) return { claimed: true, state: "invalid", error: UNDO_STALE, status: 409, stale: true };
       const refusal = change.before === undefined ? "The earlier value is not one that can be set back." : await change.entry.write(change.before);
       if (refusal) {
-        if (change.before !== undefined) change.after = change.entry.undoTag ? change.entry.undoTag(change.before) : change.entry.read();
+        if (change.before !== undefined) change.after = change.entry.undoTag ? change.entry.undoTag(change.before) : change.entry.read(change.readBotId);
         return { claimed: true, state: "invalid", error: refusal, status: 409 };
       }
       undoable.delete(args.requestId);

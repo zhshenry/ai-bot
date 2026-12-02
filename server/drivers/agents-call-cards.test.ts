@@ -7,12 +7,30 @@ import type { HarnessClient } from "./agents-client.ts";
 
 const PROFILE: CatalogProfile = { skillAuthoring: false, sharedComputers: false, voiceNotes: false, cloudHome: false, chief: false, botId: "bot-scout" };
 
+it("keeps credential and login guidance on supported app cards without retired integrations or phone pairing", () => {
+  const tools = new Map(availableTools(PROFILE).map(tool => [tool.name, tool]));
+  const credential = tools.get("request_credential")!;
+  expect(credential.description).toContain("secure card in the app");
+  expect(credential.description).not.toMatch(/1Password|onePasswordToken|QR-paired/);
+  expect(credential.inputSchema).toMatchObject({ properties: { credential_id: { enum: expect.arrayContaining(["email"]) } } });
+  expect(JSON.stringify(credential.inputSchema)).not.toContain("onePasswordToken");
+  expect(tools.get("fill_login")!.description).toContain("login the person saved in AI Bot");
+  expect(tools.get("fill_login")!.description).not.toContain("1Password");
+});
+
 function harness(answer: { ok: boolean; status: number; body: Record<string, unknown> } = { ok: true, status: 201, body: { messageId: "m42" } }) {
   const api = vi.fn<HarnessClient["api"]>(async () => ({}));
   const apiResponse = vi.fn<HarnessClient["apiResponse"]>(async () => answer);
   const context: ToolCallContext = { botId: "bot-scout", threadId: "thread-scout", externalRuntime: false, sharedComputers: false, client: { api, apiResponse } };
   return { api, apiResponse, context };
 }
+
+it("rejects a retired password-manager credential before calling the harness", async () => {
+  const { api, apiResponse, context } = harness();
+  expect(await callTool("request_credential", { credential_id: "onePasswordToken" }, context)).toMatchObject({ isError: true });
+  expect(api).not.toHaveBeenCalled();
+  expect(apiResponse).not.toHaveBeenCalled();
+});
 
 describe("the widget tools in the catalog", () => {
   it("are offered to every bot that gets the agents catalog, whatever the turn mounts", () => {
@@ -42,8 +60,8 @@ describe("the widget tools in the catalog", () => {
       },
       required: ["widget"],
     });
-    expect(show.description).toMatch(/^Show an interactive widget in this chat: one question answered with a tap instead of typing/);
-    expect(show.description).toContain("Ask only what you cannot find or sensibly default, one question per widget;");
+    expect(show.description).toMatch(/^Show a response card in this chat\. Use two answer layouts: a choice card or an input card\./);
+    expect(show.description).toContain("Ask only what you cannot find or sensibly default, one question per card, at most six choices.");
     expect(show.description).toContain("if they type something else instead, that is their answer");
     expect(show.description).not.toMatch(/without being asked/);
     expect(show.description).toMatch(/Never ask for passwords here\. In rooms it is view-only: ask in text there\.$/);
@@ -157,8 +175,8 @@ describe("the chat-app tools", () => {
     expect(tools.get("show_html")!.description).toContain("`jsx`, one React component file with a default export");
     // It points a dashboard at the bundled data-dashboards skill.
     expect(tools.get("show_html")!.description).toMatch(/At most 256 KB\. Call again with its app_id to replace it; it reloads\. Never put secrets in it\. In rooms everyone sees it, view-only\. For a data dashboard, follow the data-dashboards skill\. /);
-    // A claude.ai Artifact needs Claude's own claude.ai sign-in: the bot says so and offers our own pages instead.
-    expect(tools.get("show_html")!.description).toMatch(/Asked for a claude\.ai Artifact\? Those need Claude's own claude\.ai sign-in and are not available to bots here: say so in one line, then make it with this tool, or publish_page for a public link\.$/);
+    expect(tools.get("show_html")!.description).toMatch(/Asked for a claude\.ai Artifact\? Those need Claude's own claude\.ai sign-in and are not available to bots here: say so in one line, then make it with this tool\.$/);
+    expect(tools.get("show_html")!.description).not.toContain("publish_page");
     expect(tools.get("show_html")!.inputSchema).not.toHaveProperty("required");
     expect(Object.keys((tools.get("show_html")!.inputSchema as unknown as { properties: object }).properties)).toEqual(expect.arrayContaining(["html", "jsx", "path", "title", "app_id"]));
     expect(Buffer.byteLength(JSON.stringify(tools.get("show_html")))).toBeLessThan(12 * 1024);

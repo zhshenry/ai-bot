@@ -75,7 +75,7 @@ const BUSY_CODES = new Set(["thread_busy", "thread_limit", "workspace_busy", "se
 /** Stop reasons of a turn someone ended on purpose (Stop, a typed "stop", a settings change that cut it short), the AI
  * declined, or a tool call the person denied or that failed after its corrective rounds: a second start would undo or
  * repeat it. */
-const NOT_RETRIED_STOPS = new Set(["cancelled", "interrupted", "refusal", "tool_error"]);
+const NOT_RETRIED_STOPS = new Set(["cancelled", "interrupted", "refusal", "tool_error", "tool_failed", "permission_denied"]);
 /** What the provider answered for a reason a second start would meet again. */
 const REFUSED_KINDS = new Set(["refused", "tool_schema", "tool_count"]);
 const OWNER_CAUSES = new Set<RoutineOwnerCause>(["signed_out", "credits", "usage_limit", "setup"]);
@@ -131,7 +131,7 @@ export function dispatchRefusal(error: unknown): RoutineFailureFacts {
   return typeof code === "string" || (typeof status === "number" && status >= 400 && status < 500) ? { cause: "refused" } : {};
 }
 
-/** Whether OpenMausBot runs a failed teammate thread once more by itself before its Chief hears of it. */
+/** Whether AI Bot runs a failed teammate thread once more by itself before its Chief hears of it. */
 export function retriesTeammateThread(failure: string, facts: RoutineFailureFacts = {}): boolean {
   return classifyRoutineFailure(failure, facts).kind === "retry";
 }
@@ -195,15 +195,13 @@ export function sessionHolds(input: { resumes: boolean; messages: ReadonlyArray<
   return replayed.length <= (input.maxMessages ?? 40) && replayed.reduce((bytes, message) => bytes + Buffer.byteLength(message.text ?? ""), 0) <= input.budgetBytes;
 }
 
-/** A second start whose engine session will not hold the first start's message: one moved to a backup AI or waiting out a
- * usage limit, or a routine that calls a /command, which is only expanded where it is sent. */
-const startsAfresh = (run: Pick<RoutineRun, "retried" | "attentionCode">, prompt: string): boolean =>
-  run.retried === "usage_limit" || run.attentionCode === "routines.server.backupSignedOut" || run.attentionCode === "routines.server.backupAi"
+const startsAfresh = (run: Pick<RoutineRun, "retried">, prompt: string): boolean =>
+  run.retried === "usage_limit"
   || /(?:^|\s)\/[A-Za-z][\w:-]*/.test(prompt);
 
 /** What a run's start sends: `first`, what its first start sent, alone; for the one second start, the short note when the
  * engine resumes a session that already holds `first` (`said`), else `first` again with the note. */
-export function startPrompt(run: Pick<RoutineRun, "retried" | "attentionCode">, prompt: string, first: string, said: (first: string) => boolean): string {
+export function startPrompt(run: Pick<RoutineRun, "retried">, prompt: string, first: string, said: (first: string) => boolean): string {
   if (!run.retried) return first;
   return !startsAfresh(run, prompt) && said(first) ? continueNote(run.retried) : `${first}\n\n${retryNote(run.retried)}`;
 }

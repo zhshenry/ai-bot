@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "scope": "Isolated HOME, data and Electron profile; native office connections use a loopback CLI fixture. No platform account, messages, external model or user data.",
+  "checks": [
+    "All four application categories show exactly their assigned cards; Company contains only WeLink and Employee Assistant, and the global count retains native office and fixture MCP connections.",
+    "Search stays within the selected category, preserves its text when switching categories and restores category cards when cleared. All and Connected restore their own complete inventories without duplicate native office cards.",
+    "Local AI retains all eleven cards and its two source groups. The full MCP manager appears only under MCP servers, and switching back selects Company correctly.",
+    "English dark mode at 430px: all seven filter pills wrap inside the window, remain clickable and show the correct cards without horizontal overflow or renderer exceptions."
+  ],
+  "pageErrors": [],
+  "fixture": {
+    "url": "http://127.0.0.1:28028",
+    "pid": 37144,
+    "dataDir": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\rel007-categories-20261202\\temp\\aibot-verify-data-LaKP6W",
+    "logPath": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\rel007-categories-20261202\\temp\\aibot-verification-evidence\\server-1796149239706-65708.log"
+  },
+  "connectedTotal": 3,
+  "connectedCards": [
+    "cli-claude",
+    "weclaw",
+    "welink"
+  ],
+  "fixtureDataRemoved": true
+}

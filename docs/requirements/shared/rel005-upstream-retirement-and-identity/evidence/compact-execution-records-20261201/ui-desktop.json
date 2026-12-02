@@ -1,0 +1,90 @@
+{
+  "pageOverflow": false,
+  "panelWidth": 319.9976501464844,
+  "records": [
+    {
+      "allHeaderPartsInside": true,
+      "expanded": "false",
+      "headerHeight": 57.99906539916992,
+      "lineHeight": "20px",
+      "overflow": "hidden",
+      "paddingBottom": "8px",
+      "paddingTop": "8px",
+      "textOverflow": "ellipsis",
+      "title": "Please review the latest project changes and provide the complete detailed execution record for this very long English task name",
+      "titleHeight": 19.99766731262207,
+      "titleScrollWidth": 868,
+      "titleWidth": 134,
+      "tooltip": "Please review the latest project changes and provide the complete detailed execution record for this very long English task name",
+      "whiteSpace": "nowrap"
+    },
+    {
+      "allHeaderPartsInside": true,
+      "expanded": "false",
+      "headerHeight": 57.99906539916992,
+      "lineHeight": "20px",
+      "overflow": "hidden",
+      "paddingBottom": "8px",
+      "paddingTop": "8px",
+      "textOverflow": "ellipsis",
+      "title": "为什么你刚刚没搜到，我这个 BOT 一直都在啊，请确认执行记录和完整任务名称的显示",
+      "titleHeight": 19.99766731262207,
+      "titleScrollWidth": 546,
+      "titleWidth": 134,
+      "tooltip": "为什么你刚刚没搜到，我这个 BOT 一直都在啊，请确认执行记录和完整任务名称的显示",
+      "whiteSpace": "nowrap"
+    },
+    {
+      "allHeaderPartsInside": true,
+      "expanded": "false",
+      "headerHeight": 57.99906539916992,
+      "lineHeight": "20px",
+      "overflow": "hidden",
+      "paddingBottom": "8px",
+      "paddingTop": "8px",
+      "textOverflow": "ellipsis",
+      "title": "你有什么工具能用吗？",
+      "titleHeight": 19.99766731262207,
+      "titleScrollWidth": 142,
+      "titleWidth": 134,
+      "tooltip": "你有什么工具能用吗？",
+      "whiteSpace": "nowrap"
+    },
+    {
+      "allHeaderPartsInside": true,
+      "expanded": "false",
+      "headerHeight": 57.99906539916992,
+      "lineHeight": "20px",
+      "overflow": "hidden",
+      "paddingBottom": "8px",
+      "paddingTop": "8px",
+      "textOverflow": "ellipsis",
+      "title": "你有联网搜索功能吗？",
+      "titleHeight": 19.99766731262207,
+      "titleScrollWidth": 142,
+      "titleWidth": 134,
+      "tooltip": "你有联网搜索功能吗？",
+      "whiteSpace": "nowrap"
+    },
+    {
+      "allHeaderPartsInside": true,
+      "expanded": "false",
+      "headerHeight": 57.99906539916992,
+      "lineHeight": "20px",
+      "overflow": "hidden",
+      "paddingBottom": "8px",
+      "paddingTop": "8px",
+      "textOverflow": "ellipsis",
+      "title": "AI Bot 从队友那里接手的工作需要检查交付内容与后续安排",
+      "titleHeight": 19.99766731262207,
+      "titleScrollWidth": 371,
+      "titleWidth": 134,
+      "tooltip": "AI Bot 从队友那里接手的工作需要检查交付内容与后续安排",
+      "whiteSpace": "nowrap"
+    }
+  ],
+  "viewport": {
+    "height": 1075,
+    "width": 1910
+  }
+}

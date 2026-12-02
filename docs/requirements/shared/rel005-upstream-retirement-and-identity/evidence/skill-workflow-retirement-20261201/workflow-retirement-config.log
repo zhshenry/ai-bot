@@ -1,0 +1,13 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+stderr | file:\C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5\node_modules\vitest\dist\runners.js:19:9
+Importing from "vitest/runners" is deprecated since Vitest 4.1. Please use "vitest" instead.
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------·-------------------------------------------------------------------------------------------------------------------------------------------
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 331 skipped (332)
+   Start at  21:33:54
+   Duration  8.53s (transform 1.57s, setup 1.33s, import 840ms, tests 6.08s, environment 0ms)
+

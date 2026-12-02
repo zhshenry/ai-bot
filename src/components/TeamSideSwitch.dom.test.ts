@@ -126,12 +126,12 @@ describe("the Just me / Team switch at the top of a team's sidebar", () => {
     expect(fixture.calls).toEqual([]);
   });
 
-  it("never lands on a bot the person keeps out of their sidebar", async () => {
+  it("includes the viewer's own bot despite a legacy sidebar hiding flag", async () => {
     setTeamSide("team");
-    sidebar(acme({ selectedId: "room-1", bots: [{ ...MINE, sidebarHidden: true } as Bot, bot()] }));
+    sidebar(acme({ selectedId: "room-1", bots: [{ ...MINE, sidebarHidden: true, tasks: [task("mine-main", "Inbox", { private: true })] } as Bot, bot()] }));
     act(() => option("me")!.click());
     await settle();
-    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "switchTask", botId: "scout", threadId: "ada-own" });
+    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "switchTask", botId: "mine", threadId: "mine-main" });
   });
 
   it("lands on a regular bot left with a Show switch off, as the sidebar lists it", async () => {
@@ -259,7 +259,7 @@ describe("who can see it, by the message box", () => {
     expect(fixture.dispatch).toHaveBeenCalledWith({ type: "switchTask", botId: "scout", threadId: "ada-own" });
     expect(checked(), "the switch does not move for it").toBe("me");
     expect(savedTeamSide()).toBe("me");
-    expect(stored.get("omb.team-side.team-acme.ada@acme.test")).not.toBe("team");
+    expect(stored.get("aibot.team-side.team-acme.ada@acme.test")).not.toBe("team");
     expect(label()?.textContent, "and until their chat is on screen the label says what is").toBe("Shared · everyone in Acme can see");
   });
 
@@ -271,7 +271,7 @@ describe("who can see it, by the message box", () => {
     expect(fixture.dispatch).toHaveBeenCalledWith({ type: "switchTask", botId: "scout", threadId: "ada-own" });
     expect(checked()).toBe("me");
     expect(savedTeamSide(), "nobody chose Team").toBe("me");
-    expect(stored.get("omb.team-side.team-acme.ada@acme.test")).not.toBe("team");
+    expect(stored.get("aibot.team-side.team-acme.ada@acme.test")).not.toBe("team");
   });
 
   it("does not take the shared chat the app opened as it started, before it knew this is a team, for the person's choice", () => {
@@ -283,7 +283,7 @@ describe("who can see it, by the message box", () => {
     expect(fixture.dispatch).toHaveBeenCalledWith({ type: "switchTask", botId: "scout", threadId: "ada-own" });
     expect(checked()).toBe("me");
     expect(savedTeamSide(), "nobody chose Team").toBe("me");
-    expect(stored.get("omb.team-side.team-acme.ada@acme.test")).not.toBe("team");
+    expect(stored.get("aibot.team-side.team-acme.ada@acme.test")).not.toBe("team");
   });
 
   it("after a reload with Team chosen, goes to the bot's shared chat and keeps Team", () => {

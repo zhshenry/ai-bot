@@ -107,7 +107,7 @@ describe("SiliconFlow native images", () => {
     fetchMock.mockResolvedValueOnce(Response.json({ images: [{ url: sfUrl }] })).mockResolvedValueOnce(new Response(PNG));
     const cfg = { imageGen: { primary: { provider: "siliconflow" as const }, siliconflowKey: "sf-image-secret" } };
     const result = await generateImage(cfg, { prompt: "猫头鹰", aspect });
-    expect(result.bytes).toEqual(PNG); expect(result.usedFallback).toBe(false);
+    expect(result.bytes).toEqual(PNG);
     expect(JSON.parse(String(fetchMock.mock.calls[0]![1]?.body))).toEqual({ model: "Qwen/Qwen-Image", prompt: "猫头鹰", image_size: size });
     expect(new Headers(fetchMock.mock.calls[1]![1]?.headers).has("authorization")).toBe(false);
     expect(imageGenerationReady({ imageGen: { primary: { provider: "siliconflow" }, key: "wrong-key" } })).toBe(false);
@@ -119,7 +119,7 @@ describe("SiliconFlow native images", () => {
   });
   it.each(["https://127.0.0.1/image", "http://sf-maas-prod.oss-cn-shanghai.aliyuncs.com/x", "https://sf-maas-prod.oss-cn-shanghai.aliyuncs.com.attacker.test/x"])("does not download an unsafe response or charge a backup: %s", async (url) => {
     fetchMock.mockResolvedValue(Response.json({ images: [{ url }] }));
-    await expect(generateImage({ imageGen: { primary: { provider: "siliconflow" }, siliconflowKey: "key", fallback: { provider: "openai" }, key: "other-key" } }, { prompt: "owl" })).rejects.toThrow("unsupported image address");
+    await expect(generateImage({ imageGen: { primary: { provider: "siliconflow" }, siliconflowKey: "key", key: "other-key" } }, { prompt: "owl" })).rejects.toThrow("unsupported image address");
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
@@ -131,15 +131,15 @@ describe("native credential persistence", () => {
     expect(readFileSync(join(DATA_DIR, "config.json"), "utf8")).not.toContain("private-");
     expect(loadConfig().tts).toMatchObject(patch.tts!);
     expect(nestedKeyStatus(loadConfig()).qwenLiveKey.configured).toBe(true);
-    const env = { OMB_QWEN_TTS_KEY: "one", OMB_DOUBAO_TTS_KEY: "two", OMB_TENCENT_TTS_SECRET_ID: "three", OMB_TENCENT_TTS_SECRET_KEY: "four", OMB_SILICONFLOW_IMAGE_KEY: "five", OMB_QWEN_LIVE_KEY: "six", OMB_DOUBAO_LIVE_KEY: "seven", PUBLIC: "keep" };
+    const env = { AI_BOT_QWEN_TTS_KEY: "one", AI_BOT_DOUBAO_TTS_KEY: "two", AI_BOT_TENCENT_TTS_SECRET_ID: "three", AI_BOT_TENCENT_TTS_SECRET_KEY: "four", AI_BOT_SILICONFLOW_IMAGE_KEY: "five", AI_BOT_QWEN_LIVE_KEY: "six", AI_BOT_DOUBAO_LIVE_KEY: "seven", PUBLIC: "keep" };
     stripWorkspaceCredentialEnv(env); expect(env).toEqual({ PUBLIC: "keep" });
   });
   it("requires a new key after changing Qwen speech or realtime destinations or Doubao App ID", () => {
     saveConfig({ tts: { qwenKey: "tts-secret", qwenUrl: "https://dashscope.aliyuncs.com/api/v1" }, live: { qwenKey: "live-secret", qwenUrl: QWEN_LIVE.url, doubaoKey: "doubao-secret", doubaoAppId: "app1" } });
-    vi.stubEnv("OMB_QWEN_TTS_KEY", "tts-secret"); vi.stubEnv("OMB_QWEN_LIVE_KEY", "live-secret"); vi.stubEnv("OMB_DOUBAO_LIVE_KEY", "doubao-secret");
+    vi.stubEnv("AI_BOT_QWEN_TTS_KEY", "tts-secret"); vi.stubEnv("AI_BOT_QWEN_LIVE_KEY", "live-secret"); vi.stubEnv("AI_BOT_DOUBAO_LIVE_KEY", "doubao-secret");
     saveConfig({ tts: { qwenUrl: "https://ws.cn-beijing.maas.aliyuncs.com/api/v1" }, live: { qwenUrl: "wss://ws.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime", doubaoAppId: "app2" } });
     expect(loadConfig().tts?.qwenKey).toBe(""); expect(loadConfig().live?.qwenKey).toBe(""); expect(loadConfig().live?.doubaoKey).toBe("");
-    expect(process.env.OMB_QWEN_TTS_KEY).toBeUndefined(); expect(process.env.OMB_QWEN_LIVE_KEY).toBeUndefined(); expect(process.env.OMB_DOUBAO_LIVE_KEY).toBeUndefined();
+    expect(process.env.AI_BOT_QWEN_TTS_KEY).toBeUndefined(); expect(process.env.AI_BOT_QWEN_LIVE_KEY).toBeUndefined(); expect(process.env.AI_BOT_DOUBAO_LIVE_KEY).toBeUndefined();
   });
   it("does not borrow speech or chat keys for domestic realtime and requires the 3.8 workspace endpoint", () => {
     const cfg = { openai: { key: "chat-key" }, tts: { qwenKey: "speech-key" }, live: { provider: "qwen" as const } };

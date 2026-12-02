@@ -5,7 +5,7 @@ import { IMAGE_MODEL_CHOICES, IMAGE_PROVIDERS, type ImageProvider, type ImagePro
 import { avatarGenerationRequestSchema, generateAvatarImage } from "../avatar-image.ts";
 import { parseBotProfilePatch } from "../bot-profile.ts";
 import { createOpenRouterModelCatalog } from "../image-model-catalog.ts";
-import { customImageUrl, nativeImageUrl, imageProviderKey, imageSlots, type ImageCredentials } from "../image-generation.ts";
+import { customImageUrl, nativeImageUrl, imageProviderKey, primaryImageSlot, type ImageCredentials } from "../image-generation.ts";
 import { checkProviderKey, type ProviderKeyKind } from "../provider-key-check.ts";
 import { PASS, type RouteHandler } from "./table.ts";
 
@@ -51,9 +51,8 @@ export async function testImageProvider(cfg: ImageCredentials, provider: ImagePr
   const verdict = await checkProviderKey({ ...target, key }, fetchImpl);
   if (!verdict.ok) return verdict;
   if (provider === "openrouter") {
-    const { primary, fallback } = imageSlots(cfg);
-    for (const slot of [primary, fallback]) {
-      if (slot?.provider !== provider) continue;
+    const slot = primaryImageSlot(cfg);
+    if (slot.provider === provider) {
       const found = await openrouterHasModel(slot.model, fetchImpl);
       if (found === false) return { ok: false, reason: "model_missing", model: slot.model };
       // A 5xx, a timeout or no network leaves the model unchecked: never answer that it is there.

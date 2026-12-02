@@ -36,8 +36,8 @@ const button = (label: string) => [...host.querySelectorAll("button")].find((nod
 const press = async (label: string) => { await act(async () => { button(label)!.click(); }); };
 const tick = async (ms: number) => { await act(async () => { vi.advanceTimersByTime(ms); }); };
 /** Opens the dialog and waits out its input guard, unless `armed` is false. */
-const show = async (replay = false, armed = true) => {
-  await act(async () => { root.render([createElement(Watch, { key: "w" }), createElement(ChiefIntro, { key: "c", replay, onDone: f.onDone, onLeave: f.onLeave })]); });
+const show = async (armed = true) => {
+  await act(async () => { root.render([createElement(Watch, { key: "w" }), createElement(ChiefIntro, { key: "c", onDone: f.onDone, onLeave: f.onLeave })]); });
   if (armed) await tick(CHIEF_GUARD_MS);
 };
 /** Presses and lets the dialog finish leaving. */
@@ -111,7 +111,7 @@ describe("Create", () => {
   });
 
   it("ignores clicks, Enter and Space for its first 300 ms, so a double click on Next presses nothing", async () => {
-    await show(false, false);
+    await show(false);
     const create = button("Create Chief of Staff")!;
     await act(async () => { create.click(); });
     for (const key of ["Enter", " "]) {

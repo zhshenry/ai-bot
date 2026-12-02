@@ -1,0 +1,90 @@
+{
+  "at": "2026-12-01T07:40:55.904Z",
+  "scope": "Local uncommitted workspace; hashes are verification inputs, not a release manifest",
+  "records": [
+    {
+      "path": "shared/token-usage.ts",
+      "sha256": "1bee26e17dbfb44a205425a7626b35f94b00637d2155d9e1802828c2a36efa54"
+    },
+    {
+      "path": "server/token-usage.ts",
+      "sha256": "f3c8a3bb232397f6a0cde81f04bea7dbb302a667831691b389b9ba940158f05d"
+    },
+    {
+      "path": "server/usage-ledger.ts",
+      "sha256": "9b54d66881658c33372edbf142247f1525277efb335e60a631c92ef06ae18df0"
+    },
+    {
+      "path": "server/routes/usage.ts",
+      "sha256": "c8351d18234550d219aa9c9c17d06ebb23065c0bc6ba509d5b63abf3324c95da"
+    },
+    {
+      "path": "server/token-usage.test.ts",
+      "sha256": "b1e2ad44411fce9b3c3f527c7935d218db8eb8af7c21336f12e4f93e5d684f76"
+    },
+    {
+      "path": "server/request-auth.test.ts",
+      "sha256": "cdea517831fb976406fa81c611a20272c899ae5c9b233ec876e7e80a9fbdb0f0"
+    },
+    {
+      "path": "src/components/settings/pages/TokenUsagePage.tsx",
+      "sha256": "08e1ad0806b8f9b859e886911df99630ba0a2c731cba4dae711870ba6a5cd9f3"
+    },
+    {
+      "path": "src/components/settings/pages/TokenUsagePage.test.ts",
+      "sha256": "c72cc6f0e3886d1c08c0fb19b5b5111aff6d209e980ad068f90a52a614a2fb97"
+    },
+    {
+      "path": "src/components/settings/pages/SettingsPageBody.tsx",
+      "sha256": "1223830a0bfcf45f18f987fbb0bfbb1388081892b6b512bfb8103b1d47cfabbf"
+    },
+    {
+      "path": "src/components/settings/settings-index.ts",
+      "sha256": "a12c6eca088021d0bb5597062ddd459fb69e287c2ab4cf53ea7a0bf7c6f3740a"
+    },
+    {
+      "path": "src/components/settings/settings-index.test.ts",
+      "sha256": "f65c218368faf5846d77d7078840ab3b85c3741a2a97506129e1f3989308946a"
+    },
+    {
+      "path": "src/components/settings/SettingsNav.tsx",
+      "sha256": "e4dd9c691986aa9fafdd2fa03ff1fd6b9a2e77fc0e328b626b4d0b6e76892afb"
+    },
+    {
+      "path": "src/components/settings/SettingsNav.dom.test.ts",
+      "sha256": "0f84a962d73cb6c9a8d639e4128270aa63611083f6fcecd657c9b5f1d7c5f01a"
+    },
+    {
+      "path": "src/components/settings/SettingsWindow.test.ts",
+      "sha256": "d463a00999475bfe360fa654be7577395151b759be2a4d0065f1dbbae1fb51ed"
+    },
+    {
+      "path": "src/components/settings/settings-places.ts",
+      "sha256": "8b37efb42f138b6d5420de31b06059648a0941cb9b65643968c9b154464e0605"
+    },
+    {
+      "path": "src/components/settings/settings-places.test.ts",
+      "sha256": "9a78d50ccc388e392431e3a86ddb47065734f1c360ea1aa9676f51c95ff9ec0c"
+    },
+    {
+      "path": "shared/settings-places.ts",
+      "sha256": "69879d3466605546a0ffb8f88556d6bc0a9769e3b9fe9f4ff2d9bbbea2028e3b"
+    },
+    {
+      "path": "src/state/store.tsx",
+      "sha256": "f86d034f678da581cf2c511b918c8eae71befb6c6cdb4762c8ffbb86857f7a4d"
+    },
+    {
+      "path": "src/locales/en.json",
+      "sha256": "cb53dc082359172b1c40653f8dac2566c7ad6417af0ff1008a4a3dc827976fa1"
+    },
+    {
+      "path": "src/locales/zh.json",
+      "sha256": "d356ba38e8d3224dcc6d6770aad43daa8279a7ed4a88054642ce3ef7639153be"
+    },
+    {
+      "path": "src/locales/source-hashes.json",
+      "sha256": "62a6b4898476c98c89f9ba3e5d9662dd318dd11063c2c1469f116202c83f5aef"
+    }
+  ]
+}

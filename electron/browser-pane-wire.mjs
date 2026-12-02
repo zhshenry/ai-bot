@@ -7,7 +7,7 @@ export const PANE_MESSAGE = "ai-bot:browser-pane";
 export const PANE_TABS_PER_BROWSER = 8;
 
 /** A profile's partition: persistent per profile, or in memory with a nonce for a temporary one. */
-export const PANE_PARTITION = /^(?:persist:omb-pane-[0-9a-f]{24}|omb-pane-[0-9a-f]{24}-[0-9a-f]{8})$/;
+export const PANE_PARTITION = /^(?:persist:aibot-pane-[0-9a-f]{24}|aibot-pane-[0-9a-f]{24}-[0-9a-f]{8})$/;
 const BROWSER = /^(?:bot|shared|temp):[A-Za-z0-9._:@-]{1,200}$/;
 const TAB = /^p[1-9]\d{0,9}$/;
 const SESSION = /^[\w.:-]{1,128}$/;

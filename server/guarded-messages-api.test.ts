@@ -1,19 +1,18 @@
-// The only provider is the launcher's fake CLI; each thread has its own gate.
 import { randomUUID } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb, type VerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlAiBot, type VerificationServer } from "../scripts/control-ai-bot.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
 
-type Bot = { id: string; activeTaskId: string };
+type Bot = { id: string; activeTaskId: string; initial: Page };
 type Message = { id: string; role: string; kind: string; text?: string; sendId?: string; steered?: boolean; turnTerminal?: boolean; tool?: { name: string; ok?: boolean } };
 type Page = { messages: Message[]; activeLeafId: string | null };
 
 describe("guarded external messages through an isolated runtime", () => {
   let fixture: VerificationServer;
   let evidence: unknown[];
+  const gates = new Map<string, string>();
 
   const api = async (method: string, path: string, body?: unknown, headers?: Record<string, string>) => {
     const response = await fetch(`${fixture.info.url}${path}`, {
@@ -25,40 +24,46 @@ describe("guarded external messages through an isolated runtime", () => {
     return result;
   };
   const control = async (args: string[]) => {
-    const result = await runControlOmb([...args, "--url", fixture.info.url]);
-    evidence.push({ command: ["control:omb", ...args, "--url", fixture.info.url], result });
+    const result = await runControlAiBot([...args, "--url", fixture.info.url]);
+    evidence.push({ command: ["control:ai-bot", ...args, "--url", fixture.info.url], result });
     return result as any;
   };
   const newBot = async (): Promise<Bot> => {
-    const { bot } = await control(["new-bot", "--name", "Guarded message fixture"]);
+    const { bot } = await control(["new-bot", "--name", `Guarded message fixture ${gates.size + 1}`]);
     const created = await api("POST", `/api/bots/${bot.id}/tasks`, { title: "External guarded task" });
-    expect(created.status).toBe(201);
+    expect(created.status).toBe(200);
     const activeTaskId = created.body.task.threadId;
+    expect(activeTaskId).toBe(bot.activeTaskId);
     expect((await api("PATCH", `/api/bots/${bot.id}/tasks/${activeTaskId}`, { approvalMode: "ask" })).status).toBe(200);
-    return { id: bot.id, activeTaskId };
+    const planFile = join(fixture.info.dataDir, "room-plan.json");
+    const plans = existsSync(planFile) ? JSON.parse(readFileSync(planFile, "utf8")) : {};
+    gates.set(bot.id, file(activeTaskId, "gate"));
+    writeFileSync(planFile, JSON.stringify({ ...plans, [bot.id]: {
+      steps: [{ tool: "list_bots", arguments: {} }], gateFile: gates.get(bot.id), reply: "Guarded fixture complete.",
+    } }));
+    return { id: bot.id, activeTaskId, initial: await page(activeTaskId) };
   };
   const page = async (threadId: string): Promise<Page> => (await api("GET", `/api/threads/${threadId}/messages?limit=100`)).body;
   const file = (threadId: string, extension: string) => join(fixture.info.dataDir, `${threadId}.${extension}`);
+  const records = (path: string): any[] => existsSync(path)
+    ? readFileSync(path, "utf8").trim().split("\n").filter(Boolean).map(line => JSON.parse(line)) : [];
+  const prompts = (threadId: string) => records(fixture.turnPromptsPath).filter(row => row.threadId === threadId);
   const launched = async (threadId: string) => {
-    await expect.poll(() => {
-      try { return Boolean(JSON.parse(readFileSync(file(threadId, "launch.json"), "utf8")).pid); }
-      catch (error) { if (error instanceof SyntaxError || (error as NodeJS.ErrnoException).code === "ENOENT") return false; throw error; }
-    }, { timeout: 15_000 }).toBe(true);
+    await expect.poll(() => prompts(threadId).some(row => row.driverKind === "pi-agent"), { timeout: 15_000 }).toBe(true);
   };
   const initialOutputProcessed = async (threadId: string) => {
-    // The launch dump precedes stdout: wait for the first tool result before snapshotting the leaf.
-    await expect.poll(async () => (await page(threadId)).messages.some(message =>
-      message.kind === "activity" && message.tool?.name === "Bash" && message.tool.ok === true,
+    await expect.poll(() => records(fixture.turnPromptsPath + ".tools.jsonl").some(event =>
+      event.threadId === threadId && event.ok === true,
     ), { timeout: 15_000 }).toBe(true);
   };
   const finish = async (bot: Bot, threadId = bot.activeTaskId) => {
     await launched(threadId);
-    writeFileSync(file(threadId, "gate"), "finish the isolated fake turn");
+    writeFileSync(gates.get(bot.id)!, "finish the isolated Pi turn");
     expect((await control(["wait", "--bot", bot.id, "--task", threadId, "--timeout", "15"])).status).toBe("settled");
     await control(["messages", "--bot", bot.id, "--task", threadId, "--limit", "20"]);
   };
   const guarded = (bot: Bot, body: Record<string, unknown>) => api("POST", `/api/bots/${bot.id}/messages/guarded`, body);
-  const payload = (bot: Bot, text: string, leaf: string | null = null) => ({ threadId: bot.activeTaskId, sendId: randomUUID(), text, expectedActiveLeafId: leaf });
+  const payload = (bot: Bot, text: string, leaf: string | null = bot.initial.activeLeafId) => ({ threadId: bot.activeTaskId, sendId: randomUUID(), text, expectedActiveLeafId: leaf });
   const noQueuedWork = async (threadId: string) => {
     const inventory = (await api("GET", "/api/bots?messages=0")).body;
     expect(inventory.botQueuedMessages?.[threadId] ?? []).toEqual([]);
@@ -66,19 +71,8 @@ describe("guarded external messages through an isolated runtime", () => {
 
   beforeEach(async () => {
     evidence = [];
-    fixture = await launchVerificationServer();
-    const wrapper = join(fixture.info.dataDir, "guarded-fake-claude.mjs");
-    writeFileSync(wrapper, [
-      "#!/usr/bin/env node",
-      'import { basename, join } from "node:path";',
-      'const thread = basename(process.cwd());',
-      'process.env.FAKE_CLAUDE_MODE = "slow";',
-      `process.env.FAKE_CLAUDE_SLOW_FINISH_GATE = join(${JSON.stringify(fixture.info.dataDir)}, thread + ".gate");`,
-      `process.env.FAKE_CLAUDE_DUMP = join(${JSON.stringify(fixture.info.dataDir)}, thread + ".launch.json");`,
-      `process.env.FAKE_CLAUDE_STEER_RECEIVED = join(${JSON.stringify(fixture.info.dataDir)}, thread + ".steered");`,
-      `await import(${JSON.stringify(pathToFileURL(join(process.cwd(), "server/testing/fake-claude-cli.ts")).href)});`,
-    ].join("\n"), { mode: 0o700 });
-    expect((await api("PATCH", "/api/instances/claude", { cli: wrapper })).status).toBe(200);
+    gates.clear();
+    fixture = await launchVerificationServer(process.env, undefined, undefined, undefined, undefined, { scripted: true });
   }, 30_000);
 
   afterEach(async () => {
@@ -101,8 +95,8 @@ describe("guarded external messages through an isolated runtime", () => {
     expect((await guarded(bot, { ...input, threadId: foreign.activeTaskId })).status).toBe(409);
     expect((await api("POST", `/api/bots/${bot.id}/messages/guarded`, input, { origin: "https://untrusted.example.test" })).status).toBe(403);
     expect((await api("POST", `/api/bots/${bot.id}/messages/guarded`, input, { "x-forwarded-for": "203.0.113.5" })).status).toBe(403);
-    expect((await page(bot.activeTaskId)).messages).toEqual([]);
-    expect((await page(foreign.activeTaskId)).messages).toEqual([]);
+    expect((await page(bot.activeTaskId)).messages).toEqual(bot.initial.messages);
+    expect((await page(foreign.activeTaskId)).messages).toEqual(foreign.initial.messages);
     await noQueuedWork(bot.activeTaskId);
   });
 
@@ -151,24 +145,39 @@ describe("guarded external messages through an isolated runtime", () => {
   it("does not steer an active normal turn or queue behind exhausted capacity", async () => {
     const bot = await newBot();
     expect((await api("PATCH", "/api/config", { threads: { maxConcurrentPerBot: 1 } })).status).toBe(200);
-    const sibling = await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Guarded idle sibling", approvalMode: "ask" });
-    expect(sibling.status).toBe(201);
     await control(["send", "--bot", bot.id, "--task", bot.activeTaskId, "--text", "NORMAL_TURN_OWNS_THE_THREAD"]);
     await launched(bot.activeTaskId);
     await initialOutputProcessed(bot.activeTaskId);
     const current = await page(bot.activeTaskId);
     const busy = await guarded(bot, payload(bot, "GUARDED_MUST_NOT_STEER", current.activeLeafId));
     expect(busy.status).toBe(409); expect(busy.body.code).toBe("guarded_busy");
-    const blockedThread = sibling.body.task.threadId;
-    const capacity = await guarded(bot, { ...payload(bot, "GUARDED_MUST_NOT_QUEUE"), threadId: blockedThread });
-    expect(capacity.status).toBe(409); expect(capacity.body.code).toBe("guarded_busy");
-    await noQueuedWork(bot.activeTaskId); await noQueuedWork(blockedThread);
-    expect((await page(bot.activeTaskId)).messages.filter(message => message.role === "user").map(message => message.text)).toEqual(["NORMAL_TURN_OWNS_THE_THREAD"]);
-    expect((await page(blockedThread)).messages).toEqual([]);
-    expect(existsSync(file(bot.activeTaskId, "steered"))).toBe(false);
+    await noQueuedWork(bot.activeTaskId);
+    expect(prompts(bot.activeTaskId)).toHaveLength(1);
     await finish(bot);
-    expect((await page(blockedThread)).messages).toEqual([]);
-    expect(existsSync(file(blockedThread, "launch.json"))).toBe(false);
+    rmSync(gates.get(bot.id)!);
+    const routine = await api("POST", "/api/routines", {
+      name: "Guarded capacity fixture", prompt: "Hold the routine slot.", botId: bot.id, enabled: false,
+      schedule: { type: "interval", everyMinutes: 60, anchorAt: Date.now() + 3_600_000 },
+    });
+    expect(routine.status).toBe(201);
+    const started = await api("POST", `/api/routines/${routine.body.routine.id}/run`);
+    expect(started.status).toBe(201);
+    let blockedThread: string;
+    await expect.poll(async () => {
+      blockedThread = (await api("GET", "/api/routines")).body.runs.find((run: any) => run.id === started.body.run.id)?.threadId;
+      return Boolean(blockedThread);
+    }).toBe(true);
+    await launched(blockedThread!);
+    await initialOutputProcessed(blockedThread!);
+    const leaf = (await page(bot.activeTaskId)).activeLeafId;
+    const capacity = await guarded(bot, payload(bot, "GUARDED_MUST_NOT_QUEUE", leaf));
+    expect(capacity.status).toBe(409); expect(capacity.body.code).toBe("guarded_busy");
+    await noQueuedWork(bot.activeTaskId); await noQueuedWork(blockedThread!);
+    expect((await page(bot.activeTaskId)).messages.filter(message => message.role === "user").map(message => message.text)).toEqual(["NORMAL_TURN_OWNS_THE_THREAD"]);
+    expect(prompts(bot.activeTaskId)).toHaveLength(1);
+    expect((await page(blockedThread!)).messages.some(message => message.text === "GUARDED_MUST_NOT_QUEUE")).toBe(false);
+    await finish(bot, blockedThread!);
+    expect(prompts(bot.activeTaskId)).toHaveLength(1);
   }, 30_000);
 
   it("admits only one concurrent guarded send while duplicate identities share its receipt", async () => {
@@ -183,7 +192,7 @@ describe("guarded external messages through an isolated runtime", () => {
     expect(retries.every(result => result.body.message.id === accepted.body.message.id)).toBe(true);
     expect(retries.every(result => !result.body.steered && !result.body.queued)).toBe(true);
     await launched(bot.activeTaskId);
-    expect(existsSync(file(bot.activeTaskId, "steered"))).toBe(false);
+    expect(prompts(bot.activeTaskId)).toHaveLength(1);
     expect((await page(bot.activeTaskId)).messages.filter(message => message.role === "user")).toHaveLength(1);
     await noQueuedWork(bot.activeTaskId);
     await finish(bot);
@@ -247,8 +256,8 @@ it("refuses a parked conversation after its own provider settles while its teamm
     evidence.push({ method, path, body, result }); return result;
   };
   const control = async (args: string[]) => {
-    const result = await runControlOmb([...args, "--url", fixture.info.url]) as any;
-    evidence.push({ command: ["control:omb", ...args, "--url", fixture.info.url], result }); return result;
+    const result = await runControlAiBot([...args, "--url", fixture.info.url]) as any;
+    evidence.push({ command: ["control:ai-bot", ...args, "--url", fixture.info.url], result }); return result;
   };
   try {
     const chief = (await control(["new-bot", "--name", "Guarded coordinator", "--section", "Leadership"])).bot;
@@ -259,7 +268,7 @@ it("refuses a parked conversation after its own provider settles while its teamm
     const gate = join(fixture.info.dataDir, "guarded-teammate.gate");
     writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({
       [chief.id]: {
-        steps: [{ arguments: { bot_ids: [teammate.id], request_key: "guard-check", message: "Complete the gated fixture check." } }],
+        steps: [{ arguments: { bot_ids: [teammate.id], message: "Complete the gated fixture check." } }],
         reply: "The teammate owns the outstanding check.", resumeReply: "The guarded fixture check is complete.",
       },
       [teammate.id]: { gateFile: gate, reply: "The gated check passed." },
@@ -288,6 +297,8 @@ it("refuses a parked conversation after its own provider settles while its teamm
     expect(final.messages.some((message: Message) => message.text === "The guarded fixture check is complete.")).toBe(true);
     expect(final.messages.some((message: Message) => message.text === "THIS_GUARDED_FOLLOWUP_MUST_NOT_RUN")).toBe(false);
   } finally {
+    evidence.push({ piTurns: existsSync(fixture.turnPromptsPath) ? readFileSync(fixture.turnPromptsPath, "utf8") : "",
+      finalBots: (await api("GET", "/api/bots")).body.bots });
     const evidencePath = `${fixture.info.logPath}.guarded-coordination.json`;
     writeFileSync(evidencePath, JSON.stringify({ fixture: fixture.info, evidence, limitation: "Actual runtime and gated fake teammate only; no live accounts, providers, or user data." }, null, 2));
     console.info(JSON.stringify({ logPath: fixture.info.logPath, evidencePath }));

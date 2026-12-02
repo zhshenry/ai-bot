@@ -1,0 +1,3474 @@
+{
+  "date": "2026-11-30",
+  "run": 46357762611,
+  "sha": "83c43dd74ce5b2193f4e4d8df41bb43b65cb53dc",
+  "status": "failed",
+  "scope": "Windows host Vitest; Linux-only cross-platform E2E excluded by the existing host configuration",
+  "shards": [
+    {
+      "shard": 1,
+      "artifact": 15350035988,
+      "digest": "sha256:86dcdfecb3dabac9b01c36b9d5d353ac9d6b81d4d313a008cfb364b7d9001a7a",
+      "passed": 5356,
+      "failed": 106,
+      "skipped": 181,
+      "files": 356
+    },
+    {
+      "shard": 2,
+      "artifact": 15349980888,
+      "digest": "sha256:a936fae9adb5b25cc1905227d0024350fd8ca98f163ce8248e514c32f8059e1d",
+      "passed": 4360,
+      "failed": 252,
+      "skipped": 89,
+      "files": 353
+    },
+    {
+      "shard": 3,
+      "artifact": 15349388014,
+      "digest": "sha256:b15ed19f550f9ad4a407490458e5a9d06e84e31c0c19a135e868a671f2d36dd8",
+      "passed": 3659,
+      "failed": 231,
+      "skipped": 213,
+      "files": 356
+    },
+    {
+      "shard": 4,
+      "artifact": 15349647049,
+      "digest": "sha256:128746acc3dce181634c8d44ae38ecdddb96720783147cd32b33bcc1e6a1c658",
+      "passed": 5735,
+      "failed": 140,
+      "skipped": 97,
+      "files": 355
+    },
+    {
+      "shard": 5,
+      "artifact": 15350060319,
+      "digest": "sha256:232b6326c55bdd8ee265139e3574e1ec862d15761c515b64ffb3eff0df913a38",
+      "passed": 4884,
+      "failed": 114,
+      "skipped": 108,
+      "files": 356
+    },
+    {
+      "shard": 6,
+      "artifact": 15349677993,
+      "digest": "sha256:c47732565f20aa149080a5ca00bbab1b1ebc9fa43e3ac832bdafcb6c296378e8",
+      "passed": 4544,
+      "failed": 266,
+      "skipped": 180,
+      "files": 356
+    },
+    {
+      "shard": 7,
+      "artifact": 15349522472,
+      "digest": "sha256:c785cd3182d14b43c8ec83ca1413fde5451d1758ad487a74142d384eee5a3f51",
+      "passed": 4193,
+      "failed": 164,
+      "skipped": 115,
+      "files": 356
+    },
+    {
+      "shard": 8,
+      "artifact": 15350010980,
+      "digest": "sha256:05ace66589d79ab36ae4b5af5b5a84f2ba3679055645158635b2e963d753d1fe",
+      "passed": 4555,
+      "failed": 203,
+      "skipped": 89,
+      "files": 353
+    }
+  ],
+  "totals": {
+    "passed": 37286,
+    "failed": 1476,
+    "skipped": 1072
+  },
+  "totalFiles": 2841,
+  "failedFiles": 424,
+  "failures": [
+    {
+      "file": "electron/speech.test.mjs",
+      "failedTests": 5,
+      "examples": [
+        "Windows speech helper listens through Windows' own recognizer in PowerShell, with no key, and hands the page what it hears",
+        "Windows speech helper asks the helper to end a call's turn after the quiet the call chose",
+        "Windows speech helper finishes through the helper's input, and a stop ends the helper without a late result"
+      ]
+    },
+    {
+      "file": "electron/workspace-credentials.test.mjs",
+      "failedTests": 2,
+      "examples": [
+        "workspace credential migration keeps the Jev and OpenRouter decision keys apart, with the model and provider left in the file",
+        "workspace credential migration moves a custom endpoint's key to the store and leaves its address, model and protocol in the file"
+      ]
+    },
+    {
+      "file": "scripts/verify-browser-identity.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the identity checks expect Chrome's reduced user agent for each desktop"
+      ]
+    },
+    {
+      "file": "shared/app-protocol.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "app protocol migration normalizes copied links without rewriting their identifiers or query values"
+      ]
+    },
+    {
+      "file": "server/cloud-computer-disk.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the capacity tier runs right after the caches when the disk is still at 95%, on a reading taken just before, and tells the bot exactly what went"
+      ]
+    },
+    {
+      "file": "server/cloud-owner-lines.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "a line its owner wrote on the computer it came from is never another's words or an automation's, however it arrives"
+      ]
+    },
+    {
+      "file": "server/cloud-send-kinds.e2e.test.ts",
+      "failedTests": 0,
+      "examples": [],
+      "loadOrHookError": "desktop exited:\n[doctor] first start of 0.1.0: 9 checks, 0 fixed, 0 need a person.\nfile:///D:/a/ai-bot/ai-bot/server/vault-key.ts:70\r\n      port.removeListener(\"message\", receive);\r\n           ^\r\n\r\nTypeError: port.removeListener is not a function\r\n    at finish (file:///D:/a/ai-bot/ai-bot/server/vault-key.ts:70:12)\r\n    at Timeout.<anonymous> (file:///D:/a/ai-bot/ai-bot/server/vault-key.ts:82:36)\r"
+    },
+    {
+      "file": "server/cloud-send-kinds.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "My Cloud takes an app event refuses it for good while connected apps are not set up there, so the move goes on without it",
+        "My Cloud takes an app event takes it where connected apps are set up, and a refusal that may pass is not final",
+        "My Cloud sets a bot's move-only fields as this computer has them: its own projects kept beside, an engine or library skill it lacks left out, and absent ones cleared"
+      ]
+    },
+    {
+      "file": "server/cloud-sync.e2e.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "a bot's turn wakes the desktop, and its new work comes down to Documents/MausBot/<bot>/<conversation>"
+      ]
+    },
+    {
+      "file": "server/connector-card-text.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "connectorCardText says it in the language of the person the card is for"
+      ]
+    },
+    {
+      "file": "server/context-rebuild.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "tool history in a rebuilt session toolReplayLine cannot open a harness note of its own"
+      ]
+    },
+    {
+      "file": "server/hosted-models-api.test.ts",
+      "failedTests": 0,
+      "examples": [],
+      "loadOrHookError": "expected { status: 'failed', …(8) } to match object { status: 'settled' }\n(34 matching properties omitted from actual)"
+    },
+    {
+      "file": "server/memory-store.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "openMemoryLocation runs the platform opener with a fixed argv and reports failure to launch"
+      ]
+    },
+    {
+      "file": "server/mistral-key-flow.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "Mistral keys persist, rotate, clear and reach real HTTP turns without leaking into public state"
+      ]
+    },
+    {
+      "file": "server/notify.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "a notification's title uses Brazilian Portuguese once on the server and leaves other conversations in English",
+        "a notification's title is in the language of the conversation's person"
+      ]
+    },
+    {
+      "file": "server/registry-shape.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the registry as persisted today (format 1) keeps bots with their threads in bots.json and rooms with theirs in groups.json, in this exact shape"
+      ]
+    },
+    {
+      "file": "server/room-roots.e2e.test.ts",
+      "failedTests": 15,
+      "examples": [
+        "R1 runs each responder of a person's room message as a root in the room thread",
+        "R2 a member's coordinate_bots reuses its turn's root, and a Chief's Full reaches the teammate's row and turn",
+        "R3 parks a member's root on its credential card, keeps the room taking messages, and resumes the member with the provided line"
+      ]
+    },
+    {
+      "file": "server/saved-login.e2e.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "on Auto, signs in in the bot's own browser beside this computer, never on the person's screen"
+      ]
+    },
+    {
+      "file": "server/session-credentials.e2e.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "keeps a thread's Claude process and ACP session across turns, with agents and the browser mounted",
+        "honours a thread's credential only while its turns run, and retires it on Stop, a lower approval level and bot deletion",
+        "keeps a thread's Claude process and ACP session across turns on Auto with this computer mounted"
+      ]
+    },
+    {
+      "file": "server/setup-request.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "pressing Set me up speaks the app's language"
+      ]
+    },
+    {
+      "file": "server/shell-timeout-hint.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "shellTimeoutHint points a timed-out whole-disk find at mdfind or a scoped folder"
+      ]
+    },
+    {
+      "file": "server/vps-computer.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "a missing Docker CLI gives every platform it ships one install line"
+      ]
+    },
+    {
+      "file": "scripts/testing/host-e2e.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the e2e files every host runs are e2e files that exist"
+      ]
+    },
+    {
+      "file": "src/components/ChatView.controls.test.ts",
+      "failedTests": 19,
+      "examples": [
+        "the header's right side keeps Stop in the Advanced header while a turn runs",
+        "the header's right side leaves Advanced mode's model, computer and ⋯ exactly as they were, the inspector unlocked",
+        "the Simple header is one profile pill with background execution status and no conversation switcher"
+      ]
+    },
+    {
+      "file": "src/components/ChatView.switch.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "switching between two long chats mounts a message's buttons when the pointer comes over it",
+        "switching between two long chats hands Tab from above to the first button and Shift+Tab from below to the last"
+      ]
+    },
+    {
+      "file": "src/components/CliLoginCard.dom.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "shows the terminal's code and what it would get, and Allow answers that one request"
+      ]
+    },
+    {
+      "file": "src/components/EmailMailbox.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the email card Gmail and Outlook: one line and their own sign-in, or an app password"
+      ]
+    },
+    {
+      "file": "src/components/EngineSetup.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "server device-code sign-in offers the distinct ChatGPT plan connection without the legacy Codex command"
+      ]
+    },
+    {
+      "file": "src/components/EnginesSettings.gemini.dom.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "Settings → AI → Model connections: Google AI Studio (#6352) offers Google AI Studio and adds its key as a Gemini server"
+      ]
+    },
+    {
+      "file": "src/components/HomeLine.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "in This computer's own place, the line says it is separate from My Cloud, where the bots from before are, and where an older copy comes in"
+      ]
+    },
+    {
+      "file": "src/components/ModelPicker.interaction.test.ts",
+      "failedTests": 13,
+      "examples": [
+        "ModelPicker with a signed-out or missing Claude keeps an empty ChatGPT plan catalog on the cloud rail so sign-in is reachable",
+        "ModelPicker with a signed-out or missing Claude keeps a signed-out Claude on the rail and shows its sign-in card instead of pickable cloud models",
+        "ModelPicker with a signed-out or missing Claude opens on the sign-in card when the bot's own Claude is signed out"
+      ]
+    },
+    {
+      "file": "src/components/PlaceLookCard.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "another Cloud of the person's own while the MausBot Cloud sign-in is away: locked, and says why"
+      ]
+    },
+    {
+      "file": "src/components/RichTable.fit.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "a table in a reply fits every column to the message: auto layout, wrapped cells, no fixed widths and no inner scroll box"
+      ]
+    },
+    {
+      "file": "src/components/SignInRequestCard.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "SignInRequestCard while it waits leads with the site, quotes the bot's reason, and offers Open, Done and Cancel",
+        "SignInRequestCard while it waits says the host computer, not this one, where this computer is somewhere else"
+      ]
+    },
+    {
+      "file": "src/locales/welcome-words.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "Settings describes the welcome as it now is: no phone step, no first-bot step"
+      ]
+    },
+    {
+      "file": "src/lib/github-refs.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "owner/repo#N in text finds a reference in running text"
+      ]
+    },
+    {
+      "file": "src/lib/org-library.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the shelf card renders cards with Add, Added and update text, and no confirm step"
+      ]
+    },
+    {
+      "file": "src/lib/thread-refs.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "canonical thread links copies and parses one spelling, and rejects near-misses"
+      ]
+    },
+    {
+      "file": "server/drivers/agents-catalog-wire.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "agents proxy tools/list golden the fullest profile is byte-identical to its golden",
+        "agents proxy tools/list golden every profile matches its pinned tool names, byte count and sha256"
+      ]
+    },
+    {
+      "file": "server/drivers/agents-tool-groups.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "tool groups on the agents server puts every catalog tool in exactly one group or the core, and names no tool the catalog lacks",
+        "tool groups on the agents server with every group off keeps the core and the tools with switches of their own",
+        "tool groups on the agents server says roughly what each group costs a request, a token being about four bytes of definitions"
+      ]
+    },
+    {
+      "file": "server/routes/cloud-signed-team-admin.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the Team admin's signed read and changes the summary says names, states and identities only: never a key, header, environment value or any part of an MCP address but its host"
+      ]
+    },
+    {
+      "file": "server/themes/tool.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "app_settings theme actions names a HEIC photo and a file over the limit, and never uses an older picture in a HEIC's place"
+      ]
+    },
+    {
+      "file": "src/components/keys/key-catalog.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "every credential has one home on the keys page files each workspace credential under exactly one row, in one section",
+        "every credential has one home on the keys page covers every key the desktop keeps in its encrypted store, saving the ones with a row through that store"
+      ]
+    },
+    {
+      "file": "src/components/settings/settings-requests.dom.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "opening Settings on Overview asks for the session once, and in a browser tab shows none of this computer's own rows"
+      ]
+    },
+    {
+      "file": "server/browser/egress/gate.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "egress gate sends a whole Chrome through it, loopback and WebRTC included, and keeps it off the credential store"
+      ]
+    },
+    {
+      "file": "server/drivers/acp/acp.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "ACP decodeConfig kimi defaults to the kimi binary and declares cross-platform setup",
+        "ACP turns (fake CLI) mounts connected apps as a stdio MCP server"
+      ]
+    },
+    {
+      "file": "server/drivers/acp/mistral-vibe.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "Mistral (Vibe) ACP driver is a built-in engine in fresh and existing fleets"
+      ]
+    },
+    {
+      "file": "electron/menu.test.mjs",
+      "failedTests": 4,
+      "examples": [
+        "buildApplicationMenu uses the retained Chinese catalog for the menu and This computer",
+        "buildApplicationMenu zooms in with Ctrl+= too on win32, without a second visible Zoom In",
+        "buildApplicationMenu zooms in with Ctrl+= too on linux, without a second visible Zoom In"
+      ]
+    },
+    {
+      "file": "electron/system-name.test.mjs",
+      "failedTests": 1,
+      "examples": [
+        "the name a first run greets someone by asks macOS for id -F and Linux for the GECOS field; Windows gives none"
+      ]
+    },
+    {
+      "file": "server/bot-automations.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "a bot's automations live and die with it removes a deleted bot's app events too, at start and on delete, and a failed removal is only logged"
+      ]
+    },
+    {
+      "file": "server/bot-profile.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "mascotBody maps an unknown body to a readable message"
+      ]
+    },
+    {
+      "file": "server/claude-account-api.test.ts",
+      "failedTests": 7,
+      "examples": [
+        "Claude account HTTP API connects claude without a model and keeps independent bot choices",
+        "Claude account HTTP API rotates a legacy Claude endpoint's key without a model catalog",
+        "Claude account HTTP API creates, edits and removes an isolated Codex API endpoint without OAuth or key disclosure"
+      ]
+    },
+    {
+      "file": "server/data-dir.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the default data folder uses .aibot even when older product folders exist, and honors explicit directories"
+      ]
+    },
+    {
+      "file": "server/folder-access.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "defaults to the bot's workspace, refuses other folders and grants read access to that bot only",
+        "allows writes only after a write grant and never permits application credentials or the grant store",
+        "refuses a junction out of the workspace and a previously approved folder replaced at the same path"
+      ]
+    },
+    {
+      "file": "server/incidents.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "incident wording tells the person in their language, while the Chief's report stays English"
+      ]
+    },
+    {
+      "file": "server/index.test.ts",
+      "failedTests": 116,
+      "examples": [
+        "harness HTTP API restores a live unanswered provider question after a server restart",
+        "harness HTTP API attributes a paired person's message to them, and leaves the owner's own sends unstamped",
+        "harness HTTP API identifies itself on /api/health"
+      ]
+    },
+    {
+      "file": "server/legacy-migration.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "legacy data dir is renamed to the new name on first boot, with its contents and a fresh environment id"
+      ]
+    },
+    {
+      "file": "server/mcp-server.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "current MCP credential names prefers the current token on an explicitly named origin"
+      ]
+    },
+    {
+      "file": "server/model-providers-docs.test.ts",
+      "failedTests": 0,
+      "examples": [],
+      "loadOrHookError": "ENOENT: no such file or directory, open 'D:\\a\\ai-bot\\ai-bot\\apps\\docs\\content\\docs\\providers\\model-providers.mdx'"
+    },
+    {
+      "file": "server/phone-standalone-keys.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "a phone through the standalone companion changes only keys, keeps them in config.json, and tests only the key it pasted"
+      ]
+    },
+    {
+      "file": "server/recall-disclosure.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the crossing notices says what crossed in the room's language, with singular and plural counts"
+      ]
+    },
+    {
+      "file": "server/routines-startup.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "recovers queued/due work and a waiting routine's imported hand-off after restart"
+      ]
+    },
+    {
+      "file": "server/steer-queue.test.ts",
+      "failedTests": 5,
+      "examples": [
+        "steer-queue e2e (fake ACP fleet) drains exactly once after completion precedes the dispatch acknowledgment",
+        "steer-queue e2e (fake ACP fleet) retains a replacement receipt through stale completion and settles its own completion before ACK",
+        "steer-queue e2e (fake ACP fleet) queues sends while busy and drains them into exactly one attended turn"
+      ]
+    },
+    {
+      "file": "server/thread-archive.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "thread archive through an isolated HTTP fixture archives and unarchives a thread over HTTP, and the flag persists to bots.json",
+        "thread archive through an isolated HTTP fixture rejects values that are not timestamps so the flag cannot drift into junk"
+      ]
+    },
+    {
+      "file": "scripts/testing/index-route-ratchet.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "server/index.ts gains no route handlers matches request paths no more often than written here"
+      ]
+    },
+    {
+      "file": "scripts/testing/store-read-ratchet.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "whole-store reads no file calls useStore() more often than written here"
+      ]
+    },
+    {
+      "file": "src/components/AttachmentPreview.refusal.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "a message image that fails speaks the person's language",
+        "a message image that fails says Image unavailable in the person's language too"
+      ]
+    },
+    {
+      "file": "src/components/BotSettingsDialog.library.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "Advanced bot settings has a Library section that shows the bot's library when open",
+        "Advanced bot settings opens the matching settings section from each Library row"
+      ]
+    },
+    {
+      "file": "src/components/CallView.live-mode.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "call modes says Live calls use the person's own OpenAI key, with a way to API keys, under the call button when the harness has none"
+      ]
+    },
+    {
+      "file": "src/components/ChatView.conversational.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "conversational replies puts a formatted reply in the bot's bubble in Simple mode, and on the open page in Advanced"
+      ]
+    },
+    {
+      "file": "src/components/ChatView.team.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "names who can read a bot's shared chat from the bot's own sharing (Advanced: true)"
+      ]
+    },
+    {
+      "file": "src/components/ComputerPanel.focus.test.ts",
+      "failedTests": 4,
+      "examples": [
+        "computer panel entry focus leaves a pointer open's focus alone",
+        "computer panel entry focus does not take focus meant for another bot",
+        "computer panel entry focus takes the entry focus once per open, not on every mount"
+      ]
+    },
+    {
+      "file": "src/components/FailedTurnRow.trial-credit.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "a turn the trial's Claude credit refused is said in the reader's language, never the server's English, with connect your own AI as the next step"
+      ]
+    },
+    {
+      "file": "src/components/LendComputerSwitch.dom.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "Screen panel on your own server, not lent: what it means and one switch, which lends at once",
+        "Screen panel on a server it can't be lent to: the reason in one line, no switch; a Cloud or team says nothing unless the bot is set to This computer",
+        "in a browser, for a bot set to This computer: only the app on a computer can lend it, with where to get the app"
+      ]
+    },
+    {
+      "file": "src/components/model-picker-reasoning.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "a thinking choice's words are the app's own on the chat engine, in the reader's language"
+      ]
+    },
+    {
+      "file": "src/components/ModelPicker.primary.dom.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "directly lists models in advanced=true while preserving the save scope"
+      ]
+    },
+    {
+      "file": "src/components/RichTable.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "rich table rendering gives a short table its actions without the search box and row count a long one needs"
+      ]
+    },
+    {
+      "file": "src/components/SecretRequestCard.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "SecretRequestCard custom secrets says what the bot may do with it, in the bot's words and plainly, with no key link"
+      ]
+    },
+    {
+      "file": "src/components/Sidebar.header-menus.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "sidebar header menu: New chat leads the + menu and opens the New chat panel in its place"
+      ]
+    },
+    {
+      "file": "src/components/Sidebar.plus-menu.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "the sidebar's + menu offers a new bot, a department and templates to someone who can make one, and while that isn't known yet",
+        "the sidebar's + menu offers a team's User a new bot of their own, and departments and templates only to its admins",
+        "the sidebar's + menu with a long bot name (simple mode) has no new-conversation action or bot-name row"
+      ]
+    },
+    {
+      "file": "src/components/SidebarBotListItem.expansion.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "bot row expansion follows the visible thread tree restores the sole conversation preview after clearing a thread search",
+        "bot row expansion follows the visible thread tree puts a list back the way it was when the search that opened it is cleared (MOCA-293)",
+        "bot row expansion follows the visible thread tree restores the owner row when an expanded list loses its second thread"
+      ]
+    },
+    {
+      "file": "src/components/TeamWelcome.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "a new member's first screen in a team an older Admin that never said who invited them, or nobody else and no bots yet: still plain, with one way on"
+      ]
+    },
+    {
+      "file": "src/components/thread-cycle.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "Ctrl+Tab through a bot's threads leaves other chords, a composing input method, a key a field took, and dialogs alone"
+      ]
+    },
+    {
+      "file": "src/components/VaultSettings.test.ts",
+      "failedTests": 11,
+      "examples": [
+        "Settings → Vault: logins keeps 1Password and saved local items while ignoring retired provider status",
+        "Settings → Vault: logins deletes only on a second click",
+        "Settings → Vault: logins connects 1Password with a masked token it then forgets, lists its logins read-only, and disconnects"
+      ]
+    },
+    {
+      "file": "src/components/WindowFrameBar.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "the window frame's top bar shows a download arrow in the accent while an update waits, its words in its name, and the sidebar's round buttons step aside for it",
+        "the window frame's top bar in Advanced keeps the bar's arrow and the sidebar's round buttons step aside"
+      ]
+    },
+    {
+      "file": "src/locales/native-keys.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "every native key in the English catalog is one main asks for"
+      ]
+    },
+    {
+      "file": "src/locales/vocabulary.test.ts",
+      "failedTests": 6,
+      "examples": [
+        "one name per thing English copy uses MausBot Cloud, the Cloud, Cloud desktop, This computer and Plan page",
+        "one name per thing translations never show AI Bot, T3 or an old name for MausBot Cloud, keep its name as it is, and say Boat only where the English does",
+        "one name per thing hard-coded strings in src, server, electron and shared use the same words"
+      ]
+    },
+    {
+      "file": "src/locales/words.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "English copy says Organization and installation, not Organisation or workspace",
+        "hardcoded copy does not bring back the retired workspace and Organisation phrases"
+      ]
+    },
+    {
+      "file": "src/lib/crisp-rendering.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "crisp rendering uses greyscale font smoothing"
+      ]
+    },
+    {
+      "file": "src/lib/glass-surface.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "glass surface lives outside every skin block, and every skin still defines the tokens it reads",
+        "glass surface sits in a safe area clear of the window's own buttons, at every window size"
+      ]
+    },
+    {
+      "file": "src/lib/i18n.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "t keeps new department lifecycle labels available in partial packs, with interpolated names and counts"
+      ]
+    },
+    {
+      "file": "src/lib/server-error.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "a refusal the server names by key says the department and page refusals in pt-BR, and their English exactly where there are no own words"
+      ]
+    },
+    {
+      "file": "src/lib/title-at-boot.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the window's name at boot is the product's name before the brand file is asked for"
+      ]
+    },
+    {
+      "file": "src/lib/use-composer-dictation.recorded.test.ts",
+      "failedTests": 4,
+      "examples": [
+        "composer dictation through Fish Audio finishes and transcribes when the mic is clicked off, keeping the session until its end arrives",
+        "composer dictation through Fish Audio discards the clip when dictation is stopped some other way",
+        "composer dictation through Fish Audio shows the message a failed end carries"
+      ]
+    },
+    {
+      "file": "server/announcements/release-notes.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "bundles the repository's file: newest first, at most twenty, and well under the size an install reads"
+      ]
+    },
+    {
+      "file": "server/drivers/agents-aliases.test.ts",
+      "failedTests": 6,
+      "examples": [
+        "the agents tools' aliases cover every member of every action tool that is not listed under its own name, and nothing else",
+        "the agents tools' aliases list_trigger_events runs exactly as the same call to its action tool",
+        "the agents tools' aliases x_user_posts runs exactly as the same call to its action tool"
+      ]
+    },
+    {
+      "file": "server/drivers/agents-claude-defer.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "agents tools deferred on a Claude turn keeps what a Claude turn sends up front within its budget"
+      ]
+    },
+    {
+      "file": "server/drivers/own-mcp-http.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "an ACP engine sends a session its own servers by URL only when that session's agent said it takes them, the person's as they were"
+      ]
+    },
+    {
+      "file": "server/headless/host-doctor.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "doctor --host takes the data folder, port and domain from its flags, else the environment"
+      ]
+    },
+    {
+      "file": "server/host/first-hour.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "a new Cloud's first hour greets by name in the person's language once they arrive, only while nobody has answered"
+      ]
+    },
+    {
+      "file": "server/host/lending-lifts.test.ts",
+      "failedTests": 6,
+      "examples": [
+        "the card that lifts a lock on the lent computer (server/host/lending-lifts.ts) shows what changed, notifies once, and keeps one card per line of the owner's",
+        "the card that lifts a lock on the lent computer (server/host/lending-lifts.ts) writes answer refusals in the conversation language pt-br",
+        "the card that lifts a lock on the lent computer (server/host/lending-lifts.ts) writes answer refusals in the conversation language de"
+      ]
+    },
+    {
+      "file": "server/host/proactive-mausbot.test.ts",
+      "failedTests": 11,
+      "examples": [
+        "MausBot keeps an eye on the day on a new install, its MausBot is the Chief and gets the one watch, once",
+        "MausBot keeps an eye on the day on an install where MausBot comes later, the watch is made on MausBot, not the Chief",
+        "MausBot keeps an eye on the day on an existing install, the Chief's watch moves to MausBot once, exactly as the person left it"
+      ]
+    },
+    {
+      "file": "server/perf/launch-timings.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "a launch's record joins the main process's, the page's and the server's parts on the process's own clock",
+        "the launch record in the reports is plain lines of numbers, and nothing at all where no launch was recorded",
+        "parseLaunchPart keeps numbers in range and names it knows; everything else is dropped or becomes other"
+      ]
+    },
+    {
+      "file": "server/routes/own-mcp-http.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "AI Bot's own MCP servers over HTTP answers a browser session the way its stdio proxy does, with the turn's capability on every call"
+      ]
+    },
+    {
+      "file": "server/sentinel/paths.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "sentinel paths keeps Sentinel's files in the platform's state folder, outside the data dir"
+      ]
+    },
+    {
+      "file": "server/testing/chrome-pipe.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "the test Chrome launcher keeps Chrome off the person's keychain on macOS and keyring on Linux",
+        "the test Chrome launcher gives Chrome the account's real home, never the test runner's throwaway one"
+      ]
+    },
+    {
+      "file": "src/components/bot-panel/MemoryPage.team.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "shows no count on the Library tab, only whether it remembers anything"
+      ]
+    },
+    {
+      "file": "src/components/bot-settings/OverviewSection.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "the overview's reach and limits in the person's language words the bots it can talk to, contact and Ask mode, each count by its own plural",
+        "the overview's reach and limits in the person's language words an older server's overview, with no doesRoutines or managedSections, as it words a newer one's"
+      ]
+    },
+    {
+      "file": "src/lib/tts/index.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "local system voice stream does not speak a block queued before a newer stream took over",
+        "local system voice stream cancel silences only a stream that is still current"
+      ]
+    },
+    {
+      "file": "tests/evals/live/live-suite.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "judge prompts verify the manifest checksum and refuse unknown versions"
+      ]
+    },
+    {
+      "file": "tests/evals/runners/run-skill-bench.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "skill bench runner produces the alpha report for the fixture skill with known outcomes"
+      ]
+    },
+    {
+      "file": "server/drivers/acp/cline.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "Cline ACP driver is discoverable in fresh and existing product fleets"
+      ]
+    },
+    {
+      "file": "electron/capabilities.test.mjs",
+      "failedTests": 2,
+      "examples": [
+        "desktop capabilities keeps Apple permissions, Settings, and speech actions unreachable on Linux",
+        "desktop capabilities never treats an embedded-looking Linux connection as local control"
+      ]
+    },
+    {
+      "file": "src/App.settings-links.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "main's request for This computer's update or sign-out page opens Settings on that page",
+        "main's legacy phone request and link open Devices without pairing"
+      ]
+    },
+    {
+      "file": "server/bot-projects-api.test.ts",
+      "failedTests": 0,
+      "examples": [],
+      "loadOrHookError": ""
+    },
+    {
+      "file": "server/credential-phase2.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "remaining credentials protects provider fields and explicit CLI instance secrets while keeping routing names usable",
+        "remaining credentials migrates desktop fallback values without dropping other config fields"
+      ]
+    },
+    {
+      "file": "server/data-format.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the N-1 rule is held against the release this tree follows, recorded by the release tooling and not by hand"
+      ]
+    },
+    {
+      "file": "server/grok-move-mcp.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "the move MCP a Bot in Grok Bot talks to shakes hands on a version it knows, answers a ping and takes a notification without a reply",
+        "the move MCP a Bot in Grok Bot talks to keeps a sent Bot as the importer reads it, whether it came as an object or as JSON text, and counts it in the status"
+      ]
+    },
+    {
+      "file": "server/group-local-vm.e2e.test.ts",
+      "failedTests": 49,
+      "examples": [
+        "Local VM stop and resume resumes an existing per-bot VM even at the instance cap",
+        "Group Local VM ownership on the real isolated server cleans the remaining rooms after one cleanup operation fails",
+        "Group Local VM ownership on the real isolated server removes an interrupted fixture room before another room takes the shared desktop"
+      ]
+    },
+    {
+      "file": "server/peer-roster-owners.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "one Chief per person on a Team Cloud leaves a team nobody owns bots in, and every other server, on departments for authority only"
+      ]
+    },
+    {
+      "file": "server/setup-import.e2e.test.ts",
+      "failedTests": 4,
+      "examples": [
+        "bringing in another AI tool's setup through the desktop app's own server finds a skill and an MCP server, keeps one copy of the skill for the first bot and every later one, and adds the server switched off",
+        "bringing in another AI tool's setup through the desktop app's own server with Also use my Claude Code skills on, a Claude turn sees each Claude Code skill once, from its own folder",
+        "bringing in another AI tool's setup through the desktop app's own server switches a skill from this computer off for one bot only, with the skills library off or on"
+      ]
+    },
+    {
+      "file": "server/surface-pins.e2e.test.ts",
+      "failedTests": 10,
+      "examples": [
+        "surface pin provenance against the real server still refuses to change a busy thread's surface",
+        "surface pin provenance against the real server sweeps only conflicting auto pins when Works on is set, and nothing when it returns to Auto",
+        "surface pin provenance against the real server mounts the VM for a turn into a thread auto-pinned to this computer"
+      ]
+    },
+    {
+      "file": "server/surface.test.ts",
+      "failedTests": 5,
+      "examples": [
+        "surfacePrompt tells a self-hosted server's bots a computer lent to it is reached through shared_computer",
+        "surfacePrompt gives a file on a computer lent to a self-hosted server one route, shared_computer",
+        "files on this computer while the bot works elsewhere offers the switch in the prompt of a bot on its Private desktop, for any engine"
+      ]
+    },
+    {
+      "file": "server/turn-prompt-budget.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "AI Bot's prompt text per turn stays within its pinned budget"
+      ]
+    },
+    {
+      "file": "server/web-panel-framing.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "framingOf matches the app origin against each frame-ancestors source"
+      ]
+    },
+    {
+      "file": "server/workspace-backup-databases.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "a bot's Data tables in a full backup says which bot's Data query holds its database, and that a restart ends it"
+      ]
+    },
+    {
+      "file": "scripts/testing/ci-retry-list.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the known-flaky list names an existing test, an owner and a reason for every entry, once"
+      ]
+    },
+    {
+      "file": "src/components/bot-buttons.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "a bot's cards answer in its own colour sends a question's answers in the asking bot's colour, a light one included"
+      ]
+    },
+    {
+      "file": "src/components/BotThreads.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "sidebar bot threads keeps All threads accessible even with one thread so its history actions remain reachable"
+      ]
+    },
+    {
+      "file": "src/components/ChatMarkdown.streaming.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "a reply's Markdown while it streams shows an open code fence as plain code with no actions, and offers them once it closes",
+        "a reply's Markdown while it streams keeps a fence's actions hidden while it is open inside a parsed block"
+      ]
+    },
+    {
+      "file": "src/components/ChatView.rows-hold-still.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "a long chat on screen draws every kind of row these checks watch"
+      ]
+    },
+    {
+      "file": "src/components/CloudComputerRecovery.dom.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "the computer's own state line leaves the line to the recovery while MausBot is restarting the computer",
+        "the computer panel's recovery row shows what MausBot did, in Simple mode too, with the buttons",
+        "the computer panel's recovery row holds the buttons while a restart or replacement is under way"
+      ]
+    },
+    {
+      "file": "src/components/HomeScreen.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "an Admin that asked the app to wait says when it tries again by itself, and nothing once that time has passed"
+      ]
+    },
+    {
+      "file": "src/components/language-switch.render.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "a language switch draws a bot's settings again in the new language",
+        "a language switch draws the open command palette again in the new language"
+      ]
+    },
+    {
+      "file": "src/components/ModelPicker.simple.test.ts",
+      "failedTests": 48,
+      "examples": [
+        "the model picker in Simple mode opens one calm list: the current model on top, its provider's other models below, then Thinking and a way to accounts",
+        "the model picker in Simple mode lists every ready provider at once: the current one first, then sign-ins, API keys and local engines",
+        "the model picker in Simple mode names a model in short under its provider, and in full on the chip, in the tooltip and to a screen reader"
+      ]
+    },
+    {
+      "file": "src/components/Select.guard.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "dropdowns use <Select> rather than a native <select>"
+      ]
+    },
+    {
+      "file": "src/components/SettingsModal.search.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "Settings search in Simple mode lists rows with where they live, the place's or the app's own name first",
+        "Settings search in Simple mode tags an Advanced row from Simple; choosing it lands on the row and Simple mode stays on"
+      ]
+    },
+    {
+      "file": "src/components/SidebarBotListItem.test.ts",
+      "failedTests": 10,
+      "examples": [
+        "BotListItem makes a bot waiting for you louder than a preview",
+        "BotListItem offers direct New thread and New folder icons and a keyboard-accessible bot menu",
+        "BotListItem shows the thread toggle only once there is a list to open"
+      ]
+    },
+    {
+      "file": "src/components/ThreadSwitcherPill.dom.test.ts",
+      "failedTests": 4,
+      "examples": [
+        "the pill's thread switcher opens on a click, never on hover, into the threads: pinned first, the open one selected",
+        "the pill's thread switcher switches to a picked thread and folds back",
+        "the pill's thread switcher moves between threads with the arrow keys, and folds back on Escape"
+      ]
+    },
+    {
+      "file": "src/lib/control-scale.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "control scale is what the digest chip and inline code render with"
+      ]
+    },
+    {
+      "file": "src/lib/notify.test.ts",
+      "failedTests": 4,
+      "examples": [
+        "desktop notifications shows a notification after permission is granted",
+        "desktop notifications groups under the bot, not the thread",
+        "on the desktop app, where main shows the banner so its click outlives the page asks main, with the thread to come back to, and shows no banner of its own"
+      ]
+    },
+    {
+      "file": "src/state/mark-unread-hold.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "stops holding it once the person opens a blank new chat"
+      ]
+    },
+    {
+      "file": "server/data/render.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "chartRenderer renders SVG with the axis titles and a bar per row"
+      ]
+    },
+    {
+      "file": "server/drivers/chat-mcp-tools.test.ts",
+      "failedTests": 7,
+      "examples": [
+        "Chat MCP session keeps a server that refused a call, without leaking what it said",
+        "Chat MCP session skips a configured server that fails startup, closes it, and keeps its healthy peers",
+        "Chat MCP session skips servers that refuse sign-in or fail to start, and mounts the rest"
+      ]
+    },
+    {
+      "file": "server/drivers/pi.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "PiDriver turns (fake CLI) mounts integrations as stdio MCP servers and loads the pi-mcp-extension"
+      ]
+    },
+    {
+      "file": "server/extractor/jev-only.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "Jev-only helper extraction does not use legacy helper keys for unsupported field extraction"
+      ]
+    },
+    {
+      "file": "server/host/bot-holds.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "pausing a bot or a department pauses one bot, or every bot in a department, and says which way it was paused"
+      ]
+    },
+    {
+      "file": "server/host/proactive.test.ts",
+      "failedTests": 10,
+      "examples": [
+        "the Chief's default watch is made once on a personal install, and never made again once it is deleted",
+        "the Chief's default watch waits for connected apps: none on an install that cannot reach them, and made within a minute once it can",
+        "the Chief's default watch is not made twice when one arrived with the Chief"
+      ]
+    },
+    {
+      "file": "server/runtime/envelope.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "escapeEnvelope turns an imitation of the opening marker into a parenthesis, in any bracket form or case"
+      ]
+    },
+    {
+      "file": "server/saved-steps/saved-steps.test.ts",
+      "failedTests": 23,
+      "examples": [
+        "createSavedSteps replays from the bot's own store on the turn's computer and keeps the request from saving",
+        "SavedSteps.requestSettled saves a settled host run and marks the reply",
+        "SavedSteps.requestSettled records a mount's computer calls only for the person's own request while saving is on"
+      ]
+    },
+    {
+      "file": "server/tts/tts.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "Chatterbox (local server) is configured by a server address, never a key"
+      ]
+    },
+    {
+      "file": "src/components/bot-panel/PanelShell.dom.test.ts",
+      "failedTests": 9,
+      "examples": [
+        "named links into the bot panel lands usage, history, voice and visibility links on the Details tab, with no Advanced page",
+        "the panel's tabs keeps the bot profile and tabs while opening memory below them",
+        "the panel's tabs keeps the bot profile and tabs while opening skills below them"
+      ]
+    },
+    {
+      "file": "src/components/bot-settings/useBotSettingsDerived.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "connected apps in bot settings lets the engine use connected apps through either Composio's MCP or the native Email one"
+      ]
+    },
+    {
+      "file": "src/components/room-panel/RoomPanel.dom.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "the Room panel's card names each way a room can answer, and the folder by its last part",
+        "Who responds lists each member, then MausBot choosing, everyone and mentions only, and writes what the header picker writes",
+        "Who responds says who answers instead while the decision model is off"
+      ]
+    },
+    {
+      "file": "server/browser/cdp/driver-parts.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "keyboard reads chords, aliases and the platform's ControlOrMeta",
+        "keyboard holds modifiers around a chord and lets go of them in reverse"
+      ]
+    },
+    {
+      "file": "server/drivers/acp/command-code.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "Command Code ACP driver is a built-in engine in fresh and existing fleets, beside a person's own custom Command Code instance"
+      ]
+    },
+    {
+      "file": "server/drivers/acp/devin.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "Devin sign-in looks for the sign-in in %APPDATA% on Windows, and in the XDG data and config folders elsewhere",
+        "Devin ACP driver is a built-in engine in fresh and existing fleets"
+      ]
+    },
+    {
+      "file": "src/components/onboarding/beats/OrganisationRow.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "organisation sign-in row in the welcome flow offers sign-in without starting it, and never touches Settings' own acknowledgement",
+        "organisation sign-in row in the welcome flow signs in to the default Admin once, then follows the browser step to connected",
+        "organisation sign-in row in the welcome flow can cancel a sign-in in progress"
+      ]
+    },
+    {
+      "file": "scripts/dev-watch.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "ignores temporary Electron profiles while source changes and HTTP serving keep working"
+      ]
+    },
+    {
+      "file": "scripts/prepare-cloudflared.test.mjs",
+      "failedTests": 5,
+      "examples": [
+        "pinned cloudflared packaging stages the exact current target for development and self-hosting",
+        "pinned cloudflared packaging stages the current target for development without narrowing package preparation",
+        "pinned cloudflared packaging pins a complete release asset and digest for every supported target"
+      ]
+    },
+    {
+      "file": "server/acp-shutdown.e2e.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "keeps an ACP partial reply in the transcript across graceful shutdown and restart"
+      ]
+    },
+    {
+      "file": "server/agents-bridge-switch.test.ts",
+      "failedTests": 4,
+      "examples": [
+        "which engines a turn is bridged on sorts the default fleet the same way: its Claude and API-model engines, and none of Codex, Pi or its ACP agents",
+        "which engines a turn is bridged on knows where a machine's managed Claude policy lives, on each platform",
+        "the prompt of a bridged turn is unchanged, to the byte, without the bridge"
+      ]
+    },
+    {
+      "file": "server/cli-probe-env.test.ts",
+      "failedTests": 0,
+      "examples": [],
+      "loadOrHookError": "the server exited:\n[doctor] first start of 0.1.0: 9 checks, 0 fixed, 0 need a person.\nfile:///D:/a/ai-bot/ai-bot/server/vault-key.ts:23\r\n  if (current !== undefined && legacy !== undefined && current !== legacy) throw new Error(\"Conflicting deployment Vault keys.\");\r\n                                                                                 ^\r\n\r\nError: Conflicting deployment Vault keys.\r\n   "
+    },
+    {
+      "file": "server/container-computer.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "containerComputerAction never removes an exact-name container without OpenMausBot ownership labels"
+      ]
+    },
+    {
+      "file": "server/default-bot.test.ts",
+      "failedTests": 5,
+      "examples": [
+        "MausBot, every person's helper is hidden, never deleted or archived, and a hidden MausBot is never made again",
+        "MausBot, every person's helper moves leaves My Cloud exactly one MausBot when this computer's arrives: My Cloud's unused one is archived, whatever order the Chief comes in",
+        "MausBot, every person's helper moves still makes one MausBot on My Cloud when this computer's arrives renamed and with its own picture"
+      ]
+    },
+    {
+      "file": "server/engine-updates.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the version table pins every engine installable on this platform, at or above its minimum, and a standalone engine at its pinned build"
+      ]
+    },
+    {
+      "file": "server/grok-move-tunnel.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the Grok Bot link opens one quick tunnel to a listener of its own, hands over what a Bot sent, and closes both when ended"
+      ]
+    },
+    {
+      "file": "server/mcp-environment.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the npm cache an MCP command gets swaps a cache the server cannot write for its own, whatever the variable's case"
+      ]
+    },
+    {
+      "file": "server/remote-sessions.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "pairing exchanges a code exactly once, with a bearer token for native clients",
+        "pairing offers the app-scheme invite the Android scanner can read"
+      ]
+    },
+    {
+      "file": "server/room-lines.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "a room's status rows read in the room's language, and in English for a coordinator",
+        "a room's status rows are recognized in every language when read back"
+      ]
+    },
+    {
+      "file": "server/routine-execution.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "foreignPaths finds Windows paths on Linux and macOS, but not URLs, times or data URIs",
+        "foreignPaths finds macOS paths on Linux, and POSIX home paths on Windows"
+      ]
+    },
+    {
+      "file": "server/safety-floor-gate.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "on a Windows server says so once at startup when the setting is on, and only then"
+      ]
+    },
+    {
+      "file": "server/system-prompt.test.ts",
+      "failedTests": 5,
+      "examples": [
+        "computerPrompt prefers connected apps for Google and Microsoft data without refusing an asked-for Google or Microsoft sign-in",
+        "cloudHomePrompt says the Cloud is off their network, whatever memory says, and sends ssh through the lent computer",
+        "cloudHomePrompt names every computer's status with the tools on, and says nothing about them without"
+      ]
+    },
+    {
+      "file": "server/team-library.test.ts",
+      "failedTests": 17,
+      "examples": [
+        "AI Bot's adapted template library loads the adapted package with current instructions: engineering",
+        "AI Bot's adapted template library loads the adapted package with current instructions: atlas",
+        "AI Bot's adapted template library loads the adapted package with current instructions: big4-consultant-for-bots"
+      ]
+    },
+    {
+      "file": "server/team-setup-requests.test.ts",
+      "failedTests": 9,
+      "examples": [
+        "reviewed Chief team setup reviews promotion in an authorized team without changing anything on denial",
+        "reviewed Chief team setup explains at proposal time that a team listed as new already exists, instead of the stale-card message",
+        "reviewed Chief team setup creates a Chief in a new team and permits explicit replacement regardless of operation order"
+      ]
+    },
+    {
+      "file": "scripts/testing/cloudflared-pins.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "cloudflared pins have one source no workflow hard-codes a digest; they read scripts/prepare-cloudflared.mjs"
+      ]
+    },
+    {
+      "file": "shared/skill-burger/delegation.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "a delegation run saves one delegate step that can be remapped, with the site as an input, and the review as an AI step"
+      ]
+    },
+    {
+      "file": "src/components/BotModelBadge.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "sidebar bot row shows the model once in a comfortable row"
+      ]
+    },
+    {
+      "file": "src/components/ChatView.rows.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "chat transcript rows follows this device's voice choice at the next store event"
+      ]
+    },
+    {
+      "file": "src/components/EnginesSettings.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "Settings → Engines → setup cards keeps an API-key engine listed after its key is saved, with the key masked and Replace beside it"
+      ]
+    },
+    {
+      "file": "src/components/LinkHoverCard.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "LinkHoverCard opens after a short rest and describes the link"
+      ]
+    },
+    {
+      "file": "src/components/LiveDesktop.test.ts",
+      "failedTests": 0,
+      "examples": [],
+      "loadOrHookError": "Cannot read properties of null (reading '1')"
+    },
+    {
+      "file": "src/components/ModelPicker.test.ts",
+      "failedTests": 5,
+      "examples": [
+        "ModelPicker trigger names the thread in busy header help and the bot in profile settings",
+        "ModelPicker trigger puts the current model and effort above the busy advisory",
+        "ModelPicker trigger shows the model and its effort together in the header"
+      ]
+    },
+    {
+      "file": "src/components/PlacesRail.test.ts",
+      "failedTests": 15,
+      "examples": [
+        "＋ offers buying a Cloud or connecting to the person's own server: a box for its link or address, sent to main",
+        "a pasted link main can't open says so and keeps the sheet; cancelling main's Connect keeps it too",
+        "Connect to another computer never sits grey without saying why: it says it is looking, and says so when the check itself fails"
+      ]
+    },
+    {
+      "file": "src/components/RoomHeader.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the room header in Simple mode keeps every control and the instructions line in Advanced mode"
+      ]
+    },
+    {
+      "file": "src/components/RoutineScheduleNote.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "where a routine runs, said where it is scheduled This computer: Add a Cloud for someone who may buy where it is offered, Open the Cloud once it is ready, else the note alone",
+        "the note's way to My Cloud says it in plain words with Open the Cloud as the link, and asks before leaving the routine being edited"
+      ]
+    },
+    {
+      "file": "src/components/SettingsModal.serverPairing.test.ts",
+      "failedTests": 4,
+      "examples": [
+        "the old phone section, opened by Connect your phone or a link opens Devices on a hosted server reached from a browser (no window.ogb), with no pairing card of its own",
+        "the old phone section, opened by Connect your phone or a link opens Devices inside the desktop app, on this computer and on the server it owns alike",
+        "the old phone section, opened by Connect your phone or a link on an AI Bot Cloud home, which is personal, offers no People section to invite anyone"
+      ]
+    },
+    {
+      "file": "src/components/Sidebar.rows.test.ts",
+      "failedTests": 6,
+      "examples": [
+        "sidebar rows draws every bot row and the open thread list",
+        "sidebar rows renders only that bot's row and its thread for a new message",
+        "sidebar rows renders only the renamed thread's row among the threads"
+      ]
+    },
+    {
+      "file": "src/components/SidebarBotRead.test.ts",
+      "failedTests": 5,
+      "examples": [
+        "bot menu bulk reads remains available with the full thread tree hidden, including Portuguese copy",
+        "bot menu bulk reads disables the action when there is no unread conversation",
+        "bot menu bulk reads guards repeat clicks, shows progress and closes only after the last read is confirmed"
+      ]
+    },
+    {
+      "file": "src/components/touch-actions.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "hover-only actions on touch screens keeps the not-an-action list current"
+      ]
+    },
+    {
+      "file": "src/locales/sent-keys.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "keys sent to the app or read by main are all in the English catalog"
+      ]
+    },
+    {
+      "file": "src/pair/PairPage.test.ts",
+      "failedTests": 7,
+      "examples": [
+        "opening My Cloud from the app needs no click and no code to type",
+        "a code that no longer works falls back to the form, with the reason",
+        "a browser keeps the code in the form for the person to confirm"
+      ]
+    },
+    {
+      "file": "src/lib/announcements.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "what the page knows the platform from the browser"
+      ]
+    },
+    {
+      "file": "src/lib/connected-apps-outages.test.ts",
+      "failedTests": 4,
+      "examples": [
+        "connected app refresh failures keeps newer panel state when the server returns {\"credentialStore\":\"unavailable\"}",
+        "connected app refresh failures keeps newer panel state when the server returns {\"inventoryComplete\":false}",
+        "connected app refresh failures restores an authoritative cache after a complete successful refresh"
+      ]
+    },
+    {
+      "file": "src/lib/routine-display.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "where a routine runs on a desktop, a routine starts while MausBot is open there"
+      ]
+    },
+    {
+      "file": "src/lib/server-word-contracts.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "fixed server words across transport and renderer renders the routine line routines.server.backupAi without changing stored params",
+        "fixed server words across transport and renderer renders the routine line routines.server.backupSignedOut without changing stored params"
+      ]
+    },
+    {
+      "file": "src/state/snapshot-navigation.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "navigation while a reconnect snapshot is in flight keeps a new bot task entry without restoring tasks omitted by the server"
+      ]
+    },
+    {
+      "file": "server/browser/lent-chrome.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "LentChromeDoors guidance names the computer and what to do"
+      ]
+    },
+    {
+      "file": "server/drivers/agents-bridge.test.ts",
+      "failedTests": 4,
+      "examples": [
+        "what a bridged turn is listed keeps the hot tools, in catalog order, then find_tool and use_tool",
+        "what a bridged turn is listed never hides a tool the host counts as an outward action by its name",
+        "find_tool ranks the hidden tool first from how a person would ask: see how the threads I opened are going"
+      ]
+    },
+    {
+      "file": "server/drivers/chat-host-computer.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "this desktop's own computer in a chat turn gets longer to start on Windows, and its tools are shared by every turn on the same driver"
+      ]
+    },
+    {
+      "file": "server/drivers/openai-chat-tools.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "a turn with the person's Windows computer, the built-in browser and the agents server sends at most 128 tools, ask_user and every agents tool among them",
+        "a turn with the person's Windows computer, the built-in browser and the agents server reaches a configured server past the limit through the tool search, says so in one line, and keeps the bot's tool budget",
+        "a turn with the person's Windows computer, the built-in browser and the agents server lists fewer tools once when the provider names a lower limit, learns it for the next turn, and runs the turn"
+      ]
+    },
+    {
+      "file": "server/drivers/tool-scope-coverage.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "covers every registered adapter and refuses unsupported native restrictions"
+      ]
+    },
+    {
+      "file": "server/host/browser.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "My Chrome on My Cloud, through the person's lent Chrome each refusal names its own way out: a conversation refused on both counts is told both steps, in order",
+        "My Chrome on My Cloud, through the person's lent Chrome a call that failed at the lent computer says why after agent-browser's own error"
+      ]
+    },
+    {
+      "file": "server/host/outside-lineage.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "confinement explanations follow the conversation language without choosing branches by translated text keeps both refusal branches in pt-br",
+        "confinement explanations follow the conversation language without choosing branches by translated text keeps both refusal branches in de"
+      ]
+    },
+    {
+      "file": "src/components/app/AppMessage.compact.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "a bot's page as a compact card uses the retained catalog or English fallback for the card kind"
+      ]
+    },
+    {
+      "file": "src/components/bot-panel/Conversations.dom.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "a bot's conversations in its panel offers the public web conversation link alongside the app link in Advanced mode, and copies its exact address",
+        "a bot's conversations in its panel keeps the app link available in Advanced mode when the public-address request fails"
+      ]
+    },
+    {
+      "file": "server/drivers/acp/omp.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "OMP ACP driver is a built-in custom engine in fresh and existing fleets"
+      ]
+    },
+    {
+      "file": "server/drivers/acp/opencode-go.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "OpenCode without Node.js has a pinned darwin-arm64 build on OpenCode's own release, from a host the installer accepts",
+        "OpenCode without Node.js has a pinned darwin-x64 build on OpenCode's own release, from a host the installer accepts"
+      ]
+    },
+    {
+      "file": "electron/updater.test.mjs",
+      "failedTests": 0,
+      "examples": [],
+      "loadOrHookError": "Cannot find module '/electron/cloud-account.mjs' imported from D:/a/ai-bot/ai-bot/electron/updater.test.mjs"
+    },
+    {
+      "file": "shared/computer-ask.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "a bot's ask to turn on what it needs from the person's computer says plainly why it isn't available, in the person's words for their computer",
+        "a bot's ask to turn on what it needs from the person's computer matches the words the app shows, key for key"
+      ]
+    },
+    {
+      "file": "server/agents-turn.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "one conversation's agents tools lists x_search with a research credential, and the research tools only while research works for it",
+        "one conversation's agents tools leaves out the tool groups the bot's person turned off, on every kind of turn, and only for that bot"
+      ]
+    },
+    {
+      "file": "server/antigravity-account-api.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "adds independent accounts, switches a bot between their models, and preserves them across server restart"
+      ]
+    },
+    {
+      "file": "server/chat-followups-restart.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "survives a real server crash: queued sends keep receipts, cancellation and uncertain dispatch never replay"
+      ]
+    },
+    {
+      "file": "server/chat-widgets.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "show_widget refuses a button or option that would tag @devs, and keeps a widget that only tells the person to type it (email 1a1bc2fa)"
+      ]
+    },
+    {
+      "file": "server/cloud-home-server.test.ts",
+      "failedTests": 8,
+      "examples": [
+        "does not count a turn that was stopped before it finished",
+        "never hands a gateway's settings or the signing secret to an engine",
+        "records when a bot's turn first finished here, once, in the Cloud's own settings"
+      ]
+    },
+    {
+      "file": "server/cloud-send-arrived.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "POST /api/cloud-send/arrived writes the move notice in the owner's language (de), keeping the server and webhook names",
+        "POST /api/cloud-send/automations-off stops exactly the automations a computer brought, of every kind, and says which were on; the rest of My Cloud goes on"
+      ]
+    },
+    {
+      "file": "server/move-freeze-thaw.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "lifted while another computer is home now, every automation is switched off first, so none of them runs; lifted as it was, what is due runs at once"
+      ]
+    },
+    {
+      "file": "server/routine-lines.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the catalog's routine lines are exactly the ones the server stores"
+      ]
+    },
+    {
+      "file": "server/safety-floor.test.ts",
+      "failedTests": 8,
+      "examples": [
+        "floorVerdict blocks \"rm -rf /System\" as delete-system-directory",
+        "floorVerdict blocks \"rm -rf /Library\" as delete-system-directory",
+        "floorVerdict blocks \"rm -rf /Applications\" as delete-system-directory"
+      ]
+    },
+    {
+      "file": "server/skill-ai-bot-docs.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "AI Bot product guide describes Pi, native applications and the continuous main chat"
+      ]
+    },
+    {
+      "file": "server/task-cwd-api.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "pins an explicitly chosen new-thread folder without moving existing sessions or the bot default"
+      ]
+    },
+    {
+      "file": "server/team-map-api.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "shows coordinate_bots work on the team map while it runs, with ids only"
+      ]
+    },
+    {
+      "file": "server/team-slack.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "teamSlackSignature signs as the Admin checks: the Slack context, the machine, the time, the nonce and the body's hash"
+      ]
+    },
+    {
+      "file": "server/voice-notes.e2e.test.ts",
+      "failedTests": 12,
+      "examples": [
+        "advertises send_voice_note to a ready bot and attaches the clip to the settling reply",
+        "delivers a WAV voice note from a provider that answers in WAV",
+        "keeps a voice-only reply's words on the attachment as its transcript when the turn writes no reply"
+      ]
+    },
+    {
+      "file": "scripts/testing/verification-docs.test.ts",
+      "failedTests": 0,
+      "examples": [],
+      "loadOrHookError": "ENOENT: no such file or directory, open 'D:\\a\\ai-bot\\ai-bot\\enterprise\\server\\workspace-access.ts'"
+    },
+    {
+      "file": "shared/skill-burger/draft-view.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the card's view of a finished run says who was asked what, what came back in which round, and that the review is judgement"
+      ]
+    },
+    {
+      "file": "src/components/ApprovalCard.i18n.test.ts",
+      "failedTests": 12,
+      "examples": [
+        "German approval cards renders a pending command approval in German",
+        "German approval cards renders the pending approval strip in German",
+        "German approval cards speaks a command approval in German"
+      ]
+    },
+    {
+      "file": "src/components/ChatMoreMenu.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "ChatMoreMenu, the round ⋯ for the bot panel is a round 36px button labelled More, on the raised surface in Simple mode"
+      ]
+    },
+    {
+      "file": "src/components/ClaudeBedrock.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "Claude on Amazon Bedrock settings counts a bot that keeps the engine as a fallback"
+      ]
+    },
+    {
+      "file": "src/components/Composer.phone.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "the phone composer moves Advanced mode's row of buttons into the +",
+        "the phone composer gives Advanced mode on a wider screen its quiet footer + instead of the round one"
+      ]
+    },
+    {
+      "file": "src/components/ComputerAskCard.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "a bot's ask to turn on what it needs from the person's computer when the app there is the fix, links to it instead of a Turn on that can't work"
+      ]
+    },
+    {
+      "file": "src/components/CopilotModelPicker.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "lists the models Copilot advertised in the picker and saves one for the bot"
+      ]
+    },
+    {
+      "file": "src/components/GrokMoveDialog.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "Move from Grok Bot on the desktop app gives a link for Grok Bot, shows the Bots that arrive through it, and ends the link once they are imported"
+      ]
+    },
+    {
+      "file": "src/components/ModelPicker.usage.test.ts",
+      "failedTests": 4,
+      "examples": [
+        "the model button's usage bars sit just after the model name and before the chevron, and name the usage for a screen reader (Simple)",
+        "the model button's usage bars sit just after the model name and before the chevron, and name the usage for a screen reader (Advanced)",
+        "the model button's usage bars draw nothing for an engine that reports no usage"
+      ]
+    },
+    {
+      "file": "src/components/ObjectAvatar.dom.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "an object body paints a shape in the bot's custom colour"
+      ]
+    },
+    {
+      "file": "src/components/SidebarSectionHeader.test.ts",
+      "failedTests": 5,
+      "examples": [
+        "SidebarSectionHeader keeps delete separate from collapse and the context menu, collapsed=false",
+        "SidebarSectionHeader keeps delete separate from collapse and the context menu, collapsed=true",
+        "SidebarSectionHeader offers Share beside Delete in Advanced, and calls it on click"
+      ]
+    },
+    {
+      "file": "src/components/SkillsSection.behavior.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "Skills library review and assignment controls requires the same source review before enabling a per-bot library skill",
+        "Skills library review and assignment controls shows a skill from this computer with this bot's switch, and no way to delete the one copy every bot shares"
+      ]
+    },
+    {
+      "file": "src/components/UpdateBanner.updated.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "the line after the app updated itself waits until the person looks at the window, says it once, and is then forgotten",
+        "the line after the app updated itself gives way to an update that is ready again"
+      ]
+    },
+    {
+      "file": "src/lib/follow-up.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "the other follow-up's key is Ctrl/⌘ with the send key, and Shift too when Ctrl/⌘+Enter already sends",
+        "the other follow-up's key is named for the platform"
+      ]
+    },
+    {
+      "file": "src/lib/team-bulk-settings.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "team-wide settings is offered in the team menu only when the caller passes the owner's action",
+        "who can use a department's bots skips someone's own MausBot and a bot this person can't share, and never lists a bot's owner"
+      ]
+    },
+    {
+      "file": "server/browser/passkey-notice.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "the passkey notice a bot gets orders what works: connected apps, another way with a code, then the lent PC on My Cloud only",
+        "Google's refusal page hands the sign-in to the person tells the bot to stop retrying and hand the step to the person"
+      ]
+    },
+    {
+      "file": "server/drivers/agents-call-cards.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "the widget tools in the catalog carry schemas a model can fill, and no read-only annotation: they post into the chat",
+        "the chat-app tools are in every catalog, after the widget tools, with schemas a model can fill and no read-only annotation"
+      ]
+    },
+    {
+      "file": "server/drivers/claude.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "ClaudeDriver billing (fake CLI) bills each Claude bot on what its turns run on, signed in to claude.ai with every Claude bot 'on, no key'",
+        "ClaudeDriver billing (fake CLI) bills each Claude bot on what its turns run on, signed in to claude.ai with every Claude bot 'unset, no key'",
+        "ClaudeDriver billing (fake CLI) bills each Claude bot on what its turns run on, signed in to claude.ai with every Claude bot 'off, no key'"
+      ]
+    },
+    {
+      "file": "server/drivers/codex-update.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "keeps the configured executable's update command when a terminal update is needed"
+      ]
+    },
+    {
+      "file": "server/host/engine-hints.test.ts",
+      "failedTests": 6,
+      "examples": [
+        "engineHint says Google's engine signs in with a Google account, not an API key, whether it is set up yet or only signed out",
+        "engineHint sends a key-only engine to the key, billed to it, and never claims a plan covers it",
+        "engineHint names the account and the terminal step of an engine signed in outside the app"
+      ]
+    },
+    {
+      "file": "server/routes/instances-antigravity-native.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "removing accounts while a ChatGPT account's sign-out waits refuses antigravity-1 while the first waits, and every removal that succeeded is still there when the config is read again",
+        "removing accounts while a ChatGPT account's sign-out waits refuses chatgpt-2 while the first waits, and every removal that succeeded is still there when the config is read again",
+        "removing accounts while a ChatGPT account's sign-out waits reads the config after the lock is taken, so a removal that finished before is not undone"
+      ]
+    },
+    {
+      "file": "src/components/automations/automations.test.ts",
+      "failedTests": 5,
+      "examples": [
+        "the Automations list switch by department lists only the chosen department's automations, and the General ones for bots outside any",
+        "the Automations list switch by department falls back to everyone when the chosen department no longer holds a bot",
+        "the Automations list switch by department narrows the bot question to that department's bots and clears a bot picked before"
+      ]
+    },
+    {
+      "file": "src/components/cloud-welcome/CloudWelcome.test.ts",
+      "failedTests": 5,
+      "examples": [
+        "CloudWelcome opens on bringing this computer's stuff, before any chat: a fresh start, with nothing to copy by hand",
+        "CloudWelcome in an older app that still copies by hand, says to update it to bring the bots here by itself",
+        "CloudWelcome in Advanced mode, starting fresh opens the team library, and skipping is kept as skipped"
+      ]
+    },
+    {
+      "file": "src/components/settings/SettingsWindow.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "consolidated Settings window moves help and application updates into About"
+      ]
+    },
+    {
+      "file": "server/browser/chrome/flags.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "Chrome's command line goes only through AI Bot's own local gate, with the gate's own flags and WebRTC kept on it",
+        "Chrome's command line keeps a headless window within its screen, and a page that must shrink keeps its shape"
+      ]
+    },
+    {
+      "file": "server/drivers/acp/copilot.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "GitHub Copilot ACP driver removes only the session folder the discovery itself left behind"
+      ]
+    },
+    {
+      "file": "server/drivers/acp/kiro.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "Kiro sign-in looks for Kiro's store in the system's local data folder on each platform",
+        "Kiro ACP driver is a built-in engine in fresh and existing fleets"
+      ]
+    },
+    {
+      "file": "electron/cua-launch.test.mjs",
+      "failedTests": 2,
+      "examples": [
+        "keeps the too-old-macOS reason on macOS 12 when the person retries",
+        "keeps the too-old-macOS reason on macOS 14 when the person retries"
+      ]
+    },
+    {
+      "file": "scripts/release-ci.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "what a CI run proves is partial when only some platforms' shards ran, as on a push to main or in a merge group"
+      ]
+    },
+    {
+      "file": "shared/widget.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "widgetToText reads as a form, a table, a chart and a status"
+      ]
+    },
+    {
+      "file": "server/bot-moves.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "My Cloud holding a bot while it moves into a team takes no turns and switches off its automations, keeping which were on; holding it again changes nothing"
+      ]
+    },
+    {
+      "file": "server/chatgpt-plan-api.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "ChatGPT plan accounts over isolated HTTP refuses proxied OAuth starts even for an authenticated admin"
+      ]
+    },
+    {
+      "file": "server/cloud-lending.e2e.test.ts",
+      "failedTests": 4,
+      "examples": [
+        "on a Cloud home the owner's answer to an options card is recorded as the owner's",
+        "My Cloud remembers a lent computer across its restart, says it is offline by name and platform, and that a stopped one is no longer lent",
+        "paused, the PC still hears a bot that needs it: one card in the chat, the app's own prompt once, and Turn on on the card turns it on so the bot's call carries on"
+      ]
+    },
+    {
+      "file": "server/desktop-computer.e2e.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "this computer belongs to the desktop app's own server a server the app did not launch mounts no computer on Auto, though the app's record is on disk",
+        "this computer belongs to the desktop app's own server the app's own server still uses this computer, from the record the app hands it"
+      ]
+    },
+    {
+      "file": "server/lent-computers.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "what a server remembers about computers lent to it lists every computer's status for this turn's prompt, by name, and only when it knows them",
+        "what a server remembers about computers lent to it says PC on Windows, Mac only on a Mac, and computer otherwise"
+      ]
+    },
+    {
+      "file": "server/memory-move.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "a moved note keeps its explanation in pt-br",
+        "a moved note keeps its explanation in de"
+      ]
+    },
+    {
+      "file": "server/paired-thread-targets-api.test.ts",
+      "failedTests": 0,
+      "examples": [],
+      "loadOrHookError": ""
+    },
+    {
+      "file": "server/provider-key-flow.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "saving and replacing a workspace key reaches an existing bot's next request without leaking keys",
+        "switching the workspace endpoint moves discovery and existing chats without changing a private connection"
+      ]
+    },
+    {
+      "file": "server/routine-run-card.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the text of a routine run's card, for clients that show no cards says how the run stands, in the language of the conversation's person"
+      ]
+    },
+    {
+      "file": "server/runtime-roots.e2e.test.ts",
+      "failedTests": 15,
+      "examples": [
+        "T1 records a person's turn as a root that runs and completes",
+        "T2 parks the root on a credential card and runs it again with the provided line",
+        "T3 parks the root on connector cards and runs it again once when both connect"
+      ]
+    },
+    {
+      "file": "server/share.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "making a template never shows a department's shared instructions as its line, and says what arrives for a bot or a department"
+      ]
+    },
+    {
+      "file": "server/shared-computers.e2e.test.ts",
+      "failedTests": 0,
+      "examples": [],
+      "loadOrHookError": "expected false to be true // Object.is equality"
+    },
+    {
+      "file": "server/spend-cap-api.test.ts",
+      "failedTests": 9,
+      "examples": [
+        "spend cap and prices through real turns books memory helper usage and checks the cap before every background call",
+        "spend cap and prices through real turns memory helper accounting: 'missing usage stays unpriced'",
+        "spend cap and prices through real turns memory helper accounting: 'reported zero stays reported'"
+      ]
+    },
+    {
+      "file": "server/team-memory.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "resolve, update, remove lets the person edit and delete, and keeps the file private",
+        "rejects stale edits, deletion and pending replacements while retaining the old text"
+      ]
+    },
+    {
+      "file": "server/thread-capacity-api.test.ts",
+      "failedTests": 10,
+      "examples": [
+        "per-bot thread capacity through an isolated HTTP fixture keeps a saved limit, runs ten real turns after raising the limit, and safely queues and cancels overflow",
+        "per-bot thread capacity through an isolated HTTP fixture dispatches routines into a free slot without waiting for whole-bot idle",
+        "per-bot thread capacity through an isolated HTTP fixture runs the person's message in the main chat at once while task threads hold every slot"
+      ]
+    },
+    {
+      "file": "server/usage-ledger-api.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "usage ledger through real turns writes one row per settled turn naming who asked, and reports it by person, bot and model"
+      ]
+    },
+    {
+      "file": "scripts/feedback-receiver/server.test.mjs",
+      "failedTests": 0,
+      "examples": [],
+      "loadOrHookError": "No test suite found in file D:/a/ai-bot/ai-bot/scripts/feedback-receiver/server.test.mjs"
+    },
+    {
+      "file": "scripts/testing/compat-retirement.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "native and server code agree on the current owner header and CUA identity"
+      ]
+    },
+    {
+      "file": "scripts/testing/team-computers-fixture.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "adds a Boat account only for an opted-in Boat fixture, and never a Boat-run engine: true"
+      ]
+    },
+    {
+      "file": "src/components/ApprovalCard.team-memory.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "offers no Undo on a department memory notice to a session that may not review team memory"
+      ]
+    },
+    {
+      "file": "src/components/background-turn.render-count.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "another bot's turn draws nothing in Settings → overview",
+        "another bot's turn draws nothing in Settings → overview (Simple)",
+        "another bot's turn draws nothing in the command palette, closed or open"
+      ]
+    },
+    {
+      "file": "src/components/BotContextMenu.member.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "a team bot's actions for a session without the admin scope offers nothing it would refuse and says why the crown is greyed",
+        "a team bot's actions for a session without the admin scope does not offer to remove a Chief of Staff",
+        "a team bot's actions for a session without the admin scope keeps every action for an admin"
+      ]
+    },
+    {
+      "file": "src/components/ChatMarkdown.block-actions.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "individual Markdown block actions copies only the chosen block, retaining indentation and deliberate blank lines",
+        "individual Markdown block actions wraps and unwraps one block without changing its neighbor or copied content",
+        "individual Markdown block actions updates the existing live status on only that block and allows a successful retry"
+      ]
+    },
+    {
+      "file": "src/components/ChatMarkdown.test.ts",
+      "failedTests": 20,
+      "examples": [
+        "a bot's link to a page it published in the desktop app, opens like the card's Open: in the bot's browser panel, never as a message",
+        "a bot's link to a page it published elsewhere, opens it outside the chat, as any web link",
+        "ChatMarkdown code blocks lets the tsx badge shrink without wrapping the count or controls"
+      ]
+    },
+    {
+      "file": "src/components/ChatView.live-status.test.ts",
+      "failedTests": 6,
+      "examples": [
+        "Simple mode's working line is the bot's 28px avatar and one quiet friendly phrase, with the timer and size kept in its tooltip",
+        "the mascot and its status line through a long turn stays after the bot's words while the engine writes a file, saying what and how much",
+        "the mascot and its status line through a long turn stays through a long silent tool, keeping the call's own words while it runs"
+      ]
+    },
+    {
+      "file": "src/components/ClaudeEndpoints.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "Claude custom endpoints settings counts a bot that keeps the endpoint as a fallback"
+      ]
+    },
+    {
+      "file": "src/components/ComputerPanel.simple.test.ts",
+      "failedTests": 6,
+      "examples": [
+        "Where the bot works offers six places in a 3-column grid with plain names",
+        "Where the bot works offers the one next action for the chosen place, and a User is told to ask an Admin",
+        "Where the bot works saves a Boat key pasted into the panel as one from the Computer panel"
+      ]
+    },
+    {
+      "file": "src/components/CursorAvatar.clock.test.ts",
+      "failedTests": 9,
+      "examples": [
+        "CursorAvatar on the shared clock draws every animated mascot from one animation frame",
+        "CursorAvatar on the shared clock draws a sidebar full of working mascots 30 times a second",
+        "CursorAvatar on the shared clock paints a still mascot with its state's face and then asks for nothing"
+      ]
+    },
+    {
+      "file": "src/components/FilesView.test.ts",
+      "failedTests": 4,
+      "examples": [
+        "Add a folder a refused folder (app-data) gets one plain sentence and only OK",
+        "Your bots' work switches saving what Cloud bots make, says where it goes, and opens that folder",
+        "My Cloud's state asks to sign in again, through Settings → MausBot Cloud"
+      ]
+    },
+    {
+      "file": "src/components/PauseMenus.dom.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "lets an admin pause a department, and resume it once paused"
+      ]
+    },
+    {
+      "file": "src/components/RoutineCalendarPage.dialogs.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "calendar event editor cannot save a room goal whose room is gone until another room is chosen in pt-br"
+      ]
+    },
+    {
+      "file": "src/components/SettingsModal.cloudPlan.test.ts",
+      "failedTests": 4,
+      "examples": [
+        "Simple your organization portal on a server open in the app's window shows the plan, read only, on the person's own Cloud",
+        "Simple your organization portal on a server open in the app's window is the full plan page in the app on this computer, with the offer in both modes",
+        "Advanced your organization portal on a server open in the app's window shows the plan, read only, on the person's own Cloud"
+      ]
+    },
+    {
+      "file": "src/components/Sidebar.departments.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "a group's menu in Simple keeps Advanced's rename dialog"
+      ]
+    },
+    {
+      "file": "src/components/Sidebar.open-bot.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "with threads shown: false opens another bot behind Edit profile as its row does, and keeps the bot on screen where it is",
+        "with threads shown: true opens another bot behind Edit profile as its row does, and keeps the bot on screen where it is"
+      ]
+    },
+    {
+      "file": "src/components/Sidebar.simple-mode.test.ts",
+      "failedTests": 14,
+      "examples": [
+        "bot-first sidebar uses the selected mode for bot and room tool previews (advanced: true)",
+        "bot-first sidebar sizes bot portraits and row spacing in 'icons' density with threads true (advanced true)",
+        "bot-first sidebar sizes bot portraits and row spacing in 'comfortable' density with threads false (advanced true)"
+      ]
+    },
+    {
+      "file": "src/components/SidebarTiles.test.ts",
+      "failedTests": 7,
+      "examples": [
+        "the sidebar tiles draws the main tile and a pinned tile the same: 95 by 92, radius 12, a 60px avatar over a one-line 12px regular name (main true)",
+        "the sidebar tiles draws the main tile and a pinned tile the same: 95 by 92, radius 12, a 60px avatar over a one-line 12px regular name (main false)",
+        "the tile grid puts the main bot first, then 0 pinned bots, as same-size tiles in one centred, wrapping grid"
+      ]
+    },
+    {
+      "file": "src/locales/settings-words.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "finds the keys Settings renders",
+        "zh.json has every key the Settings window, the outer menu and their shared rows render"
+      ]
+    },
+    {
+      "file": "src/lib/bot-identity.test.ts",
+      "failedTests": 96,
+      "examples": [
+        "room speaker colors gives onosan-mist × green a name color that clears 4.5:1 on the thread",
+        "room speaker colors gives onosan-mist × blue a name color that clears 4.5:1 on the thread",
+        "room speaker colors gives onosan-mist × red a name color that clears 4.5:1 on the thread"
+      ]
+    },
+    {
+      "file": "src/lib/cloud-plan.test.ts",
+      "failedTests": 0,
+      "examples": [],
+      "loadOrHookError": "Cannot find module '../../electron/cloud-account.mjs' imported from D:/a/ai-bot/ai-bot/src/lib/cloud-plan.test.ts"
+    },
+    {
+      "file": "src/lib/copy-text.guard.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "clipboard writes go through copyText, never navigator.clipboard.writeText directly",
+        "clipboard writes scans the real sources: the helper itself is the one direct write it finds"
+      ]
+    },
+    {
+      "file": "src/lib/skins.default.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "default skin keeps Midnight for an earlier install whose saved skin is missing or no longer exists"
+      ]
+    },
+    {
+      "file": "server/decider/decider-config.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "Jev auxiliary configuration can read an older workspace without using its retired providers or dropping unrelated data"
+      ]
+    },
+    {
+      "file": "server/host/chief-notices-retry.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the person's line about an incident is in the language of the person whose work failed, while the Chief's report stays English"
+      ]
+    },
+    {
+      "file": "server/host/cloud-lending-turns.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "a card lifts a lock only for the owner's own line (server/host/cloud-lending-turns.ts) his own line on a locked bot raises one for what's shut, and he's told about the card",
+        "a card lifts a lock only for the owner's own line (server/host/cloud-lending-turns.ts) his own line in a conversation a bot opened raises one for that, and he's told about the card",
+        "a routine someone else changed (email 1a1bca40) its scheduled run is told, by name, how to make it theirs again"
+      ]
+    },
+    {
+      "file": "server/host/engine-session-sweep.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "sweepEngineSessions keeps a session whose folder looks old but has a file written to lately"
+      ]
+    },
+    {
+      "file": "server/routes/setup-request.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the Set me up route answers the press with the bot's line in the app's language and marks the conversation; a second press is a no-op"
+      ]
+    },
+    {
+      "file": "server/testing/worker-port.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "leaves no suite picking a raw random port another worker could pick too"
+      ]
+    },
+    {
+      "file": "src/components/bot-panel/DetailsTab.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "Details tab item row lets a long trailing value wrap in the space the label leaves instead of crushing the label"
+      ]
+    },
+    {
+      "file": "src/components/browser/ChromeRow.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "browser window controls distinguishes the app window from the whole display in zh",
+        "browser window controls keeps restore and exit labels in zh"
+      ]
+    },
+    {
+      "file": "src/components/cloud-welcome/WelcomeBring.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the first setup step's promise on My Cloud, says it as before"
+      ]
+    },
+    {
+      "file": "src/components/onboarding/FirstConversationTour.test.ts",
+      "failedTests": 4,
+      "examples": [
+        "first-conversation spotlights explain the approval card as before",
+        "first-conversation spotlights let the approval tip go once the approval it explains is answered",
+        "first-conversation spotlights show once the welcome is done, without waiting for the app tour, which no longer starts by itself"
+      ]
+    },
+    {
+      "file": "tests/evals/runners/local-vm-world.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "localVm world installSkill lands user skills where the server hot-loads them"
+      ]
+    },
+    {
+      "file": "server/browser/chrome/host-setup.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "host setup pins the AppArmor exemption to one root-owned executable",
+        "host setup names the sandbox when Chrome says it has none, and never turns it off by itself"
+      ]
+    },
+    {
+      "file": "server/browser/egress/registry.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "one gate per browser session on MausBot Cloud says once, and only for those sites, when they load from the Cloud's own connection because the computer is away"
+      ]
+    },
+    {
+      "file": "electron/diagnostics.test.mjs",
+      "failedTests": 1,
+      "examples": [
+        "diagnosticsFileName uses aibot-diagnostics-YYYYMMDD-HHmmss.txt"
+      ]
+    },
+    {
+      "file": "shared/bot-body.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "bot bodies accepts every gradient body, every festival body and every object body"
+      ]
+    },
+    {
+      "file": "shared/place-view.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "U1: one line and at most one action for every state mirrors en.json exactly, key for key"
+      ]
+    },
+    {
+      "file": "server/bot-overview.test.ts",
+      "failedTests": 5,
+      "examples": [
+        "buildBotOverview shows two connected services in reaches",
+        "buildBotOverview reports connected apps could not be checked when unauthoritative, without also claiming none connected",
+        "buildBotOverview uses the singular for one connected app"
+      ]
+    },
+    {
+      "file": "server/cloud-lending.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "cloudLendingRefusalText says when a bot opened the conversation, or a webhook posted in it, and names both steps when the bot's memory is locked too",
+        "cloudLendingRefusalText in a group chat, points to a new thread there or to asking there"
+      ]
+    },
+    {
+      "file": "server/cloud-send-verify.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "credential fingerprints a move checks by cover keys, MCP servers' own secrets and the person's own connected-apps project, never a sign-in that moves once"
+      ]
+    },
+    {
+      "file": "server/cloud-team-policy.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "the document computes the fingerprint and signature exactly as aibot-cloud's server/cloud-team-policy.ts does",
+        "the document on a Team Cloud, the pairing every member's app uses is never remote access; off a team it still is"
+      ]
+    },
+    {
+      "file": "server/comms.test.ts",
+      "failedTests": 18,
+      "examples": [
+        "routine comms e2e on the job runtime (fake ACP fleet) carries a question from bot A through the agents proxy to bot B and back as a consultation",
+        "routine comms e2e on the job runtime (fake ACP fleet) lets a Gemini Antigravity bot call a peer through the temporary agents MCP mount",
+        "routine comms e2e on the job runtime (fake ACP fleet) lets a section Chief create a safe operator and delegate work to it"
+      ]
+    },
+    {
+      "file": "server/fleet-cli.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "ai-bot fleet updates only managed OpenRouter models and rejects missing, malformed or redirected config"
+      ]
+    },
+    {
+      "file": "server/image-engines.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the switch is off unless set to 1 or an absolute prefix, and always off on Windows"
+      ]
+    },
+    {
+      "file": "server/lent-copies.test.ts",
+      "failedTests": 5,
+      "examples": [
+        "a lent folder while its computer is away lists the away computer's folders for the owner only, with each copy's age, and nothing while it is online",
+        "a lent folder while its computer is away asks for the computer for a passage edit, an append or a delete, and offers a whole write instead",
+        "a lent folder while its computer is away reads and lists from the copy and says how fresh it is"
+      ]
+    },
+    {
+      "file": "server/live-call-controller.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "LiveCallController lifecycle asks every client for the person's own key when none is set, never for a plan"
+      ]
+    },
+    {
+      "file": "server/mcp-gate-config.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "tool directory configuration keeps a shared environment's settings in one private record"
+      ]
+    },
+    {
+      "file": "server/memory-routes.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "memory routes through an isolated HTTP fixture journals what a turn wrote with a file tool as the bot's, tied to the chat",
+        "memory routes through an isolated HTTP fixture disables memory prompts and automatic logs for a bot without deleting existing files"
+      ]
+    },
+    {
+      "file": "server/pairing-base.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "falls back to the session's own address only when other devices can safely use it"
+      ]
+    },
+    {
+      "file": "server/post-to-room.test.ts",
+      "failedTests": 4,
+      "examples": [
+        "a room turn and the teammates outside the room routes room work through target discovery, keeps mentions local, and shows a mention that missed",
+        "list_rooms discovery lists no bot-to-bot channel after a consultation, and refuses a caller with no claim on the conversation",
+        "post_to_room marks a post from an unattended bot, and leaves an attended one unmarked"
+      ]
+    },
+    {
+      "file": "server/redact.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "redactSecrets omits private MCP descriptors even when a credential uses an ordinary header name"
+      ]
+    },
+    {
+      "file": "server/setup-import.test.ts",
+      "failedTests": 8,
+      "examples": [
+        "finding what another AI tool already set up on this computer reads MCP servers from Claude Code, Claude Desktop, Cursor, Codex and Gemini CLI, each server once",
+        "finding what another AI tool already set up on this computer never lists, opens or returns a credential, session, history or transcript file",
+        "bringing MCP servers in adds them switched off, the way Paste config does, keeping their keys on this computer and out of the answer"
+      ]
+    },
+    {
+      "file": "server/task-select.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "creating a chat without selecting it creates a chat without switching the bot's open chat when select is false"
+      ]
+    },
+    {
+      "file": "server/thread-link.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "thread link through an isolated HTTP fixture suggests the pull request a reply links once the turn completes"
+      ]
+    },
+    {
+      "file": "server/wait-probes.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "file and process probes runs ps on macOS and Linux and tasklist on Windows, without a shell"
+      ]
+    },
+    {
+      "file": "server/webhook-payload-filter.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "webhook_payload_filter in the trigger tool refuses it on other kinds and refuses a malformed filter before anything is sent"
+      ]
+    },
+    {
+      "file": "server/workspace-backup-workflow.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "restores an encrypted workspace through the real server and continues its original chat"
+      ]
+    },
+    {
+      "file": "scripts/testing/duration-sequencer.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "vitest shard balance weighs only test files that exist, for each CI platform",
+        "vitest shard balance logs its split, and annotates a CI run whose weights match no files"
+      ]
+    },
+    {
+      "file": "src/locales/departments.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the sidebar's groups of bots are called departments, never teams"
+      ]
+    },
+    {
+      "file": "src/components/ApprovalCard.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "ApprovalCard for a change that applied on its own reads team setup and team memory as one line, with Undo except for a deletion"
+      ]
+    },
+    {
+      "file": "src/components/BrowserProfilesManager.test.ts",
+      "failedTests": 7,
+      "examples": [
+        "browser profile manager on My Cloud, My Chrome names the lent computer and says when it is offline",
+        "browser profile manager localizes a shared Chrome's computer device without changing its wire value",
+        "browser profile manager localizes a shared Chrome's PC device without changing its wire value"
+      ]
+    },
+    {
+      "file": "src/components/CardHint.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "a card's first-time hint stays out of Advanced mode, whose spotlights explain the cards (first: a hint shows once per launch)",
+        "a card's first-time hint says one plain line on the first approval card, and marks it seen as the spotlight did"
+      ]
+    },
+    {
+      "file": "src/components/ChatView.automation.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "an automation's line in the chat lets Advanced mode hide routine updates and open the bot's run history"
+      ]
+    },
+    {
+      "file": "src/components/ComputerPanel.takeover.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "taking control of a Local VM full screen shows only errors from a Take control tried there, and leaves Escape to a dialog opened over it"
+      ]
+    },
+    {
+      "file": "src/components/CursorAvatar.motion.test.ts",
+      "failedTests": 10,
+      "examples": [
+        "loops gives each mascot its own phase so a list never moves in step",
+        "CursorAvatar at rest and under the pointer follows the pointer within its neighbourhood, blinks, then settles and drops its listener",
+        "CursorAvatar at rest and under the pointer drops its pointer listener when unmounted mid-hover"
+      ]
+    },
+    {
+      "file": "src/components/EnginesSettings.app-copy.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "keeps saying OpenCode now runs the app's copy once the switched copy is Ready, until dismissed",
+        "forgets the notice when the person leaves Settings"
+      ]
+    },
+    {
+      "file": "src/components/FirstReplyRescueRow.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "first-reply rescue row in Advanced mode, opens the header's model chip for this turn, and leaves the turn running",
+        "first-reply rescue row hands the picker back to the running turn once the row's own turn is over",
+        "first-reply rescue row offers no Switch AI for a remote client in Advanced mode, whose header has no model chip"
+      ]
+    },
+    {
+      "file": "src/components/GroupView.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "room header wraps into a name line and a control line when the column is narrow in Advanced mode"
+      ]
+    },
+    {
+      "file": "src/components/LiveCallBar.render.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "LiveCallBar offers Open System Settings with a microphone this computer refused",
+        "LiveCallBar names the keyboard chords on the mute and hang-up buttons",
+        "LiveCallSettings says which key Live calls use, and removes only a separate Live key"
+      ]
+    },
+    {
+      "file": "src/components/LocalComputerSection.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "Local VM inventory UI shows unmanaged containers without offering an unsafe delete action",
+        "VPS computer inventory UI keeps disconnected, unavailable, and empty states distinct"
+      ]
+    },
+    {
+      "file": "src/components/McpServersPanel.embedded.test.ts",
+      "failedTests": 6,
+      "examples": [
+        "Your MCP servers inside the Apps pop-up offers '麦当劳 McDonald\\'s' setup with no API key form or forced installation",
+        "Your MCP servers inside the Apps pop-up offers '瑞幸咖啡 luckin coffee' setup with no API key form or forced installation",
+        "Your MCP servers inside the Apps pop-up explains Whop's admin access on its card"
+      ]
+    },
+    {
+      "file": "src/components/ModelPicker.ai-switch.test.ts",
+      "failedTests": 7,
+      "examples": [
+        "the header model chip and Switch AI stops that turn, not the store's model, when another AI is picked",
+        "the header model chip and Switch AI shows no thinking-level buttons in the chat's menu while the turn runs: the server refuses them until it ends",
+        "the header model chip and Switch AI asks before a thread-only switch when the thread, not the bot, is on Custom permissions"
+      ]
+    },
+    {
+      "file": "src/components/MoveToTeam.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the bot menu has one Move to item per team, none without a team or for a bot already moving; the confirm says what goes and what stays"
+      ]
+    },
+    {
+      "file": "src/components/SettingsModal.connections.test.ts",
+      "failedTests": 10,
+      "examples": [
+        "Settings → Connections is found by searching for router",
+        "Settings → Connections is found by searching for OpenRouter",
+        "Settings → Connections is found by searching for base URL"
+      ]
+    },
+    {
+      "file": "src/components/Sidebar.working-folder.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "working folder through the rendered sidebar opens the dialog from the bot action menu and submits a new thread with its chosen path",
+        "working folder through the rendered sidebar retains one-click normal creation and hides explicit folders from chat-only sessions",
+        "working folder through the rendered sidebar keeps new-thread folder creation out of Simple mode"
+      ]
+    },
+    {
+      "file": "src/components/SidebarFooterNav.files.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "hides Files without a Ready My Cloud, and shows it when main says My Cloud is Ready",
+        "keeps Files while signed out or offline, so the page can say what to do",
+        "in Advanced mode, Files is a row under Tools after Team map, highlighted while open"
+      ]
+    },
+    {
+      "file": "src/components/StorageNotice.dom.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the sidebar's storage line keeps out of the way of the Admin's own disk card, and shows once that card was put away"
+      ]
+    },
+    {
+      "file": "src/components/TeamOwner.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "who looks after a team bot, in the sidebar a department's menu sets no owner for all its bots and opens no map of who owns what"
+      ]
+    },
+    {
+      "file": "src/components/ToolActivity.simple.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "ToolActivity in Advanced mode shows the tool name and command on the row, as before",
+        "ActivityRun keeps the tool names in Advanced mode"
+      ]
+    },
+    {
+      "file": "src/components/UpdatesConsent.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "Settings → General: Product updates by email reflects the account's answer, and turning it off withdraws; on again is one tap when signed in",
+        "Settings → General: Product updates by email signed out, turning it on asks for an optional email first; No thanks changes nothing, Yes records it"
+      ]
+    },
+    {
+      "file": "src/lib/memory.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "small helpers labels the file manager by platform"
+      ]
+    },
+    {
+      "file": "tests/evals/evals.test.ts",
+      "failedTests": 6,
+      "examples": [
+        "behavior evals 'dispatch-supersede' pins its behavior",
+        "behavior evals 'lazy-claim-rejection' pins its behavior",
+        "behavior evals 'lazy-claim-screenless' pins its behavior"
+      ]
+    },
+    {
+      "file": "server/browser/backends.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "a fresh profile's first navigation on Windows is left to the bot on a profile that navigated before, and off Windows"
+      ]
+    },
+    {
+      "file": "server/drivers/agents-bridge-wire.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "agents proxy tools/list golden with the tool bridge on has a bridged twin for every profile the unbridged goldens pin, of exactly that catalog",
+        "agents proxy tools/list golden with the tool bridge on serves the unbridged goldens unless the switch is exactly 1"
+      ]
+    },
+    {
+      "file": "server/drivers/agents-call.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "X research tools sends each tool's arguments to its route and returns the JSON the route gave",
+        "X research tools hands the bot the route's own sentence when it refuses",
+        "page tools send the tool's arguments to their internal routes and hand back the sentence, or the refusal as an error"
+      ]
+    },
+    {
+      "file": "server/drivers/antigravity-cli-release.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "Antigravity CLI release manifests has no release for a platform Google does not build for, or for anything that is no manifest"
+      ]
+    },
+    {
+      "file": "server/drivers/antigravity-temp.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "Free up space searches the system temp folder only on Windows"
+      ]
+    },
+    {
+      "file": "server/host/handoff-inbox.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "comparing inbox paths is exact where file names are, and ignores case and slash direction on Windows",
+        "comparing inbox paths names a copy for the receiver with the platform's own separators"
+      ]
+    },
+    {
+      "file": "server/model-manifest/manifest.test.ts",
+      "failedTests": 6,
+      "examples": [
+        "downloads keeps a newer download, caches it on disk and tells listeners once",
+        "downloads rejects a stale download older than the current list",
+        "downloads refuses an oversized download, stated or streamed, even when its JSON is valid"
+      ]
+    },
+    {
+      "file": "server/sentinel/cli.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "ai-bot sentinel parses its options and defaults the output to a folder of its own, outside the data",
+        "ai-bot sentinel --check-install reports a schedule whose node or script has moved"
+      ]
+    },
+    {
+      "file": "src/components/app/app-blocked.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "why an app cannot run says it in the app language",
+        "an app's size writes decimals the app language's way"
+      ]
+    },
+    {
+      "file": "src/components/settings/settings-pages-preload.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "every Settings page a Cloud's page can ask This computer for gets through the preload"
+      ]
+    },
+    {
+      "file": "src/components/settings/StoragePage.dom.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "who gets Settings → Storage an owner or admin of a Cloud home: Storage is in the list, and opens on how full it is and its largest bots",
+        "who gets Settings → Storage a Team Cloud's admin: their own MausBot keeps its name, and a bot the app isn't shown reads as a private bot",
+        "who gets Settings → Storage a team member who is not an admin: no Storage page, and the route is never asked"
+      ]
+    },
+    {
+      "file": "scripts/ci-scope.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "CI outputs runs the locale tests in their own shards, with the Electron node tests, when no full Linux run covers them",
+        "the repository's import graph runs every test that reads the docs with the docs tests or in static"
+      ]
+    },
+    {
+      "file": "scripts/generate-locale.test.mjs",
+      "failedTests": 1,
+      "examples": [
+        "locale draft validation builds an explicit no-tools restricted Claude invocation"
+      ]
+    },
+    {
+      "file": "scripts/packaged-native-modules.test.mjs",
+      "failedTests": 1,
+      "examples": [
+        "packaged native modules stages the native tree in the Podman image where the server looks for it"
+      ]
+    },
+    {
+      "file": "server/attachments-startup.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "starts despite attachment cleanup failure and initializes quota after the directory is repaired"
+      ]
+    },
+    {
+      "file": "server/automation-reports.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "automation reports says a failed run and its recovery in the language of the chat's person",
+        "automation reports names a card the run waits on in the language of the chat's person"
+      ]
+    },
+    {
+      "file": "server/browser-live-routes.test.ts",
+      "failedTests": 0,
+      "examples": [],
+      "loadOrHookError": "expected false to be true // Object.is equality"
+    },
+    {
+      "file": "server/cli-setup.test.ts",
+      "failedTests": 10,
+      "examples": [
+        "native provider onboarding saves a 'gemini' API key on its own instance without starting a login",
+        "native provider onboarding saves a 'deepseek' API key on its own instance without starting a login",
+        "API onboarding uses the driver's 'explicit config key' precedence for existing API setup"
+      ]
+    },
+    {
+      "file": "server/cloud-connections-prompt.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "what a bot on My Cloud is told about connections that need the person a server that stands for a connected app in a turn that can use the app: the app, and a sign-in link only where the server can sign in here",
+        "what a bot on My Cloud is told about connections that need the person a server that stands for a connected app in a turn that cannot use the app (its tool selection, scopes, policy or no connected apps): no app, and still no link that cannot finish",
+        "what a bot on My Cloud is told about connections that need the person a connected-apps read that failed is not tried again on every turn"
+      ]
+    },
+    {
+      "file": "server/cloud-team-roster.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "a Team Cloud's roster check signs as aibot-cloud's server/cloud-team-roster.ts does"
+      ]
+    },
+    {
+      "file": "server/control-ai-bot.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "control-ai-bot command mapping finds the newest Chrome for Testing that agent-browser install unpacked",
+        "control-ai-bot isolated verification loop scripts the fake engine's tool calls from the launcher's environment",
+        "control-ai-bot isolated verification loop launches, drives a real fake-engine turn, and removes only its test data"
+      ]
+    },
+    {
+      "file": "server/guarded-messages-api.test.ts",
+      "failedTests": 8,
+      "examples": [
+        "guarded external messages through an isolated runtime advertises the authenticated capability and rejects malformed, foreign and unauthenticated targets",
+        "guarded external messages through an isolated runtime replays only the canonical receipt after a lost response, completion and stale leaf",
+        "guarded external messages through an isolated runtime rejects a changed leaf and unsafe permissions without appending or dispatching"
+      ]
+    },
+    {
+      "file": "server/independent-threads-api.test.ts",
+      "failedTests": 16,
+      "examples": [
+        "independent bot tasks through the isolated control surface holds coordinated work behind a peer's approval only while that card holds its last slot, says so, and delivers it once",
+        "independent bot tasks through the isolated control surface tells the Chief what became of each teammate approval, and that an unanswered one did not run",
+        "independent bot tasks through the isolated control surface tells a delegating bot that its teammate's approval went unanswered, so the step did not run (turn ends: finish)"
+      ]
+    },
+    {
+      "file": "server/lent-mcp.test.ts",
+      "failedTests": 6,
+      "examples": [
+        "a server that runs on the person's computer, in a turn leaves out what can't be reached now and says why in plain words: offline, no longer lent, never lent, too old, no terminal",
+        "a server that runs on the person's computer, in a turn an address with no port of its own, 1024 or higher, is refused here in plain words before any job goes out",
+        "the MCP endpoint a turn's engine reaches answers initialize and ping itself, and lists and calls tools on the lent computer with the server as saved"
+      ]
+    },
+    {
+      "file": "server/license-expiry-api.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "license expiry through the running server warns inside the last 30 days: the day count on /api/edition, the log, and the admin's Settings only",
+        "license expiry through the running server keeps the features working through the grace period and says until when",
+        "license expiry through the running server stays quiet far from expiry"
+      ]
+    },
+    {
+      "file": "server/local-models-once.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "localModelsOnce reads the Other engine's address where Settings saves it, on the engine or as the shared one"
+      ]
+    },
+    {
+      "file": "server/long-running-chief.e2e.test.ts",
+      "failedTests": 9,
+      "examples": [
+        "carries a consult-and-implement job over several teammate turns, through a step cap, to one final answer",
+        "tells the Chief what happened to each approval: allowed or denied, and parks a hand-off on the person when nobody answered",
+        "wakes the Chief after a restart cuts its teammates mid-job, and it reports (SIGTERM)"
+      ]
+    },
+    {
+      "file": "server/server-update.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "what the host's runner wrote reads only the fields it knows, in the shapes it expects"
+      ]
+    },
+    {
+      "file": "server/shared-computers.test.ts",
+      "failedTests": 4,
+      "examples": [
+        "a dropped channel recovers by itself a server that stops answers its held poll and every later call as restarting, never as a lost sign-in",
+        "server-side scope check (audit M1) says where the person lends apps and screen, in the refusal and in the list a bot reads",
+        "MCP servers a lent computer runs for this server refuses a desktop too old to run them, and a command server where the terminal isn't lent; an address needs no terminal"
+      ]
+    },
+    {
+      "file": "server/team-move-scope.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "a move of one bot into a team compares only that bot, its skills and its own routines and the library skills it uses: nothing of the person's"
+      ]
+    },
+    {
+      "file": "server/teammate-lines.test.ts",
+      "failedTests": 8,
+      "examples": [
+        "what a conversation shows about a teammate's work says a hand-off went out in the language of the sender's conversation",
+        "what a conversation shows about a teammate's work says how the work came back",
+        "what a conversation shows about a teammate's work shows a cancelled card wait in the conversation language pt-br"
+      ]
+    },
+    {
+      "file": "scripts/testing/file-size-ratchet.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "source files stay a readable size no listed file grows, and no new file over 1,000 lines goes unlisted"
+      ]
+    },
+    {
+      "file": "scripts/testing/secret-card-descriptions.test.ts",
+      "failedTests": 6,
+      "examples": [
+        "credential descriptions from the real producer to the renderer keeps the reason and guarantee when localizing greenferenceApiKey",
+        "credential descriptions from the real producer to the renderer keeps the reason and guarantee when localizing modelgoApiKey",
+        "credential descriptions from the real producer to the renderer keeps the reason and guarantee when localizing geminiTtsKey"
+      ]
+    },
+    {
+      "file": "src/components/ApprovalCard.wait-details.test.ts",
+      "failedTests": 4,
+      "examples": [
+        "zh wait details opens after the bot is renamed, with persisted author false",
+        "zh wait details opens after the bot is missing, with persisted author false",
+        "zh wait details opens after the bot is renamed, with persisted author true"
+      ]
+    },
+    {
+      "file": "src/components/BotSettingsDialog.caption.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "bot settings caption inset keeps the header flush on win32: the frame's top bar holds the window's buttons",
+        "bot settings caption inset makes the header a window drag region on win32: true",
+        "bot settings caption inset makes the header a window drag region on linux: false"
+      ]
+    },
+    {
+      "file": "src/components/CallView.availability.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "call capability guidance tells a browser user only taking turns needs the desktop app",
+        "call capability guidance distinguishes a broken local speech service from an unsupported device"
+      ]
+    },
+    {
+      "file": "src/components/ChatMarkdown.renderers.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "ChatMarkdown element renderers follows the thread list only for a message that can hold a thread link"
+      ]
+    },
+    {
+      "file": "src/components/CloudSetup.test.ts",
+      "failedTests": 4,
+      "examples": [
+        "when the person steps away from the welcome, it is the welcome's steps in short, and Continue setup goes back to the step",
+        "on a Cloud set up before the welcome, starts one step in and leads with a first job",
+        "says the Cloud is ready once, in the session that finished it"
+      ]
+    },
+    {
+      "file": "src/components/Composer.advanced.test.ts",
+      "failedTests": 14,
+      "examples": [
+        "the Advanced composer in a bot chat puts the field on its own line above one footer row, on the floating surface",
+        "the Advanced composer in a bot chat keeps the footer calm: a quiet +, the model, Context, and one call button with no chevron of its own",
+        "the Advanced composer in a bot chat holds attach, Work until done, Teach a task, where it works, the approval level and the call mode in the +"
+      ]
+    },
+    {
+      "file": "src/components/CustomAcpModelPicker.test.ts",
+      "failedTests": 5,
+      "examples": [
+        "offers discovered models in the complete zcode picker and saves model then thinking for that bot",
+        "offers discovered models in the complete codebuddy picker and saves model then thinking for that bot",
+        "offers discovered models in the complete qoder picker and saves model then thinking for that bot"
+      ]
+    },
+    {
+      "file": "src/components/FailedTurnRow.place.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "J11: a failed place's row leads a person's pin back to the grid's choice in Simple, and to the composer's in Advanced"
+      ]
+    },
+    {
+      "file": "src/components/GroupCallView.header.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "a room's call button stays in the room header in Advanced mode"
+      ]
+    },
+    {
+      "file": "src/components/GroupView.unread-divider.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "NewMessagesDivider draws two accent hairlines around a small label, named for screen readers"
+      ]
+    },
+    {
+      "file": "src/components/HelperKeySuggestion.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "the add-a-key suggestion card is a plain message with Add key and Not now, in the device's words, not an approval card",
+        "the add-a-key suggestion card says it is a tip from the app and what the key and Jev are, so it never looks like a stranger's message"
+      ]
+    },
+    {
+      "file": "src/components/ModelPicker.dom.test.ts",
+      "failedTests": 27,
+      "examples": [
+        "shows the configured CLI models in the false advanced layout and picks the exact id",
+        "shows the configured CLI models in the true advanced layout and picks the exact id",
+        "explains a saved model absent from the current CLI catalog in the false advanced layout"
+      ]
+    },
+    {
+      "file": "src/components/PluginsPanel.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "bots whose connected-app tools are limited by grants names partial lists and services an explicit record leaves out",
+        "bots whose connected-app tools are limited by grants counts a grant shape this build cannot read as limited"
+      ]
+    },
+    {
+      "file": "src/components/RoutineCalendarPage.simple.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "routine editor shows a saved startup choice when the simple editor opens",
+        "routine editor shows a routine with no thread of its own reporting into the bot's main thread",
+        "routine editor leaves the Advanced editor as it was"
+      ]
+    },
+    {
+      "file": "src/components/TaskPicker.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "filterTasks matches zh-tw display title for New thread while preserving raw search and prefix ranking",
+        "filterTasks matches zh-tw display title for Shared chat while preserving raw search and prefix ranking",
+        "filterTasks matches titles case-insensitively"
+      ]
+    },
+    {
+      "file": "src/components/ToolActivity.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "ToolActivity starts collapsed with an accessible status and escaped input/output"
+      ]
+    },
+    {
+      "file": "src/lib/cloud-send.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "choosing which bots move says how the chosen bots' move goes, for one bot and for many, in both languages",
+        "the one-time move's line says how far the check of what arrived is, that My Cloud is slow and when it goes on, and which computer it waits for",
+        "a refusal the preload words before main is asked is the preload's own sentence"
+      ]
+    },
+    {
+      "file": "src/lib/composer-commands.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "composer slash commands localized search finds the translated goal description for zh-tw without translating the command"
+      ]
+    },
+    {
+      "file": "src/lib/mentions.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the @devs tag in display ranges is drawn like a tag, in any chat, unless a bot has that name"
+      ]
+    },
+    {
+      "file": "src/lib/social-posts-template.test.ts",
+      "failedTests": 7,
+      "examples": [
+        "social-posts template counts X as X does: weighted characters, a whole emoji as 2, any link as 23",
+        "social-posts template warns past each platform's sourced limit, and never on a platform that publishes none",
+        "social-posts template uses TikTok's larger description limit for a photo post"
+      ]
+    },
+    {
+      "file": "src/state/notification-open.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "following a notification selects the bot first while threads are shown, as it always has",
+        "launching the app on a bot keeps the bot where it was while threads are shown, as it always has"
+      ]
+    },
+    {
+      "file": "server/announcements/ai-bot-history.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "has no inherited releases, announcement cards or remote source",
+        "ignores a newer upstream cache and never fetches, including forced refresh and a later start",
+        "serves an empty AI Bot history without a network request"
+      ]
+    },
+    {
+      "file": "server/drivers/local-inject-matrix.test.ts",
+      "failedTests": 5,
+      "examples": [
+        "Grok / Kimi / Droid / OpenCode writers × live ids Droid BYOK row for 'omlx' uses generic-chat-completion-api",
+        "Grok / Kimi / Droid / OpenCode writers × live ids Droid BYOK row for 'ollama' uses generic-chat-completion-api",
+        "Grok / Kimi / Droid / OpenCode writers × live ids Droid BYOK row for 'exo' uses generic-chat-completion-api"
+      ]
+    },
+    {
+      "file": "server/host/brief.test.ts",
+      "failedTests": 3,
+      "examples": [
+        "the brief speaks the language set in Settings, dates included",
+        "the brief follows the language the person's app shows over the server's, and switches today's card in place",
+        "the brief does not tell the person again about the same rows when only the language changed"
+      ]
+    },
+    {
+      "file": "server/host/team-away.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "the away email a Team Cloud asks the Admin for signs the way the Admin checks (a fixed vector both repositories test)"
+      ]
+    },
+    {
+      "file": "server/routes/config-engine-effect.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "which config patches can change an engine's status is every other field a patch can carry, whatever it holds"
+      ]
+    },
+    {
+      "file": "server/tts/grok.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "Grok voice uses only the existing xAI key and never exposes it in status"
+      ]
+    },
+    {
+      "file": "src/components/bot-panel/LibraryTab.dom.test.ts",
+      "failedTests": 2,
+      "examples": [
+        "lists what the bot made in every conversation, newest first, each with the conversation it came from",
+        "counts a saved Skill Burger among the bot's skills only while Skill Burger is on"
+      ]
+    },
+    {
+      "file": "src/components/bot-panel/panel-link.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "named links into a bot's settings lands the access callers on the Simple page that holds what they are about, else on the Computer tab"
+      ]
+    },
+    {
+      "file": "src/components/bot-settings/useBotApps.dom.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "app names for the settings search stays loading while the app catalog has not answered, and stops when it fails"
+      ]
+    },
+    {
+      "file": "src/components/keys/KeysPage.dom.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "Your own servers (SSH) adds named servers as one list, leaving the default alias alone, and lists each as a link to its row on Devices"
+      ]
+    },
+    {
+      "file": "server/browser/chrome/install.test.ts",
+      "failedTests": 6,
+      "examples": [
+        "downloading Chrome for Testing checks size and SHA-256 before unpacking, then moves the whole browser into place at once",
+        "downloading Chrome for Testing installs nothing when the bytes do not match the pinned SHA-256",
+        "downloading Chrome for Testing refuses a download whose size is not the pinned size, declared or streamed"
+      ]
+    },
+    {
+      "file": "server/drivers/acp/media-links.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "acpMediaUri keeps the drive letter out of the path on Windows and percent-encodes the rest"
+      ]
+    },
+    {
+      "file": "tests/evals/golden/golden.test.ts",
+      "failedTests": 1,
+      "examples": [
+        "golden replay: golden-handoff replays through the mock provider and matches the committed trace baseline"
+      ]
+    }
+  ],
+  "installedGate": "not executed because Windows Vitest failed",
+  "targetedAfterRun": {
+    "scope": "Latest full result per file; not a single full-repository run",
+    "files": [
+      {
+        "file": "server/cloud-computer-disk.test.ts",
+        "report": "expanded-mcp-driver-after.json",
+        "passed": 112,
+        "failed": 0,
+        "skipped": 8
+      },
+      {
+        "file": "server/live-call-controller.test.ts",
+        "report": "expanded-mcp-driver-after.json",
+        "passed": 130,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/drivers/chat-mcp-tools.test.ts",
+        "report": "expanded-mcp-final.json",
+        "passed": 141,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/drivers/openai-chat-tools.test.ts",
+        "report": "expanded-mcp-final.json",
+        "passed": 243,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/drivers/pi.test.ts",
+        "report": "expanded-mcp-driver-after.json",
+        "passed": 103,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/drivers/acp/acp.test.ts",
+        "report": "expanded-mcp-driver-after.json",
+        "passed": 230,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "server/drivers/acp/opencode-go.test.ts",
+        "report": "expanded-mcp-final.json",
+        "passed": 130,
+        "failed": 0,
+        "skipped": 4
+      }
+    ],
+    "passed": 1089,
+    "failed": 0,
+    "skipped": 12
+  },
+  "claudeBillingSelected": {
+    "passed": 8,
+    "failed": 0,
+    "notSelected": 272
+  },
+  "deltaFiles": [
+    {
+      "file": "server/cloud-computer-disk.ts",
+      "sha256": "bbe06d94113e5691fe6b5bb25474d2ae75f12ce2dabc38be1a5f9159a41a433d"
+    },
+    {
+      "file": "server/cloud-computer-disk.test.ts",
+      "sha256": "a52ece42501727f4553f7c89285b180eed788b4bbfbefb7bd55f0f4a6d450e82"
+    },
+    {
+      "file": "server/drivers/acp/acp.test.ts",
+      "sha256": "c913b63070dcba32cc15e8e450023311a8a745bc9cc384a6794197f83e539fdf"
+    },
+    {
+      "file": "server/drivers/acp/opencode-go.test.ts",
+      "sha256": "1ba55419c0021ded99d1c69a0575fadcc15d8c893da32c10c4e0538713c64493"
+    },
+    {
+      "file": "server/drivers/chat-mcp-tools.test.ts",
+      "sha256": "df3a2ff988f983fe434e6d0dbe9727f769122991715c13176115a421e0735ada"
+    },
+    {
+      "file": "server/drivers/claude.test.ts",
+      "sha256": "c61ed19d1868a1734ac67e0ae0623bff793ea680dc27b65c413c7bebd6f8e999"
+    },
+    {
+      "file": "server/drivers/openai-chat-tools.test.ts",
+      "sha256": "9613c21f8a1f649a0cd07ca2752d5f4d9e6e352ffdf01ba61b27e2a4884526a1"
+    },
+    {
+      "file": "server/drivers/pi.test.ts",
+      "sha256": "786f7ca36b204a75c3c95fe7153b8bceabeecf7e742853b9dbd8d7f9b1029caa"
+    },
+    {
+      "file": "server/live-call-controller.test.ts",
+      "sha256": "de523bb75c1f43c1eb0858f2c9d3da09358024bf8dc4f4b23bfd518894b1a193"
+    }
+  ],
+  "fullRunRepeatedAfterDelta": false
+}

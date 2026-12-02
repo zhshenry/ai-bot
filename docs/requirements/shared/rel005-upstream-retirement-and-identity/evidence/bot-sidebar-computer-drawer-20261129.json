@@ -1,0 +1,87 @@
+{
+  "date": "2026-11-29",
+  "scope": "Bot profile is an inline desktop sidebar; local computer is a non-modal overlay drawer. Existing editor content, permissions and data are reused.",
+  "checks": {
+    "baselineRegression": "new retention test failed before implementation",
+    "relatedTests": {
+      "files": 9,
+      "passed": 74
+    },
+    "selectedExistingStoreTransition": {
+      "passed": 1,
+      "otherTestsNotRun": 242
+    },
+    "frontendTypes": "passed (project TypeScript 7)",
+    "serverTypes": "passed",
+    "changedSourceLint": "passed",
+    "build": "passed",
+    "scopedUiAudit": {
+      "errors": 0,
+      "total": 0,
+      "unresolved": 0,
+      "violations": 0,
+      "warnings": 0
+    },
+    "isolatedElectron": "passed"
+  },
+  "behavior": [
+    "zh: Bot sidebar in layout, drawer overlays it without changing chat width; same DOM, tab and scroll restored; sites management is in Browser drawer behind disclosure",
+    "zh: compact computer summary opens drawer; Escape closes only drawer and restores opener focus",
+    "en: Bot sidebar in layout, drawer overlays it without changing chat width; same DOM, tab and scroll restored; sites management is in Browser drawer behind disclosure",
+    "en: compact computer summary opens drawer; Escape closes only drawer and restores opener focus",
+    "900px: fixed Bot sidebar, drawer and resize leave chat geometry unchanged; Escape from chat closes drawer first",
+    "600px: full-width drawer, no horizontal overflow, Back and Escape return to existing Computer tab",
+    "drawer alone: chat width unchanged; closing does not create a Bot sidebar"
+  ],
+  "limits": [
+    "Temporary fixture, fake Pi and Off computer only; no real screen capture or physical control.",
+    "Browser engine is absent in the fixture; the existing sites editor displays its original installation error. No real site login/import was attempted.",
+    "No installed-app update, commit, push or release. Remote-client runtime was not exercised."
+  ],
+  "files": {
+    "src/App.tsx": {
+      "before": "ef2958cc0cfb57e3b9cf880a1dce52c4d491eb81eae3da272034ad48f9c3221d",
+      "after": "f768882ae0990e40b3160c0ee84b9e1b95e75f9f65f4ebbe647070cffebc8c54"
+    },
+    "src/lib/sidebar-fold.ts": {
+      "before": "861a11860748c6c854b026f7452a2f4dead6205ecc1194124d7d0140d5aef777",
+      "after": "5604a1c5dec75206d423ce7ac608fb80649517f01af9b051169663dbe06f0141"
+    },
+    "src/lib/use-media-query.ts": {
+      "before": "5f02d806c9355145aaf5de779ee42b8fdaba920ccafa9ed509e94ec011572d5d",
+      "after": "bccc19d49cdbc5ecf2a0685bb2c4f6846440f2efa7150f17daa57654b758a996"
+    },
+    "src/lib/phone-back.ts": {
+      "before": "d88c704061c0b16a1357409aaad631cd4bf7f9d85f9147c1252ff93948b81443",
+      "after": "42b80e35d1166f8e3dc3009d642aef83aab31afdb06a7f18b19b4ac9e3b143a4"
+    },
+    "src/state/store.tsx": {
+      "before": "79f550bce45408d3ac1d5501e4c589f636b753b704076c779cf1aecbcb1b6e33",
+      "after": "d9ccb0649fd46451fc87c6a8b55e9b6914657941ee08c746f8937926045ae323"
+    },
+    "src/lib/computer-panel-focus.ts": {
+      "before": "79963e1c16e1a9e00ccb7ff59d0e5b5a64184dce21a16cb865da018be27ecc09",
+      "after": "37e9f056cf353d351dbd10febed1c559ae48095c63fac70c3dbc9131933a38ce"
+    },
+    "src/components/BotSettingsDialog.tsx": {
+      "before": "2f7a3318f783d3026f7d11de33cfabbde474d9322304178c28d91495a6720e9e",
+      "after": "07c348c5d936d7ae1b60179cd34ad3c2211dad0b9e9642ad120c1efc5cf98f72"
+    },
+    "src/components/ComputerPanel.tsx": {
+      "before": "7a2eb66b7025e5a9b0c87ddb36e9d69513ca774af95ccd0323d5def6c7599d88",
+      "after": "d3d64253798bd6dba7e74e4dff1f6cf6671a6dbd113761ab233898780fcb220d"
+    },
+    "src/components/ComputerPanelLoading.tsx": {
+      "before": "7e4fe1fc07173b269eb2a19d3c3638a45e7ce1b088bafdcdcf92ceb60fa8f2ce",
+      "after": "e48a4cc4c6c38ea1d0e3db6d142183fa219810a93ea1e6fbb24bd7570a90f61d"
+    },
+    "src/components/computer-panel-resize.ts": {
+      "before": "56b48005cff224eb897ae30c2c459d89005fe496a7cdbfe7d6ebd90dcfa4153e",
+      "after": "e5f517c15b4d110fac1588fdd56858bc6816f76b2374a73f29fcd02358f45f08"
+    },
+    "src/components/bot-panel/ComputerTab.tsx": {
+      "before": "408b33da355365d83e4752a69d65e73e7d8346ff89ef489c7bd95094ab54a8e4",
+      "after": "98562f7c49dc79efece6a7576ea085f0a21bf0c7e13c2ec6623b0af634e9415f"
+    }
+  }
+}

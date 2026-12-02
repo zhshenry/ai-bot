@@ -1,0 +1,107 @@
+{
+  "date": "2026-11-29",
+  "status": "implemented-and-isolated-verified",
+  "released": false,
+  "scope": "Add About as the eighth settings tab; move Help and Updates from General; welcome replay stays removed",
+  "verification": {
+    "typecheck": {
+      "command": "node node_modules/typescript/bin/tsc --noEmit --incremental false -p tsconfig.json",
+      "status": "passed"
+    },
+    "lint": {
+      "command": "node node_modules/oxlint/bin/oxlint --deny-warnings src/components/settings src/state/store.tsx electron/preload.cjs electron/preload.node-test.mjs",
+      "status": "passed"
+    },
+    "locale": {
+      "command": "node scripts/generate-locale.mjs --check",
+      "status": "passed",
+      "languages": [
+        "en",
+        "zh"
+      ],
+      "stringsPerLanguageAtCheck": 12118
+    },
+    "uiBuild": {
+      "command": "node node_modules/vite/bin/vite.js build",
+      "status": "passed",
+      "warning": "Existing large bundle chunk warning"
+    },
+    "targetedTests": {
+      "files": 7,
+      "passed": 70,
+      "failed": 0,
+      "log": "settings-about-tab-20261129-tests.log"
+    },
+    "mapFollowup": {
+      "passed": 8,
+      "failed": 0,
+      "log": "settings-about-tab-20261129-map-tests.log"
+    },
+    "nativeSettingsTests": {
+      "passed": 5,
+      "failed": 0,
+      "log": "settings-about-tab-20261129-preload-settings.log"
+    },
+    "fullPreloadTests": {
+      "passed": 13,
+      "failed": 1,
+      "failure": "the talk bridge asks main over its own channels with only what it understands",
+      "explanation": "The saved pre-task preload and current preload both lack the talk bridge. Their only source difference is adding about and updates to fixed settings actions. The baseline tests were not rerun.",
+      "sourceComparison": {
+        "onlyChangeAddsFixedAboutAndUpdatesActions": true,
+        "baselineHasTalkBridge": false,
+        "currentHasTalkBridge": false
+      },
+      "log": "settings-about-tab-20261129-preload-full.log"
+    },
+    "ui": {
+      "status": "passed",
+      "scope": "Isolated Electron with fake Pi and temporary profile",
+      "checks": [
+        "en: eight tabs; General excludes help/updates; About contains the requested rows without welcome replay",
+        "en: feedback and application information dialogs open and return to About with Escape",
+        "en: keyboard shortcuts still opens outside Settings",
+        "zh: eight tabs; General excludes help/updates; About contains the requested rows without welcome replay",
+        "zh: feedback and application information dialogs open and return to About with Escape",
+        "zh: keyboard shortcuts still opens outside Settings",
+        "600px layout keeps About readable without horizontal document overflow"
+      ],
+      "pages": {
+        "en": [
+          "Send feedback",
+          "Keyboard shortcuts",
+          "Logs and diagnostics",
+          "About AI Bot",
+          "Updates"
+        ],
+        "zh": [
+          "发送反馈",
+          "键盘快捷键",
+          "日志和诊断",
+          "关于 AI Bot",
+          "更新"
+        ]
+      },
+      "narrow": {
+        "width": 600,
+        "documentWidth": 600,
+        "aboutVisible": true
+      }
+    },
+    "scopedUiAudit": {
+      "errors": 0,
+      "total": 0,
+      "unresolved": 0,
+      "violations": 0,
+      "warnings": 0
+    }
+  },
+  "boundaries": [
+    "Fresh temporary Electron profile and scripted Pi server; no live user data mutations",
+    "Feedback and About dialogs opened and closed; no real feedback submission",
+    "Diagnostics controls retained; no diagnostics export or folder access triggered",
+    "Development build shows update unavailable; installed updater and real GitHub downloads not retested",
+    "Light theme in English and Chinese plus 600px Chinese layout; no claim of all-theme acceptance",
+    "Existing REL005 platform verification work remains pending; no commit, push or release"
+  ]
+}

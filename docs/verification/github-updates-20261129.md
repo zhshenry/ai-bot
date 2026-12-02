@@ -5,7 +5,7 @@
 ## 已完成的实现
 
 - 删除 `docs/releasing.md`，修正原 CI 文档中的引用；以[当前发布规范](../operations/release.md)为唯一发布流程入口。
-- 只读核对 OnoSan Workbench 的 `electron/updater.ts`、`electron/main.ts`、`package.json` 与 `tooling/package-release.ps1`。沿用启动 30 秒后检查、每 4 小时检查、发现新版自动下载、展示进度、用户点击重启安装的机制。未修改 OnoSan 的代码或数据。
+- 只读核对外部仓库 OnoSan Workbench 的 `C:/Myself/vibe_coding/onosan_workbench/electron/updater.ts`、`C:/Myself/vibe_coding/onosan_workbench/electron/main.ts`、该仓库的 package.json 与 scripts/release/package-release.ps1。沿用启动 30 秒后检查、每 4 小时检查、发现新版自动下载、展示进度、用户点击重启安装的机制。未修改 OnoSan 的代码或数据。
 - AI Bot 正式安装版通过既有 vendored electron-updater 和更新协调器读取 `zhshenry/ai-bot` 的 GitHub Releases。运行时固定本产品仓库，排除预发布版和降级；不使用上游或 OnoSan 更新源。自动下载由协调器统一发起，SDK 的 `autoDownload` 保持关闭以避免重复下载。
 - 取消按产品名禁用更新的分支。打包环境仍需有 `resources/app-update.yml`；开发、便携启动和未配置发布源的构建明确说明原因。普通 `package:win` 保持无源，正式发行使用 `release:build:win`。
 - `autoInstallOnAppQuit` 关闭；主进程不再装配空闲／锁屏安装器。只有下载完成后，授权页面的安装操作才会进入原有安装流程。保留既有 IPC 页面授权、包校验、下载并发、替换已暂存更新、失败处理及 Linux 包管理器交接。
@@ -13,11 +13,11 @@
 - 无正式 Release、元数据缺失和网络失败得到对应提示；校验错误保持独立，不能通过重试分类降格为网络故障。
 - 便携 ZIP 按 OnoSan 的方式移除归档内 `resources/app-update.yml`，保留应用文件及安装器／解包目录。使用 Windows 自带压缩 API，不新增依赖、不改变执行策略。最终校验值在 ZIP 准备完成后生成；不重新构建应用、不改动已发布资产。
 
-主要实现：[主进程更新](../../electron/updater.mjs)、[设置行](../../src/components/AppSettingsRows.tsx)、[挂载入口](../../src/components/settings/pages/AppPages.tsx)、[便携包处理](../../tooling/prepare-portable.ps1)、[产物准备](../../tooling/prepare-release.mjs)。
+主要实现：[主进程更新](../../electron/updater.mjs)、[设置行](../../src/components/AppSettingsRows.tsx)、[挂载入口](../../src/components/settings/pages/AppPages.tsx)、便携包处理（历史附件未随仓归档，不能作为当前通过证据；原路径：`../../scripts/release/prepare-portable.ps1`）、[产物准备](../../scripts/release/prepare-release.mjs)。
 
 ## 远端状态
 
-通过 GitHub 连接器只读检查：仓库 `zhshenry/ai-bot` 为 public，Release 集合在核对时返回 `[]`。因此当前没有可供客户端实际升级的正式版本。没有创建仓库、改变可见性、创建标签或发布版本。见[远端检查记录](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/remote-status.json)。
+通过 GitHub 连接器只读检查：仓库 `zhshenry/ai-bot` 为 public，Release 集合在核对时返回 `[]`。因此当前没有可供客户端实际升级的正式版本。没有创建仓库、改变可见性、创建标签或发布版本。见远端检查记录（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/remote-status.json`）。
 
 参考的供应商契约为 [electron-builder v26 自动更新文档](https://www.electron.build/v26/docs/features/auto-update/)。本项目采用自己的发布专用配置；真正安装后的在线跨版本更新仍属于发布验收。
 
@@ -36,17 +36,17 @@
 
 浏览器仅模拟 preload 状态与按钮回执，不把它当作真实安装证明。窗口偏好 API 返回独立空测试响应，其他 API 与外网请求不放行；不读取用户工作区或浏览器资料。浏览器与 Vite 服务均在 `finally` 中关闭。
 
-证据：[前端回归](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-ui.txt)、[状态推送](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-broadcast.txt)、[SDK／Node 回归](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-sdk.txt)、[浏览器结果](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/ui-report.json)、[严格 UI 审查](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/static-audit.json)。
+证据：前端回归（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-ui.txt`）、状态推送（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-broadcast.txt`）、SDK／Node 回归（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-sdk.txt`）、浏览器结果（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/ui-report.json`）、严格 UI 审查（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/static-audit.json`）。
 
-截图：[中文就绪](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/updates-ready-desktop.png)、[窄窗下载](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/updates-downloading-narrow.png)、[英文深色](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/updates-ready-dark-en.png)。截图是实际组件的独立验证页，不是正式安装版截图。
+截图：中文就绪（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/updates-ready-desktop.png`）、窄窗下载（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/updates-downloading-narrow.png`）、英文深色（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/updates-ready-dark-en.png`）。截图是实际组件的独立验证页，不是正式安装版截图。
 
 ## 完整检查中保留的问题
 
-- 完整 `test:migration`：40 项中 39 通过、1 项失败。失败为证据保护用例创建真实文件 symlink 时 Windows 返回 EPERM；原断言保留，未跳过或修改系统安全设置。见[完整输出](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-migration.txt)。
-- 全仓 lint 仍有 `tooling/feedback-receiver/server.mjs:154` 的既有 `no-useless-spread` 警告，本轮未改该模块；本轮文件的 lint 单独通过。
-- 扩展原生检查还发现既有旧 `nativeStaging` 断言与 Windows 上运行 Linux AppImage／`mv` 用例的问题。旧 `electron/updater.test.mjs` 则仍导入已删除的云账号模块，无法启动；本轮未恢复退役模块，也未删除或跳过这些旧用例。原文件与本轮开始快照的 SHA256 相同。新增当前更新宿主用例承担本轮验证。见[扩展检查](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-native.txt)、[旧用例基线](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-before.txt)。
+- 完整 `test:migration`：40 项中 39 通过、1 项失败。失败为证据保护用例创建真实文件 symlink 时 Windows 返回 EPERM；原断言保留，未跳过或修改系统安全设置。见完整输出（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-migration.txt`）。
+- 全仓 lint 仍有 `scripts/feedback-receiver/server.mjs:154` 的既有 `no-useless-spread` 警告，本轮未改该模块；本轮文件的 lint 单独通过。
+- 扩展原生检查还发现既有旧 `nativeStaging` 断言与 Windows 上运行 Linux AppImage／`mv` 用例的问题。旧 `electron/updater.test.mjs` 则仍导入已删除的云账号模块，无法启动；本轮未恢复退役模块，也未删除或跳过这些旧用例。原文件与本轮开始快照的 SHA256 相同。新增当前更新宿主用例承担本轮验证。见扩展检查（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-native.txt`）、旧用例基线（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/tests-before.txt`）。
 - 相对仓库 HEAD 的 whitespace 检查命中旧主进程／旧测试的已有行尾空格；相对本轮逐文件快照没有新增 whitespace 错误。
 
 上述问题未计入通过数，本轮不宣称全库或发布 CI 全绿。未在用户账号安装新程序，未执行真实签名／SmartScreen、Linux 安装或正式安装版的跨版本升级。首次发行后的公开下载、真实安装与数据保留仍按发布规范验收。
 
-测试日志和开始快照保存在 `.aibot-scratch/archive/legacy-experiments/github-updates-20261128`；清理记录见[结果汇总](../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/verification-result.json)。
+测试日志和开始快照保存在 `.aibot-scratch/archive/legacy-experiments/github-updates-20261128`；清理记录见结果汇总（仅本地记录，未随仓归档；原路径：`../../.aibot-scratch/archive/legacy-experiments/github-updates-20261128/verification-result.json`）。

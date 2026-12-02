@@ -1,4 +1,15 @@
-# Departments and shared instructions
+# Bot groups and account shared memory
+
+2026-12-01：分组共享指示与分组记忆已退役，当前范围见
+[REL013](../requirements/shared/rel013-account-shared-memory/proposal.md)。
+账号共享记忆使用独立存储，Bot 迁组不切换规则或记忆；历史数据不自动合并。
+当前验收以该需求的 [QA](../requirements/shared/rel013-account-shared-memory/qa.md)
+为准，包含实际 Pi 回合、隔离重启、权限边界与设置界面。
+
+下文保留此前团队组织、模板和电脑验收记录。其中关于共享指示的描述是历史行为，
+不能用于恢复已退役入口；当前生命周期与画布脚本已改用账号共享记忆。
+
+## Historical department verification
 
 A department (the sidebar's bot group; `section` in the data and API) is a named membership group. It can be empty, and it
 never limits which bots work together: every bot reaches every other bot, and a department only decides which Chief is in
@@ -12,9 +23,9 @@ Run the isolated lifecycle checks:
 
 ```sh
 pnpm exec vitest run server/team-lifecycle.e2e.test.ts server/section-context.test.ts server/store.test.ts src/lib/team-map.test.ts --maxWorkers=2
-OMB_UI_E2E=1 pnpm exec vitest run scripts/testing/team-lifecycle-ui.e2e.test.ts scripts/testing/team-template-ui.e2e.test.ts --maxWorkers=1
-OMB_UI_E2E=1 pnpm exec vitest run scripts/testing/team-canvas-ui.e2e.test.ts --maxWorkers=1
-OMB_UI_E2E=1 pnpm exec vitest run scripts/testing/team-computers-ui.e2e.test.ts --maxWorkers=1
+AI_BOT_UI_E2E=1 pnpm exec vitest run scripts/testing/team-lifecycle-ui.e2e.test.ts scripts/testing/team-template-ui.e2e.test.ts --maxWorkers=1
+AI_BOT_UI_E2E=1 pnpm exec vitest run scripts/testing/team-canvas-ui.e2e.test.ts --maxWorkers=1
+AI_BOT_UI_E2E=1 pnpm exec vitest run scripts/testing/team-computers-ui.e2e.test.ts --maxWorkers=1
 pnpm exec vitest run scripts/testing/team-computers-fixture.test.ts
 pnpm exec vitest run server/index.test.ts -t "creates team computers|shares one team computer" --maxWorkers=1
 ```
@@ -25,7 +36,7 @@ renames the populated team, adds and removes members, then empties and renames
 it again. It imports a legacy template with a colliding name and restarts the
 exact disposable server. It checks retained instructions and conversation
 messages, archived bots moving to General when their team is deleted, and
-explicit empty-team deletion. API requests and `control-omb` wait/messages
+explicit empty-team deletion. API requests and `control-ai-bot` wait/messages
 results are kept beside the fixture log in `*.team-lifecycle.json`.
 
 A second real process restart uses legacy bot and group records needing
@@ -34,7 +45,7 @@ conversations readable and persists their task migrations, logs a diagnostic,
 and leaves the malformed file byte-for-byte unchanged. Later team and shared
 instruction writes still fail closed until that file is repaired.
 
-The renderer test uses `control-omb ui launch`, opens **Create department**, and checks
+The renderer test uses `control-ai-bot ui launch`, opens **Create department**, and checks
 that renaming preserves the sidebar's collapsed state and ordering. It moves
 two bots through Team map, edits membership, and creates a bot directly in the
 team. Dismissing that pending creation must retain unsaved membership edits and

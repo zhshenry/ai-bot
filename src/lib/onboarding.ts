@@ -32,10 +32,6 @@ export function hostedMember(viewer: WelcomeViewer | null): boolean {
   return Boolean(viewer?.hosted && !viewer.canSave);
 }
 
-export function spotlightsQuiet(viewer: WelcomeViewer | null): boolean {
-  return viewer === null || hostedMember(viewer);
-}
-
 export function welcomeViewer(session: unknown): WelcomeViewer {
   const record = session && typeof session === "object" ? (session as { hosted?: unknown; scopes?: unknown; cloudHome?: unknown; team?: { role?: unknown } | null }) : {};
   const teamRole = record.team?.role;
@@ -127,8 +123,8 @@ export function welcomeOnScreen(): boolean {
   return welcomeShown > 0;
 }
 
-const WELCOME_FINISHED_KEY = "omb.onboarding.welcomeFinished";
-/** The first-run welcome ended in this app session (never a replay): the full-screen Cloud Pro popup waits for a later
+const WELCOME_FINISHED_KEY = "aibot.onboarding.welcomeFinished";
+/** The first-run welcome ended in this app session: the full-screen Cloud Pro popup waits for a later
  * launch rather than following it. Kept for the window's session, so a reload counts as the same launch. */
 // Where browser storage is blocked, this page's memory stands in for it.
 let welcomeFinishedRemembered = false;

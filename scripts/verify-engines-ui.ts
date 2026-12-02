@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { createServer as createHttpServer, type IncomingMessage } from "node:http";
 import { createServer } from "vite";
 import type { InstanceInfo } from "../src/state/store.tsx";
-import { launchVerificationServer } from "./control-omb.ts";
+import { launchVerificationServer } from "./control-ai-bot.ts";
 import { providerIconError, type ProviderIcon } from "../shared/provider-icon.ts";
 
 async function requestJson(req: IncomingMessage): Promise<unknown> {
@@ -24,7 +24,6 @@ const instances: InstanceInfo[] = [
   ["codex", "codex", "Codex", true, "0.122.0"],
   ["grok", "grokAgent", "Grok", true, "grok"],
   ["opencode", "opencodeGo", "OpenCode", true, "1.18.25"],
-  ["antigravity", "antigravityAgent", "Antigravity", false, "0.1.0"],
   ["kimi", "kimiAgent", "Kimi", false, ""],
   ["droid", "droidAgent", "Droid", false, ""],
   ["cursor", "cursorAgent", "Cursor", false, ""],
@@ -50,8 +49,7 @@ instances[0].snapshot.account = { email: "personal@example.test" };
 instances[0].claudeAccount = { configDir: "", isDefault: true, signInCommand: "echo 'Preview only'", signInShell: "sh" };
 instances[1].authentication = { method: "device-code", signOut: true };
 instances[1].snapshot.account = { email: "work@example.test" };
-instances[4].install = { managed: { label: "Install Antigravity", downloadBytes: 200_000_000 } };
-instances[5].install!.server = { package: "kimi-fixture" };
+instances[4].install!.server = { package: "kimi-fixture" };
 instances[3].install!.server = { package: "opencode-fixture" };
 instances[3].snapshot.update = { title: "OpenCode update available", message: "A sample update for this isolated preview.", command: "echo 'Preview only'" };
 instances.push({ ...instances[0], instanceId: "claude-local", displayName: "Claude · Local", access: "custom", claudeAccount: undefined, snapshot: { state: "available", authenticated: false } });
@@ -108,11 +106,7 @@ try {
           }).catch((error) => json({ error: error instanceof Error ? error.message : String(error) }, 400));
           return;
         }
-        if (path === "/__fixture/connect" && req.method === "POST") {
-          instances[4].snapshot.authenticated = !instances[4].snapshot.authenticated;
-          instances[4].snapshot.account = instances[4].snapshot.authenticated ? { email: "google@example.test", method: "login" } : undefined;
-          return json({ ok: true });
-        }
+
         if (path === "/__fixture/chatgpt" && req.method === "POST") {
           const connected = !chatgptPlan.snapshot.authenticated;
           chatgptPlan.snapshot.authenticated = connected;
@@ -125,7 +119,7 @@ try {
           return json({ error: "Preview only: no real account or installation is changed." }, 400);
         }
         if (path !== "/__engines.html") return next();
-        void server.transformIndexHtml(req.url!, '<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OpenMaus · Engine preview</title></head><body><div id="root"></div><script type="module" src="/scripts/testing/engines-preview.tsx"></script></body></html>')
+        void server.transformIndexHtml(req.url!, '<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AI Bot · Engine preview</title></head><body><div id="root"></div><script type="module" src="/scripts/testing/engines-preview.tsx"></script></body></html>')
           .then((html) => { res.setHeader("content-type", "text/html"); res.end(html); }).catch(next);
       });
     } }],

@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/workflow-retirement-20261201/baseline
+
+stderr | src/components/bot-panel/LibraryTab.dom.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+x----
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/bot-panel/LibraryTab.dom.test.ts > lists what the bot made in every conversation, newest first, each with the conversation it came from
+AssertionError: expected null not to be null
+ ❯ src/components/bot-panel/LibraryTab.dom.test.ts:99:64
+     97|   expect(host.textContent).not.toContain("Gone page");
+     98|   expect(host.textContent).not.toContain("From this conversation");
+     99|   expect(host.querySelector('[data-panel-page="memory"]')).not.toBeNul…
+       |                                                                ^
+    100| });
+    101|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  21:37:46
+   Duration  5.79s (transform 3.20s, setup 1.56s, import 3.01s, tests 96ms, environment 878ms)
+

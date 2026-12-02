@@ -1,6 +1,6 @@
 import type { CalendarCall } from "./calendar-calls";
 import type { Routine, RoutineRun, RoutineSchedule } from "./routines";
-import { nextCronRuns } from "../../shared/routine-schedule";
+import { nextCronRuns, routineClock } from "../../shared/routine-schedule";
 import { intlLocale, t } from "@/lib/i18n";
 
 export const CALENDAR_SLOT_MINUTES = 5;
@@ -167,6 +167,10 @@ export function scheduleAt(schedule: RoutineSchedule, occurrenceAt: number, next
     };
   }
   const dayDelta = Math.round((startOfDay(nextAt) - startOfDay(occurrenceAt)) / 86_400_000);
+  if (schedule.timeZone) {
+    const before = routineClock(occurrenceAt, schedule.timeZone), after = routineClock(nextAt, schedule.timeZone);
+    return { ...schedule, time: `${String(after.hour).padStart(2, "0")}:${String(after.minute).padStart(2, "0")}`, weekdays: schedule.weekdays.map(day => (day + after.weekday - before.weekday + 7) % 7).sort() };
+  }
   return {
     type: "daily",
     time: toLocalTimeInput(nextAt),
@@ -208,12 +212,15 @@ export function projectedRoutineItems(
 
   for (const routine of routines) {
     if (!routine.enabled) continue;
-    if (routine.schedule.type === "cron") {
+    const calendarSchedule = routine.schedule.type === "daily" && routine.schedule.timeZone
+      ? { type: "cron" as const, timeZone: routine.schedule.timeZone, expression: `${Number(routine.schedule.time.slice(3))} ${Number(routine.schedule.time.slice(0, 2))} * * ${routine.schedule.weekdays.join(",")}` }
+      : routine.schedule;
+    if (calendarSchedule.type === "cron") {
       // Never reconstruct work before nextRunAt; bound dense schedules per day so daily routines fill the month.
       if (routine.nextRunAt == null) continue;
       for (let day = startOfDay(Math.max(from, routine.nextRunAt)); day < to; day = addDays(day, 1)) {
         const after = Math.max(day, from, routine.createdAt, routine.nextRunAt) - 1;
-        const upcoming = nextCronRuns(routine.schedule, after, MAX_CRON_PROJECTIONS_PER_DAY);
+        const upcoming = nextCronRuns(calendarSchedule, after, MAX_CRON_PROJECTIONS_PER_DAY);
         if (!upcoming.length || upcoming[0]! >= to) break;
         day = startOfDay(upcoming[0]!);
         const end = Math.min(to, addDays(day, 1));
@@ -253,6 +260,7 @@ export function projectedRoutineItems(
       }
       continue;
     }
+    if (routine.schedule.type !== "daily") continue;
     for (let day = startOfDay(from); day < to; day = addDays(day, 1)) {
       if (!routine.schedule.weekdays.includes(new Date(day).getDay())) continue;
       const at = atLocalTime(day, routine.schedule.time);

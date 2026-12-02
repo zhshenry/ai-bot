@@ -9,7 +9,7 @@ let home: string;
 
 /** The real package path over a throwaway home: what a moved Bot actually becomes. */
 async function installation() {
-  home = mkdtempSync(join(tmpdir(), "omb-grok-move-"));
+  home = mkdtempSync(join(tmpdir(), "aibot-grok-move-"));
   vi.resetModules();
   vi.stubEnv("HOME", home);
   vi.stubEnv("USERPROFILE", home);
@@ -68,7 +68,7 @@ describe("a moved Bot, through the real package path", () => {
     const app = await installation();
     const result = app.move(DESK);
     const bot = app.store.bot(result.bots[0]!.id)!;
-    expect(bot).toMatchObject({ name: "Desk", title: "Front desk", composio: false, connectorTools: {} });
+    expect(bot).toMatchObject({ name: "Desk", title: "Front desk", connectorScopes: { apps: {} }, connectorTools: {} });
     expect(bot.soul).toContain("Answer the door.");
     expect(bot.approvalMode ?? null).not.toBe("auto");
 

@@ -1,0 +1,144 @@
+{
+  "date": "2026-11-29",
+  "request": "remove the highlighted Try asking block from Bot Details",
+  "scope": {
+    "removed": [
+      "Try asking heading and four suggested-question buttons",
+      "dedicated component and tests",
+      "orphaned HELPER_ASK_KEYS export and its LocaleKey import",
+      "five unused locale keys and source hashes"
+    ],
+    "preserved": [
+      "model and reasoning controls",
+      "execution records",
+      "memory,skills,work-folder and routine entries",
+      "Details/Library/Computer tabs",
+      "existing welcome rendering and stored conversations"
+    ]
+  },
+  "checks": {
+    "compiler": {
+      "frontend": 0,
+      "server": 0,
+      "lint": 0,
+      "build": 0
+    },
+    "locales": {
+      "exitCode": 0,
+      "keysAtCheck": 12112
+    },
+    "targetedTests": {
+      "files": 4,
+      "passed": 38,
+      "failed": 11,
+      "failures": [
+        "src/components/BotSettingsDialog.library.test.ts > Advanced bot settings > has a Library section that shows the bot's library when open",
+        "src/components/BotSettingsDialog.library.test.ts > Advanced bot settings > opens the matching settings section from each Library row",
+        "src/components/bot-panel/PanelShell.dom.test.ts > Escape in the bot panel > closes the Share menu first, on a tab and on a page, and only the next Escape reaches the panel",
+        "src/components/bot-panel/PanelShell.dom.test.ts > Escape in the bot panel > goes back from a drill-in page instead of closing the panel, though the panel sits in a dialog",
+        "src/components/bot-panel/PanelShell.dom.test.ts > named links into the bot panel > lands usage, history, voice and visibility links on the Details tab, with no Advanced page",
+        "src/components/bot-panel/PanelShell.dom.test.ts > the chat header's pill > names the bot, opens the bot panel, and dots another conversation that needs a look",
+        "src/components/bot-panel/PanelShell.dom.test.ts > the panel's tabs > keeps the bot profile and tabs while opening execution below them",
+        "src/components/bot-panel/PanelShell.dom.test.ts > the panel's tabs > keeps the bot profile and tabs while opening folder below them",
+        "src/components/bot-panel/PanelShell.dom.test.ts > the panel's tabs > keeps the bot profile and tabs while opening memory below them",
+        "src/components/bot-panel/PanelShell.dom.test.ts > the panel's tabs > keeps the bot profile and tabs while opening skills below them",
+        "src/components/bot-panel/PanelShell.dom.test.ts > the panel's tabs > returns to execution records when a new receipt arrives after changing tabs"
+      ]
+    },
+    "baselineComparison": {
+      "passed": 38,
+      "failed": 11,
+      "sameFailureNames": true,
+      "method": "saved pre-change component/locale overlay; no working-tree rollback"
+    },
+    "scopedStaticAudit": {
+      "errors": 0,
+      "scope": "DetailsTab and HelperIntro with project contracts"
+    },
+    "ui": {
+      "status": "passed",
+      "scope": "actual Bot Details in isolated Electron with fake Pi,temporary data and profile; Browser plugin unavailable,repository CDP helper used",
+      "checks": [
+        "zh: no suggested questions; model,execution,memory and three tabs preserved; execution opens in same panel",
+        "en: no suggested questions; model,execution,memory and three tabs preserved; execution opens in same panel",
+        "600px: no horizontal overflow"
+      ],
+      "locales": [
+        {
+          "locale": "zh",
+          "tabs": [
+            "details",
+            "library",
+            "computer"
+          ],
+          "prompts": 0,
+          "text": "模型PVerification Pi fixture-model这个 Bot执行记录这个 Bot能力与上下文它记住了什么技能无工作文件夹私有例行任务自动化添加例行任务",
+          "model": true,
+          "execution": true,
+          "resources": true
+        },
+        {
+          "locale": "en",
+          "tabs": [
+            "details",
+            "library",
+            "computer"
+          ],
+          "prompts": 0,
+          "text": "ModelPVerification Pi fixture-modelThis BotExecution recordsThis BotCapabilities and contextWhat it remembersSkillsWorking folderPrivateRoutinesAutomationsAdd a routine",
+          "model": true,
+          "execution": true,
+          "resources": true
+        }
+      ],
+      "runtime": {
+        "agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) AIBot/0.1.0 Chrome/150.0.7871.250 Electron/43.7.9 Safari/537.36",
+        "url": "http://127.0.0.1:22377"
+      },
+      "cleanedUp": true
+    }
+  },
+  "sources": [
+    {
+      "file": "src/components/bot-panel/DetailsTab.tsx",
+      "beforeSha256": "f80844aefbe2a241799c466e0ea70a0369eb1a0383c2a4444ff6e69bf62c74b6",
+      "afterSha256": "9fcfd6deb90a7275ae8a3aa23690d7b8fa66bb3f5bdd92209b5f1c3f0284092b"
+    },
+    {
+      "file": "src/components/bot-panel/TryAsking.tsx",
+      "beforeSha256": "beda5c6cbe340e28a2f284871f1f7dd61f021b87bd867c5ce286d9ab68c9c797",
+      "afterSha256": null
+    },
+    {
+      "file": "src/components/bot-panel/TryAsking.test.ts",
+      "beforeSha256": "eee6d8609816cfbc5dce74766838b11fdf96557633992c79d97087634612a7ee",
+      "afterSha256": null
+    },
+    {
+      "file": "src/components/HelperIntro.tsx",
+      "beforeSha256": "81caa96318616ab8d62642133a74c2e210f5a208815abee0a03e26878237309c",
+      "afterSha256": "34350992a7de4cc1d0b01a8162b1bed1ffe97b7e217180ab602465bc51c0597c"
+    },
+    {
+      "file": "src/locales/en.json",
+      "beforeSha256": "9c4d1071fb326267c45e317fadc087560a345ae59a8f78eaded2377f7658601f",
+      "afterSha256": "5faff17b2e9dae1537d52296e4f8412ebdbf1edea349e049fbca0a212da36669"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "beforeSha256": "4b3d4a9b1e93e5e2f9212bb169313679b94a05b7315a6bc4d49ceb8c8adc98ef",
+      "afterSha256": "0418cafe4cefbc0317a122fcc125c5211872690e53bf0ae15843e84db73217d6"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "beforeSha256": "8189847da78bd6e21a7dde737349397245cb043a4acad4f92a0d74834ae7a8bb",
+      "afterSha256": "8b28a13ef567b0db4c4b3a63b66855134f9a53918e4c4d1be3e8af128a78f6f7"
+    }
+  ],
+  "delivery": {
+    "userDataTouched": false,
+    "installedAppUpdated": false,
+    "releaseBuilt": false,
+    "pushed": false
+  }
+}

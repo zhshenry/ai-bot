@@ -109,7 +109,7 @@ export function createTeamBackup(store: Store, routines: Routine[], name: string
     return valid;
   });
   const document = parseTeamBackup({
-    format: "openmaus.backup", version: 1, name, exportedAt: Date.now(),
+    format: "aibot.backup", version: 1, name, exportedAt: Date.now(),
     warnings,
     bots: exported.map((bot) => ({
       key: bot.id, name: bot.name, title: bot.title, description: bot.description, soul: bot.soul,
@@ -193,7 +193,7 @@ export function importTeamBackup(store: Store, routines: RoutineManager, input: 
       }, { seedMessages: false });
       bots.push(bot);
       botIds.set(source.key, bot.id);
-      store.patchBot(bot.id, { composio: false, computer: "off", browser: false, autoApprove: false,
+      store.patchBot(bot.id, { connectorScopes: { apps: {} }, computer: "off", browser: false, autoApprove: false,
         connectorTools: {}, toolScope: source.toolScope, hidden: source.hidden, chiefOfStaff: source.chiefOfStaff, playbooks: source.playbooks,
         ...(source.helperModel === false ? { helperModel: false } : {}) });
       if (source.memory) restoreMemory(bot.id, source.memory);

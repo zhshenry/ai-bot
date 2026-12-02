@@ -1,3 +1,5 @@
+import "../shared/require-supported-host.mjs";
+import "../shared/runtime-identity.cjs";
 import { main } from "./cli.ts";
 import { endQuietlyOnClosedPipe, exitAfterFlush } from "./exit.ts";
 // The sentinel, run from here, reads the server's own lines back in every language it writes them in.

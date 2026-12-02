@@ -1,0 +1,65 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/bots/preview/context",
+    "body": {
+      "threadId": "preview-thread"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/bots/preview/context",
+    "body": {
+      "threadId": "preview-thread"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/bots/preview/context",
+    "body": {
+      "threadId": "preview-thread"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/bots/preview/context",
+    "body": {
+      "threadId": "preview-thread"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/bots/preview/context",
+    "body": {
+      "threadId": "preview-thread"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/bots/preview/context",
+    "body": {
+      "threadId": "preview-thread"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/bots/preview/compact",
+    "body": {
+      "threadId": "preview-thread"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/bots/preview/start-fresh",
+    "body": {
+      "threadId": "preview-thread"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/bots/preview/context",
+    "body": {
+      "threadId": "preview-thread"
+    }
+  }
+]

@@ -81,7 +81,7 @@ export interface AppEventAttempt {
 }
 
 export interface AppTriggerService {
-  /** "self-hosted": this server uses its own Composio key, which app events do not support. "off": OMB_COMPOSIO_BROKER=off. */
+  /** "self-hosted": this server uses its own Composio key, which app events do not support. "off": AI_BOT_COMPOSIO_BROKER=off. */
   available: boolean;
   reason?: "self-hosted" | "unavailable" | "off";
   plan?: "desktop" | "cloud";
@@ -170,17 +170,16 @@ export function gmailSearchQuery(filter: AppTriggerFilter | undefined): string {
   ].filter(Boolean).join(" ");
 }
 
-/** Whether Composio filters this app's events itself from the plain filter (its config), or OpenMausBot does on arrival. */
+/** Whether Composio filters this app's events itself from the plain filter (its config), or AI Bot does on arrival. */
 export function filtersAtSource(app: string): boolean {
   return app === GMAIL_APP;
 }
 
 /** A bot may watch an app its connected-app settings let it use: the same grants and scopes its tool calls meet. */
 export function botMayWatchApp(
-  bot: { composio?: boolean; connectorTools?: Record<string, ConnectorToolGrant>; connectorScopes?: { apps: Record<string, "read" | "write"> } },
+  bot: { connectorTools?: Record<string, ConnectorToolGrant>; connectorScopes?: { apps: Record<string, "read" | "write"> } },
   app: string,
 ): boolean {
-  if (bot.composio === false) return false;
   if (bot.connectorTools !== undefined && !Object.hasOwn(bot.connectorTools, app)) return false;
   if (bot.connectorScopes !== undefined && !Object.hasOwn(bot.connectorScopes.apps, app)) return false;
   return true;

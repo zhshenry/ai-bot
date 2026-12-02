@@ -94,7 +94,7 @@ test("a link to a picture, video or audio file, or a chat player's link, also op
 test("an editable field and a spelling mistake keep the existing menu", () => {
   const { calls, menu } = harness();
   const editable = menu({ isEditable: true, editFlags: { ...editFlags, canCopy: true, canPaste: true } });
-  assert.deepEqual(labels(editable), ["Undo", "Redo", "---", "Cut", "Copy", "Paste", "Paste and Match Style", "---", "Select All"]);
+  assert.deepEqual(labels(editable), ["Undo", "Redo", "---", "Cut", "Copy", "Paste", "Paste and Match Style", "---", "Select All", "---", "Check Spelling"]);
   assert.equal(editable.find((item) => item.label === "Paste").role, "paste");
   const spelling = menu({ isEditable: true, misspelledWord: "teh", dictionarySuggestions: ["the", "tea", "ten", "tech", "tee", "toe"] });
   assert.deepEqual(labels(spelling).slice(0, 6), ["the", "tea", "ten", "tech", "tee", "---"]);
@@ -128,7 +128,7 @@ for (const platform of ["win32", "linux"]) {
 }
 
 function scratch() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "omb-context-menu-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aibot-context-menu-"));
   return { dir, done: () => fs.rmSync(dir, { recursive: true, force: true }) };
 }
 

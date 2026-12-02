@@ -1,0 +1,252 @@
+{
+  "date": "2026-11-29",
+  "scope": "settings-context single-select dropdowns in shared Select; existing option values and save handlers preserved",
+  "reference": "../design/settings-select-reference.png",
+  "sourceFiles": [
+    {
+      "file": "src/styles.css",
+      "beforeSha256": "40d4a86c5a53cd4ad69bbba6d4f3692d8e7ab9108ce430468af92051e1dcccd9",
+      "afterSha256": "01ab8bc6b7309121c0990a6f77311d6f36e8f32766d7abb1151607de82d57886"
+    },
+    {
+      "file": "src/components/Select.tsx",
+      "beforeSha256": "654a4adedadb74d99472e3e2c14e7c98c5c7ac68abfe10db53fa5073dd025ec6",
+      "afterSha256": "3e842e960123b804b1fa67c93b7fe61005431dd355b7f1ef63c65e7f803cb6ab"
+    },
+    {
+      "file": "src/components/settings/SettingsDialog.tsx",
+      "beforeSha256": "54680c43f301b44d89063e94a8c9deee24b4484fdff2257c973ca500086ba320",
+      "afterSha256": "73c810f4bc7e36983db72b43a6030f19140c33c1f6a412f334fbaab57f81727a"
+    }
+  ],
+  "visualContract": {
+    "radius": 12,
+    "padding": 4,
+    "optionMinimumHeight": 32,
+    "optionFontSize": 14,
+    "optionLineHeight": 20,
+    "optionRadius": 6,
+    "minimumMenuWidth": 200,
+    "maximumMenuHeight": "min(320px,60dvh)",
+    "selected": "trailing browser checkmark",
+    "hover": "shared menu-hover",
+    "shadow": "shared --shadow-popover extracted without changing existing light/dark popovers"
+  },
+  "implementation": "Settings opts the existing native Select into CSS base-select and styles its top-layer picker; unsupported browsers and non-settings controls retain their native behavior. Escape propagation is stopped while a picker is open; SettingsDialog defers its capture handler to the open picker.",
+  "checks": {
+    "compiler": {
+      "frontend": 0,
+      "server": 0,
+      "build": 0
+    },
+    "tests": {
+      "passed": 21,
+      "failed": 0,
+      "files": 5
+    },
+    "lint": {
+      "exitCode": 0
+    },
+    "rendered": {
+      "status": "passed",
+      "scope": "actual shared Select, LanguageRow, appearance rows, ConnectionCard and SettingsDialog with isolated store value",
+      "browser": "Browser plugin unavailable; existing Chrome through repository CDP helper",
+      "views": [
+        {
+          "skin": "daylight",
+          "kind": "language",
+          "open": true,
+          "appearance": "base-select",
+          "triggerWidth": 96,
+          "height": 32,
+          "pickerWidth": 200,
+          "radius": "12px",
+          "border": "1px",
+          "padding": "4px",
+          "shadow": "rgba(28, 28, 28, 0.1) 0px 10px 20px -3px, rgba(28, 28, 28, 0.1) 0px 4px 6px -4px",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(28, 28, 28)",
+          "optionHeight": 32,
+          "optionFont": "14px",
+          "optionRadius": "6px",
+          "optionLeft": 949,
+          "optionRight": 1124,
+          "viewport": 1200
+        },
+        {
+          "skin": "midnight",
+          "kind": "language",
+          "open": true,
+          "appearance": "base-select",
+          "triggerWidth": 96,
+          "height": 32,
+          "pickerWidth": 200,
+          "radius": "12px",
+          "border": "1px",
+          "padding": "4px",
+          "shadow": "rgba(0, 0, 0, 0.7) 0px 14px 32px -10px, rgba(0, 0, 0, 0.35) 0px 2px 8px 0px",
+          "background": "rgb(31, 31, 31)",
+          "color": "rgb(245, 245, 245)",
+          "optionHeight": 32,
+          "optionFont": "14px",
+          "optionRadius": "6px",
+          "optionLeft": 949,
+          "optionRight": 1124,
+          "viewport": 1200
+        },
+        {
+          "skin": "daylight",
+          "kind": "font",
+          "open": true,
+          "appearance": "base-select",
+          "triggerWidth": 96,
+          "height": 32,
+          "pickerWidth": 200,
+          "radius": "12px",
+          "border": "1px",
+          "padding": "4px",
+          "shadow": "rgba(28, 28, 28, 0.1) 0px 10px 20px -3px, rgba(28, 28, 28, 0.1) 0px 4px 6px -4px",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(28, 28, 28)",
+          "optionHeight": 32,
+          "optionFont": "14px",
+          "optionRadius": "6px",
+          "optionLeft": 949,
+          "optionRight": 1124,
+          "viewport": 1200
+        },
+        {
+          "skin": "daylight",
+          "kind": "ai-provider",
+          "open": true,
+          "appearance": "base-select",
+          "triggerWidth": 240,
+          "height": 32,
+          "pickerWidth": 240,
+          "radius": "12px",
+          "border": "1px",
+          "padding": "4px",
+          "shadow": "rgba(28, 28, 28, 0.1) 0px 10px 20px -3px, rgba(28, 28, 28, 0.1) 0px 4px 6px -4px",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(28, 28, 28)",
+          "optionHeight": 32,
+          "optionFont": "14px",
+          "optionRadius": "6px",
+          "optionLeft": 165,
+          "optionRight": 380,
+          "viewport": 1200
+        },
+        {
+          "skin": "daylight",
+          "kind": "viewport-edge",
+          "open": true,
+          "appearance": "base-select",
+          "triggerWidth": 96,
+          "height": 32,
+          "pickerWidth": 200,
+          "radius": "12px",
+          "border": "1px",
+          "padding": "4px",
+          "shadow": "rgba(28, 28, 28, 0.1) 0px 10px 20px -3px, rgba(28, 28, 28, 0.1) 0px 4px 6px -4px",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(28, 28, 28)",
+          "optionHeight": 32,
+          "optionFont": "14px",
+          "optionRadius": "6px",
+          "optionLeft": 745,
+          "optionRight": 920,
+          "viewport": 1000
+        },
+        {
+          "skin": "daylight",
+          "kind": "narrow",
+          "open": true,
+          "appearance": "base-select",
+          "triggerWidth": 310,
+          "height": 32,
+          "pickerWidth": 310,
+          "radius": "12px",
+          "border": "1px",
+          "padding": "4px",
+          "shadow": "rgba(28, 28, 28, 0.1) 0px 10px 20px -3px, rgba(28, 28, 28, 0.1) 0px 4px 6px -4px",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(28, 28, 28)",
+          "optionHeight": 32,
+          "optionFont": "14px",
+          "optionRadius": "6px",
+          "optionLeft": 45,
+          "optionRight": 330,
+          "viewport": 390
+        }
+      ],
+      "checks": [
+        "pointer hover uses neutral menu background",
+        "actual language option commits through existing change handler",
+        "Home, ArrowDown and Enter preserve keyboard selection",
+        "typeahead selects English",
+        "Tab dismisses the picker",
+        "outside click dismisses without changing the selection",
+        "first Escape closes picker; second Escape closes settings dialog",
+        "disabled option is skipped",
+        "long-list End selection"
+      ],
+      "errors": [],
+      "runtime": {
+        "agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "baseSelect": true
+      },
+      "aiFormSurvivesEscape": true,
+      "dialogSurvivesEscape": true,
+      "longList": {
+        "maxHeight": "320px",
+        "overflow": "auto",
+        "scrollbarGutter": "stable",
+        "optionCount": 24
+      },
+      "cleanedUp": true
+    },
+    "staticAudit": {
+      "scope": "exact copies of the three changed runtime files, checked with the real project contracts and explicit native-semantic Select ownership",
+      "errors": 1,
+      "baselineErrors": 1,
+      "newFindings": 0,
+      "findings": [
+        {
+          "category": "violation",
+          "file": ".aibot-scratch/verify-tools/settings-select-style-20261129/audit-source/src/styles.css",
+          "line": 2242,
+          "message": "Scrollbar theme does not provide both standards-based scrollbar properties.",
+          "remediation": "Add global scrollbar-color and scrollbar-width standards properties plus fallbacks.",
+          "ruleId": "scrollbar.webkit-only",
+          "severity": "error"
+        }
+      ],
+      "fullAudit": "full-source strict scan was stopped after several minutes without output; scoped scan and before-change stylesheet comparison completed"
+    },
+    "diffCheck": {
+      "exitCode": 0
+    }
+  },
+  "mismatchLedger": [
+    {
+      "reference": "composer add-menu radius, rim, inset, row density and soft skin shadow",
+      "observed": "12px picker,4px inset,32px options,14px text and shared shadow confirmed in the open state"
+    },
+    {
+      "reference": "action icons in composer menu",
+      "adaptation": "selection lists preserve their labels and use a trailing checkmark; no decorative icons added"
+    },
+    {
+      "reference": "compact trigger width",
+      "adaptation": "200px minimum popup lets short native controls keep existing width without wrapping short options"
+    }
+  ],
+  "boundaries": {
+    "userDataMutated": false,
+    "externalApiRequests": [],
+    "installedAppUpdated": false,
+    "releaseBuilt": false,
+    "browserMatrix": "Windows Chrome 156, daylight and midnight,1200px,1000px edge and390px narrow; unsupported-browser fallback and installed Electron were not separately run"
+  },
+  "primaryDocumentation": "https://developer.chrome.com/docs/modern-web-guidance/guides/forms/branded-select-styling"
+}

@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "comparedWithPreChangeSnapshot": [
+    "DESIGN.md",
+    "shared/settings-places.ts",
+    "src/components/settings/pages/PlacePages.tsx",
+    "src/components/settings/pages/SettingsPageBody.tsx",
+    "src/components/settings/settings-index.test.ts",
+    "src/components/settings/settings-index.ts",
+    "src/components/settings/SettingsNav.dom.test.ts",
+    "src/components/settings/SettingsNav.tsx",
+    "src/locales/en.json",
+    "src/locales/source-hashes.json",
+    "src/locales/zh.json",
+    "src/state/store.tsx",
+    "UX-CONTRACT.md"
+  ],
+  "checkedNewFile": "src/components/settings/pages/BetaPage.tsx",
+  "localeDelta": [
+    "settings.page.beta"
+  ],
+  "cleanup": {
+    "dataRemoved": true,
+    "serverStopped": true,
+    "helperStopped": true
+  }
+}

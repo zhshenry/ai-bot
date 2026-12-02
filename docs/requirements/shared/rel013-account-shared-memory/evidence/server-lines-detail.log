@@ -1,0 +1,37 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ❯ src/locales/server-lines.test.ts (8 tests | 1 failed | 7 skipped) 13ms
+     × lists only lines that are still there 12ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/locales/server-lines.test.ts > lines the server writes for a person > lists only lines that are still there
+AssertionError: expected [ …(3) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "PENDING server/routine-requests.ts: No limit",
++   "PENDING server/routine-requests.ts: Each run starts fresh",
++   "PENDING server/routine-requests.ts: While busy:  …",
++ ]
+
+ ❯ src/locales/server-lines.test.ts:524:19
+    522|     ];
+    523|     // Translated or gone: delete it here.
+    524|     expect(stale).toEqual([]);
+       |                   ^
+    525|   });
+    526|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 skipped (8)
+   Start at  22:52:42
+   Duration  4.09s (transform 839ms, setup 1.09s, import 2.77s, tests 13ms, environment 0ms)
+

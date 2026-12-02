@@ -6,17 +6,16 @@ import { ChevronDown, KeyRound, LockKeyhole, ShieldCheck, Trash2 } from "lucide-
 import { loginHeldBackFor, normalizeLoginHost, type LoginBots, type LoginSummary } from "../../shared/logins";
 import type { LinkedSecret, VaultSecret } from "../../shared/vault";
 import { t } from "@/lib/i18n";
-import { productName } from "@/lib/brand";
 import { addLogin, changeLogin, deleteLogin } from "@/lib/logins";
 import { relativeTime } from "@/lib/memory";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { deleteSecret, listVault } from "@/lib/vault";
 import { Segmented } from "./bot-panel/rows";
 import { LoginBotPicker, LoginForm } from "./LoginForm";
-import { Card, LearnMore, SETTINGS_INPUT, SettingsEmptyRow, SettingsGroup, SettingsLinkRow, SettingsRows } from "./SettingsPrimitives";
+import { Card, LearnMore, SETTINGS_INPUT, SettingsEmptyRow, SettingsGroup, SettingsRows } from "./SettingsPrimitives";
 
 import { EnvImportForm, SecretForm } from "./VaultSecretForms";
-import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { sameFields, useStoreSelector } from "@/state/store-select";
 import { useBotsApartFromTurns } from "@/state/apart-from-turns";
 
 // Security: a row never shows a password or a secret, which no route returns. A saved value can only be replaced.
@@ -48,7 +47,7 @@ function rowsOf(logins: LoginSummary[], secrets: Array<VaultSecret | LinkedSecre
 
 export function VaultSettings() {
   const confirmation = useConfirmation("vault");
-  const state = useStoreSelector((s) => ({ config: s.config }), sameFields), allBots = useBotsApartFromTurns(), dispatch = useStoreDispatch();
+  const state = useStoreSelector((s) => ({ config: s.config }), sameFields), allBots = useBotsApartFromTurns();
   const ownerOrAdmin = useOwnerOrAdmin();
   const member = ownerOrAdmin === false && Boolean(state.config?.team);
   const bots = allBots.map((bot) => ({ id: bot.id, name: bot.name }));
@@ -257,13 +256,6 @@ export function VaultSettings() {
         {keysOff.length > 0 && <p role="status" className="px-4 text-[12px] leading-4 text-warning" data-vault-keys-off>{t("settings.vault.secret.keyOff", { servers: keysOff.join(", ") })}</p>}
         {error && <p role="alert" className="px-4 text-[12px] leading-4 text-danger">{error}</p>}
       </SettingsGroup>
-      {!member && <SettingsGroup label={t("settings.vault.elsewhere")} block="vault-more">
-        <SettingsRows>
-          <div data-vault-keys className="contents">
-            <SettingsLinkRow title={t("settings.vault.keys.title")} subtitle={t("settings.vault.keys.hintShort", { app: productName() })} onClick={() => dispatch({ type: "toggleAppSettings", open: true, section: "connections" })} />
-          </div>
-        </SettingsRows>
-      </SettingsGroup>}
     </div>
   )}</>);
 }

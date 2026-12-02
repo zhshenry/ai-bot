@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-02",
+  "copiedWithoutContentChanges": true,
+  "files": [
+    {
+      "file": "gmail-20261202-tests.json",
+      "bytes": 97963,
+      "sha256": "ce97d22f4b46c07bb1a9c020c90915802c4ace832cb3e29477b1cffc4e80c330"
+    },
+    {
+      "file": "gmail-20261202-ui.json",
+      "bytes": 1889,
+      "sha256": "40382193c584fcdda9e05563022bcb8fc682e01ce17e323b8dca87824f36d6e9"
+    },
+    {
+      "file": "gmail-20261202-pi-prompts.jsonl",
+      "bytes": 232857,
+      "sha256": "e534ff6e68cec1ee87ffb9c6cf967f18ce65f43b0c3b269dd653ff722d04fa28"
+    },
+    {
+      "file": "gmail-20261202-pi-tools.jsonl",
+      "bytes": 1268,
+      "sha256": "e5d44b1e2f70dcf6046201f6c9bdbf9574bf4ccf4a39f319f76ea6d6a683c238"
+    },
+    {
+      "file": "gmail-20261202-pi-evidence.jsonl",
+      "bytes": 136236,
+      "sha256": "fbe457b5cbbf4ea30a3f16214f33c9d401986431e0fd032394dc518b3faaa2ba"
+    },
+    {
+      "file": "gmail-20261202-server.log",
+      "bytes": 814,
+      "sha256": "3217cd5fc162e2337b18b970469b3a95cb7d7dc66e7f47f402bcc2f54afa5eff"
+    },
+    {
+      "file": "gmail-20261202-bundle-smoke.json",
+      "bytes": 654,
+      "sha256": "eda32e797db746094b215f2b56c2fd9f0e8167b47a2c4ddc00cc5c55a90fe2a0"
+    },
+    {
+      "file": "gmail-20261202-bundle-proxy.log",
+      "bytes": 87,
+      "sha256": "cd97713815dc5ce58c5af19555bbdabeee25780398294de78f11eb9979e99b26"
+    },
+    {
+      "file": "gmail-20261202-server-bundle.log",
+      "bytes": 504,
+      "sha256": "56689ef96b28e2b64d58c417d5b690215291057268cc892c55ea4e41c1c41a31"
+    },
+    {
+      "file": "gmail-20261202-public-probe.json",
+      "bytes": 2793,
+      "sha256": "1fe3958e3654eb1352215f04f7409d567608b59ba48eb23dd6eb219f92f47d3e"
+    },
+    {
+      "file": "gmail-20261202-setup-zh.png",
+      "bytes": 82640,
+      "sha256": "c944827c4a493f1220d7d5736ba3c9bbe68e078836bd0245bc72fcf56c9f1ba0"
+    },
+    {
+      "file": "gmail-20261202-connected-zh.png",
+      "bytes": 65349,
+      "sha256": "71a4102c5f88dffa93490d2ab087d4d4eace3573e2de09c316d6b9e06b29fb51"
+    },
+    {
+      "file": "gmail-20261202-en-dark-narrow.png",
+      "bytes": 41609,
+      "sha256": "655e8b2748eda8c3e41bec2370d146d227510d5cee36e1ce76ca7853462ea419"
+    },
+    {
+      "file": "gmail-20261202-static-checks.json",
+      "bytes": 981,
+      "sha256": "205357d071991623cbd7a23a38ed88f6f3f4db18644581605a618997ef8f01f7"
+    },
+    {
+      "file": "gmail-20261202-ui-build.log",
+      "bytes": 45040,
+      "sha256": "c86ed7a677fdffda79914c426dc428f84f238428642b6a1c3567ea76e6d193d0"
+    },
+    {
+      "file": "gmail-20261202-ui-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "gmail-20261202-server-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "gmail-20261202-server-all-types.log",
+      "bytes": 781,
+      "sha256": "5bfdf855a5e87b6f8c95da779c887ae78dd8052c06f3988559ed991d36f073d9"
+    },
+    {
+      "file": "gmail-20261202-lint.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "gmail-20261202-locales.log",
+      "bytes": 89,
+      "sha256": "00858cde850b244f11a5c00f5afb5c1d71464d2d90995eb901ba5b14772b7968"
+    },
+    {
+      "file": "gmail-20261202-diff-check.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

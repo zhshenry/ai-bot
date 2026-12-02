@@ -1,54 +1,17 @@
-# Security Policy
+# 安全问题反馈
 
-## Reporting a vulnerability
+请通过 AI Bot 应用内的反馈入口报告安全问题，避免在公开 Issue 中发布敏感细节。
+不要向来源项目的邮箱或仓库发送本产品的问题。
 
-Please **do not open a public issue** for security problems.
+反馈应包含应用版本、运行方式、最小复现和影响范围；不要附带密码、模型密钥、
+会话令牌或用户私有文件。应用反馈不能代替紧急撤销已泄露的凭据。
 
-- **Email** **soni.mil2001@gmail.com** with the details.
-- **Or, if it is enabled on this repository,** use GitHub's private vulnerability reporting:
-  <https://github.com/milind-soni/OpenMausBot/security/advisories/new>. The report stays visible
-  only to you and the maintainers until a fix is published.
+## 安全边界
 
-You'll get a response as soon as possible, normally within a few days.
+本机桌面能力、用户或团队会话、Bot 运行权限分别授权。服务模式下的无会话
+loopback 调用不能获得管理员权限；浏览器请求须通过同源与会话检查。
+凭据读取绑定连接、目的地址和字段，错误绑定不能回落为明文或其他连接的密钥。
+秘密目录、应用凭据与实时租约不能进入普通附件、共享文件或可移植备份。
 
-## Scope notes for researchers
-
-- The harness server binds **127.0.0.1 only**. Packaged builds allow anonymous loopback reads, but
-  public mutations require either the desktop's private per-launch capability or a paired session;
-  built-in agent integrations use narrower per-turn capabilities. Anything that makes it reachable
-  from off-machine without a paired session, lets one bot reuse another turn's capability, or lets
-  a local *unprivileged other user* drive it is a vulnerability. On a hosted or shared workspace
-  (service loopback trust, see `docs/self-hosting.md`) a session-less loopback caller — which
-  includes every bot's shell — may use only the routes in `SERVICE_ALLOW`
-  (`server/request-auth.ts`); reaching an admin route or approving a card that way is a
-  vulnerability. Known and documented, not yet closed: that caller keeps the Slack worker's
-  guarded routes, so a bot's shell can post into an existing Full-access thread, or open one while
-  shared Full access is on, and get Full-access work done without a card. A worker-only relay token
-  is the planned fix.
-- `openmausbot login` asks through `POST /api/auth/cli-login`, which needs no session and grants
-  nothing: only Allow in the owner's or an admin's window (an admin route behind the same gate)
-  mints a session, and the terminal collects it once with a secret only it holds. A way to get a
-  session from that route without a person pressing Allow is a vulnerability. Any program here,
-  a bot's shell included, can ask, so the matching code on the card is the person's check. The
-  saved session is in the macOS Keychain or a 0600 file, which a bot with Full access, running as
-  the person, can read like any of their files.
-- API keys live in `~/.openmausbot/config.json` and are write-only through the API (`configured`
-  booleans out, never values). The packaged desktop app keeps AI provider and service keys in an
-  OS-encrypted store (`credentials.bin`) instead; OpenCode provider keys, per-engine `environment`
-  or `key` values, MCP env and header values and `mcp-oauth.json` stay plaintext on every install,
-  except a key a bot set from a secret card, which `config.json` holds only as a `vault:<id>` pointer
-  into the sealed Vault. Any path
-  that echoes a stored secret back — API response, SSE event,
-  log line, argv visible in `ps` — is a vulnerability.
-- Agents run real CLIs (`claude`, `codex`) with the user's own privileges, and the permission broker
-  is the consent layer for risky actions. Bypasses of the broker (approving without a user decision,
-  spoofing the broker socket) are vulnerabilities unless that bot is explicitly set to **Full
-  access**. Full access is a standing user decision to approve provider permission requests; it must
-  never answer questions or silently broaden product-level confirmations such as credentials,
-  routines, skills, or peer communication.
-- The announcements file (`announcements/announcements.json`, downloaded from `main`; `docs/announcements.md`) is
-  untrusted input to every install. A card that renders markup, runs anything, navigates the app's own window, opens a
-  non-https address, loads a picture from outside the repository's `announcements/` folder, or makes the download carry
-  anything identifying the install or the person is a vulnerability.
-- Spawning must never route user-influenced strings through a shell. Report any `shell: true` /
-  `cmd.exe` string-building you find.
+发现授权绕过、凭据泄露、路径逃逸或跨 Bot/成员访问时，请明确指出实际经过的入口
+和所需权限。验证使用隔离数据，不操作他人的真实工作区。

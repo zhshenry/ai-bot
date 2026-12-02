@@ -13,7 +13,7 @@ describe("upstream distribution retirement", () => {
     const fixture = mkdtempSync(join(tmpdir(), "ai-bot-retired-distribution-"));
     try {
       for (const file of ["install.sh", "update.sh", "update-npm.sh", "podman/install.sh"]) {
-        const child = spawnSync(shell, [join(root, "deploy", file), "--uninstall", "--version", "99.0.0"], {
+        const child = spawnSync(shell, [join(root, "ops/deploy", file), "--uninstall", "--version", "99.0.0"], {
           cwd: fixture, encoding: "utf8", timeout: 5_000, windowsHide: true,
           env: { PATH: fixture, HOME: fixture, USERPROFILE: fixture, SystemRoot: process.env.SystemRoot },
         });
@@ -29,10 +29,10 @@ describe("upstream distribution retirement", () => {
   });
 
   it("requires a local server image unless an operator explicitly configures another one", () => {
-    const compose = parse(readFileSync(join(root, "deploy/docker-compose.yml"), "utf8"));
-    expect(compose.services.omb.image).toBe("${OMB_IMAGE:-ai-bot:local}");
-    expect(compose.services.omb.pull_policy).toBe("never");
-    expect(compose.services.omb.build.context).toBe("..");
+    const compose = parse(readFileSync(join(root, "ops/deploy/docker-compose.yml"), "utf8"));
+    expect(compose.services.aibot.image).toBe("${AI_BOT_IMAGE:-ai-bot:local}");
+    expect(compose.services.aibot.pull_policy).toBe("never");
+    expect(compose.services.aibot.build.context).toBe("../..");
   });
 
   it("contains no runnable publisher for the retired repositories or npm package", () => {

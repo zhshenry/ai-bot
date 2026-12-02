@@ -1,0 +1,164 @@
+{
+  "baseline": "a43a6fdb493842441931017a05896e0bdde9b0e2",
+  "local": {
+    "files": 12,
+    "passed": 216,
+    "failed": 0,
+    "skipped": 1,
+    "tests": [
+      {
+        "file": "scripts/testing/pi-fixture-plan.test.ts",
+        "receipt": "pi-voice-provider-errors-final.json",
+        "passed": 13,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "server/browser/cdp/driver-parts.test.ts",
+        "receipt": "voice-host-contract-final.json",
+        "passed": 25,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "server/browser/chrome/flags.test.ts",
+        "receipt": "voice-host-contract-final.json",
+        "passed": 11,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "server/browser/chrome/host-setup.test.ts",
+        "receipt": "voice-host-contract-final.json",
+        "passed": 4,
+        "failed": 0,
+        "skipped": [
+          "host setup asks the browser's own loader which libraries are missing, in the environment the browser launched with"
+        ]
+      },
+      {
+        "file": "server/credential-phase2.test.ts",
+        "receipt": "voice-host-contract-final.json",
+        "passed": 11,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "server/drivers/pi-agent.test.ts",
+        "receipt": "pi-voice-provider-errors-final.json",
+        "passed": 22,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "server/host/chief-notices-retry.test.ts",
+        "receipt": "pi-voice-provider-errors-final.json",
+        "passed": 34,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "server/host/reply-voice-notes.test.ts",
+        "receipt": "pi-voice-provider-errors-final.json",
+        "passed": 8,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "server/routine-recovery.test.ts",
+        "receipt": "pi-voice-provider-errors-final.json",
+        "passed": 68,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "server/testing/chrome-pipe.test.ts",
+        "receipt": "voice-host-contract-final.json",
+        "passed": 2,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "server/voice-notes-chat.e2e.test.ts",
+        "receipt": "pi-voice-provider-errors-final.json",
+        "passed": 6,
+        "failed": 0,
+        "skipped": []
+      },
+      {
+        "file": "server/voice-notes.e2e.test.ts",
+        "receipt": "pi-voice-contract-final.json",
+        "passed": 12,
+        "failed": 0,
+        "skipped": []
+      }
+    ],
+    "typecheck": "passed",
+    "lint": "passed"
+  },
+  "receipts": {
+    "pi-voice-provider-errors-final.json": "3a244f164873b4a272bdb53e09e614d4206ec588a714fe31716ed2b03466224d",
+    "pi-voice-contract-final.json": "c33a6a2e70d2cb4873c29568134e24517d593a298034e33b19b19d454b8669b6",
+    "voice-host-contract-final.json": "93f436a77d44c4d93bd4bca050842eb1574937cfe0ca1e23f95700c04564a89a",
+    "pi-provider-errors-before.json": "a8b4b4b8b58687d6990d0114fb9d9d327bb0a75bbece54ca83cc52975b279b1f",
+    "pi-voice-typecheck-final.log": "728b59aba9d9069aaa45728cad8219dcc0c583cdd22e92487ec7e5bc448625b0",
+    "pi-voice-lint-final.log": "61478c4065553712148e2804babc69c40a18edc4f422a8dee169cf9b8f6d938e"
+  },
+  "sourceFingerprints": {
+    "docs/self-hosting.md": "801ce8f6f09cf7b4fda1b496142512db52f7ec4e058f73ef13e36de094d44591",
+    "scripts/testing/pi-fixture-plan.ts": "f104c1a5c3457d7fef1d7bf7eeee499d9d0fdc9c6d69e8d727717dd51b960ba2",
+    "scripts/testing/pi-fixture.ts": "f4cf382482a9088d1a1dce20057f6a49de2ae20b2410f9c9a060ab240490bdb2",
+    "server/browser/cdp/driver-parts.test.ts": "fecb95ea5251aea76956feb931e265e30c761cefddeaa6a8f8aac701293aac53",
+    "server/browser/chrome/flags.test.ts": "f0a35e4fc64de10ec72c1579e312e8920056df189ceb73b27f67a78bbac5ccdd",
+    "server/browser/chrome/host-setup.test.ts": "93a3a9d42d1630fe36e944b8cc4da25b9412a99efd0599c4556709cfd88a8a57",
+    "server/browser/chrome/host-setup.ts": "0d8563fcddca0bcd0807255a0ec0c35eb2575db92ebe249a497e8c8b8f230695",
+    "server/credential-phase2.test.ts": "556915d31c208fc953dc871965acb88638d2f39233fa30d77d52007cb6cd4a0f",
+    "server/drivers/pi-agent.test.ts": "99c006b684e82006a9a0904708c1b1f3177dac0a7ea6d79e6e97b9e1a00300c4",
+    "server/drivers/pi-agent.ts": "fbcbf943dc85dfeda2d6d7180b804a6690a4aab0b97b85ff583b356a2190766d",
+    "server/testing/chrome-pipe.test.ts": "af446141df7d2037baa7345a9dddedc33ebf49520b6890791debad17856dea81",
+    "server/testing/pi-turn-trace.mjs": "231be6b9d763ad8b7f28e38ce7bc52032df66bb91ec0736c579b892c4975b10b",
+    "server/voice-notes-chat.e2e.test.ts": "d0ab7b6e354caa0b93cea2b44ec555e8187dce0e70515ec5bd313685455cb79d",
+    "server/voice-notes.e2e.test.ts": "a67618c6f861411bf5b09c56d14f04fc7d334bcc62f3ea7fa81c1bcf4153c870",
+    "src/lib/browser-stream-client.ts": "22d538d28f2f5cb1c63aa160f44677868333c7ea4e183590cce48ca0d3253d15"
+  },
+  "fullWindows": {
+    "run": 46563653665,
+    "sha": "a43a6fdb493842441931017a05896e0bdde9b0e2",
+    "status": "failed",
+    "totalFiles": 2845,
+    "failedFiles": 295,
+    "passed": 38236,
+    "failed": 648,
+    "skipped": 1041,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-a43a6fdb49.json"
+  },
+  "boundaries": {
+    "rootSync": true,
+    "fullWindowsRerunAfterThisBatch": true,
+    "installationExecuted": false,
+    "welinkDeferredByUser": true,
+    "noFocusedCountsSubtractedFromFullFailures": true,
+    "noPrimaryCliRestored": true,
+    "noSecurityChecksRelaxed": true,
+    "merged": false,
+    "released": false
+  },
+  "rootSync": {
+    "receipt": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel001-006-closure-20261130\\pi-voice-failure-root-sync.json",
+    "sha256": "533b712da2d4a75b106a33a60cd270deb215f03782ab54fab40c0d1014ca0d5c",
+    "indexPreserved": true
+  },
+  "fullWindowsAfterBatch": {
+    "run": 46567458815,
+    "sha": "ef96f43fd8df68c1bc94b6054b50c0583792d197",
+    "status": "failed",
+    "totalFiles": 2845,
+    "failedFiles": 288,
+    "passed": 38288,
+    "failed": 597,
+    "skipped": 1041,
+    "installedGate": "skipped because Windows Vitest failed",
+    "report": "windows-vitest-ef96f43fd8.json"
+  }
+}

@@ -6,19 +6,17 @@
 packages/phone-protocol/src/mascot-bodies.ts text eol=lf
 # git runs hooks through sh; a CRLF shebang line is "/bin/sh^M: bad interpreter" on every platform.
 scripts/git-hooks/* text eol=lf
-deploy/podman/*.sh text eol=lf
+ops/deploy/podman/*.sh text eol=lf
 # install.sh is piped to sh on a customer's server, and the AppArmor profile is loaded as it is.
-connector/**/*.sh text eol=lf
-connector/profiles/* text eol=lf
 # Vendor patch hashes and original notices must survive Windows checkout
 # byte-for-byte. Do not let core.autocrlf rewrite these reviewed inputs.
 third_party/browser/** text eol=lf
 # The live-eval judge prompts are checksummed in their manifest, and the golden
 # scenarios are compared byte for byte with what the redactor writes (LF), in
-# evals/live/live-suite.test.ts and evals/golden/golden.test.ts. A CRLF checkout
+# tests/evals/live/live-suite.test.ts and tests/evals/golden/golden.test.ts. A CRLF checkout
 # on Windows fails both for a reason that has nothing to do with the evals.
-evals/live/judge/prompts/** text eol=lf
-evals/golden/**/*.json text eol=lf
+tests/evals/live/judge/prompts/** text eol=lf
+tests/evals/golden/**/*.json text eol=lf
 # The announcements file and its JSON Schema: scripts/check-announcements.mjs compares the committed schema with the one
 # it generates (LF), and installs read the file as main serves it. The comparison ignores line endings too; this keeps a
 # Windows checkout identical to what installs download.
@@ -52,8 +50,8 @@ relay/test/vectors/** text eol=lf
 
 # server/cloud-home.test.ts matches the edge's Caddy configs line by line with "\n", and Caddy reads them as written;
 # a CRLF checkout on Windows fails every match for a reason that has nothing to do with the edge.
-deploy/fly/Caddyfile* text eol=lf
-deploy/fly/*.caddy text eol=lf
+ops/deploy/fly/Caddyfile* text eol=lf
+ops/deploy/fly/*.caddy text eol=lf
 
 # Imported by scripts/sync-phone-protocol.test.mjs through vitest, which fails with "Invalid or unexpected token" on a
 # file that starts with a shebang and has CRLF line endings (a Windows checkout), as with tighten-ratchets.mjs above.

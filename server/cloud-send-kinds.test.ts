@@ -4,13 +4,13 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { itemKey } from "../electron/cloud-send-parts.mjs";
 import { CalendarCallManager } from "./calendar-calls.ts";
-import { importedSkillHash, kindRecord, moveItems, moveKindsRoute, type MoveKindsDeps } from "./cloud-send-kinds.ts";
+import { importedSkillHash, kindRecord, moveItems, moveKindsRoute, MOVE_BOT_FIELDS, type MoveKindsDeps } from "./cloud-send-kinds.ts";
 import { readImportedSkills } from "./imported-skills.ts";
 import type { Routine, RoutineRun } from "./routines.ts";
 import { installLibrarySkill, readSkillLibraryIndex } from "./skill-library.ts";
 import { WebhookManager } from "./webhooks.ts";
 
-const HERE = "/Users/amit/.openmausbot";
+const HERE = "/Users/amit/.aibot";
 const OWNER = { person: "p_owner0000000000000000", name: "Amit" };
 
 /** Routines held in memory as the routine manager holds them, adopting the way it does. */
@@ -54,7 +54,7 @@ describe("what a move compares", () => {
   it("hashes a definition the same on both servers once each names its own data folder, apart from its switch and next time", () => {
     const here = routinesHeld([routine()], [run("run-1", "completed")]);
     const [mine] = moveItems(deps(HERE, { routines: () => here }), new Set(["b1"])).filter((item) => item.kind === "routine");
-    const cloud = "/data/.openmausbot";
+    const cloud = "/data/.aibot";
     const moved = routine({ prompt: `Read ${cloud}/workspaces/b1/notes.md`, attachments: [{ id: "a1", kind: "file", name: "plan.md", path: `${cloud}/attachments/plan.md`, size: 4 }] as never,
       enabled: false, nextRunAt: null, updatedAt: 99 });
     const [theirs] = moveItems(deps(cloud, { routines: () => routinesHeld([moved], [run("run-1", "completed", { output: `Wrote ${cloud}/workspaces/b1/out.md` })]) }), new Set(["b1"]));
@@ -79,7 +79,7 @@ describe("what a move compares", () => {
 
 describe("My Cloud takes a routine", () => {
   it("under its own id, switched off, with its finished runs, this computer's folder named as its own, and as its owner's", async () => {
-    const cloud = mkdtempSync(join(tmpdir(), "omb-kinds-"));
+    const cloud = mkdtempSync(join(tmpdir(), "aibot-kinds-"));
     const held = routinesHeld();
     const d = deps(cloud, { routines: () => held });
     const runs = [run("run-1", "completed"), run("run-2", "running"), run("run-3", "failed", { routineId: "r9" })];
@@ -112,29 +112,29 @@ describe("My Cloud takes an app event", () => {
   };
   const event = { id: "t1", botId: "b1", name: "Reply to email", prompt: "Draft a reply.", app: "gmail", event: "GMAIL_NEW_GMAIL_MESSAGE", config: {}, enabled: true };
 
-  it("refuses it for good while connected apps are not set up there, so the move goes on without it", async () => {
+  it("permanently refuses app events after connector retirement", async () => {
     for (const reason of ["unavailable", "self-hosted"] as const) {
       const there = appEvents({ available: false, reason });
-      const answer = await take(deps(HERE, { }), itemKey.moved("app-event", "t1"), event);
-      expect(answer).toMatchObject({ status: 409, body: { final: true } });
-      expect(answer.body.error).toMatch(/stays on the computer it came from/u);
+      const answer = await take(Object.assign(deps(HERE), { appEvents: () => there }), itemKey.moved("app-event", "t1"), event);
+      expect(answer).toMatchObject({ status: 410, body: { final: true } });
+      expect(answer.body.error).toBe("App event integrations have been removed.");
       expect(there.adopted).toEqual([]);
     }
   });
 
-  it("takes it where connected apps are set up, and a refusal that may pass is not final", async () => {
+  it("does not accept a historical app event or wait for a connector to return", async () => {
     const there = appEvents({ available: true });
-    expect((await take(deps(HERE, { }), itemKey.moved("app-event", "t1"), event)).status).toBe(200);
-    expect(there.adopted).toEqual(["t1"]);
+    expect((await take(Object.assign(deps(HERE), { appEvents: () => there }), itemKey.moved("app-event", "t1"), event)).status).toBe(410);
+    expect(there.adopted).toEqual([]);
     const notYet = await take(deps(HERE), itemKey.moved("app-event", "t1"), event);
-    expect(notYet.status).toBe(503);
-    expect(notYet.body.final).toBeUndefined();
+    expect(notYet.status).toBe(410);
+    expect(notYet.body.final).toBe(true);
   });
 });
 
 describe("My Cloud takes a webhook and a call", () => {
   it("a webhook gets an address and a secret of its own there and starts off; taken again, it keeps them and its switch", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-kinds-"));
+    const dir = mkdtempSync(join(tmpdir(), "aibot-kinds-"));
     const here = new WebhookManager({ file: join(dir, "here.json"), botState: () => "ready", enqueue: () => ({ runId: "x" }) } as never);
     const there = new WebhookManager({ file: join(dir, "there.json"), botState: () => "ready", enqueue: () => ({ runId: "x" }) } as never);
     const made = here.create({ name: "Orders", prompt: "File it.", botId: "b1" });
@@ -153,7 +153,7 @@ describe("My Cloud takes a webhook and a call", () => {
   });
 
   it("a scheduled call starts unscheduled until it is switched on there", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-kinds-"));
+    const dir = mkdtempSync(join(tmpdir(), "aibot-kinds-"));
     const calls = new CalendarCallManager({ file: join(dir, "calls.json"), botExists: (id) => id === "b1" });
     const call = { id: "c1", name: "Sync", description: "", botIds: ["b1"], schedule: { type: "daily" as const, time: "10:00", weekdays: [1] }, durationMinutes: 30,
       attachments: [], nextRunAt: 999, createdAt: 1, updatedAt: 2 };
@@ -164,14 +164,30 @@ describe("My Cloud takes a webhook and a call", () => {
 });
 
 describe("My Cloud sets a bot's move-only fields", () => {
+  it("accepts the bot fields emitted by the same build without retired settings", async () => {
+    const source = deps("/source"), destination = deps("/destination");
+    const record = Object.fromEntries(MOVE_BOT_FIELDS.map(field => [field, (source.store.bot("b1") as unknown as Record<string, unknown>)[field] ?? null]));
+    const answer = await take(destination, "bot:b1", record);
+    expect(answer.status, JSON.stringify(answer.body)).toBe(200);
+    expect(record).not.toHaveProperty("fallback");
+    expect(destination.patched).toHaveLength(1);
+  });
+
+  it("refuses an explicit retired fallback field without mutating the bot", async () => {
+    const d = deps("/data");
+    expect((await take(d, "bot:b1", { fallback: [{ instanceId: "claude", model: "h" }] })).status).toBe(400);
+    expect(d.patched).toEqual([]);
+    expect(d.chief).toEqual([]);
+  });
+
   it("as this computer has them: its own projects kept beside, an engine or library skill it lacks left out, and absent ones cleared", async () => {
     installLibrarySkill({ name: "digest", instructions: "---\nname: digest\ndescription: Digest.\n---\n\nDigest.\n", source: "test" });
     const d = deps("/data");
-    const fields = { hidden: null, pinned: true, chiefOfStaff: true, managedSections: ["Ops", "Ops"], fallback: [{ instanceId: "claude", model: "h" }, { instanceId: "gone", model: "x" }],
+    const fields = { hidden: null, pinned: true, chiefOfStaff: true, managedSections: ["Ops", "Ops"],
       projects: [{ id: "p1", name: "Launch", emoji: "🚀" }], playbooks: [{ key: "k", name: "Close", summary: "s", triggers: ["t"], instructions: "i" }], installedPackage: null,
       assignedSkills: ["digest", "missing"] };
     expect((await take(d, "bot:b1", fields)).status).toBe(200);
-    expect(d.patched[0]![1]).toEqual({ pinned: true, managedSections: ["Ops"], fallback: [{ instanceId: "claude", model: "h" }],
+    expect(d.patched[0]![1]).toEqual({ pinned: true, managedSections: ["Ops"],
       projects: [{ id: "p1", name: "Launch", emoji: "🚀" }, { id: "p-cloud", name: "Mine" }], playbooks: fields.playbooks, installedPackage: undefined, assignedSkills: ["digest"] });
     expect(d.chief).toEqual(["b1"]);
     expect((await take(d, "bot:b1", { hidden: true, chiefOfStaff: false })).status).toBe(200);
@@ -181,14 +197,14 @@ describe("My Cloud sets a bot's move-only fields", () => {
   });
 
   it("this computer answers a bot's record with its own name, which a MausBot that moves is named for when the place it goes keeps its own (email 1a1c22b6)", async () => {
-    const before = process.env.OMB_ENVIRONMENT_LABEL;
-    process.env.OMB_ENVIRONMENT_LABEL = "Amits-MacBook-Pro.local";
+    const before = process.env.AI_BOT_ENVIRONMENT_LABEL;
+    process.env.AI_BOT_ENVIRONMENT_LABEL = "Amits-MacBook-Pro.local";
     try {
       const answer = await ask(deps("/data"), "GET", `?key=${encodeURIComponent("bot:b1")}`);
       expect(answer).toMatchObject({ status: 200, body: { computer: "Amits-MacBook-Pro" } });
       expect((await ask(deps("/data"), "PUT", "", { v: 1, key: "bot:b1", dataDir: HERE, record: { pinned: true }, computer: "x".repeat(121) })).status).toBe(400);
     } finally {
-      if (before === undefined) delete process.env.OMB_ENVIRONMENT_LABEL; else process.env.OMB_ENVIRONMENT_LABEL = before;
+      if (before === undefined) delete process.env.AI_BOT_ENVIRONMENT_LABEL; else process.env.AI_BOT_ENVIRONMENT_LABEL = before;
     }
   });
 });

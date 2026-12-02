@@ -1,0 +1,45 @@
+{
+  "date": "2026-11-30",
+  "status": "implemented-and-isolated-verified",
+  "scope": "BOT template gallery and read-only detail presentation",
+  "regressions": {
+    "files": 8,
+    "passed": 83,
+    "failed": 0
+  },
+  "native": {
+    "checks": 12,
+    "passed": 12,
+    "viewports": [
+      "1150x900 zh",
+      "430x840 zh",
+      "430x840 en midnight"
+    ],
+    "screenshotsInspected": 7,
+    "actualReadyBots": 13,
+    "actualCommunityTemplates": 16
+  },
+  "static": {
+    "frontendTypes": "passed",
+    "oxlint": "passed; six changed TS files",
+    "locales": "passed; 12106 keys, two languages",
+    "localeHashes": [
+      "locales.zh.readyBots.viewAria"
+    ],
+    "viteBuild": "passed; existing large-chunk warnings",
+    "premiumPythonAudit": "not run; no installed Python interpreter"
+  },
+  "boundaries": {
+    "catalogError": "first request mocked as 503, retry reaches isolated service",
+    "creation": "one Inbox Bot in each temporary run; data and paused routine preserved",
+    "organizationLibrary": "not connected in native verification; existing branch retained",
+    "legacyPairedClient": "not connected in native verification; existing dispatch covered by regression",
+    "productionData": "untouched",
+    "git": "not committed or pushed",
+    "release": "not packaged or published"
+  },
+  "evidence": {
+    "tests": "template-marketplace-20261130-tests.json",
+    "native": "template-marketplace-20261130-rendered.json"
+  }
+}

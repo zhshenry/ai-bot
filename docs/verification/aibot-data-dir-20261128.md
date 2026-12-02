@@ -5,7 +5,7 @@
 ## 修改范围
 
 - `scripts/start-ai-bot.mjs`、Electron `desktopDataDir()`、服务端 `defaultDataDir()` 使用相同默认值，不根据旧目录是否存在改变选择。
-- 显式目录仍按 `OMB_DATA_DIR`、`AI_BOT_DATA_DIR`、`ONOBOT_DATA_DIR` 的顺序生效，供自定义工作区及隔离测试使用；这不属于自动探测旧目录。
+- 显式目录仍按 `AI_BOT_DATA_DIR`、`AI_BOT_DATA_DIR`、`ONOBOT_DATA_DIR` 的顺序生效，供自定义工作区及隔离测试使用；这不属于自动探测旧目录。
 - 新建本地环境采用 `.aibot-名称`；对应删除保护识别新前缀，保留既有显式旧目录的检查。
 - 文件工具保护 `.aibot` 内部凭据和配置，同时保留旧目录的凭据保护。
 - Docker 默认数据路径、安装验收夹具、发布说明模板与当前产品文档同步改用 `.aibot`。桌面 `%APPDATA%\AI Bot` 设置及其既有旧设置兼容不在本次数据目录修改范围内。

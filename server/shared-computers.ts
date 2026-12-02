@@ -24,7 +24,7 @@ export const sharedComputerRegistration = z.object({
   fileEdits: z.literal(true).optional(),
   /** It runs the MCP servers this server keeps for it (mcp_tools, mcp_call); sent only to a server that advertises lentMcp. */
   mcpServers: z.literal(true).optional(),
-  /** The environment ids of its own OpenMausBot installs, which an MCP server's `runsOn` names; sent with mcpServers. */
+  /** The environment ids of its own AI Bot installs, which an MCP server's `runsOn` names; sent with mcpServers. */
   environments: z.array(z.string().uuid()).max(8).optional(),
   /** It passes an MCP call's caller on to the MCP server; sent only to a server that advertises mcpCaller. */
   mcpCaller: z.literal(true).optional(),
@@ -95,7 +95,7 @@ const RECONNECT_WAIT_MS = 15_000;
 const WAKE_WAIT_MS = 90_000;
 const OFFLINE = "This shared computer is offline. Keep its desktop app open; do not substitute files on the server.";
 const RESTARTING = "This server is restarting. Lending resumes by itself once it is back.";
-const lentButOffline = (name: string, seen: number, device: "PC" | "computer" = "computer") => `${name} is lent but has been offline for ${Math.max(1, Math.round((Date.now() - seen) / 60_000))} min: AI Bot on it is closed, the ${device} is asleep or locked, or its desktop app is signed out of MausBot Cloud. Tell the person in one sentence to open AI Bot on that ${device}; do not substitute files on the server.`;
+const lentButOffline = (name: string, seen: number, device: "PC" | "computer" = "computer") => `${name} is lent but has been offline for ${Math.max(1, Math.round((Date.now() - seen) / 60_000))} min: AI Bot on it is closed, the ${device} is asleep or locked, or its desktop app is signed out of AI Bot Cloud. Tell the person in one sentence to open AI Bot on that ${device}; do not substitute files on the server.`;
 
 /** Aborts when the client of a long poll goes away before it is answered. */
 export function responseGone(res: { once(event: "close", listener: () => void): unknown; readonly writableEnded: boolean }): AbortSignal {

@@ -1,0 +1,183 @@
+{
+  "scope": "Isolated Electron, temporary data and an owned loopback Boat API; no real credentials, SSH connection or desktop creation",
+  "checks": [
+    {
+      "label": "Desktop connections start collapsed under their owning rows",
+      "kinds": [
+        "cloud",
+        "private",
+        "servers"
+      ],
+      "cloud": "false",
+      "server": "false",
+      "groups": [
+        "运行状态",
+        "浏览器",
+        "桌面",
+        "浏览器配置"
+      ],
+      "cloudForms": 0,
+      "serverForms": 0,
+      "width": 1150,
+      "documentWidth": 1150,
+      "overflow": false
+    },
+    {
+      "label": "Cloud key editor expands below Cloud desktops without another section",
+      "kinds": [
+        "cloud",
+        "private",
+        "servers"
+      ],
+      "cloud": "true",
+      "server": "false",
+      "groups": [
+        "运行状态",
+        "浏览器",
+        "桌面",
+        "浏览器配置"
+      ],
+      "cloudForms": 1,
+      "serverForms": 0,
+      "width": 1150,
+      "documentWidth": 1150,
+      "overflow": false
+    },
+    {
+      "label": "Rejected key retains an editable field and reports the owned fake provider failure"
+    },
+    {
+      "label": "Retry saves the fake cloud key through the native credential flow and displays it masked"
+    },
+    {
+      "label": "Settings key search opens the cloud fold and focuses its replace control"
+    },
+    {
+      "label": "VPS search opens only its server configuration; SSH draft stays local",
+      "kinds": [
+        "cloud",
+        "private",
+        "servers"
+      ],
+      "cloud": "false",
+      "server": "true",
+      "groups": [
+        "运行状态",
+        "浏览器",
+        "桌面",
+        "浏览器配置"
+      ],
+      "cloudForms": 0,
+      "serverForms": 1,
+      "width": 1150,
+      "documentWidth": 1150,
+      "overflow": false
+    },
+    {
+      "label": "Keyboard Enter collapses the server configuration"
+    },
+    {
+      "label": "General cloud-desktop search opens the right fold and scrolls its heading into view"
+    },
+    {
+      "label": "Repeated general search reopens a manually collapsed connection"
+    },
+    {
+      "label": "English dark 430px layout keeps both expanded forms within the settings column",
+      "kinds": [
+        "cloud",
+        "private",
+        "servers"
+      ],
+      "cloud": "true",
+      "server": "true",
+      "groups": [
+        "Status",
+        "Browser",
+        "Desktops",
+        "Browser profiles"
+      ],
+      "cloudForms": 1,
+      "serverForms": 1,
+      "width": 430,
+      "documentWidth": 430,
+      "overflow": false
+    },
+    {
+      "label": "Narrow general search enters the existing server page and focuses its configuration",
+      "kinds": [
+        "cloud",
+        "private",
+        "servers"
+      ],
+      "cloud": "false",
+      "server": "true",
+      "groups": [
+        "Status",
+        "Browser",
+        "Desktops",
+        "Browser profiles"
+      ],
+      "cloudForms": 0,
+      "serverForms": 1,
+      "width": 430,
+      "documentWidth": 430,
+      "overflow": false
+    }
+  ],
+  "providerRequests": [
+    {
+      "method": "GET",
+      "pathname": "/sandboxes"
+    },
+    {
+      "method": "GET",
+      "pathname": "/sandboxes"
+    },
+    {
+      "method": "GET",
+      "pathname": "/sandboxes"
+    },
+    {
+      "method": "GET",
+      "pathname": "/sandboxes"
+    },
+    {
+      "method": "GET",
+      "pathname": "/sandboxes"
+    },
+    {
+      "method": "GET",
+      "pathname": "/sandboxes"
+    },
+    {
+      "method": "GET",
+      "pathname": "/sandboxes"
+    },
+    {
+      "method": "GET",
+      "pathname": "/sandboxes"
+    },
+    {
+      "method": "GET",
+      "pathname": "/sandboxes"
+    },
+    {
+      "method": "GET",
+      "pathname": "/sandboxes"
+    },
+    {
+      "method": "GET",
+      "pathname": "/sandboxes"
+    },
+    {
+      "method": "GET",
+      "pathname": "/sandboxes"
+    },
+    {
+      "method": "GET",
+      "pathname": "/sandboxes"
+    }
+  ],
+  "status": "passed"
+}

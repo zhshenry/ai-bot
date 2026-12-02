@@ -4,7 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ManagedDesktopBridge, ManagedDesktopState } from "../../../../electron/managed-desktop.mjs";
 import { setLocale } from "@/lib/i18n";
 
-const fixture = vi.hoisted(() => ({ values: [] as unknown[], index: 0, effects: [] as EffectCallback[] }));
+const fixture = vi.hoisted(() => ({ values: [] as unknown[], index: 0, effects: [] as EffectCallback[], portalOrigin: "https://admin.example.test" }));
+vi.mock("@/lib/onboarding", async (original) => ({
+  ...await original<typeof import("@/lib/onboarding")>(),
+  get DEFAULT_ADMIN_ORIGIN() { return fixture.portalOrigin; },
+}));
 vi.mock("react", async (original) => ({
   ...(await original<typeof import("react")>()),
   useState: (initial: unknown) => {
@@ -68,7 +72,7 @@ async function mount(state: ManagedDesktopState = { status: "signed-out" }) {
 
 const connecting: ManagedDesktopState = {
   status: "connecting",
-  enrollment: { userCode: "ABCDE-FGHIJ", verificationUri: "https://admin.openmausbot.com/enroll?code=ABCDE-FGHIJ", expiresAt: Date.now() + 60_000 },
+  enrollment: { userCode: "ABCDE-FGHIJ", verificationUri: "https://admin.example.test/enroll?code=ABCDE-FGHIJ", expiresAt: Date.now() + 60_000 },
 };
 const connected: ManagedDesktopState = {
   status: "connected",
@@ -85,6 +89,7 @@ beforeEach(() => {
   fixture.values = [];
   fixture.index = 0;
   fixture.effects = [];
+  fixture.portalOrigin = "https://admin.example.test";
   unsubscribe = vi.fn();
   push = () => {};
   onOpenSettings.mockReset();
@@ -114,7 +119,7 @@ describe("organisation sign-in row in the welcome flow", () => {
     expect(render().html).toBe("");
     await mount();
     const html = render().html;
-    expect(html).toContain("Using MausBot at work?");
+    expect(html).toContain("Using AI Bot at work?");
     expect(html).toContain("Sign in with your organization.");
     expect(html).toContain("Other Admin address");
     expect(bridge.begin).not.toHaveBeenCalled();
@@ -122,13 +127,23 @@ describe("organisation sign-in row in the welcome flow", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("signs in to the default Admin once, then follows the browser step to connected", async () => {
+  it("opens Settings when no default Admin is configured without starting enrollment", async () => {
+    fixture.portalOrigin = "";
+    await mount();
+    button("Sign in")!.props.onClick!();
+    await flush();
+    expect(onOpenSettings).toHaveBeenCalledOnce();
+    expect(bridge.begin).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("signs in to a configured Admin once, then follows the browser step to connected", async () => {
     await mount();
     const signIn = button("Sign in")!;
     signIn.props.onClick!();
     signIn.props.onClick!();
     await flush();
-    expect(bridge.begin).toHaveBeenCalledExactlyOnceWith({ portalOrigin: "https://admin.openmausbot.com" });
+    expect(bridge.begin).toHaveBeenCalledExactlyOnceWith({ portalOrigin: "https://admin.example.test" });
 
     let html = render().html;
     expect(html).toContain("Finish in your browser");
@@ -152,7 +167,7 @@ describe("organisation sign-in row in the welcome flow", () => {
     button("Cancel sign-in")!.props.onClick!();
     await flush();
     expect(bridge.cancelEnrollment).toHaveBeenCalledOnce();
-    expect(render().html).toContain("Using MausBot at work?");
+    expect(render().html).toContain("Using AI Bot at work?");
   });
 
   it("sends another Admin address to Settings instead of asking here", async () => {

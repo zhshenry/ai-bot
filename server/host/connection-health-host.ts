@@ -20,7 +20,7 @@ import type { TeamConnectionsHost } from "./team-connections-host.ts";
 
 type Bot = {
   name: string; hidden?: boolean; movedTo?: unknown; defaultBot?: { person?: string };
-  composio?: boolean; connectorTools?: Record<string, unknown>; connectorScopes?: { apps: Record<string, unknown> };
+  connectorTools?: Record<string, unknown>; connectorScopes?: { apps: Record<string, unknown> };
 };
 type OAuth = Pick<McpOAuthManager, "authState" | "tokenRefused" | "endsAt">;
 
@@ -108,8 +108,7 @@ export function createConnectionHealthHost<B extends Bot>(deps: ConnectionHealth
   }) : null;
 
   const teamBots = () => deps.bots().filter(isTeamBot);
-  const usesApp = (bot: B, slug: string) => bot.composio !== false
-    && (!bot.connectorScopes || Object.hasOwn(bot.connectorScopes.apps, slug))
+  const usesApp = (bot: B, slug: string) => (!bot.connectorScopes || Object.hasOwn(bot.connectorScopes.apps, slug))
     && (bot.connectorTools === undefined || Object.hasOwn(bot.connectorTools, slug));
 
   const status = (view: ConnectionHealthView): ConnectionStatus => ({

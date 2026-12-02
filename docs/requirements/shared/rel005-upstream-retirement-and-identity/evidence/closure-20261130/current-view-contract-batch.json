@@ -1,0 +1,69 @@
+{
+  "baseline": "f4b981532f43ae22d62a4906e089daf4a8d81824",
+  "local": {
+    "files": 22,
+    "passed": 178,
+    "failed": 0,
+    "skipped": 0,
+    "typecheck": "passed",
+    "lint": "passed",
+    "mode": "Complete DOM and static-render component files."
+  },
+  "sourceFingerprints": {
+    "src/components/ApprovalCard.test.ts": "f00eaa164e1b30bb99149f557621c44dc566389503e631d1d7b2246b76ed207a",
+    "src/components/BotSettingsDialog.caption.test.ts": "72a409acdfc618ec9f11c7b8e880d012416a8ed0a0a39fbb114028507da46dd8",
+    "src/components/BotSettingsDialog.library.test.ts": "0eed8fc5b0a2602cd16671d33232dc48ece638932015c7517f2bb2eb8865bc18",
+    "src/components/CallView.availability.test.ts": "dda080a829d15bd4cca2008be71434decadd5852b607b4727fea0203fe6844a9",
+    "src/components/ClaudeBedrock.test.ts": "a5f589e738d40d9226c157784f14eb40fe0eb0de155225cb2a609629e156187b",
+    "src/components/EmailMailbox.test.ts": "4b0f2ad632f055d3a613f955db8f26fbcbed768eee503b2f5d06d4d1e5b32c77",
+    "src/components/FailedTurnRow.place.test.ts": "47086bc0645543836db7841524463822af49025029eeba4b77462ed64d470788",
+    "src/components/FirstReplyRescueRow.test.ts": "53cae5b87ec66085e7292f61975a289ad4a2c40f97a3b51bf319fffc4893ae18",
+    "src/components/GroupView.test.ts": "576928e54eaff046dfd11e4a4bcf5d9e9dc10116af791bf0562af8710bed9ec2",
+    "src/components/HomeScreen.test.ts": "daab8b468ae4e26ffac07474e81b74f6c0bb46a3a1defd7c3a42f6ca713beb3c",
+    "src/components/LinkHoverCard.test.ts": "56a6ac5eda3f0b364f8e789d88aaf56a58c6043e51ac00f8a24e422ee3fb3884",
+    "src/components/LiveCallBar.render.test.ts": "e5f58bc5809b8a1b0f7b6131a867e2adff157a4959cea2c5f9439dd71bfc2645",
+    "src/components/MoveToTeam.test.ts": "e6d5c685d6cc390d59d028842c02fdd2b4bc308c39b68c68328cb5311f2efa94",
+    "src/components/PluginsPanel.i18n.test.ts": "f996f261e5086781cd46fcb8e83033f937208561a39c4f0b68e712f87c2cc079",
+    "src/components/SettingsModal.search.test.ts": "ad6b8bac0893b287610496c81126814189bef9deb5ab2c78202bf297c8eed2fe",
+    "src/components/TeamOwner.test.ts": "08172cec82a64dc904394ca133aff9608d2a46400bb0ea05579f3e6d4285b836",
+    "src/components/bot-panel/DetailsTab.test.ts": "df87fbda7e944615ae4bb06299511ec567f96fbeb745dabed10e59a31161679e",
+    "src/components/bot-settings/sections.test.ts": "32c04a1f65242b790468fd0c1fb0fe64ddfdfda8f3e88fd349f5e78767175b98",
+    "src/components/bot-settings/useBotApps.dom.test.ts": "cbfbb5cdda6725ef880c4d6ca07632d633bdc7d603f3254a49bef6e0140945fd",
+    "src/components/browser/ChromeRow.test.ts": "2c3afeeea8a8731e19d4b22b81860ef077a9d35e897186958f18b2b1fb7e7693",
+    "src/components/cloud-welcome/WelcomeBring.test.ts": "6c24af8b98945e9904bef2268cd196c9a10094ad9b009389e20e5f31903f8528",
+    "src/components/model-picker-reasoning.test.ts": "9704b35779a6c024bdecfcc664058ab05578418ff5b543e634d904c6f6632f01"
+  },
+  "receipts": {
+    "current-ui-final.json": "779052ccd0bf1b2d330943ae2a3a064f21fb047306f71c38ed8d737dc72844c2",
+    "current-ui-typecheck.log": "728b59aba9d9069aaa45728cad8219dcc0c583cdd22e92487ec7e5bc448625b0",
+    "current-ui-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "boundaries": {
+    "productionUiModified": false,
+    "noNewSkips": true,
+    "teamSharingAndPermissionCoverageRetained": true,
+    "retiredFeaturesNotRestored": true,
+    "actualPanelNavigationClicks": true,
+    "rootSync": true,
+    "fullWindowsRerunAfterBatch": false,
+    "installationExecuted": false,
+    "welinkDeferred": true,
+    "released": false
+  },
+  "rootValidation": {
+    "passed": 5,
+    "failed": 0,
+    "report": "current-view-root-navigation-final.json",
+    "sha256": "8f076c3a969f9f6707dede70fb225607e0c68069e5571ed66524d702c9923022",
+    "preservedParallelSource": {
+      "src/components/bot-panel/PanelShell.tsx": "9ec2ea822c992f4be917d10b1fe3717b808d79881c5776e56be549add9e20366",
+      "src/components/bot-panel/DetailsTab.tsx": "16974898460bd7089e62ad7cafa48b1867d206935dac17dab391c5ec0bb8296a",
+      "src/components/bot-panel/page-registry.ts": "332e75e29930b16ca456a92938a77300853c0ba79eaeff3f8641d125f76acd0c"
+    },
+    "adaptedTest": {
+      "path": "src/components/BotSettingsDialog.library.test.ts",
+      "sha256": "26a2640dd8c44142da643158efc8e9c7fa5934a4643179fb124fd24952070521"
+    },
+    "fullRootTypecheckClaimed": false
+  }
+}

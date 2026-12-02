@@ -1,5 +1,20 @@
 # Verifying AI Bot
 
+手动网址快捷入口退役、旧记录保留及聊天页面固定保留见 [2026-11-29 常用网页退役验收](../requirements/shared/rel005-upstream-retirement-and-identity/qa.md#常用网页退役)。
+
+AI 图像、语音、实时通话及高级设置的单层卡片、分隔行和同行操作见 [2026-11-29 布局验收](../requirements/shared/rel005-upstream-retirement-and-identity/qa.md#ai-设置卡片层级)。
+
+收件箱「最近已读」命名、纯欢迎对话过滤及发送消息后恢复正常展示见 [2026-11-29 隔离验收](../requirements/shared/rel005-upstream-retirement-and-identity/qa.md#收件箱最近已读)。
+
+当前入口、内部命名和退役能力以 [REL005 清理验收](../requirements/shared/rel005-upstream-retirement-and-identity/qa.md) 为准。下面的带日期记录保存当时事实，不能用于恢复已下线的设备配对、旧反馈或上游安装流程；当前隔离验证命令使用 `pnpm control:ai-bot`。
+
+已移除的文件引用使用删除线，并注明不能作为当前验证入口；代码块内的命令仍按可执行内容检查，不以删除线豁免。没有随仓归档的历史截图或附件明确标为“未归档”，不作为当前通过证据。当前链接、命令、源码和接口引用继续逐项检查。
+
+[文档入口](../README.md) · [需求总表与资料规则](../requirements/README.md) · [本次文档整理验收](../requirements/shared/rel004-requirements-and-documentation/qa.md)
+
+根目录分组、构建输出统一、可选扫描与赞助配置移除，以及空间占用分析见
+[2026-11-29 项目目录整理](project-layout-20261129.md)。
+
 根目录预览入口整理、开发指引来源与缓存位置调整见[2026-11-29 清理核查](root-preview-cleanup-20261129.md)。
 
 Windows v0.1.0 的发行来源、真实安装、完整文件校验和未通过的回归见[2026-11-29 发布验收](release-v0.1.0-20261129.md)。
@@ -7,9 +22,11 @@ Windows v0.1.0 的发行来源、真实安装、完整文件校验和未通过�
 AI Bot 的 Pi 主运行时、CLI 应用和持续聊天改造见[本地验收记录](ai-bot-pi-runtime.md)。
 本机电脑授权在 Vault 解锁期间丢失的修复、OpenMausBot 源码对照和隔离截图工具验收见[启动授权同步](desktop-computer-grant-20261129.md)。
 AI Bot 的当前产品文案、Bot 身份与兼容名称边界见[品牌文案验收](ai-bot-branding.md)。
+侧栏 Bot 菜单按截图移除指定操作、空「更多」入口和多余分隔线见[菜单精简验收](sidebar-menu-20261129.md)。
 默认数据目录统一为 `.aibot` 的行为与隔离启动结果见[数据目录验收](aibot-data-dir-20261128.md)。
 Windows Codex Desktop 与独立 CLI 的发现、来源选择及模拟委派见[Codex Desktop 验收](codex-desktop-20261129.md)。
 Windows Cursor、DSH 和 Claude Code 的桌面引擎发现、来源选择及模拟委派见[三家 Desktop 连接验收](native-desktop-20261129.md)。
+CLI 与桌面端内置引擎的独立连接、旧来源迁移和最新界面结果见 [REL006 验收](../requirements/shared/rel006-native-cli-and-desktop-connections/qa.md)；当前两组分开管理。
 内置 Skills 的中文触发、当前产品说明、旧指南移除与 Pi USB 手机工具链路见[Skills 整理验收](builtin-skills-20261129.md)。
 国内图片、语音回复及实时通话供应商补齐见[2026-11-28 国内服务验收](domestic-services-20261128.md)。
 国内图片单图编辑与图生图补齐见[2026-11-28 图片编辑验收](native-image-edits-20261128.md)。
@@ -17,7 +34,7 @@ Windows Cursor、DSH 和 Claude Code 的桌面引擎发现、来源选择及模�
 普通答复归并为选择／填写两类后的类型清单、兼容行为与验证见[答复卡片归并](answer-card-consolidation-20261128.md)。
 设置、右侧 Bot 面板精简及服务退役见[2026-11-28 验收记录](settings-consolidation-20261128.md)；当前完成数量、逐条状态与上游依赖修复见[完成度复核](settings-completion-audit-20261128.md)。
 
-AI Bot has one development control surface: `pnpm control:omb`. This local
+AI Bot has one development control surface: `pnpm control:ai-bot`. This local
 command alias runs the headless verbs (docs/headless-cli.md), which call the
 MCP tools in `scripts/mcp-server.ts`, so verification uses the same URL
 validation, task pinning, bounded transcripts, wait states, and redaction as
@@ -29,7 +46,7 @@ external MCP clients and scripts.
 
 参考 OnoSan 接入本产品 GitHub Releases、手动重启安装与便携包更新边界见[2026-11-29 自动更新验收](github-updates-20261129.md)。该记录更新了此前“自有更新尚未接入”的源码状态，正式跨版本安装仍须在发版后验收。
 
-反馈公网接收与 GitHub 建单的[2026-11-29 真实核查](feedback-live-20261129.md)：公网通信、现有 App 鉴权正常；生产接收端仍拒绝 `ai_bot`，尚未入库或建单，未在本轮部署修复。
+反馈公网接收与 GitHub 建单的[2026-11-29 真实核查与修复](feedback-live-20261129.md)：生产接收端已支持 `ai_bot`，服务器持久化、唯一私有 Issue、客户端回执及同编号去重通过真实验收；测试单已关闭，WeLink 与 GrokBot 接管仍未验收。
 
 AI Bot 的 16 套模板适配与导入验证见[模板适配记录](ai-bot-template-adaptation.md)。
 
@@ -38,29 +55,39 @@ AI Bot 的 16 套模板适配与导入验证见[模板适配记录](ai-bot-templ
 Start a fixture in one terminal:
 
 ```sh
-node --experimental-strip-types scripts/control-omb.ts launch
+node --experimental-strip-types scripts/control-ai-bot.ts launch
 ```
 
 Run the foreground launcher directly rather than through `pnpm`; this ensures
 it receives Ctrl-C and can stop its child before removing the temporary data.
 
-It gives the child a temporary data directory and home, chooses a free
-harness/webhook port pair, installs only the repository's fake engine, prints
-the URL, PID, data directory, and persistent log path, then stays attached to
-that exact child. The parent shell and the user's OpenMausBot data are
-untouched. Only `FAKE_CLAUDE_*` variables cross from the launcher's
-environment into that child, so a recipe can script the fake engine's mode,
-replies and tool calls without writing a wrapper CLI. Live calls add one
-exception: `OMB_OPENAI_LIVE_URL` crosses when it is a loopback
+The launcher gives the child a temporary home and data directory and chooses
+free harness/webhook ports. Ordinary Bot turns use the real Pi SDK with the
+repository's loopback model fixture. Native CLI application tests use owned
+stand-ins separately; their launch records do not represent Pi turns. The
+printed URL, PID and persistent log belong to that exact child. The user's
+running app and personal data stay outside the fixture.
+
+Scripted Pi evidence in `room-plan.json.evidence.jsonl` records the actual SDK
+prompt and tool result. Tool entries contain `message` and the matching runtime
+`event`, bound by thread, instance and tool-call ID; read `event.ok` and
+`event.output`. Do not construct a CLI launch record or an MCP response envelope
+for an in-process Pi turn. Required context, unexpected extra turns and tool
+failures must fail the fixture unless the plan explicitly expects that failure.
+
+Use the current launcher and its explicit test options to script replies,
+gates and tool calls. A historical fake CLI setting does not switch the
+primary chat runtime. For Live calls, `AI_BOT_OPENAI_LIVE_URL` is forwarded only
+when it is a loopback
 `http://127.0.0.1:PORT` (the fake GPT-Live that
 `node --experimental-strip-types server/testing/fake-openai-live.ts` prints),
-and `OMB_OPENAI_LIVE_KEY` crosses only with it, so that key can only ever
+and `AI_BOT_OPENAI_LIVE_KEY` crosses only with it, so that key can only ever
 reach the fake.
 
 Pass the printed URL explicitly from a second terminal:
 
 ```sh
-pnpm control:omb doctor --url http://127.0.0.1:PORT
+pnpm control:ai-bot doctor --url http://127.0.0.1:PORT
 ```
 
 Mutating commands refuse silent port discovery. This prevents a verification
@@ -140,7 +167,7 @@ Use only mapped, tested commands:
 - [Spend cap and sell prices](spend-cap.md)
 - [Enterprise layer loading and license expiry](enterprise-license.md)
 
-`control-omb ui` ([Chat UI, driven headlessly](chat-ui.md)) drives the real
+`control-ai-bot ui` ([Chat UI, driven headlessly](chat-ui.md)) drives the real
 renderer in a headless Chrome by accessible name, so composer sends, transcript
 rows, tool chips and server feature flags are provable from the command line.
 Other renderer-only behavior—Settings, sidebar drag-and-drop, the VM modal, the
@@ -275,7 +302,7 @@ in a disposable workspace with synthetic data.
 
 The [people invitation fixture](people.md) checks hosted workspace sign-in,
 roles and device revocation through the real HTTP API with a stubbed email
-service. It does not drive the People settings UI through `control-omb`.
+service. It does not drive the People settings UI through `control-ai-bot`.
 
 The [sidebar fixture](sidebar.md) checks archive and delete confirmations, their
 default focus, keyboard wrapping and focus return against two disposable bots;
@@ -311,7 +338,7 @@ interrupting a newer request.
 
 The [Live calls fixture](live-calls.md) checks the call id on spoken requests,
 the one "call" row a finished call leaves, its generated title and the desktop's
-record row, against the fake GPT-Live in a disposable workspace. `control-omb`
+record row, against the fake GPT-Live in a disposable workspace. `control-ai-bot`
 cannot start a call, so the recipe also calls the harness's own routes. It
 proves no real audio, OpenAI key or phone.
 
@@ -408,3 +435,9 @@ removes only its temporary data directory. The server log remains at the
 printed path. Never kill processes by name and never delete a broad temp root.
 
 桌面灵动岛、主 Bot 对话、私有反馈及发版工作协议迁移见 [2026-11-28 迁移验收](island-feedback-release-20261128.md)。
+
+## 补充验收记录
+
+- [AI 服务设置验证](ai-service-settings.md)
+- [AI Bot MCP 页面排版验收](design-qa.md)
+- [国内图片接入验收](domestic-images-20261128.md)

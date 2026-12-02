@@ -8,14 +8,14 @@ import { HEADLESS_VERB_NAMES, routeCli, usage } from "./cli-usage.ts";
 
 const PLACEHOLDERS: Record<string, string> = {
   "https://…": "https://maus.example.com", "<id>": "a1", ID: "a1", NAME: "kitchen", FILE: "team.yaml", EMAIL: "you@example.com",
-  HOST: "maus.example.com", DIR: "/tmp/omb", N: "8800", CODE: "ABCD-EFGH-JKLM", BOT: "Chief", URL: "https://maus.example.com", "…": "",
+  HOST: "maus.example.com", DIR: "/tmp/aibot", N: "8800", CODE: "ABCD-EFGH-JKLM", BOT: "Chief", URL: "https://maus.example.com", "…": "",
 };
 
-/** Each `openmausbot …` a line prints, up to the end of the command (two spaces, a quote, a comma or the line's end). */
+/** Each `aibot …` a line prints, up to the end of the command (two spaces, a quote, a comma or the line's end). */
 function printedCommands(text: string): string[][] {
   const found: string[][] = [];
   for (const line of text.split("\n")) {
-    for (const match of line.matchAll(/(?:npx )?openmausbot((?: (?!openmausbot)[^\s,;()`'"]+)*)/g)) {
+    for (const match of line.matchAll(/(?:npx )?ai-bot((?: (?!ai-bot)[^\s,;()`'"]+)*)/g)) {
       const words = match[1]!.trim().split(/\s+/).filter(Boolean).map((word) => PLACEHOLDERS[word] ?? word.replace(/[.:]$/, "")).filter(Boolean);
       if (words.length && !/[[\]|]/.test(words.join(" "))) found.push(words);
     }
@@ -34,10 +34,10 @@ function accepted(words: string[]): string | null {
 describe("printed commands", () => {
   const now = Date.parse("2026-11-07T10:00:00");
   const outputs = [
-    pairingBlock({ code: "ABCD-EFGH-JKLM", expiresAt: now + 600_000, chatOnly: false, link: "https://maus.example.com/pair#code=ABCD-EFGH-JKLM", prefix: "openmausbot", now }),
-    pairingBlock({ code: "ABCD-EFGH-JKLM", expiresAt: now + 600_000, chatOnly: false, link: null, localLink: "http://127.0.0.1:8799/pair#code=X", prefix: "openmausbot", now }),
-    noRouteLines(8799, "openmausbot").join("\n"),
-    reachLines("public-url", "https://maus.example.com", 8799, "openmausbot", { ok: false, kind: "unreachable", reason: "connection refused" }).join("\n"),
+    pairingBlock({ code: "ABCD-EFGH-JKLM", expiresAt: now + 600_000, chatOnly: false, link: "https://maus.example.com/pair#code=ABCD-EFGH-JKLM", prefix: "ai-bot", now }),
+    pairingBlock({ code: "ABCD-EFGH-JKLM", expiresAt: now + 600_000, chatOnly: false, link: null, localLink: "http://127.0.0.1:8799/pair#code=X", prefix: "ai-bot", now }),
+    noRouteLines(8799, "ai-bot").join("\n"),
+    reachLines("public-url", "https://maus.example.com", 8799, "ai-bot", { ok: false, kind: "unreachable", reason: "connection refused" }).join("\n"),
     browserSignInLines("http://127.0.0.1:8799/pair#code=X", "X", now),
     formatSessions([{ id: "a1", label: "phone", scopes: ["client"], lastSeenAt: now, expiresAt: now }], now),
   ];
@@ -52,9 +52,9 @@ describe("printed commands", () => {
     let command: string | null = null;
     const checked: string[] = [];
     for (const line of usage().split("\n")) {
-      const head = /^ {2}openmausbot ([a-z][a-z-]*)/.exec(line);
+      const head = /^ {2}ai-bot ([a-z][a-z-]*)/.exec(line);
       if (head) command = head[1]!;
-      else if (!/^ {10,}/.test(line) || /^ {2}openmausbot -/.test(line)) command = null;
+      else if (!/^ {10,}/.test(line) || /^ {2}ai-bot -/.test(line)) command = null;
       if (!command || HEADLESS_VERB_NAMES.has(command) || command === "fleet" || command === "sentinel") continue;
       for (const [flag] of line.matchAll(/--[a-z][a-z-]*/g)) {
         const bare = accepted([command, flag]);
@@ -64,11 +64,16 @@ describe("printed commands", () => {
         checked.push(`${command} ${flag}`);
       }
     }
-    expect(checked).toEqual(expect.arrayContaining(["serve --lan", "serve --public-url", "pair --phone", "pair --ttl", "account --email", "account --relay"]));
+    expect(checked).toEqual(expect.arrayContaining(["serve --port", "serve --data-dir", "serve --label", "pair --label", "pair --ttl", "pair --public-url"]));
   });
 
   it("writes commands the way the CLI was started", () => {
-    expect(usage("npx openmausbot")).toContain("  npx openmausbot pair  [--label NAME]");
-    expect(noRouteLines(8799, "docker compose exec omb openmausbot").join("\n")).toContain("docker compose exec omb openmausbot serve --lan");
+    expect(usage("pnpm bot")).toContain("  pnpm bot pair  [--label NAME]");
+    expect(noRouteLines(8799, "docker compose exec aibot ai-bot").join("\n")).toContain("docker compose exec aibot ai-bot serve --lan");
+  });
+  it("keeps retired phone and relay switches rejected and out of the setup directions", () => {
+    for (const flag of ["--phone", "--relay", "--tunnel"]) expect(parseArgs(["serve", flag], {})).toHaveProperty("error");
+    expect(noRouteLines(8799, "ai-bot").join("\n")).not.toMatch(/--tunnel|free MausBot/);
+    expect(usage()).not.toMatch(/npm install -g|npx ai-bot|pair.*--phone/);
   });
 });

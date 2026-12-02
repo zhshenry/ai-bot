@@ -59,9 +59,9 @@ describe("NewMessagesDivider", () => {
   it("draws two accent hairlines around a small label, named for screen readers", () => {
     const html = renderToStaticMarkup(createElement(NewMessagesDivider, { fading: false }));
     expect(html).toContain('role="separator"');
-    expect(html).toContain('aria-label="New messages"');
+    expect(html).toContain('aria-label="Unread messages"');
     expect(html).toContain('aria-hidden="true"');
-    expect(html).toContain(">New<");
+    expect(html).toContain(">Unread messages<");
     expect(html).toContain("text-[11px]");
     expect(html).toContain("text-accent-text");
     expect(html.match(/h-px flex-1/g)).toHaveLength(2);

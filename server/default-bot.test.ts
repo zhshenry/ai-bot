@@ -45,6 +45,8 @@ describe("MausBot, every person's helper", () => {
     const maus = placeMausBots(again)[0]!;
     expect(maus).toMatchObject({ name: "AI Bot", color: "chrome", chiefOfStaff: true, defaultBot: {} });
     expect(intros(again, maus)).toHaveLength(1);
+    expect(intros(again, maus)[0]?.text).not.toContain("taking a look around");
+    expect(intros(again, maus)[0]?.card?.subtitle).not.toContain("follow up");
   });
 
   it.each(["MausBot", "OnOBot"])("renames an existing default %s without replacing its identity, history or hidden state", (legacyName) => {
@@ -229,16 +231,17 @@ describe("MausBot, every person's helper", () => {
     expect(mdb.attentionRows(0).filter((row) => row.kind === "options")).toEqual([]);
   });
 
-  it("is hidden, never deleted or archived, and a hidden MausBot is never made again", () => {
+  it("rejects sidebar hiding and protects the default bot while retaining legacy records", () => {
     const store = new Store(selection);
     const maus = boot(store)!;
     const other = store.createBot({ name: "Writer" });
     expect(() => store.deleteBot(maus.id)).toThrow(`${DEFAULT_BOT_NAME} can't be deleted or archived`);
     expect(store.bot(maus.id)).toBeTruthy();
-    expect(defaultBotPatchRefusal(maus, { hidden: true })).toContain(`Show ${DEFAULT_BOT_NAME} in the sidebar`);
-    expect(defaultBotPatchRefusal(other, { sidebarHidden: true })).toMatch(/Only the default bot/);
+    expect(defaultBotPatchRefusal(maus, { hidden: true })).toContain("Remove its default bot status first");
+    expect(defaultBotPatchRefusal(other, { sidebarHidden: true })).toBe("Sidebar hiding is not supported.");
     expect(defaultBotPatchRefusal(maus, { sidebarHidden: "yes" })).toBe("sidebarHidden must be true or false");
-    expect(defaultBotPatchRefusal(maus, { sidebarHidden: true })).toBeNull();
+    expect(defaultBotPatchRefusal(maus, { sidebarHidden: true })).toBe("Sidebar hiding is not supported.");
+    expect(defaultBotPatchRefusal(maus, { sidebarHidden: false })).toBeNull();
     store.patchBot(maus.id, { sidebarHidden: true });
     const restarted = new Store(selection);
     boot(restarted);
@@ -294,17 +297,19 @@ describe("MausBot, every person's helper", () => {
     expect(store.bots).toHaveLength(3);
   });
 
-  it("holds a Chief's tools, never more than its member: a User's MausBot holds none", () => {
+  it("shares basic Bot tools across roles while thread retry remains a Chief tool", () => {
     const store = new Store(selection);
     const place = boot(store)!;
     const member = ensureDefaultBot(store, { dataDir: DATA_DIR, person: "user@example.com", team: "Acme" })!;
     const admin = ensureDefaultBot(store, { dataDir: DATA_DIR, person: "admin@example.com", team: "Acme" })!;
-    const tools = (bot: BotRecord) => availableTools(catalogProfileFromEnv({ OMB_CHIEF_OF_STAFF: chiefLevel(bot) ? "1" : "0", OMB_BOT_ID: bot.id })).map((tool) => tool.name);
-    expect(tools(place)).toEqual(expect.arrayContaining(["create_bot", "propose_team_setup", "retry_thread", "manage_room"]));
+    const tools = (bot: BotRecord) => availableTools(catalogProfileFromEnv({ AI_BOT_CHIEF_OF_STAFF: chiefLevel(bot) ? "1" : "0", AI_BOT_BOT_ID: bot.id })).map((tool) => tool.name);
+    expect(tools(place)).toEqual(expect.arrayContaining(["create_bot", "retry_thread", "manage_room"]));
+    expect(tools(place)).not.toContain("propose_team_setup");
     expect([chiefLevel(member), chiefLevel(admin)]).toEqual([false, false]);
     readTeamRolesWith((email) => email === "admin@example.com" ? "admin" : email === "user@example.com" ? "member" : null);
     expect([chiefLevel(member), chiefLevel(admin)]).toEqual([false, true]);
-    expect(tools(member)).not.toContain("create_bot");
+    expect(tools(member)).toContain("create_bot");
+    expect(tools(member)).not.toContain("retry_thread");
     expect(tools(admin)).toContain("create_bot");
   });
 
@@ -316,7 +321,7 @@ describe("MausBot, every person's helper", () => {
       let status = 0;
       await moveKindsRoute(deps(store), { path: "/api/cloud-send/kind", method: "PUT", url: new URL("http://127.0.0.1/api/cloud-send/kind"), auth: {} as never, req: {} as never,
         res: { setHeader() {} } as never, json: ((_res: unknown, code: number) => { status = code; }) as never,
-        readBody: (async () => ({ v: 1, key: `bot:${id}`, dataDir: "/Users/amit/.openmausbot", record, ...(computer ? { computer } : {}), ...extra })) as never });
+        readBody: (async () => ({ v: 1, key: `bot:${id}`, dataDir: "/Users/amit/.aibot", record, ...(computer ? { computer } : {}), ...extra })) as never });
       return status;
     }
     const fields = (bot: Record<string, unknown>) => Object.fromEntries(MOVE_BOT_FIELDS.map((name) => [name, bot[name] ?? null]));

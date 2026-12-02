@@ -1,13 +1,15 @@
+import { isNativeOfficeWrite } from "../../shared/native-office.ts";
 // Per-turn ask gate. Register before publishing: a harness listener may answer synchronously.
-import { newId, type RequestOutcome } from "../contracts.ts";
+import { newId, type RequestOutcome, type RuntimeEvent } from "../contracts.ts";
 import { floorBlockForToolCall, type FloorBlock } from "../safety-floor-gate.ts";
 import type { AskQuestion } from "../../shared/ask-question.ts";
 import type { ChatToolCallView } from "./chat-mcp-tools.ts";
 import { REFUSED_NEXT_STEP } from "../reply-habits.ts";
+import { isRideTransaction } from "../ride-mcp.ts";
 
 /** `grant`: what "Always allow this session" would keep allowed; absent when the card can only allow once. */
-interface Ask { id: string; tool: string; summary: string; grant?: string }
-type Source = "user" | "timeout" | "system";
+interface Ask { id: string; tool: string; summary: string; grant?: string; requiresExplicitApproval?: true }
+type Source = Extract<RuntimeEvent, { type: "request.resolved" }>["source"];
 
 interface Card {
   kind: "permission" | "question";
@@ -42,13 +44,15 @@ export function createChatToolApproval(options: {
     /** The floor's block, already logged, for a call this gate would answer itself (Full access or a kept session
      * allow), or null. A card a person answers is never touched. */
     floored(call: { full: boolean; threadId: string; botId?: string; shown: ChatToolCallView; summary?: string }): FloorBlock | null {
-      if (!call.shown.ask || !(call.full || covered(call.shown.grant))) return null;
+      if (!call.shown.ask || call.shown.alwaysConfirm || !(call.full || covered(call.shown.grant))) return null;
       return floorBlockForToolCall({ threadId: call.threadId, botId: call.botId, tool: call.shown.title, summary: call.summary, input: call.shown.input });
     },
-    ask(tool: string, summary: string, grant?: string): Promise<boolean> {
-      if (closed || options.signal.aborted) return Promise.resolve(false);
+    ask(tool: string, summary: string, grant?: string, id: string = newId(), explicit = false): Promise<boolean> {
+      if (closed || options.signal.aborted || pending.has(id)) return Promise.resolve(false);
+      const requiresExplicitApproval = explicit || isRideTransaction(tool) || isNativeOfficeWrite(tool);
+      if (requiresExplicitApproval) grant = undefined;
       if (covered(grant)) return Promise.resolve(true);
-      const ask: Ask = { id: newId(), tool, summary, ...(grant !== undefined && options.granted ? { grant } : {}) };
+      const ask: Ask = { id, tool, summary, ...(grant !== undefined && options.granted ? { grant } : {}), ...(requiresExplicitApproval ? { requiresExplicitApproval: true } : {}) };
       return new Promise((resolve) => {
         let timer: ReturnType<typeof setTimeout>;
         const card: Card = {
@@ -72,9 +76,9 @@ export function createChatToolApproval(options: {
         options.open(ask);
       });
     },
-    question(tool: string, summary: string, questions: AskQuestion[]): Promise<string | null> {
-      if (closed || options.signal.aborted) return Promise.resolve(null);
-      const ask = { id: newId(), tool, summary };
+    question(tool: string, summary: string, questions: AskQuestion[], id: string = newId()): Promise<string | null> {
+      if (closed || options.signal.aborted || pending.has(id)) return Promise.resolve(null);
+      const ask = { id, tool, summary };
       return new Promise((resolve) => {
         const card: Card = {
           kind: "question",
@@ -93,6 +97,9 @@ export function createChatToolApproval(options: {
         options.signal.addEventListener("abort", abort, { once: true });
         options.openQuestion(ask, questions);
       });
+    },
+    settle(id: string, behavior: "allow" | "deny" | "answer", source: Source) {
+      pending.get(id)?.finish(source, { allowed: behavior === "allow" });
     },
     answer(id: string, behavior: "allow" | "deny" | "answer", message?: string, always?: boolean): RequestOutcome {
       const card = pending.get(id);

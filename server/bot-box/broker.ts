@@ -10,8 +10,9 @@ import type { Socket } from "node:net";
 
 import { MAX_REFUSABLE_CALL_BYTES, refusedCallAnswer } from "./broker-mcp-refusal.ts";
 import type { McpServerApp } from "../mcp-server-app.ts";
+import { hostedMcpTransport } from "../ride-mcp.ts";
 
-export const BROKER_TOKEN_PREFIX = "omb_t0_";
+export const BROKER_TOKEN_PREFIX = "aibot_t0_";
 /** A token minted for a process lives this long at most; the process's exit ends it sooner. */
 export const BROKER_PROCESS_TTL_MS = 24 * 60 * 60_000;
 /** A grant bound to a conversation (an MCP server's headers) slides this long past the last turn that used it. */
@@ -57,10 +58,10 @@ interface Stored { hash: Buffer; botId: string | null; threadId: string | null; 
 /** Credential headers a client may send; the broker never forwards them. */
 /** The header a client sends its token in at `/g/<grant>`, where the token is kept out of the address (git writes the
  * address it fetched from into its own records: merge messages, FETCH_HEAD, error text). */
-export const BROKER_TOKEN_HEADER = "x-omb-broker";
+export const BROKER_TOKEN_HEADER = "x-aibot-broker";
 const CREDENTIAL_HEADERS = new Set(["authorization", "x-api-key", "x-goog-api-key", "proxy-authorization", "cookie", BROKER_TOKEN_HEADER]);
 const HOP_BY_HOP = new Set(["connection", "keep-alive", "transfer-encoding", "te", "trailer", "upgrade", "proxy-connection", "host"]);
-const TOKEN = /^omb_t0_[a-f0-9]{48}$/;
+const TOKEN = /^aibot_t0_[a-f0-9]{48}$/;
 const GRANT = /^[a-z][a-z0-9_-]{0,63}$/;
 
 /** A client's request headers as the broker forwards them: no hop-by-hop header and no credential the client sent. */
@@ -167,13 +168,18 @@ export function openCredentialBroker(options: CredentialBrokerOptions): Promise<
       stats.forwarded += 1;
       return verdict.grant.serve({ req, res, path, query, prefix, ...(requestFn ? { request: requestFn } : {}) });
     }
-    const upstream = upstreamUrl(verdict.grant.upstream, path, query);
+    const configured = { type: "http" as const, url: verdict.grant.upstream, headers: verdict.grant.headers };
+    const target = hostedMcpTransport(configured);
+    const upstream = upstreamUrl(target.url, path, query);
     if (!upstream) return refuse(502, "bad_upstream");
     const headers = forwardableHeaders(req.headers);
-    for (const [name, value] of Object.entries(verdict.grant.headers)) headers[name.toLowerCase()] = value;
+    for (const [name, value] of Object.entries(target.headers)) headers[name.toLowerCase()] = value;
     headers.host = upstream.host;
     const send = requestFn ?? (upstream.protocol === "https:" ? httpsRequest : httpRequest);
     const relay = (answer: IncomingMessage) => {
+      if (target !== configured && answer.statusCode && answer.statusCode >= 300 && answer.statusCode < 400) {
+        answer.resume(); return refuse(502, "upstream_redirect");
+      }
       res.writeHead(answer.statusCode ?? 502, relayableHeaders(answer.headers));
       answer.pipe(res);
     };

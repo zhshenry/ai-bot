@@ -1,0 +1,13 @@
+{
+  "removed": [
+    "research"
+  ],
+  "retained": [
+    "coder",
+    "writer",
+    "checker",
+    "analyst",
+    "design-critic"
+  ],
+  "allRetainedRolesUnchanged": true
+}

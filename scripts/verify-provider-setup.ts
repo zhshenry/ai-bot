@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { InstanceInfo } from "../src/state/store.tsx";
-import { launchVerificationServer } from "./control-omb.ts";
+import { launchVerificationServer } from "./control-ai-bot.ts";
 import { mountPreview } from "./testing/preview-fixture.ts";
-import { ensureUiBrowser, sessionEnv, agentBrowser } from "./testing/control-omb-ui.ts";
+import { ensureUiBrowser, sessionEnv, agentBrowser } from "./testing/control-ai-bot-ui.ts";
 
 const fixture = await launchVerificationServer();
 const engine: InstanceInfo = {

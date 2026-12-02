@@ -1,0 +1,32 @@
+{
+  "status": "passed",
+  "scope": "Isolated HOME, data and Electron profile; official GitHub origin intercepted by an owned loopback MCP fixture. Actual Pi SDK with loopback model. No real GitHub token, repository or model API.",
+  "checks": [
+    "Developer tools contains one GitHub card with official logo and PAT instructions. Escape clears an unsaved token; invalid PAT stays disabled; retry encrypts the valid token, probes and enables the official endpoint without exposing it in listings.",
+    "Actual Pi reads a synthetic issue and creates exactly one after approval. Denied second creation never reaches GitHub; normal Bot approval settings govern writes.",
+    "Per-Bot access is changed from the GitHub card. The next real Pi turn has no GitHub tools after revocation; the global connection remains available.",
+    "English dark 430px layout wraps Developer tools without overflow. Category-scoped search and connected inventory work; disconnect deletes the saved GitHub connection and local token reference."
+  ],
+  "pageErrors": [],
+  "fixture": {
+    "url": "http://127.0.0.1:28167",
+    "pid": 26992,
+    "dataDir": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\rel007-github-20261202\\temp\\aibot-verify-data-OMwaRx",
+    "logPath": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\rel007-github-20261202\\temp\\aibot-verification-evidence\\server-1796174146440-63644.log"
+  },
+  "writes": [
+    {
+      "method": "create",
+      "owner": "fixture",
+      "repo": "demo",
+      "title": "APPROVED"
+    }
+  ],
+  "rejectedTokens": 1,
+  "rpcMethods": [
+    "initialize",
+    "tools/list",
+    "tools/call"
+  ],
+  "fixtureDataRemoved": true
+}

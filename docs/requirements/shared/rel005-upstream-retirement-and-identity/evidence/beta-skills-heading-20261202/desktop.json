@@ -1,0 +1,30 @@
+{
+  "groups": [
+    {
+      "color": "rgba(28, 28, 28, 0.68)",
+      "fontSize": "13px",
+      "fontWeight": "400",
+      "height": 18.00373077392578,
+      "lineHeight": "18px",
+      "text": "浏览器",
+      "width": 39.58721923828125,
+      "x": 763.95751953125,
+      "y": 257.04290771484375
+    },
+    {
+      "color": "rgba(28, 28, 28, 0.68)",
+      "fontSize": "13px",
+      "fontWeight": "400",
+      "height": 18.00373077392578,
+      "lineHeight": "18px",
+      "text": "技能学习与共享",
+      "width": 92.35074615478516,
+      "x": 763.95751953125,
+      "y": 393.0270385742187
+    }
+  ],
+  "height": 1075,
+  "oldDescriptionPresent": false,
+  "scrollWidth": 1910,
+  "width": 1910
+}

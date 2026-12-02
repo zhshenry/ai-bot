@@ -38,8 +38,8 @@ afterEach(() => {
   setLocale("en");
 });
 
-describe("German approval cards", () => {
-  it("renders a pending command approval in German", () => {
+describe("Chinese approval cards", () => {
+  it("renders a pending command approval in Chinese", () => {
     setLocale("zh");
     const { message } = commandApproval();
 
@@ -48,12 +48,12 @@ describe("German approval cards", () => {
       message,
     }));
 
-    expect(markup).toContain("Mochi möchte einen Befehl ausführen");
+    expect(markup).toContain("Mochi 想执行命令");
     expect(markup).toContain('class="sr-only"');
     expect(markup).toContain("正在等待你在下方回答");
   });
 
-  it("renders a denied command approval in German", () => {
+  it("renders a denied command approval in Chinese", () => {
     setLocale("zh");
     const { message } = commandApproval("deny");
 
@@ -62,7 +62,7 @@ describe("German approval cards", () => {
     expect(markup).toContain("已拒绝");
   });
 
-  it("renders the pending approval strip in German", () => {
+  it("renders the pending approval strip in Chinese", () => {
     setLocale("zh");
     const { pending } = commandApproval();
 
@@ -72,23 +72,23 @@ describe("German approval cards", () => {
       index: 1,
     }));
 
-    expect(markup).toContain('aria-label="Ausstehende Freigabe"');
+    expect(markup).toContain('aria-label="待批准"');
     expect(markup).toContain("待批准");
-    expect(markup).toContain("2 von 3");
+    expect(markup).toContain("第 2 / 3 条");
     expect(markup).toContain("请求批准命令");
-    expect(markup).toContain('aria-label="Details zur Freigabe prüfen"');
+    expect(markup).toContain('aria-label="待查看的批准详情"');
   });
 
-  it("speaks a command approval in German", () => {
+  it("speaks a command approval in Chinese", () => {
     setLocale("zh");
     const { pending } = commandApproval();
 
     expect(spokenApprovalPrompt(pending, "Mochi")).toBe(
-      "Mochi möchte einen Befehl ausführen. pnpm test. Soll ich das erlauben?",
+      "Mochi 想执行命令。pnpm test。我要允许吗？",
     );
   });
 
-  it("renders command approval actions in German", () => {
+  it("renders command approval actions in Chinese", () => {
     setLocale("zh");
     const { pending } = commandApproval();
 
@@ -111,10 +111,6 @@ describe("German approval cards", () => {
   });
 });
 
-/**
- * pt-BR needs another shape for skill approvals: "Should I {action} it?" takes an enclitic pronoun, so the action
- * strings carry it ("atualizá-la").
- */
 function skillUpdateApproval(): Pending {
   const message: Message = {
     id: "skill-update-card",
@@ -149,8 +145,8 @@ function skillUpdateApproval(): Pending {
   };
 }
 
-describe("Brazilian Portuguese approval cards", () => {
-  it("renders a pending command approval in Brazilian Portuguese", () => {
+describe("Chinese approval cards with authored titles and wire options", () => {
+  it("renders a pending command approval in Chinese", () => {
     setLocale("zh");
     const { message } = commandApproval();
 
@@ -159,12 +155,12 @@ describe("Brazilian Portuguese approval cards", () => {
       message,
     }));
 
-    expect(markup).toContain("Mochi quer executar um comando");
+    expect(markup).toContain("Mochi 想执行命令");
     expect(markup).toContain('class="sr-only"');
     expect(markup).toContain("正在等待你在下方回答");
   });
 
-  it("renders a denied command approval in Brazilian Portuguese", () => {
+  it("renders a denied command approval in Chinese", () => {
     setLocale("zh");
     const { message } = commandApproval("deny");
 
@@ -173,7 +169,7 @@ describe("Brazilian Portuguese approval cards", () => {
     expect(markup).toContain("已拒绝");
   });
 
-  it("renders the pending approval strip in Brazilian Portuguese", () => {
+  it("renders the pending approval strip in Chinese", () => {
     setLocale("zh");
     const { pending } = commandApproval();
 
@@ -183,27 +179,27 @@ describe("Brazilian Portuguese approval cards", () => {
       index: 1,
     }));
 
-    expect(markup).toContain('aria-label="Aprovação pendente"');
+    expect(markup).toContain('aria-label="待批准"');
     expect(markup).toContain("待批准");
-    expect(markup).toContain("2 de 3");
+    expect(markup).toContain("第 2 / 3 条");
     expect(markup).toContain("请求批准命令");
-    expect(markup).toContain('aria-label="Detalhes da aprovação para revisar"');
+    expect(markup).toContain('aria-label="待查看的批准详情"');
   });
 
-  it("speaks a command approval in Brazilian Portuguese", () => {
+  it("speaks a command approval in Chinese", () => {
     setLocale("zh");
     const { pending } = commandApproval();
 
     expect(spokenApprovalPrompt(pending, "Mochi")).toBe(
-      "Mochi quer executar um comando. pnpm test. Devo permitir?",
+      "Mochi 想执行命令。pnpm test。我要允许吗？",
     );
   });
 
   it.each([
-    ["enable", "Turn on", "Ligar"],
-    ["update", "Change", "Alterar"],
-    ["remove", "Remove", "Remover"],
-  ] as const)("localizes the spoken and visible MCP %s actions while preserving wire options", (action, english, portuguese) => {
+    ["enable", "Turn on", "Ligar", "开启"],
+    ["update", "Change", "Alterar", "更改"],
+    ["remove", "Remove", "Remover", "移除"],
+  ] as const)("localizes the spoken and visible MCP %s actions while preserving wire options", (action, english, authoredTitle, chinese) => {
     const { pending } = commandApproval();
     const card = pending.message.card!;
     card.title = `${english} linear?`;
@@ -211,20 +207,20 @@ describe("Brazilian Portuguese approval cards", () => {
     card.mcpRequest = { requestId: "mcp-request", botId: "bot-1", threadId: "thread-1", action, name: "linear", targetHash: "0".repeat(64) };
     expect(spokenApprovalPrompt(pending, "Mochi")).toBe(`Mochi: ${english} linear? Review the details and choose ${english} or Cancel.`);
     setLocale("zh");
-    card.title = `${portuguese} linear?`;
-    expect(spokenApprovalPrompt(pending, "Mochi")).toBe(`Mochi: ${portuguese} linear? Confira os detalhes e escolha ${portuguese} ou Cancelar.`);
+    card.title = `${authoredTitle} linear?`;
+    expect(spokenApprovalPrompt(pending, "Mochi")).toBe(`Mochi：${authoredTitle} linear? 请查看详情，然后选择${chinese}或取消。`);
     const markup = renderToStaticMarkup(createElement(StoreProvider, null, createElement(PendingApprovalActions, {
       pending, threadId: "thread-1", onCancelTurn: () => undefined,
     })));
-    expect(markup).toContain(`>${portuguese}</button>`);
-    expect(markup).toContain(">Cancelar</button>");
+    expect(markup).toContain(`>${chinese}</button>`);
+    expect(markup).toContain(">取消</button>");
     expect(card.options).toEqual([english]);
   });
 
   it.each([
     [false, "Apply setup", "应用设置"],
     [true, "Delete bot", "删除机器人"],
-  ] as const)("localizes team setup actions with deletion=%s without translating wire options", (deletion, english, portuguese) => {
+  ] as const)("localizes team setup actions with deletion=%s without translating wire options", (deletion, english, chinese) => {
     const { pending } = commandApproval();
     const card = pending.message.card!;
     card.title = "Review this change?";
@@ -237,25 +233,25 @@ describe("Brazilian Portuguese approval cards", () => {
     expect(spokenApprovalPrompt(pending, "Mochi")).toBe(`Mochi: Review this change? Review the details and choose ${english} or Cancel.`);
     setLocale("zh");
     card.title = "Revisar esta alteração?";
-    expect(spokenApprovalPrompt(pending, "Mochi")).toBe(`Mochi: Revisar esta alteração? Confira os detalhes e escolha ${portuguese} ou Cancelar.`);
+    expect(spokenApprovalPrompt(pending, "Mochi")).toBe(`Mochi：Revisar esta alteração? 请查看详情，然后选择${chinese}或取消。`);
     const markup = renderToStaticMarkup(createElement(StoreProvider, null, createElement(PendingApprovalActions, {
       pending, threadId: "thread-1", onCancelTurn: () => undefined,
     })));
-    expect(markup).toContain(`>${portuguese}</button>`);
-    expect(markup).toContain(">Cancelar</button>");
+    expect(markup).toContain(`>${chinese}</button>`);
+    expect(markup).toContain(">取消</button>");
     expect(card.options).toEqual([english, "Cancel"]);
   });
 
-  it("speaks a skill approval with the pronoun attached to the verb", () => {
+  it("speaks a Chinese skill approval while preserving its authored title", () => {
     setLocale("zh");
 
     expect(spokenApprovalPrompt(skillUpdateApproval(), "Mochi")).toBe(
-      "Mochi pergunta: Atualizar a habilidade \"lancar-despesa\"? "
-        + "Confira a habilidade na tela. Devo atualizá-la?",
+      "Mochi 询问：Atualizar a habilidade \"lancar-despesa\"? "
+        + "请在屏幕上查看该技能。我要更新它吗？",
     );
   });
 
-  it("renders command approval actions in Brazilian Portuguese", () => {
+  it("renders command approval actions in Chinese", () => {
     setLocale("zh");
     const { pending } = commandApproval();
 

@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "scope": "Disposable home/data/profile, real Pi SDK and official Feishu SDK, both using local protocol fixtures. No real account or message.",
+  "checks": [
+    "Chinese Settings connect and pairing flow; encrypted secret cleared from the form; stranger message never invokes Pi.",
+    "Real Pi turn replies over official Feishu SDK; native question answered in Feishu; dedicated Ask thread despite desktop Full; CLI/app tools unavailable and desktop history excluded.",
+    "Duplicate events ignored across reconnects; status and persisted non-vault configuration contain no credential plaintext.",
+    "English dark Settings at 430px with no horizontal overflow.",
+    "Revoked accounts return to pairing; disconnect removes credentials and account access."
+  ],
+  "errors": [],
+  "fixture": {
+    "url": "http://127.0.0.1:27422",
+    "pid": 50340,
+    "dataDir": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\rel007-feishu-20261201\\temp\\aibot-verify-data-gNysXO",
+    "logPath": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\rel007-feishu-20261201\\temp\\aibot-verification-evidence\\server-1796135549289-23736.log"
+  },
+  "thread": {
+    "threadId": "c4e07f00-6232-4f2c-9a97-deba9e3519b4",
+    "approvalMode": "ask",
+    "botApprovalMode": "full",
+    "historyIsolated": true
+  }
+}

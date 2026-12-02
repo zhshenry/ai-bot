@@ -31,7 +31,7 @@ pnpm exec vitest run src/components/inbox/InboxReading.dom.test.ts src/component
 
 ## The rail, in a real build
 
-`scripts/verify-place-inbox-rail.mjs` runs the packaged app, production main process and all, on a GitHub macOS runner
+旧 macOS 验证脚本已移除，下面仅记录当时方法，不属于当前 Windows 安装验收：该脚本曾运行 the packaged app, production main process and all, on a GitHub macOS runner
 (the `inbox-rail-check.yml` workflow, which lives only on the `ci/inbox-rail-check` branch and runs on a push there or by hand). It refuses to run anywhere else,
 because it edits `/etc/hosts` and trusts a throwaway certificate. A synthetic Admin and synthetic Clouds answer at their real
 addresses over real TLS, and a bot on the synthetic Claude CLI asks a real question on the real local server.

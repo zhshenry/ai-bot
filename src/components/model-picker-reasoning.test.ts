@@ -14,7 +14,7 @@ describe("a thinking choice's words", () => {
   it("are the app's own on the chat engine, in the reader's language", () => {
     expect(variantLabel({ id: "on", label: "On" }, "openai-compat")).toBe("On");
     setLocale("zh");
-    expect(variantLabel({ id: "on", label: "On" }, "openai-compat")).toBe("On");
+    expect(variantLabel({ id: "on", label: "On" }, "openai-compat")).toBe("开启");
     expect(variantLabel({ id: "off", label: "Off" }, "openai-compat")).toBe("关闭");
     expect(variantLabel({ id: "low", label: "Low" }, "openai-compat")).toBe("低");
   });

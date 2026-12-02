@@ -1,0 +1,1416 @@
+{
+  "date": "2026-12-01",
+  "staticMetrics": {
+    "date": "2026-12-01",
+    "parsedFiles": 3252,
+    "definitions": 31875,
+    "parameterizedDefinitions": 1914,
+    "cloneGroups": 17,
+    "cloneDefinitions": 36,
+    "sameContextCloneGroups": 0,
+    "sourceAssertionDefinitions": 184,
+    "classAssertionDefinitions": 1632,
+    "noDirectAssertionDefinitions": 26
+  },
+  "costs": {
+    "previous": {
+      "run": 46572870688,
+      "fileCount": 2845,
+      "cases": 39929,
+      "fileMs": 7271579.302001953,
+      "caseMs": 7239915.969799939,
+      "statuses": {
+        "passed": {
+          "cases": 38328,
+          "ms": 4820695.298299985
+        },
+        "skipped": {
+          "cases": 1041,
+          "ms": 0
+        },
+        "failed": {
+          "cases": 557,
+          "ms": 2419220.671499998
+        },
+        "todo": {
+          "cases": 3,
+          "ms": 0
+        }
+      },
+      "concentration": [
+        {
+          "files": 10,
+          "cases": 859,
+          "ms": 2473568.780029297,
+          "share": 0.3401694016248016
+        },
+        {
+          "files": 20,
+          "cases": 1508,
+          "ms": 3523754.6342773438,
+          "share": 0.48459275322861595
+        },
+        {
+          "files": 50,
+          "cases": 3032,
+          "ms": 4955952.164306641,
+          "share": 0.6815510026745094
+        },
+        {
+          "files": 100,
+          "cases": 4829,
+          "ms": 5921166.480712891,
+          "share": 0.814288923326838
+        }
+      ],
+      "subsets": [
+        {
+          "label": "under-1s",
+          "files": 2433,
+          "cases": 27848,
+          "ms": 265374.8928222656
+        },
+        {
+          "label": "at-least-30s",
+          "files": 47,
+          "cases": 2755,
+          "ms": 4868584.942871094
+        },
+        {
+          "label": "at-least-60s",
+          "files": 29,
+          "cases": 1930,
+          "ms": 4125568.129638672
+        }
+      ],
+      "failedTimeShare": 0.33415037986509233,
+      "slowFailedCases": 72,
+      "explicitTimeoutCases": 243,
+      "slowest": [
+        {
+          "file": "server/index.test.ts",
+          "cases": 332,
+          "ms": 338349.31689453125,
+          "failed": 43,
+          "failedMs": 119832.80120000012,
+          "caseMs": 337958.6955999999,
+          "skipped": 8,
+          "status": "failed"
+        },
+        {
+          "file": "server/bot-link/link.test.ts",
+          "cases": 48,
+          "ms": 284369.7312011719,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 284357.5244,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/long-running-chief.e2e.test.ts",
+          "cases": 9,
+          "ms": 272072.11279296875,
+          "failed": 8,
+          "failedMs": 266448.0725,
+          "caseMs": 272059.4074,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/surface-pins.e2e.test.ts",
+          "cases": 13,
+          "ms": 268630.68408203125,
+          "failed": 10,
+          "failedMs": 230579.10020000002,
+          "caseMs": 268621.4887,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/independent-threads-api.test.ts",
+          "cases": 16,
+          "ms": 260243.54174804688,
+          "failed": 15,
+          "failedMs": 257392.04220000003,
+          "caseMs": 260224.0082,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/group-local-vm.e2e.test.ts",
+          "cases": 52,
+          "ms": 257121.912109375,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 257103.3658000001,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/drivers/codex.test.ts",
+          "cases": 339,
+          "ms": 227719.88159179688,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 227687.2289000003,
+          "skipped": 3,
+          "status": "passed"
+        },
+        {
+          "file": "electron/speech.test.mjs",
+          "cases": 20,
+          "ms": 200073.56420898438,
+          "failed": 5,
+          "failedMs": 200064.7087,
+          "caseMs": 200064.7087,
+          "skipped": 15,
+          "status": "failed"
+        },
+        {
+          "file": "server/room-roots.e2e.test.ts",
+          "cases": 15,
+          "ms": 195864.57836914062,
+          "failed": 5,
+          "failedMs": 111343.80360000001,
+          "caseMs": 195855.00530000002,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/runtime-roots.e2e.test.ts",
+          "cases": 15,
+          "ms": 169123.45703125,
+          "failed": 10,
+          "failedMs": 138917.8636,
+          "caseMs": 169122.7145,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/drivers/claude.test.ts",
+          "cases": 280,
+          "ms": 135055.46459960938,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 135026.79149999982,
+          "skipped": 11,
+          "status": "passed"
+        },
+        {
+          "file": "tests/evals/evals.test.ts",
+          "cases": 7,
+          "ms": 132267.28833007812,
+          "failed": 4,
+          "failedMs": 110644.29749999999,
+          "caseMs": 132259.7037,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/cloud-computer-wake.test.ts",
+          "cases": 21,
+          "ms": 117848.82153320312,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 117846.20659999999,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/workspace-backup.test.ts",
+          "cases": 53,
+          "ms": 106690.9609375,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 106687.97699999997,
+          "skipped": 4,
+          "status": "passed"
+        },
+        {
+          "file": "server/drivers/acp/live-reply-matrix.test.ts",
+          "cases": 182,
+          "ms": 101638.48828125,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 101611.23450000012,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "tests/evals/runners/run-skill-bench.test.ts",
+          "cases": 19,
+          "ms": 98361.47778320312,
+          "failed": 1,
+          "failedMs": 98327.2379,
+          "caseMs": 98347.09450000002,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/voice-notes.e2e.test.ts",
+          "cases": 12,
+          "ms": 95167.84838867188,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 95156.73749999999,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/cloud-computer-tools.test.ts",
+          "cases": 42,
+          "ms": 91736.38842773438,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 91720.03239999998,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/post-to-room.test.ts",
+          "cases": 24,
+          "ms": 91647.1328125,
+          "failed": 4,
+          "failedMs": 78012.4679,
+          "caseMs": 91644.87730000005,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/spend-cap-api.test.ts",
+          "cases": 9,
+          "ms": 79771.98315429688,
+          "failed": 9,
+          "failedMs": 79771.3914,
+          "caseMs": 79771.3914,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/cloud-lending.e2e.test.ts",
+          "cases": 6,
+          "ms": 78624.33959960938,
+          "failed": 4,
+          "failedMs": 68447.76259999999,
+          "caseMs": 78615.21239999999,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/steer-queue.test.ts",
+          "cases": 45,
+          "ms": 70943.88916015625,
+          "failed": 5,
+          "failedMs": 60670.794499999996,
+          "caseMs": 61937.1346,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/checkpoints.test.ts",
+          "cases": 35,
+          "ms": 69792.6748046875,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 69790.21160000001,
+          "skipped": 1,
+          "status": "passed"
+        },
+        {
+          "file": "server/drivers/acp/acp.test.ts",
+          "cases": 230,
+          "ms": 69459.04418945312,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 69437.81660000006,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/desktop-computer.e2e.test.ts",
+          "cases": 3,
+          "ms": 66021.66650390625,
+          "failed": 2,
+          "failedMs": 57179.0545,
+          "caseMs": 66020.98060000001,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "src/components/background-turn.render-count.test.ts",
+          "cases": 19,
+          "ms": 63164.621337890625,
+          "failed": 3,
+          "failedMs": 10874.34249999999,
+          "caseMs": 63159.439399999996,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/thread-capacity-api.test.ts",
+          "cases": 10,
+          "ms": 62296.7373046875,
+          "failed": 10,
+          "failedMs": 62291.64530000001,
+          "caseMs": 62291.64530000001,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/comms.test.ts",
+          "cases": 30,
+          "ms": 61289.8369140625,
+          "failed": 18,
+          "failedMs": 51660.427299999996,
+          "caseMs": 51693.3136,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/shared-computers.test.ts",
+          "cases": 44,
+          "ms": 60220.685546875,
+          "failed": 4,
+          "failedMs": 60039.34449999999,
+          "caseMs": 60210.310399999995,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/git/working-copy-state.test.ts",
+          "cases": 32,
+          "ms": 59038.890625,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 59035.325600000004,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/boat-recovery.test.ts",
+          "cases": 46,
+          "ms": 55805.571044921875,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 55800.586,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/drivers/antigravity.test.ts",
+          "cases": 80,
+          "ms": 54525.573486328125,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 54520.64599999998,
+          "skipped": 2,
+          "status": "passed"
+        },
+        {
+          "file": "server/checkpoints-perf.test.ts",
+          "cases": 32,
+          "ms": 54490.42529296875,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 54486.81729999999,
+          "skipped": 1,
+          "status": "passed"
+        },
+        {
+          "file": "server/drivers/openai-chat-tools.test.ts",
+          "cases": 243,
+          "ms": 47652.7255859375,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 47633.77769999999,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/drivers/chat-mcp-tools.test.ts",
+          "cases": 141,
+          "ms": 47526.334716796875,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 47517.02219999997,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/drivers/acp/shared-process.test.ts",
+          "cases": 20,
+          "ms": 43018.656982421875,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 43017.623,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/workspace-backup-workflow.test.ts",
+          "cases": 2,
+          "ms": 40371.97412109375,
+          "failed": 1,
+          "failedMs": 29285.9741,
+          "caseMs": 40371.855299999996,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/browser/egress/hostile-pages.e2e.test.ts",
+          "cases": 6,
+          "ms": 38758.082275390625,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 38757.627100000005,
+          "skipped": 1,
+          "status": "passed"
+        },
+        {
+          "file": "server/session-credentials.e2e.test.ts",
+          "cases": 3,
+          "ms": 38593.0244140625,
+          "failed": 3,
+          "failedMs": 38593.292499999996,
+          "caseMs": 38593.292499999996,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/org-library.test.ts",
+          "cases": 36,
+          "ms": 35628.408203125,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 35623.544799999996,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/drivers/pi.test.ts",
+          "cases": 103,
+          "ms": 35130.538330078125,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 35125.30950000003,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/boat-command.test.ts",
+          "cases": 17,
+          "ms": 34870.0146484375,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 34868.183699999994,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/guarded-messages-api.test.ts",
+          "cases": 8,
+          "ms": 33256.852783203125,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 33255.48879999999,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/setup-import.e2e.test.ts",
+          "cases": 6,
+          "ms": 31417.63623046875,
+          "failed": 3,
+          "failedMs": 22854.091800000002,
+          "caseMs": 27914.9609,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/headless-cli.e2e.test.ts",
+          "cases": 4,
+          "ms": 31128.118408203125,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 31128.4009,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/routes/desktop-viewer.test.ts",
+          "cases": 31,
+          "ms": 31125.723388671875,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 31123.2317,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/cloud-home-server.test.ts",
+          "cases": 15,
+          "ms": 30678.2626953125,
+          "failed": 8,
+          "failedMs": 30154.822999999993,
+          "caseMs": 30676.701899999993,
+          "skipped": 1,
+          "status": "failed"
+        },
+        {
+          "file": "server/mcp-remote-proxy.test.ts",
+          "cases": 41,
+          "ms": 29751.27197265625,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 29748.199900000014,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/browser-runtime.test.ts",
+          "cases": 101,
+          "ms": 29427.582275390625,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 29418.706600000005,
+          "skipped": 1,
+          "status": "passed"
+        },
+        {
+          "file": "server/runtime-coordinator.test.ts",
+          "cases": 135,
+          "ms": 28188.3671875,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 28182.768899999995,
+          "skipped": 0,
+          "status": "passed"
+        }
+      ],
+      "shardSpans": [
+        {
+          "file": "ai-bot-vitest-8-df62003a7a932ebc7ea7bcef2ec80cc2ebd6de18-1\\shard-8.json",
+          "startTime": 1796097811473,
+          "lastTestEnd": 1796098416404.1982,
+          "observedSpanMs": 604931.1982421875
+        },
+        {
+          "file": "ai-bot-vitest-7-df62003a7a932ebc7ea7bcef2ec80cc2ebd6de18-1\\shard-7.json",
+          "startTime": 1796097815668,
+          "lastTestEnd": 1796098563219.2883,
+          "observedSpanMs": 747551.2883300781
+        },
+        {
+          "file": "ai-bot-vitest-6-df62003a7a932ebc7ea7bcef2ec80cc2ebd6de18-1\\shard-6.json",
+          "startTime": 1796097802615,
+          "lastTestEnd": 1796098374355.8137,
+          "observedSpanMs": 571740.8137207031
+        },
+        {
+          "file": "ai-bot-vitest-5-df62003a7a932ebc7ea7bcef2ec80cc2ebd6de18-1\\shard-5.json",
+          "startTime": 1796097819930,
+          "lastTestEnd": 1796098474249.6055,
+          "observedSpanMs": 654319.60546875
+        },
+        {
+          "file": "ai-bot-vitest-4-df62003a7a932ebc7ea7bcef2ec80cc2ebd6de18-1\\shard-4.json",
+          "startTime": 1796097812525,
+          "lastTestEnd": 1796098466385.4863,
+          "observedSpanMs": 653860.486328125
+        },
+        {
+          "file": "ai-bot-vitest-3-df62003a7a932ebc7ea7bcef2ec80cc2ebd6de18-1\\shard-3.json",
+          "startTime": 1796097815235,
+          "lastTestEnd": 1796098460090.4226,
+          "observedSpanMs": 644855.4226074219
+        },
+        {
+          "file": "ai-bot-vitest-2-df62003a7a932ebc7ea7bcef2ec80cc2ebd6de18-1\\shard-2.json",
+          "startTime": 1796097813099,
+          "lastTestEnd": 1796098475576.0024,
+          "observedSpanMs": 662477.0024414062
+        },
+        {
+          "file": "ai-bot-vitest-1-df62003a7a932ebc7ea7bcef2ec80cc2ebd6de18-1\\shard-1.json",
+          "startTime": 1796097816809,
+          "lastTestEnd": 1796098350719.2861,
+          "observedSpanMs": 533910.2861328125
+        }
+      ]
+    },
+    "latest": {
+      "run": 46583274598,
+      "fileCount": 2845,
+      "cases": 39928,
+      "fileMs": 6875752.69140625,
+      "caseMs": 6846725.848200009,
+      "statuses": {
+        "passed": {
+          "cases": 38384,
+          "ms": 4772805.6029000105
+        },
+        "skipped": {
+          "cases": 1026,
+          "ms": 0
+        },
+        "failed": {
+          "cases": 515,
+          "ms": 2073920.2453000003
+        },
+        "todo": {
+          "cases": 3,
+          "ms": 0
+        }
+      },
+      "concentration": [
+        {
+          "files": 10,
+          "cases": 846,
+          "ms": 2321350.678955078,
+          "share": 0.3376140450566887
+        },
+        {
+          "files": 20,
+          "cases": 1517,
+          "ms": 3291616.2202148438,
+          "share": 0.478728128824196
+        },
+        {
+          "files": 50,
+          "cases": 2998,
+          "ms": 4609813.612792969,
+          "share": 0.6704449417668272
+        },
+        {
+          "files": 100,
+          "cases": 4762,
+          "ms": 5543552.155761719,
+          "share": 0.8062465892193011
+        }
+      ],
+      "subsets": [
+        {
+          "label": "under-1s",
+          "files": 2426,
+          "cases": 27751,
+          "ms": 256249.87377929688
+        },
+        {
+          "label": "at-least-30s",
+          "files": 42,
+          "cases": 2545,
+          "ms": 4384773.496826172
+        },
+        {
+          "label": "at-least-60s",
+          "files": 26,
+          "cases": 1848,
+          "ms": 3692357.54296875
+        }
+      ],
+      "failedTimeShare": 0.3029068625327287,
+      "slowFailedCases": 62,
+      "explicitTimeoutCases": 218,
+      "slowest": [
+        {
+          "file": "server/index.test.ts",
+          "cases": 332,
+          "ms": 287391.9934082031,
+          "failed": 43,
+          "failedMs": 114947.08800000006,
+          "caseMs": 287093.7682999997,
+          "skipped": 8,
+          "status": "failed"
+        },
+        {
+          "file": "server/long-running-chief.e2e.test.ts",
+          "cases": 9,
+          "ms": 283477.2434082031,
+          "failed": 8,
+          "failedMs": 276193.2894,
+          "caseMs": 283464.80850000004,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/independent-threads-api.test.ts",
+          "cases": 16,
+          "ms": 281817.9577636719,
+          "failed": 15,
+          "failedMs": 278223.1002,
+          "caseMs": 281799.6186,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/bot-link/link.test.ts",
+          "cases": 48,
+          "ms": 274089.63671875,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 274071.9900999999,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/surface-pins.e2e.test.ts",
+          "cases": 13,
+          "ms": 267628.0739746094,
+          "failed": 10,
+          "failedMs": 230468.31550000006,
+          "caseMs": 267611.4687000001,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/group-local-vm.e2e.test.ts",
+          "cases": 52,
+          "ms": 241130.66674804688,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 241120.04110000006,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/drivers/codex.test.ts",
+          "cases": 339,
+          "ms": 232373.87133789062,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 232346.9295999999,
+          "skipped": 3,
+          "status": "passed"
+        },
+        {
+          "file": "server/runtime-roots.e2e.test.ts",
+          "cases": 15,
+          "ms": 185974.86938476562,
+          "failed": 10,
+          "failedMs": 150284.74100000004,
+          "caseMs": 185965.0867,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/room-roots.e2e.test.ts",
+          "cases": 15,
+          "ms": 134606.94555664062,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 134615.3931,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "tests/evals/evals.test.ts",
+          "cases": 7,
+          "ms": 132859.42065429688,
+          "failed": 4,
+          "failedMs": 111530.982,
+          "caseMs": 132847.9037,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/cloud-computer-wake.test.ts",
+          "cases": 21,
+          "ms": 120129.92700195312,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 120112.11249999994,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/drivers/claude.test.ts",
+          "cases": 280,
+          "ms": 116430.03247070312,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 116407.70200000002,
+          "skipped": 11,
+          "status": "passed"
+        },
+        {
+          "file": "server/drivers/acp/live-reply-matrix.test.ts",
+          "cases": 182,
+          "ms": 101072.18896484375,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 101052.97440000012,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/checkpoints.test.ts",
+          "cases": 35,
+          "ms": 99328.19702148438,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 99318.0525,
+          "skipped": 1,
+          "status": "passed"
+        },
+        {
+          "file": "server/workspace-backup.test.ts",
+          "cases": 53,
+          "ms": 95873.31420898438,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 95874.8481,
+          "skipped": 4,
+          "status": "passed"
+        },
+        {
+          "file": "server/cloud-computer-tools.test.ts",
+          "cases": 42,
+          "ms": 91883.6328125,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 91872.29050000002,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/post-to-room.test.ts",
+          "cases": 24,
+          "ms": 90686.79663085938,
+          "failed": 4,
+          "failedMs": 77788.0401,
+          "caseMs": 90673.77629999997,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "tests/evals/runners/run-skill-bench.test.ts",
+          "cases": 19,
+          "ms": 89273.25366210938,
+          "failed": 1,
+          "failedMs": 89245.5386,
+          "caseMs": 89257.703,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/spend-cap-api.test.ts",
+          "cases": 9,
+          "ms": 85678.85595703125,
+          "failed": 9,
+          "failedMs": 85665.34330000001,
+          "caseMs": 85665.34330000001,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/cloud-lending.e2e.test.ts",
+          "cases": 6,
+          "ms": 79909.34252929688,
+          "failed": 4,
+          "failedMs": 69049.14129999999,
+          "caseMs": 79909.34469999999,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/voice-notes.e2e.test.ts",
+          "cases": 12,
+          "ms": 78959.95703125,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 78953.99529999998,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/thread-capacity-api.test.ts",
+          "cases": 10,
+          "ms": 72126.78173828125,
+          "failed": 10,
+          "failedMs": 72122.1661,
+          "caseMs": 72122.1661,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/desktop-computer.e2e.test.ts",
+          "cases": 3,
+          "ms": 63974.9501953125,
+          "failed": 2,
+          "failedMs": 55357.9097,
+          "caseMs": 63973.84189999999,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/drivers/acp/acp.test.ts",
+          "cases": 230,
+          "ms": 63334.556640625,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 63313.16480000004,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/git/working-copy-state.test.ts",
+          "cases": 32,
+          "ms": 62135.021240234375,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 62123.91239999999,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/shared-computers.test.ts",
+          "cases": 44,
+          "ms": 60210.055908203125,
+          "failed": 4,
+          "failedMs": 60030.20360000001,
+          "caseMs": 60209.22110000001,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/comms.test.ts",
+          "cases": 30,
+          "ms": 59659.797119140625,
+          "failed": 18,
+          "failedMs": 50205.40109999999,
+          "caseMs": 50232.61319999999,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/checkpoints-perf.test.ts",
+          "cases": 32,
+          "ms": 59313.473876953125,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 59309.68309999998,
+          "skipped": 1,
+          "status": "passed"
+        },
+        {
+          "file": "server/drivers/antigravity.test.ts",
+          "cases": 80,
+          "ms": 53670.522216796875,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 53665.3175,
+          "skipped": 2,
+          "status": "passed"
+        },
+        {
+          "file": "server/boat-recovery.test.ts",
+          "cases": 46,
+          "ms": 53050.20703125,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 53044.9778,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/drivers/openai-chat-tools.test.ts",
+          "cases": 243,
+          "ms": 50083.544921875,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 50066.4089,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/drivers/chat-mcp-tools.test.ts",
+          "cases": 141,
+          "ms": 48351.572509765625,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 48342.08050000001,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/guarded-messages-api.test.ts",
+          "cases": 8,
+          "ms": 44713.43310546875,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 44712.562,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "src/components/background-turn.render-count.test.ts",
+          "cases": 19,
+          "ms": 44015.543701171875,
+          "failed": 3,
+          "failedMs": 4800.337400000004,
+          "caseMs": 44013.3778,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/drivers/acp/shared-process.test.ts",
+          "cases": 20,
+          "ms": 43759.736328125,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 43756.796599999994,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/workspace-backup-workflow.test.ts",
+          "cases": 2,
+          "ms": 39724.6865234375,
+          "failed": 1,
+          "failedMs": 29002.6866,
+          "caseMs": 39724.509600000005,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/session-credentials.e2e.test.ts",
+          "cases": 3,
+          "ms": 34938.05517578125,
+          "failed": 3,
+          "failedMs": 34937.313599999994,
+          "caseMs": 34937.313599999994,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/boat-command.test.ts",
+          "cases": 17,
+          "ms": 34267.2265625,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 34266.05460000001,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/headless-cli.e2e.test.ts",
+          "cases": 4,
+          "ms": 32777.558349609375,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 32777.6809,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/routes/desktop-viewer.test.ts",
+          "cases": 31,
+          "ms": 31884.592041015625,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 31882.878499999995,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/setup-import.e2e.test.ts",
+          "cases": 6,
+          "ms": 31624.331298828125,
+          "failed": 3,
+          "failedMs": 23075.6385,
+          "caseMs": 27748.985699999997,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/cloud-home-server.test.ts",
+          "cases": 15,
+          "ms": 30581.673095703125,
+          "failed": 8,
+          "failedMs": 30108.177300000003,
+          "caseMs": 30580.808200000007,
+          "skipped": 1,
+          "status": "failed"
+        },
+        {
+          "file": "server/drivers/pi.test.ts",
+          "cases": 103,
+          "ms": 29649.11669921875,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 29643.1228,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/runtime-coordinator.test.ts",
+          "cases": 135,
+          "ms": 28305.50048828125,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 28297.621600000024,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/cloud-sync.e2e.test.ts",
+          "cases": 3,
+          "ms": 28254.524169921875,
+          "failed": 1,
+          "failedMs": 20865.5528,
+          "caseMs": 28254.4709,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "tests/evals/golden/golden.test.ts",
+          "cases": 3,
+          "ms": 28077.4169921875,
+          "failed": 1,
+          "failedMs": 28067.4169,
+          "caseMs": 28076.7132,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "tests/evals/runners/local-vm-world.test.ts",
+          "cases": 1,
+          "ms": 27986.659912109375,
+          "failed": 1,
+          "failedMs": 27986.66,
+          "caseMs": 27986.66,
+          "skipped": 0,
+          "status": "failed"
+        },
+        {
+          "file": "server/store.test.ts",
+          "cases": 163,
+          "ms": 27983.5400390625,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 27970.804200000002,
+          "skipped": 1,
+          "status": "passed"
+        },
+        {
+          "file": "server/org-library.test.ts",
+          "cases": 36,
+          "ms": 27459.4052734375,
+          "failed": 0,
+          "failedMs": 0,
+          "caseMs": 27455.305199999995,
+          "skipped": 0,
+          "status": "passed"
+        },
+        {
+          "file": "server/workspace-backup-databases.test.ts",
+          "cases": 9,
+          "ms": 27323.952392578125,
+          "failed": 1,
+          "failedMs": 6.641299999999319,
+          "caseMs": 27323.4109,
+          "skipped": 1,
+          "status": "failed"
+        }
+      ],
+      "shardSpans": [
+        {
+          "file": "ai-bot-vitest-8-e60df3d8d9bf3358c1cb6d9d9a2b48489be2dabd-1\\shard-8.json",
+          "startTime": 1796103028049,
+          "lastTestEnd": 1796103740402.66,
+          "observedSpanMs": 712353.6599121094
+        },
+        {
+          "file": "ai-bot-vitest-7-e60df3d8d9bf3358c1cb6d9d9a2b48489be2dabd-1\\shard-7.json",
+          "startTime": 1796103002410,
+          "lastTestEnd": 1796103717113.4207,
+          "observedSpanMs": 714703.4206542969
+        },
+        {
+          "file": "ai-bot-vitest-6-e60df3d8d9bf3358c1cb6d9d9a2b48489be2dabd-1\\shard-6.json",
+          "startTime": 1796102997386,
+          "lastTestEnd": 1796103502911.4658,
+          "observedSpanMs": 505525.4658203125
+        },
+        {
+          "file": "ai-bot-vitest-5-e60df3d8d9bf3358c1cb6d9d9a2b48489be2dabd-1\\shard-5.json",
+          "startTime": 1796103003707,
+          "lastTestEnd": 1796103565399.702,
+          "observedSpanMs": 561692.7019042969
+        },
+        {
+          "file": "ai-bot-vitest-4-e60df3d8d9bf3358c1cb6d9d9a2b48489be2dabd-1\\shard-4.json",
+          "startTime": 1796103000759,
+          "lastTestEnd": 1796103677938.586,
+          "observedSpanMs": 677179.5859375
+        },
+        {
+          "file": "ai-bot-vitest-3-e60df3d8d9bf3358c1cb6d9d9a2b48489be2dabd-1\\shard-3.json",
+          "startTime": 1796102994898,
+          "lastTestEnd": 1796103619152.2793,
+          "observedSpanMs": 624254.279296875
+        },
+        {
+          "file": "ai-bot-vitest-2-e60df3d8d9bf3358c1cb6d9d9a2b48489be2dabd-1\\shard-2.json",
+          "startTime": 1796102995590,
+          "lastTestEnd": 1796103536642.3677,
+          "observedSpanMs": 541052.3676757812
+        },
+        {
+          "file": "ai-bot-vitest-1-e60df3d8d9bf3358c1cb6d9d9a2b48489be2dabd-1\\shard-1.json",
+          "startTime": 1796102998363,
+          "lastTestEnd": 1796103476039.4875,
+          "observedSpanMs": 477676.4875488281
+        }
+      ]
+    }
+  },
+  "confirmedMergeCases": 6,
+  "confirmedMerges": [
+    {
+      "removableCases": 1,
+      "reason": "Same callback tokens, fixture/helper and global cleanup; the describe label changes no setup or data.",
+      "rows": [
+        {
+          "file": "scripts/release-ci.test.ts",
+          "line": 148,
+          "title": "stops on a red gate instead of retrying it",
+          "fullName": "release CI gate stops on a red gate instead of retrying it",
+          "bodyHash": "466e8b86b1629a2d4d5e8d4ea49650b29de0a1ddac454a7634693602938d501c"
+        },
+        {
+          "file": "scripts/release-ci.test.ts",
+          "line": 212,
+          "title": "still stops on the commit's red push run",
+          "fullName": "a run of Linux's shards alone is no proof still stops on the commit's red push run",
+          "bodyHash": "466e8b86b1629a2d4d5e8d4ea49650b29de0a1ddac454a7634693602938d501c"
+        }
+      ]
+    },
+    {
+      "removableCases": 1,
+      "reason": "Same callback tokens, fixture/helper and global cleanup; the describe label changes no setup or data.",
+      "rows": [
+        {
+          "file": "src/components/ApprovalCard.i18n.test.ts",
+          "line": 42,
+          "title": "renders a pending command approval in Chinese",
+          "fullName": "Chinese approval cards renders a pending command approval in Chinese",
+          "bodyHash": "3f7b00e7bd6669a37f56fb56e51282a6f8909805b45853e4ee0a6c2023418712"
+        },
+        {
+          "file": "src/components/ApprovalCard.i18n.test.ts",
+          "line": 149,
+          "title": "renders a pending command approval in Chinese",
+          "fullName": "Chinese approval cards with authored titles and wire options renders a pending command approval in Chinese",
+          "bodyHash": "3f7b00e7bd6669a37f56fb56e51282a6f8909805b45853e4ee0a6c2023418712"
+        }
+      ]
+    },
+    {
+      "removableCases": 1,
+      "reason": "Same callback tokens, fixture/helper and global cleanup; the describe label changes no setup or data.",
+      "rows": [
+        {
+          "file": "src/components/ApprovalCard.i18n.test.ts",
+          "line": 56,
+          "title": "renders a denied command approval in Chinese",
+          "fullName": "Chinese approval cards renders a denied command approval in Chinese",
+          "bodyHash": "612f323205cdb20f065556c76ff173dc2ddcd9f4142144e6538066eec0fe2afb"
+        },
+        {
+          "file": "src/components/ApprovalCard.i18n.test.ts",
+          "line": 163,
+          "title": "renders a denied command approval in Chinese",
+          "fullName": "Chinese approval cards with authored titles and wire options renders a denied command approval in Chinese",
+          "bodyHash": "612f323205cdb20f065556c76ff173dc2ddcd9f4142144e6538066eec0fe2afb"
+        }
+      ]
+    },
+    {
+      "removableCases": 1,
+      "reason": "Same callback tokens, fixture/helper and global cleanup; the describe label changes no setup or data.",
+      "rows": [
+        {
+          "file": "src/components/ApprovalCard.i18n.test.ts",
+          "line": 65,
+          "title": "renders the pending approval strip in Chinese",
+          "fullName": "Chinese approval cards renders the pending approval strip in Chinese",
+          "bodyHash": "b335561a00d8d15d4a4b137b392dcd2e42786e03f6f23e53ec7d9ba75c8cdc44"
+        },
+        {
+          "file": "src/components/ApprovalCard.i18n.test.ts",
+          "line": 172,
+          "title": "renders the pending approval strip in Chinese",
+          "fullName": "Chinese approval cards with authored titles and wire options renders the pending approval strip in Chinese",
+          "bodyHash": "b335561a00d8d15d4a4b137b392dcd2e42786e03f6f23e53ec7d9ba75c8cdc44"
+        }
+      ]
+    },
+    {
+      "removableCases": 1,
+      "reason": "Same callback tokens, fixture/helper and global cleanup; the describe label changes no setup or data.",
+      "rows": [
+        {
+          "file": "src/components/ApprovalCard.i18n.test.ts",
+          "line": 82,
+          "title": "speaks a command approval in Chinese",
+          "fullName": "Chinese approval cards speaks a command approval in Chinese",
+          "bodyHash": "619f98fa2b8673efb0252a54b108257088207887c5c98f7d5f368f3732262ab1"
+        },
+        {
+          "file": "src/components/ApprovalCard.i18n.test.ts",
+          "line": 189,
+          "title": "speaks a command approval in Chinese",
+          "fullName": "Chinese approval cards with authored titles and wire options speaks a command approval in Chinese",
+          "bodyHash": "619f98fa2b8673efb0252a54b108257088207887c5c98f7d5f368f3732262ab1"
+        }
+      ]
+    },
+    {
+      "removableCases": 1,
+      "reason": "Same callback tokens, fixture/helper and global cleanup; the describe label changes no setup or data.",
+      "rows": [
+        {
+          "file": "src/components/ApprovalCard.i18n.test.ts",
+          "line": 91,
+          "title": "renders command approval actions in Chinese",
+          "fullName": "Chinese approval cards renders command approval actions in Chinese",
+          "bodyHash": "e7a222753110fb447cbf8db9cb73afc06e3a87d023050b4c8e5d4502573b07d5"
+        },
+        {
+          "file": "src/components/ApprovalCard.i18n.test.ts",
+          "line": 254,
+          "title": "renders command approval actions in Chinese",
+          "fullName": "Chinese approval cards with authored titles and wire options renders command approval actions in Chinese",
+          "bodyHash": "e7a222753110fb447cbf8db9cb73afc06e3a87d023050b4c8e5d4502573b07d5"
+        }
+      ]
+    }
+  ],
+  "priorRetirementCandidates": 791,
+  "confirmedMergesOverlapPriorRetirement": 0,
+  "priorCandidateCaseTimeMs": 217855.29079999976,
+  "priorCandidateCaseTimeShare": 0.03009085902498669,
+  "inlineDuplicateAssertion": {
+    "file": "src/lib/glass-surface.test.ts",
+    "expression": "expect(glassPopupTopInset(\"win-caption\")).toBe(56)",
+    "note": "Two consecutive copies in one test; removing one changes assertions, not case count."
+  },
+  "changedInputsDuringAnalysis": [
+    "src/lib/bot-app-access.test.ts",
+    "src/components/McpServersPanel.embedded.test.ts",
+    "src/components/McpServersPanel.hosted.test.ts",
+    "src/components/bot-panel/page-registry.test.ts",
+    "src/components/bot-panel/panel-link.test.ts",
+    "src/components/bot-panel/PanelShell.dom.test.ts"
+  ],
+  "limitations": [
+    "Static syntax/fixture review is not mutation testing or proof of all semantic duplicates.",
+    "Source definitions differ from parameterized executed case counts.",
+    "File and case elapsed totals exclude CI queue/setup and are not wall-clock savings estimates.",
+    "Old and newer archived runs have different SHAs and some different cases; comparisons show observed patterns, not controlled benchmarks.",
+    "No test suite, user application, CI configuration or source was changed or executed by this analysis."
+  ]
+}

@@ -20,7 +20,7 @@ const { openKeySettings, requestKeyFocus } = await import("../keys/key-focus");
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root | null = null;
 let container: HTMLElement;
-const image = (extra: object = {}) => ({ primary: { provider: "openai", model: "gpt-image-2", configured: true }, fallback: null, openaiConfigured: true, ...extra });
+const image = (extra: object = {}) => ({ primary: { provider: "openai", model: "gpt-image-2", configured: true }, openaiConfigured: true, ...extra });
 async function mount(Component: ComponentType, config: object = {}) {
   fixture.config = config as ConfigStatus;
   fixture.api.mockImplementation(async () => fixture.config);
@@ -138,10 +138,10 @@ describe("functional service connections", () => {
     expect(container.textContent).toContain(t("imageGen.test.configurationOnly"));
   });
 
-  it("opens a native backup connection from its searchable credential link and removes only its image key", async () => {
+  it("opens the selected native service from its credential link and removes only its image key", async () => {
     requestKeyFocus("imageBailian");
-    await mount(ImageGenerationSettings, { imageGen: image({ fallback: { provider: "bailian", model: "qwen-image-2.0-pro", configured: true }, bailianConfigured: true }) });
-    const form = container.querySelector<HTMLFormElement>('[data-service-form="images-fallback"]')!;
+    await mount(ImageGenerationSettings, { imageGen: image({ primary: { provider: "bailian", model: "qwen-image-2.0-pro", configured: true }, bailianConfigured: true }) });
+    const form = container.querySelector<HTMLFormElement>('[data-service-form="images-primary"]')!;
     expect(form.querySelector<HTMLSelectElement>('select')!.value).toBe("bailian");
     await act(async () => form.querySelector<HTMLButtonElement>('[data-danger]')!.click());
     expect(patches()).toEqual([{ imageGen: { bailianKey: "" } }]);
@@ -170,20 +170,22 @@ describe("functional service connections", () => {
     expect(patches()).toEqual([{ imageGen: { primary: { provider: "openai", model: "gpt-image-new" } } }]);
   });
 
-  it("clears an unsaved key on provider changes and removes an overlapping backup", async () => {
+  it("clears an unsaved key when changing the selected service", async () => {
     await mount(ImageGenerationSettings, { imageGen: image({ fallback: { provider: "xai", model: "grok-image", configured: true } }) });
     const form = await edit("images-primary");
     await type(form, 'input[type="password"]', "old-draft"); await choose(form, "xai");
     expect(form.querySelector<HTMLInputElement>('input[type="password"]')!.value).toBe("");
     await submit(form); expect(patches()).toEqual([]);
     await type(form, 'input[type="password"]', "xai-new"); await submit(form);
-    expect(patches()[0]).toMatchObject({ imageGen: { primary: { provider: "xai" }, fallback: null }, xai: { key: "xai-new" } });
+    expect(patches()[0]).toMatchObject({ imageGen: { primary: { provider: "xai" } }, xai: { key: "xai-new" } });
+    expect(patches()[0].imageGen).not.toHaveProperty("fallback");
   });
 
-  it("allows a backup to be disabled without requiring hidden fields", async () => {
+  it("hides legacy backups and can disable the selected service without hidden fields", async () => {
     await mount(ImageGenerationSettings, { imageGen: image({ fallback: { provider: "gemini", model: "image", configured: true } }) });
-    const form = await edit("images-fallback"); await choose(form, "none"); await submit(form);
-    expect(patches()).toEqual([{ imageGen: { fallback: null } }]);
+    expect(container.querySelector('[data-service-edit="images-fallback"]')).toBeNull();
+    const form = await edit("images-primary"); await choose(form, "none"); await submit(form);
+    expect(patches()).toEqual([{ imageGen: { primary: { provider: "none", model: "" } } }]);
   });
 
   it("keeps live OpenRouter model suggestions and tests the saved connection", async () => {
@@ -208,12 +210,12 @@ describe("functional service connections", () => {
     expect(container.querySelector("form")).toBeNull(); expect(patches()).toHaveLength(2);
   });
 
-  it("keeps complexity controls and shows option save failures", async () => {
+  it("keeps the image count control and shows option save failures", async () => {
     await mount(ImageGenerationSettings, { imageGen: image({ primary: { provider: "openai", model: "gpt-image-2.6-flare", configured: true } }) });
-    const select = container.querySelector<HTMLSelectElement>(`select[aria-label="${t("imageGen.complexity.label")}"]`)!;
+    const select = container.querySelector<HTMLSelectElement>(`select[aria-label="${t("imageGen.maxPerTurn.label")}"]`)!;
     expect(select).not.toBeNull(); fixture.api.mockRejectedValueOnce(new Error("try later"));
-    await act(async () => { select.value = "low"; select.dispatchEvent(new Event("change", { bubbles: true })); });
-    expect(patches()).toEqual([{ imageGen: { complexity: "low" } }]); expect(container.textContent).toContain("try later");
+    await act(async () => { select.value = "2"; select.dispatchEvent(new Event("change", { bubbles: true })); });
+    expect(patches()).toEqual([{ imageGen: { maxPerTurn: 2 } }]); expect(container.textContent).toContain("try later");
   });
 
   it("saves an authenticated compatible speech service with its voice", async () => {
@@ -285,12 +287,12 @@ describe("functional service connections", () => {
     expect(patches()).toEqual([{ imageGen: { key: "" } }]); expect(container.querySelector("form")).toBeNull();
   });
 
-  it("opens the actual backup when its image key link is requested", async () => {
+  it("routes a legacy backup key link to the single connection editor without changing the saved service", async () => {
     requestKeyFocus("imageGemini");
     await mount(ImageGenerationSettings, { imageGen: image({ fallback: { provider: "gemini", model: "gemini-image", configured: true } }) });
-    expect(container.querySelector('[data-service-form="images-primary"]')).toBeNull();
-    expect(container.querySelector('[data-service-form="images-fallback"] select')?.getAttribute("disabled")).toBeNull();
-    expect(container.querySelector<HTMLSelectElement>('[data-service-form="images-fallback"] select')!.value).toBe("gemini");
+    expect(container.querySelector('[data-service-form="images-fallback"]')).toBeNull();
+    expect(container.querySelector<HTMLSelectElement>('[data-service-form="images-primary"] select')!.value).toBe("gemini");
+    expect(patches()).toEqual([]);
   });
 
   it("opens the requested speech supplier even when speech is currently off", async () => {

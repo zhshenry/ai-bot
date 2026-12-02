@@ -184,7 +184,7 @@ describe("explicit CLI application connections", () => {
     let writes = 0;
     const { base } = await serve({ cfg, registry, describeInstances: () => registry.describe(), persistProviderInstance: async (_id, instances) => { writes++;cfg.instances = instances; } }, auth);
     const patch = (body: unknown) => fetch(`${base}/api/instances/claude`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-    return { cfg, patch, writes: () => writes };
+    return { cfg, patch, base, registry, writes: () => writes };
   }
 
   it("saves explicit connections and exposes the saved flag without replacing CLI settings", async () => {
@@ -225,6 +225,25 @@ describe("explicit CLI application connections", () => {
     expect((await patch({ cli: "other-fixture" })).status).toBe(200);
     expect(cfg.instances!.claude.cliConnected).toBe(false);
     expect(cfg.instances!.claude.config).toMatchObject({ cli: "other-fixture" });
+  });
+
+  it("connects and disconnects CLI and Desktop independently and rejects a path from the other source", async () => {
+    const { cfg, patch, base, registry } = await cliConnection();
+    const desktop = "C:/Roaming/Claude/claude-code/2.1.197/claude.exe";
+    cfg.instances!["claude-desktop"] = { driver: "claudeAgent", config: { cli: desktop } };
+    await registry.load(cfg.instances!);
+    for (const id of ["claude", "claude-desktop"]) Object.assign(registry.get(id)!, { nativeConfig: () => ({ directory: "fixture-config", directoryExists: true, state: "detected" }) });
+    const desktopPatch = (body: unknown) => fetch(`${base}/api/instances/claude-desktop`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    expect((await patch({ cliConnected: true })).status).toBe(200);
+    expect((await desktopPatch({ cliConnected: true })).status).toBe(200);
+    expect(cfg.instances!.claude.cliConnected).toBe(true);
+    expect(cfg.instances!["claude-desktop"].cliConnected).toBe(true);
+    expect((await desktopPatch({ cliConnected: false })).status).toBe(200);
+    expect(cfg.instances!.claude.cliConnected).toBe(true);
+    expect(cfg.instances!["claude-desktop"].cliConnected).toBe(false);
+    expect((await patch({ cli: desktop })).status).toBe(400);
+    expect((await desktopPatch({ cli: "C:/Tools/claude.cmd" })).status).toBe(400);
+    expect(cfg.instances!["claude-desktop"].config).toEqual({ cli: desktop });
   });
 });
 

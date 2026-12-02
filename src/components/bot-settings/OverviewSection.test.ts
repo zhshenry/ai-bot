@@ -130,8 +130,8 @@ describe("the overview's reach and limits in the person's language", () => {
     setLocale("zh");
     try {
       const shown = html();
-      expect(shown).toContain("可以和它所在部门的 1 个其他机器人交谈。");
-      expect(shown).toContain("可以和它获准部门里的 3 个其他机器人交谈。");
+      expect(shown).toContain("可以和它所在分组的 1 个其他机器人交谈。");
+      expect(shown).toContain("可以和它获准分组里的 3 个其他机器人交谈。");
       expect(shown).toContain("不能主动联系其他机器人。");
       expect(shown).toContain("命令审批使用“询问”模式；已保存的权限和提供方规则仍然生效。");
     } finally {
@@ -154,13 +154,13 @@ describe("the overview's reach and limits in the person's language", () => {
     setLocale("zh");
     try {
       for (const shown of [html(older), html(newer)]) {
-        expect(shown).toContain("可以和它所在部门的 1 个其他机器人交谈。");
-        expect(shown).toContain("可以和它获准部门里的 2 个其他机器人交谈。");
-        expect(shown).toContain("作为Chefe de gabinete协调它的部门。");
+        expect(shown).toContain("可以和它所在分组的 1 个其他机器人交谈。");
+        expect(shown).toContain("可以和它获准分组里的 2 个其他机器人交谈。");
+        expect(shown).toContain("作为总BOT协调它的分组。");
       }
-      expect(html(older)).toContain("还可以协调这些部门：General, Research。");
+      expect(html(older)).toContain("还可以协调这些分组：General, Research。");
       expect(html(older)).toContain("Paused: Nightly Backup.");
-      expect(html(newer)).toContain("还可以协调这些部门：Geral, Research。");
+      expect(html(newer)).toContain("还可以协调这些分组：通用, Research。");
       expect(html(newer)).toContain("已暂停：Nightly Backup。");
     } finally {
       setLocale("en");

@@ -1,3 +1,4 @@
+import "../shared/require-supported-host.mjs";
 // Container entry: restarts the server in place on RESTART_EXIT_CODE, so a restart the server asks for keeps the container.
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, realpathSync } from "node:fs";
@@ -17,7 +18,7 @@ export function serverCommand(here: string, env: NodeJS.ProcessEnv, options: { e
   const dataDir = defaultDataDir(env, options.homes?.under, options.homes?.realHome);
   return {
     args: [...heapSizeArgs((options.box ?? boxMemory()).cgroupLimit, env.NODE_OPTIONS), cached ? bootstrap : join(here, "index.js")],
-    env: cached ? { ...env, OMB_SERVER_COMPILE_CACHE: join(dataDir, "cache", "node-compile") } : env,
+    env: cached ? { ...env, AI_BOT_SERVER_COMPILE_CACHE: join(dataDir, "cache", "node-compile") } : env,
   };
 }
 

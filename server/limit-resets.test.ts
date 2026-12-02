@@ -4,8 +4,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { codexLimitResetsAt } from "./drivers/codex-errors.ts";
-import { antigravityPlanWindows, antigravitySummaryWindows } from "./drivers/antigravity-usage-limits.ts";
-import { engineLabel, engineLimitFromUsage, LimitResetClock, nearLimitNote, UNNAMED_LIMIT_MS } from "./limit-resets.ts";
+import { engineLimitFromUsage, LimitResetClock, nearLimitNote, UNNAMED_LIMIT_MS } from "./limit-resets.ts";
 import type { RuntimeEvent } from "../shared/runtime-events.ts";
 import { parseClaudeUsage, parseCodexUsage, parseOpenCodeUsage, planAccountsFromInstances, type PlanProviderRow, type PlanUsageReport, type PlanWindows } from "./plan-usage.ts";
 
@@ -17,7 +16,7 @@ const iso = (at: number) => new Date(at).toISOString();
 
 /** A plan-usage row for one driver, named as the usage panel names it. */
 function row(id: string, driver: PlanProviderRow["driver"], windows: PlanWindows): PlanProviderRow {
-  const name = driver === "claude" ? "Claude" : driver === "codex" ? "Codex" : driver === "opencode" ? "OpenCode" : driver === "antigravity" ? "Antigravity" : "Grok";
+  const name = driver === "claude" ? "Claude" : driver === "codex" ? "Codex" : driver === "opencode" ? "OpenCode" : "Grok";
   return { id, name, driver, ok: true, error: null, ...windows };
 }
 /** As the Claude usage endpoint answers (utilization, resets_at). */
@@ -33,18 +32,6 @@ const codex = (primary: [number, number], secondary: [number, number]) => row("c
     secondary_window: { used_percent: secondary[0], limit_window_seconds: 7 * 86400, reset_at: Math.floor(secondary[1] / 1000) },
   },
 }));
-/** As Google's quota summary answers for an Antigravity sign-in: Gemini's own windows, and the allowance Claude and GPT
- * share. */
-const antigravity = (fiveHour: [number, number], weekly: [number, number], shared: [number, number] = [0, NOW + 3 * HOUR]) => row("antigravity", "antigravity",
-  antigravityPlanWindows(antigravitySummaryWindows({ groups: [
-    { displayName: "Gemini Models", buckets: [
-      { bucketId: "gemini-5h", window: "5h", remainingFraction: 1 - fiveHour[0] / 100, resetTime: iso(fiveHour[1]), description: "used" },
-      { bucketId: "gemini-weekly", window: "weekly", remainingFraction: 1 - weekly[0] / 100, resetTime: iso(weekly[1]), description: "used" },
-    ] },
-    { displayName: "Claude and GPT models", buckets: [
-      { bucketId: "3p-5h", window: "5h", remainingFraction: 1 - shared[0] / 100, resetTime: iso(shared[1]), description: "used" },
-    ] },
-  ] }, NOW)));
 const report = (...providers: PlanProviderRow[]): PlanUsageReport => ({ fetchedAt: iso(NOW), providers });
 
 describe("a Claude account's usage", () => {
@@ -168,7 +155,7 @@ describe("LimitResetClock", () => {
   const dirs: string[] = [];
   afterEach(() => {
     vi.useRealTimers();
-    delete process.env.OMB_TEST_PLAN_USAGE_FILE;
+    delete process.env.AI_BOT_TEST_PLAN_USAGE_FILE;
     for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
   });
   const accounts = [{ id: "claude", name: "Claude", driver: "claude" as const, environment: {} }];
@@ -254,10 +241,10 @@ describe("LimitResetClock", () => {
     await instance.ensureFresh();
     expect(load).toHaveBeenCalledTimes(2);
 
-    const dir = mkdtempSync(join(tmpdir(), "omb-limit-fixture-"));
+    const dir = mkdtempSync(join(tmpdir(), "aibot-limit-fixture-"));
     dirs.push(dir);
-    process.env.OMB_TEST_PLAN_USAGE_FILE = join(dir, "usage.json");
-    writeFileSync(process.env.OMB_TEST_PLAN_USAGE_FILE, JSON.stringify(report(claude([91, NOW + 5 * HOUR], [1, NOW + 90 * HOUR]))));
+    process.env.AI_BOT_TEST_PLAN_USAGE_FILE = join(dir, "usage.json");
+    writeFileSync(process.env.AI_BOT_TEST_PLAN_USAGE_FILE, JSON.stringify(report(claude([91, NOW + 5 * HOUR], [1, NOW + 90 * HOUR]))));
     const fixture = clock().instance;
     await fixture.refresh(true);
     expect(fixture.limit("claude")).toMatchObject({ usedPercent: 91, resetsAt: NOW + 5 * HOUR });
@@ -327,62 +314,6 @@ describe("LimitResetClock", () => {
 
 });
 
-describe("an Antigravity account's usage", () => {
-  const accounts = planAccountsFromInstances({ claude: { driver: "claudeAgent" }, antigravity: { driver: "antigravityAgent" } });
-
-  it("is read beside the other engines and shows Gemini's 5-hour and weekly windows", async () => {
-    const load = vi.fn(async (_asked: Array<{ id: string }>) => report(
-      claude([50, NOW + HOUR], [5, NOW + 90 * HOUR]),
-      antigravity([50, NOW + 2 * HOUR], [25, NOW + 60 * HOUR], [99, NOW + 4 * HOUR]),
-    ));
-    const instance = new LimitResetClock({ accounts: () => accounts, now: () => NOW, loadUsage: load });
-    await instance.refresh(true);
-    expect(load.mock.calls.map(([asked]) => asked.map((account) => account.id))).toEqual([["claude", "antigravity"]]);
-    expect(instance.limit("antigravity")).toEqual({
-      engine: "antigravity", name: "Antigravity", driver: "antigravity", meter: "Gemini", window: "5-hour", usedPercent: 50, resetsAt: NOW + 2 * HOUR, blocked: false,
-      windows: [{ window: "5-hour", usedPercent: 50, resetsAt: NOW + 2 * HOUR }, { window: "weekly", usedPercent: 25, resetsAt: NOW + 60 * HOUR }],
-    });
-  });
-
-  it("at Gemini's limit shows the window full and its reset, and neither holds the engine nor times its reset", () => {
-    const instance = new LimitResetClock({ accounts: () => accounts, now: () => NOW });
-    instance.noteUsage(report(antigravity([100, NOW + 2 * HOUR], [60, NOW + 60 * HOUR])));
-    expect(instance.limit("antigravity")).toMatchObject({ meter: "Gemini", window: "5-hour", usedPercent: 100, resetsAt: NOW + 2 * HOUR, blocked: false });
-    expect(instance.limit("antigravity")?.held).toBeUndefined();
-    expect(instance.blockedUntil("antigravity")).toBeNull();
-    expect(instance.blockedUntil("antigravity", "gemini-3-pro")).toBeNull();
-    expect(instance.resetAt("antigravity")).toBeNull();
-  });
-
-  it("never ends a hold on the engine by Gemini's windows, and shows the hold as the whole engine's", () => {
-    const instance = new LimitResetClock({ accounts: () => accounts, now: () => NOW });
-    instance.noteRefusal("antigravity", NOW + 5 * HOUR);
-    instance.noteUsage(report(antigravity([10, NOW + 2 * HOUR], [20, NOW + 60 * HOUR])));
-    expect(instance.blockedUntil("antigravity")).toBe(NOW + 5 * HOUR);
-    const held = instance.limit("antigravity")!;
-    expect(held).toMatchObject({ engine: "antigravity", name: "Antigravity", driver: "antigravity", blocked: true, held: true, resetsAt: NOW + 5 * HOUR });
-    expect(held.meter).toBeUndefined();
-    expect(held.windows).toBeUndefined();
-  });
-
-  it("has no row when Google gave nothing usable, or only allowances other than Gemini's", () => {
-    const instance = new LimitResetClock({ accounts: () => accounts, now: () => NOW });
-    instance.noteUsage(report(claude([50, NOW + HOUR], [5, NOW + 90 * HOUR])));
-    expect(instance.report().engines.map((limit) => limit.engine)).toEqual(["claude"]);
-    const sharedOnly = row("antigravity", "antigravity", antigravityPlanWindows(antigravitySummaryWindows({ groups: [
-      { displayName: "Claude and GPT models", buckets: [{ bucketId: "3p-weekly", window: "weekly", remainingFraction: 0.5, resetTime: iso(NOW + 30 * HOUR), description: "used" }] },
-    ] }, NOW)));
-    expect(engineLimitFromUsage(sharedOnly)).toBeNull();
-    instance.noteUsage(report(claude([50, NOW + HOUR], [5, NOW + 90 * HOUR]), sharedOnly));
-    expect(instance.report().engines.map((limit) => limit.engine)).toEqual(["claude"]);
-  });
-
-  it("is named Antigravity when the instance has no name of its own", () => {
-    expect(engineLabel("antigravity", { driverKind: "antigravityAgent" })).toBe("Antigravity");
-    expect(engineLabel("antigravity", { driverKind: "antigravityAgent", displayName: "Work Google" })).toBe("Work Google");
-  });
-});
-
 describe("codexLimitResetsAt", () => {
   it("reads Codex's local clock time as today, and a full date as given", () => {
     const morning = new Date(2026, 9, 19, 9, 0, 0).getTime();
@@ -431,12 +362,6 @@ describe("nearLimitNote", () => {
     expect(nearLimitNote(limit, "Claude", "UTC")).toBe(" Claude's usage limit is 92% used; it resets Mon 3:40 PM (UTC).");
     expect(nearLimitNote({ ...limit, usedPercent: 89 }, "Claude", "UTC")).toBe("");
     expect(nearLimitNote(undefined, "Claude", "UTC")).toBe("");
-  });
-
-  it("says nothing for Antigravity, whose windows are Gemini's and not the whole engine's", () => {
-    const limit = engineLimitFromUsage(antigravity([95, NOW + 2 * HOUR], [10, NOW + 90 * HOUR]))!;
-    expect(limit.usedPercent).toBe(95);
-    expect(nearLimitNote(limit, "Antigravity", "UTC")).toBe("");
   });
 });
 
@@ -503,7 +428,7 @@ describe("LimitResetClock and the turns that follow a refusal", () => {
   });
 
   it("keeps a refusal's hold through a restart, so a new conversation does not go to the limited engine first", () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-limit-holds-"));
+    const dir = mkdtempSync(join(tmpdir(), "aibot-limit-holds-"));
     try {
       const file = join(dir, "limit-holds.json");
       let now = NOW;
@@ -538,7 +463,7 @@ describe("LimitResetClock and the turns that follow a refusal", () => {
 
   it("ends a Codex hold once fresh usage shows room and no window resetting at the hold's time, as after a plan upgrade", () => {
     const codexAccounts = [{ id: "codex", name: "Codex", driver: "codex" as const, environment: {} }];
-    const dir = mkdtempSync(join(tmpdir(), "omb-limit-holds-"));
+    const dir = mkdtempSync(join(tmpdir(), "aibot-limit-holds-"));
     try {
       const file = join(dir, "limit-holds.json");
       const boot = () => new LimitResetClock({ accounts: () => codexAccounts, now: () => NOW, file });
@@ -568,7 +493,7 @@ describe("LimitResetClock and the turns that follow a refusal", () => {
   });
 
   it("still ignores a usage read from before the refusal after a restart, including a hold saved without its start", () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-limit-held-at-"));
+    const dir = mkdtempSync(join(tmpdir(), "aibot-limit-held-at-"));
     try {
       const file = join(dir, "limit-holds.json");
       let now = NOW;

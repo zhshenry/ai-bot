@@ -1,0 +1,88 @@
+{
+  "scope": "Isolated Electron with temporary profile/home; no real credentials, update installation, feedback submission or external link opening",
+  "checks": [
+    {
+      "label": "Settings opens one inline About page with resources, updates and support",
+      "dialogs": 1,
+      "legacyDialog": false,
+      "app": "AI Bot版本 0.1.0 · Windows本地优先的 AI 助手工作台。GitHub文档发行版许可证",
+      "links": [
+        "GitHub",
+        "文档",
+        "发行版",
+        "许可证"
+      ],
+      "blocks": [
+        "about",
+        "updates",
+        "help"
+      ],
+      "helpButtons": [
+        "发送反馈预览诊断、提交问题并查看处理进度。",
+        "打开日志文件夹",
+        "导出诊断信息…"
+      ],
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "label": "Sidebar About opens the same Settings page without another modal",
+      "dialogs": 1,
+      "legacyDialog": false,
+      "app": "AI Bot版本 0.1.0 · Windows本地优先的 AI 助手工作台。GitHub文档发行版许可证",
+      "links": [
+        "GitHub",
+        "文档",
+        "发行版",
+        "许可证"
+      ],
+      "blocks": [
+        "about",
+        "updates",
+        "help"
+      ],
+      "helpButtons": [
+        "发送反馈预览诊断、提交问题并查看处理进度。",
+        "打开日志文件夹",
+        "导出诊断信息…"
+      ],
+      "width": 1150,
+      "documentWidth": 1150
+    },
+    {
+      "label": "Escape closes About through the existing Settings window"
+    },
+    {
+      "label": "English dark narrow layout retains all resources and support",
+      "dialogs": 1,
+      "legacyDialog": false,
+      "app": "AI BotVersion 0.1.0 · WindowsA local-first workspace for AI assistants.GitHubDocsReleasesLicense",
+      "links": [
+        "GitHub",
+        "Docs",
+        "Releases",
+        "License"
+      ],
+      "blocks": [
+        "about",
+        "updates",
+        "help"
+      ],
+      "helpButtons": [
+        "Send feedbackPreview diagnostics, send feedback and check its progress.",
+        "Open logs folder",
+        "Export diagnostics…"
+      ],
+      "width": 600,
+      "documentWidth": 600
+    },
+    {
+      "label": "Short window can scroll to diagnostics and feedback",
+      "bottom": 507,
+      "height": 580,
+      "scrollHeight": 608,
+      "clientHeight": 498
+    }
+  ],
+  "status": "passed"
+}

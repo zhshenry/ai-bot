@@ -1,6 +1,6 @@
 # AI Bot 更新与公告发布规范
 
-更新页面只发布 AI Bot 自己的版本和产品公告。上游 OpenMausBot 的版本记录、推广、云服务活动和迁移公告不作为 AI Bot 的发布历史。
+更新页面只发布 AI Bot 自己的版本和产品公告。上游 AI Bot 的版本记录、推广、云服务活动和迁移公告不作为 AI Bot 的发布历史。
 
 ## 页面格式
 
@@ -53,7 +53,7 @@
 
 AI Bot 当前没有配置自己的远程公告源。`ANNOUNCEMENTS_URL` 与 `RELEASES_URL` 为 `null` 时，服务端只读取本产品随包文件，不下载上游文件，不读取或改写 `providers/announcements/` 下的旧远程缓存。清空的上游记录不能因刷新、重启或较新的旧缓存恢复。
 
-本地公告仍由 `GET /api/announcements` 交给页面。`OMB_DISABLE_ANNOUNCEMENTS=1` 保留为整体禁用入口；不要通过启用上游 URL 来给 AI Bot 补充历史。
+本地公告仍由 `GET /api/announcements` 交给页面。`AI_BOT_DISABLE_ANNOUNCEMENTS=1` 保留为整体禁用入口；不要通过启用上游 URL 来给 AI Bot 补充历史。
 
 ## 验证入口
 

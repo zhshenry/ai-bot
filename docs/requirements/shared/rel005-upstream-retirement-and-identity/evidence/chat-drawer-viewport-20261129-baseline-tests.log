@@ -1,0 +1,29 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+stderr | src/components/ChatView.rows-hold-still.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ❯ src/components/ChatView.rows-hold-still.test.ts (4 tests | 1 failed) 2978ms
+     × draws every kind of row these checks watch 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/ChatView.rows-hold-still.test.ts > a long chat on screen > draws every kind of row these checks watch
+AssertionError: PublishedSiteCards: expected 0 to be greater than 0
+ ❯ src/components/ChatView.rows-hold-still.test.ts:113:54
+    111|     expect(document.querySelectorAll("[data-mid]").length).toBeGreater…
+    112|     for (const component of ["Bubble", "DigestChip", "TurnNarrationRun…
+    113|       expect(mounted.get(component) ?? 0, component).toBeGreaterThan(0…
+       |                                                      ^
+    114|     }
+    115|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  23:19:25
+   Duration  10.69s (transform 5.16s, setup 1.45s, import 5.45s, tests 2.98s, environment 586ms)
+

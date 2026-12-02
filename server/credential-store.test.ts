@@ -26,6 +26,16 @@ function fixture() {
 }
 
 describe("unified backend credentials", () => {
+  it("reads a sealed previous environment key under its original binding and exposes only its current name", () => {
+    const { credentials } = fixture();
+    const original = { driver: "codex", environment: { OMB_CODEX_API_KEY: "fixture-existing-key" } };
+    const saved = credentials.protectConfig({ instances: { delegate: original } }).instances.delegate;
+    expect(saved.environment.OMB_CODEX_API_KEY).toMatch(/^credential:/);
+    const resolved = credentials.resolveInstance("delegate", saved as never);
+    expect(resolved.environment).toEqual({ AI_BOT_CODEX_API_KEY: "fixture-existing-key" });
+    expect(() => credentials.resolveInstance("another-bot", saved as never)).toThrow(/belongs to another destination/);
+    expect(saved.environment).toHaveProperty("OMB_CODEX_API_KEY");
+  });
   it("keeps already-sealed food-app references usable under their original destination restrictions", () => {
     const dir = mkdtempSync(join(tmpdir(), "ai-bot-legacy-app-key-")); dirs.push(dir);
     const id = "12345678-1234-4234-8234-0123456789ab", key = "a1".repeat(32);

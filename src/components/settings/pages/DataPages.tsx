@@ -28,7 +28,7 @@ export function ImportExportPage() {
     <WorkspaceBackupSettings layout={({ importRow, exportRow }) => <>
       <SettingsGroup label={t("settings.data.daily")} block="backups"><SettingsRows>{exportRow}{importRow}</SettingsRows></SettingsGroup>
       <AdvancedSection anchor="bring-in" also={["grok-move"]} label={t("settings.data.migration")}>
-        <SettingsGroup label={t("settings.data.migration")} block="bring-in" footnote={t("settings.data.migrationLine")}><ImportSettings /></SettingsGroup>
+        <SettingsGroup block="bring-in"><ImportSettings /></SettingsGroup>
       </AdvancedSection>
     </>} />
   </AdminOnly>;

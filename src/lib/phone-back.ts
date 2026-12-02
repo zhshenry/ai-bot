@@ -4,6 +4,7 @@ export interface PhoneBackPlace {
   calendar: boolean;
   drawerOpen: boolean;
   panelOpen: boolean;
+  computerOpen?: boolean;
   /** A file or app preview covers the chat; it has its own store, apart from the side panels, and closes with them. */
   preview: boolean;
   /** The apps page is open; it stays open under the list unless back closes it. */
@@ -12,10 +13,10 @@ export interface PhoneBackPlace {
   drawerSteps: number;
 }
 
-export type PhoneBackStep = "calendar" | "drawer" | "panels" | "apps-page";
+export type PhoneBackStep = "calendar" | "drawer" | "computer" | "panels" | "apps-page";
 
 export function phoneBackSteps(place: PhoneBackPlace): number {
-  return (place.calendar ? 1 : 0) + (place.panelOpen || place.preview ? 1 : 0) + place.drawerSteps;
+  return (place.calendar ? 1 : 0) + (place.computerOpen ? 1 : 0) + (place.panelOpen || place.preview ? 1 : 0) + place.drawerSteps;
 }
 
 /**
@@ -24,6 +25,7 @@ export function phoneBackSteps(place: PhoneBackPlace): number {
  */
 export function phoneBackStep(place: PhoneBackPlace): PhoneBackStep {
   if (place.calendar) return "calendar";
+  if (place.computerOpen) return "computer";
   if (place.drawerOpen) return "drawer";
   if (place.panelOpen || place.preview) return "panels";
   return place.appsPage && place.drawerSteps > 0 ? "apps-page" : "drawer";

@@ -1,11 +1,11 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
 import { handleToolCall, request } from "../scripts/mcp-server.ts";
 
 const told = (turn: any): string => {
-  const content = turn.prompt?.message?.content;
+  const content = turn.prompt?.content;
   return `${turn.system}\n${typeof content === "string" ? content : JSON.stringify(content ?? "")}`;
 };
 
@@ -14,7 +14,7 @@ const count = (text: string, part: string): number => Math.max(text.split(part).
 
 async function fixture(test: (f: any) => Promise<void>) {
   const session = await launchVerificationServer({ ...process.env }, undefined, undefined, undefined, undefined, { scripted: true });
-  const cli = (...args: string[]) => runControlOmb(args, { env: { OPENMAUSBOT_URL: session.info.url } }) as Promise<any>;
+  const cli = (...args: string[]) => runControlAiBot(args, { env: { AI_BOT_URL: session.info.url } }) as Promise<any>;
   const api = (path: string, body?: unknown, method = "POST") => request(path, body === undefined ? {} : { method, body: JSON.stringify(body) }, session.info.url) as Promise<any>;
   try {
     const sender = (await cli("new-bot", "--name", "Clive", "--section", "Leadership")).bot;
@@ -50,9 +50,9 @@ it("passes a file to a teammate in another folder, and brings back the file it a
   await f.start();
   expect((await f.wait()).status).toBe("settled");
 
-  const sent = f.turns(f.sender.id)[0].evidence.find((entry: any) => entry.step?.arguments?.files)?.response.result;
-  expect(sent.isError).toBeFalsy();
-  const receipt = JSON.parse(sent.content[0].text);
+  const sent = f.turns(f.sender.id)[0].evidence.find((entry: any) => entry.step?.arguments?.files)?.event;
+  expect(sent.ok).toBe(true);
+  const receipt = JSON.parse(sent.output);
   expect(receipt.files).toContain("Passed brief.txt to @Analyst");
   const { requestId, threadId } = receipt.receipts[0];
 
@@ -65,7 +65,7 @@ it("passes a file to a teammate in another folder, and brings back the file it a
   // The teammate works in its conversation's own folder, so the note names the copy from there and not by the data folder's path.
   expect(count(brief, `- ${join("inbox", "clive", requestId, "brief.txt")} (`)).toBe(1);
   expect(brief).not.toContain(JSON.stringify(inbox).slice(1, -1));
-  expect(work.evidence.filter((entry: any) => entry.step?.tool === "attach_file").every((entry: any) => !entry.response.result?.isError)).toBe(true);
+  expect(work.evidence.filter((entry: any) => entry.step?.tool === "attach_file").every((entry: any) => entry.event.ok === true)).toBe(true);
 
   const handoff = (await f.messages(f.sender.activeTaskId)).find((message: any) => message.threadRef?.threadId === threadId && !message.roomRequest);
   expect(handoff.attachments).toMatchObject([{ kind: "file", name: "brief.txt" }]);
@@ -93,7 +93,7 @@ it("refuses a file outside the sender's folders, an unsupported type and too man
 
   await f.start();
   expect((await f.wait()).status).toBe("settled");
-  const answers = f.turns(f.sender.id)[0].evidence.filter((entry: any) => entry.step?.arguments?.files).map((entry: any) => JSON.stringify(entry.response));
+  const answers = f.turns(f.sender.id)[0].evidence.filter((entry: any) => entry.step?.arguments?.files).map((entry: any) => JSON.stringify(entry.event));
   expect(answers[0]).toContain("/etc/hosts");
   expect(answers[0]).toContain("Nothing was sent");
   expect(answers[1]).toContain("not a supported attachment type");
@@ -105,7 +105,7 @@ it("refuses a file outside the sender's folders, an unsupported type and too man
 
 it("passes a file from one room to a teammate working in another room, into that teammate's own folder", async () => {
   const session = await launchVerificationServer({ ...process.env }, undefined, undefined, undefined, undefined, { scripted: true });
-  const cli = (...args: string[]) => runControlOmb(args, { env: { OPENMAUSBOT_URL: session.info.url } }) as Promise<any>;
+  const cli = (...args: string[]) => runControlAiBot(args, { env: { AI_BOT_URL: session.info.url } }) as Promise<any>;
   const tool = (name: string, args: Record<string, unknown>) => handleToolCall(name, args, (path, options) => request(path, options, session.info.url)) as Promise<any>;
   try {
     const dataDir = session.info.dataDir as string;
@@ -123,7 +123,7 @@ it("passes a file from one room to a teammate working in another room, into that
     await cli("send-channel", "--channel", source.id, "--text", "@Director Start the assignment");
     expect((await cli("wait", "--channel", source.id, "--timeout", "30")).status).toBe("settled");
     const turns = readFileSync(`${planPath}.evidence.jsonl`, "utf8").trim().split("\n").map(line => JSON.parse(line));
-    const sent = JSON.parse(turns.find((turn: any) => turn.botId === sender.id).evidence.find((entry: any) => entry.step?.arguments?.files).response.result.content[0].text);
+    const sent = JSON.parse(turns.find((turn: any) => turn.botId === sender.id).evidence.find((entry: any) => entry.step?.arguments?.files).event.output);
     expect(sent.files).toContain("Passed spec.md to @Engineer");
     const work = turns.find((turn: any) => turn.botId === target.id);
     const landed = join(dataDir, "task-workspaces", target.id, work.threadId, "inbox", "director", sent.receipts[0].requestId, "spec.md");

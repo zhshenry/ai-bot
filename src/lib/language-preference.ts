@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { loadLocale, resolveLocale } from "@/lib/i18n";
 import { offeredLocales } from "@/locales";
 
-export const LANGUAGE_KEY = "omb-language";
+export const LANGUAGE_KEY = "aibot-language";
 
 let sessionChoice: string | null | undefined;
 let storedChoiceOffered = false;

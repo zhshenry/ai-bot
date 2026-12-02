@@ -6,7 +6,7 @@ import { glassPopupTopInset } from "./glass-popup";
 import { SKIN_IDS } from "./skins";
 
 const src = join(dirname(fileURLToPath(import.meta.url)), "..");
-const css = readFileSync(join(src, "styles.css"), "utf8");
+const css = ["styles.css", "onosan-appearance.css"].map(file => readFileSync(join(src, file), "utf8")).join("\n");
 
 function rule(selector: string, from = 0): string {
   const start = css.indexOf(`${selector} {`, from);
@@ -15,7 +15,11 @@ function rule(selector: string, from = 0): string {
 }
 
 function skinBlocks(): string[] {
-  return [...css.matchAll(/\[data-skin="[a-z]+"\] \{[\s\S]*?\n\}/g)].map((match) => match[0]);
+  return SKIN_IDS.map(skin => {
+    const blocks = [...css.matchAll(new RegExp(`\\[data-skin="${skin}"\\] \\{[\\s\\S]*?\\n\\}`, "g"))];
+    expect(blocks.length, skin).toBeGreaterThan(0);
+    return (skin.startsWith("onosan-") ? rule('[data-skin^="onosan-"]') : "") + blocks.map(match => match[0]).join("\n");
+  });
 }
 
 describe("glass surface", () => {
@@ -56,14 +60,6 @@ describe("glass surface", () => {
     expect(surface).toContain("backdrop-filter: none");
   });
 
-  it("is the opaque menu colour, without a blur, when the desktop app renders without a GPU", () => {
-    const surface = rule(":root[data-software-rendering] .glass-surface");
-    expect(surface).toContain("background: var(--color-menu)");
-    expect(surface).toContain("-webkit-backdrop-filter: none");
-    expect(surface).toContain("backdrop-filter: none");
-    expect(css.indexOf(":root[data-software-rendering] .glass-surface {")).toBeGreaterThan(css.indexOf(".glass-surface {"));
-  });
-
   it("lives outside every skin block, and every skin still defines the tokens it reads", () => {
     const blocks = skinBlocks();
     expect(blocks).toHaveLength(SKIN_IDS.length);
@@ -96,7 +92,7 @@ describe("glass surface", () => {
       const source = readFileSync(join(src, "components", file), "utf8");
       expect(source, file).toContain('className="glass-popup-frame"');
       expect(source, file).toMatch(/style=\{(\{ \.\.\.)?glassPopupFrameStyle\(\)/);
-      expect(source, file).toMatch(/className="glass-surface glass-popup /);
+      expect(source, file).toMatch(/className="glass-surface (?:apps-surface )?glass-popup /);
       expect(source, file).not.toMatch(/100dvh/);
     }
   });

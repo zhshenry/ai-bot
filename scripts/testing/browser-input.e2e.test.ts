@@ -1,7 +1,7 @@
 // A person's and a bot's input to a page, on the default engine, through the real server: the pinned agent-browser and
 // its Chrome, the live view's event stream and action requests as the app sends them, and the bot's tools as a model
 // calls them. The page reports what it saw to this test's own server. Runs when agent-browser resolves (tools directory,
-// OMB_AGENT_BROWSER_PATH or PATH) or OMB_UI_E2E=1 asks for the download; otherwise skipped.
+// AI_BOT_AGENT_BROWSER_PATH or PATH) or AI_BOT_UI_E2E=1 asks for the download; otherwise skipped.
 import { execFile } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
@@ -12,13 +12,13 @@ import { afterAll, beforeAll, describe, expect, it, onTestFailed } from "vitest"
 import { resolveAgentBrowserBinary } from "../../server/browser-engine.ts";
 import type { PreviewStreamInput } from "../../src/lib/browser-stream-client.ts";
 import { liveAction } from "../../src/lib/browser-live-action.ts";
-import { launchVerificationServer, runControlOmb, type VerificationServer } from "../control-omb.ts";
-import { ensureUiBrowser, UI_TOOLS_DIR } from "./control-omb-ui.ts";
+import { launchVerificationServer, runControlAiBot, type VerificationServer } from "../control-ai-bot.ts";
+import { ensureUiBrowser, UI_TOOLS_DIR } from "./control-ai-bot-ui.ts";
 
-const forced = process.env.OMB_UI_E2E === "1";
+const forced = process.env.AI_BOT_UI_E2E === "1";
 const enabled = forced || Boolean(resolveAgentBrowserBinary({ dataDir: UI_TOOLS_DIR, env: process.env }));
 if (!enabled) {
-  console.log(`skipping browser input e2e: no agent-browser binary resolves (looked in ${UI_TOOLS_DIR}, OMB_AGENT_BROWSER_PATH and PATH); set OMB_UI_E2E=1 to install the pinned release`);
+  console.log(`skipping browser input e2e: no agent-browser binary resolves (looked in ${UI_TOOLS_DIR}, AI_BOT_AGENT_BROWSER_PATH and PATH); set AI_BOT_UI_E2E=1 to install the pinned release`);
 }
 const run = enabled ? it : it.skip;
 
@@ -183,7 +183,7 @@ describe("input to a page on the default browser engine", () => {
       { server: "browser", tool: "agent_browser_fill", arguments: { selector: "#name", text: "hello" } },
       { server: "browser", tool: "agent_browser_click", arguments: { selector: "#missing" }, expectError: true },
     ], reply: "Done." }] } }));
-    await runControlOmb(["send", "--bot", bot.id, "--task", bot.threadId, "--text", "Use the page.", "--url", url]);
+    await runControlAiBot(["send", "--bot", bot.id, "--task", bot.threadId, "--text", "Use the page.", "--url", url]);
     const results = () => evidence().flatMap((turn: any) => turn.evidence).filter((entry: any) => entry.step?.server === "browser").map((entry: any) => entry.response.result.isError === true);
     await expect.poll(results, { timeout: 180_000, interval: 200 }).toEqual([false, false, false, true]);
     await expect.poll(() => seen.includes("click:true") && seen.includes("input:hello"), { timeout: 15_000, interval: 100 }).toBe(true);
@@ -321,7 +321,7 @@ describe("input to a page on the default browser engine", () => {
       // The snapshot's ref for the Name field now names a field the page replaced.
       step("fill", { selector: "@e2", text: "eve" }, true),
     ], reply: "Done." }] } }));
-    await runControlOmb(["send", "--bot", bot.id, "--task", bot.threadId, "--text", "Use the page.", "--url", url]);
+    await runControlAiBot(["send", "--bot", bot.id, "--task", bot.threadId, "--text", "Use the page.", "--url", url]);
     const answers = () => evidence().slice(before).flatMap((turn: any) => turn.evidence).filter((entry: any) => entry.step?.server === "browser");
     await expect.poll(() => answers().length, { timeout: 180_000, interval: 200 }).toBe(8);
     const errors = answers().map((entry: any) => `${entry.step.tool.replace("agent_browser_", "")}:${entry.response.result.isError === true}`);

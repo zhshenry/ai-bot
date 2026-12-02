@@ -26,7 +26,7 @@ import {
 const temporaryDirectories = [];
 
 function temporaryDirectory() {
-  const directory = mkdtempSync(join(tmpdir(), "openmausbot-locale-test-"));
+  const directory = mkdtempSync(join(tmpdir(), "aibot-locale-test-"));
   temporaryDirectories.push(directory);
   return directory;
 }
@@ -116,7 +116,7 @@ describe("locale draft validation", () => {
   });
 
   it("builds an explicit no-tools restricted Claude invocation", () => {
-    const claude = modelInvocation("win32");
+    const claude = modelInvocation("linux");
     expect(claude.command).toBe("claude");
     expect(claude.args).toContain("--safe-mode");
     expect(claude.args).toContain("--restricted");
@@ -160,7 +160,7 @@ describe("locale draft validation", () => {
     expect(portuguese).not.toContain("and AI unchanged");
 
     expect(translationPrompt({ first: "One" }, "German", "de")).toContain(
-      "Keep placeholders such as {name} exactly, including duplicates. Keep OpenMausBot, MausBot Cloud, CLI, and AI unchanged.",
+      "Keep placeholders such as {name} exactly, including duplicates. Keep AI Bot, MausBot Cloud, CLI, and AI unchanged.",
     );
   });
 });
