@@ -46,6 +46,7 @@ export interface ToolCallResult {
   text: string;
   isError?: boolean;
   passthrough?: Json;
+  privateWebhookBearer?: string;
 }
 
 export function toolCallContextFromEnv(env: NodeJS.ProcessEnv): ToolCallContext {

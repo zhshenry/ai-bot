@@ -79,7 +79,7 @@ it("keeps JSX preview, pointed records and versions local, and refuses publishin
     const result = await cli("wait", "--bot", bot.id, "--task", threadId, "--timeout", "30");
     expect(result.status, JSON.stringify({ result, messages: (await transcript()).map((message) => ({ role: message.role, text: message.text?.slice(0, 500) })) })).toBe("settled");
   };
-  const results = (turn: any) => turn.evidence.filter((entry: any) => entry.step).map((entry: any) => entry.response.result.content[0].text as string);
+  const results = (turn: any) => turn.evidence.filter((entry: any) => entry.step).map((entry: any) => entry.event.output as string);
   const transcript = async () => (await api(`/api/threads/${threadId}/messages?limit=50`)).body.messages as any[];
 
   plan([

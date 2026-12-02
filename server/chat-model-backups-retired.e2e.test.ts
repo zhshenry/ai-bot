@@ -50,7 +50,7 @@ it("ignores legacy backups and failovers on failure, and still permits a manual 
     const address = model.address();
     if (!address || typeof address === "string") throw new Error("Fixture model is unavailable");
     const endpoint = "http://127.0.0.1:" + address.port + "/v1";
-    expect((await api("/api/instances/pi-agent", "POST", { displayName: "Fixture Pi", url: endpoint, models: ["primary", "backup-local"] })).status).toBe(200);
+    expect((await api("/api/instances/pi-agent", "POST", { instanceId: "pi-agent", key: "fixture-connection-key", displayName: "Fixture Pi", url: endpoint, models: ["primary", "backup-local"] })).status).toBe(200);
     const bot = (await bots()).find(row => !row.hidden)!;
     const primary = { instanceId: "pi-agent", model: "primary" };
     expect((await api("/api/bots/" + bot.id, "PATCH", { modelSelection: primary })).status).toBe(200);

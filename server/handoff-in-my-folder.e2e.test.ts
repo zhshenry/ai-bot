@@ -51,9 +51,9 @@ it("starts a teammate's thread in the delegating bot's project folder by default
     expect(cliffTasks.find((t: any) => t.openedBy?.botId === sam.id)?.cwd).toBe(site);
 
     await api("POST", `/api/bots/${pip.id}/messages`, { text: "Get Cliff drafting." });
-    await expect.poll(() => evidence().some((turn) => turn.botId === pip.id && Array.isArray(turn.evidence)), { timeout: 40_000 }).toBe(true);
+    await expect.poll(() => evidence().some((turn) => turn.botId === pip.id && turn.evidence.some((entry: any) => entry.step)), { timeout: 40_000 }).toBe(true);
     const replies = evidence().find((turn) => turn.botId === pip.id).evidence
-      .filter((entry: any) => entry?.step).map((entry: any) => String(entry.response.result?.content?.[0]?.text ?? JSON.stringify(entry.response)));
+      .filter((entry: any) => entry?.step).map((entry: any) => entry.event.output);
     expect(replies).toHaveLength(1);
     expect(replies[0]).not.toMatch(/in_my_folder|no project folder/);
     await expect.poll(() => existsSync(join(own, "cliff-was-here.txt")), { timeout: 40_000 }).toBe(true);

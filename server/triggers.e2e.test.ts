@@ -39,10 +39,10 @@ it("sets up schedule and webhook triggers from chat at Ask, with no confirmation
       await cli("wait", "--bot", bot.id, "--task", threadId, "--timeout", "20");
       const latest = turns().at(-1);
       evidence.push({ turn: latest });
-      return latest.evidence as Array<{ step?: { tool: string }; response: any }>;
+      return latest.evidence as Array<{ step?: { tool: string }; message: { content: string } }>;
     };
-    const toolText = (entries: Array<{ step?: { tool: string }; response: any }>, tool: string) =>
-      entries.find((entry) => entry.step?.tool === tool)!.response.result.content[0].text as string;
+    const toolText = (entries: Array<{ step?: { tool: string }; message: { content: string } }>, tool: string) =>
+      entries.find((entry) => entry.step?.tool === tool)!.message.content;
     const unanswered = async () => (await messages()).filter((message) => message.card && !message.card.answered && !message.card.dismissed && !message.card.expired);
 
     // 1. "Every weekday at 9" becomes a schedule trigger at once.

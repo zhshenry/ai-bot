@@ -202,6 +202,114 @@
         "server/retired-workspaces.e2e.test.ts",
         "server/index.test.ts"
       ]
+    },
+    {
+      "file": "server/parallel-threads.e2e.test.ts",
+      "title": "runs one thread per bot whatever is saved, queues the next in plain words, and starts it by itself when the slot frees",
+      "reason": "Retired hosted Starter plan scheduler; local concurrency, queueing and handoff coverage retained",
+      "replacement": [
+        "server/parallel-threads.e2e.test.ts",
+        "server/direct-coordination.e2e.test.ts",
+        "server/teammate-follow-ups.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/parallel-threads.e2e.test.ts",
+      "title": "always starts the main chat the person last asked in, beside a routine, and the thread behind them starts once both are done",
+      "reason": "Retired hosted Starter plan scheduler; local concurrency, queueing and handoff coverage retained",
+      "replacement": [
+        "server/parallel-threads.e2e.test.ts",
+        "server/direct-coordination.e2e.test.ts",
+        "server/teammate-follow-ups.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/parallel-threads.e2e.test.ts",
+      "title": "lets a running turn's own thread through, so a turn waiting on its child never hangs behind itself",
+      "reason": "Retired hosted Starter plan scheduler; local concurrency, queueing and handoff coverage retained",
+      "replacement": [
+        "server/parallel-threads.e2e.test.ts",
+        "server/direct-coordination.e2e.test.ts",
+        "server/teammate-follow-ups.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/parallel-threads.e2e.test.ts",
+      "title": "lets a hand-off through to a busy bot, and one to a bot whose own turn is still running",
+      "reason": "Retired hosted Starter plan scheduler; local concurrency, queueing and handoff coverage retained",
+      "replacement": [
+        "server/parallel-threads.e2e.test.ts",
+        "server/direct-coordination.e2e.test.ts",
+        "server/teammate-follow-ups.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/parallel-threads.e2e.test.ts",
+      "title": "keeps a teammate's hand-off out of the person's slot, and the person's own threads still run one at a time",
+      "reason": "Retired hosted Starter plan scheduler; local concurrency, queueing and handoff coverage retained",
+      "replacement": [
+        "server/parallel-threads.e2e.test.ts",
+        "server/direct-coordination.e2e.test.ts",
+        "server/teammate-follow-ups.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/parallel-threads.e2e.test.ts",
+      "title": "brings a teammate's result back into the thread that asked, while another thread of that bot holds the slot",
+      "reason": "Retired hosted Starter plan scheduler; local concurrency, queueing and handoff coverage retained",
+      "replacement": [
+        "server/parallel-threads.e2e.test.ts",
+        "server/direct-coordination.e2e.test.ts",
+        "server/teammate-follow-ups.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/parallel-threads.e2e.test.ts",
+      "title": "holds a routine behind the running thread, starts it by itself when the slot frees, and refuses a guarded send at the cap",
+      "reason": "Retired hosted Starter plan scheduler; local concurrency, queueing and handoff coverage retained",
+      "replacement": [
+        "server/parallel-threads.e2e.test.ts",
+        "server/direct-coordination.e2e.test.ts",
+        "server/teammate-follow-ups.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/parallel-threads.e2e.test.ts",
+      "title": "has no such limit on %s: %s",
+      "reason": "Retired hosted Starter plan scheduler; local concurrency, queueing and handoff coverage retained",
+      "replacement": [
+        "server/parallel-threads.e2e.test.ts",
+        "server/direct-coordination.e2e.test.ts",
+        "server/teammate-follow-ups.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/parallel-threads.e2e.test.ts",
+      "title": "runs more as soon as the Admin says the plan is bigger",
+      "reason": "Retired hosted Starter plan scheduler; local concurrency, queueing and handoff coverage retained",
+      "replacement": [
+        "server/parallel-threads.e2e.test.ts",
+        "server/direct-coordination.e2e.test.ts",
+        "server/teammate-follow-ups.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/parallel-threads.e2e.test.ts",
+      "title": "are all running at once on $name",
+      "reason": "Retired native CLI as primary chat engine and hosted workspace concurrency; Pi and local CLI application coverage retained",
+      "replacement": [
+        "server/parallel-threads.e2e.test.ts",
+        "server/native-cli-apps.test.ts"
+      ]
+    },
+    {
+      "file": "server/parallel-threads.e2e.test.ts",
+      "title": "still count as busy while one finishes and another runs, so a Cloud does not sleep under the other",
+      "reason": "Retired native CLI as primary chat engine and hosted workspace concurrency; Pi and local CLI application coverage retained",
+      "replacement": [
+        "server/parallel-threads.e2e.test.ts",
+        "server/native-cli-apps.test.ts"
+      ]
     }
   ],
   "retiredPackagingAssertions": [

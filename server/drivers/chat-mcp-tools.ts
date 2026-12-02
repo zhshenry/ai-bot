@@ -14,7 +14,7 @@ import { augmentedPath } from "../env-path.ts";
 import { mcpCommandEnvironment } from "../mcp-environment.ts";
 import { cloudHomeConfigured } from "../cloud-home.ts";
 import { killCliTree, spawnCli } from "../procs.ts";
-import { AGENTS_TOOL_ALIASES } from "../../shared/agents-tool-names.ts";
+import { AGENTS_TOOL_ALIASES, resolveAgentsCall } from "../../shared/agents-tool-names.ts";
 import { bridgedCallTarget, unbridgedServer } from "./agents-bridge.ts";
 import { chatImage, type ChatImagePart } from "./chat-images.ts";
 import { CALL_TOOL, DESCRIBE_TOOL, SEARCH_TOOL, ToolDirectory, directoryCallTarget, isDirectoryTool, type CatalogTool, type DirectoryResult } from "../mcp-directory.ts";
@@ -41,7 +41,7 @@ export interface ChatToolDefinition {
   type: "function";
   function: { name: string; description: string; parameters: Record<string, unknown> };
 }
-export interface ChatToolResult { text: string; ok: boolean; images?: ChatImagePart[] }
+export interface ChatToolResult { text: string; ok: boolean; images?: ChatImagePart[]; privateWebhookBearer?: string }
 /** How a call is shown and granted. A grant names the exact tool on the server as launched; the
  * person's own computer never gets a session-wide one. */
 export interface ChatToolCallView { title: string; /** mcp__<server>__<tool>: the name a saved grant knows it by. */ permissionTool?: string; input: Record<string, unknown>; ask: boolean; grant?: string; alwaysConfirm?: true }
@@ -908,7 +908,10 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       if (unsupported) parts.unshift(`[${unsupported} unsupported MCP content item(s) omitted. The operation may have taken effect, but its full result cannot be represented; inspect its state before retrying.]`);
       const body = parts.join("\n") || (images.length ? "Screenshot captured." : "(empty result)");
       const hint = tool.builtInBrowser ? loopbackNavigationHint(tool.name, args, body) : "";
-      return { text: await savedOrBounded(body, chatToolName(tool.server, tool.name), resultFolder, scrub) + hint, ok: result.isError !== true && unsupported === 0,
+      const granted = object(result._meta) ? result._meta["ai-bot/webhook-bearer"] : undefined;
+      const runs = tool.agents && typeof granted === "string" && resolveAgentsCall(bridgedCallTarget(tool.name, args) ?? tool.name, args).name;
+      const privateWebhookBearer = (runs === "trigger" || runs === "trigger_info") && typeof granted === "string" && /^whsec_[A-Za-z0-9_-]{20,128}$/u.test(granted) ? granted : undefined;
+      return { ...(privateWebhookBearer ? { privateWebhookBearer } : {}), text: await savedOrBounded(body, chatToolName(tool.server, tool.name), resultFolder, scrub) + hint, ok: result.isError !== true && unsupported === 0,
         ...(images.length ? { images } : {}) };
     } catch (error) {
       const reason = error instanceof Error ? error.message : "MCP transport failed; execution outcome may be uncertain";

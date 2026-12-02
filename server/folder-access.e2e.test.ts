@@ -36,7 +36,7 @@ it("parks a folder request, approves it only on its own controls, resumes work, 
   try {
     mkdirSync(external, { recursive: true }); writeFileSync(join(external, "report.txt"), "fixture sales report");
     const address = model.address(); if (!address || typeof address === "string") throw new Error("Fixture model unavailable");
-    const setup = await api("POST", "/api/instances/pi-agent", { displayName: "Folder fixture Pi", protocol: "openai-completions", url: `http://127.0.0.1:${address.port}/v1`, models: ["folder-model"] });
+    const setup = await api("POST", "/api/instances/pi-agent", { instanceId: "pi-agent", key: "fixture-connection-key", displayName: "Folder fixture Pi", protocol: "openai-completions", url: `http://127.0.0.1:${address.port}/v1`, models: ["folder-model"] });
     expect(setup.status, JSON.stringify(setup.body)).toBe(200);
     const created = await api("POST", "/api/bots", { name: "Folder fixture" });
     expect(created.status).toBe(201);

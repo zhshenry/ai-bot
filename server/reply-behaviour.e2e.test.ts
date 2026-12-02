@@ -1,7 +1,4 @@
-// The model's steps are scripted (the room-plan agent through the real agents tools, and FAKE_CLAUDE_TEXT_ROUTES for the
-// memory learner), so this proves what the server does with them, not what a model chooses to say.
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
@@ -13,10 +10,8 @@ import { REMEMBER_AND_FORGET } from "./workspace.ts";
 type Step = { tool: string; arguments: Record<string, unknown> };
 
 it("remembers at once, learns only what the person said, forgets everywhere, and words a routine plainly", async () => {
-  const scratch = mkdtempSync(join(tmpdir(), "aibot-reply-behaviour-"));
-  const routes = join(scratch, "routes.json");
-  const learnerLog = join(scratch, "learner.jsonl");
-  writeFileSync(routes, JSON.stringify({
+  const learnerPrompts: string[] = [];
+  const responses = {
     // What a careless learner proposes after the friction run's chats: two guesses and two things the person said.
     [CAPTURE_MARKER]: JSON.stringify([
       { text: "The person works at a 10-person startup", kind: "fact", evidence: "for a 10-person startup", aboutUser: true, confidence: 0.9 },
@@ -25,9 +20,14 @@ it("remembers at once, learns only what the person said, forgets everywhere, and
       { text: "The person is in India (IST)", kind: "fact", evidence: "I'm in India (IST)", aboutUser: true, noted: true, confidence: 0.9 },
     ]),
     [TIDY_MARKER]: '{"pairs": []}',
-  }));
-  const fixture = await launchVerificationServer({ ...process.env, TZ: "Asia/Kolkata", FAKE_CLAUDE_TEXT_ROUTES: routes, FAKE_CLAUDE_TEXT_LOG: learnerLog },
-    undefined, undefined, undefined, undefined, { scripted: true });
+  };
+  const fixture = await launchVerificationServer({ TZ: "Asia/Kolkata" }, undefined, undefined, undefined, undefined, {
+    scripted: true, generateText(prompt) {
+      const route = Object.entries(responses).find(([marker]) => prompt.includes(marker));
+      if (route) learnerPrompts.push(prompt);
+      return route?.[1] ?? "Isolated conversation summary.";
+    },
+  });
   const planPath = join(fixture.info.dataDir, "room-plan.json");
   const evidence = () => existsSync(`${planPath}.evidence.jsonl`)
     ? readFileSync(`${planPath}.evidence.jsonl`, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line))
@@ -48,12 +48,11 @@ it("remembers at once, learns only what the person said, forgets everywhere, and
     await expect.poll(() => evidence().length, { timeout: 20_000 }).toBe(before + 1);
     await cli("wait", "--bot", bot.id, "--task", bot.activeTaskId, "--timeout", "20");
     const row = evidence().at(-1);
-    return { system: row.system as string, results: (row.evidence as Array<{ step?: Step; response: any }>).filter((entry) => entry.step).map((entry) => String(entry.response?.result?.content?.[0]?.text ?? "")) };
+    return { system: row.system as string, results: (row.evidence as Array<{ step?: Step; event: { output: string } }>).filter((entry) => entry.step).map((entry) => entry.event.output) };
   };
   const notes = async (botId: string) => (await api<{ text: string }>(`/api/bots/${botId}/memory/file?path=MEMORY.md`)).text;
   const aboutMe = async () => String((await api("/api/config")).profile?.aboutMe ?? "");
   const captured = async (botId: string) => (await api(`/api/bots/${botId}/memory/upkeep`)).lastCapture?.at ?? 0;
-  const learnerPrompts = () => existsSync(learnerLog) ? readFileSync(learnerLog, "utf8").trim().split("\n").filter(Boolean).map((line) => String(JSON.parse(line).prompt)) : [];
   try {
     await api("/api/config", "PUT", { memory: { captureQuietMs: 1_000 } });
     const { bot } = await cli("new-bot", "--name", "Memo");
@@ -86,7 +85,7 @@ it("remembers at once, learns only what the person said, forgets everywhere, and
     expect(await aboutMe()).toContain("learned by Memo · The person is in India (IST)");
     await expect.poll(() => captured(bot.id), { timeout: 20_000 }).toBeGreaterThan(sinceRemember);
     for (const text of [await aboutMe(), await notes(bot.id)]) expect(text).not.toMatch(/startup|agent app/);
-    expect(learnerPrompts().length).toBeGreaterThanOrEqual(2);
+    expect(learnerPrompts.length).toBeGreaterThanOrEqual(2);
 
     // 4. "Forget" removes it from the notes and About me, and the bot is told in plain words.
     const forgot = await turn(bot, "That was a test. Please forget both of those (short answers and IST).", [
@@ -115,7 +114,7 @@ it("remembers at once, learns only what the person said, forgets everywhere, and
       { tool: "memory_update", arguments: { action: "forget", old_text: "India (IST)" } },
     ], "Done: I've forgotten both.");
     await expect.poll(() => captured(second.id), { timeout: 30_000 }).toBeGreaterThan(sinceRace);
-    expect(learnerPrompts().some((prompt) => prompt.includes("Remember: I prefer short answers") && prompt.includes("Actually, forget both of those."))).toBe(true);
+    expect(learnerPrompts.some((prompt) => prompt.includes("Remember: I prefer short answers") && prompt.includes("Actually, forget both of those."))).toBe(true);
     expect(await notes(second.id)).not.toMatch(/short answers|\(IST\)/);
     expect(await aboutMe()).not.toMatch(/short answers|\(IST\)/);
     await api("/api/config", "PUT", { memory: { captureQuietMs: 1_000 } });
@@ -127,7 +126,7 @@ it("remembers at once, learns only what the person said, forgets everywhere, and
     expect(routine.results[0]).toContain("It applied at once");
     expect(routine.results[0]).toContain("weekdays at 9:00 India time");
     expect(routine.results[0]).not.toMatch(/Asia\/(?:Calcutta|Kolkata)/);
-    expect(routine.results[0]).toMatch(/saying the time zone as "India time", never as a zone id; where its results will appear \(here in this chat\); what each run covers; and that the first run is .+ at 9:00 AM India time\.$/);
+    expect(routine.results[0]).toMatch(/saying the time zone as "India time", never as a zone id; where configured results will appear, or that this task runs silently; what each run covers; and that the first run is .+ at 9:00 AM India time\.$/);
 
     // 7. A tap-to-answer question does not hold the chat: typing something else is simply the next message.
     const asking = await turn(bot, "Book a table for 2 tonight at a good Italian place in Bangalore.", [
@@ -142,6 +141,5 @@ it("remembers at once, learns only what the person said, forgets everywhere, and
     expect(messages.find((message) => message.widget)?.widget?.settled).toBeUndefined();
   } finally {
     await fixture.close();
-    rmSync(scratch, { recursive: true, force: true });
   }
 }, 240_000);

@@ -13,7 +13,7 @@ it("answers an external caller's long ask at once and lets it poll the slow peer
   const gate = join(scratch, "finish-peer");
   let fixture: VerificationServer | undefined;
   try {
-    fixture = await launchVerificationServer({ ...process.env, FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_SLOW_FINISH_GATE: gate });
+    fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
     const session = fixture;
     const control = (...args: string[]) => runControlAiBot([...args, "--url", session.info.url]) as Promise<any>;
     const api = async (method: string, path: string, body?: unknown, runtime = false): Promise<any> => {
@@ -27,6 +27,9 @@ it("answers an external caller's long ask at once and lets it poll the slow peer
     };
     const source = (await control("new-bot", "--name", "External gateway")).bot;
     const peer = (await control("new-bot", "--name", "Slow peer")).bot;
+    writeFileSync(join(session.info.dataDir, "room-plan.json"), JSON.stringify({
+      [peer.id]: { gateFile: gate, expectContextIncludes: ["Only this long question."], reply: "Only this long question. The peer checked it." },
+    }));
     const sourceThread = source.activeTaskId;
     writeFileSync(join(session.info.dataDir, "external-runtimes.json"), JSON.stringify({ [source.id]: { token: TOKEN, threadId: sourceThread } }), { mode: 0o600 });
 

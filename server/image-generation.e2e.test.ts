@@ -10,10 +10,10 @@ const botSchema = z.object({ bot: z.object({ id: z.string(), activeTaskId: z.str
 const waitSchema = z.object({ status: z.string() });
 const evidenceSchema = z.object({
   botId: z.string(),
+  tools: z.array(z.string()),
   evidence: z.array(z.object({
     step: z.unknown().optional(),
-    result: z.object({ tools: z.array(z.object({ name: z.string() })).optional() }).optional(),
-    response: z.object({ result: z.object({ isError: z.boolean().optional(), content: z.array(z.object({ text: z.string() })) }) }).optional(),
+    event: z.object({ ok: z.boolean(), output: z.string() }),
   })),
 });
 const messagesSchema = z.object({
@@ -78,7 +78,7 @@ async function withImageFixture(test: (f: ImageFixture) => Promise<void>) {
   }
 }
 
-const listedTools = (turn: z.infer<typeof evidenceSchema>) => turn.evidence[0]?.result?.tools?.map((tool) => tool.name) ?? [];
+const offersImageTool = (turn: z.infer<typeof evidenceSchema>) => turn.tools.some(name => name === "generate_image" || name.endsWith("_generate_image"));
 
 it("uses the selected image service and attaches the image to the settling reply", async () => withImageFixture(async (f) => {
   await f.configure({ imageGen: { primary: { provider: "custom", model: "fixture-image" }, customUrl: f.images.url } });
@@ -92,10 +92,10 @@ it("uses the selected image service and attaches the image to the settling reply
   expect(await f.ask(bot, "Make an image of a navy owl.")).toBe("settled");
 
   const turn = f.turnOf(bot.id);
-  expect(listedTools(turn)).toContain("generate_image");
-  const step = turn.evidence.find((entry) => entry.step)?.response?.result;
-  expect(step?.isError).toBeFalsy();
-  expect(step?.content[0]?.text).toContain("Image made by Custom (fixture-image)");
+  expect(offersImageTool(turn)).toBe(true);
+  const step = turn.evidence.find((entry) => entry.step)?.event;
+  expect(step?.ok).toBe(true);
+  expect(step?.output).toContain("Image made by Custom (fixture-image)");
 
   expect(f.images.requests).toEqual([
     { model: "fixture-image", prompt: "a navy owl with a brass compass", response_format: "b64_json", size: "1536x1024", n: 1 },
@@ -116,12 +116,12 @@ it("hides generate_image from a bot when no image provider is set up", async () 
   const bot = await f.newBot("No image bot");
   f.savePlan({ [bot.id]: { steps: [], reply: "No images here." } });
   expect(await f.ask(bot, "Make an image.")).toBe("settled");
-  expect(listedTools(f.turnOf(bot.id))).not.toContain("generate_image");
+  expect(offersImageTool(f.turnOf(bot.id))).toBe(false);
   expect(f.images.requests).toEqual([]);
 }), 60_000);
 
 const roomOf = async (f: ImageFixture, roomId: string) => z.object({ groups: z.array(z.object({ id: z.string(), messages: z.array(z.object({
-  kind: z.string(), goalRun: z.object({ status: z.string() }).optional(), attachments: z.array(z.object({ kind: z.string() })).optional(),
+  kind: z.string(), goalRun: z.object({ status: z.string(), detail: z.string().optional() }).optional(), attachments: z.array(z.object({ kind: z.string() })).optional(),
 })) })) }).parse(await f.api("/api/bots?messages=30", undefined, "GET")).groups.find((group) => group.id === roomId)!;
 
 async function newRoom(f: ImageFixture, name: string, lead: { id: string }, helper: { id: string }) {
@@ -148,13 +148,14 @@ it("makes no image for a goal's coordinator, whose files never reach the room's 
   f.savePlan({
     [lead.id]: {
       steps: [{ tool: "generate_image", arguments: { prompt: "a private sketch" }, expectError: true }],
-      reply: "Done.\n<aibot-goal>{\"status\":\"completed\",\"detail\":\"Sketch made.\"}</aibot-goal>",
+      reply: "The sketch was refused.",
     },
   });
   const room = await newRoom(f, "Goal room", lead, helper);
   await f.api(`/api/groups/${room.id}/messages`, { text: "Make a sketch", mode: "goal", sendId: "goal_send_image_1234" });
-  await expect.poll(async () => (await roomOf(f, room.id)).messages.find((message) => message.kind === "goal.run")?.goalRun?.status, { timeout: 30_000 }).toBe("completed");
-  expect(f.turnOf(lead.id).evidence.find((entry) => entry.step)?.response?.result.content[0]?.text).toContain("Images are made only for a person's own message");
+  await expect.poll(async () => (await roomOf(f, room.id)).messages.find(message => message.kind === "goal.run")?.goalRun,
+    { timeout: 30_000 }).toMatchObject({ status: "failed", detail: expect.stringContaining("could not complete the coordination step") });
+  expect(f.turnOf(lead.id).evidence.find((entry) => entry.step)?.event.output).toContain("Images are made only for a person's own message");
   expect(f.images.requests).toEqual([]);
   expect((await roomOf(f, room.id)).messages.flatMap((message) => message.attachments ?? []).filter((attachment) => attachment.kind === "image")).toEqual([]);
 }), 90_000);

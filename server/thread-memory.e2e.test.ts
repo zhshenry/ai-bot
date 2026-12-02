@@ -1,26 +1,28 @@
 // Per-conversation notes through a real server and the fake engine calling the real agents tools: which file a save
 // lands in, which conversation's prompt carries it, compaction, the quiet line, upkeep, cross-reading and lifecycle.
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
 import { CAPTURE_MARKER } from "./memory-capture.ts";
 import { TIDY_MARKER } from "./memory-tidy.ts";
+import { readHandoffs } from "./testing/handoff-rows.ts";
 
 type Step = { tool: string; arguments: Record<string, unknown> };
 
 it("keeps each conversation's matter in its own notes, and the person's facts everywhere", async () => {
-  const scratch = mkdtempSync(join(tmpdir(), "aibot-thread-memory-"));
-  const routes = join(scratch, "routes.json");
-  const learnerLog = join(scratch, "learner.jsonl");
-  writeFileSync(routes, JSON.stringify({
-    [CAPTURE_MARKER]: JSON.stringify([{ text: "Acme's indemnity cap is 2x fees", kind: "fact", evidence: "indemnity cap is 2x fees", confidence: 0.95 }]),
-    [TIDY_MARKER]: '{"pairs": []}',
-  }));
-  const fixture = await launchVerificationServer({ ...process.env, FAKE_CLAUDE_TEXT_ROUTES: routes, FAKE_CLAUDE_TEXT_LOG: learnerLog },
-    undefined, undefined, undefined, undefined, { scripted: true });
+  const capturePrompts: string[] = [];
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, {
+    scripted: true, generateText(prompt) {
+      if (prompt.includes(CAPTURE_MARKER)) {
+        capturePrompts.push(prompt);
+        return JSON.stringify([{ text: "Acme's indemnity cap is 2x fees", kind: "fact", evidence: "indemnity cap is 2x fees", confidence: 0.95 }]);
+      }
+      if (prompt.includes(TIDY_MARKER)) return '{"pairs": []}';
+      return "Isolated conversation summary.";
+    },
+  });
   const planPath = join(fixture.info.dataDir, "room-plan.json");
   const evidence = () => existsSync(`${planPath}.evidence.jsonl`)
     ? readFileSync(`${planPath}.evidence.jsonl`, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line))
@@ -43,16 +45,25 @@ it("keeps each conversation's matter in its own notes, and the person's facts ev
     const row = evidence().at(-1);
     return {
       context: `${String(row.system)}\n${JSON.stringify(row.prompt)}`,
-      results: (row.evidence as Array<{ step?: Step; response: any }> ?? []).filter((entry) => entry.step).map((entry) => String(entry.response?.result?.content?.[0]?.text ?? "")),
+      results: (row.evidence as Array<{ step?: Step; event: { output: string } }> ?? []).filter((entry) => entry.step).map((entry) => entry.event.output),
     };
   };
   const newThread = async (botId: string, title: string) => {
-    const created = await api<any>(`/api/bots/${botId}/tasks`, "POST", { title }, 201);
-    return String(created.task?.threadId ?? created.threadId);
+    const { bot: requester } = await cli("new-bot", "--name", title + " coordinator");
+    writeFileSync(planPath, JSON.stringify({
+      [requester.id]: { steps: [{ arguments: { bot_ids: [botId], message: title, thread: "standing" } }], reply: "Assigned.", resumeReply: "Ready." },
+      [botId]: { reply: "Ready." },
+    }));
+    await cli("send", "--bot", requester.id, "--task", requester.activeTaskId, "--text", title);
+    expect(await cli("wait", "--bot", requester.id, "--task", requester.activeTaskId, "--timeout", "30")).toMatchObject({ status: "settled" });
+    const handoffs = readHandoffs(fixture.info.dataDir);
+    const threadId = handoffs.find(node => node.botId === botId && handoffs.some(parent => parent.id === node.parentId && parent.botId === requester.id))?.threadId;
+    if (!threadId) throw new Error("Standing assignment did not create a conversation for " + title);
+    await api(`/api/bots/${botId}/tasks/${threadId}`, "PATCH", { title });
+    return threadId;
   };
   const everywhere = async (botId: string) => (await api<{ text: string }>(`/api/bots/${botId}/memory/file?path=MEMORY.md`)).text;
   const notes = (botId: string, threadId: string) => api<{ text: string; scoped: boolean; exists: boolean }>(`/api/bots/${botId}/memory/thread/${threadId}`);
-  const learnerPrompts = () => existsSync(learnerLog) ? readFileSync(learnerLog, "utf8").trim().split("\n").filter(Boolean).map((line) => String(JSON.parse(line).prompt)) : [];
   try {
     await api("/api/config", "PUT", { memory: { captureQuietMs: 1_000 } });
     const { bot } = await cli("new-bot", "--name", "Counsel");
@@ -125,10 +136,10 @@ it("keeps each conversation's matter in its own notes, and the person's facts ev
     expect((await turn(bot.id, acme, "Remind me of the term?")).context).toContain("Acme NDA term: two years");
 
     // Upkeep never reads a matter's conversation into the bot's memory.
-    const learnedBefore = learnerPrompts().length;
+    const learnedBefore = capturePrompts.length;
     await turn(bot.id, acme, "Their indemnity cap is 2x fees.");
     await new Promise((resolve) => setTimeout(resolve, 3_000));
-    expect(learnerPrompts().slice(learnedBefore).filter((prompt) => prompt.includes("indemnity cap"))).toEqual([]);
+    expect(capturePrompts.slice(learnedBefore).filter((prompt) => prompt.includes("indemnity cap"))).toEqual([]);
     expect(await everywhere(bot.id)).not.toContain("indemnity");
     await api(`/api/bots/${bot.id}/memory/tidy`, "POST");
     expect(await everywhere(bot.id)).not.toContain("Acme");
@@ -145,9 +156,8 @@ it("keeps each conversation's matter in its own notes, and the person's facts ev
 
     // The same words in the main conversation are read by upkeep as before, so the check above is not vacuous.
     await turn(bot.id, main, "Their indemnity cap is 2x fees.");
-    await expect.poll(() => learnerPrompts().slice(learnedBefore).some((prompt) => prompt.includes("indemnity cap")), { timeout: 20_000 }).toBe(true);
+    await expect.poll(() => capturePrompts.slice(learnedBefore).some((prompt) => prompt.includes("indemnity cap")), { timeout: 20_000 }).toBe(true);
   } finally {
     await fixture.close();
-    rmSync(scratch, { recursive: true, force: true });
   }
 }, 180_000);

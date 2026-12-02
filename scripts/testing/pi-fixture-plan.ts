@@ -22,6 +22,7 @@ export type PiPlan = {
   writeFiles?: Record<string, string>;
   reply?: string;
   progress?: string;
+  progressAfterGate?: string;
   echoSteered?: boolean;
   delayMs?: number;
   error?: string;

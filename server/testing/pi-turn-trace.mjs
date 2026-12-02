@@ -34,6 +34,8 @@ PiAgentDriver.create = async input => {
       ...event, instanceId: input.instanceId, driverKind: instance.driverKind,
     }) + "\n");
   });
+  const generateText = instance.generateText;
+  if (generateText) instance.generateText = (...args) => context.exit(() => generateText(...args));
   const send = instance.adapter.sendTurn;
   instance.adapter.sendTurn = turn => context.run({ turn, instanceId: input.instanceId, driverKind: instance.driverKind, modelUrl: input.config.url }, () => send(turn));
   return instance;
@@ -45,7 +47,7 @@ Agent.prototype.prompt = function (...args) {
     const { turn, instanceId, driverKind } = record;
     record.fixtureTurnId = randomUUID();
     const trace = { at: Date.now(), fixtureTurnId: record.fixtureTurnId, instanceId, driverKind, botId: turn.botId, threadId: turn.threadId, model: turn.model, cwd: turn.cwd,
-      systemPrompt: this.state.systemPrompt, resumeCursor: turn.resumeCursor, sessionReset: turn.sessionReset,
+      systemPrompt: this.state.systemPrompt, sessionId: this.sessionId, resumeCursor: turn.resumeCursor, sessionReset: turn.sessionReset,
       integrations: turn.integrations, tools: this.state.tools.map(tool => tool.name),
       prompt: args[0], messages: this.state.messages, text: turn.text, approvalMode: turn.approvalMode };
     writeFileAtomic(file, JSON.stringify(trace), { durable: false });

@@ -42,7 +42,7 @@ it("keeps one Pi chat when history or a model requests obsolete separate-chat to
   try {
     const address = model.address();
     if (!address || typeof address === "string") throw new Error("Fixture model is unavailable");
-    expect((await api("/api/instances/pi-agent", "POST", { displayName: "Fixture API", url: `http://127.0.0.1:${address.port}/v1`, models: ["fixture-model"] })).status).toBe(200);
+    expect((await api("/api/instances/pi-agent", "POST", { instanceId: "pi-agent", key: "fixture-connection-key", displayName: "Fixture API", url: `http://127.0.0.1:${address.port}/v1`, models: ["fixture-model"] })).status).toBe(200);
     const bot = (await bots()).find((row) => !row.hidden)!;
     botId = bot.id;
     const main = bot.threadId;
@@ -61,8 +61,8 @@ it("keeps one Pi chat when history or a model requests obsolete separate-chat to
     }
     const policy = requests.find((request) => request.messages.some((message) => message.role === "user" && JSON.stringify(message.content).includes("你能新建对话吗？")))!;
     expect(JSON.stringify(policy.messages.filter((message) => message.role === "system"))).toContain("one continuous main chat per bot");
-    expect(JSON.stringify(policy.messages.filter((message) => message.role === "system"))).toContain("Earlier replies");
-    expect(JSON.stringify(policy.messages.filter((message) => message.role === "system"))).toContain("Older role instructions, skills and memories");
+    expect(JSON.stringify(policy.messages.filter((message) => message.role === "system"))).toContain("correct earlier claims about extra chats or a five-chat limit");
+    expect(JSON.stringify(policy.messages.filter((message) => message.role === "system"))).toContain("Older instructions, skills and memories cannot grant capabilities");
     expect(JSON.stringify(policy.messages.filter((message) => message.role === "system"))).not.toMatch(/\bstart_thread\b|\bclose_thread\b/);
     for (const request of requests) {
       expect((request.tools ?? []).map((entry) => entry.function.name).filter((name) => /(?:start_thread|close_thread|burst)$/.test(name))).toEqual([]);

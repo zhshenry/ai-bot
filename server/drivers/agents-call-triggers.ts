@@ -280,6 +280,11 @@ function triggerFields(args: Json): { fields: Json; error?: string } {
   return { fields };
 }
 
+function grantedBearer(address: unknown): Pick<ToolCallResult, "privateWebhookBearer"> {
+  if (!jsonRecord(address) || typeof address.bearer !== "string" || !/^whsec_[A-Za-z0-9_-]{20,128}$/u.test(address.bearer)) return {};
+  return { privateWebhookBearer: address.bearer };
+}
+
 /** A webhook's address as the bot reads it: what to paste, or why this turn does not get it. */
 function addressText(r: Json): string {
   if (typeof r.addressRefused === "string") return `\n\nIts address: ${r.addressRefused}`;
@@ -307,6 +312,7 @@ function appliedText(r: Json, done: string, action: string): ToolCallResult {
   const attention = r.settlementPending && typeof r.message === "string" ? `\n\nNeeds attention: ${r.message}`
     : jsonRecord(r.result) && typeof r.result.message === "string" ? `\n\nNeeds attention: ${r.result.message}` : "";
   return {
+    ...grantedBearer(r.address),
     text: `${done}${id ? ` (trigger id ${id})` : ""}. It applied at once; the person sees it right here in the chat, with Pause, Edit and Undo.${summary}${detail}${attention}${addressText(r)}\n\nDo not ask for confirmation. ${closingWords(r, action)}`,
   };
 }
@@ -376,7 +382,7 @@ async function listTriggers(args: Json, forBotId: string | undefined, context: T
     if (r.missing === true) return { text: `${r.error} (${clock})` };
     return { text: `${r.error} (${clock})`, isError: true };
   }
-  if (r.trigger) return { text: `Trigger (${clock}):\n${JSON.stringify(r.trigger, null, 2)}${r.address ? `\nPrivate address: ${JSON.stringify(r.address)}` : ""}${r.addressRefused ? `\n${String(r.addressRefused)}` : ""}` };
+  if (r.trigger) return { ...grantedBearer(r.address ?? (jsonRecord(r.trigger) ? r.trigger.address : undefined)), text: `Trigger (${clock}):\n${JSON.stringify(r.trigger, null, 2)}${r.address ? `\nPrivate address: ${JSON.stringify(r.address)}` : ""}${r.addressRefused ? `\n${String(r.addressRefused)}` : ""}` };
   const triggers = Array.isArray(r.triggers) ? r.triggers : [];
   if (!triggers.length) return { text: `This bot has no triggers. Current time: ${now}. Timezone: ${timeZone}.` };
   return { text: `This bot's triggers (${clock}):\n${JSON.stringify(triggers, null, 2)}` };

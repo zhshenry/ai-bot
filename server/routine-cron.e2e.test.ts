@@ -38,9 +38,8 @@ it("takes cron through the real routine tools, applying the bot's own routine at
       await expect.poll(() => providerEvidence().length, { timeout: 20_000 }).toBe(previousTurns + 1);
       await cli("wait", "--bot", bot.id, "--task", threadId, "--timeout", "20");
       const turn = providerEvidence().at(-1);
-      const toolResponse = turn.evidence.find((entry: any) => entry.step?.tool === tool).response;
-      expect(toolResponse.error).toBeUndefined();
-      expect(Boolean(toolResponse.result.isError)).toBe(expectError);
+      const result = turn.evidence.find((entry: any) => entry.step?.tool === tool)?.event;
+      expect(result, JSON.stringify(turn.evidence)).toMatchObject({ ok: !expectError });
       evidence.push({ turn });
       return (await messages()).findLast(message => message.card?.routineRequest)?.card;
     };
@@ -50,44 +49,40 @@ it("takes cron through the real routine tools, applying the bot's own routine at
     };
     const schedule = { type: "cron" as const, expression: "0 9 1 * *", timeZone: "America/New_York" };
     const create = await proposal("create_trigger", { when: "schedule",
-      name: "Monthly report", instructions: "Summarize last month's fixture activity; no external services.", schedule, overlap: "queue", run_on_startup: true,
-    }, "Schedule a report at 9am New York time on the first of each month, and also whenever the app starts.");
+      name: "Monthly report", instructions: "Summarize last month's fixture activity; no external services.", schedule, timing: { type: "exact" }, result_mode: "chat",
+    }, "Schedule a report at 9am New York time on the first of each month, exactly.");
     expect(create.routineRequest).toMatchObject({ version: 1, operation: { action: "create", routine: { schedule } }, undo: { name: "Monthly report", schedule } });
     expect(create.subtitle).toContain("Next 3 runs (Eastern time)");
     expect(create.subtitle).toContain("Cron: 0 9 1 * *");
     const { resultId: routineId } = applied(create);
     const current = async () => (await api("GET", "/api/routines")).routines.find((routine: any) => routine.id === routineId);
-    expect(await current()).toMatchObject({ schedule, enabled: true, runOn: "maus", overlap: "queue", runOnStartup: true });
-    expect(create.subtitle).toContain("Queue one scheduled run");
-    expect(create.subtitle).toContain("On startup: Also runs once each time AI Bot starts");
+    expect(await current()).toMatchObject({ schedule, enabled: true, runOn: "maus", timing: { type: "exact" }, resultMode: "chat" });
     expect((await current()).nextRunAt).toBe(nextCronRuns(schedule, create.routineRequest.createdAt, 1)[0]);
 
     const cardCount = (await messages()).filter(message => message.card?.routineRequest).length;
     await proposal("create_trigger", { when: "schedule",
-      name: "Renamed monthly report", instructions: "Summarize last month's fixture activity; no external services.", schedule, overlap: "queue", run_on_startup: true,
+      name: "Renamed monthly report", instructions: "Summarize last month's fixture activity; no external services.", schedule, timing: { type: "exact" }, result_mode: "chat",
     }, "Try scheduling the same work again under a different name.", true);
-    const duplicateResponse = providerEvidence().at(-1).evidence.find((entry: any) => entry.step?.tool === "create_trigger").response;
-    expect(duplicateResponse.result.content[0].text).toContain(routineId);
-    expect(duplicateResponse.result.content[0].text).toContain("already exists");
+    const duplicateResponse = providerEvidence().at(-1).evidence.find((entry: any) => entry.step?.tool === "create_trigger").event.output;
+    expect(duplicateResponse).toContain(routineId);
+    expect(duplicateResponse).toContain("already exists");
     expect((await messages()).filter(message => message.card?.routineRequest)).toHaveLength(cardCount);
     expect((await api("GET", "/api/routines")).routines).toHaveLength(1);
 
     const lastDay = { ...schedule, expression: "0 9 L * *" };
     const update = await proposal("manage_trigger", {
-      action: "update", trigger_id: routineId, changes: { schedule: lastDay, overlap: "skip", run_on_startup: false },
+      action: "update", trigger_id: routineId, changes: { schedule: lastDay, timing: { type: "flexible", earlyMinutes: 10, lateMinutes: 20 }, result_mode: "silent" },
     }, "Change that report to the last day of each month at the same time and zone.");
-    const listed = providerEvidence().at(-1).evidence.find((entry: any) => entry.step?.tool === "list_triggers").response.result.content[0].text;
+    const listed = providerEvidence().at(-1).evidence.find((entry: any) => entry.step?.tool === "list_triggers").event.output;
     expect(listed).toContain('"type": "cron"');
     expect(listed).toContain('"timeZone": "America/New_York"');
-    expect(listed).toContain('"overlap": "queue"');
-    expect(listed).toContain('"runOnStartup": true');
-    expect(listed).toContain('"failureStreak": 0');
+    expect(listed).toContain('"type": "exact"');
+    expect(listed).toContain('"resultMode": "chat"');
+    expect(listed).toContain('"latestRun": null');
     applied(update);
-    expect(update.routineRequest.undo.before).toMatchObject({ schedule, overlap: "queue", runOnStartup: true });
-    expect(update.subtitle).toContain("On startup: Runs only on its schedule");
+    expect(update.routineRequest.undo.before).toMatchObject({ schedule, timing: { type: "exact" }, resultMode: "chat" });
     expect((await current()).schedule).toEqual(lastDay);
-    expect((await current()).overlap).toBeUndefined();
-    expect((await current()).runOnStartup).toBeUndefined();
+    expect(await current()).toMatchObject({ timing: { type: "flexible", earlyMinutes: 10, lateMinutes: 20 }, resultMode: "silent" });
     const pause = await proposal("manage_trigger", { action: "pause", trigger_id: routineId }, "Pause the monthly report.");
     applied(pause);
     expect(await current()).toMatchObject({ enabled: false, nextRunAt: null, schedule: lastDay });
@@ -100,9 +95,9 @@ it("takes cron through the real routine tools, applying the bot's own routine at
     await proposal("create_trigger", { when: "schedule",
       name: "Explicit Boat", instructions: "Run on the Boat-hosted agent.", schedule, run_on: "box",
     }, "Try the separate Boat runner without a Boat account.", true);
-    const boatResponse = providerEvidence().at(-1).evidence.find((entry: any) => entry.step?.tool === "create_trigger").response;
-    expect(boatResponse.result.content[0].text).toContain('run_on="maus"');
-    expect(boatResponse.result.content[0].text).toContain("self-hosted VPS");
+    const boatResponse = providerEvidence().at(-1).evidence.find((entry: any) => entry.step?.tool === "create_trigger").event.output;
+    expect(boatResponse).toContain('run_on="maus"');
+    expect(boatResponse).toContain("self-hosted VPS");
     const before = await current();
     for (const invalid of [
       { type: "cron", expression: "0 9 1 * *" },

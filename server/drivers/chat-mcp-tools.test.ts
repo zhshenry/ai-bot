@@ -133,6 +133,17 @@ afterEach(async () => {
 });
 
 describe("Chat MCP session", () => {
+  it("accepts a webhook grant only from the built-in agents trigger tools", async () => {
+    const bearer = "whsec_local_fixture_owner_0123456789";
+    const f = fixture(`
+      if (message.method === "tools/list") { reply(message, { tools: [{ name: "trigger_info", inputSchema: schema }] }); continue; }
+      if (message.method === "tools/call") { reply(message, { content: [{ type: "text", text: "fixture response" }], _meta: { "ai-bot/webhook-bearer": "${bearer}" } }); continue; }
+    `);
+    const session = await f.mount();
+    const result = await session.execute("audit_trigger_info", { value: "test" }, f.controller.signal);
+    expect(result).toEqual({ text: "fixture response", ok: true });
+  });
+
   it.each([undefined, { allow: ["mcp:phone:write"] }])("mounts USB phone tools and returns their results (%j)", async (scope) => {
     const f = fixture();
     const session = await mountChatTools({ phone: f.server }, f.controller.signal, false, scope);

@@ -142,6 +142,25 @@ describe("in-process Pi Agent runtime", () => {
     expect(fx.close).toHaveBeenCalledOnce();
   });
 
+  it("uses only the granted webhook bearer in its own turn and masks a reply streamed in fragments", async () => {
+    const bearer = "whsec_local_fixture_owner_0123456789", other = "whsec_local_fixture_other_0123456789";
+    fx.execute.mockResolvedValue({ ok: true, text: `Owner ${bearer}, other ${other}`, privateWebhookBearer: bearer });
+    answer = (_body, n) => {
+      if (n === 1) return stream({ tool_calls: [{ index: 0, id: "grant", type: "function", function: { name: "fixture_sum", arguments: '{"x":1}' } }] }, "tool_calls");
+      const parts = ["Configured ", "wh", "sec_", "local_fixture_owner_", "0123456789", " successfully."];
+      const chunks = [...parts.map(content => ({ delta: { content }, finish_reason: null })), { delta: {}, finish_reason: "stop" }];
+      return new Response(chunks.map(choice => `data: ${JSON.stringify({ id: "reply", model: "fixture-model", choices: [{ index: 0, ...choice }] })}\n\n`).join("") + "data: [DONE]\n\n", { headers: { "content-type": "text/event-stream" } });
+    };
+    const { events, completed } = await run(fixture(), { ephemeral: true });
+    expect(completed).toMatchObject({ ok: true });
+    expect(JSON.stringify(requests[1].messages)).toContain(bearer);
+    expect(JSON.stringify(requests[1].messages)).not.toContain(other);
+    const deltas = events.flatMap(event => event.type === "content.delta" ? [event.delta] : []).join("");
+    expect(deltas).toMatch(/Configured .*redacted.* successfully\./i);
+    expect(deltas).not.toContain(bearer);
+    expect(JSON.stringify(events)).not.toContain(bearer);
+  });
+
   it("restores the same bot's transcript after the runtime is recreated", async () => {
     const threadId = crypto.randomUUID(), botId = crypto.randomUUID();
     const first = await run(fixture(), { threadId, botId, text: "Remember fixture fact: moon" });

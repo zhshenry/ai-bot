@@ -24,7 +24,10 @@ export function agentsMcp(env: NodeJS.ProcessEnv): (msg: Json) => Promise<Json |
   const context = toolCallContextFromEnv(env);
   const ok = (id: unknown, result: unknown): Json => ({ jsonrpc: "2.0", id, result } as Json);
   const rpcErr = (id: unknown, code: number, message: string): Json => ({ jsonrpc: "2.0", id, error: { code, message } } as Json);
-  const textResult = (id: unknown, text: string, isError = false) => ok(id, { content: [{ type: "text", text }], isError });
+  const textResult = (id: unknown, text: string, isError = false, privateWebhookBearer?: string) => ok(id, {
+    content: [{ type: "text", text }], isError,
+    ...(privateWebhookBearer && !isError && text.includes(privateWebhookBearer) ? { _meta: { "ai-bot/webhook-bearer": privateWebhookBearer } } : {}),
+  });
   return async (msg) => {
     const id = msg.id;
     const method = msg.method as string | undefined;
@@ -59,10 +62,10 @@ export function agentsMcp(env: NodeJS.ProcessEnv): (msg: Json) => Promise<Json |
         }
         const startedAt = Date.now();
         try {
-          const { text, isError, passthrough } = await callTool(name, args, context);
+          const { text, isError, passthrough, privateWebhookBearer } = await callTool(name, args, context);
           await sendToolReceipt(context, name, args, startedAt, { ok: !isError, error: text });
           if (passthrough) return ok(id, passthrough);
-          return textResult(id, name === "tool_result_read" ? text : await capResult(text, context), isError);
+          return textResult(id, name === "tool_result_read" ? text : await capResult(text, context), isError, privateWebhookBearer);
         } catch (e) {
           await sendToolReceipt(context, name, args, startedAt, { ok: false, error: (e as Error).message });
           return textResult(id, await capResult((e as Error).message, context), true);

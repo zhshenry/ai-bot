@@ -33,14 +33,14 @@ it("keeps a question about which of the person's accounts to use for the person,
       ? readFileSync(`${planPath}.evidence.jsonl`, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line)) : [];
     const asked = () => readHandoffs(session.info.dataDir).find((node) => node.parentId);
     await cli("send", "--bot", rules.id, "--task", rules.activeTaskId, "--text", "M1-JOB: we must be able to fetch and send mail");
-    await expect.poll(() => evidence().some((turn) => turn.planKey === "M1-ASKED"), { timeout: 20_000 }).toBe(true);
+    await expect.poll(() => evidence().some((turn) => turn.planKey === "M1-ASKED" && turn.evidence.some((entry: any) => entry.step)), { timeout: 20_000 }).toBe(true);
     const turn = evidence().find((one) => one.planKey === "M1-ASKED");
     const told = JSON.stringify(turn.prompt);
     expect(told).toContain("waiting on");
     expect(told).toContain("do not answer it for them or pass an answer on");
     expect(told).not.toContain("yours to answer");
-    const answer = turn.evidence.find((entry: any) => entry.step).response.result;
-    expect(answer.isError).toBe(true);
+    const answer = turn.evidence.find((entry: any) => entry.step).event;
+    expect(answer.ok).toBe(false);
     expect(JSON.stringify(answer)).toContain("only the person can answer");
     expect(asked()).toMatchObject({ status: "waiting", question: expect.stringContaining("Which email account should be connected") });
     expect(evidence().filter((one) => one.botId === mail.id)).toHaveLength(1);

@@ -36,7 +36,7 @@ beforeAll(async () => {
   fixture = await launchVerificationServer({});
   const address = vendor.address(); if (!address || typeof address === "string") throw new Error("Fixture vendor unavailable");
   const base = `http://127.0.0.1:${address.port}`;
-  expect((await api("POST", "/api/instances/pi-agent", { displayName: "Room fixture", protocol: "openai-completions", url: `${base}/v1`, models: ["room-model"] })).status).toBe(200);
+  expect((await api("POST", "/api/instances/pi-agent", { instanceId: "pi-agent", key: "fixture-connection-key", displayName: "Room fixture", protocol: "openai-completions", url: `${base}/v1`, models: ["room-model"] })).status).toBe(200);
   expect((await api("PUT", "/api/config", { decider: { provider: "jev", baseUrl: `${base}/jev`, model: "jev-pinned", key } })).status).toBe(200);
   for (const name of ["Lead fixture", "Selected fixture"]) {
     const created = await api("POST", "/api/bots", { name }); expect(created.status).toBe(201);

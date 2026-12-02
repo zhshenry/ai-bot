@@ -36,7 +36,7 @@ it("keeps a teammate the person stopped from getting the same request back, unti
     const evidence = (): any[] => existsSync(`${planPath}.evidence.jsonl`)
       ? readFileSync(`${planPath}.evidence.jsonl`, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line)) : [];
     const said = async (threadId: string, text: string) => ((await api(`/api/threads/${threadId}/messages`)).messages as any[]).some((row) => row.text === text);
-    const step = (key: string) => evidence().find((turn) => turn.planKey === key)?.evidence.find((entry: any) => entry.step)?.response.result;
+    const step = (key: string) => evidence().find((turn) => turn.planKey === key)?.evidence.find((entry: any) => entry.step)?.event;
 
     await cli("send", "--bot", post.id, "--task", post.activeTaskId, "--text", "R1-JOB: find out where my mail lives");
     await expect.poll(() => existsSync(started), { timeout: 20_000 }).toBe(true);
@@ -44,7 +44,7 @@ it("keeps a teammate the person stopped from getting the same request back, unti
     // The person stops Research's work in its own thread.
     await cli("interrupt", "--bot", research.id, "--task", work.threadId);
     await expect.poll(() => said(post.activeTaskId, "R1-BACK: Research was stopped; say if you want it looked up."), { timeout: 20_000 }).toBe(true);
-    expect(step("R1-BACK").isError).toBe(true);
+    expect(step("R1-BACK").ok).toBe(false);
     expect(JSON.stringify(step("R1-BACK"))).toContain("The person stopped this teammate's work on this request.");
 
     // The person asks again, in the same words: the same hand-off goes through.

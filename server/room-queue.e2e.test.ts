@@ -41,7 +41,7 @@ it("with parallel room jobs off, tells the requester and the room that three sam
     const turns = () => readFileSync(`${planPath}.evidence.jsonl`, "utf8").trim().split("\n").map(line => JSON.parse(line));
     await expect.poll(() => existsSync(`${planPath}.evidence.jsonl`) && turns().some((t: any) => t.botId === lead.id), { timeout: 15_000 }).toBe(true);
     const step = turns().find((t: any) => t.botId === lead.id).evidence.find((e: any) => e.step);
-    const answer = JSON.parse(step.response.result.content[0].text);
+    const answer = JSON.parse(step.event.output);
     expect(answer.receipts.map((r: any) => [r.botName, r.queue?.position, r.queue?.of])).toEqual([["First", 1, 3], ["Second", 2, 3], ["Third", 3, 3]]);
     expect(answer.receipts[1].queue.waitingFor).toBe("First");
     expect(answer.receipts[1].detail).toContain("queued 2 of 3 in this room");
@@ -139,7 +139,7 @@ it("by default, runs each member's job in its own thread at once and posts the r
 
     const lines = () => readFileSync(`${planPath}.evidence.jsonl`, "utf8").trim().split("\n").map(line => JSON.parse(line));
     const leadTurn = lines().find((t: any) => t.botId === lead.id && !t.resumed);
-    const answer = JSON.parse(leadTurn.evidence.find((e: any) => e.step).response.result.content[0].text);
+    const answer = JSON.parse(leadTurn.evidence.find((e: any) => e.step).event.output);
     expect(answer.message).toContain("These run in parallel, each in a thread of its own beside this room");
     expect(answer.receipts.every((r: any) => r.detail.includes("in parallel with the other room jobs") && r.threadId && !r.queue)).toBe(true);
 

@@ -130,7 +130,8 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
       const retainImages = chatImageBudget();
       const session = sessionFor(turn), directory = join(DATA_DIR, "pi-agent-sessions"), file = join(directory, `${session}.json`);
       const textResult = (result: ChatToolResult) => {
-        const text = safe(result.text);
+        const bearer = result.ok && result.privateWebhookBearer;
+        const text = bearer ? result.text.split(bearer).map(safe).join(bearer) : safe(result.text);
         if (result.images?.length) { assertImageTransport(config.url);retainImages(result.images); }
         lastToolFailed = !result.ok;
         return { content: [{ type: "text" as const, text }, ...imageParts(result.images ?? [])], details: { ok: result.ok }, isError: !result.ok };
@@ -231,11 +232,23 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         running.agent = agent;
         abort.signal.addEventListener("abort", () => agent.abort(), { once: true });
         abort.signal.throwIfAborted();
+        const pendingDeltas = new Map<"assistant_text" | "reasoning_text", string>();
+        const emitDelta = (streamKind: "assistant_text" | "reasoning_text", delta: string, end = false) => {
+          const pending = (pendingDeltas.get(streamKind) ?? "") + delta;
+          // The provider can split a webhook bearer at any character between streaming events.
+          const at = end ? -1 : pending.search(/whsec_|(?:whsec|whse|whs|wh|w)$/u);
+          const ready = at < 0 ? pending : pending.slice(0, at);
+          if (at < 0) pendingDeltas.delete(streamKind);
+          else pendingDeltas.set(streamKind, pending.slice(at));
+          if (ready) emit({ ...base(), type: "content.delta", streamKind, delta: safe(ready) });
+        };
         agent.subscribe((event) => {
           if (event.type === "message_update") {
             const change = event.assistantMessageEvent;
-            if (change.type === "text_delta" || change.type === "thinking_delta") emit({ ...base(), type: "content.delta", streamKind: change.type === "text_delta" ? "assistant_text" : "reasoning_text", delta: safe(change.delta) });
+            if (change.type === "text_delta" || change.type === "thinking_delta") emitDelta(change.type === "text_delta" ? "assistant_text" : "reasoning_text", change.delta);
+            if (change.type === "text_end" || change.type === "thinking_end") emitDelta(change.type === "text_end" ? "assistant_text" : "reasoning_text", "", true);
           } else if (event.type === "message_end" && event.message.role === "assistant") {
+            for (const kind of pendingDeltas.keys()) emitDelta(kind, "", true);
             const message = event.message as AssistantMessage;
             for (const part of message.content) if (part.type === "toolCall") toolCallNumbers.set(part.id, ++calls);
             if (calls > 200) { capped = true;failure = capFailure;agent.abort(); }
@@ -265,7 +278,8 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
           if (!turn.ephemeral) {
             mkdirSync(directory, { recursive: true, mode: 0o700 });
             const temporary = `${file}.${newId()}.tmp`;
-            writeFileSync(temporary, JSON.stringify(agent.state.messages), { mode: 0o600 });renameSync(temporary, file);
+            const history = JSON.stringify(agent.state.messages, (_name, value: unknown) => typeof value === "string" && value.includes("whsec_") ? safe(value) : value);
+            writeFileSync(temporary, history, { mode: 0o600 });renameSync(temporary, file);
           }
         }
         if (agent.state.errorMessage) failure = safe(agent.state.errorMessage);

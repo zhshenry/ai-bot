@@ -61,7 +61,7 @@ it("shows a dashboard folder inline, scopes its files, and refuses remote publis
     writeFileSync(planPath, JSON.stringify({ [bot.id]: { steps, reply: "Done." } }));
     await cli("send", "--bot", bot.id, "--task", bot.activeTaskId, "--text", "Show me the sales dashboard.");
     expect((await cli("wait", "--bot", bot.id, "--task", bot.activeTaskId, "--timeout", "30")).status).toBe("settled");
-    return evidence(bot.id).at(-1).evidence.filter((entry: any) => entry.step).map((entry: any) => entry.response.result.content[0].text as string);
+    return evidence(bot.id).at(-1).evidence.filter((entry: any) => entry.step).map((entry: any) => entry.event.output as string);
   };
   const analyst = (await cli("new-bot", "--name", "Analyst")).bot;
   const dash = join(fixture.info.dataDir, "workspaces", analyst.id, "dash");
@@ -100,7 +100,7 @@ it("shows a dashboard folder inline, scopes its files, and refuses remote publis
   writeFileSync(planPath, JSON.stringify({ [other.id]: { steps: [{ tool: "show_html", arguments: { path: dash, title: "Not mine" }, expectError: true }], reply: "No." } }));
   await cli("send", "--bot", other.id, "--task", other.activeTaskId, "--text", "Show me their dashboard.");
   expect((await cli("wait", "--bot", other.id, "--task", other.activeTaskId, "--timeout", "30")).status).toBe("settled");
-  expect(evidence(other.id).at(-1).evidence.find((entry: any) => entry.step).response.result.content[0].text).toMatch(/^path: Only files in your working folder/);
+  expect(evidence(other.id).at(-1).evidence.find((entry: any) => entry.step).event.output).toMatch(/^path: Only files in your working folder/);
 
   const response = await fetch(`${fixture.info.url}/api/threads/${analyst.activeTaskId}/messages/${appId}/app/publish`, { method: "POST", body: "{}" });
   expect(response.status).toBe(410);
@@ -113,7 +113,7 @@ it("keeps local video byte ranges while refusing publishing and replaced files",
   const api = async (path: string) => (await fetch(`${fixture.info.url}${path}`, { headers: { "content-type": "application/json" } })).json() as Promise<any>;
   const planPath = join(fixture.info.dataDir, "room-plan.json");
   const reply = (botId: string) => readFileSync(`${planPath}.evidence.jsonl`, "utf8").trim().split("\n").map((line) => JSON.parse(line)).filter((entry: any) => entry.botId === botId)
-    .at(-1).evidence.find((entry: any) => entry.step).response.result.content[0].text as string;
+    .at(-1).evidence.find((entry: any) => entry.step).event.output as string;
   const turn = async (bot: any, step: unknown) => {
     writeFileSync(planPath, JSON.stringify({ [bot.id]: { steps: [step], reply: "Done." } }));
     await cli("send", "--bot", bot.id, "--task", bot.activeTaskId, "--text", "Show the film.");
