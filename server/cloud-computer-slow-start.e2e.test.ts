@@ -148,7 +148,8 @@ describe("a slow cloud computer start", () => {
     const port = await freePortBlock([0, 1]);
     base = `http://127.0.0.1:${port}`;
     tasks = piTaskFixture(data, async (method, path, body) => {
-      const response = await fetch(base + path, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const response = await fetch(base + path, { method, headers: { "content-type": "application/json" },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
       return { status: response.status, body: await response.json() };
     });
     provider = await startPiModelSequence(data, base, {
