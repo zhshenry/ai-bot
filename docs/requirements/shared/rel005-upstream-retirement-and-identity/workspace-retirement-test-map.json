@@ -75,7 +75,17 @@
     "server/self-hosted-lent-pc.e2e.test.ts",
     "server/shared-computers.e2e.test.ts",
     "server/team-move.e2e.test.ts",
-    "server/shared-computers.gate.test.ts"
+    "server/shared-computers.gate.test.ts",
+    "server/cloud-sync.e2e.test.ts",
+    "server/two-places.e2e.test.ts",
+    "server/connector-stayed.e2e.test.ts",
+    "scripts/testing/cloud-sleep-wake.e2e.test.ts",
+    "server/team-no-ai.e2e.test.ts",
+    "server/team-mausbot-followup.e2e.test.ts",
+    "server/team-welcome.e2e.test.ts",
+    "scripts/testing/team-own-chat.e2e.test.ts",
+    "server/cloud-legacy-origin.e2e.test.ts",
+    "server/bot-api-team.e2e.test.ts"
   ],
   "currentCoverage": [
     "server/retired-workspaces.e2e.test.ts",
@@ -88,7 +98,9 @@
     "server/host/conversation-shares.test.ts",
     "server/transcript-fence-export.e2e.test.ts",
     "electron/retired-workspaces.node-test.mjs",
-    "electron/preload.node-test.mjs"
+    "electron/preload.node-test.mjs",
+    "server/starter-bots.e2e.test.ts",
+    "server/bot-api.e2e.test.ts"
   ],
   "retained": "Local Bot groups and coordination, CLI applications, MCP, Gmail/GitHub, private Docker/Podman desktops, Boat desktop environments and historical reading/export",
   "retiredCases": [

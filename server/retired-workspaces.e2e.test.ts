@@ -25,6 +25,16 @@ it.each(remoteWorkspaceRetirement.paths)("retires %s for reads and mutations wit
   expect(readFileSync(join(fixture.info.dataDir, "shared-computers.json"), "utf8")).toBe(history);
 });
 
+it.each([
+  ["GET", "/api/sync/changes?cursor=0&waitMs=0"], ["GET", "/api/sync/trash"], ["POST", "/api/cloud-send/start"],
+  ["POST", "/api/cloud/power/sleep"], ["POST", "/api/cloud/pairing"], ["GET", "/api/team/members"],
+])("refuses the former hosted workflow %s %s on the local server", async (method, path) => {
+  const response = await fetch(fixture.info.url + path, { method, headers: { origin: fixture.info.url } });
+  expect(response.status).toBe(410);
+  expect(await response.json()).toMatchObject({ code: remoteWorkspaceRetirement.code });
+  expect(readFileSync(join(fixture.info.dataDir, "shared-computers.json"), "utf8")).toBe(history);
+});
+
 it("keeps the local Bot and configuration available", async () => {
   for (const path of ["/api/bots", "/api/config"]) {
     const response = await fetch(`${fixture.info.url}${path}`);
