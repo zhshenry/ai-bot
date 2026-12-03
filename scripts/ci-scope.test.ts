@@ -621,6 +621,11 @@ async function runPush(directory: string, payload: unknown, env: Record<string, 
 }
 
 describe("CI scope CLI on a push to main", () => {
+  it.each(["ui", "all", "unknown"])("bounds the manual %s scope without weakening defaults", async (scope) => {
+    const { directory } = fixture("server/index.ts");
+    const { output } = await runPush(directory, { inputs: { scope } }, { GITHUB_EVENT_NAME: "workflow_dispatch" });
+    expect(output).toEqual(ciOutputs(scope === "ui" ? { areas: ["requested renderer verification"], checks: ["ui-smoke"] } : FULL_SCOPE, ALL_OS));
+  });
   function pushFixture(change: (directory: string) => void) {
     const { directory, git } = fixture("server/index.ts");
     writeFileSync(join(directory, "package.json"), pkg("0.1.100"));
@@ -647,6 +652,22 @@ describe("CI scope CLI on a push to main", () => {
       expect(output).toEqual(staticOnly(MAIN, true));
       expect(stderr).toBe("");
       expect(api.requests).toEqual([runsOf(after), runsOf(before)]);
+    } finally {
+      await api.close();
+    }
+  });
+
+  it.each([false, true])("requires all eight shards before reusing a manual predecessor (complete: %s)", async (complete) => {
+    const { directory, before, after } = pushFixture(docs);
+    const jobs = [{ name: "CI", conclusion: "success" }, ...(complete
+      ? vitestMatrix(ALL_OS).include.map(({ os, part }) => ({ name: `vitest (${os}, ${part})`, conclusion: "success" }))
+      : [{ name: "renderer smoke (1/3)", conclusion: "success" }])];
+    const api = await fakeRunsApi({ [before]: [{ id: 79, event: "workflow_dispatch", status: "completed", conclusion: "success" }] }, { 79: jobs });
+    try {
+      const { output, stderr } = await runPush(directory, { before, after }, github(api));
+      expect(output).toEqual(complete ? staticOnly(MAIN, true) : mainLane());
+      expect(stderr.includes("has no green CI run of its own")).toBe(!complete);
+      expect(api.requests).toContain("GET /repos/o/r/actions/runs/79/jobs?per_page=100 Bearer t");
     } finally {
       await api.close();
     }

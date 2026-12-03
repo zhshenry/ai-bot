@@ -89,6 +89,7 @@ describe("what a CI run proves", () => {
     expect(judgeRun(green())).toBe("green");
     expect(judgeRun(scoped())).toBe("scoped");
     expect(judgeRun([gate("success")])).toBe("scoped");
+    expect(judgeRun([gate("success"), { name: "renderer smoke (Windows, shard 1/3)", conclusion: "success", steps: started }])).toBe("scoped");
     expect(judgeRun([gate("success"), vitest("ubuntu-latest", "success"), vitest("windows-2022", "skipped")])).toBe("scoped");
   });
 

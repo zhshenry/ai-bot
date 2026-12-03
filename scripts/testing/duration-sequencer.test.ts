@@ -2,11 +2,12 @@
 // slowest shard sets how long every PR waits. These pin that the configured
 // sequencer splits by recorded seconds, still runs every file exactly once,
 // and that its weights stay keyed to files that exist.
-import { globSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BaseSequencer, type TestSequencerConstructor, type TestSpecification, type Vitest } from "vitest/node";
+import { parse } from "yaml";
 import viteConfig from "../../vite.config.ts";
 import { VITEST_SHARDS } from "../ci-scope.mjs";
 import { DurationSequencer, NODE_TESTS_SECONDS, SHARD_WEIGHTS_FILE, loadPlatformShardWeights, loadShardWeights, planShards, weightKey } from "./duration-sequencer.ts";
@@ -44,6 +45,16 @@ afterEach(() => {
 });
 
 describe("vitest shard balance", () => {
+  it("gives every configured renderer shard real tests without the full-suite Node reserve", async () => {
+    const workflow = parse(readFileSync(path.join(ROOT, ".github/workflows/ci.yml"), "utf8"));
+    const step = workflow.jobs["ui-smoke"].steps.find((item: { run?: string }) => item.run?.includes("vitest run scripts/testing/control-ai-bot-ui.e2e.test.ts"));
+    expect(step.env.AI_BOT_VITEST_SUBSET).toBe("1");
+    vi.stubEnv("AI_BOT_VITEST_SUBSET", step.env.AI_BOT_VITEST_SUBSET);
+    const files = [...(step.run as string).matchAll(/scripts\/[\w/.-]+\.test\.ts/g)].map(match => match[0]);
+    const shards = await split(DurationSequencer, files, workflow.jobs["ui-smoke"].strategy.matrix.shard.length);
+    expect(shards.flat().sort()).toEqual(files.sort());
+    expect(shards.every(shard => shard.length > 0)).toBe(true);
+  });
   it("is the sequencer the suite runs with", () => {
     expect(viteConfig.test?.sequence?.sequencer ?? BaseSequencer).toBe(DurationSequencer);
   });

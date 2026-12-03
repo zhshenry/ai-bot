@@ -2,6 +2,12 @@ name: CI
 
 on:
   workflow_dispatch:
+    inputs:
+      scope:
+        description: Verification scope
+        type: choice
+        options: [all, ui]
+        default: all
   push:
     branches: [ main ]
   pull_request: # The merge queue runs CI on the PR merged onto the current main BEFORE it
@@ -378,6 +384,7 @@ jobs:
           await ensureUiBrowser(process.env, console.log);"
       - name: Drive the real renderer through control-ai-bot ui
         env:
+          AI_BOT_VITEST_SUBSET: "1"
           AI_BOT_UI_E2E: "1"
           AI_BOT_UI_EVIDENCE_DIR: .aibot-scratch/verify-evidence
         run: pnpm exec vitest run scripts/testing/control-ai-bot-ui.e2e.test.ts

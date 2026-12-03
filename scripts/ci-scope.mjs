@@ -277,7 +277,7 @@ export const ALL_OS = ["windows-2022"];
 
 export const WINDOWS_OS = ["windows-2022"];
 
-/** Events whose runs test every platform: the nightly run, manual runs and the release lane (a manual run). */
+/** Events that default to the complete suite. */
 export const FULL_LANE_EVENTS = ["schedule", "workflow_dispatch"];
 
 /** Which lane an event's run is: a pull request's own areas, main's, or every check on every platform. */
@@ -363,8 +363,15 @@ const ciRuns = async (sha) => (await github(`/actions/workflows/ci.yml/runs?head
  * previous commit's run was replaced, its changes were never tested, so this
  * push must run main's checks even when its own diff is docs or a version. */
 async function previousCommitGreen(sha) {
-  return (await ciRuns(sha)).some((run) => ["push", "merge_group", ...FULL_LANE_EVENTS].includes(run.event)
-    && run.status === "completed" && run.conclusion === "success");
+  for (const run of await ciRuns(sha)) {
+    if (!["push", "merge_group", ...FULL_LANE_EVENTS].includes(run.event)
+      || run.status !== "completed" || run.conclusion !== "success") continue;
+    if (run.event !== "workflow_dispatch") return true;
+    const { jobs } = await github(`/actions/runs/${run.id}/jobs?per_page=100`);
+    const expected = vitestMatrix(ALL_OS).include.map(({ os, part }) => `vitest (${os}, ${part})`);
+    if (["CI", ...expected].every((name) => jobs.some((job) => job.name === name && job.conclusion === "success"))) return true;
+  }
+  return false;
 }
 
 /** Did this exact commit pass the CI gate in the merge queue? The queue lands a merge group's own commit, so its run
@@ -381,6 +388,14 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const lane = laneOf(process.env.GITHUB_EVENT_NAME);
   let scope = lane === "main" ? MAIN_SCOPE : FULL_SCOPE;
   let vitestOs = lane === "main" ? WINDOWS_OS : ALL_OS;
+  if (process.env.GITHUB_EVENT_NAME === "workflow_dispatch") {
+    try {
+      const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
+      if (event.inputs?.scope === "ui") scope = { areas: ["requested renderer verification"], checks: ["ui-smoke"] };
+    } catch (error) {
+      console.warn(`CI scope: using all checks because the requested scope is unavailable: ${error.message}`);
+    }
+  }
   if (lane === "pr") {
     try {
       const { pull_request: pr } = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
