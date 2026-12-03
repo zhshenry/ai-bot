@@ -199,7 +199,9 @@ it("gives the return turn a result that landed while a newer message was running
   f.plan[f.chief.id] = { turns: [{}, f.delegate([f.lead], "Build the export"), { reply: "4", gateFile: f.gate("steer") }, { reply: "Done" }] };
   await f.send("Please have Engineering build the export.");
   await expect.poll(() => f.nodes().find((node: any) => node.botId === f.lead.id)?.status, { timeout: 15_000 }).toBe("running");
+  await sourceWaiting(f);
   expect((await f.send("Meanwhile, what is 2+2?")).queued).toBeUndefined();
+  await expect.poll(() => f.prompt(f.turns().at(-1)), { timeout: 15_000 }).toContain("Meanwhile, what is 2+2?");
   f.open(f.gate("lead"));
   await expect.poll(async () => (await f.messages()).some((m: any) => m.tool?.name === "Engineering lead replied"), { timeout: 20_000 }).toBe(true);
   f.open(f.gate("steer"));

@@ -3,6 +3,7 @@ import { piInstructions } from "./testing/launch-note.ts";
 // from source, a demo) finds the app's driver record on disk, in the folder the app keeps it in, and still never mounts
 // this computer or drives it; the app's own server, which hears the record over its parent port, still can.
 import { spawn, type ChildProcess } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -55,9 +56,11 @@ describe("this computer belongs to the desktop app's own server", () => {
       await new Promise(resolve => setTimeout(resolve, 40));
     }
   }
-  const dump = (): Promise<any> => until((): any => {
-    if (!existsSync(dumpFile)) return null;
-    try { return JSON.parse(readFileSync(dumpFile, "utf8")); } catch { return null; }
+  const turnDump = (threadId: string) => dumpFile + "." + createHash("sha256").update(threadId).digest("hex");
+  const dump = (threadId: string): Promise<any> => until((): any => {
+    const file = turnDump(threadId);
+    if (!existsSync(file)) return null;
+    try { return JSON.parse(readFileSync(file, "utf8")); } catch { return null; }
   }, Boolean);
   const threadState = (botId: string, threadId: string) =>
     api("GET", "/api/bots?messages=0").then(({ body }) =>
@@ -151,7 +154,7 @@ describe("this computer belongs to the desktop app's own server", () => {
     const { task } = await apiOk("POST", `/api/bots/${bot.id}/tasks`, {});
     resetTurn();
     await apiOk("POST", `/api/bots/${bot.id}/messages`, { text: "Plan my week using my calendar.", threadId: task.threadId });
-    const sent = await dump();
+    const sent = await dump(task.threadId);
     expect(sent).toMatchObject({ driverKind: "pi-agent", threadId: task.threadId });
     expect(sent.integrations?.localComputer).toBeUndefined();
     expect(JSON.stringify(sent)).not.toContain("/fixture/cua-driver");
@@ -168,7 +171,7 @@ describe("this computer belongs to the desktop app's own server", () => {
     await apiOk("POST", `/api/bots/${bot.id}/messages`, { text: "Open Chrome on this computer.", threadId: task.threadId });
     const failed = await until(() => rows(task.threadId), (lines) => lines.some((line) => line.includes(NOT_THE_APP)));
     expect(failed.join("\n")).not.toMatch(/CUA|Cua Driver|DevTools|descriptor/);
-    expect(existsSync(dumpFile)).toBe(false);
+    expect(existsSync(turnDump(task.threadId))).toBe(false);
     await idle(bot.id, task.threadId);
   });
 
@@ -179,7 +182,7 @@ describe("this computer belongs to the desktop app's own server", () => {
     await apiOk("PATCH", `/api/bots/${bot.id}/tasks/${task.threadId}`, { surface: "local" });
     resetTurn();
     await apiOk("POST", `/api/bots/${bot.id}/messages`, { text: "Open Chrome on this computer.", threadId: task.threadId });
-    const sent = await dump();
+    const sent = await dump(task.threadId);
     expect(sent).toMatchObject({ driverKind: "pi-agent", threadId: task.threadId });
     expect(sent.integrations.localComputer.env.AI_BOT_CUA_COMMAND).toBe(record.mcpCommand);
     expect(piInstructions(sent)).toContain("You can act on the user's computer");
