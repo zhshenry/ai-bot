@@ -1880,7 +1880,7 @@ describe("harness HTTP API", () => {
       botId: lead.id,
       runOn: "maus",
       enabled: true,
-      schedule: { type: "daily", time: "10:00", weekdays: [1, 2, 3, 4, 5] },
+      schedule: { type: "interval", everyMinutes: 60, anchorAt: Date.now() + 3_600_000 },
     });
     expect(created.status).toBe(201);
     const routineId = created.body.routine.id;
