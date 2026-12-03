@@ -10,7 +10,7 @@ import { launchRestartableServer } from "./testing/restartable-server.ts";
 // deleted bot's automations go with it and never run; automations whose bot is already gone are removed at the next
 // start.
 it("turns schedules and webhooks back on, removes a deleted bot's automations, and clears orphans at start", async () => {
-  const server = await launchRestartableServer();
+  const server = await launchRestartableServer({ scripted: true });
   const api = async (method: string, path: string, body?: unknown, status = 200) => {
     const response = await fetch(`${server.url}${path}`, {
       method, headers: { "content-type": "application/json", origin: server.url },
@@ -29,7 +29,7 @@ it("turns schedules and webhooks back on, removes a deleted bot's automations, a
     const old = await newBot("Old");
     // One instant for every schedule, far enough ahead for everything below to happen first.
     const dueAt = Date.now() + 50_000;
-    const every = (botId: string, name: string) => api("POST", "/api/routines", { name, prompt: `${name}: reply with one line.`, botId, schedule: { type: "interval", everyMinutes: 60, anchorAt: dueAt } }, 201);
+    const every = (botId: string, name: string) => api("POST", "/api/routines", { name, prompt: `${name}: reply with one line.`, botId, timing: { type: "exact" }, schedule: { type: "interval", everyMinutes: 60, anchorAt: dueAt } }, 201);
     const hook = (botId: string, name: string) => api("POST", "/api/webhooks", { name, prompt: `${name}: reply with one line.`, botId }, 201);
     const { routine } = await every(scout, "Morning summary");
     const scoutHook = await hook(scout, "Sales form leads");

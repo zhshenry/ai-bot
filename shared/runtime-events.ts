@@ -137,7 +137,7 @@ export type RuntimeEvent = RuntimeEventBase &
         /** Complete native shell input and its effective working directory.
          * Used for exact-command grants; never reconstructed from a display
          * summary, tool title, or argv. Absent when either value is unknown. */
-        command?: { command: string; cwd: string };
+        command?: { command: string; cwd: string; /** The delegated CLI that owns this command, when the main chat relays its approval. */ providerInstanceId?: string };
         /** The shell command line exactly as the engine sent it, even when `command` is absent for want of a cwd.
          * Read only by the safety floor; no grant is ever made from it, and like `command` it is never broadcast. */
         commandLine?: string;

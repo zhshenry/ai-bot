@@ -38,6 +38,7 @@ it("waits for the person, tells them at once, and stops saying nobody answered t
     `await import(${JSON.stringify(new URL("./testing/fake-claude-cli.ts", import.meta.url).href)});`,
   ].join("\n"), { mode: 0o700 });
   await api("PATCH", "/api/instances/claude", { cli: wrapper });
+  await api("PATCH", "/api/instances/claude", { cliConnected: true });
   await api("PATCH", `/api/bots/${bot.id}`, { approvalMode: "ask" });
   const { routine } = await api("POST", "/api/routines", {
     name: "Inbox brief", prompt: "Search my inbox and summarise it.", botId: bot.id, timeoutMinutes: 5,
@@ -48,27 +49,35 @@ it("waits for the person, tells them at once, and stops saying nobody answered t
   const run = async () => (await api("GET", "/api/routines")).runs.find((candidate: any) => candidate.routineId === routine.id);
 
   await api("POST", `/api/routines/${routine.id}/run`);
-  await expect.poll(() => existsSync(dump), { timeout: hostTimeout(15_000) }).toBe(true);
+  await expect.poll(async () => {
+    if (existsSync(dump)) return true;
+    const current = await run();
+    if (!current?.threadId) return false;
+    const rows = (await api("GET", `/api/threads/${current.threadId}/messages`)).messages;
+    const permission = rows.find((row: any) => row.card?.tool === "run_cli" && !row.card.answered)?.card;
+    if (permission) await api("POST", `/api/threads/${current.threadId}/respond`, { requestId: permission.requestId, behavior: "allow" });
+    return false;
+  }, { timeout: hostTimeout(15_000) }).toBe(true);
   const launch = JSON.parse(readFileSync(dump, "utf8"));
   expect(launch.argv).toContain("--permission-prompt-tool");
   socket = connect(launch.mcpConfig.mcpServers.ogb.args.at(-1));
   await new Promise<void>((resolve, reject) => { socket!.once("connect", resolve); socket!.once("error", reject); });
   const answers: any[] = [];
   socket.on("data", (chunk) => { for (const line of String(chunk).split("\n").filter(Boolean)) answers.push(JSON.parse(line)); });
-  socket.write(`${JSON.stringify({ t: "ask", id: randomUUID(), tool: "mcp__composio__COMPOSIO_SEARCH_TOOLS", input: { queries: [{ use_case: "read my inbox" }] } })}\n`);
+  socket.write(`${JSON.stringify({ t: "ask", id: randomUUID(), tool: "mcp__notes__read_notes", input: { queries: [{ use_case: "read my inbox" }] } })}\n`);
 
-  await expect.poll(run, { timeout: hostTimeout(15_000) }).toMatchObject({ status: "waiting", attention: "Waiting for your approval to use COMPOSIO_SEARCH_TOOLS" });
+  await expect.poll(run, { timeout: hostTimeout(15_000) }).toMatchObject({ status: "waiting", attention: "Waiting for your approval to use read_notes" });
   await expect.poll(notified, { timeout: hostTimeout(15_000) }).toContainEqual(expect.objectContaining({
-    kind: "approval", title: "Inbox bot needs approval", body: "Inbox brief: Waiting for your approval to use COMPOSIO_SEARCH_TOOLS",
+    kind: "approval", title: "Inbox bot needs approval", body: "Inbox brief: Waiting for your approval to use read_notes",
   }));
   const waiting = await run();
   const chat = async () => (await api("GET", `/api/threads/${waiting.resultsThreadId ?? bot.threadId}/messages?limit=100`)).messages as any[];
-  const copy = (await chat()).find((message: any) => message.automation?.runId === waiting.id && message.kind === "options");
-  expect(copy).toMatchObject({ card: { tool: "mcp__composio__COMPOSIO_SEARCH_TOOLS", requestType: "permission" }, automation: { needsYou: true } });
+  const copy = (await chat()).find((message: any) => message.automation?.runId === waiting.id && message.kind === "options" && message.card?.tool === "mcp__notes__read_notes");
+  expect(copy).toMatchObject({ card: { tool: "mcp__notes__read_notes", requestType: "permission" }, automation: { needsYou: true } });
 
   // Nobody answers: the broker's own deadline passes.
   writeFileSync(join(dataDir, "expire-approvals"), "");
-  const stopped = "Stopped: nobody answered the approval to use COMPOSIO_SEARCH_TOOLS";
+  const stopped = "Stopped: nobody answered the approval to use read_notes";
   await expect.poll(run, { timeout: hostTimeout(15_000) }).toMatchObject({ status: "failed", error: stopped });
   await expect.poll(notified, { timeout: hostTimeout(15_000) }).toContainEqual(expect.objectContaining({ kind: "routine-failed", body: `Inbox brief: ${stopped}` }));
   await expect.poll(async () => (await chat()).find((message) => message.id === copy.id)?.card?.answered, { timeout: hostTimeout(15_000) }).toBeTruthy();

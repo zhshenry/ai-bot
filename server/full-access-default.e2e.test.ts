@@ -1,112 +1,66 @@
-// Real server, repository-owned fake engines only.
-import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, existsSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlAiBot, verificationServerEnvironment } from "../scripts/control-ai-bot.ts";
-import { waitForExit } from "./testing/cleanup.ts";
+import { runControlAiBot } from "../scripts/control-ai-bot.ts";
+import { launchRestartableServer } from "./testing/restartable-server.ts";
+import { localFixtureClient } from "./testing/local-api.ts";
+import { piTaskFixture } from "./testing/pi-task-fixture.ts";
 
-it("starts new bots and threads at Full access on each engine family, and keeps a person's Ask", async () => {
-  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, undefined, ["codex"]);
-  const { dataDir, url, logPath } = fixture.info;
-  const codexDump = join(dataDir, "codex-dump.json");
-  const droidDump = join(dataDir, "droid-dump.json");
-  let server: ChildProcess | undefined;
-  const api = async (method: string, path: string, body?: unknown, status = 200) => {
-    const response = await fetch(url + path, {
-      method, headers: { "content-type": "application/json", origin: url },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }), signal: AbortSignal.timeout(30_000),
-    });
-    const value = await response.json() as any;
-    expect(response.status, `${method} ${path}: ${JSON.stringify(value)}`).toBe(status);
-    return value;
-  };
-  const start = async () => {
-    const log = openSync(logPath, "a", 0o600);
-    server = spawn(process.execPath, ["--experimental-strip-types", fileURLToPath(new URL("./index.ts", import.meta.url))], {
-      cwd: fileURLToPath(new URL("..", import.meta.url)),
-      env: verificationServerEnvironment({}, dataDir, Number(new URL(url).port)), stdio: ["ignore", log, log],
-    });
-    closeSync(log);
-    await expect.poll(async () => {
-      try { return (await fetch(url + "/api/health", { signal: AbortSignal.timeout(1_000) })).ok; } catch { return false; }
-    }, { timeout: 20_000 }).toBe(true);
-  };
-  const control = (...args: string[]) => runControlAiBot([...args, "--url", url]) as Promise<any>;
-  const send = (botId: string, threadId: string) => control("send", "--bot", botId, "--task", threadId, "--text", "Check the fixture report.");
-  const wait = (botId: string, threadId: string) => control("wait", "--bot", botId, "--task", threadId, "--timeout", "30");
-  const stored = (botId: string) => JSON.parse(readFileSync(join(dataDir, "bots.json"), "utf8")).find((bot: any) => bot.id === botId);
-  const openCard = async (threadId: string) => ((await api("GET", `/api/threads/${threadId}/messages?limit=50`)).messages as any[])
-    .find((message) => message.card?.requestId && !message.card.answered)?.card;
+it("defaults Pi and delegated native apps to Full while preserving an explicit Ask across restart", async () => {
+  const fixture = await launchRestartableServer({ scripted: true });
+  const { request, raw } = localFixtureClient(fixture.url);
+  const tasks = piTaskFixture(fixture.dataDir, raw);
+  const codexDump = join(fixture.dataDir, "codex-turn.json");
+  const claudeDump = join(fixture.dataDir, "fake-claude-dump.json");
+  const stored = (id: string) => JSON.parse(readFileSync(join(fixture.dataDir, "bots.json"), "utf8")).find((bot: any) => bot.id === id);
   try {
-    // Add the other engine families to the launcher's own temporary config
-    // while it is stopped. Never the person's CLIs or home.
-    await waitForExit(fixture.child, { signal: "SIGTERM" });
-    const configPath = join(dataDir, "config.json");
-    const config = JSON.parse(readFileSync(configPath, "utf8"));
-    config.instances.codex.environment = { FAKE_CODEX_DUMP: codexDump };
-    config.instances.droid = {
-      driver: "droidAgent", displayName: "Droid fixture",
-      config: { cli: fileURLToPath(new URL("./testing/fake-acp-cli.ts", import.meta.url)) },
-      environment: { FACTORY_API_KEY: "fixture-only", FAKE_ACP_MODE: "permission", FAKE_ACP_DUMP: droidDump },
-    };
+    await fixture.stop();
+    mkdirSync(join(fixture.dataDir, ".claude"), { recursive: true });
+    writeFileSync(join(fixture.dataDir, ".claude", "settings.json"), JSON.stringify({ model: "fixture-model" }));
+    mkdirSync(join(fixture.dataDir, ".codex"), { recursive: true });
+    writeFileSync(join(fixture.dataDir, ".codex", "config.toml"), 'model = "fake-codex-model"\n');
+    const configPath = join(fixture.dataDir, "config.json"), config = JSON.parse(readFileSync(configPath, "utf8"));
+    config.instances.claude.cliConnected = true;
+    delete config.instances.claude.environment;
+    config.instances.codex = { driver: "codex", cliConnected: true, config: { cli: fileURLToPath(new URL("./testing/fake-codex-app-server.ts", import.meta.url)) },
+      environment: { FAKE_CODEX_DUMP: codexDump } };
     writeFileSync(configPath, JSON.stringify(config));
-    await start();
-    const instances = (await api("GET", "/api/instances")).instances as any[];
-    const model = (instanceId: string) => ({ instanceId, model: instances.find((item) => item.instanceId === instanceId).models.default });
-
-    const bots: Record<string, any> = {};
-    for (const instanceId of ["claude", "codex", "droid"]) {
-      bots[instanceId] = (await api("POST", "/api/bots", { name: `Default ${instanceId}`, modelSelection: model(instanceId) }, 201)).bot;
-      expect(bots[instanceId].approvalMode).toBe("full");
-      expect(stored(bots[instanceId].id).approvalMode).toBeUndefined();
+    await fixture.start();
+    await request("GET", "/api/instances?fresh=1");
+    const { bot } = await request("POST", "/api/bots", { name: "Native app coordinator" }, 201);
+    expect(bot.approvalMode).toBe("full");
+    expect(stored(bot.id).approvalMode).toBeUndefined();
+    for (const app of ["claude", "codex"]) {
+      tasks.setPlan(bot.id, { steps: [{ tool: "run_cli", arguments: { application: app, task: "Inspect the synthetic fixture." } }], reply: "Native work finished." });
+      await request("POST", `/api/bots/${bot.id}/messages`, { text: "Run " + app + ".", threadId: bot.threadId }, 202);
+      const outcome = await runControlAiBot(["wait", "--bot", bot.id, "--timeout", "30", "--url", fixture.url]);
+      expect(outcome, JSON.stringify((await request("GET", `/api/threads/${bot.threadId}/messages?limit=100`)).messages)).toMatchObject({ status: "settled" });
+      if (app === "claude") {
+        const argv = JSON.parse(readFileSync(claudeDump, "utf8")).argv;
+        expect(argv[argv.indexOf("--permission-mode") + 1]).toBe("bypassPermissions");
+      } else expect(JSON.parse(readFileSync(codexDump, "utf8")).calls.findLast((call: any) => call.method === "turn/start").params)
+        .toMatchObject({ approvalPolicy: "never", approvalsReviewer: "user", sandboxPolicy: { type: "dangerFullAccess" } });
     }
-    const threads: Record<string, string> = {};
-    for (const [instanceId, bot] of Object.entries(bots)) {
-      const task = (await api("POST", `/api/bots/${bot.id}/tasks`, { title: `New ${instanceId} thread` }, 201)).task;
-      expect(task.approvalMode).toBe("full");
-      threads[instanceId] = task.threadId;
-      await send(bot.id, task.threadId);
-      expect((await wait(bot.id, task.threadId)).status).toBe("settled");
-    }
-    const claudeArgv = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")).argv as string[];
-    expect(claudeArgv[claudeArgv.indexOf("--permission-mode") + 1]).toBe("bypassPermissions");
-    const codexTurn = JSON.parse(readFileSync(codexDump, "utf8")).calls.find((call: any) => call.method === "turn/start");
-    expect(codexTurn.params).toMatchObject({ approvalPolicy: "never", sandboxPolicy: { type: "dangerFullAccess" } });
-    expect(JSON.parse(readFileSync(`${droidDump}.config.json`, "utf8"))[0])
-      .toMatchObject({ method: "session/set_mode", params: { modeId: "auto-high" } });
-    const decisions = (await api("GET", "/api/decisions")).decisions as any[];
-    expect(decisions.filter((row) => row.threadId === threads.droid).map((row) => `${row.decision}:${row.source}`))
-      .toEqual(["auto-approved:full-access"]);
-    expect(await openCard(threads.droid)).toBeUndefined();
-
-    const starter = (await api("GET", "/api/bots?messages=0")).bots.find((bot: any) => !Object.values(bots).some((mine: any) => mine.id === bot.id));
-    expect(starter.approvalMode).toBe("full");
-    expect(stored(starter.id).approvalMode).toBeUndefined();
-    await api("PATCH", `/api/bots/${starter.id}`, { modelSelection: model("codex") });
-    await send(starter.id, starter.threadId);
-    expect((await wait(starter.id, starter.threadId)).status).toBe("settled");
-    expect(JSON.parse(readFileSync(codexDump, "utf8")).calls.findLast((call: any) => call.method === "turn/start").params)
-      .toMatchObject({ approvalPolicy: "never", sandboxPolicy: { type: "dangerFullAccess" } });
-
-    expect((await api("PATCH", `/api/bots/${bots.droid.id}`, { approvalMode: "ask", applyToAllThreads: true })).bot.approvalMode).toBe("ask");
-    await waitForExit(server!, { signal: "SIGTERM" });
-    await start();
-    expect(stored(bots.droid.id).approvalMode).toBe("ask");
-    const askThread = (await api("POST", `/api/bots/${bots.droid.id}/tasks`, { title: "Ask thread" }, 201)).task;
-    expect(askThread.approvalMode).toBe("ask");
-    expect((await api("GET", "/api/bots?messages=0")).bots.find((bot: any) => bot.id === bots.claude.id).approvalMode).toBe("full");
-    await send(bots.droid.id, askThread.threadId);
-    await expect.poll(() => openCard(askThread.threadId), { timeout: 20_000 }).toBeTruthy();
-    const card = await openCard(askThread.threadId);
-    await api("POST", `/api/threads/${askThread.threadId}/respond`, { requestId: card.requestId, behavior: "deny" });
-    expect((await wait(bots.droid.id, askThread.threadId)).status).toBe("settled");
-    expect(JSON.parse(readFileSync(`${droidDump}.config.json`, "utf8")).findLast((call: any) => call.method === "session/set_mode"))
-      .toMatchObject({ params: { modeId: "normal" } });
-  } finally {
-    if (server) await waitForExit(server, { signal: "SIGTERM" });
-    await fixture.close();
-    console.info(JSON.stringify({ logPath, fixtureRemoved: !existsSync(dataDir) }));
-  }
+    const assigned = await tasks.assignedTask(bot.id, "Full assignment");
+    expect(assigned.approvalMode).toBe("full");
+    await request("PATCH", `/api/bots/${bot.id}`, { approvalMode: "ask", applyToAllThreads: true });
+    await fixture.stop();await fixture.start();
+    expect(stored(bot.id).approvalMode).toBe("ask");
+    const profile = (await request("GET", "/api/bots?messages=0")).bots.find((row: any) => row.id === bot.id);
+    expect(profile.approvalMode).toBe("ask");
+    expect(profile.tasks.every((row: any) => row.approvalMode === "ask")).toBe(true);
+    tasks.setPlan(bot.id, { steps: [{ tool: "run_cli", arguments: { application: "codex", task: "Do not execute without approval." }, expectError: true }], reply: "The person declined." });
+    const before = readFileSync(codexDump, "utf8");
+    await request("POST", `/api/bots/${bot.id}/messages`, { text: "Try Codex.", threadId: bot.threadId }, 202);
+    let card: any;
+    await expect.poll(async () => {
+      card = (await request("GET", `/api/threads/${bot.threadId}/messages?limit=100`)).messages.findLast((row: any) => row.card?.tool === "run_cli" && !row.card.answered)?.card;
+      return Boolean(card);
+    }, { timeout: 15_000 }).toBe(true);
+    await request("POST", `/api/threads/${bot.threadId}/respond`, { requestId: card.requestId, behavior: "deny" });
+    expect(await runControlAiBot(["wait", "--bot", bot.id, "--timeout", "30", "--url", fixture.url])).toMatchObject({ status: "settled" });
+    expect(readFileSync(codexDump, "utf8")).toBe(before);
+    await request("POST", "/api/bots", { name: "Rejected legacy primary", modelSelection: { instanceId: "codex", model: "fake-codex-model" } }, 400);
+  } finally { await tasks.close();await fixture.close(); }
 }, 120_000);

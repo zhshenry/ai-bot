@@ -2,12 +2,14 @@ import { createServer } from "node:http";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
 import { isTitleCall } from "./testing/title-call.ts";
+import { completionToolMessage } from "../scripts/testing/pi-fixture.ts";
 
 it("keeps the selected API model for direct, group and scheduled Boat turns and preserves human control", async () => {
   const rows: Array<{ id: string; name: string; state: string }> = [];
   const requests: any[] = [];
   const commands: string[] = [];
   let nativePrompts = 0;
+  let modelAvailable = true;
   let boatOffline = false;
   let boatReadsGate: { entered: boolean; resumed: Promise<void>; release: () => void } | undefined;
   const pauseBoatReads = () => {
@@ -29,14 +31,14 @@ it("keeps the selected API model for direct, group and scheduled Boat turns and 
     }
     if (path === "/v1/models") return res.end(JSON.stringify({ data: [{ id: "chosen-vision-model" }, { id: "other-default" }] }));
     if (path === "/v1/chat/completions") {
+      if (!modelAvailable) { res.writeHead(401).end(JSON.stringify({ error: { message: "Invalid API key" } }));return; }
       if (isTitleCall(body)) { res.statusCode = 500; return res.end("{}"); }
       requests.push(body);
-      const completed = body.messages.some((message: any) => message.role === "tool");
+      const completed = Boolean(completionToolMessage(body.messages)) || !body.tools?.length;
       const tool = body.tools?.find((entry: any) => entry.function.name === "computer_screenshot");
-      return res.end(JSON.stringify({ choices: [{ message: completed
-        ? { role: "assistant", content: "Fixture completed." }
-        : { role: "assistant", content: null, tool_calls: [{ id: "capture", type: "function", function: { name: tool?.function.name ?? "missing_computer", arguments: "{}" } }] },
-      finish_reason: completed ? "stop" : "tool_calls" }] }));
+      res.setHeader("content-type", "text/event-stream");
+      const delta = completed ? { content: "Fixture completed." } : { tool_calls: [{ index: 0, id: "capture-" + requests.length, type: "function", function: { name: tool?.function.name ?? "missing_computer", arguments: "{}" } }] };
+      return res.end(`data: ${JSON.stringify({ id: "fixture-completion", object: "chat.completion.chunk", created: 1, model: body.model, choices: [{ index: 0, delta, finish_reason: completed ? "stop" : "tool_calls" }] })}\n\ndata: [DONE]\n\n`);
     }
     if (boatOffline && path.startsWith("/sandboxes")) { res.statusCode = 503; return res.end(JSON.stringify({ error: "Fixture Boat unavailable" })); }
     if (path === "/sandboxes" && req.method === "POST") {
@@ -70,9 +72,9 @@ it("keeps the selected API model for direct, group and scheduled Boat turns and 
   };
   const control = (args: string[]) => runControlAiBot([...args, "--url", fixture.info.url]) as Promise<any>;
   try {
-    await api("PATCH", "/api/config", { openaiCompat: { key: "synthetic-model-key", url: origin + "/v1", model: "other-default" } });
+    const connection = await api("POST", "/api/instances/pi-agent", { displayName: "Boat model fixture", key: "synthetic-model-key", url: origin + "/v1", protocol: "openai-completions", models: ["other-default", "chosen-vision-model"] });
     const { bot } = await control(["new-bot", "--name", "Boat API fixture"]);
-    await control(["set-model", "--bot", bot.id, "--instance", "openaiCompat", "--model", "chosen-vision-model"]);
+    await control(["set-model", "--bot", bot.id, "--instance", connection.instanceId, "--model", "chosen-vision-model"]);
     // On Ask, so each computer call stops on its card.
     await api("PATCH", `/api/bots/${bot.id}`, { computer: "cloud", browser: false, approvalMode: "ask" });
     let group: any;
@@ -96,9 +98,8 @@ it("keeps the selected API model for direct, group and scheduled Boat turns and 
         await api("POST", `/api/bots/${bot.id}/computer/control`, { action: "release" });
       }
       const settled = await control(["wait", ...destination, "--timeout", "20"]);
-      expect(settled.status).toBe(scenario === "held" ? "failed" : "settled");
-      // This fake is on loopback, so it counts as a local model: a failed call gets up to two rounds to correct it.
-      expect(requests.slice(before)).toHaveLength(scenario === "held" ? 4 : 2);
+      expect(settled.status).toBe("settled");
+      expect(requests.slice(before)).toHaveLength(2);
       expect(requests.slice(before).every(request => request.model === "chosen-vision-model")).toBe(true);
       const followup = requests[before + 1].messages;
       if (scenario === "held") {
@@ -168,9 +169,11 @@ it("keeps the selected API model for direct, group and scheduled Boat turns and 
       expect(requests).toHaveLength(before);
       expect(nativePrompts).toBe(0);
     };
-    await api("PATCH", "/api/config", { openaiCompat: { key: "", url: origin + "/v1", model: "other-default" } });
-    await expectBlockedRun(/target bot's model is not ready/i);
-    await api("PATCH", "/api/config", { openaiCompat: { key: "synthetic-model-key", url: origin + "/v1", model: "other-default" } });
+    modelAvailable = false;
+    expect(await api("POST", `/api/instances/${connection.instanceId}/check`, {})).toMatchObject({ ok: false });
+    await expectBlockedRun(/AI is signed out/i);
+    modelAvailable = true;
+    expect(await api("POST", `/api/instances/${connection.instanceId}/check`, {})).toMatchObject({ ok: true });
     boatOffline = true;
     // A Boat that answers 503 is a temporary outage, not something only the owner can fix.
     await expectBlockedRun(/cloud computer could not be checked/i, "provider");

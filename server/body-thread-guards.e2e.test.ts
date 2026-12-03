@@ -1,41 +1,36 @@
 import { expect, it } from "vitest";
+import { launchVerificationServer } from "../scripts/control-ai-bot.ts";
+import { localFixtureClient } from "./testing/local-api.ts";
 
-import { launchCloudSendFixture } from "../scripts/testing/cloud-send-fixture.ts";
-import { hostTimeout } from "./testing/host-timeout.ts";
-
-it("gives a member the same 404 for missing and hidden bots with invalid handoff bodies", async () => {
-  const fixture = await launchCloudSendFixture({ onePasswordToken: "synthetic-owner-lookup-token",
-    team: { id: "team-owner-lookup", name: "Owner lookup" } });
+it("refuses owner-only command grants from a paired client for both existing and missing bots", async () => {
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
+  const { raw, request } = localFixtureClient(fixture.info.url);
   try {
-    const team = fixture.team!;
-    const owner = await team.pair({ email: "ada@guards.test", role: "owner" });
-    const member = await team.pair({ email: "bob@guards.test", role: "member" });
-    const created = await team.as(owner.token!, "POST", "/api/bots", { name: "Private Scout", visibility: "admins" });
-    expect(created.status).toBe(201);
-    for (const id of [created.body.bot.id, "missing-bot"]) {
-      const response = await team.as(member.token!, "PUT", `/api/bots/${id}/reports-to`, {});
-      expect(response, id).toEqual({ status: 404, body: { error: "no such bot" } });
-    }
-  } finally {
-    await fixture.close();
-  }
-}, hostTimeout(120_000));
+    const { bot } = await request("POST", "/api/bots", { name: "Private Scout" }, 201);
+    const { code } = await request("POST", "/api/auth/pairing", { label: "Restricted client", scopes: ["client"] });
+    const { token } = await request("POST", "/api/auth/pair", { code, label: "Restricted client" });
+    const results = [];
+    for (const id of [bot.id, "missing-bot"]) results.push(await raw("POST", `/api/bots/${id}/command-allowlist`, {}, token));
+    expect(results[0].status).toBe(403);
+    expect(results[1]).toEqual(results[0]);
+    expect(JSON.stringify(results)).not.toContain(bot.name);
+    expect((await request("GET", "/api/bots?messages=0")).bots.find((row: any) => row.id === bot.id)).not.toHaveProperty("reportsTo");
+  } finally { await fixture.close(); }
+}, 60_000);
 
-it("keeps a Team Cloud server alive when a member posts request-sized threadIds arrays", async () => {
-  const fixture = await launchCloudSendFixture({ onePasswordToken: "synthetic-route-guard-token",
-    team: { id: "team-guards", name: "Guards" } });
+it("rejects request-sized nested thread arrays from a local client while keeping the server responsive", async () => {
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
+  const { raw, request } = localFixtureClient(fixture.info.url);
   try {
-    const team = fixture.team!;
-    const member = await team.pair({ email: "bob@guards.test", role: "member" });
-    expect(member.status).toBe(200);
+    const { code } = await request("POST", "/api/auth/pairing", { label: "Body guard client", scopes: ["client"] });
+    const { token } = await request("POST", "/api/auth/pair", { code, label: "Body guard client" });
+    const before = (await request("GET", "/api/bots?messages=0")).groups;
     for (const refs of [{ threadIds: Array<string>(200_000).fill("") }, { envelope: { threadIds: Array<string>(200_000).fill("") } }]) {
       const body = { memberIds: [], ...refs };
       expect(Buffer.byteLength(JSON.stringify(body))).toBeLessThan(1_000_000);
-      const response = await team.as(member.token!, "POST", "/api/groups", body);
-      expect(response.status, fixture.logs()).toBe(400);
-      expect((await team.as(member.token!, "GET", "/api/bots")).status).toBe(200);
+      expect((await raw("POST", "/api/groups", body, token)).status).toBe(400);
+      expect((await request("GET", "/api/health")).app).toBe("ai-bot");
+      expect((await request("GET", "/api/bots?messages=0")).groups).toEqual(before);
     }
-  } finally {
-    await fixture.close();
-  }
-}, hostTimeout(120_000));
+  } finally { await fixture.close(); }
+}, 60_000);

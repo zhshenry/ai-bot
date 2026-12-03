@@ -13,6 +13,7 @@ import { allowsTool, parseToolScope } from "../../shared/tool-scope.ts";
 import { redactSecretsInText } from "../redact.ts";
 import { extractMcpImages } from "../mcp-tool-images.ts";
 import { engineFailureKind, usageLimitWait } from "./engine-errors.ts";
+import { KEY_REJECTED_REASON, keyRejected, noteKeyAccepted, noteKeyRejected, rejectsKey } from "../key-rejections.ts";
 import { httpErrorDetail } from "./openai-chat-refusals.ts";
 import { classifyError } from "./retry.ts";
 import { recoveryPromptFor } from "../resume-recovery.ts";
@@ -22,6 +23,7 @@ import { mountChatTools, withHostFileTools, type ChatToolResult, type ChatToolSe
 import { PI_AGENT_DRIVER, PI_AGENT_INSTANCE, type PiModelCatalog, type PiProtocol } from "../../shared/pi-agent.ts";
 import { discoverPiModels, piModelKey } from "../pi-model-discovery.ts";
 import { GMAIL_MCP_CONFIRMATION, gmailApprovalPrompt } from "../../shared/gmail-mcp.ts";
+import { promptHalves, readPromptSplitReceipt, splitSessionNote, withContextNote, writePromptSplitReceipt } from "./prompt-split.ts";
 import { writeTurnHandoff, type HandoffInput } from "../turn-continuation.ts";
 
 export { PI_AGENT_DRIVER, PI_AGENT_INSTANCE };
@@ -94,6 +96,18 @@ function imageParts(parts: ChatContentPart[]): (TextContent | ImageContent)[] {
 export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): ProviderInstance {
   const config = input.config, listeners = new Set<RuntimeEventListener>();
   const key = piModelKey(config, input.environment, input.instanceId);
+  const observeStream = (observe: (response?: Response) => void): StreamFn => (model, context, options) =>
+    streams[config.protocol](model, context, { ...options, fetch: async (resource, init) => {
+      observe();
+      const response = await fetch(resource, init);
+      observe(response);
+      return response;
+    } });
+  const recordCredential = (status: number | undefined, detail?: string) => {
+    if (!key || status === undefined) return;
+    if (rejectsKey(status, detail ?? "")) noteKeyRejected(config.url, key);
+    else if (status >= 200 && status < 300 && !detail) noteKeyAccepted(config.url, key);
+  };
   let models = config.models.slice();
   const refreshModels = async () => { models = [...new Set([...models, ...await discoverPiModels(config, key)])]; };
   if (config.discoverModels && config.url) void refreshModels().catch(() => {});
@@ -125,7 +139,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
     const abort = new AbortController(), turnId = newId();
     const base = () => ({ eventId: newEventId(), provider: PI_AGENT_DRIVER, threadId: turn.threadId, turnId, createdAt: new Date().toISOString() });
     const approval = createChatToolApproval({ signal: abort.signal,
-      open: (ask) => emit({ ...base(), type: "request.opened", requestType: "permission", requestId: ask.id, tool: ask.tool, summary: ask.summary, requiresExplicitApproval: ask.requiresExplicitApproval }),
+      open: (ask) => emit({ ...base(), type: "request.opened", requestType: "permission", requestId: ask.id, tool: ask.tool, summary: ask.summary, requiresExplicitApproval: ask.requiresExplicitApproval, command: ask.command, commandLine: ask.commandLine, reads: ask.reads, approvalScope: ask.approvalScope }),
       resolved: (ask, allowed, source) => emit({ ...base(), type: "request.resolved", requestId: ask.id, behavior: allowed ? "allow" : "deny", source }),
       openQuestion: (ask, questions) => emit({ ...base(), type: "request.opened", requestType: "question", requestId: ask.id, tool: ask.tool, summary: ask.summary, questions, choices: questionChoices(questions) }),
       resolvedQuestion: (ask, answered, source) => emit({ ...base(), type: "request.resolved", requestId: ask.id, behavior: answered ? "answer" : "deny", source }),
@@ -139,13 +153,10 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
       let tools: ChatToolSession | undefined, failure: string | undefined, lastToolFailed = false;
       let providerFailure: string | undefined;
       let retryAt: number | undefined, httpStatus: number | undefined;
-      const modelFetch: typeof fetch = async (resource, init) => {
-        retryAt = undefined;httpStatus = undefined;
-        const response = await fetch(resource, init);
-        retryAt = providerRetryTime(response);
-        if (!response.ok) httpStatus = response.status;
-        return response;
-      };
+      const streamFn = observeStream(response => {
+        httpStatus = response?.status;
+        retryAt = response && providerRetryTime(response);
+      });
       let capped = false, calls = 0;
       const toolCallNumbers = new Map<string, number>();
       const capFailure = "Stopped after 200 tool calls without a final answer. The steps so far already ran, so ask only for what's left.";
@@ -218,9 +229,10 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
                   const message = await approval.question(request.tool ?? "run_cli", safe(request.summary), request.questions, nativeAskId(request.threadId, requestId));
                   return message === null ? { behavior: "deny" } : { behavior: "answer", message };
                 }
-                const allowed = await approval.ask(request.tool ?? "run_cli", safe(request.summary), undefined, nativeAskId(request.threadId, requestId));
+                const allowed = await approval.ask(request.tool ?? "run_cli", safe(request.summary), undefined, nativeAskId(request.threadId, requestId), request.requiresExplicitApproval, { command: request.command, commandLine: request.commandLine, reads: request.reads, approvalScope: request.approvalScope });
                 return { behavior: allowed ? "allow" : "deny" };
               }, request => { if (request.requestId) approval.settle(nativeAskId(request.threadId, request.requestId), request.behavior, request.source); }, event => {
+                if (event.type === "runtime.notice" || event.type === "runtime.error") { emit({ ...base(), type: "runtime.notice", message: safe(event.message) });return; }
                 const item = { ...base(), itemType: "tool" as const, itemId: `native-${event.threadId}-${event.itemId}` };
                 if (event.type === "item.started") emit({ ...item, type: event.type, title: event.title ? safe(event.title) : undefined,
                   summary: event.summary ? safe(event.summary) : undefined, input: event.input ? safe(event.input) : undefined });
@@ -247,8 +259,10 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         if (rebuilding && !recovery?.replayed) messages = (turn.transcript ?? []).map((entry): AgentMessage => entry.role === "user"
           ? { role: "user", content: entry.text, timestamp: Date.now() }
           : { role: "assistant", content: [{ type: "text", text: entry.text }], api: config.protocol, provider: input.instanceId, model: model.id, usage: emptyUsage(), stopReason: "stop", timestamp: Date.now() });
-        const agent = new Agent({ initialState: { model, messages, systemPrompt: turn.system ?? "", tools: registered, thinkingLevel: turn.effort === "ultra" ? "max" : turn.effort === "none" ? "off" : turn.effort ?? "off" },
-          streamFn: (model, context, options) => streams[config.protocol](model, context, { ...options, fetch: modelFetch }), getApiKey: () => key || "local", sessionId: session, toolExecution: "sequential",
+        const halves = promptHalves(turn);
+        const context = halves.stable === null ? undefined : splitSessionNote(halves.stable, halves.volatile, rebuilding ? null : readPromptSplitReceipt(PI_AGENT_DRIVER, session), turn.mentionTurn);
+        const agent = new Agent({ initialState: { model, messages, systemPrompt: halves.stable ?? turn.system ?? "", tools: registered, thinkingLevel: turn.effort === "ultra" ? "max" : turn.effort === "none" ? "off" : turn.effort ?? "off" },
+          streamFn, getApiKey: () => key || "local", sessionId: session, toolExecution: "sequential",
           beforeToolCall: async ({ toolCall, args }) => {
             const number = toolCallNumbers.get(toolCall.id) ?? ++calls;
             toolCallNumbers.delete(toolCall.id);
@@ -308,7 +322,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
           }
         });
         emit({ ...base(), type: "session.started", sessionId: turn.ephemeral ? null : session, model: model.id, ...(lostSession ? { rebuilt: true } : {}) });
-        const content = chatUserContent({ ...turn, text: recovery?.text ?? turn.text, images: rebuilding ? [...turn.transcriptImages ?? [], ...turn.images ?? []] : turn.images });
+        const content = chatUserContent({ ...turn, text: withContextNote(context?.note ?? "", recovery?.text ?? turn.text), images: rebuilding ? [...turn.transcriptImages ?? [], ...turn.images ?? []] : turn.images });
         if (typeof content !== "string") { assertImageTransport(config.url);retainImages(content); }
         try { await agent.prompt({ role: "user", content: typeof content === "string" ? content : imageParts(content), timestamp: Date.now() }); }
         finally {
@@ -317,6 +331,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
             const temporary = `${file}.${newId()}.tmp`;
             const history = JSON.stringify(agent.state.messages, (_name, value: unknown) => typeof value === "string" && value.includes("whsec_") ? safe(value) : value);
             writeFileSync(temporary, history, { mode: 0o600 });renameSync(temporary, file);
+            if (context) writePromptSplitReceipt(PI_AGENT_DRIVER, session, context.receipt);
           }
         }
         if (agent.state.errorMessage) failure = safe(agent.state.errorMessage);
@@ -326,7 +341,8 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         approval.close();
         try { await tools?.close(); } catch { failure = "Tool processes could not be stopped; check their state before retrying."; }
         const failedAtProvider = Boolean(providerFailure && providerFailure === failure);
-        if (failedAtProvider && httpStatus && failure) {
+        if (!abort.signal.aborted) recordCredential(httpStatus, providerFailure);
+        if (failedAtProvider && httpStatus !== undefined && httpStatus >= 400 && failure) {
           const detail = httpErrorDetail(failure.replace(new RegExp(`^${httpStatus}(?:[\\s:]+|$)`), ""));
           failure = `upstream HTTP ${httpStatus}${detail ? `: ${detail}` : ""}`;
         }
@@ -356,7 +372,11 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
     get modelConnection() { return { url: config.url, protocol: config.protocol, hasKey: Boolean(key), models: models.slice(), catalog: config.catalog, contextWindow: config.contextWindow, maxTokens: config.maxTokens }; },
     refreshModels,
     get models() { return catalog(); },
-    snapshot: async () => config.url && models.length ? { state: "available" } : { state: "unavailable", reason: "请配置 Pi Agent 的模型连接。" },
+    snapshot: async () => {
+      if (!config.url || !models.length) return { state: "unavailable", reason: "请配置 Pi Agent 的模型连接。" };
+      if (!key) return { state: "available" };
+      return keyRejected(config.url, key) ? { state: "available", authenticated: false, reason: KEY_REJECTED_REASON } : { state: "available", authenticated: true };
+    },
     adapter: { provider: PI_AGENT_DRIVER, capabilities: { strictResume: true, sessionModelSwitch: "in-session", computerMcp: true, localComputerMcp: true, browserMcp: true, nativeImageInput: true, images: true,
       customMcp: true, agentsMcp: true, dataMcp: true, emailMcp: true, phoneMcp: true, queueing: true, guestTurns: "confined", askTool: { kind: "native", name: ASK_USER_TOOL } },
       sendTurn,
@@ -368,11 +388,13 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
     },
     generateText: async (text, options = {}) => {
       const model = modelFor(options.model ?? options.fallback?.model);options.checkModel?.(model.id);options.signal?.throwIfAborted();
-      const agent = new Agent({ initialState: { model, tools: [] }, streamFn: streams[config.protocol], getApiKey: () => key || "local" });
+      let status: number | undefined;
+      const agent = new Agent({ initialState: { model, tools: [] }, streamFn: observeStream(response => { status = response?.status; }), getApiKey: () => key || "local" });
       const abort = () => agent.abort();options.signal?.addEventListener("abort", abort, { once: true });
       try {
         await agent.prompt(text);options.signal?.throwIfAborted();
         const last = agent.state.messages.at(-1);
+        if (last?.role === "assistant") recordCredential(status, last.errorMessage);
         if (!last || last.role !== "assistant" || last.stopReason === "error" || last.stopReason === "aborted") throw new Error(last?.role === "assistant" ? last.errorMessage ?? "Pi model failed." : "Pi model returned no answer.");
         options.onUsage?.({ model: model.id, input: last.usage.input + last.usage.cacheRead + last.usage.cacheWrite, output: last.usage.output, cachedInput: last.usage.cacheRead });
         return last.content.flatMap((part) => part.type === "text" ? [part.text] : []).join("");

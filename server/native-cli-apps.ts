@@ -5,7 +5,7 @@ import { withNativeCli } from "./native-cli-provider.ts";
 import { nativeAppPrograms } from "./native-apps.ts";
 
 type Request = Extract<RuntimeEvent, { type: "request.opened" }>;
-export type NativeCliActivity = Extract<RuntimeEvent, { type: "item.started" | "item.completed" }> & { itemType: "tool"; itemId: string };
+export type NativeCliActivity = (Extract<RuntimeEvent, { type: "item.started" | "item.completed" }> & { itemType: "tool"; itemId: string }) | Extract<RuntimeEvent, { type: "runtime.notice" | "runtime.error" }>;
 export interface NativeCliApps {
   list(): Array<{ id: string; name: string }>;
   run(id: string, task: string, parent: SendTurnInput, signal: AbortSignal,
@@ -46,11 +46,11 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
           if (event.threadId !== threadId) return;
           if ((event.type === "item.started" || event.type === "item.completed") && event.itemType === "tool" && event.itemId) activity?.(event as NativeCliActivity);
           if (event.type === "content.delta" && event.streamKind === "assistant_text") output = `${output}${event.delta}`.slice(-64_000);
-          if (event.type === "runtime.notice" || event.type === "runtime.error") notice = event.message;
+          if (event.type === "runtime.notice" || event.type === "runtime.error") { notice = event.message;activity?.(event); }
           if (event.type === "request.resolved") settled?.(event);
           if (event.type === "request.opened" && event.requestId) {
             const requestId = event.requestId;
-            void answer(event).then((decision) => instance.adapter.respondToRequest(threadId, requestId, decision)).catch(() => { abort(); });
+            void answer({ ...event, ...(event.command ? { command: { ...event.command, providerInstanceId: id } } : {}) }).then((decision) => instance.adapter.respondToRequest(threadId, requestId, decision)).catch(() => { abort(); });
           }
           if (event.type === "turn.completed") resolve(event);
         });
@@ -65,7 +65,7 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
         if (signal.aborted) await instance.adapter.interruptTurn(threadId);
         const completed = await Promise.race([done, cancellation]);
         if (!completed) return { ok: false, text: [output, "The CLI task was interrupted. Check its state before retrying."].filter(Boolean).join("\n\n") };
-        return { ok: completed.ok && !signal.aborted, text: [output, !completed.ok ? notice : ""].filter(Boolean).join("\n\n") || (completed.ok ? "The CLI task completed without text output." : notice || "The CLI task stopped without a successful result. Check its state before retrying.") };
+        return { ok: completed.ok && !signal.aborted, text: [output, notice].filter(Boolean).join("\n\n") || (completed.ok ? "The CLI task completed without text output." : notice || "The CLI task stopped without a successful result. Check its state before retrying.") };
       } finally { signal.removeEventListener("abort", abort);unsubscribe();await instance.dispose(); }
     },
   };

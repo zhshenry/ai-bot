@@ -5,6 +5,8 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
+import { localFixtureClient } from "./testing/local-api.ts";
+import { piTaskFixture } from "./testing/pi-task-fixture.ts";
 import { request } from "../scripts/mcp-server.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
 
@@ -17,10 +19,11 @@ it("stops one hand-off and leaves the next request in that teammate's thread goi
   const post = (path: string) => request(path, { method: "POST", body: "{}" }, session.info.url)
     .then((body: any) => ({ status: 200, body }), (error: { status?: number }) => ({ status: error.status }));
   const api = (path: string) => request(path, {}, session.info.url) as Promise<any>;
+  const tasks = piTaskFixture(session.info.dataDir, localFixtureClient(session.info.url).raw);
   try {
     const asker = (await cli("new-bot", "--name", "Post")).bot;
     const research = (await cli("new-bot", "--name", "Research")).bot;
-    const { task: second } = await request(`/api/bots/${asker.id}/tasks`, { method: "POST", body: JSON.stringify({ title: "Second chat" }) }, session.info.url) as any;
+    const second = await tasks.completedTask(asker.id, "Second work request");
     const planPath = join(session.info.dataDir, "room-plan.json");
     const started = join(session.info.dataDir, "research-started");
     const ask = (message: string, { expectError = false, rework = false } = {}) => ({ arguments: { bot_ids: [research.id], message, thread: "standing", ...(rework ? { rework } : {}) }, expectError });
@@ -42,7 +45,7 @@ it("stops one hand-off and leaves the next request in that teammate's thread goi
     const evidence = (): any[] => existsSync(`${planPath}.evidence.jsonl`)
       ? readFileSync(`${planPath}.evidence.jsonl`, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line)) : [];
     const said = async (threadId: string, text: string) => ((await api(`/api/threads/${threadId}/messages`)).messages as any[]).some((row) => row.text === text);
-    const step = (key: string) => evidence().find((turn) => turn.planKey === key)?.evidence.find((entry: any) => entry.step)?.response.result;
+    const step = (key: string) => evidence().find((turn) => turn.planKey === key)?.evidence.find((entry: any) => entry.step)?.event;
     const handoff = (text: string) => readHandoffs(session.info.dataDir).find((node) => node.parentId && node.text.includes(text));
 
     // One request hands Research two pieces of work in the one thread Post has with it: the second waits behind the first.
@@ -69,9 +72,9 @@ it("stops one hand-off and leaves the next request in that teammate's thread goi
     expect(JSON.stringify(step("P-BACK"))).toContain("The person stopped this teammate's work on this request.");
     // The other request, in the same words and open before the stop, still hands Research more.
     await expect.poll(() => said(second.threadId, "L2-DONE: all hosts found."), { timeout: 30_000 }).toBe(true);
-    expect(step("L-BACK").isError).toBeFalsy();
+    expect(step("L-BACK")?.ok).toBe(true);
     expect(handoff("L2-ASK")?.status).toBe("completed");
   } finally {
-    await session.close();
+    try { await tasks.close(); } finally { await session.close(); }
   }
 }, 120_000);

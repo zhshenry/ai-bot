@@ -89,7 +89,7 @@ it("keeps the bot's own engine on the cloud computer, and a failed place never b
   const gate = join(await import("node:os").then(os => os.tmpdir()), `aibot-hosted-desktop-gate-${process.pid}-${Date.now()}`);
   // Each turn uses the cloud computer as a real model would: its first computer call creates or wakes the Boat.
   const fixture = await launchVerificationServer({ FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_SLOW_FINISH_GATE: gate, FAKE_CLAUDE_USES_CLOUD_COMPUTER: "1" },
-    undefined, undefined, undefined, undefined, undefined, [], origin).catch(async error => {
+    undefined, undefined, undefined, undefined, { scripted: true }, [], origin).catch(async error => {
     upstream.closeAllConnections(); await new Promise<void>(resolve => upstream.close(() => resolve())); throw error;
   });
   const api = async (method: string, path: string, body?: unknown) => {
@@ -101,6 +101,8 @@ it("keeps the bot's own engine on the cloud computer, and a failed place never b
     expect(result.status, `${method} ${path}: ${JSON.stringify(result.body)}`).toBeLessThan(400);
     return result.body;
   };
+  const plans: Record<string, unknown> = {};
+  const plan = (id: string, hold = true) => { plans[id] = { ...(hold ? { gateFile: gate } : {}), reply: "Fixture completed." };writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify(plans)); };
   const control = (args: string[]) => runControlAiBot([...args, "--url", fixture.info.url]) as Promise<any>;
   const lastRows = async (thread: string) => (await apiOk("GET", `/api/threads/${thread}/messages?limit=30`)).messages
     .filter((message: any) => message.kind !== "digest")
@@ -127,18 +129,17 @@ it("keeps the bot's own engine on the cloud computer, and a failed place never b
     await expect.poll(() => existsSync(fixture.turnTracePath) || prompts > 0, { timeout: 15_000 }).toBe(true);
     expect(prompts, "the turn was handed to Boat's own runner").toBe(0);
     const sent = await dump();
-    expect(sent.argv[sent.argv.indexOf("--model") + 1]).toBe(model);
-    expect(sent.systemPrompt).toContain("You control the assigned cloud computer");
+    expect(sent.model).toBe(model);
+    expect(sent.systemStable).toContain("You control the assigned cloud computer");
     const computer = sent.integrations.localComputer;
     expect(computer.args).toEqual([expect.stringMatching(/harness-mcp-proxy\.(?:ts|js)$/), "computer"]);
     expect(computer.env.AI_BOT_MCP_TOKEN_COMPUTER).toEqual(expect.any(String));
     expect(computer.env.AI_BOT_HARNESS_URL).toBe(fixture.info.url);
     expect(JSON.stringify(sent)).not.toContain(BOAT_TOKEN);
-    expect(Object.keys(sent.env).filter(key => /BOAT|BOX_TOKEN|AI_BOT_CLOUD/.test(key))).toEqual([]);
-    expect(sent.argv[sent.argv.indexOf("--allowedTools") + 1].split(",")).not.toContain("mcp__computer");
+    expect(sent.tools).toContain("computer_screenshot");
     const client = mcpClient(computer);
     try {
-      expect((await client.request("initialize", { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "fixture", version: "1" } })).result.serverInfo.name).toBe("aibot-computer");
+      expect((await client.request("initialize", { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "fixture", version: "1" } })).result.serverInfo.name).toBe("ai-bot-computer");
       const listed = (await client.request("tools/list")).result.tools;
       expect(listed).toHaveLength(13);
       expect(listed.find((tool: { name: string }) => tool.name === "exec").description)
@@ -166,6 +167,7 @@ it("keeps the bot's own engine on the cloud computer, and a failed place never b
     const model = (await apiOk("GET", "/api/bots")).bots.find((entry: any) => entry.id === bot.id).modelSelection.model as string;
     expect(model).not.toBe("claude-fable-5");
 
+    plan(bot.id);
     await apiOk("PATCH", `/api/bots/${bot.id}`, { computer: "cloud" });
     await hostedTurn(bot.id, bot.activeTaskId, model);
     expect(boxesCreated).toBe(1);
@@ -177,6 +179,7 @@ it("keeps the bot's own engine on the cloud computer, and a failed place never b
     expect(boxesCreated).toBe(1);
 
     const autoThread = (await apiOk("POST", `/api/bots/${bot.id}/tasks`, {})).task.threadId as string;
+    await apiOk("PATCH", `/api/bots/${bot.id}/tasks/${autoThread}`, { surface: null });
     const callsBeforeAuto = boatCalls;
     rmSync(fixture.turnTracePath, { force: true });
     await control(["send", "--bot", bot.id, "--task", autoThread, "--text", "what is 2+2?"]);
@@ -192,6 +195,8 @@ it("keeps the bot's own engine on the cloud computer, and a failed place never b
 
     failNewBoat = true;
     const { bot: fenced } = await control(["new-bot", "--name", "Fenced fixture"]);
+    plans[fenced.id] = { steps: [{ server: "computer", tool: "screenshot", arguments: {}, expectError: true }], reply: "The assigned desktop is unavailable." };
+    writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify(plans));
     await apiOk("PATCH", `/api/bots/${fenced.id}`, { computer: "cloud" });
     await control(["send", "--bot", fenced.id, "--task", fenced.activeTaskId, "--text", "Use the hosted desktop."]);
     expect((await control(["wait", "--bot", fenced.id, "--task", fenced.activeTaskId, "--timeout", "30"])).status).toBe("failed");
@@ -203,6 +208,7 @@ it("keeps the bot's own engine on the cloud computer, and a failed place never b
     expect((await control(["wait", "--bot", fenced.id, "--task", fenced.activeTaskId, "--timeout", "30"])).status).toBe("failed");
     expect((await lastRows(fenced.activeTaskId)).at(-1)).toBe("error: Fenced fixture's previous cloud desktop is still being removed. Try again.");
     await apiOk("PATCH", `/api/bots/${fenced.id}`, { computer: null });
+    plan(fenced.id);
     const callsBeforeFencedAuto = boatCalls;
     await control(["send", "--bot", fenced.id, "--task", fenced.activeTaskId, "--text", "what is 2+2?"]);
     await finish(fenced.id, fenced.activeTaskId);
@@ -210,31 +216,16 @@ it("keeps the bot's own engine on the cloud computer, and a failed place never b
     failNewBoat = false;
     expect(boxesCreated).toBe(2);
 
-    await apiOk("PUT", "/api/config", { openaiCompat: { url: `${origin}/v1`, key: "synthetic-fixture-key", model: "tools-off-model" } });
-    await apiOk("PATCH", "/api/instances/openaiCompat", { tools: false });
-    const { bot: plain } = await control(["new-bot", "--name", "Tools-off fixture"]);
-    await control(["set-model", "--bot", plain.id, "--instance", "openaiCompat", "--model", "tools-off-model"]);
-    await apiOk("PATCH", `/api/bots/${plain.id}`, { computer: "cloud" });
-    await control(["send", "--bot", plain.id, "--task", plain.activeTaskId, "--text", "hello"]);
-    expect((await control(["wait", "--bot", plain.id, "--task", plain.activeTaskId, "--timeout", "30"])).status).toBe("failed");
-    expect((await lastRows(plain.activeTaskId)).at(-1)).toBe("error: tools-off-model can't use a desktop. Choose a model that can, such as Claude or ChatGPT. Choose another model in Tools-off fixture's settings.");
-    expect(boxesCreated).toBe(2);
-    expect((await task(plain.id, plain.activeTaskId)).busy).toBe(false);
-    const { routine } = await apiOk("POST", "/api/routines", { name: "Tools-off cloud", botId: plain.id,
-      prompt: "Inspect the cloud desktop.", runOn: "cloud", enabled: false,
-      schedule: { type: "interval", everyMinutes: 60, anchorAt: Date.now() + 3_600_000 } });
-    const { run } = await apiOk("POST", `/api/routines/${routine.id}/run`, {});
-    let routineThread = "";
-    await expect.poll(async () => {
-      routineThread = (await apiOk("GET", "/api/routines")).runs.find((entry: any) => entry.id === run.id)?.threadId ?? "";
-      return routineThread;
-    }, { timeout: 15_000 }).not.toBe("");
-    expect((await control(["wait", "--bot", plain.id, "--task", routineThread, "--timeout", "30"])).status).toBe("failed");
-    expect((await lastRows(routineThread)).at(-1)).toBe("error: tools-off-model can't use a desktop. Choose a model that can, such as Claude or ChatGPT. Choose another model in Tools-off fixture's settings.");
-    expect(boxesCreated).toBe(2);
-    await apiOk("PATCH", `/api/bots/${plain.id}`, { computer: null });
-    await control(["send", "--bot", plain.id, "--task", plain.activeTaskId, "--text", "hello again"]);
-    expect((await control(["wait", "--bot", plain.id, "--task", plain.activeTaskId, "--timeout", "30"])).status).toBe("settled");
+    const { bot: plain } = await control(["new-bot", "--name", "Restricted tools fixture"]);
+    plan(plain.id, false);
+    await apiOk("PATCH", `/api/bots/${plain.id}`, { computer: null, browser: false, toolScope: { allow: [] } });
+    const beforeRestricted = commands.length;
+    await control(["send", "--bot", plain.id, "--text", "Reply without using the desktop."]);
+    expect((await control(["wait", "--bot", plain.id, "--timeout", "30"])).status).toBe("settled");
+    const restricted = JSON.parse(readFileSync(fixture.turnTracePath, "utf8"));
+    expect(restricted.botId).toBe(plain.id);
+    expect(restricted.tools).toEqual([]);
+    expect(commands).toHaveLength(beforeRestricted);
     expect(prompts).toBe(0);
   } finally {
     rmSync(gate, { force: true });

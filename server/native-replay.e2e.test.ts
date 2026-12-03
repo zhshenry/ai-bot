@@ -21,7 +21,7 @@ it("sends history once through the real OpenAI-compatible server route after a r
     if (isTitleCall(request)) { res.writeHead(500).end(); return; }
     requests.push(request);
     res.writeHead(200, { "content-type": "text/event-stream" });
-    res.end(`data: ${JSON.stringify({ choices: [{ delta: { content: "Fixture reply" }, finish_reason: "stop" }] })}\n\ndata: [DONE]\n\n`);
+    res.end(`data: ${JSON.stringify({ id: "fixture-reply", object: "chat.completion.chunk", created: 1, model: "fixture-model", choices: [{ index: 0, delta: { role: "assistant", content: "Fixture reply" }, finish_reason: "stop" }] })}\n\ndata: [DONE]\n\n`);
   });
   await new Promise<void>(resolve => upstream.listen(0, "127.0.0.1", resolve));
   const address = upstream.address();
@@ -36,12 +36,10 @@ it("sends history once through the real OpenAI-compatible server route after a r
       evidence.push({ command: args, result });
       return result;
     };
-    await api("PUT", "/api/config", { openaiCompat: {
-      url: `http://127.0.0.1:${address.port}/v1`, key: "synthetic-fixture-key", model: "fixture-model",
-    } });
-    await api("PATCH", "/api/instances/openaiCompat", { tools: false });
+    const { instanceId } = await api("POST", "/api/instances/pi-agent", { displayName: "Replay API",
+      url: `http://127.0.0.1:${address.port}/v1`, key: "synthetic-fixture-key", models: ["fixture-model"] });
     const { bot } = await cli("new-bot", "--name", "Native replay fixture");
-    await cli("set-model", "--bot", bot.id, "--instance", "openaiCompat", "--model", "fixture-model");
+    await cli("set-model", "--bot", bot.id, "--instance", instanceId, "--model", "fixture-model");
     const wait = async () => expect((await cli("wait", "--bot", bot.id, "--task", bot.activeTaskId, "--timeout", "20")).status).toBe("settled");
     for (const text of ["NATIVE_REPLAY_SENTINEL", "Second request"]) {
       await cli("send", "--bot", bot.id, "--task", bot.activeTaskId, "--text", text);

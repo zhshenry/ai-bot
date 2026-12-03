@@ -10,14 +10,18 @@ import { connect, type Socket } from "node:net";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, verificationServerEnvironment } from "../scripts/control-ai-bot.ts";
+import { launchVerificationServer, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-ai-bot.ts";
+import { piTaskFixture } from "./testing/pi-task-fixture.ts";
+import { localFixtureClient } from "./testing/local-api.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 import { openSse, type SseRecorder } from "./testing/sse.ts";
 
 it("denies a never-list command a grant would have allowed, at a saved command and at Full access, and leaves a person's card alone", async () => {
-  const fixture = await launchVerificationServer({ FAKE_CLAUDE_MODE: "hang" });
+  const fixture = await launchVerificationServer({ FAKE_CLAUDE_MODE: "hang" }, undefined, undefined, undefined, undefined, { scripted: true });
   const { url, dataDir, logPath } = fixture.info;
+  const executions = piTaskFixture(dataDir, localFixtureClient(url).raw);
   const sockets: Socket[] = [];
+  let currentThread = "";
   let restarted: ChildProcess | undefined;
   let stream: SseRecorder | undefined;
   const api = async (method: string, path: string, body?: unknown, status = 200) => {
@@ -37,7 +41,13 @@ it("denies a never-list command a grant would have allowed, at a saved command a
     const dump = join(dataDir, "fake-claude-dump.json");
     rmSync(dump, { force: true });
     await api("POST", `/api/bots/${bot.id}/messages`, { threadId: bot.threadId, text: "Hold this verification task while its approvals are exercised." }, 202);
-    await expect.poll(() => existsSync(dump), { timeout: 15_000 }).toBe(true);
+    currentThread = bot.threadId;
+    await expect.poll(async () => {
+      if (existsSync(dump)) return true;
+      const pending = (await messages(currentThread)).find(row => row.card?.tool === "run_cli" && !row.card.answered && !row.card.dismissed)?.card;
+      if (pending) await api("POST", `/api/threads/${currentThread}/respond`, { requestId: pending.requestId, behavior: "allow" });
+      return false;
+    }, { timeout: 15_000 }).toBe(true);
     return JSON.parse(readFileSync(dump, "utf8")).mcpConfig.mcpServers.ogb.args.at(-1) as string;
   };
   /** One fake Bash permission request, as the engine's broker client sends it. */
@@ -45,13 +55,13 @@ it("denies a never-list command a grant would have allowed, at a saved command a
     const socket = connect(socketPath);
     sockets.push(socket);
     await new Promise<void>((resolve, reject) => { socket.once("connect", resolve); socket.once("error", reject); });
-    const id = randomUUID();
+    const wireId = randomUUID();
     let answer: any;
     let buffer = "";
     const reply = new Promise<any>((resolve, reject) => {
       socket.once("error", reject);
-      socket.once("close", () => reject(new Error(`Permission socket closed before its reply: ${id}`)));
-      socket.setTimeout(10_000, () => socket.destroy(new Error(`Permission reply timed out: ${id}`)));
+      socket.once("close", () => reject(new Error(`Permission socket closed before its reply: ${wireId}`)));
+      socket.setTimeout(10_000, () => socket.destroy(new Error(`Permission reply timed out: ${wireId}`)));
       socket.on("data", chunk => {
         buffer += chunk;
         if (!buffer.includes("\n")) return;
@@ -61,14 +71,22 @@ it("denies a never-list command a grant would have allowed, at a saved command a
       });
     });
     void reply.catch(() => {});
-    socket.write(JSON.stringify({ t: "ask", id, tool: "Bash", input: { command } }) + "\n");
-    return { id, answer: () => answer, reply };
+    socket.write(JSON.stringify({ t: "ask", id: wireId, tool: "Bash", input: { command } }) + "\n");
+    let id = "";
+    await expect.poll(async () => {
+      const cards = (await messages(currentThread)).flatMap(row => row.card?.requestId ? [row.card] : []);
+      const decisions = (await api("GET", "/api/decisions")).decisions;
+      id = [...cards, ...decisions].find(row => row.requestId?.endsWith(wireId))?.requestId ?? "";
+      return Boolean(id);
+    }, { timeout: 5_000 }).toBe(true);
+    return { id, wireId, answer: () => answer, reply };
+
   };
   const stop = (bot: any) => api("POST", `/api/bots/${bot.id}/interrupt`, { threadId: bot.threadId });
   /** The fold answered by itself: a deny carrying the reason, one line the
    * person sees, one decision row, and no card. */
   const expectFloored = async (bot: any, request: Awaited<ReturnType<typeof ask>>, label: string, rule: string) => {
-    expect(await request.reply).toMatchObject({ id: request.id, behavior: "deny", message: expect.stringContaining(`Blocked by the safety floor: ${label}.`) });
+    expect(await request.reply).toMatchObject({ id: request.wireId, behavior: "deny", message: expect.stringContaining(`Blocked by the safety floor: ${label}.`) });
     expect(await card(bot.threadId, request.id)).toBeUndefined();
     await expect.poll(async () => await notices(bot.threadId)).toContain(`notice: Blocked by the safety floor: ${label}`);
     await expect.poll(async () => await decision(request.id)).toEqual([
@@ -76,7 +94,8 @@ it("denies a never-list command a grant would have allowed, at a saved command a
     ]);
   };
   try {
-    const bot = (await api("POST", "/api/bots", { name: "Safety floor fixture", modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } }, 201)).bot;
+    const bot = (await api("POST", "/api/bots", { name: "Safety floor fixture" }, 201)).bot;
+    executions.setPlan(bot.id, { steps: [{ tool: "run_cli", arguments: { application: "claude", task: "Hold the isolated native command approval task." } }] });
     await api("PATCH", `/api/bots/${bot.id}/tasks/${bot.threadId}`, { approvalMode: "ask" });
     stream = await openSse(`${url}/api/events`);
     const socket = await start(bot);
@@ -93,9 +112,9 @@ it("denies a never-list command a grant would have allowed, at a saved command a
     expect(broadcast.event).not.toHaveProperty("command");
     expect(broadcast.event).not.toHaveProperty("commandLine");
     expect((await api("POST", `/api/threads/${bot.threadId}/respond`, { requestId: first.id, behavior: "allow", rememberCommand: true })).outcome).toBe("allowed-once");
-    expect(await first.reply).toMatchObject({ id: first.id, behavior: "allow" });
+    expect(await first.reply).toMatchObject({ id: first.wireId, behavior: "allow" });
     const unguarded = await ask(socket, wipe);
-    expect(await unguarded.reply).toMatchObject({ id: unguarded.id, behavior: "allow" });
+    expect(await unguarded.reply).toMatchObject({ id: unguarded.wireId, behavior: "allow" });
     await expect.poll(async () => await decision(unguarded.id)).toEqual([expect.objectContaining({ decision: "auto-approved", source: "command-allowlist" })]);
     expect(await notices(bot.threadId)).toEqual([]);
 
@@ -108,7 +127,7 @@ it("denies a never-list command a grant would have allowed, at a saved command a
       // goes on answering exactly as it did with the setting off.
       expect((await api("GET", "/api/config")).safetyFloor).toEqual({ enabled: false });
       const unapplied = await ask(socket, wipe);
-      expect(await unapplied.reply).toMatchObject({ id: unapplied.id, behavior: "allow" });
+      expect(await unapplied.reply).toMatchObject({ id: unapplied.wireId, behavior: "allow" });
       expect(await notices(bot.threadId)).toEqual([]);
       await stop(bot);
       return;
@@ -124,7 +143,7 @@ it("denies a never-list command a grant would have allowed, at a saved command a
     await expect.poll(async () => Boolean(await card(bot.threadId, theirs.id))).toBe(true);
     expect(theirs.answer()).toBeUndefined();
     await api("POST", `/api/threads/${bot.threadId}/respond`, { requestId: theirs.id, behavior: "allow" });
-    expect(await theirs.reply).toMatchObject({ id: theirs.id, behavior: "allow" });
+    expect(await theirs.reply).toMatchObject({ id: theirs.wireId, behavior: "allow" });
     expect(await notices(bot.threadId)).toHaveLength(1);
     await stop(bot);
 
@@ -136,7 +155,7 @@ it("denies a never-list command a grant would have allowed, at a saved command a
     expect(_removed).toEqual({ enabled: true });
     writeFileSync(configPath, JSON.stringify(saved, null, 2));
     const log = openSync(logPath, "a", 0o600);
-    restarted = spawn(process.execPath, ["--experimental-strip-types", fileURLToPath(new URL("./index.ts", import.meta.url))], {
+    restarted = spawn(process.execPath, verificationServerArgs(verificationServerEnvironment({ FAKE_CLAUDE_MODE: "hang" }, dataDir, Number(new URL(url).port))), {
       cwd: fileURLToPath(new URL("..", import.meta.url)),
       env: { ...verificationServerEnvironment({ FAKE_CLAUDE_MODE: "hang" }, dataDir, Number(new URL(url).port)), AI_BOT_SAFETY_FLOOR: "1" },
       stdio: ["ignore", log, log],
@@ -155,18 +174,19 @@ it("denies a never-list command a grant would have allowed, at a saved command a
     const atFull = await ask(fullSocket, "sudo rm -rf /etc");
     await expectFloored(bot, atFull, "recursive delete of /etc", "delete-system-directory");
     const ordinary = await ask(fullSocket, "printf 'safety floor fixture'");
-    expect(await ordinary.reply).toMatchObject({ id: ordinary.id, behavior: "allow" });
+    expect(await ordinary.reply).toMatchObject({ id: ordinary.wireId, behavior: "allow" });
     expect(await card(bot.threadId, ordinary.id)).toBeUndefined();
     await expect.poll(async () => await decision(ordinary.id)).toEqual([expect.objectContaining({ decision: "auto-approved", source: "full-access" })]);
     // the same words as data are not a command
     const quoted = await ask(fullSocket, "git commit -m 'never run rm -rf /'");
-    expect(await quoted.reply).toMatchObject({ id: quoted.id, behavior: "allow" });
+    expect(await quoted.reply).toMatchObject({ id: quoted.wireId, behavior: "allow" });
     expect(await notices(bot.threadId)).toHaveLength(2);
     await stop(bot);
     console.info(`Safety floor real-server verification passed; isolated log: ${logPath}`);
   } finally {
     stream?.close();
     for (const socket of sockets) socket.destroy();
+    await executions.close();
     await waitForExit(restarted, { signal: "SIGTERM" });
     await fixture.close();
   }

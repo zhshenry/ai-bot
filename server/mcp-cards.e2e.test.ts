@@ -13,11 +13,11 @@ async function onAsk(run: (f: {
   dump: () => any; config: () => any; iris: { id: string; threadId: string }; card: () => Promise<any>; parkOnCard: () => Promise<any>; idle: () => Promise<void>;
 }) => Promise<void>) {
   const scratch = mkdtempSync(join(tmpdir(), "aibot-mcp-card-"));
-  const gate = join(scratch, "finish");
-  const fixture = await launchVerificationServer({ FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_SLOW_FINISH_GATE: gate });
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
+  let fullDevice = "";
   const api = async (method: string, path: string, body?: unknown, expected = 200, token?: string) => {
     const response = await fetch(fixture.info.url + path, {
-      method, headers: { "content-type": "application/json", origin: fixture.info.url, ...(token ? { authorization: `Bearer ${token}` } : {}) },
+      method, headers: { "content-type": "application/json", origin: fixture.info.url, ...((token || fullDevice) ? { authorization: `Bearer ${token || fullDevice}` } : {}) },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
     const result = await response.json() as any;
@@ -27,19 +27,18 @@ async function onAsk(run: (f: {
   const dump = () => { try { return JSON.parse(readFileSync(fixture.turnTracePath, "utf8")); } catch { return null; } };
   const config = () => JSON.parse(readFileSync(join(fixture.info.dataDir, "config.json"), "utf8"));
   try {
+    const pairing = await api("POST", "/api/auth/pairing", { label: "MCP approval fixture", scopes: ["client", "admin"] });
+    fullDevice = (await api("POST", "/api/auth/pair", { code: pairing.code, label: "MCP approval fixture" })).token;
     const iris = (await api("POST", "/api/bots", { name: "Iris" }, 201)).bot;
     await api("PATCH", `/api/bots/${iris.id}`, { approvalMode: "ask" });
     const card = async () => (await api("GET", `/api/threads/${iris.threadId}/messages`)).messages.find((message: any) => message.card?.mcpRequest);
     const idle = () => expect.poll(async () => (await api("GET", "/api/bots")).bots.every((bot: any) => !bot.busy), { timeout: 20_000 }).toBe(true);
     const parkOnCard = async () => {
+      writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [iris.id]: {
+        steps: [{ tool: "mcp_server", arguments: { action: "add", name: "notes", command: process.execPath, args: ["--experimental-strip-types", "--no-warnings", FAKE_MCP] } }],
+        reply: "Waiting for the notes server decision.",
+      } }));
       await api("POST", `/api/bots/${iris.id}/messages`, { threadId: iris.threadId, text: "Add the notes server", sendId: "mcp-card-e2e-send-0001" }, 202);
-      let first: any;
-      await expect.poll(() => { first = dump(); return JSON.stringify(first?.prompt ?? "").includes("Add the notes server"); }, { timeout: 20_000 }).toBe(true);
-      const token: string = first.integrations.agents.env.AI_BOT_COMMS_TOKEN;
-      const added = await api("POST", "/api/internal/mcp-servers", { action: "add", name: "notes", command: process.execPath, args: ["--experimental-strip-types", "--no-warnings", FAKE_MCP] }, 201, token);
-      expect(added.text).toContain("A card is now visible to the person. End this turn and wait for the decision.");
-      expect(config().mcpServers.notes.enabled).toBe(false);
-      writeFileSync(gate, "");
       let shown: any;
       await expect.poll(async () => { shown = await card(); return shown?.card.title; }, { timeout: 20_000 }).toBe("Turn on notes?");
       await idle();
@@ -64,7 +63,7 @@ it("a bot on Ask adds a server switched off, the person taps Turn on, and the bo
   let resumed: any;
   await expect.poll(() => { resumed = dump(); return JSON.stringify(resumed?.prompt ?? "").includes("AI Bot MCP server decision"); }, { timeout: 20_000 }).toBe(true);
   expect(JSON.stringify(resumed.prompt)).toContain("Test: it started and listed its tools: read_notes.");
-  expect(resumed.mcpConfig.mcpServers.notes, "the resumed turn already has the server").toBeDefined();
+  expect(resumed.integrations.custom?.notes, "the resumed turn already has the server").toBeDefined();
   await expect.poll(async () => (await card()).card.mcpRequest.resumed, { timeout: 20_000 }).toBe(true);
   expect((await card()).card.answered).toBe("allow");
   // A local browser's approval is refused while any bot works, and the resumed turn may still be working.

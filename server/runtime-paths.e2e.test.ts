@@ -206,7 +206,7 @@ it("R3 a consultation reaches a teammate without waiting and resumes the asker w
   expect(f.children()[0]).toMatchObject({ status: "completed", result: "R3-ANSWER: port 4242." });
 }), hostTimeout(120_000));
 
-it("R4 a one-way notice opens a notify child in a new thread and never resumes the sender", () => scenario(async (f) => {
+it("R4 a one-way notice opens a notify child in the standing assignment lane and never resumes the sender", () => scenario(async (f) => {
   const notice = "R4-NOTICE: own the release QA from here.";
   f.script(f.owner.id, { key: "O0", match: ["R4-SEND"], gateFile: f.gate("r4-owner"), readyFile: f.ready("r4-owner"), reply: "O0: sent onward." });
   f.script(f.peer.id, { key: "P1", match: ["R4-NOTICE"], reply: "R4-DONE: release QA owned." });
@@ -215,7 +215,7 @@ it("R4 a one-way notice opens a notify child in a new thread and never resumes t
   await f.awaitReady("r4-owner");
   const token = await f.tokenOf(job);
 
-  const sent = await f.api("POST", "/api/internal/coordinate-bots", { botIds: [f.peer.id], message: notice, thread: "new", reply: "none" }, token);
+  const sent = await f.api("POST", "/api/internal/coordinate-bots", { botIds: [f.peer.id], message: notice, thread: "standing", reply: "none" }, token);
   expect(sent.status, JSON.stringify(sent.body)).toBe(200);
   expect(sent.body.deprecation).toBeUndefined();
   expect(sent.body.message).toContain("Nothing comes back");
@@ -224,7 +224,7 @@ it("R4 a one-way notice opens a notify child in a new thread and never resumes t
   expect(receipt.threadId).toEqual(expect.any(String));
   expect(receipt.threadId).not.toBe(f.peer.activeTaskId);
   const peerTasks = (await f.bot(f.peer.id)).tasks;
-  expect(peerTasks.find((task: any) => task.threadId === receipt.threadId)?.title).toBe(notice);
+  expect(peerTasks.find((task: any) => task.threadId === receipt.threadId)).toMatchObject({ title: "@Owner · work", openedBy: { botId: f.owner.id, threadId: job } });
   await expect.poll(() => f.children().length, { timeout: 15_000 }).toBe(1);
   expect(f.children()[0]).toMatchObject({ id: receipt.requestId, mode: "notify", reply: "none", threadId: receipt.threadId, text: expect.stringContaining(notice) });
 
@@ -295,7 +295,6 @@ it("R6 a restart while a routine's teammate runs reruns the teammate once and th
   await expect.poll(async () => (await f.runState(run.id))?.status, { timeout: 30_000 }).toBe("waiting");
   expect(f.children()[0]).toMatchObject({ status: "running", botId: f.peer.id, executions: 1 });
 
-  // A cut scripted turn writes no evidence; the rerun reaches the same gate in the new process.
   unlinkSync(f.ready("r6-peer"));
   await f.restart();
   await expect.poll(async () => (await f.runState(run.id))?.status, { timeout: 20_000 }).toBe("waiting");
@@ -305,7 +304,7 @@ it("R6 a restart while a routine's teammate runs reruns the teammate once and th
   f.open("r6-peer");
   await expect.poll(async () => (await f.runState(run.id))?.status, { timeout: 60_000 }).toBe("completed");
   expect((await f.runState(run.id)).output).toContain("R6-FINAL");
-  expect(f.turns(f.peer.id).map((record: any) => record.planKey)).toEqual(["P1"]);
+  expect(f.turns(f.peer.id).map((record: any) => record.planKey)).toEqual(["P1", "P1"]);
   expect(f.children()[0]).toMatchObject({ status: "completed", restarts: 1, executions: 2, result: "R6-RESULT: 1200 documents." });
   await expect.poll(() => f.turns(f.owner.id).map((record: any) => [record.planKey, record.resumed]), { timeout: 15_000 }).toEqual([["O0", false], ["O1", true]]);
   const resume = f.told(f.turn("O1"));

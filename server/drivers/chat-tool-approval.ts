@@ -8,7 +8,8 @@ import { REFUSED_NEXT_STEP } from "../reply-habits.ts";
 import { isRideTransaction } from "../ride-mcp.ts";
 
 /** `grant`: what "Always allow this session" would keep allowed; absent when the card can only allow once. */
-interface Ask { id: string; tool: string; summary: string; grant?: string; requiresExplicitApproval?: true }
+type NativePermission = Pick<Extract<RuntimeEvent, { type: "request.opened" }>, "command" | "commandLine" | "reads" | "approvalScope" | "requiresExplicitApproval">;
+interface Ask extends NativePermission { id: string; tool: string; summary: string; grant?: string }
 type Source = Extract<RuntimeEvent, { type: "request.resolved" }>["source"];
 
 interface Card {
@@ -47,12 +48,12 @@ export function createChatToolApproval(options: {
       if (!call.shown.ask || call.shown.alwaysConfirm || !(call.full || covered(call.shown.grant))) return null;
       return floorBlockForToolCall({ threadId: call.threadId, botId: call.botId, tool: call.shown.title, summary: call.summary, input: call.shown.input });
     },
-    ask(tool: string, summary: string, grant?: string, id: string = newId(), explicit = false): Promise<boolean> {
+    ask(tool: string, summary: string, grant?: string, id: string = newId(), explicit = false, native: NativePermission = {}): Promise<boolean> {
       if (closed || options.signal.aborted || pending.has(id)) return Promise.resolve(false);
-      const requiresExplicitApproval = explicit || isRideTransaction(tool) || isNativeOfficeWrite(tool);
+      const requiresExplicitApproval = native.requiresExplicitApproval || explicit || isRideTransaction(tool) || isNativeOfficeWrite(tool);
       if (requiresExplicitApproval) grant = undefined;
       if (covered(grant)) return Promise.resolve(true);
-      const ask: Ask = { id, tool, summary, ...(grant !== undefined && options.granted ? { grant } : {}), ...(requiresExplicitApproval ? { requiresExplicitApproval: true } : {}) };
+      const ask: Ask = { ...native, id, tool, summary, ...(grant !== undefined && options.granted ? { grant } : {}), ...(requiresExplicitApproval ? { requiresExplicitApproval: true } : {}) };
       return new Promise((resolve) => {
         let timer: ReturnType<typeof setTimeout>;
         const card: Card = {

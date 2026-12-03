@@ -12,6 +12,7 @@ export function piTaskFixture(dataDir: string, api: Api) {
   const planFile = join(dataDir, "room-plan.json");
   const plans: Record<string, Plan> = {};
   const routines = new Set<string>();
+  const parents = new Set<string>();
   const initializationTurns = new Set<string>();
   const baselineMessages = new Map<string, Set<string>>();
   const rows = (name: string): any[] => {
@@ -58,12 +59,39 @@ export function piTaskFixture(dataDir: string, api: Api) {
         return task.body.task;
       } finally { setPlan(botId, saved); }
     },
+    async assignedTask(botId: string, title: string, cwd?: string) {
+      const saved = plans[botId];
+      const parent = await api("POST", "/api/bots", { name: `Fixture coordinator for ${title}` });
+      expect(parent.status).toBe(201);
+      const parentId = parent.body.bot.id as string;
+      parents.add(parentId);
+      if (cwd) expect((await api("PATCH", `/api/bots/${parentId}`, { cwd })).status).toBe(200);
+      setPlan(botId, { ...saved, byPrompt: [{ promptIncludes: INITIALIZE, plan: { reply: "Background fixture ready." } }, ...(saved?.byPrompt ?? [])] });
+      setPlan(parentId, { steps: [{ arguments: { bot_ids: [botId], message: INITIALIZE, thread: "standing", reply: "none" } }], reply: "Fixture assignment sent." });
+      try {
+        expect((await api("POST", `/api/bots/${parentId}/messages`, { text: "Prepare the isolated assignment." })).status).toBe(202);
+        let task: any;
+        await expect.poll(async () => {
+          const bot = (await api("GET", "/api/bots?messages=0")).body.bots.find((row: any) => row.id === botId);
+          task = bot.tasks.find((row: any) => row.openedBy?.botId === parentId);
+          return task && !task.busy && (await messages(task.threadId)).some(row => row.text === "Background fixture ready." && row.turnTerminal);
+        }, { timeout: 20_000 }).toBe(true);
+        const patched = await api("PATCH", `/api/bots/${botId}/tasks/${task.threadId}`, { title });
+        expect(patched.status).toBe(200);
+        expect(task.threadId).not.toBe(parent.body.bot.threadId);
+        for (const row of rows("pi-prompts.jsonl")) if (row.threadId === task.threadId || row.botId === parentId) initializationTurns.add(`${row.threadId}:${row.at}`);
+        baselineMessages.set(task.threadId, new Set((await messages(task.threadId)).map(message => message.id)));
+        return patched.body.task;
+      } finally { setPlan(botId, saved);setPlan(parentId, undefined); }
+    },
     async close() {
       for (const id of routines) {
         const result = await api("DELETE", `/api/routines/${id}`);
         expect([200, 404]).toContain(result.status);
       }
       routines.clear();
+      for (const id of parents) expect([200, 404]).toContain((await api("DELETE", `/api/bots/${id}`)).status);
+      parents.clear();
     },
   };
 }

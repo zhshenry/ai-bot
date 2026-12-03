@@ -10,6 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { launchVerificationServer, verificationServerEnvironment, type VerificationServer } from "../scripts/control-ai-bot.ts";
 import { ENVELOPE_MARK } from "./runtime/envelope.ts";
 import { waitForExit } from "./testing/cleanup.ts";
+import { piTaskFixture } from "./testing/pi-task-fixture.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
 import { ownTurnText } from "./testing/room-handoff-agent.ts";
 
@@ -31,31 +32,32 @@ const api = async (method: string, path: string, body?: unknown, headers: Record
 };
 const asRuntime = (method: string, path: string, body?: unknown, token = TOKEN) =>
   api(method, path, body, { authorization: `Bearer ${token}` });
-const createBot = async (name: string) =>
-  (await api("POST", "/api/bots", {
-    name,
-    modelSelection: { instanceId: "claude", model: "claude-sonnet-5" },
-    requireAvailableModel: true,
-  })).body.bot;
+const createBot = async (name: string) => {
+  const result = await api("POST", "/api/bots", { name, modelSelection: { instanceId: "pi-agent", model: "fixture-model" }, requireAvailableModel: true });
+  expect(result.status, JSON.stringify(result.body)).toBe(201);
+  return result.body.bot;
+};
+let tasks: ReturnType<typeof piTaskFixture>;
 const botState = async (botId: string) =>
   (await api("GET", "/api/bots?messages=0")).body.bots.find((bot: { id: string }) => bot.id === botId);
 const runtimesFile = () => join(data, "external-runtimes.json");
 const rows = () => readHandoffs(data);
 const latestTurnText = (): string => {
-  try { return ownTurnText(JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")).prompt); } catch { return ""; }
+  try { return ownTurnText(JSON.parse(readFileSync(fixture.turnTracePath, "utf8")).prompt); } catch { return ""; }
 };
 
 beforeAll(async () => {
-  fixture = await launchVerificationServer();
+  fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
   data = fixture.info.dataDir;
   base = fixture.info.url;
+  tasks = piTaskFixture(data, api);
 }, 30_000);
 
 afterAll(async () => {
   if (!fixture) return;
   writeFileSync(`${fixture.info.logPath}.external-runtime.json`, JSON.stringify(evidence, null, 2));
   console.log(`External runtime fixture evidence: ${fixture.info.logPath}.external-runtime.json`);
-  await fixture.close();
+  try { await tasks.close(); } finally { await fixture.close(); }
 });
 
 // Hold a real HTTP body after the server accepts its headers, then revoke
@@ -188,7 +190,7 @@ describe("a bot's external runtime", () => {
       const handed = await asRuntime("POST", "/api/internal/coordinate-bots", { botIds: [peer.id], message: "Peer, check this" });
       expect(handed.status, JSON.stringify(handed.body)).toBe(200);
       await expect.poll(() => rows().find((row) => row.id === handed.body.rootId)?.status, { timeout: 15_000 }).toBe("completed");
-      const second = (await api("POST", `/api/bots/${runtime.id}/tasks`, { title: "Second chat" })).body.task.threadId;
+      const second = (await tasks.completedTask(runtime.id, "Second local work record")).threadId;
 
       pin(second);
       const sibling = await asRuntime("GET", `/api/internal/assignment-status?id=${handed.body.rootId}`);
@@ -237,21 +239,21 @@ describe("a bot's external runtime", () => {
     const runtime = await createBot("Pinned gateway");
     const peer = await createBot("Pinned peer");
     try {
-      writeFileSync(runtimesFile(), JSON.stringify({ [runtime.id]: { token: TOKEN, threadId: runtime.threadId } }), { mode: 0o600 });
-      const sibling = await api("POST", `/api/bots/${runtime.id}/tasks`, { title: "Other work" });
-      expect(sibling.status).toBe(201);
-      expect((await botState(runtime.id)).threadId).toBe(sibling.body.task.threadId);
-      expect((await asRuntime("GET", `/api/internal/agents?fromThreadId=${runtime.threadId}`)).status).toBe(200);
-      expect((await asRuntime("GET", `/api/internal/agents?fromThreadId=${sibling.body.task.threadId}`)).status).toBe(403);
-      // A bare token cannot identify a stable conversation.
+      const sibling = await tasks.completedTask(runtime.id, "Other work");
+      const pin = (threadId: string) => writeFileSync(runtimesFile(), JSON.stringify({ [runtime.id]: { token: TOKEN, threadId } }), { mode: 0o600 });
+      pin(sibling.threadId);
+      expect((await api("POST", `/api/bots/${runtime.id}/tasks/${runtime.threadId}`, {})).status).toBe(200);
+      expect((await botState(runtime.id)).threadId).toBe(runtime.threadId);
+      expect((await asRuntime("GET", `/api/internal/agents?fromThreadId=${sibling.threadId}`)).status).toBe(200);
+      expect((await asRuntime("GET", `/api/internal/agents?fromThreadId=${runtime.threadId}`)).status).toBe(403);
       writeFileSync(runtimesFile(), JSON.stringify({ [runtime.id]: TOKEN }));
       expect((await asRuntime("GET", "/api/internal/agents")).status).toBe(401);
-      writeFileSync(runtimesFile(), JSON.stringify({ [runtime.id]: { token: TOKEN, threadId: peer.threadId } }));
+      pin(peer.threadId);
       expect((await asRuntime("GET", "/api/internal/agents")).status).toBe(401);
-      writeFileSync(runtimesFile(), JSON.stringify({ [runtime.id]: { token: TOKEN, threadId: runtime.threadId } }));
-      expect((await api("DELETE", `/api/bots/${runtime.id}/tasks/${runtime.threadId}`)).status).toBe(200);
+      pin(sibling.threadId);
+      expect((await api("DELETE", `/api/bots/${runtime.id}/tasks/${sibling.threadId}`)).status).toBe(200);
       expect((await asRuntime("GET", "/api/internal/agents")).status).toBe(401);
-      expect((await botState(runtime.id)).threadId).toBe(sibling.body.task.threadId);
+      expect((await botState(runtime.id)).threadId).toBe(runtime.threadId);
     } finally {
       for (const bot of [runtime, peer]) await api("DELETE", `/api/bots/${bot.id}`);
     }

@@ -4,10 +4,12 @@ import { join } from "node:path";
 import { expect, it, vi } from "vitest";
 
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
+import { piTaskFixture } from "./testing/pi-task-fixture.ts";
+import { localFixtureClient } from "./testing/local-api.ts";
 import { openSse } from "./testing/sse.ts";
 
 it("sends a thread's change alone to a stream that asked for it, the whole bot to one that did not, and saves the turn's bookkeeping together", async () => {
-  const fixture = await launchVerificationServer({ ...process.env });
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
   const { url, dataDir } = fixture.info;
   const control = (args: string[]) => runControlAiBot([...args, "--url", url]) as Promise<any>;
   const api = async (method: string, path: string, body?: unknown) => {
@@ -17,8 +19,9 @@ it("sends a thread's change alone to a stream that asked for it, the whole bot t
     return result;
   };
   const snapshot = async (botId: string) => ((await api("GET", "/api/bots?messages=0")).bots as any[]).find((bot) => bot.id === botId);
-  const { bot } = await control(["new-bot", "--name", "Maus"]);
-  for (const title of ["Second", "Third"]) await api("POST", `/api/bots/${bot.id}/tasks`, { title });
+  const { bot } = await control(["new-bot", "--name", "Frame bot"]);
+  const tasks = piTaskFixture(dataDir, localFixtureClient(url).raw);
+  for (const title of ["Second", "Third"]) await tasks.assignedTask(bot.id, title);
   const known = await snapshot(bot.id);
   expect(known.tasks).toHaveLength(3);
   const threadId = known.tasks.find((task: any) => task.title === "Second").threadId as string;
@@ -38,7 +41,7 @@ it("sends a thread's change alone to a stream that asked for it, the whole bot t
     for (const frame of partial) {
       expect(frame.tasksPartial).toBe(true);
       expect(frame.bot.tasks.map((task: any) => task.threadId)).toEqual([threadId]);
-      expect(frame.bot).toMatchObject({ id: bot.id, name: "Maus" });
+      expect(frame.bot).toMatchObject({ id: bot.id, name: "Frame bot" });
     }
 
     await vi.waitFor(() => expect(botFrames(whole).length).toBe(partial.length), { timeout: 10_000 });
@@ -54,15 +57,15 @@ it("sends a thread's change alone to a stream that asked for it, the whole bot t
     expect(botFrames(whole).at(-1).bot.tasks).toEqual(now.tasks);
 
     // The turn's bookkeeping reaches bots.json a moment later, in one piece.
-    const saved = () => (JSON.parse(readFileSync(join(dataDir, "bots.json"), "utf8")) as any[])[0].tasks.find((task: any) => task.threadId === threadId);
-    await vi.waitFor(() => expect(saved()).toMatchObject({ usage: { turns: 1 }, unread: true }), { timeout: 5_000, interval: 50 });
+    const saved = () => (JSON.parse(readFileSync(join(dataDir, "bots.json"), "utf8")) as any[]).find((bot: any) => bot.id === known.id).tasks.find((task: any) => task.threadId === threadId);
+    await vi.waitFor(() => expect(saved()).toMatchObject({ usage: { turns: 2 }, unread: true }), { timeout: 5_000, interval: 50 });
     expect(Object.keys(saved().resumeCursors)).toHaveLength(1);
 
     // With no whole-frame stream open the whole bot is not built, so such a stream cannot resume across the gap: it is told to load again.
     const cursor = (whole.frames.find((frame) => frame.kind === "hello").cursor as string).split(":")[0];
     const lastSeq = Math.max(...whole.frames.map((frame) => frame.seq ?? 0));
     whole.close();
-    await vi.waitFor(async () => expect((await api("GET", "/api/health")).app).toBe("aibot"));
+    await vi.waitFor(async () => expect((await api("GET", "/api/health")).app).toBe("ai-bot"));
     await turn("And another line.");
     whole = await openSse(`${url}/api/events?since=${cursor}:${lastSeq}`, { origin: url });
     expect((await whole.until((frame) => frame.kind === "hello")).resumed).toBe(false);
@@ -75,6 +78,7 @@ it("sends a thread's change alone to a stream that asked for it, the whole bot t
   } finally {
     threads.close();
     whole.close();
+    await tasks.close();
     await fixture.close();
   }
 }, 120_000);

@@ -87,7 +87,14 @@
     "server/cloud-legacy-origin.e2e.test.ts",
     "server/bot-api-team.e2e.test.ts",
     "server/client-notifications.e2e.test.ts",
-    "server/check-work-team.e2e.test.ts"
+    "server/check-work-team.e2e.test.ts",
+    "server/no-terminal.e2e.test.ts",
+    "server/opencode-provider-keys.e2e.test.ts",
+    "server/outside-work-threads.e2e.test.ts",
+    "server/team-refused-handoff.e2e.test.ts",
+    "server/team-protocol.e2e.test.ts",
+    "server/question-cards.e2e.test.ts",
+    "server/question-routing.e2e.test.ts"
   ],
   "currentCoverage": [
     "server/retired-workspaces.e2e.test.ts",
@@ -107,7 +114,23 @@
     "server/check-work-restart.e2e.test.ts",
     "server/notification-read.e2e.test.ts",
     "server/routes/notifications.test.ts",
-    "server/routes/notifications-admin.test.ts"
+    "server/routes/notifications-admin.test.ts",
+    "server/host/no-terminal.test.ts",
+    "server/drivers/pi-agent.test.ts",
+    "server/credential-store.test.ts",
+    "server/drivers/acp/opencode-cloud.test.ts",
+    "server/self-threads.e2e.test.ts",
+    "server/host/self-threads.test.ts",
+    "server/host/refused-handoffs.test.ts",
+    "server/handoff-stop.e2e.test.ts",
+    "server/person-names.e2e.test.ts",
+    "server/host/person-inbox.test.ts",
+    "server/place-inbox.e2e.test.ts",
+    "server/room-question-tasks.e2e.test.ts",
+    "server/question-card-typed-line.e2e.test.ts",
+    "server/host/question-routing.test.ts",
+    "server/late-question-today.e2e.test.ts",
+    "server/late-question-source.e2e.test.ts"
   ],
   "retained": "Local Bot groups and coordination, CLI applications, MCP, Gmail/GitHub, private Docker/Podman desktops, Boat desktop environments and historical reading/export",
   "retiredCases": [
@@ -874,6 +897,266 @@
         "server/outbound-hold.test.ts",
         "server/gmail-draft-policy.test.ts"
       ]
+    },
+    {
+      "file": "server/no-terminal.e2e.test.ts",
+      "title": "switching a bot with a routine from Claude to a chat-only model says once, in its chat, what its routine will no longer do",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/host/no-terminal.test.ts",
+        "server/drivers/pi-agent.test.ts"
+      ]
+    },
+    {
+      "file": "server/no-terminal.e2e.test.ts",
+      "title": "Case A: the chat-only bot's routine is told it can't run commands, tries, and its line in the chat ends with the app's own reason; the run stays completed",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/host/no-terminal.test.ts",
+        "server/drivers/pi-agent.test.ts"
+      ]
+    },
+    {
+      "file": "server/no-terminal.e2e.test.ts",
+      "title": "must-fix 1: the person's own chat, which may move, is told to select the cloud desktop; with Computer access Off it is not offered",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/host/no-terminal.test.ts",
+        "server/drivers/pi-agent.test.ts"
+      ]
+    },
+    {
+      "file": "server/no-terminal.e2e.test.ts",
+      "title": "a bot on Claude, which runs commands itself, is told nothing of the kind",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/host/no-terminal.test.ts",
+        "server/drivers/pi-agent.test.ts"
+      ]
+    },
+    {
+      "file": "server/opencode-provider-keys.e2e.test.ts",
+      "title": "saves keys for any OpenCode provider on a Cloud, shows only their names, and hands them to OpenCode alone",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/credential-store.test.ts",
+        "server/drivers/acp/opencode-cloud.test.ts"
+      ]
+    },
+    {
+      "file": "server/opencode-provider-keys.e2e.test.ts",
+      "title": "refuses a name AI Bot keeps, in one plain line, and saves nothing",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/credential-store.test.ts",
+        "server/drivers/acp/opencode-cloud.test.ts"
+      ]
+    },
+    {
+      "file": "server/outside-work-threads.e2e.test.ts",
+      "title": "a confined webhook turn can't open a thread that runs unconfined; a person's own turn still can",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/self-threads.e2e.test.ts",
+        "server/host/self-threads.test.ts"
+      ]
+    },
+    {
+      "file": "server/team-refused-handoff.e2e.test.ts",
+      "title": "an owner's routine says the hand-off was refused, never completed, and the owner reads it in their inbox",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/host/refused-handoffs.test.ts",
+        "server/handoff-stop.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/team-refused-handoff.e2e.test.ts",
+      "title": "a member's routine, naming the bot, says so to the member",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/host/refused-handoffs.test.ts",
+        "server/handoff-stop.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/team-refused-handoff.e2e.test.ts",
+      "title": "reaches who wrote the routine when the bot's failures go to someone else",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/host/refused-handoffs.test.ts",
+        "server/handoff-stop.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/team-refused-handoff.e2e.test.ts",
+      "title": "leaves a routine alone when its hand-off went through",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/host/refused-handoffs.test.ts",
+        "server/handoff-stop.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/team-protocol.e2e.test.ts",
+      "title": "tells two members' lines apart in the team's shared chat, each as their own request, and states the rules in the system prompt",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/person-names.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/team-protocol.e2e.test.ts",
+      "title": "keeps each person's name on lines that wait behind a running turn and start together",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/person-names.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/team-protocol.e2e.test.ts",
+      "title": "marks a line another app relays for a person as information only, now and when it is read back in a fresh context",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/person-names.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/team-protocol.e2e.test.ts",
+      "title": "labels work handed on from a private chat as on that person's behalf, keeps it private, and escapes every forged note",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/person-names.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/team-protocol.e2e.test.ts",
+      "title": "never lets a relayed yes answer a question waiting on a person",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/person-names.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/question-cards.e2e.test.ts",
+      "title": "asks Cleo a decision with set answers as a card in Ledger's chat and a copy in her inbox, and a tap there answers Ledger, who carries on",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/host/person-inbox.test.ts",
+        "server/place-inbox.e2e.test.ts",
+        "server/room-question-tasks.e2e.test.ts",
+        "server/question-card-typed-line.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/question-cards.e2e.test.ts",
+      "title": "takes Cleo's own words in Ledger's chat as the answer to the card Ledger waits on",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/host/person-inbox.test.ts",
+        "server/place-inbox.e2e.test.ts",
+        "server/room-question-tasks.e2e.test.ts",
+        "server/question-card-typed-line.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/question-cards.e2e.test.ts",
+      "title": "turns Ledger's NEEDS INPUT question into the same card with a reply field, in its chat and in Cleo's inbox, and her reply there answers Ledger",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/host/person-inbox.test.ts",
+        "server/place-inbox.e2e.test.ts",
+        "server/room-question-tasks.e2e.test.ts",
+        "server/question-card-typed-line.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/question-cards.e2e.test.ts",
+      "title": "closes the open question as stopped when Cleo stops Ledger's work, in its chat and in her inbox",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/host/person-inbox.test.ts",
+        "server/place-inbox.e2e.test.ts",
+        "server/room-question-tasks.e2e.test.ts",
+        "server/question-card-typed-line.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/question-routing.e2e.test.ts",
+      "title": "hands Dachs's question to Fuchs, and with no answer from Fuchs Dachs goes on with its default and says so: no card, notification or inbox line for Marco",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/host/question-routing.test.ts",
+        "server/host/person-inbox.test.ts",
+        "server/late-question-today.e2e.test.ts",
+        "server/late-question-source.e2e.test.ts",
+        "server/room-question-tasks.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/question-routing.e2e.test.ts",
+      "title": "takes Fuchs's own answer, sent to Dachs with coordinate_bots, as the answer: no new work, and Dachs's card says Fuchs picked it",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/host/question-routing.test.ts",
+        "server/host/person-inbox.test.ts",
+        "server/late-question-today.e2e.test.ts",
+        "server/late-question-source.e2e.test.ts",
+        "server/room-question-tasks.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/question-routing.e2e.test.ts",
+      "title": "asks Marco only for the sign-in he alone can do, once, while Otter's part finishes and Fuchs carries on; his line in Dachs's chat carries Dachs on",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/host/question-routing.test.ts",
+        "server/host/person-inbox.test.ts",
+        "server/late-question-today.e2e.test.ts",
+        "server/late-question-source.e2e.test.ts",
+        "server/room-question-tasks.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/question-routing.e2e.test.ts",
+      "title": "settles Dachs's question with Marco's answer passed on by Fuchs: no new task, the card and its inbox copy follow, and Needs you clears",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/host/question-routing.test.ts",
+        "server/host/person-inbox.test.ts",
+        "server/late-question-today.e2e.test.ts",
+        "server/late-question-source.e2e.test.ts",
+        "server/room-question-tasks.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/question-routing.e2e.test.ts",
+      "title": "keeps a waiting question across a restart without posting it again: one card, one inbox line, no second notification; the answer after it reaches Dachs",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/host/question-routing.test.ts",
+        "server/host/person-inbox.test.ts",
+        "server/late-question-today.e2e.test.ts",
+        "server/late-question-source.e2e.test.ts",
+        "server/room-question-tasks.e2e.test.ts"
+      ]
+    },
+    {
+      "file": "server/question-routing.e2e.test.ts",
+      "title": "drops a question whose asking turn is gone from Needs you and the inbox once the work goes on without it",
+      "reason": "Hosted multi-user workspace or cloud-account execution was retired; local behavior and historical access are covered separately",
+      "replacement": [
+        "server/host/question-routing.test.ts",
+        "server/host/person-inbox.test.ts",
+        "server/late-question-today.e2e.test.ts",
+        "server/late-question-source.e2e.test.ts",
+        "server/room-question-tasks.e2e.test.ts"
+      ]
     }
   ],
   "retiredPackagingAssertions": [
@@ -881,6 +1164,60 @@
       "file": "scripts/podman-containerfile.test.mjs",
       "replacement": "scripts/retired-linux-packaging.test.ts",
       "reason": "Linux host distribution was removed; private desktop container images remain supported"
+    }
+  ],
+  "localReplacementVerification": {
+    "date": "2026-12-03",
+    "report": ".aibot-scratch/verify-evidence/v021/cloud-retirement-required-coverage.json",
+    "passed": 168,
+    "failed": 0,
+    "pendingRelease": "v0.2.1"
+  },
+  "primaryRuntimeReplacementScope": [
+    {
+      "file": "server/burst/burst.e2e.test.ts",
+      "boundary": "REL013 uses one continuous chat; start_thread, close_thread and burst are absent and attempted calls create no child execution. Historical burst manager and access-control unit tests remain.",
+      "report": "pi-loopguard-and-retired-burst.json"
+    },
+    {
+      "file": "server/full-access-default.e2e.test.ts",
+      "boundary": "Pi is the main runtime; delegated Claude and Codex receive Full, while explicit Ask survives restart and denial starts no native execution. Other ACP approval matrices remain driver tests.",
+      "report": "pi-model-permissions-pages-desktop.json"
+    },
+    {
+      "file": "server/context-breakdown.e2e.test.ts",
+      "boundary": "Pi reports no category breakdown rather than reusing a delegated CLI reading. Manual summary and subsequent context are verified. Native Claude category parsing remains covered by driver and route tests.",
+      "report": "pi-context-and-setup-recovery.json"
+    },
+    {
+      "file": "server/deepseek-variants.e2e.test.ts",
+      "boundary": "DeepSeek is a CLI app with its own configured model and variant, independent of the Pi Bot model. Native discovery and variant driver tests remain.",
+      "report": "pi-api-boat-and-native-model.json"
+    },
+    {
+      "file": "server/openai-compat-reasoning.e2e.test.ts",
+      "boundary": "Current custom Pi connections preserve model and discovery across restart. They do not advertise opaque legacy reasoning variants; provider defaults apply. The legacy driver reasoning tests remain.",
+      "report": "pi-api-model-and-boat-contracts.json"
+    },
+    {
+      "file": "server/thread-model-follow.e2e.test.ts",
+      "boundary": "Current Pi connections cover disabled runtime fallback, startup repair of a missing connection, and a same-connection authentication failure without silent fallback.",
+      "report": "pi-current-history-environment-fallback.json"
+    },
+    {
+      "file": "server/thread-page-frames.e2e.test.ts",
+      "boundary": "Imported legacy conversations remain readable but cannot replace the continuous main chat. Metadata and background history deletion preserve another window scrollback. Room thread paging and complete exports remain covered.",
+      "report": "pi-current-history-environment-fallback.json"
+    },
+    {
+      "file": "server/grok-own-mcp-http.e2e.test.ts",
+      "boundary": "Pi delegates data MCP to Grok over both transports, while management tools stay with Pi. Raw Grok transport and agents-proxy access tests remain.",
+      "report": "pi-grok-data-mcp.json"
+    },
+    {
+      "file": "server/outside-lineage.e2e.test.ts",
+      "boundary": "Retired hosted workspace contexts are replaced by local webhook provenance and Chief handoff checks. A webhook cannot invoke a slash skill or raise the receiving Bot approval level.",
+      "report": "pi-workflow-consolidated.json"
     }
   ]
 }

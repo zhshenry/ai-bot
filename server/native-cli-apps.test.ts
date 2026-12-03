@@ -78,8 +78,9 @@ describe("CLI application delegation", () => {
     const pending = apps.run("claude", "Inspect", parent, new AbortController().signal, answer);
     await vi.waitFor(() => expect(send).toHaveBeenCalledOnce());
     const child = fake.created.get("claude")!, threadId = send.mock.calls[0][0].threadId;
-    child.emit({ eventId: "ask", type: "request.opened", provider: "claudeAgent", threadId, createdAt: new Date().toISOString(), requestId: "cli-approval", requestType: "permission", tool: "Bash", summary: "fixture action" });
+    child.emit({ eventId: "ask", type: "request.opened", provider: "claudeAgent", threadId, createdAt: new Date().toISOString(), requestId: "cli-approval", requestType: "permission", tool: "Bash", summary: "fixture action", command: { command: "git status", cwd: "C:/fixture" }, commandLine: "git status" });
     await vi.waitFor(() => expect(respond).toHaveBeenCalledWith(threadId, "cli-approval", { behavior: "deny" }));
+    expect(answer).toHaveBeenCalledWith(expect.objectContaining({ command: { command: "git status", cwd: "C:/fixture", providerInstanceId: "claude" }, commandLine: "git status" }));
     child.emit({ eventId: "done", type: "turn.completed", provider: "claudeAgent", threadId, createdAt: new Date().toISOString(), ok: false });
     expect((await pending).ok).toBe(false);expect(fake.disposed).toEqual(["claude"]);
   });

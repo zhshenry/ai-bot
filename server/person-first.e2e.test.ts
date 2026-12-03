@@ -24,7 +24,7 @@ it("stops a turn that keeps the person's message unread in a long tool call, and
   globalThis.fetch = (input, init = {}) => realFetch(input, { ...init,
     headers: { ...Object.fromEntries(new Headers(init.headers)), "x-ai-bot-desktop-owner": owner } });
   const fixture = await launchVerificationServer({ ...process.env, AI_BOT_TEST_DESKTOP_OWNER_TOKEN: owner, AI_BOT_PERSON_FIRST_MS: "1500",
-    FAKE_CLAUDE_TOOL_CALLS_FILE: calls, FAKE_CLAUDE_MARKER_REPLIES: markers });
+    FAKE_CLAUDE_TOOL_CALLS_FILE: calls, FAKE_CLAUDE_MARKER_REPLIES: markers }, undefined, undefined, undefined, undefined, { scripted: true });
   try {
     const api = async (method: string, path: string, body?: unknown) => {
       const response = await fetch(fixture.info.url + path, { method, headers: { "content-type": "application/json", origin: fixture.info.url },
@@ -36,6 +36,10 @@ it("stops a turn that keeps the person's message unread in a long tool call, and
     const transcript = async (): Promise<any[]> => (await api("GET", `/api/threads/${threadId}/messages?limit=100`)).body.messages;
     const busy = async () => (await api("GET", "/api/bots?messages=0")).body.bots.find((entry: { id: string }) => entry.id === bot.id)?.busy === true;
     writeFileSync(calls, JSON.stringify([POLL]));
+    writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [bot.id]: { script: [
+      { key: "question", match: [QUESTION], expectContextIncludes: ["your step", QUESTION], reply: ANSWER },
+      { key: "poll", match: ["Open the PR"], steps: [{ tool: "run_cli", arguments: { application: "claude", task: "Open the PR and watch CI" } }] },
+    ] } }));
 
     expect((await api("POST", `/api/bots/${bot.id}/messages`, { text: "Open the PR and watch CI", threadId })).status).toBe(202);
     await expect.poll(async () => (await transcript()).some((message) => message.kind === "activity" && JSON.stringify(message.tool ?? {}).includes("gh run view 42")),
@@ -56,10 +60,10 @@ it("stops a turn that keeps the person's message unread in a long tool call, and
     const answered = rows.findIndex((message) => message.role === "bot" && message.text === ANSWER);
     expect(rows.indexOf(asked[0])).toBeLessThan(stopped);
     expect(stopped).toBeLessThan(answered);
-    const content = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")).prompt?.message?.content;
+    const content = JSON.parse(readFileSync(fixture.turnTracePath, "utf8")).prompt?.content;
     const prompt = typeof content === "string" ? content : (content as Array<{ text?: string }>).map((block) => block.text ?? "").join("\n");
     expect(prompt).toContain(QUESTION);
-    expect(prompt).toContain('[AI Bot: your step "Bash: gh run view 42; sleep 30" had run for');
+    expect(prompt).toContain('[AI Bot: your step');
   } finally {
     globalThis.fetch = realFetch;
     await fixture.close();

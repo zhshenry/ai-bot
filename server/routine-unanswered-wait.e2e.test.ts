@@ -1,10 +1,11 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { closeSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 import { afterEach, expect, it } from "vitest";
 
-import { launchVerificationServer, runControlAiBot, verificationServerEnvironment, type VerificationServer } from "../scripts/control-ai-bot.ts";
+import { launchVerificationServer, runControlAiBot, verificationServerArgs, verificationServerEnvironment, type VerificationServer } from "../scripts/control-ai-bot.ts";
 import { ROUTINE_SUPERSEDED } from "./routine-execution.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
@@ -17,7 +18,7 @@ afterEach(async () => {
 });
 
 it("starts the next scheduled run of a routine whose sign-in nobody answered, and stops the old wait", async () => {
-  fixture = await launchVerificationServer();
+  fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
   const { url, dataDir, logPath } = fixture.info;
   const raw = async (method: string, path: string, body?: unknown, token?: string) => {
     const response = await fetch(url + path, {
@@ -34,25 +35,14 @@ it("starts the next scheduled run of a routine whose sign-in nobody answered, an
   const runs = async () => (await api("GET", "/api/routines")).runs as any[];
   const messages = async (threadId: string) => (await api("GET", `/api/threads/${threadId}/messages?limit=100`)).messages as any[];
   const bot = (await runControlAiBot(["new-bot", "--name", "Morning bot", "--url", url]) as any).bot;
-  // Each conversation's turn waits on its own gate file, so a run stays running until the test finishes it.
-  const wrapper = join(dataDir, "routine-gated.mjs");
-  writeFileSync(wrapper, [
-    "#!/usr/bin/env node",
-    'import { readFileSync } from "node:fs";',
-    'import { join } from "node:path";',
-    'const at = process.argv.indexOf("--mcp-config");',
-    'const thread = at < 0 ? "probe" : JSON.parse(readFileSync(process.argv[at + 1], "utf8")).mcpServers?.agents?.env?.AI_BOT_THREAD_ID ?? "probe";',
-    'process.env.FAKE_CLAUDE_MODE = thread === "probe" ? "happy" : "slow";',
-    `process.env.FAKE_CLAUDE_SLOW_FINISH_GATE = join(${JSON.stringify(dataDir)}, thread + ".gate");`,
-    `process.env.FAKE_CLAUDE_DUMP = join(${JSON.stringify(dataDir)}, thread + ".json");`,
-    `await import(${JSON.stringify(pathToFileURL(join(process.cwd(), "server/testing/fake-claude-cli.ts")).href)});`,
-  ].join("\n"), { mode: 0o700 });
-  await api("PATCH", "/api/instances/claude", { cli: wrapper });
+  writeFileSync(join(dataDir, "room-plan.json"), JSON.stringify({ [bot.id]: {
+    gateFile: join(dataDir, "{{threadId}}.gate"), reply: "Morning check finished.",
+  } }));
   await api("PATCH", "/api/config", { features: { browser: true } });
   await api("PATCH", `/api/bots/${bot.id}`, { computer: "browser" });
   const { routine } = await api("POST", "/api/routines", {
     name: "Morning check", prompt: "Sign in to the site and check the dashboard.", botId: bot.id,
-    schedule: { type: "cron", expression: "30 7 * * 1-5", timeZone: "Europe/London" },
+    timing: { type: "exact" }, schedule: { type: "cron", expression: "30 7 * * 1-5", timeZone: "Europe/London" },
   });
 
   const { run: first } = await api("POST", `/api/routines/${routine.id}/run`);
@@ -60,9 +50,9 @@ it("starts the next scheduled run of a routine whose sign-in nobody answered, an
   const threadId = (await runs()).find((run) => run.id === first.id).threadId as string;
   let launch: any;
   await expect.poll(() => {
-    try { launch = JSON.parse(readFileSync(join(dataDir, `${threadId}.json`), "utf8")); return true; } catch { return false; }
+    try { launch = JSON.parse(readFileSync(fixture!.turnTracePath + "." + createHash("sha256").update(threadId).digest("hex"), "utf8")); return true; } catch { return false; }
   }, { timeout: 15_000 }).toBe(true);
-  const asked = await raw("POST", "/api/internal/request-sign-in", { site: "example.com" }, launch.mcpConfig.mcpServers.agents.env.AI_BOT_COMMS_TOKEN);
+  const asked = await raw("POST", "/api/internal/request-sign-in", { site: "example.com" }, launch.integrations.agents.env.AI_BOT_COMMS_TOKEN);
   expect(asked.status, JSON.stringify(asked.body)).toBe(201);
   writeFileSync(join(dataDir, `${threadId}.gate`), "finish");
   await expect.poll(async () => (await runs()).find((run) => run.id === first.id)?.status, { timeout: 15_000 }).toBe("waiting");
@@ -74,12 +64,13 @@ it("starts the next scheduled run of a routine whose sign-in nobody answered, an
   const file = join(dataDir, "routines.json");
   const disk = JSON.parse(readFileSync(file, "utf8"));
   const dueAt = Date.now() - 1_000;
-  disk.routines[0].nextRunAt = dueAt;
+  disk.routines.find((row: any) => row.id === routine.id).nextRunAt = dueAt;
   disk.runs.find((run: any) => run.id === first.id).waitingSince = dueAt - 24 * 60 * 60_000;
   writeFileSync(file, JSON.stringify(disk));
   const log = openSync(logPath, "a", 0o600);
-  restarted = spawn(process.execPath, ["--experimental-strip-types", fileURLToPath(new URL("./index.ts", import.meta.url))], {
-    cwd: fileURLToPath(new URL("..", import.meta.url)), env: verificationServerEnvironment({}, dataDir, Number(new URL(url).port)), stdio: ["ignore", log, log],
+  const env = verificationServerEnvironment({}, dataDir, Number(new URL(url).port));
+  restarted = spawn(process.execPath, verificationServerArgs(env), {
+    cwd: fileURLToPath(new URL("..", import.meta.url)), env, stdio: ["ignore", log, log],
   });
   closeSync(log);
 
@@ -92,7 +83,7 @@ it("starts the next scheduled run of a routine whose sign-in nobody answered, an
   const next = (await runs()).find((run) => run.id !== first.id);
   expect(next).toMatchObject({ routineId: routine.id, triggerSource: "schedule", scheduledFor: dueAt });
   expect(next.threadId).not.toBe(threadId);
-  const saved = (await api("GET", "/api/routines")).routines[0];
+  const saved = (await api("GET", "/api/routines")).routines.find((row: any) => row.id === routine.id);
   expect(saved.skippedRuns).toBeUndefined();
   expect(saved.nextRunAt).toBeGreaterThan(Date.now());
 

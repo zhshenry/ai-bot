@@ -44,19 +44,20 @@ describe("transcript pages on bot and room frames", () => {
     return stream.frames.slice(start);
   }
 
-  async function longBot(): Promise<{ id: string; threadId: string }> {
+  async function longBot(): Promise<{ id: string; threadId: string; shortThreadId: string }> {
     const source = (await api("POST", "/api/bots", { name: "Long Source" })).body.bot;
     const backup = (await api("POST", "/api/teams/export", { format: "backup", name: "Fixture" })).body;
     const bot = backup.bots.find((candidate: { name: string }) => candidate.name === source.name);
     const messages = Array.from({ length: LONG }, (_, i) => ({
       id: `m${i}`, role: i % 2 ? "bot" : "user", text: `message ${i}`, at: 1_700_000_000_000 + i, parentId: i ? `m${i - 1}` : null,
     }));
-    bot.tasks = [{ key: "long", title: "Long thread", createdAt: 1_700_000_000_000, activeLeafId: `m${LONG - 1}`, messages }];
+    bot.tasks = [{ key: "long", title: "Long thread", createdAt: 1_700_000_000_000, activeLeafId: `m${LONG - 1}`, messages }, { key: "short", title: "Historical short thread", createdAt: 1_700_000_000_100, activeLeafId: null, messages: [] }];
     bot.activeTask = "long";
     const imported = await api("POST", "/api/teams/import", { ...backup, bots: [bot], groups: [], routines: [] });
     expect(imported.status, JSON.stringify(imported.body)).toBe(201);
     expect((await api("DELETE", `/api/bots/${source.id}`)).status).toBe(200);
-    return imported.body.bots[0];
+    const saved = imported.body.bots[0];
+    return { ...saved, shortThreadId: saved.tasks.find((task: any) => task.threadId !== saved.threadId).threadId };
   }
 
   const texts = (messages: Array<{ text?: string }>) => messages.map((message) => message.text);
@@ -102,60 +103,48 @@ describe("transcript pages on bot and room frames", () => {
     if (home) await removeTempDir(home);
   });
 
-  it("sends a bot's page only when its open thread changes", async () => {
+  it("sends metadata without another transcript page and keeps legacy conversations read-only", async () => {
     const bot = await longBot();
     for (const patch of [{ title: "Renamed" }, { pinned: true }]) {
       const frames = await framesFor("bot", bot.id, () => api("PATCH", `/api/bots/${bot.id}/tasks/${bot.threadId}`, patch));
       expect(frames).toHaveLength(1);
       expect(frames[0]).not.toHaveProperty("messages");
     }
-
-    let created: { threadId: string } | undefined;
-    const opened = await framesFor("bot", bot.id, async () => {
-      created = (await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Short" })).body.task;
-    });
-    expect(opened).toHaveLength(1);
-    expect(opened[0]).toMatchObject({ threadId: created!.threadId, messages: [], hasMore: false });
-
-    const back = await framesFor("bot", bot.id, () => api("POST", `/api/bots/${bot.id}/tasks/${bot.threadId}?messages=5`));
-    expect(back).toHaveLength(1);
-    expect(back[0]).toMatchObject({ threadId: bot.threadId, hasMore: true });
-    expect(texts(back[0].messages)).toEqual(newestPage);
-
-    const background = await framesFor("bot", bot.id, () => api("DELETE", `/api/bots/${bot.id}/tasks/${created!.threadId}`));
-    expect(background).toHaveLength(1);
-    expect(background[0]).not.toHaveProperty("messages");
-    expect(background[0].tasks).toHaveLength(1);
+    const legacy = await api("POST", `/api/bots/${bot.id}/tasks/${bot.shortThreadId}`);
+    expect(legacy.status).toBe(409);
+    expect((await api("GET", `/api/threads/${bot.shortThreadId}/messages`)).body.messages).toEqual([]);
+    const current = (await api("GET", "/api/bots?messages=50")).body.bots.find((row: any) => row.id === bot.id);
+    expect(current.threadId).toBe(bot.threadId);
+    expect(texts(current.messages)).toEqual(newestPage);
+    expect((await api("DELETE", `/api/bots/${bot.id}/tasks/${bot.threadId}`)).status).toBe(409);
   });
 
-  it("unlocks another window whose open thread is deleted, with the newest page", async () => {
-    // The server suite cannot type-import the desktop app (separate tsconfig), so window B's reducer loads at run time.
+  it("preserves another window's scrollback when background legacy history is deleted", async () => {
     const desktop = await import(pathToFileURL(join(ROOT, "src", "state", "store.tsx")).href);
     const bot = await longBot();
-    const open = (await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Open in window B" })).body.task;
     const hydrated = (await api("GET", "/api/bots?messages=50")).body.bots.find((candidate: { id: string }) => candidate.id === bot.id);
     let windowB = { ...desktop.initialState, bots: [hydrated], selectedId: bot.id };
-    expect(windowB.bots[0].threadId).toBe(open.threadId);
-
-    const frames = await framesFor("bot", bot.id, () => api("DELETE", `/api/bots/${bot.id}/tasks/${open.threadId}`));
-    for (const frame of frames) windowB = desktop.reducer(windowB, { type: "botPatched", bot: frame });
+    const frames = await framesFor("bot", bot.id, () => api("DELETE", `/api/bots/${bot.id}/tasks/${bot.shortThreadId}`));
     expect(frames).toHaveLength(1);
+    expect(frames[0]).not.toHaveProperty("messages");
+    for (const frame of frames) windowB = desktop.reducer(windowB, { type: "botPatched", bot: frame });
     expect(windowB.bots[0].threadId).toBe(bot.threadId);
     expect(windowB.bots[0].awaitingThreadSnapshot).toBeFalsy();
     expect(texts(windowB.bots[0].messages)).toEqual(newestPage);
     expect(windowB.bots[0].hasMore).toBe(true);
+    expect(windowB.bots[0].tasks).toHaveLength(1);
   });
 
-  it("leaves another window's scrollback alone when someone else opens a thread", async () => {
+  it("leaves another window's continuous chat intact when a client requests a new chat", async () => {
     const desktop = await import(pathToFileURL(join(ROOT, "src", "state", "store.tsx")).href);
     const bot = await longBot();
     const hydrated = (await api("GET", "/api/bots?messages=50")).body.bots.find((candidate: { id: string }) => candidate.id === bot.id);
     let windowB = { ...desktop.initialState, bots: [hydrated], selectedId: bot.id };
-    expect(windowB.bots[0].hasMore).toBe(true);
-
-    const frames = await framesFor("bot", bot.id, () => api("POST", `/api/bots/${bot.id}/tasks`, { title: "From the phone" }));
-    expect(frames).toHaveLength(1);
-    expect(frames[0]).toMatchObject({ messages: [], hasMore: false });
+    const frames = await framesFor("bot", bot.id, async () => {
+      const reply = await api("POST", `/api/bots/${bot.id}/tasks`, { title: "From another client" });
+      expect(reply.status).toBe(200);
+      expect(reply.body.task.threadId).toBe(bot.threadId);
+    });
     for (const frame of frames) windowB = desktop.reducer(windowB, { type: "botPatched", bot: frame });
     expect(windowB.bots[0].threadId).toBe(bot.threadId);
     expect(texts(windowB.bots[0].messages)).toEqual(newestPage);
@@ -223,7 +212,10 @@ describe("transcript pages on bot and room frames", () => {
     expect(texts(folder.body.bot.messages)).toEqual(newestPage);
 
     // Search results land through this switch and need the hit's row, which can be older than one page.
-    expect((await api("POST", `/api/bots/${bot.id}/tasks`, {})).status).toBe(201);
+    const same = await api("POST", `/api/bots/${bot.id}/tasks`, {});
+    expect(same.status).toBe(200);
+    expect(same.body.task.threadId).toBe(bot.threadId);
+    expect((await api("POST", `/api/bots/${bot.id}/tasks/${bot.shortThreadId}`)).status).toBe(409);
     const whole = await api("POST", `/api/bots/${bot.id}/tasks/${bot.threadId}`);
     expect(whole.body.bot.messages).toHaveLength(LONG);
     expect(whole.body.bot).not.toHaveProperty("hasMore");

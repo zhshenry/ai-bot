@@ -31,6 +31,7 @@ it("creates, replaces and answers widgets through Pi and persists each confirmed
     tool: "show_widget",
     arguments: { widget, ...(widget_id ? { widget_id } : {}), ...(fallback_text ? { fallback_text } : {}) },
   });
+  const rejected = (...args: Parameters<typeof show>) => ({ ...show(...args), expectError: true });
   try {
     const bot = (await api("POST", "/api/bots", { name: "Scout" }, 201)).bot;
     const transcript = async (): Promise<any[]> => (await api("GET", `/api/threads/${bot.threadId}/messages`)).messages;
@@ -46,8 +47,8 @@ it("creates, replaces and answers widgets through Pi and persists each confirmed
     const say = (text: string, replyToId?: string) => api("POST", `/api/bots/${bot.id}/messages`, { threadId: bot.threadId, text, ...(replyToId ? { replyToId } : {}) }, 202);
 
     plan([
-      show({ type: "Card", children: [{ type: "Carousel" }] }),
-      show({ type: "Card", children: [{ type: "Input", name: "pw", inputType: "password" }] }),
+      rejected({ type: "Card", children: [{ type: "Carousel" }] }),
+      rejected({ type: "Card", children: [{ type: "Input", name: "pw", inputType: "password" }] }),
       show({ type: "Card", title: "Looking for open pull requests", children: [{ type: "Progress", value: 0.3 }] }),
     ], "Draft widget ready.");
     await say("What is open?");
@@ -57,7 +58,7 @@ it("creates, replaces and answers widgets through Pi and persists each confirmed
     const draft = (await transcript()).find(message => message.kind === "widget");
     expect(draft).toMatchObject({ role: "bot", text: "**Looking for open pull requests**\n30%", widget: { v: 1, root: { type: "Card" } } });
 
-    plan([show(WIDGET_SAMPLES.routineForm, "no-such-message"), show(WIDGET_SAMPLES.routineForm, draft.id)], "Routine widget ready.");
+    plan([rejected(WIDGET_SAMPLES.routineForm, "no-such-message"), show(WIDGET_SAMPLES.routineForm, draft.id)], "Routine widget ready.");
     await say("Change that widget to the proposed routine.");
     await wait("Routine widget ready.");
     expect(toolResults()).toContain("No widget with that id in this conversation.");
@@ -105,7 +106,7 @@ it("creates, replaces and answers widgets through Pi and persists each confirmed
         .toEqual({ error: "This was already answered." });
     }
 
-    plan([show(WIDGET_SAMPLES.buildStatus, draft.id), show(WIDGET_SAMPLES.buildStatus, undefined, "  Build 25 is uploading.  ")], "Status widget ready.");
+    plan([rejected(WIDGET_SAMPLES.buildStatus, draft.id), show(WIDGET_SAMPLES.buildStatus, undefined, "  Build 25 is uploading.  ")], "Status widget ready.");
     await say("Show the build status.");
     await wait("Status widget ready.");
     expect(toolResults()).toContain("The person already answered that widget. Show a new one.");

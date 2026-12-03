@@ -2,25 +2,31 @@
 // user profiles, shell commands or live application data are used.
 import { spawn, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { closeSync, existsSync, openSync, readFileSync, rmSync } from "node:fs";
+import { closeSync, existsSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { connect, type Socket } from "node:net";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, verificationServerEnvironment } from "../scripts/control-ai-bot.ts";
+import { launchVerificationServer, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-ai-bot.ts";
+import { piTaskFixture } from "./testing/pi-task-fixture.ts";
+import { localFixtureClient } from "./testing/local-api.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
 it("remembers real permission requests, scopes and revokes grants, and preserves them across restart", async () => {
-  const fixture = await launchVerificationServer({ FAKE_CLAUDE_MODE: "hang" });
+  const fixture = await launchVerificationServer({ FAKE_CLAUDE_MODE: "hang" }, undefined, undefined, undefined, undefined, { scripted: true });
   const { url, dataDir, logPath } = fixture.info;
+  const executions = piTaskFixture(dataDir, localFixtureClient(url).raw);
   const sockets: Socket[] = [];
+  let currentThread = "";
   let restarted: ChildProcess | undefined;
+  const evidence: unknown[] = [];
   const api = async (method: string, path: string, body?: unknown, status = 200, token?: string) => {
     const response = await fetch(url + path, { method, headers: {
       origin: url, "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}),
     }, ...(body === undefined ? {} : { body: JSON.stringify(body) }), signal: AbortSignal.timeout(10_000) });
     const result = await response.json() as any;
+    evidence.push({ method, path, status: response.status, result });
     expect(response.status, `${method} ${path}: ${JSON.stringify(result)}`).toBe(status);
     return result;
   };
@@ -30,22 +36,28 @@ it("remembers real permission requests, scopes and revokes grants, and preserves
     const dump = join(dataDir, "fake-claude-dump.json");
     rmSync(dump, { force: true });
     await api("POST", `/api/bots/${bot.id}/messages`, { threadId: thread, text: "Hold this verification task while its native command approvals are exercised." }, 202);
-    await expect.poll(() => existsSync(dump), { timeout: 15_000 }).toBe(true);
+    currentThread = thread;
+    await expect.poll(async () => {
+      if (existsSync(dump)) return true;
+      const pending = (await messages(currentThread)).find(row => row.card?.tool === "run_cli" && !row.card.answered && !row.card.dismissed)?.card;
+      if (pending) await api("POST", `/api/threads/${currentThread}/respond`, { requestId: pending.requestId, behavior: "allow" });
+      return false;
+    }, { timeout: 15_000 }).toBe(true);
     return JSON.parse(readFileSync(dump, "utf8")).mcpConfig.mcpServers.ogb.args.at(-1) as string;
   };
-  const ask = async (socketPath: string, command: string, input = {}, tool = "Bash") => {
+  const ask = async (socketPath: string, command: string, input = {}, tool = "Bash", pauseReply = false) => {
     const socket = connect(socketPath);
     sockets.push(socket);
     await new Promise<void>((resolve, reject) => { socket.once("connect", resolve); socket.once("error", reject); });
-    const id = randomUUID();
+    const wireId = randomUUID();
     let answer: any;
     let buffer = "";
     // Native IPC completion is an I/O event, not a one-second UI poll.
     // Keep the same bounded deadline as the fixture's HTTP requests.
     const reply = new Promise<any>((resolve, reject) => {
       socket.once("error", reject);
-      socket.once("close", () => reject(new Error(`Permission socket closed before its reply: ${id}`)));
-      socket.setTimeout(10_000, () => socket.destroy(new Error(`Permission reply timed out: ${id}`)));
+      socket.once("close", () => reject(new Error(`Permission socket closed before its reply: ${wireId}`)));
+      socket.setTimeout(10_000, () => socket.destroy(new Error(`Permission reply timed out: ${wireId}`)));
       socket.on("data", chunk => {
         buffer += chunk;
         if (!buffer.includes("\n")) return;
@@ -57,12 +69,22 @@ it("remembers real permission requests, scopes and revokes grants, and preserves
     // Assertions may inspect the card before awaiting this reply; keep an
     // early transport rejection handled while preserving it for the await.
     void reply.catch(() => {});
-    socket.write(JSON.stringify({ t: "ask", id, tool, input: { command, ...input } }) + "\n");
-    return { id, answer: () => answer, reply, socket };
+    socket.write(JSON.stringify({ t: "ask", id: wireId, tool, input: { command, ...input } }) + "\n");
+    if (pauseReply) socket.pause();
+    let id = "";
+    await expect.poll(async () => {
+      const cards = (await messages(currentThread)).flatMap(row => row.card?.requestId ? [row.card] : []);
+      const decisions = (await api("GET", "/api/decisions")).decisions;
+      id = [...cards, ...decisions].find(row => row.requestId?.endsWith(wireId))?.requestId ?? "";
+      return Boolean(id);
+    }, { timeout: 5_000 }).toBe(true);
+    return { id, wireId, answer: () => answer, reply, socket };
+
   };
   const stop = (bot: any, thread = bot.threadId) => api("POST", `/api/bots/${bot.id}/interrupt`, { threadId: thread });
   try {
-    const bot = (await api("POST", "/api/bots", { name: "Command rules fixture", modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } }, 201)).bot;
+    const bot = (await api("POST", "/api/bots", { name: "Command rules fixture" }, 201)).bot;
+    executions.setPlan(bot.id, { steps: [{ tool: "run_cli", arguments: { application: "claude", task: "Hold the isolated native command approval task." } }] });
     // The bot on Ask, so every thread it opens asks and only a saved rule answers.
     await api("PATCH", `/api/bots/${bot.id}`, { approvalMode: "ask" });
     const rulesPath = `/api/bots/${bot.id}/command-allowlist`;
@@ -82,13 +104,13 @@ it("remembers real permission requests, scopes and revokes grants, and preserves
     await api("POST", `/api/threads/${bot.threadId}/respond`, { requestId: first.id, behavior: "allow", rememberCommand: true }, 403, paired.token);
     expect((await api("GET", rulesPath)).rules).toEqual([]);
     expect((await api("POST", `/api/threads/${bot.threadId}/respond`, { requestId: first.id, behavior: "allow", rememberCommand: true })).outcome).toBe("allowed-once");
-    expect(await first.reply).toMatchObject({ id: first.id, behavior: "allow" });
+    expect(await first.reply).toMatchObject({ id: first.wireId, behavior: "allow" });
     const saved = (await api("GET", rulesPath)).rules[0];
     expect(saved).toMatchObject(candidate);
     for (const profile of (await api("GET", "/api/bots")).bots) expect(profile).not.toHaveProperty("commandAllowlist");
 
     const repeated = await ask(socket, command);
-    expect(await repeated.reply).toMatchObject({ id: repeated.id, behavior: "allow" });
+    expect(await repeated.reply).toMatchObject({ id: repeated.wireId, behavior: "allow" });
     expect(await card(bot.threadId, repeated.id)).toBeUndefined();
     await expect.poll(async () => (await api("GET", "/api/decisions")).decisions.some((row: any) => row.requestId === repeated.id && row.source === "command-allowlist")).toBe(true);
 
@@ -101,42 +123,42 @@ it("remembers real permission requests, scopes and revokes grants, and preserves
       await expect.poll(async () => Boolean(await card(bot.threadId, different.id))).toBe(true);
       expect(different.answer()).toBeUndefined();
       await api("POST", `/api/threads/${bot.threadId}/respond`, { requestId: different.id, behavior: "deny" });
-      expect(await different.reply).toMatchObject({ id: different.id, behavior: "deny" });
+      expect(await different.reply).toMatchObject({ id: different.wireId, behavior: "deny" });
     }
     await api("DELETE", rulesPath + "/" + saved.id);
     const revoked = await ask(socket, command);
     await expect.poll(async () => Boolean(await card(bot.threadId, revoked.id))).toBe(true);
     await api("POST", `/api/bots/${bot.id}/respond`, { threadId: bot.threadId, requestId: revoked.id, behavior: "allow", rememberCommand: true });
-    expect(await revoked.reply).toMatchObject({ id: revoked.id, behavior: "allow" });
+    expect(await revoked.reply).toMatchObject({ id: revoked.wireId, behavior: "allow" });
     expect((await api("GET", rulesPath)).rules).toHaveLength(1);
     await stop(bot);
     await api("POST", `/api/threads/${bot.threadId}/respond`, { requestId: revoked.id, behavior: "allow", rememberCommand: true }, 403);
 
-    const sibling = (await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Different folder" }, 201)).task;
+    const sibling = await executions.assignedTask(bot.id, "Different folder");
     const otherSocket = await start(bot, sibling.threadId);
     const other = await ask(otherSocket, command);
     await expect.poll(async () => Boolean(await card(sibling.threadId, other.id))).toBe(true);
     expect((await card(sibling.threadId, other.id)).commandAllowlist.cwd).not.toBe(candidate.cwd);
     await stop(bot, sibling.threadId);
-    expect(await other.reply).toMatchObject({ id: other.id, behavior: "deny" });
+    expect(await other.reply).toMatchObject({ id: other.wireId, behavior: "deny" });
 
     await api("PATCH", `/api/bots/${bot.id}`, { cwd: candidate.cwd });
-    const shared = (await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Same project folder" }, 201)).task;
+    const shared = await executions.assignedTask(bot.id, "Same project folder");
     const sharedSocket = await start(bot, shared.threadId);
-    const sharedRequest = await ask(sharedSocket, command);
+    const sharedRequest = await ask(sharedSocket, command, {}, "Bash", true);
     // Receiving can lag a correct broker reply on a busy runner. Preserve
     // that gap beyond expect.poll's default 1s without changing the grant.
     sharedRequest.socket.pause();
     await delay(1_100);
     expect(sharedRequest.answer()).toBeUndefined();
     sharedRequest.socket.resume();
-    expect(await sharedRequest.reply).toMatchObject({ id: sharedRequest.id, behavior: "allow" });
+    expect(await sharedRequest.reply).toMatchObject({ id: sharedRequest.wireId, behavior: "allow" });
     expect(await card(shared.threadId, sharedRequest.id)).toBeUndefined();
     await stop(bot, shared.threadId);
 
     await waitForExit(fixture.child, { signal: "SIGTERM" });
     const log = openSync(logPath, "a", 0o600);
-    restarted = spawn(process.execPath, ["--experimental-strip-types", fileURLToPath(new URL("./index.ts", import.meta.url))], {
+    restarted = spawn(process.execPath, verificationServerArgs(verificationServerEnvironment({ FAKE_CLAUDE_MODE: "hang" }, dataDir, Number(new URL(url).port))), {
       cwd: fileURLToPath(new URL("..", import.meta.url)),
       env: verificationServerEnvironment({ FAKE_CLAUDE_MODE: "hang" }, dataDir, Number(new URL(url).port)),
       stdio: ["ignore", log, log],
@@ -148,12 +170,14 @@ it("remembers real permission requests, scopes and revokes grants, and preserves
     expect((await api("GET", rulesPath)).rules).toHaveLength(1);
     const restartedSocket = await start(bot);
     const restored = await ask(restartedSocket, command);
-    expect(await restored.reply).toMatchObject({ id: restored.id, behavior: "allow" });
+    expect(await restored.reply).toMatchObject({ id: restored.wireId, behavior: "allow" });
     expect(await card(bot.threadId, restored.id)).toBeUndefined();
     await stop(bot);
     console.info(`Command allowlist real-server verification passed; isolated log: ${logPath}`);
   } finally {
+    writeFileSync(".aibot-scratch/verify-evidence/v021/command-debug.json", JSON.stringify({ evidence, logPath }));
     for (const socket of sockets) socket.destroy();
+    await executions.close();
     await waitForExit(restarted, { signal: "SIGTERM" });
     await fixture.close();
   }

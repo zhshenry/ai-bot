@@ -1,93 +1,37 @@
-import { existsSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, it } from "vitest";
-
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
-import { request } from "../scripts/mcp-server.ts";
-import type { ContextBreakdown } from "../shared/context-breakdown.ts";
+import { localFixtureClient } from "./testing/local-api.ts";
 
-const answer = {
-  categories: [
-    { id: "system_prompt", name: "System prompt", tokens: 1900, color: "promptBorder", kind: "used" },
-    { id: "mcp_tools_deferred", name: "MCP tools (deferred)", tokens: 700, color: "inactive", isDeferred: true, kind: "deferred" },
-    { id: "messages", name: "Messages", tokens: 4100, color: "purple", kind: "used" },
-    { id: "free_space", name: "Free space", tokens: 194000, color: "promptBorder", kind: "free" },
-  ],
-  totalTokens: 6000, maxTokens: 200000, isAutoCompactEnabled: false,
-  messageBreakdown: { toolCallTokens: 100, toolResultTokens: 3000, attachmentTokens: 0, assistantMessageTokens: 600, userMessageTokens: 400 },
-};
-
-async function setup(extraEnv: NodeJS.ProcessEnv) {
-  const fixture = await launchVerificationServer({ ...process.env, ...extraEnv }, undefined, undefined, undefined, undefined, undefined, ["codex"]);
-  const control = async (...args: string[]) => runControlAiBot([...args, "--url", fixture.info.url]) as Promise<any>;
-  const bot = (await control("new-bot", "--name", "Context probe").catch(async (error) => {
-    await fixture.close();
-    throw error;
-  })).bot;
-  const thread: string = bot.activeTaskId;
-  const post = (action: string) => request(`/api/bots/${bot.id}/${action}`, { method: "POST", body: JSON.stringify({ threadId: thread }) }, fixture.info.url);
-  const context = () => post("context") as Promise<{ threadId: string; breakdown: ContextBreakdown | null }>;
-  const send = async (text: string) => {
-    await control("send", "--bot", bot.id, "--task", thread, "--text", text);
-    expect((await control("wait", "--bot", bot.id, "--task", thread, "--timeout", "30")).status).toBe("settled");
-  };
-  const settled = async () => expect((await control("wait", "--bot", bot.id, "--task", thread, "--timeout", "30")).status).toBe("settled");
-  const records = () => (request(`/api/threads/${thread}/messages`, {}, fixture.info.url) as Promise<any>).then((r) => r.messages.filter((m: any) => m.kind === "compaction"));
-  const close = async () => { try { await fixture.close(); } finally { expect(existsSync(fixture.info.dataDir)).toBe(false); } };
-  return { thread, post, context, send, settled, records, close };
-}
-
-it("answers with the engine's own count while its process holds the conversation, and with nothing otherwise", async () => {
-  const f = await setup({ FAKE_CLAUDE_CONTEXT_USAGE: JSON.stringify(answer) });
+it("does not invent a context category breakdown for Pi or expose a delegated CLI's context as the Bot's", async () => {
+  const fixture = await launchVerificationServer({ FAKE_CLAUDE_CONTEXT_USAGE: JSON.stringify({ totalTokens: 6000, maxTokens: 200000 }) });
+  const { request, turn } = localFixtureClient(fixture.info.url);
   try {
-    expect(await f.context()).toEqual({ threadId: f.thread, breakdown: null });
-
-    await f.send("hello");
-    expect(await f.context()).toEqual({
-      threadId: f.thread,
-      breakdown: {
-        tokens: 6000, window: 200000,
-        categories: [
-          { id: "system_prompt", kind: "used", tokens: 1900 },
-          { id: "messages", kind: "used", tokens: 4100 },
-          { id: "free_space", kind: "free", tokens: 194000 },
-        ],
-        messages: { toolCalls: 100, toolResults: 3000, attachments: 0, assistant: 600, user: 400 },
-        autoCompact: false,
-      },
-    });
-
-    await f.post("start-fresh");
-    expect(await f.context()).toEqual({ threadId: f.thread, breakdown: null });
-  } finally {
-    await f.close();
-  }
+    const { bot } = await request("POST", "/api/bots", { name: "Context probe" }, 201);
+    const context = () => request("POST", `/api/bots/${bot.id}/context`, { threadId: bot.threadId });
+    expect(await context()).toEqual({ threadId: bot.threadId, breakdown: null });
+    await turn(bot, "Check the fixture.");
+    expect(await context()).toEqual({ threadId: bot.threadId, breakdown: null });
+    await request("POST", `/api/bots/${bot.id}/start-fresh`, { threadId: bot.threadId });
+    expect(await context()).toEqual({ threadId: bot.threadId, breakdown: null });
+  } finally { await fixture.close(); }
 }, 60_000);
 
-it("has no breakdown between a summary of the conversation and the turn that starts the engine on it", async () => {
-  const f = await setup({ FAKE_CLAUDE_CONTEXT_USAGE: JSON.stringify(answer) });
+it("summarizes Pi history without reporting stale native-engine context categories", async () => {
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true, generateText: () => "CONTEXT_SUMMARY_MOSS: the fixture report is ready." });
+  const { request, turn } = localFixtureClient(fixture.info.url);
   try {
-    await f.send("hello");
-    expect((await f.context()).breakdown?.tokens).toBe(6000);
-
-    await f.post("compact");
-    await f.settled();
-    expect(await f.records()).toHaveLength(1);
-    // The engine process that read the whole conversation is still there and still answers 6,000.
-    expect(await f.context()).toEqual({ threadId: f.thread, breakdown: null });
-
-    await f.send("and now?");
-    expect((await f.context()).breakdown?.tokens).toBe(6000);
-  } finally {
-    await f.close();
-  }
-}, 60_000);
-
-it("has no breakdown from an engine that does not count its window by category", async () => {
-  const f = await setup({});
-  try {
-    await f.send("hello");
-    expect(await f.context()).toEqual({ threadId: f.thread, breakdown: null });
-  } finally {
-    await f.close();
-  }
-}, 60_000);
+    const { bot } = await request("POST", "/api/bots", { name: "Summary probe" }, 201);
+    writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [bot.id]: { reply: "The fixture report is ready." } }));
+    await turn(bot, "Remember the fixture report.");
+    await request("POST", `/api/bots/${bot.id}/compact`, { threadId: bot.threadId }, 202);
+    expect(await runControlAiBot(["wait", "--bot", bot.id, "--timeout", "30", "--url", fixture.info.url])).toMatchObject({ status: "settled" });
+    const rows = (await request("GET", `/api/threads/${bot.threadId}/messages?limit=100`)).messages;
+    expect(rows.filter((row: any) => row.kind === "compaction")).toHaveLength(1);
+    expect(await request("POST", `/api/bots/${bot.id}/context`, { threadId: bot.threadId })).toEqual({ threadId: bot.threadId, breakdown: null });
+    await turn(bot, "What did the report say?");
+    const trace = JSON.parse(readFileSync(fixture.turnTracePath, "utf8"));
+    expect(JSON.stringify([trace.messages, trace.prompt])).toContain("CONTEXT_SUMMARY_MOSS");
+  } finally { await fixture.close(); }
+}, 90_000);

@@ -27,7 +27,7 @@ it("a key the provider rejects stops showing Ready until it changes or works aga
       return;
     }
     res.writeHead(200, { "content-type": "text/event-stream" });
-    res.end(`data: ${JSON.stringify({ choices: [{ delta: { content: "fixture reply" }, finish_reason: "stop" }] })}\n\ndata: [DONE]\n\n`);
+    res.end(`data: ${JSON.stringify({ id: "fixture-reply", object: "chat.completion.chunk", created: 1, model: "fixture-model", choices: [{ index: 0, delta: { role: "assistant", content: "fixture reply" }, finish_reason: "stop" }] })}\n\ndata: [DONE]\n\n`);
   });
   await new Promise<void>((resolve) => provider.listen(0, "127.0.0.1", resolve));
   const address = provider.address();
@@ -36,19 +36,23 @@ it("a key the provider rejects stops showing Ready until it changes or works aga
   const api = fixtureApi(fixture.info.url);
   const sse = await openSse(`${fixture.info.url}/api/events`);
   const control = (args: string[]) => runControlAiBot([...args, "--url", fixture.info.url]) as Promise<any>;
+  let connectionId: string;
   const snapshot = async () => (await api("GET", "/api/instances")).instances
-    .find((instance: { instanceId: string }) => instance.instanceId === "openaiCompat").snapshot;
+    .find((instance: { instanceId: string }) => instance.instanceId === connectionId).snapshot;
   try {
-    await api("PUT", "/api/config", {
-      openaiCompat: { url: `http://127.0.0.1:${address.port}/v1`, key: BAD, model: "fixture-model" },
-      instances: { openaiCompat: { driver: "openai-compat" } },
+    const save = (key: string) => api("POST", "/api/instances/pi-agent", {
+      instanceId: connectionId, displayName: "Fixture model", url: `http://127.0.0.1:${address.port}/v1`, protocol: "openai-completions", key, models: ["fixture-model"],
     });
+    const check = () => api("POST", `/api/instances/${connectionId}/check`, {});
+    connectionId = (await save(BAD)).instanceId;
     expect(await snapshot()).toMatchObject({ state: "available", authenticated: true });
     const { bot } = await control(["new-bot", "--name", "Rejected key fixture"]);
-    await control(["set-model", "--bot", bot.id, "--instance", "openaiCompat", "--model", "fixture-model"]);
+    await control(["set-model", "--bot", bot.id, "--instance", connectionId, "--model", "fixture-model"]);
     const turn = async () => {
       await control(["send", "--bot", bot.id, "--text", "Reply briefly."]);
-      return control(["wait", "--bot", bot.id, "--timeout", "30"]);
+      const result = await control(["wait", "--bot", bot.id, "--timeout", "30"]);
+      await expect.poll(async () => (await api("GET", "/api/bots?messages=0")).bots.find((row: any) => row.id === bot.id)?.busy, { timeout: 10_000 }).toBe(false);
+      return result;
     };
 
     chat = "limit";
@@ -68,13 +72,13 @@ it("a key the provider rejects stops showing Ready until it changes or works aga
       state: "available", authenticated: false, reason: "The provider rejected this key. Change it in Settings → AI.",
     }));
 
-    await api("PUT", "/api/config", { openaiCompat: { key: BAD } });
-    expect(await snapshot()).toMatchObject({ authenticated: true });
-    expect(await api("POST", "/api/keys/test", { provider: "openaiCompat" })).toMatchObject({ ok: false, reason: "rejected" });
+    await save(BAD);
+    expect(await snapshot()).toMatchObject({ authenticated: false });
+    expect(await check()).toMatchObject({ ok: false, reason: "signed_out" });
     expect(await snapshot()).toMatchObject({ authenticated: false });
 
     accepted.add(`Bearer ${BAD}`);
-    expect(await api("POST", "/api/keys/test", { provider: "openaiCompat" })).toMatchObject({ ok: true });
+    expect(await check()).toMatchObject({ ok: true });
     expect(await snapshot()).toMatchObject({ authenticated: true });
 
     accepted.delete(`Bearer ${BAD}`);
@@ -87,7 +91,7 @@ it("a key the provider rejects stops showing Ready until it changes or works aga
     accepted.delete(`Bearer ${BAD}`);
     expect((await turn()).status).toBe("failed");
     expect(await snapshot()).toMatchObject({ authenticated: false });
-    await api("PUT", "/api/config", { openaiCompat: { key: GOOD } });
+    await save(GOOD);
     expect(await snapshot()).toMatchObject({ state: "available", authenticated: true });
     expect((await turn()).status).toBe("settled");
 

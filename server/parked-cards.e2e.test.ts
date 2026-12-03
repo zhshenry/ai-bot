@@ -58,7 +58,7 @@ async function fixture(server: RestartableServer) {
 
 const plans = (f: Awaited<ReturnType<typeof fixture>>) => ({
   [f.chief.id]: { script: [
-    { key: "hand", match: ["GET-MAIL"], steps: [{ arguments: { bot_ids: [f.bot.id], message: "WORK: read the mail", thread: "new" } }], reply: "HANDED: Postie is on it." },
+    { key: "hand", match: ["GET-MAIL"], steps: [{ arguments: { bot_ids: [f.bot.id], message: "WORK: read the mail", thread: "standing" } }], reply: "HANDED: Postie is on it." },
     { key: "any", match: [], repeat: true, reply: "BACK: noted." },
   ] },
   [f.bot.id]: { script: [
@@ -96,7 +96,7 @@ it("work parked on a card follows the newer card that replaced it, and saving th
   await expect.poll(() => f.nodes().filter((node) => node.status === "needs_input"), { timeout: 15_000 }).toEqual([]);
 }), hostTimeout(90_000));
 
-it.each(["en", "pt-br"])("at start, work left parked on a card nothing can answer is let go, and work on an open card stays (%s)", (language) => scenario(async (f) => {
+it.each(["en", "zh"])("at start, work left parked on a card nothing can answer is let go, and work on an open card stays (%s)", (language) => scenario(async (f) => {
   await f.api("/api/config", { language }, "PATCH");
   f.plan(plans(f));
   const work = await f.handOff();
@@ -119,8 +119,8 @@ it.each(["en", "pt-br"])("at start, work left parked on a card nothing can answe
   await f.server.start();
   await expect.poll(() => parked()?.status, { timeout: 20_000 }).toBe("cancelled");
   expect(parked()).toMatchObject({ result: "The card it waited on was replaced or closed", outcomeDetail: "The card it waited on was replaced or closed" });
-  const expected = language === "pt-br"
-    ? "Postie — trabalho cancelado: O cartão aguardado foi substituído ou fechado"
+  const expected = language === "zh"
+    ? "Postie：已取消：它等待的卡片已被替换或关闭"
     : "Postie — cancelled: The card it waited on was replaced or closed";
   await expect.poll(async () => (await f.messages(f.chief.threadId)).some((message) => message.tool?.name === expected), { timeout: 20_000 }).toBe(true);
   expect(f.nodes().filter((node) => node.status === "needs_input")).toEqual([]);

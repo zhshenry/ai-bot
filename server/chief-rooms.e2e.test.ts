@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { expect, it } from "vitest";
 import { z } from "zod";
@@ -12,10 +13,10 @@ type Room = { id: string; name: string; memberIds: string[]; section?: string; b
 type RpcReply = { result: { isError?: boolean; content: Array<{ text: string }> } };
 type Mounted = { command: string; args: string[]; env: Record<string, string> };
 
-const CHIEF_ONLY_TOOLS = ["create_bot", "list_team_setup", "propose_team_setup", "propose_bot_deletion", "manage_room", "retry_thread"];
+const PERSON_ONLY = ["list_team_setup", "propose_team_setup", "propose_bot_deletion"];
 
 it("creates and manages an own-section room through the mounted Chief MCP proxy", async () => {
-  const fixture = await launchVerificationServer({ ...process.env, FAKE_CLAUDE_MODE: "hang" });
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
   const evidence: unknown[] = [{ fixture: fixture.info }];
   const proxies: ChildProcess[] = [];
   const control = async (args: string[]) => {
@@ -39,15 +40,16 @@ it("creates and manages an own-section room through the mounted Chief MCP proxy"
       await api("PATCH", `/api/bots/${bot.id}`, { section: name === "Foreign Peer" ? "Private" : "Room verification" });
     }
     const [chief, peer, second, foreign] = bots;
+    const gate = join(fixture.info.dataDir, "hold-room-management");
+    writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [peer.id]: { gateFile: gate }, [chief.id]: { gateFile: gate } }));
     await api("PATCH", `/api/bots/${chief.id}`, { chiefOfStaff: true });
     const mount = async (bot: Bot, text: string): Promise<Mounted> => {
-      rmSync(fixture.fixtureDumpPath, { force: true });
+      rmSync(fixture.turnTracePath, { force: true });
       await control(["send", "--bot", bot.id, "--text", text]);
-      await expect.poll(() => existsSync(fixture.fixtureDumpPath), { timeout: 15_000 }).toBe(true);
-      const { mcpConfig } = z.object({ mcpConfig: z.object({ mcpServers: z.object({
+      await expect.poll(() => existsSync(fixture.turnTracePath), { timeout: 15_000 }).toBe(true);
+      const { integrations: { agents: mounted } } = z.object({ integrations: z.object({
         agents: z.object({ command: z.string(), args: z.array(z.string()), env: z.record(z.string(), z.string()) }),
-      }) }) }).parse(JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")));
-      const mounted = mcpConfig.mcpServers.agents;
+      }) }).parse(JSON.parse(readFileSync(fixture.turnTracePath, "utf8")));
       expect(mounted.env.AI_BOT_BOT_ID).toBe(bot.id);
       expect(mounted.env.AI_BOT_HARNESS_URL).toBe(fixture.info.url);
       return mounted;
@@ -79,14 +81,17 @@ it("creates and manages an own-section room through the mounted Chief MCP proxy"
     expect(peerMount.env.AI_BOT_CHIEF_OF_STAFF).toBe("0");
     const peerTools = await toolNames(connect(peerMount));
     expect(peerTools).toContain("list_rooms");
-    expect(CHIEF_ONLY_TOOLS.filter((name) => peerTools.includes(name))).toEqual([]);
+    expect(peerTools).toEqual(expect.arrayContaining(["create_bot", "manage_room"]));
+    expect(["retry_thread", ...PERSON_ONLY].filter(name => peerTools.includes(name))).toEqual([]);
     evidence.push({ peerTools });
     await control(["interrupt", "--bot", peer.id]);
 
     const mounted = await mount(chief, "Set up a small room for the team.");
     expect(mounted.env.AI_BOT_CHIEF_OF_STAFF).toBe("1");
     const rpc = connect(mounted);
-    expect(await toolNames(rpc)).toEqual(expect.arrayContaining(CHIEF_ONLY_TOOLS));
+    const chiefTools = await toolNames(rpc);
+    expect(chiefTools).toEqual(expect.arrayContaining(["create_bot", "manage_room", "retry_thread"]));
+    expect(PERSON_ONLY.filter(name => chiefTools.includes(name))).toEqual([]);
     const tool = async (name: string, args: Record<string, unknown>, denied = false) => {
       const result = await rpc("tools/call", { name, arguments: args });
       evidence.push({ tool: name, args, result });
@@ -94,7 +99,7 @@ it("creates and manages an own-section room through the mounted Chief MCP proxy"
       return result.content.map((item) => item.text).join("\n");
     };
     const rooms = async () => (await api<{ groups: Room[] }>("GET", "/api/bots?messages=0")).groups;
-    await tool("create_room", { name: "Review room", member_bot_ids: [peer.id], bulletin: "Review only the assigned change." });
+    await tool("manage_room", { action: "create", name: "Review room", member_bot_ids: [peer.id], bulletin: "Review only the assigned change." });
     const room = (await rooms()).find((candidate) => candidate.name === "Review room")!;
     expect(room).toMatchObject({ section: "Room verification", memberIds: [chief.id, peer.id], working: false });
     expect(await tool("list_rooms", {})).toContain(room.id);
@@ -105,7 +110,7 @@ it("creates and manages an own-section room through the mounted Chief MCP proxy"
     const saved = (await rooms()).find((candidate) => candidate.id === room.id);
     expect(saved).toMatchObject({ name: "Verified room", memberIds: [chief.id, second.id], bulletin: "Verified short brief ✓", section: "Room verification" });
     evidence.push({ saved });
-    await tool("create_room", { name: "Mixed room", member_bot_ids: [foreign.id] });
+    await tool("manage_room", { action: "create", name: "Mixed room", member_bot_ids: [foreign.id] });
     expect((await rooms()).find((candidate) => candidate.name === "Mixed room"))
       .toMatchObject({ section: "Room verification", memberIds: [chief.id, foreign.id] });
     await control(["messages", "--channel", room.id, "--limit", "10"]);

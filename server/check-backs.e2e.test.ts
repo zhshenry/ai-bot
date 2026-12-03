@@ -83,9 +83,7 @@ it("wakes the same bot in the same conversation at its time with no human action
 }, 180_000);
 
 it("sets a check-back through the real tool call on a bot at Ask, with no card and no question", async () => {
-  const fixture = await launchVerificationServer({
-    FAKE_CLAUDE_TOOL_CALLS: JSON.stringify([{ server: "agents", name: "check_back", input: { when: "in 2 hours", note: "see if the client replied" } }]),
-  });
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
   const api = async (method: string, path: string, body?: unknown) => {
     const response = await fetch(fixture.info.url + path, { method, headers: { "content-type": "application/json", origin: fixture.info.url }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
     return { status: response.status, body: await response.json() as any };
@@ -94,6 +92,10 @@ it("sets a check-back through the real tool call on a bot at Ask, with no card a
     const made = await api("POST", "/api/bots", { name: "Scout" });
     expect(made.status).toBe(201);
     const bot = made.body.bot;
+    writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [bot.id]: {
+      steps: [{ tool: "check_back", arguments: { when: "in 2 hours", note: "see if the client replied" } }],
+      reply: "I will check back.",
+    } }));
     expect((await api("PATCH", `/api/bots/${bot.id}`, { approvalMode: "ask" })).status).toBe(200);
     await runControlAiBot(["send", "--bot", bot.id, "--task", bot.threadId, "--text", "Chase the client in two hours if they haven't replied", "--url", fixture.info.url]);
     await runControlAiBot(["wait", "--bot", bot.id, "--timeout", "60", "--url", fixture.info.url]);
