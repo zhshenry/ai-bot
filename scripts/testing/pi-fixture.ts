@@ -143,6 +143,7 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
       }
       complete(delta, reason, turn.plan.usage);
     } catch (error) {
+      appendFileSync(join(options.dataDir, "fake-pi-errors.jsonl"), JSON.stringify({ error: String(error) }) + "\n");
       if (!closed) { res.writeHead(500, { "content-type": "application/json" }); res.end(JSON.stringify({ error: { message: String(error) } })); }
     }
   });

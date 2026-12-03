@@ -25,7 +25,7 @@ const shards = (os: string): Job[] =>
 const gate = (conclusion: string | null): Job => ({ name: "CI", conclusion, steps: started });
 /** Every platform's every vitest shard ran and passed, and so did the gate: the full lane. */
 const green = (): Job[] => [gate("success"), ...Object.keys(VITEST_SHARDS).flatMap(shards)];
-const mainLane = (): Job[] => [gate("success"), ...shards("windows-latest").slice(0, -1)];
+const mainLane = (): Job[] => [gate("success"), ...shards("windows-2022").slice(0, -1)];
 /** A docs- or version-only run: the gate passes with vitest skipped. */
 const scoped = (): Job[] => [gate("success"), { name: "vitest (${{ matrix.os }}, shard ${{ matrix.shard }}/4)", conclusion: "skipped", steps: [] }];
 /** A real test failure: the shard started and failed. */
@@ -89,7 +89,7 @@ describe("what a CI run proves", () => {
     expect(judgeRun(green())).toBe("green");
     expect(judgeRun(scoped())).toBe("scoped");
     expect(judgeRun([gate("success")])).toBe("scoped");
-    expect(judgeRun([gate("success"), vitest("ubuntu-latest", "success"), vitest("windows-latest", "skipped")])).toBe("scoped");
+    expect(judgeRun([gate("success"), vitest("ubuntu-latest", "success"), vitest("windows-2022", "skipped")])).toBe("scoped");
   });
 
   it("is partial when a required Windows shard did not run", () => {
@@ -97,14 +97,14 @@ describe("what a CI run proves", () => {
     for (const [os, count] of Object.entries(VITEST_SHARDS)) {
       expect(judgeRun(green().filter(job => job.name !== `vitest (${os}, shard ${count}/${count})`)), os).toBe("partial");
     }
-    expect(judgeRun([...mainLane(), ...shards("windows-latest").slice(-1)])).toBe("green");
+    expect(judgeRun([...mainLane(), ...shards("windows-2022").slice(-1)])).toBe("green");
   });
 
   it("tells a runner that never came from a test that failed", () => {
     expect(judgeRun(runnerLost())).toBe("runner-lost");
     expect(judgeRun(red())).toBe("red");
     // one lost runner does not excuse a real failure next to it
-    expect(judgeRun([...runnerLost(), vitest("windows-latest", "failure")])).toBe("red");
+    expect(judgeRun([...runnerLost(), vitest("windows-2022", "failure")])).toBe("red");
     // a job that failed in "Set up job" did get a runner
     expect(judgeRun([gate("failure"), vitest("macos-latest", "failure", [{ status: "completed", conclusion: "failure" }])])).toBe("red");
     // the gate alone failing (a static check) is red

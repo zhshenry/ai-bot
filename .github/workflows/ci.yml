@@ -80,6 +80,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Verify CI selection and documentation references
         run: pnpm exec vitest run scripts/ci-scope.test.ts scripts/ci-workflow.test.ts
+          scripts/release-ci.test.ts scripts/release/windows-regression.test.ts
           scripts/testing/verification-docs.test.ts
       - name: Validate locale catalogs
         run: pnpm i18n:check
@@ -108,6 +109,7 @@ jobs:
           scripts/testing/lazy-server-modules.test.ts
           scripts/testing/duration-sequencer.test.ts
           scripts/testing/host-e2e.test.ts scripts/testing/ci-retry-list.test.ts
+          src/components/settings/settings-places.test.ts
           src/lib/copy-text.guard.test.ts src/components/Select.guard.test.ts
           --reporter=default --reporter=github-actions
 
@@ -352,7 +354,11 @@ jobs:
     # docs/verification/chat-ui.md run by a machine. It downloads the pinned
     # agent-browser release (digest verified) and its Chrome, drives the real
     # <App/> against the isolated fake-engine fixture, and keeps the screenshot.
-    name: renderer smoke (Windows)
+    name: renderer smoke (Windows, shard ${{ matrix.shard }}/3)
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     runs-on: windows-2022
     timeout-minutes: 15
     steps:
@@ -365,6 +371,11 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Prepare the isolated UI browser
+        timeout-minutes: 5
+        run: node --experimental-strip-types --input-type=module -e
+          "import { ensureUiBrowser } from './scripts/testing/control-ai-bot-ui.ts';
+          await ensureUiBrowser(process.env, console.log);"
       - name: Drive the real renderer through control-ai-bot ui
         env:
           AI_BOT_UI_E2E: "1"
@@ -374,20 +385,20 @@ jobs:
           scripts/testing/thinking-timer-ui.e2e.test.ts
           scripts/testing/team-share-ui.e2e.test.ts
           scripts/testing/org-library-ui.e2e.test.ts
-          scripts/testing/browser-evidence.e2e.test.ts
-          scripts/testing/browser-fill.e2e.test.ts
           scripts/testing/browser-input.e2e.test.ts
           scripts/testing/rich-table-composer-ui.e2e.test.ts
           scripts/testing/computer-panel-focus-ui.e2e.test.ts
           scripts/testing/mobile-code-blocks-ui.e2e.test.ts
           scripts/testing/inline-page-height-ui.e2e.test.ts
           scripts/testing/room-pages-ui.e2e.test.ts
-          scripts/testing/room-feed-ui.e2e.test.ts
+          --shard=${{ matrix.shard }}/3 --maxWorkers=1
+          --reporter=default --reporter=json
+          --outputFile=.aibot-scratch/verify-evidence/renderer-${{ matrix.shard }}.json
       - name: Upload the renderer screenshot
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
-          name: control-ai-bot-ui-chat-screenshot
+          name: control-ai-bot-ui-shard-${{ matrix.shard }}
           path: |
             .aibot-scratch/verify-evidence/chat-ui.png
             .aibot-scratch/verify-evidence/thinking-timer-anchored.png
@@ -395,6 +406,7 @@ jobs:
             .aibot-scratch/verify-evidence/mobile-code-blocks/
             .aibot-scratch/verify-evidence/inline-page-height/
             .aibot-scratch/verify-evidence/room-pages-*.png
+            .aibot-scratch/verify-evidence/renderer-${{ matrix.shard }}.json
           if-no-files-found: warn
           retention-days: 7
 

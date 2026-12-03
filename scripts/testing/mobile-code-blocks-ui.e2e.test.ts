@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlAiBot, type VerificationServer } from "../control-ai-bot.ts";
 import { waitForExit } from "../../server/testing/cleanup.ts";
-import { ensureUiBrowser } from "./control-ai-bot-ui.ts";
+import { ensureUiBrowser, sessionEnv } from "./control-ai-bot-ui.ts";
 import { fixtureApi, mountPreview, type MountedPreview } from "./preview-fixture.ts";
 import { NOTICES } from "../../src/lib/notices.ts";
 
@@ -77,7 +77,7 @@ async function connect(url: string) {
   try {
     const tools = await ensureUiBrowser();
     if (!tools.chrome) throw new Error("This recipe needs the pinned Chrome for Testing");
-    fixture = await launchVerificationServer({ ...process.env, FAKE_CLAUDE_REPLIES: JSON.stringify([reply]) });
+    fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
     evidence = process.env.AI_BOT_MOBILE_BLOCKS_EVIDENCE_DIR || join(process.env.AI_BOT_UI_EVIDENCE_DIR || dirname(fixture.info.logPath), "mobile-code-blocks");
     mkdirSync(evidence, { recursive: true });
     const save = () => writeFileSync(join(evidence!, "receipt.json"), JSON.stringify(receipts, null, 2));
@@ -86,6 +86,7 @@ async function connect(url: string) {
     const { bots } = await api("GET", "/api/bots");
     for (const bot of bots.filter((bot: { defaultBot?: unknown }) => bot.defaultBot)) await api("PATCH", `/api/bots/${bot.id}`, { welcomed: true });
     const created = await runControlAiBot(["new-bot", "--name", "Pepper", "--url", fixture.info.url]) as { bot: { id: string; activeTaskId: string } };
+    writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [created.bot.id]: { reply } }));
     preview = await mountPreview(fixture, { entry: "/scripts/testing/threads-preview.tsx", route: "/__mobile-blocks.html", title: "Isolated mobile code blocks", logLevel: "warn" });
     const profile = join(fixture.info.dataDir, "chrome");
     mkdirSync(profile, { recursive: true });
@@ -94,7 +95,7 @@ async function connect(url: string) {
     // host's own pointer again, so the desktop pass below runs before touch emulation is ever touched.
     const mouse = "--blink-settings=primaryPointerType=4,availablePointerTypes=4,primaryHoverType=2,availableHoverTypes=2";
     chrome = spawn(tools.chrome, ["--headless=new", "--no-sandbox", "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--password-store=basic", mouse, "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"], {
-      env: { PATH: process.env.PATH, HOME: fixture.info.dataDir, USERPROFILE: fixture.info.dataDir, ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}) }, stdio: "ignore",
+      env: sessionEnv({ home: fixture.info.dataDir, session: "mobile-code-blocks", chrome: tools.chrome }), stdio: "ignore", windowsHide: true,
     });
     const portFile = join(profile, "DevToolsActivePort");
     await expect.poll(() => {
@@ -111,6 +112,7 @@ async function connect(url: string) {
       if (response.exceptionDetails) throw new Error(response.exceptionDetails.exception?.description || response.exceptionDetails.text);
       return response.result.value;
     };
+    const clipboardText = async () => String(await evaluate("navigator.clipboard.readText()")).replaceAll("\r\n", "\n");
     const screenshot = async (name: string) => {
       const shot = await request("Page.captureScreenshot", { format: "png" });
       writeFileSync(join(evidence!, name), Buffer.from(shot.data, "base64"));
@@ -202,14 +204,14 @@ async function connect(url: string) {
         }
       }
       await tap(0, "copy", touch);
-      await expect.poll(() => evaluate("navigator.clipboard.readText()")).toBe(snippets[0]);
+      await expect.poll(clipboardText).toBe(snippets[0]);
     }
     await request("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
     await request("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     for (let index = 0; index < snippets.length; index++) {
       await tap(index, "copy");
-      await expect.poll(() => evaluate("navigator.clipboard.readText()")).toBe(snippets[index]);
-      receipts.copied.push({ index, text: await evaluate("navigator.clipboard.readText()") });
+      await expect.poll(clipboardText).toBe(snippets[index]);
+      receipts.copied.push({ index, text: await clipboardText() });
     }
     const wraps = () => evaluate(`${blocks}.map(card => String(getComputedStyle(card.querySelector('pre')).whiteSpace === 'pre-wrap'))`);
     expect(await wraps()).toEqual(snippets.map(() => "false"));
@@ -222,7 +224,7 @@ async function connect(url: string) {
       expect(wrapped.text).toBe(snippets[index]);
       receipts.wrapping.push({ index, ...wrapped });
       await tap(index, "copy");
-      expect(await evaluate("navigator.clipboard.readText()")).toBe(snippets[index]);
+      expect(await clipboardText()).toBe(snippets[index]);
       await screenshot(`wrapped-${index}.png`);
       await toggleWrap(index);
       await expect.poll(wraps).toEqual(snippets.map(() => "false"));
@@ -240,7 +242,7 @@ async function connect(url: string) {
     await expect.poll(() => evaluate(`${blocks}[0].querySelector('[role="status"]')?.textContent`)).toBe("Copied to clipboard");
     expect(await feedbackLayout()).toEqual(beforeFeedback);
     receipts.successFeedback = true;
-    await expect.poll(() => evaluate(`${blocks}[0].querySelector('[role="status"]')?.textContent ?? null`), { timeout: 5_000 }).toBe(null);
+    await expect.poll(() => evaluate(`${blocks}[0].querySelector('[role="status"]')?.textContent ?? ""`), { timeout: 5_000 }).toBe("");
     expect(await feedbackLayout()).toEqual(beforeFeedback);
     receipts.feedbackLayoutStable = true;
     await request("Emulation.setTouchEmulationEnabled", { enabled: false });

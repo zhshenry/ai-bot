@@ -1,15 +1,15 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import { resolveAgentBrowserBinary } from "../../server/browser-engine.ts";
-import { waitForExit } from "../../server/testing/cleanup.ts";
 import { canonicalJson, parsePackageDocument } from "../../shared/package-format.ts";
 import { runControlAiBot } from "../control-ai-bot.ts";
 import { request } from "../mcp-server.ts";
 import { UI_TOOLS_DIR } from "./control-ai-bot-ui.ts";
+import { spawnUi, stopUi } from "./ui-process.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const FIXTURES = join(ROOT, "shared", "package-fixtures");
@@ -48,16 +48,14 @@ function release(name: string) {
 
 describe("the organization library in the real renderer", () => {
   let child: ChildProcess | undefined;
-  afterAll(async () => { await waitForExit(child, { signal: "SIGINT", graceMs: 30_000 }); });
+  afterAll(async () => { await stopUi(child); });
 
   (enabled ? it : it.skip)("has no shelf without an organization, then adds a team and a skill with one click each", async () => {
     const key = randomBytes(32).toString("hex");
     let stdout = "";
     let stderr = "";
     let info: { ui: string; url: string; botId: string; dataDir: string; logPath: string };
-    child = spawn(process.execPath, ["--experimental-strip-types", join(ROOT, "scripts/control-ai-bot.ts"), "ui", "launch"], {
-      cwd: ROOT, env: { ...process.env, AI_BOT_TEST_ORG_LIBRARY_KEY: key }, stdio: ["ignore", "pipe", "pipe"],
-    });
+    child = spawnUi([], { ...process.env, AI_BOT_TEST_ORG_LIBRARY_KEY: key });
     child.stdout!.on("data", (chunk: Buffer) => { stdout += String(chunk); });
     child.stderr!.on("data", (chunk: Buffer) => { stderr += String(chunk); });
     child.on("error", (error) => { stderr += error.message; });
@@ -73,8 +71,8 @@ describe("the organization library in the real renderer", () => {
     const evidence = (name: string) => ui("screenshot", "--out", join(ROOT, ".aibot-scratch", "verify-evidence", name));
 
     await click("New or share");
-    await click("Templates");
-    await expect.poll(snapshot, { timeout: 10_000 }).toContain("Community templates");
+    await click("Bot templates");
+    await expect.poll(snapshot, { timeout: 10_000 }).toContain('button "View dr eggbot"');
     expect(await snapshot()).not.toContain("From Customer Co");
     await press("Escape");
 
@@ -93,7 +91,7 @@ describe("the organization library in the real renderer", () => {
     expect(relayed.status).toBe(200);
 
     await click("New or share");
-    await click("Templates");
+    await click("Bot templates");
     await expect.poll(snapshot, { timeout: 10_000 }).toContain("Packages Customer Co shares with you");
     let shelf = await snapshot();
     for (const line of ["From Customer Co", "Sales desk", "Recommended by Acme Partners", "Sales skills", "From Acme Partners"]) expect(shelf).toContain(line);
@@ -116,7 +114,7 @@ describe("the organization library in the real renderer", () => {
     expect((await api("/api/routines")).routines.every((routine: { enabled: boolean }) => !routine.enabled)).toBe(true);
 
     await click("New or share");
-    await click("Templates");
+    await click("Bot templates");
     await expect.poll(snapshot, { timeout: 10_000 }).toContain("Packages Customer Co shares with you");
     shelf = await snapshot();
     expect(shelf).toContain("Added");
@@ -141,7 +139,7 @@ describe("the organization library in the real renderer", () => {
     }, { timeout: 10_000 }).toBe(true);
     await expect.poll(snapshot, { timeout: 10_000 }).toContain("From Sales desk 1.3.0 · Acme Partners");
     await click("Details");
-    await click("Library");
+    await expect.poll(async () => (await ui("eval", "--js", "Boolean(document.querySelector('[data-panel-page=\"skills\"]'))")).result, { timeout: 10_000 }).toBe(true);
     await ui("eval", "--js", "document.querySelector('[data-panel-page=\"skills\"]').click(); true");
     await expect.poll(snapshot, { timeout: 10_000 }).toContain("Skills your organization shares");
     await evidence("org-library-bot-skills.png");

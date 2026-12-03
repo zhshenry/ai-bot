@@ -1,7 +1,7 @@
 // Bot pages in the real <App/> through `control-ai-bot ui`: a page drawn to its window keeps a page's height in the chat,
 // and a page that flows keeps sizing to its content. Needs the pinned agent-browser binary: runs when one resolves or
 // AI_BOT_UI_E2E=1 asks for the verified download; otherwise skipped.
-import { spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -9,8 +9,9 @@ import { fileURLToPath } from "node:url";
 import { afterAll, expect, it } from "vitest";
 
 import { resolveAgentBrowserBinary } from "../../server/browser-engine.ts";
-import { removeTempDir, waitForExit } from "../../server/testing/cleanup.ts";
+import { removeTempDir } from "../../server/testing/cleanup.ts";
 import { runControlAiBot } from "../control-ai-bot.ts";
+import { spawnUi, stopUi } from "./ui-process.ts";
 import { UI_TOOLS_DIR, agentBrowser, sessionEnv, type UiHandle } from "./control-ai-bot-ui.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
@@ -72,22 +73,19 @@ const PAGES = [
 const ui = (verb: string, handle: string, ...args: string[]) =>
   runControlAiBot(["ui", verb, "--ui", handle, ...args]) as Promise<Record<string, any>>;
 
-let child: ReturnType<typeof spawn> | undefined;
+let child: ChildProcess | undefined;
 afterAll(async () => {
-  if (child && child.exitCode === null && child.signalCode === null) await waitForExit(child, { signal: "SIGINT", graceMs: 30_000 });
+  if (child && child.exitCode === null && child.signalCode === null) await stopUi(child);
   if (ownsEvidenceDir) await removeTempDir(evidenceDir);
 });
 
 (enabled ? it : it.skip)("shows every page in a fixed preview card, the page inside at its own height", async () => {
   mkdirSync(evidenceDir, { recursive: true });
-  const calls = join(evidenceDir, "tool-calls.json");
-  child = spawn(process.execPath, ["--experimental-strip-types", join(ROOT, "scripts/control-ai-bot.ts"), "ui", "launch"], {
-    cwd: ROOT, env: { ...process.env, FAKE_CLAUDE_TOOL_CALLS_FILE: calls }, stdio: ["ignore", "pipe", "pipe"],
-  });
+  child = spawnUi([], process.env, { scripted: true });
   let stdout = "", stderr = "";
   child.stdout!.on("data", (chunk: Buffer) => { stdout += String(chunk); });
   child.stderr!.on("data", (chunk: Buffer) => { stderr += String(chunk); });
-  let info: { ui: string; url: string; botId: string } | undefined;
+  let info: { ui: string; url: string; botId: string; dataDir: string } | undefined;
   await expect.poll(() => {
     if (child!.exitCode !== null) throw new Error(`ui launch exited: ${stderr}`);
     try { info = JSON.parse(stdout.slice(stdout.indexOf("{"))); return Boolean(info?.ui); } catch { return false; }
@@ -109,9 +107,9 @@ afterAll(async () => {
     };
   })()`)).result as { rows: number; title: string; state: string; box: number; frame: number } | null;
 
+  writeFileSync(join(info!.dataDir, "room-plan.json"), JSON.stringify({ [botId]: { script: PAGES.map(page => ({ key: page.key, match: [`Show ${page.input.title}.`], steps: [{ server: "agents", tool: "show_html", arguments: page.input }], reply: "Page ready." })) } }));
   const measured: Record<string, { box: number; frame: number }> = {};
   for (const [index, page] of PAGES.entries()) {
-    writeFileSync(calls, JSON.stringify([{ name: "show_html", server: "agents", input: page.input }]));
     await runControlAiBot(["send", "--bot", botId, "--text", `Show ${page.input.title}.`, "--url", url]);
     expect((await runControlAiBot(["wait", "--bot", botId, "--timeout", "60", "--url", url]) as { status: string }).status).toBe("settled");
     // A page drawn to its window never changes the frame's height: steady means the same for three seconds.

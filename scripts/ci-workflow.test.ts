@@ -228,7 +228,7 @@ describe("CI concurrency", () => {
     }
     expect((workflow.jobs.static.steps as { if?: string }[]).some((step) => step.if?.includes("outputs.build"))).toBe(false);
     expect(workflow.jobs.static.steps.some((step: { run?: string }) =>
-      step.run === "pnpm exec vitest run scripts/ci-scope.test.ts scripts/ci-workflow.test.ts scripts/testing/verification-docs.test.ts",
+      step.run === "pnpm exec vitest run scripts/ci-scope.test.ts scripts/ci-workflow.test.ts scripts/release-ci.test.ts scripts/release/windows-regression.test.ts scripts/testing/verification-docs.test.ts",
     )).toBe(true);
     for (const [name, job] of Object.entries(workflow.jobs) as [string, { needs?: string | string[]; if?: string }][]) {
       if (["static", "gate"].includes(name)) continue;
@@ -267,6 +267,17 @@ describe("CI concurrency", () => {
       .flatMap((job) => job.steps ?? []).flatMap((step) => (step.uses && !step.uses.startsWith("./") ? [step.uses] : []));
     expect(uses.length).toBeGreaterThan(0);
     for (const action of uses) expect(action).toMatch(/^[\w.-]+\/[\w./-]+@[0-9a-f]{40}$/);
+  });
+
+  it("references existing test files and shards the renderer without parallel browsers on one runner", () => {
+    const commands = Object.values(workflow.jobs).flatMap((job: any) => (job.steps ?? []).flatMap((step: any) => step.run ? [step.run as string] : []));
+    for (const command of commands) {
+      for (const [, file] of command.matchAll(/(?:^|\s)([\w./-]+\.test\.tsx?)(?=\s|$)/g)) {
+        expect(existsSync(new URL("../" + file, import.meta.url)), file).toBe(true);
+      }
+    }
+    expect(workflow.jobs["ui-smoke"].strategy).toEqual({ "fail-fast": false, matrix: { shard: [1, 2, 3] } });
+    expect(commands.find(command => command.includes("control-ai-bot-ui.e2e.test.ts"))).toContain("--maxWorkers=1");
   });
 
   it("keeps the redundant Windows workflow available only for manual debugging", () => {

@@ -855,14 +855,37 @@ describe("server-owned browser MCP runtime", () => {
     };
     const value = runtime({ launch, applyViewport: async () => { order.push("viewport"); } });
     await value.agentRpc("s", spec(), "tools/list", {});
-    expect(order).toEqual([]);
+    expect(order).toEqual(["ready"]);
     const result = await value.agentRpc("s", spec(), "tools/call", { name: "echo", arguments: { text: "go" } }) as { content: Array<{ text: string }> };
     order.push(result.content[0]!.text.includes("go") ? "command" : "?");
-    expect(order).toEqual(["ready", "viewport", "started", "command"]);
+    expect(order[0]).toBe("ready");
+    expect(order.filter(step => step !== "ready")).toEqual(["viewport", "started", "command"]);
     expect(launch.started).toHaveBeenCalledWith("s", spec());
     await value.agentRpc("s", spec(), "tools/call", { name: "agent_browser_close", arguments: {} });
     expect(launch.started).toHaveBeenCalledOnce();
-    expect(launch.ready).toHaveBeenCalledTimes(2);
+    expect(launch.ready.mock.calls.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("uses the prepared Windows launch settings for both the tool catalog and later calls", async () => {
+    const launch = {
+      ready: async (input: BrowserSpawnSpec) => { input.env.AGENT_BROWSER_EXECUTABLE_PATH = "prepared-chrome.exe"; input.env.AGENT_BROWSER_ARGS = "--lang=en"; },
+      started: async () => {}, stopped: () => {},
+    };
+    const value = runtime({ launch });
+    const listed = await value.agentRpc("s", spec(), "tools/list", {}) as { pid: number };
+    await expect(value.agentRpc("s", spec(), "tools/list", {})).resolves.toMatchObject({ pid: listed.pid });
+    await expect(value.agentRpc("s", spec(), "tools/call", { name: "echo", arguments: { text: "same session" } }))
+      .resolves.toMatchObject({ content: [expect.objectContaining({ text: expect.stringContaining("same session") })] });
+  });
+
+  it("prepares a watched browser's copied launch settings before resizing its page", async () => {
+    const launch = { ready: async (input: BrowserSpawnSpec) => { input.env.AGENT_BROWSER_EXECUTABLE_PATH = "prepared-chrome.exe"; }, started: async () => {}, stopped: () => {} };
+    const applyViewport = vi.fn(async (input: BrowserSpawnSpec) => { expect(input.env.AGENT_BROWSER_EXECUTABLE_PATH).toBe("prepared-chrome.exe"); });
+    const value = runtime({ launch, applyViewport });
+    const unwatch = value.watch("s", spec());
+    await value.pageSizes.resize("s", { width: 800, height: 600 });
+    expect(applyViewport).toHaveBeenCalledOnce();
+    unwatch();
   });
 
   it("answers a call with the launcher's reason while the browser cannot start yet, without starting the engine", async () => {

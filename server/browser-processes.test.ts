@@ -456,8 +456,11 @@ describe("a browser on Windows", () => {
     const shell = spawn("cmd.exe", ["/d", "/s", "/c", `""${process.execPath}" -e "${browser}" -- "--user-data-dir=${dir}""`], { stdio: "ignore", windowsHide: true, windowsVerbatimArguments: true });
     const exited = new Promise((resolve) => shell.once("exit", resolve));
     try {
-      await vi.waitFor(() => expect(existsSync(ready)).toBe(true), { timeout: 15_000 });
-      const browserPid = Number(readFileSync(ready, "utf8"));
+      const browserPid = await vi.waitFor(() => {
+        const pid = Number(readFileSync(ready, "utf8"));
+        expect(Number.isSafeInteger(pid) && pid > 0).toBe(true);
+        return pid;
+      }, { timeout: 15_000 });
       await vi.waitFor(async () => {
         const snapshot = await new Promise<string>((resolve, reject) => actualExecFile("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command",
           "$p = Get-CimInstance Win32_Process -Filter ('ProcessId=' + [uint32]$env:AI_BOT_TEST_BROWSER_PID); $q = Get-CimInstance Win32_Process -Filter ('ProcessId=' + [uint32]$p.ParentProcessId); ConvertTo-Json -Compress @{ Browser=$p.ProcessId; Shell=$q.ProcessId; Daemon=$q.ParentProcessId }"],

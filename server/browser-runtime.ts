@@ -346,7 +346,12 @@ export class BrowserRuntime {
   private lanes = new BrowserLanes();
   /** The page size people's views want; the agent-browser live view sets it, and every bot call applies it first. */
   readonly pageSizes = new PageSizes({
-    apply: (session, size) => { const spec = this.gates.get(session)?.spec; return spec && this.applyViewport ? this.applyViewport(spec, size) : Promise.resolve(); },
+    apply: async (session, size) => {
+      const spec = this.gates.get(session)?.spec;
+      if (!spec || !this.applyViewport) return;
+      await this.launchReady(spec);
+      return this.applyViewport(spec, size);
+    },
     lane: (session, work) => this.lanes.run(session, work, this.options.laneWaitMs),
     watched: (session) => { const gate = this.gates.get(session); return Boolean(gate && gate.watchers > 0 && !gate.closing); },
   });
@@ -642,7 +647,10 @@ export class BrowserRuntime {
       }
       finally { if (dispatched) gate.dispatched--; }
     };
-    if (method !== "tools/call") return this.listings.get(spec, invoke, () => this.sameLaunch(session, spec));
+    if (method !== "tools/call") {
+      await this.launchReady(spec);
+      return this.listings.get(spec, invoke, () => this.sameLaunch(session, spec));
+    }
     try {
       return await this.timed(session, toolName ?? "unknown", phases, () => this.withAgentAction(session, invoke));
     } catch (error) {

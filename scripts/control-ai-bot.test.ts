@@ -3,11 +3,28 @@
 // could send it to OpenAI.
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { describe, expect, it } from "vitest";
 
-import { verificationServerEnvironment } from "./control-ai-bot.ts";
+import { verificationServerArgs, verificationServerEnvironment } from "./control-ai-bot.ts";
+import { waitForExit } from "../server/testing/cleanup.ts";
 
 const childEnv = (parentEnv: NodeJS.ProcessEnv) => verificationServerEnvironment(parentEnv, join(tmpdir(), "aibot-fixture-env"), 9100);
+
+it("delivers a graceful stop to an owned fixture process through IPC on Windows too", async () => {
+  const args = verificationServerArgs({}).slice(0, -1);
+  const child = spawn(process.execPath, [...args, "-e", "process.on('SIGTERM', () => { process.stdout.write('stopped'); process.exit(0); }); process.send('ready');"], { stdio: ["ignore", "pipe", "pipe", "ipc"], windowsHide: true });
+  let output = "";
+  child.stdout!.on("data", chunk => { output += chunk; });
+  try {
+    expect((await once(child, "message"))[0]).toBe("ready");
+    child.send("aibot-fixture-stop");
+    await waitForExit(child);
+    expect(child.exitCode).toBe(0);
+    expect(output).toBe("stopped");
+  } finally { await waitForExit(child, { signal: "SIGTERM" }); }
+});
 
 describe("a fixture driven from a real browser", () => {
   it("trusts this machine's browsers as `pnpm dev` does, unless the caller tests the sign-in", () => {

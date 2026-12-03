@@ -21,9 +21,7 @@ import { fillPage } from "./viewport.ts";
 const suite = CHROME ? describe : describe.skip;
 const LOOPBACK = { kind: "loopback", scopes: ["admin", "client"] } as RequestAuth;
 /** CDP modifier bits. */
-const META = 4;
 const CONTROL = 2;
-const COPY_MODIFIER = process.platform === "win32" ? META : CONTROL;
 
 const STILL = `<!doctype html><title>still</title><style>html,body{margin:0;height:100%;background:#fff;font:16px system-ui}</style><p>still page</p>`;
 const REPORT = `<!doctype html><title>report</title><style>html,body{margin:0;height:100%}#c{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px 0 0 -40px;background:#c33}</style><div id="c"></div>
@@ -312,8 +310,8 @@ suite("the v2 stream on real Chrome", () => {
     expect(await client.next("cursor")).toEqual({ type: "cursor", shape: "pointer" });
     client.send({ type: "mouse", action: "down", x: 25, y: 228, button: "left", buttons: 1, clickCount: 3, modifiers: 0 });
     client.send({ type: "mouse", action: "up", x: 25, y: 228, button: "left", buttons: 0, clickCount: 3, modifiers: 0 });
-    client.send({ type: "key", action: "down", key: "c", code: "KeyC", keyCode: 67, modifiers: COPY_MODIFIER });
-    client.send({ type: "key", action: "up", key: "c", code: "KeyC", keyCode: 67, modifiers: COPY_MODIFIER });
+    client.send({ type: "key", action: "down", key: "c", code: "KeyC", keyCode: 67, modifiers: CONTROL });
+    client.send({ type: "key", action: "up", key: "c", code: "KeyC", keyCode: 67, modifiers: CONTROL });
     const copied = await client.next<{ text: string }>("clipboard");
     expect(copied.text.trim()).toBe("copy these words");
     await client.close();

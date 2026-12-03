@@ -15,6 +15,7 @@ import { runHeadlessCommand } from "../server/headless/main.ts";
 import type { handleToolCall, request } from "./mcp-server.ts";
 import { launchUi, runControlAiBotUi } from "./testing/control-ai-bot-ui.ts";
 import { removeTempDir, waitForExit } from "../server/testing/cleanup.ts";
+import { SHUTDOWN_DEADLINE_MS } from "../server/graceful-shutdown.ts";
 import { hostTimeout } from "../server/testing/host-timeout.ts";
 import { freePortBlock } from "../server/testing/ports.ts";
 
@@ -259,6 +260,7 @@ export function verificationServerArgs(childEnv: NodeJS.ProcessEnv): string[] {
   const hook = (file: string) => ["--import", pathToFileURL(join(ROOT, "server", "testing", file)).href];
   return [
     "--experimental-strip-types",
+    ...hook("fixture-lifecycle.mjs"),
     ...(childEnv.AI_BOT_TEST_GMAIL_ORIGIN ? hook("gmail-transport.mjs") : []),
     ...(childEnv.AI_BOT_TEST_GITHUB_ORIGIN ? hook("github-transport.mjs") : []),
     ...(childEnv.AI_BOT_TEST_FAIL_AUDIO_APPEND_ONCE === "1" ? hook("fail-audio-append-once.mjs") : []),
@@ -271,6 +273,13 @@ export function verificationServerArgs(childEnv: NodeJS.ProcessEnv): string[] {
     ...(childEnv.AI_BOT_TEST_PI_TRACE ? hook("pi-turn-trace.mjs") : []),
     join(ROOT, "server", "index.ts"),
   ];
+}
+
+async function stopVerificationServer(child: ChildProcess): Promise<void> {
+  if (child.connected) {
+    child.send("aibot-fixture-stop", () => {});
+    await waitForExit(child, { graceMs: SHUTDOWN_DEADLINE_MS + 2_000 });
+  } else await waitForExit(child, { signal: "SIGTERM" });
 }
 
 /** Start one foreground-owned, fake-engine server with no access to user data. */
@@ -396,7 +405,7 @@ export async function launchVerificationServer(
   const child = spawn(process.execPath, verificationServerArgs(childEnv), {
     cwd: ROOT,
     env: childEnv,
-    stdio: ["ignore", log, log],
+    stdio: ["ignore", log, log, "ipc"],
   });
   closeSync(log);
 
@@ -428,7 +437,7 @@ export async function launchVerificationServer(
       await new Promise((resolve) => setTimeout(resolve, 150));
     }
   } catch (error) {
-    await waitForExit(child, { signal: "SIGTERM" });
+    await stopVerificationServer(child);
     await piFixture.close();
     await removeTempDir(dataDir);
     throw error;
@@ -459,7 +468,7 @@ export async function launchVerificationServer(
     });
     if (!rename.ok) throw new Error(`verification starter rename failed (${rename.status}); see ${logPath}`);
   } catch (error) {
-    await waitForExit(child, { signal: "SIGTERM" });
+    await stopVerificationServer(child);
     await piFixture.close();
     await removeTempDir(dataDir);
     throw error;
@@ -475,7 +484,7 @@ export async function launchVerificationServer(
     async close() {
       if (closed) return;
       closed = true;
-      await waitForExit(child, { signal: "SIGTERM" });
+      await stopVerificationServer(child);
       await piFixture.close();
       await removeTempDir(dataDir);
     },

@@ -3,7 +3,7 @@
 // calls them. The page reports what it saw to this test's own server. Runs when agent-browser resolves (tools directory,
 // AI_BOT_AGENT_BROWSER_PATH or PATH) or AI_BOT_UI_E2E=1 asks for the download; otherwise skipped.
 import { execFile } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -93,7 +93,11 @@ describe("input to a page on the default browser engine", () => {
   /** A failure's own evidence: the end of the server's log, which goes with the fixture otherwise. */
   const showServerLog = () => onTestFailed(() => {
     let log = "(the server log could not be read)";
-    try { log = serverLog().split("\n").slice(-60).join("\n"); } catch {}
+    try {
+      log = serverLog().split("\n").slice(-60).join("\n");
+      const errors = join(fixture.info.dataDir, "fake-pi-errors.jsonl");
+      if (existsSync(errors)) log += "\n" + readFileSync(errors, "utf8");
+    } catch {}
     console.log(`server log, last lines:\n${log}`);
   });
   /** The server's lines about input that did not reach the page, without each browser's own session id. */

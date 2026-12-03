@@ -3,7 +3,7 @@
 // Needs the pinned agent-browser binary: runs when one resolves (tools
 // directory, AI_BOT_AGENT_BROWSER_PATH or PATH) or AI_BOT_UI_E2E=1 asks for the
 // verified download; otherwise skipped.
-import { spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -11,13 +11,13 @@ import { fileURLToPath } from "node:url";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 
 import { resolveAgentBrowserBinary } from "../../server/browser-engine.ts";
-import { removeTempDir, waitForExit } from "../../server/testing/cleanup.ts";
+import { removeTempDir } from "../../server/testing/cleanup.ts";
 import { runControlAiBot } from "../control-ai-bot.ts";
 import { UI_TOOLS_DIR } from "./control-ai-bot-ui.ts";
 import { fixtureApi } from "./preview-fixture.ts";
+import { spawnUi, stopUi } from "./ui-process.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const CLI = join(ROOT, "scripts", "control-ai-bot.ts");
 const forced = process.env.AI_BOT_UI_E2E === "1";
 const binary = resolveAgentBrowserBinary({ dataDir: UI_TOOLS_DIR, env: process.env });
 const enabled = forced || Boolean(binary);
@@ -33,7 +33,7 @@ const evidenceDir = process.env.AI_BOT_UI_EVIDENCE_DIR ? resolve(ROOT, process.e
 const ownsEvidenceDir = !process.env.AI_BOT_UI_EVIDENCE_DIR;
 
 interface Launched {
-  child: ReturnType<typeof spawn>;
+  child: ChildProcess;
   info: { ui: string; url: string; previewUrl: string; botId: string; dataDir: string; logPath: string };
   stderr: () => string;
 }
@@ -41,9 +41,7 @@ interface Launched {
 function launch(args: string[]): Promise<Launched> {
   return new Promise((done, fail) => {
     // Own process group: a timeout must also take down whatever it is running.
-    const child = spawn(process.execPath, ["--experimental-strip-types", CLI, "ui", "launch", ...args], {
-      cwd: ROOT, env: process.env, stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32",
-    });
+    const child = spawnUi(args);
     const killGroup = (signal: NodeJS.Signals) => {
       if (child.pid && process.platform !== "win32") {
         try { process.kill(-child.pid, signal); return; } catch { /* group already gone */ }
@@ -96,15 +94,6 @@ function elapsedSeconds(text: string): number {
   return -1;
 }
 
-/** A bot's conversations are listed in its panel, which the chat header's pill opens; click it only while closed. */
-async function openConversations(handle: string, name: string): Promise<void> {
-  await waitUntil(async () => (await ui("eval", handle, "--js", `(() => {
-    if (document.querySelector('[data-panel-card="conversations"] [data-sidebar-thread-row]')) return true;
-    document.querySelector('[data-chathead-pill][aria-expanded="false"]')?.click();
-    return false;
-  })()`)).result, 10_000, `${name}'s conversations to show`);
-}
-
 async function waitUntil<T>(probe: () => Promise<T>, timeoutMs: number, what: string): Promise<T> {
   const deadline = Date.now() + timeoutMs;
   let last: T;
@@ -116,7 +105,7 @@ async function waitUntil<T>(probe: () => Promise<T>, timeoutMs: number, what: st
   }
 }
 
-describe("the thinking timer stays anchored across a thread switch", () => {
+describe("the thinking timer stays anchored across a chat switch", () => {
   let launched: Launched | undefined;
 
   afterEach(async () => {
@@ -132,7 +121,7 @@ describe("the thinking timer stays anchored across a thread switch", () => {
         console.log("Thinking timer fixture evidence saved.");
       }
     } finally {
-      await waitForExit(current.child, { signal: "SIGINT", graceMs: 30_000 });
+      await stopUi(current.child);
       expect(existsSync(current.info.dataDir)).toBe(false);
     }
   });
@@ -151,20 +140,14 @@ describe("the thinking timer stays anchored across a thread switch", () => {
       const title = document.querySelector('.turn-presence [title]')?.getAttribute('title');
       return title?.split(' · ').find(part => /^(?:\\d+m )?\\d+s$/.test(part)) ?? null;
     })()`);
-    const selectThread = (threadId: string) => evaluate(`document.querySelector('[data-sidebar-thread-row="${threadId}"]')?.click(); true`);
-    const isCurrent = (threadId: string) => evaluate(`Boolean(document.querySelector('[data-sidebar-thread-row="${threadId}"][aria-current="page"]'))`);
+    const selectBot = (id: string) => evaluate(`document.querySelector('[data-sidebar-bot-row="${id}"]')?.click(); true`);
+    const isCurrent = (id: string) => evaluate(`Boolean(document.querySelector('[data-sidebar-bot-row="${id}"][aria-current="page"]'))`);
     const taskOf = async (threadId: string) =>
       (await api("GET", "/api/bots")).bots.find((bot: any) => bot.id === info.botId).tasks.find((task: any) => task.threadId === threadId);
-
-    // The second conversation comes through the same POST the panel's "New conversation" uses.
     const busyThread = (await api("GET", "/api/bots")).bots.find((bot: any) => bot.id === info.botId).threadId;
-    const otherThread = (await api("POST", `/api/bots/${info.botId}/tasks`, {})).task.threadId;
-    await openConversations(info.ui, "Pepper");
-    await waitUntil(() => evaluate(`Boolean(document.querySelector('[data-sidebar-thread-row="${otherThread}"]'))`), 10_000, "the new thread's row to appear");
-    // Creating a thread selects it on the server. Pin the original thread in
-    // the renderer before sending the turn whose stamp this case observes.
-    await selectThread(busyThread);
-    await waitUntil(() => isCurrent(busyThread), 10_000, "the original thread to become current");
+    const other = (await api("POST", "/api/bots", { name: "Basil" })).bot;
+    await selectBot(info.botId);
+    await waitUntil(() => isCurrent(info.botId), 10_000, "Pepper to become current");
 
     await ui("type", info.ui, "--name", "Message Pepper", "--text", "hello");
     await ui("press", info.ui, "--keys", "Enter");
@@ -182,11 +165,11 @@ describe("the thinking timer stays anchored across a thread switch", () => {
     expect(elapsedSeconds(first)).toBeGreaterThanOrEqual(0);
     await new Promise((done) => setTimeout(done, Math.max(0, stamp + 10_000 - Date.now())));
 
-    await selectThread(otherThread);
-    await waitUntil(() => isCurrent(otherThread), 10_000, "the other thread to become current");
+    await selectBot(other.id);
+    await waitUntil(() => isCurrent(other.id), 10_000, "the other thread to become current");
     await new Promise((done) => setTimeout(done, 3_000));
-    await selectThread(busyThread);
-    await waitUntil(() => isCurrent(busyThread), 10_000, "the busy thread to become current again");
+    await selectBot(info.botId);
+    await waitUntil(() => isCurrent(info.botId), 10_000, "the busy thread to become current again");
 
     // A restart would show single digits after a 13+ second turn.
     const resumed = await waitUntil(timerText, 10_000, "the thinking readout to appear again");
@@ -201,7 +184,7 @@ describe("the thinking timer stays anchored across a thread switch", () => {
     const logs = await ui("console", info.ui);
     expect((logs.messages as Array<{ type: string; text: string }>).filter((message) => message.type === "error")).toEqual([]);
 
-    await waitForExit(launched.child, { signal: "SIGINT", graceMs: 30_000 });
+    await stopUi(launched.child);
     expect(launched.child.exitCode).toBe(0);
     expect(existsSync(info.dataDir)).toBe(false);
   }, LAUNCH_TIMEOUT_MS + 120_000);
@@ -271,7 +254,7 @@ describe("the thinking timer stays anchored across a thread switch", () => {
     const logs = await ui("console", info.ui);
     expect((logs.messages as Array<{ type: string; text: string }>).filter((message) => message.type === "error")).toEqual([]);
 
-    await waitForExit(launched.child, { signal: "SIGINT", graceMs: 30_000 });
+    await stopUi(launched.child);
     expect(launched.child.exitCode).toBe(0);
     expect(existsSync(info.dataDir)).toBe(false);
   }, LAUNCH_TIMEOUT_MS + 120_000);

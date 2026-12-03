@@ -1,15 +1,15 @@
 // Full-app regression through the existing disposable browser harness. No
 // real provider, OAuth account, MCP package, or user data is used.
-import { spawn, type ChildProcess } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, onTestFailed } from "vitest";
 import { resolveAgentBrowserBinary } from "../../server/browser-engine.ts";
 import { waitForExit } from "../../server/testing/cleanup.ts";
 import { runControlAiBot } from "../control-ai-bot.ts";
 import { UI_TOOLS_DIR } from "./control-ai-bot-ui.ts";
+import { spawnUi } from "./ui-process.ts";
 
-const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const binary = resolveAgentBrowserBinary({ dataDir: UI_TOOLS_DIR, env: process.env });
 const forced = process.env.AI_BOT_UI_E2E === "1";
 const enabled = forced || Boolean(binary);
@@ -30,15 +30,7 @@ describe("bot setup and tools in the real renderer", () => {
   (enabled ? it : it.skip)("makes bots at once and configures per-bot MCP access", async () => {
     let stdout = "";
     let stderr = "";
-    // Windows kill("SIGINT") terminates immediately instead of delivering a
-    // catchable signal. Ask the disposable launcher to run its normal cleanup.
-    const launcher = new URL("./control-ai-bot-ui.ts", import.meta.url).href;
-    const bootstrap = `import { launchUi } from ${JSON.stringify(launcher)};
-      process.on('message', message => { if (message === 'stop') process.emit('SIGINT'); });
-      try { await launchUi([]); } finally { process.disconnect(); }`;
-    child = spawn(process.execPath, ["--experimental-strip-types", "--input-type=module", "-e", bootstrap], {
-      cwd: ROOT, env: process.env, stdio: ["ignore", "pipe", "pipe", "ipc"],
-    });
+    child = spawnUi();
     child.stdout!.on("data", (chunk: Buffer) => { stdout += String(chunk); });
     child.stderr!.on("data", (chunk: Buffer) => { stderr += String(chunk); });
     child.on("error", (error) => { stderr += error.message; });
@@ -52,20 +44,15 @@ describe("bot setup and tools in the real renderer", () => {
     const press = (keys: string) => ui("press", "--keys", keys);
     const bots = async (): Promise<SavedBot[]> => (await fetch(`${info.url}/api/bots`).then((response) => response.json())).bots;
     const snapshot = async () => (await ui("snapshot")).snapshot as string;
-    // The bot's panel opens from the chat header's pill; click it only while closed.
-    const openPanel = () => expect.poll(() => evaluate(`(() => {
-      if (document.querySelector('[data-chathead-pill][aria-expanded="true"]')) return true;
-      document.querySelector('[data-chathead-pill]')?.click();
-      return false;
-    })()`), { timeout: 10_000 }).toBe(true);
-    // Its MCP servers are on Bot settings → Apps it can use.
+    onTestFailed(async () => { console.log("Bot tools fixture:", await snapshot().catch(String)); });
     const openApps = async () => {
-      await openPanel();
-      // The panel is a lazy chunk; its gear opens Bot settings once it has painted.
-      await expect.poll(() => evaluate("(() => { const gear = document.querySelector('[data-panel-gear]'); gear?.click(); return Boolean(gear); })()"), { timeout: 10_000 }).toBe(true);
-      await expect.poll(() => evaluate("Boolean(document.querySelector('[data-panel-page=\"apps\"]'))"), { timeout: 10_000 }).toBe(true);
-      await evaluate("document.querySelector('[data-panel-page=\"apps\"]').click(); true");
-      await expect.poll(snapshot, { timeout: 10_000 }).toContain("Connect another app");
+      if (!await evaluate("Boolean(document.querySelector('[data-mcp-servers]'))")) {
+        await evaluate("document.querySelector('[data-sidebar-nav=apps]').click(); true");
+        await expect.poll(() => evaluate("Boolean(document.querySelector('[data-apps-filter=mcp]'))"), { timeout: 10_000 }).toBe(true);
+        await evaluate("document.querySelector('[data-apps-filter=mcp]:not([aria-pressed=true])')?.click(); true");
+      }
+      await expect.poll(() => evaluate("Boolean(document.querySelector('[data-mcp-servers]'))"), { timeout: 10_000 }).toBe(true);
+      await evaluate("document.querySelector('[data-app-bot-access=fixture]:not([open]) summary')?.click(); true");
     };
     const dialogCount = () => evaluate("document.querySelectorAll('[role=dialog]').length");
     const original = await bots();
@@ -110,8 +97,6 @@ describe("bot setup and tools in the real renderer", () => {
     expect(await evaluate("Boolean(document.querySelector('[data-simple-mcp]'))")).toBe(false);
     // Add the server where every app is added, from the panel's Connect another app.
     await openApps();
-    await evaluate("document.querySelector('[data-panel-link=\"add-app\"]').click(); true");
-    await click("MCP servers");
     // The registry loads on mount; Add MCP server is disabled until it finishes.
     await expect.poll(() => evaluate("[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Add MCP server')?.disabled"), { timeout: 10_000 }).toBe(false);
     await click("Add MCP server");
@@ -138,11 +123,19 @@ describe("bot setup and tools in the real renderer", () => {
     await expect.poll(snapshot, { timeout: 10_000 }).toContain("Turn fixture on");
     await click("Turn fixture on");
     await expect.poll(registry, { timeout: 10_000 }).toMatchObject([{ name: "fixture", enabled: true }]);
+    const repaired = await fetch(`${info.url}/api/mcp/servers/fixture`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({
+      command: process.execPath, args: ["--experimental-strip-types", fileURLToPath(new URL("../../server/testing/fake-stdio-app-server.ts", import.meta.url))], enabled: true,
+    }) });
+    expect(repaired.status).toBe(200);
+    const checked = await fetch(`${info.url}/api/mcp/servers/fixture/test`, { method: "POST" }).then(response => response.json());
+    expect(checked).toMatchObject({ ok: true });
+    await click("Refresh MCP servers");
     await press("Escape");
     const useFixture = `${created[0].name} can use fixture`;
     const fixtureSwitch = () => evaluate(`document.querySelector(${JSON.stringify(`[aria-label="${useFixture}"]`)})?.getAttribute('aria-checked') ?? null`);
     await openApps();
     await expect.poll(fixtureSwitch, { timeout: 10_000 }).toBe("true");
+    await expect.poll(() => evaluate(`document.querySelector(${JSON.stringify(`[aria-label="${useFixture}"]`)})?.disabled`), { timeout: 10_000 }).toBe(false);
     await click(useFixture);
     await expect.poll(async () => (await bots()).find((bot) => bot.id === created[0].id)?.mcpServers, { timeout: 10_000 }).toEqual([]);
     await press("Escape");
@@ -161,7 +154,7 @@ describe("bot setup and tools in the real renderer", () => {
     if (child?.connected) child.send("stop");
     await waitForExit(child, { graceMs: 30_000 });
     expect(child.exitCode).toBe(0);
-    expect(existsSync(info.dataDir)).toBe(false);
+    expect(existsSync(info.dataDir), stderr).toBe(false);
     expect(existsSync(info.logPath)).toBe(true);
   }, LAUNCH_TIMEOUT_MS + 300_000);
 });

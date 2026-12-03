@@ -4,16 +4,15 @@
 // pinned agent-browser binary: runs when one resolves (tools directory,
 // AI_BOT_AGENT_BROWSER_PATH, or PATH) or AI_BOT_UI_E2E=1 asks for the verified
 // download; otherwise skipped.
-import { spawn, type ChildProcess } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { resolveAgentBrowserBinary } from "../../server/browser-engine.ts";
-import { waitForExit } from "../../server/testing/cleanup.ts";
+import { writeFileSync } from "node:fs";
 import { runControlAiBot } from "../control-ai-bot.ts";
 import { UI_TOOLS_DIR } from "./control-ai-bot-ui.ts";
+import { spawnUi, stopUi } from "./ui-process.ts";
 
-const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const binary = resolveAgentBrowserBinary({ dataDir: UI_TOOLS_DIR, env: process.env });
 const enabled = process.env.AI_BOT_UI_E2E === "1" || Boolean(binary);
 if (!enabled) console.info("skipping rich table composer UI e2e: set AI_BOT_UI_E2E=1 to install the pinned browser");
@@ -68,14 +67,10 @@ const PROBE = `(() => {
 
 (enabled ? it : it.skip)("the sticky table header yields to the message entry field", async () => {
   let child: ChildProcess | undefined;
-  let info: { ui: string } | undefined;
+  let info: { ui: string; botId: string; dataDir: string } | undefined;
   try {
     let stdout = "", stderr = "";
-    child = spawn(process.execPath, ["--experimental-strip-types", join(ROOT, "scripts/control-ai-bot.ts"), "ui", "launch"], {
-      cwd: ROOT,
-      env: { ...process.env, FAKE_CLAUDE_REPLIES: JSON.stringify([REPLY]), FAKE_CLAUDE_TOOL_CALLS: "[]" },
-      stdio: ["ignore", "pipe", "pipe"],
-    });
+    child = spawnUi([], process.env, { scripted: true });
     child.stdout!.on("data", (chunk: Buffer) => { stdout += String(chunk); });
     child.stderr!.on("data", (chunk: Buffer) => { stderr += String(chunk); });
     child.on("error", (error) => { stderr += error.message; });
@@ -83,6 +78,7 @@ const PROBE = `(() => {
       if (child!.exitCode !== null || child!.signalCode !== null) throw new Error(`UI launcher exited: ${stderr}`);
       try { info = JSON.parse(stdout); return Boolean(info?.ui); } catch { return false; }
     }, { timeout: binary ? 180_000 : 600_000, interval: 250 }).toBe(true);
+    writeFileSync(join(info!.dataDir, "room-plan.json"), JSON.stringify({ [info!.botId]: { reply: REPLY } }));
     const ui = (verb: string, ...args: string[]) => runControlAiBot(["ui", verb, "--ui", info!.ui, ...args]) as Promise<Record<string, any>>;
     const evaluate = async (js: string) => (await ui("eval", "--js", js)).result;
 
@@ -100,6 +96,6 @@ const PROBE = `(() => {
     const state = await probeState();
     expect(state).toMatchObject({ overlap: true, hitIsComposer: true, hitInHeader: false });
   } finally {
-    await waitForExit(child, { signal: "SIGINT", graceMs: 30_000 });
+    await stopUi(child);
   }
 }, binary ? 360_000 : 720_000);
