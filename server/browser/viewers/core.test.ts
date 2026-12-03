@@ -221,10 +221,11 @@ describe("the page fills the panel", () => {
   it("ends a drag on a still of the final size, though Chromium sends no frame for it", async () => {
     const { watch } = await setup();
     const { viewer, outputs } = await watch({ size: { width: 1600, height: 1000 } });
-    await sleep(SETTLE_MS + 50);
+    await until(() => outputs.some(output => output.type === "frame" && output.still), same(true), 5_000);
     const before = outputs.length;
-    for (const width of [1500, 1400, 1300]) await viewer.input({ type: "resize", width, height: 900 });
-    await sleep(SETTLE_MS + 100);
+    await Promise.all([1500, 1400, 1300].map(width => viewer.input({ type: "resize", width, height: 900 })));
+    await until(() => outputs.slice(before).some(output => output.type === "frame" && output.still
+      && output.metadata.deviceWidth === 1300 && output.metadata.deviceHeight === 900), same(true), 5_000);
     const stills = outputs.slice(before).filter((output): output is Extract<ViewerOutput, { type: "frame" }> => output.type === "frame" && output.still);
     expect(stills).toHaveLength(1);
     expect(stills[0]!.metadata).toMatchObject({ deviceWidth: 1300, deviceHeight: 900 });

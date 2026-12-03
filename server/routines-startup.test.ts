@@ -44,7 +44,7 @@ it("recovers queued/due work and a waiting routine's imported hand-off after res
     })).routine;
     const cron = (await api("POST", "/api/routines", {
       name: "Cron due at startup", prompt: "Recover one cron run, not every missed minute", botId: cronBot.id,
-      enabled: false,
+      enabled: false, timing: { type: "exact" },
       schedule: { type: "cron", expression: "*/5 * * * *", timeZone: "UTC" },
     })).routine;
     const manual = (await api("POST", "/api/routines", {
