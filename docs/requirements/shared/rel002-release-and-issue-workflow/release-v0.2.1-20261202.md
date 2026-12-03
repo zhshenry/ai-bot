@@ -2,6 +2,35 @@
 
 用户授权将当前本地新功能及其他分支独立内容全部合入 main，发布 Windows x64 v0.2.1。
 
+## v0.2.1 最终发行结果（2026-12-03）
+
+已于北京时间 2026-12-03 21:39 正式发布 [AI Bot v0.2.1](https://github.com/zhshenry/ai-bot/releases/tag/v0.2.1)。全部应用功能合入 main，发行标签固定为 `0eebe912508d81c38f816163f62faae9a9d907ea»；后续验收器与文档提交不改变标签或安装包。
+
+| 检查 | 实际结果 | 来源 |
+| --- | --- | --- |
+| 完整 Windows 回归 | 38,996 通过、0 失败、1,080 跳过、3 项待办；八分片来自同一 run/attempt | [候选验收 47084575972](https://github.com/zhshenry/ai-bot/actions/runs/47084575972) |
+| main 再验收 | 同一发行 SHA 的八分片、类型、Lint、本地化、对比度、原生 Electron、打包服务、迁移、构建、真实安装与 18 组隔离实窗均通过 | [main 验收 47089481752](https://github.com/zhshenry/ai-bot/actions/runs/47089481752) |
+| 必需 CI | `CI» 汇总门禁通过；补充 renderer smoke 超时取消，不能算作通过 | [CI 47089481880](https://github.com/zhshenry/ai-bot/actions/runs/47089481880) |
+| 草稿实际字节 | 四项文件完整下载，SHA256/SHA512 通过；刚下载的安装器在一次性 Windows runner 安装、启动、读写便利贴及重启持久化通过 | [草稿安装 47094849904](https://github.com/zhshenry/ai-bot/actions/runs/47094849904) |
+| 正式公开下载与安装 | 从公开 URL 重新完整下载四项并校验；同一安装器再完成真实安装与重启持久化 | [公开安装 47118249606](https://github.com/zhshenry/ai-bot/actions/runs/47118249606) |
+| v0.2.0 → v0.2.1 | 旧正式版内置 updater 下载、安装并自动启动新版；再次读到同一原便利贴内容与 ID | [完整升级 47119310292](https://github.com/zhshenry/ai-bot/actions/runs/47119310292) |
+
+真实安装及跨版本更新只在一次性 GitHub Windows runner 执行，没有在用户 Windows 账号运行 NSIS 验收。18 组界面取证使用真实隔离 Electron 窗口、构建后的 renderer 和仓库假模型，不等同于真实厂商服务任务验收。
+
+安装器 SHA256：`03763b01e03740c90a3808f99b4fee797f091de607b59520c9614197f150c466»。安装后 app.asar SHA256：`dc4ff529cdc25dc82aaeab50ae806c9ca3c645989a838d75414a33cd47e823e1»。只发布 Setup、blockmap、latest.yml 和 SHA256SUMS.txt 四项，没有便携 ZIP；旧正式版资产保持原样。
+
+第一次公开升级 [47118266078](https://github.com/zhshenry/ai-bot/actions/runs/47118266078) 已观察到下载、安装和自动重启，但验证器的 taskkill 因已结束的子进程返回非零，最后的数据读回尚未执行，因此该轮保留失败。验收器修正只在已确认原应用退出后容忍该返回值，并继续等待原工作区服务退出；应用仍存活或服务未退出仍失败。通过轮的 candidate 为上述发行 SHA，verifier 为 `b0722d04de1c622221347c54e8084e33b3daaec4»，没有重建或替换安装包。
+
+草稿与公开下载的真实远端字节证据均来自 Actions。本机网络下载副本曾间歇停顿；本地发布脚本所用缓存来自同字节的已验收构建，已逐项对照远端 digest 和实际 CI 下载日志。缓存命中不作为本机重新下载通过的证据。
+
+同一发行候选有两次完整 Windows 运行，次数不与测试通过数相加。runner 镜像补丁不完全一致，未跨镜像复用结果；相同完整环境的重复次数和首次发版阶段发现的过时期望总数未形成可靠聚合，不将所有历史失败归为过时断言。各轮失败与修正按下文原记录保留。
+
+待补范围：WeLink 公司内网、未实测的厂商真实账号和硬件能力、GrokBot 调度提示及反馈接管，分别沿用原专项状态。补充浏览器 renderer 套件仍有旧页面入口、CLI 主聊天预期与清理方式待迁移；当前不能宣称所有 UI 套件绿色。已通过的全量 Windows、真实安装和跨版本更新结果不覆盖这些未验收范围。
+
+发布后仅修正验证工具：浏览器输入改读真实 Pi 工具事件，使用当前快照捕获元素引用；模型连接验证改用 Pi 编辑页并核对密码字段、凭据引用、失败保留和取消；执行记录验证通过当前技术详情入口继续覆盖命令、失败、Events 与 Raw；Windows 启停使用 IPC 清理隔离夹具。补充两文件共 8 项联合通过、0 跳过，类型与 Lint 通过，见 [原始结果](evidence/v0.2.1-20261203/postrelease-ui-tests.json)。验证提交为 `6d8f6e2ff174f6f9479aa9fe995bcc8a418099cf»；其他补充旧 renderer 用例尚未全部复验，不能将该结果扩为整个套件通过。
+
+原始小型报告及公开下载哈希见 [发行证据](evidence/v0.2.1-20261203/release-summary.json)、[全量汇总](evidence/v0.2.1-20261203/windows-suite-summary.json)、[真实安装](evidence/v0.2.1-20261203/published-installed-acceptance.json)、[完整升级](evidence/v0.2.1-20261203/upgrade.json)和 [18 组隔离实窗](evidence/v0.2.1-20261203/island-feedback-ui.json)。
+
 整合以 v0.2.0 的 ae94db3e799bc9ca41f98a88979ecbc3a25ba3e5 为基线，纳入本地功能快照 2b2780d802a3b70b5b0e14abc932caa3b3d49b61，以及升级验收分支的四个提交。原始工作目录和其他工作树保留核对记录。
 
 ## 范围与当前阶段

@@ -92,3 +92,5 @@ pnpm release:verify
 本轮发布授权来自用户明确要求「把所有新功能合入主分支，并发布 v0.2.1」。整合候选包含本地功能快照、v0.2.0 修正和独立升级验收分支。
 
 已发布后在 release-verification 工作流设置 upgrade=true、from_tag=v0.2.0，并提供刚下载草稿安装器的 installed-acceptance.json 中 installedBundleSha256，验证旧安装版下载、替换安装包、自动重启及原便利贴 ID。默认 upgrade=false 执行完整下载与真实安装验收。
+
+2026-12-03：v0.2.1 已按上述四项资产正式发布，公开下载、真实安装及 v0.2.0 自动更新和原便利贴 ID 持久化通过；见[准确 SHA、run/attempt 与原始报告](../requirements/shared/rel002-release-and-issue-workflow/release-v0.2.1-20261202.md#v021-最终发行结果2026-12-03)。首次升级因验证器清理进程报错失败，修正后以独立 verifier 重跑通过，正式资产未重建。

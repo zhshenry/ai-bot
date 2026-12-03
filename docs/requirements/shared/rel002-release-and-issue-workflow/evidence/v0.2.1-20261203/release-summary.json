@@ -1,0 +1,75 @@
+{
+  "version": "0.2.1",
+  "releasedAt": "2026-12-03T13:39:24Z",
+  "source": "0eebe912508d81c38f816163f62faae9a9d907ea",
+  "release": "https://github.com/zhshenry/ai-bot/releases/tag/v0.2.1",
+  "assets": [
+    {
+      "name": "AI-Bot-0.2.1-setup.exe",
+      "size": 263614093,
+      "sha256": "03763b01e03740c90a3808f99b4fee797f091de607b59520c9614197f150c466"
+    },
+    {
+      "name": "AI-Bot-0.2.1-setup.exe.blockmap",
+      "size": 267524,
+      "sha256": "6bdb0633562f7b3a5ef096a82c21e9d8eaf18890d30ec1d017390bd086a45fdf"
+    },
+    {
+      "name": "latest.yml",
+      "size": 341,
+      "sha256": "0c8d95ddbfaada6107c186027c2ebecc3964fd34fba634b77712c4976164376a"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "size": 264,
+      "sha256": "b8dcb71056dd6f6b620011e0a7149da4fbb96e78f07ede4f17cb84225021e273"
+    }
+  ],
+  "windows": {
+    "candidateRun": 47084575972,
+    "mainRun": 47089481752,
+    "passed": 38996,
+    "failed": 0,
+    "skipped": 1080,
+    "todo": 3,
+    "countsNotSummedAcrossRuns": true
+  },
+  "requiredCI": {
+    "run": 47089481880,
+    "gate": "CI",
+    "conclusion": "success",
+    "advisoryRenderer": "cancelled after timeout; not a passing verification"
+  },
+  "draftInstallation": {
+    "run": 47094849904,
+    "attempt": 1,
+    "conclusion": "success"
+  },
+  "publicInstallation": {
+    "run": 47118249606,
+    "attempt": 1,
+    "conclusion": "success"
+  },
+  "publicUpgrade": {
+    "run": 47119310292,
+    "attempt": 1,
+    "conclusion": "success",
+    "verifier": "b0722d04de1c622221347c54e8084e33b3daaec4"
+  },
+  "boundaries": [
+    "WeLink intranet and real external vendor or hardware acceptance remain separate",
+    "The initial supplementary browser renderer suite did not pass",
+    "Local draft cache came from the matching accepted build; actual remote draft and public downloads were independently verified by Actions"
+  ],
+  "postReleaseUIVerifier": {
+    "commit": "6d8f6e2ff174f6f9479aa9fe995bcc8a418099cf",
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "typecheck": "passed",
+    "lint": "passed",
+    "environment": "isolated Windows browser fixture; agent-browser 0.45.0; bundled Chrome 153.0.8010.47",
+    "shippedRuntimeUnchanged": true,
+    "otherSupplementaryRendererCases": "not all rerun"
+  }
+}
