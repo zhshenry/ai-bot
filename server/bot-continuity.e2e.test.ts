@@ -1,3 +1,4 @@
+import { piInstructions } from "./testing/launch-note.ts";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
@@ -31,7 +32,7 @@ it("keeps ordinary work out of setup and carries explicit bot defaults and file 
   const receipt = () => {
     const dump = JSON.parse(readFileSync(fixture.turnTracePath, "utf8"));
     // Never retain the launch environment/MCP config: it holds fixture tokens.
-    const result = { model: dump.model, system: dump.systemPrompt as string, prompt: dump.text };
+    const result = { model: dump.model, system: piInstructions(dump), prompt: dump.text };
     evidence.push({ receipt: result });
     return result;
   };

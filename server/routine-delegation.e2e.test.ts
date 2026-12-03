@@ -1,3 +1,4 @@
+import { piInstructions } from "./testing/launch-note.ts";
 import { readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
@@ -94,11 +95,11 @@ describe("routine delegation through the isolated harness", () => {
     const peerThread = (await tasks.completedTask(peer.id, "Existing peer work")).threadId as string;
     unlinkSync(file(peerThread, "json"));
     await control(["send", "--bot", peer.id, "--task", peerThread, "--text", "An existing task occupies the peer."]);
-    expect((await dump(peerThread)).systemPrompt).not.toContain("Execute this routine now:");
+    expect(piInstructions(await dump(peerThread))).not.toContain("Execute this routine now:");
     const run = await start();
-    expect((await dump(run.threadId)).systemPrompt).toContain("Execute this routine now:");
-    expect((await dump(run.threadId)).systemPrompt).toContain("use coordinate_bots for required handoffs");
-    expect((await dump(run.threadId)).systemPrompt).toContain("after an accepted hand-off, end this turn for automatic resumption");
+    expect(piInstructions(await dump(run.threadId))).toContain("Execute this routine now:");
+    expect(piInstructions(await dump(run.threadId))).toContain("use coordinate_bots for required handoffs");
+    expect(piInstructions(await dump(run.threadId))).toContain("after an accepted hand-off, end this turn for automatic resumption");
     const { receipts } = await delegate(run.threadId);
     finish(run.threadId);
     await expect.poll(async () => (await runState(run.id))?.status, { timeout: 15_000 }).toBe("waiting");
@@ -118,7 +119,7 @@ describe("routine delegation through the isolated harness", () => {
     const finished = await runState(run.id);
     expect(finished.output).toContain(SETTLED);
     expect(finished.output).toContain(REPORT_FROM_PEER);
-    expect((await dump(run.threadId)).systemPrompt).toContain("Execute this routine now:");
+    expect(piInstructions(await dump(run.threadId))).toContain("Execute this routine now:");
     expect(peerWork(run.threadId)).toMatchObject({ status: "completed" });
     expect(rows().find((node) => node.id === work.parentId)?.status).toBe("completed");
     evidence.push({ waitedForBusyPeer: true, resumedRoutine: run.id, threadId: run.threadId, transcript });

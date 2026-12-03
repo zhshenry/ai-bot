@@ -29,11 +29,20 @@ function withoutLeadingTurnClock(suffix: string): string {
  * an instruction surface. User copies and unproven inputs fail closed. */
 function volatileInstructions(prompt: string, messages: WorldSnapshot["threads"][string]): string {
   try {
-    const envelope = JSON.parse(prompt) as { type?: string; message?: { role?: string; content?: unknown } };
-    const content = envelope?.message?.content;
-    if (envelope?.type !== "user" || envelope.message?.role !== "user" || typeof content !== "string") return "";
+    const envelope = JSON.parse(prompt) as { type?: string; role?: string; content?: unknown; message?: { role?: string; content?: unknown } };
+    const message = envelope?.type === "user" ? envelope.message : envelope?.role === "user" ? envelope : undefined;
+    const content = message?.content;
+    if (message?.role !== "user" || typeof content !== "string") return "";
     if (messages.some(message => message.role === "user" && message.text === content)) return "";
     const prefix = "<system-reminder>\nThis part of your instructions changed since this session started. It replaces the earlier copy:\n\n";
+    const pi = "Context from AI Bot updated since this conversation started; it replaces any earlier copy:\n\n";
+    if (content.startsWith(pi)) {
+      const end = content.indexOf("\n\n" + TURN_CLOCK_LEAD, pi.length);
+      if (end === -1) return "";
+      const suffix = withoutLeadingTurnClock(content.slice(end));
+      if (!messages.some(message => message.role === "user" && typeof message.text === "string" && suffix === "\n\n" + message.text)) return "";
+      return content.slice(pi.length, end);
+    }
     if (!content.startsWith(prefix)) return "";
     const closing = "\n</system-reminder>";
     const end = content.indexOf(closing, prefix.length);

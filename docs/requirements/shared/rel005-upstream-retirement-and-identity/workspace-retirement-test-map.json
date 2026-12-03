@@ -94,43 +94,56 @@
     "server/team-refused-handoff.e2e.test.ts",
     "server/team-protocol.e2e.test.ts",
     "server/question-cards.e2e.test.ts",
-    "server/question-routing.e2e.test.ts"
+    "server/question-routing.e2e.test.ts",
+    "scripts/testing/one-workspace-ui.e2e.test.ts",
+    "server/team-small-fixes.e2e.test.ts"
   ],
   "currentCoverage": [
-    "server/retired-workspaces.e2e.test.ts",
+    "electron/preload.node-test.mjs",
+    "electron/retired-workspaces.node-test.mjs",
+    "scripts/testing/rail-profile-ui.e2e.test.ts",
+    "server/acp-context-reports.e2e.test.ts",
+    "server/acp-recovery.e2e.test.ts",
+    "server/agents-bridge.e2e.test.ts",
+    "server/bot-api.e2e.test.ts",
+    "server/check-work-restart.e2e.test.ts",
+    "server/check-work.e2e.test.ts",
+    "server/claude-turn-failures.e2e.test.ts",
+    "server/computer-engine-removal.e2e.test.ts",
+    "server/credential-store.test.ts",
+    "server/cursor-reply-failure.e2e.test.ts",
+    "server/drivers/acp/opencode-cloud.test.ts",
+    "server/drivers/pi-agent.test.ts",
+    "server/handoff-stop.e2e.test.ts",
+    "server/host/cloud-lending-turns.test.ts",
+    "server/host/conversation-shares.test.ts",
+    "server/host/lending-handoff-answers.test.ts",
+    "server/host/no-terminal.test.ts",
+    "server/host/person-inbox.test.ts",
+    "server/host/question-routing.test.ts",
+    "server/host/refused-handoffs.test.ts",
+    "server/host/self-threads.test.ts",
+    "server/late-question-source.e2e.test.ts",
+    "server/late-question-today.e2e.test.ts",
     "server/legacy-workspace-history.e2e.test.ts",
     "server/legacy-workspace-history.test.ts",
-    "server/pi-runtime-migration.test.ts",
     "server/lending-memory.test.ts",
-    "server/host/cloud-lending-turns.test.ts",
-    "server/host/lending-handoff-answers.test.ts",
-    "server/host/conversation-shares.test.ts",
-    "server/transcript-fence-export.e2e.test.ts",
-    "electron/retired-workspaces.node-test.mjs",
-    "electron/preload.node-test.mjs",
-    "server/starter-bots.e2e.test.ts",
-    "server/bot-api.e2e.test.ts",
-    "server/check-work.e2e.test.ts",
-    "server/check-work-restart.e2e.test.ts",
+    "server/limit-reset.e2e.test.ts",
     "server/notification-read.e2e.test.ts",
-    "server/routes/notifications.test.ts",
-    "server/routes/notifications-admin.test.ts",
-    "server/host/no-terminal.test.ts",
-    "server/drivers/pi-agent.test.ts",
-    "server/credential-store.test.ts",
-    "server/drivers/acp/opencode-cloud.test.ts",
-    "server/self-threads.e2e.test.ts",
-    "server/host/self-threads.test.ts",
-    "server/host/refused-handoffs.test.ts",
-    "server/handoff-stop.e2e.test.ts",
+    "server/openai-compat-vm.e2e.test.ts",
     "server/person-names.e2e.test.ts",
-    "server/host/person-inbox.test.ts",
+    "server/pi-runtime-migration.test.ts",
     "server/place-inbox.e2e.test.ts",
-    "server/room-question-tasks.e2e.test.ts",
     "server/question-card-typed-line.e2e.test.ts",
-    "server/host/question-routing.test.ts",
-    "server/late-question-today.e2e.test.ts",
-    "server/late-question-source.e2e.test.ts"
+    "server/replay-tool-history.e2e.test.ts",
+    "server/retired-workspaces.e2e.test.ts",
+    "server/room-question-tasks.e2e.test.ts",
+    "server/routes/notifications-admin.test.ts",
+    "server/routes/notifications.test.ts",
+    "server/self-threads.e2e.test.ts",
+    "server/starter-bots.e2e.test.ts",
+    "server/transcript-fence-export.e2e.test.ts",
+    "server/warm-summary.e2e.test.ts"
   ],
   "retained": "Local Bot groups and coordination, CLI applications, MCP, Gmail/GitHub, private Docker/Podman desktops, Boat desktop environments and historical reading/export",
   "retiredCases": [
@@ -1218,6 +1231,448 @@
       "file": "server/outside-lineage.e2e.test.ts",
       "boundary": "Retired hosted workspace contexts are replaced by local webhook provenance and Chief handoff checks. A webhook cannot invoke a slash skill or raise the receiving Bot approval level.",
       "report": "pi-workflow-consolidated.json"
+    }
+  ],
+  "retiredUiWorkflowAssertions": [
+    {
+      "file": "scripts/testing/one-workspace-ui.e2e.test.ts",
+      "title": "before the move, My Cloud asked for while the Admin sets it up shows Setting up My Cloud… and is never looked up; it opens by itself once ready",
+      "reason": "This integration requires retired hosted multi-user workspace, Cloud account or lending services. Local UI, profile isolation, access policy and historical export coverage were verified before removal.",
+      "replacement": [
+        "src/components/PlacesRail.test.ts",
+        "src/components/PlacesRail.frame.test.ts",
+        "src/components/PlaceAddSheet.test.ts",
+        "src/components/DesktopWorkspaceSwitcher.home.test.ts",
+        "scripts/testing/rail-profile-ui.e2e.test.ts",
+        "electron/local-profiles.node-test.mjs",
+        "electron/home-window-profile.node-test.mjs",
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/managed-policy.test.ts",
+        "server/cloud-team-policy.test.ts",
+        "server/workspace-backup-policy.test.ts"
+      ]
+    },
+    {
+      "file": "scripts/testing/one-workspace-ui.e2e.test.ts",
+      "title": "before the move, a brand-new My Cloud whose name isn't found yet keeps Setting up My Cloud… and opens by itself once found, past the window's host cache",
+      "reason": "This integration requires retired hosted multi-user workspace, Cloud account or lending services. Local UI, profile isolation, access policy and historical export coverage were verified before removal.",
+      "replacement": [
+        "src/components/PlacesRail.test.ts",
+        "src/components/PlacesRail.frame.test.ts",
+        "src/components/PlaceAddSheet.test.ts",
+        "src/components/DesktopWorkspaceSwitcher.home.test.ts",
+        "scripts/testing/rail-profile-ui.e2e.test.ts",
+        "electron/local-profiles.node-test.mjs",
+        "electron/home-window-profile.node-test.mjs",
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/managed-policy.test.ts",
+        "server/cloud-team-policy.test.ts",
+        "server/workspace-backup-policy.test.ts"
+      ]
+    },
+    {
+      "file": "scripts/testing/one-workspace-ui.e2e.test.ts",
+      "title": "someone with no Cloud move sees this computer's page as before, and the window never asks My Cloud",
+      "reason": "This integration requires retired hosted multi-user workspace, Cloud account or lending services. Local UI, profile isolation, access policy and historical export coverage were verified before removal.",
+      "replacement": [
+        "src/components/PlacesRail.test.ts",
+        "src/components/PlacesRail.frame.test.ts",
+        "src/components/PlaceAddSheet.test.ts",
+        "src/components/DesktopWorkspaceSwitcher.home.test.ts",
+        "scripts/testing/rail-profile-ui.e2e.test.ts",
+        "electron/local-profiles.node-test.mjs",
+        "electron/home-window-profile.node-test.mjs",
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/managed-policy.test.ts",
+        "server/cloud-team-policy.test.ts",
+        "server/workspace-backup-policy.test.ts"
+      ]
+    },
+    {
+      "file": "scripts/testing/one-workspace-ui.e2e.test.ts",
+      "title": "this computer's frozen copy serves only its screen, never the workspace",
+      "reason": "This integration requires retired hosted multi-user workspace, Cloud account or lending services. Local UI, profile isolation, access policy and historical export coverage were verified before removal.",
+      "replacement": [
+        "src/components/PlacesRail.test.ts",
+        "src/components/PlacesRail.frame.test.ts",
+        "src/components/PlaceAddSheet.test.ts",
+        "src/components/DesktopWorkspaceSwitcher.home.test.ts",
+        "scripts/testing/rail-profile-ui.e2e.test.ts",
+        "electron/local-profiles.node-test.mjs",
+        "electron/home-window-profile.node-test.mjs",
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/managed-policy.test.ts",
+        "server/cloud-team-policy.test.ts",
+        "server/workspace-backup-policy.test.ts"
+      ]
+    },
+    {
+      "file": "scripts/testing/one-workspace-ui.e2e.test.ts",
+      "title": "launching with My Cloud asleep shows Waking My Cloud…, then the page",
+      "reason": "This integration requires retired hosted multi-user workspace, Cloud account or lending services. Local UI, profile isolation, access policy and historical export coverage were verified before removal.",
+      "replacement": [
+        "src/components/PlacesRail.test.ts",
+        "src/components/PlacesRail.frame.test.ts",
+        "src/components/PlaceAddSheet.test.ts",
+        "src/components/DesktopWorkspaceSwitcher.home.test.ts",
+        "scripts/testing/rail-profile-ui.e2e.test.ts",
+        "electron/local-profiles.node-test.mjs",
+        "electron/home-window-profile.node-test.mjs",
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/managed-policy.test.ts",
+        "server/cloud-team-policy.test.ts",
+        "server/workspace-backup-policy.test.ts"
+      ]
+    },
+    {
+      "file": "scripts/testing/one-workspace-ui.e2e.test.ts",
+      "title": "a lapsed cookie signs in again by itself, with no pairing page, back where it was",
+      "reason": "This integration requires retired hosted multi-user workspace, Cloud account or lending services. Local UI, profile isolation, access policy and historical export coverage were verified before removal.",
+      "replacement": [
+        "src/components/PlacesRail.test.ts",
+        "src/components/PlacesRail.frame.test.ts",
+        "src/components/PlaceAddSheet.test.ts",
+        "src/components/DesktopWorkspaceSwitcher.home.test.ts",
+        "scripts/testing/rail-profile-ui.e2e.test.ts",
+        "electron/local-profiles.node-test.mjs",
+        "electron/home-window-profile.node-test.mjs",
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/managed-policy.test.ts",
+        "server/cloud-team-policy.test.ts",
+        "server/workspace-backup-policy.test.ts"
+      ]
+    },
+    {
+      "file": "scripts/testing/one-workspace-ui.e2e.test.ts",
+      "title": "an ended Admin grant with a lapsed session shows one Sign in, and My Cloud opens by itself once signed in",
+      "reason": "This integration requires retired hosted multi-user workspace, Cloud account or lending services. Local UI, profile isolation, access policy and historical export coverage were verified before removal.",
+      "replacement": [
+        "src/components/PlacesRail.test.ts",
+        "src/components/PlacesRail.frame.test.ts",
+        "src/components/PlaceAddSheet.test.ts",
+        "src/components/DesktopWorkspaceSwitcher.home.test.ts",
+        "scripts/testing/rail-profile-ui.e2e.test.ts",
+        "electron/local-profiles.node-test.mjs",
+        "electron/home-window-profile.node-test.mjs",
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/managed-policy.test.ts",
+        "server/cloud-team-policy.test.ts",
+        "server/workspace-backup-policy.test.ts"
+      ]
+    },
+    {
+      "file": "scripts/testing/one-workspace-ui.e2e.test.ts",
+      "title": "with the network down the offline screen shows within 3 s, and goes away by itself",
+      "reason": "This integration requires retired hosted multi-user workspace, Cloud account or lending services. Local UI, profile isolation, access policy and historical export coverage were verified before removal.",
+      "replacement": [
+        "src/components/PlacesRail.test.ts",
+        "src/components/PlacesRail.frame.test.ts",
+        "src/components/PlaceAddSheet.test.ts",
+        "src/components/DesktopWorkspaceSwitcher.home.test.ts",
+        "scripts/testing/rail-profile-ui.e2e.test.ts",
+        "electron/local-profiles.node-test.mjs",
+        "electron/home-window-profile.node-test.mjs",
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/managed-policy.test.ts",
+        "server/cloud-team-policy.test.ts",
+        "server/workspace-backup-policy.test.ts"
+      ]
+    },
+    {
+      "file": "scripts/testing/one-workspace-ui.e2e.test.ts",
+      "title": "notifications are allowed for My Cloud's page and this computer's, never another server's",
+      "reason": "This integration requires retired hosted multi-user workspace, Cloud account or lending services. Local UI, profile isolation, access policy and historical export coverage were verified before removal.",
+      "replacement": [
+        "src/components/PlacesRail.test.ts",
+        "src/components/PlacesRail.frame.test.ts",
+        "src/components/PlaceAddSheet.test.ts",
+        "src/components/DesktopWorkspaceSwitcher.home.test.ts",
+        "scripts/testing/rail-profile-ui.e2e.test.ts",
+        "electron/local-profiles.node-test.mjs",
+        "electron/home-window-profile.node-test.mjs",
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/managed-policy.test.ts",
+        "server/cloud-team-policy.test.ts",
+        "server/workspace-backup-policy.test.ts"
+      ]
+    },
+    {
+      "file": "scripts/testing/one-workspace-ui.e2e.test.ts",
+      "title": "chat links and the Settings key open on My Cloud's page",
+      "reason": "This integration requires retired hosted multi-user workspace, Cloud account or lending services. Local UI, profile isolation, access policy and historical export coverage were verified before removal.",
+      "replacement": [
+        "src/components/PlacesRail.test.ts",
+        "src/components/PlacesRail.frame.test.ts",
+        "src/components/PlaceAddSheet.test.ts",
+        "src/components/DesktopWorkspaceSwitcher.home.test.ts",
+        "scripts/testing/rail-profile-ui.e2e.test.ts",
+        "electron/local-profiles.node-test.mjs",
+        "electron/home-window-profile.node-test.mjs",
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/managed-policy.test.ts",
+        "server/cloud-team-policy.test.ts",
+        "server/workspace-backup-policy.test.ts"
+      ]
+    },
+    {
+      "file": "scripts/testing/one-workspace-ui.e2e.test.ts",
+      "title": "a new version of My Cloud reloads its page at a quiet moment, and only then",
+      "reason": "This integration requires retired hosted multi-user workspace, Cloud account or lending services. Local UI, profile isolation, access policy and historical export coverage were verified before removal.",
+      "replacement": [
+        "src/components/PlacesRail.test.ts",
+        "src/components/PlacesRail.frame.test.ts",
+        "src/components/PlaceAddSheet.test.ts",
+        "src/components/DesktopWorkspaceSwitcher.home.test.ts",
+        "scripts/testing/rail-profile-ui.e2e.test.ts",
+        "electron/local-profiles.node-test.mjs",
+        "electron/home-window-profile.node-test.mjs",
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/managed-policy.test.ts",
+        "server/cloud-team-policy.test.ts",
+        "server/workspace-backup-policy.test.ts"
+      ]
+    },
+    {
+      "file": "scripts/testing/one-workspace-ui.e2e.test.ts",
+      "title": "with a team in the session the switcher lists My Cloud and Acme; choosing Acme pairs through the Admin's team route, opens the team's page, and is remembered after a relaunch",
+      "reason": "This integration requires retired hosted multi-user workspace, Cloud account or lending services. Local UI, profile isolation, access policy and historical export coverage were verified before removal.",
+      "replacement": [
+        "src/components/PlacesRail.test.ts",
+        "src/components/PlacesRail.frame.test.ts",
+        "src/components/PlaceAddSheet.test.ts",
+        "src/components/DesktopWorkspaceSwitcher.home.test.ts",
+        "scripts/testing/rail-profile-ui.e2e.test.ts",
+        "electron/local-profiles.node-test.mjs",
+        "electron/home-window-profile.node-test.mjs",
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/managed-policy.test.ts",
+        "server/cloud-team-policy.test.ts",
+        "server/workspace-backup-policy.test.ts"
+      ]
+    },
+    {
+      "file": "scripts/testing/one-workspace-ui.e2e.test.ts",
+      "title": "a lapsed cookie on the team's page signs in again through the team route, and the team's Cloud being unreachable shows the screen named Acme while My Cloud keeps working",
+      "reason": "This integration requires retired hosted multi-user workspace, Cloud account or lending services. Local UI, profile isolation, access policy and historical export coverage were verified before removal.",
+      "replacement": [
+        "src/components/PlacesRail.test.ts",
+        "src/components/PlacesRail.frame.test.ts",
+        "src/components/PlaceAddSheet.test.ts",
+        "src/components/DesktopWorkspaceSwitcher.home.test.ts",
+        "scripts/testing/rail-profile-ui.e2e.test.ts",
+        "electron/local-profiles.node-test.mjs",
+        "electron/home-window-profile.node-test.mjs",
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/managed-policy.test.ts",
+        "server/cloud-team-policy.test.ts",
+        "server/workspace-backup-policy.test.ts"
+      ]
+    },
+    {
+      "file": "scripts/testing/one-workspace-ui.e2e.test.ts",
+      "title": "signed out, the team shows one Sign in named Acme",
+      "reason": "This integration requires retired hosted multi-user workspace, Cloud account or lending services. Local UI, profile isolation, access policy and historical export coverage were verified before removal.",
+      "replacement": [
+        "src/components/PlacesRail.test.ts",
+        "src/components/PlacesRail.frame.test.ts",
+        "src/components/PlaceAddSheet.test.ts",
+        "src/components/DesktopWorkspaceSwitcher.home.test.ts",
+        "scripts/testing/rail-profile-ui.e2e.test.ts",
+        "electron/local-profiles.node-test.mjs",
+        "electron/home-window-profile.node-test.mjs",
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/managed-policy.test.ts",
+        "server/cloud-team-policy.test.ts",
+        "server/workspace-backup-policy.test.ts"
+      ]
+    },
+    {
+      "file": "scripts/testing/one-workspace-ui.e2e.test.ts",
+      "title": "on the team's page the window signs in again before the hour is out without moving the page; the Admin refusing that (removed) drops Acme at once",
+      "reason": "This integration requires retired hosted multi-user workspace, Cloud account or lending services. Local UI, profile isolation, access policy and historical export coverage were verified before removal.",
+      "replacement": [
+        "src/components/PlacesRail.test.ts",
+        "src/components/PlacesRail.frame.test.ts",
+        "src/components/PlaceAddSheet.test.ts",
+        "src/components/DesktopWorkspaceSwitcher.home.test.ts",
+        "scripts/testing/rail-profile-ui.e2e.test.ts",
+        "electron/local-profiles.node-test.mjs",
+        "electron/home-window-profile.node-test.mjs",
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/managed-policy.test.ts",
+        "server/cloud-team-policy.test.ts",
+        "server/workspace-backup-policy.test.ts"
+      ]
+    },
+    {
+      "file": "scripts/testing/one-workspace-ui.e2e.test.ts",
+      "title": "removed from the team: after the next session check Acme is gone from the switcher, My Cloud opens, and one line says so",
+      "reason": "This integration requires retired hosted multi-user workspace, Cloud account or lending services. Local UI, profile isolation, access policy and historical export coverage were verified before removal.",
+      "replacement": [
+        "src/components/PlacesRail.test.ts",
+        "src/components/PlacesRail.frame.test.ts",
+        "src/components/PlaceAddSheet.test.ts",
+        "src/components/DesktopWorkspaceSwitcher.home.test.ts",
+        "scripts/testing/rail-profile-ui.e2e.test.ts",
+        "electron/local-profiles.node-test.mjs",
+        "electron/home-window-profile.node-test.mjs",
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/managed-policy.test.ts",
+        "server/cloud-team-policy.test.ts",
+        "server/workspace-backup-policy.test.ts"
+      ]
+    },
+    {
+      "file": "server/team-small-fixes.e2e.test.ts",
+      "title": "a bot shared with other people: Support is told that Ada looks after Sales, and Mira hears it in plain words",
+      "reason": "This integration requires retired hosted multi-user workspace, Cloud account or lending services. Local UI, profile isolation, access policy and historical export coverage were verified before removal.",
+      "replacement": [
+        "src/components/PlacesRail.test.ts",
+        "src/components/PlacesRail.frame.test.ts",
+        "src/components/PlaceAddSheet.test.ts",
+        "src/components/DesktopWorkspaceSwitcher.home.test.ts",
+        "scripts/testing/rail-profile-ui.e2e.test.ts",
+        "electron/local-profiles.node-test.mjs",
+        "electron/home-window-profile.node-test.mjs",
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/managed-policy.test.ts",
+        "server/cloud-team-policy.test.ts",
+        "server/workspace-backup-policy.test.ts"
+      ]
+    },
+    {
+      "file": "server/team-small-fixes.e2e.test.ts",
+      "title": "a lent computer: a team's bot hears the team's one line, not a personal Cloud's words",
+      "reason": "This integration requires retired hosted multi-user workspace, Cloud account or lending services. Local UI, profile isolation, access policy and historical export coverage were verified before removal.",
+      "replacement": [
+        "src/components/PlacesRail.test.ts",
+        "src/components/PlacesRail.frame.test.ts",
+        "src/components/PlaceAddSheet.test.ts",
+        "src/components/DesktopWorkspaceSwitcher.home.test.ts",
+        "scripts/testing/rail-profile-ui.e2e.test.ts",
+        "electron/local-profiles.node-test.mjs",
+        "electron/home-window-profile.node-test.mjs",
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/managed-policy.test.ts",
+        "server/cloud-team-policy.test.ts",
+        "server/workspace-backup-policy.test.ts"
+      ]
+    },
+    {
+      "file": "server/team-small-fixes.e2e.test.ts",
+      "title": "a personal place takes the person's team as a place whose bots it can name; a team's place takes no such word",
+      "reason": "This integration requires retired hosted multi-user workspace, Cloud account or lending services. Local UI, profile isolation, access policy and historical export coverage were verified before removal.",
+      "replacement": [
+        "src/components/PlacesRail.test.ts",
+        "src/components/PlacesRail.frame.test.ts",
+        "src/components/PlaceAddSheet.test.ts",
+        "src/components/DesktopWorkspaceSwitcher.home.test.ts",
+        "scripts/testing/rail-profile-ui.e2e.test.ts",
+        "electron/local-profiles.node-test.mjs",
+        "electron/home-window-profile.node-test.mjs",
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/managed-policy.test.ts",
+        "server/cloud-team-policy.test.ts",
+        "server/workspace-backup-policy.test.ts"
+      ]
+    },
+    {
+      "file": "server/team-small-fixes.e2e.test.ts",
+      "title": "a rule blocking an MCP server applies to the next thing each bot does, with no restart",
+      "reason": "This integration requires retired hosted multi-user workspace, Cloud account or lending services. Local UI, profile isolation, access policy and historical export coverage were verified before removal.",
+      "replacement": [
+        "src/components/PlacesRail.test.ts",
+        "src/components/PlacesRail.frame.test.ts",
+        "src/components/PlaceAddSheet.test.ts",
+        "src/components/DesktopWorkspaceSwitcher.home.test.ts",
+        "scripts/testing/rail-profile-ui.e2e.test.ts",
+        "electron/local-profiles.node-test.mjs",
+        "electron/home-window-profile.node-test.mjs",
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/managed-policy.test.ts",
+        "server/cloud-team-policy.test.ts",
+        "server/workspace-backup-policy.test.ts"
+      ]
+    },
+    {
+      "file": "server/team-small-fixes.e2e.test.ts",
+      "title": "the Owner's export carries the team's chats and nothing of a member's alone, in any file",
+      "reason": "This integration requires retired hosted multi-user workspace, Cloud account or lending services. Local UI, profile isolation, access policy and historical export coverage were verified before removal.",
+      "replacement": [
+        "src/components/PlacesRail.test.ts",
+        "src/components/PlacesRail.frame.test.ts",
+        "src/components/PlaceAddSheet.test.ts",
+        "src/components/DesktopWorkspaceSwitcher.home.test.ts",
+        "scripts/testing/rail-profile-ui.e2e.test.ts",
+        "electron/local-profiles.node-test.mjs",
+        "electron/home-window-profile.node-test.mjs",
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/managed-policy.test.ts",
+        "server/cloud-team-policy.test.ts",
+        "server/workspace-backup-policy.test.ts"
+      ]
+    },
+    {
+      "file": "server/team-small-fixes.e2e.test.ts",
+      "title": "a question left for a day is said in the person's own inbox chat, once the clock says so, and only there",
+      "reason": "This integration requires retired hosted multi-user workspace, Cloud account or lending services. Local UI, profile isolation, access policy and historical export coverage were verified before removal.",
+      "replacement": [
+        "src/components/PlacesRail.test.ts",
+        "src/components/PlacesRail.frame.test.ts",
+        "src/components/PlaceAddSheet.test.ts",
+        "src/components/DesktopWorkspaceSwitcher.home.test.ts",
+        "scripts/testing/rail-profile-ui.e2e.test.ts",
+        "electron/local-profiles.node-test.mjs",
+        "electron/home-window-profile.node-test.mjs",
+        "server/legacy-workspace-history.e2e.test.ts",
+        "server/managed-policy.test.ts",
+        "server/cloud-team-policy.test.ts",
+        "server/workspace-backup-policy.test.ts"
+      ]
+    }
+  ],
+  "retiredUiFixtures": [
+    "scripts/testing/one-workspace-fixture.ts"
+  ],
+  "uiReplacementVerification": {
+    "date": "2026-12-03",
+    "reports": [
+      {
+        "file": "local-profile-ui-and-retirement-boundaries.json",
+        "passed": 146,
+        "failed": 0
+      },
+      {
+        "file": "local-profiles-real-server-final.json",
+        "passed": 4,
+        "failed": 0
+      }
+    ],
+    "scope": "React DOM interactions and actual local profile servers. Packaged Electron screenshots and installation remain separate release gates."
+  },
+  "nativePrimaryMigrationBoundaries": [
+    {
+      "file": "server/claude-turn-failures.e2e.test.ts",
+      "current": "Pi delegates to a connected Claude app; weekly reset details reach the user and direct/room coordinator. Pi keeps its own conversation while each native call starts fresh.",
+      "retained": "Native stale-session recovery and rate-limit classification remain covered by driver tests."
+    },
+    {
+      "file": "server/cursor-reply-failure.e2e.test.ts",
+      "current": "Pi reports the actual failed Cursor tool result, preserves its own model connection, and can retry the native operation in the current chat or routine.",
+      "retained": "Whole-primary-turn provider retry, failure counts and Chief notification remain covered by server/routine-recovery.test.ts and server/routine-recovery.e2e.test.ts."
+    },
+    {
+      "file": "server/computer-engine-removal.e2e.test.ts",
+      "current": "Startup uses Pi, preserves history, resets unsupported permission modes, archives retired team context without executing it and requires a configured Pi connection.",
+      "retained": "CLI configuration remains available as an application; the retired Computer primary engine is rejected."
+    },
+    {
+      "file": "server/limit-reset.e2e.test.ts",
+      "current": "An actual Pi HTTP 429 and Retry-After control the persisted limit hold, once-only continuation and explicit retry. Other connections are never selected implicitly."
+    },
+    {
+      "file": "server/replay-tool-history.e2e.test.ts",
+      "current": "Pi session reconstruction obeys the replay-tool-history option; compact command/file outcomes reach the SDK, raw bodies and previews do not become replay instructions."
     }
   ]
 }

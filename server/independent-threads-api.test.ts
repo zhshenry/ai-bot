@@ -608,7 +608,7 @@ describe("independent bot tasks through the isolated control surface", () => {
     const messagesA = await control(["messages", "--bot", botId, "--task", taskA]);
     const messagesB = await control(["messages", "--bot", botId, "--task", taskB]);
     expect(JSON.stringify(messagesA.messages)).not.toContain("ONLY_B");
-    expect(JSON.stringify(messagesB.messages)).not.toContain("ONLY_A");
+    expect(JSON.stringify(messagesB.messages), JSON.stringify(messagesB.messages)).not.toContain("ONLY_A");
     expect(messagesB.messages.some((message: any) => message.role === "bot" && message.text?.includes("ONLY_B"))).toBe(true);
 
     const userA = messagesA.messages.find((message: any) => message.role === "user");

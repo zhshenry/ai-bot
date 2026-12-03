@@ -175,7 +175,7 @@ it("remembers real permission requests, scopes and revokes grants, and preserves
     await stop(bot);
     console.info(`Command allowlist real-server verification passed; isolated log: ${logPath}`);
   } finally {
-    writeFileSync(".aibot-scratch/verify-evidence/v021/command-debug.json", JSON.stringify({ evidence, logPath }));
+    writeFileSync(`${logPath}.command-debug.json`, JSON.stringify({ evidence, logPath }));
     for (const socket of sockets) socket.destroy();
     await executions.close();
     await waitForExit(restarted, { signal: "SIGTERM" });

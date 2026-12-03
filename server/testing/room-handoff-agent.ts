@@ -1,5 +1,5 @@
 // Scripted provider fixture that exercises the REAL injected agents MCP proxy.
-import { splitChangedNote, splitLaunchNote } from "./launch-note.ts";
+import { splitChangedNote, splitLaunchNote, withoutPiContext } from "./launch-note.ts";
 import { spawn } from "node:child_process";
 import { appendFileSync, readFileSync, existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -27,8 +27,9 @@ export function ownTurnText(prompt: unknown): string {
   const content = (prompt as any)?.message?.content ?? (prompt as any)?.content;
   const text = typeof content === "string" ? content
     : Array.isArray(content) ? content.map((block: any) => typeof block === "string" ? block : block?.text ?? "").join("\n") : "";
-  const replayed = text.lastIndexOf(REPLAYED_HISTORY_END);
-  return (replayed < 0 ? text : text.slice(replayed + REPLAYED_HISTORY_END.length))
+  const own = withoutPiContext(text);
+  const replayed = own.lastIndexOf(REPLAYED_HISTORY_END);
+  return (replayed < 0 ? own : own.slice(replayed + REPLAYED_HISTORY_END.length))
     .replace(/Recalled for this message[\s\S]*?\[end of recalled passages[^\]]*\]/g, "");
 }
 

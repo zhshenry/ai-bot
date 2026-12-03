@@ -1,3 +1,4 @@
+import { piInstructions } from "./testing/launch-note.ts";
 import { spawn, type ChildProcess } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { createServer, type Server } from "node:http";
@@ -750,8 +751,8 @@ describe("Group Local VM ownership on the real isolated server", () => {
         rmSync(dumpFile, { force: true }); rmSync(finishFile, { force: true });
         await api("POST", `/api/bots/${bot.id}/messages`, { text, threadId: task.threadId });
         const sent = await dump() as { systemPrompt: string };
-        expect(sent.systemPrompt).toContain("Local VM");
-        expect(sent.systemPrompt).not.toContain("You can act on the user's computer");
+        expect(piInstructions(sent)).toContain("Local VM");
+        expect(piInstructions(sent)).not.toContain("You can act on the user's computer");
         const c = computer(sent);
         expect(c).toBeTruthy();
         expect(c.args.some((arg: string) => arg.includes("container-mcp"))).toBe(true);
@@ -850,8 +851,8 @@ describe("Group Local VM ownership on the real isolated server", () => {
       expect(c).toBeTruthy();
       expect(c.env.AI_BOT_CUA_COMMAND).toBe("/fixture/cua-driver");
       expect(c.args.some((arg: string) => arg.includes("container-mcp"))).toBe(false);
-      expect(sent.systemPrompt).toContain("You can act on the user's computer");
-      expect(sent.systemPrompt).toContain("tell them it is on this computer");
+      expect(piInstructions(sent)).toContain("You can act on the user's computer");
+      expect(piInstructions(sent)).toContain("tell them it is on this computer");
       expect((await gate(c)).status).toBe(200);
       writeFileSync(finishFile, "finish");
       await idle(bots[0].id);

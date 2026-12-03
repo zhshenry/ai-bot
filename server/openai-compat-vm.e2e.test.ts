@@ -10,6 +10,7 @@ import { writeFileAtomic } from "./atomic.ts";
 import { freePortBlock } from "./testing/ports.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
 import { isTitleCall } from "./testing/title-call.ts";
+import { completionToolMessage } from "../scripts/testing/pi-fixture.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 let child: ChildProcess;
@@ -75,17 +76,10 @@ async function until<T>(read: () => T | Promise<T>, accept: (value: T) => boolea
   }
 }
 const toolNames = (request: ChatRequest | undefined) => (request?.tools ?? []).map(tool => tool.function.name);
-// The native tee is what a person pastes into a bug report, so its "out" line must carry the request's tool names.
-const nativeToolNames = (threadId: string): string[] => {
-  const file = join(nativeDir, `${threadId}.ndjson`);
+const sdkToolNames = (threadId: string): string[] => {
+  const file = join(nativeDir, "pi-prompts.jsonl");
   if (!existsSync(file)) return [];
-  const names = new Set<string>();
-  for (const line of readFileSync(file, "utf8").split("\n")) {
-    if (!line.trim()) continue;
-    const entry = JSON.parse(line) as { dir?: string; msg?: { tools?: string[] } };
-    if (entry.dir === "out") for (const name of entry.msg?.tools ?? []) names.add(name);
-  }
-  return [...names];
+  return readFileSync(file, "utf8").trim().split("\n").map(line => JSON.parse(line)).findLast(row => row.threadId === threadId)?.tools ?? [];
 };
 const idle = (botId: string) => until(() => api("GET", "/api/bots?messages=0"), s => !s.bots.find((b: any) => b.id === botId)?.busy);
 
@@ -107,9 +101,9 @@ beforeAll(async () => {
     let raw = "";
     for await (const chunk of req) raw += chunk;
     const request = JSON.parse(raw || "{}") as ChatRequest;
-    if (isTitleCall(request)) { res.statusCode = 500; return res.end(); }
+    if (isTitleCall(request) || !req.headers["x-aibot-fixture-turn"]) { res.statusCode = 500; return res.end(); }
     requests.push(request);
-    const toolResult = request.messages?.some(message => message.role === "tool");
+    const toolResult = completionToolMessage(request.messages);
     res.writeHead(200, { "content-type": "text/event-stream" });
     if (toolResult) {
       res.end(frame({ content: "Selection acknowledged; waiting for the new surface." }, "stop") + "data: [DONE]\n\n");
@@ -129,7 +123,7 @@ beforeAll(async () => {
   const upstreamPort = (upstream.address() as { port: number }).port;
 
   const data = join(fixtureHome, "data");
-  nativeDir = join(data, "native");
+  nativeDir = data;
   const ui = join(fixtureHome, "static");
   mkdirSync(data);
   mkdirSync(join(ui, "assets"), { recursive: true });
@@ -149,6 +143,7 @@ beforeAll(async () => {
   base = `http://127.0.0.1:${port}`;
   child = spawn(process.execPath, [
     "--experimental-strip-types",
+    "--import", pathToFileURL(join(ROOT, "server/testing/pi-turn-trace.mjs")).href,
     "--import", pathToFileURL(join(ROOT, "server/testing/group-local-vm-hooks.mjs")).href,
     join(ROOT, "server/index.ts"),
   ], {
@@ -156,11 +151,12 @@ beforeAll(async () => {
     env: {
       PATH: [fakebin, dirname(process.execPath), "/usr/bin", "/bin"].join(delimiter),
       HOME: fixtureHome, USERPROFILE: fixtureHome, AI_BOT_DATA_DIR: data,
+      AI_BOT_TEST_PI_TRACE: join(data, "pi-turn.json"), AI_BOT_TEST_PI_PROMPTS: join(data, "pi-prompts.jsonl"),
       AI_BOT_AGENTS_TOOL_BRIDGE: "0",
       APPDATA: join(fixtureHome, "appdata"), LOCALAPPDATA: join(fixtureHome, "localappdata"),
       TEMP: fixtureHome, TMP: fixtureHome, TMPDIR: fixtureHome,
       AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1), AI_BOT_STATIC_DIR: ui,
-      AI_BOT_TEST_VM_STATE: stateFile, AI_BOT_EXTRA_PATH: fakebin,
+      AI_BOT_TEST_VM_STATE: stateFile, AI_BOT_TEST_VM_CATALOG: join(fakebin, "podman"), AI_BOT_EXTRA_PATH: fakebin,
       AI_BOT_USER_DATA: join(fixtureHome, "user-data"),
       ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
     },
@@ -172,7 +168,7 @@ beforeAll(async () => {
     if (child.exitCode !== null) throw new Error(stderr);
     try { return (await fetch(base + "/api/health")).ok; } catch { return false; }
   }, Boolean);
-  await api("PATCH", "/api/config", { openaiCompat: { key: "fixture-key", url: `http://127.0.0.1:${upstreamPort}/v1`, model: "fixture-model" } });
+  await api("POST", "/api/instances/pi-agent", { instanceId: "pi-agent", displayName: "VM model fixture", key: "fixture-key", url: `http://127.0.0.1:${upstreamPort}/v1`, protocol: "openai-completions", models: ["fixture-model"] });
   // Chief first makes the seeded bot its team's Chief, which answers a teammate's failed run with a Problems to look at turn
   // of its own on Claude: its dump would stand in for the turn under test. Stepped down, each dump is the test's own.
   const seeded = (await api("GET", "/api/bots?messages=0")).bots.find((bot: any) => bot.chiefOfStaff);
@@ -191,14 +187,14 @@ describe("openai-compat Local VM tools", () => {
     requests.length = 0;
     const { bot } = await api("POST", "/api/bots", { name: "openai strict vm" });
     await api("PATCH", `/api/bots/${bot.id}`, { computer: "vm" });
-    await api("PATCH", `/api/bots/${bot.id}/model`, { instanceId: "openaiCompat", model: "fixture-model" });
+    await api("PATCH", `/api/bots/${bot.id}/model`, { instanceId: "pi-agent", model: "fixture-model" });
     await api("POST", `/api/bots/${bot.id}/messages`, { text: "Take a screenshot of the desktop." });
     await until(() => requests.length, count => count >= 1);
     await idle(bot.id);
     expect(toolNames(requests[0])).toContain("computer_screenshot");
     expect(toolNames(requests[0])).toContain("agents_select_computer");
-    await until(() => nativeToolNames(bot.threadId), names => names.length > 0);
-    expect(nativeToolNames(bot.threadId)).toContain("computer_screenshot");
+    await until(() => sdkToolNames(bot.threadId), names => names.length > 0);
+    expect(sdkToolNames(bot.threadId)).toContain("computer_screenshot");
   }, 60_000);
 
   it("mounts the Local VM tools on the select_computer continuation", async () => {
@@ -206,7 +202,7 @@ describe("openai-compat Local VM tools", () => {
     requests.length = 0;
     pendingSelect = null;
     const { bot } = await api("POST", "/api/bots", { name: "openai select vm" });
-    await api("PATCH", `/api/bots/${bot.id}/model`, { instanceId: "openaiCompat", model: "fixture-model" });
+    await api("PATCH", `/api/bots/${bot.id}/model`, { instanceId: "pi-agent", model: "fixture-model" });
     pendingSelect = { surface: "vm" };
     await api("POST", `/api/bots/${bot.id}/messages`, { text: "Open a browser on my Local VM." });
     try {
@@ -241,7 +237,7 @@ describe("openai-compat Local VM tools", () => {
       : "/home/ana/OneDrive/Reports";
     const { bot } = await api("POST", "/api/bots", { name: "Ada" });
     await api("PATCH", `/api/bots/${bot.id}`, { computer: "vm" });
-    await api("PATCH", `/api/bots/${bot.id}/model`, { instanceId: "openaiCompat", model: "fixture-model" });
+    await api("PATCH", `/api/bots/${bot.id}/model`, { instanceId: "pi-agent", model: "fixture-model" });
     pendingCall = { name: "agents_vm_exec", arguments: { command: `mkdir -p "${hostPath}"` } };
     await api("POST", `/api/bots/${bot.id}/messages`, { text: `Save the report into ${hostPath}.` });
     await until(() => requests.length, count => count >= 2);
@@ -253,9 +249,9 @@ describe("openai-compat Local VM tools", () => {
     expect(system).toContain("A file or folder on the person's own computer");
     expect(system).toContain("This bot works on its Private desktop, not on this computer. To use files on this computer, switch it to This computer: say so in one line, call select_computer with surface \"local\"");
     expect(system).not.toContain("Settings → Computers");
-    const answer = JSON.parse(text(requests[1]!.messages.find(message => message.role === "tool")?.content)) as { ok: boolean; result: string };
-    expect(answer.ok).toBe(false);
-    const result = answer.result;
+    const result = text(requests[1]!.messages.find(message => message.role === "tool")?.content);
+    const events = readFileSync(join(nativeDir, "pi-prompts.jsonl.tools.jsonl"), "utf8").trim().split("\n").map(line => JSON.parse(line));
+    expect(events.findLast(event => event.itemId === "pending-call")).toMatchObject({ ok: false, output: result });
     expect(result).toContain("exit code 1");
     expect(result).toContain("mkdir: cannot create directory");
     expect(result).toContain("--- note ---\nThat path is on this computer, and vm_exec runs only inside this bot's Private desktop. This bot works on its Private desktop, not on this computer. To use files on this computer, switch it to This computer: say so in one line, call select_computer with surface \"local\", then end your turn");
@@ -271,7 +267,7 @@ describe("openai-compat Local VM tools", () => {
     try {
       const { bot } = await api("POST", "/api/bots", { name: "openai empty vm" });
       await api("PATCH", `/api/bots/${bot.id}`, { computer: "vm" });
-      await api("PATCH", `/api/bots/${bot.id}/model`, { instanceId: "openaiCompat", model: "fixture-model" });
+      await api("PATCH", `/api/bots/${bot.id}/model`, { instanceId: "pi-agent", model: "fixture-model" });
       await api("POST", `/api/bots/${bot.id}/messages`, { text: "Take a screenshot of the desktop." });
       const messages = async () => (await api("GET", "/api/bots")).bots.find((item: any) => item.id === bot.id).messages;
       const shown = await until(messages, list => list.some((message: any) => message.kind === "digest"));
@@ -282,17 +278,15 @@ describe("openai-compat Local VM tools", () => {
     }
   }, 60_000);
 
-  it("mounts the Local VM for a claudeAgent control on the same surface", async () => {
+  it("mounts the Local VM for the default Pi Bot on the same surface", async () => {
     vmState({ containers: [] });
-    const { bot } = await api("POST", "/api/bots", { name: "claude strict vm" });
+    const { bot } = await api("POST", "/api/bots", { name: "Default Pi strict VM" });
     await api("PATCH", `/api/bots/${bot.id}`, { computer: "vm" });
     await api("POST", `/api/bots/${bot.id}/messages`, { text: "Take a screenshot of the desktop." });
-    const dump = await until((): { mcpConfig?: { mcpServers?: Record<string, { env?: Record<string, string> }> } } | null => {
-      if (!existsSync(dumpFile)) return null;
-      try { return JSON.parse(readFileSync(dumpFile, "utf8")); } catch { return null; }
-    }, Boolean);
+    await until(() => sdkToolNames(bot.threadId), names => names.length > 0);
     await idle(bot.id);
-    expect(dump!.mcpConfig?.mcpServers?.computer).toBeTruthy();
-    expect(String(dump!.mcpConfig!.mcpServers!.computer.env?.AI_BOT_CONTROL_URL ?? "")).toContain("127.0.0.1");
+    const trace = JSON.parse(readFileSync(join(nativeDir, "pi-turn.json"), "utf8"));
+    expect(trace.integrations.localComputer).toBeTruthy();
+    expect(trace.tools).toContain("computer_screenshot");
   }, 60_000);
 });

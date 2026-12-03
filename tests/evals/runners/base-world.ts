@@ -167,7 +167,7 @@ export abstract class BaseWorld {
       bot: this.botKeyOf(turn.botId),
       index: turn.turnIndex,
       threadId: turn.threadId,
-      system: turn.system ?? "",
+      system: turn.systemPrompt ?? turn.system ?? "",
       prompt: JSON.stringify(turn.prompt ?? null),
       toolCalls: ((turn.evidence ?? []) as Array<any>)
         .filter((entry) => entry?.step)

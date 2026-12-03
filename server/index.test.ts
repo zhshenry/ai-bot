@@ -1,3 +1,4 @@
+import { piInstructions } from "./testing/launch-note.ts";
 // The config pins one deliberately unknown driver, so the suite is deterministic with or without agent CLIs installed.
 import { EMAIL_TOOLS } from "./email/tools.ts";
 import { spawn, type ChildProcess } from "node:child_process";
@@ -8625,7 +8626,7 @@ describe("harness HTTP API", () => {
         text: "/create-verification-skill for my notes app",
       })).status).toBe(202);
       const seen = await readJsonFileWhenReady<{ systemPrompt?: string }>(fakeClaudeDump, 15_000);
-      const system = seen.systemPrompt ?? "";
+      const system = piInstructions(seen);
       expect(system).toContain('<aibot-skill id="create-verification-skill"');
       expect(system).toContain("skill_manage");
     } finally {
@@ -8740,7 +8741,7 @@ describe("harness HTTP API", () => {
         text: "Build me a sales dashboard from orders.csv",
       })).status).toBe(202);
       const seen = await readJsonFileWhenReady<{ systemPrompt?: string }>(fakeClaudeDump, 15_000);
-      const system = seen.systemPrompt ?? "";
+      const system = piInstructions(seen);
       const root = /<aibot-skill id="data-dashboards" version="[^"]+" root="([^"]+)">/.exec(system)?.[1];
       expect(root).toBeTruthy();
       expect(existsSync(join(root!, "dashboard.html"))).toBe(true);
@@ -8763,7 +8764,7 @@ describe("harness HTTP API", () => {
       rmSync(fakeClaudeDump, { force: true });
       expect((await api("POST", `/api/bots/${bot.id}/messages`, { text: "hello" })).status).toBe(202);
       const seen = await readJsonFileWhenReady<{ systemPrompt?: string; botId?: string; threadId?: string }>(fakeClaudeDump, 15_000);
-      const system: string = seen.systemPrompt ?? "";
+      const system: string = piInstructions(seen);
       expect(seen.botId).toBe(bot.id);
       expect(seen.threadId).toBe(bot.threadId);
       expect(system.startsWith("You are Kiwi, a personal bot in AI Bot. Role: Tracker.")).toBe(true);
@@ -8846,7 +8847,7 @@ describe("harness HTTP API", () => {
 
       rmSync(fakeClaudeDump, { force: true });
       expect((await api("POST", `/api/bots/${bot.id}/messages`, { text: "open a browser and check my calendar" })).status).toBe(202);
-      const dispatched = (await readJsonFileWhenReady<{ systemPrompt: string }>(fakeClaudeDump, 15_000)).systemPrompt;
+      const dispatched = piInstructions(await readJsonFileWhenReady<{ systemPrompt: string }>(fakeClaudeDump, 15_000));
       expect(dispatched).toContain("\"Works on\" setting is Off");
       expect(dispatched).not.toContain("browser_navigate");
     } finally {
@@ -8899,7 +8900,7 @@ describe("harness HTTP API", () => {
         expect((await api("POST", `/api/bots/${bot.id}/messages`, { text })).status).toBe(202);
         const seen = await readJsonFileWhenReady<{ systemPrompt: string; integrations: Record<string, unknown> }>(fakeClaudeDump, 15_000);
         expect(seen.integrations.phone, text).toBeDefined();
-        expect(seen.systemPrompt.includes('<aibot-skill id="phone-harness"'), text).toBe(instructed);
+        expect(piInstructions(seen).includes('<aibot-skill id="phone-harness"'), text).toBe(instructed);
         expect((await api("POST", `/api/bots/${bot.id}/interrupt`)).status).toBe(200);
         await expect.poll(async () => (await api("GET", "/api/bots?messages=0")).body.bots
           .find((candidate: { id: string }) => candidate.id === bot.id)?.busy, { timeout: 5_000 }).toBe(false);
@@ -8922,7 +8923,7 @@ describe("harness HTTP API", () => {
       expect((await api("POST", `/api/bots/${bot.id}/messages`, { text: "/setup watch Discord too" })).status).toBe(202);
       const seen = await readJsonFileWhenReady<{ botId: string; systemPrompt: string; text: string }>(dumpFile, 15_000);
       expect(seen.botId).toBe(bot.id);
-      const system: string = seen.systemPrompt ?? "";
+      const system: string = piInstructions(seen);
       const soulEnd = system.indexOf("--- END STANDING INSTRUCTIONS ---") + "--- END STANDING INSTRUCTIONS ---".length;
       expect(soulEnd).toBeGreaterThan(0);
       expect(system.slice(soulEnd).startsWith("\n\nThe user explicitly asked you to set yourself up")).toBe(true);
@@ -8986,7 +8987,7 @@ describe("harness HTTP API", () => {
         expect(await task(bot.id, bot.threadId)).toMatchObject({ setupRequest: expect.any(Object) });
 
         const setup = await turn(bot.id, "sort my inbox every morning", bot.threadId);
-        expect(setup.systemPrompt).toContain("The user explicitly asked you to set yourself up");
+        expect(piInstructions(setup)).toContain("The user explicitly asked you to set yourself up");
         expect(userText(setup)).toContain("Set yourself up for this job: sort my inbox every morning");
         expect(userText(setup)).not.toContain("/setup");
         const line = (await messages(bot.threadId)).find((row) => row.role === "user");
@@ -9062,7 +9063,7 @@ describe("harness HTTP API", () => {
         expect((await api("PATCH", `/api/bots/${bot.id}`, { chiefOfStaff: true })).status).toBe(200);
         expect((await api("POST", `/api/bots/${bot.id}/setup-request`, { threadId: bot.threadId })).status).toBe(200);
         const setup = await turn(bot.id, "keep an eye on my inbox", bot.threadId);
-        expect(setup.systemPrompt).toContain("You are also the Chief of Staff, and setting yourself up does not change that");
+        expect(piInstructions(setup)).toContain("You are also the Chief of Staff, and setting yourself up does not change that");
       } finally {
         await api("POST", `/api/bots/${bot.id}/interrupt`);
         await api("DELETE", `/api/bots/${bot.id}`);
@@ -9132,7 +9133,7 @@ describe("harness HTTP API", () => {
       rmSync(fakeClaudeDump, { force: true });
       expect((await api("POST", `/api/bots/${bot.id}/messages`, { text: "hello" })).status).toBe(202);
       const seen = await readJsonFileWhenReady<{ systemPrompt?: string }>(fakeClaudeDump, 15_000);
-      const systemPrompt: string = seen.systemPrompt ?? "";
+      const systemPrompt: string = piInstructions(seen);
       expect(systemPrompt).toContain("Record text.");
       expect(systemPrompt).not.toContain("File text.");
       const bots = (await api("GET", "/api/bots")).body.bots;
@@ -9161,7 +9162,7 @@ describe("harness HTTP API", () => {
         text: "/create-verification-skill for my mobile app",
       })).status).toBe(202);
       let seen = await readJsonFileWhenReady<{ systemPrompt?: string }>(fakeClaudeDump);
-      let system = seen.systemPrompt ?? "";
+      let system = piInstructions(seen);
       expect(system).toContain('<aibot-skill id="create-verification-skill"');
       expect(system).toContain('<aibot-skill id="phone-harness"');
       expect((await api("POST", `/api/groups/${room.id}/interrupt`, {})).status).toBe(200);
@@ -9175,7 +9176,7 @@ describe("harness HTTP API", () => {
         text: "now give me a short status update",
       })).status).toBe(202);
       seen = await readJsonFileWhenReady<{ systemPrompt?: string }>(fakeClaudeDump);
-      system = seen.systemPrompt ?? "";
+      system = piInstructions(seen);
       expect(system).not.toContain('<aibot-skill id="create-verification-skill"');
       expect(system).toContain('<aibot-skill id="phone-harness"');
     } finally {

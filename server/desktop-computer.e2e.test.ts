@@ -1,3 +1,4 @@
+import { piInstructions } from "./testing/launch-note.ts";
 // Only the desktop app's own server may use this computer. A second AI Bot server on the same computer (a copy run
 // from source, a demo) finds the app's driver record on disk, in the folder the app keeps it in, and still never mounts
 // this computer or drives it; the app's own server, which hears the record over its parent port, still can.
@@ -181,6 +182,7 @@ describe("this computer belongs to the desktop app's own server", () => {
     const sent = await dump();
     expect(sent).toMatchObject({ driverKind: "pi-agent", threadId: task.threadId });
     expect(sent.integrations.localComputer.env.AI_BOT_CUA_COMMAND).toBe(record.mcpCommand);
+    expect(piInstructions(sent)).toContain("You can act on the user's computer");
     writeFileSync(finishFile, "finish");
     await idle(bot.id, task.threadId);
   });

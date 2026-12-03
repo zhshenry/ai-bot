@@ -1,3 +1,4 @@
+import { piInstructions } from "./testing/launch-note.ts";
 // A restartable fixture home lets tests seed bots.json between boots: the sourceless pin shapes only exist on disk.
 import { spawn, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -300,9 +301,9 @@ describe("surface pin provenance against the real server", () => {
     resetTurn();
     await apiOk("POST", `/api/bots/${bot.id}/messages`, { text: "Work where you should.", threadId: task.threadId });
     const sent = await dump();
-    expect(sent.systemPrompt).toContain("Local VM");
+    expect(piInstructions(sent)).toContain("Local VM");
     expect(mountedComputer(sent).args.some((arg: string) => arg.includes("container-mcp"))).toBe(true);
-    expect(sent.systemPrompt).not.toContain("You can act on the user's computer");
+    expect(piInstructions(sent)).not.toContain("You can act on the user's computer");
     writeFileSync(finishFile, "finish");
     await idle(bot.id, task.threadId);
     expect(savedTask(bot.id, task.threadId)?.surface).toBeUndefined();
@@ -411,7 +412,7 @@ describe("surface pin provenance against the real server", () => {
         resetTurn();
         await apiOk("POST", `/api/bots/${bot.id}/messages`, { text: "Stay where I pinned you.", threadId: task.threadId });
         const sent = await dump();
-        expect(sent.systemPrompt).toContain("You can act on the user's computer");
+        expect(piInstructions(sent)).toContain("You can act on the user's computer");
         expect(mountedComputer(sent).env.AI_BOT_CUA_COMMAND).toBe("/fixture/cua-driver");
         expect(mountedComputer(sent).args.some((arg: string) => arg.includes("container-mcp"))).toBe(false);
         writeFileSync(finishFile, "finish");

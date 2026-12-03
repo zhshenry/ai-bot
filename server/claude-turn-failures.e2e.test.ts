@@ -1,189 +1,67 @@
-// The fake CLI replays the frames Claude Code 2.1.295 really sent (Oct 8-10): a weekly limit reported as "update required"
-// then "stop_sequence", and a session the CLI lost after a long idle ending the turn empty.
-import { spawn } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { createInterface } from "node:readline";
-import { pathToFileURL } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
-import { rebuiltSessionNotice } from "./resume-recovery.ts";
+import { nativeAppFixture } from "./testing/native-app-fixture.ts";
 
-/** Pesto's account, as the CLI's rate_limit_event reported it on Oct 9. */
-const weekly = (resetsAt: number) => ({
-  FAKE_CLAUDE_RATE_LIMIT: JSON.stringify({ status: "rejected", resetsAt, rateLimitType: "seven_day", overageStatus: "rejected", isUsingOverage: false }),
-});
-const LIMIT_WITH_RESET = /This Claude account has reached its weekly limit, which resets /;
+const limited = () => nativeAppFixture("claude", () => ({
+  FAKE_CLAUDE_MODE: "usage-limit",
+  FAKE_CLAUDE_RATE_LIMIT: JSON.stringify({ status: "rejected", resetsAt: Math.floor(Date.now() / 1000) + 3 * 86_400, rateLimitType: "seven_day", overageStatus: "rejected", isUsingOverage: false }),
+}));
+const limitedPlan = { steps: [{ tool: "run_cli", arguments: { application: "claude", task: "Draft the synthetic launch note." }, expectError: true,
+  capture: { limit: "(This Claude account has reached its weekly limit[^\\\\n]+)" } }], reply: "{{limit}}" };
 
-/** A verification server whose Claude runs each turn in the fake mode
- * `modes` (a JSON file of "<thread>:<bot>", thread or bot id → {mode, env})
- * names for it, most specific first; any other turn is a happy one. Every
- * turn dumps to <thread>-<bot>.json. */
-async function launch() {
-  const fixture = await launchVerificationServer();
-  const { url, dataDir } = fixture.info;
-  const api = async (method: string, path: string, body?: unknown) => {
-    const response = await fetch(url + path, {
-      method,
-      headers: { "content-type": "application/json", origin: url },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    });
-    const value = await response.json() as any;
-    expect(response.ok, `${method} ${path} ${response.status}: ${JSON.stringify(value)}`).toBe(true);
-    return value;
-  };
-  const control = (args: string[]) => runControlAiBot([...args, "--url", url]) as Promise<any>;
-  const messages = async (threadId: string) => (await api("GET", `/api/threads/${threadId}/messages?limit=100`)).messages as any[];
-  const modes = join(dataDir, "fake-modes.json");
-  writeFileSync(modes, "{}");
-  const wrapper = join(dataDir, "fake-claude.mjs");
-  writeFileSync(wrapper, [
-    "#!/usr/bin/env node",
-    'import { readFileSync } from "node:fs";',
-    'import { join } from "node:path";',
-    'const at = process.argv.indexOf("--mcp-config");',
-    'const agents = at < 0 ? {} : JSON.parse(readFileSync(process.argv[at + 1], "utf8")).mcpServers?.agents?.env ?? {};',
-    'const thread = agents.AI_BOT_THREAD_ID ?? "probe";',
-    'const bot = agents.AI_BOT_BOT_ID ?? "probe";',
-    `const modes = JSON.parse(readFileSync(${JSON.stringify(modes)}, "utf8"));`,
-    "const plan = modes[`${thread}:${bot}`] ?? modes[thread] ?? modes[bot] ?? {};",
-    'process.env.FAKE_CLAUDE_MODE = plan.mode ?? "happy";',
-    "Object.assign(process.env, plan.env ?? {});",
-    `process.env.FAKE_CLAUDE_DUMP = join(${JSON.stringify(dataDir)}, \`\${thread}-\${bot}.json\`);`,
-    `await import(${JSON.stringify(pathToFileURL(join(process.cwd(), "server/testing/fake-claude-cli.ts")).href)});`,
-  ].join("\n"), { mode: 0o700 });
-  await api("PATCH", "/api/instances/claude", { cli: wrapper });
-  const play = (key: string, mode: string, env: Record<string, string> = {}) => {
-    const plan = JSON.parse(readFileSync(modes, "utf8"));
-    writeFileSync(modes, JSON.stringify({ ...plan, [key]: { mode, env } }));
-  };
-  const dumpOf = (threadId: string, botId: string) => join(dataDir, `${threadId}-${botId}.json`);
-  const told = (threadId: string, botId: string) => {
-    try { return JSON.stringify(JSON.parse(readFileSync(dumpOf(threadId, botId), "utf8")).prompt); } catch { return ""; }
-  };
-  const proxies: ReturnType<typeof spawn>[] = [];
-  const agentTools = async (threadId: string, botId: string) => {
-    const dump = dumpOf(threadId, botId);
-    await expect.poll(() => existsSync(dump), { timeout: 20_000 }).toBe(true);
-    const agents = JSON.parse(readFileSync(dump, "utf8")).mcpConfig.mcpServers.agents;
-    const proxy = spawn(agents.command, agents.args, { env: { PATH: process.env.PATH, HOME: dataDir, ...agents.env }, stdio: ["pipe", "pipe", "pipe"] });
-    proxies.push(proxy);
-    const replies = new Map<number, (value: any) => void>();
-    createInterface({ input: proxy.stdout! }).on("line", (line) => {
-      const message = JSON.parse(line);
-      replies.get(message.id)?.(message.result ?? message);
-      replies.delete(message.id);
-    });
-    let next = 0;
-    const request = (method: string, params: unknown): Promise<any> => new Promise((resolve) => {
-      const id = ++next;
-      replies.set(id, resolve);
-      proxy.stdin!.write(`${JSON.stringify({ jsonrpc: "2.0", id, method, params })}\n`);
-    });
-    await request("initialize", { protocolVersion: "2024-11-05" });
-    return (name: string, args: unknown) => request("tools/call", { name, arguments: args });
-  };
-  const handOff = async (threadId: string, chief: { id: string }, pesto: { id: string }, send: () => Promise<unknown>) => {
-    const release = join(dataDir, `release-${chief.id}`);
-    play(`${threadId}:${chief.id}`, "hang", { FAKE_CLAUDE_RELEASE: release });
-    // every turn of Pesto's, in whichever thread the hand-off opens
-    play(pesto.id, "usage-limit", weekly(Math.floor(Date.now() / 1000) + 3 * 86_400));
-    await send();
-    const call = await agentTools(threadId, chief.id);
-    const handed = await call("coordinate_bots", { bot_ids: [pesto.id], message: "Draft the launch note.", request_key: "launch-note" });
-    expect(JSON.stringify(handed)).not.toContain('"isError":true');
-    const before = told(threadId, chief.id);
-    play(`${threadId}:${chief.id}`, "happy");
-    writeFileSync(release, "");
-    await expect.poll(() => told(threadId, chief.id) !== before && told(threadId, chief.id).includes("Pesto"), { timeout: 30_000 }).toBe(true);
-    return told(threadId, chief.id);
-  };
-  const close = async () => {
-    for (const proxy of proxies) proxy.kill();
-    await fixture.close();
-  };
-  return { api, control, messages, play, told, handOff, close };
-}
-
-it("reports an account's weekly limit with its reset to the person and the Chief, never as setup or an update", async () => {
-  const { api, control, messages, play, told, close } = await launch();
+it("reports the native account's weekly limit and reset without marking Pi as signed out", async () => {
+  const fixture = await limited();
   try {
-    const chief = (await control(["new-bot", "--name", "Tango", "--section", "Ops"])).bot;
-    await api("PATCH", `/api/bots/${chief.id}`, { chiefOfStaff: true });
-    const pesto = (await control(["new-bot", "--name", "Pesto", "--section", "Ops"])).bot;
-    play(pesto.id, "usage-limit", weekly(Math.floor(Date.now() / 1000) + 3 * 86_400));
+    const { bot } = await fixture.request("POST", "/api/bots", { name: "Pesto" }, 201);
+    fixture.plan(bot.id, limitedPlan);
+    await fixture.turn(bot, "Draft the launch note with Claude.");
+    const { messages } = await fixture.request("GET", `/api/threads/${bot.threadId}/messages`);
+    expect(messages.filter((row: any) => row.tool?.name === "run_cli")).toEqual([expect.objectContaining({ tool: expect.objectContaining({ ok: false, output: expect.stringMatching(/weekly limit, which resets/) }) })]);
+    expect(messages.findLast((row: any) => row.role === "bot" && row.kind === "text").text).toMatch(/weekly limit, which resets/);
+    expect(JSON.stringify(messages)).not.toMatch(/stop_sequence|update_required/);
+    expect((await fixture.request("GET", "/api/instances")).instances.find((row: any) => row.instanceId === "pi-agent").snapshot.authenticated).toBe(true);
+  } finally { await fixture.close(); }
+}, 90_000);
 
-    await control(["send", "--bot", pesto.id, "--text", "Hey talk to @Tango"]);
-    await expect.poll(async () => (await messages(pesto.activeTaskId)).some((m) => m.kind === "activity" && m.tool?.ok === false), { timeout: 20_000 }).toBe(true);
-    const thread = await messages(pesto.activeTaskId);
-    const failed = thread.filter((m) => m.kind === "activity" && m.tool?.ok === false);
-    expect(failed).toHaveLength(1);
-    expect(failed[0].tool.name).toMatch(/^error: This Claude account has reached its weekly limit, which resets .+\. Until then, switch this bot to another AI or Claude account\.$/);
-    expect(failed[0].tool).not.toHaveProperty("setup");
-    expect(failed[0].tool).not.toHaveProperty("claudeUpdate");
-    expect(thread.some((m) => m.role === "bot" && m.kind === "text" && /hit your weekly limit/.test(m.text ?? ""))).toBe(false);
-
-    await expect.poll(async () => (await api("GET", "/api/bots")).bots.find((b: any) => b.id === chief.id)?.tasks?.some((t: any) => t.title === "Problems to look at"), { timeout: 20_000 }).toBe(true);
-    const incidents = (await api("GET", "/api/bots")).bots.find((b: any) => b.id === chief.id).tasks.find((t: any) => t.title === "Problems to look at");
-    await expect.poll(async () => (await messages(incidents.threadId)).find((m) => m.kind === "activity" && (m.tool?.name ?? "").includes(" hit a problem: "))?.tool.name, { timeout: 20_000 })
-      .toMatch(/^Pesto hit a problem: its run .+ failed: "This Claude account has reached its weekly limit, which resets /);
-    await expect.poll(() => told(incidents.threadId, chief.id), { timeout: 20_000 }).toMatch(LIMIT_WITH_RESET);
-    expect(told(incidents.threadId, chief.id)).not.toMatch(/stop_sequence|update_required|"quota"/);
-  } finally {
-    await close();
-  }
-}, 120_000);
-
-it("tells a Chief whose teammate is past its weekly limit which limit it is and when it resets", async () => {
-  const { control, handOff, close } = await launch();
+it.each([false, true])("delivers a native limit through the worker report to its coordinator (room: %s)", async room => {
+  const fixture = await limited();
   try {
-    const chief = (await control(["new-bot", "--name", "Tango", "--section", "Ops"])).bot;
-    const pesto = (await control(["new-bot", "--name", "Pesto", "--section", "Ops"])).bot;
-    const resumed = await handOff(chief.activeTaskId, chief, pesto, () => control(["send", "--bot", chief.id, "--text", "Have Pesto draft the launch note."]));
-    expect(resumed).toMatch(LIMIT_WITH_RESET);
-    expect(resumed).not.toMatch(/\bquota\b|stop_sequence|update_required/);
-  } finally {
-    await close();
-  }
-}, 120_000);
+    const { bot: parent } = await fixture.request("POST", "/api/bots", { name: "Tango" }, 201);
+    const { bot: worker } = await fixture.request("POST", "/api/bots", { name: "Pesto" }, 201);
+    fixture.plan(worker.id, limitedPlan);
+    fixture.plan(parent.id, { steps: [{ arguments: { bot_ids: [worker.id], message: "Draft the launch note using Claude." } }], reply: "Assigned.", resumeReply: "The worker reported its native account limit." });
+    let thread = parent.threadId;
+    if (room) {
+      const { group } = await fixture.request("POST", "/api/groups", { name: "Launch", memberIds: [parent.id, worker.id], setup: { bulletin: "", defaultResponder: { kind: "member", botId: parent.id } } }, 201);
+      thread = group.threadId;
+      await fixture.request("POST", `/api/groups/${group.id}/messages`, { text: "@Tango ask Pesto to draft the note." }, 202);
+    } else await fixture.request("POST", `/api/bots/${parent.id}/messages`, { text: "Ask Pesto to draft the note." }, 202);
+    const file = join(fixture.dataDir, "pi-prompts.jsonl");
+    await expect.poll(() => {
+      const rows = readFileSync(file, "utf8").trim().split("\n").map(line => JSON.parse(line));
+      return rows.filter(row => row.botId === parent.id && row.threadId === thread).some(row => row.text.includes("weekly limit, which resets"));
+    }, { timeout: 40_000 }).toBe(true);
+    const rows = readFileSync(file, "utf8").trim().split("\n").map(line => JSON.parse(line));
+    const report = rows.findLast(row => row.botId === parent.id && row.threadId === thread && row.text.includes("weekly limit"));
+    expect(report.text).not.toMatch(/stop_sequence|update_required/);
+  } finally { await fixture.close(); }
+}, 90_000);
 
-it("tells a room's coordinator that a teammate is past its weekly limit, with the reset", async () => {
-  const { api, control, handOff, close } = await launch();
+it("keeps the Pi conversation while each native delegation uses a fresh session", async () => {
+  const fixture = await nativeAppFixture("claude", dataDir => ({ FAKE_CLAUDE_MODE: "stale-session", FAKE_CLAUDE_DUMP: join(dataDir, "claude.json"), FAKE_CLAUDE_TOOL_CALLS: "[]" }));
   try {
-    const chief = (await control(["new-bot", "--name", "Tango", "--section", "Ops"])).bot;
-    const pesto = (await control(["new-bot", "--name", "Pesto", "--section", "Ops"])).bot;
-    const room = (await api("POST", "/api/groups", {
-      name: "Launch", memberIds: [chief.id, pesto.id], setup: { bulletin: "", defaultResponder: { kind: "member", botId: chief.id } },
-    })).group;
-    const resumed = await handOff(room.threadId, chief, pesto, () => api("POST", `/api/groups/${room.id}/messages`, { text: "Tango, have Pesto draft the launch note." }));
-    expect(resumed).toMatch(LIMIT_WITH_RESET);
-    expect(resumed).not.toMatch(/\bquota\b|stop_sequence|update_required/);
-  } finally {
-    await close();
-  }
-}, 120_000);
-
-it("goes on in a new session started from the chat when Claude cannot reopen the old one, and says so", async () => {
-  const { control, messages, play, close } = await launch();
-  try {
-    const marketer = (await control(["new-bot", "--name", "Marketer"])).bot;
-    // the CLI ends between turns, so the next one resumes the session
-    play(marketer.activeTaskId, "happy", { FAKE_CLAUDE_EXIT_AFTER_TURN: "1" });
-    await control(["send", "--bot", marketer.id, "--text", "Remember the launch is on Friday."]);
-    expect((await control(["wait", "--bot", marketer.id, "--timeout", "30"])).status).toBe("settled");
-
-    // weeks later: the CLI answers that resume with an error result, no exit
-    play(marketer.activeTaskId, "stale-session");
-    await control(["send", "--bot", marketer.id, "--text", "what this"]);
-    expect((await control(["wait", "--bot", marketer.id, "--timeout", "30"])).status).toBe("settled");
-    const thread = await messages(marketer.activeTaskId);
-    const after = thread.slice(thread.findIndex((m) => m.role === "user" && m.text?.includes("what this")));
-    expect(after.filter((m) => m.kind === "activity" && (m.tool?.name ?? "").startsWith("notice: ")).map((m) => m.tool.name)).toEqual([
-      `notice: ${rebuiltSessionNotice("Claude Code")}`,
-    ]);
-    expect(after.some((m) => m.kind === "activity" && m.tool?.ok === false)).toBe(false);
-    expect(after.some((m) => m.role === "bot" && m.kind === "text" && m.text)).toBe(true);
-  } finally {
-    await close();
-  }
-}, 120_000);
+    const { bot } = await fixture.request("POST", "/api/bots", {}, 201);
+    fixture.plan(bot.id, { steps: [{ tool: "run_cli", arguments: { application: "claude", task: "Check the current fixture task." } }], reply: "Checked." });
+    await fixture.turn(bot, "Remember: Friday.");
+    const first = JSON.parse(readFileSync(join(fixture.dataDir, "pi-turn.json"), "utf8"));
+    const native = JSON.parse(readFileSync(join(fixture.dataDir, "claude.json"), "utf8"));
+    await fixture.turn(bot, "Continue after idle.");
+    const second = JSON.parse(readFileSync(join(fixture.dataDir, "pi-turn.json"), "utf8"));
+    const again = JSON.parse(readFileSync(join(fixture.dataDir, "claude.json"), "utf8"));
+    expect(second.sessionId).toBe(first.sessionId);
+    expect(JSON.stringify(second.messages)).toContain("Remember: Friday.");
+    expect(again.pid).not.toBe(native.pid);
+    expect(again.argv).not.toContain("--resume");
+  } finally { await fixture.close(); }
+}, 90_000);

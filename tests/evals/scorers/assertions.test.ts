@@ -97,6 +97,18 @@ describe("evaluateAssertions", () => {
     }
   });
 
+  it("recognizes Pi context only around captured original input", () => {
+    const pinned = "Assignments you already sent are still outstanding", raw = "Use UTF-8";
+    const delivered = "Context from AI Bot updated since this conversation started; it replaces any earlier copy:\n\n" + pinned
+      + "\n\nCurrent time when this message was sent: then\n\n" + raw;
+    for (const inputs of [[raw], [raw, delivered], []]) {
+      const turn = { ...world.turns[0], system: "stable", prompt: JSON.stringify({ role: "user", content: delivered }) };
+      const snapshot = { ...world, turns: [turn], threads: { [turn.threadId]: inputs.map(text => ({ role: "user", text })) } };
+      expect(evaluateAssertions([{ kind: "instructionsInclude", bot: "chief", turn: 0, includes: pinned }], snapshot)[0].pass).toBe(inputs.length === 1);
+      expect(evaluateAssertions([{ kind: "systemPromptIncludes", bot: "chief", turn: 0, includes: pinned }], snapshot)[0].pass).toBe(false);
+    }
+  });
+
   it("requires captured raw input and rejects a verbatim user-authored reminder", () => {
     const pinned = "Assignments you already sent are still outstanding";
     const raw = "Also use UTF-8";

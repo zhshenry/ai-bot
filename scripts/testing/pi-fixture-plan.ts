@@ -1,6 +1,7 @@
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ownTurnText } from "../../server/testing/room-handoff-agent.ts";
+import { piInstructions } from "../../server/testing/launch-note.ts";
 import { writeFileAtomic } from "../../server/atomic.ts";
 
 export type PiStep = {
@@ -66,7 +67,7 @@ export function selectPiPlan(dataDir: string, botId: string, system: string, ind
   const resumed = own.includes("Your downstream room requests have settled.");
   const matches = (entry: ScriptEntry) => entry.match.every(text => own.includes(text));
   const entry = base.script && (base.script.find(entry => !entry.repeat && !used.has(entry.key) && matches(entry)) ?? base.script.find(entry => entry.repeat && matches(entry)));
-  appendFileSync(path + ".evidence.jsonl", JSON.stringify({ ...turn, system: turn.systemPrompt, turnIndex: index, resumed, evidence: [],
+  appendFileSync(path + ".evidence.jsonl", JSON.stringify({ ...turn, system: piInstructions(turn), turnIndex: index, resumed, evidence: [],
     ...(entry ? { planKey: entry.key } : {}), ...(base.script && !entry ? { unplanned: true } : {}) }) + "\n");
   if (base.script && !entry) throw new Error(`Unplanned fixture Pi turn for ${botId}: ${own.slice(0, 300)}`);
   const plan = entry ?? (base.turns ? base.turns[index] : base);

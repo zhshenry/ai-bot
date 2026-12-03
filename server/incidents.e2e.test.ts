@@ -1,3 +1,4 @@
+import { piInstructions } from "./testing/launch-note.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -88,8 +89,8 @@ it("reports a crashed run to the Chief, who retries it from the incidents thread
     expect(prompt).toContain("Ada's run in its thread #Reconcile the September invoices. failed");
     expect(prompt).toContain("Reconcile the September invoices.");
     expect(prompt).toContain(`retry_thread with bot_id \\"${ada.id}\\" and thread_id \\"${ada.activeTaskId}\\"`);
-    expect(chiefRun.systemPrompt).toContain("Problems to look at");
-    expect(chiefRun.systemPrompt).toContain("retry_thread");
+    expect(piInstructions(chiefRun)).toContain("Problems to look at");
+    expect(piInstructions(chiefRun)).toContain("retry_thread");
     const reportLine = (await messages(incidents.threadId)).find((m) => m.role === "user" && /incident report/.test(m.text ?? ""));
     expect(reportLine?.peerAsk).toEqual({ botId: ada.id, name: "Ada", unattended: true, incident: { threadId: ada.activeTaskId } });
 
@@ -170,7 +171,7 @@ it("queues reports that find the Chief's incidents thread busy, answers them tog
     expect(JSON.stringify(first.prompt)).toContain("Ada's run in its thread #Reconcile the September invoices. failed");
     expect(Object.keys(first.integrations)).toContain("agents");
     expect(Object.keys(first.integrations)).not.toContain("localComputer");
-    expect(first.systemPrompt).toContain("This turn answers a Team incidents report and your computer could not be prepared for it (Bots here can get their own cloud desktops from Boat, a paid service.");
+    expect(piInstructions(first)).toContain("This turn answers a Team incidents report and your computer could not be prepared for it (Bots here can get their own cloud desktops from Boat, a paid service.");
 
     const failsWhileBusy = async (bot: { id: string; activeTaskId: string }, name: string, request: string) => {
       await control(["send", "--bot", bot.id, "--text", request]);
@@ -188,7 +189,7 @@ it("queues reports that find the Chief's incidents thread busy, answers them tog
     const second = await dump(incidents);
     expect(JSON.stringify(second.prompt)).toContain("Cara's run in its thread #File the expense report. failed");
     expect(Object.keys(second.integrations)).not.toContain("localComputer");
-    expect(second.systemPrompt).toContain("This turn answers a Team incidents report and your computer could not be prepared for it");
+    expect(piInstructions(second)).toContain("This turn answers a Team incidents report and your computer could not be prepared for it");
     expect((await control(["wait", "--bot", chief.id, "--task", incidents, "--timeout", "30"])).status).toBe("settled");
 
     const lines = await messages(incidents);
@@ -233,7 +234,7 @@ it("reviews the work it handed on from a report without the Chief's computer, ev
     await expect.poll(async () => JSON.stringify((await dump(incidents)).prompt), { timeout: 20_000 }).toContain("Your downstream room requests have settled");
     const review = await dump(incidents);
     expect(Object.keys(review.integrations)).not.toContain("localComputer");
-    expect(review.systemPrompt).toContain("This turn answers a Team incidents report and your computer could not be prepared for it");
+    expect(piInstructions(review)).toContain("This turn answers a Team incidents report and your computer could not be prepared for it");
     expect((await control(["wait", "--bot", chief.id, "--task", incidents, "--timeout", "30"])).status).toBe("settled");
     const lines = await messages(incidents);
     expect(lines.filter((m) => m.kind === "activity" && /Connect your Boat account/.test(m.tool?.name ?? "")).length).toBe(refusals);
@@ -299,8 +300,8 @@ it("keeps the team computer for a report turn, and reports a run that reaches fo
     const first = await dump(incidents);
     expect(JSON.stringify(first.prompt)).toContain("Ada's run in its thread #Reconcile the September invoices. failed");
     expect(Object.keys(first.integrations)).toContain("localComputer");
-    expect(first.systemPrompt).toContain("Your team shares the cloud computer");
-    expect(first.systemPrompt).not.toContain("could not be prepared");
+    expect(piInstructions(first)).toContain("Your team shares the cloud computer");
+    expect(piInstructions(first)).not.toContain("could not be prepared");
     writeFileSync(file(incidents, "gate"), "finish");
     expect((await control(["wait", "--bot", chief.id, "--task", incidents, "--timeout", "30"])).status).toBe("settled");
 
@@ -314,7 +315,7 @@ it("keeps the team computer for a report turn, and reports a run that reaches fo
     await reportRan("Ben's run in its thread #Draft the vendor letter. failed");
     const duringChange = await dump(incidents);
     expect(Object.keys(duringChange.integrations)).not.toContain("localComputer");
-    expect(duringChange.systemPrompt).toContain("your computer could not be prepared for it (Boat account settings are being updated");
+    expect(piInstructions(duringChange)).toContain("your computer could not be prepared for it (Boat account settings are being updated");
     expect((await control(["wait", "--bot", chief.id, "--task", incidents, "--timeout", "30"])).status).toBe("settled");
     releaseListing();
     await changing;

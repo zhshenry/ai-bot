@@ -1,3 +1,4 @@
+import { piInstructions } from "./testing/launch-note.ts";
 // Per-conversation notes through a real server and the fake engine calling the real agents tools: which file a save
 // lands in, which conversation's prompt carries it, compaction, the quiet line, upkeep, cross-reading and lifecycle.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -44,7 +45,7 @@ it("keeps each conversation's matter in its own notes, and the person's facts ev
     expect(await cli("wait", "--bot", botId, "--task", threadId, "--timeout", "30")).toMatchObject({ status: "settled" });
     const row = evidence().at(-1);
     return {
-      context: `${String(row.system)}\n${JSON.stringify(row.prompt)}`,
+      context: piInstructions(row),
       results: (row.evidence as Array<{ step?: Step; event: { output: string } }> ?? []).filter((entry) => entry.step).map((entry) => entry.event.output),
     };
   };
