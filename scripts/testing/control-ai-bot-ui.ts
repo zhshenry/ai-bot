@@ -487,7 +487,7 @@ export async function launchUi(
     } catch (error) {
       if (!(error instanceof Error) || !/Invalid response: EOF|Navigation failed: net::ERR_ABORTED|Timed out after \d+ms waiting for load state 'load'/.test(error.message)) throw error;
       const current = await agentBrowser(binary, env, ["get", "url"]);
-      if (current.url !== preview.previewUrl) throw error;
+      note(`${error.message}; initial page: ${JSON.stringify(current.url)}; waiting for ${preview.previewUrl}`);
     }
     const ready = entryName === "threads"
       ? `Boolean(document.querySelector('textarea[aria-label="Message ${SEEDED_BOT}"]'))`

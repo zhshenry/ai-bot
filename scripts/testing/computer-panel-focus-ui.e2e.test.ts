@@ -26,9 +26,10 @@ if (!enabled) console.info("skipping computer panel focus UI e2e: set AI_BOT_UI_
     child.stderr!.on("data", (chunk: Buffer) => { stderr += String(chunk); });
     child.on("error", error => { stderr += error.message; });
     await expect.poll(() => {
-      if (child!.exitCode !== null || child!.signalCode !== null) throw new Error(`UI launcher exited: ${stderr}`);
+      if (child!.exitCode !== null || child!.signalCode !== null) return true;
       try { info = JSON.parse(stdout); return Boolean(info?.ui); } catch { return false; }
     }, { timeout: binary ? 180_000 : 600_000, interval: 250 }).toBe(true);
+    if (child.exitCode !== null || child.signalCode !== null) throw new Error(`UI launcher exited: ${stderr}`);
     const ui = (verb: string, ...args: string[]) => runControlAiBot(["ui", verb, "--ui", info!.ui, ...args]) as Promise<Record<string, any>>;
     const evaluate = async (js: string) => (await ui("eval", "--js", js)).result;
     const visible = (selector: string) => evaluate(`Boolean(document.querySelector(${JSON.stringify(selector)}))`);
