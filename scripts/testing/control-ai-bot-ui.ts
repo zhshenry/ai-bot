@@ -482,8 +482,9 @@ export async function launchUi(
     const session: SessionEnv = { home: fixture.info.dataDir, session: `aibot-ui-${new URL(fixture.info.url).port}`, chrome };
     const env = sessionEnv(session, parentEnv);
     opened = { binary, env };
+    await agentBrowser(binary, env, ["open"], 120_000);
     try {
-      await agentBrowser(binary, env, ["open", preview.previewUrl], 120_000);
+      await agentBrowser(binary, env, ["navigate", preview.previewUrl], 120_000);
     } catch (error) {
       if (!(error instanceof Error) || !/Invalid response: EOF|Navigation failed: net::ERR_ABORTED|Timed out after \d+ms waiting for load state 'load'/.test(error.message)) throw error;
       const current = await agentBrowser(binary, env, ["get", "url"]);
