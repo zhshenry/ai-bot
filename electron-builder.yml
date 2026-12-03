@@ -37,6 +37,7 @@ files:
   - shared/require-supported-host.mjs
   - shared/storage-identity.mjs
   - shared/retired-phone-access.json
+  - shared/retired-workspace-access.json
 
 asar: true
 

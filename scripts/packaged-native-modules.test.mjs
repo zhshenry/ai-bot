@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
+import { parse } from "yaml";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const temporaryDirectories = [];
@@ -22,6 +23,17 @@ function nativelyRequired() {
 }
 
 describe("packaged native modules", () => {
+  it("ships every shared module imported by the desktop", () => {
+    const { files } = parse(readFileSync(join(root, "electron-builder.yml"), "utf8"));
+    for (const file of readdirSync(join(root, "electron"), { recursive: true })) {
+      if (!/\.(mjs|cjs)$/.test(file) || /(?:\.test\.|\.node-test\.)/.test(file)) continue;
+      const source = readFileSync(join(root, "electron", file), "utf8");
+      for (const [, module] of source.matchAll(/(?:from|import)\s*["'](\.\.\/shared\/[^"']+)["']/g)) {
+        expect(files, file + " imports " + module).toContain(module.slice(3));
+      }
+    }
+  });
+
   it("finds the Data engine and chart rendering loads in the server", () => {
     expect(nativelyRequired()).toEqual(["@duckdb/node-api", "@resvg/resvg-js"]);
   });
