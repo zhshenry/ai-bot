@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
 import { ownTurnText } from "./testing/room-handoff-agent.ts";
+import { piInstructions } from "./testing/launch-note.ts";
 
 function dailyLogs(root: string): Array<{ path: string; text: string }> {
   const out: Array<{ path: string; text: string }> = [];
@@ -37,7 +38,7 @@ it("carries a bot's recent 1:1 work into a room turn, tells the room, logs the t
   const given = (threadId: string) => {
     if (!existsSync(fixture.turnTracePath)) return "";
     const turn = JSON.parse(readFileSync(fixture.turnTracePath, "utf8"));
-    return turn.threadId === threadId ? turn.systemPrompt + "\n" + ownTurnText(turn.prompt) : "";
+    return turn.threadId === threadId ? piInstructions(turn) + "\n" + ownTurnText(turn.prompt) : "";
   };
   try {
     // SAFETY: control-ai-bot returns the created bot record under `bot`

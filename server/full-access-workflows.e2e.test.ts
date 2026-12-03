@@ -286,8 +286,10 @@ it("applies requested Full Access workflows through MCP without duplicate approv
     expect(JSON.stringify(rerun.prompt)).toContain("this turn continues it");
     expect(review).toMatchObject({ botId: chief.id, threadId: interrupted.threadId, resumed: true });
     expect(JSON.stringify(review.prompt)).toContain("A restart cut these teammates' turns: Ada (resumed once in place");
+    await expect.poll(async () => (await bots()).find((bot: any) => bot.id === chief.id).tasks
+      .find((task: any) => task.threadId === interrupted.threadId)?.busy, { timeout: 25_000 }).toBe(false);
     const recovered = await api("GET", pendingRoute);
-    expect(recovered).toMatchObject({ phase: "untracked", activeTurnId: null });
+    expect(recovered, JSON.stringify(recovered)).toMatchObject({ phase: "untracked", activeTurnId: null });
     expect(recovered.executionId).not.toBe(beforeSnapshot.executionId);
     expect(recovered.messages[0]).toMatchObject({ id: pendingReceipt.message.id, requestPending: true });
     expect(recovered.messages.some((message: any) => message.turnTerminal && message.text === "Assigned the restart check" && message.turnSucceeded)).toBe(true);
