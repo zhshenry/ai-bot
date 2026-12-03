@@ -465,7 +465,7 @@ export async function launchUi(
     const { binary, chrome } = await ensureUiBrowser(parentEnv, note);
     checkpoint();
     fixture = await launchVerificationServer({ ...parentEnv, ...fakeEnv }, startup.signal, undefined,
-      { binaryPath: binary, executablePath: chrome ?? "" }, undefined, undefined, values.engine === undefined ? [] : [extraEngines[String(values.engine)]!], fixtureOptions.boatFixtureApi);
+      { binaryPath: binary, executablePath: chrome ?? "" }, undefined, { scripted: false, models: ["fixture-model", "fixture-alternative"] }, values.engine === undefined ? [] : [extraEngines[String(values.engine)]!], fixtureOptions.boatFixtureApi);
     checkpoint();
     const api = fixtureApi(fixture.info.url);
     await api("PATCH", "/api/config", { language: "en" });
@@ -480,7 +480,13 @@ export async function launchUi(
     const session: SessionEnv = { home: fixture.info.dataDir, session: `aibot-ui-${new URL(fixture.info.url).port}`, chrome };
     const env = sessionEnv(session, parentEnv);
     opened = { binary, env };
-    await agentBrowser(binary, env, ["open", preview.previewUrl], 120_000);
+    try {
+      await agentBrowser(binary, env, ["open", preview.previewUrl], 120_000);
+    } catch (error) {
+      if (!(error instanceof Error) || !error.message.includes("Invalid response: EOF")) throw error;
+      const current = await agentBrowser(binary, env, ["get", "url"]);
+      if (current.url !== preview.previewUrl) throw error;
+    }
     checkpoint();
     const handle: UiHandle = {
       url: fixture.info.url,

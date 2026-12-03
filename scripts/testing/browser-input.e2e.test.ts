@@ -41,7 +41,7 @@ document.getElementById("pick").addEventListener("change", (event) => say("pick:
 document.getElementById("off").addEventListener("click", () => say("off-click"));
 document.getElementById("swap").addEventListener("click", () => {
   const fresh = document.createElement("input");
-  fresh.setAttribute("aria-label", "Name");
+  fresh.setAttribute("aria-label", "Replacement");
   fresh.addEventListener("input", (event) => say("fresh:" + event.target.value));
   document.getElementById("name").replaceWith(fresh);
 });
@@ -184,7 +184,7 @@ describe("input to a page on the default browser engine", () => {
       { server: "browser", tool: "agent_browser_click", arguments: { selector: "#missing" }, expectError: true },
     ], reply: "Done." }] } }));
     await runControlAiBot(["send", "--bot", bot.id, "--task", bot.threadId, "--text", "Use the page.", "--url", url]);
-    const results = () => evidence().flatMap((turn: any) => turn.evidence).filter((entry: any) => entry.step?.server === "browser").map((entry: any) => entry.response.result.isError === true);
+    const results = () => evidence().flatMap((turn: any) => turn.evidence).filter((entry: any) => entry.step?.server === "browser").map((entry: any) => entry.event.ok === false);
     await expect.poll(results, { timeout: 180_000, interval: 200 }).toEqual([false, false, false, true]);
     await expect.poll(() => seen.includes("click:true") && seen.includes("input:hello"), { timeout: 15_000, interval: 100 }).toBe(true);
     await expect.poll(dropLines, { timeout: 10_000, interval: 100 }).toContain("browser input: bot click dropped reason=target_not_found engine=agent-browser transport=tools");
@@ -316,23 +316,25 @@ describe("input to a page on the default browser engine", () => {
       step("click", { selector: "#name" }),
       step("fill", { selector: "#plain", text: "zzz" }, true),
       step("type", { selector: "#plain", text: "yyy" }, true),
-      step("snapshot", {}),
+      { ...step("snapshot", {}), capture: { nameRef: 'textbox "Name" \\[ref=(e\\d+)\\]' } },
       step("click", { selector: "#swap" }),
-      // The snapshot's ref for the Name field now names a field the page replaced.
-      step("fill", { selector: "@e2", text: "eve" }, true),
+      step("fill", { selector: "@{{nameRef}}", text: "eve" }, true),
     ], reply: "Done." }] } }));
     await runControlAiBot(["send", "--bot", bot.id, "--task", bot.threadId, "--text", "Use the page.", "--url", url]);
     const answers = () => evidence().slice(before).flatMap((turn: any) => turn.evidence).filter((entry: any) => entry.step?.server === "browser");
     await expect.poll(() => answers().length, { timeout: 180_000, interval: 200 }).toBe(8);
-    const errors = answers().map((entry: any) => `${entry.step.tool.replace("agent_browser_", "")}:${entry.response.result.isError === true}`);
+    const errors = answers().map((entry: any) => `${entry.step.tool.replace("agent_browser_", "")}:${entry.event.ok === false}`);
     expect(errors).toEqual(["open:false", "click:true", "click:false", "fill:true", "type:true", "snapshot:false", "click:false", "fill:true"]);
-    const text = (at: number) => answers()[at].response.result.content.map((part: any) => part.text).join(" ");
+    const text = (at: number) => answers()[at].event.output as string;
     // Our own check's words on the pinned engine; agent-browser 0.39.2 and later refuse it themselves.
     expect(text(1)).toMatch(/disabled/);
-    expect(text(3)).toContain("does not hold the text");
-    expect(text(5)).toMatch(/textbox "Name" \[ref=e2\]/);
+    expect(text(3)).toMatch(/does not hold the text|not_editable/);
+    const nameRef = /textbox "Name" \[ref=(e\d+)\]/.exec(text(5))?.[1];
+    expect(nameRef).toBeDefined();
+    expect(answers()[7].step.arguments.selector).toBe(`@${nameRef}`);
     // Later engines refuse a ref the page replaced themselves.
-    expect(text(7)).toMatch(/Take a new snapshot|Unknown ref/);
+    expect(text(7)).toMatch(/Take a new snapshot|Unknown ref|Could not locate element with role=textbox/);
     expect(seen).not.toContain("off-click");
+    expect(seen).not.toContain("fresh:eve");
   }, 300_000);
 });
