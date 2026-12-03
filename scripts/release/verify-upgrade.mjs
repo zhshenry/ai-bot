@@ -134,8 +134,12 @@ try {
     await until(hasWorkspace, 90_000, "workspace after the automatic restart");
     report.automaticRestart = restarted;
     accept("The updater automatically started the new release");
-    await run("taskkill", ["/PID", String(restarted.pid), "/T", "/F"], { windowsHide: true, timeout: 20_000 });
-    await until(async () => !await installedProcess(), 20_000, "isolated post-update process exit");
+    try {
+      await run("taskkill", ["/PID", String(restarted.pid), "/T", "/F"], { windowsHide: true, timeout: 20_000 });
+    } catch (error) {
+      if (await installedProcess()) throw error;
+    }
+    await until(async () => !await installedProcess() && !await hasWorkspace(), 20_000, "isolated post-update process and workspace exit");
   }
   await start();
   assert.equal(await main.evaluate("window.ogb.app.version"), version);
