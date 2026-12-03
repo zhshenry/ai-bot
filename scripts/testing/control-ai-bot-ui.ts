@@ -485,10 +485,14 @@ export async function launchUi(
     try {
       await agentBrowser(binary, env, ["open", preview.previewUrl], 120_000);
     } catch (error) {
-      if (!(error instanceof Error) || !error.message.includes("Invalid response: EOF")) throw error;
+      if (!(error instanceof Error) || !/Invalid response: EOF|Navigation failed: net::ERR_ABORTED|Timed out after \d+ms waiting for load state 'load'/.test(error.message)) throw error;
       const current = await agentBrowser(binary, env, ["get", "url"]);
       if (current.url !== preview.previewUrl) throw error;
     }
+    const ready = entryName === "threads"
+      ? `Boolean(document.querySelector('textarea[aria-label="Message ${SEEDED_BOT}"]'))`
+      : "Boolean(document.querySelector('#root')?.childElementCount)";
+    await agentBrowser(binary, env, ["wait", "--fn", `location.href === ${JSON.stringify(preview.previewUrl)} && ${ready}`], 120_000);
     checkpoint();
     const handle: UiHandle = {
       url: fixture.info.url,

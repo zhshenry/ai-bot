@@ -284,10 +284,13 @@ describe("control-ai-bot ui drives the real renderer", () => {
     mkdirSync(evidenceDir, { recursive: true });
     await ui("screenshot", info.ui, "--out", join(evidenceDir, "model-picker.png"));
     const pickModel = async (label: string) => {
-      const snapshot = await ui("snapshot", info.ui);
-      const matches = Object.entries(snapshot.refs as Record<string, { role: string; name: string }>)
-        .filter(([, entry]) => entry.role === "button" && entry.name.startsWith(label + " ·"));
-      expect(matches).toHaveLength(1);
+      let matches: Array<[string, { role: string; name: string }]> = [];
+      await expect.poll(async () => {
+        const snapshot = await ui("snapshot", info.ui);
+        matches = Object.entries(snapshot.refs as Record<string, { role: string; name: string }>)
+          .filter(([, entry]) => entry.role === "button" && entry.name.startsWith(label + " ·"));
+        return matches.length;
+      }, { timeout: 10_000 }).toBe(1);
       await ui("click", info.ui, "--ref", "@" + matches[0]![0]);
     };
     await pickModel(nextModel.label);

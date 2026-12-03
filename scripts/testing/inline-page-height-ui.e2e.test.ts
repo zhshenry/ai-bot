@@ -87,9 +87,10 @@ afterAll(async () => {
   child.stderr!.on("data", (chunk: Buffer) => { stderr += String(chunk); });
   let info: { ui: string; url: string; botId: string; dataDir: string } | undefined;
   await expect.poll(() => {
-    if (child!.exitCode !== null) throw new Error(`ui launch exited: ${stderr}`);
+    if (child!.exitCode !== null || child!.signalCode !== null) return true;
     try { info = JSON.parse(stdout.slice(stdout.indexOf("{"))); return Boolean(info?.ui); } catch { return false; }
   }, { timeout: LAUNCH_TIMEOUT_MS, interval: 250 }).toBe(true);
+  if (child.exitCode !== null || child.signalCode !== null) throw new Error(`ui launch exited: ${stderr}`);
   const { ui: handle, url, botId } = info!;
   const browser = JSON.parse(readFileSync(handle, "utf8")) as UiHandle;
   await agentBrowser(browser.binary, sessionEnv(browser), ["set", "viewport", "1280", "900"], 60_000);

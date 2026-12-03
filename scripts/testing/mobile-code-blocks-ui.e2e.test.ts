@@ -164,7 +164,14 @@ async function connect(url: string) {
       const wrapItem = `document.querySelector('[role="menu"] [data-menu-key="wrap"]')`;
       let point: { x: number; y: number } | null = null;
       await expect.poll(async () => {
-        point = await evaluate(`(() => { const item=${wrapItem}; if(!item) return null; const r=item.getBoundingClientRect(); const x=r.left+r.width/2,y=r.top+r.height/2; return item.contains(document.elementFromPoint(x,y)) ? {x,y} : null; })()`);
+        point = await evaluate(`(async () => {
+          const item=${wrapItem}; if(!item) return null;
+          if(item.closest('[role="menu"]').getAnimations().some(animation=>animation.playState==='running')) return null;
+          const before=item.getBoundingClientRect(); await new Promise(requestAnimationFrame);
+          const r=item.getBoundingClientRect(), x=r.left+r.width/2,y=r.top+r.height/2;
+          const stable=Math.abs(before.x-r.x)<0.25&&Math.abs(before.y-r.y)<0.25;
+          return stable&&item.contains(document.elementFromPoint(x,y)) ? {x,y} : null;
+        })()`);
         return point !== null;
       }, { timeout: 10_000 }).toBe(true);
       await tapAt(point!, true);

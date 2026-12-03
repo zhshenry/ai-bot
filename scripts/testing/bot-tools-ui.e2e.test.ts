@@ -35,9 +35,10 @@ describe("bot setup and tools in the real renderer", () => {
     child.stderr!.on("data", (chunk: Buffer) => { stderr += String(chunk); });
     child.on("error", (error) => { stderr += error.message; });
     await expect.poll(() => {
-      if (child!.exitCode !== null || child!.signalCode !== null) throw new Error(`UI launcher exited: ${stderr}`);
+      if (child!.exitCode !== null || child!.signalCode !== null) return true;
       try { info = JSON.parse(stdout); return Boolean(info.ui); } catch { return false; }
     }, { timeout: LAUNCH_TIMEOUT_MS + 120_000, interval: 250 }).toBe(true);
+    if (child.exitCode !== null || child.signalCode !== null) throw new Error(`UI launcher exited: ${stderr}`);
     const ui = (verb: string, ...args: string[]) => runControlAiBot(["ui", verb, "--ui", info.ui, ...args]) as Promise<Record<string, any>>;
     const evaluate = async (js: string) => (await ui("eval", "--js", js)).result;
     const click = (name: string) => ui("click", "--name", name);
