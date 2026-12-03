@@ -3,20 +3,18 @@
 // resolves (tools directory, AI_BOT_AGENT_BROWSER_PATH or PATH) or AI_BOT_UI_E2E=1
 // asks for the verified download; otherwise skipped.
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 import { resolveAgentBrowserBinary } from "../../server/browser-engine.ts";
 import { removeTempDir, waitForExit } from "../../server/testing/cleanup.ts";
 import { runControlAiBot } from "../control-ai-bot.ts";
 import { UI_TOOLS_DIR } from "./control-ai-bot-ui.ts";
-import { fixtureApi } from "./preview-fixture.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const CLI = join(ROOT, "scripts", "control-ai-bot.ts");
 const forced = process.env.AI_BOT_UI_E2E === "1";
 const binary = resolveAgentBrowserBinary({ dataDir: UI_TOOLS_DIR, env: process.env });
 const enabled = forced || Boolean(binary);
@@ -34,7 +32,7 @@ const TOOL_CALLS = JSON.stringify([
   { name: "Bash", input: { command: "pnpm control:ai-bot ui click --name Missing" }, ok: false },
   { name: "Bash", input: { command: "pnpm control:ai-bot ui flag --set features.showToolCalls=true --dry-run" }, ok: true },
 ]);
-const REPLY = "hello from fake claude"; // the fake engine's default reply text
+const REPLY = "Fixture task completed.";
 // AI_BOT_UI_EVIDENCE_DIR keeps the screenshot (CI uploads it); otherwise it is temporary.
 const evidenceDir = process.env.AI_BOT_UI_EVIDENCE_DIR ? resolve(ROOT, process.env.AI_BOT_UI_EVIDENCE_DIR) : mkdtempSync(join(tmpdir(), "aibot-ui-evidence-"));
 const ownsEvidenceDir = !process.env.AI_BOT_UI_EVIDENCE_DIR;
@@ -48,8 +46,12 @@ interface Launched {
 function launch(args: string[]): Promise<Launched> {
   return new Promise((done, fail) => {
     // Own process group: a timeout must also take down whatever it is running.
-    const child = spawn(process.execPath, ["--experimental-strip-types", CLI, "ui", "launch", ...args], {
-      cwd: ROOT, env: process.env, stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32",
+    const launcher = new URL("./control-ai-bot-ui.ts", import.meta.url).href;
+    const bootstrap = `import { launchUi } from ${JSON.stringify(launcher)};
+      process.on('message', message => { if (message === 'stop') process.emit('SIGINT'); });
+      try { await launchUi(${JSON.stringify(args)}); } finally { process.disconnect(); }`;
+    const child = spawn(process.execPath, ["--experimental-strip-types", "--input-type=module", "-e", bootstrap], {
+      cwd: ROOT, env: process.env, stdio: ["ignore", "pipe", "pipe", "ipc"], detached: process.platform !== "win32",
     });
     const killGroup = (signal: NodeJS.Signals) => {
       if (child.pid && process.platform !== "win32") {
@@ -104,10 +106,18 @@ const refsNamed = (snapshot: Record<string, any>, name: string, role?: string) =
 describe("control-ai-bot ui drives the real renderer", () => {
   let launched: Launched | undefined;
 
-  afterAll(async () => {
+  afterEach(async () => {
     if (launched && launched.child.exitCode === null && launched.child.signalCode === null) {
-      await waitForExit(launched.child, { signal: "SIGINT", graceMs: 30_000 });
+      const snapshot = await ui("snapshot", launched.info.ui).catch(() => null);
+      mkdirSync(evidenceDir, { recursive: true });
+      writeFileSync(join(evidenceDir, "last-ui-state.json"), JSON.stringify(snapshot, null, 2));
+      launched.child.send("stop");
+      await waitForExit(launched.child, { graceMs: 30_000 });
     }
+    launched = undefined;
+  });
+
+  afterAll(async () => {
     if (ownsEvidenceDir) await removeTempDir(evidenceDir);
   });
 
@@ -117,9 +127,7 @@ describe("control-ai-bot ui drives the real renderer", () => {
     await ui("type", info.ui, "--name", "Message Pepper", "--text", "Find the striped zebra");
     await ui("press", info.ui, "--keys", "Enter");
     await ui("wait-settle", info.ui, "--timeout", "60");
-    // The chat's ⋯ items live in the bot panel, which the chat header's pill opens.
-    await ui("click", info.ui, "--name", "Open Pepper's profile");
-    await ui("click", info.ui, "--name", "Find in conversation");
+    await ui("press", info.ui, "--keys", "Control+f");
     await ui("type", info.ui, "--name", "Find in this conversation", "--text", "zebra");
     const highlighted = async () => (await ui("eval", info.ui, "--js", "[...CSS.highlights.get('search-result-text') ?? []][0]?.toString() ?? null")).result;
     await expect.poll(async () => (await ui("snapshot", info.ui)).snapshot, { timeout: 10_000 }).toContain("1 of 1");
@@ -141,8 +149,8 @@ describe("control-ai-bot ui drives the real renderer", () => {
     await ui("click", info.ui, "--name", "Find in this conversation");
     await ui("eval", info.ui, "--js", "document.querySelector('input[aria-label=\"Find in this conversation\"]').select(); true");
     await ui("press", info.ui, "--keys", "Backspace");
-    await ui("type", info.ui, "--name", "Find in this conversation", "--text", "fake claude");
-    await expect.poll(highlighted, { timeout: 10_000 }).toBe("fake claude");
+    await ui("type", info.ui, "--name", "Find in this conversation", "--text", "task completed");
+    await expect.poll(highlighted, { timeout: 10_000 }).toBe("task completed");
     await ui("press", info.ui, "--keys", "Escape");
     // The sidebar's search opens from its button into a field of the same name.
     await ui("click", info.ui, "--name", "Search bots and messages");
@@ -152,44 +160,31 @@ describe("control-ai-bot ui drives the real renderer", () => {
     await expect.poll(async () => (await ui("eval", info.ui, "--js", "[...document.querySelectorAll('mark')].some(mark => mark.textContent === 'zebra')")).result, { timeout: 10_000 }).toBe(true);
     await ui("eval", info.ui, "--js", "[...document.querySelectorAll('mark')].find(mark => mark.textContent === 'zebra').closest('button').click(); true");
     await expect.poll(highlighted, { timeout: 10_000 }).toBe("zebra");
-    await waitForExit(launched.child, { signal: "SIGINT", graceMs: 30_000 });
+    launched.child.send("stop");
+    await waitForExit(launched.child, { graceMs: 30_000 });
     expect(launched.child.exitCode).toBe(0);
   }, LAUNCH_TIMEOUT_MS + 90_000);
 
-  run("saves a key on Enter, checks it once saved, shows it masked, and keeps a refused or failed draft", async () => {
+  run("saves a Pi connection on Enter, keeps keys private, and retains failed drafts", async () => {
     launched = await launch([]);
     const { info } = launched;
-    await fixtureApi(info.url)("PUT", "/api/config", {
-      openaiCompat: { key: "fixture-saved-key", url: "http://127.0.0.1:1/v1" },
-    });
     const evaluate = async (js: string) => (await ui("eval", info.ui, "--js", js)).result;
     const click = (name: string) => ui("click", info.ui, "--name", name);
-    const row = `document.querySelector('[data-api-key-row="openaiCompat"]')`;
-    const input = `${row}?.querySelector('[data-key-input]')`;
-    const verdict = () => evaluate(`${row}.querySelector('[role="status"]')?.textContent`);
-    const rowText = () => evaluate(`${row}.textContent`);
-    const masked = () => evaluate(`${row}.querySelector('[data-key-masked]')?.textContent ?? null`);
-    const replace = () => evaluate(`${row}.querySelector('[data-key-replace]').click(); true`);
-    const type = async (text: string) => {
-      await click("OpenAI-compatible API key");
-      await evaluate(`${input}.select(); true`);
-      await ui("press", info.ui, "--keys", "Backspace");
-      if (text) await ui("type", info.ui, "--name", "OpenAI-compatible API key", "--text", text);
-    };
-    const enter = () => ui("press", info.ui, "--keys", "Enter");
+    const form = 'document.querySelector("[data-pi-connection-form]")';
+    const keyInput = `${form}?.querySelector("input[type=password]")`;
     await evaluate(`(() => {
       const original = window.fetch.bind(window);
-      window.keyTests = [];
-      window.keySaves = 0;
-      window.rejectKeySave = false;
+      window.connectionSaves = [];
+      window.catalogReads = [];
+      window.rejectConnectionSave = false;
       window.fetch = (url, init = {}) => {
-        if (String(url) === '/api/keys/test') {
-          window.keyTests.push(JSON.parse(init.body));
-          return Promise.resolve(Response.json({ ok: true, check: 'models', models: ['fixture-model'] }));
+        if (String(url) === '/api/instances/pi-agent/models') {
+          window.catalogReads.push(JSON.parse(init.body));
+          return Promise.resolve(Response.json({ models: ['fixture-model'] }));
         }
-        if (String(url) === '/api/config' && init.method === 'PUT' && String(init.body).includes('"openaiCompat"')) {
-          window.keySaves++;
-          if (window.rejectKeySave) return Promise.resolve(Response.json({ error: 'Fixture save rejected' }, { status: 503 }));
+        if (String(url) === '/api/instances/pi-agent' && init.method === 'POST') {
+          window.connectionSaves.push(JSON.parse(init.body));
+          if (window.rejectConnectionSave) return Promise.resolve(Response.json({ error: 'Fixture save rejected' }, { status: 503 }));
         }
         return original(url, init);
       };
@@ -197,48 +192,64 @@ describe("control-ai-bot ui drives the real renderer", () => {
     })()`);
     await click("You");
     await click("Settings");
-    // Settings is a lazy chunk: it paints once the chunk arrives. Keys sit on the AI page, under Other services.
     await expect.poll(() => evaluate(`(() => {
       document.querySelector('[data-settings-page="ai"]')?.click();
-      document.querySelector('[data-settings-disclosure="ai-other-services"] button[aria-expanded="false"]')?.click();
-      return Boolean(${row}?.checkVisibility());
+      return Boolean(document.querySelector('[data-settings-block="pi-model-connections"]'));
     })()`), { timeout: 10_000 }).toBe(true);
-    // The servers section opens on its own, because a key is saved there.
-    await expect.poll(masked, { timeout: 10_000 }).toContain("••••••••-key");
-
-    await expect.poll(() => evaluate(`${row}.querySelector('[data-key-check]')?.disabled ?? null`), { timeout: 10_000 }).toBe(false);
-    await evaluate(`${row}.querySelector('[data-key-check]').click(); true`);
-    await expect.poll(() => evaluate("window.keyTests")).toEqual([{ provider: "openaiCompat" }]);
-    await expect.poll(verdict).toBe("Saved key: Model catalog reachable: fixture-model. Authentication and chat not verified.");
-
-    await replace();
-    await type("  fixture-draft-key  ");
-    await enter();
-    await expect.poll(() => evaluate(`${input} ?? null`), { timeout: 10_000 }).toBe(null);
-    await expect.poll(masked, { timeout: 10_000 }).toContain("••••••••-key");
-    await expect.poll(() => evaluate("window.keyTests")).toEqual([{ provider: "openaiCompat" }, { provider: "openaiCompat" }]);
-    expect(await evaluate("window.keySaves")).toBe(1);
-
-    await replace();
-    await type("not a key at all");
-    await enter();
-    await expect.poll(rowText, { timeout: 10_000 }).toContain("That doesn't look like an API key");
-    expect(await evaluate("window.keySaves")).toBe(1);
+    const open = async () => {
+      await click("Edit connection");
+      await expect.poll(() => evaluate(`Boolean(${form})`)).toBe(true);
+      expect(await evaluate(`${keyInput}.value`)).toBe("");
+      expect(await evaluate(`${keyInput}.type`)).toBe("password");
+    };
+    const typeKey = async (key: string) => {
+      await evaluate(`${keyInput}.focus(); ${keyInput}.select(); true`);
+      await ui("press", info.ui, "--keys", "Backspace");
+      await ui("type", info.ui, "--ref", refsNamed(await ui("snapshot", info.ui), "API key", "textbox")[0]!, "--text", key);
+    };
+    const storedKey = () => JSON.parse(readFileSync(join(info.dataDir, "config.json"), "utf8")).instances["pi-agent"].config.key;
+    await open();
+    await typeKey("fixture-replacement-key");
+    await evaluate("document.querySelector('[data-pi-read-models]').click(); true");
+    await expect.poll(() => evaluate("window.catalogReads.length")).toBe(1);
+    expect(await evaluate("window.catalogReads[0].key")).toBe("fixture-replacement-key");
+    await ui("press", info.ui, "--keys", "Enter");
+    await expect.poll(() => evaluate(`Boolean(${form})`)).toBe(false);
+    const replacementRef = storedKey();
+    expect(replacementRef).toMatch(/^credential:/);
+    expect(await evaluate("window.connectionSaves.at(-1).key")).toBe("fixture-replacement-key");
+    expect(await evaluate("document.body.textContent")).not.toContain("fixture-replacement-key");
+    await open();
+    await click("Save");
+    await expect.poll(() => evaluate(`Boolean(${form})`)).toBe(false);
+    expect(storedKey()).toBe(replacementRef);
+    expect(await evaluate("Object.hasOwn(window.connectionSaves.at(-1), 'key')")).toBe(false);
+    await open();
+    await typeKey("fixture-refused-draft");
+    await evaluate("window.rejectConnectionSave = true");
+    await ui("press", info.ui, "--keys", "Enter");
+    await expect.poll(() => evaluate(`${form}.querySelector('[role=alert]')?.textContent`)).toContain("Fixture save rejected");
+    expect(await evaluate(`${keyInput}.value`)).toBe("fixture-refused-draft");
+    expect(storedKey()).toBe(replacementRef);
+    await evaluate("window.rejectConnectionSave = false");
+    await evaluate(`${keyInput}.focus(); true`);
+    await ui("press", info.ui, "--keys", "Enter");
+    await expect.poll(() => evaluate(`Boolean(${form})`)).toBe(false);
+    const recoveredRef = storedKey();
+    expect(recoveredRef).toMatch(/^credential:/);
+    expect(recoveredRef).not.toBe(replacementRef);
+    expect(await evaluate("window.connectionSaves.at(-1).key")).toBe("fixture-refused-draft");
+    await open();
+    await typeKey("fixture-cancelled-draft");
+    await click("Cancel");
+    await expect.poll(() => evaluate(`Boolean(${form})`)).toBe(false);
+    expect(storedKey()).toBe(recoveredRef);
+    const instances = await fetch(info.url + "/api/instances").then(response => response.json());
+    expect(JSON.stringify(instances)).not.toContain("fixture-refused-draft");
     mkdirSync(evidenceDir, { recursive: true });
-    await ui("screenshot", info.ui, "--out", join(evidenceDir, "provider-key-refused.png"));
-
-    await type("fixture-replacement-key");
-    await evaluate("window.rejectKeySave = true");
-    await enter();
-    await expect.poll(rowText, { timeout: 10_000 }).toContain("Didn't work: Fixture save rejected");
-    await expect.poll(() => evaluate(`${input}?.value ?? null`), { timeout: 10_000 }).toBe("fixture-replacement-key");
-    await evaluate("window.rejectKeySave = false");
-    await click("OpenAI-compatible API key");
-    await enter();
-    await expect.poll(() => evaluate(`${input} ?? null`), { timeout: 10_000 }).toBe(null);
-    await expect.poll(() => evaluate("window.keyTests.length")).toBe(3);
-    await expect.poll(verdict).toBe("Saved key: Model catalog reachable: fixture-model. Authentication and chat not verified.");
-    await waitForExit(launched.child, { signal: "SIGINT", graceMs: 30_000 });
+    await ui("screenshot", info.ui, "--out", join(evidenceDir, "pi-connection-saved.png"));
+    launched.child.send("stop");
+    await waitForExit(launched.child, { graceMs: 30_000 });
     expect(launched.child.exitCode).toBe(0);
     expect(existsSync(info.dataDir)).toBe(false);
   }, LAUNCH_TIMEOUT_MS + 180_000);
@@ -268,26 +279,31 @@ describe("control-ai-bot ui drives the real renderer", () => {
     const nextModel = options.find((option: any) => option.id !== originalModel && !option.needsCliUpdate);
     // The picker sets the bot's model, which every chat of it uses.
     const threadModel = async () => (await savedBot()).tasks.find((task: any) => task.threadId === originalBot.threadId).modelSelection.model;
-    await ui("click", info.ui, "--name", originalLabel);
-    await expect.poll(async () => (await ui("snapshot", info.ui)).snapshot, { timeout: 10_000 }).toContain("Pepper's model, used in all its chats");
+    await ui("eval", info.ui, "--js", "document.querySelector('[data-model-pill]').click(); true");
+    await expect.poll(async () => (await ui("snapshot", info.ui)).snapshot, { timeout: 10_000 }).toContain('dialog "Choose model"');
     mkdirSync(evidenceDir, { recursive: true });
     await ui("screenshot", info.ui, "--out", join(evidenceDir, "model-picker.png"));
-    await ui("click", info.ui, "--name", nextModel.label);
+    const pickModel = async (label: string) => {
+      const snapshot = await ui("snapshot", info.ui);
+      const matches = Object.entries(snapshot.refs as Record<string, { role: string; name: string }>)
+        .filter(([, entry]) => entry.role === "button" && entry.name.startsWith(label + " ·"));
+      expect(matches).toHaveLength(1);
+      await ui("click", info.ui, "--ref", "@" + matches[0]![0]);
+    };
+    await pickModel(nextModel.label);
     await expect.poll(async () => (await savedBot()).modelSelection.model, { timeout: 10_000 }).toBe(nextModel.id);
     expect(await threadModel()).toBe(nextModel.id);
-    // A model with reasoning levels keeps the menu open after the pick, so its level can be set next.
-    expect(await ui("eval", info.ui, "--js", "String(Boolean(document.querySelector('[data-model-picker-content]')))"))
-      .toMatchObject({ result: "true" });
+    await expect.poll(async () => (await ui("eval", info.ui, "--js", "Boolean(document.querySelector('[data-simple-model-menu]'))")).result).toBe(false);
+    await ui("eval", info.ui, "--js", "document.querySelector('[data-model-pill]').click(); true");
     const modelSnapshot = await ui("snapshot", info.ui, "--interactive");
-    const [originalRow] = refsNamed(modelSnapshot, originalLabel, "button");
-    expect(originalRow).toBeDefined();
-    await ui("click", info.ui, "--ref", originalRow);
+    expect(modelSnapshot.ok).toBe(true);
+    await pickModel(originalLabel);
     await expect.poll(async () => (await savedBot()).modelSelection.model, { timeout: 10_000 }).toBe(originalModel);
     expect(await threadModel()).toBe(originalModel);
     expect((await savedBot()).approvalMode).toBe(originalBot.approvalMode);
     // The menu is still open after that pick; close it before using the composer.
     await ui("press", info.ui, "--keys", "Escape");
-    await expect.poll(async () => (await ui("eval", info.ui, "--js", "String(Boolean(document.querySelector('[data-model-picker-content]')))")).result,
+    await expect.poll(async () => (await ui("eval", info.ui, "--js", "String(Boolean(document.querySelector('[data-simple-model-menu]')))")).result,
       { timeout: 10_000 }).toBe("false");
 
     const before = await ui("snapshot", info.ui, "--interactive");
@@ -315,9 +331,8 @@ describe("control-ai-bot ui drives the real renderer", () => {
     const transcript = tree.slice(transcriptStart);
     expect(transcript).toContain('StaticText "hello"'); // the sent turn
     expect(transcript).toContain(`StaticText "${REPLY}"`);
-    // The scripted Bash calls, in plain words, and the turn's count of them.
     expect(transcript).toContain('StaticText "Run a command"');
-    expect(transcript).toContain("Did 3 tool calls");
+    expect(transcript).toContain("Did 4 tool calls");
     expect(tree).not.toContain("Not logged in");
     expect(tree).not.toContain("Execution timeline");
     expect(await runControlAiBot(["doctor", "--url", info.url])).toMatchObject({ ok: true });
@@ -347,35 +362,27 @@ describe("control-ai-bot ui drives the real renderer", () => {
     expect(png.length).toBeGreaterThan(1_000);
     expect(png.subarray(0, 8)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
 
-    await ui("click", info.ui, "--name", "Open Pepper's profile");
-    await ui("click", info.ui, "--name", "Inspector");
-    // A local page fetches a screen when it opens, so the panel arrives just after the click.
+    await ui("click", info.ui, "--name", "Execution records");
+    await expect.poll(async () => (await ui("snapshot", info.ui)).snapshot, { timeout: 10_000 }).toContain("Execution records");
+    await expect.poll(async () => (await ui("eval", info.ui, "--js", "(() => { const summary = document.querySelector('article details > summary'); summary?.click(); return Boolean(summary); })()")).result,
+      { timeout: 10_000 }).toBe(true);
     const inspected = await vi.waitFor(async () => {
       const snapshot = await ui("snapshot", info.ui);
-      expect(snapshot.snapshot).toContain('complementary "Inspector"');
+      expect(snapshot.snapshot).toContain('tab "Events" [selected');
       return snapshot;
-    }, { timeout: 5_000, interval: 100 });
-    const runLog = (inspected.snapshot as string).slice((inspected.snapshot as string).indexOf('complementary "Inspector"'));
-    expect(runLog).toContain('tab "Run Log" [selected');
+    }, { timeout: 10_000 });
+    const runLog = inspected.snapshot as string;
     expect(runLog).toContain("pnpm control:ai-bot doctor");
     expect(runLog).toContain("pnpm control:ai-bot ui click --name Missing");
     expect(runLog).toContain('StaticText "Failed"');
-    expect(runLog).toContain("Copy redacted run log");
-    await ui("screenshot", info.ui, "--out", join(evidenceDir, "run-log.png"));
-
-    const [eventsTab] = refsNamed(inspected, "Events", "tab");
-    expect(eventsTab).toBeDefined();
-    await ui("click", info.ui, "--ref", eventsTab);
-    const events = await vi.waitFor(async () => {
-      const snapshot = await ui("snapshot", info.ui);
-      expect(snapshot.snapshot).toContain("turn.started");
-      return snapshot;
-    }, { timeout: 10_000 });
-    const [rawTab] = refsNamed(events, "Raw", "tab");
+    await ui("screenshot", info.ui, "--out", join(evidenceDir, "execution-records.png"));
+    await expect.poll(async () => (await ui("snapshot", info.ui)).snapshot, { timeout: 10_000 }).toContain("turn.started");
+    const [rawTab] = refsNamed(await ui("snapshot", info.ui), "Raw", "tab");
+    expect(rawTab).toBeDefined();
     await ui("click", info.ui, "--ref", rawTab);
     expect((await ui("snapshot", info.ui)).snapshot).toContain('tab "Raw" [selected');
-    await ui("click", info.ui, "--name", "Close the Inspector");
-    expect((await ui("snapshot", info.ui)).snapshot).not.toContain('complementary "Inspector"');
+    await ui("press", info.ui, "--keys", "Escape");
+    await expect.poll(async () => (await ui("snapshot", info.ui)).snapshot).not.toContain('tab "Raw"');
 
     const logs = await ui("console", info.ui);
     expect(logs.ok).toBe(true);
@@ -383,7 +390,8 @@ describe("control-ai-bot ui drives the real renderer", () => {
     const title = await ui("eval", info.ui, "--js", "document.title");
     expect(title).toMatchObject({ ok: true, result: "Isolated AI Bot Chat" });
 
-    await waitForExit(launched.child, { signal: "SIGINT", graceMs: 30_000 });
+    launched.child.send("stop");
+    await waitForExit(launched.child, { graceMs: 30_000 });
     expect(launched.child.exitCode).toBe(0);
     expect(existsSync(info.dataDir)).toBe(false);
     expect(existsSync(info.logPath)).toBe(true);
