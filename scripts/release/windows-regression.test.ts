@@ -20,7 +20,9 @@ function fixture() {
   const artifacts = jobs.map((_, i) => ({ name: `ai-bot-vitest-${i + 1}-${sha}-2-${runtime}`, expired: false, size_in_bytes: 512 }));
   const routes = new Map<string, unknown>([
     [`/actions/workflows/ai-bot-acceptance.yml/runs?head_sha=${sha}&per_page=100`, { workflow_runs: runs }],
+    [`/actions/workflows/ci.yml/runs?head_sha=${sha}&per_page=100`, { workflow_runs: [] }],
     ["/actions/runs/12/attempts/2/jobs?per_page=100", { jobs }],
+    ["/actions/runs/12/attempts/1/jobs?per_page=100", { jobs: [] }],
     ["/actions/runs/12/artifacts?per_page=100", { artifacts }],
   ]);
   const read = vi.fn(async (path: string) => {
@@ -54,6 +56,17 @@ describe("Windows acceptance", () => {
     expect(await findWindowsProof(candidate, read)).toEqual({ id: 12, attempt: 2 });
   });
 
+  it.each(["push", "schedule", "workflow_dispatch"])("reuses the authoritative CI shards from %s without another full acceptance run", async event => {
+    const { run, jobs, routes, read } = fixture();
+    run.event = event;
+    routes.set(`/actions/workflows/ai-bot-acceptance.yml/runs?head_sha=${sha}&per_page=100`, { workflow_runs: [] });
+    routes.set(`/actions/workflows/ci.yml/runs?head_sha=${sha}&per_page=100`, { workflow_runs: [run] });
+    jobs.forEach((job, i) => { job.name = `vitest (windows-2022, shard ${i + 1}/8)`; job.steps[0]!.name = "Run tests"; });
+    expect(await findWindowsProof(candidate, read)).toEqual({ id: 12, attempt: 2 });
+    jobs[0]!.name = "vitest (windows-2022, renderer tests 1/2)";
+    expect(await findWindowsProof(candidate, read)).toBeUndefined();
+  });
+
   it("retains the passing regression when the later installer job fails", async () => {
     const { run, jobs, read } = fixture();
     run.conclusion = "failure";
@@ -69,7 +82,7 @@ describe("Windows acceptance", () => {
     const { run, read } = fixture();
     Object.assign(run, change);
     expect(await findWindowsProof(candidate, read)).toBeUndefined();
-    expect(read).toHaveBeenCalledTimes(1);
+    expect(read).toHaveBeenCalledTimes(2);
   });
 
   it.each(["skipped", "failure"])("rejects a %s Vitest step even with eight reports", async conclusion => {

@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join, sep } from "node:path";
 
 import { patchOrganizationUpdater } from "./patch-organization-updater.mjs";
+import { patchRcUpdater } from "./patch-rc-updater.mjs";
 
 const require = createRequire(import.meta.url);
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -27,5 +28,5 @@ await build({
   logLevel: "info",
 });
 
-await writeFile(outfile, patchOrganizationUpdater(await readFile(outfile, "utf8")));
+await writeFile(outfile, patchRcUpdater(patchOrganizationUpdater(await readFile(outfile, "utf8"))));
 console.log("patched one-shot organisation relaunch");

@@ -7,9 +7,13 @@ describe("Windows product validation", () => {
   it("keeps the complete end-to-end suite in the Windows shards", () => {
     const matrix = ciOutputs(FULL_SCOPE, ALL_OS).vitest_matrix.include;
     expect(matrix).toHaveLength(8);
-    expect(new Set(matrix.map(row => row.os))).toEqual(new Set(["windows-latest"]));
+    expect(new Set(matrix.map(row => row.os))).toEqual(new Set(["windows-2022"]));
     expect(new Set(matrix.map(row => row.e2e))).toEqual(new Set(["all"]));
     const acceptance = parse(readFileSync(new URL("../../.github/workflows/ai-bot-acceptance.yml", import.meta.url), "utf8"));
+    expect(acceptance.on).toEqual({ workflow_dispatch: null });
+    const ci = parse(readFileSync(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8"));
+    expect(ci.jobs.vitest.steps.find((step: { id?: string }) => step.id === "report")?.if).toContain("matrix.files == ''");
+    expect(ci.jobs.vitest.steps.find((step: { uses?: string }) => step.uses === "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a")?.with["retention-days"]).toBe(3);
     const shards = acceptance.jobs["windows-vitest"];
     expect(shards.env.AI_BOT_VITEST_E2E).toBe("all");
     expect(shards.strategy.matrix.shard).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);

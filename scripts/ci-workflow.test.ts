@@ -5,7 +5,7 @@ import { parse } from "yaml";
 import { SELECTABLE_JOBS, vitestMatrix } from "./ci-scope.mjs";
 
 const workflow = parse(readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8"));
-const requiredRuntimeJobs = ["build", "vitest", "behavior-evals", "packaged-server", "windows-cua"];
+const requiredRuntimeJobs = ["build", "vitest", "release-verification", "behavior-evals", "packaged-server", "windows-cua"];
 
 function runGate(needs: Record<string, unknown>) {
   // Execute the actual gate, not a duplicate of its success/failure logic.
@@ -95,11 +95,12 @@ describe("CI concurrency", () => {
     const run = (workflow.jobs.vitest.steps as { name?: string; run?: string; env?: Record<string, string> }[])
       .find((step) => step.name === "Run tests")!;
     expect(run.run).toContain("pnpm exec vitest run ${{ matrix.files }} --shard=${{ matrix.shard }}/${{ matrix.shards }} ");
+    expect(run.run).toContain("--reporter=json");
     expect(run.env?.AI_BOT_VITEST_E2E).toBe("${{ matrix.e2e }}");
     expect(run.env?.AI_BOT_VITEST_SUBSET).toBe("${{ matrix.files }}");
     expect(run.env?.AI_BOT_VITEST_WORKERS).toBe("${{ matrix.workers }}");
-    const { include } = vitestMatrix(["windows-latest"]);
-    for (const os of ["windows-latest"]) {
+    const { include } = vitestMatrix(["windows-2022"]);
+    for (const os of ["windows-2022"]) {
       const shards = include.filter((entry) => entry.os === os);
       expect(shards.map((entry) => entry.shard)).toEqual(Array.from({ length: shards[0]!.shards }, (_, i) => i + 1));
       expect(new Set(shards.map((entry) => entry.e2e))).toEqual(new Set(["all"]));
@@ -109,9 +110,9 @@ describe("CI concurrency", () => {
     // Once per platform's full run, and beside the locale tests, never once per shard.
     expect(units.if).toBe("matrix.node_tests");
     // Browser jobs keep one job per platform, and the packaged server one per platform without the macOS smokes.
-    expect(workflow.jobs["browser-identity"].strategy.matrix.os).toEqual(["windows-latest"]);
-    expect(workflow.jobs["browser-driver"].strategy.matrix.os).toEqual(["windows-latest"]);
-    expect(workflow.jobs["packaged-server"].strategy.matrix.os).toEqual(["windows-latest"]);
+    expect(workflow.jobs["browser-identity"].strategy.matrix.os).toEqual(["windows-2022"]);
+    expect(workflow.jobs["browser-driver"].strategy.matrix.os).toEqual(["windows-2022"]);
+    expect(workflow.jobs["packaged-server"].strategy.matrix.os).toEqual(["windows-2022"]);
   });
 
   it("checks delegated approval modes on the receipt's work thread, not the selected sibling", () => {

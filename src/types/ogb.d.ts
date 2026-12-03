@@ -506,6 +506,8 @@ const __APP_VERSION__: string;
        * with the current state, then on transitions. */
       updater?: {
         check(): Promise<void>;
+        /** This device's update preference; changing it discards the pending update and checks the selected feed. */
+        setPrerelease?(enabled: boolean): Promise<UpdaterState>;
         /** apply the download: quit-and-install, or copy the command and open
          * a terminal. On a server's page, only from the person's click. */
         install(): Promise<void>;
@@ -540,6 +542,8 @@ export type AppUpdateAnswer = "installing" | "later" | "downloading" | "current"
 
 export interface UpdaterState {
   enabled?: boolean;
+  allowPrerelease?: boolean;
+  changingChannel?: boolean;
   checked?: boolean;
   status:
     | "idle"

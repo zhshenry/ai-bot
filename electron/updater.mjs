@@ -17,6 +17,7 @@ import { UPDATE_TEXT } from "./update-errors.mjs";
 import { createUpdaterCoordinator } from "./updater-coordinator.mjs";
 import { launchAfter, updateSeen } from "./update-when-quiet.mjs";
 import { updateWords } from "./update-words.mjs";
+import { readUpdatePreferences, saveUpdatePreferences } from "./update-preferences.mjs";
 
 const require = createRequire(import.meta.url);
 
@@ -26,6 +27,8 @@ let state = { status: "idle" };
 let updaterCoordinator = null;
 let pageAllowed = () => false;
 let launch = null;
+let preferences = null;
+let preferenceOperation = false;
 
 const QUIET_PLATFORMS = new Set([ "win32"]);
 
@@ -58,8 +61,10 @@ export function reopenedOutOfSight() {
 }
 
 function view() {
+  preferences ??= readUpdatePreferences(app.getPath("userData"));
   return {
     ...state,
+    ...preferences,
     ...(launch?.updated ? { updated: launch.updated } : {}),
   };
 }
@@ -150,13 +155,27 @@ export function updateForServerPage(confirmRestart, server = "", now = Date.now)
  * until `confirmRestart`, this app's own dialog naming that address, says so. */
 export function registerUpdaterIpc({ pageAllowed: allowed, serverPage = () => null, confirmRestart = async () => false }) {
   pageAllowed = allowed;
-  const guarded = (channel, handler) => (event) => {
+  const guarded = (channel, handler) => (event, ...args) => {
     if (!pageAllowed(event)) throw new Error(`${channel} is only available in this app's window`);
-    return handler();
+    return handler(...args);
   };
   ipcMain.handle("update:get-state", guarded("update:get-state", view));
   ipcMain.handle("update:check", guarded("update:check", () => updaterCoordinator?.check(true)));
   ipcMain.handle("update:install", guarded("update:install", () => state.status === "downloaded" ? updaterCoordinator?.install() : undefined));
+  ipcMain.handle("update:set-prerelease", guarded("update:set-prerelease", async (allowPrerelease) => {
+    if (typeof allowPrerelease !== "boolean") throw new TypeError("Expected a boolean update preference.");
+    if (preferenceOperation || state.status === "installing") throw new Error("An update action is already running.");
+    preferenceOperation = true;
+    try {
+      saveUpdatePreferences(app.getPath("userData"), allowPrerelease);
+      preferences = { allowPrerelease };
+      setState({});
+      await updaterCoordinator?.changeChannel(allowPrerelease);
+      return view();
+    } finally {
+      preferenceOperation = false;
+    }
+  }));
   ipcMain.handle("update:for-server-page", (event) => {
     const server = serverPage(event);
     if (!server) throw new Error("update:for-server-page is only available to the page this app's window shows");
@@ -187,11 +206,13 @@ export function startUpdater() {
       : !existsSync(join(process.resourcesPath, "app-update.yml")) ? "unconfigured" : null;
   if (unavailable) {
     updaterCoordinator = null;
-    setState({ enabled: false, status: "idle", ...updateWords(`native.update.${unavailable}`) });
+    const key = { development: "native.update.development", portable: "native.update.portable", unconfigured: "native.update.unconfigured" }[unavailable];
+    setState({ enabled: false, status: "idle", ...updateWords(key) });
     return;
   }
+  let CancellationToken;
   try {
-    ({ autoUpdater } = require("./vendor/electron-updater.cjs"));
+    ({ autoUpdater, CancellationToken } = require("./vendor/electron-updater.cjs"));
   } catch {
     updaterCoordinator = null;
     setState({ enabled: false, status: "error", message: UPDATE_TEXT.unavailable, messageCode: "unavailable" });
@@ -199,7 +220,8 @@ export function startUpdater() {
   }
 
   autoUpdater.setFeedURL({ provider: "github", owner: "zhshenry", repo: "ai-bot" });
-  autoUpdater.allowPrerelease = false;
+  preferences ??= readUpdatePreferences(app.getPath("userData"));
+  autoUpdater.allowPrerelease = preferences.allowPrerelease;
   autoUpdater.allowDowngrade = false;
   autoUpdater.autoDownload = false;
   autoUpdater.logger = updaterLogger();
@@ -215,8 +237,9 @@ export function startUpdater() {
     handOffInstall: handOff ? handOffDownloadedPackage(packageType) : null,
     elevatedInstall: elevated ? installDownloadedPackage : null,
     relaunch: elevated ? relaunchAfterInstall : null,
+    ...(CancellationToken ? { createCancellationToken: () => new CancellationToken() } : {}),
   });
-  autoUpdater.on("update-not-available", () => setState({ checked: true }));
+  autoUpdater.on("update-not-available", () => { if (!state.changingChannel) setState({ checked: true }); });
   setTimeout(() => void updaterCoordinator?.check(), 30_000).unref?.();
   setInterval(() => void updaterCoordinator?.check(), 4 * 60 * 60 * 1000).unref?.();
 }

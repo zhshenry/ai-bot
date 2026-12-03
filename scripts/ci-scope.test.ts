@@ -15,9 +15,9 @@ import {
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const script = fileURLToPath(new URL("./ci-scope.mjs", import.meta.url));
-const ALL = ["windows-latest"];
-const PR = ["windows-latest"];
-const MAIN = ["windows-latest"];
+const ALL = ["windows-2022"];
+const PR = ["windows-2022"];
+const MAIN = ["windows-2022"];
 const SERVER_JOBS = ["build", "vitest", "behavior-evals", "packaged-server", "ui-smoke", "browser-identity", "browser-driver"];
 const temporaryDirectories: string[] = [];
 afterEach(() => {
@@ -67,7 +67,7 @@ const packaged = (oses: string[]) => oses;
 const everything = (oses: string[]) => ({ jobs: SELECTABLE_JOBS, vitest_os: oses, packaged_server_os: packaged(oses), vitest_matrix: vitestMatrix(oses) });
 const staticOnly = (oses: string[], build: boolean) => ({ jobs: build ? ["build"] : [], vitest_os: oses, packaged_server_os: packaged(oses), vitest_matrix: vitestMatrix(oses) });
 /** What a push to main and a merge group run: Windows's and Windows' shards, the short Windows checks. */
-const MAIN_JOBS = ["build", "vitest", "behavior-evals", "packaged-server", "ui-smoke", "browser-identity"];
+const MAIN_JOBS = ["build", "vitest", "release-verification", "behavior-evals", "packaged-server", "ui-smoke", "browser-identity"];
 const mainLane = () => ({ jobs: MAIN_JOBS, vitest_os: MAIN, packaged_server_os: MAIN, vitest_matrix: vitestMatrix(MAIN) });
 
 const checks = (...areas: string[]) => [...new Set(areas.flatMap((area) => AREA_CHECKS[area as keyof typeof AREA_CHECKS]))].sort();
@@ -85,9 +85,19 @@ describe("CI path scope", () => {
       .toEqual({ areas: ["script-tests"], checks: ["browser-identity", "host-tests", "ui-smoke"] });
   });
 
-  it("runs the build, the Windows shards and the renderer smoke for a renderer change", () => {
+  it("runs the build, affected renderer tests and renderer smoke for a renderer change", () => {
     expect(selectCiScope(["src/App.tsx", "public/icon.svg", "dev/previews/onboarding-preview.html", "src/locales/en.json", "docs/guide.md"]))
-      .toEqual({ areas: ["docs", "web"], checks: ["build", "docs-tests", "host-tests", "ui-smoke"] });
+      .toEqual({ areas: ["docs", "web"], checks: ["build", "docs-tests", "renderer-tests", "ui-smoke"] });
+  });
+
+  it("selects verifier contracts without runtime fan-out, keeping publisher and packaging changes in the full scope", () => {
+    for (const file of ["installed-acceptance.mjs", "verify-upgrade.mjs", "desktop-verification.mjs", "check-evidence.mjs", "ci-context.mjs"]) {
+      expect(selectCiScope([`scripts/release/${file}`])).toEqual({ areas: ["release-verification"], checks: ["release-verification"] });
+    }
+    for (const file of ["publish.mjs", "prepare-release.mjs", "release-assets.mjs", "windows-regression.mjs"]) {
+      expect(selectCiScope([`scripts/release/${file}`])).toEqual(FULL_SCOPE);
+    }
+    expect(ciOutputs(selectCiScope(["scripts/release/installed-acceptance.mjs"]), PR).jobs).toEqual(["release-verification"]);
   });
 
   it("runs the locale tests alone for translations, their tests and their hashes", () => {
@@ -149,7 +159,10 @@ describe("CI path scope", () => {
 describe("CI outputs", () => {
   it("runs a renderer change's tests on Windows only", () => {
     const out = ciOutputs(selectCiScope(["src/App.tsx"]), PR);
-    expect(out).toEqual({ jobs: ["build", "vitest", "ui-smoke"], vitest_os: PR, packaged_server_os: PR, vitest_matrix: vitestMatrix(["windows-latest"]) });
+    expect(out.jobs).toEqual(["build", "vitest", "ui-smoke"]);
+    expect(out.vitest_matrix.include).toEqual([1, 2].map(shard => ({
+      os: "windows-2022", part: `renderer tests ${shard}/2`, shard, shards: 2, files: "src/", e2e: "all", node_tests: false, workers: 2,
+    })));
   });
 
   it("runs a server change's tests on Windows and Windows, and its other checks", () => {
@@ -293,20 +306,22 @@ describe("CI outputs", () => {
       "server/skill-switch.test.ts",
     ]);
     expect(out.vitest_matrix.include).toEqual([1, 2].map((shard) => ({
-      os: "windows-latest", part: `locale tests ${shard}/2`, shard, shards: 2,
+      os: "windows-2022", part: `locale tests ${shard}/2`, shard, shards: 2,
       files: VITEST_SUBSETS["locale-tests"].files.join(" "), e2e: "all", node_tests: shard === 1, workers: 2,
     })));
-    expect(ciOutputs(selectCiScope(["src/locales/de.json", "src/App.tsx"]), PR).vitest_matrix).toEqual(vitestMatrix(["windows-latest"]));
+    expect(ciOutputs(selectCiScope(["src/locales/de.json", "src/App.tsx"]), PR).vitest_matrix.include.map(row => row.part))
+      .toEqual(["locale tests 1/2", "locale tests 2/2"]);
+    expect(VITEST_SUBSETS["locale-tests"].files).toContain("src/");
   });
 
   it("runs the docs tests in one job for docs, and skips the build", () => {
     const out = ciOutputs(selectCiScope(["docs/analytics.md"]), PR);
     expect(out).toMatchObject({ jobs: ["vitest"] });
     expect(out.vitest_matrix.include).toEqual([{
-      os: "windows-latest", part: "docs tests", shard: 1, shards: 1, files: VITEST_SUBSETS["docs-tests"].files.join(" "), e2e: "all", node_tests: false, workers: 2,
+      os: "windows-2022", part: "docs tests", shard: 1, shards: 1, files: VITEST_SUBSETS["docs-tests"].files.join(" "), e2e: "all", node_tests: false, workers: 2,
     }]);
     expect(ciOutputs(selectCiScope(["docs/analytics.md", "src/locales/de.json"]), PR).vitest_matrix.include.map((entry: { part: string }) => entry.part))
-      .toEqual(["locale tests 1/2", "locale tests 2/2", "docs tests"]);
+      .toEqual(["locale tests 1/2", "locale tests 2/2"]);
   });
 
   it("skips the build and every job when nothing is selected, keeping a full matrix for the skipped vitest job", () => {
@@ -320,13 +335,13 @@ describe("CI outputs", () => {
 
   it("puts every e2e-capable platform's shards in the vitest job only when its tests are selected", () => {
     const windows = ciOutputs({ checks: ["host-tests"] }, ALL).vitest_matrix.include;
-    expect(new Set(windows.map((entry: { os: string }) => entry.os))).toEqual(new Set(["windows-latest"]));
+    expect(new Set(windows.map((entry: { os: string }) => entry.os))).toEqual(new Set(["windows-2022"]));
   });
 
   it("runs Windows's and Windows' every shard, the short Windows checks for main", () => {
     const out = ciOutputs(MAIN_SCOPE, MAIN);
     expect(out).toEqual(mainLane());
-    expect(out.vitest_matrix.include.map((entry: { os: string }) => entry.os)).toEqual(Array(8).fill("windows-latest"));
+    expect(out.vitest_matrix.include.map((entry: { os: string }) => entry.os)).toEqual(Array(8).fill("windows-2022"));
     expect(out.packaged_server_os).toEqual(MAIN);
     for (const job of ["windows-cua", "browser-driver", "cloudflared-linux-arm64"]) expect(out.jobs, job).not.toContain(job);
     expect(MAIN_SCOPE.checks.every((check) => FULL_SCOPE.checks.includes(check))).toBe(true);
@@ -483,7 +498,7 @@ describe("CI scope CLI", () => {
   });
 
   it("runs a renderer pull request's tests on Windows, and a translation pull request's locale tests", () => {
-    for (const [source, jobs, oses] of [["src/App.tsx", ["build", "vitest", "ui-smoke"], ["windows-latest"]], ["src/locales/de.json", ["build", "vitest"], []]] as const) {
+    for (const [source, jobs, oses] of [["src/App.tsx", ["build", "vitest", "ui-smoke"], []], ["src/locales/de.json", ["build", "vitest"], []]] as const) {
       const { directory, git, base } = fixture(source);
       writeFileSync(join(directory, source), "changed\n");
       git("commit", "--quiet", "-am", "change");

@@ -15,8 +15,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-import { compareVersions } from "../shared/announcements.ts";
-import { MAX_RELEASES, parseRelease, parseReleaseFeed, releaseFromMarkdown, RELEASES_FILE } from "../shared/release-notes.ts";
+import { compareReleaseVersions, MAX_RELEASES, parseRelease, parseReleaseFeed, releaseFromMarkdown, RELEASES_FILE } from "../shared/release-notes.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 /** What CI allows (scripts/check-announcements.mjs): three quarters of what an install reads (server/announcements/release-notes.ts). */
@@ -33,7 +32,7 @@ export function withRelease(raw, entry, { now = Date.now() } = {}) {
   const previous = Date.parse(parsed.feed.updatedAt);
   const updatedAt = new Date(Math.max(Math.floor(now / 1000) * 1000, Math.floor(previous / 1000) * 1000 + 1000)).toISOString().replace(".000Z", "Z");
   const releases = [checked.release, ...parsed.feed.releases.filter((release) => release.version !== entry.version)]
-    .sort((a, b) => compareVersions(b.version, a.version) ?? 0)
+    .sort((a, b) => compareReleaseVersions(b.version, a.version) ?? 0)
     .slice(0, MAX_RELEASES);
   const feed = { $schema: "./releases.schema.json", version: 1, updatedAt, releases };
   while (Buffer.byteLength(releasesText(feed)) > MAX_RELEASES_FILE_BYTES && feed.releases.length > 1) feed.releases.pop();
@@ -45,7 +44,7 @@ export function withRelease(raw, entry, { now = Date.now() } = {}) {
 function main() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: { date: { type: "string" }, file: { type: "string" } } });
   const [version, notesPath] = positionals;
-  if (!version || !notesPath || !/^\d+\.\d+\.\d+$/.test(version)) {
+  if (!version || !notesPath || !/^\d+\.\d+\.\d+(?:-rc\.[1-9]\d*)?$/.test(version)) {
     console.error("usage: node scripts/release-notes-feed.mjs <version> <notes.md> [--date ISO] [--file path]");
     process.exitCode = 2;
     return;

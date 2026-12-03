@@ -28,6 +28,7 @@ it("protects the continuous Bot chat and preserves room fork history and attachm
     expect((await api("POST", botForkPath, { latest: true })).status).toBe(410);
     expect((await api("POST", `/api/bots/${bot.id}/messages`, { text: "Plan the release", threadId: sourceThreadId })).status).toBe(202);
     await expect.poll(async () => (await messages(sourceThreadId)).some(message => message.role === "bot" && message.text === "Fixture task completed."), { timeout: 20_000 }).toBe(true);
+    await expect.poll(async () => (await api("GET", "/api/bots?messages=0")).body.bots.find((candidate: { id: string }) => candidate.id === bot.id)?.busy, { timeout: 20_000 }).toBe(false);
     const transcript = await messages(sourceThreadId);
     const anchor = transcript.find(message => message.role === "user" && message.text === "Plan the release")!;
     const notices = async () => (await api("GET", "/api/notifications")).body.notifications.map((entry: { id: string }) => entry.id);

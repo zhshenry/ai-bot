@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -46,7 +46,7 @@ async function load() {
   const updater = await import("./updater.mjs");
   const sender = { mainFrame: {}, send: vi.fn() };
   updater.registerUpdaterIpc({ pageAllowed: event => event?.sender === sender });
-  const invoke = (channel, event = { sender }) => fixture.handlers.get(channel)(event);
+  const invoke = (channel, event = { sender }, ...args) => fixture.handlers.get(channel)(event, ...args);
   return { driver, updater, invoke, sender };
 }
 
@@ -125,4 +125,46 @@ it("does not install during an idle or locked period", async () => {
   await vi.advanceTimersByTimeAsync(120_000);
   expect(driver.quitAndInstall).not.toHaveBeenCalled();
   expect(readFileSync(new URL("./main.mjs", import.meta.url), "utf8")).toMatch(/startUpdater\(\)/);
+});
+
+it("persists the device's preview choice through guarded IPC and checks the selected channel", async () => {
+  const { driver, updater, invoke, sender } = await load();
+  driver.checkForUpdates.mockImplementation(async () => driver.emit("update-not-available"));
+  updater.startUpdater();
+  expect(invoke("update:get-state").allowPrerelease).toBe(false);
+  expect(() => invoke("update:set-prerelease", { sender: {} }, true)).toThrow(/only available/);
+  await expect(invoke("update:set-prerelease", { sender }, "true")).rejects.toThrow(/boolean/);
+  await invoke("update:set-prerelease", { sender }, true);
+  expect(driver.allowPrerelease).toBe(true);
+  expect(driver.allowDowngrade).toBe(false);
+  expect(JSON.parse(readFileSync(join(fixture.home, "update-preferences.json"), "utf8"))).toEqual({ allowPrerelease: true });
+  const restarted = await load();
+  restarted.updater.startUpdater();
+  expect(restarted.driver.allowPrerelease).toBe(true);
+  expect(restarted.invoke("update:get-state").allowPrerelease).toBe(true);
+});
+
+it("a second preference write cannot race the first channel change", async () => {
+  const { driver, updater, invoke, sender } = await load();
+  let finish;
+  driver.checkForUpdates.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+  updater.startUpdater();
+  const first = invoke("update:set-prerelease", { sender }, true);
+  await expect(invoke("update:set-prerelease", { sender }, false)).rejects.toThrow(/already running/);
+  expect(JSON.parse(readFileSync(join(fixture.home, "update-preferences.json"), "utf8")).allowPrerelease).toBe(true);
+  await vi.advanceTimersByTimeAsync(0);
+  driver.emit("update-not-available");
+  finish();
+  await first;
+  expect(driver.allowPrerelease).toBe(true);
+});
+
+it("a failed preference write leaves the active channel and saved value unchanged", async () => {
+  const { driver, updater, invoke, sender } = await load();
+  updater.startUpdater();
+  mkdirSync(join(fixture.home, "update-preferences.json.tmp"));
+  await expect(invoke("update:set-prerelease", { sender }, true)).rejects.toThrow();
+  expect(invoke("update:get-state").allowPrerelease).toBe(false);
+  expect(driver.allowPrerelease).toBe(false);
+  expect(driver.checkForUpdates).not.toHaveBeenCalled();
 });

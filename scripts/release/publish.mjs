@@ -4,6 +4,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { downloadRelease, findRelease, inspectReleaseFiles, releaseFiles, requireCheck } from './release-assets.mjs';
+import { PRERELEASE_NOTICE, prepareStableRelease, verifyStableSource } from './promote-release.mjs';
+import { publicationChannel, releaseTag } from './release-version.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const gh = process.platform === 'win32' ? 'gh.exe' : 'gh';
@@ -16,22 +18,27 @@ function run(command, args, inherit = false) {
 }
 async function main() {
   const args = process.argv.slice(2);
-  const stages = ['--dry-run', '--verify', '--upload', '--verify-draft', '--publish'];
-  requireCheck(args.every(arg => [...stages, '--prerelease', '--remote-only'].includes(arg)) && new Set(args).size === args.length && args.filter(arg => stages.includes(arg)).length <= 1 && (!args.includes('--remote-only') || args.includes('--verify') || args.includes('--verify-draft')), '用法：node scripts/release/publish.mjs [--dry-run|--upload|--verify-draft|--publish|--verify] [--prerelease] [--remote-only]');
+  const stages = ['--dry-run', '--verify', '--upload', '--verify-draft', '--publish', '--promote'];
+  requireCheck(args.every(arg => [...stages, '--prerelease', '--stable', '--remote-only'].includes(arg)) && new Set(args).size === args.length && args.filter(arg => stages.includes(arg)).length <= 1 && (!args.includes('--remote-only') || args.includes('--verify') || args.includes('--verify-draft')) && !(args.includes('--promote') && (args.includes('--prerelease') || args.includes('--stable'))), '用法：node scripts/release/publish.mjs [--dry-run|--upload|--verify-draft|--publish|--verify] [--stable] [--remote-only]，或 --promote');
   const mode = args.find(arg => stages.includes(arg));
   requireCheck(mode, 'Choose an explicit stage: --dry-run, --upload, --verify-draft, --publish or --verify.');
-  const prerelease = args.includes('--prerelease');
   const remoteOnly = args.includes('--remote-only');
   const pkg = JSON.parse(read('package.json'));
-  const version = pkg.version;
-  requireCheck(/^\d+\.\d+\.\d+$/.test(version), '正式发布需要稳定版本号，例如 0.1.0。');
   const baseConfig = parseYaml(read('electron-builder.yml'));
   const releaseConfig = parseYaml(read('electron-builder.release.yml'));
   requireCheck(pkg.name === 'ai-bot' && baseConfig.appId === 'com.aibot.app' && releaseConfig.publish?.provider === 'github' && releaseConfig.publish.owner === 'zhshenry' && releaseConfig.publish.repo === 'ai-bot', 'Expected the independent AI Bot package and release feed.');
   requireCheck(read('pnpm-lock.yaml').includes('lockfileVersion:'), 'The pnpm lockfile is required. Run pnpm install --frozen-lockfile before packaging.');
   const repo = 'zhshenry/ai-bot';
-  const tag = process.env.AI_BOT_RELEASE_TAG || `v${version}`;
-  requireCheck(/^v\d+\.\d+\.\d+$/.test(tag) && (remoteOnly || tag === `v${version}`), 'Release tag must match the built package version.');
+  if (mode === '--promote') {
+    const prepared = prepareStableRelease({ run, gh, repo, root });
+    console.log(`Formal candidate prepared from the latest published RC; build and installed acceptance are required before --publish --stable.\n${JSON.stringify(prepared, null, 2)}`);
+    return;
+  }
+  const tag = process.env.AI_BOT_RELEASE_TAG || `v${pkg.version}`;
+  const version = releaseTag(tag).version;
+  requireCheck(remoteOnly || version === pkg.version, 'Release tag must match the built package version.');
+  const readOnly = ['--verify', '--verify-draft'].includes(mode);
+  const prerelease = publicationChannel(version, { stable: args.includes('--stable'), prerelease: args.includes('--prerelease'), readOnly });
   const releaseTitle = `AI Bot ${tag}`;
   const files = releaseFiles(version).map(file => `release/${file}`);
   const expected = remoteOnly ? undefined : await inspectReleaseFiles(path.join(root, 'release'), version);
@@ -44,7 +51,7 @@ async function main() {
   requireCheck(changes && /^\s*-\s+\S/m.test(changes), `CHANGELOG.md 中 ${version} 的条目为空。`);
   const notes = [
     `Windows x64，版本 ${version}。`,
-    ...(prerelease ? ['本版为预发布版，请手动下载测试；不替换正式最新版。'] : []),
+    ...(prerelease ? [PRERELEASE_NOTICE] : []),
     '- 安装版（Setup）支持应用内自动下载更新和重启安装。',
     '- 桌面设置保存在 %APPDATA%/AI Bot，工作区数据保存在 %USERPROFILE%/.aibot；不共享 ONOSAN 或 CMO 数据。',
     '', '## 更新内容', '', changes,
@@ -55,17 +62,19 @@ async function main() {
     return;
   }
   run(gh, ['--version']);
-  if (![ '--verify', '--verify-draft' ].includes(mode)) {
+  if (!readOnly) {
     requireCheck(/^(?:https:\/\/github\.com\/|git@github\.com:)zhshenry\/ai-bot(?:\.git)?$/i.test(run('git', ['remote', 'get-url', 'origin'])), 'Release origin must be zhshenry/ai-bot.');
     requireCheck(process.env.AI_BOT_RELEASE_APPROVED_SHA === run('git', ['rev-parse', 'HEAD']), 'An exact candidate SHA must be explicitly approved before upload or publication. This guard does not authenticate approval; follow docs/operations/release.md.');
-    requireCheck(run('git', ['status', '--porcelain']) === '', '工作区尚未提交。请先按提交清单提交、推送 main 和本次版本标签。');
-    requireCheck(run('git', ['branch', '--show-current']) === 'main' || process.env.GITHUB_ACTIONS === 'true', '正式发布应从 main 或受控的 Actions 版本标签执行。');
+    requireCheck(run('git', ['status', '--porcelain']) === '', '工作区尚未提交。请先按提交清单提交、推送获准候选分支和本次版本标签。');
+    const branch = run('git', ['branch', '--show-current']);
+    requireCheck((prerelease ? branch === 'main' : branch.startsWith('codex/stable-')) || process.env.GITHUB_ACTIONS === 'true', 'RC 应从 main，正式版应从冻结 RC 的准备分支或受控 Actions 执行。');
     const head = run('git', ['rev-parse', 'HEAD']);
     requireCheck(run('git', ['rev-parse', `${tag}^{commit}`]) === head, `${tag} 必须指向当前提交。`);
-    requireCheck(run('git', ['ls-remote', 'origin', 'refs/heads/main']).split('\t')[0] === head, 'Release source must match remote main.');
+    if (prerelease) requireCheck(run('git', ['ls-remote', 'origin', 'refs/heads/main']).split('\t')[0] === head, 'RC source must match remote main.');
+    else verifyStableSource({ run, gh, repo, root, version, source: JSON.parse(read('release/metadata/source-rc.json')) });
     const remoteTags = run('git', ['ls-remote', '--tags', 'origin', `refs/tags/${tag}`, `refs/tags/${tag}^{}`]).split(/\r?\n/);
     const remoteTag = remoteTags.find(line => line.endsWith(`refs/tags/${tag}^{}`)) ?? remoteTags.find(line => line.endsWith(`refs/tags/${tag}`));
-    requireCheck(remoteTag?.split('\t')[0] === head, `远端 ${tag} 未推送或未指向当前提交。请推送 main 和本次版本标签。`);
+    requireCheck(remoteTag?.split('\t')[0] === head, `远端 ${tag} 未推送或未指向当前提交。请推送获准候选分支和本次版本标签。`);
   }
   let release = findRelease(run, gh, repo, tag);
   if (!release) {

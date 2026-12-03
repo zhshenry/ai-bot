@@ -58,15 +58,15 @@ export function buildWeights(samples, exists) {
   return weights;
 }
 
-export const RUNNER_PLATFORMS = { "ubuntu-latest": "linux", "windows-latest": "win32" };
-const VITEST_JOB = /^vitest \((ubuntu-latest|windows-latest), shard \d+\/\d+\)$/;
+export const RUNNER_PLATFORMS = { "ubuntu-latest": "linux", "windows-latest": "win32", "windows-2022": "win32" };
+const VITEST_JOB = /^vitest \((ubuntu-latest|windows-latest|windows-2022), shard \d+\/\d+\)$/;
 
 /** A run's vitest jobs by platform: one sample per platform, its shards together covering that platform's files once. */
 function runSamples(id) {
   const gh = (...args) => execFileSync("gh", args, { cwd: ROOT, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
   const samples = new Map();
   for (const job of JSON.parse(gh("run", "view", id, "--json", "jobs")).jobs) {
-    const runner = VITEST_JOB.exec(job.name)?.[1];
+    const runner = VITEST_JOB.exec(job.name)?.[1] ?? (/^windows-vitest \([1-8]\)$/.test(job.name) ? "windows-2022" : undefined);
     if (!runner) continue;
     const platform = RUNNER_PLATFORMS[runner];
     const sample = samples.get(platform) ?? new Map();

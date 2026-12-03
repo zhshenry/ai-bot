@@ -44,7 +44,7 @@ export const QUIET_FAILURES_BEFORE_NOTICE = 3;
 export function createUpdaterCoordinator(
   updater,
   setState,
-  { handOffInstall = null, elevatedInstall = null, relaunch = null } = {},
+  { handOffInstall = null, elevatedInstall = null, relaunch = null, createCancellationToken = null } = {},
 ) {
   let checkOperation = null;
   let downloadedFiles = null;
@@ -59,6 +59,8 @@ export function createUpdaterCoordinator(
   // Hourly checks fail quietly one at a time (offline laptop, a feed still uploading), but a feed that stays
   // unreachable must not leave the app on an old version with no sign of it.
   let quietFailures = 0;
+  let channelOperation = null;
+  let changingChannel = false;
 
   const routeError = (manual, error) => {
 
@@ -104,10 +106,12 @@ export function createUpdaterCoordinator(
   }
 
   updater.on("checking-for-update", () => {
+    if (changingChannel) return;
     // The banner shows nothing while checking, so a quiet check must not replace the notice; a manual retry still shows it.
     if (checkOwnsState() && (checkOperation?.manual || quietFailures < QUIET_FAILURES_BEFORE_NOTICE)) setState({ status: "checking" });
   });
   updater.on("update-available", (info) => {
+    if (changingChannel) return;
     quietFailures = 0;
     if (checkOperation?.recheck && !downloadOperation && !installOperation && staged && isNewerVersion(info?.version, staged.version)) {
       download(Boolean(checkOperation.manual), {
@@ -128,11 +132,13 @@ export function createUpdaterCoordinator(
     }
   });
   updater.on("update-not-available", () => {
+    if (changingChannel) return;
     quietFailures = 0;
     if (checkOwnsState()) setState({ status: "idle" });
   });
 
   updater.on("error", (error) => {
+    if (changingChannel) return;
     // Shared error events do not identify their operation.
     if (checkOperation?.supersededByDownload && !installOperation) return;
     if (checkOperation?.recheck && !checkOperation.manual && !downloadOperation && !installOperation) return;
@@ -140,10 +146,12 @@ export function createUpdaterCoordinator(
     routeError(manual, error);
   });
   updater.on("download-progress", (progress) => {
+    if (changingChannel) return;
     if (installOperation) return;
     setState({ status: "downloading", percent: Math.round(progress?.percent ?? 0) });
   });
   updater.on("update-downloaded", (info) => {
+    if (changingChannel) return;
     if (installOperation) return;
 
     if (downloadOperation) {
@@ -158,6 +166,7 @@ export function createUpdaterCoordinator(
   });
 
   function check(manual = false) {
+    if (changingChannel) return channelOperation;
     if (manual && downloadOperation) downloadOperation.manual = true;
     if (installOperation || (!manual && actionOwnsState && !(staged && !downloadOperation))) return Promise.resolve();
     if (checkOperation) {
@@ -188,12 +197,12 @@ export function createUpdaterCoordinator(
     if (installOperation) return;
     if (checkOperation) checkOperation.supersededByDownload = true;
 
-    const operation = { downloadedInfo: null, failed: false, manual, replacing, timer: null };
+    const operation = { downloadedInfo: null, failed: false, manual, replacing, timer: null, cancellationToken: createCancellationToken?.(), promise: null };
     downloadOperation = operation;
       // Own the state before the request: the first progress event can be seconds away, and no percent reads as "starting".
     setState({ status: "downloading", ...starting });
     try {
-      void Promise.resolve(updater.downloadUpdate())
+      operation.promise = Promise.resolve(updater.downloadUpdate(operation.cancellationToken))
         .then((result) => {
           if (!operation.failed) {
             downloadedFiles = Array.isArray(result) ? result.filter((file) => typeof file === "string") : null;
@@ -205,7 +214,7 @@ export function createUpdaterCoordinator(
             setState({ status: "downloaded", version });
           }
         })
-        .catch((error) => handleRejectedOperation(operation.manual, error))
+        .catch((error) => { if (!operation.failed) handleRejectedOperation(operation.manual, error); })
         .finally(() => {
           clearTimeout(operation.timer);
           if (downloadOperation === operation) downloadOperation = null;
@@ -217,6 +226,7 @@ export function createUpdaterCoordinator(
   }
 
   function install() {
+    if (changingChannel) return;
     if (!staged || installOperation || downloadOperation) return;
     actionOwnsState = true;
     if (elevatedInstall) {
@@ -311,9 +321,33 @@ export function createUpdaterCoordinator(
   /** The downloaded update that `install` would install now by quitting and reopening the app, or null: none is ready,
    * another update action holds it, or it installs through a password prompt or a terminal. */
   function installable() {
+    if (changingChannel) return null;
     if (installOperation || downloadOperation || elevatedInstall || handOffInstall) return null;
     return staged?.patch.status === "downloaded" && typeof staged.version === "string" ? { version: staged.version } : null;
   }
 
-  return { check, install, installable };
+  function changeChannel(allowPrerelease) {
+    if (installOperation || channelOperation) throw new Error("An update action is already running.");
+    changingChannel = true;
+    if (checkOperation) checkOperation.failed = true;
+    if (downloadOperation) {
+      downloadOperation.failed = true;
+      downloadOperation.cancellationToken?.cancel();
+    }
+    staged = null;
+    downloadedFiles = null;
+    actionOwnsState = false;
+    quietFailures = 0;
+    setState({ status: "checking", changingChannel: true, checked: false, version: undefined, percent: undefined, releaseNotes: undefined, message: undefined });
+    channelOperation = Promise.allSettled([checkOperation?.promise, downloadOperation?.promise]).then(() => {
+      updater.allowPrerelease = allowPrerelease;
+      updater.allowDowngrade = false;
+      changingChannel = false;
+      setState({ status: "idle", changingChannel: false });
+      return check(true);
+    }).finally(() => { channelOperation = null; });
+    return channelOperation;
+  }
+
+  return { check, install, installable, changeChannel };
 }

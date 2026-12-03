@@ -47,7 +47,7 @@ jobs:
     name: >-
       preflight
     runs-on: >-
-      windows-latest
+      windows-2022
     timeout-minutes: 15
     permissions:
       contents: read
@@ -118,7 +118,7 @@ jobs:
     # of them. A pull request that changes only docs, tests under scripts/ or
     # the control plane cannot change what they check.
     name: typecheck + build
-    runs-on: windows-latest
+    runs-on: windows-2022
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -170,8 +170,11 @@ jobs:
           AI_BOT_VITEST_E2E: ${{ matrix.e2e }}
           AI_BOT_VITEST_SUBSET: ${{ matrix.files }}
           AI_BOT_VITEST_WORKERS: ${{ matrix.workers }}
-        run: pnpm exec vitest run ${{ matrix.files }} --shard=${{ matrix.shard }}/${{
-          matrix.shards }} --reporter=default --reporter=github-actions
+        run: >-
+          node -e "require('node:fs').mkdirSync('.aibot-scratch/verify-evidence/ci-vitest', {recursive:true})" &&
+          pnpm exec vitest run ${{ matrix.files }} --shard=${{ matrix.shard }}/${{
+          matrix.shards }} --reporter=default --reporter=github-actions --reporter=json
+          --outputFile=.aibot-scratch/verify-evidence/ci-vitest/shard-${{ matrix.shard }}.json
       - name: Report flaky tests that needed a retry
         # Known flakes (scripts/testing/ci-retry-list.json) get two retries in
         # CI. A pass after a retry is still listed in the job summary, so the
@@ -187,6 +190,38 @@ jobs:
         # file that never exits would otherwise hold the job to its cap.
         timeout-minutes: 5
         run: pnpm test:electron
+      - name: Name full Windows regression evidence
+        if: ${{ !cancelled() && matrix.files == '' }}
+        id: report
+        run: node scripts/release/windows-regression.mjs report ${{ matrix.shard }}
+      - name: Summarize regression costs
+        if: ${{ !cancelled() }}
+        run: node scripts/testing/regression-summary.mjs .aibot-scratch/verify-evidence/ci-vitest/shard-${{ matrix.shard }}.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: ${{ !cancelled() && matrix.files == '' }}
+        with:
+          name: ${{ steps.report.outputs.name }}
+          path: .aibot-scratch/verify-evidence/ci-vitest
+          retention-days: 3
+          if-no-files-found: error
+
+  release-verification:
+    needs: static
+    if: contains(needs.static.outputs.jobs, '"release-verification"')
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec vitest run scripts/release/windows-regression.test.ts scripts/testing/regression-summary.test.ts
+      - run: pnpm test:migration
 
   behavior-evals:
     needs: static
@@ -198,7 +233,7 @@ jobs:
     # env, and the last step proves the offline gate holds by asserting the
     # skip line is what CI gets.
     name: behavior evals (offline tiers 1-3)
-    runs-on: windows-latest
+    runs-on: windows-2022
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -247,7 +282,7 @@ jobs:
       fail-fast: false
       matrix:
         os:
-          - windows-latest
+          - windows-2022
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -264,7 +299,7 @@ jobs:
     needs: static
     if: contains(needs.static.outputs.jobs, '"windows-cua"')
     name: Windows CUA host smoke
-    runs-on: windows-latest
+    runs-on: windows-2022
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -285,11 +320,11 @@ jobs:
   gate:
     # One aggregation, not three queued runners doing the same check.
     name: CI
-    needs: [ static, build, vitest, behavior-evals, packaged-server, windows-cua ]
+    needs: [ static, build, vitest, release-verification, behavior-evals, packaged-server, windows-cua ]
     # Still report failed/skipped dependencies, but don't keep a superseded
     # workflow alive just to schedule its summary jobs.
     if: ${{ !cancelled() }}
-    runs-on: windows-latest
+    runs-on: windows-2022
     timeout-minutes: 5
     steps:
       - name: Every required job passed
@@ -318,7 +353,7 @@ jobs:
     # agent-browser release (digest verified) and its Chrome, drives the real
     # <App/> against the isolated fake-engine fixture, and keeps the screenshot.
     name: renderer smoke (Windows)
-    runs-on: windows-latest
+    runs-on: windows-2022
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -380,7 +415,7 @@ jobs:
       fail-fast: false
       matrix:
         os:
-          - windows-latest
+          - windows-2022
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -409,7 +444,7 @@ jobs:
       fail-fast: false
       matrix:
         os:
-          - windows-latest
+          - windows-2022
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:

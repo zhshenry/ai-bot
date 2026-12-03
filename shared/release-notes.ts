@@ -18,7 +18,17 @@ export const RELEASE_LIMITS = { sectionTitle: 60, item: 600, sections: 16, items
 /** A section for lines the notes give before any heading. */
 export const DEFAULT_SECTION = "Highlights";
 
-const VERSION = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/;
+const VERSION = /^\d{1,6}\.\d{1,6}\.\d{1,6}(?:-rc\.[1-9]\d{0,5})?$/;
+
+export function compareReleaseVersions(a: string, b: string): number | null {
+  const base = compareVersions(a, b);
+  if (base !== 0) return base;
+  const left = /-rc\.([1-9]\d*)$/.exec(a)?.[1], right = /-rc\.([1-9]\d*)$/.exec(b)?.[1];
+  if (left === right) return 0;
+  if (left === undefined) return 1;
+  if (right === undefined) return -1;
+  return Number(left) < Number(right) ? -1 : 1;
+}
 // Control characters, and the ones that reorder or hide text (bidi overrides and isolates, zero-width joiners).
 // eslint-disable-next-line no-control-regex
 const FORBIDDEN_CHARS = /[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁩﻿]/u;
@@ -172,12 +182,12 @@ export function parseReleaseFeed(value: unknown, options: { strict?: boolean; no
       skipped.push(`releases.${index} ${problem}`);
       continue;
     }
-    if (strict && releases.length && (compareVersions(parsed.release.version, releases[releases.length - 1]!.version) ?? 0) >= 0) {
+    if (strict && releases.length && (compareReleaseVersions(parsed.release.version, releases[releases.length - 1]!.version) ?? 0) >= 0) {
       return { ok: false, error: `releases.${index} release: ${parsed.release.version} is not older than the one above it; newest first` };
     }
     releases.push(parsed.release);
   }
-  releases.sort((a, b) => (compareVersions(b.version, a.version) ?? 0));
+  releases.sort((a, b) => (compareReleaseVersions(b.version, a.version) ?? 0));
   return { ok: true, feed: { version: 1, updatedAt: outer.data.updatedAt, releases: releases.slice(0, MAX_RELEASES) }, skipped };
 }
 

@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Exact approved AI Bot tag (vX.Y.Z)
+        description: Exact approved AI Bot tag (vX.Y.Z-rc.N or vX.Y.Z)
         required: true
         type: string
       channel:
@@ -18,7 +18,7 @@ on:
         type: boolean
         default: false
       from_tag:
-        description: Previous stable release for the upgrade
+        description: Previous installed stable or RC release for the upgrade
         type: string
         default: v0.2.0
       bundle_sha256:
@@ -35,11 +35,12 @@ jobs:
     timeout-minutes: 25
     env:
       AI_BOT_RELEASE_TAG: ${{ inputs.tag }}
+      AI_BOT_RELEASE_PRERELEASE: ${{ contains(inputs.tag, '-rc.') }}
     steps:
       - name: Validate the exact tag
         shell: pwsh
         run: |
-          if ($env:AI_BOT_RELEASE_TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'A stable AI Bot tag is required' }
+          if ($env:AI_BOT_RELEASE_TAG -notmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-rc\.[1-9][0-9]*)?$') { throw 'An exact stable or RC tag is required' }
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.tag }}
@@ -73,7 +74,11 @@ jobs:
           $publisher = if (Test-Path -LiteralPath scripts/release/publish.mjs) { 'scripts/release/publish.mjs' } else {
           'tooling/publish.mjs' }
 
-          node $publisher $stage --remote-only
+          $releaseArgs = @($publisher, $stage, '--remote-only')
+
+          if ($env:AI_BOT_RELEASE_PRERELEASE -eq 'true') { $releaseArgs += '--prerelease' }
+
+          node @releaseArgs
 
           if ($LASTEXITCODE -ne 0) { throw 'Release download verification failed' }
       - name: Install those downloaded bytes without a rebuild
@@ -107,6 +112,7 @@ jobs:
       AI_BOT_TARGET_TAG: ${{ inputs.tag }}
       AI_BOT_UPGRADE_FROM_TAG: ${{ inputs.from_tag }}
       AI_BOT_UPGRADE_BUNDLE_SHA256: ${{ inputs.bundle_sha256 }}
+      AI_BOT_RELEASE_PRERELEASE: ${{ contains(inputs.tag, '-rc.') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -119,8 +125,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
-          if ($env:AI_BOT_TARGET_TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$' -or $env:AI_BOT_UPGRADE_FROM_TAG -notmatch
-          '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Stable version tags are required' }
+          if ($env:AI_BOT_TARGET_TAG -notmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-rc\.[1-9][0-9]*)?$' -or $env:AI_BOT_UPGRADE_FROM_TAG -notmatch
+          '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-rc\.[1-9][0-9]*)?$') { throw 'Exact stable or RC tags are required' }
 
           if ($env:AI_BOT_UPGRADE_BUNDLE_SHA256 -notmatch '^[a-f0-9]{64}$') { throw 'The accepted installed bundle SHA256 is required' }
 
@@ -130,9 +136,16 @@ jobs:
 
           $candidate = $refs[-1].Split([char]9)[0]
 
-          $latest = gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" --jq '.tag_name'
+          $target = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$env:AI_BOT_TARGET_TAG" | ConvertFrom-Json
 
-          if ($LASTEXITCODE -ne 0 -or $latest -ne $env:AI_BOT_TARGET_TAG) { throw 'Target is not the latest stable release' }
+          $preview = $env:AI_BOT_RELEASE_PRERELEASE -eq 'true'
+
+          if ($LASTEXITCODE -ne 0 -or $target.draft -or $target.prerelease -ne $preview) { throw 'Target release channel does not match' }
+
+          if (-not $preview) {
+            $latest = gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" --jq '.tag_name'
+            if ($LASTEXITCODE -ne 0 -or $latest -ne $env:AI_BOT_TARGET_TAG) { throw 'Target is not the latest stable release' }
+          }
 
           $directory = Join-Path $env:RUNNER_TEMP 'aibot-original-release'
 

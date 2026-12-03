@@ -33,6 +33,19 @@ Build output lives in `.aibot-scratch/build/{ui,server,native}`. Deployment
 assets live in `ops/deploy/`, behavior evaluations in `tests/evals/`, release
 tools in `scripts/release/`, and feedback operations in `scripts/feedback-receiver/`.
 
+## Releases and regression
+
+Release requests default to `X.Y.Z-rc.N` GitHub prereleases, starting at rc.1.
+Publish a formal `X.Y.Z` only when the user explicitly asks to make it formal.
+Prepare it from the latest published RC's frozen tag and commit, not later main;
+removing the suffix requires a new build and installed acceptance. Keep the RC
+and its assets intact. Follow [the release rules](docs/operations/release.md).
+
+Behavior changes include their affected expectations, fixtures, CI selection
+and packaging contracts in the same change. Follow the
+[regression standard](docs/standards/README.md#行为变更与回归); keep implementation,
+targeted verification, complete Windows gates and public release evidence separate.
+
 ## Comments
 
 Write a comment only for what the code cannot say:

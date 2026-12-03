@@ -6,19 +6,20 @@ import { fileURLToPath } from "node:url";
 // The ci.yml jobs a pull request runs only when its change can affect them;
 
 export const SELECTABLE_JOBS = [
-  "build", "vitest", "behavior-evals", "packaged-server", "windows-cua", "ui-smoke", "browser-identity", "browser-driver",
+  "build", "vitest", "release-verification", "behavior-evals", "packaged-server", "windows-cua", "ui-smoke", "browser-identity", "browser-driver",
 ];
 
 
 const SERVER_CHECKS = [
   "build", "host-tests", "behavior-evals", "packaged-server", "ui-smoke", "browser-identity", "browser-driver", ];
-const EVERY_CHECK = [...SERVER_CHECKS, "windows-cua", ];
+const EVERY_CHECK = [...SERVER_CHECKS, "windows-cua", "release-verification", ];
 
 /** What a pull request's change in each area can affect. */
 export const AREA_CHECKS = {
   docs: ["docs-tests"],
   locales: ["build", "locale-tests"],
-  web: ["build", "host-tests", "ui-smoke"],
+  web: ["build", "renderer-tests", "ui-smoke"],
+  "release-verification": ["release-verification"],
   "script-tests": ["host-tests", "ui-smoke", "browser-identity"],
   server: SERVER_CHECKS,
   desktop: SERVER_CHECKS,
@@ -32,6 +33,7 @@ export const AREA_CHECKS = {
 
 /** Focused suites selected for documentation or translation changes. */
 export const VITEST_SUBSETS = {
+  "renderer-tests": { part: "renderer tests", files: ["src/"], shards: 2, nodeTests: false },
   "locale-tests": {
     part: "locale tests",
     files: [
@@ -189,13 +191,15 @@ export const SRC_OUTSIDE_RENDERER = [
   "src/lib/relay-server.ts",
 ];
 
-export const DOCS = /^(?:[^/]+\.md|docs\/.+\.md|\.github\/FUNDING\.yml)$/;
+export const DOCS = /^(?:[^/]+\.md|docs\/.+|\.github\/(?:FUNDING\.yml|pull_request_template\.md))$/;
 
 // The first matching rule names a path's area; a path no rule names can affect
 // anything. English is the source every test reads, so en.json is web.
 const AREAS = [
   [DOCS, "docs"],
   [/^(?:apps\/)?docs\//, "docs"],
+  [/^scripts\/testing\/regression-summary\.(?:mjs|test\.ts)$/, "release-verification"],
+  [/^scripts\/release\/(?:installed-acceptance|verify-upgrade|desktop-verification|check-evidence|ci-context|evidence\.node-test)\.mjs$/, "release-verification"],
   [/^scripts\/.+\.test\.[cm]?[jt]sx?$/, "script-tests"],
   [/^src\/locales\/(?:(?!en\.json$)[^/]+\.json|[^/]+\.test\.ts)$/, "locales"],
   [/^(?:src|public)\/|^dev\/previews\/|^[^/]+-preview\.html$/, "web"],
@@ -220,7 +224,7 @@ export const MAIN_SCOPE = {
   areas: ["main"],
   checks: [
     "behavior-evals", "browser-identity", "build", "host-tests", "packaged-server",
-    "ui-smoke",
+    "ui-smoke", "release-verification",
   ],
 };
 
@@ -269,9 +273,9 @@ export function selectPushScope(files, show) {
 
 
 
-export const ALL_OS = ["windows-latest"];
+export const ALL_OS = ["windows-2022"];
 
-export const WINDOWS_OS = ["windows-latest"];
+export const WINDOWS_OS = ["windows-2022"];
 
 /** Events whose runs test every platform: the nightly run, manual runs and the release lane (a manual run). */
 export const FULL_LANE_EVENTS = ["schedule", "workflow_dispatch"];
@@ -285,9 +289,9 @@ export function laneOf(event) {
 
 
 
-export const VITEST_SHARDS = { "windows-latest": 8 };
+export const VITEST_SHARDS = { "windows-2022": 8 };
 
-export const VITEST_WORKERS = { "windows-latest": 2 };
+export const VITEST_WORKERS = { "windows-2022": 2 };
 
 /** ci.yml's vitest matrix: every shard of every selected platform, and which e2e files that platform runs. */
 export function vitestMatrix(oses) {
@@ -305,16 +309,18 @@ export function ciOutputs({ checks }, oses) {
   const platforms = checks.includes("host-tests") ? oses : [];
   const { include } = vitestMatrix(platforms);
   for (const [check, { part, files, shards, nodeTests }] of Object.entries(VITEST_SUBSETS)) {
-    if (platforms.includes("windows-latest") || !checks.includes(check)) continue;
+    if (check === "renderer-tests" && checks.includes("locale-tests")) continue;
+    if (check === "docs-tests" && (checks.includes("renderer-tests") || checks.includes("locale-tests"))) continue;
+    if (platforms.includes("windows-2022") || !checks.includes(check)) continue;
     for (let shard = 1; shard <= shards; shard++) {
       include.push({
-        os: "windows-latest", part: shards > 1 ? `${part} ${shard}/${shards}` : part, shard, shards,
-        files: files.join(" "), e2e: "all", node_tests: nodeTests && shard === 1, workers: VITEST_WORKERS["windows-latest"],
+        os: "windows-2022", part: shards > 1 ? `${part} ${shard}/${shards}` : part, shard, shards,
+        files: files.join(" "), e2e: "all", node_tests: nodeTests && shard === 1, workers: VITEST_WORKERS["windows-2022"],
       });
     }
   }
   const jobs = SELECTABLE_JOBS.filter((job) => (job === "vitest" ? include.length > 0
-    : job === "windows-cua" ? checks.includes(job) && oses.includes("windows-latest") : checks.includes(job)));
+    : job === "windows-cua" ? checks.includes(job) && oses.includes("windows-2022") : checks.includes(job)));
   return {
     jobs,
     vitest_os: oses,

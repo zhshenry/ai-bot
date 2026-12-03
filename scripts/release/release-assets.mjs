@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { releaseVersion } from './release-version.mjs';
 
 export const requireCheck = (condition, message) => { if (!condition) throw new Error(message); };
 export const releaseFiles = version => [
@@ -15,16 +16,16 @@ export async function hashFile(file, algorithm = 'sha256', encoding = 'hex') {
   return hash.digest(encoding);
 }
 export async function inspectReleaseFiles(directory, version, flat = false) {
-  requireCheck(/^\d+\.\d+\.\d+$/.test(version), 'Expected a stable release version.');
+  releaseVersion(version);
   const files = releaseFiles(version);
   const filename = file => path.join(directory, flat ? path.basename(file) : file);
   for (const file of files) requireCheck(statSync(filename(file), { throwIfNoEntry: false })?.size > 0, `缺少发布产物或文件为空：${file}。`);
   const metadata = readFileSync(filename(files[2]), 'utf8').replace(/^\uFEFF/, '');
-  requireCheck(/^version:\s*(\S+)/m.exec(metadata)?.[1] === version, 'latest.yml 版本不一致。');
+  requireCheck(/^version:\s*(\S+)/m.exec(metadata)?.[1] === version, `${files[2]} 版本不一致。`);
   const entry = /^  - url:\s*(\S+)\r?\n    sha512:\s*(\S+)\r?\n    size:\s*(\d+)/m.exec(metadata);
   const sha512 = await hashFile(filename(files[0]), 'sha512', 'base64');
-  requireCheck(entry?.[1] === path.basename(files[0]) && /^path:\s*(\S+)/m.exec(metadata)?.[1] === entry[1], 'latest.yml 的文件名与安装器不一致。');
-  requireCheck(Number(entry?.[3]) === statSync(filename(files[0])).size && entry?.[2] === sha512 && /^sha512:\s*(\S+)/m.exec(metadata)?.[1] === sha512, 'latest.yml 的大小或 SHA512 与安装器不一致。');
+  requireCheck(entry?.[1] === path.basename(files[0]) && /^path:\s*(\S+)/m.exec(metadata)?.[1] === entry[1], `${files[2]} 的文件名与安装器不一致。`);
+  requireCheck(Number(entry?.[3]) === statSync(filename(files[0])).size && entry?.[2] === sha512 && /^sha512:\s*(\S+)/m.exec(metadata)?.[1] === sha512, `${files[2]} 的大小或 SHA512 与安装器不一致。`);
   const assets = await Promise.all(files.map(async file => ({ name: path.basename(file), file: filename(file), size: statSync(filename(file)).size, sha256: await hashFile(filename(file)) })));
   const checksums = readFileSync(filename(files.at(-1)), 'utf8').replace(/^\uFEFF/, '');
   for (const asset of assets.slice(0, -1)) {
@@ -48,7 +49,7 @@ export async function downloadRelease({ run, gh, curl, repo, tag, release, direc
   requireCheck(release?.tag_name === tag && release.draft === draft, `GitHub Release 必须是对应版本的${draft ? '草稿' : '已发布版本'}。`);
   requireCheck(release.assets.length === names.length && names.every(name => release.assets.filter(asset => asset.name === name).length === 1), 'Release must contain exactly the expected assets.');
   mkdirSync(directory, { recursive: true });
-  const report = { status: 'running', tag, releaseId: release.id, draft, verifiedAt: new Date().toISOString(), assets: [] };
+  const report = { status: 'running', tag, releaseId: release.id, draft, prerelease: release.prerelease, verifiedAt: new Date().toISOString(), assets: [] };
   const reportFile = path.join(directory, 'verification.json');
   try {
     for (const name of names) {

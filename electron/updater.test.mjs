@@ -124,7 +124,7 @@ function bridgeFor(origin, { clicked = false, rule = null } = {}) {
 
 it("the local page gets the update bridge while remote pages cannot install even after a click", async () => {
   const local = bridgeFor(LOCAL);
-  expect(Object.keys(local.bridge.updater).sort()).toEqual(["check", "install", "onState", "seen"]);
+  expect(Object.keys(local.bridge.updater).sort()).toEqual(["check", "install", "onState", "seen", "setPrerelease"]);
   expect(local.asked).toEqual([]);
   await local.bridge.updater.install();
   expect(local.invoked).toEqual([["update:install"]]);
@@ -215,7 +215,7 @@ it("downloads an update by itself: the first check after launch starts it, and n
 
 it("every full updater channel rejects remote, forged-frame and foreign-window callers", async () => {
   const rule = mainRule(), { handlers } = await load(rule.pageAllowed);
-  expect([...handlers.keys()].sort()).toEqual(["update:check", "update:for-server-page", "update:get-state", "update:install", "update:seen"]);
+  expect([...handlers.keys()].sort()).toEqual(["update:check", "update:for-server-page", "update:get-state", "update:install", "update:seen", "update:set-prerelease"]);
   const channels = [...handlers.keys()].filter(channel => channel !== "update:for-server-page");
   const local = page(LOCAL); rule.show(local);
   for (const event of [page(LOCAL).event, { sender: local.webContents, senderFrame: { url: LOCAL + "/" } }, { sender: local.webContents, senderFrame: { url: OTHER + "/" } }])
@@ -225,7 +225,7 @@ it("every full updater channel rejects remote, forged-frame and foreign-window c
     for (const channel of channels) await expect(Promise.resolve().then(() => handlers.get(channel)(remote.event)), channel).rejects.toThrow(/only available/);
   }
   rule.show(local);
-  for (const channel of channels) await handlers.get(channel)(local.event);
+  for (const channel of channels) await handlers.get(channel)(local.event, false);
 });
 
 it("sends update news only to a page allowed to read it", async () => {

@@ -23,7 +23,7 @@
         "properties": {
           "version": {
             "type": "string",
-            "pattern": "^\\d{1,6}\\.\\d{1,6}\\.\\d{1,6}$"
+            "pattern": "^\\d{1,6}\\.\\d{1,6}\\.\\d{1,6}(?:-rc\\.[1-9]\\d{0,5})?$"
           },
           "date": {
             "type": "string",

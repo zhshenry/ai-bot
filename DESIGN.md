@@ -992,6 +992,8 @@ the existing typography, colors, field sizes, section spacing or settings shell.
 
 Settings and Bot context editors reuse SettingsPrimitives, SettingsDialog, Select and ConfirmDialog. Select is the shared native-backed owner; Settings styles its top-layer picker with the menu recipe above while preserving browser keyboard and form behavior. Forms validate through their own handlers and show errors inline; textareas use fixed minimum heights, internal scrolling and resize-none. Simple switches save immediately, complex connection drafts use Save/Cancel, and destructive operations focus Cancel in the shared confirmation dialog. One capability has one full editor; other entries show a summary and navigate to it.
 
+About → Updates includes one Receive prerelease updates switch, off by default and saved on this device. Enabling receives prerelease and stable updates; disabling does not downgrade the installed app. Reuse the update card and shared Switch, disable repeated saves and installation-time changes, and show persistence failures inline without changing the saved value. There is no duplicate control in BETA.
+
 Phone pairing, remote device management, phone app permissions and the hosted account relay are retired. Their old links may open the runtime summary, but cannot start provisioning or grant access. USB Android viewing and manual control are retired; bot-operated USB Android tools retain their existing permissions. Browser and terminal sign-in to a person's own standalone server remain available; the desktop app uses its own terminal approval flow. Legacy enterprise deployment settings fail closed instead of enabling a local workspace with broader access.
 
 ## Desktop island and feedback migration

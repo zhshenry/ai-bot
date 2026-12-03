@@ -1,16 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { releaseFiles, inspectReleaseFiles, downloadRelease } from "./release-assets.mjs";
 const hash = (value, algorithm = "sha256", format = "hex") => createHash(algorithm).update(value).digest(format);
-function fixture(t) {
-  const directory = mkdtempSync(join(tmpdir(), "ai-bot-release-")), version = "1.2.3", installer = Buffer.from("synthetic installer");
-  const files = [`AI-Bot-${version}-setup.exe`, `AI-Bot-${version}-setup.exe.blockmap`, "latest.yml", "SHA256SUMS.txt"];
+function fixture(t, version = "1.2.3") {
+  const directory = mkdtempSync(join(tmpdir(), "ai-bot-release-")), installer = Buffer.from("synthetic installer");
+  const files = releaseFiles(version);
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   writeFileSync(join(directory, files[0]), installer); writeFileSync(join(directory, files[1]), "blockmap");
   const sha512 = hash(installer, "sha512", "base64");
@@ -24,6 +25,12 @@ test("installer-only releases check all four original assets", async t => {
   assert.equal((await inspectReleaseFiles(directory, version)).length, 4);
   writeFileSync(join(directory, files[1]), "corrupted blockmap");
   await assert.rejects(inspectReleaseFiles(directory, version), /SHA256SUMS/);
+});
+
+test("RC installers verify their own versioned GitHub metadata", async t => {
+  const { directory, version, files } = fixture(t, "1.2.3-rc.2");
+  assert.deepEqual(files, ["AI-Bot-1.2.3-rc.2-setup.exe", "AI-Bot-1.2.3-rc.2-setup.exe.blockmap", "latest.yml", "SHA256SUMS.txt"]);
+  assert.equal((await inspectReleaseFiles(directory, version)).length, 4);
 });
 test("update metadata cannot name another version or installer even when checksums were recomputed", async t => {
   const { directory, files, version } = fixture(t);
@@ -59,13 +66,36 @@ test("publisher refuses an implicit stage before touching GitHub", () => {
   assert.notEqual(result.status, 0); assert.match(result.stderr, /explicit stage/);
 });
 
+test("the publisher CLI defaults to RC and rejects an unrequested formal publication", t => {
+  for (const version of ["1.2.3-rc.2", "1.2.3"]) {
+    const { directory, files } = fixture(t, version), project = join(directory, "project"), tooling = join(project, "scripts/release"), release = join(project, "release");
+    mkdirSync(tooling, { recursive: true }); mkdirSync(release, { recursive: true }); mkdirSync(join(project, "node_modules"));
+    for (const file of files) copyFileSync(join(directory, file), join(release, file));
+    for (const file of ["publish.mjs", "release-assets.mjs", "release-version.mjs", "promote-release.mjs"]) copyFileSync(fileURLToPath(new URL("./" + file, import.meta.url)), join(tooling, file));
+    for (const file of ["electron-builder.yml", "electron-builder.release.yml"]) copyFileSync(fileURLToPath(new URL("../../" + file, import.meta.url)), join(project, file));
+    cpSync(dirname(createRequire(import.meta.url).resolve("yaml/package.json")), join(project, "node_modules/yaml"), { recursive: true });
+    writeFileSync(join(project, "package.json"), JSON.stringify({ name: "ai-bot", version }));
+    writeFileSync(join(project, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
+    writeFileSync(join(project, "CHANGELOG.md"), "## [" + version + "] - 2026-12-04\n\n- Current candidate.\n");
+    const result = spawnSync(process.execPath, [join(tooling, "publish.mjs"), "--dry-run"], { encoding: "utf8", env: { ...process.env, AI_BOT_RELEASE_TAG: "v" + version } });
+    if (version.includes("-rc.")) {
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(result.stdout, /--prerelease/);
+      assert.match(result.stdout, /AI-Bot-1\.2\.3-rc\.2-setup\.exe/);
+    } else {
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /default to RC/);
+    }
+  }
+});
+
 test("preparing an installer-only release generates three checksums without a ZIP", async t => {
   const { directory, files, version } = fixture(t);
   const project = join(directory, "project"), release = join(project, "release"), tooling = join(project, "scripts/release");
   mkdirSync(release, { recursive: true }); mkdirSync(tooling, { recursive: true });
   writeFileSync(join(project, "package.json"), JSON.stringify({ version }));
   for (const file of files.slice(0, -1)) copyFileSync(join(directory, file), join(release, file));
-  for (const file of ["prepare-release.mjs", "release-assets.mjs"]) copyFileSync(fileURLToPath(new URL("./" + file, import.meta.url)), join(tooling, file));
+  for (const file of ["prepare-release.mjs", "release-assets.mjs", "release-version.mjs"]) copyFileSync(fileURLToPath(new URL("./" + file, import.meta.url)), join(tooling, file));
   const prepare = spawnSync(process.execPath, [join(tooling, "prepare-release.mjs")], { encoding: "utf8" });
   assert.equal(prepare.status, 0, prepare.stderr);
   assert.equal(readFileSync(join(release, "SHA256SUMS.txt"), "utf8").trim().split("\n").length, 3);

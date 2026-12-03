@@ -1,10 +1,12 @@
 # AI Bot 发布规范
 
-AI Bot 通过 `zhshenry/ai-bot` 发布 Windows x64 安装版，产品标识为 `com.aibot.app`。后续版本只生成 NSIS 安装包，不再生成或发布便携 ZIP。发版遵循一次构建、草稿验证、完整下载、真实安装及跨版本更新流程，更新源固定为本产品仓库。
+AI Bot 通过 `zhshenry/ai-bot` 发布 Windows x64 安装版，产品标识为 `com.aibot.app`。后续版本只生成 NSIS 安装包，不再生成或发布便携 ZIP。每个完整版本号执行一次构建、草稿验证、完整下载、真实安装及跨版本更新，更新源固定为本产品仓库。
 
 ## 客户端更新
 
-正式安装版使用 electron-updater 的 GitHub Releases 提供方，启动 30 秒后检查一次，此后每 4 小时检查；用户也可在「设置 → 关于 → 更新」手动检查。发现新版后自动下载，显示下载进度，校验通过后由用户点击「重启并安装」。普通退出、锁屏或空闲不会自行安装。不接受预发布版或降级版本。
+正式安装版使用 electron-updater 的 GitHub Releases 提供方，启动 30 秒后检查一次，此后每 4 小时检查；用户也可在「设置 → 关于 → 更新」手动检查。发现新版后自动下载，显示下载进度，校验通过后由用户点击「重启并安装」。普通退出、锁屏或空闲不会自行安装。默认只接受正式版；「接收预发布更新」开启后同时接受预发布和正式版，始终禁止降级。
+
+该开关保存到本机 Electron userData 的 update-preferences.json，不属于 Bot 或工作区配置。切换时撤销待安装更新、取消进行中的下载并等待旧请求结束，然后按新选择检查；安装交接开始后不允许切换。关闭不回退已安装的预发布，后续由合适的正式版本接续。旧桌面桥接没有此能力时不显示空开关。
 
 客户端同时要求打包环境和随包的 `resources/app-update.yml`，运行时把来源固定为本产品仓库，不继承上游或其他产品的更新源。开发模式及无更新配置的构建明确说明不可自动更新；暂无正式 Release 或更新文件缺失时显示可重试的发布源提示，不冒充已经检查到最新。
 
@@ -13,6 +15,8 @@ AI Bot 通过 `zhshenry/ai-bot` 发布 Windows x64 安装版，产品标识为 `
 底层使用包文件 SHA512 校验，发布阶段另验证 GitHub 资产和本地候选的 SHA256。正式跨版本安装仍按下面的独立验收要求执行，不能以夹具测试替代。
 
 ## 授权与版本
+
+用户说「发布」「发版」时默认发布 `X.Y.Z-rc.N` GitHub Pre-release，N 从 1 起，修正后递增，不覆盖已发布 RC。只有用户明确说「转正式」或要求正式版时，才准备 `X.Y.Z`。默认来源是最新已发布 RC，按版本顺序选择，排除草稿；不是 GitHub releases/latest 接口返回的旧正式版，也不是随后前进的 main。具体实现与待优化项见 [RC 流程记录](../requirements/shared/rel002-release-and-issue-workflow/rc-release-policy-20261204.md)。
 
 普通功能按 [Issue 工作流程](issue-workflow/README.md)执行“方案与实施”和“准确 PR head 的合入收尾包”两关；发版是独立动作，必须在发布 Issue 明确批准版本、完整 candidate SHA、范围、通道和允许的发布步骤。合入、CI 绿色或环境变量都不能自行产生发布授权。用户说“只推代码，不发版”时不得改版本、打标签或上传 Release。
 
@@ -24,13 +28,13 @@ AI Bot 通过 `zhshenry/ai-bot` 发布 Windows x64 安装版，产品标识为 `
 
 ## 构建与四项 Windows 产物
 
-在与最新主干整合后的候选上提前运行 [Windows 验收工作流](../../.github/workflows/ai-bot-acceptance.yml)。手动选择候选所在分支或标签，核对实际 tested SHA。Windows 验收在 `windows-2022` 使用 `AI_BOT_VITEST_E2E=all`，八个分片各用两个 worker，包含通用端到端测试。按 run/attempt 记录 head、base、实际 tested SHA 和通过、失败、跳过的结果。失败时按[行为变更与回归](../standards/README.md#行为变更与回归)核对预期及原基线。
+RC 在与最新主干整合后的候选上先运行完整 CI，再按需启动 [Windows 安装验收](../../.github/workflows/ai-bot-acceptance.yml)；正式候选按冻结 RC 的来源准备，不能因此带入后续主干。选择各自准确分支或标签，核对实际 tested SHA。两条流程均在 `windows-2022` 使用 `AI_BOT_VITEST_E2E=all`，完整矩阵八个分片各用两个 worker，包含通用端到端测试；普通 PR／push 不再自动启动安装验收的第二套全量。按 run/attempt 记录 head、base、实际 tested SHA 和通过、失败、跳过的结果。失败时按[行为变更与回归](../standards/README.md#行为变更与回归)核对预期及原基线。
 
-同一候选再次验收时，可以复用本仓库该工作流在 push 或手动运行中实际通过的八个 Vitest 分片。核对完整提交 SHA（包含依赖锁、工作流与用例）、Windows 镜像版本、架构及 Node 版本。八份报告须来自同一 run/attempt，且均在三天保留期内。工作流摘要及安装验收的 `context.json` 记录复用来源。候选或环境变更、分片失败、证据不全或读取失败时，重新运行完整套件。
+同一候选安装验收时，可以复用本仓库 CI 或 Windows 验收在 push、夜间或手动运行中实际通过的八个 Vitest 分片。核对完整提交 SHA（包含依赖锁、工作流与用例）、Windows 镜像版本、架构及 Node 版本。八份报告须来自同一 run/attempt，且均在三天保留期内；仅相同 runner 标签不能代替真实镜像版本。工作流摘要及安装验收的 `context.json` 记录复用来源。候选或环境变更、分片失败、证据不全或读取失败时，重新运行完整套件。候选的文档与验收器后续修改单独记录源码 SHA 和验证器 SHA，不将不同 SHA 的完整结果混为一个。
 
 发布复盘记录两项数字。第一项是首次在发布候选阶段发现的过时测试预期数。第二项是同一候选在相同环境下重复执行完整回归的次数，复用结果单独列出。
 
-以下命令列出在干净候选工作区执行的完整检查。复用时只省去八个 Vitest 分片。Electron、打包服务、迁移及本次构建的真实安装继续验收。发布阶段还要验证实际下载的安装包和跨版本升级。
+以下命令列出在干净候选工作区执行的完整检查。正式候选的本地预检使用 `pnpm release:dry-run --stable`。复用时只省去八个 Vitest 分片。Electron、打包服务、迁移及本次构建的真实安装继续验收。发布阶段还要验证实际下载的安装包和跨版本升级。
 
 ```sh
 pnpm install --frozen-lockfile
@@ -53,9 +57,9 @@ pnpm release:dry-run
 
 `scripts/release/prepare-release.mjs` 校验元数据的版本、安装器名、大小及 SHA512，并记录前三项 SHA256；`scripts/release/release-assets.mjs` 对本地和下载文件执行相同校验。普通 `package:win` 保留无发布源配置；只有 `electron-builder.release.yml` 使用本产品 GitHub 源，打包也使用 `--publish never`。平台构建不上传发布物，不修改正式 latest。
 
-## 草稿、安装、正式发布
+## 草稿、安装与公开发布
 
-先按批准推送准确 main/tag（标签 `v<version>` 必须与本地、远端 main/head 完全相同）。在已核实批准的执行环境设置 `AI_BOT_RELEASE_APPROVED_SHA=<完整 SHA>`；脚本仅把它当防误触守卫，不能把它当批准来源认证。
+RC 先按批准推送准确 main/tag，标签 `vX.Y.Z-rc.N` 与本地、远端 main/head 一致。正式候选使用冻结 RC 创建的准备分支及新 `vX.Y.Z` 标签，不要求后来前进的 main 与其相同。在已核实批准的执行环境设置 `AI_BOT_RELEASE_APPROVED_SHA=<本次准确候选 SHA>`；正式版使用其新提交 SHA，不能沿用 RC SHA。脚本只将该变量当防误触守卫，不能当批准来源认证。
 
 ```sh
 pnpm release:upload
@@ -82,6 +86,36 @@ pnpm release:verify
 从对应 run/attempt 的单一证据 artifact 取回 installed-acceptance.json，核对真实工作流、tag、tested SHA 和安装包 hash 后放入 release/metadata，保留原始 run 链接。正式发布前必须有匹配 candidate、版本及安装器 SHA256 的安装验收。发布后再次从公开 URL 全量下载验证。实际跨版本升级仍须用旧安装版运行内置 updater 下载新版本、重启并读回版本和原数据；不得用开发模式、手工覆盖安装或“已下载更新”冒充自动更新通过。没有旧 AI Bot 正式版时明确记“首次发布，跨版本自动更新未覆盖”，不借用 ONOSAN/上游版本。
 
 草稿读取仅为 `downloaded-installer` job 配置 `contents: write`，顶层保持只读。工作流从自身准确 revision 取得验收脚本，应用源码仍 checkout 输入的 tag；报告分别记录 candidate 与 verifier，验收器修正不需要重建既有安装包。令牌只提供给下载发行文件和验收器的步骤，不传给安装后的应用。修改草稿或正式发布时明确携带 `tag_name`，再按数字 ID 核对实际标签。
+
+## 预发布与转正式
+
+预发布统一使用 RC，例如 `v0.2.2-rc.1 → v0.2.2-rc.2`，GitHub Pre-release 为 true。版本号自动决定通道，不引入 Alpha／Beta 发行序列。仍生成四项资产和 GitHub 默认的 latest.yml；该文件在各 tag 内，不等于正式 latest 指针。更新器兼容 RC 通道的元数据回退，并覆盖 RC 到正式版。以下命令在现有发布授权及候选验收条件满足后默认发布 RC：
+
+```sh
+pnpm release:upload
+pnpm release:verify-draft
+pnpm release:publish
+pnpm release:verify
+```
+
+「Verify AI Bot release bytes」工作流从准确 tag 自动判定 RC／正式，不再单独输入 prerelease；channel 仍选择 draft 或 published。升级验收接受稳定版或 RC 作为旧版本，并通过旧安装版的真实偏好接口启用预发布。v0.2.1 没有该接口，首次安装包含此能力的版本可使用手动安装或后续正式更新，不能宣称旧版已支持 RC 订阅。
+
+用户明确「转正式」后，先从最新已发布 RC 准备独立候选：
+
+```sh
+pnpm release:promote
+```
+
+此命令只创建本机工作树，不上传或发布；记录来源 tag、SHA、Release ID 到新工作树的 release/metadata/source-rc.json。只移除 package.json 中的 RC 后缀、更新对应 CHANGELOG 标题／日期及数据格式发布版本，不改变产品内容。进入输出的工作树后提交这些变化，推送该准备分支及新正式 tag，再按新候选重新构建、下载和验收，正式发布显式使用：
+
+```sh
+pnpm release:upload --stable
+pnpm release:verify-draft
+pnpm release:publish --stable
+pnpm release:verify
+```
+
+发布器重读原 RC、最新已发布 RC 和远端 tag，核对 source-rc.json；出现更新 RC、来源漂移或三项版本文件之外的产品改动时停止。正式候选和 RC 的安装包及 app.asar 均不同，必须取得匹配新候选、新安装包哈希的安装验收；不得复用 RC 安装报告，也不得仅修改 RC 的标记或文件名。原 RC tag 和四项资产保持原样。真实的完整回归复用仍遵循前文已有 SHA／环境限制，RC→正式的受限版本差异复用尚未接入流水线。
 
 ## 失败与恢复
 

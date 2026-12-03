@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  cleanReleaseLine, DEFAULT_SECTION, MAX_RELEASES, parseRelease, parseReleaseFeed, releaseFromMarkdown, releaseLeads, releaseLineParts, type ReleaseEntry,
+  cleanReleaseLine, compareReleaseVersions, DEFAULT_SECTION, MAX_RELEASES, parseRelease, parseReleaseFeed, releaseFromMarkdown, releaseLeads, releaseLineParts, type ReleaseEntry,
 } from "./release-notes.ts";
 
 const NOTES = `## What's new in 0.1.175
@@ -27,6 +27,14 @@ const NOTES = `## What's new in 0.1.175
 `;
 
 const entry = (sections: ReleaseEntry["sections"], version = "0.1.175"): ReleaseEntry => ({ version, date: "2026-11-21T05:17:00Z", sections });
+
+it("accepts RC notes and keeps formal above RC, with numeric RC ordering", () => {
+  const versions = ["0.3.0", "0.3.0-rc.10", "0.3.0-rc.2", "0.2.1"];
+  const parsed = parseReleaseFeed({ version: 1, updatedAt: "2026-11-22T00:00:00Z", releases: versions.map(version => entry([{ title: "Changes", items: ["RC behavior."] }], version)) }, { strict: true });
+  expect(parsed.ok && parsed.feed.releases.map(release => release.version)).toEqual(versions);
+  expect(compareReleaseVersions("0.3.0-rc.2", "0.3.0")).toBe(-1);
+  expect(compareReleaseVersions("0.3.0-rc.10", "0.3.0-rc.2")).toBe(1);
+});
 
 describe("release notes Markdown to an entry", () => {
   it("keeps the sections and lines, folds nested lines into theirs, and leaves out credits and the npm line", () => {

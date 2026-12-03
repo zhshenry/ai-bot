@@ -22,6 +22,8 @@ import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-se
 export function UpdatesRow({ title = t("settings.updates.title") }: { title?: string }) {
   const s = useUpdaterState();
   const updater = window.ogb?.updater;
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   if (!s || !updater) return null;
   const label =
     s.enabled === false
@@ -49,6 +51,7 @@ export function UpdatesRow({ title = t("settings.updates.title") }: { title?: st
                   ? t("settings.updates.failed", { message: updaterMessage(s) ?? t("settings.updates.unknownError") })
                   : s.checked === false ? t("settings.updates.automatic") : t("settings.updates.latest");
   return (
+    <>
     <SettingRow title={title} subtitle={label}>
       <button
         type="button"
@@ -77,6 +80,24 @@ export function UpdatesRow({ title = t("settings.updates.title") }: { title?: st
                 : t("settings.updates.check")}
       </button>
     </SettingRow>
+    {updater.setPrerelease && <SettingRow title={t("settings.updates.prerelease")} tag="BETA" subtitle={t("settings.updates.prereleaseDetail")}
+      message={error ? <p role="alert" className="text-danger">{error}</p> : undefined}>
+      <Switch checked={s.allowPrerelease === true} aria-label={t("settings.updates.prerelease")}
+        disabled={saving || s.changingChannel || s.status === "installing" || s.allowPrerelease === undefined}
+        onClick={async () => {
+          if (saving) return;
+          setSaving(true);
+          setError("");
+          try {
+            await updater.setPrerelease?.(s.allowPrerelease !== true);
+          } catch {
+            setError(t("settings.updates.preferenceFailed"));
+          } finally {
+            setSaving(false);
+          }
+        }} />
+    </SettingRow>}
+    </>
   );
 }
 

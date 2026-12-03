@@ -6,11 +6,13 @@ import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { connectPage, launchDesktop, until } from "./desktop-verification.mjs";
+import { releaseVersion } from "./release-version.mjs";
 
 const run = promisify(execFile);
 const oldVersion = process.env.AI_BOT_UPGRADE_FROM_TAG?.slice(1);
 const version = process.env.AI_BOT_TARGET_TAG?.slice(1);
 const candidate = process.env.AI_BOT_UPGRADE_CANDIDATE;
+const allowPrerelease = process.env.AI_BOT_RELEASE_PRERELEASE === "true";
 assert.ok(process.platform === "win32" && process.env.GITHUB_ACTIONS === "true" && process.env.RUNNER_OS === "Windows");
 assert.match(candidate ?? "", /^[a-f0-9]{40}$/);
 assert.ok(process.argv[2] && process.env.APPDATA);
@@ -18,13 +20,13 @@ const installer = resolve(process.argv[2]);
 const profile = join(process.env.APPDATA, "AI Bot");
 const reportFile = resolve(".aibot-scratch/verify-evidence/ai-bot-upgrade/upgrade.json");
 mkdirSync(dirname(reportFile), { recursive: true });
-const report = { candidate, verifier: process.env.GITHUB_SHA, oldVersion, version, status: "running", checks: [] };
+const report = { candidate, verifier: process.env.GITHUB_SHA, oldVersion, version, allowPrerelease, status: "running", checks: [] };
 const accept = (name) => { report.checks.push(name); console.log(name); };
 const executable = join(realpathSync.native(mkdtempSync(join(tmpdir(), "ai-bot-upgrade-"))), "app", "AI Bot.exe");
 const appBundle = join(dirname(executable), "resources", "app.asar");
 const publishedBundleSha256 = process.env.AI_BOT_UPGRADE_BUNDLE_SHA256;
-assert.match(oldVersion ?? "", /^\d+\.\d+\.\d+$/);
-assert.match(version ?? "", /^\d+\.\d+\.\d+$/);
+releaseVersion(oldVersion);
+releaseVersion(version);
 assert.notEqual(oldVersion, version);
 assert.match(publishedBundleSha256 ?? "", /^[a-f0-9]{64}$/);
 const bundleSha256 = () => createHash("sha256").update(readFileSync(appBundle)).digest("hex");
@@ -80,6 +82,11 @@ try {
   report.oldBundleSha256 = bundleSha256();
   assert.notEqual(report.oldBundleSha256, publishedBundleSha256);
   accept("Official old release installed and running");
+  if (allowPrerelease) {
+    assert.equal(await main.evaluate("typeof window.ogb?.updater?.setPrerelease === 'function'"), true, "The previous installed release must support prerelease opt-in");
+    await main.evaluate("window.ogb.updater.setPrerelease(true)");
+    accept("The original installed updater opted in through its native preference API");
+  }
   await main.evaluate("window.ogb.island.patch({enabled:true,pinned:true})");
   const shelf = await connectPage(desktop.port, url => url.includes("window=island") && !url.includes("island-chat"));
   try {

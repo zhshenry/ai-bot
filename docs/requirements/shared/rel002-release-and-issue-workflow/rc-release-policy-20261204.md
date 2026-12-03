@@ -1,0 +1,63 @@
+# REL002 · RC 默认发布与回归优化
+
+日期：2026-12-04。入口：[proposal.md](proposal.md#rc-默认发布与回归优化2026-12-04)。本机分支 `codex/prerelease-update-channel`，基于 main `042de0af1c01a19ca31ceba11110801ebf9c0a3c`。当前改动尚未提交、合入或发布；本轮不提升产品版本、不创建标签或 Release。
+
+## 确定的规则
+
+用户确定用 `vX.Y.Z-rc.1 → rc.2 → vX.Y.Z`。后续「发布／发版」默认先发布 RC；序号从 1 起，修正递增，不使用 Alpha／Beta 版本序列。设置里的 BETA 只是订阅入口标记，开启后接收较新的 RC 和正式版，关闭不降级。
+
+用户明确「转正式」后，从最新已发布 RC 准备，按完整版本排序，排除草稿。固定来源 tag、SHA 和 Release ID，不能夹带之后 main 的功能。移除 RC 后缀改变包内版本，必须重新构建、下载和真实安装；原 RC 及其资产不修改。规则正文见 [开发规范](../../../standards/README.md#发布默认与正式化)和 [发布操作](../../../operations/release.md#预发布与转正式)。此规则替代 [12-03 验收](prerelease-channel-20261203.md)中的数字预发布与原资产转正式方案，保留原证据。
+
+## 本机实现与验证范围
+
+| 改变的行为 | 仍须保留的场景 | 实现与验证 |
+| --- | --- | --- |
+| 版本决定通道，默认 RC | 历史正式版可只读核验；无授权不能写 Release | release-version、publish、release-assets；实际 CLI 使用合成资产验证 RC 预检及默认正式写入拒绝 |
+| 从最新已发布 RC 准备正式候选 | 后续 main 不进入候选，不改原 RC；来源变化停止 | promote-release；临时真实 Git 仓库／工作树，GitHub 响应为替身；验证 main 前进、版本递增、缺少资产、tag 漂移和产品改动拒绝 |
+| RC 更新与正式接续 | 稳定客户端默认不订阅、不降级、下载校验和安装交接 | bundled NsisUpdater + 回环 HTTP；验证稳定版 → RC、RC → 下一 RC、RC → 正式，及退出订阅后的行为 |
+| 验收工作流从准确 tag 判通道 | 草稿／公开下载不同，旧版升级来源准确 | 实际 PowerShell tag 校验与下载步骤；解析全部 run 步骤，不运行 GitHub 写入或真安装 |
+| 更新日志包含 RC | 正式版排序高于对应 RC，rc.10 高于 rc.2 | 共享类型、schema、发布摘要；严格 feed、排序与服务端输出用例 |
+
+实际 bundled electron-updater 6.8.9 在当前 RC、允许预发布时跳过对应正式版。本轮先用真实 bundled SDK 复现失败，再修改打包补丁及生成的 bundle，最终通过；补丁目标不存在或不唯一时构建失败，不静默忽略。它保留 RC 序列选择，只补充正式版本的接续。
+
+Windows 资产仍为四项：包含完整 RC 版本的安装器及 blockmap、latest.yml、SHA256SUMS.txt。electron-builder 26.15.3 的当前 GitHub 配置生成 latest.yml；文件属于具体 tag，不改变正式 latest 指针。SDK 的 RC 元数据回退由回环集成验证，不靠改名伪造正式包。
+
+`pnpm release:promote` 只从最新已发布 RC 创建本机正式准备分支及工作树，记录 source-rc.json，不直接发布。仅 package.json 版本、对应 CHANGELOG 标题／日期、data-format-released.json 发布版本可变化；正式上传／发布还需显式 --stable、准确候选授权、新标签和新安装报告。发布器重新读取来源，若有更新 RC 或来源改变则停止。RC → 正式的版本差异回归复用尚未接入，当前仍遵循完整 SHA／环境约束。
+
+## 实测结果
+
+Windows，当前依赖锁，Node v24.16.0。下表是本轮受影响集合的独立完整执行结果，重复单项执行不累计。未执行全仓 Windows、真实 GitHub RC 发布或 NSIS 安装。
+
+| 检查 | 结果 |
+| --- | --- |
+| Node：偏好、通道、更新协调、待安装替换、原空闲规则、版本、发布器、转正式、真实 SDK 和工作流 | 107 通过，0 失败，0 跳过 |
+| Vitest：原更新器与权限、开关 DOM、设置索引及窗口、更新文案、本地化键、RC 更新日志 | 10 文件 107 通过，0 失败 |
+| pnpm typecheck、pnpm lint | 通过 |
+| node scripts/generate-locale.mjs --check | 通过；中英文各 12205 项 |
+
+命令：
+
+```sh
+node --test electron/update-preferences.node-test.mjs electron/updater-channel.node-test.mjs electron/updater-coordinator.node-test.mjs electron/updater-staged-recheck.node-test.mjs electron/update-when-quiet.node-test.mjs scripts/release/release-version.node-test.mjs scripts/release/release.node-test.mjs scripts/release/promote-release.node-test.mjs scripts/release/github-update.node-test.mjs scripts/release/prerelease-workflow.node-test.mjs
+pnpm exec vitest run electron/github-updater.test.mjs electron/updater.test.mjs src/components/AppSettingsRows.updates.dom.test.ts src/components/settings/settings-index.test.ts src/components/settings/SettingsWindow.test.ts src/lib/updater.test.ts src/locales/native-keys.test.ts shared/release-notes.test.ts scripts/release-notes-feed.test.mjs server/announcements/release-notes.test.ts
+pnpm typecheck
+pnpm lint
+```
+
+开关的界面与真实 preload／IPC、独立进程重启保留已有 [12-03](prerelease-channel-20261203.md#界面验收与证据)及 [BETA 补充](prerelease-channel-20261203.md#beta-标识补充2026-12-04)证据。本轮未改此界面，未重新声明 UI 全量验收。真实 GitHub 来源、Windows 安装及跨版本升级仍需新候选；v0.2.1 无订阅桥接，首次体验需要手动安装包含新开关的版本或等待正式更新。
+
+## 测试维护与流水线任务
+
+规范用于规定谁在何时维护测试，流水线与用例本身还需实际修改。避免仅删数量：优先处理重复运行、已退役的正向流程及低效端到端夹具；保留权限隔离、数据读写／导出、真实安装启动与升级。快速单元契约不因数量多而自动删除。
+
+- [x] AGENTS、开发规范及 PR 模板要求同一次行为变更同步预期、夹具、范围与打包清单，记录受影响旧场景和实际结果。
+- [x] 规范要求先跑受影响集合、区分产品／测试／环境失败，以状态等待、受控时钟和 Bot／线程／操作绑定取证治理不稳定用例。
+- [x] 定义快检、受影响回归、夜间全量、冻结候选完整门禁与新构建安装／升级的目标分层。
+- [ ] 固定当前基线与 runner，记录各 job、分片和最慢 20 个用例的实际耗时、首次失败及重跑原因；重新复核现有失败，不能沿用旧计数断言当前状态。
+- [ ] 核对 scripts/ci-scope.mjs 与 windows-regression.mjs：文档、独立验收工具仅跑对应检查；发布器、依赖、权限、持久化和打包变动保留足够回归，未分类路径仍回退完整检查。以实际路径选择测试验证。
+- [ ] 统一 ci.yml 与 ai-bot-acceptance.yml 的权威 Windows 结果与证据协议，减少同候选重复全量。当前 windows-latest 与 windows-2022、各自 Node／镜像不能直接视作同环境复用；先对齐环境或明确独立目标。
+- [ ] 按测得耗时调整分片；对不稳定用例逐项复现、修复和回归，不能只加重试、放宽断言或删除覆盖。退役正向流程在替代覆盖验证后再删。
+- [ ] 为最终变更取得新配置的完整 Windows、打包服务及真实安装／升级结果，并对照之前耗时和重复次数；再宣称流水线提速完成。
+- [ ] 首次真实 RC 发布及 RC → RC、RC → 正式的安装版升级验收，保留准确来源、候选和安装器哈希。
+
+本节保存 RC 实现时的待办。用户随后要求继续完成，流水线与范围选择改造及新验收转入 [同日实施记录](ci-optimization-20261204.md)，以该记录区分代码与真实 runner 结果；上面的 214 项仅代表原 RC 定向集合。

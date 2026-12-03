@@ -1,0 +1,29 @@
+{
+  "status": "passed",
+  "environment": "isolated Electron development app + built renderer + loopback fake model",
+  "browser": "Browser plugin not available; repository Electron DevTools harness",
+  "checks": [
+    "About update switch defaults off, saves through the real preload/IPC to the disposable device profile",
+    "full Electron restart retains the opted-in preference",
+    "opt out saves through IPC; Chinese/English, light/dark, 1320px and 390px render without switch overflow or runtime errors"
+  ],
+  "screenshots": [
+    {
+      "file": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\worktrees\\release-v0.2.0\\.aibot-scratch\\verify-evidence\\prerelease-channel\\about-prerelease-light-zh.png",
+      "width": 1320,
+      "height": 900
+    },
+    {
+      "file": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\worktrees\\release-v0.2.0\\.aibot-scratch\\verify-evidence\\prerelease-channel\\about-prerelease-dark-zh.png",
+      "width": 1320,
+      "height": 900
+    },
+    {
+      "file": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\worktrees\\release-v0.2.0\\.aibot-scratch\\verify-evidence\\prerelease-channel\\about-prerelease-narrow-en.png",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "url": "http://127.0.0.1:20152/",
+  "title": "AI Bot"
+}

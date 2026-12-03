@@ -1,10 +1,5 @@
 name: AI Bot Windows acceptance
 on:
-  pull_request:
-    branches: [ main ]
-    types: [ opened, reopened, synchronize ]
-  push:
-    branches: [ main ]
   workflow_dispatch: null
 permissions:
   contents: read
@@ -85,6 +80,9 @@ jobs:
         env:
           AI_BOT_VITEST_RETRY_LOG: ${{ runner.temp }}/vitest-retries.jsonl
         run: node scripts/testing/ci-retry-summary.mjs
+      - name: Summarize regression costs
+        if: ${{ !cancelled() }}
+        run: node scripts/testing/regression-summary.mjs .aibot-scratch/verify-evidence/ai-bot-vitest/shard-${{ matrix.shard }}.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -12585,7 +12585,7 @@ var require_GitHubProvider = __commonJS({
                   break;
                 }
                 const isNextPreRelease = hrefChannel && hrefChannel === currentChannel;
-                if (isNextPreRelease) {
+                if (isNextPreRelease || (currentChannel === "rc" && hrefChannel === null)) {
                   tag = hrefTag;
                   latestRelease = element;
                   break;
