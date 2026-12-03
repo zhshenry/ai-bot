@@ -102,6 +102,7 @@ export default defineConfig({
     // Doubled on Windows, whose runners are about 1.45x slower.
     testTimeout: hostTimeout(20_000),
     hookTimeout: hostTimeout(30_000),
+    expect: { poll: { timeout: hostTimeout(5_000) } },
   },
   resolve: {
     alias: {

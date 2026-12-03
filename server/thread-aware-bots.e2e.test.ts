@@ -72,7 +72,7 @@ it.each([1, 2])("delivers three assignments in order to one teammate work thread
       expect((await f.messages(threadId)).find(message => message.roomRequest?.id === item.id && message.roomRequest.phase === "request")).toMatchObject({ from: { botId: sender.id } });
       expect((await f.call("GET", "/api/internal/assignment-status", undefined, await f.token(threadId))).status).toBe(200);
       f.release(labels[index]);
-      await expect.poll(() => f.rows().find(row => row.id === item.id)?.status, { timeout: hostTimeout(5_000) }).toBe("completed");
+      await expect.poll(() => f.rows().find(row => row.id === item.id)?.status).toBe("completed");
     }
     await expect.poll(async () => (await f.messages(sender.threadId)).filter(m => m.roomRequest?.phase === "result" && m.from?.botId === recipient.id)).toHaveLength(3);
     await expect.poll(async () => (await f.messages(sender.threadId)).some(m => m.text === "Reviewed.")).toBe(true);
