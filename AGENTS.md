@@ -46,6 +46,9 @@ and packaging contracts in the same change. Follow the
 [regression standard](docs/standards/README.md#行为变更与回归); keep implementation,
 targeted verification, complete Windows gates and public release evidence separate.
 
+For scope, blockers and progress, follow the
+[delivery rules](docs/standards/README.md#交付范围与阻塞判断).
+
 ## Comments
 
 Write a comment only for what the code cannot say:

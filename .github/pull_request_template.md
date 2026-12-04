@@ -12,6 +12,7 @@ big changes should have an issue agreeing on the approach before code.
 - Affected behavior, changed expectations and retained scenarios:
 - Updated tests, fixtures, CI selection and packaging contracts (or why not needed):
 - Commands, environment, results and pending verification:
+- Scope changes and outstanding items (or none):
 
 <!-- For behavior changes, list the affected existing scenarios, changed expectations, compatibility checks and results on the integrated code. Mark pending verification. -->
 
