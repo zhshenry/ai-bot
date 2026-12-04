@@ -63,7 +63,7 @@ const settle = async () => {
 const chip = () => host.querySelector<HTMLButtonElement>('[data-tour="model"]')!;
 const menu = () => document.querySelector<HTMLElement>("[data-model-picker-content]");
 const focused = () => document.activeElement as HTMLElement | null;
-const focusedModel = () => focused()?.querySelector("[data-simple-model-text] > span")?.textContent;
+const focusedModel = () => focused()?.querySelector("[data-simple-model-text] .truncate .truncate")?.textContent;
 const press = (key: string, target: Element | null = focused(), init: KeyboardEventInit = {}) => {
   const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init });
   flushSync(() => target!.dispatchEvent(event));
@@ -92,7 +92,7 @@ it.each([true, false])("shows configured models with owner authority=%s and pick
   const rows = [...menu()!.querySelectorAll<HTMLButtonElement>("[data-menu-row]")];
   expect(rows.some((row) => row.textContent?.includes("GLM-5.3-Flash"))).toBe(true);
   expect(menu()!.textContent).not.toMatch(/Fable|Opus|Haiku/);
-  const target = rows.find((row) => row.querySelector("[data-simple-model-text] > span")?.textContent === "GLM-5.3-Flash")!;
+  const target = rows.find((row) => row.querySelector("[data-simple-model-text] .truncate .truncate")?.textContent === "GLM-5.3-Flash")!;
   expect(target).toBeDefined();
   flushSync(() => target.click());
   expect(fixture.dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "setModel", selection: expect.objectContaining({ instanceId: "claude", model: "GLM-5.3-Flash" }) }));
@@ -307,7 +307,7 @@ describe("searching configured models without promoting a CLI to the chat engine
     render(onCatalog("model-0"));
     await openWith("click");
     type(document.querySelector<HTMLInputElement>("[data-menu-search]")!, typed);
-    const row = [...document.querySelectorAll<HTMLElement>("[data-menu-row]")].find((candidate) => candidate.querySelector("[data-simple-model-text] > span")?.textContent === typed)!;
+    const row = [...document.querySelectorAll<HTMLElement>("[data-menu-row]")].find((candidate) => candidate.querySelector("[data-simple-model-text] .truncate .truncate")?.textContent === typed)!;
     expect(row.querySelector("[data-simple-route]")?.textContent).toBe("OpenRouter");
     flushSync(() => row.click());
     await settle();

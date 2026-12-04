@@ -104,8 +104,8 @@ describe("engineHint", () => {
       signIn: { method: "device-code" }, snapshot: acpSignedOut,
     })]));
     expect(lines).toEqual({
-      cursorAgent: { why: "not signed in", connect: `sign in with your Cursor account in ${PROVIDERS}; no API key needed` },
-      grokAgent: { why: "not signed in", connect: `sign in with your Grok account in ${PROVIDERS}; no API key needed` },
+      cursorAgent: { why: "not signed in", connect: `sign in with your Grok Build account in ${PROVIDERS}; no API key needed` },
+      grokAgent: { why: "not signed in", connect: `sign in with your Grok Build account in ${PROVIDERS}; no API key needed` },
     });
     for (const line of Object.values(lines)) expect(line.connect).not.toMatch(/subscription|plan/u);
   });

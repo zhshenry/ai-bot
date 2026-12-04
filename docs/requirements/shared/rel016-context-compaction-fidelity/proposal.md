@@ -1,5 +1,7 @@
 # REL016 · 对话压缩的信息保留与成本观测
 
+2026-12-05 发布候选补充：闲置摘要夹具按当前结构化摘要协议返回有效来源 ID，继续验证尾部原文、空结果回退和取消；不以纯文本夹具冒充结构化模型结果。完整门禁见 [v0.2.3-rc.1 验收](../rel002-release-and-issue-workflow/release-v0.2.3-rc.1-20261205.md#首轮完整-windows-与修正)，真实模型质量仍待单独验收。
+
 [需求总表](../../README.md) · [固定上下文优化](../rel015-prompt-and-tool-context-budget/proposal.md) · [压缩审查](../rel015-prompt-and-tool-context-budget/compaction-audit-20261204.md)
 
 记录日期：2026-12-04。状态：本地实现与专项隔离验收完成，真实模型质量待验收，未发布。统一项目根目录 `dev` 已交接，起始基线 `48849a62ab91ca4b0d3c58b5bab0b416b89330c2`；用户已授权就绪后实施。开发期间仓库整理会话只追加测试与 REL002 文档提交，当前父提交为 `2808e5ef1e84d293590a308e3d48addc18eaa927`。本轮不发版。

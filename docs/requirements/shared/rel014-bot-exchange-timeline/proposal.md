@@ -1,5 +1,7 @@
 # REL014 · 主聊天中的 Bot 往来与双方对话
 
+2026-12-05 发布候选补充：问题回答记录为 Bot 活动，保留正文与往来关联，不把 Bot 回答记录成人类输入；原借用权限的正反向断言保留。房间结果验证实际正文，并继续验证撤权后后续模型上下文不可读取该报告。完整结果见 [v0.2.3-rc.1 验收](../rel002-release-and-issue-workflow/release-v0.2.3-rc.1-20261205.md#首轮完整-windows-与修正)。
+
 [需求总表](../../README.md) · [Bot 资料与协作权限](../rel009-bot-profile-and-collaboration-permissions/proposal.md) · [高保真设计](#高保真设计) · [验收条件](#验收条件) · [本地验收](qa.md)
 
 ## 业务目标与范围

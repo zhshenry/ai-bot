@@ -1,5 +1,7 @@
 # REL015 · 系统提示词与工具上下文开销优化
 
+2026-12-05 发布候选补充：记忆规则精简重复措辞，保留私有默认、明确共享及来源要求；未提高 2048 字节基线或 2% 容差。同步记忆变更遗漏的 bridged 快照，逐工具差异仅 memory_update；完整结果见 [v0.2.3-rc.1 验收](../rel002-release-and-issue-workflow/release-v0.2.3-rc.1-20261205.md#首轮完整-windows-与修正)。
+
 [需求总表](../../README.md) · [普通 Bot 创建权限](../rel008-bot-creation-for-all/proposal.md) · [Bot 资料与协作权限](../rel009-bot-profile-and-collaboration-permissions/proposal.md) · [既有 USB 手机观看退役](../rel005-upstream-retirement-and-identity/usb-phone-viewer-retirement-20261201.md)
 
 记录日期：2026-12-04。状态：本地实现与专项隔离验收完成，未发布。用户授权在 v0.2.2 发版完成后开始实施；本次从发行仓库主干 7f40fccb24402823b596de84928cf1b8de778f64 建立 codex/rel015-context-budget 分支。默认新会话实测约 10.4–10.9K，30 个已启用技能触发索引上限的样本约 11.9K，均低于 12K 粗估上限。实际统计口径、验证范围和未覆盖项见 [验收记录](qa.md)。发布不在本次开发任务范围。

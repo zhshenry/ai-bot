@@ -1131,7 +1131,7 @@ describe("ACP turns (fake CLI)", () => {
     await instance.adapter.sendTurn({ threadId: "t-refusal", text: "go" });
     expect(await recorder.until((e) => e.type === "turn.completed")).toMatchObject({ ok: false, stopReason: "refusal" });
     const error = recorder.events.find((e) => e.type === "runtime.error") as { message: string } | undefined;
-    expect(error?.message).toContain("Grok refused to go on with this request (stop reason: refusal).");
+    expect(error?.message).toContain("Grok Build refused to go on with this request (stop reason: refusal).");
   });
 
   it("fails a max_tokens turn in plain words that advise continuing", async () => {
@@ -1140,7 +1140,7 @@ describe("ACP turns (fake CLI)", () => {
     await instance.adapter.sendTurn({ threadId: "t-max-tokens", text: "go" });
     expect(await recorder.until((e) => e.type === "turn.completed")).toMatchObject({ ok: false, stopReason: "max_tokens" });
     const error = recorder.events.find((e) => e.type === "runtime.error") as { message: string } | undefined;
-    expect(error?.message).toContain("Grok's reply reached its maximum length before it finished (stop reason: max_tokens). Ask it to continue, or ask for a shorter answer.");
+    expect(error?.message).toContain("Grok Build's reply reached its maximum length before it finished (stop reason: max_tokens). Ask it to continue, or ask for a shorter answer.");
   });
 
   it("folds opencode cache reads into input and names them", async () => {
@@ -2291,7 +2291,7 @@ describe("ACP turns (fake CLI)", () => {
     expect(await recorder.until(e => e.type === "turn.completed")).toMatchObject({ ok: true });
     const notices = recorder.events.filter(e => e.type === "runtime.notice") as Array<{ message: string }>;
     expect(notices.length).toBeGreaterThanOrEqual(1);
-    expect(notices[0].message).toMatch(/^Grok (is waiting on its model|is busy|has sent nothing)/);
+    expect(notices[0].message).toMatch(/^Grok Build (is waiting on its model|is busy|has sent nothing)/);
     expect(recorder.events.some(e => e.type === "runtime.error")).toBe(false);
   });
 
@@ -2411,10 +2411,10 @@ describe("ACP turns (fake CLI)", () => {
     expect(done).toMatchObject({ ok: false, stopReason: "empty_turn" });
     const message = recorder.events.find((e) => e.type === "runtime.error")?.message;
     // The person reads the AI's name in plain words, never the internal id.
-    expect(message).toBe("Grok finished without replying.");
+    expect(message).toBe("Grok Build finished without replying.");
     expect(message).not.toContain("grokAgent");
     expect(recorder.events.find((e) => e.type === "runtime.error")).toMatchObject({
-      text: { key: "chat.notice.acpEmpty", params: { provider: "Grok" } },
+      text: { key: "chat.notice.acpEmpty", params: { provider: "Grok Build" } },
     });
   });
 
@@ -2437,7 +2437,7 @@ describe("ACP turns (fake CLI)", () => {
       expect(done).toMatchObject({ ok: false, stopReason: "rpc_error" });
       expect(replies).toEqual([]);
       expect(errors).toEqual([expect.objectContaining({
-        message: 'Grok stopped with an error (HTTP 403; Grok says: "OAuth authentication is currently not allowed for this organization").',
+        message: 'Grok Build stopped with an error (HTTP 403; Grok Build says: "OAuth authentication is currently not allowed for this organization").',
       })]);
       expect(errors[0]).not.toHaveProperty("limit");
       expect(classifyError({ text: errors[0]!.message }).reason).toBe("auth");
@@ -2455,9 +2455,9 @@ describe("ACP turns (fake CLI)", () => {
       expect(error.limitResetsAt).toBeGreaterThanOrEqual(before + 115_636_000);
       expect(error.limitResetsAt).toBeLessThanOrEqual(after + 115_636_000);
       expect(error.text).toMatchObject({ key: "chat.notice.usageLimitResets", params: {
-        provider: "Grok", resetsAt: error.limitResetsAt, timeZone: expect.any(String),
+        provider: "Grok Build", resetsAt: error.limitResetsAt, timeZone: expect.any(String),
       } });
-      expect(error.message).toMatch(/^This Grok account has reached its usage limit \(Grok says: "\[1310\]\[Weekly\/Monthly Limit Exhausted"\), which resets .+\. Until then, switch this bot to another AI\.$/);
+      expect(error.message).toMatch(/^This Grok Build account has reached its usage limit \(Grok Build says: "\[1310\]\[Weekly\/Monthly Limit Exhausted"\), which resets .+\. Until then, switch this bot to another AI\.$/);
       expect(error.message).not.toMatch(/rate_limit_error|retry-after-ms|request_id/);
       expect(classifyError({ text: error.message }).reason).toBe("quota");
     });
@@ -2488,7 +2488,7 @@ describe("ACP turns (fake CLI)", () => {
     expect(recorder.events.some((e) => e.type === "content.delta" && (e as any).streamKind === "reasoning_text")).toBe(true);
     expect(recorder.events.some((e) => e.type === "item.completed")).toBe(false);
     expect(recorder.events.find((e) => e.type === "runtime.error")?.message)
-      .toBe("Grok finished without replying.");
+      .toBe("Grok Build finished without replying.");
   });
 
   it("preserves ACP error codes for provider setup classification", async () => {
@@ -3022,7 +3022,7 @@ describe("ACP turns (fake CLI)", () => {
       await create(GrokAgentDriver);
       const { completed, errors } = await failed("t-grok-402");
       expect(errors).toEqual([expect.objectContaining({
-        message: 'Your Grok account is out of credits (Grok says: "Grok Build us…"). Add credits with Grok, then run it again.',
+        message: 'Your Grok Build account is out of credits (Grok Build says: "Grok Build us…"). Add credits with Grok Build, then run it again.',
         setup: true,
       })]);
       expect(completed).toMatchObject({ ok: false, stopReason: "auth_required" });
@@ -3042,7 +3042,7 @@ describe("ACP turns (fake CLI)", () => {
       await create(GrokAgentDriver);
       const outage = await failed("t-grok-503");
       expect(outage.errors).toEqual([expect.objectContaining({
-        message: 'Grok had a temporary server problem (HTTP 503; Grok says: "upstream connect error"). Try again in a few minutes.',
+        message: 'Grok Build had a temporary server problem (HTTP 503; Grok Build says: "upstream connect error"). Try again in a few minutes.',
       })]);
       expect(outage.errors[0]).not.toHaveProperty("setup");
       expect(outage.completed).toMatchObject({ ok: false, stopReason: "rpc_error" });

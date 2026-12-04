@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 import { nativeAppFixture } from "./testing/native-app-fixture.ts";
 
-const problem = "Cursor had a temporary server problem (HTTP 503)";
+const problem = "Grok Build (formerly Cursor) had a temporary server problem (HTTP 503)";
 const failedCall = [
   { update: { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "\n\nError: RetriableError: [unavailable] HTTP 503" } } },
   { update: { sessionUpdate: "tool_call", toolCallId: "watch-1", title: "Watching: wait until 06:15", kind: "other" } },
@@ -20,7 +20,7 @@ it("reports a delegated Cursor failure without leaking its raw error or changing
   const fixture = await setup();
   try {
     const { bot } = await fixture.request("POST", "/api/bots", {}, 201);
-    fixture.plan(bot.id, { steps: [{ tool: "run_cli", arguments: { application: "cursor", task: "Post the synthetic queue." }, expectError: true, capture: { failure: "(Cursor had a temporary server problem[^\\\\n]+)" } }], reply: "{{failure}}" });
+    fixture.plan(bot.id, { steps: [{ tool: "run_cli", arguments: { application: "cursor", task: "Post the synthetic queue." }, expectError: true, capture: { failure: "(Grok Build[^\\n]+)" } }], reply: "{{failure}}" });
     await fixture.turn(bot, "Post the queue.");
     const { messages } = await fixture.request("GET", `/api/threads/${bot.threadId}/messages`);
     expect(messages.some((row: any) => row.tool?.name === "run_cli" && row.tool.ok === false)).toBe(true);

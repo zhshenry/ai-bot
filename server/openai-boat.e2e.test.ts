@@ -72,7 +72,7 @@ it("keeps the selected API model for direct, group and scheduled Boat turns and 
   };
   const control = (args: string[]) => runControlAiBot([...args, "--url", fixture.info.url]) as Promise<any>;
   try {
-    const connection = await api("POST", "/api/instances/pi-agent", { displayName: "Boat model fixture", key: "synthetic-model-key", url: origin + "/v1", protocol: "openai-completions", models: ["other-default", "chosen-vision-model"] });
+    const connection = await api("POST", "/api/instances/pi-agent", { displayName: "Boat model fixture", key: "synthetic-model-key", url: origin + "/v1", protocol: "openai-completions", models: ["other-default", "chosen-vision-model"], imageInput: { "chosen-vision-model": "supported" } });
     const { bot } = await control(["new-bot", "--name", "Boat API fixture"]);
     await control(["set-model", "--bot", bot.id, "--instance", connection.instanceId, "--model", "chosen-vision-model"]);
     // On Ask, so each computer call stops on its card.

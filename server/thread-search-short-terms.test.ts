@@ -20,6 +20,12 @@ describe("short terms in conversation search", () => {
     expect(search("王")).toEqual({ total: 0, threads: [] });
   });
 
+  it("does not match a one-digit matter number inside a timestamp or a longer number", () => {
+    const search = fixture(["Contract 7", "Contract 8"], ["Recorded at 19:45; reference 1099", "Recorded at 19:46; reference 2099"]);
+    expect(search("Contract 9")).toEqual({ total: 0, threads: [] });
+    expect(search("Contract 7")).toMatchObject({ total: 1, threads: [{ threadId: "matter-0" }] });
+  });
+
   it("applies every term when the identifying number occurs only in messages", () => {
     const search = fixture(["Acme NDA", "Other NDA"], ["Agreed clause 7", "Agreed clause 8"]);
     expect(search("clause 7")).toMatchObject({ total: 1, threads: [{ threadId: "matter-0" }] });

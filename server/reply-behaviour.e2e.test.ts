@@ -80,9 +80,9 @@ it("remembers at once, learns only what the person said, forgets everywhere, and
     expect(saved).toContain("· The person prefers short answers");
     expect(saved).toContain("· The person is in India (IST)");
 
-    // 3. The learner adds what the person said to About me, and none of its guesses anywhere.
-    await expect.poll(aboutMe, { timeout: 20_000 }).toContain("learned by Memo · The person prefers short answers");
-    expect(await aboutMe()).toContain("learned by Memo · The person is in India (IST)");
+    await expect.poll(aboutMe, { timeout: 20_000 }).toContain("learned by Memo · The person is in India (IST)");
+    expect(await aboutMe()).not.toContain("short answers");
+    expect(await notes(bot.id)).toContain("The person prefers short answers");
     await expect.poll(() => captured(bot.id), { timeout: 20_000 }).toBeGreaterThan(sinceRemember);
     for (const text of [await aboutMe(), await notes(bot.id)]) expect(text).not.toMatch(/startup|agent app/);
     expect(learnerPrompts.length).toBeGreaterThanOrEqual(2);
@@ -92,7 +92,7 @@ it("remembers at once, learns only what the person said, forgets everywhere, and
       { tool: "memory_update", arguments: { action: "forget", old_text: "short answers" } },
       { tool: "memory_update", arguments: { action: "forget", old_text: "IST" } },
     ], "Done: I've forgotten both.");
-    expect(forgot.results[0]).toBe('Forgotten everywhere it was saved, About me included, which all their bots read: "The person prefers short answers". Confirm to the person in one plain line what you forgot.');
+    expect(forgot.results[0]).toBe('Forgotten everywhere it was saved: "The person prefers short answers". Confirm to the person in one plain line what you forgot.');
     expect(forgot.results[1]).toContain('"The person is in India (IST)"');
     for (const text of forgot.results) expect(text).not.toMatch(/MEMORY\.md|memory\//);
     expect(await notes(bot.id)).not.toMatch(/short answers|\(IST\)/);

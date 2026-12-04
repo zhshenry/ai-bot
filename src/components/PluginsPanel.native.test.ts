@@ -131,7 +131,8 @@ it("searches individual CLI cards and includes explicit connections in Connected
     snapshot: { state: "available", version: "1.0.30" }, models: { default: "", options: [] } } as InstanceInfo];
   await draw();
   expect(host.querySelector('[data-apps-filter="connected"]')!.textContent).toContain(t("apps.connectedCount", { count: 1 }));
-  await search("Grok");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(1);
+  await search("Grok");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(3);
+  expect([...host.querySelectorAll("[data-app-tile]")].map(row => row.getAttribute("data-app-tile"))).toEqual(expect.arrayContaining(["cli-cursor", "cli-grok", "cli-cursor-desktop"]));
   await search("");await click('[data-apps-filter="connected"]');
   expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(1);
   expect(host.querySelector('[data-app-tile="cli-grok"]')).not.toBeNull();
@@ -180,7 +181,7 @@ it("filters only local AI applications and keeps search inside that category", a
   expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(11);
   expect(host.querySelectorAll("[data-hosted-app]")).toHaveLength(0);
   expect(nativeShown("email")).toBe(false);expect(host.querySelector("[data-mcp-servers]")).toBeNull();
-  await search("Grok");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(1);
+  await search("Grok");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(3);
   await search("Whop");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(0);
   expect(host.querySelector('[data-apps-section="apps-local-ai-title"] [role="status"]')?.textContent).toContain(t("connectors.noAppsFound"));
   await search("");await click('[data-apps-filter="local-ai"]');

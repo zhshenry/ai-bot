@@ -11,7 +11,9 @@ async function setup({ hold = false, invalid = false, warm = true } = {}) {
   const fixture = await launchVerificationServer({ AI_BOT_WARM_SUMMARY_TIME_SCALE: "0.001", ...(warm ? {} : { AI_BOT_WARM_SUMMARY: "0" }) }, undefined, undefined, undefined, undefined, {
     scripted: true, generateText: async prompt => {
       if (!prompt.includes("Summarize this conversation history")) return "Fixture upkeep";
-      calls.push(prompt);await gate;return invalid ? "" : "WARM_SUMMARY_MOSS: the earlier report was prepared.";
+      calls.push(prompt);await gate;
+      const sources = prompt.split("\n").filter(line => line.startsWith('{"id":')).map(line => JSON.parse(line)).filter(entry => entry.role === "user").slice(0, 1).map(entry => entry.id);
+      return invalid ? "" : JSON.stringify({ goals: [{ text: "WARM_SUMMARY_MOSS: the earlier report was prepared.", sources }], constraints: [], decisions: [], completed: [], pending: [], evidence: [] });
     },
   });
   const { request, turn } = localFixtureClient(fixture.info.url);

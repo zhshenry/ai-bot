@@ -34,10 +34,10 @@ export function piTaskFixture(dataDir: string, api: Api) {
     traces,
     toolResults: () => rows("pi-prompts.jsonl.tools.jsonl"),
     messages,
-    async completedTask(botId: string, title: string) {
+    async completedTask(botId: string, title: string, reply = "Background fixture ready.") {
       const saved = plans[botId];
       const bot = (await api("GET", "/api/bots?messages=0")).body.bots.find((entry: any) => entry.id === botId);
-      setPlan(botId, { ...saved, byPrompt: [{ promptIncludes: INITIALIZE, plan: { reply: "Background fixture ready." } }, ...(saved?.byPrompt ?? [])] });
+      setPlan(botId, { ...saved, byPrompt: [{ promptIncludes: INITIALIZE, plan: { reply } }, ...(saved?.byPrompt ?? [])] });
       try {
         const created = await api("POST", "/api/routines", { name: title, prompt: INITIALIZE, botId, runOn: "maus",
           enabled: false, schedule: { type: "interval", everyMinutes: 60, anchorAt: Date.now() + 3_600_000 } });

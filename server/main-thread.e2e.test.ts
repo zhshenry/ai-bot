@@ -241,8 +241,8 @@ it.each(["explicit choice", "kept selection", "oldest conversation", "stale save
           expect(await call("POST", `/api/bots/${bot.id}/messages`, { threadId: history, text: "Write to archived work" })).toMatchObject({ status: 409, body: { threadId: canonical } });
           expect((await call("DELETE", `/api/bots/${bot.id}/tasks/${canonical}`)).status).toBe(409);
           expect((await call("PATCH", `/api/bots/${bot.id}/tasks/${canonical}`, { archivedAt: Date.now() })).status).toBe(409);
-          expect((await call("GET", `/api/bots/${bot.id}/memory/thread/${canonical}`)).body.scoped).toBe(false);
-          expect((await call("GET", `/api/bots/${bot.id}/memory/thread/${history}`)).body.scoped).toBe(true);
+          expect((await call("GET", `/api/bots/${bot.id}/memory/thread/${canonical}`)).status).toBe(404);
+          expect((await call("GET", `/api/bots/${bot.id}/memory/thread/${history}`)).status).toBe(404);
           await server.stop(); await server.start();
         }
       }
