@@ -80,3 +80,5 @@
 增加失败时的实际地址、文档状态、标题、页面摘要、异常与控制台取证后，`62ed5c659f278a6aa54bcebb1a08f54ea644ba29` 的 [47248072157](https://github.com/zhshenry/ai-bot/actions/runs/47248072157) 收齐 15 通过、3 失败、0 跳过。三项均停在 about:blank，document 为 complete、无应用文本、异常或控制台消息，并非已加载页面的功能断言失败。使用 runner 同版 Node 24.22.3 的本机单项复测仍通过，不将差异直接归为 Node 版本。
 
 固定工具的 Chrome 启动源码未指定初始页面；本机 CDP 取证同时发现工具创建的空白页和稍后出现的 chrome://newtab/。隔离环境现在显式传入 about:blank 作为 Chrome 启动页，消除该额外启动路径。四次独立冷启动均只发现一个页面且导航成功；Node 24.22.3 下单聊／群聊计时两项通过、0 跳过。原始结果为 explicit-startup-probe.log 和 explicit-startup-node-timer.json，Windows 全部 UI 继续复核；未放宽地址、就绪或业务断言。
+
+显式初始页候选 `0e63450337c2f79f51c4622a958998e291e80304` 的 [47250218471](https://github.com/zhshenry/ai-bot/actions/runs/47250218471) 为 13 通过、5 失败、0 跳过，仍停在空白页，不能将该假设记为根因修复；已撤掉初始页参数。改为按 tab new 返回的 targetId 明确选择目标页面，并在失败状态中保留创建回执、全部标签页及 Chrome 路径；准备步骤同时输出实际工具路径。Node 24.22.3 的两项计时复测、31 项工作流契约、类型、Lint 和工作流语法通过，Windows 专项继续验证。

@@ -83,8 +83,7 @@ export function sessionEnv(handle: SessionEnv, parentEnv: NodeJS.ProcessEnv = pr
     AGENT_BROWSER_SESSION: handle.session,
     AGENT_BROWSER_HEADLESS: "1",
     AGENT_BROWSER_NO_WEBMCP: "1",
-    // agent-browser 0.45.0 otherwise starts Chrome on its asynchronous New Tab page.
-    AGENT_BROWSER_ARGS: [...credentialStoreFlags(), "about:blank"].join("\n"),
+    AGENT_BROWSER_ARGS: credentialStoreFlags().join("\n"),
   };
   for (const [key, value] of Object.entries(parentEnv)) {
     if (value && PLATFORM_ENV.includes(key.toUpperCase())) env[key.toUpperCase()] = value;
@@ -485,7 +484,8 @@ export async function launchUi(
     opened = { binary, env };
     await agentBrowser(binary, env, ["open"], 120_000);
     // agent-browser 0.45.0's startup target can abort its first Windows navigation.
-    await agentBrowser(binary, env, ["tab", "new", preview.previewUrl], 120_000);
+    const page = await agentBrowser(binary, env, ["tab", "new", preview.previewUrl], 120_000);
+    await agentBrowser(binary, env, ["tab", page.targetId as string]);
     const ready = entryName === "threads"
       ? `Boolean(document.querySelector('textarea[aria-label="Message ${SEEDED_BOT}"]'))`
       : "Boolean(document.querySelector('#root')?.childElementCount)";
@@ -495,9 +495,10 @@ export async function launchUi(
       const state = (await agentBrowser(binary, env, ["eval", `({ url: location.href, ready: ${ready}, document: document.readyState, title: document.title, text: document.querySelector('#root')?.textContent?.slice(0, 500) })`])).result as { url: string; ready: boolean };
       if (state.url === preview.previewUrl && state.ready) break;
       if (Date.now() >= deadline) {
+        const tabs = await agentBrowser(binary, env, ["tab"]).catch(error => ({ error: String(error) }));
         const errors = await agentBrowser(binary, env, ["errors"]).catch(error => ({ error: String(error) }));
         const console = await agentBrowser(binary, env, ["console"]).catch(error => ({ error: String(error) }));
-        throw new ControlAiBotError(`UI preview did not become ready at ${preview.previewUrl}: ${JSON.stringify({ state, errors, console })}`);
+        throw new ControlAiBotError(`UI preview did not become ready at ${preview.previewUrl}: ${JSON.stringify({ state, page, tabs, chrome, errors, console })}`);
       }
       // agent-browser 0.45.0 can close a long-running wait's IPC response before its own timeout.
       await new Promise((resolve) => setTimeout(resolve, 250));

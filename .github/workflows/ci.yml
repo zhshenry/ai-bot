@@ -381,7 +381,7 @@ jobs:
         timeout-minutes: 5
         run: node --experimental-strip-types --input-type=module -e
           "import { ensureUiBrowser } from './scripts/testing/control-ai-bot-ui.ts';
-          await ensureUiBrowser(process.env, console.log);"
+          console.log(await ensureUiBrowser(process.env, console.log));"
       - name: Drive the real renderer through control-ai-bot ui
         env:
           AI_BOT_VITEST_SUBSET: "1"
