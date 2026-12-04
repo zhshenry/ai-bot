@@ -21,7 +21,7 @@ describe("short terms in conversation search", () => {
   });
 
   it("does not match a one-digit matter number inside a timestamp or a longer number", () => {
-    const search = fixture(["Contract 7", "Contract 8"], ["Recorded at 19:45; reference 1099", "Recorded at 19:46; reference 2099"]);
+    const search = fixture(["Contract 7", "Contract 8"], ["Recorded at 19:45; reference 1099; id 0e9a0000-0000-4000-8000-000000000000", "Recorded at 19:46; reference 2099"]);
     expect(search("Contract 9")).toEqual({ total: 0, threads: [] });
     expect(search("Contract 7")).toMatchObject({ total: 1, threads: [{ threadId: "matter-0" }] });
   });

@@ -58,7 +58,7 @@ export function reachThreads(input: {
     };
   }
   const words = (input.query ?? "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((word) => word.length > 0);
-  const includes = (text: string, word: string) => /^\d+$/.test(word) ? (text.match(/\d+/g)?.includes(word) ?? false) : text.includes(word);
+  const includes = (text: string, word: string) => /^\d+$/.test(word) ? text.split(/[^\p{L}\p{N}]+/u).includes(word) : text.includes(word);
   const found = others.flatMap((thread) => {
     const title = (thread.title ?? "").toLowerCase();
     const body = input.messages(thread.threadId).filter((line) => (line.role === "user" || line.role === "bot") && line.kind === "text").map((line) => line.text ?? "").join("\n");

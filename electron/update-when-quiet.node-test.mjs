@@ -222,7 +222,7 @@ function coordinated(options) {
   return { updater, coordinator, states };
 }
 
-test("it installs exactly as Restart does: quitAndInstall, silently, reopening the app", async () => {
+test("it installs exactly as Restart does: quitAndInstall with NSIS progress, reopening the app", async () => {
   const { updater, coordinator } = coordinated();
   assert.equal(coordinator.installable(), null, "nothing downloaded yet");
   await coordinator.check();
@@ -232,7 +232,7 @@ test("it installs exactly as Restart does: quitAndInstall, silently, reopening t
   const quiet = createQuietInstall({ updater: coordinator, record: file(), version: "0.1.121", now: () => clock,
     signals: { locked: () => true, idleMs: () => 0, typedAt: () => 0, shown: () => true, busy: () => null, work: async () => null } });
   assert.equal(await quiet.look(), true);
-  assert.deepEqual(updater.quits, [[true, true]]);
+  assert.deepEqual(updater.quits, [[false, true]]);
   assert.equal(coordinator.installable(), null, "an install under way is never started twice");
   clock += 60_000;
   assert.equal(await quiet.look(), false);
