@@ -127,7 +127,7 @@ describe("Grok's rate-limit stop", () => {
     expect(of(events, "turn.completed")).toEqual([expect.objectContaining({ ok: false })]);
     expect(of(events, "turn.completed")[0]!.stopReason).not.toBe("quota");
     expect(of(events, "runtime.error")[0]).not.toHaveProperty("limit");
-    expect(of(events, "runtime.error")[0]!.message).toMatch(/^Grok had a temporary server problem/);
+    expect(of(events, "runtime.error")[0]!.message).toMatch(/^Grok Build had a temporary server problem/);
   });
 });
 

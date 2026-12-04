@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { connectPage, freePort, launchDesktop, until } from "./desktop-verification.mjs";
@@ -14,7 +14,7 @@ if (process.env.GITHUB_ACTIONS !== "true" || process.env.RUNNER_OS !== "Windows"
 const installer = resolve(value("--installer")), candidate = value("--candidate"), version = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
 assert.match(candidate, /^[a-f0-9]{40}$/);
 assert.equal(execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim(), candidate);
-const directory = mkdtempSync(join(tmpdir(), "ai-bot-installed-")), install = join(directory, "app"), profile = join(directory, "profile"), home = join(directory, "home"), data = join(home, ".aibot");
+const directory = realpathSync.native(mkdtempSync(join(tmpdir(), "ai-bot-installed-"))), install = join(directory, "app"), profile = join(directory, "profile"), home = join(directory, "home"), data = join(home, ".aibot");
 mkdirSync(home, { recursive: true }); mkdirSync(data, { recursive: true });
 const reportPath = join(root, "release/metadata/installed-acceptance.json"); mkdirSync(dirname(reportPath), { recursive: true });
 const evidence = join(root, ".aibot-scratch/verify-evidence/ai-bot-acceptance"); mkdirSync(evidence, { recursive: true });
@@ -22,10 +22,10 @@ const report = { status: "running", version, candidate, verifier: process.env.GI
 writeFileSync(reportPath, JSON.stringify(report, null, 2));
 let desktop, main, shelf;
 try {
-  const autoHome = join(directory, "automatic-home"), autoPort = await freePort();
-  mkdirSync(join(autoHome, "AppData/Roaming"), { recursive: true });
-  const autoEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => /^(SystemRoot|WINDIR|PATH|PATHEXT|TEMP|TMP|COMSPEC|GITHUB_ACTIONS|RUNNER_OS)$/i.test(key)));
-  Object.assign(autoEnv, { HOME: autoHome, USERPROFILE: autoHome, APPDATA: join(autoHome, "AppData/Roaming"), LOCALAPPDATA: join(autoHome, "AppData/Local"), AI_BOT_DATA_DIR: join(autoHome, ".aibot"), AI_BOT_PORT: String(autoPort), AI_BOT_WEBHOOK_PORT: String(autoPort + 1) });
+  assert.ok(process.env.APPDATA && !existsSync(join(process.env.APPDATA, "AI Bot")) && !existsSync(join(process.env.APPDATA, "OnOBot")) && !existsSync(join(homedir(), ".aibot")), "The disposable runner must start with a fresh AI Bot profile and workspace");
+  // electron-builder 26.15.3 starts the app through Explorer, with the runner's profile and default port.
+  const autoPort = 8799;
+  const autoEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => /^(SystemRoot|SystemDrive|WINDIR|PATH|PATHEXT|TEMP|TMP|COMSPEC|HOME|USERPROFILE|APPDATA|LOCALAPPDATA|ProgramData|GITHUB_ACTIONS|RUNNER_OS)$/i.test(key)));
   let visibleOutput = "";
   await new Promise((resolve, reject) => {
     const child = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", join(root, "scripts/release/install-visible.ps1"), "-Installer", installer, "-Install", install, "-Evidence", evidence, "-Port", String(autoPort)], { windowsHide: true, env: autoEnv });

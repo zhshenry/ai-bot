@@ -131,7 +131,7 @@ export function createQuestionRouting(deps: QuestionRoutingDeps) {
         && (!row.card.answered || (row.card.answeredBy?.kind === "bot" && row.card.answeredText === undefined)));
       if (asked?.card) store.patchMessage(node.threadId, asked.id, { card: { ...asked.card, answered: "answer", answeredText: message, answeredBy: { kind: "bot", name: sender.name } } });
     }
-    const answer = store.appendMessage(pick.threadId, { role: "user", kind: "text", text: escapeNotes(message), peerAsk: { botId: sender.id, name: sender.name } });
+    const answer = store.appendMessage(pick.threadId, { role: "bot", kind: "activity", text: escapeNotes(message), from: { botId: sender.id, name: sender.name, color: sender.color } });
     const exchange = botExchangeRef(answer.id, pick.node?.rootId ?? answer.id, sender, target);
     store.appendMessage(input.senderThreadId, { role: "bot", kind: "activity", from: { botId: sender.id, name: sender.name, color: sender.color }, botExchange: exchange,
       tool: { name: `Answered ${target.name}'s question`, ok: true, output: pick.question.slice(0, 400) },
@@ -193,7 +193,7 @@ export function createQuestionRouting(deps: QuestionRoutingDeps) {
     }
     const settled = store.messagesFor(threadId).find((one) => one.id === row.id)?.card;
     if (settled) store.patchMessage(threadId, row.id, { card: { ...settled, answered: "answer", answeredText: message, answeredBy: { kind: "bot", name: sender.name } } });
-    const answer = store.appendMessage(threadId, { role: "user", kind: "text", text: escapeNotes(message), peerAsk: { botId: sender.id, name: sender.name } });
+    const answer = store.appendMessage(threadId, { role: "bot", kind: "activity", text: escapeNotes(message), from: { botId: sender.id, name: sender.name, color: sender.color } });
     const exchange = botExchangeRef(answer.id, answer.id, sender, target);
     store.appendMessage(input.senderThreadId, { role: "bot", kind: "activity", from: { botId: sender.id, name: sender.name, color: sender.color }, botExchange: exchange,
       tool: { name: serverLine(conversationLanguage(input.senderThreadId), "server.teammates.answeredForPerson", { name: target.name }), ok: true, output: question.slice(0, 400) },

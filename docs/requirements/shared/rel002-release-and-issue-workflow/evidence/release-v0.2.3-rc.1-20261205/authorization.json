@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-05",
+  "timezone": "Asia/Shanghai",
+  "sourceChat": "codex://threads/01a23ea0-db02-7252-8340-614f5a9ae5dd",
+  "userRequest": "等 coding agent优化（01a21d6a-46d1-7f60-81d2-6a717b875bb6）跑完帮我发布新的RC版本",
+  "condition": "coding-agent chat must finish before candidate freeze and publication",
+  "repository": "zhshenry/ai-bot",
+  "proposedVersion": "0.2.3-rc.1",
+  "versionReason": "latest published stable is v0.2.2; next patch RC starts at rc.1",
+  "channel": "GitHub prerelease",
+  "candidate": "daf246c14a645becb3b37dcd7a47328ccdb1ff55",
+  "productionBranch": "main",
+  "developmentBranch": "dev",
+  "completedScope": [
+    "automatic update preference and visible NSIS install handoff",
+    "REL014 Bot exchanges",
+    "REL015 fixed prompt and deferred-tool budget",
+    "REL016 history compaction fidelity",
+    "REL017 explicit per-model image-input capability",
+    "REL018 private/shared memory simplification",
+    "REL006 Grok Build compatibility after the requested chat finishes"
+  ],
+  "verification": [
+    "affected regressions on frozen combined source",
+    "full Windows CI and renderer checks",
+    "one RC NSIS build",
+    "downloaded-draft real Windows install and restart persistence",
+    "public asset hash verification",
+    "actual installed updater stable/RC to new RC"
+  ],
+  "publicReleaseAuthorized": true,
+  "crossThreadMessagingAuthorized": false,
+  "conditionSatisfied": true,
+  "codingCompletion": "completed; 426 passed, 24 conditional skips"
+}

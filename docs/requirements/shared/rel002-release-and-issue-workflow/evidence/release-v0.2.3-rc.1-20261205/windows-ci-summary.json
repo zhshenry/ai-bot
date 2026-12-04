@@ -1,0 +1,87 @@
+{
+  "candidate": "daf246c14a645becb3b37dcd7a47328ccdb1ff55",
+  "runId": 47413976995,
+  "attempt": 1,
+  "runtime": "win22-20261129.381.1-X64-24.22.3",
+  "shards": [
+    {
+      "shard": "shard-1",
+      "passed": 4568,
+      "failed": 0,
+      "pending": 160,
+      "todo": 0,
+      "success": true
+    },
+    {
+      "shard": "shard-2",
+      "passed": 4432,
+      "failed": 0,
+      "pending": 161,
+      "todo": 0,
+      "success": true
+    },
+    {
+      "shard": "shard-3",
+      "passed": 5084,
+      "failed": 0,
+      "pending": 184,
+      "todo": 0,
+      "success": true
+    },
+    {
+      "shard": "shard-4",
+      "passed": 4429,
+      "failed": 0,
+      "pending": 130,
+      "todo": 3,
+      "success": true
+    },
+    {
+      "shard": "shard-5",
+      "passed": 4337,
+      "failed": 0,
+      "pending": 101,
+      "todo": 0,
+      "success": true
+    },
+    {
+      "shard": "shard-6",
+      "passed": 5309,
+      "failed": 0,
+      "pending": 72,
+      "todo": 0,
+      "success": true
+    },
+    {
+      "shard": "shard-7",
+      "passed": 4756,
+      "failed": 0,
+      "pending": 134,
+      "todo": 0,
+      "success": true
+    },
+    {
+      "shard": "shard-8",
+      "passed": 5956,
+      "failed": 0,
+      "pending": 120,
+      "todo": 0,
+      "success": true
+    }
+  ],
+  "passed": 38871.0,
+  "failed": 0.0,
+  "pending": 1062.0,
+  "todo": 3.0,
+  "electron": {
+    "failed": 0,
+    "skipped": 31,
+    "jobId": 145326091499,
+    "passed": 1794
+  },
+  "renderer": {
+    "failed": 0,
+    "skipped": 0,
+    "passed": 18
+  }
+}
