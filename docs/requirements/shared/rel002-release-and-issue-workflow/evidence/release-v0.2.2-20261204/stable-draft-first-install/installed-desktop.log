@@ -1,0 +1,18 @@
+
+
+DevTools listening on ws://127.0.0.1:36071/devtools/browser/32a9dfbb-7b0d-44d7-8969-0cf6f3953a00
+Cua Driver daemon listening on \\.\pipe\cua-aibot-6940
+
+✨ cua-driver v0.73.0 is available (you have v0.45.4).
+   Update with: cua-driver update
+   Release notes: https://github.com/trycua/cua/releases/tag/cua-driver-rs-v0.73.0
+
+Cua Driver embedded host closed its lifetime pipe; shutting down.
+(node:6940) UnhandledPromiseRejectionWarning: Error: The Windows credential store could not protect or unlock the Vault key.
+    at file:///C:/Users/RUNNER%7E1/AppData/Local/Temp/ai-bot-installed-N9lsBy/app/resources/app.asar/electron/vault-key.mjs:22:16
+    at ChildProcess.exithandler (node:child_process:424:5)
+    at ChildProcess.emit (node:events:514:28)
+    at maybeClose (node:internal/child_process:1141:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:306:5)
+(Use `AI Bot --trace-warnings ...` to show where the warning was created)
+(node:6940) UnhandledPromiseRejectionWarning: Unhandled promise rejection. This error originated either by throwing inside of an async function without a catch block, or by rejecting a promise which was not handled with .catch(). To terminate the node process on unhandled promise rejection, use the CLI flag `--unhandled-rejections=strict` (see https://nodejs.org/api/cli.html#cli_unhandled_rejections_mode). (rejection id: 3)

@@ -1,0 +1,71 @@
+preflight	Validate the model manifest	﻿2026-12-04T06:30:59.3632931Z ##[group]Run node scripts/check-model-manifest.mjs --against "$MANIFEST_BASE"
+preflight	Validate the model manifest	2026-12-04T06:30:59.3633712Z ^[[36;1mnode scripts/check-model-manifest.mjs --against "$MANIFEST_BASE"^[[0m
+preflight	Validate the model manifest	2026-12-04T06:30:59.3646077Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+preflight	Validate the model manifest	2026-12-04T06:30:59.3646555Z env:
+preflight	Validate the model manifest	2026-12-04T06:30:59.3646950Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+preflight	Validate the model manifest	2026-12-04T06:30:59.3647410Z   MANIFEST_BASE: 6b26f5a950e4767e1b387086fb77e7f19867ecef
+preflight	Validate the model manifest	2026-12-04T06:30:59.3647843Z ##[endgroup]
+preflight	Validate the model manifest	2026-12-04T06:30:59.6260270Z model manifest: the file changed but updatedAt did not move forward; installs compare it to pick the newest copy
+preflight	Validate the model manifest	2026-12-04T06:30:59.6482193Z ##[error]Process completed with exit code 1.
+CI	Every required job passed	﻿2026-12-04T06:31:06.2081566Z ##[group]Run node --input-type=module -e '
+CI	Every required job passed	2026-12-04T06:31:06.2082794Z ^[[36;1mnode --input-type=module -e '^[[0m
+CI	Every required job passed	2026-12-04T06:31:06.2083498Z ^[[36;1m  const needs = JSON.parse(process.env.NEEDS);^[[0m
+CI	Every required job passed	2026-12-04T06:31:06.2084473Z ^[[36;1m  const rows = Object.entries(needs).map(([job, { result }]) => `${result.padEnd(9)} ${job}`);^[[0m
+CI	Every required job passed	2026-12-04T06:31:06.2085381Z ^[[36;1m  console.log(rows.join("\n"));^[[0m
+CI	Every required job passed	2026-12-04T06:31:06.2085956Z ^[[36;1m  let selected;^[[0m
+CI	Every required job passed	2026-12-04T06:31:06.2086709Z ^[[36;1m  try { selected = JSON.parse(needs.static.outputs.jobs); } catch { selected = null; }^[[0m
+CI	Every required job passed	2026-12-04T06:31:06.2088000Z ^[[36;1m  if (!Array.isArray(selected) || !selected.every((job) => typeof job === "string")) throw new Error("Missing CI selection");^[[0m
+CI	Every required job passed	2026-12-04T06:31:06.2089173Z ^[[36;1m  const bad = Object.entries(needs).filter(([job, { result }]) => {^[[0m
+CI	Every required job passed	2026-12-04T06:31:06.2090191Z ^[[36;1m    const expected = job === "static" || selected.includes(job) ? "success" : "skipped";^[[0m
+CI	Every required job passed	2026-12-04T06:31:06.2091109Z ^[[36;1m    return result !== expected;^[[0m
+CI	Every required job passed	2026-12-04T06:31:06.2091699Z ^[[36;1m  });^[[0m
+CI	Every required job passed	2026-12-04T06:31:06.2092646Z ^[[36;1m  if (bad.length) { console.error(`\n${bad.length} required job(s) did not pass: ${bad.map(([job]) => job).join(", ")}`); process.exit(1); }^[[0m
+CI	Every required job passed	2026-12-04T06:31:06.2093698Z ^[[36;1m'^[[0m
+CI	Every required job passed	2026-12-04T06:31:06.2109533Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+CI	Every required job passed	2026-12-04T06:31:06.2110517Z env:
+CI	Every required job passed	2026-12-04T06:31:06.2118062Z   NEEDS: {
+CI	Every required job passed	  "static": {
+CI	Every required job passed	    "result": "failure",
+CI	Every required job passed	    "outputs": {
+CI	Every required job passed	      "jobs": "[\"build\",\"vitest\",\"release-verification\",\"behavior-evals\",\"packaged-server\",\"ui-smoke\",\"browser-identity\"]",
+CI	Every required job passed	      "vitest_os": "[\"windows-2022\"]",
+CI	Every required job passed	      "vitest_matrix": "{\"include\":[{\"os\":\"windows-2022\",\"part\":\"shard 1/8\",\"shard\":1,\"shards\":8,\"files\":\"\",\"e2e\":\"all\",\"node_tests\":true,\"workers\":2},{\"os\":\"windows-2022\",\"part\":\"shard 2/8\",\"shard\":2,\"shards\":8,\"files\":\"\",\"e2e\":\"all\",\"node_tests\":false,\"workers\":2},{\"os\":\"windows-2022\",\"part\":\"shard 3/8\",\"shard\":3,\"shards\":8,\"files\":\"\",\"e2e\":\"all\",\"node_tests\":false,\"workers\":2},{\"os\":\"windows-2022\",\"part\":\"shard 4/8\",\"shard\":4,\"shards\":8,\"files\":\"\",\"e2e\":\"all\",\"node_tests\":false,\"workers\":2},{\"os\":\"windows-2022\",\"part\":\"shard 5/8\",\"shard\":5,\"shards\":8,\"files\":\"\",\"e2e\":\"all\",\"node_tests\":false,\"workers\":2},{\"os\":\"windows-2022\",\"part\":\"shard 6/8\",\"shard\":6,\"shards\":8,\"files\":\"\",\"e2e\":\"all\",\"node_tests\":false,\"workers\":2},{\"os\":\"windows-2022\",\"part\":\"shard 7/8\",\"shard\":7,\"shards\":8,\"files\":\"\",\"e2e\":\"all\",\"node_tests\":false,\"workers\":2},{\"os\":\"windows-2022\",\"part\":\"shard 8/8\",\"shard\":8,\"shards\":8,\"files\":\"\",\"e2e\":\"all\",\"node_tests\":false,\"workers\":2}]}",
+CI	Every required job passed	      "packaged_server_os": "[\"windows-2022\"]"
+CI	Every required job passed	    }
+CI	Every required job passed	  },
+CI	Every required job passed	  "build": {
+CI	Every required job passed	    "result": "skipped",
+CI	Every required job passed	    "outputs": {}
+CI	Every required job passed	  },
+CI	Every required job passed	  "vitest": {
+CI	Every required job passed	    "result": "skipped",
+CI	Every required job passed	    "outputs": {}
+CI	Every required job passed	  },
+CI	Every required job passed	  "release-verification": {
+CI	Every required job passed	    "result": "skipped",
+CI	Every required job passed	    "outputs": {}
+CI	Every required job passed	  },
+CI	Every required job passed	  "behavior-evals": {
+CI	Every required job passed	    "result": "skipped",
+CI	Every required job passed	    "outputs": {}
+CI	Every required job passed	  },
+CI	Every required job passed	  "packaged-server": {
+CI	Every required job passed	    "result": "skipped",
+CI	Every required job passed	    "outputs": {}
+CI	Every required job passed	  },
+CI	Every required job passed	  "windows-cua": {
+CI	Every required job passed	    "result": "skipped",
+CI	Every required job passed	    "outputs": {}
+CI	Every required job passed	  }
+CI	Every required job passed	}
+CI	Every required job passed	2026-12-04T06:31:06.2128740Z ##[endgroup]
+CI	Every required job passed	2026-12-04T06:31:08.8781673Z failure   static
+CI	Every required job passed	2026-12-04T06:31:08.8784432Z 
+CI	Every required job passed	2026-12-04T06:31:08.8785138Z 6 required job(s) did not pass: static, build, vitest, release-verification, behavior-evals, packaged-server
+CI	Every required job passed	2026-12-04T06:31:08.8785909Z skipped   build
+CI	Every required job passed	2026-12-04T06:31:08.8786340Z skipped   vitest
+CI	Every required job passed	2026-12-04T06:31:08.8786735Z skipped   release-verification
+CI	Every required job passed	2026-12-04T06:31:08.8787160Z skipped   behavior-evals
+CI	Every required job passed	2026-12-04T06:31:08.8787577Z skipped   packaged-server
+CI	Every required job passed	2026-12-04T06:31:08.8787962Z skipped   windows-cua
+CI	Every required job passed	2026-12-04T06:31:08.8990625Z ##[error]Process completed with exit code 1.

@@ -1,0 +1,64 @@
+[browser-smoke] agent_browser_open (aibot-a-d8d871b5) started
+[browser-smoke] agent_browser_open (aibot-a-d8d871b5) passed in 3570ms
+[browser-smoke] agent_browser_open (aibot-b-7a65a4c5) started
+[browser-smoke] agent_browser_open (aibot-b-7a65a4c5) passed in 3532ms
+[browser-smoke] agent_browser_get_title (aibot-a-d8d871b5) started
+[browser-smoke] agent_browser_get_title (aibot-a-d8d871b5) passed in 110ms
+[browser-smoke] agent_browser_fill (aibot-a-d8d871b5) started
+[browser-smoke] agent_browser_fill (aibot-a-d8d871b5) passed in 48ms
+[browser-smoke] agent_browser_click (aibot-a-d8d871b5) started
+[browser-smoke] agent_browser_click (aibot-a-d8d871b5) passed in 27ms
+[browser-smoke] agent_browser_get_text (aibot-a-d8d871b5) started
+[browser-smoke] agent_browser_get_text (aibot-a-d8d871b5) passed in 27ms
+[browser-smoke] agent_browser_snapshot (aibot-a-d8d871b5) started
+[browser-smoke] agent_browser_snapshot (aibot-a-d8d871b5) passed in 27ms
+[browser-smoke] agent_browser_eval (aibot-a-d8d871b5) started
+[browser-smoke] agent_browser_eval (aibot-a-d8d871b5) passed in 26ms
+[browser-smoke] agent_browser_eval (aibot-b-7a65a4c5) started
+[browser-smoke] agent_browser_eval (aibot-b-7a65a4c5) passed in 25ms
+[browser-smoke] agent_browser_eval (aibot-b-7a65a4c5) started
+[browser-smoke] agent_browser_eval (aibot-b-7a65a4c5) passed in 25ms
+[browser-smoke] agent_browser_eval (aibot-a-d8d871b5) started
+[browser-smoke] agent_browser_eval (aibot-a-d8d871b5) passed in 25ms
+[browser-smoke] agent_browser_close (aibot-a-d8d871b5) started
+[browser-smoke] agent_browser_close (aibot-a-d8d871b5) passed in 87ms
+[browser-smoke] agent_browser_open (aibot-a-d8d871b5) started
+[browser-smoke] agent_browser_open (aibot-a-d8d871b5) passed in 3507ms
+[browser-smoke] agent_browser_get_title (aibot-a-d8d871b5) started
+[browser-smoke] agent_browser_get_title (aibot-a-d8d871b5) passed in 26ms
+[browser-smoke] agent_browser_eval (aibot-a-d8d871b5) started
+[browser-smoke] agent_browser_eval (aibot-a-d8d871b5) passed in 25ms
+[browser-smoke] agent_browser_eval (aibot-b-7a65a4c5) started
+[browser-smoke] agent_browser_eval (aibot-b-7a65a4c5) passed in 24ms
+[browser-smoke] agent_browser_fill (aibot-a-d8d871b5) started
+[browser-smoke] agent_browser_fill (aibot-a-d8d871b5) passed in 26ms
+[browser-smoke] agent_browser_click (aibot-a-d8d871b5) started
+[browser-smoke] agent_browser_click (aibot-a-d8d871b5) passed in 45ms
+[browser-smoke] agent_browser_get_text (aibot-a-d8d871b5) started
+[browser-smoke] agent_browser_get_text (aibot-a-d8d871b5) passed in 24ms
+[browser-smoke] agent_browser_screenshot (aibot-a-d8d871b5) started
+[browser-smoke] agent_browser_screenshot (aibot-a-d8d871b5) passed in 68ms
+{
+  "ok": true,
+  "target": "win32-x64",
+  "engineMode": "packaged",
+  "engineVersion": "agent-browser 0.45.0",
+  "chromeVersion": "Google Chrome for Testing 153.0.8010.47",
+  "checks": [
+    "fresh-home auto-discovery",
+    "real MCP cold-start navigation",
+    "title",
+    "input and click",
+    "loopback relay reads, ref box and screenshot",
+    "same-MCP close and reopen",
+    "PNG screenshot after restart",
+    "two-bot cookie and localStorage isolation"
+  ],
+  "screenshot": {
+    "width": 1280,
+    "height": 720,
+    "bytes": 14848,
+    "sha256": "7d30877d55782c509a52be1c959a7375efca8583e0006ca9063b1217aa60c485"
+  },
+  "cleanup": "owned browsers, local HTTP server, and isolated home removed"
+}

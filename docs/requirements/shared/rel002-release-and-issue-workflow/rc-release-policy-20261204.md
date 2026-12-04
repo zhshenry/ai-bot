@@ -1,6 +1,6 @@
 # REL002 · RC 默认发布与回归优化
 
-日期：2026-12-04。入口：[proposal.md](proposal.md#rc-默认发布与回归优化2026-12-04)。本机分支 `codex/prerelease-update-channel`，基于 main `042de0af1c01a19ca31ceba11110801ebf9c0a3c`。应用候选 `690976b1bf2766da648fcc31716d664577ead6cf` 已通过完整 Windows、全部 UI、八片复用和真实 NSIS 安装／重启验收，见 [流水线最终结果](ci-optimization-20261204.md#最终候选与安装验收)；尚未合入或发布。本轮不提升产品版本、不创建标签或 Release。
+日期：2026-12-04。入口：[proposal.md](proposal.md#rc-默认发布与回归优化2026-12-04)。规则实现阶段分支为 `codex/prerelease-update-channel`，基于 main `042de0af1c01a19ca31ceba11110801ebf9c0a3c`；应用候选 `690976b1bf2766da648fcc31716d664577ead6cf` 的完整 Windows、全部 UI、八片复用和真实 NSIS 安装／重启见 [流水线最终结果](ci-optimization-20261204.md#最终候选与安装验收)。该阶段未发版；随后用户明确要求的 v0.2.2-rc.1 与冻结 RC 正式化均已完成公开发行、准确候选完整验证和真实安装／升级，见 [独立发行记录](release-v0.2.2-20261204.md)。
 
 ## 确定的规则
 
@@ -44,7 +44,7 @@ pnpm typecheck
 pnpm lint
 ```
 
-开关的界面与真实 preload／IPC、独立进程重启保留已有 [12-03](prerelease-channel-20261203.md#界面验收与证据)及 [BETA 补充](prerelease-channel-20261203.md#beta-标识补充2026-12-04)证据。后续候选已取得完整 Windows、18 项 renderer UI、18 组原生 UI 及真实 NSIS 安装／同版本重启结果，范围见 [最终验收](ci-optimization-20261204.md#最终候选与安装验收)。真实 RC GitHub 发行来源及跨版本升级仍待单独验收；已发布 v0.2.1 无订阅桥接，首次体验需要手动安装包含新开关的版本或等待正式更新。
+开关的界面与真实 preload／IPC、独立进程重启保留已有 [12-03](prerelease-channel-20261203.md#界面验收与证据)及 [BETA 补充](prerelease-channel-20261203.md#beta-标识补充2026-12-04)证据。后续候选已取得完整 Windows、18 项 renderer UI、18 组原生 UI 及真实 NSIS 安装／同版本重启，见 [最终验收](ci-optimization-20261204.md#最终候选与安装验收)。真实 v0.2.2-rc.1 发行、冻结源码正式化、v0.2.1／RC 自动升级至正式版已在[发行记录](release-v0.2.2-20261204.md#真实自动升级)单独验收；v0.2.1 原包没有订阅桥接，本次经正式更新进入 v0.2.2 后才获得新开关。
 
 ## 测试维护与流水线任务
 
@@ -58,6 +58,7 @@ pnpm lint
 - [x] 统一 ci.yml 与 ai-bot-acceptance.yml 的权威 Windows 结果与证据协议，减少同候选重复全量。两条流程现用 windows-2022／Node 24，继续按真实镜像、Node 精确版本、架构和 attempt 核对来源，不靠 runner 标签推断环境一致。
 - [x] 按测得耗时调整分片；对不稳定用例逐项复现、修复和回归，不能只加重试、放宽断言或删除覆盖。退役正向流程在替代覆盖验证后再删。
 - [x] 为准确候选取得完整 Windows、打包服务、全部 UI、真实 NSIS 安装及同版本重启结果；安装准确复用八片，对照各 job 耗时和重复次数。未证明全量墙钟稳定加速，不把同版本重启当作跨版本升级。
-- [ ] 首次真实 RC 发布及 RC → RC、RC → 正式的安装版升级验收，保留准确来源、候选和安装器哈希。
+- [x] 首次真实 RC 发布、冻结源码重建正式版及 RC → 正式的安装版自动重启升级验收，保留准确来源、候选和安装器哈希，见 [发行记录](release-v0.2.2-20261204.md)。
+- [ ] RC → 下一 RC 的真实安装升级；本轮未创建 RC.2。保持订阅开启时的正式接续仅有真实 bundled SDK／回环覆盖。
 
 本节保存 RC 实现时的待办。用户随后要求继续完成，流水线与范围选择改造及新验收转入 [同日实施记录](ci-optimization-20261204.md)，以该记录区分代码与真实 runner 结果；上面的 214 项仅代表原 RC 定向集合。

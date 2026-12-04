@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: a desktop Vault key is wrapped, verified and reusable without a plaintext key file
+ok 1 - a desktop Vault key is wrapped, verified and reusable without a plaintext key file
+  ---
+  duration_ms: 6.7318
+  type: 'test'
+  ...
+# Subtest: legacy key migration preserves encrypted Vault bytes and removes plaintext only after verification
+ok 2 - legacy key migration preserves encrypted Vault bytes and removes plaintext only after verification
+  ---
+  duration_ms: 6.4558
+  type: 'test'
+  ...
+# Subtest: unavailable system encryption and failed writes preserve the legacy key
+ok 3 - unavailable system encryption and failed writes preserve the legacy key
+  ---
+  duration_ms: 4.5939
+  type: 'test'
+  ...
+# Subtest: a missing or conflicting key never resets an existing Vault
+ok 4 - a missing or conflicting key never resets an existing Vault
+  ---
+  duration_ms: 8.7018
+  type: 'test'
+  ...
+# Subtest: a protected key that cannot be decrypted never falls back to a new key
+ok 5 - a protected key that cannot be decrypted never falls back to a new key
+  ---
+  duration_ms: 2.1253
+  type: 'test'
+  ...
+# Subtest: Windows preserves existing Electron-encrypted keys
+ok 6 - Windows preserves existing Electron-encrypted keys
+  ---
+  duration_ms: 4.6103
+  type: 'test'
+  ...
+# Subtest: a new Windows Vault key stays private and opens without the Electron profile cipher
+ok 7 - a new Windows Vault key stays private and opens without the Electron profile cipher
+  ---
+  duration_ms: 671.2336
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 766.5078

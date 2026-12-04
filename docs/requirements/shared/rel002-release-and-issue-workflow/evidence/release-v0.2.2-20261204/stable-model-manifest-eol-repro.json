@@ -1,0 +1,10 @@
+{
+  "source": "1fa2d595595a4ad0325335efade7fc758b50f8fa",
+  "candidate": "1fa2d595595a4ad0325335efade7fc758b50f8fa",
+  "sameRaw": false,
+  "sameAfterNewlines": true,
+  "rawProblems": [
+    "the file changed but updatedAt did not move forward; installs compare it to pick the newest copy"
+  ],
+  "canonicalProblems": []
+}

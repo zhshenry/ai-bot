@@ -1,0 +1,110 @@
+{
+  "reports": 8,
+  "files": 3093,
+  "passed": 39020,
+  "failed": 1,
+  "pending": 1080,
+  "todo": 3,
+  "slowest": [
+    {
+      "name": "server/delta-context.e2e.test.ts",
+      "seconds": 572.281794921875,
+      "status": "passed"
+    },
+    {
+      "name": "server/index.test.ts",
+      "seconds": 316.04545947265626,
+      "status": "passed"
+    },
+    {
+      "name": "server/direct-coordination.e2e.test.ts",
+      "seconds": 286.45655004882815,
+      "status": "passed"
+    },
+    {
+      "name": "server/bot-link/link.test.ts",
+      "seconds": 276.65665551757814,
+      "status": "passed"
+    },
+    {
+      "name": "server/room-coordination.e2e.test.ts",
+      "seconds": 268.95672729492185,
+      "status": "passed"
+    },
+    {
+      "name": "server/group-local-vm.e2e.test.ts",
+      "seconds": 254.16923583984374,
+      "status": "passed"
+    },
+    {
+      "name": "server/routine-recovery.e2e.test.ts",
+      "seconds": 200.30610009765624,
+      "status": "passed"
+    },
+    {
+      "name": "server/phone-shared-vm.e2e.test.ts",
+      "seconds": 182.62541748046874,
+      "status": "passed"
+    },
+    {
+      "name": "server/drivers/codex.test.ts",
+      "seconds": 176.43039672851563,
+      "status": "passed"
+    },
+    {
+      "name": "server/independent-threads-api.test.ts",
+      "seconds": 146.759109375,
+      "status": "passed"
+    },
+    {
+      "name": "server/thread-capacity-api.test.ts",
+      "seconds": 144.89717700195314,
+      "status": "passed"
+    },
+    {
+      "name": "server/room-roots.e2e.test.ts",
+      "seconds": 137.58928930664064,
+      "status": "passed"
+    },
+    {
+      "name": "server/automation-reports.e2e.test.ts",
+      "seconds": 131.08352758789061,
+      "status": "passed"
+    },
+    {
+      "name": "server/surface-pins.e2e.test.ts",
+      "seconds": 126.94301953125,
+      "status": "failed"
+    },
+    {
+      "name": "server/long-running-chief.e2e.test.ts",
+      "seconds": 126.06076831054688,
+      "status": "passed"
+    },
+    {
+      "name": "server/cloud-computer-wake.test.ts",
+      "seconds": 124.08255712890625,
+      "status": "passed"
+    },
+    {
+      "name": "server/drivers/claude.test.ts",
+      "seconds": 108.48877490234375,
+      "status": "passed"
+    },
+    {
+      "name": "server/runtime-roots.e2e.test.ts",
+      "seconds": 105.723232421875,
+      "status": "passed"
+    },
+    {
+      "name": "server/cloud-computer-auto-sleep.e2e.test.ts",
+      "seconds": 101.08039672851562,
+      "status": "passed"
+    },
+    {
+      "name": "tests/evals/evals.test.ts",
+      "seconds": 94.58683471679687,
+      "status": "passed"
+    }
+  ]
+}

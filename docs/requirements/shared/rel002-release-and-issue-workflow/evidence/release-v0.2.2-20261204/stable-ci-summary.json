@@ -1,0 +1,110 @@
+{
+  "reports": 8,
+  "files": 3093,
+  "passed": 39020,
+  "failed": 0,
+  "pending": 1080,
+  "todo": 3,
+  "slowest": [
+    {
+      "name": "server/delta-context.e2e.test.ts",
+      "seconds": 476.687373046875,
+      "status": "passed"
+    },
+    {
+      "name": "server/index.test.ts",
+      "seconds": 462.5401511230469,
+      "status": "passed"
+    },
+    {
+      "name": "server/direct-coordination.e2e.test.ts",
+      "seconds": 404.1300078125,
+      "status": "passed"
+    },
+    {
+      "name": "server/bot-link/link.test.ts",
+      "seconds": 293.2155388183594,
+      "status": "passed"
+    },
+    {
+      "name": "server/group-local-vm.e2e.test.ts",
+      "seconds": 274.5107355957031,
+      "status": "passed"
+    },
+    {
+      "name": "server/room-coordination.e2e.test.ts",
+      "seconds": 272.23777368164065,
+      "status": "passed"
+    },
+    {
+      "name": "server/drivers/codex.test.ts",
+      "seconds": 231.1205263671875,
+      "status": "passed"
+    },
+    {
+      "name": "server/routine-recovery.e2e.test.ts",
+      "seconds": 203.60106811523437,
+      "status": "passed"
+    },
+    {
+      "name": "server/phone-shared-vm.e2e.test.ts",
+      "seconds": 182.56828125,
+      "status": "passed"
+    },
+    {
+      "name": "server/room-roots.e2e.test.ts",
+      "seconds": 166.79023486328126,
+      "status": "passed"
+    },
+    {
+      "name": "server/independent-threads-api.test.ts",
+      "seconds": 153.30907836914062,
+      "status": "passed"
+    },
+    {
+      "name": "server/thread-capacity-api.test.ts",
+      "seconds": 152.65402197265624,
+      "status": "passed"
+    },
+    {
+      "name": "server/long-running-chief.e2e.test.ts",
+      "seconds": 144.63743481445312,
+      "status": "passed"
+    },
+    {
+      "name": "server/drivers/claude.test.ts",
+      "seconds": 142.02123022460938,
+      "status": "passed"
+    },
+    {
+      "name": "server/runtime-roots.e2e.test.ts",
+      "seconds": 141.147896484375,
+      "status": "passed"
+    },
+    {
+      "name": "server/cloud-computer-wake.test.ts",
+      "seconds": 121.21222509765624,
+      "status": "passed"
+    },
+    {
+      "name": "server/surface-pins.e2e.test.ts",
+      "seconds": 113.11001489257812,
+      "status": "passed"
+    },
+    {
+      "name": "server/teammate-follow-ups.e2e.test.ts",
+      "seconds": 107.81969848632812,
+      "status": "passed"
+    },
+    {
+      "name": "server/automation-reports.e2e.test.ts",
+      "seconds": 107.60019482421875,
+      "status": "passed"
+    },
+    {
+      "name": "server/workspace-backup.test.ts",
+      "seconds": 107.10654565429688,
+      "status": "passed"
+    }
+  ]
+}

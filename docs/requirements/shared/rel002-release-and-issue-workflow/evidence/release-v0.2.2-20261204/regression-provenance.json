@@ -1,0 +1,977 @@
+[
+  {
+    "stage": "rc",
+    "candidate": "6b26f5a950e4767e1b387086fb77e7f19867ecef",
+    "run": 47276584833,
+    "attempt": 1,
+    "event": "push",
+    "conclusion": "success",
+    "runtime": "win22-20261129.381.1-X64-24.22.3",
+    "summary": {
+      "reports": 8,
+      "files": 3093,
+      "passed": 39020,
+      "failed": 0,
+      "pending": 1080,
+      "todo": 3,
+      "slowest": [
+        {
+          "name": "server/delta-context.e2e.test.ts",
+          "seconds": 556.7307844238281,
+          "status": "passed"
+        },
+        {
+          "name": "server/index.test.ts",
+          "seconds": 419.59575805664065,
+          "status": "passed"
+        },
+        {
+          "name": "server/bot-link/link.test.ts",
+          "seconds": 298.70882690429687,
+          "status": "passed"
+        },
+        {
+          "name": "server/group-local-vm.e2e.test.ts",
+          "seconds": 283.2334768066406,
+          "status": "passed"
+        },
+        {
+          "name": "server/direct-coordination.e2e.test.ts",
+          "seconds": 280.31545849609375,
+          "status": "passed"
+        },
+        {
+          "name": "server/room-coordination.e2e.test.ts",
+          "seconds": 239.95938330078124,
+          "status": "passed"
+        },
+        {
+          "name": "server/drivers/codex.test.ts",
+          "seconds": 231.54511499023437,
+          "status": "passed"
+        },
+        {
+          "name": "server/routine-recovery.e2e.test.ts",
+          "seconds": 195.53048974609376,
+          "status": "passed"
+        },
+        {
+          "name": "server/phone-shared-vm.e2e.test.ts",
+          "seconds": 180.83230493164064,
+          "status": "passed"
+        },
+        {
+          "name": "server/room-roots.e2e.test.ts",
+          "seconds": 168.4076015625,
+          "status": "passed"
+        },
+        {
+          "name": "server/long-running-chief.e2e.test.ts",
+          "seconds": 142.75687158203124,
+          "status": "passed"
+        },
+        {
+          "name": "server/drivers/claude.test.ts",
+          "seconds": 141.3144689941406,
+          "status": "passed"
+        },
+        {
+          "name": "server/thread-capacity-api.test.ts",
+          "seconds": 130.3893603515625,
+          "status": "passed"
+        },
+        {
+          "name": "server/independent-threads-api.test.ts",
+          "seconds": 128.31250024414064,
+          "status": "passed"
+        },
+        {
+          "name": "server/automation-reports.e2e.test.ts",
+          "seconds": 126.84844409179688,
+          "status": "passed"
+        },
+        {
+          "name": "server/cloud-computer-wake.test.ts",
+          "seconds": 119.53970239257812,
+          "status": "passed"
+        },
+        {
+          "name": "server/surface-pins.e2e.test.ts",
+          "seconds": 111.20504833984376,
+          "status": "passed"
+        },
+        {
+          "name": "server/context-compaction.e2e.test.ts",
+          "seconds": 109.45591821289062,
+          "status": "passed"
+        },
+        {
+          "name": "server/runtime-roots.e2e.test.ts",
+          "seconds": 106.79168481445312,
+          "status": "passed"
+        },
+        {
+          "name": "server/teammate-follow-ups.e2e.test.ts",
+          "seconds": 105.81688427734375,
+          "status": "passed"
+        }
+      ]
+    },
+    "reports": [
+      {
+        "file": ".aibot-scratch/verify-evidence/release-v0.2.2-20261204/rc-vitest/ai-bot-vitest-1-6b26f5a950e4767e1b387086fb77e7f19867ecef-1-win22-20261129.381.1-X64-24.22.3/shard-1.json",
+        "sha256": "90ba1115350be3babe57ad0d86ff382e47f4e5670907102e23f7baf9e2477e46"
+      },
+      {
+        "file": ".aibot-scratch/verify-evidence/release-v0.2.2-20261204/rc-vitest/ai-bot-vitest-2-6b26f5a950e4767e1b387086fb77e7f19867ecef-1-win22-20261129.381.1-X64-24.22.3/shard-2.json",
+        "sha256": "a257d60e3e245551c10d2aebc7534d0113cb50d2877aa69c5394ab72272469cb"
+      },
+      {
+        "file": ".aibot-scratch/verify-evidence/release-v0.2.2-20261204/rc-vitest/ai-bot-vitest-3-6b26f5a950e4767e1b387086fb77e7f19867ecef-1-win22-20261129.381.1-X64-24.22.3/shard-3.json",
+        "sha256": "e9727f7dcf0a2f8498773b7198f45dc1927d727d96beaa41c50f2bafe10fb627"
+      },
+      {
+        "file": ".aibot-scratch/verify-evidence/release-v0.2.2-20261204/rc-vitest/ai-bot-vitest-4-6b26f5a950e4767e1b387086fb77e7f19867ecef-1-win22-20261129.381.1-X64-24.22.3/shard-4.json",
+        "sha256": "807785278d47501816b5faedebe786c429d31e535762b3cb68ab43c39cb6a7cb"
+      },
+      {
+        "file": ".aibot-scratch/verify-evidence/release-v0.2.2-20261204/rc-vitest/ai-bot-vitest-5-6b26f5a950e4767e1b387086fb77e7f19867ecef-1-win22-20261129.381.1-X64-24.22.3/shard-5.json",
+        "sha256": "be3e9ec147fecc2783f0d90948f440aa89095c9a8990ef7a0b22fbf84eeb2ad5"
+      },
+      {
+        "file": ".aibot-scratch/verify-evidence/release-v0.2.2-20261204/rc-vitest/ai-bot-vitest-6-6b26f5a950e4767e1b387086fb77e7f19867ecef-1-win22-20261129.381.1-X64-24.22.3/shard-6.json",
+        "sha256": "04279790ea2dc51a56991dbd7e8c139dd05ee8ac7b2969604495f99a87e05005"
+      },
+      {
+        "file": ".aibot-scratch/verify-evidence/release-v0.2.2-20261204/rc-vitest/ai-bot-vitest-7-6b26f5a950e4767e1b387086fb77e7f19867ecef-1-win22-20261129.381.1-X64-24.22.3/shard-7.json",
+        "sha256": "1eda6e4eeb9fc2eb11f00305fc22c0dc4b90e1f685d6d1ab6ea18a00e8438679"
+      },
+      {
+        "file": ".aibot-scratch/verify-evidence/release-v0.2.2-20261204/rc-vitest/ai-bot-vitest-8-6b26f5a950e4767e1b387086fb77e7f19867ecef-1-win22-20261129.381.1-X64-24.22.3/shard-8.json",
+        "sha256": "82a1589d55eb2ee3e8b37d3916ac9e0674b3f084fd59e659c54db5ed6eb9c867"
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 15815066085,
+        "name": "ai-bot-vitest-5-6b26f5a950e4767e1b387086fb77e7f19867ecef-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:4e8ecb4dc01b7d39f4d57f473364ad63d052f280e4865d70e28ce3b0e1f520e1",
+        "expired": false
+      },
+      {
+        "id": 15814950717,
+        "name": "ai-bot-vitest-6-6b26f5a950e4767e1b387086fb77e7f19867ecef-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:269580fe54cf7f7e81e10b6f253cc4fa3153bdbb87866452bcb0279b586a6e31",
+        "expired": false
+      },
+      {
+        "id": 15814885426,
+        "name": "ai-bot-vitest-3-6b26f5a950e4767e1b387086fb77e7f19867ecef-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:64686b701082a97d8931c1957acf9f5ee5d85c23fdba580666b6fd3356276e2b",
+        "expired": false
+      },
+      {
+        "id": 15814418138,
+        "name": "ai-bot-vitest-2-6b26f5a950e4767e1b387086fb77e7f19867ecef-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:02ad56a7efb6f5b267d651dbb6c36ec76e6bda8311f1f745e63de9049f639275",
+        "expired": false
+      },
+      {
+        "id": 15814178784,
+        "name": "ai-bot-vitest-7-6b26f5a950e4767e1b387086fb77e7f19867ecef-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:f66220620aa5bcd9e1175856bbda5bde5b41709bf8cfb80f38d24083d9199601",
+        "expired": false
+      },
+      {
+        "id": 15813794155,
+        "name": "ai-bot-vitest-8-6b26f5a950e4767e1b387086fb77e7f19867ecef-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:5458ad2f74122e6bd13d9959e345a0da934a3d667e9024db882f294599f1d4b8",
+        "expired": false
+      },
+      {
+        "id": 15813783344,
+        "name": "ai-bot-vitest-4-6b26f5a950e4767e1b387086fb77e7f19867ecef-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:1fae5af1ba00d948433684bef6d21662c9acc11e18c50b7f5b237bbd0368f2ea",
+        "expired": false
+      },
+      {
+        "id": 15813189872,
+        "name": "ai-bot-vitest-1-6b26f5a950e4767e1b387086fb77e7f19867ecef-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:7aeb6623d1b37aec0216276babcf3ed3f7919fca21ebc89175235a7018b4d410",
+        "expired": false
+      }
+    ],
+    "jobs": [
+      {
+        "id": 144851697052,
+        "name": "preflight",
+        "conclusion": "success",
+        "seconds": 151
+      },
+      {
+        "id": 144852711017,
+        "name": "packaged server smoke (windows-2022)",
+        "conclusion": "success",
+        "seconds": 102
+      },
+      {
+        "id": 144852711061,
+        "name": "typecheck + build",
+        "conclusion": "success",
+        "seconds": 132
+      },
+      {
+        "id": 144852711074,
+        "name": "behavior evals (offline tiers 1-3)",
+        "conclusion": "success",
+        "seconds": 341
+      },
+      {
+        "id": 144852711087,
+        "name": "browser identity (windows-2022)",
+        "conclusion": "success",
+        "seconds": 103
+      },
+      {
+        "id": 144852711089,
+        "name": "renderer smoke (Windows, shard 3/3)",
+        "conclusion": "success",
+        "seconds": 187
+      },
+      {
+        "id": 144852711123,
+        "name": "vitest (windows-2022, shard 2/8)",
+        "conclusion": "success",
+        "seconds": 1143
+      },
+      {
+        "id": 144852711161,
+        "name": "renderer smoke (Windows, shard 1/3)",
+        "conclusion": "success",
+        "seconds": 320
+      },
+      {
+        "id": 144852711162,
+        "name": "renderer smoke (Windows, shard 2/3)",
+        "conclusion": "success",
+        "seconds": 258
+      },
+      {
+        "id": 144852711197,
+        "name": "vitest (windows-2022, shard 4/8)",
+        "conclusion": "success",
+        "seconds": 793
+      },
+      {
+        "id": 144852711222,
+        "name": "vitest (windows-2022, shard 8/8)",
+        "conclusion": "success",
+        "seconds": 1146
+      },
+      {
+        "id": 144852711224,
+        "name": "vitest (windows-2022, shard 3/8)",
+        "conclusion": "success",
+        "seconds": 1009
+      },
+      {
+        "id": 144852711263,
+        "name": "release-verification",
+        "conclusion": "success",
+        "seconds": 101
+      },
+      {
+        "id": 144852711298,
+        "name": "vitest (windows-2022, shard 1/8)",
+        "conclusion": "success",
+        "seconds": 960
+      },
+      {
+        "id": 144852711323,
+        "name": "vitest (windows-2022, shard 5/8)",
+        "conclusion": "success",
+        "seconds": 970
+      },
+      {
+        "id": 144852711393,
+        "name": "vitest (windows-2022, shard 7/8)",
+        "conclusion": "success",
+        "seconds": 1134
+      },
+      {
+        "id": 144852711498,
+        "name": "vitest (windows-2022, shard 6/8)",
+        "conclusion": "success",
+        "seconds": 1166
+      },
+      {
+        "id": 144852712957,
+        "name": "Windows CUA host smoke",
+        "conclusion": "skipped",
+        "seconds": 0
+      },
+      {
+        "id": 144852714000,
+        "name": "browser driver S4 (${{ matrix.os }})",
+        "conclusion": "skipped",
+        "seconds": 0
+      },
+      {
+        "id": 144860626405,
+        "name": "CI",
+        "conclusion": "success",
+        "seconds": 6
+      }
+    ]
+  },
+  {
+    "stage": "stable",
+    "candidate": "815bd6f4778578b7ba944deccf9246e9405c18eb",
+    "run": 47282829982,
+    "attempt": 1,
+    "event": "workflow_dispatch",
+    "conclusion": "success",
+    "runtime": "win22-20261129.381.1-X64-24.22.3",
+    "summary": {
+      "reports": 8,
+      "files": 3093,
+      "passed": 39020,
+      "failed": 0,
+      "pending": 1080,
+      "todo": 3,
+      "slowest": [
+        {
+          "name": "server/delta-context.e2e.test.ts",
+          "seconds": 476.687373046875,
+          "status": "passed"
+        },
+        {
+          "name": "server/index.test.ts",
+          "seconds": 462.5401511230469,
+          "status": "passed"
+        },
+        {
+          "name": "server/direct-coordination.e2e.test.ts",
+          "seconds": 404.1300078125,
+          "status": "passed"
+        },
+        {
+          "name": "server/bot-link/link.test.ts",
+          "seconds": 293.2155388183594,
+          "status": "passed"
+        },
+        {
+          "name": "server/group-local-vm.e2e.test.ts",
+          "seconds": 274.5107355957031,
+          "status": "passed"
+        },
+        {
+          "name": "server/room-coordination.e2e.test.ts",
+          "seconds": 272.23777368164065,
+          "status": "passed"
+        },
+        {
+          "name": "server/drivers/codex.test.ts",
+          "seconds": 231.1205263671875,
+          "status": "passed"
+        },
+        {
+          "name": "server/routine-recovery.e2e.test.ts",
+          "seconds": 203.60106811523437,
+          "status": "passed"
+        },
+        {
+          "name": "server/phone-shared-vm.e2e.test.ts",
+          "seconds": 182.56828125,
+          "status": "passed"
+        },
+        {
+          "name": "server/room-roots.e2e.test.ts",
+          "seconds": 166.79023486328126,
+          "status": "passed"
+        },
+        {
+          "name": "server/independent-threads-api.test.ts",
+          "seconds": 153.30907836914062,
+          "status": "passed"
+        },
+        {
+          "name": "server/thread-capacity-api.test.ts",
+          "seconds": 152.65402197265624,
+          "status": "passed"
+        },
+        {
+          "name": "server/long-running-chief.e2e.test.ts",
+          "seconds": 144.63743481445312,
+          "status": "passed"
+        },
+        {
+          "name": "server/drivers/claude.test.ts",
+          "seconds": 142.02123022460938,
+          "status": "passed"
+        },
+        {
+          "name": "server/runtime-roots.e2e.test.ts",
+          "seconds": 141.147896484375,
+          "status": "passed"
+        },
+        {
+          "name": "server/cloud-computer-wake.test.ts",
+          "seconds": 121.21222509765624,
+          "status": "passed"
+        },
+        {
+          "name": "server/surface-pins.e2e.test.ts",
+          "seconds": 113.11001489257812,
+          "status": "passed"
+        },
+        {
+          "name": "server/teammate-follow-ups.e2e.test.ts",
+          "seconds": 107.81969848632812,
+          "status": "passed"
+        },
+        {
+          "name": "server/automation-reports.e2e.test.ts",
+          "seconds": 107.60019482421875,
+          "status": "passed"
+        },
+        {
+          "name": "server/workspace-backup.test.ts",
+          "seconds": 107.10654565429688,
+          "status": "passed"
+        }
+      ]
+    },
+    "reports": [
+      {
+        "file": ".aibot-scratch/verify-evidence/release-v0.2.2-20261204/stable-vitest/ai-bot-vitest-1-815bd6f4778578b7ba944deccf9246e9405c18eb-1-win22-20261129.381.1-X64-24.22.3/shard-1.json",
+        "sha256": "77eac9dee64cfac270e3224bc6d25e2c875ee47109d1b75d1138e57bd5588cdd"
+      },
+      {
+        "file": ".aibot-scratch/verify-evidence/release-v0.2.2-20261204/stable-vitest/ai-bot-vitest-2-815bd6f4778578b7ba944deccf9246e9405c18eb-1-win22-20261129.381.1-X64-24.22.3/shard-2.json",
+        "sha256": "cde1423ad71d3acfcbb70f2d69b4cdaef977df1ab5a506404df0da5c254fd306"
+      },
+      {
+        "file": ".aibot-scratch/verify-evidence/release-v0.2.2-20261204/stable-vitest/ai-bot-vitest-3-815bd6f4778578b7ba944deccf9246e9405c18eb-1-win22-20261129.381.1-X64-24.22.3/shard-3.json",
+        "sha256": "691e4ec4b1782cc7a6daa163f90f2d185e1d2cc52b15508e74677dc489a14f65"
+      },
+      {
+        "file": ".aibot-scratch/verify-evidence/release-v0.2.2-20261204/stable-vitest/ai-bot-vitest-4-815bd6f4778578b7ba944deccf9246e9405c18eb-1-win22-20261129.381.1-X64-24.22.3/shard-4.json",
+        "sha256": "7098890d90cf6dd993a41ad9a124fb56caafb31eb677a6ef8070cc9087541417"
+      },
+      {
+        "file": ".aibot-scratch/verify-evidence/release-v0.2.2-20261204/stable-vitest/ai-bot-vitest-5-815bd6f4778578b7ba944deccf9246e9405c18eb-1-win22-20261129.381.1-X64-24.22.3/shard-5.json",
+        "sha256": "c424c5efc682f6a174326ad5bb03ede3bb6248a7fa86f831cf4c303bb19e05fd"
+      },
+      {
+        "file": ".aibot-scratch/verify-evidence/release-v0.2.2-20261204/stable-vitest/ai-bot-vitest-6-815bd6f4778578b7ba944deccf9246e9405c18eb-1-win22-20261129.381.1-X64-24.22.3/shard-6.json",
+        "sha256": "3c44f829d72b4bda7a6d5779d754071e5ed255a4880932cf4f5a752eea4a3e5a"
+      },
+      {
+        "file": ".aibot-scratch/verify-evidence/release-v0.2.2-20261204/stable-vitest/ai-bot-vitest-7-815bd6f4778578b7ba944deccf9246e9405c18eb-1-win22-20261129.381.1-X64-24.22.3/shard-7.json",
+        "sha256": "1e534fda7541df9ee2fde02c728ce49a11495f45200bf92f169b3aa2a11ecc0f"
+      },
+      {
+        "file": ".aibot-scratch/verify-evidence/release-v0.2.2-20261204/stable-vitest/ai-bot-vitest-8-815bd6f4778578b7ba944deccf9246e9405c18eb-1-win22-20261129.381.1-X64-24.22.3/shard-8.json",
+        "sha256": "ac50180c8feed239ba70c0c55fcd53b7f8df4d071dc2062b8a6470575c35c453"
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 15817936514,
+        "name": "ai-bot-vitest-8-815bd6f4778578b7ba944deccf9246e9405c18eb-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:448d309b4e84c6dafa10afd98bd66b4a920a2c39e500cafd012f34e7fd98501e",
+        "expired": false
+      },
+      {
+        "id": 15817531752,
+        "name": "ai-bot-vitest-7-815bd6f4778578b7ba944deccf9246e9405c18eb-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:536322bad107fe71d58b7068d0b2bac63d2ecfefef1c360036056110c0f1ea78",
+        "expired": false
+      },
+      {
+        "id": 15817477193,
+        "name": "ai-bot-vitest-3-815bd6f4778578b7ba944deccf9246e9405c18eb-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:a90c11ac39eae093246b587212ea5d6688e03c81e6842d86a8f9c97be366de80",
+        "expired": false
+      },
+      {
+        "id": 15817406857,
+        "name": "ai-bot-vitest-2-815bd6f4778578b7ba944deccf9246e9405c18eb-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:c828f33e282f030202df812490c0908ca60429308aafc941a78a1d541cb99504",
+        "expired": false
+      },
+      {
+        "id": 15816887453,
+        "name": "ai-bot-vitest-6-815bd6f4778578b7ba944deccf9246e9405c18eb-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:c64de95af7857eeb49fee80c073489484adca0a25c7ebbbb4fa852685a1ba384",
+        "expired": false
+      },
+      {
+        "id": 15816697807,
+        "name": "ai-bot-vitest-4-815bd6f4778578b7ba944deccf9246e9405c18eb-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:fd2abdd6b8ccd3bb8c123f11d2d597c347155b69da452d7f2f56553da02e4212",
+        "expired": false
+      },
+      {
+        "id": 15816672523,
+        "name": "ai-bot-vitest-1-815bd6f4778578b7ba944deccf9246e9405c18eb-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:d8805831b789843b2f67ac9ee9baac837021e382040d7b774ef67618faf592e0",
+        "expired": false
+      },
+      {
+        "id": 15816448468,
+        "name": "ai-bot-vitest-5-815bd6f4778578b7ba944deccf9246e9405c18eb-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:017ab1e4b669ed6815cfabf5f2cdd4cea4719f82a7d65b2b4a8e9b401cb999a7",
+        "expired": false
+      }
+    ],
+    "jobs": [
+      {
+        "id": 144872330437,
+        "name": "preflight",
+        "conclusion": "success",
+        "seconds": 162
+      },
+      {
+        "id": 144873483990,
+        "name": "behavior evals (offline tiers 1-3)",
+        "conclusion": "success",
+        "seconds": 343
+      },
+      {
+        "id": 144873484004,
+        "name": "Windows CUA host smoke",
+        "conclusion": "success",
+        "seconds": 66
+      },
+      {
+        "id": 144873484027,
+        "name": "packaged server smoke (windows-2022)",
+        "conclusion": "success",
+        "seconds": 112
+      },
+      {
+        "id": 144873484084,
+        "name": "release-verification",
+        "conclusion": "success",
+        "seconds": 90
+      },
+      {
+        "id": 144873484113,
+        "name": "browser driver S4 (windows-2022)",
+        "conclusion": "success",
+        "seconds": 388
+      },
+      {
+        "id": 144873484121,
+        "name": "renderer smoke (Windows, shard 1/3)",
+        "conclusion": "success",
+        "seconds": 267
+      },
+      {
+        "id": 144873484122,
+        "name": "browser identity (windows-2022)",
+        "conclusion": "success",
+        "seconds": 127
+      },
+      {
+        "id": 144873484131,
+        "name": "vitest (windows-2022, shard 2/8)",
+        "conclusion": "success",
+        "seconds": 1004
+      },
+      {
+        "id": 144873484135,
+        "name": "typecheck + build",
+        "conclusion": "success",
+        "seconds": 145
+      },
+      {
+        "id": 144873484154,
+        "name": "vitest (windows-2022, shard 1/8)",
+        "conclusion": "success",
+        "seconds": 952
+      },
+      {
+        "id": 144873484191,
+        "name": "vitest (windows-2022, shard 6/8)",
+        "conclusion": "success",
+        "seconds": 1150
+      },
+      {
+        "id": 144873484209,
+        "name": "vitest (windows-2022, shard 8/8)",
+        "conclusion": "success",
+        "seconds": 1146
+      },
+      {
+        "id": 144873484232,
+        "name": "renderer smoke (Windows, shard 3/3)",
+        "conclusion": "success",
+        "seconds": 191
+      },
+      {
+        "id": 144873484235,
+        "name": "vitest (windows-2022, shard 5/8)",
+        "conclusion": "success",
+        "seconds": 1122
+      },
+      {
+        "id": 144873484241,
+        "name": "vitest (windows-2022, shard 4/8)",
+        "conclusion": "success",
+        "seconds": 1080
+      },
+      {
+        "id": 144873484252,
+        "name": "vitest (windows-2022, shard 3/8)",
+        "conclusion": "success",
+        "seconds": 1122
+      },
+      {
+        "id": 144873484280,
+        "name": "vitest (windows-2022, shard 7/8)",
+        "conclusion": "success",
+        "seconds": 960
+      },
+      {
+        "id": 144873484315,
+        "name": "renderer smoke (Windows, shard 2/3)",
+        "conclusion": "success",
+        "seconds": 198
+      },
+      {
+        "id": 144881637705,
+        "name": "CI",
+        "conclusion": "success",
+        "seconds": 5
+      }
+    ]
+  },
+  {
+    "stage": "tooling",
+    "candidate": "246bdcf0ea673dae09708492147fd5710f4b39f2",
+    "run": 47284381545,
+    "attempt": 1,
+    "event": "push",
+    "conclusion": "failure",
+    "runtime": "win22-20261129.381.1-X64-24.22.3",
+    "summary": {
+      "reports": 8,
+      "files": 3093,
+      "passed": 39020,
+      "failed": 1,
+      "pending": 1080,
+      "todo": 3,
+      "slowest": [
+        {
+          "name": "server/delta-context.e2e.test.ts",
+          "seconds": 572.281794921875,
+          "status": "passed"
+        },
+        {
+          "name": "server/index.test.ts",
+          "seconds": 316.04545947265626,
+          "status": "passed"
+        },
+        {
+          "name": "server/direct-coordination.e2e.test.ts",
+          "seconds": 286.45655004882815,
+          "status": "passed"
+        },
+        {
+          "name": "server/bot-link/link.test.ts",
+          "seconds": 276.65665551757814,
+          "status": "passed"
+        },
+        {
+          "name": "server/room-coordination.e2e.test.ts",
+          "seconds": 268.95672729492185,
+          "status": "passed"
+        },
+        {
+          "name": "server/group-local-vm.e2e.test.ts",
+          "seconds": 254.16923583984374,
+          "status": "passed"
+        },
+        {
+          "name": "server/routine-recovery.e2e.test.ts",
+          "seconds": 200.30610009765624,
+          "status": "passed"
+        },
+        {
+          "name": "server/phone-shared-vm.e2e.test.ts",
+          "seconds": 182.62541748046874,
+          "status": "passed"
+        },
+        {
+          "name": "server/drivers/codex.test.ts",
+          "seconds": 176.43039672851563,
+          "status": "passed"
+        },
+        {
+          "name": "server/independent-threads-api.test.ts",
+          "seconds": 146.759109375,
+          "status": "passed"
+        },
+        {
+          "name": "server/thread-capacity-api.test.ts",
+          "seconds": 144.89717700195314,
+          "status": "passed"
+        },
+        {
+          "name": "server/room-roots.e2e.test.ts",
+          "seconds": 137.58928930664064,
+          "status": "passed"
+        },
+        {
+          "name": "server/automation-reports.e2e.test.ts",
+          "seconds": 131.08352758789061,
+          "status": "passed"
+        },
+        {
+          "name": "server/surface-pins.e2e.test.ts",
+          "seconds": 126.94301953125,
+          "status": "failed"
+        },
+        {
+          "name": "server/long-running-chief.e2e.test.ts",
+          "seconds": 126.06076831054688,
+          "status": "passed"
+        },
+        {
+          "name": "server/cloud-computer-wake.test.ts",
+          "seconds": 124.08255712890625,
+          "status": "passed"
+        },
+        {
+          "name": "server/drivers/claude.test.ts",
+          "seconds": 108.48877490234375,
+          "status": "passed"
+        },
+        {
+          "name": "server/runtime-roots.e2e.test.ts",
+          "seconds": 105.723232421875,
+          "status": "passed"
+        },
+        {
+          "name": "server/cloud-computer-auto-sleep.e2e.test.ts",
+          "seconds": 101.08039672851562,
+          "status": "passed"
+        },
+        {
+          "name": "tests/evals/evals.test.ts",
+          "seconds": 94.58683471679687,
+          "status": "passed"
+        }
+      ]
+    },
+    "reports": [
+      {
+        "file": ".aibot-scratch/verify-evidence/release-v0.2.2-20261204/tooling-vitest/ai-bot-vitest-1-246bdcf0ea673dae09708492147fd5710f4b39f2-1-win22-20261129.381.1-X64-24.22.3/shard-1.json",
+        "sha256": "6aa87d7bc089a2957c72d8cebe271818e3dcffea9086d096b5fba2f4b4f9ea6c"
+      },
+      {
+        "file": ".aibot-scratch/verify-evidence/release-v0.2.2-20261204/tooling-vitest/ai-bot-vitest-2-246bdcf0ea673dae09708492147fd5710f4b39f2-1-win22-20261129.381.1-X64-24.22.3/shard-2.json",
+        "sha256": "6942bcbc075d1e0aad453e01ec52c303ba8e5a1066324f117902b515046bc0c8"
+      },
+      {
+        "file": ".aibot-scratch/verify-evidence/release-v0.2.2-20261204/tooling-vitest/ai-bot-vitest-3-246bdcf0ea673dae09708492147fd5710f4b39f2-1-win22-20261129.381.1-X64-24.22.3/shard-3.json",
+        "sha256": "108cf6d75b9117e4ecf509818d1c103bfb4d9fe033c32e548aae69bc377a1678"
+      },
+      {
+        "file": ".aibot-scratch/verify-evidence/release-v0.2.2-20261204/tooling-vitest/ai-bot-vitest-4-246bdcf0ea673dae09708492147fd5710f4b39f2-1-win22-20261129.381.1-X64-24.22.3/shard-4.json",
+        "sha256": "5c8f78d856229d95a07ddcd31e4c53b9c55902e3fd84cd56d3491d62ceefdef1"
+      },
+      {
+        "file": ".aibot-scratch/verify-evidence/release-v0.2.2-20261204/tooling-vitest/ai-bot-vitest-5-246bdcf0ea673dae09708492147fd5710f4b39f2-1-win22-20261129.381.1-X64-24.22.3/shard-5.json",
+        "sha256": "59953762fa487e74b78322624076c4cf249530884c86ad8f5bb1c47486a5a4d1"
+      },
+      {
+        "file": ".aibot-scratch/verify-evidence/release-v0.2.2-20261204/tooling-vitest/ai-bot-vitest-6-246bdcf0ea673dae09708492147fd5710f4b39f2-1-win22-20261129.381.1-X64-24.22.3/shard-6.json",
+        "sha256": "22eb81708547889039c5e6b1528b74078de99bd6c1fdb8228c971e4a4933ff90"
+      },
+      {
+        "file": ".aibot-scratch/verify-evidence/release-v0.2.2-20261204/tooling-vitest/ai-bot-vitest-7-246bdcf0ea673dae09708492147fd5710f4b39f2-1-win22-20261129.381.1-X64-24.22.3/shard-7.json",
+        "sha256": "f18176d761de51b70ad5002848b2aa57a51169a745cd2ed709cf14e697cd623b"
+      },
+      {
+        "file": ".aibot-scratch/verify-evidence/release-v0.2.2-20261204/tooling-vitest/ai-bot-vitest-8-246bdcf0ea673dae09708492147fd5710f4b39f2-1-win22-20261129.381.1-X64-24.22.3/shard-8.json",
+        "sha256": "f68534c01d85851fda0ce9f5018d419b8e319e960732dbbcdc48f6f2be8663e4"
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 15818228070,
+        "name": "ai-bot-vitest-2-246bdcf0ea673dae09708492147fd5710f4b39f2-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:f598f57d2398ac2382f508914549622e2b84044f37b7103d4b731130565e95f9",
+        "expired": false
+      },
+      {
+        "id": 15818212813,
+        "name": "ai-bot-vitest-5-246bdcf0ea673dae09708492147fd5710f4b39f2-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:d428c8dd6f8728d34f7c2a7f5c627eb39cca508e962ea84c1c2abab1c41a7117",
+        "expired": false
+      },
+      {
+        "id": 15817793044,
+        "name": "ai-bot-vitest-8-246bdcf0ea673dae09708492147fd5710f4b39f2-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:77cbf097b4197290a71b1450553a862b9c20014c01101ec84868c851ad71fef2",
+        "expired": false
+      },
+      {
+        "id": 15817618138,
+        "name": "ai-bot-vitest-4-246bdcf0ea673dae09708492147fd5710f4b39f2-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:bad185814266b7e8e9aaf0f4af78345018db37c11daea341c979826c1d8d961a",
+        "expired": false
+      },
+      {
+        "id": 15817508230,
+        "name": "ai-bot-vitest-6-246bdcf0ea673dae09708492147fd5710f4b39f2-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:0e5cc5e2e22ddbccd6725e68beceacc2802f383849dbf62d98e7d2f01877f5c7",
+        "expired": false
+      },
+      {
+        "id": 15817499523,
+        "name": "ai-bot-vitest-7-246bdcf0ea673dae09708492147fd5710f4b39f2-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:5cceda0ce56be4d19c10916f5ba14812f64416e83da2fcb457c707a7441b384d",
+        "expired": false
+      },
+      {
+        "id": 15817378917,
+        "name": "ai-bot-vitest-1-246bdcf0ea673dae09708492147fd5710f4b39f2-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:fdf47dd412d1d5bf953490f23fc57e143ea65981fc923d89d541d11b60e57d82",
+        "expired": false
+      },
+      {
+        "id": 15817218460,
+        "name": "ai-bot-vitest-3-246bdcf0ea673dae09708492147fd5710f4b39f2-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:de00b0c96ef7a8432213912b632eb5e88a4b2c971fa45f792f859486cf9212a9",
+        "expired": false
+      }
+    ],
+    "jobs": [
+      {
+        "id": 144877426161,
+        "name": "preflight",
+        "conclusion": "success",
+        "seconds": 161
+      },
+      {
+        "id": 144878595784,
+        "name": "packaged server smoke (windows-2022)",
+        "conclusion": "success",
+        "seconds": 113
+      },
+      {
+        "id": 144878595786,
+        "name": "typecheck + build",
+        "conclusion": "success",
+        "seconds": 175
+      },
+      {
+        "id": 144878595831,
+        "name": "release-verification",
+        "conclusion": "success",
+        "seconds": 86
+      },
+      {
+        "id": 144878595841,
+        "name": "behavior evals (offline tiers 1-3)",
+        "conclusion": "success",
+        "seconds": 313
+      },
+      {
+        "id": 144878595930,
+        "name": "renderer smoke (Windows, shard 1/3)",
+        "conclusion": "success",
+        "seconds": 223
+      },
+      {
+        "id": 144878595948,
+        "name": "vitest (windows-2022, shard 6/8)",
+        "conclusion": "success",
+        "seconds": 997
+      },
+      {
+        "id": 144878595950,
+        "name": "renderer smoke (Windows, shard 3/3)",
+        "conclusion": "failure",
+        "seconds": 278
+      },
+      {
+        "id": 144878595955,
+        "name": "renderer smoke (Windows, shard 2/3)",
+        "conclusion": "success",
+        "seconds": 252
+      },
+      {
+        "id": 144878595958,
+        "name": "vitest (windows-2022, shard 5/8)",
+        "conclusion": "success",
+        "seconds": 1087
+      },
+      {
+        "id": 144878595965,
+        "name": "vitest (windows-2022, shard 2/8)",
+        "conclusion": "success",
+        "seconds": 1165
+      },
+      {
+        "id": 144878595987,
+        "name": "vitest (windows-2022, shard 4/8)",
+        "conclusion": "success",
+        "seconds": 793
+      },
+      {
+        "id": 144878596067,
+        "name": "vitest (windows-2022, shard 1/8)",
+        "conclusion": "failure",
+        "seconds": 929
+      },
+      {
+        "id": 144878596089,
+        "name": "vitest (windows-2022, shard 8/8)",
+        "conclusion": "success",
+        "seconds": 923
+      },
+      {
+        "id": 144878596099,
+        "name": "browser identity (windows-2022)",
+        "conclusion": "success",
+        "seconds": 98
+      },
+      {
+        "id": 144878596169,
+        "name": "vitest (windows-2022, shard 7/8)",
+        "conclusion": "success",
+        "seconds": 1084
+      },
+      {
+        "id": 144878596211,
+        "name": "vitest (windows-2022, shard 3/8)",
+        "conclusion": "success",
+        "seconds": 765
+      },
+      {
+        "id": 144878597504,
+        "name": "Windows CUA host smoke",
+        "conclusion": "skipped",
+        "seconds": 0
+      },
+      {
+        "id": 144878598199,
+        "name": "browser driver S4 (${{ matrix.os }})",
+        "conclusion": "skipped",
+        "seconds": 0
+      },
+      {
+        "id": 144887614240,
+        "name": "CI",
+        "conclusion": "failure",
+        "seconds": 5
+      }
+    ]
+  }
+]
