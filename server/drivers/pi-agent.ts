@@ -20,7 +20,7 @@ import { recoveryPromptFor } from "../resume-recovery.ts";
 import { createChatToolApproval, refusal } from "./chat-tool-approval.ts";
 import { assertImageTransport, chatImageBudget, chatUserContent, type ChatContentPart } from "./chat-images.ts";
 import { mountChatTools, withHostFileTools, type ChatToolResult, type ChatToolSession } from "./chat-mcp-tools.ts";
-import { PI_AGENT_DRIVER, PI_AGENT_INSTANCE, type PiModelCatalog, type PiProtocol } from "../../shared/pi-agent.ts";
+import { IMAGE_INPUT_STATES, imageInputFor, PI_AGENT_DRIVER, PI_AGENT_INSTANCE, type ImageInputSupport, type PiModelCatalog, type PiProtocol } from "../../shared/pi-agent.ts";
 import { discoverPiModels, piModelKey } from "../pi-model-discovery.ts";
 import { GMAIL_MCP_CONFIRMATION, gmailApprovalPrompt } from "../../shared/gmail-mcp.ts";
 import { promptHalves, readPromptSplitReceipt, splitSessionNote, withContextNote, writePromptSplitReceipt } from "./prompt-split.ts";
@@ -36,6 +36,7 @@ export interface PiAgentConfig {
   catalog?: PiModelCatalog;
   discoverModels?: boolean;
   models: string[];
+  imageInput?: Record<string, ImageInputSupport>;
   contextWindow: number;
   maxTokens: number;
 }
@@ -73,6 +74,10 @@ function decodeConfig(raw: unknown): PiAgentConfig {
   }
   const models = value.models ?? (typeof value.model === "string" ? [value.model] : []);
   if (!Array.isArray(models) || models.length > 200 || models.some((model) => typeof model !== "string" || !model.trim() || model.length > 256)) throw new Error("Provide at most 200 non-empty model IDs, up to 256 characters each.");
+  if (value.imageInput !== undefined && (!value.imageInput || typeof value.imageInput !== "object" || Array.isArray(value.imageInput)
+    || Object.keys(value.imageInput).length > 200 || Object.entries(value.imageInput).some(([id, support]) => !id.trim() || id.length > 256 || !IMAGE_INPUT_STATES.includes(support as ImageInputSupport)))) throw new Error("Choose supported, unsupported or unknown image input for each model.");
+  const imageInput = Object.fromEntries(Object.entries((value.imageInput ?? {}) as Record<string, ImageInputSupport>)
+    .map(([id, support]) => [id.trim(), support] as const).filter(([id, support]) => models.some((model: string) => model.trim() === id) && support !== "unknown"));
   const positive = (name: string, fallback: number) => {
     const number = value[name] ?? fallback;
     if (!Number.isSafeInteger(number) || (number as number) < 1) throw new Error(`${name} must be a positive integer.`);
@@ -81,7 +86,7 @@ function decodeConfig(raw: unknown): PiAgentConfig {
   return { url, protocol: protocol as PiProtocol, ...(typeof value.key === "string" && value.key ? { key: value.key } : {}),
     ...(typeof value.apiKeyEnv === "string" ? { apiKeyEnv: value.apiKeyEnv } : {}),
     ...(value.catalog ? { catalog: value.catalog as PiModelCatalog } : {}), ...(value.discoverModels === true ? { discoverModels: true } : {}),
-    models: [...new Set(models.map((model: string) => model.trim()))], contextWindow: positive("contextWindow", 128_000), maxTokens: positive("maxTokens", 16_384) };
+    models: [...new Set(models.map((model: string) => model.trim()))], ...(Object.keys(imageInput).length ? { imageInput } : {}), contextWindow: positive("contextWindow", 128_000), maxTokens: positive("maxTokens", 16_384) };
 }
 
 function imageParts(parts: ChatContentPart[]): (TextContent | ImageContent)[] {
@@ -112,14 +117,14 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
   const refreshModels = async () => { models = [...new Set([...models, ...await discoverPiModels(config, key)])]; };
   if (config.discoverModels && config.url) void refreshModels().catch(() => {});
   const active = new Map<string, { agent?: Agent; abort: AbortController; turnId: string; done: Promise<void>; approval: ReturnType<typeof createChatToolApproval> }>();
-  const catalog = () => ({ default: models[0] ?? "", options: models.map((id) => ({ id, label: id, contextWindow: config.contextWindow })) });
+  const catalog = () => ({ default: models[0] ?? "", options: models.map((id) => ({ id, label: id, contextWindow: config.contextWindow, imageInput: imageInputFor(config, id) })) });
   const emit = (event: RuntimeEvent) => { for (const listener of listeners) listener(event); };
   const modelFor = (selected?: string): Model<Api> => {
     const id = selected || models[0];
     if (!config.url || !id) throw new Error("请先在「设置 → AI → 模型连接」配置 Pi Agent 的 API 地址和模型。");
     if (!models.includes(id) && !config.discoverModels) throw new Error("当前模型连接未配置这个模型，请重新选择。");
     return { id, name: id, api: config.protocol, provider: input.instanceId, baseUrl: config.url,
-      input: ["text", "image"], reasoning: false, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, contextWindow: config.contextWindow, maxTokens: config.maxTokens };
+      input: imageInputFor(config, id) === "supported" ? ["text", "image"] : ["text"], reasoning: false, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, contextWindow: config.contextWindow, maxTokens: config.maxTokens };
   };
   const sessionFor = (turn: SendTurnInput) => createHash("sha256").update(JSON.stringify([input.instanceId, turn.botId ?? "", turn.threadId])).digest("hex");
   const sendTurn = async (turn: SendTurnInput) => {
@@ -133,6 +138,8 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
     }
     const safe = (text: string) => redactSecretsInText(secrets.reduce<string>((value, secret) => secret && secret.length >= 8 ? value.split(secret).join("[redacted]") : value, text));
     const model = modelFor(turn.model);
+    const seesImages = model.input.includes("image");
+    const imageGuidance = seesImages ? "" : `${imageInputFor(config, model.id) === "unknown" ? "Image input has not been confirmed for this model connection." : "This model connection is marked as not supporting image input."} Images and screenshots are omitted from model requests. Read interfaces through text snapshots or accessibility trees and act on labelled controls. Never guess coordinates from an unseen image or claim to have seen an omitted image. If visual inspection is necessary, explain the limitation and ask the person to confirm image support in model connection settings or choose a model marked as supporting images.`;
     if (active.has(turn.threadId)) throw new Error("This conversation already has a running turn.");
     const parsed = parseToolScope(turn.toolScope);
     if (!parsed.ok) throw new Error(parsed.error);
@@ -167,7 +174,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
       const textResult = (result: ChatToolResult) => {
         const bearer = result.ok && result.privateWebhookBearer;
         const text = bearer ? result.text.split(bearer).map(safe).join(bearer) : safe(result.text);
-        if (result.images?.length) { assertImageTransport(config.url);retainImages(result.images); }
+        if (result.images?.length) { if (seesImages) assertImageTransport(config.url);retainImages(result.images); }
         lastToolFailed = !result.ok;
         return { content: [{ type: "text" as const, text }, ...imageParts(result.images ?? [])], details: { ok: result.ok }, isError: !result.ok };
       };
@@ -261,7 +268,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
           : { role: "assistant", content: [{ type: "text", text: entry.text }], api: config.protocol, provider: input.instanceId, model: model.id, usage: emptyUsage(), stopReason: "stop", timestamp: Date.now() });
         const halves = promptHalves(turn);
         const context = halves.stable === null ? undefined : splitSessionNote(halves.stable, halves.volatile, rebuilding ? null : readPromptSplitReceipt(PI_AGENT_DRIVER, session), turn.mentionTurn);
-        const agent = new Agent({ initialState: { model, messages, systemPrompt: halves.stable ?? turn.system ?? "", tools: registered, thinkingLevel: turn.effort === "ultra" ? "max" : turn.effort === "none" ? "off" : turn.effort ?? "off" },
+        const agent = new Agent({ initialState: { model, messages, systemPrompt: [halves.stable ?? turn.system ?? "", imageGuidance].filter(Boolean).join("\n\n"), tools: registered, thinkingLevel: turn.effort === "ultra" ? "max" : turn.effort === "none" ? "off" : turn.effort ?? "off" },
           streamFn, getApiKey: () => key || "local", sessionId: session, toolExecution: "sequential",
           beforeToolCall: async ({ toolCall, args }) => {
             const number = toolCallNumbers.get(toolCall.id) ?? ++calls;
@@ -323,7 +330,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         });
         emit({ ...base(), type: "session.started", sessionId: turn.ephemeral ? null : session, model: model.id, ...(lostSession ? { rebuilt: true } : {}) });
         const content = chatUserContent({ ...turn, text: withContextNote(context?.note ?? "", recovery?.text ?? turn.text), images: rebuilding ? [...turn.transcriptImages ?? [], ...turn.images ?? []] : turn.images });
-        if (typeof content !== "string") { assertImageTransport(config.url);retainImages(content); }
+        if (typeof content !== "string") { if (seesImages) assertImageTransport(config.url);retainImages(content); }
         try { await agent.prompt({ role: "user", content: typeof content === "string" ? content : imageParts(content), timestamp: Date.now() }); }
         finally {
           if (!turn.ephemeral) {
@@ -369,7 +376,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
   const stopAll = async () => { const turns = [...active.values()];for (const turn of turns) turn.abort.abort();await Promise.all(turns.map((turn) => turn.done)); };
   return {
     instanceId: input.instanceId, driverKind: PI_AGENT_DRIVER, displayName: input.displayName, enabled: input.enabled,
-    get modelConnection() { return { url: config.url, protocol: config.protocol, hasKey: Boolean(key), models: models.slice(), catalog: config.catalog, contextWindow: config.contextWindow, maxTokens: config.maxTokens }; },
+    get modelConnection() { return { url: config.url, protocol: config.protocol, hasKey: Boolean(key), models: models.slice(), ...(config.imageInput ? { imageInput: { ...config.imageInput } } : {}), catalog: config.catalog, contextWindow: config.contextWindow, maxTokens: config.maxTokens }; },
     refreshModels,
     get models() { return catalog(); },
     snapshot: async () => {

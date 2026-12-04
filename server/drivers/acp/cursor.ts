@@ -6,6 +6,7 @@ import { titleCaseModelId } from "../../contracts.ts";
 import { execCli } from "../../procs.ts";
 import { createAcpDriver, type AcpSupport } from "./core.ts";
 import { CURSOR_STANDALONE } from "./cursor-release.ts";
+import { GROK_BUILD_CLI_VERSION } from "../../../shared/native-cli.ts";
 import type { DeviceSignIn, DeviceSignInState } from "../device-auth.ts";
 import { discoverAcpModels } from "./custom-model-catalog.ts";
 import { bundledEngineCatalog } from "../../model-manifest/bundled.ts";
@@ -318,7 +319,7 @@ export async function probeCursorAuth(
 
 /** `cursor-agent --version` prints its build alone (`2026.10.22-27dcf5f`); curl, run by an install command pasted as
  * the CLI path, answers `curl 7.88.1 (x86_64-pc-linux-gnu) …`. */
-export const CURSOR_CLI_VERSION = /^\d{4}\.\d{1,2}\.\d{1,2}(?:-[0-9a-z]+)?\s*$/i;
+export const CURSOR_CLI_VERSION = new RegExp(`(?:^\\d{4}\\.\\d{1,2}\\.\\d{1,2}(?:-[0-9a-z]+)?\\s*$)|(?:${GROK_BUILD_CLI_VERSION.source})`, "i");
 
 /** `cursor-agent status --format json` (2026.10.22): `{"status":"unauthenticated","isAuthenticated":false,…}`. */
 export function readCursorStatus(code: number | null, output: string): DeviceSignInState {
@@ -482,7 +483,7 @@ async function setCursorFast(
 const support = (run: typeof execCli): AcpSupport => ({
   driverKind: "cursorAgent",
   questionRequests: { "cursor/ask_question": CURSOR_ASK_QUESTION }, askTool: "AskQuestion",
-  displayName: "Cursor",
+  displayName: "Grok Build (formerly Cursor)",
   cliVersion: CURSOR_CLI_VERSION,
   get models() { return currentCursorModels(); },
   // Other coding agents can install a generic `agent` shim; `cursor-agent` is unambiguous.

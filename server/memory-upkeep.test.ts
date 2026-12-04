@@ -29,7 +29,7 @@ describe("capture parsing", () => {
     ]) + "\n```";
     const out = parseCandidates(answer, TODAY);
     expect(out).toEqual([
-      { text: "The person is vegetarian.", kind: "preference", aboutUser: true },
+      { text: "The person is vegetarian.", kind: "preference", aboutUser: false },
       { text: "The person has exams this weekend", kind: "fact", until: "2026-09-27", aboutUser: false },
       { text: "The launch moved to Friday", kind: "decision", aboutUser: false },
     ]);
@@ -321,12 +321,12 @@ describe("the upkeep loop", () => {
       { text: "The person has exams this weekend", kind: "fact", evidence: "I have exams this weekend", until: "2026-09-27", confidence: 0.9 },
     ]));
     const report = await upkeep().capture({ botId: BOT.id, threadId: "t1", turns: [{ person: "I'm vegetarian and I have exams this weekend", bot: "Good luck!" }] });
-    expect(report).toMatchObject({ added: 2, topics: 0, aboutMe: 1 });
+    expect(report).toMatchObject({ added: 2, topics: 0, aboutMe: 0 });
     expect(memory()).toContain('- 2026-09-25 · from chat "Plans" (noticed) · The person is vegetarian\n');
     expect(memory()).toContain("The person has exams this weekend · until 2026-09-27");
     await flushMemoryJournal(BOT.id);
     expect(readMemoryJournal(BOT.id, 5)[0]).toMatchObject({ actor: "upkeep", via: "capture", threadId: "t1", path: "MEMORY.md" });
-    expect(aboutMeAdded).toEqual(["The person is vegetarian"]);
+    expect(aboutMeAdded).toEqual([]);
   });
 
   it("captures onto a full MEMORY.md: every fact lands, the oldest entries move to the archive, both journaled", async () => {
@@ -423,10 +423,10 @@ describe("the upkeep loop", () => {
       { person: "Suppose I'm a teacher. Draft a lesson plan.", bot: "Done." },
       { person: "Remember: I prefer short answers.", bot: "Got it: short answers." },
     ] });
-    expect(report).toMatchObject({ added: 1, aboutMe: 1 });
+    expect(report).toMatchObject({ added: 1, aboutMe: 0 });
     expect(memory()).toContain("The person prefers short answers");
     expect(memory()).not.toMatch(/startup|agent app|teacher/);
-    expect(aboutMeAdded).toEqual(["The person prefers short answers"]);
+    expect(aboutMeAdded).toEqual([]);
   });
 
   it("never learns again what the person asked a bot to forget, until they ask to remember it", async () => {

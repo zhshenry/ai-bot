@@ -1,4 +1,5 @@
 
+import { imageInputFor, PI_AGENT_DRIVER } from "../../shared/pi-agent";
 import { TeamAudienceLabel } from "./TeamSideSwitch";
 import { isIslandChat } from "@/lib/composer-surface";
 import { useComposerDictation } from "@/lib/use-composer-dictation";
@@ -240,11 +241,11 @@ export function Composer({
   const mentionListRef = useRef<HTMLDivElement>(null);
   const commandListRef = useRef<HTMLDivElement>(null);
 
-  const botSupportsImages = (candidate?: Bot) =>
-    Boolean(
-      candidate &&
-        state.instances.find((i) => i.instanceId === candidate.modelSelection.instanceId)?.capabilities?.images,
-    );
+  const botSupportsImages = (candidate?: Bot) => {
+    const instance = state.instances.find((row) => row.instanceId === candidate?.modelSelection.instanceId);
+    return Boolean(instance?.capabilities?.images && (instance.driverKind !== PI_AGENT_DRIVER
+      || imageInputFor(instance.modelConnection, candidate?.modelSelection.model || instance.models.default) === "supported"));
+  };
   const imageTargetsSupport = (message: string, mode: "chat" | "goal") => {
     if (!group) return botSupportsImages(bot);
     if (mode === "goal") {

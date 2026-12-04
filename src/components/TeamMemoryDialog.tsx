@@ -155,6 +155,7 @@ export function AccountMemoryDialog({ onClose }: { onClose: () => void }) {
               <h2 id="team-memory-title" className="text-[20px] font-semibold tracking-[-0.01em] text-ink">
                 {t("teamMemory.title")}
               </h2>
+              <span className="text-[13px] text-ink-secondary">{t("memoryPage.allBots")}</span>
             </div>
             <p className="mt-1.5 max-w-[560px] text-[13px] leading-relaxed text-ink-secondary">
               {t("teamMemory.description")}

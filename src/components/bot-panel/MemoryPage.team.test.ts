@@ -94,10 +94,10 @@ it("shows whether it remembers anything in Details without exposing a count", as
   })));
   await openDetails(bot);
   await settle();
-  expect(host.querySelector('[data-panel-page="memory"]')?.textContent).toBe("What it remembers");
+  expect(host.querySelector('[data-panel-page="memory"]')?.textContent).toBe("Memory");
   files["memory/food.md"] = "";
   files["MEMORY.md"] = "";
-  await openDetails({ ...bot, threadId: "t2" });
+  await openDetails({ ...bot, busy: true });
   await settle();
   expect(host.querySelector('[data-panel-page="memory"]')?.textContent).toContain("Nothing yet");
 });

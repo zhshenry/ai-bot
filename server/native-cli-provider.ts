@@ -1,4 +1,4 @@
-import { CLI_DEFAULT_MODEL, isNativeConnection, nativeApp, nativeCli } from "../shared/native-cli.ts";
+import { CLI_DEFAULT_MODEL, GROK_BUILD_CLI_VERSION, isNativeConnection, nativeApp, nativeCli } from "../shared/native-cli.ts";
 import type { AnyProviderDriver, DriverCreateInput, ModelCatalog, ProviderAdapter, ProviderInstance, ProviderSnapshot, SendTurnInput, TextGenerationOptions } from "./contracts.ts";
 import { cliVersionProbe } from "./cli-version-probe.ts";
 import { nativeCliConfig } from "./native-cli-config.ts";
@@ -9,6 +9,30 @@ export function usesNativeCli(driver: AnyProviderDriver, config: unknown): boole
   return driver.metadata.nativeConfig === true && isNativeConnection(driver.driverKind, config);
 }
 
+function probeEnvironment(environment: Record<string, string>) {
+  const env = nativeCliEnvironment(environment);
+  for (const key of Object.keys(env)) if (/KEY|TOKEN|PASSWORD|SECRET|AUTHORIZATION/i.test(key)) delete env[key];
+  return env;
+}
+
+export async function createNativeCliInstance(input: DriverCreateInput<{ cli: string }>, driver: AnyProviderDriver,
+  driverFor: (kind: string) => AnyProviderDriver | undefined): Promise<ProviderInstance> {
+  let selected = driver;
+  if (driver.driverKind === "cursorAgent" && input.config.cli) {
+    const probe = await cliVersionProbe(input.config.cli)(probeEnvironment(input.environment));
+    if ("version" in probe && GROK_BUILD_CLI_VERSION.test(probe.version)) {
+      const grok = driverFor("grokAgent");
+      if (!grok) throw new Error("Grok Build 2.x needs the Grok CLI driver. Check this installation.");
+      selected = grok;
+    }
+  }
+  const created = await selected.create({ ...input, config: selected.decodeConfig(input.config) });
+  const instance = withNativeCli(created, input, selected);
+  return selected === driver ? instance : new Proxy(instance, {
+    get(target, key) { return key === "driverKind" ? driver.driverKind : Reflect.get(target, key, target); },
+  });
+}
+
 export function withNativeCli(instance: ProviderInstance, input: DriverCreateInput<{ cli: string }>, driver: AnyProviderDriver): ProviderInstance {
   const definition = nativeCli(instance.driverKind)!;
   const environment = () => nativeCliEnvironment(input.environment);
@@ -16,8 +40,7 @@ export function withNativeCli(instance: ProviderInstance, input: DriverCreateInp
   const readVersion = cliVersionProbe(input.config.cli);
   let snapshot = async (): Promise<ProviderSnapshot> => {
     if (!input.config.cli) return { state: "unavailable", reason: `${nativeApp(input.instanceId)?.name ?? definition.name} was not found. Install its program, then check again.` };
-    const env = environment();
-    for (const key of Object.keys(env)) if (/KEY|TOKEN|PASSWORD|SECRET|AUTHORIZATION/i.test(key)) delete env[key];
+    const env = probeEnvironment(input.environment);
     const probe = await readVersion(env);
     if (!("version" in probe)) return { state: "unavailable", reason: probe.reason };
     if (driver.metadata.cliVersion && !driver.metadata.cliVersion.test(probe.version)) {

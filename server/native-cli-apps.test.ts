@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import type { InstanceConfigMap, RuntimeEvent, SendTurnInput } from "./contracts.ts";
+import type { AnyProviderDriver, DriverCreateInput, InstanceConfigMap, RuntimeEvent, SendTurnInput } from "./contracts.ts";
 import { createNativeCliApps } from "./native-cli-apps.ts";
 import { makeFakeDriver } from "./testing/fake-driver.ts";
 
-vi.mock("./native-cli-provider.ts", () => ({ withNativeCli: (instance: unknown) => instance }));
+vi.mock("./native-cli-provider.ts", () => ({ createNativeCliInstance: (input: DriverCreateInput<unknown>, driver: AnyProviderDriver) => driver.create(input) }));
 const parent: SendTurnInput = { botId: "main-bot", threadId: "main-chat", text: "Person's request", model: "pi-main-model", resumeCursor: "main-pi-session",
   system: "Bot memory and identity", integrations: { agents: { command: "agents", args: [], env: {} }, hooks: { url: "http://127.0.0.1/fixture", token: "fixture" } } };
 

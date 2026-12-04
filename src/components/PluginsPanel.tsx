@@ -20,6 +20,7 @@ import { botAppScope } from "@/lib/bot-app-access";
 import { AppGrantPrompt, botsForApps, useAppGrants } from "./AppGrantPrompt";
 import { AppsSection } from "./AppsSection";
 import { NativeCliAppCard } from "./NativeCliAppCard";
+import { nativeCliName } from "@/lib/native-cli-name";
 import { NATIVE_APPS } from "../../shared/native-cli";
 import type { ConnectorSetup } from "@/lib/app-catalog-cache";
 export { ServiceIcon, type ToolkitCard } from "./ServiceIcon";
@@ -112,7 +113,7 @@ export function PluginsPanel() {
   const shownOffice = NATIVE_OFFICE_APPS.filter(id => shown(`${id} ${t(`nativeOffice.${id}`)} ${t(`nativeOffice.${id}Description`)}`, officeConnected[id] ?? null, "company"));
   const cliApps = NATIVE_APPS.map((definition) => ({ definition,
     instance: instances.find((instance) => instance.instanceId === definition.instanceId && instance.driverKind === definition.driverKind),
-    words: `${definition.name} ${definition.command} ${t(definition.source === "cli" ? "nativeCli.cliGroup" : "nativeCli.desktopGroup")} ${t("piAgent.cliApps")}`,
+    words: `${definition.name} ${nativeCliName(definition.name)} ${definition.command} ${t(definition.source === "cli" ? "nativeCli.cliGroup" : "nativeCli.desktopGroup")} ${t("piAgent.cliApps")}`,
   }));
   const shownClis = cliApps.filter(({ words, instance }) => filter === "local-ai"
     ? !search || words.toLowerCase().includes(search)

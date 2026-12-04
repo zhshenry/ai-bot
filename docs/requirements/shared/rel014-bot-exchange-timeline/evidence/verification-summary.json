@@ -1,0 +1,224 @@
+{
+  "at": "2026-12-04T15:17:07.535Z",
+  "baseCommit": "25c65eb84925bab7ae237c3cb4f9b53200c8ed60",
+  "branch": "dev",
+  "version": "0.2.2",
+  "delivery": "Local uncommitted REL014 implementation; no release or installed acceptance",
+  "testRuns": [
+    {
+      "name": "affected-tests",
+      "files": 23,
+      "total": 333,
+      "passed": 331,
+      "failed": 2,
+      "failures": [
+        {
+          "name": "sending refuses what attach_file refuses, names the path, and leaves nothing in the store",
+          "error": "Error: EPERM: operation not permitted, symlink 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-handoff-files-dYTCCH\\outside-2.pdf' -> 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-handoff-files-dYTCCH\\work-2\\innocent.pdf'\n    at symlinkSync (node:fs:1877:11)"
+        },
+        {
+          "name": "a bot's own inbox as a place to send from refuses a file reached through a link planted inside the inbox",
+          "error": "Error: EPERM: operation not permitted, symlink 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-handoff-files-dYTCCH\\data\\secret.json' -> 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-handoff-files-dYTCCH\\data\\task-workspaces\\ben\\t-ben\\inbox\\ana\\a1\\leak.json'\n    at symlinkSync (node:fs:1877:11)"
+        }
+      ]
+    },
+    {
+      "name": "question-tests",
+      "files": 3,
+      "total": 50,
+      "passed": 50,
+      "failed": 0,
+      "failures": []
+    }
+  ],
+  "earlierSourceGuards": {
+    "files": 21,
+    "passed": 159,
+    "todo": 3
+  },
+  "checks": {
+    "typecheck": true,
+    "productionUiBuild": true,
+    "strictChangedFileLint": true,
+    "localeCatalogs": "2 languages; 12217 strings",
+    "packagedServer": [
+      "packaged server started with no node_modules in reach (port 10027) ✓",
+      "all 13 spawned proxy paths resolve inside the packaged server dir ✓",
+      "packaged MCP stdio server reached the API and flushed its final frames ✓",
+      "packaged ai-bot doctor and bots answered from the bundle ✓",
+      "packaged backup worker exported an encrypted archive ✓",
+      "packaged loopback trust gate: health serves, a public mutation is refused at service trust ✓",
+      "packaged desktop entry started the server twice on its compile cache (1 entries) ✓"
+    ]
+  },
+  "sources": [
+    {
+      "path": "shared/bot-exchange.ts",
+      "sha256": "793c90d06d4fb36fd3d001a25bde99c7ce822315c8f656f29ce1535873242336"
+    },
+    {
+      "path": "shared/wire.ts",
+      "sha256": "df298c392ff1d3a5a37f2c46cee96db062a9f88002f620fc8a2f669ad9508e39"
+    },
+    {
+      "path": "server/bot-exchange.ts",
+      "sha256": "5ddb7620d66b90b2662ba2df7bfd4c3c07e5cb83e910aa2cfece9171a738ac4c"
+    },
+    {
+      "path": "server/host/bot-exchange.ts",
+      "sha256": "58f62d4986d72002a23d8abc14fc03cb7af470c04faf934fb027d7b791481bdf"
+    },
+    {
+      "path": "server/host/ask-cards.ts",
+      "sha256": "0d49fecb0cdfbaa56933fab89dba53a338db3772586cd456219fbadfa8edb84e"
+    },
+    {
+      "path": "server/host/chief-notices.ts",
+      "sha256": "2604d61caa1e39c5a8de8c54037c6b57b0258c457b30132bfb5900d8dc463bfb"
+    },
+    {
+      "path": "server/host/handoff-sent.ts",
+      "sha256": "eb6bfd060b0e62400943a2e95c930f4c0084c0e97c3eb5bf9cc067cc8d94aa65"
+    },
+    {
+      "path": "server/host/question-routing.ts",
+      "sha256": "63238d0f5d65418ac9193e814b8aa206348a4daf1de9926e10653965ffb2a7c1"
+    },
+    {
+      "path": "server/host/thread-posts.ts",
+      "sha256": "b0c316e4d3660ba85c28d5b4ef884a778fc0bea52942a3e39c1c71f26ca6723e"
+    },
+    {
+      "path": "server/index.ts",
+      "sha256": "89e8df2b6cd2f33e682be3be92894dfb9a868f80392807ae09ce09dbba053d6e"
+    },
+    {
+      "path": "server/request-auth.ts",
+      "sha256": "48129fffb9668e5c613830f35536a86896c4e8481b1f25572fabcb70f0bff51c"
+    },
+    {
+      "path": "server/routes/threads.ts",
+      "sha256": "a90f13c5939edf3d267a89fc027e0bb09aed956901efc2f58307afc02e31ea03"
+    },
+    {
+      "path": "src/components/BotExchangeRow.tsx",
+      "sha256": "908922227a43a76f059744d822ecf338f3531d365200306739dab91efdbfa42b"
+    },
+    {
+      "path": "src/components/BotPairConversation.tsx",
+      "sha256": "547a5d05e367e11cb3c69609ab15fedab41d95695c246913bcb16493a403bc52"
+    },
+    {
+      "path": "src/components/ChatView.tsx",
+      "sha256": "7587c4a267bd921b5f4fce6860b26cb1ec81a323a1eb82b40d55f21e6afb51c8"
+    },
+    {
+      "path": "src/components/HandoffExchange.tsx",
+      "sha256": "11a95883301a0a974124591630b526a105e4c1459b4fe4aa11c24a7da520d9a0"
+    },
+    {
+      "path": "src/components/PeerExchange.tsx",
+      "sha256": "606f1d9f5bd6f9bd75a755164c5273d8a3a05b4954dad9e19f925d116fc46109"
+    },
+    {
+      "path": "src/lib/bot-exchange.ts",
+      "sha256": "8178491e151e5c43faee29ea3052d1ce37d17d628ea9b2ca4e4d73e7adef9666"
+    },
+    {
+      "path": "src/lib/automation-note.ts",
+      "sha256": "a994a0317800b58b35884dbaa8939f5e4e24833f9c33252b5540ecb1b15a7aa1"
+    },
+    {
+      "path": "src/lib/peer-message.ts",
+      "sha256": "550fabea5f2d7f92e418958c4a4c30d0145334380ac96ee788a0dd4bf5013fd1"
+    },
+    {
+      "path": "src/state/store.tsx",
+      "sha256": "f4ca1774a7776abb184c1adade04a2311aa4d07e31e62993a8d2e0fbace90d98"
+    },
+    {
+      "path": "src/locales/en.json",
+      "sha256": "163cda9e8e88451f43def25375a4c821cc07cf4aacb2e70bf69fc8a107bfba7a"
+    },
+    {
+      "path": "src/locales/zh.json",
+      "sha256": "71c579cb8f6d5fd5017443952f03443de59ebc63bb1ee5f0c195a03a76fbd944"
+    }
+  ],
+  "finalGuards": {
+    "files": 6,
+    "total": 17,
+    "passed": 17,
+    "failed": 0
+  },
+  "finalFocusRegression": {
+    "files": 2,
+    "total": 17,
+    "passed": 17
+  },
+  "ui": {
+    "browser": "Installed Playwright 1.62.1 and Chrome",
+    "previewUrl": "http://127.0.0.1:5173/__rel014.html",
+    "viewports": [
+      {
+        "width": 1536,
+        "height": 1024,
+        "summary": "与\n小历\n写手\n测试\n往来 6 条消息"
+      },
+      {
+        "width": 720,
+        "height": 900,
+        "summary": "与\n小历\n写手\n测试\n往来 6 条消息"
+      },
+      {
+        "width": 520,
+        "height": 900,
+        "summary": "与\n3 位 Bot\n往来 6 条消息"
+      }
+    ],
+    "errors": [],
+    "participantMenu": "- menu \"查看双方往来\":\n  - menuitem \"小历\"\n  - menuitem \"写手\"\n  - menuitem \"测试\"",
+    "draftRestored": true,
+    "focusRestored": true,
+    "narrowParticipantSelection": true,
+    "keyboardNavigation": true,
+    "scrollRestored": {
+      "before": 237,
+      "after": 237
+    },
+    "resizedReturnFocus": true,
+    "rightPanelsPreserved": {
+      "before": {
+        "profile": {
+          "x": 816,
+          "y": 0,
+          "width": 320,
+          "height": 1024
+        },
+        "computer": {
+          "x": 1136,
+          "y": 0,
+          "width": 400,
+          "height": 1024
+        }
+      },
+      "after": {
+        "profile": {
+          "x": 816,
+          "y": 0,
+          "width": 320,
+          "height": 1024
+        },
+        "computer": {
+          "x": 1136,
+          "y": 0,
+          "width": 400,
+          "height": 1024
+        }
+      }
+    },
+    "lightTheme": true,
+    "horizontalOverflow": false,
+    "ok": true
+  }
+}

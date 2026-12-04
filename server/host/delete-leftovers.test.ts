@@ -148,16 +148,6 @@ describe("a deleted conversation's uploads", () => {
     expect([existsSync(dirname(mine)), existsSync(others)]).toEqual([false, true]);
   });
 
-  it("take the conversation's own notes, and leave the bot's memory and its other conversations' notes", () => {
-    const { dataDir, bots, deleteThreads } = fixture();
-    bots.push({ id: "counsel", tasks: [{ threadId: "t1" }, { threadId: "t2" }] });
-    const memory = join(dataDir, "workspaces", "counsel");
-    const mine = put(join(memory, "memory", "threads", "t1.md"));
-    const others = put(join(memory, "memory", "threads", "t2.md"));
-    const index = put(join(memory, "MEMORY.md"));
-    deleteThreads("t1");
-    expect([existsSync(mine), existsSync(others), existsSync(index)]).toEqual([false, true, true]);
-  });
 });
 
 describe("a deleted conversation's engine sessions", () => {
@@ -227,11 +217,11 @@ describe("a deleted conversation's engine sessions", () => {
     const elsewhere = put(join(outside, "projects", "-work", `${SESSION}.jsonl`));
     const history = put(join(outside, "history", SESSION, "a@v1"));
     mkdirSync(join(home, ".claude"), { recursive: true });
-    symlinkSync(join(outside, "projects"), join(home, ".claude", "projects"));
+    symlinkSync(join(outside, "projects"), join(home, ".claude", "projects"), process.platform === "win32" ? "junction" : "dir");
     mkdirSync(join(home, ".claude", "file-history"));
-    symlinkSync(join(outside, "history", SESSION), join(home, ".claude", "file-history", SESSION));
+    symlinkSync(join(outside, "history", SESSION), join(home, ".claude", "file-history", SESSION), process.platform === "win32" ? "junction" : "dir");
     mkdirSync(join(home, ".codex"), { recursive: true });
-    symlinkSync(join(outside, "projects"), join(home, ".codex", "sessions"));
+    symlinkSync(join(outside, "projects"), join(home, ".codex", "sessions"), process.platform === "win32" ? "junction" : "dir");
     deleteThreads("t1");
     expect([existsSync(elsewhere), existsSync(history)]).toEqual([true, true]);
     expect(existsSync(join(home, ".claude", "file-history", SESSION))).toBe(false);
@@ -245,7 +235,7 @@ describe("a deleted conversation's engine sessions", () => {
     bots.push({ id: "scout", tasks: [{ threadId: "t1", resumeCursors: { claude: SESSION } }, { threadId: "t2" }] });
     const elsewhere = put(join(outside, "claude", "projects", "-work", `${SESSION}.jsonl`));
     mkdirSync(join(dataDir, "engine-homes", "team"), { recursive: true });
-    symlinkSync(join(outside, "claude"), join(dataDir, "engine-homes", "team", ".claude"));
+    symlinkSync(join(outside, "claude"), join(dataDir, "engine-homes", "team", ".claude"), process.platform === "win32" ? "junction" : "dir");
     deleteThreads("t1");
     expect(existsSync(elsewhere)).toBe(true);
   });
@@ -294,9 +284,9 @@ describe("a deleted bot", () => {
     bots.push({ id: "scout", tasks: [{ threadId: "t1" }] });
     const checkpoint = put(join(outside, "checkpoints", "scout", "repo", "HEAD"));
     const layer = put(join(outside, "layer", "memory", "notes.md"));
-    symlinkSync(join(outside, "checkpoints"), join(dataDir, "checkpoints"));
+    symlinkSync(join(outside, "checkpoints"), join(dataDir, "checkpoints"), process.platform === "win32" ? "junction" : "dir");
     mkdirSync(join(dataDir, "workspaces"), { recursive: true });
-    symlinkSync(join(outside, "layer"), join(dataDir, "workspaces", `scout--member-${MEMBER}`));
+    symlinkSync(join(outside, "layer"), join(dataDir, "workspaces", `scout--member-${MEMBER}`), process.platform === "win32" ? "junction" : "dir");
     deleteBot("scout");
     expect([existsSync(checkpoint), existsSync(layer)]).toEqual([true, true]);
     expect(existsSync(join(dataDir, "workspaces", `scout--member-${MEMBER}`))).toBe(false);
@@ -344,7 +334,7 @@ describe("the helpers", () => {
     const { dataDir, outside } = fixture();
     const inside = put(join(dataDir, "a", "b", "file"));
     const out = put(join(outside, "file"));
-    symlinkSync(outside, join(dataDir, "link"));
+    symlinkSync(outside, join(dataDir, "link"), process.platform === "win32" ? "junction" : "dir");
     expect(plainlyUnder(dataDir, inside)).toBe(true);
     expect(plainlyUnder(dataDir, dataDir)).toBe(false);
     expect(plainlyUnder(dataDir, out)).toBe(false);

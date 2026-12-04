@@ -2,8 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
-import { fetchThreadNotes, saveThreadNotes, type MemoryDoc, type TextSaveResult, type ThreadNotesDoc } from "@/lib/memory";
-import type { Bot } from "@/state/store";
+import { type MemoryDoc, type TextSaveResult } from "@/lib/memory";
 
 export const AUTOSAVE_MS = 700;
 const SAVED_SHOWN_MS = 1_200;
@@ -102,23 +101,5 @@ export function MemoryText({ label, doc, placeholder, save, attr }: {
         onBlur={() => void persistRef.current()}
       />
     </section>
-  );
-}
-
-/** Advanced mode's Memory section: the open conversation's own notes above the bot's memory files, when it keeps them. */
-export function ThreadMemoryCard({ bot }: { bot: Pick<Bot, "id" | "threadId" | "busy" | "memoryEnabled"> }) {
-  const [loaded, setLoaded] = useState<{ threadId: string; doc: ThreadNotesDoc } | null>(null);
-  useEffect(() => {
-    let live = true;
-    fetchThreadNotes(bot.id, bot.threadId).then((doc) => { if (live) setLoaded({ threadId: bot.threadId, doc }); }).catch(() => {});
-    return () => { live = false; };
-  }, [bot.id, bot.threadId, bot.busy]);
-  const doc = loaded && loaded.threadId === bot.threadId && typeof loaded.doc?.text === "string" ? loaded.doc : null;
-  if (bot.memoryEnabled === false || !doc || !(doc.scoped || doc.text.trim())) return null;
-  return (
-    <div data-memory-thread-card="" className="rounded-xl bg-card px-0.5 py-3">
-      <MemoryText key={`${bot.id}:${bot.threadId}`} attr="thread" label={t("memoryPage.thisThread")} doc={doc} placeholder={t("memoryPage.empty")}
-        save={(text, hash) => saveThreadNotes(bot.id, bot.threadId, text, hash)} />
-    </div>
   );
 }

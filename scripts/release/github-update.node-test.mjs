@@ -77,7 +77,7 @@ for (const scenario of [
   const diagnostics = [];
   driver.logger = { info() {}, warn() {}, error: value => diagnostics.push(String(value)), debug() {} };
   const installations = [];
-  driver.doInstall = options => { installations.push({ ...options, sha512: sha512(readFileSync(driver.installerPath)) }); return true; };
+  driver.spawnLog = async (file, args) => { installations.push({ file, args, sha512: sha512(readFileSync(driver.installerPath)) }); };
   let state = { status: "idle" };
   const coordinator = createUpdaterCoordinator(driver, patch => { state = { ...state, ...patch }; }, { createCancellationToken: () => new CancellationToken() });
   await coordinator.check(true);
@@ -105,6 +105,9 @@ for (const scenario of [
     await delay(10);
     assert.equal(installations.length, 1);
     assert.equal(installations[0].sha512, sha512(bytes));
+    assert.equal(installations[0].file, driver.installerPath);
+    assert.equal(installations[0].args.includes("/S"), false);
+    assert.equal(installations[0].args.includes("--force-run"), true);
     assert.equal(quits, 1);
   }
 });

@@ -1,4 +1,5 @@
 import { userError } from "../user-errors.ts";
+import { readBotExchange } from "../bot-exchange.ts";
 import { basename, join } from "node:path";
 import { pipeline } from "node:stream/promises";
 
@@ -135,6 +136,20 @@ export function createThreadRoutes(deps: ThreadRouteDeps): RouteHandler {
         ),
         together: { newBot: true },
       } satisfies BotsResponse<MessagePage["messages"][number]>);
+    }
+
+    m = path.match(/^\/api\/bots\/([\w-]+)\/exchanges\/([\w-]+)$/);
+    if (m && method === "GET") {
+      const first = store.bot(m[1]), second = store.bot(m[2]);
+      if (!first || !second || first.id === second.id || !visible.bot(first.id) || !visible.bot(second.id)) return json(res, 404, { error: "no such Bot exchange" });
+      const around = url.searchParams.get("around") ?? undefined;
+      const before = url.searchParams.get("before") ?? undefined;
+      const after = url.searchParams.get("after") ?? undefined;
+      const limit = Number(url.searchParams.get("limit") ?? 50);
+      const cursors = [around, before, after].filter((cursor) => cursor !== undefined);
+      if (cursors.length > 1 || cursors.some((cursor) => !cursor) || !Number.isInteger(limit) || limit < 1 || limit > 100) return json(res, 400, { error: "provide one cursor and a limit from 1 to 100" });
+      const page = readBotExchange(store, [first, second], (threadId) => visible.thread(threadId), { around, before, after, limit });
+      return page ? json(res, 200, page) : json(res, 404, { error: "no such delivered message" });
     }
 
     m = path.match(/^\/api\/bots\/([\w-]+)$/);

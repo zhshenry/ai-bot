@@ -1,4 +1,6 @@
-# REL006 验收 · 2026-11-29
+# REL006 验收
+
+最新结果见 [2026-12-05 Grok Build 更名兼容](#2026-12-05-grok-build-更名兼容)。下方原来源隔离记录为 2026-11-29 的验收快照。
 
 [2026-11-30 收尾复核](../rel005-upstream-retirement-and-identity/closure-20261130.md)：以本轮记录区分源码、隔离验收、真实账号、平台、交接和发布。
 
@@ -52,3 +54,60 @@
 node node_modules/vite/bin/vite.js build --outDir .aibot-scratch/verify-evidence/native-app-split-20261129/ui-build
 node .aibot-scratch/verify-tools/native-app-split-20261129/check-ui.mjs
 ```
+
+## 2026-12-05 Grok Build 更名兼容
+
+### 范围与结果
+
+按用户要求，在 v0.2.2 正式版发布及「记忆优化」聊天完成后开发。本次源码与隔离验收完成，保存在本地 `dev`；未提交、推送或发布。其它聊天留下的记忆、协作及更新器改动保留。
+
+- CLI 与 Desktop 卡片显示 Grok Build（原 Cursor），中英文搜索、详情、路径文案、完整名称提示和无障碍名称同步。原生 Grok 入口显示 Grok Build，引擎厂商归属使用 xAI。
+- 保留 `cursor`、`cursor-desktop`、`cursorAgent` 和 `grok` 等既有标识；两种来源的程序路径及连接状态仍独立，不迁移、合并或改写用户登录资料。
+- 旧日期版本继续走 Cursor 的 `acp` 与 `.cursor`；统一版 2.x 走已有 Grok 的 `agent stdio` 与 `.grok`。版本检测剔除凭据环境变量，只执行 `--version`，不自动登录、读取模型或开始任务。
+- Desktop 发现同时检查 `Cursor`、`Grok Build`、`GrokBuild` 产品目录及 `cursor-agent`／`grok-build` 缓存。支持完整的 `node.exe` + `index.js` 和版本目录中的 `grok.exe`，跳过下载临时目录和不完整程序；新版优先，来源过滤继续生效。
+
+官方依据：[更名公告](https://grok.com/news/cursor-is-now-grok-build)、[CLI 更新说明](https://docs.grok.com/build/whats-new)、[无界面运行与 ACP](https://docs.grok.com/build/cli/headless-scripting)。文档确认更名、2.x 版本与 Grok ACP 入口；新增目录别名属于兼容测试覆盖，不代表已观察到本机新版安装采用这些目录。
+
+### 回归与构建
+
+按每个文件最后一次结果去重：**19 个测试文件、426 项通过、24 项按既有平台或显式启用条件跳过、0 项失败**。这些是定向回归，不等同于完整 Windows 发布门禁。[结构化摘要](evidence/grok-build-20261205/checks.json) 记录各轮命令和修复前结果。
+
+| 检查 | 最终结果 |
+| --- | --- |
+| 版本路由、Desktop 扫描、Pi 原生委派、Cursor 驱动及连接卡片 DOM | 5 文件，137 通过 |
+| 原生配置、真实驱动 ACP 桩、模型与默认值、注册表、Grok 认证／会话／模型目录 | 10 文件，131 通过、24 跳过 |
+| CI 变更范围与工作流选择 | 2 文件，141 通过；现有规则已覆盖受影响的 server/shared/src 文件，无需新增选择器 |
+| 引擎卡片、图标、状态与归属展示 | 1 文件，9 通过 |
+| 验收文档隔离规则 | 1 文件，8 通过 |
+| `pnpm typecheck` | 通过 |
+| 变更源文件 Oxlint、`git diff --check`、`pnpm i18n:check` | 通过；12223 个英文键的中英文目录完整，未重生成其它聊天的翻译来源哈希 |
+| 独立前端构建 | 通过，位于 `.aibot-scratch/build/ui-grok-build-20261205`；保留既有 CSS `::highlight` 与第三方注释优化提示 |
+| `pnpm test:packaged-server` | 通过；无依赖可达的包启动、13 个代理路径、MCP、doctor、备份、信任边界与桌面编译缓存均通过 |
+
+首次回归暴露的旧日期／语义版本歧义、两条旧产品名称断言和配置名称列表已修正。扩展 Grok 会话测试曾从默认测试 HOME 的真实用户祖先目录读到本机 `.grok/config.toml`；该条收窄工具范围的测试现明确指定仓库工作目录，复跑通过。没有修改或削弱生产环境的配置继承校验。
+
+真实驱动测试通过仓库 `fake-acp-cli.ts` 子进程完成 ACP 调用，验证统一版启动参数、原连接 ID、默认模型／模型覆盖、三轮会话延续、凭据环境及配置文件字节保持。另有单元检查确认审批和恢复游标原样传递。未以这些结果代替真实厂商服务或账号验收。
+
+### 实际页面验收
+
+Browser 插件不可用，使用本仓隐藏 Electron／CDP 容器、临时数据和密封服务。真实产品构建在自有回环地址运行；临时 CLI／Desktop 程序路径仅映射到仓库 ACP 桩。页面身份为 AI Bot，健康接口正常，六项流程检查通过，新增渲染错误为零。
+
+验证了 7／4 项来源分组、中文别名及英文名称、鼠标连接和独立断开、2.x 配置读取、Desktop 路径编辑与 Esc 取消、旧名 Cursor 搜索、430px 单行名称与长路径无横向溢出。三张截图已实际查看：
+
+- [中文宽窗](evidence/grok-build-20261205/cards-zh-wide.png)
+- [中文窄窗及展开详情](evidence/grok-build-20261205/cards-zh-narrow.png)
+- [英文深色](evidence/grok-build-20261205/cards-en-dark.png)
+- [界面结构化结果](evidence/grok-build-20261205/ui-check.json) · [原生探测日志](evidence/grok-build-20261205/native-launches.jsonl)
+
+密封服务禁用操作系统 Desktop 自动发现，所以完整页面只验证指定路径编辑；候选目录发现和来源过滤由扫描器与真实 React DOM 测试覆盖。未声称验证隐藏窗口里的原生系统选择弹层。页面连接阶段的程序日志全部为 `--version`，没有厂商任务调用。
+
+复跑工具位于 `.aibot-scratch/verify-tools/grok-build-20261205/`，使用以下命令；它会关闭并清理自己创建的服务、Electron 和临时配置：
+
+```powershell
+pnpm exec vite build --outDir .aibot-scratch/build/ui-grok-build-20261205
+node --experimental-strip-types .aibot-scratch/verify-tools/grok-build-20261205/check-ui.mjs
+```
+
+### 尚未验证的边界
+
+本机发现的是旧 Cursor 存储目录和既有 Grok CLI；未安装或升级新版 Desktop。新目录和 2.x 引擎行为由隔离程序替身覆盖，真实新版安装、真实账号登录／模型调用、厂商 GUI 内原有会话的互通没有实测。本次不新增 Desktop 原生项目列表、规划页面或既有聊天管理能力。完整 Windows 发布门禁、安装包验收和已安装应用更新不属于本次完成状态。

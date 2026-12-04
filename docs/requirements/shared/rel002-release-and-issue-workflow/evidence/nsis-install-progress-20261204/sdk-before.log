@@ -1,0 +1,157 @@
+✖ GitHub release download verifies bytes before the install handoff (64.9307ms)
+✔ GitHub release download rejects changed bytes (29.2138ms)
+✖ GitHub release download stable clients skip the newer numeric prerelease (47.9047ms)
+✖ GitHub release download opted-in clients receive the numeric prerelease (46.5389ms)
+✖ GitHub release download opted-in clients also receive the later formal release (46.491ms)
+✔ GitHub release download opting out on a preview never downgrades to an older stable release (7.099ms)
+✖ GitHub release download a stable opted-in client receives RC GitHub metadata (38.4666ms)
+✖ GitHub release download an RC client receives the next RC (45.2447ms)
+✖ GitHub release download an RC client accepts the corresponding formal release (49.8143ms)
+✔ GitHub release download an opted-out RC client waits instead of downgrading (15.6844ms)
+✖ GitHub release download an opted-out RC client receives the formal release (43.5249ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 3
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 618.0436
+
+✖ failing tests:
+
+test at scripts\release\github-update.node-test.mjs:31:4
+✖ GitHub release download verifies bytes before the install handoff (64.9307ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/github-update.node-test.mjs:108:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\release\github-update.node-test.mjs:31:4
+✖ GitHub release download stable clients skip the newer numeric prerelease (47.9047ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/github-update.node-test.mjs:108:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\release\github-update.node-test.mjs:31:4
+✖ GitHub release download opted-in clients receive the numeric prerelease (46.5389ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/github-update.node-test.mjs:108:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\release\github-update.node-test.mjs:31:4
+✖ GitHub release download opted-in clients also receive the later formal release (46.491ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/github-update.node-test.mjs:108:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\release\github-update.node-test.mjs:31:4
+✖ GitHub release download a stable opted-in client receives RC GitHub metadata (38.4666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/github-update.node-test.mjs:108:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\release\github-update.node-test.mjs:31:4
+✖ GitHub release download an RC client receives the next RC (45.2447ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/github-update.node-test.mjs:108:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\release\github-update.node-test.mjs:31:4
+✖ GitHub release download an RC client accepts the corresponding formal release (49.8143ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/github-update.node-test.mjs:108:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\release\github-update.node-test.mjs:31:4
+✖ GitHub release download an opted-out RC client receives the formal release (43.5249ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/github-update.node-test.mjs:108:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

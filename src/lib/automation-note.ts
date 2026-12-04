@@ -1,6 +1,7 @@
 // A wait's follow-up starts its turn with a user-role line the app wrote; keyed on role alone it would read as the person's own.
 import { t } from "@/lib/i18n";
 import { peerLine } from "@/lib/peer-message";
+import { botExecutionLine } from "../../shared/bot-exchange.ts";
 import type { WireMessage as Message } from "../../shared/wire.ts";
 
 export interface AutomationNote {
@@ -59,7 +60,7 @@ export function automationNote(message: Pick<Message, "role" | "kind" | "text" |
 
 /** The line a reply answers, which Regenerate and Try again send again, and the last one the person typed, which they may edit. */
 export function lastRequests<Line extends Pick<Message, "role" | "kind" | "text" | "automated" | "peerAsk" | "reaction">>(messages: readonly Line[]): { answered?: Line; typed?: Line } {
-  const said = messages.filter((message) => message.role === "user" && message.kind === "text" && !peerLine(message));
+  const said = messages.filter((message) => message.role === "user" && message.kind === "text" && !peerLine(message) && !botExecutionLine(message));
   return { answered: said.at(-1), typed: said.findLast((message) => !message.reaction && !automationNote(message)) };
 }
 

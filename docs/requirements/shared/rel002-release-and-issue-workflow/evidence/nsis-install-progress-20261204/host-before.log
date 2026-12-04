@@ -1,0 +1,40 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ❯ electron/github-updater.test.mjs (13 tests | 1 failed) 277ms
+   × checks AI Bot GitHub Releases, downloads progress, and waits for an explicit restart 176ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  electron/github-updater.test.mjs > checks AI Bot GitHub Releases, downloads progress, and waits for an explicit restart
+AssertionError: expected "vi.fn()" to be called with arguments: [ false, true ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+-   false,
++   true,
+    true,
+  ]
+
+
+Number of calls: 1
+
+ ❯ electron/github-updater.test.mjs:77:31
+     75|   expect(driver.quitAndInstall).toHaveBeenCalledTimes(1);
+     76|   expect(driver.quitAndInstall).toHaveBeenCalledWith(false, true);
+     77|   expect(() => invoke("update:install", { sender: {} })).toThrow(/only…
+       |                               ^
+     78| });
+     79|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)
+   Start at  21:29:19
+   Duration  1.93s (transform 1.10s, setup 1.34s, import 30ms, tests 277ms, environment 0ms)
+

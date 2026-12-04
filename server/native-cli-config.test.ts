@@ -77,7 +77,7 @@ describe("native CLI configuration metadata", () => {
   });
 
   it("applies native defaults only to the seven plain CLI connections", () => {
-    expect(NATIVE_CLIS.map((cli) => cli.name)).toEqual(["Claude", "Codex", "Grok", "Cursor", "pi", "DSH", "Hermes"]);
+    expect(NATIVE_CLIS.map((cli) => cli.name)).toEqual(["Claude", "Codex", "Grok Build", "Grok Build (formerly Cursor)", "pi", "DSH", "Hermes"]);
     for (const cli of NATIVE_CLIS) {
       expect(isNativeConnection(cli.driverKind, { cli: "custom-path" })).toBe(true);
       for (const config of [{ managed: {} }, { endpoint: {} }, { requireApiKey: true }, { authMode: "chatgpt" }, { configDir: "isolated" }]) {

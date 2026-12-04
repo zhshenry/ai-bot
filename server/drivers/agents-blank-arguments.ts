@@ -62,5 +62,5 @@ export function dropBlankArguments(name: string, input: Json): Json {
   const keys = Object.hasOwn(BLANK_MEANS_LEFT_OUT, name) ? BLANK_MEANS_LEFT_OUT[name] : undefined;
   const given = keys ? withoutBlank(input, keys, blankText) : input;
   // append and prefer never use old_text, so a blank or null one there is only "not given".
-  return name === "memory_update" && (input.action === "append" || input.action === "prefer") ? withoutBlank(given, ["old_text"]) : given;
+  return name === "memory_update" && input.action === "append" ? withoutBlank(given, ["old_text"]) : given;
 }

@@ -59,7 +59,7 @@ export function DetailsTab({ bot, derived, onOpen, onOpenFiles }: {
   const skills = useManagedSkills(bot);
   const memory = useMemoryDoc(bot);
   const skillsOn = skills.skills.filter(skill => skillSwitchOn(skill) && !isRetiredWorkflowSource(skill.source)).length;
-  const remembers = memory.docs ? panelMemoryNotes(memory.docs).length > 0 || Boolean(memory.thread?.text.trim()) : null;
+  const remembers = memory.docs ? panelMemoryNotes(memory.docs).length > 0 : null;
   const memoryValue = bot.memoryEnabled === false ? t("botPanel.memory.off") : remembers === false || (remembers === null && memory.error) ? t("botPanel.memory.nothingYet") : undefined;
   const dispatch = useStoreDispatch();
   // While a blank chat is open the chat shows it, not the conversation it covers: the Model and Reasoning rows show and

@@ -1,0 +1,206 @@
+{
+  "status": "passed",
+  "checks": [
+    "actual application is healthy, nonblank, and shows localized CLI/Desktop cards with stable IDs",
+    "mouse clicks connect both sources independently; original IDs use Grok Build 2.x and the isolated .grok configuration",
+    "Desktop path editor retains the unified engine path and cancels with Escape",
+    "430px layout keeps single-line full-title tooltips and expanded long paths without horizontal overflow",
+    "English dark cards retain the new names and independent disconnection",
+    "no renderer errors, obscured controls, or provider tasks during discovery and connection"
+  ],
+  "environment": {
+    "scope": "isolated real app renderer and HTTP API; owned CLI and Desktop paths mapped to repository fake ACP; no vendor account tasks",
+    "browser": "Browser plugin not available; repository Electron/CDP helper",
+    "build": ".aibot-scratch/build/ui-grok-build-20261205"
+  },
+  "screenshots": [
+    "cards-zh-wide.png",
+    "cards-zh-narrow.png",
+    "cards-en-dark.png"
+  ],
+  "page": {
+    "url": "http://127.0.0.1:20772",
+    "title": "AI Bot",
+    "health": {
+      "app": "ai-bot",
+      "version": "0.2.2",
+      "pid": 19896,
+      "static": true,
+      "capabilities": {
+        "guardedMessages": 1,
+        "guardedRequests": 1,
+        "guardedFullAccess": 1,
+        "guardedOnBehalfOf": 1
+      },
+      "box": "off",
+      "doctor": {
+        "at": "2026-12-04T18:02:37.096Z",
+        "version": "0.2.2",
+        "checked": 9,
+        "fixed": [],
+        "problems": [],
+        "thisStart": true
+      }
+    }
+  },
+  "programPickerLimit": "Sealed fixture disables OS Desktop discovery; scanner and DOM suites cover candidate discovery/filtering, while this UI recipe covers the pinned path editor.",
+  "geometry": [
+    {
+      "width": 332,
+      "title": "Grok Build（原 Cursor） CLI",
+      "whiteSpace": "nowrap"
+    },
+    {
+      "width": 332,
+      "title": "Grok Build（原 Cursor） Desktop",
+      "whiteSpace": "nowrap"
+    }
+  ],
+  "errors": [],
+  "launches": [
+    {
+      "source": "cli",
+      "version": "2.0.1",
+      "argv": [
+        "--version"
+      ],
+      "pid": 19896
+    },
+    {
+      "source": "desktop",
+      "version": "2.0.1",
+      "argv": [
+        "--version"
+      ],
+      "pid": 19896
+    },
+    {
+      "source": "cli",
+      "version": "2.0.1",
+      "argv": [
+        "--version"
+      ],
+      "pid": 19896
+    },
+    {
+      "source": "desktop",
+      "version": "2.0.1",
+      "argv": [
+        "--version"
+      ],
+      "pid": 19896
+    },
+    {
+      "source": "cli",
+      "version": "2.0.1",
+      "argv": [
+        "--version"
+      ],
+      "pid": 19896
+    },
+    {
+      "source": "cli",
+      "version": "2.0.1",
+      "argv": [
+        "--version"
+      ],
+      "pid": 19896
+    },
+    {
+      "source": "cli",
+      "version": "2.0.1",
+      "argv": [
+        "--version"
+      ],
+      "pid": 19896
+    },
+    {
+      "source": "desktop",
+      "version": "2.0.1",
+      "argv": [
+        "--version"
+      ],
+      "pid": 19896
+    },
+    {
+      "source": "desktop",
+      "version": "2.0.1",
+      "argv": [
+        "--version"
+      ],
+      "pid": 19896
+    },
+    {
+      "source": "desktop",
+      "version": "2.0.1",
+      "argv": [
+        "--version"
+      ],
+      "pid": 19896
+    },
+    {
+      "source": "cli",
+      "version": "2.0.1",
+      "argv": [
+        "--version"
+      ],
+      "pid": 19896
+    },
+    {
+      "source": "desktop",
+      "version": "2.0.1",
+      "argv": [
+        "--version"
+      ],
+      "pid": 19896
+    },
+    {
+      "source": "cli",
+      "version": "2.0.1",
+      "argv": [
+        "--version"
+      ],
+      "pid": 19896
+    },
+    {
+      "source": "desktop",
+      "version": "2.0.1",
+      "argv": [
+        "--version"
+      ],
+      "pid": 19896
+    },
+    {
+      "source": "cli",
+      "version": "2.0.1",
+      "argv": [
+        "--version"
+      ],
+      "pid": 19896
+    },
+    {
+      "source": "cli",
+      "version": "2.0.1",
+      "argv": [
+        "--version"
+      ],
+      "pid": 19896
+    },
+    {
+      "source": "cli",
+      "version": "2.0.1",
+      "argv": [
+        "--version"
+      ],
+      "pid": 19896
+    },
+    {
+      "source": "desktop",
+      "version": "2.0.1",
+      "argv": [
+        "--version"
+      ],
+      "pid": 19896
+    }
+  ]
+}

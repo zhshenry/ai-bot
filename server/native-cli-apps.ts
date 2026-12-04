@@ -1,7 +1,7 @@
 import { isNativeConnection, NATIVE_APPS } from "../shared/native-cli.ts";
 import type { AnyProviderDriver, DriverCreateInput, InstanceConfigMap, RuntimeEvent, SendTurnInput } from "./contracts.ts";
 import type { ChatToolResult } from "./drivers/chat-mcp-tools.ts";
-import { withNativeCli } from "./native-cli-provider.ts";
+import { createNativeCliInstance } from "./native-cli-provider.ts";
 import { nativeAppPrograms } from "./native-apps.ts";
 
 type Request = Extract<RuntimeEvent, { type: "request.opened" }>;
@@ -30,7 +30,7 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
       const input = { instanceId: id, displayName: definition.name, environment: entry.environment ?? {}, enabled: true,
         nativeConfig: true, config: driver.decodeConfig(entry.config) } as DriverCreateInput<{ cli: string }>;
       input.config = { ...input.config, cli: nativeAppPrograms(definition, input.config.cli, input.environment)[0] ?? "" };
-      const created = await driver.create(input), instance = withNativeCli(created, input, driver);
+      const instance = await createNativeCliInstance(input, driver, driverFor);
       const threadId = crypto.randomUUID();
       let unsubscribe = () => {}, output = "", notice = "";
       let cancelled!: () => void;

@@ -5,7 +5,8 @@ import { createElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Bot, Group } from "@/state/store";
+import type { Bot, Group, InstanceInfo } from "@/state/store";
+import { IMAGE_INPUT_STATES, PI_AGENT_DRIVER } from "../../shared/pi-agent";
 import { restoreComposerDraft } from "@/lib/drafts";
 import { setCallMode } from "@/lib/call-mode";
 import { userBubbleTone } from "@/lib/user-bubble-tone";
@@ -20,12 +21,13 @@ const fixture = vi.hoisted(() => ({
   groupCall: null as Record<string, unknown> | null,
   liveCall: null as unknown,
   config: undefined as unknown,
+  instances: null as InstanceInfo[] | null,
 }));
 const ENGINE = "claude-3f0c2b1e-9d1a-4c55-8a51-0a3a6f1e2b7c";
 vi.mock("@/state/store", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/state/store")>();
   return { ...original, useStore: () => ({
-    state: { ...original.initialState, config: fixture.config ?? original.initialState.config, bots: [bot, peer], liveCall: fixture.liveCall, instances: [{
+    state: { ...original.initialState, config: fixture.config ?? original.initialState.config, bots: [bot, peer], liveCall: fixture.liveCall, instances: fixture.instances ?? [{
       instanceId: ENGINE, driverKind: "claudeAgent", displayName: "Claude", capabilities: { agentsMcp: fixture.agentsMcp },
     }] },
     dispatch: fixture.dispatch,
@@ -89,6 +91,7 @@ beforeEach(() => {
   fixture.agentsMcp = true;
   fixture.liveCall = null;
   fixture.config = undefined;
+  fixture.instances = null;
   setCallMode("turns");
   fixture.call = null;
   fixture.groupCall = null;
@@ -109,6 +112,25 @@ afterEach(() => {
 });
 
 describe("the Simple composer in a bot chat", () => {
+  it.each(IMAGE_INPUT_STATES.flatMap((support) => [{ support, group: false }, { support, group: true }]))("uses the selected Pi model's $support image declaration for an image draft (room: $group)", ({ support, group }) => {
+    fixture.instances = [{ instanceId: ENGINE, driverKind: PI_AGENT_DRIVER, displayName: "Pi", snapshot: { state: "available" },
+      capabilities: { images: true }, models: { default: "other", options: [{ id: "chosen", label: "Chosen" }, { id: "other", label: "Other" }] },
+      modelConnection: { url: "https://model.example/v1", protocol: "openai-completions", hasKey: false, models: ["chosen", "other"],
+        imageInput: { chosen: support, other: "supported" }, contextWindow: 128_000, maxTokens: 16_384 } }];
+    const chosen = { ...bot, modelSelection: { instanceId: ENGINE, model: "chosen" } };
+    const other = { ...peer, modelSelection: { instanceId: ENGINE, model: "other" } };
+    const draftId = group ? `group:${room.id}:${room.threadId}` : `bot:${bot.id}:${bot.threadId}`;
+    restoreComposerDraft(draftId, { text: "Read this image", attachments: [{ kind: "image", id: "picture", path: "/fixture.png", name: "fixture.png", mime: "image/png", size: 10 }] });
+    render(group ? { group: room, members: [chosen, other] } : { bot: chosen });
+    click(sendButton());
+    if (support === "supported") {
+      expect(fixture.dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: group ? "sendGroup" : "send", text: expect.stringContaining("<attached-image ") }));
+    } else {
+      expect(fixture.dispatch).toHaveBeenCalledWith({ type: "error", message: "The selected responder does not support image attachments." });
+      expect(fixture.dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: group ? "sendGroup" : "send" }));
+    }
+  });
+
   it("is one pill: a round + with conversation actions, the field, and one round button in the bot's tone", () => {
     render({ bot });
     expect(plus()?.getAttribute("aria-label")).toBe("Add");

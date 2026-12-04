@@ -259,10 +259,33 @@ it("uses the detected Desktop executable when opening native setup", async () =>
 });
 
 const desktopApps = [
-  { id: "cursor", kind: "cursorAgent", name: "Cursor", command: "cursor-agent", path: "C:\\Roaming\\Cursor\\User\\globalStorage\\anysphere.cursor-agent-worker\\agent-cli\\.local\\share\\cursor-agent\\versions\\2026.11.22-build\\index.js" },
+  { id: "cursor", kind: "cursorAgent", name: "Grok Build (formerly Cursor)", command: "cursor-agent", path: "C:\\Roaming\\Cursor\\User\\globalStorage\\anysphere.cursor-agent-worker\\agent-cli\\.local\\share\\cursor-agent\\versions\\2026.11.22-build\\index.js" },
   { id: "claude", kind: "claudeAgent", name: "Claude", command: "claude", path: "C:\\Roaming\\Claude\\claude-code\\2.1.197\\claude.exe" },
   { id: "deepseek", kind: "deepseekAgent", name: "DSH", command: "dsh", path: "C:\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin\\dsh.cmd" },
 ];
+
+it.each([
+  ["en", "Grok Build (formerly Cursor)"],
+  ["zh", "Grok Build（原 Cursor）"],
+] as const)("localizes the Grok Build cards in %s while preserving their connection IDs", async (locale, name) => {
+  setLocale(locale);
+  for (const [id, suffix] of [["cursor", "CLI"], ["cursor-desktop", "Desktop"]]) {
+    fx.instances = [instance({ instanceId: id, driverKind: "cursorAgent" })];
+    await draw();
+    const connect = cli().querySelector<HTMLButtonElement>("[data-cli-connect]")!;
+    expect(connect.getAttribute("aria-label")).toContain(`${name} ${suffix}`);
+    expect(cli().querySelector(`[title="${name} ${suffix}"]`)).not.toBeNull();
+    await act(async () => connect.click());
+    expect(fx.api).toHaveBeenLastCalledWith(`/api/instances/${id}`, { method: "PATCH", body: JSON.stringify({ cliConnected: true }) });
+  }
+});
+
+it("opens the unified Grok Build Desktop executable without a Node wrapper", async () => {
+  const path = "C:\\Roaming\\Grok Build\\User\\globalStorage\\anysphere.cursor-agent-worker\\agent-cli\\.local\\share\\grok-build\\versions\\2.0.1\\grok.exe";
+  fx.instances = [instance({ instanceId: "cursor-desktop", driverKind: "cursorAgent", cliDefault: "cursor-agent", cliCandidates: [path], install: { platform: "win32" } as InstanceInfo["install"] })];
+  await draw();await expand();await act(async () => button(t("nativeCli.terminal")).click());
+  expect(fx.terminal).toHaveBeenCalledWith(`& '${path}' login`);
+});
 
 it.each(desktopApps)("selects and validates the $name Desktop engine on its own connection card", async (app) => {
   const cliPath = `C:\\Tools\\${app.command}.exe`;

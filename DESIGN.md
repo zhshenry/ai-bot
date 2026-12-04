@@ -325,6 +325,12 @@ search capacity visible; it uses the shared menu Select and modal Layer so
 Escape closes the front dialog before Settings. Bot Details → Memory continues
 to manage that Bot's private notes. Shared skills are used for relevant tasks.
 Legacy group context stays archived and is never merged into account memory.
+Memory surfaces use one name, “Memory” / “记忆”, with “Only this Bot” / “仅这个 Bot”
+and “All Bots” / “所有 Bot” as scope labels. The Bot page edits its common and
+subject-specific records together; its All Bots row opens the existing shared-memory
+modal and Escape returns to the same Bot page. Do not show conversation-note fields
+or save-to-conversation receipts. Work preferences stay private unless explicitly shared.
+See [REL018](docs/requirements/shared/rel018-bot-memory-simplification/proposal.md).
 
 The Bot panel's scroll owner reserves a stable scrollbar gutter in both modes.
 Switching Details, Library, Computer or an inner page changes only the vertical

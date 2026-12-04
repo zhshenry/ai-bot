@@ -10,6 +10,7 @@ import { peerExchange, type ExchangeLine, type PeerLine } from "@/lib/peer-messa
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import type { Bot, Message } from "@/state/store";
+import { OpenExchangeContext } from "./HandoffExchange";
 
 /** The thread's messages, so an opened request can show its whole exchange. */
 export const PeerMessagesContext = createContext<readonly Message[]>([]);
@@ -64,10 +65,11 @@ interface PeerContext {
 /** Under an opened request: fold it again, or see the whole exchange beside the chat. */
 export function PeerOpenedActions({ onFold, ...context }: PeerContext & { onFold: () => void }) {
   const [viewing, setViewing] = useState(false);
+  const open = use(OpenExchangeContext);
   return (
     <div className="mt-1 flex items-center gap-3 pl-0.5 text-[13px] text-ink-secondary">
       <button type="button" onClick={onFold} className="hover:text-ink">{t("chat.showLess")}</button>
-      <button type="button" onClick={() => setViewing(true)} className="flex items-center gap-1 hover:text-ink" data-testid="peer-view-exchange">
+      <button type="button" onClick={() => context.peer.botId && open ? open({ kind: "pair", first: { botId: context.botId, name: context.botName }, second: { botId: context.peer.botId, name: context.peer.name } }) : setViewing(true)} className="flex items-center gap-1 hover:text-ink" data-testid="peer-view-exchange">
         <MessagesSquare size={13} />
         {t("chat.peer.viewExchange")}
       </button>

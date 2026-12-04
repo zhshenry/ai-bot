@@ -255,22 +255,22 @@ describe("capture calls", () => {
     await flushMemoryJournal(LEAD.id);
     const rows = readMemoryJournal(LEAD.id, 10).filter((row) => row.via === "capture").map((row) => `${row.path} ${row.threadId}`);
     expect(rows.sort()).toEqual(["MEMORY.md t1", "MEMORY.md t2", "memory/launch.md t2"]);
-    expect(aboutMe).toEqual(["The person is vegetarian"]);
+    expect(aboutMe).toEqual([]);
   });
 
   it("adds to About me only from the owner's own conversations, also when one call reads both", async () => {
     answer = () => JSON.stringify([
-      { from: 1, text: "The person is vegetarian", kind: "preference", evidence: "I'm vegetarian", aboutUser: true },
+      { from: 1, text: "The person lives in Lyon", kind: "fact", evidence: "I live in Lyon", aboutUser: true },
       { from: 2, text: "The person is allergic to peanuts", kind: "fact", evidence: "I'm allergic to peanuts", aboutUser: true },
     ]);
     const upkeep = loop();
-    upkeep.noteTurn(LEAD.id, "mine", { person: "Just so you know, I'm vegetarian.", bot: ACK });
+    upkeep.noteTurn(LEAD.id, "mine", { person: "Just so you know, I live in Lyon.", bot: ACK });
     upkeep.noteTurn(LEAD.id, "theirs", { person: "I'm allergic to peanuts, by the way.", bot: ACK, owner: false });
     upkeep.flushThread("mine");
     upkeep.flushThread("theirs");
     await upkeep.idle();
     expect(captures).toHaveLength(1);
-    expect(aboutMe).toEqual(["The person is vegetarian"]);
+    expect(aboutMe).toEqual(["The person lives in Lyon"]);
     expect(memory(LEAD.id)).toContain('from chat "theirs" (noticed) · The person is allergic to peanuts');
   });
 

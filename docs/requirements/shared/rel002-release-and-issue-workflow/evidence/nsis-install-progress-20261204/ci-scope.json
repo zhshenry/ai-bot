@@ -1,0 +1,28 @@
+{
+  "files": [
+    "UX-CONTRACT.md",
+    "docs/operations/release.md",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/proposal.md",
+    "electron/github-updater.test.mjs",
+    "electron/updater-coordinator.mjs",
+    "scripts/release/github-update.node-test.mjs",
+    "docs/requirements/README.md",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/nsis-install-progress-20261204.md"
+  ],
+  "scope": {
+    "areas": [
+      "everything"
+    ],
+    "checks": [
+      "behavior-evals",
+      "browser-driver",
+      "browser-identity",
+      "build",
+      "host-tests",
+      "packaged-server",
+      "release-verification",
+      "ui-smoke",
+      "windows-cua"
+    ]
+  }
+}

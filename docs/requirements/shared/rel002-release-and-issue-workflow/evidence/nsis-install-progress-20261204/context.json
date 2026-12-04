@@ -1,0 +1,62 @@
+{
+  "recordedAt": "2026-12-04T13:38:29.6556561Z",
+  "branch": "dev",
+  "base": "25c65eb84925bab7ae237c3cb4f9b53200c8ed60",
+  "node": "v24.16.0",
+  "sdkVersion": "6.8.9",
+  "sourceSha256": {
+    "electron/vendor/electron-updater.cjs": "e0f3fb8ee4a98c7a770bfddd93fd91180ef645ffc973223a95192b1e94956a7f",
+    "electron/updater-coordinator.mjs": "65e7c2159fb1c2b599313d3bb344d18393068cf6e7647bd8558ff69780281a01",
+    "scripts/release/github-update.node-test.mjs": "cc53e266c0ab241b50fa4b4ef417b1b78e693573f5db5d240d3e5b08e856a177",
+    "electron/github-updater.test.mjs": "17b3651eff22e9e32b4a30a2b57e5dc401515f14b5a34fba2d1f22cf6f8b4a58",
+    "electron-builder.yml": "d06e47ae244b496152438b5682ba90337ca490d294794b535efd619772ccab84"
+  },
+  "before": {
+    "sdk": {
+      "log": "sdk-before.log",
+      "passed": 3,
+      "failed": 8,
+      "tests": 11
+    },
+    "host": {
+      "log": "host-before.log",
+      "passed": 12,
+      "failed": 1,
+      "tests": 13
+    }
+  },
+  "after": {
+    "lint": {
+      "exitCode": 0,
+      "log": "lint-final.log"
+    },
+    "node": {
+      "skipped": 0,
+      "log": "node-final.log",
+      "passed": 86,
+      "failed": 0,
+      "tests": 86
+    },
+    "vitest": {
+      "log": "vitest-after.log",
+      "passed": 159,
+      "failed": 0,
+      "tests": 159,
+      "files": 4
+    },
+    "docs": {
+      "failed": 0,
+      "files": 1,
+      "passed": 6,
+      "log": "docs-after.log",
+      "tests": 6
+    }
+  },
+  "installBoundary": "Real bundled NsisUpdater builds command arguments; process spawning is replaced by a fixture. No real NSIS installer or live application data used.",
+  "untested": [
+    "Real NSIS window visibility",
+    "Installed automatic relaunch and data preservation",
+    "Complete Windows candidate gates"
+  ],
+  "released": false
+}

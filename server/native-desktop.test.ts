@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { nativeCliInstallationSource } from "../shared/native-cli.ts";
+import { cursorDesktopNode, nativeCliInstallationSource } from "../shared/native-cli.ts";
 import { findCliCandidates, resolveCliSpawn, whichWin } from "./env-path.ts";
 import { nativeDesktopCandidates, orderNativeCandidates, resetNativeDesktopCache, scanNativeDesktop } from "./native-desktop.ts";
 import { distrustHomePrograms } from "./bot-box/program-trust.ts";
@@ -27,6 +27,24 @@ beforeEach(() => { root = mkdtempSync(join(tmpdir(), "ai-bot-native-desktop-"));
 afterEach(() => { vi.restoreAllMocks();vi.unstubAllEnvs();resetNativeDesktopCache();rmSync(root, { recursive: true, force: true }); });
 
 describe("Windows desktop task engines", () => {
+  it("finds Grok Build product and cache directories without losing legacy Cursor builds", () => {
+    const legacy = cursor();
+    const unified = executable(join(env().APPDATA, "Grok Build", "User", "globalStorage", "anysphere.cursor-agent-worker", "agent-cli", ".local", "share", "grok-build", "versions", "2.0.1", "grok.exe"));
+    const nodeBuild = join(env().APPDATA, "GrokBuild", "User", "globalStorage", "anysphere.cursor-agent-worker", "agent-cli", ".local", "share", "cursor-agent", "versions", "2026.12.05-new");
+    executable(join(nodeBuild, "node.exe"));const script = executable(join(nodeBuild, "index.js"));
+    expect(scanNativeDesktop(env(), "win32").cursorAgent).toEqual([unified, script, legacy]);
+    for (const program of [unified, script]) expect(nativeCliInstallationSource("cursorAgent", program)).toBe("desktop");
+    expect(orderNativeCandidates("cursor-agent", [legacy, unified, script])).toEqual([unified, script, legacy]);
+    expect(nativeCliInstallationSource("cursorAgent", join(env().APPDATA, "Grok Build", "Grok Build.exe"))).toBe("cli");
+  });
+
+  it("ignores incomplete and temporary Grok Build downloads", () => {
+    const versions = join(env().APPDATA, "Grok Build", "User", "globalStorage", "anysphere.cursor-agent-worker", "agent-cli", ".local", "share", "grok-build", "versions");
+    executable(join(versions, "2.0.1", "index.js"));
+    executable(join(versions, ".tmp-download", "grok.exe"));
+    expect(scanNativeDesktop(env(), "win32").cursorAgent).toEqual([]);
+  });
+
   it("finds Cursor's cached Agent build, both Claude desktop data layouts and the DSH dispatcher", () => {
     const agent = cursor(), code = claude(), msixCode = claude("2.1.196", true), command = dsh();
     expect(scanNativeDesktop(env(), "win32")).toEqual({ cursorAgent: [agent], claudeAgent: [code, msixCode], deepseekAgent: [command] });
@@ -56,6 +74,11 @@ describe("Windows desktop task engines", () => {
 });
 
 describe("desktop selection and launching", () => {
+  it.skipIf(process.platform !== "win32")("launches a bundled Grok Build executable directly", () => {
+    const program = executable(join(env().APPDATA, "Grok Build", "User", "globalStorage", "anysphere.cursor-agent-worker", "agent-cli", ".local", "share", "grok-build", "versions", "2.0.1", "grok.exe"));
+    expect(resolveCliSpawn(program, ["agent", "stdio"], { PATH: "" })).toEqual({ command: program, args: ["agent", "stdio"] });
+    expect(cursorDesktopNode(program)).toBeUndefined();
+  });
   it("prefers standalone CLIs, preserves their PATH order, and removes duplicate Windows paths", () => {
     for (const [name, desktop] of [["claude", claude()], ["cursor-agent", cursor()], ["dsh", dsh()]]) {
       const cli = join(root, "first", `${name}.cmd`), second = join(root, "second", `${name}.exe`);

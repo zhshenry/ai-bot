@@ -15,7 +15,7 @@ it("recalls, captures, suggests, forgets and tidies a bot's memory", async () =>
   const future = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
   writeFileSync(routes, JSON.stringify({
     [CAPTURE_MARKER]: JSON.stringify([
-      { text: "The person is vegetarian", kind: "preference", evidence: "I'm vegetarian", aboutUser: true, confidence: 0.9 },
+      { text: "The person lives in Pune", kind: "fact", evidence: "I live in Pune", aboutUser: true, confidence: 0.9 },
       { text: "The person has exams this weekend", kind: "fact", evidence: "I have exams this weekend", until: future, aboutUser: true, confidence: 0.9 },
       { text: "The account balance is -10", kind: "fact", evidence: "The account balance is -10", confidence: 0.9 },
       { text: "The person loves Irani cafes", kind: "preference", evidence: "I love Irani cafes", topic: "food", topicAliases: ["restaurants", "cafes"], confidence: 0.9 },
@@ -60,7 +60,7 @@ it("recalls, captures, suggests, forgets and tidies a bot's memory", async () =>
     await expect.poll(async () => (await api("/api/routines")).runs.find((entry: any) => entry.id === run.id)?.status,
       { timeout: 20_000 }).toBe("completed");
     await new Promise((resolve) => setTimeout(resolve, 2_500));
-    expect((await memoryFile(scheduled.id)).text).not.toContain("The person is vegetarian");
+    expect((await memoryFile(scheduled.id)).text).not.toContain("The person lives in Pune");
     expect((await api("/api/profile/learned")).learned).toEqual([]);
 
     await api(`/api/bots/${bot.id}/memory/file`, "PUT", { path: "memory/dining.md", text: "---\ntitle: Dining\naliases: [food, restaurants, lunch]\n---\n- Loves pasta, hates olives\n" });
@@ -106,20 +106,20 @@ it("recalls, captures, suggests, forgets and tidies a bot's memory", async () =>
     expect(withExpired).toContain("Prefers short replies");
 
     await api(`/api/bots/${bot.id}/memory/tidy`, "POST", undefined, 409);
-    await turn(bot.id, bot.threadId, "Just so you know, I'm vegetarian and I have exams this weekend. The account balance is -10. I love Irani cafes.");
+    await turn(bot.id, bot.threadId, "Just so you know, I live in Pune and I have exams this weekend. The account balance is -10. I love Irani cafes.");
     await new Promise((resolve) => setTimeout(resolve, 2_500));
-    expect((await memoryFile(bot.id)).text).not.toContain("The person is vegetarian");
+    expect((await memoryFile(bot.id)).text).not.toContain("The person lives in Pune");
 
     await api("/api/config", "PUT", { memory: { captureQuietMs: 5_000 } });
     await api(`/api/bots/${bot.id}`, "PATCH", { memoryUpkeep: true });
-    await turn(bot.id, bot.threadId, "Just so you know, I'm vegetarian and I have exams this weekend. The account balance is -10. I love Irani cafes.");
-    expect((await memoryFile(bot.id)).text).not.toContain("The person is vegetarian");
+    await turn(bot.id, bot.threadId, "Just so you know, I live in Pune and I have exams this weekend. The account balance is -10. I love Irani cafes.");
+    expect((await memoryFile(bot.id)).text).not.toContain("The person lives in Pune");
     await api(`/api/bots/${bot.id}`, "PATCH", { memoryUpkeep: false, browser: "invalid" }, 400);
     expect(await api(`/api/bots/${bot.id}/memory/upkeep`)).toMatchObject({ enabled: true });
-    await expect.poll(async () => (await memoryFile(bot.id)).text, { timeout: 20_000 }).toContain("The person is vegetarian");
+    await expect.poll(async () => (await memoryFile(bot.id)).text, { timeout: 20_000 }).toContain("The person lives in Pune");
     await api("/api/config", "PUT", { memory: { captureQuietMs: 1_000 } });
     const captured = (await memoryFile(bot.id)).text;
-    expect(captured).toMatch(/- \d{4}-\d{2}-\d{2} · from chat "[^"]*" \(noticed\) · The person is vegetarian/);
+    expect(captured).toMatch(/- \d{4}-\d{2}-\d{2} · from chat "[^"]*" \(noticed\) · The person lives in Pune/);
     expect(captured).toContain(`The person has exams this weekend · until ${future}`);
     expect(captured).toContain("The account balance is -10");
     const food = (await memoryFile(bot.id, "memory/food.md")).text;
@@ -142,11 +142,11 @@ it("recalls, captures, suggests, forgets and tidies a bot's memory", async () =>
     expect((await memoryFile(bot.id)).text.match(/The account balance is -10/g)).toHaveLength(1);
 
     const { learned } = await api<{ learned: Array<{ id: string; text: string; botName: string }> }>("/api/profile/learned");
-    expect(learned.map((f) => f.text)).toEqual(["The person is vegetarian"]);
-    expect((await api("/api/config")).profile.aboutMe).toMatch(/- \d{4}-\d{2}-\d{2} · learned by Memo · The person is vegetarian/);
-    expect(JSON.stringify(await api(`/api/bots/${bot.id}/system-prompt`))).toContain("learned by Memo · The person is vegetarian");
+    expect(learned.map((f) => f.text)).toEqual(["The person lives in Pune"]);
+    expect((await api("/api/config")).profile.aboutMe).toMatch(/- \d{4}-\d{2}-\d{2} · learned by Memo · The person lives in Pune/);
+    expect(JSON.stringify(await api(`/api/bots/${bot.id}/system-prompt`))).toContain("learned by Memo · The person lives in Pune");
     const removed = await api<{ aboutMe: string }>(`/api/profile/learned/${learned[0]!.id}/remove`, "POST");
-    expect(removed.aboutMe).not.toContain("vegetarian");
+    expect(removed.aboutMe).not.toContain("lives in Pune");
     await api(`/api/profile/learned/${learned[0]!.id}/remove`, "POST", undefined, 404);
 
     const current = (await memoryFile(bot.id)).text.split("\n").filter((line) => /^- \d{4}/.test(line));

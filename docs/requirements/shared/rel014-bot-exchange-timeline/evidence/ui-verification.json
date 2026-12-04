@@ -1,0 +1,65 @@
+{
+  "browser": "Installed Playwright 1.62.1 and Chrome",
+  "previewUrl": "http://127.0.0.1:5173/__rel014.html",
+  "viewports": [
+    {
+      "width": 1536,
+      "height": 1024,
+      "summary": "与\n小历\n写手\n测试\n往来 6 条消息"
+    },
+    {
+      "width": 720,
+      "height": 900,
+      "summary": "与\n小历\n写手\n测试\n往来 6 条消息"
+    },
+    {
+      "width": 520,
+      "height": 900,
+      "summary": "与\n3 位 Bot\n往来 6 条消息"
+    }
+  ],
+  "errors": [],
+  "participantMenu": "- menu \"查看双方往来\":\n  - menuitem \"小历\"\n  - menuitem \"写手\"\n  - menuitem \"测试\"",
+  "draftRestored": true,
+  "focusRestored": true,
+  "narrowParticipantSelection": true,
+  "keyboardNavigation": true,
+  "scrollRestored": {
+    "before": 237,
+    "after": 237
+  },
+  "resizedReturnFocus": true,
+  "rightPanelsPreserved": {
+    "before": {
+      "profile": {
+        "x": 816,
+        "y": 0,
+        "width": 320,
+        "height": 1024
+      },
+      "computer": {
+        "x": 1136,
+        "y": 0,
+        "width": 400,
+        "height": 1024
+      }
+    },
+    "after": {
+      "profile": {
+        "x": 816,
+        "y": 0,
+        "width": 320,
+        "height": 1024
+      },
+      "computer": {
+        "x": 1136,
+        "y": 0,
+        "width": 400,
+        "height": 1024
+      }
+    }
+  },
+  "lightTheme": true,
+  "horizontalOverflow": false,
+  "ok": true
+}

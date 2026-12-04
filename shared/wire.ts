@@ -438,6 +438,10 @@ export const EXCERPT_SUMMARY_HEADER = "Historical excerpts in chronological orde
 
 /** One transcript line, serialized as stored. */
 export interface WireMessage extends ServerTextLine, HelperIntroField, SetupCardFields, WaitLineField, CheckBackLineField, HandoffStatusField, BugReportField {
+  /** Server-recorded delivery, shared by both Bot timelines. */
+  botExchange?: import("./bot-exchange.ts").BotExchangeRef;
+  /** Harness continuation, retained in execution history. */
+  runRecovery?: { by: "system" | "bot"; botId?: string };
   roomRequest?: { id: string; phase: "request" | "result" };
   id: string;
   role: "bot" | "user";
@@ -569,7 +573,7 @@ export interface WireMessage extends ServerTextLine, HelperIntroField, SetupCard
    * conversation (coordinate_bots, start_thread). `incident`: the line is a
    * Team incidents report about that bot's thread
    * in `threadId`, not its words; `notified`: the person was already buzzed. */
-  peerAsk?: { botId: string; name: string; unattended?: boolean; incident?: { threadId: string; notified?: boolean } };
+  peerAsk?: { botId: string; name: string; unattended?: boolean; recovery?: WireMessage["runRecovery"]; incident?: { threadId: string; notified?: boolean } };
   /** One reaction per person (shared/reactions.ts REACTIONS). `by` is "user"
    * on a workspace one person uses, otherwise that person's opaque key, the
    * one GET /api/auth/session returns as `reactor`. `name` is attribution

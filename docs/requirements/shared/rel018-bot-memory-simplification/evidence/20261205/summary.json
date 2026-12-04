@@ -1,0 +1,61 @@
+{
+  "tests": {
+    "files": 31,
+    "passed": 591,
+    "failed": 2,
+    "skipped": 3
+  },
+  "failures": [
+    {
+      "name": "resolveMemoryPath refuses a topic file that is a symlink out of the workspace",
+      "reason": "Error: EPERM: operation not permitted, symlink 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-memory-outside-yjMgPt\\secret.txt' -> 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-yx6JNe\\.aibot\\workspaces\\store-bot-93592-1\\memory\\leak.md'"
+    },
+    {
+      "name": "resolveMemoryPath refuses when MEMORY.md itself is a symlink",
+      "reason": "Error: EPERM: operation not permitted, symlink 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-memory-outside-yjMgPt\\elsewhere.md' -> 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-yx6JNe\\.aibot\\workspaces\\store-bot-93592-4\\MEMORY.md'"
+    }
+  ],
+  "skipped": [
+    "captures a turn that was still waiting when the server stopped, after the next start",
+    "documents refuses to write or delete a file it cannot read",
+    "workspace fails the write, changing nothing, when the archive exists but cannot be read"
+  ],
+  "ui": {
+    "status": "passed",
+    "environment": "Isolated fixture and Electron profile. Browser plugin not available; existing repository Electron/CDP verification flow.",
+    "checks": [
+      "Only this Bot and topic details render on the same page; real typing persists both files. No conversation notes field.",
+      "All Bots opens the existing isolated modal, displays only shared entries and persists a shared edit.",
+      "430px daylight and midnight fit the viewport. Escape closes only the front modal and preserves the Bot memory page.",
+      "Correct page identity, meaningful content, no framework overlay, no runtime or console errors."
+    ],
+    "screenshots": [
+      "private-desktop.png",
+      "shared-desktop.png",
+      "shared-430-daylight.png",
+      "shared-430-midnight.png",
+      "private-430-midnight.png"
+    ],
+    "identity": {
+      "url": "http://127.0.0.1:22308/",
+      "title": "AI Bot"
+    },
+    "console": {
+      "errors": [],
+      "logs": [],
+      "overlay": false
+    }
+  },
+  "checks": {
+    "typecheck": "passed",
+    "i18n": "passed",
+    "lint": "passed",
+    "build": "passed",
+    "wire_changed_tools": [
+      "memory_update",
+      "propose_team_memory"
+    ],
+    "packaged_server": "passed"
+  },
+  "release": "not requested; dev only"
+}

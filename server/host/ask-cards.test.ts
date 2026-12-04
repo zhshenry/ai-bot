@@ -180,7 +180,7 @@ describe("a teammate's NEEDS INPUT question", () => {
 });
 
 describe("at Full access a teammate's question goes to its requester", () => {
-  it("shows who decides, in place of the line, with no chip and no notification, and then what was picked and by whom", () => {
+  it("shows who decides, retains the question card and records the question without a notification", () => {
     const w = world({ inboxThread: "inbox" });
     w.say("work", `Checked.\nNEEDS INPUT: CSV or Excel?\nDefault: CSV`);
     const node = w.node({ decide: { default: "CSV" }, question: "CSV or Excel?\nDefault: CSV" });
@@ -189,10 +189,11 @@ describe("at Full access a teammate's question goes to its requester", () => {
     expect(w.rows("work")[0]!.text).toBe("Checked.");
     expect(card()).toMatchObject({ subtitle: "CSV or Excel?", options: [], answered: "answer", answeredBy: { kind: "bot", name: "Scout" } });
     expect(card().answeredText).toBeUndefined();
-    expect(w.rows("inbox")).toEqual([]);
+    expect(w.rows("inbox")).toEqual([expect.objectContaining({ text: "CSV or Excel?", botExchange: expect.objectContaining({ id: "needs-input-as_1-1-question", from: expect.objectContaining({ botId: "ledger" }) }) })]);
     expect(w.notified).toEqual([]);
     w.cards.park(node, "CSV or Excel?\nDefault: CSV", true);
     expect(w.rows("work").filter((row) => row.card)).toHaveLength(1);
+    expect(w.rows("inbox")).toHaveLength(1);
 
     w.cards.decided({ ...node, status: "queued", answer: "CSV", answeredBy: { kind: "default" } }, "Ledger");
     expect(card()).toMatchObject({ answered: "answer", answeredText: "CSV", answeredBy: { kind: "bot", name: "Ledger" } });
@@ -209,6 +210,28 @@ describe("at Full access a teammate's question goes to its requester", () => {
     const card = w.rows("work").find((row) => row.card)!.card!;
     expect(card).toMatchObject({ answered: "unavailable", dismissed: true, stopped: true });
     expect(card.answeredBy).toBeUndefined();
+  });
+
+  it("records the requester's answer once and keeps the original question card available", () => {
+    const w = world();
+    const node = w.node({ decide: {}, question: "CSV or Excel?" });
+    w.cards.park(node, "CSV or Excel?");
+    const answered = { ...node, answer: "CSV", answeredBy: { kind: "bot", botId: "scout" } } as HandoffView;
+    w.cards.decided(answered, "Scout");
+    w.cards.decided(answered, "Scout");
+    expect(w.rows("work").find((row) => row.card)?.card).toMatchObject({ answeredText: "CSV", answeredBy: { kind: "bot", name: "Scout" } });
+    const originals = w.rows("work").filter((row) => row.botExchange?.source?.messageId === row.id);
+    expect(originals).toEqual([expect.objectContaining({ text: "CSV", botExchange: expect.objectContaining({ id: "needs-input-as_1-1-answer", from: expect.objectContaining({ botId: "scout" }) }) })]);
+    expect(w.rows("inbox").filter((row) => row.botExchange)).toHaveLength(2);
+  });
+
+  it("keeps private questions and the requester's answer out of the shared pair record", () => {
+    const w = world({ privateThreads: ["work"] });
+    const node = w.node({ decide: {} });
+    w.cards.park(node, "Private question");
+    w.cards.decided({ ...node, answer: "Private answer", answeredBy: { kind: "bot", botId: "scout" } } as HandoffView, "Scout");
+    expect(w.rows("inbox")).toEqual([]);
+    expect(w.rows("work").some((row) => row.botExchange)).toBe(false);
   });
 
   it("offers the default a person's question names as a one-tap choice", () => {

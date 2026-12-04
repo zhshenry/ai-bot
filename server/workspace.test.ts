@@ -502,8 +502,9 @@ describe("workspace", () => {
     expect(REMEMBER_AND_FORGET).toContain("carrying into the new text whatever in the old entry still holds");
     expect(REMEMBER_AND_FORGET).toContain("pass its until date again");
     // a preference for all their bots is saved once, never passed on to each bot
-    expect(REMEMBER_AND_FORGET).toContain("saved once with memory_update action prefer");
-    expect(REMEMBER_AND_FORGET).toContain("Never pass it on to each bot.");
+    expect(REMEMBER_AND_FORGET).toContain("private to this Bot");
+    expect(REMEMBER_AND_FORGET).toContain("Only when the person explicitly asks all Bots to share");
+    expect(REMEMBER_AND_FORGET).not.toContain("action prefer");
   });
 
   it("requires explicit remove to delete a memory passage", () => {

@@ -9,6 +9,7 @@ import { DATA_DIR } from "../config.ts";
 import type { ModelSelection } from "../contracts.ts";
 import { json, readBody } from "../harness/http.ts";
 import { messagePages, pageSize } from "../host/message-pages.ts";
+import { botExchangeRef, recordBotExchange } from "../host/bot-exchange.ts";
 import { closeMessageDb, importThread } from "../message-db.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { CLIENT_ALLOW } from "../request-auth.ts";
@@ -30,10 +31,10 @@ afterEach(async () => {
   await Promise.all(servers.splice(0).map((server) => new Promise((done) => server.close(done))));
 });
 
-async function serve(store: Store, hidden: string): Promise<string> {
+async function serve(store: Store, hidden: string, hiddenThread = ""): Promise<string> {
   const deps = {
     store, viewerFor: () => ({}),
-    visibleTo: () => ({ everything: true, bot: (id: string) => id !== hidden, group: () => true, thread: () => true, sections: () => [] }),
+    visibleTo: () => ({ everything: true, bot: (id: string) => id !== hidden, group: () => true, thread: (id: string) => id !== hiddenThread, sections: () => [] }),
     workspaceAccess: () => null, desktopMutationToken: () => undefined, companionMutationToken: () => undefined, cliOwnerToken: () => undefined,
     groupUsageReader: { refresh: () => {} },
     pageSize, defaultPage: 50, ...messagePages(store),
@@ -81,6 +82,42 @@ describe("GET /api/bots/:id", () => {
     const allowed = (path: string) => CLIENT_ALLOW.some((rule) => rule.methods.includes("GET") && rule.path.test(path));
     expect(allowed("/api/bots")).toBe(true);
     expect(allowed("/api/bots/bot-1")).toBe(true);
+  });
+});
+
+describe("GET /api/bots/:first/exchanges/:second", () => {
+  it("serves a delivered original and rejects conflicting, empty or invalid cursors", async () => {
+    const store = new Store(() => sonnet);
+    const first = store.createBot({ name: "First" }, { seedMessages: false });
+    const second = store.createBot({ name: "Second" }, { seedMessages: false });
+    const original = store.appendMessage(second.threadId, { role: "user", kind: "text", text: "Check the build" });
+    recordBotExchange(store, { ref: botExchangeRef("delivered", "request", first, second), threadId: second.threadId, message: original, mirrorThreadId: first.threadId });
+    const base = await serve(store, "");
+    const path = `/api/bots/${first.id}/exchanges/${second.id}`;
+    const result = await fetch(`${base}${path}?around=delivered`);
+    expect(result.status).toBe(200);
+    expect(await result.json()).toMatchObject({ messages: [{ id: "delivered", text: "Check the build", threadId: second.threadId, messageId: original.id }], hasEarlier: false, hasLater: false });
+    for (const query of ["around=delivered&before=delivered", "around=", "limit=0", "limit=101", "limit=1.5"]) {
+      expect((await fetch(`${base}${path}?${query}`)).status).toBe(400);
+    }
+    expect((await fetch(`${base}${path}?around=missing`)).status).toBe(404);
+    expect(CLIENT_ALLOW.some((rule) => rule.methods.includes("GET") && rule.path.test(path))).toBe(true);
+    expect(CLIENT_ALLOW.some((rule) => rule.methods.includes("POST") && rule.path.test(path))).toBe(false);
+  });
+
+  it("keeps hidden Bots and hidden source conversations unreadable even when the mirror is visible", async () => {
+    const store = new Store(() => sonnet);
+    const first = store.createBot({ name: "First" }, { seedMessages: false });
+    const second = store.createBot({ name: "Second" }, { seedMessages: false });
+    const original = store.appendMessage(second.threadId, { role: "user", kind: "text", text: "Private original" });
+    recordBotExchange(store, { ref: botExchangeRef("private", "request", first, second), threadId: second.threadId, message: original, mirrorThreadId: first.threadId });
+    const path = `/api/bots/${first.id}/exchanges/${second.id}`;
+    const hiddenBot = await serve(store, second.id);
+    expect((await fetch(`${hiddenBot}${path}`)).status).toBe(404);
+    const hiddenThread = await serve(store, "", second.threadId);
+    const result = await fetch(`${hiddenThread}${path}`);
+    expect(await result.json()).toEqual({ messages: [], hasEarlier: false, hasLater: false });
+    expect((await fetch(`${hiddenThread}${path}?around=private`)).status).toBe(404);
   });
 });
 
