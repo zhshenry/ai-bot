@@ -85,3 +85,7 @@ node --experimental-strip-types scripts/verify-context-budget.ts --max-skills
 ## 后续候选门禁
 
 本轮已经完成上述本地实现与专项验证。尚未执行完整 Windows 候选回归、NSIS 安装／跨版本升级、真实供应商 token 校准及自然语言任务质量对照；发布时按当前规范执行。专项成功不等于这些项目通过，也不代表个人账号和真实外部服务已经验证。
+
+## dev 整合回归（2026-12-04）
+
+统一分支时扩展运行完整 `server/index.test.ts`，发现 5 项仍把共享登录规则算在 browser／computer 段落；修订预期后原 5 项通过，保留实际直接／房间请求中的完整规则及唯一性检查。同步移除分片权重中已退役的 phone-claim 用例引用。详见 [整合记录](../rel002-release-and-issue-workflow/branch-consolidation-20261204.md#整合验证)。本次补齐测试与生成产物，没有改变登录权限或新增压缩实现。

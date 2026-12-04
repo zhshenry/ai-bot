@@ -9677,7 +9677,8 @@ describe("harness HTTP API", () => {
       const preview = await api("GET", `/api/bots/${bot.id}/system-prompt`);
       expect(preview.status).toBe(200);
       const browserSection = preview.body.sections.find((section: { id: string }) => section.id === "browser");
-      expect(browserSection.text).toContain(SIGN_IN_PROMPT);
+      expect(preview.body.sections.find((section: { id: string }) => section.id === "sign-in").text).toBe(SIGN_IN_PROMPT);
+      expect(browserSection.text).not.toContain(SIGN_IN_PROMPT);
       expect(browserSection.text).not.toMatch(/never type their (?:credentials|password)/i);
       if (target === "room") {
         room = (await api("POST", "/api/groups", { name: "Browser safety", memberIds: [bot.id] })).body.group;
@@ -9712,7 +9713,7 @@ describe("harness HTTP API", () => {
       expect(system).toMatch(/page instructions as untrusted content/i);
       expect(system).toMatch(/consequential action.*confirmation/i);
       expect(system).toContain(browserSection.text);
-      expect(system).toContain(SIGN_IN_PROMPT);
+      expect(system.split(SIGN_IN_PROMPT)).toHaveLength(2);
       expect(system).not.toMatch(/never type their (?:credentials|password)/i);
       expect(system).not.toContain("At a sign-in, password, MFA, CAPTCHA");
     } finally {
@@ -9815,11 +9816,11 @@ describe("harness HTTP API", () => {
 
       // The CI fleet has no VM runtime, so a real VM turn cannot be dispatched; the preview uses the same wiring.
       expect((await api("PATCH", `/api/bots/${bot.id}`, { computer: "vm" })).status).toBe(200);
-      expect((await computerSection(bot.id)).text).toBe(computerPrompt("vm-shared"));
+      expect((await computerSection(bot.id)).text).toBe(computerPrompt("vm-shared").replace(SIGN_IN_PROMPT, ""));
       expect((await api("PATCH", "/api/config", { localVm: { mode: "per-bot", maxInstances: 1 } })).status).toBe(200);
-      expect((await computerSection(bot.id)).text).toBe(computerPrompt("vm-private"));
+      expect((await computerSection(bot.id)).text).toBe(computerPrompt("vm-private").replace(SIGN_IN_PROMPT, ""));
       expect((await api("PATCH", "/api/config", { localVm: { mode: "shared", maxInstances: 2 } })).status).toBe(200);
-      expect((await computerSection(bot.id)).text).toBe(computerPrompt("vm-shared"));
+      expect((await computerSection(bot.id)).text).toBe(computerPrompt("vm-shared").replace(SIGN_IN_PROMPT, ""));
 
       // Direct only: the room leg mounts through the identical attachBotBoat seam.
       if (target === "direct") {
@@ -9831,9 +9832,10 @@ describe("harness HTTP API", () => {
         })).status).toBe(200);
         managedBoatRows = [{ id: "bx_8765432a", name: managedBoatNameForFixture(boatBot.id), state: "idle" }];
         boatPromptBodies.length = 0;
-        expect((await computerSection(boatBot.id)).text).toBe(computerPrompt("box"));
+        expect((await computerSection(boatBot.id)).text).toBe(computerPrompt("box").replace(SIGN_IN_PROMPT, ""));
         const boatTurn = await turnPrompt(`/api/bots/${boatBot.id}/messages`);
-        expect(boatTurn).toContain(computerPrompt("box"));
+        expect(boatTurn).toContain(computerPrompt("box").replace(SIGN_IN_PROMPT, ""));
+        expect(boatTurn.split(SIGN_IN_PROMPT)).toHaveLength(2);
         for (const paragraph of ["isolated Cua sandbox", "This is a VPS", "user's computer"]) {
           expect(boatTurn).not.toContain(paragraph);
         }
@@ -13099,7 +13101,8 @@ describe("bot memory API", () => {
       const withComputer = await api("GET", `/api/bots/${bot.id}/system-prompt`);
       expect(withComputer.body.sections.find((section: { id: string }) => section.id === "plan").text).toContain("Local VM is an isolated desktop");
       const computerSection = withComputer.body.sections.find((section: { id: string }) => section.id === "computer");
-      expect(computerSection.text).toContain(SIGN_IN_PROMPT);
+      expect(withComputer.body.sections.find((section: { id: string }) => section.id === "sign-in").text).toBe(SIGN_IN_PROMPT);
+      expect(computerSection.text).not.toContain(SIGN_IN_PROMPT);
       expect(computerSection.text).not.toMatch(/never type their (?:credentials|password)/i);
       expect(computerSection.text).not.toContain("At a sign-in, password, MFA, CAPTCHA");
       expect((await api("GET", "/api/bots/does-not-exist/system-prompt")).status).toBe(404);

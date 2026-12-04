@@ -71,7 +71,7 @@ export const SETTINGS_PLACES = [
   {"id":"bot-access","path":"Settings → General → Bot access","words":["who can","share","permissions"]},
   {"id":"account","path":"Settings → General → Your account","words":["sign in","log in","log out","sign out","email","account","ai bot cloud"]},
   {"id":"organization","path":"Settings → General → Organization","words":["company","organisation","managed"],"only":"a company's managed AI Bot"},
-  {"id":"updates","path":"Settings → About → Updates","words":["update","version","check for updates","release","prerelease","预发布","更新","版本"],"only":"the desktop app"},
+  {"id":"updates","path":"Settings → About → Updates","words":["update","version","check for updates","automatic updates","release","prerelease","预发布","自动更新","更新","版本"],"only":"the desktop app"},
   {"id":"troubleshooting","path":"Settings → About → Troubleshooting","words":["logs","log folder","open logs folder","troubleshooting","日志","日志文件夹","故障排查","troubleshoot"],"only":"the desktop app"},
   {"id":"help","path":"Settings → About → Help","words":["help center","feedback","diagnostics","反馈","诊断"]},
   {"id":"language","path":"Settings → General → Language","words":["language","translate","翻译"]},
