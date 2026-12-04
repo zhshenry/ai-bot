@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "version": "0.2.1",
+  "candidate": "690976b1bf2766da648fcc31716d664577ead6cf",
+  "verifier": "690976b1bf2766da648fcc31716d664577ead6cf",
+  "installerSha256": "02caafd1b98e255051747cef09d6fccf449838ce907d9c698f6a0f56309fb741",
+  "installer": "D:\\a\\ai-bot\\ai-bot\\release\\AI-Bot-0.2.1-setup.exe",
+  "directory": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ai-bot-installed-5dqmKb",
+  "checks": [
+    "real NSIS current-user install",
+    "installed shelf create/read",
+    "same-version restart preserved note"
+  ],
+  "untested": [
+    "UAC / SmartScreen",
+    "cross-version automatic update",
+    "Linux"
+  ],
+  "installedBundleSha256": "6d364cd3b9e8c2bfe5f8a38eec1be42fa0933e75c5986f912d1b087363592411"
+}

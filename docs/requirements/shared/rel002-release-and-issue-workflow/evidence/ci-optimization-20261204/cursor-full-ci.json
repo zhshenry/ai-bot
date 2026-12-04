@@ -1,0 +1,39 @@
+{
+  "assertionResults": [
+    {
+      "ancestorTitles": [],
+      "fullName": "reports a delegated Cursor failure without leaking its raw error or changing the Pi connection",
+      "status": "passed",
+      "title": "reports a delegated Cursor failure without leaking its raw error or changing the Pi connection",
+      "duration": 14137.119700000001,
+      "failureMessages": [],
+      "meta": {},
+      "tags": []
+    },
+    {
+      "ancestorTitles": [],
+      "fullName": "retries only the requested native work inside the existing Pi conversation",
+      "status": "passed",
+      "title": "retries only the requested native work inside the existing Pi conversation",
+      "duration": 16953.7264,
+      "failureMessages": [],
+      "meta": {},
+      "tags": []
+    },
+    {
+      "ancestorTitles": [],
+      "fullName": "lets a Pi routine retry a failed native operation without retrying the entire primary turn",
+      "status": "passed",
+      "title": "lets a Pi routine retry a failed native operation without retrying the entire primary turn",
+      "duration": 13815.370200000001,
+      "failureMessages": [],
+      "meta": {},
+      "tags": []
+    }
+  ],
+  "startTime": 1796357119872,
+  "endTime": 1796357164778.37,
+  "status": "passed",
+  "message": "",
+  "name": "D:/a/ai-bot/ai-bot/server/cursor-reply-failure.e2e.test.ts"
+}

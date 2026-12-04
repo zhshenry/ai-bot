@@ -1,0 +1,65 @@
+{
+  "reports": 3,
+  "files": 11,
+  "passed": 18,
+  "failed": 0,
+  "pending": 0,
+  "todo": 0,
+  "slowest": [
+    {
+      "name": "scripts/testing/control-ai-bot-ui.e2e.test.ts",
+      "seconds": 116.57226611328124,
+      "status": "passed"
+    },
+    {
+      "name": "scripts/testing/thinking-timer-ui.e2e.test.ts",
+      "seconds": 84.27912744140625,
+      "status": "passed"
+    },
+    {
+      "name": "scripts/testing/inline-page-height-ui.e2e.test.ts",
+      "seconds": 48.50505322265625,
+      "status": "passed"
+    },
+    {
+      "name": "scripts/testing/bot-tools-ui.e2e.test.ts",
+      "seconds": 35.638792724609374,
+      "status": "passed"
+    },
+    {
+      "name": "scripts/testing/rich-table-composer-ui.e2e.test.ts",
+      "seconds": 32.7996044921875,
+      "status": "passed"
+    },
+    {
+      "name": "scripts/testing/org-library-ui.e2e.test.ts",
+      "seconds": 31.307816162109376,
+      "status": "passed"
+    },
+    {
+      "name": "scripts/testing/team-share-ui.e2e.test.ts",
+      "seconds": 27.148759521484376,
+      "status": "passed"
+    },
+    {
+      "name": "scripts/testing/mobile-code-blocks-ui.e2e.test.ts",
+      "seconds": 22.634956298828126,
+      "status": "passed"
+    },
+    {
+      "name": "scripts/testing/room-pages-ui.e2e.test.ts",
+      "seconds": 22.32374462890625,
+      "status": "passed"
+    },
+    {
+      "name": "scripts/testing/computer-panel-focus-ui.e2e.test.ts",
+      "seconds": 17.518884033203125,
+      "status": "passed"
+    },
+    {
+      "name": "scripts/testing/browser-input.e2e.test.ts",
+      "seconds": 11.454835205078124,
+      "status": "passed"
+    }
+  ]
+}

@@ -31,10 +31,10 @@
 - [x] 接入分层范围、Windows 环境统一、完整证据协议及跨工作流复用；安装验收改为按需，不随普通 PR／push 重复启动。
 - [x] 按实测更新权重，增加每次执行的耗时与失败摘要；拒绝重复文件报告，防止把多次运行累加成一次结果。
 - [x] 定向契约 185 项通过；同步屏障及摘要专项 8 项通过、8 项平台跳过；类型、Lint、模型清单、本地化和 actionlint 1.7.12 通过。最终候选完整结果另记。
-- [ ] 在独立 Windows runner 验证准确候选的完整 CI，记录 run/attempt、各 job 与分片耗时及首次失败。
-- [ ] 验证安装候选实际复用或环境不匹配时的回退，并取得新包的真实 NSIS 安装及数据恢复结果。
+- [x] 在独立 Windows runner 验证准确候选的完整 CI，记录 run/attempt、各 job 与分片耗时及首次失败；最终结果见下方。
+- [x] 安装验收准确复用同候选八片，取得新包的真实 NSIS 安装、便笺读写及同版本重启恢复结果；跨版本 RC 升级仍为独立待办。
 
-原始报告和本机临时结果在 `.aibot-scratch/verify-evidence/ci-optimization-20261204/`。当前为实施记录，未取得新配置的完整结果之前不宣称全量通过或发布完成；实际结果在此追加。
+原始报告和本机临时结果在 `.aibot-scratch/verify-evidence/ci-optimization-20261204/`；长期复核的摘要、来源、哈希及安装原始报告见 [证据说明](evidence/ci-optimization-20261204/README.md)。下方保留实施过程和失败记录，最终结果单独列出；本轮不创建版本或 Release。
 
 
 ## 首轮候选与修正
@@ -94,3 +94,24 @@
 UI 失败仍显示准确目标标签页接收唯一文档 GET、没有响应状态且停在空白页。临时诊断提交 `a353240e431672010bd100598acd65cca5793a29` 的 [47257620940](https://github.com/zhshenry/ai-bot/actions/runs/47257620940) 全部 18 项通过，但只增加取证，不能将一次通过当作修复证明。已删除临时请求 stderr 输出；失败时的 HTTP 状态探测保留。共享隔离预览现在在监听后等待实际入口 transform 和依赖请求 idle，再将地址交给浏览器，符合产品开发入口已有的准备方式。
 
 修正后的本机隔离预览返回 200 text/html，三个核心 UI 用例通过；上述三个 Cursor 用例、类型和改动文件 Lint 通过，未增加重试、跳过或放宽超时。新候选仍需先取得独立 Windows 全部 UI 结果，再取得完整回归及真实 NSIS 安装证明。原始及聚合结果继续保留在临时证据目录，不将不同提交或 attempt 的通过数相加。
+
+## 最终候选与安装验收
+
+应用候选固定为 `690976b1bf2766da648fcc31716d664577ead6cf`，仍在 `codex/prerelease-update-channel`，未合入 main。本轮未提升 0.2.1 版本，未创建 tag 或 Release。随后仅追加文档和证据，不将其新提交冒充已测试的应用 SHA。
+
+| 检查 | 实际结果 |
+| --- | --- |
+| [Windows UI 专项 47260477381 / 1](https://github.com/zhshenry/ai-bot/actions/runs/47260477381/attempts/1) | 三份报告，11 文件、18 通过、0 失败、0 pending、0 todo |
+| [完整 CI 47261654616 / 1](https://github.com/zhshenry/ai-bot/actions/runs/47261654616/attempts/1) | 八份报告，3093 文件、39020 通过、0 失败、1080 pending、3 todo；类型／构建、打包服务、发布验收工具、离线评估、浏览器身份／S4、Windows 原生控制均通过；完整 CI 的 UI 另为 18 通过、0 跳过 |
+| [Windows 安装验收 47264771913 / 1](https://github.com/zhshenry/ai-bot/actions/runs/47264771913/attempts/1) | context 精确回指上述完整 CI 的 attempt 1，八片未重复启动；真实 NSIS 安装、安装版便笺读写和同版本重启保留通过 |
+| 原生 Electron UI | 独立开发 Electron、构建后的 renderer 与隔离模型完成 18 组检查；此报告与安装版的三项检查分别保留 |
+
+Cursor 文件三项在完整 CI 中全部通过；八片日志均记录未触发既有清单内重试。原有 pending／todo 保留，不把它们计作已执行通过。报告汇总拒绝重复文件；不同 run 的通过数不累加。
+
+八片 job 耗时依序为 20:58、14:03、18:31、16:02、17:39、16:41、14:08、18:31。最终最长 20 分 58 秒，基线最长 20 分 17 秒；镜像与负载未受控，本轮没有证明全量墙钟稳定加速。已验证的优化是实际路径分层和安装阶段省掉重复八片；各 job 时间、最慢 20 文件、运行来源与原始报告哈希见 [证据说明](evidence/ci-optimization-20261204/README.md)。
+
+完整八片、安装规划及安装 job 的实际环境均为 win22 / ImageVersion 20261129.381.1 / X64 / Node 24.22.3。安装器 SHA256 为 `02caafd1b98e255051747cef09d6fccf449838ce907d9c698f6a0f56309fb741`，安装后 app.asar 为 `6d364cd3b9e8c2bfe5f8a38eec1be42fa0933e75c5986f912d1b087363592411`。首次安装调度遇 HTTP 500 且未创建 run，确认后重新调度；实际验收只有上述 attempt 1，没有重试测试。
+
+新 RC 的真实 GitHub 发行、RC → RC／RC → 正式跨版本自动升级、正式化重建仍按 [RC 待办](rc-release-policy-20261204.md#测试维护与流水线任务)执行；本轮安装报告不覆盖这些发行场景。
+
+收尾文档检查：所选 docs-tests 六项通过，五份 Markdown 的 182 条相对文件引用全部有效，22 份证据 JSON 解析通过，diff 检查通过；安装／原生报告及两张截图共五份归档文件的字节哈希与 Actions 原件一致。

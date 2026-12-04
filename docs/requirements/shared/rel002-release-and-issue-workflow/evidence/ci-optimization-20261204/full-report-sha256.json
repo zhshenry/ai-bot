@@ -1,0 +1,50 @@
+[
+  {
+    "artifact": "run-47261654616",
+    "file": "shard-1.json",
+    "bytes": 1424099,
+    "sha256": "704bd79ce17f2134ee23b5f81e8f58796756bc7e92301d8ee7ae61c840a524d4"
+  },
+  {
+    "artifact": "ai-bot-vitest-2-690976b1bf2766da648fcc31716d664577ead6cf-1-win22-20261129.381.1-X64-24.22.3",
+    "file": "shard-2.json",
+    "bytes": 1582019,
+    "sha256": "04fbd7ec829768e04698b5135a0a3e7a0f20c40072f09ba5523b2514b290e8eb"
+  },
+  {
+    "artifact": "ai-bot-vitest-3-690976b1bf2766da648fcc31716d664577ead6cf-1-win22-20261129.381.1-X64-24.22.3",
+    "file": "shard-3.json",
+    "bytes": 1494145,
+    "sha256": "6492ebda9f765f8059ac4cbaa5b2daca282639cdd4c5f8d1a74389250ca18b7f"
+  },
+  {
+    "artifact": "ai-bot-vitest-4-690976b1bf2766da648fcc31716d664577ead6cf-1-win22-20261129.381.1-X64-24.22.3",
+    "file": "shard-4.json",
+    "bytes": 2008164,
+    "sha256": "018d9d44ee904f976a8dd9eae80a8550c668d1d79937c54a33464822f24aeeca"
+  },
+  {
+    "artifact": "ai-bot-vitest-5-690976b1bf2766da648fcc31716d664577ead6cf-1-win22-20261129.381.1-X64-24.22.3",
+    "file": "shard-5.json",
+    "bytes": 2251572,
+    "sha256": "a3b3e0f0bdfed60505ef9b741725d55bb724d5015fc48a29e1731602634ddb18"
+  },
+  {
+    "artifact": "ai-bot-vitest-6-690976b1bf2766da648fcc31716d664577ead6cf-1-win22-20261129.381.1-X64-24.22.3",
+    "file": "shard-6.json",
+    "bytes": 1736524,
+    "sha256": "db27ab6f98a20e1c34fb9e273a1bb3727311902a7521f44bf1a9cf01613ae941"
+  },
+  {
+    "artifact": "ai-bot-vitest-7-690976b1bf2766da648fcc31716d664577ead6cf-1-win22-20261129.381.1-X64-24.22.3",
+    "file": "shard-7.json",
+    "bytes": 1971556,
+    "sha256": "5b94adaad85f13ab35c519616a831b2c76168eea438e97c0a3cb0c392b1ee041"
+  },
+  {
+    "artifact": "ai-bot-vitest-8-690976b1bf2766da648fcc31716d664577ead6cf-1-win22-20261129.381.1-X64-24.22.3",
+    "file": "shard-8.json",
+    "bytes": 1825488,
+    "sha256": "2d61c58116d449716e510c08d16c8fec5c4e43b501678b7e95ed19a197d6ffaf"
+  }
+]

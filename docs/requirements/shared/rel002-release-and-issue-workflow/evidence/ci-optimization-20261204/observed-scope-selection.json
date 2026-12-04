@@ -1,0 +1,65 @@
+[
+  {
+    "path": "docs/ci.md",
+    "areas": [
+      "docs"
+    ],
+    "checks": [
+      "docs-tests"
+    ]
+  },
+  {
+    "path": "src/components/AppSettingsRows.tsx",
+    "areas": [
+      "web"
+    ],
+    "checks": [
+      "build",
+      "renderer-tests",
+      "ui-smoke"
+    ]
+  },
+  {
+    "path": "scripts/release/installed-acceptance.mjs",
+    "areas": [
+      "release-verification"
+    ],
+    "checks": [
+      "release-verification"
+    ]
+  },
+  {
+    "path": "scripts/release/publish.mjs",
+    "areas": [
+      "everything"
+    ],
+    "checks": [
+      "behavior-evals",
+      "browser-driver",
+      "browser-identity",
+      "build",
+      "host-tests",
+      "packaged-server",
+      "release-verification",
+      "ui-smoke",
+      "windows-cua"
+    ]
+  },
+  {
+    "path": "pnpm-lock.yaml",
+    "areas": [
+      "everything"
+    ],
+    "checks": [
+      "behavior-evals",
+      "browser-driver",
+      "browser-identity",
+      "build",
+      "host-tests",
+      "packaged-server",
+      "release-verification",
+      "ui-smoke",
+      "windows-cua"
+    ]
+  }
+]

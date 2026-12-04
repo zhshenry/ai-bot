@@ -1,6 +1,6 @@
 # REL002 · RC 默认发布与回归优化
 
-日期：2026-12-04。入口：[proposal.md](proposal.md#rc-默认发布与回归优化2026-12-04)。本机分支 `codex/prerelease-update-channel`，基于 main `042de0af1c01a19ca31ceba11110801ebf9c0a3c`。首轮候选已提交并推送为 `b082c57`，当前修正继续在该分支；尚未合入或发布。本轮不提升产品版本、不创建标签或 Release。
+日期：2026-12-04。入口：[proposal.md](proposal.md#rc-默认发布与回归优化2026-12-04)。本机分支 `codex/prerelease-update-channel`，基于 main `042de0af1c01a19ca31ceba11110801ebf9c0a3c`。应用候选 `690976b1bf2766da648fcc31716d664577ead6cf` 已通过完整 Windows、全部 UI、八片复用和真实 NSIS 安装／重启验收，见 [流水线最终结果](ci-optimization-20261204.md#最终候选与安装验收)；尚未合入或发布。本轮不提升产品版本、不创建标签或 Release。
 
 ## 确定的规则
 
@@ -26,7 +26,7 @@ Windows 资产仍为四项：包含完整 RC 版本的安装器及 blockmap、la
 
 ## 实测结果
 
-Windows，当前依赖锁，Node v24.16.0。下表是本轮受影响集合的独立完整执行结果，重复单项执行不累计。未执行全仓 Windows、真实 GitHub RC 发布或 NSIS 安装。
+Windows，当前依赖锁，Node v24.16.0。下表保存 RC 专项阶段受影响集合的独立执行结果，重复单项执行不累计；当时未执行全仓 Windows、真实 GitHub RC 发布或 NSIS 安装。后续完整 Windows 与安装验收见 [流水线最终结果](ci-optimization-20261204.md#最终候选与安装验收)，不与下表相加。
 
 | 检查 | 结果 |
 | --- | --- |
@@ -44,7 +44,7 @@ pnpm typecheck
 pnpm lint
 ```
 
-开关的界面与真实 preload／IPC、独立进程重启保留已有 [12-03](prerelease-channel-20261203.md#界面验收与证据)及 [BETA 补充](prerelease-channel-20261203.md#beta-标识补充2026-12-04)证据。本轮未改此界面，未重新声明 UI 全量验收。真实 GitHub 来源、Windows 安装及跨版本升级仍需新候选；v0.2.1 无订阅桥接，首次体验需要手动安装包含新开关的版本或等待正式更新。
+开关的界面与真实 preload／IPC、独立进程重启保留已有 [12-03](prerelease-channel-20261203.md#界面验收与证据)及 [BETA 补充](prerelease-channel-20261203.md#beta-标识补充2026-12-04)证据。后续候选已取得完整 Windows、18 项 renderer UI、18 组原生 UI 及真实 NSIS 安装／同版本重启结果，范围见 [最终验收](ci-optimization-20261204.md#最终候选与安装验收)。真实 RC GitHub 发行来源及跨版本升级仍待单独验收；已发布 v0.2.1 无订阅桥接，首次体验需要手动安装包含新开关的版本或等待正式更新。
 
 ## 测试维护与流水线任务
 
@@ -55,9 +55,9 @@ pnpm lint
 - [x] 定义快检、受影响回归、夜间全量、冻结候选完整门禁与新构建安装／升级的目标分层。
 - [x] 固定当前基线与 runner，记录各 job、分片和最慢 20 个用例的实际耗时、首次失败及重跑原因；重新复核现有失败，不能沿用旧计数断言当前状态。
 - [x] 核对 scripts/ci-scope.mjs 与 windows-regression.mjs：文档、独立验收工具仅跑对应检查；发布器、依赖、权限、持久化和打包变动保留足够回归，未分类路径仍回退完整检查。以实际路径选择测试验证。
-- [x] 统一 ci.yml 与 ai-bot-acceptance.yml 的权威 Windows 结果与证据协议，减少同候选重复全量。当前 windows-latest 与 windows-2022、各自 Node／镜像不能直接视作同环境复用；先对齐环境或明确独立目标。
+- [x] 统一 ci.yml 与 ai-bot-acceptance.yml 的权威 Windows 结果与证据协议，减少同候选重复全量。两条流程现用 windows-2022／Node 24，继续按真实镜像、Node 精确版本、架构和 attempt 核对来源，不靠 runner 标签推断环境一致。
 - [x] 按测得耗时调整分片；对不稳定用例逐项复现、修复和回归，不能只加重试、放宽断言或删除覆盖。退役正向流程在替代覆盖验证后再删。
-- [ ] 为最终变更取得新配置的完整 Windows、打包服务及真实安装／升级结果，并对照之前耗时和重复次数；再宣称流水线提速完成。
+- [x] 为准确候选取得完整 Windows、打包服务、全部 UI、真实 NSIS 安装及同版本重启结果；安装准确复用八片，对照各 job 耗时和重复次数。未证明全量墙钟稳定加速，不把同版本重启当作跨版本升级。
 - [ ] 首次真实 RC 发布及 RC → RC、RC → 正式的安装版升级验收，保留准确来源、候选和安装器哈希。
 
 本节保存 RC 实现时的待办。用户随后要求继续完成，流水线与范围选择改造及新验收转入 [同日实施记录](ci-optimization-20261204.md)，以该记录区分代码与真实 runner 结果；上面的 214 项仅代表原 RC 定向集合。

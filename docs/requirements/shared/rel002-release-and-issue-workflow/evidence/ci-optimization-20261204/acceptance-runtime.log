@@ -1,0 +1,10 @@
+job: regression-plan
+2026-12-04T04:11:58.4755292Z Image: windows-2022
+2026-12-04T04:11:58.4755622Z Version: 20261129.381.1
+2026-12-04T04:12:07.5956772Z Found in cache @ C:\hostedtoolcache\windows\node\24.22.3\x64
+2026-12-04T04:12:12.1076637Z node: v24.22.3
+job: windows
+2026-12-04T04:12:20.3071796Z Image: windows-2022
+2026-12-04T04:12:20.3072316Z Version: 20261129.381.1
+2026-12-04T04:12:38.3144473Z Found in cache @ C:\hostedtoolcache\windows\node\24.22.3\x64
+2026-12-04T04:12:43.7151422Z node: v24.22.3
