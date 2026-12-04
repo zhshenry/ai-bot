@@ -66,7 +66,7 @@ try {
         try {
           $health = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/api/health" -TimeoutSec 2
           if ($health.app -eq 'ai-bot') { break }
-        } catch {}
+        } catch { $healthError = $_.Exception.Message }
       }
     }
     Start-Sleep -Milliseconds 200
@@ -74,6 +74,22 @@ try {
   if (-not $automatic -or $health.app -ne 'ai-bot') { throw 'The installer did not automatically open a healthy application' }
   Save-Window $automatic.MainWindowHandle (Join-Path $Evidence 'nsis-auto-start.png')
   @{ progress = $visible; automaticStartup = @{ pid = $automatic.Id; executable = $executable; title = $automatic.MainWindowTitle }; status = 'passed' } | ConvertTo-Json -Depth 4 -Compress
+} catch {
+  $observed = @(Get-CimInstance Win32_Process -Filter "Name = 'AI Bot.exe'" | Select-Object ProcessId,ParentProcessId,ExecutablePath,CommandLine)
+  @{ expectedExecutable = $executable; port = $Port; processes = $observed; health = $health; healthError = $healthError; window = $(if ($automatic) { @{ handle = $automatic.MainWindowHandle.ToInt64(); title = $automatic.MainWindowTitle } }) } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $Evidence 'automatic-startup-diagnostic.json') -Encoding UTF8
+  if ($automatic -and $automatic.MainWindowHandle -ne [IntPtr]::Zero) { Save-Window $automatic.MainWindowHandle (Join-Path $Evidence 'automatic-startup-failure.png') }
+  $logRoots = @($env:APPDATA, [Environment]::GetFolderPath('ApplicationData')) | Select-Object -Unique
+  $index = 0
+  foreach ($root in $logRoots) {
+    $logDirectory = Join-Path $root 'AI Bot/logs'
+    if (Test-Path -LiteralPath $logDirectory) {
+      foreach ($file in @(Get-ChildItem -LiteralPath $logDirectory -File -Filter '*.log')) {
+        Get-Content -LiteralPath $file.FullName -Tail 120 | Set-Content -LiteralPath (Join-Path $Evidence "automatic-$index-$($file.Name)") -Encoding UTF8
+        $index++
+      }
+    }
+  }
+  throw
 } finally {
   if ($automatic -and -not $automatic.HasExited) {
     & taskkill.exe /PID $automatic.Id /T /F | Out-Null
