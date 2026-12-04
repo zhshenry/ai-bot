@@ -43,7 +43,8 @@ PiAgentDriver.create = async input => {
 const prompt = Agent.prototype.prompt;
 Agent.prototype.prompt = function (...args) {
   const record = context.getStore();
-  if (record && this.state.systemPrompt === (record.turn.systemStable ?? record.turn.system ?? "")) {
+  const stableSystem = record?.turn.systemStable ?? record?.turn.system ?? "";
+  if (record && stableSystem && (this.state.systemPrompt === stableSystem || this.state.systemPrompt.startsWith(stableSystem + "\n\n"))) {
     const { turn, instanceId, driverKind } = record;
     record.fixtureTurnId = randomUUID();
     const trace = { at: Date.now(), fixtureTurnId: record.fixtureTurnId, instanceId, driverKind, botId: turn.botId, threadId: turn.threadId, model: turn.model, cwd: turn.cwd,

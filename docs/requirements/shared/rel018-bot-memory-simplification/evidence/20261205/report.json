@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "environment": "Isolated fixture and Electron profile. Browser plugin not available; existing repository Electron/CDP verification flow.",
+  "checks": [
+    "Only this Bot and topic details render on the same page; real typing persists both files. No conversation notes field.",
+    "All Bots opens the existing isolated modal, displays only shared entries and persists a shared edit.",
+    "430px daylight and midnight fit the viewport. Escape closes only the front modal and preserves the Bot memory page.",
+    "Correct page identity, meaningful content, no framework overlay, no runtime or console errors."
+  ],
+  "screenshots": [
+    "private-desktop.png",
+    "shared-desktop.png",
+    "shared-430-daylight.png",
+    "shared-430-midnight.png",
+    "private-430-midnight.png"
+  ],
+  "identity": {
+    "url": "http://127.0.0.1:22308/",
+    "title": "AI Bot"
+  },
+  "console": {
+    "errors": [],
+    "logs": [],
+    "overlay": false
+  }
+}

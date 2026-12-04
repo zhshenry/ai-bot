@@ -1,16 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { writeMemoryDoc, threadNotesPath } from "./memory-store.ts";
-import { reachThreads } from "./thread-notes.ts";
-import { ensureWorkspace } from "./workspace.ts";
+import { reachThreads } from "./conversation-history.ts";
 
-let nextBot = 0;
 function fixture(titles: string[], notes: string[] = []) {
-  const botId = `short-search-${process.pid}-${nextBot++}`;
-  ensureWorkspace(botId, "en");
   const threads = titles.map((title, index) => ({ threadId: `matter-${index}`, title }));
-  notes.forEach((text, index) => writeMemoryDoc(botId, threadNotesPath(threads[index]!.threadId), text));
-  return (query?: string) => reachThreads({ botId, current: "here", threads, query, messages: () => [] });
+  return (query?: string) => reachThreads({ current: "here", threads, query, messages: (id) => [{ role: "user", kind: "text", text: notes[threads.findIndex(thread => thread.threadId === id)] ?? "" }] });
 }
 
 describe("short terms in conversation search", () => {
@@ -26,7 +20,7 @@ describe("short terms in conversation search", () => {
     expect(search("王")).toEqual({ total: 0, threads: [] });
   });
 
-  it("applies every term when the identifying number occurs only in notes", () => {
+  it("applies every term when the identifying number occurs only in messages", () => {
     const search = fixture(["Acme NDA", "Other NDA"], ["Agreed clause 7", "Agreed clause 8"]);
     expect(search("clause 7")).toMatchObject({ total: 1, threads: [{ threadId: "matter-0" }] });
   });

@@ -3,6 +3,7 @@ import { createContext, Fragment, use, useCallback, useEffect, useLayoutEffect, 
 import { ArrowLeftRight, ChevronLeft } from "lucide-react";
 import { BotAvatar, InitialsAvatar } from "./Avatar";
 import { BotExchangeStatus } from "./BotExchangeLine";
+import { BotPairConversation } from "./BotPairConversation";
 import { ChatMarkdown } from "./ChatMarkdown";
 import { DaySeparator } from "./DaySeparator";
 import { ClusterLabel } from "./RoomClusterLabel";
@@ -20,9 +21,18 @@ import { BotExchangesContext, latestPersonTurn, useBotExchanges, useEarlierExcha
 import { loadFullThread } from "@/state/message-history";
 import { visibleMessages } from "@/state/snapshot-navigation";
 import type { Bot, Message } from "@/state/store";
+import type { MausColor } from "../../shared/wire";
 import { useStoreSelector } from "@/state/store-select";
 
 type Named = ConversationSpeaker & { botId: string };
+
+export interface PairExchange {
+  kind: "pair";
+  first: Named & { color?: MausColor };
+  second: Named & { color?: MausColor };
+  anchorId?: string;
+  returnToId?: string;
+}
 
 export interface HandoffExchange {
   asker: Named;
@@ -39,26 +49,53 @@ export interface HandoffExchange {
 
 /** Opens a hand-off's exchange in place of the chat it is in. Null where no chat column hosts one (a room, the side
  * panel): a hand-off line there opens the helper's thread instead. */
-export const OpenExchangeContext = createContext<((exchange: HandoffExchange) => void) | null>(null);
+export const OpenExchangeContext = createContext<((exchange: HandoffExchange | PairExchange) => void) | null>(null);
 
-/** The main chat column: the chat, or a hand-off's exchange in its place. Back mounts the chat again, which opens
- * where the person was reading. */
 export function HandoffExchangeHost({ bot, children }: { bot: Bot; children: ReactNode }) {
   const chat = `${bot.id}:${bot.threadId}`;
-  const [open, setOpen] = useState<{ chat: string; exchange: HandoffExchange } | null>(null);
+  const [open, setOpen] = useState<{ chat: string; exchange: HandoffExchange | PairExchange } | null>(null);
   if (open && open.chat !== chat) setOpen(null);
-  const openExchange = useCallback((exchange: HandoffExchange) => setOpen({ chat, exchange }), [chat]);
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const restoreFocus = useRef(false);
+  const openExchange = useCallback((exchange: HandoffExchange | PairExchange) => {
+    returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setOpen({ chat, exchange });
+  }, [chat]);
   const exchange = open?.chat === chat ? open.exchange : null;
+  const work = exchange && !("kind" in exchange) ? exchange : null;
+  const back = () => {
+    if (exchange && "kind" in exchange && exchange.returnToId
+      && !(returnFocus.current?.isConnected && returnFocus.current.closest("[data-bot-message]") && !returnFocus.current.closest('[role="menu"]'))) {
+      const row = document.querySelector<HTMLElement>(`[data-bot-message="${CSS.escape(exchange.returnToId)}"]`);
+      returnFocus.current = row?.querySelector<HTMLElement>('button[aria-haspopup="menu"]') ?? row?.querySelector<HTMLElement>("button") ?? null;
+    }
+    restoreFocus.current = true;
+    setOpen(null);
+  };
+  useLayoutEffect(() => {
+    if (!exchange && restoreFocus.current) {
+      restoreFocus.current = false;
+      const target = returnFocus.current;
+      target?.focus({ preventScroll: true });
+      if (target && document.activeElement !== target) {
+        target.closest("[data-bot-message]")?.querySelector<HTMLElement>('button[aria-haspopup="menu"]')?.focus({ preventScroll: true });
+      }
+    }
+  }, [exchange]);
   const since = useMemo(() => latestPersonTurn(bot.messages), [bot.messages]);
   const current = useBotExchanges(bot.threadId, since, Boolean(bot.busy || bot.waitingForTeammates));
-  const covered = current.exchanges.some((entry) => entry.id === exchange?.id);
-  const earlier = useEarlierExchange(bot.threadId, exchange?.id, exchange?.sentAt, covered);
+  const covered = current.exchanges.some((entry) => entry.id === work?.id);
+  const earlier = useEarlierExchange(bot.threadId, work?.id, work?.sentAt, covered);
   const exchanges = useMemo(() => earlier && !covered ? { ...current, exchanges: [...current.exchanges, earlier] } : current,
     [current, earlier, covered]);
   return (
     <BotExchangesContext value={exchanges}>
-      {exchange ? <HandoffExchangeView key={exchange.id ?? exchange.threadId} exchange={exchange} onBack={() => setOpen(null)} />
-        : <OpenExchangeContext value={openExchange}>{children}</OpenExchangeContext>}
+      <OpenExchangeContext value={openExchange}>
+        <div data-exchange-chat hidden={Boolean(exchange)} inert={Boolean(exchange)} className={exchange ? "hidden" : "contents"}>{children}</div>
+        {exchange && ("kind" in exchange
+          ? <BotPairConversation key={`${exchange.first.botId}:${exchange.second.botId}:${exchange.anchorId ?? ""}`} exchange={exchange} onBack={back} />
+          : <HandoffExchangeView key={exchange.id ?? exchange.threadId} exchange={exchange} onBack={back} />)}
+      </OpenExchangeContext>
     </BotExchangesContext>
   );
 }

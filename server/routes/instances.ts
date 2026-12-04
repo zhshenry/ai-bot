@@ -217,7 +217,8 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
         const previous = PiAgentDriver.decodeConfig(existing?.config);
         if (body.key === undefined && (previous.key || previous.apiKeyEnv) && typeof body.url === "string" && body.url.trim().replace(/\/+$/, "") !== previous.url) return json(res, 400, userError("serverError.model.addressKey"));
         let config;
-        try { config = PiAgentDriver.decodeConfig({ ...previous, ...body, apiKeyEnv: body.key === undefined ? previous.apiKeyEnv : undefined, key: body.key === undefined ? previous.key : body.key }); }
+        const targetChanged = (typeof body.url === "string" && body.url.trim().replace(/\/+$/, "") !== previous.url) || (body.protocol !== undefined && body.protocol !== previous.protocol);
+        try { config = PiAgentDriver.decodeConfig({ ...previous, ...(targetChanged ? { imageInput: {} } : {}), ...body, apiKeyEnv: body.key === undefined ? previous.apiKeyEnv : undefined, key: body.key === undefined ? previous.key : body.key }); }
         catch (error) { return json(res, 400, { error: error instanceof Error ? error.message : "Invalid model connection." }); }
         if (!config.url) return json(res, 400, { error: "请填写 API 地址。" });
         if (reading) {

@@ -377,7 +377,7 @@ describe("what a helper call is booked as", () => {
     expect(state.booked[0]).toMatchObject({ row: { input: 0, output: 0, costUsd: null }, tokensReported: false });
   });
 
-  it("leaves the bot's own background calls booked as they were, and its own summary unbooked", async () => {
+  it("books the bot's own summary independently along with its other background calls", async () => {
     const { jobs, state } = setup();
     await jobs.text("memory", "claude")!.generateText("p");
     await jobs.text("skill-review", "claude")!.generateText("p");
@@ -386,8 +386,19 @@ describe("what a helper call is booked as", () => {
     expect(state.booked.map((entry) => entry.row)).toEqual([
       expect.objectContaining({ botId: "claude", instanceId: "claude", driverKind: "claudeAgent", threadId: expect.stringMatching(/^memory-/), trigger: { kind: "bot", botId: "claude" } }),
       expect.objectContaining({ botId: "claude", instanceId: "claude", threadId: expect.stringMatching(/^skill-review-/), trigger: { kind: "bot", botId: "claude" } }),
+      expect.objectContaining({ botId: "claude", instanceId: "claude", threadId: expect.stringMatching(/^compaction-/), trigger: { kind: "bot", botId: "claude" } }),
       expect.objectContaining({ botId: "codex", instanceId: "codex", driverKind: "codex", model: "codex-own", threadId: expect.stringMatching(/^memory-/), trigger: { kind: "bot", botId: "codex" } }),
     ]);
+  });
+
+  it("forwards the summary usage to its observer and ledger exactly once per call", async () => {
+    const { jobs, state } = setup();
+    const onUsage = vi.fn();
+    await jobs.text("compaction", "claude")!.generateText("summary", { onUsage });
+    expect(onUsage).toHaveBeenCalledTimes(1);
+    expect(onUsage).toHaveBeenCalledWith(expect.objectContaining({ input: 120, output: 30, costUsd: 0.002 }));
+    expect(state.booked).toHaveLength(1);
+    expect(state.booked[0]!.row.threadId).toMatch(/^compaction-/);
   });
 
   it("makes no call for a workspace at its spend limit, on the helper as on the bot's own background calls", async () => {

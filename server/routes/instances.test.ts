@@ -99,6 +99,33 @@ describe("Pi model connections", () => {
       driverKind: "pi-agent", models: { options: [{ id: "model-a" }, { id: "model-b" }] }, modelConnection: { hasKey: true } });
   });
 
+  it("persists image input per model and keeps undeclared models unknown", async () => {
+    const { save, call, cfg } = await connections();
+    const body = { displayName: "Images", url: "http://127.0.0.1:54321/v1", models: ["vision", "text", "new-model"], imageInput: { vision: "supported", text: "unsupported" } };
+    expect((await save(body)).status).toBe(200);
+    expect(cfg.instances!["pi-agent"].config).toMatchObject({ imageInput: body.imageInput });
+    const instance = (await call("GET", "/api/instances")).instances.find((row: { instanceId: string }) => row.instanceId === "pi-agent");
+    expect(instance.models.options).toMatchObject([{ id: "vision", imageInput: "supported" }, { id: "text", imageInput: "unsupported" }, { id: "new-model", imageInput: "unknown" }]);
+    expect(instance.modelConnection.imageInput).toEqual(body.imageInput);
+    expect((await save({ ...body, instanceId: "pi-agent", imageInput: { vision: "maybe" } })).status).toBe(400);
+    expect((await save({ ...body, instanceId: "pi-agent", models: ["text"], imageInput: body.imageInput })).status).toBe(200);
+    expect(cfg.instances!["pi-agent"].config).toMatchObject({ models: ["text"], imageInput: { text: "unsupported" } });
+  });
+
+  it.each([{ url: "http://127.0.0.1:54322/v1" }, { protocol: "anthropic-messages" }])("clears inherited image input declarations when a connection target changes: %j", async (changed) => {
+    const { save, cfg } = await connections();
+    const body = { displayName: "Images", url: "http://127.0.0.1:54321/v1", models: ["vision"], imageInput: { vision: "supported" } };
+    await save(body);
+    expect((await save({ instanceId: "pi-agent", displayName: body.displayName, url: body.url, models: body.models, ...changed })).status).toBe(200);
+    expect(cfg.instances!["pi-agent"].config).not.toHaveProperty("imageInput");
+  });
+
+  it.each([null, false, [], { vision: 7 }, { vision: "maybe" }])("rejects an invalid image input declaration: %j", async (imageInput) => {
+    const { save, cfg } = await connections();
+    expect((await save({ displayName: "Images", url: "http://127.0.0.1:54321/v1", models: ["vision"], imageInput })).status).toBe(400);
+    expect(cfg.instances).toBeUndefined();
+  });
+
   it("preserves a blank edit's saved key and refuses to forward it to a changed address", async () => {
     const { save, cfg } = await connections(), body = { instanceId: "pi-agent", displayName: "Fixture", url: "http://127.0.0.1:54321/v1", key: "fixture-pi-secret", models: ["model-a"], contextWindow: 64000, maxTokens: 8192 };
     await save(body);

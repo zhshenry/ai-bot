@@ -1,0 +1,45 @@
+{
+  "kind": "manual-summary-of-observed-tool-results",
+  "date": "2026-12-05",
+  "requirement": "REL006",
+  "scope": "Grok Build rename, version and Desktop path compatibility, native protocol selection",
+  "branch": "dev",
+  "released": false,
+  "finalVitestByLatestFile": {"files": 19, "passed": 426, "skipped": 24, "failed": 0},
+  "runs": [
+    {
+      "command": "pnpm exec vitest run server/native-cli-provider.test.ts server/native-desktop.test.ts server/native-cli-apps.test.ts server/drivers/acp/cursor.test.ts src/components/NativeCliSettings.dom.test.ts --maxWorkers=2",
+      "passed": 137, "failed": 0, "skipped": 0
+    },
+    {
+      "command": "pnpm exec vitest run server/native-cli-protocol.test.ts server/native-cli-drivers.test.ts server/native-cli-config.test.ts server/native-apps.test.ts server/harness/registry.test.ts server/harness/registry-start-read.test.ts server/drivers/acp/grok-session.test.ts server/drivers/acp/grok-sign-in.test.ts server/drivers/acp/grok-catalog.test.ts server/drivers/acp/grok-device-auth.test.ts --maxWorkers=2",
+      "passed": 129, "failed": 2, "skipped": 24,
+      "resolution": "The two failed files were fixed and passed in the next run: native-cli-config name expectation, grok-session narrowed-profile fixture cwd isolation. Other eight files have 103 passed and 24 skipped."
+    },
+    {
+      "command": "pnpm exec vitest run server/native-cli-config.test.ts server/drivers/acp/grok-session.test.ts scripts/ci-scope.test.ts scripts/ci-workflow.test.ts --maxWorkers=2",
+      "passed": 169, "failed": 0, "skipped": 0
+    },
+    {
+      "command": "pnpm exec vitest run src/components/EngineLibrary.test.ts --maxWorkers=1",
+      "passed": 9, "failed": 0, "skipped": 0
+    },
+    {
+      "command": "pnpm exec vitest run scripts/testing/verification-docs.test.ts --maxWorkers=1",
+      "passed": 8, "failed": 0, "skipped": 0
+    }
+  ],
+  "otherChecks": {
+    "typecheck": "passed",
+    "changedSourceOxlint": "passed",
+    "i18n": "passed: 12223 keys in both locales",
+    "isolatedViteBuild": "passed with existing CSS pseudo-element and third-party annotation warnings",
+    "packagedServer": "passed",
+    "uiRecipe": "ui-check.json: six flows passed, zero renderer errors"
+  },
+  "limits": [
+    "No vendor account tasks, real new Desktop installation, or vendor GUI project/session operations were performed.",
+    "Desktop OS candidate discovery is disabled in the sealed full-page UI fixture; scanner and DOM tests cover discovery and filtering.",
+    "Targeted verification does not constitute the full Windows release gates or installed-app acceptance."
+  ]
+}

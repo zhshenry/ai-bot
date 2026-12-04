@@ -1,11 +1,13 @@
-import { draftSummary, foldPoint } from "../compaction-summary.ts";
+import { draftSummary, foldPoint, type SummaryEntry } from "../compaction-summary.ts";
+import type { CompactionStats } from "../../shared/compaction.ts";
 import { compactBudget, compactionReading, contextWindowFor, shouldCompact } from "../context-budget.ts";
-import { MAX_SUMMARY_BYTES, selectReplay } from "../context-rebuild.ts";
-import type { ModelCatalog } from "../contracts.ts";
+import { boundedContextText, MAX_SUMMARY_BYTES, selectReplay } from "../context-rebuild.ts";
+import type { ModelCatalog, TextGenerationOptions } from "../contracts.ts";
 import type { EngineCompactCheck, EngineCompactOutcome } from "./warm-summary-host.ts";
 import type { ContextMessage } from "../delta-context.ts";
 import { sinceFreshStart } from "../fresh-start.ts";
 import type { BotRecord, Message, Store } from "../store.ts";
+import { redactSecretsInText } from "../redact.ts";
 
 const positive = (n: number | null | undefined): n is number => typeof n === "number" && Number.isFinite(n) && n > 0;
 const set = (value: string | undefined) => Boolean(value && !/^(0|false|no|off)$/i.test(value.trim()));
@@ -63,7 +65,8 @@ export interface ConversationCompactionDeps {
   resumesSession(input: CompactConversationInput, session: string): boolean;
   /** The engine instance and model the conversation's next turn would run on now. */
   currentSelection(botId: string, threadId: string): { instanceId: string; model: string | null } | undefined;
-  generateText(botId: string, instance: CompactionInstance): ((prompt: string, options?: { signal?: AbortSignal }) => Promise<string>) | undefined;
+  generateText(botId: string, instance: CompactionInstance): ((prompt: string, options?: Pick<TextGenerationOptions, "signal" | "onUsage">) => Promise<string>) | undefined;
+  summaryWindow?(botId: string, instance: CompactionInstance): number | undefined;
   claimIsCurrent(botId: string, generation: string, threadId: string): boolean;
   controllers: Map<string, { generation: string; controller: AbortController }>;
   cancelled(reason: string): Error;
@@ -126,7 +129,26 @@ export function createConversationCompaction(deps: ConversationCompactionDeps) {
       if (engine !== "skipped") return;
       if (seededFloor && manual) store.patchTask(bot.id, threadId, { contextFloor: floor });
       if (!idle && deps.summarizing) { shown = true; deps.summarizing(threadId, true); }
-      const summary = await draftSummary(fold.folded, { signal: controller.signal, generateText: deps.generateText(bot.id, instance) });
+      const toolSources: SummaryEntry[] = messages.flatMap(message => message.tool ? [{ id: message.id, role: "assistant" as const,
+        tool: { name: message.tool.name, ok: message.tool.ok, itemId: message.tool.itemId },
+        text: JSON.stringify({ tool: message.tool.name, ok: message.tool.ok, input: boundedContextText(redactSecretsInText(message.tool.input ?? ""), 800), result: boundedContextText(redactSecretsInText(message.tool.output ?? message.tool.summary ?? ""), 1_600),
+          originalMessageId: message.id, excerpted: true, fullResultAvailable: message.tool.fullResult === true }),
+      }] : []);
+      const positions = new Map(messages.map((message, index) => [message.id, index]));
+      const origins = new Map<string, SummaryEntry["origin"]>(messages.map(message => [message.id,
+        message.kind === "compaction" ? "summary" : message.automation || message.webhookPost ? "automation"
+          : message.peerAsk || message.roomRequest || message.aside || message.from ? "peer" : message.fromApp ? "app"
+            : message.via === "api" && !message.apiAsOwner ? "external" : undefined]));
+      const withOrigin = (entry: SummaryEntry): SummaryEntry => ({ ...entry, ...(origins.get(entry.id) ? { origin: origins.get(entry.id) } : {}) });
+      const after = selected.compacted && record?.foldedThroughId ? positions.get(record.foldedThroughId) ?? -1 : -1;
+      const through = positions.get(foldedThroughId)!;
+      const sources = [...context, ...toolSources].map(withOrigin);
+      const historyWithTools = [...fold.folded, ...toolSources.filter(entry => positions.get(entry.id)! > after && positions.get(entry.id)! <= through)]
+        .map(withOrigin)
+        .sort((a, b) => (a.priorSummary ? -1 : positions.get(a.id) ?? -1) - (b.priorSummary ? -1 : positions.get(b.id) ?? -1));
+      let stats: CompactionStats | undefined;
+      const summary = await draftSummary(historyWithTools, { signal: controller.signal, generateText: deps.generateText(bot.id, instance),
+        contextWindow: deps.summaryWindow?.(bot.id, instance) ?? window, sourceHistory: sources, onReport: report => { stats = report; } });
       if (!idle && !deps.claimIsCurrent(bot.id, generation, threadId)) throw deps.cancelled("context summarization stopped");
       controller.signal.throwIfAborted();
       if (prefix !== JSON.stringify(sinceFreshStart(store.activePath(threadId)).slice(0, messages.length))) {
@@ -136,7 +158,8 @@ export function createConversationCompaction(deps: ConversationCompactionDeps) {
       store.appendMessage(threadId, {
         role: "bot", kind: "compaction",
         compaction: { summary, firstKeptId: fold.firstKeptId, foldedThroughId,
-          tokensBefore: measurement?.tokens ?? Math.ceil(bytes / 4), by: manual ? "person" : "harness" },
+          tokensBefore: measurement?.tokens ?? Math.ceil(bytes / 4), by: manual ? "person" : "harness",
+          ...(stats ? { stats: { ...stats, tokensBeforeSource: measurement?.tokens ? "provider" : "bytes/4" } } : {}) },
       }, { kind: "compaction.append", key: `${threadId}:${messages.at(-1)?.id}:${fold.firstKeptId}` });
     } finally {
       if (shown) deps.summarizing?.(threadId, false);

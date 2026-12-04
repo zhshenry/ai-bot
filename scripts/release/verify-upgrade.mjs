@@ -44,7 +44,7 @@ const installedProcess = async () => {
     "Get-CimInstance Win32_Process -Filter \"Name = 'AI Bot.exe'\" |",
     "  Where-Object { $_.ExecutablePath -ieq $appPath -and $_.CommandLine -notmatch '--type=' } |",
     "  Select-Object -First 1 | ForEach-Object {",
-    "    @{pid = $_.ProcessId; version = (Get-Item -LiteralPath $appPath).VersionInfo.ProductVersion} | ConvertTo-Json -Compress",
+    "    @{pid = $_.ProcessId; version = (Get-Item -LiteralPath $appPath).VersionInfo.FileVersion} | ConvertTo-Json -Compress",
     "  }",
   ].join("\n")], {
     env: { ...process.env, AI_BOT_UPGRADE_EXE: executable }, windowsHide: true, timeout: 15_000,
@@ -137,7 +137,7 @@ try {
     report.windows = await windowsInstallDetails();
   }
   if (restarted) {
-    assert.equal(String(restarted.version).split(".").slice(0, 3).join("."), version);
+    assert.equal(restarted.version, version);
     await until(hasWorkspace, 90_000, "workspace after the automatic restart");
     report.automaticRestart = restarted;
     accept("The updater automatically started the new release");

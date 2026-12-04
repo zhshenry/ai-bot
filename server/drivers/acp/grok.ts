@@ -505,7 +505,7 @@ const support: AcpSupport = {
     "x.ai/ask_user_question": GROK_ASK_USER_QUESTION,
   },
   askTool: "ask_user_question",
-  displayName: "Grok",
+  displayName: "Grok Build",
   images: true,
   acceptsUnadvertisedImages: grokAcceptsUnadvertisedImages,
   get models() { return currentEngineCatalog("grok"); },

@@ -48,6 +48,8 @@ vi.mock("./Avatar", () => ({
 }));
 import { HandoffExchangeHost } from "./HandoffExchange";
 import { ThreadChip } from "./ThreadChip";
+import { BotExchangeRow } from "./BotExchangeRow";
+import type { BotExchangeRef, BotExchangePage } from "../../shared/bot-exchange";
 
 const sent = (extra: Partial<Message> = {}): Message => ({
   id: "sent", role: "bot", kind: "activity", at: 1_000,
@@ -88,11 +90,69 @@ const render = (message: Message, shown: Bot = maestro) => flushSync(() => root.
 })));
 const chip = () => host.querySelector<HTMLButtonElement>("[data-thread-chip]")!;
 const exchange = () => host.querySelector<HTMLElement>("[data-handoff-exchange]");
-const chatShown = () => host.querySelector("[data-chat]") !== null;
+const chatShown = () => host.querySelector<HTMLElement>("[data-exchange-chat]")?.hidden === false;
 const named = (name: string) => exchange()!.querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`)!;
 const rows = () => Array.from(exchange()!.querySelectorAll("[data-side]")).map((row) => `${row.getAttribute("data-side")}: ${row.textContent}`);
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 const send = (frame: ServerFrame) => flushSync(() => { for (const listener of fixture.listeners) listener.onFrame(frame); });
+
+describe("the shared Bot conversation reader", () => {
+  const ref = (id: string, peer = "tool", incoming = false): BotExchangeRef => {
+    const from = { botId: maestro.id, name: maestro.name, color: "blue" } as const;
+    const to = { botId: peer, name: peer === "tool" ? helper.name : peer, color: "green" } as const;
+    return { id, from: incoming ? to : from, to: incoming ? from : to, requestId: "root", source: { threadId: "help-1", messageId: id } };
+  };
+  const history = (anchor: string): BotExchangePage => ({ hasEarlier: false, hasLater: false, messages: [
+    { id: "yesterday", threadId: "old-work", messageId: "old-message", from: ref("old").from, to: ref("old").to, text: "Yesterday's other task", at: 1_000 },
+    { id: anchor, threadId: "help-1", messageId: "original", from: ref("today").from, to: ref("today").to, text: "Today's release question", at: 86_401_000 },
+  ] });
+  function renderGroup(refs: BotExchangeRef[]) {
+    fixture.api.mockImplementation((path: string) => Promise.resolve(path.includes("/exchanges/")
+      ? history(new URL(path, "http://fixture").searchParams.get("around") ?? "latest") : { since: 0, version: "1", nodes: [], needsInput: [] }));
+    flushSync(() => root.render(createElement(HandoffExchangeHost, { bot: maestro, children: createElement("main", { "data-chat": "" },
+      createElement(BotExchangeRow, { group: { messages: refs }, botId: maestro.id, bots: [maestro, helper] }), createElement("textarea", { defaultValue: "Unsent draft" })) })));
+  }
+
+  it("opens the original in the same chat column and preserves its draft and trigger focus on return", async () => {
+    renderGroup([ref("ask")]);
+    const draft = host.querySelector<HTMLTextAreaElement>("textarea")!;
+    draft.value = "Still writing";
+    const trigger = host.querySelector<HTMLButtonElement>("[data-bot-message] button")!;
+    trigger.focus();
+    flushSync(() => trigger.click());
+    await settle();
+    flushSync(() => {});
+    const reader = host.querySelector<HTMLElement>("[data-bot-pair]")!;
+    expect(reader.textContent).toContain("Yesterday's other task");
+    expect(reader.textContent).toContain("Today's release question");
+    expect(reader.querySelector("textarea")).toBeNull();
+    expect(document.querySelector("[role=dialog]")).toBeNull();
+    expect(host.querySelector<HTMLElement>("[data-exchange-chat]")!.hidden).toBe(true);
+    expect(reader.querySelector("[data-exchange-message=ask]")).not.toBeNull();
+    flushSync(() => reader.querySelector<HTMLButtonElement>("[data-exchange-back]")!.click());
+    expect(host.querySelector("textarea")).toBe(draft);
+    expect(draft.value).toBe("Still writing");
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("keeps all three peers in a keyboard-accessible menu and anchors to the selected peer", async () => {
+    renderGroup(["tool", "Writer", "Tester"].flatMap((peer) => [ref(`ask-${peer}`, peer), ref(`answer-${peer}`, peer, true)]));
+    expect(host.textContent).toContain("6 messages");
+    const trigger = host.querySelector<HTMLButtonElement>('button[aria-label="View Bot exchanges"]')!;
+    trigger.focus();
+    flushSync(() => trigger.click());
+    const items = [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')];
+    expect(items.map((item) => item.textContent)).toEqual([helper.name, "Writer", "Tester"]);
+    items[2].focus();
+    flushSync(() => items[2].click());
+    await settle();
+    flushSync(() => {});
+    expect(host.querySelector("[data-bot-pair]")?.getAttribute("data-bot-pair")).toBe("maestro:Tester");
+    expect(fixture.api).toHaveBeenCalledWith("/api/bots/maestro/exchanges/Tester?around=ask-Tester");
+    flushSync(() => host.querySelector<HTMLButtonElement>("[data-exchange-back]")!.click());
+    expect(document.activeElement).toBe(trigger);
+  });
+});
 
 async function openLoaded(messages: Message[] = [ask, answer]) {
   fixture.load.mockResolvedValue({ messages, activeLeafId: messages.at(-1)?.id ?? null });

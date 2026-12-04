@@ -22,6 +22,7 @@ const SUMMARY = "The person said they are vegetarian and asked for nothing else.
 const SKILL_MD = "---\nname: weekly-report\ndescription: Writes the weekly status report.\n---\n\n# Weekly report\n\nWrites the weekly status report from the project notes.\n\n## When to Use\n- \"write the weekly report\"\n\n## Procedure\n1. Read the notes.\n2. Keep it to five bullets.\n\n## Pitfalls\n- Long reports go unread: stop at five bullets.\n\n## Verification\n- Count the bullets.\n";
 
 interface Msg {
+  id: string;
   role: string;
   kind: string;
   text?: string;
@@ -121,7 +122,12 @@ async function boot(extraConfig: Record<string, unknown>) {
     return readFileSync(file, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line) as Row).filter((row) => row.botId === botId);
   };
   const memory = async (botId: string) => ((await api("GET", `/api/bots/${botId}/memory/file?path=MEMORY.md`)).body?.text ?? "") as string;
-  return { api, waitFor, getBot, newBot, turn, ledger, memory, close, log: () => stdout, dataDir: join(home, ".aibot") };
+  const summarySource = (id: string) => {
+    const responses = JSON.parse(readFileSync(routes, "utf8"));
+    responses[SUMMARY_MARKER] = JSON.stringify({ goals: [], constraints: [{ text: SUMMARY, sources: [id] }], decisions: [], completed: [], pending: [], evidence: [] });
+    writeFileSync(routes, JSON.stringify(responses));
+  };
+  return { api, waitFor, getBot, newBot, turn, ledger, memory, close, summarySource, log: () => stdout, dataDir: join(home, ".aibot") };
 }
 
 posixOnly("the helper model, through the real server", () => {
@@ -139,6 +145,7 @@ posixOnly("the helper model, through the real server", () => {
     trigger: expect.objectContaining({ kind: "helper", job }),
   });
   const compacted = async (bot: { id: string; threadId: string }) => {
+    server.summarySource((await server.getBot(bot.id)).messages.find(message => message.role === "user")!.id);
     expect((await server.api("POST", `/api/bots/${bot.id}/compact`, { threadId: bot.threadId })).status).toBe(202);
     await server.waitFor(async () => {
       const current = await server.getBot(bot.id);
@@ -165,7 +172,7 @@ posixOnly("the helper model, through the real server", () => {
     await waitFor(() => ledger(bot.id).some((row) => row.trigger.job === "skill-review"), "the review call to be booked");
     expect(ledger(bot.id)).toContainEqual(helperRow("skill-review"));
 
-    expect(await compacted(bot)).toContain(`Model-written historical summary (may be incomplete):\n${SUMMARY}`);
+    expect(await compacted(bot)).toContain(SUMMARY);
     await waitFor(() => ledger(bot.id).some((row) => row.trigger.job === "compaction"), "the summary call to be booked");
     expect(ledger(bot.id)).toContainEqual(helperRow("compaction"));
 
@@ -239,7 +246,7 @@ posixOnly("the helper model, through the real server", () => {
     await waitFor(() => ledger(bot.id).some((row) => row.threadId.startsWith("memory-")), "Codex's own capture call to be booked");
     expect(ledger(bot.id).filter((row) => row.threadId.startsWith("memory-")).every((row) => row.driverKind === "codex" && row.trigger.kind === "bot")).toBe(true);
 
-    expect(await compacted(bot)).toContain(`Model-written historical summary (may be incomplete):\n${SUMMARY}`);
+    expect(await compacted(bot)).toContain(SUMMARY);
     await waitFor(() => ledger(bot.id).some((row) => row.trigger.job === "compaction"), "the summary call to be booked");
     expect(ledger(bot.id)).toContainEqual(helperRow("compaction"));
     expect(ledger(bot.id).filter((row) => row.trigger.kind === "helper").map((row) => row.trigger.job)).toEqual(["compaction"]);

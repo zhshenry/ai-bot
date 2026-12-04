@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
+import { piInstructions } from "./testing/launch-note.ts";
 
 it("gives a room turn the memory_update guidance, not the file-tools one", async () => {
   const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
@@ -26,7 +27,7 @@ it("gives a room turn the memory_update guidance, not the file-tools one", async
     // A 1:1 turn first: it is the reference the room turn must match.
     await runControlAiBot(["send", "--bot", lead.id, "--text", "Remember that the fixture garden is watered on Mondays."], { env });
     await runControlAiBot(["wait", "--bot", lead.id, "--timeout", "30"], { env });
-    const direct = dump()?.systemPrompt ?? "";
+    const direct = piInstructions(dump() ?? {});
     expect(direct).toContain("Change MEMORY.md only with memory_update");
     expect(direct).not.toContain("update it with your file tools");
 
@@ -41,7 +42,7 @@ it("gives a room turn the memory_update guidance, not the file-tools one", async
       return text.includes("Reply to the conversation above as") || JSON.stringify(dump()?.prompt ?? "").includes("Reply to the conversation above as");
     }, { timeout: 30_000 }).toBe(true);
     await runControlAiBot(["wait", "--channel", group.id, "--timeout", "30"], { env });
-    const room = dump()?.systemPrompt ?? "";
+    const room = piInstructions(dump() ?? {});
     expect(room).toContain("Change MEMORY.md only with memory_update");
     expect(room).not.toContain("update it with your file tools");
   } finally {

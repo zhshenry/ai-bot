@@ -59,9 +59,10 @@ export function threadWaitsOn(coordinator: Pick<Coordinator, "node">, from: stri
 
 /** A no-wake post: the row waits in that thread, nothing starts there, and its next run reads it ahead of whatever starts it. */
 export function leaveThreadPost(store: Pick<Store, "appendMessage" | "patchTask">, input: Parameters<typeof threadPostRow>[0] & { to: { id: string; name: string };
-  task: { threadId: string; title: string } }): PeerDeliveryReceipt {
+  task: { threadId: string; title: string } }, delivered?: (row: Message) => void): PeerDeliveryReceipt {
   const row = store.appendMessage(input.task.threadId, threadPostRow(input));
   store.patchTask(input.to.id, input.task.threadId, { unread: true });
+  delivered?.(row);
   return peerDeliveryReceipt({ botId: input.to.id, botName: input.to.name, outcome: "queued", requestId: row.id, threadId: input.task.threadId,
     detail: `posted in "${input.task.title}"; nothing started there now, and its next run reads it` });
 }

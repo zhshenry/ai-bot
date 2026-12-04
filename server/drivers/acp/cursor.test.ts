@@ -13,6 +13,7 @@ import { classifyRoutineFailure } from "../../routine-recovery.ts";
 import {
   classifyCursorError,
   createCursorAgentDriver,
+  CURSOR_CLI_VERSION,
   cursorCatalogFromSession,
   cursorReplyFailure,
   CursorAgentDriver,
@@ -26,6 +27,15 @@ import {
 } from "./cursor.ts";
 
 const FAKE_CLI = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "testing", "fake-acp-cli.ts");
+
+describe("Grok Build version detection", () => {
+  it.each(["2026.12.01-2cce722", "2026.1.2", "2.0.1", "grok 2.0.1", "Grok Build 2.1.0", "2.0.1-rc.1+build.7"])("accepts %s", (version) => {
+    expect(CURSOR_CLI_VERSION.test(version)).toBe(true);
+  });
+  it.each(["curl 8.1.0", "git version 2.48.0", "node v24.1.0", "grok 1.0.30", "2", "2.0.1\nnot-a-version"])("refuses %s", (version) => {
+    expect(CURSOR_CLI_VERSION.test(version)).toBe(false);
+  });
+});
 
 describe("decodeCursorAuthStatus", () => {
   it("reads isAuthenticated from live CLI JSON", () => {
@@ -683,7 +693,7 @@ describe("CursorAgentDriver", () => {
       expect(done).toMatchObject({ ok: false, stopReason: "rpc_error" });
       expect(replies).toEqual([]);
       expect(errors).toHaveLength(1);
-      expect(errors[0]!.message).toMatch(/^Cursor had a temporary server problem \(HTTP 503/);
+      expect(errors[0]!.message).toMatch(/^Grok Build \(formerly Cursor\) had a temporary server problem \(HTTP 503/);
       expect(classifyRoutineFailure(errors[0]!.message, { stopReason: "rpc_error" })).toEqual({ kind: "retry", cause: "provider" });
     });
 
@@ -768,7 +778,7 @@ describe("CursorAgentDriver", () => {
       expect(done).toMatchObject({ ok: false, stopReason: "rpc_error" });
       expect(replies.some((reply) => reply.includes("RetriableError"))).toBe(false);
       expect(streamed).not.toContain("RetriableError");
-      expect(errors).toEqual([expect.objectContaining({ message: expect.stringMatching(/^Cursor had a temporary server problem \(HTTP 503/) })]);
+      expect(errors).toEqual([expect.objectContaining({ message: expect.stringMatching(/^Grok Build \(formerly Cursor\) had a temporary server problem \(HTTP 503/) })]);
     });
 
     it("puts the line back in the reply when the agent goes on writing after it", async () => {

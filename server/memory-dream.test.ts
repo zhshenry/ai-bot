@@ -202,7 +202,7 @@ describe("the dream prompt and its answer", () => {
       ideas: [{ text: "Send the Monday numbers each week", from: [1, 2] }, { text: "One chat only", from: [1] }, ...Array.from({ length: 5 }, () => ({ text: "More", from: [1, 2] }))],
     })}\n\`\`\``, 2, 1);
     expect(answer.learned[0]).toEqual({ text: "The person wants drafts under 100 words", from: [1, 2], aboutUser: false, topic: "writing-style.md", topicAliases: ["drafts", "tone"] });
-    expect(answer.learned[1]).toEqual({ text: "The person works late on Sundays", from: [1, 2], aboutUser: true });
+    expect(answer.learned[1]).toEqual({ text: "The person works late on Sundays", from: [1, 2], aboutUser: false });
     expect(answer.learned).toHaveLength(MAX_LEARNED);
     expect(answer.learned.map((item) => item.text)).not.toContain("Only one chat says this");
     expect(answer.learned.map((item) => item.text)).not.toContain("No confidence given");
@@ -300,13 +300,13 @@ describe("dreaming in the upkeep loop", () => {
       ],
       outdated: [{ was: "The person lives in Pune", now: "The person lives in Bangalore" }],
       ideas: ["Keep a short-draft checklist as a skill"],
-      aboutMe: 1,
+      aboutMe: 0,
     });
     expect(memory()).toContain("~~The person lives in Pune~~ · superseded 2026-10-22");
     expect(memory()).toContain("- 2026-10-22 · from dream across 2 chats · The person lives in Bangalore");
     expect(memory()).toContain("- 2026-10-22 · from dream across 2 chats · The person wants drafts under 100 words");
     expect(readMemoryTopic(BOT.id, "work.md")).toContain("The person reviews drafts with their editor");
-    expect(aboutMeAdded).toEqual(["The person prefers plain words"]);
+    expect(aboutMeAdded).toEqual([]);
     await flushMemoryJournal(BOT.id);
     const rows = readMemoryJournal(BOT.id, 10).filter((row) => row.via === "dream");
     expect(rows.map((row) => row.path)).toEqual(expect.arrayContaining(["MEMORY.md", "memory/work.md"]));

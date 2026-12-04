@@ -114,14 +114,6 @@ function handoffIds(r: Json): string[] {
 const MOVED_ENTRIES_SHOWN = 5;
 const FORGOTTEN_SHOWN = 8;
 
-/** A preference saved once in the person's About me, which every bot reads in their work. */
-function preferText(r: Json): string {
-  const whose = typeof r.person === "string" && r.person ? `${r.person}'s` : "the person's";
-  return r.preference === "saved"
-    ? `Saved in ${whose} About me, which every bot reads in their work. Don't pass it on to other bots or save it in your own notes too.`
-    : `Already in ${whose} About me, or they removed it before: nothing to save or pass on.`;
-}
-
 function forgetText(passage: string, r: Json): string {
   const list = (value: unknown) => Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
   const notes = list(r.forgotten);
@@ -712,11 +704,12 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
     return confirmationResult(r, "the default model change", "model");
   }
   if (member === "memory_update") {
+    if (args.scope !== undefined) return { text: "memory_update saves only this Bot; use propose_team_memory only when the person explicitly asks to share with all Bots.", isError: true };
     const passageOnly = args.action === "remove" || args.action === "forget";
-    if (!["append", "replace", "remove", "supersede", "forget", "prefer"].includes(String(args.action))
+    if (!["append", "replace", "remove", "supersede", "forget"].includes(String(args.action))
       || (!passageOnly && (typeof args.text !== "string" || !args.text.trim()))
-      || (args.action !== "append" && args.action !== "prefer" && (typeof args.old_text !== "string" || !args.old_text.trim()))) {
-      return { text: "Use memory_update action=append with text, replace or supersede with text and old_text, remove with old_text, forget with old_text naming what to forget, or prefer with text: one standing preference of the person.", isError: true };
+      || (args.action !== "append" && (typeof args.old_text !== "string" || !args.old_text.trim()))) {
+      return { text: "Use memory_update action=append with text, replace or supersede with text and old_text, remove with old_text, forget with old_text naming what to forget.", isError: true };
     } else if (args.action === "append" && args.old_text !== undefined) return { text: "memory_update was not run: old_text is not used with append. Leave it out to add a new note, or use replace or supersede to change the passage it names.", isError: true };
     const { body: r } = await apiResponse("/api/internal/memory", {
       method: "POST",
@@ -726,12 +719,11 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
         action: args.action,
         text: args.text,
         oldText: args.old_text,
-        ...(typeof args.until === "string" && args.until.trim() ? { until: args.until.trim() } : {}), ...(args.scope === "thread" || args.scope === "everywhere" ? { scope: args.scope } : {}),
+        ...(typeof args.until === "string" && args.until.trim() ? { until: args.until.trim() } : {}),
       }),
     });
     if (r.error || r.ok !== true) return { text: String(r.error ?? "Memory update was not confirmed."), isError: true };
     if (args.action === "forget") return { text: forgetText(String(args.old_text), r) };
-    if (args.action === "prefer") return { text: preferText(r) };
     const moved = Array.isArray(r.moved) ? r.moved.filter((line) => typeof line === "string") : [];
     const shown = moved.slice(0, MOVED_ENTRIES_SHOWN).map((text) => text.split("\n")[0]);
     const more = moved.length > shown.length ? `\n…and ${moved.length - shown.length} more` : "";

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { createPiAgentRuntime, PiAgentDriver } from "./pi-agent.ts";
 import { recordEvents } from "../testing/events.ts";
 import type { DriverCreateInput, ProviderInstance, RuntimeEvent, SendTurnInput } from "../contracts.ts";
-import type { PiAgentConfig } from "./pi-agent.ts";
+import type { PiAgentConfig, PiProtocol } from "./pi-agent.ts";
 import { DATA_DIR, instanceConfigs } from "../config.ts";
 import type { NativeCliApps } from "../native-cli-apps.ts";
 
@@ -19,9 +19,30 @@ const stream = (delta: Record<string, unknown>, reason = "stop") => new Response
   { id: "fixture-completion", object: "chat.completion.chunk", created: 1, model: "fixture-model", choices: [{ index: 0, delta: {}, finish_reason: reason }], usage: { prompt_tokens: 10, completion_tokens: 3, total_tokens: 13 } },
 ].map((chunk) => `data: ${JSON.stringify(chunk)}\n\n`).join("") + "data: [DONE]\n\n", { headers: { "content-type": "text/event-stream" } });
 
+function imageReply(protocol: PiProtocol): Response {
+  if (protocol === "openai-completions") return stream({ content: "Image fixture answer" });
+  const item = { id: "image-item", type: "message", role: "assistant", status: "completed", content: [{ type: "output_text", text: "Image fixture answer", annotations: [] }] };
+  const chunks = protocol === "anthropic-messages" ? [
+    { type: "message_start", message: { id: "image-msg", type: "message", role: "assistant", content: [], model: "fixture-model", stop_reason: null, stop_sequence: null, usage: { input_tokens: 10, output_tokens: 0 } } },
+    { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } },
+    { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: "Image fixture answer" } },
+    { type: "content_block_stop", index: 0 },
+    { type: "message_delta", delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 3 } },
+    { type: "message_stop" },
+  ] : [
+    { type: "response.created", response: { id: "image-response", model: "fixture-model", status: "in_progress" } },
+    { type: "response.output_item.added", output_index: 0, item: { ...item, status: "in_progress", content: [] } },
+    { type: "response.content_part.added", item_id: item.id, output_index: 0, content_index: 0, part: { type: "output_text", text: "", annotations: [] } },
+    { type: "response.output_text.delta", item_id: item.id, output_index: 0, content_index: 0, delta: "Image fixture answer" },
+    { type: "response.output_item.done", output_index: 0, item },
+    { type: "response.completed", response: { id: "image-response", model: "fixture-model", status: "completed", output: [item], usage: { input_tokens: 10, output_tokens: 3, total_tokens: 13, input_tokens_details: { cached_tokens: 0 }, output_tokens_details: { reasoning_tokens: 0 } } } },
+  ];
+  return new Response(chunks.map((chunk) => `event: ${chunk.type}\ndata: ${JSON.stringify(chunk)}\n\n`).join(""), { headers: { "content-type": "text/event-stream" } });
+}
+
 function fixture(extra: Partial<DriverCreateInput<PiAgentConfig>> = {}) {
   const instance = createPiAgentRuntime({ instanceId: "fixture-pi", displayName: "Fixture Pi", environment: {}, enabled: true,
-    config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", key: "fixture-secret-key", models: ["fixture-model"] }), ...extra });
+    config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", key: "fixture-secret-key", models: ["fixture-model"], imageInput: { "fixture-model": "supported" } }), ...extra });
   instances.push(instance);
   return instance;
 }
@@ -197,6 +218,57 @@ describe("in-process Pi Agent runtime", () => {
     const fresh = JSON.stringify(requests.at(-1)?.messages);
     expect(fresh).not.toContain(uri);
     expect(fresh).not.toContain("Remember this screenshot.");
+  });
+
+  it("keeps legacy model image input unconfirmed", () => {
+    const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", models: ["fixture-model"] }) });
+    expect(instance.models.options[0]).toMatchObject({ id: "fixture-model", imageInput: "unknown" });
+  });
+
+  describe.each(["openai-completions", "openai-responses", "anthropic-messages"] as const)("%s image input", (protocol) => {
+    it.each(["supported", "unsupported", "unknown"] as const)("sends attached pixels only when support is confirmed (%s)", async (support) => {
+      const data = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+      mkdirSync(DATA_DIR, { recursive: true });
+      const path = join(DATA_DIR, "protocol-image.png");writeFileSync(path, Buffer.from(data, "base64"));
+      answer = () => imageReply(protocol);
+      const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", protocol, models: ["fixture-model"], imageInput: { "fixture-model": support } }) });
+      const { completed } = await run(instance, { text: "Read the attached image if available.", images: [{ path, mime: "image/png", bytes: Buffer.byteLength(data, "base64") }], ephemeral: true });
+      expect(completed).toMatchObject({ ok: true });
+      expect(JSON.stringify(requests.at(-1)).includes(data)).toBe(support === "supported");
+      if (support !== "supported") expect(JSON.stringify(requests.at(-1))).toContain("image omitted");
+      expect(readFileSync(path).toString("base64")).toBe(data);
+    });
+  });
+
+  it.each(["unsupported", "unknown"] as const)("does not send screenshot image input for an %s model while retaining control tools", async (support) => {
+    const data = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+    fx.execute.mockResolvedValue({ ok: true, text: "Settings button: role=button, name=Settings", images: [{ type: "image_url", image_url: { url: `data:image/png;base64,${data}` } }] });
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "screen-read", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls") : stream({ content: "The Settings button is available." });
+    const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", models: ["fixture-model"], imageInput: { "fixture-model": support } }) });
+    const { completed } = await run(instance, { ephemeral: true });
+    expect(completed).toMatchObject({ ok: true });
+    expect(fx.execute).toHaveBeenCalledOnce();
+    const followup = JSON.stringify(requests[1].messages);
+    expect(followup).toContain("Settings button");
+    expect(followup).not.toContain(data);
+    expect(followup).toContain("image omitted");
+    expect(JSON.stringify(requests[0].messages)).toContain("accessibility");
+  });
+
+  it("keeps historical image input when switching between models with different support", async () => {
+    const data = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+    mkdirSync(DATA_DIR, { recursive: true });
+    const path = join(DATA_DIR, "switch-image.png");writeFileSync(path, Buffer.from(data, "base64"));
+    const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", models: ["vision", "text"], imageInput: { vision: "supported", text: "unsupported" } }) });
+    const threadId = crypto.randomUUID(), botId = crypto.randomUUID();
+    const first = await run(instance, { threadId, botId, model: "vision", text: "Remember the attached screenshot.", images: [{ path, mime: "image/png", bytes: Buffer.byteLength(data, "base64") }] });
+    const session = first.events.find((event) => event.type === "session.started") as Extract<RuntimeEvent, { type: "session.started" }>;
+    expect(JSON.stringify(requests.at(-1)?.messages)).toContain(data);
+    expect((await run(instance, { threadId, botId, model: "text", resumeCursor: session.sessionId, text: "Use the controls." })).completed).toMatchObject({ ok: true });
+    expect(JSON.stringify(requests.at(-1)?.messages)).not.toContain(data);
+    expect(readFileSync(join(DATA_DIR, "pi-agent-sessions", `${session.sessionId}.json`), "utf8")).toContain(data);
+    expect((await run(instance, { threadId, botId, model: "vision", resumeCursor: session.sessionId, text: "Read the screenshot again." })).completed).toMatchObject({ ok: true });
+    expect(JSON.stringify(requests.at(-1)?.messages)).toContain(data);
   });
 
   it("uses current instructions and tool grants when resuming while retaining the conversation", async () => {

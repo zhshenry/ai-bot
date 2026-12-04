@@ -89,6 +89,9 @@ import { SpeakButton, speakReady } from "./SpeakButton";
 import { CallOverlay } from "./CallView";
 import { LiveCallBar } from "./LiveCallBar";
 import { BotExchangeLine } from "./BotExchangeLine";
+import { BotExchangeRow } from "./BotExchangeRow";
+import { groupBotExchanges } from "@/lib/bot-exchange";
+import { botExecutionLine } from "../../shared/bot-exchange";
 import { LiveCallChip } from "./LiveCallPill";
 import { effectivePlace, type EffectivePlace } from "@/lib/place";
 import { cn } from "@/lib/cn";
@@ -575,7 +578,9 @@ const MessagesList = memo(function MessagesList({
   onReply: (message: Message) => void;
 }) {
   const { botId, threadId, botName, botColor, bots, hasMore, focus, showToolCalls, locale, simple = false } = useChatRows(), busy = use(ChatBusyContext);
-  const messages = useLiveTranscriptLayout(threadId, saved, transcript), forked = useForkedMessages("bot", botId, threadId);
+  const liveMessages = useLiveTranscriptLayout(threadId, saved, transcript), forked = useForkedMessages("bot", botId, threadId);
+  const messages = useMemo(() => liveMessages.filter((message) => !botExecutionLine(message)), [liveMessages]);
+  const exchanges = useMemo(() => groupBotExchanges(messages, { id: botId, name: botName, color: botColor, threadId }, bots), [messages, botId, botName, botColor, threadId, bots]);
   // A finished turn keeps the bot's progress lines and folds only its tool steps under "Worked for", in both modes.
   const items = useMemo(() => groupTranscript(messages), [messages, locale]);
   const drawnFrom = useMemo(() => drawFrom ? Math.max(0, items.findIndex((item) => item.kind === "message" ? item.message.id === drawFrom : item.messages.some((row) => row.id === drawFrom))) : 0, [items, drawFrom]);
@@ -619,6 +624,10 @@ const MessagesList = memo(function MessagesList({
         }
         const m = item.message;
         const row = (() => {
+          if (exchanges.has(m.id)) {
+            const group = exchanges.get(m.id);
+            return group ? <BotExchangeRow group={group} botId={botId} bots={bots} /> : null;
+          }
           if (isCancelledTranscriptRow(m)) {
             return (
               <CancelledTurnRow

@@ -10,7 +10,7 @@ import { withLocalContext } from "../drivers/local-inject.ts";
 import { engineStatusFile, snapshotFrom } from "./engine-status-file.ts";
 import { withUnaskedStops } from "./unasked-stop.ts";
 import { withTurnScope } from "../crash-guard.ts";
-import { usesNativeCli, withNativeCli } from "../native-cli-provider.ts";
+import { createNativeCliInstance, usesNativeCli } from "../native-cli-provider.ts";
 import { createNativeCliApps } from "../native-cli-apps.ts";
 import { nativeApp } from "../../shared/native-cli.ts";
 import { nativeAppPrograms } from "../native-apps.ts";
@@ -236,8 +236,7 @@ export class ProviderRegistry {
         ...(nativeConfig ? { nativeConfig: true as const } : {}),
         ...(entry.driver === PI_AGENT_DRIVER ? { cliApps: createNativeCliApps(this.configuredApps, (kind) => this.driversByKind.get(kind)) } : {}),
       };
-      const created = await driver.create(input);
-      const provider = nativeConfig ? withNativeCli(created, input, driver) : created;
+      const provider = nativeConfig ? await createNativeCliInstance(input, driver, (kind) => this.driversByKind.get(kind)) : await driver.create(input);
       if (this.driversByKind.has(PI_AGENT_DRIVER) && entry.driver !== PI_AGENT_DRIVER) {
         provider.adapter.sendTurn = async () => { throw new Error("Bot 主引擎已统一为 Pi Agent。请配置模型连接；本机 CLI 只能由 Bot 作为应用调用。"); };
         provider.adapter.prestart = undefined;

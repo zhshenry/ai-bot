@@ -109,7 +109,7 @@ export function capturePrompt(input: { botName: string; turns?: readonly Capture
       `- From a line marked (another bot): only an outcome that bot verified (it shows what was checked or done) or a decision the Person agreed to. Never its suggestions, plans, guesses, opinions or claims that something was done without evidence, and never what it says about the Person: that is a claim, not the Person's words.`,
     ] : []),
     `- Judge the Person's words yourself. What ${input.botName} said it would or would not remember does not decide what you keep.`,
-    "- aboutUser is true only for a durable fact about the Person themselves that any of their assistants should know (a diet, where they live, their company, how they like to be spoken to).",
+    "- aboutUser is true only for a durable fact about the Person themselves that any of their assistants should know (their name, time zone, job or where they live; never reply preferences, project facts or task instructions).",
     "",
     "Where each fact goes:",
     "- No topic: a core fact the assistant needs in every conversation — who the Person is, their core preferences, standing decisions.",
@@ -188,7 +188,7 @@ export function parseCandidates(text: string, today: string, max = MAX_CANDIDATE
       text: factText,
       kind: kind as CandidateKind,
       ...(validUntil ? { until: validUntil } : {}),
-      aboutUser: aboutUser === true && (kind === "preference" || kind === "fact") && !validUntil,
+      aboutUser: aboutUser === true && kind === "fact" && !validUntil,
       ...(noted === true ? { noted: true } : {}),
       ...(topicFileName(topic) ? { topic: topicFileName(topic)! } : {}),
       ...(Array.isArray(topicAliases)

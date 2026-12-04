@@ -17,12 +17,10 @@ const { AUTOSAVE_MS } = await import("./MemoryText");
 const bot = (threadId: string, extra: Partial<Bot> = {}) => ({ id: "counsel", threadId, name: "Counsel", title: "", description: "", notifications: true, color: "green",
   unread: false, messages: [], modelSelection: { instanceId: "x", model: "x" }, ...extra }) as unknown as Bot;
 const files: Record<string, string> = {};
-const scoped = new Set<string>();
 let review: { token: string; changed: string[] } | null = null;
 const puts: Array<{ url: string; text: string; expectedHash?: string }> = [];
 const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 const hash = (text: string) => `h${text.length}:${text.split("\n").length}`;
-const threadOf = (url: URL) => /\/memory\/thread\/([\w-]+)$/.exec(url.pathname)?.[1];
 let host: HTMLDivElement;
 let root: Root;
 
@@ -30,14 +28,12 @@ beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   puts.length = 0;
   for (const key of Object.keys(files)) delete files[key];
-  scoped.clear();
   review = null;
   files["MEMORY.md"] = "- Prefers short replies.\n";
   // The memory routes with their hash check: a save against a stale hash is a 409 with the file as it is now.
   vi.stubGlobal("fetch", vi.fn(async (input: string, init?: RequestInit) => {
     const url = new URL(input, "http://x");
-    const thread = threadOf(url);
-    const path = thread ? `memory/threads/${thread}.md` : url.searchParams.get("path") ?? "MEMORY.md";
+    const path = url.searchParams.get("path") ?? "MEMORY.md";
     if (init?.method === "PUT") {
       const body = JSON.parse(String(init.body)) as { path?: string; text: string; expectedHash?: string };
       const target = body.path ?? path;
@@ -45,12 +41,12 @@ beforeEach(() => {
       const current = files[target] ?? "";
       if (body.expectedHash !== hash(current)) return reply(409, { error: "conflict", current, currentHash: hash(current) });
       files[target] = body.text;
-      return reply(200, { path: target, text: body.text, hash: hash(body.text), exists: true, scoped: Boolean(thread && scoped.has(thread)), overview: {} });
+      return reply(200, { path: target, text: body.text, hash: hash(body.text), exists: true, overview: {} });
     }
     if (url.pathname.endsWith("/memory/reviewed")) { review = null; return reply(200, { ok: true, lendingReview: false }); }
-    if (url.pathname.endsWith("/memory")) return reply(200, { topics: [], logs: [], ...(review ? { lendingReview: review } : {}) });
+    if (url.pathname.endsWith("/memory")) return reply(200, { topics: Object.keys(files).filter(path => /^memory\/[^/]+\.md$/.test(path)).map(path => ({ path })), logs: [], ...(review ? { lendingReview: review } : {}) });
     const text = files[path] ?? "";
-    return reply(200, { path, text, hash: hash(text), exists: path in files, ...(thread ? { scoped: scoped.has(thread) } : {}) });
+    return reply(200, { path, text, hash: hash(text), exists: path in files });
   }));
   host = document.createElement("div");
   document.body.append(host);
@@ -79,42 +75,41 @@ const autosave = async () => {
   await settle();
 };
 
-it("shows only Everywhere in the bot's main conversation, as plain text that saves itself", async () => {
+it("shows this Bot's memory, as plain text that saves itself", async () => {
   await show(bot("main"));
   expect(field("thread")).toBeNull();
-  expect(field("everywhere")?.value).toBe("- Prefers short replies.\n");
-  expect(host.querySelector("button")).toBeNull();
-  await type("everywhere", "- Prefers short replies.\n- Works from Pune.\n");
+  expect(field("bot")?.value).toBe("- Prefers short replies.\n");
+  expect(host.textContent).toContain("All Bots");
+  await type("bot", "- Prefers short replies.\n- Works from Pune.\n");
   expect(puts).toEqual([]);
   await autosave();
   expect(puts).toEqual([{ url: "/api/bots/counsel/memory/file", text: "- Prefers short replies.\n- Works from Pune.\n", expectedHash: hash("- Prefers short replies.\n") }]);
   expect(host.textContent).toContain("Saved");
 });
 
-it("shows This thread above Everywhere in a conversation that keeps its own notes, and saves each to its own file", async () => {
-  scoped.add("acme");
-  files["memory/threads/acme.md"] = "- 2026-11-22 · Acme: NDA, 2-year term\n";
+it("ignores old conversation notes and shows topic details in the same memory page", async () => {
+  files["memory/threads/acme.md"] = "Old private conversation note";
+  files["memory/project.md"] = "Project owner: Ada";
   await show(bot("acme"));
-  const scopes = [...host.querySelectorAll("[data-memory-scope]")].map((element) => element.getAttribute("data-memory-scope"));
-  expect(scopes).toEqual(["thread", "everywhere"]);
-  expect(host.textContent).toContain("This thread");
-  expect(host.textContent).toContain("Everywhere");
-  await type("thread", "- 2026-11-22 · Acme: NDA, 3-year term\n");
+  expect(field("thread")).toBeNull();
+  expect(field("memory/project.md")?.value).toBe("Project owner: Ada");
+  expect(host.textContent).toContain("Only this Bot");
+  expect(host.textContent).not.toContain("This thread");
+  await type("memory/project.md", "Project owner: Ada; deadline Friday");
   await autosave();
-  expect(puts.map((put) => put.url)).toEqual(["/api/bots/counsel/memory/thread/acme"]);
-  expect(files["memory/threads/acme.md"]).toBe("- 2026-11-22 · Acme: NDA, 3-year term\n");
-  expect(files["MEMORY.md"]).toBe("- Prefers short replies.\n");
+  expect(files["memory/project.md"]).toContain("deadline Friday");
+  expect(files["memory/threads/acme.md"]).toBe("Old private conversation note");
+  expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).includes("/memory/thread/"))).toBe(false);
 });
 
 it("lets what is on disk win when the bot wrote meanwhile", async () => {
-  scoped.add("acme");
-  await show(bot("acme"));
-  files["memory/threads/acme.md"] = "- Counterparty is Supermouse Ltd\n";
-  await type("thread", "- Signing on Friday\n");
+  await show(bot("main"));
+  files["MEMORY.md"] = "- Counterparty is Supermouse Ltd";
+  await type("bot", "- Signing on Friday");
   await autosave();
   expect(puts).toHaveLength(1);
-  expect(field("thread")?.value).toBe("- Counterparty is Supermouse Ltd\n");
-  expect(files["memory/threads/acme.md"]).toBe("- Counterparty is Supermouse Ltd\n");
+  expect(field("bot")?.value).toBe("- Counterparty is Supermouse Ltd");
+  expect(files["MEMORY.md"]).toBe("- Counterparty is Supermouse Ltd");
 });
 
 it("says memory is off and nothing else when it is off", async () => {
@@ -127,9 +122,9 @@ it("keeps the one review a lent computer needs: someone else's change to memory,
   review = { token: "a".repeat(64), changed: ["MEMORY.md"] };
   await show(bot("main"));
   expect(host.textContent).toContain("MEMORY.md");
-  const looked = [...host.querySelectorAll("button")].at(-1)!;
+  const looked = host.querySelector("button")!;
   await act(async () => looked.click());
   await settle();
   expect(review).toBeNull();
-  expect(host.querySelectorAll("button")).toHaveLength(0);
+  expect(host.textContent).toContain("All Bots");
 });

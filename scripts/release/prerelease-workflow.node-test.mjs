@@ -30,6 +30,14 @@ test("all Windows verification steps parse as PowerShell without executing relea
   }
 });
 
+test("visible installer acceptance refuses to install outside disposable Windows Actions", { skip: process.platform !== "win32" }, () => {
+  const result = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-File", fileURLToPath(new URL("./install-visible.ps1", import.meta.url)), "-Installer", "must-not-run.exe"], {
+    encoding: "utf8", env: { ...process.env, GITHUB_ACTIONS: "false", RUNNER_OS: "Windows" },
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /requires a disposable Windows Actions runner/);
+});
+
 test("the real PowerShell download step forwards the exact release stage and optional preview flag", { skip: process.platform !== "win32" }, () => {
   const step = workflow.jobs["downloaded-installer"].steps.find(step => step.name === "Download and verify release assets");
   for (const channel of ["draft", "published"]) for (const preview of [false, true]) {

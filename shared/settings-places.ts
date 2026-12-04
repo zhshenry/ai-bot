@@ -24,7 +24,7 @@ export const SETTINGS_PLACES = [
   {"id":"page:vault","path":"Settings → Vault","words":["vault","password","logins","secrets","2fa","保险库","密码","密钥"]},
   {"id":"page:beta","path":"Settings → BETA","words":["beta","experimental","early access","preview","抢先","测试功能"]},
   {"id":"page:about","path":"Settings → About","words":["about","help","feedback","diagnostics","logs","updates","version","关于","帮助","反馈","诊断","日志","更新","版本"]},
-  {"id":"account-memory","path":"Settings → Bot defaults and rules → Account shared memory","words":["account","shared","memory","账号","共享","记忆"]},
+  {"id":"account-memory","path":"Settings → Bot defaults and rules → Memory","words":["account","shared","memory","账号","共享","记忆"]},
   {"id":"im-weixin","path":"Settings → Messaging channels → WeChat","words":["weixin","wechat","微信","qr","扫码"]},
   {"id":"im-qq","path":"Settings → Messaging channels → QQ","words":["qq","机器人","私聊"]},
   {"id":"im-feishu","path":"Settings → Messaging channels → Feishu","words":["feishu","lark","飞书","pairing","配对"]},

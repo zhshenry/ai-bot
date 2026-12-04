@@ -20,6 +20,7 @@ import { withDefault } from "../runtime/questions.ts";
 import type { BotRecord, Message, Store } from "../store.ts";
 import { conversationLanguage, serverLine } from "../server-lines.ts";
 import { settledWaitingChip } from "../waiting-on-person.ts";
+import { botExchangeRef, deliverBotExchange } from "./bot-exchange.ts";
 
 const OPEN_QUESTION = "needs-input-";
 const DAY_MS = 24 * 60 * 60_000;
@@ -216,6 +217,11 @@ export function createAskCards(deps: AskCardsDeps) {
       const parent = node.parentId ? deps.node(node.parentId) : undefined;
       const decider = parent ? store.bot(parent.botId) : undefined;
       questionCard(node, question, { answered: "answer", answeredBy: { kind: "bot", name: decider?.name ?? bot.name } });
+      if (parent && decider && decider.id !== bot.id && !node.groupId && !parent.groupId && !deps.keptPrivate(node.threadId, parent.threadId)) {
+        const id = `${OPEN_QUESTION}${node.id}-${node.executions}`;
+        deliverBotExchange(store, { ref: botExchangeRef(`${id}-question`, node.rootId, bot, decider), text: withDefault(question).question,
+          threadId: parent.threadId, mirrorThreadId: node.threadId });
+      }
       return;
     }
     const parent = node.parentId ? deps.node(node.parentId) : undefined;
@@ -269,6 +275,14 @@ export function createAskCards(deps: AskCardsDeps) {
       && message.card.answeredBy?.kind === "bot" && message.card.answeredText === undefined);
     if (!card?.card) return;
     store.patchMessage(node.threadId, card.id, { card: { ...card.card, answeredBy: { kind: "bot", name: answerer }, answeredText: node.answer?.trim() ?? "" } });
+    const parent = node.parentId ? deps.node(node.parentId) : undefined;
+    const sender = node.answeredBy?.kind === "bot" ? store.bot(node.answeredBy.botId) : undefined;
+    const recipient = store.bot(node.botId);
+    if (parent && sender && recipient && sender.id === parent.botId && sender.id !== recipient.id && !node.groupId && !parent.groupId
+      && node.answer?.trim() && !deps.keptPrivate(node.threadId, parent.threadId)) {
+      deliverBotExchange(store, { ref: botExchangeRef(`${card.card.requestId}-answer`, node.rootId, sender, recipient), text: node.answer.trim(),
+        threadId: node.threadId, mirrorThreadId: parent.threadId });
+    }
   }
 
   const openQuestionIn = (threadId: string): Message | undefined => store.messagesFor(threadId).findLast((message) =>

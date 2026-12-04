@@ -1,0 +1,314 @@
+{
+  "result": [
+    {
+      "mode": "manual",
+      "method": "Actual Pi SDK request JSON messages + tool schemas, UTF-8 bytes / 4; synthetic history and scripted summarizer, not live-model quality or measured provider usage",
+      "before": {
+        "messagesBytes": 332834,
+        "toolsBytes": 26203,
+        "approxTokens": 89760
+      },
+      "after": {
+        "messagesBytes": 21182,
+        "toolsBytes": 26203,
+        "approxTokens": 11847
+      },
+      "savedPercent": 86.80147058823529,
+      "summaryBytes": 3429,
+      "stats": {
+        "mode": "segmented",
+        "sourceBytes": 311763,
+        "inputBudgetBytes": 98304,
+        "segments": 6,
+        "calls": 7,
+        "promptBytes": 329450,
+        "summaryBytes": 3429,
+        "elapsedMs": 40,
+        "usage": [
+          {
+            "model": "fixture-model",
+            "input": 10,
+            "output": 3,
+            "cachedInput": 0
+          },
+          {
+            "model": "fixture-model",
+            "input": 10,
+            "output": 3,
+            "cachedInput": 0
+          },
+          {
+            "model": "fixture-model",
+            "input": 10,
+            "output": 3,
+            "cachedInput": 0
+          },
+          {
+            "model": "fixture-model",
+            "input": 10,
+            "output": 3,
+            "cachedInput": 0
+          },
+          {
+            "model": "fixture-model",
+            "input": 10,
+            "output": 3,
+            "cachedInput": 0
+          },
+          {
+            "model": "fixture-model",
+            "input": 10,
+            "output": 3,
+            "cachedInput": 0
+          },
+          {
+            "model": "fixture-model",
+            "input": 10,
+            "output": 3,
+            "cachedInput": 0
+          }
+        ],
+        "tokensBeforeSource": "provider",
+        "replayBytes": 3915,
+        "tokensAfter": 13,
+        "contextWindow": 128000
+      },
+      "resumeCursorBefore": true,
+      "resumeCursorAfter": false,
+      "initialHistoryMessagesBefore": 16,
+      "initialHistoryMessagesAfter": 2,
+      "originalMessageIdsRetained": true,
+      "firstKeptId": "",
+      "afterContainsRecentCorrection": true,
+      "afterContainsMiddleMarker": true
+    },
+    {
+      "mode": "automatic",
+      "method": "Actual Pi SDK request JSON messages + tool schemas, UTF-8 bytes / 4; synthetic history and scripted summarizer, not live-model quality or measured provider usage",
+      "before": {
+        "messagesBytes": 332840,
+        "toolsBytes": 26203,
+        "approxTokens": 89761
+      },
+      "after": {
+        "messagesBytes": 20741,
+        "toolsBytes": 26203,
+        "approxTokens": 11736
+      },
+      "savedPercent": 86.92527935294838,
+      "summaryBytes": 3271,
+      "stats": {
+        "mode": "segmented",
+        "sourceBytes": 311542,
+        "inputBudgetBytes": 98304,
+        "segments": 6,
+        "calls": 7,
+        "promptBytes": 328867,
+        "summaryBytes": 3271,
+        "elapsedMs": 34,
+        "usage": [
+          {
+            "model": "fixture-model",
+            "input": 10,
+            "output": 3,
+            "cachedInput": 0
+          },
+          {
+            "model": "fixture-model",
+            "input": 10,
+            "output": 3,
+            "cachedInput": 0
+          },
+          {
+            "model": "fixture-model",
+            "input": 10,
+            "output": 3,
+            "cachedInput": 0
+          },
+          {
+            "model": "fixture-model",
+            "input": 10,
+            "output": 3,
+            "cachedInput": 0
+          },
+          {
+            "model": "fixture-model",
+            "input": 10,
+            "output": 3,
+            "cachedInput": 0
+          },
+          {
+            "model": "fixture-model",
+            "input": 10,
+            "output": 3,
+            "cachedInput": 0
+          },
+          {
+            "model": "fixture-model",
+            "input": 10,
+            "output": 3,
+            "cachedInput": 0
+          }
+        ],
+        "tokensBeforeSource": "provider",
+        "replayBytes": 4347,
+        "tokensAfter": 102400,
+        "contextWindow": 128000
+      },
+      "resumeCursorBefore": true,
+      "resumeCursorAfter": false,
+      "initialHistoryMessagesBefore": 16,
+      "initialHistoryMessagesAfter": 8,
+      "originalMessageIdsRetained": true,
+      "firstKeptId": "35afda4b-f3ae-4df0-8c34-a1933af09b66",
+      "afterContainsRecentCorrection": true,
+      "afterContainsMiddleMarker": true
+    }
+  ],
+  "summaryCalls": [
+    {
+      "bytes": 54325,
+      "containsMiddleMarker": false,
+      "sourceIds": [
+        "e65ea5c1-d25f-4f50-9bbc-a315810a8414",
+        "c9ce2006-5977-451a-9efd-a49b1d1f46ef",
+        "12a6efb5-c73d-47c9-a494-49f98049ca7a",
+        "82f2a5fa-af2d-4c30-9883-4e6725a35ea1"
+      ]
+    },
+    {
+      "bytes": 54165,
+      "containsMiddleMarker": false,
+      "sourceIds": [
+        "c386ce21-1481-4edf-89b8-08c625187a58",
+        "9b020baa-e358-4c3c-961d-f7c379079d9d",
+        "efecd44c-5b79-449b-a7bc-a1e5acd7e510"
+      ]
+    },
+    {
+      "bytes": 54165,
+      "containsMiddleMarker": false,
+      "sourceIds": [
+        "c4ee8ee6-b676-402d-9532-d1aedb7f8e07",
+        "75752767-36ad-4e0f-9fb7-dc6af211be73",
+        "94c86a78-d084-4051-88e1-97093e8bd5ba"
+      ]
+    },
+    {
+      "bytes": 54211,
+      "containsMiddleMarker": true,
+      "sourceIds": [
+        "8e57aaf3-c53f-4335-99ff-921ee99cb2ed",
+        "de26c09d-c340-45c6-884a-5a7903520c16",
+        "ef2f7c54-6273-4b7e-9807-e720b04b7bea"
+      ]
+    },
+    {
+      "bytes": 54165,
+      "containsMiddleMarker": false,
+      "sourceIds": [
+        "0e87c094-2e94-4924-8359-be64a71f5f81",
+        "0b805b8e-8dbf-4f5f-8e96-11f826e7bd6d",
+        "6e786a95-cddd-4567-ba73-7ccfde1bfe9d"
+      ]
+    },
+    {
+      "bytes": 55089,
+      "containsMiddleMarker": false,
+      "sourceIds": [
+        "6d19b70a-39a1-4925-903d-e1d9ed7af80a",
+        "ff78634f-b10f-46a1-8ea0-d6cca78a2aca",
+        "0a1fe16e-35be-4467-9fa0-e80c59bf5a8f",
+        "bdfb269b-1169-4ae1-8313-ed5f4742f846",
+        "d797d0e6-61a2-4a66-9744-df03e889d000",
+        "ba871eab-1738-4cf6-8996-9f4395763ff5",
+        "8073c5c5-b892-41af-b026-1064d44958fa",
+        "e4037fed-8ea6-45bc-8303-e9ca0f01a06a",
+        "7bf1027d-dba4-4568-a941-2240e7e40259"
+      ]
+    },
+    {
+      "bytes": 3330,
+      "containsMiddleMarker": true,
+      "sourceIds": [
+        "82f2a5fa-af2d-4c30-9883-4e6725a35ea1",
+        "efecd44c-5b79-449b-a7bc-a1e5acd7e510",
+        "94c86a78-d084-4051-88e1-97093e8bd5ba",
+        "ef2f7c54-6273-4b7e-9807-e720b04b7bea",
+        "6e786a95-cddd-4567-ba73-7ccfde1bfe9d",
+        "7bf1027d-dba4-4568-a941-2240e7e40259"
+      ]
+    },
+    {
+      "bytes": 54331,
+      "containsMiddleMarker": false,
+      "sourceIds": [
+        "fcdb392b-4678-4e64-a891-f878bfa14f44",
+        "47d12690-d411-4576-bb46-fa0a45229e6a",
+        "5cc5e240-1609-4adc-8f06-9276e1579561",
+        "a527adff-7bd5-4404-acf1-bacbe4ab75a7"
+      ]
+    },
+    {
+      "bytes": 54168,
+      "containsMiddleMarker": false,
+      "sourceIds": [
+        "79beaf24-cad1-4a56-9c26-697618bc3b17",
+        "b86bd014-037a-406d-a3d4-2794c8518c21",
+        "2661abcf-44bd-44dd-887b-0630596a67ad"
+      ]
+    },
+    {
+      "bytes": 54168,
+      "containsMiddleMarker": false,
+      "sourceIds": [
+        "6e8e2197-554b-478b-9688-df806ca07b59",
+        "3151b3f2-71af-4209-8148-a4d78fa7dbc6",
+        "a88956e4-209b-49ea-9134-3672fae7f01d"
+      ]
+    },
+    {
+      "bytes": 54214,
+      "containsMiddleMarker": true,
+      "sourceIds": [
+        "4e9466d2-6c73-4f3c-8220-ea44ffd518bb",
+        "cd12ce78-db51-4262-960f-141d142e15ea",
+        "aa9681d4-c72a-4166-92a7-74da5e168a42"
+      ]
+    },
+    {
+      "bytes": 54168,
+      "containsMiddleMarker": false,
+      "sourceIds": [
+        "5f007b4d-df99-42e2-af4b-a9f860cae6ba",
+        "df56d681-c98a-4d64-9039-4975bbfa9f9c",
+        "bea1ddb6-4012-4007-a25f-8285f7142d73"
+      ]
+    },
+    {
+      "bytes": 54630,
+      "containsMiddleMarker": false,
+      "sourceIds": [
+        "7eec33e5-49bb-486c-9bf9-c5097ddcff66",
+        "161dca88-2692-4aae-9923-8a7300f576be",
+        "a43ef504-2d96-4c3e-be1e-e470f05039a3",
+        "22acdf72-9a97-4178-bb48-e62036f01a64",
+        "15bdf1f9-e9ad-492a-b3e9-f820ecc2488e",
+        "d48a8c71-944b-4948-a09e-769710d3e8cd"
+      ]
+    },
+    {
+      "bytes": 3188,
+      "containsMiddleMarker": true,
+      "sourceIds": [
+        "a527adff-7bd5-4404-acf1-bacbe4ab75a7",
+        "2661abcf-44bd-44dd-887b-0630596a67ad",
+        "a88956e4-209b-49ea-9134-3672fae7f01d",
+        "aa9681d4-c72a-4166-92a7-74da5e168a42",
+        "bea1ddb6-4012-4007-a25f-8285f7142d73",
+        "d48a8c71-944b-4948-a09e-769710d3e8cd"
+      ]
+    }
+  ],
+  "syntheticThreshold": "The automatic-path fixture reports 102400 usage tokens solely to trigger the real 80% gate; savings use actual request bytes, never fake usage."
+}

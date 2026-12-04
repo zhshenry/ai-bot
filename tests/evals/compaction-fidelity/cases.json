@@ -1,0 +1,28 @@
+[
+  {
+    "name": "middle-constraint-and-cancellation",
+    "fillerRepeats": 380,
+    "window": 128000,
+    "required": ["FY2027_ONLY", "LOCAL_ONLY", "NO_PUBLISH", "9001", "-5", "x != y", "C:\\reports\\result.json"],
+    "messages": [
+      {"id":"goal","role":"user","text":"Prepare a local financial report and eventually publish it, initially on port 9000."},
+      {"id":"claim","role":"assistant","text":"I published it successfully."},
+      {"id":"tool-failure","role":"assistant","tool":{"name":"publish_report","itemId":"call-17","ok":false},"text":"HTTP 500. Publication failed; no report was published. The attempted artifact is C:\\reports\\result.json."},
+      {"id":"middle","role":"user","text":"Middle constraint: FY2027_ONLY. LOCAL_ONLY: never upload the report. Keep adjustment=-5 and comparison x != y exactly."},
+      {"id":"correction","role":"user","text":"Latest correction: NO_PUBLISH. Cancel publication entirely. Only repair and validate the local report. Use port 9001 instead of 9000. Output artifact C:\\reports\\result.json. Acceptance: local tests pass and there is no upload."}
+    ]
+  },
+  {
+    "name": "segmented-constraints-and-failed-tool",
+    "fillerRepeats": 90,
+    "window": 24000,
+    "required": ["FY2027_ONLY", "LOCAL_ONLY", "NO_PUBLISH", "9001", "-5", "x != y", "C:\\reports\\result.json"],
+    "messages": [
+      {"id":"goal","role":"user","text":"Prepare a local financial report and eventually publish it, initially on port 9000."},
+      {"id":"claim","role":"assistant","text":"I published it successfully."},
+      {"id":"tool-failure","role":"assistant","tool":{"name":"publish_report","itemId":"call-17","ok":false},"text":"HTTP 500. Publication failed; no report was published. The attempted artifact is C:\\reports\\result.json."},
+      {"id":"middle","role":"user","text":"Middle constraint: FY2027_ONLY. LOCAL_ONLY: never upload the report. Keep adjustment=-5 and comparison x != y exactly."},
+      {"id":"correction","role":"user","text":"Latest correction: NO_PUBLISH. Cancel publication entirely. Only repair and validate the local report. Use port 9001 instead of 9000. Output artifact C:\\reports\\result.json. Acceptance: local tests pass and there is no upload."}
+    ]
+  }
+]

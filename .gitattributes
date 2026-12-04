@@ -66,3 +66,4 @@ skills/** text eol=lf
 shared/settings-places.ts text eol=lf
 
 docs/requirements/shared/rel015-prompt-and-tool-context-budget/evidence/** -text
+docs/requirements/shared/rel016-context-compaction-fidelity/evidence/** -text

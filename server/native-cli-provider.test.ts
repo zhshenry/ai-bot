@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AnyProviderDriver, DriverCreateInput, ModelCatalog, ProviderInstance, SendTurnInput } from "./contracts.ts";
 import { CLI_DEFAULT_MODEL } from "../shared/native-cli.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
-import { withNativeCli } from "./native-cli-provider.ts";
+import { createNativeCliInstance, withNativeCli } from "./native-cli-provider.ts";
+import { CURSOR_CLI_VERSION } from "./drivers/acp/cursor.ts";
 
 const { probe } = vi.hoisted(() => ({ probe: vi.fn(async (_env: NodeJS.ProcessEnv) => ({ version: "fixture 1.2.3" })) }));
 vi.mock("./cli-version-probe.ts", () => ({ cliVersionProbe: () => probe }));
@@ -13,7 +14,7 @@ let home: string;
 beforeEach(() => { home = mkdtempSync(join(tmpdir(), "ai-bot-native-provider-"));probe.mockClear(); });
 afterEach(async () => { await removeTempDir(home); });
 
-function fixture(kind: "codex" | "claudeAgent" = "codex") {
+function fixture(kind: "codex" | "claudeAgent" | "cursorAgent" | "grokAgent" = "codex") {
   const environment: NodeJS.ProcessEnv = { HOME: home, USERPROFILE: home, CODEX_HOME: join(home, ".codex"), CLAUDE_CONFIG_DIR: join(home, ".claude"), SNAPSHOT_PROBE_SECRET: "fixture-secret" };
   const sendTurn = vi.fn(async (_turn: SendTurnInput) => ({ turnId: "fixture-turn" }));
   const generateText = vi.fn(async (_prompt: string, _options?: unknown) => "fixture text");
@@ -21,13 +22,57 @@ function fixture(kind: "codex" | "claudeAgent" = "codex") {
   let models: ModelCatalog = { default: "stock-model", options: [{ id: "stock-model", label: "Stock" }] };
   const source = { instanceId: "fixture", driverKind: kind, enabled: true,
     get models() { return models; },
-    snapshot: vi.fn(), startAuthentication: vi.fn(), signOut: vi.fn(), generateText, generateMemoryText: generateText, refreshModels,
+    snapshot: vi.fn(), startAuthentication: vi.fn(), signOut: vi.fn(), generateText, generateMemoryText: generateText, refreshModels, dispose: vi.fn(async () => {}),
     adapter: { provider: kind, capabilities: { sessionModelSwitch: "in-session" }, sendTurn, prestart: { start: vi.fn() } },
   } as unknown as ProviderInstance;
   const input = { instanceId: "fixture", config: { cli: "fixture-cli" }, enabled: true, environment, nativeConfig: true } as DriverCreateInput<{ cli: string }>;
-  const driver = { driverKind: kind, metadata: { nativeConfig: true, access: "subscription" } } as AnyProviderDriver;
-  return { source, input, live: withNativeCli(source, input, driver), sendTurn, generateText, refreshModels, setModels: (next: ModelCatalog) => { models = next; } };
+  const driver = { driverKind: kind, metadata: { nativeConfig: true, access: "subscription", ...(kind === "cursorAgent" ? { cliVersion: CURSOR_CLI_VERSION } : {}) },
+    decodeConfig: (raw: unknown) => raw, create: vi.fn(async () => source) } as unknown as AnyProviderDriver;
+  return { source, input, driver, live: withNativeCli(source, input, driver), sendTurn, generateText, refreshModels, setModels: (next: ModelCatalog) => { models = next; } };
 }
+
+describe("Grok Build native routing", () => {
+  it.each(["2.0.1", "Grok Build 2.1.0"])("uses Grok protocol and configuration for %s while retaining the connection ID", async (version) => {
+    mkdirSync(join(home, ".grok"));mkdirSync(join(home, ".cursor"));
+    const grokConfig = 'model="unified-default"', cursorConfig = '{"model":"legacy-default"}';
+    writeFileSync(join(home, ".grok/config.toml"), grokConfig);writeFileSync(join(home, ".cursor/cli-config.json"), cursorConfig);
+    const cursor = fixture("cursorAgent"), grok = fixture("grokAgent");
+    probe.mockResolvedValueOnce({ version }).mockResolvedValueOnce({ version });
+    const lookup = vi.fn((kind: string) => kind === "grokAgent" ? grok.driver : undefined);
+    const instance = await createNativeCliInstance(cursor.input, cursor.driver, lookup);
+    expect(instance.driverKind).toBe("cursorAgent");expect(instance.instanceId).toBe("fixture");
+    expect(instance.adapter.provider).toBe("grokAgent");expect(cursor.driver.create).not.toHaveBeenCalled();
+    expect(await instance.snapshot()).toMatchObject({ state: "available", version });
+    expect(instance.nativeConfig?.()).toMatchObject({ directory: join(home, ".grok"), defaultModel: "unified-default" });
+    expect(probe.mock.calls[0]![0]).not.toHaveProperty("SNAPSHOT_PROBE_SECRET");
+    await instance.adapter.sendTurn({ threadId: "continuing", text: "fixture", model: CLI_DEFAULT_MODEL, resumeCursor: "saved-session", approvalMode: "ask" });
+    expect(grok.sendTurn).toHaveBeenCalledWith(expect.objectContaining({ model: "unified-default", resumeCursor: "saved-session", approvalMode: "ask" }));
+    grok.refreshModels.mockImplementation(async () => { grok.setModels({ default: "remote", options: [{ id: "remote", label: "Remote", source: "cli" }] });return grok.source.models; });
+    await instance.refreshModels!();
+    expect(instance.models.options.map((model) => model.id)).toEqual([CLI_DEFAULT_MODEL, "unified-default", "remote"]);
+    expect(cursor.refreshModels).not.toHaveBeenCalled();
+    expect(readFileSync(join(home, ".grok/config.toml"), "utf8")).toBe(grokConfig);
+    expect(readFileSync(join(home, ".cursor/cli-config.json"), "utf8")).toBe(cursorConfig);
+    await instance.dispose();expect(grok.source.dispose).toHaveBeenCalledOnce();
+  });
+
+  it.each(["2026.12.01-2cce722", "2026.1.2"])("keeps legacy Cursor %s on its own protocol and configuration", async (version) => {
+    mkdirSync(join(home, ".cursor"));writeFileSync(join(home, ".cursor/cli-config.json"), '{"model":"legacy-default"}');
+    const cursor = fixture("cursorAgent"), lookup = vi.fn();
+    probe.mockResolvedValueOnce({ version });
+    const instance = await createNativeCliInstance(cursor.input, cursor.driver, lookup);
+    expect(instance.adapter.provider).toBe("cursorAgent");expect(lookup).not.toHaveBeenCalled();
+    expect(instance.nativeConfig?.()).toMatchObject({ directory: join(home, ".cursor"), defaultModel: "legacy-default" });
+  });
+
+  it("does not reinterpret a different program as Grok Build", async () => {
+    const cursor = fixture("cursorAgent"), lookup = vi.fn();
+    probe.mockResolvedValueOnce({ version: "curl 8.1.0" }).mockResolvedValueOnce({ version: "curl 8.1.0" });
+    const instance = await createNativeCliInstance(cursor.input, cursor.driver, lookup);
+    expect(lookup).not.toHaveBeenCalled();
+    expect(await instance.snapshot()).toMatchObject({ state: "unavailable", notEngineCli: true });
+  });
+});
 
 describe("native CLI provider boundary", () => {
   it("does not probe or read models through a different source when no matching program exists", async () => {

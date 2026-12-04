@@ -11,6 +11,7 @@ import { backgroundTextSlots, type JobSlots } from "./job-slots.ts";
 import type { ProviderAdapter, ProviderInstance, SmallModelFallback, TextGenerationOptions } from "./contracts.ts";
 import { refusesModel } from "./quick-model-fallback.ts";
 import { fastModelFor } from "./turn-route.ts";
+import { contextWindowFor } from "./context-budget.ts";
 import type { UsageRow, UsageTrigger } from "./usage-ledger.ts";
 
 /** config.json `helper`: a connected instance and optionally one of its models. Stored config only, so a settings
@@ -57,13 +58,14 @@ export interface SideJobBot {
 
 export interface SideJobText {
   via: "engine" | "helper";
+  contextWindow?: number;
   memoryModel?: MemoryModelStatus;
   generateText: (prompt: string, options?: SideJobTextOptions) => Promise<string>;
 }
 
 /** `waiting`: the call has to wait for a free slot (other bots' background calls); `started`: it starts now, after waiting
  * or at once. A call that is never queued calls neither. */
-export type SideJobTextOptions = Pick<TextGenerationOptions, "signal" | "timeoutMs"> & {
+export type SideJobTextOptions = Pick<TextGenerationOptions, "signal" | "timeoutMs" | "onUsage"> & {
   waiting?(): void;
   started?(): void;
   onMemoryModel?(result: MemoryModelRun): void;
@@ -186,6 +188,7 @@ export function createSideJobs(deps: SideJobsDeps): SideJobs {
             trigger,
           }, usage.input !== undefined && usage.output !== undefined, bot.threadId);
           generation.onUsage?.(usage);
+          options?.onUsage?.(usage);
         },
       });
     };
@@ -288,8 +291,11 @@ export function createSideJobs(deps: SideJobsDeps): SideJobs {
     if (job === "skill-review" && own.adapter.capabilities.agentsMcp !== true) return null;
     const call = ownCall(job, own);
     if (call) {
-      // The summary belongs to a turn that already passed the spend limit and is not booked on its own.
-      if (job === "compaction") return { via: "engine", generateText: call };
+      if (job === "compaction") {
+        const model = bot.modelSelection.instanceId === own.instanceId ? bot.modelSelection.model ?? own.models.default : own.models.default;
+        return { via: "engine", contextWindow: contextWindowFor(model, own.models),
+          generateText: booked(job, bot, own, call, { kind: "bot", botId: bot.id }, () => (model ? { model } : {})) };
+      }
       if (job === "setup-suggestions") {
         const quick = quickModel(bot, own);
         const write = booked(job, bot, own, call, { kind: "bot", botId: bot.id }, () => ({ fallback: ownFallback(bot, own), ...quick }));
@@ -307,7 +313,8 @@ export function createSideJobs(deps: SideJobsDeps): SideJobs {
     if (!helperModelAllowed(bot)) return null;
     const helper = usableHelper();
     if (!helper) return null;
-    return { via: "helper", generateText: booked(job, bot, helper.instance, helper.call, { kind: "helper", botId: bot.id, job }, () => (helper.model ? { model: helper.model } : {})) };
+    return { via: "helper", contextWindow: contextWindowFor(helper.model ?? helper.instance.models.default, helper.instance.models),
+      generateText: booked(job, bot, helper.instance, helper.call, { kind: "helper", botId: bot.id, job }, () => (helper.model ? { model: helper.model } : {})) };
   }
   return {
     text: (job, botId, at = {}) => queued(job, find(job, botId, at)),

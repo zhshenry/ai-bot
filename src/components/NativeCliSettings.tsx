@@ -5,6 +5,7 @@ import { useStoreActions } from "@/state/store-select";
 import { cn } from "@/lib/cn";
 import { copyText } from "@/lib/copy-text";
 import { t } from "@/lib/i18n";
+import { nativeCliName } from "@/lib/native-cli-name";
 import { CLI_DEFAULT_MODEL, DESKTOP_NATIVE_KINDS, cursorDesktopNode, nativeApp, nativeCli, nativeCliInstallationSource } from "../../shared/native-cli";
 import { SettingsFoldRow, SETTINGS_INPUT } from "./SettingsPrimitives";
 import { Select } from "./Select";
@@ -28,7 +29,7 @@ function setupCommand(instance: InstanceInfo): string {
 function sourceLabel(kind: string, path: string): string {
   const desktop = nativeCliInstallationSource(kind, path) === "desktop";
   return kind === "codex" ? t(desktop ? "nativeCli.codexDesktop" : "nativeCli.codexCli")
-    : t(desktop ? "nativeCli.desktopSource" : "nativeCli.cliSource", { name: nativeCli(kind)!.name });
+    : t(desktop ? "nativeCli.desktopSource" : "nativeCli.cliSource", { name: nativeCliName(nativeCli(kind)!.name) });
 }
 
 export function nativeCliStatus(instance: InstanceInfo): string {
@@ -52,6 +53,7 @@ export function NativeCliSetup({ instance, className, onHost = false }: { instan
   const [message, setMessage] = useState("");
   const definition = nativeCli(instance.driverKind)!;
   const desktop = DESKTOP_NATIVE_KINDS.includes(definition.driverKind);
+  const name = nativeCliName(definition.name);
   const app = nativeApp(instance.instanceId, instance.driverKind);
   const candidates = nativeCandidates(instance);
   const selectedProgram = instance.cli && instance.cli !== definition.command ? instance.cli : candidates[0];
@@ -121,7 +123,7 @@ export function NativeCliSetup({ instance, className, onHost = false }: { instan
       <p className="text-[13px] font-medium leading-[18px] text-ink">{t("nativeCli.codexSource")} · {selectedProgram ? sourceLabel(definition.driverKind, selectedProgram) : t("nativeCli.notFound")}</p>
       {selectedProgram && <p className="break-all font-mono text-[12px] leading-4 text-ink-secondary">{selectedProgram}</p>}
       <p className="text-[12px] leading-4 text-ink-secondary">{t("nativeCli.sourceAutoHint")}</p>
-      {nativeApp(instance.instanceId)?.source === "desktop" && (definition.driverKind === "cursorAgent" || definition.driverKind === "claudeAgent") && <p className="text-[12px] leading-4 text-ink-secondary">{t("nativeCli.desktopCacheHint", { name: definition.name })}</p>}
+      {nativeApp(instance.instanceId)?.source === "desktop" && (definition.driverKind === "cursorAgent" || definition.driverKind === "claudeAgent") && <p className="text-[12px] leading-4 text-ink-secondary">{t("nativeCli.desktopCacheHint", { name })}</p>}
     </div>}
     <section aria-labelledby={configId} className="flex min-w-0 flex-col gap-2 border-t-[0.5px] border-(--settings-edge) pt-3">
       <div className="flex min-w-0 items-center justify-between gap-3">
@@ -143,13 +145,13 @@ export function NativeCliSetup({ instance, className, onHost = false }: { instan
     {onHost && <p className="text-[12px] leading-[18px] text-ink-secondary">{t("nativeCli.onHost")}</p>}
     {editing && <form id={pathId} noValidate className="flex min-w-0 flex-col gap-2" onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault();setEditing(false);setError(""); } }} onSubmit={(event) => { event.preventDefault();if (path.trim()) void act(() => savePath(path.trim())); }}>
       {desktop && candidates.length > 0 && <>
-        <label className="text-[13px] text-ink" htmlFor={`${pathId}-source`}>{t("nativeCli.detectedPrograms", { name: definition.name })}</label>
+        <label className="text-[13px] text-ink" htmlFor={`${pathId}-source`}>{t("nativeCli.detectedPrograms", { name })}</label>
         <Select id={`${pathId}-source`} value={candidates.includes(path) ? path : ""} disabled={busy} className="w-full max-w-full" onChange={(event) => { if (event.target.value) setPath(event.target.value); }}>
           <option value="">{t("nativeCli.codexChoose")}</option>
           {candidates.map((candidate) => <option key={candidate} value={candidate}>{sourceLabel(definition.driverKind, candidate)} · {candidate}</option>)}
         </Select>
       </>}
-      <label className="text-[13px] text-ink" htmlFor={`native-cli-path-${instance.instanceId}`}>{t(app?.source === "desktop" ? "nativeCli.programPathLabel" : "nativeCli.pathLabel", { name: app?.source === "desktop" ? app.name : definition.name })}</label>
+      <label className="text-[13px] text-ink" htmlFor={`native-cli-path-${instance.instanceId}`}>{t(app?.source === "desktop" ? "nativeCli.programPathLabel" : "nativeCli.pathLabel", { name: app?.source === "desktop" ? nativeCliName(app.name) : name })}</label>
       <input id={`native-cli-path-${instance.instanceId}`} type="text" value={path} disabled={busy} onChange={(event) => setPath(event.target.value)}
         placeholder={instance.cliDefault || definition.command} spellCheck={false}
         className={cn(SETTINGS_INPUT, "font-mono")} />

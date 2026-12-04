@@ -136,7 +136,7 @@ describe("surface pin provenance against the real server", () => {
         AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1), AI_BOT_STATIC_DIR: ui, AI_BOT_TEST_VM_STATE: stateFile,
         AI_BOT_BOAT_API: boatApi, AI_BOT_USER_DATA: join(home, "user-data"), AI_BOT_TEST_DESKTOP_CUA_CONNECTION: cuaDescriptor,
         ...(withBrowser ? { AI_BOT_AGENT_BROWSER_PATH: inertBrowser, AGENT_BROWSER_EXECUTABLE_PATH: inertBrowser } : {}),
-      }, stdio: ["ignore", "pipe", "pipe"],
+      }, stdio: ["ignore", "pipe", "pipe", "ipc"],
     });
     child = proc;
     proc.stdout!.on("data", chunk => { output += chunk; });
@@ -153,7 +153,8 @@ describe("surface pin provenance against the real server", () => {
       const proc = child;
       child = null;
       writeFileSync(finishFile, "finish");
-      await waitForExit(proc, { signal: "SIGTERM" });
+      if (proc.connected) proc.send("stop-server");
+      await waitForExit(proc);
     }
     await model?.close();
     model = undefined;

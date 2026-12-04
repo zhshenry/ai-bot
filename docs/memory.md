@@ -39,43 +39,26 @@ looks like a credential — API keys, tokens, `password: …` lines, private key
 blocks — is replaced with `«redacted N chars»` before it reaches disk. A bot
 that helpfully "remembers" a key it read from a `.env` does not get to keep it.
 
-## A conversation's own notes
+## Memory scope
 
-A bot you use for many separate matters, such as one assistant for many clients with one conversation per client,
-keeps each matter's facts in that conversation:
+The interface calls this **Memory**, with **Only this Bot** and **All Bots** as scopes.
+Work preferences, project details and important matters default to the current Bot.
+Only an explicit request to share uses account memory through `propose_team_memory`.
+The existing personal profile remains separate: capture may learn stated identity facts
+such as name or time zone, but preferences and inferred patterns never publish there automatically.
+No existing profile or shared entries are migrated.
 
-```
-memory/
-└── threads/
-    └── <conversation id>.md   the notes of one conversation, loaded only there
-```
+`MEMORY.md` and topic files together form the Bot's private memory. Common facts load
+automatically; topic bodies are read as needed. Both can be edited on the same Memory page.
+Conversation notes, their endpoint, the `memory_update` scope parameter and `prefer`
+action are retired. Old note files are neither loaded nor merged; no retirement archive
+or migration is created. The memory file API rejects `memory/threads/<id>.md`.
 
-- **Which conversations have them.** Every 1:1 conversation of a bot except its main one: the conversation set with
-  **Set as main thread** while it is open, else the bot's oldest. A bot with one conversation, its main conversation,
-  routine runs (each starts a fresh conversation, so notes there would never be read again), rooms and every
-  conversation on a Team Cloud keep saving to `MEMORY.md` exactly as before.
-- **The bot picks the scope, never the person.** In such a conversation `memory_update` saves to its notes by default:
-  the client, the parties, terms, deadlines, what was decided. `scope: "everywhere"` saves to `MEMORY.md`: facts about
-  the person and how they work, or anything they ask to have remembered everywhere or for all clients. Changing or
-  removing a passage that is only in `MEMORY.md` changes it there. **Forget** reaches the conversation's notes too.
-  A bot that keeps memory with its own file tools is given the file's path instead.
-- **What loads.** The conversation's notes go in the changing half of its prompt, beside `MEMORY.md`: the first 100
-  lines or 12 KB, expired entries hidden. That half is sent again after a compaction, so the notes survive one. The
-  bot's main conversation's prompt is unchanged. `MEMORY.md` and the topic index still load everywhere.
-- **What never happens by itself.** The notes are not listed with the topics, not indexed for automatic recall or
-  `session_search`, not journaled and never moved to the archive. Memory upkeep does not read those conversations:
-  neither capture nor the dream copies a matter into `MEMORY.md`, topics or About me. Another conversation reads them
-  only when the person asks ("use the clause we agreed for Supermouse"), with `session_search` `scope: "threads"`,
-  and only among the same bot's own conversations.
-- **Lifecycle.** Archiving a conversation keeps its notes; deleting it deletes them. **Duplicate**, team backups,
-  shared team packages and templates carry no conversation's notes; nor does a move to My Cloud.
-- **Seeing and editing them.** **What it remembers** in the bot panel's Library shows the open conversation's notes
-  under **This thread**, above **Everywhere** (`MEMORY.md`), each as plain text saved as you type. A conversation's
-  ⋯ menu has **Memory**, which opens it there. In Advanced mode the Memory section shows **This thread** at the top.
-  A reply that saved to the conversation's notes has a quiet *Saved to this thread* line under it.
-
-Other conversations can still come up: automatic recall searches the bot's earlier conversations, and the recent-work
-brief names the newest thing said in each. Those are about the conversations, not their notes, and are unchanged.
+Authorized historical title/body search and bounded message reads remain available.
+Context compaction and background execution records keep their independent lifecycle.
+Automatic learning checks the source of work: detached assignments, routines, external,
+shared/private legacy or archived work cannot become ordinary direct-chat learning.
+Room capture keeps its opt-in switch, source evidence and owner checks.
 
 ## What loads, and the budget
 
@@ -351,17 +334,10 @@ written. A note never ends up as a date with no words. The words are kept in
 the person asks a bot to remember it once more. The bot confirms in one plain
 line and names no files.
 
-A standing preference for all of the person's bots ("reminders go to my task
-app") is `memory_update` with `action: "prefer"` and the preference as one line
-of at most 300 characters. It goes once into the About me of the person whose
-own words began the work, as a learned line, and every bot reads it there, so
-no bot has to be told it and nothing fans out to each bot
-(`server/host/person-preference.ts`). On a Team Cloud that is the person the
-turn acts for: their own chat, a group chat line of theirs, or work handed on
-from it, and nobody's once another person's words joined. Elsewhere it is the
-one person, when their own message began the work. A routine, a webhook, an
-outside app or a bot's own work saves no one's preference. A Chief of Staff
-saves such a preference itself instead of sending it to each bot.
+Work preferences stay in the current Bot by default. An explicit request to share
+with all Bots uses the existing account memory tool and its source, revision and
+Undo rules. The Chief follows the same rule. The retired `prefer` action does not
+write personal profiles.
 
 ## Editing
 
@@ -480,7 +456,6 @@ free form, or one you rewrite by hand, works the same.
 | `GET` | `/api/bots/:id/memory/journal?limit=` | Recent changes, newest first. |
 | `POST` | `/api/bots/:id/memory/journal/:entryId/revert` | Puts the file back to that row's earlier text. |
 | `POST` | `/api/bots/:id/memory/open` | `{ target: "obsidian" \| "folder" }` — opens the folder on this computer; loopback only. |
-| `GET`, `PUT`, `DELETE` | `/api/bots/:id/memory/thread/:threadId` | One conversation's notes, with `scoped`: whether its saves go there. `PUT` takes `{ text, expectedHash? }`; `409` as above. Not journaled. |
 | `GET` | `/api/bots/:id/memory/upkeep` | Whether upkeep is on, whether the engine can run the model steps, and the last tidy-up and capture. |
 | `POST` | `/api/bots/:id/memory/tidy` | Runs the tidy-up now (`409` when upkeep is switched off) and returns its report. |
 | `GET` | `/api/profile/learned` | Facts bots added to About me on their own, newest first. |

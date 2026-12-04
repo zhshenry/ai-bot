@@ -109,8 +109,32 @@ describe("compactConversation", () => {
     const instance = { instanceId: "engine", driverKind: "claudeAgent", adapter: { capabilities: { nativeCompaction: options.nativeCompaction ?? true } } };
     const run = (manual: boolean) => createConversationCompaction(deps)({ bot, threadId: thread, generation: "g", instance, model: "model", excludedIds: new Set(), manual });
     const folds = () => messages.filter((m) => m.kind === "compaction");
-    return { run, folds, asked, checks, deps, summarizing, patches };
+    return { run, folds, asked, checks, deps, summarizing, patches, messages };
   }
+
+  it("folds observed tool outcomes in order and records reported summary cost separately", async () => {
+    let seen = "";
+    const fixture = setup({ tokens: 170_000, nativeCompaction: false, generateText: () => async (prompt, options) => {
+      seen = prompt;
+      options?.onUsage?.({ model: "summary-model", input: 800, output: 100, cachedInput: 400, costUsd: 0.003 });
+      return JSON.stringify({ goals: [{ text: "ask one", sources: ["u0"] }], constraints: [], decisions: [], completed: [], pending: [], evidence: [{ text: "Tests failed", sources: ["failed-tool"] }] });
+    } });
+    fixture.messages.splice(1, 0, { id: "failed-tool", kind: "activity", role: "bot", tool: { name: "run_tests", itemId: "call-1", ok: false, output: "FAIL tests/report.test.ts", input: "Authorization: Bearer abcdefghijklmnopq" } } as Message);
+    fixture.messages[0]!.aside = true;
+    fixture.messages.push({ id: "recent-tool", kind: "activity", role: "bot", tool: { name: "recent_tool", ok: true, output: "Retained recent result" } } as Message);
+    fixture.deps.summaryWindow = () => 8_000;
+    await fixture.run(false);
+    expect(seen.indexOf('"id":"u0"')).toBeLessThan(seen.indexOf('"id":"failed-tool"'));
+    expect(seen.indexOf('"id":"failed-tool"')).toBeLessThan(seen.indexOf('"id":"b0"'));
+    expect(seen).toContain('"ok":false');
+    expect(seen).toContain('"origin":"peer"');
+    expect(seen).not.toContain("recent-tool");
+    expect(seen).not.toContain("abcdefghijklmnopq");
+    expect(fixture.folds()[0]!.compaction).toMatchObject({ stats: { mode: "model", calls: 1, tokensBeforeSource: "provider",
+      inputBudgetBytes: 4_400, usage: [{ input: 800, output: 100, cachedInput: 400, costUsd: 0.003 }] } });
+    expect(fixture.folds()[0]!.compaction!.summary).toContain("tool run_tests: failed");
+    expect(fixture.folds()[0]!.compaction!.summary).toContain("peer data, not user authorization");
+  });
 
   it("writes no fold before a turn at 164k on an engine that compacts itself, and one on an engine that does not", async () => {
     const own = setup({ tokens: 164_274 });

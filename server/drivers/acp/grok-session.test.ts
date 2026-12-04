@@ -155,8 +155,8 @@ describe("Grok changes model and effort inside the running session", () => {
     const threadId = "t-grok-live-narrowed";
     try {
       const toolScope = { allow: ["native:read_file"] };
-      expect(await ask({ threadId, model: "grok-4.5", toolScope })).toMatchObject({ ok: true });
-      await ask({ threadId, model: "grok-4.6", toolScope, resumeCursor: "fake-acp-session" });
+      expect(await ask({ threadId, model: "grok-4.5", toolScope, cwd: process.cwd() })).toMatchObject({ ok: true });
+      await ask({ threadId, model: "grok-4.6", toolScope, cwd: process.cwd(), resumeCursor: "fake-acp-session" });
       expect(processes()).toBe(2);
     } finally {
       recorder.stop();

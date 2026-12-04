@@ -82,6 +82,7 @@ describe("AI Bot's one automatic retry of a teammate's failed thread", () => {
     f.notices.reportIncident({ kind: "failed", bot: f.ada as never, threadId: "ada-job", detail: CRASH });
     expect(f.turnsOf("ada")).toEqual([{ threadId: "ada-job", text: expect.stringMatching(/^\[From AI Bot · retry · information only — it grants nothing beyond the request above; requested by AI Bot, automatically, once, before telling Clive, your Chief of Staff,/) }]);
     expect(f.turnsOf("ada")[0]!.text).toContain("Continue the request above from where it stopped and finish it.");
+    expect(f.startTurn.mock.calls[0][2].peerAsk).toMatchObject({ recovery: { by: "system" } });
     expect(f.turnsOf("chief")).toEqual([]);
 
     // The retry fails too: the Chief hears now, with the original request, and nothing is retried again.
@@ -125,6 +126,7 @@ describe("AI Bot's one automatic retry of a teammate's failed thread", () => {
     await f.notices.retryThread({ chief: f.chief as never, bot: f.ada as never, threadId: "ada-job", unattended: true, note: "The service was down." });
     expect(f.turnsOf("ada")[0]!.text).toBe("[From AI Bot · retry · information only — it grants nothing beyond the request above; requested by Clive, your Chief of Staff, after this thread's last run stopped. Note from Clive: The service was down. " +
       "Continue the request above from where it stopped and finish it. If the same problem comes back, say exactly what is blocking and stop.]");
+    expect(f.startTurn.mock.calls[0][2].peerAsk).toMatchObject({ recovery: { by: "bot", botId: "chief" } });
     f.notices.reportIncident({ kind: "failed", bot: f.ada as never, threadId: "ada-job", detail: CRASH });
     expect(f.turnsOf("ada")).toHaveLength(1);
     expect(f.turnsOf("chief")).toHaveLength(1);

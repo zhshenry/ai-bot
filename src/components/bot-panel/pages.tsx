@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 
 import { t } from "@/lib/i18n";
-import { fetchMemoryOverview, markMemoryReviewed, MEMORY_INDEX, saveMemoryDoc, saveThreadNotes, type LendingReview } from "@/lib/memory";
+import { fetchMemoryOverview, markMemoryReviewed, MEMORY_INDEX, saveMemoryDoc, type LendingReview } from "@/lib/memory";
 import type { Routine } from "@/lib/routines";
 import { ApiError, type AppState, type Bot } from "@/state/store";
 import { ActivityPanel as ExecutionRecords } from "../lazy-screens";
@@ -19,6 +19,7 @@ import { BrowserLogins } from "./browser-logins";
 import { useOpenComputer, WherePage } from "./ComputerTab";
 import { SettingsPage } from "./SettingsPage";
 import { MemoryText } from "./MemoryText";
+import { AccountMemoryDialog } from "../TeamMemoryDialog";
 import { LendingReviewNotice } from "../bot-settings/MemorySection";
 import { useTeamMemoryEntries } from "../conversation-share/conversation-share";
 import type { PanelPageId } from "./page-registry";
@@ -74,32 +75,28 @@ export function RoutinesPage({ bot, derived }: PageContext) {
   );
 }
 
-/** The bot's memory as plain text, saved as the person types: this conversation's own notes when it keeps them, and
- * MEMORY.md, which loads in every conversation. On a Team Cloud the notes are the person's own layer of the bot's
- * memory, its topic files included, with the lines they saved to the team's memory. */
 export function MemoryPage({ bot }: PageContext) {
-  const memory = useMemoryDoc(bot);
+  const memory = useMemoryDoc(bot, true);
+  const [sharedOpen, setSharedOpen] = useState(false);
   const memoryOn = bot.memoryEnabled !== false;
   const teamSaved = useTeamMemoryEntries(bot.id, memory.mine && memoryOn && !bot.defaultBot?.person, memory.docs);
   if (!memoryOn) return <Card><NoteRow>{t("botPanel.library.memoryOff", { name: bot.name })}</NoteRow></Card>;
   if (memory.error) return <Card><NoteRow tone="warn">{t("botPanel.library.memoryError")}</NoteRow></Card>;
   const index = memory.docs?.find((doc) => doc.path === MEMORY_INDEX);
   if (!index) return <Card><NoteRow>{t("common.checking")}</NoteRow></Card>;
-  const thread = memory.thread;
-  const topics = memory.mine ? memory.docs!.filter((doc) => doc.path !== MEMORY_INDEX) : [];
+  const topics = memory.docs!.filter((doc) => doc.path !== MEMORY_INDEX);
   return (
-    <div key={`${bot.id}:${bot.threadId}`} data-panel-memory="" className="flex flex-col gap-4 px-1 pt-2">
+    <div key={bot.id} data-panel-memory="" className="flex flex-col gap-4 px-1 pt-2">
       {!memory.mine && <MemoryReviewNotice bot={bot} />}
-      {thread && (thread.scoped || thread.text.trim()) && (
-        <MemoryText attr="thread" label={t("memoryPage.thisThread")} doc={thread} placeholder={t("memoryPage.empty")}
-          save={(text, hash) => saveThreadNotes(bot.id, bot.threadId, text, hash)} />
-      )}
-      <MemoryText attr="everywhere" label={t("memoryPage.everywhere")} doc={index} placeholder={t("memoryPage.empty")}
+      <p className="px-3.5 text-[13px] leading-normal text-ink-secondary">{t("memoryPage.description")}</p>
+      <MemoryText attr="bot" label={t("memoryPage.onlyBot")} doc={index} placeholder={t("memoryPage.empty")}
         save={(text, hash) => saveMemoryDoc(bot.id, MEMORY_INDEX, text, hash, memory.mine)} />
       {topics.map((doc) => (
         <MemoryText key={doc.path} attr={doc.path} label={doc.path.replace(/^memory\//, "").replace(/\.md$/, "")} doc={doc} placeholder={t("memoryPage.empty")}
-          save={(text, hash) => saveMemoryDoc(bot.id, doc.path, text, hash, true)} />
+          save={(text, hash) => saveMemoryDoc(bot.id, doc.path, text, hash, memory.mine)} />
       ))}
+      {!memory.mine && <Card><LinkRow onClick={() => setSharedOpen(true)}>{t("memoryPage.allBots")}</LinkRow></Card>}
+      {sharedOpen && <AccountMemoryDialog onClose={() => setSharedOpen(false)} />}
       {teamSaved.entries.length > 0 && (
         <Card>
           {teamSaved.entries.map((entry) => (

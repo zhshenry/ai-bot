@@ -40,7 +40,6 @@ import { useDesktopCapabilities } from "../DesktopCapabilities";
 import { inputCls } from "./field";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { useMinuteTick } from "@/lib/minute-tick";
-import { ThreadMemoryCard } from "../bot-panel/MemoryText";
 import { MemoryModelSetting } from "./MemoryModelSetting";
 import { useMemoryUpkeepStatus } from "./use-memory-upkeep-status";
 
@@ -325,8 +324,6 @@ export function MemorySection({ bot, active = true, onToggle }: { bot: Bot; acti
           </div>
         )}
       </div>
-
-      <ThreadMemoryCard bot={bot} />
 
       {lendingReview && (
         <LendingReviewNotice

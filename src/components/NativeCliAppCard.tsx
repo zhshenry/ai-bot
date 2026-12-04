@@ -3,6 +3,7 @@ import { Check, ChevronRight, Loader2 } from "lucide-react";
 import { api, type InstanceInfo } from "@/state/store";
 import { useStoreActions } from "@/state/store-select";
 import { t } from "@/lib/i18n";
+import { nativeCliName } from "@/lib/native-cli-name";
 import type { NativeAppDefinition } from "../../shared/native-cli";
 import { InstanceProviderMark } from "./ProviderIcons";
 import { NativeCliSetup, nativeCliStatus } from "./NativeCliSettings";
@@ -15,6 +16,7 @@ export function NativeCliAppCard({ definition, instance, onHost = false }: {
   const { refreshInstances } = useStoreActions();
   const [open, setOpen] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState("");
   const connected = instance?.cliConnected === true;
+  const name = nativeCliName(definition.name);
   const version = instance?.snapshot.version?.match(/\d+\.\d+(?:\.\d+)?(?:[-+][\w.-]+)?/)?.[0];
   const description = instance ? `${version ? `v${version} · ` : ""}${nativeCliStatus(instance)}` : t("nativeCli.checking");
   const connect = async () => {
@@ -41,13 +43,13 @@ export function NativeCliAppCard({ definition, instance, onHost = false }: {
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate text-[14px] font-semibold leading-5 text-ink">{definition.name}</span>
+          <span title={name} className="truncate text-[14px] font-semibold leading-5 text-ink">{name}</span>
           {connected && <Check size={13} strokeWidth={2.5} className="shrink-0 text-success" aria-label={t("apps.connected")} />}
         </div>
         <p className="truncate text-[13px] leading-[18px] text-ink-secondary" title={description}>{description}</p>
       </div>
       <button type="button" data-cli-connect disabled={busy || !instance} aria-busy={busy || undefined}
-        aria-label={t(connected ? "nativeCli.disconnectApp" : "nativeCli.connectApp", { name: definition.name })} onClick={() => void connect()}
+        aria-label={t(connected ? "nativeCli.disconnectApp" : "nativeCli.connectApp", { name })} onClick={() => void connect()}
         className="inline-flex h-7 min-w-[64px] shrink-0 items-center justify-center gap-2 rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink hover:bg-raised-hover disabled:opacity-40">
         {busy ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : t(connected ? "connectors.disconnect" : "connectors.action.connect")}
       </button>

@@ -73,6 +73,7 @@ it("checks AI Bot GitHub Releases, downloads progress, and waits for an explicit
   expect(updater.unattendedUpdates()).toBe("restart");
   invoke("update:install");
   expect(driver.quitAndInstall).toHaveBeenCalledTimes(1);
+  expect(driver.quitAndInstall).toHaveBeenCalledWith(false, true);
   expect(() => invoke("update:install", { sender: {} })).toThrow(/only available/);
 });
 

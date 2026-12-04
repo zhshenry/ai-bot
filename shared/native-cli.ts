@@ -1,4 +1,5 @@
 export const CLI_DEFAULT_MODEL = "cli-default";
+export const GROK_BUILD_CLI_VERSION = /^(?!\d{4}\.\d{1,2}\.\d{1,2}(?:-[\w-]+)?\s*$)(?:grok(?:[ -]build)?\s+)?v?(?:[2-9]|[1-9]\d+)\.\d+\.\d+(?:-[\da-z.-]+)?(?:\+[\da-z.-]+)?\s*$/i;
 
 export function codexInstallationSource(executable: string): "cli" | "desktop" {
   const file = executable.replaceAll("\\", "/");
@@ -12,20 +13,20 @@ export function nativeCliInstallationSource(kind: string, executable: string): "
   const file = executable.replaceAll("\\", "/");
   if (kind === "codex") return codexInstallationSource(executable);
   const desktop = kind === "claudeAgent" ? /(?:^|\/)Claude\/claude-code\/\d+\.\d+\.\d+[^/]*\/claude\.exe$/i.test(file)
-    : kind === "cursorAgent" ? /(?:^|\/)anysphere\.cursor-agent-worker\/agent-cli\/\.local\/share\/cursor-agent\/versions\/[^/]+\/index\.js$/i.test(file)
+    : kind === "cursorAgent" ? /(?:^|\/)anysphere\.cursor-agent-worker\/agent-cli\/\.local\/share\/(?:cursor-agent|grok-build)\/versions\/[^/]+\/(?:index\.js|grok\.exe)$/i.test(file)
     : kind === "deepseekAgent" && /\/resources\/runtime\/cli\/bin\/dsh\.cmd$/i.test(file);
   return desktop ? "desktop" : "cli";
 }
 
 export function cursorDesktopNode(executable: string): string | undefined {
-  return nativeCliInstallationSource("cursorAgent", executable) === "desktop" ? executable.replace(/index\.js$/i, "node.exe") : undefined;
+  return /index\.js$/i.test(executable) && nativeCliInstallationSource("cursorAgent", executable) === "desktop" ? executable.replace(/index\.js$/i, "node.exe") : undefined;
 }
 
 export const NATIVE_CLIS = [
   { instanceId: "claude", driverKind: "claudeAgent", name: "Claude", command: "claude", setupArgs: [] },
   { instanceId: "codex", driverKind: "codex", name: "Codex", command: "codex", setupArgs: [] },
-  { instanceId: "grok", driverKind: "grokAgent", name: "Grok", command: "grok", setupArgs: [] },
-  { instanceId: "cursor", driverKind: "cursorAgent", name: "Cursor", command: "cursor-agent", setupArgs: ["login"] },
+  { instanceId: "grok", driverKind: "grokAgent", name: "Grok Build", command: "grok", setupArgs: [] },
+  { instanceId: "cursor", driverKind: "cursorAgent", name: "Grok Build (formerly Cursor)", command: "cursor-agent", setupArgs: ["login"] },
   { instanceId: "pi", driverKind: "piAgent", name: "pi", command: "pi", setupArgs: [] },
   { instanceId: "deepseek", driverKind: "deepseekAgent", name: "DSH", command: "dsh", setupArgs: [] },
   { instanceId: "hermes", driverKind: "hermesAgent", name: "Hermes", command: "hermes", setupArgs: ["setup"] },
@@ -45,7 +46,7 @@ export interface NativeAppDefinition {
 
 export const NATIVE_APPS: readonly NativeAppDefinition[] = [
   ...NATIVE_CLIS.map((cli) => ({ ...cli, source: "cli" as const,
-    name: cli.instanceId === "claude" ? "Claude Code CLI" : cli.instanceId === "cursor" ? "Cursor Agent CLI" : `${cli.name} CLI`,
+    name: cli.instanceId === "claude" ? "Claude Code CLI" : `${cli.name} CLI`,
   })),
   ...NATIVE_CLIS.filter((cli) => DESKTOP_NATIVE_KINDS.includes(cli.driverKind)).map((cli) => ({ ...cli,
     instanceId: `${cli.instanceId}-desktop`, source: "desktop" as const,

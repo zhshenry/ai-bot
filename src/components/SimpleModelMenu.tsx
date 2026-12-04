@@ -12,6 +12,7 @@ import { BotAvatar } from "./Avatar";
 import { InstanceProviderMark } from "./ProviderIcons";
 import { MENU_GUTTER, MENU_ICON, MENU_LABEL, MENU_LINE, MENU_NOTE, MENU_ROW, MENU_SEPARATOR, MENU_TRAILING, SIMPLE_MENU_META, SIMPLE_MENU_ROW } from "./menu-recipe";
 import { effortLabel } from "./ModelPicker";
+import { PI_AGENT_DRIVER } from "../../shared/pi-agent";
 
 export type SimpleThinking =
   | { levels: readonly EffortLevel[]; current?: EffortLevel; onPick: (level: EffortLevel) => void; onReset: () => void }
@@ -76,6 +77,7 @@ export function FavoriteStar({ instanceId, model, name }: { instanceId: string; 
 function MenuModel({ instance, row, onPick }: { instance: InstanceInfo; row: MenuModelRow; onPick: SimpleMenuActions["onPick"] }) {
   const { option } = row;
   const reason = row.blocked ? t(option.needsCliUpdate ? "chat.claudeUpdate.offer" : "model.orgBlocked") : undefined;
+  const imageInput = instance.driverKind === PI_AGENT_DRIVER ? t(`piAgent.imageInput.${option.imageInput ?? "unknown"}`) : undefined;
   return (
     <div className="group/model relative">
     <button
@@ -85,14 +87,14 @@ function MenuModel({ instance, row, onPick }: { instance: InstanceInfo; row: Men
       data-org-blocked={row.blocked || undefined}
       disabled={row.blocked}
       aria-pressed={row.current}
-      aria-label={[modelOptionLabel(option), row.route ?? option.provider, row.detail, reason].filter(Boolean).join(" · ")}
-      title={[modelOptionLabel(option), row.route ?? option.provider, row.detail, reason].filter(Boolean).join(" · ")}
+      aria-label={[modelOptionLabel(option), row.route ?? option.provider, imageInput, row.detail, reason].filter(Boolean).join(" · ")}
+      title={[modelOptionLabel(option), row.route ?? option.provider, imageInput, row.detail, reason].filter(Boolean).join(" · ")}
       tabIndex={-1}
       onClick={() => onPick(instance, row.model ?? option.id, row.variant)}
       className={cn(SIMPLE_MENU_ROW, "peer/row pe-8")}
     >
       <Gutter />
-      <RowLines label={row.label}>
+      <RowLines label={<span className="flex min-w-0 items-center gap-2"><span className="truncate">{row.label}</span>{imageInput && <span data-model-image-input className="shrink-0 text-[12px] font-normal text-ink-secondary">{imageInput}</span>}</span>}>
         {row.route && <span data-simple-route className={SIMPLE_MENU_META}>{row.route}</span>}
         {row.detail && <span data-simple-model-detail className={SIMPLE_MENU_META}>{row.detail}</span>}
         {reason && <span data-simple-org-blocked className={SIMPLE_MENU_META}>{reason}</span>}

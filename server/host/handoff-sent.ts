@@ -20,6 +20,7 @@ export function outsideRoomNote(room: AddressedRoom | undefined, via: SentVia): 
 
 /** `language`: the sender's conversation's, where the row is shown. */
 export function sentRow(input: { sender: Who; recipient: Who; threadId: string; title?: string; reason?: string; doneWhen?: string; room?: AddressedRoom; via: SentVia;
+  botExchange?: Message["botExchange"];
   language?: string; /** The files passed with it, shown as chips. */ attachments?: Message["attachments"] }): Omit<Message, "id" | "at"> {
   const { sender, recipient, threadId, room, via, language } = input;
   const outside = room && via === "direct" ? room : undefined;
@@ -30,6 +31,7 @@ export function sentRow(input: { sender: Who; recipient: Who; threadId: string; 
     : serverLine(language, "server.teammates.sent", { bot: recipient.name });
   return {
     role: "bot", kind: "activity",
+    ...(input.botExchange ? { botExchange: input.botExchange } : {}),
     from: { botId: sender.id, name: sender.name, color: sender.color },
     tool: {
       name,

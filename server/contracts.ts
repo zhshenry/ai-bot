@@ -526,6 +526,8 @@ export interface ModelCatalog {
     provider?: string;
     /** Context window in tokens, when known; sizes the model-facing rebuild. */
     contextWindow?: number;
+    /** Image input declared for this model and connection, independently of the driver's image transport. */
+    imageInput?: import("../shared/pi-agent.ts").ImageInputSupport;
     /** Discovery hints; the native session revalidates these before each turn. */
     variants?: ModelVariantOption[];
     /** Effort levels this model accepts when narrower/wider than the engine default. */

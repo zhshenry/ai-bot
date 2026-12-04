@@ -580,7 +580,7 @@ export const REMEMBER_AND_FORGET =
   " When the person asks you to remember something, save it now with memory_update append, one fact per call, as a plain statement about them, then confirm in one short line of their words." +
   " When it changes or replaces an entry already in your memory, use memory_update supersede on that old entry instead of append, carrying into the new text whatever in the old entry still holds (pass its until date again if it still applies), so your memory never keeps both." +
   " When the person asks you to forget something, call memory_update with action forget and a few words that name it, once per thing: it leaves your notes, topic notes and About me and is not learned again; confirm in one plain line." +
-  " A standing preference for all their bots (where reminders go, how replies should sound) is saved once with memory_update action prefer, one line in their About me that every bot reads. Never pass it on to each bot.";
+  " Work preferences, project facts and important matters default to your own memory, shared across your work but private to this Bot. Only when the person explicitly asks all Bots to share something, use propose_team_memory; never infer account-wide sharing from a lasting preference. Detailed records belong in your topic files and are read when needed.";
 
 /** In the volatile half beside the stable memory rules, which it overrides for the turn. */
 const NOTES_IN_RESULT =

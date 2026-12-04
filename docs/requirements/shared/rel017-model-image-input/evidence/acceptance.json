@@ -1,0 +1,160 @@
+{
+  "capturedAt": "2026-12-04T16:05:33.065Z",
+  "baseCommit": "25c65eb84925bab7ae237c3cb4f9b53200c8ed60",
+  "branch": "dev",
+  "sourceHashes": {
+    "shared/pi-agent.ts": "0a9fa712b117e90739e42a332d55a69eaf94a7266682ab1c8f52e69f30e3943d",
+    "server/contracts.ts": "a1f5262bc2799d6bf507d7e61e5548a472102823f2dc5cd85f87f86f8319b365",
+    "server/drivers/pi-agent.ts": "9bcdff66e3375dd85f8e8d586c7f58db7429d4d40c54b13c97d8d503db7ecac8",
+    "server/routes/instances.ts": "5fb84301a1a0e9a67615917b3ab9ba1a6e55b12d0ad2a048c49371cbac01852a",
+    "src/state/store.tsx": "6f2320361632de0c9d62c7dc899624e18d4eb595f0cbab5e9653658b32e56d15",
+    "src/components/PiModelSettings.tsx": "1bf75e043d37da7b2c06b6a3b590ed041386b687a6752e3141f4da79600f2621",
+    "src/components/SimpleModelMenu.tsx": "e15e26ea31a1be8261775308be00c96d7b9e2b04144a38a7cf97c2e40f4aef49",
+    "src/components/Composer.tsx": "b987ee33ea06276c01d21b8b33e58b3a4b649e4966d50a0ddf1ca44c63c7e5a1",
+    "src/locales/en.json": "241a02b45caff02247625c57f18e1555583a7b9f614c35a8ee64d81aa1bd55ec",
+    "src/locales/zh.json": "4f91cf8da2a417cf66d68db9c5f8c2004348038e35914c5030aa7e517662e88c"
+  },
+  "environment": {
+    "platform": "win32",
+    "node": "v24.16.0",
+    "browser": "agent-browser 0.45.0 / Chrome headless shell",
+    "isolated": true,
+    "browserPlugin": "Browser plugin not available"
+  },
+  "botId": "eac2fe70-cb53-47e4-989d-29d9d681a24f",
+  "threadId": "a866bd6f-f158-425d-bd05-f258b990e05e",
+  "turns": [
+    {
+      "index": 1,
+      "model": "fixture-model",
+      "images": 1,
+      "omitted": false,
+      "messages": 3
+    },
+    {
+      "index": 2,
+      "model": "fixture-alternative",
+      "images": 0,
+      "omitted": true,
+      "messages": 5
+    },
+    {
+      "index": 3,
+      "model": "fixture-unknown",
+      "images": 0,
+      "omitted": true,
+      "messages": 7
+    },
+    {
+      "index": 4,
+      "model": "fixture-model",
+      "images": 1,
+      "omitted": false,
+      "messages": 9
+    }
+  ],
+  "targeted": {
+    "tests": 252,
+    "passed": 252,
+    "failed": 0
+  },
+  "console": {
+    "errors": 0,
+    "messages": [
+      {
+        "type": "debug",
+        "text": "[vite] connecting..."
+      },
+      {
+        "type": "debug",
+        "text": "[vite] connected."
+      },
+      {
+        "type": "info",
+        "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold"
+      },
+      {
+        "type": "debug",
+        "text": "[vite] hot updated: /src/styles.css"
+      },
+      {
+        "type": "debug",
+        "text": "[vite] hot updated: /src/components/PiModelSettings.tsx"
+      },
+      {
+        "type": "debug",
+        "text": "[vite] hot updated: /src/styles.css"
+      },
+      {
+        "type": "debug",
+        "text": "[vite] hot updated: /src/styles.css"
+      }
+    ]
+  },
+  "layouts": [
+    {
+      "rows": [
+        {
+          "inputWidth": 225,
+          "scroll": 425,
+          "selectWidth": 144,
+          "width": 425
+        },
+        {
+          "inputWidth": 225,
+          "scroll": 425,
+          "selectWidth": 144,
+          "width": 425
+        },
+        {
+          "inputWidth": 225,
+          "scroll": 425,
+          "selectWidth": 144,
+          "width": 425
+        }
+      ],
+      "width": 520
+    },
+    {
+      "accept": [
+        ""
+      ],
+      "rows": [
+        {
+          "parent": "fixture-model · Verification Pi · 支持图片",
+          "state": "支持图片"
+        },
+        {
+          "parent": "fixture-alternative · Verification Pi · 不支持图片",
+          "state": "不支持图片"
+        },
+        {
+          "parent": "fixture-unknown · Verification Pi · 未确认",
+          "state": "未确认"
+        }
+      ]
+    }
+  ],
+  "failedSave": {
+    "draft": "unsupported",
+    "error": "Fixture save rejected",
+    "persisted": "supported"
+  },
+  "attachmentBehavior": "For unconfirmed and unsupported models, the existing intake flow stores picked images as ordinary downloadable files; it does not send them as image input. Existing image drafts cannot be sent until a supported model is selected.",
+  "contracts": {
+    "tests": 417,
+    "passed": 415,
+    "failed": 1,
+    "pending": 1,
+    "failure": "Unchanged baseline server/turn-images.test.ts:197 symlinkSync failed with EPERM before the product assertion; single-case reproduction matched."
+  },
+  "cleanup": {
+    "fixtureStopped": true,
+    "releasedPorts": [
+      20218,
+      5173,
+      24482
+    ],
+    "temporaryHomeRemoved": true
+  }
+}

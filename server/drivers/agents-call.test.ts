@@ -358,35 +358,22 @@ describe("memory_update", () => {
     writeMemoryFile(bot, Array.from({ length: MEMORY_MAX_LINES }, (_, i) => `- note ${i}\n`).join(""));
     const result = await callTool("memory_update", { action: "append", text: "kept anyway" }, context({ botId: bot, client: harness(bot) }));
     expect(result.isError).toBeFalsy();
-    expect(result.text).toMatch(/^Memory updated\. Entry: - \d{4}-\d{2}-\d{2} · from chat "Turn" · kept anyway\nSaved, but the lines that never move out of MEMORY\.md \(hand-written ones, health and safety facts\) fill what loads each session, so the newest entries do not load\. Tell the person their saved notes are full, and that they can remove ones they no longer need under What it remembers in your panel\.$/);
+    expect(result.text).toMatch(/^Memory updated\. Entry: - \d{4}-\d{2}-\d{2} · from chat "Turn" · kept anyway\nSaved, but the lines that never move out of MEMORY\.md \(hand-written ones, health and safety facts\) fill what loads each session, so the newest entries do not load\. Tell the person their saved notes are full, and that they can remove ones they no longer need under Memory in your panel\.$/);
     expect(readMemoryFile(bot).text).toContain(" · kept anyway\n");
   });
 
-  it("saves a preference once in the About me every bot reads, says not to pass it on, and only for work a person began", async () => {
+  it("keeps preferences private and rejects retired preference and scope requests", async () => {
     const bot = "bot-memory-prefer";
     profile.aboutMe = "I live in Pune.";
-    let allowed = true;
-    const client: ToolCallContext["client"] = {
-      api: async () => ({}),
-      apiResponse: async (_path, init) => {
-        const body = JSON.parse(String(init?.body));
-        const prefer = allowed ? { person: "Ada", save: (text: string) => aboutMe.learn({ botId: bot, botName: "Scout" }, [text]) } : null;
-        const result = botMemoryUpdate(bot, body, { source: 'chat "Turn"', aboutMe, prefer });
-        return { ok: result.ok, status: result.ok ? 200 : 400, body: result };
-      },
-    };
-    const ctx = context({ botId: bot, client });
-    const saved = await callTool("memory_update", { action: "prefer", text: "Reminders  go to the task app" }, ctx);
-    expect(saved).toEqual({ text: "Saved in Ada's About me, which every bot reads in their work. Don't pass it on to other bots or save it in your own notes too." });
-    expect(profile.aboutMe).toBe("I live in Pune.\n- 2026-10-27 · learned by Scout · Reminders go to the task app");
-    expect(readMemoryFile(bot).text, "nothing went into the bot's own notes").not.toContain("task app");
-    expect((await callTool("memory_update", { action: "prefer", text: "Reminders go to the task app" }, ctx)).text)
-      .toBe("Already in Ada's About me, or they removed it before: nothing to save or pass on.");
-    expect(await callTool("memory_update", { action: "prefer" }, ctx)).toMatchObject({ isError: true });
-    expect(await callTool("memory_update", { action: "prefer", text: "x".repeat(301) }, ctx)).toMatchObject({ isError: true, text: expect.stringContaining("at most 300 characters") });
-    allowed = false;
-    expect(await callTool("memory_update", { action: "prefer", text: "Replies in German" }, ctx))
-      .toMatchObject({ isError: true, text: "Only work one person began with their own words can save their preference: ask them to say it in their own chat with you." });
+    const ctx = context({ botId: bot, client: harness(bot) });
+    expect(await callTool("memory_update", { action: "append", text: "Reminders go to the task app" }, ctx)).not.toHaveProperty("isError", true);
+    expect(readMemoryFile(bot).text).toContain("Reminders go to the task app");
+    expect(profile.aboutMe).toBe("I live in Pune.");
+    expect(await callTool("memory_update", { action: "prefer", text: "Replies in German" }, ctx)).toMatchObject({ isError: true });
+    for (const scope of ["thread", "everywhere"]) {
+      expect(await callTool("memory_update", { action: "append", text: "Retired scoped write", scope }, ctx)).toMatchObject({ isError: true });
+    }
+    expect(readMemoryFile(bot).text).not.toContain("Retired scoped write");
     expect(profile.aboutMe).not.toContain("German");
   });
 
@@ -442,7 +429,7 @@ describe("memory_update", () => {
     expect(isForgotten("The person likes long replies")).toBe(true);
   });
 
-  it("reads a blank old_text on append or prefer as left out, since neither uses it", async () => {
+  it("reads a blank old_text on append as left out", async () => {
     const bot = "bot-memory-blank-old-text";
     const ctx = context({ botId: bot, client: harness(bot) });
     for (const old_text of ["", "  ", null]) {

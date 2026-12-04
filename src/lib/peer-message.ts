@@ -1,5 +1,6 @@
 // Peers' words arrive as user-role lines; keyed on role alone they would read as the person's own.
 import type { WireMessage as Message } from "../../shared/wire.ts";
+import { botExecutionLine } from "../../shared/bot-exchange.ts";
 
 export type PeerDelivery = "ask_bot" | "delegate_bot" | "start_thread" | "coordinate_bots";
 
@@ -25,6 +26,7 @@ const DELIVERY: Record<string, PeerDelivery> = {
 
 export function peerLine(message: Pick<Message, "role" | "text" | "peerAsk">): PeerLine | null {
   if (message.role !== "user") return null;
+  if (botExecutionLine(message)) return null;
   const text = message.text ?? "";
   const note = PROVENANCE_NOTE.exec(text);
   const name = message.peerAsk?.name ?? (note?.[1] ?? note?.[4])?.trim();

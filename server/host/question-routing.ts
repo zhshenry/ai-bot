@@ -15,7 +15,7 @@ import type { Answerer } from "../runtime/types.ts";
 import { conversationLanguage, serverLine } from "../server-lines.ts";
 import type { BotRecord, Message, Store } from "../store.ts";
 import { answerableInWords } from "./ask-cards.ts";
-import { sentRow } from "./handoff-sent.ts";
+import { botExchangeRef, recordBotExchange } from "./bot-exchange.ts";
 
 export interface QuestionRoutingDeps {
   store: Pick<Store, "bot" | "tasks" | "messagesFor" | "patchMessage" | "appendMessage" | "taskByThread">;
@@ -131,9 +131,12 @@ export function createQuestionRouting(deps: QuestionRoutingDeps) {
         && (!row.card.answered || (row.card.answeredBy?.kind === "bot" && row.card.answeredText === undefined)));
       if (asked?.card) store.patchMessage(node.threadId, asked.id, { card: { ...asked.card, answered: "answer", answeredText: message, answeredBy: { kind: "bot", name: sender.name } } });
     }
-    store.appendMessage(input.senderThreadId, { role: "bot", kind: "activity", from: { botId: sender.id, name: sender.name, color: sender.color },
+    const answer = store.appendMessage(pick.threadId, { role: "user", kind: "text", text: escapeNotes(message), peerAsk: { botId: sender.id, name: sender.name } });
+    const exchange = botExchangeRef(answer.id, pick.node?.rootId ?? answer.id, sender, target);
+    store.appendMessage(input.senderThreadId, { role: "bot", kind: "activity", from: { botId: sender.id, name: sender.name, color: sender.color }, botExchange: exchange,
       tool: { name: `Answered ${target.name}'s question`, ok: true, output: pick.question.slice(0, 400) },
       threadRef: { botId: target.id, threadId: pick.threadId, title: store.taskByThread(target.id, pick.threadId)?.title ?? target.name } });
+    recordBotExchange(store, { ref: exchange, threadId: pick.threadId, message: answer, mirrorThreadId: input.senderThreadId });
     return peerDeliveryReceipt({ botId: target.id, botName: target.name, outcome: "injected", threadId: pick.threadId, ...(pick.node ? { requestId: pick.node.id } : {}),
       detail: `answered its question "${pick.question}"; it carries on with your answer, and its result returns to whoever handed it that work` });
   }
@@ -144,10 +147,9 @@ export function createQuestionRouting(deps: QuestionRoutingDeps) {
     const { sender, target, message } = input;
     if (running && !input.lends) deps.handedInUnproven(running.threadId);
     if (!running || !(await deps.steer(running.threadId, composeAddition(running.id, sender.name, message, running.origin?.kind === "outside" ? AUTHORITY.info : AUTHORITY.behalf)))) return undefined;
-    store.appendMessage(running.threadId, { role: "user", kind: "text", text: escapeNotes(message), peerAsk: { botId: sender.id, name: sender.name }, aside: true, steered: true });
-    const title = store.taskByThread(target.id, running.threadId)?.title;
-    store.appendMessage(input.senderThreadId, sentRow({ sender, recipient: target, threadId: running.threadId, via: "direct", language: conversationLanguage(input.senderThreadId),
-      ...(title ? { title } : {}) }));
+    const delivered = store.appendMessage(running.threadId, { role: "user", kind: "text", text: escapeNotes(message), peerAsk: { botId: sender.id, name: sender.name }, aside: true, steered: true });
+    recordBotExchange(store, { ref: botExchangeRef(delivered.id, running.rootId, sender, target), threadId: running.threadId,
+      message: delivered, mirrorThreadId: input.senderThreadId, language: conversationLanguage(input.senderThreadId) });
     return peerDeliveryReceipt({ botId: target.id, botName: target.name, outcome: "injected", threadId: running.threadId, requestId: running.id,
       detail: "handed to the turn it is running on the work you gave it, which reads it at its next step; that work's one result still returns to you" });
   }
@@ -191,9 +193,12 @@ export function createQuestionRouting(deps: QuestionRoutingDeps) {
     }
     const settled = store.messagesFor(threadId).find((one) => one.id === row.id)?.card;
     if (settled) store.patchMessage(threadId, row.id, { card: { ...settled, answered: "answer", answeredText: message, answeredBy: { kind: "bot", name: sender.name } } });
-    store.appendMessage(input.senderThreadId, { role: "bot", kind: "activity", from: { botId: sender.id, name: sender.name, color: sender.color },
+    const answer = store.appendMessage(threadId, { role: "user", kind: "text", text: escapeNotes(message), peerAsk: { botId: sender.id, name: sender.name } });
+    const exchange = botExchangeRef(answer.id, answer.id, sender, target);
+    store.appendMessage(input.senderThreadId, { role: "bot", kind: "activity", from: { botId: sender.id, name: sender.name, color: sender.color }, botExchange: exchange,
       tool: { name: serverLine(conversationLanguage(input.senderThreadId), "server.teammates.answeredForPerson", { name: target.name }), ok: true, output: question.slice(0, 400) },
       threadRef: { botId: target.id, threadId, title: task.title } });
+    recordBotExchange(store, { ref: exchange, threadId, message: answer, mirrorThreadId: input.senderThreadId });
     return peerDeliveryReceipt({ botId: target.id, botName: target.name, outcome: "injected", threadId,
       detail: `answered its question "${question}" for the person; it carries on with your answer, and the person can still give their own in that thread` });
   }

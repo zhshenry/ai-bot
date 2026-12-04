@@ -40,6 +40,37 @@ it("reads a model list on request, preserves manual IDs and does not save until 
   expect(JSON.parse(fx.api.mock.calls[1][1].body)).not.toHaveProperty("key");
 });
 
+it("edits model image input and keeps it when reading more models", async () => {
+  await draw();await click("Edit connection");
+  const first = host.querySelector<HTMLSelectElement>("[data-pi-image-input]");
+  expect(first?.value).toBe("unknown");
+  await act(async () => { first!.value = "supported";first!.dispatchEvent(new Event("change", { bubbles: true })); });
+  await click("Read models");
+  expect([...host.querySelectorAll<HTMLSelectElement>("[data-pi-image-input]")].map((select) => select.value)).toEqual(["supported", "unknown"]);
+  await click("Save");
+  expect(JSON.parse(fx.api.mock.calls[1][1].body)).toMatchObject({ models: ["manual-model", "server-model"], imageInput: { "manual-model": "supported" } });
+});
+
+it("cancels model image input edits and resets a renamed model to unknown", async () => {
+  fx.instances[0].modelConnection!.imageInput = { "manual-model": "supported" };
+  await draw();await click("Edit connection");
+  expect(host.querySelector<HTMLSelectElement>("[data-pi-image-input]")?.value).toBe("supported");
+  await type(host.querySelector("[data-pi-model-input]")!, "another-model");
+  expect(host.querySelector<HTMLSelectElement>("[data-pi-image-input]")?.value).toBe("unknown");
+  await click("Cancel");expect(fx.api).not.toHaveBeenCalled();
+  await click("Edit connection");
+  expect(host.querySelector<HTMLSelectElement>("[data-pi-image-input]")?.value).toBe("supported");
+});
+
+it.each(["address", "protocol"])("clears image input declarations after changing the API %s", async (field) => {
+  fx.instances[0].modelConnection!.imageInput = { "manual-model": "supported" };
+  await draw();await click("Edit connection");
+  if (field === "address") await type(host.querySelector('input[type="url"]')!, "http://127.0.0.1:54322/v1");
+  else await act(async () => { const select = host.querySelector("select")!;select.value = "anthropic-messages";select.dispatchEvent(new Event("change", { bubbles: true })); });
+  expect(host.querySelector<HTMLSelectElement>("[data-pi-image-input]")?.value).toBe("unknown");
+  await click("Save");expect(JSON.parse(fx.api.mock.calls[0][1].body).imageInput).toEqual({});
+});
+
 it("keeps editable models after a read failure, and allows retry", async () => {
   fx.api.mockRejectedValueOnce(new Error("Fixture list unavailable"));
   await draw();await click("Edit connection");await click("Read models");

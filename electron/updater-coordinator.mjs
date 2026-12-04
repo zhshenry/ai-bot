@@ -243,7 +243,7 @@ export function createUpdaterCoordinator(
     installOperation = operation;
     setState({ status: "installing" });
     try {
-      updater.quitAndInstall(true, true);
+      updater.quitAndInstall(false, true);
     } catch (error) {
       routeError(true, error);
       return;

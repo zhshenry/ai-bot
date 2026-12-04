@@ -1,7 +1,7 @@
 import { readdirSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { NATIVE_CLIS, cursorDesktopNode, nativeCliInstallationSource } from "../shared/native-cli.ts";
+import { GROK_BUILD_CLI_VERSION, NATIVE_CLIS, cursorDesktopNode, nativeCliInstallationSource } from "../shared/native-cli.ts";
 import { orderCodexCandidates } from "./codex-desktop.ts";
 
 type DesktopPrograms = Record<"claudeAgent" | "cursorAgent" | "deepseekAgent", string[]>;
@@ -13,6 +13,11 @@ const directories = (root: string) => {
 };
 const file = (path: string) => { try { return statSync(path).isFile(); } catch { return false; } };
 const versionOrder = (a: string, b: string) => b.localeCompare(a, undefined, { numeric: true });
+const cursorProgramOrder = (a: string, b: string) => {
+  const first = a.replaceAll("\\", "/").split("/").at(-2)!;
+  const second = b.replaceAll("\\", "/").split("/").at(-2)!;
+  return Number(GROK_BUILD_CLI_VERSION.test(second)) - Number(GROK_BUILD_CLI_VERSION.test(first)) || versionOrder(first, second);
+};
 
 export function scanNativeDesktop(env: NodeJS.ProcessEnv = process.env, platform: NodeJS.Platform = process.platform): DesktopPrograms {
   const programs: DesktopPrograms = { claudeAgent: [], cursorAgent: [], deepseekAgent: [] };
@@ -27,9 +32,15 @@ export function scanNativeDesktop(env: NodeJS.ProcessEnv = process.env, platform
       .map((version) => join(versions, version, "claude.exe")).filter(file));
   }
   // Cursor Desktop 2026.11.22 downloads a Windows Agent build with node.exe and index.js into extension storage.
-  const cursorVersions = join(roaming, "Cursor", "User", "globalStorage", "anysphere.cursor-agent-worker", "agent-cli", ".local", "share", "cursor-agent", "versions");
-  programs.cursorAgent = directories(cursorVersions).filter((name) => /^\d{4}\.\d{2}\.\d{2}-[\w-]+$/.test(name)).sort(versionOrder)
-    .filter((version) => file(join(cursorVersions, version, "node.exe"))).map((version) => join(cursorVersions, version, "index.js")).filter(file);
+  for (const product of ["Grok Build", "GrokBuild", "Cursor"]) for (const cache of ["grok-build", "cursor-agent"]) {
+    const versions = join(roaming, product, "User", "globalStorage", "anysphere.cursor-agent-worker", "agent-cli", ".local", "share", cache, "versions");
+    for (const version of directories(versions).filter((name) => /^\d{4}\.\d{2}\.\d{2}-[\w-]+$/.test(name) || GROK_BUILD_CLI_VERSION.test(name))) {
+      const base = join(versions, version), executable = join(base, "grok.exe"), script = join(base, "index.js");
+      if (file(executable)) programs.cursorAgent.push(executable);
+      else if (file(script) && file(join(base, "node.exe"))) programs.cursorAgent.push(script);
+    }
+  }
+  programs.cursorAgent.sort(cursorProgramOrder);
   for (const base of [join(local, "Programs", "DeepSeek Harness"), join(env.ProgramFiles || "C:\\Program Files", "DeepSeek Harness")]) {
     const shim = join(base, "resources", "runtime", "cli", "bin", "dsh.cmd");
     if (file(shim) && file(join(base, "DeepSeek Harness.exe")) && file(join(base, "resources", "app.asar"))) programs.deepseekAgent.push(shim);
@@ -41,7 +52,10 @@ export function nativeDesktopCandidates(name: string): string[] {
   const kind = NATIVE_CLIS.find((cli) => cli.command === name.replace(/\.(exe|cmd|com|bat)$/i, "").toLowerCase())?.driverKind;
   if (!kind || !(kind === "claudeAgent" || kind === "cursorAgent" || kind === "deepseekAgent")) return [];
   if (!cached || Date.now() - cached.at >= 60_000) cached = { at: Date.now(), programs: scanNativeDesktop() };
-  return cached.programs[kind].filter((program) => file(program) && (kind !== "cursorAgent" || file(cursorDesktopNode(program) ?? "")));
+  return cached.programs[kind].filter((program) => {
+    const node = kind === "cursorAgent" ? cursorDesktopNode(program) : undefined;
+    return file(program) && (!node || file(node));
+  });
 }
 
 export function orderNativeCandidates(name: string, paths: string[], platform: NodeJS.Platform = process.platform): string[] {
@@ -56,6 +70,7 @@ export function orderNativeCandidates(name: string, paths: string[], platform: N
   }).sort((a, b) => {
     const source = Number(nativeCliInstallationSource(kind, a) === "desktop") - Number(nativeCliInstallationSource(kind, b) === "desktop");
     if (source || nativeCliInstallationSource(kind, a) === "cli") return source;
+    if (kind === "cursorAgent") return cursorProgramOrder(a, b);
     if (kind === "deepseekAgent") return 0;
     return versionOrder(a.replaceAll("\\", "/").split("/").at(-2)!, b.replaceAll("\\", "/").split("/").at(-2)!);
   });

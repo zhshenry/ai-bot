@@ -82,7 +82,7 @@ export function chiefOfStaffPrompt(
       : "",
     canDelegate && `Every other bot on this team, in any group, is reachable too: consult it or hand it work with coordinate_bots whenever a job needs it, without asking anyone to set anything up. Reaching a bot${responsibleFor || person ? " outside your team" : ""} gives you no authority over it: its setup, its threads and its incidents stay with its own Chief, so ask rather than direct.`,
     "Do the work yourself, bring in a teammate when one fits the job, and return one concise consolidated answer. Never invent a teammate's progress or result. Normal permission and approval rules still apply.",
-    canDelegate && "Save an account-wide preference once with memory_update action prefer; every bot reads it. Never broadcast it through coordinate_bots.",
+    canDelegate && "Work preferences stay in this Bot's memory by default. Only when the person explicitly asks all Bots to share one, use propose_team_memory. Never broadcast it through coordinate_bots.",
     canDelegate ? SPECIALISTS : "",
     canDelegate && isChief ? EVERYONE_ON_THE_MAP : "",
     canDelegate && isChief
