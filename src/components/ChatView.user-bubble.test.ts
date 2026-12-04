@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setLocale } from "@/lib/i18n";
 import type { Bot, InstanceInfo } from "@/state/store";
 
 const fixture = vi.hoisted(() => ({ colorMine: false, advanced: false }));
@@ -36,7 +37,7 @@ const bot: Bot = {
   tasks: [{ threadId: "selected", title: "Selected", createdAt: 1, busy: false, activity: "idle", modelSelection: { instanceId: "test", model: "thread-model" }, approvalMode: "ask" }],
 };
 
-afterEach(() => { fixture.colorMine = false; fixture.advanced = false; vi.unstubAllGlobals(); });
+afterEach(() => { fixture.colorMine = false; fixture.advanced = false; setLocale("en"); vi.unstubAllGlobals(); });
 
 beforeEach(() => {
   vi.stubGlobal("window", {});
@@ -97,15 +98,27 @@ describe("bot-colored user bubbles", () => {
   });
 });
 
-it("marks a steered message as sent mid-turn without claiming the bot read it", () => {
+it("shows a steered message as an ordinary user bubble in English and Chinese", () => {
   const steered: Bot = {
     ...bot,
     messages: [{ ...bot.messages[0]!, steered: true }, bot.messages[1]!],
   };
-  const html = renderToStaticMarkup(createElement(ChatView, { bot: steered }));
-
-  expect(html).toContain(">sent mid-turn</div>");
-  expect(html).not.toContain("It saw this before its next step");
+  const bubble = (html: string) => {
+    const start = html.indexOf('data-look="user-bubble"');
+    const end = html.indexOf('data-look="bot-bubble"');
+    return html.slice(start, end);
+  };
+  for (const locale of ["en", "zh"] as const) {
+    setLocale(locale);
+    const plain = renderToStaticMarkup(createElement(ChatView, { bot }));
+    const html = renderToStaticMarkup(createElement(ChatView, { bot: steered }));
+    expect(bubble(html)).toBe(bubble(plain));
+    expect(html).toContain("hello from me");
+    expect(html).not.toContain("sent mid-turn");
+    expect(html).not.toContain("在轮次中途发送");
+    expect(html).not.toContain("It saw this before its next step");
+    expect(html).not.toContain("它在同一轮次里");
+  }
 });
 
 it.each([["Simple", false], ["Advanced", true]] as const)("finishes the bot's bubble with the sheen and inset line in %s mode, and not the person's", (_mode, advanced) => {
