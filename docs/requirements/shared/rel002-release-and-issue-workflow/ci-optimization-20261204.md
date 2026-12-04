@@ -82,3 +82,5 @@
 固定工具的 Chrome 启动源码未指定初始页面；本机 CDP 取证同时发现工具创建的空白页和稍后出现的 chrome://newtab/。隔离环境现在显式传入 about:blank 作为 Chrome 启动页，消除该额外启动路径。四次独立冷启动均只发现一个页面且导航成功；Node 24.22.3 下单聊／群聊计时两项通过、0 跳过。原始结果为 explicit-startup-probe.log 和 explicit-startup-node-timer.json，Windows 全部 UI 继续复核；未放宽地址、就绪或业务断言。
 
 显式初始页候选 `0e63450337c2f79f51c4622a958998e291e80304` 的 [47250218471](https://github.com/zhshenry/ai-bot/actions/runs/47250218471) 为 13 通过、5 失败、0 跳过，仍停在空白页，不能将该假设记为根因修复；已撤掉初始页参数。改为按 tab new 返回的 targetId 明确选择目标页面，并在失败状态中保留创建回执、全部标签页及 Chrome 路径；准备步骤同时输出实际工具路径。Node 24.22.3 的两项计时复测、31 项工作流契约、类型、Lint 和工作流语法通过，Windows 专项继续验证。
+
+`9437a0bb278e8f83cee1dd082f7da01309976704` 的 [47252268813](https://github.com/zhshenry/ai-bot/actions/runs/47252268813) 为 17 通过、1 失败、0 跳过。目标 t2 及 targetId 与创建回执一致且为 active，但实际 URL 仍为 about:blank；未导航到别的标签页。runner Chrome 路径确认与本机同为 158.0.8127.107。保留目标身份校验，改为先创建空白页、选择目标并启用文档请求取证，再通过页面内赋值发出唯一一次导航，避免原生导航及初始化重叠；仍由只读轮询核对准确地址和真实界面。Node 24.22.3 下两项计时通过，Windows 专项结果继续记录。

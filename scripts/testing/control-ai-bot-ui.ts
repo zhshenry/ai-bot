@@ -483,9 +483,11 @@ export async function launchUi(
     const env = sessionEnv(session, parentEnv);
     opened = { binary, env };
     await agentBrowser(binary, env, ["open"], 120_000);
-    // agent-browser 0.45.0's startup target can abort its first Windows navigation.
-    const page = await agentBrowser(binary, env, ["tab", "new", preview.previewUrl], 120_000);
+    const page = await agentBrowser(binary, env, ["tab", "new"], 120_000);
     await agentBrowser(binary, env, ["tab", page.targetId as string]);
+    await agentBrowser(binary, env, ["network", "requests", "--type", "document"]);
+    // agent-browser 0.45.0's native first navigation can abort on Windows.
+    await agentBrowser(binary, env, ["eval", `setTimeout(() => location.assign(${JSON.stringify(preview.previewUrl)}), 0); true`]);
     const ready = entryName === "threads"
       ? `Boolean(document.querySelector('textarea[aria-label="Message ${SEEDED_BOT}"]'))`
       : "Boolean(document.querySelector('#root')?.childElementCount)";
@@ -496,9 +498,10 @@ export async function launchUi(
       if (state.url === preview.previewUrl && state.ready) break;
       if (Date.now() >= deadline) {
         const tabs = await agentBrowser(binary, env, ["tab"]).catch(error => ({ error: String(error) }));
+        const requests = await agentBrowser(binary, env, ["network", "requests", "--type", "document"]).catch(error => ({ error: String(error) }));
         const errors = await agentBrowser(binary, env, ["errors"]).catch(error => ({ error: String(error) }));
         const console = await agentBrowser(binary, env, ["console"]).catch(error => ({ error: String(error) }));
-        throw new ControlAiBotError(`UI preview did not become ready at ${preview.previewUrl}: ${JSON.stringify({ state, page, tabs, chrome, errors, console })}`);
+        throw new ControlAiBotError(`UI preview did not become ready at ${preview.previewUrl}: ${JSON.stringify({ state, page, tabs, requests, chrome, errors, console })}`);
       }
       // agent-browser 0.45.0 can close a long-running wait's IPC response before its own timeout.
       await new Promise((resolve) => setTimeout(resolve, 250));
