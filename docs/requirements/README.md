@@ -1,5 +1,7 @@
 # AI Bot 需求文档规范与总表
 
+2026-12-04：用户已明确要求先发布 v0.2.2-rc.1，再从冻结 RC 构建并发布 v0.2.2 正式版；当前准备 RC 候选。两版本验收、公开发行与真实升级进度见 [REL002 本轮记录](shared/rel002-release-and-issue-workflow/release-v0.2.2-20261204.md)。
+
 2026-12-03，当前本地新功能已合入 main 并正式发布 v0.2.1；完整 Windows、公开安装与 v0.2.0 跨版本更新均已通过，见[本轮记录](shared/rel002-release-and-issue-workflow/release-v0.2.1-20261202.md)。下方带日期的专项结论保留各自的验证范围。
 
 2026-12-04，REL002 [RC 默认发布与回归优化](shared/rel002-release-and-issue-workflow/rc-release-policy-20261204.md)：预发布通道、本机开关及 RC 工具已实现，规范与 PR 模板已同步；候选 `690976b1b` 已通过完整 Windows、全部 UI、准确八片复用及真实 NSIS 安装／同版本重启，见 [流水线最终验收](shared/rel002-release-and-issue-workflow/ci-optimization-20261204.md#最终候选与安装验收)。本轮未提升版本、合入或发布；真实 RC 发行与跨版本通道升级另行验收。原 [12-03 通道验收](shared/rel002-release-and-issue-workflow/prerelease-channel-20261203.md)保留其历史范围。
