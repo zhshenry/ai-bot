@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
@@ -36,11 +37,17 @@ it("retries only the requested native work inside the existing Pi conversation",
     const { bot } = await fixture.request("POST", "/api/bots", {}, 201);
     fixture.plan(bot.id, { steps: [{ tool: "run_cli", arguments: { application: "cursor", task: "Post the queue." }, expectError: true }], reply: "The native request failed." });
     await fixture.turn(bot, "CURSOR_FIRST_MOSS");
-    const initial = JSON.parse(readFileSync(join(fixture.dataDir, "pi-turn.json"), "utf8"));
+    const { bot: other } = await fixture.request("POST", "/api/bots", { name: "Concurrent observer" }, 201);
+    fixture.plan(other.id, { reply: "The unrelated turn completed." });
+    await fixture.turn(other, "Complete the unrelated turn.");
+    const traceFile = join(fixture.dataDir, `pi-turn.json.${createHash("sha256").update(bot.threadId).digest("hex")}`);
+    const initial = JSON.parse(readFileSync(traceFile, "utf8"));
+    expect(initial).toMatchObject({ botId: bot.id, threadId: bot.threadId });
     writeFileSync(join(fixture.dataDir, "cursor-updates.json"), "[]");
     fixture.plan(bot.id, { steps: [{ tool: "run_cli", arguments: { application: "cursor", task: "Retry posting the queue." } }], reply: "The retry completed." });
     await fixture.turn(bot, "Retry the native app now.");
-    const trace = JSON.parse(readFileSync(join(fixture.dataDir, "pi-turn.json"), "utf8"));
+    const trace = JSON.parse(readFileSync(traceFile, "utf8"));
+    expect(trace).toMatchObject({ botId: bot.id, threadId: bot.threadId });
     expect(trace.sessionId).toBe(initial.sessionId);
     expect(JSON.stringify(trace.messages)).toContain("CURSOR_FIRST_MOSS");
     const { messages } = await fixture.request("GET", `/api/threads/${bot.threadId}/messages`);

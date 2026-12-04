@@ -77,12 +77,6 @@ export async function mountPreview(
         server.middlewares.use((req, res, next) => {
           const pathname = (req.url ?? "").split("?")[0]!;
           if (pathname === route) {
-            const startedAt = Date.now();
-            console.error(JSON.stringify({ previewDocument: pathname, stage: "request", at: startedAt, method: req.method, userAgent: req.headers["user-agent"] }));
-            res.once("finish", () => console.error(JSON.stringify({ previewDocument: pathname, stage: "finish", at: Date.now(), elapsedMs: Date.now() - startedAt, status: res.statusCode, type: res.getHeader("content-type") })));
-            res.once("close", () => {
-              if (!res.writableFinished) console.error(JSON.stringify({ previewDocument: pathname, stage: "closed", at: Date.now(), elapsedMs: Date.now() - startedAt }));
-            });
             void server.transformIndexHtml(route, page)
               .then((html) => { res.setHeader("content-type", "text/html"); res.end(html); })
               .catch(next);
@@ -105,6 +99,8 @@ export async function mountPreview(
   };
   try {
     await ui.listen();
+    await ui.transformRequest(entry);
+    await ui.waitForRequestsIdle();
     const base = ui.resolvedUrls?.local[0];
     if (!base) throw new Error("the preview server did not report a local URL");
     return { previewUrl: new URL(route, base).href, close };
