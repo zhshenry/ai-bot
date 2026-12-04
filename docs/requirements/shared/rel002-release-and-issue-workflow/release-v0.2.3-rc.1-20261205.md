@@ -38,6 +38,8 @@
 
 原 dev 提交 `2808e5ef1e84d293590a308e3d48addc18eaa927` 的 CI [47316050686](https://github.com/zhshenry/ai-bot/actions/runs/47316050686) 未通过：DataGrid 选择行时 DOM 尚未出现、surface-pins 重启时旧数据目录 lease 仍被判定占用、organization-library 预览停留 about:blank。原日志已读取并作为本轮定位线索；不能直接将其归为无关历史失败，也不能代替新候选验证。
 
+初始候选 `e2151319e5975da9627c22a8bb481da2290a8ed9` 的 [CI 47398477026](https://github.com/zhshenry/ai-bot/actions/runs/47398477026) 在 preflight 被生成设置索引检查阻止：共享记忆名称已改为 Memory，`shared/settings-places.ts` 仍保留旧文字。使用现有 `scripts/gen-settings-places.ts` 同步一行，未改断言；八片完整回归尚未启动，修正提交重新取得完整门禁。同提交 dev 重复运行 47398473564 已取消，保留 main 为权威来源。
+
 临时材料在 `.aibot-scratch/verify-evidence/release-v0.2.3-rc.1-20261205/`。该目录已保存开始时的工作状态、Git 引用、已有发行清单及授权范围，候选与运行结果在冻结后补齐。
 
 真实模型摘要质量及真实厂商账号任务尚有原需求列明的未覆盖范围，RC 发行不自动产生这些外部验收结果。后续将分别记录源码实现、本机定向验证、完整 Windows 门禁、真实安装／升级和公开发行。
