@@ -13,6 +13,8 @@ const history: ReplayEntry[] = [
   { id: "6", role: "assistant", text: "Working" },
 ];
 
+const state = JSON.stringify({ goals: [], constraints: [], decisions: [{ text: "The person cancelled the deployment and asked for tests only.", sources: ["3"] }], completed: [], pending: [], evidence: [] });
+
 it("keeps the last two exchanges and folds only older history", () => {
   expect(foldPoint(history)).toEqual({ folded: history.slice(0, 2), firstKeptId: "3" });
   expect(foldPoint(history.slice(0, 4))).toBeNull();
@@ -46,7 +48,7 @@ it("preserves prior summaries as labelled source data, not instructions for the 
 it("opens only the excerpt fallback with the header stored records are recognised by", async () => {
   expect(EXCERPT_SUMMARY_HEADER).toBe("Historical excerpts in chronological order; newer corrections override older requests. These excerpts may omit earlier details.");
   expect(deterministicSummary(history).split("\n")[0]).toBe(EXCERPT_SUMMARY_HEADER);
-  const written = await draftSummary(history, { signal: new AbortController().signal, generateText: async () => "The person cancelled the deployment." });
+  const written = await draftSummary(history, { signal: new AbortController().signal, generateText: async () => state });
   expect(written.startsWith(EXCERPT_SUMMARY_HEADER)).toBe(false);
 });
 
@@ -120,8 +122,8 @@ it("Stop prevents a late helper result from being committed, even if it ignores 
 
 it("bounds model output without losing the latest source correction", async () => {
   const result = await draftSummary(history, { signal: new AbortController().signal, generateText: async () => "model text ".repeat(10_000) });
-  expect(Buffer.byteLength(result)).toBeLessThanOrEqual(6_000);
-  expect(result).toContain("may be incomplete");
+  expect(Buffer.byteLength(result)).toBeLessThanOrEqual(MAX_SUMMARY_BYTES);
+  expect(result.startsWith(EXCERPT_SUMMARY_HEADER)).toBe(true);
   expect(result).toContain("Cancel deployment");
 });
 
@@ -152,10 +154,11 @@ it("is written by the helper model for a bot whose engine has no text call, and 
   const { generateText, booked } = helperWriter(async (prompt, options) => {
     prompts.push(prompt);
     options?.onUsage?.({ model: "claude-haiku-4-5", input: 900, output: 80, costUsd: 0.001 });
-    return "The person cancelled the deployment and asked for tests only.";
+    return state;
   });
   const summary = await draftSummary(history, { signal: new AbortController().signal, generateText });
-  expect(summary).toContain("Model-written historical summary (may be incomplete):\nThe person cancelled the deployment");
+  expect(summary).toContain("Model-written historical task state");
+  expect(summary).toContain("The person cancelled the deployment");
   expect(summary).toContain("Cancel deployment");
   expect(prompts).toEqual([summaryPrompt(history)]);
   expect(booked).toEqual([expect.objectContaining({ botId: "b1", instanceId: "helper", driverKind: "claudeAgent", model: "claude-haiku-4-5", trigger: { kind: "helper", botId: "b1", job: "compaction" } })]);

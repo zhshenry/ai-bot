@@ -437,21 +437,48 @@ That account's setting takes precedence over the inherited launch environment.
 Native `auto`/`off` settings supply no known numeric bound; other engines keep
 their own model-window threshold. The native CLI setting itself is unchanged.
 
-The selected account's tool-free helper can produce a historical summary, with
-a 20-second timeout and source-labelled fallback when unavailable. Summaries
-are capped at 6,000 bytes and retain recent source corrections. The helper may
-incur provider usage; its one-shot cost is not separately reported by the current
-provider interface. Summaries are not verified facts and can omit details.
+The selected account's tool-free helper produces a six-part historical task state:
+goals and acceptance, constraints, decisions and corrections/cancellations,
+completed work with validation, pending work, and key tool results/artifacts.
+Each fact cites original message ids. Server-derived source labels distinguish
+user messages, assistant claims, failed/unknown/successful tool observations,
+peer reports, automation and other external data. These labels establish provenance,
+not the truth of a claim or permission to act. Tools retain call ids when available;
+their redacted input/result excerpts point back to the original message.
 
-An engine with no tool-free helper for the summary (Pi and Muse Code, which have
-none at all, and Codex and the ACP engines, whose one-shot starts a whole agent
-process and is kept for background work) keeps the source-labelled fallback
+History is no longer head/tail-truncated at 60KB before summarization. A prompt
+within the helper budget is sent whole; larger histories are split chronologically,
+including UTF-8-safe numbered fragments of a single huge message, then merged.
+The conservative input byte limit is 80% of the helper model's declared token window
+minus up to 4,096 reserved units, treating each UTF-8 byte as at most one token for
+budgeting. This intentionally splits some histories that a model tokenizer could fit;
+it is not provider tokenization. The total operation has a 60-second deadline.
+Unavailable helpers, invalid source ids/JSON, errors and timeout use labelled
+source excerpts. Stop prevents a late record. This fallback can omit older facts.
+
+Summaries are capped at 16,000 bytes. The default replay budget is 56,000 bytes;
+explicit smaller `context.rebuildBytes` values are respected. JSON quoting is
+included in replay accounting. Original messages, branches and attachments remain.
+Compaction records optionally carry `stats`: mode, source/prompt/summary bytes,
+segments, calls, duration, fallback reason, reported model usage and cached input.
+Every helper call is booked independently, including the bot's own model, and its
+usage callback is forwarded once. `tokensBeforeSource` identifies provider readings
+versus bytes/4 estimates; `replayBytes` excludes the system and tool schemas;
+`tokensAfter` is the first context measurement reported by the resumed turn, not a
+guaranteed input-only reading. Missing provider usage stays missing.
+
+Pi has a tool-free SDK call. An engine with no tool-free helper for the summary
+(Codex and ACP engines whose one-shot starts a whole agent process and is kept
+for background work) keeps the source-labelled fallback
 unless a helper model is set ([the memory guide](../memory.md), "The helper
-model"). That instance then writes the summary under the same 20-second timeout
-and fallback, and its call is one usage row with the trigger `helper`. A bot
+model"). That instance then writes the summary under the same deadline
+and fallback, and each call is one usage row with the trigger `helper`. A bot
 switched to never use the helper (`helperModel: false`) keeps the fallback.
 `server/helper-model.e2e.test.ts` boots its own server in a throwaway home with
 the fake Claude, Codex and Pi engines, once with the setting and once without.
+
+Implementation, comparison evidence and live-model limitations are tracked in
+[REL016](../requirements/shared/rel016-context-compaction-fidelity/proposal.md).
 
 This slice covers direct threads. It does not add channel compaction, change
 provider-native compaction, prove live-model summary quality, or ship native

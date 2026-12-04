@@ -6,6 +6,7 @@ import { launchVerificationServer, runControlAiBot, verificationServerArgs, veri
 import { request } from "../scripts/mcp-server.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 import { readRegistry } from "./testing/registry.ts";
+import { MAX_SUMMARY_BYTES } from "./context-rebuild.ts";
 
 async function fixture(test: (f: Awaited<ReturnType<typeof setup>>) => Promise<void>, hang = false) {
   const f = await setup(hang);
@@ -22,8 +23,8 @@ async function setup(hang: boolean) {
       if (!prompt.includes("Summarize this conversation")) return "Context probe";
       summaryRequests.push(prompt);
       await heldSummary;
-      const exchanges = prompt.split("\n").filter(line => line.startsWith('{"role":"user"')).map(line => JSON.parse(line).text);
-      return exchanges.join("\n");
+      const exchanges = prompt.split("\n").filter(line => line.startsWith('{"id":')).map(line => JSON.parse(line)).filter(entry => entry.role === "user");
+      return JSON.stringify({ goals: [], constraints: [], decisions: exchanges.map(entry => ({ text: entry.text, sources: [entry.id] })), completed: [], pending: [], evidence: [] });
     },
   });
   let ready = false;
@@ -109,7 +110,8 @@ it("compacts durably, keeps corrections and starts a fresh native session withou
     message.id === previousRequest.id ? { ...message, requestPending: true } : message));
   expect(record.kind).toBe("compaction");
   expect(record.compaction.summary).toContain("CORRECTION");
-  expect(Buffer.byteLength(record.compaction.summary)).toBeLessThanOrEqual(6_000);
+  expect(Buffer.byteLength(record.compaction.summary)).toBeLessThanOrEqual(MAX_SUMMARY_BYTES);
+  expect(record.compaction.stats).toMatchObject({ mode: "model", calls: 1, segments: 1, tokensBeforeSource: "provider" });
   expect(record.compaction.by).toBe("person");
   expect(f.turns()).toHaveLength(turnsBefore);
   await f.compact();
@@ -123,6 +125,9 @@ it("compacts durably, keeps corrections and starts a fresh native session withou
   expect(JSON.stringify([next.prompt.content, next.messages])).toContain("CORRECTION");
   expect(next.sessionId).toBe(originalSession);
   expect(f.task().appliedCompactionId).toBe(record.id);
+  const observed = (await f.messages()).find(message => message.id === record.id).compaction.stats;
+  expect(observed.replayBytes).toBeGreaterThan(0);
+  expect(observed.tokensAfter).toBeGreaterThan(0);
   const compactedSession = f.task().resumeCursors["pi-agent"];
   await f.send("Continue with the corrected port");
   expect(f.task().resumeCursors["pi-agent"]).toBe(compactedSession);

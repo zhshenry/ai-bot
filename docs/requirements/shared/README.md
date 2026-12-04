@@ -13,5 +13,6 @@
 | REL011 | [Dr Eggbot Bot 设计师模板](rel011-dr-eggbot-template/proposal.md) |
 | REL014 | [主聊天中的 Bot 往来与双方对话](rel014-bot-exchange-timeline/proposal.md) |
 | REL015 | [系统提示词与工具上下文开销优化](rel015-prompt-and-tool-context-budget/proposal.md) |
+| REL016 | [对话压缩的信息保留与成本观测](rel016-context-compaction-fidelity/proposal.md) |
 
 REL015 已完成本地实现与专项隔离验证，默认固定上下文约 10.4–10.9K；边界和证据见 [验收记录](rel015-prompt-and-tool-context-budget/qa.md)。尚未发布。

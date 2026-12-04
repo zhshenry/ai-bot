@@ -4663,6 +4663,7 @@ const routedRoomReplies = new Map<string, { botId: string; routedBy: RoutedBy }>
 // Providers report cumulative-within-turn numbers; the final value folds into the task's tally at settle.
 const turnUsage = new Map<string, { input: number; output: number; cachedInput?: number }>();
 const turnContext = new Map<string, { tokens?: number; window?: number }>();
+const pendingCompactionReadings = new Map<string, string>();
 
 const TURN_STALL_MS = Math.max(60_000, stallLimitMs(process.env.AI_BOT_TURN_STALL_MS, 20 * 60_000));
 const TOOL_STALL_MS = Math.max(TURN_STALL_MS, stallLimitMs(process.env.AI_BOT_TOOL_STALL_MS, 2 * 60 * 60_000));
@@ -6327,8 +6328,16 @@ bus.subscribe((event: RuntimeEvent) => {
       if (event.contextTokens !== undefined || event.contextWindow !== undefined) {
         turnContext.set(event.threadId, { tokens: event.contextTokens, window: event.contextWindow });
       }
+      if (typeof event.contextTokens === "number" && Number.isFinite(event.contextTokens) && event.contextTokens > 0) {
+        const id = pendingCompactionReadings.get(event.threadId);
+        const record = id ? store.activePath(event.threadId).find(message => message.id === id) : undefined;
+        if (record?.compaction?.stats) store.patchMessage(event.threadId, record.id, { compaction: { ...record.compaction,
+          stats: { ...record.compaction.stats, tokensAfter: event.contextTokens, contextWindow: event.contextWindow } } });
+        pendingCompactionReadings.delete(event.threadId);
+      }
       break;
     case "turn.completed": {
+      pendingCompactionReadings.delete(event.threadId);
       askCards.settleWaitingOnPersonChips(event.threadId);
       const internal = isInternalTurn(event.threadId);
       clearInternalTurn(event.threadId);
@@ -6674,6 +6683,7 @@ const compactConversation = createConversationCompaction({
   resumesSession: (input, session) => nextTurnResumes(input, session),
   currentSelection: (botId, threadId) => store.projectBotForTask(botId, threadId)?.modelSelection,
   generateText: (botId, instance) => sideJobs.text("compaction", botId, { instance: instance as NonNullable<ReturnType<typeof registry.get>> })?.generateText,
+  summaryWindow: (botId, instance) => sideJobs.text("compaction", botId, { instance: instance as NonNullable<ReturnType<typeof registry.get>> })?.contextWindow,
   claimIsCurrent: (botId, generation, threadId) => directTurnClaimIsCurrent(botId, generation, threadId),
   controllers: compactionControllers, cancelled: (reason) => new DirectTurnSetupCancelled(reason), idleFraction: HARNESS_IDLE_FRACTION, summarizing: (threadId, active) => bus.publish({ ...waitEventBase(threadId), type: "context.summarizing", active }),
 });
@@ -7976,6 +7986,13 @@ async function beginTurn(
         { id: "automation-reply", label: "Automation reply", text: opts?.automationSource && automationReports.reportsElsewhere(threadId) ? AUTOMATION_REPLY_PROMPT : "" },
         { id: "mentions", label: "Mentions", text: (tagged.length ? `The user named these existing teammates: ${tagged.map(b => `${peerName(b.name)} (${b.id})`).join(", ")}. Use coordinate_bots when their contribution is needed; do not substitute native helper agents for these bots.` : "") + placesElsewhere.mentioned(providerText, store.bots) }].filter((part) => (apiFenced ? BOT_API_PARTS.has(part.id) : !confined || READ_AND_DRAFT_PARTS.has(part.id))), integrations.agents, { replyStyle: liveBot?.replyStyle ?? bot.replyStyle, rules: cfg.everyBotRules }); setup.lap("prompt");
       turnPromptBytes.set(threadId, { stable: Buffer.byteLength(prompt.stable), volatile: Buffer.byteLength(prompt.volatile) });
+      pendingCompactionReadings.delete(threadId);
+      if (contextReset && record) {
+        const { id: compactionId, ...compaction } = record;
+        pendingCompactionReadings.set(threadId, compactionId);
+        if (compaction.stats) store.patchMessage(threadId, compactionId, { compaction: { ...compaction,
+          stats: { ...compaction.stats, replayBytes: Buffer.byteLength(JSON.stringify(nativeReplay ? replay.transcript : transcript)) } } });
+      }
       // Recall rides in front of this turn's message, never the system prompt, whose volatile half is re-sent whole on any change.
       const recalled = autoRecallPrompt(bot, threadId, resolvedImages.text, {
         // A routine run starts fresh, and a webhook is untrusted: neither pulls earlier conversations in.

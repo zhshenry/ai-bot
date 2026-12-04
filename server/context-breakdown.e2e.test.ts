@@ -19,7 +19,11 @@ it("does not invent a context category breakdown for Pi or expose a delegated CL
 }, 60_000);
 
 it("summarizes Pi history without reporting stale native-engine context categories", async () => {
-  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true, generateText: () => "CONTEXT_SUMMARY_MOSS: the fixture report is ready." });
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true, generateText: prompt => {
+    if (!prompt.includes("Summarize this conversation")) return "Context probe";
+    const source = prompt.split("\n").filter(line => line.startsWith('{"id":')).map(line => JSON.parse(line)).find(entry => entry.role === "user");
+    return JSON.stringify({ goals: [], constraints: [], decisions: [], completed: [{ text: "CONTEXT_SUMMARY_MOSS: the fixture report is ready.", sources: [source.id] }], pending: [], evidence: [] });
+  } });
   const { request, turn } = localFixtureClient(fixture.info.url);
   try {
     const { bot } = await request("POST", "/api/bots", { name: "Summary probe" }, 201);
