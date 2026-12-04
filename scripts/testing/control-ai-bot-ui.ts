@@ -491,8 +491,13 @@ export async function launchUi(
     const deadline = Date.now() + 120_000;
     for (;;) {
       checkpoint();
-      if ((await agentBrowser(binary, env, ["eval", `location.href === ${JSON.stringify(preview.previewUrl)} && ${ready}`])).result === true) break;
-      if (Date.now() >= deadline) throw new ControlAiBotError(`UI preview did not become ready at ${preview.previewUrl}`);
+      const state = (await agentBrowser(binary, env, ["eval", `({ url: location.href, ready: ${ready}, document: document.readyState, title: document.title, text: document.querySelector('#root')?.textContent?.slice(0, 500) })`])).result as { url: string; ready: boolean };
+      if (state.url === preview.previewUrl && state.ready) break;
+      if (Date.now() >= deadline) {
+        const errors = await agentBrowser(binary, env, ["errors"]).catch(error => ({ error: String(error) }));
+        const console = await agentBrowser(binary, env, ["console"]).catch(error => ({ error: String(error) }));
+        throw new ControlAiBotError(`UI preview did not become ready at ${preview.previewUrl}: ${JSON.stringify({ state, errors, console })}`);
+      }
       // agent-browser 0.45.0 can close a long-running wait's IPC response before its own timeout.
       await new Promise((resolve) => setTimeout(resolve, 250));
     }
