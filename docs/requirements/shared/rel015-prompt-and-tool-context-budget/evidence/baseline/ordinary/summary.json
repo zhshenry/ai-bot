@@ -1,0 +1,240 @@
+{
+  "at": "2026-12-04T04:06:13.395Z",
+  "scope": "Isolated fixture, fresh starter bot, Pi SDK, loopback model, greeting only; not the user's installed app or personal bot data",
+  "url": "http://127.0.0.1:21345",
+  "pid": 3328,
+  "logPath": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796357168001-92820.log",
+  "settings": {
+    "hasSoul": false,
+    "hasDescription": false,
+    "defaultBot": false,
+    "chiefOfStaff": false,
+    "approvalMode": "full"
+  },
+  "dispatched": {
+    "systemBytes": 21285,
+    "systemCharacters": 21267,
+    "approxTokensBytesDiv4": 5322,
+    "tools": 63,
+    "toolSchemaBytes": 65793,
+    "userMessageBytes": 174
+  },
+  "preview": {
+    "totalBytes": 20500,
+    "approxTokens": 5125,
+    "heavy": false,
+    "note": "Preview from current bot settings, not the exact prompt of a running task. Task folders, notes, recall, selected skills and available connections can change the dispatched prompt. Token count is an estimate.",
+    "sections": [
+      {
+        "id": "browser",
+        "label": "Browser",
+        "bytes": 5244,
+        "matchedInDispatch": false
+      },
+      {
+        "id": "routine",
+        "label": "Triggers",
+        "bytes": 2342,
+        "matchedInDispatch": true
+      },
+      {
+        "id": "memory-rules",
+        "label": "How memory works",
+        "bytes": 2278,
+        "matchedInDispatch": true
+      },
+      {
+        "id": "reply-habits",
+        "label": "How to reply",
+        "bytes": 2046,
+        "matchedInDispatch": true
+      },
+      {
+        "id": "coordination",
+        "label": "Team",
+        "bytes": 1995,
+        "matchedInDispatch": true
+      },
+      {
+        "id": "shell",
+        "label": "Long-running commands",
+        "bytes": 1272,
+        "matchedInDispatch": true
+      },
+      {
+        "id": "computer-selection",
+        "label": "Choosing a computer",
+        "bytes": 1264,
+        "matchedInDispatch": true
+      },
+      {
+        "id": "profile",
+        "label": "Profile changes",
+        "bytes": 1225,
+        "matchedInDispatch": true
+      },
+      {
+        "id": "conversation-model",
+        "label": "Continuous chat",
+        "bytes": 973,
+        "matchedInDispatch": true
+      },
+      {
+        "id": "credential",
+        "label": "Credentials",
+        "bytes": 789,
+        "matchedInDispatch": true
+      },
+      {
+        "id": "team-memory",
+        "label": "Account shared memory",
+        "bytes": 434,
+        "matchedInDispatch": true
+      },
+      {
+        "id": "meetings",
+        "label": "Meetings",
+        "bytes": 280,
+        "matchedInDispatch": true
+      },
+      {
+        "id": "email",
+        "label": "Email",
+        "bytes": 263,
+        "matchedInDispatch": true
+      },
+      {
+        "id": "availability",
+        "label": "Team availability",
+        "bytes": 48,
+        "matchedInDispatch": true
+      },
+      {
+        "id": "persona",
+        "label": "Identity",
+        "bytes": 47,
+        "matchedInDispatch": true
+      }
+    ]
+  },
+  "constants": {
+    "AGENTS_TOOL_BRIDGE_PROMPT": {
+      "bytes": 588,
+      "characters": 588,
+      "occurrences": 0
+    },
+    "AUTOMATION_REPLY_PROMPT": {
+      "bytes": 510,
+      "characters": 510,
+      "occurrences": 0
+    },
+    "BOT_API_OWNER_PROMPT": {
+      "bytes": 267,
+      "characters": 267,
+      "occurrences": 0
+    },
+    "BOT_API_PROMPT": {
+      "bytes": 163,
+      "characters": 163,
+      "occurrences": 0
+    },
+    "CONTINUOUS_CHAT_PROMPT": {
+      "bytes": 973,
+      "characters": 973,
+      "occurrences": 1
+    },
+    "CONVERSATIONAL_STYLE_PROMPT": {
+      "bytes": 514,
+      "characters": 514,
+      "occurrences": 0
+    },
+    "CREDENTIAL_PROMPT": {
+      "bytes": 789,
+      "characters": 789,
+      "occurrences": 1
+    },
+    "JUST_DO_IT_PROMPT": {
+      "bytes": 563,
+      "characters": 563,
+      "occurrences": 1
+    },
+    "LEARN_PROMPT": {
+      "bytes": 797,
+      "characters": 797,
+      "occurrences": 0
+    },
+    "LEARN_RULES_PROMPT": {
+      "bytes": 257,
+      "characters": 257,
+      "occurrences": 1
+    },
+    "PROFILE_PROMPT": {
+      "bytes": 1225,
+      "characters": 1225,
+      "occurrences": 1
+    },
+    "READ_ONLY_ROUTINE_EXECUTION_PROMPT": {
+      "bytes": 62,
+      "characters": 62,
+      "occurrences": 0
+    },
+    "ROUTINE_EXECUTION_PROMPT": {
+      "bytes": 521,
+      "characters": 521,
+      "occurrences": 0
+    },
+    "SIGN_IN_PROMPT": {
+      "bytes": 3127,
+      "characters": 3127,
+      "occurrences": 0
+    },
+    "TEAM_MEMORY_PROMPT": {
+      "bytes": 434,
+      "characters": 434,
+      "occurrences": 1
+    },
+    "THREADS_PROMPT": {
+      "bytes": 340,
+      "characters": 340,
+      "occurrences": 1
+    },
+    "TRIGGER_PROMPT": {
+      "bytes": 2342,
+      "characters": 2342,
+      "occurrences": 1
+    },
+    "WEBHOOK_PROMPT": {
+      "bytes": 459,
+      "characters": 459,
+      "occurrences": 0
+    },
+    "WIDGET_PROMPT": {
+      "bytes": 883,
+      "characters": 879,
+      "occurrences": 1
+    },
+    "REPLY_HABITS_PROMPT": {
+      "bytes": 2046,
+      "characters": 2044,
+      "occurrences": 1
+    },
+    "CHROME_BROWSER_SYSTEM_PROMPT": {
+      "bytes": 5948,
+      "characters": 5946,
+      "occurrences": 0
+    }
+  },
+  "botCreationRules": {
+    "anyBotCanCreate": true,
+    "nonChiefCannotCreate": true,
+    "routeCreationToChief": true
+  },
+  "computerAndBrowserExample": {
+    "scope": "Static composition example, not an executed computer/browser action",
+    "localComputerBytes": 4257,
+    "chromeBrowserBytes": 5948,
+    "signInBytes": 3127,
+    "signInCopies": 2,
+    "duplicateSignInBytes": 3127
+  }
+}

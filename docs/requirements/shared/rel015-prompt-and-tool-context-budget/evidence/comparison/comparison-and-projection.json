@@ -1,0 +1,93 @@
+{
+  "at": "2026-12-04T06:46:34.544Z",
+  "tokenEstimation": "Local byte lengths divided by 4; approximate. No real model tokenization was measured.",
+  "projections": [
+    {
+      "scenario": "main",
+      "scope": "Offline schema-only projection using existing bridge; Pi runtime/permissions NOT validated",
+      "beforeTools": 66,
+      "afterPhoneRemovalTools": 55,
+      "phoneRemovalBytes": 6803,
+      "beforeToolBytes": 67513,
+      "projectedTools": 25,
+      "projectedToolBytes": 26269,
+      "approxProjectedTokens": 6568
+    },
+    {
+      "scenario": "ordinary/",
+      "scope": "Offline schema-only projection using existing bridge; Pi runtime/permissions NOT validated",
+      "beforeTools": 63,
+      "afterPhoneRemovalTools": 52,
+      "phoneRemovalBytes": 6803,
+      "beforeToolBytes": 65793,
+      "projectedTools": 25,
+      "projectedToolBytes": 26203,
+      "approxProjectedTokens": 6551
+    }
+  ],
+  "sources": {
+    "claudeOfficialIllustration": {
+      "url": "https://code.claude.com/docs/en/context-window",
+      "type": "illustrative example, not a measured product constant",
+      "systemPromptTokens": 4200,
+      "mcpToolNamesTokens": 120,
+      "skillDescriptionsTokens": 450,
+      "nativeToolSchemasSeparatelyReported": false
+    },
+    "claudeFirsthandReport": {
+      "url": "https://github.com/anthropics/claude-code/issues/113708",
+      "type": "user bug report, not an official baseline or population estimate",
+      "samples": [
+        {
+          "date": "2026-12-01",
+          "version": "2.1.333",
+          "systemPromptTokens": 3000,
+          "systemToolTokens": 6500,
+          "totalStartupIncludingOtherContent": 29800
+        },
+        {
+          "date": "2026-12-03",
+          "version": "2.1.333",
+          "systemPromptTokens": 6900,
+          "systemToolTokens": 12500,
+          "totalStartupIncludingOtherContent": 42800
+        }
+      ]
+    },
+    "skillLoadingDocs": [
+      "https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short",
+      "https://learn.chatgpt.com/docs/build-skills"
+    ],
+    "codexLocal": {
+      "at": "2026-12-04T06:41:58.854Z",
+      "scope": "Installed Codex CLI, isolated CODEX_HOME and empty work folder, loopback fake model; no real model call. Text bytes and serialized tool definitions measured, tokens estimated as bytes/4. Fake usage ignored. This CLI puts tool definitions in developer additional_tools input.",
+      "binary": "C:/Program Files/WindowsApps/OpenAI.Codex_26.1123.13983.0_x64__2p2nqsd0c76g0/app/resources/codex.exe",
+      "model": "gpt-6.1-sol",
+      "exitCode": 0,
+      "requestCount": 1,
+      "instructionBytes": 24205,
+      "approxInstructionTokens": 6052,
+      "skillBytes": 2522,
+      "approxSkillTokens": 631,
+      "skillCount": 4,
+      "tools": 11,
+      "toolBytes": 26341,
+      "approxToolTokens": 6586,
+      "userInputBytes": 564,
+      "approxTotalBeforeConversation": 13408,
+      "toolNames": [
+        "functions.exec",
+        "functions.wait",
+        "functions.request_user_input",
+        "functions.request_user_input_async",
+        "clock.sleep",
+        "collaboration.followup_task",
+        "collaboration.interrupt_agent",
+        "collaboration.list_agents",
+        "collaboration.send_message",
+        "collaboration.spawn_agent",
+        "collaboration.wait_agent"
+      ]
+    }
+  }
+}

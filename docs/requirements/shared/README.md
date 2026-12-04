@@ -11,3 +11,5 @@
 | REL006 | [CLI 与桌面端内置引擎独立连接](rel006-native-cli-and-desktop-connections/proposal.md) |
 | REL007 | [国内应用目录与 IM 消息渠道接入](rel007-domestic-app-catalog-and-im-channels/proposal.md) |
 | REL011 | [Dr Eggbot Bot 设计师模板](rel011-dr-eggbot-template/proposal.md) |
+| REL014 | [主聊天中的 Bot 往来与双方对话](rel014-bot-exchange-timeline/proposal.md) |
+| REL015 | [系统提示词与工具上下文开销优化](rel015-prompt-and-tool-context-budget/proposal.md) |

@@ -1,0 +1,60 @@
+{
+  "recordedDate": "2026-12-04",
+  "scope": "Unmodified copies of isolated baseline requests, measured byte summaries and offline projections; no optimized runtime qualification",
+  "files": [
+    {
+      "source": ".aibot-scratch/verify-evidence/system-prompt-audit-20261204/summary.json",
+      "file": "baseline/main/summary.json",
+      "bytes": 5363,
+      "sha256": "680ae3c97d329afc691d792ae17656b2e0e40d43cd5a4af372a7ec187294b9db"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/system-prompt-audit-20261204/actual-system.txt",
+      "file": "baseline/main/actual-system.txt",
+      "bytes": 24252,
+      "sha256": "654bd48fe9e0196f2470df4f85f52663734b98844ca885f881607c0defae24ed"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/system-prompt-audit-20261204/actual-request.json",
+      "file": "baseline/main/actual-request.json",
+      "bytes": 128191,
+      "sha256": "be9fb6b03d0aa38d946483bde230d6e098d86938b64ef846e3bf88ec78630faa"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/system-prompt-audit-20261204/ordinary/summary.json",
+      "file": "baseline/ordinary/summary.json",
+      "bytes": 5654,
+      "sha256": "4e7c812fe51665183004400256df6c9f907912825be79c79881bef65f7ed3804"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/system-prompt-audit-20261204/ordinary/actual-system.txt",
+      "file": "baseline/ordinary/actual-system.txt",
+      "bytes": 21285,
+      "sha256": "a57c5e9be5cb9265d2fc3490632db47b113035f65576e55b6be36175636c3b0e"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/system-prompt-audit-20261204/ordinary/actual-request.json",
+      "file": "baseline/ordinary/actual-request.json",
+      "bytes": 122915,
+      "sha256": "0f817932d5ce0c57f6037472c14f7328cc1c408f7ebdf2c59fa00c272b0e4343"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/agent-context-comparison-20261204/comparison-and-projection.json",
+      "file": "comparison/comparison-and-projection.json",
+      "bytes": 3362,
+      "sha256": "d94f03495cc72f8fe8e181842efe902819eb46ff03eb54358cc48aa9383c01d7"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/agent-context-comparison-20261204/codex/summary.json",
+      "file": "comparison/codex-summary.json",
+      "bytes": 1138,
+      "sha256": "f70fdffd1965098579af51ad780f3a12260665806740fe1f58f4b5e6de8adeb0"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/agent-context-comparison-20261204/codex/actual-request.json",
+      "file": "comparison/codex-request.json",
+      "bytes": 63377,
+      "sha256": "d9cb9812f5bf6eed72cb0d7a7b5a58aaf0899c767cc273be4f549ed85a6e783e"
+    }
+  ]
+}

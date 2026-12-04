@@ -24,9 +24,13 @@ AI Bot 通过 `zhshenry/ai-bot` 发布 Windows x64 安装版，产品标识为 `
 
 ## 构建与四项 Windows 产物
 
-在获准候选提交的干净工作区执行完整检查；区分本次失败和已存在失败，不删测试、降低断言或跳过来取得绿色。必须记录实际 head/base/tested SHA 和 run/attempt。Windows Actions 执行真实 NSIS 安装及同版本持久化，Linux 使用现有平台流程且单独记录未覆盖项。
+在与最新主干整合后的候选上提前运行 [Windows 验收工作流](../../.github/workflows/ai-bot-acceptance.yml)。手动选择候选所在分支或标签，核对实际 tested SHA。Windows 验收在 `windows-2022` 使用 `AI_BOT_VITEST_E2E=all`，八个分片各用两个 worker，包含通用端到端测试。按 run/attempt 记录 head、base、实际 tested SHA 和通过、失败、跳过的结果。失败时按[行为变更与回归](../standards/README.md#行为变更与回归)核对预期及原基线。
 
-Windows 回归沿用现有 CI 的 `AI_BOT_VITEST_E2E=host` 平台划分和两个 worker，单元测试全部保留；其余通用端到端文件由既有 Linux CI 执行。Windows 安装验收不能替代 Linux 回归。
+同一候选再次验收时，可以复用本仓库该工作流在 push 或手动运行中实际通过的八个 Vitest 分片。核对完整提交 SHA（包含依赖锁、工作流与用例）、Windows 镜像版本、架构及 Node 版本。八份报告须来自同一 run/attempt，且均在三天保留期内。工作流摘要及安装验收的 `context.json` 记录复用来源。候选或环境变更、分片失败、证据不全或读取失败时，重新运行完整套件。
+
+发布复盘记录两项数字。第一项是首次在发布候选阶段发现的过时测试预期数。第二项是同一候选在相同环境下重复执行完整回归的次数，复用结果单独列出。
+
+以下命令列出在干净候选工作区执行的完整检查。复用时只省去八个 Vitest 分片。Electron、打包服务、迁移及本次构建的真实安装继续验收。发布阶段还要验证实际下载的安装包和跨版本升级。
 
 ```sh
 pnpm install --frozen-lockfile
@@ -75,7 +79,7 @@ pnpm release:publish
 pnpm release:verify
 ```
 
-从对应 run/attempt 的单一证据 artifact 取回 installed-acceptance.json，核对真实工作流、tag、tested SHA 和安装包 hash 后放入 release/metadata，保留原始 run 链接。正式发布前必须有匹配 candidate、版本及安装器 SHA256 的安装验收。发布后再次从公开 URL 全量下载验证。实际跨版本升级仍须用旧安装版运行内置 updater 下载新版本、重启并读回版本和原数据；不得用开发模式、手工覆盖安装或“已下载更新”冒充自动更新通过。没有旧 AI Bot 正式版时明确记“首次发布，跨版本自动更新未覆盖”，不借用 ONOSAN/上游版本。Linux AppImage/deb/rpm 的系统安装、权限、更新另按对应 runner 记录，本 Windows 脚本不宣称覆盖。
+从对应 run/attempt 的单一证据 artifact 取回 installed-acceptance.json，核对真实工作流、tag、tested SHA 和安装包 hash 后放入 release/metadata，保留原始 run 链接。正式发布前必须有匹配 candidate、版本及安装器 SHA256 的安装验收。发布后再次从公开 URL 全量下载验证。实际跨版本升级仍须用旧安装版运行内置 updater 下载新版本、重启并读回版本和原数据；不得用开发模式、手工覆盖安装或“已下载更新”冒充自动更新通过。没有旧 AI Bot 正式版时明确记“首次发布，跨版本自动更新未覆盖”，不借用 ONOSAN/上游版本。
 
 草稿读取仅为 `downloaded-installer` job 配置 `contents: write`，顶层保持只读。工作流从自身准确 revision 取得验收脚本，应用源码仍 checkout 输入的 tag；报告分别记录 candidate 与 verifier，验收器修正不需要重建既有安装包。令牌只提供给下载发行文件和验收器的步骤，不传给安装后的应用。修改草稿或正式发布时明确携带 `tag_name`，再按数字 ID 核对实际标签。
 
