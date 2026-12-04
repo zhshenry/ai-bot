@@ -1,0 +1,157 @@
+[
+  {
+    "file": "authorization.json",
+    "bytes": 1555,
+    "sha256": "c4876d79a944e61b790aec2dc7b2e7962722f74ceb63794c21f4b7f0a0a31d8f"
+  },
+  {
+    "file": "built-assets.json",
+    "bytes": 1102,
+    "sha256": "b87e1813099e5388724d9fc6087ae5cf383903dac46fb0c3b5ee4a8c63c90fea"
+  },
+  {
+    "file": "draft-verify.log",
+    "bytes": 787,
+    "sha256": "ea41cc02420612890fe41e086d75a6f41d639ad9326baccfe4b72bfee53108c9"
+  },
+  {
+    "file": "final-documentation.json",
+    "bytes": 20217,
+    "sha256": "a6578d2e28411c3de9ad5d49c870cf662de421c848e4c2314dd592ea04f40b31"
+  },
+  {
+    "file": "native-ui.json",
+    "bytes": 18382,
+    "sha256": "5b73dd1078cb92f293904846ffe3df21f3882f6fbe6189ed2e256158277b6c01"
+  },
+  {
+    "file": "nsis-build-daf246.log",
+    "bytes": 5282,
+    "sha256": "1c30075d27d7c49d6ab469282056b462f121534880b994c3b47783c774d170c9"
+  },
+  {
+    "file": "original-releases-preserved.json",
+    "bytes": 1717,
+    "sha256": "43ff17b1583c4953f7fd35ca644315116eb39e64f75cf32d4ca979dfc6879ee4"
+  },
+  {
+    "file": "public-verify.log",
+    "bytes": 760,
+    "sha256": "a57ab577a806da55760ba27dd643beed850f9ab663a31d1122144006e59d1ca5"
+  },
+  {
+    "file": "publish.log",
+    "bytes": 891,
+    "sha256": "15935f5f2ed8c89ec459e4cf1d9ce7de7d6e955bd34ef5f39eea40eab204caab"
+  },
+  {
+    "file": "published-release.json",
+    "bytes": 1419,
+    "sha256": "eb2c472e35fd493f9220ee70008faaa1f5bd47d7a7d49818bf8309ab9fc0b96a"
+  },
+  {
+    "file": "upgrade-from-rc.json",
+    "bytes": 975,
+    "sha256": "1a1a51e572e36deae7514b14f484303f9a908c6f88d0e5820909b87ebfd9acac"
+  },
+  {
+    "file": "upgrade-from-stable.json",
+    "bytes": 970,
+    "sha256": "04614c5bd8667ed667b97a683706773b8dd4c5f6b7fda0a10884adf4361dfd89"
+  },
+  {
+    "file": "windows-ci-summary.json",
+    "bytes": 1633,
+    "sha256": "a7b0bd894dada6217e9eee584a4e6cf72a38ff1f2567db14820f89374125ccf7"
+  },
+  {
+    "file": "install-47419049094/context.json",
+    "bytes": 240,
+    "sha256": "dfad96510e1b373dd378ce7e5ddcb98e8f85ad71517e9f745cea5c368a318473"
+  },
+  {
+    "file": "install-47419049094/installed-acceptance.json",
+    "bytes": 1136,
+    "sha256": "a3822737a46cc9a60e06f50ccc26756159dccb519814e21c6e22cd9aa363c6de"
+  },
+  {
+    "file": "install-47419049094/nsis-progress.png",
+    "bytes": 5178,
+    "sha256": "35a5d7c2d4ad193e8a41f5bb0044b98585323cdef0ef6017129f50915b376118"
+  },
+  {
+    "file": "install-47420649410/context.json",
+    "bytes": 240,
+    "sha256": "78bc0792e6d6e8458ef78946462d2c8b1b1a8791a31ac4975c117f21d9228c3a"
+  },
+  {
+    "file": "install-47420649410/installed-acceptance.json",
+    "bytes": 1139,
+    "sha256": "bc9bb4ccf0f0196b03c04ca89956c8da49645eb574ec550e0d8a460995d0a572"
+  },
+  {
+    "file": "install-47420649410/nsis-progress.png",
+    "bytes": 3987,
+    "sha256": "c45a28fcbb6498a1d69c06774eb50851c1f062e642d8eca4a2920c91aad2f9b5"
+  },
+  {
+    "file": "install-47421566459/automatic-startup-diagnostic.json",
+    "bytes": 5729,
+    "sha256": "bc4efe5baa772f2e663c1650e43e8b33d12940aed93cb2006cbb0d17f7e2d6f0"
+  },
+  {
+    "file": "install-47421566459/automatic-startup-failure.png",
+    "bytes": 47920,
+    "sha256": "f3e2d0fd3e9835166da9a5c5b1c319f491fda0cea8c367a1cf78a82ea3004c8b"
+  },
+  {
+    "file": "install-47421566459/context.json",
+    "bytes": 240,
+    "sha256": "e0f89bcacec77165398e79dc4d4f0ab469287fb44d1427d9cfbde00f6c85c175"
+  },
+  {
+    "file": "install-47421566459/installed-acceptance.json",
+    "bytes": 1139,
+    "sha256": "1964c7df486c9390d3370c43dd910ff37011c09ebcdf72efbaeec581df6fdf8e"
+  },
+  {
+    "file": "install-47421566459/nsis-progress.png",
+    "bytes": 3987,
+    "sha256": "c45a28fcbb6498a1d69c06774eb50851c1f062e642d8eca4a2920c91aad2f9b5"
+  },
+  {
+    "file": "install-47422644065/context.json",
+    "bytes": 240,
+    "sha256": "80f604b8d370bd39ba8794d5a0efa7dd73e35e029291e10a3db4d372ac5ee7a4"
+  },
+  {
+    "file": "install-47422644065/installed-acceptance.json",
+    "bytes": 1179,
+    "sha256": "414212ba21a0479cf46187e4c93d11af6a9cb9cd5e6c0c5c1c6184476541111b"
+  },
+  {
+    "file": "install-47422644065/installed-desktop.log",
+    "bytes": 332,
+    "sha256": "cc62527b7584b10fde85968ec58c11aa5cc27b50e8c818f05e6645efbcbd3bef"
+  },
+  {
+    "file": "install-47422644065/installed-shelf.png",
+    "bytes": 17034,
+    "sha256": "cf79dec1e496327e5369f5874794c53952392a548e627d76f554da6a196fed29"
+  },
+  {
+    "file": "install-47422644065/nsis-auto-start.png",
+    "bytes": 47974,
+    "sha256": "a9e9a5bfc077fe4b9254f5f9a5cc99851b9cadd490dee3eff70ecfea225afb10"
+  },
+  {
+    "file": "install-47422644065/nsis-progress.png",
+    "bytes": 3987,
+    "sha256": "c45a28fcbb6498a1d69c06774eb50851c1f062e642d8eca4a2920c91aad2f9b5"
+  },
+  {
+    "file": "install-47422644065/visible-install.json",
+    "bytes": 241,
+    "sha256": "01937e1b57ec405981599a92e257ea1e38f7103df134d302dec90d862d86f40a"
+  }
+]
