@@ -1,0 +1,58 @@
+[
+  {
+    "assets": [
+      {
+        "name": "AI-Bot-0.2.2-setup.exe",
+        "size": 263614830,
+        "digest": "sha256:fa88e0b3e258073dfb20f5393e65e39c036129ea8201dd6ff4cf409dd05fb779"
+      },
+      {
+        "name": "AI-Bot-0.2.2-setup.exe.blockmap",
+        "size": 268054,
+        "digest": "sha256:2f8bb65b9aa77f2a2e4f22074debb7a1b060e0d8eb57ac13ba8d6221ab8305be"
+      },
+      {
+        "name": "latest.yml",
+        "size": 341,
+        "digest": "sha256:ba59475fe42df082fe9d99cd44506fc6aa9556f0c4f78dc3154a37e84822b470"
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "size": 264,
+        "digest": "sha256:af54bc96f3a236bfeb4ec0817a59d1a59487da3085f0237715f77cfc66182246"
+      }
+    ],
+    "allOriginalHashesMatched": true,
+    "tag": "v0.2.2",
+    "id": 468799550,
+    "prerelease": false
+  },
+  {
+    "assets": [
+      {
+        "name": "AI-Bot-0.2.2-rc.1-setup.exe",
+        "size": 263615432,
+        "digest": "sha256:0902c9e30bbc87a0093bcd431e8285ef168ada037a7dffd73a6e3928578ecdca"
+      },
+      {
+        "name": "AI-Bot-0.2.2-rc.1-setup.exe.blockmap",
+        "size": 267851,
+        "digest": "sha256:0498b23f948a832e1ef597e16cda2f3b989e3536b9ff2b1e69399ad6449d7f3d"
+      },
+      {
+        "name": "latest.yml",
+        "size": 356,
+        "digest": "sha256:7b2c32ee910d187d77cbc83bc1733d6bf6c4a705b011cb21efb3da64087735f0"
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "size": 274,
+        "digest": "sha256:f8b1d093eeef48ab4135623fd322863b00f41ee34f1273d3b31f4244026fc0c4"
+      }
+    ],
+    "allOriginalHashesMatched": true,
+    "tag": "v0.2.2-rc.1",
+    "id": 468760960,
+    "prerelease": true
+  }
+]

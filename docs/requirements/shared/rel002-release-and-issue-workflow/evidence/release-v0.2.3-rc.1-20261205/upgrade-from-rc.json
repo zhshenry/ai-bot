@@ -1,0 +1,23 @@
+{
+  "candidate": "daf246c14a645becb3b37dcd7a47328ccdb1ff55",
+  "verifier": "cd30f2c0b0c086d15de10a4b90844f2e532874db",
+  "oldVersion": "0.2.2-rc.1",
+  "version": "0.2.3-rc.1",
+  "allowPrerelease": true,
+  "status": "passed",
+  "checks": [
+    "Official old release installed and running",
+    "The original installed updater opted in through its native preference API",
+    "In-app GitHub updater downloaded the new release",
+    "The in-app updater installed the published app bundle",
+    "The updater automatically started the new release",
+    "The new release reads the original note and ID from the same profile"
+  ],
+  "oldInstallerSha256": "0902c9e30bbc87a0093bcd431e8285ef168ada037a7dffd73a6e3928578ecdca",
+  "oldBundleSha256": "3ed33763e8c15c94fcb03837ea8fc6527628914e068c0abef1679a6ecb2ae120",
+  "installedBundleSha256": "21ac263ca8cf64a336d751f4a8064bb07d8f895ff52a5b2f3061f60907e506d3",
+  "automaticRestart": {
+    "version": "0.2.3-rc.1",
+    "pid": 6104
+  }
+}

@@ -2,7 +2,7 @@
 
 [需求正文](proposal.md) · [发布规范](../../../operations/release.md)
 
-日期：2026-12-05，Asia/Shanghai。状态：冻结候选完整 Windows 已通过，单次构建已上传草稿，真实安装验证中，尚未公开发布。
+日期：2026-12-05，Asia/Shanghai。状态：v0.2.3-rc.1 已公开为 GitHub Pre-release；完整 Windows、真实安装、公开下载及稳定版／RC 自动升级通过，临时工作树已清理。
 
 ## 授权与目标
 
@@ -17,11 +17,11 @@
 - [x] 保存首轮完整回归的 41 项失败，完成必要实现及契约修正，并取得相关用例的定向通过。
 - [x] 将候选整合到 main，并取得准确提交的完整 Windows CI、renderer 及原生／打包检查。
 - [x] 构建 RC 安装器，核对四项资产与本地发布预检；保存单一构建的哈希。
-- [ ] 上传草稿，从草稿下载原始资产，在一次性 Windows runner 验证真实安装、启动及数据保留。
-- [ ] 验证本轮 NSIS 可见进度与自动启动，保留源客户端决定首次更新模式的边界。
-- [ ] 公开发布 RC，完整下载并验证 SHA256／SHA512。
-- [ ] 从已发布旧稳定版及 RC 使用真实内置 updater 验证下载、替换、自动启动和原数据 ID。
-- [ ] 回读发行状态、标签及资产，更新需求记录，清理临时工作树和准备分支，本地回到 dev。
+- [x] 上传草稿，从草稿下载原始资产，在一次性 Windows runner 验证真实安装、启动及数据保留。
+- [x] 验证本轮 NSIS 可见进度与自动启动，保留源客户端决定首次更新模式的边界。
+- [x] 公开发布 RC，完整下载并验证 SHA256／SHA512。
+- [x] 从已发布旧稳定版及 RC 使用真实内置 updater 验证下载、替换、自动启动和原数据 ID。
+- [x] 回读发行状态、标签及资产，更新需求记录，清理临时工作树和准备分支，本地回到 dev。
 
 ## 验证与已知基线
 
@@ -77,10 +77,42 @@
 
 本轮只执行一次 NSIS 构建。安装器 SHA256 为 `98eb36ea6d8802ff14acbf78fbfc1f107f91afb2d752c1febd160e8ba1bbd759`，app.asar 为 `21ac263ca8cf64a336d751f4a8064bb07d8f895ff52a5b2f3061f60907e506d3`。草稿 Release ID `469675988` 的四项资产已完整回下载并通过 SHA256／SHA512 校验。
 
-首次[草稿实装 47419049094 / attempt 1](https://github.com/zhshenry/ai-bot/actions/runs/47419049094) 观察到真实 NSIS 可见进度，但自动启动识别未通过，阻止公开发布。失败报告的安装目录使用 `RUNNER~1` 短路径，验证器按完整可执行路径匹配进程；先沿用既有升级验证器的 `realpathSync.native` 规范化临时目录，再重验同一安装包。该原因仍由后续实装结果确认，不将窗口截图记为完整安装通过。后续验证器提交与冻结应用源码分开记录，不移动标签或重建产物。
+首次[草稿实装 47419049094 / attempt 1](https://github.com/zhshenry/ai-bot/actions/runs/47419049094) 观察到真实 NSIS 可见进度，但自动启动识别未通过，阻止公开发布。失败目录使用 `RUNNER~1`，验证器提交 `db11618d903bfe1d3a7042dc17683b5a858312f4` 沿用既有升级验证器的 `realpathSync.native` 规范化路径；[第二次实装 47420649410](https://github.com/zhshenry/ai-bot/actions/runs/47420649410) 仍失败，证明短路径不足以解释该故障。
+
+提交 `b01c3601c997f3b983a83d9f9e1197b8421f4b4a` 补齐失败取证。[第三次实装 47421566459](https://github.com/zhshenry/ai-bot/actions/runs/47421566459) 的进程与截图确认应用已自动打开，renderer 使用 `http://127.0.0.1:8799` 和 runner 默认 profile，探针却检查临时端口 `31876`。electron-builder 26.15.3 的 NSIS 经 Explorer 启动应用，不继承探针覆盖的临时 profile／端口。最终验证器 `cd30f2c0b0c086d15de10a4b90844f2e532874db` 按一次性 runner 的真实启动环境检查，并先断言该 runner 没有已有 AI Bot profile／数据；后续便利贴和重启验收继续使用独立目录。可见进度、自动启动、健康服务及数据保留断言均保留。
+
+上述修正仅涉及验证器，不移动冻结应用标签或重建产物。三次失败的原始报告及窗口、进程取证保存在本页 `evidence/release-v0.2.3-rc.1-20261205/install-<run>/`。验证器 Node 守卫 5 项、范围选择检查 110 项、收尾文档与 CI 契约检查 64 项、语法及受影响 Lint 通过。三个验证器 push 自动启动的额外完整 CI（47420648142、47421564906、47422632698）已取消，不充当通过结果；准确应用候选继续使用 47413976995 的八份完整报告。
 
 发布阶段发现 40 项过时预期／夹具；同一候选、同一环境的重复完整回归为 0。三轮完整回归分别对应三个不同修正提交，安装验证使用最后一轮准确来源。
 
+## 最终发行结果
+
+[AI Bot v0.2.3-rc.1](https://github.com/zhshenry/ai-bot/releases/tag/v0.2.3-rc.1) 于 2026-12-05 04:54:53（Asia/Shanghai）公开，Release ID `469675988`，`draft=false`、`prerelease=true`。标签与应用源码为 `daf246c14a645becb3b37dcd7a47328ccdb1ff55`；安装及升级验证器为 `cd30f2c0b0c086d15de10a4b90844f2e532874db`。正式 latest 仍为 v0.2.2；原稳定版及 RC 的标签、四项资产保持原字节。
+
+| 验收 | 实际结果与原始证据 |
+| --- | --- |
+| 完整 Windows | [CI 47413976995 / 1](https://github.com/zhshenry/ai-bot/actions/runs/47413976995)，[八片及 Node／renderer 汇总](evidence/release-v0.2.3-rc.1-20261205/windows-ci-summary.json)；38871 / 0 / 1062 条件跳过 / 3 todo，Electron 1794 / 0 / 31 条件跳过，renderer 18 / 0。 |
+| 冻结源码原生 UI | [18 组原始报告](evidence/release-v0.2.3-rc.1-20261205/native-ui.json)，隔离数据与打包资源，无真实厂商账号请求。 |
+| 草稿真实安装 | [47422644065 / 1](https://github.com/zhshenry/ai-bot/actions/runs/47422644065)，[原始报告](evidence/release-v0.2.3-rc.1-20261205/install-47422644065/installed-acceptance.json)：真实 NSIS、可见进度、自动健康启动、便利贴创建／读取及同版本重启保留全部通过；[进度窗口](evidence/release-v0.2.3-rc.1-20261205/install-47422644065/nsis-progress.png)与[自动启动窗口](evidence/release-v0.2.3-rc.1-20261205/install-47422644065/nsis-auto-start.png)已查看。 |
+| 公开下载 | [四项完整下载日志](evidence/release-v0.2.3-rc.1-20261205/public-verify.log)，逐项 SHA256、GitHub digest 与 latest SHA512 均匹配单次构建。 |
+| v0.2.2 → 新 RC | [47423494335 / 1](https://github.com/zhshenry/ai-bot/actions/runs/47423494335)，[原始报告](evidence/release-v0.2.3-rc.1-20261205/upgrade-from-stable.json)：旧安装版原生订阅开关、内置 updater 下载、替换、自动重启至 0.2.3-rc.1、原便利贴及 ID 保留全部通过。 |
+| v0.2.2-rc.1 → 新 RC | [47423501932 / 1](https://github.com/zhshenry/ai-bot/actions/runs/47423501932)，[原始报告](evidence/release-v0.2.3-rc.1-20261205/upgrade-from-rc.json)：真实 RC 到下一已发布 RC 的相同升级与数据保留验收通过。 |
+
+四项公开资产见[原始构建清单](evidence/release-v0.2.3-rc.1-20261205/built-assets.json)：
+
+| 文件 | 字节 | SHA256 |
+| --- | ---: | --- |
+| AI-Bot-0.2.3-rc.1-setup.exe | 257642858 | `98eb36ea6d8802ff14acbf78fbfc1f107f91afb2d752c1febd160e8ba1bbd759` |
+| AI-Bot-0.2.3-rc.1-setup.exe.blockmap | 260447 | `2967ccadcb2416237b2ba8fe028010700c0f26da5f38c8bb1fa33f865f86a66b` |
+| latest.yml | 356 | `c1afdf73c5f9333f83901508a2601c799a61b7078e2c97fa28e092d444e51b59` |
+| SHA256SUMS.txt | 274 | `2e75ba8788cc2bb67d6ddff25b7768bf2e11ba8fc67b8ee33c98212e446948d1` |
+
+两条升级均核对 app.asar 为 `21ac263ca8cf64a336d751f4a8064bb07d8f895ff52a5b2f3061f60907e506d3`。源客户端决定首次更新的安装模式：旧客户端到本 RC 的升级仍使用旧静默行为；本 RC 的非静默调用由真实 bundled SDK 契约、可见 NSIS 安装及自动启动验证，不宣称已从本 RC 升到尚不存在的后续版本。
+
+安装器、metadata、app.asar 及临时工作树原始验证材料已按哈希归档到 `.aibot-scratch/archive/release-v0.2.3-rc.1-20261205/`，随后删除临时 main 工作树和本地 main 分支；本地只保留根目录 dev。独立草稿 PR #1 的 `cursor/hide-mid-turn-caption-1a9f`（回读 head `9c7c69b136afff832ff9738ea5d9793047dd10ea`）保留，不纳入或删除其独有提交。
+
+后续独立维护事项：Electron 快检前移、push 对验证器文件的范围选择；本轮没有修改全量选择或减少功能／权限断言。真实新版 Desktop／厂商账号任务、模型分词和摘要语义质量、UAC／SmartScreen 与非 Windows 平台未覆盖，继续按原需求跟踪。
+
 临时材料在 `.aibot-scratch/verify-evidence/release-v0.2.3-rc.1-20261205/`。该目录已保存开始时的工作状态、Git 引用、已有发行清单及授权范围，以及逐轮原始报告和资产哈希。
 
-真实模型摘要质量及真实厂商账号任务尚有原需求列明的未覆盖范围，RC 发行不自动产生这些外部验收结果。后续将分别记录源码实现、本机定向验证、完整 Windows 门禁、真实安装／升级和公开发行。
+真实模型摘要质量及真实厂商账号任务尚有原需求列明的未覆盖范围，RC 发行不自动产生这些外部验收结果。上述结果分别记录源码实现、本机定向验证、完整 Windows 门禁、真实安装／升级和公开发行。

@@ -1,0 +1,9 @@
+
+> ai-bot@0.2.3-rc.1 release:verify-draft C:\Myself\vibe_coding\ai_bot\.aibot-scratch\worktrees\release-v0.2.3-rc.1
+> node scripts/release/publish.mjs --verify-draft
+
+RELEASE_DOWNLOAD_OK AI-Bot-0.2.3-rc.1-setup.exe sha256=98eb36ea6d8802ff14acbf78fbfc1f107f91afb2d752c1febd160e8ba1bbd759
+RELEASE_DOWNLOAD_OK AI-Bot-0.2.3-rc.1-setup.exe.blockmap sha256=2967ccadcb2416237b2ba8fe028010700c0f26da5f38c8bb1fa33f865f86a66b
+RELEASE_DOWNLOAD_OK latest.yml sha256=c1afdf73c5f9333f83901508a2601c799a61b7078e2c97fa28e092d444e51b59
+RELEASE_DOWNLOAD_OK SHA256SUMS.txt sha256=2e75ba8788cc2bb67d6ddff25b7768bf2e11ba8fc67b8ee33c98212e446948d1
+草稿 Release 4 项文件已完整下载并通过 SHA256/SHA512 校验：https://github.com/zhshenry/ai-bot/releases/tag/untagged-10112db7a81b731643e5

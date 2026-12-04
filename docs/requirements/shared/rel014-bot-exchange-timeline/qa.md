@@ -1,5 +1,7 @@
 # REL014 本地验收 · 2026-12-04
 
+2026-12-05 后续发行补验：准确候选 CI 的分片 2 中，`server/host/handoff-files.test.ts` 34 项全部通过、0 跳过，补齐下文两项本机文件符号链接限制。完整 Windows、真实安装、旧稳定版／RC 自动升级与发布见 [v0.2.3-rc.1 发行验收](../rel002-release-and-issue-workflow/release-v0.2.3-rc.1-20261205.md#最终发行结果)；下文保留原开发验收的实际结果。
+
 [方案与任务](proposal.md) · [实窗报告](evidence/ui-verification.json) · [验证汇总](evidence/verification-summary.json)
 
 ## 范围和环境

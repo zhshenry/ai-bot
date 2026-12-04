@@ -1,0 +1,16 @@
+{
+  "status": "failed",
+  "version": "0.2.3-rc.1",
+  "candidate": "daf246c14a645becb3b37dcd7a47328ccdb1ff55",
+  "verifier": "daf246c14a645becb3b37dcd7a47328ccdb1ff55",
+  "installerSha256": "98eb36ea6d8802ff14acbf78fbfc1f107f91afb2d752c1febd160e8ba1bbd759",
+  "installer": "D:\\a\\ai-bot\\ai-bot\\release\\downloads\\v0.2.3-rc.1-draft\\AI-Bot-0.2.3-rc.1-setup.exe",
+  "directory": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ai-bot-installed-Qgme4N",
+  "checks": [],
+  "untested": [
+    "UAC / SmartScreen",
+    "cross-version automatic update",
+    "Linux"
+  ],
+  "error": "Error: Visible installer failed: 1\nThe installer did not automatically open a healthy application\r\nAt D:\\a\\ai-bot\\ai-bot\\scripts\\release\\install-visible.ps1:74 char:55\r\n+ ... 'ai-bot') { throw 'The installer did not automatically open a healthy ...\r\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : OperationStopped: (The installer d...thy application:String) [], RuntimeException\r\n    + FullyQualifiedErrorId : The installer did not automatically open a healthy application\r\n \r\n"
+}

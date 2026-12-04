@@ -1,0 +1,42 @@
+﻿{
+    "port":  31876,
+    "health":  null,
+    "expectedExecutable":  "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-k1XRbq\\app\\AI Bot.exe",
+    "processes":  [
+                      {
+                          "ProcessId":  5984,
+                          "ParentProcessId":  6156,
+                          "ExecutablePath":  "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-k1XRbq\\app\\AI Bot.exe",
+                          "CommandLine":  "\"C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-k1XRbq\\app\\AI Bot.exe\" "
+                      },
+                      {
+                          "ProcessId":  6376,
+                          "ParentProcessId":  5984,
+                          "ExecutablePath":  "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-k1XRbq\\app\\AI Bot.exe",
+                          "CommandLine":  "\"C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-k1XRbq\\app\\AI Bot.exe\" --type=gpu-process --user-data-dir=\"C:\\Users\\runneradmin\\AppData\\Roaming\\AI Bot\" --gpu-preferences=UAAAAAAAAADgAAAEAAAAAAAAAAAAAGAAOAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAABgAAAAAAAAAGAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAA= --field-trial-handle=1824,i,10865881268555797061,11699328182732411895,262144 --enable-features=PdfUseShowSaveFilePicker --disable-features=DropInputEventsWhilePaintHolding,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1836,i,9598715651410885952,13423383239953335109,4 --trace-process-track-uuid=3190708988185955192 --mojo-platform-channel-handle=1828 /prefetch:2"
+                      },
+                      {
+                          "ProcessId":  6148,
+                          "ParentProcessId":  5984,
+                          "ExecutablePath":  "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-k1XRbq\\app\\AI Bot.exe",
+                          "CommandLine":  "\"C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-k1XRbq\\app\\AI Bot.exe\" --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=none --user-data-dir=\"C:\\Users\\runneradmin\\AppData\\Roaming\\AI Bot\" --field-trial-handle=1824,i,10865881268555797061,11699328182732411895,262144 --enable-features=PdfUseShowSaveFilePicker --disable-features=DropInputEventsWhilePaintHolding,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1836,i,9598715651410885952,13423383239953335109,4 --trace-process-track-uuid=3190708989122997041 --mojo-platform-channel-handle=1948 /prefetch:3"
+                      },
+                      {
+                          "ProcessId":  2884,
+                          "ParentProcessId":  5984,
+                          "ExecutablePath":  "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-k1XRbq\\app\\AI Bot.exe",
+                          "CommandLine":  "\"C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-k1XRbq\\app\\AI Bot.exe\" --type=utility --utility-sub-type=node.mojom.NodeService --lang=en-US --service-sandbox-type=none --video-capture-use-gpu-memory-buffer --user-data-dir=\"C:\\Users\\runneradmin\\AppData\\Roaming\\AI Bot\" --field-trial-handle=1824,i,10865881268555797061,11699328182732411895,262144 --enable-features=PdfUseShowSaveFilePicker --disable-features=DropInputEventsWhilePaintHolding,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1836,i,9598715651410885952,13423383239953335109,4 --trace-process-track-uuid=3190708990060038890 --mojo-platform-channel-handle=2968 /prefetch:8"
+                      },
+                      {
+                          "ProcessId":  7916,
+                          "ParentProcessId":  5984,
+                          "ExecutablePath":  "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-k1XRbq\\app\\AI Bot.exe",
+                          "CommandLine":  "\"C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-k1XRbq\\app\\AI Bot.exe\" --type=renderer --user-data-dir=\"C:\\Users\\runneradmin\\AppData\\Roaming\\AI Bot\" --app-user-model-id=com.aibot.app --app-path=\"C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-k1XRbq\\app\\resources\\app.asar\" --enable-sandbox --video-capture-use-gpu-memory-buffer --lang=en-US --device-scale-factor=1 --num-raster-threads=2 --enable-main-frame-before-activation --renderer-client-id=5 --time-ticks-at-unix-epoch=-1796416808887617 --launch-time-ticks=411381394 --field-trial-handle=1824,i,10865881268555797061,11699328182732411895,262144 --enable-features=PdfUseShowSaveFilePicker --disable-features=DropInputEventsWhilePaintHolding,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1836,i,9598715651410885952,13423383239953335109,4 --trace-process-track-uuid=3190708990997080739 --mojo-platform-channel-handle=3184 --aibot-local-origin=http://127.0.0.1:8799 --aibot-company-desktop=1 --aibot-app-version=0.2.3-rc.1 /prefetch:1"
+                      }
+                  ],
+    "healthError":  "The operation has timed out.",
+    "window":  {
+                   "title":  "AI Bot",
+                   "handle":  328298
+               }
+}
