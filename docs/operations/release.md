@@ -16,6 +16,8 @@ AI Bot 通过 `zhshenry/ai-bot` 发布 Windows x64 安装版，产品标识为 `
 
 ## 授权与版本
 
+日常开发使用 `dev`，生产发布使用 `main`，RC 和正式版都适用。获准发布时，将准确候选整合到 `main` 并验证，在对应 `main` 提交打版本标签。正式候选仍从冻结 RC 准备，仅包含允许的版本差异，再整合到 `main`；若与已经前进的 `main` 产品内容不一致，先处理来源冲突，不能混入后续开发功能。必要的临时候选工作树与准备分支在收尾后清理，本地回到跟踪 `origin/dev` 的 `dev`。
+
 用户说「发布」「发版」时默认发布 `X.Y.Z-rc.N` GitHub Pre-release，N 从 1 起，修正后递增，不覆盖已发布 RC。只有用户明确说「转正式」或要求正式版时，才准备 `X.Y.Z`。默认来源是最新已发布 RC，按版本顺序选择，排除草稿；不是 GitHub releases/latest 接口返回的旧正式版，也不是随后前进的 main。具体实现与待优化项见 [RC 流程记录](../requirements/shared/rel002-release-and-issue-workflow/rc-release-policy-20261204.md)。
 
 普通功能按 [Issue 工作流程](issue-workflow/README.md)执行“方案与实施”和“准确 PR head 的合入收尾包”两关；发版是独立动作，必须在发布 Issue 明确批准版本、完整 candidate SHA、范围、通道和允许的发布步骤。合入、CI 绿色或环境变量都不能自行产生发布授权。用户说“只推代码，不发版”时不得改版本、打标签或上传 Release。
@@ -59,7 +61,7 @@ pnpm release:dry-run
 
 ## 草稿、安装与公开发布
 
-RC 先按批准推送准确 main/tag，标签 `vX.Y.Z-rc.N` 与本地、远端 main/head 一致。正式候选使用冻结 RC 创建的准备分支及新 `vX.Y.Z` 标签，不要求后来前进的 main 与其相同。在已核实批准的执行环境设置 `AI_BOT_RELEASE_APPROVED_SHA=<本次准确候选 SHA>`；正式版使用其新提交 SHA，不能沿用 RC SHA。脚本只将该变量当防误触守卫，不能当批准来源认证。
+RC 和正式候选先按批准推送准确 main/tag，发布时标签 `vX.Y.Z-rc.N` 或 `vX.Y.Z` 与远端 `main` 的准确候选提交一致。正式候选使用冻结 RC 准备的新提交，再整合到 `main`；发布后 `main` 可以继续前进，已发布标签和资产保持不变。在已核实批准的执行环境设置 `AI_BOT_RELEASE_APPROVED_SHA=<本次准确候选 SHA>`；正式版使用其新提交 SHA，不能沿用 RC SHA。脚本只将该变量当防误触守卫，不能当批准来源认证。
 
 ```sh
 pnpm release:upload

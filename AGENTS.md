@@ -1,5 +1,19 @@
 # AI Bot agent notes
 
+## Branches and worktrees
+
+Develop in the project root on local `dev`, tracking `origin/dev`. Keep only
+`dev` locally and `dev` plus `main` on origin. `main` is the production release
+branch for both RC and stable releases. Integrate and verify an authorized
+release candidate on `main` before tagging and publishing it. Development
+merges do not authorize a release.
+
+Coordinate active writers before switching branches or removing worktrees.
+Preserve uncommitted work, unique commits and original evidence before cleanup.
+Temporary build or verification worktrees must be removed after their task;
+do not leave extra development branches or repositories behind. See the
+[development standards](docs/standards/README.md#分支与工作树).
+
 ## Documentation and requirements
 
 Start with the [documentation index](docs/README.md) and

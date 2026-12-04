@@ -1,5 +1,7 @@
 # CI job selection
 
+Development uses `dev`; production RC and stable releases use `main`. Pushes to both branches trigger CI. Local development stays in the project root on `dev`, tracking `origin/dev`; see the [branch rules](standards/README.md#分支与工作树).
+
 AI Bot's product host and desktop release target is Windows x64. Linux host support and Antigravity integration are retired; see the [retirement record](requirements/shared/rel005-upstream-retirement-and-identity/platform-antigravity-retirement-20261202.md). The [previous CI guide](archive/platform-retirement-20261202/ci.md) is retained as history.
 
 Every pull request runs preflight and the CI gate. Preflight validates localization, the model manifest, announcements, source guards, lint and CI selection. A failing preflight fails the gate.
