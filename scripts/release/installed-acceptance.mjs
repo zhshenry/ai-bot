@@ -22,10 +22,20 @@ const report = { status: "running", version, candidate, verifier: process.env.GI
 writeFileSync(reportPath, JSON.stringify(report, null, 2));
 let desktop, main, shelf;
 try {
+  const autoHome = join(directory, "automatic-home"), autoPort = await freePort();
+  mkdirSync(join(autoHome, "AppData/Roaming"), { recursive: true });
+  const autoEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => /^(SystemRoot|WINDIR|PATH|PATHEXT|TEMP|TMP|COMSPEC|GITHUB_ACTIONS|RUNNER_OS)$/i.test(key)));
+  Object.assign(autoEnv, { HOME: autoHome, USERPROFILE: autoHome, APPDATA: join(autoHome, "AppData/Roaming"), LOCALAPPDATA: join(autoHome, "AppData/Local"), AI_BOT_DATA_DIR: join(autoHome, ".aibot"), AI_BOT_PORT: String(autoPort), AI_BOT_WEBHOOK_PORT: String(autoPort + 1) });
+  let visibleOutput = "";
   await new Promise((resolve, reject) => {
-    const child = spawn(installer, ["/S", "/D=" + install], { windowsHide: true });
-    child.once("error", reject); child.once("exit", code => code === 0 ? resolve() : reject(new Error("Installer failed: " + code)));
+    const child = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", join(root, "scripts/release/install-visible.ps1"), "-Installer", installer, "-Install", install, "-Evidence", evidence, "-Port", String(autoPort)], { windowsHide: true, env: autoEnv });
+    child.stdout.on("data", data => { visibleOutput += data; });
+    child.stderr.on("data", data => { visibleOutput += data; });
+    child.once("error", reject); child.once("exit", code => code === 0 ? resolve() : reject(new Error("Visible installer failed: " + code + "\n" + visibleOutput)));
   });
+  writeFileSync(join(evidence, "visible-install.json"), visibleOutput.trim() + "\n");
+  report.visibleInstall = JSON.parse(visibleOutput.trim());
+  report.checks.push("visible NSIS progress and automatic healthy startup");
   const executable = join(install, "AI Bot.exe"); assert.ok(existsSync(executable)); report.installedBundleSha256 = createHash("sha256").update(readFileSync(join(install, "resources", "app.asar"))).digest("hex"); report.checks.push("real NSIS current-user install");
   const port = await freePort(), env = { HOME: home, USERPROFILE: home, APPDATA: join(home, "AppData/Roaming"), AI_BOT_DATA_DIR: data, AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1) };
   const start = async () => {
