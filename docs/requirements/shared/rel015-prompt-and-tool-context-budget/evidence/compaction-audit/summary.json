@@ -1,0 +1,63 @@
+{
+  "result": [
+    {
+      "mode": "manual",
+      "method": "Actual Pi SDK request JSON messages + tool schemas, UTF-8 bytes / 4; synthetic history and scripted summarizer, not live-model quality or measured provider usage",
+      "before": {
+        "messagesBytes": 332834,
+        "toolsBytes": 26203,
+        "approxTokens": 89760
+      },
+      "after": {
+        "messagesBytes": 21040,
+        "toolsBytes": 26203,
+        "approxTokens": 11811
+      },
+      "savedPercent": 86.84157754010695,
+      "summaryBytes": 3441,
+      "resumeCursorBefore": true,
+      "resumeCursorAfter": false,
+      "initialHistoryMessagesBefore": 16,
+      "initialHistoryMessagesAfter": 2,
+      "originalMessageIdsRetained": true,
+      "firstKeptId": "",
+      "afterContainsRecentCorrection": true,
+      "afterContainsMiddleMarker": false
+    },
+    {
+      "mode": "automatic",
+      "method": "Actual Pi SDK request JSON messages + tool schemas, UTF-8 bytes / 4; synthetic history and scripted summarizer, not live-model quality or measured provider usage",
+      "before": {
+        "messagesBytes": 332840,
+        "toolsBytes": 26203,
+        "approxTokens": 89761
+      },
+      "after": {
+        "messagesBytes": 20787,
+        "toolsBytes": 26203,
+        "approxTokens": 11748
+      },
+      "savedPercent": 86.91191051793095,
+      "summaryBytes": 3441,
+      "resumeCursorBefore": true,
+      "resumeCursorAfter": false,
+      "initialHistoryMessagesBefore": 16,
+      "initialHistoryMessagesAfter": 8,
+      "originalMessageIdsRetained": true,
+      "firstKeptId": "cffdb0d7-24c7-4c24-a9d1-4ed17473fe79",
+      "afterContainsRecentCorrection": true,
+      "afterContainsMiddleMarker": false
+    }
+  ],
+  "summaryCalls": [
+    {
+      "bytes": 60512,
+      "containsMiddleMarker": false
+    },
+    {
+      "bytes": 60512,
+      "containsMiddleMarker": false
+    }
+  ],
+  "syntheticThreshold": "The automatic-path fixture reports 102400 usage tokens solely to trigger the real 80% gate; savings use actual request bytes, never fake usage."
+}

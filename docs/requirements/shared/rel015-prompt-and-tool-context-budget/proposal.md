@@ -129,3 +129,7 @@ Android 部分按移除 11 个 USB Android 控制工具规划，包含读屏、�
 Claude Code 官方演示给出系统提示词约 4.2K、技能简介 450 tokens 和 MCP 工具名称 120 tokens，没有单列全部内置工具定义，不能推导统一总量。[官方示例](https://code.claude.com/docs/en/context-window)；公开首手报告中的系统与工具合计出现过 9.5K、19.4K，但涉及版本异常，仅作个别样本。[原始报告](https://github.com/anthropics/claude-code/issues/113708)
 
 [Claude Code 工具按需加载](https://code.claude.com/docs/en/mcp#scale-with-mcp-tool-search)和[Codex 技能渐进加载](https://learn.chatgpt.com/docs/build-skills)支持按需提供内容的方向，不替代本产品的预算和行为验收。Grok Bot 普通聊天的完整主系统提示词尚未取得，不作定量比较。
+
+## 上下文压缩补充审查
+
+用户随后要求核对历史压缩的逻辑、节省量与 Codex／Claude Code 的差别。[补充审查](compaction-audit-20261204.md)记录源码、合成请求测量和信息保留风险；本次审查未修改压缩实现。

@@ -1,0 +1,44 @@
+{
+  "scope": "Synthetic history, scripted summarizer, isolated Pi SDK; no live-model quality claim. gzip files are storage archives only, not the semantic compaction mechanism.",
+  "sourceCommit": "dc0cba6ba72f2fdcf45424e35272c4d77f535589",
+  "files": [
+    {
+      "file": "manual-before.json.gz",
+      "bytes": 19195,
+      "sha256": "9c9db5e0c0675551d87051c3840fbd42b3e90cd844b199aabf763c43d90674dc",
+      "uncompressedBytes": 373218,
+      "uncompressedSha256": "1fb51e8b624fda058874446ae2006af60834cede65fd5bb17e54bf71c0dc9551"
+    },
+    {
+      "file": "manual-after.json.gz",
+      "bytes": 16148,
+      "sha256": "2d02daaee55cf2dc9911d921cdfcbfd6cf3f05da779bf5e8689d2034fcc7e7f9",
+      "uncompressedBytes": 61060,
+      "uncompressedSha256": "c52fa6f92d18048df069acd04e8b8159551d22410db615cf7412c32fb0025746"
+    },
+    {
+      "file": "automatic-before.json.gz",
+      "bytes": 19192,
+      "sha256": "26950453541ff32e38d1c026fdcd8c51f654e74e27bc424b1196af67b43f47ff",
+      "uncompressedBytes": 373224,
+      "uncompressedSha256": "95c3941d01a7bada4017ba5b3dc05c1ed53bd64d6418bece0bc47b28978a94e2"
+    },
+    {
+      "file": "automatic-after.json.gz",
+      "bytes": 15888,
+      "sha256": "62d5d61d1cbe566464d857097e6af158016d98fd7623f110367d296ecaffb7f3",
+      "uncompressedBytes": 60963,
+      "uncompressedSha256": "5d9b7c5142cfa3e80bdd5eaa8e508a0e56acaac0fa021bc34156e7b25fade572"
+    },
+    {
+      "file": "summary.json",
+      "bytes": 2049,
+      "sha256": "a772f9e11b7437e3aa1be406888426573d9a1a924bcde4ad4dcb42b141e73a0e"
+    },
+    {
+      "file": "regression.json",
+      "bytes": 37694,
+      "sha256": "38a8ab0bd8a75b7e0d888895ffb856534eec514d82cb753d414bc58cb68a8d93"
+    }
+  ]
+}
