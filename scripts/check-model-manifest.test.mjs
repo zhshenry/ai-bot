@@ -89,4 +89,15 @@ describe("what the CI check refuses", () => {
     expect(manifestProblems(JSON.stringify(bumped), { previous: committed })).toEqual([]);
     expect(manifestProblems(committed, { previous: committed })).toEqual([]);
   });
+
+  it("accepts checkout line endings but still requires a timestamp for content edits", () => {
+    const lf = JSON.stringify(doc(), null, 2) + "\n";
+    const crlf = lf.replaceAll("\n", "\r\n");
+    expect(manifestProblems(crlf, { previous: lf })).toEqual([]);
+    expect(manifestProblems(lf, { previous: crlf })).toEqual([]);
+    const edited = doc();
+    edited.engines.claude.models[1].name = "Edited name";
+    const changed = (JSON.stringify(edited, null, 2) + "\n").replaceAll("\n", "\r\n");
+    expect(manifestProblems(changed, { previous: lf })[0]).toMatch(/updatedAt/);
+  });
 });

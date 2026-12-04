@@ -29,7 +29,7 @@ export function manifestProblems(text, { previous = null, now = Date.now() } = {
   if (!parsed.ok) return [parsed.error];
   const problems = MANIFEST_ENGINES.filter((engine) => !doc.engines[engine]).map((engine) => `engines.${engine} is missing`);
   if (!parsed.manifest.prices || Object.keys(parsed.manifest.prices).length === 0) problems.push("prices is empty");
-  if (previous !== null && text !== previous) {
+  if (previous !== null && text.replaceAll("\r\n", "\n") !== previous.replaceAll("\r\n", "\n")) {
     let before;
     try {
       before = parseModelManifest(JSON.parse(previous), { nowMs: now });
