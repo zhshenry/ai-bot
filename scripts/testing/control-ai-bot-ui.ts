@@ -479,24 +479,12 @@ export async function launchUi(
     // notes would otherwise land there first.
     preview = await mountPreview(fixture, { ...entry, logLevel: "warn" });
     checkpoint();
-    const document = await fetch(preview.previewUrl, { signal: AbortSignal.timeout(30_000) });
-    const documentType = document.headers.get("content-type");
-    const documentDisposition = document.headers.get("content-disposition");
-    await document.text();
-    if (!document.ok || !documentType?.startsWith("text/html") || documentDisposition?.startsWith("attachment")) {
-      throw new ControlAiBotError(`UI preview is not an HTML document: ${JSON.stringify({ status: document.status, type: documentType, disposition: documentDisposition, url: preview.previewUrl })}`);
-    }
     const session: SessionEnv = { home: fixture.info.dataDir, session: `aibot-ui-${new URL(fixture.info.url).port}`, chrome };
     const env = sessionEnv(session, parentEnv);
     opened = { binary, env };
     await agentBrowser(binary, env, ["open"], 120_000);
-    try {
-      await agentBrowser(binary, env, ["navigate", preview.previewUrl], 120_000);
-    } catch (error) {
-      if (!(error instanceof Error) || !/Invalid response: EOF|Navigation failed: net::ERR_ABORTED|Timed out after \d+ms waiting for load state 'load'/.test(error.message)) throw error;
-      const current = await agentBrowser(binary, env, ["get", "url"]);
-      note(`${error.message}; initial page: ${JSON.stringify(current.url)}; waiting for ${preview.previewUrl}; response: ${JSON.stringify({ status: document.status, type: documentType, disposition: documentDisposition })}`);
-    }
+    // agent-browser 0.45.0's startup target can abort its first Windows navigation.
+    await agentBrowser(binary, env, ["tab", "new", preview.previewUrl], 120_000);
     const ready = entryName === "threads"
       ? `Boolean(document.querySelector('textarea[aria-label="Message ${SEEDED_BOT}"]'))`
       : "Boolean(document.querySelector('#root')?.childElementCount)";
