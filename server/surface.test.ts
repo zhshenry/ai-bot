@@ -314,7 +314,7 @@ describe("surfacePrompt", () => {
     expect(text).toContain("use select_computer with no arguments");
     expect(text).toContain("surface auto instead of asking them to operate the menu");
     expect(text).toContain("highlight the selected target");
-    expect(text).toContain("when it needs desktop apps or capabilities the current Browser lacks, select an available Local VM");
+    expect(text).toContain("if desktop capabilities are needed, select an available Local VM");
     expect(text).toContain("then you must carry out the task");
     expect(text).not.toContain("ask the user to choose and connect a computer");
   });

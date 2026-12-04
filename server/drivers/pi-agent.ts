@@ -378,7 +378,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
       return keyRejected(config.url, key) ? { state: "available", authenticated: false, reason: KEY_REJECTED_REASON } : { state: "available", authenticated: true };
     },
     adapter: { provider: PI_AGENT_DRIVER, capabilities: { strictResume: true, sessionModelSwitch: "in-session", computerMcp: true, localComputerMcp: true, browserMcp: true, nativeImageInput: true, images: true,
-      customMcp: true, agentsMcp: true, dataMcp: true, emailMcp: true, phoneMcp: true, queueing: true, guestTurns: "confined", askTool: { kind: "native", name: ASK_USER_TOOL } },
+      customMcp: true, agentsMcp: true, dataMcp: true, emailMcp: true, queueing: true, guestTurns: "confined", askTool: { kind: "native", name: ASK_USER_TOOL } },
       sendTurn,
       interruptTurn: async (threadId, turnId) => { const running = active.get(threadId);if (running && (!turnId || running.turnId === turnId)) { running.abort.abort();await running.done; } },
       respondToRequest: async (threadId, requestId, decision) => active.get(threadId)?.approval.answer(requestId, decision.behavior, decision.message, decision.always) ?? "unavailable",

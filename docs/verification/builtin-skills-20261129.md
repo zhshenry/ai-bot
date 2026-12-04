@@ -2,6 +2,8 @@
 
 日期：2026-11-29。按用户确认的审查结论调整，未修改真实配置、凭据、手机或历史会话。
 
+2026-12-04 更新：USB Android 控制及 `phone-harness` 已在 [REL015](../requirements/shared/rel015-prompt-and-tool-context-budget/qa.md#android-控制退役) 退役；下文保留 11-29 的历史整理与验证范围。
+
 ## 最终内容
 
 内置目录保留五项：

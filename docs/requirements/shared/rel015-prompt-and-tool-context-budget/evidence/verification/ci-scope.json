@@ -1,0 +1,121 @@
+{
+  "scope": {
+    "areas": [
+      "everything"
+    ],
+    "checks": [
+      "behavior-evals",
+      "browser-driver",
+      "browser-identity",
+      "build",
+      "host-tests",
+      "packaged-server",
+      "release-verification",
+      "ui-smoke",
+      "windows-cua"
+    ]
+  },
+  "outputs": {
+    "jobs": [
+      "build",
+      "vitest",
+      "release-verification",
+      "behavior-evals",
+      "packaged-server",
+      "windows-cua",
+      "ui-smoke",
+      "browser-identity",
+      "browser-driver"
+    ],
+    "vitest_os": [
+      "windows-2022"
+    ],
+    "packaged_server_os": [
+      "windows-2022"
+    ],
+    "vitest_matrix": {
+      "include": [
+        {
+          "os": "windows-2022",
+          "part": "shard 1/8",
+          "shard": 1,
+          "shards": 8,
+          "files": "",
+          "e2e": "all",
+          "node_tests": true,
+          "workers": 2
+        },
+        {
+          "os": "windows-2022",
+          "part": "shard 2/8",
+          "shard": 2,
+          "shards": 8,
+          "files": "",
+          "e2e": "all",
+          "node_tests": false,
+          "workers": 2
+        },
+        {
+          "os": "windows-2022",
+          "part": "shard 3/8",
+          "shard": 3,
+          "shards": 8,
+          "files": "",
+          "e2e": "all",
+          "node_tests": false,
+          "workers": 2
+        },
+        {
+          "os": "windows-2022",
+          "part": "shard 4/8",
+          "shard": 4,
+          "shards": 8,
+          "files": "",
+          "e2e": "all",
+          "node_tests": false,
+          "workers": 2
+        },
+        {
+          "os": "windows-2022",
+          "part": "shard 5/8",
+          "shard": 5,
+          "shards": 8,
+          "files": "",
+          "e2e": "all",
+          "node_tests": false,
+          "workers": 2
+        },
+        {
+          "os": "windows-2022",
+          "part": "shard 6/8",
+          "shard": 6,
+          "shards": 8,
+          "files": "",
+          "e2e": "all",
+          "node_tests": false,
+          "workers": 2
+        },
+        {
+          "os": "windows-2022",
+          "part": "shard 7/8",
+          "shard": 7,
+          "shards": 8,
+          "files": "",
+          "e2e": "all",
+          "node_tests": false,
+          "workers": 2
+        },
+        {
+          "os": "windows-2022",
+          "part": "shard 8/8",
+          "shard": 8,
+          "shards": 8,
+          "files": "",
+          "e2e": "all",
+          "node_tests": false,
+          "workers": 2
+        }
+      ]
+    }
+  }
+}

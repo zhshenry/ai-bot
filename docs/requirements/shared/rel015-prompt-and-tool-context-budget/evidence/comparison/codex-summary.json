@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-04T06:41:58.854Z",
+  "scope": "Installed Codex CLI, isolated CODEX_HOME and empty work folder, loopback fake model; no real model call. Text bytes and serialized tool definitions measured, tokens estimated as bytes/4. Fake usage ignored. This CLI puts tool definitions in developer additional_tools input.",
+  "binary": "C:/Program Files/WindowsApps/OpenAI.Codex_26.1123.13983.0_x64__2p2nqsd0c76g0/app/resources/codex.exe",
+  "model": "gpt-6.1-sol",
+  "exitCode": 0,
+  "requestCount": 1,
+  "instructionBytes": 24205,
+  "approxInstructionTokens": 6052,
+  "skillBytes": 2522,
+  "approxSkillTokens": 631,
+  "skillCount": 4,
+  "tools": 11,
+  "toolBytes": 26341,
+  "approxToolTokens": 6586,
+  "userInputBytes": 564,
+  "approxTotalBeforeConversation": 13408,
+  "toolNames": [
+    "functions.exec",
+    "functions.wait",
+    "functions.request_user_input",
+    "functions.request_user_input_async",
+    "clock.sleep",
+    "collaboration.followup_task",
+    "collaboration.interrupt_agent",
+    "collaboration.list_agents",
+    "collaboration.send_message",
+    "collaboration.spawn_agent",
+    "collaboration.wait_agent"
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "at": "2026-12-04T08:28:56.601Z",
+  "model": "fixture-model",
+  "scenario": {
+    "ordinary": false,
+    "maxSkills": false
+  },
+  "method": "UTF-8 bytes / 4, rounded up; not provider tokenization or the fixture's synthetic usage",
+  "coverage": "Fresh actual request: all message roles plus tool schemas. Includes greeting, clock, volatile instructions, paths and JSON framing as a conservative fixed-overhead estimate. No personal data, prior history, images or triggered skill body. Preview is separate and can include unmounted capabilities.",
+  "dispatched": {
+    "systemBytes": 21262,
+    "userTextBytes": 2776,
+    "messagesBytes": 24284,
+    "tools": 66,
+    "toolSchemaBytes": 67513,
+    "requestContentBytes": 91797,
+    "approxTokens": 22950,
+    "budgetBytes": 48000,
+    "budgetPassed": false,
+    "phoneTools": 11
+  },
+  "sections": [
+    {
+      "id": "persona",
+      "bytes": 482,
+      "location": "system"
+    },
+    {
+      "id": "conversation-model",
+      "bytes": 525,
+      "location": "system"
+    },
+    {
+      "id": "shell",
+      "bytes": 1272,
+      "location": "system"
+    },
+    {
+      "id": "computer-selection",
+      "bytes": 1264,
+      "location": "system"
+    },
+    {
+      "id": "email",
+      "bytes": 263,
+      "location": "system"
+    },
+    {
+      "id": "meetings",
+      "bytes": 280,
+      "location": "system"
+    },
+    {
+      "id": "browser",
+      "bytes": 4580,
+      "location": "not matched in dispatch"
+    },
+    {
+      "id": "coordination",
+      "bytes": 4572,
+      "location": "system"
+    },
+    {
+      "id": "credential",
+      "bytes": 789,
+      "location": "system"
+    },
+    {
+      "id": "routine",
+      "bytes": 2342,
+      "location": "system"
+    },
+    {
+      "id": "profile",
+      "bytes": 1225,
+      "location": "system"
+    },
+    {
+      "id": "team-memory",
+      "bytes": 434,
+      "location": "system"
+    },
+    {
+      "id": "memory-rules",
+      "bytes": 2278,
+      "location": "system"
+    },
+    {
+      "id": "reply-habits",
+      "bytes": 2046,
+      "location": "system"
+    }
+  ],
+  "historyMessages": 0
+}

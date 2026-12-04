@@ -1,0 +1,157 @@
+{
+  "status": "settled",
+  "state": "completed",
+  "targetType": "bot",
+  "targetId": "282f8550-26f7-4ee0-922c-ab4bce073c6e",
+  "taskId": "0d14094f-2d86-4099-90a9-46a79fcf5a5c",
+  "target": {
+    "id": "282f8550-26f7-4ee0-922c-ab4bce073c6e",
+    "name": "Fixture Starter",
+    "title": "",
+    "description": "",
+    "section": null,
+    "chiefOfStaff": true,
+    "modelSelection": {
+      "instanceId": "pi-agent",
+      "model": "fixture-model"
+    },
+    "busy": false,
+    "waitingForTeammates": false,
+    "activity": "idle",
+    "unread": true,
+    "activeTaskId": "0d14094f-2d86-4099-90a9-46a79fcf5a5c",
+    "tasks": [
+      {
+        "taskId": "0d14094f-2d86-4099-90a9-46a79fcf5a5c",
+        "title": "你好，请只回复一句问候。",
+        "createdAt": 1796373650257,
+        "busy": false,
+        "waitingForTeammates": false,
+        "activity": "idle",
+        "modelSelection": {
+          "instanceId": "pi-agent",
+          "model": "fixture-model"
+        },
+        "active": true,
+        "usage": {
+          "input": 10,
+          "output": 3,
+          "cachedInput": 0,
+          "costUsd": null,
+          "turns": 1,
+          "lastTurn": {
+            "input": 10,
+            "output": 3,
+            "cachedInput": 0,
+            "costUsd": null
+          },
+          "context": {
+            "tokens": 13,
+            "window": 128000
+          }
+        }
+      }
+    ]
+  },
+  "messages": [
+    {
+      "id": "ed7b47cc-b23b-4838-b87e-a5857d791872",
+      "at": 1796373650270,
+      "role": "bot",
+      "kind": "options",
+      "text": "Hey! I'm AI Bot. I'm new here. I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.",
+      "card": {
+        "title": "Hey! I'm AI Bot. I'm new here.",
+        "subtitle": "I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.",
+        "options": [
+          "What are my bots up to?",
+          "Set up a bot for my inbox",
+          "Make me a morning routine",
+          "How do I connect my email?"
+        ],
+        "dismissed": true
+      }
+    },
+    {
+      "id": "6230360b-411d-42e9-b832-6a9d221396e4",
+      "at": 1796373652669,
+      "role": "user",
+      "kind": "text",
+      "text": "你好，请只回复一句问候。"
+    },
+    {
+      "id": "2f6ed007-c3f0-4502-bb3e-c355cba62b4c",
+      "at": 1796373653500,
+      "role": "bot",
+      "kind": "text",
+      "text": "Fixture task completed."
+    },
+    {
+      "id": "b80d2698-535b-49a6-af0a-61da1cd794cb",
+      "at": 1796373653538,
+      "role": "bot",
+      "kind": "digest",
+      "text": "[digest] · no tool activity observed in this turn · reply: Fixture task completed."
+    }
+  ],
+  "hasMore": false,
+  "job": {
+    "threadId": "0d14094f-2d86-4099-90a9-46a79fcf5a5c",
+    "scope": "turn",
+    "since": 1796373652659,
+    "now": 1796373653707,
+    "state": "completed",
+    "reason": "Fixture Starter finished",
+    "version": "ESEPxDR2aplNKTnz",
+    "conversation": {
+      "kind": "bot",
+      "busy": false,
+      "activity": "idle",
+      "queued": 0
+    },
+    "roots": [
+      "c51e18e5-16f5-477f-99b1-201a8226d415"
+    ],
+    "nodes": [
+      {
+        "id": "c51e18e5-16f5-477f-99b1-201a8226d415",
+        "rootId": "c51e18e5-16f5-477f-99b1-201a8226d415",
+        "depth": 0,
+        "botId": "282f8550-26f7-4ee0-922c-ab4bce073c6e",
+        "botName": "Fixture Starter",
+        "threadId": "0d14094f-2d86-4099-90a9-46a79fcf5a5c",
+        "threadTitle": "你好，请只回复一句问候。",
+        "status": "completed",
+        "outcome": "done",
+        "mode": "work",
+        "reply": "resume",
+        "awaited": true,
+        "createdAt": 1796373652676,
+        "startedAt": 1796373652676,
+        "finishedAt": 1796373653520,
+        "executions": 1,
+        "result": "Fixture task completed."
+      }
+    ],
+    "hidden": 0,
+    "counts": {
+      "queued": 0,
+      "running": 0,
+      "waiting": 0,
+      "needsInput": 0,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "needsInput": []
+  },
+  "ok": true,
+  "exitCode": 0,
+  "threadId": "0d14094f-2d86-4099-90a9-46a79fcf5a5c",
+  "reply": {
+    "text": "Fixture task completed.",
+    "files": []
+  },
+  "sendId": "cli-AI97elmtVn2RNnAq",
+  "since": 1796373652659
+}

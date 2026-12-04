@@ -1,0 +1,10 @@
+
+
+DevTools listening on ws://127.0.0.1:43560/devtools/browser/467606b4-cf38-4896-8f5d-2df676f164d9
+Cua Driver daemon listening on \\.\pipe\cua-aibot-85416
+
+✨ cua-driver v0.73.0 is available (you have v0.45.4).
+   Update with: cua-driver update
+   Release notes: https://github.com/trycua/cua/releases/tag/cua-driver-rs-v0.73.0
+
+[smoke] renderer-ready {"initialCapabilities":{"remote":false,"host":{"platform":"win32","label":"Windows","session":"unknown","packaged":true,"homeDir":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-rel015-package-nCtWTz\\home"},"windowChrome":"win-caption","screenPreview":{"available":false,"interaction":"none","reasonCode":"unsupported-platform"},"dictation":{"available":true,"engine":"windows-speech","onDevice":true},"localComputer":{"available":true,"support":"supported","enabled":true,"status":"ready"}},"capabilities":{"remote":false,"host":{"platform":"win32","label":"Windows","session":"unknown","packaged":true,"homeDir":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-rel015-package-nCtWTz\\home"},"windowChrome":"win-caption","screenPreview":{"available":false,"interaction":"none","reasonCode":"unsupported-platform"},"dictation":{"available":true,"engine":"windows-speech","onDevice":true},"localComputer":{"available":true,"support":"supported","enabled":true,"status":"ready"}},"cuaCrashReason":null,"cuaRetryStatus":null,"health":{"app":"ai-bot","version":"0.2.2","pid":18684,"static":true,"capabilities":{"guardedMessages":1,"guardedRequests":1,"guardedFullAccess":1,"guardedOnBehalfOf":1},"box":"off","doctor":{"at":"2026-12-04T08:42:19.641Z","version":"0.2.2","checked":9,"fixed":[],"problems":[],"thisStart":false}},"location":"http://127.0.0.1:18799/","title":"AI Bot","hardwareAccelerationEnabled":true,"displayMediaRequests":0}

@@ -65,8 +65,8 @@ describe("in-process Pi Agent runtime", () => {
     expect(fx.execute).toHaveBeenCalledTimes(1);
     events.stop();
   });
-  it("offers the USB phone capability used by the bundled phone guide", () => {
-    expect(fixture().adapter.capabilities.phoneMcp).toBe(true);
+  it("does not advertise retired USB Android control", () => {
+    expect(fixture().adapter.capabilities).not.toHaveProperty("phoneMcp");
   });
   it("runs a migrated workspace connection through Pi with its inherited key", async () => {
     const entry = instanceConfigs({ openaiCompat: { url: "http://127.0.0.1:54321/v1", key: "fixture-inherited-secret", model: "fixture-model" } }).openaiCompat;

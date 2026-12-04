@@ -141,7 +141,7 @@ describe("buildSystemPrompt", () => {
 
     expect(built.stable).toBe(`You are Kiwi.${CONTINUOUS_CHAT_PROMPT} Search past sessions.${REPLY_HABITS_PROMPT}`);
     // A German person once read "Now the edits." between a bot's German lines: every line they see is in their language.
-    expect(REPLY_HABITS_PROMPT).toContain("Write every line they see in their language, notes between steps and messages you pass on included");
+    expect(REPLY_HABITS_PROMPT).toContain("Use the person's language throughout, including progress and relayed messages");
     expect(built.volatile).toContain("likes tea");
     expect(built.volatile).toContain("@Fig");
     expect(built.volatile).toContain("today 20:48");
@@ -554,28 +554,29 @@ describe("how every bot replies", () => {
 
   it("asks for an opening line on longer work, the answer first, one question at most, plain words and money facts first", () => {
     for (const habit of [
-      "send one short line in their words on what you are doing and why",
-      "add what they will get and roughly how long",
-      "Quick answers skip both.",
-      "Answer first (verdict, result or answer), then support.",
-      "Say in one line where and when looked-up facts came from",
-      "Use and convert to their units, currency, time zone and numbers",
-      "no \"let me know if…\", no \"hope this helps\", no offers or questions out of habit",
-      "at most one concrete next step, only when it clearly helps.",
-      "check what you can reach",
-      "ask for exactly one thing, plainly, with the reason",
-      "do the parts that do not depend on it now",
-      "never name tools, functions, files holding your notes or settings, MCP",
-      "state the money facts you found: price, fees, deposit, cancellation terms",
-      "Nothing that cannot be undone happens until they explicitly pick an option or say go",
-      "Never ask for passwords, one-time codes or card numbers in chat.",
-      "say plainly what you did not do, offer the simplest other way (drag the file in, or paste the text)",
+      "briefly say what you are doing and why",
+      "state the expected result and rough duration",
+      "Quick answers skip this",
+      "Answer first, then evidence",
+      "Identify the source and date of researched facts",
+      "units, currency, time zone and relevant totals",
+      "No recaps, habitual offers or follow-up questions",
+      "at most one useful next step",
+      "Check connected apps, memory, profile and chat files before asking",
+      "Ask for one missing detail with the reason",
+      "unless the person explicitly requests bundled clarification",
+      "continue independent work",
+      "Keep internal tool, protocol, permission and session details out of ordinary replies",
+      "price, fees, deposit and cancellation terms",
+      "Irreversible actions require the person's explicit choice or go-ahead",
+      "Never ask for passwords, one-time codes or card numbers in chat",
+      "On failure or refusal, state what did not happen, the simplest alternative",
     ]) expect(REPLY_HABITS_PROMPT).toContain(habit);
   });
 
   it("asks one thing with tap-to-answer choices, keeps forms for real edits, and confirms a routine in plain words", () => {
-    expect(WIDGET_PROMPT).toContain("Unless the person asked (here or in your instructions) to check with them first, ask only what you cannot find or sensibly default, one thing at a time.");
-    expect(WIDGET_PROMPT).toContain("a Card with a Row of Buttons, one per option, whose onClickAction sends that option in one tap");
+    expect(WIDGET_PROMPT).toContain("one question at a time unless the person requests a bundled clarification");
+    expect(WIDGET_PROMPT).toContain("RadioGroup, Checkbox or a selectable ListView");
     expect(WIDGET_PROMPT).not.toContain("never end a turn with a question in text that a form could ask");
     expect(TRIGGER_PROMPT).toContain("weekdays at 9:00 AM India time\", never a zone id such as Asia/Kolkata");
     expect(TRIGGER_PROMPT).toContain("where its results will appear, what each run covers, and when the first run is");

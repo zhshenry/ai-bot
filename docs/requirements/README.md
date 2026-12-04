@@ -95,6 +95,7 @@ proposal.md 是具体需求的唯一入口，README.md 用于总表和分类导�
 | REL011 | Dr Eggbot Bot 设计师模板 | [proposal.md](shared/rel011-dr-eggbot-template/proposal.md) | 🟢 当前本机实现已合入 main 并随 v0.2.1 发布；原专项隔离证据保留，完整 Windows、正式安装与升级通过，外部边界见正文 | [任务](shared/rel011-dr-eggbot-template/tasks.md)、[实际验收](shared/rel011-dr-eggbot-template/qa.md) |
 | REL012 | 定时任务调度与配置精简 | [proposal.md](shared/rel012-routine-scheduling-alignment/proposal.md) | 🟢 当前本机实现已合入 main 并随 v0.2.1 发布；原专项隔离证据保留，完整 Windows、正式安装与升级通过，外部边界见正文 | [协议与兼容](shared/rel012-routine-scheduling-alignment/spec.md)、[实际验收](shared/rel012-routine-scheduling-alignment/qa.md) |
 | REL013 | 分组整理与账号共享记忆 | [proposal.md](shared/rel013-account-shared-memory/proposal.md) | 🟢 当前本机实现已合入 main 并随 v0.2.1 发布；原专项隔离证据保留，完整 Windows、正式安装与升级通过，外部边界见正文 | [任务](shared/rel013-account-shared-memory/tasks.md) · [验收](shared/rel013-account-shared-memory/qa.md) |
+| REL015 | 系统提示词与工具上下文开销优化 | [proposal.md](shared/rel015-prompt-and-tool-context-budget/proposal.md) | 本地实现与专项隔离验收完成，未发布：默认新会话约 10.4–10.9K，30 个技能索引样本约 11.9K；Android 控制退役、Pi 工具按需发现、规则统一与去重已实现；完整候选门禁及真实分词／模型质量待验证 | [验收记录](shared/rel015-prompt-and-tool-context-budget/qa.md) · [验收条件](shared/rel015-prompt-and-tool-context-budget/proposal.md#验收条件) · [证据与对照](shared/rel015-prompt-and-tool-context-budget/proposal.md#证据与外部对照) |
 
 进度：13 项需求。当前发布、分期完成与外部待验收范围按上表及各需求正文分别记录。
 

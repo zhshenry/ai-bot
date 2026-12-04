@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { recordPiToolResult, selectPiPlan, withPiCaptured, type PiPlan, type PiStep } from "./pi-fixture-plan.ts";
-import { completionToolMessage } from "./pi-fixture.ts";
+import { completionToolMessage, piFixtureToolCall } from "./pi-fixture.ts";
 
 let data: string;
 const system = "Fixture system";
@@ -116,4 +116,14 @@ it("does not confuse new user messages or pictures with a previous tool call", (
   expect(completionToolMessage([message])).toBe(message);
   expect(completionToolMessage([message, { role: "assistant", content: "Done" }, { role: "user", content: "Next request" }])).toBeUndefined();
   expect(completionToolMessage([message, { role: "user", content: [{ type: "text", text: "My picture" }, { type: "image_url", image_url: { url: "data:image/jpeg;base64,fixture" } }] }])).toBeUndefined();
+});
+
+it("scripts deferred actions through the visible bridge without bypassing an absent tool or another server", () => {
+  const action = { tool: "create_trigger", arguments: { name: "Fixture", when: "webhook" } };
+  const tools = [{ function: { name: "agents_find_tool" } }, { function: { name: "agents_use_tool" } }];
+  expect(piFixtureToolCall(action, tools)).toEqual({ name: "agents_use_tool", arguments: { name: "trigger", arguments: { ...action.arguments, action: "create" } } });
+  expect(() => piFixtureToolCall(action, [])).toThrow("tool unavailable");
+  expect(() => piFixtureToolCall({ ...action, server: "other" }, tools)).toThrow("tool unavailable");
+  expect(piFixtureToolCall({ ...action, unavailable: true, expectError: true }, tools).name).toBe("create_trigger");
+  expect(piFixtureToolCall({ tool: "list_bots", arguments: {} }, [...tools, { function: { name: "agents_list_bots" } }]).name).toBe("agents_list_bots");
 });

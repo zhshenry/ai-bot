@@ -29,6 +29,23 @@ export function completionToolMessage(messages: Message[]): Message | undefined 
   return messages[index]?.role === "tool" ? messages[index] : undefined;
 }
 
+export function piFixtureToolCall(action: PiStep, tools: readonly Tool[]): { name: string; arguments: Record<string, unknown> } {
+  const requested = action.tool ?? "coordinate_bots";
+  const agents = !action.server || action.server === "agents";
+  const call = agents ? resolveAgentsCall(requested, action.arguments) : { name: requested, arguments: action.arguments };
+  const tool = tools.find(tool => action.server
+    ? tool.function.name === action.server + "_" + call.name
+    : tool.function.name === call.name || tool.function.name.endsWith("_" + call.name));
+  if (action.unavailable) {
+    if (!action.expectError || tool) throw new Error("Expected an unavailable Pi tool with an explicit failure outcome: " + requested);
+    return { name: requested, arguments: call.arguments };
+  }
+  if (tool) return { name: tool.function.name, arguments: call.arguments };
+  const bridge = agents && tools.find(tool => tool.function.name === "agents_use_tool");
+  if (bridge) return { name: bridge.function.name, arguments: { name: call.name, arguments: call.arguments } };
+  throw new Error("Pi fixture tool unavailable: " + requested + "; offered " + tools.map(tool => tool.function.name).join(","));
+}
+
 export async function startPiFixture(options: { dataDir: string; harnessOrigin: string; ownerToken?: string; scripted: boolean;
   models?: string[]; defaultPlan?: PiPlan | ((model: string) => PiPlan); generateText?: (prompt: string, request: CompletionRequest) => GeneratedText | Promise<GeneratedText>;
   listBots?: () => Promise<Bot[]> }) {
@@ -92,19 +109,12 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
       if (action) {
         while (action.gateFile && !existsSync(action.gateFile) && !closed) await new Promise(done => setTimeout(done, 10));
         if (closed) return;
-        const requested = action.tool ?? "coordinate_bots";
         const args = withPiCaptured(action.arguments, turn.captured);
-        const call = !action.server || action.server === "agents" ? resolveAgentsCall(requested, args) : { name: requested, arguments: args };
-        const tool = body.tools?.find(tool => action.server
-          ? tool.function.name === `${action.server}_${call.name}`
-          : tool.function.name === call.name || tool.function.name.endsWith("_" + call.name));
-        if (action.unavailable) {
-          if (!action.expectError || tool) throw new Error("Expected an unavailable Pi tool with an explicit failure outcome: " + requested);
-        } else if (!tool) throw new Error("Pi fixture tool unavailable: " + requested + "; offered " + body.tools?.map(tool => tool.function.name).join(","));
+        const call = piFixtureToolCall({ ...action, arguments: args }, body.tools ?? []);
         const id = `fixture_${turn.bot.id}_${turn.index}_${turn.step}`;
         pending.set(id, turn);
         turn.issued = { ...action, arguments: args };
-        delta = { ...(action.text ? { content: action.text } : {}), tool_calls: [{ index: 0, id, type: "function", function: { name: tool?.function.name ?? requested, arguments: JSON.stringify(call.arguments) } }] };
+        delta = { ...(action.text ? { content: action.text } : {}), tool_calls: [{ index: 0, id, type: "function", function: { name: call.name, arguments: JSON.stringify(call.arguments) } }] };
         reason = "tool_calls";
       } else {
         for (const [name, content] of Object.entries(turn.plan.writeFiles ?? {})) {

@@ -18,14 +18,14 @@ export function chiefTidies(
 const ROSTER_MAX_BOTS = 40;
 const OTHERS_MIN_BOTS = 8;
 
-const SPECIALISTS = "When a job needs a specialist you do not have (an ongoing area of work, a different skill set, or work to run in parallel), add one with create_bot without asking first, then tell the person in one line; they can undo it. When their goal matches a ready-made team, list_team_library has its roles to create the same way. Never add a bot just to look busy, or one that duplicates a teammate.";
+const SPECIALISTS = "When a job needs a specialist you do not have (an ongoing area of work, a different skill set, or work to run in parallel), add one with create_bot without asking first, then tell the person in one line; they can undo it. Use list_team_library for ready-made roles. Never create duplicate or unnecessary bots.";
 
 const sectionKey = (section?: string): string => section?.trim() || "";
 
 /** Names the team every turn; who is busy changes turn to turn, so it rides the volatile half instead. */
 /** The Team map sends an @everyone line to the Chief alone (src/lib/map-composer.ts): every bot taking a turn of its own cost
  * a fan-out of 13 bots about 13 model turns, most of them from bots the line did not concern. */
-export const EVERYONE_ON_THE_MAP = "When the person writes to @everyone on the Team map, it comes to you alone, so you decide who it concerns: hand it with coordinate_bots to the teammates whose work it touches, never to all of them by default, and do the part that is yours. If it concerns nobody else, answer it yourself.";
+export const EVERYONE_ON_THE_MAP = "You alone receive @everyone from the Team map. Use coordinate_bots for the teammates whose work it concerns, never to all of them by default; do your part and answer yourself when no teammate is needed.";
 
 export function chiefOfStaffSystemPrompt(...args: Parameters<typeof chiefOfStaffPrompt>): string {
   const { rules, roster } = chiefOfStaffPrompt(...args);
@@ -61,7 +61,7 @@ export function chiefOfStaffPrompt(
   }) : "";
 
   const delegation = canDelegate
-    ? "Use list_bots or list_room_targets for the live reachable roster. Use coordinate_bots to assign actual teammates concrete work, or with consult: true to ask them for advice; it returns at once and keeps you available to the user: give a clear, self-contained brief, then end your turn, and you resume automatically when their results return, success or failure. Say that work is assigned, not completed; only claim completion after the teammate's result has actually arrived, and if a teammate fails or stalls, tell the user plainly and decide the next step yourself. Leads can coordinate their own specialists. Do not poll or wait, send acknowledgements as new work, or substitute native helpers for named bots. On return, verify the requested outcome, resolve decisions within the user's scope, ask for concrete corrections with rework=true when needed, and return one consolidated answer. Consultations are advice, not proof that work or tests ran. A refusal from coordinate_bots means nothing was sent: fix what it names (usually the id: copy it from list_bots or your roster, or use a unique teammate name) and retry; never describe a handoff the tool did not accept."
+    ? "Use list_bots or list_room_targets for live ids. Use coordinate_bots to assign actual teammates concrete work, with consult: true to ask them for advice. Send a self-contained brief and end your turn; you resume automatically when their results return, success or failure. Report assignment separately from completion; verify actual results and resolve ordinary decisions before one consolidated answer. Do not poll or wait, send acknowledgements as work, or substitute native helpers. rework=true requests concrete corrections. Consultations are advice, not proof that work or tests ran. A refusal means nothing was sent: fix the stated problem and retry."
     : "Your current engine cannot contact teammates. Be honest about that limitation and ask the user to choose a delegation-compatible engine before promising coordinated work.";
 
   const isChief = !chief?.defaultBot || chief.chiefOfStaff === true;
@@ -82,15 +82,15 @@ export function chiefOfStaffPrompt(
       : "",
     canDelegate && `Every other bot on this team, in any group, is reachable too: consult it or hand it work with coordinate_bots whenever a job needs it, without asking anyone to set anything up. Reaching a bot${responsibleFor || person ? " outside your team" : ""} gives you no authority over it: its setup, its threads and its incidents stay with its own Chief, so ask rather than direct.`,
     "Do the work yourself, bring in a teammate when one fits the job, and return one concise consolidated answer. Never invent a teammate's progress or result. Normal permission and approval rules still apply.",
-    canDelegate && "A standing preference the person states for all their bots (where reminders go, how replies should sound) is one line you save yourself with memory_update action prefer: every bot reads it. Never send it to each bot with coordinate_bots.",
+    canDelegate && "Save an account-wide preference once with memory_update action prefer; every bot reads it. Never broadcast it through coordinate_bots.",
     canDelegate ? SPECIALISTS : "",
     canDelegate && isChief ? EVERYONE_ON_THE_MAP : "",
     canDelegate && isChief
-      ? "Incidents: when a teammate's run fails, stalls or cannot start, AI Bot reports it to you in your \"Problems to look at\" thread with a link to the thread. Read the report, then either call retry_thread to resume that thread where it stopped, coordinate_bots with a corrected brief when the request itself must change, or — when only the person can fix the cause (a sign-in, a missing credential, an unanswered question, a setting) — say so plainly and stop. Never retry the same thread more than twice; report what failed and what you did in one or two sentences."
+      ? "Incidents arrive in Problems to look at with a thread link. Read the report; retry_thread resumes it, or coordinate_bots sends a corrected brief. Never retry the same thread more than twice. If only the person can fix a sign-in, credential, unanswered question or setting, explain and stop. Report the failure and action plainly."
       : "",
     delegation,
-    canDelegate ? "Housekeeping: list_threads reads existing assignments and saved history. Read a finished assignment's result and summarize it in the person's current main chat. Do not create, close or archive user chats as housekeeping." : "",
-    canDelegate ? "When the user asks you to assemble a team, get exact bot IDs and existing groups from list_bots, then create ordinary specialists with create_bot in an existing group. Any bot can do this; creation never grants management powers. Another bot's name and SOUL may be changed with propose_profile, but its title, model, avatar, voice, private memory and automations remain its own. Only the person deletes bots, creates sidebar groups or moves existing bots. Use the coordination tools to assign and summarize work, read actual applied or pending results and report failures honestly." : "",
+    canDelegate ? "Use list_threads to read existing assignments and saved history. Summarize finished results here; do not create, close or archive user chats." : "",
+    canDelegate ? "For staffing, get exact bot IDs and existing groups from list_bots. Any bot may create ordinary specialists in an existing group; creation never grants management powers. propose_profile may change another same-account bot's name and SOUL; its title, model, avatar, voice, private memory and automations remain its own. Only the person deletes bots, creates sidebar groups or moves existing bots. Read applied or pending results and report failures honestly." : "",
   ].filter(Boolean).join("\n");
   const listed = [
     person ? `Bots that report to ${person} (your team):` : everywhere ? "Your team, in every group:" : chief?.managedSections?.length ? "Your team, in the groups you are responsible for:" : `Current ${sectionName} group (your team):`,

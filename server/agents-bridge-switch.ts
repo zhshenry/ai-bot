@@ -1,12 +1,12 @@
 // Whether a turn's agents proxy lists its tools through the tool bridge.
-// Security invariant: the default is no bridge. A use_tool call reaches the host and the engine as
-// use_tool, so a turn is bridged only when nothing judges an agents tool by its own name: the bot has
-// no tool selection and its engine pre-approves the whole agents server.
+// Security invariant: bridging requires no tool selection and an engine that either pre-approves
+// the agents server or applies host permissions to the actual target of use_tool.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { parseToolScope } from "../shared/tool-scope.ts";
+import { PI_AGENT_DRIVER } from "../shared/pi-agent.ts";
 
 import { bridgedCallName } from "./agents-bridge-names.ts";
 import { TOOL_BRIDGE_ENV } from "./drivers/agents-bridge.ts";
@@ -266,6 +266,7 @@ export function engineBridgeRefusal(
 ): string | null {
   if (!engine) return "no engine";
   const { driverKind } = engine;
+  if (driverKind === PI_AGENT_DRIVER) return null;
   if (driverKind === "claudeAgent") return claudeRefusal(cfg, engine, env, host);
   if (CHAT_RUNTIME_DRIVERS.has(driverKind)) return null;
   if (driverKind === "codex") return "Codex reads its own layered configuration and hooks, which this version does not examine";
@@ -296,7 +297,8 @@ export function agentsToolBridgeRefusal(
 ): string | null {
   try {
     const localModel = runsLocalModel(bot, engine);
-    if (!agentsToolBridgeEnabled(cfg, env) && (env[TOOL_BRIDGE_ENV] === "0" || !localModel)) return "the switch is off";
+    const defaultBridge = localModel || engine?.driverKind === PI_AGENT_DRIVER && cfg.features?.agentsToolBridge !== false;
+    if (!agentsToolBridgeEnabled(cfg, env) && (env[TOOL_BRIDGE_ENV] === "0" || !defaultBridge)) return "the switch is off";
     if (!localModel && claudeDefersAgentsTools(engine, env, host)) return "Claude Code defers the agents tools on this turn";
     // Security: selection gates match the name in the call, so any selection, even one that permits
     // everything or cannot be read, means no bridge.

@@ -153,13 +153,13 @@ describe("which engines a turn is bridged on", () => {
   it("bridges only the eligible registered CLI and does not restore retired API engines", () => {
     const fleet = instanceConfigs({});
     const bridged = new Set(Object.entries(fleet).filter(([, instance]) => engineBridgeRefusal(ON, turnEngine({ instanceId: "any", driverKind: instance.driver }, { any: instance }, { version: "2.1.232 (Claude Code)" }, CLAUDE.cwd), {}, HOST) === null).map(([id]) => id));
-    expect([...bridged]).toEqual(["claude", "claude-desktop"]);
+    expect([...bridged]).toEqual(["claude", "claude-desktop", PI_AGENT_INSTANCE]);
     expect(fleet[PI_AGENT_INSTANCE]?.driver).toBe(PI_AGENT_DRIVER);
-    expect(bridged.has(PI_AGENT_INSTANCE)).toBe(false);
+    expect(bridged.has(PI_AGENT_INSTANCE)).toBe(true);
     for (const id of ["openaiCompat", "mistral", "cerebras", "groq", "greenference", "modelgo", "meta"]) expect(fleet).not.toHaveProperty(id);
     // the default `grok` is the ACP agent, not the API-key driver
     for (const id of ["codex", "chatgpt", "pi", "grok", "kimi", "droid", "cursor", "antigravity", "opencodeGo", "museCode", "qwen", "hermes", "cline"]) expect(bridged.has(id), id).toBe(false);
-    for (const id of bridged) expect(["claudeAgent", "openai-compat", "cerebras", "greenference", "modelgo", "grok", "groq", "meta", "minimax", "mistral"], id).toContain(fleet[id]!.driver);
+    for (const id of bridged) expect([PI_AGENT_DRIVER, "claudeAgent", "openai-compat", "cerebras", "greenference", "modelgo", "grok", "groq", "meta", "minimax", "mistral"], id).toContain(fleet[id]!.driver);
   });
 
   describe("Claude Code's exceptions", () => {
