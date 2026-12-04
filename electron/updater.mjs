@@ -162,20 +162,23 @@ export function registerUpdaterIpc({ pageAllowed: allowed, serverPage = () => nu
   ipcMain.handle("update:get-state", guarded("update:get-state", view));
   ipcMain.handle("update:check", guarded("update:check", () => updaterCoordinator?.check(true)));
   ipcMain.handle("update:install", guarded("update:install", () => state.status === "downloaded" ? updaterCoordinator?.install() : undefined));
-  ipcMain.handle("update:set-prerelease", guarded("update:set-prerelease", async (allowPrerelease) => {
-    if (typeof allowPrerelease !== "boolean") throw new TypeError("Expected a boolean update preference.");
+  const setPreference = async (name, enabled, apply) => {
+    if (typeof enabled !== "boolean") throw new TypeError("Expected a boolean update preference.");
     if (preferenceOperation || state.status === "installing") throw new Error("An update action is already running.");
     preferenceOperation = true;
     try {
-      saveUpdatePreferences(app.getPath("userData"), allowPrerelease);
-      preferences = { allowPrerelease };
+      const next = { ...(preferences ?? readUpdatePreferences(app.getPath("userData"))), [name]: enabled };
+      saveUpdatePreferences(app.getPath("userData"), next);
+      preferences = next;
       setState({});
-      await updaterCoordinator?.changeChannel(allowPrerelease);
+      await apply(enabled);
       return view();
     } finally {
       preferenceOperation = false;
     }
-  }));
+  };
+  ipcMain.handle("update:set-prerelease", guarded("update:set-prerelease", enabled => setPreference("allowPrerelease", enabled, value => updaterCoordinator?.changeChannel(value))));
+  ipcMain.handle("update:set-automatic", guarded("update:set-automatic", enabled => setPreference("autoUpdate", enabled, value => updaterCoordinator?.setAutomaticUpdates(value))));
   ipcMain.handle("update:for-server-page", (event) => {
     const server = serverPage(event);
     if (!server) throw new Error("update:for-server-page is only available to the page this app's window shows");
@@ -234,12 +237,12 @@ export function startUpdater() {
   const elevated = packageType === "deb" && canInstallElevated();
   setState({ enabled: true, checked: false, status: "idle", installMode: handOff && !elevated ? "handoff" : "restart" });
   updaterCoordinator = createUpdaterCoordinator(autoUpdater, setState, {
+    autoUpdate: preferences.autoUpdate,
     handOffInstall: handOff ? handOffDownloadedPackage(packageType) : null,
     elevatedInstall: elevated ? installDownloadedPackage : null,
     relaunch: elevated ? relaunchAfterInstall : null,
     ...(CancellationToken ? { createCancellationToken: () => new CancellationToken() } : {}),
   });
-  autoUpdater.on("update-not-available", () => { if (!state.changingChannel) setState({ checked: true }); });
   setTimeout(() => void updaterCoordinator?.check(), 30_000).unref?.();
   setInterval(() => void updaterCoordinator?.check(), 4 * 60 * 60 * 1000).unref?.();
 }

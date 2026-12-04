@@ -124,10 +124,11 @@ function bridgeFor(origin, { clicked = false, rule = null } = {}) {
 
 it("the local page gets the update bridge while remote pages cannot install even after a click", async () => {
   const local = bridgeFor(LOCAL);
-  expect(Object.keys(local.bridge.updater).sort()).toEqual(["check", "install", "onState", "seen", "setPrerelease"]);
+  expect(Object.keys(local.bridge.updater).sort()).toEqual(["check", "install", "onState", "seen", "setAutomaticUpdates", "setPrerelease"]);
   expect(local.asked).toEqual([]);
   await local.bridge.updater.install();
-  expect(local.invoked).toEqual([["update:install"]]);
+  await local.bridge.updater.setAutomaticUpdates(false);
+  expect(local.invoked).toEqual([["update:install"], ["update:set-automatic", false]]);
   const rule = mainRule();
   for (const origin of [CLOUD, OTHER, OWN]) {
     rule.show(page(origin), "vps");
@@ -215,7 +216,7 @@ it("downloads an update by itself: the first check after launch starts it, and n
 
 it("every full updater channel rejects remote, forged-frame and foreign-window callers", async () => {
   const rule = mainRule(), { handlers } = await load(rule.pageAllowed);
-  expect([...handlers.keys()].sort()).toEqual(["update:check", "update:for-server-page", "update:get-state", "update:install", "update:seen", "update:set-prerelease"]);
+  expect([...handlers.keys()].sort()).toEqual(["update:check", "update:for-server-page", "update:get-state", "update:install", "update:seen", "update:set-automatic", "update:set-prerelease"]);
   const channels = [...handlers.keys()].filter(channel => channel !== "update:for-server-page");
   const local = page(LOCAL); rule.show(local);
   for (const event of [page(LOCAL).event, { sender: local.webContents, senderFrame: { url: LOCAL + "/" } }, { sender: local.webContents, senderFrame: { url: OTHER + "/" } }])

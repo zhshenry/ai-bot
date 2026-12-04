@@ -137,7 +137,7 @@ it("persists the device's preview choice through guarded IPC and checks the sele
   await invoke("update:set-prerelease", { sender }, true);
   expect(driver.allowPrerelease).toBe(true);
   expect(driver.allowDowngrade).toBe(false);
-  expect(JSON.parse(readFileSync(join(fixture.home, "update-preferences.json"), "utf8"))).toEqual({ allowPrerelease: true });
+  expect(JSON.parse(readFileSync(join(fixture.home, "update-preferences.json"), "utf8"))).toEqual({ autoUpdate: true, allowPrerelease: true });
   const restarted = await load();
   restarted.updater.startUpdater();
   expect(restarted.driver.allowPrerelease).toBe(true);
@@ -151,6 +151,7 @@ it("a second preference write cannot race the first channel change", async () =>
   updater.startUpdater();
   const first = invoke("update:set-prerelease", { sender }, true);
   await expect(invoke("update:set-prerelease", { sender }, false)).rejects.toThrow(/already running/);
+  await expect(invoke("update:set-automatic", { sender }, false)).rejects.toThrow(/already running/);
   expect(JSON.parse(readFileSync(join(fixture.home, "update-preferences.json"), "utf8")).allowPrerelease).toBe(true);
   await vi.advanceTimersByTimeAsync(0);
   driver.emit("update-not-available");
@@ -167,4 +168,49 @@ it("a failed preference write leaves the active channel and saved value unchange
   expect(invoke("update:get-state").allowPrerelease).toBe(false);
   expect(driver.allowPrerelease).toBe(false);
   expect(driver.checkForUpdates).not.toHaveBeenCalled();
+});
+
+it("retains disabled background updates across restarts while manual download and installation still work", async () => {
+  const { driver, updater, invoke, sender } = await load();
+  updater.startUpdater();
+  expect(invoke("update:get-state").autoUpdate).toBe(true);
+  expect(() => invoke("update:set-automatic", { sender: {} }, false)).toThrow(/only available/);
+  await expect(invoke("update:set-automatic", { sender }, "false")).rejects.toThrow(/boolean/);
+  await invoke("update:set-automatic", { sender }, false);
+  await invoke("update:set-prerelease", { sender }, true);
+  expect(JSON.parse(readFileSync(join(fixture.home, "update-preferences.json"), "utf8"))).toEqual({ autoUpdate: false, allowPrerelease: true });
+  await vi.advanceTimersByTimeAsync(8 * 60 * 60 * 1000);
+  expect(driver.checkForUpdates).not.toHaveBeenCalled();
+  expect(driver.downloadUpdate).not.toHaveBeenCalled();
+  const restarted = await load();
+  restarted.updater.startUpdater();
+  expect(restarted.invoke("update:get-state")).toMatchObject({ autoUpdate: false, allowPrerelease: true });
+  await vi.advanceTimersByTimeAsync(4 * 60 * 60 * 1000);
+  expect(restarted.driver.checkForUpdates).not.toHaveBeenCalled();
+  await restarted.invoke("update:check");
+  await vi.advanceTimersByTimeAsync(0);
+  expect(restarted.driver.downloadUpdate).toHaveBeenCalledTimes(1);
+  expect(restarted.driver.quitAndInstall).not.toHaveBeenCalled();
+  restarted.invoke("update:install");
+  expect(restarted.driver.quitAndInstall).toHaveBeenCalledTimes(1);
+  await expect(restarted.invoke("update:set-automatic", { sender: restarted.sender }, true)).rejects.toThrow(/already running/);
+  expect(restarted.invoke("update:get-state").autoUpdate).toBe(false);
+});
+
+it("does not change automatic updates after a failed preference write", async () => {
+  const { driver, updater, invoke, sender } = await load();
+  updater.startUpdater();
+  mkdirSync(join(fixture.home, "update-preferences.json.tmp"));
+  await expect(invoke("update:set-automatic", { sender }, false)).rejects.toThrow();
+  expect(invoke("update:get-state").autoUpdate).toBe(true);
+  expect(driver.checkForUpdates).not.toHaveBeenCalled();
+});
+
+it("keeps automatic checks enabled for legacy preferences containing only the preview choice", async () => {
+  writeFileSync(join(fixture.home, "update-preferences.json"), JSON.stringify({ allowPrerelease: true }));
+  const { driver, updater, invoke } = await load();
+  updater.startUpdater();
+  expect(invoke("update:get-state")).toMatchObject({ autoUpdate: true, allowPrerelease: true });
+  await vi.advanceTimersByTimeAsync(30_000);
+  expect(driver.checkForUpdates).toHaveBeenCalledTimes(1);
 });

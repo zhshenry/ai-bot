@@ -1,0 +1,66 @@
+{
+  "status": "passed",
+  "environment": "isolated Electron development app + built renderer + loopback fake model",
+  "browser": "Browser plugin not available; existing repository Electron DevTools harness",
+  "checks": [
+    "Automatic updates default on; disabling saves through real preload/IPC; preview choice remains independent",
+    "A full owned Electron process restart retains both independent preferences",
+    "Keyboard Space enables automatic updates without resetting preview; Chinese/English, light/dark and 390px checks pass"
+  ],
+  "screenshots": [
+    {
+      "file": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\worktrees\\release-v0.2.0\\.aibot-scratch\\verify-evidence\\auto-update-toggle-20261204\\automatic-update-light-zh.png",
+      "width": 1320,
+      "height": 1000,
+      "bounds": [
+        {
+          "left": 1029,
+          "right": 1061,
+          "width": 1320
+        },
+        {
+          "left": 1029,
+          "right": 1061,
+          "width": 1320
+        }
+      ]
+    },
+    {
+      "file": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\worktrees\\release-v0.2.0\\.aibot-scratch\\verify-evidence\\auto-update-toggle-20261204\\automatic-update-dark-zh.png",
+      "width": 1320,
+      "height": 1000,
+      "bounds": [
+        {
+          "left": 1029,
+          "right": 1061,
+          "width": 1320
+        },
+        {
+          "left": 1029,
+          "right": 1061,
+          "width": 1320
+        }
+      ]
+    },
+    {
+      "file": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\worktrees\\release-v0.2.0\\.aibot-scratch\\verify-evidence\\auto-update-toggle-20261204\\automatic-update-narrow-en.png",
+      "width": 390,
+      "height": 844,
+      "bounds": [
+        {
+          "left": 325,
+          "right": 357,
+          "width": 390
+        },
+        {
+          "left": 325,
+          "right": 357,
+          "width": 390
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "url": "http://127.0.0.1:22083/",
+  "title": "AI Bot"
+}

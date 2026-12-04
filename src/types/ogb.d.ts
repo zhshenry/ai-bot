@@ -501,13 +501,15 @@ const __APP_VERSION__: string;
         options?: { everyClaudeBot?: false },
       ): Promise<ConfigStatus>;
       /** In-app auto-update (packaged app only; dormant in dev). Updates
-       * download by themselves. On this computer's page and the person's own
+       * download in the background when automatic updates are enabled. On this computer's page and the person's own
        * Cloud page; any other server's page gets no state. onState fires
        * with the current state, then on transitions. */
       updater?: {
         check(): Promise<void>;
-        /** This device's update preference; changing it discards the pending update and checks the selected feed. */
+        /** This device's update channel; discards the pending update and checks when automatic updates are enabled. */
         setPrerelease?(enabled: boolean): Promise<UpdaterState>;
+        /** This device's background checks/downloads. Disabling cancels pending updates; explicit checks stay available. */
+        setAutomaticUpdates?(enabled: boolean): Promise<UpdaterState>;
         /** apply the download: quit-and-install, or copy the command and open
          * a terminal. On a server's page, only from the person's click. */
         install(): Promise<void>;
@@ -542,6 +544,7 @@ export type AppUpdateAnswer = "installing" | "later" | "downloading" | "current"
 
 export interface UpdaterState {
   enabled?: boolean;
+  autoUpdate?: boolean;
   allowPrerelease?: boolean;
   changingChannel?: boolean;
   checked?: boolean;

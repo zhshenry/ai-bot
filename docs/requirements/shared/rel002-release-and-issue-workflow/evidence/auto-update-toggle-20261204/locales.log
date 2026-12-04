@@ -1,0 +1,6 @@
+
+> ai-bot@0.2.2 i18n:check C:\Myself\vibe_coding\ai_bot\.aibot-scratch\worktrees\release-v0.2.0
+> node scripts/generate-locale.mjs --check
+
+zh.json: 100% (12208/12208)
+locale catalogs valid (2 languages, 12208 English strings)

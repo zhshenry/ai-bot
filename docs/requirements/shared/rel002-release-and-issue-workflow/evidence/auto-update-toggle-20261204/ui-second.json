@@ -1,0 +1,32 @@
+{
+  "status": "failed",
+  "environment": "isolated Electron development app + built renderer + loopback fake model",
+  "browser": "Browser plugin not available; existing repository Electron DevTools harness",
+  "checks": [
+    "Automatic updates default on; disabling saves through real preload/IPC; preview choice remains independent"
+  ],
+  "screenshots": [
+    {
+      "file": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\worktrees\\release-v0.2.0\\.aibot-scratch\\verify-evidence\\auto-update-toggle-20261204\\automatic-update-light-zh.png",
+      "width": 1320,
+      "height": 1000,
+      "bounds": [
+        {
+          "left": 1029,
+          "right": 1061,
+          "width": 1320
+        },
+        {
+          "left": 1029,
+          "right": 1061,
+          "width": 1320
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "url": "http://127.0.0.1:20931/",
+  "title": "AI Bot",
+  "error": "Error: SecurityError: Failed to read the 'sessionStorage' property from 'Window': Access is denied for this document.",
+  "text": ""
+}

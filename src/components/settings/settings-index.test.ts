@@ -64,6 +64,7 @@ describe("consolidated settings destinations", () => {
     ["api key", "ai"], ["模型", "ai"], ["language", "app"], ["notifications", "app"],
     ["backup", "data"], ["restore", "data"], ["docker", "desktops"], ["socks5", "desktops"], ["rules", "bots"],
     ["feedback", "about"], ["diagnostics", "about"], ["version", "about"], ["关于", "about"], ["更新", "about"],
+    ["automatic updates", "about"], ["自动更新", "about"],
     ["hotkeys", "shortcuts"], ["快捷键", "shortcuts"],
     ["desktop island", "island"], ["灵动岛", "island"], ["置物架", "island"],
     ["feishu", "im"], ["飞书", "im"], ["tokens", "usage"], ["总量", "usage"], ["累计", "usage"],

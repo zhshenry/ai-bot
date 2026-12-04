@@ -1,0 +1,82 @@
+✖ disabled automatic updates do not check, while a manual check still downloads and waits for installation (1.2044ms)
+✖ turning automatic updates off waits for an old check and rejects its late results (0.1876ms)
+✖ turning automatic updates off cancels the SDK download and cannot stage its late bytes (0.2004ms)
+✖ turning automatic updates off revokes a staged installer (4.2822ms)
+✖ changing preview preference while automatic updates are off waits for a manual check (0.4932ms)
+✖ enabling automatic updates preserves an update obtained with an explicit manual check (0.745ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 71.9161
+
+✖ failing tests:
+
+test at electron\updater-automatic.node-test.mjs:5:1
+✖ disabled automatic updates do not check, while a manual check still downloads and waits for installation (1.2044ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/worktrees/release-v0.2.0/electron/updater-automatic.node-test.mjs:12:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at electron\updater-automatic.node-test.mjs:26:1
+✖ turning automatic updates off waits for an old check and rejects its late results (0.1876ms)
+  TypeError: h.coordinator.setAutomaticUpdates is not a function
+      at TestContext.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/worktrees/release-v0.2.0/electron/updater-automatic.node-test.mjs:33:34)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+
+test at electron\updater-automatic.node-test.mjs:46:1
+✖ turning automatic updates off cancels the SDK download and cannot stage its late bytes (0.2004ms)
+  TypeError: h.coordinator.setAutomaticUpdates is not a function
+      at TestContext.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/worktrees/release-v0.2.0/electron/updater-automatic.node-test.mjs:53:34)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at electron\updater-automatic.node-test.mjs:66:1
+✖ turning automatic updates off revokes a staged installer (4.2822ms)
+  TypeError: h.coordinator.setAutomaticUpdates is not a function
+      at TestContext.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/worktrees/release-v0.2.0/electron/updater-automatic.node-test.mjs:71:23)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at electron\updater-automatic.node-test.mjs:77:1
+✖ changing preview preference while automatic updates are off waits for a manual check (0.4932ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/worktrees/release-v0.2.0/electron/updater-automatic.node-test.mjs:84:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at electron\updater-automatic.node-test.mjs:93:1
+✖ enabling automatic updates preserves an update obtained with an explicit manual check (0.745ms)
+  TypeError: h.coordinator.setAutomaticUpdates is not a function
+      at TestContext.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/worktrees/release-v0.2.0/electron/updater-automatic.node-test.mjs:99:23)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)

@@ -1,0 +1,4 @@
+
+> ai-bot@0.2.2 typecheck C:\Myself\vibe_coding\ai_bot\.aibot-scratch\worktrees\release-v0.2.0
+> tsc -b && tsc -p tsconfig.server.json
+

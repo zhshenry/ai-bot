@@ -1,0 +1,154 @@
+{
+  "base": "7f40fccb24402823b596de84928cf1b8de778f64",
+  "branch": "codex/auto-update-toggle",
+  "status": "local-implementation-and-isolated-verification-complete",
+  "released": false,
+  "node": "v24.16.0",
+  "os": {
+    "platform": "win32",
+    "release": "10.0.26300"
+  },
+  "sourceFiles": [
+    {
+      "file": "electron/preload.cjs",
+      "sha256": "4cc256c96d52ea99cd9d455603d7eb32c8851824b23859a89aa6c15dda0a2068"
+    },
+    {
+      "file": "electron/update-preferences.mjs",
+      "sha256": "d43053126181e64d06bcc3e60c875acfca932eb7d7a4469ec0a52c3aa74a75c7"
+    },
+    {
+      "file": "electron/updater-coordinator.mjs",
+      "sha256": "e2a9722818b9aedfcb83b35d7cfbc2a9471cbb61bdc5f0180278a985ea257203"
+    },
+    {
+      "file": "electron/updater.mjs",
+      "sha256": "a7c762176823b124ed77f5fc5d22275d200603add7143b20d983598936637a88"
+    },
+    {
+      "file": "src/components/AppSettingsRows.tsx",
+      "sha256": "cc7dd9f85a1e1d39d3621f93b7d0aa1a4c3bbfec06323364f87c46950645dca3"
+    },
+    {
+      "file": "src/components/settings/settings-index.ts",
+      "sha256": "00898c59f7ea097bdf27265134d32940863fb7b1ee6724c33074f4ac8b26a76e"
+    },
+    {
+      "file": "src/locales/en.json",
+      "sha256": "449f0b59c706a78bbb14143c8afe45b0ce7d0d7147e172bccde0519b83cb947f"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "3a1f4b9fb45c1ff82884bda4b3dd478cba446b9465c37b33f91cc5e883a424e0"
+    },
+    {
+      "file": "src/types/ogb.d.ts",
+      "sha256": "85d9d5f0425e01b9c36e4ad5d0fce44d12ca68f2de34b0b812f31d28b79a909d"
+    }
+  ],
+  "vitestRuns": [
+    {
+      "file": "vitest-baseline.json",
+      "files": 4,
+      "passed": 27,
+      "failed": 0,
+      "pending": 0,
+      "todo": 0
+    },
+    {
+      "file": "vitest-after.json",
+      "files": 7,
+      "passed": 91,
+      "failed": 0,
+      "pending": 0,
+      "todo": 0
+    },
+    {
+      "file": "vitest-preference-final.json",
+      "files": 3,
+      "passed": 31,
+      "failed": 0,
+      "pending": 0,
+      "todo": 0
+    },
+    {
+      "file": "search-docs-final.json",
+      "files": 2,
+      "passed": 54,
+      "failed": 0,
+      "pending": 0,
+      "todo": 0
+    }
+  ],
+  "ui": {
+    "status": "passed",
+    "environment": "isolated Electron development app + built renderer + loopback fake model",
+    "browser": "Browser plugin not available; existing repository Electron DevTools harness",
+    "checks": [
+      "Automatic updates default on; disabling saves through real preload/IPC; preview choice remains independent",
+      "A full owned Electron process restart retains both independent preferences",
+      "Keyboard Space enables automatic updates without resetting preview; Chinese/English, light/dark and 390px checks pass"
+    ],
+    "screenshots": [
+      {
+        "file": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\worktrees\\release-v0.2.0\\.aibot-scratch\\verify-evidence\\auto-update-toggle-20261204\\automatic-update-light-zh.png",
+        "width": 1320,
+        "height": 1000,
+        "bounds": [
+          {
+            "left": 1029,
+            "right": 1061,
+            "width": 1320
+          },
+          {
+            "left": 1029,
+            "right": 1061,
+            "width": 1320
+          }
+        ]
+      },
+      {
+        "file": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\worktrees\\release-v0.2.0\\.aibot-scratch\\verify-evidence\\auto-update-toggle-20261204\\automatic-update-dark-zh.png",
+        "width": 1320,
+        "height": 1000,
+        "bounds": [
+          {
+            "left": 1029,
+            "right": 1061,
+            "width": 1320
+          },
+          {
+            "left": 1029,
+            "right": 1061,
+            "width": 1320
+          }
+        ]
+      },
+      {
+        "file": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\worktrees\\release-v0.2.0\\.aibot-scratch\\verify-evidence\\auto-update-toggle-20261204\\automatic-update-narrow-en.png",
+        "width": 390,
+        "height": 844,
+        "bounds": [
+          {
+            "left": 325,
+            "right": 357,
+            "width": 390
+          },
+          {
+            "left": 325,
+            "right": 357,
+            "width": 390
+          }
+        ]
+      }
+    ],
+    "errors": [],
+    "url": "http://127.0.0.1:22083/",
+    "title": "AI Bot"
+  },
+  "notes": [
+    "Individual runs overlap; do not sum repeated tests.",
+    "Electron development mode does not perform real installer downloads.",
+    "Complete Windows CI and a new NSIS release remain outside this local feature task."
+  ]
+}

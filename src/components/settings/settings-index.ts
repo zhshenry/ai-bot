@@ -214,7 +214,7 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
   { id: "bot-access", page: "app", anchor: "bot-access", labelKey: "settings.section.botAccess", synonyms: ["who can", "share", "permissions"] },
   { id: "account", page: "app", labelKey: "settings.page.account", topFor: ["sign in", "log in", "log out", "sign out", "email"], synonyms: ["account", "ai bot cloud"] },
   { id: "organization", page: "app", anchor: "organization", labelKey: "settings.section.organization", when: (ctx) => ctx.organization, synonyms: ["company", "organisation", "managed"] },
-  { id: "updates", page: "about", anchor: "updates", labelKey: "settings.updates.title", when: desk, synonyms: ["update", "version", "check for updates", "release", "prerelease", "预发布", "更新", "版本"] },
+  { id: "updates", page: "about", anchor: "updates", labelKey: "settings.updates.title", when: desk, synonyms: ["update", "version", "check for updates", "automatic updates", "release", "prerelease", "预发布", "自动更新", "更新", "版本"] },
   { id: "troubleshooting", page: "about", anchor: "troubleshooting", labelKey: "settings.diagnostics.troubleshooting", when: desk,
     topFor: ["logs", "log folder", "open logs folder", "troubleshooting", "日志", "日志文件夹", "故障排查"], synonyms: ["troubleshoot"] },
   { id: "help", page: "about", anchor: "help", labelKey: "sidebar.menu.helpShort", synonyms: ["help center", "feedback", "diagnostics", "反馈", "诊断"] },

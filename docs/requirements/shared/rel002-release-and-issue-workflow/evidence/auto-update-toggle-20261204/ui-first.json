@@ -1,0 +1,14 @@
+{
+  "status": "failed",
+  "environment": "isolated Electron development app + built renderer + loopback fake model",
+  "browser": "Browser plugin not available; existing repository Electron DevTools harness",
+  "checks": [
+    "Automatic updates default on; disabling saves through real preload/IPC; preview choice remains independent"
+  ],
+  "screenshots": [],
+  "errors": [],
+  "url": "http://127.0.0.1:20605/",
+  "title": "AI Bot",
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n\nundefined !== []\n",
+  "text": "Fixture Starter\n\n收件箱\n你\nFixture Starter\nP\nVerification Pi fixture-model\n今天 16:22\n嘿！我是 Fixture Starter，初来乍到。\n我是你的总BOT。我可以管理你的其他机器人。把任何事交给我，我会确保它送到合适的机器人手上。\n\n\n\n设置\n/\n通用\n外观\n灵动岛\n键盘快捷键\nAI\nToken 用量\n消息渠道\nBot 默认与规则\n运行环境\n数据与备份\n保险库\nBETA\n关于\n关于\nAI Bot\n\n版本 0.2.2 · Windows\n\n本地优先的 AI 助手工作台。\n\nGitHub\n文档\n发行版\n许可证\n更新\n开发模式不检查更新，请安装 AI Bot 正式安装版以启用更新。\n检查更新\n自动更新\n自动检查并下载新版本，由你确认重启安装。关闭后仍可手动检查和更新。\n接收预发布更新\nBETA\n仅适用于这台设备。开启后同时接收预发布版和正式版；关闭后不会降级。\n帮助\n发送反馈\n预览诊断、提交问题并查看处理进度。\n日志和诊断\n供支持团队使用的文件，已移除敏感信息。发送前请先检查。\n导出诊断信息…\n故障排查"
+}

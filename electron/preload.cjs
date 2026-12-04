@@ -406,6 +406,7 @@ const bridge = {
   updater: {
     check: () => ipcRenderer.invoke("update:check"),
     setPrerelease: (enabled) => ipcRenderer.invoke("update:set-prerelease", enabled),
+    setAutomaticUpdates: (enabled) => ipcRenderer.invoke("update:set-automatic", enabled),
     install: () => isLocalPage || navigator.userActivation?.isActive === true
       ? ipcRenderer.invoke("update:install") : Promise.reject(new Error("Choose Restart to update.")),
     seen: () => ipcRenderer.invoke("update:seen"),

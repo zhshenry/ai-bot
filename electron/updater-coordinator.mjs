@@ -44,7 +44,7 @@ export const QUIET_FAILURES_BEFORE_NOTICE = 3;
 export function createUpdaterCoordinator(
   updater,
   setState,
-  { handOffInstall = null, elevatedInstall = null, relaunch = null, createCancellationToken = null } = {},
+  { handOffInstall = null, elevatedInstall = null, relaunch = null, createCancellationToken = null, autoUpdate = true } = {},
 ) {
   let checkOperation = null;
   let downloadedFiles = null;
@@ -61,6 +61,7 @@ export function createUpdaterCoordinator(
   let quietFailures = 0;
   let channelOperation = null;
   let changingChannel = false;
+  const eventsBlocked = () => changingChannel || (!autoUpdate && !checkOperation?.manual && !downloadOperation?.manual && !installOperation);
 
   const routeError = (manual, error) => {
 
@@ -106,12 +107,12 @@ export function createUpdaterCoordinator(
   }
 
   updater.on("checking-for-update", () => {
-    if (changingChannel) return;
+    if (eventsBlocked()) return;
     // The banner shows nothing while checking, so a quiet check must not replace the notice; a manual retry still shows it.
     if (checkOwnsState() && (checkOperation?.manual || quietFailures < QUIET_FAILURES_BEFORE_NOTICE)) setState({ status: "checking" });
   });
   updater.on("update-available", (info) => {
-    if (changingChannel) return;
+    if (eventsBlocked()) return;
     quietFailures = 0;
     if (checkOperation?.recheck && !downloadOperation && !installOperation && staged && isNewerVersion(info?.version, staged.version)) {
       download(Boolean(checkOperation.manual), {
@@ -132,13 +133,13 @@ export function createUpdaterCoordinator(
     }
   });
   updater.on("update-not-available", () => {
-    if (changingChannel) return;
+    if (eventsBlocked()) return;
     quietFailures = 0;
-    if (checkOwnsState()) setState({ status: "idle" });
+    if (checkOwnsState()) setState({ status: "idle", checked: true });
   });
 
   updater.on("error", (error) => {
-    if (changingChannel) return;
+    if (eventsBlocked()) return;
     // Shared error events do not identify their operation.
     if (checkOperation?.supersededByDownload && !installOperation) return;
     if (checkOperation?.recheck && !checkOperation.manual && !downloadOperation && !installOperation) return;
@@ -146,12 +147,12 @@ export function createUpdaterCoordinator(
     routeError(manual, error);
   });
   updater.on("download-progress", (progress) => {
-    if (changingChannel) return;
+    if (eventsBlocked()) return;
     if (installOperation) return;
     setState({ status: "downloading", percent: Math.round(progress?.percent ?? 0) });
   });
   updater.on("update-downloaded", (info) => {
-    if (changingChannel) return;
+    if (eventsBlocked()) return;
     if (installOperation) return;
 
     if (downloadOperation) {
@@ -166,6 +167,7 @@ export function createUpdaterCoordinator(
   });
 
   function check(manual = false) {
+    if (!manual && !autoUpdate) return Promise.resolve();
     if (changingChannel) return channelOperation;
     if (manual && downloadOperation) downloadOperation.manual = true;
     if (installOperation || (!manual && actionOwnsState && !(staged && !downloadOperation))) return Promise.resolve();
@@ -326,7 +328,7 @@ export function createUpdaterCoordinator(
     return staged?.patch.status === "downloaded" && typeof staged.version === "string" ? { version: staged.version } : null;
   }
 
-  function changeChannel(allowPrerelease) {
+  function changePreferences(apply) {
     if (installOperation || channelOperation) throw new Error("An update action is already running.");
     changingChannel = true;
     if (checkOperation) checkOperation.failed = true;
@@ -338,16 +340,28 @@ export function createUpdaterCoordinator(
     downloadedFiles = null;
     actionOwnsState = false;
     quietFailures = 0;
-    setState({ status: "checking", changingChannel: true, checked: false, version: undefined, percent: undefined, releaseNotes: undefined, message: undefined });
+    setState({ status: autoUpdate ? "checking" : "idle", changingChannel: true, checked: false, version: undefined, percent: undefined, releaseNotes: undefined, message: undefined });
     channelOperation = Promise.allSettled([checkOperation?.promise, downloadOperation?.promise]).then(() => {
-      updater.allowPrerelease = allowPrerelease;
-      updater.allowDowngrade = false;
+      apply?.();
       changingChannel = false;
       setState({ status: "idle", changingChannel: false });
-      return check(true);
+      return autoUpdate ? check(true) : undefined;
     }).finally(() => { channelOperation = null; });
     return channelOperation;
   }
 
-  return { check, install, installable, changeChannel };
+  function changeChannel(allowPrerelease) {
+    return changePreferences(() => {
+      updater.allowPrerelease = allowPrerelease;
+      updater.allowDowngrade = false;
+    });
+  }
+
+  function setAutomaticUpdates(enabled) {
+    if (installOperation || channelOperation) throw new Error("An update action is already running.");
+    autoUpdate = enabled;
+    return enabled ? check() : changePreferences();
+  }
+
+  return { check, install, installable, changeChannel, setAutomaticUpdates };
 }
