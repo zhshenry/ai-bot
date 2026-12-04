@@ -68,7 +68,7 @@ it("keeps one Pi chat when history or a model requests obsolete separate-chat to
       expect((request.tools ?? []).map((entry) => entry.function.name).filter((name) => /(?:start_thread|close_thread|burst)$/.test(name))).toEqual([]);
     }
     const results = JSON.stringify(requests.flatMap((request) => request.messages.filter((message) => message.role === "tool").map((message) => message.content)));
-    for (const name of ["start_thread", "close_thread", "burst"]) expect(results).toContain(`Tool ${name} not found`);
+    for (const name of ["start_thread", "close_thread", "burst"]) expect(results).toContain(`Unknown tool: ${name}`);
     expect(results).toContain("one continuous main chat");
     expect((await tasks()).map((task: { threadId: string }) => task.threadId)).toEqual(original);
     const saved = (await bots()).find((row) => row.id === botId)!;

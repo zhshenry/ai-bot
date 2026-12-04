@@ -12,7 +12,7 @@ const evidenceSchema = z.object({
   botId: z.string(),
   tools: z.array(z.string()),
   evidence: z.array(z.object({
-    step: z.unknown().optional(),
+    step: z.object({ tool: z.string().optional() }).optional(),
     event: z.object({ ok: z.boolean(), output: z.string() }),
   })),
 });
@@ -78,14 +78,17 @@ async function withImageFixture(test: (f: ImageFixture) => Promise<void>) {
   }
 }
 
-const offersImageTool = (turn: z.infer<typeof evidenceSchema>) => turn.tools.some(name => name === "generate_image" || name.endsWith("_generate_image"));
+const offersImageTool = (turn: z.infer<typeof evidenceSchema>) => turn.tools.some(name => name === "generate_image" || name.endsWith("_generate_image"))
+  || turn.evidence.some(entry => entry.step?.tool === "find_tool" && entry.event.ok
+    && JSON.parse(entry.event.output).matches.some((tool: { name: string }) => tool.name === "generate_image"));
 
 it("uses the selected image service and attaches the image to the settling reply", async () => withImageFixture(async (f) => {
   await f.configure({ imageGen: { primary: { provider: "custom", model: "fixture-image" }, customUrl: f.images.url } });
   const bot = await f.newBot("Image bot");
   f.savePlan({
     [bot.id]: {
-      steps: [{ tool: "generate_image", arguments: { prompt: "a navy owl with a brass compass", aspect: "16:9" } }],
+      steps: [{ tool: "find_tool", arguments: { query: "generate_image" } },
+        { tool: "generate_image", arguments: { prompt: "a navy owl with a brass compass", aspect: "16:9" } }],
       reply: "Here is your owl.",
     },
   });
@@ -93,7 +96,7 @@ it("uses the selected image service and attaches the image to the settling reply
 
   const turn = f.turnOf(bot.id);
   expect(offersImageTool(turn)).toBe(true);
-  const step = turn.evidence.find((entry) => entry.step)?.event;
+  const step = turn.evidence.find((entry) => entry.step?.tool === "generate_image")?.event;
   expect(step?.ok).toBe(true);
   expect(step?.output).toContain("Image made by Custom (fixture-image)");
 
@@ -114,7 +117,7 @@ it("uses the selected image service and attaches the image to the settling reply
 
 it("hides generate_image from a bot when no image provider is set up", async () => withImageFixture(async (f) => {
   const bot = await f.newBot("No image bot");
-  f.savePlan({ [bot.id]: { steps: [], reply: "No images here." } });
+  f.savePlan({ [bot.id]: { steps: [{ tool: "find_tool", arguments: { query: "generate_image" } }], reply: "No images here." } });
   expect(await f.ask(bot, "Make an image.")).toBe("settled");
   expect(offersImageTool(f.turnOf(bot.id))).toBe(false);
   expect(f.images.requests).toEqual([]);

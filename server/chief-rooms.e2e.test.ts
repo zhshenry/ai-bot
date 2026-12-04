@@ -76,12 +76,22 @@ it("creates and manages an own-section room through the mounted Chief MCP proxy"
     };
     const toolNames = async (rpc: ReturnType<typeof connect>) =>
       (await rpc<{ tools: Array<{ name: string }> }>("tools/list")).tools.map((entry) => entry.name);
+    const discovered = async (rpc: ReturnType<typeof connect>, query: string) => {
+      if ((await toolNames(rpc)).includes(query)) return [query];
+      const result = await rpc("tools/call", { name: "find_tool", arguments: { query } });
+      expect(result.isError).not.toBe(true);
+      evidence.push({ query, result });
+      return (JSON.parse(result.content.map(item => item.text).join("\n")).matches as Array<{ name: string }>).map(tool => tool.name);
+    };
 
     const peerMount = await mount(peer, "Say hello.");
     expect(peerMount.env.AI_BOT_CHIEF_OF_STAFF).toBe("0");
-    const peerTools = await toolNames(connect(peerMount));
+    const peerRpc = connect(peerMount);
+    const peerTools = await toolNames(peerRpc);
     expect(peerTools).toContain("list_rooms");
-    expect(peerTools).toEqual(expect.arrayContaining(["create_bot", "manage_room"]));
+    expect(peerTools).toEqual(expect.arrayContaining(["find_tool", "use_tool"]));
+    for (const name of ["create_bot", "manage_room"]) expect(await discovered(peerRpc, name)).toContain(name);
+    for (const name of ["retry_thread", ...PERSON_ONLY]) expect(await discovered(peerRpc, name)).not.toContain(name);
     expect(["retry_thread", ...PERSON_ONLY].filter(name => peerTools.includes(name))).toEqual([]);
     evidence.push({ peerTools });
     await control(["interrupt", "--bot", peer.id]);
@@ -90,10 +100,13 @@ it("creates and manages an own-section room through the mounted Chief MCP proxy"
     expect(mounted.env.AI_BOT_CHIEF_OF_STAFF).toBe("1");
     const rpc = connect(mounted);
     const chiefTools = await toolNames(rpc);
-    expect(chiefTools).toEqual(expect.arrayContaining(["create_bot", "manage_room", "retry_thread"]));
+    expect(chiefTools).toEqual(expect.arrayContaining(["find_tool", "use_tool"]));
+    for (const name of ["create_bot", "manage_room", "retry_thread"]) expect(await discovered(rpc, name)).toContain(name);
+    for (const name of PERSON_ONLY) expect(await discovered(rpc, name)).not.toContain(name);
     expect(PERSON_ONLY.filter(name => chiefTools.includes(name))).toEqual([]);
     const tool = async (name: string, args: Record<string, unknown>, denied = false) => {
-      const result = await rpc("tools/call", { name, arguments: args });
+      const result = await rpc("tools/call", chiefTools.includes(name) ? { name, arguments: args }
+        : { name: "use_tool", arguments: { name, arguments: args } });
       evidence.push({ tool: name, args, result });
       expect(Boolean(result.isError), JSON.stringify(result)).toBe(denied);
       return result.content.map((item) => item.text).join("\n");

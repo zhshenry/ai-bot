@@ -51,6 +51,7 @@ it("protects the continuous Bot chat and preserves room fork history and attachm
     const question = `Room question\n<attached-image path="${imagePath}" name="dot.png" />`;
     expect((await api("POST", `/api/groups/${room.id}/messages`, { text: question, threadId: roomThreadId })).status).toBe(202);
     await expect.poll(async () => (await messages(roomThreadId)).some((message) => message.role === "bot" && message.kind === "text"), { timeout: 20_000 }).toBe(true);
+    await expect.poll(async () => (await api("GET", "/api/bots?messages=0")).body.groups.find((candidate: { id: string }) => candidate.id === room.id)?.working, { timeout: 20_000 }).toBe(false);
     const roomAnchor = (await messages(roomThreadId)).find((message) => message.role === "user" && message.text === question)!;
     const roomFork = await api("POST", roomForkPath, { messageId: roomAnchor.id });
     expect(roomFork.status, JSON.stringify(roomFork.body)).toBe(201);

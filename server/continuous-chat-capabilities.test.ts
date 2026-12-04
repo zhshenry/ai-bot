@@ -55,8 +55,8 @@ describe("continuous chat capabilities", () => {
   it("keeps a Chief's dynamic instructions consistent with its available tools", () => {
     const prompt = chiefOfStaffSystemPrompt("chief", [{ id: "chief", name: "Chief", chiefOfStaff: true }], true);
     const tools = availableTools(catalogProfileFromEnv({ AI_BOT_CHIEF_OF_STAFF: "1" }));
-    expect(prompt).toContain("current main chat");
-    expect(prompt).toContain("Do not create, close or archive user chats");
+    expect(prompt).toContain("Summarize finished results here");
+    expect(prompt).toContain("do not create, close or archive user chats");
     expect(prompt).toContain("coordinate_bots");
     for (const name of retired) {
       expect(prompt).not.toContain(name);

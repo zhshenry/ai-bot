@@ -58,7 +58,7 @@ it("answers a bot's yes-or-no question with a 👍, and the bot goes on by itsel
     ]);
     expect(prompts(fixture)).toHaveLength(2);
     expect(JSON.parse(readFileSync(fixture.turnTracePath, "utf8")).systemPrompt).toContain(
-      "A plain yes or no needs no widget: ask in one short sentence; a word or 👍/👎 on your message comes back as their reply.");
+      "Ask yes or no in text.");
     const reactionPrompt = prompts(fixture)[1]!;
     evidence.push({ reactionPrompt });
     expect(reactionPrompt).toContain("The current message is the person's reaction: they reacted 👍 to your earlier message instead of typing a reply.");

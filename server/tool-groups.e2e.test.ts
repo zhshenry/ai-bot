@@ -21,12 +21,19 @@ it("lists a bot none of the groups its person turned off, from its next turn, an
     request(path, body === undefined ? {} : { method, body: JSON.stringify(body) }, session.info.url) as Promise<any>;
   const planPath = join(session.info.dataDir, "room-plan.json");
   const turn = async (bot: any) => {
-    writeFileSync(planPath, JSON.stringify({ [bot.id]: { steps: [], reply: "Done." } }));
+    const queries = [...MEETINGS, ...PAGES, "generate_image"];
+    writeFileSync(planPath, JSON.stringify({ [bot.id]: { steps: queries.map(query => ({ tool: "find_tool", arguments: { query } })), reply: "Done." } }));
     await cli("send", "--bot", bot.id, "--task", bot.activeTaskId, "--text", "Hello.");
     expect((await cli("wait", "--bot", bot.id, "--task", bot.activeTaskId, "--timeout", "30")).status).toBe("settled");
     const launch = JSON.parse(readFileSync(session.turnTracePath, "utf8"));
     expect(launch).toMatchObject({ botId: bot.id, threadId: bot.activeTaskId });
-    return { tools: (launch.tools as string[]).filter(name => name.startsWith("agents_")).map(name => name.slice(7)), launch };
+    const evidence = readFileSync(planPath + ".evidence.jsonl", "utf8").trim().split("\n").map(line => JSON.parse(line))
+      .findLast(entry => entry.botId === bot.id).evidence;
+    expect(evidence.every((entry: any) => entry.event.ok)).toBe(true);
+    const listed = (launch.tools as string[]).filter(name => name.startsWith("agents_")).map(name => name.slice(7));
+    const discovered = evidence.flatMap((entry: any) => listed.includes(entry.step.arguments.query) ? []
+      : JSON.parse(entry.event.output).matches.map((tool: { name: string }) => tool.name)) as string[];
+    return { tools: [...new Set([...listed, ...discovered.filter(name => queries.includes(name))])].sort(), launch };
   };
   try {
     const groups = (await api("/api/config", undefined, "GET")).toolGroups as string[];

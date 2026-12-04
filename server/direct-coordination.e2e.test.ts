@@ -183,6 +183,7 @@ it.each([false, true])("starts independent work immediately and frees the Chief 
 }), 60_000);
 
 it("coordinates a lead and its specialist from ordinary chat, returns to Clive, and leaves unrelated tasks untouched", () => fixture(async f => {
+  f.plan[f.lead.id].steps.unshift({ tool: "find_tool", arguments: { query: "assignment_status" } });
   const originalLead = await f.messages(f.lead.activeTaskId);
   const originalSpecialist = await f.messages(f.specialist.activeTaskId);
   await f.start();
@@ -201,7 +202,8 @@ it("coordinates a lead and its specialist from ordinary chat, returns to Clive, 
   const turn = f.evidence().find((entry: any) => entry.botId === f.lead.id);
   const tools = turn.tools.map((name: string) => name.replace(/^agents_/, ""));
   expect(tools).toContain("coordinate_bots");
-  expect(tools).toContain("assignment_status");
+  expect(tools).toEqual(expect.arrayContaining(["find_tool", "use_tool"]));
+  expect(turn.evidence[0].event).toMatchObject({ ok: true, output: expect.stringContaining("assignment_status") });
   for (const alias of ["delegate_bot", "ask_bot", "send_to_bot", "check_delegation", "wait_delegation"]) expect(tools).not.toContain(alias);
   const chiefTools = f.evidence()[0].tools;
   expect(chiefTools).not.toContain("agents_start_thread");

@@ -1023,6 +1023,12 @@ describe("routine comms e2e on the Pi job runtime", () => {
     await hideAll();
     const helper = await named("Helper", { modelSelection: { instanceId: "helperTools", model: "fake-model" } });
     const asker = await named("Asker", { modelSelection: DELEGATOR });
+    setPlan(helper.id, { steps: [
+      { tool: "find_tool", arguments: { query: "assignment_status" } },
+      { tool: "use_tool", arguments: { name: "assignment_status", arguments: {} } },
+      { tool: "find_tool", arguments: { query: "list_threads" } },
+      { tool: "use_tool", arguments: { name: "list_threads", arguments: {} } },
+    ], reply: "hello from fake acp" });
 
     const send = await startRoutine(asker.id, "delegate this to @Helper please");
     expect(send.status).toBe(201);
@@ -1037,7 +1043,11 @@ describe("routine comms e2e on the Pi job runtime", () => {
     const turn = sdkTurns(helper.id).at(-1)!;
     expect(turn.integrations.agents.env).toMatchObject({ AI_BOT_BOT_ID: helper.id, AI_BOT_THREAD_ID: work.threadId });
     const tools = turn.tools.map((name: string) => name.replace(/^agents_/, ""));
-    for (const tool of ["list_bots", "coordinate_bots", "assignment_status", "list_threads"]) expect(tools.filter((name: string) => name === tool)).toHaveLength(1);
+    for (const tool of ["list_bots", "coordinate_bots", "find_tool", "use_tool"]) expect(tools.filter((name: string) => name === tool)).toHaveLength(1);
+    const evidence = readFileSync(join(home, ".aibot", "room-plan.json.evidence.jsonl"), "utf8").trim().split("\n").map(line => JSON.parse(line)).findLast(row => row.botId === helper.id).evidence;
+    expect(evidence.map((entry: any) => entry.event.ok)).toEqual([true, true, true, true]);
+    expect(evidence[0].event.output).toContain("assignment_status");
+    expect(evidence[2].event.output).toContain("list_threads");
     for (const alias of ["start_thread", "delegate_bot", "ask_bot", "send_to_bot", "check_delegation", "wait_delegation"]) expect(tools).not.toContain(alias);
     expect(work.result).not.toContain("failed:");
   }, 45_000);

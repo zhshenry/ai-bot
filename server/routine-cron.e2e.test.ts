@@ -30,7 +30,7 @@ it("takes cron through the real routine tools, applying the bot's own routine at
     const proposal = async (tool: string, args: unknown, text: string, expectError = false) => {
       const previousTurns = providerEvidence().length;
       writeFileSync(planPath, JSON.stringify({ [bot.id]: {
-        expectSystemIncludes: ["a five-field cron with an explicit IANA timezone", "never daily AI date checks or an approximate weekly schedule", "configured computer (its VPS too)"],
+        expectSystemIncludes: ["five-field cron and an explicit IANA time zone", "clarify unsupported schedules", "Default run_on uses your configured model and computer", "box requires the person's request", "do not create short-interval AI polling"],
         steps: [{ tool: "list_triggers", arguments: {} }, { tool, arguments: args, expectError }],
         reply: expectError ? "That invalid schedule was refused." : "The routine change is applied.",
       } }));
