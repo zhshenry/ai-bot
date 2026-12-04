@@ -41,7 +41,8 @@ it("ordinary Bots create within existing defaults and limits without gaining tea
     const trace = JSON.parse(readFileSync(fixture.turnTracePath, "utf8"));
     const token = trace.integrations.agents.env.AI_BOT_COMMS_TOKEN;
     expect(trace.botId).toBe(creator.id);
-    expect(trace.tools.some((name: string) => name.endsWith("_create_bot"))).toBe(true);
+    expect(trace.tools).not.toContain("agents_create_bot");
+    expect(trace.tools).toContain("agents_use_tool");
     const create = (name: string, extra = {}, expected = 201) => api("POST", "/api/internal/create-bot", {
       name, role: "Specialist", instructions: "Complete assigned work.", ...extra,
     }, expected, token);

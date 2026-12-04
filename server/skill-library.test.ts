@@ -166,25 +166,20 @@ describe("bundled data-dashboards skill", () => {
   });
 });
 
-describe("bundled USB phone skill", () => {
+describe("retired phone skills", () => {
   const skills = loadBundledSkills(join(process.cwd(), "skills"));
-  const guide = skills.find((skill) => skill.manifest.id === "phone-harness")?.instructions ?? "";
 
-  it("requires USB phone tools for Chinese and English phone requests", () => {
+  it("does not restore USB control instructions for phone requests", () => {
     for (const text of ["Open settings on my Android phone", "通过 USB 操作我的安卓手机", "读取手机屏幕", "查看 USB 调试状态"]) {
-      expect(selectBundledSkills(text, ["phoneMcp"], skills).map((skill) => skill.manifest.id)).toContain("phone-harness");
+      expect(selectBundledSkills(text, ["phoneMcp"], skills).map((skill) => skill.manifest.id)).not.toContain("phone-harness");
       expect(selectBundledSkills(text, [], skills).map((skill) => skill.manifest.id)).not.toContain("phone-harness");
     }
   });
 
-  it("keeps physical authorization and the USB workflow in its guide", () => {
-    for (const instruction of ["status", "read_screen", "batch", "USB", "unlock"]) expect(guide).toContain(instruction);
-    expect(guide).not.toContain("MausBot Relay");
-  });
-
-  it("does not ship the retired remote-phone connection guide", () => {
+  it("ships neither the phone control nor the remote connection guide", () => {
     expect(skills.map((skill) => skill.manifest.id)).not.toContain("phone-connection");
     expect(skills.map((skill) => skill.manifest.id)).not.toContain("aibot-docs");
-    expect(skills).toHaveLength(5);
+    expect(skills.map((skill) => skill.manifest.id)).not.toContain("phone-harness");
+    expect(skills).toHaveLength(4);
   });
 });

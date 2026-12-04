@@ -4,13 +4,12 @@ import { expect, it } from "vitest";
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
 import { localFixtureClient } from "./testing/local-api.ts";
 
-it.each(["chat", "room"])("keeps Pi tools named directly in a %s even when the legacy bridge setting is enabled", async destination => {
+it.each(["chat", "room"])("discovers and executes deferred Pi tools by default in a %s", async destination => {
   const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
   const { request, turn } = localFixtureClient(fixture.info.url);
   try {
-    await request("PATCH", "/api/config", { features: { agentsToolBridge: true } });
     const { bot } = await request("POST", "/api/bots", { name: "Tool coordinator" }, 201);
-    writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [bot.id]: { steps: [{ tool: "list_bots", arguments: {} }], reply: "The Bot list was read." } }));
+    writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [bot.id]: { steps: [{ tool: "find_tool", arguments: { query: "list_triggers" } }, { tool: "use_tool", arguments: { name: "trigger_info", arguments: {} } }], reply: "The Bot list was read." } }));
     if (destination === "chat") await turn(bot, "List the Bots.");
     else {
       const { group } = await request("POST", "/api/groups", { name: "Tool room", memberIds: [bot.id], setup: { bulletin: "", defaultResponder: { kind: "member", botId: bot.id } } }, 201);
@@ -18,10 +17,16 @@ it.each(["chat", "room"])("keeps Pi tools named directly in a %s even when the l
       expect(await runControlAiBot(["wait", "--channel", group.id, "--timeout", "30", "--url", fixture.info.url])).toMatchObject({ status: "settled" });
     }
     const trace = JSON.parse(readFileSync(fixture.turnTracePath, "utf8"));
-    expect(trace.integrations.agents.env.AI_BOT_AGENTS_TOOL_BRIDGE).toBe("0");
+    expect(trace.integrations.agents.env.AI_BOT_AGENTS_TOOL_BRIDGE).toBe("1");
     expect(trace.tools.some((name: string) => name.endsWith("_list_bots"))).toBe(true);
-    expect(trace.tools.some((name: string) => /(?:^|_)(find_tool|use_tool|start_thread|burst)$/.test(name))).toBe(false);
-    expect(trace.systemStable).not.toContain("When you need a tool, call find_tool");
+    expect(trace.tools).toEqual(expect.arrayContaining(["agents_find_tool", "agents_use_tool"]));
+    expect(trace.tools).not.toContain("agents_trigger_info");
+    expect(trace.tools.some((name: string) => name.startsWith("phone_"))).toBe(false);
+    expect(trace.integrations.phone).toBeUndefined();
+    const evidence = JSON.parse(readFileSync(join(fixture.info.dataDir, "room-plan.json.evidence.jsonl"), "utf8").trim());
+    expect(evidence.evidence.map((entry: any) => entry.event.ok)).toEqual([true, true]);
+    expect(evidence.evidence[0].event.output).toContain("trigger_info");
+    expect(JSON.stringify(trace.prompt)).toContain("search for unlisted AI Bot tools with find_tool");
   } finally { await fixture.close(); }
 }, 90_000);
 
@@ -32,13 +37,17 @@ it("keeps the tool scope and Chief-only catalog boundary on the actual Pi SDK", 
     const { bot } = await request("POST", "/api/bots", { name: "Scoped specialist" }, 201);
     await request("PATCH", `/api/bots/${bot.id}`, { toolScope: { allow: ["mcp:agents:list_bots"] } });
     writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [bot.id]: {
-      steps: [{ tool: "list_bots", arguments: {} }, { tool: "propose_team_setup", arguments: {}, unavailable: true, expectError: true }], reply: "Only the selected tool was available.",
+      steps: [{ tool: "list_bots", arguments: {} },
+        { tool: "find_tool", arguments: { query: "create_bot" }, unavailable: true, expectError: true },
+        { tool: "use_tool", arguments: { name: "create_bot", arguments: { name: "Selection escaped", role: "Forbidden" } }, unavailable: true, expectError: true },
+        { tool: "create_bot", arguments: { name: "Selection escaped", role: "Forbidden" }, unavailable: true, expectError: true }], reply: "Only the selected tool was available.",
     } }));
     await turn(bot, "Read the list using the selected tools.");
     const trace = JSON.parse(readFileSync(fixture.turnTracePath, "utf8"));
     expect(trace.tools).toEqual(["agents_list_bots"]);
     const rows = (await request("GET", `/api/threads/${bot.threadId}/messages?limit=100`)).messages;
-    expect(rows.some((row: any) => row.tool?.name === "propose_team_setup" && row.tool.ok === false)).toBe(true);
+    for (const name of ["find_tool", "use_tool", "create_bot"]) expect(rows.some((row: any) => row.tool?.name === name && row.tool.ok === false)).toBe(true);
+    expect((await request("GET", "/api/bots?messages=0")).bots.some((row: any) => row.name === "Selection escaped")).toBe(false);
     expect((await request("GET", "/api/bots?messages=0")).bots.some((row: any) => row.id === bot.id && !row.chiefOfStaff)).toBe(true);
   } finally { await fixture.close(); }
 }, 90_000);

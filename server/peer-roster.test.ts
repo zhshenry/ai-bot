@@ -86,7 +86,7 @@ describe("Chief authority over additional groups", () => {
     expect(resolveTeammate([...fleet, clive], self, "Clive")).toEqual({ id: "chief", byName: true });
     const prompt = peerRosterSystemPrompt([clive]);
     expect(prompt).toContain("[Chief of Staff]");
-    expect(prompt).toContain("send a self-contained request to a Chief of Staff with coordinate_bots");
+    expect(prompt).toContain("creation grants no management authority");
     expect(peerRosterSystemPrompt([{ ...clive, chiefOfStaff: false }])).not.toContain("[Chief of Staff]");
   });
   it("gives Clive authority over the selected groups without elevating their specialists", () => {
@@ -298,7 +298,7 @@ describe("peerRosterSystemPrompt", () => {
     expect(prompt).toContain("consult: true");
     expect(prompt).not.toMatch(/\b(delegate_bot|ask_bot|send_to_bot|check_delegation|wait_delegation)\b/);
     expect(prompt).toContain("peers, not staff");
-    expect(prompt).not.toContain("create_bot");
+    expect(prompt).toContain("Use create_bot to add ordinary specialists in an existing group");
     expect(prompt).not.toContain("Chief of Staff for the");
     expect(prompt).not.toContain("Secret");
   });

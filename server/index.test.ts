@@ -8891,16 +8891,16 @@ describe("harness HTTP API", () => {
     }
   });
 
-  it("mounts the USB phone server on every turn, whatever its words: they pick only the phone skill's instructions", async () => {
+  it("does not mount retired USB phone tools or instructions, regardless of the request", async () => {
     const bot = (await api("POST", "/api/bots", { name: "Phone words" })).body.bot;
     try {
       expect((await api("PATCH", `/api/bots/${bot.id}`, { modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } })).status).toBe(200);
-      for (const [text, instructed] of [["hello", false], ["open the Uber app on my Android", true], ["thanks", false]] as const) {
+      for (const text of ["hello", "open the Uber app on my Android", "thanks"]) {
         rmSync(fakeClaudeDump, { force: true });
         expect((await api("POST", `/api/bots/${bot.id}/messages`, { text })).status).toBe(202);
         const seen = await readJsonFileWhenReady<{ systemPrompt: string; integrations: Record<string, unknown> }>(fakeClaudeDump, 15_000);
-        expect(seen.integrations.phone, text).toBeDefined();
-        expect(piInstructions(seen).includes('<aibot-skill id="phone-harness"'), text).toBe(instructed);
+        expect(seen.integrations.phone, text).toBeUndefined();
+        expect(piInstructions(seen).includes('<aibot-skill id="phone-harness"'), text).toBe(false);
         expect((await api("POST", `/api/bots/${bot.id}/interrupt`)).status).toBe(200);
         await expect.poll(async () => (await api("GET", "/api/bots?messages=0")).body.bots
           .find((candidate: { id: string }) => candidate.id === bot.id)?.busy, { timeout: 5_000 }).toBe(false);
@@ -9164,7 +9164,7 @@ describe("harness HTTP API", () => {
       let seen = await readJsonFileWhenReady<{ systemPrompt?: string }>(fakeClaudeDump);
       let system = piInstructions(seen);
       expect(system).toContain('<aibot-skill id="create-verification-skill"');
-      expect(system).toContain('<aibot-skill id="phone-harness"');
+      expect(system).not.toContain('<aibot-skill id="phone-harness"');
       expect((await api("POST", `/api/groups/${room.id}/interrupt`, {})).status).toBe(200);
       await expect.poll(async () => {
         const state = (await api("GET", "/api/bots?messages=0")).body;
@@ -9178,7 +9178,7 @@ describe("harness HTTP API", () => {
       seen = await readJsonFileWhenReady<{ systemPrompt?: string }>(fakeClaudeDump);
       system = piInstructions(seen);
       expect(system).not.toContain('<aibot-skill id="create-verification-skill"');
-      expect(system).toContain('<aibot-skill id="phone-harness"');
+      expect(system).not.toContain('<aibot-skill id="phone-harness"');
     } finally {
       if (room) {
         expect((await api("POST", `/api/groups/${room.id}/interrupt`, {})).status).toBe(200);

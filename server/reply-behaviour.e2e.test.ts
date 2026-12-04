@@ -5,7 +5,6 @@ import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai
 import { CAPTURE_MARKER } from "./memory-capture.ts";
 import { TIDY_MARKER } from "./memory-tidy.ts";
 import { REPLY_HABITS_PROMPT } from "./reply-habits.ts";
-import { REMEMBER_AND_FORGET } from "./workspace.ts";
 
 type Step = { tool: string; arguments: Record<string, unknown> };
 
@@ -65,7 +64,8 @@ it("remembers at once, learns only what the person said, forgets everywhere, and
     const asked = await turn(bot, "What are the 3 best AI meeting note-takers for a 10-person startup right now? Price and a one-line verdict each.", [],
       "For most 10-person teams, Fathom. Checked today on each vendor's site.");
     expect(asked.system).toContain(REPLY_HABITS_PROMPT);
-    expect(asked.system).toContain(REMEMBER_AND_FORGET);
+    expect(asked.system).toContain("save verified stable facts now with append, one fact per call");
+    expect(asked.system).toContain("it removes notes, topic notes and About me and prevents relearning");
     await expect.poll(() => captured(bot.id), { timeout: 20_000 }).toBeGreaterThan(0);
     await turn(bot, "Write a one-page launch plan for an open-source AI agent app, with a 7-day timeline.", [], "Goal: 1,000 stars in week one.");
 

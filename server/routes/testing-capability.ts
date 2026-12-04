@@ -5,7 +5,7 @@ import { PASS, type RouteHandler } from "./table.ts";
 const bodySchema = z.object({
   botId: z.string().regex(/^[\w-]{1,128}$/),
   threadId: z.string().regex(/^[\w-]{1,128}$/),
-  kind: z.enum(["agents", "connectors", "computer", "phone", "data", "email"]).default("agents"),
+  kind: z.enum(["agents", "connectors", "computer", "data", "email"]).default("agents"),
   depth: z.number().int().min(0).default(0),
   skillAuthoring: z.boolean().default(false),
   deliversSavedFiles: z.boolean().default(false),

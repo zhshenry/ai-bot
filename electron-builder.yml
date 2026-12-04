@@ -75,8 +75,6 @@ extraResources:
     to: server
   - from: skills
     to: skills
-  - from: .aibot-scratch/build/native/android-platform-tools
-    to: android-platform-tools
 
 win:
   target:

@@ -1,5 +1,7 @@
 # Verifying AI Bot
 
+系统提示词预算、Pi 工具按需发现和 USB Android 控制退役的本地结果见 [REL015 验收](../requirements/shared/rel015-prompt-and-tool-context-budget/qa.md)。下方旧 USB 工具链记录保留历史范围，不能恢复退役能力。
+
 多人云端工作区、外部访客借用与跨工作区迁移已退役。当前本机登录、历史读取、导出和权限边界以 [2026-12-02 退役验收](../requirements/shared/rel005-upstream-retirement-and-identity/workspace-retirement-20261202.md) 为准；下方旧云团队与借用指南仅保存历史说明，不能用于恢复这些执行路径。
 
 手动网址快捷入口退役、旧记录保留及聊天页面固定保留见 [2026-11-29 常用网页退役验收](../requirements/shared/rel005-upstream-retirement-and-identity/qa.md#常用网页退役)。

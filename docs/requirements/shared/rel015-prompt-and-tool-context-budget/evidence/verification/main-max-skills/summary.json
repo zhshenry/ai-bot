@@ -1,0 +1,110 @@
+{
+  "at": "2026-12-04T08:40:53.886Z",
+  "model": "fixture-model",
+  "scenario": {
+    "ordinary": false,
+    "maxSkills": true
+  },
+  "method": "UTF-8 bytes / 4, rounded up; not provider tokenization or the fixture's synthetic usage",
+  "coverage": "Fresh actual request: all message roles plus tool schemas. Includes greeting, clock, volatile instructions, paths and JSON framing as a conservative fixed-overhead estimate. No personal data, prior user history, images or triggered skill body; the ordinary Bot includes its product welcome message. Preview is separate and can include unmounted capabilities.",
+  "dispatched": {
+    "systemBytes": 17758,
+    "userTextBytes": 3053,
+    "messagesBytes": 21217,
+    "tools": 25,
+    "toolSchemaBytes": 26269,
+    "requestContentBytes": 47486,
+    "approxTokens": 11872,
+    "budgetBytes": 48000,
+    "budgetPassed": true,
+    "phoneTools": 0
+  },
+  "sections": [
+    {
+      "id": "persona",
+      "bytes": 432,
+      "location": "system"
+    },
+    {
+      "id": "conversation-model",
+      "bytes": 525,
+      "location": "system"
+    },
+    {
+      "id": "tool-bridge",
+      "bytes": 276,
+      "location": "not matched in dispatch"
+    },
+    {
+      "id": "shell",
+      "bytes": 488,
+      "location": "system"
+    },
+    {
+      "id": "computer-selection",
+      "bytes": 895,
+      "location": "system"
+    },
+    {
+      "id": "email",
+      "bytes": 263,
+      "location": "system"
+    },
+    {
+      "id": "meetings",
+      "bytes": 280,
+      "location": "system"
+    },
+    {
+      "id": "browser",
+      "bytes": 2117,
+      "location": "not matched in dispatch"
+    },
+    {
+      "id": "coordination",
+      "bytes": 3349,
+      "location": "system"
+    },
+    {
+      "id": "credential",
+      "bytes": 292,
+      "location": "system"
+    },
+    {
+      "id": "routine",
+      "bytes": 923,
+      "location": "system"
+    },
+    {
+      "id": "profile",
+      "bytes": 945,
+      "location": "system"
+    },
+    {
+      "id": "team-memory",
+      "bytes": 434,
+      "location": "system"
+    },
+    {
+      "id": "memory-rules",
+      "bytes": 886,
+      "location": "system"
+    },
+    {
+      "id": "skills",
+      "bytes": 3763,
+      "location": "system"
+    },
+    {
+      "id": "sign-in",
+      "bytes": 2463,
+      "location": "not matched in dispatch"
+    },
+    {
+      "id": "reply-habits",
+      "bytes": 1440,
+      "location": "system"
+    }
+  ],
+  "historyMessages": 0
+}

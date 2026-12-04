@@ -1,0 +1,146 @@
+{
+  "status": "settled",
+  "state": "completed",
+  "targetType": "bot",
+  "targetId": "6fc9f731-1bcf-46bf-8181-ef98532b36af",
+  "taskId": "a83f560b-6b73-40e0-9d34-dd420f66b5f3",
+  "target": {
+    "id": "6fc9f731-1bcf-46bf-8181-ef98532b36af",
+    "name": "Prompt Audit",
+    "title": "",
+    "description": "",
+    "section": null,
+    "chiefOfStaff": false,
+    "modelSelection": {
+      "instanceId": "pi-agent",
+      "model": "fixture-model"
+    },
+    "busy": false,
+    "waitingForTeammates": false,
+    "activity": "idle",
+    "unread": true,
+    "activeTaskId": "a83f560b-6b73-40e0-9d34-dd420f66b5f3",
+    "tasks": [
+      {
+        "taskId": "a83f560b-6b73-40e0-9d34-dd420f66b5f3",
+        "title": "你好，请只回复一句问候。",
+        "createdAt": 1796373643783,
+        "busy": false,
+        "waitingForTeammates": false,
+        "activity": "idle",
+        "modelSelection": {
+          "instanceId": "pi-agent",
+          "model": "fixture-model"
+        },
+        "active": true,
+        "usage": {
+          "input": 10,
+          "output": 3,
+          "cachedInput": 0,
+          "costUsd": null,
+          "turns": 1,
+          "lastTurn": {
+            "input": 10,
+            "output": 3,
+            "cachedInput": 0,
+            "costUsd": null
+          },
+          "context": {
+            "tokens": 13,
+            "window": 128000
+          }
+        }
+      }
+    ]
+  },
+  "messages": [
+    {
+      "id": "f39feb5b-94e7-40a5-aa4e-4d80c6030147",
+      "at": 1796373643783,
+      "role": "bot",
+      "kind": "text",
+      "text": "你好，我是 Prompt Audit。你希望我帮你做什么？"
+    },
+    {
+      "id": "33c3613e-1229-447e-864b-97c2472598a4",
+      "at": 1796373643808,
+      "role": "user",
+      "kind": "text",
+      "text": "你好，请只回复一句问候。"
+    },
+    {
+      "id": "3cfb1a4a-2507-4f86-86b9-d7a4cedd4111",
+      "at": 1796373644464,
+      "role": "bot",
+      "kind": "text",
+      "text": "Fixture task completed."
+    },
+    {
+      "id": "8e9b3030-7cc2-4bd3-b1b9-47ecea71bbeb",
+      "at": 1796373644496,
+      "role": "bot",
+      "kind": "digest",
+      "text": "[digest] · no tool activity observed in this turn · reply: Fixture task completed."
+    }
+  ],
+  "hasMore": false,
+  "job": {
+    "threadId": "a83f560b-6b73-40e0-9d34-dd420f66b5f3",
+    "scope": "turn",
+    "since": 1796373643798,
+    "now": 1796373644657,
+    "state": "completed",
+    "reason": "Prompt Audit finished",
+    "version": "6oCZvqOeXJND4Ugm",
+    "conversation": {
+      "kind": "bot",
+      "busy": false,
+      "activity": "idle",
+      "queued": 0
+    },
+    "roots": [
+      "b5b55654-d56b-499c-b6c8-a55495d4c135"
+    ],
+    "nodes": [
+      {
+        "id": "b5b55654-d56b-499c-b6c8-a55495d4c135",
+        "rootId": "b5b55654-d56b-499c-b6c8-a55495d4c135",
+        "depth": 0,
+        "botId": "6fc9f731-1bcf-46bf-8181-ef98532b36af",
+        "botName": "Prompt Audit",
+        "threadId": "a83f560b-6b73-40e0-9d34-dd420f66b5f3",
+        "threadTitle": "你好，请只回复一句问候。",
+        "status": "completed",
+        "outcome": "done",
+        "mode": "work",
+        "reply": "resume",
+        "awaited": true,
+        "createdAt": 1796373643810,
+        "startedAt": 1796373643810,
+        "finishedAt": 1796373644482,
+        "executions": 1,
+        "result": "Fixture task completed."
+      }
+    ],
+    "hidden": 0,
+    "counts": {
+      "queued": 0,
+      "running": 0,
+      "waiting": 0,
+      "needsInput": 0,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "needsInput": []
+  },
+  "ok": true,
+  "exitCode": 0,
+  "threadId": "a83f560b-6b73-40e0-9d34-dd420f66b5f3",
+  "reply": {
+    "text": "Fixture task completed.",
+    "files": []
+  },
+  "sendId": "cli-_DNNQtwG3uWQlAIo",
+  "since": 1796373643798
+}

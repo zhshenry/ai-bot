@@ -262,8 +262,6 @@ export interface ProviderAdapter {
     /** The engine's tool search finds an MCP tool by the name its server gives it, dots and all (Claude Code's
      * `select:`), so the connected-app tools are offered as gmail.search_emails rather than gmail_search_emails. */
     mcpToolsFoundByName?: boolean;
-    /** True when the driver can mount the first-party physical-phone MCP. */
-    phoneMcp?: boolean;
     /** The driver can mount the built-in browser MCP. */
     browserMcp?: boolean;
     /** The driver can mount the Data tools MCP. */

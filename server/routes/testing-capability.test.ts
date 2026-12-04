@@ -29,6 +29,7 @@ describe("isolated capability test route", () => {
     { botId: "gone", threadId: "thread" }, { botId: "../bot", threadId: "thread" },
     { botId: "bot", threadId: "" }, { botId: "bot", threadId: "thread", depth: -1 },
     { botId: "bot", threadId: "thread", depth: 5 }, { botId: "bot", threadId: "thread", kind: "other" },
+    { botId: "bot", threadId: "thread", kind: "phone" },
     { botId: "bot", threadId: "thread", skillAuthoring: "true" }, { botId: "bot", threadId: "thread", extra: true },
   ])("refuses malformed or unknown authority without minting: %j", async body => {
     const result = await request({ key: "fixture-key", header: "fixture-key", body });

@@ -1532,7 +1532,6 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
         localComputerMcp: true,
         agentsMcp: true,
       customMcp: true,
-        phoneMcp: true,
         browserMcp: true,
         dataMcp: true, emailMcp: true,
         images: true,

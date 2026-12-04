@@ -1917,7 +1917,6 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
           agentsMcp: true,
         customMcp: true,
           computerMcp: true, mcpToolsFoundByName: true,
-          phoneMcp: true,
           browserMcp: true,
           dataMcp: true, emailMcp: true,
           images: true,

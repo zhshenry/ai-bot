@@ -941,7 +941,6 @@ export const PiDriver: ProviderDriver<PiConfig> = {
           // pi core has no MCP client of its own.
           agentsMcp: true,
           computerMcp: true,
-          phoneMcp: true,
           customMcp: true,
           browserMcp: true,
           dataMcp: true, emailMcp: true,

@@ -1,0 +1,100 @@
+{
+  "at": "2026-12-04T08:29:04.533Z",
+  "model": "fixture-model",
+  "scenario": {
+    "ordinary": true,
+    "maxSkills": false
+  },
+  "method": "UTF-8 bytes / 4, rounded up; not provider tokenization or the fixture's synthetic usage",
+  "coverage": "Fresh actual request: all message roles plus tool schemas. Includes greeting, clock, volatile instructions, paths and JSON framing as a conservative fixed-overhead estimate. No personal data, prior history, images or triggered skill body. Preview is separate and can include unmounted capabilities.",
+  "dispatched": {
+    "systemBytes": 18250,
+    "userTextBytes": 2821,
+    "messagesBytes": 21402,
+    "tools": 63,
+    "toolSchemaBytes": 65793,
+    "requestContentBytes": 87195,
+    "approxTokens": 21799,
+    "budgetBytes": 48000,
+    "budgetPassed": false,
+    "phoneTools": 11
+  },
+  "sections": [
+    {
+      "id": "persona",
+      "bytes": 47,
+      "location": "system"
+    },
+    {
+      "id": "conversation-model",
+      "bytes": 525,
+      "location": "system"
+    },
+    {
+      "id": "shell",
+      "bytes": 1272,
+      "location": "system"
+    },
+    {
+      "id": "computer-selection",
+      "bytes": 1264,
+      "location": "system"
+    },
+    {
+      "id": "email",
+      "bytes": 263,
+      "location": "system"
+    },
+    {
+      "id": "meetings",
+      "bytes": 280,
+      "location": "system"
+    },
+    {
+      "id": "browser",
+      "bytes": 4580,
+      "location": "not matched in dispatch"
+    },
+    {
+      "id": "coordination",
+      "bytes": 1995,
+      "location": "system"
+    },
+    {
+      "id": "credential",
+      "bytes": 789,
+      "location": "system"
+    },
+    {
+      "id": "routine",
+      "bytes": 2342,
+      "location": "system"
+    },
+    {
+      "id": "profile",
+      "bytes": 1225,
+      "location": "system"
+    },
+    {
+      "id": "team-memory",
+      "bytes": 434,
+      "location": "system"
+    },
+    {
+      "id": "availability",
+      "bytes": 48,
+      "location": "user"
+    },
+    {
+      "id": "memory-rules",
+      "bytes": 2278,
+      "location": "system"
+    },
+    {
+      "id": "reply-habits",
+      "bytes": 2046,
+      "location": "system"
+    }
+  ],
+  "historyMessages": 1
+}
