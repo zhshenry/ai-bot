@@ -74,3 +74,9 @@
 改为在同一隔离浏览器中创建独立标签页，再核对唯一预览地址及真实界面。只换标签页仍使本机七项在长等待的 IPC EOF 处失败；[47245062477](https://github.com/zhshenry/ai-bot/actions/runs/47245062477) 因该本机失败主动取消，不计作验收。随后将长驻的 agent-browser wait 改为在 Node 端短轮询只读 eval，继续使用原两分钟就绪上限。未重发导航、重试业务动作或增加跳过，地址不符、页面未就绪、浏览器错误仍失败。
 
 修正后的本机四文件七项通过、0 失败、0 跳过，包括搜索、模型连接与凭据、发送及工具事件、单聊／群聊计时、组织库和部门 ZIP 导出。影响范围、工作流、复用、分片、耗时汇总及退出契约六文件 194 项通过；类型、改动文件 Lint 和三条工作流语法通过。原始结果分别保存在临时证据目录的 dedicated-tab-readiness.json、resumed-contracts.json。最终候选的完整 Windows 和真实安装结果继续在下方记录。
+
+`8137bc87ce8553319d1a0f9f4397376b01072c3c` 的 [47246107194](https://github.com/zhshenry/ai-bot/actions/runs/47246107194) 在本机专项通过后提前并行启动完整矩阵与 UI；UI 第二片有一项启动未就绪。已通过的类型／构建、打包服务、发布工具、行为评估、浏览器身份与输入及原生电脑控制结果保留；未完成的八分片主动取消，不计作完整回归，也不用于安装复用。后续先取得 Windows UI 全绿，再启动新全量候选。
+
+增加失败时的实际地址、文档状态、标题、页面摘要、异常与控制台取证后，`62ed5c659f278a6aa54bcebb1a08f54ea644ba29` 的 [47248072157](https://github.com/zhshenry/ai-bot/actions/runs/47248072157) 收齐 15 通过、3 失败、0 跳过。三项均停在 about:blank，document 为 complete、无应用文本、异常或控制台消息，并非已加载页面的功能断言失败。使用 runner 同版 Node 24.22.3 的本机单项复测仍通过，不将差异直接归为 Node 版本。
+
+固定工具的 Chrome 启动源码未指定初始页面；本机 CDP 取证同时发现工具创建的空白页和稍后出现的 chrome://newtab/。隔离环境现在显式传入 about:blank 作为 Chrome 启动页，消除该额外启动路径。四次独立冷启动均只发现一个页面且导航成功；Node 24.22.3 下单聊／群聊计时两项通过、0 跳过。原始结果为 explicit-startup-probe.log 和 explicit-startup-node-timer.json，Windows 全部 UI 继续复核；未放宽地址、就绪或业务断言。

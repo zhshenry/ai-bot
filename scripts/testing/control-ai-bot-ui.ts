@@ -83,7 +83,8 @@ export function sessionEnv(handle: SessionEnv, parentEnv: NodeJS.ProcessEnv = pr
     AGENT_BROWSER_SESSION: handle.session,
     AGENT_BROWSER_HEADLESS: "1",
     AGENT_BROWSER_NO_WEBMCP: "1",
-    AGENT_BROWSER_ARGS: credentialStoreFlags().join("\n"),
+    // agent-browser 0.45.0 otherwise starts Chrome on its asynchronous New Tab page.
+    AGENT_BROWSER_ARGS: [...credentialStoreFlags(), "about:blank"].join("\n"),
   };
   for (const [key, value] of Object.entries(parentEnv)) {
     if (value && PLATFORM_ENV.includes(key.toUpperCase())) env[key.toUpperCase()] = value;
