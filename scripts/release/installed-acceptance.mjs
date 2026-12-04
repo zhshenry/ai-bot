@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,7 +14,7 @@ if (process.env.GITHUB_ACTIONS !== "true" || process.env.RUNNER_OS !== "Windows"
 const installer = resolve(value("--installer")), candidate = value("--candidate"), version = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
 assert.match(candidate, /^[a-f0-9]{40}$/);
 assert.equal(execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim(), candidate);
-const directory = mkdtempSync(join(tmpdir(), "ai-bot-installed-")), install = join(directory, "app"), profile = join(directory, "profile"), home = join(directory, "home"), data = join(home, ".aibot");
+const directory = realpathSync.native(mkdtempSync(join(tmpdir(), "ai-bot-installed-"))), install = join(directory, "app"), profile = join(directory, "profile"), home = join(directory, "home"), data = join(home, ".aibot");
 mkdirSync(home, { recursive: true }); mkdirSync(data, { recursive: true });
 const reportPath = join(root, "release/metadata/installed-acceptance.json"); mkdirSync(dirname(reportPath), { recursive: true });
 const evidence = join(root, ".aibot-scratch/verify-evidence/ai-bot-acceptance"); mkdirSync(evidence, { recursive: true });
