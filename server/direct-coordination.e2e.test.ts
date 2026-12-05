@@ -469,7 +469,12 @@ it.each<[string, NodeJS.ProcessEnv]>([
   const stream = await openSse(`${f.session.info.url}/api/events`);
   await f.start();
   await expect.poll(() => f.nodes().find((node: any) => node.botId === f.lead.id)?.status, { timeout: 15_000 }).toBe("running");
-  await expect.poll(() => chiefTurns().length, { timeout: 15_000 }).toBe(1);
+  await expect.poll(async () => {
+    const chief = (await f.api("/api/bots?messages=0")).bots.find((bot: any) => bot.id === f.chief.id);
+    return { busy: chief.busy, waitingForTeammates: chief.waitingForTeammates };
+  }, { timeout: 15_000 }).toEqual({ busy: false, waitingForTeammates: true });
+  expect(chiefTurns()).toHaveLength(1);
+  expect(f.nodes().find((node: any) => node.botId === f.lead.id)?.status).toBe("running");
   await f.api(`/api/bots/${f.chief.id}/messages`, { text: "Change of plan: the export also needs a header row.", threadId: f.chief.activeTaskId });
   await expect.poll(() => chiefTurns().length, { timeout: 20_000 }).toBe(2);
   expect(told(chiefTurns()[1])).toContain("send the change to the same teammate with coordinate_bots");
