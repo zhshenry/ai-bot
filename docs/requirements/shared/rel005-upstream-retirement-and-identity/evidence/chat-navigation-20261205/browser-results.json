@@ -1,0 +1,177 @@
+{
+  "url": "http://127.0.0.1:5173/__chat_navigation.html",
+  "title": "(1) 持续聊天导航 · 隔离验收",
+  "viewport": {
+    "width": 1440,
+    "height": 1050
+  },
+  "transport": "Real fixture HTTP and EventSource; notification frame and device notification constructor supplied by the browser fixture.",
+  "checks": {
+    "inboxReturn": true,
+    "notificationReturn": true,
+    "lateResponseDoesNotNavigate": true,
+    "draftPreserved": true,
+    "noRedError": true,
+    "historicalMessagePreserved": true,
+    "noMessageSent": true,
+    "noFrameworkOverlay": true
+  },
+  "errors": [],
+  "requests": [
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/announcements",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/inbox",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/events",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/email",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/live/call",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/bots",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/instances",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/config",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/routines",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/notifications",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/webhooks",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/auth/cli-login",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/window-prefs",
+      "method": "PUT",
+      "body": "{\"values\":{\"appearance.skin\":\"meadow\",\"appearance.onosanMaterial\":\"normal\",\"appearance.font\":\"skin\",\"appearance.chatWidth\":\"standard\",\"general.sendKey\":\"enter\",\"general.notificationSounds\":true,\"appearance.userBubbles\":true,\"appearance.showThreads\":false,\"general.followUp\":\"steer\",\"general.finishedNotifications\":true}}"
+    },
+    {
+      "path": "/api/limit-resets",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/threads/0eae2c19-466a-48cb-99f8-2fe9abc047f3/job",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/inbox",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/presence/active",
+      "method": "POST",
+      "body": "{\"source\":\"desktop\",\"timeZone\":\"Asia/Shanghai\",\"language\":\"zh\",\"threadId\":\"0eae2c19-466a-48cb-99f8-2fe9abc047f3\"}"
+    },
+    {
+      "path": "/api/inbox",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/bots/848d6428-d26f-4f44-8803-3f3208b916bb/tasks/0614dff4-022b-4ddd-aed0-bef0f003014d",
+      "method": "POST",
+      "body": "{}"
+    },
+    {
+      "path": "/api/bots/848d6428-d26f-4f44-8803-3f3208b916bb/tasks/0eae2c19-466a-48cb-99f8-2fe9abc047f3",
+      "method": "POST",
+      "body": "{}"
+    },
+    {
+      "path": "/api/inbox",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/bots/848d6428-d26f-4f44-8803-3f3208b916bb/tasks/0614dff4-022b-4ddd-aed0-bef0f003014d",
+      "method": "POST",
+      "body": "{}"
+    },
+    {
+      "path": "/api/bots/848d6428-d26f-4f44-8803-3f3208b916bb/tasks/0eae2c19-466a-48cb-99f8-2fe9abc047f3",
+      "method": "POST",
+      "body": "{}"
+    },
+    {
+      "path": "/api/bots/848d6428-d26f-4f44-8803-3f3208b916bb/tasks/0614dff4-022b-4ddd-aed0-bef0f003014d",
+      "method": "POST",
+      "body": "{}"
+    },
+    {
+      "path": "/api/limit-resets",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/threads/9d7a5b66-29a3-42eb-8f64-90777fa497ba/job",
+      "method": "GET",
+      "body": null
+    }
+  ]
+}

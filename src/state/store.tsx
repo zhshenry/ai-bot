@@ -3,6 +3,7 @@ import { api, ApiError, retryRequest, snapshotArrays } from "./api"; import { se
 import { cancelGroupQueued, steerGroupQueued } from "./group-queue-actions";
 import { capHeldInBackground, loadOlderPage, MESSAGE_PAGE_SIZE, olderThanHeld, reduceOlderMessages, reduceTrimHeldMessages } from "./message-history";
 import { readChatSnapshot } from "./chat-snapshot";
+import { returnedToMainNotice, switchBotChat, SWITCH_MESSAGE_COUNT, type BotChatSwitch } from "./switch-bot-chat";
 import { followHeldTails, noteAppPagePatch } from "./held-tails";
 export { MESSAGE_PAGE_SIZE } from "./message-history";
 import { addForkOptimistic, reduceForkPanel, removeForkOptimistic, runForkEffect, type ForkPanelAction, type ForkPanelState } from "./fork-panel";
@@ -1835,7 +1836,7 @@ export const initialState: AppState = {
 export { api, ApiError, liveCallFromFrame, nextLiveCallLookup };
 
 /** Messages per snapshot thread and per scrollback page: the server's own page maximum. */
-export const SWITCH_MESSAGE_COUNT = 80;
+export { SWITCH_MESSAGE_COUNT } from "./switch-bot-chat";
 
 type TrustedApprovalBridge = {
   setMode(
@@ -2690,29 +2691,31 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           const revision = (navigation.get(action.botId) ?? 0) + 1;
           navigation.set(action.botId, revision);
           const selectedAtStart = selectionRevision.current;
-          const ready = action.type === "newTask"
-            ? botPatchQueue.flush(action.botId)
-            : Promise.resolve();
-          void ready.then(() => api<{ bot: Bot }>(action.type === "newTask"
-            ? `/api/bots/${action.botId}/tasks`
-            : `/api/bots/${action.botId}/tasks/${action.threadId}${action.whole ? "" : `?messages=${SWITCH_MESSAGE_COUNT}`}`, { method: "POST", body: JSON.stringify(action.type === "newTask" ? { projectId: action.projectId, cwd: action.cwd } : {}) }))
+          let switchingTo = action.type === "switchTask" ? action.threadId : "";
+          const isCurrent = () => navigation.get(action.botId) === revision && selectionRevision.current === selectedAtStart;
+          const ready = action.type === "newTask" ? botPatchQueue.flush(action.botId) : Promise.resolve();
+          void ready.then(() => action.type === "newTask"
+            ? api<BotChatSwitch>(`/api/bots/${action.botId}/tasks`, { method: "POST", body: JSON.stringify({ projectId: action.projectId, cwd: action.cwd }) })
+            : switchBotChat(action.botId, action.threadId, { whole: action.whole, isCurrent, onRedirect: (threadId) => { switchingTo = threadId; rawDispatch({ type: "switchTask", botId: action.botId, threadId }); } }))
             .then((r) => {
               if (action.type === "newTask") { settle(null); action.onCreated?.(); }
               if (navigation.get(action.botId) !== revision) return;
-              if (!r?.bot) { if (action.type === "switchTask") rawDispatch({ type: "switchTaskFailed", botId: action.botId, threadId: action.threadId }); return; }
+              if (action.type === "switchTask" && !isCurrent()) { rawDispatch({ type: "switchTaskFailed", botId: action.botId, threadId: switchingTo }); return; }
+              if (!r?.bot) { if (action.type === "switchTask") rawDispatch({ type: "switchTaskFailed", botId: action.botId, threadId: switchingTo }); return; }
               const selectsAfterCreation = action.type === "newTask" && action.cwd !== undefined;
               if (selectsAfterCreation && selectionRevision.current !== selectedAtStart) return;
               dispatch({ type: "taskSwitched", bot: r.bot });
+              if (r.returnedToMain && isCurrent()) dispatch(returnedToMainNotice(r.bot));
               if (selectsAfterCreation) rawDispatch({ type: "select", id: action.botId });
             })
             .catch((error) => {
               if (action.type === "switchTask" && navigation.get(action.botId) === revision) {
-                rawDispatch({ type: "switchTaskFailed", botId: action.botId, threadId: action.threadId });
+                rawDispatch({ type: "switchTaskFailed", botId: action.botId, threadId: switchingTo });
               }
               const message = error instanceof Error ? error.message : String(error);
               settle(message);
               if (action.type === "newTask" && action.onError) action.onError(message);
-              else showError(error);
+              else if (action.type !== "switchTask" || isCurrent()) showError(error);
             });
           break;
         }

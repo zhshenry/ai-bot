@@ -13,6 +13,7 @@ const fixture = vi.hoisted(() => ({
 }));
 vi.mock("@/state/store", () => ({ api: vi.fn(), useStore: () => ({ state: fixture.state, dispatch: fixture.dispatch }) }));
 vi.mock("./SavedKeysReset", () => ({ SavedKeysReset: () => null }));
+vi.mock("./ProviderIcons", () => ({ InstanceProviderMark: () => null }));
 vi.mock("./AppGrantPrompt", () => ({ useAppGrants: () => ({ changing: null }), AppGrantPrompt: () => null }));
 vi.mock("./McpServersPanel", () => ({ McpServersPanel: ({ embedded, hostedCards, refreshKey = 0 }: {
   embedded?: boolean; hostedCards?: { shown(id: string): boolean; onConnections(value: Record<string, boolean>): void; onServers(value: never[]): void }; refreshKey?: number;
@@ -43,6 +44,7 @@ import { StoreSourceContext } from "@/state/store-context";
 import { api } from "@/state/store";
 import { t } from "@/lib/i18n";
 import { connectedInventoryCopy } from "@/lib/connector-status";
+import { CLI_DEFAULT_MODEL } from "../../shared/native-cli";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
@@ -223,4 +225,74 @@ it("finds desktop-capable applications without duplicating their cards", async (
   expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(4);
   await search("Claude Code");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(2);
   expect(host.querySelector('[data-native-cli="claudeAgent"]')).not.toBeNull();
+});
+
+it("keeps the catalog compact and opens native setup in a separate page without connecting", async () => {
+  fixture.state.instances = [{ instanceId: "codex-desktop", driverKind: "codex", displayName: "Codex Desktop", cliConnected: false,
+    snapshot: { state: "available", version: "0.173.0" }, nativeConfig: { directory: "C:/fixture/.codex", directoryExists: true, state: "detected" },
+    models: { default: CLI_DEFAULT_MODEL, options: [{ id: CLI_DEFAULT_MODEL, label: "Follow CLI" }] } } as InstanceInfo];
+  await draw();
+  const tile = host.querySelector<HTMLElement>('[data-app-tile="cli-codex-desktop"]')!;
+  expect(tile.tagName).toBe("BUTTON");
+  expect(tile.textContent).not.toContain("0.173.0");
+  expect(host.querySelector("[data-cli-details]")).toBeNull();
+  tile.focus(); await act(async () => tile.click());
+  expect(host.querySelector<HTMLElement>("[data-apps-list]")!.hidden).toBe(true);
+  const detail = host.querySelector('[data-app-detail="native"]')!;
+  expect(detail.textContent).toContain("0.173.0");
+  expect(detail.querySelector('[data-native-cli-setup="codex"]')).not.toBeNull();
+  expect(host.querySelector("[data-apps-back]")).toBe(document.activeElement);
+  expect(api).not.toHaveBeenCalled();
+  await click("[data-apps-back]");
+  expect(host.querySelector("[data-app-detail]")).toBeNull();
+  expect(document.activeElement).toBe(tile);
+});
+
+it("returns by Escape before closing, retaining the catalog search, category and scroll position", async () => {
+  await draw(); await click('[data-apps-filter="all"]'); await search("Codex");
+  const list = host.querySelector<HTMLElement>("[data-apps-list]")!; list.scrollTop = 180;
+  const tile = host.querySelector<HTMLButtonElement>('[data-app-tile="cli-codex-desktop"]')!;
+  tile.focus(); await act(async () => tile.click());
+  await act(async () => { window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", cancelable: true })); });
+  expect(host.querySelector("[data-app-detail]")).toBeNull();
+  expect(host.querySelector<HTMLInputElement>('input[aria-label]')!.value).toBe("Codex");
+  expect(host.querySelector('[data-apps-filter="all"]')!.getAttribute("aria-pressed")).toBe("true");
+  expect(list.scrollTop).toBe(180);
+  expect(document.activeElement).toBe(tile);
+  expect(fixture.dispatch).not.toHaveBeenCalledWith({ type: "togglePlugins", open: false });
+  await act(async () => { window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", cancelable: true })); });
+  expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "togglePlugins", open: false });
+});
+
+it("keeps native connection errors in the detail page and sends mutations only from its action", async () => {
+  fixture.state.instances = [{ instanceId: "codex-desktop", driverKind: "codex", displayName: "Codex Desktop", cliConnected: false,
+    snapshot: { state: "available", version: "0.173.0" }, nativeConfig: { directory: "C:/fixture/.codex", directoryExists: true, state: "detected" },
+    models: { default: CLI_DEFAULT_MODEL, options: [] } } as InstanceInfo];
+  vi.mocked(api).mockRejectedValueOnce(new Error("Synthetic connection refused"));
+  await draw(); await click('[data-app-tile="cli-codex-desktop"]');
+  expect(api).not.toHaveBeenCalled();
+  await click('[data-app-detail] [data-cli-connect]');
+  expect(api).toHaveBeenCalledExactlyOnceWith("/api/instances/codex-desktop", { method: "PATCH", body: JSON.stringify({ cliConnected: true }) });
+  expect(host.querySelector('[data-app-detail] [role="alert"]')!.textContent).toBe("Synthetic connection refused");
+  expect(host.querySelector("[data-apps-back]")).not.toBeNull();
+});
+
+it("returns focus to search when the original catalog row is hidden", async () => {
+  await draw();
+  const tile = host.querySelector<HTMLButtonElement>('[data-app-tile="cli-codex-desktop"]')!;
+  tile.focus(); await act(async () => tile.click());
+  tile.classList.add("hidden");
+  await click("[data-apps-back]");
+  expect(document.activeElement).toBe(host.querySelector('header input'));
+});
+
+it("restores focus to the current Apps entry if responsive navigation replaced the opener", async () => {
+  const original = document.body.appendChild(document.createElement("button")); original.dataset.sidebarNav = "apps"; original.focus();
+  await draw(); original.remove();
+  const replacement = document.body.appendChild(document.createElement("button")); replacement.dataset.sidebarNav = "apps";
+  vi.spyOn(replacement, "getClientRects").mockReturnValue([new DOMRect(0, 0, 30, 30)] as unknown as DOMRectList);
+  try {
+    await act(async () => root.render(null));
+    expect(document.activeElement).toBe(replacement);
+  } finally { replacement.remove(); }
 });

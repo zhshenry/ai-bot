@@ -33,7 +33,7 @@ wrap with the field heading at narrow widths; closing it preserves the editor.
 Vault keeps local saved logins, secrets and credential recovery. 1Password and Bitwarden integrations are retired; legacy sealed fields remain private and inert.
 The main interface always uses the compact sidebar, chat header and pill composer.
 Ordinary Bot rows offer no extra-chat or folder creation; existing work-record disclosures and group-chat controls retain their own behavior.
-Bot profiles retain Details, Library and Computer tabs. Computer shows a compact environment summary and an Open action; screen previews and environment controls live in the computer column. Browser sign-ins use the existing BrowserLogins editor behind a closed disclosure in its Browser tab, preserving its permission and busy states.
+Bot profiles use Details, Activity, Library and Computer tabs in that order. Details is the default and directly contains the existing Bot settings, under the shared avatar and tab strip, without a separate settings gear or settings-page Back action. Computer shows a compact environment summary and an Open action; screen previews and environment controls live in the computer column. Browser sign-ins use the existing BrowserLogins editor behind a closed disclosure in its Browser tab, preserving its permission and busy states.
 The Chief of Staff role is labelled “总BOT” throughout the Chinese interface, including creation, permissions, badges, onboarding and error copy.
 Model text units retain “Token” / “Tokens” in the Chinese interface, including usage, context and execution records.
 
@@ -99,9 +99,9 @@ They also omit Rename, Copy conversation ID, Hide from sidebar, Edit profile,
 Pause bot, Pause all bots, Chief assignment changes and Duplicate. An empty
 More submenu has no trigger. Pin, Move to Group and the default bot's Demote
 action remain available under their existing permissions.
-The Details tab omits Find in conversation and Start fresh; the chat's existing
+The Activity tab omits Find in conversation and Start fresh; the chat's existing
 Start fresh actions remain available.
-The Details tab also omits the default Bot's Try asking heading and example-question buttons; model, execution records and resource rows keep their existing behavior.
+The Activity tab also omits the default Bot's Try asking heading and example-question buttons; model, execution records and resource rows keep their existing behavior.
 Bot API is retired: no card, enable switch, key generation or external message
 endpoint. Historical records remain readable. Independent Webhooks remain available.
 Bot API teammates on other servers are retired: no Settings or search entry,
@@ -171,7 +171,19 @@ Developer tools contains GitHub; native CLI and desktop AI apps keep their own f
 Search stays within the selected category and clearing it restores that category.
 Connected is a separate global view with the existing connection count.
 The full MCP server manager appears only under the MCP servers filter pill.
-All other filters retain their app-card views.
+All other filters use compact app rows: a 40px icon, one-line name and either
+a quiet Connect pill or a checkmark with Connected. Keep the existing two-column
+wide layout and one-column narrow layout; omit descriptions, versions, model
+controls and permission disclosures from these rows. Each row is one button
+that opens its detail page within the same modal, without starting a connection.
+Details use a 56px icon, full name and description, the original connection
+action and grouped configuration or Bot access controls. Keep the modal frame
+stable, with Back at the upper left and Close at the upper right. Back restores
+the catalog search, filter, scroll and entry focus; focus search if that row is
+removed or hidden. Nested editors handle Escape first, then detail returns to
+the catalog, then the catalog closes. Returning unmounts the detail and uses the
+existing draft and authorization cleanup. A custom MCP detail links to the
+existing full server manager. Do not invent sharing, skills or publisher data.
 
 Settings has thirteen top-level pages: General, Appearance, Desktop island, Keyboard shortcuts, AI, Token usage, Messaging channels, Bot defaults and rules, Runtime environments, Data and backups, Vault, BETA, About. Their stable IDs are app, appearance, island, shortcuts, ai, usage, im, bots, desktops, data, vault, beta and about. Desktop island appears only in the desktop app outside remote-client mode. The registry, search catalog and Bot-facing settings map share these destinations; old links resolve to the corresponding section.
 Every desktop entry is a 32px row with 13px text and a 16px outline icon; the narrow list uses 44px touch rows with 14px text. Keep consistent icon alignment, active-page styling, search and arrow/Home/End navigation.
@@ -322,7 +334,7 @@ Their menus contain membership and organization actions only. Settings → Bot
 defaults and rules owns account shared memory beside the rules for every Bot.
 The memory manager has one account scope, with sources, revisions, pinning and
 search capacity visible; it uses the shared menu Select and modal Layer so
-Escape closes the front dialog before Settings. Bot Details → Memory continues
+Escape closes the front dialog before Settings. Bot Activity → Memory continues
 to manage that Bot's private notes. Shared skills are used for relevant tasks.
 Legacy group context stays archived and is never merged into account memory.
 Memory surfaces use one name, “Memory” / “记忆”, with “Only this Bot” / “仅这个 Bot”
@@ -333,17 +345,17 @@ or save-to-conversation receipts. Work preferences stay private unless explicitl
 See [REL018](docs/requirements/shared/rel018-bot-memory-simplification/proposal.md).
 
 The Bot panel's scroll owner reserves a stable scrollbar gutter in both modes.
-Switching Details, Library, Computer or an inner page changes only the vertical
+Switching Activity, Library, Computer or an inner page changes only the vertical
 content: the hero, tabs and rows keep their horizontal position with or without
 overflow. Keep the existing scrollbars and panel width.
 The sticky profile tabs and their lower fade use the side-panel shell's surface token in both inline and overlay layouts. Keep the segmented control's existing selection and text colours.
-Details owns Memory, Skills and one Bot-wide Execution records entry. Their inner pages retain the same avatar, name and Details/Library/Computer tabs; Back returns to Details. The Skills page lists ordinary skills, with no workflow cards, skill-link import form or Browse skills row. Skill authoring and automatic skill learning remain available; saved workflows are retired and excluded from skill loading. Its Working folder entry opens Computer → Files. Library shows work outputs only. Computer shows the current Bot environment, viewing and browser-session choices, with links to the global runtime editor.
+Activity owns Memory, Skills and one Bot-wide Execution records entry. Their inner pages retain the same avatar, name and Details/Activity/Library/Computer tabs; Back returns to Activity. The Skills page lists ordinary skills, with no workflow cards, skill-link import form or Browse skills row. Skill authoring and automatic skill learning remain available; saved workflows are retired and excluded from skill loading. Its Working folder entry opens Computer → Files. Library shows work outputs only. Computer shows the current Bot environment, viewing and browser-session choices, with links to the global runtime editor.
 
 Execution records combine Activity, Inspector and per-run Usage beside the chat,
 following the [selected reference](docs/design/execution-records-reference.png).
-Keep the compact main interface. For an existing bot, open Details → Execution
+Keep the compact main interface. For an existing bot, open Activity → Execution
 records inside the shared Bot panel, retaining its avatar, name, tabs, width,
-16px content gutters and single scroll owner. Back returns to Details; the bot
+16px content gutters and single scroll owner. Back returns to Activity; the bot
 menu and message receipts use this same inner page. Deleted-bot history retains
 the standalone 400px canvas and full-width narrow overlay. Keep 34px round actions,
 search, All/Failed filters and dated execution cards. Run headers use 8px vertical
@@ -653,7 +665,7 @@ element's job and never a pixel value:
 - **Sidebar rows:** Simple's rows have 8px padding and a 10px gap after the
   36px avatar; every row hovers at `bg-ink/[0.06]`. The sidebar is 280px wide
   in both modes; pinned bots are 95 × 92px tiles with a 60px avatar. Pinned
-  pages never join them: a bot's context pages are in Details, and outputs are in Library.
+  pages never join them: a bot's context pages are in Activity, and outputs are in Library.
 - **Group chats show their current conversation.** Existing topics remain
   accessible through the sidebar and thread picker. Notifications and Inbox
   entries open the topic in the main chat; sending continues that topic.
@@ -839,7 +851,7 @@ fonts, chat width, pinned pages, drafts and saved bot settings are retained.
 
 All settings pages use their recorded permission rules. Primary controls are visible; maintenance and optional service groups use local disclosures. Search and old links expand and locate the target. Opening a disclosure never changes permission, approval level or a saved Bot setting.
 Bot defaults and rules shows Runtime limits directly as an ordinary group. BETA, immediately before About, contains early-access browser controls and skill authoring, automatic learning and learned-skill sharing. Keep their existing permissions, capability checks, labels, descriptions and save handlers. Browser enablement, proxy and profiles remain in Runtime environments. Its groups are Browser and Skill learning and sharing; each uses a single heading, without the generic early-feature introduction. Skill authoring is the capability switch; Automatically create and improve skills enables background conversation reviews that may create or update skills. Their labels, descriptions, accessibility names and prerequisite hints use the same terminology. Search, old experimental links and the Bot-facing settings map point to BETA; opening the page never enables a control or changes saved values.
-A Bot's gear opens one settings surface. Unique low-frequency permissions, voice and history controls live in More settings on that page. There is no second complete detailed-settings tree. Default call mode lives in AI → Voice and calls beside speech replies and realtime calls, and explicitly applies only to the current device. General retains the device preference for team members and remote clients without the AI page. Computer and context diagnostics keep their own local details without changing the layout.
+A Bot's Details tab contains its single settings surface. Unique low-frequency permissions, voice and history controls live in More settings on that tab. Saved settings-page links land on Details and keep their requested editor or card. There is no second complete detailed-settings tree. Default call mode lives in AI → Voice and calls beside speech replies and realtime calls, and explicitly applies only to the current device. General retains the device preference for team members and remote clients without the AI page. Computer and context diagnostics keep their own local details without changing the layout.
 
 An ordinary Bot has one continuous chat. Its approval card has one shared ApprovalModeSelector; the composer, Add menu and phone footer have no approval choices or override chips. Keep provider-supported levels, local Auto confirmation and the Bot command allowlist in that selector. Display the continuous chat's effective level for legacy data without writing on open; an explicit selection synchronizes the Bot and existing work through the established save path. The popup fits the owning card, and Escape returns focus without closing Bot settings.
 

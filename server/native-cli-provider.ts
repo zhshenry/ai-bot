@@ -92,7 +92,7 @@ export function withNativeCli(instance: ProviderInstance, input: DriverCreateInp
     return definition.driverKind === "codex" && model && !model.includes("::") && config.provider && config.provider !== "openai"
       ? `${config.provider}::${model}` : model;
   };
-  const turnFor = (turn: SendTurnInput) => turn.model === CLI_DEFAULT_MODEL
+  const turnFor = (turn: SendTurnInput) => turn.codexExistingThread ? turn : turn.model === CLI_DEFAULT_MODEL
     ? { ...turn, model: modelFor(), variant: undefined } : { ...turn, model: modelFor(turn.model) };
   const generation = (options?: TextGenerationOptions): TextGenerationOptions => ({ ...options, model: modelFor(options?.model) });
   let generateText = sourceText && ((prompt: string, options?: TextGenerationOptions) => sourceText(prompt, generation(options)));

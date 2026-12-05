@@ -8,7 +8,7 @@ export interface SettingsPlace {
   only?: string;
 }
 
-export const SETTINGS_HOW_TO_OPEN = "Open Settings from the profile menu or Ctrl+,. The sections are General, Appearance, Desktop island (desktop app only), Keyboard shortcuts, AI, Token usage, Messaging channels, Bot defaults and rules, Runtime environments, Data and backups, Vault, BETA, and About. BETA contains early-access browser and skill features. Token usage shows recorded workspace totals to the owner or admins. Messaging channels supports Feishu, WeChat and QQ in personal workspaces, for the owner or admins. The right Bot panel uses Details for capabilities and records, Library for outputs, Computer for its environment, and the gear for Bot settings.";
+export const SETTINGS_HOW_TO_OPEN = "Open Settings from the profile menu or Ctrl+,. The sections are General, Appearance, Desktop island (desktop app only), Keyboard shortcuts, AI, Token usage, Messaging channels, Bot defaults and rules, Runtime environments, Data and backups, Vault, BETA, and About. BETA contains early-access browser and skill features. Token usage shows recorded workspace totals to the owner or admins. Messaging channels supports Feishu, WeChat and QQ in personal workspaces, for the owner or admins. The right Bot panel uses Details for Bot settings, Activity for capabilities and records, Library for outputs, and Computer for its environment.";
 
 export const SETTINGS_PLACES = [
   {"id":"page:app","path":"Settings → General","words":["general","profile","language","notifications","typing","startup","通用","个人资料","语言","通知"]},

@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-05",
+  "kind": "Static design proposal; no product implementation",
+  "method": "Built-in ImageGen; three states of one receipt-card design",
+  "source": "Supplied screenshot and existing AskCard/answer-card styles",
+  "brokenLinks": [],
+  "files": [
+    {
+      "file": "single.png",
+      "width": 1487,
+      "height": 1058,
+      "bytes": 1227053,
+      "sha256": "a0cef14d9201401b5f126d83f4e3d51428d2377ee152e3f47fedda0e41f2e6dc"
+    },
+    {
+      "file": "multiple.png",
+      "width": 1487,
+      "height": 1058,
+      "bytes": 1537685,
+      "sha256": "c6f7746725a17c24a856a0dd57771b4a2e7b90ccc14a903dff4c6fea53dde6b5"
+    },
+    {
+      "file": "details.png",
+      "width": 1374,
+      "height": 1145,
+      "bytes": 1617107,
+      "sha256": "bec8e26192adf39c837bb9ac65dacd804a0a67f1edf9dad74e21d2f71586e231"
+    },
+    {
+      "file": "before.png",
+      "width": 1410,
+      "height": 1196,
+      "bytes": 304601,
+      "sha256": "7baed393017868eac7c81bca039cd342f80d047c5c50eea8992676bf8045253a"
+    }
+  ]
+}

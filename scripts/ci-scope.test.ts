@@ -108,6 +108,7 @@ describe("CI path scope", () => {
 
   it.each([
     ["server/index.ts"], ["shared/types.ts"], ["server/remote-client-policy.ts"], ["shared/retired-phone-access.json"], ["tests/evals/runners/run-evals.ts"],
+    ["server/codex-conversations.ts"], ["server/codex-conversations.e2e.test.ts"], ["server/testing/fake-codex-conversations.ts"],
     ["skills/pdf/SKILL.md"], ["Dockerfile"], ["ops/deploy/podman/run.sh"],
     ...SRC_OUTSIDE_RENDERER.map((file) => [file]),
   ])("runs every check that runs the server for %j", (file) => {

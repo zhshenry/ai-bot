@@ -150,6 +150,8 @@ export interface SendTurnInput {
   effort?: EffortLevel;
   variant?: string;
   resumeCursor?: unknown;
+  /** Continue an explicitly bound native Codex thread without replacing its instructions, model or history. */
+  codexExistingThread?: { modelProvider: string; model: string };
   /** Start without the previous native context or retained process; wins over resumeCursor. */
   sessionReset?: boolean;
   /** No later turn resumes this session (a room turn that sends the whole conversation each time), so a driver whose engine

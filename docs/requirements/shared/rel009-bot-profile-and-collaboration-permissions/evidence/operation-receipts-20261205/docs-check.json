@@ -1,0 +1,24 @@
+{
+  "files": [
+    "docs/requirements/shared/rel009-bot-profile-and-collaboration-permissions/qa-operation-receipts-20261205.md",
+    "docs/requirements/shared/rel009-bot-profile-and-collaboration-permissions/evidence/operation-receipts-20261205/design-qa.md",
+    "docs/requirements/shared/rel009-bot-profile-and-collaboration-permissions/design/operation-receipts-20261205.md",
+    "docs/requirements/shared/rel016-context-compaction-fidelity/qa-context-summary-divider-20261205.md",
+    "docs/requirements/shared/rel016-context-compaction-fidelity/evidence/context-summary-divider-20261205/design-qa.md",
+    "docs/requirements/shared/rel016-context-compaction-fidelity/design/context-summary-divider-20261205.md"
+  ],
+  "checked": 65,
+  "failures": [],
+  "ci": {
+    "areas": [
+      "docs",
+      "web"
+    ],
+    "checks": [
+      "build",
+      "docs-tests",
+      "renderer-tests",
+      "ui-smoke"
+    ]
+  }
+}

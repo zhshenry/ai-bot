@@ -1,10 +1,11 @@
 import type { LocaleKey } from "@/locales";
 import type { BotSettingsSection } from "@/state/store";
 
-export const PANEL_TABS = ["details", "library", "computer"] as const;
+export const PANEL_TABS = ["settings", "details", "library", "computer"] as const;
 export type PanelTab = (typeof PANEL_TABS)[number];
 
 export const TAB_LABEL: Record<PanelTab, LocaleKey> = {
+  settings: "botPanel.tab.settings",
   details: "botPanel.tab.details",
   library: "botPanel.tab.library",
   computer: "botPanel.tab.computer",
@@ -33,7 +34,7 @@ export interface PageMeta {
 }
 
 export const PAGES: Record<PageId, PageMeta> = {
-  settings: { title: "botPanel.page.settings", home: "details" },
+  settings: { title: "botPanel.page.settings", home: "settings" },
   where: { title: "computer.simple.whereWorks", home: "computer" },
   setup: { title: "botSetup.ideas", home: "details" },
   model: { title: "model.simple.model", home: "details" },
@@ -55,7 +56,7 @@ export const PAGES: Record<PageId, PageMeta> = {
   tools: { title: "botAccess.tools.title", home: "details" },
   webhooks: { title: "botPanel.page.webhooks", home: "details" },
   always: { title: "botPanel.page.always", home: "details" },
-  visibility: { title: "botSettings.visibility.title", home: "details" },
+  visibility: { title: "botSettings.visibility.title", home: "settings" },
   slack: { title: "botPanel.page.slack", home: "details" },
   overview: { title: "botPanel.page.overview", home: "details" },
   prompt: { title: "botPanel.page.prompt", home: "details" },
@@ -73,20 +74,20 @@ export interface PanelTarget {
 }
 
 const SECTION_TARGET: Record<BotSettingsSection, PanelTarget> = {
-  overview: { tab: "details" },
-  identity: { tab: "details" },
-  slack: { tab: "details", page: "settings", anchor: "more" },
-  soul: { tab: "details", page: "settings", anchor: "instructions", editInstructions: true },
+  overview: { tab: "settings" },
+  identity: { tab: "settings" },
+  slack: { tab: "settings", anchor: "more" },
+  soul: { tab: "settings", anchor: "instructions", editInstructions: true },
   skills: { tab: "details", page: "skills" },
   memory: { tab: "details", page: "memory" },
   library: { tab: "library" },
   routines: { tab: "details", page: "routines" },
   access: { tab: "computer" },
   model: { tab: "details", anchor: "model" },
-  permissions: { tab: "details", page: "settings", anchor: "approval" },
-  voice: { tab: "details", page: "settings", anchor: "more" },
-  visibility: { tab: "details", page: "visibility" },
-  history: { tab: "details", page: "settings", anchor: "more" },
+  permissions: { tab: "settings", anchor: "approval" },
+  voice: { tab: "settings", anchor: "more" },
+  visibility: { tab: "settings", page: "visibility" },
+  history: { tab: "settings", anchor: "more" },
   usage: { tab: "details" },
 };
 

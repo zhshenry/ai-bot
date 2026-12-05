@@ -7,10 +7,11 @@ import type { EmailConnectAnswer, EmailConnectRequest, EmailServerFields, EmailS
 import { EMAIL_FIELD, EMAIL_LINK, EMAIL_PILL, EmailCheckLines, EmailMailbox, EmailSignInNote, OutgoingServerInputs } from "./EmailMailbox";
 import { SidebarPopoverMenu } from "./SidebarPopoverMenu";
 import { AppBotAccess } from "./AppBotAccess";
+import { AppCatalogRow } from "./AppCatalogRow";
 
-export function EmailIcon() {
+export function EmailIcon({ large = false }: { large?: boolean } = {}) {
   return (
-    <span className="grid size-10 shrink-0 place-items-center rounded-[8px] bg-[#2f6f6d] text-white" aria-hidden="true"><Mail size={20} /></span>
+    <span className={large ? "grid size-14 shrink-0 place-items-center rounded-2xl bg-[#2f6f6d] text-white" : "grid size-10 shrink-0 place-items-center rounded-[8px] bg-[#2f6f6d] text-white"} aria-hidden="true"><Mail size={large ? 28 : 20} /></span>
   );
 }
 
@@ -88,8 +89,10 @@ export function EmailConnectForm({ initialAddress = "", submit, reading, fieldCl
 }
 
 /** The Email card in Apps: any mailbox on any mail host, connected with an address and a password. */
-export function EmailCard({ refreshKey = 0, onConnection }: {
+export function EmailCard({ refreshKey = 0, onConnection, onOpen, page = false }: {
   refreshKey?: number;
+  onOpen?(): void;
+  page?: boolean;
   /** true once connected, false otherwise, null until the server has answered */
   onConnection?: (connected: boolean | null) => void;
 }) {
@@ -133,17 +136,18 @@ export function EmailCard({ refreshKey = 0, onConnection }: {
   const accounts = status?.accounts ?? [];
   const connected = accounts.length > 0;
   const description = connected ? accounts.map((account) => account.address).join(", ") : t("email.description");
+  if (onOpen) return <AppCatalogRow id="email" name={t("email.title")} icon={<EmailIcon />} connected={connected} onOpen={onOpen} data-email-state={status?.state ?? "loading"} />;
 
   return (
-    <div data-app-tile="email" data-email-state={status?.state ?? "loading"} className="flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40">
-      <div className="flex items-center gap-3">
-        <EmailIcon />
+    <div data-app-tile="email" data-email-state={status?.state ?? "loading"} className={page ? "flex min-w-0 flex-col" : "flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40"}>
+      <div className={page ? "flex items-center gap-4" : "flex items-center gap-3"}>
+        <EmailIcon large={page} />
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className="truncate text-[14px] font-semibold leading-5 text-ink">{t("email.title")}</span>
+            <span className={page ? "text-[20px] font-semibold leading-7 text-ink" : "truncate text-[14px] font-semibold leading-5 text-ink"}>{t("email.title")}</span>
             {connected && <Check size={13} strokeWidth={2.5} className="shrink-0 text-success" aria-label={t("apps.connected")} />}
           </div>
-          <p className="truncate text-[13px] leading-[18px] text-ink-secondary" title={description}>{description}</p>
+          <p className={page ? "mt-1 break-all text-[13px] leading-5 text-ink-secondary" : "truncate text-[13px] leading-[18px] text-ink-secondary"} title={description}>{description}</p>
         </div>
         {status === null ? (
           loadFailed
@@ -151,7 +155,7 @@ export function EmailCard({ refreshKey = 0, onConnection }: {
             : <button type="button" disabled className={EMAIL_PILL} aria-label={t("common.checking")}><Loader2 size={14} className="animate-spin" /></button>
         ) : (
           <div className="flex shrink-0 items-center gap-1.5">
-            {(!connected || open) && <button type="button" onClick={() => { setOpen(!open); setError(null); }} className={EMAIL_PILL} aria-expanded={open}>{open ? t("common.cancel") : t("connectors.action.connect")}</button>}
+            {(!connected || open) && <button type="button" data-app-connect={page && !open || undefined} onClick={() => { setOpen(!open); setError(null); }} className={EMAIL_PILL} aria-expanded={open}>{open ? t("common.cancel") : t("connectors.action.connect")}</button>}
             {connected && (
               <SidebarPopoverMenu
                 placement="below"
@@ -167,7 +171,7 @@ export function EmailCard({ refreshKey = 0, onConnection }: {
           </div>
         )}
       </div>
-      <div className="flex flex-col gap-3 ps-[52px]">
+      <div className={page ? "mt-6 flex min-w-0 flex-col gap-3" : "flex flex-col gap-3 ps-[52px]"}>
         {done && <p role="status" className="mt-1.5 text-[12px] text-ink-secondary">{done}</p>}
         {accounts.map((account) => <EmailMailbox key={`${account.address}:${account.connectedAt}`} compact account={account} onChanged={load} />)}
         {connected && <AppBotAccess app={t("email.title")} access={{ kind: "email" }} />}

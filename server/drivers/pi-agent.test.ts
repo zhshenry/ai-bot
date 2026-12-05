@@ -220,27 +220,27 @@ describe("in-process Pi Agent runtime", () => {
     expect(fresh).not.toContain("Remember this screenshot.");
   });
 
-  it("keeps legacy model image input unconfirmed", () => {
+  it("enables image input for legacy models by default", () => {
     const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", models: ["fixture-model"] }) });
-    expect(instance.models.options[0]).toMatchObject({ id: "fixture-model", imageInput: "unknown" });
+    expect(instance.models.options[0]).toMatchObject({ id: "fixture-model", imageInput: "supported" });
   });
 
   describe.each(["openai-completions", "openai-responses", "anthropic-messages"] as const)("%s image input", (protocol) => {
-    it.each(["supported", "unsupported", "unknown"] as const)("sends attached pixels only when support is confirmed (%s)", async (support) => {
+    it.each(["supported", "unsupported", "unknown", undefined] as const)("sends attached pixels unless image input is disabled (%s)", async (support) => {
       const data = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
       mkdirSync(DATA_DIR, { recursive: true });
       const path = join(DATA_DIR, "protocol-image.png");writeFileSync(path, Buffer.from(data, "base64"));
       answer = () => imageReply(protocol);
-      const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", protocol, models: ["fixture-model"], imageInput: { "fixture-model": support } }) });
+      const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", protocol, models: ["fixture-model"], ...(support ? { imageInput: { "fixture-model": support } } : {}) }) });
       const { completed } = await run(instance, { text: "Read the attached image if available.", images: [{ path, mime: "image/png", bytes: Buffer.byteLength(data, "base64") }], ephemeral: true });
       expect(completed).toMatchObject({ ok: true });
-      expect(JSON.stringify(requests.at(-1)).includes(data)).toBe(support === "supported");
-      if (support !== "supported") expect(JSON.stringify(requests.at(-1))).toContain("image omitted");
+      expect(JSON.stringify(requests.at(-1)).includes(data)).toBe(support !== "unsupported");
+      if (support === "unsupported") expect(JSON.stringify(requests.at(-1))).toContain("image omitted");
       expect(readFileSync(path).toString("base64")).toBe(data);
     });
   });
 
-  it.each(["unsupported", "unknown"] as const)("does not send screenshot image input for an %s model while retaining control tools", async (support) => {
+  it.each(["supported", "unsupported", "unknown"] as const)("uses %s screenshot image input while retaining control tools", async (support) => {
     const data = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
     fx.execute.mockResolvedValue({ ok: true, text: "Settings button: role=button, name=Settings", images: [{ type: "image_url", image_url: { url: `data:image/png;base64,${data}` } }] });
     answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "screen-read", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls") : stream({ content: "The Settings button is available." });
@@ -250,9 +250,11 @@ describe("in-process Pi Agent runtime", () => {
     expect(fx.execute).toHaveBeenCalledOnce();
     const followup = JSON.stringify(requests[1].messages);
     expect(followup).toContain("Settings button");
-    expect(followup).not.toContain(data);
-    expect(followup).toContain("image omitted");
-    expect(JSON.stringify(requests[0].messages)).toContain("accessibility");
+    expect(followup.includes(data)).toBe(support !== "unsupported");
+    if (support === "unsupported") {
+      expect(followup).toContain("image omitted");
+      expect(JSON.stringify(requests[0].messages)).toContain("accessibility");
+    }
   });
 
   it("keeps historical image input when switching between models with different support", async () => {
@@ -307,6 +309,41 @@ describe("in-process Pi Agent runtime", () => {
     expect(JSON.stringify(requests[1].messages)).toContain("CLI inspected 3 files");
     expect(requests[1].model).toBe("fixture-model");
     expect(events).toContainEqual(expect.objectContaining({ type: "content.delta", delta: "Pi checked the CLI result" }));
+  });
+
+  it("lets the calling Bot inspect, bind and continue an existing Codex conversation", async () => {
+    const cli = { list: () => [{ id: "codex-desktop", name: "Codex Desktop" }], run: vi.fn().mockResolvedValue({ ok: true, text: "continued alpha with prior context" }),
+      conversations: vi.fn().mockResolvedValue({ ok: true, text: '{"threadId":"alpha"}' }) };
+    const actions = [
+      { name: "codex_threads", arguments: { application: "codex-desktop", action: "read", threadId: "alpha" } },
+      { name: "codex_threads", arguments: { application: "codex-desktop", action: "bind", threadId: "alpha" } },
+      { name: "run_cli", arguments: { application: "codex-desktop", task: "continue chosen task", threadId: "alpha" } },
+    ];
+    answer = (_body, n) => n <= actions.length ? stream({ tool_calls: [{ index: 0, id: `codex-${n}`, type: "function", function: { name: actions[n - 1].name, arguments: JSON.stringify(actions[n - 1].arguments) } }] }, "tool_calls") : stream({ content: "Continued the selected Codex chat." });
+    const { completed } = await run(fixture({ cliApps: cli }), { botId: "custom-manager", threadId: "manager-chat", approvalMode: "full", ephemeral: true });
+    expect(completed).toMatchObject({ ok: true });
+    expect(cli.conversations).toHaveBeenCalledWith(actions[1].arguments, expect.objectContaining({ botId: "custom-manager" }), expect.any(AbortSignal));
+    expect(cli.run).toHaveBeenCalledWith("codex-desktop", "continue chosen task", expect.objectContaining({ botId: "custom-manager" }), expect.any(AbortSignal), expect.any(Function), expect.any(Function), expect.any(Function), { threadId: "alpha" });
+    expect(JSON.stringify(requests.at(-1)!.messages)).toContain("continued alpha with prior context");
+  });
+
+  it("requires the normal approval for a Codex binding in Ask mode", async () => {
+    const cli = { list: () => [{ id: "codex", name: "Codex" }], run: vi.fn(), conversations: vi.fn() };
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "bind", type: "function", function: { name: "codex_threads", arguments: '{"application":"codex","action":"bind","threadId":"alpha"}' } }] }, "tool_calls") : stream({ content: "Binding was declined." });
+    const instance = fixture({ cliApps: cli });
+    const stop = instance.adapter.onEvent(event => { if (event.type === "request.opened" && event.requestId) void instance.adapter.respondToRequest(event.threadId, event.requestId, { behavior: "deny" }); });
+    try {
+      const { events } = await run(instance, { botId: "manager", approvalMode: "ask", ephemeral: true });
+      expect(events).toContainEqual(expect.objectContaining({ type: "request.opened", tool: "codex_threads" }));
+      expect(cli.conversations).not.toHaveBeenCalled();
+    } finally { stop(); }
+  });
+
+  it.each([{ guestConfined: true }, { toolScope: { deny: ["native:codex_threads"] } }])("keeps Codex conversation management inside the calling Bot's grants: %j", async constraints => {
+    const cli = { list: () => [{ id: "codex", name: "Codex" }], run: vi.fn(), conversations: vi.fn() };
+    await run(fixture({ cliApps: cli }), { ...constraints, ephemeral: true });
+    expect(JSON.stringify(requests[0].tools)).not.toContain('"name":"codex_threads"');
+    expect(cli.conversations).not.toHaveBeenCalled();
   });
 
   it.each(["permission", "question"] as const)("settles a forwarded CLI %s when the native request expires and refuses a late answer", async (requestType) => {

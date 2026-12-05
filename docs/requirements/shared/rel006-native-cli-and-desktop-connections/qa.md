@@ -111,3 +111,31 @@ node --experimental-strip-types .aibot-scratch/verify-tools/grok-build-20261205/
 ### 尚未验证的边界
 
 本机发现的是旧 Cursor 存储目录和既有 Grok CLI；未安装或升级新版 Desktop。新目录和 2.x 引擎行为由隔离程序替身覆盖，真实新版安装、真实账号登录／模型调用、厂商 GUI 内原有会话的互通没有实测。本次不新增 Desktop 原生项目列表、规划页面或既有聊天管理能力。完整 Windows 发布门禁、安装包验收和已安装应用更新不属于本次完成状态。
+
+## 2026-12-05 DSH Desktop 检测与启动兼容
+
+用户截图中的「未检测到桌面端内置引擎」来自已安装的 AI Bot v0.2.3-rc.1。本机 DeepSeek Harness 0.2.2-rc.5 安装完整，路径为 `C:\Users\henry\AppData\Local\Programs\DeepSeek Harness`，附带 `resources\runtime\cli\bin\dsh.cmd`。在普通 Node 下，已有扫描规则能找到它；在 Electron 43.7.9 的 Utility 和 Node 模式下，常规 `fs.statSync(app.asar)` 将归档根呈现为目录，原代码要求 `isFile()`，误判为不完整安装。
+
+同一判断在 `dsh.cmd` 启动解析中也存在，因此仅手动指定原启动器仍会受到影响。现在这两处共用物理归档文件判断：Electron 使用内置 `original-fs`，普通 Node 继续使用原文件系统；仍拒绝缺失归档以及实际名为 `app.asar` 的普通目录，保持安装完整性和 CLI／Desktop 来源边界。
+
+| 行为 | 修正前 | 修正后 |
+| --- | --- | --- |
+| Electron 自动发现 | 完整安装被排除，候选为空 | 找到本机安装附带的 `dsh.cmd` |
+| 启动解析 | 停留在不可直接 spawn 的 `.cmd` | 使用安装附带的 `DeepSeek Harness.exe`、原生 `cli.js` 和 `ELECTRON_RUN_AS_NODE=1` |
+| 普通 Node 及其它来源 | 既有文件与来源检查 | 保持，归档判断只替换上述两处 |
+
+- [x] 只读核对真实安装、版本、启动器和当前安装版的检测结果，保存修改前源码。
+- [x] 在自有 Electron Utility 进程中复现，再验证本机同一安装的检测与启动解析；探针正常退出。
+- [x] 增加真实 ASAR 的隔离回归，同时覆盖 Electron Utility 和 Node 模式、物理目录拒绝。
+- [x] 完成定向回归、类型、lint、生产服务构建及打包服务检查。
+- [x] 归档证据并同步需求入口与总表；未更改 DSH 安装、账户或当前运行应用的设置。
+
+| 验证 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 同一真实安装的 Electron 前后对照 | 修正前为空、修正后找到正确启动器，启动参数保留 | [修正前](evidence/dsh-discovery-20261205/before.json)、[修正后](evidence/dsh-discovery-20261205/after.json) |
+| 实际 DSH `--version` | 在独立 HOME、DSH_HOME 和 AppData 中返回 `0.2.2-rc.5`，凭据环境变量剔除 | [版本结果](evidence/dsh-discovery-20261205/version-result.json) |
+| 自动回归 | 5 文件、72 通过、0 失败；17 项按既有平台／启用条件跳过；新增真实 Electron 回归执行通过 | [原始结果](evidence/dsh-discovery-20261205/targeted-results.json) |
+| 完整打包服务／真实 Electron Utility | 自有数据、密封发现、显式指向本机 DSH，API 返回 `available` 和 `0.2.2-rc.5` | [结果](evidence/dsh-discovery-20261205/bundled-result.json) |
+| 静态及标准包验证 | 服务端类型、本次文件 lint、`build:server`、打包 smoke 全部通过 | [构建](evidence/dsh-discovery-20261205/build.log)、[打包 smoke](evidence/dsh-discovery-20261205/packaged-smoke.log) |
+
+自动发现的实际 Electron 前后对照与完整打包服务的显式路径验证分别记录，没有把密封夹具当成操作系统自动发现。只验证程序识别、启动解析和版本，没有发送模型任务或使用真实账户。没有运行完整 Windows 发行门禁、提交、推送或更新已安装应用；当前安装版仍须后续包含修复的版本才能生效，无需重装 DSH。原始工具和中间结果位于 `.aibot-scratch/verify-tools/dsh-discovery-20261205/` 与 `.aibot-scratch/verify-evidence/dsh-discovery-20261205/`。

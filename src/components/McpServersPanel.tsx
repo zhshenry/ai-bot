@@ -30,6 +30,7 @@ import { McpAppsSwitch } from "./McpAppsSwitch";
 import { Switch } from "./SettingsPrimitives";
 import { ClaudeCodeSwitches } from "./ClaudeCodeSwitches";
 import { HostedMcpIcon } from "./HostedMcpIcon";
+import { AppCatalogRow } from "./AppCatalogRow";
 import type { McpMessage } from "./McpResultBudgetField";
 import { McpServerEditor, type McpServerSubmission } from "./McpServerEditor";
 import { isRemoteMcpListing, type McpServerListing } from "./mcp-draft";
@@ -104,6 +105,9 @@ export interface HostedCardsProps {
   onConnections(connected: HostedConnections): void;
   /** Every server listed, for the Connected count. */
   onServers?(servers: McpServerListing[]): void;
+  onOpen?(app: HostedApp): void;
+  onOpenServer?(server: McpServerListing): void;
+  page?: boolean;
   /** Set in the Connected view: which of the person's own switched-on servers show as tiles beside the apps. */
   ownServers?: { shown(server: McpServerListing): boolean; manage(): void };
 }
@@ -626,29 +630,31 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
     const failed = error || (cardFailure?.id === app.id ? cardFailure.message : null) || (result && !result.ok ? result.error : null);
     const pending = busy !== null || signingIn !== null;
     const mine = busy === `hosted:${app.id}` || (server !== undefined && (signingIn === server.name || busy === `signout:${server.name}`));
-    return <div data-app-tile={app.id} className="flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40">
-      <div className="flex items-center gap-3">
-        <HostedMcpIcon app={app} />
+    if (hostedCards?.onOpen) return <AppCatalogRow id={app.id} name={app.label} icon={<HostedMcpIcon app={app} />} connected={connected} onOpen={() => hostedCards.onOpen!(app)} />;
+    const page = hostedCards?.page === true;
+    return <div data-app-tile={app.id} className={page ? "flex min-w-0 flex-col" : "flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40"}>
+      <div className={page ? "flex items-center gap-4" : "flex items-center gap-3"}>
+        <HostedMcpIcon app={app} large={page} />
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className="truncate text-[14px] font-semibold leading-5 text-ink">{app.label}</span>
+            <span className={page ? "min-w-0 break-words text-[20px] font-semibold leading-7 text-ink" : "truncate text-[14px] font-semibold leading-5 text-ink"}>{app.label}</span>
             {connected && <Check size={13} strokeWidth={2.5} className="shrink-0 text-success" aria-label={t("apps.connected")} />}
           </div>
-          <p className="truncate text-[13px] leading-[18px] text-ink-secondary" title={t(app.description)}>{t(app.description)}</p>
+          <p className={page ? "mt-1 text-[13px] leading-5 text-ink-secondary" : "truncate text-[13px] leading-[18px] text-ink-secondary"} title={t(app.description)}>{t(app.description)}</p>
         </div>
         {server && signingIn === server.name ? <button type="button" onClick={() => signInAbort.current?.abort()} className="inline-flex h-7 shrink-0 items-center rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink">{t("mcp.auth.cancel")}</button> :
-          <button type="button" aria-label={t(connected ? "hostedMcp.disconnect" : setupOpen ? "hostedMcp.cancelSetup" : "hostedMcp.connect", { service: app.label })}
+          <button type="button" data-app-connect={page && !connected && !setupOpen || undefined} aria-label={t(connected ? "hostedMcp.disconnect" : setupOpen ? "hostedMcp.cancelSetup" : "hostedMcp.connect", { service: app.label })}
             aria-expanded={("key" in app || app.oauth) && !connected ? setupOpen : undefined} aria-controls={setupOpen ? `hosted-${oauthSetupOpen ? "oauth" : "key"}-${app.id}` : undefined}
             disabled={pending || (servers !== null && !connected && (Boolean(server?.managedBy) || (restricted && !policy?.mcp.allowlist.length)))}
             onClick={(event) => {
               if (("key" in app || app.oauth) && !connected && !setupOpen) keySetupTrigger.current = event.currentTarget;
               void (servers === null ? load() : connected && server ? signOut(server, app) : keySetupOpen ? cancelKeySetup(app) : oauthSetupOpen ? cancelOauthSetup() : connectHosted(app));
             }}
-            className="inline-flex h-7 min-w-[64px] shrink-0 items-center justify-center gap-2 rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink hover:bg-raised-hover disabled:opacity-40">
+            className={page ? "ui-button shrink-0 rounded-full px-4" : "inline-flex h-7 min-w-[64px] shrink-0 items-center justify-center gap-2 rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink hover:bg-raised-hover disabled:opacity-40"}>
             {pending && (mine || busy === "load") && !setupOpen ? <Loader2 size={14} className="animate-spin" /> : servers === null ? t("connectors.action.retry") : setupOpen ? t("mcp.auth.cancel") : t(connected ? "connectors.disconnect" : "connectors.action.connect")}
           </button>}
       </div>
-      <div className="ps-[52px]">
+      <div className={page ? "mt-6 rounded-2xl border border-ink/10 p-4" : "ps-[52px]"}>
       {"key" in app && keySetupOpen && servers !== null && <form id={`hosted-key-${app.id}`} noValidate className="mt-2 flex flex-col items-start gap-2"
         onSubmit={(event) => { event.preventDefault(); void connectHosted(app); }}>
         <p id={`hosted-key-hint-${app.id}`} className="text-[12px] leading-relaxed text-ink-secondary">{t(app.key.hint ?? "hostedMcp.keySetupHint", { service: app.label })}</p>
@@ -690,19 +696,23 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
   }
 
   function renderOwnServer(server: McpServerListing, manage: () => void) {
+    const page = hostedCards?.page === true;
     const needsSignIn = isRemoteMcpListing(server) && server.auth === "needs-sign-in";
     const result = probe[server.name];
     const failure = result && !result.ok && !result.auth ? t("mcp.check.failed", { reason: failureReason(server, result) }) : null;
     const status = needsSignIn ? t("mcp.auth.needsSignIn") : server.offFor?.length ? t("mcp.offFor", { bots: server.offFor.map(botName).join(", ") }) : isRemoteMcpListing(server) ? server.url : [server.command, ...server.args].join(" ");
-    return <div key={server.name} data-app-tile={server.name} data-mcp-tile="" className="flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40">
-      <div className="flex items-center gap-3">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-[8px] bg-raised text-ink-secondary">{isRemoteMcpListing(server) ? <Globe size={19} /> : <ServerCog size={19} />}</div>
+    if (hostedCards?.onOpenServer) return <AppCatalogRow key={server.name} id={server.name} name={server.name}
+      icon={<div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-raised text-ink-secondary">{isRemoteMcpListing(server) ? <Globe size={19} /> : <ServerCog size={19} />}</div>}
+      connected={mcpServerConnected(server)} onOpen={() => hostedCards.onOpenServer!(server)} data-mcp-tile="" />;
+    return <div key={server.name} data-app-tile={server.name} data-mcp-tile="" className={page ? "flex min-w-0 flex-col" : "flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40"}>
+      <div className={page ? "flex items-center gap-4" : "flex items-center gap-3"}>
+        <div className={page ? "flex size-14 shrink-0 items-center justify-center rounded-2xl bg-raised text-ink-secondary" : "flex size-10 shrink-0 items-center justify-center rounded-[8px] bg-raised text-ink-secondary"}>{isRemoteMcpListing(server) ? <Globe size={page ? 26 : 19} /> : <ServerCog size={page ? 26 : 19} />}</div>
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className="truncate text-[14px] font-semibold leading-5 text-ink">{server.name}</span>
+            <span className={page ? "break-words text-[20px] font-semibold leading-7 text-ink" : "truncate text-[14px] font-semibold leading-5 text-ink"}>{server.name}</span>
             {mcpServerConnected(server) && <Check size={13} strokeWidth={2.5} className="shrink-0 text-success" aria-label={t("apps.connected")} />}
           </div>
-          <p className={cn("truncate text-[13px] leading-[18px]", needsSignIn ? "text-warning" : "text-ink-secondary")} title={status}>{status}</p>
+          <p className={cn(page ? "mt-1 break-all text-[13px] leading-5" : "truncate text-[13px] leading-[18px]", needsSignIn ? "text-warning" : "text-ink-secondary")} title={status}>{status}</p>
         </div>
         {signingIn === server.name
           ? <button type="button" onClick={() => signInAbort.current?.abort()} className="inline-flex h-7 shrink-0 items-center rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink">{t("mcp.auth.cancel")}</button>
@@ -711,7 +721,7 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
               {t(needsSignIn ? "mcp.auth.signIn" : "apps.mcp.manage")}
             </button>}
       </div>
-      <div className="ps-[52px]">
+      <div className={page ? "mt-6 rounded-2xl border border-ink/10 p-4" : "ps-[52px]"}>
         {failure && <p role="alert" className="mt-1.5 text-[12px] text-danger">{failure}</p>}
         {renderSignIn(server)}
         {servers && <AppBotAccess app={server.name} access={{ kind: "mcp", server, servers }} disabled={busy !== null || signingIn !== null} />}
@@ -733,7 +743,7 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
       );
     }
     return <>
-      {HOSTED_MCP_APPS.map((app) => <div key={app.id} className={hostedCards.shown(app.id) ? "contents" : "hidden"}>{renderHostedCard(app)}</div>)}
+      {HOSTED_MCP_APPS.filter(app => !hostedCards.page || hostedCards.shown(app.id)).map((app) => <div key={app.id} className={hostedCards.shown(app.id) ? "contents" : "hidden"}>{renderHostedCard(app)}</div>)}
       {own && servers?.filter((server) => server.enabled && ownMcpServer(server) && own.shown(server)).map((server) => renderOwnServer(server, own.manage))}
     </>;
   }

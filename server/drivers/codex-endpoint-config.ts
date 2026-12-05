@@ -4,6 +4,28 @@ export interface CodexEndpointConfig {
   models: string[];
 }
 
+export interface CodexConfig {
+  cli: string;
+  fullAuto: boolean;
+  authMode?: "chatgpt-plan";
+  managed?: CodexEndpointConfig;
+  endpoint?: CodexEndpointConfig;
+}
+
+export function decodeConfig(raw: unknown): CodexConfig {
+  const o = (raw ?? {}) as Record<string, unknown>;
+  if (o.authMode !== undefined && o.authMode !== "chatgpt-plan") throw new Error("Unknown Codex sign-in mode.");
+  if (o.authMode && o.managed) throw new Error("ChatGPT plan and Company billing cannot be combined.");
+  if (o.endpoint && (o.authMode || o.managed)) throw new Error("Direct API, ChatGPT plan and Company billing cannot be combined.");
+  return {
+    cli: typeof o.cli === "string" ? o.cli : "codex",
+    fullAuto: o.fullAuto === true,
+    ...(o.authMode === "chatgpt-plan" ? { authMode: "chatgpt-plan" as const } : {}),
+    ...(o.endpoint ? { endpoint: decodeRoutedCodexConfig(o.endpoint as object, "Direct API") } : {}),
+    ...(o.managed && typeof o.managed === "object" ? { managed: decodeRoutedCodexConfig(o.managed) } : {}),
+  };
+}
+
 export function decodeRoutedCodexConfig(raw: object, label = "Company"): CodexEndpointConfig {
   const value = raw as { url?: unknown; models?: unknown };
   if (typeof value.url !== "string" || !Array.isArray(value.models) || !value.models.length || value.models.some(model => typeof model !== "string" || !/^[\w][\w./+-]*$/.test(model))) {

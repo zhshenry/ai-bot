@@ -181,7 +181,7 @@ it("switching the workspace endpoint moves discovery and existing chats without 
     expect(received.filter((request) => request.provider === "first").map((request) => request.key))
       .not.toContain("Bearer fixture-second-key");
     expect(instances.find((instance: { instanceId: string }) => instance.instanceId === "openaiCompat").models.options)
-      .toEqual(["fixture-shared-model", "fixture-second-model"].map(id => ({ id, label: id, contextWindow: 128_000, imageInput: "unknown" })));
+      .toEqual(["fixture-shared-model", "fixture-second-model"].map(id => ({ id, label: id, contextWindow: 128_000, imageInput: "supported" })));
     await send(bot, "second provider reply");
     expect(received).toContainEqual({ provider: "second", path: "/v1/chat/completions", key: "Bearer fixture-second-key" });
 

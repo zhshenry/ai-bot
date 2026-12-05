@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "cli": "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1123.13983.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.exe",
+  "application": "codex-desktop",
+  "threadId": "01a2446c-a093-71e3-8892-18b7b9551310",
+  "nativeHome": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel006-conversations-20261205\\native-1796444298115\\home\\.codex",
+  "requests": 3,
+  "turns": 3,
+  "outputs": [
+    "context-blue-orchid:true;context-first:true",
+    "context-blue-orchid:true;context-first:true"
+  ],
+  "originalInstructionsPreserved": true,
+  "managerPersonaExcluded": true,
+  "externalActiveStatus": "notLoaded",
+  "externalActivityGloballyDetectable": false
+}

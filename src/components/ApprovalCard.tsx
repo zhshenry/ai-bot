@@ -22,6 +22,8 @@ import { mcpRequestActionLabel } from "@/lib/mcp-request-label";
 import { TriggerCard } from "./TriggerCard";
 import { CardHint } from "./CardHint";
 import { FolderAccessCard } from "./FolderAccessCard";
+import { botOperationReceipt } from "@/lib/operation-receipts";
+import { OperationReceiptCard } from "./OperationReceiptCard";
 
 interface ToolLabels {
   [tool: string]: LocaleKey;
@@ -460,6 +462,7 @@ export function ApprovalCard({
   if (!card) return null;
   if (card.folderAccess) return <FolderAccessCard key={card.requestId} card={card} />;
   if (cardAutomation(card)) return <TriggerCard card={card} threadId={threadId} />;
+  if (botOperationReceipt(message)) return <OperationReceiptCard messages={[message]} name={bot?.name ?? t("approval.someone")} threadId={threadId} />;
   const applied = card.autoApplied === true && card.answered === "allow" && !card.held
     ? appliedChange(card, bot?.name ?? t("approval.someone"))
     : undefined;

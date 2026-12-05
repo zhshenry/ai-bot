@@ -1,0 +1,21 @@
+
+> ai-bot@0.2.3-rc.1 build:server C:\Myself\vibe_coding\ai_bot
+> tsc -p tsconfig.server.build.json && node scripts/bundle-server.mjs
+
+
+  .aibot-scratch\build\server\index.js              19.9mb
+  .aibot-scratch\build\server\ai-bot.js              6.0mb
+  .aibot-scratch\build\server\pair-cli.js            5.9mb
+  .aibot-scratch\build\server\mcp-gate.js            1.4mb
+  .aibot-scratch\build\server\vps-container-mcp.js   1.3mb
+  ...and 23 more output files...
+
+Done in 1257ms
+
+  .aibot-scratch\build\server\mcp-server.js  63.4kb
+
+Done in 11ms
+
+  .aibot-scratch\build\server\prepare-cloudflared.js  10.1kb
+
+Done in 4ms

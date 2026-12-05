@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-05",
+  "kind": "Static design only",
+  "method": "Built-in ImageGen",
+  "references": [
+    "User supplied context summary screenshot",
+    "Existing CompactionChip fresh-start divider and retained reference screenshot",
+    "Companion operation receipt mockups"
+  ],
+  "images": [
+    {
+      "file": "collapsed.png",
+      "width": 1487,
+      "height": 1058,
+      "sha256": "302ecc2d6000b72eccede6316704d54e6a4ba40a728fd2b0da087748a7191156"
+    },
+    {
+      "file": "expanded.png",
+      "width": 1374,
+      "height": 1145,
+      "sha256": "2f18fe646ebe6b0b367ba4211530b95f431647eb7ae37d17e310c9e054a6e8f8"
+    },
+    {
+      "file": "before.png",
+      "width": 1766,
+      "height": 428,
+      "sha256": "00ccc29be9ee8ac4830dd588e6d8a43a93183daf3c3b5fc9791382cbb2c58d3b"
+    }
+  ],
+  "brokenLinks": []
+}

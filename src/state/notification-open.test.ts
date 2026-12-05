@@ -42,6 +42,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const requests: Array<{ path: string; body?: string }> = [];
 let server: BotAnnouncement;
 let firstBot = "other";
+let continuousOnly = false;
 let state: AppState;
 let dispatch: (action: Action) => void;
 
@@ -81,6 +82,7 @@ beforeAll(() => {
     }
     const switched = path.match(/^\/api\/bots\/scout\/tasks\/([\w-]+)/);
     if (switched && init?.method === "POST") {
+      if (continuousOnly && switched[1] !== server.mainThreadId) return Promise.resolve(json({ error: "历史记录只读，请返回 Bot 的持续聊天。", threadId: server.mainThreadId }, 409));
       if (!server.tasks!.some((task) => task.threadId === switched[1])) return Promise.resolve(json({ error: "no such task" }, 404));
       // Like store.switchTask: announce the switch, then answer with the snapshot taken then.
       server = { ...server, threadId: switched[1]! };
@@ -113,6 +115,7 @@ async function launch() {
 }
 beforeEach(async () => {
   firstBot = "other";
+  continuousOnly = false;
   await launch();
   expect(state.selectedId).toBe("other");
   expect(server.threadId).toBe("left-behind");
@@ -140,6 +143,19 @@ async function followNotification() {
 }
 
 describe("following a notification", () => {
+  it.each([false, true])("returns an old notification to the continuous chat without a red error (threads shown: %s)", async (shown) => {
+    continuousOnly = true;
+    await threadsShown(shown);
+    await followNotification();
+    expect(scoutNow().threadId).toBe("main-chat");
+    expect(state.error).toBeNull();
+    expect(state.notice?.kind).toBe("note");
+    expect(sent().filter((request) => request.startsWith("/api/bots/scout/tasks/"))).toHaveLength(2);
+    expect(unread("finished")).toBe(true);
+    expect(unread("left-behind")).toBe(true);
+    expect(sent().some((request) => request.startsWith("/api/bots/scout/messages"))).toBe(false);
+  });
+
   it("opens its thread by the switch alone while threads are hidden, leaving the reply the bot was left on unread", async () => {
     await threadsShown(false);
     await followNotification();
@@ -201,28 +217,44 @@ describe("opening a bot with threads hidden", () => {
       .toEqual(expect.arrayContaining(["left-behind", "finished"]));
   });
 
-  it("lands on a search hit in another thread by the switch alone, with the whole thread", async () => {
+  it("returns a historical search hit through guarded navigation without focusing the wrong chat", async () => {
+    continuousOnly = true;
     await threadsShown(false);
     await landOnSearchHit({
       botId: "scout", name: "Scout", threadId: "finished", messageId: "hit", role: "bot", kind: "text", at: 3,
       snippet: "the side job is done", matchStart: 4, matchLength: 8, onActivePath: true,
     }, state, dispatch, false);
     await settle();
-    expect(sent().filter((request) => request.startsWith("/api/bots/scout/tasks/"))).toEqual(["/api/bots/scout/tasks/finished {}"]);
-    expect(reads()).toEqual(["finished"]);
+    expect(sent().filter((request) => request.startsWith("/api/bots/scout/tasks/"))).toEqual(["/api/bots/scout/tasks/finished {}", "/api/bots/scout/tasks/main-chat {}"]);
+    expect(scoutNow().threadId).toBe("main-chat");
+    expect(unread("finished")).toBe(true);
     expect(unread("left-behind")).toBe(true);
-    expect(state.focusMessage).toMatchObject({ threadId: "finished", messageId: "hit" });
+    expect(state.focusMessage).toBeNull();
   });
 });
 
 describe("a click on a bot's message", () => {
-  it("lands from a row on the unread thread its dot is about, and reads only that thread", async () => {
+  it("returns an inbox origin to its bot's continuous chat and preserves the old record", async () => {
+    continuousOnly = true;
+    await threadsShown(false);
+    flushSync(() => {
+      openThread(dispatch, { botId: "scout", threadId: "finished" }, state, false);
+      dispatch({ type: "focusMessage", threadId: "finished", messageId: "old-card" });
+    });
+    await settle();
+    expect(scoutNow().threadId).toBe("main-chat");
+    expect(state.error).toBeNull();
+    expect(state.notice?.kind).toBe("note");
+    expect(scoutNow().tasks?.some((task) => task.threadId === "finished")).toBe(true);
+  });
+  it("opens the continuous chat from a bot row while keeping background replies unread", async () => {
     await threadsShown(false);
     flushSync(() => openBotRow(dispatch, scoutNow(), false, false));
     await settle();
     expect(state.selectedId).toBe("scout");
-    expect(scoutNow().threadId).toBe("finished");
-    expect(reads()).toEqual(["finished"]);
+    expect(scoutNow().threadId).toBe("main-chat");
+    expect(reads()).toEqual([]);
+    expect(unread("finished")).toBe(true);
     expect(unread("left-behind")).toBe(true);
   });
 

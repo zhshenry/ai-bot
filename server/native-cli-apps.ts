@@ -3,34 +3,83 @@ import type { AnyProviderDriver, DriverCreateInput, InstanceConfigMap, RuntimeEv
 import type { ChatToolResult } from "./drivers/chat-mcp-tools.ts";
 import { createNativeCliInstance } from "./native-cli-provider.ts";
 import { nativeAppPrograms } from "./native-apps.ts";
+import { assertCodexConversationIdle, codexBindings, codexConversationSource, lockCodexConversation, readCodexConversations, setCodexBinding, type CodexConversation, type CodexConversationQuery } from "./codex-conversations.ts";
 
 type Request = Extract<RuntimeEvent, { type: "request.opened" }>;
 export type NativeCliActivity = (Extract<RuntimeEvent, { type: "item.started" | "item.completed" }> & { itemType: "tool"; itemId: string }) | Extract<RuntimeEvent, { type: "runtime.notice" | "runtime.error" }>;
 export interface NativeCliApps {
   list(): Array<{ id: string; name: string }>;
+  conversations?(query: CodexConversationQuery, parent: SendTurnInput, signal: AbortSignal): Promise<ChatToolResult>;
   run(id: string, task: string, parent: SendTurnInput, signal: AbortSignal,
     answer: (request: Request) => Promise<{ behavior: "allow" | "deny" | "answer"; message?: string }>,
     settled?: (request: Extract<RuntimeEvent, { type: "request.resolved" }>) => void,
-    activity?: (event: NativeCliActivity) => void): Promise<ChatToolResult>;
+    activity?: (event: NativeCliActivity) => void, conversation?: { threadId: string }): Promise<ChatToolResult>;
 }
 
 export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor: (kind: string) => AnyProviderDriver | undefined): NativeCliApps {
+  const connected = (id: string) => {
+    const definition = NATIVE_APPS.find(cli => cli.instanceId === id);
+    if (!definition) throw new Error("Choose a registered CLI application and provide its task.");
+    const entry = configs()[id], driver = entry && driverFor(entry.driver);
+    if (!entry || entry.cliConnected !== true || entry.enabled === false || !driver || entry.driver !== definition.driverKind || !isNativeConnection(entry.driver, entry.config)) throw new Error("This CLI application is not connected. Connect it in Apps before delegating work.");
+    const input = { instanceId: id, displayName: definition.name, environment: entry.environment ?? {}, enabled: true,
+      nativeConfig: true, config: driver.decodeConfig(entry.config) } as DriverCreateInput<{ cli: string }>;
+    input.config = { ...input.config, cli: nativeAppPrograms(definition, input.config.cli, input.environment)[0] ?? "" };
+    return { definition, driver, input };
+  };
+  const codex = (id: string, parent: SendTurnInput) => {
+    if (parent.guestConfined || !parent.botId) throw new Error("Codex conversations require a local Bot identity outside a confined guest turn.");
+    const connection = connected(id);
+    if (connection.definition.driverKind !== "codex") throw new Error("Existing conversation management is available for Codex CLI and Codex Desktop only.");
+    return { ...connection, source: codexConversationSource(connection.input.environment), botId: parent.botId };
+  };
   return {
     list: () => NATIVE_APPS.filter((cli) => {
       const entry = configs()[cli.instanceId];
       return entry?.cliConnected === true && entry.enabled !== false && entry.driver === cli.driverKind && isNativeConnection(entry.driver, entry.config) && driverFor(entry.driver);
     }).map(({ instanceId, name }) => ({ id: instanceId, name })),
-    async run(id, task, parent, signal, answer, settled, activity) {
-      if (parent.guestConfined) throw new Error("CLI applications cannot run in a confined guest turn.");
-      const definition = NATIVE_APPS.find((cli) => cli.instanceId === id);
-      if (!definition || !task.trim()) throw new Error("Choose a registered CLI application and provide its task.");
-      const entry = configs()[id], driver = entry && driverFor(entry.driver);
-      if (!entry || entry.cliConnected !== true || entry.enabled === false || !driver || entry.driver !== definition.driverKind || !isNativeConnection(entry.driver, entry.config)) throw new Error("This CLI application is not connected. Connect it in Apps before delegating work.");
+    async conversations(query, parent, signal) {
+      const { input, source, botId } = codex(query.application, parent);
       signal.throwIfAborted();
-      const input = { instanceId: id, displayName: definition.name, environment: entry.environment ?? {}, enabled: true,
-        nativeConfig: true, config: driver.decodeConfig(entry.config) } as DriverCreateInput<{ cli: string }>;
-      input.config = { ...input.config, cli: nativeAppPrograms(definition, input.config.cli, input.environment)[0] ?? "" };
-      const instance = await createNativeCliInstance(input, driver, driverFor);
+      let data: unknown;
+      if (query.action === "bindings") data = { threads: codexBindings(botId, query.application, source) };
+      else if (query.action === "unbind") {
+        const bound = codexBindings(botId, query.application, source).find(thread => thread.id === query.threadId);
+        if (!bound) throw new Error("This Codex conversation is not bound to this Bot.");
+        setCodexBinding(botId, query.application, source, bound, false);
+        data = { unbound: bound.id };
+      } else {
+        data = await readCodexConversations(input.config.cli, input.environment, { ...query, action: query.action === "bind" ? "inspect" : query.action }, signal);
+        signal.throwIfAborted();
+        if (query.action === "bind") {
+          const thread = data as CodexConversation;
+          assertCodexConversationIdle(thread);
+          if (codex(query.application, parent).source !== source) throw new Error("The Codex history source changed. List conversations again before binding.");
+          setCodexBinding(botId, query.application, source, thread, true);
+          data = { bound: thread };
+        }
+      }
+      return { ok: true, text: JSON.stringify(data) };
+    },
+    async run(id, task, parent, signal, answer, settled, activity, conversation) {
+      if (parent.guestConfined) throw new Error("CLI applications cannot run in a confined guest turn.");
+      if (!task.trim()) throw new Error("Choose a registered CLI application and provide its task.");
+      const { definition, driver, input } = connected(id);
+      signal.throwIfAborted();
+      let nativeThread: CodexConversation | undefined, nativeSource: string | undefined, unlock = () => {};
+      if (conversation) {
+        const { source, botId } = codex(id, parent);
+        nativeSource = source;
+        if (!codexBindings(botId, id, source).some(thread => thread.id === conversation.threadId)) throw new Error("Bind this exact Codex conversation to this Bot before continuing it.");
+        unlock = lockCodexConversation(source, conversation.threadId);
+        try {
+          nativeThread = await readCodexConversations(input.config.cli, input.environment, { action: "inspect", threadId: conversation.threadId }, signal);
+          signal.throwIfAborted();
+          assertCodexConversationIdle(nativeThread!);
+          if (codex(id, parent).source !== source || !codexBindings(botId, id, source).some(thread => thread.id === conversation.threadId)) throw new Error("The Codex source or binding changed before continuation. Bind the conversation again.");
+        } catch (error) { unlock(); throw error; }
+      }
+      const instance = await createNativeCliInstance(input, driver, driverFor).catch(error => { unlock(); throw error; });
       const threadId = crypto.randomUUID();
       let unsubscribe = () => {}, output = "", notice = "";
       let cancelled!: () => void;
@@ -55,18 +104,23 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
           if (event.type === "turn.completed") resolve(event);
         });
         signal.addEventListener("abort", abort, { once: true });
+        const current = connected(id);
+        if (current.input.config.cli !== input.config.cli || (nativeThread && codexConversationSource(current.input.environment) !== nativeSource)) throw new Error("The CLI connection changed before dispatch. Check the selected source and try again.");
+        signal.throwIfAborted();
         await instance.adapter.sendTurn({ ...parent, threadId, text: task, model: undefined, effort: undefined, variant: undefined,
-          resumeCursor: undefined, sessionReset: true, ephemeral: true, startupRecovery: false, engineAdmission: undefined,
+          resumeCursor: undefined, codexExistingThread: undefined, sessionReset: true, ephemeral: true, startupRecovery: false, engineAdmission: undefined,
           transcript: undefined, recoveryText: undefined, botSettingsFile: undefined,
           integrations: { ...parent.integrations, agents: undefined, hooks: undefined },
           system: `You are the ${definition.name} application called by a Pi Agent. Complete only this delegated task and report actual changes, results, and any unfinished work. The calling Pi Agent owns the conversation and memory.`,
           systemStable: undefined, systemVolatile: undefined, systemRoster: undefined,
+          ...(nativeThread ? { resumeCursor: nativeThread.id, sessionReset: false, ephemeral: false, cwd: nativeThread.cwd,
+            codexExistingThread: { modelProvider: nativeThread.modelProvider, model: nativeThread.model! }, system: undefined, integrations: undefined } : {}),
         });
         if (signal.aborted) await instance.adapter.interruptTurn(threadId);
         const completed = await Promise.race([done, cancellation]);
         if (!completed) return { ok: false, text: [output, "The CLI task was interrupted. Check its state before retrying."].filter(Boolean).join("\n\n") };
         return { ok: completed.ok && !signal.aborted, text: [output, notice].filter(Boolean).join("\n\n") || (completed.ok ? "The CLI task completed without text output." : notice || "The CLI task stopped without a successful result. Check its state before retrying.") };
-      } finally { signal.removeEventListener("abort", abort);unsubscribe();await instance.dispose(); }
+      } finally { signal.removeEventListener("abort", abort);unsubscribe();try { await instance.dispose(); } finally { unlock(); } }
     },
   };
 }

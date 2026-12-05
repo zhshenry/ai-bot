@@ -1,0 +1,17 @@
+{
+  "viewport": {
+    "width": 520,
+    "height": 950
+  },
+  "state": "Receipt is partly undone after the real undo test",
+  "checks": {
+    "sidebarAnimationSettled": true,
+    "receiptUnobscured": true,
+    "summaryUnobscured": true,
+    "controlsClickable": true,
+    "noHorizontalOverflow": true,
+    "originalSummaryMessagesUnchanged": true,
+    "draftPreserved": true
+  },
+  "errors": []
+}

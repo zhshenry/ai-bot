@@ -99,13 +99,13 @@ describe("Pi model connections", () => {
       driverKind: "pi-agent", models: { options: [{ id: "model-a" }, { id: "model-b" }] }, modelConnection: { hasKey: true } });
   });
 
-  it("persists image input per model and keeps undeclared models unknown", async () => {
+  it("persists image input per model and enables undeclared models by default", async () => {
     const { save, call, cfg } = await connections();
     const body = { displayName: "Images", url: "http://127.0.0.1:54321/v1", models: ["vision", "text", "new-model"], imageInput: { vision: "supported", text: "unsupported" } };
     expect((await save(body)).status).toBe(200);
     expect(cfg.instances!["pi-agent"].config).toMatchObject({ imageInput: body.imageInput });
     const instance = (await call("GET", "/api/instances")).instances.find((row: { instanceId: string }) => row.instanceId === "pi-agent");
-    expect(instance.models.options).toMatchObject([{ id: "vision", imageInput: "supported" }, { id: "text", imageInput: "unsupported" }, { id: "new-model", imageInput: "unknown" }]);
+    expect(instance.models.options).toMatchObject([{ id: "vision", imageInput: "supported" }, { id: "text", imageInput: "unsupported" }, { id: "new-model", imageInput: "supported" }]);
     expect(instance.modelConnection.imageInput).toEqual(body.imageInput);
     expect((await save({ ...body, instanceId: "pi-agent", imageInput: { vision: "maybe" } })).status).toBe(400);
     expect((await save({ ...body, instanceId: "pi-agent", models: ["text"], imageInput: body.imageInput })).status).toBe(200);

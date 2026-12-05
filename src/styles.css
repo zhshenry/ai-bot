@@ -1825,6 +1825,14 @@ body {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+[data-app-detail] [data-app-connect] {
+  min-height: 36px;
+  padding-inline: 20px;
+  border-color: transparent;
+  border-radius: 9999px;
+  background: var(--color-ink);
+  color: var(--color-app);
+}
 @media (forced-colors: active) {
   .glass-surface,
   .glass-surface.apps-surface,

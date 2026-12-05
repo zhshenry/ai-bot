@@ -133,7 +133,7 @@ describe("the organization library in the real renderer", () => {
     // The bot's panel: where it came from on Bot settings, the organization's skills on Library → Skills.
     // The gear is visible to the browser while the panel is still sliding in.
     await expect.poll(async () => {
-      const settings = await ui("eval", "--js", "Boolean(document.querySelector('[data-panel-gear][aria-current=page]'))");
+      const settings = await ui("eval", "--js", "Boolean(document.querySelector('[data-panel-tab=settings][aria-selected=true]'))");
       if (settings.result === true) return true;
       await click("Bot settings");
       return false;

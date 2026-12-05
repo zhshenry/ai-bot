@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-05",
+  "kind": "Static design proposal; no product implementation or runtime approval",
+  "method": "Built-in ImageGen; three states of one card design",
+  "targetDimensions": "1440 x 1024 requested; actual generated dimensions recorded per file",
+  "references": [
+    "before.png",
+    "../../../rel009-bot-profile-and-collaboration-permissions/evidence/operation-receipts-20261205/receipts-collapsed.png"
+  ],
+  "visualReview": [
+    "Pending: requester, purpose and full real permission scope are visible, with Reject and Allow once.",
+    "Allowed: no approval or revoke buttons; scope and three-record disclosure remain visible.",
+    "Expanded: three independent Allowed states, with raw parameters only under the third record.",
+    "Generated layout is a visual reference, not pixel measurement or interaction acceptance."
+  ],
+  "files": [
+    {
+      "file": "pending.png",
+      "source": "C:\\Users\\henry\\.codex\\generated_images\\01a2355a-1570-70b2-8b52-4ed25e34141a\\exec-3f01c34b-6a21-4469-8d1b-3c985dcb591c.png",
+      "width": 1487,
+      "height": 1058,
+      "bytes": 1091137,
+      "sha256": "895bc3ffafdbd183497ccd2119dfc51cf812d3ff4d1722017444de0d7b598480"
+    },
+    {
+      "file": "allowed.png",
+      "source": "C:\\Users\\henry\\.codex\\generated_images\\01a2355a-1570-70b2-8b52-4ed25e34141a\\exec-efe96397-610b-46da-bdc7-b23ac862690e.png",
+      "width": 1487,
+      "height": 1058,
+      "bytes": 1158697,
+      "sha256": "751a1ee5909c4be651aa1172031c5979932cb139897196bb9986def26b19b397"
+    },
+    {
+      "file": "expanded.png",
+      "source": "C:\\Users\\henry\\.codex\\generated_images\\01a2355a-1570-70b2-8b52-4ed25e34141a\\exec-61f8accd-ff3b-4ada-9c3e-4d39f83b941e.png",
+      "width": 1487,
+      "height": 1058,
+      "bytes": 1218744,
+      "sha256": "28286e06e05d5c9520e4dafbcf852d07bb2d7516b13b485e0b06deac1dca60bd"
+    },
+    {
+      "file": "before.png",
+      "source": "C:\\Users\\henry\\AppData\\Local\\Temp\\codex-clipboard-58d0eaf6-d2f4-43df-8562-8621f220c865.png",
+      "width": 2316,
+      "height": 1738,
+      "bytes": 502531,
+      "sha256": "60e0a0736c19d45397f951afec29faefbab261fa6d37913a500ff3ae3a564068"
+    }
+  ],
+  "linkCheck": {
+    "checked": 17,
+    "broken": []
+  }
+}

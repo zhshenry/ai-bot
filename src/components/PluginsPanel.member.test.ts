@@ -9,6 +9,7 @@ vi.mock("@/state/store", () => ({
   useStore: () => ({ state: { pluginsSurface: "apps", bots: [], instances: [] }, dispatch: vi.fn() }),
 }));
 vi.mock("./McpServersPanel", () => ({ McpServersPanel: () => null }));
+vi.mock("@/state/api", () => ({ api: vi.fn(() => Promise.reject(refused)) }));
 vi.mock("./XCard", () => ({ X_CARD_SEARCH: "x", XCard: () => null }));
 
 const { PluginsPanel } = await import("./PluginsPanel");
@@ -24,7 +25,9 @@ it("keeps email retryable without exposing forbidden-request internals or loadin
   await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
   const text = host.textContent ?? "";
   expect(text).toContain("Email");
-  expect(text).toContain("Retry");
+  expect(text).not.toContain("Retry");
+  await act(async () => host.querySelector<HTMLButtonElement>('[data-app-tile="email"]')!.click());
+  expect(host.querySelector("[data-app-detail]")!.textContent).toContain("Retry");
   expect(host.querySelector('[data-native-card="email"]')).not.toBeNull();
   expect(host.querySelectorAll('[data-native-card]')).toHaveLength(1);
   expect(text).not.toContain("credential store");

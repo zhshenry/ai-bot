@@ -1,0 +1,29 @@
+{
+  "code": 0,
+  "electron": "43.7.9",
+  "local": "C:\\Users\\henry\\AppData\\Local",
+  "files": [
+    {
+      "path": "C:\\Users\\henry\\AppData\\Local\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe",
+      "file": true,
+      "directory": false
+    },
+    {
+      "path": "C:\\Users\\henry\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\app.asar",
+      "file": false,
+      "directory": true
+    },
+    {
+      "path": "C:\\Users\\henry\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin\\dsh.cmd",
+      "file": true,
+      "directory": false
+    }
+  ],
+  "candidates": [],
+  "resolved": {
+    "command": "C:\\Users\\henry\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin\\dsh.cmd",
+    "args": [
+      "--version"
+    ]
+  }
+}

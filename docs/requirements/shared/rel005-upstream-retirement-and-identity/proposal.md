@@ -1,5 +1,35 @@
 # REL005 · 上游残留退役与 AI Bot 身份统一
 
+## 本机授权与工具审批卡片
+
+2026-12-05，用户要求先为聊天中的本机授权与工具审批设计方案和高保真。沿用现有操作回执卡，突出申请人、用途及真实权限范围；已处理记录按可靠来源整理，工具名和 JSON 在详情中读取。“已允许”只表示审批决定，执行结果仍由 Bot 的正常回复说明。待审批动作、原请求身份和权限范围保持原约束，不新增批量允许、始终允许或权限撤销。
+
+本轮已完成方案及待授权、已允许收起、详情展开三张高保真，等待用户确认设计；尚未实现、隔离验收、更新安装版或发布。见[方案与高保真](design/computer-approval-cards-20261205.md)及[任务](tasks.md#本机授权与工具审批卡片设计)。
+
+## Bot 设置并入「详情」标签
+
+2026-12-05，按用户两张截图将原 Bot 设置直接并入资料面板，在「动态」左侧新增「详情」，默认进入该页签。复用头像、姓名、页签条与现有设置表单，移除顶部独立齿轮和设置内页的返回层级；动态、资料库和电脑保留原内容。旧设置、角色设定和权限入口跳转到详情及对应卡片，不新增设置副本或迁移数据。
+
+本地实现与专项隔离验收完成：四个标签顺序正确，默认展示设置且没有独立齿轮；角色设定、审批、回复风格和更多设置复用原组件及保存方式，旧定位、内部页返回及 Escape 通过对应检查。基线面板检查的两条上一轮文案断言已随四页签同步。任务见[清单](tasks.md#bot-设置并入详情标签)。
+
+- `pnpm exec vitest run src/components/bot-panel src/components/BotSettingsDialog.library.test.ts src/components/language-switch.render.test.ts src/components/settings/settings-places.test.ts`：20 文件 131 项通过；最终标签间距修改后三文件 55 项复查通过。前端 `pnpm exec tsc -b`、变更 TS／TSX 的 `oxlint --deny-warnings` 及补丁格式检查通过。
+- `node --experimental-strip-types scripts/control-ai-bot.ts ui launch` 启动专属隔离夹具：1360×1000、600×1000，中英文与深浅主题共八组显示及标签边界检查通过；实际完成角色设定编辑器打开／完成、更多设置展开／收起、职务和回复风格保存并经夹具 API 回读，原审批等级保持不变。四页签切换和详情子页返回通过，页面控制台无错误。已查看桌面及窄窗截图；临时结果与截图位于 `.aibot-scratch/verify-evidence/bot-details-tab/`。Browser 插件未提供，使用仓库既有隔离 Chrome 驱动。
+- 语言目录结构、占位符和本次三个文案键的源哈希通过；完整 `node scripts/generate-locale.mjs --check` 仍报告范围外的 `apps.subtitle` 源哈希未同步，本轮未修改该应用文案。回归输出有 localhost:3000 拒绝连接和 happy-dom iframe 限制提示，但用例均通过；不将这些提示当作真实应用验证。CI 现有 `src/` 选择涵盖 renderer 与 UI smoke，本轮未改流水线或打包契约。
+
+仅本地实现及隔离验收，完整候选 Windows 门禁、打包、已安装应用验收和发布未执行。
+
+## Bot 面板「动态」命名
+
+2026-12-05，按用户截图将 Bot 面板首个标签从「详情」改为「动态」（Activity），同步打开面板的提示与 Bot 可读取的设置导航。验收目标是中英文显示一致，原页签切换及内容入口仍可使用；内部页签标识继续使用 `details`，无需迁移数据。
+
+文案与导航已修改，`node scripts/generate-locale.mjs --check` 与 `pnpm exec vitest run src/components/bot-panel/page-registry.test.ts src/components/settings/settings-places.test.ts` 通过（21 项）。隔离 Chrome 实际验证中英文标签、1360×900 桌面和 600×900 窄窗中的资料库／动态切换；无页面错误或 Vite 错误覆盖层，中文截图已查看。Browser 插件未提供，使用仓库现有隔离 UI 驱动；临时结果和截图位于 `.aibot-scratch/verify-evidence/bot-activity-rename/`。仅本地修改，未打包或发布。任务见 [命名清单](tasks.md#bot-面板动态命名)。
+
+## 通知与收件箱旧会话导航修复
+
+2026-12-05，用户确认「历史记录只读」红条主要出现在点击通知或收件箱内容后。普通 Bot 入口固定打开持续聊天；旧事项跳转被服务端以 409 拒绝时，前端只按返回的正确 threadId 回退一次，保留历史、草稿及原事项的答复／授权身份。离开原入口后的迟到响应不抢回聊天或弹出旧错误；真实连接失败仍明确报告。只修导航，不放宽服务端历史写入保护，不创建历史阅读器。
+
+本地实现与专项隔离验收完成：相关 10 文件 131 项通过，前后端类型、范围内 Lint、语言校验及生产前端构建通过。真实隔离页面验证收件箱／设备通知入口、草稿、原文保留和迟到响应；通知传输与设备通知使用夹具替身。完整 Windows、已安装应用与发布未验证；全局文件大小检查的并行驱动改动单独记录。见[验收记录](continuous-chat-navigation-20261205.md)与[任务](tasks.md#通知与收件箱旧会话导航修复)。
+
 2026-12-03 发布状态：本轮上游能力退役、身份统一及界面调整已随 v0.2.1 发布；完整 Windows、真实安装及跨版本更新通过。补充旧 renderer 套件迁移和外部能力验收不计为已通过。见 [v0.2.1 最终发行结果](../rel002-release-and-issue-workflow/release-v0.2.1-20261202.md#v021-最终发行结果2026-12-03)。
 
 最新推送保护及大小限制修复见[2026-11-30 后续验收](gate-repair-20261130.md)，Pi 上下文、当前权限和回归迁移见 [Pi 专项](pi-regression-20261130.md)；完整 Windows 与安装状态分别记录。

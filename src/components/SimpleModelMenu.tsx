@@ -77,7 +77,7 @@ export function FavoriteStar({ instanceId, model, name }: { instanceId: string; 
 function MenuModel({ instance, row, onPick }: { instance: InstanceInfo; row: MenuModelRow; onPick: SimpleMenuActions["onPick"] }) {
   const { option } = row;
   const reason = row.blocked ? t(option.needsCliUpdate ? "chat.claudeUpdate.offer" : "model.orgBlocked") : undefined;
-  const imageInput = instance.driverKind === PI_AGENT_DRIVER ? t(`piAgent.imageInput.${option.imageInput ?? "unknown"}`) : undefined;
+  const imageInput = instance.driverKind === PI_AGENT_DRIVER ? t(`piAgent.imageInput.${option.imageInput === "unsupported" ? "unsupported" : "supported"}`) : undefined;
   return (
     <div className="group/model relative">
     <button

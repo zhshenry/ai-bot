@@ -5,8 +5,8 @@ import { BOT_SECTIONS } from "../bot-settings/sections";
 import { isPanelPage, PAGE_IDS, PAGES, PANEL_TABS, sectionTarget, PANEL_PAGES, TAB_LABEL } from "./page-registry";
 
 describe("the bot panel's page registry", () => {
-  it("has three tabs: Details, Library and Computer", () => {
-    expect(PANEL_TABS).toEqual(["details", "library", "computer"]);
+  it("has four tabs: Details, Activity, Library and Computer", () => {
+    expect(PANEL_TABS).toEqual(["settings", "details", "library", "computer"]);
   });
 
   it("lands every settings section on a tab, and on a Simple page that lives on that tab", () => {
@@ -21,20 +21,20 @@ describe("the bot panel's page registry", () => {
   });
 
   it.each([
-    ["overview", { tab: "details" }], ["identity", { tab: "details" }],
-    ["soul", { tab: "details", page: "settings", anchor: "instructions", editInstructions: true }],
+    ["overview", { tab: "settings" }], ["identity", { tab: "settings" }],
+    ["soul", { tab: "settings", anchor: "instructions", editInstructions: true }],
     ["skills", { tab: "details", page: "skills" }], ["memory", { tab: "details", page: "memory" }], ["routines", { tab: "details", page: "routines" }],
-    ["access", { tab: "computer" }], ["model", { tab: "details", anchor: "model" }], ["permissions", { tab: "details", page: "settings", anchor: "approval" }],
-    ["voice", { tab: "details", page: "settings", anchor: "more" }], ["visibility", { tab: "details", page: "visibility" }], ["history", { tab: "details", page: "settings", anchor: "more" }], ["usage", { tab: "details" }], ["slack", { tab: "details", page: "settings", anchor: "more" }],
+    ["access", { tab: "computer" }], ["model", { tab: "details", anchor: "model" }], ["permissions", { tab: "settings", anchor: "approval" }],
+    ["voice", { tab: "settings", anchor: "more" }], ["visibility", { tab: "settings", page: "visibility" }], ["history", { tab: "settings", anchor: "more" }], ["usage", { tab: "details" }], ["slack", { tab: "settings", anchor: "more" }],
   ] as const)("sends a %s link to %o", (section, target) => {
     expect(sectionTarget(section)).toEqual(target);
   });
 
-  it("draws the Simple pages on their tabs: settings on Details, what it keeps on Library, where it works on Computer", () => {
+  it("keeps settings links on Details, records on Activity, and environments on Computer", () => {
     expect(PANEL_PAGES).toEqual(["settings", "routines", "visibility", "memory", "skills", "execution", "browser", "where"]);
     const home = Object.fromEntries(PANEL_PAGES.map((page) => [page, PAGES[page].home]));
     expect(home).toEqual({
-      settings: "details", routines: "details", visibility: "details",
+      settings: "settings", routines: "details", visibility: "settings",
       memory: "details", skills: "details", execution: "details",
       browser: "computer", where: "computer",
     });
@@ -51,7 +51,7 @@ describe("the bot panel's page registry", () => {
       if (PAGES[id].intro) expect(keys[PAGES[id].intro], id).toBeTruthy();
     }
     for (const tab of PANEL_TABS) expect(keys[TAB_LABEL[tab]]).toBeTruthy();
-    expect(PANEL_TABS.map((tab) => keys[TAB_LABEL[tab]])).toEqual(["Details", "Library", "Computer"]);
+    expect(PANEL_TABS.map((tab) => keys[TAB_LABEL[tab]])).toEqual(["Details", "Activity", "Library", "Computer"]);
     expect(keys[PAGES.settings.title]).toBe("Bot settings");
   });
 });

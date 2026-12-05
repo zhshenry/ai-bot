@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-05",
+  "timezone": "Asia/Shanghai",
+  "branch": "dev",
+  "baseCommit": "f96de2fd2",
+  "scope": "Uncommitted historical notification and inbox navigation repair",
+  "recordType": "Summary of observed command outputs and browser-results.json; not a raw test log",
+  "targetedTests": {
+    "runner": "node node_modules/vitest/vitest.mjs run",
+    "files": [
+      "src/state/thread-navigation.test.ts",
+      "src/state/chat-switch-page.test.ts",
+      "src/state/switch-bot-chat.test.ts",
+      "src/state/notification-open.test.ts",
+      "src/lib/focus-message.load.test.ts",
+      "src/lib/focus-message.test.ts",
+      "src/components/inbox/InboxEverywhere.dom.test.ts",
+      "src/components/ThreadRefs.test.ts",
+      "src/components/SidebarBotActivity.test.ts",
+      "server/routes/continuous-chat.test.ts"
+    ],
+    "passedFiles": 10,
+    "passedTests": 131,
+    "failedTests": 0,
+    "skippedTests": 0
+  },
+  "checks": {
+    "frontendTypecheck": "passed: node node_modules/typescript/bin/tsc -b",
+    "serverTypecheck": "passed: node node_modules/typescript/bin/tsc -p tsconfig.server.json",
+    "changedFileLint": "passed: oxlint --deny-warnings",
+    "localeCatalogs": "passed: 2 languages, 12224 English strings, zh 100 percent",
+    "productionUiBuild": "passed with existing CSS highlight, third-party annotation and large-chunk warnings",
+    "diffWhitespace": "passed",
+    "ciSelection": { "areas": ["docs", "web"], "checks": ["build", "docs-tests", "renderer-tests", "ui-smoke"] },
+    "globalFileSizeGate": "failed outside this change: concurrent server/drivers/codex.ts 1593 lines exceeds 1585; src/state/store.tsx 3234 lines is within 3260"
+  },
+  "browser": {
+    "result": "browser-results.json",
+    "viewport": { "width": 1440, "height": 1050 },
+    "runner": "Existing Playwright 1.62.1 and local Chrome, new isolated context",
+    "fixture": "Owned restartable server and real App/Vite renderer, temporary data only",
+    "notificationBoundary": "Synthetic notify frame and device Notification constructor; actual app notification callback and real HTTP navigation",
+    "screenshots": ["inbox-return.png", "notification-return.png", "late-navigation.png"]
+  },
+  "notVerified": ["full Windows candidate gates", "installed app", "native system notifications", "mobile viewport", "real model accounts", "release"],
+  "releasePerformed": false
+}

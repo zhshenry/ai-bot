@@ -39,8 +39,42 @@ it.each(["en", "zh"])("keeps summarized and engine-compacted context in the same
   for (const message of [summary, engine]) {
     expect(render(message)).toBeNull();
     expect(host.querySelector("[data-testid=compaction-chip], [data-testid=engine-compaction-chip]")).not.toBeNull();
-    expect(host.querySelector("button")).toBeNull();
+    expect(host.querySelector("button")?.getAttribute("aria-expanded")).toBe("false");
+    expect(host.querySelector("[role=region]")).toBeNull();
   }
+});
+
+it("expands the saved summary and returns focus on Escape without changing its contents", () => {
+  render(summary);
+  const trigger = host.querySelector<HTMLButtonElement>("button")!;
+  trigger.focus();
+  flushSync(() => trigger.click());
+  const region = host.querySelector<HTMLElement>("[role=region]")!;
+  expect(region.textContent).toContain(summary.compaction!.summary);
+  expect(trigger.getAttribute("aria-expanded")).toBe("true");
+  region.focus();
+  flushSync(() => region.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+  expect(host.querySelector("[role=region]")).toBeNull();
+  expect(document.activeElement).toBe(trigger);
+  expect(summary.compaction!.summary).toBe("The user wants X.");
+});
+
+it("expands an engine event with its explanation and does not invent summary text", () => {
+  render(engine);
+  flushSync(() => host.querySelector<HTMLButtonElement>("button")!.click());
+  const region = host.querySelector("[role=region]")!;
+  expect(region.textContent).toContain("The AI summarized earlier messages");
+  expect(region.querySelectorAll("p")).toHaveLength(1);
+});
+
+it("leaves a draft focused when an automatic summary appears", () => {
+  const composer = document.body.appendChild(document.createElement("textarea"));
+  composer.value = "Unsent draft";
+  composer.focus();
+  render(summary);
+  expect(document.activeElement).toBe(composer);
+  expect(composer.value).toBe("Unsent draft");
+  composer.remove();
 });
 
 it("keeps the Start fresh divider and compression notices without a new-chat hint", () => {

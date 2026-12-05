@@ -60,6 +60,7 @@ export function usePanelLink(): PanelLink | null {
 export function linkTarget(section: BotSettingsSection, link: PanelLink | null): PanelTarget {
   const ours = link?.section === section ? link : null;
   const page = ours?.page;
+  if (page === "settings") return ours?.anchor ? { tab: "settings", anchor: ours.anchor } : { tab: "settings" };
   if (page && isPanelPage(page)) return { tab: PAGES[page].home, page };
   return ours?.anchor ? { ...sectionTarget(section), anchor: ours.anchor } : sectionTarget(section);
 }

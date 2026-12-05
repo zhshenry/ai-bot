@@ -1,0 +1,72 @@
+{
+  "status": "passed",
+  "checks": [
+    "healthy production page, compact icon/name/action catalog with no inline configuration",
+    "native details, connection state, path editor, nested Escape, saved scroll and focus restoration",
+    "search retention, read-only entry, token form opens in details and clears on Back, permission summary reachable by Tab",
+    "email detail entry returns to its category",
+    "company app opens separately and returns to Company",
+    "custom MCP summary/detail and existing server management entry",
+    "430px responsive list/details and English dark mode without horizontal overflow",
+    "no renderer errors; closing restores focus to Apps entry"
+  ],
+  "environment": {
+    "scope": "isolated production renderer/server, synthetic native launchers; no real account authorization",
+    "browser": "Browser plugin not available; existing repository Electron/CDP verification helper",
+    "build": ".aibot-scratch/build/ui-app-details-20261205",
+    "wide": {
+      "width": 1280,
+      "height": 980
+    },
+    "narrow": {
+      "width": 430,
+      "height": 960
+    }
+  },
+  "screenshots": [
+    "apps-list-zh-wide.png",
+    "app-native-detail-zh-wide.png",
+    "app-github-detail-zh-wide.png",
+    "app-mcp-detail-zh-wide.png",
+    "app-native-detail-zh-narrow.png",
+    "apps-list-zh-narrow.png",
+    "apps-list-en-dark.png",
+    "app-github-detail-en-dark.png"
+  ],
+  "page": {
+    "url": "http://127.0.0.1:22458",
+    "title": "AI Bot",
+    "health": {
+      "app": "ai-bot",
+      "version": "0.2.3-rc.1",
+      "pid": 896,
+      "static": true,
+      "capabilities": {
+        "guardedMessages": 1,
+        "guardedRequests": 1,
+        "guardedFullAccess": 1,
+        "guardedOnBehalfOf": 1
+      },
+      "box": "off",
+      "doctor": {
+        "at": "2026-12-05T06:10:14.487Z",
+        "version": "0.2.3-rc.1",
+        "checked": 9,
+        "fixed": [],
+        "problems": [],
+        "thisStart": true
+      }
+    }
+  },
+  "focus": {
+    "active": "<button type=\"button\" data-tour=\"nav-apps\" data-sidebar-nav=\"apps\" aria-pressed=\"false\" aria-label=\"Connect apps\" title=\"Connect apps\" class=\"flex size-9 shrink-0 items-center justify-center rounded-full text-ink/90 ring-1 ring-inset ring-ink/[0.07] transition-colors duration-[120ms] hover:bg-[color-mix(in_srgb,var(--color-composer),var(--color-ink)_7%)] aria-expanded:bg-[color-mix(in_srgb,var(--color-composer),var(--color-ink)_7%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-menu\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-grid2x2-plus lucide-grid-2x2-plus\" aria-hidden=\"true\"><path d=\"M12 3v17a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1H3\"></path><path d=\"M16 19h6\"></path><path d=\"M19 22v-6\"></path></svg></button>",
+    "originalConnected": false,
+    "apps": [
+      {
+        "visible": true,
+        "html": "<button type=\"button\" data-tour=\"nav-apps\" data-sidebar-nav=\"apps\" aria-pressed=\"false\" aria-label=\"Connect apps\" title=\"Connect apps\" class=\"flex size-9 shrink-0 items-center justify-center rounded-full text-ink/90 ring-1 ring-inset ring-ink/[0.07] transition-colors duration-[120ms] hover:bg-[color-mix(in_srgb,var(--color-composer),var(--color-ink)_7%)] aria-expanded:bg-[color-mix(in_srgb,var(--color-composer),var(--color-ink)_7%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus bg-menu\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-grid2x2-plus lucide-grid-2x2-plus\" aria-hidden=\"true\"><path d=\"M12 3v17a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1H3\"></path><path d=\"M16 19h6\"></path><path d=\"M19 22v-6\"></path></svg></button>"
+      }
+    ]
+  },
+  "errors": []
+}

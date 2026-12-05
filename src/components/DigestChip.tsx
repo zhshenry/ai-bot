@@ -1,4 +1,5 @@
-import { ClipboardList } from "lucide-react";
+import { useId, useRef, useState } from "react";
+import { ChevronDown, ClipboardList } from "lucide-react";
 
 import { t } from "@/lib/i18n";
 import { memoInLocale } from "@/lib/locale-memo";
@@ -8,6 +9,7 @@ import type { Message } from "@/state/store";
 import { traceRootId } from "../../shared/usage-trace";
 import { useStoreDispatch } from "@/state/store-select";
 import { EXCERPT_SUMMARY_HEADER } from "../../shared/wire";
+import { ChatMarkdown } from "./ChatMarkdown";
 
 const WORK_KEY: Record<"noFiles" | "oneFile" | "files", Record<"oneTool" | "tools", LocaleKey>> = {
   noFiles: { oneTool: "chat.digestChipNoFilesOne", tools: "chat.digestChipNoFiles" },
@@ -44,9 +46,10 @@ export const DigestChip = memoInLocale(function DigestChip({ message }: { messag
   );
 });
 
-const COMPACTION_CHIP = "max-w-[600px] rounded-xl border border-hairline/40 bg-panel px-3 py-2 text-[12px] text-ink-secondary";
-
 export function CompactionChip({ message }: { message: Message }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
   if (message.compaction?.fresh) {
     return (
       <div role="separator" data-testid="fresh-start-divider" className="flex w-full items-center gap-3 py-1 text-[12px] text-ink-secondary">
@@ -57,16 +60,25 @@ export function CompactionChip({ message }: { message: Message }) {
     );
   }
   const excerpts = message.compaction?.summary.startsWith(EXCERPT_SUMMARY_HEADER);
-  return message.compaction ? (
-    <details className={COMPACTION_CHIP} data-testid="compaction-chip">
-      <summary className="cursor-pointer font-medium">{t(excerpts ? "chat.compactionExcerptTitle" : "chat.compactionTitle")}</summary>
-      <p className="mt-2">{t(excerpts ? "chat.compactionExcerptHint" : "chat.compactionHint")}</p>
-      <p className="mt-2 whitespace-pre-wrap break-words">{message.compaction.summary}</p>
-    </details>
-  ) : message.engineCompaction ? (
-    <div className={COMPACTION_CHIP} data-testid="engine-compaction-chip">
-      <p className="font-medium">{t("chat.engineCompactionTitle")}</p>
-      <p className="mt-1">{t("chat.engineCompactionHint")}</p>
+  const engine = !message.compaction && message.engineCompaction;
+  if (!message.compaction && !engine) return null;
+  const title = t(engine ? "chat.engineCompactionTitle" : excerpts ? "chat.compactionExcerptTitle" : "chat.compactionTitle");
+  return (
+    <div className="w-full py-1 text-[13px] text-ink-secondary" data-testid={engine ? "engine-compaction-chip" : "compaction-chip"}
+      onKeyDown={(event) => { if (open && event.key === "Escape") { event.stopPropagation(); setOpen(false); trigger.current?.focus(); } }}>
+      <div className="flex w-full items-center gap-3" data-context-divider>
+        <span aria-hidden="true" className="h-px min-w-3 flex-1 bg-hairline" />
+        <button ref={trigger} id={`${id}-trigger`} type="button" aria-expanded={open} aria-controls={`${id}-content`} onClick={() => setOpen((value) => !value)}
+          className="flex min-h-8 max-w-[80%] items-center gap-1.5 rounded-md px-1 text-center hover:bg-inset hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus pointer-coarse:min-h-10">
+          <span>{title}</span><ChevronDown size={14} aria-hidden="true" className={open ? "shrink-0 rotate-180" : "shrink-0"} />
+        </button>
+        <span aria-hidden="true" className="h-px min-w-3 flex-1 bg-hairline" />
+      </div>
+      {open && <div id={`${id}-content`} role="region" aria-labelledby={`${id}-trigger`} tabIndex={0}
+        className="mt-3 max-h-[min(320px,50dvh)] max-w-[600px] overflow-auto rounded-xl bg-inset p-4 text-[14px] leading-6 text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus">
+        <p className="text-[13px] leading-5 text-ink-secondary">{t(engine ? "chat.engineCompactionHint" : excerpts ? "chat.compactionExcerptHint" : "chat.compactionHint")}</p>
+        {message.compaction && <div className="mt-3 break-words"><ChatMarkdown text={message.compaction.summary} /></div>}
+      </div>}
     </div>
-  ) : null;
+  );
 }

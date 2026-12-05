@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { createInterface } from 'node:readline';
+
+const root=process.cwd(), area=resolve('.aibot-scratch/verify-evidence/rel006-conversations-20261205/native-'+Date.now());
+const home=join(area,'home'), native=join(home,'.codex');
+mkdirSync(native,{recursive:true});
+process.env.AI_BOT_DATA_DIR=join(area,'aibot');
+process.env.AI_BOT_STORE_DIR=process.env.AI_BOT_DATA_DIR;
+const importRepo=path=>import(pathToFileURL(join(root,path)).href);
+const requests=[];let holding=false;const heldResponses=[];
+const server=createServer(async(req,res)=>{
+  if(req.method!=='POST') {res.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify({data:[]}));return;}
+  let raw='';for await(const chunk of req)raw+=chunk;
+  const body=JSON.parse(raw); requests.push(body);
+  if(JSON.stringify(body.input).includes('hold concurrent turn')){holding=true;heldResponses.push(res);return;}
+  writeFileSync(join(area,'provider-requests.json'),JSON.stringify(requests,null,2));
+  const text=JSON.stringify(body.input);
+  const answer=`context-blue-orchid:${text.includes('blue orchid')};context-first:${text.includes('first continuation')}`;
+  const id='response-'+requests.length, item={id:'message-'+requests.length,type:'message',role:'assistant',status:'completed',content:[{type:'output_text',text:answer,annotations:[]}]};
+  const events=[
+    {type:'response.created',response:{id,model:'fixture-model',status:'in_progress',output:[]}},
+    {type:'response.output_item.added',output_index:0,item:{...item,status:'in_progress',content:[]}},
+    {type:'response.content_part.added',item_id:item.id,output_index:0,content_index:0,part:{type:'output_text',text:'',annotations:[]}},
+    {type:'response.output_text.delta',item_id:item.id,output_index:0,content_index:0,delta:answer},
+    {type:'response.output_text.done',item_id:item.id,output_index:0,content_index:0,text:answer},
+    {type:'response.content_part.done',item_id:item.id,output_index:0,content_index:0,part:item.content[0]},
+    {type:'response.output_item.done',output_index:0,item},
+    {type:'response.completed',response:{id,model:'fixture-model',status:'completed',output:[item],usage:{input_tokens:10,output_tokens:5,total_tokens:15,input_tokens_details:{cached_tokens:0}}}}
+  ];
+  res.writeHead(200,{'content-type':'text/event-stream'});res.end(events.map(e=>`event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join(''));
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+writeFileSync(join(native,'config.toml'),`model = "fixture-model"\nmodel_provider = "fixture"\napproval_policy = "never"\nsandbox_mode = "danger-full-access"\ndeveloper_instructions = "native persona violet anchor"\ncli_auth_credentials_store = "file"\n[model_providers.fixture]\nname = "Local fixture"\nbase_url = "http://127.0.0.1:${server.address().port}/v1"\nwire_api = "responses"\nrequires_openai_auth = false\nsupports_websockets = false\n`);
+const cli=process.argv[2];assert(cli,'Pass the installed Codex executable');
+const environment={HOME:home,USERPROFILE:home,CODEX_HOME:native,CODEX_SQLITE_HOME:native,NO_PROXY:'127.0.0.1,localhost'};
+const {spawnCli,killCliTree}=await importRepo('server/procs.ts');
+const {codexToolSurfaceArgs}=await importRepo('server/drivers/codex-tool-surface.ts');
+const {CodexDriver}=await importRepo('server/drivers/codex.ts');
+const {createNativeCliApps}=await importRepo('server/native-cli-apps.ts');
+const {readCodexConversations}=await importRepo('server/codex-conversations.ts');
+const {nativeCliEnvironment}=await importRepo('server/native-cli-environment.ts');
+const children=[];
+function rpc(){
+ const child=spawnCli(cli,['app-server',...codexToolSurfaceArgs()],{cwd:home,env:nativeCliEnvironment(environment),stdio:['pipe','pipe','pipe']});children.push(child);
+ let id=0;const pending=new Map(),notifications=[];
+ child.stderr.on('data',chunk=>{writeFileSync(join(area,'seed-stderr.log'),chunk,{flag:'a'});});
+ for(const event of ['error','close'])child.on(event,()=>{for(const {reject}of pending.values())reject(new Error('seed process '+event));pending.clear();});
+ const lines=createInterface({input:child.stdout});lines.on('line',line=>{let m;try{m=JSON.parse(line);}catch{return;} if(m.method){notifications.push(m);if(m.id!==undefined)child.stdin.write(JSON.stringify({id:m.id,error:{code:-32601,message:'Fixture refuses tools'}})+'\n');return;} const call=pending.get(m.id);if(call){pending.delete(m.id);m.error?call.reject(new Error(JSON.stringify(m.error))):call.resolve(m.result);}});
+ const request=(method,params)=>new Promise((resolve,reject)=>{const key=++id;pending.set(key,{resolve,reject});child.stdin.write(JSON.stringify({id:key,method,params})+'\n');});
+ return {child,request,notifications};
+}
+const controller=new AbortController();const deadline=setTimeout(()=>controller.abort(),90_000);
+let result;
+try{
+ const seed=rpc();await seed.request('initialize',{clientInfo:{name:'aibot_native_fixture',version:'1'},capabilities:{experimentalApi:true}});
+ seed.child.stdin.write(JSON.stringify({method:'initialized',params:{}})+'\n');
+ const started=await seed.request('thread/start',{cwd:home,ephemeral:false,model:'fixture-model',modelProvider:'fixture',developerInstructions:'thread persona indigo anchor',approvalPolicy:'never',sandbox:'danger-full-access'});
+ const threadId=started.thread.id;
+ await seed.request('turn/start',{threadId,input:[{type:'text',text:'remember blue orchid'}]});
+ const end=Date.now()+30_000;while(!seed.notifications.some(m=>m.method==='turn/completed')){if(Date.now()>end)throw new Error('Native seed turn did not complete');await new Promise(r=>setTimeout(r,100));}
+ await killCliTree(seed.child);
+ writeFileSync(join(native,'config.toml'),readFileSync(join(native,'config.toml'),'utf8').replace('model = "fixture-model"','model = "changed-default-model"'));
+ const listing=await readCodexConversations(cli,environment,{action:'list'},controller.signal);
+ assert(listing.threads.some(t=>t.id===threadId),'Native list must include appServer-created conversation');
+ const history=await readCodexConversations(cli,environment,{action:'read',threadId},controller.signal);
+ assert(JSON.stringify(history).includes('remember blue orchid'),'Native history must contain seeded input');
+ const {nativeCliInstallationSource}=await importRepo('shared/native-cli.ts');
+ const application=nativeCliInstallationSource('codex',cli)==='desktop'?'codex-desktop':'codex';
+ const config={[application]:{driver:'codex',cliConnected:true,config:{cli},environment}};
+ const parent={botId:'native-manager',threadId:'manager-thread',text:'manage native fixture',approvalMode:'full',system:'MANAGER PERSONA MUST NOT ENTER ORIGINAL CHAT'};
+ const apps=()=>createNativeCliApps(()=>config,kind=>kind==='codex'?CodexDriver:undefined);
+ await apps().conversations({application,action:'bind',threadId},parent,controller.signal);
+ const outputs=[];
+ for(const task of ['first continuation','second continuation']){
+  const output=await apps().run(application,task,parent,controller.signal,async()=>({behavior:'deny'}),undefined,undefined,{threadId});
+  assert(output.ok,output.text);outputs.push(output.text);
+ }
+ assert(outputs[1].includes('context-blue-orchid:true'));assert(outputs[1].includes('context-first:true'));
+ assert(requests.length===3,'One seed and two continuations should reach only the loopback model');
+ for(const body of requests){const payload=JSON.stringify(body);assert(payload.includes('thread persona indigo anchor'),'The original thread persona must survive resume');assert(!payload.includes(parent.system));assert.equal(body.model,'fixture-model','Resuming must keep the original model after the native default changes');}
+ const final=await readCodexConversations(cli,environment,{action:'read',threadId},controller.signal);
+ assert(final.turns.length===3,'All turns must remain in the original native history');
+ const peer=rpc();await peer.request('initialize',{clientInfo:{name:'aibot_concurrency_fixture',version:'1'},capabilities:{experimentalApi:true}});peer.child.stdin.write(JSON.stringify({method:'initialized',params:{}})+'\n');
+ await peer.request('thread/resume',{threadId,model:'fixture-model',modelProvider:'fixture',excludeTurns:true,approvalPolicy:'never',sandbox:'danger-full-access'});
+ const active=await peer.request('turn/start',{threadId,input:[{type:'text',text:'hold concurrent turn'}]});
+ const probeDeadline=Date.now()+15_000;while(!holding){if(Date.now()>probeDeadline)throw new Error('Concurrency probe did not reach the loopback model');await new Promise(r=>setTimeout(r,50));}
+ const external=await readCodexConversations(cli,environment,{action:'inspect',threadId},controller.signal);
+ await peer.request('turn/interrupt',{threadId,turnId:active.turn.id});for(const res of heldResponses)res.destroy();await killCliTree(peer.child);
+ result={ok:true,cli,application,threadId,nativeHome:native,requests:3,turns:final.turns.length,outputs,originalInstructionsPreserved:true,managerPersonaExcluded:true,externalActiveStatus:external.status,externalActivityGloballyDetectable:external.status==='active'};
+ writeFileSync(join(area,'result.json'),JSON.stringify(result,null,2));console.log(JSON.stringify({area,...result}));
+}catch(error){writeFileSync(join(area,'failure.json'),JSON.stringify({error:String(error),stack:error.stack},null,2));console.error(JSON.stringify({area,error:String(error)}));process.exitCode=1;}
+finally{clearTimeout(deadline);controller.abort();await Promise.allSettled(children.map(child=>killCliTree(child)));await new Promise(resolve=>server.close(resolve));}

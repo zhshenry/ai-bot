@@ -1,5 +1,5 @@
 import { use, useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { Monitor, Settings, X } from "lucide-react";
+import { Monitor, X } from "lucide-react";
 import { BotComputerLayoutContext } from "@/lib/bot-computer-layout";
 import { useStoreDispatch } from "@/state/store-select";
 
@@ -21,7 +21,7 @@ import { PageHeader, roundButtonCls } from "./rows";
 
 function initialTarget(section: BotSettingsSection | null, link: PanelLink | null, execution: boolean): PanelTarget {
   if (execution) return { tab: "details", page: "execution" };
-  return section ? linkTarget(section, link) : { tab: "details" };
+  return section ? linkTarget(section, link) : { tab: "settings" };
 }
 
 export function BotPanel({ bot, derived, linkedSection, execution = false, executionTarget, onClose }: {
@@ -108,6 +108,7 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
     if (ownDialog) return;
     if (editorOpen) closeEditor();
     else if (stack.length > 0) back();
+    else if (tab === "settings" && editingInstructions) setEditingInstructions(false);
     else return;
     event.preventDefault();
     event.stopPropagation();
@@ -120,17 +121,6 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
       <div {...dragProps} className="flex h-[50px] shrink-0 items-start justify-end gap-2.5 px-[13px] pt-[13px]">
         {layout?.fullScreen && <button type="button" aria-label={t("botPanel.tab.computer")} title={t("botPanel.tab.computer")} onClick={() => dispatch({ type: "toggleComputer", open: true })} className={roundButtonCls}><Monitor size={16} aria-hidden="true" /></button>}
         <ChatShareMenu bot={bot} className={roundButtonCls} />
-        <button
-          type="button"
-          data-panel-gear
-          aria-label={t("botPanel.page.settings")}
-          title={t("botPanel.page.settings")}
-          aria-current={page === "settings" ? "page" : undefined}
-          onClick={() => go({ tab: "details", page: "settings" })}
-          className={roundButtonCls}
-        >
-          <Settings size={16} className="pointer-events-none" />
-        </button>
         <button type="button" onClick={onClose} aria-label={t("botSettings.simple.close")} className={roundButtonCls}>
           <X size={16} className="pointer-events-none" />
         </button>
@@ -180,7 +170,7 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
                   data-panel-tab={id}
                   onClick={() => openTab(id)}
                   className={cn(
-                    "h-[26px] min-w-0 shrink truncate rounded-full px-3 text-[13px] leading-[18px] transition-colors",
+                    "h-[26px] min-w-0 shrink truncate rounded-full px-2 text-[13px] leading-[18px] transition-colors",
                     tab === id ? "bg-ink/[0.1] font-medium text-ink" : "text-ink-secondary hover:text-ink",
                   )}
                 >
@@ -193,6 +183,18 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
         )}
         {page === null ? (
           <div id="bot-panel-content" role="tabpanel" aria-labelledby={"bot-panel-tab-" + tab}>
+            {tab === "settings" && (
+              <div data-panel-tabpanel="settings" className={cn("mt-4", pageSurfaceCls)}>
+                <PageBody
+                  page="settings"
+                  bot={bot}
+                  derived={derived}
+                  onOpen={openPage}
+                  editingInstructions={editingInstructions}
+                  onEditInstructions={setEditingInstructions}
+                />
+              </div>
+            )}
             {tab === "details" && <DetailsTab bot={bot} derived={derived} onOpen={openPage} onOpenFiles={openFiles} />}
             {tab === "library" && <LibraryTab bot={bot} onOpen={openPage} />}
             {tab === "computer" && <ComputerTab bot={bot} />}

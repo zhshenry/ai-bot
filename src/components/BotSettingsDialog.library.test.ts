@@ -51,19 +51,21 @@ describe("Bot panel library and resource navigation", () => {
     for (const page of ["memory", "skills", "folder", "execution"]) expect(host.querySelector(`button[data-panel-page="${page}"]`)).toBeNull();
   });
 
-  it("opens resources from Details and returns before opening the single Bot settings page", () => {
+  it("opens resources from Activity and keeps Bot settings directly in Details", () => {
     fixture.section = "overview";
     show();
+    expect(host.querySelector('[data-opened-panel-page="settings"]')).not.toBeNull();
+    click('button[data-panel-tab="details"]');
     for (const page of ["memory", "skills", "execution"]) {
       click(`button[data-panel-page="${page}"]`);
       expect(host.querySelector("[data-opened-panel-page]")?.getAttribute("data-opened-panel-page")).toBe(page);
       click("button[data-panel-back]");
       expect(host.querySelector('[data-panel-tabpanel="details"]')).not.toBeNull();
     }
-    click("button[data-panel-gear]");
+    click('button[data-panel-tab="settings"]');
     expect(host.querySelector('[data-opened-panel-page="settings"]')).not.toBeNull();
     expect(fixture.dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "toggleSettings", section: "access" }));
-    click("button[data-panel-back]");
+    click('button[data-panel-tab="details"]');
     fixture.dispatch.mockClear();
     click('button[data-panel-page="folder"]');
     expect(fixture.dispatch.mock.calls.map(([action]) => action)).toEqual([

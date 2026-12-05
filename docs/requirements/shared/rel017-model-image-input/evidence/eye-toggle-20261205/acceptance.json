@@ -1,0 +1,43 @@
+{
+  "capturedAt": "2026-12-05T03:50:07.035Z",
+  "baseCommit": "f96de2fd2bd064497cc79c282ce3ce769562df33",
+  "sourceHashes": {
+    "shared/pi-agent.ts": "44ea1e33c66965662ca4c8ba163188f2b62afd5e71aba973d566c2c164820796",
+    "server/drivers/pi-agent.ts": "d3662e73bf5b3ede00c9986863382e954f5c316efddf6ef668a5036e93a0f5cb",
+    "src/components/PiModelSettings.tsx": "a7a456b5bb0411e19e3f2425bcac0978f3add9ec757e84051452e2030e9799df",
+    "src/components/SimpleModelMenu.tsx": "7ddc5d05cda8596b3975e1b19063cacbe8c21d9fd0115dbb179cc0ca7fc443ed",
+    "src/locales/en.json": "c727d660770d8b581774670297aa8815b4fd98ce255c6534f25ddea67ac0ddf3",
+    "src/locales/zh.json": "a70c03635d76b925c4e002407e535ab59f596e60d072ae837effdb3aadf9f40e"
+  },
+  "environment": {
+    "platform": "win32",
+    "node": "v24.16.0",
+    "browser": "repository agent-browser / Chrome headless shell",
+    "browserFallback": "Browser plugin not available",
+    "isolated": true
+  },
+  "tests": {
+    "files": 7,
+    "passed": 208,
+    "failed": 0
+  },
+  "postIntegration": {
+    "piTests": 47,
+    "driverHash": "ac95182f10d1a2849c53900c3217985c520519cc7da645f5c8a9f6e4125fdf16",
+    "packagedServer": "passed"
+  },
+  "checks": {
+    "typecheck": "passed",
+    "lint": "passed",
+    "locales": "passed",
+    "productionUiBuild": "passed",
+    "packagedServer": "passed",
+    "fixtureStopped": true,
+    "temporaryHomeRemoved": true,
+    "releasedPorts": [
+      22210,
+      5173,
+      24948
+    ]
+  }
+}

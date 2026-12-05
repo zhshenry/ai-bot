@@ -4,6 +4,7 @@ import { api, MESSAGE_PAGE_SIZE, type Action, type AppState, type Message } from
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import type { SearchHit } from "@/lib/search-hit";
 import { t } from "@/lib/i18n";
+import { returnedToMainNotice, switchBotChat } from "@/state/switch-bot-chat";
 
 const FLASH_CLASSES = ["ring-2", "ring-accent/70", "rounded-2xl", "transition-shadow"];
 
@@ -44,10 +45,18 @@ export async function landOnSearchHit(
   if (!ownerId || (!bot && !group)) throw new Error(t("chat.conversationGone"));
 
   const switchAlone = bot && bot.threadId !== hit.threadId && !threadsShown ? bot : undefined;
+  if (bot?.mainThreadId && bot.mainThreadId !== hit.threadId) {
+    dispatch({ type: "switchTask", botId: bot.id, threadId: hit.threadId, whole: true });
+    return;
+  }
   if (!switchAlone) dispatch({ type: "select", id: ownerId });
   if (bot && bot.threadId !== hit.threadId && !switchAlone) {
-    const result = await api(`/api/bots/${bot.id}/tasks/${hit.threadId}`, { method: "POST" });
+    const result = await switchBotChat(bot.id, hit.threadId, { whole: true });
     if (result?.bot) dispatch({ type: "taskSwitched", bot: result.bot });
+    if (result.returnedToMain && result.bot) {
+      dispatch(returnedToMainNotice(result.bot));
+      return;
+    }
   }
   if (group && group.threadId !== hit.threadId) {
     const result = await api(`/api/groups/${group.id}/tasks/${hit.threadId}`, { method: "POST" });

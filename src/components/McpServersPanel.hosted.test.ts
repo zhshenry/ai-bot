@@ -50,11 +50,11 @@ const calls = (method: string) => fixture.api.mock.calls.filter(([, init]) => (i
 
 const added = () => calls("POST").filter(([path]) => path === "/api/mcp/servers").map(([, body]) => body);
 
-async function mount() {
+async function mount(onOpen?: (app: HostedApp) => void, page = false) {
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
-  const Cards = () => McpServersPanel({ hostedCards: { shown, onConnections: () => {}, ...(own ? { ownServers: own } : {}) } });
+  const Cards = () => McpServersPanel({ hostedCards: { shown, page, onConnections: () => {}, ...(onOpen ? { onOpen } : {}), ...(own ? { ownServers: own } : {}) } });
   await act(async () => root.render(createElement(Cards)));
   await settle();
 }
@@ -99,6 +99,28 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount());
   host.remove();
+});
+
+it("opens compact catalog rows without authorizing or changing a connection", async () => {
+  const open = vi.fn();
+  await mount(open);
+  const github = HOSTED_MCP_APPS.find(app => app.id === "github")!;
+  expect(card(github).tagName).toBe("BUTTON");
+  expect(card(github).querySelector("details")).toBeNull();
+  expect(card(github).querySelector("input")).toBeNull();
+  expect(card(github).textContent).not.toContain(t(github.description));
+  await act(async () => card(github).click());
+  expect(open).toHaveBeenCalledExactlyOnceWith(github);
+  expect(calls("POST")).toEqual([]);
+  expect(calls("DELETE")).toEqual([]);
+  expect(fixture.runMcpSignIn).not.toHaveBeenCalled();
+});
+
+it("mounts only the selected application on its detail page", async () => {
+  shown = id => id === "github";
+  await mount(undefined, true);
+  expect([...host.querySelectorAll("[data-app-tile]")].map(node => node.getAttribute("data-app-tile"))).toEqual(["github"]);
+  expect(host.querySelector("[data-app-connect]")).not.toBeNull();
 });
 
 describe("Gmail Google OAuth setup", () => {

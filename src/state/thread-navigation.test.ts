@@ -42,17 +42,18 @@ describe("what a bot's row or tile is marked for", () => {
 describe("a click on a bot's row or tile", () => {
   const work = { threadId: "work", unread: true };
 
-  it("lands on the thread the dot is about, by the switch alone so the thread left behind stays unread", () => {
-    expect(opened(chief([work]), false)).toEqual([{ type: "switchTask", botId: "cos", threadId: "work" }]);
+  it.each([true, false])("keeps the continuous chat when an older thread is unread (threads shown: %s)", (shown) => {
+    expect(opened(chief([work]), shown)).toEqual([{ type: "select", id: "cos" }]);
   });
 
-  it("selects first while threads are shown, as every thread opener does there", () => {
-    expect(opened(chief([work]), true)).toEqual([{ type: "select", id: "cos" }, { type: "switchTask", botId: "cos", threadId: "work" }]);
+  it.each([true, false])("uses the canonical chat even when its task is absent from the cached task list (threads shown: %s)", (shown) => {
+    const stale = { ...chief([work], "work"), tasks: [work] };
+    expect(opened(stale, shown)).toEqual([...(shown ? [{ type: "select", id: "cos" }] : []), { type: "switchTask", botId: "cos", threadId: "main" }]);
   });
 
-  it("lands on a thread a teammate's work is running in, and a second click comes back to the main chat", () => {
+  it("keeps work in the background and returns an old selection to the continuous chat", () => {
     const running = { threadId: "work", busy: true };
-    expect(opened(chief([running]), false)).toEqual([{ type: "switchTask", botId: "cos", threadId: "work" }]);
+    expect(opened(chief([running]), false)).toEqual([{ type: "select", id: "cos" }]);
     expect(opened(chief([running], "work"), false, true)).toEqual([{ type: "switchTask", botId: "cos", threadId: "main" }]);
   });
 

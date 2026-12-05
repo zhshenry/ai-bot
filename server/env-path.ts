@@ -8,7 +8,7 @@ import { basename, delimiter, dirname, extname, join } from "node:path";
 import { homeProgramsDistrusted, serverMayRunFrom } from "./bot-box/program-trust.ts";
 import { resolvePortableHermes } from "./portable-hermes.ts";
 import { codexDesktopExecutables, resetCodexDesktopCache } from "./codex-desktop.ts";
-import { nativeDesktopCandidates, orderNativeCandidates, resetNativeDesktopCache } from "./native-desktop.ts";
+import { desktopArchiveIsFile, nativeDesktopCandidates, orderNativeCandidates, resetNativeDesktopCache } from "./native-desktop.ts";
 import { cursorDesktopNode } from "../shared/native-cli.ts";
 
 function nvmBinDirs(home: string): string[] {
@@ -400,7 +400,7 @@ function parseCmdShim(shim: string, env?: NodeJS.ProcessEnv): ResolvedSpawn | nu
       const command = join(dir, desktop[1]);
       const archive = join(dir, desktop[2]);
       const script = join(archive, desktop[3]);
-      if (isFile(command) && isFile(archive)) {
+      if (isFile(command) && desktopArchiveIsFile(archive)) {
         return { command, args: ["--expose-internals", script], env: { ELECTRON_RUN_AS_NODE: "1" } };
       }
     }

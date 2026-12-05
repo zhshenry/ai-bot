@@ -149,7 +149,7 @@ describe("a language switch", () => {
 
   it("draws a bot's settings again in the new language", async () => {
     await open("bot-settings", { type: "select", id: "b0" });
-    flushSync(() => document.querySelector<HTMLButtonElement>("[data-panel-gear]")!.click());
+    flushSync(() => document.querySelector<HTMLButtonElement>('[data-panel-tab="settings"]')!.click());
     expect(text()).toContain("Role instructions");
     await speak("zh");
     expect(text()).toContain(t("botSettings.simple.instructions"));

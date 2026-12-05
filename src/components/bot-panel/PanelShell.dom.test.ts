@@ -110,8 +110,9 @@ afterEach(() => {
 });
 
 describe("named links into the bot panel", () => {
-  it("opens Files for the selected bot directly from Details", () => {
+  it("opens Files for the selected bot directly from Activity", () => {
     render(null);
+    click(host.querySelector('[data-panel-tab="details"]'));
     click(host.querySelector('[data-panel-page="folder"]'));
     expect(fixture.dispatch).toHaveBeenCalledWith({ type: "select", id: bot.id });
     expect(fixture.openComputer).toHaveBeenCalledWith("files");
@@ -158,11 +159,15 @@ describe("named links into the bot panel", () => {
     openBotSettings(fixture.dispatch, "soul");
     render("soul");
     await settle();
-    expect(page()).toBe("settings");
+    expect([tab(), page()]).toEqual(["settings", null]);
     expect(host.querySelector('[data-stub-page="settings"]')?.getAttribute("data-editing-instructions")).toBe("true");
-    click(host.querySelector("[data-panel-back]"));
+    expect(host.querySelector("[data-panel-back]")).toBeNull();
+    press(host.querySelector('[data-stub-page="settings"]'), "Escape");
+    expect(host.querySelector('[data-stub-page="settings"]')?.getAttribute("data-editing-instructions")).toBeNull();
+    expect(dialogCloses).not.toHaveBeenCalled();
+    click(host.querySelector('[data-panel-tab="details"]'));
     expect([tab(), page()]).toEqual(["details", null]);
-    click(host.querySelector("[data-panel-gear]"));
+    click(host.querySelector('[data-panel-tab="settings"]'));
     expect(host.querySelector('[data-stub-page="settings"]')?.getAttribute("data-editing-instructions")).toBeNull();
   });
 
@@ -171,41 +176,54 @@ describe("named links into the bot panel", () => {
     openBotSettings(fixture.dispatch, "permissions");
     render("permissions");
     await settle();
-    expect(page()).toBe("settings");
+    expect([tab(), page()]).toEqual(["settings", null]);
     expect(scrolled.mock.contexts).toContain(host.querySelector('[data-panel-card="approval"]'));
   });
 
-  it("routes low-frequency settings to their single editor and keeps summaries in Details", async () => {
-    for (const [section, target] of [["usage", null], ["history", "settings"], ["voice", "settings"], ["visibility", "visibility"], ["overview", null]] as const) {
+  it("routes low-frequency settings to Details and keeps usage in Activity", async () => {
+    for (const [section, targetTab, targetPage] of [["usage", "details", null], ["history", "settings", null], ["voice", "settings", null], ["visibility", null, "visibility"], ["overview", "settings", null]] as const) {
       openBotSettings(fixture.dispatch, section);
       render(section);
       await settle();
-      expect([tab(), page()], section).toEqual(target ? [null, target] : ["details", null]);
+      expect([tab(), page()], section).toEqual([targetTab, targetPage]);
     }
   });
 });
 
 describe("the panel's tabs", () => {
-  it("are Details, Library and Computer, opening on Details, each drawing its own tab", async () => {
+  it("are Details, Activity, Library and Computer, opening on Details with settings in place", async () => {
     render(null);
     await settle();
     expect([...host.querySelectorAll('[role="tab"]')].map((element) => [element.getAttribute("data-panel-tab"), element.textContent]))
-      .toEqual([["details", "Details"], ["library", "Library"], ["computer", "Computer"]]);
-    expect(tab()).toBe("details");
+      .toEqual([["settings", "Details"], ["details", "Activity"], ["library", "Library"], ["computer", "Computer"]]);
+    expect(tab()).toBe("settings");
+    expect(host.querySelector('[data-stub-page="settings"]')).not.toBeNull();
+    expect(host.querySelector('[data-panel-gear], [data-panel-back]')).toBeNull();
     const strip = host.querySelector('[role="tablist"]')!.className.split(" ");
     expect(strip).toEqual(expect.arrayContaining(["sticky", "top-0", "bg-(--side-panel-surface)", "after:from-(--side-panel-surface)"]));
     expect(host.querySelector('[role="tab"]')!.parentElement!.className.split(" ")).toEqual(expect.arrayContaining(["rounded-full", "bg-ink/[0.05]"]));
     expect(host.querySelector('[role="tab"]')!.className.split(" ")).toEqual(expect.arrayContaining(["h-[26px]", "text-[13px]", "bg-ink/[0.1]", "font-medium"]));
-    for (const id of ["library", "computer", "details"]) {
+    for (const id of ["details", "library", "computer", "settings"]) {
       click(host.querySelector(`[data-panel-tab="${id}"]`));
       expect(tab()).toBe(id);
-      expect(host.querySelector(`[data-stub-${id}]`), id).not.toBeNull();
+      expect(host.querySelector(id === "settings" ? '[data-stub-page="settings"]' : `[data-stub-${id}]`), id).not.toBeNull();
     }
   });
 
-  it.each(["memory", "skills", "execution"])("opens %s from Details with a focused page and returns to its context", async (id) => {
+  it("moves focus across all four tabs with arrow and boundary keys", async () => {
     render(null);
     await settle();
+    for (const [key, next] of [["ArrowLeft", "computer"], ["Home", "settings"], ["ArrowRight", "details"], ["End", "computer"]] as const) {
+      press(host.querySelector('[role="tab"][aria-selected="true"]'), key);
+      expect(tab()).toBe(next);
+      expect(document.activeElement).toBe(host.querySelector(`[data-panel-tab="${next}"]`));
+    }
+  });
+
+  it.each(["memory", "skills", "execution"])("opens %s from Activity with a focused page and returns to its context", async (id) => {
+    render(null);
+    await settle();
+    click(host.querySelector('[data-panel-tab="details"]'));
     click(host.querySelector(`[data-panel-page="${id}"]`));
     expect(page()).toBe(id);
     expect(tab()).toBeNull();
@@ -249,29 +267,29 @@ describe("the panel's tabs", () => {
 });
 
 describe("the panel's top", () => {
-  it("has a round Share button that shares the bot as a template or copies or downloads the conversation, a gear for Bot settings, and Close", async () => {
+  it("keeps the round Share and Close actions without a separate settings button", async () => {
     render(null);
     await settle();
-    const top = [...host.querySelectorAll("button")].slice(0, 3);
-    expect(top.map((button) => button.getAttribute("aria-label") ?? button.getAttribute("title"))).toEqual(["Share", "Bot settings", "Close settings"]);
-    for (const button of [moreButton()!, top[1]!, top[2]!]) expect(button.querySelector("span, svg")).not.toBeNull();
+    const top = [...host.querySelectorAll("button")].slice(0, 2);
+    expect(top.map((button) => button.getAttribute("aria-label") ?? button.getAttribute("title"))).toEqual(["Share", "Close settings"]);
+    for (const button of top) expect(button.querySelector("span, svg")).not.toBeNull();
     click(moreButton());
     expect([...menu()!.querySelectorAll("[data-menu-key]")].map((row) => row.getAttribute("data-menu-key"))).toEqual(["as-template", "copy", "download"]);
     press(moreButton(), "Escape");
-    click(top[2]!);
+    click(top[1]!);
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it("opens Bot settings from the gear on any tab, with Back to Details", async () => {
+  it("opens settings directly from the Details tab after visiting any other tab", async () => {
     render(null);
     await settle();
-    click(host.querySelector('[data-panel-tab="computer"]'));
-    click(host.querySelector("[data-panel-gear]"));
-    expect(page()).toBe("settings");
-    expect(host.querySelector("[data-panel-gear]")!.getAttribute("aria-current")).toBe("page");
-    expect(host.querySelector("[data-panel-back]")!.textContent).toBe("Details");
-    click(host.querySelector("[data-panel-back]"));
-    expect([tab(), page()]).toEqual(["details", null]);
+    for (const id of ["details", "library", "computer"]) {
+      click(host.querySelector(`[data-panel-tab="${id}"]`));
+      click(host.querySelector('[data-panel-tab="settings"]'));
+      expect([tab(), page()]).toEqual(["settings", null]);
+      expect(host.querySelector('[data-stub-page="settings"]')).not.toBeNull();
+      expect(host.querySelector("[data-panel-back]")).toBeNull();
+    }
   });
 
   it("puts the name right under the avatar, with no call button beside it", async () => {

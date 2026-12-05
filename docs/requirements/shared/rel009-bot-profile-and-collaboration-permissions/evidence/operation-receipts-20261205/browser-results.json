@@ -1,0 +1,134 @@
+{
+  "url": "http://127.0.0.1:5173/__receipts_summary.html?bot=764681b2-6a71-4770-bb75-cab9c2736da3",
+  "title": "(1) 回执卡与摘要分割线 · 隔离验收",
+  "browser": "156.0.8078.80",
+  "viewports": [
+    "1440x1080",
+    "520x950"
+  ],
+  "measurements": [
+    {
+      "width": 560,
+      "height": 175,
+      "radius": "26px",
+      "padding": "16px",
+      "x": 380
+    },
+    {
+      "width": 560,
+      "height": 299,
+      "radius": "26px",
+      "padding": "16px",
+      "x": 380
+    }
+  ],
+  "narrow": {
+    "width": 488,
+    "x": 16,
+    "right": 504,
+    "screen": 520,
+    "overflow": false,
+    "controlsFit": true
+  },
+  "longBody": {
+    "height": 319,
+    "scrollHeight": 806
+  },
+  "checks": {
+    "realCreateReceipt": true,
+    "reliableProfileGrouping": true,
+    "fieldComparison": true,
+    "independentUndo": true,
+    "realChangedSinceRefusal": true,
+    "partialUndo": true,
+    "otherOperationPreserved": true,
+    "disclosureReadOnly": true,
+    "draftsPreserved": true,
+    "keyboardFocusReturn": true,
+    "summaryExcerptEngineFreshDistinct": true,
+    "longBodyScrollable": true,
+    "narrowControlsFit": true,
+    "noFrameworkOverlay": true
+  },
+  "errors": [],
+  "responses": [
+    {
+      "path": "/api/window-prefs",
+      "method": "PUT",
+      "body": "{\"values\":{\"appearance.skin\":\"meadow\",\"appearance.onosanMaterial\":\"normal\",\"appearance.font\":\"skin\",\"appearance.chatWidth\":\"standard\",\"general.sendKey\":\"enter\",\"general.notificationSounds\":true,\"appearance.userBubbles\":true,\"appearance.showThreads\":false,\"general.followUp\":\"steer\",\"general.finishedNotifications\":true}}",
+      "status": 200
+    },
+    {
+      "path": "/api/presence/active",
+      "method": "POST",
+      "body": "{\"source\":\"desktop\",\"timeZone\":\"Asia/Shanghai\",\"language\":\"zh\",\"threadId\":\"7157ea51-b7fd-41e4-aa11-3e2d6d4f3db2\"}",
+      "status": 200
+    },
+    {
+      "path": "/api/presence/active",
+      "method": "POST",
+      "body": "{\"source\":\"desktop\",\"timeZone\":\"Asia/Shanghai\",\"language\":\"en\",\"threadId\":\"7157ea51-b7fd-41e4-aa11-3e2d6d4f3db2\"}",
+      "status": 200
+    },
+    {
+      "path": "/api/window-prefs",
+      "method": "PUT",
+      "body": "{\"values\":{\"appearance.skin\":\"midnight\",\"appearance.onosanMaterial\":\"normal\",\"appearance.font\":\"skin\",\"appearance.chatWidth\":\"standard\",\"general.sendKey\":\"enter\",\"general.notificationSounds\":true,\"appearance.userBubbles\":true,\"appearance.showThreads\":false,\"general.followUp\":\"steer\",\"general.finishedNotifications\":true}}",
+      "status": 200
+    },
+    {
+      "path": "/api/presence/active",
+      "method": "POST",
+      "body": "{\"source\":\"desktop\",\"timeZone\":\"Asia/Shanghai\",\"language\":\"zh\",\"threadId\":\"7157ea51-b7fd-41e4-aa11-3e2d6d4f3db2\"}",
+      "status": 200
+    },
+    {
+      "path": "/api/threads/7157ea51-b7fd-41e4-aa11-3e2d6d4f3db2/undo",
+      "method": "POST",
+      "body": "{\"requestId\":\"127870d2-e3c7-457f-89b6-b85f8d9a30c4\"}",
+      "status": 409
+    },
+    {
+      "path": "/api/window-prefs",
+      "method": "PUT",
+      "body": "{\"values\":{\"appearance.skin\":\"meadow\",\"appearance.onosanMaterial\":\"normal\",\"appearance.font\":\"skin\",\"appearance.chatWidth\":\"standard\",\"general.sendKey\":\"enter\",\"general.notificationSounds\":true,\"appearance.userBubbles\":true,\"appearance.showThreads\":false,\"general.followUp\":\"steer\",\"general.finishedNotifications\":true}}",
+      "status": 200
+    },
+    {
+      "path": "/api/threads/7157ea51-b7fd-41e4-aa11-3e2d6d4f3db2/undo",
+      "method": "POST",
+      "body": "{\"requestId\":\"a2e4fad5-e56d-4450-805a-4f851451f6ab\"}",
+      "status": 200
+    },
+    {
+      "path": "/api/presence/active",
+      "method": "POST",
+      "body": "{\"source\":\"desktop\",\"timeZone\":\"Asia/Shanghai\",\"language\":\"zh\",\"threadId\":\"eb7bffbe-c5d2-4eca-88be-c714d1477887\"}",
+      "status": 200
+    },
+    {
+      "path": "/api/window-prefs",
+      "method": "PUT",
+      "body": "{\"values\":{\"appearance.skin\":\"meadow\",\"appearance.onosanMaterial\":\"normal\",\"appearance.font\":\"skin\",\"appearance.chatWidth\":\"standard\",\"general.sendKey\":\"enter\",\"general.notificationSounds\":true,\"appearance.userBubbles\":true,\"appearance.showThreads\":false,\"general.followUp\":\"steer\",\"general.finishedNotifications\":true}}",
+      "status": 200
+    },
+    {
+      "path": "/api/presence/active",
+      "method": "POST",
+      "body": "{\"source\":\"desktop\",\"timeZone\":\"Asia/Shanghai\",\"language\":\"en\",\"threadId\":\"eb7bffbe-c5d2-4eca-88be-c714d1477887\"}",
+      "status": 200
+    },
+    {
+      "path": "/api/presence/active",
+      "method": "POST",
+      "body": "{\"source\":\"desktop\",\"timeZone\":\"Asia/Shanghai\",\"language\":\"zh\",\"threadId\":\"eb7bffbe-c5d2-4eca-88be-c714d1477887\"}",
+      "status": 200
+    },
+    {
+      "path": "/api/window-prefs",
+      "method": "PUT",
+      "body": "{\"values\":{\"appearance.skin\":\"meadow\",\"appearance.onosanMaterial\":\"normal\",\"appearance.font\":\"skin\",\"appearance.chatWidth\":\"standard\",\"general.sendKey\":\"enter\",\"general.notificationSounds\":true,\"appearance.userBubbles\":true,\"appearance.showThreads\":false,\"general.followUp\":\"steer\",\"general.finishedNotifications\":true}}",
+      "status": 200
+    }
+  ]
+}

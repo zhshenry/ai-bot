@@ -1,5 +1,9 @@
 # REL016 验收记录
 
+## 上下文摘要分割线
+
+2026-12-05：已按确认方案完成本地 UI 与专项隔离验收。与操作回执共同执行 18 文件 148 项回归通过；摘要／摘录／引擎事件与重新开始区分、原消息不变、长内容、键盘、草稿及中英文深浅色宽窄窗均通过。未改变压缩调用、模型、预算或计量，不作为真实模型语义质量通过证据。见[本次界面验收](qa-context-summary-divider-20261205.md)，完整 Windows、安装与发布未执行。
+
 ## 基线
 
 2026-12-04，Windows、Node v24.16.0，统一根目录 dev，源码基线 `48849a62ab91ca4b0d3c58b5bab0b416b89330c2`。`context-budget`、`context-rebuild`、`compaction-summary`、`host/conversation-compaction`、`context-compaction.e2e` 共 109 项通过。测试使用独立夹具，不对个人运行数据变更。

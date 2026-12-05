@@ -123,7 +123,7 @@ describe("the Simple composer in a bot chat", () => {
     restoreComposerDraft(draftId, { text: "Read this image", attachments: [{ kind: "image", id: "picture", path: "/fixture.png", name: "fixture.png", mime: "image/png", size: 10 }] });
     render(group ? { group: room, members: [chosen, other] } : { bot: chosen });
     click(sendButton());
-    if (support === "supported") {
+    if (support !== "unsupported") {
       expect(fixture.dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: group ? "sendGroup" : "send", text: expect.stringContaining("<attached-image ") }));
     } else {
       expect(fixture.dispatch).toHaveBeenCalledWith({ type: "error", message: "The selected responder does not support image attachments." });

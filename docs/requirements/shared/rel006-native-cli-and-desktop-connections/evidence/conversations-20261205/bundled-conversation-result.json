@@ -1,0 +1,34 @@
+{
+  "ok": true,
+  "bundle": ".aibot-scratch/build/server/index.js",
+  "botId": "21edbf79-70fa-4247-ba62-3f195a792ee0",
+  "threadId": "2ffa4e4d-a453-42ca-9dc3-4f24eb4bff76",
+  "tools": [
+    {
+      "name": "codex_threads",
+      "ok": true,
+      "output": "{\"threads\":[{\"id\":\"bundled-chat\",\"title\":\"Bundled project\",\"cwd\":\"C:\\\\Myself\\\\vibe_coding\\\\ai_bot\\\\.aibot-scratch\\\\verify-evidence\\\\rel006-conversations-20261205\\\\bundled-1796444351747\",\"modelProvider\":\"fixture\",\"status\":\"notLoaded\",\"ephemeral\":false,\"model\":\"native-model\"}],\"nextCursor\":null}"
+    },
+    {
+      "name": "codex_threads",
+      "ok": true,
+      "output": "{\"thread\":{\"id\":\"bundled-chat\",\"title\":\"Bundled project\",\"cwd\":\"C:\\\\Myself\\\\vibe_coding\\\\ai_bot\\\\.aibot-scratch\\\\verify-evidence\\\\rel006-conversations-20261205\\\\bundled-1796444351747\",\"modelProvider\":\"fixture\",\"status\":\"notLoaded\",\"ephemeral\":false,\"model\":\"native-model\"},\"turns\":[{\"id\":\"seed\",\"status\":\"completed\",\"messages\":[{\"role\":\"user\",\"text\":\"packaged blue orchid\"}]}],\"nextCursor\":null,\"truncated\":false}"
+    },
+    {
+      "name": "codex_threads",
+      "ok": true,
+      "output": "{\"bound\":{\"id\":\"bundled-chat\",\"title\":\"Bundled project\",\"cwd\":\"C:\\\\Myself\\\\vibe_coding\\\\ai_bot\\\\.aibot-scratch\\\\verify-evidence\\\\rel006-conversations-20261205\\\\bundled-1796444351747\",\"modelProvider\":\"fixture\",\"status\":\"notLoaded\",\"ephemeral\":false,\"model\":\"native-model\"}}"
+    },
+    {
+      "name": "run_cli",
+      "ok": true,
+      "output": "context:packaged blue orchid;task:packaged continuation;instructions:packaged original persona"
+    },
+    {
+      "name": "codex_threads",
+      "ok": true,
+      "output": "{\"unbound\":\"bundled-chat\"}"
+    }
+  ],
+  "nativeTurns": 2
+}

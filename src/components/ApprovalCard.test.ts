@@ -716,8 +716,11 @@ describe("ApprovalCard for a change that applied on its own", () => {
         expectedRevision: "r", undo: { appliedRevision: "r2" },
       },
     }));
-    expect(profile).toContain("Scout updated its profile: job, role instructions");
-    expect(profile).toContain(">Undo<");
+    expect(profile).toContain("Updated 2 profile fields");
+    expect(profile).toContain("job");
+    expect(profile).toContain("role instructions");
+    expect(profile).toContain("Done by Scout");
+    expect(profile).toContain("Undo</button>");
     const model = render(applied({
       tool: "update_model",
       modelRequest: {
@@ -736,7 +739,7 @@ describe("ApprovalCard for a change that applied on its own", () => {
     expect(skill).toContain("Scout added a skill: file-expense");
   });
 
-  it("reads team setup and team memory as one line, with Undo except for a deletion", () => {
+  it("keeps mixed team setup, shared memory and deletion behavior", () => {
     const setup = { version: 1 as const, requestId: "t", botId: "bot-1", threadId: "thread-1", reason: "asked", createdAt: 1, requesterRevision: "r", newTeams: [] };
     const team = render(applied({ tool: "set_up_team", teamSetupRequest: { ...setup, operations: [], resumed: true,
       result: { state: "applied", newTeams: [], bots: [{ id: "b2", name: "Mira", action: "created" }, { id: "b3", name: "Ada", action: "updated" }] },

@@ -1,0 +1,103 @@
+{
+  "turns": [
+    {
+      "text": "Eye toggle: default image support",
+      "state": "settled",
+      "botId": "1a9e8d49-3f8d-4139-b853-7c9ab46a92dc",
+      "threadId": "b8b26eac-7297-4a99-aadc-37742cd65bef"
+    },
+    {
+      "text": "Eye toggle: image support off",
+      "state": "settled",
+      "botId": "1a9e8d49-3f8d-4139-b853-7c9ab46a92dc",
+      "threadId": "b8b26eac-7297-4a99-aadc-37742cd65bef"
+    },
+    {
+      "text": "Eye toggle: image support restored",
+      "state": "settled",
+      "botId": "1a9e8d49-3f8d-4139-b853-7c9ab46a92dc",
+      "threadId": "b8b26eac-7297-4a99-aadc-37742cd65bef"
+    }
+  ],
+  "requests": [
+    {
+      "model": "fixture-alternative",
+      "images": 1,
+      "omitted": false
+    },
+    {
+      "model": "fixture-model",
+      "images": 0,
+      "omitted": true
+    },
+    {
+      "model": "fixture-model",
+      "images": 1,
+      "omitted": false
+    }
+  ],
+  "consoleMessages": [
+    {
+      "args": [
+        {
+          "type": "string",
+          "value": "[vite] connecting..."
+        }
+      ],
+      "text": "[vite] connecting...",
+      "type": "debug"
+    },
+    {
+      "args": [
+        {
+          "type": "string",
+          "value": "[vite] connected."
+        }
+      ],
+      "text": "[vite] connected.",
+      "type": "debug"
+    },
+    {
+      "args": [
+        {
+          "type": "string",
+          "value": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+        },
+        {
+          "type": "string",
+          "value": "font-weight:bold"
+        }
+      ],
+      "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold",
+      "type": "info"
+    },
+    {
+      "args": [
+        {
+          "type": "string",
+          "value": "[vite]"
+        },
+        {
+          "type": "string",
+          "value": "hot updated: /src/styles.css"
+        }
+      ],
+      "text": "[vite] hot updated: /src/styles.css",
+      "type": "debug"
+    },
+    {
+      "args": [
+        {
+          "type": "string",
+          "value": "[vite]"
+        },
+        {
+          "type": "string",
+          "value": "hot updated: /src/styles.css"
+        }
+      ],
+      "text": "[vite] hot updated: /src/styles.css",
+      "type": "debug"
+    }
+  ]
+}

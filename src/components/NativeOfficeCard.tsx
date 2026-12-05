@@ -6,9 +6,10 @@ import { t } from "@/lib/i18n";
 import { useActiveLocale } from "@/lib/use-active-locale";
 import { AppBotAccess } from "./AppBotAccess";
 import type { McpServerListing } from "./mcp-draft";
+import { AppCatalogRow } from "./AppCatalogRow";
 
 export { NATIVE_OFFICE_APPS };
-export function NativeOfficeCard({ id, refreshKey, onConnection }: { id: NativeOfficeApp; refreshKey: number; onConnection(id: NativeOfficeApp, connected: boolean): void }) {
+export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = false }: { id: NativeOfficeApp; refreshKey: number; onConnection(id: NativeOfficeApp, connected: boolean): void; onOpen?(): void; page?: boolean }) {
   useActiveLocale();
   const endpoint = `/api/native-office/${id}`, label = t(`nativeOffice.${id}`);
   const [status, setStatus] = useState<NativeOfficeStatus | null>(null), [servers, setServers] = useState<McpServerListing[]>([]);
@@ -45,15 +46,17 @@ export function NativeOfficeCard({ id, refreshKey, onConnection }: { id: NativeO
   }
   const Icon = id === "welink" ? MessageCircle : BriefcaseBusiness;
   const server = servers.find(server => server.name === id), waiting = status?.login?.state === "waiting";
-  return <div data-app-tile={id} className="flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40">
-    <div className="flex items-center gap-3">
-      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-control text-ink-secondary"><Icon size={21} /></div>
-      <div className="min-w-0 flex-1"><div className="flex items-center gap-1.5"><span className="truncate text-[14px] font-semibold text-ink">{label}</span>{status?.connected && <Check size={13} className="text-success" aria-label={t("apps.connected")} />}</div><p className="truncate text-[13px] text-ink-secondary" title={t(`nativeOffice.${id}Description`)}>{t(`nativeOffice.${id}Description`)}</p></div>
-      <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy || !status || !status.supported || waiting}
+  const icon = <div className={page ? "flex size-14 shrink-0 items-center justify-center rounded-2xl bg-control text-ink-secondary" : "flex size-10 shrink-0 items-center justify-center rounded-xl bg-control text-ink-secondary"}><Icon size={page ? 28 : 21} /></div>;
+  if (onOpen) return <AppCatalogRow id={id} name={label} icon={icon} connected={status?.connected === true} onOpen={onOpen} />;
+  return <div data-app-tile={id} className={page ? "flex min-w-0 flex-col" : "flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40"}>
+    <div className={page ? "flex items-center gap-4" : "flex items-center gap-3"}>
+      {icon}
+      <div className="min-w-0 flex-1"><div className="flex items-center gap-1.5"><span className={page ? "break-words text-[20px] font-semibold leading-7 text-ink" : "truncate text-[14px] font-semibold text-ink"}>{label}</span>{status?.connected && <Check size={13} className="text-success" aria-label={t("apps.connected")} />}</div><p className={page ? "mt-1 text-[13px] leading-5 text-ink-secondary" : "truncate text-[13px] text-ink-secondary"} title={t(`nativeOffice.${id}Description`)}>{t(`nativeOffice.${id}Description`)}</p></div>
+      <button type="button" data-app-connect={page && !status?.connected || undefined} className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy || !status || !status.supported || waiting}
         aria-label={t(status?.connected ? "hostedMcp.disconnect" : "hostedMcp.connect", { service: label })}
         onClick={() => void change(status?.connected ? "DELETE" : "POST", status?.connected ? "" : "/connect", status?.connected ? undefined : path.trim() ? { executable: path.trim() } : {})}>{t(status?.connected ? "connectors.disconnect" : "connectors.action.connect")}</button>
     </div>
-    <div className="ps-[52px] text-[12px] text-ink-secondary">
+    <div className={page ? "mt-6 rounded-2xl border border-ink/10 p-4 text-[13px] leading-5 text-ink-secondary" : "ps-[52px] text-[12px] text-ink-secondary"}>
       {status && !status.supported && <p className="mt-2">{t("nativeOffice.windowsOnly")}</p>}
       {status?.account && <p className="mt-1 break-all">{t("nativeOffice.account", { account: status.account })}</p>}
       {(failed || status?.problem) && <p role="alert" className="mt-2 text-danger">{t(status?.problem === "missing" ? "nativeOffice.missing" : status?.problem === "needs-login" ? `nativeOffice.${id}Login` : "nativeOffice.error")}</p>}

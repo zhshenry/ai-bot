@@ -229,7 +229,7 @@ describe("the current model connection picker", () => {
     const opened = open(forBot);
     expect(labels(opened)).toEqual(["Sonnet 5", "Opus 5.5"]);
     const html = menu(opened.html);
-    expect(html).toContain('aria-label="Claude Opus 5.5 · Claude · Unconfirmed"');
+    expect(html).toContain('aria-label="Claude Opus 5.5 · Claude · Supports images"');
     expect(html).toContain(">Opus 5.5</span>");
     expect(html).toContain(">Sonnet 5</span>");
     const chip = render(forBot).nodes.find((node) => node.props["data-tour"] === "model")!;
@@ -417,7 +417,7 @@ describe("the current model connection picker", () => {
     const opened = open(forBot);
     expect(list(opened).current).toBeNull();
     expect(labels(opened, "cursor")).toEqual(["Auto"]);
-    expect(menu(opened.html)).toContain('aria-label="Auto · Cursor · Unconfirmed"');
+    expect(menu(opened.html)).toContain('aria-label="Auto · Cursor · Supports images"');
   });
 
   it("marks the chip when its engine cannot run, and says why in its tooltip", () => {
@@ -786,7 +786,7 @@ describe("the current model connection picker", () => {
     ])];
     const opened = open(bot(undefined, "pi", "openai/gpt-5.6"));
     const html = menu(opened.html);
-    expect(html).toContain('aria-label="Claude Sonnet 4.5 · pi · anthropic · Unconfirmed"');
+    expect(html).toContain('aria-label="Claude Sonnet 4.5 · pi · anthropic · Supports images"');
     expect(html).toMatch(/data-simple-route="true"[^>]*>pi · anthropic</);
     expect(html).toMatch(/data-simple-route="true"[^>]*>pi · amazon-bedrock</);
     expect(html).not.toMatch(/data-simple-route="true"[^>]*>openai</);
@@ -803,7 +803,7 @@ describe("the current model connection picker", () => {
     const html = menu(opened.html);
     expect(html).toContain('aria-label="Vision model · Image connection · Supports images"');
     expect(html).toContain('aria-label="Text model · Image connection · Text only"');
-    expect(html).toContain('aria-label="New model · Image connection · Unconfirmed"');
+    expect(html).toContain('aria-label="New model · Image connection · Supports images"');
     expect((html.match(/data-model-image-input="true"/g) ?? [])).toHaveLength(3);
     pane(opened)!.props.onPick(connection, "text");
     expect(fixture.dispatch).toHaveBeenLastCalledWith(expect.objectContaining({ type: "setModel", selection: { instanceId: connection.instanceId, model: "text" } }));

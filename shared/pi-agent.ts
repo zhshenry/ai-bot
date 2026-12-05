@@ -11,13 +11,13 @@ export interface PiModelConnection {
   protocol: PiProtocol;
   hasKey: boolean;
   models: string[];
-  /** Image input declared for each model on this connection; absent entries are unconfirmed. */
+  /** Per-model image input; absent and legacy unknown entries use the enabled default. */
   imageInput?: Record<string, ImageInputSupport>;
   catalog?: PiModelCatalog;
   contextWindow: number;
   maxTokens: number;
 }
 
-export function imageInputFor(connection: Pick<PiModelConnection, "imageInput"> | undefined, model: string): ImageInputSupport {
-  return connection?.imageInput && Object.hasOwn(connection.imageInput, model) ? connection.imageInput[model] : "unknown";
+export function imageInputFor(connection: Pick<PiModelConnection, "imageInput"> | undefined, model: string): Exclude<ImageInputSupport, "unknown"> {
+  return connection?.imageInput && Object.hasOwn(connection.imageInput, model) && connection.imageInput[model] === "unsupported" ? "unsupported" : "supported";
 }

@@ -8,6 +8,7 @@ import { QuestionCard } from "./QuestionCard";
 import { isQuestionCard } from "@/lib/question-card";
 import type { Asker } from "./AskCard";
 import { AskingLine } from "./TeamOwner";
+import { OperationReceiptCard } from "./OperationReceiptCard";
 
 /**
  * Called, not mounted: a quiz that dropped out must come back as null so the transcript draws no row and no day
@@ -18,7 +19,7 @@ function typedPast(card: Message, transcript: Message[]): boolean {
   return index >= 0 && transcript.slice(index + 1).some((later) => later.role === "user" && later.kind === "text");
 }
 
-export function optionsCardRow({ message: m, transcript, botId, botName, botColor, threadId, asker }: {
+export function optionsCardRow({ message: m, transcript, botId, botName, botColor, threadId, asker, receipts, bots }: {
   message: Message;
   transcript: Message[];
   botId: string;
@@ -27,7 +28,11 @@ export function optionsCardRow({ message: m, transcript, botId, botName, botColo
   threadId: string;
   /** The bot that asks: this conversation's, or for an inbox's copy the one that asked where it came from. */
   asker?: Asker;
+  receipts?: Message[] | null;
+  bots?: readonly Bot[];
 }): ReactNode {
+  if (receipts === null) return null;
+  if (receipts) return <MessageBoundary fallbackText={m.card?.subtitle ?? ""}><OperationReceiptCard messages={receipts} bots={bots} name={botName} threadId={threadId} /></MessageBoundary>;
   if (m.helperFollowup) return null;
   const card = m.helperIntro ? (
     <HelperIntro botId={botId} message={m} answered={shouldHideOnboardingCard(m, transcript)} />

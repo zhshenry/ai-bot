@@ -1,0 +1,4 @@
+{
+  "error": "AssertionError [ERR_ASSERTION]: Resuming must keep the original model after the native default changes\n+ actual - expected\n\n+ 'changed-default-model'\n- 'fixture-model'\n",
+  "stack": "AssertionError [ERR_ASSERTION]: Resuming must keep the original model after the native default changes\n+ actual - expected\n\n+ 'changed-default-model'\n- 'fixture-model'\n\n    at file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/rel006-conversations-20261205/verify-native.mjs:84:170\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"
+}

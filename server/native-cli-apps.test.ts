@@ -62,6 +62,18 @@ describe("CLI application delegation", () => {
     await expect(apps.run("claude", "Task", parent, new AbortController().signal, vi.fn())).rejects.toThrow("not connected");
     expect(fake.created.size).toBe(0);
   });
+
+  it("rechecks a connection revoked while its process is starting before sending the task", async () => {
+    const { apps, configs, fake, send } = setup();
+    const create = fake.driver.create;
+    fake.driver.create = async input => {
+      const instance = await create(input);
+      instance.snapshot = async () => { configs.claude.cliConnected = false; return { state: "available" }; };
+      return instance;
+    };
+    await expect(apps.run("claude", "Do not dispatch", parent, new AbortController().signal, vi.fn())).rejects.toThrow("not connected");
+    expect(send).not.toHaveBeenCalled(); expect(fake.disposed).toEqual(["claude"]);
+  });
   it("uses an independent native CLI call without inheriting Pi's model, cursor, transcript, memory prompt or agents server", async () => {
     const { apps, fake, send } = setup();
     expect(await apps.run("claude", "Inspect fixture files", parent, new AbortController().signal, vi.fn())).toEqual({ ok: true, text: "CLI result" });

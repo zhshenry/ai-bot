@@ -1,0 +1,168 @@
+{
+  "identity": {
+    "nonBlank": true,
+    "overlay": false,
+    "title": "Isolated AI Bot Chat",
+    "url": "http://127.0.0.1:5173/__threads.html"
+  },
+  "defaults": [
+    {
+      "beforeDelete": true,
+      "color": "rgb(127, 192, 255)",
+      "model": "fixture-model",
+      "on": true,
+      "scroll": 573,
+      "width": 573
+    },
+    {
+      "beforeDelete": true,
+      "color": "rgb(127, 192, 255)",
+      "model": "fixture-alternative",
+      "on": true,
+      "scroll": 573,
+      "width": 573
+    }
+  ],
+  "offAndOn": [
+    {
+      "beforeDelete": true,
+      "color": "rgba(245, 245, 245, 0.57)",
+      "model": "fixture-model",
+      "on": false,
+      "scroll": 573,
+      "width": 573
+    },
+    {
+      "beforeDelete": true,
+      "color": "rgb(127, 192, 255)",
+      "model": "fixture-alternative",
+      "on": true,
+      "scroll": 573,
+      "width": 573
+    }
+  ],
+  "narrow": [
+    {
+      "beforeDelete": true,
+      "color": "rgba(245, 245, 245, 0.57)",
+      "model": "fixture-model",
+      "on": false,
+      "scroll": 425,
+      "width": 425
+    },
+    {
+      "beforeDelete": true,
+      "color": "rgb(127, 192, 255)",
+      "model": "fixture-alternative",
+      "on": true,
+      "scroll": 425,
+      "width": 425
+    }
+  ],
+  "saved": {
+    "connection": {
+      "contextWindow": 128000,
+      "hasKey": true,
+      "imageInput": {
+        "fixture-model": "unsupported"
+      },
+      "maxTokens": 16384,
+      "models": [
+        "fixture-model",
+        "fixture-alternative"
+      ],
+      "protocol": "openai-completions",
+      "url": "http://127.0.0.1:24948/v1"
+    },
+    "models": {
+      "default": "fixture-model",
+      "options": [
+        {
+          "contextWindow": 128000,
+          "id": "fixture-model",
+          "imageInput": "unsupported",
+          "label": "fixture-model"
+        },
+        {
+          "contextWindow": 128000,
+          "id": "fixture-alternative",
+          "imageInput": "supported",
+          "label": "fixture-alternative"
+        }
+      ]
+    }
+  },
+  "keyboardAndCancel": true,
+  "chineseNarrow": [
+    {
+      "beforeDelete": true,
+      "color": "rgba(28, 28, 28, 0.65)",
+      "model": "fixture-model",
+      "on": false,
+      "scroll": 425,
+      "width": 425
+    },
+    {
+      "beforeDelete": true,
+      "color": "rgb(11, 105, 204)",
+      "model": "fixture-alternative",
+      "on": true,
+      "scroll": 425,
+      "width": 425
+    }
+  ],
+  "menu": [
+    "不支持图片",
+    "支持图片"
+  ],
+  "console": [
+    {
+      "args": [
+        {
+          "type": "string",
+          "value": "[vite] connecting..."
+        }
+      ],
+      "text": "[vite] connecting...",
+      "type": "debug"
+    },
+    {
+      "args": [
+        {
+          "type": "string",
+          "value": "[vite] connected."
+        }
+      ],
+      "text": "[vite] connected.",
+      "type": "debug"
+    },
+    {
+      "args": [
+        {
+          "type": "string",
+          "value": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+        },
+        {
+          "type": "string",
+          "value": "font-weight:bold"
+        }
+      ],
+      "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold",
+      "type": "info"
+    },
+    {
+      "args": [
+        {
+          "type": "string",
+          "value": "[vite]"
+        },
+        {
+          "type": "string",
+          "value": "hot updated: /src/styles.css"
+        }
+      ],
+      "text": "[vite] hot updated: /src/styles.css",
+      "type": "debug"
+    }
+  ]
+}

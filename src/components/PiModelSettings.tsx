@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Download, Loader2, Plus, Trash2 } from "lucide-react";
+import { Download, Eye, Loader2, Plus, Trash2 } from "lucide-react";
 import { api, type InstanceInfo } from "@/state/store";
 import { useStoreActions, useStoreSelector } from "@/state/store-select";
 import { t } from "@/lib/i18n";
-import { IMAGE_INPUT_STATES, imageInputFor, PI_AGENT_DRIVER, type ImageInputSupport, type PiModelCatalog, type PiProtocol } from "../../shared/pi-agent";
+import { imageInputFor, PI_AGENT_DRIVER, type ImageInputSupport, type PiModelCatalog, type PiProtocol } from "../../shared/pi-agent";
 import { Select } from "./Select";
 import { SettingRow, SettingsField, SettingsFormFoot, SettingsGroup, SettingsRows, SETTINGS_INPUT } from "./SettingsPrimitives";
 
@@ -102,18 +102,20 @@ export function PiModelSettings() {
             </div>
           </div>
           {draft.models.length ? <div data-pi-model-list className="flex max-h-56 min-w-0 flex-col gap-2 overflow-y-auto p-0.5 [scrollbar-gutter:stable]">
-            {draft.models.map((model, index) => <div key={index} data-pi-model-row className="flex min-w-0 shrink-0 items-center gap-2 [--settings-select-min-width:144px] [--settings-select-width:144px]">
+            {draft.models.map((model, index) => {
+              const supportsImages = imageInputFor(draft, model.trim()) === "supported";
+              return <div key={index} data-pi-model-row className="flex min-w-0 shrink-0 items-center gap-2">
               <input ref={(input) => { modelInputs.current[index] = input; }} data-pi-model-input aria-label={t("piAgent.modelEntry", { index: String(index + 1) })} aria-describedby={`${fieldId}-models-hint`}
                 className={`${SETTINGS_INPUT} font-mono`} value={model} maxLength={256} autoComplete="off" spellCheck={false} disabled={busy}
                 onChange={(event) => updateModels(draft.models.map((id, row) => row === index ? event.target.value : id))}
                 onKeyDown={(event) => { if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault();if (model.trim()) addModel(); } }} />
-              <Select data-pi-image-input aria-label={t("piAgent.imageInputForModel", { name: model.trim() || String(index + 1) })}
-                value={imageInputFor(draft, model.trim())} disabled={busy || !model.trim()}
-                onChange={(event) => setDraft({ ...draft, imageInput: { ...draft.imageInput, [model.trim()]: event.target.value as ImageInputSupport } })}>
-                {IMAGE_INPUT_STATES.map((support) => <option key={support} value={support}>{t(`piAgent.imageInput.${support}`)}</option>)}
-              </Select>
+              <button type="button" data-pi-image-input className="ui-button ui-button-sm shrink-0" aria-label={t("piAgent.imageInputForModel", { name: model.trim() || String(index + 1) })}
+                aria-pressed={supportsImages} title={t(`piAgent.imageInput.${supportsImages ? "supported" : "unsupported"}`)} disabled={busy || !model.trim()}
+                onClick={() => setDraft({ ...draft, imageInput: { ...draft.imageInput, [model.trim()]: supportsImages ? "unsupported" : "supported" } })}>
+                <Eye size={14} className={supportsImages ? "text-accent" : "text-ink-tertiary"} aria-hidden="true" />
+              </button>
               <button type="button" data-pi-remove-model className="ui-button ui-button-sm shrink-0" aria-label={t("piAgent.removeModel", { index: String(index + 1) })} disabled={busy} onClick={() => removeModel(index)}><Trash2 size={14} aria-hidden="true" /></button>
-            </div>)}
+            </div>;})}
           </div> : <p className="text-[13px] leading-[18px] text-ink-secondary">{t("piAgent.modelsEmpty")}</p>}
           <p id={`${fieldId}-models-hint`} className="text-[12px] leading-4 text-ink-secondary">{t("piAgent.modelsHint")} {t("piAgent.imageInputHint")}</p>
           {readCount !== null && <p role="status" className="text-[12px] leading-4 text-ink-secondary">{t("piAgent.modelsRead", { count: String(readCount) })}</p>}

@@ -1,5 +1,6 @@
 import { readdirSync, statSync } from "node:fs";
 import { homedir } from "node:os";
+import { createRequire } from "node:module";
 import { join } from "node:path";
 import { GROK_BUILD_CLI_VERSION, NATIVE_CLIS, cursorDesktopNode, nativeCliInstallationSource } from "../shared/native-cli.ts";
 import { orderCodexCandidates } from "./codex-desktop.ts";
@@ -12,6 +13,9 @@ const directories = (root: string) => {
   try { return readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name); } catch { return []; }
 };
 const file = (path: string) => { try { return statSync(path).isFile(); } catch { return false; } };
+const archiveStatSync: typeof statSync = process.versions.electron ? createRequire(process.execPath)("original-fs").statSync : statSync;
+/** Electron 43 exposes an ASAR root as a directory; installation checks need the physical archive file. */
+export const desktopArchiveIsFile = (path: string): boolean => { try { return archiveStatSync(path).isFile(); } catch { return false; } };
 const versionOrder = (a: string, b: string) => b.localeCompare(a, undefined, { numeric: true });
 const cursorProgramOrder = (a: string, b: string) => {
   const first = a.replaceAll("\\", "/").split("/").at(-2)!;
@@ -43,7 +47,7 @@ export function scanNativeDesktop(env: NodeJS.ProcessEnv = process.env, platform
   programs.cursorAgent.sort(cursorProgramOrder);
   for (const base of [join(local, "Programs", "DeepSeek Harness"), join(env.ProgramFiles || "C:\\Program Files", "DeepSeek Harness")]) {
     const shim = join(base, "resources", "runtime", "cli", "bin", "dsh.cmd");
-    if (file(shim) && file(join(base, "DeepSeek Harness.exe")) && file(join(base, "resources", "app.asar"))) programs.deepseekAgent.push(shim);
+    if (file(shim) && file(join(base, "DeepSeek Harness.exe")) && desktopArchiveIsFile(join(base, "resources", "app.asar"))) programs.deepseekAgent.push(shim);
   }
   return programs;
 }

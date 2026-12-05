@@ -1,4 +1,5 @@
-import { codexEndpointToken, decodeRoutedCodexConfig, managedCodexArgs, endpointCodexArgs, type CodexEndpointConfig } from "./codex-endpoint-config.ts";
+import { codexEndpointToken, decodeConfig, managedCodexArgs, endpointCodexArgs, type CodexConfig } from "./codex-endpoint-config.ts";
+export type { CodexConfig } from "./codex-endpoint-config.ts";
 export { managedCodexArgs, endpointCodexArgs } from "./codex-endpoint-config.ts";
 import { codexActionFailure } from "./codex-action-notice.ts";
 import { codexToolSurfaceArgs } from "./codex-tool-surface.ts";
@@ -25,6 +26,7 @@ export { chatgptPlanCodexArgs } from "./codex-plan-token.ts";
 import { captureCliTree, describeSpawnFailure, killCliTree, spawnCli, waitForExit } from "../procs.ts";
 import { cliVersionProbe } from "../cli-version-probe.ts";
 import { nativeCliEnvironment } from "../native-cli-environment.ts";
+import { assertCodexConversationIdle, codexConversation } from "../codex-conversations.ts";
 import { codexLaunch, codexLaunchesStarting, codexLaunchSlot, codexRpcTimeoutMs, keepStopping, RELAUNCH_EXIT_WAIT_MS, spawnHoldingSlot, tryCodexLaunchSlot } from "./codex-process.ts";
 import { perTurnCustomMcp } from "../mcp-registry.ts";
 
@@ -74,28 +76,6 @@ import { CALL_TOOL, DESCRIBE_TOOL, SEARCH_TOOL, directoryCallTarget } from "../m
 export { decodeCodexSelection, readCodexModelCatalog, STATIC_CODEX_MODELS } from "./codex-catalog.ts";
 
 const DRIVER_KIND = "codex";
-
-export interface CodexConfig {
-  cli: string;
-  fullAuto: boolean;
-  authMode?: "chatgpt-plan";
-  managed?: CodexEndpointConfig;
-  endpoint?: CodexEndpointConfig;
-}
-
-function decodeConfig(raw: unknown): CodexConfig {
-  const o = (raw ?? {}) as Record<string, unknown>;
-  if (o.authMode !== undefined && o.authMode !== "chatgpt-plan") throw new Error("Unknown Codex sign-in mode.");
-  if (o.authMode && o.managed) throw new Error("ChatGPT plan and Company billing cannot be combined.");
-  if (o.endpoint && (o.authMode || o.managed)) throw new Error("Direct API, ChatGPT plan and Company billing cannot be combined.");
-  return {
-    cli: typeof o.cli === "string" ? o.cli : "codex",
-    fullAuto: o.fullAuto === true,
-    ...(o.authMode === "chatgpt-plan" ? { authMode: "chatgpt-plan" as const } : {}),
-    ...(o.endpoint ? { endpoint: decodeRoutedCodexConfig(o.endpoint as object, "Direct API") } : {}),
-    ...(o.managed && typeof o.managed === "object" ? { managed: decodeRoutedCodexConfig(o.managed) } : {}),
-  };
-}
 
 const PRIVATE_ENV_FAMILIES = ["AI_BOT_GATE_CONFIG_", "AI_BOT_REMOTE_MCP_CONFIG_"];
 const PROXY_LITERAL_ENV = ["NODE_USE_ENV_PROXY", "NO_PROXY", "no_proxy"];
@@ -343,6 +323,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
     });
 
     const sendTurn = async (turn: SendTurnInput) => {
+      if (turn.codexExistingThread && (!input.nativeConfig || turn.sessionReset || typeof turn.resumeCursor !== "string" || !turn.resumeCursor.trim())) throw new Error("Existing Codex conversations require a native connection and an explicit resume cursor.");
       if (startupModelRefresh) await startupModelRefresh;
       turn = { ...turn, toolScope: assertToolScopeSupported(DRIVER_KIND, turn.toolScope) };
       const generation = planGeneration;
@@ -399,7 +380,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
       turn = perTurnCustomMcp(turn);
       let autoAcceptPermissions = approvalMode === "full";
       const chatgptTurn = ownLogin &&
-        decodeCodexSelection(turn.model || (input.nativeConfig ? undefined : models.default)).modelProvider === OFFICIAL_CODEX_PROVIDER;
+        (turn.codexExistingThread?.modelProvider ?? decodeCodexSelection(turn.model || (input.nativeConfig ? undefined : models.default)).modelProvider) === OFFICIAL_CODEX_PROVIDER;
       const route: CodexRoute = plan ? "plan" : chatgptTurn ? "own" : "other";
       const hideRefusedModel = (raw: string) => hidePlanRefusedModel(turn.model, raw, route);
       const signedOut = chatgptTurn && await loginCheck.check(childEnv()) === "missing";
@@ -431,9 +412,9 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
       };
       const launchAttempt = async (attempt: number): Promise<void> => {
         const env = childEnv();
-        const launchedLogin = chatgptTurn ? storedCodexLogin(env) : null; if (ownLogin) keepChatsOutOfCodexHistory(env, instanceId);
+        const launchedLogin = chatgptTurn ? storedCodexLogin(env) : null; if (ownLogin && !turn.codexExistingThread) keepChatsOutOfCodexHistory(env, instanceId);
         if (authBridge) Object.assign(env, authBridge.env); else if (planToken) env.AI_BOT_CHATGPT_TOKEN = planToken;
-        const appServerArgs = ["app-server", ...(plan ? chatgptPlanCodexArgs(!!authBridge) : config.endpoint ? endpointCodexArgs(config.endpoint) : config.managed ? managedCodexArgs(config.managed) : codexSelectedProviderArgs(env, turn.model)), ...codexToolSurfaceArgs(),
+        const appServerArgs = ["app-server", ...(plan ? chatgptPlanCodexArgs(!!authBridge) : config.endpoint ? endpointCodexArgs(config.endpoint) : config.managed ? managedCodexArgs(config.managed) : codexSelectedProviderArgs(env, turn.codexExistingThread ? `${turn.codexExistingThread.modelProvider}::` : turn.model)), ...codexToolSurfaceArgs(),
           // Native shell snapshots can restore variables the shell policy removed.
           ...(turn.toolScope === undefined && !authBridge ? [] : ["-c", "features.shell_snapshot=false"]),
           // A guest-driven turn: no shell, no file reads (-c wins over config files).
@@ -684,6 +665,10 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
 
       // Retires this process before anything async, so a late rpc timer rejection cannot relaunch again.
       const relaunch = async (reason: string, failure: string, failedStop: string, quiet = false) => {
+        if (turn.codexExistingThread && promptSubmitted) {
+          emit({ ...base(threadId, turnId), type: "runtime.error", message: "Codex may have accepted this message. Read the bound conversation before retrying; AI Bot did not resend it automatically." });
+          return settle(false, failedStop);
+        }
         const delayMs = quiet ? 0 : computeBackoff(attempt);
         if (quiet) announced = true;
         else emit({ ...base(threadId, turnId), type: "turn.retrying", attempt: ++attempt, delayMs, reason });
@@ -1173,6 +1158,11 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
           capabilities: { experimentalApi: true },
         });
         if (!reused) send({ jsonrpc: "2.0", method: "initialized", params: {} });
+        if (turn.codexExistingThread) {
+          const existing = codexConversation((await request("thread/read", { threadId: turn.resumeCursor, includeTurns: false }))?.thread);
+          assertCodexConversationIdle(existing);
+          if (existing.id !== turn.resumeCursor || existing.cwd !== turn.cwd || existing.modelProvider !== turn.codexExistingThread.modelProvider || existing.model !== turn.codexExistingThread.model) throw new Error("The bound Codex conversation changed. Read it again before continuing.");
+        }
         // developerInstructions replaces, rather than appends to, native config.
         let effectiveConfig: unknown;
         try {
@@ -1237,11 +1227,12 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
         let approvalParams: CodexApprovalParams = approvalMode === "custom" ? customApprovalParams(effectiveConfig) : namedApprovalParams(approvalMode);
         const instructionsFor = (params: CodexApprovalParams) => codexDeveloperInstructions(effectiveConfig, stableInstructions ?? turn.system ?? "", turn.guestConfined ? "" : codexSandboxNote(params));
         // Validate effectiveConfig upfront so invalid native rules fail before thread creation/reuse.
-        instructionsFor(approvalParams);
+        if (!turn.codexExistingThread) instructionsFor(approvalParams);
         // Codex's `never` means "do not ask to escalate", not "grant every requested permission":
         // only Full may synthesize approvals.
         autoAcceptPermissions = approvalMode === "full";
-        const selection = codexThreadSelection({ routedProvider: routed ? routedProvider : undefined, plan }, turn.model);
+        const selection = turn.codexExistingThread ? { modelProvider: turn.codexExistingThread.modelProvider, model: turn.codexExistingThread.model, serviceTier: undefined }
+          : codexThreadSelection({ routedProvider: routed ? routedProvider : undefined, plan }, turn.model);
         const cursor = !droppedUnsupportedSession && typeof turn.resumeCursor === "string" ? turn.resumeCursor : null;
         let startedModel: string | null = null;
         // The plan refused the dropped session before anything ran, so replaying the chat repeats no side effects.
@@ -1253,13 +1244,13 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
           const resumeThread = () => request("thread/resume", {
             ...selectionConfig,
             threadId: cursor,
-            developerInstructions: instructionsFor(approvalParams),
             model: selection.model,
+            ...(turn.codexExistingThread ? { excludeTurns: true } : { developerInstructions: instructionsFor(approvalParams) }),
             ...(selection.modelProvider ? { modelProvider: selection.modelProvider } : {}),
             ...approvalParams.thread,
           });
           // An archived session is unarchived and resumed; if that fails it is rebuilt like a missing one.
-          const resumeUnarchived = () => resumeThread().catch((error) => !archivedNativeCodexThread(error, cursor) ? Promise.reject(error)
+          const resumeUnarchived = () => resumeThread().catch((error) => turn.codexExistingThread || !archivedNativeCodexThread(error, cursor) ? Promise.reject(error)
             : request("thread/unarchive", { threadId: cursor }).then(resumeThread, () => Promise.reject(error)));
           try {
             let resumed;
@@ -1271,6 +1262,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
               resumed = await resumeUnarchived();
             }
             approvalParams = withResolvedSandbox(approvalParams, resumed);
+            if (turn.codexExistingThread && resumed?.thread?.id !== cursor) throw new Error("Codex did not resume the exact bound conversation. No prompt was sent.");
             codexThreadId = resumed?.thread?.id ?? cursor;
             rolloutAt = rolloutMark(resumed?.thread?.path);
             resumedNativeThread = true;
@@ -1281,7 +1273,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
               promptSubmitted,
               producedOutput: state.sawStreamDelta,
             });
-            if (recoveredMissingSession || stopRequested || state.settled ||
+            if (turn.codexExistingThread || recoveredMissingSession || stopRequested || state.settled ||
                 !turn.recoveryText?.trim() || !(missingNativeCodexThread(error, cursor) || archivedNativeCodexThread(error, cursor) || codexProviderMismatch(error)) || !mayReplay(failure)) throw error;
             // Codex no longer has the thread, or keeps it under another provider: rebuild once, or every later turn fails the same way.
             recoveredMissingSession = true;
@@ -1291,6 +1283,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
           }
         }
         if (!codexThreadId) {
+          if (turn.codexExistingThread) throw new Error("Codex did not resume the bound conversation. No new conversation was created.");
           const startThread = () => request("thread/start", {
               ...selectionConfig,
               developerInstructions: instructionsFor(approvalParams),
@@ -1315,7 +1308,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
           startedModel = started?.model ?? null;
         }
         if (!codexThreadId) throw new Error("Codex did not return a native thread id");
-        const { deliverVolatile, hadVolatile, commitVolatile } = await syncCodexInstructions(
+        const { deliverVolatile, hadVolatile, commitVolatile } = turn.codexExistingThread ? { deliverVolatile: false, hadVolatile: false, commitVolatile: undefined } : await syncCodexInstructions(
           threadId,
           codexThreadId,
           instructionsFor(approvalParams),
@@ -1330,7 +1323,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
             promptText,
           );
         }
-        emit({ ...base(threadId, turnId), type: "session.started", sessionId: codexThreadId, model: startedModel ?? turn.model ?? null, ...(rebuiltFromReplay ? { rebuilt: true } : {}) });
+        emit({ ...base(threadId, turnId), type: "session.started", sessionId: codexThreadId, model: startedModel ?? turn.codexExistingThread?.model ?? turn.model ?? null, ...(rebuiltFromReplay ? { rebuilt: true } : {}) });
         if (rebuiltFromReplay) emit({ ...base(threadId, turnId), type: "runtime.notice", message: rebuiltSessionNotice("Codex") });
         const turnInput = [
           ...(promptText ? [{ type: "text" as const, text: promptText }] : []),

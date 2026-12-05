@@ -236,7 +236,8 @@ describe("openChatLink", () => {
     expect(openChatLink(shown, "aibot://bot/scout", left, true)).toBe(true);
     expect(actions(shown)).toEqual([
       { type: "select", id: "scout" },
-      { type: "revealThread", threadId: "qa-245" },
+      { type: "switchTask", botId: "scout", threadId: "scout-main" },
+      { type: "revealThread", threadId: "scout-main" },
     ]);
   });
 
