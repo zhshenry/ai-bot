@@ -935,14 +935,14 @@ describe("notification routing", () => {
       return dispatch.mock.calls.map(([action]) => action);
     };
 
-    it("opens the thread it was on while threads are shown", () => {
-      expect(opened(bot, true)).toEqual([{ type: "select", id: "bot-1" }]);
+    it("opens the canonical main chat while threads are shown", () => {
+      expect(opened(bot, true)).toEqual([{ type: "select", id: "bot-1" }, { type: "switchTask", botId: "bot-1", threadId: "later-chat" }]);
     });
 
     it("opens the bot's main thread while threads are hidden, the way its row would", () => {
       expect(opened(bot, false)).toEqual([{ type: "switchTask", botId: "bot-1", threadId: "later-chat" }]);
       expect(opened({ ...bot, threadId: "later-chat" }, false)).toEqual([{ type: "select", id: "bot-1" }]);
-      expect(opened({ ...bot, tasks: undefined }, false)).toEqual([{ type: "select", id: "bot-1" }]);
+      expect(opened({ ...bot, tasks: undefined }, false)).toEqual([{ type: "switchTask", botId: "bot-1", threadId: "later-chat" }]);
       expect(opened({ ...bot, mainThreadId: undefined }, false)).toEqual([{ type: "select", id: "bot-1" }]);
       const switched = reducer({ ...initialState, bots: [bot], selectedId: "other", activeView: "routines" }, opened(bot, false)[0] as Action);
       expect(switched).toMatchObject({ selectedId: "bot-1", activeView: "chat" });
@@ -976,7 +976,7 @@ describe("notification routing", () => {
 
     it("falls back from a thread it cannot place to the bot itself, its main thread with threads hidden", () => {
       expect(followed("deleted-thread", false)).toEqual([{ type: "switchTask", botId: "bot-1", threadId: "later-chat" }]);
-      expect(followed("deleted-thread", true)).toEqual([{ type: "select", id: "bot-1" }]);
+      expect(followed("deleted-thread", true)).toEqual([{ type: "select", id: "bot-1" }, { type: "switchTask", botId: "bot-1", threadId: "later-chat" }]);
       const named = [{ ...bot, name: "Scout" }];
       const dispatch = vi.fn();
       expect(openThread(dispatch, { botId: "bot-1", threadId: "deleted-thread" }, { bots: named, groups: [] }, false)).toBe(false);

@@ -94,13 +94,14 @@ describe("the sidebar tiles", () => {
 });
 
 describe("a tile with a dot", () => {
-  it("lands on the thread the dot is about: a tile has no row under it to reach it from", () => {
+  it("keeps the continuous chat when an older task has an unread dot", () => {
     const withWork = bot({ threadId: "main", mainThreadId: "main", unread: true, tasks: [{ threadId: "main", title: "Main", createdAt: 1 }, { threadId: "work", title: "@Scout · work", createdAt: 2, unread: true }] });
     let tree: ReactNode;
     function Capture() { tree = tile({ ...props(withWork), primary: true }); return tree; }
     renderToStaticMarkup(createElement(Capture));
     (find(tree, "data-sidebar-tile")!.props.onKeyDown as (event: KeyboardEvent) => void)({ key: "Enter", preventDefault: vi.fn() } as unknown as KeyboardEvent);
-    expect(dispatch).toHaveBeenCalledWith({ type: "switchTask", botId: "mausbot", threadId: "work" });
+    expect(dispatch).toHaveBeenCalledExactlyOnceWith({ type: "select", id: "mausbot" });
+    expect(withWork.tasks!.find((task) => task.threadId === "work")!.unread).toBe(true);
   });
 });
 

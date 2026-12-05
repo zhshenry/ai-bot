@@ -281,7 +281,7 @@ it("opens the chat the job went to as the bot's row does: with threads hidden at
     tasks: [{ threadId: "t1", title: "Routine report", createdAt: 1 }, { threadId: "main", title: "Set up", createdAt: 2 }] }];
   await mount();
   button("Open the chat")!.props.onClick!();
-  expect(dispatched).toEqual([{ type: "showChat" }, { type: "select", id: "b1" }]);
+  expect(dispatched).toEqual([{ type: "showChat" }, { type: "select", id: "b1" }, { type: "switchTask", botId: "b1", threadId: "main" }]);
   dispatched.length = 0;
   f.showThreads = false;
   button("Open the chat")!.props.onClick!();

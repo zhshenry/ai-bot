@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 import { setLocale } from "@/lib/i18n";
 import type { Message } from "@/state/store";
 import { CompactionChip } from "./DigestChip";
+import { EXCERPT_SUMMARY_HEADER } from "../../shared/wire";
 
 let host: HTMLDivElement;
 let root: Root;
@@ -65,6 +66,24 @@ it("expands an engine event with its explanation and does not invent summary tex
   const region = host.querySelector("[role=region]")!;
   expect(region.textContent).toContain("The AI summarized earlier messages");
   expect(region.querySelectorAll("p")).toHaveLength(1);
+});
+
+it("expands saved historical text without creating executable markup", () => {
+  render({ ...summary, compaction: { ...summary.compaction!, summary: "Latest correction: <script>bad()</script> x < -5" } });
+  flushSync(() => host.querySelector<HTMLButtonElement>("button")!.click());
+  const region = host.querySelector<HTMLElement>("[role=region]")!;
+  expect(region.textContent).toContain("Your full conversation is still here");
+  expect(region.textContent).toContain("<script>bad()</script>");
+  expect(region.querySelector("script")).toBeNull();
+});
+
+it("explains the limits of excerpt-only context when expanded", () => {
+  render({ ...summary, compaction: { ...summary.compaction!, summary: `${EXCERPT_SUMMARY_HEADER}\nUser message: "hi"` } });
+  flushSync(() => host.querySelector<HTMLButtonElement>("button")!.click());
+  const region = host.querySelector<HTMLElement>("[role=region]")!;
+  expect(region.textContent).toContain("Older details may be missing");
+  expect(region.textContent).toContain('User message: "hi"');
+  expect(host.textContent).not.toContain("Earlier context summarized");
 });
 
 it("leaves a draft focused when an automatic summary appears", () => {
