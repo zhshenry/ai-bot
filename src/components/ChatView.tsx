@@ -460,11 +460,6 @@ const Bubble = memo(function Bubble({
                   return highlightCitationSource(citation);
                 }}
               />}
-              {message.steered && (
-                <div className="mt-1 text-[12px] leading-4 text-ink-tertiary">
-                  {t("chat.sentMidTurn")}
-                </div>
-              )}
               {message.quickModel && <QuickModelNote model={message.quickModel} />}
               <UserLineNote message={message} />
               {collapsible && (

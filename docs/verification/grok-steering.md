@@ -74,8 +74,8 @@ Then:
 
 1. Ask the bot for 8 files, `step1.txt` to `step8.txt`, one write per file.
 2. After a few exist, send "do not create any more files, reply MANGO".
-3. The UI tags it "sent mid-turn", the reply is MANGO, and fewer than 8 files
-   exist (6 on the recorded run). The files that were already in flight still land.
+3. The reply is MANGO, the line shows as an ordinary user bubble, and fewer than
+   8 files exist (6 on the recorded run). The files that were already in flight still land.
 
 Automated: `server/drivers/acp/grok-steer.test.ts` against the scripted peer
 (`FAKE_ACP_MODE=grok-steer`), including `ensureGrokSteer` on a config with no
