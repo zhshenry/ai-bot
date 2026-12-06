@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-06",
+  "status": "passed",
+  "scope": "fixed coding-agent capability vocabulary only; unreleased",
+  "tests": {
+    "passed": 50,
+    "failed": 0
+  },
+  "ui": {
+    "cases": 44,
+    "environment": {
+      "browser": "Browser plugin not available; bundled Playwright with installed Chrome in an isolated browser context",
+      "build": ".aibot-scratch/build/ui-native-agent-capability-terms-20261206",
+      "scope": "isolated owned server and synthetic HOME/data; no real account or user chat",
+      "url": "http://127.0.0.1:20779",
+      "title": "AI Bot"
+    },
+    "knownBackgroundIssue": {
+      "path": "/api/phones",
+      "status": 410,
+      "source": "SimpleHelperIntro.tsx still probes this retired route; phone-pairing-retired.ts rejects it. Both are unchanged from HEAD and untouched by this change.",
+      "observations": 5
+    }
+  },
+  "unrelatedTranslationsAndLimitsPreserved": true,
+  "localeCheck": "passed",
+  "productionBuild": "passed"
+}

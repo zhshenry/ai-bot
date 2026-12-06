@@ -1,0 +1,34 @@
+Send a query to the assistant and stream the response.
+
+Usage:
+  weclaw-cli compose <query> [flags]
+
+Examples:
+  weclaw-cli compose "列一下会议清单"
+  weclaw-cli compose "用go生成一个红黑树"
+  weclaw-cli compose "你好"
+
+Flags:
+  -h, --help   help for compose
+
+警告：无法获取工具 office_create_todo 的参数定义，使用默认参数
+警告：无法获取工具 kb_search_knowledge 的参数定义，使用默认参数
+警告：无法获取工具 search_group_team_knowledge 的参数定义，使用默认参数
+警告：无法获取工具 public_search_web 的参数定义，使用默认参数
+警告：无法获取工具 hw_unified_search 的参数定义，使用默认参数
+警告：无法获取工具 hw_find_person 的参数定义，使用默认参数
+警告：无法获取工具 hw_find_organization 的参数定义，使用默认参数
+警告：无法获取工具 hw_search_terminology 的参数定义，使用默认参数
+警告：无法获取工具 faq_search_wiki 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_query_directory 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_query_children 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_get_article 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_query_richtext_attachment 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_download_file 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_create_article 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_update_article 的参数定义，使用默认参数
+警告：无法获取工具 office_search_meeting_content 的参数定义，使用默认参数
+警告：无法获取工具 office_list_meeting_asr 的参数定义，使用默认参数
+警告：无法获取工具 office_get_meeting_asr 的参数定义，使用默认参数
+警告：无法获取工具 office_list_wenote_asr 的参数定义，使用默认参数
+警告：无法获取工具 office_get_wenote_asr 的参数定义，使用默认参数

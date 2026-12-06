@@ -16,6 +16,7 @@ import { asMessage, singleQuestion, type InboxAnswerKind } from "./inbox-answer"
 import { InboxQuestionAnswer } from "./InboxQuestionAnswer";
 import { answerThread } from "./inbox-view";
 import { useInboxActions } from "./use-inbox-actions";
+import { isToolApproval } from "@/lib/tool-approvals";
 
 interface AnswerProps { view: InboxView; row: InboxRow; threadId: string | null; asker?: Bot }
 
@@ -32,7 +33,7 @@ function ApprovalAnswer({ row, threadId, asker }: AnswerProps) {
   const approval = threadId ? pendingApprovals([asMessage(row)])[0] : undefined;
   if (!approval || !threadId) return null;
   return (
-    <div className={cn("rounded-[18px]", ELEVATED_CARD)}>
+    <div className={isToolApproval(approval.message) ? undefined : cn("rounded-[18px]", ELEVATED_CARD)}>
       <PendingApprovalPanel pending={approval} count={1} index={0} botName={asker?.name ?? row.from.name} asker={asker}
         actions={<PendingApprovalActions part="primary" tag="inbox" pending={approval} threadId={threadId} bot={asker} onCancelTurn={() => {}} />} />
     </div>

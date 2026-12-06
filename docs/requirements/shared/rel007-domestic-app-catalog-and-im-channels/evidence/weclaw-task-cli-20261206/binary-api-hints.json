@@ -1,0 +1,62 @@
+[
+  {
+    "needle": "WECLAW",
+    "offset": 3839931,
+    "context": "p2X-Idempotency-KeyMoved PermanentlyFailed DependencyToo Many RequestsWECLAW_AGENT_PORTmessage too large (DEPRECATED: %s)Old_North_ArabianOld_South_Arabiandecryption failedhandshake fail"
+  },
+  {
+    "needle": "WECLAW",
+    "offset": 3867166,
+    "context": "Lengthnet/http: invalid trailer %shttp: no Host in request URLinvalid WECLAW_AGENT_PORT %qbytes: negative Repeat countflag needs an argument: --%stls: malformed ECHConfigListEd25519 veri"
+  },
+  {
+    "needle": "3008",
+    "offset": 3930364,
+    "context": "n cmd.exe and run it from there. 1157920892103562487626974469494075735300861434152903141955336313088670978539511157920892103562487626974469494075735299969552241357603424222590610685120"
+  },
+  {
+    "needle": "resolveAgentChatURL",
+    "offset": 4780405,
+    "context": ".ExactArgs weclaw-cli/cmd/agent.NewCmdTask.func1 weclaw-cli/cmd/agent.resolveAgentChatURL weclaw-cli/cmd/agent.printAgentError weclaw-cli/internal/utils.PrintAgentServiceErrorHint weclaw-cli/cmd/agen"
+  },
+  {
+    "needle": "resolveModelsURL",
+    "offset": 4780264,
+    "context": "/agent.NewCmdAgent.NewCmdModels.func1.deferwrap1 weclaw-cli/cmd/agent.resolveModelsURL weclaw-cli/cmd/agent.NewCmdTask github.com/spf13/cobra.ExactArgs weclaw-cli/cmd/agent.NewCmdTask.func1 weclaw"
+  },
+  {
+    "needle": "resolveModelsURL",
+    "offset": 9901659,
+    "context": "/agent.NewCmdAgent.NewCmdModels.func1.deferwrap1 weclaw-cli/cmd/agent.resolveModelsURL weclaw-cli/cmd/agent.NewCmdTask weclaw-cli/cmd/agent.NewCmdTask.func1 weclaw-cli/cmd/agent.NewCmdTask.func1.d"
+  },
+  {
+    "needle": "/v1/agents/default/chat",
+    "offset": 3853963,
+    "context": "d\" not found in registry<invalid reflect.Value>0123456789aAbBcCdDeEfF_/v1/agents/default/chatrequest failed (%d): %sfaq_wiki_create_articlefaq_wiki_query_children--parent-id is requiredfaq_wiki_update_ar"
+  },
+  {
+    "needle": "/v1/config/opencode/global/models",
+    "offset": 3878917,
+    "context": "inksInitializeProcThreadAttributeListwaiting for unsupported file type/v1/config/opencode/global/modelsPage size (default: 10, max: 100)Commands for managing todo tasks.called Execute() on a nil CommandGODEBUG: no"
+  },
+  {
+    "needle": "AgentID",
+    "offset": 3252732,
+    "context": "(fmt.State, int32) TraceID json:\"trace_id\" *[]agent.providerOutput AgentID json:\"agent_id\" *compose.ComposeRequest *watch.WatchAddResponse GenBashCompletionFileV2 GenPowerShellComp"
+  },
+  {
+    "needle": "TraceID",
+    "offset": 3252682,
+    "context": "all.ProcessEntry32 *func([]uint8, []uint8) *func(fmt.State, int32) TraceID json:\"trace_id\" *[]agent.providerOutput AgentID json:\"agent_id\" *compose.ComposeRequest *watch.WatchAddRe"
+  },
+  {
+    "needle": "TaskID",
+    "offset": 3243535,
+    "context": "s\" Answer json:\"answer\" Labels json:\"labels\" UserId json:\"userId\" TaskID json:\"taskId\" IsDone json:\"isDone\" PageNo json:\"pageNo\" *todo.DeleteResponse weclaw-cli/cmd/watch Errors"
+  },
+  {
+    "needle": "modelsAPIResponse",
+    "offset": 3254853,
+    "context": "tocolInfo *func() ([]uint8, error) *map.group[string]uint64 *agent.modelsAPIResponse *compose.ComposeResponse *map.group[string]string *[]utils.ParamDefinition ParentID json:\"parentId\" File"
+  }
+]

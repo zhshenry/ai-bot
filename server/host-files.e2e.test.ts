@@ -33,7 +33,7 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
 });
 `;
 
-const FILE_TOOLS = ["list_files", "read_file", "write_file", "make_folder"];
+const FILE_TOOLS = ["list_files", "read_file", "write_file", "make_folder", "inspect_files", "trash_files", "list_file_revisions", "restore_file_revision"];
 
 async function controlServer(workspace: string) {
   const state = { held: false, asked: [] as string[] };
@@ -131,8 +131,9 @@ describe("file tools on this computer, through its bridge", () => {
       expect(again.error).toBe(true);
       expect(again.text).toMatch(/already exists.*overwrite: true/);
       expect(readFileSync(written, "utf8")).toBe("# Resumo\nolá");
-      expect(await computer.call("write_file", { path: target, content: "novo", overwrite: true }))
-        .toEqual({ text: `Saved 4 bytes to ${written} (replaced the file that was there).`, error: false });
+      const inspected = JSON.parse((await computer.call("inspect_files", { paths: [target] })).text);
+      expect(await computer.call("write_file", { path: target, content: "novo", overwrite: true, expected_sha256: inspected.files[0].sha256 }))
+        .toMatchObject({ text: expect.stringContaining(`Saved 4 bytes to ${written} (replaced the file that was there). Recovery revision:`), error: false });
       expect(readdirSync(dirname(written))).toEqual(["resumo.md"]);
 
       expect(await computer.call("read_file", { path: target })).toEqual({ text: `${written} (4 bytes):\nnovo`, error: false });
@@ -188,6 +189,10 @@ describe("file tools on this computer, through its bridge", () => {
     try {
       const cold = await mount({}, 20_000);
       expect(names(cold)).toEqual(["computer_screenshot", ...FILE_TOOLS.map((name) => `computer_${name}`)]);
+      expect(cold.view("computer_trash_files", { files: [] })).toMatchObject({ kind: "host-file", operation: "trash_files", alwaysConfirm: true });
+      expect(cold.view("computer_restore_file_revision", { revision_id: "fixture", path: join(home, "Documents", "nota.txt") })).toMatchObject({ kind: "host-file", alwaysConfirm: true });
+      expect(cold.view("computer_write_file", { path: join(home, "Documents", "nota.txt"), overwrite: true, content: "IA==", encoding: "base64" })).toMatchObject({ alwaysConfirm: true });
+      expect(cold.view("computer_write_file", { path: join(home, "Documents", "nota.txt"), overwrite: true, content: "ordinary edit" })).toMatchObject({ alwaysConfirm: true });
       const asked = Date.now();
       const warm = await mount({ FAKE_DELAY_MS: "2500" }, 300);
       expect(Date.now() - asked).toBeLessThan(2_000);

@@ -1,0 +1,37 @@
+[
+  {
+    "needle": "/opencode/",
+    "offset": 3878927,
+    "context": "rocThreadAttributeListwaiting for unsupported file type/v1/config/opencode/global/modelsPage size (default: 10, max: 100)Commands for managing todo tasks.called Execute() on a nil CommandGODEBUG: no value speci"
+  },
+  {
+    "needle": "/v1/agent",
+    "offset": 3853963,
+    "context": "t found in registry<invalid reflect.Value>0123456789aAbBcCdDeEfF_/v1/agents/default/chatrequest failed (%d): %sfaq_wiki_create_articlefaq_wiki_query_children--parent-id is requiredfaq_wiki_update_articlefile-u"
+  },
+  {
+    "needle": "/compose",
+    "offset": 3250181,
+    "context": "\"  ModelID json:\"modelID\"  Message json:\"message\"  weclaw-cli/cmd/compose  Content json:\"content\"  *watch.WatchAddRequest  Version json:\"version\"  IsPause json:\"isPause\"  github.com/spf13/cobra  BashCompletio"
+  },
+  {
+    "needle": "/compose",
+    "offset": 4780884,
+    "context": "sponse type:.eq.weclaw-cli/cmd/agent.errorResponse weclaw-cli/cmd/compose.streamResponse weclaw-cli/cmd/compose.printEnvError type:.eq.weclaw-cli/cmd/compose.ComposeRequest type:.eq.weclaw-cli/cmd/compose.Com"
+  },
+  {
+    "needle": "/compose",
+    "offset": 4780922,
+    "context": "rrorResponse weclaw-cli/cmd/compose.streamResponse weclaw-cli/cmd/compose.printEnvError type:.eq.weclaw-cli/cmd/compose.ComposeRequest type:.eq.weclaw-cli/cmd/compose.ComposeResponse weclaw-cli/cmd/faq.NewCmd"
+  },
+  {
+    "needle": "session_id",
+    "offset": 3827190,
+    "context": "ctionHost: %s  socks bindProcessingNo Content%s|%s%s|%s/weclawClisession_idproperties  --%s--        --%sChorasmianDevanagariGlagoliticKharoshthiManichaeanOld_ItalicOld_PermicOld_TurkicOld_UyghurPhoenicianSaura"
+  },
+  {
+    "needle": "sessionId",
+    "offset": 3197383,
+    "context": "lientCAs  *tls.aead  NonceSize  didResume  buffering  bytesSent  sessionId  keyShares  earlyData  PublicKey  Handshake  sendAlert  signature  clientMD5  serverMD5  clientSum  serverSum  BlockSize  nonceMask  I"
+  }
+]

@@ -76,8 +76,10 @@ describe("CLI application delegation", () => {
   });
   it("uses an independent native CLI call without inheriting Pi's model, cursor, transcript, memory prompt or agents server", async () => {
     const { apps, fake, send } = setup();
-    expect(await apps.run("claude", "Inspect fixture files", parent, new AbortController().signal, vi.fn())).toEqual({ ok: true, text: "CLI result" });
+    const original = { ...parent, cwd: "C:/fixture/original-project", approvalMode: "auto" as const };
+    expect(await apps.run("claude", "Inspect fixture files", original, new AbortController().signal, vi.fn())).toEqual({ ok: true, text: "CLI result" });
     const delegated = send.mock.calls[0][0] as SendTurnInput;
+    expect(delegated.cwd).toBe(original.cwd);expect(delegated.approvalMode).toBe("auto");
     expect(delegated.threadId).not.toBe(parent.threadId);expect(delegated.text).toBe("Inspect fixture files");
     expect(delegated.model).toBeUndefined();expect(delegated.resumeCursor).toBeUndefined();expect(delegated.transcript).toBeUndefined();
     expect(delegated.integrations?.agents).toBeUndefined();expect(delegated.integrations?.hooks).toBeUndefined();

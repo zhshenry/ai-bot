@@ -23,8 +23,9 @@ const APPROVAL_MODE_KEYS: ReadonlyArray<{
 
 /** Simple mode's name for a level: the label Advanced mode's selector shows, so a level has one name in both modes.
  * Custom drops the config file Advanced names. */
-export function simpleApprovalName(mode: ApprovalMode, _driverKind?: string): string {
-  if (mode === "custom") return t("botSettings.simple.custom");  return t(APPROVAL_MODE_KEYS.find((entry) => entry.mode === mode)!.labelKey);
+export function simpleApprovalName(mode: ApprovalMode, driverKind?: string): string {
+  if (mode === "full" && driverKind === "pi-agent") return t("approvalMode.piFull.label");
+  if (mode === "custom") return t("botSettings.simple.custom");  return t(APPROVAL_MODE_KEYS.find((entry) => entry.mode === mode)!.labelKey);
 }
 
 export interface ApprovalModeOption {
@@ -50,6 +51,8 @@ export function approvalModeOptionsFor(driverKind: string, trustedModesAvailable
     .filter((option) => supportsApprovalMode(driverKind, option.mode)
       && (trustedModesAvailable || option.mode !== "custom"))
     .map((option) => {
+      if (driverKind === "pi-agent" && option.mode === "auto") return { ...option, description: t("approvalMode.piAuto.desc") };
+      if (driverKind === "pi-agent" && option.mode === "full") return { ...option, label: t("approvalMode.piFull.label"), chip: t("approvalMode.piFull.label"), description: t("approvalMode.piFull.desc") };
       return option.mode === "auto" && !hasNativeAutoReview(driverKind)
         ? { ...option, description: t("approvalMode.noNativeReview") }
         : option;

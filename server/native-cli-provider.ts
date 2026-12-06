@@ -92,8 +92,11 @@ export function withNativeCli(instance: ProviderInstance, input: DriverCreateInp
     return definition.driverKind === "codex" && model && !model.includes("::") && config.provider && config.provider !== "openai"
       ? `${config.provider}::${model}` : model;
   };
-  const turnFor = (turn: SendTurnInput) => turn.codexExistingThread ? turn : turn.model === CLI_DEFAULT_MODEL
-    ? { ...turn, model: modelFor(), variant: undefined } : { ...turn, model: modelFor(turn.model) };
+  const turnFor = (turn: SendTurnInput) => {
+    if (turn.nativeExistingThread && (!input.nativeConfig || turn.sessionReset || turn.resumeCursor !== turn.nativeExistingThread.id || !turn.model)) throw new Error("Native continuation requires the exact bound session and original model.");
+    return turn.codexExistingThread || turn.nativeExistingThread ? turn : turn.model === CLI_DEFAULT_MODEL
+      ? { ...turn, model: modelFor(), variant: undefined } : { ...turn, model: modelFor(turn.model) };
+  };
   const generation = (options?: TextGenerationOptions): TextGenerationOptions => ({ ...options, model: modelFor(options?.model) });
   let generateText = sourceText && ((prompt: string, options?: TextGenerationOptions) => sourceText(prompt, generation(options)));
   let generateMemoryText = sourceMemoryText && ((prompt: string, options?: TextGenerationOptions) => sourceMemoryText(prompt, generation(options)));

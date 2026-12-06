@@ -259,14 +259,14 @@ it("uses the detected Desktop executable when opening native setup", async () =>
 });
 
 const desktopApps = [
-  { id: "cursor", kind: "cursorAgent", name: "Grok Build (formerly Cursor)", command: "cursor-agent", path: "C:\\Roaming\\Cursor\\User\\globalStorage\\anysphere.cursor-agent-worker\\agent-cli\\.local\\share\\cursor-agent\\versions\\2026.11.22-build\\index.js" },
+  { id: "cursor", kind: "cursorAgent", name: "Grok Build", command: "cursor-agent", path: "C:\\Roaming\\Cursor\\User\\globalStorage\\anysphere.cursor-agent-worker\\agent-cli\\.local\\share\\cursor-agent\\versions\\2026.11.22-build\\index.js" },
   { id: "claude", kind: "claudeAgent", name: "Claude", command: "claude", path: "C:\\Roaming\\Claude\\claude-code\\2.1.197\\claude.exe" },
   { id: "deepseek", kind: "deepseekAgent", name: "DSH", command: "dsh", path: "C:\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin\\dsh.cmd" },
 ];
 
 it.each([
-  ["en", "Grok Build (formerly Cursor)"],
-  ["zh", "Grok Build（原 Cursor）"],
+  ["en", "Grok Build"],
+  ["zh", "Grok Build"],
 ] as const)("localizes the Grok Build cards in %s while preserving their connection IDs", async (locale, name) => {
   setLocale(locale);
   for (const [id, suffix] of [["cursor", "CLI"], ["cursor-desktop", "Desktop"]]) {

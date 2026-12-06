@@ -1,0 +1,60 @@
+{
+  "status": "passed",
+  "checks": [
+    "Compiled proxy probes, reads, and denies direct writes outside confirmed main chat.",
+    "Compiled coordinator renews via one readonly request, verifies the original UID and retains the MCP configuration.",
+    "Compiled expiry and reauthorization routes preserve the original binding and recover only the original account."
+  ],
+  "scope": "Compiled server and compiled office MCP proxy, isolated data/HOME and owned CLI fixture; no real account or model",
+  "cleaned": true,
+  "calls": [
+    [
+      "auth",
+      "status"
+    ],
+    [
+      "auth",
+      "status"
+    ],
+    [
+      "auth",
+      "status"
+    ],
+    [
+      "mail",
+      "list"
+    ],
+    [
+      "auth",
+      "status"
+    ],
+    [
+      "auth",
+      "status"
+    ],
+    [
+      "im",
+      "query-recent-conversation",
+      "--count",
+      "1"
+    ],
+    [
+      "auth",
+      "status"
+    ],
+    [
+      "auth",
+      "status"
+    ],
+    [
+      "auth",
+      "login",
+      "--env",
+      "pro"
+    ],
+    [
+      "auth",
+      "status"
+    ]
+  ]
+}

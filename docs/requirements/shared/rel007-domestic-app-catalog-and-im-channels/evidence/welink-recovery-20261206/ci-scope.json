@@ -1,0 +1,19 @@
+{
+  "areas": [
+    "locales",
+    "server",
+    "web"
+  ],
+  "checks": [
+    "behavior-evals",
+    "browser-driver",
+    "browser-identity",
+    "build",
+    "host-tests",
+    "locale-tests",
+    "packaged-server",
+    "renderer-tests",
+    "ui-smoke"
+  ],
+  "portableE2e": "server/native-office/welink-recovery.e2e.test.ts"
+}

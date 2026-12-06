@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {createServer} from 'node:http';
+import {mkdtempSync,mkdirSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
+import {dirname,join,resolve,sep} from 'node:path';
+const root=process.cwd(),tools=join(root,'.aibot-scratch/verify-tools/native-conversations-20261206'),evidence=join(root,'.aibot-scratch/verify-evidence/native-conversations-20261206');
+const directory=mkdtempSync(join(tools,'real-claude-')),home=join(directory,'home'),project=join(directory,'project'),config=join(home,'.claude');
+for(const path of [config,project,join(home,'AppData/Roaming'),join(home,'AppData/Local')])mkdirSync(path,{recursive:true});
+const cli=JSON.parse(readFileSync(join(tools,'native-programs.json'))).claude;
+const requests=[];let apps,server;
+const report={status:'running',engine:cli,scope:'actual installed Claude engine, isolated HOME/config/data, loopback Anthropic only; no real account or user conversation'};
+try{
+ server=createServer(async(req,res)=>{let text='';for await(const chunk of req)text+=chunk;let body;try{body=JSON.parse(text||'{}')}catch{res.writeHead(400).end();return;}
+  if(req.url.includes('count_tokens')){res.setHeader('content-type','application/json');res.end(JSON.stringify({input_tokens:40}));return;}
+  if(!req.url.startsWith('/v1/messages')){res.setHeader('content-type','application/json');res.end('{}');return;}
+  requests.push(body);const message={id:'msg_local_'+requests.length,type:'message',role:'assistant',model:body.model,content:[{type:'text',text:'original blue orchid; native persona preserved'}],stop_reason:'end_turn',stop_sequence:null,usage:{input_tokens:40,output_tokens:8}};
+  if(body.stream){res.writeHead(200,{'content-type':'text/event-stream'});for(const [event,data]of [
+    ['message_start',{type:'message_start',message:{...message,content:[],stop_reason:null,usage:{input_tokens:40,output_tokens:0}}}],
+    ['content_block_start',{type:'content_block_start',index:0,content_block:{type:'text',text:''}}],
+    ['content_block_delta',{type:'content_block_delta',index:0,delta:{type:'text_delta',text:message.content[0].text}}],
+    ['content_block_stop',{type:'content_block_stop',index:0}],
+    ['message_delta',{type:'message_delta',delta:{stop_reason:'end_turn',stop_sequence:null},usage:{output_tokens:8}}],
+    ['message_stop',{type:'message_stop'}]])res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);res.end();
+  }else{res.setHeader('content-type','application/json');res.end(JSON.stringify(message));}
+ });await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const address=`http://127.0.0.1:${server.address().port}`;
+ const environment={HOME:home,USERPROFILE:home,APPDATA:join(home,'AppData/Roaming'),LOCALAPPDATA:join(home,'AppData/Local'),CLAUDE_CONFIG_DIR:config,
+  ANTHROPIC_BASE_URL:address,ANTHROPIC_API_KEY:'fixture-native-key',ANTHROPIC_AUTH_TOKEN:'fixture-native-token',CLAUDE_CODE_OAUTH_TOKEN:'',
+  CLAUDE_CODE_USE_BEDROCK:'',CLAUDE_CODE_USE_VERTEX:'',CLAUDE_CODE_USE_FOUNDRY:'',CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC:'1',DISABLE_TELEMETRY:'1',DISABLE_AUTOUPDATER:'1'};
+ Object.assign(process.env,environment,{AI_BOT_DATA_DIR:join(directory,'aibot-data'),AI_BOT_DISABLE_MODEL_MANIFEST_FETCH:'1'});
+ writeFileSync(join(config,'settings.json'),JSON.stringify({model:'native-original'}));
+ writeFileSync(join(project,'CLAUDE.md'),'NATIVE_ORIGINAL_PERSONA: preserve this project rule.\n');
+ writeFileSync(join(home,'.claude.json'),JSON.stringify({hasCompletedOnboarding:true}));
+ const id=crypto.randomUUID();
+ const child=spawn(cli,['-p','--output-format','stream-json','--verbose','--model','native-original','--session-id',id,'NATIVE_SEED_PHRASE blue orchid'],{env:{...process.env,...environment},cwd:project,windowsHide:true,stdio:['ignore','pipe','pipe']});
+ let out='',err='';child.stdout.on('data',chunk=>out+=chunk);child.stderr.on('data',chunk=>err+=chunk);
+ const timer=setTimeout(()=>child.kill(),45_000);let code;try{code=await new Promise((resolve,reject)=>{child.on('error',reject);child.on('close',resolve)});}finally{clearTimeout(timer);}
+ writeFileSync(join(evidence,'native-claude-seed.log'),out+'\nSTDERR\n'+err);assert.equal(code,0,'native Claude seed failed');
+ const {createNativeCliApps}=await import('../../../server/native-cli-apps.ts');const {ClaudeDriver}=await import('../../../server/drivers/claude.ts');
+ const application='claude-desktop',configs={[application]:{driver:'claudeAgent',cliConnected:true,config:{cli},environment}};
+ apps=createNativeCliApps(()=>configs,kind=>kind==='claudeAgent'?ClaudeDriver:undefined);
+ const parent={botId:crypto.randomUUID(),threadId:crypto.randomUUID(),text:'Manage my native conversation',system:'MANAGER_PERSONA_MUST_NOT_BE_INJECTED',model:'manager-model',approvalMode:'ask'};
+ const query=async(action)=>JSON.parse((await apps.conversations({application,action,threadId:id},parent,AbortSignal.timeout(45_000))).text);
+ assert((await query('list')).threads.some(thread=>thread.id===id));assert((await query('read')).turns.some(turn=>turn.messages.some(message=>message.text.includes('NATIVE_SEED_PHRASE'))));
+ await query('bind');writeFileSync(join(config,'settings.json'),JSON.stringify({model:'changed-default'}));
+ for(const text of ['NATIVE_CONTINUE_ONE','NATIVE_CONTINUE_TWO']){const result=await apps.run(application,text,parent,AbortSignal.timeout(45_000),async()=>({behavior:'deny'}),undefined,undefined,{threadId:id});assert(result.ok,result.text);assert(result.text.includes('blue orchid'));}
+ await query('unbind');
+ const main=requests.filter(body=>JSON.stringify(body.messages).includes('NATIVE_SEED_PHRASE'));
+ report.sessionId=id;report.requests=requests.map(body=>({model:body.model,containsSeed:JSON.stringify(body.messages).includes('NATIVE_SEED_PHRASE'),containsNativeRule:JSON.stringify(body).includes('NATIVE_ORIGINAL_PERSONA'),containsManager:JSON.stringify(body).includes('MANAGER_PERSONA_MUST_NOT_BE_INJECTED')}));
+ assert.equal(main.length,3);assert(main.every(body=>body.model==='native-original'));
+ assert(main.every(body=>!JSON.stringify(body).includes('MANAGER_PERSONA_MUST_NOT_BE_INJECTED')));
+ assert(main.every(body=>JSON.stringify(body).includes('NATIVE_ORIGINAL_PERSONA')));
+ const native=await query('read');assert(native.turns.some(turn=>turn.messages.some(message=>message.text.includes('NATIVE_CONTINUE_TWO'))));
+ report.status='passed';report.model='native-original';report.continuations=2;
+}catch(error){report.status='failed';report.error=String(error);throw error;}
+finally{await new Promise(resolve=>server?.close(resolve)??resolve());assert(resolve(directory).startsWith(resolve(tools)+sep));try{rmSync(directory,{recursive:true,force:true,maxRetries:5,retryDelay:200});}catch{report.cleanupPending=directory;}writeFileSync(join(evidence,'native-claude-result.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report));}

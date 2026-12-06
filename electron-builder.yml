@@ -82,6 +82,8 @@ win:
       arch: x64
   icon: build/icon.ico
   extraResources:
+    - from: .aibot-scratch/build/native/file-guard/win32-x64/aibot-file-guard.exe
+      to: file-guard/aibot-file-guard.exe
     - from: .aibot-scratch/build/native/cloudflared/win32-x64/cloudflared.exe
       to: cloudflared/cloudflared.exe
     - from: .aibot-scratch/build/native/browser/win32-x64

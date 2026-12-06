@@ -1,0 +1,66 @@
+# REL019 验收
+
+2026-12-06：审批、文件保护及界面专项验证通过。用户后续明确不需要新增 Windows 进程隔离，已恢复 CLI 原系统、原项目与原生历史执行，移除 AppContainer 及项目／配置副本；历史隔离失败保留记录，不再是交付阻塞，也不再要求用户复测。完整 Windows 候选门禁和安装验收尚未进行。所有变更验证使用独立临时目录、回环模型、MCP 夹具和服务，不对用户正在运行的应用或资料执行变更。
+
+## 恢复 CLI 原系统执行
+
+按用户本轮调整，移除 prepareProtectedNativeTask、子进程包裹、配置与项目副本、native-runs 暂存、AppContainer 和 Job Object；撤去原生委派测试中的副本模拟服务。CLI 保持原 cwd、原生配置、会话 ID、模型、审批模式及 Stop 路径。原生 CLI 的命令修改由其自身权限管理，不经过 Pi 的文件备份工具。
+
+文件句柄校验独立为 native/file-guard/Program.cs、server/protected-file-action.ts 和 pnpm build:file-guard，保留身份／内容冲突拒绝、备份和恢复。此程序直接在原系统调用文件 API，没有启动进程或创建隔离环境的能力。打包与 CI 只构建该文件保护程序。
+
+原目录／原生历史、进程、文件保护与打包集合：7 文件、58 通过、2 条主机条件跳过。六种原生引擎的真实服务夹具均在原项目继续原会话，服务重启后再次续聊，检查原历史文件实际出现两次任务；这些使用假 CLI 和临时配置，不代表真实厂商账号验收。[结果 JSON](evidence/20261206/original-system-tests.json)。
+
+撤除隔离后的审批、原目录传递、CI 和文档契约：5 文件、224 通过；pnpm typecheck、pnpm lint、服务生产构建及打包服务冒烟通过。首次类型检查发现副本模拟移除后遗留的未使用 vi 导入，已移除并重跑通过。[契约结果 JSON](evidence/20261206/direct-cli-contracts.json)。两组用例有交叉，不累计为全量数字。
+
+原有 Electron 主窗口和网页视图仍配置 sandbox、contextIsolation 及独立网页会话分区；Bot 数据与引擎配置目录分离保留。Linux bubblewrap 路线在 Windows 的 detectBox 中返回 not-linux，没有作为 Windows 系统隔离启用。本次新增的 AppContainer 已从运行代码和编译内容删除；原生 CLI 自身的权限／沙箱配置保持原样。
+
+## 基线
+
+项目根目录 dev 跟踪 origin/dev，HEAD 为 75477ccbeb27eee66e2737a76f79704ab50b2a31。存在其他工作留下的未提交改动，包含 Pi、原生会话和审批卡片，已保留。普通工具沙箱启动返回 CreateProcessSecurityEnvironment 0x800705AA，使用获准的限制外命令运行隔离测试；该工具错误不等于产品隔离通过。
+
+## 已通过的专项验证
+
+| 集合 | 实测结果 | 范围与限制 |
+| --- | --- | --- |
+| 主影响集合 12 文件 | 125 通过、1 条主机条件跳过 | Pi SDK、程序策略、无工具独立审核、拒绝、异常转人工、Stop；真实文件桥、恢复、私有目录及菜单和卡片 DOM。后续补充见下一行，不将重复用例累计 |
+| 硬链接与确认清单补充 3 文件 | 20 通过 | FileRevisions、HostFileRecovery、ToolApprovalCard；硬链接拒绝、备份落盘、恢复原路径核对、文件列表直接可见 |
+| 真实服务与审计 2 文件 | 4 通过 | 独立回环 HTTP 模型＋真实 Pi SDK＋真实 MCP 进程；允许后执行、拒绝不执行、非法审核响应出人工卡片；三种审核决定落入审计日志 |
+| 进程／原生委派／打包／CI 等 15 文件 | 167 通过、3 条条件跳过 | 进程兼容、强制确认优先级、原生协议、配置复制、打包清单和 CI。原生委派协议测试显式模拟副本服务，不证明 AppContainer 能启动 |
+| 菜单和设置 Esc 4 文件 | 19 通过 | 菜单放到 body 浮层，矮窗口可滚动，点击可选择，Esc 返回原按钮并保留设置 |
+| 最终覆盖保护 5 文件 | 109 通过 | 三档对整份覆盖已有文件均要求单次确认，普通内容和 Base64 都不能绕过；保留审核与旧全局审批兼容 |
+| 工程检查 | 通过 | pnpm typecheck、pnpm lint、pnpm i18n:check、Vite UI 构建、pnpm build:server、C# 运行器构建；构建保留 CSS highlight／分块体积提示 |
+| 生产服务冒烟 | 通过 | 无 node_modules 可达时启动打包服务、13 个代理路径、MCP stdio、CLI doctor／bots、加密导出和本机信任门禁；不是 NSIS 安装验收 |
+
+删除覆盖真实调用了 Windows 文件句柄运行器，验证备份失败不修改、越界与联接拒绝、同内容不同文件身份拒绝、独立写入者竞争时仅一个成功、恢复冲突保留用户新编辑及另存恢复。此句柄运行器与 AppContainer 进程创建是两条独立路径，前者通过不能替代后者。
+
+证据：[主要测试 JSON](evidence/20261206/targeted-tests.json)、[最终覆盖保护 JSON](evidence/20261206/mandatory-tests.json)、[审核审计测试 JSON](evidence/20261206/audit-tests.json)、[真实服务回执](evidence/20261206/tool-review.json)。测试集合有交叉，不合计为一次全量结果。
+
+## 界面验证
+
+复用项目 control-ai-bot ui 的隔离服务和浏览器，URL 为 http://127.0.0.1:5173/__threads.html，标题为 Isolated AI Bot Chat。Browser plugin not available，使用仓库已有 agent-browser 夹具；未使用用户日常浏览器。已有运行器提示本地 agent-browser 0.45.0 与固定版 0.37.0 不同，本次实际操作结果单独保留。
+
+| 检查 | 结果 |
+| --- | --- |
+| 页面身份、非空及错误浮层 | 页面与标题正确，实际 Bot 设置和输入控件存在，无 Vite 错误浮层 |
+| 控制台 | 菜单验证时无 error／warn，仅 Vite 与 React 开发提示 |
+| 视口 | 英语 1254×564、1254×900，中文 390×780，菜单均在视口内且左右与所属触发区一致；矮窗口使用内部滚动 |
+| 实际交互 | Bot 设置→行动之前→代我批准，服务端 Bot 与现有工作保存为 auto；Esc 仅关闭菜单、焦点回到按钮 |
+| 文件确认 | 复用真实 ToolApprovalCard 的隔离组件预览，两个虚构文件路径在按钮前直接展示；不需要展开执行详情，不产生文件操作 |
+
+截图：[英语菜单](evidence/20261206/approval-en.png)、[中文菜单](evidence/20261206/approval-zh.png)、[文件确认组件](evidence/20261206/file-deletion-component.png)、[测量及控制台](evidence/20261206/ui-result.json)。文件确认组件预览由既有预览环境固定使用英语，中文菜单及语言目录校验另行通过。
+
+## Windows 隔离尝试历史（已撤除）
+
+pnpm build:file-sandbox 成功。pnpm verify:file-sandbox 在 restricted process creation 阶段返回 Win32 1450：系统资源不足，无法完成请求的服务。进程尚未启动，无普通权限回退，生成的假原件和假外部文件内容保持不变；测试的临时 ACL 已撤销。
+
+此前分别去掉继承句柄、网络能力的诊断也未成功，Codex 自身安全环境创建亦报资源错误。尚无法据此区分工具进程限制与运行器兼容问题。[原始结果](evidence/20261206/windows-file-sandbox-result.json)保留失败，不能把「创建失败」当作「隔离已能拦住破坏」。
+
+当时请用户在自行打开的 PowerShell 中复测，随后用户明确不需要这层隔离，已取消复测要求。原 build:file-sandbox／verify:file-sandbox 命令和对应源文件已移除；以下说明仅记录历史测试范围，不是当前操作步骤。
+
+命令在项目 .aibot-scratch/verify-evidence 下生成假原件、工作副本和假外部文件。预期允许写副本、允许读指定假原件、拒绝删除原件和外部文件；真实资料不参与。临时输入清单只保留必要系统环境并在结束时移除。Windows AppContainer 的目录授权方式参考 [Microsoft AppContainer 实现文档](https://learn.microsoft.com/en-us/windows/win32/secauthz/implementing-an-appcontainer)。
+
+## 待验收范围
+
+- 真实 Codex、Claude 等 CLI 的账号、网络和项目兼容性；模型语义审核质量与超时分支的真实供应商行为。
+- 完整 Windows 候选门禁和实际 NSIS 安装；本次未构建或发布新的安装版。
+- 本机桌面经人工批准后仍作用于真实主机，外部 MCP 服务仍使用自己的权限；不宣称这两类动作获得了本机文件系统隔离。

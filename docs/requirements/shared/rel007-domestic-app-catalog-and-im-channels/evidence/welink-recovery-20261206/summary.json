@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-06",
+  "status": "local verification passed; not released",
+  "head": "75477ccbeb27eee66e2737a76f79704ab50b2a31",
+  "workingTree": "Existing dirty changes preserved; only the office recovery delta is claimed here.",
+  "tests": {
+    "files": 7,
+    "passed": 90,
+    "failed": 0
+  },
+  "ui": {
+    "checks": 9,
+    "cases": 8,
+    "backgroundElapsedMs": 25610,
+    "errors": [],
+    "failedResponses": []
+  },
+  "bundle": {
+    "checks": 3,
+    "cleaned": true
+  },
+  "static": {
+    "uiTypes": "passed",
+    "serverTypes": "passed",
+    "targetedLint": "passed",
+    "locales": "passed",
+    "uiBuild": "passed",
+    "serverBuild": "passed"
+  },
+  "extended": {
+    "report": "targeted-tests.json",
+    "passed": 224,
+    "failed": 2,
+    "recheck": "mcp-failure-recheck.json",
+    "beforeSnapshot": "mcp-before-baseline.json",
+    "note": "The 8-second configured command startup passed alone; the computer_write approval expectation also fails with the before snapshot."
+  },
+  "weclaw": {
+    "status": "public help audited; task lifecycle and UI chat management pending",
+    "realTaskCreated": false,
+    "inventory": "weclaw-inventory.json"
+  },
+  "sourceHashes": {
+    "server/native-office/welink-auth.ts": "dd463edec0fd6ba8b11bfa9a8859d65cc5e9050388a7eae41ba23bc73324411c",
+    "server/native-office/welink-auth.test.ts": "6268144ccbd60c18d9e0813b321e4d91b58c0ef54e12ad6279f8386552df476a",
+    "server/native-office/welink-recovery.e2e.test.ts": "feea7a7cef52096e5fef44061def55feae1f1950ef977d960a6ff1ce7f3ae77f",
+    "server/native-office/cli.ts": "1f72ebb6dcdb4cea62688904b151200e5e195cc528382728bc1082179e0d3a0a",
+    "server/native-office/connections.ts": "1f220b4fcbe1a1b1f5b3995fb3ff6bb06548bab41b5a5b6a5124252e36831b71",
+    "server/native-office/connections.test.ts": "a5926b86ac479eece2c3d4c72f3fdfe2ed701645e156f5ca55ab3c322c004916",
+    "server/routes/native-office.ts": "ef97800576e568061e0ba6e2bcb8e6ed21fc7313dafd461debd395fcd84a2187",
+    "server/drivers/chat-mcp-tools.ts": "631b410d8d3ba194a82750fcada3619a9e47d885b8f4ea741fa0847d11231285",
+    "server/index.ts": "abf7192a16e5671ad7959ec0a9b600be28605888295adf92a59f6da7a1d23f78",
+    "shared/native-office.ts": "1ce26b24fa827b05a4c4fcbdaf19f1d220ea76d3a9a1e6f03c1b13b1463ecd83",
+    "src/components/NativeOfficeCard.tsx": "d302af0618d3b44553aac2d865053b1d266557796fd5296b425d90928187142b",
+    "src/locales/en.json": "64cdabe4fa22c246eac2ec538dabec5c62147c95ed6e0bc24277be3708e88cea",
+    "src/locales/zh.json": "1ddec78e3573e93f62f2b8f56efc850d458e151ef5c73639714bf615518702de",
+    "src/locales/source-hashes.json": "5b3db8d849df21b04043a8b981b7c6703d4970cc6ebae9514e0828d4d09b6dd2"
+  },
+  "baselineSha256": "e6c333d1a486de57476ffbd7db0bed8985e418f2b646a21b2d115e69fc35335f"
+}

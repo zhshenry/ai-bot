@@ -1,4 +1,5 @@
 import { isNativeOfficeWrite, nativeOfficeApp } from "../../shared/native-office.ts";
+import { withWelinkTool, type WelinkBinding } from "../native-office/welink-auth.ts";
 // Per-turn MCP transport for the Chat Completions runtime: approval is the caller's, and only
 // registered, schema-validated calls arrive here.
 import { createHash, randomBytes } from "node:crypto";
@@ -28,6 +29,7 @@ import { listsComputerTool } from "../computer-tool-list.ts";
 import { HOST_COMPUTER_QUICK_MS, HOST_COMPUTER_READY, hostComputerDidNotStart, hostComputerFailure, hostComputerKey, hostComputerNotice, hostComputerStandIn, hostComputerStarted,
   hostComputerStartupMs, startHostComputer, watchHostComputerStart, type HostComputerStart } from "./chat-host-computer.ts";
 import { withHostFiles } from "../local-computer.ts";
+import { HOST_FILE_TOOL_NAMES } from "../host-file-tools.ts";
 import { READ_OPEN_PAGE_ONLY, readsAroundBrowser } from "../browser-tool-shape.ts";
 import { capToolList, learnToolCountLimit, shareToolBudget, toolCountLimitFromError } from "../tool-count-limit.ts";
 import type { ToolSchemaProfile } from "../tool-schema-profile.ts";
@@ -44,7 +46,7 @@ export interface ChatToolDefinition {
 export interface ChatToolResult { text: string; ok: boolean; images?: ChatImagePart[]; privateWebhookBearer?: string }
 /** How a call is shown and granted. A grant names the exact tool on the server as launched; the
  * person's own computer never gets a session-wide one. */
-export interface ChatToolCallView { title: string; /** mcp__<server>__<tool>: the name a saved grant knows it by. */ permissionTool?: string; input: Record<string, unknown>; ask: boolean; grant?: string; alwaysConfirm?: true }
+export interface ChatToolCallView { title: string; /** mcp__<server>__<tool>: the name a saved grant knows it by. */ permissionTool?: string; input: Record<string, unknown>; ask: boolean; grant?: string; alwaysConfirm?: true; kind?: "host-file" | "host-desktop"; operation?: string }
 /** A dispatched operation may already have taken effect: never retry it through a new round. */
 export class ChatToolSessionError extends Error {}
 export interface SkippedChatMcpServer { server: string; reason: string }
@@ -150,6 +152,7 @@ export function chatMcpEnvironment(serverEnv: Record<string, string>, source: No
 }
 
 export class ChatMcpClient {
+  private readonly officeBinding?: WelinkBinding;
   private readonly frameBytes: number;
   private child: ReturnType<typeof spawnCli>;
   private buffer = "";
@@ -167,6 +170,7 @@ export class ChatMcpClient {
 
   /** `configured`: a server the person set up, whose own environment passes the bot box as theirs. */
   constructor(server: Server, computerUse = false, configured = false, elicit?: McpElicitation) {
+    if (nativeOfficeApp(server) === "welink") this.officeBinding = { executable: server.args[2]!, account: server.args[3]! };
     this.elicit = elicit;
     this.frameBytes = computerUse ? 32 * 1024 * 1024 : FRAME_BYTES;
     this.configured = Object.values(server.env).filter((value) => value.length >= 6);
@@ -286,6 +290,9 @@ export class ChatMcpClient {
   }
 
   async call(method: string, params: unknown, signal: AbortSignal, timeout: number, keepOnRefusal = false, timedOut = REQUEST_TIMED_OUT): Promise<unknown> {
+    return withWelinkTool(this.officeBinding, method, params, signal, () => this.request(method, params, signal, timeout, keepOnRefusal, timedOut));
+  }
+  private async request(method: string, params: unknown, signal: AbortSignal, timeout: number, keepOnRefusal: boolean, timedOut: string): Promise<unknown> {
     if (signal.aborted) { await this.close(); throw aborted(); }
     if (this.closed) throw new Error(this.failure ?? "MCP session closed");
     const id = this.nextId++;
@@ -872,9 +879,12 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   const viewOf = (tool: RegisteredTool, args: Record<string, unknown>, title: string): ChatToolCallView => {
     const runs = target(tool, args);
     if (runs === undefined || tool.agents) return { title, input: args, ask: false };
-    const alwaysConfirm = (isRideTransaction(runs) || isNativeOfficeWrite(runs));
+    const file = tool.hostComputer && HOST_FILE_TOOL_NAMES.has(runs);
+    const kind = tool.hostComputer ? { kind: file ? "host-file" as const : "host-desktop" as const, operation: runs } : {};
+    const alwaysConfirm = (isRideTransaction(runs) || isNativeOfficeWrite(runs) || file && (["trash_files", "restore_file_revision"].includes(runs)
+      || runs === "write_file" && args.overwrite === true));
     const grant = !tool.hostComputer && !alwaysConfirm ? JSON.stringify([tool.server, tool.launch, runs]) : undefined, permissionTool = `mcp__${tool.server}__${runs}`;
-    const confirmation = alwaysConfirm ? { alwaysConfirm: true as const } : {};
+    const confirmation = { ...kind, ...(alwaysConfirm ? { alwaysConfirm: true as const } : {}) };
     if (!tool.searched || tool.name !== CALL_TOOL) return { title, permissionTool, input: args, ask: true, ...(grant ? { grant } : {}), ...confirmation };
     return { title: chatToolName(tool.server, runs), permissionTool, input: object(args.arguments) ? args.arguments : {}, ask: true, ...(grant ? { grant } : {}), ...confirmation };
   };

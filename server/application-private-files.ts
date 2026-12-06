@@ -6,7 +6,7 @@ export const PRIVATE_FILE_REFUSAL = "This file belongs to AI Bot's private crede
 const canonical = (value: string) => process.platform === "win32" ? path.resolve(value).toLowerCase() : path.resolve(value);
 const below = (root: string, value: string) => { const relative = path.relative(root, value); return relative === "" || !path.isAbsolute(relative) && relative !== ".." && !relative.startsWith(`..${path.sep}`); };
 const privateDataPath = (relative: string) => /^(?:(?:logins|member-secrets|email)\.json\.enc|logins-key(?:\.bin)?|email-key|webhook-key|webhooks\.json|config\.json|mcp-oauth\.json|folder-access\.json|\.credential-recovery\.enc)(?:$|[.:])/iu.test(relative)
-  || /^(?:people-connections|providers|engine-homes|github)(?:[\\/]|$)/iu.test(relative);
+  || /^(?:people-connections|providers|engine-homes|github|file-recovery|native-protected)(?:[\\/]|$)/iu.test(relative);
 
 async function resolved(value: string): Promise<string> {
   try { return await fs.realpath(value); }

@@ -61,6 +61,7 @@ import { DataResultChip } from "./DataResultChip";  import { TemplateChatCard } 
 import { ThreadRefText } from "./ThreadRefs"; import { WatchScreenButton } from "./WatchScreenButton";
 import { optionsCardRow } from "./OptionsCardRow";
 import { groupOperationReceipts } from "@/lib/operation-receipts";
+import { groupToolApprovals } from "@/lib/tool-approvals";
 import { MessageBoundary } from "./MessageBoundary";
 import { RichMessageRow, UserLineNote, richRowKind } from "./RichMessageRow"; import { SetupOffer } from "./SetupOffer"; import { SavedStepsChip } from "./SavedStepsChip";
 import { Composer } from "./Composer";
@@ -583,6 +584,7 @@ const MessagesList = memo(function MessagesList({
   const messages = useMemo(() => liveMessages.filter((message) => !botExecutionLine(message)), [liveMessages]);
   const exchanges = useMemo(() => groupBotExchanges(messages, { id: botId, name: botName, color: botColor, threadId }, bots), [messages, botId, botName, botColor, threadId, bots]);
   const receipts = useMemo(() => groupOperationReceipts(messages, threadId, showToolCalls, [drawFrom, unreadDividerId], liveMessages), [messages, threadId, showToolCalls, drawFrom, unreadDividerId, liveMessages]);
+  const approvals = useMemo(() => groupToolApprovals(messages, showToolCalls, [drawFrom, unreadDividerId], liveMessages), [messages, showToolCalls, drawFrom, unreadDividerId, liveMessages]);
   // A finished turn keeps the bot's progress lines and folds only its tool steps under "Worked for", in both modes.
   const items = useMemo(() => groupTranscript(messages), [messages, locale]);
   const drawnFrom = useMemo(() => drawFrom ? Math.max(0, items.findIndex((item) => item.kind === "message" ? item.message.id === drawFrom : item.messages.some((row) => row.id === drawFrom))) : 0, [items, drawFrom]);
@@ -645,7 +647,7 @@ const MessagesList = memo(function MessagesList({
             case "connector":
               return m.connector ? <ConnectorCard botId={botId} color={botColor} threadId={threadId} message={m} /> : null;
             case "options":
-              return optionsCardRow({ message: m, transcript, botId, botName, botColor: bots.find((one) => one.id === m.inbox?.from.botId)?.color ?? botColor, threadId, asker: bots.find((one) => one.id === (m.inbox?.from.botId ?? botId)), receipts: receipts.get(m.id), bots });
+              return optionsCardRow({ message: m, transcript, botId, botName, botColor: bots.find((one) => one.id === m.inbox?.from.botId)?.color ?? botColor, threadId, asker: bots.find((one) => one.id === (m.inbox?.from.botId ?? botId)), receipts: receipts.get(m.id), approvals: approvals.get(m.id), bots });
             case "widget":
             case "app":
               return <RichMessageRow botId={botId} botName={botName} threadId={threadId} message={m} />;

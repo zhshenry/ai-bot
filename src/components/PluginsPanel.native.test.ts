@@ -236,11 +236,16 @@ it("keeps the catalog compact and opens native setup in a separate page without 
   expect(tile.tagName).toBe("BUTTON");
   expect(tile.textContent).not.toContain("0.173.0");
   expect(host.querySelector("[data-cli-details]")).toBeNull();
+  expect(host.querySelector("[data-native-cli-capabilities]")).toBeNull();
   tile.focus(); await act(async () => tile.click());
   expect(host.querySelector<HTMLElement>("[data-apps-list]")!.hidden).toBe(true);
   const detail = host.querySelector('[data-app-detail="native"]')!;
   expect(detail.textContent).toContain("0.173.0");
   expect(detail.querySelector('[data-native-cli-setup="codex"]')).not.toBeNull();
+  const capabilities = detail.querySelector("[data-native-cli-capabilities]")!;
+  expect([...capabilities.querySelectorAll("dt")].map(heading => heading.textContent)).toEqual([t("nativeCli.details.canDo"), t("nativeCli.details.howTo"), t("nativeCli.details.limits")]);
+  expect(capabilities.textContent).toContain(t("nativeCli.details.capability.codex"));
+  expect(capabilities.textContent).toContain(t("nativeCli.details.desktopConnection"));
   expect(host.querySelector("[data-apps-back]")).toBe(document.activeElement);
   expect(api).not.toHaveBeenCalled();
   await click("[data-apps-back]");

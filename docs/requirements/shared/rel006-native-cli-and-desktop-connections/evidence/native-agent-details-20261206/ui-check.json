@@ -1,0 +1,467 @@
+{
+  "status": "passed",
+  "flow": "Connect apps -> Local AI applications -> each CLI/Desktop detail -> capability, usage and limits -> Back or Escape",
+  "environment": {
+    "browser": "Browser plugin not available; bundled Playwright with installed Chrome in an isolated browser context",
+    "build": ".aibot-scratch/build/ui-native-agent-details-20261206",
+    "scope": "isolated owned server and synthetic HOME/data; no real account or user chat",
+    "url": "http://127.0.0.1:20559",
+    "title": "AI Bot"
+  },
+  "cases": [
+    {
+      "locale": "zh",
+      "width": 1280,
+      "application": "claude",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 1280,
+      "application": "codex",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 1280,
+      "application": "grok",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 1280,
+      "application": "cursor",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 1280,
+      "application": "pi",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 1280,
+      "application": "deepseek",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 1280,
+      "application": "hermes",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 1280,
+      "application": "claude-desktop",
+      "source": "desktop",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 1280,
+      "application": "codex-desktop",
+      "source": "desktop",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 1280,
+      "application": "cursor-desktop",
+      "source": "desktop",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 1280,
+      "application": "deepseek-desktop",
+      "source": "desktop",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 430,
+      "application": "claude",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 430,
+      "application": "codex",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 430,
+      "application": "grok",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 430,
+      "application": "cursor",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 430,
+      "application": "pi",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 430,
+      "application": "deepseek",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 430,
+      "application": "hermes",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 430,
+      "application": "claude-desktop",
+      "source": "desktop",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 430,
+      "application": "codex-desktop",
+      "source": "desktop",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 430,
+      "application": "cursor-desktop",
+      "source": "desktop",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 430,
+      "application": "deepseek-desktop",
+      "source": "desktop",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "application": "claude",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "application": "codex",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "application": "grok",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "application": "cursor",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "application": "pi",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "application": "deepseek",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "application": "hermes",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "application": "claude-desktop",
+      "source": "desktop",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "application": "codex-desktop",
+      "source": "desktop",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "application": "cursor-desktop",
+      "source": "desktop",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "application": "deepseek-desktop",
+      "source": "desktop",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 430,
+      "application": "claude",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 430,
+      "application": "codex",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 430,
+      "application": "grok",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 430,
+      "application": "cursor",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 430,
+      "application": "pi",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 430,
+      "application": "deepseek",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 430,
+      "application": "hermes",
+      "source": "cli",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 430,
+      "application": "claude-desktop",
+      "source": "desktop",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 430,
+      "application": "codex-desktop",
+      "source": "desktop",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 430,
+      "application": "cursor-desktop",
+      "source": "desktop",
+      "sections": 3,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 430,
+      "application": "deepseek-desktop",
+      "source": "desktop",
+      "sections": 3,
+      "status": "passed"
+    }
+  ],
+  "checks": [
+    "Correct owned page and health PID",
+    "Meaningful app content and 11 compact entries",
+    "44 localized source-specific detail checks",
+    "No horizontal overflow at 1280px or 430px; configuration remains reachable by scrolling",
+    "Back and Escape restore the original catalog row focus",
+    "Existing connection action retained; browsing sends no connection mutations",
+    "No framework overlay or uncaught renderer error; only the separately recorded pre-existing retired-phone HTTP 410 console errors"
+  ],
+  "screenshots": [
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\native-agent-details-20261206\\catalog-zh-1280.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\native-agent-details-20261206\\deepseek-desktop-zh-1280.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\native-agent-details-20261206\\catalog-zh-430.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\native-agent-details-20261206\\claude-desktop-en-430.png"
+  ],
+  "console": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "location": {
+        "url": "http://127.0.0.1:20559/api/phones",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "location": {
+        "url": "http://127.0.0.1:20559/api/phones",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "location": {
+        "url": "http://127.0.0.1:20559/api/phones",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "location": {
+        "url": "http://127.0.0.1:20559/api/phones",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "location": {
+        "url": "http://127.0.0.1:20559/api/phones",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    }
+  ],
+  "errors": [],
+  "mutations": [],
+  "failedResponses": [
+    {
+      "url": "http://127.0.0.1:20559/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:20559/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:20559/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:20559/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:20559/api/phones",
+      "status": 410
+    }
+  ],
+  "knownBackgroundIssue": {
+    "path": "/api/phones",
+    "status": 410,
+    "source": "SimpleHelperIntro.tsx still probes this retired route; phone-pairing-retired.ts rejects it. Both are unchanged from HEAD and untouched by this change.",
+    "observations": 5
+  }
+}

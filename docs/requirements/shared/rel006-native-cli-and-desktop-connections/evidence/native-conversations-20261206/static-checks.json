@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-06",
+  "scope": "local source and isolated fixtures; unreleased",
+  "checks": [
+    {
+      "name": "server types including tests",
+      "command": "pnpm exec tsc -p tsconfig.server.json",
+      "exitCode": 0,
+      "log": "types-tests.log"
+    },
+    {
+      "name": "affected TypeScript lint",
+      "command": "pnpm exec oxlint --deny-warnings (16 affected files)",
+      "exitCode": 0,
+      "log": "lint.log"
+    },
+    {
+      "name": "production types and bundled server build",
+      "command": "pnpm run build:server",
+      "exitCode": 0,
+      "log": "server-build.log"
+    },
+    {
+      "name": "file size ratchet",
+      "result": "passed within final-focused-results.json"
+    },
+    {
+      "name": "packaged standalone smoke",
+      "command": "node scripts/smoke-packaged-server.mjs",
+      "exitCode": 0,
+      "log": "packaged-smoke.log"
+    },
+    {
+      "name": "affected diff whitespace",
+      "command": "git diff --check -- server UX-CONTRACT.md docs/requirements/README.md docs/requirements/shared/rel006-native-cli-and-desktop-connections",
+      "exitCode": 0
+    }
+  ],
+  "ciSelection": "Existing server area and server/**/*.test.ts include the new modules and suites; CI scope unchanged. ci-scope regression passed in regression-results.json.",
+  "limits": [
+    "No full release candidate Windows gate, installer or upgrade acceptance for this increment.",
+    "No real vendor accounts or user native history used.",
+    "DSH versions without transcript replay or original model metadata remain limited.",
+    "Desktop UI live refresh and vendor-specific history sharing remain unverified."
+  ]
+}

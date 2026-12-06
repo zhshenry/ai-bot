@@ -7,19 +7,70 @@ import type { McpConfig } from "../host/mcp-config.ts";
 import { SPAWNED_PROXIES } from "../proxy-paths.ts";
 import { weclawAccount } from "./meeting-content.ts";
 import { officeExecutable, officeFixture, officeRunner, welinkAccount } from "./cli.ts";
+import { registerWelinkToolHost, WelinkAuth, type WelinkBinding } from "./welink-auth.ts";
 
 export class NativeOfficeConnections {
   private login?: { id: string; state: "waiting" | "confirmed" | "failed"; qr?: string; abort: AbortController };
   private busy = new Set<NativeOfficeApp>();
+  private maintained?: { binding: WelinkBinding; auth: WelinkAuth };
+  private timer?: ReturnType<typeof setInterval>;
+  private release?: () => void;
+  private closed = false;
   private readonly deps: { supported: boolean; servers(): Record<string, unknown>; config: Pick<McpConfig, "add" | "remove"> };
   constructor(deps: NativeOfficeConnections["deps"]) { this.deps = deps; }
   private saved(id: NativeOfficeApp) {
     const server = this.deps.servers()[id] as { command?: string; args?: string[]; enabled?: boolean } | undefined;
     return server && nativeOfficeApp(server) === id ? server : undefined;
   }
+  private binding(): WelinkBinding | undefined {
+    const saved = this.saved("welink");
+    return saved?.enabled === true && saved.args?.[2] && saved.args[3] ? { executable: saved.args[2], account: saved.args[3] } : undefined;
+  }
+  private session() {
+    const binding = this.binding();
+    if (this.maintained && (!binding || this.maintained.binding.executable !== binding.executable || this.maintained.binding.account !== binding.account)) { this.maintained.auth.close(); this.maintained = undefined; }
+    if (!binding || this.closed || !this.deps.supported) return;
+    if (!this.maintained) this.maintained = { binding, auth: new WelinkAuth(officeRunner("welink", binding.executable), binding.account, () => {
+      const current = this.binding();
+      return !this.closed && this.login?.state !== "waiting" && current?.executable === binding.executable && current.account === binding.account;
+    }) };
+    return this.maintained;
+  }
+  start() {
+    if (this.timer || !this.deps.supported || this.closed) return;
+    this.release = registerWelinkToolHost(async (binding, tool, signal, invoke) => {
+      const session = this.session();
+      if (!session || session.binding.executable !== binding.executable || session.binding.account !== binding.account) throw new Error("The WeLink connection changed. Reopen the application before continuing.");
+      await session.auth.ready(signal);
+      if (this.session() !== session || this.login?.state === "waiting") throw new Error("The WeLink connection changed before the operation.");
+      const revision = session.auth.recoveries, result = await invoke();
+      if (tool !== "WELINK_READ" || !result || typeof result !== "object" || !("isError" in result) || result.isError !== true) return result;
+      const health = await session.auth.check(true, signal);
+      if (health.state !== "ready" || session.auth.recoveries <= revision) return result;
+      signal.throwIfAborted();
+      if (this.session() !== session) throw new Error("The WeLink connection changed before retrying the read.");
+      return invoke();
+    });
+    const tick = () => { void this.check("welink", true).catch(() => {}); };
+    tick(); this.timer = setInterval(tick, 60_000); this.timer.unref();
+  }
+  close() { this.closed = true; clearInterval(this.timer); this.release?.(); this.maintained?.auth.close(); this.cancel(); }
+  async check(id: NativeOfficeApp, force = false) {
+    const session = id === "welink" ? this.session() : undefined;
+    if (session && this.login?.state !== "waiting") await session.auth.check(force);
+    if (session?.auth.snapshot().state === "ready" && this.login?.state === "failed") this.login = undefined;
+    return this.status(id);
+  }
+  authorize() {
+    const binding = this.binding();
+    if (!binding || !this.deps.supported || this.closed || this.busy.has("welink")) throw new Error("No saved WeLink connection is available for authorization.");
+    this.maintained?.auth.invalidate(); this.startLogin(binding.executable, binding.account);
+    return this.status("welink");
+  }
   status(id: NativeOfficeApp): NativeOfficeStatus {
     const saved = this.saved(id), executable = this.deps.supported ? officeExecutable(id) : "";
-    return { id, supported: this.deps.supported, available: Boolean(executable), executable: saved?.args?.[2] || executable, connected: saved?.enabled === true,
+    const configured = saved?.enabled === true, auth = id === "welink" && configured ? this.session()?.auth.snapshot() : undefined;
+    return { id, supported: this.deps.supported, available: Boolean(executable), executable: saved?.args?.[2] || executable, configured, connected: configured && (id !== "welink" || auth?.state === "ready"), ...(auth ? { auth } : {}),
       ...(saved?.args?.[3] ? { account: saved.args[3] } : {}), ...(id === "welink" && this.login ? { login: { id: this.login.id, state: this.login.state, ...(this.login.qr ? { qr: this.login.qr } : {}) } } : {}) };
   }
   cancel(id?: string) { if (id && id !== this.login?.id) return; this.login?.abort.abort(); this.login = undefined; }
@@ -28,6 +79,7 @@ export class NativeOfficeConnections {
     if (id === "welink") this.cancel();
     if (!this.saved(id)) return;
     const result = await this.deps.config.remove(id); if (!("body" in result)) throw new Error(result.error);
+    if (id === "welink") this.session();
   }
   async connect(id: NativeOfficeApp, specified?: string, signal?: AbortSignal, allowLogin = true): Promise<NativeOfficeStatus> {
     if (!this.deps.supported) throw new Error("Office connections require a personal Windows host");
@@ -48,10 +100,11 @@ export class NativeOfficeConnections {
       const parsed = parseStoredMcpServer(id, server); if (!parsed.ok) throw new Error("Invalid office MCP configuration");
       const result = await this.deps.config.add(id, parsed.server);
       if (!("body" in result)) throw new Error(result.error);
+      if (id === "welink") await this.check(id, true);
       return this.status(id);
     } finally { this.busy.delete(id); }
   }
-  private startLogin(executable: string) {
+  private startLogin(executable: string, expectedAccount?: string) {
     this.cancel(); const login = this.login = { id: randomUUID(), state: "waiting" as "waiting" | "confirmed" | "failed", abort: new AbortController(), qr: undefined as string | undefined };
     let output = "";
     void officeRunner("welink", executable).login(chunk => {
@@ -60,7 +113,10 @@ export class NativeOfficeConnections {
       if (qr && qr.length <= 12_000) login.qr = qr;
     }, login.abort.signal).then(async () => {
       if (login.abort.signal.aborted) return;
-      const connected = await this.connect("welink", executable, login.abort.signal, false);
+      login.state = "confirmed"; login.qr = undefined;
+      const binding = this.binding();
+      if (expectedAccount && (binding?.executable !== executable || binding.account !== expectedAccount)) throw new Error("The saved WeLink connection changed during authorization.");
+      const connected = expectedAccount ? await this.check("welink", true) : await this.connect("welink", executable, login.abort.signal, false);
       if (!connected.connected) throw new Error("WeLink authorization incomplete");
       login.state = "confirmed"; login.qr = undefined;
     }).catch(() => { if (!login.abort.signal.aborted) { login.state = "failed"; login.qr = undefined; } });

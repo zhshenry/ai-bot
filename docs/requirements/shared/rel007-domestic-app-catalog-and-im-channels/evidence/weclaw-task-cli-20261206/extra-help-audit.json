@@ -1,0 +1,59 @@
+{
+  "binary": "C:/Myself/vibe_coding/cmo_workbench/vendor/weclaw/weclaw-cli.exe",
+  "sha256": "8181194ea6ffcea30c452744bb1dd9cf95e6f0bc78bdb08d7ecb12d1a2cf9d73",
+  "home": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\weclaw-task-cli-20261206\\help-home",
+  "scope": "Help and completion only; isolated HOME, no credentials or business task",
+  "runs": [
+    {
+      "name": "todo",
+      "args": [
+        "todo",
+        "--help"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "todo-query",
+      "args": [
+        "todo",
+        "query",
+        "--help"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "todo-create",
+      "args": [
+        "todo",
+        "create",
+        "--help"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "watch",
+      "args": [
+        "watch",
+        "--help"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "faq",
+      "args": [
+        "faq",
+        "--help"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "complete-agent",
+      "args": [
+        "__complete",
+        "agent",
+        ""
+      ],
+      "exitCode": 0
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "status": "passed",
+  "scope": "User operations in capability copy, with delegated-task stop boundary; no runtime, component or backend change",
+  "tests": {
+    "files": 3,
+    "passed": 49,
+    "failed": 0
+  },
+  "ui": {
+    "cases": 44,
+    "errors": [],
+    "knownBackgroundIssue": {
+      "path": "/api/phones",
+      "status": 410,
+      "source": "SimpleHelperIntro.tsx still probes this retired route; phone-pairing-retired.ts rejects it. Both are unchanged from HEAD and untouched by this change.",
+      "observations": 5
+    }
+  },
+  "languageCheck": "passed",
+  "uiBuild": "passed",
+  "changedKeys": {
+    "en": [
+      "nativeCli.details.capability.claude",
+      "nativeCli.details.capability.codex",
+      "nativeCli.details.capability.cursor",
+      "nativeCli.details.capability.deepseek",
+      "nativeCli.details.capability.grok",
+      "nativeCli.details.capability.hermes",
+      "nativeCli.details.capability.pi",
+      "nativeCli.details.usage"
+    ],
+    "zh": [
+      "nativeCli.details.capability.claude",
+      "nativeCli.details.capability.codex",
+      "nativeCli.details.capability.cursor",
+      "nativeCli.details.capability.deepseek",
+      "nativeCli.details.capability.grok",
+      "nativeCli.details.capability.hermes",
+      "nativeCli.details.capability.pi",
+      "nativeCli.details.usage"
+    ]
+  },
+  "release": "not released"
+}

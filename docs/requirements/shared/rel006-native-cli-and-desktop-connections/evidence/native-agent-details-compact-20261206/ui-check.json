@@ -1,0 +1,555 @@
+{
+  "status": "passed",
+  "flow": "Connect apps -> Local AI applications -> each CLI/Desktop detail -> capability, usage and limits -> Back or Escape",
+  "environment": {
+    "browser": "Browser plugin not available; bundled Playwright with installed Chrome in an isolated browser context",
+    "build": ".aibot-scratch/build/ui-native-agent-details-compact-20261206",
+    "scope": "isolated owned server and synthetic HOME/data; no real account or user chat",
+    "url": "http://127.0.0.1:21126",
+    "title": "AI Bot"
+  },
+  "cases": [
+    {
+      "locale": "zh",
+      "width": 1280,
+      "application": "claude",
+      "source": "cli",
+      "rows": 3,
+      "characters": 69,
+      "previousLength": 300,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 1280,
+      "application": "codex",
+      "source": "cli",
+      "rows": 3,
+      "characters": 70,
+      "previousLength": 285,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 1280,
+      "application": "grok",
+      "source": "cli",
+      "rows": 3,
+      "characters": 70,
+      "previousLength": 281,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 1280,
+      "application": "cursor",
+      "source": "cli",
+      "rows": 3,
+      "characters": 67,
+      "previousLength": 280,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 1280,
+      "application": "pi",
+      "source": "cli",
+      "rows": 3,
+      "characters": 70,
+      "previousLength": 286,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 1280,
+      "application": "deepseek",
+      "source": "cli",
+      "rows": 3,
+      "characters": 71,
+      "previousLength": 296,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 1280,
+      "application": "hermes",
+      "source": "cli",
+      "rows": 3,
+      "characters": 70,
+      "previousLength": 290,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 1280,
+      "application": "claude-desktop",
+      "source": "desktop",
+      "rows": 3,
+      "characters": 93,
+      "previousLength": 346,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 1280,
+      "application": "codex-desktop",
+      "source": "desktop",
+      "rows": 3,
+      "characters": 94,
+      "previousLength": 331,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 1280,
+      "application": "cursor-desktop",
+      "source": "desktop",
+      "rows": 3,
+      "characters": 91,
+      "previousLength": 326,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 1280,
+      "application": "deepseek-desktop",
+      "source": "desktop",
+      "rows": 3,
+      "characters": 95,
+      "previousLength": 342,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 430,
+      "application": "claude",
+      "source": "cli",
+      "rows": 3,
+      "characters": 69,
+      "previousLength": 300,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 430,
+      "application": "codex",
+      "source": "cli",
+      "rows": 3,
+      "characters": 70,
+      "previousLength": 285,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 430,
+      "application": "grok",
+      "source": "cli",
+      "rows": 3,
+      "characters": 70,
+      "previousLength": 281,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 430,
+      "application": "cursor",
+      "source": "cli",
+      "rows": 3,
+      "characters": 67,
+      "previousLength": 280,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 430,
+      "application": "pi",
+      "source": "cli",
+      "rows": 3,
+      "characters": 70,
+      "previousLength": 286,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 430,
+      "application": "deepseek",
+      "source": "cli",
+      "rows": 3,
+      "characters": 71,
+      "previousLength": 296,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 430,
+      "application": "hermes",
+      "source": "cli",
+      "rows": 3,
+      "characters": 70,
+      "previousLength": 290,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 430,
+      "application": "claude-desktop",
+      "source": "desktop",
+      "rows": 3,
+      "characters": 93,
+      "previousLength": 346,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 430,
+      "application": "codex-desktop",
+      "source": "desktop",
+      "rows": 3,
+      "characters": 94,
+      "previousLength": 331,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 430,
+      "application": "cursor-desktop",
+      "source": "desktop",
+      "rows": 3,
+      "characters": 91,
+      "previousLength": 326,
+      "status": "passed"
+    },
+    {
+      "locale": "zh",
+      "width": 430,
+      "application": "deepseek-desktop",
+      "source": "desktop",
+      "rows": 3,
+      "characters": 95,
+      "previousLength": 342,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "application": "claude",
+      "source": "cli",
+      "rows": 3,
+      "characters": 241,
+      "previousLength": 965,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "application": "codex",
+      "source": "cli",
+      "rows": 3,
+      "characters": 239,
+      "previousLength": 956,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "application": "grok",
+      "source": "cli",
+      "rows": 3,
+      "characters": 240,
+      "previousLength": 949,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "application": "cursor",
+      "source": "cli",
+      "rows": 3,
+      "characters": 228,
+      "previousLength": 956,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "application": "pi",
+      "source": "cli",
+      "rows": 3,
+      "characters": 231,
+      "previousLength": 995,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "application": "deepseek",
+      "source": "cli",
+      "rows": 3,
+      "characters": 258,
+      "previousLength": 1050,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "application": "hermes",
+      "source": "cli",
+      "rows": 3,
+      "characters": 240,
+      "previousLength": 1015,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "application": "claude-desktop",
+      "source": "desktop",
+      "rows": 3,
+      "characters": 318,
+      "previousLength": 1164,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "application": "codex-desktop",
+      "source": "desktop",
+      "rows": 3,
+      "characters": 316,
+      "previousLength": 1155,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "application": "cursor-desktop",
+      "source": "desktop",
+      "rows": 3,
+      "characters": 305,
+      "previousLength": 1155,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "application": "deepseek-desktop",
+      "source": "desktop",
+      "rows": 3,
+      "characters": 335,
+      "previousLength": 1249,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 430,
+      "application": "claude",
+      "source": "cli",
+      "rows": 3,
+      "characters": 241,
+      "previousLength": 965,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 430,
+      "application": "codex",
+      "source": "cli",
+      "rows": 3,
+      "characters": 239,
+      "previousLength": 956,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 430,
+      "application": "grok",
+      "source": "cli",
+      "rows": 3,
+      "characters": 240,
+      "previousLength": 949,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 430,
+      "application": "cursor",
+      "source": "cli",
+      "rows": 3,
+      "characters": 228,
+      "previousLength": 956,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 430,
+      "application": "pi",
+      "source": "cli",
+      "rows": 3,
+      "characters": 231,
+      "previousLength": 995,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 430,
+      "application": "deepseek",
+      "source": "cli",
+      "rows": 3,
+      "characters": 258,
+      "previousLength": 1050,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 430,
+      "application": "hermes",
+      "source": "cli",
+      "rows": 3,
+      "characters": 240,
+      "previousLength": 1015,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 430,
+      "application": "claude-desktop",
+      "source": "desktop",
+      "rows": 3,
+      "characters": 318,
+      "previousLength": 1164,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 430,
+      "application": "codex-desktop",
+      "source": "desktop",
+      "rows": 3,
+      "characters": 316,
+      "previousLength": 1155,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 430,
+      "application": "cursor-desktop",
+      "source": "desktop",
+      "rows": 3,
+      "characters": 305,
+      "previousLength": 1155,
+      "status": "passed"
+    },
+    {
+      "locale": "en",
+      "width": 430,
+      "application": "deepseek-desktop",
+      "source": "desktop",
+      "rows": 3,
+      "characters": 335,
+      "previousLength": 1249,
+      "status": "passed"
+    }
+  ],
+  "checks": [
+    "Correct owned page and health PID",
+    "Meaningful app content and 11 compact entries",
+    "44 localized source-specific detail checks",
+    "No horizontal overflow at 1280px or 430px; configuration remains reachable by scrolling",
+    "Back and Escape restore the original catalog row focus",
+    "Existing connection action retained; browsing sends no connection mutations",
+    "No framework overlay or uncaught renderer error; only the separately recorded pre-existing retired-phone HTTP 410 console errors"
+  ],
+  "screenshots": [
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\native-agent-details-compact-20261206\\catalog-zh-1280.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\native-agent-details-compact-20261206\\deepseek-desktop-zh-1280.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\native-agent-details-compact-20261206\\catalog-zh-430.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\native-agent-details-compact-20261206\\claude-desktop-en-430.png"
+  ],
+  "console": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "location": {
+        "url": "http://127.0.0.1:21126/api/phones",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "location": {
+        "url": "http://127.0.0.1:21126/api/phones",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "location": {
+        "url": "http://127.0.0.1:21126/api/phones",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "location": {
+        "url": "http://127.0.0.1:21126/api/phones",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "location": {
+        "url": "http://127.0.0.1:21126/api/phones",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    }
+  ],
+  "errors": [],
+  "mutations": [],
+  "failedResponses": [
+    {
+      "url": "http://127.0.0.1:21126/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:21126/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:21126/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:21126/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:21126/api/phones",
+      "status": 410
+    }
+  ],
+  "knownBackgroundIssue": {
+    "path": "/api/phones",
+    "status": 410,
+    "source": "SimpleHelperIntro.tsx still probes this retired route; phone-pairing-retired.ts rejects it. Both are unchanged from HEAD and untouched by this change.",
+    "observations": 5
+  }
+}

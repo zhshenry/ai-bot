@@ -1,0 +1,45 @@
+Query todo tasks with optional filters.
+
+Usage:
+  weclaw-cli todo query [flags]
+
+Examples:
+  weclaw-cli todo query
+  weclaw-cli todo query --content "会议"
+  weclaw-cli todo query --is-done 0 --page 1 --size 10
+  weclaw-cli todo query --start-date "2024-01-01 00:00:00" --end-date "2024-12-31 23:59:59"
+
+Flags:
+      --channel int         Channel type
+      --content string      Task content (supports fuzzy search)
+      --end-date string     Task end date (format: yyyy-MM-dd HH:mm:ss)
+      --executor string     Task executor
+  -h, --help                help for query
+      --is-done int         Task completion status (0=not done, 1=done) (default -1)
+      --page int            Page number (default: 1) (default 1)
+      --priority int        Task priority
+      --size int            Page size (default: 10, max: 100) (default 10)
+      --start-date string   Task start date (format: yyyy-MM-dd HH:mm:ss)
+      --user-type string    User type
+
+警告：无法获取工具 office_create_todo 的参数定义，使用默认参数
+警告：无法获取工具 kb_search_knowledge 的参数定义，使用默认参数
+警告：无法获取工具 search_group_team_knowledge 的参数定义，使用默认参数
+警告：无法获取工具 public_search_web 的参数定义，使用默认参数
+警告：无法获取工具 hw_unified_search 的参数定义，使用默认参数
+警告：无法获取工具 hw_find_person 的参数定义，使用默认参数
+警告：无法获取工具 hw_find_organization 的参数定义，使用默认参数
+警告：无法获取工具 hw_search_terminology 的参数定义，使用默认参数
+警告：无法获取工具 faq_search_wiki 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_query_directory 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_query_children 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_get_article 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_query_richtext_attachment 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_download_file 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_create_article 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_update_article 的参数定义，使用默认参数
+警告：无法获取工具 office_search_meeting_content 的参数定义，使用默认参数
+警告：无法获取工具 office_list_meeting_asr 的参数定义，使用默认参数
+警告：无法获取工具 office_get_meeting_asr 的参数定义，使用默认参数
+警告：无法获取工具 office_list_wenote_asr 的参数定义，使用默认参数
+警告：无法获取工具 office_get_wenote_asr 的参数定义，使用默认参数

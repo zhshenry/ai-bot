@@ -23,6 +23,12 @@ function nativelyRequired() {
 }
 
 describe("packaged native modules", () => {
+  it("ships the Windows file guard outside ASAR after preparing it", () => {
+    const config = parse(readFileSync(join(root, "electron-builder.yml"), "utf8"));
+    const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+    expect(config.win.extraResources).toContainEqual({ from: ".aibot-scratch/build/native/file-guard/win32-x64/aibot-file-guard.exe", to: "file-guard/aibot-file-guard.exe" });
+    expect(manifest.scripts["package:prepare"]).toContain("pnpm build:file-guard");
+  });
   it("ships every shared module imported by the desktop", () => {
     const { files } = parse(readFileSync(join(root, "electron-builder.yml"), "utf8"));
     for (const file of readdirSync(join(root, "electron"), { recursive: true })) {

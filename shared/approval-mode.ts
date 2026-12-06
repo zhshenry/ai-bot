@@ -1,7 +1,6 @@
-/** The approval levels exposed by the app. Each one is a provider's own
- * permission mode, passed through: AI Bot never decides a permission
- * itself (Full access aside, which answers residual prompts because that is
- * what the person granted). The order is the order the selector shows. */
+/** Persisted approval levels. Pi uses AI Bot's policy and independent reviewer;
+ * native engines receive their supported mapping and keep their own runtime policy.
+ * Mandatory confirmation and file protection apply at every level. */
 export const APPROVAL_MODES = ["ask", "edits", "auto", "full", "custom"] as const;
 
 export type ApprovalMode = (typeof APPROVAL_MODES)[number];
@@ -17,8 +16,7 @@ export const levelWithin = (level: ApprovalMode, limit: ApprovalMode): boolean =
  * `workspace-write`, so an edits level would change nothing there. Full
  * access, the default level, runs on every engine: in the engine's own most
  * permissive mode, or, where it has none, with the harness answering the
- * permission requests it leaves (the chat-completions family, ACP agents such
- * as Kimi, Pi's computer confirms). */
+ * ordinary permission requests it leaves. Mandatory confirmations remain human. */
 export function supportsApprovalMode(driverKind: string | undefined, mode: ApprovalMode): boolean {
   if (mode === "custom") return driverKind === "codex";
   if (mode === "edits") return ["claudeAgent", "grokAgent", "qwenAgent", "geminiAgent", "hermesAgent"].includes(driverKind ?? "");

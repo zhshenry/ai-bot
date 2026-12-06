@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-06",
+  "scope": "Research only; no product code or real task created",
+  "component": {
+    "binary": "C:/Myself/vibe_coding/cmo_workbench/vendor/weclaw/weclaw-cli.exe",
+    "sha256": "8181194ea6ffcea30c452744bb1dd9cf95e6f0bc78bdb08d7ecb12d1a2cf9d73"
+  },
+  "helpCommands": [
+    {
+      "name": "root",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "complete",
+      "args": [
+        "__complete",
+        ""
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "agent",
+      "args": [
+        "agent",
+        "--help"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "agent-task",
+      "args": [
+        "agent",
+        "task",
+        "--help"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "agent-models",
+      "args": [
+        "agent",
+        "models",
+        "--help"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "compose",
+      "args": [
+        "compose",
+        "--help"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "todo",
+      "args": [
+        "todo",
+        "--help"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "todo-query",
+      "args": [
+        "todo",
+        "query",
+        "--help"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "todo-create",
+      "args": [
+        "todo",
+        "create",
+        "--help"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "watch",
+      "args": [
+        "watch",
+        "--help"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "faq",
+      "args": [
+        "faq",
+        "--help"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "complete-agent",
+      "args": [
+        "__complete",
+        "agent",
+        ""
+      ],
+      "exitCode": 0
+    }
+  ],
+  "observations": {
+    "modelDiscovery": "Real CLI parses a synthetic model list from the owned service",
+    "taskSubmission": "Real CLI posts task text and optional model; prints only synthetic Agent and trace acknowledgement",
+    "invalidModel": "No task POST; startup identity/schema GETs still occur",
+    "serverError": "One POST, exit error; no automatic redispatch",
+    "compose": "Route and body observed; no visible answer from synthetic SSE, so streamed answer remains unverified",
+    "officeTasks": "todo/watch help exists; no mapping to agent execution trace verified"
+  },
+  "commandExitCodes": [
+    {
+      "command": "models",
+      "exitCode": 0
+    },
+    {
+      "command": "task-with-model",
+      "exitCode": 0
+    },
+    {
+      "command": "task-default-model",
+      "exitCode": 0
+    },
+    {
+      "command": "task-invalid-model",
+      "exitCode": 1
+    },
+    {
+      "command": "task-server-error",
+      "exitCode": 1
+    },
+    {
+      "command": "compose-transport",
+      "exitCode": 0
+    }
+  ],
+  "unverified": [
+    "Real employee-assistant execution and permissions",
+    "Coding task list/status/result/cancel APIs",
+    "New or resumed UI chat mapping",
+    "Actual compose answer stream"
+  ],
+  "realModelCalls": 0,
+  "realTasksCreated": 0,
+  "status": "task command and owned transport observations verified; real service pending"
+}

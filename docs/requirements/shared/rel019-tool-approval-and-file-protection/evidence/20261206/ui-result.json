@@ -1,0 +1,110 @@
+{
+  "browser": "Browser plugin not available; repository agent-browser fixture",
+  "url": "http://127.0.0.1:5173/__threads.html",
+  "title": "Isolated AI Bot Chat",
+  "reports": [
+    {
+      "language": "en",
+      "geometry": {
+        "anchorLeft": 1003,
+        "anchorRight": 1216,
+        "bottom": 391.546875,
+        "height": 564,
+        "left": 1003,
+        "overlay": false,
+        "right": 1216,
+        "text": "How should Pepper actions be approved?Learn moreAsk for approvalRequests approval for commands and file changesApprove for meAI Bot checks permissions and independently reviews other actions. File replacement, deletion, recovery and desktop input still need your confirmation.Automatic executionRuns ordinary authorized actions directly. Folder restrictions and mandatory confirmations remain in effect.Command allowlist",
+        "top": 8,
+        "width": 1254
+      },
+      "escapeKeptSettingsOpen": true,
+      "escapeReturnedFocus": true
+    },
+    {
+      "language": "en",
+      "geometry": {
+        "anchorLeft": 1003,
+        "anchorRight": 1216,
+        "bottom": 892,
+        "height": 900,
+        "left": 1003,
+        "overlay": false,
+        "right": 1216,
+        "text": "How should Pepper actions be approved?Learn moreAsk for approvalRequests approval for commands and file changesApprove for meAI Bot checks permissions and independently reviews other actions. File replacement, deletion, recovery and desktop input still need your confirmation.Automatic executionRuns ordinary authorized actions directly. Folder restrictions and mandatory confirmations remain in effect.Command allowlist",
+        "top": 443.546875,
+        "width": 1254
+      },
+      "escapeKeptSettingsOpen": true,
+      "escapeReturnedFocus": true
+    },
+    {
+      "language": "zh",
+      "geometry": {
+        "anchorLeft": 70,
+        "anchorRight": 351,
+        "bottom": 405.546875,
+        "height": 780,
+        "left": 70,
+        "overlay": false,
+        "right": 351,
+        "text": "Pepper 的操作该如何批准？了解更多请求批准命令与文件变更都需要批准代我批准AI Bot 先检查权限，再独立审核其他操作。覆盖、删除、恢复文件和操控本机桌面仍需你确认。自动执行直接执行普通的已授权操作，仍保留目录限制和强制确认。命令允许列表",
+        "top": 70.296875,
+        "width": 390
+      },
+      "escapeKeptSettingsOpen": true,
+      "escapeReturnedFocus": true
+    }
+  ],
+  "consoleLog": {
+    "ok": true,
+    "lifecycle": {
+      "effectiveLaunch": {
+        "browserLaunched": true,
+        "engine": "chrome",
+        "launchHash": 10696992953727210000
+      },
+      "launched": false,
+      "relaunchedBrowser": false,
+      "restartedBackground": false,
+      "restoreStatus": "not_configured",
+      "reused": true,
+      "saveStatus": "not_attempted"
+    },
+    "messages": [
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite] connecting..."
+          }
+        ],
+        "text": "[vite] connecting...",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite] connected."
+          }
+        ],
+        "text": "[vite] connected.",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+          },
+          {
+            "type": "string",
+            "value": "font-weight:bold"
+          }
+        ],
+        "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold",
+        "type": "info"
+      }
+    ]
+  }
+}

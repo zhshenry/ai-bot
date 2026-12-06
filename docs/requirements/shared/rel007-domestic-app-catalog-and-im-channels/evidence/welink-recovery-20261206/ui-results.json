@@ -1,0 +1,400 @@
+{
+  "status": "passed",
+  "checks": [
+    "Actual detail connect starts transient QR and binds the verified synthetic account.",
+    "In-flight readonly renewal appears as a short state in the real detail page.",
+    "Expiry retains binding, Bot grants and Disconnect; exposes Authorize again without path setup.",
+    "Cancel and wrong-account QR preserve the original binding; the original account can authorize again.",
+    "Closed client is distinct from expired login and the Check again control restores the same binding.",
+    "Real Pi SDK turn retries its failed mail read once after shared recovery; Full still asks for write approval and an uncertain write executes once, including after a later recovery.",
+    "Expired-login detail, short copy, existing Bot access and actions render in both languages, both skins, wide and 430px without horizontal overflow.",
+    "With Apps closed, the real minute timer renews the existing connection using a readonly query and never starts QR login.",
+    "Manual disconnect removes the saved MCP connection and ends its maintenance."
+  ],
+  "cases": [
+    {
+      "language": "zh",
+      "skin": "daylight",
+      "width": 1280
+    },
+    {
+      "language": "zh",
+      "skin": "daylight",
+      "width": 430
+    },
+    {
+      "language": "zh",
+      "skin": "midnight",
+      "width": 1280
+    },
+    {
+      "language": "zh",
+      "skin": "midnight",
+      "width": 430
+    },
+    {
+      "language": "en",
+      "skin": "daylight",
+      "width": 1280
+    },
+    {
+      "language": "en",
+      "skin": "daylight",
+      "width": 430
+    },
+    {
+      "language": "en",
+      "skin": "midnight",
+      "width": 1280
+    },
+    {
+      "language": "en",
+      "skin": "midnight",
+      "width": 430
+    }
+  ],
+  "screenshots": [
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\welink-recovery-20261206\\initial-qr-zh.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\welink-recovery-20261206\\renewing-zh.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\welink-recovery-20261206\\expired-zh.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\welink-recovery-20261206\\wrong-account-zh.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\welink-recovery-20261206\\expired-en-dark-narrow.png"
+  ],
+  "errors": [],
+  "failedResponses": [],
+  "scope": "Owned isolated service, synthetic HOME/data and CLI HTTP fixture; headless installed Chrome; no real office account or WeClaw task",
+  "fixture": {
+    "url": "http://127.0.0.1:21546",
+    "pid": 60632,
+    "dataDir": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-OszVaq",
+    "logPath": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796558452478-97044.log"
+  },
+  "backgroundElapsedMs": 25610,
+  "calls": [
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558457243
+    },
+    {
+      "args": [
+        "auth",
+        "login",
+        "--env",
+        "pro"
+      ],
+      "time": 1796558457250
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558460665
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558460688
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558463668
+    },
+    {
+      "args": [
+        "im",
+        "query-recent-conversation",
+        "--count",
+        "1"
+      ],
+      "time": 1796558463670
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558466572
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558466575
+    },
+    {
+      "args": [
+        "auth",
+        "login",
+        "--env",
+        "pro"
+      ],
+      "time": 1796558469514
+    },
+    {
+      "args": [
+        "auth",
+        "login",
+        "--env",
+        "pro"
+      ],
+      "time": 1796558472455
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558475349
+    },
+    {
+      "args": [
+        "auth",
+        "login",
+        "--env",
+        "pro"
+      ],
+      "time": 1796558478788
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558481649
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558481754
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558484642
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558485175
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558485204
+    },
+    {
+      "args": [
+        "mail",
+        "list",
+        "--max",
+        "5"
+      ],
+      "time": 1796558485210
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558485212
+    },
+    {
+      "args": [
+        "im",
+        "query-recent-conversation",
+        "--count",
+        "1"
+      ],
+      "time": 1796558485213
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558485214
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558485215
+    },
+    {
+      "args": [
+        "mail",
+        "list",
+        "--max",
+        "5"
+      ],
+      "time": 1796558485217
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558485217
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558485265
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558485268
+    },
+    {
+      "args": [
+        "im",
+        "send-to-user",
+        "--receiver",
+        "fixture-peer",
+        "--text",
+        "RECOVERY_WRITE_ONCE"
+      ],
+      "time": 1796558485269
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558485270
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558485388
+    },
+    {
+      "args": [
+        "im",
+        "query-recent-conversation",
+        "--count",
+        "1"
+      ],
+      "time": 1796558485389
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558485390
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558485392
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558485954
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558486503
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558487049
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558487613
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558488183
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558488733
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558489269
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558489920
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558515502
+    },
+    {
+      "args": [
+        "im",
+        "query-recent-conversation",
+        "--count",
+        "1"
+      ],
+      "time": 1796558515503
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "time": 1796558515504
+    }
+  ]
+}

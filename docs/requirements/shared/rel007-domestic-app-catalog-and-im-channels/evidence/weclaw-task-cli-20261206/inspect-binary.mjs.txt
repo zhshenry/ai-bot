@@ -1,0 +1,7 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+const bytes=readFileSync('C:/Myself/vibe_coding/cmo_workbench/vendor/weclaw/weclaw-cli.exe'),text=bytes.toString('latin1'),hits=[];
+for(const needle of ['WECLAW','3008','resolveAgentChatURL','resolveModelsURL','/v1/agents/default/chat','/v1/config/opencode/global/models','AgentID','TraceID','TaskID','modelsAPIResponse']){
+ let from=0,count=0;while(count++<25){const at=text.indexOf(needle,from);if(at<0)break;from=at+needle.length;hits.push({needle,offset:at,context:text.slice(Math.max(0,at-70),at+needle.length+110).replace(/[^\x20-\x7e]+/g,' ')});}
+}
+writeFileSync('.aibot-scratch/verify-evidence/weclaw-task-cli-20261206/binary-api-hints.json',JSON.stringify(hits,null,2));
+console.log(JSON.stringify(hits.filter(hit=>['AgentID','TraceID','TaskID','modelsAPIResponse'].includes(hit.needle)).slice(0,18),null,2));

@@ -41,6 +41,11 @@ describe("file tools on disk", () => {
     mkdirSync(join(root, "outside"));
     const relay = hostFileRelay(home, [], { check: async () => {}, workspace: async () => home });
     const call = async (name: string, args: Record<string, unknown> = {}) => {
+      if (name === "write_file" && args.overwrite === true && typeof args.path === "string" && existsSync(args.path) && statSync(args.path).isFile()) {
+        const inspected = await relay({ name: "inspect_files", arguments: { paths: [realpathSync(args.path)] } })!;
+        const manifest = JSON.parse(inspected.content.map(part => part.text).join("")) as { files: Array<{ sha256: string }> };
+        args = { ...args, expected_sha256: manifest.files[0]!.sha256 };
+      }
       const result = await relay({ name, arguments: args })!;
       return { text: result.content.map((part) => part.text).join("\n"), error: result.isError === true };
     };

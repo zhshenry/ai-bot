@@ -1,9 +1,10 @@
 import { Children, createElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ApprovalMode } from "../../shared/approval-mode";
 
 const fixture = vi.hoisted(() => ({ open: false }));
+vi.mock("react-dom", async (original) => ({ ...await original<typeof import("react-dom")>(), createPortal: (node: ReactNode) => node }));
 vi.mock("react", async (original) => ({
   ...await original<typeof import("react")>(),
   useState: () => [fixture.open, (next: boolean | ((current: boolean) => boolean)) => {
@@ -26,7 +27,8 @@ function render(onSelect: (mode: ApprovalMode) => void, onManageCommandAllowlist
   }
   return { html: renderToStaticMarkup(createElement(Capture)), nodes: nodes(tree) };
 }
-beforeEach(() => { fixture.open = false; });
+beforeEach(() => { fixture.open = false; vi.stubGlobal("document", { body: {} }); });
+afterEach(() => { vi.unstubAllGlobals(); });
 
 describe("command allowlist menu access", () => {
   it("places the management action after Full access and opens it without changing approval mode", () => {

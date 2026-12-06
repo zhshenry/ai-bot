@@ -1,0 +1,27 @@
+{
+  "result": "passed",
+  "fixture": "http://127.0.0.1:21519",
+  "messageCount": 1,
+  "inline": true,
+  "requestStillPending": true,
+  "retryAvailable": true,
+  "posts": [
+    {
+      "requestId": "pending-computer",
+      "behavior": "allow"
+    },
+    {
+      "requestId": "pending-computer",
+      "behavior": "deny",
+      "message": "Denied by the user."
+    }
+  ],
+  "errors": [],
+  "narrow": {
+    "left": 16,
+    "right": 504,
+    "viewport": 520,
+    "overflow": false
+  },
+  "boundary": "HTTP 503 is an explicit test stand-in; no real computer authorization or OS action."
+}

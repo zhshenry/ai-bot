@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-06",
+  "status": "passed",
+  "scope": "compact connection-detail copy and layout; unreleased",
+  "tests": {
+    "passed": 92,
+    "failed": 0
+  },
+  "ui": {
+    "cases": 44,
+    "environment": {
+      "browser": "Browser plugin not available; bundled Playwright with installed Chrome in an isolated browser context",
+      "build": ".aibot-scratch/build/ui-native-agent-details-compact-20261206",
+      "scope": "isolated owned server and synthetic HOME/data; no real account or user chat",
+      "url": "http://127.0.0.1:21126",
+      "title": "AI Bot"
+    },
+    "bodyReductionPercent": {
+      "average": 74.61710938536281,
+      "min": 71.60120845921449,
+      "max": 77
+    },
+    "knownBackgroundIssue": {
+      "path": "/api/phones",
+      "status": 410,
+      "source": "SimpleHelperIntro.tsx still probes this retired route; phone-pairing-retired.ts rejects it. Both are unchanged from HEAD and untouched by this change.",
+      "observations": 5
+    }
+  },
+  "unrelatedLocaleEntriesPreserved": true,
+  "staticChecks": {
+    "types": "passed",
+    "lint": "passed",
+    "locales": "passed",
+    "productionBuild": "passed"
+  },
+  "limits": [
+    "No vendor account tasks or installed release acceptance.",
+    "The existing retired-phone HTTP 410 is recorded separately."
+  ]
+}

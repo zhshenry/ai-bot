@@ -1,0 +1,366 @@
+{
+  "scope": "Real bundled CLI against an owned random-port HTTP fixture; isolated HOME and environment; responses are synthetic, no employee-assistant service, real task or model invoked",
+  "port": 12038,
+  "status": "passed",
+  "summary": {
+    "models": {
+      "exitCode": 0,
+      "stdout": "{\"providers\":[{\"id\":\"fixture\",\"name\":\"Fixture\",\"models\":[\"fixture:tiny\"]}]}"
+    },
+    "task": {
+      "exitCode": 0,
+      "stdout": "✓ Task accepted — agent: mock-agent, trace: mock-trace"
+    },
+    "plain": {
+      "exitCode": 0,
+      "stdout": "✓ Task accepted — agent: mock-agent, trace: mock-trace"
+    },
+    "invalidModel": {
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "义，使用默认参数\n警告：无法获取工具 office_list_meeting_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_get_meeting_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_list_wenote_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_get_wenote_asr 的参数定义，使用默认参数\nError: invalid model format \"invalid\", expected providerID:modelID (e.g. myagent:Qwen-V3.5-27B-128K)\nUsage:\n  weclaw-cli agent task <text> [flags]\n\nExamples:\n  weclaw-cli agent task \"帮我执行一个任务\"\n  weclaw-cli agent task \"明天天气怎么样\" --model \"myagent:Qwen-V3.5-27B-128K\"\n\nFlags:\n  -h, --help           help for task\n      --model string   LLM model in providerID:modelID format (e.g. myagent:Qwen-V3.5-27B-128K)\n\nError: invalid model format \"invalid\", expected providerID:modelID (e.g. myagent:Qwen-V3.5-27B-128K)\n"
+    },
+    "serverError": {
+      "exitCode": 1,
+      "stderr": "_list_wenote_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_get_wenote_asr 的参数定义，使用默认参数\nError: unexpected status code 409: {\"error\":\"fixture busy\"}\nUsage:\n  weclaw-cli agent task <text> [flags]\n\nExamples:\n  weclaw-cli agent task \"帮我执行一个任务\"\n  weclaw-cli agent task \"明天天气怎么样\" --model \"myagent:Qwen-V3.5-27B-128K\"\n\nFlags:\n  -h, --help           help for task\n      --model string   LLM model in providerID:modelID format (e.g. myagent:Qwen-V3.5-27B-128K)\n\nError: unexpected status code 409: {\"error\":\"fixture busy\"}\n"
+    },
+    "compose": {
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "hildren 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_get_article 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_query_richtext_attachment 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_download_file 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_create_article 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_update_article 的参数定义，使用默认参数\n警告：无法获取工具 office_search_meeting_content 的参数定义，使用默认参数\n警告：无法获取工具 office_list_meeting_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_get_meeting_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_list_wenote_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_get_wenote_asr 的参数定义，使用默认参数\n"
+    }
+  },
+  "calls": [
+    {
+      "scenario": "models",
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null,
+      "headerNames": [
+        "host",
+        "user-agent",
+        "accept-encoding"
+      ]
+    },
+    {
+      "scenario": "models",
+      "method": "GET",
+      "path": "/weclawCli",
+      "body": null,
+      "headerNames": [
+        "host",
+        "user-agent",
+        "origin_url",
+        "accept-encoding"
+      ]
+    },
+    {
+      "scenario": "models",
+      "method": "GET",
+      "path": "/v1/config/opencode/global/models",
+      "body": null,
+      "headerNames": [
+        "host",
+        "user-agent",
+        "accept-encoding"
+      ]
+    },
+    {
+      "scenario": "task-with-model",
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null,
+      "headerNames": [
+        "host",
+        "user-agent",
+        "accept-encoding"
+      ]
+    },
+    {
+      "scenario": "task-with-model",
+      "method": "GET",
+      "path": "/weclawCli",
+      "body": null,
+      "headerNames": [
+        "host",
+        "user-agent",
+        "origin_url",
+        "accept-encoding"
+      ]
+    },
+    {
+      "scenario": "task-with-model",
+      "method": "POST",
+      "path": "/v1/agents/default/chat",
+      "body": {
+        "text": "FIXTURE_ONLY_DO_NOT_EXECUTE",
+        "mode": "task",
+        "trace_id": "1ca41cc3e5d744ea8427beb66420f215",
+        "requestContext": {
+          "trigger": "interactive",
+          "channel": "dm",
+          "source": "cli"
+        },
+        "model": {
+          "providerID": "fixture",
+          "modelID": "tiny"
+        }
+      },
+      "headerNames": [
+        "host",
+        "user-agent",
+        "content-length",
+        "content-type",
+        "accept-encoding"
+      ]
+    },
+    {
+      "scenario": "task-default-model",
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null,
+      "headerNames": [
+        "host",
+        "user-agent",
+        "accept-encoding"
+      ]
+    },
+    {
+      "scenario": "task-default-model",
+      "method": "GET",
+      "path": "/weclawCli",
+      "body": null,
+      "headerNames": [
+        "host",
+        "user-agent",
+        "origin_url",
+        "accept-encoding"
+      ]
+    },
+    {
+      "scenario": "task-default-model",
+      "method": "POST",
+      "path": "/v1/agents/default/chat",
+      "body": {
+        "text": "FIXTURE_ONLY_DEFAULT",
+        "mode": "task",
+        "trace_id": "57e3d0c8a2c34945a064d9b38921c6fc",
+        "requestContext": {
+          "trigger": "interactive",
+          "channel": "dm",
+          "source": "cli"
+        }
+      },
+      "headerNames": [
+        "host",
+        "user-agent",
+        "content-length",
+        "content-type",
+        "accept-encoding"
+      ]
+    },
+    {
+      "scenario": "task-invalid-model",
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null,
+      "headerNames": [
+        "host",
+        "user-agent",
+        "accept-encoding"
+      ]
+    },
+    {
+      "scenario": "task-invalid-model",
+      "method": "GET",
+      "path": "/weclawCli",
+      "body": null,
+      "headerNames": [
+        "host",
+        "user-agent",
+        "origin_url",
+        "accept-encoding"
+      ]
+    },
+    {
+      "scenario": "task-server-error",
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null,
+      "headerNames": [
+        "host",
+        "user-agent",
+        "accept-encoding"
+      ]
+    },
+    {
+      "scenario": "task-server-error",
+      "method": "GET",
+      "path": "/weclawCli",
+      "body": null,
+      "headerNames": [
+        "host",
+        "user-agent",
+        "origin_url",
+        "accept-encoding"
+      ]
+    },
+    {
+      "scenario": "task-server-error",
+      "method": "POST",
+      "path": "/v1/agents/default/chat",
+      "body": {
+        "text": "FIXTURE_ONLY_BUSY",
+        "mode": "task",
+        "trace_id": "005d368647724926848c9af992ca9208",
+        "requestContext": {
+          "trigger": "interactive",
+          "channel": "dm",
+          "source": "cli"
+        }
+      },
+      "headerNames": [
+        "host",
+        "user-agent",
+        "content-length",
+        "content-type",
+        "accept-encoding"
+      ]
+    },
+    {
+      "scenario": "compose-transport",
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null,
+      "headerNames": [
+        "host",
+        "user-agent",
+        "accept-encoding"
+      ]
+    },
+    {
+      "scenario": "compose-transport",
+      "method": "GET",
+      "path": "/weclawCli",
+      "body": null,
+      "headerNames": [
+        "host",
+        "user-agent",
+        "origin_url",
+        "accept-encoding"
+      ]
+    },
+    {
+      "scenario": "compose-transport",
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null,
+      "headerNames": [
+        "host",
+        "user-agent",
+        "accept-encoding"
+      ]
+    },
+    {
+      "scenario": "compose-transport",
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null,
+      "headerNames": [
+        "host",
+        "user-agent",
+        "accept-encoding"
+      ]
+    },
+    {
+      "scenario": "compose-transport",
+      "method": "POST",
+      "path": "/weclawCli",
+      "body": {
+        "query": "FIXTURE_ONLY_STREAM_QUERY",
+        "user_id": "fixture-owner",
+        "uuid": "",
+        "uid": "CLI-1318f831-5dc5-4f6a-b240-3b735201eebd",
+        "new_memory_space": false
+      },
+      "headerNames": [
+        "host",
+        "user-agent",
+        "content-length",
+        "content-type",
+        "origin_url",
+        "accept-encoding"
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "name": "models",
+      "args": [
+        "agent",
+        "models"
+      ],
+      "exitCode": 0,
+      "stdout": "{\"providers\":[{\"id\":\"fixture\",\"name\":\"Fixture\",\"models\":[\"fixture:tiny\"]}]}\n",
+      "stderr": "警告：无法获取工具 office_create_todo 的参数定义，使用默认参数\n警告：无法获取工具 kb_search_knowledge 的参数定义，使用默认参数\n警告：无法获取工具 search_group_team_knowledge 的参数定义，使用默认参数\n警告：无法获取工具 public_search_web 的参数定义，使用默认参数\n警告：无法获取工具 hw_unified_search 的参数定义，使用默认参数\n警告：无法获取工具 hw_find_person 的参数定义，使用默认参数\n警告：无法获取工具 hw_find_organization 的参数定义，使用默认参数\n警告：无法获取工具 hw_search_terminology 的参数定义，使用默认参数\n警告：无法获取工具 faq_search_wiki 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_query_directory 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_query_children 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_get_article 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_query_richtext_attachment 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_download_file 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_create_article 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_update_article 的参数定义，使用默认参数\n警告：无法获取工具 office_search_meeting_content 的参数定义，使用默认参数\n警告：无法获取工具 office_list_meeting_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_get_meeting_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_list_wenote_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_get_wenote_asr 的参数定义，使用默认参数\n"
+    },
+    {
+      "name": "task-with-model",
+      "args": [
+        "agent",
+        "task",
+        "FIXTURE_ONLY_DO_NOT_EXECUTE",
+        "--model",
+        "fixture:tiny"
+      ],
+      "exitCode": 0,
+      "stdout": "✓ Task accepted — agent: mock-agent, trace: mock-trace\n",
+      "stderr": "警告：无法获取工具 office_create_todo 的参数定义，使用默认参数\n警告：无法获取工具 kb_search_knowledge 的参数定义，使用默认参数\n警告：无法获取工具 search_group_team_knowledge 的参数定义，使用默认参数\n警告：无法获取工具 public_search_web 的参数定义，使用默认参数\n警告：无法获取工具 hw_unified_search 的参数定义，使用默认参数\n警告：无法获取工具 hw_find_person 的参数定义，使用默认参数\n警告：无法获取工具 hw_find_organization 的参数定义，使用默认参数\n警告：无法获取工具 hw_search_terminology 的参数定义，使用默认参数\n警告：无法获取工具 faq_search_wiki 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_query_directory 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_query_children 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_get_article 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_query_richtext_attachment 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_download_file 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_create_article 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_update_article 的参数定义，使用默认参数\n警告：无法获取工具 office_search_meeting_content 的参数定义，使用默认参数\n警告：无法获取工具 office_list_meeting_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_get_meeting_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_list_wenote_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_get_wenote_asr 的参数定义，使用默认参数\n"
+    },
+    {
+      "name": "task-default-model",
+      "args": [
+        "agent",
+        "task",
+        "FIXTURE_ONLY_DEFAULT"
+      ],
+      "exitCode": 0,
+      "stdout": "✓ Task accepted — agent: mock-agent, trace: mock-trace\n",
+      "stderr": "警告：无法获取工具 office_create_todo 的参数定义，使用默认参数\n警告：无法获取工具 kb_search_knowledge 的参数定义，使用默认参数\n警告：无法获取工具 search_group_team_knowledge 的参数定义，使用默认参数\n警告：无法获取工具 public_search_web 的参数定义，使用默认参数\n警告：无法获取工具 hw_unified_search 的参数定义，使用默认参数\n警告：无法获取工具 hw_find_person 的参数定义，使用默认参数\n警告：无法获取工具 hw_find_organization 的参数定义，使用默认参数\n警告：无法获取工具 hw_search_terminology 的参数定义，使用默认参数\n警告：无法获取工具 faq_search_wiki 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_query_directory 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_query_children 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_get_article 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_query_richtext_attachment 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_download_file 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_create_article 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_update_article 的参数定义，使用默认参数\n警告：无法获取工具 office_search_meeting_content 的参数定义，使用默认参数\n警告：无法获取工具 office_list_meeting_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_get_meeting_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_list_wenote_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_get_wenote_asr 的参数定义，使用默认参数\n"
+    },
+    {
+      "name": "task-invalid-model",
+      "args": [
+        "agent",
+        "task",
+        "FIXTURE_ONLY_INVALID",
+        "--model",
+        "invalid"
+      ],
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "警告：无法获取工具 office_create_todo 的参数定义，使用默认参数\n警告：无法获取工具 kb_search_knowledge 的参数定义，使用默认参数\n警告：无法获取工具 search_group_team_knowledge 的参数定义，使用默认参数\n警告：无法获取工具 public_search_web 的参数定义，使用默认参数\n警告：无法获取工具 hw_unified_search 的参数定义，使用默认参数\n警告：无法获取工具 hw_find_person 的参数定义，使用默认参数\n警告：无法获取工具 hw_find_organization 的参数定义，使用默认参数\n警告：无法获取工具 hw_search_terminology 的参数定义，使用默认参数\n警告：无法获取工具 faq_search_wiki 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_query_directory 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_query_children 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_get_article 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_query_richtext_attachment 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_download_file 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_create_article 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_update_article 的参数定义，使用默认参数\n警告：无法获取工具 office_search_meeting_content 的参数定义，使用默认参数\n警告：无法获取工具 office_list_meeting_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_get_meeting_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_list_wenote_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_get_wenote_asr 的参数定义，使用默认参数\nError: invalid model format \"invalid\", expected providerID:modelID (e.g. myagent:Qwen-V3.5-27B-128K)\nUsage:\n  weclaw-cli agent task <text> [flags]\n\nExamples:\n  weclaw-cli agent task \"帮我执行一个任务\"\n  weclaw-cli agent task \"明天天气怎么样\" --model \"myagent:Qwen-V3.5-27B-128K\"\n\nFlags:\n  -h, --help           help for task\n      --model string   LLM model in providerID:modelID format (e.g. myagent:Qwen-V3.5-27B-128K)\n\nError: invalid model format \"invalid\", expected providerID:modelID (e.g. myagent:Qwen-V3.5-27B-128K)\n"
+    },
+    {
+      "name": "task-server-error",
+      "args": [
+        "agent",
+        "task",
+        "FIXTURE_ONLY_BUSY"
+      ],
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "警告：无法获取工具 office_create_todo 的参数定义，使用默认参数\n警告：无法获取工具 kb_search_knowledge 的参数定义，使用默认参数\n警告：无法获取工具 search_group_team_knowledge 的参数定义，使用默认参数\n警告：无法获取工具 public_search_web 的参数定义，使用默认参数\n警告：无法获取工具 hw_unified_search 的参数定义，使用默认参数\n警告：无法获取工具 hw_find_person 的参数定义，使用默认参数\n警告：无法获取工具 hw_find_organization 的参数定义，使用默认参数\n警告：无法获取工具 hw_search_terminology 的参数定义，使用默认参数\n警告：无法获取工具 faq_search_wiki 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_query_directory 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_query_children 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_get_article 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_query_richtext_attachment 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_download_file 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_create_article 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_update_article 的参数定义，使用默认参数\n警告：无法获取工具 office_search_meeting_content 的参数定义，使用默认参数\n警告：无法获取工具 office_list_meeting_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_get_meeting_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_list_wenote_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_get_wenote_asr 的参数定义，使用默认参数\nError: unexpected status code 409: {\"error\":\"fixture busy\"}\nUsage:\n  weclaw-cli agent task <text> [flags]\n\nExamples:\n  weclaw-cli agent task \"帮我执行一个任务\"\n  weclaw-cli agent task \"明天天气怎么样\" --model \"myagent:Qwen-V3.5-27B-128K\"\n\nFlags:\n  -h, --help           help for task\n      --model string   LLM model in providerID:modelID format (e.g. myagent:Qwen-V3.5-27B-128K)\n\nError: unexpected status code 409: {\"error\":\"fixture busy\"}\n"
+    },
+    {
+      "name": "compose-transport",
+      "args": [
+        "compose",
+        "FIXTURE_ONLY_STREAM_QUERY"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "警告：无法获取工具 office_create_todo 的参数定义，使用默认参数\n警告：无法获取工具 kb_search_knowledge 的参数定义，使用默认参数\n警告：无法获取工具 search_group_team_knowledge 的参数定义，使用默认参数\n警告：无法获取工具 public_search_web 的参数定义，使用默认参数\n警告：无法获取工具 hw_unified_search 的参数定义，使用默认参数\n警告：无法获取工具 hw_find_person 的参数定义，使用默认参数\n警告：无法获取工具 hw_find_organization 的参数定义，使用默认参数\n警告：无法获取工具 hw_search_terminology 的参数定义，使用默认参数\n警告：无法获取工具 faq_search_wiki 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_query_directory 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_query_children 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_get_article 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_query_richtext_attachment 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_download_file 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_create_article 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_update_article 的参数定义，使用默认参数\n警告：无法获取工具 office_search_meeting_content 的参数定义，使用默认参数\n警告：无法获取工具 office_list_meeting_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_get_meeting_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_list_wenote_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_get_wenote_asr 的参数定义，使用默认参数\n"
+    }
+  ]
+}

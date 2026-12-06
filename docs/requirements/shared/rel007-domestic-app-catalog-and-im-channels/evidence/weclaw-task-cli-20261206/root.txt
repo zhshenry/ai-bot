@@ -1,0 +1,53 @@
+weclaw-cli — A command-line tool.
+
+USAGE:
+    weclaw-cli <command> [subcommand] [options]
+
+FLAGS:
+    --help     show command help
+
+More help: weclaw-cli <command> --help
+
+Usage:
+  weclaw-cli [command]
+
+Available Commands:
+  agent       给员工助手客户端下发各类指令，含获取模型列表、任务下发
+  completion  Generate the autocompletion script for the specified shell
+  compose     Send a compose query to the assistant
+  faq         存放了关于助手的所有文档，包含安装、配置、使用、常见问题等知识，支持搜索查询。
+  help        Help about any command
+  knowledge   Knowledge management
+  meeting     会议管理：搜索纪要、获取逐字稿
+  search      搜索公司内部知识与外网公开信息
+  todo        Todo task management
+  watch       Watch management
+  wenote      WeNote 笔记口水稿管理：列表与全文获取
+  whoami      Display current user information
+
+Flags:
+  -h, --help   help for weclaw-cli
+
+Use "weclaw-cli [command] --help" for more information about a command.
+
+警告：无法获取工具 office_create_todo 的参数定义，使用默认参数
+警告：无法获取工具 kb_search_knowledge 的参数定义，使用默认参数
+警告：无法获取工具 search_group_team_knowledge 的参数定义，使用默认参数
+警告：无法获取工具 public_search_web 的参数定义，使用默认参数
+警告：无法获取工具 hw_unified_search 的参数定义，使用默认参数
+警告：无法获取工具 hw_find_person 的参数定义，使用默认参数
+警告：无法获取工具 hw_find_organization 的参数定义，使用默认参数
+警告：无法获取工具 hw_search_terminology 的参数定义，使用默认参数
+警告：无法获取工具 faq_search_wiki 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_query_directory 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_query_children 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_get_article 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_query_richtext_attachment 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_download_file 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_create_article 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_update_article 的参数定义，使用默认参数
+警告：无法获取工具 office_search_meeting_content 的参数定义，使用默认参数
+警告：无法获取工具 office_list_meeting_asr 的参数定义，使用默认参数
+警告：无法获取工具 office_get_meeting_asr 的参数定义，使用默认参数
+警告：无法获取工具 office_list_wenote_asr 的参数定义，使用默认参数
+警告：无法获取工具 office_get_wenote_asr 的参数定义，使用默认参数

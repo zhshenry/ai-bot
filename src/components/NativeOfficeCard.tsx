@@ -36,7 +36,7 @@ export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = 
     if (pending.current || !active.current) return;
     pending.current = true; version.current++; setBusy(true); setFailed(false);
     try {
-      const next = await api<NativeOfficeStatus>(endpoint + suffix, { method, ...(body ? { body: JSON.stringify(body) } : {}), signal: active.current.signal, timeoutMs: 20_000 });
+      const next = await api<NativeOfficeStatus>(endpoint + suffix, { method, ...(body ? { body: JSON.stringify(body) } : {}), signal: active.current.signal, timeoutMs: suffix === "/check" || suffix === "/connect" ? 60_000 : 20_000 });
       if (!mounted.current) { if (next.login?.state === "waiting") void api(endpoint + "/login", { method: "DELETE", body: JSON.stringify({ id: next.login.id }) }).catch(() => {}); return; }
       setStatus(next); report.current(id, next.connected); login.current = next.login?.state === "waiting" ? next.login.id : undefined;
       if (next.connected) { setOpen(false); setPath(""); const listed = await api<{ servers: McpServerListing[] }>("/api/mcp/servers"); if (mounted.current) setServers(listed.servers); }
@@ -46,25 +46,29 @@ export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = 
   }
   const Icon = id === "welink" ? MessageCircle : BriefcaseBusiness;
   const server = servers.find(server => server.name === id), waiting = status?.login?.state === "waiting";
+  const configured = status?.configured ?? status?.connected, auth = status?.auth;
   const icon = <div className={page ? "flex size-14 shrink-0 items-center justify-center rounded-2xl bg-control text-ink-secondary" : "flex size-10 shrink-0 items-center justify-center rounded-xl bg-control text-ink-secondary"}><Icon size={page ? 28 : 21} /></div>;
   if (onOpen) return <AppCatalogRow id={id} name={label} icon={icon} connected={status?.connected === true} onOpen={onOpen} />;
   return <div data-app-tile={id} className={page ? "flex min-w-0 flex-col" : "flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40"}>
     <div className={page ? "flex items-center gap-4" : "flex items-center gap-3"}>
       {icon}
       <div className="min-w-0 flex-1"><div className="flex items-center gap-1.5"><span className={page ? "break-words text-[20px] font-semibold leading-7 text-ink" : "truncate text-[14px] font-semibold text-ink"}>{label}</span>{status?.connected && <Check size={13} className="text-success" aria-label={t("apps.connected")} />}</div><p className={page ? "mt-1 text-[13px] leading-5 text-ink-secondary" : "truncate text-[13px] text-ink-secondary"} title={t(`nativeOffice.${id}Description`)}>{t(`nativeOffice.${id}Description`)}</p></div>
-      <button type="button" data-app-connect={page && !status?.connected || undefined} className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy || !status || !status.supported || waiting}
-        aria-label={t(status?.connected ? "hostedMcp.disconnect" : "hostedMcp.connect", { service: label })}
-        onClick={() => void change(status?.connected ? "DELETE" : "POST", status?.connected ? "" : "/connect", status?.connected ? undefined : path.trim() ? { executable: path.trim() } : {})}>{t(status?.connected ? "connectors.disconnect" : "connectors.action.connect")}</button>
+      <button type="button" data-app-connect={page && !configured || undefined} className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy || !status || !status.supported || waiting}
+        aria-label={t(configured ? "hostedMcp.disconnect" : "hostedMcp.connect", { service: label })}
+        onClick={() => void change(configured ? "DELETE" : "POST", configured ? "" : "/connect", configured ? undefined : path.trim() ? { executable: path.trim() } : {})}>{t(configured ? "connectors.disconnect" : "connectors.action.connect")}</button>
     </div>
     <div className={page ? "mt-6 rounded-2xl border border-ink/10 p-4 text-[13px] leading-5 text-ink-secondary" : "ps-[52px] text-[12px] text-ink-secondary"}>
       {status && !status.supported && <p className="mt-2">{t("nativeOffice.windowsOnly")}</p>}
       {status?.account && <p className="mt-1 break-all">{t("nativeOffice.account", { account: status.account })}</p>}
+      {auth && auth.state !== "ready" && <p role={["checking", "renewing"].includes(auth.state) ? "status" : "alert"} className="mt-2">{t(`nativeOffice.auth.${auth.state}`)}</p>}
+      {configured && auth && !waiting && ["needs-login", "account-changed"].includes(auth.state) && <button type="button" className="ui-button ui-button-sm mt-2" disabled={busy} onClick={() => void change("POST", "/login")}>{t("nativeOffice.reauthorize")}</button>}
+      {configured && auth && !waiting && ["client-closed", "unavailable"].includes(auth.state) && <button type="button" className="ui-button ui-button-sm mt-2" disabled={busy} onClick={() => void change("POST", "/check")}>{t("nativeCli.rescan")}</button>}
       {(failed || status?.problem) && <p role="alert" className="mt-2 text-danger">{t(status?.problem === "missing" ? "nativeOffice.missing" : status?.problem === "needs-login" ? `nativeOffice.${id}Login` : "nativeOffice.error")}</p>}
       {waiting && <div className="mt-2 flex min-w-0 flex-col gap-2"><p>{t("nativeOffice.scan")}</p>{status.login?.qr && <pre aria-label={t("nativeOffice.qr")} className="max-w-full overflow-x-auto rounded-lg bg-white p-2 font-mono text-[8px] leading-[8px] text-black">{status.login.qr}</pre>}<button type="button" className="ui-button ui-button-sm self-start" disabled={busy} onClick={() => void change("DELETE", "/login", { id: status.login!.id })}>{t("mcp.auth.cancel")}</button></div>}
       {status?.login?.state === "failed" && <p role="alert" className="mt-2 text-danger">{t("nativeOffice.loginFailed")}</p>}
-      {status?.supported && !status.connected && !waiting && <details open={open || undefined} className="mt-2" onToggle={event => setOpen(event.currentTarget.open)}><summary className="cursor-pointer">{t("nativeOffice.component")}</summary><p className="mt-2 leading-relaxed">{t(`nativeOffice.${id}Login`)}</p><input className="mt-2 h-8 w-full min-w-0 rounded-lg bg-inset px-2 text-[13px] text-ink" aria-label={t("nativeOffice.path")} placeholder={status.executable || `${id}-cli.exe`} value={path} disabled={busy} onChange={event => setPath(event.target.value)} autoComplete="off" /></details>}
+      {status?.supported && !configured && !waiting && <details open={open || undefined} className="mt-2" onToggle={event => setOpen(event.currentTarget.open)}><summary className="cursor-pointer">{t("nativeOffice.component")}</summary><p className="mt-2 leading-relaxed">{t(`nativeOffice.${id}Login`)}</p><input className="mt-2 h-8 w-full min-w-0 rounded-lg bg-inset px-2 text-[13px] text-ink" aria-label={t("nativeOffice.path")} placeholder={status.executable || `${id}-cli.exe`} value={path} disabled={busy} onChange={event => setPath(event.target.value)} autoComplete="off" /></details>}
       <details className="mt-1"><summary className="cursor-pointer">{t("hostedMcp.access")}</summary><p className="mt-2 leading-relaxed">{t(id === "welink" ? "nativeOffice.welinkAccess" : "nativeOffice.weclawAccess")}</p></details>
-      {status?.connected && server && <AppBotAccess app={label} access={{ kind: "mcp", server, servers }} disabled={busy} />}
+      {configured && server && <AppBotAccess app={label} access={{ kind: "mcp", server, servers }} disabled={busy} />}
     </div>
   </div>;
 }

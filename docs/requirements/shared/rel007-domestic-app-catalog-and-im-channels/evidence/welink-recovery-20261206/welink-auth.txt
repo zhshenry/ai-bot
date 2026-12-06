@@ -1,0 +1,11 @@
+Authentication management (OAuth2.0 + WebSocket)
+Usage: welink-cli auth [OPTIONS] SUBCOMMAND
+
+Options:
+  -h,--help                   Print this help message and exit
+
+Subcommands:
+  login                       Login with QR code
+  status                      Show current authentication status
+  logout                      Logout and clear credentials
+

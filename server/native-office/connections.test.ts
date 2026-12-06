@@ -30,7 +30,7 @@ async function fixture() {
 function host() {
   const servers: Record<string, any> = {};
   const config = { add(name: string, spec: any) { servers[name] = spec; return { status: 201, body: {} }; }, remove(name: string) { delete servers[name]; return { status: 200, body: {} }; } };
-  const connection = new NativeOfficeConnections({ supported: true, servers: () => servers, config }); cleanup.push(() => connection.cancel()); return { servers, connection };
+  const connection = new NativeOfficeConnections({ supported: true, servers: () => servers, config }); cleanup.push(() => connection.close()); return { servers, connection };
 }
 
 describe("native office connections", () => {
@@ -79,7 +79,7 @@ describe("native office connections", () => {
   });
   test("service callers cannot read, connect, cancel login or disconnect", async () => {
     const { connection } = host(), route = nativeOfficeRoutes(connection);
-    for (const [method, path] of [["GET", "/api/native-office/welink"], ["POST", "/api/native-office/welink/connect"], ["DELETE", "/api/native-office/welink/login"], ["DELETE", "/api/native-office/weclaw"]]) {
+    for (const [method, path] of [["GET", "/api/native-office/welink"], ["POST", "/api/native-office/welink/connect"], ["POST", "/api/native-office/welink/check"], ["POST", "/api/native-office/welink/login"], ["DELETE", "/api/native-office/welink/login"], ["DELETE", "/api/native-office/weclaw"]]) {
       let status = 0; const ctx = { path, method, auth: { kind: "service", scopes: [] }, json: (_: unknown, code: number) => { status = code; }, res: {}, readBody: () => { throw new Error("must not read"); } };
       expect(await route(ctx as never)).not.toBe(PASS); expect(status).toBe(403);
     }

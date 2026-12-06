@@ -1,0 +1,41 @@
+Commands for managing watch tasks.
+
+Usage:
+  weclaw-cli watch [command]
+
+Examples:
+  weclaw-cli watch query
+  weclaw-cli watch create "AI的最新资讯" --concerned-content "AI技术的最新动态"
+  weclaw-cli watch delete <task-uuid>
+
+Available Commands:
+  create      Create a new watch task
+  delete      Delete a watch task
+  query       Query watch tasks
+
+Flags:
+  -h, --help   help for watch
+
+Use "weclaw-cli watch [command] --help" for more information about a command.
+
+警告：无法获取工具 office_create_todo 的参数定义，使用默认参数
+警告：无法获取工具 kb_search_knowledge 的参数定义，使用默认参数
+警告：无法获取工具 search_group_team_knowledge 的参数定义，使用默认参数
+警告：无法获取工具 public_search_web 的参数定义，使用默认参数
+警告：无法获取工具 hw_unified_search 的参数定义，使用默认参数
+警告：无法获取工具 hw_find_person 的参数定义，使用默认参数
+警告：无法获取工具 hw_find_organization 的参数定义，使用默认参数
+警告：无法获取工具 hw_search_terminology 的参数定义，使用默认参数
+警告：无法获取工具 faq_search_wiki 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_query_directory 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_query_children 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_get_article 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_query_richtext_attachment 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_download_file 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_create_article 的参数定义，使用默认参数
+警告：无法获取工具 faq_wiki_update_article 的参数定义，使用默认参数
+警告：无法获取工具 office_search_meeting_content 的参数定义，使用默认参数
+警告：无法获取工具 office_list_meeting_asr 的参数定义，使用默认参数
+警告：无法获取工具 office_get_meeting_asr 的参数定义，使用默认参数
+警告：无法获取工具 office_list_wenote_asr 的参数定义，使用默认参数
+警告：无法获取工具 office_get_wenote_asr 的参数定义，使用默认参数

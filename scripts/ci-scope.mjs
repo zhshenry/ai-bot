@@ -201,6 +201,7 @@ const AREAS = [
   [/^scripts\/testing\/regression-summary\.(?:mjs|test\.ts)$/, "release-verification"],
   [/^scripts\/release\/(?:installed-acceptance|verify-upgrade|desktop-verification|check-evidence|ci-context|evidence\.node-test)\.mjs$/, "release-verification"],
   [/^scripts\/.+\.test\.[cm]?[jt]sx?$/, "script-tests"],
+  [/^native\/file-guard\/|^scripts\/prepare-file-guard\.mjs$/, "windows-computer-control"],
   [/^src\/locales\/(?:(?!en\.json$)[^/]+\.json|[^/]+\.test\.ts)$/, "locales"],
   [/^(?:src|public)\/|^dev\/previews\/|^[^/]+-preview\.html$/, "web"],
   [/^(?:server|shared|tests\/evals|skills|ops\/deploy)\/|^(?:Dockerfile|\.dockerignore|compose\.yaml)$/, "server"],

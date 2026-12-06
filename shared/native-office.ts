@@ -1,11 +1,18 @@
 export const NATIVE_OFFICE_APPS = ["welink", "weclaw"] as const;
 export type NativeOfficeApp = typeof NATIVE_OFFICE_APPS[number];
+/** Platform login health is separate from the saved application binding; no credentials are returned. */
+export interface NativeOfficeAuth {
+  state: "checking" | "ready" | "renewing" | "needs-login" | "client-closed" | "account-changed" | "unavailable";
+  checkedAt?: number;
+}
 export interface NativeOfficeStatus {
   id: NativeOfficeApp;
   available: boolean;
   supported: boolean;
   executable: string;
   connected: boolean;
+  configured?: boolean;
+  auth?: NativeOfficeAuth;
   account?: string;
   login?: { id: string; state: "waiting" | "confirmed" | "failed"; qr?: string };
   problem?: "missing" | "needs-login" | "account-changed" | "unavailable";

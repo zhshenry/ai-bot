@@ -64,6 +64,8 @@ jobs:
         run: node --input-type=module -e "import { z } from 'zod'; import { realpathSync } from 'node:fs'; console.log(z.string().parse('schema dependency ready'), realpathSync('node_modules/zod'))"
       - name: Prepare Electron test runtime
         run: node --input-type=commonjs -e "require('electron')"
+      - name: Build protected file runner
+        run: pnpm build:file-guard
       - name: Prepare test evidence
         shell: pwsh
         run: New-Item -ItemType Directory -Force

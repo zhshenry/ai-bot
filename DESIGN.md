@@ -146,6 +146,11 @@ disclosure. Show component setup and QR authorization within the selected card;
 closing Apps cancels an unfinished authorization. Platform credentials remain
 with the installed components. Native office apps require a personal Windows
 host; WeLink writes always require one explicit confirmation in main chat.
+WeLink's saved binding and live CLI login health are separate. Keep the list
+compact; the detail shows a short checking, renewing, expired, closed-client or
+account-changed message. Offer authorization or a recheck in place. Preserve
+Disconnect and Bot access while login is unavailable. An expired binding must
+not show the connected checkmark. Background renewal never opens QR login.
 Show only Connect initially; clicking it opens the official token page in the
 browser and reveals copy-and-paste instructions, a focused password input and
 a Connect action. Submitting or retrying a token does not reopen the browser;
@@ -184,6 +189,14 @@ removed or hidden. Nested editors handle Escape first, then detail returns to
 the catalog, then the catalog closes. Returning unmounts the detail and uses the
 existing draft and authorization cleanup. A custom MCP detail links to the
 existing full server manager. Do not invent sharing, skills or publisher data.
+
+Local coding-agent details use three compact label/value rows: Capabilities,
+Get started and Limits, above the existing model and configuration controls.
+Use short copy with bold labels; omit repeated delegation and handoff paragraphs.
+Capabilities use fixed functional terms: Coding, Debugging, Testing and Session
+management; DSH uses Session listing for its limited session capability.
+Keep DSH's history/model conditions and Desktop's window boundary prominent.
+These explanations stay out of the compact catalog rows.
 
 Settings has thirteen top-level pages: General, Appearance, Desktop island, Keyboard shortcuts, AI, Token usage, Messaging channels, Bot defaults and rules, Runtime environments, Data and backups, Vault, BETA, About. Their stable IDs are app, appearance, island, shortcuts, ai, usage, im, bots, desktops, data, vault, beta and about. Desktop island appears only in the desktop app outside remote-client mode. The registry, search catalog and Bot-facing settings map share these destinations; old links resolve to the corresponding section.
 Every desktop entry is a 32px row with 13px text and a 16px outline icon; the narrow list uses 44px touch rows with 14px text. Keep consistent icon alignment, active-page styling, search and arrow/Home/End navigation.
@@ -1035,3 +1048,7 @@ The desktop account menu retains “Switch workspace” even when the places rai
 ## Routine scheduling controls
 
 The routine editor shows the owning Bot as read-only text. Its time section groups the saved user timezone, exact/flexible execution, independent early/late minute fields and chat/silent results. Reuse the shared select and input styles; keep Save and Cancel reachable in a 430 × 800 window. Recurring work defaults to a 15-minute window on each side, one-time reminders to exact. Show timing and silent status in the routine list. Remove executor selection, routine attachments, overlap, timeout, previous-result continuity, startup-run and Run now controls without changing calendar-call attachments or historical records. See [REL012](docs/requirements/shared/rel012-routine-scheduling-alignment/proposal.md).
+
+## Tool approval cards
+
+One-time computer permission and ordinary tool approval cards share the receipt-card surface: 560px maximum width, 26px corners and 16px inset, with content-sized height. Show the requester, real purpose when known and the full permission scope. Pending decisions live in the chat; settled records collapse, with individual decisions and raw tool parameters behind inline disclosure. Use a neutral shield while waiting and a small success-color check for permission granted only. Preserve the Bot avatar and theme typography. Special business proposals and their original actions retain their existing surfaces. See [REL005 approval-card verification](docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-computer-approval-cards-20261206.md).

@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {createServer} from 'node:http';
+import {mkdtempSync,mkdirSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
+import {join,resolve,sep} from 'node:path';
+const root=process.cwd(),tools=join(root,'.aibot-scratch/verify-tools/native-conversations-20261206'),evidence=join(root,'.aibot-scratch/verify-evidence/native-conversations-20261206');
+const area=mkdtempSync(join(tools,'bundle-fixture-')),home=join(area,'home'),native=join(home,'.claude'),project=join(area,'project');
+for(const dir of [native,project,join(area,'tmp'),join(native,'projects','fixture')])mkdirSync(dir,{recursive:true});
+const id='bundled-native-chat',history=join(area,'native.json'),transcript=join(native,'projects/fixture',id+'.jsonl'),observed=[];
+const steps=[{name:'coding_threads',arguments:{application:'claude',action:'list'}},{name:'coding_threads',arguments:{application:'claude',action:'read',threadId:id}},
+ {name:'coding_threads',arguments:{application:'claude',action:'bind',threadId:id}},{name:'run_cli',arguments:{application:'claude',threadId:id,task:'packaged continuation'}},{name:'coding_threads',arguments:{application:'claude',action:'unbind',threadId:id}}];
+let child,model;const report={status:'running',scope:'actual bundled server and Pi runtime; isolated HOME/data; loopback model; synthetic native process'};
+try{
+ const {verificationServerEnvironment}=await import('../../../scripts/control-ai-bot.ts');const {freePortBlock}=await import('../../../server/testing/ports.ts');
+ const port=await freePortBlock([0,1]),url='http://127.0.0.1:'+port;
+ model=createServer(async(req,res)=>{let raw='';for await(const chunk of req)raw+=chunk;if(req.method!=='POST'){res.setHeader('content-type','application/json');res.end(JSON.stringify({data:[{id:'fixture-model'}]}));return;}
+  const body=JSON.parse(raw);observed.push(body);const hasTools=body.tools?.some(tool=>tool.function?.name==='coding_threads');const index=hasTools?body.messages.filter(message=>message.role==='tool').length:steps.length,action=steps[index];
+  const delta=action?{tool_calls:[{index:0,id:'bundle-'+index,type:'function',function:{name:action.name,arguments:JSON.stringify(action.arguments)}}]}:{content:'Packaged native continuation completed.'};
+  const frame=(delta,reason)=>({id:'local',object:'chat.completion.chunk',created:1,model:body.model,choices:[{index:0,delta,finish_reason:reason}]});
+  res.writeHead(200,{'content-type':'text/event-stream'});res.end([frame({role:'assistant',...delta},null),frame({},action?'tool_calls':'stop')].map(value=>'data: '+JSON.stringify(value)+'\n\n').join('')+'data: [DONE]\n\n');
+ });await new Promise(resolve=>model.listen(0,'127.0.0.1',resolve));
+ writeFileSync(join(native,'settings.json'),JSON.stringify({model:'changed-default'}));
+ writeFileSync(transcript,[{type:'user',sessionId:id,cwd:project,uuid:'u1',message:{content:'original blue orchid'}},{type:'assistant',sessionId:id,cwd:project,uuid:'a1',message:{model:'native-model',content:'original reply'}}].map(value=>JSON.stringify(value)).join('\n')+'\n');
+ writeFileSync(history,JSON.stringify({id,cwd:project,model:'native-model',defaultModel:'changed-default',transcript,instructions:'original native persona',turns:[]}));
+ writeFileSync(join(area,'config.json'),JSON.stringify({language:'en',features:{smartSetup:false},defaultModelSelection:{instanceId:'pi-agent',model:'fixture-model'},instances:{
+  'pi-agent':{driver:'pi-agent',config:{url:`http://127.0.0.1:${model.address().port}/v1`,key:'fixture-key',protocol:'openai-completions',models:['fixture-model']}},
+  claude:{driver:'claudeAgent',cliConnected:true,config:{cli:join(root,'server/testing/fake-native-conversations.ts')},environment:{HOME:home,USERPROFILE:home,FAKE_NATIVE_KIND:'claude',FAKE_NATIVE_STORE:history,FAKE_NATIVE_LOG:join(area,'native-calls.jsonl')}}}}));
+ child=spawn(process.execPath,[join(root,'.aibot-scratch/build/server/index.js')],{cwd:area,env:verificationServerEnvironment(process.env,area,port),windowsHide:true,stdio:['ignore','pipe','pipe']});
+ child.stdout.on('data',chunk=>writeFileSync(join(evidence,'bundle-server.log'),chunk,{flag:'a'}));child.stderr.on('data',chunk=>writeFileSync(join(evidence,'bundle-server.log'),chunk,{flag:'a'}));
+ const api=async(method,path,body)=>{const response=await fetch(url+path,{method,headers:{origin:url,'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});const value=await response.json();assert(response.ok,JSON.stringify(value));return value;};
+ const until=async(fn)=>{const end=Date.now()+40_000;while(Date.now()<end){if(child.exitCode!==null)throw Error('bundled server exited');try{const value=await fn();if(value)return value;}catch(error){if(Date.now()+200>=end)throw error;}await new Promise(resolve=>setTimeout(resolve,150));}throw Error('bundled verification timed out');};
+ const health=await until(()=>api('GET','/api/health'));assert.equal(health.pid,child.pid);
+ const {bot}=await api('POST','/api/bots',{name:'Bundled native manager'});await api('PATCH','/api/bots/'+bot.id,{approvalMode:'full'});
+ await api('POST','/api/bots/'+bot.id+'/messages',{text:'Continue the native conversation I chose.',threadId:bot.threadId});
+ const messages=await until(async()=>{const value=await api('GET','/api/threads/'+bot.threadId+'/messages');return value.messages.filter(message=>message.tool).length>=5&&value.messages.some(message=>!message.tool&&JSON.stringify(message).includes('Packaged native continuation completed'))?value.messages:null;});
+ const calls=messages.filter(message=>message.tool);assert.equal(calls.length,5);assert(calls.every(message=>message.tool.ok));
+ const state=JSON.parse(readFileSync(history));assert.equal(state.turns.length,1);assert.equal(state.turns[0].model,'native-model');assert.equal(state.turns[0].cwd,project);assert.equal(state.instructions,'original native persona');assert.equal(state.turns[0].text,'packaged continuation');
+ const requests=JSON.parse(JSON.stringify(observed));assert(requests.some(body=>body.messages?.some(message=>message.role==='tool'&&JSON.stringify(message).includes('original blue orchid'))));
+ report.status='passed';report.toolResults=calls.map(message=>({name:message.tool.name,ok:message.tool.ok}));report.native=state.turns;report.health={pid:health.pid,version:health.version};
+}catch(error){report.status='failed';report.error=String(error);throw error;}
+finally{if(child){child.kill();await new Promise(resolve=>{if(child.exitCode!==null)return resolve();const timer=setTimeout(resolve,5000);child.once('exit',()=>{clearTimeout(timer);resolve();});});}await new Promise(resolve=>model?.close(resolve)??resolve());assert(resolve(area).startsWith(resolve(tools)+sep));try{rmSync(area,{recursive:true,force:true,maxRetries:5,retryDelay:200});}catch{report.cleanupPending=area;}writeFileSync(join(evidence,'bundled-result.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report));}

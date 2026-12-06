@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Bot, Message } from "@/state/store";
+import { useStore, type Bot, type Message } from "@/state/store";
 import { ApprovalCard } from "./ApprovalCard";
 import { HelperIntro } from "./HelperIntro";
 import { MessageBoundary } from "./MessageBoundary";
@@ -9,6 +9,22 @@ import { isQuestionCard } from "@/lib/question-card";
 import type { Asker } from "./AskCard";
 import { AskingLine } from "./TeamOwner";
 import { OperationReceiptCard } from "./OperationReceiptCard";
+import { ToolApprovalCard } from "./ToolApprovalCard";
+import { isToolApproval, toolApprovalPurpose } from "@/lib/tool-approvals";
+import { pendingApprovals, PendingApprovalActions, type Pending } from "./PendingApproval";
+
+function InlineToolApproval({ pending, bot, threadId, purpose }: { pending: Pending; bot?: Asker; threadId: string; purpose?: string }) {
+  const { state, dispatch } = useStore();
+  const owner = state.bots.find((one) => one.id === pending.message.from?.botId) ?? state.bots.find((one) => one.threadId === threadId || one.tasks?.some((task) => task.threadId === threadId));
+  const group = state.groups.find((one) => one.threadId === threadId);
+  const cancel = () => {
+    if (group) dispatch({ type: "interruptGroup", groupId: group.id, threadId });
+    else if (owner) dispatch({ type: "interrupt", botId: owner.id, threadId });
+  };
+  return <ToolApprovalCard messages={[pending.message]} bot={bot} purpose={purpose}
+    actions={<PendingApprovalActions key={pending.requestId} part="primary" pending={pending} threadId={threadId} bot={owner} onCancelTurn={cancel} />}
+    more={<PendingApprovalActions part="more" pending={pending} threadId={threadId} bot={owner} onCancelTurn={cancel} />} />;
+}
 
 /**
  * Called, not mounted: a quiz that dropped out must come back as null so the transcript draws no row and no day
@@ -19,7 +35,7 @@ function typedPast(card: Message, transcript: Message[]): boolean {
   return index >= 0 && transcript.slice(index + 1).some((later) => later.role === "user" && later.kind === "text");
 }
 
-export function optionsCardRow({ message: m, transcript, botId, botName, botColor, threadId, asker, receipts, bots }: {
+export function optionsCardRow({ message: m, transcript, botId, botName, botColor, threadId, asker, receipts, approvals, bots }: {
   message: Message;
   transcript: Message[];
   botId: string;
@@ -29,10 +45,18 @@ export function optionsCardRow({ message: m, transcript, botId, botName, botColo
   /** The bot that asks: this conversation's, or for an inbox's copy the one that asked where it came from. */
   asker?: Asker;
   receipts?: Message[] | null;
+  approvals?: Message[] | null;
   bots?: readonly Bot[];
 }): ReactNode {
   if (receipts === null) return null;
   if (receipts) return <MessageBoundary fallbackText={m.card?.subtitle ?? ""}><OperationReceiptCard messages={receipts} bots={bots} name={botName} threadId={threadId} /></MessageBoundary>;
+  if (approvals === null) return null;
+  if (isToolApproval(m)) {
+    const pending = pendingApprovals([m])[0];
+    return <MessageBoundary fallbackText={m.card?.title ?? ""}>{pending && !m.inbox
+      ? <InlineToolApproval key={pending.requestId} pending={pending} bot={asker} threadId={threadId} purpose={toolApprovalPurpose(m, transcript)} />
+      : <ToolApprovalCard messages={approvals ?? [m]} bot={asker} name={botName} />}</MessageBoundary>;
+  }
   if (m.helperFollowup) return null;
   const card = m.helperIntro ? (
     <HelperIntro botId={botId} message={m} answered={shouldHideOnboardingCard(m, transcript)} />

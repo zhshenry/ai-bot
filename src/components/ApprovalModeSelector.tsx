@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Check, ChevronDown, ListChecks } from "lucide-react";
 
 import { approvalModeFor, type ApprovalMode } from "../../shared/approval-mode";
@@ -7,6 +8,7 @@ import { useMenuMotion } from "./MenuMotion";
 import { MENU_ITEM_SEPARATOR, MENU_SHEET } from "./menu-recipe";
 import { APPROVAL_LEVELS_URL, openExternalLink } from "@/lib/app-links";
 import { t } from "@/lib/i18n";
+import { pickerPlacement, type PickerPlacement } from "@/lib/picker-placement";
 import {
   approvalModeOptions,
   approvalModeOptionsFor,
@@ -52,6 +54,8 @@ export function ApprovalModeSelector({
   const motion = useMenuMotion(open);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [placement, setPlacement] = useState<PickerPlacement>();
   const mode = shownApprovalMode(driverKind, approvalModeFor({ approvalMode, autoApprove }));
   const allOptions = approvalModeOptions();
   const current = approvalModeOptionsFor(driverKind).find((option) => option.mode === mode)
@@ -65,11 +69,28 @@ export function ApprovalModeSelector({
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) setOpen(false);
+      if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node) && !menuRef.current?.contains(event.target as Node)) setOpen(false);
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const anchor = triggerRef.current?.getBoundingClientRect();
+      if (!anchor) return;
+      const size = { width: wide ? anchor.width : 340, height: menuRef.current?.scrollHeight || 480 };
+      const viewport = { width: window.innerWidth, height: window.innerHeight };
+      const automatic = pickerPlacement(anchor, size, viewport);
+      const fits = menuDirection === "up" ? anchor.top - 14 >= size.height : viewport.height - anchor.bottom - 14 >= size.height;
+      setPlacement(pickerPlacement(anchor, size, viewport, { edge: align, vertical: fits ? menuDirection === "up" ? "above" : "below" : automatic.vertical }));
+    };
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => { window.removeEventListener("resize", place);window.removeEventListener("scroll", place, true); };
+  }, [open, wide, menuDirection, align, driverKind]);
 
   useEffect(() => {
     if (!open) return;
@@ -129,16 +150,15 @@ export function ApprovalModeSelector({
         {wide && <ChevronDown size={14} aria-hidden className="shrink-0 text-ink-secondary" />}
       </button>
 
-      {motion.shown && (
+      {motion.shown && createPortal(
         <div
+          ref={menuRef}
           role="menu"
           aria-label={t("approvalMode.menuAria", { provider: providerName })}
           {...motion.exitProps}
+          style={{ left: placement?.left, top: placement?.top, bottom: placement?.bottom, width: placement?.width, maxHeight: placement?.maxHeight, transformOrigin: placement?.origin, visibility: placement ? undefined : "hidden" }}
           className={cn(
-            "absolute z-40 w-[340px] overflow-hidden", MENU_SHEET,
-            menuDirection === "up" ? "bottom-full mb-2" : "top-full mt-2",
-            align === "right" ? "right-0" : "left-0",
-            wide && "w-full min-w-0",
+            "fixed z-[80] overflow-y-auto", MENU_SHEET,
             motion.className,
           )}
         >
@@ -200,7 +220,7 @@ export function ApprovalModeSelector({
               </div>
             )}
           </div>
-        </div>
+        </div>, document.body,
       )}
     </div>
   );

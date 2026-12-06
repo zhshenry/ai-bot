@@ -1,4 +1,4 @@
-import { memo, useState, type ReactNode } from "react";
+import { memo, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, Monitor, Send, ShieldCheck, TriangleAlert } from "lucide-react";
 import { useStore, type Bot, type Message } from "@/state/store";
 import { cn } from "@/lib/cn";
@@ -15,6 +15,8 @@ import { yourComputerAsk } from "@/lib/your-computer";
 import { computerAskWords } from "@/lib/computer-ask";
 import { DESKTOP_DOWNLOAD_URL } from "../../shared/computer-ask";
 import { FolderAccessCard } from "./FolderAccessCard";
+import { isToolApproval } from "@/lib/tool-approvals";
+import { ToolApprovalCard } from "./ToolApprovalCard";
 
 interface ApprovalLabels {
   [tool: string]: LocaleKey;
@@ -48,7 +50,7 @@ export function isProfileApproval(pending: Pending): boolean {
 export function pendingApprovals(messages: Message[]): Pending[] {
   return messages
     // A routine card left open from before Triggers v2 can't be confirmed: trigger changes apply on their own.
-    .filter((m) => m.kind === "options" && m.card?.requestId && m.card.tool && !m.card.answered && !m.card.dismissed && !m.card.expired && !m.card.routineRequest)
+    .filter((m) => m.kind === "options" && m.card?.requestId && m.card.tool && !m.card.answered && !m.card.dismissed && !m.card.expired && !m.card.stopped && !m.card.routineRequest)
     .map((m) => ({
       message: m,
       requestId: m.card!.requestId!,
@@ -167,6 +169,7 @@ export const PendingApprovalPanel = memo(function PendingApprovalPanel({
   locale?: string;
 }) {
   const [open, setOpen] = useState(false);
+  if (isToolApproval(pending.message)) return <ToolApprovalCard messages={[pending.message]} bot={asker} name={botName} actions={actions} more={more} />;
   if (pending.message.card?.folderAccess) return <FolderAccessCard key={pending.requestId} card={pending.message.card} interactive />;
   const outbound = pending.message.card ? outboundSummary(pending.message.card) : undefined;
   const heldNote = outbound?.opaque && pending.heldCode === "approval.held.outbound"
@@ -266,6 +269,9 @@ export function PendingApprovalActions({
 }) {
   const { dispatch } = useStore();
   const ownerOrAdmin = useOwnerOrAdmin();
+  const lock = useRef(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
   if (pending.message.card?.folderAccess) return null;
   const isRoutineRequest = isRoutineApproval(pending);
   const isSkillRequest = isSkillApproval(pending);
@@ -276,7 +282,9 @@ export function PendingApprovalActions({
   const reviewedSha256 = pending.message.card?.skillRequest
     ? reviewedSkillSha256(pending.message.card.skillRequest)
     : undefined;
-  const decide = (behavior: "allow" | "deny", always = false, rememberCommand = false) =>
+  const decide = (behavior: "allow" | "deny", always = false, rememberCommand = false) => {
+    if (lock.current) return;
+    lock.current = true; setSubmitting(true); setError("");
     dispatch({
       type: "decideRequest",
       threadId,
@@ -287,9 +295,12 @@ export function PendingApprovalActions({
       alwaysAllow: always && bot && pending.allowKey ? { botId: bot.id, key: pending.allowKey } : undefined,
       always: always && !pending.allowKey && pending.allowSession ? true : undefined,
       rememberCommand: rememberCommand || undefined,
+      inlineError: part === "primary" && isToolApproval(pending.message),
+      onError: (message) => { lock.current = false; setSubmitting(false); setError(message); },
     });
+  };
 
-  const allow = askPrimary(bot?.color);
+  const allow = pending.message.card?.yourComputer ? { className: ASK_DARK_PRIMARY, style: undefined } : askPrimary(bot?.color);
   const marked = (action: string) => (tag ? { [`data-${tag}-action`]: action } : {});
   const showPrimary = part !== "more";
   const showMore = part !== "primary";
@@ -310,7 +321,7 @@ export function PendingApprovalActions({
       </>
     );
   }
-  const always = durableRequest ? null
+  const always = durableRequest || pending.message.card?.yourComputer ? null
     : bot && pending.allowKey
       ? { label: t("approval.action.alwaysAllow"), name: t("approval.action.alwaysAllow"), hint: t("approval.action.stopAsking", { name: bot.name, key: pending.allowKey }), run: () => decide("allow", true) }
       : canRememberCommand && pending.commandAllowlist
@@ -365,7 +376,7 @@ export function PendingApprovalActions({
           : t("approval.action.allowOnce")}
     </button>,
   ].filter(Boolean) : [];
-  if (part === "primary") return <>{primary}</>;
+  if (part === "primary") return <fieldset disabled={submitting} aria-busy={submitting} className="contents">{primary}{submitting && <span role="status" className="text-[13px] text-ink-secondary">{t("toolApproval.submitting")}</span>}{error && <p role="alert" className="w-full break-words text-[13px] text-danger">{error}</p>}</fieldset>;
   if (part === "more") return more.length ? <div className="flex flex-wrap items-center gap-2">{more}</div> : null;
   return (
     <div className="flex flex-wrap items-center justify-end gap-2">

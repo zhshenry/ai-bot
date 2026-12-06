@@ -467,7 +467,7 @@ describe("ApprovalCard tool-call kinds", () => {
 
   it("speaks a verb phrase when the driver only knows the ACP kind", () => {
     const html = renderToStaticMarkup(createElement(ApprovalCard, { bot, message: kindMessage("other") }));
-    expect(html).toContain("Scout wants to take an action");
+    expect(html).toContain("Approval needed · take an action");
     expect(html).not.toContain("wants to other");
   });
 
@@ -485,20 +485,20 @@ describe("ApprovalCard tool-call kinds", () => {
     ];
     for (const [tool, phrase] of cases) {
       const html = renderToStaticMarkup(createElement(ApprovalCard, { bot, message: kindMessage(tool) }));
-      expect(html).toContain(`Scout wants to ${phrase}`);
+      expect(html).toContain(`Approval needed · ${phrase}`);
     }
   });
 
   it("names the custom MCP server a tool comes from, and stays quiet about the app's own servers", () => {
     const html = renderToStaticMarkup(createElement(ApprovalCard, { bot, message: kindMessage("mcp__github__create_issue") }));
-    expect(html).toContain("Scout wants to github · create issue");
+    expect(html).toContain("Approval needed · github · create issue");
     const own = renderToStaticMarkup(createElement(ApprovalCard, { bot, message: kindMessage("mcp__ogb__computer_batch") }));
-    expect(own).toContain("Scout wants to computer batch");
+    expect(own).toContain("Approval needed · computer batch");
     expect(own).not.toContain("ogb");
     const underscored = renderToStaticMarkup(createElement(ApprovalCard, { bot, message: kindMessage("mcp__my_server__create_issue") }));
-    expect(underscored).toContain("Scout wants to my_server · create issue");
+    expect(underscored).toContain("Approval needed · my_server · create issue");
     const email = renderToStaticMarkup(createElement(ApprovalCard, { bot, message: kindMessage("mcp__email__EMAIL_SEND_MESSAGE") }));
-    expect(email).toContain("Scout wants to send message");
+    expect(email).toContain("Approval needed · send message");
     expect(email).not.toContain("email ·");
     const device = renderToStaticMarkup(createElement(ApprovalCard, { bot, message: kindMessage("mcp__device__calendar_list") }));
     expect(device).not.toContain("device ·");
@@ -508,10 +508,10 @@ describe("ApprovalCard tool-call kinds", () => {
     const message = kindMessage("tool");
     message.card = { ...message.card!, title: "mcp__github__create_issue" };
     const html = renderToStaticMarkup(createElement(ApprovalCard, { bot, message }));
-    expect(html).toContain("Scout wants to github · create issue");
+    expect(html).toContain("Approval needed · github · create issue");
     expect(html).not.toContain("use a tool");
     const plain = renderToStaticMarkup(createElement(ApprovalCard, { bot, message: kindMessage("tool") }));
-    expect(plain).toContain("Scout wants to use a tool");
+    expect(plain).toContain("Approval needed · use a tool");
   });
 
   it("reads grammatically when no tool is known", () => {
@@ -643,7 +643,7 @@ describe("ApprovalCard outbound holds", () => {
     message.card!.outboundRequest = undefined;
     message.card!.tool = "mcp__composio__LINEAR_CREATE_LINEAR_COMMENT";
     const html = renderToStaticMarkup(createElement(ApprovalCard, { bot, message }));
-    expect(html).toContain("Kiwi wants to create linear comment");
+    expect(html).toContain("Approval needed · create linear comment");
   });
 });
 
@@ -798,26 +798,19 @@ describe("one approval, one card", () => {
     },
   });
 
-  it("keeps a waiting command to one line in the transcript, the composer holds the decision", () => {
+  it("presents a waiting command as a reviewable card in the transcript", () => {
     const line = renderToStaticMarkup(createElement(ApprovalCard, { bot: { name: "Dev" }, message: command() }));
-    expect(line).toContain('data-approval-row="pending"');
-    expect(line).toContain("Dev wants to run a command");
+    expect(line).toContain('data-tool-approval="pending"');
+    expect(line).toContain("Approval needed · run a command");
+    expect(line).toContain("Dev");
     expect(line).toContain("git status");
-    expect(line).not.toContain("<pre");
-    expect(line).not.toContain("rounded-2xl");
-    expect(line).toContain('class="sr-only"');
-    expect(line).not.toContain("<button");
-
+    expect(line).toContain("<pre");
+    expect(line).not.toContain('class="sr-only"');
     const [pending] = pendingApprovals([command()]);
     const panel = renderToStaticMarkup(createElement(PendingApprovalPanel, { pending: pending!, count: 1, index: 0, botName: "Dev", more: "Cancel turn" }));
-    const row = visibleRow(panel);
-    expect(row).toContain("Dev wants to run a command");
-    expect(row).toMatch(/font-mono[^"]*"[^>]*>git status<\/div>/);
-    expect(panel).toContain('aria-label="Pending approval"');
-    expect(panel).not.toContain("Command approval requested");
-    expect(row).not.toContain("<pre");
-    expect(row).toContain('aria-expanded="false"');
-    expect(panel).toMatch(/id="approval-details-r-shell" hidden=""/);
+    expect(panel).toContain('data-tool-approval="pending"');
+    expect(panel).toContain("git status");
+    expect(panel).toContain('aria-expanded="false"');
   });
 
   it("keeps a waiting line visible when the composer has no answer for it", () => {
@@ -827,10 +820,11 @@ describe("one approval, one card", () => {
     expect(line).toContain("Waiting for your answer below");
   });
 
-  it("settles a command into a quiet line with the outcome", () => {
+  it("settles a command into a compact card with the outcome", () => {
     const line = renderToStaticMarkup(createElement(ApprovalCard, { bot: { name: "Dev" }, message: command("deny") }));
-    expect(line).toContain('data-approval-row="settled"');
-    expect(line).toContain("· Denied");
+    expect(line).toContain('data-tool-approval="denied"');
+    expect(line).toContain("Denied · run a command");
+    expect(line).not.toContain("git status");
   });
 
   it("names code run on Composio plainly and keeps the code behind Details", () => {

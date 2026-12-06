@@ -7,7 +7,7 @@
 | REL002 | [Windows 发版与 Issue 自动开发交接](rel002-release-and-issue-workflow/proposal.md) |
 | REL003 | [私有反馈与 WeLink 人工转交](rel003-private-feedback-and-welink-handoff/proposal.md) |
 | REL004 | [需求、原型与开发文档归档规范](rel004-requirements-and-documentation/proposal.md) |
-| REL005 | [上游残留退役与 AI Bot 身份统一](rel005-upstream-retirement-and-identity/proposal.md)；[本机授权与工具审批卡片](rel005-upstream-retirement-and-identity/design/computer-approval-cards-20261205.md)仅方案与高保真设计，尚未实施 |
+| REL005 | [上游残留退役与 AI Bot 身份统一](rel005-upstream-retirement-and-identity/proposal.md)；[本机授权与工具审批卡片](rel005-upstream-retirement-and-identity/qa-computer-approval-cards-20261206.md)已完成本地实现与专项隔离验收，未发布 |
 | REL006 | [CLI 与桌面端内置引擎独立连接](rel006-native-cli-and-desktop-connections/proposal.md)；已有来源隔离与 Grok Build 兼容已发布；[Codex 会话管理](rel006-native-cli-and-desktop-connections/conversation-management-20261205.md)与 [DSH 检测修复](rel006-native-cli-and-desktop-connections/qa.md#2026-12-05-dsh-desktop-检测与启动兼容)的源码、定向和打包隔离验收通过，新增能力未发布 |
 | REL007 | [国内应用目录与 IM 消息渠道接入](rel007-domestic-app-catalog-and-im-channels/proposal.md) |
 | REL011 | [Dr Eggbot Bot 设计师模板](rel011-dr-eggbot-template/proposal.md) |
@@ -16,6 +16,7 @@
 | REL016 | [对话压缩的信息保留与成本观测](rel016-context-compaction-fidelity/proposal.md) |
 | REL017 | [模型图片理解能力与输入约束](rel017-model-image-input/proposal.md) |
 | REL018 | [Bot 记忆统一与会话笔记退役](rel018-bot-memory-simplification/proposal.md) |
+| REL019 | [工具审批与文件保护](rel019-tool-approval-and-file-protection/proposal.md)，专项通过；按用户要求保留 CLI 原系统执行，已撤除新增进程隔离；未发布 |
 
 REL015 已完成本地实现与专项隔离验证，默认固定上下文约 10.4–10.9K；边界和证据见 [验收记录](rel015-prompt-and-tool-context-budget/qa.md)。尚未发布。
 

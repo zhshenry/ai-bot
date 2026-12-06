@@ -1,0 +1,7 @@
+{
+  "passed": false,
+  "evidence": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\file-sandbox-YtO6EO",
+  "error": "Command failed: C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\build\\native\\file-sandbox\\win32-x64\\aibot-file-sandbox.exe C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\file-sandbox-YtO6EO\\manifest.json\nProtected native execution failed at restricted process creation; no unrestricted fallback: 系统资源不足，无法完成请求的服务。 (Win32 1450)\r\n",
+  "stdout": "",
+  "stderr": "Protected native execution failed at restricted process creation; no unrestricted fallback: 系统资源不足，无法完成请求的服务。 (Win32 1450)\r\n"
+}

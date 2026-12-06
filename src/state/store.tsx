@@ -689,6 +689,7 @@ export type Action =
       alwaysAllow?: { botId: string; key: string };
       always?: boolean;
       rememberCommand?: boolean;
+      inlineError?: boolean;
       onError?: (message: string) => void;
     }
   | { type: "newTask"; botId: string; projectId?: string; cwd?: string; onCreated?: () => void; onError?: (message: string) => void; blankChat?: number }
@@ -2396,12 +2397,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               }
               const response = await respond();
               if (response?.settlementPending && typeof response.message === "string") {
-                showError(new Error(response.message));
+                if (!action.inlineError || !action.onError) showError(new Error(response.message));
+                action.onError?.(response.message);
               }
             })
             .catch((error) => {
               // A failed settings flush or grant save stops the response so work never resumes under a stale approval level.
-              showError(error);
+              if (!action.inlineError || !action.onError) showError(error);
               action.onError?.(error instanceof Error ? error.message : String(error));
             });
           break;

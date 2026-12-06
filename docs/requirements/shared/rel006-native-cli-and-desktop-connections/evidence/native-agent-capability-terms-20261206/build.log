@@ -1,0 +1,366 @@
+vite v7.3.8 building client environment for production...
+transforming...
+Found 2 warnings while optimizing generated CSS:
+
+Issue #1:
+│   border-radius: 4px;
+│ }
+│ ::highlight(search-result-text) {
+┆             ^-- 'highlight' is not recognized as a valid pseudo-element. Did you mean ':highlight' (pseudo-class) or is this a typo?
+┆
+│   color: var(--color-ink);
+│   background-color: color-mix(in srgb, #1084fe 35%, transparent);
+
+Issue #2:
+│   }
+│ }
+│ ::highlight(aibot-citation-source) {
+┆             ^-- 'highlight' is not recognized as a valid pseudo-element. Did you mean ':highlight' (pseudo-class) or is this a typo?
+┆
+│   background-color: color-mix(in srgb, #1084fe 35%, transparent);
+│   @supports (color: color-mix(in lab, red, red)) {
+
+node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+✓ 6001 modules transformed.
+rendering chunks...
+computing gzip size...
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/index.html                                                     1.00 kB │ gzip:   0.46 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/rail.html                                                      1.07 kB │ gzip:   0.42 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Size3-Regular-CTq5MqoE.woff                       4.42 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Size4-Regular-Dl5lxZxV.woff2                      4.93 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/cursor-128-D_P4sIyM.webp                                4.96 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Size2-Regular-Dy4dx90m.woff2                      5.21 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Size1-Regular-mCD8mA8B.woff2                      5.47 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/geist-mono-symbols2-wght-normal-CO5SzqOn.woff2          5.81 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Size4-Regular-BF-4gkZK.woff                       5.98 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/geist-mono-cyrillic-ext-wght-normal-X_5orZeX.woff2      6.18 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Size2-Regular-oD1tc_U0.woff                       6.19 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Size1-Regular-C195tn64.woff                       6.50 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Caligraphic-Regular-Di6jR-x-.woff2                6.91 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Caligraphic-Bold-Dq_IR9rO.woff2                   6.91 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/geist-cyrillic-ext-wght-normal-DjL33-gN.woff2           7.42 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/text-changes.worker-B1Vl7z6B.js                         7.52 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Size3-Regular-DgpXs0kz.ttf                        7.59 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Caligraphic-Regular-CTRA-rTL.woff                 7.66 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/geist-mono-vietnamese-wght-normal-DadHysG0.woff2        7.70 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Caligraphic-Bold-BEiXGLvX.woff                    7.72 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/cursor-192-TWSdnzcT.webp                                7.92 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/island-icons-9pvniAeN.svg                               7.98 kB │ gzip:   3.04 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/geist-vietnamese-wght-normal-6IgcOCM7.woff2             8.00 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Script-Regular-D3wIWfF6.woff2                     9.64 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2            10.25 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_SansSerif-Regular-DDBCnlJ7.woff2                 10.34 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Size4-Regular-DWFBv043.ttf                       10.36 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Script-Regular-D5yQViql.woff                     10.59 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2             11.23 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/cursor-256-Mw4jC-Z3.webp                               11.24 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Fraktur-Regular-CTYiF6lA.woff2                   11.32 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Fraktur-Bold-CL6g_b3V.woff2                      11.35 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Size2-Regular-B7gKUWhC.ttf                       11.51 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_SansSerif-Italic-C3H0VqGB.woff2                  12.03 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_SansSerif-Bold-D1sUS0GD.woff2                    12.22 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Size1-Regular-Dbsnue_I.ttf                       12.23 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_SansSerif-Regular-CS6fqUqJ.woff                  12.32 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Caligraphic-Regular-wX97UBjC.ttf                 12.34 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Caligraphic-Bold-ATXxdsX0.ttf                    12.37 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/geist-mono-cyrillic-wght-normal-DiZS0aHC.woff2         12.94 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Fraktur-Regular-Dxdc4cR9.woff                    13.21 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Fraktur-Bold-BsDP51OF.woff                       13.30 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Typewriter-Regular-CO6r4hn1.woff2                13.57 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_SansSerif-Italic-DN2j7dab.woff                   14.11 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_SansSerif-Bold-DbIhKOiC.woff                     14.41 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/geist-mono-latin-ext-wght-normal-Bwz-egvJ.woff2        14.70 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/geist-cyrillic-wght-normal-BEAKL7Jp.woff2              15.08 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Typewriter-Regular-C0xS9mPB.woff                 16.03 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Math-BoldItalic-CZnvNsCZ.woff2                   16.40 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Math-Italic-t53AETM-.woff2                       16.44 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/geist-latin-ext-wght-normal-DC-KSUi6.woff2             16.51 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Script-Regular-C5JkGWo-.ttf                      16.65 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Main-BoldItalic-DxDJ3AOS.woff2                   16.78 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Main-Italic-NWA7e6Wa.woff2                       16.99 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Math-BoldItalic-iY-2wyZ7.woff                    18.67 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2              18.75 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Math-Italic-DA0__PXp.woff                        18.75 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/inter-greek-wght-normal-CkhJZR-_.woff2                 19.00 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Main-BoldItalic-SpSLRI95.woff                    19.41 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_SansSerif-Regular-BNo7hRIc.ttf                   19.44 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Fraktur-Regular-CB_wures.ttf                     19.57 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Fraktur-Bold-BdnERNNW.ttf                        19.58 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/table-file.worker-KkMx-SNx.js                          19.61 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Main-Italic-BMLOBm91.woff                        19.68 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_SansSerif-Italic-YYjJ1zSn.ttf                    22.36 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/geist-mono-latin-wght-normal-XN7g48iV.woff2            23.13 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_SansSerif-Bold-CFMepnvq.ttf                      24.50 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Main-Bold-Cx986IdX.woff2                         25.32 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2          25.96 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Main-Regular-B22Nviop.woff2                      26.27 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf                  27.56 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_AMS-Regular-BQhdFMY1.woff2                       28.08 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/geist-latin-wght-normal-BgDaEnEv.woff2                 29.40 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Main-Bold-Jm3AIy58.woff                          29.91 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Main-Regular-Dr94JaBh.woff                       30.77 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Math-BoldItalic-B3XSjfu4.ttf                     31.20 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Math-Italic-flOr_0UB.ttf                         31.31 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Main-BoldItalic-DzxPMmG6.ttf                     32.97 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_AMS-Regular-DMm9YOAa.woff                        33.52 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Main-Italic-3WenGoN9.ttf                         33.58 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/inter-latin-wght-normal-Dx4kXJAl.woff2                 48.26 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Main-Bold-waoOVXN0.ttf                           51.34 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_Main-Regular-ypZvNtVU.ttf                        53.58 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/KaTeX_AMS-Regular-DRggAlZN.ttf                         63.63 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2             85.07 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/windowlight-BsjLgr8t.jpg                              251.71 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/spatial-C8HLLqPG.jpg                                  272.63 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/FilePreviewPanel-CaL-qCyi.css                           4.12 kB │ gzip:   1.14 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/island-state-mJ40siA_.css                               5.79 kB │ gzip:   1.39 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/katex-BYZTj3zW.css                                     29.29 kB │ gzip:   8.05 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/island-CI6WaSH9.css                                    31.63 kB │ gzip:   5.98 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/styles-DoMsM_LP.css                                   359.20 kB │ gzip:  57.50 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/colors-Cc3OSVma.js                                      0.11 kB │ gzip:   0.12 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/channel-BuTKo_a2.js                                     0.11 kB │ gzip:   0.13 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/desktop-viewer-CF-OpSo0.js                              0.13 kB │ gzip:   0.15 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/short-path-CFdoTK8t.js                                  0.15 kB │ gzip:   0.14 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/arrow-left-DYm85Lq1.js                                  0.16 kB │ gzip:   0.16 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/range-OtVwhkKS.js                                       0.18 kB │ gzip:   0.17 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/tool-groups-CMbCNH9n.js                                 0.19 kB │ gzip:   0.17 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/glass-popup-CJW2Ose-.js                                 0.19 kB │ gzip:   0.18 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/chunk-2Q5K7J3B-CZ1md2Cf.js                              0.19 kB │ gzip:   0.16 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/bot-profile-BVsTZM4y.js                                 0.21 kB │ gzip:   0.18 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/BotEditorContext-_ACz62_S.js                            0.21 kB │ gzip:   0.18 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/moon-mc_b5Cqp.js                                        0.21 kB │ gzip:   0.20 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/log-out-0Fcb8R-m.js                                     0.23 kB │ gzip:   0.19 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/chunk-JWPE2WC7-GCh59cRc.js                              0.23 kB │ gzip:   0.17 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/chunk-XXDRQBXY-ClV6gkdV.js                              0.23 kB │ gzip:   0.21 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/room-turn-timeout-BNYUxB5k.js                           0.23 kB │ gzip:   0.20 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/minimize-2-BZrzfQVw.js                                  0.24 kB │ gzip:   0.19 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/message-circle-DR2vN5_L.js                              0.24 kB │ gzip:   0.21 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/database-zbCzXrTy.js                                    0.24 kB │ gzip:   0.20 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/users-round-Bf8hwnfI.js                                 0.25 kB │ gzip:   0.21 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/plug-5qopU1Et.js                                        0.26 kB │ gzip:   0.19 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/file-up-OPkeN6I1.js                                     0.30 kB │ gzip:   0.21 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/laptop-Bto2GBhE.js                                      0.30 kB │ gzip:   0.23 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/folder-plus-EUXffs2n.js                                 0.30 kB │ gzip:   0.22 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/hourglass-C-EpDJdw.js                                   0.36 kB │ gzip:   0.24 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/image-plus-DcxdoWws.js                                  0.36 kB │ gzip:   0.25 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/chunk-5VM5RSS4-D3VHUOOq.js                              0.37 kB │ gzip:   0.27 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/calendar-clock-DNjCFirB.js                              0.37 kB │ gzip:   0.25 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/local-vm-readiness-Bo2_FCVu.js                          0.37 kB │ gzip:   0.26 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/init-Dmth1JHB.js                                        0.38 kB │ gzip:   0.19 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/cloud-files-BGEXSY4G.js                                 0.44 kB │ gzip:   0.31 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/calendar-days-BY7w-SaH.js                               0.49 kB │ gzip:   0.26 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/chunk-KQW6MTUR-B89xl9Aa.js                              0.51 kB │ gzip:   0.36 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/minimize-CswK_VaS.js                                    0.54 kB │ gzip:   0.27 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/useConfirmation-b0UxdJuv.js                             0.55 kB │ gzip:   0.33 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/swimlanesDiagram-K3J5GTZL-DXgrUbr3.js                   0.57 kB │ gzip:   0.38 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/Layer-CadiFiob.js                                       0.58 kB │ gzip:   0.39 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/wrench-C5Y_t1hU.js                                      0.60 kB │ gzip:   0.38 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/infoDiagram-5W2HQ5XZ-Cfnsu75V.js                        0.61 kB │ gzip:   0.41 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/keyboard-DcK67m7O.js                                    0.66 kB │ gzip:   0.34 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/ServiceIcon-BATtbS6h.js                                 0.67 kB │ gzip:   0.41 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/use-stable-callback-B71U2lsR.js                         0.85 kB │ gzip:   0.42 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/apart-from-turns-LduY7OGk.js                            0.88 kB │ gzip:   0.48 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/app-catalog-cache-DhIDnxvl.js                           0.90 kB │ gzip:   0.51 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/AppsSection-Dn5StUbn.js                                 0.92 kB │ gzip:   0.49 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/rail-bXotq3kE.js                                        0.94 kB │ gzip:   0.55 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/sizeCapture-INFHLROL-C_OlcXFI.js                        0.96 kB │ gzip:   0.54 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/ToolPageShell-BqxANE3x.js                               0.98 kB │ gzip:   0.54 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/BotPickerList-BYcInndW.js                               1.04 kB │ gzip:   0.60 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/remote-desktop-CsSfkXSy.js                              1.24 kB │ gzip:   0.60 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/useBotSettingsDerived-CaNnnUNW.js                       1.31 kB │ gzip:   0.73 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/x-DtYObeWg.js                                           1.36 kB │ gzip:   0.80 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/ordinal-BeghXfj9.js                                     1.47 kB │ gzip:   0.61 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/speech-services-Bu-zq5UX.js                             1.53 kB │ gzip:   0.59 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/MenuMotion-CTWhyTJq.js                                  1.54 kB │ gzip:   0.88 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/railroadDiagram-SM67HX2B-5sVTD4jN.js                    1.63 kB │ gzip:   0.77 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/LocalComputerAutoWarning-Df_DWjab.js                    1.64 kB │ gzip:   0.81 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/dockerfile-BcOcwvcX.js                                  1.74 kB │ gzip:   0.60 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/abnfDiagram-YUKMZFIV-DRiMEW-j.js                        1.84 kB │ gzip:   0.90 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/connected-apps-CvukxEuw.js                              1.86 kB │ gzip:   0.88 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/chunk-7TKQ45FW-qtSi4jVN.js                              1.88 kB │ gzip:   0.83 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/pegDiagram-BGZESJAR-CpfUuqVw.js                         1.98 kB │ gzip:   0.94 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/ebnfDiagram-VR2GEFS7-rYlfYeAk.js                        2.03 kB │ gzip:   0.89 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/approval-mode-options-DQbMsubS.js                       2.07 kB │ gzip:   0.85 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/setup-import-DM2rcT1x.js                                2.14 kB │ gzip:   0.89 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/activity-BdbUpbbB.js                                    2.15 kB │ gzip:   1.04 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/SignedInSites-BKVKsySC.js                               2.36 kB │ gzip:   1.10 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/BrowserDesktop-CnGSEPy-.js                              2.47 kB │ gzip:   1.29 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/diff-D97Zzqfu.js                                        2.57 kB │ gzip:   0.70 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/org-library-3dbVRkjk.js                                 2.67 kB │ gzip:   1.09 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/ShareDepartmentDialog-kRv8GHSH.js                       2.68 kB │ gzip:   1.11 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/memory-CCNtzWdY.js                                      2.72 kB │ gzip:   1.22 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/json-Cp-IABpG.js                                        2.82 kB │ gzip:   0.78 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/InboxActive-Bx3e2XiO.js                                 2.84 kB │ gzip:   1.30 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/computer-takeover-rIznq1dd.js                           2.96 kB │ gzip:   1.34 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/jsonc-Des-eS-w.js                                       3.11 kB │ gzip:   0.80 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/json5-C9tS-k6U.js                                       3.25 kB │ gzip:   0.83 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/arc-UbyzOkqk.js                                         3.42 kB │ gzip:   1.46 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/MarkdownFilePreview-DrxLEr0s.js                         3.73 kB │ gzip:   1.49 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/OpenAiCompatServers-6p4Yd-lh.js                         4.04 kB │ gzip:   1.63 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/SettingsDialog-DPc-xeW4.js                              4.25 kB │ gzip:   1.89 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/diagram-UMYRVEAY-Bic8zSK1.js                            4.31 kB │ gzip:   1.90 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/defaultLocale-CzDG__Ur.js                               4.70 kB │ gzip:   2.19 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/VoiceSetupDialog-2HAHiKJ6.js                            4.72 kB │ gzip:   1.98 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/native-view-obscured-ByBjYigS.js                        4.77 kB │ gzip:   2.11 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/index-DVBvMn51.js                                       4.86 kB │ gzip:   1.93 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/TeamDialog-jRSCmZPo.js                                  4.96 kB │ gzip:   2.19 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/LiveDesktop-B-F5tpbm.js                                 5.19 kB │ gzip:   2.13 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/release-highlights-b_N4lLt-.js                          5.30 kB │ gzip:   2.41 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/xml-sdJ4AIDG.js                                         5.38 kB │ gzip:   1.21 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/CookieImportDialog-BQ1r87if.js                          5.42 kB │ gzip:   2.04 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/RemoteAgentSettingsPanel-Dc5KnH0C.js                    5.56 kB │ gzip:   2.01 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/chunk-HTAEGDNF-BeESiFEp.js                              5.60 kB │ gzip:   2.59 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/IslandChat-DArIKSc3.js                                  5.70 kB │ gzip:   2.22 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/index-ClQcKb1S.js                                       5.75 kB │ gzip:   2.45 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/linear-ChbPfC31.js                                      5.99 kB │ gzip:   2.46 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/diagram-YEKJPTXX-B6DKQWbS.js                            6.11 kB │ gzip:   2.64 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/pieDiagram-CAPJLFHJ-CiXXuNxt.js                         6.32 kB │ gzip:   2.64 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/toml-vGWfd6FD.js                                        6.43 kB │ gzip:   1.28 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/proto-C7zT0LnQ.js                                       6.55 kB │ gzip:   1.42 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/WhatChangedView-De_MkC8Y.js                             6.71 kB │ gzip:   2.86 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/r-Cf5RLm7j.js                                           6.74 kB │ gzip:   1.84 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/CommandAllowlistDialog-BpYWDovT.js                      7.16 kB │ gzip:   2.57 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/WebhookTrigger-NgxIUBBZ.js                              7.23 kB │ gzip:   2.42 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/diagram-PFPMY2P6-SXS7YNze.js                            8.25 kB │ gzip:   3.69 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/browser-logins-Dgsatx7v.js                              8.57 kB │ gzip:   3.34 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/dart-bE4Kk8sk.js                                        8.62 kB │ gzip:   2.00 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/DesktopViewer-adh4IbZ9.js                               8.75 kB │ gzip:   3.14 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/kotlin-BdnUsdx6.js                                      8.79 kB │ gzip:   2.13 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/makefile-CHLpvVh8.js                                    8.96 kB │ gzip:   1.77 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/ShareBotDialog-pJQcDJ_K.js                              9.00 kB │ gzip:   3.34 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/index-C4w2JffT.js                                       9.26 kB │ gzip:   3.86 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/sass-Cj5Yp3dK.js                                        9.29 kB │ gzip:   2.49 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/cynefinDiagram-3GCD6N5R-kwkgCimf.js                    10.12 kB │ gzip:   3.64 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/AvatarImageGenerator-CQUTVkmN.js                       10.19 kB │ gzip:   4.08 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/places-DOtQ2p9j.js                                     10.20 kB │ gzip:   3.19 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/RoomPanel-Dpn4WiuJ.js                                  10.20 kB │ gzip:   3.99 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/AnnouncementsPage-ChWoQbFq.js                          10.25 kB │ gzip:   4.33 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/TeamFilesPage-DrN7Pn5r.js                              10.33 kB │ gzip:   3.67 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/chunk-FVRAUYC3-BC0_lZwz.js                             10.41 kB │ gzip:   4.32 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/new-bot-drOc9UhP.js                                    10.49 kB │ gzip:   4.05 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/yaml-Buea-lGh.js                                       10.51 kB │ gzip:   2.27 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/TeamMemoryDialog-B5VtxKxX.js                           10.77 kB │ gzip:   3.41 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/diagram-ZIFT7M5P-DunlVIIN.js                           11.02 kB │ gzip:   4.29 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/diagram-OVF4WLC6-D1-KhlqW.js                           11.24 kB │ gzip:   3.99 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/BrowserProfilesManager-EEz2eP0k.js                     11.89 kB │ gzip:   3.31 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/FilesView-BSoTdI7I.js                                  11.96 kB │ gzip:   4.01 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/wasm-MzD3tlZU.js                                       12.01 kB │ gzip:   2.19 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/remote-desktop-panel-JCkcOA0y.js                       12.09 kB │ gzip:   4.29 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/LocalVmWorkspace-DlWZFE33.js                           12.38 kB │ gzip:   4.28 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/fish-BvzEVeQv.js                                       13.04 kB │ gzip:   1.74 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/GroupUsageChip-0prO6m72.js                             13.26 kB │ gzip:   4.57 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/TeamSettingsDialog-BwQuEzbG.js                         13.45 kB │ gzip:   4.37 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/github-light-default-D7oLnXFd.js                       14.16 kB │ gzip:   3.04 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/github-dark-default-Cuk6v7N8.js                        14.44 kB │ gzip:   3.13 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/DesktopIsland-DMuJu1Hk.js                              15.01 kB │ gzip:   4.79 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/rust-B1yitclQ.js                                       15.07 kB │ gzip:   2.72 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/lua-BaeVxFsk.js                                        15.54 kB │ gzip:   3.16 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/chunk-AW2ZBBNX-DE0MLrWs.js                             15.73 kB │ gzip:   4.41 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/ishikawaDiagram-K3B6WC7H-CUKtZ_Ni.js                   17.50 kB │ gzip:   6.66 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/time-CZ0C3Dvk.js                                       17.58 kB │ gzip:   5.97 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/desktop-notices-JuDdYUXq.js                            17.92 kB │ gzip:   7.77 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/graphql-ChdNCCLP.js                                    18.00 kB │ gzip:   2.52 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/VoiceSettings-Ba21ePcP.js                              19.10 kB │ gzip:   5.80 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/powershell-BmBUJMz7.js                                 20.16 kB │ gzip:   4.07 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/kanban-definition-P3RFRI5V-DGEZWXWM.js                 20.32 kB │ gzip:   7.22 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/index-CAxaHEAA.js                                      20.33 kB │ gzip:   7.43 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/InboxPanel-D3Eemyer.js                                 22.78 kB │ gzip:   7.42 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/sankeyDiagram-UM26HJRW-Bo1zxylj.js                     23.17 kB │ gzip:   8.55 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/mindmap-definition-LZFPQGKD-BQMMx15p.js                23.21 kB │ gzip:   7.84 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/sql-CRqJ_cUM.js                                        23.43 kB │ gzip:   7.42 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/journeyDiagram-COXZFDF6-_Enr0VSJ.js                    23.60 kB │ gzip:   8.36 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/graph-D8UmR1vK.js                                      23.89 kB │ gzip:   8.30 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/WelcomeGate-B7XXVqed.js                                24.24 kB │ gzip:   8.81 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/wardleyDiagram-YMQ3BMBF-B3J8Lihj.js                    25.53 kB │ gzip:   6.81 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/scss-D5BDwBP9.js                                       27.20 kB │ gzip:   4.20 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/java-CylS5w8V.js                                       27.22 kB │ gzip:   4.26 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/cn-DaT-yT0k.js                                         27.54 kB │ gzip:   8.69 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/gitGraphDiagram-XJZIOB7I-DitrPv3W.js                   29.45 kB │ gzip:   8.71 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/GrokMoveDialog-DahMn90T.js                             29.53 kB │ gzip:  11.29 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/erDiagram-O2IAPWRE-CGD35vzV.js                         30.74 kB │ gzip:  10.59 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/PlacesRail-CUc8CUme.js                                 30.77 kB │ gzip:   9.33 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/timeline-definition-YOQAKGHF-BBKi1ptY.js               30.91 kB │ gzip:  10.20 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/requirementDiagram-X7JNWC4A-0C8HDDIh.js                31.07 kB │ gzip:   9.78 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/TeamLibraryPanel-Dtehsoid.js                           31.15 kB │ gzip:  12.63 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/step-CkmJJ7wq.js                                       32.42 kB │ gzip:   9.77 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/quadrantDiagram-GDMTTRAM-DWRZHNPT.js                   34.04 kB │ gzip:   9.99 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/AccessSection-CQmrsTTN.js                              39.16 kB │ gzip:  10.47 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/bash-Yzrsuije.js                                       41.48 kB │ gzip:   6.09 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/stateDiagram-v2-TBUQTH76-B8LMoskC.js                   41.77 kB │ gzip:  14.01 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/vennDiagram-BLWOH2XV-DJ5zKZr2.js                       42.01 kB │ gzip:  15.72 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/blockDiagram-E7TT5TSB-tFDbuWE9.js                      42.76 kB │ gzip:  14.09 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/TriggersPage-_EsyaDyn.js                               43.16 kB │ gzip:  12.60 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/xychartDiagram-TAQBALBS-fKWIg447.js                    44.79 kB │ gzip:  12.68 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/dagre-W4DXFKR2-Bdcum5kG.js                             46.15 kB │ gzip:  16.48 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/go-C27-OAKa.js                                         46.82 kB │ gzip:   5.18 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/EnginesSettings-BMAT2a-v.js                            47.61 kB │ gzip:  10.92 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/VoiceSection-DjimjIYw.js                               47.82 kB │ gzip:  12.83 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/ExecutionPanel-CqHeMEMQ.js                             48.76 kB │ gzip:  15.75 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/css-CLj8gQPS.js                                        49.04 kB │ gzip:  11.86 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/classDiagram-v2-K4WV4PDN-Sm8G2Cxt.js                   49.90 kB │ gzip:  16.05 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/ganttDiagram-R7TSEDQI-BFlua7eu.js                      53.28 kB │ gzip:  18.35 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/ruby-Ct1eTYOr.js                                       54.78 kB │ gzip:   7.20 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/html-pp8916En.js                                       57.25 kB │ gzip:  11.69 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/engine-javascript-D5Xfc425.js                          58.84 kB │ gzip:  20.60 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/markdown-Cvjx9yec.js                                   59.34 kB │ gzip:   5.64 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/BotSettingsDialog-BkMUS2pQ.js                          59.43 kB │ gzip:  18.69 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/flowDiagram-OXPTDLAJ-DMmMycEy.js                       63.43 kB │ gzip:  20.42 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/ComputerPanel-BWn8hGo9.js                              63.64 kB │ gzip:  18.71 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/c4Diagram-CRA5TL53-CGMiTc7R.js                         65.85 kB │ gzip:  18.90 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/TeamMapPage-h9bkWY_g.js                                66.47 kB │ gzip:  21.72 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/python-B6aJPvgy.js                                     69.95 kB │ gzip:   9.13 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/RoutinesPage-l-ZaccZX.js                               70.60 kB │ gzip:  18.63 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/c-BIGW1oBm.js                                          72.11 kB │ gzip:  10.51 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/BrowserPanel-oTPNMiLY.js                               75.04 kB │ gzip:  24.71 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/diagram-2UJZ2QOL-DHdmvale.js                           81.15 kB │ gzip:  25.19 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/cose-bilkent-JH36ORCC-limBzNTw.js                      81.73 kB │ gzip:  22.49 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/swift-C2oV4EkX.js                                      87.23 kB │ gzip:  14.84 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/core-DpiSP5pk.js                                       88.14 kB │ gzip:  28.33 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/PluginsPanel-hsme3EzC.js                               88.74 kB │ gzip:  25.29 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/settings-index-DGhNKiE_.js                             89.75 kB │ gzip:  26.76 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/csharp-DSvCPggb.js                                     90.19 kB │ gzip:  10.75 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/less-B1dDrJ26.js                                       97.63 kB │ gzip:  14.70 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/NewBotDialog-CI4M3euL.js                              103.63 kB │ gzip:  32.93 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/swimlanes-N4OXWK64-B-31WCq9.js                        110.86 kB │ gzip:  40.52 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/php-Csjmro_R.js                                       113.09 kB │ gzip:  28.74 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/package-format-C36EMvVJ.js                            117.89 kB │ gzip:  37.58 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/sequenceDiagram-ZO4K6R2Y-osjPU63H.js                  118.95 kB │ gzip:  31.98 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/logins-Cblb-DOX.js                                    126.69 kB │ gzip:  46.71 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/mdx-Cmh6b_Ma.js                                       136.11 kB │ gzip:  23.35 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/architectureDiagram-47P4ROYG-DMWKusMQ.js              151.86 kB │ gzip:  43.16 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/javascript-wDzz0qaB.js                                174.83 kB │ gzip:  16.51 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/tsx-COt5Ahok.js                                       175.54 kB │ gzip:  16.51 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/jsx-g9-lgVsj.js                                       177.79 kB │ gzip:  16.61 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/typescript-BPQ3VLAy.js                                181.08 kB │ gzip:  16.04 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/desktop-connection-CbUHpEEu.js                        184.35 kB │ gzip:  55.98 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/usecaseDiagram-VIAY4XPW-NVA9ZRca.js                   189.92 kB │ gzip:  50.76 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/katex-HP8lGamR.js                                     261.31 kB │ gzip:  77.57 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/island-state-BjkFHArb.js                              314.49 kB │ gzip: 124.05 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/SettingsModal-Jbbso9gK.js                             315.86 kB │ gzip:  81.47 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/App-BoXERTy_.js                                       352.98 kB │ gzip: 102.65 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/cytoscape.esm-BB4DxJjf.js                             443.04 kB │ gzip: 141.98 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/mermaid.core-40-5ZfFs.js                              641.54 kB │ gzip: 156.29 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/cynefin-EF2NZ3EQ-BfaMzeGS.js                          654.41 kB │ gzip: 139.11 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/embed-DIxSrDga.js                                     775.18 kB │ gzip: 270.08 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/cpp-DddhVWhK.js                                       796.96 kB │ gzip:  55.59 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/zh-CPkNgM4O.js                                        842.50 kB │ gzip: 253.10 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/styles-Dn9pcfZ1.js                                  1,136.53 kB │ gzip: 322.39 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/DataPanel-D8AmVAKT.js                               1,145.87 kB │ gzip: 342.66 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/elk-IJKZMXRS-CO0iQWBw.js                            1,476.64 kB │ gzip: 453.51 kB
+.aibot-scratch/build/ui-native-agent-capability-terms-20261206/assets/FilePreviewPanel-CtY7Ooj9.js                        1,782.83 kB │ gzip: 556.90 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 23.95s

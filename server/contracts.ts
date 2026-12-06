@@ -152,6 +152,8 @@ export interface SendTurnInput {
   resumeCursor?: unknown;
   /** Continue an explicitly bound native Codex thread without replacing its instructions, model or history. */
   codexExistingThread?: { modelProvider: string; model: string };
+  /** Resume only this native conversation; never replace it or inject the calling Bot's profile. */
+  nativeExistingThread?: { id: string };
   /** Start without the previous native context or retained process; wins over resumeCursor. */
   sessionReset?: boolean;
   /** No later turn resumes this session (a room turn that sends the whole conversation each time), so a driver whose engine
@@ -617,6 +619,8 @@ export interface ProviderInstance {
   readonly displayName: string | undefined;
   readonly enabled: boolean;
   readonly nativeConfig?: () => import("../shared/native-cli.ts").NativeCliConfigInfo;
+  /** Native history queries never send prompts or approve engine tool requests. */
+  readonly nativeConversations?: (query: import("./native-conversations.ts").NativeConversationQuery, signal: AbortSignal) => Promise<import("./native-conversations.ts").NativeHistory>;
   readonly models: ModelCatalog;
   /** An unmanaged OpenRouter connection, where upkeep can name a model from this account's catalog. */
   readonly openRouter?: true;

@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-06",
+  "kind": "Isolated actual React UI; no installed-app or release acceptance",
+  "screenshots": [
+    {
+      "file": "pending.png",
+      "width": 1440,
+      "height": 1024,
+      "sha256": "aee62c6d2dc61f45893a00fc7fd3b7fd1d80e7759fdd97e9572088a44caa61da"
+    },
+    {
+      "file": "allowed.png",
+      "width": 1440,
+      "height": 1024,
+      "sha256": "cb4517d64198913e0880b5f24ddfc02cab237b230d2fb56da1cd94f70b2488de"
+    },
+    {
+      "file": "expanded.png",
+      "width": 1440,
+      "height": 1024,
+      "sha256": "bc99334f1fbce241d8862b41a6d2e088d9e56bf978326f9a65be6f5d192bc711"
+    },
+    {
+      "file": "narrow.png",
+      "width": 520,
+      "height": 950,
+      "sha256": "3abf30e873a8b257de93be18e459573ee58d6facd2d98c0eb1d799e3100f9c48"
+    },
+    {
+      "file": "dark-en.png",
+      "width": 1440,
+      "height": 1024,
+      "sha256": "2df1c90414fa0a618192aaabb42391494a40dc160c7257f4e01716a4986470b1"
+    },
+    {
+      "file": "submission-error.png",
+      "width": 1440,
+      "height": 1024,
+      "sha256": "cd92b07df19e382e17944d6dfa3fe0d8af696e969084f80fe21a445fcfa5ec87"
+    },
+    {
+      "file": "real-decisions.png",
+      "width": 1440,
+      "height": 1024,
+      "sha256": "8bd2699f2169aba1d4d1c6893303d71cdfd6fdbcc1965ed80308efd1d7aaee17"
+    }
+  ]
+}

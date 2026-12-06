@@ -37,6 +37,8 @@ try {
   report.visibleInstall = JSON.parse(visibleOutput.trim());
   report.checks.push("visible NSIS progress and automatic healthy startup");
   const executable = join(install, "AI Bot.exe"); assert.ok(existsSync(executable)); report.installedBundleSha256 = createHash("sha256").update(readFileSync(join(install, "resources", "app.asar"))).digest("hex"); report.checks.push("real NSIS current-user install");
+  report.fileGuard = JSON.parse(execFileSync(process.execPath, [join(root, "scripts/release/file-guard-acceptance.mjs"), join(install, "resources/file-guard/aibot-file-guard.exe")], { encoding: "utf8", windowsHide: true }));
+  assert.equal(report.fileGuard.status, "passed"); report.checks.push("installed protected file runner write, conflict refusal and delete");
   const port = await freePort(), env = { HOME: home, USERPROFILE: home, APPDATA: join(home, "AppData/Roaming"), AI_BOT_DATA_DIR: data, AI_BOT_PORT: String(port), AI_BOT_WEBHOOK_PORT: String(port + 1) };
   const start = async () => {
     desktop = await launchDesktop({ executable, profile, env, log: join(evidence, "installed-desktop.log") });

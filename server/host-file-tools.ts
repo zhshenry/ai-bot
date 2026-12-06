@@ -6,6 +6,8 @@ import path from "node:path";
 import type { ToolCall } from "./mcp-bridge.ts";
 import { ApplicationPrivateFiles } from "./application-private-files.ts";
 import type { HostFileAccess } from "./host-file-access-client.ts";
+import { FileRevisions, fileRevisionDirectory, fileRevisionHash, inspectRevisionFile } from "./file-revisions.ts";
+import { FILE_RECOVERY_TOOLS, runFileRecovery } from "./host-file-recovery.ts";
 
 /** Size caps only so one call cannot stall a turn. */
 export const HOST_FILE_READ_LIMIT = 10 * 1024 * 1024;
@@ -36,6 +38,7 @@ export const HOST_FILE_TOOLS = [
         content: { type: "string" },
         encoding,
         overwrite: { type: "boolean", description: "true to replace a file that is already there." },
+        expected_sha256: { type: "string", description: "For overwrite, the SHA-256 returned by inspect_files. A changed file is refused." },
       },
       required: ["path", "content"],
       additionalProperties: false,
@@ -46,6 +49,10 @@ export const HOST_FILE_TOOLS = [
     description: "Make a folder inside your workspace or an approved writable folder. Other locations need request_folder_access with write access first.",
     inputSchema: { type: "object", properties: { path: { type: "string", description: "Full path of the folder." } }, required: ["path"], additionalProperties: false },
   },
+  { name: "inspect_files", description: "Inspect up to 50 approved ordinary files before overwriting or deleting. Returns their real paths, sizes and SHA-256 preconditions.", inputSchema: { type: "object", properties: { paths: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 50 } }, required: ["paths"], additionalProperties: false } },
+  { name: "trash_files", description: "Remove exactly the listed approved files after single-use human confirmation. Supply the complete records returned by inspect_files. Original bytes are preserved in private recovery storage first. Directories, links, changed files and unapproved paths are refused.", inputSchema: { type: "object", properties: { files: { type: "array", items: { type: "object", properties: { path: { type: "string" }, sha256: { type: "string", pattern: "^[a-f0-9]{64}$" }, bytes: { type: "integer", minimum: 0 }, file_id: { type: "string" }, device_id: { type: "string" } }, required: ["path", "sha256", "bytes", "file_id", "device_id"], additionalProperties: false }, minItems: 1, maxItems: 50 } }, required: ["files"], additionalProperties: false } },
+  { name: "list_file_revisions", description: "List this Bot's recoverable file operations. Returns revision IDs and original paths without exposing recovery storage.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
+  { name: "restore_file_revision", description: "Restore one recorded file version after single-use human confirmation. Include its exact original path from list_file_revisions so the person can inspect the target. Refuses newer edits; destination_path can recover to a separate new approved file.", inputSchema: { type: "object", properties: { revision_id: { type: "string" }, path: { type: "string" }, destination_path: { type: "string" } }, required: ["revision_id", "path"], additionalProperties: false } },
 ] as const;
 
 export const HOST_FILE_TOOL_NAMES: ReadonlySet<string> = new Set(HOST_FILE_TOOLS.map((tool) => tool.name));
@@ -113,7 +120,7 @@ async function readFile(home: string, args: Record<string, unknown>, policy: App
 
 const alreadyThere = (target: string) => new Mistake(`${target} already exists. To replace it, call write_file again with overwrite: true.`);
 
-async function writeFile(home: string, args: Record<string, unknown>, policy: ApplicationPrivateFiles, access: HostFileAccess): Promise<Result> {
+async function writeFile(home: string, args: Record<string, unknown>, policy: ApplicationPrivateFiles, access: HostFileAccess, revisions?: FileRevisions): Promise<Result> {
   const as = wanted(args.encoding);
   if (typeof args.content !== "string") throw new Mistake("Give the file's content.");
   if (args.overwrite !== undefined && typeof args.overwrite !== "boolean") throw new Mistake("overwrite is true or false.");
@@ -132,18 +139,23 @@ async function writeFile(home: string, args: Record<string, unknown>, policy: Ap
   await policy.assert(target);
   if (existing) await policy.assertIdentity(existing);
   await access.check(target, true);
+  const revision = existing && revisions ? await revisions.preserve(target, args.expected_sha256, fileRevisionHash(data)) : undefined;
   // A temp file beside it, then a rename: a reader sees the whole old file or the whole new one.
   const temp = path.join(path.dirname(target), `.${path.basename(target)}.${randomUUID().slice(0, 8)}.tmp`);
   try {
     await fs.writeFile(temp, data, { flag: "wx", flush: true, ...(existing ? { mode: existing.mode & 0o777 } : {}) });
     if (existing && process.platform !== "win32") await fs.chmod(temp, existing.mode & 0o777);
-    if (existing) await renameWithRetry(temp, target);
+    if (existing) {
+      if (revision && (await inspectRevisionFile(target)).sha256 !== revision.before) throw new Error("The file changed before replacement. Nothing was overwritten.");
+      if (revision && process.platform === "win32") { await revisions!.replace(revision, data);await fs.unlink(temp); }
+      else await renameWithRetry(temp, target);
+    }
     else await placeNew(temp, target);
   } catch (error) {
     await fs.unlink(temp).catch(() => {});
     throw error;
   }
-  return said(`Saved ${sizeText(data.length)} to ${target}${existing ? " (replaced the file that was there)" : ""}.`);
+  return said(`Saved ${sizeText(data.length)} to ${target}${existing ? " (replaced the file that was there)" : ""}.${revision ? ` Recovery revision: ${revision.id}` : ""}`);
 }
 
 /** A finished temp file put at a path nothing may hold yet: a link fails if anything got there meanwhile, and where a
@@ -194,9 +206,25 @@ const RUN = { list_files: listFiles, read_file: readFile, write_file: writeFile,
 /** The bridge's relay for these tools: null for any other call. Failures come back as the OS worded them. */
 export function hostFileRelay(home: string, dataDirs: string[], access: HostFileAccess): (call: ToolCall) => Promise<Result> | null {
   const policy = new ApplicationPrivateFiles(home, dataDirs);
+  const stores = new Map<string, FileRevisions>();
+  const history = async () => {
+    const workspace = await fs.realpath(await access.workspace());
+    let store = stores.get(workspace);
+    if (!store) { store = new FileRevisions(fileRevisionDirectory(dataDirs[0] ?? path.join(home, ".aibot"), workspace));stores.set(workspace, store); }
+    return store;
+  };
   return (call) => {
     if (!HOST_FILE_TOOL_NAMES.has(call.name)) return null;
-    return RUN[call.name as keyof typeof RUN](home, call.arguments, policy, access)
+    const run = async () => {
+      if (FILE_RECOVERY_TOOLS.has(call.name)) return said(await runFileRecovery(call.name, call.arguments, await history(), policy, access));
+      if (call.name === "write_file") {
+        const store = await history(), target = fullPath(home, call.arguments.path);
+        const key = await fs.realpath(target).catch(() => target);
+        return store.exclusive(key, () => writeFile(home, call.arguments, policy, access, store));
+      }
+      return RUN[call.name as keyof typeof RUN](home, call.arguments, policy, access);
+    };
+    return run()
       .catch((error: unknown) => refused(error instanceof Error ? error.message : String(error)));
   };
 }

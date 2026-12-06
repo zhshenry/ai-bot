@@ -52,7 +52,7 @@ describe("autoVerdict", () => {
       expect(autoVerdict(mode, "Bash", { commandAllowed: true, requiresExplicitApproval: true }).approve).toBeNull();
       expect(autoVerdict(mode, "AskUserQuestion", { commandAllowed: true }).approve).toBeNull();
     }
-    expect(autoVerdict("full", "Bash", { commandAllowed: true, requiresExplicitApproval: true }).source).toBe("full-access");
+    expect(autoVerdict("full", "Bash", { commandAllowed: true, requiresExplicitApproval: true }).source).toBe("explicit-approval-block");
   });
   it("applies an exact saved MCP read grant without bypassing outbound or sandbox guards", () => {
     for (const mode of ["ask", "edits", "auto", "custom"] as const) {
@@ -73,11 +73,11 @@ describe("autoVerdict", () => {
     }
   });
 
-  it("honors Full access for ordinary provider requests, including sandbox widening", () => {
+  it("honors automatic execution for ordinary requests while retaining mandatory confirmation", () => {
     expect(autoVerdict("full", "Bash")).toEqual({ approve: "approved Bash (full access)", source: "full-access" });
     expect(autoVerdict("full", "Bash", { requiresExplicitApproval: true })).toEqual({
-      approve: "approved Bash (full access)",
-      source: "full-access",
+      approve: null,
+      source: "explicit-approval-block",
     });
   });
 

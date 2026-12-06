@@ -1,0 +1,29 @@
+{
+  "status": "passed",
+  "engine": "C:/Users/henry/AppData/Local/Packages/Claude_pzs8sxrjxfjjc/LocalCache/Roaming/Claude/claude-code/2.1.197/claude.exe",
+  "scope": "actual installed Claude engine, isolated HOME/config/data, loopback Anthropic only; no real account or user conversation",
+  "sessionId": "671ce804-11aa-4be0-9588-5b3130bd82a6",
+  "requests": [
+    {
+      "model": "native-original",
+      "containsSeed": true,
+      "containsNativeRule": true,
+      "containsManager": false
+    },
+    {
+      "model": "native-original",
+      "containsSeed": true,
+      "containsNativeRule": true,
+      "containsManager": false
+    },
+    {
+      "model": "native-original",
+      "containsSeed": true,
+      "containsNativeRule": true,
+      "containsManager": false
+    }
+  ],
+  "model": "native-original",
+  "continuations": 2,
+  "cleanupPending": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\native-conversations-20261206\\real-claude-b340xm"
+}

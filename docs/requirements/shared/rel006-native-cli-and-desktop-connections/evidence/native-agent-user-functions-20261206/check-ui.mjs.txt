@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {launchVerificationServer} from '../../../scripts/control-ai-bot.ts';
+import {NATIVE_APPS,nativeCli} from '../../../shared/native-cli.ts';
+
+const require=createRequire('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1205-35-0_26.1205.35.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright/package.json');
+const {chromium}=require('playwright');
+const root=process.cwd(),evidence=join(root,'.aibot-scratch/verify-evidence/native-agent-user-functions-20261206');
+const pictures='C:/Users/henry/.codex/visualizations/2026/12/01/01a22f57-4fa3-7153-9780-3225f6801f23/native-agent-user-functions-20261206';
+mkdirSync(pictures,{recursive:true});
+const report={status:'running',flow:'Connect apps -> Local AI applications -> each CLI/Desktop detail -> capability, usage and limits -> Back or Escape',environment:{browser:'Browser plugin not available; bundled Playwright with installed Chrome in an isolated browser context',build:'.aibot-scratch/build/ui-native-agent-user-functions-20261206',scope:'isolated owned server and synthetic HOME/data; no real account or user chat'},cases:[],checks:[],screenshots:[],console:[],errors:[],mutations:[]};
+let fixture,browser,page;
+const api=async(path,method='GET',body)=>{const response=await fetch(fixture.info.url+path,{method,headers:{origin:fixture.info.url,'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});const result=await response.json();assert(response.ok,`${method} ${path}: ${response.status}`);return result;};
+const shot=async name=>{const file=join(pictures,name);await page.screenshot({path:file,fullPage:false});report.screenshots.push(file);};
+const noOverflow=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('[data-app-detail],[data-apps-list]')].filter(node=>!node.hidden).every(node=>node.scrollWidth<=node.clientWidth)),'horizontal overflow');
+try{
+ fixture=await launchVerificationServer(process.env,undefined,undefined,undefined,undefined,{scripted:true},['pi'],undefined,join(root,report.environment.build));
+ const health=await api('/api/health');assert.equal(health.pid,fixture.info.pid);assert.equal(health.app,'ai-bot');report.environment.url=fixture.info.url;
+ browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+ const context=await browser.newContext({viewport:{width:1280,height:1000},locale:'zh-CN'});page=await context.newPage();
+ page.on('pageerror',error=>report.errors.push(String(error)));
+ page.on('console',message=>{if(message.type()==='error'||message.type()==='warning')report.console.push({type:message.type(),text:message.text(),location:message.location()});});
+ report.failedResponses=[];page.on('response',response=>{if(response.status()>=400)report.failedResponses.push({url:response.url(),status:response.status()});});
+ page.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/api/instances/')&&request.method()==='PATCH')report.mutations.push({url:request.url(),method:request.method()});});
+ await page.goto(fixture.info.url);await page.locator('[data-sidebar-nav=apps]').waitFor();
+ assert.equal(new URL(page.url()).origin,fixture.info.url);assert.match(await page.title(),/AI Bot/);report.environment.title=await page.title();
+ for(const locale of ['zh','en'])for(const width of [1280,430]){
+  const pack=JSON.parse(readFileSync(join(root,'src/locales',locale+'.json'),'utf8'));
+  await api('/api/config','PUT',{language:locale});await page.evaluate(skin=>localStorage.setItem('aibot-skin',skin),locale==='en'?'midnight':'daylight');
+  await page.setViewportSize({width:1280,height:1000});await page.reload();await page.locator('[data-sidebar-nav=apps]').waitFor();
+  await page.waitForFunction(locale=>document.documentElement.lang===locale,locale);
+  await page.locator('[data-sidebar-nav=apps]').click();await page.locator('[data-apps-filter=local-ai]').click();
+  await page.setViewportSize({width,height:width===430?960:1000});
+  const list=page.locator('[data-apps-list]');assert.equal(await list.locator('[data-native-cli]').count(),11);assert.equal(await list.locator('[data-native-cli-capabilities]').count(),0);assert.equal(await list.locator('[data-native-cli-setup]').count(),0);await noOverflow();
+  if(locale==='zh')await shot(`catalog-${locale}-${width}.png`);
+  for(const app of NATIVE_APPS){
+   const family=nativeCli(app.driverKind).instanceId,tile=list.locator(`[data-app-tile="cli-${app.instanceId}"]`);
+   await tile.click();const detail=page.locator('[data-app-detail=native]'),copy=detail.locator('[data-native-cli-capabilities]');await copy.waitFor();
+   assert.deepEqual(await copy.locator('dt').allTextContents(),['canDo','howTo','limits'].map(key=>pack['nativeCli.details.'+key]));
+   const text=await copy.innerText();assert(text.includes(pack['nativeCli.details.capability.'+family]));assert(text.includes(pack['nativeCli.details.limit.'+family]));assert.equal(text.includes(pack['nativeCli.details.desktopConnection']),app.source==='desktop');
+   assert(!text.includes('nativeCli.details.'));await noOverflow();
+   assert.equal(await detail.locator('[data-cli-connect]').count(),1);
+   if(width===430&&app.instanceId==='claude-desktop'){
+    const setup=detail.locator('[data-native-cli-setup]');await setup.scrollIntoViewIfNeeded();assert(await setup.isVisible());await copy.scrollIntoViewIfNeeded();
+   }
+   const words=locale==='zh'?(family==='deepseek'?['派发任务','对话列表','停止任务']:['派发任务','查看对话','继续对话','停止任务']):(family==='deepseek'?['Delegate tasks','List chats','Stop tasks']:['Delegate tasks','View chats','Continue chats','Stop tasks']);
+   assert.equal(await copy.locator('dd').first().innerText(),words.join(' · '));
+   report.cases.push({locale,width,application:app.instanceId,source:app.source,capabilities:words,status:'passed'});
+   if(locale==='zh'&&width===1280&&app.instanceId==='deepseek-desktop'||locale==='en'&&width===430&&app.instanceId==='claude-desktop')await shot(`${app.instanceId}-${locale}-${width}.png`);
+   if(app.instanceId==='deepseek-desktop')await page.keyboard.press('Escape');else await page.locator('[data-apps-back]').click();
+   await page.locator('[data-app-detail]').waitFor({state:'detached'});assert(await tile.evaluate(node=>node===document.activeElement));
+  }
+  await page.keyboard.press('Escape');await page.locator('[data-apps-list]').waitFor({state:'detached'});
+ }
+ assert.equal(await page.locator('vite-error-overlay').count(),0);assert.deepEqual(report.errors,[]);assert.deepEqual(report.mutations,[]);
+ const retiredPhone=response=>new URL(response.url).pathname==='/api/phones'&&response.status===410;
+ assert(report.failedResponses.every(retiredPhone),'unexpected failed response');
+ assert(report.console.every(message=>message.type==='error'&&message.text==='Failed to load resource: the server responded with a status of 410 (Gone)'&&new URL(message.location.url).pathname==='/api/phones'),'unexpected console message');
+ report.knownBackgroundIssue={path:'/api/phones',status:410,source:'SimpleHelperIntro.tsx still probes this retired route; phone-pairing-retired.ts rejects it. Both are unchanged from HEAD and untouched by this change.',observations:report.failedResponses.length};
+ report.checks=['Correct owned page and health PID','Meaningful app content and 11 compact entries','44 localized source-specific detail checks','No horizontal overflow at 1280px or 430px; configuration remains reachable by scrolling','Back and Escape restore the original catalog row focus','Existing connection action retained; browsing sends no connection mutations','No framework overlay or uncaught renderer error; only the separately recorded pre-existing retired-phone HTTP 410 console errors'];
+ report.status='passed';console.log(JSON.stringify({status:report.status,cases:report.cases.length,screenshots:report.screenshots.length}));
+}catch(error){report.status='failed';report.error=String(error);if(page){await shot('failure.png').catch(()=>{});report.pageText=await page.locator('body').innerText().catch(()=>null);}throw error;}
+finally{await browser?.close();await fixture?.close();writeFileSync(join(evidence,'ui-check.json'),JSON.stringify(report,null,2)+'\n');}

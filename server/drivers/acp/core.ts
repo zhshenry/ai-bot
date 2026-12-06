@@ -15,6 +15,7 @@ import { PROVIDER_CREDENTIAL_ENV, stripControlPlaneEnv, WORKSPACE_CREDENTIAL_ENV
 import { openStartupModelCatalog } from "../../startup-model-catalog.ts";
 import { nativeCli } from "../../../shared/native-cli.ts";
 import { nativeCliEnvironment } from "../../native-cli-environment.ts";
+import { readAcpConversations } from "./conversations.ts";
 import { acpModelCatalog } from "./model-catalog.ts";
 import { acpDiscoveryProblem } from "./custom-model-catalog.ts";
 import { decodeInjectId } from "../local-inject.ts";
@@ -931,7 +932,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
               }
               const selectionParams = narrowsNativeTools(turn.toolScope)
                 ? support.toolScopeSessionParams!(turn, init, mcpServers.length > 0, { config: turnConfig, env, cwd }) : {};
-              let loaded = false;
+              let loaded = false, restoredId: unknown;
               if (cursor && !brokenSessions.has(cursor) && (!support.closeBeforeLiveLoad || liveSessionId !== cursor || await request("session/close", { sessionId: cursor }, 30_000).then(() => { session.sessionId = session.sessionKey = null; return true; }, () => false))) {
                 try {
                   await loadUntilReplayQuiet({
@@ -942,6 +943,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
                       support.sessionSetupTimeoutMs ?? LOAD_SESSION_TIMEOUT, receive),
                     receive: (result) => {
                       if (result) {
+                        restoredId = result.sessionId;
                         loaded = true;
                         session.sessionId = cursor;
                         session.sessionKey = liveSessionKey(sessionKey, heldSystem());
@@ -955,11 +957,13 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
                   // message: Invalid params: Session "<id>" not found (session/load). Other invalidParams must not
                   // erase history.
                   const missingSession = acpMissingSession(error, cursor);
-                  if (classification === "invalid_credentials" || classification === "inactive_subscription"
+                  if (turn.nativeExistingThread || classification === "invalid_credentials" || classification === "inactive_subscription"
                       || ((error as any)?.code === -32602 && !missingSession)) throw error;
                 }
               }
+              if (turn.nativeExistingThread && restoredId !== undefined && restoredId !== cursor) throw new Error("The engine restored a different native conversation. No prompt was sent.");
               if (loaded) break;
+              if (turn.nativeExistingThread) throw new Error("The exact native conversation could not be restored. No replacement session was created.");
               if (cursor && liveSessionId === cursor) {
                 session.current = null;
                 closeSession(threadId, "reestablish");
@@ -1063,7 +1067,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
             } catch (error) {
               // session.started is the only place the resume cursor is recorded.
               emitSessionStarted();
-              if (error instanceof LiveSwitchRefused && !launchedThisTurn && retryOf === undefined && !state.stopped && !session.closing) {
+              if (!turn.nativeExistingThread && error instanceof LiveSwitchRefused && !launchedThisTurn && retryOf === undefined && !state.stopped && !session.closing) {
                 acknowledge(); state.settled = true; session.current = null; active.delete(threadId); closeSession(threadId, "contract");
                 return void sendTurn({ ...turn, startupRecovery: undefined, sessionReset: undefined, resumeCursor: sessionId }, turnId).catch((failure) => {
                   emit({ ...base(threadId, turnId), type: "runtime.error", message: failure instanceof Error ? failure.message : String(failure) });
@@ -1140,7 +1144,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
               deletePromptSplitReceipt(DRIVER_KIND, pendingSplitReceipt.key);
             }
             if (!state.settled && !state.cancelling) {
-              const untouched = retryOf === undefined && !state.producedItem && !state.text && !current.runningTools.size && !asks.size && !state.stopped && !session.closing;
+              const untouched = !turn.nativeExistingThread && retryOf === undefined && !state.producedItem && !state.text && !current.runningTools.size && !asks.size && !state.stopped && !session.closing;
               if (untouched && standIn && !state.promptSent && modelRefused(e)) { // the saved list was stale: read it, then once more
                 acknowledge(); state.settled = true; session.current = null; current.stopQuietWatch?.(); closeSession(threadId, "stale-models");
                 let stopped = false; // a Stop while the list is read ends the turn at once, and it is not tried again
@@ -1289,6 +1293,14 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
       return {
         instanceId,
         driverKind: DRIVER_KIND,
+        ...(input.nativeConfig ? { nativeConversations: async (query, signal) => {
+          const env = childEnv(), turn: SendTurnInput = { threadId: "native-history", text: "", approvalMode: "ask" };
+          const readConfig = { ...config, fullAuto: false };
+          const launch = support.resolveCommand ? await support.resolveCommand(env, readConfig, instanceId) : { command: config.cli };
+          return readAcpConversations({ command: launch.command, args: [...(launch.args ?? []), ...support.spawnArgs(readConfig, turn)],
+            env: launch.env ?? env, cwd: input.environment.HOME || input.environment.USERPROFILE || homedir(), resumeMethod: support.resumeMethod,
+            clientMeta: support.clientCapabilitiesMeta, auth: methods => support.pickAuthMethod(methods, env) }, query, signal);
+        } } satisfies Pick<ProviderInstance, "nativeConversations"> : {}),
         displayName: input.displayName,
         ...(support.backgroundText === false ? {} : { generateMemoryText }),
         enabled: input.enabled,

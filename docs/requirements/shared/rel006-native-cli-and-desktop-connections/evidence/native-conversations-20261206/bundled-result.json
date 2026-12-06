@@ -1,0 +1,58 @@
+{
+  "status": "passed",
+  "scope": "actual bundled server and Pi runtime; isolated HOME/data; loopback model; synthetic native process",
+  "toolResults": [
+    {
+      "name": "coding_threads",
+      "ok": true
+    },
+    {
+      "name": "coding_threads",
+      "ok": true
+    },
+    {
+      "name": "coding_threads",
+      "ok": true
+    },
+    {
+      "name": "run_cli",
+      "ok": true
+    },
+    {
+      "name": "coding_threads",
+      "ok": true
+    }
+  ],
+  "native": [
+    {
+      "text": "packaged continuation",
+      "model": "native-model",
+      "cwd": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\native-conversations-20261206\\bundle-fixture-WkCiKa\\project",
+      "args": [
+        "-p",
+        "--output-format",
+        "stream-json",
+        "--input-format",
+        "stream-json",
+        "--verbose",
+        "--include-partial-messages",
+        "--permission-mode",
+        "bypassPermissions",
+        "--model",
+        "native-model",
+        "--mcp-config",
+        "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\native-conversations-20261206\\bundle-fixture-WkCiKa\\tmp\\aibot-mcp-dvLAHl\\mcp.json",
+        "--allowedTools",
+        "mcp__ogb",
+        "--settings",
+        "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\native-conversations-20261206\\bundle-fixture-WkCiKa\\tmp\\aibot-mcp-dvLAHl\\auth-settings.json",
+        "--resume",
+        "bundled-native-chat"
+      ]
+    }
+  ],
+  "health": {
+    "pid": 86264,
+    "version": "0.2.3-rc.2"
+  }
+}

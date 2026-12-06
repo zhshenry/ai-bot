@@ -29,6 +29,7 @@ const bot: BotAnnouncement = {
 };
 
 let saveGrant: () => Promise<Response>;
+let respondToApproval: () => Promise<Response>;
 const writes: string[] = [];
 const json = (body: unknown, status = 200) => Promise.resolve(new Response(JSON.stringify(body), { status }));
 
@@ -49,7 +50,7 @@ beforeAll(async () => {
     if (options?.method && options.method !== "GET") writes.push(path);
     if (path.startsWith("/api/bots?")) return json({ bots: [bot], groups: [] });
     if (path === "/api/bots/bot/always-allow") return saveGrant();
-    if (path.endsWith("/respond")) return json({ ok: true });
+    if (path.endsWith("/respond")) return respondToApproval();
     return json({});
   });
   const container = document.createElement("div");
@@ -62,7 +63,35 @@ beforeAll(async () => {
 });
 beforeEach(() => {
   writes.length = 0;
+  respondToApproval = () => json({ ok: true });
   flushSync(() => dispatch({ type: "error", message: null }));
+});
+
+describe("Approval errors handled by the card", () => {
+  const decide = (onError?: (message: string) => void) => flushSync(() => dispatch({
+    type: "decideRequest", threadId: "thread", requestId: "request-1", behavior: "allow", inlineError: true, onError,
+  }));
+
+  it("keeps a failed submission in the card without also setting the global error", async () => {
+    respondToApproval = () => json({ error: "Could not submit the decision" }, 503);
+    const onError = vi.fn(); decide(onError);
+    await vi.waitFor(() => expect(onError).toHaveBeenCalledWith("Could not submit the decision"));
+    expect(seen.error).toBeNull();
+    expect(writes).toEqual(["/api/threads/thread/respond"]);
+  });
+
+  it("keeps settlement-pending feedback in the card", async () => {
+    respondToApproval = () => json({ settlementPending: true, message: "The decision is still being saved" });
+    const onError = vi.fn(); decide(onError);
+    await vi.waitFor(() => expect(onError).toHaveBeenCalledWith("The decision is still being saved"));
+    expect(seen.error).toBeNull();
+  });
+
+  it("retains a global error if the caller has no card error handler", async () => {
+    respondToApproval = () => json({ error: "No local handler" }, 503);
+    decide();
+    await vi.waitFor(() => expect(seen.error).toBe("No local handler"));
+  });
 });
 afterAll(() => {
   root.unmount();

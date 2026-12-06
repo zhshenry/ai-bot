@@ -4,6 +4,8 @@ import type { ChatToolResult } from "./drivers/chat-mcp-tools.ts";
 import { createNativeCliInstance } from "./native-cli-provider.ts";
 import { nativeAppPrograms } from "./native-apps.ts";
 import { assertCodexConversationIdle, codexBindings, codexConversationSource, lockCodexConversation, readCodexConversations, setCodexBinding, type CodexConversation, type CodexConversationQuery } from "./codex-conversations.ts";
+import { assertNativeConversation, lockNativeConversation, nativeBindings, nativeConversationSource, setNativeBinding, type NativeConversation, type NativeConversationQuery } from "./native-conversations.ts";
+import { readNativeFiles } from "./native-conversation-files.ts";
 
 type Request = Extract<RuntimeEvent, { type: "request.opened" }>;
 export type NativeCliActivity = (Extract<RuntimeEvent, { type: "item.started" | "item.completed" }> & { itemType: "tool"; itemId: string }) | Extract<RuntimeEvent, { type: "runtime.notice" | "runtime.error" }>;
@@ -33,12 +35,49 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
     if (connection.definition.driverKind !== "codex") throw new Error("Existing conversation management is available for Codex CLI and Codex Desktop only.");
     return { ...connection, source: codexConversationSource(connection.input.environment), botId: parent.botId };
   };
+  const native = async (id: string, parent: SendTurnInput, signal: AbortSignal, query?: NativeConversationQuery) => {
+    if (parent.guestConfined || !parent.botId) throw new Error("Native conversations require a local Bot identity outside a confined guest turn.");
+    const { definition, driver, input } = connected(id);
+    const instance = await createNativeCliInstance(input, driver, driverFor);
+    try {
+      const home = instance.nativeConfig?.().directory;
+      if (!home) throw new Error("This engine does not expose its native history directory.");
+      const source = nativeConversationSource(home);
+      const history = !query ? undefined : definition.driverKind === "claudeAgent" || definition.driverKind === "piAgent"
+        ? readNativeFiles(definition.driverKind, home, query, signal)
+        : instance.nativeConversations ? await instance.nativeConversations(query, signal)
+          : (() => { throw new Error("This engine does not expose native conversation queries."); })();
+      return { source, history };
+    } finally { await instance.dispose(); }
+  };
   return {
     list: () => NATIVE_APPS.filter((cli) => {
       const entry = configs()[cli.instanceId];
       return entry?.cliConnected === true && entry.enabled !== false && entry.driver === cli.driverKind && isNativeConnection(entry.driver, entry.config) && driverFor(entry.driver);
     }).map(({ instanceId, name }) => ({ id: instanceId, name })),
     async conversations(query, parent, signal) {
+      if (connected(query.application).definition.driverKind !== "codex") {
+        const { source } = await native(query.application, parent, signal);
+        const botId = parent.botId!;
+        if (query.action === "bindings") return { ok: true, text: JSON.stringify({ threads: nativeBindings(botId, query.application, source) }) };
+        if (query.action === "unbind") {
+          const thread = nativeBindings(botId, query.application, source).find(thread => thread.id === query.threadId);
+          if (!thread) throw new Error("This native conversation is not bound to this Bot.");
+          setNativeBinding(botId, query.application, source, thread, false);
+          return { ok: true, text: JSON.stringify({ unbound: thread.id }) };
+        }
+        const read = await native(query.application, parent, signal, { ...query, action: query.action === "bind" ? "inspect" : query.action });
+        signal.throwIfAborted();
+        if (read.source !== source) throw new Error("The native history source changed. List conversations again.");
+        if (query.action === "bind") {
+          const thread = read.history?.thread;
+          if (!thread) throw new Error("The engine did not return the selected native conversation.");
+          assertNativeConversation(thread);
+          setNativeBinding(botId, query.application, source, thread, true);
+          return { ok: true, text: JSON.stringify({ bound: thread }) };
+        }
+        return { ok: true, text: JSON.stringify(read.history) };
+      }
       const { input, source, botId } = codex(query.application, parent);
       signal.throwIfAborted();
       let data: unknown;
@@ -65,9 +104,20 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
       if (parent.guestConfined) throw new Error("CLI applications cannot run in a confined guest turn.");
       if (!task.trim()) throw new Error("Choose a registered CLI application and provide its task.");
       const { definition, driver, input } = connected(id);
+      const environmentBefore = JSON.stringify(input.environment);
       signal.throwIfAborted();
-      let nativeThread: CodexConversation | undefined, nativeSource: string | undefined, unlock = () => {};
-      if (conversation) {
+      let nativeThread: CodexConversation | undefined, otherThread: NativeConversation | undefined, nativeSource: string | undefined, unlock = () => {};
+      if (conversation && definition.driverKind !== "codex") {
+        const { source } = await native(id, parent, signal);
+        if (!nativeBindings(parent.botId!, id, source).some(thread => thread.id === conversation.threadId)) throw new Error("Bind this exact native conversation to this Bot before continuing it.");
+        unlock = lockNativeConversation(source, conversation.threadId);
+        try {
+          const read = await native(id, parent, signal, { application: id, action: "inspect", threadId: conversation.threadId });
+          signal.throwIfAborted();
+          if (read.source !== source || !read.history?.thread || !nativeBindings(parent.botId!, id, source).some(thread => thread.id === conversation.threadId)) throw new Error("The native source or binding changed before continuation.");
+          otherThread = read.history.thread; assertNativeConversation(otherThread); nativeSource = source;
+        } catch (error) { unlock(); throw error; }
+      } else if (conversation) {
         const { source, botId } = codex(id, parent);
         nativeSource = source;
         if (!codexBindings(botId, id, source).some(thread => thread.id === conversation.threadId)) throw new Error("Bind this exact Codex conversation to this Bot before continuing it.");
@@ -81,7 +131,7 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
       }
       const instance = await createNativeCliInstance(input, driver, driverFor).catch(error => { unlock(); throw error; });
       const threadId = crypto.randomUUID();
-      let unsubscribe = () => {}, output = "", notice = "";
+      let unsubscribe = () => {}, output = "", notice = "", invalidNativeSession = false;
       let cancelled!: () => void;
       const cancellation = new Promise<null>((resolve) => { cancelled = () => resolve(null); });
       const abort = () => { cancelled();void instance.adapter.interruptTurn(threadId).catch(() => {}); };
@@ -92,7 +142,13 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
         let resolve!: (event: Extract<RuntimeEvent, { type: "turn.completed" }>) => void;
         const done = new Promise<Extract<RuntimeEvent, { type: "turn.completed" }>>((settle) => { resolve = settle; });
         unsubscribe = instance.adapter.onEvent((event) => {
-          if (event.threadId !== threadId) return;
+          if (event.threadId !== threadId || invalidNativeSession) return;
+          const expectedSession = nativeThread?.id ?? otherThread?.id;
+          if (event.type === "session.started" && expectedSession && event.sessionId !== expectedSession) {
+            invalidNativeSession = true;
+            notice = "The engine opened a different native conversation. The task was stopped; check the original history before retrying.";
+            abort(); return;
+          }
           if ((event.type === "item.started" || event.type === "item.completed") && event.itemType === "tool" && event.itemId) activity?.(event as NativeCliActivity);
           if (event.type === "content.delta" && event.streamKind === "assistant_text") output = `${output}${event.delta}`.slice(-64_000);
           if (event.type === "runtime.notice" || event.type === "runtime.error") { notice = event.message;activity?.(event); }
@@ -106,20 +162,24 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
         signal.addEventListener("abort", abort, { once: true });
         const current = connected(id);
         if (current.input.config.cli !== input.config.cli || (nativeThread && codexConversationSource(current.input.environment) !== nativeSource)) throw new Error("The CLI connection changed before dispatch. Check the selected source and try again.");
+        if (otherThread && JSON.stringify(current.input.environment) !== environmentBefore) throw new Error("The native connection environment changed before continuation.");
+        if (otherThread && (!instance.nativeConfig || nativeConversationSource(instance.nativeConfig().directory) !== nativeSource)) throw new Error("The native history source changed before continuation.");
         signal.throwIfAborted();
         await instance.adapter.sendTurn({ ...parent, threadId, text: task, model: undefined, effort: undefined, variant: undefined,
-          resumeCursor: undefined, codexExistingThread: undefined, sessionReset: true, ephemeral: true, startupRecovery: false, engineAdmission: undefined,
+          resumeCursor: undefined, codexExistingThread: undefined, nativeExistingThread: undefined, sessionReset: true, ephemeral: true, startupRecovery: false, engineAdmission: undefined,
           transcript: undefined, recoveryText: undefined, botSettingsFile: undefined,
-          integrations: { ...parent.integrations, agents: undefined, hooks: undefined },
+          integrations: { ...parent.integrations, agents: undefined, hooks: undefined, localComputer: undefined },
           system: `You are the ${definition.name} application called by a Pi Agent. Complete only this delegated task and report actual changes, results, and any unfinished work. The calling Pi Agent owns the conversation and memory.`,
           systemStable: undefined, systemVolatile: undefined, systemRoster: undefined,
           ...(nativeThread ? { resumeCursor: nativeThread.id, sessionReset: false, ephemeral: false, cwd: nativeThread.cwd,
             codexExistingThread: { modelProvider: nativeThread.modelProvider, model: nativeThread.model! }, system: undefined, integrations: undefined } : {}),
+          ...(otherThread ? { resumeCursor: otherThread.id, sessionReset: false, ephemeral: false, cwd: otherThread.cwd, model: otherThread.model,
+            nativeExistingThread: { id: otherThread.id }, system: undefined, integrations: undefined, toolScope: undefined, mcpFromUserConfig: undefined } : {}),
         });
         if (signal.aborted) await instance.adapter.interruptTurn(threadId);
         const completed = await Promise.race([done, cancellation]);
-        if (!completed) return { ok: false, text: [output, "The CLI task was interrupted. Check its state before retrying."].filter(Boolean).join("\n\n") };
-        return { ok: completed.ok && !signal.aborted, text: [output, notice].filter(Boolean).join("\n\n") || (completed.ok ? "The CLI task completed without text output." : notice || "The CLI task stopped without a successful result. Check its state before retrying.") };
+        if (!completed) return { ok: false, text: [output, notice, "The CLI task was interrupted. Check its state before retrying."].filter(Boolean).join("\n\n") };
+        return { ok: completed.ok && !signal.aborted, text: [output, notice].filter(Boolean).join("\n\n") };
       } finally { signal.removeEventListener("abort", abort);unsubscribe();try { await instance.dispose(); } finally { unlock(); } }
     },
   };

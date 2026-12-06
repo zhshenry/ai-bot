@@ -4,7 +4,7 @@ import { api, type InstanceInfo } from "@/state/store";
 import { useStoreActions } from "@/state/store-select";
 import { t } from "@/lib/i18n";
 import { nativeCliName } from "@/lib/native-cli-name";
-import type { NativeAppDefinition } from "../../shared/native-cli";
+import { nativeCli, type NativeAppDefinition } from "../../shared/native-cli";
 import { InstanceProviderMark } from "./ProviderIcons";
 import { NativeCliSetup, nativeCliStatus } from "./NativeCliSettings";
 import { SettingsLook } from "./SettingsPrimitives";
@@ -18,6 +18,7 @@ export function NativeCliAppCard({ definition, instance, onHost = false, onOpen,
   const [open, setOpen] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState("");
   const connected = instance?.cliConnected === true;
   const name = nativeCliName(definition.name);
+  const family = nativeCli(definition.driverKind)!.instanceId;
   const version = instance?.snapshot.version?.match(/\d+\.\d+(?:\.\d+)?(?:[-+][\w.-]+)?/)?.[0];
   const description = instance ? `${version ? `v${version} · ` : ""}${nativeCliStatus(instance)}` : t("nativeCli.checking");
   const connect = async () => {
@@ -58,7 +59,17 @@ export function NativeCliAppCard({ definition, instance, onHost = false, onOpen,
         {busy ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : t(connected ? "connectors.disconnect" : "connectors.action.connect")}
       </button>
     </div>
-    {page && definition.source === "desktop" && <p className="mt-5 text-[13px] leading-5 text-ink-secondary">{t("nativeCli.desktopGroupHint")}</p>}
+    {page && <dl data-native-cli-capabilities className="mt-5 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3 gap-y-2 text-[13px] leading-5">
+      <dt className="font-medium text-ink">{t("nativeCli.details.canDo")}</dt>
+      <dd className="min-w-0 text-ink-secondary">{t(`nativeCli.details.capability.${family}`)}</dd>
+      <dt className="font-medium text-ink">{t("nativeCli.details.howTo")}</dt>
+      <dd className="min-w-0 text-ink-secondary">{t("nativeCli.details.usage")}</dd>
+      <dt className="font-medium text-ink">{t("nativeCli.details.limits")}</dt>
+      <dd className="min-w-0 text-ink-secondary">
+        <span className={family === "deepseek" ? "font-medium text-ink" : undefined}>{t(`nativeCli.details.limit.${family}`)}</span>
+        {definition.source === "desktop" && <> <span className="font-medium text-ink">{t("nativeCli.details.desktopConnection")}</span></>}
+      </dd>
+    </dl>}
     {instance && <div className={page ? "mt-6 min-w-0 rounded-2xl border border-ink/10 p-4" : "min-w-0 ps-[52px]"}>
       {error && <p role="alert" className="mt-1.5 text-[12px] leading-4 text-danger">{error}</p>}
       {!page && <button type="button" data-cli-details aria-expanded={open} aria-controls={setupId} onClick={() => setOpen(!open)}

@@ -6,7 +6,9 @@ import { RuntimeNoticeError, runtimeErrorText } from "./runtime-notice-error.ts"
 // holds no key; resumeCursor is pi's `sessionFile` (switch_session).
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { nativeHistoryPath } from "../native-conversation-files.ts";
+import { nativeCliConfig } from "../native-cli-config.ts";
 
 import { PROVIDER_CREDENTIAL_ENV, stripWorkspaceCredentialEnv } from "../config.ts";
 import { openStartupModelCatalog, unconfirmedModelCatalog, writeStartupModelCache } from "../startup-model-catalog.ts";
@@ -395,15 +397,17 @@ export const PiDriver: ProviderDriver<PiConfig> = {
       const images = readPiPromptImages(turn);
 
       // Before any credential-bearing temp file, so a model setup failure leaves nothing to clean up.
-      const turnEnv = withOwnPiAgentDir(sourceEnvironment(), instanceId);
+      const turnEnv = turn.nativeExistingThread ? sourceEnvironment() : withOwnPiAgentDir(sourceEnvironment(), instanceId);
       if (typeof turn.model === "string" && turn.model) ensurePiInjectModel(turn.model, turnEnv);
 
       // The MCP config carries credentials: a 0600 temp file removed at settle, never argv.
       // Written on every turn: the extension also carries ask_user.
       const mcpServers = buildMcpServers(turn);
       const askUser = toolScope === undefined || allowsTool(toolScope, { kind: "native", name: ASK_USER_TOOL });
-      const sessionDir = piSessionDir(turn, input.instanceId);
-      const sessionPath = piSessionPath(turn, sessionDir);
+      if (turn.nativeExistingThread && (!input.nativeConfig || turn.sessionReset || turn.resumeCursor !== turn.nativeExistingThread.id)) throw new Error("Native Pi continuation requires its exact bound session file.");
+      const nativePath = turn.nativeExistingThread ? nativeHistoryPath(nativeCliConfig("piAgent", turnEnv).directory, turn.nativeExistingThread.id) : null;
+      const sessionDir = nativePath ? dirname(nativePath) : piSessionDir(turn, input.instanceId);
+      const sessionPath = nativePath ?? piSessionPath(turn, sessionDir);
       // A cursor that cannot be resumed here starts a new session, which gets the conversation the harness built for it.
       if (!sessionPath && typeof turn.resumeCursor === "string" && !turn.sessionReset && turn.recoveryText?.trim()) turn = { ...turn, text: turn.recoveryText };
       const childArgs = [...piTurnArgs(sessionDir), "-e", SPAWNED_PROXIES.piMcpExtension];
@@ -774,6 +778,11 @@ export const PiDriver: ProviderDriver<PiConfig> = {
         const slow = setTimeout(() => emit({ ...base(threadId, turnId), type: "runtime.notice", ...noticeFailure("chat.notice.piSessionSlow") }), PI_SESSION_SLOW_MS);
         const hs = (await hsPromise.finally(() => clearTimeout(slow))) as { sessionFile?: string; sessionId?: string; cancelled?: boolean } | undefined;
         if (hs?.cancelled) throw new PiRpcRefusalError("pi session switch cancelled");
+        if (nativePath) {
+          const statePromise = awaitResponse("get_state"); send({ type: "get_state" });
+          const state = await statePromise as { sessionFile?: string } | undefined;
+          if (!state?.sessionFile || nativeHistoryPath(nativeCliConfig("piAgent", turnEnv).directory, state.sessionFile) !== nativePath) throw new PiRpcRefusalError("Pi switched to a different native session. No prompt was sent.");
+        }
         if (hs?.sessionFile) sessionFile = hs.sessionFile;
         sessionId = sessionFile ?? hs?.sessionId ?? null;
         sessionReady = true;

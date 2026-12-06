@@ -57,7 +57,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           New-Item -ItemType Directory -Path scripts/release -Force | Out-Null
-          foreach ($file in @('ci-context.mjs', 'check-evidence.mjs', 'installed-acceptance.mjs', 'desktop-verification.mjs', 'install-visible.ps1')) {
+          foreach ($file in @('ci-context.mjs', 'check-evidence.mjs', 'installed-acceptance.mjs', 'desktop-verification.mjs', 'install-visible.ps1', 'file-guard-acceptance.mjs')) {
             $tool = gh api "repos/$env:GITHUB_REPOSITORY/contents/scripts/release/${file}?ref=$env:GITHUB_SHA" | ConvertFrom-Json
             if ($LASTEXITCODE -ne 0 -or $tool.encoding -ne 'base64') { throw "Could not load the exact verification tool: $file" }
             [IO.File]::WriteAllBytes((Join-Path (Get-Location) "scripts/release/$file"), [Convert]::FromBase64String($tool.content))

@@ -70,6 +70,69 @@ beforeEach(() => {
 afterEach(async () => { await Promise.all(instances.splice(0).map((instance) => instance.dispose()));vi.unstubAllGlobals(); });
 
 describe("in-process Pi Agent runtime", () => {
+  it.each(["allow", "deny", "ask"] as const)("independently reviews Auto operations: %s", async (decision) => {
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "review-call", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls")
+      : n === 2 ? stream({ content: JSON.stringify({ decision, reason: "Fixture review reason" }) }) : stream({ content: "Finished the fixture" });
+    fx.view.mockReturnValue({ title: "fixture_sum", input: { x: 4 }, ask: true });
+    const instance = fixture(), events = recordEvents(instance.adapter);
+    await instance.adapter.sendTurn({ threadId: `auto-${decision}`, text: "Calculate this authorized fixture sum", approvalMode: "auto", ephemeral: true });
+    if (decision === "ask") {
+      const opened = await events.until(event => event.type === "request.opened");
+      expect(fx.execute).not.toHaveBeenCalled();
+      await instance.adapter.respondToRequest(`auto-${decision}`, (opened as Extract<RuntimeEvent, { type: "request.opened" }>).requestId!, { behavior: "deny" });
+    }
+    const completed = await events.until(event => event.type === "turn.completed");
+    expect(completed).toMatchObject({ ok: decision === "allow" });
+    expect(fx.execute).toHaveBeenCalledTimes(decision === "allow" ? 1 : 0);
+    expect(requests).toHaveLength(3);
+    expect(requests[1].tools ?? []).toEqual([]);
+    expect(JSON.stringify(requests[1].messages)).toContain("independent tool approval reviewer");
+    expect(completed).toMatchObject({ usage: { input: 30, output: 9 } });
+    events.stop();
+  });
+  it("keeps local desktop input on single-use confirmation at automatic execution", async () => {
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "desktop-call", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls") : stream({ content: "Stopped" });
+    fx.view.mockReturnValue({ title: "click", kind: "host-desktop", operation: "click", input: { x: 4 }, ask: true });
+    const instance = fixture(), events = recordEvents(instance.adapter);
+    await instance.adapter.sendTurn({ threadId: "protected-desktop", text: "Fixture", approvalMode: "full", ephemeral: true });
+    const opened = await events.until(event => event.type === "request.opened");
+    expect(opened).toMatchObject({ requiresExplicitApproval: true });
+    expect(fx.execute).not.toHaveBeenCalled();
+    await instance.adapter.respondToRequest("protected-desktop", (opened as Extract<RuntimeEvent, { type: "request.opened" }>).requestId!, { behavior: "deny" });
+    await events.until(event => event.type === "turn.completed");events.stop();
+  });
+  it.each(["invalid", "unavailable"])("falls back to human confirmation when automatic review is %s", async (failure) => {
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "fallback-call", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls")
+      : n === 2 ? failure === "invalid" ? stream({ content: "yes, do it" }) : new Response('{"error":{"message":"Fixture reviewer unavailable"}}', { status: 401, headers: { "content-type": "application/json" } })
+      : stream({ content: "Stopped" });
+    fx.view.mockReturnValue({ title: "fixture_sum", input: { x: 4 }, ask: true });
+    const instance = fixture(), events = recordEvents(instance.adapter), threadId = `review-${failure}`;
+    await instance.adapter.sendTurn({ threadId, text: "Fixture", approvalMode: "auto", ephemeral: true });
+    const opened = await events.until(event => event.type === "request.opened");
+    expect(fx.execute).not.toHaveBeenCalled();
+    await instance.adapter.respondToRequest(threadId, (opened as Extract<RuntimeEvent, { type: "request.opened" }>).requestId!, { behavior: "deny" });
+    await events.until(event => event.type === "turn.completed");events.stop();
+  });
+  it("cancels an independent review without executing the pending operation", async () => {
+    let reviewStarted = false;
+    vi.stubGlobal("fetch", vi.fn(async (_input, options) => {
+      if (!reviewStarted && requests.length === 0) {
+        requests.push(JSON.parse(options.body));
+        return stream({ tool_calls: [{ index: 0, id: "cancel-review", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls");
+      }
+      reviewStarted = true;
+      return new Promise<Response>((_resolve, reject) => options.signal.addEventListener("abort", () => reject(options.signal.reason), { once: true }));
+    }));
+    fx.view.mockReturnValue({ title: "fixture_sum", input: { x: 4 }, ask: true });
+    const instance = fixture(), events = recordEvents(instance.adapter);
+    await instance.adapter.sendTurn({ threadId: "cancel-review", text: "Fixture", approvalMode: "auto", ephemeral: true });
+    await expect.poll(() => reviewStarted).toBe(true);
+    await instance.adapter.interruptTurn("cancel-review");
+    await events.until(event => event.type === "turn.completed");
+    expect(fx.execute).not.toHaveBeenCalled();
+    expect(events.events.some(event => event.type === "request.opened")).toBe(false);
+    events.stop();
+  });
   it("asks for every ride transaction at Full access and executes only the allowed call", async () => {
     answer = (_body, n) => n <= 2 ? stream({ tool_calls: [{ index: 0, id: `ride-${n}`, type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls") : stream({ content: "The second ride was declined" });
     fx.view.mockReturnValue({ title: "didi_taxi_create_order", input: { x: 4 }, ask: true, alwaysConfirm: true });
@@ -339,11 +402,32 @@ describe("in-process Pi Agent runtime", () => {
     } finally { stop(); }
   });
 
-  it.each([{ guestConfined: true }, { toolScope: { deny: ["native:codex_threads"] } }])("keeps Codex conversation management inside the calling Bot's grants: %j", async constraints => {
+  it.each([{ guestConfined: true }, { toolScope: { deny: ["native:codex_threads"] } }, { toolScope: { deny: ["native:coding_threads"] } }])("keeps Codex conversation management inside the calling Bot's grants: %j", async constraints => {
     const cli = { list: () => [{ id: "codex", name: "Codex" }], run: vi.fn(), conversations: vi.fn() };
     await run(fixture({ cliApps: cli }), { ...constraints, ephemeral: true });
     expect(JSON.stringify(requests[0].tools)).not.toContain('"name":"codex_threads"');
+    expect(JSON.stringify(requests[0].tools)).not.toContain('"name":"coding_threads"');
     expect(cli.conversations).not.toHaveBeenCalled();
+  });
+
+  it("lets a custom Bot inspect and bind another engine through the unified conversation tool", async () => {
+    const cli = { list: () => [{ id: "claude", name: "Claude" }], run: vi.fn().mockResolvedValue({ ok: true, text: "original session continued" }), conversations: vi.fn().mockResolvedValue({ ok: true, text: '{"threadId":"native-session"}' }) };
+    const actions = [
+      { name: "coding_threads", arguments: { application: "claude", action: "read", threadId: "native-session" } },
+      { name: "coding_threads", arguments: { application: "claude", action: "bind", threadId: "native-session" } },
+      { name: "run_cli", arguments: { application: "claude", task: "continue", threadId: "native-session" } },
+    ];
+    answer = (_body, n) => n <= actions.length ? stream({ tool_calls: [{ index: 0, id: `native-${n}`, type: "function", function: { name: actions[n - 1].name, arguments: JSON.stringify(actions[n - 1].arguments) } }] }, "tool_calls") : stream({ content: "Continued the chosen native session." });
+    await run(fixture({ cliApps: cli }), { botId: "native-manager", approvalMode: "full", ephemeral: true });
+    expect(cli.conversations).toHaveBeenCalledWith(actions[1].arguments, expect.objectContaining({ botId: "native-manager" }), expect.any(AbortSignal));
+    expect(cli.run).toHaveBeenCalledWith("claude", "continue", expect.objectContaining({ botId: "native-manager" }), expect.any(AbortSignal), expect.any(Function), expect.any(Function), expect.any(Function), { threadId: "native-session" });
+  });
+
+  it("does not bypass a Codex deny through the unified tool while other engines remain available", async () => {
+    const cli = { list: () => [{ id: "codex", name: "Codex" }, { id: "claude", name: "Claude" }], run: vi.fn(), conversations: vi.fn() };
+    await run(fixture({ cliApps: cli }), { toolScope: { deny: ["native:codex_threads"] }, ephemeral: true });
+    const tool = (requests[0].tools as any[]).find(tool => tool.function?.name === "coding_threads");
+    expect(tool.function.parameters.properties.application.enum).toEqual(["claude"]);
   });
 
   it.each(["permission", "question"] as const)("settles a forwarded CLI %s when the native request expires and refuses a late answer", async (requestType) => {

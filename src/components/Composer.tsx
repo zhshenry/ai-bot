@@ -35,6 +35,7 @@ import { appendPastedText, clipboardFilesToAttach, clipboardHasImages, clipboard
 import { goalCoordinatorForComposer, jevRoomRoutingOn, openTaskWorking, roomRouteForComposer } from "@/lib/group-routing";
 import { composerPlaceholder, sendLabels, SIMPLE_COMPOSER, SIMPLE_CONTROL, slotColors } from "./composer-simple"; import { ComposerSendButton } from "./ComposerSendButton"; import { ComposerContextMenu } from "./ComposerContextMenu";
 import { PendingApprovalActions, PendingApprovalPanel, pendingApprovals } from "./PendingApproval";
+import { isToolApproval } from "@/lib/tool-approvals";
 import { CallButton } from "./CallView";
 import { GroupCallButton } from "./GroupCallView";
 import { ComposerPlusMenu, GoalToggle } from "./ComposerPlusMenu";
@@ -674,7 +675,7 @@ export function Composer({
           onPick={pickCommand} onHighlight={setHighlight} />
         <MentionMenu listRef={mentionListRef} motion={mentionMotion} choices={candidates} highlight={highlight}
           everyoneCount={mentionEveryoneCount} onPick={pickMention} onHighlight={setHighlight} />
-        {approval && (
+        {approval && (!isToolApproval(approval.message) || Boolean(approval.message.inbox)) && (
           <div className={cn("mb-2 overflow-hidden rounded-[18px]", ELEVATED_CARD)}>
             <PendingApprovalPanel
               key={approval.requestId}

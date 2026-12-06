@@ -1,0 +1,69 @@
+{
+  "browser": "Playwright fallback: CUA failed with CreateProcessSecurityEnvironment 0x800705AA",
+  "fixture": "http://127.0.0.1:19657",
+  "viewport": {
+    "width": 1440,
+    "height": 1024,
+    "deviceScaleFactor": 1
+  },
+  "measurements": [
+    {
+      "state": "allowed",
+      "width": 560,
+      "height": 193,
+      "radius": "26px",
+      "padding": "16px",
+      "font": "\"Geist Variable\", \"Segoe UI\", system-ui, sans-serif"
+    },
+    {
+      "state": "narrow",
+      "width": 488,
+      "left": 16,
+      "right": 504,
+      "viewport": 520,
+      "overflow": false,
+      "fit": true
+    }
+  ],
+  "posts": [
+    {
+      "path": "http://127.0.0.1:5173/api/threads/d6b6835f-a064-4dc0-b34b-854bf73f6a4c/respond",
+      "body": {
+        "requestId": "pending-computer",
+        "behavior": "allow"
+      }
+    },
+    {
+      "path": "http://127.0.0.1:5173/api/threads/4a71bf3d-845a-4883-a889-e577c66e425b/respond",
+      "body": {
+        "requestId": "356d089e-cf29-40bd-91f2-0d1564c0188f",
+        "behavior": "allow"
+      }
+    },
+    {
+      "path": "http://127.0.0.1:5173/api/threads/4a71bf3d-845a-4883-a889-e577c66e425b/respond",
+      "body": {
+        "requestId": "1ab2b969-49cb-4fe2-a793-eb1c5ce5408d",
+        "behavior": "deny",
+        "message": "Denied by the user."
+      }
+    }
+  ],
+  "errors": [],
+  "consoles": [
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "actualDecisions": [
+    {
+      "requestId": "356d089e-cf29-40bd-91f2-0d1564c0188f",
+      "behavior": "allow"
+    },
+    {
+      "requestId": "1ab2b969-49cb-4fe2-a793-eb1c5ce5408d",
+      "behavior": "deny",
+      "message": "Denied by the user."
+    }
+  ],
+  "result": "passed",
+  "boundaries": "Computer grant appearance is seeded; a deliberate HTTP 503 stand-in tests failed submission recovery. Live allow/deny uses the real Pi SDK approval path and an in-memory MCP fixture, without any OS or screen action."
+}

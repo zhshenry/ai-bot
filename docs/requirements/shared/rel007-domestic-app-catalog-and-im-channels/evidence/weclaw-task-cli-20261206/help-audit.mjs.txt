@@ -1,0 +1,14 @@
+import {execFile} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {dirname,join,resolve} from 'node:path';
+const root=process.cwd(),evidence=join(root,'.aibot-scratch/verify-evidence/weclaw-task-cli-20261206'),home=join(evidence,'help-home');mkdirSync(home,{recursive:true});
+const binary='C:/Myself/vibe_coding/cmo_workbench/vendor/weclaw/weclaw-cli.exe';
+const env={SystemRoot:process.env.SystemRoot,WINDIR:process.env.WINDIR,COMSPEC:process.env.COMSPEC,PATH:dirname(process.execPath),PATHEXT:process.env.PATHEXT,USERPROFILE:home,HOME:home,APPDATA:join(home,'AppData/Roaming'),LOCALAPPDATA:join(home,'AppData/Local'),TEMP:home,TMP:home,NO_PROXY:'*'};
+const commands=process.argv.includes('--extra')?[['todo',['todo','--help']],['todo-query',['todo','query','--help']],['todo-create',['todo','create','--help']],['watch',['watch','--help']],['faq',['faq','--help']],['complete-agent',['__complete','agent','']]]:[['root',['--help']],['complete',['__complete','']],['agent',['agent','--help']],['agent-task',['agent','task','--help']],['agent-models',['agent','models','--help']],['compose',['compose','--help']]];
+const runs=[];
+for(const [name,args]of commands){const run=await new Promise(done=>execFile(binary,args,{cwd:home,env,windowsHide:true,timeout:15000,maxBuffer:2*1024*1024},(error,stdout,stderr)=>done({name,args,exitCode:error?.code??0,stdout,stderr})));writeFileSync(join(evidence,`${name}.txt`),run.stdout+'\n'+run.stderr);runs.push({name,args,exitCode:run.exitCode});if(name==='root'||name==='complete')console.log(run.stdout.slice(0,13000));}
+const bytes=readFileSync(binary),latin=bytes.toString('latin1'),symbols=[...new Set(latin.match(/weclaw-cli\/cmd\/(?:agent|compose|todo|task|session|chat|config)[\w/.*-]+/g)??[])].filter(value=>value.length<220);
+writeFileSync(join(evidence,'binary-symbols.json'),JSON.stringify(symbols,null,2));
+writeFileSync(join(evidence,process.argv.includes('--extra')?'extra-help-audit.json':'help-audit.json'),JSON.stringify({binary,sha256:createHash('sha256').update(bytes).digest('hex'),home:resolve(home),scope:'Help and completion only; isolated HOME, no credentials or business task',runs},null,2));
+console.log({runs:runs.length,symbols:symbols.length});

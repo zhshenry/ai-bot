@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-06",
+  "listeners": [],
+  "processes": [],
+  "installs": [],
+  "knownLocations": [
+    {
+      "path": "C:/Program Files/WeClaw Desktop",
+      "exists": false
+    },
+    {
+      "path": "C:/Program Files (x86)/UniAssistant",
+      "exists": false
+    }
+  ],
+  "scope": "Read-only inventory; no real task, chat or login"
+}

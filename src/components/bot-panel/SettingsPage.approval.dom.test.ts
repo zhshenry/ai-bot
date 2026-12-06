@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Bot } from "@/state/store";
 import { setLocale } from "@/lib/i18n";
 
-const fixture = vi.hoisted(() => ({ dispatch: vi.fn(), patch: vi.fn(), flush: vi.fn(), admin: true, driverKind: "piAgent" }));
+const fixture = vi.hoisted(() => ({ dispatch: vi.fn(), patch: vi.fn(), flush: vi.fn(), admin: true, driverKind: "pi-agent" }));
 vi.mock("@/state/store-select", () => ({ useStoreDispatch: () => fixture.dispatch, useStoreActions: () => ({ flushBotPatches: fixture.flush }), useStoreSelector: (select: (state: unknown) => unknown) => select({ instances: [{ instanceId: "pi", driverKind: fixture.driverKind }] }) }));
 vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => fixture.admin }));
 vi.mock("../DesktopCapabilities", () => ({ useDesktopCapabilities: () => ({ capabilities: { host: { packaged: true } } }) }));
@@ -29,16 +29,17 @@ const render = async (fields: Partial<Bot> = {}) => {
 };
 const card = () => host.querySelector<HTMLElement>('[data-panel-row="approval"]')!;
 const trigger = () => card().querySelector<HTMLButtonElement>('[aria-haspopup="menu"]')!;
+const menu = () => document.body.querySelector<HTMLElement>('[role="menu"]')!;
 const choose = async (label: string) => {
   await act(async () => trigger().click());
-  const item = [...card().querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')].find(button => button.textContent?.startsWith(label))!;
+  const item = [...menu().querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')].find(button => button.textContent?.startsWith(label))!;
   await act(async () => item.click());
 };
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   fixture.admin = true;
-  fixture.driverKind = "piAgent";
+  fixture.driverKind = "pi-agent";
   delete window.ogb;
   setLocale("en");
   host = document.createElement("div");
@@ -61,19 +62,19 @@ it("offers one Bot approval selector without a conversation scope or implicit wr
   expect(host.querySelector('[data-panel-row="default-bot-hide"]')).toBeNull();
   expect(fixture.dispatch).not.toHaveBeenCalled();
   await act(async () => trigger().click());
-  expect(card().querySelectorAll('[role="menuitemradio"]')).toHaveLength(3);
-  expect(card().textContent).toContain("Command allowlist");
+  expect(menu().querySelectorAll('[role="menuitemradio"]')).toHaveLength(3);
+  expect(menu().textContent).toContain("Command allowlist");
 });
 
-it.each([["ask", "Ask for approval", "full"], ["auto", "Approve for me", "ask"], ["full", "Full access", "ask"]] as const)("saves %s for the Bot and its existing work", async (mode, label, previous) => {
+it.each([["ask", "Ask for approval", "full"], ["auto", "Approve for me", "ask"], ["full", "Automatic execution", "ask"]] as const)("saves %s for the Bot and its existing work", async (mode, label, previous) => {
   await render({ approvalMode: previous });
   await choose(label);
   expect(fixture.dispatch).toHaveBeenCalledExactlyOnceWith({ type: "updateBot", botId: bot.id, patch: { approvalMode: mode, applyToAllThreads: true } });
 });
 
-it.each([["full", "ask", "Full access"], ["ask", "full", "Ask for approval"]] as const)("reconciles a saved %s default with %s work only after an explicit choice", async (saved, active, label) => {
+it.each([["full", "ask", "Automatic execution"], ["ask", "full", "Ask for approval"]] as const)("reconciles a saved %s default with %s work only after an explicit choice", async (saved, active, label) => {
   await render({ approvalMode: saved, tasks: [{ threadId: "main", title: "Saved", createdAt: 1, approvalMode: active }] });
-  expect(trigger().textContent).toContain(active === "ask" ? "Ask for approval" : "Full access");
+  expect(trigger().textContent).toContain(active === "ask" ? "Ask for approval" : "Automatic execution");
   expect(fixture.dispatch).not.toHaveBeenCalled();
   await choose(label);
   expect(fixture.dispatch).toHaveBeenCalledExactlyOnceWith({ type: "updateBot", botId: bot.id, patch: { approvalMode: saved, applyToAllThreads: true } });
@@ -97,7 +98,7 @@ it("requires the local Auto confirmation and keeps the original Bot target", asy
 it("opens the command allowlist for the Bot without a conversation target", async () => {
   await render();
   await act(async () => trigger().click());
-  await act(async () => card().querySelector<HTMLButtonElement>('[role="menuitem"]')!.click());
+  await act(async () => menu().querySelector<HTMLButtonElement>('[role="menuitem"]')!.click());
   expect(host.querySelector('[data-allowlist-bot="minutes"]')?.getAttribute("data-allowlist-thread")).toBe("");
   expect(fixture.dispatch).not.toHaveBeenCalled();
 });
@@ -106,7 +107,9 @@ it("keeps a saved Custom mode locked without a trusted desktop", async () => {
   fixture.driverKind = "codex";
   await render({ approvalMode: "custom" });
   await act(async () => trigger().click());
-  expect([...card().querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')].every(button => button.disabled)).toBe(true);
+  const modes = [...menu().querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')];
+  expect(modes.length).toBeGreaterThan(0);
+  expect(modes.every(button => button.disabled)).toBe(true);
   expect(fixture.dispatch).not.toHaveBeenCalled();
 });
 

@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-06",
+  "scope": "local source and isolated production-renderer verification; unreleased",
+  "tests": {
+    "passed": 92,
+    "failed": 0
+  },
+  "ui": {
+    "passedCases": 44,
+    "url": "http://127.0.0.1:20559",
+    "viewports": [
+      "1280x1000",
+      "430x960"
+    ],
+    "locales": [
+      "zh",
+      "en"
+    ],
+    "browser": "Browser plugin not available; bundled Playwright with installed Chrome in an isolated browser context",
+    "knownBackgroundIssue": {
+      "path": "/api/phones",
+      "status": 410,
+      "source": "SimpleHelperIntro.tsx still probes this retired route; phone-pairing-retired.ts rejects it. Both are unchanged from HEAD and untouched by this change.",
+      "observations": 5
+    }
+  },
+  "static": [
+    {
+      "command": "pnpm exec tsc -b",
+      "exitCode": 0
+    },
+    {
+      "command": "pnpm exec oxlint --deny-warnings src/components/NativeCliAppCard.tsx src/components/PluginsPanel.native.test.ts",
+      "exitCode": 0
+    },
+    {
+      "command": "node scripts/generate-locale.mjs --check",
+      "exitCode": 0
+    },
+    {
+      "command": "pnpm exec vite build --outDir .aibot-scratch/build/ui-native-agent-details-20261206",
+      "exitCode": 0
+    }
+  ],
+  "catalogPreservation": [
+    {
+      "catalog": "en",
+      "previousEntries": 12268,
+      "unchanged": true,
+      "newKeys": 21
+    },
+    {
+      "catalog": "zh",
+      "previousEntries": 12268,
+      "unchanged": true,
+      "newKeys": 21
+    },
+    {
+      "catalog": "source-hashes",
+      "previousEntries": 69,
+      "unchanged": true,
+      "newKeys": 21
+    }
+  ],
+  "limits": [
+    "No vendor account operations or user history accessed.",
+    "Existing phone-probe HTTP 410 is recorded separately; the whole app console is not error-free.",
+    "No installer, upgrade or release acceptance for this copy change."
+  ]
+}

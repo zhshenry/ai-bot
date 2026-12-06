@@ -1,0 +1,25 @@
+{
+  "scope": "Seven capability strings and one usage clarification per language; no component, connection, task or provider change",
+  "copy": {
+    "en": {
+      "nativeCli.details.usage": "Give a Bot the project and task; bind a chat to continue it. Stopping only affects the task delegated by AI Bot.",
+      "nativeCli.details.capability.claude": "Delegate tasks · View chats · Continue chats · Stop tasks",
+      "nativeCli.details.capability.codex": "Delegate tasks · View chats · Continue chats · Stop tasks",
+      "nativeCli.details.capability.grok": "Delegate tasks · View chats · Continue chats · Stop tasks",
+      "nativeCli.details.capability.cursor": "Delegate tasks · View chats · Continue chats · Stop tasks",
+      "nativeCli.details.capability.pi": "Delegate tasks · View chats · Continue chats · Stop tasks",
+      "nativeCli.details.capability.hermes": "Delegate tasks · View chats · Continue chats · Stop tasks",
+      "nativeCli.details.capability.deepseek": "Delegate tasks · List chats · Stop tasks"
+    },
+    "zh": {
+      "nativeCli.details.usage": "向 Bot 说明项目和任务；续聊先绑定对话；停止仅限 AI Bot 派发的任务。",
+      "nativeCli.details.capability.claude": "派发任务 · 查看对话 · 继续对话 · 停止任务",
+      "nativeCli.details.capability.codex": "派发任务 · 查看对话 · 继续对话 · 停止任务",
+      "nativeCli.details.capability.grok": "派发任务 · 查看对话 · 继续对话 · 停止任务",
+      "nativeCli.details.capability.cursor": "派发任务 · 查看对话 · 继续对话 · 停止任务",
+      "nativeCli.details.capability.pi": "派发任务 · 查看对话 · 继续对话 · 停止任务",
+      "nativeCli.details.capability.hermes": "派发任务 · 查看对话 · 继续对话 · 停止任务",
+      "nativeCli.details.capability.deepseek": "派发任务 · 对话列表 · 停止任务"
+    }
+  }
+}
