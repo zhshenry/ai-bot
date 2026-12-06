@@ -1,5 +1,7 @@
 # REL015 · 系统提示词与工具上下文开销优化
 
+2026-12-07 发行复核：本轮改动已随 [v0.2.3-rc.3](../rel002-release-and-issue-workflow/release-v0.2.3-rc.3-20261206.md#最终发行结果) 在 main 发布。准确候选完整 Windows 门禁、草稿与公开原件下载、真实 NSIS，以及 RC2／v0.2.2 内置 updater 自动重启与原便利贴 ID 保留通过。 RC3 默认样本增加 coding_threads，为 26 个工具；每来源技能索引摘要上限收紧为 2500 字节，完整列表和正文读取保留。本机最大技能请求 47244 字节／约 11811 tokens，Windows 的 12K 门禁通过；真实分词与模型质量仍待验证。
+
 2026-12-05 发行状态：当前实现已随 v0.2.3-rc.1 发布为 RC；准确候选完整 Windows、真实 NSIS 安装、公开下载，以及旧正式版／RC 的内置 updater 升级与原数据保留均通过。应用源码、验证器、原始报告与未覆盖范围见 [v0.2.3-rc.1 发行验收](../rel002-release-and-issue-workflow/release-v0.2.3-rc.1-20261205.md#最终发行结果)。
 
 2026-12-05 发布候选补充：记忆规则精简重复措辞，保留私有默认、明确共享及来源要求；未提高 2048 字节基线或 2% 容差。同步记忆变更遗漏的 bridged 快照，逐工具差异仅 memory_update；完整结果见 [v0.2.3-rc.1 验收](../rel002-release-and-issue-workflow/release-v0.2.3-rc.1-20261205.md#首轮完整-windows-与修正)。

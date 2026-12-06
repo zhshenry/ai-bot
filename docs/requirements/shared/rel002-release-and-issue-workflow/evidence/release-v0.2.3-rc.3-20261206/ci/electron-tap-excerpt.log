@@ -1,0 +1,6 @@
+vitest (windows-2022, shard 1/8)	UNKNOWN STEP	2026-12-06T17:42:37.8587213Z ℹ tests 1825
+vitest (windows-2022, shard 1/8)	UNKNOWN STEP	2026-12-06T17:42:37.8587640Z ℹ pass 1794
+vitest (windows-2022, shard 1/8)	UNKNOWN STEP	2026-12-06T17:42:37.8588047Z ℹ fail 0
+vitest (windows-2022, shard 1/8)	UNKNOWN STEP	2026-12-06T17:42:37.8588481Z ℹ skipped 31
+vitest (windows-2022, shard 1/8)	UNKNOWN STEP	2026-12-06T17:42:37.8588674Z ℹ todo 0
+vitest (windows-2022, shard 1/8)	UNKNOWN STEP	2026-12-06T17:42:37.8588892Z ℹ duration_ms 44704.6248

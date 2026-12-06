@@ -1,0 +1,44 @@
+[
+  {
+    "tag": "v0.2.3-rc.2",
+    "local": "b3cf6f905d99fec539fa090018771ba2245ea09d",
+    "origin": "b3cf6f905d99fec539fa090018771ba2245ea09d",
+    "unchanged": true
+  },
+  {
+    "tag": "v0.2.3-rc.1",
+    "local": "daf246c14a645becb3b37dcd7a47328ccdb1ff55",
+    "origin": "daf246c14a645becb3b37dcd7a47328ccdb1ff55",
+    "unchanged": true
+  },
+  {
+    "tag": "v0.2.2",
+    "local": "815bd6f4778578b7ba944deccf9246e9405c18eb",
+    "origin": "815bd6f4778578b7ba944deccf9246e9405c18eb",
+    "unchanged": true
+  },
+  {
+    "tag": "v0.2.2-rc.1",
+    "local": "6b26f5a950e4767e1b387086fb77e7f19867ecef",
+    "origin": "6b26f5a950e4767e1b387086fb77e7f19867ecef",
+    "unchanged": true
+  },
+  {
+    "tag": "v0.2.1",
+    "local": "0eebe912508d81c38f816163f62faae9a9d907ea",
+    "origin": "0eebe912508d81c38f816163f62faae9a9d907ea",
+    "unchanged": true
+  },
+  {
+    "tag": "v0.2.0",
+    "local": "ae94db3e799bc9ca41f98a88979ecbc3a25ba3e5",
+    "origin": "ae94db3e799bc9ca41f98a88979ecbc3a25ba3e5",
+    "unchanged": true
+  },
+  {
+    "tag": "v0.1.0",
+    "local": "0e5b1a2481d7d6875730917e24a2f6889eb075af",
+    "origin": "0e5b1a2481d7d6875730917e24a2f6889eb075af",
+    "unchanged": true
+  }
+]

@@ -1,0 +1,151 @@
+{
+  "releaseId": 471403154,
+  "tag": "v0.2.3-rc.3",
+  "url": "https://github.com/zhshenry/ai-bot/releases/tag/v0.2.3-rc.3",
+  "publishedAt": "2026-12-06T18:09:05Z",
+  "prerelease": true,
+  "candidate": "22f3144b6b7a93f5c9f7c8ac96ebad7b7c968273",
+  "verifier": "22f3144b6b7a93f5c9f7c8ac96ebad7b7c968273",
+  "fullWindows": {
+    "id": 47678718331,
+    "url": "https://github.com/zhshenry/ai-bot/actions/runs/47678718331",
+    "attempt": 1,
+    "event": "workflow_dispatch",
+    "status": "success",
+    "runtime": "win22-20261129.381.1-X64-24.22.3",
+    "passed": 39073,
+    "failed": 0,
+    "skipped": 1062,
+    "todo": 3,
+    "originalReportBytes": 14297592,
+    "artifacts": [
+      {
+        "id": 16001100850,
+        "name": "ai-bot-vitest-2-22f3144b6b7a93f5c9f7c8ac96ebad7b7c968273-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:0aa35beba7cb308058944476e2b28ab4cfabc6bcc198046b1412d7456e91661e",
+        "size": 224859
+      },
+      {
+        "id": 16000911748,
+        "name": "ai-bot-vitest-6-22f3144b6b7a93f5c9f7c8ac96ebad7b7c968273-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:95dbd466fb1829ca20d9a6377c07cb00a14752fcacb80d70673b117207bde6bb",
+        "size": 192661
+      },
+      {
+        "id": 16000773133,
+        "name": "ai-bot-vitest-8-22f3144b6b7a93f5c9f7c8ac96ebad7b7c968273-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:d21c36728a51c5e0a247c3c748b7fe6471f7c9e5a64c7e1eef483f9d348bc138",
+        "size": 252542
+      },
+      {
+        "id": 16000715404,
+        "name": "control-ai-bot-ui-shard-2",
+        "digest": "sha256:91b3ade32286e977f77884337446fc9802f6cb16784869075e2c4f74ca6fde59",
+        "size": 307550
+      },
+      {
+        "id": 16000589061,
+        "name": "ai-bot-vitest-4-22f3144b6b7a93f5c9f7c8ac96ebad7b7c968273-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:70ba47fc4eba4ab7b18586b25e8d8876da155151121ee90a595cf10cf2774570",
+        "size": 228377
+      },
+      {
+        "id": 16000419154,
+        "name": "ai-bot-vitest-3-22f3144b6b7a93f5c9f7c8ac96ebad7b7c968273-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:81c740da41cd5c7bb539065fb6ae23dea205816a3e48ddf906dacef9661dae93",
+        "size": 247426
+      },
+      {
+        "id": 16000412592,
+        "name": "ai-bot-vitest-5-22f3144b6b7a93f5c9f7c8ac96ebad7b7c968273-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:4f8a3811946386feea4ada5ed952ed3323f8d433145c6bd653f6ef0d957f9698",
+        "size": 221488
+      },
+      {
+        "id": 16000319226,
+        "name": "ai-bot-vitest-7-22f3144b6b7a93f5c9f7c8ac96ebad7b7c968273-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:fbeab32e25418665dabc384145c70697c17da40de784d2a9d03a5180149d2f27",
+        "size": 258123
+      },
+      {
+        "id": 16000258258,
+        "name": "ai-bot-vitest-1-22f3144b6b7a93f5c9f7c8ac96ebad7b7c968273-1-win22-20261129.381.1-X64-24.22.3",
+        "digest": "sha256:80eae2e3e91c6105d0e9365166bffafdf4ea571085af8c40d963d9bcc0a4474a",
+        "size": 223146
+      },
+      {
+        "id": 15999793544,
+        "name": "control-ai-bot-ui-shard-3",
+        "digest": "sha256:9f3192a4437582bffbe0fba9a2e7d327a3905e5da53a8bcb323d9a37e8abf379",
+        "size": 530856
+      },
+      {
+        "id": 15999493233,
+        "name": "control-ai-bot-ui-shard-1",
+        "digest": "sha256:83c185505e89e9561eaf5110d1a3abdb0898636da4c593b5936277c5bba7b703",
+        "size": 61376
+      }
+    ]
+  },
+  "electron": {
+    "job": 146175295277,
+    "passed": 1794,
+    "failed": 0,
+    "skipped": 31
+  },
+  "renderer": {
+    "passed": 18,
+    "failed": 0
+  },
+  "draft": {
+    "runId": 47682849537,
+    "fileGuardChecks": 3,
+    "status": "passed",
+    "attempt": 1,
+    "installedChecks": 5,
+    "jobId": 146187645078
+  },
+  "public": {
+    "runId": 47683500342,
+    "fileGuardChecks": 3,
+    "status": "passed",
+    "attempt": 1,
+    "installedChecks": 5,
+    "jobId": 146189741458
+  },
+  "upgrades": [
+    {
+      "runId": 47683504433,
+      "jobId": 146189752955,
+      "attempt": 1,
+      "oldVersion": "0.2.3-rc.2",
+      "status": "passed",
+      "checks": 6,
+      "automaticRestart": {
+        "pid": 7364,
+        "version": "0.2.3-rc.3"
+      },
+      "reportSha256": "c9f86ac4907017e7d22c22e19de3fadd9b423812b431aa1e0f3209cffeb98b11"
+    },
+    {
+      "runId": 47683508222,
+      "jobId": 146189766092,
+      "attempt": 1,
+      "oldVersion": "0.2.2",
+      "status": "passed",
+      "checks": 6,
+      "automaticRestart": {
+        "version": "0.2.3-rc.3",
+        "pid": 7588
+      },
+      "reportSha256": "5440577800780f3a604b76cb8f0b255f321fc4cd5377daa20c9387e7c899541a"
+    }
+  ],
+  "installerSha256": "b16dae31c116e6df01275e9560d25b86a2609fadffce900faa618f303df56a61",
+  "bundleSha256": "40cb4a7e09a919a4710be4410b451b95f0e0e5b0f7013d13532d5f46c54e4e1c",
+  "fileGuardSha256": "defa73912be3f6fa3506ef494164f8fc5e67808ee9dbc8054096111b1c9c59d6",
+  "stableLatest": "v0.2.2",
+  "originalReleasesAndTagsPreserved": 7,
+  "installerBuilds": 1,
+  "uploadTransportFailures": 1
+}

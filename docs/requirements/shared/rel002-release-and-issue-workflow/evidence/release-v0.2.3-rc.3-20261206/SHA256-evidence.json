@@ -1,0 +1,202 @@
+[
+  {
+    "file": "build/artifact-hashes.json",
+    "bytes": 332,
+    "sha256": "4b013d1dbf3d9433aeddf5024e42b476d985d4fe4e61b5831208cb5916fb91c3"
+  },
+  {
+    "file": "build/file-guard-local.json",
+    "bytes": 183,
+    "sha256": "b65b0cb625d351294ef7f8b9e6d8a7e384efb4b3d4c1a2cad1a283d301dc8848"
+  },
+  {
+    "file": "candidate-proof.json",
+    "bytes": 3858,
+    "sha256": "75803d2ada72517fb000ecb872b9d4a9e64b2555759954946dd16bb1d5bf1903"
+  },
+  {
+    "file": "ci/electron-tap-excerpt.log",
+    "bytes": 549,
+    "sha256": "922c13758f47c147105fe0caf85f83f3e544605f5718b41e82fc1319cbb0f4a8"
+  },
+  {
+    "file": "ci/renderer-1.json",
+    "bytes": 3424,
+    "sha256": "1106eaba1f25c33ca00a8371bc609418e485cb17df7df606535d2dab68629ad3"
+  },
+  {
+    "file": "ci/renderer-2.json",
+    "bytes": 4659,
+    "sha256": "a324916f94a3ecef405584bf986959a7772948be02157ce2840c404ee5741648"
+  },
+  {
+    "file": "ci/renderer-3.json",
+    "bytes": 1944,
+    "sha256": "a1f0e984e896f7211585f82e79d5bba7ea0a5c11547321ee443bc9de4228c05e"
+  },
+  {
+    "file": "ci/shard-1.json",
+    "bytes": 1627166,
+    "sha256": "d17d6aeb63f4bc461769a9ad2f5a6996cae2281c361beb20106f0b7306925200"
+  },
+  {
+    "file": "ci/shard-2.json",
+    "bytes": 1678825,
+    "sha256": "63c1a4f293f3b399968440b66deaf49eb2cc800129d9c2b39388f187074b9a6a"
+  },
+  {
+    "file": "ci/shard-3.json",
+    "bytes": 1864863,
+    "sha256": "de1ec97eaba73a1e4dddeb5d69d138bb27edf2bc13d4f9d9ba7121fbb9e95ded"
+  },
+  {
+    "file": "ci/shard-4.json",
+    "bytes": 1739056,
+    "sha256": "fd76a834382a7ceb92f684db572a90fbde8cb882160d3a5fa63cdb452b360884"
+  },
+  {
+    "file": "ci/shard-5.json",
+    "bytes": 1600326,
+    "sha256": "948b419c67f491b5700c1c07de4573c795b24ef934e8861433f4688a35ec555b"
+  },
+  {
+    "file": "ci/shard-6.json",
+    "bytes": 1969191,
+    "sha256": "53b4a91a8eaa2ea7740c5e4394ecc78acfd53a508eb1973bd119b8193371d2e6"
+  },
+  {
+    "file": "ci/shard-7.json",
+    "bytes": 1978726,
+    "sha256": "93937a0befaf29dee5d37c3bdbb989b7026a6a658686a61520670ffbd94d64fe"
+  },
+  {
+    "file": "ci/shard-8.json",
+    "bytes": 1839439,
+    "sha256": "d088ff23d81ef2b40284f5e77b3b277d8e17bdead9c34e5d124f08f37cabed2f"
+  },
+  {
+    "file": "draft-download-excerpt.log",
+    "bytes": 902,
+    "sha256": "05eea043190cecbb040936f1302a0570c6d92efe17a6fb606ab8e609d0c9287d"
+  },
+  {
+    "file": "draft-installed/context.json",
+    "bytes": 240,
+    "sha256": "9d4383a1725ad2b721ab14f741cd60da661ecb3bbca22407ac8bcf39e02a4553"
+  },
+  {
+    "file": "draft-installed/installed-acceptance.json",
+    "bytes": 1500,
+    "sha256": "54cdd9e0e0baa5aade51cb4aa02a04e2b1e7e7761d33781bd4005af678264a7d"
+  },
+  {
+    "file": "draft-installed/installed-desktop.log",
+    "bytes": 332,
+    "sha256": "82ac93ee914829a9e6d385da042cee0b8fc29350ee49ff9d037a790379df98ba"
+  },
+  {
+    "file": "draft-installed/installed-shelf.png",
+    "bytes": 17087,
+    "sha256": "71caec9bd4da290ce5c8a328b1dfc525468fcc3e6aa349262c7b809a34a6946e"
+  },
+  {
+    "file": "draft-installed/nsis-auto-start.png",
+    "bytes": 47845,
+    "sha256": "51bcb8b819bede2088840ba24060de12069b3b3c0d11b569feb9ebe55b51ff15"
+  },
+  {
+    "file": "draft-installed/nsis-progress.png",
+    "bytes": 5178,
+    "sha256": "35a5d7c2d4ad193e8a41f5bb0044b98585323cdef0ef6017129f50915b376118"
+  },
+  {
+    "file": "draft-installed/visible-install.json",
+    "bytes": 242,
+    "sha256": "2d90e0b801ddacb9fb26d87e688e39942945a0d293d7de6dbdad6f946bb93cf7"
+  },
+  {
+    "file": "historical-release-checks.json",
+    "bytes": 720,
+    "sha256": "4af6414300f5c79ca210906df0c0daf8d5e9596ba76d1816a5d9a9403b9185c1"
+  },
+  {
+    "file": "historical-tag-checks.json",
+    "bytes": 1231,
+    "sha256": "f9e2f167ee52b3cde39fd6bcf448279d4e123e9c163fd73e8f9781cdb2a1c0f3"
+  },
+  {
+    "file": "native-ui/feedback-preview-zh.png",
+    "bytes": 262685,
+    "sha256": "fe42cbf1118345f9b5730c2a8921a56c2ad044efb384fedbe1674e9cdb9d0312"
+  },
+  {
+    "file": "native-ui/island-feedback-ui.json",
+    "bytes": 18382,
+    "sha256": "c3eb7db82f6e0c47edc290502a87e3fab631c79181e705d44dd8ff6f9b6e5748"
+  },
+  {
+    "file": "native-ui/island-restarted.png",
+    "bytes": 39712,
+    "sha256": "cec6b36b7d7ce841741a8902afecc50a4c811d02a9ec072fff9da7e9b091b1c0"
+  },
+  {
+    "file": "native-ui/island-shelf-en.png",
+    "bytes": 42225,
+    "sha256": "8347406c0227d9d61c6ae92484e676e9276571c95e1bcc13c7256fe681dfbbcf"
+  },
+  {
+    "file": "public-download-excerpt.log",
+    "bytes": 887,
+    "sha256": "75a41bcb94d0e4541eb3a4e693436a1f8ae84b4a88d6d13d12fe3472247ccab8"
+  },
+  {
+    "file": "public-installed/context.json",
+    "bytes": 240,
+    "sha256": "bc007df4029606ede247e342952bd2ea737a5465625ecc0a709b4699e5ed5d12"
+  },
+  {
+    "file": "public-installed/installed-acceptance.json",
+    "bytes": 1504,
+    "sha256": "3790b1048ced15505e26d2cfdfa17d9959d1f49f9fa88087922cd93745d6022f"
+  },
+  {
+    "file": "public-installed/installed-desktop.log",
+    "bytes": 332,
+    "sha256": "a5aa092a6ef615a2b5af24d733a749ea68284cd62651450d3a0f7c5222577186"
+  },
+  {
+    "file": "public-installed/installed-shelf.png",
+    "bytes": 17030,
+    "sha256": "64bae4c9b4d9b5d5a5a3315420931ab9f1b932ecf758be451aa9a2d177eec6b4"
+  },
+  {
+    "file": "public-installed/nsis-auto-start.png",
+    "bytes": 47843,
+    "sha256": "10bff0fdaf330f96ed05744cab1e52de55b71f68f5f7432bc9306c3d01283f9d"
+  },
+  {
+    "file": "public-installed/nsis-progress.png",
+    "bytes": 3987,
+    "sha256": "c45a28fcbb6498a1d69c06774eb50851c1f062e642d8eca4a2920c91aad2f9b5"
+  },
+  {
+    "file": "public-installed/visible-install.json",
+    "bytes": 242,
+    "sha256": "123095bfb06173824865e3ede34f274a080f1a48a39a804c8322778adfa4a681"
+  },
+  {
+    "file": "release-proof.json",
+    "bytes": 5205,
+    "sha256": "dcdc118bdd57b5960c0b8431443fd529c32ffbbee39b54cd7548707e84e8d111"
+  },
+  {
+    "file": "upgrade-from-rc2/upgrade.json",
+    "bytes": 975,
+    "sha256": "c9f86ac4907017e7d22c22e19de3fadd9b423812b431aa1e0f3209cffeb98b11"
+  },
+  {
+    "file": "upgrade-from-stable/upgrade.json",
+    "bytes": 970,
+    "sha256": "5440577800780f3a604b76cb8f0b255f321fc4cd5377daa20c9387e7c899541a"
+  }
+]

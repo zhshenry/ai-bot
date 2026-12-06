@@ -1,0 +1,534 @@
+{
+  "status": "passed",
+  "scope": "isolated development Electron + built renderer + repository fake model",
+  "checks": [
+    "Workbench top and side sizes, both dock selectors, ring assistant and return to main",
+    "legacy workspace language matches the island before a desktop choice exists",
+    "separate mascot and hover hit targets, Escape collapse and pin",
+    "real file drag-in, file reference and note create/read",
+    "note edit keeps ID, delete/cancel works, clearing references preserves the real file",
+    "sticky draft survives renderer reload",
+    "inline unsaved note confirmation preserves draft",
+    "assistant Chat and pending Messages tabs",
+    "open assistant welcome and composer follow desktop language switches",
+    "same main Bot, same thread, reply visible in both windows, separate unsent drafts",
+    "conversation menu folds and reveals earlier messages while the main transcript stays visible",
+    "real feedback form preview, redaction, local history; no send",
+    "English and Chinese follow desktop language",
+    "side dock preserves controls without horizontal overflow",
+    "dark skin and reduced-motion layout",
+    "gear opens island display, hover, motion and fullscreen preferences",
+    "animated side collapse and expansion, header close synchronizes the main switch and preserves the shelf",
+    "full Electron restart preserves file references, note identity, edited content, unsent draft and dock preferences"
+  ],
+  "limitations": [
+    "Browser plugin unavailable; actual Electron windows driven through loopback DevTools",
+    "No live feedback submission, WeLink send, production deployment or release",
+    "No Linux desktop or installed package in this local run"
+  ],
+  "geometry": {
+    "top": {
+      ".desktop-island": {
+        "x": 0,
+        "y": 0,
+        "w": 580,
+        "h": 270,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "14px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-header": {
+        "x": 0,
+        "y": 0,
+        "w": 580,
+        "h": 40,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "14px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-header time": {
+        "x": 233.8828125,
+        "y": 9.921875,
+        "w": 112.234375,
+        "h": 20.1484375,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "13px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-header-actions": {
+        "x": 433,
+        "y": 4,
+        "w": 131,
+        "h": 32,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "14px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-mascot-entry": {
+        "x": 28,
+        "y": 6,
+        "w": 28,
+        "h": 28,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "13px",
+        "radius": "999px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-mascot-entry .island-mascot": {
+        "x": 30,
+        "y": 8,
+        "w": 24,
+        "h": 24,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "13px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-page": {
+        "x": 12,
+        "y": 40,
+        "w": 556,
+        "h": 190,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "14px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-files": {
+        "x": 24,
+        "y": 44,
+        "w": 258,
+        "h": 182,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "14px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-notes": {
+        "x": 298,
+        "y": 44,
+        "w": 258,
+        "h": 182,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "14px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-shelf-head h2": {
+        "x": 24,
+        "y": 45.921875,
+        "w": 26.34375,
+        "h": 20.1484375,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(165, 171, 181)",
+        "font": "13px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-note-editor textarea": {
+        "x": 307,
+        "y": 81,
+        "w": 240,
+        "h": 36,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "12px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-note-editor .primary": {
+        "x": 495,
+        "y": 121,
+        "w": 52,
+        "h": 24,
+        "bg": "rgb(118, 174, 255)",
+        "color": "rgb(9, 10, 12)",
+        "font": "11px",
+        "radius": "999px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-tab-indicator": {
+        "x": 251.2421875,
+        "y": 235,
+        "w": 77.5078125,
+        "h": 28,
+        "bg": "rgb(32, 51, 79)",
+        "color": "rgb(118, 174, 255)",
+        "font": "13px",
+        "radius": "999px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      }
+    },
+    "left": {
+      ".desktop-island": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 560,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "14px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-header": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 64,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "14px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-header time": {
+        "x": 173,
+        "y": 42,
+        "w": 131,
+        "h": 18,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "11px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-header-actions": {
+        "x": 173,
+        "y": 8,
+        "w": 131,
+        "h": 32,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "14px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-mascot-entry": {
+        "x": 16,
+        "y": 10,
+        "w": 28,
+        "h": 28,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "13px",
+        "radius": "999px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-mascot-entry .island-mascot": {
+        "x": 18,
+        "y": 12,
+        "w": 24,
+        "h": 24,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "13px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-page": {
+        "x": 16,
+        "y": 64,
+        "w": 288,
+        "h": 429.953125,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "14px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-files": {
+        "x": 16,
+        "y": 72,
+        "w": 288,
+        "h": 176,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "14px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-notes": {
+        "x": 16,
+        "y": 260,
+        "w": 288,
+        "h": 225.953125,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "14px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-shelf-head h2": {
+        "x": 16,
+        "y": 73.921875,
+        "w": 26.34375,
+        "h": 20.1484375,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(165, 171, 181)",
+        "font": "13px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-note-editor textarea": {
+        "x": 25,
+        "y": 297,
+        "w": 270,
+        "h": 36,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "12px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-note-editor .primary": {
+        "x": 243,
+        "y": 337,
+        "w": 52,
+        "h": 24,
+        "bg": "rgb(118, 174, 255)",
+        "color": "rgb(9, 10, 12)",
+        "font": "11px",
+        "radius": "999px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-tab-indicator": {
+        "x": 12,
+        "y": 501.953125,
+        "w": 296,
+        "h": 46.046875,
+        "bg": "rgb(32, 51, 79)",
+        "color": "rgb(118, 174, 255)",
+        "font": "11px",
+        "radius": "14px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      }
+    },
+    "right": {
+      ".desktop-island": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 560,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "14px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-header": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 64,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "14px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-header time": {
+        "x": 173,
+        "y": 42,
+        "w": 131,
+        "h": 18,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "11px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-header-actions": {
+        "x": 173,
+        "y": 8,
+        "w": 131,
+        "h": 32,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "14px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-mascot-entry": {
+        "x": 16,
+        "y": 10,
+        "w": 28,
+        "h": 28,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "13px",
+        "radius": "999px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-mascot-entry .island-mascot": {
+        "x": 18,
+        "y": 12,
+        "w": 24,
+        "h": 24,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "13px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-page": {
+        "x": 16,
+        "y": 64,
+        "w": 288,
+        "h": 429.953125,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "14px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-files": {
+        "x": 16,
+        "y": 72,
+        "w": 288,
+        "h": 176,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "14px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-notes": {
+        "x": 16,
+        "y": 260,
+        "w": 288,
+        "h": 225.953125,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "14px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-shelf-head h2": {
+        "x": 16,
+        "y": 73.921875,
+        "w": 26.34375,
+        "h": 20.1484375,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(165, 171, 181)",
+        "font": "13px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-note-editor textarea": {
+        "x": 25,
+        "y": 297,
+        "w": 270,
+        "h": 36,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "12px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-note-editor .primary": {
+        "x": 243,
+        "y": 337,
+        "w": 52,
+        "h": 24,
+        "bg": "rgb(118, 174, 255)",
+        "color": "rgb(9, 10, 12)",
+        "font": "11px",
+        "radius": "999px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-tab-indicator": {
+        "x": 12,
+        "y": 501.953125,
+        "w": 296,
+        "h": 46.046875,
+        "bg": "rgb(32, 51, 79)",
+        "color": "rgb(118, 174, 255)",
+        "font": "11px",
+        "radius": "14px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      }
+    },
+    "chat": {
+      ".island-assistant-header": {
+        "x": 1,
+        "y": 1,
+        "w": 398,
+        "h": 48,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "14px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-assistant-header h1": {
+        "x": 57,
+        "y": 15.046875,
+        "w": 186.9296875,
+        "h": 27.8984375,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "18px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-assistant-tabs": {
+        "x": 17,
+        "y": 49,
+        "w": 366,
+        "h": 41,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "14px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      ".island-assistant-conversation": {
+        "x": 1,
+        "y": 90,
+        "w": 398,
+        "h": 519,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "14px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      "[data-look=composer]": {
+        "x": 11,
+        "y": 500,
+        "w": 378,
+        "h": 99,
+        "bg": "rgb(27, 29, 33)",
+        "color": "rgb(245, 246, 248)",
+        "font": "14px",
+        "radius": "17px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      },
+      "textarea": {
+        "x": 24,
+        "y": 509,
+        "w": 352,
+        "h": 50,
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(245, 246, 248)",
+        "font": "14px",
+        "radius": "0px",
+        "family": "Bahnschrift, \"Segoe UI Variable Text\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif"
+      }
+    }
+  }
+}
