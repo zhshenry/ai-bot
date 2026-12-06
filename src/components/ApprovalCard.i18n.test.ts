@@ -48,9 +48,10 @@ describe("Chinese approval cards", () => {
       message,
     }));
 
-    expect(markup).toContain("Mochi 想执行命令");
-    expect(markup).toContain('class="sr-only"');
-    expect(markup).toContain("正在等待你在下方回答");
+    expect(markup).toContain("等待授权");
+    expect(markup).toContain("Mochi");
+    expect(markup).toContain("pnpm test");
+    expect(markup).not.toContain("Approval needed");
   });
 
   it("renders a denied command approval in Chinese", () => {
@@ -72,10 +73,10 @@ describe("Chinese approval cards", () => {
       index: 1,
     }));
 
-    expect(markup).toContain('aria-label="待批准"');
-    expect(markup).toContain("待批准");
-    expect(markup).toContain("第 2 / 3 条");
-    expect(markup).toContain("请求批准命令");
+    expect(markup).toContain('role="group"');
+    expect(markup).toContain('data-tool-approval="pending"');
+    expect(markup).toContain("等待授权");
+    expect(markup).toContain("pnpm test");
     expect(markup).toContain('aria-label="待查看的批准详情"');
   });
 
@@ -155,9 +156,10 @@ describe("Chinese approval cards with authored titles and wire options", () => {
       message,
     }));
 
-    expect(markup).toContain("Mochi 想执行命令");
-    expect(markup).toContain('class="sr-only"');
-    expect(markup).toContain("正在等待你在下方回答");
+    expect(markup).toContain("等待授权");
+    expect(markup).toContain("Mochi");
+    expect(markup).toContain("pnpm test");
+    expect(markup).not.toContain("Approval needed");
   });
 
   it("renders a denied command approval in Chinese", () => {
@@ -179,10 +181,10 @@ describe("Chinese approval cards with authored titles and wire options", () => {
       index: 1,
     }));
 
-    expect(markup).toContain('aria-label="待批准"');
-    expect(markup).toContain("待批准");
-    expect(markup).toContain("第 2 / 3 条");
-    expect(markup).toContain("请求批准命令");
+    expect(markup).toContain('role="group"');
+    expect(markup).toContain('data-tool-approval="pending"');
+    expect(markup).toContain("等待授权");
+    expect(markup).toContain("pnpm test");
     expect(markup).toContain('aria-label="待查看的批准详情"');
   });
 

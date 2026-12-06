@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { useStore, type Bot, type Message } from "@/state/store";
+import type { Bot, Message } from "@/state/store";
+import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { ApprovalCard } from "./ApprovalCard";
 import { HelperIntro } from "./HelperIntro";
 import { MessageBoundary } from "./MessageBoundary";
@@ -14,11 +15,11 @@ import { isToolApproval, toolApprovalPurpose } from "@/lib/tool-approvals";
 import { pendingApprovals, PendingApprovalActions, type Pending } from "./PendingApproval";
 
 function InlineToolApproval({ pending, bot, threadId, purpose }: { pending: Pending; bot?: Asker; threadId: string; purpose?: string }) {
-  const { state, dispatch } = useStore();
-  const owner = state.bots.find((one) => one.id === pending.message.from?.botId) ?? state.bots.find((one) => one.threadId === threadId || one.tasks?.some((task) => task.threadId === threadId));
-  const group = state.groups.find((one) => one.threadId === threadId);
+  const dispatch = useStoreDispatch();
+  const owner = useStoreSelector((state) => state.bots.find((one) => one.id === pending.message.from?.botId) ?? state.bots.find((one) => one.threadId === threadId || one.tasks?.some((task) => task.threadId === threadId)));
+  const groupId = useStoreSelector((state) => state.groups.find((one) => one.threadId === threadId)?.id);
   const cancel = () => {
-    if (group) dispatch({ type: "interruptGroup", groupId: group.id, threadId });
+    if (groupId) dispatch({ type: "interruptGroup", groupId, threadId });
     else if (owner) dispatch({ type: "interrupt", botId: owner.id, threadId });
   };
   return <ToolApprovalCard messages={[pending.message]} bot={bot} purpose={purpose}

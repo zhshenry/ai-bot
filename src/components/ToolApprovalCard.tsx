@@ -8,6 +8,7 @@ import { fileApprovalTargets, toolApprovalState } from "@/lib/tool-approvals";
 import { approvalDetailText } from "@/lib/approval-summary";
 import { yourComputerAsk } from "@/lib/your-computer";
 import { cn } from "@/lib/cn";
+import { useCloudGuest } from "@/lib/cloud-guest";
 import { BotAvatar } from "./Avatar";
 import type { Asker } from "./AskCard";
 import { ELEVATED_CARD } from "./elevated";
@@ -38,7 +39,7 @@ function ToolRecord({ message }: { message: Message }) {
     {open && <div id={id} className="pb-2">
       <p className="text-[12px] leading-5 text-ink-secondary">{t("toolApproval.original")}</p>
       <pre tabIndex={0} aria-label={t("toolApproval.original")} className="max-h-60 overflow-auto whitespace-pre-wrap font-mono text-[12px] leading-[18px] text-ink-secondary [overflow-wrap:anywhere]">
-        {`${t("toolApproval.tool", { tool: actionTool(message) ?? "" })}\n${approvalDetailText(card)}`}
+        {`${t("toolApproval.tool", { tool: actionTool(message) ?? "" })}\n${card.commandAllowlist?.command ?? approvalDetailText(card)}`}
       </pre>
     </div>}
   </div>;
@@ -63,7 +64,8 @@ export function ToolApprovalCard({ messages, bot, name, purpose, actions, more }
   const tools = computer ? messages.filter((one) => !one.card?.yourComputer) : messages;
   const denied = tools.filter((one) => toolApprovalState(one.card!) === "denied").length;
   const incomplete = tools.filter((one) => ["expired", "cancelled"].includes(toolApprovalState(one.card!))).length;
-  const detail = approvalDetailText(card);
+  const guest = useCloudGuest();
+  const detail = card.commandAllowlist?.command ?? approvalDetailText(card);
   const fileTargets = tools.flatMap(message => fileApprovalTargets(actionTool(message), approvalDetailText(message.card!)));
   const namedPlace = card.yourComputer?.app || card.yourComputer?.site || card.yourComputer?.files;
   const held = tFromServer(card.heldCode, card.held);
@@ -94,6 +96,7 @@ export function ToolApprovalCard({ messages, bot, name, purpose, actions, more }
     </div>}
     {pending && !computer && detail && fileTargets.length === 0 && <pre tabIndex={0} aria-label={t("approval.aria.reviewDetails")} className="mt-3 max-h-48 overflow-auto whitespace-pre-wrap text-[13px] leading-5 [overflow-wrap:anywhere]">{detail}</pre>}
     {pending && held && <p className="mt-2 break-words text-[13px] text-warning">{held}</p>}
+    {pending && guest && <p data-cloud-guest-note className="mt-2 text-[13px] text-ink-secondary">{t("chat.cloudGuest.ownerApproves")}</p>}
     {via && <p className="mt-2 text-[12px] text-ink-secondary">{t(via === "call" ? "approval.status.byVoice" : "approval.status.byReaction")}</p>}
     {pending && fileTargets.length > 0 && <div className="mt-3 text-[13px] leading-5">
       <p className="text-ink-secondary">{t("toolApproval.files", { count: fileTargets.length })}</p>
