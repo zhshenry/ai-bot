@@ -65,7 +65,7 @@ const driver = (env: Record<string, string> = {}) =>
 
 async function thisComputer(home: string, files: boolean) {
   const gate = await controlServer(home);
-  const gated = gatedLocalComputer(driver(), gate.control);
+  const gated = gatedLocalComputer(driver({ AI_BOT_PROTECTED_DATA_DIR: join(realpathSync.native(home), ".fixture-data") }), gate.control);
   const connection = files ? withHostFiles(gated) : gated;
   const child: ChildProcess = spawn(connection.command, connection.args, {
     env: { ...process.env, ...connection.env, HOME: home, USERPROFILE: home, AI_BOT_EXTRA_PATH: dirname(process.execPath) },
