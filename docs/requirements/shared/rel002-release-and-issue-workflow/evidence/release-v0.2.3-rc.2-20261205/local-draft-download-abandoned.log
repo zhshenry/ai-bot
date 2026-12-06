@@ -1,0 +1,7 @@
+
+> ai-bot@0.2.3-rc.2 release:verify-draft C:\Myself\vibe_coding\ai_bot\.aibot-scratch\worktrees\release-v0.2.3-rc.2
+> node scripts/release/publish.mjs --verify-draft
+
+gh.exe 执行失败。
+草稿可用 --upload / --verify-draft / --publish 继续；已发布版本用 pnpm release:verify 只读重试。独立核验远端版本可追加 --remote-only。
+ ELIFECYCLE  Command failed with exit code 1.

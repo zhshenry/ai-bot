@@ -1,0 +1,443 @@
+{
+  "candidate": "b3cf6f905d99fec539fa090018771ba2245ea09d",
+  "releaseId": 470898755,
+  "files": [
+    {
+      "path": "authorization.json",
+      "bytes": 667,
+      "sha256": "d1a1766aeb3f64c25e4814b6e9052c9888bd1ad6a89a597a8c15474afa1e3a01"
+    },
+    {
+      "path": "built-assets.json",
+      "bytes": 1102,
+      "sha256": "b71eccf18d5d6108ee095e64ccccd7729a255e6a40c08bfbca61e89292cefac3"
+    },
+    {
+      "path": "cancelled-duplicate-ci.json",
+      "bytes": 774,
+      "sha256": "3284eee84382e74dc9e8441a07c36c595e2913c6bba2d9b890487898b874d73c"
+    },
+    {
+      "path": "cleanup.json",
+      "bytes": 952,
+      "sha256": "00b77af8c131e9caaf9695d4a1255b098f2aba13cd6ad49c1cdba4c609b06712"
+    },
+    {
+      "path": "coordination-synchronized.json",
+      "bytes": 13663,
+      "sha256": "14cea4733ac5ced6ac8c5b05bea80a272ea7bbbc5cc5f610720097b018b5e504"
+    },
+    {
+      "path": "draft-verify.log",
+      "bytes": 879,
+      "sha256": "d70ba6fd676b3553492355d272505d192642d7c9232b70d90f2262f5ad1d810f"
+    },
+    {
+      "path": "electron-ci.json",
+      "bytes": 1054,
+      "sha256": "573c4c49524ba9468b86f17434386a6197a5ea8d5d4c4e6e3c64e9e0117ad67b"
+    },
+    {
+      "path": "final-documentation.json",
+      "bytes": 3210,
+      "sha256": "796578ad08ce3214c37b40035e66dc6105dd74fe449372eb4a76fb521e746c89"
+    },
+    {
+      "path": "first-renderer-1.json",
+      "bytes": 3964,
+      "sha256": "28582efb97df6759641d5e7d83d4994b677199a70a1b89f1006fe9a67824b194"
+    },
+    {
+      "path": "first-windows-failures.json",
+      "bytes": 19617,
+      "sha256": "9c5910f9e2fcc69861c588e7e33d3e4f91b22dfca2a2a163ea08871e7a168b34"
+    },
+    {
+      "path": "local-draft-download-abandoned.json",
+      "bytes": 218,
+      "sha256": "49b60e091e04851ed25c1141b44d38056f279e7e1b9ff37e8f6b93d20d6b07db"
+    },
+    {
+      "path": "local-draft-download-abandoned.log",
+      "bytes": 412,
+      "sha256": "485115c50a7d39a73e80b40b1a7e4235de8da2ea41fd9b22b63c71c3698c520a"
+    },
+    {
+      "path": "migrated-ui-expectations.json",
+      "bytes": 122669,
+      "sha256": "cb9c02e851d5889f421629b5ae2879b61d01eb30aedeb6acc8b5e7323ad336de"
+    },
+    {
+      "path": "nsis-build-b3cf6f-recovered.log",
+      "bytes": 5282,
+      "sha256": "3ca479da72509a6257d45865a6a0aa5a3def78207a174ed637f93bc9eff27ea9"
+    },
+    {
+      "path": "nsis-build-b3cf6f.log",
+      "bytes": 7305,
+      "sha256": "2db80c4f84e07192af2f5aceff76c778337e2cb1715756785cd3ad1afccba7ff"
+    },
+    {
+      "path": "org-library-after.json",
+      "bytes": 2801,
+      "sha256": "b5ea7b8765053a5dd0102fe071876dc807fc3b80eaf6bfd449ba7a2085051459"
+    },
+    {
+      "path": "org-library-pinned-after.json",
+      "bytes": 1109,
+      "sha256": "9676feeab4408b75c1d129cdbed2a48e25c24b923db533ef8f4e28f7123454fb"
+    },
+    {
+      "path": "original-releases-preserved.json",
+      "bytes": 5990,
+      "sha256": "d2c5d7b2bab4f9d967197fcf6b7fb4dcdf052b0d9cc812bf1fc036dbd4ad29b5"
+    },
+    {
+      "path": "packaging-recovery.json",
+      "bytes": 590,
+      "sha256": "3ae210ae5c6c5a52302d4a5fea40fdb981a969af04f08874c92ed2e48224452b"
+    },
+    {
+      "path": "public-verify.log",
+      "bytes": 864,
+      "sha256": "2b3065a4979dd8b5a2f19069d1c835b807f3eaad9df8502df4ceed58b0a32d30"
+    },
+    {
+      "path": "publish.log",
+      "bytes": 185,
+      "sha256": "c67b6b9629aa7749ac4ea82463463b67e20075840620cc68e564f2c6cb658a36"
+    },
+    {
+      "path": "published-release.json",
+      "bytes": 1444,
+      "sha256": "d64e408045e077c5bcf1333fc7ef75999a0a15d13b795a332000806d54641310"
+    },
+    {
+      "path": "second-ci-summary.json",
+      "bytes": 3333,
+      "sha256": "c9288208b3992b246382d9585f105e054c1f17c73b913c6d59fa8bdf1e8e5fe6"
+    },
+    {
+      "path": "upgrade-from-rc1.json",
+      "bytes": 975,
+      "sha256": "b8d93db89c1ff4bd343c3720addba6395e78c931f0ac902cf3396eb781c49352"
+    },
+    {
+      "path": "upgrade-from-stable.json",
+      "bytes": 970,
+      "sha256": "94bec4e4f42fd6f452c688fb6f57ebc12ef465c49629813279ae867e6028348a"
+    },
+    {
+      "path": "windows-ci-context.json",
+      "bytes": 6518,
+      "sha256": "716af15ad188942e9edf330480ef3bd76f4779a5b9878cee9e65c899803ea5b5"
+    },
+    {
+      "path": "windows-ci-summary.json",
+      "bytes": 2321,
+      "sha256": "5abc431f5079b0113302b80e44ffb5a2d570a01f8424bf37fa69a6487cb7523f"
+    },
+    {
+      "path": "installed/context.json",
+      "bytes": 240,
+      "sha256": "e7c9b23f89b3e3b44482483ee9d837daa0183777d8240190941cb3108d2ec5b4"
+    },
+    {
+      "path": "installed/installed-acceptance.json",
+      "bytes": 1180,
+      "sha256": "01b67352c88401d003e6bc02e85500007bb87bc9bb0a07df5b2c230a62048567"
+    },
+    {
+      "path": "installed/installed-desktop.log",
+      "bytes": 360,
+      "sha256": "e2f099b05058eaf2710d525df923b8c42ae4e0170c56e4e0659af23eded657f6"
+    },
+    {
+      "path": "installed/installed-shelf.png",
+      "bytes": 17164,
+      "sha256": "9355358ab69f8c978a89b334c98cfc5cf9e200b69c26279ea49df39d0cf79826"
+    },
+    {
+      "path": "installed/nsis-auto-start.png",
+      "bytes": 47924,
+      "sha256": "e896de8203a6dd6023c387d57cec394310700d30d7152740ce0dae30b331edc9"
+    },
+    {
+      "path": "installed/nsis-progress.png",
+      "bytes": 3987,
+      "sha256": "c45a28fcbb6498a1d69c06774eb50851c1f062e642d8eca4a2920c91aad2f9b5"
+    },
+    {
+      "path": "installed/visible-install.json",
+      "bytes": 242,
+      "sha256": "a37df0a46742fd08b10a6683708f9fae5a56350465908368996d3c004a11a1e3"
+    },
+    {
+      "path": "native-ui/feedback-preview-en.png",
+      "bytes": 274356,
+      "sha256": "159b97f9c6c9c83611175d01eed70a0222928466732d69957faa2bcfde4ef651"
+    },
+    {
+      "path": "native-ui/feedback-preview-zh.png",
+      "bytes": 263530,
+      "sha256": "9618ae9923043f03bf84794667db64aa85a03ae8ebe29d896147af7e026de0b8"
+    },
+    {
+      "path": "native-ui/island-assistant-zh.png",
+      "bytes": 80991,
+      "sha256": "a0b52ca57c60981cb101821d4cf11371a18418e2cb830c1a2937999f851d3875"
+    },
+    {
+      "path": "native-ui/island-collapsed-en.png",
+      "bytes": 13027,
+      "sha256": "9cd70a61e083af1eae455d1cd00f5551aa0a7bbdce0a5099bb23af91b508ef58"
+    },
+    {
+      "path": "native-ui/island-empty-en.png",
+      "bytes": 35430,
+      "sha256": "5fdf7638be783606777a9dd1c090e80195083b5d6b3bf3034764bbad30e9ae53"
+    },
+    {
+      "path": "native-ui/island-feedback-ui.json",
+      "bytes": 18382,
+      "sha256": "db9a33c210b68b702655db51c69e42878e014e421afc7a467533bda0f6db13d2"
+    },
+    {
+      "path": "native-ui/island-left-zh.png",
+      "bytes": 43404,
+      "sha256": "9dfdc9d933c9ebbcf516e31af2352183a8a2be64cae92454d951d6400c83dce6"
+    },
+    {
+      "path": "native-ui/island-main-bot-chat.png",
+      "bytes": 63753,
+      "sha256": "65d0b350a656067a94dbee55a357a2a565dc23e65a827b77a3ece9409822844e"
+    },
+    {
+      "path": "native-ui/island-messages-pending.png",
+      "bytes": 45932,
+      "sha256": "4fed152786c6ecd0719e0e359df8ae5f4beba436b08638dcd7fa0035fed89642"
+    },
+    {
+      "path": "native-ui/island-pending-zh.png",
+      "bytes": 41813,
+      "sha256": "8487f3a7074de7fa458cf16541eed6e84c978f88eb74c3cc4ee200fae23da73e"
+    },
+    {
+      "path": "native-ui/island-restarted.png",
+      "bytes": 40056,
+      "sha256": "71550a11fdd54a43f022e7196098b1ad5de51c8344bd026632f49b267dbfe9e7"
+    },
+    {
+      "path": "native-ui/island-right-zh.png",
+      "bytes": 43593,
+      "sha256": "c118dd57418b67a6aa9611fac7569d04828f51a6733f92b14fa66a713044f55c"
+    },
+    {
+      "path": "native-ui/island-shelf-en.png",
+      "bytes": 42435,
+      "sha256": "c8d366f22c32ffabfb6a4141ef4cf000ad64a32dbb0044ae92894addb3cb9dcb"
+    },
+    {
+      "path": "native-ui/island-side-dark.png",
+      "bytes": 44407,
+      "sha256": "73a017fa925e3e35d514557c29c0f2b3a9a3511ce5dbc5da5e5716f2ad5b9d11"
+    },
+    {
+      "path": "native-ui/island-side-shelf.png",
+      "bytes": 44407,
+      "sha256": "73a017fa925e3e35d514557c29c0f2b3a9a3511ce5dbc5da5e5716f2ad5b9d11"
+    },
+    {
+      "path": "native-ui/island-top-zh.png",
+      "bytes": 43728,
+      "sha256": "f84038994d4ce054bdc12bacfd3a84348b80a6e4b9ac8cf0265a5c34a212fedc"
+    },
+    {
+      "path": "native-ui/island-ui-restarted.log",
+      "bytes": 333,
+      "sha256": "fc408c26249018261526aa03865df6aa84c2801bb5952f443eeba8e70e7c9c7b"
+    },
+    {
+      "path": "native-ui/island-ui.log",
+      "bytes": 1281,
+      "sha256": "8592c301429e1666305069110f14c252cd3c05e025047773d407b501642c07ea"
+    },
+    {
+      "path": "public/context.json",
+      "bytes": 240,
+      "sha256": "86617a37e1ded0b373e5e9d5ab741a1bbbd17bafdffed92555b35e5f64cd00d7"
+    },
+    {
+      "path": "public/installed-acceptance.json",
+      "bytes": 1184,
+      "sha256": "519c4b510a30e56751a4a4bb9abc7e300a3915989042f10706e84c0dd5d3bd7f"
+    },
+    {
+      "path": "public/installed-desktop.log",
+      "bytes": 331,
+      "sha256": "d0b89b93bd44a0c31d2167f2e0bf1aee0dc9d4403da2d4b015408a8b6d921559"
+    },
+    {
+      "path": "public/installed-shelf.png",
+      "bytes": 19678,
+      "sha256": "2ff25f16632e63d8ed522b50f5cd4ede3a95f5da39b3a4267d00284213f78406"
+    },
+    {
+      "path": "public/nsis-auto-start.png",
+      "bytes": 47895,
+      "sha256": "3e9a695ced2c53260606a34d9fdfce13997cb9a10f36c520e003f4c975911529"
+    },
+    {
+      "path": "public/nsis-progress.png",
+      "bytes": 3987,
+      "sha256": "c45a28fcbb6498a1d69c06774eb50851c1f062e642d8eca4a2920c91aad2f9b5"
+    },
+    {
+      "path": "public/visible-install.json",
+      "bytes": 242,
+      "sha256": "fbe9a8ff9358b67d525610c2aec12ab1c1971462fa34b423d9ecd179c8aad469"
+    },
+    {
+      "path": "renderer/control-ai-bot-ui-shard-1/chat-ui.png",
+      "bytes": 62086,
+      "sha256": "cef95a852a5a9624215cafee9ee13bd04b68db26d9af7632ea82f22d78d45b5e"
+    },
+    {
+      "path": "renderer/control-ai-bot-ui-shard-1/renderer-1.json",
+      "bytes": 3415,
+      "sha256": "65d32ec7a794578194b42f0716a29ddc5c0f9c6e68f76dae1df16056daa33be5"
+    },
+    {
+      "path": "renderer/control-ai-bot-ui-shard-2/renderer-2.json",
+      "bytes": 4642,
+      "sha256": "fb581bc0106554941182486c5f3f54a93ea7b642296e201b9df9ac7c6b7080ea"
+    },
+    {
+      "path": "renderer/control-ai-bot-ui-shard-2/thinking-timer-anchored.png",
+      "bytes": 63671,
+      "sha256": "add0d6f0c07c0da0cd78bdbab5e3e130d6b0070236927a0b242c401ae74a015b"
+    },
+    {
+      "path": "renderer/control-ai-bot-ui-shard-2/inline-page-height/flowing.png",
+      "bytes": 60613,
+      "sha256": "6b7535cdb5954d601445ee814ba9c8b7e62b863b9e7c72599d1898cd56cc4c45"
+    },
+    {
+      "path": "renderer/control-ai-bot-ui-shard-2/inline-page-height/heights.json",
+      "bytes": 227,
+      "sha256": "e01288e5d51acaa71e551ccb0407f042e1dc680150fd57c6e272c1ac9b98ada5"
+    },
+    {
+      "path": "renderer/control-ai-bot-ui-shard-2/inline-page-height/map-layer-400.png",
+      "bytes": 63138,
+      "sha256": "1fa46f69878096c1d0586d535b4eaeceaffcaf9a6fc9bfa65a34dfd0ac803481"
+    },
+    {
+      "path": "renderer/control-ai-bot-ui-shard-2/inline-page-height/map-layer.png",
+      "bytes": 66427,
+      "sha256": "66377cce8c1e4b3ec370f5467cabdaeda224b065a75262e650b41babfcacc712"
+    },
+    {
+      "path": "renderer/control-ai-bot-ui-shard-2/inline-page-height/map-percent.png",
+      "bytes": 70086,
+      "sha256": "f14f3ad5c12d67d58ae8b20473495f279f0d13dab5bb25c9c9351ff9dad1bb49"
+    },
+    {
+      "path": "renderer/control-ai-bot-ui-shard-3/renderer-3.json",
+      "bytes": 1936,
+      "sha256": "0c612fb9ab716586ec45e6492367bf970f1503c196d3208c073af969b7ea9823"
+    },
+    {
+      "path": "renderer/control-ai-bot-ui-shard-3/room-pages-clicked-app.png",
+      "bytes": 85316,
+      "sha256": "c9b1d91762804480d0074232dac12259d0d9b3b9d037a54274c5acddd8b36f7e"
+    },
+    {
+      "path": "renderer/control-ai-bot-ui-shard-3/room-pages-clicked-send.png",
+      "bytes": 17718,
+      "sha256": "7ad3bad10df2e5a1dc05c1d884f2314e76d598a82de3bf4a85eef72737c20cb6"
+    },
+    {
+      "path": "renderer/control-ai-bot-ui-shard-3/room-pages-shown.png",
+      "bytes": 83451,
+      "sha256": "c5a94bbc8b61cd8a93e7f222ae2fb4fd329dd86ca4b2bcd5856001cfccce457c"
+    },
+    {
+      "path": "renderer/control-ai-bot-ui-shard-3/mobile-code-blocks/desktop-1100.png",
+      "bytes": 98706,
+      "sha256": "69adaf7be065bdd9452a7722f2391cf78482c9ea246982aa522f153bef14b41f"
+    },
+    {
+      "path": "renderer/control-ai-bot-ui-shard-3/mobile-code-blocks/receipt.json",
+      "bytes": 22736,
+      "sha256": "7c69869e8dcf9468d58f60146cc8897555cc6ebb1125ae30c0abdda5ef134697"
+    },
+    {
+      "path": "renderer/control-ai-bot-ui-shard-3/mobile-code-blocks/touch-320.png",
+      "bytes": 40868,
+      "sha256": "c948dce1a2f56b50db3f49247b66794ef83cb9892fa3163537c88650acf32611"
+    },
+    {
+      "path": "renderer/control-ai-bot-ui-shard-3/mobile-code-blocks/touch-390.png",
+      "bytes": 61116,
+      "sha256": "f1b6fe6ea62a49512c804b92156d1ab4e31d02ec1dbab83bed296df057842c33"
+    },
+    {
+      "path": "renderer/control-ai-bot-ui-shard-3/mobile-code-blocks/touch-844.png",
+      "bytes": 55244,
+      "sha256": "a00708c0cf90d65ddf273a7b61d4c8cca7de388af0b84d4a1327ae417701d44d"
+    },
+    {
+      "path": "renderer/control-ai-bot-ui-shard-3/mobile-code-blocks/wrapped-1.png",
+      "bytes": 55562,
+      "sha256": "410c65913ebca78a4dbf69f43834daaa942b9e87bf8478bdf5959ec632ff1144"
+    },
+    {
+      "path": "renderer/control-ai-bot-ui-shard-3/mobile-code-blocks/wrapped-2.png",
+      "bytes": 56024,
+      "sha256": "789f31f5de364c9ac8bc5d7d250b0a92974ca50d7a396ca441e631bb1bc66a9a"
+    },
+    {
+      "path": "windows/shard-1.json",
+      "bytes": 1496730,
+      "sha256": "764748287d94e08f41c0f8728cde68d76ced705ac36867c938254cc9ab82fc4f"
+    },
+    {
+      "path": "windows/shard-2.json",
+      "bytes": 1780613,
+      "sha256": "f165c064f2bd15c45fea7df1c960fcc32aed151380d25fbfe9c3dca61fe182d4"
+    },
+    {
+      "path": "windows/shard-3.json",
+      "bytes": 1933592,
+      "sha256": "9781cd75b77e21a7ed8f7c1f435aa17feddb8e2a213215a062d39862a3bd2553"
+    },
+    {
+      "path": "windows/shard-4.json",
+      "bytes": 1663097,
+      "sha256": "1799df90fc63d664523cff97d2fadddbad991763f4824e04da6e75cdd8856bb7"
+    },
+    {
+      "path": "windows/shard-5.json",
+      "bytes": 1801851,
+      "sha256": "394cf13ab1a3fc23df9a52dd7cea1c2ce20691d2c07a5dd55ec55be9d4c66106"
+    },
+    {
+      "path": "windows/shard-6.json",
+      "bytes": 1448324,
+      "sha256": "fd426e378ff31dad08e7639baf22ed4803ed2613e982c24003cd3185ec2659d0"
+    },
+    {
+      "path": "windows/shard-7.json",
+      "bytes": 1874887,
+      "sha256": "6b15c5e8ccca80ff798b2f088dc3a548fe080123e0af7f1362e421839280131a"
+    },
+    {
+      "path": "windows/shard-8.json",
+      "bytes": 2260925,
+      "sha256": "479839e2c80e4100e7d09db3034e364379de7ba6dbff0b4dc02ea40f91b7978d"
+    }
+  ],
+  "rawBytes": 16727381.0,
+  "excludesSelf": true
+}

@@ -1,0 +1,20 @@
+{
+  "candidate": "b3cf6f905d99fec539fa090018771ba2245ea09d",
+  "runId": 47541253230,
+  "attempt": 1,
+  "jobId": 145740557404,
+  "passed": 1794,
+  "failed": 0,
+  "skipped": 31,
+  "sourceLines": [
+    "2026-12-05T16:33:34.6162133Z \u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m376 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m12 skipped\u001b[39m\u001b[90m (388)\u001b[39m\r",
+    "2026-12-05T16:33:34.6179323Z \u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m4194 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m115 skipped\u001b[39m\u001b[90m (4309)\u001b[39m\r",
+    "2026-12-05T16:33:34.6366564Z JSON report written to D:/a/ai-bot/ai-bot/.aibot-scratch/verify-evidence/ci-vitest/shard-1.json\r",
+    "2026-12-05T16:34:15.0155077Z ℹ tests 1825\r",
+    "2026-12-05T16:34:15.0155318Z ℹ pass 1794\r",
+    "2026-12-05T16:34:15.0155436Z ℹ fail 0\r",
+    "2026-12-05T16:34:15.0155743Z ℹ skipped 31\r",
+    "2026-12-05T16:34:15.0155859Z ℹ todo 0\r",
+    "2026-12-05T16:34:15.0155990Z ℹ duration_ms 39255.2679\r"
+  ]
+}

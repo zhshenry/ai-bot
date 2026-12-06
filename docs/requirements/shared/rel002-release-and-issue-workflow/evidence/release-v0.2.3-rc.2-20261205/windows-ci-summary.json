@@ -1,0 +1,95 @@
+{
+  "candidate": "b3cf6f905d99fec539fa090018771ba2245ea09d",
+  "runId": 47541253230,
+  "attempt": 1,
+  "runtime": "win22-20261129.381.1-X64-24.22.3",
+  "shards": [
+    {
+      "shard": "shard-1",
+      "passed": 4194,
+      "failed": 0,
+      "pending": 115,
+      "todo": 0,
+      "bytes": 1496730,
+      "sha256": "764748287d94e08f41c0f8728cde68d76ced705ac36867c938254cc9ab82fc4f"
+    },
+    {
+      "shard": "shard-2",
+      "passed": 5261,
+      "failed": 0,
+      "pending": 72,
+      "todo": 3,
+      "bytes": 1780613,
+      "sha256": "f165c064f2bd15c45fea7df1c960fcc32aed151380d25fbfe9c3dca61fe182d4"
+    },
+    {
+      "shard": "shard-3",
+      "passed": 5689,
+      "failed": 0,
+      "pending": 151,
+      "todo": 0,
+      "bytes": 1933592,
+      "sha256": "9781cd75b77e21a7ed8f7c1f435aa17feddb8e2a213215a062d39862a3bd2553"
+    },
+    {
+      "shard": "shard-4",
+      "passed": 4655,
+      "failed": 0,
+      "pending": 120,
+      "todo": 0,
+      "bytes": 1663097,
+      "sha256": "1799df90fc63d664523cff97d2fadddbad991763f4824e04da6e75cdd8856bb7"
+    },
+    {
+      "shard": "shard-5",
+      "passed": 5032,
+      "failed": 0,
+      "pending": 165,
+      "todo": 0,
+      "bytes": 1801851,
+      "sha256": "394cf13ab1a3fc23df9a52dd7cea1c2ce20691d2c07a5dd55ec55be9d4c66106"
+    },
+    {
+      "shard": "shard-6",
+      "passed": 4031,
+      "failed": 0,
+      "pending": 188,
+      "todo": 0,
+      "bytes": 1448324,
+      "sha256": "fd426e378ff31dad08e7639baf22ed4803ed2613e982c24003cd3185ec2659d0"
+    },
+    {
+      "shard": "shard-7",
+      "passed": 5221,
+      "failed": 0,
+      "pending": 130,
+      "todo": 0,
+      "bytes": 1874887,
+      "sha256": "6b15c5e8ccca80ff798b2f088dc3a548fe080123e0af7f1362e421839280131a"
+    },
+    {
+      "shard": "shard-8",
+      "passed": 4869,
+      "failed": 0,
+      "pending": 121,
+      "todo": 0,
+      "bytes": 2260925,
+      "sha256": "479839e2c80e4100e7d09db3034e364379de7ba6dbff0b4dc02ea40f91b7978d"
+    }
+  ],
+  "passed": 38952.0,
+  "failed": 0.0,
+  "pending": 1062.0,
+  "todo": 3.0,
+  "electron": {
+    "passed": 1794,
+    "jobId": 145740557404,
+    "skipped": 31,
+    "failed": 0
+  },
+  "renderer": {
+    "passed": 18,
+    "skipped": 0,
+    "failed": 0
+  }
+}

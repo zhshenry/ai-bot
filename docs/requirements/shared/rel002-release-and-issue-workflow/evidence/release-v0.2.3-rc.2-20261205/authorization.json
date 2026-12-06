@@ -1,0 +1,14 @@
+{
+  "request": "帮我发布rc2",
+  "threadId": "01a23ea0-db02-7252-8340-614f5a9ae5dd",
+  "version": "0.2.3-rc.2",
+  "channel": "prerelease",
+  "publicReleaseAuthorized": true,
+  "initialHead": "f96de2fd2bd064497cc79c282ce3ce769562df33",
+  "scope": "Completed development changes following rc.1; unfinished authorization-card design is not implemented product scope",
+  "crossChatMessagingAuthorized": false,
+  "candidate": "b3cf6f905d99fec539fa090018771ba2245ea09d",
+  "firstCandidate": "e2c61d7b551a733f034d3356dd47cb4a8a586107",
+  "integration": "8cc55a04222da86779063ed61b0e507e9d16e768",
+  "remoteFix": "cab90054246d3c3f4ae8c0a3c9e12d8ed76f866d"
+}

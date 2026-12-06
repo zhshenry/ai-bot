@@ -1,0 +1,39 @@
+{
+  "id": 470898755,
+  "tag": "v0.2.3-rc.2",
+  "htmlUrl": "https://github.com/zhshenry/ai-bot/releases/tag/v0.2.3-rc.2",
+  "draft": false,
+  "prerelease": true,
+  "publishedAt": "2026-12-06T04:50:11Z",
+  "source": "b3cf6f905d99fec539fa090018771ba2245ea09d",
+  "assets": [
+    {
+      "id": 839481473,
+      "name": "AI-Bot-0.2.3-rc.2-setup.exe",
+      "bytes": 257659995,
+      "digest": "sha256:f55eedc5b94c96c2d368e11bd895ce6c85b12723bb251151269866962ace1814",
+      "url": "https://github.com/zhshenry/ai-bot/releases/download/v0.2.3-rc.2/AI-Bot-0.2.3-rc.2-setup.exe"
+    },
+    {
+      "id": 839492272,
+      "name": "AI-Bot-0.2.3-rc.2-setup.exe.blockmap",
+      "bytes": 260467,
+      "digest": "sha256:95073d83447dc8cbceeca15e133c139008fb034803bc853776bdd3513397859d",
+      "url": "https://github.com/zhshenry/ai-bot/releases/download/v0.2.3-rc.2/AI-Bot-0.2.3-rc.2-setup.exe.blockmap"
+    },
+    {
+      "id": 839492577,
+      "name": "latest.yml",
+      "bytes": 356,
+      "digest": "sha256:99c75a3825155f62c57f19c8a882e20b24af441907442bb40de2e10d20312dfa",
+      "url": "https://github.com/zhshenry/ai-bot/releases/download/v0.2.3-rc.2/latest.yml"
+    },
+    {
+      "id": 839492815,
+      "name": "SHA256SUMS.txt",
+      "bytes": 274,
+      "digest": "sha256:4a5e070a24e690791bfdd8261312c19f090782adc8f4eae437dab340b68fadb5",
+      "url": "https://github.com/zhshenry/ai-bot/releases/download/v0.2.3-rc.2/SHA256SUMS.txt"
+    }
+  ]
+}

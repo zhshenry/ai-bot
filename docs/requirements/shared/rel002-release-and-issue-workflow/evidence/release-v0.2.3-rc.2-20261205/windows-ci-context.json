@@ -1,0 +1,222 @@
+{
+  "candidate": "b3cf6f905d99fec539fa090018771ba2245ea09d",
+  "runId": 47541253230,
+  "attempt": 1,
+  "branch": "main",
+  "event": "push",
+  "conclusion": "success",
+  "url": "https://github.com/zhshenry/ai-bot/actions/runs/47541253230",
+  "runtime": "win22-20261129.381.1-X64-24.22.3",
+  "jobs": [
+    {
+      "id": 145739794793,
+      "name": "preflight",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-05T16:18:37Z",
+      "completedAt": "2026-12-05T16:21:04Z"
+    },
+    {
+      "id": 145740557219,
+      "name": "release-verification",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-05T16:21:06Z",
+      "completedAt": "2026-12-05T16:22:38Z"
+    },
+    {
+      "id": 145740557229,
+      "name": "renderer smoke (Windows, shard 1/3)",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-05T16:21:06Z",
+      "completedAt": "2026-12-05T16:25:58Z"
+    },
+    {
+      "id": 145740557254,
+      "name": "browser identity (windows-2022)",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-05T16:21:06Z",
+      "completedAt": "2026-12-05T16:22:54Z"
+    },
+    {
+      "id": 145740557260,
+      "name": "behavior evals (offline tiers 1-3)",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-05T16:21:06Z",
+      "completedAt": "2026-12-05T16:26:46Z"
+    },
+    {
+      "id": 145740557272,
+      "name": "renderer smoke (Windows, shard 2/3)",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-05T16:21:06Z",
+      "completedAt": "2026-12-05T16:25:08Z"
+    },
+    {
+      "id": 145740557281,
+      "name": "typecheck + build",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-05T16:21:06Z",
+      "completedAt": "2026-12-05T16:23:54Z"
+    },
+    {
+      "id": 145740557283,
+      "name": "packaged server smoke (windows-2022)",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-05T16:21:06Z",
+      "completedAt": "2026-12-05T16:22:39Z"
+    },
+    {
+      "id": 145740557372,
+      "name": "vitest (windows-2022, shard 2/8)",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-05T16:21:06Z",
+      "completedAt": "2026-12-05T16:39:22Z"
+    },
+    {
+      "id": 145740557378,
+      "name": "vitest (windows-2022, shard 5/8)",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-05T16:21:06Z",
+      "completedAt": "2026-12-05T16:38:45Z"
+    },
+    {
+      "id": 145740557400,
+      "name": "vitest (windows-2022, shard 6/8)",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-05T16:21:06Z",
+      "completedAt": "2026-12-05T16:39:06Z"
+    },
+    {
+      "id": 145740557401,
+      "name": "vitest (windows-2022, shard 3/8)",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-05T16:21:06Z",
+      "completedAt": "2026-12-05T16:34:15Z"
+    },
+    {
+      "id": 145740557402,
+      "name": "vitest (windows-2022, shard 4/8)",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-05T16:21:06Z",
+      "completedAt": "2026-12-05T16:39:12Z"
+    },
+    {
+      "id": 145740557404,
+      "name": "vitest (windows-2022, shard 1/8)",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-05T16:21:06Z",
+      "completedAt": "2026-12-05T16:34:19Z"
+    },
+    {
+      "id": 145740557422,
+      "name": "renderer smoke (Windows, shard 3/3)",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-05T16:21:06Z",
+      "completedAt": "2026-12-05T16:23:42Z"
+    },
+    {
+      "id": 145740557434,
+      "name": "vitest (windows-2022, shard 7/8)",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-05T16:21:06Z",
+      "completedAt": "2026-12-05T16:36:25Z"
+    },
+    {
+      "id": 145740557495,
+      "name": "vitest (windows-2022, shard 8/8)",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-05T16:21:06Z",
+      "completedAt": "2026-12-05T16:34:16Z"
+    },
+    {
+      "id": 145740559074,
+      "name": "browser driver S4 (${{ matrix.os }})",
+      "status": "completed",
+      "conclusion": "skipped",
+      "startedAt": "2026-12-05T16:21:05Z",
+      "completedAt": "2026-12-05T16:21:04Z"
+    },
+    {
+      "id": 145740559266,
+      "name": "Windows CUA host smoke",
+      "status": "completed",
+      "conclusion": "skipped",
+      "startedAt": "2026-12-05T16:21:05Z",
+      "completedAt": "2026-12-05T16:21:04Z"
+    },
+    {
+      "id": 145746135535,
+      "name": "CI",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-05T16:39:24Z",
+      "completedAt": "2026-12-05T16:39:30Z"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15942770332,
+      "name": "ai-bot-vitest-2-b3cf6f905d99fec539fa090018771ba2245ea09d-1-win22-20261129.381.1-X64-24.22.3",
+      "bytes": 240776,
+      "expired": false
+    },
+    {
+      "id": 15942152725,
+      "name": "ai-bot-vitest-8-b3cf6f905d99fec539fa090018771ba2245ea09d-1-win22-20261129.381.1-X64-24.22.3",
+      "bytes": 242989,
+      "expired": false
+    },
+    {
+      "id": 15942147574,
+      "name": "ai-bot-vitest-4-b3cf6f905d99fec539fa090018771ba2245ea09d-1-win22-20261129.381.1-X64-24.22.3",
+      "bytes": 224465,
+      "expired": false
+    },
+    {
+      "id": 15941992740,
+      "name": "ai-bot-vitest-5-b3cf6f905d99fec539fa090018771ba2245ea09d-1-win22-20261129.381.1-X64-24.22.3",
+      "bytes": 233508,
+      "expired": false
+    },
+    {
+      "id": 15941964296,
+      "name": "ai-bot-vitest-6-b3cf6f905d99fec539fa090018771ba2245ea09d-1-win22-20261129.381.1-X64-24.22.3",
+      "bytes": 200725,
+      "expired": false
+    },
+    {
+      "id": 15941599160,
+      "name": "ai-bot-vitest-7-b3cf6f905d99fec539fa090018771ba2245ea09d-1-win22-20261129.381.1-X64-24.22.3",
+      "bytes": 236983,
+      "expired": false
+    },
+    {
+      "id": 15941494266,
+      "name": "ai-bot-vitest-1-b3cf6f905d99fec539fa090018771ba2245ea09d-1-win22-20261129.381.1-X64-24.22.3",
+      "bytes": 207004,
+      "expired": false
+    },
+    {
+      "id": 15941494258,
+      "name": "ai-bot-vitest-3-b3cf6f905d99fec539fa090018771ba2245ea09d-1-win22-20261129.381.1-X64-24.22.3",
+      "bytes": 253605,
+      "expired": false
+    }
+  ]
+}

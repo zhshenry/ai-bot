@@ -2,7 +2,7 @@
 
 [需求正文](proposal.md) · [发布规范](../../../operations/release.md) · [上一 RC](release-v0.2.3-rc.1-20261205.md)
 
-日期：2026-12-05，Asia/Shanghai。状态：已完成源码整合与本地预检，准备冻结 main 的完整 Windows 候选，尚未发布。
+日期：2026-12-05 开始，2026-12-06 完成，Asia/Shanghai。状态：RC2 已于 2026-12-06 12:50:11 公开为预发布，完整 Windows、草稿／公开下载、真实安装及两条跨版本自动升级全部通过；原始证据已按哈希归档，临时工作树和本地 main 已清理，仅保留本地 dev。
 
 ## 授权与交付范围
 
@@ -25,12 +25,12 @@
 - [x] 在修改发布基线前验证 N-1 数据格式兼容，记录已有门禁失败。
 - [x] 完成必要的 Codex 文件大小修复，验证配置、绑定、续聊、拒绝与不重发行为。
 - [x] 保存已完成源码并整合远端 dev；更新 RC 版本、更新记录与数据格式发布版本。
-- [ ] 冻结 main 准确候选，取得完整 Windows 八片、Electron、renderer、迁移与打包门禁结果。
-- [ ] 准备该源码的打包资源与原生隔离 UI；只构建一次最终 NSIS，保存四项资产哈希。
-- [ ] 上传草稿，完整回下载校验，在一次性 Windows runner 验证可见 NSIS、自动启动及独立数据重启保留。
-- [ ] 公开 RC，完整回下载并核对 GitHub digest、SHA256 与安装器 SHA512。
-- [ ] 由 v0.2.3-rc.1 及 v0.2.2 原安装版的内置 updater 实际升级、自动重启并读回原便利贴及 ID。
-- [ ] 核对旧发行资产与正式 latest，更新需求状态，按哈希归档并删除临时发布工作树和本地 main。
+- [x] 冻结 main 准确候选，取得完整 Windows 八片、Electron、renderer、迁移与打包门禁结果。
+- [x] 准备该源码的打包资源与原生隔离 UI；只构建一次最终 NSIS，保存四项资产哈希。
+- [x] 上传草稿，完整回下载校验，在一次性 Windows runner 验证可见 NSIS、自动启动及独立数据重启保留。
+- [x] 公开 RC，完整回下载并核对 GitHub digest、SHA256 与安装器 SHA512。
+- [x] 由 v0.2.3-rc.1 及 v0.2.2 原安装版的内置 updater 实际升级、自动重启并读回原便利贴及 ID。
+- [x] 核对旧发行资产与正式 latest，更新需求状态，按哈希归档并删除临时发布工作树和本地 main。
 
 ## 预检与必要修复
 
@@ -50,8 +50,58 @@
 
 按现有行为迁移导航预期，保留归档／撤销、鼠标／键盘、未读与缺失缓存覆盖；摘要安全文本和摘录局限检查改为点击展开后的真实 DOM 断言，未删除安全断言、放宽超时或增添跳过。相关 10 文件 370 项全部通过；使用已校验的打包浏览器执行组织技能真实 renderer 流程，1 项通过。首次本机 UI 启动因未配置工具等待超时的报告另存，没有算作通过。首轮八片原始 JSON 与三个 renderer 报告保留，新候选须重新跑齐，不能拼接为完整通过。
 
-原生隔离 Electron UI 的 18 项与打包资源准备已在首候选通过；最终候选、NSIS 构建、安装、升级和公开发行尚未完成。本页按实际结果更新，临时材料位于 `.aibot-scratch/verify-evidence/release-v0.2.3-rc.2-20261205/`。
+预备阶段的原生隔离 Electron UI 18 项与打包资源准备已在首候选通过，当时尚未完成最终候选和发行。后续结果见下方最终记录；各阶段临时原件位于 `.aibot-scratch/verify-evidence/release-v0.2.3-rc.2-20261205/`。
 
 第二候选 `9c626fab940e4b0378e600774b190ea310b54a9a` 的完整 Windows [47538709202](https://github.com/zhshenry/ai-bot/actions/runs/47538709202) 为 38951 通过、1 失败、1062 条件跳过与 3 todo；Electron 1794 通过、31 原有条件跳过，renderer 18 项全部通过。前述旧预期全部修正，唯一新失败为运行中的队友追加消息用例：测试以 `chiefTurns().length === 1` 当成负责人已结束，但 `selectPiPlan` 在模型请求开始即写入该记录，可能仍由原轮次接收追加消息。
 
 按已有 `/api/bots?messages=0` 业务状态等待负责人 `busy: false, waitingForTeammates: true`，并明确保留队友仍在运行、初轮计数为一；之后的第二轮、注入回执、消息只写一次、一个运行任务和一次关闭转换断言全部保留。没有修改产品代码、增加重试／跳过或放宽超时。原用例本机单独执行 2 通过、41 未选中，不能用来冲销 runner 的失败；同步后整个协作文件 43 项全部通过，类型与 Lint 通过，准确新候选仍须重新取得完整门禁。
+
+## 最终冻结候选与构建
+
+`v0.2.3-rc.2` 已在 main 的 `b3cf6f905d99fec539fa090018771ba2245ea09d` 冻结；本地 dev、origin/dev 和 origin/main 在构建时均为该提交。完整 Windows [47541253230 / attempt 1](https://github.com/zhshenry/ai-bot/actions/runs/47541253230) 成功，八份原始报告同属 `win22-20261129.381.1-X64-24.22.3`：38952 通过、0 失败、1062 原有条件跳过、3 todo；Electron 1794 通过、31 原有跳过；renderer 18 项通过。类型／生产构建、迁移、打包服务、离线行为和浏览器身份门禁通过。S4 浏览器与 Windows CUA host 按现有影响范围未选中，不记为通过。
+
+原始八片、准确 job／artifact 来源、各片哈希和前两轮失败保存在[本轮证据](evidence/release-v0.2.3-rc.2-20261205/windows-ci-context.json)。本机最终原生隔离 Electron UI 18 项通过，源代码与打包资源相对前候选只变化测试和本文档。前三个不同提交各执行一轮完整门禁；同 SHA／同环境重复完成的全量为 0，三次 dev 重复触发均及时取消。候选阶段首次发现的过时预期为 13 个用例（Vitest 12、renderer 1）；另有 1 个已报告的异步同步失败，单独记录，不混算成旧预期。
+
+打包第一步在生成 NSIS 前被资源完整性守卫拒绝：本轮浏览器 UI 验收在资源目录留下了 `chrome/chrome-headless-shell-win64/debug.log`，2653 字节，SHA256 `d6808ae948dc9febee0bdfbcab30c9201a7f0c4fdde935de013158b2c3aeff24`。清单中没有文件缺失或供应商文件改动。两处原日志已保存至临时证据的 `packaging-recovery/`，仅移除本轮生成的额外日志，随后原固定哈希与完整清单校验通过。没有改变源码、依赖或完整性规则；之后仅生成一套最终 NSIS 与四项资产，未上传或替换失败产物。
+
+| 最终资产 | 字节 | SHA256 |
+| --- | ---: | --- |
+| AI-Bot-0.2.3-rc.2-setup.exe | 257659995 | `f55eedc5b94c96c2d368e11bd895ce6c85b12723bb251151269866962ace1814` |
+| AI-Bot-0.2.3-rc.2-setup.exe.blockmap | 260467 | `95073d83447dc8cbceeca15e133c139008fb034803bc853776bdd3513397859d` |
+| latest.yml | 356 | `99c75a3825155f62c57f19c8a882e20b24af441907442bb40de2e10d20312dfa` |
+| SHA256SUMS.txt | 274 | `4a5e070a24e690791bfdd8261312c19f090782adc8f4eae437dab340b68fadb5` |
+
+最终 `app.asar` SHA256：`22671f5904eb64c2db68bb78ba929bf97723546e807696d305ac5592dc230873`。完整性恢复前后的构建日志、源目录与复制目录的日志原件分别保留。草稿、下载安装、公开字节与真实跨版本升级仍按下述实际回执补齐。
+
+## 草稿下载与真实安装
+
+GitHub Release `470898755` 为 `v0.2.3-rc.2` 草稿预发布，四项远端 digest 与上述最终构建全部一致。[Windows 安装验收 47609054997 / attempt 1](https://github.com/zhshenry/ai-bot/actions/runs/47609054997) 成功：从草稿完整下载并验证全部四项，随后执行真实可见 NSIS、自动启动、健康服务、独立置物架便利贴创建／读回及同版本重启保留。
+
+应用 candidate 与 verifier 均为 `b3cf6f905d99fec539fa090018771ba2245ea09d`，下载的安装器及安装后的 `app.asar` SHA256 与本地最终构建一致。`context.json`、原始安装报告与三张截图保留在 [installed/](evidence/release-v0.2.3-rc.2-20261205/installed/installed-acceptance.json)，已查看 NSIS 进度、自动打开的主窗口和已创建的便利贴。实际安装只在一次性 runner，未写入用户当前 Windows 账号的安装登记或个人工作区。UAC／SmartScreen、真实厂商账号和模型质量没有据此记为通过；跨版本更新另行验收。
+
+## 公开发布与下载位置
+
+[v0.2.3-rc.2](https://github.com/zhshenry/ai-bot/releases/tag/v0.2.3-rc.2) 已于 UTC `2026-12-06T04:50:11Z` 公开：Release ID `470898755`，draft false，prerelease true，`make_latest=false`。正式 latest 仍为 v0.2.2；原有六个发行的标题、正文、通道、资产 ID、大小及 digest 全部与发版前一致。
+
+本机重复下载因出口缓慢，在 109480384 字节时停止，未记为完整下载或通过；其部分文件 SHA256 为 `f9b148cd9f71bf3d433fb02e8c693b84a1d51a9ce97d72bf4ce383fe316d5c59`，原件保存在本轮 archive 的 `network-recovery/`。一次 1 MiB 官方 HTTPS 测量约 52.6 KB/s，直接通道 30 秒只收到 537319 字节，因此没有继续重复尝试或改动用户代理设置。
+
+权威草稿回下载采用 Windows run `47609054997 / 1`，其真实日志明确记录四项文件及 SHA256/SHA512 全部通过；见 [draft-verify.log](evidence/release-v0.2.3-rc.2-20261205/draft-verify.log)。发布前重新验证干净 main、准确 HEAD、远端 main 与 tag、产品与发布源、依赖锁、更新记录、四项本地／远端资产和准确安装报告，全部通过；随后使用发布器相同的 GitHub PATCH 参数公开该数字 ID。没有将本机构建文件填入下载缓存冒充下载，也没有放宽或改动发布／哈希规则；本机 `release:publish` 的重复下载步骤未执行，不声称其命令成功。
+
+公开文件由 [47610186234 / 1](https://github.com/zhshenry/ai-bot/actions/runs/47610186234) 从公开 URL 再次完整下载验证；旧 RC1 与 v0.2.2 的真实内置 updater 分别由 [47610195224 / 1](https://github.com/zhshenry/ai-bot/actions/runs/47610195224) 和 [47610185254 / 1](https://github.com/zhshenry/ai-bot/actions/runs/47610185254) 验收。三项均成功，报告中的应用、验证器及新 bundle 均与冻结候选匹配。
+
+## 最终发行结果
+
+| 阶段 | 准确来源 | 实际结果 |
+| --- | --- | --- |
+| 冻结源码／版本标签 | main `b3cf6f905d99fec539fa090018771ba2245ea09d`，`v0.2.3-rc.2` | GitHub Pre-release `470898755`；四项资产保持唯一最终字节。 |
+| 完整 Windows | `47541253230 / 1`，原始八片同一镜像／架构／Node | 38952 通过、0 失败、1062 原有跳过、3 todo；Electron 1794 通过、31 原有跳过；renderer 18 通过。 |
+| 草稿下载／真实安装 | `47609054997 / 1` | 四项完整下载、SHA256/SHA512、可见 NSIS、自动健康启动、便利贴读写及重启保留通过。 |
+| 公开下载／真实安装 | `47610186234 / 1` | 四项从公开 URL 完整下载并通过相同校验；公开安装器再次安装、自动启动及重启数据保留通过。 |
+| RC1 → RC2 | `47610195224 / 1` | 原内置 updater 下载、安装并自动重启至 RC2；PID 2368，原便利贴内容及 ID 保留。 |
+| v0.2.2 → RC2 | `47610185254 / 1` | 原内置 updater 下载、安装并自动重启至 RC2；PID 2832，原便利贴内容及 ID 保留。 |
+
+两条升级的 `candidate` 与 `verifier` 均为冻结提交，`installedBundleSha256` 均为 `22671f5904eb64c2db68bb78ba929bf97723546e807696d305ac5592dc230873`。旧安装器哈希分别保持原 RC1 的 `98eb36ea6d8802ff14acbf78fbfc1f107f91afb2d752c1febd160e8ba1bbd759` 与 v0.2.2 的 `fa88e0b3e258073dfb20f5393e65e39c036129ea8201dd6ff4cf409dd05fb779`；未用手工覆盖安装代替 updater。
+
+原始[RC1 升级报告](evidence/release-v0.2.3-rc.2-20261205/upgrade-from-rc1.json)、[正式版升级报告](evidence/release-v0.2.3-rc.2-20261205/upgrade-from-stable.json)、[公开下载日志](evidence/release-v0.2.3-rc.2-20261205/public-verify.log)与[公开安装报告](evidence/release-v0.2.3-rc.2-20261205/public/installed-acceptance.json)分别保留。真实厂商账号、模型语义／图像理解、UAC／SmartScreen及未实现的授权卡设计仍保持原待验收边界。
+
+原始任务证据 209 文件、53337359 字节，临时工作树证据 22 文件、1446645 字节，以及四项最终资产、app.asar 和 metadata 均已保存至 `.aibot-scratch/archive/release-v0.2.3-rc.2-20261205/`，逐文件核对 SHA256。Git 清理遇到 Windows 长路径后，仅清理已核实的本轮工作树残留；最终一个根目录 checkout、本地只保留跟踪 origin/dev 的 dev。旧稳定版与 RC1 tag 仍匹配原提交；各需求正文、任务、QA 和总表已同步发行范围，文档／证据收尾不改动冻结 tag 或已发布字节。

@@ -1,0 +1,14 @@
+{
+  "candidate": "b3cf6f905d99fec539fa090018771ba2245ea09d",
+  "releaseId": 470898755,
+  "finalInstallerCount": 1,
+  "packagerAttempts": 2,
+  "firstAttemptStoppedBeforeNsis": true,
+  "extraFile": "chrome/chrome-headless-shell-win64/debug.log",
+  "bytes": 2653,
+  "sha256": "d6808ae948dc9febee0bdfbcab30c9201a7f0c4fdde935de013158b2c3aeff24",
+  "missing": [],
+  "vendorChanges": [],
+  "action": "Archived generated UI-test log; removed only matching extra files from owned candidate build and package directories; original pinned hash and inventory checks passed",
+  "sourceChanged": false
+}

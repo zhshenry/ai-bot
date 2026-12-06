@@ -1,0 +1,807 @@
+{
+  "geometry": [
+    {
+      "width": 1100,
+      "pageWidth": 1100,
+      "coarse": false,
+      "hover": true,
+      "blocks": [
+        {
+          "left": 308,
+          "right": 844,
+          "top": 393,
+          "bottom": 469,
+          "width": 536,
+          "height": 76,
+          "plateOpacity": "0",
+          "buttons": [
+            {
+              "left": 780,
+              "right": 808,
+              "top": 399,
+              "bottom": 427,
+              "width": 28,
+              "height": 28,
+              "label": "Copy code"
+            },
+            {
+              "left": 810,
+              "right": 838,
+              "top": 399,
+              "bottom": 427,
+              "width": 28,
+              "height": 28,
+              "label": "More"
+            }
+          ]
+        },
+        {
+          "left": 308,
+          "right": 844,
+          "top": 479,
+          "bottom": 543,
+          "width": 536,
+          "height": 64,
+          "plateOpacity": "0",
+          "buttons": [
+            {
+              "left": 780,
+              "right": 808,
+              "top": 485,
+              "bottom": 513,
+              "width": 28,
+              "height": 28,
+              "label": "Copy code"
+            },
+            {
+              "left": 810,
+              "right": 838,
+              "top": 485,
+              "bottom": 513,
+              "width": 28,
+              "height": 28,
+              "label": "More"
+            }
+          ]
+        },
+        {
+          "left": 308,
+          "right": 844,
+          "top": 553,
+          "bottom": 617,
+          "width": 536,
+          "height": 64,
+          "plateOpacity": "0",
+          "buttons": [
+            {
+              "left": 780,
+              "right": 808,
+              "top": 559,
+              "bottom": 587,
+              "width": 28,
+              "height": 28,
+              "label": "Copy code"
+            },
+            {
+              "left": 810,
+              "right": 838,
+              "top": 559,
+              "bottom": 587,
+              "width": 28,
+              "height": 28,
+              "label": "More"
+            }
+          ]
+        },
+        {
+          "left": 308,
+          "right": 844,
+          "top": 627,
+          "bottom": 683,
+          "width": 536,
+          "height": 56,
+          "plateOpacity": "0",
+          "buttons": [
+            {
+              "left": 780,
+              "right": 808,
+              "top": 633,
+              "bottom": 661,
+              "width": 28,
+              "height": 28,
+              "label": "Copy code"
+            },
+            {
+              "left": 810,
+              "right": 838,
+              "top": 633,
+              "bottom": 661,
+              "width": 28,
+              "height": 28,
+              "label": "More"
+            }
+          ]
+        },
+        {
+          "left": 308,
+          "right": 844,
+          "top": 693,
+          "bottom": 749,
+          "width": 536,
+          "height": 56,
+          "plateOpacity": "0",
+          "buttons": [
+            {
+              "left": 780,
+              "right": 808,
+              "top": 699,
+              "bottom": 727,
+              "width": 28,
+              "height": 28,
+              "label": "Copy code"
+            },
+            {
+              "left": 810,
+              "right": 838,
+              "top": 699,
+              "bottom": 727,
+              "width": 28,
+              "height": 28,
+              "label": "More"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "pageWidth": 390,
+      "coarse": true,
+      "hover": false,
+      "blocks": [
+        {
+          "left": 20,
+          "right": 227.75,
+          "top": 339,
+          "bottom": 423,
+          "width": 207.75,
+          "height": 84,
+          "plateOpacity": "1",
+          "buttons": [
+            {
+              "left": 131.75,
+              "right": 175.75,
+              "top": 345,
+              "bottom": 389,
+              "width": 44,
+              "height": 44,
+              "label": "Copied to clipboard"
+            },
+            {
+              "left": 177.75,
+              "right": 221.75,
+              "top": 345,
+              "bottom": 389,
+              "width": 44,
+              "height": 44,
+              "label": "More"
+            }
+          ]
+        },
+        {
+          "left": 20,
+          "right": 227.75,
+          "top": 433,
+          "bottom": 497,
+          "width": 207.75,
+          "height": 64,
+          "plateOpacity": "1",
+          "buttons": [
+            {
+              "left": 131.75,
+              "right": 175.75,
+              "top": 439,
+              "bottom": 483,
+              "width": 44,
+              "height": 44,
+              "label": "Copy code"
+            },
+            {
+              "left": 177.75,
+              "right": 221.75,
+              "top": 439,
+              "bottom": 483,
+              "width": 44,
+              "height": 44,
+              "label": "More"
+            }
+          ]
+        },
+        {
+          "left": 20,
+          "right": 227.75,
+          "top": 507,
+          "bottom": 571,
+          "width": 207.75,
+          "height": 64,
+          "plateOpacity": "1",
+          "buttons": [
+            {
+              "left": 131.75,
+              "right": 175.75,
+              "top": 513,
+              "bottom": 557,
+              "width": 44,
+              "height": 44,
+              "label": "Copy code"
+            },
+            {
+              "left": 177.75,
+              "right": 221.75,
+              "top": 513,
+              "bottom": 557,
+              "width": 44,
+              "height": 44,
+              "label": "More"
+            }
+          ]
+        },
+        {
+          "left": 20,
+          "right": 227.75,
+          "top": 581,
+          "bottom": 645,
+          "width": 207.75,
+          "height": 64,
+          "plateOpacity": "1",
+          "buttons": [
+            {
+              "left": 131.75,
+              "right": 175.75,
+              "top": 587,
+              "bottom": 631,
+              "width": 44,
+              "height": 44,
+              "label": "Copy code"
+            },
+            {
+              "left": 177.75,
+              "right": 221.75,
+              "top": 587,
+              "bottom": 631,
+              "width": 44,
+              "height": 44,
+              "label": "More"
+            }
+          ]
+        },
+        {
+          "left": 20,
+          "right": 227.75,
+          "top": 655,
+          "bottom": 711,
+          "width": 207.75,
+          "height": 56,
+          "plateOpacity": "1",
+          "buttons": [
+            {
+              "left": 131.75,
+              "right": 175.75,
+              "top": 661,
+              "bottom": 705,
+              "width": 44,
+              "height": 44,
+              "label": "Copy code"
+            },
+            {
+              "left": 177.75,
+              "right": 221.75,
+              "top": 661,
+              "bottom": 705,
+              "width": 44,
+              "height": 44,
+              "label": "More"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "pageWidth": 320,
+      "coarse": true,
+      "hover": false,
+      "blocks": [
+        {
+          "left": 20,
+          "right": 157.75,
+          "top": 183,
+          "bottom": 267,
+          "width": 137.75,
+          "height": 84,
+          "plateOpacity": "1",
+          "buttons": [
+            {
+              "left": 61.75,
+              "right": 105.75,
+              "top": 189,
+              "bottom": 233,
+              "width": 44,
+              "height": 44,
+              "label": "Copied to clipboard"
+            },
+            {
+              "left": 107.75,
+              "right": 151.75,
+              "top": 189,
+              "bottom": 233,
+              "width": 44,
+              "height": 44,
+              "label": "More"
+            }
+          ]
+        },
+        {
+          "left": 20,
+          "right": 157.75,
+          "top": 277,
+          "bottom": 341,
+          "width": 137.75,
+          "height": 64,
+          "plateOpacity": "1",
+          "buttons": [
+            {
+              "left": 61.75,
+              "right": 105.75,
+              "top": 283,
+              "bottom": 327,
+              "width": 44,
+              "height": 44,
+              "label": "Copy code"
+            },
+            {
+              "left": 107.75,
+              "right": 151.75,
+              "top": 283,
+              "bottom": 327,
+              "width": 44,
+              "height": 44,
+              "label": "More"
+            }
+          ]
+        },
+        {
+          "left": 20,
+          "right": 157.75,
+          "top": 351,
+          "bottom": 415,
+          "width": 137.75,
+          "height": 64,
+          "plateOpacity": "1",
+          "buttons": [
+            {
+              "left": 61.75,
+              "right": 105.75,
+              "top": 357,
+              "bottom": 401,
+              "width": 44,
+              "height": 44,
+              "label": "Copy code"
+            },
+            {
+              "left": 107.75,
+              "right": 151.75,
+              "top": 357,
+              "bottom": 401,
+              "width": 44,
+              "height": 44,
+              "label": "More"
+            }
+          ]
+        },
+        {
+          "left": 20,
+          "right": 157.75,
+          "top": 425,
+          "bottom": 489,
+          "width": 137.75,
+          "height": 64,
+          "plateOpacity": "1",
+          "buttons": [
+            {
+              "left": 61.75,
+              "right": 105.75,
+              "top": 431,
+              "bottom": 475,
+              "width": 44,
+              "height": 44,
+              "label": "Copy code"
+            },
+            {
+              "left": 107.75,
+              "right": 151.75,
+              "top": 431,
+              "bottom": 475,
+              "width": 44,
+              "height": 44,
+              "label": "More"
+            }
+          ]
+        },
+        {
+          "left": 20,
+          "right": 157.75,
+          "top": 499,
+          "bottom": 563,
+          "width": 137.75,
+          "height": 64,
+          "plateOpacity": "1",
+          "buttons": [
+            {
+              "left": 61.75,
+              "right": 105.75,
+              "top": 505,
+              "bottom": 549,
+              "width": 44,
+              "height": 44,
+              "label": "Copy code"
+            },
+            {
+              "left": 107.75,
+              "right": 151.75,
+              "top": 505,
+              "bottom": 549,
+              "width": 44,
+              "height": 44,
+              "label": "More"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 844,
+      "pageWidth": 844,
+      "coarse": true,
+      "hover": false,
+      "blocks": [
+        {
+          "left": 308,
+          "right": 689.75,
+          "top": 59,
+          "bottom": 135,
+          "width": 381.75,
+          "height": 76,
+          "plateOpacity": "1",
+          "buttons": [
+            {
+              "left": 593.75,
+              "right": 637.75,
+              "top": 65,
+              "bottom": 109,
+              "width": 44,
+              "height": 44,
+              "label": "Copied to clipboard"
+            },
+            {
+              "left": 639.75,
+              "right": 683.75,
+              "top": 65,
+              "bottom": 109,
+              "width": 44,
+              "height": 44,
+              "label": "More"
+            }
+          ]
+        },
+        {
+          "left": 308,
+          "right": 689.75,
+          "top": 145,
+          "bottom": 209,
+          "width": 381.75,
+          "height": 64,
+          "plateOpacity": "1",
+          "buttons": [
+            {
+              "left": 593.75,
+              "right": 637.75,
+              "top": 151,
+              "bottom": 195,
+              "width": 44,
+              "height": 44,
+              "label": "Copy code"
+            },
+            {
+              "left": 639.75,
+              "right": 683.75,
+              "top": 151,
+              "bottom": 195,
+              "width": 44,
+              "height": 44,
+              "label": "More"
+            }
+          ]
+        },
+        {
+          "left": 308,
+          "right": 689.75,
+          "top": 219,
+          "bottom": 283,
+          "width": 381.75,
+          "height": 64,
+          "plateOpacity": "1",
+          "buttons": [
+            {
+              "left": 593.75,
+              "right": 637.75,
+              "top": 225,
+              "bottom": 269,
+              "width": 44,
+              "height": 44,
+              "label": "Copy code"
+            },
+            {
+              "left": 639.75,
+              "right": 683.75,
+              "top": 225,
+              "bottom": 269,
+              "width": 44,
+              "height": 44,
+              "label": "More"
+            }
+          ]
+        },
+        {
+          "left": 308,
+          "right": 689.75,
+          "top": 293,
+          "bottom": 349,
+          "width": 381.75,
+          "height": 56,
+          "plateOpacity": "1",
+          "buttons": [
+            {
+              "left": 593.75,
+              "right": 637.75,
+              "top": 299,
+              "bottom": 343,
+              "width": 44,
+              "height": 44,
+              "label": "Copy code"
+            },
+            {
+              "left": 639.75,
+              "right": 683.75,
+              "top": 299,
+              "bottom": 343,
+              "width": 44,
+              "height": 44,
+              "label": "More"
+            }
+          ]
+        },
+        {
+          "left": 308,
+          "right": 689.75,
+          "top": 359,
+          "bottom": 415,
+          "width": 381.75,
+          "height": 56,
+          "plateOpacity": "1",
+          "buttons": [
+            {
+              "left": 593.75,
+              "right": 637.75,
+              "top": 365,
+              "bottom": 409,
+              "width": 44,
+              "height": 44,
+              "label": "Copy code"
+            },
+            {
+              "left": 639.75,
+              "right": 683.75,
+              "top": 365,
+              "bottom": 409,
+              "width": 44,
+              "height": 44,
+              "label": "More"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "copied": [
+    {
+      "index": 0,
+      "text": "  First plaintext block\n    Keep this indentation.\n\n"
+    },
+    {
+      "index": 1,
+      "text": "const message = \"a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_\";\nconsole.log(message);"
+    },
+    {
+      "index": 2,
+      "text": "unknown-language unbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbroken\n  Preserve the second line."
+    },
+    {
+      "index": 3,
+      "text": "No language was specified.\n  This belongs only to the fourth block."
+    },
+    {
+      "index": 4,
+      "text": "indented block\n  preserved second line"
+    }
+  ],
+  "wrapping": [
+    {
+      "index": 1,
+      "whiteSpace": "pre-wrap",
+      "client": 208,
+      "scroll": 208,
+      "text": "const message = \"a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_\";\nconsole.log(message);"
+    },
+    {
+      "index": 2,
+      "whiteSpace": "pre-wrap",
+      "client": 208,
+      "scroll": 208,
+      "text": "unknown-language unbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbroken\n  Preserve the second line."
+    }
+  ],
+  "clipboard": "Chrome Clipboard API read/write after real pointer events; permission granted only to the isolated fixture origin; refusal stubbed afterward",
+  "settled": {
+    "status": "settled",
+    "state": "completed",
+    "targetType": "bot",
+    "targetId": "c830f9fd-57e6-4177-973f-39e8a3efa4de",
+    "taskId": "3062cbe3-f8e6-4ec2-86c3-56b4859d4c15",
+    "target": {
+      "id": "c830f9fd-57e6-4177-973f-39e8a3efa4de",
+      "name": "Pepper",
+      "title": "",
+      "description": "",
+      "section": null,
+      "chiefOfStaff": false,
+      "modelSelection": {
+        "instanceId": "pi-agent",
+        "model": "fixture-model"
+      },
+      "busy": false,
+      "waitingForTeammates": false,
+      "activity": "idle",
+      "unread": false,
+      "activeTaskId": "3062cbe3-f8e6-4ec2-86c3-56b4859d4c15",
+      "tasks": [
+        {
+          "taskId": "3062cbe3-f8e6-4ec2-86c3-56b4859d4c15",
+          "title": "Show separate text and code examples",
+          "createdAt": 1796487737391,
+          "busy": false,
+          "waitingForTeammates": false,
+          "activity": "idle",
+          "modelSelection": {
+            "instanceId": "pi-agent",
+            "model": "fixture-model"
+          },
+          "active": true,
+          "usage": {
+            "input": 10,
+            "output": 3,
+            "cachedInput": 0,
+            "costUsd": null,
+            "turns": 1,
+            "lastTurn": {
+              "input": 10,
+              "output": 3,
+              "cachedInput": 0,
+              "costUsd": null
+            },
+            "context": {
+              "tokens": 13,
+              "window": 128000
+            }
+          }
+        }
+      ]
+    },
+    "messages": [
+      {
+        "id": "80fd7f25-52a3-4186-aee3-4c28089cf6f0",
+        "at": 1796487737391,
+        "role": "bot",
+        "kind": "text",
+        "text": "Hi, I'm Pepper. What would you like me to do?"
+      },
+      {
+        "id": "d752c0c4-8376-47c1-aa40-22995825640d",
+        "at": 1796487753724,
+        "role": "user",
+        "kind": "text",
+        "text": "Show separate text and code examples"
+      },
+      {
+        "id": "ce8b6974-329d-40de-b2b3-e545f4b5e025",
+        "at": 1796487754788,
+        "role": "bot",
+        "kind": "text",
+        "text": "These independent examples have their own controls.\n\n```text\n  First plaintext block\n    Keep this indentation.\n\n\n```\n\n```typescript\nconst message = \"a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_\";\nconsole.log(message);\n```\n\n```unrecognised-fixture-language\nunknown-language unbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbrokenunbroken\n  Preserve the second line.\n```\n\n```\nNo language was specified.\n  This belongs only to the fourth block.\n```\n\n    indented block\n      preserved second line\n\nThis neighboring prose must never be copied with a block."
+      },
+      {
+        "id": "fbbdd43b-627f-42f9-9719-1945ce4720c8",
+        "at": 1796487754857,
+        "role": "bot",
+        "kind": "digest",
+        "text": "[digest] · no tool activity observed in this turn · reply: These independent examples have their own controls."
+      }
+    ],
+    "hasMore": false,
+    "job": {
+      "threadId": "3062cbe3-f8e6-4ec2-86c3-56b4859d4c15",
+      "scope": "job",
+      "since": 1796487753902,
+      "now": 1796487755175,
+      "state": "completed",
+      "reason": "Pepper finished",
+      "version": "M-Rds2NEz5dWKG8V",
+      "conversation": {
+        "kind": "bot",
+        "busy": false,
+        "activity": "idle",
+        "queued": 0
+      },
+      "roots": [
+        "785ffc53-fb73-483d-a3c4-2b5f7437c329"
+      ],
+      "nodes": [
+        {
+          "id": "785ffc53-fb73-483d-a3c4-2b5f7437c329",
+          "rootId": "785ffc53-fb73-483d-a3c4-2b5f7437c329",
+          "depth": 0,
+          "botId": "c830f9fd-57e6-4177-973f-39e8a3efa4de",
+          "botName": "Pepper",
+          "threadId": "3062cbe3-f8e6-4ec2-86c3-56b4859d4c15",
+          "threadTitle": "Show separate text and code examples",
+          "status": "completed",
+          "outcome": "done",
+          "mode": "work",
+          "reply": "resume",
+          "awaited": true,
+          "createdAt": 1796487753727,
+          "startedAt": 1796487753727,
+          "finishedAt": 1796487754835,
+          "executions": 1,
+          "result": "These independent examples have their own controls.\n\n```text\n  First plaintext block\n    Keep this indentation.\n\n\n```\n\n```typescript\nconst message = \"a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_a_long_value_…"
+        }
+      ],
+      "hidden": 0,
+      "counts": {
+        "queued": 0,
+        "running": 0,
+        "waiting": 0,
+        "needsInput": 0,
+        "completed": 1,
+        "failed": 0,
+        "cancelled": 0
+      },
+      "needsInput": []
+    }
+  },
+  "highlighted": true,
+  "failureFeedback": true,
+  "successFeedback": true,
+  "feedbackLayoutStable": true,
+  "keyboardFocus": {
+    "label": "More",
+    "visible": true,
+    "ring": true
+  },
+  "completed": true,
+  "cleanup": {
+    "chromeExited": true,
+    "serverExited": true,
+    "dataRemoved": true
+  }
+}

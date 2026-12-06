@@ -1,0 +1,26 @@
+[
+  {
+    "name": "AI-Bot-0.2.3-rc.2-setup.exe",
+    "file": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\worktrees\\release-v0.2.3-rc.2\\release\\AI-Bot-0.2.3-rc.2-setup.exe",
+    "size": 257659995,
+    "sha256": "f55eedc5b94c96c2d368e11bd895ce6c85b12723bb251151269866962ace1814"
+  },
+  {
+    "name": "AI-Bot-0.2.3-rc.2-setup.exe.blockmap",
+    "file": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\worktrees\\release-v0.2.3-rc.2\\release\\AI-Bot-0.2.3-rc.2-setup.exe.blockmap",
+    "size": 260467,
+    "sha256": "95073d83447dc8cbceeca15e133c139008fb034803bc853776bdd3513397859d"
+  },
+  {
+    "name": "latest.yml",
+    "file": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\worktrees\\release-v0.2.3-rc.2\\release\\latest.yml",
+    "size": 356,
+    "sha256": "99c75a3825155f62c57f19c8a882e20b24af441907442bb40de2e10d20312dfa"
+  },
+  {
+    "name": "SHA256SUMS.txt",
+    "file": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\worktrees\\release-v0.2.3-rc.2\\release\\SHA256SUMS.txt",
+    "size": 274,
+    "sha256": "4a5e070a24e690791bfdd8261312c19f090782adc8f4eae437dab340b68fadb5"
+  }
+]

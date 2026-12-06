@@ -1,0 +1,102 @@
+{
+  "candidate": "9c626fab940e4b0378e600774b190ea310b54a9a",
+  "runId": 47538709202,
+  "attempt": 1,
+  "runtime": "win22-20261129.381.1-X64-24.22.3",
+  "shards": [
+    {
+      "shard": "shard-1",
+      "passed": 4194,
+      "failed": 0,
+      "pending": 115,
+      "todo": 0,
+      "sha256": "19da60c92d45767966621afda722eefd64b95be76ae319d07d5e1ea363780ad5",
+      "failures": []
+    },
+    {
+      "shard": "shard-2",
+      "passed": 5261,
+      "failed": 0,
+      "pending": 72,
+      "todo": 3,
+      "sha256": "21f93adc00720d3fbf3edb0fcaaf1a62f089d35dee6fd3331fd48dca14d00bda",
+      "failures": []
+    },
+    {
+      "shard": "shard-3",
+      "passed": 5689,
+      "failed": 0,
+      "pending": 151,
+      "todo": 0,
+      "sha256": "48c40a59a5b38276e09253a1ae00702c2c69c72ea0fcff50ffd664d60b696015",
+      "failures": []
+    },
+    {
+      "shard": "shard-4",
+      "passed": 4654,
+      "failed": 1,
+      "pending": 120,
+      "todo": 0,
+      "sha256": "15bdd47b4e5e473ca2bc5182e6a6035237b97af825718ef2bd2404b44262d76b",
+      "failures": [
+        {
+          "fullName": "on the desktop app, hands a follow-up sent while the teammate still works to its running turn, and one result comes back",
+          "failureMessages": [
+            "Error: expected 1 to be 2 // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at D:/a/ai-bot/ai-bot/server/direct-coordination.e2e.test.ts:474:69\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at fixtureSession (D:/a/ai-bot/ai-bot/server/direct-coordination.e2e.test.ts:54:5)\n    at fixture (D:/a/ai-bot/ai-bot/server/direct-coordination.e2e.test.ts:24:9)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ]
+        }
+      ]
+    },
+    {
+      "shard": "shard-5",
+      "passed": 5032,
+      "failed": 0,
+      "pending": 165,
+      "todo": 0,
+      "sha256": "ab77573e89fdaf2c0ac3afa9c10118cb232d3e223f4a491f58685d9c34c0694e",
+      "failures": []
+    },
+    {
+      "shard": "shard-6",
+      "passed": 4031,
+      "failed": 0,
+      "pending": 188,
+      "todo": 0,
+      "sha256": "e88482baa5cd8bb44384aa75846c66f5716066492095a4ac58eaba2b26fb318a",
+      "failures": []
+    },
+    {
+      "shard": "shard-7",
+      "passed": 5221,
+      "failed": 0,
+      "pending": 130,
+      "todo": 0,
+      "sha256": "2455bae5d16e6cc7822acf40608820ba625f37f430f625a9cc2a59b788be4f7e",
+      "failures": []
+    },
+    {
+      "shard": "shard-8",
+      "passed": 4869,
+      "failed": 0,
+      "pending": 121,
+      "todo": 0,
+      "sha256": "38d042741e4eeb17c22f8c7072b85392065db0f546d16230c26aef854b064786",
+      "failures": []
+    }
+  ],
+  "passed": 38951,
+  "failed": 1,
+  "pending": 1062,
+  "todo": 3,
+  "electron": {
+    "failed": 0,
+    "jobId": 145732636727,
+    "passed": 1794,
+    "skipped": 31
+  },
+  "renderer": {
+    "failed": 0,
+    "passed": 18
+  },
+  "classification": "Fixture counter records turn start, not idle; no app behavior change or skipped assertions"
+}

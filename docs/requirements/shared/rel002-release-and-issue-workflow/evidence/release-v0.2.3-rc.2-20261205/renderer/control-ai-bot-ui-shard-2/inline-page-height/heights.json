@@ -1,0 +1,18 @@
+{
+  "map-layer": {
+    "box": 296,
+    "frame": 520
+  },
+  "map-layer-400": {
+    "box": 296,
+    "frame": 400
+  },
+  "map-percent": {
+    "box": 296,
+    "frame": 520
+  },
+  "flowing": {
+    "box": 296,
+    "frame": 296
+  }
+}

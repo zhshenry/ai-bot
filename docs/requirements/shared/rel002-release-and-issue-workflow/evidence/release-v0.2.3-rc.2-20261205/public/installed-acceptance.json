@@ -1,0 +1,34 @@
+{
+  "status": "passed",
+  "version": "0.2.3-rc.2",
+  "candidate": "b3cf6f905d99fec539fa090018771ba2245ea09d",
+  "verifier": "b3cf6f905d99fec539fa090018771ba2245ea09d",
+  "installerSha256": "f55eedc5b94c96c2d368e11bd895ce6c85b12723bb251151269866962ace1814",
+  "installer": "D:\\a\\ai-bot\\ai-bot\\release\\downloads\\v0.2.3-rc.2-published\\AI-Bot-0.2.3-rc.2-setup.exe",
+  "directory": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-TTMEWe",
+  "checks": [
+    "visible NSIS progress and automatic healthy startup",
+    "real NSIS current-user install",
+    "installed shelf create/read",
+    "same-version restart preserved note"
+  ],
+  "untested": [
+    "UAC / SmartScreen",
+    "cross-version automatic update",
+    "Linux"
+  ],
+  "visibleInstall": {
+    "status": "passed",
+    "progress": {
+      "title": "AI Bot Setup ",
+      "pid": 7824,
+      "visibleProgress": true
+    },
+    "automaticStartup": {
+      "title": "AI Bot",
+      "pid": 6172,
+      "executable": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-TTMEWe\\app\\AI Bot.exe"
+    }
+  },
+  "installedBundleSha256": "22671f5904eb64c2db68bb78ba929bf97723546e807696d305ac5592dc230873"
+}

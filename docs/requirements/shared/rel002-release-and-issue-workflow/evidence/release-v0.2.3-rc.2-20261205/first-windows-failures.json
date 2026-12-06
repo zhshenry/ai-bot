@@ -1,0 +1,178 @@
+{
+  "candidate": "e2c61d7b551a733f034d3356dd47cb4a8a586107",
+  "runId": 47535711001,
+  "attempt": 1,
+  "runtime": "win22-20261129.381.1-X64-24.22.3",
+  "rawReports": "ci-e2c61d-all",
+  "shards": [
+    {
+      "name": "shard-1.json",
+      "sha256": "f10b701cb1af1b16f4a4c55519222e345ef2628bf64d67315f3556b610644d39",
+      "bytes": 1498540,
+      "passed": 4193,
+      "failed": 1,
+      "pending": 115,
+      "todo": 0,
+      "failures": [
+        {
+          "file": "D:/a/ai-bot/ai-bot/src/components/SidebarTiles.test.ts",
+          "name": "a tile with a dot lands on the thread the dot is about: a tile has no row under it to reach it from",
+          "failureMessages": [
+            "AssertionError: expected \"vi.fn()\" to be called with arguments: [ { type: 'switchTask', …(2) } ]\u001b[90m\n\nReceived:\n\n\u001b[1m  1st vi.fn() call:\n\n\u001b[22m\u001b[2m  [\u001b[22m\n\u001b[2m    {\u001b[22m\n\u001b[32m-     \"botId\": \"mausbot\",\u001b[90m\n\u001b[32m-     \"threadId\": \"work\",\u001b[90m\n\u001b[32m-     \"type\": \"switchTask\",\u001b[90m\n\u001b[31m+     \"id\": \"mausbot\",\u001b[90m\n\u001b[31m+     \"type\": \"select\",\u001b[90m\n\u001b[2m    },\u001b[22m\n\u001b[2m  ]\u001b[22m\n\u001b[39m\u001b[90m\n\nNumber of calls: \u001b[1m1\u001b[22m\n\u001b[39m\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1487:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at D:/a/ai-bot/ai-bot/src/components/SidebarTiles.test.ts:103:22\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "shard-2.json",
+      "sha256": "348b0445d61fcaa55c5e4d45b3035c03a92d5210124410966a0d1c557f3c6274",
+      "bytes": 1786243,
+      "passed": 5256,
+      "failed": 5,
+      "pending": 72,
+      "todo": 3,
+      "failures": [
+        {
+          "file": "D:/a/ai-bot/ai-bot/src/components/CloudSetup.test.ts",
+          "name": "opens the chat the job went to as the bot's row does: with threads hidden at its main thread, not where an activity row left it",
+          "failureMessages": [
+            "AssertionError: expected [ { type: 'showChat' }, …(2) ] to deeply equal [ { type: 'showChat' }, …(1) ]\n    at D:/a/ai-bot/ai-bot/src/components/CloudSetup.test.ts:284:22\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ]
+        },
+        {
+          "file": "D:/a/ai-bot/ai-bot/src/components/Sidebar.open-bot.test.ts",
+          "name": "with threads shown: true opens the next bot after archiving the one on screen, and the archived one again on Undo",
+          "failureMessages": [
+            "AssertionError: expected [ …(2) ] to deeply equal [ { type: 'select', id: 'atlas' } ]\n    at D:/a/ai-bot/ai-bot/src/components/Sidebar.open-bot.test.ts:108:23\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ]
+        },
+        {
+          "file": "D:/a/ai-bot/ai-bot/src/components/Sidebar.open-bot.test.ts",
+          "name": "with threads shown: true opens a bot restored from Archived bots, and the first of all restored",
+          "failureMessages": [
+            "AssertionError: expected [ …(2) ] to deeply equal [ { type: 'select', id: 'atlas' } ]\n    at D:/a/ai-bot/ai-bot/src/components/Sidebar.open-bot.test.ts:122:23\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ]
+        },
+        {
+          "file": "D:/a/ai-bot/ai-bot/src/components/Sidebar.simple-mode.test.ts",
+          "name": "bot-first sidebar opens the thread a row or circle is marked for, on mouse or keyboard, comfortable density",
+          "failureMessages": [
+            "AssertionError: expected \"vi.fn()\" to be called once with arguments: [ { type: 'switchTask', …(2) } ]\u001b[90m\n\nReceived:\n\n\u001b[1m  1st vi.fn() call:\n\n\u001b[22m\u001b[2m  [\u001b[22m\n\u001b[2m    {\u001b[22m\n\u001b[32m-     \"botId\": \"atlas\",\u001b[90m\n\u001b[32m-     \"threadId\": \"approval\",\u001b[90m\n\u001b[32m-     \"type\": \"switchTask\",\u001b[90m\n\u001b[31m+     \"id\": \"atlas\",\u001b[90m\n\u001b[31m+     \"type\": \"select\",\u001b[90m\n\u001b[2m    },\u001b[22m\n\u001b[2m  ]\u001b[22m\n\u001b[39m\u001b[90m\n\nNumber of calls: \u001b[1m1\u001b[22m\n\u001b[39m\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1504:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at D:/a/ai-bot/ai-bot/src/components/Sidebar.simple-mode.test.ts:316:32\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+          ]
+        },
+        {
+          "file": "D:/a/ai-bot/ai-bot/src/components/Sidebar.simple-mode.test.ts",
+          "name": "bot-first sidebar opens the thread a row or circle is marked for, on mouse or keyboard, icons density",
+          "failureMessages": [
+            "AssertionError: expected \"vi.fn()\" to be called once with arguments: [ { type: 'switchTask', …(2) } ]\u001b[90m\n\nReceived:\n\n\u001b[1m  1st vi.fn() call:\n\n\u001b[22m\u001b[2m  [\u001b[22m\n\u001b[2m    {\u001b[22m\n\u001b[32m-     \"botId\": \"atlas\",\u001b[90m\n\u001b[32m-     \"threadId\": \"approval\",\u001b[90m\n\u001b[32m-     \"type\": \"switchTask\",\u001b[90m\n\u001b[31m+     \"id\": \"atlas\",\u001b[90m\n\u001b[31m+     \"type\": \"select\",\u001b[90m\n\u001b[2m    },\u001b[22m\n\u001b[2m  ]\u001b[22m\n\u001b[39m\u001b[90m\n\nNumber of calls: \u001b[1m1\u001b[22m\n\u001b[39m\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1504:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at D:/a/ai-bot/ai-bot/src/components/Sidebar.simple-mode.test.ts:316:32\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "shard-3.json",
+      "sha256": "4ed92912d1595743b07369cf82c53c4876867095473b26eef493382d638715f9",
+      "bytes": 1933014,
+      "passed": 5689,
+      "failed": 0,
+      "pending": 151,
+      "todo": 0,
+      "failures": []
+    },
+    {
+      "name": "shard-4.json",
+      "sha256": "ea7c063d356a266b734ad72169ac2b42079f75f4b53725ddb27b36b0507731d0",
+      "bytes": 1663081,
+      "passed": 4655,
+      "failed": 0,
+      "pending": 120,
+      "todo": 0,
+      "failures": []
+    },
+    {
+      "name": "shard-5.json",
+      "sha256": "1ec38292430e6416ae463e53a759480017cedf70c80f1d94df34151835aebc4b",
+      "bytes": 1801567,
+      "passed": 5032,
+      "failed": 0,
+      "pending": 165,
+      "todo": 0,
+      "failures": []
+    },
+    {
+      "name": "shard-6.json",
+      "sha256": "91708102da2535aaadd9e803b992f119cab082ae358445edfac0c3bdf5c507a4",
+      "bytes": 1448372,
+      "passed": 4031,
+      "failed": 0,
+      "pending": 188,
+      "todo": 0,
+      "failures": []
+    },
+    {
+      "name": "shard-7.json",
+      "sha256": "debe5340a6d3ab18060b3ad01729632bf36592d9effaafb6362a89c677378395",
+      "bytes": 1879675,
+      "passed": 5217,
+      "failed": 4,
+      "pending": 130,
+      "todo": 0,
+      "failures": [
+        {
+          "file": "D:/a/ai-bot/ai-bot/src/state/store.test.ts",
+          "name": "notification routing openBot opens the thread it was on while threads are shown",
+          "failureMessages": [
+            "AssertionError: expected [ …(2) ] to deeply equal [ { type: 'select', id: 'bot-1' } ]\n    at D:/a/ai-bot/ai-bot/src/state/store.test.ts:939:33\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+          ]
+        },
+        {
+          "file": "D:/a/ai-bot/ai-bot/src/state/store.test.ts",
+          "name": "notification routing openBot opens the bot's main thread while threads are hidden, the way its row would",
+          "failureMessages": [
+            "AssertionError: expected [ { type: 'switchTask', …(2) } ] to deeply equal [ { type: 'select', id: 'bot-1' } ]\n    at D:/a/ai-bot/ai-bot/src/state/store.test.ts:945:59\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+          ]
+        },
+        {
+          "file": "D:/a/ai-bot/ai-bot/src/state/store.test.ts",
+          "name": "notification routing openBot falls back from a thread it cannot place to the bot itself, its main thread with threads hidden",
+          "failureMessages": [
+            "AssertionError: expected [ …(2) ] to deeply equal [ { type: 'select', id: 'bot-1' } ]\n    at D:/a/ai-bot/ai-bot/src/state/store.test.ts:979:48\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+          ]
+        },
+        {
+          "file": "D:/a/ai-bot/ai-bot/src/components/TeamMapPage.edges.test.ts",
+          "name": "a team map hand-off opens the bot it went to as its row would",
+          "failureMessages": [
+            "AssertionError: expected [ { type: 'select', id: 'ada' }, …(1) ] to deeply equal [ { type: 'select', id: 'ada' } ]\n    at D:/a/ai-bot/ai-bot/src/components/TeamMapPage.edges.test.ts:37:25\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "shard-8.json",
+      "sha256": "b41daf4ebdb33a3275797ce909bc9eeb7485c5de0e669609e6167a5d4aa64c6c",
+      "bytes": 2262096,
+      "passed": 4865,
+      "failed": 2,
+      "pending": 121,
+      "todo": 0,
+      "failures": [
+        {
+          "file": "D:/a/ai-bot/ai-bot/src/components/DigestChip.test.ts",
+          "name": "DigestChip shows compaction as expandable historical text, never executable markup",
+          "failureMessages": [
+            "AssertionError: expected '<div class=\"w-full py-1 text-[13px] t…' to contain '<details'\n    at D:/a/ai-bot/ai-bot/src/components/DigestChip.test.ts:50:18\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+          ]
+        },
+        {
+          "file": "D:/a/ai-bot/ai-bot/src/components/DigestChip.test.ts",
+          "name": "DigestChip does not call an excerpt-only fallback a summary",
+          "failureMessages": [
+            "AssertionError: expected '<div class=\"w-full py-1 text-[13px] t…' to contain 'Older details may be missing'\n    at D:/a/ai-bot/ai-bot/src/components/DigestChip.test.ts:81:22\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+          ]
+        }
+      ]
+    }
+  ],
+  "classification": "12 obsolete expectations, fixed without changing app behavior; original reports retained separately"
+}

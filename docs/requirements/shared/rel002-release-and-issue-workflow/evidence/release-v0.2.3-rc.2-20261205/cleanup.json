@@ -1,0 +1,30 @@
+{
+  "phase": "After verified archive and cleanup, before documentation-only commit",
+  "applicationCandidate": "b3cf6f905d99fec539fa090018771ba2245ea09d",
+  "localBranches": [
+    "dev"
+  ],
+  "worktrees": [
+    "worktree C:/Myself/vibe_coding/ai_bot"
+  ],
+  "releaseWorktreeRemoved": true,
+  "originalTagChecks": [
+    {
+      "tag": "v0.2.2",
+      "commit": "815bd6f4778578b7ba944deccf9246e9405c18eb",
+      "unchanged": true
+    },
+    {
+      "tag": "v0.2.3-rc.1",
+      "commit": "daf246c14a645becb3b37dcd7a47328ccdb1ff55",
+      "unchanged": true
+    }
+  ],
+  "archivePath": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\archive\\release-v0.2.3-rc.2-20261205",
+  "archiveTaskEvidenceFiles": 209,
+  "archiveTaskEvidenceBytes": 53337359,
+  "archiveOriginalWorktreeEvidenceFiles": 22,
+  "archiveOriginalWorktreeEvidenceBytes": 1446645,
+  "allArchiveHashesChecked": true,
+  "windowsLongPathRemnantsRemoved": true
+}

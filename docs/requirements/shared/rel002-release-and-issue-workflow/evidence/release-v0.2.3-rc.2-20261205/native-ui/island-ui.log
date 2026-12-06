@@ -1,0 +1,19 @@
+
+
+DevTools listening on ws://127.0.0.1:31653/devtools/browser/1b492947-476e-4e12-8ea4-45e4bf3d28d7
+Cua Driver daemon listening on \\.\pipe\cua-aibot-102108
+
+✨ cua-driver v0.73.1 is available (you have v0.45.4).
+   Update with: cua-driver update
+   Release notes: https://github.com/trycua/cua/releases/tag/cua-driver-rs-v0.73.1
+
+Error occurred in handler for 'rail:offer': Error: rail:offer is only available to the page beside the window's rail
+    at file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/worktrees/release-v0.2.3-rc.2/electron/chrome-rail.mjs:190:39
+    at file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/worktrees/release-v0.2.3-rc.2/electron/retired-workspaces.mjs:14:12
+    at Session.<anonymous> (node:electron/js2c/browser_init:2:120511)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'workspaces:look': Error: These controls are only available in the main desktop window
+    at file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/worktrees/release-v0.2.3-rc.2/electron/main.mjs:1673:107
+    at file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/worktrees/release-v0.2.3-rc.2/electron/retired-workspaces.mjs:14:12
+    at Session.<anonymous> (node:electron/js2c/browser_init:2:120511)
+    at Session.emit (node:events:514:28)

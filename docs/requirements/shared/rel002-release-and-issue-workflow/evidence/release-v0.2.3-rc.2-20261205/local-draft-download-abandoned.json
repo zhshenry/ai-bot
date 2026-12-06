@@ -1,0 +1,10 @@
+{
+  "status": "failed",
+  "tag": "v0.2.3-rc.2",
+  "releaseId": 470898755,
+  "draft": true,
+  "prerelease": true,
+  "verifiedAt": "2026-12-06T04:36:02.391Z",
+  "assets": [],
+  "error": "Error: gh.exe 执行失败。"
+}

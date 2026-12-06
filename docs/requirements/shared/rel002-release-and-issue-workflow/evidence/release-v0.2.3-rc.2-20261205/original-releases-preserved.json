@@ -1,0 +1,200 @@
+{
+  "stableLatest": {
+    "id": 468799550,
+    "tag": "v0.2.2"
+  },
+  "releases": [
+    {
+      "id": 469675988,
+      "tag": "v0.2.3-rc.1",
+      "unchanged": true,
+      "assets": [
+        {
+          "id": 833824314,
+          "name": "AI-Bot-0.2.3-rc.1-setup.exe",
+          "size": 257642858,
+          "digest": "sha256:98eb36ea6d8802ff14acbf78fbfc1f107f91afb2d752c1febd160e8ba1bbd759"
+        },
+        {
+          "id": 833834908,
+          "name": "AI-Bot-0.2.3-rc.1-setup.exe.blockmap",
+          "size": 260447,
+          "digest": "sha256:2967ccadcb2416237b2ba8fe028010700c0f26da5f38c8bb1fa33f865f86a66b"
+        },
+        {
+          "id": 833835090,
+          "name": "latest.yml",
+          "size": 356,
+          "digest": "sha256:c1afdf73c5f9333f83901508a2601c799a61b7078e2c97fa28e092d444e51b59"
+        },
+        {
+          "id": 833835268,
+          "name": "SHA256SUMS.txt",
+          "size": 274,
+          "digest": "sha256:2e75ba8788cc2bb67d6ddff25b7768bf2e11ba8fc67b8ee33c98212e446948d1"
+        }
+      ]
+    },
+    {
+      "id": 468799550,
+      "tag": "v0.2.2",
+      "unchanged": true,
+      "assets": [
+        {
+          "id": 831000549,
+          "name": "AI-Bot-0.2.2-setup.exe",
+          "size": 263614830,
+          "digest": "sha256:fa88e0b3e258073dfb20f5393e65e39c036129ea8201dd6ff4cf409dd05fb779"
+        },
+        {
+          "id": 831010572,
+          "name": "AI-Bot-0.2.2-setup.exe.blockmap",
+          "size": 268054,
+          "digest": "sha256:2f8bb65b9aa77f2a2e4f22074debb7a1b060e0d8eb57ac13ba8d6221ab8305be"
+        },
+        {
+          "id": 831010903,
+          "name": "latest.yml",
+          "size": 341,
+          "digest": "sha256:ba59475fe42df082fe9d99cd44506fc6aa9556f0c4f78dc3154a37e84822b470"
+        },
+        {
+          "id": 831011114,
+          "name": "SHA256SUMS.txt",
+          "size": 264,
+          "digest": "sha256:af54bc96f3a236bfeb4ec0817a59d1a59487da3085f0237715f77cfc66182246"
+        }
+      ]
+    },
+    {
+      "id": 468760960,
+      "tag": "v0.2.2-rc.1",
+      "unchanged": true,
+      "assets": [
+        {
+          "id": 830769915,
+          "name": "AI-Bot-0.2.2-rc.1-setup.exe",
+          "size": 263615432,
+          "digest": "sha256:0902c9e30bbc87a0093bcd431e8285ef168ada037a7dffd73a6e3928578ecdca"
+        },
+        {
+          "id": 830787414,
+          "name": "AI-Bot-0.2.2-rc.1-setup.exe.blockmap",
+          "size": 267851,
+          "digest": "sha256:0498b23f948a832e1ef597e16cda2f3b989e3536b9ff2b1e69399ad6449d7f3d"
+        },
+        {
+          "id": 830787593,
+          "name": "latest.yml",
+          "size": 356,
+          "digest": "sha256:7b2c32ee910d187d77cbc83bc1733d6bf6c4a705b011cb21efb3da64087735f0"
+        },
+        {
+          "id": 830787763,
+          "name": "SHA256SUMS.txt",
+          "size": 274,
+          "digest": "sha256:f8b1d093eeef48ab4135623fd322863b00f41ee34f1273d3b31f4244026fc0c4"
+        }
+      ]
+    },
+    {
+      "id": 467599623,
+      "tag": "v0.2.1",
+      "unchanged": true,
+      "assets": [
+        {
+          "id": 826753338,
+          "name": "AI-Bot-0.2.1-setup.exe",
+          "size": 263614093,
+          "digest": "sha256:03763b01e03740c90a3808f99b4fee797f091de607b59520c9614197f150c466"
+        },
+        {
+          "id": 826838496,
+          "name": "AI-Bot-0.2.1-setup.exe.blockmap",
+          "size": 267524,
+          "digest": "sha256:6bdb0633562f7b3a5ef096a82c21e9d8eaf18890d30ec1d017390bd086a45fdf"
+        },
+        {
+          "id": 826839148,
+          "name": "latest.yml",
+          "size": 341,
+          "digest": "sha256:0c8d95ddbfaada6107c186027c2ebecc3964fd34fba634b77712c4976164376a"
+        },
+        {
+          "id": 826839470,
+          "name": "SHA256SUMS.txt",
+          "size": 264,
+          "digest": "sha256:b8dcb71056dd6f6b620011e0a7149da4fbb96e78f07ede4f17cb84225021e273"
+        }
+      ]
+    },
+    {
+      "id": 465746164,
+      "tag": "v0.2.0",
+      "unchanged": true,
+      "assets": [
+        {
+          "id": 820320026,
+          "name": "AI-Bot-0.2.0-setup.exe",
+          "size": 263755418,
+          "digest": "sha256:4d721ff200954cf1330727e806e035c8d0cec616f8a947fb754a267ccb041658"
+        },
+        {
+          "id": 820323108,
+          "name": "AI-Bot-0.2.0-setup.exe.blockmap",
+          "size": 268316,
+          "digest": "sha256:f854c982fdd68b3f8fd3ef3cd6354b214938cc585f433c95a33da2fe96971ab0"
+        },
+        {
+          "id": 820323271,
+          "name": "latest.yml",
+          "size": 341,
+          "digest": "sha256:32f6ed9fc0ca4b47fed36c3beb7d6ce9671653df884397b054c349e05c7b5af1"
+        },
+        {
+          "id": 820323510,
+          "name": "SHA256SUMS.txt",
+          "size": 264,
+          "digest": "sha256:86791cc4a684917a60178db09bd599fa24f4a56f8199e27032b6e17f7c8eb72c"
+        }
+      ]
+    },
+    {
+      "id": 461777092,
+      "tag": "v0.1.0",
+      "unchanged": true,
+      "assets": [
+        {
+          "id": 805606567,
+          "name": "AI-Bot-0.1.0-setup.exe",
+          "size": 263300604,
+          "digest": "sha256:df683b1cac3fc0df090a807ab2a58ab1784b1a3f58a16205250f4e43c5b9c91d"
+        },
+        {
+          "id": 805626559,
+          "name": "AI-Bot-0.1.0-setup.exe.blockmap",
+          "size": 267804,
+          "digest": "sha256:f1fc2748230d1685c90dc6a472c9b7c4c3de3e862ab49015f254d76ee4d1996f"
+        },
+        {
+          "id": 805626922,
+          "name": "AI-Bot-0.1.0-x64.zip",
+          "size": 366650101,
+          "digest": "sha256:950d88128ec35a524ff246f25aaf146c8d15b680ec64a25fa9d8723366d00cfe"
+        },
+        {
+          "id": 805626755,
+          "name": "latest.yml",
+          "size": 341,
+          "digest": "sha256:5cda2b8098a5ecec0a7f64677ee50f6012e3d1d9306e2dabd2cbf6ee28e7af0d"
+        },
+        {
+          "id": 805646713,
+          "name": "SHA256SUMS.txt",
+          "size": 351,
+          "digest": "sha256:4f0423d0574b8141a7cde4f5c7137b3d9509f1b21ca02a93d29de5e4e9390ea1"
+        }
+      ]
+    }
+  ]
+}
