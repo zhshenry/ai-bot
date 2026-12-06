@@ -103,7 +103,7 @@ describe("skills prompt index budget", () => {
   });
 
   it("reports byte omissions in the prompt and logs omitted names once per skill set", () => {
-    manifestSkills({ alpha: "a".repeat(2500), bravo: "b".repeat(2500), charlie: "c".repeat(2500) });
+    manifestSkills({ alpha: "a".repeat(1500), bravo: "b".repeat(1500), charlie: "c".repeat(1500) });
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
       const prompt = skillsSystemPrompt(bot);
@@ -116,10 +116,10 @@ describe("skills prompt index budget", () => {
       expect(warn).toHaveBeenCalledWith(expect.stringContaining("bravo, charlie"));
       skillsSystemPrompt(bot);
       expect(warn).toHaveBeenCalledTimes(1);
-      manifestSkills({ aardvark: "a".repeat(2500), bravo: "b".repeat(2500), charlie: "c".repeat(2500) });
+      manifestSkills({ aardvark: "a".repeat(1500), bravo: "b".repeat(1500), charlie: "c".repeat(1500) });
       skillsSystemPrompt(bot);
       expect(warn).toHaveBeenCalledTimes(1);
-      manifestSkills({ alpha: "a".repeat(2500), bravo: "b".repeat(2500), charlie: "c".repeat(2500), delta: "d" });
+      manifestSkills({ alpha: "a".repeat(1500), bravo: "b".repeat(1500), charlie: "c".repeat(1500), delta: "d" });
       expect(skillsSystemPrompt(bot)).toContain("3 enabled skills omitted");
       expect(warn).toHaveBeenCalledTimes(2);
     } finally { warn.mockRestore(); }
@@ -133,7 +133,7 @@ describe("skills prompt index budget", () => {
     const omitted = 31 - indexed.length;
     expect(Buffer.byteLength(prompt, "utf8")).toBeLessThanOrEqual(INDEX_MAX_BYTES);
     expect(prompt).toContain(`${omitted} enabled skill${omitted === 1 ? "" : "s"} omitted`);
-    expect(prompt).toContain(indexed.length === 30 ? "30-skill cap" : "4000-byte cap");
+    expect(prompt).toContain(indexed.length === 30 ? "30-skill cap" : "2500-byte cap");
     expect(prompt).not.toContain("skill-31");
   });
 

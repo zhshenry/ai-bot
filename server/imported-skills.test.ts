@@ -184,7 +184,7 @@ describe("skills brought in from this computer", () => {
     expect(index).toContain("Imported skills:\n- zeta-own: Works with zeta-own.");
     expect(index.indexOf("zeta-own")).toBeLessThan(index.indexOf("Skills from this computer:"));
     expect(index).toMatch(/\d+ more skills from this computer are not listed here/);
-    expect(Buffer.byteLength(index.slice(index.indexOf("Skills from this computer:")), "utf8")).toBeLessThanOrEqual(4_000);
+    expect(Buffer.byteLength(index.slice(index.indexOf("Skills from this computer:")), "utf8")).toBeLessThanOrEqual(2_500);
     // The same set: listed in Bot Settings, readable, and run by /name.
     expect(host.listBotSkills(record).map((skill) => skill.name)).toEqual(["zeta-own", ...many.map((one) => one.name)]);
     expect(host.readBotSkillFile(record, "skill-03")).toBe(skillMd("skill-03"));

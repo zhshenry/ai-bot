@@ -37,7 +37,7 @@ function render(bot: Bot, trustedModesAvailable = false, others: Bot[] = [], dri
 }
 const choose = (label: string) => {
   flushSync(() => host.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')!.click());
-  const item = [...host.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')]
+  const item = [...document.body.querySelector<HTMLElement>('[role="menu"]')!.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')]
     .find((button) => button.textContent?.startsWith(label));
   if (!item) throw new Error(`No ${label} level offered`);
   flushSync(() => item.click());

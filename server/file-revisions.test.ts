@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from "vitest";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FileRevisions, fileRevisionHash, inspectRevisionFile } from "./file-revisions.ts";
@@ -7,7 +7,7 @@ import { FileRevisions, fileRevisionHash, inspectRevisionFile } from "./file-rev
 const roots: string[] = [];
 afterEach(async () => { for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true }); });
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), "aibot-file-revisions-"));roots.push(root);
+  const root = await realpath(await mkdtemp(join(tmpdir(), "aibot-file-revisions-")));roots.push(root);
   const target = join(root, "original.txt"), history = join(root, "recovery");
   await writeFile(target, "original");
   return { target, history, store: new FileRevisions(history) };

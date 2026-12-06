@@ -12,6 +12,7 @@ import { useCloudGuest } from "@/lib/cloud-guest";
 import { BotAvatar } from "./Avatar";
 import type { Asker } from "./AskCard";
 import { ELEVATED_CARD } from "./elevated";
+import { useInboxOrigin } from "./InboxLine";
 
 const STATUS: Record<ReturnType<typeof toolApprovalState>, LocaleKey> = {
   pending: "approval.status.needed", allowed: "approval.status.allowed", denied: "approval.status.denied", expired: "approval.status.expired", cancelled: "approval.status.cancelled",
@@ -21,6 +22,14 @@ const COMPUTER_TITLE: Record<ReturnType<typeof toolApprovalState>, LocaleKey> = 
 };
 const DISCLOSURE = "flex min-h-8 w-full min-w-0 items-center gap-2 rounded-lg text-start text-[13px] text-ink-secondary hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus pointer-coarse:min-h-11";
 const actionTool = (message: Message) => message.card?.tool === "tool" && message.card.title.startsWith("mcp__") ? message.card.title : message.card?.tool;
+
+function ToolOrigin({ message }: { message: Message }) {
+  const origin = useInboxOrigin(message);
+  return origin && <button type="button" onClick={origin.open} aria-label={origin.hint} title={origin.hint}
+    className="min-w-0 truncate rounded px-1 text-[13px] text-ink-secondary hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+    · {origin.label}
+  </button>;
+}
 
 function ToolRecord({ message }: { message: Message }) {
   const [open, setOpen] = useState(false);
@@ -83,6 +92,7 @@ export function ToolApprovalCard({ messages, bot, name, purpose, actions, more }
       {bot && <BotAvatar bot={bot} size={32} animated={false} motion="none" label="" />}
       <div className="min-w-0">
         <p className="truncate text-[15px] font-semibold leading-5" title={requester}>{requester}</p>
+        {main.inbox && <ToolOrigin message={main} />}
         {computer && <p className="text-[13px] leading-5 text-ink-secondary">{t("toolApproval.once")}</p>}
       </div>
     </div>

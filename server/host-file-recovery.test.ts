@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from "vitest";
-import { link, mkdtemp, mkdir, readFile, readdir, rename, rm, symlink, writeFile } from "node:fs/promises";
+import { link, mkdtemp, mkdir, readFile, readdir, realpath, rename, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve, relative } from "node:path";
 import { hostFileRelay } from "./host-file-tools.ts";
@@ -7,7 +7,7 @@ import { hostFileRelay } from "./host-file-tools.ts";
 const roots: string[] = [];
 afterEach(async () => { for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true }); });
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), "aibot-protected-files-"));roots.push(root);
+  const root = await realpath(await mkdtemp(join(tmpdir(), "aibot-protected-files-")));roots.push(root);
   const data = join(root, "data"), workspace = join(data, "workspaces", "fixture"), approved = join(root, "approved");
   await mkdir(workspace, { recursive: true });await mkdir(approved);
   let writable = true;

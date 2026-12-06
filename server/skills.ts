@@ -49,7 +49,7 @@ export {
 export { STAGED_SKILL_FILE_MAX_BYTES } from "./skill-storage.ts";
 
 export const INDEX_MAX_SKILLS = 30;
-export const INDEX_MAX_BYTES = 4_000;
+export const INDEX_MAX_BYTES = 2_500;
 const loggedIndexOmissions = new Map<string, string>();
 export const MAX_STAGED_SKILLS = 20;
 export const STAGED_GIST_MAX = 240;

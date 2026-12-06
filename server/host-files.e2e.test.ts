@@ -104,7 +104,7 @@ async function thisComputer(home: string, files: boolean) {
 
 describe("file tools on this computer, through its bridge", () => {
   it("lists them beside the screen tools, checks folder access, and saves only on approved paths", async () => {
-    const root = mkdtempSync(join(tmpdir(), "aibot-host-files-e2e-"));
+    const root = realpathSync.native(mkdtempSync(join(tmpdir(), "aibot-host-files-e2e-")));
     const home = join(root, "home");
     for (const dir of ["OneDrive/Documentos", "Desktop"]) mkdirSync(join(home, dir), { recursive: true });
     mkdirSync(join(root, "outside"));
