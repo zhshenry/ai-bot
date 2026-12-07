@@ -31,7 +31,7 @@ it("prepares the Windows helper before file contracts, and includes all budget s
   expect(selectedContracts(null)).toEqual(["permissions", "files", "budget"]);
 });
 
-it("stops on a failing source guard and retains the exact failure before any contract or helper runs", () => {
+it.each(["scripts/testing/store-read-ratchet.test.ts", "server/turn-prompt-budget.test.ts"])("stops on failing guard %s before any contract or helper runs", guard => {
   const root = mkdtempSync(join(tmpdir(), "aibot-preflight-")); roots.push(root);
   for (const step of preflightSteps(null, undefined, "win32")) for (const arg of step.args.filter(arg => /\.test\.|\.node-test\./.test(arg))) {
     const file = join(root, arg); mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, "fixture");
@@ -40,13 +40,13 @@ it("stops on a failing source guard and retains the exact failure before any con
   const reportFile = join(root, "report.json");
   expect(() => runPreflight({ root, reportFile, files: null, candidate: "a".repeat(40), dirty: true, platform: "win32", run(command, args) {
     calls.push([command, ...args]);
-    if (args.includes("scripts/testing/store-read-ratchet.test.ts")) throw new Error("store read contract failed");
-  } })).toThrow(/store read contract failed/);
+    if (args.includes(guard)) throw new Error(`contract failed: ${guard}`);
+  } })).toThrow(`contract failed: ${guard}`);
   expect(calls.some(args => args.includes("build:file-guard"))).toBe(false);
   const report = JSON.parse(readFileSync(reportFile, "utf8"));
   expect(report).toMatchObject({ status: "failed", candidate: "a".repeat(40), dirty: true });
-  expect(report.steps.at(-1)).toMatchObject({ name: "source-guards", status: "failed", error: "store read contract failed" });
-  expect(SOURCE_GUARDS).toContain("scripts/testing/store-read-ratchet.test.ts");
+  expect(report.steps.at(-1)).toMatchObject({ name: "source-guards", status: "failed", error: `contract failed: ${guard}` });
+  expect(SOURCE_GUARDS).toContain(guard);
 });
 
 it("fails when a listed test disappears rather than silently letting Vitest match nothing", () => {

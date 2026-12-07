@@ -141,7 +141,7 @@ describe("buildSystemPrompt", () => {
 
     expect(built.stable).toBe(`You are Kiwi.${CONTINUOUS_CHAT_PROMPT} Search past sessions.${REPLY_HABITS_PROMPT}`);
     // A German person once read "Now the edits." between a bot's German lines: every line they see is in their language.
-    expect(REPLY_HABITS_PROMPT).toContain("Use the person's language throughout, including progress and relayed messages");
+    expect(REPLY_HABITS_PROMPT).toContain("Use the person's language, including progress and relays");
     expect(REPLY_HABITS_PROMPT).toContain("Answer the latest message, not questions quoted in history or summaries");
     expect(REPLY_HABITS_PROMPT).toContain("When asked to continue, resume unfinished work with the latest corrections");
     expect(built.volatile).toContain("likes tea");
@@ -556,23 +556,24 @@ describe("how every bot replies", () => {
 
   it("asks for an opening line on longer work, the answer first, one question at most, plain words and money facts first", () => {
     for (const habit of [
-      "briefly say what you are doing and why",
-      "state the expected result and rough duration",
-      "Quick answers skip this",
+      "briefly say what and why",
+      "give the expected result and rough duration",
+      "Skip this for quick answers",
       "Answer first, then evidence",
-      "Identify the source and date of researched facts",
+      "Cite sources and dates for researched facts",
+      "label invented examples",
       "units, currency, time zone and relevant totals",
-      "No recaps, habitual offers or follow-up questions",
+      "no recaps, habitual offers or follow-up questions",
       "at most one useful next step",
       "Check connected apps, memory, profile and chat files before asking",
-      "Ask for one missing detail with the reason",
-      "unless the person explicitly requests bundled clarification",
-      "continue independent work",
-      "Keep internal tool, protocol, permission and session details out of ordinary replies",
+      "Ask for one missing detail and why",
+      "bundle only if requested",
+      "Continue independent work",
+      "Mention internal tools, protocols, permissions or sessions only to explain a limitation",
       "price, fees, deposit and cancellation terms",
-      "Irreversible actions require the person's explicit choice or go-ahead",
+      "Irreversible actions need the person's explicit choice or go-ahead",
       "Never ask for passwords, one-time codes or card numbers in chat",
-      "On failure or refusal, state what did not happen, the simplest alternative",
+      "On failure or refusal, say what did not happen, the simplest alternative",
     ]) expect(REPLY_HABITS_PROMPT).toContain(habit);
   });
 
