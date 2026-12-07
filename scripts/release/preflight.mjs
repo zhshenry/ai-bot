@@ -9,7 +9,7 @@ export const SOURCE_GUARDS = [
   "scripts/testing/store-read-ratchet.test.ts", "scripts/testing/tighten-ratchets.test.ts",
   "scripts/testing/comment-history.test.ts", "scripts/testing/lazy-server-modules.test.ts",
   "scripts/testing/duration-sequencer.test.ts", "scripts/testing/host-e2e.test.ts", "scripts/testing/ci-retry-list.test.ts",
-  "src/components/settings/settings-places.test.ts", "src/lib/copy-text.guard.test.ts", "src/components/Select.guard.test.ts",
+  "src/components/settings/settings-places.test.ts", "src/lib/copy-text.guard.test.ts", "src/components/Select.guard.test.ts", "src/components/touch-actions.test.ts",
   "server/turn-prompt-budget.test.ts",
 ];
 export const CI_CONTRACTS = [
@@ -27,8 +27,11 @@ export const CONTRACTS = {
     files: ["server/file-revisions.test.ts", "server/host-file-recovery.test.ts", "server/host-files.e2e.test.ts", "server/testing/file-fixture.test.ts"],
   },
   budget: {
-    source: /^(?:server\/(?:context-budget|imported-skills|skills|index\.|native-office|drivers\/)|shared\/(?:tools|native-office))/,
-    files: ["server/context-budget.e2e.test.ts", "server/imported-skills.test.ts", "server/skills.test.ts"],
+    source: /^(?:server\/(?:context-budget|imported-skills|skills|system-prompt|chief-of-staff|peer-roster|data\/tools|index\.|native-office|drivers\/)|shared\/(?:tools|native-office))/,
+    files: ["server/context-budget.e2e.test.ts", "server/imported-skills.test.ts", "server/skills.test.ts",
+      "server/drivers/agents-call-cards.test.ts", "server/drivers/agents-proxy.test.ts",
+      "server/drivers/agents-catalog-wire.test.ts", "server/drivers/agents-bridge-wire.test.ts", "server/drivers/agents-claude-defer.test.ts",
+      "server/routine-cron.e2e.test.ts", "server/room-roots.e2e.test.ts"],
   },
 };
 

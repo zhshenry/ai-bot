@@ -215,7 +215,7 @@ export function AttentionThreadRows({ entries, onJump, inset = false, unreadDot 
       </button>
       {unread && onRead && <button type="button" data-inbox-read-thread={entry.task.threadId} aria-label={t("inbox.history.markRead")} title={t("inbox.history.markRead")}
         disabled={reading?.has(entry.task.threadId)} onClick={() => onRead(entry)}
-        className="me-1 flex size-7 shrink-0 items-center justify-center rounded-md text-ink-secondary opacity-0 hover:bg-menu-hover hover:text-ink group-hover:opacity-100 group-focus-within:opacity-100 disabled:opacity-40 pointer-coarse:size-9 pointer-coarse:opacity-100">
+        className="me-1 flex size-7 shrink-0 items-center justify-center rounded-md text-ink-secondary opacity-0 hover:bg-menu-hover hover:text-ink group-hover:opacity-100 group-focus-within:opacity-100 disabled:opacity-40 pointer-coarse:size-9 touch:opacity-100">
         <CheckCheck size={15} aria-hidden="true" />
       </button>}
       </div>;

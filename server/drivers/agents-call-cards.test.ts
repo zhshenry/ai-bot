@@ -10,7 +10,7 @@ const PROFILE: CatalogProfile = { skillAuthoring: false, sharedComputers: false,
 it("keeps credential and login guidance on supported app cards without retired integrations or phone pairing", () => {
   const tools = new Map(availableTools(PROFILE).map(tool => [tool.name, tool]));
   const credential = tools.get("request_credential")!;
-  expect(credential.description).toContain("secure card in the app");
+  expect(credential.description).toContain("secure app card, never chat");
   expect(credential.description).not.toMatch(/1Password|onePasswordToken|QR-paired/);
   expect(credential.inputSchema).toMatchObject({ properties: { credential_id: { enum: expect.arrayContaining(["email"]) } } });
   expect(JSON.stringify(credential.inputSchema)).not.toContain("onePasswordToken");

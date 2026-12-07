@@ -479,7 +479,7 @@ it("R6 does not rerun a member's cut turn that already pushed: the root ends wit
         gateFile: f.gate("pushed"), reply: "never" });
       await f.post(room, "R6B-JOB: push the release branch.");
       await expect.poll(async () => (await f.messages(room.threadId)).some((message: any) => message.kind === "activity" && message.tool?.name === "release_bash" && message.tool.ok === true), { timeout: 30_000 }).toBe(true);
-      expect(f.turn("C-PUSH").evidence[0].event).toMatchObject({ type: "item.completed", ok: true });
+      await expect.poll(() => f.turn("C-PUSH")?.evidence[0]?.event, { timeout: 30_000 }).toMatchObject({ type: "item.completed", ok: true });
       await expect.poll(() => f.roomRoots(room.threadId)[0]?.status, { timeout: 15_000 }).toBe("running");
       const cut = f.roomRoots(room.threadId)[0];
       await f.restart("SIGTERM");

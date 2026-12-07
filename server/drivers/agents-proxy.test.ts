@@ -524,7 +524,7 @@ describe("agents-proxy MCP surface", () => {
       }
     }
     const credential = list.result.tools.find((entry: { name: string }) => entry.name === "request_credential");
-    expect(credential.description).toContain("you resume when they save or decline");
+    expect(credential.description).toContain("End the turn; saving or declining resumes you");
     expect(credential.description).not.toContain("apply the change immediately");
     for (const name of ["manage_room"]) {
       const description = list.result.tools.find((entry: { name: string }) => entry.name === name).description;
@@ -678,9 +678,9 @@ describe("agents-proxy MCP surface", () => {
     ]);
     const tool = (name: string) => list.result.tools.find((entry: { name: string }) => entry.name === name);
     const coordinate = tool("coordinate_bots");
-    expect(coordinate.description).toContain("The one way to hand work on");
-    expect(coordinate.description).toContain("Results return here and resume you, so end your turn after sending");
-    expect(coordinate.description).toContain("Never target whoever assigned you this work or anyone above it");
+    expect(coordinate.description).toContain("Ask or assign AI Bot teammates through this tool");
+    expect(coordinate.description).toContain("End your turn; results resume you here");
+    expect(coordinate.description).toContain("Never target your assigner or their superiors");
     expect(coordinate.inputSchema.properties.reply.description).toContain("one-way notice");
     expect(coordinate.inputSchema.properties.consult.description).toContain("acting on nothing");
     expect(Object.keys(coordinate.inputSchema.properties)).toEqual(["group_id", "bot_ids", "message", "reason", "rework", "thread", "title", "in_my_folder", "reply", "consult", "done_when", "answers", "files"]);
@@ -699,11 +699,11 @@ describe("agents-proxy MCP surface", () => {
       expect(tool(name).description, name).not.toMatch(/\b(delegate_bot|ask_bot)\b/);
     }
     const credential = tool("request_credential");
-    expect(credential.description).toContain("on a secure card in the app, never in chat");
+    expect(credential.description).toContain("secure app card, never chat");
     expect(credential.description).not.toContain("QR-paired");
-    expect(credential.description).toContain("Use credential_id for a supported AI or application key");
+    expect(credential.description).toContain("credential_id selects an AI/app key");
     expect(credential.description).not.toMatch(/onePasswordToken|1Password/);
-    expect(credential.description).toContain("You never see the value");
+    expect(credential.description).toContain("Values stay hidden");
     expect(Object.keys(credential.inputSchema.properties)).toEqual(["credential_id", "address", "label", "reason", "placeholder", "delivery", "replace"]);
     expect(credential.inputSchema.properties.address.description).toMatch(/^credential_id email only/);
     expect(credential.inputSchema.required).toBeUndefined();
@@ -721,8 +721,8 @@ describe("agents-proxy MCP surface", () => {
       properties: { surface: { type: "string", enum: ["auto", "cloud", "vm", "local", "browser"] } } });
     expect(tool.inputSchema.required ?? []).not.toContain("surface");
     expect(tool.description).toContain("end this turn immediately");
-    expect(tool.description).toContain("with a configured provider it can start or provision one when needed");
-    expect(tool.description).toContain("Do not provision for ordinary chat or just to inspect availability");
+    expect(tool.description).toContain("a configured provider can start/provision a target for the task");
+    expect(tool.description).toContain("never for chat or inspection");
     expect(tool.annotations?.readOnlyHint).not.toBe(true);
   });
 

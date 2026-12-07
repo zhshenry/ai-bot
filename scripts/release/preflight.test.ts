@@ -23,6 +23,15 @@ it("selects consumers when a permission component changes, not only when its tes
   expect(files).toContain("src/components/bot-settings/PermissionsSection.test.ts");
 });
 
+it.each(["server/system-prompt.ts", "server/chief-of-staff.ts", "server/peer-roster.ts", "server/data/tools.ts", "server/drivers/agents-catalog.ts"])("checks tool consumers when prompt producer %s changes", file => {
+  expect(selectedContracts([file])).toContain("budget");
+  expect(preflightSteps([file]).find(step => step.name === "affected-contracts")!.args).toEqual(expect.arrayContaining([
+    "server/drivers/agents-call-cards.test.ts", "server/drivers/agents-proxy.test.ts",
+    "server/drivers/agents-catalog-wire.test.ts", "server/drivers/agents-bridge-wire.test.ts",
+    "server/drivers/agents-claude-defer.test.ts", "server/routine-cron.e2e.test.ts", "server/room-roots.e2e.test.ts",
+  ]));
+});
+
 it("prepares the Windows helper before file contracts, and includes all budget scenarios", () => {
   const steps = preflightSteps(["server/local-computer.ts", "server/drivers/pi-agent.ts"], undefined, "win32");
   expect(steps.findIndex(step => step.name === "file-guard")).toBeLessThan(steps.findIndex(step => step.name === "affected-contracts"));
