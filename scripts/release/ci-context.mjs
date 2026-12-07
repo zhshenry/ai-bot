@@ -13,6 +13,7 @@ writeFileSync(directory + "/context.json", JSON.stringify({
   verifier: env.GITHUB_SHA,
   releaseTag: env.AI_BOT_RELEASE_TAG ?? env.AI_BOT_TARGET_TAG,
   releaseChannel: env.AI_BOT_RELEASE_CHANNEL,
+  target: env.AI_BOT_UPGRADE_CANDIDATE,
   parents: git(["show", "-s", "--format=%P", "HEAD"]).split(" "),
   head: env.AI_BOT_CI_HEAD_SHA,
   base: env.AI_BOT_CI_BASE_SHA,

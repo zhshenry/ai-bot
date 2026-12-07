@@ -10,7 +10,7 @@ export function validateActionsVerification({ run, jobs, artifacts, context, ver
   const artifactName = upgrading ? `ai-bot-upgrade-${run.id}-${run.run_attempt}` : `ai-bot-release-verification-${run.id}-${run.run_attempt}`;
   requireCheck(artifacts.filter(item => item.name === artifactName && !item.expired && item.size_in_bytes > 0).length === 1, "Missing authenticated current-attempt verification artifact.");
   requireCheck(context.repository === repo && String(context.runId) === String(run.id) && String(context.attempt) === String(run.run_attempt) &&
-    context.tested === candidate && context.verifier === run.head_sha && context.releaseTag === release.tag_name &&
+    (upgrading ? context.target : context.tested) === candidate && context.verifier === run.head_sha && context.releaseTag === release.tag_name &&
     context.releaseChannel === (release.draft ? "draft" : "published"), "Verification context does not match run, candidate, release or channel.");
   if (upgrading) {
     requireCheck(!release.draft && jobs.some(job => job.name === "public-upgrade" && job.conclusion === "success"), "Missing public upgrade job.");

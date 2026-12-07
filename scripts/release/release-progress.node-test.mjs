@@ -91,13 +91,17 @@ test("authenticated installation evidence rejects cached bytes, wrong source, ch
 });
 
 test("upgrade evidence must prove restart into the public accepted bundle", () => {
-  const proof = installedProof(); proof.release.draft = false; proof.context.releaseChannel = "published";
+  const proof = installedProof(); proof.release.draft = false; proof.context.releaseChannel = "published"; proof.context.target = candidate;
   proof.jobs = [{ name: "public-upgrade", conclusion: "success" }];
   proof.artifacts[0].name = "ai-bot-upgrade-42-2";
   proof.bundleSha256 = "c".repeat(64);
   proof.upgrade = { status: "passed", candidate, verifier: candidate, oldVersion: "1.2.2", version: tag.slice(1),
     installedBundleSha256: proof.bundleSha256, automaticRestart: { version: tag.slice(1) }, checks: Array(6).fill("passed") };
   assert.equal(validateActionsVerification(proof).oldVersion, "1.2.2");
+  const verifier = "d".repeat(40);
+  proof.verifier = verifier; proof.run.head_sha = verifier; proof.context.tested = verifier;
+  proof.context.verifier = verifier; proof.upgrade.verifier = verifier;
+  assert.equal(validateActionsVerification(proof).candidate, candidate);
   proof.upgrade.automaticRestart = null;
   assert.throws(() => validateActionsVerification(proof), /automatic restart/);
 });
