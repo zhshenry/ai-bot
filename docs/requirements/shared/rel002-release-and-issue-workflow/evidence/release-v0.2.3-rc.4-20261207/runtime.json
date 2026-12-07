@@ -1,0 +1,26 @@
+[
+  {
+    "runId": 47785243111,
+    "image": "windows-2022",
+    "imageVersion": "20261129.381.1",
+    "node": "24.22.3"
+  },
+  {
+    "runId": 47786297242,
+    "image": "windows-2022",
+    "imageVersion": "20261129.381.1",
+    "node": "24.22.3"
+  },
+  {
+    "runId": 47786304469,
+    "image": "windows-2022",
+    "imageVersion": "20261129.381.1",
+    "node": "24.22.3"
+  },
+  {
+    "runId": 47786312245,
+    "image": "windows-2022",
+    "imageVersion": "20261129.381.1",
+    "node": "24.22.3"
+  }
+]

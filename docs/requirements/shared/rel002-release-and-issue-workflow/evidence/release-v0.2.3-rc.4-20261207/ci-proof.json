@@ -1,0 +1,119 @@
+{
+  "runId": 47779863475,
+  "attempt": 1,
+  "candidate": "f9d2c939c977e918e0447091bbdc4e1f7b5b1243",
+  "runtime": "win22-20261129.381.1-X64-24.22.3",
+  "url": "https://github.com/zhshenry/ai-bot/actions/runs/47779863475",
+  "files": 3123,
+  "duplicateFiles": 0,
+  "summary": {
+    "reports": 8,
+    "files": 3123,
+    "passed": 39145,
+    "failed": 0,
+    "pending": 1062,
+    "todo": 3,
+    "slowest": [
+      {
+        "name": "server/delta-context.e2e.test.ts",
+        "seconds": 456.4545095214844,
+        "status": "passed"
+      },
+      {
+        "name": "server/index.test.ts",
+        "seconds": 441.77781860351564,
+        "status": "passed"
+      },
+      {
+        "name": "server/direct-coordination.e2e.test.ts",
+        "seconds": 378.3244035644531,
+        "status": "passed"
+      },
+      {
+        "name": "server/bot-link/link.test.ts",
+        "seconds": 265.12965161132814,
+        "status": "passed"
+      },
+      {
+        "name": "server/group-local-vm.e2e.test.ts",
+        "seconds": 256.45068115234375,
+        "status": "passed"
+      },
+      {
+        "name": "server/drivers/codex.test.ts",
+        "seconds": 228.13485986328126,
+        "status": "passed"
+      },
+      {
+        "name": "server/routine-recovery.e2e.test.ts",
+        "seconds": 217.59358422851562,
+        "status": "passed"
+      },
+      {
+        "name": "server/room-coordination.e2e.test.ts",
+        "seconds": 216.6573310546875,
+        "status": "passed"
+      },
+      {
+        "name": "server/phone-shared-vm.e2e.test.ts",
+        "seconds": 173.77927124023438,
+        "status": "passed"
+      },
+      {
+        "name": "server/room-roots.e2e.test.ts",
+        "seconds": 151.6570329589844,
+        "status": "passed"
+      },
+      {
+        "name": "server/surface-pins.e2e.test.ts",
+        "seconds": 148.6850283203125,
+        "status": "passed"
+      },
+      {
+        "name": "server/drivers/claude.test.ts",
+        "seconds": 139.89090380859375,
+        "status": "passed"
+      },
+      {
+        "name": "server/runtime-roots.e2e.test.ts",
+        "seconds": 139.43179443359375,
+        "status": "passed"
+      },
+      {
+        "name": "server/independent-threads-api.test.ts",
+        "seconds": 136.18664135742188,
+        "status": "passed"
+      },
+      {
+        "name": "server/thread-capacity-api.test.ts",
+        "seconds": 132.9348251953125,
+        "status": "passed"
+      },
+      {
+        "name": "server/long-running-chief.e2e.test.ts",
+        "seconds": 124.60571899414063,
+        "status": "passed"
+      },
+      {
+        "name": "server/automation-reports.e2e.test.ts",
+        "seconds": 124.5984580078125,
+        "status": "passed"
+      },
+      {
+        "name": "server/context-compaction.e2e.test.ts",
+        "seconds": 123.65509790039063,
+        "status": "passed"
+      },
+      {
+        "name": "server/cloud-computer-wake.test.ts",
+        "seconds": 117.80231494140625,
+        "status": "passed"
+      },
+      {
+        "name": "server/native-conversations.e2e.test.ts",
+        "seconds": 107.01643896484374,
+        "status": "passed"
+      }
+    ]
+  }
+}

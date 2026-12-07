@@ -1,0 +1,82 @@
+{
+  "candidate": "f9d2c939c977e918e0447091bbdc4e1f7b5b1243",
+  "tag": "v0.2.3-rc.4",
+  "releaseId": 472020157,
+  "stages": [
+    {
+      "name": "full-windows-ci",
+      "status": "passed",
+      "startedAt": "2026-12-07T08:52:09.430Z",
+      "finishedAt": "2026-12-07T08:52:16.218Z"
+    },
+    {
+      "name": "upload-draft",
+      "status": "passed",
+      "startedAt": "2026-12-07T08:52:27.010Z",
+      "finishedAt": "2026-12-07T08:57:51.880Z"
+    },
+    {
+      "name": "draft-actions-verification",
+      "status": "passed",
+      "startedAt": "2026-12-07T09:03:36.160Z",
+      "finishedAt": "2026-12-07T09:03:51.667Z"
+    },
+    {
+      "name": "full-windows-ci",
+      "status": "passed",
+      "startedAt": "2026-12-07T09:03:56.031Z",
+      "finishedAt": "2026-12-07T09:04:01.121Z"
+    },
+    {
+      "name": "draft-actions-verification",
+      "status": "passed",
+      "startedAt": "2026-12-07T09:04:09.482Z",
+      "finishedAt": "2026-12-07T09:04:17.986Z"
+    },
+    {
+      "name": "publish",
+      "status": "passed",
+      "startedAt": "2026-12-07T09:04:18.025Z",
+      "finishedAt": "2026-12-07T09:04:24.225Z"
+    },
+    {
+      "name": "published-actions-verification",
+      "status": "failed",
+      "startedAt": "2026-12-07T09:08:51.199Z",
+      "finishedAt": "2026-12-07T09:11:32.756Z",
+      "error": "Authenticated artifact download: unexpected EOF. Command-local Azure direct continuation passed."
+    },
+    {
+      "name": "published-actions-verification",
+      "status": "passed",
+      "startedAt": "2026-12-07T09:14:09.650Z",
+      "finishedAt": "2026-12-07T09:14:20.176Z"
+    },
+    {
+      "name": "published-actions-verification",
+      "status": "passed",
+      "startedAt": "2026-12-07T09:14:25.392Z",
+      "finishedAt": "2026-12-07T09:14:34.124Z"
+    },
+    {
+      "name": "public-upgrade",
+      "status": "passed",
+      "startedAt": "2026-12-07T09:14:34.128Z",
+      "finishedAt": "2026-12-07T09:14:47.570Z",
+      "oldVersion": "0.2.3-rc.3"
+    },
+    {
+      "name": "published-actions-verification",
+      "status": "passed",
+      "startedAt": "2026-12-07T09:14:54.153Z",
+      "finishedAt": "2026-12-07T09:15:04.423Z"
+    },
+    {
+      "name": "public-upgrade",
+      "status": "passed",
+      "startedAt": "2026-12-07T09:15:04.426Z",
+      "finishedAt": "2026-12-07T09:15:19.953Z",
+      "oldVersion": "0.2.2"
+    }
+  ]
+}

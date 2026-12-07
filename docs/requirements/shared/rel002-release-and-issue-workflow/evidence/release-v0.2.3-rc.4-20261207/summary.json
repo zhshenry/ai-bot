@@ -1,0 +1,59 @@
+{
+  "status": "passed",
+  "version": "0.2.3-rc.4",
+  "candidate": "f9d2c939c977e918e0447091bbdc4e1f7b5b1243",
+  "verifier": "f9d2c939c977e918e0447091bbdc4e1f7b5b1243",
+  "release": {
+    "id": 472020157,
+    "url": "https://github.com/zhshenry/ai-bot/releases/tag/v0.2.3-rc.4",
+    "publishedAt": "2026-12-07T09:04:23Z",
+    "prerelease": true
+  },
+  "ci": {
+    "runId": 47779863475,
+    "attempt": 1,
+    "candidate": "f9d2c939c977e918e0447091bbdc4e1f7b5b1243",
+    "runtime": "win22-20261129.381.1-X64-24.22.3",
+    "url": "https://github.com/zhshenry/ai-bot/actions/runs/47779863475",
+    "files": 3123,
+    "passed": 39145,
+    "failed": 0,
+    "skipped": 1062,
+    "todo": 3,
+    "knownFlakyRetries": 0
+  },
+  "installed": {
+    "draftRun": 47785243111,
+    "publicRun": 47786297242,
+    "checksEach": 5,
+    "fileGuardChecksEach": 3
+  },
+  "upgrades": [
+    {
+      "from": "0.2.3-rc.3",
+      "to": "0.2.3-rc.4",
+      "checks": 6,
+      "automaticRestart": "0.2.3-rc.4"
+    },
+    {
+      "from": "0.2.2",
+      "to": "0.2.3-rc.4",
+      "checks": 6,
+      "automaticRestart": "0.2.3-rc.4"
+    }
+  ],
+  "appAsarSha256": "d6762447e1f65a5f292b27c098e9cbe1ceb5c9b2f31d87cdb2cb89781b4844d3",
+  "fileGuardSha256": "6cce3443ccea7cf043b128ac6a8c180c45c9f014e4f183e58a1738f6ea27824f",
+  "installerBuilds": 1,
+  "uploadInvocations": 1,
+  "fullCiCandidates": 2,
+  "repeatedFullRunsForSameCandidate": 0,
+  "staleExpectationsFirstFoundInReleaseCi": 0,
+  "fullCiFirstCandidateFailure": "One real prompt budget regression; fixed without changing the pinned budget.",
+  "receiptRecovery": "One unexpected EOF; continued only authenticated artifact collection with command-local Azure direct access.",
+  "boundaries": [
+    "Real enterprise accounts and internal services remain separately unverified.",
+    "REL020 is design only.",
+    "UAC and SmartScreen were not exercised."
+  ]
+}

@@ -1,5 +1,7 @@
 # REL016 · 对话压缩的信息保留与成本观测
 
+2026-12-07 RC4 发行：当前请求优先、带时间的历史摘要与继续／fresh 边界已随 v0.2.3-rc.4 发布。保持固定提示词预算，准确 Windows、公开下载安装及两条内置升级通过，见 [最终验收](../rel002-release-and-issue-workflow/release-v0.2.3-rc.4-20261207.md#最终发行结果)。真实模型语义质量、分词和净收益仍单独验收。
+
 2026-12-06 UI 发行：用户确认的[上下文摘要分割线](design/context-summary-divider-20261205.md)已随 v0.2.3-rc.2 发布，完整 Windows、真实安装、公开下载及两条自动升级通过，见 [RC2 最终验收](../rel002-release-and-issue-workflow/release-v0.2.3-rc.2-20261205.md#最终发行结果)和[专项界面验收](qa-context-summary-divider-20261205.md)。只改变已保存记录的展示，真实模型语义质量待验收状态不变。
 
 2026-12-05 发行状态：当前实现已随 v0.2.3-rc.1 发布为 RC；准确候选完整 Windows、真实 NSIS 安装、公开下载，以及旧正式版／RC 的内置 updater 升级与原数据保留均通过。应用源码、验证器、原始报告与未覆盖范围见 [v0.2.3-rc.1 发行验收](../rel002-release-and-issue-workflow/release-v0.2.3-rc.1-20261205.md#最终发行结果)。

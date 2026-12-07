@@ -1,0 +1,33 @@
+{
+  "status": "passed",
+  "candidate": "f9d2c939c977e918e0447091bbdc4e1f7b5b1243",
+  "version": "0.2.3-rc.4",
+  "ciRun": 47779863475,
+  "ciAttempt": 1,
+  "startedAt": "2026-12-07T08:47:08.4618171Z",
+  "finishedAt": "2026-12-07T08:49:21.8100995Z",
+  "assets": [
+    {
+      "name": "AI-Bot-0.2.3-rc.4-setup.exe",
+      "size": 257789891,
+      "sha256": "867ec1f1678b1fb083936cc4ee3fb5cd2f64492f27dc6395bf8dc639917353be"
+    },
+    {
+      "name": "AI-Bot-0.2.3-rc.4-setup.exe.blockmap",
+      "size": 260995,
+      "sha256": "14ec37b4892023939d2811fc8296a9f211a17888747026e6144e6a7041ea9bca"
+    },
+    {
+      "name": "latest.yml",
+      "size": 356,
+      "sha256": "e2e11716c0f916259379dd39ef03887b205372a9dedb39a6ae804099734bb7bc"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "size": 274,
+      "sha256": "3993fa7a33f1a5f185bd7e267ebfcf54e582376a2ede9b920e71421499ef7553"
+    }
+  ],
+  "appAsarSha256": "d6762447e1f65a5f292b27c098e9cbe1ceb5c9b2f31d87cdb2cb89781b4844d3",
+  "fileGuardSha256": "6cce3443ccea7cf043b128ac6a8c180c45c9f014e4f183e58a1738f6ea27824f"
+}
