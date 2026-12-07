@@ -3,8 +3,8 @@
   "files": [
     {
       "path": "build.json",
-      "bytes": 1103,
-      "sha256": "4a7fc467e64b67e7573689025c0652542ea43691f00cddb59944ef9fa2bd9ae5"
+      "bytes": 1070,
+      "sha256": "ae344dbdc48c2371d5e9da65ec01eb7cb3983e25f8d7cbd7f412cd060d1048a2"
     },
     {
       "path": "ci-proof.json",
@@ -93,8 +93,8 @@
     },
     {
       "path": "first-candidate-summary.json",
-      "bytes": 2711,
-      "sha256": "3b6116e13da007c7bf3ce3d8a65463de60f6fe0d24ee33f458eded67f829f317"
+      "bytes": 2601,
+      "sha256": "40ff0b336dcdd584cba244bfd013936801566f09112ecb80c523dc9e1be0cb52"
     },
     {
       "path": "history-audit.json",
@@ -168,8 +168,8 @@
     },
     {
       "path": "updater-generated-check.json",
-      "bytes": 321,
-      "sha256": "95633b4c84bf071c6f9ed2ac9057f55bda69f6bf8e35797b8bfde55ddfce24b8"
+      "bytes": 314,
+      "sha256": "ab43f590ea9a7e9ac49fbebb2448fc5183e5ef67ba456aef325185eee067c4e2"
     },
     {
       "path": "upgrade-rc3/context.json",
@@ -248,5 +248,6 @@
       "originalSha256": "c17f1c30385253fede2ccb493a32df043560f3f9f13419a702f1fbfef83cf150",
       "originalBytes": 1699974
     }
-  ]
+  ],
+  "storage": "Git blob bytes; canonical JSON uses UTF-8 and LF. Original bytes remain in the local archive."
 }
