@@ -1,0 +1,1290 @@
+{
+  "browserFallback": "IAB kernel failed with CreateProcessSecurityEnvironment 0x800705AA; repository isolated agent-browser",
+  "popup": {
+    "box": {
+      "bottom": 326.5,
+      "left": 1082,
+      "right": 1198.25,
+      "top": 294.5
+    },
+    "text": "6,324,798 Token",
+    "visible": "visible"
+  },
+  "keyboardEscape": true,
+  "keyboardFocus": true,
+  "initial": {
+    "models": 2,
+    "overflow": false,
+    "overlay": false,
+    "rows": [
+      {
+        "expanded": "true",
+        "text": "CODEX监管员2 个模型"
+      },
+      {
+        "expanded": "false",
+        "text": "文案助手1 个模型"
+      },
+      {
+        "expanded": "false",
+        "text": "研究助手1 个模型"
+      }
+    ],
+    "title": "Isolated AI Bot Token usage",
+    "totals": [
+      "505.19K",
+      "6.32M",
+      "6.38M"
+    ],
+    "url": "http://127.0.0.1:5173/__token-usage.html",
+    "viewport": [
+      1594,
+      987
+    ]
+  },
+  "pointerHover": true,
+  "expansionAndPeriods": true,
+  "sameModelConnections": true,
+  "missingReports": true,
+  "emptyLedger": true,
+  "errorAndRetry": true,
+  "captures": [
+    {
+      "file": ".aibot-scratch/verify-evidence/token-usage-20261207/zh-daylight-1594.png",
+      "language": "zh",
+      "skin": "daylight",
+      "periodLabels": [
+        {
+          "needed": 38.390625,
+          "text": "今日",
+          "width": 62
+        },
+        {
+          "needed": 38.390625,
+          "text": "本月",
+          "width": 62
+        },
+        {
+          "needed": 38.390625,
+          "text": "累计",
+          "width": 62
+        }
+      ],
+      "cells": [
+        {
+          "left": 634,
+          "right": 799.09375
+        },
+        {
+          "left": 807.09375,
+          "right": 898.8125
+        },
+        {
+          "left": 906.8125,
+          "right": 998.546875
+        },
+        {
+          "left": 1006.546875,
+          "right": 1098.265625
+        },
+        {
+          "left": 1106.265625,
+          "right": 1197.984375
+        },
+        {
+          "left": 634,
+          "right": 799.09375
+        },
+        {
+          "left": 807.09375,
+          "right": 898.8125
+        },
+        {
+          "left": 906.8125,
+          "right": 998.546875
+        },
+        {
+          "left": 1006.546875,
+          "right": 1098.265625
+        },
+        {
+          "left": 1106.265625,
+          "right": 1197.984375
+        }
+      ],
+      "models": 2,
+      "overflow": false,
+      "overlay": false,
+      "title": "Isolated AI Bot Token usage",
+      "totals": [
+        "505.19K",
+        "6.32M",
+        "6.38M"
+      ],
+      "url": "http://127.0.0.1:5173/__token-usage.html",
+      "viewport": [
+        1594,
+        987
+      ],
+      "visible": true
+    },
+    {
+      "file": ".aibot-scratch/verify-evidence/token-usage-20261207/zh-midnight-1594.png",
+      "language": "zh",
+      "skin": "midnight",
+      "periodLabels": [
+        {
+          "needed": 38.390625,
+          "text": "今日",
+          "width": 62
+        },
+        {
+          "needed": 38.390625,
+          "text": "本月",
+          "width": 62
+        },
+        {
+          "needed": 38.390625,
+          "text": "累计",
+          "width": 62
+        }
+      ],
+      "cells": [
+        {
+          "left": 634,
+          "right": 799.09375
+        },
+        {
+          "left": 807.09375,
+          "right": 898.8125
+        },
+        {
+          "left": 906.8125,
+          "right": 998.546875
+        },
+        {
+          "left": 1006.546875,
+          "right": 1098.265625
+        },
+        {
+          "left": 1106.265625,
+          "right": 1197.984375
+        },
+        {
+          "left": 634,
+          "right": 799.09375
+        },
+        {
+          "left": 807.09375,
+          "right": 898.8125
+        },
+        {
+          "left": 906.8125,
+          "right": 998.546875
+        },
+        {
+          "left": 1006.546875,
+          "right": 1098.265625
+        },
+        {
+          "left": 1106.265625,
+          "right": 1197.984375
+        }
+      ],
+      "models": 2,
+      "overflow": false,
+      "overlay": false,
+      "title": "Isolated AI Bot Token usage",
+      "totals": [
+        "505.19K",
+        "6.32M",
+        "6.38M"
+      ],
+      "url": "http://127.0.0.1:5173/__token-usage.html",
+      "viewport": [
+        1594,
+        987
+      ],
+      "visible": true
+    },
+    {
+      "file": ".aibot-scratch/verify-evidence/token-usage-20261207/en-daylight-1594.png",
+      "language": "en",
+      "skin": "daylight",
+      "periodLabels": [
+        {
+          "needed": 47.984375,
+          "text": "Today",
+          "width": 57.296875
+        },
+        {
+          "needed": 51.15625,
+          "text": "Month",
+          "width": 60.484375
+        },
+        {
+          "needed": 58.890625,
+          "text": "All time",
+          "width": 68.21875
+        }
+      ],
+      "cells": [
+        {
+          "left": 634,
+          "right": 799.09375
+        },
+        {
+          "left": 807.09375,
+          "right": 898.8125
+        },
+        {
+          "left": 906.8125,
+          "right": 998.546875
+        },
+        {
+          "left": 1006.546875,
+          "right": 1098.265625
+        },
+        {
+          "left": 1106.265625,
+          "right": 1197.984375
+        },
+        {
+          "left": 634,
+          "right": 799.09375
+        },
+        {
+          "left": 807.09375,
+          "right": 898.8125
+        },
+        {
+          "left": 906.8125,
+          "right": 998.546875
+        },
+        {
+          "left": 1006.546875,
+          "right": 1098.265625
+        },
+        {
+          "left": 1106.265625,
+          "right": 1197.984375
+        }
+      ],
+      "models": 2,
+      "overflow": false,
+      "overlay": false,
+      "title": "Isolated AI Bot Token usage",
+      "totals": [
+        "505.19K",
+        "6.32M",
+        "6.38M"
+      ],
+      "url": "http://127.0.0.1:5173/__token-usage.html",
+      "viewport": [
+        1594,
+        987
+      ],
+      "visible": true
+    },
+    {
+      "file": ".aibot-scratch/verify-evidence/token-usage-20261207/en-midnight-1594.png",
+      "language": "en",
+      "skin": "midnight",
+      "periodLabels": [
+        {
+          "needed": 47.984375,
+          "text": "Today",
+          "width": 57.296875
+        },
+        {
+          "needed": 51.15625,
+          "text": "Month",
+          "width": 60.484375
+        },
+        {
+          "needed": 58.890625,
+          "text": "All time",
+          "width": 68.21875
+        }
+      ],
+      "cells": [
+        {
+          "left": 634,
+          "right": 799.09375
+        },
+        {
+          "left": 807.09375,
+          "right": 898.8125
+        },
+        {
+          "left": 906.8125,
+          "right": 998.546875
+        },
+        {
+          "left": 1006.546875,
+          "right": 1098.265625
+        },
+        {
+          "left": 1106.265625,
+          "right": 1197.984375
+        },
+        {
+          "left": 634,
+          "right": 799.09375
+        },
+        {
+          "left": 807.09375,
+          "right": 898.8125
+        },
+        {
+          "left": 906.8125,
+          "right": 998.546875
+        },
+        {
+          "left": 1006.546875,
+          "right": 1098.265625
+        },
+        {
+          "left": 1106.265625,
+          "right": 1197.984375
+        }
+      ],
+      "models": 2,
+      "overflow": false,
+      "overlay": false,
+      "title": "Isolated AI Bot Token usage",
+      "totals": [
+        "505.19K",
+        "6.32M",
+        "6.38M"
+      ],
+      "url": "http://127.0.0.1:5173/__token-usage.html",
+      "viewport": [
+        1594,
+        987
+      ],
+      "visible": true
+    },
+    {
+      "file": ".aibot-scratch/verify-evidence/token-usage-20261207/zh-daylight-390.png",
+      "language": "zh",
+      "skin": "daylight",
+      "periodLabels": [
+        {
+          "needed": 38.390625,
+          "text": "今日",
+          "width": 62
+        },
+        {
+          "needed": 38.390625,
+          "text": "本月",
+          "width": 62
+        },
+        {
+          "needed": 38.390625,
+          "text": "累计",
+          "width": 62
+        }
+      ],
+      "cells": [
+        {
+          "left": 33,
+          "right": 239.65625
+        },
+        {
+          "left": 33,
+          "right": 132.328125
+        },
+        {
+          "left": 140.328125,
+          "right": 239.65625
+        },
+        {
+          "left": 247.65625,
+          "right": 347
+        },
+        {
+          "left": 247.65625,
+          "right": 347
+        },
+        {
+          "left": 33,
+          "right": 239.65625
+        },
+        {
+          "left": 33,
+          "right": 132.328125
+        },
+        {
+          "left": 140.328125,
+          "right": 239.65625
+        },
+        {
+          "left": 247.65625,
+          "right": 347
+        },
+        {
+          "left": 247.65625,
+          "right": 347
+        }
+      ],
+      "models": 2,
+      "overflow": false,
+      "overlay": false,
+      "title": "Isolated AI Bot Token usage",
+      "totals": [
+        "505.19K",
+        "6.32M",
+        "6.38M"
+      ],
+      "url": "http://127.0.0.1:5173/__token-usage.html",
+      "viewport": [
+        390,
+        844
+      ],
+      "visible": true
+    },
+    {
+      "file": ".aibot-scratch/verify-evidence/token-usage-20261207/zh-midnight-390.png",
+      "language": "zh",
+      "skin": "midnight",
+      "periodLabels": [
+        {
+          "needed": 38.390625,
+          "text": "今日",
+          "width": 62
+        },
+        {
+          "needed": 38.390625,
+          "text": "本月",
+          "width": 62
+        },
+        {
+          "needed": 38.390625,
+          "text": "累计",
+          "width": 62
+        }
+      ],
+      "cells": [
+        {
+          "left": 33,
+          "right": 239.65625
+        },
+        {
+          "left": 33,
+          "right": 132.328125
+        },
+        {
+          "left": 140.328125,
+          "right": 239.65625
+        },
+        {
+          "left": 247.65625,
+          "right": 347
+        },
+        {
+          "left": 247.65625,
+          "right": 347
+        },
+        {
+          "left": 33,
+          "right": 239.65625
+        },
+        {
+          "left": 33,
+          "right": 132.328125
+        },
+        {
+          "left": 140.328125,
+          "right": 239.65625
+        },
+        {
+          "left": 247.65625,
+          "right": 347
+        },
+        {
+          "left": 247.65625,
+          "right": 347
+        }
+      ],
+      "models": 2,
+      "overflow": false,
+      "overlay": false,
+      "title": "Isolated AI Bot Token usage",
+      "totals": [
+        "505.19K",
+        "6.32M",
+        "6.38M"
+      ],
+      "url": "http://127.0.0.1:5173/__token-usage.html",
+      "viewport": [
+        390,
+        844
+      ],
+      "visible": true
+    },
+    {
+      "file": ".aibot-scratch/verify-evidence/token-usage-20261207/en-daylight-390.png",
+      "language": "en",
+      "skin": "daylight",
+      "periodLabels": [
+        {
+          "needed": 47.984375,
+          "text": "Today",
+          "width": 57.296875
+        },
+        {
+          "needed": 51.15625,
+          "text": "Month",
+          "width": 60.484375
+        },
+        {
+          "needed": 58.890625,
+          "text": "All time",
+          "width": 68.21875
+        }
+      ],
+      "cells": [
+        {
+          "left": 33,
+          "right": 239.65625
+        },
+        {
+          "left": 33,
+          "right": 132.328125
+        },
+        {
+          "left": 140.328125,
+          "right": 239.65625
+        },
+        {
+          "left": 247.65625,
+          "right": 347
+        },
+        {
+          "left": 247.65625,
+          "right": 347
+        },
+        {
+          "left": 33,
+          "right": 239.65625
+        },
+        {
+          "left": 33,
+          "right": 132.328125
+        },
+        {
+          "left": 140.328125,
+          "right": 239.65625
+        },
+        {
+          "left": 247.65625,
+          "right": 347
+        },
+        {
+          "left": 247.65625,
+          "right": 347
+        }
+      ],
+      "models": 2,
+      "overflow": false,
+      "overlay": false,
+      "title": "Isolated AI Bot Token usage",
+      "totals": [
+        "505.19K",
+        "6.32M",
+        "6.38M"
+      ],
+      "url": "http://127.0.0.1:5173/__token-usage.html",
+      "viewport": [
+        390,
+        844
+      ],
+      "visible": true
+    },
+    {
+      "file": ".aibot-scratch/verify-evidence/token-usage-20261207/en-midnight-390.png",
+      "language": "en",
+      "skin": "midnight",
+      "periodLabels": [
+        {
+          "needed": 47.984375,
+          "text": "Today",
+          "width": 57.296875
+        },
+        {
+          "needed": 51.15625,
+          "text": "Month",
+          "width": 60.484375
+        },
+        {
+          "needed": 58.890625,
+          "text": "All time",
+          "width": 68.21875
+        }
+      ],
+      "cells": [
+        {
+          "left": 33,
+          "right": 239.65625
+        },
+        {
+          "left": 33,
+          "right": 132.328125
+        },
+        {
+          "left": 140.328125,
+          "right": 239.65625
+        },
+        {
+          "left": 247.65625,
+          "right": 347
+        },
+        {
+          "left": 247.65625,
+          "right": 347
+        },
+        {
+          "left": 33,
+          "right": 239.65625
+        },
+        {
+          "left": 33,
+          "right": 132.328125
+        },
+        {
+          "left": 140.328125,
+          "right": 239.65625
+        },
+        {
+          "left": 247.65625,
+          "right": 347
+        },
+        {
+          "left": 247.65625,
+          "right": 347
+        }
+      ],
+      "models": 2,
+      "overflow": false,
+      "overlay": false,
+      "title": "Isolated AI Bot Token usage",
+      "totals": [
+        "505.19K",
+        "6.32M",
+        "6.38M"
+      ],
+      "url": "http://127.0.0.1:5173/__token-usage.html",
+      "viewport": [
+        390,
+        844
+      ],
+      "visible": true
+    }
+  ],
+  "console": {
+    "ok": true,
+    "lifecycle": {
+      "effectiveLaunch": {
+        "browserLaunched": true,
+        "engine": "chrome",
+        "launchHash": 10696992953727210000
+      },
+      "launched": false,
+      "relaunchedBrowser": false,
+      "restartedBackground": false,
+      "restoreStatus": "not_configured",
+      "reused": true,
+      "saveStatus": "not_attempted"
+    },
+    "messages": [
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+          },
+          {
+            "type": "string",
+            "value": "font-weight:bold"
+          }
+        ],
+        "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold",
+        "type": "info"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite] connecting..."
+          }
+        ],
+        "text": "[vite] connecting...",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite] connected."
+          }
+        ],
+        "text": "[vite] connected.",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+          },
+          {
+            "type": "string",
+            "value": "font-weight:bold"
+          }
+        ],
+        "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold",
+        "type": "info"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite] connecting..."
+          }
+        ],
+        "text": "[vite] connecting...",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite] connected."
+          }
+        ],
+        "text": "[vite] connected.",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+          },
+          {
+            "type": "string",
+            "value": "font-weight:bold"
+          }
+        ],
+        "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold",
+        "type": "info"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite]"
+          },
+          {
+            "type": "string",
+            "value": "hot updated: /src/styles.css"
+          }
+        ],
+        "text": "[vite] hot updated: /src/styles.css",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite]"
+          },
+          {
+            "type": "string",
+            "value": "hot updated: /src/components/settings/pages/TokenUsageNumber.tsx"
+          }
+        ],
+        "text": "[vite] hot updated: /src/components/settings/pages/TokenUsageNumber.tsx",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite]"
+          },
+          {
+            "type": "string",
+            "value": "hot updated: /src/styles.css"
+          }
+        ],
+        "text": "[vite] hot updated: /src/styles.css",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite]"
+          },
+          {
+            "type": "string",
+            "value": "hot updated: /src/App.tsx"
+          }
+        ],
+        "text": "[vite] hot updated: /src/App.tsx",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite]"
+          },
+          {
+            "type": "string",
+            "value": "invalidate /src/components/settings/SettingsWindow.tsx: Could not Fast Refresh (\"revealAnchor\" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports"
+          }
+        ],
+        "text": "[vite] invalidate /src/components/settings/SettingsWindow.tsx: Could not Fast Refresh (\"revealAnchor\" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite]"
+          },
+          {
+            "type": "string",
+            "value": "hot updated: /src/components/settings/SettingsWindow.tsx"
+          }
+        ],
+        "text": "[vite] hot updated: /src/components/settings/SettingsWindow.tsx",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite]"
+          },
+          {
+            "type": "string",
+            "value": "invalidate /src/components/settings/SettingsNav.tsx: Could not Fast Refresh (\"hitLabel\" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports"
+          }
+        ],
+        "text": "[vite] invalidate /src/components/settings/SettingsNav.tsx: Could not Fast Refresh (\"hitLabel\" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite]"
+          },
+          {
+            "type": "string",
+            "value": "hot updated: /src/components/settings/SettingsNav.tsx"
+          }
+        ],
+        "text": "[vite] hot updated: /src/components/settings/SettingsNav.tsx",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite]"
+          },
+          {
+            "type": "string",
+            "value": "hot updated: /src/components/settings/pages/AppPages.tsx"
+          }
+        ],
+        "text": "[vite] hot updated: /src/components/settings/pages/AppPages.tsx",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite]"
+          },
+          {
+            "type": "string",
+            "value": "hot updated: /src/styles.css"
+          }
+        ],
+        "text": "[vite] hot updated: /src/styles.css",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite]"
+          },
+          {
+            "type": "string",
+            "value": "hot updated: /src/components/settings/pages/TokenUsagePage.tsx"
+          }
+        ],
+        "text": "[vite] hot updated: /src/components/settings/pages/TokenUsagePage.tsx",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite]"
+          },
+          {
+            "type": "string",
+            "value": "hot updated: /src/components/SettingsModal.tsx"
+          }
+        ],
+        "text": "[vite] hot updated: /src/components/SettingsModal.tsx",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite]"
+          },
+          {
+            "type": "string",
+            "value": "hot updated: /src/components/settings/SettingsWindow.tsx"
+          }
+        ],
+        "text": "[vite] hot updated: /src/components/settings/SettingsWindow.tsx",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite]"
+          },
+          {
+            "type": "string",
+            "value": "hot updated: /src/components/settings/SettingsPageHeader.tsx"
+          }
+        ],
+        "text": "[vite] hot updated: /src/components/settings/SettingsPageHeader.tsx",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite] connecting..."
+          }
+        ],
+        "text": "[vite] connecting...",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite] connected."
+          }
+        ],
+        "text": "[vite] connected.",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+          },
+          {
+            "type": "string",
+            "value": "font-weight:bold"
+          }
+        ],
+        "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold",
+        "type": "info"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite]"
+          },
+          {
+            "type": "string",
+            "value": "hot updated: /src/styles.css"
+          }
+        ],
+        "text": "[vite] hot updated: /src/styles.css",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite]"
+          },
+          {
+            "type": "string",
+            "value": "hot updated: /src/components/settings/pages/TokenUsageBreakdown.tsx"
+          }
+        ],
+        "text": "[vite] hot updated: /src/components/settings/pages/TokenUsageBreakdown.tsx",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite]"
+          },
+          {
+            "type": "string",
+            "value": "hot updated: /src/styles.css"
+          }
+        ],
+        "text": "[vite] hot updated: /src/styles.css",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite] connecting..."
+          }
+        ],
+        "text": "[vite] connecting...",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite] connected."
+          }
+        ],
+        "text": "[vite] connected.",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+          },
+          {
+            "type": "string",
+            "value": "font-weight:bold"
+          }
+        ],
+        "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold",
+        "type": "info"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite] connecting..."
+          }
+        ],
+        "text": "[vite] connecting...",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite] connected."
+          }
+        ],
+        "text": "[vite] connected.",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+          },
+          {
+            "type": "string",
+            "value": "font-weight:bold"
+          }
+        ],
+        "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold",
+        "type": "info"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite]"
+          },
+          {
+            "type": "string",
+            "value": "hot updated: /src/styles.css"
+          }
+        ],
+        "text": "[vite] hot updated: /src/styles.css",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite]"
+          },
+          {
+            "type": "string",
+            "value": "hot updated: /src/components/settings/pages/TokenUsagePage.tsx"
+          }
+        ],
+        "text": "[vite] hot updated: /src/components/settings/pages/TokenUsagePage.tsx",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite]"
+          },
+          {
+            "type": "string",
+            "value": "hot updated: /src/styles.css"
+          }
+        ],
+        "text": "[vite] hot updated: /src/styles.css",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite]"
+          },
+          {
+            "type": "string",
+            "value": "hot updated: /src/styles.css"
+          }
+        ],
+        "text": "[vite] hot updated: /src/styles.css",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite]"
+          },
+          {
+            "type": "string",
+            "value": "hot updated: /src/components/settings/pages/TokenUsagePage.tsx"
+          }
+        ],
+        "text": "[vite] hot updated: /src/components/settings/pages/TokenUsagePage.tsx",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite]"
+          },
+          {
+            "type": "string",
+            "value": "hot updated: /src/styles.css"
+          }
+        ],
+        "text": "[vite] hot updated: /src/styles.css",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite] connecting..."
+          }
+        ],
+        "text": "[vite] connecting...",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite] connected."
+          }
+        ],
+        "text": "[vite] connected.",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+          },
+          {
+            "type": "string",
+            "value": "font-weight:bold"
+          }
+        ],
+        "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold",
+        "type": "info"
+      }
+    ]
+  },
+  "pageErrors": {
+    "errors": [],
+    "lifecycle": {
+      "effectiveLaunch": {
+        "browserLaunched": true,
+        "engine": "chrome",
+        "launchHash": 10696992953727210000
+      },
+      "launched": false,
+      "relaunchedBrowser": false,
+      "restartedBackground": false,
+      "restoreStatus": "not_configured",
+      "reused": true,
+      "saveStatus": "not_attempted"
+    }
+  },
+  "unexpectedConsole": [],
+  "scrollReachable": {
+    "bottom": 811.5,
+    "height": 844,
+    "top": 762.5
+  },
+  "comparison": {
+    "sourcePixels": [
+      1594,
+      987
+    ],
+    "capturePixels": [
+      1594,
+      987
+    ],
+    "deviceScaleFactor": 1,
+    "dialogRect": {
+      "height": 720,
+      "width": 920,
+      "x": 337,
+      "y": 133.5
+    },
+    "normalization": "Mock scaled to native dialog width; unchanged production modal crop at native pixels"
+  },
+  "narrowExact": {
+    "bottom": 236,
+    "left": 231,
+    "right": 347.25,
+    "text": "6,324,798 Token",
+    "top": 204
+  }
+}

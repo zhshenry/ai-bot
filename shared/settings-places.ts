@@ -16,7 +16,7 @@ export const SETTINGS_PLACES = [
   {"id":"page:island","path":"Settings → Desktop island","words":["desktop island","shelf","dock","灵动岛","置物架"],"only":"the desktop app"},
   {"id":"page:shortcuts","path":"Settings → Keyboard shortcuts","words":["keyboard shortcuts","hotkeys","cheat sheet","键盘快捷键","快捷键"]},
   {"id":"page:ai","path":"Settings → AI","words":["ai","models","providers","api keys","ollama","lm studio","image","speech","realtime","模型","图像","语音"]},
-  {"id":"page:usage","path":"Settings → Token usage","words":["token","tokens","usage","consumption","today","month","total","用量","消耗","总量","累计","今日","本月"]},
+  {"id":"page:usage","path":"Settings → Token usage","words":["token","tokens","usage","consumption","today","month","total","model usage","bot usage","用量","消耗","总量","累计","今日","本月","模型用量","Bot 用量"]},
   {"id":"page:im","path":"Settings → Messaging channels","words":["feishu","lark","weixin","wechat","qq","messages","channels","飞书","微信","消息渠道","聊天"]},
   {"id":"page:bots","path":"Settings → Bot defaults and rules","words":["bots","defaults","limits","rules","skills","workflows","机器人","默认","规则","技能"]},
   {"id":"page:desktops","path":"Settings → Runtime environments","words":["runtime","computer","desktop","browser","proxy","socks5","docker","podman","container","vps","cloud desktops","运行环境","本机","浏览器","私有桌面","云桌面"]},

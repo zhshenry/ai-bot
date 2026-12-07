@@ -1,0 +1,110 @@
+{
+  "status": "passed",
+  "date": "2026-12-07",
+  "branch": "dev",
+  "head": "f554db67fbc3c656cb3c3bb87294bac66ae4ee94",
+  "uncommitted": true,
+  "pushed": false,
+  "released": false,
+  "scope": "Employee Assistant model lookup and one confirmed task submission; isolated fixtures, no real employee account task or model.",
+  "targeted": {
+    "files": 12,
+    "passed": 182,
+    "failed": 0,
+    "skipped": 0,
+    "report": "targeted-tests.json"
+  },
+  "finalCopyRecheck": {
+    "files": 3,
+    "passed": 49,
+    "overlapsTargeted": true,
+    "report": "final-ui-tests.json"
+  },
+  "realCli": {
+    "passed": 5,
+    "sha256": "8181194ea6ffcea30c452744bb1dd9cf95e6f0bc78bdb08d7ecb12d1a2cf9d73",
+    "report": "real-cli.json"
+  },
+  "piAndUi": {
+    "flowChecks": 6,
+    "localizedCases": 8,
+    "report": "ui-results.json",
+    "screenshots": [
+      "task-confirmation-zh.png",
+      "task-accepted-zh.png",
+      "employee-zh-daylight-1280.png",
+      "employee-en-midnight-430.png"
+    ]
+  },
+  "packaged": {
+    "checks": 3,
+    "cleaned": true,
+    "report": "bundle-smoke.json"
+  },
+  "staticChecks": {
+    "observedExitCode": 0,
+    "logs": [
+      "types-ui.log",
+      "types-server.log",
+      "lint.log",
+      "locale.log",
+      "ui-build.log",
+      "server-build.log"
+    ]
+  },
+  "ci": "ci-scope.json",
+  "localized": {
+    "en": {
+      "changedKeys": [
+        "approval.held.transaction",
+        "nativeOffice.weclawAccess",
+        "nativeOffice.weclawDescription"
+      ],
+      "unchangedCount": 12296
+    },
+    "zh": {
+      "changedKeys": [
+        "approval.held.transaction",
+        "nativeOffice.weclawAccess",
+        "nativeOffice.weclawDescription"
+      ],
+      "unchangedCount": 12296
+    }
+  },
+  "sourceSha256": {
+    "DESIGN.md": "43c167ac4fc9cf57bafbacb18b2751fb3f6f66a405536c720ffdea5e6d8f6980",
+    "UX-CONTRACT.md": "dde473410ba2fc35c8882caa19133adda45020d6593711c3928e9c1c3a01a621",
+    "docs/requirements/README.md": "c0537d799131ddc32f7ec013e06254cb8b4c8b53db093e943a16789c325e45d0",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/proposal.md": "60699c25ad3bb0fdbf642e28de7e6e245fb160fa952354f57a2dc3ca61e89717",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/qa.md": "a08fa0d9b74c381ad22202dc3dc67d112256a6d8dbad9fa0f4fbf1eb49679968",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/spec.md": "8fc25d5d442f4979c0d8cb48f44d2af1d225cafce46cafdfd22b9c84a866d711",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/tasks.md": "b0618f6c1d2b9026a20b04534a3409fb8b6dbcfcd395293fa2626b2349397456",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/weclaw-agent-20261207.md": "6d9147d16d2a5a524e983564c29a86aa0b6fba979533cc0df703c7a7a4d731da",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/weclaw-cli-tasks-20261206.md": "73e89346dd019ab0448828173477519a1b4e19fb3f3db7b96b22e62aa1c3c3c2",
+    "server/auto-approve.ts": "08f5553bf89b3375d45560f0d85b6a360cd4d3d8f48b848c57c4f4d779b1cbc9",
+    "server/native-office-mcp.ts": "38d0732151ba449e58b52e1d35966241d74836660805139e9e279e8e08cc0b8b",
+    "server/native-office/connections.test.ts": "e3e095c4274f0390da8d077f7d1fdaecf7f448105c0e5a905397675891012c89",
+    "server/native-office/meeting-content.ts": "c3d7eb293c0f05fdcfebe8ab47a08fa82bc5b4ae48083c4781eaab540f846824",
+    "server/native-office/weclaw-agent.e2e.test.ts": "fb3e6109e0d32a81c5d1dd920e5c3a3687c9fd576309069e1161b578a2d8a189",
+    "server/native-office/weclaw-agent.test.ts": "dc9289d9ce4b7ec11af22a62ad693be17c49ebd63fb78f99a8327474a73d55fa",
+    "server/native-office/weclaw-agent.ts": "42107da211f1c9a87a4ebc078336566d70be76ab5b1213b6c68e09a65cae9b71",
+    "server/testing/fake-office-cli.ts": "8629788b52c736d5c21199f34c6d8e4c025a1fb6f9dab0408600a97bc2ced82d",
+    "shared/native-office.ts": "c622943036efcd7f08c2f0f3efc08cde6db5d82ea4e673c4cacf49a4104cc257",
+    "src/locales/en.json": "e161e66c2891b11a46342b88d92f2ed8595c2bea6ad696ac4967de124ba227f9",
+    "src/locales/source-hashes.json": "09aedc10249f2e788453e45cce5483423d5fa145fcaf04a856dbe62c3097f72b",
+    "src/locales/zh.json": "1b10c2e3a6475f4c2c9b1c7658883a1c4397e84bae1cff2c0c2b6b843d412ce6"
+  },
+  "pending": [
+    "Real employee account and service execution",
+    "Task progress and result lookup",
+    "Remote task cancellation",
+    "Existing chat control",
+    "Installed and full Windows release acceptance"
+  ],
+  "scripts": [
+    "check-ui.mjs.txt",
+    "real-cli.mjs.txt",
+    "bundle-smoke.mjs.txt",
+    "save-evidence.mjs.txt"
+  ]
+}

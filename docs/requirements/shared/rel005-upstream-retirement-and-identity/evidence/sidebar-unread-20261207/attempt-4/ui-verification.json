@@ -1,0 +1,73 @@
+{
+  "status": "passed",
+  "browser": "Browser plugin not available; bundled Playwright with owned headless Chrome",
+  "checks": [
+    "Unread Bot rows remain in their original groups, with unread dots and no built-in Unread section.",
+    "Reading, switching to another Bot and receiving another unread update preserve group membership and order.",
+    "Unread rows participate in Alt+arrow sorting, saved order survives reload and backend group fields remain intact.",
+    "Collapsed user groups retain their unread summary and expand back to the same members.",
+    "A 600px narrow window keeps original Bot groups with no horizontal page overflow.",
+    "English and dark theme retain the same groups and unread behavior."
+  ],
+  "pages": [
+    {
+      "name": "unread-zh-desktop",
+      "path": "C:\\Myself\\vibe_coding\\ai_bot\\docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\sidebar-unread-20261207\\attempt-4\\unread-zh-desktop.png",
+      "url": "http://127.0.0.1:20467/",
+      "title": "(3) AI Bot",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      }
+    },
+    {
+      "name": "new-unread-zh-desktop",
+      "path": "C:\\Myself\\vibe_coding\\ai_bot\\docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\sidebar-unread-20261207\\attempt-4\\new-unread-zh-desktop.png",
+      "url": "http://127.0.0.1:20467/",
+      "title": "(2) AI Bot",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      }
+    },
+    {
+      "name": "collapsed-zh-desktop",
+      "path": "C:\\Myself\\vibe_coding\\ai_bot\\docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\sidebar-unread-20261207\\attempt-4\\collapsed-zh-desktop.png",
+      "url": "http://127.0.0.1:20467/",
+      "title": "(2) AI Bot",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      }
+    },
+    {
+      "name": "unread-zh-narrow",
+      "path": "C:\\Myself\\vibe_coding\\ai_bot\\docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\sidebar-unread-20261207\\attempt-4\\unread-zh-narrow.png",
+      "url": "http://127.0.0.1:20467/",
+      "title": "(2) AI Bot",
+      "viewport": {
+        "width": 600,
+        "height": 900
+      }
+    },
+    {
+      "name": "unread-en-dark-desktop",
+      "path": "C:\\Myself\\vibe_coding\\ai_bot\\docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\sidebar-unread-20261207\\attempt-4\\unread-en-dark-desktop.png",
+      "url": "http://127.0.0.1:20467/",
+      "title": "(2) AI Bot",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      }
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "failedResponses": [],
+  "fixture": {
+    "url": "http://127.0.0.1:20467",
+    "pid": 75536,
+    "dataDir": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-NkT4VR",
+    "logPath": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796628779794-85752.log"
+  }
+}

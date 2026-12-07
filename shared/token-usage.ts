@@ -8,6 +8,23 @@ export interface TokenTotals {
   unavailableTurns: number;
 }
 
+export type TokenUsagePeriod = "today" | "month" | "allTime";
+
+/** Usage attributed to the model and connection recorded by the ledger. */
+export interface ModelTokenUsage extends TokenTotals {
+  key: string;
+  model: string;
+  instanceId: string;
+  driverKind: string;
+}
+
+/** A Bot's recorded usage, including models and connections no longer configured. */
+export interface BotTokenUsage extends TokenTotals {
+  botId: string;
+  botName: string;
+  models: ModelTokenUsage[];
+}
+
 /** Current-workspace totals through asOf, with calendar periods in the viewer's timeZone. */
 export interface TokenUsage {
   asOf: string;
@@ -15,4 +32,5 @@ export interface TokenUsage {
   today: TokenTotals;
   month: TokenTotals;
   allTime: TokenTotals;
+  byBot: Record<TokenUsagePeriod, BotTokenUsage[]>;
 }

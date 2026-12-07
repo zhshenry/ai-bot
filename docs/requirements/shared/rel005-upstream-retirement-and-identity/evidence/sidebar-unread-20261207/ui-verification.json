@@ -1,0 +1,16 @@
+{
+  "status": "failed",
+  "browser": "Browser plugin not available; bundled Playwright with owned headless Chrome",
+  "checks": [],
+  "pages": [],
+  "errors": [],
+  "warnings": [],
+  "failedResponses": [],
+  "fixture": {
+    "url": "http://127.0.0.1:21561",
+    "pid": 102492,
+    "dataDir": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-MQJPOg",
+    "logPath": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796628305835-82264.log"
+  },
+  "failure": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   '5bddc96a-b6b6-403b-bbe4-c6cf5c97c1f3',\n    '53276429-d53b-46d6-a5cd-ac15f2fb6a74',\n-   '5bddc96a-b6b6-403b-bbe4-c6cf5c97c1f3'\n  ]\n\n    at file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/sidebar-unread-20261207.mjs:60:10"
+}

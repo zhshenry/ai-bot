@@ -1,0 +1,258 @@
+{
+  "passed": true,
+  "cacheControl": "no-store",
+  "invalidTimeZone": 400,
+  "client": 403,
+  "usage": {
+    "asOf": "2026-12-07T04:00:31.750Z",
+    "timeZone": "Asia/Shanghai",
+    "today": {
+      "input": 501385,
+      "output": 3807,
+      "cachedInput": 432128,
+      "total": 505192,
+      "partialTurns": 0,
+      "unavailableTurns": 0
+    },
+    "month": {
+      "input": 6241505,
+      "output": 83293,
+      "cachedInput": 4898432,
+      "total": 6324798,
+      "partialTurns": 0,
+      "unavailableTurns": 0
+    },
+    "allTime": {
+      "input": 6295771,
+      "output": 83520,
+      "cachedInput": 4898432,
+      "total": 6379291,
+      "partialTurns": 0,
+      "unavailableTurns": 0
+    },
+    "byBot": {
+      "today": [
+        {
+          "input": 501385,
+          "output": 3807,
+          "cachedInput": 432128,
+          "total": 505192,
+          "partialTurns": 0,
+          "unavailableTurns": 0,
+          "botId": "20b07348-2411-4d9c-8d46-988360fd74f2",
+          "botName": "CODEX监管员",
+          "models": [
+            {
+              "input": 501385,
+              "output": 3807,
+              "cachedInput": 432128,
+              "total": 505192,
+              "partialTurns": 0,
+              "unavailableTurns": 0,
+              "key": "[\"demo-connection\",\"pi-agent\",\"deepseek-flash\"]",
+              "model": "deepseek-flash",
+              "instanceId": "demo-connection",
+              "driverKind": "pi-agent"
+            }
+          ]
+        }
+      ],
+      "month": [
+        {
+          "input": 4218000,
+          "output": 62000,
+          "cachedInput": 3600000,
+          "total": 4280000,
+          "partialTurns": 0,
+          "unavailableTurns": 0,
+          "botId": "20b07348-2411-4d9c-8d46-988360fd74f2",
+          "botName": "CODEX监管员",
+          "models": [
+            {
+              "input": 3000000,
+              "output": 40000,
+              "cachedInput": 2600000,
+              "total": 3040000,
+              "partialTurns": 0,
+              "unavailableTurns": 0,
+              "key": "[\"demo-connection\",\"pi-agent\",\"deepseek-flash\"]",
+              "model": "deepseek-flash",
+              "instanceId": "demo-connection",
+              "driverKind": "pi-agent"
+            },
+            {
+              "input": 1218000,
+              "output": 22000,
+              "cachedInput": 1000000,
+              "total": 1240000,
+              "partialTurns": 0,
+              "unavailableTurns": 0,
+              "key": "[\"demo-connection\",\"pi-agent\",\"glm-4.6\"]",
+              "model": "glm-4.6",
+              "instanceId": "demo-connection",
+              "driverKind": "pi-agent"
+            }
+          ]
+        },
+        {
+          "input": 1782000,
+          "output": 18000,
+          "cachedInput": 1120000,
+          "total": 1800000,
+          "partialTurns": 0,
+          "unavailableTurns": 0,
+          "botId": "6512d416-7e69-40d0-8d7a-3240e8d69277",
+          "botName": "文案助手",
+          "models": [
+            {
+              "input": 1782000,
+              "output": 18000,
+              "cachedInput": 1120000,
+              "total": 1800000,
+              "partialTurns": 0,
+              "unavailableTurns": 0,
+              "key": "[\"demo-connection\",\"pi-agent\",\"deepseek-flash\"]",
+              "model": "deepseek-flash",
+              "instanceId": "demo-connection",
+              "driverKind": "pi-agent"
+            }
+          ]
+        },
+        {
+          "input": 241505,
+          "output": 3293,
+          "cachedInput": 178432,
+          "total": 244798,
+          "partialTurns": 0,
+          "unavailableTurns": 0,
+          "botId": "dd9fea08-fe7c-4b67-ade4-7cadf2e05928",
+          "botName": "研究助手",
+          "models": [
+            {
+              "input": 241505,
+              "output": 3293,
+              "cachedInput": 178432,
+              "total": 244798,
+              "partialTurns": 0,
+              "unavailableTurns": 0,
+              "key": "[\"demo-connection\",\"pi-agent\",\"glm-4.6\"]",
+              "model": "glm-4.6",
+              "instanceId": "demo-connection",
+              "driverKind": "pi-agent"
+            }
+          ]
+        }
+      ],
+      "allTime": [
+        {
+          "input": 4218000,
+          "output": 62000,
+          "cachedInput": 3600000,
+          "total": 4280000,
+          "partialTurns": 0,
+          "unavailableTurns": 0,
+          "botId": "20b07348-2411-4d9c-8d46-988360fd74f2",
+          "botName": "CODEX监管员",
+          "models": [
+            {
+              "input": 3000000,
+              "output": 40000,
+              "cachedInput": 2600000,
+              "total": 3040000,
+              "partialTurns": 0,
+              "unavailableTurns": 0,
+              "key": "[\"demo-connection\",\"pi-agent\",\"deepseek-flash\"]",
+              "model": "deepseek-flash",
+              "instanceId": "demo-connection",
+              "driverKind": "pi-agent"
+            },
+            {
+              "input": 1218000,
+              "output": 22000,
+              "cachedInput": 1000000,
+              "total": 1240000,
+              "partialTurns": 0,
+              "unavailableTurns": 0,
+              "key": "[\"demo-connection\",\"pi-agent\",\"glm-4.6\"]",
+              "model": "glm-4.6",
+              "instanceId": "demo-connection",
+              "driverKind": "pi-agent"
+            }
+          ]
+        },
+        {
+          "input": 1782000,
+          "output": 18000,
+          "cachedInput": 1120000,
+          "total": 1800000,
+          "partialTurns": 0,
+          "unavailableTurns": 0,
+          "botId": "6512d416-7e69-40d0-8d7a-3240e8d69277",
+          "botName": "文案助手",
+          "models": [
+            {
+              "input": 1782000,
+              "output": 18000,
+              "cachedInput": 1120000,
+              "total": 1800000,
+              "partialTurns": 0,
+              "unavailableTurns": 0,
+              "key": "[\"demo-connection\",\"pi-agent\",\"deepseek-flash\"]",
+              "model": "deepseek-flash",
+              "instanceId": "demo-connection",
+              "driverKind": "pi-agent"
+            }
+          ]
+        },
+        {
+          "input": 241505,
+          "output": 3293,
+          "cachedInput": 178432,
+          "total": 244798,
+          "partialTurns": 0,
+          "unavailableTurns": 0,
+          "botId": "dd9fea08-fe7c-4b67-ade4-7cadf2e05928",
+          "botName": "研究助手",
+          "models": [
+            {
+              "input": 241505,
+              "output": 3293,
+              "cachedInput": 178432,
+              "total": 244798,
+              "partialTurns": 0,
+              "unavailableTurns": 0,
+              "key": "[\"demo-connection\",\"pi-agent\",\"glm-4.6\"]",
+              "model": "glm-4.6",
+              "instanceId": "demo-connection",
+              "driverKind": "pi-agent"
+            }
+          ]
+        },
+        {
+          "input": 54266,
+          "output": 227,
+          "cachedInput": 0,
+          "total": 54493,
+          "partialTurns": 0,
+          "unavailableTurns": 0,
+          "botId": "retired-bot",
+          "botName": "历史 Bot",
+          "models": [
+            {
+              "input": 54266,
+              "output": 227,
+              "cachedInput": 0,
+              "total": 54493,
+              "partialTurns": 0,
+              "unavailableTurns": 0,
+              "key": "[\"demo-connection\",\"pi-agent\",\"retired-model\"]",
+              "model": "retired-model",
+              "instanceId": "demo-connection",
+              "driverKind": "pi-agent"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

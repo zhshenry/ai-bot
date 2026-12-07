@@ -32,6 +32,7 @@ wrap with the field heading at narrow widths; closing it preserves the editor.
 
 Vault keeps local saved logins, secrets and credential recovery. 1Password and Bitwarden integrations are retired; legacy sealed fields remain private and inert.
 The main interface always uses the compact sidebar, chat header and pill composer.
+Unread Bots stay in their existing sidebar groups and saved order. There is no built-in Unread section or read-time relocation. Row unread markers, collapsed-group attention, Inbox counts, Chief and pinned positions, and active-first ordering within each group retain their existing behavior.
 Ordinary Bot rows offer no extra-chat or folder creation; existing work-record disclosures and group-chat controls retain their own behavior.
 Bot profiles use Details, Activity, Library and Computer tabs in that order. Details is the default and directly contains the existing Bot settings, under the shared avatar and tab strip, without a separate settings gear or settings-page Back action. Computer shows a compact environment summary and an Open action; screen previews and environment controls live in the computer column. Browser sign-ins use the existing BrowserLogins editor behind a closed disclosure in its Browser tab, preserving its permission and busy states.
 The Chief of Staff role is labelled “总BOT” throughout the Chinese interface, including creation, permissions, badges, onboarding and error copy.
@@ -45,7 +46,7 @@ On desktop, chat, Bot profile and computer occupy independent columns in that or
 The unread boundary reads “以下为未读消息” in Chinese and “Unread messages” in English;
 its read cursor, placement and fade behavior remain unchanged.
 There is no global interface-mode switch or mode-dependent product tree. Low-frequency maintenance controls use local disclosures; search and old links open the correct disclosure without changing the main layout.
-Global and per-bot Spending pages and monetary dashboards remain absent. Settings → Token usage shows recorded workspace Token totals for today, this month and all time, with input, output and cached input in shared settings rows. Cache is included in input; total is input plus output. Use the viewer’s device time zone, exact locale-formatted numbers, explicit refresh and missing-report guidance. No amounts, prices, charts, export or limit forms appear. The entry follows owner/admin usage permission and is hidden from remote clients. Execution records and the underlying usage ledger and saved safety limits remain available. Legacy Spending links land on General or Bot settings.
+Global and per-bot Spending pages and monetary dashboards remain absent. Settings → Token usage shows recorded workspace Token totals for today, this month and all time, with input, output and cached input in shared settings rows. Cache is included in input; total is input plus output. Use the viewer’s device time zone, automatic integer/K/M values with at most two decimals and exact-value popovers, explicit refresh and missing-report guidance. Below the overview, show Bot usage with recorded model/connection rows; default to this month and expand the first Bot, retaining user expansion across periods and refresh. Model input, output, cached input and total share the original counting rules; retain historical and unidentified models instead of using current model selection. No amounts, prices, charts, export or limit forms appear. The entry follows owner/admin usage permission and is hidden from remote clients. Execution records and the underlying usage ledger and saved safety limits remain available. Legacy Spending links land on General or Bot settings.
 Usage analytics is absent: no settings row or search result, PostHog dependency,
 product-event collector, daily setup snapshot or desktop launch reporting. Local
 onboarding progress and diagnostic logs remain available.
@@ -122,6 +123,10 @@ Connect apps includes McDonald's China, Luckin Coffee, Amap Maps, Amap Ride and 
 MCP cards, alongside the ordinary IMAP/SMTP Email integration, Local AI
 applications and custom MCP servers. These cards reuse the hosted key input,
 connection test, failure feedback, connected filter and Bot access controls.
+Group catalog rows under headings matching the category tabs and their order.
+Hide empty groups after filtering or searching. Keep CLI and Desktop as
+subgroups of Local AI applications; custom connected MCP servers form the
+last group. Grouping reuses the existing connection inventory and detail flow.
 Gmail is a separate official Google MCP card under Email, using its bundled
 brand icon. Connect reveals the Google setup guide, Client ID and masked
 client secret fields; authorization opens Google's browser consent flow.
@@ -146,6 +151,11 @@ disclosure. Show component setup and QR authorization within the selected card;
 closing Apps cancels an unfinished authorization. Platform credentials remain
 with the installed components. Native office apps require a personal Windows
 host; WeLink writes always require one explicit confirmation in main chat.
+Employee Assistant also lists configured models and submits tasks to its own
+default agent. Task submission uses the same per-call office confirmation and
+reports acceptance only, with Agent and trace IDs. Keep this scope in the
+existing description and access disclosure; do not imply completed work,
+task polling, cancellation or control of an existing chat.
 WeLink's saved binding and live CLI login health are separate. Keep the list
 compact; the detail shows a short checking, renewing, expired, closed-client or
 account-changed message. Offer authorization or a recheck in place. Preserve

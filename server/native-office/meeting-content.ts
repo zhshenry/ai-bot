@@ -100,7 +100,7 @@ function cliAccount(value: unknown): string {
     const direct = text(row.account ?? row.userId ?? row.userAccount ?? row.user_account ?? row.uid ?? row.user_id ?? row.username);
     return direct ? direct.toLowerCase() : cliAccount(row.data ?? row.user);
   }
-  return (/^(?:user\s+(?:account|id)|account|uid|工号|用户账号|账号|帐号)\s*[:：]\s*([^\s,;]+)\s*$/im.exec(text(value))?.[1] ?? '').toLowerCase();
+  return (/^[ \t]*(?:[│|][ \t]*)?(?:user[ \t]+(?:account|id)|account|uid|工号|用户账号|账号|帐号)[ \t]*[:：][ \t]*([^\s,;│|]+)[ \t]*(?:[│|])?[ \t]*\r?$/im.exec(text(value))?.[1] ?? '').toLowerCase();
 }
 
 interface Entry {

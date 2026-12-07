@@ -62,7 +62,7 @@ export const SETTINGS_PAGES: readonly SettingsPage[] = [
   { id: "ai", owner: "place", labelKey: "settings.group.ai", icon: Sparkles, when: adminPage,
     synonyms: ["ai", "models", "providers", "api keys", "ollama", "lm studio", "image", "speech", "realtime", "模型", "图像", "语音"] },
   { id: "usage", owner: "place", labelKey: "tokenUsage.title", icon: ChartNoAxesColumn, when: (ctx) => ctx.admin && !ctx.client,
-    synonyms: ["token", "tokens", "usage", "consumption", "today", "month", "total", "用量", "消耗", "总量", "累计", "今日", "本月"] },
+    synonyms: ["token", "tokens", "usage", "consumption", "today", "month", "total", "model usage", "bot usage", "用量", "消耗", "总量", "累计", "今日", "本月", "模型用量", "Bot 用量"] },
   { id: "im", owner: "place", labelKey: "imChannels.title", icon: MessagesSquare, when: ctx => ctx.admin && !ctx.client && !ctx.team,
     synonyms: ["feishu", "lark", "weixin", "wechat", "qq", "messages", "channels", "飞书", "微信", "消息渠道", "聊天"] },
   { id: "bots", owner: "place", labelKey: "settings.page.botRules", icon: Bot, when: notClient,

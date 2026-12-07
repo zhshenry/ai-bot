@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {launchVerificationServer} from '../../../scripts/control-ai-bot.ts';
+import {startFakeOfficeCli} from '../../../server/testing/fake-office-cli.ts';
+
+const require=createRequire('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1205-35-0_26.1205.35.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright/package.json');
+const {chromium}=require('playwright');
+const root=process.cwd(),evidence=join(root,'.aibot-scratch/verify-evidence/app-category-headings-20261207');
+const pictures='C:/Users/henry/.codex/visualizations/2026/12/01/01a22f57-4fa3-7153-9780-3225f6801f23/app-category-headings-20261207';
+mkdirSync(pictures,{recursive:true});
+const report={status:'running',browser:'Browser plugin not available; existing bundled Playwright and owned headless Chrome',scope:'Isolated app UI, synthetic office account and custom MCP; no real connections or model tasks',checks:[],cases:[],screenshots:[],errors:[],failedResponses:[]};
+let office,fixture,browser,page,language='zh',failMcp=false,mcpGets=0;
+const copy=key=>JSON.parse(readFileSync(join(root,`src/locales/${language}.json`),'utf8'))[key];
+const api=async(path,method='GET',body)=>{const response=await fetch(fixture.info.url+path,{method,headers:{origin:fixture.info.url,'content-type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});const value=await response.json();assert(response.ok,`${method} ${path}: ${response.status} ${JSON.stringify(value)}`);return value;};
+const headings=()=>page.locator('[data-apps-grid] h2:visible, [data-apps-grid] h3:visible').allTextContents();
+const expected=()=>['apps.filter.company','apps.filter.travel','apps.filter.food','apps.filter.email','apps.category.developerTools','piAgent.cliApps','nativeCli.cliGroup','nativeCli.desktopGroup'].map(copy);
+const all=()=>page.locator('[data-apps-filter=all]').click();
+const search=()=>page.getByRole('textbox',{name:copy('connectors.searchPlaceholder'),exact:true});
+const shot=async name=>{const path=join(pictures,name);await page.screenshot({path});report.screenshots.push(path);};
+const section=id=>page.locator(`section[aria-labelledby="apps-category-${id}-title"]`);
+try{
+ office=await startFakeOfficeCli();
+ fixture=await launchVerificationServer({...process.env,AI_BOT_TEST_OFFICE_ORIGIN:office.origin},undefined,undefined,undefined,undefined,{scripted:true},['pi'],undefined,join(root,'.aibot-scratch/build/ui-app-category-headings-20261207'));
+ report.fixture=fixture.info;assert.equal((await api('/api/health')).pid,fixture.info.pid);
+ await api('/api/native-office/weclaw/connect','POST',{});
+ await api('/api/mcp/servers','POST',{name:'grouping-fixture',command:process.execPath,args:['--version']});
+ await api('/api/mcp/servers/grouping-fixture','PATCH',{enabled:true});
+ await api('/api/config','PUT',{language});
+ browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+ const context=await browser.newContext({viewport:{width:1280,height:1000},locale:'zh-CN'});page=await context.newPage();
+ page.on('pageerror',error=>report.errors.push(String(error)));
+ page.on('response',response=>{if(response.status()>=400)report.failedResponses.push({url:response.url(),status:response.status(),expected:failMcp&&new URL(response.url()).pathname==='/api/mcp/servers'});});
+ await page.route('**/api/mcp/servers',route=>{if(route.request().method()==='GET'){mcpGets++;if(failMcp)return route.fulfill({status:503,contentType:'application/json',body:'{"error":"owned fixture unavailable"}'});}return route.continue();});
+ await page.goto(fixture.info.url);assert(page.url().startsWith(fixture.info.url));assert((await page.title()).trim());
+ await page.locator('[data-sidebar-nav=apps]').click();await section('company').waitFor();
+ await page.locator('[data-apps-filter=connected]').getByText(copy('apps.connectedCount').replace('{count}','3')).waitFor();
+ assert.deepEqual(await headings(),expected());report.initialMcpRequests=mcpGets;
+ for(const [category,ids] of [['company',['welink','weclaw']],['travel',['amap','amap-ride','didi']],['food',['mcd','luckin']],['email',['gmail','email']],['developer-tools',['github']]])
+  assert.deepEqual(await section(category).locator('[data-app-tile]:visible').evaluateAll(nodes=>nodes.map(node=>node.dataset.appTile)),ids);
+ assert.equal(await page.locator('[data-native-app-group=cli] [data-app-tile]:visible').count(),7);assert.equal(await page.locator('[data-native-app-group=desktop] [data-app-tile]:visible').count(),4);
+ await shot('all-zh-daylight-1280.png');report.checks.push('All applications use tab-order category headings; native CLI/Desktop subgroups and original card membership remain.');
+
+ for(const code of ['zh','en'])for(const skin of ['daylight','midnight'])for(const width of [1280,430]){
+  language=code;await api('/api/config','PUT',{language});await page.evaluate(skin=>localStorage.setItem('aibot-skin',skin),skin);await page.setViewportSize({width:1280,height:1000});await page.reload();await page.locator('[data-sidebar-nav=apps]').click();await section('company').waitFor();await page.setViewportSize({width,height:width===430?900:1000});
+  assert.deepEqual(await headings(),expected());assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert(await page.locator('[data-apps-list]').evaluate(node=>node.scrollWidth<=node.clientWidth));
+  const beforeFiltering=mcpGets;await page.locator('[data-apps-filter=travel]').click();assert.deepEqual(await headings(),[copy('apps.filter.travel')]);await search().fill('didi');await page.locator('[data-app-tile=didi]:visible').waitFor();assert.equal(await page.locator('[data-apps-list] [data-app-tile]:visible').count(),1);
+  await search().fill('DOES_NOT_EXIST_FIXTURE');await page.getByRole('status').filter({hasText:copy('connectors.noAppsFound')}).waitFor();assert.deepEqual(await headings(),[]);
+  await search().fill('');await all();assert.deepEqual(await headings(),expected());assert.equal(mcpGets,beforeFiltering);
+  if(code==='zh'&&skin==='daylight'&&width===430||code==='en'&&skin==='midnight'&&width===1280)await shot(`all-${code}-${skin}-${width}.png`);
+  report.cases.push({language,skin,width});
+ }
+ report.checks.push('Eight Chinese/English, light/dark, 1280/430 cases preserve category filtering, scoped search, empty state and responsive layout without overflow.');
+
+ const gmail=page.locator('[data-apps-list] [data-app-tile=gmail]');await gmail.scrollIntoViewIfNeeded();const scroll=await page.locator('[data-apps-list]').evaluate(node=>node.scrollTop);await gmail.click();await page.locator('[data-app-detail=hosted]').waitFor();await page.locator('[data-apps-back]').click();await gmail.waitFor();assert(Math.abs(await page.locator('[data-apps-list]').evaluate(node=>node.scrollTop)-scroll)<=1);assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('data-app-tile')),'gmail');
+ await page.locator('[data-apps-filter=connected]').click();await page.locator('[data-apps-section=apps-custom-mcp-title]').waitFor();assert.deepEqual(await headings(),[copy('apps.filter.company'),copy('piAgent.cliApps'),copy('nativeCli.cliGroup'),copy('apps.filter.mcp')]);assert.equal(await page.locator('[data-apps-section=apps-custom-mcp-title] [data-app-tile=grouping-fixture]').count(),1);
+ await search().fill('gmail');await gmail.waitFor();assert.deepEqual(await headings(),[copy('apps.filter.email')]);await search().fill('');await all();
+ await page.locator('[data-apps-filter=local-ai]').click();assert.deepEqual(await headings(),[copy('piAgent.cliApps'),copy('nativeCli.cliGroup'),copy('nativeCli.desktopGroup')]);await page.locator('[data-apps-filter=mcp]').click();await page.locator('[data-mcp-servers]').waitFor();await all();
+ report.checks.push('Detail/back restores scroll and row focus. Connected custom MCP has its own heading; search from Connected and both Local AI/MCP tabs keep existing semantics.');
+
+ failMcp=true;await page.setViewportSize({width:1280,height:1000});await page.reload();await page.locator('[data-sidebar-nav=apps]').click();await page.getByRole('alert').filter({hasText:'owned fixture unavailable'}).waitFor();await page.locator('[data-apps-list] [data-app-tile=email]').waitFor();await page.locator('[data-apps-list] [data-app-tile=weclaw]').waitFor();assert.deepEqual(await headings(),[copy('apps.filter.company'),copy('apps.filter.email'),copy('piAgent.cliApps'),copy('nativeCli.cliGroup'),copy('nativeCli.desktopGroup')]);
+ failMcp=false;await page.getByRole('button',{name:copy('connectors.action.retry'),exact:true}).click();await page.locator('[data-apps-list] [data-app-tile=gmail]').waitFor();assert.deepEqual(await headings(),expected());
+ report.checks.push('A failing MCP list still leaves native company/mail cards usable; one retry restores hosted groups.');
+ const unexpected=report.failedResponses.filter(row=>!row.expected&&!(row.status===410&&new URL(row.url).pathname==='/api/phones'));
+ assert.deepEqual(report.errors,[]);assert.deepEqual(unexpected,[]);report.status='passed';
+}catch(error){report.status='failed';report.error=String(error);process.exitCode=1;console.error(error);if(page)try{await shot('failure.png');}catch{}}
+finally{await browser?.close().catch(()=>{});await fixture?.close();await office?.close();if(fixture?.info.logPath&&existsSync(fixture.info.logPath))writeFileSync(join(evidence,'server.log'),readFileSync(fixture.info.logPath));writeFileSync(join(evidence,'ui-results.json'),JSON.stringify(report,null,2));console.log({status:report.status,checks:report.checks.length,cases:report.cases.length,error:report.error});}

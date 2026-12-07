@@ -197,6 +197,21 @@ export function PluginsPanel() {
     };
   }, [dispatch]);
 
+  const localAiSection = (shownClis.length > 0 || filter === "local-ai") && <section data-apps-section="apps-local-ai-title" aria-labelledby="apps-local-ai-title" className="flex min-w-0 flex-col gap-5">
+    <h2 id="apps-local-ai-title" className="px-2 text-[14px] font-semibold text-ink">{t("piAgent.cliApps")}</h2>
+    {(["cli", "desktop"] as const).map((source) => {
+      const apps = shownClis.filter(({ definition }) => definition.source === source);
+      return apps.length > 0 && <div key={source} data-native-app-group={source}>
+        <AppsSection id={`apps-native-${source}-title`} title={t(source === "cli" ? "nativeCli.cliGroup" : "nativeCli.desktopGroup")}>
+          {apps.map(({ definition, instance }) => <NativeCliAppCard key={definition.instanceId} definition={definition} instance={instance} onOpen={() => openDetail({ kind: "native", definition })} />)}
+        </AppsSection>
+      </div>;
+    })}
+    {shownClis.length === 0 && <div className="flex min-h-40 flex-col items-center justify-center text-center" role="status">
+      <div className="text-[14px] font-medium text-ink">{t("connectors.noAppsFound")}</div>
+      <div className="mt-1 text-[13px] text-ink-secondary">{t("connectors.tryDifferentSearch")}</div>
+    </div>}
+  </section>;
   const pill = "inline-flex h-7 shrink-0 items-center justify-center gap-2 rounded-full px-3 text-[13px] font-medium leading-5 transition-colors";
   const pillTone = (selected: boolean) => selected ? "bg-ink text-app" : "bg-control/70 text-ink-secondary hover:bg-raised-hover hover:text-ink";
   return (
@@ -251,33 +266,26 @@ export function PluginsPanel() {
         <div ref={listRef} data-apps-list hidden={detail !== null} inert={detail !== null} className="min-h-0 flex-1 overflow-y-auto px-5 pb-7 sm:px-7">
           <SavedKeysReset notice />
           {filter !== "mcp" && <div data-apps-grid className="@container flex flex-col gap-7 pt-1">
-            {(shownClis.length > 0 || filter === "local-ai") && <section data-apps-section="apps-local-ai-title" aria-labelledby="apps-local-ai-title" className="flex min-w-0 flex-col gap-5">
-              <h2 id="apps-local-ai-title" className="px-2 text-[14px] font-semibold text-ink">{t("piAgent.cliApps")}</h2>
-              {(["cli", "desktop"] as const).map((source) => {
-                const apps = shownClis.filter(({ definition }) => definition.source === source);
-                return apps.length > 0 && <div key={source} data-native-app-group={source}>
-                  <AppsSection id={`apps-native-${source}-title`} title={t(source === "cli" ? "nativeCli.cliGroup" : "nativeCli.desktopGroup")}>
-                    {apps.map(({ definition, instance }) => <NativeCliAppCard key={definition.instanceId} definition={definition} instance={instance} onOpen={() => openDetail({ kind: "native", definition })} />)}
-                  </AppsSection>
-                </div>;
-              })}
-              {shownClis.length === 0 && <div className="flex min-h-40 flex-col items-center justify-center text-center" role="status">
-                <div className="text-[14px] font-medium text-ink">{t("connectors.noAppsFound")}</div>
-                <div className="mt-1 text-[13px] text-ink-secondary">{t("connectors.tryDifferentSearch")}</div>
-              </div>}
-            </section>}
-            <div className={filter === "local-ai" || (!hasOtherCards && shownClis.length > 0) ? "hidden" : "contents"}>
-            <AppsSection id="apps-grid-title" title={search ? t("connectors.section.results") : filter === "connected" ? t("connectors.section.yours") : t(APP_CATEGORIES.find(category => category.id === filter)?.label ?? "connectors.section.available")}
-              after={!hasCards && <div className="flex min-h-40 flex-col items-center justify-center text-center" role="status">
-                <div className="text-[14px] font-medium text-ink">{listing === "connected" ? empty.title : t("connectors.noAppsFound")}</div>
-                <div className="mt-1 text-[13px] text-ink-secondary">{listing === "connected" ? empty.description : t("connectors.tryDifferentSearch")}</div>
-              </div>}>
+            <div className="contents">
               <McpServersPanel hostedCards={{ shown: (id) => shownHosted.has(id), onConnections: setHostedConnected, onServers: setMcpServers,
                 onOpen: app => openDetail({ kind: "hosted", app }), onOpenServer: server => openDetail({ kind: "mcp", server }),
-                ...(filter === "connected" ? { ownServers: { shown: ownServerShown, manage: () => chooseFilter("mcp") } } : {}) }} refreshKey={cardsRefresh} />
-              {NATIVE_OFFICE_APPS.map(id => <div key={id} className={shownOffice.includes(id) ? "contents" : "hidden"}><NativeOfficeCard id={id} refreshKey={cardsRefresh} onOpen={() => openDetail({ kind: "office", id })} onConnection={(id, connected) => setOfficeConnected(current => current[id] === connected ? current : { ...current, [id]: connected })} /></div>)}
-              <div data-native-card="email" className={showEmail ? "contents" : "hidden"}><EmailCard refreshKey={cardsRefresh} onConnection={setEmailConnected} onOpen={() => openDetail({ kind: "email" })} /></div>
-            </AppsSection>
+                ...(filter === "connected" ? { ownServers: { shown: ownServerShown, manage: () => chooseFilter("mcp") } } : {}),
+                renderCatalog: (cards, ownCards, error) => <>{error}{APP_CATEGORIES.map(({ id, label }) => {
+                  const group = cards.filter(card => card.app.category === id);
+                  const visible = group.some(card => shownHosted.has(card.app.id)) || id === "company" && shownOffice.length > 0 || id === "email" && showEmail;
+                  return <div key={id} className={visible ? "contents" : "hidden"}>
+                    <AppsSection id={`apps-category-${id}-title`} title={t(label)}>
+                      {group.map(card => card.element)}
+                      {id === "company" && NATIVE_OFFICE_APPS.map(app => <div key={app} className={shownOffice.includes(app) ? "contents" : "hidden"}><NativeOfficeCard id={app} refreshKey={cardsRefresh} onOpen={() => openDetail({ kind: "office", id: app })} onConnection={(app, connected) => setOfficeConnected(current => current[app] === connected ? current : { ...current, [app]: connected })} /></div>)}
+                      {id === "email" && <div data-native-card="email" className={showEmail ? "contents" : "hidden"}><EmailCard refreshKey={cardsRefresh} onConnection={setEmailConnected} onOpen={() => openDetail({ kind: "email" })} /></div>}
+                    </AppsSection>
+                  </div>;
+                })}{localAiSection}{ownCards.length > 0 && <AppsSection id="apps-custom-mcp-title" title={t("apps.filter.mcp")}>{ownCards}</AppsSection>}</>,
+              }} refreshKey={cardsRefresh} />
+              {filter !== "local-ai" && !hasCards && <div className="flex min-h-40 flex-col items-center justify-center text-center" role="status">
+                <div className="text-[14px] font-medium text-ink">{listing === "connected" ? empty.title : t("connectors.noAppsFound")}</div>
+                <div className="mt-1 text-[13px] text-ink-secondary">{listing === "connected" ? empty.description : t("connectors.tryDifferentSearch")}</div>
+              </div>}
             </div>
           </div>}
           {filter === "mcp" && <div className="pt-1">

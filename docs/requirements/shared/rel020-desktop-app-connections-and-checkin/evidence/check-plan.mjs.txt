@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {existsSync,mkdirSync,readFileSync,writeFileSync,copyFileSync} from 'node:fs';
+import {dirname,join,resolve} from 'node:path';
+import {homedir} from 'node:os';
+import {selectCiScope} from '../../../scripts/ci-scope.mjs';
+
+const root=process.cwd(),base='docs/requirements/shared/rel020-desktop-app-connections-and-checkin';
+const docs=['proposal.md','spec.md','tasks.md','qa.md'].map(file=>`${base}/${file}`);
+const related=['docs/requirements/README.md','docs/requirements/shared/rel006-native-cli-and-desktop-connections/proposal.md','docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/proposal.md','docs/requirements/shared/rel012-routine-scheduling-alignment/proposal.md'];
+const read=file=>readFileSync(join(root,file),'utf8');
+const sha=file=>createHash('sha256').update(readFileSync(file)).digest('hex');
+let localLinks=0,externalLinks=0;const siblingLinks=[];
+for(const file of docs){
+ const text=read(file);assert(text.startsWith('# '),file);assert(text.includes('2026-12-07'),file);
+ for(const match of text.matchAll(/\]\(([^)]+)\)/g)){
+  const link=match[1].split('#')[0];if(!link)continue;
+  if(/^https?:/.test(link)){externalLinks++;continue;}
+  const target=resolve(root,dirname(file),decodeURIComponent(link));
+  if(link==='evidence/plan-checks-20261207.json')continue;
+  assert(existsSync(target),`${file}: missing ${link}`);localLinks++;
+  if(!target.toLowerCase().startsWith((root+'/').replaceAll('/','\\').toLowerCase()))siblingLinks.push({file,link});
+ }
+}
+const registry=read(related[0]);const numbers=[...registry.matchAll(/^\| (REL\d{3}) \|/gm)].map(match=>match[1]);
+assert.equal(new Set(numbers).size,numbers.length);assert(numbers.includes('REL020'));assert.equal(numbers.length,20);
+assert(registry.includes('进度：20 项需求'));assert(registry.includes(`(${base.replace('docs/requirements/','')}/proposal.md)`));
+for(const file of related.slice(1))assert(read(file).includes('../rel020-desktop-app-connections-and-checkin/proposal.md'),file);
+const proposal=read(docs[0]),spec=read(docs[1]),qa=read(docs[3]);
+for(const label of ['WorkBuddy Desktop','TRAE CN Desktop','Qoder CN Desktop','查询签到','执行签到','查看会话','继续对话','停止任务'])assert(proposal.includes(label),label);
+for(const provider of ['workbuddy-desktop','trae-cn-desktop','qoder-cn-desktop'])assert(spec.includes(provider),provider);
+for(const phase of ['P0','P1','P2','P3','P4','P5'])assert(proposal.includes(phase)&&read(docs[2]).includes(phase),phase);
+const payload=JSON.parse(/```json\r?\n([\s\S]+?)\r?\n```/.exec(spec)[1]);
+assert.equal(payload.kind,'app-checkin');assert.equal(payload.targets.length,1);assert.equal(payload.onMissed,'current-period-once');assert.equal(payload.reportPolicy,'all');
+const cases=[...qa.matchAll(/^\| ([CHSAUP]\d{2}) \|.*\| 待验收 \|$/gm)].map(match=>match[1]);assert.equal(cases.length,33);assert.equal(new Set(cases).size,33);
+for(const term of ['revision','canonicalAccount','periodKey','no_engine','90 天','1—3'])assert(spec.includes(term),term);
+for(const file of [...docs,...related])assert(!/[\t ]+$/m.test(read(file)),`${file}: trailing whitespace`);
+const scope=selectCiScope([...docs,...related]);assert.deepEqual(scope.checks,['docs-tests']);
+const programs=join(homedir(),'AppData/Local/Programs'),observations=[];
+const wb=join(programs,'WorkBuddy/versions/5.12.2/resources/app.asar.unpacked/cli/package.json');
+if(existsSync(wb)){const pkg=JSON.parse(readFileSync(wb,'utf8'));observations.push({provider:'workbuddy-desktop',desktopVersionDirectory:'5.12.2',embeddedPackage:pkg.name,embeddedVersion:pkg.version,verified:'installation metadata only'});}
+const trae=join(programs,'Trae CN/resources/app/product.json');if(existsSync(trae)){const pkg=JSON.parse(readFileSync(trae,'utf8'));observations.push({provider:'trae-cn-desktop',desktopVersion:pkg.appVersion,verified:'product metadata only'});}
+const qoder=join(programs,'Qoder CN/.qoder-versions/0.6.1/Qoder CN.exe');if(existsSync(qoder))observations.push({provider:'qoder-cn-desktop',desktopVersionDirectory:'0.6.1',verified:'versioned executable path only'});
+const sourceFiles=['electron/checkin-providers.ts','electron/checkin.ts','electron/checkin-runtime.ts','electron/checkin-auth.ts','shared/checkin-contracts.ts'];
+const sourceFingerprints=Object.fromEntries(sourceFiles.map(file=>[file,sha(resolve(root,'../onosan_workbench',file))]));
+const report={status:'passed',date:'2026-12-07',scope:'Design documents and readonly reference inspection; no product implementation, runtime test, real account auth, chat mutation, checkin or automation',
+ branch:execFileSync('git',['branch','--show-current'],{encoding:'utf8',windowsHide:true}).trim(),head:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8',windowsHide:true}).trim(),
+ documentFiles:[...docs,...related],localLinks,externalLinks,siblingLinks,requirementRows:numbers.length,futureAcceptanceCases:cases.length,examplePayloadValid:true,ciScope:scope,
+ sourceSha256:Object.fromEntries([...docs,...related].map(file=>[file,sha(join(root,file))])),referenceSourceFingerprints:sourceFingerprints,observations,
+ productImplemented:false,runtimeTestsRun:false,realAccountsExercised:false,realCheckinSubmitted:false,automationsCreated:false,released:false,
+ script:'check-plan.mjs.txt',rerun:'Copy check-plan.mjs.txt to .aibot-scratch/verify-tools/desktop-app-plan-20261207/check-plan.mjs and run node on it from the repository root. Sibling OnOSan sources are reference inputs, not runtime dependencies.'};
+assert.equal(report.branch,'dev');
+const evidence=join(root,base,'evidence');mkdirSync(evidence,{recursive:true});
+writeFileSync(join(evidence,'plan-checks-20261207.json'),JSON.stringify(report,null,2)+'\n');
+copyFileSync(join(root,'.aibot-scratch/verify-tools/desktop-app-plan-20261207/check-plan.mjs'),join(evidence,'check-plan.mjs.txt'));
+console.log(JSON.stringify({status:report.status,documents:report.documentFiles.length,localLinks,externalLinks,futureAcceptanceCases:cases.length,requirementRows:numbers.length,ci:scope.checks}));

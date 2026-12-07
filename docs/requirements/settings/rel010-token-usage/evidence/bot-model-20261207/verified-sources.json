@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-07T04:40:25.518Z",
+  "baseCommit": "e492c3345555cb0a36ebac6a71a3d1aa6a47c815",
+  "files": {
+    "shared/token-usage.ts": "917a6510bd7753ef827a23b6f1ef1566b248fd19f603bc40d3d8a2c438e53a9e",
+    "server/token-usage.ts": "bee7684403789d7dacc024d2f9dbe3cd32a74ec7bb002f8d802c8d32b8743bbe",
+    "server/token-usage.test.ts": "67daf89a65221a3d93e627f4c7a5cf6f69e391cf3c76cda4ea5971ebd7a550b7",
+    "src/lib/token-count.ts": "262bdb4d627f8409f4dad47a0e9c55b17adbce63833df610ea3ca303807cb47f",
+    "src/lib/token-count.test.ts": "14e890a7fd9b8af413e5f182097c1e38f4d5c9712afb48a97c9e8093b940e5f3",
+    "src/components/settings/pages/TokenUsagePage.tsx": "8c4a0415e18d4a862355417f01c658b8622ea721d68694f4e91e7dfbe95824f2",
+    "src/components/settings/pages/TokenUsagePage.test.ts": "b67a5889f04faad601b02f927c82e0a47d5d3dbfaa62f0716e9b1be658323f0c",
+    "src/components/settings/pages/TokenUsageBreakdown.tsx": "1f6270483312967d969f0df85b6ab94f46e8fc2e21669e6924101ffaed9db416",
+    "src/components/settings/pages/TokenUsageNumber.tsx": "3c22764790f636aba85e3be6210d0c36fdb3abf20ff0ec50d7433f791e0479a8",
+    "src/components/settings/settings-index.ts": "59c0fde37fd5601754e89d20bcad22dc580a6d93ebd1724e4396771889ba534d",
+    "shared/settings-places.ts": "bfc699ce31e163c2fa5c3cae2259d649aa257cc53ee8ef267f05e68ce026fce1",
+    "src/locales/en.json": "0f52c7959ceaef98fbe4ab3f0e65a4187a2ac142b78131aab13d97615f304d43",
+    "src/locales/zh.json": "2e044bdde409493bee4a794206aaa765c0e552540bf9ac9c3dace93c13b89b20",
+    "src/locales/source-hashes.json": "44bfbd937cb752946f108a210d93e9f67edb6fe809b903e7f9e08e7828b8e1a4"
+  },
+  "checks": {
+    "tests": 179,
+    "totalTests": 179,
+    "files": 8,
+    "typecheck": true,
+    "scopedLint": true,
+    "localeCheck": true,
+    "frontendBuild": true,
+    "serverBuild": true,
+    "uiCaptures": 8,
+    "windowsReleaseAndInstallation": "not run"
+  }
+}

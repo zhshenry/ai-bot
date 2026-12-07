@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Check,
   CheckCircle2,
@@ -108,6 +108,7 @@ export interface HostedCardsProps {
   onOpen?(app: HostedApp): void;
   onOpenServer?(server: McpServerListing): void;
   page?: boolean;
+  renderCatalog?(cards: { app: HostedApp; element: ReactNode }[], ownServers: ReactNode[], error: ReactNode): ReactNode;
   /** Set in the Connected view: which of the person's own switched-on servers show as tiles beside the apps. */
   ownServers?: { shown(server: McpServerListing): boolean; manage(): void };
 }
@@ -731,21 +732,20 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
 
   if (hostedCards) {
     const own = hostedCards.ownServers;
-    if (loadError !== null && servers === null) {
-      if (!own && !HOSTED_MCP_APPS.some((app) => hostedCards.shown(app.id))) return null;
-      return (
+    const failed = loadError !== null && servers === null;
+    const error = failed && (own || HOSTED_MCP_APPS.some((app) => hostedCards.shown(app.id))) ? (
         <div className="col-span-full flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg bg-danger/10 px-3 py-2">
           <p role="alert" className="min-w-0 break-words text-[13px] text-danger">{t("mcp.loadAppsFailed", { reason: loadError })}</p>
           <button type="button" onClick={() => void load()} disabled={busy !== null} className="rounded-full bg-control px-3 py-1 text-[13px] text-ink hover:bg-raised-hover disabled:opacity-40">
             {t("connectors.action.retry")}
           </button>
         </div>
-      );
-    }
-    return <>
-      {HOSTED_MCP_APPS.filter(app => !hostedCards.page || hostedCards.shown(app.id)).map((app) => <div key={app.id} className={hostedCards.shown(app.id) ? "contents" : "hidden"}>{renderHostedCard(app)}</div>)}
-      {own && servers?.filter((server) => server.enabled && ownMcpServer(server) && own.shown(server)).map((server) => renderOwnServer(server, own.manage))}
-    </>;
+      ) : null;
+    const cards = failed ? [] : HOSTED_MCP_APPS.filter(app => !hostedCards.page || hostedCards.shown(app.id)).map(app => ({ app,
+      element: <div key={app.id} className={hostedCards.shown(app.id) ? "contents" : "hidden"}>{renderHostedCard(app)}</div>,
+    }));
+    const ownCards = own ? servers?.filter(server => server.enabled && ownMcpServer(server) && own.shown(server)).map(server => renderOwnServer(server, own.manage)) ?? [] : [];
+    return hostedCards.renderCatalog ? hostedCards.renderCatalog(cards, ownCards, error) : <>{error}{cards.map(card => card.element)}{ownCards}</>;
   }
 
   const visibleServers = servers?.filter((server) => !hideHosted || ownMcpServer(server));

@@ -1,0 +1,12 @@
+{
+  "en": {
+    "nativeOffice.weclawDescription": "Meeting minutes, transcripts, WeNote, models and task submission",
+    "nativeOffice.weclawAccess": "Read materials and models; materials retain account and meeting checks. Each task needs confirmation and runs in Employee Assistant. Receipts confirm acceptance only; task status and cancellation are unavailable here.",
+    "approval.held.transaction": "This operation needs your confirmation every time, including at Full access."
+  },
+  "zh": {
+    "nativeOffice.weclawDescription": "会议纪要、逐字稿、WeNote、模型查询和任务下发",
+    "nativeOffice.weclawAccess": "读取资料、查询模型；资料仍核验账号与场次。下发任务需逐次确认，由员工助手执行；仅确认受理，不能查询进度或取消。",
+    "approval.held.transaction": "此操作每次都需要你单独确认，完全访问也不能跳过。"
+  }
+}

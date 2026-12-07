@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {createInterface} from 'node:readline';
+import {closeSync,existsSync,mkdirSync,mkdtempSync,openSync,readFileSync,writeFileSync} from 'node:fs';
+import {join,resolve,sep} from 'node:path';
+import {verificationServerEnvironment} from '../../../scripts/control-ai-bot.ts';
+import {startFakeOfficeCli} from '../../../server/testing/fake-office-cli.ts';
+import {freePortBlock} from '../../../server/testing/ports.ts';
+import {removeTempDir,waitForExit} from '../../../server/testing/cleanup.ts';
+const root=process.cwd(),evidence=join(root,'.aibot-scratch/verify-evidence/weclaw-agent-20261207'),temp=join(root,'.aibot-scratch/verify-tools/weclaw-agent-20261207/temp');mkdirSync(temp,{recursive:true});const dataDir=mkdtempSync(join(temp,'bundle-'));
+const report={status:'running',checks:[],scope:'Compiled service and compiled office MCP with synthetic CLI service and isolated HOME/data; no real account or agent task'};let child,office;const proxies=[];
+const until=async(fn,ms=60000)=>{const end=Date.now()+ms;while(Date.now()<end){const value=await fn();if(value)return value;await new Promise(done=>setTimeout(done,100));}throw new Error('Packed WeClaw condition timed out');};
+async function proxy(spec,env){const proc=spawn(spec.command,spec.args,{cwd:root,env,windowsHide:true,stdio:['pipe','pipe','pipe']});proxies.push(proc);const pending=new Map();let serial=0;createInterface({input:proc.stdout}).on('line',line=>{const frame=JSON.parse(line),held=pending.get(frame.id);if(held){clearTimeout(held.timer);pending.delete(frame.id);if(frame.error)held.reject(new Error('MCP request failed'));else held.resolve(frame.result);}});proc.stderr.on('data',()=>{});
+ const request=(method,params)=>new Promise((resolve,reject)=>{const id=++serial,timer=setTimeout(()=>{pending.delete(id);reject(new Error('MCP timeout'));},15000);pending.set(id,{resolve,reject,timer});proc.stdin.write(JSON.stringify({jsonrpc:'2.0',id,method,params})+'\n');});await request('initialize',{protocolVersion:'2024-11-05',capabilities:{},clientInfo:{name:'packed-weclaw-fixture',version:'1'}});return{request};}
+const decoded=result=>JSON.parse(result.content[0].text),taskArgs={name:'WECLAW_AGENT_TASK',arguments:{task:'PACKED_WECLAW_ONCE',model:'fixture:tiny'}};
+try{
+ office=await startFakeOfficeCli();const port=await freePortBlock([0,1],28000,40),url=`http://127.0.0.1:${port}`,env=verificationServerEnvironment({...process.env,AI_BOT_TEST_OFFICE_ORIGIN:office.origin},dataDir,port);delete env.AI_BOT_OFFICE_CONFIRMED_CHAT;
+ const log=join(evidence,'bundle-server.log'),fd=openSync(log,'w');child=spawn(process.execPath,[join(root,'.aibot-scratch/build/server/index.js')],{cwd:root,env,windowsHide:true,stdio:['ignore',fd,fd]});closeSync(fd);
+ await until(()=>{if(child.exitCode!==null)throw new Error(readFileSync(log,'utf8'));return existsSync(log)&&readFileSync(log,'utf8').includes(`ai-bot server on ${url}`);});
+ const api=async(path,method='GET',body)=>{const res=await fetch(url+path,{method,headers:{origin:url,'content-type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});const value=await res.json();assert(res.ok,JSON.stringify(value));return value;};assert.equal((await api('/api/health')).pid,child.pid);
+ const connected=await api('/api/native-office/weclaw/connect','POST',{});assert.equal(connected.account,'z00123456');assert.equal(connected.connected,true);assert((await api('/api/mcp/servers/weclaw/test','POST')).ok);
+ const spec=JSON.parse(readFileSync(join(dataDir,'config.json'),'utf8')).mcpServers.weclaw;assert(spec.args[0].endsWith('native-office-mcp.js'));assert.deepEqual(spec.env,{});
+ const direct=await proxy(spec,env),tools=await direct.request('tools/list',{});assert.equal(tools.tools.length,4);assert.deepEqual(decoded(await direct.request('tools/call',{name:'WECLAW_AGENT_MODELS',arguments:{}})),{providers:[{id:'fixture',name:'Fixture',models:['fixture:tiny']}]});
+ assert.equal((await direct.request('tools/call',taskArgs)).isError,true);assert.equal(office.calls.filter(c=>c.args[1]==='task').length,0);report.checks.push('Compiled connection parses boxed whoami, probes four tools, reads models and rejects direct unconfirmed submission.');
+ const main=await proxy(spec,{...env,AI_BOT_OFFICE_CONFIRMED_CHAT:'1'});report.accepted=decoded(await main.request('tools/call',taskArgs));assert.deepEqual([report.accepted.status,report.accepted.completion,report.accepted.agentId,report.accepted.traceId],['accepted','unverified','fixture-agent','fixture-trace']);assert.equal(office.calls.filter(c=>c.args[1]==='task').length,1);report.checks.push('Compiled confirmed-chat path submits once and returns accepted/unverified with receipt IDs.');
+ office.agentReceipt('uncertain');report.unknown=decoded(await main.request('tools/call',taskArgs));assert.equal(report.unknown.status,'unknown');assert.equal(office.calls.filter(c=>c.args[1]==='task').length,2);
+ assert(JSON.stringify(await main.request('tools/call',{name:'WECLAW_TRANSCRIPT',arguments:{meetingId:'1201',expectedStart:'2026-12-02T09:00:00+08:00'}})).includes('OFFICE_TRANSCRIPT_VERIFIED'));report.checks.push('Compiled unknown receipt is not replayed; original transcript tool retains verification.');
+ await api('/api/native-office/weclaw','DELETE');assert.equal((await api('/api/mcp/servers')).servers.some(s=>s.name==='weclaw'),false);report.status='passed';
+}catch(error){report.status='failed';report.error=String(error);process.exitCode=1;console.error(error);}
+finally{for(const proc of proxies){if(proc.exitCode===null)proc.kill();await waitForExit(proc);}if(child&&child.exitCode===null)child.kill();if(child)await waitForExit(child);report.calls=office?.calls;await office?.close();assert(resolve(dataDir).startsWith(resolve(temp)+sep));await removeTempDir(dataDir);report.cleaned=!existsSync(dataDir);writeFileSync(join(evidence,'bundle-smoke.json'),JSON.stringify(report,null,2));console.log({status:report.status,checks:report.checks.length,cleaned:report.cleaned,error:report.error});}

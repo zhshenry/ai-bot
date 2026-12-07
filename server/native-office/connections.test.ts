@@ -63,8 +63,8 @@ describe("native office connections", () => {
     expect(weclawAccount('{"status":"success","answer":"{\\"account\\":\\"Owner\\"}"}')).toBe("owner");
     expect(isNativeOfficeWrite("mcp__welink__WELINK_WRITE")).toBe(true); expect(nativeOfficeApp({ command: "x", args: ["unrelated", "welink"] })).toBeUndefined();
   });
-  test("Full access and remembered rules cannot auto approve WeLink writes", () => {
-    expect(autoVerdict("full", "mcp__welink__WELINK_WRITE")).toMatchObject({ approve: null });
+  test.each(["mcp__welink__WELINK_WRITE", "mcp__weclaw__WECLAW_AGENT_TASK"])("Full access and remembered rules cannot auto approve office write %s", tool => {
+    expect(autoVerdict("full", tool)).toMatchObject({ approve: null });
   });
   test("the desktop executable launches its office bridge as Node without storing a protected runtime flag", () => {
     const executable = process.execPath;

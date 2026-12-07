@@ -1,0 +1,187 @@
+{
+  "status": "passed",
+  "scope": "Real Pi SDK and actual app UI with owned CLI/model fixtures, isolated HOME/data; no real employee task or model",
+  "checks": [
+    "Real Pi queries models and verified minutes, asks again for each Full-mode task; one allowed task is accepted, one denied task is never submitted.",
+    "Unknown task receipt stays unverified and is not automatically resubmitted.",
+    "Revoking this Bot's Employee Assistant access removes task tools on the next turn.",
+    "Changed account is rejected before dispatch, even after the task was confirmed.",
+    "Actual SDK tool events contain acceptance IDs and unverified completion, unknown receipt, and original meeting material.",
+    "Eight localized light/dark wide/narrow detail cases show model/task capabilities, acceptance limits and retained access controls without overflow."
+  ],
+  "cases": [
+    {
+      "language": "zh",
+      "skin": "daylight",
+      "width": 1280
+    },
+    {
+      "language": "zh",
+      "skin": "daylight",
+      "width": 430
+    },
+    {
+      "language": "zh",
+      "skin": "midnight",
+      "width": 1280
+    },
+    {
+      "language": "zh",
+      "skin": "midnight",
+      "width": 430
+    },
+    {
+      "language": "en",
+      "skin": "daylight",
+      "width": 1280
+    },
+    {
+      "language": "en",
+      "skin": "daylight",
+      "width": 430
+    },
+    {
+      "language": "en",
+      "skin": "midnight",
+      "width": 1280
+    },
+    {
+      "language": "en",
+      "skin": "midnight",
+      "width": 430
+    }
+  ],
+  "screenshots": [
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\weclaw-agent-20261207\\task-confirmation-zh.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\weclaw-agent-20261207\\task-accepted-zh.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\weclaw-agent-20261207\\employee-zh-daylight-1280.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\weclaw-agent-20261207\\employee-en-midnight-430.png"
+  ],
+  "errors": [],
+  "failedResponses": [],
+  "fixture": {
+    "url": "http://127.0.0.1:22304",
+    "pid": 60384,
+    "dataDir": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-DWwrQ2",
+    "logPath": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796608177427-25824.log"
+  },
+  "acceptanceCard": {
+    "title": "Approval needed",
+    "subtitle": "{\"task\":\"WECLAW_APPROVED_ONCE\",\"model\":\"fixture:tiny\"}",
+    "options": [
+      "Allow",
+      "Deny"
+    ],
+    "requestId": "1f1a4989-bc08-4410-8952-275d9593d881",
+    "requestType": "permission",
+    "tool": "mcp__weclaw__WECLAW_AGENT_TASK",
+    "held": "This operation needs your confirmation every time, including at Full access.",
+    "heldCode": "approval.held.transaction"
+  },
+  "calls": [
+    {
+      "app": "weclaw",
+      "args": [
+        "whoami"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "whoami"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "agent",
+        "models"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "whoami"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "whoami"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "whoami"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "meeting",
+        "search-content",
+        "--material-type",
+        "会议纪要",
+        "--subject",
+        "Fixture review",
+        "--start-date",
+        "2026-12-02 00:00",
+        "--end-date",
+        "2026-12-03 00:00",
+        "--return-type",
+        "文档全文"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "whoami"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "whoami"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "agent",
+        "task",
+        "--model",
+        "fixture:tiny",
+        "--",
+        "WECLAW_APPROVED_ONCE"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "whoami"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "whoami"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "agent",
+        "task",
+        "--",
+        "WECLAW_UNKNOWN_ONCE"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "whoami"
+      ]
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # REL006 · CLI 与桌面端内置引擎独立连接
 
+2026-12-07 新 Desktop 范围的设计关联：WorkBuddy、TRAE CN、Qoder CN 的应用连接、原聊天与签到由独立 [REL020 方案](../rel020-desktop-app-connections-and-checkin/proposal.md)承载；仅设计，尚未实施。该方案不以新 CLI 会话抵扣 Desktop 原会话验收，不改写本需求已发布七家引擎的范围。
+
 2026-12-07 发行复核：本轮改动已随 [v0.2.3-rc.3](../rel002-release-and-issue-workflow/release-v0.2.3-rc.3-20261206.md#最终发行结果) 在 main 发布。准确候选完整 Windows 门禁、草稿与公开原件下载、真实 NSIS，以及 RC2／v0.2.2 内置 updater 自动重启与原便利贴 ID 保留通过。 原生会话管理、连接详情和能力词已发行；真实厂商账号、CLI 版本及原窗口历史／即时刷新仍按原专项边界验收。
 
 2026-12-06 文件保护范围调整：用户明确要求 CLI 直接使用原系统、原项目及原生配置。[REL019](../rel019-tool-approval-and-file-protection/proposal.md)已撤除新增 AppContainer、项目／配置副本和产物暂存链路；原会话的列出、读取、绑定、解绑与续聊入口保留，沿用原生引擎审批及停止机制。Pi 文件工具的备份恢复不覆盖 CLI 直接命令，专项验收见 [REL019 QA](../rel019-tool-approval-and-file-protection/qa.md#恢复-cli-原系统执行)。

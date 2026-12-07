@@ -1,0 +1,438 @@
+{
+  "status": "passed",
+  "scope": "Production callWeclawAgent with the real bundled CLI; isolated HOME, synthetic identity and owned random-port HTTP server; no real task or model",
+  "sha256": "8181194ea6ffcea30c452744bb1dd9cf95e6f0bc78bdb08d7ecb12d1a2cf9d73",
+  "checks": [
+    "Real CLI model normalization and bound account parsing",
+    "Real Cobra -- delimiter keeps task flags literal and returns only acceptance",
+    "Default model stays with Employee Assistant",
+    "A blank accepted-looking CLI receipt stays unknown without replay",
+    "A rejected HTTP request is not redispatched"
+  ],
+  "models": {
+    "providers": [
+      {
+        "id": "fixture",
+        "name": "Fixture",
+        "models": [
+          "fixture:tiny"
+        ]
+      }
+    ]
+  },
+  "selected": {
+    "status": "accepted",
+    "completion": "unverified",
+    "agentId": "fixture-agent",
+    "traceId": "d763947a9aeb4de2a70f7441cd8ddca5",
+    "message": "Task accepted by Employee Assistant; completion has not been verified. This receipt is not a final result. Do not submit it again to check progress."
+  },
+  "default": {
+    "status": "accepted",
+    "completion": "unverified",
+    "agentId": "fixture-agent",
+    "traceId": "0212905e63404f37962103245b7429e1",
+    "message": "Task accepted by Employee Assistant; completion has not been verified. This receipt is not a final result. Do not submit it again to check progress."
+  },
+  "unknown": {
+    "status": "unknown",
+    "completion": "unverified",
+    "reason": "receipt-unverified",
+    "message": "The submission may have reached Employee Assistant. Do not resend automatically. Check the original operation in Employee Assistant; task lookup and cancellation are not available through this tool."
+  },
+  "error": {
+    "status": "unknown",
+    "completion": "unverified",
+    "reason": "receipt-unverified",
+    "message": "The submission may have reached Employee Assistant. Do not resend automatically. Check the original operation in Employee Assistant; task lookup and cancellation are not available through this tool."
+  },
+  "calls": [
+    {
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/v1/config/opencode/global/models",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli",
+      "body": null
+    },
+    {
+      "method": "POST",
+      "path": "/v1/agents/default/chat",
+      "body": {
+        "text": "--help --model unwanted:other\n\"quoted\" $() `literal`",
+        "mode": "task",
+        "trace_id": "d763947a9aeb4de2a70f7441cd8ddca5",
+        "requestContext": {
+          "trigger": "interactive",
+          "channel": "dm",
+          "source": "cli"
+        },
+        "model": {
+          "providerID": "fixture",
+          "modelID": "tiny"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli",
+      "body": null
+    },
+    {
+      "method": "POST",
+      "path": "/v1/agents/default/chat",
+      "body": {
+        "text": "FIXTURE_DEFAULT",
+        "mode": "task",
+        "trace_id": "0212905e63404f37962103245b7429e1",
+        "requestContext": {
+          "trigger": "interactive",
+          "channel": "dm",
+          "source": "cli"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli",
+      "body": null
+    },
+    {
+      "method": "POST",
+      "path": "/v1/agents/default/chat",
+      "body": {
+        "text": "FIXTURE_UNKNOWN",
+        "mode": "task",
+        "trace_id": "2ee2c53a4c10495dbfbac8da5cccad13",
+        "requestContext": {
+          "trigger": "interactive",
+          "channel": "dm",
+          "source": "cli"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli/getUserInfo",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/weclawCli",
+      "body": null
+    },
+    {
+      "method": "POST",
+      "path": "/v1/agents/default/chat",
+      "body": {
+        "text": "FIXTURE_ERROR",
+        "mode": "task",
+        "trace_id": "ca316a1cf1ad4d3eb82e95e9dd51d20a",
+        "requestContext": {
+          "trigger": "interactive",
+          "channel": "dm",
+          "source": "cli"
+        }
+      }
+    }
+  ],
+  "commands": [
+    [
+      "whoami"
+    ],
+    [
+      "agent",
+      "models"
+    ],
+    [
+      "whoami"
+    ],
+    [
+      "whoami"
+    ],
+    [
+      "agent",
+      "task",
+      "--model",
+      "fixture:tiny",
+      "--",
+      "--help --model unwanted:other\n\"quoted\" $() `literal`"
+    ],
+    [
+      "whoami"
+    ],
+    [
+      "whoami"
+    ],
+    [
+      "agent",
+      "task",
+      "--",
+      "FIXTURE_DEFAULT"
+    ],
+    [
+      "whoami"
+    ],
+    [
+      "whoami"
+    ],
+    [
+      "agent",
+      "task",
+      "--",
+      "FIXTURE_UNKNOWN"
+    ],
+    [
+      "whoami"
+    ],
+    [
+      "agent",
+      "task",
+      "--",
+      "FIXTURE_ERROR"
+    ]
+  ],
+  "outputs": [
+    {
+      "args": [
+        "whoami"
+      ],
+      "stdout": "┌─────────────────────────────────────┐\n│          User Information           │\n├─────────────────────────────────────┤\n│ User ID  : z00123456               │\n│ UUID     :                         │\n│ Env      :                         │\n└─────────────────────────────────────┘\n"
+    },
+    {
+      "args": [
+        "agent",
+        "models"
+      ],
+      "stdout": "{\"providers\":[{\"id\":\"fixture\",\"name\":\"Fixture\",\"models\":[\"fixture:tiny\"]}]}\n"
+    },
+    {
+      "args": [
+        "whoami"
+      ],
+      "stdout": "┌─────────────────────────────────────┐\n│          User Information           │\n├─────────────────────────────────────┤\n│ User ID  : z00123456               │\n│ UUID     :                         │\n│ Env      :                         │\n└─────────────────────────────────────┘\n"
+    },
+    {
+      "args": [
+        "whoami"
+      ],
+      "stdout": "┌─────────────────────────────────────┐\n│          User Information           │\n├─────────────────────────────────────┤\n│ User ID  : z00123456               │\n│ UUID     :                         │\n│ Env      :                         │\n└─────────────────────────────────────┘\n"
+    },
+    {
+      "args": [
+        "agent",
+        "task",
+        "--model",
+        "fixture:tiny",
+        "--",
+        "--help --model unwanted:other\n\"quoted\" $() `literal`"
+      ],
+      "stdout": "✓ Task accepted — agent: fixture-agent, trace: d763947a9aeb4de2a70f7441cd8ddca5\n"
+    },
+    {
+      "args": [
+        "whoami"
+      ],
+      "stdout": "┌─────────────────────────────────────┐\n│          User Information           │\n├─────────────────────────────────────┤\n│ User ID  : z00123456               │\n│ UUID     :                         │\n│ Env      :                         │\n└─────────────────────────────────────┘\n"
+    },
+    {
+      "args": [
+        "whoami"
+      ],
+      "stdout": "┌─────────────────────────────────────┐\n│          User Information           │\n├─────────────────────────────────────┤\n│ User ID  : z00123456               │\n│ UUID     :                         │\n│ Env      :                         │\n└─────────────────────────────────────┘\n"
+    },
+    {
+      "args": [
+        "agent",
+        "task",
+        "--",
+        "FIXTURE_DEFAULT"
+      ],
+      "stdout": "✓ Task accepted — agent: fixture-agent, trace: 0212905e63404f37962103245b7429e1\n"
+    },
+    {
+      "args": [
+        "whoami"
+      ],
+      "stdout": "┌─────────────────────────────────────┐\n│          User Information           │\n├─────────────────────────────────────┤\n│ User ID  : z00123456               │\n│ UUID     :                         │\n│ Env      :                         │\n└─────────────────────────────────────┘\n"
+    },
+    {
+      "args": [
+        "whoami"
+      ],
+      "stdout": "┌─────────────────────────────────────┐\n│          User Information           │\n├─────────────────────────────────────┤\n│ User ID  : z00123456               │\n│ UUID     :                         │\n│ Env      :                         │\n└─────────────────────────────────────┘\n"
+    },
+    {
+      "args": [
+        "agent",
+        "task",
+        "--",
+        "FIXTURE_UNKNOWN"
+      ],
+      "stdout": "✓ Task accepted — agent: , trace: \n"
+    },
+    {
+      "args": [
+        "whoami"
+      ],
+      "stdout": "┌─────────────────────────────────────┐\n│          User Information           │\n├─────────────────────────────────────┤\n│ User ID  : z00123456               │\n│ UUID     :                         │\n│ Env      :                         │\n└─────────────────────────────────────┘\n"
+    },
+    {
+      "args": [
+        "agent",
+        "task",
+        "--",
+        "FIXTURE_ERROR"
+      ],
+      "stdout": "",
+      "error": "Command failed: C:/Myself/vibe_coding/cmo_workbench/vendor/weclaw/weclaw-cli.exe agent task -- FIXTURE_ERROR\n警告：无法获取工具 office_create_todo 的参数定义，使用默认参数\n警告：无法获取工具 kb_search_knowledge 的参数定义，使用默认参数\n警告：无法获取工具 search_group_team_knowledge 的参数定义，使用默认参数\n警告：无法获取工具 public_search_web 的参数定义，使用默认参数\n警告：无法获取工具 hw_unified_search 的参数定义，使用默认参数\n警告：无法获取工具 hw_find_person 的参数定义，使用默认参数\n警告：无法获取工具 hw_find_organization 的参数定义，使用默认参数\n警告：无法获取工具 hw_search_terminology 的参数定义，使用默认参数\n警告：无法获取工具 faq_search_wiki 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_query_directory 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_query_children 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_get_article 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_query_richtext_attachment 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_download_file 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_create_article 的参数定义，使用默认参数\n警告：无法获取工具 faq_wiki_update_article 的参数定义，使用默认参数\n警告：无法获取工具 office_search_meeting_content 的参数定义，使用默认参数\n警告：无法获取工具 office_list_meeting_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_get_meeting_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_list_wenote_asr 的参数定义，使用默认参数\n警告：无法获取工具 office_get_wenote_asr 的参数定义，使用默认参数\nError: unexpected status code 409: {\"error\":\"fixture busy\"}\nUsage:\n  weclaw-cli agent task <text> [flags]\n\nExamples:\n  weclaw-cli agent task \"帮我执行一个任务\"\n  weclaw-cli agent task \"明天天气怎么样\" --model \"myagent:Qwen-V3.5-27B-128K\"\n\nFlags:\n  -h, --help           help for task\n      --model string   LLM model in providerID:modelID format (e.g. myagent:Qwen-V3.5-27B-128K)\n\nError: unexpected status code 409: {\"error\":\"fixture busy\"}\n"
+    }
+  ]
+}

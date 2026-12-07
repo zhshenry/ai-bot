@@ -1,0 +1,18 @@
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-apps-section=apps-custom-mcp-title]') to be visible
+
+    at C:\Myself\vibe_coding\ai_bot\.aibot-scratch\verify-tools\app-category-headings-20261207\check-ui.mjs:56:125 {
+  log: [
+    "  - waiting for locator('[data-apps-section=apps-custom-mcp-title]') to be visible"
+  ],
+  name: 'TimeoutError'
+}
+{
+  status: 'failed',
+  checks: 2,
+  cases: 8,
+  error: 'TimeoutError: locator.waitFor: Timeout 30000ms exceeded.\n' +
+    'Call log:\n' +
+    "\x1B[2m  - waiting for locator('[data-apps-section=apps-custom-mcp-title]') to be visible\x1B[22m\n"
+}

@@ -1,0 +1,117 @@
+{
+  "status": "passed",
+  "checks": [
+    "Compiled connection parses boxed whoami, probes four tools, reads models and rejects direct unconfirmed submission.",
+    "Compiled confirmed-chat path submits once and returns accepted/unverified with receipt IDs.",
+    "Compiled unknown receipt is not replayed; original transcript tool retains verification."
+  ],
+  "scope": "Compiled service and compiled office MCP with synthetic CLI service and isolated HOME/data; no real account or agent task",
+  "accepted": {
+    "status": "accepted",
+    "completion": "unverified",
+    "agentId": "fixture-agent",
+    "traceId": "fixture-trace",
+    "message": "Task accepted by Employee Assistant; completion has not been verified. This receipt is not a final result. Do not submit it again to check progress."
+  },
+  "unknown": {
+    "status": "unknown",
+    "completion": "unverified",
+    "reason": "receipt-unverified",
+    "message": "The submission may have reached Employee Assistant. Do not resend automatically. Check the original operation in Employee Assistant; task lookup and cancellation are not available through this tool."
+  },
+  "calls": [
+    {
+      "app": "weclaw",
+      "args": [
+        "whoami"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "whoami"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "agent",
+        "models"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "whoami"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "whoami"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "agent",
+        "task",
+        "--model",
+        "fixture:tiny",
+        "--",
+        "PACKED_WECLAW_ONCE"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "whoami"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "whoami"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "agent",
+        "task",
+        "--model",
+        "fixture:tiny",
+        "--",
+        "PACKED_WECLAW_ONCE"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "whoami"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "whoami"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "meeting",
+        "get-asr",
+        "--meeting-id",
+        "1201"
+      ]
+    },
+    {
+      "app": "weclaw",
+      "args": [
+        "whoami"
+      ]
+    }
+  ],
+  "cleaned": true
+}

@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {execFile} from 'node:child_process';
+import {createServer} from 'node:http';
+import {createHash} from 'node:crypto';
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {dirname,join} from 'node:path';
+import {callWeclawAgent} from '../../../server/native-office/weclaw-agent.ts';
+import {OfficeCommandError} from '../../../server/native-office/cli.ts';
+const evidence=join(process.cwd(),'.aibot-scratch/verify-evidence/weclaw-agent-20261207'),home=join(evidence,'real-cli-home');mkdirSync(home,{recursive:true});
+const executable='C:/Myself/vibe_coding/cmo_workbench/vendor/weclaw/weclaw-cli.exe',calls=[],commands=[],outputs=[];let mode='accepted';
+const server=createServer(async(req,res)=>{let raw='';for await(const chunk of req)raw+=chunk;const body=raw?JSON.parse(raw):null;calls.push({method:req.method,path:req.url,body});res.setHeader('Content-Type','application/json');
+ if(req.url==='/weclawCli/getUserInfo')return res.end(JSON.stringify({status:'success',answer:JSON.stringify({userId:'z00123456',account:'z00123456',userName:'Fixture'}),userId:'z00123456',userName:'Fixture',account:'z00123456'}));
+ if(req.url==='/v1/config/opencode/global/models')return res.end(JSON.stringify({providers:[{id:'fixture',name:'Fixture',models:{tiny:{id:'tiny',name:'Tiny'}}}]}));
+ if(req.url==='/v1/agents/default/chat'){if(mode==='error'){res.statusCode=409;return res.end('{"error":"fixture busy"}');}return res.end(mode==='unknown'?'{}':JSON.stringify({agent_id:'fixture-agent',trace_id:body.trace_id}));}
+ res.statusCode=404;res.end('{"error":"owned fixture"}');});
+await new Promise(done=>server.listen(0,'127.0.0.1',done));const port=server.address().port,env={SystemRoot:process.env.SystemRoot,WINDIR:process.env.WINDIR,COMSPEC:process.env.COMSPEC,PATH:dirname(process.execPath),PATHEXT:process.env.PATHEXT,USERPROFILE:home,HOME:home,APPDATA:join(home,'AppData/Roaming'),LOCALAPPDATA:join(home,'AppData/Local'),TEMP:home,TMP:home,NO_PROXY:'*',WECLAW_AGENT_PORT:String(port)};
+const runner={run(args,timeout=30000,signal){commands.push(args);return new Promise((resolve,reject)=>execFile(executable,args,{cwd:home,env,windowsHide:true,timeout,signal,maxBuffer:2*1024*1024},(error,stdout,stderr)=>{outputs.push({args,stdout,error:error?.message});error?reject(new OfficeCommandError(stdout+'\n'+stderr)):resolve(stdout);}));},login(){throw new Error('Login must not run');}};
+const report={status:'running',scope:'Production callWeclawAgent with the real bundled CLI; isolated HOME, synthetic identity and owned random-port HTTP server; no real task or model',sha256:createHash('sha256').update(readFileSync(executable)).digest('hex'),checks:[]};
+const invoke=(name,args)=>callWeclawAgent(runner,'z00123456',name,args,new AbortController().signal),posts=()=>calls.filter(call=>call.path==='/v1/agents/default/chat');
+try{
+ report.models=await invoke('WECLAW_AGENT_MODELS',{});assert.deepEqual(report.models,{providers:[{id:'fixture',name:'Fixture',models:['fixture:tiny']}]});report.checks.push('Real CLI model normalization and bound account parsing');
+ const task='--help --model unwanted:other\n"quoted" $() `literal`';report.selected=await invoke('WECLAW_AGENT_TASK',{task,model:'fixture:tiny'});assert.equal(report.selected.status,'accepted');assert.equal(report.selected.completion,'unverified');assert.equal(posts()[0].body.text,task);assert.deepEqual(posts()[0].body.model,{providerID:'fixture',modelID:'tiny'});assert.equal(report.selected.traceId,posts()[0].body.trace_id);report.checks.push('Real Cobra -- delimiter keeps task flags literal and returns only acceptance');
+ report.default=await invoke('WECLAW_AGENT_TASK',{task:'FIXTURE_DEFAULT'});assert.equal(report.default.status,'accepted');assert(!Object.hasOwn(posts()[1].body,'model'));report.checks.push('Default model stays with Employee Assistant');
+ mode='unknown';report.unknown=await invoke('WECLAW_AGENT_TASK',{task:'FIXTURE_UNKNOWN'});assert.equal(report.unknown.status,'unknown');assert.equal(posts().length,3);report.checks.push('A blank accepted-looking CLI receipt stays unknown without replay');
+ mode='error';report.error=await invoke('WECLAW_AGENT_TASK',{task:'FIXTURE_ERROR'});assert.equal(report.error.status,'unknown');assert.equal(posts().length,4);report.checks.push('A rejected HTTP request is not redispatched');
+ report.status='passed';
+}catch(error){report.status='failed';report.failure=String(error);process.exitCode=1;console.error(error);}
+finally{server.closeAllConnections();await new Promise(done=>server.close(()=>done()));writeFileSync(join(evidence,'real-cli.json'),JSON.stringify({...report,calls,commands,outputs},null,2));console.log({status:report.status,checks:report.checks.length,failure:report.failure});}

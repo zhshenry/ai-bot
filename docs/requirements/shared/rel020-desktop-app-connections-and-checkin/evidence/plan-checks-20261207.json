@@ -1,0 +1,92 @@
+{
+  "status": "passed",
+  "date": "2026-12-07",
+  "scope": "Design documents and readonly reference inspection; no product implementation, runtime test, real account auth, chat mutation, checkin or automation",
+  "branch": "dev",
+  "head": "eca0073dc8a83aadccd8d1ec33627402a0fdb9b1",
+  "documentFiles": [
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/spec.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/tasks.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa.md",
+    "docs/requirements/README.md",
+    "docs/requirements/shared/rel006-native-cli-and-desktop-connections/proposal.md",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/proposal.md",
+    "docs/requirements/shared/rel012-routine-scheduling-alignment/proposal.md"
+  ],
+  "localLinks": 22,
+  "externalLinks": 5,
+  "siblingLinks": [
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md",
+      "link": "../../../../../onosan_workbench/electron/checkin-providers.ts"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md",
+      "link": "../../../../../onosan_workbench/electron/checkin.ts"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md",
+      "link": "../../../../../onosan_workbench/electron/checkin-runtime.ts"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md",
+      "link": "../../../../../onosan_workbench/shared/checkin-contracts.ts"
+    }
+  ],
+  "requirementRows": 20,
+  "futureAcceptanceCases": 33,
+  "examplePayloadValid": true,
+  "ciScope": {
+    "areas": [
+      "docs"
+    ],
+    "checks": [
+      "docs-tests"
+    ]
+  },
+  "sourceSha256": {
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md": "a2f9d4d13988ad5da62df756bc0e6d0c27554836789fc3fba90fc95375368a04",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/spec.md": "d8d76d2b45e2b4b4505cb33910cae0b46091f14a76c2df0e159ab6a60c7f608f",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/tasks.md": "04fddfb2ac0c7efc685839fd8c961ca49ce7941ed0725d89e3fc6fca37e7fe67",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa.md": "aa1708511d6ed108caf7fa4b79e4b3183dfc772266a29bcbc51e21488e2ee966",
+    "docs/requirements/README.md": "992d6fd54463268d8ae261e07fd4e8579adef89d74ebb77c8115a2afc8233df5",
+    "docs/requirements/shared/rel006-native-cli-and-desktop-connections/proposal.md": "632cb82b81635fb1f3b5532dc6ee7fcbc67f7daf5d3dec2cc80299daee341e2b",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/proposal.md": "1f794372d7ed9d6da640abf9643451ce5101255a5feda0c0c1a549ce25b3400d",
+    "docs/requirements/shared/rel012-routine-scheduling-alignment/proposal.md": "ef7ce14947c7160b0abe4a86978df945eb2afdfb70996cfed35032f92ff53032"
+  },
+  "referenceSourceFingerprints": {
+    "electron/checkin-providers.ts": "3cf4cc5a3ea8416e63c69be9b2838c30728434511637ac399e4a1a851ebaadcf",
+    "electron/checkin.ts": "4ef1c36bf3f33b5d6b91dd200575c7ac3eb3660ee93ae6cabdee0342cd30a54e",
+    "electron/checkin-runtime.ts": "56a13970f31f81d6f95eccb93c2085443eec3b959f1c8ea7583f69326e46037e",
+    "electron/checkin-auth.ts": "840ff42ed2bf2f2c2defba1a2f6b23b5f3ce8809e8ad589b48ab17c92e3353a1",
+    "shared/checkin-contracts.ts": "959833d442f41db7bcf8fd4230f79e83f8b3817430a37d17cf7e1cc00fddd688"
+  },
+  "observations": [
+    {
+      "provider": "workbuddy-desktop",
+      "desktopVersionDirectory": "5.12.2",
+      "embeddedPackage": "@genie/agent-cli",
+      "embeddedVersion": "2.181.0",
+      "verified": "installation metadata only"
+    },
+    {
+      "provider": "trae-cn-desktop",
+      "desktopVersion": "3.4.25",
+      "verified": "product metadata only"
+    },
+    {
+      "provider": "qoder-cn-desktop",
+      "desktopVersionDirectory": "0.6.1",
+      "verified": "versioned executable path only"
+    }
+  ],
+  "productImplemented": false,
+  "runtimeTestsRun": false,
+  "realAccountsExercised": false,
+  "realCheckinSubmitted": false,
+  "automationsCreated": false,
+  "released": false,
+  "script": "check-plan.mjs.txt",
+  "rerun": "Copy check-plan.mjs.txt to .aibot-scratch/verify-tools/desktop-app-plan-20261207/check-plan.mjs and run node on it from the repository root. Sibling OnOSan sources are reference inputs, not runtime dependencies."
+}

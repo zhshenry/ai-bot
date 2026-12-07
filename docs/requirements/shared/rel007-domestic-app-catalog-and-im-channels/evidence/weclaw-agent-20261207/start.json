@@ -1,0 +1,5 @@
+{
+  "head": "f554db67fbc3c656cb3c3bb87294bac66ae4ee94",
+  "branch": "dev",
+  "scope": "Add model discovery and one confirmed task submission to the existing Employee Assistant MCP; receipt only, no task polling, cancellation or chat control"
+}

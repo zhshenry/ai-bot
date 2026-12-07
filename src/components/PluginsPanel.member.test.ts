@@ -2,13 +2,14 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { HostedCardsProps } from "./McpServersPanel";
 
 const refused = Object.assign(new Error("forbidden: this session lacks the admin scope"), { status: 403 });
 vi.mock("@/state/store", () => ({
   api: vi.fn(() => Promise.reject(refused)),
   useStore: () => ({ state: { pluginsSurface: "apps", bots: [], instances: [] }, dispatch: vi.fn() }),
 }));
-vi.mock("./McpServersPanel", () => ({ McpServersPanel: () => null }));
+vi.mock("./McpServersPanel", () => ({ McpServersPanel: ({ hostedCards }: { hostedCards?: HostedCardsProps }) => hostedCards?.renderCatalog?.([], [], null) ?? null }));
 vi.mock("@/state/api", () => ({ api: vi.fn(() => Promise.reject(refused)) }));
 vi.mock("./XCard", () => ({ X_CARD_SEARCH: "x", XCard: () => null }));
 

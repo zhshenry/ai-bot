@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { HOSTED_MCP_APPS } from "@/lib/hosted-mcp-apps";
 import type { InstanceInfo } from "@/state/store";
+import type { HostedCardsProps } from "./McpServersPanel";
 
 const fixture = vi.hoisted(() => ({
   state: { pluginsSurface: "apps", bots: [], instances: [] as InstanceInfo[], config: null },
@@ -16,11 +17,12 @@ vi.mock("./SavedKeysReset", () => ({ SavedKeysReset: () => null }));
 vi.mock("./ProviderIcons", () => ({ InstanceProviderMark: () => null }));
 vi.mock("./AppGrantPrompt", () => ({ useAppGrants: () => ({ changing: null }), AppGrantPrompt: () => null }));
 vi.mock("./McpServersPanel", () => ({ McpServersPanel: ({ embedded, hostedCards, refreshKey = 0 }: {
-  embedded?: boolean; hostedCards?: { shown(id: string): boolean; onConnections(value: Record<string, boolean>): void; onServers(value: never[]): void }; refreshKey?: number;
+  embedded?: boolean; hostedCards?: HostedCardsProps; refreshKey?: number;
 }) => {
-  useEffect(() => { fixture.refresh.push(refreshKey); hostedCards?.onConnections(fixture.connected); hostedCards?.onServers([]); }, [refreshKey, hostedCards?.onConnections, hostedCards?.onServers]);
+  useEffect(() => { fixture.refresh.push(refreshKey); hostedCards?.onConnections(fixture.connected); hostedCards?.onServers?.([]); }, [refreshKey, hostedCards?.onConnections, hostedCards?.onServers]);
+  const cards = HOSTED_MCP_APPS.filter(app => hostedCards?.shown(app.id)).map(app => ({ app, element: createElement("button", { key: app.id, "data-hosted-app": app.id }, app.label) }));
   return embedded ? createElement("div", { "data-mcp-servers": "" }, "Custom MCP servers")
-    : createElement("div", null, HOSTED_MCP_APPS.filter(app => hostedCards?.shown(app.id)).map(app => createElement("button", { key: app.id, "data-hosted-app": app.id }, app.label)));
+    : hostedCards?.renderCatalog ? hostedCards.renderCatalog(cards, [], null) : createElement("div", null, cards.map(card => card.element));
 } }));
 vi.mock("./NativeOfficeCard", () => ({
   NATIVE_OFFICE_APPS: ["welink", "weclaw"],
@@ -71,6 +73,7 @@ afterEach(async () => { await act(async () => root.unmount()); host.remove(); })
 it("opens native and direct MCP apps without requesting the Composio catalog, inventory or suggestions", async () => {
   await draw();
   expect(host.querySelectorAll("[data-hosted-app]").length).toBe(HOSTED_MCP_APPS.length);
+  expect(fixture.refresh).toEqual([0]);
   expect(nativeShown("email")).toBe(true); expect(host.querySelector('[data-native-card="x"]')).toBeNull(); expect(host.querySelector('[data-native-card="postiz"]')).toBeNull();
   expect(host.querySelector("[data-mcp-servers]")).toBeNull();
   expect(api).not.toHaveBeenCalled();
@@ -81,6 +84,15 @@ it("opens native and direct MCP apps without requesting the Composio catalog, in
   expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(11);
   expect(host.querySelectorAll('[data-native-app-group="cli"] [data-native-cli]')).toHaveLength(7);
   expect(host.querySelectorAll('[data-native-app-group="desktop"] [data-native-cli]')).toHaveLength(4);
+  expect([...host.querySelectorAll('[data-apps-grid] h2, [data-apps-grid] h3')].map(heading => heading.textContent)).toEqual([
+    t("apps.filter.company"), t("apps.filter.travel"), t("apps.filter.food"), t("apps.filter.email"), t("apps.category.developerTools"),
+    t("piAgent.cliApps"), t("nativeCli.cliGroup"), t("nativeCli.desktopGroup"),
+  ]);
+  expect(host.querySelector('[data-office-app="welink"]')?.closest("section")?.getAttribute("aria-labelledby")).toBe("apps-category-company-title");
+  expect(host.querySelector('[data-office-app="weclaw"]')?.closest("section")?.getAttribute("aria-labelledby")).toBe("apps-category-company-title");
+  expect(host.querySelector('[data-hosted-app="gmail"]')?.closest("section")?.getAttribute("aria-labelledby")).toBe("apps-category-email-title");
+  expect(host.querySelector('[data-native-card="email"]')?.closest("section")?.getAttribute("aria-labelledby")).toBe("apps-category-email-title");
+  expect(host.querySelector('[data-hosted-app="github"]')?.closest("section")?.getAttribute("aria-labelledby")).toBe("apps-category-developer-tools-title");
   expect(host.querySelector('[data-apps-section="apps-local-ai-title"] [data-app-tile="cli-grok"]')).not.toBeNull();
   expect(host.querySelector("#apps-local-ai-title")?.textContent).toBe(t("piAgent.cliApps"));
 });
@@ -99,6 +111,7 @@ it.each([
   expect(nativeShown("email")).toBe(email);
   expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(0);
   expect(host.querySelector("[data-mcp-servers]")).toBeNull();
+  expect([...host.querySelectorAll('[id^="apps-category-"]')].filter(heading => !heading.closest(".hidden")).map(heading => heading.id)).toEqual([`apps-category-${category}-title`]);
 });
 
 it("keeps search inside its category and restores that category when cleared", async () => {

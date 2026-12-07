@@ -22,4 +22,4 @@ export function nativeOfficeApp(server: { command?: unknown; args?: unknown }): 
   const args = server.args;
   return NATIVE_OFFICE_APPS.find(id => args[1] === id);
 }
-export const isNativeOfficeWrite = (tool: string): boolean => tool.split("__").at(-1) === "WELINK_WRITE";
+export const isNativeOfficeWrite = (tool: string): boolean => ["WELINK_WRITE", "WECLAW_AGENT_TASK"].includes(tool.split("__").at(-1) || "");

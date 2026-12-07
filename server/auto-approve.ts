@@ -140,7 +140,7 @@ export function undeliveredApprovalTool(
 
 /** The client translates by key and falls back to this text, which the server keeps sending for older cards. */
 export const HELD_NOTE = {
-  "approval.held.transaction": "Each ride booking or cancellation needs your confirmation, including at Full access.",
+  "approval.held.transaction": "This operation needs your confirmation every time, including at Full access.",
   "approval.held.outbound": "This sends something on your behalf, so it asks you first.",
   "approval.held.native": "The provider requires your approval for this action.",
   "approval.held.sandbox":

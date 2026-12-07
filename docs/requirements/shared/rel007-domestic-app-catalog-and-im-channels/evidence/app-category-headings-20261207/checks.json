@@ -1,0 +1,76 @@
+{
+  "status": "passed",
+  "date": "2026-12-07",
+  "branch": "dev",
+  "head": "f554db67fbc3c656cb3c3bb87294bac66ae4ee94",
+  "uncommitted": true,
+  "released": false,
+  "targeted": {
+    "files": 13,
+    "passed": 213,
+    "failed": 0,
+    "skipped": 0,
+    "report": "targeted-tests.json"
+  },
+  "ui": {
+    "flowChecks": 4,
+    "cases": 8,
+    "report": "ui-results.json",
+    "screenshots": [
+      "all-zh-daylight-1280.png",
+      "all-zh-daylight-430.png",
+      "all-en-midnight-1280.png"
+    ]
+  },
+  "static": {
+    "observedExitCode": 0,
+    "logs": [
+      "types-ui.log",
+      "lint.log",
+      "ui-build.log"
+    ]
+  },
+  "ci": {
+    "areas": [
+      "web"
+    ],
+    "checks": [
+      "build",
+      "renderer-tests",
+      "ui-smoke"
+    ]
+  },
+  "pipelineEdited": false,
+  "packagingResourcesChanged": false,
+  "sourceSha256": {
+    "src/components/PluginsPanel.tsx": {
+      "before": "753f4d30f529edc5c798fee6d0d97b2b7c108d48a5b2a6d21c49b6f441706dba",
+      "beforeOrigin": "working tree snapshot",
+      "after": "9f9304a782a9906c84d69fec1dd2501f1dd2e8e5d8a7df16bb7bf4b40e1b93d4"
+    },
+    "src/components/McpServersPanel.tsx": {
+      "before": "37024ca9b32ec3e54ac9d7d794cf11de2bbed7f33565eb831938c410a7448780",
+      "beforeOrigin": "working tree snapshot",
+      "after": "8ba73565144fdcea9998b8f3189938618c6967671e69a38556da27b6755d9659"
+    },
+    "src/components/PluginsPanel.native.test.ts": {
+      "before": "82d82fffea03c38c9aed0d5157d580d7dd74067cf9b41a45bc0dc861477350e3",
+      "beforeOrigin": "working tree snapshot",
+      "after": "c2a58bd387370bf1afef40fcd9ab37d4d1ea846895e295c61a875f7071ab90e2"
+    },
+    "src/components/PluginsPanel.member.test.ts": {
+      "before": "991c4cb306d5f8f7f414ac47516aa6c45ddbf1f1ece5c1c56332a43d68222cf5",
+      "beforeOrigin": "unchanged HEAD file",
+      "after": "9f874b700c2339910ce2940682c37995815d7b1b1d9814800b6c5a256f8d126c"
+    }
+  },
+  "browser": "Browser plugin not available; existing bundled Playwright and owned headless Chrome",
+  "remaining": [
+    "Full Windows release and installed acceptance were not run",
+    "Real account authentication was not exercised"
+  ],
+  "rerun": {
+    "tests": "pnpm exec vitest run src/components/PluginsPanel.native.test.ts src/components/PluginsPanel.test.ts src/components/PluginsPanel.i18n.test.ts src/components/PluginsPanel.member.test.ts src/components/McpServersPanel.test.ts src/components/McpServersPanel.hosted.test.ts src/components/McpServersPanel.embedded.test.ts src/components/McpServersPanel.sign-in.test.ts src/components/McpServersPanel.add.test.ts src/components/McpServersPanel.live.test.ts src/components/McpServersPanel.limit.test.ts src/components/McpServersPanel.translated.test.ts scripts/testing/file-size-ratchet.test.ts",
+    "ui": "Copy check-ui.mjs.txt to .aibot-scratch/verify-tools/app-category-headings-20261207/check-ui.mjs; build the UI to .aibot-scratch/build/ui-app-category-headings-20261207, then run node on this script from the project root. Requires the local bundled Playwright path recorded in the script."
+  }
+}

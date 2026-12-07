@@ -1,0 +1,20 @@
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+3 !== 1
+
+    at file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/app-category-headings-20261207/check-ui.mjs:38:89 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 3,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+{
+  status: 'failed',
+  checks: 0,
+  cases: 0,
+  error: 'AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n' +
+    '\n' +
+    '3 !== 1\n'
+}

@@ -1,0 +1,16 @@
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-sidebar-nav=apps]')
+
+    at C:\Myself\vibe_coding\ai_bot\.aibot-scratch\verify-tools\app-category-headings-20261207\check-ui.mjs:62:81 {
+  log: [ "  - waiting for locator('[data-sidebar-nav=apps]')" ],
+  name: 'TimeoutError'
+}
+{
+  status: 'failed',
+  checks: 3,
+  cases: 8,
+  error: 'TimeoutError: locator.click: Timeout 30000ms exceeded.\n' +
+    'Call log:\n' +
+    "\x1B[2m  - waiting for locator('[data-sidebar-nav=apps]')\x1B[22m\n"
+}
