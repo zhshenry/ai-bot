@@ -213,6 +213,8 @@ describe("CI concurrency", () => {
     expect(workflow.jobs.static.if).toBeUndefined();
     expect(workflow.jobs.static.steps[0].with["fetch-depth"]).toBe(0);
     expect(workflow.jobs.static.steps.find((step: { id?: string }) => step.id === "scope").run).toBe("node scripts/ci-scope.mjs");
+    expect(workflow.jobs.static.steps.find((step: { name?: string }) => step.name === "Release preflight").env.AI_BOT_PREFLIGHT_ALL)
+      .toBe('${{ contains(steps.scope.outputs.jobs, \'"packaged-server"\') }}');
     expect(workflow.jobs.static.outputs).toEqual({
       jobs: "${{ steps.scope.outputs.jobs }}",
       vitest_os: "${{ steps.scope.outputs.vitest_os }}",

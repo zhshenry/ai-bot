@@ -102,7 +102,7 @@ function main() {
   if (!base && !process.env.CI) {
     try { base = git(["describe", "--tags", "--match", "v*", "--abbrev=0", "HEAD"]).trim(); } catch { base = undefined; }
   }
-  const changes = preflightChanges(git, base, values.all);
+  const changes = preflightChanges(git, base, values.all || process.env.AI_BOT_PREFLIGHT_ALL === "true");
   if (changes.fallback) console.warn(`Preflight could not resolve the base; running all critical contracts: ${changes.fallback}`);
   const run = (command, args) => {
     if (command === "pnpm" && !process.env.npm_execpath) throw new Error("Run this entry through pnpm release:preflight.");
