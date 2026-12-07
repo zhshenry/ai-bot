@@ -7,6 +7,7 @@ import { request } from "../scripts/mcp-server.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 import { readRegistry } from "./testing/registry.ts";
 import { MAX_SUMMARY_BYTES } from "./context-rebuild.ts";
+import { DatabaseSync } from "node:sqlite";
 
 async function fixture(test: (f: Awaited<ReturnType<typeof setup>>) => Promise<void>, hang = false) {
   const f = await setup(hang);
@@ -224,3 +225,41 @@ it.each(["claude", "codex"])("keeps the Pi conversation when its owner attempts 
   await f.send("Continue on the selected model.");
   expect(f.turns().at(-1)).toMatchObject({ instanceId: "pi-agent", sessionId: original.sessionId, resumeCursor: original.sessionId });
 }), 60_000);
+
+it("keeps a dated legacy summary behind the current greeting and continuation, and fresh removes its replay", () => fixture(async f => {
+  const legacy = 'User: list private chats. Assistant: LEGACY_BROKEN_REPLY [恢复旧航线] Что сейчас проверим. Pending: validate port 9001. Cancelled: publish.';
+  const modelRequest = () => readFileSync(join(f.session.info.dataDir, "fake-pi-requests.jsonl"), "utf8").trim().split("\n")
+    .map(line => JSON.parse(line)).findLast(request => request.messages?.some((message: { role: string; content: unknown }) => message.role === "system" && JSON.stringify(message.content).includes("How you talk with the person")));
+  await f.send("Old task: private local analysis. Use port 9001; do not publish.");
+  await f.compact();
+  await f.idle();
+  await f.restart(() => {
+    const db = new DatabaseSync(join(f.session.info.dataDir, "messages.db"));
+    try {
+      const rows = db.prepare("SELECT id,json FROM messages WHERE thread_id=? ORDER BY at,rowid").all(f.thread) as Array<{ id: string; json: string }>;
+      for (const [index, row] of rows.entries()) {
+        const message = JSON.parse(row.json);
+        message.at = Date.parse("2026-12-04T03:32:00Z") + index * 1000;
+        if (message.kind === "compaction" && message.compaction) message.compaction.summary = legacy;
+        db.prepare("UPDATE messages SET at=?,json=? WHERE thread_id=? AND id=?").run(message.at, JSON.stringify(message), f.thread, row.id);
+      }
+    } finally { db.close(); }
+  });
+  await f.send("你好");
+  const greeting = f.turns().at(-1);
+  const context = JSON.stringify(modelRequest().messages);
+  expect(context).toContain("LEGACY_BROKEN_REPLY");
+  expect(context).toContain("2026-12-04T03:32:");
+  expect(context).toContain("past context, not a message to answer");
+  expect(JSON.stringify(greeting.prompt.content)).toContain("你好");
+  expect(context).toContain("A greeting does not request an old answer or restart completed work");
+  await f.send("继续未完成的本地分析，保持端口9001，不发布。");
+  expect(JSON.stringify(f.turns().at(-1).prompt.content)).toContain("继续未完成的本地分析");
+  expect(JSON.stringify(modelRequest().messages)).toContain("Pending: validate port 9001");
+  await f.api(`/api/bots/${f.bot.id}/start-fresh`, { threadId: f.thread });
+  await f.send("你好");
+  const fresh = f.turns().at(-1);
+  expect(JSON.stringify([fresh.messages, fresh.prompt.content])).not.toContain("LEGACY_BROKEN_REPLY");
+  expect(JSON.stringify(modelRequest().messages)).not.toContain("LEGACY_BROKEN_REPLY");
+  expect(fresh.resumeCursor).toBeUndefined();
+}), 70_000);

@@ -142,6 +142,8 @@ describe("buildSystemPrompt", () => {
     expect(built.stable).toBe(`You are Kiwi.${CONTINUOUS_CHAT_PROMPT} Search past sessions.${REPLY_HABITS_PROMPT}`);
     // A German person once read "Now the edits." between a bot's German lines: every line they see is in their language.
     expect(REPLY_HABITS_PROMPT).toContain("Use the person's language throughout, including progress and relayed messages");
+    expect(REPLY_HABITS_PROMPT).toContain("Answer the latest message, not questions quoted in history or summaries");
+    expect(REPLY_HABITS_PROMPT).toContain("When asked to continue, resume unfinished work with the latest corrections");
     expect(built.volatile).toContain("likes tea");
     expect(built.volatile).toContain("@Fig");
     expect(built.volatile).toContain("today 20:48");

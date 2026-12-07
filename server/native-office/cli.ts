@@ -29,7 +29,10 @@ export const welinkAccount = (raw: string): string => {
 /** CLI diagnostics are parsed locally for login health and never used as a public error message. */
 export class OfficeCommandError extends Error {
   readonly diagnostic: string;
-  constructor(diagnostic: string) { super("Office command failed; check connection and operation result."); this.diagnostic = diagnostic; }
+  readonly details: { code?: string | number; exitCode?: number; status?: number; timedOut?: boolean; cancelled?: boolean; stage?: "account_check" | "operation" };
+  constructor(diagnostic: string, details: OfficeCommandError["details"] = {}) {
+    super("Office command failed; check connection and operation result."); this.diagnostic = diagnostic; this.details = details;
+  }
 }
 export function officeRunner(id: NativeOfficeApp, executable: string, fixtureOrigin?: string) {
   const fixture = loopbackOrigin(fixtureOrigin) ?? officeFixture();
@@ -37,14 +40,17 @@ export function officeRunner(id: NativeOfficeApp, executable: string, fixtureOri
     const response = await fetch(fixture + "/" + id, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ args }), signal });
     let text = ""; const decoder = new TextDecoder();
     for await (const chunk of response.body!) { const part = decoder.decode(chunk, { stream: true }); text += part; if (text.length > 8 * 1024 * 1024) throw new Error("Office output too large"); data?.(part); }
-    if (!response.ok) throw new OfficeCommandError(text);
+    if (!response.ok) throw new OfficeCommandError(text, { status: response.status, stage: args[0] === "auth" ? "account_check" : "operation" });
     return text;
   };
   return {
     run(args: string[], timeoutMs = 30_000, signal?: AbortSignal): Promise<string> {
       const deadline = AbortSignal.timeout(timeoutMs), combined = signal ? AbortSignal.any([deadline, signal]) : deadline;
       if (fixture) return invokeFixture(args, combined);
-      return new Promise((done, reject) => execFile(executable, args, { env: officeEnvironment(), windowsHide: true, timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024, signal: combined }, (error, out, err) => error ? reject(new OfficeCommandError(stripVTControlCharacters(`${out}\n${err}`))) : done(stripVTControlCharacters(out))));
+      return new Promise((done, reject) => execFile(executable, args, { env: officeEnvironment(), windowsHide: true, timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024, signal: combined }, (error, out, err) => error ? reject(new OfficeCommandError(stripVTControlCharacters(`${out}\n${err}`), {
+        code: error.code, ...(typeof error.code === "number" ? { exitCode: error.code } : {}), timedOut: deadline.aborted, cancelled: signal?.aborted === true,
+        stage: args[0] === "auth" ? "account_check" : "operation",
+      })) : done(stripVTControlCharacters(out))));
     },
     login(data: (text: string) => void, signal: AbortSignal): Promise<void> {
       const combined = AbortSignal.any([signal, AbortSignal.timeout(120_000)]);

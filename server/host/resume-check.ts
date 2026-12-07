@@ -25,7 +25,8 @@ export function createResumeCheck(deps: ResumeCheckDeps) {
     const context = deps.directContext(bot, threadId, activeMessages);
     const record = deps.latestCompaction(activeMessages);
     const settings = deps.context();
-    const selection = selectReplay(context, { budgetBytes: settings?.rebuildBytes ?? DEFAULT_REBUILD_BYTES, excludedIds: skip, compaction: record, tools: replayToolCalls(activeMessages, settings) });
+    const selection = selectReplay(context, { budgetBytes: settings?.rebuildBytes ?? DEFAULT_REBUILD_BYTES, excludedIds: skip, compaction: record,
+      summaryAt: record && activeMessages.find(message => message.id === record.id)?.at, tools: replayToolCalls(activeMessages, settings) });
     return { context, replayable: context.filter((m) => !skip.has(m.id)), record, selection };
   };
 

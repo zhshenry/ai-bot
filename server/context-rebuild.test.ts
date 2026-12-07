@@ -18,6 +18,19 @@ const entries = (texts: string[]): ReplayEntry[] => texts.map((text, i) => ({ id
 const size = (result: ReturnType<typeof selectReplay>) => result.transcript.reduce((n, entry) => n + Buffer.byteLength(entry.text) + 16, 0);
 
 describe("context replay", () => {
+  it("dates historical summaries without making them a current request, including legacy undated records", () => {
+    const history = entries(["old request", "old answer", ""]);
+    const summary = "Old question: list private chats. Pending: validate port 9001; cancelled: publish.";
+    const compaction = { id: "2", firstKeptId: "", foldedThroughId: "1", summary, tokensBefore: 100, by: "person" as const };
+    const dated = selectReplay(history, { compaction, summaryAt: Date.parse("2026-12-04T03:32:00Z") }).transcript[0]!;
+    expect(dated.role).toBe("assistant");
+    expect(dated.text).toContain("2026-12-04T03:32:00.000Z");
+    expect(dated.text).toContain("past context, not a message to answer");
+    expect(dated.text.endsWith(JSON.stringify(summary))).toBe(true);
+    const legacy = selectReplay(history, { compaction }).transcript[0]!;
+    expect(legacy.text).not.toContain("Invalid Date");
+    expect(legacy.priorSummary).toBe(summary);
+  });
   it("keeps short history unchanged and records exactly what was represented", () => {
     const history = entries(["one", "reply", "two"]);
     const result = selectReplay(history);

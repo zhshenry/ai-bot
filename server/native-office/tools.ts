@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { welinkAccount } from "./cli.ts";
 import type { officeRunner } from "./cli.ts";
+import { setTimeout as delay } from "node:timers/promises";
+import { OfficeOperationError, officeFailure } from "./errors.ts";
+import { parseWelinkAuth } from "./welink-auth.ts";
 
 const READS: Record<string, readonly string[]> = {
   im: ["query-recent-conversation", "query-history-message", "query-group-member"],
@@ -42,21 +45,38 @@ export function welinkHelp() {
       { service: "onebox", subcommand: "file-download", args: ["--space-id", "<SpaceId>", "--file-id", "<FileId>", "--output", "<absolute local path>"] },
     ] };
 }
-export async function callWelink(runner: ReturnType<typeof officeRunner>, account: string, name: string, value: unknown, signal: AbortSignal) {
+export async function callWelink(runner: Pick<ReturnType<typeof officeRunner>, "run">, account: string, name: string, value: unknown, signal: AbortSignal) {
+  signal.throwIfAborted();
   const input = command.parse(value), reads = name === "WELINK_READ", list = reads ? READS : WRITES;
   if (!["WELINK_READ", "WELINK_WRITE"].includes(name) || !list[input.service]?.includes(input.subcommand) || input.args.some(arg => blockedFlag.test(arg) || arg.includes("\0") || arg.startsWith("@"))) throw new Error("Office command is not permitted");
   if (reads && input.args.some(arg => arg.startsWith("-") && !readFlags[input.service + "/" + input.subcommand]?.includes(arg.split("=")[0]!))) throw new Error("Office read option is not permitted");
-  if (welinkAccount(await runner.run(["auth", "status"], 10_000, signal)) !== account) throw new Error("WeLink account changed; reconnect the app before continuing");
+  const checkAccount = async () => {
+    const raw = await runner.run(["auth", "status"], 10_000, signal);
+    if (welinkAccount(raw) === account) return;
+    const auth = parseWelinkAuth(raw);
+    throw new OfficeOperationError(auth.account && auth.account !== account ? "account_changed" : auth.state === "client-closed" ? "client_closed"
+      : auth.state === "needs-login" ? "authentication_required" : "connection_failed", "account_check");
+  };
+  await checkAccount();
   const global: string[] = [], local: string[] = [];
   for (let at = 0; at < input.args.length; at++) {
     const arg = input.args[at]!;
     if (["--tz", "--timezone", "--format"].includes(arg.split("=")[0]!)) { global.push(arg); if (!arg.includes("=") && input.args[at + 1] !== undefined) global.push(input.args[++at]!); }
     else local.push(arg);
   }
-  const output = await runner.run([input.service, ...global, input.subcommand, ...local], 30_000, signal);
-  if (welinkAccount(await runner.run(["auth", "status"], 10_000, signal)) !== account) {
-    if (reads) throw new Error("WeLink account changed during this read; result discarded");
-    return { outcome: "unknown", instruction: "Account changed during this operation. Check the original operation in WeLink; do not repeat it automatically." };
+  let output: string;
+  signal.throwIfAborted();
+  try { output = await runner.run([input.service, ...global, input.subcommand, ...local], 30_000, signal); }
+  catch (error) {
+    if (!reads || !officeFailure(error, name).retryable) throw error;
+    await delay(250, undefined, { signal });
+    await checkAccount();
+    output = await runner.run([input.service, ...global, input.subcommand, ...local], 30_000, signal);
+  }
+  try { await checkAccount(); }
+  catch (error) {
+    if (reads) throw error;
+    return { outcome: "unknown", error: officeFailure(error, name), instruction: "Account verification failed after this operation. Check the original operation in WeLink; do not repeat it automatically." };
   }
   if (reads) return { output: output.slice(0, 50_000), partial: output.length > 50_000 };
   let receipt: Record<string, unknown> | undefined;

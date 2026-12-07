@@ -91,7 +91,7 @@ export function createConversationCompaction(deps: ConversationCompactionDeps) {
     if (manual && messages.at(-1)?.kind === "compaction" && messages.at(-1)?.engineCompaction) return;
     const selected = selectReplay(context, {
       budgetBytes: Math.max(1_024, context.reduce((n, entry) => n + Buffer.byteLength(entry.text) + 16, 0) + 4 * MAX_SUMMARY_BYTES + 1_024),
-      maxMessages: Number.MAX_SAFE_INTEGER, excludedIds, compaction: record as never,
+      maxMessages: Number.MAX_SAFE_INTEGER, excludedIds, compaction: record as never, summaryAt: record && messages.find(message => message.id === record.id)?.at,
     });
     const history = selected.transcript.filter(entry => entry.id);
     if (!history.length) return;
