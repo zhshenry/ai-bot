@@ -38,10 +38,11 @@ RC 在与最新主干整合后的候选上先运行完整 CI，再按需启动 [
 
 发布复盘记录两项数字。第一项是首次在发布候选阶段发现的过时测试预期数。第二项是同一候选在相同环境下重复执行完整回归的次数，复用结果单独列出。
 
-以下命令列出在干净候选工作区执行的完整检查。正式候选的本地预检使用 `pnpm release:dry-run --stable`。复用时只省去八个 Vitest 分片。Electron、打包服务、迁移及本次构建的真实安装继续验收。发布阶段还要验证实际下载的安装包和跨版本升级。
+以下命令列出在干净候选工作区执行的完整检查。`pnpm release:preflight` 与 Windows CI 共用守卫、运行器和受影响契约；本地默认比较最近版本标签，可用 `--base <SHA>` 指定基线，`--all` 执行全部关键契约。缺少可靠基线时执行全部关键契约。报告写入 `.aibot-scratch/verify-evidence/release-preflight/report.json`，记录候选 SHA、未提交状态、实际平台和命令；未提交状态不作为冻结候选结果。构建后另执行产物检查 `pnpm release:dry-run`，正式候选加 `--stable`。复用时只省去八个 Vitest 分片。Electron、打包服务、迁移及本次构建的真实安装继续验收。发布阶段还要验证实际下载的安装包和跨版本升级。
 
 ```sh
 pnpm install --frozen-lockfile
+pnpm release:preflight
 pnpm typecheck
 pnpm lint
 pnpm i18n:check
@@ -66,7 +67,7 @@ pnpm release:dry-run
 RC 和正式候选先按批准推送准确 main/tag，发布时标签 `vX.Y.Z-rc.N` 或 `vX.Y.Z` 与远端 `main` 的准确候选提交一致。正式候选使用冻结 RC 准备的新提交，再整合到 `main`；发布后 `main` 可以继续前进，已发布标签和资产保持不变。在已核实批准的执行环境设置 `AI_BOT_RELEASE_APPROVED_SHA=<本次准确候选 SHA>`；正式版使用其新提交 SHA，不能沿用 RC SHA。脚本只将该变量当防误触守卫，不能当批准来源认证。
 
 ```sh
-pnpm release:upload
+pnpm release:upload --ci-run <完整WindowsCI的runID>
 pnpm release:verify-draft
 ```
 
@@ -88,6 +89,19 @@ pnpm release:verify
 ```
 
 从对应 run/attempt 的单一证据 artifact 取回 installed-acceptance.json，核对真实工作流、tag、tested SHA 和安装包 hash 后放入 release/metadata，保留原始 run 链接。正式发布前必须有匹配 candidate、版本及安装器 SHA256 的安装验收。发布后再次从公开 URL 全量下载验证。实际跨版本升级仍须用旧安装版运行内置 updater 下载新版本、重启并读回版本和原数据；不得用开发模式、手工覆盖安装或“已下载更新”冒充自动更新通过。没有旧 AI Bot 正式版时明确记“首次发布，跨版本自动更新未覆盖”，不借用 ONOSAN/上游版本。
+
+上传／发布要求 `--ci-run <runID>`，或重验同一候选发布记录中的 CI。发布器核对准确 SHA、仓库、完整八片、同一 run/attempt、实际运行时与三天内未过期证据。发布记录位于 `.aibot-scratch/verify-evidence/release-progress/<tag>/progress.json`，同时生成 `summary.md`；每次续跑重新读取远端状态，保留失败历史。候选或产物哈希变化拒绝复用，已上传且哈希不同的资产拒绝覆盖。瞬时 TLS／连接故障最多恢复三次，每次先刷新草稿状态；权限、大小和哈希失败直接报错。
+
+下载和安装工作流完成后，可直接消费经过 GitHub 认证的回执，省去本地重复下载安装器和人工复制报告：
+
+```sh
+pnpm release:verify-draft --actions-run <草稿下载和安装runID>
+pnpm release:publish
+pnpm release:verify --actions-run <公开下载和安装runID>
+pnpm release:verify --upgrade-run <跨版本升级runID>
+```
+
+工作流选择准确候选 tag；发布器自动获取当前 attempt 的 artifact，核对真实下载、四项资产、Release ID、通道及安装包／应用包哈希。只有实际新下载的回执可替代这次本地下载。后续阶段自动重验记录中的回执，草稿证据不能代替公开下载。验收器单独修正时，随明确 run ID 提供 `--verifier-sha <完整SHA>`，同时核对原候选与验收器来源；不能用同名本地 JSON 冒充远端 artifact。旧版本工作流缺少新回执字段时仍按原流程独立核验，不宣称已经接入自动消费。
 
 草稿读取仅为 `downloaded-installer` job 配置 `contents: write`，顶层保持只读。工作流从自身准确 revision 取得验收脚本，应用源码仍 checkout 输入的 tag；报告分别记录 candidate 与 verifier，验收器修正不需要重建既有安装包。令牌只提供给下载发行文件和验收器的步骤，不传给安装后的应用。修改草稿或正式发布时明确携带 `tag_name`，再按数字 ID 核对实际标签。
 

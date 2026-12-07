@@ -36,6 +36,7 @@ jobs:
     env:
       AI_BOT_RELEASE_TAG: ${{ inputs.tag }}
       AI_BOT_RELEASE_PRERELEASE: ${{ contains(inputs.tag, '-rc.') }}
+      AI_BOT_RELEASE_CHANNEL: ${{ inputs.channel }}
     steps:
       - name: Validate the exact tag
         shell: pwsh
@@ -81,6 +82,11 @@ jobs:
           node @releaseArgs
 
           if ($LASTEXITCODE -ne 0) { throw 'Release download verification failed' }
+      - name: Retain the authenticated byte verification report
+        shell: pwsh
+        run: |
+          $suffix = if ($env:AI_BOT_RELEASE_CHANNEL -eq 'draft') { 'draft' } else { 'published' }
+          Copy-Item -LiteralPath "release/downloads/$env:AI_BOT_RELEASE_TAG-$suffix/verification.json" -Destination '.aibot-scratch/verify-evidence/ai-bot-acceptance/verification.json'
       - name: Install those downloaded bytes without a rebuild
         shell: pwsh
         env:
@@ -113,6 +119,7 @@ jobs:
       AI_BOT_UPGRADE_FROM_TAG: ${{ inputs.from_tag }}
       AI_BOT_UPGRADE_BUNDLE_SHA256: ${{ inputs.bundle_sha256 }}
       AI_BOT_RELEASE_PRERELEASE: ${{ contains(inputs.tag, '-rc.') }}
+      AI_BOT_RELEASE_CHANNEL: ${{ inputs.channel }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -170,12 +177,21 @@ jobs:
           "AI_BOT_UPGRADE_CANDIDATE=$candidate" >> $env:GITHUB_ENV
 
           "AI_BOT_ORIGINAL_INSTALLER=$installer" >> $env:GITHUB_ENV
+      - name: Retain upgrade provenance
+        shell: pwsh
+        run: |
+          node scripts/release/ci-context.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'Could not record upgrade provenance' }
+          New-Item -ItemType Directory -Path .aibot-scratch/verify-evidence/ai-bot-upgrade -Force | Out-Null
+          Copy-Item -LiteralPath .aibot-scratch/verify-evidence/ai-bot-acceptance/context.json -Destination .aibot-scratch/verify-evidence/ai-bot-upgrade/context.json
       - name: Run the shipped updater and preserve the original data
         run: node scripts/release/verify-upgrade.mjs "$env:AI_BOT_ORIGINAL_INSTALLER"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ai-bot-upgrade-${{ github.run_id }}-${{ github.run_attempt }}
-          path: .aibot-scratch/verify-evidence/ai-bot-upgrade/upgrade.json
+          path: |
+            .aibot-scratch/verify-evidence/ai-bot-upgrade/upgrade.json
+            .aibot-scratch/verify-evidence/ai-bot-upgrade/context.json
           if-no-files-found: error
           retention-days: 3

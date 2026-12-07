@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { SELECTABLE_JOBS, vitestMatrix } from "./ci-scope.mjs";
+import { preflightSteps, SOURCE_GUARDS } from "./release/preflight.mjs";
 
 const workflow = parse(readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8"));
 const requiredRuntimeJobs = ["build", "vitest", "release-verification", "behavior-evals", "packaged-server", "windows-cua"];
@@ -48,8 +49,8 @@ describe("CI concurrency", () => {
   });
 
   it("validates the model manifest before anything lands on main", () => {
-    const step = workflow.jobs.static.steps.find((candidate: { name?: string }) => candidate.name === "Validate the model manifest");
-    expect(step.run).toContain("scripts/check-model-manifest.mjs");
+    const steps = preflightSteps([], "approved-base");
+    expect(steps.find(step => step.name === "model-manifest")?.args).toEqual(["scripts/check-model-manifest.mjs", "--against", "approved-base"]);
     expect(workflow.on.pull_request).toBeDefined();
   });
 
@@ -167,9 +168,10 @@ describe("CI concurrency", () => {
 
   it("fails a broken source guard in static, before any runner is asked for", () => {
     const steps = workflow.jobs.static.steps as { name?: string; run?: string; if?: string }[];
-    const guards = steps.find((step) => step.name === "Source guards")!;
+    const guards = steps.find((step) => step.name === "Release preflight")!;
     expect(guards.if).toBeUndefined();
-    const named = guards.run!.split(" ").filter((word) => /\.test\.ts$|\/$/.test(word));
+    expect(guards.run).toBe("pnpm release:preflight");
+    const named = SOURCE_GUARDS;
     // A name vitest cannot match would silently drop that guard.
     for (const path of named) expect(existsSync(new URL(`../${path}`, import.meta.url)), path).toBe(true);
     expect(named).toContain("src/locales/");
@@ -227,9 +229,11 @@ describe("CI concurrency", () => {
       expect((workflow.jobs.static.steps as { run?: string }[]).some((step) => step.run === run), run).toBe(false);
     }
     expect((workflow.jobs.static.steps as { if?: string }[]).some((step) => step.if?.includes("outputs.build"))).toBe(false);
-    expect(workflow.jobs.static.steps.some((step: { run?: string }) =>
-      step.run === "pnpm exec vitest run scripts/ci-scope.test.ts scripts/ci-workflow.test.ts scripts/release-ci.test.ts scripts/release/windows-regression.test.ts scripts/testing/verification-docs.test.ts",
-    )).toBe(true);
+    expect(workflow.jobs.static.steps.some((step: { run?: string }) => step.run === "pnpm release:preflight")).toBe(true);
+    expect(preflightSteps([], undefined)[0].args).toEqual(expect.arrayContaining([
+      "scripts/ci-scope.test.ts", "scripts/ci-workflow.test.ts", "scripts/release-ci.test.ts",
+      "scripts/release/windows-regression.test.ts", "scripts/testing/verification-docs.test.ts",
+    ]));
     for (const [name, job] of Object.entries(workflow.jobs) as [string, { needs?: string | string[]; if?: string }][]) {
       if (["static", "gate"].includes(name)) continue;
       // The one deploy job: after the control-plane checks, on main pushes only. It is

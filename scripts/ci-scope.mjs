@@ -45,6 +45,7 @@ export const VITEST_SUBSETS = {
       "electron/updater.test.mjs",
       "electron/github-updater.test.mjs",
       "scripts/generate-locale.test.mjs",
+      "scripts/release/preflight.test.ts",
       "scripts/testing/bot-tools-ui.e2e.test.ts",
       "scripts/testing/key-readback.e2e.test.ts",
       "scripts/testing/one-workspace-ui.e2e.test.ts",
@@ -262,10 +263,10 @@ export function versionOnlyPackageJson(before, after) {
  * only or only bumps package.json's version. `show(rev, path)` reads a file. */
 export function selectPushScope(files, show) {
   if (!Array.isArray(files) || files.length === 0) return { runtime: true };
-  if (files.every((file) => areaOf(file) === "docs" && DOCS.test(file))) return { runtime: false };
+  if (files.every((file) => areaOf(file) === "docs" && DOCS.test(file))) return { runtime: false, checks: ["docs-tests"] };
   if (files.length === 1 && files[0] === "package.json") {
     try {
-      if (versionOnlyPackageJson(show("before", "package.json"), show("after", "package.json"))) return { runtime: false };
+      if (versionOnlyPackageJson(show("before", "package.json"), show("after", "package.json"))) return { runtime: false, checks: ["build"] };
     } catch { /* unreadable: run everything */ }
   }
   return { runtime: true };
@@ -426,7 +427,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       } else if (!selected.runtime && !(await previousCommitGreen(before))) {
         console.warn(`CI scope: using main's checks because ${before} has no green CI run of its own`);
       } else if (!selected.runtime) {
-        scope = { areas: ["docs or version only"], checks: ["build"] };
+        scope = { areas: ["docs or version only"], checks: selected.checks };
       }
     } catch (error) {
       console.warn(`CI scope: using main's checks because the push diff or its CI is unavailable: ${error.message}`);

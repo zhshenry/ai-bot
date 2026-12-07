@@ -7,6 +7,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
+import { preflightSteps } from "./release/preflight.mjs";
 import {
   ALL_OS, AREA_CHECKS, ciOutputs, FULL_LANE_EVENTS, FULL_SCOPE, laneOf, MAIN_SCOPE, QUEUED_SCOPE, SELECTABLE_JOBS,
   selectCiScope,
@@ -182,6 +183,7 @@ describe("CI outputs", () => {
       "electron/updater.test.mjs",
       "electron/github-updater.test.mjs",
       "scripts/generate-locale.test.mjs",
+      "scripts/release/preflight.test.ts",
       "scripts/testing/bot-tools-ui.e2e.test.ts",
       "scripts/testing/key-readback.e2e.test.ts",
       "scripts/testing/one-workspace-ui.e2e.test.ts",
@@ -432,7 +434,9 @@ describe("the repository's import graph", () => {
 
   it("runs every test that reads the docs with the docs tests or in static", () => {
     const ci = parse(readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8"));
-    const inStatic = (ci.jobs.static.steps as { run?: string }[]).flatMap((step) => step.run?.startsWith("pnpm exec vitest run ") ? step.run.split(" ").slice(4) : []);
+    const inStatic = (ci.jobs.static.steps as { run?: string }[]).flatMap((step) => step.run === "pnpm release:preflight"
+      ? preflightSteps([], undefined).filter(step => step.args[0] === "exec" && step.args[1] === "vitest").flatMap(step => step.args.slice(3))
+      : step.run?.startsWith("pnpm exec vitest run ") ? step.run.split(" ").slice(4) : []);
     expect(inStatic).toContain("scripts/testing/verification-docs.test.ts");
     // A docs path a test reads from the repository root: join(ROOT, "docs", ...), new URL("docs/...", ROOT) or read("docs/...").
     const DOCS_READ = /(?:(?:join|resolve)\(\s*ROOT\s*,\s*|new URL\(\s*|\bread\w*\(\s*)["'`]((?:apps\/docs|docs)\b[^"'`]*|[A-Z][A-Z_]+\.md)["'`]/g;
@@ -571,8 +575,8 @@ describe("version-only package.json", () => {
 
   it("scopes a push by its own files", () => {
     const show = (rev: string) => (rev === "before" ? pkg("0.1.100") : pkg("0.1.101"));
-    expect(selectPushScope(["package.json"], show)).toEqual({ runtime: false });
-    expect(selectPushScope(["docs/ci.md", "README.md"], show)).toEqual({ runtime: false });
+    expect(selectPushScope(["package.json"], show)).toEqual({ runtime: false, checks: ["build"] });
+    expect(selectPushScope(["docs/ci.md", "README.md"], show)).toEqual({ runtime: false, checks: ["docs-tests"] });
     expect(selectPushScope(["package.json", "pnpm-lock.yaml"], show)).toEqual({ runtime: true });
     expect(selectPushScope(["package.json", "docs/ci.md"], show)).toEqual({ runtime: true });
     expect(selectPushScope(["server/index.ts"], show)).toEqual({ runtime: true });
@@ -650,7 +654,7 @@ describe("CI scope CLI on a push to main", () => {
     const api = await fakeRunsApi({ [before]: [{ event: "pull_request", status: "completed", conclusion: "failure" }, ...green] });
     try {
       const { output, stderr } = await runPush(directory, { before, after }, github(api));
-      expect(output).toEqual(staticOnly(MAIN, true));
+      expect(output).toEqual(change === docs ? ciOutputs({ checks: ["docs-tests"] }, MAIN) : staticOnly(MAIN, true));
       expect(stderr).toBe("");
       expect(api.requests).toEqual([runsOf(after), runsOf(before)]);
     } finally {
@@ -666,7 +670,7 @@ describe("CI scope CLI on a push to main", () => {
     const api = await fakeRunsApi({ [before]: [{ id: 79, event: "workflow_dispatch", status: "completed", conclusion: "success" }] }, { 79: jobs });
     try {
       const { output, stderr } = await runPush(directory, { before, after }, github(api));
-      expect(output).toEqual(complete ? staticOnly(MAIN, true) : mainLane());
+      expect(output).toEqual(complete ? ciOutputs({ checks: ["docs-tests"] }, MAIN) : mainLane());
       expect(stderr.includes("has no green CI run of its own")).toBe(!complete);
       expect(api.requests).toContain("GET /repos/o/r/actions/runs/79/jobs?per_page=100 Bearer t");
     } finally {

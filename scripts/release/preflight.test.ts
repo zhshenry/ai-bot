@@ -1,0 +1,58 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { afterEach, expect, it } from "vitest";
+import { CONTRACTS, preflightChanges, preflightSteps, runPreflight, selectedContracts, SOURCE_GUARDS } from "./preflight.mjs";
+
+const roots: string[] = [];
+afterEach(() => { for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }); });
+
+it("uses all critical contracts when a base cannot be read, including deleted and untracked paths otherwise", () => {
+  const missing = preflightChanges(() => { throw new Error("missing commit"); }, "missing", false);
+  expect(missing).toEqual({ files: null, base: undefined, fallback: "missing commit" });
+  const git = (args: string[]) => args[0] === "rev-parse" ? "a".repeat(40) : args[0] === "diff"
+    ? "server/local-computer.ts\0src/components/PendingApproval.tsx\0" : "server/context-budget.e2e.test.ts\0";
+  expect(preflightChanges(git, "base", false).files).toEqual(["server/local-computer.ts", "src/components/PendingApproval.tsx", "server/context-budget.e2e.test.ts"]);
+  expect(preflightChanges(git, "base", true).files).toBeNull();
+});
+
+it("selects consumers when a permission component changes, not only when its tests change", () => {
+  expect(selectedContracts(["src/components/ApprovalModeSelector.tsx"])).toEqual(["permissions"]);
+  const files = preflightSteps(["src/components/PendingApproval.tsx"]).find(step => step.name === "affected-contracts")!.args;
+  expect(files).toEqual(expect.arrayContaining(CONTRACTS.permissions.files));
+  expect(files).toContain("src/components/bot-settings/PermissionsSection.test.ts");
+});
+
+it("prepares the Windows helper before file contracts, and includes all budget scenarios", () => {
+  const steps = preflightSteps(["server/local-computer.ts", "server/drivers/pi-agent.ts"], undefined, "win32");
+  expect(steps.findIndex(step => step.name === "file-guard")).toBeLessThan(steps.findIndex(step => step.name === "affected-contracts"));
+  expect(steps.at(-2)!.args).toEqual(expect.arrayContaining([...CONTRACTS.files.files, ...CONTRACTS.budget.files]));
+  expect(preflightSteps(["docs/guide.md"]).some(step => step.name === "affected-contracts")).toBe(false);
+  expect(selectedContracts(null)).toEqual(["permissions", "files", "budget"]);
+});
+
+it("stops on a failing source guard and retains the exact failure before any contract or helper runs", () => {
+  const root = mkdtempSync(join(tmpdir(), "aibot-preflight-")); roots.push(root);
+  for (const step of preflightSteps(null, undefined, "win32")) for (const arg of step.args.filter(arg => /\.test\.|\.node-test\./.test(arg))) {
+    const file = join(root, arg); mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, "fixture");
+  }
+  const calls: string[][] = [];
+  const reportFile = join(root, "report.json");
+  expect(() => runPreflight({ root, reportFile, files: null, candidate: "a".repeat(40), dirty: true, platform: "win32", run(command, args) {
+    calls.push([command, ...args]);
+    if (args.includes("scripts/testing/store-read-ratchet.test.ts")) throw new Error("store read contract failed");
+  } })).toThrow(/store read contract failed/);
+  expect(calls.some(args => args.includes("build:file-guard"))).toBe(false);
+  const report = JSON.parse(readFileSync(reportFile, "utf8"));
+  expect(report).toMatchObject({ status: "failed", candidate: "a".repeat(40), dirty: true });
+  expect(report.steps.at(-1)).toMatchObject({ name: "source-guards", status: "failed", error: "store read contract failed" });
+  expect(SOURCE_GUARDS).toContain("scripts/testing/store-read-ratchet.test.ts");
+});
+
+it("fails when a listed test disappears rather than silently letting Vitest match nothing", () => {
+  const root = mkdtempSync(join(tmpdir(), "aibot-preflight-missing-")); roots.push(root);
+  let called = false;
+  expect(() => runPreflight({ root, reportFile: join(root, "report.json"), files: [], candidate: "a".repeat(40), dirty: false,
+    run() { called = true; } })).toThrow(/Preflight test is missing/);
+  expect(called).toBe(false);
+});

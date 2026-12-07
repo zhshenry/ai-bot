@@ -1,4 +1,5 @@
 import { piInstructions } from "./testing/launch-note.ts";
+import { writeFixtureFailure } from "./testing/fixture-diagnostics.ts";
 // The config pins one deliberately unknown driver, so the suite is deterministic with or without agent CLIs installed.
 import { EMAIL_TOOLS } from "./email/tools.ts";
 import { spawn, type ChildProcess } from "node:child_process";
@@ -9732,7 +9733,14 @@ describe("harness HTTP API", () => {
       const dumpFile = piTracePath(threadId);
       rmSync(dumpFile, { force: true });
       expect((await api("POST", path, { text: "Check the website." })).status).toBe(202);
-      const dump = await readJsonFileWhenReady(dumpFile) as { threadId: string; tools: string[]; integrations: { browser?: { alwaysLoad?: boolean } } };
+      let dump: { threadId: string; tools: string[]; integrations: { browser?: { alwaysLoad?: boolean } } };
+      try { dump = await readJsonFileWhenReady(dumpFile); }
+      catch (error) {
+        const state = await api("GET", "/api/bots?messages=20").catch(() => null);
+        writeFixtureFailure("browser tool mounting", { threadId, path, traceFile: dumpFile, error: String(error),
+          exitCode: child.exitCode, signalCode: child.signalCode, stderr, state: state?.body });
+        throw error;
+      }
       expect(dump.integrations.browser).toBeDefined();
       const notices = existsSync(fakeClaudePrompts + ".notices.jsonl") ? readFileSync(fakeClaudePrompts + ".notices.jsonl", "utf8").trim().split("\n").filter(Boolean).map(line => JSON.parse(line)).filter(row => row.threadId === dump.threadId) : [];
       expect(dump.tools.some(name => name.endsWith("agent_browser_snapshot")), JSON.stringify({ tools: dump.tools, notices, skipped: stderr.match(/chat-mcp: skipping MCP server "browser".*/g)?.slice(-2) })).toBe(true);

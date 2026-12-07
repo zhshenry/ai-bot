@@ -17,6 +17,7 @@ import { startPiFixture } from "../scripts/testing/pi-fixture.ts";
 import type { PiPlan } from "../scripts/testing/pi-fixture-plan.ts";
 import { ownTurnText } from "./testing/room-handoff-agent.ts";
 import { writeFileAtomic } from "./atomic.ts";
+import { writeFixtureFailure } from "./testing/fixture-diagnostics.ts";
 
 const SERVER_DIR = dirname(fileURLToPath(import.meta.url));
 const FAKE_CLAUDE_CLI = join(SERVER_DIR, "testing", "fake-claude-cli.ts");
@@ -113,6 +114,7 @@ describe("routine comms e2e on the Pi job runtime", () => {
   let compat: Server;
   let compatUrl = "";
   let compatAnswer: "hang" | "ping" | "steps" | "limit" = "hang";
+  const compatTrace: Record<string, unknown>[] = [];
 
   const waitUntil = async (predicate: () => Promise<boolean>, timeout: number, what: string): Promise<void> => {
     const deadline = Date.now() + timeout;
@@ -235,6 +237,11 @@ describe("routine comms e2e on the Pi job runtime", () => {
     holdFile = join(home, "helper-hold");
     writeFileSync(holdFile, "release");
     compat = createServer(async (req, res) => {
+      const trace: Record<string, unknown> = { at: Date.now(), method: req.method, path: req.url, mode: compatAnswer, turn: req.headers["x-aibot-fixture-turn"] };
+      compatTrace.push(trace);
+      req.on("error", error => { trace.requestError = error.message; });
+      res.on("error", error => { trace.responseError = error.message; });
+      res.on("close", () => { trace.finished = res.writableFinished; trace.status = res.statusCode; });
       let raw = "";
       for await (const chunk of req) raw += String(chunk);
       if (req.url?.endsWith("/models")) {
@@ -251,6 +258,7 @@ describe("routine comms e2e on the Pi job runtime", () => {
       const steps = compatAnswer === "steps";
       const payload = raw ? JSON.parse(raw) : {};
       const toolName = payload.tools?.find((tool: any) => tool.function?.name.endsWith("assignment_status"))?.function.name;
+      trace.tool = toolName;
       const delta = steps
         ? { content: "Still exporting.", tool_calls: [{ index: 0, id: `call_${randomUUID()}`, type: "function", function: { name: toolName, arguments: JSON.stringify({ id: "missing-assignment" }) } }] }
         : { content: "ping from fake" };
@@ -305,7 +313,7 @@ describe("routine comms e2e on the Pi job runtime", () => {
     expect((await api("PATCH", `/api/bots/${starter.id}`, { name: "Comms fixture starter" })).status).toBe(200);
   }, 30_000);
 
-  afterEach(() => writeFileSync(holdFile, "release"));
+  afterEach(() => { writeFileSync(holdFile, "release"); compatTrace.length = 0; });
 
   afterAll(async () => {
     await waitForExit(child, { signal: "SIGTERM" });
@@ -947,6 +955,10 @@ describe("routine comms e2e on the Pi job runtime", () => {
         expect(handed).toHaveLength(1);
         expect(handed[0]).toMatchObject({ status: "failed", outcome: "stalled", executions: 2 });
         expect(handed[0]!.outcomeDetail).toMatch(/^Stopped after 2 continuations without progress: Stopped after 200 tool calls/);
+      } catch (error) {
+        writeFixtureFailure("delegated step cap", { error: String(error), provider: compatTrace, stderr,
+          exitCode: child.exitCode, signalCode: child.signalCode, handoffs: readHandoffs(join(home, ".aibot")) });
+        throw error;
       } finally {
         compatAnswer = "hang";
       }

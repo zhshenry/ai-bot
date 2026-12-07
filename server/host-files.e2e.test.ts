@@ -1,8 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { describe, expect, it } from "vitest";
@@ -10,6 +9,7 @@ import { FolderAccessStore } from "./folder-access.ts";
 
 import { mountChatTools, withHostFileTools, type ChatToolSession } from "./drivers/chat-mcp-tools.ts";
 import { gatedLocalComputer, withHostFiles } from "./local-computer.ts";
+import { fileFixtureEnv, fileFixtureRoot } from "./testing/file-fixture.ts";
 
 // A disposable stand-in for this computer's driver: it lists one screen tool (and a read_file of its own, which the
 // bridge's must replace) and reports every call it was handed. It never opens a screen.
@@ -65,10 +65,11 @@ const driver = (env: Record<string, string> = {}) =>
 
 async function thisComputer(home: string, files: boolean) {
   const gate = await controlServer(home);
-  const gated = gatedLocalComputer(driver({ AI_BOT_PROTECTED_DATA_DIR: join(realpathSync.native(home), ".fixture-data") }), gate.control);
+  const environment = fileFixtureEnv(home, join(realpathSync.native(home), ".fixture-data"));
+  const gated = gatedLocalComputer(driver(environment), gate.control);
   const connection = files ? withHostFiles(gated) : gated;
   const child: ChildProcess = spawn(connection.command, connection.args, {
-    env: { ...process.env, ...connection.env, HOME: home, USERPROFILE: home, AI_BOT_EXTRA_PATH: dirname(process.execPath) },
+    env: { ...process.env, ...connection.env, ...environment, AI_BOT_EXTRA_PATH: dirname(process.execPath) },
     stdio: ["pipe", "pipe", "pipe"],
   });
   const replies = new Map<number, (value: any) => void>();
@@ -104,7 +105,7 @@ async function thisComputer(home: string, files: boolean) {
 
 describe("file tools on this computer, through its bridge", () => {
   it("lists them beside the screen tools, checks folder access, and saves only on approved paths", async () => {
-    const root = realpathSync.native(mkdtempSync(join(tmpdir(), "aibot-host-files-e2e-")));
+    const root = fileFixtureRoot("aibot-host-files-e2e-");
     const home = join(root, "home");
     for (const dir of ["OneDrive/Documentos", "Desktop"]) mkdirSync(join(home, dir), { recursive: true });
     mkdirSync(join(root, "outside"));
@@ -170,7 +171,7 @@ describe("file tools on this computer, through its bridge", () => {
   }, 60_000);
 
   it("reach a chat bot as computer tools, and stay in the list the next turn remembers while the driver starts", async () => {
-    const root = mkdtempSync(join(tmpdir(), "aibot-host-files-e2e-"));
+    const root = fileFixtureRoot("aibot-host-files-e2e-");
     const home = join(root, "home");
     mkdirSync(join(home, "Documents"), { recursive: true });
     const gate = await controlServer(home);
@@ -209,7 +210,7 @@ describe("file tools on this computer, through its bridge", () => {
   }, 60_000);
 
   it("lists no file tools on a bridge that was not given them", async () => {
-    const root = mkdtempSync(join(tmpdir(), "aibot-host-files-e2e-"));
+    const root = fileFixtureRoot("aibot-host-files-e2e-");
     const computer = await thisComputer(root, false);
     try {
       expect((await computer.rpc("tools/list")).tools.map((tool: { name: string }) => tool.name)).toEqual(["screenshot", "read_file"]);

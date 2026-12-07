@@ -84,40 +84,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/ci-scope.mjs
       - run: pnpm install --frozen-lockfile
-      - name: Verify CI selection and documentation references
-        run: pnpm exec vitest run scripts/ci-scope.test.ts scripts/ci-workflow.test.ts
-          scripts/release-ci.test.ts scripts/release/windows-regression.test.ts
-          scripts/testing/verification-docs.test.ts
-      - name: Validate locale catalogs
-        run: pnpm i18n:check
-      - name: Validate the model manifest
-        # Installs download this file from main within hours of a change, so a bad edit must not land.
+      - name: Release preflight
         env:
-          MANIFEST_BASE: ${{ github.event.pull_request.base.sha ||
+          AI_BOT_PREFLIGHT_BASE: ${{ github.event.pull_request.base.sha ||
             github.event.merge_group.base_sha || github.event.before }}
-        run: node scripts/check-model-manifest.mjs --against "$MANIFEST_BASE"
-      - run: pnpm check:contrast
-      - run: pnpm lint
-      - name: Validate the announcements file
-        # Installs download it from main within the hour (docs/announcements.md), so a bad edit must not land.
-        env:
-          ANNOUNCEMENTS_BASE: ${{ github.event.pull_request.base.sha ||
-            github.event.merge_group.base_sha || github.event.before }}
-        run: node scripts/check-announcements.mjs --against "$ANNOUNCEMENTS_BASE"
-      - name: Source guards
-        # The tests that only read the source: seconds here, and they stay in the shards. On Nov 3-4 2026 one of them was
-        # red on main for 11 hours, and each PR heard about it after about 70 minutes, once its shards had found a runner.
-        run: pnpm exec vitest run src/locales/ scripts/testing/file-size-ratchet.test.ts
-          scripts/testing/index-route-ratchet.test.ts
-          scripts/testing/store-read-ratchet.test.ts
-          scripts/testing/tighten-ratchets.test.ts
-          scripts/testing/comment-history.test.ts
-          scripts/testing/lazy-server-modules.test.ts
-          scripts/testing/duration-sequencer.test.ts
-          scripts/testing/host-e2e.test.ts scripts/testing/ci-retry-list.test.ts
-          src/components/settings/settings-places.test.ts
-          src/lib/copy-text.guard.test.ts src/components/Select.guard.test.ts
-          --reporter=default --reporter=github-actions
+        run: pnpm release:preflight
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: preflight-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .aibot-scratch/verify-evidence/release-preflight
+          if-no-files-found: error
+          retention-days: 3
 
   build:
     needs: static

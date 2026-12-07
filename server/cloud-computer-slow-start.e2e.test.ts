@@ -28,6 +28,7 @@ describe("a slow cloud computer start", () => {
   let base = "";
   let child: ChildProcess | null = null;
   let output = "";
+  let callWaiting = false;
   let relay: Server;
   const rows: Array<{ id: string; name?: string; state: string }> = [];
   const requests: string[] = [];
@@ -37,6 +38,14 @@ describe("a slow cloud computer start", () => {
    * or with the Admin's `limit` answer while that is set. */
   const hold = { provisioning: false, desktop: false, dropLists: 0, refuseCreate: false, limit: null as Record<string, unknown> | null };
   const held: ServerResponse[] = [];
+  const refused: ServerResponse[] = [];
+  const clock = async (action: "pause" | "resume") => {
+    let answered = false;
+    const receive = (message: any) => { if (message?.clock === action) answered = true; };
+    child!.on("message", receive);
+    child!.send({ clock: action });
+    try { await until(() => answered, Boolean); } finally { child!.off("message", receive); }
+  };
 
   const api = async (method: string, path: string, body?: unknown) => {
     const response = await fetch(base + path, {
@@ -105,7 +114,7 @@ describe("a slow cloud computer start", () => {
         if (req.headers.authorization !== `Bearer ${INCLUDED}`) return send(401, { ok: false, code: "unauthorized" });
         if (path === "/boxes" && req.method === "GET" && hold.dropLists > 0) { hold.dropLists--; return void req.socket.destroy(); }
         if (path === "/boxes" && req.method === "GET") return send(200, { ok: true, boxes: rows, pageInfo: { nextCursor: null } });
-        if (path === "/boxes" && req.method === "POST" && hold.refuseCreate) return send(422, { ok: false, message: "the sandbox image is unavailable" });
+        if (path === "/boxes" && req.method === "POST" && hold.refuseCreate) return void refused.push(res);
         if (path === "/boxes" && req.method === "POST" && hold.limit) return send(429, hold.limit);
         if (path === "/boxes" && req.method === "POST") {
           const row = { id: `bx_${"23456789abcdefgh"[rows.length]}3456789`, state: "provisioning" };
@@ -155,7 +164,8 @@ describe("a slow cloud computer start", () => {
     provider = await startPiModelSequence(data, base, {
       desktop: { gateFile: finishFile, reply: "Desktop turn complete." },
     });
-    child = spawn(process.execPath, ["--import", new URL("./testing/pi-turn-trace.mjs", import.meta.url).href, join(ROOT, "server/index.ts")], {
+    child = spawn(process.execPath, ["--import", new URL("./testing/computer-call-clock.mjs", import.meta.url).href,
+      "--import", new URL("./testing/pi-turn-trace.mjs", import.meta.url).href, join(ROOT, "server/index.ts")], {
       cwd: ROOT,
       env: {
         PATH: dirname(process.execPath), AI_BOT_TEST_SEALED_PATH: "1", ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
@@ -168,8 +178,9 @@ describe("a slow cloud computer start", () => {
         AI_BOT_COMPUTER_CALL_WAIT_MS: String(CALL_WAIT_MS),
         AI_BOT_CLOUD_COMPUTER_START_BUDGET_MS: String(START_BUDGET_MS),
       },
-      stdio: ["ignore", "pipe", "pipe"],
+      stdio: ["ignore", "pipe", "pipe", "ipc"],
     });
+    child.on("message", message => { if ((message as any)?.clock === "waiting") callWaiting = true; });
     child.stdout?.on("data", chunk => { output += chunk; });
     child.stderr?.on("data", chunk => { output += chunk; });
     await until(async () => {
@@ -182,7 +193,7 @@ describe("a slow cloud computer start", () => {
     await tasks?.close();
     if (child) await waitForExit(child, { signal: "SIGTERM" });
     await provider?.close();
-    for (const res of held) res.destroy();
+    for (const res of [...held, ...refused]) res.destroy();
     if (relay) await new Promise<void>(resolve => { relay.closeAllConnections(); relay.close(() => resolve()); });
     if (home) await removeTempDir(home);
   });
@@ -277,10 +288,18 @@ describe("a slow cloud computer start", () => {
 
   it("a start that fails while a call waits on it answers that call with the reason, not a refusal for an ended turn", async () => {
     hold.refuseCreate = true;
+    callWaiting = false;
+    await clock("pause");
     try {
       const bot = await cloudBot("Refused starter");
       const sent = await startTurn(bot.id, "Open the cloud desktop");
-      const answer = await screenshot(sent);
+      const pending = screenshot(sent);
+      await until(() => callWaiting && refused.length > 0, Boolean);
+      for (const response of refused.splice(0)) {
+        response.writeHead(422, { "content-type": "application/json" });
+        response.end(JSON.stringify({ ok: false, message: "the sandbox image is unavailable" }));
+      }
+      const answer = await pending;
       expect(answer.isError).toBe(true);
       expect(answer.content[0]?.text).toMatch(/^The cloud computer could not be started: .*the sandbox image is unavailable.*\. This call was not performed\./);
       const [row] = await until(() => failedRows(bot.id), found => found.length > 0);
@@ -289,6 +308,7 @@ describe("a slow cloud computer start", () => {
       await api("DELETE", `/api/bots/${bot.id}`);
     } finally {
       hold.refuseCreate = false;
+      await clock("resume");
     }
   }, 45_000);
 });
