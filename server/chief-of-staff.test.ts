@@ -75,12 +75,12 @@ describe("chiefOfStaffSystemPrompt", () => {
     expect(prompt).toContain("Other bots you can reach, in other groups:\n- Scout — Travel planner (Personal) [id: personal]");
     expect(prompt).not.toContain("Travel planner (Personal): ");
     expect(prompt).not.toContain("Atlas —");
-    expect(prompt).toContain("Use coordinate_bots to assign actual teammates concrete work");
+    expect(prompt).toContain("Assign actual teammates with coordinate_bots");
     expect(prompt).toContain("Send a self-contained brief and end your turn");
-    expect(prompt).toContain("you resume automatically when their results return, success or failure");
-    expect(prompt).toContain("Do not poll or wait");
-    expect(prompt).toContain("with consult: true to ask them for advice");
-    expect(prompt).toContain("Consultations are advice, not proof that work or tests ran");
+    expect(prompt).toContain("success or failure resumes you automatically");
+    expect(prompt).toContain("Do not poll, wait");
+    expect(prompt).toContain("consult: true asks for advice");
+    expect(prompt).toContain("Advice does not prove work/tests ran");
     expect(prompt).not.toMatch(/\b(delegate_bot|ask_bot|send_to_bot|check_delegation|wait_delegation)\b/);
     expect(prompt).toContain("existing groups from list_bots");
     expect(prompt).toContain("Only the person deletes bots");
@@ -91,8 +91,8 @@ describe("chiefOfStaffSystemPrompt", () => {
     const everywhere = bots.map(bot => bot.id === "chief" ? { ...bot, chiefOfStaff: true, managedSections: ["", "Personal"] } : bot);
     const prompt = chiefOfStaffSystemPrompt("chief", everywhere, true, undefined, ["Work", "Personal"]);
     expect(prompt).toContain("The owner also made you responsible for every group, and each new group becomes yours as it is added.");
-    expect(prompt).toContain("Reaching a bot outside your team gives you no authority over it");
-    expect(prompt).not.toContain("Reaching a bot gives you no authority over it");
+    expect(prompt).toContain("Reaching a bot outside your team grants no authority over its setup, threads or incidents");
+    expect(prompt).not.toContain("Reaching a bot grants no authority");
     expect(prompt).toMatch(/Your team, in every group:\n(?:- .*\n)*- Scout — Travel planner \(Personal\) \[id: personal\]/);
     expect(prompt).not.toContain("Other bots you can reach, in other groups:");
     // A department it was not ticked for: the list it has, no promise about new ones.
@@ -105,8 +105,8 @@ describe("chiefOfStaffSystemPrompt", () => {
   it("limits the no-authority line to bots outside the team of a person's Chief", () => {
     const personal = [{ id: "maus", name: "MausBot", chiefOfStaff: true, defaultBot: { person: "ada@example.test" } }, { id: "mail", name: "Mail" }];
     const prompt = chiefOfStaffSystemPrompt("maus", personal, true);
-    expect(prompt).toContain("Reaching a bot outside your team gives you no authority over it");
-    expect(prompt).not.toContain("Reaching a bot gives you no authority over it");
+    expect(prompt).toContain("Reaching a bot outside your team grants no authority over its setup, threads or incidents");
+    expect(prompt).not.toContain("Reaching a bot grants no authority");
   });
 
   it("is the person's assistant, does the work itself and adds a specialist without asking", () => {
@@ -114,9 +114,9 @@ describe("chiefOfStaffSystemPrompt", () => {
 
     expect(prompt).toContain("You are the person's assistant");
     expect(prompt).toContain("Do the work yourself");
-    expect(prompt).toContain("add one with create_bot without asking first, then tell the person in one line");
-    expect(prompt).toContain("an ongoing area of work, a different skill set, or work to run in parallel");
-    expect(prompt).toContain("Use list_team_library for ready-made roles");
+    expect(prompt).toContain("use create_bot without asking first; tell the person in one line");
+    expect(prompt).toContain("If needed specialists are missing (expertise, ongoing work or parallel tasks)");
+    expect(prompt).toContain("Check list_team_library for ready-made roles");
     expect(prompt, "a suggestion no longer waits on a card").not.toMatch(/suggestion|Not now/);
   });
 
@@ -130,8 +130,8 @@ describe("chiefOfStaffSystemPrompt", () => {
 
   it("follows staffing result states", () => {
     const prompt = chiefOfStaffSystemPrompt("chief", bots, true);
-    expect(prompt).toContain("Read applied or pending results and report failures honestly");
-    expect(prompt).toContain("its title, model, avatar, voice, private memory and automations remain its own");
+    expect(prompt).toContain("Follow applied/pending results; report failures honestly");
+    expect(prompt).toContain("never title, model, avatar, voice, private memory or automations");
     expect(prompt).toContain("Only the person deletes bots");
     expect(prompt).not.toContain("End your turn after the proposal:");
   });
@@ -139,8 +139,8 @@ describe("chiefOfStaffSystemPrompt", () => {
   it("states coordination once and keeps staffing within authority", () => {
     const prompt = chiefOfStaffSystemPrompt("chief", bots, true);
     expect(prompt.split("Send a self-contained brief and end your turn")).toHaveLength(2);
-    expect(prompt).toContain("creation never grants management powers");
-    expect(prompt).toContain("same-account bot's name and SOUL");
+    expect(prompt).toContain("creation grants no management powers");
+    expect(prompt).toContain("only another same-account bot's name/SOUL");
     expect(prompt).toContain("Normal permission and approval rules still apply");
     expect(Buffer.byteLength(prompt)).toBeLessThan(4_000);
   });

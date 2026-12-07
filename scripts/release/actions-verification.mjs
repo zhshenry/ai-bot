@@ -1,6 +1,7 @@
-import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { requireCheck } from "./release-assets.mjs";
+import { collectArtifact } from "./actions-artifact.mjs";
 
 export function validateActionsVerification({ run, jobs, artifacts, context, verification, installed, upgrade, repo, candidate, verifier = candidate, release, expected, bundleSha256 }) {
   requireCheck(run.head_sha === verifier && run.head_repository?.full_name === repo && run.repository?.full_name === repo &&
@@ -42,23 +43,26 @@ export function validateActionsVerification({ run, jobs, artifacts, context, ver
     installerSha256: installed.installerSha256, installedBundleSha256: installed.installedBundleSha256, url: run.html_url };
 }
 
-export function collectActionsVerification({ read, download, root, runId, repo, candidate, verifier = candidate, release, expected, upgrading = false, bundleSha256 }) {
+export async function collectActionsVerification({ read, collect = collectArtifact, root, runId, repo, candidate, verifier = candidate, release, expected, upgrading = false, bundleSha256 }) {
   requireCheck(/^\d+$/.test(String(runId)), "An Actions run ID is required.");
   const run = read(`repos/${repo}/actions/runs/${runId}`);
-  requireCheck(run.id === Number(runId) && run.head_sha === verifier && run.repository?.full_name === repo && run.status === "completed" && run.conclusion === "success",
+  requireCheck(run.id === Number(runId) && run.head_sha === verifier && run.repository?.full_name === repo && run.head_repository?.full_name === repo &&
+    run.path === ".github/workflows/ai-bot-release-verification.yml" && run.event === "workflow_dispatch" && run.status === "completed" && run.conclusion === "success",
     "Cannot consume incomplete, failed or unrelated Actions evidence.");
   const { jobs } = read(`repos/${repo}/actions/runs/${runId}/attempts/${run.run_attempt}/jobs?per_page=100`);
   const { artifacts } = read(`repos/${repo}/actions/runs/${runId}/artifacts?per_page=100`);
   const name = upgrading ? `ai-bot-upgrade-${run.id}-${run.run_attempt}` : `ai-bot-release-verification-${run.id}-${run.run_attempt}`;
-  requireCheck(artifacts.some(item => item.name === name && !item.expired && item.size_in_bytes > 0), "Verification artifact is missing or expired.");
-  const parent = join(root, ".aibot-scratch/verify-evidence/release-actions"); mkdirSync(parent, { recursive: true });
-  const directory = mkdtempSync(join(parent, `${run.id}-${run.run_attempt}-`));
-  download(run.id, name, directory);
+  const matches = artifacts.filter(item => item.name === name && !item.expired && item.size_in_bytes > 0);
+  requireCheck(matches.length === 1, "Verification artifact is missing, ambiguous or expired.");
+  const { directory, ...source } = await collect({ root, repo, run, artifact: matches[0], authenticate: () => ({
+    run: read(`repos/${repo}/actions/runs/${runId}`),
+    artifact: read(`repos/${repo}/actions/artifacts/${matches[0].id}`),
+  }) });
   const json = name => JSON.parse(readFileSync(join(directory, name), "utf8"));
   const context = json("context.json");
   const reports = upgrading ? { upgrade: json("upgrade.json") } : { verification: json("verification.json"), installed: json("installed-acceptance.json") };
   const current = read(`repos/${repo}/actions/runs/${runId}`);
   requireCheck(current.run_attempt === run.run_attempt && current.conclusion === "success", "Verification run changed while fetching its evidence.");
-  return { ...validateActionsVerification({ run, jobs, artifacts, context, ...reports, repo, candidate, verifier, release, expected, bundleSha256 }), directory,
+  return { ...validateActionsVerification({ run, jobs, artifacts, context, ...reports, repo, candidate, verifier, release, expected, bundleSha256 }), directory, ...source,
     ...(reports.installed ? { installed: reports.installed } : {}) };
 }

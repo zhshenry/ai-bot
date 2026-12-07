@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "status": "local implementation and isolated verification; no submission or release",
+  "files": [
+    {
+      "file": "targeted.log",
+      "size": 3744,
+      "sha256": "7f9195c74ad1326010405b34dea1cb8235eddcf91e60eccf4c04f1901d391b1a"
+    },
+    {
+      "file": "git-final.log",
+      "size": 973,
+      "sha256": "33715a233e4a09640356ac4d57596027e15d883a285cd4020f1d689251162f6f"
+    },
+    {
+      "file": "preflight.json",
+      "size": 4403,
+      "sha256": "4c6a5b76c5668df15ab89abcbc27cbf9cdc806780e1aef3802d263d73e1822c2"
+    },
+    {
+      "file": "preflight.log",
+      "size": 15475,
+      "sha256": "073f2d66390e3130f49a938deb9b36ccfc1bf641032c73368946d56de2ba7944"
+    },
+    {
+      "file": "typecheck.log",
+      "size": 105,
+      "sha256": "482e1d2c5d3564994fb64439beca8966740ea923da7af8a1ed618cc4f506e9dc"
+    },
+    {
+      "file": "live-receipt-cache.json",
+      "size": 901,
+      "sha256": "c8ba1fea531d8e92bfe58a263db704b44f6016e412668b57cb257f4be5c77f5f"
+    },
+    {
+      "file": "migration-first.log",
+      "size": 14255,
+      "sha256": "dc23da1e9e554c7f64d6f94236babfbff0417b2ad8422beaaf190d3b92800c62"
+    },
+    {
+      "file": "baseline.json",
+      "size": 1082,
+      "sha256": "bc0583f9b6bb5fb546b0dcbb51f059f30517335d04c459f6644b751ab0fb2a60"
+    }
+  ]
+}

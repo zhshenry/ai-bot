@@ -1,0 +1,392 @@
+{
+  "at": "2026-12-07T17:01:40.915Z",
+  "head": "833c6be2bf243af6ca83a26a327e57d2831bcf0e",
+  "branch": "dev",
+  "sourceCoverage": "Task files only; verification ran in a worktree containing unrelated WIP. Not a frozen release candidate.",
+  "measurement": "Actual Pi SDK requests to owned loopback fixtures; UTF-8 bytes / 4; not real model tokenization.",
+  "testAggregation": {
+    "method": "Latest executed result per test; filtered skips do not replace earlier executed results. Original reports remain unchanged.",
+    "reports": [
+      "unit-final.json",
+      "e2e-final.json",
+      "current-request-and-bridge.json",
+      "e2e-wording-rerun.json"
+    ],
+    "files": 34,
+    "tests": 868,
+    "statuses": {
+      "passed": 866,
+      "skipped": 2
+    },
+    "skipped": [
+      {
+        "file": "server/agents-bridge-switch.test.ts",
+        "name": "which engines a turn is bridged on Claude Code's exceptions is not bridged when a FIFO sits where a settings file would, and does not open it",
+        "status": "skipped",
+        "report": "unit-final"
+      },
+      {
+        "file": "server/agents-bridge-switch.test.ts",
+        "name": "which engines a turn is bridged on Claude Code's exceptions is not bridged when a device sits where a settings file would",
+        "status": "skipped",
+        "report": "unit-final"
+      }
+    ]
+  },
+  "checks": {
+    "serverTypecheck": {
+      "exitCode": 0,
+      "log": "typecheck-server-final.log.gz"
+    },
+    "lint": {
+      "exitCode": 0,
+      "files": 17,
+      "log": "lint-final.log.gz"
+    },
+    "ciScope": {
+      "areas": [
+        "server"
+      ],
+      "checks": [
+        "behavior-evals",
+        "browser-driver",
+        "browser-identity",
+        "build",
+        "host-tests",
+        "packaged-server",
+        "ui-smoke"
+      ]
+    },
+    "fullWindowsCandidateGate": false,
+    "installedAcceptance": false,
+    "realModelQuality": false,
+    "providerTokenization": false,
+    "published": false
+  },
+  "requestComparison": {
+    "path": "request-comparison.json",
+    "sha256": "209971784cb1885e7ee94cf9525067fe65302f0a1b6e716dcbff9ccf41ceede2"
+  },
+  "sourceSha256": {
+    "server/system-prompt.ts": "2eedfe02412ee6a2f73dc6e553c4f3f6f79fdc8613a430bbafbe2084bcee1c7c",
+    "server/chief-of-staff.ts": "05b43c8198ff9ea7f2beaa200b81ded31802b5caaab4075989f85c340be5347e",
+    "server/peer-roster.ts": "6fd1c98bec823ea6732f36b917bd47bf8d42c2b3330d86e553e2e6e6d5f1f168",
+    "server/drivers/agents-catalog.ts": "9abe22c2b09fee9c5bb26d310e468f19bd093f6eaae3620367b9bfc386f8a50b",
+    "server/drivers/agents-bridge.ts": "ef3c81711fcd0142a70c951ee96de3728621fa9bfff427557d0d57a338f0be04",
+    "server/data/tools.ts": "d8d46729f2ec077502fedbc3378eea819c82984e83a27983e05e3d38c17c4605",
+    "server/system-prompt.test.ts": "cf65526c49603f070d9eefcfd8ab91583f542835d515b87e63593b9e9c8d778b",
+    "server/chief-of-staff.test.ts": "3156389084bb74394f55909eca6799f41f22eda1fe1b4ae0e9aca440b32fe3de",
+    "server/peer-roster.test.ts": "35e5c6a9c2194bcc9f451d61bd282fc6d06b65aedf2bd071fb2ede292a281aab",
+    "server/drivers/agents-bridge.test.ts": "9994872dcd4bc46fc8e67f4bb2ca4a7df92b268bb7c1452c69547d82a45d0b88",
+    "server/data/tools.test.ts": "2fe93e155888af66c971b4fdd2255146f14402b515c72a67976edffe0cfb3e26",
+    "server/turn-prompt-budget.test.ts": "3b67db9f8de12f138dfef9b202e7eaabb88a7c0287cd8fc73343132f4edf768c",
+    "server/drivers/agents-catalog-wire.test.ts": "e6ff466610f80f396f430114071f64233753fad4532895e77efd14d5d16fd5f7",
+    "server/drivers/agents-bridge-wire.test.ts": "c93cfcf08e8c7bbfb1e479a2096f7395351c517f316f0c676e01011be0f4ad69",
+    "server/agents-bridge-switch.test.ts": "32fe2b87e5253b10f0cfb75f163260ff1534bc7cdfc02f05a5a0e677bdc6bca9",
+    "server/agents-bridge.e2e.test.ts": "df1f5333399ab4521186fcb5f15e176aefb05613b49c5e494e90a2ccecde735f",
+    "server/direct-coordination.e2e.test.ts": "37e1b9a9b7d5214ccecb2ada61a636825ad92864d05e366c0333f5c10ebfe6d3",
+    "server/drivers/agents-catalog-goldens/full.tools-list.json": "2744cecb6fb588a57fb94f251bcf5b98802e7dbf4539ebfe5f346e4442b22778",
+    "server/drivers/agents-catalog-goldens/bridged.tools-list.json": "8e2ad19986cd4bb206d48368d393657e0fd80224ae7ea7fb90ec40b78f7c68ac",
+    "server/drivers/agents-catalog-goldens/profiles.json": "af1ed43bf244c149a15dc8bd83036257964f661fc7ede33ec128cebfd2729b97",
+    "server/drivers/agents-catalog-goldens/bridged.profiles.json": "6188d4846ee8b5f7a8cca4dd830279456a6b97777ed604bb920df31395ae7f42"
+  },
+  "artifacts": [
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/before/main/summary.json",
+      "artifact": "before-main-summary.json.gz",
+      "bytes": 2370,
+      "sha256": "6a87cc630b58feda5e5e2e05c901e4073c13e8bec08686cf2612e4ddeec2e946",
+      "gzipSha256": "ca67d67954a0136e2cda28e83d7915986a9d0a13ac9f99a632a632d99f49aa98"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/before/main/actual-request.json",
+      "artifact": "before-main-actual-request.json.gz",
+      "bytes": 58964,
+      "sha256": "95a805e606c6f151f023523a09e661f3dbf1bc6fdcd551a69d7a601718065778",
+      "gzipSha256": "aa238e00ab62ae4382da07a854f818753bbd29612f022ff2f6c2dbe6b6818184"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/after/main/summary.json",
+      "artifact": "after-main-summary.json.gz",
+      "bytes": 2370,
+      "sha256": "f10138a34727275c714c27f1085f508cd35bdc3b5320d493a52b52b91ffd9692",
+      "gzipSha256": "f97c1f2f9ac5c9e1f9b5a3d924b51f1aa973cdcd6168ac848ac61f0afc7f8204"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/after/main/actual-request.json",
+      "artifact": "after-main-actual-request.json.gz",
+      "bytes": 55856,
+      "sha256": "206a698ee3f9a882d4d00c27b5d9ec087eb8c26f399ed131187890da83e0c87e",
+      "gzipSha256": "096619811ca068e5d922424e1aa03f50826a89003a1eb41209e8d8945fa612ec"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/before/ordinary/summary.json",
+      "artifact": "before-ordinary-summary.json.gz",
+      "bytes": 2453,
+      "sha256": "81e77cf62416e86aeabc039363339ed1df17c95af91e993001883af2d7599f77",
+      "gzipSha256": "41ed58977cd48501c750aa176904a12f36db423191e1abc79e23ae4f5181d91d"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/before/ordinary/actual-request.json",
+      "artifact": "before-ordinary-actual-request.json.gz",
+      "bytes": 57209,
+      "sha256": "b8573494095ae2eb34c9f2680afae4e8a4aa30a6d16ca1f325ba330806b1b56e",
+      "gzipSha256": "d7c5f6f9dc57eab72c73d7bdab08e8da635c41809f2e03852c823ff61d9bc479"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/after/ordinary/summary.json",
+      "artifact": "after-ordinary-summary.json.gz",
+      "bytes": 2452,
+      "sha256": "03bf27ca85a70d4314080d1a7ce0cb6c28f321a8796397e810e21851062ffce4",
+      "gzipSha256": "45afe039ed502e4f0adf6ea93c3d4c9e71ab3852ae47309caf1f3fac724b26a7"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/after/ordinary/actual-request.json",
+      "artifact": "after-ordinary-actual-request.json.gz",
+      "bytes": 54176,
+      "sha256": "9fc3e4c2ad15d76dd38dcb9d2c27332099823da31df179d2fc4c8178fe93d2bf",
+      "gzipSha256": "244a23f7e1c30b486a44bc030c4ab3148f1dd511e510cd26940825dda375c3b4"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/before/skills-30/summary.json",
+      "artifact": "before-skills-30-summary.json.gz",
+      "bytes": 2452,
+      "sha256": "09aef299d7c5a8596ef54ae126adc61619b4fabf9d726e8f8209622708a0f05f",
+      "gzipSha256": "5fc41d2740af99fcfdd7193e16a311b6d92893fb9946d2e706efe0aa87005ac6"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/before/skills-30/actual-request.json",
+      "artifact": "before-skills-30-actual-request.json.gz",
+      "bytes": 61593,
+      "sha256": "c09f83bd8872524ccb167d9b1b9df723eaa4673b3e883306deb1c138e45f98b7",
+      "gzipSha256": "e278d33aa68df1d35b3c7775fc113b0045dc216a3118599197a33f6822684e3f"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/after/skills-30/summary.json",
+      "artifact": "after-skills-30-summary.json.gz",
+      "bytes": 2452,
+      "sha256": "aa7c6c18e90dedf457e3054f72cbd65cdb2cef221241d729dbcbcc619f58f5fd",
+      "gzipSha256": "a039588eb1e9d3d7222a6adc2138e15ec3feab8b87d27f0912ca18c7a8d9282d"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/after/skills-30/actual-request.json",
+      "artifact": "after-skills-30-actual-request.json.gz",
+      "bytes": 58485,
+      "sha256": "5341a18828025ddd1365a50deb0fce3755635003189d07d9d1c92fe43e1f9fee",
+      "gzipSha256": "5bac1030b9def71fb8b55ee648594da7fe399d2d64c7c2f9acad28a851bcbf4d"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/unit-first.json",
+      "artifact": "unit-first.json.gz",
+      "bytes": 294803,
+      "sha256": "45a42e349e47f7d9dd9e7e0cc1725906ef5fa200629e1accdad5e9b782519291",
+      "gzipSha256": "1bbfc5730478e51b0c183bc8d4db5897cd8067147b387e6cffa836584c84347b"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/unit-final.json",
+      "artifact": "unit-final.json.gz",
+      "bytes": 263303,
+      "sha256": "e96f479fe40f720156c323eb779286a343a4f32113c4ae10625cc499ba2531b0",
+      "gzipSha256": "747618af9f727e41fe3aec66f61db357610a8b12a7522389c5a029b409c3707e"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/e2e-final.json",
+      "artifact": "e2e-final.json.gz",
+      "bytes": 29291,
+      "sha256": "bc5f694224363566e534e6139bc6ba56aa9f5fe4e972b2b4f8e8aa953f246873",
+      "gzipSha256": "2beffee97ac83ef41e0311e49eec03075fde814acebcc0f96e758c0466cc1461"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/current-request-and-bridge.json",
+      "artifact": "current-request-and-bridge.json.gz",
+      "bytes": 78152,
+      "sha256": "282c548936c51711fff203329b817641a4f8aeeee4bde70f91fcca817e2a5451",
+      "gzipSha256": "f259936a7fdb3ef17f48f3fe3f4120df4cf835253bd193ce0412ee55c7ea99cc"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/e2e-wording-rerun.json",
+      "artifact": "e2e-wording-rerun.json.gz",
+      "bytes": 13723,
+      "sha256": "d4ebfedd8aaacdb0288cfe0354fbbe029f66d1e686ce4ba89606404b4e1333c7",
+      "gzipSha256": "69d1a270094e1fc7447b3855e84fa76f6551a038f1a0f2368c930ff58c89a558"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/latest-assertions.json",
+      "artifact": "latest-assertions.json.gz",
+      "bytes": 212855,
+      "sha256": "bdcadd31a4549726007574701129f62f3b07a6ac5763714ee16f895996d748d2",
+      "gzipSha256": "bacb83d32a6d7eabe13ff5d57b4a12c79da79bfeb600abf868f159e69f0fb3f6"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/typecheck-server-final.log",
+      "artifact": "typecheck-server-final.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzipSha256": "46b50c321b39e89a491b6727a01628c34245605a30beb3e7414c5e01cff90e6e"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/lint-final.log",
+      "artifact": "lint-final.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzipSha256": "46b50c321b39e89a491b6727a01628c34245605a30beb3e7414c5e01cff90e6e"
+    }
+  ],
+  "commands": {
+    "measurements": [
+      {
+        "command": "node",
+        "args": [
+          "--experimental-strip-types",
+          "scripts/verify-context-budget.ts",
+          "--output",
+          ".aibot-scratch/verify-evidence/prompt-wording-20261208/before/main"
+        ]
+      },
+      {
+        "command": "node",
+        "args": [
+          "--experimental-strip-types",
+          "scripts/verify-context-budget.ts",
+          "--ordinary",
+          "--output",
+          ".aibot-scratch/verify-evidence/prompt-wording-20261208/before/ordinary"
+        ]
+      },
+      {
+        "command": "node",
+        "args": [
+          "--experimental-strip-types",
+          "scripts/verify-context-budget.ts",
+          "--max-skills",
+          "--output",
+          ".aibot-scratch/verify-evidence/prompt-wording-20261208/before/skills-30"
+        ]
+      },
+      {
+        "command": "node",
+        "args": [
+          "--experimental-strip-types",
+          "scripts/verify-context-budget.ts",
+          "--output",
+          ".aibot-scratch/verify-evidence/prompt-wording-20261208/after/main"
+        ]
+      },
+      {
+        "command": "node",
+        "args": [
+          "--experimental-strip-types",
+          "scripts/verify-context-budget.ts",
+          "--ordinary",
+          "--output",
+          ".aibot-scratch/verify-evidence/prompt-wording-20261208/after/ordinary"
+        ]
+      },
+      {
+        "command": "node",
+        "args": [
+          "--experimental-strip-types",
+          "scripts/verify-context-budget.ts",
+          "--max-skills",
+          "--output",
+          ".aibot-scratch/verify-evidence/prompt-wording-20261208/after/skills-30"
+        ]
+      }
+    ],
+    "vitest": {
+      "unit-final": {
+        "command": "node node_modules/vitest/vitest.mjs run",
+        "files": [
+          "server/account-shared-memory.test.ts",
+          "server/agents-bridge-gates.test.ts",
+          "server/agents-bridge-names.test.ts",
+          "server/agents-bridge-switch.test.ts",
+          "server/bot-profile-access.test.ts",
+          "server/chief-of-staff.test.ts",
+          "server/data-prompt.test.ts",
+          "server/gmail-draft-policy.test.ts",
+          "server/peer-roster-owners.test.ts",
+          "server/peer-roster.test.ts",
+          "server/provenance-label.test.ts",
+          "server/system-prompt.test.ts",
+          "server/team-roster-prompt.test.ts",
+          "server/turn-prompt-budget.test.ts",
+          "server/data/rpc.test.ts",
+          "server/data/tools.test.ts",
+          "server/drivers/agents-bridge-chat.test.ts",
+          "server/drivers/agents-bridge-wire.test.ts",
+          "server/drivers/agents-bridge.test.ts",
+          "server/drivers/agents-catalog-local-vm.test.ts",
+          "server/drivers/agents-catalog-wire.test.ts",
+          "server/drivers/agents-schema.test.ts"
+        ],
+        "maxWorkers": 4,
+        "reporter": "json",
+        "outputFile": ".aibot-scratch/verify-evidence/prompt-wording-20261208/unit-final.json"
+      },
+      "e2e-final": {
+        "command": "node node_modules/vitest/vitest.mjs run",
+        "files": [
+          "server/agents-bridge.e2e.test.ts",
+          "server/context-budget.e2e.test.ts",
+          "server/credential-recovery.e2e.test.ts",
+          "server/direct-coordination.e2e.test.ts",
+          "server/full-access-workflows.e2e.test.ts",
+          "server/memory-room-prompt.e2e.test.ts",
+          "server/profile-card-lifecycle.e2e.test.ts",
+          "server/prompt-cache-prefix.e2e.test.ts",
+          "server/room-coordination.e2e.test.ts"
+        ],
+        "maxWorkers": 2,
+        "reporter": "json",
+        "outputFile": ".aibot-scratch/verify-evidence/prompt-wording-20261208/e2e-final.json"
+      },
+      "current-request-and-bridge": {
+        "command": "node node_modules/vitest/vitest.mjs run",
+        "files": [
+          "server/agents-bridge-switch.test.ts",
+          "server/context-compaction.e2e.test.ts",
+          "server/host/conversation-compaction.test.ts",
+          "server/host/resume-check.test.ts"
+        ],
+        "maxWorkers": 2,
+        "reporter": "json",
+        "outputFile": ".aibot-scratch/verify-evidence/prompt-wording-20261208/current-request-and-bridge.json"
+      },
+      "e2e-wording-rerun": {
+        "command": "node node_modules/vitest/vitest.mjs run",
+        "files": [
+          "server/agents-bridge.e2e.test.ts",
+          "server/direct-coordination.e2e.test.ts"
+        ],
+        "maxWorkers": 2,
+        "testNamePattern": "discovers and executes deferred Pi tools by default|coordinates a lead and its specialist from ordinary chat",
+        "reporter": "json",
+        "outputFile": ".aibot-scratch/verify-evidence/prompt-wording-20261208/e2e-wording-rerun.json"
+      }
+    },
+    "typecheck": "node node_modules/typescript/bin/tsc -p tsconfig.server.json",
+    "lint": {
+      "command": "pnpm.cmd exec oxlint --deny-warnings",
+      "files": [
+        "server/system-prompt.ts",
+        "server/chief-of-staff.ts",
+        "server/peer-roster.ts",
+        "server/drivers/agents-catalog.ts",
+        "server/drivers/agents-bridge.ts",
+        "server/data/tools.ts",
+        "server/system-prompt.test.ts",
+        "server/chief-of-staff.test.ts",
+        "server/peer-roster.test.ts",
+        "server/drivers/agents-bridge.test.ts",
+        "server/data/tools.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/agents-bridge-switch.test.ts",
+        "server/agents-bridge.e2e.test.ts",
+        "server/direct-coordination.e2e.test.ts"
+      ]
+    }
+  }
+}

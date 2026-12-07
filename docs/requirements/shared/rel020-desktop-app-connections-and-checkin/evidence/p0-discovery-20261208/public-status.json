@@ -1,0 +1,30 @@
+{
+  "checkedAt": "2026-12-07T16:21:54.283Z",
+  "scope": "Unauthenticated status endpoints only; no cookies, tokens, login, claims or retries. Reachability is not a valid account/activity result.",
+  "results": [
+    {
+      "provider": "workbuddy",
+      "url": "https://www.workbuddy.cn/v2/billing/meter/checkin-activity-status",
+      "method": "POST",
+      "status": 401,
+      "applicationCode": null,
+      "authenticated": false
+    },
+    {
+      "provider": "trae",
+      "url": "https://api.trae.cn/trae/api/v2/ug/checkin_credits/status",
+      "method": "POST",
+      "status": 200,
+      "applicationCode": 1001,
+      "authenticated": false
+    },
+    {
+      "provider": "qoder",
+      "url": "https://openapi.qoder.com.cn/sash/api/v1/me/campaigns",
+      "method": "GET",
+      "status": 401,
+      "applicationCode": "TOKEN_INVALID",
+      "authenticated": false
+    }
+  ]
+}

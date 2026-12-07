@@ -1,0 +1,179 @@
+
+> ai-bot@0.2.3-rc.4 test:migration C:\Myself\vibe_coding\ai_bot
+> node --test electron/island.node-test.mjs electron/feedback.node-test.mjs scripts/release/release.node-test.mjs scripts/release/release-progress.node-test.mjs scripts/release/actions-artifact.node-test.mjs scripts/release/close-release.node-test.mjs scripts/release/release-version.node-test.mjs scripts/release/github-update.node-test.mjs scripts/release/promote-release.node-test.mjs scripts/release/prerelease-workflow.node-test.mjs scripts/release/evidence.node-test.mjs scripts/feedback-receiver/server.test.mjs
+
+✔ preview is AI Bot scoped, redacts credentials and includes only bounded allowlisted diagnostics (9.01ms)
+✔ a failed public response retains the UUID; retry first checks the existing receipt without duplicate POST (11.717ms)
+✔ wrong receipts and 202 are not displayed as issue creation or released fixes (13.7434ms)
+✔ concurrent send requests coalesce and saved packages contain the exact preview (18.8586ms)
+✔ intranet is based on confirmed company service reachability; manual modes remain explicit (0.5681ms)
+✔ WeLink requires recognized authentication and explicit success JSON, not exit code zero (0.7603ms)
+✔ partial or unknown WeLink delivery survives restart and is not automatically sent again (16.1059ms)
+✔ damaged local history is preserved rather than discarded (3.9596ms)
+✔ AI Bot's real client and local HTTP receiver preserve one UUID and create one issue (106.6029ms)
+✔ file references survive restart, deduplicate and can be removed without deleting the original (9.7826ms)
+✔ missing file references can be relocated; relative paths and invalid patches do not overwrite state (8.0544ms)
+✔ notes and unsaved drafts persist, edits preserve IDs, deleting clears an associated draft (11.4709ms)
+✔ a corrupted shelf is preserved and cannot be silently replaced by an action (4.5125ms)
+✔ dock geometry remains inside small, secondary and negative-coordinate work areas (0.3254ms)
+✔ local IPC requires an owned, live window's main frame at the exact origin (0.226ms)
+✔ island registration does not request feedback or create any notification subscription (0.3609ms)
+✔ display preferences migrate without replacing an existing shelf or its draft (8.2488ms)
+✔ the assistant opens towards the desktop interior at each screen edge (0.2253ms)
+✔ credentials, user paths and unapproved diagnostic fields do not reach the issue; item aliases stay consistent (3.3454ms)
+✔ a persisted feedback survives GitHub downtime and a receiver restart (119.7806ms)
+✔ concurrent repeats create one issue, while reusing an ID for different content returns 409 (67.6396ms)
+✔ an ambiguous GitHub write is reconciled after restart and never automatically written twice (44.3667ms)
+✔ a failure of unknown origin is not treated as proof that no issue was written (29.512ms)
+✖ a process interrupted during submission resumes by checking GitHub rather than creating again (17.5021ms)
+✔ invalid, oversized and browser-origin requests are rejected before delivery (29.0831ms)
+✔ per-client and global daily limits survive submitted records; duplicate receipts remain available (35.1181ms)
+✔ GitHub credentials are scoped to the selected repository and JWT signatures match the app key (31.5112ms)
+✔ AI Bot and all existing products receive a server-controlled full product label; destination input is ignored (0.6444ms)
+✔ progress comes from explicit issue labels; closed alone never means a released fix (75.9859ms)
+✔ the real service entrypoint still accepts and persists feedback while GitHub is offline (210.6703ms)
+✔ a transport interruption retries after authentication and only verified ZIP bytes enter the cache (203.0846ms)
+✔ changed attempts, sources, digests and permission failures never fall back to cached reports (71.8569ms)
+✔ transient failures stop after three attempts and reauthenticate before each download (6.2236ms)
+✔ a rerun during an interrupted transfer stops recovery before downloading another attempt (5.6755ms)
+✔ owned download processes are stopped on first-byte and stalled-read deadlines, without leaking signed URLs (707.5796ms)
+✔ ZIP paths, case collisions and symlinks are refused before writing evidence (17.0435ms)
+✔ evidence export preserves mixed newlines with an automatic directory rule, and refuses changed originals (92.4185ms)
+✔ closing rejects incomplete upgrade paths, changed published tags, asset identities and attempts (21.0113ms)
+✔ a single documentation commit waits for both predecessors, preserves evidence and atomically updates both branches (4910.0035ms)
+✔ a changed index or working file is blocked before a push and staged source changes cannot hide behind a working revert (1696.5335ms)
+✔ unproven predecessors stop the handoff instead of weakening CI or silently pushing (1644.2021ms)
+✔ cancellation protects another commit and only removes a duplicate already covered by successful CI (0.4613ms)
+✔ closing CI waits for publication then authenticates the actual documentation job without build or eight shards (0.3767ms)
+✔ bounded real evidence files are accepted while release assets are refused (6.2232ms)
+✖ a real file symlink cannot leak files through the artifact directory (2.0902ms)
+✔ a real parent junction or symlink is rejected before enumerating its target (2.9341ms)
+✔ GitHub release download verifies bytes before the install handoff (102.8087ms)
+✔ GitHub release download rejects changed bytes (28.8554ms)
+✔ GitHub release download stable clients skip the newer numeric prerelease (46.1912ms)
+✔ GitHub release download opted-in clients receive the numeric prerelease (61.7406ms)
+✔ GitHub release download opted-in clients also receive the later formal release (45.1366ms)
+✔ GitHub release download opting out on a preview never downgrades to an older stable release (5.7798ms)
+✔ GitHub release download a stable opted-in client receives RC GitHub metadata (43.4518ms)
+✔ GitHub release download an RC client receives the next RC (46.3886ms)
+✔ GitHub release download an RC client accepts the corresponding formal release (45.1706ms)
+✔ GitHub release download an opted-out RC client waits instead of downgrading (8.7712ms)
+✔ GitHub release download an opted-out RC client receives the formal release (39.0785ms)
+✔ release verification derives the channel from the exact tag without another manual toggle (0.5552ms)
+✔ the real tag validation step accepts RC or stable and rejects other suffixes (1772.9409ms)
+✔ all Windows verification steps parse as PowerShell without executing release actions (2869.9755ms)
+✔ visible installer acceptance refuses to install outside disposable Windows Actions (406.3742ms)
+✔ the real PowerShell download step forwards the exact release stage and optional preview flag (1333.2537ms)
+✔ latest RC selection is semantic and excludes drafts, stable releases and unrelated suffixes (0.9052ms)
+✔ formal preparation creates a real worktree from the published RC instead of later main (1163.0625ms)
+✔ formal source verification permits version changes and rejects changed product, dependencies or notes (1859.7353ms)
+✔ preparation fails on incomplete latest RC assets or a moved source tag instead of falling back (457.2762ms)
+Transient upload failure for AI-Bot-1.2.3-rc.1-setup.exe; refreshing remote state before retry: TLS handshake timeout
+✔ release progress resumes with its failures intact and rejects candidate or byte drift (16.4693ms)
+✔ an upload accepted before a TLS disconnect is discovered without uploading those bytes again (0.6738ms)
+✔ hash mismatches, public releases and authorization failures are not transport retries (0.3217ms)
+✔ CI proof requires all eight actual shards from one candidate, attempt and runtime (0.6402ms)
+✔ authenticated installation evidence rejects cached bytes, wrong source, channels and skipped steps (0.7637ms)
+✔ upgrade evidence must prove restart into the public accepted bundle (0.1734ms)
+✔ the collector fetches reports from authenticated current-attempt artifacts, and allows an explicitly bound verifier fix (6.4083ms)
+✔ RC and formal tags retain the base version and reject other prerelease formats (2.932ms)
+✔ publication defaults to RC and cannot silently turn an RC into a formal release (0.6723ms)
+✔ installer-only releases check all four original assets (22.6667ms)
+✔ RC installers verify their own versioned GitHub metadata (13.8654ms)
+✔ update metadata cannot name another version or installer even when checksums were recomputed (8.3996ms)
+✔ wrong release tags and unexpected ZIP assets are rejected before any download (9.2963ms)
+RELEASE_DOWNLOAD_OK AI-Bot-1.2.3-setup.exe sha256=15244366c52c4aa0cdcfac9520b508b233a185a616b4bb289ef0b43e54663453
+RELEASE_DOWNLOAD_OK AI-Bot-1.2.3-setup.exe.blockmap sha256=09bc5d492c0a86ac994b1553c3519ef8717b512962c622db47482120ebe0797b
+RELEASE_DOWNLOAD_OK latest.yml sha256=059f871c5abaf17e1a99e8dd287eedbc9de41f2d6078358b1947010775b8d618
+RELEASE_DOWNLOAD_OK SHA256SUMS.txt sha256=6f359c321fd2c5b721148165293b8b8ce837608faca938cf543f0c4381f01a57
+✔ four-asset public downloads verify the accepted bytes and update metadata (36.6611ms)
+✔ publisher refuses an implicit stage before touching GitHub (350.0722ms)
+✖ the publisher CLI defaults to RC and rejects an unrequested formal publication (338.3401ms)
+✔ preparing an installer-only release generates three checksums without a ZIP (92.2872ms)
+ℹ tests 83
+ℹ suites 0
+ℹ pass 80
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8714.616
+
+✖ failing tests:
+
+test at scripts\feedback-receiver\server.test.mjs:145:1
+✖ a process interrupted during submission resumes by checking GitHub rather than creating again (17.5021ms)
+  [TypeError: fetch failed] {
+    [cause]: Error: bad port
+        at makeNetworkError (node:internal/deps/undici/undici:11589:35)
+        at mainFetch (node:internal/deps/undici/undici:12972:22)
+        at fetching (node:internal/deps/undici/undici:12959:7)
+        at fetch (node:internal/deps/undici/undici:12823:20)
+        at fetch (node:internal/deps/undici/undici:17456:10)
+        at fetch (node:internal/bootstrap/web/exposed-window-or-worker:83:12)
+        at Object.post (file:///C:/Myself/vibe_coding/ai_bot/scripts/feedback-receiver/server.test.mjs:40:38)
+        at TestContext.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/scripts/feedback-receiver/server.test.mjs:152:11)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async Test.run (node:internal/test_runner/test:1313:7)
+  }
+
+test at scripts\release\evidence.node-test.mjs:12:1
+✖ a real file symlink cannot leak files through the artifact directory (2.0902ms)
+  Error: EPERM: operation not permitted, symlink 'C:\Users\henry\AppData\Local\Temp\ai-bot-evidence-1KUzO3\private.txt' -> 'C:\Users\henry\AppData\Local\Temp\ai-bot-evidence-1KUzO3\evidence\leak.txt'
+      at symlinkSync (node:fs:1877:11)
+      at TestContext.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/evidence.node-test.mjs:13:103)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    errno: -4048,
+    code: 'EPERM',
+    syscall: 'symlink',
+    path: 'C:\\Users\\henry\\AppData\\Local\\Temp\\ai-bot-evidence-1KUzO3\\private.txt',
+    dest: 'C:\\Users\\henry\\AppData\\Local\\Temp\\ai-bot-evidence-1KUzO3\\evidence\\leak.txt'
+  }
+
+test at scripts\release\release.node-test.mjs:69:1
+✖ the publisher CLI defaults to RC and rejects an unrequested formal publication (338.3401ms)
+  AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:271
+      throw new ERR_MODULE_NOT_FOUND(
+            ^
+  
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'C:\Users\henry\AppData\Local\Temp\ai-bot-release-nTIHzg\project\scripts\release\actions-artifact.mjs' imported from C:\Users\henry\AppData\Local\Temp\ai-bot-release-nTIHzg\project\scripts\release\actions-verification.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:271:11)
+      at moduleResolve (node:internal/modules/esm/resolve:865:10)
+      at defaultResolve (node:internal/modules/esm/resolve:992:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:691:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:708:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:740:52)
+      at #resolve (node:internal/modules/esm/loader:673:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:593:35)
+      at ModuleJob.syncLink (node:internal/modules/esm/module_job:163:33)
+      at ModuleJob.link (node:internal/modules/esm/module_job:253:17) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///C:/Users/henry/AppData/Local/Temp/ai-bot-release-nTIHzg/project/scripts/release/actions-artifact.mjs'
+  }
+  
+  Node.js v24.16.0
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/release.node-test.mjs:82:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+ ELIFECYCLE  Command failed with exit code 1.

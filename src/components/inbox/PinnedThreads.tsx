@@ -44,7 +44,7 @@ export function PinnedThreads({ rows, now, current, onOpen, onUnpin }: {
         const open = isOpenThread(row, current);
         return (
           <div key={`${row.kind}-${row.kind === "bot" ? row.botId : row.groupId}-${row.task.threadId}`} className="group/pinned flex w-full items-center">
-            <button type="button" aria-label={label} title={label} data-pinned-row
+            <button type="button" aria-label={label} title={label} data-pinned-row data-inbox-thread={row.task.threadId}
               aria-current={open ? "page" : undefined} data-open-thread={open || undefined}
               onClick={() => onOpen(row)}
               className={cn("flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-[13px] text-ink hover:bg-menu-hover", open && openThreadRow)}>

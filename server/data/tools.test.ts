@@ -775,7 +775,7 @@ describe("data_export", () => {
     mkdirSync(outside);
     expect(await failure(exportData(ctx, { sql: "SELECT 1", format: "csv", path: join(outside, "x.csv") }))).toMatchObject({ code: "invalid_input", hint: expect.stringContaining(join(dir, "work")) });
     expect(await failure(exportData(ctx, { sql: "SELECT 1", format: "csv", path: "../elsewhere/x.csv" }))).toMatchObject({ code: "invalid_input" });
-    symlinkSync(outside, join(dir, "work", "link"));
+    symlinkSync(outside, join(dir, "work", "link"), process.platform === "win32" ? "junction" : "dir");
     expect(await failure(exportData(ctx, { sql: "SELECT 1", format: "csv", path: "link/x.csv" }))).toMatchObject({ code: "invalid_input" });
     expect(existsSync(join(outside, "x.csv"))).toBe(false);
     expect(() => resolveExportPath([], undefined, "q", "csv")).toThrow(DataFailure);

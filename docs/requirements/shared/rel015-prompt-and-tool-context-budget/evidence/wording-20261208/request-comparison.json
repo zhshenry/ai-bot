@@ -1,0 +1,204 @@
+{
+  "baselineSha": "833c6be2bf243af6ca83a26a327e57d2831bcf0e",
+  "method": "UTF-8 bytes / 4, rounded up; actual SDK requests to owned loopback fixtures; not provider tokenization",
+  "scenarios": [
+    {
+      "name": "main",
+      "before": {
+        "systemBytes": 14193,
+        "userTextBytes": 3054,
+        "messagesBytes": 17450,
+        "tools": 26,
+        "toolSchemaBytes": 27193,
+        "requestContentBytes": 44643,
+        "approxTokens": 11161,
+        "budgetBytes": 48000,
+        "budgetPassed": true,
+        "phoneTools": 0
+      },
+      "after": {
+        "systemBytes": 13431,
+        "userTextBytes": 2981,
+        "messagesBytes": 16615,
+        "tools": 26,
+        "toolSchemaBytes": 24920,
+        "requestContentBytes": 41535,
+        "approxTokens": 10384,
+        "budgetBytes": 48000,
+        "budgetPassed": true,
+        "phoneTools": 0
+      },
+      "savedBytes": 3108,
+      "savedApproxTokens": 777,
+      "nonDescriptionToolContractsEqual": true
+    },
+    {
+      "name": "ordinary",
+      "before": {
+        "systemBytes": 12344,
+        "userTextBytes": 3099,
+        "messagesBytes": 15735,
+        "tools": 26,
+        "toolSchemaBytes": 27127,
+        "requestContentBytes": 42862,
+        "approxTokens": 10716,
+        "budgetBytes": 48000,
+        "budgetPassed": true,
+        "phoneTools": 0
+      },
+      "after": {
+        "systemBytes": 11657,
+        "userTextBytes": 3026,
+        "messagesBytes": 14975,
+        "tools": 26,
+        "toolSchemaBytes": 24854,
+        "requestContentBytes": 39829,
+        "approxTokens": 9958,
+        "budgetBytes": 48000,
+        "budgetPassed": true,
+        "phoneTools": 0
+      },
+      "savedBytes": 3033,
+      "savedApproxTokens": 758,
+      "nonDescriptionToolContractsEqual": true
+    },
+    {
+      "name": "skills-30",
+      "before": {
+        "systemBytes": 16693,
+        "userTextBytes": 3054,
+        "messagesBytes": 20079,
+        "tools": 26,
+        "toolSchemaBytes": 27193,
+        "requestContentBytes": 47272,
+        "approxTokens": 11818,
+        "budgetBytes": 48000,
+        "budgetPassed": true,
+        "phoneTools": 0
+      },
+      "after": {
+        "systemBytes": 15931,
+        "userTextBytes": 2981,
+        "messagesBytes": 19244,
+        "tools": 26,
+        "toolSchemaBytes": 24920,
+        "requestContentBytes": 44164,
+        "approxTokens": 11041,
+        "budgetBytes": 48000,
+        "budgetPassed": true,
+        "phoneTools": 0
+      },
+      "savedBytes": 3108,
+      "savedApproxTokens": 777,
+      "nonDescriptionToolContractsEqual": true
+    }
+  ],
+  "catalogs": [
+    {
+      "file": "full.tools-list.json",
+      "unchanged": true,
+      "tools": 50
+    },
+    {
+      "file": "bridged.tools-list.json",
+      "unchanged": true,
+      "tools": 19
+    },
+    {
+      "file": "profiles.json",
+      "unchanged": true,
+      "profiles": 31
+    },
+    {
+      "file": "bridged.profiles.json",
+      "unchanged": true,
+      "profiles": 31
+    }
+  ],
+  "artifacts": [
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/before/main/summary.json",
+      "artifact": "before-main-summary.json.gz",
+      "bytes": 2370,
+      "sha256": "6a87cc630b58feda5e5e2e05c901e4073c13e8bec08686cf2612e4ddeec2e946",
+      "gzipSha256": "ca67d67954a0136e2cda28e83d7915986a9d0a13ac9f99a632a632d99f49aa98"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/before/main/actual-request.json",
+      "artifact": "before-main-actual-request.json.gz",
+      "bytes": 58964,
+      "sha256": "95a805e606c6f151f023523a09e661f3dbf1bc6fdcd551a69d7a601718065778",
+      "gzipSha256": "aa238e00ab62ae4382da07a854f818753bbd29612f022ff2f6c2dbe6b6818184"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/after/main/summary.json",
+      "artifact": "after-main-summary.json.gz",
+      "bytes": 2370,
+      "sha256": "f10138a34727275c714c27f1085f508cd35bdc3b5320d493a52b52b91ffd9692",
+      "gzipSha256": "f97c1f2f9ac5c9e1f9b5a3d924b51f1aa973cdcd6168ac848ac61f0afc7f8204"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/after/main/actual-request.json",
+      "artifact": "after-main-actual-request.json.gz",
+      "bytes": 55856,
+      "sha256": "206a698ee3f9a882d4d00c27b5d9ec087eb8c26f399ed131187890da83e0c87e",
+      "gzipSha256": "096619811ca068e5d922424e1aa03f50826a89003a1eb41209e8d8945fa612ec"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/before/ordinary/summary.json",
+      "artifact": "before-ordinary-summary.json.gz",
+      "bytes": 2453,
+      "sha256": "81e77cf62416e86aeabc039363339ed1df17c95af91e993001883af2d7599f77",
+      "gzipSha256": "41ed58977cd48501c750aa176904a12f36db423191e1abc79e23ae4f5181d91d"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/before/ordinary/actual-request.json",
+      "artifact": "before-ordinary-actual-request.json.gz",
+      "bytes": 57209,
+      "sha256": "b8573494095ae2eb34c9f2680afae4e8a4aa30a6d16ca1f325ba330806b1b56e",
+      "gzipSha256": "d7c5f6f9dc57eab72c73d7bdab08e8da635c41809f2e03852c823ff61d9bc479"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/after/ordinary/summary.json",
+      "artifact": "after-ordinary-summary.json.gz",
+      "bytes": 2452,
+      "sha256": "03bf27ca85a70d4314080d1a7ce0cb6c28f321a8796397e810e21851062ffce4",
+      "gzipSha256": "45afe039ed502e4f0adf6ea93c3d4c9e71ab3852ae47309caf1f3fac724b26a7"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/after/ordinary/actual-request.json",
+      "artifact": "after-ordinary-actual-request.json.gz",
+      "bytes": 54176,
+      "sha256": "9fc3e4c2ad15d76dd38dcb9d2c27332099823da31df179d2fc4c8178fe93d2bf",
+      "gzipSha256": "244a23f7e1c30b486a44bc030c4ab3148f1dd511e510cd26940825dda375c3b4"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/before/skills-30/summary.json",
+      "artifact": "before-skills-30-summary.json.gz",
+      "bytes": 2452,
+      "sha256": "09aef299d7c5a8596ef54ae126adc61619b4fabf9d726e8f8209622708a0f05f",
+      "gzipSha256": "5fc41d2740af99fcfdd7193e16a311b6d92893fb9946d2e706efe0aa87005ac6"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/before/skills-30/actual-request.json",
+      "artifact": "before-skills-30-actual-request.json.gz",
+      "bytes": 61593,
+      "sha256": "c09f83bd8872524ccb167d9b1b9df723eaa4673b3e883306deb1c138e45f98b7",
+      "gzipSha256": "e278d33aa68df1d35b3c7775fc113b0045dc216a3118599197a33f6822684e3f"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/after/skills-30/summary.json",
+      "artifact": "after-skills-30-summary.json.gz",
+      "bytes": 2452,
+      "sha256": "aa7c6c18e90dedf457e3054f72cbd65cdb2cef221241d729dbcbcc619f58f5fd",
+      "gzipSha256": "a039588eb1e9d3d7222a6adc2138e15ec3feab8b87d27f0912ca18c7a8d9282d"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/prompt-wording-20261208/after/skills-30/actual-request.json",
+      "artifact": "after-skills-30-actual-request.json.gz",
+      "bytes": 58485,
+      "sha256": "5341a18828025ddd1365a50deb0fce3755635003189d07d9d1c92fe43e1f9fee",
+      "gzipSha256": "5bac1030b9def71fb8b55ee648594da7fe399d2d64c7c2f9acad28a851bcbf4d"
+    }
+  ]
+}

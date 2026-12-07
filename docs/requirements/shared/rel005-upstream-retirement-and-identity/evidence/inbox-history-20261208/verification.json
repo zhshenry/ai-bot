@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-08",
+  "status": "local_verified",
+  "headAtCompletion": "833c6be2bf243af6ca83a26a327e57d2831bcf0e",
+  "branch": "dev",
+  "dirtyWorktree": true,
+  "tests": [
+    {
+      "scope": "affected inbox/read/navigation/persistence and size gates",
+      "passed": 293,
+      "files": 26
+    },
+    {
+      "scope": "approval, request auth, attachments, tool output and navigation; 2 files overlap first batch",
+      "passed": 132,
+      "files": 8
+    },
+    {
+      "scope": "final content-version guard and affected UI/state/server routes",
+      "passed": 36,
+      "files": 5
+    },
+    {
+      "scope": "verification docs",
+      "passed": 8,
+      "files": 1
+    }
+  ],
+  "checks": {
+    "lint": "passed",
+    "packagedServer": "passed",
+    "frontendBuild": "passed",
+    "types": "passed",
+    "isolatedBrowser": "passed",
+    "locales": "passed"
+  },
+  "liveDataMutations": false,
+  "installedAppUpdated": false,
+  "released": false,
+  "completeWindowsCandidate": "not run",
+  "browser": "Browser plugin not available; existing Playwright and isolated Chrome",
+  "viewports": [
+    "1440x1050",
+    "430x900"
+  ],
+  "sourceHashes": {
+    "shared/thread-read.ts": "1c1e28ca8c5517834ecd9ba39acc06313912ab49ac65961e6e13d9186b8ca345",
+    "server/thread-read-version.ts": "23fb2be727b28647ffa4ca434262ca3a4bec7d1d4a1460170d7ac68c377b336d",
+    "server/routes/threads.ts": "b87ccb4d041c6e36e448c4e9e170730742f70a3590cb04c477c1da85b0495537",
+    "server/routes/bot-settings.ts": "9498cc59ad33574a7ceb4561770d0bbdd24d092ce6de2f4cab978c8b9ef424e5",
+    "server/routes/channels.ts": "0055982b17eab1e0b169572258161265467f603a95753701d1089c3a20590bf3",
+    "server/routes/inbox.ts": "d4a053f443ce61c1dd4147dd79613d58e9571ee482e32cbcd6a9d082a6ae0896",
+    "src/state/inbox.ts": "2285f39f406d9d4e69e1912d41d591079f95b876e082f1ce50e3de8976d6106b",
+    "src/state/inbox-thread-read.ts": "623e2f3ce00f2f49ca2c3611fa851f13569294278f72ff48695014f673a9b5dd",
+    "src/state/store.tsx": "7a16136e31addb4ed0329bbddcafc4fb8b69c88758dc831dfd5029d93810334e",
+    "src/components/SidebarBotActivity.tsx": "58727f38ed7f660501e10802835c0d1812c130eba4114068e952d3281e84ed8a",
+    "src/components/inbox/InboxPanel.tsx": "5cfc0e92ba1ff590dc4e9018b0813bf540004c09db226e9903825e0e18d3f377",
+    "src/components/inbox/InboxActive.tsx": "d4318126eb7eec83301b36f31edcd8b61187bc4b4b3b6556c9f922d0356d5415",
+    "src/components/inbox/InboxThreadReading.tsx": "6f3ea53365658e40776a9d4804d56403d81aa73ae0f89995615c5904fb9c5c70",
+    "src/components/inbox/InboxHistoryMessage.tsx": "d7d70726f68ce2397d86fe496e915f5e04618277f727fc5f06a41abbfbdeb29e",
+    "src/components/inbox/use-thread-read.ts": "6abc9fe41585b57c6f15410744faeadd946022425c23c56e75be3e51827d4e02",
+    "src/components/inbox/use-inbox-actions.ts": "3385136e1c51c412ee3a810682a0e2821ac9a9fe20bc7249b35c3b03a67d82d0",
+    "src/components/inbox/FinishedThreads.tsx": "b8a667d89036dc92719f72a94eb8ddc583c6beda0205882aa0c4b2a939e882ef",
+    "src/components/inbox/PinnedThreads.tsx": "3f0683b8dfa73295ca4f93edeb9d99a4c0a8e7b3a29e330568f684ca37b3a6d5"
+  }
+}

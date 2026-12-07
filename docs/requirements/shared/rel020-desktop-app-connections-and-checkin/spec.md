@@ -1,6 +1,6 @@
 # Desktop 应用连接与 Bot 签到技术规格
 
-状态：2026-12-07 设计稿，产品未实施。业务入口为 [proposal.md](proposal.md)，待办为 [tasks.md](tasks.md)。本文件中的字段、工具名及目录是建议契约，实施时以仓库现有类型统一，不宣称接口已存在。
+状态：2026-12-08 已开始实施，仅安装识别、只读路由和待接入卡片已落地，见 [首批记录](implementation-20261208.md)。业务入口为 [proposal.md](proposal.md)，待办为 [tasks.md](tasks.md)。后续连接、工具、授权、签到和例行字段仍为设计契约，不宣称已存在。
 
 ## 1. 接入边界
 
@@ -11,6 +11,8 @@
 窗口操作不进入首版默认工具。若之后单独增加，必须明确目标窗口和电脑操控授权，不将截图点击结果伪装成会话 API。不会直接修改厂商聊天数据库或注入伪造历史。
 
 ## 2. 连接与能力模型
+
+首批只读契约为 `shared/desktop-apps.ts` 的 `DesktopAppDiscovery`：`id / supported / installations`。`GET /api/desktop-apps/:id` 仅 owner/admin 可读，不写配置、不产生 connected 或 account；非 GET 返回 405。安装目录必须同时含 Desktop 可执行文件和完整应用包；TRAE 读取 `product.json.appVersion`，不把 VS Code 基础版本当作产品版本。Qoder 的 `app.asar.qoder-pending` 不抵作已安装应用包。安装来源只列举，不自动绑定为正在使用的进程。尚未创建 MCP 代理、模型实例或 Bot 工具。
 
 建议 `DesktopAppConnection` 保存：
 

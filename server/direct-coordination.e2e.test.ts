@@ -209,7 +209,7 @@ it("coordinates a lead and its specialist from ordinary chat, returns to Clive, 
   expect(chiefTools).not.toContain("agents_start_thread");
   expect(bots.find((bot: any) => bot.id === f.lead.id).tasks.find((task: any) => task.threadId === receipt.threadRef.threadId).openedBy)
     .toMatchObject({ botId: f.chief.id, name: "Clive" });
-  expect(turn.system).toContain("only an actual coordinate_bots result proves that teammate participated");
+  expect(turn.system).toContain("Only actual coordinate_bots results prove participation, never your checks, promises or native coding helpers");
 }), 45_000);
 
 it("shows a settled delegation and its resume in the parent thread, and notifies once, with the answer", () => fixture(async f => {

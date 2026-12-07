@@ -59,7 +59,7 @@ export function preflightSteps(files, base, platform = process.platform) {
     { name: "source-guards", command: "pnpm", args: ["exec", "vitest", "run", ...SOURCE_GUARDS] },
     ...(groups.includes("files") && platform === "win32" ? [{ name: "file-guard", command: "pnpm", args: ["build:file-guard"] }] : []),
     ...(groups.length ? [{ name: "affected-contracts", command: "pnpm", args: ["exec", "vitest", "run", ...new Set(groups.flatMap(name => CONTRACTS[name].files))] }] : []),
-    { name: "release-tools", command: "node", args: ["--test", "scripts/release/release-progress.node-test.mjs"] },
+    { name: "release-tools", command: "node", args: ["--test", "scripts/release/release-progress.node-test.mjs", "scripts/release/actions-artifact.node-test.mjs", "scripts/release/close-release.node-test.mjs"] },
   ].map(step => step.command === "pnpm" && step.args[0] === "exec" && process.env.GITHUB_ACTIONS === "true"
     ? { ...step, args: [...step.args, "--reporter=default", "--reporter=github-actions"] } : step);
 }

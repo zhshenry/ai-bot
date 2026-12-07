@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { launchVerificationServer } from '../../../scripts/control-ai-bot.ts';
+
+const require = createRequire('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1205-35-0_26.1205.35.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright/package.json');
+const { chromium } = require('playwright');
+const root = process.cwd(), evidence = join(root, '.aibot-scratch/verify-evidence/rel020-20261208/final');
+const pictures = 'C:/Users/henry/.codex/visualizations/2026/12/01/01a22f57-4fa3-7153-9780-3225f6801f23/rel020-20261208/final';
+mkdirSync(evidence, { recursive: true }); mkdirSync(pictures, { recursive: true });
+const report = { status: 'running', browser: 'Browser plugin not available; bundled Playwright and owned headless Chrome', cases: [], errors: [], console: [], failedResponses: [], desktopRequests: [], screenshots: [] };
+let fixture, browser, page, language = 'zh';
+const copy = key => JSON.parse(readFileSync(join(root, `src/locales/${language}.json`), 'utf8'))[key];
+const api = async (path, method = 'GET', body) => {
+  const response = await fetch(fixture.info.url + path, { method, headers: { origin: fixture.info.url, 'content-type': 'application/json' }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+  assert(response.ok, `${method} ${path}: ${response.status}`); return response.json();
+};
+const put = (path, value = 'fixture executable: must not run') => { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, value); };
+const shot = async name => { const path = join(pictures, name); await page.screenshot({ path }); report.screenshots.push(path); };
+const ids = ['workbuddy-desktop', 'trae-cn-desktop', 'qoder-cn-desktop'];
+try {
+  fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true }, ['pi'], undefined, join(root, '.aibot-scratch/build/ui/rel020-20261208'));
+  report.fixture = fixture.info; assert.equal((await api('/api/health')).pid, fixture.info.pid);
+  const programs = join(fixture.info.dataDir, 'AppData', 'Local', 'Programs');
+  put(join(programs, 'WorkBuddy', 'versions', '5.12.2', 'WorkBuddy-app.exe'));
+  put(join(programs, 'WorkBuddy', 'versions', '5.12.2', 'resources', 'app.asar'));
+  put(join(programs, 'Trae CN', 'Trae CN.exe')); put(join(programs, 'Trae CN', 'resources', 'app', 'product.json'), JSON.stringify({ appVersion: '3.4.25', version: '1.107.1' }));
+  put(join(programs, 'Trae CN', 'resources', 'app', 'package.json'), '{}');
+  put(join(programs, 'Qoder CN', '.qoder-versions', '0.6.2', 'Qoder CN.exe'));
+  put(join(programs, 'Qoder CN', '.qoder-versions', '0.6.2', 'resources', 'app.asar'));
+  browser = await chromium.launch({ headless: true, executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 1000 } }); page = await context.newPage();
+  page.on('pageerror', error => report.errors.push(String(error)));
+  page.on('console', message => { if (['error','warning'].includes(message.type())) report.console.push({type:message.type(),text:message.text(),url:message.location().url}); });
+  page.on('response', response => { if (response.status() >= 400) report.failedResponses.push({ url: response.url(), status: response.status() }); });
+  page.on('request', request => { if (new URL(request.url()).pathname.startsWith('/api/desktop-apps/')) report.desktopRequests.push({ url: request.url(), method: request.method() }); });
+  for (const code of ['zh', 'en']) for (const skin of ['daylight', 'midnight']) for (const width of [1280, 430]) {
+    language = code; await api('/api/config', 'PUT', { language }); await page.setViewportSize({ width: 1280, height: 1000 });
+    await page.goto(fixture.info.url); assert(page.url().startsWith(fixture.info.url)); assert((await page.title()).trim());
+    await page.evaluate(skin => localStorage.setItem('aibot-skin', skin), skin); await page.reload();
+    await page.locator('[data-sidebar-nav=apps]').click(); await page.locator('[data-apps-filter=local-ai]').click(); await page.setViewportSize({ width, height: width === 430 ? 900 : 1000 });
+    const list = page.locator('[data-apps-list]'), count = await page.locator('[data-apps-filter=connected]').textContent();
+    for (const id of ids) {
+      const tile = list.locator(`[data-app-tile="${id}"]`); await tile.waitFor(); assert.equal(await tile.textContent().then(text => text.includes(copy('desktopApps.pending'))), true);
+      await tile.click(); const detail = page.locator('[data-app-detail=desktop-app]'); await detail.waitFor();
+      await detail.getByRole('status').filter({ hasText: copy('desktopApps.detected').replace('{version}', id === 'workbuddy-desktop' ? '5.12.2' : id === 'trae-cn-desktop' ? '3.4.25' : '0.6.2') }).waitFor();
+      assert.equal(await detail.locator('[data-app-connect]').count(), 0); assert.equal(await detail.getByText(copy('desktopApps.sessions'), { exact: true }).count(), 1); assert.equal(await detail.getByText(copy('desktopApps.checkin'), { exact: true }).count(), 1);
+      assert(await detail.evaluate(node => node.scrollWidth <= node.clientWidth)); assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await detail.getByRole('button', { name: copy('nativeCli.rescan'), exact: true }).click(); await detail.getByRole('button', { name: copy('nativeCli.rescan'), exact: true }).waitFor({ state: 'visible' });
+      if (id === 'workbuddy-desktop' && skin === 'daylight') await shot(`${code}-${width}-workbuddy.png`);
+      await page.keyboard.press('Escape'); await tile.waitFor(); assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-app-tile')), id);
+    }
+    const search = page.getByRole('textbox', { name: copy('connectors.searchPlaceholder'), exact: true }); await search.fill('qoder'); await list.locator('[data-app-tile=qoder-cn-desktop]').waitFor(); assert.equal(await list.locator('[data-app-summary]:visible').count(), 1);
+    await search.fill(''); await page.locator('[data-apps-filter=connected]').click(); assert.equal(await list.locator('[data-app-tile$="-cn-desktop"]:visible, [data-app-tile=workbuddy-desktop]:visible').count(), 0); assert.equal(await page.locator('[data-apps-filter=connected]').textContent(), count);
+    report.cases.push({ language, skin, width, apps: ids, result: 'passed' });
+  }
+  assert(report.desktopRequests.every(request => request.method === 'GET')); assert.deepEqual(report.errors, []);
+  const unexpected = report.failedResponses.filter(row => !(row.status === 410 && new URL(row.url).pathname === '/api/phones'));
+  assert.deepEqual(unexpected, []); report.status = 'passed';
+  assert.deepEqual(report.console.filter(row => !row.url?.endsWith('/api/phones')), []);
+} catch (error) { report.status = 'failed'; report.error = String(error); process.exitCode = 1; console.error(error); if (page) await shot('failure.png').catch(() => {}); }
+finally { await browser?.close(); await fixture?.close(); writeFileSync(join(evidence, 'ui-results.json'), JSON.stringify(report, null, 2)); console.log(JSON.stringify({ status: report.status, cases: report.cases.length, requests: report.desktopRequests.length, error: report.error })); }

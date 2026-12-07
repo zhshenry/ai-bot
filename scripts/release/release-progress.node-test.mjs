@@ -106,7 +106,7 @@ test("upgrade evidence must prove restart into the public accepted bundle", () =
   assert.throws(() => validateActionsVerification(proof), /automatic restart/);
 });
 
-test("the collector fetches reports from authenticated current-attempt artifacts, and allows an explicitly bound verifier fix", t => {
+test("the collector fetches reports from authenticated current-attempt artifacts, and allows an explicitly bound verifier fix", async t => {
   const root = mkdtempSync(join(tmpdir(), "aibot-actions-receipt-")); t.after(() => rmSync(root, { recursive: true, force: true }));
   const proof = installedProof(), verifier = "d".repeat(40);
   proof.run.head_sha = verifier; proof.context.verifier = verifier; proof.installed.verifier = verifier;
@@ -116,15 +116,17 @@ test("the collector fetches reports from authenticated current-attempt artifacts
       if (endpoint.endsWith("/jobs?per_page=100")) return { jobs: proof.jobs };
       if (endpoint.endsWith("/artifacts?per_page=100")) return { artifacts: proof.artifacts };
       return proof.run;
-    }, download(id, name, directory) {
-      downloads++; assert.equal(id, 42); assert.equal(name, "ai-bot-release-verification-42-2");
+    }, collect({ run, artifact }) {
+      const directory = root;
+      downloads++; assert.equal(run.id, 42); assert.equal(artifact.name, "ai-bot-release-verification-42-2");
       for (const [file, report] of Object.entries({ "context.json": proof.context, "verification.json": proof.verification, "installed-acceptance.json": proof.installed })) {
         writeFileSync(join(directory, file), JSON.stringify(report));
       }
+      return { directory };
     } };
-  assert.equal(collectActionsVerification(options).verifier, verifier);
+  assert.equal((await collectActionsVerification(options)).verifier, verifier);
   assert.equal(downloads, 1);
   proof.run.conclusion = "failure";
-  assert.throws(() => collectActionsVerification(options), /incomplete, failed or unrelated/);
+  await assert.rejects(collectActionsVerification(options), /incomplete, failed or unrelated/);
   assert.equal(downloads, 1);
 });

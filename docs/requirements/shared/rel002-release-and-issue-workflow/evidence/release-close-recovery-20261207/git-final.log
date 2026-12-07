@@ -1,0 +1,15 @@
+✔ evidence export preserves mixed newlines with an automatic directory rule, and refuses changed originals (57.9941ms)
+✔ closing rejects incomplete upgrade paths, changed published tags, asset identities and attempts (12.0641ms)
+✔ a single documentation commit waits for both predecessors, preserves evidence and atomically updates both branches (3888.0349ms)
+✔ a changed index or working file is blocked before a push and staged source changes cannot hide behind a working revert (1680.4674ms)
+✔ unproven predecessors stop the handoff instead of weakening CI or silently pushing (1615.4765ms)
+✔ cancellation protects another commit and only removes a duplicate already covered by successful CI (0.5209ms)
+✔ closing CI waits for publication then authenticates the actual documentation job without build or eight shards (0.3577ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7331.7946

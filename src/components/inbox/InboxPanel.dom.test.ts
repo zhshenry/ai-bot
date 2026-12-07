@@ -8,6 +8,8 @@ vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => true }));
 vi.mock("../../state/api", () => ({
   api: vi.fn(async (path: string, init?: RequestInit) => {
     server.calls.push({ path, method: init?.method ?? "GET", ...(init?.body ? { body: JSON.parse(String(init.body)) } : {}) });
+    if (path.startsWith("/api/threads/old/messages")) return { messages: [{ id: "old-result", role: "bot", kind: "text", text: "Old result", at: 2 }], hasMore: false, readVersion: { messageId: "old-result", updatedAt: 2, contentHash: "original" } };
+    if (path === "/api/bots/helper/read") return {};
     const done = /^\/api\/inbox\/([\w-]+)\/done$/.exec(path);
     if (done && server.view) server.view = { ...server.view, rows: server.view.rows.map((row) => (row.id === done[1] ? { ...row, tab: "done", unread: false } : row)) };
     if (path === "/api/inbox/read-all" && server.view) server.view = { ...server.view, rows: server.view.rows.map((row) => (row.unread && row.kind === "result"
@@ -89,7 +91,7 @@ describe("the inbox panel", () => {
     expect(unreadIds()).toEqual([approvalRow.id, messageRow.id, reportRow.id]);
     expect(document.querySelector("[data-inbox-mark-all]")!.textContent).toBe("Mark all as read");
     await click("[data-inbox-mark-all]");
-    expect(server.calls).toContainEqual({ path: "/api/inbox/read-all", method: "POST" });
+    expect(server.calls).toContainEqual({ path: "/api/inbox/read-all", method: "POST", body: { ids: [approvalRow.id, messageRow.id, reportRow.id] } });
     expect(unreadIds()).toEqual([]);
     expect(rowIds(), "the finished work leaves the list, the rest stays").toEqual([approvalRow.id, questionRow.id, messageRow.id]);
     expect(document.querySelector(`[data-inbox-row="${approvalRow.id}"] [data-inbox-action="allow"]`), "the ask still waits on its answer").not.toBeNull();
@@ -105,6 +107,19 @@ describe("the inbox panel", () => {
     await mount(createElement(InboxPanel));
     expect(document.querySelector("[data-inbox-row]")).not.toBeNull();
     expect(document.querySelector("[data-inbox-mark-all]")).toBeNull();
+  });
+
+  it("offers read controls when only an old conversation is unread", async () => {
+    shown(inboxView([]));
+    openInbox();
+    await mount(createElement(InboxPanel), [{ id: "helper", name: "Helper", threadId: "main", mainThreadId: "main", unread: true,
+      tasks: [{ threadId: "main", title: "Main", createdAt: 1 }, { threadId: "old", title: "Problems to look at", createdAt: 1, updatedAt: 2, unread: true }] } as Bot]);
+    expect(document.querySelector("[data-inbox-tab-count]")?.textContent).toBe("1");
+    expect(document.querySelector("[data-inbox-mark-all]")).not.toBeNull();
+    expect(document.querySelector('[data-inbox-read-thread="old"]')).not.toBeNull();
+    await click('[data-inbox-active] button[title*="Problems to look at"]');
+    expect(currentInboxPanel()).toMatchObject({ readingThread: { kind: "bot", ownerId: "helper", threadId: "old" } });
+    expect(dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "switchTask" }));
   });
 
   it("opens the conversation a finished notice came from when the person clicks it", async () => {

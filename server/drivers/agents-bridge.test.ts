@@ -137,7 +137,7 @@ describe("what a bridged turn is listed", () => {
     expect(names(bridgeFor({ memory: false }).listed)).not.toContain("memory_update");
     // A changed instruction replaces the older note instead of sitting beside it.
     expect(bridgeFor().listed.find((tool) => tool.name === "memory_update")!.description)
-      .toContain("supersede, not append, a changed fact or instruction");
+      .toContain("supersede changed facts/instructions instead of appending: strike old, add new");
     // A role and the other features change only what sits behind use_tool.
     for (const options of [{ chief: true }, { skills: true }, { shared: true }, { cloudHome: true }]) {
       expect(names(bridgeFor(options).listed), JSON.stringify(options)).toEqual(names(bridgeFor().listed));

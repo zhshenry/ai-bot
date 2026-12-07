@@ -1,4 +1,5 @@
 import { userError } from "../user-errors.ts";
+import { threadReadVersion } from "../thread-read-version.ts";
 import { readBotExchange } from "../bot-exchange.ts";
 import { basename, join } from "node:path";
 import { pipeline } from "node:stream/promises";
@@ -182,7 +183,8 @@ export function createThreadRoutes(deps: ThreadRouteDeps): RouteHandler {
         const page = messagePageBefore(threadId, before, limit ?? DEFAULT_PAGE);
         return page ? json(res, 200, page) : json(res, 404, { error: "no such message" });
       }
-      return json(res, 200, messagePage(threadId, limit ?? DEFAULT_PAGE));
+      return json(res, 200, { ...messagePage(threadId, limit ?? DEFAULT_PAGE),
+        ...(url.searchParams.get("readVersion") === "1" ? { readVersion: threadReadVersion(store, threadId) } : {}) });
     }
 
     m = path.match(/^\/api\/threads\/([\w-]+)\/messages\/([\w-]+)\/image$/);

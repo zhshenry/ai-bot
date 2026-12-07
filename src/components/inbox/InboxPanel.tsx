@@ -7,7 +7,8 @@ import { cn } from "@/lib/cn";
 
 import { t } from "@/lib/i18n";
 import { PHONE_LAYOUT, useMediaQuery } from "@/lib/use-media-query";
-import { closeInbox, markAllInboxRead, readInboxLine, readInboxRow, useInboxMarkingAll, useInboxPanel, useInboxView, widenInbox } from "@/state/inbox";
+import { closeInbox, readInboxLine, readInboxRow, useInboxMarkingAll, useInboxPanel, useInboxView, widenInbox } from "@/state/inbox";
+import { inboxUnreadThreads } from "@/state/inbox-thread-read";
 import { sameJson } from "@/state/same-json";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { useActiveLocale } from "@/lib/use-active-locale";
@@ -21,6 +22,8 @@ import { matchesSearch, nextAfter } from "./inbox-answer";
 import { listedRows, rowsIn, waitingCount } from "./inbox-view";
 import { useInboxActions, useInboxJump } from "./use-inbox-actions";
 import { roundButtonCls } from "../bot-panel/rows";
+import { InboxThreadReading } from "./InboxThreadReading";
+import { useThreadRead } from "./use-thread-read";
 
 export const InboxPanel = memo(function InboxPanel() {
   const view = useInboxView();
@@ -28,6 +31,8 @@ export const InboxPanel = memo(function InboxPanel() {
   useActiveLocale();
   const panel = useInboxPanel();
   const markingAll = useInboxMarkingAll();
+  const threadRead = useThreadRead();
+  const unreadThreads = useStoreSelector((state) => inboxUnreadThreads(state).length);
   const phone = useMediaQuery(PHONE_LAYOUT);
   
   const { run, openInChat } = useInboxActions(view), jump = useInboxJump();
@@ -41,7 +46,7 @@ export const InboxPanel = memo(function InboxPanel() {
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key !== "Escape" || event.defaultPrevented) return;
     event.preventDefault();
-    if (panel.reading) readInboxLine(null);
+    if (panel.reading || panel.readingThread) readInboxLine(null);
     else closeInbox();
   };
   const reading = panel.reading ? view?.rows.find((row) => row.id === panel.reading) : undefined;
@@ -91,8 +96,8 @@ export const InboxPanel = memo(function InboxPanel() {
           <span className="min-w-0 truncate font-medium text-ink">{t("inbox.panel.title")}</span>
           {count > 0 && <span data-inbox-tab-count className="shrink-0 tabular-nums text-ink-tertiary">{count}</span>}
         </div>
-        {view?.rows.some((row) => row.unread) && (
-          <button type="button" data-inbox-mark-all onClick={markAllInboxRead} disabled={markingAll}
+        {(view?.rows.some((row) => row.unread) || unreadThreads > 0) && (
+          <button type="button" data-inbox-mark-all onClick={() => void threadRead.markAll()} disabled={markingAll || threadRead.markingAll || threadRead.busy.size > 0}
             className="mt-[9px] shrink-0 whitespace-nowrap text-[12px] text-accent hover:underline disabled:opacity-50 disabled:hover:no-underline">
             {t("inbox.markAllRead")}
           </button>
@@ -107,8 +112,9 @@ export const InboxPanel = memo(function InboxPanel() {
           <X size={16} aria-hidden="true" />
         </button>
       </div>
+      {threadRead.error && <p role="alert" className="px-3.5 pb-2 text-[12px] text-danger">{threadRead.error}</p>}
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        {reading && view ? (
+        {panel.readingThread ? <InboxThreadReading key={panel.readingThread.threadId} target={panel.readingThread} /> : reading && view ? (
           <InboxReading view={view} row={reading} now={now} position={at >= 0 ? { index: at, count: rows.length } : null} onStep={step} />
         ) : (
           <>
@@ -133,7 +139,7 @@ export const InboxPanel = memo(function InboxPanel() {
                     )
                   : rows.map((row) => <InboxRowItem key={row.id} row={row} now={now} onOpen={open} onAction={run} />)}
               </div>
-              {!query.trim() && <InboxActive view={view} current={openThread} exclude={pinnedThreads} />}
+              {!query.trim() && <InboxActive view={view} current={openThread} exclude={pinnedThreads} onRead={threadRead.read} reading={threadRead.busy} />}
               {/* The finished, already-read conversations. */}
               {!query.trim() && <FinishedThreads rows={finishedRows} now={now} current={openThread} onOpen={jump} />}
               {done.length > 0 && (

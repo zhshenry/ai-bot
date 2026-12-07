@@ -138,7 +138,6 @@ async function main() {
     if (actionsRun) {
       const receipt = await stage(`${channel}-actions-verification`, () => collectActionsVerification({ read: readApi, root, repo,
         runId: actionsRun, candidate, verifier: values['verifier-sha'] || progress?.data.verification?.[channel]?.verifier || candidate, release, expected,
-        download: (id, name, directory) => run(gh, ['run', 'download', String(id), '--repo', repo, '--name', name, '--dir', directory]),
       }));
       mkdirSync(path.join(root, 'release/metadata'), { recursive: true });
       writeFileSync(path.join(root, 'release/metadata/installed-acceptance.json'), JSON.stringify(receipt.installed, null, 2) + '\n');
@@ -167,7 +166,6 @@ async function main() {
     requireCheck(bundleSha256, 'Verify the public downloaded installer with --actions-run before consuming upgrade evidence.');
     const receipt = await stage('public-upgrade', () => collectActionsVerification({ read: readApi, root, repo, candidate, release, expected,
       runId: values['upgrade-run'], verifier: values['verifier-sha'] || candidate, upgrading: true, bundleSha256,
-      download: (id, name, directory) => run(gh, ['run', 'download', String(id), '--repo', repo, '--name', name, '--dir', directory]),
     }));
     progress.data.upgrades ??= {}; progress.data.upgrades[receipt.oldVersion] = receipt; progress.save();
   }

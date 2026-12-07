@@ -863,8 +863,8 @@ describe("the prompt of a bridged turn", () => {
     const sentences = AGENTS_TOOL_BRIDGE_PROMPT.trim().split(/(?<=\.)\s+/);
     const aboutTheBridge = sentences.filter((sentence) => sentence.includes(FIND_TOOL) || sentence.includes(USE_TOOL));
     expect(aboutTheBridge).toHaveLength(1);
-    expect(aboutTheBridge[0]!.startsWith(`If ${FIND_TOOL} and ${USE_TOOL} are in your tool list, `)).toBe(true);
-    expect(sentences.filter((sentence) => !aboutTheBridge.includes(sentence))).toEqual(["A tool that is in your tool list is always called directly."]);
+    expect(aboutTheBridge[0]!.startsWith(`If ${FIND_TOOL} and ${USE_TOOL} are listed, `)).toBe(true);
+    expect(sentences.filter((sentence) => !aboutTheBridge.includes(sentence))).toEqual(["Call listed tools directly."]);
     // one sentence-run, joined to its neighbours like every other section
     expect(AGENTS_TOOL_BRIDGE_PROMPT.startsWith(" ")).toBe(true);
     expect(AGENTS_TOOL_BRIDGE_PROMPT).not.toMatch(/\n/);

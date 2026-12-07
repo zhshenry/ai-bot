@@ -5,6 +5,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import type { InboxRow, InboxView } from "../../shared/inbox";
 import { api } from "./api";
 import { randomUuid } from "../lib/random-uuid";
+import type { InboxThread } from "./inbox-thread-read";
 
 type InboxTaskLike = { threadId: string; inbox?: true; openAsks?: number; inboxChangedAt?: number };
 
@@ -113,16 +114,21 @@ const marking = store(false);
 export const useInboxMarkingAll = (): boolean => useSyncExternalStore(marking.subscribe, marking.get, marking.get);
 
 /** The person read every line: none is bold, and no ask is answered or moves tab. */
-export function markAllInboxRead(): void {
-  if (marking.get()) return;
+export async function markAllInboxRead(): Promise<boolean> {
+  if (marking.get()) return false;
   const view = list.get();
-  if (view) { shown = ++sent; list.set({ ...view, rows: view.rows.map((row) => (row.unread ? { ...row, unread: false } : row)) }); }
   const seq = ++sent;
   marking.set(true);
-  void api<InboxView>("/api/inbox/read-all", { method: "POST", background: true }).catch(() => null).then((next) => {
+  return api<InboxView>("/api/inbox/read-all", { method: "POST", body: JSON.stringify({ ids: view?.rows.filter((row) => row.unread).map((row) => row.id) ?? [] }), background: true }).catch(() => null).then((next) => {
     marking.set(false);
-    if (next && Array.isArray(next.rows)) return show(seq, next);
+    if (next && Array.isArray(next.rows)) {
+      const stale = seq < shown;
+      show(seq, next);
+      if (stale) void refreshInbox();
+      return true;
+    }
     void refreshInbox();
+    return false;
   });
 }
 
@@ -144,17 +150,18 @@ export async function replyToInboxRow(view: Pick<InboxView, "botId" | "threadId"
   void refreshInbox();
 }
 
-export interface InboxPanelState { open: boolean; reading: string | null; wide?: boolean }
+export interface InboxPanelState { open: boolean; reading: string | null; wide?: boolean; readingThread?: InboxThread }
 const panel = store<InboxPanelState>({ open: false, reading: null });
 export const useInboxPanel = (): InboxPanelState => useSyncExternalStore(panel.subscribe, panel.get, panel.get);
 export const currentInboxPanel = panel.get;
 
 /** Opens the inbox in the right panel: its list, or straight on one line. */
 export function openInbox(at: { reading?: string } = {}): void {
-  panel.set({ ...panel.get(), open: true, reading: at.reading ?? null });
+  panel.set({ ...panel.get(), open: true, reading: at.reading ?? null, readingThread: undefined });
   void refreshInbox();
 }
-export const closeInbox = (): void => panel.set({ ...panel.get(), open: false, reading: null });
-export const readInboxLine = (id: string | null): void => panel.set({ ...panel.get(), reading: id });
+export const closeInbox = (): void => panel.set({ ...panel.get(), open: false, reading: null, readingThread: undefined });
+export const readInboxLine = (id: string | null): void => panel.set({ ...panel.get(), reading: id, readingThread: undefined });
+export const readInboxThread = (thread: InboxThread): void => panel.set({ ...panel.get(), open: true, reading: null, readingThread: thread });
 /** The panel at its usual width or wider, for a long message. */
 export const widenInbox = (wide: boolean): void => panel.set({ ...panel.get(), wide });

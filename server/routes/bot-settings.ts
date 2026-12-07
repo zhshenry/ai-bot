@@ -1,4 +1,5 @@
 import { approvalModeFor, type ApprovalMode } from "../../shared/approval-mode.ts";
+import { matchesThreadReadVersion, threadReadVersion } from "../thread-read-version.ts";
 import { botAvatarUrlFromStoredPath } from "../../shared/bot-avatar.ts";
 import type { CommandAllowlistResponse } from "../../shared/command-allowlist.ts";
 import type { WireBot } from "../../shared/wire.ts";
@@ -175,6 +176,9 @@ export function createBotSettingsRoutes(deps: BotSettingsRouteDeps): RouteHandle
       const body = await readBody(req);
       requirePinnedClientThread(m[1], body?.threadId);
       const current = requestedTaskBot(m[1], body?.threadId);
+      if (body?.readVersion !== undefined && !matchesThreadReadVersion(body.readVersion, threadReadVersion(store, current.threadId))) {
+        return json(res, 409, { error: "New content arrived. Refresh before marking this conversation as read.", errorKey: "inbox.history.changed" });
+      }
       // "seen": the conversation is only on screen. A mark the person made with it open holds against that.
       if (body?.reason === "seen" && (deps.personHeldUnread?.(auth, current.threadId) ??
         stillHeldUnread(store.activePath(current.threadId), store.taskByThread(current.id, current.threadId)?.heldUnread, store.messagesFor(current.threadId)))) {

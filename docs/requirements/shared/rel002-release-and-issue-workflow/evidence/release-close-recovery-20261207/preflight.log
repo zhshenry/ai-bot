@@ -1,0 +1,205 @@
+
+> ai-bot@0.2.3-rc.4 release:preflight C:\Myself\vibe_coding\ai_bot
+> node scripts/release/preflight.mjs "--base" "HEAD"
+
+PREFLIGHT ci-contracts
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/locales/de.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/locales/de.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/first second.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/first second.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+
+ Test Files  6 passed (6)
+      Tests  231 passed (231)
+   Start at  21:05:04
+   Duration  40.85s (transform 2.29s, setup 2.91s, import 2.23s, tests 34.63s, environment 0ms)
+
+PREFLIGHT locales
+
+> ai-bot@0.2.3-rc.4 i18n:check C:\Myself\vibe_coding\ai_bot
+> node scripts/generate-locale.mjs --check
+
+zh.json: 100% (12313/12313)
+locale catalogs valid (2 languages, 12313 English strings)
+PREFLIGHT model-manifest
+model manifest: valid
+PREFLIGHT contrast
+
+> ai-bot@0.2.3-rc.4 check:contrast C:\Myself\vibe_coding\ai_bot
+> node scripts/check-skin-contrast.mjs
+
+~ midnight (known upstream gaps)
+    --color-accent-ink on --color-accent: 3.65:1 (needs 4.5:1; baseline 3.65:1)
+    --color-danger-ink on --color-danger: 3.10:1 (needs 4.5:1; baseline 3.10:1)
+✓ atelier — 57 pairs, none below target
+✓ foundry — 57 pairs, none below target
+✓ lagoon — 57 pairs, none below target
+✓ graphite — 57 pairs, none below target
+✓ linen — 57 pairs, none below target
+✓ dusk — 57 pairs, none below target
+✓ daylight — 57 pairs, none below target
+✓ meadow — 57 pairs, none below target
+✓ pop — 57 pairs, none below target
+✓ halloween — 57 pairs, none below target
+✓ diwali — 57 pairs, none below target
+✓ aurora — 57 pairs, none below target
+~ midnight (phone) (known upstream gaps)
+    --color-accent-ink on --color-accent: 3.65:1 (needs 4.5:1; baseline 3.65:1)
+    --color-danger-ink on --color-danger: 3.10:1 (needs 4.5:1; baseline 3.10:1)
+✓ meadow (phone) — 57 pairs, none below target
+✓ frame — the sidebar's colour in all 15 skins, phone widths included
+✓ daylight bubble — editor, controls and paired fills above 4.5:1
+✓ pop bubble — editor, controls and paired fills above 4.5:1
+✓ night card (dusk) — its text and close button clear the sky behind them
+✓ night card (night) — its text and close button clear the sky behind them
+✓ Daylight off-switch outline (ink 50% on #ffffff): 3.32:1
+✓ Midnight off-switch outline (ink 40% on #1f1f1f): 3.56:1
+✓ midnight off-switch outline: 3.56:1
+✓ atelier off-switch outline: 3.36:1
+✓ foundry off-switch outline: 4.71:1
+✓ lagoon off-switch outline: 3.29:1
+✓ graphite off-switch outline: 4.61:1
+✓ linen off-switch outline: 3.20:1
+✓ dusk off-switch outline: 4.63:1
+✓ daylight off-switch outline: 3.32:1
+✓ meadow off-switch outline: 3.42:1
+✓ pop off-switch outline: 3.43:1
+✓ halloween off-switch outline: 4.72:1
+✓ diwali off-switch outline: 4.81:1
+✓ aurora off-switch outline: 4.85:1
+PREFLIGHT lint
+
+> ai-bot@0.2.3-rc.4 lint C:\Myself\vibe_coding\ai_bot
+> oxlint --deny-warnings .
+
+PREFLIGHT announcements
+announcements: valid
+PREFLIGHT source-guards
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+
+ Test Files  28 passed (28)
+      Tests  87 passed | 3 todo (90)
+   Start at  21:05:48
+   Duration  40.44s (transform 1.62s, setup 10.70s, import 5.68s, tests 19.10s, environment 2ms)
+
+PREFLIGHT release-tools
+✔ a transport interruption retries after authentication and only verified ZIP bytes enter the cache (272.4152ms)
+✔ changed attempts, sources, digests and permission failures never fall back to cached reports (55.7715ms)
+✔ transient failures stop after three attempts and reauthenticate before each download (3.832ms)
+✔ a rerun during an interrupted transfer stops recovery before downloading another attempt (3.2235ms)
+✔ owned download processes are stopped on first-byte and stalled-read deadlines, without leaking signed URLs (707.7006ms)
+✔ ZIP paths, case collisions and symlinks are refused before writing evidence (16.1441ms)
+✔ an existing parent junction cannot redirect cache writes outside the workspace (3.3088ms)
+✔ evidence export preserves mixed newlines with an automatic directory rule, and refuses changed originals (73.1954ms)
+✔ closing rejects incomplete upgrade paths, changed published tags, asset identities and attempts (12.7945ms)
+✔ a single documentation commit waits for both predecessors, preserves evidence and atomically updates both branches (4072.2788ms)
+✔ a changed index or working file is blocked before a push and staged source changes cannot hide behind a working revert (1696.3078ms)
+✔ unproven predecessors stop the handoff instead of weakening CI or silently pushing (1611.8403ms)
+✔ cancellation protects another commit and only removes a duplicate already covered by successful CI (0.4598ms)
+✔ closing CI waits for publication then authenticates the actual documentation job without build or eight shards (0.3446ms)
+Transient upload failure for AI-Bot-1.2.3-rc.1-setup.exe; refreshing remote state before retry: TLS handshake timeout
+✔ release progress resumes with its failures intact and rejects candidate or byte drift (16.922ms)
+✔ an upload accepted before a TLS disconnect is discovered without uploading those bytes again (0.7071ms)
+✔ hash mismatches, public releases and authorization failures are not transport retries (0.307ms)
+✔ CI proof requires all eight actual shards from one candidate, attempt and runtime (0.6702ms)
+✔ authenticated installation evidence rejects cached bytes, wrong source, channels and skipped steps (0.7509ms)
+✔ upgrade evidence must prove restart into the public accepted bundle (0.1678ms)
+✔ the collector fetches reports from authenticated current-attempt artifacts, and allows an explicitly bound verifier fix (5.893ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7570.9251

@@ -50,7 +50,7 @@ const CHART_SPEC_SCHEMA = {
 export const DATA_TOOLS = [
   tool(
     "data_load",
-    "Load data into a named table of this bot's database: a local file, folder or glob (csv, tsv, json, ndjson, parquet, xlsx, sqlite; .gz/.zst too), an http(s)/s3/gs/az URL, a postgres:// or mysql:// connection string (snapshots the tables read-only), or a Google Sheets URL. Replaces a table of the same name unless replace is false. Returns each table's columns, row count and sample values.",
+    "Load named tables into this bot's database from files/folders/globs (csv/tsv/json/ndjson/parquet/xlsx/sqlite; .gz/.zst), http(s)/s3/gs/az URLs, read-only postgres:// or mysql:// snapshots, or Google Sheets URLs. Replaces same-name tables unless replace=false. Returns columns, row counts and samples.",
     {
       source: { type: "string", minLength: 1, maxLength: 4000 },
       name: { type: "string", pattern: IDENT, description: "Table name. Default: from the file name." },
@@ -74,7 +74,7 @@ export const DATA_TOOLS = [
   ),
   tool(
     "data_describe",
-    "Read the latest saved Data result with no arguments, or one saved result by id: returns its SQL and chart settings plus a compact result/table catalog. Latest means most recently updated, not necessarily the result selected in the person's viewer. Give target instead for a table or SELECT's columns, null %, approximate distinct count, min, max and sample values. Read the existing result before changing it; inspect an unfamiliar table before writing SQL.",
+    "Read saved SQL/chart settings and a result/table catalog: id selects a result; no arguments selects the most recently updated, not necessarily the viewer's selection. target instead describes a table or SELECT: columns, null %, approximate distinct counts, min/max and samples. Read before editing results or querying unfamiliar tables.",
     {
       target: { type: "string", minLength: 1, maxLength: 20000, description: "A table name or SELECT. Do not combine with id." },
       id: { type: "string", pattern: "^c_[0-9]+$", description: "Saved result to read; omit both id and target for the latest saved result." },
@@ -82,7 +82,7 @@ export const DATA_TOOLS = [
   ),
   tool(
     "data_sql",
-    "Run one DuckDB statement. SELECT-like statements are kept as a result table (aibot_results.q_<n>) you can show or export, and return columns, the exact row count and the first rows. CREATE [OR REPLACE] TABLE|VIEW … AS … is allowed; other writes are refused (load data with data_load instead).",
+    "Run one DuckDB statement. SELECT-like results persist as aibot_results.q_<n> for showing/exporting; returns columns, exact row count and first rows. CREATE [OR REPLACE] TABLE|VIEW AS is allowed; other writes are refused. Load sources with data_load.",
     {
       sql: { type: "string", minLength: 1, maxLength: 100000 },
       limit: { type: "integer", minimum: 1, maximum: DATA_LIMITS.sqlRowsMax, description: `Rows to return. Default ${DATA_LIMITS.sqlRowsDefault}.` },
@@ -92,7 +92,7 @@ export const DATA_TOOLS = [
   ),
   tool(
     "data_show",
-    "Put a table or chart in Data; in this chat a chart is drawn in full and a table gets an Open in Data link. Give sql (a SELECT) or table (a loaded table). To update an existing result, read it with data_describe then pass its id and new sql; omitted kind and chart settings stay unchanged. For a new result, kind is required; kind \"chart\" also needs chart (the small spec) or vegaLite (a data-free spec). Set kind explicitly to switch between table and chart. For daily/weekly line totals pass agg and/or timeUnit; a line with only y draws the raw series. Aggregate or filter in SQL first: a chart may draw at most 10,000 marks.",
+    "Publish a table/chart in Data: charts render here; tables get an Open in Data link. Supply sql (SELECT) or a loaded table. To edit, data_describe first, then send id/new sql; omitted kind/chart settings persist. New results require kind; charts also require chart or data-free vegaLite. Set kind to switch table/chart. Daily/weekly line totals need agg and/or timeUnit; y alone draws raw series. Aggregate/filter in SQL first; at most 10,000 marks.",
     {
       id: { type: "string", pattern: "^c_[0-9]+$" },
       title: { type: "string", maxLength: 200 },
@@ -106,7 +106,7 @@ export const DATA_TOOLS = [
   ),
   tool(
     "data_export",
-    "Write a card (id), a loaded table or a SELECT to a file: csv, parquet or xlsx for data; png or svg for a chart card. The path must be inside the bot's working folder or the person's Downloads; default: Downloads.",
+    "Export a card id, loaded table or SELECT: csv/parquet/xlsx for data; png/svg for chart cards. Write only within the bot's working folder or the person's Downloads (default).",
     {
       id: { type: "string", pattern: "^c_[0-9]+$" },
       table: { type: "string", minLength: 1, maxLength: 300 },

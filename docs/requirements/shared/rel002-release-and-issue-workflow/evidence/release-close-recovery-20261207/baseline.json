@@ -1,0 +1,30 @@
+{
+  "candidate": "833c6be2bf243af6ca83a26a327e57d2831bcf0e",
+  "status": "unchanged baseline source",
+  "files": [
+    {
+      "file": "scripts/release/evidence.node-test.mjs",
+      "headObject": "a9ae7e97e8fee2313c8996d993f7736992e8bf2a",
+      "workingObject": "a9ae7e97e8fee2313c8996d993f7736992e8bf2a"
+    },
+    {
+      "file": "scripts/release/check-evidence.mjs",
+      "headObject": "0044d799b40fc5ae68dfaac3cc96f653c24833e9",
+      "workingObject": "0044d799b40fc5ae68dfaac3cc96f653c24833e9"
+    },
+    {
+      "file": "scripts/feedback-receiver/server.test.mjs",
+      "headObject": "cf1a027274cde9da278eb8b985eebe812101d79e",
+      "workingObject": "cf1a027274cde9da278eb8b985eebe812101d79e"
+    },
+    {
+      "file": "scripts/feedback-receiver/server.mjs",
+      "headObject": "b5b65c0af4913a12dec8c4a8d22c6da9b92d8524",
+      "workingObject": "b5b65c0af4913a12dec8c4a8d22c6da9b92d8524"
+    }
+  ],
+  "limitations": [
+    "Windows account cannot create file symlinks: EPERM",
+    "Unchanged feedback listener uses ephemeral ports that fetch may reject: bad port"
+  ]
+}

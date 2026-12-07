@@ -101,7 +101,25 @@ pnpm release:verify --actions-run <公开下载和安装runID>
 pnpm release:verify --upgrade-run <跨版本升级runID>
 ```
 
-工作流选择准确候选 tag；发布器自动获取当前 attempt 的 artifact，核对真实下载、四项资产、Release ID、通道及安装包／应用包哈希。只有实际新下载的回执可替代这次本地下载。后续阶段自动重验记录中的回执，草稿证据不能代替公开下载。验收器单独修正时，随明确 run ID 提供 `--verifier-sha <完整SHA>`，同时核对原候选与验收器来源；不能用同名本地 JSON 冒充远端 artifact。旧版本工作流缺少新回执字段时仍按原流程独立核验，不宣称已经接入自动消费。
+工作流选择准确候选 tag；发布器自动获取当前 attempt 的 artifact，核对真实下载、四项资产、Release ID、通道及安装包／应用包哈希。回执必须证明 runner 实际下载发行资产；原 ZIP 可按仓库、run、attempt、artifact ID 和 GitHub SHA256 缓存。缓存命中仍重新认证远端身份、运行状态及 ZIP 字节；缺失摘要、缓存损坏、来源或 attempt 改变直接拒绝。单次下载的首字节和停读各限 30 秒，传输故障最多尝试三次，每次重新认证；权限和哈希失败不重试。后续阶段自动重验记录中的回执，草稿证据不能代替公开下载。验收器单独修正时，随明确 run ID 提供 `--verifier-sha <完整SHA>`，同时核对原候选与验收器来源；不能用同名本地 JSON 冒充远端 artifact。旧版本工作流缺少新回执字段时仍按原流程独立核验，不宣称已经接入自动消费。
+
+## 证据与文档收尾
+
+发布、公开安装及所有必需升级路径通过后，在根目录 `dev` 执行：
+
+```sh
+pnpm release:close --tag vX.Y.Z-rc.N --from-version X.Y.Z-rc.M --from-version X.Y.W
+```
+
+此步骤只准备证据。默认读取原发布器的 `progress.json`；原记录仍在构建工作树时用 `--progress <原记录路径>` 指定，不手工改写身份。工具重新认证公开 Release、冻结 tag、完整 CI、草稿／公开安装及逐项升级回执，导出到 REL002 的新 evidence 目录并自动增加该目录的 `-text` 规则。大文本压缩保留原始大小和 SHA256。已有目录内容不同直接停止，不覆盖原件。
+
+补齐对应需求、任务、总表后，在已有发布授权及 `AI_BOT_RELEASE_APPROVED_SHA` 匹配准确候选时，执行同一命令加 `--submit`。工具只接受文档范围，先等待 `origin/dev` 和 `origin/main` 的实际前序 CI 通过，再核对工作文件及 Git 暂存对象；证据额外逐字节校验。全部材料一次提交，以原子推送更新 dev／main，等待该提交的文档 CI，确认构建被跳过且没有完整八片。缺少可靠基线时停止交接，CI 自身的保守回退保持。推送／CI 中断后保留提交、缓存和原证据，可用同一命令续接；收尾状态写入忽略目录 `release-progress/<tag>/close.json`，不再为状态回执追加提交。此命令不构建、打标签或发布 Release。
+
+确需取消重复 CI 时只使用以下受保护入口；保留运行必须已经通过、属于同一仓库、工作流和完整 SHA。不同提交可能承担后继基线，工具拒绝取消。
+
+```sh
+pnpm release:close --cancel-run <重复runID> --keep-run <同提交已通过runID>
+```
 
 草稿读取仅为 `downloaded-installer` job 配置 `contents: write`，顶层保持只读。工作流从自身准确 revision 取得验收脚本，应用源码仍 checkout 输入的 tag；报告分别记录 candidate 与 verifier，验收器修正不需要重建既有安装包。令牌只提供给下载发行文件和验收器的步骤，不传给安装后的应用。修改草稿或正式发布时明确携带 `tag_name`，再按数字 ID 核对实际标签。
 

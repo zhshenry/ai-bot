@@ -20,6 +20,8 @@ import { botAppScope } from "@/lib/bot-app-access";
 import { AppGrantPrompt, botsForApps, useAppGrants } from "./AppGrantPrompt";
 import { AppsSection } from "./AppsSection";
 import { NativeCliAppCard } from "./NativeCliAppCard";
+import { DesktopAppCard } from "./DesktopAppCard";
+import { DESKTOP_APPS, type DesktopAppId } from "../../shared/desktop-apps";
 import { nativeCliName } from "@/lib/native-cli-name";
 import { NATIVE_APPS, type NativeAppDefinition } from "../../shared/native-cli";
 import type { ConnectorSetup } from "@/lib/app-catalog-cache";
@@ -85,10 +87,11 @@ const APP_CATEGORIES: readonly { id: AppCategory; label: LocaleKey }[] = [
 export const APPS_PREVIEW_COUNT = 48;
 
 type AppDetail = { kind: "native"; definition: NativeAppDefinition } | { kind: "hosted"; app: HostedApp }
-  | { kind: "office"; id: NativeOfficeApp } | { kind: "email" } | { kind: "mcp"; server: McpServerListing };
+  | { kind: "office"; id: NativeOfficeApp } | { kind: "desktop-app"; id: DesktopAppId } | { kind: "email" } | { kind: "mcp"; server: McpServerListing };
 
 const appDetailName = (detail: AppDetail) => detail.kind === "native" ? nativeCliName(detail.definition.name)
   : detail.kind === "hosted" ? detail.app.label : detail.kind === "office" ? t(`nativeOffice.${detail.id}`)
+  : detail.kind === "desktop-app" ? DESKTOP_APPS.find(app => app.id === detail.id)!.name
   : detail.kind === "email" ? t("email.title") : detail.server.name;
 
 
@@ -129,13 +132,14 @@ export function PluginsPanel() {
   const shownClis = cliApps.filter(({ words, instance }) => filter === "local-ai"
     ? !search || words.toLowerCase().includes(search)
     : shown(words, instance?.cliConnected === true, "local-ai"));
+  const shownDesktopApps = DESKTOP_APPS.filter(app => shown(`${app.name} ${app.keywords} ${t("desktopApps.group")} ${t("piAgent.cliApps")}`, false, "local-ai"));
   const ownServers = mcpServers.filter(ownMcpServer);
   const ownServerShown = (server: McpServerListing) => matchesCatalogSearch(`${server.name} ${isRemoteMcpListing(server) ? server.url : [server.command, ...server.args].join(" ")}`, search);
   const connectedCount = HOSTED_MCP_APPS.filter((app) => hostedConnected?.[app.id] === true).length + ownServers.filter(mcpServerConnected).length
     + NATIVE_OFFICE_APPS.filter(id => officeConnected[id] === true).length + Number(emailConnected === true) + cliApps.filter(({ instance }) => instance?.cliConnected === true).length;
   const hasOtherCards = shownHosted.size > 0 || showEmail || shownOffice.length > 0
     || filter === "connected" && ownServers.some((server) => mcpServerConnected(server) && ownServerShown(server));
-  const hasCards = hasOtherCards || shownClis.length > 0;
+  const hasCards = hasOtherCards || shownClis.length > 0 || shownDesktopApps.length > 0;
   const inventoryReady = hostedConnected !== null && emailConnected !== null;
   const empty = connectedInventoryCopy(inventoryReady ? "ready" : "loading");
   const appGrants = useAppGrants({ status: NO_SERVICES, emailConnected, inventoryReady: emailConnected !== null });
@@ -197,17 +201,18 @@ export function PluginsPanel() {
     };
   }, [dispatch]);
 
-  const localAiSection = (shownClis.length > 0 || filter === "local-ai") && <section data-apps-section="apps-local-ai-title" aria-labelledby="apps-local-ai-title" className="flex min-w-0 flex-col gap-5">
+  const localAiSection = (shownClis.length > 0 || shownDesktopApps.length > 0 || filter === "local-ai") && <section data-apps-section="apps-local-ai-title" aria-labelledby="apps-local-ai-title" className="flex min-w-0 flex-col gap-5">
     <h2 id="apps-local-ai-title" className="px-2 text-[14px] font-semibold text-ink">{t("piAgent.cliApps")}</h2>
     {(["cli", "desktop"] as const).map((source) => {
       const apps = shownClis.filter(({ definition }) => definition.source === source);
-      return apps.length > 0 && <div key={source} data-native-app-group={source}>
-        <AppsSection id={`apps-native-${source}-title`} title={t(source === "cli" ? "nativeCli.cliGroup" : "nativeCli.desktopGroup")}>
+      return (apps.length > 0 || source === "desktop" && shownDesktopApps.length > 0) && <div key={source} data-native-app-group={source}>
+        <AppsSection id={`apps-native-${source}-title`} title={t(source === "cli" ? "nativeCli.cliGroup" : "desktopApps.group")}>
           {apps.map(({ definition, instance }) => <NativeCliAppCard key={definition.instanceId} definition={definition} instance={instance} onOpen={() => openDetail({ kind: "native", definition })} />)}
+          {source === "desktop" && shownDesktopApps.map(app => <DesktopAppCard key={app.id} id={app.id} onOpen={() => openDetail({ kind: "desktop-app", id: app.id })} />)}
         </AppsSection>
       </div>;
     })}
-    {shownClis.length === 0 && <div className="flex min-h-40 flex-col items-center justify-center text-center" role="status">
+    {shownClis.length === 0 && shownDesktopApps.length === 0 && <div className="flex min-h-40 flex-col items-center justify-center text-center" role="status">
       <div className="text-[14px] font-medium text-ink">{t("connectors.noAppsFound")}</div>
       <div className="mt-1 text-[13px] text-ink-secondary">{t("connectors.tryDifferentSearch")}</div>
     </div>}
@@ -296,6 +301,7 @@ export function PluginsPanel() {
           {detail.kind === "native" && <NativeCliAppCard key={detail.definition.instanceId} definition={detail.definition} page
             instance={instances.find(instance => instance.instanceId === detail.definition.instanceId && instance.driverKind === detail.definition.driverKind)} onHost={window.ogb?.remoteClient?.active === true} />}
           {detail.kind === "office" && <NativeOfficeCard key={detail.id} id={detail.id} page refreshKey={cardsRefresh} onConnection={(id, connected) => setOfficeConnected(current => current[id] === connected ? current : { ...current, [id]: connected })} />}
+          {detail.kind === "desktop-app" && <DesktopAppCard key={detail.id} id={detail.id} />}
           {detail.kind === "email" && <EmailCard page onConnection={setEmailConnected} />}
           {detail.kind === "hosted" && <McpServersPanel hostedCards={{ page: true, shown: id => id === detail.app.id, onConnections: setHostedConnected, onServers: setMcpServers }} />}
           {detail.kind === "mcp" && <McpServersPanel hostedCards={{ page: true, shown: () => false, onConnections: setHostedConnected,

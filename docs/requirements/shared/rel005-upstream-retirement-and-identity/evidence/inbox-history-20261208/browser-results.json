@@ -1,0 +1,453 @@
+{
+  "passed": true,
+  "browser": "Browser plugin not available; existing Playwright and isolated Chrome",
+  "previewUrl": "http://127.0.0.1:5173/__inbox_history.html",
+  "viewports": [
+    "1440x1050",
+    "430x900"
+  ],
+  "checks": [
+    "bulk read with no inbox rows clears every selected old task and the sidebar count",
+    "failed single read stays unread with a local error; retry clears only that task",
+    "reading original history clears both badges, preserves the main draft, and stays read after reload",
+    "430px history has no horizontal overflow and its continuous-chat action closes the mobile sheet"
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/announcements",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/inbox",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/events",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/window-prefs",
+      "method": "PUT",
+      "body": "{\"values\":{\"appearance.skin\":\"meadow\",\"appearance.onosanMaterial\":\"normal\",\"appearance.font\":\"skin\",\"appearance.chatWidth\":\"standard\",\"general.sendKey\":\"enter\",\"general.notificationSounds\":true,\"appearance.userBubbles\":true,\"appearance.showThreads\":false,\"general.followUp\":\"steer\",\"general.finishedNotifications\":true}}"
+    },
+    {
+      "path": "/api/email",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/live/call",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/bots",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/instances",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/config",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/routines",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/notifications",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/webhooks",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/auth/cli-login",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/limit-resets",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/threads/f24bc35f-c40a-4209-80a3-9c4a038d24f5/job",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/inbox",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/presence/active",
+      "method": "POST",
+      "body": "{\"source\":\"desktop\",\"timeZone\":\"Asia/Shanghai\",\"language\":\"zh\",\"threadId\":\"f24bc35f-c40a-4209-80a3-9c4a038d24f5\"}"
+    },
+    {
+      "path": "/api/inbox",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/threads/c6fdde59-b4c1-4557-829f-4e18769f850b/messages",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/threads/f9b195f7-245e-4209-bf90-c7095fcf1e7f/messages",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/bots/8a58ec4d-5e8c-4f29-8a04-cccee9079969/read",
+      "method": "POST",
+      "body": "{\"threadId\":\"f9b195f7-245e-4209-bf90-c7095fcf1e7f\",\"readVersion\":{\"messageId\":\"232b038a-7504-468e-9902-947f620cafe1\",\"updatedAt\":1796661615810,\"contentHash\":\"dee5fa90ff9b90f88f6029b9ff318b11fa999db10f06879660119394b671d760\"}}"
+    },
+    {
+      "path": "/api/bots/8a58ec4d-5e8c-4f29-8a04-cccee9079969/read",
+      "method": "POST",
+      "body": "{\"threadId\":\"c6fdde59-b4c1-4557-829f-4e18769f850b\",\"readVersion\":{\"messageId\":\"2e9f8943-ea77-47ed-8fb1-3c63d62d2c9f\",\"updatedAt\":1796661615813,\"contentHash\":\"ab05f2719f6a4e900b257ab901134bd635d4c171c6af6e1e14bfead32b7cf87f\"}}"
+    },
+    {
+      "path": "/api/inbox",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/inbox",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/announcements",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/inbox",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/events",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/email",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/live/call",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/bots",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/instances",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/config",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/routines",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/notifications",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/webhooks",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/window-prefs",
+      "method": "PUT",
+      "body": "{\"values\":{\"appearance.skin\":\"meadow\",\"appearance.onosanMaterial\":\"normal\",\"appearance.font\":\"skin\",\"appearance.chatWidth\":\"standard\",\"general.sendKey\":\"enter\",\"general.notificationSounds\":true,\"appearance.userBubbles\":true,\"appearance.showThreads\":false,\"general.followUp\":\"steer\",\"general.finishedNotifications\":true}}"
+    },
+    {
+      "path": "/api/auth/cli-login",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/limit-resets",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/threads/f24bc35f-c40a-4209-80a3-9c4a038d24f5/job",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/inbox",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/presence/active",
+      "method": "POST",
+      "body": "{\"source\":\"desktop\",\"timeZone\":\"Asia/Shanghai\",\"language\":\"zh\",\"threadId\":\"f24bc35f-c40a-4209-80a3-9c4a038d24f5\"}"
+    },
+    {
+      "path": "/api/inbox",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/threads/c6fdde59-b4c1-4557-829f-4e18769f850b/messages",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/bots/8a58ec4d-5e8c-4f29-8a04-cccee9079969/read",
+      "method": "POST",
+      "body": "{\"threadId\":\"c6fdde59-b4c1-4557-829f-4e18769f850b\",\"readVersion\":{\"messageId\":\"2e9f8943-ea77-47ed-8fb1-3c63d62d2c9f\",\"updatedAt\":1796661615813,\"contentHash\":\"ab05f2719f6a4e900b257ab901134bd635d4c171c6af6e1e14bfead32b7cf87f\"}}"
+    },
+    {
+      "path": "/api/threads/c6fdde59-b4c1-4557-829f-4e18769f850b/messages",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/bots/8a58ec4d-5e8c-4f29-8a04-cccee9079969/read",
+      "method": "POST",
+      "body": "{\"threadId\":\"c6fdde59-b4c1-4557-829f-4e18769f850b\",\"readVersion\":{\"messageId\":\"2e9f8943-ea77-47ed-8fb1-3c63d62d2c9f\",\"updatedAt\":1796661615813,\"contentHash\":\"ab05f2719f6a4e900b257ab901134bd635d4c171c6af6e1e14bfead32b7cf87f\"}}"
+    },
+    {
+      "path": "/api/inbox",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/threads/f9b195f7-245e-4209-bf90-c7095fcf1e7f/messages",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/bots/8a58ec4d-5e8c-4f29-8a04-cccee9079969/read",
+      "method": "POST",
+      "body": "{\"threadId\":\"f9b195f7-245e-4209-bf90-c7095fcf1e7f\",\"readVersion\":{\"messageId\":\"232b038a-7504-468e-9902-947f620cafe1\",\"updatedAt\":1796661615810,\"contentHash\":\"dee5fa90ff9b90f88f6029b9ff318b11fa999db10f06879660119394b671d760\"}}"
+    },
+    {
+      "path": "/api/inbox",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/announcements",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/inbox",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/events",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/email",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/live/call",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/bots",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/instances",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/config",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/routines",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/notifications",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/webhooks",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/window-prefs",
+      "method": "PUT",
+      "body": "{\"values\":{\"appearance.skin\":\"meadow\",\"appearance.onosanMaterial\":\"normal\",\"appearance.font\":\"skin\",\"appearance.chatWidth\":\"standard\",\"general.sendKey\":\"enter\",\"general.notificationSounds\":true,\"appearance.userBubbles\":true,\"appearance.showThreads\":false,\"general.followUp\":\"steer\",\"general.finishedNotifications\":true}}"
+    },
+    {
+      "path": "/api/auth/cli-login",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/limit-resets",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/threads/f24bc35f-c40a-4209-80a3-9c4a038d24f5/job",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/inbox",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/presence/active",
+      "method": "POST",
+      "body": "{\"source\":\"desktop\",\"timeZone\":\"Asia/Shanghai\",\"language\":\"zh\",\"threadId\":\"f24bc35f-c40a-4209-80a3-9c4a038d24f5\"}"
+    },
+    {
+      "path": "/api/inbox",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/threads/f9b195f7-245e-4209-bf90-c7095fcf1e7f/messages",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "path": "/api/bots/8a58ec4d-5e8c-4f29-8a04-cccee9079969/read",
+      "method": "POST",
+      "body": "{\"threadId\":\"f9b195f7-245e-4209-bf90-c7095fcf1e7f\",\"readVersion\":{\"messageId\":\"232b038a-7504-468e-9902-947f620cafe1\",\"updatedAt\":1796661615810,\"contentHash\":\"dee5fa90ff9b90f88f6029b9ff318b11fa999db10f06879660119394b671d760\"}}"
+    }
+  ]
+}

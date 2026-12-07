@@ -1,0 +1,69 @@
+{
+  "recordedAt": "2026-12-07T16:46:02.472Z",
+  "timezone": "Asia/Shanghai",
+  "scope": "P0 installation discovery and P1 pending UI only; no account authorization, check-in, Bot tool, routine or Desktop chat capability enabled",
+  "tests": {
+    "success": true,
+    "files": [
+      "scripts/testing/file-size-ratchet.test.ts",
+      "src/locales/native-keys.test.ts",
+      "src/components/DesktopAppCard.dom.test.ts",
+      "src/components/NativeCliSettings.dom.test.ts",
+      "src/components/PluginsPanel.i18n.test.ts",
+      "src/components/PluginsPanel.member.test.ts",
+      "src/components/PluginsPanel.native.test.ts",
+      "src/components/PluginsPanel.test.ts",
+      "server/desktop-apps/discovery.e2e.test.ts",
+      "server/desktop-apps/discovery.test.ts"
+    ],
+    "total": 114,
+    "passed": 114,
+    "failed": 0
+  },
+  "ui": {
+    "passed": true,
+    "combinations": 8,
+    "requests": 48,
+    "mutations": 0
+  },
+  "checks": {
+    "uiTypes": 0,
+    "serverTypes": 0,
+    "lint": 0,
+    "locale": 0,
+    "uiBuild": 0,
+    "serverBuild": 0,
+    "packagedSmoke": 0
+  },
+  "ci": {
+    "areas": [
+      "everything"
+    ],
+    "checks": [
+      "behavior-evals",
+      "browser-driver",
+      "browser-identity",
+      "build",
+      "host-tests",
+      "packaged-server",
+      "release-verification",
+      "ui-smoke",
+      "windows-cua"
+    ]
+  },
+  "sourceHashes": {
+    "shared/desktop-apps.ts": "429c2eece8089da12f754d5b90f9d3ca827812c9dc698070dbc261fdbbae7d42",
+    "server/desktop-apps/discovery.ts": "c31e9626b2d770904ca2ce3c4ec4b4c3bf8369423fb4873cd6f56eee919f9f01",
+    "server/desktop-apps/discovery.test.ts": "a79ff2453490315321938540dd74d3faf16c094a5011713e77e354233d9611db",
+    "server/desktop-apps/discovery.e2e.test.ts": "8014cbff52460d06112e69850aa088fbcb6f353540cea53b3e26ccebf46566c3",
+    "server/routes/desktop-apps.ts": "d4eeeb702fda389b568f012fdca432657d4f2653f05b2f60e5943cc3c7b51c84",
+    "server/routes/table.ts": "d36a820367e2c5770eebf327d445cc8ae90a9b189b717063dd80769d1538c9d9",
+    "src/components/AppCatalogRow.tsx": "87f1b7f79baa144dade20cd9d818790474268a555b3cd93aedeb0adcc168f9cc",
+    "src/components/DesktopAppCard.tsx": "96f4bb7b6592229c83243ad0874fec17662e886dbf6f61af0f42347c72d8f8dc",
+    "src/components/DesktopAppCard.dom.test.ts": "59510b9e7b052e52805db3831424bb16d46e8bd4fbeb38e8a7e8983a40626b0c",
+    "src/components/PluginsPanel.tsx": "3321d01bcade0deeda7e95c41f463a6865a01e3f42c2ff5e073413a483a578f1",
+    "src/components/PluginsPanel.native.test.ts": "71a9f5a6382f2c2900f51c99d481f4e5d07ebbc1264dcef6d1cb12a952980004",
+    "scripts/desktop-apps/probe.ts": "ebb2948a475b7324c6ecfb820240b686b1d61a388c8f43205b67ecfdf015d078",
+    "scripts/smoke-packaged-server.mjs": "ad8970f9655af439bfa0d11d510de5aa923c774f41e8b55bff1526b51d9d2d00"
+  }
+}

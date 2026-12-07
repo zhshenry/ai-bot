@@ -1,0 +1,30 @@
+import { openSync, readSync, closeSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+
+const [archive, expression, fileExpression = '^(?!node_modules/)', radius = '160', destination] = process.argv.slice(2);
+const fd = openSync(archive, 'r');
+const prefix = Buffer.alloc(8); readSync(fd, prefix, 0, 8, 0);
+const length = prefix.readUInt32LE(4), raw = Buffer.alloc(length);
+readSync(fd, raw, 0, length, 8);
+const tree = JSON.parse(raw.subarray(8, 8 + raw.readUInt32LE(4)).toString());
+const pattern = new RegExp(expression, 'g');
+let count = 0;
+const found = [];
+function walk(files, parent = '') {
+  for (const [name, entry] of Object.entries(files)) {
+    const path = parent + name;
+    if (entry.files) { walk(entry.files, path + '/'); continue; }
+    if (entry.unpacked || !new RegExp(fileExpression).test(path) || !/\.(?:c?js|mjs|json)$/.test(path) || entry.size > 60_000_000) continue;
+    const data = Buffer.alloc(entry.size);
+    readSync(fd, data, 0, entry.size, 8 + length + Number(entry.offset));
+    const source = data.toString(); pattern.lastIndex = 0;
+    const matches = [...source.matchAll(pattern)].slice(0, 8);
+    if (!matches.length) continue;
+    count += matches.length;
+    found.push({ path, bytes: entry.size, sha256: createHash('sha256').update(data).digest('hex'), matches: matches.map(m => source.slice(Math.max(0, m.index - Number(radius)), m.index + m[0].length + Number(radius))) });
+  }
+}
+walk(tree.files); closeSync(fd);
+const report = {archive, bytes:statSync(archive).size, count, found};
+if (destination) { const { writeFileSync } = await import('node:fs'); writeFileSync(destination, JSON.stringify(report, null, 2)); console.log(JSON.stringify({destination, count, files:found.length})); }
+else for (const entry of found) console.log(JSON.stringify(entry));

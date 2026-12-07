@@ -5,7 +5,7 @@ import { PHONE_LAYOUT, useMediaQuery } from "@/lib/use-media-query";
 import { openThread } from "@/state/store";
 import { useStoreRef } from "@/state/store-ref";
 import { useStoreSelector } from "@/state/store-select";
-import { closeInbox, doneInboxRow, openInbox, readInboxRow, refreshInbox } from "@/state/inbox";
+import { closeInbox, doneInboxRow, openInbox, readInboxRow, readInboxThread, refreshInbox } from "@/state/inbox";
 import type { CardResponse } from "@/lib/card-answer";
 import { answerThread, closeResponse, type QuickAction } from "./inbox-view";
 import { attentionJumpAction, type AttentionThread } from "../SidebarBotActivity";
@@ -50,8 +50,13 @@ export function useInboxActions(view: InboxView | null) {
 export function useInboxJump() {
   const store = useStoreRef(), dispatch = store.dispatch;
   return useCallback((entry: AttentionThread) => {
+    const bot = entry.kind === "bot" ? store.state().bots.find((one) => one.id === entry.botId) : undefined;
+    if (bot?.mainThreadId && entry.task.threadId !== bot.mainThreadId) {
+      readInboxThread({ kind: "bot", ownerId: bot.id, threadId: entry.task.threadId, name: bot.name, title: entry.task.title, updatedAt: entry.task.updatedAt });
+      return;
+    }
     dispatch(attentionJumpAction(entry));
-  }, [dispatch]);
+  }, [dispatch, store]);
 }
 
 /** The bot a line is from: its face leads the line's card and its colour is on the card's answer. None for a teammate's line. */

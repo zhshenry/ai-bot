@@ -1,0 +1,145 @@
+{
+  "candidate": "833c6be2bf243af6ca83a26a327e57d2831bcf0e",
+  "base": "833c6be2bf243af6ca83a26a327e57d2831bcf0e",
+  "dirty": true,
+  "platform": "win32",
+  "node": "v24.16.0",
+  "arch": "x64",
+  "groups": [],
+  "changedFiles": [
+    "docs/operations/release.md",
+    "docs/requirements/README.md",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/proposal.md",
+    "package.json",
+    "scripts/ci-scope.mjs",
+    "scripts/release/actions-verification.mjs",
+    "scripts/release/preflight.mjs",
+    "scripts/release/preflight.test.ts",
+    "scripts/release/publish.mjs",
+    "scripts/release/release-progress.node-test.mjs",
+    "scripts/release/release.node-test.mjs",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/release-close-recovery-20261207.md",
+    "scripts/release/actions-artifact.mjs",
+    "scripts/release/actions-artifact.node-test.mjs",
+    "scripts/release/close-ci.mjs",
+    "scripts/release/close-evidence.mjs",
+    "scripts/release/close-release.mjs",
+    "scripts/release/close-release.node-test.mjs"
+  ],
+  "startedAt": "2026-12-07T13:05:03.709Z",
+  "status": "passed",
+  "steps": [
+    {
+      "name": "ci-contracts",
+      "command": "pnpm",
+      "args": [
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-07T13:05:03.710Z",
+      "finishedAt": "2026-12-07T13:05:45.517Z"
+    },
+    {
+      "name": "locales",
+      "command": "pnpm",
+      "args": [
+        "i18n:check"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-07T13:05:45.518Z",
+      "finishedAt": "2026-12-07T13:05:45.871Z"
+    },
+    {
+      "name": "model-manifest",
+      "command": "node",
+      "args": [
+        "scripts/check-model-manifest.mjs",
+        "--against",
+        "833c6be2bf243af6ca83a26a327e57d2831bcf0e"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-07T13:05:45.872Z",
+      "finishedAt": "2026-12-07T13:05:46.093Z"
+    },
+    {
+      "name": "contrast",
+      "command": "pnpm",
+      "args": [
+        "check:contrast"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-07T13:05:46.094Z",
+      "finishedAt": "2026-12-07T13:05:46.425Z"
+    },
+    {
+      "name": "lint",
+      "command": "pnpm",
+      "args": [
+        "lint"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-07T13:05:46.425Z",
+      "finishedAt": "2026-12-07T13:05:47.276Z"
+    },
+    {
+      "name": "announcements",
+      "command": "node",
+      "args": [
+        "scripts/check-announcements.mjs",
+        "--against",
+        "833c6be2bf243af6ca83a26a327e57d2831bcf0e"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-07T13:05:47.276Z",
+      "finishedAt": "2026-12-07T13:05:47.593Z"
+    },
+    {
+      "name": "source-guards",
+      "command": "pnpm",
+      "args": [
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "server/turn-prompt-budget.test.ts"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-07T13:05:47.594Z",
+      "finishedAt": "2026-12-07T13:06:29.161Z"
+    },
+    {
+      "name": "release-tools",
+      "command": "node",
+      "args": [
+        "--test",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-07T13:06:29.162Z",
+      "finishedAt": "2026-12-07T13:06:36.787Z"
+    }
+  ],
+  "finishedAt": "2026-12-07T13:06:36.787Z"
+}

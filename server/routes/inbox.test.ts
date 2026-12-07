@@ -13,11 +13,11 @@ function setup(options: Parameters<typeof teamInbox>[0] = {}) {
   const f = teamInbox(options);
   fixtures.push(f);
   const route = createInboxRoutes(f.team);
-  const call = async (method: string, path: string, auth: RequestAuth = session(BEN.email)) => {
+  const call = async (method: string, path: string, auth: RequestAuth = session(BEN.email), body: unknown = {}) => {
     const sent: { status?: number; body?: any } = {};
     const out = await route({
       req: {} as IncomingMessage, res: {} as ServerResponse, url: new URL(path, "http://127.0.0.1"), path, method, auth,
-      readBody: (async () => ({})) as RouteContext["readBody"],
+      readBody: (async () => body) as RouteContext["readBody"],
       json: ((_res: ServerResponse, status: number, body: unknown) => { sent.status = status; sent.body = body; }) as RouteContext["json"],
     });
     return { out, ...sent };
@@ -95,4 +95,15 @@ it("reads every unread line at once for the caller alone, leaves an ask waiting 
 it("has no bulk read off a team", async () => {
   const { call } = setup({ team: false });
   expect(await call("POST", "/api/inbox/read-all")).toMatchObject({ status: 404, body: { errorKey: "serverError.inbox.missing" } });
+});
+
+it("reads only the selected inbox rows, retaining a newly arrived line and rejecting invalid selections", async () => {
+  const { f, call } = setup();
+  f.team.pass("scout", "cleo-private", "Ben", "The selected update");
+  const before = (await call("GET", "/api/inbox")).body.rows;
+  f.team.pass("scout", "cleo-private", "Ben", "A new update after selection");
+  const selected = await call("POST", "/api/inbox/read-all", session(BEN.email), { ids: before.map((row: { id: string }) => row.id) });
+  expect(selected.body.rows.find((row: { text: string }) => row.text === "The selected update").unread).toBe(false);
+  expect(selected.body.rows.find((row: { text: string }) => row.text === "A new update after selection").unread).toBe(true);
+  expect((await call("POST", "/api/inbox/read-all", session(BEN.email), { ids: [1] })).status).toBe(400);
 });

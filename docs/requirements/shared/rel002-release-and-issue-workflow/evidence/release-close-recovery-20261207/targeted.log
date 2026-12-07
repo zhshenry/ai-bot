@@ -1,0 +1,42 @@
+✔ a transport interruption retries after authentication and only verified ZIP bytes enter the cache (287.5197ms)
+✔ changed attempts, sources, digests and permission failures never fall back to cached reports (66.7402ms)
+✔ transient failures stop after three attempts and reauthenticate before each download (6.8176ms)
+✔ a rerun during an interrupted transfer stops recovery before downloading another attempt (5.9056ms)
+✔ owned download processes are stopped on first-byte and stalled-read deadlines, without leaking signed URLs (694.1652ms)
+✔ ZIP paths, case collisions and symlinks are refused before writing evidence (15.1013ms)
+✔ an existing parent junction cannot redirect cache writes outside the workspace (2.5362ms)
+✔ evidence export preserves mixed newlines with an automatic directory rule, and refuses changed originals (72.9619ms)
+✔ closing rejects incomplete upgrade paths, changed published tags, asset identities and attempts (13.4391ms)
+✔ a single documentation commit waits for both predecessors, preserves evidence and atomically updates both branches (4301.4074ms)
+✔ a changed index or working file is blocked before a push and staged source changes cannot hide behind a working revert (1714.7045ms)
+✔ unproven predecessors stop the handoff instead of weakening CI or silently pushing (1786.6131ms)
+✔ cancellation protects another commit and only removes a duplicate already covered by successful CI (0.6208ms)
+✔ closing CI waits for publication then authenticates the actual documentation job without build or eight shards (0.4526ms)
+Transient upload failure for AI-Bot-1.2.3-rc.1-setup.exe; refreshing remote state before retry: TLS handshake timeout
+✔ release progress resumes with its failures intact and rejects candidate or byte drift (16.3344ms)
+✔ an upload accepted before a TLS disconnect is discovered without uploading those bytes again (0.6872ms)
+✔ hash mismatches, public releases and authorization failures are not transport retries (0.3336ms)
+✔ CI proof requires all eight actual shards from one candidate, attempt and runtime (0.6182ms)
+✔ authenticated installation evidence rejects cached bytes, wrong source, channels and skipped steps (0.7002ms)
+✔ upgrade evidence must prove restart into the public accepted bundle (0.1691ms)
+✔ the collector fetches reports from authenticated current-attempt artifacts, and allows an explicitly bound verifier fix (5.3497ms)
+✔ installer-only releases check all four original assets (19.413ms)
+✔ RC installers verify their own versioned GitHub metadata (10.0427ms)
+✔ update metadata cannot name another version or installer even when checksums were recomputed (5.2117ms)
+✔ wrong release tags and unexpected ZIP assets are rejected before any download (3.6493ms)
+RELEASE_DOWNLOAD_OK AI-Bot-1.2.3-setup.exe sha256=15244366c52c4aa0cdcfac9520b508b233a185a616b4bb289ef0b43e54663453
+RELEASE_DOWNLOAD_OK AI-Bot-1.2.3-setup.exe.blockmap sha256=09bc5d492c0a86ac994b1553c3519ef8717b512962c622db47482120ebe0797b
+RELEASE_DOWNLOAD_OK latest.yml sha256=059f871c5abaf17e1a99e8dd287eedbc9de41f2d6078358b1947010775b8d618
+RELEASE_DOWNLOAD_OK SHA256SUMS.txt sha256=6f359c321fd2c5b721148165293b8b8ce837608faca938cf543f0c4381f01a57
+✔ four-asset public downloads verify the accepted bytes and update metadata (24.4554ms)
+✔ publisher refuses an implicit stage before touching GitHub (137.3085ms)
+✔ the publisher CLI defaults to RC and rejects an unrequested formal publication (629.5675ms)
+✔ preparing an installer-only release generates three checksums without a ZIP (80.2102ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7982.733

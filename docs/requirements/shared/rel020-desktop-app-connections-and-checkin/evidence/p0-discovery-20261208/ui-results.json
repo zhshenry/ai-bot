@@ -1,0 +1,377 @@
+{
+  "status": "passed",
+  "browser": "Browser plugin not available; bundled Playwright and owned headless Chrome",
+  "cases": [
+    {
+      "language": "zh",
+      "skin": "daylight",
+      "width": 1280,
+      "apps": [
+        "workbuddy-desktop",
+        "trae-cn-desktop",
+        "qoder-cn-desktop"
+      ],
+      "result": "passed"
+    },
+    {
+      "language": "zh",
+      "skin": "daylight",
+      "width": 430,
+      "apps": [
+        "workbuddy-desktop",
+        "trae-cn-desktop",
+        "qoder-cn-desktop"
+      ],
+      "result": "passed"
+    },
+    {
+      "language": "zh",
+      "skin": "midnight",
+      "width": 1280,
+      "apps": [
+        "workbuddy-desktop",
+        "trae-cn-desktop",
+        "qoder-cn-desktop"
+      ],
+      "result": "passed"
+    },
+    {
+      "language": "zh",
+      "skin": "midnight",
+      "width": 430,
+      "apps": [
+        "workbuddy-desktop",
+        "trae-cn-desktop",
+        "qoder-cn-desktop"
+      ],
+      "result": "passed"
+    },
+    {
+      "language": "en",
+      "skin": "daylight",
+      "width": 1280,
+      "apps": [
+        "workbuddy-desktop",
+        "trae-cn-desktop",
+        "qoder-cn-desktop"
+      ],
+      "result": "passed"
+    },
+    {
+      "language": "en",
+      "skin": "daylight",
+      "width": 430,
+      "apps": [
+        "workbuddy-desktop",
+        "trae-cn-desktop",
+        "qoder-cn-desktop"
+      ],
+      "result": "passed"
+    },
+    {
+      "language": "en",
+      "skin": "midnight",
+      "width": 1280,
+      "apps": [
+        "workbuddy-desktop",
+        "trae-cn-desktop",
+        "qoder-cn-desktop"
+      ],
+      "result": "passed"
+    },
+    {
+      "language": "en",
+      "skin": "midnight",
+      "width": 430,
+      "apps": [
+        "workbuddy-desktop",
+        "trae-cn-desktop",
+        "qoder-cn-desktop"
+      ],
+      "result": "passed"
+    }
+  ],
+  "errors": [],
+  "console": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "url": "http://127.0.0.1:21503/api/phones"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "url": "http://127.0.0.1:21503/api/phones"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "url": "http://127.0.0.1:21503/api/phones"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "url": "http://127.0.0.1:21503/api/phones"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "url": "http://127.0.0.1:21503/api/phones"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "url": "http://127.0.0.1:21503/api/phones"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "url": "http://127.0.0.1:21503/api/phones"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "url": "http://127.0.0.1:21503/api/phones"
+    }
+  ],
+  "failedResponses": [
+    {
+      "url": "http://127.0.0.1:21503/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/phones",
+      "status": 410
+    }
+  ],
+  "desktopRequests": [
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/workbuddy-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/workbuddy-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/trae-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/trae-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/qoder-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/qoder-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/workbuddy-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/workbuddy-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/trae-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/trae-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/qoder-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/qoder-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/workbuddy-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/workbuddy-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/trae-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/trae-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/qoder-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/qoder-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/workbuddy-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/workbuddy-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/trae-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/trae-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/qoder-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/qoder-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/workbuddy-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/workbuddy-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/trae-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/trae-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/qoder-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/qoder-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/workbuddy-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/workbuddy-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/trae-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/trae-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/qoder-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/qoder-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/workbuddy-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/workbuddy-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/trae-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/trae-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/qoder-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/qoder-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/workbuddy-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/workbuddy-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/trae-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/trae-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/qoder-cn-desktop",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:21503/api/desktop-apps/qoder-cn-desktop",
+      "method": "GET"
+    }
+  ],
+  "screenshots": [
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\rel020-20261208\\final\\zh-1280-workbuddy.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\rel020-20261208\\final\\zh-430-workbuddy.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\rel020-20261208\\final\\en-1280-workbuddy.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\rel020-20261208\\final\\en-430-workbuddy.png"
+  ],
+  "fixture": {
+    "url": "http://127.0.0.1:21503",
+    "pid": 42824,
+    "dataDir": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-UZRcmr",
+    "logPath": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796660943496-77848.log"
+  }
+}

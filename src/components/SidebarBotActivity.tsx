@@ -1,4 +1,4 @@
-import { BellDot, CircleAlert, Clock3, Loader2, Pin, type LucideIcon } from "lucide-react";
+import { BellDot, CheckCheck, CircleAlert, Clock3, Loader2, Pin, type LucideIcon } from "lucide-react";
 import type { Dispatch } from "react";
 import type { Action, AppState, Bot, Group, Task } from "@/state/store";
 import { cn } from "@/lib/cn";
@@ -185,12 +185,14 @@ export function crossBotPinnedThreads(bots: Bot[], groups: Group[], queued: Reco
       : { kind: "bot", botId: botId!, botName: botName!, task });
 }
 
-export function AttentionThreadRows({ entries, onJump, inset = false, unreadDot = false, current }: {
+export function AttentionThreadRows({ entries, onJump, inset = false, unreadDot = false, current, onRead, reading }: {
   entries: AttentionThread[]; onJump: (entry: AttentionThread) => void; inset?: boolean;
   /** Mark an unread conversation with a dot and a heavier title, the way the Inbox's own rows are marked. */
   unreadDot?: boolean;
   /** The conversation the chat window has open, marked like a selected sidebar row. */
   current?: OpenThread;
+  onRead?: (entry: AttentionThread) => void;
+  reading?: ReadonlySet<string>;
 }) {
   return <>
     {entries.map((entry) => {
@@ -199,17 +201,24 @@ export function AttentionThreadRows({ entries, onJump, inset = false, unreadDot 
       const label = t("attention.item", { title: entry.task.title, name, status });
       const unread = unreadDot && entry.task.unread === true;
       const open = isOpenThread(entry, current);
-      return <button key={`${entry.kind}-${entry.kind === "bot" ? entry.botId : entry.groupId}-${entry.task.threadId}`} type="button" aria-label={label} title={label}
+      return <div key={`${entry.kind}-${entry.kind === "bot" ? entry.botId : entry.groupId}-${entry.task.threadId}`} className="group flex min-w-0 items-center">
+      <button type="button" data-inbox-thread={entry.task.threadId} aria-label={label} title={label}
         aria-current={open ? "page" : undefined} data-open-thread={open || undefined}
         onClick={() => onJump(entry)}
-        className={cn("flex w-full items-center gap-2.5 text-left text-[13px] text-ink hover:bg-menu-hover", inset ? "rounded-md px-2 py-1.5" : "px-3.5 py-2", open && openThreadRow)}>
+        className={cn("flex w-full min-w-0 flex-1 items-center gap-2.5 text-left text-[13px] text-ink hover:bg-menu-hover", inset ? "rounded-md px-2 py-1.5" : "px-3.5 py-2", open && openThreadRow)}>
         <Icon size={inset ? 16 : 15} aria-hidden="true" className={cn("shrink-0", colorClass)} />
         <span className="min-w-0 flex-1">
           <span className={cn("block truncate", unread && "font-medium text-ink")}>{entry.task.title}</span>
           <span className="block truncate text-[12px] leading-4 text-ink-secondary">{name} · {status}</span>
         </span>
         {unread && <span data-attention-unread-dot aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-accent" />}
-      </button>;
+      </button>
+      {unread && onRead && <button type="button" data-inbox-read-thread={entry.task.threadId} aria-label={t("inbox.history.markRead")} title={t("inbox.history.markRead")}
+        disabled={reading?.has(entry.task.threadId)} onClick={() => onRead(entry)}
+        className="me-1 flex size-7 shrink-0 items-center justify-center rounded-md text-ink-secondary opacity-0 hover:bg-menu-hover hover:text-ink group-hover:opacity-100 group-focus-within:opacity-100 disabled:opacity-40 pointer-coarse:size-9 pointer-coarse:opacity-100">
+        <CheckCheck size={15} aria-hidden="true" />
+      </button>}
+      </div>;
     })}
   </>;
 }

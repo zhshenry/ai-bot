@@ -86,7 +86,7 @@ it("opens native and direct MCP apps without requesting the Composio catalog, in
   expect(host.querySelectorAll('[data-native-app-group="desktop"] [data-native-cli]')).toHaveLength(4);
   expect([...host.querySelectorAll('[data-apps-grid] h2, [data-apps-grid] h3')].map(heading => heading.textContent)).toEqual([
     t("apps.filter.company"), t("apps.filter.travel"), t("apps.filter.food"), t("apps.filter.email"), t("apps.category.developerTools"),
-    t("piAgent.cliApps"), t("nativeCli.cliGroup"), t("nativeCli.desktopGroup"),
+    t("piAgent.cliApps"), t("nativeCli.cliGroup"), t("desktopApps.group"),
   ]);
   expect(host.querySelector('[data-office-app="welink"]')?.closest("section")?.getAttribute("aria-labelledby")).toBe("apps-category-company-title");
   expect(host.querySelector('[data-office-app="weclaw"]')?.closest("section")?.getAttribute("aria-labelledby")).toBe("apps-category-company-title");

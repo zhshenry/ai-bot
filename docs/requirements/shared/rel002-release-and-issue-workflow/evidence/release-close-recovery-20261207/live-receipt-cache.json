@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "results": [
+    {
+      "runId": 47786297242,
+      "attempt": 1,
+      "candidate": "f9d2c939c977e918e0447091bbdc4e1f7b5b1243",
+      "artifactId": 16045645756,
+      "digest": "sha256:afa489f59b113aee9fc42fba7b1832dbec11a443fe277d38ddbd62c21fd74198",
+      "installedBundleSha256": "d6762447e1f65a5f292b27c098e9cbe1ceb5c9b2f31d87cdb2cb89781b4844d3",
+      "downloads": 1,
+      "authenticatedReads": 12,
+      "milliseconds": 35244
+    },
+    {
+      "runId": 47786297242,
+      "attempt": 1,
+      "candidate": "f9d2c939c977e918e0447091bbdc4e1f7b5b1243",
+      "artifactId": 16045645756,
+      "digest": "sha256:afa489f59b113aee9fc42fba7b1832dbec11a443fe277d38ddbd62c21fd74198",
+      "installedBundleSha256": "d6762447e1f65a5f292b27c098e9cbe1ceb5c9b2f31d87cdb2cb89781b4844d3",
+      "downloads": 0,
+      "authenticatedReads": 8,
+      "milliseconds": 20328
+    }
+  ]
+}

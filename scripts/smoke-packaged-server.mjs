@@ -174,6 +174,22 @@ if (listening) {
 }
 
 let proxyReport = null;
+let desktopAppsReport = null;
+if (listening) {
+  try {
+    for (const id of ["workbuddy-desktop", "trae-cn-desktop", "qoder-cn-desktop"]) {
+      const url = `http://127.0.0.1:${port}/api/desktop-apps/${id}`;
+      const response = await fetch(url, { signal: AbortSignal.timeout(5_000) });
+      assert.equal(response.status, 200); assert.equal(response.headers.get("cache-control"), "no-store");
+      const value = await response.json();
+      assert.equal(value.id, id); assert.deepEqual(value.installations, []);
+      assert.deepEqual(Object.keys(value).sort(), ["id", "installations", "supported"]);
+      const mutation = await fetch(url, { method: "POST", headers: { origin: `http://127.0.0.1:${port}` }, signal: AbortSignal.timeout(5_000) });
+      assert.equal(mutation.status, 405);
+    }
+    desktopAppsReport = { ok: true };
+  } catch (error) { desktopAppsReport = { ok: false, error: String(error) }; }
+}
 try {
   const { stdout } = await promisify(execFile)(process.execPath, [probe], { cwd: staging, env: fixtureEnv });
   proxyReport = JSON.parse(stdout);
@@ -314,7 +330,8 @@ if (listening) {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ password: "packaged-fixture-password-only" }), signal: AbortSignal.timeout(15_000),
     });
-    serviceTrustReport = { serving, healthStatus, exportStatus: mutation.status };
+    const desktop = await fetch(`http://127.0.0.1:${servicePort}/api/desktop-apps/workbuddy-desktop`, { signal: AbortSignal.timeout(5_000) });
+    serviceTrustReport = { serving, healthStatus, exportStatus: mutation.status, desktopStatus: desktop.status };
   } catch (error) {
     serviceTrustReport = { error: String(error) };
   } finally {
@@ -480,6 +497,11 @@ if (!proxyReport || proxyReport.error || proxyReport.missing.length > 0) {
   process.exit(1);
 }
 
+if (!desktopAppsReport?.ok) {
+  console.error("packaged Desktop app discovery failed its read-only contract:", desktopAppsReport);
+  process.exit(1);
+}
+
 if (browserBundle && (browserReport?.error || browserReport?.browserEngine?.kind !== "engine" ||
   browserReport.browserEngine.version !== browserSpec.engine.version || browserReport.browserEnabled !== true)) {
   console.error("The fresh-home packaged server did not discover its browser bundle with browser access on by default:");
@@ -514,7 +536,7 @@ if (!backupReport?.ok) {
   process.exit(1);
 }
 if (!serviceTrustReport || serviceTrustReport.error || serviceTrustReport.serving !== true ||
-  serviceTrustReport.healthStatus !== 200 || serviceTrustReport.exportStatus !== 403) {
+  serviceTrustReport.healthStatus !== 200 || serviceTrustReport.exportStatus !== 403 || serviceTrustReport.desktopStatus !== 403) {
   console.error("the packaged server's loopback trust gate did not hold at service trust:", serviceTrustReport);
   process.exit(1);
 }
@@ -522,8 +544,9 @@ console.log(`packaged server started with no node_modules in reach (port ${port}
 console.log(`all ${count} spawned proxy paths resolve inside the packaged server dir ✓`);
 console.log("packaged MCP stdio server reached the API and flushed its final frames ✓");
 console.log("packaged ai-bot doctor and bots answered from the bundle ✓");
+console.log("packaged Desktop app discovery: three isolated reads and refused mutations ✓");
 console.log("packaged backup worker exported an encrypted archive ✓");
-console.log("packaged loopback trust gate: health serves, a public mutation is refused at service trust ✓");
+console.log("packaged loopback trust gate: health serves; a public mutation and private Desktop paths are refused at service trust ✓");
 if (launcherReport) console.log("packaged container launcher ran the server as its child and stopped it cleanly ✓");
 if (desktopEntryReport) console.log(`packaged desktop entry started the server twice on its compile cache (${desktopEntryReport.starts[0].cached.length} entries) ✓`);
 if (layerShipped) console.log("packaged server found its enterprise layer inside the server dir ✓");

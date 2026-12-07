@@ -358,18 +358,18 @@ export async function github(path) {
   return response.json();
 }
 
-const ciRuns = async (sha) => (await github(`/actions/workflows/ci.yml/runs?head_sha=${sha}&per_page=100`)).workflow_runs;
+const ciRuns = async (sha, read = github) => (await read(`/actions/workflows/ci.yml/runs?head_sha=${sha}&per_page=100`)).workflow_runs;
 
 /** Did the commit before this push get a green CI run of its own? Main keeps
  * one run going and one waiting, and a push replaces the waiting run: if the
  * previous commit's run was replaced, its changes were never tested, so this
  * push must run main's checks even when its own diff is docs or a version. */
-async function previousCommitGreen(sha) {
-  for (const run of await ciRuns(sha)) {
+export async function previousCommitGreen(sha, read = github) {
+  for (const run of await ciRuns(sha, read)) {
     if (!["push", "merge_group", ...FULL_LANE_EVENTS].includes(run.event)
       || run.status !== "completed" || run.conclusion !== "success") continue;
     if (run.event !== "workflow_dispatch") return true;
-    const { jobs } = await github(`/actions/runs/${run.id}/jobs?per_page=100`);
+    const { jobs } = await read(`/actions/runs/${run.id}/jobs?per_page=100`);
     const expected = vitestMatrix(ALL_OS).include.map(({ os, part }) => `vitest (${os}, ${part})`);
     if (["CI", ...expected].every((name) => jobs.some((job) => job.name === name && job.conclusion === "success"))) return true;
   }

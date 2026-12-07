@@ -1,0 +1,43 @@
+{
+  "recordedAt": "2026-12-07T16:46:02.472Z",
+  "timezone": "Asia/Shanghai",
+  "scope": "Read-only installation metadata, not authorization or active process selection",
+  "apps": [
+    {
+      "id": "workbuddy-desktop",
+      "supported": true,
+      "installations": [
+        {
+          "executable": "%LOCALAPPDATA%\\Programs\\WorkBuddy\\versions\\5.12.2\\WorkBuddy-app.exe",
+          "version": "5.12.2",
+          "versionSource": "directory"
+        }
+      ]
+    },
+    {
+      "id": "trae-cn-desktop",
+      "supported": true,
+      "installations": [
+        {
+          "executable": "%LOCALAPPDATA%\\Programs\\Trae CN\\Trae CN.exe",
+          "version": "3.4.25",
+          "versionSource": "product"
+        }
+      ]
+    },
+    {
+      "id": "qoder-cn-desktop",
+      "supported": true,
+      "installations": [
+        {
+          "executable": "%LOCALAPPDATA%\\Programs\\Qoder CN\\.qoder-versions\\0.6.1\\Qoder CN.exe",
+          "version": "0.6.1",
+          "versionSource": "directory"
+        },
+        {
+          "executable": "%LOCALAPPDATA%\\Programs\\Qoder CN\\Qoder CN.exe"
+        }
+      ]
+    }
+  ]
+}

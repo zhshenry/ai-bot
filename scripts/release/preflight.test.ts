@@ -56,3 +56,9 @@ it("fails when a listed test disappears rather than silently letting Vitest matc
     run() { called = true; } })).toThrow(/Preflight test is missing/);
   expect(called).toBe(false);
 });
+
+it("always runs receipt recovery and close handoff regressions, even for documentation changes", () => {
+  expect(preflightSteps(["docs/qa.md"]).find(step => step.name === "release-tools")!.args).toEqual(expect.arrayContaining([
+    "scripts/release/actions-artifact.node-test.mjs", "scripts/release/close-release.node-test.mjs",
+  ]));
+});

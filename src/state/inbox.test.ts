@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { InboxView } from "../../shared/inbox";
 import { inboxView, messageRow } from "@/testing/inbox-fixture";
 import { api } from "./api";
-import { currentInbox, doneInboxRow, readInboxRow, refreshInbox, setInboxView } from "./inbox";
+import { currentInbox, doneInboxRow, markAllInboxRead, readInboxRow, refreshInbox, setInboxView } from "./inbox";
 
 vi.mock("./api", () => ({ api: vi.fn() }));
 
@@ -43,6 +43,16 @@ it("keeps Done when the read sent before it answers last", async () => {
   await reply(0, inboxView([{ ...messageRow, unread: false }]));
   expect(currentInbox()?.rows[0]).toMatchObject({ tab: "done", unread: false });
   expect(requests.map((request) => request.path)).toEqual(["/api/inbox/line-message/read", "/api/inbox/line-message/done"]);
+});
+
+it("keeps unread until a selected bulk read is saved and retains the mark on failure", async () => {
+  const marking = markAllInboxRead();
+  expect(currentInbox()?.rows[0]?.unread).toBe(true);
+  expect(vi.mocked(api).mock.calls.at(-1)?.[1]?.body).toBe(JSON.stringify({ ids: [messageRow.id] }));
+  await fail(0);
+  expect(await marking).toBe(false);
+  expect(currentInbox()?.rows[0]?.unread).toBe(true);
+  await fail(1);
 });
 
 it("drops a list read before Done, whichever answers first", async () => {

@@ -17,7 +17,7 @@ export interface InboxRouteDeps {
 /** GET /api/inbox: this viewer's inbox as its panel lists it. GET /api/inbox/count: how many of its lines wait on them. POST /api/inbox/read-all: all of its lines read, and POST /api/inbox/<line>/read and /done: one of its
  * lines read, or news they need nothing more from; each answers with the inbox as it lists them now. */
 export function createInboxRoutes(deps: InboxRouteDeps): RouteHandler {
-  return async ({ res, path, method, auth, json }) => {
+  return async ({ req, res, path, method, auth, json, readBody }) => {
     if (path === "/api/inbox") {
       if (method !== "GET") return json(res, 405, { error: "method not allowed" });
       const view = deps.view(auth);
@@ -30,7 +30,14 @@ export function createInboxRoutes(deps: InboxRouteDeps): RouteHandler {
     }
     if (path === "/api/inbox/read-all") {
       if (method !== "POST") return json(res, 405, { error: "method not allowed" });
-      if (deps.markAllRead(auth) === null) return json(res, 404, { ...userError("serverError.inbox.missing") });
+      const body = await readBody(req);
+      if (body?.ids !== undefined) {
+        if (!Array.isArray(body.ids) || !body.ids.every((id: unknown) => typeof id === "string")) return json(res, 400, { error: "ids must be an array of inbox line ids" });
+        const before = deps.view(auth);
+        if (!before) return json(res, 404, { ...userError("serverError.inbox.missing") });
+        const ids = new Set(body.ids);
+        for (const row of before.rows) if (row.unread && ids.has(row.id)) deps.markRead(auth, row.id);
+      } else if (deps.markAllRead(auth) === null) return json(res, 404, { ...userError("serverError.inbox.missing") });
       const view = deps.view(auth);
       return view ? json(res, 200, view) : json(res, 404, { ...userError("serverError.inbox.missing") });
     }

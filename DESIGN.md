@@ -127,6 +127,7 @@ Group catalog rows under headings matching the category tabs and their order.
 Hide empty groups after filtering or searching. Keep CLI and Desktop as
 subgroups of Local AI applications; custom connected MCP servers form the
 last group. Grouping reuses the existing connection inventory and detail flow.
+The Desktop subgroup is labeled Desktop apps (桌面应用). WorkBuddy, TRAE CN and Qoder CN have pending setup rows and read-only installation details. Detection checks the executable and application package, excludes pending updates and keeps all discovered sources visible. These rows expose no Connect action, Bot grant or model instance until their authorization and capabilities are verified; they do not increase the connected count.
 Gmail is a separate official Google MCP card under Email, using its bundled
 brand icon. Connect reveals the Google setup guide, Client ID and masked
 client secret fields; authorization opens Google's browser consent flow.

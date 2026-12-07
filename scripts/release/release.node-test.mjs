@@ -71,7 +71,7 @@ test("the publisher CLI defaults to RC and rejects an unrequested formal publica
     const { directory, files } = fixture(t, version), project = join(directory, "project"), tooling = join(project, "scripts/release"), release = join(project, "release");
     mkdirSync(tooling, { recursive: true }); mkdirSync(release, { recursive: true }); mkdirSync(join(project, "node_modules"));
     for (const file of files) copyFileSync(join(directory, file), join(release, file));
-    for (const file of ["publish.mjs", "release-assets.mjs", "release-version.mjs", "promote-release.mjs", "release-progress.mjs", "actions-verification.mjs"]) copyFileSync(fileURLToPath(new URL("./" + file, import.meta.url)), join(tooling, file));
+    for (const file of ["publish.mjs", "release-assets.mjs", "release-version.mjs", "promote-release.mjs", "release-progress.mjs", "actions-verification.mjs", "actions-artifact.mjs"]) copyFileSync(fileURLToPath(new URL("./" + file, import.meta.url)), join(tooling, file));
     for (const file of ["electron-builder.yml", "electron-builder.release.yml"]) copyFileSync(fileURLToPath(new URL("../../" + file, import.meta.url)), join(project, file));
     cpSync(dirname(createRequire(import.meta.url).resolve("yaml/package.json")), join(project, "node_modules/yaml"), { recursive: true });
     writeFileSync(join(project, "package.json"), JSON.stringify({ name: "ai-bot", version }));

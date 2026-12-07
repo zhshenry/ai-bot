@@ -2,6 +2,7 @@ import { z } from "zod";
 import { routeRunOwners, type Actor, type RouteRunOwners } from "../host/run-owner.ts";
 import type { ResolvedSender, RoomTaskCreateResponse, RoomTaskUpdateResponse, RoomUpdateResponse, WireGroup } from "../../shared/wire.ts";
 import { admit } from "../admission.ts";
+import { matchesThreadReadVersion, threadReadVersion } from "../thread-read-version.ts";
 import {
   cancelChannelMessage,
   channelQueueItem,
@@ -50,7 +51,7 @@ export interface ChannelRouteDeps {
   runActor?(auth: RequestAuth): Actor;
   store: Pick<Store,
     | "group" | "groupTaskByThread" | "bot" | "switchGroupTask" | "patchGroupTask" | "patchGroup" | "markGroupThreadUnread" | "messagesFor" | "groupTasks" | "deleteGroupTasks" | "deleteGroup"
-    | "createGroupTask" | "forkGroupTask" | "appendMessage">;
+    | "createGroupTask" | "forkGroupTask" | "appendMessage" | "activePath" | "botByThread" | "groupByThread">;
   cfg: Pick<AppConfig, "budgets">;
   /** What people's lines are called in this conversation (replies.ts PersonName). */
   userName(threadId: string): PersonName;
@@ -306,6 +307,9 @@ export function createChannelRoutes(deps: ChannelRouteDeps): RouteHandler {
         ? threadId !== room.threadId
         : !store.groupTaskByThread(room.id, threadId))) {
         return json(res, 404, { error: "no such channel task" });
+      }
+      if (body?.readVersion !== undefined && !matchesThreadReadVersion(body.readVersion, threadReadVersion(store, threadId))) {
+        return json(res, 409, { error: "New content arrived. Refresh before marking this conversation as read.", errorKey: "inbox.history.changed" });
       }
       sawThread(threadId);
       deps.threadRead?.(auth, threadId);

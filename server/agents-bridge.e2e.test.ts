@@ -26,7 +26,7 @@ it.each(["chat", "room"])("discovers and executes deferred Pi tools by default i
     const evidence = JSON.parse(readFileSync(join(fixture.info.dataDir, "room-plan.json.evidence.jsonl"), "utf8").trim());
     expect(evidence.evidence.map((entry: any) => entry.event.ok)).toEqual([true, true]);
     expect(evidence.evidence[0].event.output).toContain("trigger_info");
-    expect(JSON.stringify(trace.prompt)).toContain("search for unlisted AI Bot tools with find_tool");
+    expect(JSON.stringify(trace.prompt)).toContain("find unlisted AI Bot tools by name/task, read their schemas");
   } finally { await fixture.close(); }
 }, 90_000);
 

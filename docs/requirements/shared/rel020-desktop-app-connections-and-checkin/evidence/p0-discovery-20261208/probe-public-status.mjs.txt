@@ -1,0 +1,16 @@
+import { writeFileSync, mkdirSync } from 'node:fs';
+const endpoints = [
+  { provider:'workbuddy', url:'https://www.workbuddy.cn/v2/billing/meter/checkin-activity-status', method:'POST', body:{} },
+  { provider:'trae', url:'https://api.trae.cn/trae/api/v2/ug/checkin_credits/status', method:'POST', body:{req_source:1} },
+  { provider:'qoder', url:'https://openapi.qoder.com.cn/sash/api/v1/me/campaigns', method:'GET' },
+];
+const results = await Promise.all(endpoints.map(async endpoint => {
+  try {
+    const response = await fetch(endpoint.url, {method:endpoint.method,headers:{accept:'application/json',...(endpoint.body?{'content-type':'application/json'}:{})},...(endpoint.body?{body:JSON.stringify(endpoint.body)}:{}),redirect:'error',signal:AbortSignal.timeout(12000)});
+    let value; try { value=await response.json(); } catch { value=null; }
+    return {...endpoint,body:undefined,status:response.status,applicationCode:value?.code??value?.Code??value?.error?.code??null,authenticated:false};
+  } catch (error) { return {...endpoint,body:undefined,error:error.name,authenticated:false}; }
+}));
+mkdirSync('.aibot-scratch/verify-evidence/rel020-20261208',{recursive:true});
+const report={checkedAt:new Date().toISOString(),scope:'Unauthenticated status endpoints only; no cookies, tokens, login, claims or retries. Reachability is not a valid account/activity result.',results};
+writeFileSync('.aibot-scratch/verify-evidence/rel020-20261208/public-status.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));

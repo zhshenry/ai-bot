@@ -1,0 +1,19 @@
+
+Error: Cannot find module '../dist/codebuddy'
+Require stack:
+- C:\Users\henry\AppData\Local\Programs\WorkBuddy\versions\5.12.2\resources\app.asar.unpacked\cli\bin\codebuddy
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1500:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1071:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1095:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1116:12)
+    at Module._load (node:internal/modules/cjs/loader:1285:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.require (node:internal/modules/cjs/loader:1600:12)
+    at require (node:internal/modules/helpers:153:16)
+    at C:\Users\henry\AppData\Local\Programs\WorkBuddy\versions\5.12.2\resources\app.asar.unpacked\cli\bin\codebuddy:341:17
+    at Object.<anonymous> (C:\Users\henry\AppData\Local\Programs\WorkBuddy\versions\5.12.2\resources\app.asar.unpacked\cli\bin\codebuddy:349:3) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'C:\\Users\\henry\\AppData\\Local\\Programs\\WorkBuddy\\versions\\5.12.2\\resources\\app.asar.unpacked\\cli\\bin\\codebuddy'
+  ]
+}

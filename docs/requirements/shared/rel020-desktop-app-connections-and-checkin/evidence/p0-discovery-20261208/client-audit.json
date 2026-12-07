@@ -1,0 +1,45 @@
+{
+  "recordedAt": "2026-12-07T16:46:02.472Z",
+  "scope": "Static vendor program files only. No credential or conversation files read.",
+  "workbuddyDeveloperApp": "User confirmed none registered",
+  "observedQoderRunningSource": "%LOCALAPPDATA%/Programs/Qoder CN/.qoder-versions/0.6.1/Qoder CN.exe",
+  "qoderPendingUpdate": "%LOCALAPPDATA%/Programs/Qoder CN/.qoder-versions/0.6.2/resources/app.asar.qoder-pending",
+  "entries": [
+    {
+      "probe": "workbuddy-current-sms-all.json",
+      "path": "renderer/assets/esm-Djh0QnwX.js",
+      "bytes": 3489309,
+      "sha256": "178568f75f405a6643f3de2fecd160cb5bce003881a7b0c3bfd7c29c5bdc74cb",
+      "matchedFragments": 8
+    },
+    {
+      "probe": "workbuddy-current-checkin.json",
+      "path": "main/account.js",
+      "bytes": 459087,
+      "sha256": "8794f4920fb3778d944982b395aaaa2584efe015888a315f1bb85b1d16da0530",
+      "matchedFragments": 3
+    },
+    {
+      "probe": "workbuddy-current-checkin.json",
+      "path": "renderer/assets/common-BwL-a6Gm.js",
+      "bytes": 383388,
+      "sha256": "8545ba8653c0f16ff2f573c33544af15a1c51a2cf210dab260d5d4261281bbd9",
+      "matchedFragments": 2
+    },
+    {
+      "probe": "workbuddy-current-checkin.json",
+      "path": "renderer/assets/common-Cj26O7CZ.js",
+      "bytes": 6962450,
+      "sha256": "88fb4764918367036f782fdcadda47051a0f95104d299c9080e8909bf87a3a9d",
+      "matchedFragments": 2
+    },
+    {
+      "probe": "qoder-current-auth.json",
+      "path": "out/main/electronMain.js",
+      "bytes": 14110975,
+      "sha256": "45361b6b6b9de8f06c853b835016e5912141b892ca1339cff4668b4cf09cabfb",
+      "matchedFragments": 1
+    }
+  ],
+  "limits": "Static fragments and unauthenticated status endpoints do not prove valid account/activity or Desktop control. WorkBuddy CLI help under isolated HOME failed standalone Node module resolution."
+}

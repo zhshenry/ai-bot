@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-08",
+  "generator": "built-in image_gen",
+  "status": "static design only; not runtime verification",
+  "assets": [
+    {
+      "file": "model-budget-settings.png",
+      "source": "C:/Users/henry/.codex/generated_images/01a234a3-382b-7a71-a36f-95d5b503baad/exec-3e92adec-fd75-4611-9801-2080253395f6.png",
+      "target": [
+        1906,
+        1478
+      ],
+      "width": 1424,
+      "height": 1105,
+      "bytes": 1181614,
+      "sha256": "8306b8ac09cda9bd8af192a5a65bc67c746fa8c566de31957e0f92677ff76da2"
+    },
+    {
+      "file": "conversation-budget.png",
+      "source": "C:/Users/henry/.codex/generated_images/01a234a3-382b-7a71-a36f-95d5b503baad/exec-ee4e9ca1-762c-4d53-8f8d-23908774bf0b.png",
+      "target": [
+        1440,
+        1080
+      ],
+      "width": 1448,
+      "height": 1086,
+      "bytes": 1319554,
+      "sha256": "c4d5a304c266fa64dce6155d94d3d0f29df58264f8d6530d9d8d518db4bab8a8"
+    },
+    {
+      "file": "known-capacity-exceeded.png",
+      "source": "C:/Users/henry/.codex/generated_images/01a234a3-382b-7a71-a36f-95d5b503baad/exec-e3c72e91-46d4-41d6-8266-73c090208748.png",
+      "target": [
+        1906,
+        1478
+      ],
+      "width": 1424,
+      "height": 1104,
+      "bytes": 1556099,
+      "sha256": "f60352f9b35430dba023822b58faf534b433cc3584ab7a3d4485b891a29337a4"
+    },
+    {
+      "file": "model-budget-settings-simple.png",
+      "source": "C:/Users/henry/.codex/generated_images/01a234a3-382b-7a71-a36f-95d5b503baad/exec-ac9cdf5f-0e63-4830-8865-5ed0b2741e39.png",
+      "target": [
+        1906,
+        1478
+      ],
+      "width": 1424,
+      "height": 1105,
+      "bytes": 1590209,
+      "sha256": "780377f8283000f24f646d864dfc938ff2417f063c8a31546f650717e2f277e9"
+    }
+  ],
+  "referenceSettings": "reference-settings.png",
+  "referenceChat": "../../rel016-context-compaction-fidelity/evidence/context-summary-divider-20261205/summary-collapsed.png",
+  "supersededErrorDraft": "C:/Users/henry/.codex/generated_images/01a234a3-382b-7a71-a36f-95d5b503baad/exec-d1f08146-aad6-41f3-85b7-ac0a3398ce5a.png",
+  "current": "model-budget-settings-simple.png",
+  "revision": "Model-only budget; all conversations follow configured model; no conversation override",
+  "supersededSimpleDraft": "C:/Users/henry/.codex/generated_images/01a234a3-382b-7a71-a36f-95d5b503baad/exec-66881031-2fb8-4d82-be3e-7f3723338ab7.png",
+  "previousDesignStatus": "Preserved as history; conversation-level budget editor withdrawn"
+}

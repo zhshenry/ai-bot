@@ -355,14 +355,14 @@ describe("shared sentences", () => {
   it("configuration prompts follow actual applied or pending results without elevating another bot", () => {
     expect(PROFILE_PROMPT).toContain("propose_profile");
     for (const prompt of [PROFILE_PROMPT, LEARN_PROMPT]) {
-      expect(prompt).toContain("continue the requested work without asking for another confirmation");
+      expect(prompt).toContain("Continue without reconfirming");
       expect(prompt).toContain("Never claim success before an applied result");
       expect(prompt).toContain("Full Access does not grant another bot broader permissions");
       expect(prompt).not.toContain("nothing changes until the user confirms");
     }
     // Skills and profile apply at every level.
     for (const prompt of [PROFILE_PROMPT, LEARN_PROMPT]) {
-      expect(prompt).toContain("applies immediately at every access level and the person sees it with an Undo");
+      expect(prompt).toContain("apply immediately at every access level, with Undo");
       expect(prompt).toContain("Only a pending result (a Cloud conversation its owner did not drive) waits for the owner");
       expect(prompt).not.toContain("may wait for the person");
     }
