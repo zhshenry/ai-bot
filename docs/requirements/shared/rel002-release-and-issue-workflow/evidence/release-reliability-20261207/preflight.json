@@ -1,0 +1,167 @@
+{
+  "candidate": "eca0073dc8a83aadccd8d1ec33627402a0fdb9b1",
+  "base": "a39f0a66b2706a9d7428aab59917cbd99371490e",
+  "dirty": false,
+  "platform": "win32",
+  "node": "v24.22.3",
+  "arch": "x64",
+  "groups": [
+    "permissions",
+    "files",
+    "budget"
+  ],
+  "changedFiles": null,
+  "startedAt": "2026-12-07T04:04:13.629Z",
+  "status": "passed",
+  "steps": [
+    {
+      "name": "ci-contracts",
+      "command": "pnpm",
+      "args": [
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "--reporter=default",
+        "--reporter=github-actions"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-07T04:04:13.630Z",
+      "finishedAt": "2026-12-07T04:04:55.620Z"
+    },
+    {
+      "name": "locales",
+      "command": "pnpm",
+      "args": [
+        "i18n:check"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-07T04:04:55.620Z",
+      "finishedAt": "2026-12-07T04:04:56.121Z"
+    },
+    {
+      "name": "model-manifest",
+      "command": "node",
+      "args": [
+        "scripts/check-model-manifest.mjs",
+        "--against",
+        "a39f0a66b2706a9d7428aab59917cbd99371490e"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-07T04:04:56.121Z",
+      "finishedAt": "2026-12-07T04:04:56.349Z"
+    },
+    {
+      "name": "contrast",
+      "command": "pnpm",
+      "args": [
+        "check:contrast"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-07T04:04:56.349Z",
+      "finishedAt": "2026-12-07T04:04:56.781Z"
+    },
+    {
+      "name": "lint",
+      "command": "pnpm",
+      "args": [
+        "lint"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-07T04:04:56.781Z",
+      "finishedAt": "2026-12-07T04:04:58.001Z"
+    },
+    {
+      "name": "announcements",
+      "command": "node",
+      "args": [
+        "scripts/check-announcements.mjs",
+        "--against",
+        "a39f0a66b2706a9d7428aab59917cbd99371490e"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-07T04:04:58.002Z",
+      "finishedAt": "2026-12-07T04:04:58.294Z"
+    },
+    {
+      "name": "source-guards",
+      "command": "pnpm",
+      "args": [
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "--reporter=default",
+        "--reporter=github-actions"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-07T04:04:58.295Z",
+      "finishedAt": "2026-12-07T04:05:36.993Z"
+    },
+    {
+      "name": "file-guard",
+      "command": "pnpm",
+      "args": [
+        "build:file-guard"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-07T04:05:36.993Z",
+      "finishedAt": "2026-12-07T04:05:39.762Z"
+    },
+    {
+      "name": "affected-contracts",
+      "command": "pnpm",
+      "args": [
+        "exec",
+        "vitest",
+        "run",
+        "src/components/ApprovalModeSelector.dom.test.ts",
+        "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+        "src/components/bot-settings/PermissionsSection.test.ts",
+        "src/components/PendingApproval.command-allowlist.test.ts",
+        "src/components/inbox/InboxPanel.dom.test.ts",
+        "server/file-revisions.test.ts",
+        "server/host-file-recovery.test.ts",
+        "server/host-files.e2e.test.ts",
+        "server/testing/file-fixture.test.ts",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "--reporter=default",
+        "--reporter=github-actions"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-07T04:05:39.762Z",
+      "finishedAt": "2026-12-07T04:06:33.960Z"
+    },
+    {
+      "name": "release-tools",
+      "command": "node",
+      "args": [
+        "--test",
+        "scripts/release/release-progress.node-test.mjs"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-07T04:06:33.960Z",
+      "finishedAt": "2026-12-07T04:06:34.133Z"
+    }
+  ],
+  "finishedAt": "2026-12-07T04:06:34.134Z"
+}

@@ -68,7 +68,6 @@ RC 和正式候选先按批准推送准确 main/tag，发布时标签 `vX.Y.Z-rc
 
 ```sh
 pnpm release:upload --ci-run <完整WindowsCI的runID>
-pnpm release:verify-draft
 ```
 
 Release 以数字 ID 识别草稿。上传只能更新草稿，已正式发布的资产不覆盖、不重新构建同版本。验证下载全部四项，逐项对照 GitHub digest、本地候选 SHA256 和 latest SHA512；网络返回成功不是校验完成。
@@ -84,11 +83,12 @@ node scripts/release/installed-acceptance.mjs --installer <下载的安装器> -
 脚本只支持 Windows，在独立 HOME、userData、数据目录和安装目录中运行真实安装后的程序，验证页面启动、灵动岛置物架、便利贴读写及重启恢复；报告写入 `release/metadata/installed-acceptance.json`。默认应用数据和正在使用的桌面不作测试目标。UI 证据与报告按当轮总量限制提交，不把安装包当截图附件。
 
 ```sh
+pnpm release:verify-draft --actions-run <草稿下载和安装runID>
 pnpm release:publish
-pnpm release:verify
+pnpm release:verify --actions-run <公开下载和安装runID>
 ```
 
-从对应 run/attempt 的单一证据 artifact 取回 installed-acceptance.json，核对真实工作流、tag、tested SHA 和安装包 hash 后放入 release/metadata，保留原始 run 链接。正式发布前必须有匹配 candidate、版本及安装器 SHA256 的安装验收。发布后再次从公开 URL 全量下载验证。实际跨版本升级仍须用旧安装版运行内置 updater 下载新版本、重启并读回版本和原数据；不得用开发模式、手工覆盖安装或“已下载更新”冒充自动更新通过。没有旧 AI Bot 正式版时明确记“首次发布，跨版本自动更新未覆盖”，不借用 ONOSAN/上游版本。
+工作流完成后，优先由 `--actions-run` 自动获取对应 run/attempt 的单一证据 artifact，核对真实工作流、tag、tested SHA 和安装包 hash，再保留原始 run 链接。旧版报告字段不足时才按独立核验流程取回 installed-acceptance.json 并放入 release/metadata。正式发布前必须有匹配 candidate、版本及安装器 SHA256 的安装验收。发布后再次从公开 URL 全量下载验证。实际跨版本升级仍须用旧安装版运行内置 updater 下载新版本、重启并读回版本和原数据；不得用开发模式、手工覆盖安装或“已下载更新”冒充自动更新通过。没有旧 AI Bot 正式版时明确记“首次发布，跨版本自动更新未覆盖”，不借用 ONOSAN/上游版本。
 
 上传／发布要求 `--ci-run <runID>`，或重验同一候选发布记录中的 CI。发布器核对准确 SHA、仓库、完整八片、同一 run/attempt、实际运行时与三天内未过期证据。发布记录位于 `.aibot-scratch/verify-evidence/release-progress/<tag>/progress.json`，同时生成 `summary.md`；每次续跑重新读取远端状态，保留失败历史。候选或产物哈希变化拒绝复用，已上传且哈希不同的资产拒绝覆盖。瞬时 TLS／连接故障最多恢复三次，每次先刷新草稿状态；权限、大小和哈希失败直接报错。
 
@@ -110,10 +110,10 @@ pnpm release:verify --upgrade-run <跨版本升级runID>
 预发布统一使用 RC，例如 `v0.2.2-rc.1 → v0.2.2-rc.2`，GitHub Pre-release 为 true。版本号自动决定通道，不引入 Alpha／Beta 发行序列。仍生成四项资产和 GitHub 默认的 latest.yml；该文件在各 tag 内，不等于正式 latest 指针。更新器兼容 RC 通道的元数据回退，并覆盖 RC 到正式版。以下命令在现有发布授权及候选验收条件满足后默认发布 RC：
 
 ```sh
-pnpm release:upload
-pnpm release:verify-draft
+pnpm release:upload --ci-run <完整WindowsCI的runID>
+pnpm release:verify-draft --actions-run <草稿下载和安装runID>
 pnpm release:publish
-pnpm release:verify
+pnpm release:verify --actions-run <公开下载和安装runID>
 ```
 
 「Verify AI Bot release bytes」工作流从准确 tag 自动判定 RC／正式，不再单独输入 prerelease；channel 仍选择 draft 或 published。升级验收接受稳定版或 RC 作为旧版本，并通过旧安装版的真实偏好接口启用预发布。v0.2.1 没有该接口，首次安装包含此能力的版本可使用手动安装或后续正式更新，不能宣称旧版已支持 RC 订阅。
@@ -127,10 +127,10 @@ pnpm release:promote
 此命令只创建本机工作树，不上传或发布；记录来源 tag、SHA、Release ID 到新工作树的 release/metadata/source-rc.json。只移除 package.json 中的 RC 后缀、更新对应 CHANGELOG 标题／日期及数据格式发布版本，不改变产品内容。进入输出的工作树后提交这些变化，推送该准备分支及新正式 tag，再按新候选重新构建、下载和验收，正式发布显式使用：
 
 ```sh
-pnpm release:upload --stable
-pnpm release:verify-draft
+pnpm release:upload --stable --ci-run <完整WindowsCI的runID>
+pnpm release:verify-draft --actions-run <草稿下载和安装runID>
 pnpm release:publish --stable
-pnpm release:verify
+pnpm release:verify --actions-run <公开下载和安装runID>
 ```
 
 发布器重读原 RC、最新已发布 RC 和远端 tag，核对 source-rc.json；出现更新 RC、来源漂移或三项版本文件之外的产品改动时停止。正式候选和 RC 的安装包及 app.asar 均不同，必须取得匹配新候选、新安装包哈希的安装验收；不得复用 RC 安装报告，也不得仅修改 RC 的标记或文件名。原 RC tag 和四项资产保持原样。真实的完整回归复用仍遵循前文已有 SHA／环境限制，RC→正式的受限版本差异复用尚未接入流水线。

@@ -1,6 +1,6 @@
 # AI Bot 需求文档规范与总表
 
-2026-12-07：REL002 [发布可靠性改造](shared/rel002-release-and-issue-workflow/release-reliability-20261207.md)已开始实施：统一预检、Windows 夹具与异步失败取证、发布恢复和文档分流；定向与完整 Windows 结果分别记录，真实发布衔接待下次获准 RC。
+2026-12-07：REL002 [发布可靠性改造](shared/rel002-release-and-issue-workflow/release-reliability-20261207.md)已实现：统一预检、Windows 夹具与异步失败取证、发布恢复和文档分流；准确源码完整 Windows 39,081 项、Electron、18 项 renderer 及 70 项发布／迁移门禁通过。未发布新版本，真实发布衔接待下次获准 RC。
 
 2026-12-07：已发布 v0.2.3-rc.3 Pre-release，包含授权卡、Pi 审批与文件保护、原生会话及 WeLink 恢复。准确候选完整 Windows、草稿／公开下载和真实安装、RC2／v0.2.2 内置升级均通过，见 [REL002 RC3 最终记录](shared/rel002-release-and-issue-workflow/release-v0.2.3-rc.3-20261206.md#最终发行结果)。正式 latest 保持 v0.2.2，真实厂商账号与 WeClaw 产品接入仍按原边界保留。
 

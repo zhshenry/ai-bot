@@ -1,0 +1,60 @@
+{
+  "runId": 47746478307,
+  "attempt": 1,
+  "candidate": "eca0073dc8a83aadccd8d1ec33627402a0fdb9b1",
+  "logs": [
+    {
+      "name": "release-verification",
+      "jobId": 146390669935,
+      "url": "https://github.com/zhshenry/ai-bot/actions/runs/47746478307/job/146390669935",
+      "lines": [
+        "2026-12-07T04:07:54.3973159Z  Test Files  2 passed (2)",
+        "2026-12-07T04:07:54.3974061Z       Tests  26 passed (26)",
+        "2026-12-07T04:08:10.9326791Z ℹ tests 70",
+        "2026-12-07T04:08:10.9327245Z ℹ pass 70",
+        "2026-12-07T04:08:10.9327451Z ℹ fail 0",
+        "2026-12-07T04:08:10.9327930Z ℹ skipped 0"
+      ]
+    },
+    {
+      "name": "electron",
+      "jobId": 146390670009,
+      "url": "https://github.com/zhshenry/ai-bot/actions/runs/47746478307/job/146390670009",
+      "lines": [
+        "2026-12-07T04:20:57.4320661Z  Test Files  377 passed | 14 skipped (391)",
+        "2026-12-07T04:20:57.4345520Z       Tests  4644 passed | 102 skipped (4746)",
+        "2026-12-07T04:21:39.7515230Z ℹ tests 1825",
+        "2026-12-07T04:21:39.7515706Z ℹ pass 1794",
+        "2026-12-07T04:21:39.7515933Z ℹ fail 0",
+        "2026-12-07T04:21:39.7516539Z ℹ skipped 31"
+      ]
+    },
+    {
+      "name": "renderer-1",
+      "jobId": 146390670044,
+      "url": "https://github.com/zhshenry/ai-bot/actions/runs/47746478307/job/146390670044",
+      "lines": [
+        "2026-12-07T04:11:43.9349962Z  Test Files  4 passed (4)",
+        "2026-12-07T04:11:43.9350892Z       Tests  6 passed (6)"
+      ]
+    },
+    {
+      "name": "renderer-2",
+      "jobId": 146390669973,
+      "url": "https://github.com/zhshenry/ai-bot/actions/runs/47746478307/job/146390669973",
+      "lines": [
+        "2026-12-07T04:11:05.0897381Z  Test Files  4 passed (4)",
+        "2026-12-07T04:11:05.0898589Z       Tests  9 passed (9)"
+      ]
+    },
+    {
+      "name": "renderer-3",
+      "jobId": 146390670001,
+      "url": "https://github.com/zhshenry/ai-bot/actions/runs/47746478307/job/146390670001",
+      "lines": [
+        "2026-12-07T04:09:51.8778422Z  Test Files  3 passed (3)",
+        "2026-12-07T04:09:51.8779296Z       Tests  3 passed (3)"
+      ]
+    }
+  ]
+}
