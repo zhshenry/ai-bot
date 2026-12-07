@@ -1,6 +1,6 @@
 # REL020 任务与阶段门禁
 
-入口：[完整方案](proposal.md)；规则：[技术规格](spec.md)；验收：[qa.md](qa.md)。2026-12-08 已开始实施，首批只读识别与入口见 [实施记录](implementation-20261208.md)；未勾选项仍未完成。
+入口：[完整方案](proposal.md)；规则：[技术规格](spec.md)；验收：[qa.md](qa.md)。2026-12-08 首批只读识别与入口已随 v0.2.3-rc.5 发布，见 [实施记录](implementation-20261208.md)及 [RC5 发行验收](../rel002-release-and-issue-workflow/release-v0.2.3-rc.5-20261208.md)；未勾选项仍未完成。
 
 ## 本轮设计交付
 

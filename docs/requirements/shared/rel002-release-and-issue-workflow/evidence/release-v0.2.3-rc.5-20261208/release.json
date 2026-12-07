@@ -1,0 +1,34 @@
+{
+  "id": 472730376,
+  "tag_name": "v0.2.3-rc.5",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-12-07T18:37:01Z",
+  "html_url": "https://github.com/zhshenry/ai-bot/releases/tag/v0.2.3-rc.5",
+  "assets": [
+    {
+      "name": "AI-Bot-0.2.3-rc.5-setup.exe",
+      "state": "uploaded",
+      "size": 257792331,
+      "digest": "sha256:695050255a6f23f4b987d866d29a92f4f47b7534af1be35ea4c4e331dc99324f"
+    },
+    {
+      "name": "AI-Bot-0.2.3-rc.5-setup.exe.blockmap",
+      "state": "uploaded",
+      "size": 260991,
+      "digest": "sha256:f62ea2b5bf7049589331db61388afb90cd6992de19da4944960171ba78c0508c"
+    },
+    {
+      "name": "latest.yml",
+      "state": "uploaded",
+      "size": 356,
+      "digest": "sha256:1eba6f413e737097d931cd053dfb504774ebeeb1e6c224dd2a5bb69736b7fbb0"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "state": "uploaded",
+      "size": 274,
+      "digest": "sha256:6b8d7177c6c5294316b6508dfe6916944f96030ce76ce859fcf9e2749e2be91a"
+    }
+  ]
+}
