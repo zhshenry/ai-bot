@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-07",
+  "sourceCommit": "c5439e88c2e908370edda55c626cb85bcec73688",
+  "files": [
+    {
+      "name": "unit.json.gz",
+      "originalBytes": 118785,
+      "originalSha256": "483dc34255204c6bd9554f0a2aad058662c2d03e0871ef64274bbc2cf84637d2",
+      "storedBytes": 16068,
+      "storedSha256": "5a581ba6d7b80ff0001d405c0c951b38aad6ba9141ecf8c18da30413192e19b1",
+      "encoding": "gzip"
+    },
+    {
+      "name": "isolated.json.gz",
+      "originalBytes": 9946,
+      "originalSha256": "0d30665ba1c83483934bdb279cd5bf9a0c2863308ef2db7fde43fccbde6f762b",
+      "storedBytes": 1886,
+      "storedSha256": "a7395bdc855cd2de25482f63fa7d0de944a906369d2006cab2fc0516b12bec21",
+      "encoding": "gzip"
+    },
+    {
+      "name": "typecheck.log.gz",
+      "originalBytes": 157,
+      "originalSha256": "a1d5d307ff0aa19252086961b152c553634a104b5d4944c215966d51d260527f",
+      "storedBytes": 154,
+      "storedSha256": "5cc5ffe11035e17d46c229db6d8ec564c1d62d6fe66495c3f13ccda9f5c21812",
+      "encoding": "gzip"
+    },
+    {
+      "name": "packaged.log.gz",
+      "originalBytes": 1406,
+      "originalSha256": "a047dba2a47724619552ba6d21555fde7066ae7d03ea6bb7b59c05128284acdd",
+      "storedBytes": 613,
+      "storedSha256": "c3a092f6baed52f512822b57a2ae58fde9844008c0c5ba281244abca57318554",
+      "encoding": "gzip"
+    },
+    {
+      "name": "lint.log.gz",
+      "originalBytes": 0,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "storedBytes": 20,
+      "storedSha256": "9e72928e7a01615b4cf090daa617b4ca9d68531748f887f323f695eb4ca3ef63",
+      "encoding": "gzip"
+    },
+    {
+      "name": "compiled-proxy.json",
+      "originalBytes": 1378,
+      "originalSha256": "12dbd8719dc7c34dc129611f31f1412c9aff759eed2a87dbcad2f80db0a427cd",
+      "storedBytes": 1378,
+      "storedSha256": "12dbd8719dc7c34dc129611f31f1412c9aff759eed2a87dbcad2f80db0a427cd",
+      "encoding": "original bytes"
+    },
+    {
+      "name": "workspace-baseline.json.gz",
+      "originalBytes": 65721,
+      "originalSha256": "28bdf5cf72b1398c280dc607068231c16b482ecf040af5b86f146239ee53ab4a",
+      "storedBytes": 9991,
+      "storedSha256": "74e2a707f1411f13c99f2fe9dc22dce674c2ca21fb62fc6557c0224bb0dfeff1",
+      "encoding": "gzip"
+    },
+    {
+      "name": "initial-isolated.json.gz",
+      "originalBytes": 52922,
+      "originalSha256": "738cd3b4e1780dd7c22348b4e5435019ac8901ce1f71c2fea8626eae09ff171a",
+      "storedBytes": 3847,
+      "storedSha256": "a26c5fa92b025155578bdf60c1a5e24988b6def7f8c9eb4aef379029c3b0188d",
+      "encoding": "gzip"
+    },
+    {
+      "name": "initial-typecheck.log.gz",
+      "originalBytes": 2036,
+      "originalSha256": "353a8d2fc61392592711d30f101afc58b0404f3e8cc9dd769984b348fed1c747",
+      "storedBytes": 600,
+      "storedSha256": "73ec52396f5d6d7c9b04cf2f3006a15c7465bf70fcb5554ecb0a84cb7f245501",
+      "encoding": "gzip"
+    },
+    {
+      "name": "second-isolated.json.gz",
+      "originalBytes": 10748,
+      "originalSha256": "27bd2037632dc7396167e7fb99eb52b4bd29362e556c64590380b9df236cfe36",
+      "storedBytes": 2213,
+      "storedSha256": "5ed8ddc2979637c33d028eac7622d9e3fe85dca57d6d77c5ce95cc528de41a4e",
+      "encoding": "gzip"
+    }
+  ],
+  "sourceBlobs": [
+    {
+      "path": "server/native-office/cli.ts",
+      "gitBlob": "1396e20b4c84bf2e25d7e88608297237348b95ea"
+    },
+    {
+      "path": "server/native-office/tools.ts",
+      "gitBlob": "6eb2d1d44280a9c74338154f6519955db7dff426"
+    },
+    {
+      "path": "server/native-office/errors.ts",
+      "gitBlob": "5bb4af657e21aabb2b200a4db981989aec5f2517"
+    },
+    {
+      "path": "server/native-office/errors.test.ts",
+      "gitBlob": "bb6507cf2b27c447b4fbde3453e035a87cea97d4"
+    },
+    {
+      "path": "server/native-office/errors.e2e.test.ts",
+      "gitBlob": "910dff4be6b7b9d036799bb3a63962246fb1406a"
+    },
+    {
+      "path": "server/reply-habits.ts",
+      "gitBlob": "eef0257faa8214218b5f3a8aab8539b71c210329"
+    },
+    {
+      "path": "server/context-rebuild.ts",
+      "gitBlob": "51279ffc23a9675d16fa6903ee251b5039e1564d"
+    },
+    {
+      "path": "server/context-rebuild.test.ts",
+      "gitBlob": "b40f1e232e1cf89908c2194216560f412d8b9e1f"
+    },
+    {
+      "path": "server/system-prompt.test.ts",
+      "gitBlob": "63e081bc3f6cf8a6e572d891829cd0e0daee61b0"
+    },
+    {
+      "path": "server/context-compaction.e2e.test.ts",
+      "gitBlob": "afd43c26d3e6f9095594ab214062007d1cb6a6dd"
+    },
+    {
+      "path": "server/host/resume-check.ts",
+      "gitBlob": "db7a999c391786e0c80a26123a97d1b18a60877e"
+    },
+    {
+      "path": "server/host/conversation-compaction.ts",
+      "gitBlob": "790f097c0410c4eccbcec3e68e989b5735a1e63b"
+    },
+    {
+      "path": "server/native-office-mcp.ts",
+      "gitBlob": "0154ea3b77f7d9adcc52563515e033f094024e89"
+    }
+  ]
+}

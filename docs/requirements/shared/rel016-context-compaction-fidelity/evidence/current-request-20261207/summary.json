@@ -1,0 +1,94 @@
+{
+  "sourceCommit": "c5439e88c2e908370edda55c626cb85bcec73688",
+  "method": "Clean detached verification checkout; no other workspace WIP; scripted SDK and loopback CLI fixtures, not real WeLink or model semantics.",
+  "files": 17,
+  "passed": 386,
+  "failed": 0,
+  "skipped": 0,
+  "groups": [
+    {
+      "name": "unit",
+      "passed": 357,
+      "failed": 0,
+      "skipped": 0,
+      "files": [
+        {
+          "name": "scripts/ci-scope.test.ts",
+          "passed": 113
+        },
+        {
+          "name": "server/compaction-summary.test.ts",
+          "passed": 19
+        },
+        {
+          "name": "server/context-rebuild.test.ts",
+          "passed": 55
+        },
+        {
+          "name": "server/fresh-start.test.ts",
+          "passed": 5
+        },
+        {
+          "name": "server/recall.test.ts",
+          "passed": 20
+        },
+        {
+          "name": "server/system-prompt.test.ts",
+          "passed": 57
+        },
+        {
+          "name": "server/host/conversation-compaction.test.ts",
+          "passed": 19
+        },
+        {
+          "name": "server/host/resume-check.test.ts",
+          "passed": 15
+        },
+        {
+          "name": "server/native-office/connections.test.ts",
+          "passed": 9
+        },
+        {
+          "name": "server/native-office/errors.test.ts",
+          "passed": 19
+        },
+        {
+          "name": "server/native-office/meeting-content.test.ts",
+          "passed": 4
+        },
+        {
+          "name": "server/native-office/welink-auth.test.ts",
+          "passed": 22
+        }
+      ]
+    },
+    {
+      "name": "isolated",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "files": [
+        {
+          "name": "server/context-budget.e2e.test.ts",
+          "passed": 3
+        },
+        {
+          "name": "server/context-compaction.e2e.test.ts",
+          "passed": 13
+        },
+        {
+          "name": "server/fresh-start.e2e.test.ts",
+          "passed": 3
+        },
+        {
+          "name": "server/native-office/errors.e2e.test.ts",
+          "passed": 1
+        },
+        {
+          "name": "server/native-office/welink-recovery.e2e.test.ts",
+          "passed": 9
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "pass": true,
+  "bridgeSha256": "d2dc644b1a62a3f448a4f5b9d2dd568a611391701b4cd6b3fd6c47274c4fbac7",
+  "reads": 2,
+  "writes": 1,
+  "results": [
+    {
+      "name": "WELINK_READ",
+      "error": {
+        "code": "rate_limited",
+        "message": "The office service is rate limited. Try the read again later.",
+        "stage": "operation",
+        "retryable": true,
+        "httpStatus": 429,
+        "requestId": 1
+      }
+    },
+    {
+      "name": "WELINK_WRITE",
+      "error": {
+        "code": "rate_limited",
+        "message": "The office service is rate limited. Try the read again later.",
+        "stage": "operation",
+        "retryable": false,
+        "httpStatus": 429,
+        "requestId": 2,
+        "outcome": "unknown",
+        "instruction": "Check the original operation in the app before repeating a write. Never automatically retry it."
+      }
+    },
+    {
+      "name": "WELINK_READ",
+      "error": {
+        "code": "client_closed",
+        "message": "The WeLink desktop client is not connected.",
+        "stage": "account_check",
+        "retryable": false,
+        "requestId": 3
+      }
+    },
+    {
+      "name": "WELINK_READ",
+      "error": {
+        "code": "permission_denied",
+        "message": "Office command is not permitted.",
+        "stage": "validation",
+        "retryable": false,
+        "requestId": 4
+      }
+    }
+  ]
+}

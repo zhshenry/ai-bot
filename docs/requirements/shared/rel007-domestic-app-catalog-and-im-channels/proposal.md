@@ -156,4 +156,4 @@ CMO 办公应用
 - 外部参考：Grok Bot [官方文档](https://docs.x.ai/grok-bot/overview)与[更新日志](https://x.ai/changelog/bot)；飞书 [MCP 概述](https://open.feishu.cn/document/uAjLw4CM/ukTMukTMukTM/mcp_integration/mcp_introduction?lang=zh-CN)；微信桥接包[仓库](https://github.com/Tencent/openclaw-weixin)与[协议文档](https://github.com/Tencent/openclaw-weixin/blob/main/docs/protocol.md)；高德 [MCP Server](https://lbs.amap.com/api/mcp-server/gettingstarted)与[打车 Skill](https://github.com/AMap-Web/amap-ride-hailing-skill)；滴滴 [MCP 开发者文档](https://mcp.didichuxing.com/api)；QQ [Bot 文档](https://bot.qq.com)与[常见问题](https://bot.qq.com/wiki/bot_FAQ)。
 
 
-2026-12-07：用户授权修复办公连接统一错误掩码，保留脱敏类别与诊断元数据、限制只读恢复次数，保持写入确认与未知结果不重放；开发与验收见 [错误诊断专项](office-errors-20261207.md)。当前开发中、未发布。
+2026-12-07：用户授权修复办公连接统一错误掩码，保留脱敏类别与诊断元数据、限制只读恢复次数，保持写入确认与未知结果不重放；开发与验收见 [错误诊断专项](office-errors-20261207.md)。本地实现与隔离验收完成、未发布。
