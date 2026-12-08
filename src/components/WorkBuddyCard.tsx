@@ -4,6 +4,7 @@ import { api } from "@/state/api";
 import { t } from "@/lib/i18n";
 import { openExternalLink } from "@/lib/app-links";
 import { useActiveLocale } from "@/lib/use-active-locale";
+import { randomUuid } from "@/lib/random-uuid";
 import { AppCatalogRow } from "./AppCatalogRow";
 import { AppBotAccess } from "./AppBotAccess";
 import type { McpServerListing } from "./mcp-draft";
@@ -35,7 +36,7 @@ export function WorkBuddyCard({ icon, onOpen, onConnection, refreshKey = 0 }: { 
   }, [detail, refreshKey]);
   async function change(action: "connect" | "cancel" | "disconnect" | "check") {
     const controller = active.current; if (!controller || pending.current) return;
-    const id = action === "connect" ? crypto.randomUUID() : status?.login?.id;
+    const id = action === "connect" ? randomUuid() : status?.login?.id;
     if (action === "connect") ownedLogin.current = id!;
     pending.current = true; version.current++; setBusy(true); setFailed(false);
     try {

@@ -272,7 +272,7 @@ describe("routine comms e2e on the Pi job runtime", () => {
       models: ["fake-model", "gemini-3.8-flash-high"], defaultPlan: { gateFile: holdFile, reply: "hello from fake acp" } });
     mkdirSync(join(home, ".claude"), { recursive: true });
     writeFileSync(join(home, ".claude", "settings.json"), JSON.stringify({ model: "fixture-model" }));
-    const pi = (url = piFixture.url) => ({ driver: "pi-agent", config: { url, key: "fixture-only", protocol: "openai-completions", models: ["fake-model", "gemini-3.8-flash-high"] } });
+    const pi = (url = piFixture.url) => ({ driver: "pi-agent", config: { url, key: "fixture-only", protocol: "openai-completions", models: ["fake-model", "gemini-3.8-flash-high"], contextBudgets: { "fake-model": 1_000_000, "gemini-3.8-flash-high": 1_000_000 } } });
     writeFileSync(join(home, ".aibot", "config.json"), JSON.stringify({ features: { smartSetupChoices: false, browser: false },
       language: "en", threads: { maxConcurrentPerBot: 3 }, defaultModelSelection: HELPER,
       instances: { ...Object.fromEntries(["grok", "helper", "helperTools", "geminiAsker", "poolLister", "askerDelegate", "askerResume", "askerRedelegate", "askerNoLoad", "chiefAsync", "chiefCreator", "helperCrash", "helperImage", "helperGate", "helperPermission"].map(id => [id, pi()])),

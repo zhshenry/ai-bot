@@ -43,7 +43,10 @@ it.each(["server/system-prompt.ts", "server/chief-of-staff.ts", "server/peer-ros
 it("prepares the Windows helper before file contracts, and includes all budget scenarios", () => {
   const steps = preflightSteps(["server/local-computer.ts", "server/drivers/pi-agent.ts"], undefined, "win32");
   expect(steps.findIndex(step => step.name === "file-guard")).toBeLessThan(steps.findIndex(step => step.name === "affected-contracts"));
-  expect(steps.at(-2)!.args).toEqual(expect.arrayContaining([...CONTRACTS.files.files, ...CONTRACTS.budget.files]));
+  expect(steps.find(step => step.name === "affected-contracts")!.args).toEqual(expect.arrayContaining([...CONTRACTS.files.files, ...CONTRACTS.budget.files]));
+  expect(steps.find(step => step.name === "delegated-budget")!.args).toEqual(expect.arrayContaining([
+    "server/direct-coordination.e2e.test.ts", "server/comms.test.ts", "--testNamePattern", "step cap|follow-up sent",
+  ]));
   expect(preflightSteps(["docs/guide.md"]).some(step => step.name === "affected-contracts")).toBe(false);
   expect(selectedContracts(null)).toEqual(["permissions", "files", "budget"]);
 });

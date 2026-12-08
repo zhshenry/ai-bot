@@ -1,5 +1,7 @@
 # WorkBuddy 个人账号连接与单次签到
 
+RC6 候选准备中发现连接 ID 在非安全上下文直接调用 crypto.randomUUID 的兼容性缺口，已改用项目既有 randomUuid；实际修复前后守卫及精确发行结果见 [RC6 记录](../rel002-release-and-issue-workflow/release-v0.2.3-rc.6-20261208.md#冻结前必要修复)。不涉及真实账号或厂商验收。
+
 2026-12-08，Asia/Shanghai。入口：[方案](proposal.md)、[规格](spec.md)、[任务](tasks.md)、[QA](qa.md)。**源码与隔离验证已完成，未发版；真实账号、活动资格及设备验证尚未联调。**
 
 ## 本轮行为

@@ -167,10 +167,11 @@ describe("CI concurrency", () => {
   });
 
   it("fails a broken source guard in static, before any runner is asked for", () => {
-    const steps = workflow.jobs.static.steps as { name?: string; run?: string; if?: string }[];
+    const steps = workflow.jobs.static.steps as { name?: string; run?: string; if?: string; env?: Record<string, string> }[];
     const guards = steps.find((step) => step.name === "Release preflight")!;
     expect(guards.if).toBeUndefined();
     expect(guards.run).toBe("pnpm release:preflight");
+    expect(guards.env?.AI_BOT_PREFLIGHT_MATRIX).toBe("${{ contains(steps.scope.outputs.jobs, '\"vitest\"') && steps.scope.outputs.vitest_matrix || '' }}");
     const named = SOURCE_GUARDS;
     // A name vitest cannot match would silently drop that guard.
     for (const path of named) expect(existsSync(new URL(`../${path}`, import.meta.url)), path).toBe(true);

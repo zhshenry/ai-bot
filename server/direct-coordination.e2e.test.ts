@@ -459,7 +459,8 @@ it.each<[string, NodeJS.ProcessEnv]>([
   expect((await f.api("/.well-known/ai-bot/environment", undefined, "GET")).capabilities.selfUpdate)
     .toBe(env.AI_BOT_TEST_DESKTOP_OWNER_TOKEN ? "desktop-managed" : "operator");
   const gate = join(f.session.info.dataDir, "first-request.gate");
-  f.plan[f.lead.id] = { turns: [{ gateFile: gate, reply: "Export implemented, with the header row" }] };
+  const ready = join(f.session.info.dataDir, "first-request.ready");
+  f.plan[f.lead.id] = { turns: [{ gateFile: gate, readyFile: ready, reply: "Export implemented, with the header row" }] };
   f.plan[f.chief.id] = { turns: [
     { steps: [{ arguments: { bot_ids: [f.lead.id], message: "Implement the CSV export" } }], reply: "Assigned the build" },
     { steps: [{ arguments: { bot_ids: [f.lead.id], message: "Also add a header row to that export" } }], reply: "Sent the change" },
@@ -474,6 +475,7 @@ it.each<[string, NodeJS.ProcessEnv]>([
     return { busy: chief.busy, waitingForTeammates: chief.waitingForTeammates };
   }, { timeout: 15_000 }).toEqual({ busy: false, waitingForTeammates: true });
   expect(chiefTurns()).toHaveLength(1);
+  await expect.poll(() => existsSync(ready), { timeout: 15_000 }).toBe(true);
   expect(f.nodes().find((node: any) => node.botId === f.lead.id)?.status).toBe("running");
   await f.api(`/api/bots/${f.chief.id}/messages`, { text: "Change of plan: the export also needs a header row.", threadId: f.chief.activeTaskId });
   await expect.poll(() => chiefTurns().length, { timeout: 20_000 }).toBe(2);
@@ -897,7 +899,7 @@ async function onLoopbackEngine(f: any, answer: (res: ServerResponse) => void): 
   });
   await new Promise<void>(resolve => llm.listen(0, "127.0.0.1", resolve));
   const port = (llm.address() as { port: number }).port;
-  const connection = await f.api("/api/instances/pi-agent", { displayName: "Coordination fixture", key: "fixture-loop-key", url: `http://127.0.0.1:${port}/v1`, models: ["loop-model"] });
+  const connection = await f.api("/api/instances/pi-agent", { displayName: "Coordination fixture", key: "fixture-loop-key", url: `http://127.0.0.1:${port}/v1`, models: ["loop-model"], contextBudgets: { "loop-model": 1_000_000 } });
   await f.cli("set-model", "--bot", f.lead.id, "--instance", connection.instanceId, "--model", "loop-model");
   return () => new Promise<void>(resolve => llm.close(() => resolve()));
 }

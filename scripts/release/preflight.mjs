@@ -10,7 +10,7 @@ export const SOURCE_GUARDS = [
   "scripts/testing/comment-history.test.ts", "scripts/testing/lazy-server-modules.test.ts",
   "scripts/testing/duration-sequencer.test.ts", "scripts/testing/host-e2e.test.ts", "scripts/testing/ci-retry-list.test.ts",
   "src/components/settings/settings-places.test.ts", "src/lib/copy-text.guard.test.ts", "src/components/Select.guard.test.ts", "src/components/touch-actions.test.ts",
-  "server/turn-prompt-budget.test.ts",
+  "server/turn-prompt-budget.test.ts", "src/lib/random-uuid.test.ts",
 ];
 export const CI_CONTRACTS = [
   "scripts/ci-scope.test.ts", "scripts/ci-workflow.test.ts", "scripts/release-ci.test.ts",
@@ -80,6 +80,8 @@ export function preflightSteps(files, base, platform = process.platform, changed
     { name: "source-guards", command: "pnpm", args: ["exec", "vitest", "run", ...SOURCE_GUARDS] },
     ...(groups.includes("files") && platform === "win32" ? [{ name: "file-guard", command: "pnpm", args: ["build:file-guard"] }] : []),
     ...(affected.length ? [{ name: "affected-contracts", command: "pnpm", args: ["exec", "vitest", "run", ...affected] }] : []),
+    ...(groups.includes("budget") ? [{name: "delegated-budget", command: "pnpm", args: ["exec", "vitest", "run",
+      "server/direct-coordination.e2e.test.ts", "server/comms.test.ts", "--testNamePattern", "step cap|follow-up sent"]}] : []),
     ...(nodeTests.length ? [{ name: "changed-node-tests", command: "node", args: ["--test", ...nodeTests] }] : []),
     { name: "release-tools", command: "node", args: ["--test", ...RELEASE_TOOL_TESTS] },
   ].map(step => step.command === "pnpm" && step.args[0] === "exec" && process.env.GITHUB_ACTIONS === "true"
@@ -157,7 +159,7 @@ function main() {
     let parameters = command === "pnpm" ? [process.env.npm_execpath, ...args] : args;
     if (command === "pnpm" && args[0] === "exec" && args[1] === "vitest") {
       const request = resolve(dirname(reportFile), "vitest-input.json");
-      writeFileSync(request, JSON.stringify({root, files: args.slice(3).filter(arg => !arg.startsWith("--"))}));
+      writeFileSync(request, JSON.stringify({root, args: args.slice(3)}));
       parameters = [resolve(import.meta.dirname, "preflight-vitest.mjs"), "run", request];
     }
     const result = spawnSync(process.execPath, parameters, {

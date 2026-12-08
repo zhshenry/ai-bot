@@ -28,3 +28,15 @@ it.each([true, false])("runs a file-backed selection beyond the Windows command 
   expect(result.status, result.stdout + result.stderr).toBe(passed ? 0 : 1);
   expect(result.stdout + result.stderr).toMatch(/1 (?:passed|failed)/);
 });
+
+it("preserves the named-test filter when arguments arrive through a file", () => {
+  const root = mkdtempSync(join(tmpdir(), "aibot-vitest-filter-")); roots.push(root);
+  writeFileSync(join(root, "vite.config.mjs"), "export default {test:{globals:true,include:['selected.test.ts']}};");
+  writeFileSync(join(root, "selected.test.ts"), "test('selected',()=>expect(true).toBe(true));test('other',()=>expect.fail('not selected'));");
+  const input = join(root, "input.json"); writeFileSync(input, JSON.stringify({root, args: ["selected.test.ts", "--testNamePattern", "^selected$"]}));
+  const env = {...process.env}; delete env.NODE_TEST_CONTEXT;
+  const result = spawnSync(process.execPath, [resolve("scripts/release/preflight-vitest.mjs"), "run", input], {env, encoding: "utf8"});
+  expect(result.status, result.stdout + result.stderr).toBe(0);
+  expect(result.stdout + result.stderr).toMatch(/1 passed/);
+  expect(result.stdout + result.stderr).toMatch(/1 skipped/);
+});

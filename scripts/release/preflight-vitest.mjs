@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { createVitest, startVitest } from "vitest/node";
+import { createVitest, parseCLI, startVitest } from "vitest/node";
 
 export function packageResolutionUnchanged(before, after) {
   const resolution = value => Object.fromEntries(Object.entries(value).filter(([key]) => key !== "version" && key !== "scripts"));
@@ -27,7 +27,8 @@ async function main() {
   const [mode, file] = process.argv.slice(2), input = JSON.parse(readFileSync(file, "utf8"));
   if (mode === "list") await discover(input);
   else if (mode === "run") {
-    const ctx = await startVitest("test", input.files, {root: input.root, watch: false,
+    const parsed = parseCLI(["vitest", "run", ...(input.args ?? input.files)]);
+    const ctx = await startVitest("test", parsed.filter, {...parsed.options, root: input.root, watch: false,
       reporters: process.env.GITHUB_ACTIONS === "true" ? ["default", "github-actions"] : ["default"]});
     if (!ctx) throw new Error("Vitest did not start.");
     await ctx.close();
