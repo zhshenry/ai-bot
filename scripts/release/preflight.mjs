@@ -14,7 +14,7 @@ export const SOURCE_GUARDS = [
 ];
 export const CI_CONTRACTS = [
   "scripts/ci-scope.test.ts", "scripts/ci-workflow.test.ts", "scripts/release-ci.test.ts",
-  "scripts/release/windows-regression.test.ts", "scripts/testing/verification-docs.test.ts", "scripts/release/preflight.test.ts",
+  "scripts/release/windows-regression.test.ts", "scripts/testing/verification-docs.test.ts", "scripts/release/preflight.test.ts", "scripts/release/preflight-vitest.test.ts",
 ];
 export const RELEASE_TOOL_TESTS = ["scripts/release/release-progress.node-test.mjs", "scripts/release/actions-artifact.node-test.mjs",
   "scripts/release/close-release.node-test.mjs", "scripts/release/readiness.node-test.mjs", "scripts/release/run-release.node-test.mjs", "scripts/release/evidence.node-test.mjs"];
@@ -86,9 +86,14 @@ export function preflightSteps(files, base, platform = process.platform, changed
     ? { ...step, args: [...step.args, "--reporter=default", "--reporter=github-actions"] } : step);
 }
 
-export function runPreflight({ files, changedFiles = files, base, fallback, candidate, dirty, root, reportFile, run, discover, platform = process.platform }) {
+export function fullWindowsMatrix(matrix) {
+  return matrix?.include?.length === 8 && Array.from({length: 8}, (_, i) => i + 1).every(shard =>
+    matrix.include.some(entry => entry.os === "windows-2022" && entry.shard === shard && entry.shards === 8 && entry.files === ""));
+}
+
+export function runPreflight({ files, changedFiles = files, base, fallback, candidate, dirty, root, reportFile, run, discover, platform = process.platform, matrix }) {
   const report = { candidate, base: base ?? null, fallback, dirty, platform, node: process.version, arch: process.arch, groups: selectedContracts(files),
-    changedFiles, unclassifiedSources: unclassifiedSources(files), relatedTests: [], startedAt: new Date().toISOString(), status: "running", steps: [] };
+    changedFiles, unclassifiedSources: unclassifiedSources(files), relatedTests: [], relatedInWindowsMatrix: fullWindowsMatrix(matrix), startedAt: new Date().toISOString(), status: "running", steps: [] };
   mkdirSync(dirname(reportFile), { recursive: true });
   const save = () => writeFileSync(reportFile, JSON.stringify(report, null, 2) + "\n");
   try {
@@ -100,7 +105,7 @@ export function runPreflight({ files, changedFiles = files, base, fallback, cand
       }
     }
     const existingChanges = changedFiles?.filter(file => existsSync(resolve(root, file))) ?? null;
-    for (const step of preflightSteps(files, base, platform, existingChanges, report.relatedTests)) {
+    for (const step of preflightSteps(files, base, platform, existingChanges, report.relatedInWindowsMatrix ? [] : report.relatedTests)) {
       for (const file of step.args.filter(arg => /\.test\.[cm]?[jt]sx?$|\.node-test\.mjs$/.test(arg))) {
         if (!existsSync(resolve(root, file))) throw new Error(`Preflight test is missing: ${file}`);
       }
@@ -119,18 +124,19 @@ export function runPreflight({ files, changedFiles = files, base, fallback, cand
 }
 
 export function discoverRelatedTests({root, base, reportFile}) {
-  if (!process.env.npm_execpath) throw new Error("Run dependency discovery through pnpm.");
   const selectionFile = resolve(dirname(reportFile), "affected-tests.json");
   mkdirSync(dirname(selectionFile), {recursive: true});
-  const result = spawnSync(process.execPath, [process.env.npm_execpath, "exec", "vitest", "list", "--changed", base,
-    "--filesOnly", "--json", selectionFile], {cwd: root, stdio: "inherit", env: {...process.env, AI_BOT_VITEST_E2E: "all"}});
+  const request = resolve(dirname(reportFile), "discovery.json");
+  writeFileSync(request, JSON.stringify({root, base, output: selectionFile}));
+  const result = spawnSync(process.execPath, [resolve(import.meta.dirname, "preflight-vitest.mjs"), "list", request],
+    {cwd: root, stdio: "inherit", env: {...process.env, AI_BOT_VITEST_E2E: "all"}});
   if (result.status !== 0) throw new Error("Dependency test discovery failed; the full matrix has not started.");
   return JSON.parse(readFileSync(selectionFile, "utf8")).map(file => typeof file === "string" ? file : file.file)
     .map(file => relative(root, resolve(root, file)).replaceAll("\\", "/"));
 }
 
 function main() {
-  const { values } = parseArgs({ options: { base: { type: "string" }, all: { type: "boolean" }, report: { type: "string" } } });
+  const { values } = parseArgs({ options: { base: { type: "string" }, all: { type: "boolean" }, report: { type: "string" }, "windows-matrix": {type: "string"} } });
   const root = resolve(import.meta.dirname, "../..");
   const git = args => {
     const result = spawnSync("git", args, { cwd: root, encoding: "utf8" });
@@ -148,14 +154,23 @@ function main() {
   if (changes.fallback) console.warn(`Preflight could not resolve the base; running all critical contracts: ${changes.fallback}`);
   const run = (command, args) => {
     if (command === "pnpm" && !process.env.npm_execpath) throw new Error("Run this entry through pnpm release:preflight.");
-    const result = spawnSync(process.execPath, command === "pnpm" ? [process.env.npm_execpath, ...args] : args, {
+    let parameters = command === "pnpm" ? [process.env.npm_execpath, ...args] : args;
+    if (command === "pnpm" && args[0] === "exec" && args[1] === "vitest") {
+      const request = resolve(dirname(reportFile), "vitest-input.json");
+      writeFileSync(request, JSON.stringify({root, files: args.slice(3).filter(arg => !arg.startsWith("--"))}));
+      parameters = [resolve(import.meta.dirname, "preflight-vitest.mjs"), "run", request];
+    }
+    const result = spawnSync(process.execPath, parameters, {
       cwd: root, stdio: "inherit", env: { ...process.env, AI_BOT_VITEST_E2E: "all" },
     });
     if (result.status !== 0) throw new Error(`${command} ${args.join(" ")} failed (${result.status}): ${result.error?.message ?? "see output"}`);
   };
   const reportFile = resolve(root, values.report || ".aibot-scratch/verify-evidence/release-preflight/report.json");
   const discover = changedBase => discoverRelatedTests({root, base: changedBase, reportFile});
-  runPreflight({ ...changes, candidate, dirty, root, run, discover, reportFile });
+  const matrixText = values["windows-matrix"] || process.env.AI_BOT_PREFLIGHT_MATRIX;
+  const matrix = matrixText ? JSON.parse(matrixText) : undefined;
+  if (values["windows-matrix"] && !fullWindowsMatrix(matrix)) throw new Error("A complete eight-shard Windows matrix is required.");
+  runPreflight({ ...changes, candidate, dirty, root, run, discover, reportFile, matrix });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

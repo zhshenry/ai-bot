@@ -89,6 +89,7 @@ jobs:
           AI_BOT_PREFLIGHT_BASE: ${{ github.event.pull_request.base.sha ||
             github.event.merge_group.base_sha || github.event.before }}
           AI_BOT_PREFLIGHT_ALL: ${{ contains(steps.scope.outputs.jobs, '"packaged-server"') }}
+          AI_BOT_PREFLIGHT_MATRIX: ${{ steps.scope.outputs.vitest_matrix }}
         run: pnpm release:preflight
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()

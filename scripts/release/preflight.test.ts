@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, expect, it } from "vitest";
-import { CONTRACTS, preflightChanges, preflightSteps, runPreflight, selectedContracts, SOURCE_GUARDS } from "./preflight.mjs";
+import { CONTRACTS, fullWindowsMatrix, preflightChanges, preflightSteps, runPreflight, selectedContracts, SOURCE_GUARDS } from "./preflight.mjs";
 
 const roots: string[] = [];
 afterEach(() => { for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }); });
@@ -94,6 +94,25 @@ it("includes changed tests and dependency consumers once, including in all-contr
   expect(tests.filter(file => file === "server/new-feature.test.ts")).toHaveLength(1);
   expect(tests).toContain("server/consumer.test.ts");
   expect(steps.find(step => step.name === "changed-node-tests")!.args).toContain("scripts/release/new.node-test.mjs");
+});
+
+it("delegates dependency-only consumers only to a complete full Windows matrix, retaining changed and critical tests", () => {
+  const matrix = {include: Array.from({length: 8}, (_, i) => ({os: "windows-2022", shard: i + 1, shards: 8, files: ""}))};
+  expect(fullWindowsMatrix(matrix)).toBe(true);
+  expect(fullWindowsMatrix({include: matrix.include.slice(1)})).toBe(false);
+  expect(fullWindowsMatrix({include: matrix.include.map(entry => ({...entry, files: "src/"}))})).toBe(false);
+  const root = mkdtempSync(join(tmpdir(), "aibot-preflight-matrix-")); roots.push(root);
+  for (const step of preflightSteps(null, undefined, "win32", ["server/changed.test.ts"])) for (const arg of step.args.filter(arg => /\.test\.|\.node-test\./.test(arg))) {
+    const file = join(root, arg); mkdirSync(dirname(file), {recursive: true}); writeFileSync(file, "fixture");
+  }
+  const calls: string[][] = [], reportFile = join(root, "report.json");
+  const report = runPreflight({root, reportFile, files: null, changedFiles: ["server/changed.test.ts"], base: "a".repeat(40),
+    candidate: "b".repeat(40), dirty: false, platform: "win32", matrix,
+    discover: () => ["server/dependency-consumer.test.ts"], run(_command, args) { calls.push(args); }});
+  expect(calls.flat()).toContain("server/changed.test.ts");
+  expect(calls.flat()).toEqual(expect.arrayContaining(CONTRACTS.budget.files));
+  expect(calls.flat()).not.toContain("server/dependency-consumer.test.ts");
+  expect(report).toMatchObject({relatedInWindowsMatrix: true, relatedTests: ["server/dependency-consumer.test.ts"]});
 });
 
 it("rejects a failed dependency selection before running validation", () => {
