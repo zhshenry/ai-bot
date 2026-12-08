@@ -1,0 +1,44 @@
+{
+  "status": "passed",
+  "tag": "v0.2.3-rc.6",
+  "releaseId": 473335875,
+  "draft": false,
+  "prerelease": true,
+  "verifiedAt": "2026-12-08T07:02:20.826Z",
+  "assets": [
+    {
+      "name": "AI-Bot-0.2.3-rc.6-setup.exe",
+      "size": 257896177,
+      "sha256": "67e2b8d6c74f2716863566f9dac30290a3d3e6284fd9865375e0ea28941c43de",
+      "downloaded": true,
+      "file": "D:\\a\\ai-bot\\ai-bot\\release\\downloads\\v0.2.3-rc.6-published\\AI-Bot-0.2.3-rc.6-setup.exe"
+    },
+    {
+      "name": "AI-Bot-0.2.3-rc.6-setup.exe.blockmap",
+      "size": 261456,
+      "sha256": "c6ac11eba9c30ebfdd129a4e3d434fb818aea0f706ff610166ba8701480ebe87",
+      "downloaded": true,
+      "file": "D:\\a\\ai-bot\\ai-bot\\release\\downloads\\v0.2.3-rc.6-published\\AI-Bot-0.2.3-rc.6-setup.exe.blockmap"
+    },
+    {
+      "name": "latest.yml",
+      "size": 356,
+      "sha256": "6fca6e3b4611111da3d044a031a3b85c344025cf838193f84293bf39d40fb08b",
+      "downloaded": true,
+      "file": "D:\\a\\ai-bot\\ai-bot\\release\\downloads\\v0.2.3-rc.6-published\\latest.yml"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "size": 274,
+      "sha256": "27ec7272ba9d8a049f6edeaf0cd7d9616a28b089a47b4fbc52a89211e0702f11",
+      "downloaded": true,
+      "file": "D:\\a\\ai-bot\\ai-bot\\release\\downloads\\v0.2.3-rc.6-published\\SHA256SUMS.txt"
+    }
+  ],
+  "updateMetadata": {
+    "version": "0.2.3-rc.6",
+    "installer": "AI-Bot-0.2.3-rc.6-setup.exe",
+    "sha512": "WuZjXkPzfncfe9xn7HixIKZl7oi6I/xv6ZXthjt8OGx5OAN/Pi4HH3NsTWxKFapz5/RrPGjZEVOfOFL7F1WHwg==",
+    "checksumsVerified": true
+  }
+}

@@ -1,5 +1,7 @@
 # REL020 · Desktop 应用连接、会话管理与 Bot 签到
 
+2026-12-08 发行补记：本文当前已实现范围已随 [v0.2.3-rc.6](https://github.com/zhshenry/ai-bot/releases/tag/v0.2.3-rc.6) 在 main 发布；准确候选、完整 Windows、草稿／公开真实安装及 RC5／v0.2.2 内置升级见 [RC6 发行验收](../rel002-release-and-issue-workflow/release-v0.2.3-rc.6-20261208.md). 真实账号／厂商／模型质量及尚未实现部分保持各专项边界；下文保留开发阶段原始状态与证据。
+
 2026-12-07 完成设计，2026-12-08 首批只读安装识别及三张待接入卡片已随 v0.2.3-rc.5 发布。目标：连接本机 WorkBuddy、TRAE CN、Qoder CN Desktop 后，有权限的 Bot 可以使用已接入的应用能力，手动或通过例行任务签到，并逐家补齐桌面原会话管理。**真实授权、签到、例行与原会话操作尚未开通。**见 [首批实施与协议核验](implementation-20261208.md)与 [RC5 发行记录](../rel002-release-and-issue-workflow/release-v0.2.3-rc.5-20261208.md)。
 
 本需求是跨应用、工具权限和例行任务的独立增量，不改写 [REL006 原生连接](../rel006-native-cli-and-desktop-connections/proposal.md)、[REL007 应用目录](../rel007-domestic-app-catalog-and-im-channels/proposal.md) 或 [REL012 调度](../rel012-routine-scheduling-alignment/proposal.md) 已有交付事实。

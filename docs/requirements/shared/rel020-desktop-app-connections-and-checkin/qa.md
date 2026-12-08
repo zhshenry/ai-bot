@@ -1,5 +1,7 @@
 # REL020 设计核查与产品验收清单
 
+2026-12-08 发行补记：本文当前已实现范围已随 [v0.2.3-rc.6](https://github.com/zhshenry/ai-bot/releases/tag/v0.2.3-rc.6) 在 main 发布；准确候选、完整 Windows、草稿／公开真实安装及 RC5／v0.2.2 内置升级见 [RC6 发行验收](../rel002-release-and-issue-workflow/release-v0.2.3-rc.6-20261208.md). 真实账号／厂商／模型质量及尚未实现部分保持各专项边界；下文保留开发阶段原始状态与证据。
+
 范围：[方案](proposal.md)、[规格](spec.md)、[任务](tasks.md)。2026-12-07 为设计核查；2026-12-08 首批产品实施仅覆盖只读安装识别和待接入入口，已随 v0.2.3-rc.5 发布，准确候选及独立安装／升级见 [RC5 记录](../rel002-release-and-issue-workflow/release-v0.2.3-rc.5-20261208.md)。**真实授权、签到、原会话与例行仍未验收。**
 
 ## 2026-12-08 WorkBuddy 单次签到
