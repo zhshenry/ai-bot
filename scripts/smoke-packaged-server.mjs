@@ -187,7 +187,10 @@ if (listening) {
       const mutation = await fetch(url, { method: "POST", headers: { origin: `http://127.0.0.1:${port}` }, signal: AbortSignal.timeout(5_000) });
       assert.equal(mutation.status, 405);
     }
-    desktopAppsReport = { ok: true };
+    const workbuddy = await fetch(`http://127.0.0.1:${port}/api/workbuddy`, { signal: AbortSignal.timeout(5_000) });
+    assert.equal(workbuddy.status, 200); assert.equal(workbuddy.headers.get("cache-control"), "no-store");
+    const connection = await workbuddy.json(); assert.equal(connection.configured, false); assert.equal(connection.connected, false);
+    desktopAppsReport = { ok: true, workbuddy: "unconfigured; no provider request" };
   } catch (error) { desktopAppsReport = { ok: false, error: String(error) }; }
 }
 try {
@@ -331,7 +334,9 @@ if (listening) {
       body: JSON.stringify({ password: "packaged-fixture-password-only" }), signal: AbortSignal.timeout(15_000),
     });
     const desktop = await fetch(`http://127.0.0.1:${servicePort}/api/desktop-apps/workbuddy-desktop`, { signal: AbortSignal.timeout(5_000) });
-    serviceTrustReport = { serving, healthStatus, exportStatus: mutation.status, desktopStatus: desktop.status };
+    const workbuddy = await fetch(`http://127.0.0.1:${servicePort}/api/workbuddy`, { signal: AbortSignal.timeout(5_000) });
+    assert.equal(workbuddy.status, 403);
+    serviceTrustReport = { serving, healthStatus, exportStatus: mutation.status, desktopStatus: desktop.status, workbuddyStatus: workbuddy.status };
   } catch (error) {
     serviceTrustReport = { error: String(error) };
   } finally {

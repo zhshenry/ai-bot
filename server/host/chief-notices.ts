@@ -11,7 +11,7 @@ import { quoteInNote } from "../peer-provenance.ts";
 import { peerName } from "../peer-roster.ts";
 import { redactSecretsInText } from "../redact.ts";
 import { serverLine } from "../server-lines.ts";
-import { retriesTeammateThread, type RoutineFailureFacts } from "../routine-recovery.ts";
+import { contextPaused, retriesTeammateThread, type RoutineFailureFacts } from "../routine-recovery.ts";
 import { queueSteeredMessage } from "../steer-queue.ts";
 import type { BotRecord, Message, Store } from "../store.ts";
 
@@ -250,6 +250,7 @@ export function createChiefNotices(deps: ChiefNoticeDeps) {
       ...incidentContext(deps.store.messagesFor(threadId)),
     };
     const count = incidentLedger.note(threadId);
+    if (contextPaused(input.facts?.text)) count.mayRetry = false;
     if (count.muted) return;
     const chief = chiefForBot(store.bots, bot);
     const report = (retry?: IncidentRetry): void => void deliver({

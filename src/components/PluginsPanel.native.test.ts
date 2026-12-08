@@ -13,6 +13,7 @@ const fixture = vi.hoisted(() => ({
   refresh: [] as number[], dispatch: vi.fn(), refreshInstances: vi.fn(),
 }));
 vi.mock("@/state/store", () => ({ api: vi.fn(), useStore: () => ({ state: fixture.state, dispatch: fixture.dispatch }) }));
+vi.mock("@/state/api", () => ({ api: vi.fn(async () => ({ supported: true, configured: false, connected: false, auth: "needs-login" })) }));
 vi.mock("./SavedKeysReset", () => ({ SavedKeysReset: () => null }));
 vi.mock("./ProviderIcons", () => ({ InstanceProviderMark: () => null }));
 vi.mock("./AppGrantPrompt", () => ({ useAppGrants: () => ({ changing: null }), AppGrantPrompt: () => null }));

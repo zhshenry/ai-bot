@@ -9,11 +9,12 @@ afterEach(() => { for (const root of roots.splice(0)) rmSync(root, { recursive: 
 
 it("uses all critical contracts when a base cannot be read, including deleted and untracked paths otherwise", () => {
   const missing = preflightChanges(() => { throw new Error("missing commit"); }, "missing", false);
-  expect(missing).toEqual({ files: null, base: undefined, fallback: "missing commit" });
+  expect(missing).toEqual({ files: null, changedFiles: null, base: undefined, fallback: "missing commit" });
   const git = (args: string[]) => args[0] === "rev-parse" ? "a".repeat(40) : args[0] === "diff"
     ? "server/local-computer.ts\0src/components/PendingApproval.tsx\0" : "server/context-budget.e2e.test.ts\0";
   expect(preflightChanges(git, "base", false).files).toEqual(["server/local-computer.ts", "src/components/PendingApproval.tsx", "server/context-budget.e2e.test.ts"]);
   expect(preflightChanges(git, "base", true).files).toBeNull();
+  expect(preflightChanges(git, "base", true).changedFiles).toEqual(preflightChanges(git, "base", false).files);
 });
 
 it("selects consumers when a permission component changes, not only when its tests change", () => {
@@ -21,6 +22,11 @@ it("selects consumers when a permission component changes, not only when its tes
   const files = preflightSteps(["src/components/PendingApproval.tsx"]).find(step => step.name === "affected-contracts")!.args;
   expect(files).toEqual(expect.arrayContaining(CONTRACTS.permissions.files));
   expect(files).toContain("src/components/bot-settings/PermissionsSection.test.ts");
+});
+
+it("retains staged changes even when the working file has been reverted", () => {
+  const git = (args: string[]) => args[0] === "rev-parse" ? "a".repeat(40) : args.includes("--cached") ? "server/new-route.ts\0" : "";
+  expect(preflightChanges(git, "base", false).changedFiles).toEqual(["server/new-route.ts"]);
 });
 
 it.each(["server/system-prompt.ts", "server/chief-of-staff.ts", "server/peer-roster.ts", "server/data/tools.ts", "server/drivers/agents-catalog.ts", "server/mcp-directory.ts", "server/drivers/chat-mcp-tools.ts"])("checks tool consumers when prompt producer %s changes", file => {
@@ -71,5 +77,42 @@ it("fails when a listed test disappears rather than silently letting Vitest matc
 it("always runs receipt recovery and close handoff regressions, even for documentation changes", () => {
   expect(preflightSteps(["docs/qa.md"]).find(step => step.name === "release-tools")!.args).toEqual(expect.arrayContaining([
     "scripts/release/actions-artifact.node-test.mjs", "scripts/release/close-release.node-test.mjs",
+    "scripts/release/readiness.node-test.mjs", "scripts/release/run-release.node-test.mjs", "scripts/release/evidence.node-test.mjs",
   ]));
+});
+
+it("falls back for an unclassified source instead of silently selecting no consumers", () => {
+  expect(selectedContracts(["server/new-feature.ts"])).toEqual(Object.keys(CONTRACTS));
+  expect(selectedContracts(["src/components/NewAction.tsx"])).toEqual(Object.keys(CONTRACTS));
+  expect(selectedContracts(["docs/new-feature.md"])).toEqual([]);
+});
+
+it("includes changed tests and dependency consumers once, including in all-contract mode", () => {
+  const changed = ["server/new-feature.test.ts", "scripts/release/new.node-test.mjs"];
+  const steps = preflightSteps(null, undefined, "win32", changed, ["server/new-feature.test.ts", "server/consumer.test.ts"]);
+  const tests = steps.find(step => step.name === "affected-contracts")!.args;
+  expect(tests.filter(file => file === "server/new-feature.test.ts")).toHaveLength(1);
+  expect(tests).toContain("server/consumer.test.ts");
+  expect(steps.find(step => step.name === "changed-node-tests")!.args).toContain("scripts/release/new.node-test.mjs");
+});
+
+it("rejects a failed dependency selection before running validation", () => {
+  const root = mkdtempSync(join(tmpdir(), "aibot-selection-")); roots.push(root);
+  let runs = 0;
+  const reportFile = join(root, "report.json");
+  expect(() => runPreflight({ root, files: ["server/new-feature.ts"], base: "a".repeat(40), reportFile,
+    candidate: "b".repeat(40), dirty: true, run() { runs++; }, discover() { throw new Error("graph unavailable"); } })).toThrow("graph unavailable");
+  expect(runs).toBe(0);
+  expect(JSON.parse(readFileSync(reportFile, "utf8"))).toMatchObject({status: "failed", error: "graph unavailable"});
+});
+
+it("records removed tests without invoking missing files, while mandatory missing tests still fail", () => {
+  const root = mkdtempSync(join(tmpdir(), "aibot-removed-test-")); roots.push(root);
+  for (const step of preflightSteps([], undefined, "win32")) for (const arg of step.args.filter(arg => /\.test\.|\.node-test\./.test(arg))) {
+    const file = join(root, arg); mkdirSync(dirname(file), {recursive: true}); writeFileSync(file, "fixture");
+  }
+  const calls: string[][] = [], reportFile = join(root, "report.json");
+  runPreflight({root, reportFile, files: ["server/removed.test.ts"], candidate: "a".repeat(40), dirty: true, platform: "win32", run(_command, args) {calls.push(args);}});
+  expect(calls.flat()).not.toContain("server/removed.test.ts");
+  expect(JSON.parse(readFileSync(reportFile, "utf8")).changedFiles).toEqual(["server/removed.test.ts"]);
 });

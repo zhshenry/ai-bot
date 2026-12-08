@@ -1,0 +1,53 @@
+$ErrorActionPreference = 'Stop'
+Add-Type -TypeDefinition @'
+using System;
+using System.IO;
+using System.Runtime.InteropServices;
+public static class NativeAppIcon {
+  private delegate bool EnumName(IntPtr module, IntPtr type, IntPtr name, IntPtr data);
+  [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)] private static extern IntPtr LoadLibraryEx(string path, IntPtr file, uint flags);
+  [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)] private static extern bool EnumResourceNames(IntPtr module, IntPtr type, EnumName callback, IntPtr data);
+  [DllImport("kernel32.dll", CharSet=CharSet.Unicode)] private static extern IntPtr FindResource(IntPtr module, IntPtr name, IntPtr type);
+  [DllImport("kernel32.dll")] private static extern IntPtr LoadResource(IntPtr module, IntPtr resource);
+  [DllImport("kernel32.dll")] private static extern IntPtr LockResource(IntPtr resource);
+  [DllImport("kernel32.dll")] private static extern uint SizeofResource(IntPtr module, IntPtr resource);
+  [DllImport("kernel32.dll")] private static extern bool FreeLibrary(IntPtr module);
+  private static byte[] Bytes(IntPtr module, IntPtr name, int type) {
+    var resource=FindResource(module,name,(IntPtr)type);
+    var data=new byte[checked((int)SizeofResource(module,resource))];
+    Marshal.Copy(LockResource(LoadResource(module,resource)),data,0,data.Length);
+    return data;
+  }
+  public static string Extract(string path, string destination) {
+    var module=LoadLibraryEx(path,IntPtr.Zero,0x22);
+    if(module==IntPtr.Zero) throw new InvalidOperationException("Cannot read executable resources");
+    try {
+      byte[] group=null; string groupName=null;
+      EnumName callback=(m,t,n,d)=>{group=Bytes(m,n,14); groupName=((long)n>>16)==0?n.ToInt64().ToString():Marshal.PtrToStringUni(n); return false;};
+      EnumResourceNames(module,(IntPtr)14,callback,IntPtr.Zero);
+      if(group==null) throw new InvalidOperationException("Executable has no icon group");
+      int count=BitConverter.ToUInt16(group,4), best=-1, width=0; byte[] image=null;
+      for(int i=0;i<count;i++) {
+        int offset=6+i*14, size=group[offset]==0?256:group[offset], id=BitConverter.ToUInt16(group,offset+12);
+        var candidate=Bytes(module,(IntPtr)id,3);
+        if(size>width && candidate.Length>8 && candidate[0]==137 && candidate[1]==80 && candidate[2]==78 && candidate[3]==71) {width=size; best=id; image=candidate;}
+      }
+      if(image==null) throw new InvalidOperationException("No original PNG frame; do not convert or redraw");
+      File.WriteAllBytes(destination,image);
+      return "group="+groupName+"; resource="+best+"; size="+width;
+    } finally {FreeLibrary(module);}
+  }
+}
+'@
+$iconTargets = @(
+  @{Name='workbuddy';Path='C:/Users/henry/AppData/Local/Programs/WorkBuddy/versions/5.12.2/WorkBuddy-app.exe'},
+  @{Name='trae-cn';Path='C:/Users/henry/AppData/Local/Programs/Trae CN/Trae CN.exe'},
+  @{Name='qoder-cn';Path='C:/Users/henry/AppData/Local/Programs/Qoder CN/.qoder-versions/0.6.1/Qoder CN.exe'}
+)
+$iconEvidence = foreach ($target in $iconTargets) {
+  $outputPath = Join-Path (Get-Location).Path ('public/app-logos/' + $target.Name + '.png')
+  $resource = [NativeAppIcon]::Extract($target.Path, $outputPath)
+  [pscustomobject]@{ Name=$target.Name;Source=$target.Path;Version=(Get-Item -LiteralPath $target.Path).VersionInfo.ProductVersion;Resource=$resource;Output=$outputPath;Sha256=(Get-FileHash -LiteralPath $outputPath -Algorithm SHA256).Hash.ToLowerInvariant() }
+}
+$iconEvidence | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath '.aibot-scratch/verify-tools/desktop-native-icons-20261208/sources.json' -Encoding utf8
+$iconEvidence | Select-Object Name,Version,Resource,Sha256 | ConvertTo-Json -Depth 3

@@ -1,0 +1,16 @@
+{
+  "areas": [
+    "everything"
+  ],
+  "checks": [
+    "behavior-evals",
+    "browser-driver",
+    "browser-identity",
+    "build",
+    "host-tests",
+    "packaged-server",
+    "release-verification",
+    "ui-smoke",
+    "windows-cua"
+  ]
+}

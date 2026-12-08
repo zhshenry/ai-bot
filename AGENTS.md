@@ -63,6 +63,10 @@ targeted verification, complete Windows gates and public release evidence separa
 For scope, blockers and progress, follow the
 [delivery rules](docs/standards/README.md#交付范围与阻塞判断).
 
+Before handing off completed development, record the scoped file hashes,
+actual checks and remaining work with `pnpm release:handoff`; follow the
+[checked handoff rules](docs/operations/release.md#开发交接与自动接续).
+
 ## Comments
 
 Write a comment only for what the code cannot say:

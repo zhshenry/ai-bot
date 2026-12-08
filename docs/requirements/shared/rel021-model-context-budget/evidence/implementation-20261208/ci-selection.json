@@ -1,0 +1,39 @@
+{
+  "files": [
+    "shared/pi-agent.ts",
+    "server/contracts.ts",
+    "server/drivers/pi-agent.ts",
+    "server/drivers/pi-agent.test.ts",
+    "server/drivers/pi-context-budget.ts",
+    "server/drivers/pi-context-budget.test.ts",
+    "server/pi-context-budget.e2e.test.ts",
+    "server/host/conversation-compaction.ts",
+    "server/index.ts",
+    "server/routes/instances.ts",
+    "server/routes/instances.test.ts",
+    "server/user-errors.ts",
+    "src/components/PiModelSettings.tsx",
+    "src/components/PiModelSettings.dom.test.ts",
+    "src/locales/en.json",
+    "src/locales/zh.json",
+    "src/locales/source-hashes.json"
+  ],
+  "selection": {
+    "areas": [
+      "locales",
+      "server",
+      "web"
+    ],
+    "checks": [
+      "behavior-evals",
+      "browser-driver",
+      "browser-identity",
+      "build",
+      "host-tests",
+      "locale-tests",
+      "packaged-server",
+      "renderer-tests",
+      "ui-smoke"
+    ]
+  }
+}

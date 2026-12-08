@@ -1,0 +1,96 @@
+{
+  "passed": true,
+  "reference": "v0.2.3-rc.5",
+  "scenarios": {
+    "contextOverflowDuringToolLoop": {
+      "requests": 2,
+      "executedTools": 1,
+      "completion": {
+        "ok": false,
+        "stopReason": "error"
+      },
+      "automaticCompactions": 0,
+      "automaticResumeRequests": 0
+    },
+    "nearContextLimitOutputClamping": {
+      "requests": 2,
+      "executedTools": 1,
+      "completion": {
+        "ok": true,
+        "stopReason": "completed"
+      },
+      "outputReserved": 1,
+      "emittedPartialText": true
+    }
+  },
+  "requests": [
+    {
+      "scenario": "overflow",
+      "inputTokensEstimate": 95472,
+      "outputReserved": 14838,
+      "hasToolResult": false
+    },
+    {
+      "scenario": "overflow",
+      "inputTokensEstimate": 135545,
+      "outputReserved": 1,
+      "hasToolResult": true
+    },
+    {
+      "scenario": "near-limit",
+      "inputTokensEstimate": 95472,
+      "outputReserved": 14838,
+      "hasToolResult": false
+    },
+    {
+      "scenario": "near-limit",
+      "inputTokensEstimate": 123045,
+      "outputReserved": 1,
+      "hasToolResult": true
+    }
+  ],
+  "events": [
+    {
+      "eventId": "ev-mxe3lqsf-5",
+      "provider": "pi-agent",
+      "threadId": "overflow",
+      "turnId": "1b711664-91df-46f2-97d3-fbcb99998fea",
+      "createdAt": "2026-12-08T02:46:47.007Z",
+      "type": "runtime.error",
+      "terminal": true,
+      "message": "upstream HTTP 400: {\"message\":\"maximum context length exceeded: input and output reservation exceed 128000 tokens\",\"code\":\"context_length_exceeded\"}"
+    },
+    {
+      "eventId": "ev-mxe3lqsf-6",
+      "provider": "pi-agent",
+      "threadId": "overflow",
+      "turnId": "1b711664-91df-46f2-97d3-fbcb99998fea",
+      "createdAt": "2026-12-08T02:46:47.007Z",
+      "type": "turn.completed",
+      "ok": false,
+      "stopReason": "error",
+      "usage": {
+        "input": 95472,
+        "output": 10,
+        "cachedInput": 0
+      },
+      "cost": null
+    },
+    {
+      "eventId": "ev-mxe3lqt8-f",
+      "provider": "pi-agent",
+      "threadId": "near-limit",
+      "turnId": "7c09affe-297a-4742-8daf-3339e8c19815",
+      "createdAt": "2026-12-08T02:46:47.036Z",
+      "type": "turn.completed",
+      "ok": true,
+      "stopReason": "completed",
+      "usage": {
+        "input": 218517,
+        "output": 11,
+        "cachedInput": 0
+      },
+      "cost": null
+    }
+  ]
+}

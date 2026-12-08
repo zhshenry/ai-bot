@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {createRequire} from 'node:module';
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {launchVerificationServer} from '../../../scripts/control-ai-bot.ts';
+const require=createRequire('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1205-35-0_26.1205.35.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright/package.json');
+const {chromium}=require('playwright');
+const root=process.cwd(), evidence=join(root,'.aibot-scratch/verify-tools/desktop-native-icons-20261208');
+const pictures='C:/Users/henry/.codex/visualizations/2026/12/01/01a22f57-4fa3-7153-9780-3225f6801f23/desktop-native-icons-20261208';
+mkdirSync(pictures,{recursive:true});
+const report={status:'running',browser:'Browser plugin not available; bundled Playwright with owned headless Chrome',cases:[],assets:[],screenshots:[],errors:[],console:[],responses:[]};
+const apps=[['workbuddy-desktop','workbuddy'],['trae-cn-desktop','trae-cn'],['qoder-cn-desktop','qoder-cn']];
+let fixture,browser,page;
+try{
+ fixture=await launchVerificationServer({},undefined,undefined,undefined,undefined,{scripted:true},['pi'],undefined,join(root,'.aibot-scratch/build/ui/desktop-native-icons-20261208'));
+ report.fixture=fixture.info;
+ const health=await(await fetch(fixture.info.url+'/api/health')).json();assert.equal(health.pid,fixture.info.pid);
+ const setup=await fetch(fixture.info.url+'/api/config',{method:'PUT',headers:{origin:fixture.info.url,'content-type':'application/json'},body:JSON.stringify({language:'zh'})});assert(setup.ok);
+ for(const [,name]of apps){
+  const response=await fetch(fixture.info.url+`/app-logos/${name}.png`);assert.equal(response.status,200);assert.match(response.headers.get('content-type'),/image\/png/);
+  const hash=createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex');
+  assert.equal(hash,createHash('sha256').update(readFileSync(join(root,`public/app-logos/${name}.png`))).digest('hex'));report.assets.push({name,hash,status:response.status});
+ }
+ browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+ const context=await browser.newContext({viewport:{width:1280,height:900}});page=await context.newPage();
+ page.on('pageerror',error=>report.errors.push(String(error)));
+ page.on('console',message=>{if(['error','warning'].includes(message.type()))report.console.push({text:message.text(),url:message.location().url});});
+ page.on('response',response=>{if(response.status()>=400)report.responses.push({url:response.url(),status:response.status()});});
+ const checkImage=async(image,name,size)=>{
+  assert.equal(await image.getAttribute('src'),`/app-logos/${name}.png`);await image.waitFor();
+  await page.waitForFunction(element=>element.complete&&element.naturalWidth>0,await image.elementHandle());
+  const result=await image.evaluate(element=>({width:element.naturalWidth,height:element.naturalHeight,filter:getComputedStyle(element).filter}));assert.deepEqual(result,{width:256,height:256,filter:'none'});
+  const box=await image.boundingBox();assert.equal(box.width,size);assert.equal(box.height,size);
+ };
+ for(const skin of ['daylight','midnight'])for(const width of [1280,430]){
+  await page.setViewportSize({width:1280,height:900});await page.goto(fixture.info.url);assert(page.url().startsWith(fixture.info.url));assert((await page.title()).trim());
+  await page.evaluate(skin=>localStorage.setItem('aibot-skin',skin),skin);await page.reload();
+  await page.locator('[data-sidebar-nav=apps]').click();await page.locator('[data-apps-filter=local-ai]').click();
+  const search=page.getByRole('textbox',{name:'搜索应用',exact:true});await search.fill('签到');await page.setViewportSize({width,height:900});
+  const list=page.locator('[data-apps-list]');
+  for(const[id,name]of apps){const tile=list.locator(`[data-app-tile="${id}"]`);await checkImage(tile.locator('img'),name,40);}
+  assert(await list.evaluate(element=>element.scrollWidth<=element.clientWidth));assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const listShot=join(pictures,`${skin}-${width}-list.png`);await page.screenshot({path:listShot});report.screenshots.push(listShot);
+  for(const[id,name]of apps){
+   const tile=list.locator(`[data-app-tile="${id}"]`);await tile.click();
+   const detail=page.locator('[data-app-detail=desktop-app]');await detail.waitFor();await checkImage(detail.locator('img'),name,56);assert.equal(await detail.locator('[data-app-connect]').count(),0);
+   assert(await detail.evaluate(element=>element.scrollWidth<=element.clientWidth));
+   if(id==='workbuddy-desktop'&&width===1280&&skin==='daylight'){const detailShot=join(pictures,'workbuddy-detail.png');await page.screenshot({path:detailShot});report.screenshots.push(detailShot);}
+   await page.keyboard.press('Escape');await tile.waitFor();assert.equal(await search.inputValue(),'签到');assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('data-app-tile')),id);
+  }
+  report.cases.push({skin,width,result:'passed',apps:apps.map(([id])=>id)});
+ }
+ assert.deepEqual(report.errors,[]);assert.deepEqual(report.console.filter(row=>!row.url?.endsWith('/api/phones')),[]);assert.deepEqual(report.responses.filter(row=>!(row.status===410&&new URL(row.url).pathname==='/api/phones')),[]);report.status='passed';
+}catch(error){report.status='failed';report.error=String(error);process.exitCode=1;console.error(error);if(page){const path=join(pictures,'failure.png');await page.screenshot({path}).catch(()=>{});report.screenshots.push(path);}}
+finally{await browser?.close();await fixture?.close();writeFileSync(join(evidence,'ui-results.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({status:report.status,cases:report.cases.length,error:report.error}));}

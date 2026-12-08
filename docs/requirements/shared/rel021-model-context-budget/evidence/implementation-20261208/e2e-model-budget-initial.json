@@ -1,0 +1,4121 @@
+[
+  {
+    "path": "/api/instances",
+    "result": {
+      "instances": [
+        {
+          "instanceId": "pi-agent",
+          "driverKind": "pi-agent",
+          "displayName": "Verification Pi",
+          "snapshot": {
+            "state": "available",
+            "authenticated": true
+          },
+          "models": {
+            "default": "fixture-model",
+            "options": [
+              {
+                "id": "fixture-model",
+                "label": "fixture-model",
+                "contextWindow": 128000,
+                "imageInput": "supported"
+              },
+              {
+                "id": "fixture-alternative",
+                "label": "fixture-alternative",
+                "contextWindow": 128000,
+                "imageInput": "supported"
+              }
+            ]
+          },
+          "modelConnection": {
+            "url": "http://127.0.0.1:23872/v1",
+            "protocol": "openai-completions",
+            "hasKey": true,
+            "models": [
+              "fixture-model",
+              "fixture-alternative"
+            ],
+            "contextBudgets": {},
+            "contextWindow": 128000,
+            "maxTokens": 16384
+          },
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "api",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "claude",
+          "driverKind": "claudeAgent",
+          "displayName": "Verification fixture",
+          "snapshot": {
+            "state": "available",
+            "version": "2.1.232 (Claude Code)"
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              },
+              {
+                "id": "fixture-model",
+                "label": "fixture-model",
+                "custom": false,
+                "source": "config"
+              }
+            ],
+            "referenceOptions": [
+              {
+                "id": "claude-fable-5-2",
+                "label": "Claude Fable 5.2"
+              },
+              {
+                "id": "claude-fable-5-1",
+                "label": "Claude Fable 5.1"
+              },
+              {
+                "id": "claude-fable-5",
+                "label": "Claude Fable 5"
+              },
+              {
+                "id": "claude-opus-5-5",
+                "label": "Claude Opus 5.5"
+              },
+              {
+                "id": "claude-opus-5-5[1m]",
+                "label": "Claude Opus 5.5 (1M)"
+              },
+              {
+                "id": "claude-opus-5",
+                "label": "Claude Opus 5"
+              },
+              {
+                "id": "claude-sonnet-5-5",
+                "label": "Claude Sonnet 5.5"
+              },
+              {
+                "id": "claude-sonnet-5",
+                "label": "Claude Sonnet 5"
+              },
+              {
+                "id": "claude-haiku-5-5",
+                "label": "Claude Haiku 5.5"
+              },
+              {
+                "id": "claude-haiku-4-5",
+                "label": "Claude Haiku 4.5"
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.claude",
+            "directoryExists": true,
+            "state": "detected",
+            "modelScope": "57403fe69635ec1707ece4a0468225fb018fd8eeef142fc937cf8fc54ce29f7f",
+            "defaultModel": "fixture-model",
+            "models": [
+              {
+                "id": "fixture-model",
+                "label": "fixture-model"
+              }
+            ]
+          },
+          "cliConnected": true,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": true,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @anthropic-ai/claude-code",
+              "win32": "npm install -g @anthropic-ai/claude-code"
+            },
+            "needsNode": true,
+            "docsUrl": "https://claude.com/claude-code",
+            "signInCommand": "& { $aibotKeys = 'CLAUDE_CODE_OAUTH_TOKEN','CLAUDE_CODE_OAUTH_REFRESH_TOKEN','CLAUDE_CODE_OAUTH_SCOPES','CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR','CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','ANTHROPIC_BASE_URL','ANTHROPIC_CUSTOM_HEADERS','CLAUDE_CODE_USE_BEDROCK','CLAUDE_CODE_USE_VERTEX','CLAUDE_CODE_USE_FOUNDRY','CLAUDE_CONFIG_DIR'; $aibotSaved = @{}; foreach ($k in $aibotKeys) { $aibotSaved[$k] = [Environment]::GetEnvironmentVariable($k, 'Process'); [Environment]::SetEnvironmentVariable($k, $null, 'Process') }; try { & 'C:\\Program Files\\nodejs\\node.exe' 'C:\\Myself\\vibe_coding\\ai_bot\\server\\testing\\fake-claude-cli.ts' 'auth' 'login' } finally { foreach ($k in $aibotKeys) { [Environment]::SetEnvironmentVariable($k, $aibotSaved[$k], 'Process') } } }",
+            "platform": "win32",
+            "server": {
+              "package": "@anthropic-ai/claude-code"
+            }
+          },
+          "cli": "C:\\Myself\\vibe_coding\\ai_bot\\server\\testing\\fake-claude-cli.ts",
+          "cliDefault": "claude",
+          "cliCandidates": [],
+          "claudeAccount": {
+            "configDir": "",
+            "signInCommand": "& { $aibotKeys = 'CLAUDE_CODE_OAUTH_TOKEN','CLAUDE_CODE_OAUTH_REFRESH_TOKEN','CLAUDE_CODE_OAUTH_SCOPES','CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR','CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','ANTHROPIC_BASE_URL','ANTHROPIC_CUSTOM_HEADERS','CLAUDE_CODE_USE_BEDROCK','CLAUDE_CODE_USE_VERTEX','CLAUDE_CODE_USE_FOUNDRY','CLAUDE_CONFIG_DIR'; $aibotSaved = @{}; foreach ($k in $aibotKeys) { $aibotSaved[$k] = [Environment]::GetEnvironmentVariable($k, 'Process'); [Environment]::SetEnvironmentVariable($k, $null, 'Process') }; try { & 'C:\\Program Files\\nodejs\\node.exe' 'C:\\Myself\\vibe_coding\\ai_bot\\server\\testing\\fake-claude-cli.ts' 'auth' 'login' } finally { foreach ($k in $aibotKeys) { [Environment]::SetEnvironmentVariable($k, $aibotSaved[$k], 'Process') } } }",
+            "signInShell": "powershell",
+            "isDefault": true
+          }
+        },
+        {
+          "instanceId": "claude-desktop",
+          "driverKind": "claudeAgent",
+          "displayName": "Claude Code Desktop",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Claude Code Desktop was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              },
+              {
+                "id": "fixture-model",
+                "label": "fixture-model",
+                "custom": false,
+                "source": "config"
+              }
+            ],
+            "referenceOptions": [
+              {
+                "id": "claude-fable-5-2",
+                "label": "Claude Fable 5.2"
+              },
+              {
+                "id": "claude-fable-5-1",
+                "label": "Claude Fable 5.1"
+              },
+              {
+                "id": "claude-fable-5",
+                "label": "Claude Fable 5"
+              },
+              {
+                "id": "claude-opus-5-5",
+                "label": "Claude Opus 5.5"
+              },
+              {
+                "id": "claude-opus-5-5[1m]",
+                "label": "Claude Opus 5.5 (1M)"
+              },
+              {
+                "id": "claude-opus-5",
+                "label": "Claude Opus 5"
+              },
+              {
+                "id": "claude-sonnet-5-5",
+                "label": "Claude Sonnet 5.5"
+              },
+              {
+                "id": "claude-sonnet-5",
+                "label": "Claude Sonnet 5"
+              },
+              {
+                "id": "claude-haiku-5-5",
+                "label": "Claude Haiku 5.5"
+              },
+              {
+                "id": "claude-haiku-4-5",
+                "label": "Claude Haiku 4.5"
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.claude",
+            "directoryExists": true,
+            "state": "detected",
+            "modelScope": "57403fe69635ec1707ece4a0468225fb018fd8eeef142fc937cf8fc54ce29f7f",
+            "defaultModel": "fixture-model",
+            "models": [
+              {
+                "id": "fixture-model",
+                "label": "fixture-model"
+              }
+            ]
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": true,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @anthropic-ai/claude-code",
+              "win32": "npm install -g @anthropic-ai/claude-code"
+            },
+            "needsNode": true,
+            "docsUrl": "https://claude.com/claude-code",
+            "signInCommand": "& { $aibotKeys = 'CLAUDE_CODE_OAUTH_TOKEN','CLAUDE_CODE_OAUTH_REFRESH_TOKEN','CLAUDE_CODE_OAUTH_SCOPES','CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR','CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','ANTHROPIC_BASE_URL','ANTHROPIC_CUSTOM_HEADERS','CLAUDE_CODE_USE_BEDROCK','CLAUDE_CODE_USE_VERTEX','CLAUDE_CODE_USE_FOUNDRY','CLAUDE_CONFIG_DIR'; $aibotSaved = @{}; foreach ($k in $aibotKeys) { $aibotSaved[$k] = [Environment]::GetEnvironmentVariable($k, 'Process'); [Environment]::SetEnvironmentVariable($k, $null, 'Process') }; try { & 'claude' 'auth' 'login' } finally { foreach ($k in $aibotKeys) { [Environment]::SetEnvironmentVariable($k, $aibotSaved[$k], 'Process') } } }",
+            "platform": "win32",
+            "server": {
+              "package": "@anthropic-ai/claude-code"
+            }
+          },
+          "cliDefault": "claude",
+          "cliCandidates": [],
+          "claudeAccount": {
+            "configDir": "",
+            "signInCommand": "& { $aibotKeys = 'CLAUDE_CODE_OAUTH_TOKEN','CLAUDE_CODE_OAUTH_REFRESH_TOKEN','CLAUDE_CODE_OAUTH_SCOPES','CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR','CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','ANTHROPIC_BASE_URL','ANTHROPIC_CUSTOM_HEADERS','CLAUDE_CODE_USE_BEDROCK','CLAUDE_CODE_USE_VERTEX','CLAUDE_CODE_USE_FOUNDRY','CLAUDE_CONFIG_DIR'; $aibotSaved = @{}; foreach ($k in $aibotKeys) { $aibotSaved[$k] = [Environment]::GetEnvironmentVariable($k, 'Process'); [Environment]::SetEnvironmentVariable($k, $null, 'Process') }; try { & 'claude' 'auth' 'login' } finally { foreach ($k in $aibotKeys) { [Environment]::SetEnvironmentVariable($k, $aibotSaved[$k], 'Process') } } }",
+            "signInShell": "powershell",
+            "isDefault": false
+          }
+        },
+        {
+          "instanceId": "codex",
+          "driverKind": "codex",
+          "displayName": "Codex CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Codex CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.codex",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @openai/codex",
+              "win32": "npm install -g @openai/codex"
+            },
+            "needsNode": true,
+            "docsUrl": "https://github.com/openai/codex",
+            "signInCommand": "codex login",
+            "platform": "win32",
+            "server": {
+              "package": "@openai/codex"
+            }
+          },
+          "cliDefault": "codex",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "grok",
+          "driverKind": "grokAgent",
+          "displayName": "Grok Build CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Grok Build CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.grok",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "curl -fsSL https://x.ai/cli/install.sh | bash"
+            },
+            "docsUrl": "https://x.ai/cli",
+            "signInCommand": "grok login",
+            "platform": "win32"
+          },
+          "cliDefault": "grok",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "cursor",
+          "driverKind": "cursorAgent",
+          "displayName": "Grok Build (formerly Cursor) CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Grok Build (formerly Cursor) CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.cursor",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": false,
+            "queueing": false,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "curl https://cursor.com/install -fsS | bash",
+              "win32": "irm 'https://cursor.com/install?win32=true' | iex"
+            },
+            "docsUrl": "https://cursor.com/docs/cli/installation",
+            "signInCommand": "cursor-agent login",
+            "platform": "win32"
+          },
+          "cliDefault": "cursor-agent",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "pi",
+          "driverKind": "piAgent",
+          "displayName": "pi CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "pi CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": true
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.pi\\agent",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "none",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": false
+          },
+          "access": "custom",
+          "install": {
+            "command": {
+              "linux": "npm install -g @earendil-works/pi-coding-agent",
+              "win32": "npm install -g @earendil-works/pi-coding-agent"
+            },
+            "needsNode": true,
+            "docsUrl": "https://pi.dev",
+            "platform": "win32",
+            "server": {
+              "package": "@earendil-works/pi-coding-agent"
+            }
+          },
+          "cliDefault": "pi",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "deepseek",
+          "driverKind": "deepseekAgent",
+          "displayName": "DSH CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "DSH CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.dsh",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": true,
+            "queueing": false,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @deepseek-ai/dsh",
+              "win32": "npm install -g @deepseek-ai/dsh"
+            },
+            "docsUrl": "https://github.com/deepseek-ai/deepseek-harness",
+            "needsNode": true,
+            "settings": "connections",
+            "platform": "win32",
+            "server": {
+              "package": "@deepseek-ai/dsh"
+            }
+          },
+          "cliDefault": "dsh",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "hermes",
+          "driverKind": "hermesAgent",
+          "displayName": "Hermes CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Hermes CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": true
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.hermes",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "custom",
+          "install": {
+            "command": {
+              "linux": "curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash",
+              "win32": "iex (irm https://hermes-agent.nousresearch.com/install.ps1)"
+            },
+            "docsUrl": "https://hermes-agent.nousresearch.com/docs/getting-started/quickstart",
+            "signInCommand": "hermes setup",
+            "platform": "win32"
+          },
+          "cliDefault": "hermes",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "codex-desktop",
+          "driverKind": "codex",
+          "displayName": "Codex Desktop",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Codex Desktop was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.codex",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @openai/codex",
+              "win32": "npm install -g @openai/codex"
+            },
+            "needsNode": true,
+            "docsUrl": "https://github.com/openai/codex",
+            "signInCommand": "codex login",
+            "platform": "win32",
+            "server": {
+              "package": "@openai/codex"
+            }
+          },
+          "cliDefault": "codex",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "cursor-desktop",
+          "driverKind": "cursorAgent",
+          "displayName": "Grok Build (formerly Cursor) Desktop",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Grok Build (formerly Cursor) Desktop was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.cursor",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": false,
+            "queueing": false,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "curl https://cursor.com/install -fsS | bash",
+              "win32": "irm 'https://cursor.com/install?win32=true' | iex"
+            },
+            "docsUrl": "https://cursor.com/docs/cli/installation",
+            "signInCommand": "cursor-agent login",
+            "platform": "win32"
+          },
+          "cliDefault": "cursor-agent",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "deepseek-desktop",
+          "driverKind": "deepseekAgent",
+          "displayName": "DSH Desktop",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "DSH Desktop was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.dsh",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": true,
+            "queueing": false,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @deepseek-ai/dsh",
+              "win32": "npm install -g @deepseek-ai/dsh"
+            },
+            "docsUrl": "https://github.com/deepseek-ai/deepseek-harness",
+            "needsNode": true,
+            "settings": "connections",
+            "platform": "win32",
+            "server": {
+              "package": "@deepseek-ai/dsh"
+            }
+          },
+          "cliDefault": "dsh",
+          "cliCandidates": []
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/instances/pi-agent",
+    "result": {
+      "instanceId": "pi-agent",
+      "instances": [
+        {
+          "instanceId": "pi-agent",
+          "driverKind": "pi-agent",
+          "displayName": "Verification Pi",
+          "snapshot": {
+            "state": "available",
+            "authenticated": true
+          },
+          "models": {
+            "default": "fixture-model",
+            "options": [
+              {
+                "id": "fixture-model",
+                "label": "fixture-model",
+                "contextWindow": 96000,
+                "imageInput": "supported"
+              },
+              {
+                "id": "fixture-alternative",
+                "label": "fixture-alternative",
+                "contextWindow": 128000,
+                "imageInput": "supported"
+              }
+            ]
+          },
+          "modelConnection": {
+            "url": "http://127.0.0.1:23872/v1",
+            "protocol": "openai-completions",
+            "hasKey": true,
+            "models": [
+              "fixture-model",
+              "fixture-alternative"
+            ],
+            "contextBudgets": {
+              "fixture-model": 96000
+            },
+            "contextWindow": 128000,
+            "maxTokens": 16384
+          },
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "api",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "claude",
+          "driverKind": "claudeAgent",
+          "displayName": "Verification fixture",
+          "snapshot": {
+            "state": "available",
+            "version": "2.1.232 (Claude Code)"
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              },
+              {
+                "id": "fixture-model",
+                "label": "fixture-model",
+                "custom": false,
+                "source": "config"
+              }
+            ],
+            "referenceOptions": [
+              {
+                "id": "claude-fable-5-2",
+                "label": "Claude Fable 5.2"
+              },
+              {
+                "id": "claude-fable-5-1",
+                "label": "Claude Fable 5.1"
+              },
+              {
+                "id": "claude-fable-5",
+                "label": "Claude Fable 5"
+              },
+              {
+                "id": "claude-opus-5-5",
+                "label": "Claude Opus 5.5"
+              },
+              {
+                "id": "claude-opus-5-5[1m]",
+                "label": "Claude Opus 5.5 (1M)"
+              },
+              {
+                "id": "claude-opus-5",
+                "label": "Claude Opus 5"
+              },
+              {
+                "id": "claude-sonnet-5-5",
+                "label": "Claude Sonnet 5.5"
+              },
+              {
+                "id": "claude-sonnet-5",
+                "label": "Claude Sonnet 5"
+              },
+              {
+                "id": "claude-haiku-5-5",
+                "label": "Claude Haiku 5.5"
+              },
+              {
+                "id": "claude-haiku-4-5",
+                "label": "Claude Haiku 4.5"
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.claude",
+            "directoryExists": true,
+            "state": "detected",
+            "modelScope": "57403fe69635ec1707ece4a0468225fb018fd8eeef142fc937cf8fc54ce29f7f",
+            "defaultModel": "fixture-model",
+            "models": [
+              {
+                "id": "fixture-model",
+                "label": "fixture-model"
+              }
+            ]
+          },
+          "cliConnected": true,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": true,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @anthropic-ai/claude-code",
+              "win32": "npm install -g @anthropic-ai/claude-code"
+            },
+            "needsNode": true,
+            "docsUrl": "https://claude.com/claude-code",
+            "signInCommand": "& { $aibotKeys = 'CLAUDE_CODE_OAUTH_TOKEN','CLAUDE_CODE_OAUTH_REFRESH_TOKEN','CLAUDE_CODE_OAUTH_SCOPES','CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR','CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','ANTHROPIC_BASE_URL','ANTHROPIC_CUSTOM_HEADERS','CLAUDE_CODE_USE_BEDROCK','CLAUDE_CODE_USE_VERTEX','CLAUDE_CODE_USE_FOUNDRY','CLAUDE_CONFIG_DIR'; $aibotSaved = @{}; foreach ($k in $aibotKeys) { $aibotSaved[$k] = [Environment]::GetEnvironmentVariable($k, 'Process'); [Environment]::SetEnvironmentVariable($k, $null, 'Process') }; try { & 'C:\\Program Files\\nodejs\\node.exe' 'C:\\Myself\\vibe_coding\\ai_bot\\server\\testing\\fake-claude-cli.ts' 'auth' 'login' } finally { foreach ($k in $aibotKeys) { [Environment]::SetEnvironmentVariable($k, $aibotSaved[$k], 'Process') } } }",
+            "platform": "win32",
+            "server": {
+              "package": "@anthropic-ai/claude-code"
+            }
+          },
+          "cli": "C:\\Myself\\vibe_coding\\ai_bot\\server\\testing\\fake-claude-cli.ts",
+          "cliDefault": "claude",
+          "cliCandidates": [],
+          "claudeAccount": {
+            "configDir": "",
+            "signInCommand": "& { $aibotKeys = 'CLAUDE_CODE_OAUTH_TOKEN','CLAUDE_CODE_OAUTH_REFRESH_TOKEN','CLAUDE_CODE_OAUTH_SCOPES','CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR','CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','ANTHROPIC_BASE_URL','ANTHROPIC_CUSTOM_HEADERS','CLAUDE_CODE_USE_BEDROCK','CLAUDE_CODE_USE_VERTEX','CLAUDE_CODE_USE_FOUNDRY','CLAUDE_CONFIG_DIR'; $aibotSaved = @{}; foreach ($k in $aibotKeys) { $aibotSaved[$k] = [Environment]::GetEnvironmentVariable($k, 'Process'); [Environment]::SetEnvironmentVariable($k, $null, 'Process') }; try { & 'C:\\Program Files\\nodejs\\node.exe' 'C:\\Myself\\vibe_coding\\ai_bot\\server\\testing\\fake-claude-cli.ts' 'auth' 'login' } finally { foreach ($k in $aibotKeys) { [Environment]::SetEnvironmentVariable($k, $aibotSaved[$k], 'Process') } } }",
+            "signInShell": "powershell",
+            "isDefault": true
+          }
+        },
+        {
+          "instanceId": "claude-desktop",
+          "driverKind": "claudeAgent",
+          "displayName": "Claude Code Desktop",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Claude Code Desktop was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              },
+              {
+                "id": "fixture-model",
+                "label": "fixture-model",
+                "custom": false,
+                "source": "config"
+              }
+            ],
+            "referenceOptions": [
+              {
+                "id": "claude-fable-5-2",
+                "label": "Claude Fable 5.2"
+              },
+              {
+                "id": "claude-fable-5-1",
+                "label": "Claude Fable 5.1"
+              },
+              {
+                "id": "claude-fable-5",
+                "label": "Claude Fable 5"
+              },
+              {
+                "id": "claude-opus-5-5",
+                "label": "Claude Opus 5.5"
+              },
+              {
+                "id": "claude-opus-5-5[1m]",
+                "label": "Claude Opus 5.5 (1M)"
+              },
+              {
+                "id": "claude-opus-5",
+                "label": "Claude Opus 5"
+              },
+              {
+                "id": "claude-sonnet-5-5",
+                "label": "Claude Sonnet 5.5"
+              },
+              {
+                "id": "claude-sonnet-5",
+                "label": "Claude Sonnet 5"
+              },
+              {
+                "id": "claude-haiku-5-5",
+                "label": "Claude Haiku 5.5"
+              },
+              {
+                "id": "claude-haiku-4-5",
+                "label": "Claude Haiku 4.5"
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.claude",
+            "directoryExists": true,
+            "state": "detected",
+            "modelScope": "57403fe69635ec1707ece4a0468225fb018fd8eeef142fc937cf8fc54ce29f7f",
+            "defaultModel": "fixture-model",
+            "models": [
+              {
+                "id": "fixture-model",
+                "label": "fixture-model"
+              }
+            ]
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": true,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @anthropic-ai/claude-code",
+              "win32": "npm install -g @anthropic-ai/claude-code"
+            },
+            "needsNode": true,
+            "docsUrl": "https://claude.com/claude-code",
+            "signInCommand": "& { $aibotKeys = 'CLAUDE_CODE_OAUTH_TOKEN','CLAUDE_CODE_OAUTH_REFRESH_TOKEN','CLAUDE_CODE_OAUTH_SCOPES','CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR','CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','ANTHROPIC_BASE_URL','ANTHROPIC_CUSTOM_HEADERS','CLAUDE_CODE_USE_BEDROCK','CLAUDE_CODE_USE_VERTEX','CLAUDE_CODE_USE_FOUNDRY','CLAUDE_CONFIG_DIR'; $aibotSaved = @{}; foreach ($k in $aibotKeys) { $aibotSaved[$k] = [Environment]::GetEnvironmentVariable($k, 'Process'); [Environment]::SetEnvironmentVariable($k, $null, 'Process') }; try { & 'claude' 'auth' 'login' } finally { foreach ($k in $aibotKeys) { [Environment]::SetEnvironmentVariable($k, $aibotSaved[$k], 'Process') } } }",
+            "platform": "win32",
+            "server": {
+              "package": "@anthropic-ai/claude-code"
+            }
+          },
+          "cliDefault": "claude",
+          "cliCandidates": [],
+          "claudeAccount": {
+            "configDir": "",
+            "signInCommand": "& { $aibotKeys = 'CLAUDE_CODE_OAUTH_TOKEN','CLAUDE_CODE_OAUTH_REFRESH_TOKEN','CLAUDE_CODE_OAUTH_SCOPES','CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR','CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','ANTHROPIC_BASE_URL','ANTHROPIC_CUSTOM_HEADERS','CLAUDE_CODE_USE_BEDROCK','CLAUDE_CODE_USE_VERTEX','CLAUDE_CODE_USE_FOUNDRY','CLAUDE_CONFIG_DIR'; $aibotSaved = @{}; foreach ($k in $aibotKeys) { $aibotSaved[$k] = [Environment]::GetEnvironmentVariable($k, 'Process'); [Environment]::SetEnvironmentVariable($k, $null, 'Process') }; try { & 'claude' 'auth' 'login' } finally { foreach ($k in $aibotKeys) { [Environment]::SetEnvironmentVariable($k, $aibotSaved[$k], 'Process') } } }",
+            "signInShell": "powershell",
+            "isDefault": false
+          }
+        },
+        {
+          "instanceId": "codex",
+          "driverKind": "codex",
+          "displayName": "Codex CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Codex CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.codex",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @openai/codex",
+              "win32": "npm install -g @openai/codex"
+            },
+            "needsNode": true,
+            "docsUrl": "https://github.com/openai/codex",
+            "signInCommand": "codex login",
+            "platform": "win32",
+            "server": {
+              "package": "@openai/codex"
+            }
+          },
+          "cliDefault": "codex",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "grok",
+          "driverKind": "grokAgent",
+          "displayName": "Grok Build CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Grok Build CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.grok",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "curl -fsSL https://x.ai/cli/install.sh | bash"
+            },
+            "docsUrl": "https://x.ai/cli",
+            "signInCommand": "grok login",
+            "platform": "win32"
+          },
+          "cliDefault": "grok",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "cursor",
+          "driverKind": "cursorAgent",
+          "displayName": "Grok Build (formerly Cursor) CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Grok Build (formerly Cursor) CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.cursor",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": false,
+            "queueing": false,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "curl https://cursor.com/install -fsS | bash",
+              "win32": "irm 'https://cursor.com/install?win32=true' | iex"
+            },
+            "docsUrl": "https://cursor.com/docs/cli/installation",
+            "signInCommand": "cursor-agent login",
+            "platform": "win32"
+          },
+          "cliDefault": "cursor-agent",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "pi",
+          "driverKind": "piAgent",
+          "displayName": "pi CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "pi CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": true
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.pi\\agent",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "none",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": false
+          },
+          "access": "custom",
+          "install": {
+            "command": {
+              "linux": "npm install -g @earendil-works/pi-coding-agent",
+              "win32": "npm install -g @earendil-works/pi-coding-agent"
+            },
+            "needsNode": true,
+            "docsUrl": "https://pi.dev",
+            "platform": "win32",
+            "server": {
+              "package": "@earendil-works/pi-coding-agent"
+            }
+          },
+          "cliDefault": "pi",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "deepseek",
+          "driverKind": "deepseekAgent",
+          "displayName": "DSH CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "DSH CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.dsh",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": true,
+            "queueing": false,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @deepseek-ai/dsh",
+              "win32": "npm install -g @deepseek-ai/dsh"
+            },
+            "docsUrl": "https://github.com/deepseek-ai/deepseek-harness",
+            "needsNode": true,
+            "settings": "connections",
+            "platform": "win32",
+            "server": {
+              "package": "@deepseek-ai/dsh"
+            }
+          },
+          "cliDefault": "dsh",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "hermes",
+          "driverKind": "hermesAgent",
+          "displayName": "Hermes CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Hermes CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": true
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.hermes",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "custom",
+          "install": {
+            "command": {
+              "linux": "curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash",
+              "win32": "iex (irm https://hermes-agent.nousresearch.com/install.ps1)"
+            },
+            "docsUrl": "https://hermes-agent.nousresearch.com/docs/getting-started/quickstart",
+            "signInCommand": "hermes setup",
+            "platform": "win32"
+          },
+          "cliDefault": "hermes",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "codex-desktop",
+          "driverKind": "codex",
+          "displayName": "Codex Desktop",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Codex Desktop was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.codex",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @openai/codex",
+              "win32": "npm install -g @openai/codex"
+            },
+            "needsNode": true,
+            "docsUrl": "https://github.com/openai/codex",
+            "signInCommand": "codex login",
+            "platform": "win32",
+            "server": {
+              "package": "@openai/codex"
+            }
+          },
+          "cliDefault": "codex",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "cursor-desktop",
+          "driverKind": "cursorAgent",
+          "displayName": "Grok Build (formerly Cursor) Desktop",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Grok Build (formerly Cursor) Desktop was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.cursor",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": false,
+            "queueing": false,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "curl https://cursor.com/install -fsS | bash",
+              "win32": "irm 'https://cursor.com/install?win32=true' | iex"
+            },
+            "docsUrl": "https://cursor.com/docs/cli/installation",
+            "signInCommand": "cursor-agent login",
+            "platform": "win32"
+          },
+          "cliDefault": "cursor-agent",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "deepseek-desktop",
+          "driverKind": "deepseekAgent",
+          "displayName": "DSH Desktop",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "DSH Desktop was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.dsh",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": true,
+            "queueing": false,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @deepseek-ai/dsh",
+              "win32": "npm install -g @deepseek-ai/dsh"
+            },
+            "docsUrl": "https://github.com/deepseek-ai/deepseek-harness",
+            "needsNode": true,
+            "settings": "connections",
+            "platform": "win32",
+            "server": {
+              "package": "@deepseek-ai/dsh"
+            }
+          },
+          "cliDefault": "dsh",
+          "cliCandidates": []
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/instances/pi-agent",
+    "result": {
+      "instanceId": "pi-agent",
+      "instances": [
+        {
+          "instanceId": "pi-agent",
+          "driverKind": "pi-agent",
+          "displayName": "Verification Pi",
+          "snapshot": {
+            "state": "available",
+            "authenticated": true
+          },
+          "models": {
+            "default": "fixture-model",
+            "options": [
+              {
+                "id": "fixture-model",
+                "label": "fixture-model",
+                "contextWindow": 64000,
+                "imageInput": "supported"
+              },
+              {
+                "id": "fixture-alternative",
+                "label": "fixture-alternative",
+                "contextWindow": 128000,
+                "imageInput": "supported"
+              }
+            ]
+          },
+          "modelConnection": {
+            "url": "http://127.0.0.1:23872/v1",
+            "protocol": "openai-completions",
+            "hasKey": true,
+            "models": [
+              "fixture-model",
+              "fixture-alternative"
+            ],
+            "contextBudgets": {
+              "fixture-model": 64000
+            },
+            "contextWindow": 128000,
+            "maxTokens": 16384
+          },
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "api",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "claude",
+          "driverKind": "claudeAgent",
+          "displayName": "Verification fixture",
+          "snapshot": {
+            "state": "available",
+            "version": "2.1.232 (Claude Code)"
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              },
+              {
+                "id": "fixture-model",
+                "label": "fixture-model",
+                "custom": false,
+                "source": "config"
+              }
+            ],
+            "referenceOptions": [
+              {
+                "id": "claude-fable-5-2",
+                "label": "Claude Fable 5.2"
+              },
+              {
+                "id": "claude-fable-5-1",
+                "label": "Claude Fable 5.1"
+              },
+              {
+                "id": "claude-fable-5",
+                "label": "Claude Fable 5"
+              },
+              {
+                "id": "claude-opus-5-5",
+                "label": "Claude Opus 5.5"
+              },
+              {
+                "id": "claude-opus-5-5[1m]",
+                "label": "Claude Opus 5.5 (1M)"
+              },
+              {
+                "id": "claude-opus-5",
+                "label": "Claude Opus 5"
+              },
+              {
+                "id": "claude-sonnet-5-5",
+                "label": "Claude Sonnet 5.5"
+              },
+              {
+                "id": "claude-sonnet-5",
+                "label": "Claude Sonnet 5"
+              },
+              {
+                "id": "claude-haiku-5-5",
+                "label": "Claude Haiku 5.5"
+              },
+              {
+                "id": "claude-haiku-4-5",
+                "label": "Claude Haiku 4.5"
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.claude",
+            "directoryExists": true,
+            "state": "detected",
+            "modelScope": "57403fe69635ec1707ece4a0468225fb018fd8eeef142fc937cf8fc54ce29f7f",
+            "defaultModel": "fixture-model",
+            "models": [
+              {
+                "id": "fixture-model",
+                "label": "fixture-model"
+              }
+            ]
+          },
+          "cliConnected": true,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": true,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @anthropic-ai/claude-code",
+              "win32": "npm install -g @anthropic-ai/claude-code"
+            },
+            "needsNode": true,
+            "docsUrl": "https://claude.com/claude-code",
+            "signInCommand": "& { $aibotKeys = 'CLAUDE_CODE_OAUTH_TOKEN','CLAUDE_CODE_OAUTH_REFRESH_TOKEN','CLAUDE_CODE_OAUTH_SCOPES','CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR','CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','ANTHROPIC_BASE_URL','ANTHROPIC_CUSTOM_HEADERS','CLAUDE_CODE_USE_BEDROCK','CLAUDE_CODE_USE_VERTEX','CLAUDE_CODE_USE_FOUNDRY','CLAUDE_CONFIG_DIR'; $aibotSaved = @{}; foreach ($k in $aibotKeys) { $aibotSaved[$k] = [Environment]::GetEnvironmentVariable($k, 'Process'); [Environment]::SetEnvironmentVariable($k, $null, 'Process') }; try { & 'C:\\Program Files\\nodejs\\node.exe' 'C:\\Myself\\vibe_coding\\ai_bot\\server\\testing\\fake-claude-cli.ts' 'auth' 'login' } finally { foreach ($k in $aibotKeys) { [Environment]::SetEnvironmentVariable($k, $aibotSaved[$k], 'Process') } } }",
+            "platform": "win32",
+            "server": {
+              "package": "@anthropic-ai/claude-code"
+            }
+          },
+          "cli": "C:\\Myself\\vibe_coding\\ai_bot\\server\\testing\\fake-claude-cli.ts",
+          "cliDefault": "claude",
+          "cliCandidates": [],
+          "claudeAccount": {
+            "configDir": "",
+            "signInCommand": "& { $aibotKeys = 'CLAUDE_CODE_OAUTH_TOKEN','CLAUDE_CODE_OAUTH_REFRESH_TOKEN','CLAUDE_CODE_OAUTH_SCOPES','CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR','CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','ANTHROPIC_BASE_URL','ANTHROPIC_CUSTOM_HEADERS','CLAUDE_CODE_USE_BEDROCK','CLAUDE_CODE_USE_VERTEX','CLAUDE_CODE_USE_FOUNDRY','CLAUDE_CONFIG_DIR'; $aibotSaved = @{}; foreach ($k in $aibotKeys) { $aibotSaved[$k] = [Environment]::GetEnvironmentVariable($k, 'Process'); [Environment]::SetEnvironmentVariable($k, $null, 'Process') }; try { & 'C:\\Program Files\\nodejs\\node.exe' 'C:\\Myself\\vibe_coding\\ai_bot\\server\\testing\\fake-claude-cli.ts' 'auth' 'login' } finally { foreach ($k in $aibotKeys) { [Environment]::SetEnvironmentVariable($k, $aibotSaved[$k], 'Process') } } }",
+            "signInShell": "powershell",
+            "isDefault": true
+          }
+        },
+        {
+          "instanceId": "claude-desktop",
+          "driverKind": "claudeAgent",
+          "displayName": "Claude Code Desktop",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Claude Code Desktop was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              },
+              {
+                "id": "fixture-model",
+                "label": "fixture-model",
+                "custom": false,
+                "source": "config"
+              }
+            ],
+            "referenceOptions": [
+              {
+                "id": "claude-fable-5-2",
+                "label": "Claude Fable 5.2"
+              },
+              {
+                "id": "claude-fable-5-1",
+                "label": "Claude Fable 5.1"
+              },
+              {
+                "id": "claude-fable-5",
+                "label": "Claude Fable 5"
+              },
+              {
+                "id": "claude-opus-5-5",
+                "label": "Claude Opus 5.5"
+              },
+              {
+                "id": "claude-opus-5-5[1m]",
+                "label": "Claude Opus 5.5 (1M)"
+              },
+              {
+                "id": "claude-opus-5",
+                "label": "Claude Opus 5"
+              },
+              {
+                "id": "claude-sonnet-5-5",
+                "label": "Claude Sonnet 5.5"
+              },
+              {
+                "id": "claude-sonnet-5",
+                "label": "Claude Sonnet 5"
+              },
+              {
+                "id": "claude-haiku-5-5",
+                "label": "Claude Haiku 5.5"
+              },
+              {
+                "id": "claude-haiku-4-5",
+                "label": "Claude Haiku 4.5"
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.claude",
+            "directoryExists": true,
+            "state": "detected",
+            "modelScope": "57403fe69635ec1707ece4a0468225fb018fd8eeef142fc937cf8fc54ce29f7f",
+            "defaultModel": "fixture-model",
+            "models": [
+              {
+                "id": "fixture-model",
+                "label": "fixture-model"
+              }
+            ]
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": true,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @anthropic-ai/claude-code",
+              "win32": "npm install -g @anthropic-ai/claude-code"
+            },
+            "needsNode": true,
+            "docsUrl": "https://claude.com/claude-code",
+            "signInCommand": "& { $aibotKeys = 'CLAUDE_CODE_OAUTH_TOKEN','CLAUDE_CODE_OAUTH_REFRESH_TOKEN','CLAUDE_CODE_OAUTH_SCOPES','CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR','CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','ANTHROPIC_BASE_URL','ANTHROPIC_CUSTOM_HEADERS','CLAUDE_CODE_USE_BEDROCK','CLAUDE_CODE_USE_VERTEX','CLAUDE_CODE_USE_FOUNDRY','CLAUDE_CONFIG_DIR'; $aibotSaved = @{}; foreach ($k in $aibotKeys) { $aibotSaved[$k] = [Environment]::GetEnvironmentVariable($k, 'Process'); [Environment]::SetEnvironmentVariable($k, $null, 'Process') }; try { & 'claude' 'auth' 'login' } finally { foreach ($k in $aibotKeys) { [Environment]::SetEnvironmentVariable($k, $aibotSaved[$k], 'Process') } } }",
+            "platform": "win32",
+            "server": {
+              "package": "@anthropic-ai/claude-code"
+            }
+          },
+          "cliDefault": "claude",
+          "cliCandidates": [],
+          "claudeAccount": {
+            "configDir": "",
+            "signInCommand": "& { $aibotKeys = 'CLAUDE_CODE_OAUTH_TOKEN','CLAUDE_CODE_OAUTH_REFRESH_TOKEN','CLAUDE_CODE_OAUTH_SCOPES','CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR','CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','ANTHROPIC_BASE_URL','ANTHROPIC_CUSTOM_HEADERS','CLAUDE_CODE_USE_BEDROCK','CLAUDE_CODE_USE_VERTEX','CLAUDE_CODE_USE_FOUNDRY','CLAUDE_CONFIG_DIR'; $aibotSaved = @{}; foreach ($k in $aibotKeys) { $aibotSaved[$k] = [Environment]::GetEnvironmentVariable($k, 'Process'); [Environment]::SetEnvironmentVariable($k, $null, 'Process') }; try { & 'claude' 'auth' 'login' } finally { foreach ($k in $aibotKeys) { [Environment]::SetEnvironmentVariable($k, $aibotSaved[$k], 'Process') } } }",
+            "signInShell": "powershell",
+            "isDefault": false
+          }
+        },
+        {
+          "instanceId": "codex",
+          "driverKind": "codex",
+          "displayName": "Codex CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Codex CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.codex",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @openai/codex",
+              "win32": "npm install -g @openai/codex"
+            },
+            "needsNode": true,
+            "docsUrl": "https://github.com/openai/codex",
+            "signInCommand": "codex login",
+            "platform": "win32",
+            "server": {
+              "package": "@openai/codex"
+            }
+          },
+          "cliDefault": "codex",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "grok",
+          "driverKind": "grokAgent",
+          "displayName": "Grok Build CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Grok Build CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.grok",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "curl -fsSL https://x.ai/cli/install.sh | bash"
+            },
+            "docsUrl": "https://x.ai/cli",
+            "signInCommand": "grok login",
+            "platform": "win32"
+          },
+          "cliDefault": "grok",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "cursor",
+          "driverKind": "cursorAgent",
+          "displayName": "Grok Build (formerly Cursor) CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Grok Build (formerly Cursor) CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.cursor",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": false,
+            "queueing": false,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "curl https://cursor.com/install -fsS | bash",
+              "win32": "irm 'https://cursor.com/install?win32=true' | iex"
+            },
+            "docsUrl": "https://cursor.com/docs/cli/installation",
+            "signInCommand": "cursor-agent login",
+            "platform": "win32"
+          },
+          "cliDefault": "cursor-agent",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "pi",
+          "driverKind": "piAgent",
+          "displayName": "pi CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "pi CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": true
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.pi\\agent",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "none",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": false
+          },
+          "access": "custom",
+          "install": {
+            "command": {
+              "linux": "npm install -g @earendil-works/pi-coding-agent",
+              "win32": "npm install -g @earendil-works/pi-coding-agent"
+            },
+            "needsNode": true,
+            "docsUrl": "https://pi.dev",
+            "platform": "win32",
+            "server": {
+              "package": "@earendil-works/pi-coding-agent"
+            }
+          },
+          "cliDefault": "pi",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "deepseek",
+          "driverKind": "deepseekAgent",
+          "displayName": "DSH CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "DSH CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.dsh",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": true,
+            "queueing": false,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @deepseek-ai/dsh",
+              "win32": "npm install -g @deepseek-ai/dsh"
+            },
+            "docsUrl": "https://github.com/deepseek-ai/deepseek-harness",
+            "needsNode": true,
+            "settings": "connections",
+            "platform": "win32",
+            "server": {
+              "package": "@deepseek-ai/dsh"
+            }
+          },
+          "cliDefault": "dsh",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "hermes",
+          "driverKind": "hermesAgent",
+          "displayName": "Hermes CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Hermes CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": true
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.hermes",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "custom",
+          "install": {
+            "command": {
+              "linux": "curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash",
+              "win32": "iex (irm https://hermes-agent.nousresearch.com/install.ps1)"
+            },
+            "docsUrl": "https://hermes-agent.nousresearch.com/docs/getting-started/quickstart",
+            "signInCommand": "hermes setup",
+            "platform": "win32"
+          },
+          "cliDefault": "hermes",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "codex-desktop",
+          "driverKind": "codex",
+          "displayName": "Codex Desktop",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Codex Desktop was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.codex",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @openai/codex",
+              "win32": "npm install -g @openai/codex"
+            },
+            "needsNode": true,
+            "docsUrl": "https://github.com/openai/codex",
+            "signInCommand": "codex login",
+            "platform": "win32",
+            "server": {
+              "package": "@openai/codex"
+            }
+          },
+          "cliDefault": "codex",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "cursor-desktop",
+          "driverKind": "cursorAgent",
+          "displayName": "Grok Build (formerly Cursor) Desktop",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Grok Build (formerly Cursor) Desktop was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.cursor",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": false,
+            "queueing": false,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "curl https://cursor.com/install -fsS | bash",
+              "win32": "irm 'https://cursor.com/install?win32=true' | iex"
+            },
+            "docsUrl": "https://cursor.com/docs/cli/installation",
+            "signInCommand": "cursor-agent login",
+            "platform": "win32"
+          },
+          "cliDefault": "cursor-agent",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "deepseek-desktop",
+          "driverKind": "deepseekAgent",
+          "displayName": "DSH Desktop",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "DSH Desktop was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.dsh",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": true,
+            "queueing": false,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @deepseek-ai/dsh",
+              "win32": "npm install -g @deepseek-ai/dsh"
+            },
+            "docsUrl": "https://github.com/deepseek-ai/deepseek-harness",
+            "needsNode": true,
+            "settings": "connections",
+            "platform": "win32",
+            "server": {
+              "package": "@deepseek-ai/dsh"
+            }
+          },
+          "cliDefault": "dsh",
+          "cliCandidates": []
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/instances",
+    "result": {
+      "instances": [
+        {
+          "instanceId": "pi-agent",
+          "driverKind": "pi-agent",
+          "displayName": "Verification Pi",
+          "snapshot": {
+            "state": "available",
+            "authenticated": true
+          },
+          "models": {
+            "default": "fixture-model",
+            "options": [
+              {
+                "id": "fixture-model",
+                "label": "fixture-model",
+                "contextWindow": 64000,
+                "imageInput": "supported"
+              },
+              {
+                "id": "fixture-alternative",
+                "label": "fixture-alternative",
+                "contextWindow": 128000,
+                "imageInput": "supported"
+              }
+            ]
+          },
+          "modelConnection": {
+            "url": "http://127.0.0.1:23872/v1",
+            "protocol": "openai-completions",
+            "hasKey": true,
+            "models": [
+              "fixture-model",
+              "fixture-alternative"
+            ],
+            "contextBudgets": {
+              "fixture-model": 64000
+            },
+            "contextWindow": 128000,
+            "maxTokens": 16384
+          },
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "api",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "claude",
+          "driverKind": "claudeAgent",
+          "displayName": "Verification fixture",
+          "snapshot": {
+            "state": "available",
+            "version": "2.1.232 (Claude Code)"
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              },
+              {
+                "id": "fixture-model",
+                "label": "fixture-model",
+                "custom": false,
+                "source": "config"
+              }
+            ],
+            "referenceOptions": [
+              {
+                "id": "claude-fable-5-2",
+                "label": "Claude Fable 5.2"
+              },
+              {
+                "id": "claude-fable-5-1",
+                "label": "Claude Fable 5.1"
+              },
+              {
+                "id": "claude-fable-5",
+                "label": "Claude Fable 5"
+              },
+              {
+                "id": "claude-opus-5-5",
+                "label": "Claude Opus 5.5"
+              },
+              {
+                "id": "claude-opus-5-5[1m]",
+                "label": "Claude Opus 5.5 (1M)"
+              },
+              {
+                "id": "claude-opus-5",
+                "label": "Claude Opus 5"
+              },
+              {
+                "id": "claude-sonnet-5-5",
+                "label": "Claude Sonnet 5.5"
+              },
+              {
+                "id": "claude-sonnet-5",
+                "label": "Claude Sonnet 5"
+              },
+              {
+                "id": "claude-haiku-5-5",
+                "label": "Claude Haiku 5.5"
+              },
+              {
+                "id": "claude-haiku-4-5",
+                "label": "Claude Haiku 4.5"
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.claude",
+            "directoryExists": true,
+            "state": "detected",
+            "modelScope": "57403fe69635ec1707ece4a0468225fb018fd8eeef142fc937cf8fc54ce29f7f",
+            "defaultModel": "fixture-model",
+            "models": [
+              {
+                "id": "fixture-model",
+                "label": "fixture-model"
+              }
+            ]
+          },
+          "cliConnected": true,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": true,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @anthropic-ai/claude-code",
+              "win32": "npm install -g @anthropic-ai/claude-code"
+            },
+            "needsNode": true,
+            "docsUrl": "https://claude.com/claude-code",
+            "signInCommand": "& { $aibotKeys = 'CLAUDE_CODE_OAUTH_TOKEN','CLAUDE_CODE_OAUTH_REFRESH_TOKEN','CLAUDE_CODE_OAUTH_SCOPES','CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR','CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','ANTHROPIC_BASE_URL','ANTHROPIC_CUSTOM_HEADERS','CLAUDE_CODE_USE_BEDROCK','CLAUDE_CODE_USE_VERTEX','CLAUDE_CODE_USE_FOUNDRY','CLAUDE_CONFIG_DIR'; $aibotSaved = @{}; foreach ($k in $aibotKeys) { $aibotSaved[$k] = [Environment]::GetEnvironmentVariable($k, 'Process'); [Environment]::SetEnvironmentVariable($k, $null, 'Process') }; try { & 'C:\\Program Files\\nodejs\\node.exe' 'C:\\Myself\\vibe_coding\\ai_bot\\server\\testing\\fake-claude-cli.ts' 'auth' 'login' } finally { foreach ($k in $aibotKeys) { [Environment]::SetEnvironmentVariable($k, $aibotSaved[$k], 'Process') } } }",
+            "platform": "win32",
+            "server": {
+              "package": "@anthropic-ai/claude-code"
+            }
+          },
+          "cli": "C:\\Myself\\vibe_coding\\ai_bot\\server\\testing\\fake-claude-cli.ts",
+          "cliDefault": "claude",
+          "cliCandidates": [],
+          "claudeAccount": {
+            "configDir": "",
+            "signInCommand": "& { $aibotKeys = 'CLAUDE_CODE_OAUTH_TOKEN','CLAUDE_CODE_OAUTH_REFRESH_TOKEN','CLAUDE_CODE_OAUTH_SCOPES','CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR','CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','ANTHROPIC_BASE_URL','ANTHROPIC_CUSTOM_HEADERS','CLAUDE_CODE_USE_BEDROCK','CLAUDE_CODE_USE_VERTEX','CLAUDE_CODE_USE_FOUNDRY','CLAUDE_CONFIG_DIR'; $aibotSaved = @{}; foreach ($k in $aibotKeys) { $aibotSaved[$k] = [Environment]::GetEnvironmentVariable($k, 'Process'); [Environment]::SetEnvironmentVariable($k, $null, 'Process') }; try { & 'C:\\Program Files\\nodejs\\node.exe' 'C:\\Myself\\vibe_coding\\ai_bot\\server\\testing\\fake-claude-cli.ts' 'auth' 'login' } finally { foreach ($k in $aibotKeys) { [Environment]::SetEnvironmentVariable($k, $aibotSaved[$k], 'Process') } } }",
+            "signInShell": "powershell",
+            "isDefault": true
+          }
+        },
+        {
+          "instanceId": "claude-desktop",
+          "driverKind": "claudeAgent",
+          "displayName": "Claude Code Desktop",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Claude Code Desktop was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              },
+              {
+                "id": "fixture-model",
+                "label": "fixture-model",
+                "custom": false,
+                "source": "config"
+              }
+            ],
+            "referenceOptions": [
+              {
+                "id": "claude-fable-5-2",
+                "label": "Claude Fable 5.2"
+              },
+              {
+                "id": "claude-fable-5-1",
+                "label": "Claude Fable 5.1"
+              },
+              {
+                "id": "claude-fable-5",
+                "label": "Claude Fable 5"
+              },
+              {
+                "id": "claude-opus-5-5",
+                "label": "Claude Opus 5.5"
+              },
+              {
+                "id": "claude-opus-5-5[1m]",
+                "label": "Claude Opus 5.5 (1M)"
+              },
+              {
+                "id": "claude-opus-5",
+                "label": "Claude Opus 5"
+              },
+              {
+                "id": "claude-sonnet-5-5",
+                "label": "Claude Sonnet 5.5"
+              },
+              {
+                "id": "claude-sonnet-5",
+                "label": "Claude Sonnet 5"
+              },
+              {
+                "id": "claude-haiku-5-5",
+                "label": "Claude Haiku 5.5"
+              },
+              {
+                "id": "claude-haiku-4-5",
+                "label": "Claude Haiku 4.5"
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.claude",
+            "directoryExists": true,
+            "state": "detected",
+            "modelScope": "57403fe69635ec1707ece4a0468225fb018fd8eeef142fc937cf8fc54ce29f7f",
+            "defaultModel": "fixture-model",
+            "models": [
+              {
+                "id": "fixture-model",
+                "label": "fixture-model"
+              }
+            ]
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": true,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @anthropic-ai/claude-code",
+              "win32": "npm install -g @anthropic-ai/claude-code"
+            },
+            "needsNode": true,
+            "docsUrl": "https://claude.com/claude-code",
+            "signInCommand": "& { $aibotKeys = 'CLAUDE_CODE_OAUTH_TOKEN','CLAUDE_CODE_OAUTH_REFRESH_TOKEN','CLAUDE_CODE_OAUTH_SCOPES','CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR','CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','ANTHROPIC_BASE_URL','ANTHROPIC_CUSTOM_HEADERS','CLAUDE_CODE_USE_BEDROCK','CLAUDE_CODE_USE_VERTEX','CLAUDE_CODE_USE_FOUNDRY','CLAUDE_CONFIG_DIR'; $aibotSaved = @{}; foreach ($k in $aibotKeys) { $aibotSaved[$k] = [Environment]::GetEnvironmentVariable($k, 'Process'); [Environment]::SetEnvironmentVariable($k, $null, 'Process') }; try { & 'claude' 'auth' 'login' } finally { foreach ($k in $aibotKeys) { [Environment]::SetEnvironmentVariable($k, $aibotSaved[$k], 'Process') } } }",
+            "platform": "win32",
+            "server": {
+              "package": "@anthropic-ai/claude-code"
+            }
+          },
+          "cliDefault": "claude",
+          "cliCandidates": [],
+          "claudeAccount": {
+            "configDir": "",
+            "signInCommand": "& { $aibotKeys = 'CLAUDE_CODE_OAUTH_TOKEN','CLAUDE_CODE_OAUTH_REFRESH_TOKEN','CLAUDE_CODE_OAUTH_SCOPES','CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR','CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','ANTHROPIC_BASE_URL','ANTHROPIC_CUSTOM_HEADERS','CLAUDE_CODE_USE_BEDROCK','CLAUDE_CODE_USE_VERTEX','CLAUDE_CODE_USE_FOUNDRY','CLAUDE_CONFIG_DIR'; $aibotSaved = @{}; foreach ($k in $aibotKeys) { $aibotSaved[$k] = [Environment]::GetEnvironmentVariable($k, 'Process'); [Environment]::SetEnvironmentVariable($k, $null, 'Process') }; try { & 'claude' 'auth' 'login' } finally { foreach ($k in $aibotKeys) { [Environment]::SetEnvironmentVariable($k, $aibotSaved[$k], 'Process') } } }",
+            "signInShell": "powershell",
+            "isDefault": false
+          }
+        },
+        {
+          "instanceId": "codex",
+          "driverKind": "codex",
+          "displayName": "Codex CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Codex CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.codex",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @openai/codex",
+              "win32": "npm install -g @openai/codex"
+            },
+            "needsNode": true,
+            "docsUrl": "https://github.com/openai/codex",
+            "signInCommand": "codex login",
+            "platform": "win32",
+            "server": {
+              "package": "@openai/codex"
+            }
+          },
+          "cliDefault": "codex",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "grok",
+          "driverKind": "grokAgent",
+          "displayName": "Grok Build CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Grok Build CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.grok",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "curl -fsSL https://x.ai/cli/install.sh | bash"
+            },
+            "docsUrl": "https://x.ai/cli",
+            "signInCommand": "grok login",
+            "platform": "win32"
+          },
+          "cliDefault": "grok",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "cursor",
+          "driverKind": "cursorAgent",
+          "displayName": "Grok Build (formerly Cursor) CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Grok Build (formerly Cursor) CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.cursor",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": false,
+            "queueing": false,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "curl https://cursor.com/install -fsS | bash",
+              "win32": "irm 'https://cursor.com/install?win32=true' | iex"
+            },
+            "docsUrl": "https://cursor.com/docs/cli/installation",
+            "signInCommand": "cursor-agent login",
+            "platform": "win32"
+          },
+          "cliDefault": "cursor-agent",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "pi",
+          "driverKind": "piAgent",
+          "displayName": "pi CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "pi CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": true
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.pi\\agent",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "none",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": false
+          },
+          "access": "custom",
+          "install": {
+            "command": {
+              "linux": "npm install -g @earendil-works/pi-coding-agent",
+              "win32": "npm install -g @earendil-works/pi-coding-agent"
+            },
+            "needsNode": true,
+            "docsUrl": "https://pi.dev",
+            "platform": "win32",
+            "server": {
+              "package": "@earendil-works/pi-coding-agent"
+            }
+          },
+          "cliDefault": "pi",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "deepseek",
+          "driverKind": "deepseekAgent",
+          "displayName": "DSH CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "DSH CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.dsh",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": true,
+            "queueing": false,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @deepseek-ai/dsh",
+              "win32": "npm install -g @deepseek-ai/dsh"
+            },
+            "docsUrl": "https://github.com/deepseek-ai/deepseek-harness",
+            "needsNode": true,
+            "settings": "connections",
+            "platform": "win32",
+            "server": {
+              "package": "@deepseek-ai/dsh"
+            }
+          },
+          "cliDefault": "dsh",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "hermes",
+          "driverKind": "hermesAgent",
+          "displayName": "Hermes CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Hermes CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": true
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.hermes",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "custom",
+          "install": {
+            "command": {
+              "linux": "curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash",
+              "win32": "iex (irm https://hermes-agent.nousresearch.com/install.ps1)"
+            },
+            "docsUrl": "https://hermes-agent.nousresearch.com/docs/getting-started/quickstart",
+            "signInCommand": "hermes setup",
+            "platform": "win32"
+          },
+          "cliDefault": "hermes",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "codex-desktop",
+          "driverKind": "codex",
+          "displayName": "Codex Desktop",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Codex Desktop was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.codex",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @openai/codex",
+              "win32": "npm install -g @openai/codex"
+            },
+            "needsNode": true,
+            "docsUrl": "https://github.com/openai/codex",
+            "signInCommand": "codex login",
+            "platform": "win32",
+            "server": {
+              "package": "@openai/codex"
+            }
+          },
+          "cliDefault": "codex",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "cursor-desktop",
+          "driverKind": "cursorAgent",
+          "displayName": "Grok Build (formerly Cursor) Desktop",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Grok Build (formerly Cursor) Desktop was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.cursor",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": false,
+            "queueing": false,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "curl https://cursor.com/install -fsS | bash",
+              "win32": "irm 'https://cursor.com/install?win32=true' | iex"
+            },
+            "docsUrl": "https://cursor.com/docs/cli/installation",
+            "signInCommand": "cursor-agent login",
+            "platform": "win32"
+          },
+          "cliDefault": "cursor-agent",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "deepseek-desktop",
+          "driverKind": "deepseekAgent",
+          "displayName": "DSH Desktop",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "DSH Desktop was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.dsh",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": true,
+            "queueing": false,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @deepseek-ai/dsh",
+              "win32": "npm install -g @deepseek-ai/dsh"
+            },
+            "docsUrl": "https://github.com/deepseek-ai/deepseek-harness",
+            "needsNode": true,
+            "settings": "connections",
+            "platform": "win32",
+            "server": {
+              "package": "@deepseek-ai/dsh"
+            }
+          },
+          "cliDefault": "dsh",
+          "cliCandidates": []
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/instances/pi-agent",
+    "result": {
+      "instanceId": "pi-agent",
+      "instances": [
+        {
+          "instanceId": "pi-agent",
+          "driverKind": "pi-agent",
+          "displayName": "Verification Pi",
+          "snapshot": {
+            "state": "available",
+            "authenticated": true
+          },
+          "models": {
+            "default": "fixture-model",
+            "options": [
+              {
+                "id": "fixture-model",
+                "label": "fixture-model",
+                "contextWindow": 128000,
+                "imageInput": "supported"
+              },
+              {
+                "id": "fixture-alternative",
+                "label": "fixture-alternative",
+                "contextWindow": 128000,
+                "imageInput": "supported"
+              }
+            ]
+          },
+          "modelConnection": {
+            "url": "http://127.0.0.1:23872/v1",
+            "protocol": "openai-completions",
+            "hasKey": true,
+            "models": [
+              "fixture-model",
+              "fixture-alternative"
+            ],
+            "contextBudgets": {},
+            "contextWindow": 128000,
+            "maxTokens": 16384
+          },
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "api",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "claude",
+          "driverKind": "claudeAgent",
+          "displayName": "Verification fixture",
+          "snapshot": {
+            "state": "available",
+            "version": "2.1.232 (Claude Code)"
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              },
+              {
+                "id": "fixture-model",
+                "label": "fixture-model",
+                "custom": false,
+                "source": "config"
+              }
+            ],
+            "referenceOptions": [
+              {
+                "id": "claude-fable-5-2",
+                "label": "Claude Fable 5.2"
+              },
+              {
+                "id": "claude-fable-5-1",
+                "label": "Claude Fable 5.1"
+              },
+              {
+                "id": "claude-fable-5",
+                "label": "Claude Fable 5"
+              },
+              {
+                "id": "claude-opus-5-5",
+                "label": "Claude Opus 5.5"
+              },
+              {
+                "id": "claude-opus-5-5[1m]",
+                "label": "Claude Opus 5.5 (1M)"
+              },
+              {
+                "id": "claude-opus-5",
+                "label": "Claude Opus 5"
+              },
+              {
+                "id": "claude-sonnet-5-5",
+                "label": "Claude Sonnet 5.5"
+              },
+              {
+                "id": "claude-sonnet-5",
+                "label": "Claude Sonnet 5"
+              },
+              {
+                "id": "claude-haiku-5-5",
+                "label": "Claude Haiku 5.5"
+              },
+              {
+                "id": "claude-haiku-4-5",
+                "label": "Claude Haiku 4.5"
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.claude",
+            "directoryExists": true,
+            "state": "detected",
+            "modelScope": "57403fe69635ec1707ece4a0468225fb018fd8eeef142fc937cf8fc54ce29f7f",
+            "defaultModel": "fixture-model",
+            "models": [
+              {
+                "id": "fixture-model",
+                "label": "fixture-model"
+              }
+            ]
+          },
+          "cliConnected": true,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": true,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @anthropic-ai/claude-code",
+              "win32": "npm install -g @anthropic-ai/claude-code"
+            },
+            "needsNode": true,
+            "docsUrl": "https://claude.com/claude-code",
+            "signInCommand": "& { $aibotKeys = 'CLAUDE_CODE_OAUTH_TOKEN','CLAUDE_CODE_OAUTH_REFRESH_TOKEN','CLAUDE_CODE_OAUTH_SCOPES','CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR','CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','ANTHROPIC_BASE_URL','ANTHROPIC_CUSTOM_HEADERS','CLAUDE_CODE_USE_BEDROCK','CLAUDE_CODE_USE_VERTEX','CLAUDE_CODE_USE_FOUNDRY','CLAUDE_CONFIG_DIR'; $aibotSaved = @{}; foreach ($k in $aibotKeys) { $aibotSaved[$k] = [Environment]::GetEnvironmentVariable($k, 'Process'); [Environment]::SetEnvironmentVariable($k, $null, 'Process') }; try { & 'C:\\Program Files\\nodejs\\node.exe' 'C:\\Myself\\vibe_coding\\ai_bot\\server\\testing\\fake-claude-cli.ts' 'auth' 'login' } finally { foreach ($k in $aibotKeys) { [Environment]::SetEnvironmentVariable($k, $aibotSaved[$k], 'Process') } } }",
+            "platform": "win32",
+            "server": {
+              "package": "@anthropic-ai/claude-code"
+            }
+          },
+          "cli": "C:\\Myself\\vibe_coding\\ai_bot\\server\\testing\\fake-claude-cli.ts",
+          "cliDefault": "claude",
+          "cliCandidates": [],
+          "claudeAccount": {
+            "configDir": "",
+            "signInCommand": "& { $aibotKeys = 'CLAUDE_CODE_OAUTH_TOKEN','CLAUDE_CODE_OAUTH_REFRESH_TOKEN','CLAUDE_CODE_OAUTH_SCOPES','CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR','CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','ANTHROPIC_BASE_URL','ANTHROPIC_CUSTOM_HEADERS','CLAUDE_CODE_USE_BEDROCK','CLAUDE_CODE_USE_VERTEX','CLAUDE_CODE_USE_FOUNDRY','CLAUDE_CONFIG_DIR'; $aibotSaved = @{}; foreach ($k in $aibotKeys) { $aibotSaved[$k] = [Environment]::GetEnvironmentVariable($k, 'Process'); [Environment]::SetEnvironmentVariable($k, $null, 'Process') }; try { & 'C:\\Program Files\\nodejs\\node.exe' 'C:\\Myself\\vibe_coding\\ai_bot\\server\\testing\\fake-claude-cli.ts' 'auth' 'login' } finally { foreach ($k in $aibotKeys) { [Environment]::SetEnvironmentVariable($k, $aibotSaved[$k], 'Process') } } }",
+            "signInShell": "powershell",
+            "isDefault": true
+          }
+        },
+        {
+          "instanceId": "claude-desktop",
+          "driverKind": "claudeAgent",
+          "displayName": "Claude Code Desktop",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Claude Code Desktop was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              },
+              {
+                "id": "fixture-model",
+                "label": "fixture-model",
+                "custom": false,
+                "source": "config"
+              }
+            ],
+            "referenceOptions": [
+              {
+                "id": "claude-fable-5-2",
+                "label": "Claude Fable 5.2"
+              },
+              {
+                "id": "claude-fable-5-1",
+                "label": "Claude Fable 5.1"
+              },
+              {
+                "id": "claude-fable-5",
+                "label": "Claude Fable 5"
+              },
+              {
+                "id": "claude-opus-5-5",
+                "label": "Claude Opus 5.5"
+              },
+              {
+                "id": "claude-opus-5-5[1m]",
+                "label": "Claude Opus 5.5 (1M)"
+              },
+              {
+                "id": "claude-opus-5",
+                "label": "Claude Opus 5"
+              },
+              {
+                "id": "claude-sonnet-5-5",
+                "label": "Claude Sonnet 5.5"
+              },
+              {
+                "id": "claude-sonnet-5",
+                "label": "Claude Sonnet 5"
+              },
+              {
+                "id": "claude-haiku-5-5",
+                "label": "Claude Haiku 5.5"
+              },
+              {
+                "id": "claude-haiku-4-5",
+                "label": "Claude Haiku 4.5"
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.claude",
+            "directoryExists": true,
+            "state": "detected",
+            "modelScope": "57403fe69635ec1707ece4a0468225fb018fd8eeef142fc937cf8fc54ce29f7f",
+            "defaultModel": "fixture-model",
+            "models": [
+              {
+                "id": "fixture-model",
+                "label": "fixture-model"
+              }
+            ]
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": true,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @anthropic-ai/claude-code",
+              "win32": "npm install -g @anthropic-ai/claude-code"
+            },
+            "needsNode": true,
+            "docsUrl": "https://claude.com/claude-code",
+            "signInCommand": "& { $aibotKeys = 'CLAUDE_CODE_OAUTH_TOKEN','CLAUDE_CODE_OAUTH_REFRESH_TOKEN','CLAUDE_CODE_OAUTH_SCOPES','CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR','CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','ANTHROPIC_BASE_URL','ANTHROPIC_CUSTOM_HEADERS','CLAUDE_CODE_USE_BEDROCK','CLAUDE_CODE_USE_VERTEX','CLAUDE_CODE_USE_FOUNDRY','CLAUDE_CONFIG_DIR'; $aibotSaved = @{}; foreach ($k in $aibotKeys) { $aibotSaved[$k] = [Environment]::GetEnvironmentVariable($k, 'Process'); [Environment]::SetEnvironmentVariable($k, $null, 'Process') }; try { & 'claude' 'auth' 'login' } finally { foreach ($k in $aibotKeys) { [Environment]::SetEnvironmentVariable($k, $aibotSaved[$k], 'Process') } } }",
+            "platform": "win32",
+            "server": {
+              "package": "@anthropic-ai/claude-code"
+            }
+          },
+          "cliDefault": "claude",
+          "cliCandidates": [],
+          "claudeAccount": {
+            "configDir": "",
+            "signInCommand": "& { $aibotKeys = 'CLAUDE_CODE_OAUTH_TOKEN','CLAUDE_CODE_OAUTH_REFRESH_TOKEN','CLAUDE_CODE_OAUTH_SCOPES','CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR','CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','ANTHROPIC_BASE_URL','ANTHROPIC_CUSTOM_HEADERS','CLAUDE_CODE_USE_BEDROCK','CLAUDE_CODE_USE_VERTEX','CLAUDE_CODE_USE_FOUNDRY','CLAUDE_CONFIG_DIR'; $aibotSaved = @{}; foreach ($k in $aibotKeys) { $aibotSaved[$k] = [Environment]::GetEnvironmentVariable($k, 'Process'); [Environment]::SetEnvironmentVariable($k, $null, 'Process') }; try { & 'claude' 'auth' 'login' } finally { foreach ($k in $aibotKeys) { [Environment]::SetEnvironmentVariable($k, $aibotSaved[$k], 'Process') } } }",
+            "signInShell": "powershell",
+            "isDefault": false
+          }
+        },
+        {
+          "instanceId": "codex",
+          "driverKind": "codex",
+          "displayName": "Codex CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Codex CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.codex",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @openai/codex",
+              "win32": "npm install -g @openai/codex"
+            },
+            "needsNode": true,
+            "docsUrl": "https://github.com/openai/codex",
+            "signInCommand": "codex login",
+            "platform": "win32",
+            "server": {
+              "package": "@openai/codex"
+            }
+          },
+          "cliDefault": "codex",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "grok",
+          "driverKind": "grokAgent",
+          "displayName": "Grok Build CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Grok Build CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.grok",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "curl -fsSL https://x.ai/cli/install.sh | bash"
+            },
+            "docsUrl": "https://x.ai/cli",
+            "signInCommand": "grok login",
+            "platform": "win32"
+          },
+          "cliDefault": "grok",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "cursor",
+          "driverKind": "cursorAgent",
+          "displayName": "Grok Build (formerly Cursor) CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Grok Build (formerly Cursor) CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.cursor",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": false,
+            "queueing": false,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "curl https://cursor.com/install -fsS | bash",
+              "win32": "irm 'https://cursor.com/install?win32=true' | iex"
+            },
+            "docsUrl": "https://cursor.com/docs/cli/installation",
+            "signInCommand": "cursor-agent login",
+            "platform": "win32"
+          },
+          "cliDefault": "cursor-agent",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "pi",
+          "driverKind": "piAgent",
+          "displayName": "pi CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "pi CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": true
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.pi\\agent",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "none",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": false
+          },
+          "access": "custom",
+          "install": {
+            "command": {
+              "linux": "npm install -g @earendil-works/pi-coding-agent",
+              "win32": "npm install -g @earendil-works/pi-coding-agent"
+            },
+            "needsNode": true,
+            "docsUrl": "https://pi.dev",
+            "platform": "win32",
+            "server": {
+              "package": "@earendil-works/pi-coding-agent"
+            }
+          },
+          "cliDefault": "pi",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "deepseek",
+          "driverKind": "deepseekAgent",
+          "displayName": "DSH CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "DSH CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.dsh",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": true,
+            "queueing": false,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @deepseek-ai/dsh",
+              "win32": "npm install -g @deepseek-ai/dsh"
+            },
+            "docsUrl": "https://github.com/deepseek-ai/deepseek-harness",
+            "needsNode": true,
+            "settings": "connections",
+            "platform": "win32",
+            "server": {
+              "package": "@deepseek-ai/dsh"
+            }
+          },
+          "cliDefault": "dsh",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "hermes",
+          "driverKind": "hermesAgent",
+          "displayName": "Hermes CLI",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Hermes CLI was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": true
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.hermes",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "custom",
+          "install": {
+            "command": {
+              "linux": "curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash",
+              "win32": "iex (irm https://hermes-agent.nousresearch.com/install.ps1)"
+            },
+            "docsUrl": "https://hermes-agent.nousresearch.com/docs/getting-started/quickstart",
+            "signInCommand": "hermes setup",
+            "platform": "win32"
+          },
+          "cliDefault": "hermes",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "codex-desktop",
+          "driverKind": "codex",
+          "displayName": "Codex Desktop",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Codex Desktop was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.codex",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "effortLevels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "modelVariants": false,
+            "queueing": true,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @openai/codex",
+              "win32": "npm install -g @openai/codex"
+            },
+            "needsNode": true,
+            "docsUrl": "https://github.com/openai/codex",
+            "signInCommand": "codex login",
+            "platform": "win32",
+            "server": {
+              "package": "@openai/codex"
+            }
+          },
+          "cliDefault": "codex",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "cursor-desktop",
+          "driverKind": "cursorAgent",
+          "displayName": "Grok Build (formerly Cursor) Desktop",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "Grok Build (formerly Cursor) Desktop was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.cursor",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": false,
+            "queueing": false,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "curl https://cursor.com/install -fsS | bash",
+              "win32": "irm 'https://cursor.com/install?win32=true' | iex"
+            },
+            "docsUrl": "https://cursor.com/docs/cli/installation",
+            "signInCommand": "cursor-agent login",
+            "platform": "win32"
+          },
+          "cliDefault": "cursor-agent",
+          "cliCandidates": []
+        },
+        {
+          "instanceId": "deepseek-desktop",
+          "driverKind": "deepseekAgent",
+          "displayName": "DSH Desktop",
+          "snapshot": {
+            "state": "unavailable",
+            "reason": "DSH Desktop was not found. Install its program, then check again."
+          },
+          "models": {
+            "default": "cli-default",
+            "options": [
+              {
+                "id": "cli-default",
+                "label": "Follow CLI",
+                "custom": false
+              }
+            ]
+          },
+          "nativeConfig": {
+            "directory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7iSiL7\\.dsh",
+            "directoryExists": false,
+            "state": "missing",
+            "modelScope": "87fb2c3f19cda3b6c99df843ea13558320d08e79e6e7157c42d5631b5ecb577e"
+          },
+          "cliConnected": false,
+          "modelsUnconfirmed": true,
+          "capabilities": {
+            "computerMcp": true,
+            "agentsMcp": true,
+            "dataMcp": true,
+            "emailMcp": true,
+            "browserMcp": true,
+            "images": true,
+            "modelVariants": true,
+            "queueing": false,
+            "localComputerMcp": true,
+            "approvalReview": false,
+            "backgroundText": true
+          },
+          "access": "subscription",
+          "install": {
+            "command": {
+              "linux": "npm install -g @deepseek-ai/dsh",
+              "win32": "npm install -g @deepseek-ai/dsh"
+            },
+            "docsUrl": "https://github.com/deepseek-ai/deepseek-harness",
+            "needsNode": true,
+            "settings": "connections",
+            "platform": "win32",
+            "server": {
+              "package": "@deepseek-ai/dsh"
+            }
+          },
+          "cliDefault": "dsh",
+          "cliCandidates": []
+        }
+      ]
+    }
+  }
+]

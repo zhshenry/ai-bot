@@ -25,6 +25,12 @@ describe("TurnStops", () => {
     expect(stops.read("t1", "turn-1")).toBeUndefined();
   });
 
+  it("keeps a structured context pause for recovery decisions", () => {
+    const stops = new TurnStops();
+    stops.note(event({ type: "runtime.error", turnId: "turn-1", message: "Localized context pause", text: { key: "serverError.model.replyTruncated" } }));
+    expect(stops.read("t1", "turn-1")?.flags?.text).toEqual({ key: "serverError.model.replyTruncated" });
+  });
+
   it("keeps the engine's own flags on the turn's error, which decide whether a retry could help", () => {
     const stops = new TurnStops();
     stops.note(event({ type: "turn.started", turnId: "turn-1" }));

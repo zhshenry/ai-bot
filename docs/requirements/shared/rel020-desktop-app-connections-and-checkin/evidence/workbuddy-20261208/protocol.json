@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-08",
+  "version": "WorkBuddy Desktop 5.12.2",
+  "method": "Static program code and metadata, no user credential database",
+  "sources": [
+    {
+      "name": "cli/product.json",
+      "sha256": "8320e0f88db57cae97d5df8cc2ea12cc946e939f7a4e93cd76244ae11f7c61a8"
+    },
+    {
+      "name": "main/account.js",
+      "sha256": "e9500d56484cba04401f533a863e61501695ba3986b8a695a1893273da469e47"
+    },
+    {
+      "name": "main/common2.js",
+      "sha256": "5b71aea6a684f59051c77887e37863099eea532734e8d2262d1b387c7b9f06fd"
+    }
+  ],
+  "product": {
+    "endpoint": "https://www.workbuddy.cn",
+    "authentication": {
+      "id": "workbuddy-desktop",
+      "type": "account-scoped-external-link",
+      "label": "TencentCloud",
+      "attributes": {
+        "usernameHeader": "X-User-Id",
+        "usernameEncode": "URLEncode",
+        "tokenHeader": "Authorization",
+        "tokenType": "bearerToken",
+        "startChatAfterCompleted": true,
+        "prefixPath": "/plugin",
+        "internalDomain": [
+          "copilot.tencent.com",
+          "staging-copilot.tencent.com",
+          "www.codebuddy.cn",
+          "staging.codebuddy.cn",
+          "www.workbuddy.cn",
+          "staging.workbuddy.cn"
+        ],
+        "externalDomain": [
+          "www.codebuddy.ai",
+          "staging-codebuddy.tencent.com"
+        ],
+        "iOADomain": [
+          "tencent.sso.copilot.tencent.com",
+          "tencent.sso.copilot-staging.tencent.com",
+          "tencent.sso.codebuddy.cn",
+          "tencent.staging-sso.codebuddy.cn"
+        ],
+        "cloudHostedDomain": [
+          "*.sso.copilot.tencent.com",
+          "*.sso.copilot-staging.tencent.com",
+          "*.copilot.qq.com",
+          "*.copilot-staging.qq.com",
+          "*.sso.codebuddy.cn",
+          "*.staging-sso.codebuddy.cn"
+        ],
+        "platform": "workbuddy"
+      }
+    }
+  },
+  "liveAuthorization": false,
+  "liveClaim": false
+}

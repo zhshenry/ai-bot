@@ -2,7 +2,7 @@
   "name": "ai-bot",
   "productName": "AI Bot",
   "private": true,
-  "version": "0.2.3-rc.5",
+  "version": "0.2.3-rc.6",
   "aiBotUpstream": {
     "repository": "https://github.com/milind-soni/OpenMausBot",
     "commit": "134cc5f8c4ab79a8c7be71d834ab6765ae8286dd",
@@ -80,6 +80,9 @@
     "test:packaged-server": "pnpm build:server && node scripts/smoke-packaged-server.mjs",
     "release:build:win": "pnpm package:prepare && pnpm build:cua:win && electron-builder --config electron-builder.release.yml --win --publish never && node scripts/release/prepare-release.mjs",
     "release:preflight": "node scripts/release/preflight.mjs",
+    "release:handoff": "node scripts/release/handoff.mjs",
+    "release:run": "node scripts/release/run-release.mjs",
+    "test:release-flow": "node --test scripts/release/readiness.node-test.mjs scripts/release/run-release.node-test.mjs",
     "release:close": "node scripts/release/close-release.mjs",
     "release:dry-run": "node scripts/release/publish.mjs --dry-run",
     "release:upload": "node scripts/release/publish.mjs --upload",
@@ -87,7 +90,7 @@
     "release:publish": "node scripts/release/publish.mjs --publish",
     "release:promote": "node scripts/release/publish.mjs --promote",
     "release:verify": "node scripts/release/publish.mjs --verify",
-    "test:migration": "node --test electron/island.node-test.mjs electron/feedback.node-test.mjs scripts/release/release.node-test.mjs scripts/release/release-progress.node-test.mjs scripts/release/actions-artifact.node-test.mjs scripts/release/close-release.node-test.mjs scripts/release/release-version.node-test.mjs scripts/release/github-update.node-test.mjs scripts/release/promote-release.node-test.mjs scripts/release/prerelease-workflow.node-test.mjs scripts/release/evidence.node-test.mjs scripts/feedback-receiver/server.test.mjs",
+    "test:migration": "node --test electron/island.node-test.mjs electron/feedback.node-test.mjs scripts/release/release.node-test.mjs scripts/release/release-progress.node-test.mjs scripts/release/actions-artifact.node-test.mjs scripts/release/close-release.node-test.mjs scripts/release/readiness.node-test.mjs scripts/release/run-release.node-test.mjs scripts/release/release-version.node-test.mjs scripts/release/github-update.node-test.mjs scripts/release/promote-release.node-test.mjs scripts/release/prerelease-workflow.node-test.mjs scripts/release/evidence.node-test.mjs scripts/feedback-receiver/server.test.mjs",
     "test:island-ui": "node --experimental-strip-types scripts/verify-island-feedback.mjs"
   },
   "dependencies": {

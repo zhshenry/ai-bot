@@ -1,0 +1,244 @@
+{
+  "passed": true,
+  "isolatedHome": true,
+  "realProviderCalls": false,
+  "sources": {
+    "server/drivers/pi-agent.ts": "f0e203fcf4fa54d01714ff3dcf0c57d43812b5e78982ff62eadbaab674cf0184",
+    "server/drivers/pi-context-budget.ts": "50ac9d3e83018c1bd90b420a067cb0cc8cf884f9c290b4d49a733db4ac974a20",
+    "server/routine-recovery.ts": "f9e1f233fd7c1f08be5289299a0d7f476c2966844c716ec70887d5b7c76fa86e",
+    "server/turn-outcome.ts": "5d274f94f8e3c78c25f735b7af41f10471518be75435b70828fb5c82c2db4262"
+  },
+  "results": [
+    {
+      "mode": "long-tools",
+      "completion": {
+        "eventId": "ev-mxe6ol5x-e",
+        "provider": "pi-agent",
+        "threadId": "long-tools",
+        "turnId": "407d4385-df05-4a16-93b9-02ada91500b9",
+        "createdAt": "2026-12-08T04:12:58.533Z",
+        "type": "turn.completed",
+        "ok": true,
+        "stopReason": "completed",
+        "usage": {
+          "input": 80,
+          "output": 24,
+          "cachedInput": 0
+        },
+        "cost": null
+      },
+      "executed": 2,
+      "summaries": 5,
+      "compacted": 1,
+      "requests": [
+        {
+          "summary": false,
+          "bytes": 1914,
+          "output": 4096,
+          "rootKept": true,
+          "toolIds": []
+        },
+        {
+          "summary": false,
+          "bytes": 34178,
+          "output": 4096,
+          "rootKept": true,
+          "toolIds": [
+            "step-1"
+          ]
+        },
+        {
+          "summary": true,
+          "bytes": 2430,
+          "output": 4096,
+          "rootKept": false,
+          "toolIds": []
+        },
+        {
+          "summary": true,
+          "bytes": 15379,
+          "output": 4096,
+          "rootKept": false,
+          "toolIds": []
+        },
+        {
+          "summary": true,
+          "bytes": 15335,
+          "output": 4096,
+          "rootKept": false,
+          "toolIds": []
+        },
+        {
+          "summary": true,
+          "bytes": 6642,
+          "output": 4096,
+          "rootKept": false,
+          "toolIds": []
+        },
+        {
+          "summary": true,
+          "bytes": 2934,
+          "output": 4096,
+          "rootKept": false,
+          "toolIds": []
+        },
+        {
+          "summary": false,
+          "bytes": 37330,
+          "output": 4096,
+          "rootKept": true,
+          "toolIds": [
+            "step-2"
+          ]
+        },
+        {
+          "summary": false,
+          "bytes": 37478,
+          "output": 4096,
+          "rootKept": true,
+          "toolIds": [
+            "step-2"
+          ]
+        }
+      ],
+      "persistedRoles": [
+        "system",
+        "user",
+        "user",
+        "assistant",
+        "toolResult",
+        "assistant"
+      ]
+    },
+    {
+      "mode": "overflow",
+      "completion": {
+        "eventId": "ev-mxe6ol6t-w",
+        "provider": "pi-agent",
+        "threadId": "overflow",
+        "turnId": "455f12e0-5d1f-4a29-91b6-5230550188aa",
+        "createdAt": "2026-12-08T04:12:58.565Z",
+        "type": "turn.completed",
+        "ok": true,
+        "stopReason": "completed",
+        "usage": {
+          "input": 30,
+          "output": 9,
+          "cachedInput": 0
+        },
+        "cost": null
+      },
+      "executed": 1,
+      "summaries": 1,
+      "compacted": 1,
+      "requests": [
+        {
+          "summary": false,
+          "bytes": 22018,
+          "output": 4096,
+          "rootKept": true,
+          "toolIds": []
+        },
+        {
+          "summary": false,
+          "bytes": 54282,
+          "output": 4096,
+          "rootKept": true,
+          "toolIds": [
+            "step-1"
+          ]
+        },
+        {
+          "summary": true,
+          "bytes": 22304,
+          "output": 4096,
+          "rootKept": false,
+          "toolIds": []
+        },
+        {
+          "summary": false,
+          "bytes": 36676,
+          "output": 4096,
+          "rootKept": true,
+          "toolIds": [
+            "step-1"
+          ]
+        },
+        {
+          "summary": false,
+          "bytes": 36824,
+          "output": 4096,
+          "rootKept": true,
+          "toolIds": [
+            "step-1"
+          ]
+        }
+      ],
+      "persistedRoles": [
+        "system",
+        "user",
+        "user",
+        "assistant",
+        "toolResult",
+        "assistant"
+      ]
+    },
+    {
+      "mode": "stop-summary",
+      "completion": {
+        "eventId": "ev-mxe6ol8h-1d",
+        "provider": "pi-agent",
+        "threadId": "stop-summary",
+        "turnId": "b888f1d2-b932-4342-a7f8-85bd6ac25132",
+        "createdAt": "2026-12-08T04:12:58.625Z",
+        "type": "turn.completed",
+        "ok": false,
+        "stopReason": "interrupted",
+        "usage": {
+          "input": 20,
+          "output": 6,
+          "cachedInput": 0
+        },
+        "cost": null
+      },
+      "executed": 2,
+      "summaries": 1,
+      "compacted": 0,
+      "requests": [
+        {
+          "summary": false,
+          "bytes": 1914,
+          "output": 4096,
+          "rootKept": true,
+          "toolIds": []
+        },
+        {
+          "summary": false,
+          "bytes": 34178,
+          "output": 4096,
+          "rootKept": true,
+          "toolIds": [
+            "step-1"
+          ]
+        },
+        {
+          "summary": true,
+          "bytes": 2431,
+          "output": 4096,
+          "rootKept": false,
+          "toolIds": []
+        }
+      ],
+      "persistedRoles": [
+        "system",
+        "user",
+        "assistant",
+        "toolResult",
+        "assistant",
+        "toolResult",
+        "assistant"
+      ],
+      "stopDidNotRestart": true
+    }
+  ]
+}

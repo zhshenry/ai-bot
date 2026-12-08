@@ -1,0 +1,113 @@
+{
+  "status": "passed",
+  "browser": "Browser plugin not available; bundled Playwright with owned headless Chrome",
+  "cases": [
+    {
+      "skin": "daylight",
+      "width": 1280,
+      "result": "passed",
+      "apps": [
+        "workbuddy-desktop",
+        "trae-cn-desktop",
+        "qoder-cn-desktop"
+      ]
+    },
+    {
+      "skin": "daylight",
+      "width": 430,
+      "result": "passed",
+      "apps": [
+        "workbuddy-desktop",
+        "trae-cn-desktop",
+        "qoder-cn-desktop"
+      ]
+    },
+    {
+      "skin": "midnight",
+      "width": 1280,
+      "result": "passed",
+      "apps": [
+        "workbuddy-desktop",
+        "trae-cn-desktop",
+        "qoder-cn-desktop"
+      ]
+    },
+    {
+      "skin": "midnight",
+      "width": 430,
+      "result": "passed",
+      "apps": [
+        "workbuddy-desktop",
+        "trae-cn-desktop",
+        "qoder-cn-desktop"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "name": "workbuddy",
+      "hash": "f101c1e777dac49e31359f97130d1d34267c175f0e6dda0ee89c057926785758",
+      "status": 200
+    },
+    {
+      "name": "trae-cn",
+      "hash": "9628b260bb2ee441d827a024ffeef8a1f57c37c1badfaec36b97dccfda12f938",
+      "status": 200
+    },
+    {
+      "name": "qoder-cn",
+      "hash": "d9ab00ebc067f3d5dfb07c954be7d9dcf59add0170a06fd2d27c1cb7a9bfc538",
+      "status": 200
+    }
+  ],
+  "screenshots": [
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\desktop-native-icons-20261208\\daylight-1280-list.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\desktop-native-icons-20261208\\workbuddy-detail.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\desktop-native-icons-20261208\\daylight-430-list.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\desktop-native-icons-20261208\\midnight-1280-list.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\desktop-native-icons-20261208\\midnight-430-list.png"
+  ],
+  "errors": [],
+  "console": [
+    {
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "url": "http://127.0.0.1:21155/api/phones"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "url": "http://127.0.0.1:21155/api/phones"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "url": "http://127.0.0.1:21155/api/phones"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "url": "http://127.0.0.1:21155/api/phones"
+    }
+  ],
+  "responses": [
+    {
+      "url": "http://127.0.0.1:21155/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:21155/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:21155/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:21155/api/phones",
+      "status": 410
+    }
+  ],
+  "fixture": {
+    "url": "http://127.0.0.1:21155",
+    "pid": 94508,
+    "dataDir": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-KViGqt",
+    "logPath": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796696382488-69052.log"
+  }
+}

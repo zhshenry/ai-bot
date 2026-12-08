@@ -614,6 +614,8 @@ export interface SmallModelFallback {
 
 export interface ProviderInstance {
   readonly modelConnection?: import("../shared/pi-agent.ts").PiModelConnection;
+  /** Apply saved per-model budgets before the next request without interrupting an in-flight Pi turn. */
+  readonly updateModelContextBudgets?: (budgets: Record<string, number>) => void;
   readonly instanceId: InstanceId;
   readonly driverKind: DriverKind;
   readonly displayName: string | undefined;

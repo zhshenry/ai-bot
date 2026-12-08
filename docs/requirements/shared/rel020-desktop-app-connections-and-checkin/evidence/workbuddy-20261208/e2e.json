@@ -1,0 +1,46 @@
+{
+  "passed": true,
+  "fixture": "http://127.0.0.1:21472",
+  "turns": [
+    {
+      "botId": "f64fec9d-581c-4d72-bfe4-6d41269881b5",
+      "calls": [
+        {
+          "ok": true,
+          "output": "{\"account\":\"wb-fixture\",\"period\":\"2026-12-08\",\"status\":\"ready\",\"reward\":100,\"claimedThisRequest\":false}"
+        },
+        {
+          "ok": true,
+          "output": "{\"account\":\"wb-fixture\",\"period\":\"2026-12-08\",\"status\":\"claimed\",\"reward\":null,\"claimedThisRequest\":false}"
+        }
+      ]
+    },
+    {
+      "botId": "801ba4dd-c597-4707-9f04-53a2a029e8b5",
+      "calls": [
+        {
+          "ok": true,
+          "output": "{\"account\":\"wb-fixture\",\"period\":\"2026-12-08\",\"status\":\"ready\",\"reward\":100,\"claimedThisRequest\":false}"
+        },
+        {
+          "ok": true,
+          "output": "{\"account\":\"wb-fixture\",\"period\":\"2026-12-08\",\"status\":\"claimed\",\"reward\":100,\"claimedThisRequest\":true}"
+        }
+      ]
+    }
+  ],
+  "bots": 2,
+  "toolCalls": 4,
+  "claims": 1,
+  "credentialsHidden": true,
+  "unauthenticatedCallStatus": 401,
+  "disconnected": true,
+  "modelErrors": [
+    {
+      "error": "Error: Pi fixture could not identify its bot: undefined"
+    },
+    {
+      "error": "Error: Pi fixture could not identify its bot: undefined"
+    }
+  ]
+}

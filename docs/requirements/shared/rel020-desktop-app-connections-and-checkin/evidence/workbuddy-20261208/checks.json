@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "status": "source-and-isolated-verification-passed",
+  "released": false,
+  "liveAccountVerified": false,
+  "liveClaim": false,
+  "fullWindowsReleaseGates": false,
+  "tests": {
+    "passed": 164,
+    "failed": 0,
+    "files": [
+      "server/env-path.test.ts",
+      "server/harness-mcp-proxy.test.ts",
+      "server/mcp-registry.test.ts",
+      "server/mcp-result-budget.test.ts",
+      "server/workbuddy.e2e.test.ts",
+      "src/components/DesktopAppCard.dom.test.ts",
+      "src/components/PluginsPanel.native.test.ts",
+      "src/components/WorkBuddyCard.dom.test.ts",
+      "src/lib/hosted-mcp-apps.test.ts",
+      "server/desktop-apps/workbuddy.test.ts"
+    ]
+  },
+  "pi": {
+    "actualSdk": true,
+    "bots": 2,
+    "toolCalls": 4,
+    "claimPosts": 1,
+    "credentialsHidden": true
+  },
+  "ui": {
+    "cases": 8,
+    "passed": true,
+    "ownedHeadlessBrowser": true
+  },
+  "checks": [
+    {
+      "name": "ui-types",
+      "command": "pnpm exec tsc -b --pretty false",
+      "passed": true
+    },
+    {
+      "name": "server-types",
+      "command": "pnpm exec tsc -p tsconfig.server.json --pretty false",
+      "passed": true
+    },
+    {
+      "name": "lint",
+      "command": "pnpm exec oxlint --deny-warnings <affected source files>",
+      "passed": true
+    },
+    {
+      "name": "locales",
+      "command": "node scripts/generate-locale.mjs --check",
+      "passed": true
+    },
+    {
+      "name": "ui-build",
+      "command": "pnpm exec vite build --outDir .aibot-scratch/build/ui/workbuddy-checkin-20261208",
+      "passed": true
+    },
+    {
+      "name": "server-build",
+      "command": "pnpm build:server",
+      "passed": true
+    },
+    {
+      "name": "packaged",
+      "command": "node scripts/smoke-packaged-server.mjs",
+      "passed": true
+    }
+  ],
+  "ci": {
+    "areas": [
+      "everything"
+    ],
+    "checks": [
+      "behavior-evals",
+      "browser-driver",
+      "browser-identity",
+      "build",
+      "host-tests",
+      "packaged-server",
+      "release-verification",
+      "ui-smoke",
+      "windows-cua"
+    ]
+  },
+  "observations": {
+    "uiBuildChunkSizeWarning": true,
+    "piBackgroundDiagnostics": [
+      {
+        "error": "Error: Pi fixture could not identify its bot: undefined"
+      },
+      {
+        "error": "Error: Pi fixture could not identify its bot: undefined"
+      }
+    ],
+    "phoneApi410": []
+  }
+}

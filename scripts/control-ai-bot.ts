@@ -187,7 +187,7 @@ export function verificationServerEnvironment(parentEnv: NodeJS.ProcessEnv, data
   // Enables POST /api/testing/internal-capability for a bot's tool routes; the route refuses without it.
   if (parentEnv.AI_BOT_TEST_INTERNAL_CAPABILITY_KEY) childEnv.AI_BOT_TEST_INTERNAL_CAPABILITY_KEY = parentEnv.AI_BOT_TEST_INTERNAL_CAPABILITY_KEY;
   if (parentEnv.AI_BOT_TEST_FEISHU_ORIGIN && /^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(parentEnv.AI_BOT_TEST_FEISHU_ORIGIN)) childEnv.AI_BOT_TEST_FEISHU_ORIGIN = parentEnv.AI_BOT_TEST_FEISHU_ORIGIN;
-  for (const key of ["AI_BOT_TEST_WEIXIN_ORIGIN", "AI_BOT_TEST_QQ_ORIGIN", "AI_BOT_TEST_OFFICE_ORIGIN", "AI_BOT_TEST_GMAIL_ORIGIN", "AI_BOT_TEST_GITHUB_ORIGIN"] as const) if (parentEnv[key] && /^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(parentEnv[key])) childEnv[key] = parentEnv[key];
+  for (const key of ["AI_BOT_TEST_WEIXIN_ORIGIN", "AI_BOT_TEST_QQ_ORIGIN", "AI_BOT_TEST_OFFICE_ORIGIN", "AI_BOT_TEST_GMAIL_ORIGIN", "AI_BOT_TEST_GITHUB_ORIGIN", "AI_BOT_TEST_WORKBUDDY_ORIGIN"] as const) if (parentEnv[key] && /^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(parentEnv[key])) childEnv[key] = parentEnv[key];
   // One log line per browser call and preview frame.
   if (parentEnv.AI_BOT_BROWSER_TIMING === "1") childEnv.AI_BOT_BROWSER_TIMING = "1";
   // The limits of a turn nobody is watching (server/host/unattended-turns.ts), brought within a test's reach.

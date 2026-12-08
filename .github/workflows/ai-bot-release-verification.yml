@@ -1,7 +1,12 @@
 name: Verify AI Bot release bytes
+run-name: Verify ${{ inputs.tag }} ${{ inputs.channel }} ${{ inputs.request_id }}
 on:
   workflow_dispatch:
     inputs:
+      request_id:
+        description: Optional release orchestration request identity
+        type: string
+        default: ""
       tag:
         description: Exact approved AI Bot tag (vX.Y.Z-rc.N or vX.Y.Z)
         required: true

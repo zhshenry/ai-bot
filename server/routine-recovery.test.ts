@@ -108,6 +108,9 @@ describe("classifyRoutineFailure", () => {
     ["Claude Code is too old for this model. Update it.", { setup: true, stopReason: "update_required" }, { kind: "owner", cause: "setup" }],
     ["The engine stopped without saying why (stop reason: cancelled).", { stopReason: "cancelled" }, { kind: "final" }],
     ["the turn was interrupted", {}, { kind: "final" }],
+    ["localized truncation notice", { text: { key: "serverError.model.replyTruncated" } }, { kind: "final" }],
+    ["localized context budget notice", { text: { key: "serverError.model.contextBudget" } }, { kind: "final" }],
+    ["localized summary failure notice", { text: { key: "serverError.model.contextSummaryFailed" } }, { kind: "final" }],
     // Any other failure gets one retry...
     [CRASH, {}, { kind: "retry", cause: "failed" }],
     ["The bot did not complete this run", {}, { kind: "retry", cause: "failed" }],

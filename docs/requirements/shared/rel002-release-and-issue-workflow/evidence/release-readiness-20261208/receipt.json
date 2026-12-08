@@ -1,0 +1,212 @@
+{
+  "schema": 1,
+  "requirement": "REL002",
+  "scope": "开发交接检查、选测兜底、RC自动接续与中断恢复；未运行真实GitHub发行",
+  "head": "f2f73ce4a3054c1e04ae856c482462e3215cf921",
+  "files": [
+    {
+      "file": ".github/pull_request_template.md",
+      "object": "3dd5b06d632276783a3a7a6819329a5efb9b2698",
+      "sha256": "677778072bf30f95bd1f2f1c8a619f00a69f42fdb113bbdb87f7602701e0796a"
+    },
+    {
+      "file": ".github/workflows/ai-bot-release-verification.yml",
+      "object": "b992e99fc0bece9f3e0eca1c2b2b1c0b2e001055",
+      "sha256": "2999966dfdb579e9a6127c3db4f50a6a17926ad561159087894b9553486298f4"
+    },
+    {
+      "file": "AGENTS.md",
+      "object": "764b653c71c5097fa1457173dfb3fd02a0578516",
+      "sha256": "9093983d3591cb4101aa4c958a467bcf581bc86eb820ee68c3fddc3b07a90ded"
+    },
+    {
+      "file": "docs/operations/release.md",
+      "object": "76c16c59249e2bd7846355369c2b32f87018d897",
+      "sha256": "f771796651548ca95c396212bee5ff036d2acbd7a5ffccdfcf2e441d661b54b5"
+    },
+    {
+      "file": "docs/standards/README.md",
+      "object": "f587f550e784a6f398cbe3b569b18e51cec9c0af",
+      "sha256": "66b50f3a8e9a3f115beedf2ec643ae5145f4f420d80d974eff535a1a9854abcc"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "object": "cf4c6a7371ba964bbdfc6b8bc1f69f2e199abc1f",
+      "sha256": "570ea9fb7c1711e9464db23ec86b59739d7f406c281b8a53a370abb59d57028f"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/proposal.md",
+      "object": "3a63dd82466cef5d9f81f7f9421c1db128c08d6d",
+      "sha256": "5d1b50d8b6d3607e11233a4cf16dcb229e1f15f78ced668537390c34ef9339b2"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/release-readiness-20261208.md",
+      "object": "090e58a0394f20a90273ec6c0bd557246758b475",
+      "sha256": "ece086b28b326f1495397a6eab1a2fcb01966ccbd7357f87837a0eadd37cfc3a"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/.gitattributes",
+      "object": "c00393e99dab453ded2343e7a1904bda55a17162",
+      "sha256": "6a0ab96ec538ae18ee913415917f57cb46ccedf9b641b548abaa3566d562d3f6"
+    },
+    {
+      "file": "package.json",
+      "object": "31b6e4b8917258849ff6d3d3285b9255279249eb",
+      "sha256": "8df0f3f642c12c4cc4b3639e78167a24e446fa102e48b87712be47ca5cfe9a4d",
+      "versionlessSha256": "ca94887ed55dfcd211a9c011c0feb019caa40f76f3d83e4cb873a89830537aa2"
+    },
+    {
+      "file": "scripts/bundle-updater.mjs",
+      "object": "e4b63ac159473ef056cf49766ffda03ccb270e1d",
+      "sha256": "4c81dbe9ca76e9adf7b1d2941db13d92ef0fbb934d094bc1d19edeee1fee9b53"
+    },
+    {
+      "file": "scripts/release/preflight.mjs",
+      "object": "a2cc346ae833e7245d267f26118322d1b790ace6",
+      "sha256": "98ea360fd0aadc4de0820e4eeb0400bc3d168e85ba2c842cbb173f0afc355316"
+    },
+    {
+      "file": "scripts/release/preflight.test.ts",
+      "object": "53c205b91a32e7aed009b1b22a03017513ab2423",
+      "sha256": "2d5ef909b644acff3da546c2a6985b08aa0b6812267e9e5d42dbf03a5d3de987"
+    },
+    {
+      "file": "scripts/release/evidence.node-test.mjs",
+      "object": "23970814f07bb38073ba08cc54fced0411db1789",
+      "sha256": "414ba58d4eac5e38b9c25831b1218beb7bf831144880483d3487d5154c6d9519"
+    },
+    {
+      "file": "scripts/release/runner-io.mjs",
+      "object": "9028e491f9b8eac29de36abd9bf35b24bf6e410c",
+      "sha256": "821d815949eb30eb969ad7aef003937054f292318499a4d9a1634844ef69347c"
+    },
+    {
+      "file": "scripts/release/handoff.mjs",
+      "object": "2a533307a3df52c96af5f4abc719278dab9b546c",
+      "sha256": "7b16e18b3a8245587835da89eed2513eccc51098f8d7970e7273d39cd57f9698"
+    },
+    {
+      "file": "scripts/release/run-release.mjs",
+      "object": "cdb35cee6dba82d56b0643afd82d3ff115e3a3d1",
+      "sha256": "31bcc7ae4e70d5c7f6aa5a06256915190f9bc1bcf993d675fbae824ffd6d1ab7"
+    },
+    {
+      "file": "scripts/release/run-actions.mjs",
+      "object": "36b3502910baef66454c0e45be6e65eada824e67",
+      "sha256": "b82df5b6452e9d2daba13a38cec112a7576474907ab137b8b7f95136776c3824"
+    },
+    {
+      "file": "scripts/release/readiness.node-test.mjs",
+      "object": "ffd3209cf41a7ebe4aea3bd769047323f178d0b6",
+      "sha256": "c107cf8a2426eabb3ba13dc9da4ab9d060f83fb9e0e3df0641a28ab15ca0b83f"
+    },
+    {
+      "file": "scripts/release/run-release.node-test.mjs",
+      "object": "d74d1b0571342e8c2a1d07ad634876448dd9524e",
+      "sha256": "88a64f507ebeb735a2c74914b2ab48c8ca2c0899c2b708d8c97bd52fd7014368"
+    }
+  ],
+  "remaining": [
+    "准确新候选的完整Windows门禁、真实远端串联与30—60分钟目标待后续获准发行验证",
+    "普通Windows账号未覆盖真实文件symlink，CI仍保留该验收",
+    "本回执只认证声明文件，不代表其他聊天的未提交产品改动已就绪"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-08T04:26:27.442Z",
+  "status": "passed",
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "test:migration"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-08T04:26:27.443Z",
+      "finishedAt": "2026-12-08T04:26:37.027Z",
+      "sha256": "fa91246309c53cfe99c8195d6693313f922e42564c0d4dd6d40b14023d41470f"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-08T04:26:37.029Z",
+      "finishedAt": "2026-12-08T04:27:11.282Z",
+      "sha256": "2cde4d8701ee8a8b78d90f45766a3c8bfe344b84a4004b9edbe6d754dc73ae9b"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-08T04:27:11.285Z",
+      "finishedAt": "2026-12-08T04:27:46.517Z",
+      "sha256": "14d02355d327a05a39638d6fc03783b79394d9f870f4be626e946a7643960756"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "typecheck"
+      ],
+      "log": "check-4.log",
+      "status": "passed",
+      "startedAt": "2026-12-08T04:27:46.519Z",
+      "finishedAt": "2026-12-08T04:27:52.618Z",
+      "sha256": "9f156370a233d17b14f585ea2e4845b18367ef5d98878239f46a1267ff708364"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "oxlint",
+        "--deny-warnings",
+        "scripts/bundle-updater.mjs",
+        "scripts/release/preflight.mjs",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/evidence.node-test.mjs",
+        "scripts/release/runner-io.mjs",
+        "scripts/release/handoff.mjs",
+        "scripts/release/run-release.mjs",
+        "scripts/release/run-actions.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs"
+      ],
+      "log": "check-5.log",
+      "status": "passed",
+      "startedAt": "2026-12-08T04:27:52.620Z",
+      "finishedAt": "2026-12-08T04:27:53.006Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "finishedAt": "2026-12-08T04:27:53.848Z"
+}

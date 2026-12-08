@@ -66,6 +66,45 @@ it("cancels model image input edits and enables a renamed model by default", asy
   expect(host.querySelector("[data-pi-image-input]")?.getAttribute("aria-pressed")).toBe("false");
 });
 
+it("defaults to automatic 128K and saves per-model budgets while preserving discovery and eye controls", async () => {
+  await draw();await click("Edit connection");
+  const budget = host.querySelector<HTMLInputElement>("[data-pi-budget-input]")!;
+  expect(budget.value).toBe("");expect(budget.placeholder).toBe("Auto · 128");
+  expect(host.textContent).toContain("All conversations using this model follow this setting.");
+  expect(host.querySelector("[data-pi-context-budget]")?.nextElementSibling?.hasAttribute("data-pi-image-input")).toBe(true);
+  await type(budget, "64");await click("Read models");
+  expect([...host.querySelectorAll<HTMLInputElement>("[data-pi-budget-input]")].map(input => input.value)).toEqual(["64", ""]);
+  await click("Save");
+  expect(JSON.parse(fx.api.mock.calls[1][1].body).contextBudgets).toEqual({ "manual-model": 64_000 });
+});
+
+it("clears a manual budget back to automatic and cancels unsaved edits", async () => {
+  fx.instances[0].modelConnection!.contextBudgets = { "manual-model": 64_000 };
+  await draw();await click("Edit connection");
+  expect(host.querySelector<HTMLInputElement>("[data-pi-budget-input]")!.value).toBe("64");
+  await type(host.querySelector("[data-pi-budget-input]")!, "32");await click("Cancel");
+  await click("Edit connection");expect(host.querySelector<HTMLInputElement>("[data-pi-budget-input]")!.value).toBe("64");
+  await type(host.querySelector("[data-pi-budget-input]")!, "");await click("Save");
+  expect(JSON.parse(fx.api.mock.calls[0][1].body).contextBudgets).toEqual({});
+});
+
+it.each(["0", "-1", "NaN", "Infinity", "0.0001", "9007199254740992"])("keeps invalid budget %s in the draft and prevents saving", async (value) => {
+  await draw();await click("Edit connection");await type(host.querySelector("[data-pi-budget-input]")!, value);
+  expect(button("Save").disabled).toBe(true);expect(host.querySelector("[data-pi-budget-input]")?.getAttribute("aria-invalid")).toBe("true");
+  expect(host.querySelector('[role="alert"]')?.textContent).toContain("positive budget");
+  await act(async () => host.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+  expect(fx.api).not.toHaveBeenCalled();
+});
+
+it("preserves budget drafts after a failed save and defaults renamed models to automatic", async () => {
+  fx.api.mockRejectedValueOnce(new Error("Fixture save failed"));
+  await draw();await click("Edit connection");await type(host.querySelector("[data-pi-budget-input]")!, "64.5");await click("Save");
+  expect(host.querySelector<HTMLInputElement>("[data-pi-budget-input]")!.value).toBe("64.5");
+  expect(JSON.parse(fx.api.mock.calls[0][1].body).contextBudgets).toEqual({ "manual-model": 64_500 });
+  await type(host.querySelector("[data-pi-model-input]")!, "renamed-model");
+  expect(host.querySelector<HTMLInputElement>("[data-pi-budget-input]")!.value).toBe("");
+});
+
 it.each(["address", "protocol"])("clears image input declarations after changing the API %s", async (field) => {
   fx.instances[0].modelConnection!.imageInput = { "manual-model": "unsupported" };
   await draw();await click("Edit connection");

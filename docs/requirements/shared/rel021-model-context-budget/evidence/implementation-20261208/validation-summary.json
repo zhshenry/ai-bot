@@ -1,0 +1,61 @@
+{
+  "origin": "Record of observed command results; runner JSON and full fixture evidence are linked separately.",
+  "date": "2026-12-08",
+  "scope": "local implementation and isolated verification; no public release or installed-app acceptance",
+  "core": {
+    "files": 8,
+    "passed": 187,
+    "failed": 0,
+    "report": "core-regression.json"
+  },
+  "additionalBatches": [
+    {
+      "files": 7,
+      "passed": 395,
+      "skipped": 2,
+      "note": "Configuration/discovery compatibility; overlaps core."
+    },
+    {
+      "files": 6,
+      "passed": 35,
+      "note": "Existing context e2e and initial model-budget fixture."
+    },
+    {
+      "files": 3,
+      "passed": 4,
+      "note": "Final group model-budget fixture, Pi tool review and room context; overlaps earlier budget fixture."
+    }
+  ],
+  "gates": [
+    {
+      "command": "pnpm build",
+      "exitCode": 0,
+      "result": "front-end and server type checks plus Vite production build"
+    },
+    {
+      "command": "pnpm test:packaged-server",
+      "exitCode": 0,
+      "result": "fresh bundle, no node_modules startup, 13 proxy paths, MCP/CLI, Desktop read isolation, backup and trust guards"
+    },
+    {
+      "command": "pnpm i18n:check",
+      "exitCode": 0,
+      "result": "two locale catalogs and English source hashes valid"
+    },
+    {
+      "command": "pnpm exec oxlint --deny-warnings <REL021 source/test files>",
+      "exitCode": 0,
+      "result": "no diagnostics"
+    }
+  ],
+  "retainedWarnings": [
+    "Existing CSS highlight optimizer warnings",
+    "Dependency PURE-comment placement warnings",
+    "Existing large bundle chunks"
+  ],
+  "pending": [
+    "Live vendor tokenizer/image tokens and actual cost/summary quality",
+    "Complete release candidate gates and installed upgrade acceptance",
+    "Commit/push or public release not requested"
+  ]
+}

@@ -4,6 +4,10 @@
 
 本需求是跨应用、工具权限和例行任务的独立增量，不改写 [REL006 原生连接](../rel006-native-cli-and-desktop-connections/proposal.md)、[REL007 应用目录](../rel007-domestic-app-catalog-and-im-channels/proposal.md) 或 [REL012 调度](../rel012-routine-scheduling-alignment/proposal.md) 已有交付事实。
 
+2026-12-08 后续源码小改：三家列表与详情已替换为本机程序自带的原生图标，未随上述 RC5 发布；来源和复验见 [图标替换](qa.md#2026-12-08-原生图标替换)。
+
+2026-12-08 WorkBuddy 后续：个人账号原生浏览器登录、状态／续期、Bot 权限与单次签到已完成源码和隔离验证，见 [本轮实施](workbuddy-20261208.md)。**未发版，真实账号／活动及设备尚未联调**；每日例行、助理与 Desktop 原会话继续待接入，TRAE／Qoder 保持待接入。
+
 | 文档 | 内容 |
 | --- | --- |
 | 本文 | 用户体验、范围、三家接入边界、阶段与验收 |

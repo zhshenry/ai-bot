@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-08",
+  "status": "isolated local verification",
+  "provenance": [
+    {
+      "file": "e2e-model-budget-initial.json",
+      "source": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796697971601-85092.log.model-context-budget.json",
+      "bytes": 147852,
+      "sha256": "3b8aa7fecaf541300eb69d95b012a7aa3089ab975f8304f80c6a0dfa91bc3a64",
+      "containsGroupBudgetChecks": false
+    },
+    {
+      "file": "e2e-model-budget-latest.json",
+      "source": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796699056417-65312.log.model-context-budget.json",
+      "bytes": 218255,
+      "sha256": "e8dbdc1bc6fbb68b2eb44e91dadc2d240fc0502867beaec83cac3577065f276b",
+      "containsGroupBudgetChecks": true
+    }
+  ],
+  "assets": [
+    {
+      "file": "ci-selection.json",
+      "bytes": 943,
+      "sha256": "4afce0528b93ff7c20c6d4b74e7b775ea9c191258ad2a795baa0f3ee801b9ff1"
+    },
+    {
+      "file": "core-regression.json",
+      "bytes": 63967,
+      "sha256": "5a602335ff9bea89b7c3160ccb95821b5ef25e7cee294678a837dd891efe137b"
+    },
+    {
+      "file": "design-comparison-dpi.html",
+      "bytes": 2005,
+      "sha256": "1acb34a889a141493e815e17c31921d0760d44b35eef2863f8a6d74fdb9df628"
+    },
+    {
+      "file": "design-comparison-dpi.png",
+      "bytes": 497217,
+      "sha256": "91fbe16efcda55c9f312f6acb1ddb95c307b47d4d9ae81793cb8daaf2cada665",
+      "width": 1424,
+      "height": 1105
+    },
+    {
+      "file": "design-comparison.html",
+      "bytes": 1958,
+      "sha256": "9aade1469d20d26c857f52fe0ce6184cbf5f405e1fbb1840c97e91ac75c3b1ff"
+    },
+    {
+      "file": "design-comparison.png",
+      "bytes": 494142,
+      "sha256": "78ec04f651fe56942aee1b92cf3ffb666252ef2005adb1e30fab3cfdd03ce1f8",
+      "width": 1424,
+      "height": 1105
+    },
+    {
+      "file": "e2e-model-budget-initial.json",
+      "bytes": 147852,
+      "sha256": "3b8aa7fecaf541300eb69d95b012a7aa3089ab975f8304f80c6a0dfa91bc3a64"
+    },
+    {
+      "file": "e2e-model-budget-latest.json",
+      "bytes": 218255,
+      "sha256": "e8dbdc1bc6fbb68b2eb44e91dadc2d240fc0502867beaec83cac3577065f276b"
+    },
+    {
+      "file": "settings-dark-en-dpi.png",
+      "bytes": 129036,
+      "sha256": "5043bcef91f9a44096881ca64c031d8debe7ce3477caf8a97fced0eaa3596768",
+      "width": 1428,
+      "height": 1106
+    },
+    {
+      "file": "settings-dark-en.png",
+      "bytes": 109343,
+      "sha256": "51502760f52aa8ca21148bea67f094929934d5708ce3d1e58f9c631e17dcb18e",
+      "width": 1424,
+      "height": 1105
+    },
+    {
+      "file": "settings-invalid-en.png",
+      "bytes": 123784,
+      "sha256": "6c461cd788a06e57471894192f8b4b70ba751bec5a2d9dedfcdcfbf992d49ab5",
+      "width": 1424,
+      "height": 1105
+    },
+    {
+      "file": "settings-light-zh-dpi.png",
+      "bytes": 106997,
+      "sha256": "a7165fa758ab637f513b467d7b59104185bf4e7d41bbd11bec93d8855cdff096",
+      "width": 1428,
+      "height": 1106
+    },
+    {
+      "file": "settings-light-zh.png",
+      "bytes": 110787,
+      "sha256": "e0aa819ed495d2414bd603337d932daf45277593ae225af47abfd55e7ffea53a",
+      "width": 1424,
+      "height": 1105
+    },
+    {
+      "file": "settings-narrow-en.png",
+      "bytes": 51569,
+      "sha256": "699bd8ebf8764379558d6c14391bc114d80f00054e82b536b7673c6b07b59e69",
+      "width": 480,
+      "height": 844
+    },
+    {
+      "file": "settings-narrow-zh.png",
+      "bytes": 41056,
+      "sha256": "eae7d2d6f0c487b1b99725b70954eda8e5c3d88973064ad5c2589a194cd46923",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "ui-interaction-checks.json",
+      "bytes": 1310,
+      "sha256": "8e3f306b488b6f26a08d28dcfa8a65ea545d1eb78a43bbce39c685d3b715769f"
+    },
+    {
+      "file": "ui-render-checks-dpi.json",
+      "bytes": 7172,
+      "sha256": "76dddf5a3e88469330db3e7e1091a6bda7f93e6d6c2a6b5bd9adf00eb88cb9ba"
+    },
+    {
+      "file": "ui-render-checks.json",
+      "bytes": 7206,
+      "sha256": "f8666f9c40048c95d785aad0d43d21f34650bfbf67f213115e898cc8af820dc3"
+    },
+    {
+      "file": "validation-summary.json",
+      "bytes": 1848,
+      "sha256": "c96a05d8e6d2e8c15b8bab9be357dfc7ad430a58a4ec246fb80291e4acc5d0fd"
+    }
+  ]
+}

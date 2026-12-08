@@ -14,7 +14,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const outfile = join(root, "electron/vendor/electron-updater.cjs");
 const entryPoint = require.resolve("electron-updater");
 
-await build({
+const result = await build({
   entryPoints: [entryPoint],
   // Keep source labels reproducible when an isolated worktree reuses the
   // identical node_modules tree through a symlink.
@@ -25,8 +25,11 @@ await build({
   format: "cjs",
   external: ["electron"],
   outfile,
+  write: false,
   logLevel: "info",
 });
 
-await writeFile(outfile, patchRcUpdater(patchOrganizationUpdater(await readFile(outfile, "utf8"))));
+const bundled = patchRcUpdater(patchOrganizationUpdater(result.outputFiles[0].text));
+const previous = await readFile(outfile, "utf8");
+if (previous.replaceAll("\r\n", "\n") !== bundled.replaceAll("\r\n", "\n")) await writeFile(outfile, bundled);
 console.log("patched one-shot organisation relaunch");

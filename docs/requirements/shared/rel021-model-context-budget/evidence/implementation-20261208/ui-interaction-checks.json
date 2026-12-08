@@ -1,0 +1,76 @@
+[
+  {
+    "name": "invalid-keeps-draft-and-disables-save",
+    "value": {
+      "disabled": true,
+      "error": "Enter a positive budget in K tokens, or leave blank for automatic 128K.",
+      "invalid": "true"
+    }
+  },
+  {
+    "name": "discovery-preserves-budget",
+    "value": true
+  },
+  {
+    "name": "saved-budget",
+    "value": {
+      "fixture-model": 64000
+    }
+  },
+  {
+    "name": "cancel-preserves-saved-budget",
+    "value": true
+  },
+  {
+    "name": "clear-restores-automatic",
+    "value": {
+      "budgets": {},
+      "windows": [
+        128000,
+        128000
+      ]
+    }
+  },
+  {
+    "name": "keyboard-model-to-budget",
+    "value": true
+  },
+  {
+    "name": "escape-closes-without-saving",
+    "value": true
+  },
+  {
+    "name": "narrow-controls-stay-together",
+    "value": {
+      "budget": {
+        "bottom": 454,
+        "right": 179,
+        "x": 35,
+        "y": 398
+      },
+      "eye": {
+        "bottom": 452,
+        "right": 227,
+        "x": 187,
+        "y": 420
+      },
+      "model": {
+        "bottom": 390,
+        "right": 420,
+        "x": 35,
+        "y": 354
+      },
+      "overflow": 0,
+      "remove": {
+        "bottom": 452,
+        "right": 275,
+        "x": 235,
+        "y": 420
+      }
+    }
+  },
+  {
+    "name": "browser-errors",
+    "value": []
+  }
+]

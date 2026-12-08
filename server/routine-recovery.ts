@@ -95,6 +95,10 @@ const FIRST_START: Record<RoutineRetryCause, string> = {
   provider: "failed on a temporary AI error", usage_limit: "was refused by the AI's usage limit", failed: "failed",
 };
 
+export function contextPaused(text?: ServerText): boolean {
+  return text?.key === "serverError.model.replyTruncated" || text?.key === "serverError.model.contextBudget" || text?.key === "serverError.model.contextSummaryFailed";
+}
+
 /** Any failure gets one automatic retry, except a stall the turn watchdog stopped (its Chief hears instead), a
  * stop someone pressed or typed, a refusal, a spent cap, and a fault a second start would meet again (no process could
  * start, a full disk, a tool server that is down). Routine runs and teammate threads both judge by this. */
@@ -102,6 +106,7 @@ export function classifyRoutineFailure(failure: string, facts: RoutineFailureFac
   // The server had no room to start the run's engine: the run waits and starts again, as for a busy bot.
   if (facts.cause === "busy" || outOfProcesses(failure)) return { kind: "busy" };
   if (facts.cause === "stalled" || facts.cause === "cap") return { kind: "final" };
+  if (contextPaused(facts.text)) return { kind: "final" };
   if (facts.stopReason && NOT_RETRIED_STOPS.has(facts.stopReason)) return { kind: "final" };
   if (classifyContinuable(facts.stopReason, failure) === "cap") return { kind: "final" };
   const fault = hostFaultOf(failure, facts.stopReason);

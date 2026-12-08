@@ -1,5 +1,11 @@
 # AI Bot 需求文档规范与总表
 
+2026-12-08 RC6 准备阶段：用户要求发布新的 RC，正在整合已完成的 WorkBuddy 连接／单次签到、模型预算与长任务续跑、Data 按需发现及发布接续工具，准备 v0.2.3-rc.6。准确来源、交接、门禁和实际结果见 [REL002 RC6 记录](shared/rel002-release-and-issue-workflow/release-v0.2.3-rc.6-20261208.md)。
+
+2026-12-08 RC5 复盘后续：REL002 [交接检查与自动接续](shared/rel002-release-and-issue-workflow/release-readiness-20261208.md)已实现预检兜底、文件与日志绑定的检查单、原发布器串联及恢复，本机隔离检查由原始回执保存；其他聊天改动保留，不发新版本。准确完整 Windows、常规 45—60 分钟与合规复用约 30 分钟仍待真实发行验证。
+
+2026-12-08 后续：REL021 [单轮压缩与截断续跑](shared/rel021-model-context-budget/context-continuation-20261208.md)已完成本地实施与隔离验收：单轮长工具链压缩、SDK 回复余量、三种协议截断续跑与高层恢复上限已补齐，保留原逐模型设置、审批及工具结果。315 项去重回归、3 条 HTTP 场景及类型／Lint／语言／构建／服务打包通过；未更新安装版或发版，用户远端现场原因未确认。
+
 2026-12-08：已等待「连接应用」「BOT对话」「提示词优化」三个当前任务全部完成，将获准改动整合到 main 并发布 v0.2.3-rc.5。准确候选、39,204 项完整 Windows、独立安装／升级和收尾结果见 [RC5 发行验收](shared/rel002-release-and-issue-workflow/release-v0.2.3-rc.5-20261208.md)；Desktop 真实账号与后续能力、提示词真实分词和模型质量继续按原边界保留。
 
 2026-12-08：REL005 [旧事项阅读与未读同步](shared/rel005-upstream-retirement-and-identity/inbox-history-unread-20261208.md)完成本地实现与专项隔离验收；历史原文可在收件箱内阅读，单条／全部已读与 Bot 提示同步，保留待审批和新内容。293 项回归、132 项兼容复查与正文守卫后 36 项复验通过（批次有重复），类型／Lint／语言／构建／服务打包和桌面／窄窗交互通过；已随 RC5 发布，准确候选和完整发行结果见 [RC5 发行验收](shared/rel002-release-and-issue-workflow/release-v0.2.3-rc.5-20261208.md)；个人安装版和阅读状态未作验证目标。
@@ -10,7 +16,7 @@
 
 2026-12-07：REL005 [侧栏未读分组退役](shared/rel005-upstream-retirement-and-identity/sidebar-unread-section-retirement-20261207.md)已随 RC4 发布：Bot 保持原分组和顺序，保留原位未读提示及排序。开发期 744 项回归、最终 89 项复验和隔离实窗原件保留；准确候选、安装与升级见上方 RC4 最终记录。
 
-2026-12-08：REL020 [Desktop 应用连接、会话管理与 Bot 签到](shared/rel020-desktop-app-connections-and-checkin/proposal.md)首批已随 RC5 发布：加入三家完整安装识别、只读路由和待接入卡片；真实授权、签到、例行与原会话能力仍未开通。见 [首批记录](shared/rel020-desktop-app-connections-and-checkin/implementation-20261208.md)。
+2026-12-08：REL020 [Desktop 应用连接、会话管理与 Bot 签到](shared/rel020-desktop-app-connections-and-checkin/proposal.md)首批安装识别与待接入入口已随 RC5 发布。后续原生图标，以及 [WorkBuddy 个人账号连接、Bot 权限和单次签到](shared/rel020-desktop-app-connections-and-checkin/workbuddy-20261208.md)已完成源码／隔离验证，未发版；真实账号／活动及设备联调、每日例行、助理与原会话继续待完成。TRAE／Qoder 保持待接入，首批事实见 [实施记录](shared/rel020-desktop-app-connections-and-checkin/implementation-20261208.md)。
 
 2026-12-07：REL002 [发布可靠性改造](shared/rel002-release-and-issue-workflow/release-reliability-20261207.md)已随 RC4 发布并实际验证认证回执衔接与下载失败后继续；补齐必跑提示词预算守卫。此前工具改造的 39,081 项完整 Windows 与本轮冻结候选的 39,145 项分别保留，不拼接证明。浏览器工具与委派的偶发根因仍待定位。
 
@@ -135,8 +141,8 @@ proposal.md 是具体需求的唯一入口，README.md 用于总表和分类导�
 | REL017 | 模型图片理解能力与输入约束 | [proposal.md](shared/rel017-model-image-input/proposal.md) | 三态版随 RC1 发布；眼睛按钮、缺省开启及明确关闭保留随 v0.2.3-rc.2 发布，完整 Windows、真实安装与升级通过；真实厂商模型能力仍待验收 | [范围与任务](shared/rel017-model-image-input/proposal.md#交付进展) · [眼睛开关验收](shared/rel017-model-image-input/qa-eye-toggle-20261205.md) · [三态历史](shared/rel017-model-image-input/qa.md) |
 | REL018 | Bot 记忆统一与会话笔记退役 | [proposal.md](shared/rel018-bot-memory-simplification/proposal.md) | 已随 v0.2.3-rc.1 发布，完整 Windows、真实安装／升级及原数据保留通过；私有默认、明确共享与会话笔记退役完成，原本机权限失败和条件跳过保留历史记录 | [任务](shared/rel018-bot-memory-simplification/tasks.md) · [验收](shared/rel018-bot-memory-simplification/qa.md) |
 | REL019 | 工具审批与文件保护 | [proposal.md](shared/rel019-tool-approval-and-file-protection/proposal.md) | 审批规则与独立审核、可恢复文件工具及随包 file-guard 已随 RC3 发布，完整 Windows、真实安装及升级通过；原生 CLI 按用户要求在原系统执行，真实厂商账号与外部工具边界仍保留 | [任务](shared/rel019-tool-approval-and-file-protection/tasks.md) · [验收](shared/rel019-tool-approval-and-file-protection/qa.md) |
-| REL020 | Desktop 应用连接、会话管理与 Bot 签到 | [proposal.md](shared/rel020-desktop-app-connections-and-checkin/proposal.md) | 🟡 首批三家完整安装识别、只读状态与待接入卡片随 RC5 发布，114 项专项及 8 组界面原件保留；真实授权、签到、例行与原会话仍未实现或启用 | [RC5 发行验收](shared/rel002-release-and-issue-workflow/release-v0.2.3-rc.5-20261208.md) · [首批实施](shared/rel020-desktop-app-connections-and-checkin/implementation-20261208.md) · [规格](shared/rel020-desktop-app-connections-and-checkin/spec.md) · [任务](shared/rel020-desktop-app-connections-and-checkin/tasks.md) · [验收](shared/rel020-desktop-app-connections-and-checkin/qa.md) |
-| REL021 | 逐模型上下文预算 | [proposal.md](shared/rel021-model-context-budget/proposal.md) | 简化方案与新版静态高保真待评审：模型行单一设置、会话统一跟随、自动128K；已撤回会话覆盖，未改产品代码、未实施或发布 | [规格](shared/rel021-model-context-budget/spec.md) · [高保真](shared/rel021-model-context-budget/design/README.md) · [设计核查](shared/rel021-model-context-budget/qa.md) |
+| REL020 | Desktop 应用连接、会话管理与 Bot 签到 | [proposal.md](shared/rel020-desktop-app-connections-and-checkin/proposal.md) | 🟡 首批识别与待接入入口随 RC5 发布；后续原生图标、WorkBuddy 个人账号连接／Bot 单次签到源码与隔离验证完成，未发版。真实账号／活动及设备、每日例行、助理与原会话待完成；TRAE／Qoder 待接入 | [WorkBuddy 实施](shared/rel020-desktop-app-connections-and-checkin/workbuddy-20261208.md) · [RC5 发行验收](shared/rel002-release-and-issue-workflow/release-v0.2.3-rc.5-20261208.md) · [首批实施](shared/rel020-desktop-app-connections-and-checkin/implementation-20261208.md) · [规格](shared/rel020-desktop-app-connections-and-checkin/spec.md) · [任务](shared/rel020-desktop-app-connections-and-checkin/tasks.md) · [验收](shared/rel020-desktop-app-connections-and-checkin/qa.md) |
+| REL021 | 逐模型上下文预算 | [proposal.md](shared/rel021-model-context-budget/proposal.md) | 本地实现与隔离验收完成：模型行单一设置、会话统一跟随、自动128K；预算热更新、单轮工具组压缩、截断续跑与高层恢复上限通过，未发布 | [规格](shared/rel021-model-context-budget/spec.md) · [高保真](shared/rel021-model-context-budget/design/README.md) · [实施验收](shared/rel021-model-context-budget/qa.md) · [单轮续跑](shared/rel021-model-context-budget/context-continuation-20261208.md) |
 
 进度：21 项需求。当前发布、分期完成与外部待验收范围按上表及各需求正文分别记录。
 

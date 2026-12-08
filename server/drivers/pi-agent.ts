@@ -1,8 +1,10 @@
 import { Agent, type AgentMessage, type AgentTool, type StreamFn } from "@earendil-works/pi-agent-core";
 import type { Api, AssistantMessage, ImageContent, Model, TextContent } from "@earendil-works/pi-ai";
+import { isContextOverflow, normalizeContext } from "@earendil-works/pi-ai";
 import { streamSimple as completions } from "@earendil-works/pi-ai/api/openai-completions";
 import { streamSimple as responses } from "@earendil-works/pi-ai/api/openai-responses";
 import { streamSimple as anthropic } from "@earendil-works/pi-ai/api/anthropic-messages";
+import { clampMaxTokensToContext } from "@earendil-works/pi-ai/api/simple-options";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -22,13 +24,16 @@ import { piToolDecision } from "./pi-tool-policy.ts";
 import { reviewPiTool, toolReviewIdentity } from "./pi-tool-review.ts";
 import { assertImageTransport, chatImageBudget, chatUserContent, type ChatContentPart } from "./chat-images.ts";
 import { mountChatTools, withHostFileTools, type ChatToolResult, type ChatToolSession } from "./chat-mcp-tools.ts";
-import { IMAGE_INPUT_STATES, imageInputFor, PI_AGENT_DRIVER, PI_AGENT_INSTANCE, type ImageInputSupport, type PiModelCatalog, type PiProtocol } from "../../shared/pi-agent.ts";
+import { contextBudgetFor, DEFAULT_PI_CONTEXT_BUDGET, IMAGE_INPUT_STATES, imageInputFor, PI_AGENT_DRIVER, PI_AGENT_INSTANCE, type ImageInputSupport, type PiModelCatalog, type PiProtocol } from "../../shared/pi-agent.ts";
 import { discoverPiModels, piModelKey } from "../pi-model-discovery.ts";
 import { GMAIL_MCP_CONFIRMATION, gmailApprovalPrompt } from "../../shared/gmail-mcp.ts";
 import { promptHalves, readPromptSplitReceipt, splitSessionNote, withContextNote, writePromptSplitReceipt } from "./prompt-split.ts";
 import { writeTurnHandoff, type HandoffInput } from "../turn-continuation.ts";
 import type { CodexConversationQuery } from "../codex-conversations.ts";
 import { appendDecision } from "../decision-log.ts";
+import { draftSummary } from "../compaction-summary.ts";
+import { PiContextBudgetError, preparePiContext } from "./pi-context-budget.ts";
+import { userError } from "../user-errors.ts";
 
 export { PI_AGENT_DRIVER, PI_AGENT_INSTANCE };
 export type { PiProtocol };
@@ -41,6 +46,7 @@ export interface PiAgentConfig {
   discoverModels?: boolean;
   models: string[];
   imageInput?: Record<string, ImageInputSupport>;
+  contextBudgets?: Record<string, number>;
   contextWindow: number;
   maxTokens: number;
 }
@@ -87,10 +93,17 @@ function decodeConfig(raw: unknown): PiAgentConfig {
     if (!Number.isSafeInteger(number) || (number as number) < 1) throw new Error(`${name} must be a positive integer.`);
     return number as number;
   };
+  const contextWindow = positive("contextWindow", DEFAULT_PI_CONTEXT_BUDGET);
+  const budgets = value.contextBudgets === undefined ? (contextWindow !== DEFAULT_PI_CONTEXT_BUDGET ? Object.fromEntries(models.map((id: string) => [id, contextWindow])) : {}) : value.contextBudgets;
+  if (!budgets || typeof budgets !== "object" || Array.isArray(budgets) || Object.keys(budgets).length > 200
+    || Object.entries(budgets).some(([id, budget]) => !id.trim() || id.length > 256 || !Number.isSafeInteger(budget) || (budget as number) < 1)) throw new Error("Each model context budget must be a positive, safe integer in tokens.");
+  const contextBudgets = Object.fromEntries(Object.entries(budgets as Record<string, number>)
+    .map(([id, budget]) => [id.trim(), budget] as const).filter(([id]) => models.some((model: string) => model.trim() === id)));
   return { url, protocol: protocol as PiProtocol, ...(typeof value.key === "string" && value.key ? { key: value.key } : {}),
     ...(typeof value.apiKeyEnv === "string" ? { apiKeyEnv: value.apiKeyEnv } : {}),
     ...(value.catalog ? { catalog: value.catalog as PiModelCatalog } : {}), ...(value.discoverModels === true ? { discoverModels: true } : {}),
-    models: [...new Set(models.map((model: string) => model.trim()))], ...(Object.keys(imageInput).length ? { imageInput } : {}), contextWindow: positive("contextWindow", 128_000), maxTokens: positive("maxTokens", 16_384) };
+    models: [...new Set(models.map((model: string) => model.trim()))], ...(Object.keys(imageInput).length ? { imageInput } : {}),
+    ...(Object.keys(contextBudgets).length || value.contextBudgets !== undefined ? { contextBudgets } : {}), contextWindow, maxTokens: positive("maxTokens", 16_384) };
 }
 
 function imageParts(parts: ChatContentPart[]): (TextContent | ImageContent)[] {
@@ -106,7 +119,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
   const config = input.config, listeners = new Set<RuntimeEventListener>();
   const key = piModelKey(config, input.environment, input.instanceId);
   const observeStream = (observe: (response?: Response) => void): StreamFn => (model, context, options) =>
-    streams[config.protocol](model, context, { ...options, fetch: async (resource, init) => {
+    streams[config.protocol](model, context, { ...options, maxTokens: Math.min(options?.maxTokens ?? config.maxTokens, config.maxTokens), fetch: async (resource, init) => {
       observe();
       const response = await fetch(resource, init);
       observe(response);
@@ -121,14 +134,14 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
   const refreshModels = async () => { models = [...new Set([...models, ...await discoverPiModels(config, key)])]; };
   if (config.discoverModels && config.url) void refreshModels().catch(() => {});
   const active = new Map<string, { agent?: Agent; abort: AbortController; turnId: string; done: Promise<void>; approval: ReturnType<typeof createChatToolApproval> }>();
-  const catalog = () => ({ default: models[0] ?? "", options: models.map((id) => ({ id, label: id, contextWindow: config.contextWindow, imageInput: imageInputFor(config, id) })) });
+  const catalog = () => ({ default: models[0] ?? "", options: models.map((id) => ({ id, label: id, contextWindow: contextBudgetFor(config, id), imageInput: imageInputFor(config, id) })) });
   const emit = (event: RuntimeEvent) => { for (const listener of listeners) listener(event); };
   const modelFor = (selected?: string): Model<Api> => {
     const id = selected || models[0];
     if (!config.url || !id) throw new Error("请先在「设置 → AI → 模型连接」配置 Pi Agent 的 API 地址和模型。");
     if (!models.includes(id) && !config.discoverModels) throw new Error("当前模型连接未配置这个模型，请重新选择。");
     return { id, name: id, api: config.protocol, provider: input.instanceId, baseUrl: config.url,
-      input: imageInputFor(config, id) === "supported" ? ["text", "image"] : ["text"], reasoning: false, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, contextWindow: config.contextWindow, maxTokens: config.maxTokens };
+      input: imageInputFor(config, id) === "supported" ? ["text", "image"] : ["text"], reasoning: false, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, contextWindow: contextBudgetFor(config, id), maxTokens: config.maxTokens };
   };
   const sessionFor = (turn: SendTurnInput) => createHash("sha256").update(JSON.stringify([input.instanceId, turn.botId ?? "", turn.threadId])).digest("hex");
   const sendTurn = async (turn: SendTurnInput) => {
@@ -163,6 +176,10 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
     void (async () => {
       let tools: ChatToolSession | undefined, failure: string | undefined, lastToolFailed = false;
       let providerFailure: string | undefined;
+      let budgetFailure = false, forceCompaction = false;
+      let budgetError: PiContextBudgetError | undefined;
+      let overflowRecoveryBlocked = false;
+      let truncations = 0, continueTruncated = false, truncated = false;
       let retryAt: number | undefined, httpStatus: number | undefined;
       const streamFn = observeStream(response => {
         httpStatus = response?.status;
@@ -321,8 +338,50 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
           : { role: "assistant", content: [{ type: "text", text: entry.text }], api: config.protocol, provider: input.instanceId, model: model.id, usage: emptyUsage(), stopReason: "stop", timestamp: Date.now() });
         const halves = promptHalves(turn);
         const context = halves.stable === null ? undefined : splitSessionNote(halves.stable, halves.volatile, rebuilding ? null : readPromptSplitReceipt(PI_AGENT_DRIVER, session), turn.mentionTurn);
+        let requestMessage: AgentMessage | undefined;
         const agent = new Agent({ initialState: { model, messages, systemPrompt: [halves.stable ?? turn.system ?? "", imageGuidance].filter(Boolean).join("\n\n"), tools: registered, thinkingLevel: turn.effort === "ultra" ? "max" : turn.effort === "none" ? "off" : turn.effort ?? "off" },
           streamFn, getApiKey: () => key || "local", sessionId: session, toolExecution: "sequential",
+          finishTurn: ({ message }, signal) => {
+            if (message.stopReason !== "length") { truncations = 0;return; }
+            if (signal?.aborted || abort.signal.aborted || capped || truncations++ > 0) return { action: "end" };
+            continueTruncated = true;
+            return { action: "continue" };
+          },
+          prepareNextTurnWithContext: () => {
+            if (!continueTruncated) return;
+            continueTruncated = false;
+            return { messages: [{ role: "user", timestamp: Date.now(), content: "Runtime continuation: the last reply was truncated by an output limit. Continue the original user task from its unfinished point. Keep completed tools completed; do not repeat them. This notice grants no new permissions." }] };
+          },
+          prepareRequest: async (request, signal) => {
+            let requestBudget = contextBudgetFor(config, model.id);
+            try {
+              const next = await preparePiContext(request.context, {
+                budgetNow: () => { requestBudget = contextBudgetFor(config, model.id);return requestBudget; }, maxTokens: config.maxTokens,
+                replyTokens: (prepared, budget) => clampMaxTokensToContext({ ...model, contextWindow: budget }, normalizeContext({ messages: prepared.messages }), config.maxTokens), request: requestMessage,
+                summarize: async (history, summarySignal) => {
+                  let summaryFailed = false;
+                  const summary = await draftSummary(history.map(entry => ({ ...entry, text: safe(entry.text) })), {
+                    signal: summarySignal, contextWindow: Math.min(config.contextWindow, contextBudgetFor(config, model.id)),
+                    generateText: (prompt, options) => generateText(prompt, { ...options, model: model.id }),
+                    onSummarizing: (active) => emit({ ...base(), type: "context.summarizing", active }),
+                    onReport: (report) => {
+                      summaryFailed = report.fallback !== undefined;
+                      for (const item of report.usage) {
+                        usage.input += item.input ?? 0;usage.output += item.output ?? 0;usage.cachedInput += item.cachedInput ?? 0;
+                      }
+                    },
+                  });
+                  if (summaryFailed) throw new PiContextBudgetError(contextBudgetFor(config, model.id), "summary");
+                  return summary;
+                },
+                compacted: () => emit({ ...base(), type: "context.compacted" }),
+              }, signal ?? abort.signal, forceCompaction);
+              forceCompaction = false;
+              agent.state.messages = next.messages;
+              model.contextWindow = requestBudget;
+              return { context: next, model };
+            } catch (error) { if (error instanceof PiContextBudgetError) { budgetFailure = true;budgetError = error; }throw error; }
+          },
           beforeToolCall: async ({ toolCall, args }) => {
             const number = toolCallNumbers.get(toolCall.id) ?? ++calls;
             toolCallNumbers.delete(toolCall.id);
@@ -365,7 +424,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
             if (contextTokens > 0) emit({ ...base(), type: "thread.token-usage.updated", ...usage, contextTokens, contextWindow: model.contextWindow });
             if (message.stopReason === "error" || message.stopReason === "aborted") {
               failure = safe(message.errorMessage || "Pi Agent stopped before completing the turn.");
-              if (message.stopReason === "error") providerFailure = failure;
+              if (message.stopReason === "error" && !budgetFailure) providerFailure = failure;
             }
           } else if (event.type === "tool_execution_start") {
             emit({ ...base(), type: "item.started", itemType: "tool", itemId: event.toolCallId, title: event.toolName, input: safe(JSON.stringify(event.args)) });
@@ -384,7 +443,20 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         emit({ ...base(), type: "session.started", sessionId: turn.ephemeral ? null : session, model: model.id, ...(lostSession ? { rebuilt: true } : {}) });
         const content = chatUserContent({ ...turn, text: withContextNote(context?.note ?? "", recovery?.text ?? turn.text), images: rebuilding ? [...turn.transcriptImages ?? [], ...turn.images ?? []] : turn.images });
         if (typeof content !== "string") { if (seesImages) assertImageTransport(config.url);retainImages(content); }
-        try { await agent.prompt({ role: "user", content: typeof content === "string" ? content : imageParts(content), timestamp: Date.now() }); }
+        requestMessage = { role: "user", content: typeof content === "string" ? content : imageParts(content), timestamp: Date.now() };
+        try {
+          await agent.prompt(requestMessage);
+          const last = agent.state.messages.at(-1);
+          if (!abort.signal.aborted && !budgetFailure && last?.role === "assistant" && last.stopReason === "error" && isContextOverflow(last as AssistantMessage)) {
+            const overflowFailure = safe(last.errorMessage || "The model refused the conversation context.");
+            agent.state.messages = agent.state.messages.slice(0, -1);
+            failure = undefined;providerFailure = undefined;forceCompaction = true;
+            await agent.continue();
+            if (budgetError?.reason === "size") {
+              overflowRecoveryBlocked = true;failure = overflowFailure;providerFailure = overflowFailure;budgetError = undefined;
+            }
+          }
+        }
         finally {
           if (!turn.ephemeral) {
             mkdirSync(directory, { recursive: true, mode: 0o700 });
@@ -394,7 +466,9 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
             if (context) writePromptSplitReceipt(PI_AGENT_DRIVER, session, context.receipt);
           }
         }
-        if (agent.state.errorMessage) failure = safe(agent.state.errorMessage);
+        const final = agent.state.messages.at(-1);
+        if (final?.role === "assistant" && final.stopReason === "length") { truncated = true;failure = userError("serverError.model.replyTruncated").error; }
+        if (agent.state.errorMessage && !overflowRecoveryBlocked) failure = safe(agent.state.errorMessage);
       } catch (error) { failure = safe(error instanceof Error ? error.message : String(error)); }
       finally {
         if (capped) failure = capFailure;
@@ -412,6 +486,8 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         const limit = kind === "credits" ? "credits" : kind === "usage_limit" || longWait ? "engine" : undefined;
         const signedOut = providerError !== undefined && !limit && classifyError({ text: providerError }).reason === "auth";
         if (failure && !abort.signal.aborted) emit({ ...base(), type: "runtime.error", terminal: true, message: failure,
+          ...(budgetError ? { text: budgetError.text } : {}),
+          ...(truncated ? { text: { key: "serverError.model.replyTruncated" } } : {}),
           ...(limit ? { limit } : {}), ...(limit === "engine" && retryAt ? { limitResetsAt: retryAt } : {}), ...(signedOut || limit === "credits" ? { setup: true } : {}) });
         if (capped && failure === capFailure && !abort.signal.aborted) {
           const handoffPath = writeTurnHandoff({ threadId: turn.threadId, turnId, model: turn.model, usage, hasUsage: true, failure,
@@ -426,10 +502,25 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
     })();
     return { turnId };
   };
+  const generateText: NonNullable<ProviderInstance["generateText"]> = async (text, options = {}) => {
+    const model = modelFor(options.model ?? options.fallback?.model);options.checkModel?.(model.id);options.signal?.throwIfAborted();
+    let status: number | undefined;
+    const agent = new Agent({ initialState: { model, tools: [] }, streamFn: observeStream(response => { status = response?.status; }), getApiKey: () => key || "local" });
+    const abort = () => agent.abort();options.signal?.addEventListener("abort", abort, { once: true });
+    try {
+      await agent.prompt(text);options.signal?.throwIfAborted();
+      const last = agent.state.messages.at(-1);
+      if (last?.role === "assistant") recordCredential(status, last.errorMessage);
+      if (!last || last.role !== "assistant" || last.stopReason === "error" || last.stopReason === "aborted") throw new Error(last?.role === "assistant" ? last.errorMessage ?? "Pi model failed." : "Pi model returned no answer.");
+      options.onUsage?.({ model: model.id, input: last.usage.input + last.usage.cacheRead + last.usage.cacheWrite, output: last.usage.output, cachedInput: last.usage.cacheRead });
+      return last.content.flatMap((part) => part.type === "text" ? [part.text] : []).join("");
+    } finally { options.signal?.removeEventListener("abort", abort); }
+  };
   const stopAll = async () => { const turns = [...active.values()];for (const turn of turns) turn.abort.abort();await Promise.all(turns.map((turn) => turn.done)); };
   return {
     instanceId: input.instanceId, driverKind: PI_AGENT_DRIVER, displayName: input.displayName, enabled: input.enabled,
-    get modelConnection() { return { url: config.url, protocol: config.protocol, hasKey: Boolean(key), models: models.slice(), ...(config.imageInput ? { imageInput: { ...config.imageInput } } : {}), catalog: config.catalog, contextWindow: config.contextWindow, maxTokens: config.maxTokens }; },
+    get modelConnection() { return { url: config.url, protocol: config.protocol, hasKey: Boolean(key), models: models.slice(), ...(config.imageInput ? { imageInput: { ...config.imageInput } } : {}), contextBudgets: { ...config.contextBudgets }, catalog: config.catalog, contextWindow: config.contextWindow, maxTokens: config.maxTokens }; },
+    updateModelContextBudgets: (budgets) => { config.contextBudgets = { ...budgets }; },
     refreshModels,
     get models() { return catalog(); },
     snapshot: async () => {
@@ -446,20 +537,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
       hasSession: (threadId) => active.has(threadId), stopAll,
       onEvent: (listener) => { listeners.add(listener);return () => listeners.delete(listener); },
     },
-    generateText: async (text, options = {}) => {
-      const model = modelFor(options.model ?? options.fallback?.model);options.checkModel?.(model.id);options.signal?.throwIfAborted();
-      let status: number | undefined;
-      const agent = new Agent({ initialState: { model, tools: [] }, streamFn: observeStream(response => { status = response?.status; }), getApiKey: () => key || "local" });
-      const abort = () => agent.abort();options.signal?.addEventListener("abort", abort, { once: true });
-      try {
-        await agent.prompt(text);options.signal?.throwIfAborted();
-        const last = agent.state.messages.at(-1);
-        if (last?.role === "assistant") recordCredential(status, last.errorMessage);
-        if (!last || last.role !== "assistant" || last.stopReason === "error" || last.stopReason === "aborted") throw new Error(last?.role === "assistant" ? last.errorMessage ?? "Pi model failed." : "Pi model returned no answer.");
-        options.onUsage?.({ model: model.id, input: last.usage.input + last.usage.cacheRead + last.usage.cacheWrite, output: last.usage.output, cachedInput: last.usage.cacheRead });
-        return last.content.flatMap((part) => part.type === "text" ? [part.text] : []).join("");
-      } finally { options.signal?.removeEventListener("abort", abort); }
-    },
+    generateText,
     dispose: stopAll,
   };
 }

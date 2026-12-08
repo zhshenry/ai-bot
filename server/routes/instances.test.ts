@@ -72,6 +72,43 @@ describe("Pi model connections", () => {
     expect(await redirect.json()).toMatchObject({ errorKey: "serverError.model.discoveryFailed" });expect(leaked).toBe(0);
   });
 
+  it("saves independent model budgets and clears a model back to automatic 128K", async () => {
+    const { save, call, cfg } = await connections();
+    const body = { displayName: "Budgets", url: "http://127.0.0.1:54321/v1", models: ["model-a", "model-b"], contextBudgets: { "model-a": 64_000, "model-b": 256_000 } };
+    expect((await save(body)).status).toBe(200);
+    let connection = (await call("GET", "/api/instances")).instances.find((item: { instanceId: string }) => item.instanceId === "pi-agent");
+    expect(connection.models.options.map((item: { contextWindow: number }) => item.contextWindow)).toEqual([64_000, 256_000]);
+    expect(connection.modelConnection.contextBudgets).toEqual(body.contextBudgets);
+    expect((await save({ ...body, instanceId: "pi-agent", contextBudgets: { "model-b": 256_000 } })).status).toBe(200);
+    connection = (await call("GET", "/api/instances")).instances.find((item: { instanceId: string }) => item.instanceId === "pi-agent");
+    expect(connection.models.options.map((item: { contextWindow: number }) => item.contextWindow)).toEqual([128_000, 256_000]);
+    expect((cfg.instances!["pi-agent"].config as { contextBudgets: object }).contextBudgets).toEqual({ "model-b": 256_000 });
+  });
+
+  it.each([null, [], { "model-a": 0 }, { "model-a": -1 }, { "model-a": "64000" }, { "model-a": 1.5 }, { "model-a": Number.MAX_SAFE_INTEGER + 1 }])("rejects an invalid budget map without saving: %j", async (contextBudgets) => {
+    const { save, cfg } = await connections();
+    expect((await save({ displayName: "Budgets", url: "http://127.0.0.1:54321/v1", models: ["model-a"], contextBudgets })).status).toBe(400);
+    expect(cfg.instances).toBeUndefined();
+  });
+
+  it("permits budget-only saves during a running task while retaining other connection protections", async () => {
+    const config = PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", models: ["model-a"] });
+    const cfg: AppConfig = { instances: { "pi-agent": { driver: "pi-agent", displayName: "Budgets", config } } };
+    const registry = new ProviderRegistry([PiAgentDriver]);await registry.load(instanceConfigs(cfg));
+    const live = registry.get("pi-agent")!, saved: unknown[] = [];
+    const { call, base } = await serve({ cfg, registry,
+      store: { bots: [{ id: "busy", busy: true, modelSelection: { instanceId: "pi-agent", model: "model-a" } }], tasks: () => [], patchBot: () => null } as unknown as InstanceRouteDeps["store"],
+      persistProviderInstance: async (_id, instances, options) => { saved.push(options);cfg.instances = instances;live.updateModelContextBudgets!((instances["pi-agent"].config as { contextBudgets: Record<string, number> }).contextBudgets); },
+    });
+    const body = { instanceId: "pi-agent", displayName: "Budgets", url: config.url, models: ["model-a"], contextBudgets: { "model-a": 64_000 } };
+    await call("POST", "/api/instances/pi-agent", body);
+    expect(saved).toEqual([{ contextBudgetsOnly: true }]);expect(registry.get("pi-agent")).toBe(live);
+    expect(live.models.options[0].contextWindow).toBe(64_000);
+    const refused = await fetch(`${base}/api/instances/pi-agent`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, models: ["model-b"] }) });
+    expect(refused.status).toBe(409);expect(saved).toHaveLength(1);
+    await registry.dispose("pi-agent");
+  });
+
   it("reads Anthropic models with the correct path and credential header", async () => {
     const received: unknown[] = [];
     const origin = await catalog((req, res) => { received.push([req.url, req.headers["x-api-key"], req.headers["anthropic-version"], req.headers.authorization]);res.setHeader("content-type", "application/json");res.end('{"data":[{"id":"claude-fixture"}]}'); });

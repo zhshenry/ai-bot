@@ -1,0 +1,212 @@
+
+> ai-bot@0.2.3-rc.5 test:migration C:\Myself\vibe_coding\ai_bot
+> node --test electron/island.node-test.mjs electron/feedback.node-test.mjs scripts/release/release.node-test.mjs scripts/release/release-progress.node-test.mjs scripts/release/actions-artifact.node-test.mjs scripts/release/close-release.node-test.mjs scripts/release/readiness.node-test.mjs scripts/release/run-release.node-test.mjs scripts/release/release-version.node-test.mjs scripts/release/github-update.node-test.mjs scripts/release/promote-release.node-test.mjs scripts/release/prerelease-workflow.node-test.mjs scripts/release/evidence.node-test.mjs scripts/feedback-receiver/server.test.mjs
+
+✔ preview is AI Bot scoped, redacts credentials and includes only bounded allowlisted diagnostics (9.4593ms)
+✔ a failed public response retains the UUID; retry first checks the existing receipt without duplicate POST (12.2928ms)
+✔ wrong receipts and 202 are not displayed as issue creation or released fixes (12.9753ms)
+✔ concurrent send requests coalesce and saved packages contain the exact preview (12.8445ms)
+✔ intranet is based on confirmed company service reachability; manual modes remain explicit (0.2705ms)
+✔ WeLink requires recognized authentication and explicit success JSON, not exit code zero (0.5818ms)
+✔ partial or unknown WeLink delivery survives restart and is not automatically sent again (18.3775ms)
+✔ damaged local history is preserved rather than discarded (7.0597ms)
+✔ AI Bot's real client and local HTTP receiver preserve one UUID and create one issue (89.4693ms)
+✔ file references survive restart, deduplicate and can be removed without deleting the original (11.8553ms)
+✔ missing file references can be relocated; relative paths and invalid patches do not overwrite state (8.5374ms)
+✔ notes and unsaved drafts persist, edits preserve IDs, deleting clears an associated draft (17.1777ms)
+✔ a corrupted shelf is preserved and cannot be silently replaced by an action (5.7142ms)
+✔ dock geometry remains inside small, secondary and negative-coordinate work areas (0.6072ms)
+✔ local IPC requires an owned, live window's main frame at the exact origin (0.3534ms)
+✔ island registration does not request feedback or create any notification subscription (0.5978ms)
+✔ display preferences migrate without replacing an existing shelf or its draft (17.6168ms)
+✔ the assistant opens towards the desktop interior at each screen edge (0.4044ms)
+✔ credentials, user paths and unapproved diagnostic fields do not reach the issue; item aliases stay consistent (2.8547ms)
+✔ a persisted feedback survives GitHub downtime and a receiver restart (121.5726ms)
+✔ concurrent repeats create one issue, while reusing an ID for different content returns 409 (55.3159ms)
+✔ an ambiguous GitHub write is reconciled after restart and never automatically written twice (41.2537ms)
+✔ a failure of unknown origin is not treated as proof that no issue was written (22.4999ms)
+✔ a process interrupted during submission resumes by checking GitHub rather than creating again (45.7892ms)
+✔ invalid, oversized and browser-origin requests are rejected before delivery (31.1146ms)
+✔ per-client and global daily limits survive submitted records; duplicate receipts remain available (31.2247ms)
+✔ GitHub credentials are scoped to the selected repository and JWT signatures match the app key (181.4922ms)
+✔ AI Bot and all existing products receive a server-controlled full product label; destination input is ignored (0.3965ms)
+✔ progress comes from explicit issue labels; closed alone never means a released fix (12.9185ms)
+✔ the real service entrypoint still accepts and persists feedback while GitHub is offline (172.875ms)
+✔ a transport interruption retries after authentication and only verified ZIP bytes enter the cache (439.0826ms)
+✔ changed attempts, sources, digests and permission failures never fall back to cached reports (115.7415ms)
+✔ transient failures stop after three attempts and reauthenticate before each download (9.6514ms)
+✔ a rerun during an interrupted transfer stops recovery before downloading another attempt (8.1292ms)
+✔ owned download processes are stopped on first-byte and stalled-read deadlines, without leaking signed URLs (760.579ms)
+✔ ZIP paths, case collisions and symlinks are refused before writing evidence (16.5138ms)
+✔ an existing parent junction cannot redirect cache writes outside the workspace (2.1181ms)
+✔ evidence export preserves mixed newlines with an automatic directory rule, and refuses changed originals (121.4164ms)
+✔ closing rejects incomplete upgrade paths, changed published tags, asset identities and attempts (25.4633ms)
+✔ a published asset's changing download count does not invalidate immutable closing evidence (66.0526ms)
+✔ a single documentation commit waits for both predecessors, preserves evidence and atomically updates both branches (4534.908ms)
+✔ a changed index or working file is blocked before a push and staged source changes cannot hide behind a working revert (1612.2482ms)
+✔ unproven predecessors stop the handoff instead of weakening CI or silently pushing (1527.2133ms)
+✔ cancellation protects another commit and only removes a duplicate already covered by successful CI (0.4182ms)
+✔ closing CI waits for publication then authenticates the actual documentation job without build or eight shards (0.3831ms)
+✔ bounded real evidence files are accepted while release assets are refused (10.4281ms)
+✔ a real filesystem link cannot leak files through the artifact directory (7.4125ms)
+ℹ Local Windows file-symlink permission unavailable; real internal directory junction rejection verified. CI still requires the file symlink.
+✔ a real parent junction or symlink is rejected before enumerating its target (7.4422ms)
+✔ GitHub release download verifies bytes before the install handoff (115.9399ms)
+✔ GitHub release download rejects changed bytes (30.499ms)
+✔ GitHub release download stable clients skip the newer numeric prerelease (48.0623ms)
+✔ GitHub release download opted-in clients receive the numeric prerelease (44.3209ms)
+✔ GitHub release download opted-in clients also receive the later formal release (46.6381ms)
+✔ GitHub release download opting out on a preview never downgrades to an older stable release (10.8067ms)
+✔ GitHub release download a stable opted-in client receives RC GitHub metadata (36.3244ms)
+✔ GitHub release download an RC client receives the next RC (44.454ms)
+✔ GitHub release download an RC client accepts the corresponding formal release (46.69ms)
+✔ GitHub release download an opted-out RC client waits instead of downgrading (9.5053ms)
+✔ GitHub release download an opted-out RC client receives the formal release (37.0394ms)
+✔ release verification derives the channel from the exact tag without another manual toggle (0.7914ms)
+✔ the real tag validation step accepts RC or stable and rejects other suffixes (1917.6998ms)
+✔ all Windows verification steps parse as PowerShell without executing release actions (3295.7942ms)
+✔ visible installer acceptance refuses to install outside disposable Windows Actions (328.1935ms)
+✔ the real PowerShell download step forwards the exact release stage and optional preview flag (1470.2285ms)
+✔ latest RC selection is semantic and excludes drafts, stable releases and unrelated suffixes (2.7421ms)
+✔ formal preparation creates a real worktree from the published RC instead of later main (1018.3372ms)
+✔ formal source verification permits version changes and rejects changed product, dependencies or notes (1517.9771ms)
+✔ preparation fails on incomplete latest RC assets or a moved source tag instead of falling back (530.547ms)
+✔ actual checks create a receipt that survives Git CRLF normalization and preserves scope boundaries (2095.9544ms)
+✔ a passing command cannot approve files edited during its run, and failed checks retain their logs (1350.9568ms)
+✔ uncovered source, changed dependency manifests and stale files block candidate handoff (1672.9268ms)
+Waiting for workflow 10: in_progress
+Waiting for workflow 10: in_progress
+✔ blockers, shell strings and path escapes never become ready receipts (900.6698ms)
+✔ workflow acceptance waits for actual completion and refuses foreign or failed runs (0.6888ms)
+✔ verification request matching rejects foreign sources and ambiguous duplicate dispatches (0.2657ms)
+✔ reviewed closing documents are rendered together without overwriting another writer (12.2731ms)
+✔ archives preserve exact bytes and refuse existing different originals (8.69ms)
+✔ dependency discovery finds an unchanged consumer of a changed source using the installed Vitest (2637.0579ms)
+✔ bundling identical updater content preserves tracked CRLF bytes and modification time (389.6598ms)
+Transient upload failure for AI-Bot-1.2.3-rc.1-setup.exe; refreshing remote state before retry: TLS handshake timeout
+✔ release progress resumes with its failures intact and rejects candidate or byte drift (21.1601ms)
+✔ an upload accepted before a TLS disconnect is discovered without uploading those bytes again (0.9748ms)
+✔ hash mismatches, public releases and authorization failures are not transport retries (0.4695ms)
+✔ CI proof requires all eight actual shards from one candidate, attempt and runtime (0.9854ms)
+✔ authenticated installation evidence rejects cached bytes, wrong source, channels and skipped steps (0.8319ms)
+✔ upgrade evidence must prove restart into the public accepted bundle (0.2015ms)
+✔ the collector fetches reports from authenticated current-attempt artifacts, and allows an explicitly bound verifier fix (7.2745ms)
+✔ RC and formal tags retain the base version and reject other prerelease formats (1.8475ms)
+✔ publication defaults to RC and cannot silently turn an RC into a formal release (0.4972ms)
+✔ installer-only releases check all four original assets (28.6561ms)
+✔ RC installers verify their own versioned GitHub metadata (12.8572ms)
+✔ update metadata cannot name another version or installer even when checksums were recomputed (9.8256ms)
+✔ wrong release tags and unexpected ZIP assets are rejected before any download (7.8998ms)
+RELEASE_DOWNLOAD_OK AI-Bot-1.2.3-setup.exe sha256=15244366c52c4aa0cdcfac9520b508b233a185a616b4bb289ef0b43e54663453
+RELEASE_DOWNLOAD_OK AI-Bot-1.2.3-setup.exe.blockmap sha256=09bc5d492c0a86ac994b1553c3519ef8717b512962c622db47482120ebe0797b
+RELEASE_DOWNLOAD_OK latest.yml sha256=059f871c5abaf17e1a99e8dd287eedbc9de41f2d6078358b1947010775b8d618
+RELEASE_DOWNLOAD_OK SHA256SUMS.txt sha256=6f359c321fd2c5b721148165293b8b8ce837608faca938cf543f0c4381f01a57
+✔ four-asset public downloads verify the accepted bytes and update metadata (33.4174ms)
+✔ publisher refuses an implicit stage before touching GitHub (182.87ms)
+✔ the publisher CLI defaults to RC and rejects an unrequested formal publication (826.6811ms)
+✔ preparing an installer-only release generates three checksums without a ZIP (114.4863ms)
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE publish
+RELEASE public
+RELEASE close
+RELEASE cleanup
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE publish
+RELEASE public
+RELEASE public
+RELEASE close
+RELEASE cleanup
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE draft
+RELEASE publish
+RELEASE public
+RELEASE close
+RELEASE cleanup
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE draft
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE publish
+RELEASE public
+RELEASE public
+RELEASE close
+RELEASE cleanup
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE draft
+RELEASE publish
+RELEASE public
+RELEASE close
+RELEASE cleanup
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE publish
+RELEASE public
+RELEASE close
+RELEASE cleanup
+RELEASE cleanup
+✔ the complete release orders gates and runs all three public verifications concurrently (5.5456ms)
+✔ receipt failure resumes the same assets and same workflow IDs without another build or dispatch (2.1571ms)
+✔ an uncertain POST reconciles its saved request identity and is never sent twice (1.003ms)
+✔ unknown dispatch outcome without a visible run remains blocked without redispatching (0.5637ms)
+✔ parallel dispatch failure settles every other state write before the release can resume (0.8682ms)
+✔ a failed CI cannot tag or build, and an interrupted build is not rebuilt automatically (0.5324ms)
+✔ candidate or plan drift is rejected on resume, and completed state performs no new mutation (0.9487ms)
+✔ cleanup interruption resumes after the release checkout is gone without reopening earlier stages (2.0038ms)
+✔ workflow request identity is carried by the actual verification workflow without increasing permissions (11.8683ms)
+✔ the CLI plan is read-only and execution still needs an exact authorized production candidate (355.8064ms)
+ℹ tests 105
+ℹ suites 0
+ℹ pass 105
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9250.3047

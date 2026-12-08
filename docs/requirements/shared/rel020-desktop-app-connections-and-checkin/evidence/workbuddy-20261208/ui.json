@@ -1,0 +1,85 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "language": "zh",
+      "skin": "daylight",
+      "width": 1280,
+      "connectedCountBefore": 1,
+      "connectedCountAfter": 2,
+      "passed": true
+    },
+    {
+      "language": "zh",
+      "skin": "daylight",
+      "width": 430,
+      "connectedCountBefore": 1,
+      "connectedCountAfter": 2,
+      "passed": true
+    },
+    {
+      "language": "zh",
+      "skin": "midnight",
+      "width": 1280,
+      "connectedCountBefore": 1,
+      "connectedCountAfter": 2,
+      "passed": true
+    },
+    {
+      "language": "zh",
+      "skin": "midnight",
+      "width": 430,
+      "connectedCountBefore": 1,
+      "connectedCountAfter": 2,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "skin": "daylight",
+      "width": 1280,
+      "connectedCountBefore": 1,
+      "connectedCountAfter": 2,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "skin": "daylight",
+      "width": 430,
+      "connectedCountBefore": 1,
+      "connectedCountAfter": 2,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "skin": "midnight",
+      "width": 1280,
+      "connectedCountBefore": 1,
+      "connectedCountAfter": 2,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "skin": "midnight",
+      "width": 430,
+      "connectedCountBefore": 1,
+      "connectedCountAfter": 2,
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "responses": [],
+  "screenshots": [
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\workbuddy-checkin-20261208\\zh-daylight-1280.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\workbuddy-checkin-20261208\\zh-daylight-430.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\workbuddy-checkin-20261208\\zh-midnight-1280.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\workbuddy-checkin-20261208\\zh-midnight-430.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\workbuddy-checkin-20261208\\en-daylight-1280.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\workbuddy-checkin-20261208\\en-daylight-430.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\workbuddy-checkin-20261208\\en-midnight-1280.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\workbuddy-checkin-20261208\\en-midnight-430.png"
+  ],
+  "fixture": {
+    "url": "http://127.0.0.1:20407",
+    "pid": 26444
+  }
+}

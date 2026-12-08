@@ -19,15 +19,17 @@ const stream = (delta: Record<string, unknown>, reason = "stop") => new Response
   { id: "fixture-completion", object: "chat.completion.chunk", created: 1, model: "fixture-model", choices: [{ index: 0, delta: {}, finish_reason: reason }], usage: { prompt_tokens: 10, completion_tokens: 3, total_tokens: 13 } },
 ].map((chunk) => `data: ${JSON.stringify(chunk)}\n\n`).join("") + "data: [DONE]\n\n", { headers: { "content-type": "text/event-stream" } });
 
-function imageReply(protocol: PiProtocol): Response {
-  if (protocol === "openai-completions") return stream({ content: "Image fixture answer" });
+const summarySource = (body: Record<string, unknown>) => /pi-history-[a-f0-9]{16}/.exec(JSON.stringify(body))![0];
+
+function imageReply(protocol: PiProtocol, truncated = false): Response {
+  if (protocol === "openai-completions") return stream({ content: "Image fixture answer" }, truncated ? "length" : "stop");
   const item = { id: "image-item", type: "message", role: "assistant", status: "completed", content: [{ type: "output_text", text: "Image fixture answer", annotations: [] }] };
   const chunks = protocol === "anthropic-messages" ? [
     { type: "message_start", message: { id: "image-msg", type: "message", role: "assistant", content: [], model: "fixture-model", stop_reason: null, stop_sequence: null, usage: { input_tokens: 10, output_tokens: 0 } } },
     { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } },
     { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: "Image fixture answer" } },
     { type: "content_block_stop", index: 0 },
-    { type: "message_delta", delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 3 } },
+    { type: "message_delta", delta: { stop_reason: truncated ? "max_tokens" : "end_turn", stop_sequence: null }, usage: { output_tokens: 3 } },
     { type: "message_stop" },
   ] : [
     { type: "response.created", response: { id: "image-response", model: "fixture-model", status: "in_progress" } },
@@ -35,7 +37,7 @@ function imageReply(protocol: PiProtocol): Response {
     { type: "response.content_part.added", item_id: item.id, output_index: 0, content_index: 0, part: { type: "output_text", text: "", annotations: [] } },
     { type: "response.output_text.delta", item_id: item.id, output_index: 0, content_index: 0, delta: "Image fixture answer" },
     { type: "response.output_item.done", output_index: 0, item },
-    { type: "response.completed", response: { id: "image-response", model: "fixture-model", status: "completed", output: [item], usage: { input_tokens: 10, output_tokens: 3, total_tokens: 13, input_tokens_details: { cached_tokens: 0 }, output_tokens_details: { reasoning_tokens: 0 } } } },
+    { type: truncated ? "response.incomplete" : "response.completed", response: { id: "image-response", model: "fixture-model", status: truncated ? "incomplete" : "completed", ...(truncated ? { incomplete_details: { reason: "max_output_tokens" } } : {}), output: [item], usage: { input_tokens: 10, output_tokens: 3, total_tokens: 13, input_tokens_details: { cached_tokens: 0 }, output_tokens_details: { reasoning_tokens: 0 } } } },
   ];
   return new Response(chunks.map((chunk) => `event: ${chunk.type}\ndata: ${JSON.stringify(chunk)}\n\n`).join(""), { headers: { "content-type": "text/event-stream" } });
 }
@@ -70,6 +72,184 @@ beforeEach(() => {
 afterEach(async () => { await Promise.all(instances.splice(0).map((instance) => instance.dispose()));vi.unstubAllGlobals(); });
 
 describe("in-process Pi Agent runtime", () => {
+  it.each(["openai-responses", "anthropic-messages"] as const)("continues a truncated %s reply through the same SDK loop", async (protocol) => {
+    answer = (_body, n) => imageReply(protocol, n === 1);
+    const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", protocol, models: ["fixture-model"] }) });
+    const { completed, events } = await run(instance);
+    expect(completed).toMatchObject({ ok: true, stopReason: "completed" });expect(requests).toHaveLength(2);
+    expect(JSON.stringify(requests[1])).toContain("Runtime continuation:");
+    expect(events.filter(event => event.type === "turn.completed")).toHaveLength(1);
+  });
+
+  it("continues a truncated response in the same turn without declaring it complete", async () => {
+    answer = (_body, n) => n === 1 ? stream({ content: "Partial fixture answer" }, "length") : stream({ content: "Finished the original task" });
+    const { completed, events } = await run(fixture());
+    expect(requests).toHaveLength(2);
+    expect(completed).toMatchObject({ ok: true, stopReason: "completed" });
+    expect(events.filter(event => event.type === "turn.completed")).toHaveLength(1);
+    expect(events.filter(event => event.type === "item.completed" && event.itemType === "assistant_text").map(event => "text" in event ? event.text : "")).toEqual(["Partial fixture answer", "Finished the original task"]);
+  });
+
+  it("reports repeated truncation as incomplete instead of retrying indefinitely", async () => {
+    answer = () => stream({ content: "Still truncated" }, "length");
+    const { completed, events } = await run(fixture());
+    expect(requests).toHaveLength(2);
+    expect(completed).toMatchObject({ ok: false, stopReason: "error" });
+    expect(events).toContainEqual(expect.objectContaining({ type: "runtime.error", terminal: true, text: { key: "serverError.model.replyTruncated" } }));
+  });
+
+  it("compacts earlier tool pairs inside a single task and executes each tool once", async () => {
+    let main = 0, summaries = 0;
+    answer = (body) => {
+      if (JSON.stringify(body).includes("Return only JSON with these six array fields")) {
+        summaries++;
+        return stream({ content: JSON.stringify({ goals: [{ text: "Finish the original task", sources: [summarySource(body)] }], constraints: [], decisions: [], completed: [], pending: [], evidence: [] }) });
+      }
+      main++;
+      return main <= 2 ? stream({ tool_calls: [{ index: 0, id: `long-${main}`, type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls") : stream({ content: "Single task finished" });
+    };
+    fx.execute.mockResolvedValue({ ok: true, text: "COMPLETED_RESULT_" + "x".repeat(32_000) });
+    const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", models: ["fixture-model"], contextBudgets: { "fixture-model": 24_000 }, maxTokens: 4_096 }) });
+    const { completed, events } = await run(instance, { text: "Finish the original task; do not publish." });
+    expect(completed).toMatchObject({ ok: true });expect(main).toBe(3);expect(summaries).toBeGreaterThan(0);expect(fx.execute).toHaveBeenCalledTimes(2);
+    expect(events.filter(event => event.type === "context.compacted")).toHaveLength(1);
+    expect(JSON.stringify(requests.at(-1))).toContain("Finish the original task; do not publish.");
+    expect(JSON.stringify(requests.at(-1))).toContain("COMPLETED_RESULT_");
+  });
+
+  it("reissues a truncated tool call with complete arguments and executes it only once", async () => {
+    answer = (_body, n) => n <= 2 ? stream({ tool_calls: [{ index: 0, id: `truncated-tool-${n}`, type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, n === 1 ? "length" : "tool_calls") : stream({ content: "Finished after the retained result" });
+    const { completed } = await run(fixture());
+    expect(completed).toMatchObject({ ok: true });expect(requests).toHaveLength(3);expect(fx.execute).toHaveBeenCalledOnce();
+    expect(JSON.stringify(requests[1])).toContain("Runtime continuation:");
+    expect(JSON.stringify(requests[1])).toContain('"role":"tool"');
+  });
+
+  it("keeps an already completed tool result when the following reply is truncated", async () => {
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "completed-before-length", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls")
+      : n === 2 ? stream({ content: "Partial reply after completed tool" }, "length") : stream({ content: "Finished from the saved result" });
+    const { completed } = await run(fixture());
+    expect(completed).toMatchObject({ ok: true });expect(requests).toHaveLength(3);expect(fx.execute).toHaveBeenCalledOnce();
+    expect(JSON.stringify(requests[2])).toContain("Partial reply after completed tool");
+    expect(JSON.stringify(requests[2])).toContain('"role":"tool"');
+  });
+
+  it("honors Stop after a truncated reply without issuing a continuation request", async () => {
+    answer = () => stream({ content: "Partial reply before Stop" }, "length");
+    const instance = fixture(), threadId = "stop-truncated", events = recordEvents(instance.adapter);
+    let stopped: Promise<void> | undefined;
+    const unsubscribe = instance.adapter.onEvent((event) => {
+      if (event.type === "item.completed" && event.itemType === "assistant_text") stopped ??= instance.adapter.interruptTurn(threadId);
+    });
+    try {
+      await instance.adapter.sendTurn({ threadId, text: "Fixture task" });
+      const completed = await events.until(event => event.type === "turn.completed");
+      await stopped;
+      expect(completed).toMatchObject({ ok: false, stopReason: "interrupted" });expect(requests).toHaveLength(1);
+    } finally { unsubscribe();events.stop(); }
+  });
+
+  it("uses model budgets independently and preserves explicitly configured legacy windows", async () => {
+    const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", models: ["model-a", "model-b"], contextBudgets: { "model-a": 64_000 } }) });
+    expect(instance.models.options.map(item => item.contextWindow)).toEqual([64_000, 128_000]);
+    expect((await run(instance, { model: "model-a" })).events).toContainEqual(expect.objectContaining({ type: "thread.token-usage.updated", contextWindow: 64_000 }));
+    expect((await run(instance, { model: "model-b" })).events).toContainEqual(expect.objectContaining({ type: "thread.token-usage.updated", contextWindow: 128_000 }));
+    expect(PiAgentDriver.decodeConfig({ models: ["old"], contextWindow: 64_000 }).contextBudgets).toEqual({ old: 64_000 });
+    const other = fixture({ instanceId: "fixture-other", config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", models: ["model-a"] }) });
+    instance.updateModelContextBudgets!({ "model-a": 32_000 });
+    expect(other.models.options[0].contextWindow).toBe(128_000);
+  });
+
+  it("applies a saved budget on the next tool-round request without interrupting the current one", async () => {
+    const instance = fixture();
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "budget-tool", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls") : stream({ content: "Finished" });
+    fx.execute.mockImplementation(async () => { instance.updateModelContextBudgets!({ "fixture-model": 32_000 });return { ok: true, text: "Done once" }; });
+    const { completed, events } = await run(instance);
+    expect(completed).toMatchObject({ ok: true });expect(requests).toHaveLength(2);expect(fx.execute).toHaveBeenCalledOnce();
+    expect(events.filter(event => event.type === "thread.token-usage.updated").map(event => "contextWindow" in event ? event.contextWindow : undefined)).toEqual([128_000, 32_000]);
+    expect(JSON.stringify(requests[1])).toContain("Done once");
+  });
+
+  it("pauses an oversized tool round, retains its completed result, and resumes after raising the model budget", async () => {
+    const instance = fixture(), threadId = "budget-paused-tool";
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "saved-tool", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls") : stream({ content: "Continued from retained result" });
+    fx.execute.mockImplementation(async () => { instance.updateModelContextBudgets!({ "fixture-model": 1_000 });return { ok: true, text: "RETAIN_COMPLETED_TOOL_RESULT" }; });
+    const first = await run(instance, { threadId });
+    expect(first.completed).toMatchObject({ ok: false, stopReason: "error" });expect(requests).toHaveLength(1);expect(fx.execute).toHaveBeenCalledOnce();
+    expect(first.events).toContainEqual(expect.objectContaining({ type: "runtime.error", message: expect.stringContaining("Your input and completed tool results are kept"), text: { key: "serverError.model.contextBudget", params: { budget: 1 } } }));
+    const session = first.events.find(event => event.type === "session.started") as Extract<RuntimeEvent, { type: "session.started" }>;
+    expect(readFileSync(join(DATA_DIR, "pi-agent-sessions", `${session.sessionId}.json`), "utf8")).toContain("RETAIN_COMPLETED_TOOL_RESULT");
+    instance.updateModelContextBudgets!({ "fixture-model": 64_000 });
+    const second = await run(instance, { threadId, resumeCursor: session.sessionId, text: "Continue from the retained tool result" });
+    expect(second.completed).toMatchObject({ ok: true });expect(fx.execute).toHaveBeenCalledOnce();
+    expect(JSON.stringify(requests.at(-1))).toContain("RETAIN_COMPLETED_TOOL_RESULT");
+  });
+
+  it.each(["openai-completions", "openai-responses", "anthropic-messages"] as const)("checks the complete request before calling %s", async (protocol) => {
+    const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", protocol, models: ["fixture-model"], contextBudgets: { "fixture-model": 32_000 } }) });
+    const { completed } = await run(instance, { system: "x".repeat(60_000) });
+    expect(completed).toMatchObject({ ok: false });expect(requests).toHaveLength(0);
+  });
+
+  it.each(["openai-completions", "openai-responses", "anthropic-messages"] as const)("uses the model budget and matching output reserve through %s", async (protocol) => {
+    answer = () => imageReply(protocol);
+    const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", protocol, models: ["fixture-model"], maxTokens: 4_096, contextBudgets: { "fixture-model": 64_000 } }) });
+    const { completed, events } = await run(instance);
+    expect(completed).toMatchObject({ ok: true });expect(requests).toHaveLength(1);
+    expect(Number(requests[0].max_tokens ?? requests[0].max_output_tokens ?? requests[0].max_completion_tokens)).toBe(4_096);
+    expect(events).toContainEqual(expect.objectContaining({ type: "thread.token-usage.updated", contextWindow: 64_000 }));
+  });
+
+  it("compacts and retries only the overflowing provider request without replaying completed tools", async () => {
+    let conversational = 0, summaries = 0;
+    answer = (body) => {
+      if (JSON.stringify(body).includes("Return only JSON with these six array fields")) {
+        summaries++;
+        return stream({ content: JSON.stringify({ goals: [{ text: "Earlier fixture task", sources: [summarySource(body)] }], constraints: [], decisions: [], completed: [], pending: [], evidence: [] }) });
+      }
+      conversational++;
+      if (conversational === 1) return stream({ tool_calls: [{ index: 0, id: "overflow-tool", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls");
+      if (conversational === 2) return new Response('{"error":{"message":"maximum context length exceeded"}}', { status: 400, headers: { "content-type": "application/json" } });
+      return stream({ content: "Recovered without repeating the tool" });
+    };
+    const { completed, events } = await run(fixture(), { transcript: [{ role: "user", text: "Prior user task and source details. ".repeat(180) }, { role: "assistant", text: "Prior reply" }] });
+    expect(completed).toMatchObject({ ok: true });expect(conversational).toBe(3);expect(summaries).toBe(1);expect(fx.execute).toHaveBeenCalledOnce();
+    expect(events).toContainEqual(expect.objectContaining({ type: "context.compacted" }));
+    expect(events).not.toContainEqual(expect.objectContaining({ type: "runtime.error" }));
+    expect(JSON.stringify(requests.at(-1))).toContain('"role":"tool"');
+    expect(completed).toMatchObject({ usage: { input: 30, output: 9 } });
+  });
+
+  it("stops after a second explicit overflow instead of retrying indefinitely", async () => {
+    let main = 0;
+    answer = (body) => {
+      if (JSON.stringify(body).includes("Return only JSON with these six array fields")) return stream({ content: JSON.stringify({ goals: [{ text: "Prior task", sources: [summarySource(body)] }], constraints: [], decisions: [], completed: [], pending: [], evidence: [] }) });
+      main++;return new Response('{"error":{"message":"maximum context length exceeded"}}', { status: 400, headers: { "content-type": "application/json" } });
+    };
+    const { completed } = await run(fixture(), { transcript: [{ role: "user", text: "Old task ".repeat(300) }] });
+    expect(completed).toMatchObject({ ok: false });expect(main).toBe(2);expect(fx.execute).not.toHaveBeenCalled();
+  });
+
+  it("keeps the provider's real context-limit reason when no history can be reduced", async () => {
+    answer = () => new Response('{"error":{"message":"maximum context length is 8192 tokens"}}', { status: 400, headers: { "content-type": "application/json" } });
+    const { completed, events } = await run(fixture());
+    expect(completed).toMatchObject({ ok: false });expect(requests).toHaveLength(1);
+    const error = events.find(event => event.type === "runtime.error") as Extract<RuntimeEvent, { type: "runtime.error" }>;
+    expect(error.message).toContain("maximum context length is 8192");
+    expect(error.text).toBeUndefined();expect(error.message).not.toContain("Increase this model's budget");
+    expect(fx.execute).not.toHaveBeenCalled();
+  });
+
+  it("pauses after an invalid summary instead of dispatching a lossy fallback", async () => {
+    answer = () => stream({ content: "Invalid fixture summary" });
+    const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", models: ["fixture-model"], maxTokens: 4_096, contextBudgets: { "fixture-model": 24_000 } }) });
+    const { completed, events } = await run(instance, { transcript: [{ role: "user", text: "Old request ".repeat(6_000) }, { role: "assistant", text: "Old answer" }, { role: "user", text: "Recent correction" }] });
+    expect(completed).toMatchObject({ ok: false });expect(requests).toHaveLength(1);
+    expect(events).toContainEqual(expect.objectContaining({ type: "runtime.error", text: { key: "serverError.model.contextSummaryFailed", params: undefined } }));
+    expect(events).not.toContainEqual(expect.objectContaining({ type: "context.compacted" }));
+    expect(fx.execute).not.toHaveBeenCalled();
+  });
+
   it.each(["allow", "deny", "ask"] as const)("independently reviews Auto operations: %s", async (decision) => {
     answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "review-call", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls")
       : n === 2 ? stream({ content: JSON.stringify({ decision, reason: "Fixture review reason" }) }) : stream({ content: "Finished the fixture" });
@@ -174,6 +354,7 @@ describe("in-process Pi Agent runtime", () => {
     expect(events).toContainEqual(expect.objectContaining({ type: "item.completed", itemType: "assistant_text", text: "Fixture hello" }));
     expect(events).toContainEqual(expect.objectContaining({ type: "thread.token-usage.updated", contextTokens: 13, contextWindow: 128000 }));
     expect(JSON.stringify(events)).not.toContain("fixture-secret-key");
+    expect(Number(requests[0].max_completion_tokens ?? requests[0].max_tokens)).toBe(16_384);
     expect(fx.close).toHaveBeenCalledOnce();
   });
 

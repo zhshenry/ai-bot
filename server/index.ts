@@ -188,6 +188,7 @@ import { createOneOnOneGoals } from "./host/one-on-one-goals.ts";
 
 import { BUILT_IN_DRIVERS, PROVIDER_DRIVERS } from "./drivers/builtIn.ts";
 import { PI_AGENT_DRIVER, PI_AGENT_INSTANCE } from "../shared/pi-agent.ts";
+import { PiAgentDriver } from "./drivers/pi-agent.ts";
 import { migratePiBots, migratePiConfig, migratePiRoutines, piDefaultSelection } from "./pi-runtime-migration.ts";
 import { openCodeProviderKeysAllowed, setOpenCodeProviderKeyPolicy } from "./drivers/acp/opencode-go.ts";
 import { forgetNotificationReader, liveAppRows, openCardRows, readMessageText, recallMessages, recentMessages, closeMessageSearch, closeMessageDb, chatFollowups, cancelledChatFollowup, settleChatFollowups, threadsReferencing, logNotification, lastRowAt, threadsWithCardsSince, welcomeOnlyThreads } from "./message-db.ts";
@@ -436,8 +437,8 @@ import { createComputerPreviews } from "./computer-previews.ts";
 
 import { createConfigRoutes } from "./routes/config.ts";
 import { createInstanceRoutes } from "./routes/instances.ts";
-import { NativeOfficeConnections } from "./native-office/connections.ts";
-import { nativeOfficeRoutes } from "./routes/native-office.ts";
+import { createLocalAppsHost } from "./host/local-apps.ts";
+import type { InternalCapability } from "./internal-capability.ts";
 import { createMcpConfig } from "./host/mcp-config.ts";
 import { workspaceCredentials } from "./credential-store.ts";
 import { unlockDesktopVault, workspaceVaultKey } from "./vault-key.ts";
@@ -1386,36 +1387,6 @@ utilityParentPort?.on("message", event => {
   });
 });
 
-// Identity, source thread, depth and route family come from this server-side record; caller fields are assertions, never authority.
-type InternalCapability = {
-  botId: string;
-  threadId: string;
-  generation: string;
-  depth: number;
-  kind: "agents" | "connectors" | "computer" | "browser" | "hooks" | "data" | "email" | "lent";
-  skillAuthoring: boolean;
-  createdBots: number;
-  createdRooms?: number;
-  openedRoomThreads?: number;
-  openedThreads: number;
-  orphanExpiresAt: number;
-  localVmTarget?: LocalVmTarget;
-  teamComputerId?: string;
-  /** Set only by the harness at attach; null: mounted, and the first call creates or wakes the Boat. */
-  boxId?: string | null;
-  browserSession?: string;
-  roomHandoffId?: string;
-  attachedFiles?: number;
-  /** attach_file may also deliver files saved outside the conversation's folders. Never on a Cloud home or a hosted workspace. */
-  deliversSavedFiles?: boolean;
-  turnStartedAt?: number;
-  roomPosts?: number;
-  delegatedThisTurn?: Set<string>;
-  externalRuntime?: ExternalRuntimeGrant;
-  /** A Team Cloud member's own connected-apps bridge: their person key. */
-  connectorsFor?: string;
-  gmailDrafts?: Set<string>;
-};
 const MAX_ATTACHED_FILES_PER_TURN = 10;
 const MAX_ROOM_POSTS_PER_TURN = 3;
 const MAX_CREATED_BOTS_PER_TURN = 4;
@@ -7508,7 +7479,7 @@ async function beginTurn(
       setup.lap("context");
       // User MCP servers' tools are never pre-allowed: every call rides the normal permission flow.
       if (instance.adapter.capabilities.customMcp === true && !proactive.fence.confines(threadId) && !restrictedExternalThread(threadId)) {
-        const custom = await mcpServersHost.prepare(bot).then(() => teamConnections.turnMcp(bot, threadId, dispatchClaimId)); setup.lap("mcp");
+        const custom = localApps.workbuddy.mount(await mcpServersHost.prepare(bot).then(() => teamConnections.turnMcp(bot, threadId, dispatchClaimId)), bot, { threadId, generation: dispatchClaimId }); setup.lap("mcp");
         attachCustomMcp(integrations, { ...custom, ...lentMcp.mounts(bot, { botId: bot.id, threadId, generation: dispatchClaimId }) }, cfg, { botId: bot.id, threadId },undefined);
         if (Object.keys(custom).length) Object.assign(integrations, chatAppsMcp.turnMounts(custom, bot.toolScope));
       }
@@ -9323,7 +9294,7 @@ async function runClaimedGroupMemberTurn(
     return true;
   }
   if (instance.adapter.capabilities.customMcp === true) {
-    const custom = { ...await mcpServersHost.prepare(bot).then(() => teamConnections.turnMcp(bot, threadId, internalGeneration)), ...lentMcp.mounts(bot, { botId: bot.id, threadId, generation: internalGeneration }) }; attachCustomMcp(integrations, custom, cfg, { botId: bot.id, threadId },undefined); Object.assign(integrations, chatAppsMcp.turnMounts(custom, bot.toolScope));
+    const custom = { ...localApps.workbuddy.mount(await mcpServersHost.prepare(bot).then(() => teamConnections.turnMcp(bot, threadId, internalGeneration)), bot, { threadId, generation: internalGeneration }), ...lentMcp.mounts(bot, { botId: bot.id, threadId, generation: internalGeneration }) }; attachCustomMcp(integrations, custom, cfg, { botId: bot.id, threadId },undefined); Object.assign(integrations, chatAppsMcp.turnMounts(custom, bot.toolScope));
   }
   // An interrupt during connected-app setup must still stop the queued room operation before it starts a process.
   if (isCancelled?.()) return false;
@@ -11364,13 +11335,18 @@ async function stopCompanyInstances(ids: string[]) {
   for (const id of ids) { providerAuthSessions.clearInstance(id); bus.detach(id); }
 }
 
-async function persistProviderInstance(instanceId: string, instances: NonNullable<AppConfig["instances"]>) {
+async function persistProviderInstance(instanceId: string, instances: NonNullable<AppConfig["instances"]>, options?: { contextBudgetsOnly: true }) {
   const before = instanceConfigs(cfg)[instanceId];
   saveConfig({ instances }, { replaceInstances: true });
   cfg.instances = loadConfig().instances;
   const connection = instances[instanceId]?.config as { key?: unknown; apiKeyEnv?: unknown } | undefined;
   if (!Object.hasOwn(instances, instanceId)) credentials.forget("instance", instanceId);
   if (!Object.hasOwn(instances, instanceId) || (instances[instanceId].driver === PI_AGENT_DRIVER && !connection?.key && !connection?.apiKeyEnv)) credentials.forget("model", instanceId);
+  const live = registry.get(instanceId);
+  if (options?.contextBudgetsOnly && live?.updateModelContextBudgets) {
+    live.updateModelContextBudgets(PiAgentDriver.decodeConfig(instances[instanceId].config).contextBudgets ?? {});
+    return;
+  }
   if (registry.get(instanceId) && keepsLoadedEngine(instanceId, instances, before, instanceConfigs(cfg)[instanceId])) return;
   providerAuthSessions.clearInstance(instanceId);
   bus.detach(instanceId);
@@ -11850,8 +11826,9 @@ const instanceRoutes = createInstanceRoutes({
   providerInstancesChanging, describeInstances, persistProviderInstance, configStatus, broadcast, testCliBinary,
   cliProbeEnvironment, threadBusy, botForThread, activeGroupTurnForBot, checkInstance: testedAi.check,
 }); ROUTES.push(createCustomDomainRoutes({ desktopManaged: DESKTOP_MANAGED, status: customDomainStatus, verify: (domain) => customDomainVerifier.verify(domain), save: (origin) => { saveConfig({ customDomain: origin }); cfg.customDomain = origin; }, sessionEnded: (auth) => auth.kind === "session" && !sessions.isLive(auth.session.id) })); const windowPrefs = createWindowPrefs({ broadcast, ownerOrAdmin, windowOpen: () => [...sseClients].some((client) => client.admin && client.appWindow) }); const themeStore = createThemeStore({ dataDir: DATA_DIR }); const themeChanged = (person: string, skin?: string) => broadcast({ kind: "theme", ...(skin ? { skin } : {}) }, CLOUD_TEAM ? { person } : { adminOnly: true }); ROUTES.push(createThemeRoutes({ store: themeStore, changed: themeChanged, person: (auth) => (CLOUD_TEAM ? (auth.kind === "session" ? personKey(auth.session) : null) : ownerOrAdmin(auth) ? "owner" : null) })); const themeTool = createThemeTool({ store: themeStore, changed: themeChanged, person: (turn) => (CLOUD_TEAM ? actingPeople.requester(turn.threadId, turn.generation) : null), sources: (turn) => ({ roots: messageFileRootsForThread(turn.botId, turn.threadId).filter((root) => root !== ATTACHMENTS_DIR), attachmentsDir: ATTACHMENTS_DIR, attachments: conversationAttachments(store.messagesFor(turn.threadId)) }) }); const appSettings = createAppSettings({ themes: themeTool, cards: { here: (id) => id === "ai-sign-in" || DESKTOP_MANAGED, on: () => null }, store, dataDir: DATA_DIR, entries: routeBackedRegistry({ cfg: () => cfg, store, routes: { config: configRoutes, botOrder: botOrderRoutes, botPatch: botPatchRoutes, sections: sidebarRoutes, instances: instanceRoutes, starterAwake: starterAwakeRoutes, skills: skillsRoutes }, providers: registry, credentials: () => botLogins.credentialConfig(cfg), window: windowPrefs, paused: () => starterAwake.paused() }), turnOwner: () => null, ownerRefusal: () => "self-profile" as const, guestDriven: cloudGuestDriven, automated: (turn) => { const request = directRequestOwners.get(turn.threadId); return Boolean(request?.automation) && (request!.generation === turn.generation || request!.generations.has(turn.generation)); }, requestCredential: (bot, threadId, body) => secretCards.requestCredential(bot, threadId, body), connectorThread, language: threadLanguage, pictures: createPictureFiles({ attachmentsDir: ATTACHMENTS_DIR, ownFolders: (turn) => messageFileRootsForThread(turn.botId, turn.threadId).filter((root) => root !== ATTACHMENTS_DIR), inConversation: (turn, name) => threadsReferencing(name).includes(turn.threadId), save: (bytes, mime) => saveImage(bytes, mime).path, remove: deleteAttachment }) }); ROUTES.push(instanceRoutes, windowPrefs.routes);
-const nativeOffice = new NativeOfficeConnections({ supported: process.platform === "win32" && !CLOUD_HOME && !CLOUD_TEAM, servers: () => cfg.mcpServers ?? {}, config: mcpConfig });
-nativeOffice.start(); ROUTES.push(nativeOfficeRoutes(nativeOffice));
+const localApps = createLocalAppsHost({ supported: process.platform === "win32" && !CLOUD_HOME && !CLOUD_TEAM, dataDir: DATA_DIR, vault: logins, cfg: () => cfg, config: mcpConfig, routes: ROUTES, bot: (id) => store.bot(id), origin: `http://127.0.0.1:${PORT}`,
+  canClaim: (turn) => turnOrigin(turn).kind === "user",
+  mint: (botId, turn, workbuddyRevision) => mintInternalCapability({ botId, ...turn, workbuddyRevision, kind: "workbuddy", depth: 0, skillAuthoring: false, createdBots: 0, openedThreads: 0 }) });
 ROUTES.push(createMcpServerRoutes({
   cfg, bot: (id) => store.bot(id), sessions, mcpOAuth, teamConnections,
   cloudHome: CLOUD_HOME,
@@ -12344,6 +12321,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
         : path === DATA_INTERNAL_MCP_PATH
         ? "data"
         : path === EMAIL_INTERNAL_MCP_PATH ? "email"
+        : path === "/api/internal/workbuddy/mcp" ? "workbuddy"
         : isLentMcpPath(path) ? "lent"
         : path.startsWith("/api/internal/connectors/")
         ? "connectors"
@@ -12592,6 +12570,10 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
       }
       // The mail passwords stay here; the agent process holds only the turn's capability, and every call gets the live bot's verdict.
       if (method === "POST" && path === EMAIL_INTERNAL_MCP_PATH) { return json(res, 200, { result: await emailHost.handle(await readInternalBody(), internalCapability, requireActiveInternalCapability) }); }
+      if (method === "POST" && path === "/api/internal/workbuddy/mcp") {
+        const abort = new AbortController(); res.once("close", () => { if (!res.writableEnded) abort.abort(); });
+        return json(res, 200, { result: await localApps.workbuddy.handle(await readInternalBody(), internalCapability, requireActiveInternalCapability, abort.signal) });
+      }
       // Off: a 404 like a route that never existed. On: a turn sees only the computers of the person it provably acts for.
       if (method === "GET" && path === "/api/internal/shared-computers" && botLending()) {
         const principal = sharedComputerPrincipal(internalCapability); await sharedComputers.settledAfterWake(principal, () => internalCapabilityIsActive(internalCapability));
@@ -14593,7 +14575,7 @@ const gracefulShutdown = createGracefulShutdown({
       cloudComputerPower.close(); boatRecovery.close();
       vps.closeAllVpsDesktopTunnels();
       watchdog.stop();
-      nativeOffice.close(); weixinLogin.cancel(); for (const channel of [feishuChannel, weixinChannel, qqChannel]) channel.close();
+      localApps.close(); weixinLogin.cancel(); for (const channel of [feishuChannel, weixinChannel, qqChannel]) channel.close();
       routines?.close(); 
       calendarCalls?.stop(); botWaits.stop(); checkBacks.stop();
       memoryUpkeep.stop();

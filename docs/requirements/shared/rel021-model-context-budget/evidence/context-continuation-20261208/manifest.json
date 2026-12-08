@@ -1,0 +1,157 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "scope": "local source and isolated fixtures",
+  "realProviders": false,
+  "installedAppUpdated": false,
+  "released": false,
+  "gitHead": "f2f73ce4a3054c1e04ae856c482462e3215cf921",
+  "sources": {
+    "server/drivers/pi-agent.ts": "f0e203fcf4fa54d01714ff3dcf0c57d43812b5e78982ff62eadbaab674cf0184",
+    "server/drivers/pi-context-budget.ts": "50ac9d3e83018c1bd90b420a067cb0cc8cf884f9c290b4d49a733db4ac974a20",
+    "server/drivers/pi-agent.test.ts": "b51646ca15229ee7576b5c3ab4e9344fe66b4c6f8485831b7b766c84e608f28f",
+    "server/drivers/pi-context-budget.test.ts": "953d9aa8cb971dba3fd8f2de8b53c798be8cba828c2082b242734db4925271dc",
+    "server/pi-turn-continuation.e2e.test.ts": "d6c3796ad0ca59a2794635af80b3b51cef8b2d26621265c6d9df5fb7f8c8b3f8",
+    "server/turn-outcome.ts": "5d274f94f8e3c78c25f735b7af41f10471518be75435b70828fb5c82c2db4262",
+    "server/turn-outcome.test.ts": "1dfa5dd1f365d1fb97bf0a2fbe085a3b3d29113dce17dcffd8be4abee74172e9",
+    "server/routine-recovery.ts": "f9e1f233fd7c1f08be5289299a0d7f476c2966844c716ec70887d5b7c76fa86e",
+    "server/routine-recovery.test.ts": "c978fcdc9de4de355cabab32d85d904597d608cb6fbccb38e167d5197db73a7e",
+    "server/host/chief-notices.ts": "5afc9168574908dbe3dd7555db1f8da218231922a9079d56520b8eb3e4ead2be",
+    "server/host/chief-notices-retry.test.ts": "95e399cf2fe5f7eae90bbd197ee689f79c4ccbbb2a0e6c4e98c20e069d7bc1f4",
+    "server/user-errors.ts": "5b67db27f18a2df360d531272ba2bf6be58f9586b1006d185fc342b98bcf109b",
+    "src/locales/en.json": "4af55e0d43c4a08510d478c939667df49584a6503f949084948607ab4a40ace8",
+    "src/locales/zh.json": "7c8b95f717f701108fc202e998971710e34de394a57ffaaf985fe5cb6563112a",
+    "src/locales/source-hashes.json": "9682d5274f067f198930f69187d8add5a2cdc4cb941c7f594c0cf3712c63211e"
+  },
+  "reports": [
+    {
+      "file": "targeted-tests.json",
+      "tests": 299,
+      "failed": 0,
+      "files": 13
+    },
+    {
+      "file": "integration-tests.json",
+      "tests": 142,
+      "failed": 0,
+      "files": 7
+    },
+    {
+      "file": "final-service-test.json",
+      "tests": 1,
+      "failed": 0,
+      "files": 1
+    }
+  ],
+  "uniqueVitestTests": 315,
+  "httpScenarios": 3,
+  "gates": [
+    {
+      "command": "pnpm typecheck",
+      "observedExitCode": 0
+    },
+    {
+      "command": "pnpm build",
+      "observedExitCode": 0
+    },
+    {
+      "command": "pnpm i18n:check",
+      "observedExitCode": 0
+    },
+    {
+      "command": "targeted oxlint --deny-warnings",
+      "observedExitCode": 0
+    },
+    {
+      "command": "pnpm test:packaged-server",
+      "observedExitCode": 0
+    },
+    {
+      "command": "git diff --check",
+      "observedExitCode": 0
+    }
+  ],
+  "gateEvidence": "Observed command exit codes in this development chat; Vitest and HTTP fixture originals are retained below.",
+  "ciScope": {
+    "areas": [
+      "docs",
+      "locales",
+      "server",
+      "web"
+    ],
+    "checks": [
+      "behavior-evals",
+      "browser-driver",
+      "browser-identity",
+      "build",
+      "docs-tests",
+      "host-tests",
+      "locale-tests",
+      "packaged-server",
+      "renderer-tests",
+      "ui-smoke"
+    ]
+  },
+  "files": [
+    {
+      "file": "targeted-tests.json",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\context-continuation-20261208\\final-targeted-tests.json",
+      "bytes": 104772,
+      "sha256": "b57491aafbe6501f8c89d1bbb17c575eb0875443f9b3574731ec7d95eb082838"
+    },
+    {
+      "file": "integration-tests.json",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\context-continuation-20261208\\integration-tests.json",
+      "bytes": 51324,
+      "sha256": "93d4405bdeb20c4f2c8504f91ec1ed8c5bef4f1b981fe19e0d932300a45cd6a0"
+    },
+    {
+      "file": "final-service-test.json",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\context-continuation-20261208\\final-service-test.json",
+      "bytes": 969,
+      "sha256": "1d8b3d5f1326857ed33c28d9e50c2a73e813065d283a809ba133c26ed188bd67"
+    },
+    {
+      "file": "http-tools-and-persistence.json",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\context-continuation-20261208\\http-tools-and-persistence.json",
+      "bytes": 5611,
+      "sha256": "25612017e50551cb0c52e1996ef15a449146cb4cf411327957bdddf4e73a8b56"
+    },
+    {
+      "file": "baseline-rc5-results.json",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\context-stop-20261208\\results.json",
+      "bytes": 2402,
+      "sha256": "c3b6b9e0b797aa341ec4d37d82efeadfaaff42007a0245395edeb15e4f81fedb"
+    },
+    {
+      "file": "baseline-source.json",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\context-stop-20261208\\source.json",
+      "bytes": 224,
+      "sha256": "41c938855b9985a6aad58df93d319a8cd114de3bf2163b0464e415449f762377"
+    },
+    {
+      "file": "service-transcript.json",
+      "source": "C:/Users/henry/AppData/Local/Temp/aibot-verification-evidence/server-1796703259231-13060.log.turn-continuation.json",
+      "bytes": 106147,
+      "sha256": "cfae0e86c4c9f5225af4aa477e4643a556c409e6ac5460f6f75b057e90425597"
+    },
+    {
+      "file": "service.log",
+      "source": "C:/Users/henry/AppData/Local/Temp/aibot-verification-evidence/server-1796703259231-13060.log",
+      "bytes": 1228,
+      "sha256": "eaeb17da8e19a354d02d8ab99b597b00d2fe90b06659c56a3b305287d1a10a3f"
+    },
+    {
+      "file": "initial-unbounded-retry.json",
+      "source": "C:/Users/henry/AppData/Local/Temp/aibot-verification-evidence/server-1796702371681-95044.log.turn-continuation.json",
+      "bytes": 102235,
+      "sha256": "7d7fb2fba19fb271e1f4ff32d10ff671f19241ac47e7691f42557acdb16ca5a4"
+    },
+    {
+      "file": "initial-unbounded-retry.log",
+      "source": "C:/Users/henry/AppData/Local/Temp/aibot-verification-evidence/server-1796702371681-95044.log",
+      "bytes": 1362,
+      "sha256": "538b651e1bd334a1c7f5ad100c15e962c577f8e4cee70412bdb2fbebda64e075"
+    }
+  ]
+}

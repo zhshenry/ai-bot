@@ -1,0 +1,31 @@
+{
+  "checkedAt": "2026-12-08T02:22:52.348Z",
+  "scope": "Original executable PNG icon frames only, catalog and detail. No connection, authorization, task, check-in or routine behavior changed.",
+  "tests": {
+    "files": 2,
+    "total": 33,
+    "passed": 33,
+    "failed": 0
+  },
+  "browser": {
+    "cases": 4,
+    "viewports": [
+      1280,
+      430
+    ],
+    "themes": [
+      "daylight",
+      "midnight"
+    ],
+    "catalogIconSize": 40,
+    "detailIconSize": 56
+  },
+  "checks": {
+    "uiTypes": 0,
+    "lint": 0,
+    "uiBuild": 0
+  },
+  "sourceHashes": {
+    "src/components/DesktopAppCard.tsx": "e6968254d4d675642dd1a857a92da36e12071f68d7666eecd1f86f5bf289e892"
+  }
+}

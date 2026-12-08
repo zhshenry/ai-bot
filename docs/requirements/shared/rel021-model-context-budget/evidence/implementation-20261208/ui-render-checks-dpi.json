@@ -1,0 +1,302 @@
+[
+  {
+    "label": "viewport-desktop",
+    "result": {
+      "deviceScaleFactor": 1.5,
+      "height": 737,
+      "lifecycle": {
+        "effectiveLaunch": {
+          "browserLaunched": true,
+          "engine": "chrome",
+          "launchHash": 10696992953727210000
+        },
+        "launched": false,
+        "relaunchedBrowser": false,
+        "restartedBackground": false,
+        "restoreStatus": "not_configured",
+        "reused": true,
+        "saveStatus": "not_attempted"
+      },
+      "mobile": false,
+      "width": 952
+    }
+  },
+  {
+    "label": "light-chinese",
+    "result": {
+      "lang": "zh",
+      "skin": "daylight"
+    }
+  },
+  {
+    "label": "geometry-desktop",
+    "result": {
+      "inputs": [
+        {
+          "font": "",
+          "label": "fixture-model 的上下文预算（K tokens）",
+          "placeholder": "自动 · 128",
+          "value": ""
+        },
+        {
+          "font": "",
+          "label": "fixture-alternative 的上下文预算（K tokens）",
+          "placeholder": "自动 · 128",
+          "value": ""
+        }
+      ],
+      "maxOverflow": 0,
+      "rows": [
+        {
+          "budget": {
+            "bottom": 492,
+            "height": 56,
+            "right": 756,
+            "width": 144,
+            "x": 612,
+            "y": 436
+          },
+          "eye": {
+            "bottom": 490,
+            "height": 32,
+            "right": 804,
+            "width": 40,
+            "x": 764,
+            "y": 458
+          },
+          "model": {
+            "bottom": 492,
+            "height": 36,
+            "right": 604,
+            "width": 309,
+            "x": 295,
+            "y": 456
+          },
+          "remove": {
+            "bottom": 490,
+            "height": 32,
+            "right": 852,
+            "width": 40,
+            "x": 812,
+            "y": 458
+          }
+        },
+        {
+          "budget": {
+            "bottom": 556,
+            "height": 56,
+            "right": 756,
+            "width": 144,
+            "x": 612,
+            "y": 500
+          },
+          "eye": {
+            "bottom": 554,
+            "height": 32,
+            "right": 804,
+            "width": 40,
+            "x": 764,
+            "y": 522
+          },
+          "model": {
+            "bottom": 556,
+            "height": 36,
+            "right": 604,
+            "width": 309,
+            "x": 295,
+            "y": 520
+          },
+          "remove": {
+            "bottom": 554,
+            "height": 32,
+            "right": 852,
+            "width": 40,
+            "x": 812,
+            "y": 522
+          }
+        }
+      ],
+      "viewport": {
+        "dpr": 1.5,
+        "height": 737,
+        "width": 952
+      }
+    }
+  },
+  {
+    "label": "screenshot-desktop-zh",
+    "result": {
+      "lifecycle": {
+        "effectiveLaunch": {
+          "browserLaunched": true,
+          "engine": "chrome",
+          "launchHash": 10696992953727210000
+        },
+        "launched": false,
+        "relaunchedBrowser": false,
+        "restartedBackground": false,
+        "restoreStatus": "not_configured",
+        "reused": true,
+        "saveStatus": "not_attempted"
+      },
+      "path": "C:\\Myself\\vibe_coding\\ai_bot\\docs\\requirements\\shared\\rel021-model-context-budget\\evidence\\implementation-20261208\\settings-light-zh-dpi.png"
+    }
+  },
+  {
+    "label": "dark-english",
+    "result": {
+      "lang": "en",
+      "skin": "midnight"
+    }
+  },
+  {
+    "label": "screenshot-desktop-en",
+    "result": {
+      "lifecycle": {
+        "effectiveLaunch": {
+          "browserLaunched": true,
+          "engine": "chrome",
+          "launchHash": 10696992953727210000
+        },
+        "launched": false,
+        "relaunchedBrowser": false,
+        "restartedBackground": false,
+        "restoreStatus": "not_configured",
+        "reused": true,
+        "saveStatus": "not_attempted"
+      },
+      "path": "C:\\Myself\\vibe_coding\\ai_bot\\docs\\requirements\\shared\\rel021-model-context-budget\\evidence\\implementation-20261208\\settings-dark-en-dpi.png"
+    }
+  },
+  {
+    "label": "narrow-chinese",
+    "result": {
+      "lang": "zh",
+      "skin": "daylight"
+    }
+  },
+  {
+    "label": "viewport-narrow",
+    "result": {
+      "deviceScaleFactor": 1,
+      "height": 844,
+      "lifecycle": {
+        "effectiveLaunch": {
+          "browserLaunched": true,
+          "engine": "chrome",
+          "launchHash": 10696992953727210000
+        },
+        "launched": false,
+        "relaunchedBrowser": false,
+        "restartedBackground": false,
+        "restoreStatus": "not_configured",
+        "reused": true,
+        "saveStatus": "not_attempted"
+      },
+      "mobile": false,
+      "width": 390
+    }
+  },
+  {
+    "label": "geometry-narrow",
+    "result": {
+      "bounds": [
+        {
+          "control": "模型 ID 1",
+          "right": 330,
+          "width": 295,
+          "x": 35
+        },
+        {
+          "control": "fixture-model 的上下文预算（K tokens）",
+          "right": 179,
+          "width": 144,
+          "x": 35
+        },
+        {
+          "control": "fixture-model 的图片理解能力",
+          "right": 227,
+          "width": 40,
+          "x": 187
+        },
+        {
+          "control": "移除模型 1",
+          "right": 275,
+          "width": 40,
+          "x": 235
+        },
+        {
+          "control": "模型 ID 2",
+          "right": 330,
+          "width": 295,
+          "x": 35
+        },
+        {
+          "control": "fixture-alternative 的上下文预算（K tokens）",
+          "right": 179,
+          "width": 144,
+          "x": 35
+        },
+        {
+          "control": "fixture-alternative 的图片理解能力",
+          "right": 227,
+          "width": 40,
+          "x": 187
+        },
+        {
+          "control": "移除模型 2",
+          "right": 275,
+          "width": 40,
+          "x": 235
+        }
+      ],
+      "documentOverflow": 0,
+      "viewport": 390
+    }
+  },
+  {
+    "label": "screenshot-narrow-zh",
+    "result": {
+      "lifecycle": {
+        "effectiveLaunch": {
+          "browserLaunched": true,
+          "engine": "chrome",
+          "launchHash": 10696992953727210000
+        },
+        "launched": false,
+        "relaunchedBrowser": false,
+        "restartedBackground": false,
+        "restoreStatus": "not_configured",
+        "reused": true,
+        "saveStatus": "not_attempted"
+      },
+      "path": "C:\\Myself\\vibe_coding\\ai_bot\\docs\\requirements\\shared\\rel021-model-context-budget\\evidence\\implementation-20261208\\settings-narrow-zh.png"
+    }
+  },
+  {
+    "label": "console",
+    "result": {
+      "messages": [],
+      "totalMessages": 1000
+    }
+  },
+  {
+    "label": "errors",
+    "result": {
+      "errors": [],
+      "lifecycle": {
+        "effectiveLaunch": {
+          "browserLaunched": true,
+          "engine": "chrome",
+          "launchHash": 10696992953727210000
+        },
+        "launched": false,
+        "relaunchedBrowser": false,
+        "restartedBackground": false,
+        "restoreStatus": "not_configured",
+        "reused": true,
+        "saveStatus": "not_attempted"
+      }
+    }
+  }
+]

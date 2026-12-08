@@ -25,3 +25,13 @@ SHA-256：`94b90b1c5fca7defb96588f4d7032af87f9514c895cc9f2f3846d829ca9c7cba`。
 2026-12-02 从 [GitHub 官方品牌资产](https://github.com/logos) 下载 [GitHub-Mark.png 原图](https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png)，作为 `github.png` 随应用本地打包，未裁剪、重绘或修改像素，仅用于标识 GitHub 连接。
 
 SHA-256：`6d6ef7bede0416b6ebee2014be5852576dbce89235fe16ea5c44ed01bd522132`。
+
+## 本机 Desktop 应用
+
+2026-12-08 从本机已安装程序的首个 Windows 图标组中原样提取 256 × 256 PNG 帧。只以资源数据方式读取可执行文件，不运行程序；不裁剪、重绘、转码或修改像素。图标随 AI Bot 静态资源打包，用于应用列表与详情，运行时不依赖厂商安装目录。
+
+| 文件 | 原生来源与版本 | 图标资源 | SHA-256 |
+| --- | --- | --- | --- |
+| `workbuddy.png` | WorkBuddy 5.12.2.0，`WorkBuddy-app.exe` | group 1 / icon 11 | `f101c1e777dac49e31359f97130d1d34267c175f0e6dda0ee89c057926785758` |
+| `trae-cn.png` | TRAE CN 3.4.25，`Trae CN.exe` | group 1 / icon 3 | `9628b260bb2ee441d827a024ffeef8a1f57c37c1badfaec36b97dccfda12f938` |
+| `qoder-cn.png` | Qoder CN 0.6.1.0，`Qoder CN.exe` | group 1 / icon 7 | `d9ab00ebc067f3d5dfb07c954be7d9dcf59add0170a06fd2d27c1cb7a9bfc538` |

@@ -103,6 +103,62 @@ pnpm release:verify --upgrade-run <跨版本升级runID>
 
 工作流选择准确候选 tag；发布器自动获取当前 attempt 的 artifact，核对真实下载、四项资产、Release ID、通道及安装包／应用包哈希。回执必须证明 runner 实际下载发行资产；原 ZIP 可按仓库、run、attempt、artifact ID 和 GitHub SHA256 缓存。缓存命中仍重新认证远端身份、运行状态及 ZIP 字节；缺失摘要、缓存损坏、来源或 attempt 改变直接拒绝。单次下载的首字节和停读各限 30 秒，传输故障最多尝试三次，每次重新认证；权限和哈希失败不重试。后续阶段自动重验记录中的回执，草稿证据不能代替公开下载。验收器单独修正时，随明确 run ID 提供 `--verifier-sha <完整SHA>`，同时核对原候选与验收器来源；不能用同名本地 JSON 冒充远端 artifact。旧版本工作流缺少新回执字段时仍按原流程独立核验，不宣称已经接入自动消费。
 
+## 开发交接与自动接续
+
+开发完成后在根目录 dev 准备 JSON 检查单，用 `pnpm release:handoff --input <checklist.json>` 实际运行检查。默认在 scratch 全新目录保留 receipt.json 和日志；显式使用 `--report` 也应选择新目录，原报告与日志不覆盖。
+
+```json
+{
+  "requirement": "REL002",
+  "scope": "本项完成的具体行为",
+  "files": ["scripts/release/preflight.mjs", "scripts/release/preflight.test.ts"],
+  "checks": [["pnpm", "exec", "vitest", "run", "scripts/release/preflight.test.ts"]],
+  "remaining": ["完整候选 Windows 与真实发行另验"],
+  "blockers": []
+}
+```
+
+files 列出本项全部改动，包括测试、删除和资源，路径相对项目根目录；checks 是参数数组。工具保存前后原始 SHA256、Git 过滤后的对象、日志和退出结果。失败、检查期间文件变化、blockers 非空均不能通过。交接只证明声明范围；冻结候选仍重新执行统一预检及完整 Windows，遗漏的候选改动、依赖变化、日志篡改和过期文件被拒绝。正常 Git CRLF 过滤不误报。
+
+预检合并必跑守卫、显式关键契约、新增／修改测试及 Vitest 实际发现的依赖消费者；未分类源码采用完整关键集合，选测失败先阻断。全关键模式仍保留实际变更清单；删除测试不作为不存在的文件执行，消费者及保守检查继续保留。
+
+取得明确 RC 发布授权后，先完成旧数据格式兼容、版本及更新记录准备，把准确干净候选整合到 main。main 推送启动 CI，记录准确 run ID。准备发行计划，候选／基线使用完整 SHA；交接及模板路径相对计划文件目录，closing.root 为日常 dev 的绝对路径：
+
+```json
+{
+  "tag": "vX.Y.Z-rc.N",
+  "candidate": "完整候选SHA",
+  "base": "完整前版SHA",
+  "ciRun": 123456,
+  "handoffs": ["handoff/receipt.json"],
+  "fromVersions": ["前一RC版本号", "正式版本号"],
+  "closing": {
+    "root": "日常dev的绝对路径",
+    "documents": [{
+      "path": "docs/requirements/shared/rel002-release-and-issue-workflow/发行记录.md",
+      "template": "close/release.md",
+      "templateSha256": "模板原始字节的64位SHA256",
+      "expectedSha256": null
+    }]
+  }
+}
+```
+
+以上是结构示例，执行者必须填入真实版本、SHA、run 及摘要。documents 包含相关需求入口、任务、QA、总表和 REL002 发行记录的最终 Markdown 模板。expectedSha256 是 dev 现有文件的原始摘要，新文件为 null。模板支持 `{{release.tag}}`、`{{release.version}}`、`{{release.candidate}}`、`{{release.releaseUrl}}`、`{{release.ciUrl}}`、`{{release.draftUrl}}`、`{{release.publicUrl}}`、`{{release.upgrades}}`、`{{release.scopes}}`；其他厂商或产品模板原样保留。动态结果在认证验收通过后填入，自身文档 CI 结果由 close.json 保存，不在模板预写。
+
+```sh
+pnpm release:run --plan <reviewed-plan.json>
+pnpm release:run --plan <reviewed-plan.json> --execute
+```
+
+第一条只显示计划。第二条仍要求已有用户发布授权及 `AI_BOT_RELEASE_APPROVED_SHA`，在准确、干净、与 origin/main 一致的 main 临时工作树执行。核对交接与预检，等待并重新认证原完整 Windows，通过后才创建／推送 tag、构建一次、上传草稿，触发并消费真实安装，然后公开 RC。公开安装和各条升级并行，回执依次由原发布器认证，避免并发改写 progress.json。
+
+工作流 request_id 标识独立请求。POST 结果不明先按原身份核对，不重复派发；尚不可见时保留状态，原计划续跑。候选、计划、交接、模板或资产变化拒绝复用。构建结果不明先保留原件并定位，不自动重建同版本。
+
+收尾在一次调用中渲染已核对文档、复用 ZIP 缓存并执行原 `release:close --submit`：校验暂存字节、原子推送 dev／main、等待文档 CI。其他作者新增源码、未列入计划的文档或目标文件变化会阻断并保留现场。原件归档到 dev 的 `.aibot-scratch/archive/<tag>/` 后，只移除 Codex worktrees 下本次独立、干净的 main 工作树及已合入的本地 main，根目录保持 dev。
+
+接续记录与日志在 dev 的 `.aibot-scratch/verify-evidence/release-progress/<tag>/run.json` 及 logs/；原发布器记录独立保存。进程互斥避免重复执行，已成功阶段核对后复用，回执下载失败继续原阶段。记录保存原工作树位置；删除工作树后若回执写入中断，可在 dev 使用原计划继续，只核对已通过收尾与归档字节并完成清理，不重开构建。此入口处理 RC；正式化仍遵循已有冻结 RC 流程。隔离验证入口为 `pnpm test:release-flow`，实际发行与耗时另验，见 [REL002](../requirements/shared/rel002-release-and-issue-workflow/release-readiness-20261208.md)。
+
 ## 证据与文档收尾
 
 发布、公开安装及所有必需升级路径通过后，在根目录 `dev` 执行：

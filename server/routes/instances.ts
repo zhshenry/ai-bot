@@ -3,6 +3,7 @@ import { codexEndpointSchema, codexEndpointUpdateSchema, newCodexEndpoint, updat
 import { userError, userErrorFields } from "../user-errors.ts";
 import { modelManifest } from "../model-manifest/manifest.ts";
 import { randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { providerIconError } from "../../shared/provider-icon.ts";
 import {
   assertSeparateClaudeAccount,
@@ -63,7 +64,7 @@ export interface InstanceRouteDeps {
   providerConfigBusy: BusyFlag;
   providerInstancesChanging: Pick<Set<string>, "add" | "delete">;
   describeInstances(): Promise<unknown>;
-  persistProviderInstance(instanceId: string, instances: InstanceConfigMap): Promise<void>;
+  persistProviderInstance(instanceId: string, instances: InstanceConfigMap, options?: { contextBudgetsOnly: true }): Promise<void>;
   configStatus(): ConfigStatus;
   broadcast(payload: Record<string, unknown>): void;
   testCliBinary(cli: string, driver: (typeof BUILT_IN_DRIVERS)[number] | undefined): Promise<unknown>;
@@ -198,7 +199,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
       if (!ownerOrAdmin(auth)) return json(res, 403, { error: "Only the owner can manage model connections." });
       const reading = path.endsWith("/models");
       if (!String(req.headers["content-type"] ?? "").toLowerCase().startsWith("application/json")) return json(res, 415, { error: "content-type must be application/json" });
-      const body = await readBody(req, 16_384);
+      const body = await readBody(req, 262_144);
       if (!body || typeof body !== "object" || Array.isArray(body)) return json(res, 400, { error: "Provide a model connection." });
       if (body.instanceId !== undefined && (typeof body.instanceId !== "string" || !/^[\w.-]+$/.test(body.instanceId) || body.instanceId === "__proto__")) return json(res, 400, { error: "Invalid model connection ID." });
       const displayName = typeof body.displayName === "string" ? body.displayName.trim() : "";
@@ -213,13 +214,16 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
         const existing = Object.hasOwn(instances, instanceId) ? instances[instanceId] : undefined;
         if (body.instanceId !== undefined && !existing) return json(res, 400, { error: "Model connection not found." });
         if (existing && existing.driver !== PI_AGENT_DRIVER) return json(res, 400, { error: "This is not a Pi model connection." });
-        if (!reading && busyProviderSelections().some((selection) => selection.instanceId === instanceId)) return json(res, 409, { error: "请在使用此连接的任务结束后修改。" });
         const previous = PiAgentDriver.decodeConfig(existing?.config);
         if (body.key === undefined && (previous.key || previous.apiKeyEnv) && typeof body.url === "string" && body.url.trim().replace(/\/+$/, "") !== previous.url) return json(res, 400, userError("serverError.model.addressKey"));
         let config;
         const targetChanged = (typeof body.url === "string" && body.url.trim().replace(/\/+$/, "") !== previous.url) || (body.protocol !== undefined && body.protocol !== previous.protocol);
         try { config = PiAgentDriver.decodeConfig({ ...previous, ...(targetChanged ? { imageInput: {} } : {}), ...body, apiKeyEnv: body.key === undefined ? previous.apiKeyEnv : undefined, key: body.key === undefined ? previous.key : body.key }); }
         catch (error) { return json(res, 400, { error: error instanceof Error ? error.message : "Invalid model connection." }); }
+        const contextBudgetsOnly = Boolean(existing && displayName === (existing.displayName ?? PiAgentDriver.metadata.displayName)
+          && isDeepStrictEqual({ ...previous, contextBudgets: undefined }, { ...config, contextBudgets: undefined })
+          && registry.get(instanceId)?.updateModelContextBudgets);
+        if (!reading && !contextBudgetsOnly && busyProviderSelections().some((selection) => selection.instanceId === instanceId)) return json(res, 409, { error: "请在使用此连接的任务结束后修改。" });
         if (!config.url) return json(res, 400, { error: "请填写 API 地址。" });
         if (reading) {
           try {
@@ -231,7 +235,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
         if (!body.instanceId && config.catalog && Object.values(instances).some((entry) => entry.driver === PI_AGENT_DRIVER && (entry.config as { url?: string } | undefined)?.url === config.url)) return json(res, 409, { error: "此模型服务器已经添加。" });
         delete config.discoverModels;
         instances[instanceId] = { ...existing, driver: PI_AGENT_DRIVER, displayName, config };
-        await persistProviderInstance(instanceId, instances);
+        await persistProviderInstance(instanceId, instances, contextBudgetsOnly ? { contextBudgetsOnly: true } : undefined);
         if (instanceId === PI_AGENT_INSTANCE) for (const bot of store.bots) {
           if (bot.modelSelection.instanceId === PI_AGENT_INSTANCE && !bot.modelSelection.model) store.patchBot(bot.id, { modelSelection: { instanceId, model: config.models[0] } });
         }

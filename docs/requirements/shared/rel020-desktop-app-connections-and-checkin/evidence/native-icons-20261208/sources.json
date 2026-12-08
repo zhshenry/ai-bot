@@ -1,0 +1,26 @@
+[
+  {
+    "Name": "workbuddy",
+    "Source": "%LOCALAPPDATA%/Programs/WorkBuddy/versions/5.12.2/WorkBuddy-app.exe",
+    "Version": "5.12.2.0",
+    "Resource": "group=1; resource=11; size=256",
+    "Output": "public/app-logos/workbuddy.png",
+    "Sha256": "f101c1e777dac49e31359f97130d1d34267c175f0e6dda0ee89c057926785758"
+  },
+  {
+    "Name": "trae-cn",
+    "Source": "%LOCALAPPDATA%/Programs/Trae CN/Trae CN.exe",
+    "Version": "3.4.25",
+    "Resource": "group=1; resource=3; size=256",
+    "Output": "public/app-logos/trae-cn.png",
+    "Sha256": "9628b260bb2ee441d827a024ffeef8a1f57c37c1badfaec36b97dccfda12f938"
+  },
+  {
+    "Name": "qoder-cn",
+    "Source": "%LOCALAPPDATA%/Programs/Qoder CN/.qoder-versions/0.6.1/Qoder CN.exe",
+    "Version": "0.6.1.0",
+    "Resource": "group=1; resource=7; size=256",
+    "Output": "public/app-logos/qoder-cn.png",
+    "Sha256": "d9ab00ebc067f3d5dfb07c954be7d9dcf59add0170a06fd2d27c1cb7a9bfc538"
+  }
+]

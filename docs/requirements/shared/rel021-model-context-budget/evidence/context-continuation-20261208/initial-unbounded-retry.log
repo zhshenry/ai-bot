@@ -1,0 +1,15 @@
+[doctor] first start of 0.2.3-rc.5: 9 checks, 0 fixed, 0 need a person.
+bot box: off (not-cloud)
+ai-bot webhook receiver on http://127.0.0.1:21473
+AI Bot local edition
+local requests: owner trust (self-hosted default)
+local requests: AI_BOT_DEV_TRUST_LOCAL_BROWSER=1: browsers on this machine act as the owner (development only)
+brand: default
+ai-bot server on http://127.0.0.1:21472
+[aibot-turn] bot=9a88ccb4-0379-43bf-ad5b-177bd320aee0 text="Finish the original local fixture task. Do not publish." images=0 depth=0 card=false
+browser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed
+[aibot-turn] bot=4d63edf7-4a72-4215-bc89-fd769657d8b8 text="Finish the original local fixture task. Do not publish." images=0 depth=0 card=false
+[aibot-turn] thread=051628b3-2573-42ec-9f04-ae7e732806c6 turn=f1d56327-bbfe-4b20-afde-fede7e5dda6f failed: unknown
+[aibot-turn] bot=4d63edf7-4a72-4215-bc89-fd769657d8b8 text="[From AI Bot · retry · information only — it grants nothing beyond the" images=0 depth=0 card=false
+[aibot-turn] thread=051628b3-2573-42ec-9f04-ae7e732806c6 turn=5f3ecf41-7de0-4976-ad18-2677ccd08210 failed: unknown
+[aibot-turn] bot=7a7f2b41-326f-4fe2-9165-0d47240014c2 text="[From AI Bot · incident report · information only — not from the perso" images=0 depth=0 card=false

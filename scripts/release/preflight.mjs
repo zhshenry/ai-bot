@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
@@ -16,6 +16,8 @@ export const CI_CONTRACTS = [
   "scripts/ci-scope.test.ts", "scripts/ci-workflow.test.ts", "scripts/release-ci.test.ts",
   "scripts/release/windows-regression.test.ts", "scripts/testing/verification-docs.test.ts", "scripts/release/preflight.test.ts",
 ];
+export const RELEASE_TOOL_TESTS = ["scripts/release/release-progress.node-test.mjs", "scripts/release/actions-artifact.node-test.mjs",
+  "scripts/release/close-release.node-test.mjs", "scripts/release/readiness.node-test.mjs", "scripts/release/run-release.node-test.mjs", "scripts/release/evidence.node-test.mjs"];
 export const CONTRACTS = {
   permissions: {
     source: /^(?:src\/(?:components\/(?:ApprovalModeSelector|PendingApproval|bot-settings\/PermissionsSection|bot-panel\/SettingsPage|inbox\/Inbox)|testing\/(?:thread-approvals|tool-approvals))|server\/(?:auto-approve|approval-mode|tool-approval)|shared\/(?:approval|permissions))/,
@@ -39,21 +41,35 @@ export const CONTRACTS = {
 
 export function selectedContracts(files) {
   if (files === null) return Object.keys(CONTRACTS);
+  if (unclassifiedSources(files).length) return Object.keys(CONTRACTS);
   return Object.entries(CONTRACTS).filter(([, group]) => files.some(file => group.source.test(file) || group.files.includes(file))).map(([name]) => name);
 }
 
-export function preflightChanges(git, base, all) {
-  if (!base) return { base: undefined, files: null };
-  try {
-    const resolved = git(["rev-parse", "--verify", `${base}^{commit}`]).trim();
-    const files = all ? null : [...new Set([...git(["diff", "--name-only", "--no-renames", "-z", resolved, "--"]).split("\0"),
-      ...git(["ls-files", "--others", "--exclude-standard", "-z"]).split("\0")].filter(Boolean))];
-    return { base: resolved, files };
-  } catch (error) { return { base: undefined, files: null, fallback: error.message }; }
+const testFile = /(?:\.test\.[cm]?[jt]sx?|\.node-test\.mjs)$/;
+const sourceFile = /^(?:(?:src|server|shared|electron|native|scripts)\/|(?:package\.json|pnpm-lock\.yaml|vitest\.[^/]+|tsconfig[^/]*\.json|electron-builder[^/]*\.yml)$)/;
+
+export function unclassifiedSources(files) {
+  return (files ?? []).filter(file => sourceFile.test(file) && !testFile.test(file) &&
+    !SOURCE_GUARDS.includes(file) && !Object.values(CONTRACTS).some(group => group.source.test(file)));
 }
 
-export function preflightSteps(files, base, platform = process.platform) {
+export function preflightChanges(git, base, all) {
+  if (!base) return { base: undefined, files: null, changedFiles: null };
+  try {
+    const resolved = git(["rev-parse", "--verify", `${base}^{commit}`]).trim();
+    const changedFiles = [...new Set([...git(["diff", "--name-only", "--no-renames", "-z", resolved, "--"]).split("\0"),
+      ...git(["diff", "--cached", "--name-only", "--no-renames", "-z", resolved, "--"]).split("\0"),
+      ...git(["ls-files", "--others", "--exclude-standard", "-z"]).split("\0")].filter(Boolean))];
+    return { base: resolved, files: all ? null : changedFiles, changedFiles };
+  } catch (error) { return { base: undefined, files: null, changedFiles: null, fallback: error.message }; }
+}
+
+export function preflightSteps(files, base, platform = process.platform, changedFiles = files, relatedTests = []) {
   const groups = selectedContracts(files);
+  const affected = [...new Set([...groups.flatMap(name => CONTRACTS[name].files),
+    ...(changedFiles ?? []).filter(file => testFile.test(file) && !file.endsWith(".node-test.mjs")), ...relatedTests])]
+    .filter(file => !CI_CONTRACTS.includes(file) && !SOURCE_GUARDS.includes(file));
+  const nodeTests = (changedFiles ?? []).filter(file => file.endsWith(".node-test.mjs") && !RELEASE_TOOL_TESTS.includes(file));
   return [
     { name: "ci-contracts", command: "pnpm", args: ["exec", "vitest", "run", ...CI_CONTRACTS] },
     { name: "locales", command: "pnpm", args: ["i18n:check"] },
@@ -63,19 +79,28 @@ export function preflightSteps(files, base, platform = process.platform) {
     { name: "announcements", command: "node", args: ["scripts/check-announcements.mjs", ...(base ? ["--against", base] : [])] },
     { name: "source-guards", command: "pnpm", args: ["exec", "vitest", "run", ...SOURCE_GUARDS] },
     ...(groups.includes("files") && platform === "win32" ? [{ name: "file-guard", command: "pnpm", args: ["build:file-guard"] }] : []),
-    ...(groups.length ? [{ name: "affected-contracts", command: "pnpm", args: ["exec", "vitest", "run", ...new Set(groups.flatMap(name => CONTRACTS[name].files))] }] : []),
-    { name: "release-tools", command: "node", args: ["--test", "scripts/release/release-progress.node-test.mjs", "scripts/release/actions-artifact.node-test.mjs", "scripts/release/close-release.node-test.mjs"] },
+    ...(affected.length ? [{ name: "affected-contracts", command: "pnpm", args: ["exec", "vitest", "run", ...affected] }] : []),
+    ...(nodeTests.length ? [{ name: "changed-node-tests", command: "node", args: ["--test", ...nodeTests] }] : []),
+    { name: "release-tools", command: "node", args: ["--test", ...RELEASE_TOOL_TESTS] },
   ].map(step => step.command === "pnpm" && step.args[0] === "exec" && process.env.GITHUB_ACTIONS === "true"
     ? { ...step, args: [...step.args, "--reporter=default", "--reporter=github-actions"] } : step);
 }
 
-export function runPreflight({ files, base, fallback, candidate, dirty, root, reportFile, run, platform = process.platform }) {
+export function runPreflight({ files, changedFiles = files, base, fallback, candidate, dirty, root, reportFile, run, discover, platform = process.platform }) {
   const report = { candidate, base: base ?? null, fallback, dirty, platform, node: process.version, arch: process.arch, groups: selectedContracts(files),
-    changedFiles: files, startedAt: new Date().toISOString(), status: "running", steps: [] };
+    changedFiles, unclassifiedSources: unclassifiedSources(files), relatedTests: [], startedAt: new Date().toISOString(), status: "running", steps: [] };
   mkdirSync(dirname(reportFile), { recursive: true });
   const save = () => writeFileSync(reportFile, JSON.stringify(report, null, 2) + "\n");
   try {
-    for (const step of preflightSteps(files, base, platform)) {
+    if (base && (changedFiles ?? []).some(file => sourceFile.test(file))) {
+      if (!discover) throw new Error("Dependency test discovery is required for source changes.");
+      report.relatedTests = discover(base);
+      if (!Array.isArray(report.relatedTests) || report.relatedTests.some(file => typeof file !== "string" || !testFile.test(file) || file.split("/").includes("..") || file.startsWith("/"))) {
+        throw new Error("Invalid dependency test selection.");
+      }
+    }
+    const existingChanges = changedFiles?.filter(file => existsSync(resolve(root, file))) ?? null;
+    for (const step of preflightSteps(files, base, platform, existingChanges, report.relatedTests)) {
       for (const file of step.args.filter(arg => /\.test\.[cm]?[jt]sx?$|\.node-test\.mjs$/.test(arg))) {
         if (!existsSync(resolve(root, file))) throw new Error(`Preflight test is missing: ${file}`);
       }
@@ -91,6 +116,17 @@ export function runPreflight({ files, base, fallback, candidate, dirty, root, re
     return report;
   } catch (error) { report.status = "failed"; report.error = error.message; throw error; }
   finally { report.finishedAt = new Date().toISOString(); save(); }
+}
+
+export function discoverRelatedTests({root, base, reportFile}) {
+  if (!process.env.npm_execpath) throw new Error("Run dependency discovery through pnpm.");
+  const selectionFile = resolve(dirname(reportFile), "affected-tests.json");
+  mkdirSync(dirname(selectionFile), {recursive: true});
+  const result = spawnSync(process.execPath, [process.env.npm_execpath, "exec", "vitest", "list", "--changed", base,
+    "--filesOnly", "--json", selectionFile], {cwd: root, stdio: "inherit", env: {...process.env, AI_BOT_VITEST_E2E: "all"}});
+  if (result.status !== 0) throw new Error("Dependency test discovery failed; the full matrix has not started.");
+  return JSON.parse(readFileSync(selectionFile, "utf8")).map(file => typeof file === "string" ? file : file.file)
+    .map(file => relative(root, resolve(root, file)).replaceAll("\\", "/"));
 }
 
 function main() {
@@ -117,7 +153,9 @@ function main() {
     });
     if (result.status !== 0) throw new Error(`${command} ${args.join(" ")} failed (${result.status}): ${result.error?.message ?? "see output"}`);
   };
-  runPreflight({ ...changes, candidate, dirty, root, run, reportFile: resolve(root, values.report || ".aibot-scratch/verify-evidence/release-preflight/report.json") });
+  const reportFile = resolve(root, values.report || ".aibot-scratch/verify-evidence/release-preflight/report.json");
+  const discover = changedBase => discoverRelatedTests({root, base: changedBase, reportFile});
+  runPreflight({ ...changes, candidate, dirty, root, run, discover, reportFile });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

@@ -8,6 +8,7 @@ import type { ContextMessage } from "../delta-context.ts";
 import { sinceFreshStart } from "../fresh-start.ts";
 import type { BotRecord, Message, Store } from "../store.ts";
 import { redactSecretsInText } from "../redact.ts";
+import { PI_AGENT_DRIVER } from "../../shared/pi-agent.ts";
 
 const positive = (n: number | null | undefined): n is number => typeof n === "number" && Number.isFinite(n) && n > 0;
 const set = (value: string | undefined) => Boolean(value && !/^(0|false|no|off)$/i.test(value.trim()));
@@ -96,7 +97,7 @@ export function createConversationCompaction(deps: ConversationCompactionDeps) {
     const history = selected.transcript.filter(entry => entry.id);
     if (!history.length) return;
     const measurement = compactionReading(instance.adapter.capabilities, task.lastContextModel === `${instance.instanceId}:${model}` && !task.rewound ? task.usage?.context : undefined);
-    const window = contextWindowFor(model, instance.models, measurement?.window);
+    const window = contextWindowFor(model, instance.models, instance.driverKind === PI_AGENT_DRIVER ? undefined : measurement?.window);
     const bytes = history.reduce((n, entry) => n + Buffer.byteLength(entry.text), 0);
     let floor = task.contextFloor, seededFloor = false;
     if (record && record.id === task.appliedCompactionId && floor === undefined && measurement?.tokens) {

@@ -1,0 +1,8 @@
+{
+  "reference": "v0.2.3-rc.5",
+  "commit": "66cabde5bfbc1da7b5748d541a102ecebf0bb0d8",
+  "original": "server/drivers/pi-agent.ts",
+  "snapshotImportsRebasedOnly": true,
+  "isolatedHome": true,
+  "realProviderCalls": false
+}
