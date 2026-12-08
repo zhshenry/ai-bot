@@ -27,11 +27,13 @@ export const CONTRACTS = {
     files: ["server/file-revisions.test.ts", "server/host-file-recovery.test.ts", "server/host-files.e2e.test.ts", "server/testing/file-fixture.test.ts"],
   },
   budget: {
-    source: /^(?:server\/(?:context-budget|imported-skills|skills|system-prompt|chief-of-staff|peer-roster|data\/tools|index\.|native-office|drivers\/)|shared\/(?:tools|native-office))/,
+    source: /^(?:server\/(?:context-budget|mcp-directory|imported-skills|skills|system-prompt|chief-of-staff|peer-roster|data\/tools|index\.|native-office|drivers\/)|shared\/(?:tools|native-office))/,
     files: ["server/context-budget.e2e.test.ts", "server/imported-skills.test.ts", "server/skills.test.ts",
       "server/drivers/agents-call-cards.test.ts", "server/drivers/agents-proxy.test.ts",
       "server/drivers/agents-catalog-wire.test.ts", "server/drivers/agents-bridge-wire.test.ts", "server/drivers/agents-claude-defer.test.ts",
-      "server/routine-cron.e2e.test.ts", "server/room-roots.e2e.test.ts"],
+      "server/routine-cron.e2e.test.ts", "server/room-roots.e2e.test.ts",
+      "server/mcp-directory.test.ts", "server/drivers/chat-mcp-tools.test.ts", "server/drivers/pi-agent.test.ts",
+      "server/drivers/openai-chat-tools.test.ts", "server/data-discovery.e2e.test.ts"],
   },
 };
 

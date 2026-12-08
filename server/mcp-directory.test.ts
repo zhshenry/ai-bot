@@ -321,6 +321,33 @@ describe("the directory's three tools", () => {
 });
 
 describe("describe_tool on a huge schema", () => {
+  it("bounds the combined complete search definitions and leaves oversized matches describable", async () => {
+    const entries = ["a", "b", "c"].map(name => tool(name, "x".repeat(DESCRIBE_BYTES / 2)));
+    const directory = new ToolDirectory(entries, { searchDefinitions: entries.map(entry => entry.name), ranker: (_query, tools) => [...tools] });
+    const found = JSON.parse(text(await directory.search({ query: "anything" }))).matches;
+    expect(found).toHaveLength(3);
+    expect(found.filter((hit: any) => hit.inputSchema)).toHaveLength(1);
+    expect(Buffer.byteLength(JSON.stringify(found))).toBeLessThanOrEqual(DESCRIBE_BYTES);
+    expect(JSON.parse(text(directory.describe({ name: "b" }))).inputSchema).toEqual(entries[1]!.inputSchema);
+  });
+
+  it("includes complete selected definitions in search without expanding other matches", async () => {
+    const data = tool("data_show", "Draw charts. " + "Keep all result constraints. ".repeat(12), {
+      type: "object", additionalProperties: false, properties: { kind: { type: "string", enum: ["table", "chart"] } }, required: ["kind"],
+    });
+    const outside = tool("external_show", "Show an external record.");
+    const directory = new ToolDirectory([data, outside], { searchDefinitions: [data.name], ranker: (_query, tools) => [...tools] });
+    const found = JSON.parse(text(await directory.search({ query: "show" }))).matches;
+    expect(found[0]).toMatchObject({ name: data.name, description: data.description, inputSchema: data.inputSchema });
+    expect(found[1]).not.toHaveProperty("inputSchema");
+    expect(found[1].description).toBe(outside.description);
+    const huge = { ...data, description: "x".repeat(100_000) };
+    const bounded = new ToolDirectory([huge], { searchDefinitions: [huge.name] });
+    const hit = JSON.parse(text(await bounded.search({ query: "data_show" }))).matches[0];
+    expect(hit).not.toHaveProperty("inputSchema");
+    expect(hit.description.length).toBeLessThanOrEqual(201);
+  });
+
   const bytes = (value: string) => Buffer.byteLength(value);
   const groups = ["alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta"];
   /** About 51 KB, like Whop's largest tool. */

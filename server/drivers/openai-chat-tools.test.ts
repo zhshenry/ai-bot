@@ -503,7 +503,8 @@ describe("whose allow \"Always allow this session\" keeps", () => {
 describe("built-in Data provider parity", () => {
   it.each(["openai-compat", "grok", "minimax", "cerebras"] as const)("mounts and executes Data through %s with the shared instructions", async (provider) => {
     const f = await fixture((_body, response, round) => {
-      if (round === 1) sse(response, [chunk({ tool_calls: [toolCall("data_write")] }, "tool_calls")]);
+      if (round === 1) sse(response, [chunk({ tool_calls: [toolCall("mcp_search_tools", '{"query":"write"}', "call_find_data")] }, "tool_calls")]);
+      else if (round === 2) sse(response, [chunk({ tool_calls: [toolCall("mcp_call_tool", '{"name":"data_write","arguments":{"name":"receipt","value":"done"}}')] }, "tool_calls")]);
       else answer(response);
     }, provider);
     const data = f.integrations!.custom!.audit as NonNullable<SendTurnInput["integrations"]>["data"];
@@ -511,10 +512,12 @@ describe("built-in Data provider parity", () => {
     await f.start({ integrations: { data }, system: BUILT_IN_DATA_SYSTEM_PROMPT });
     await f.decide();
     expect(await f.completed()).toMatchObject({ ok: true });
-    expect(f.requests[0].tools?.map(tool => tool.function.name)).toContain("data_write");
+    expect(f.requests[0].tools?.map(tool => tool.function.name)).toContain("mcp_search_tools");
+    expect(f.requests[0].tools?.map(tool => tool.function.name)).not.toContain("data_write");
     expect(f.requests[0].messages).toContainEqual({ role: "system", content: BUILT_IN_DATA_SYSTEM_PROMPT });
     expect(f.effects()).toEqual([{ name: "receipt", value: "done" }]);
-    expect(f.requests[1].messages).toContainEqual(expect.objectContaining({ role: "tool", tool_call_id: "call_write", content: expect.stringContaining("Stored receipt=done") }));
+    expect(f.requests[1].messages).toContainEqual(expect.objectContaining({ role: "tool", tool_call_id: "call_find_data", content: expect.stringContaining("inputSchema") }));
+    expect(f.requests[2].messages).toContainEqual(expect.objectContaining({ role: "tool", tool_call_id: "call_write", content: expect.stringContaining("Stored receipt=done") }));
   });
 });
 
@@ -1588,7 +1591,7 @@ describe("a turn with the person's Windows computer, the built-in browser and th
     await f.start({ integrations: integrations(42) });
     expect(await f.completed()).toMatchObject({ ok: true });
     const names = f.requests[0].tools!.map((tool) => tool.function.name);
-    expect(names).toHaveLength(108);
+    expect(names).toHaveLength(106);
     expect(names).toContain("ask_user");
     expect(names).toEqual(expect.arrayContaining(syntheticToolNames("agents_agent", 42)));
     expect(names).toEqual(expect.arrayContaining(["computer_click", "computer_type_text", "computer_get_window_state"]));
@@ -1608,20 +1611,20 @@ describe("a turn with the person's Windows computer, the built-in browser and th
     expect(names).toHaveLength(128);
     expect(names.at(-1)).toBe("ask_user");
     expect(f.recorder.events).toContainEqual(expect.objectContaining({ type: "runtime.notice",
-      message: `"data" listed 2 of 5 tools, "email" listed 0 of 23 tools to fit the model's 128-tool limit; the rest are left out of this turn.` }));
+      message: `"browser" listed 31 of 32 tools, "email" listed 0 of 23 tools to fit the model's 128-tool limit; the rest are left out of this turn.` }));
     expect(f.recorder.events.some((event) => event.type === "runtime.error")).toBe(false);
   });
 
   it("reaches a configured server past the limit through the tool search, says so in one line, and keeps the bot's tool budget", async () => {
     const f = await fixture((_body, response) => answer(response));
-    await f.start({ botId: "mira", integrations: integrations(42, { custom: { notes: catalog(syntheticToolNames("note", 21)) } }) });
+    await f.start({ botId: "mira", integrations: integrations(42, { custom: { notes: catalog(syntheticToolNames("note", 23)) } }) });
     expect(await f.completed()).toMatchObject({ ok: true });
     const names = f.requests[0].tools!.map((tool) => tool.function.name);
-    expect(names).toHaveLength(111);
+    expect(names).toHaveLength(106);
     expect(names.slice(-4)).toEqual(["mcp_search_tools", "mcp_describe_tool", "mcp_call_tool", "ask_user"]);
     expect(f.recorder.events.filter((event) => event.type === "runtime.notice").map((event) => (event as { message: string }).message))
       .toEqual([`To fit the model's 128-tool limit, the tools of "notes" are reached through the tool search this turn.`]);
-    expect(toolBudgetOf("mira")).toEqual({ limit: 128, listed: 110, servers: [{ name: "notes", tools: 21, direct: false }] });
+    expect(toolBudgetOf("mira")).toEqual({ limit: 128, listed: 105, servers: [{ name: "notes", tools: 23, direct: false }] });
   });
 
   it("lists fewer tools once when the provider names a lower limit, learns it for the next turn, and runs the turn", async () => {
@@ -1636,7 +1639,7 @@ describe("a turn with the person's Windows computer, the built-in browser and th
       await f.start({ botId: "ines", integrations: integrations(42, { custom: { notes: catalog(syntheticToolNames("note", 14)) } }) });
       expect(await f.completed()).toMatchObject({ ok: true });
     } finally { console.warn = warn; }
-    expect(f.requests.map((request) => request.tools!.length)).toEqual([122, 110]);
+    expect(f.requests.map((request) => request.tools!.length)).toEqual([120, 106]);
     expect(f.requests[1].tools!.map((tool) => tool.function.name).slice(-4)).toEqual(["mcp_search_tools", "mcp_describe_tool", "mcp_call_tool", "ask_user"]);
     expect(f.recorder.events).toContainEqual(expect.objectContaining({ type: "runtime.notice",
       message: `To fit the model's 110-tool limit, the tools of "notes" are reached through the tool search this turn.` }));
@@ -1645,7 +1648,7 @@ describe("a turn with the person's Windows computer, the built-in browser and th
 
     await f.start({ botId: "ines", integrations: integrations(42, { custom: { notes: catalog(syntheticToolNames("note", 14)) } }) });
     await f.recorder.until((event) => event.type === "turn.completed" && f.requests.length === 3);
-    expect(f.requests[2].tools).toHaveLength(110);
+    expect(f.requests[2].tools).toHaveLength(106);
   });
 });
 

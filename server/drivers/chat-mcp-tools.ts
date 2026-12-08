@@ -18,7 +18,8 @@ import { killCliTree, spawnCli } from "../procs.ts";
 import { AGENTS_TOOL_ALIASES, resolveAgentsCall } from "../../shared/agents-tool-names.ts";
 import { bridgedCallTarget, unbridgedServer } from "./agents-bridge.ts";
 import { chatImage, type ChatImagePart } from "./chat-images.ts";
-import { CALL_TOOL, DESCRIBE_TOOL, SEARCH_TOOL, ToolDirectory, directoryCallTarget, isDirectoryTool, type CatalogTool, type DirectoryResult } from "../mcp-directory.ts";
+import { CALL_TOOL, DESCRIBE_TOOL, SEARCH_TOOL, ToolDirectory, directoryCallTarget, directServers, isDirectoryTool, type CatalogTool, type DirectoryResult } from "../mcp-directory.ts";
+export { directServers } from "../mcp-directory.ts";
 import { AppObserver, modelVisible, withUiExtension } from "../mcp-app-observer.ts";
 import { appMountFor, mcpStdioServer } from "../mcp-gate-config.ts";
 import { REMOTE_MCP_STARTUP_MS, remoteMcpSpec } from "../mcp-http.ts";
@@ -560,20 +561,6 @@ function uniqueName(base: string, taken: (name: string) => boolean): string {
   return name;
 }
 
-/** The configured servers a turn lists whole within `room` tools. When not all fit, the tool search's own tools take their
- * place in the room first, and the smallest servers are listed whole, so the fewest are reached through it. */
-export function directServers(servers: ReadonlyArray<{ name: string; tools: number }>, room: number): Set<string> {
-  if (servers.reduce((sum, server) => sum + server.tools, 0) <= room) return new Set(servers.map((server) => server.name));
-  let left = room - DIRECTORY_TOOL_COUNT;
-  const direct = new Set<string>();
-  for (const server of [...servers].sort((a, b) => a.tools - b.tools)) {
-    if (server.tools > left) continue;
-    direct.add(server.name);
-    left -= server.tools;
-  }
-  return direct;
-}
-
 /** Under `schemaProfile` the model reads each tool's schema fitted to its provider; calls are still checked against the full one.
  * A tool result over 50KB is saved whole in `resultFolder`, the bot's working folder, after `scrub` masks secrets (see savedOrBounded).
  * `toolLimit` is the most tools the provider takes in one request, ask_user included; null when it takes any number. */
@@ -655,7 +642,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   // A tool keeps the name it was first listed under, so a server that joins later never takes it over; the same for the
   // tool search's own tools and the tools it searches.
   const listedAs = new Map<ChatMcpClient, Map<string, string>>(), searchedAs = new Map<ChatMcpClient, Map<string, string>>();
-  const reserved = new Set<string>(), catalogReserved = new Set<string>(), directoryAs = new Map<string, string>();
+  const reserved = new Set<string>(), directoryAs = new Map<string, string>();
   const keepName = (names: Map<ChatMcpClient, Map<string, string>>, client: ChatMcpClient, tool: string, name: string) =>
     names.set(client, (names.get(client) ?? new Map<string, string>()).set(tool, name));
   const register = (origin: ToolOrigin, tools: readonly CheckedTool[]) => {
@@ -672,7 +659,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       }
       const description = (typeof listed.description === "string" ? listed.description : "Configured MCP tool") +
         (Object.keys(constraints).length ? " Additional argument constraints (validated before execution): " + JSON.stringify(constraints) : "");
-      const name = listedAs.get(origin.client)?.get(tool.name) ?? uniqueName(chatToolName(origin.server, tool.name), (candidate) => reserved.has(candidate)
+      const name = listedAs.get(origin.client)?.get(tool.name) ?? searchedAs.get(origin.client)?.get(tool.name) ?? uniqueName(chatToolName(origin.server, tool.name), (candidate) => reserved.has(candidate)
         || registered.has(candidate) || candidate === standIn?.definition.function.name || staged.some((entry) => entry.definition.function.name === candidate));
       staged.push({ tool: { ...origin, name: tool.name, schema }, definition: { type: "function", function: { name, description, parameters } } });
     }
@@ -700,6 +687,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     await client?.close();
   };
   const offeredTools: Array<{ origin: ToolOrigin; tools: CheckedTool[] }> = [];
+  const deferredData: typeof offeredTools = [];
   let configured: Array<{ origin: ToolOrigin; tools: CheckedTool[] }> = [];
   /** Built-ins are listed first, trimmed to their share when they alone overflow; configured servers then fill the room
    * left, and those that do not fit are reached through the tool search. */
@@ -712,12 +700,15 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     trimmed.length = 0;
     Object.assign(budget, { limit, listed: 0, servers: [] });
     const room = limit === null ? Infinity : Math.max(0, limit - RUNTIME_TOOLS - (standIn ? 1 : 0));
-    const wanted = [...offeredTools, ...configured].reduce((sum, server) => sum + server.tools.length, 0);
-    const searchRoom = configured.some((server) => server.tools.length) && wanted > room ? DIRECTORY_TOOL_COUNT : 0;
+    const dataSearched = room >= DIRECTORY_TOOL_COUNT ? deferredData : [];
+    const upfront = dataSearched.length ? offeredTools : [...offeredTools, ...deferredData];
+    const dataSearchRoom = dataSearched.length ? DIRECTORY_TOOL_COUNT : 0;
+    const wanted = [...upfront, ...configured].reduce((sum, server) => sum + server.tools.length, 0);
+    const searchRoom = dataSearchRoom || (configured.some((server) => server.tools.length) && wanted > room ? DIRECTORY_TOOL_COUNT : 0);
     // The agents server keeps its whole list first; configured servers fit in what the built-ins leave.
-    const shares = limit === null ? undefined : shareToolBudget(offeredTools.map(({ origin, tools }, index) => ({ name: String(index), tools: tools.length, agents: origin.agents }))
+    const shares = limit === null ? undefined : shareToolBudget(upfront.map(({ origin, tools }, index) => ({ name: String(index), tools: tools.length, agents: origin.agents }))
       .sort((a, b) => Number(b.agents) - Number(a.agents)), room - searchRoom);
-    for (const [index, { origin, tools: listed }] of offeredTools.entries()) {
+    for (const [index, { origin, tools: listed }] of upfront.entries()) {
       const tools = capToolList(listed, shares?.get(String(index)));
       if (tools.length < listed.length) {
         trimmed.push({ server: origin.server, listed: tools.length, of: listed.length });
@@ -726,8 +717,8 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       register(origin, tools);
     }
     if (standIn) definitions.push(standIn.definition);
-    const direct = directServers(configured.map(({ origin, tools }) => ({ name: origin.server, tools: tools.length })), room - definitions.length);
-    const searched: typeof configured = [];
+    const direct = directServers(configured.map(({ origin, tools }) => ({ name: origin.server, tools: tools.length })), room - definitions.length - dataSearchRoom, dataSearchRoom > 0);
+    const searched: typeof configured = [...dataSearched];
     for (const server of configured) {
       if (signal.aborted || closed) throw aborted();
       if (!direct.has(server.origin.server)) searched.push(server);
@@ -739,16 +730,18 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     }
     if (searched.length) {
       const entries: CatalogTool[] = [];
+      const searchDefinitions: string[] = [];
       for (const { origin, tools } of searched) {
         for (const { tool, schema } of tools) {
-          const name = searchedAs.get(origin.client)?.get(tool.name) ?? uniqueName(chatToolName(origin.server, tool.name), (candidate) => catalogReserved.has(candidate) || catalog.has(candidate));
+          const name = searchedAs.get(origin.client)?.get(tool.name) ?? listedAs.get(origin.client)?.get(tool.name) ?? uniqueName(chatToolName(origin.server, tool.name), (candidate) => reserved.has(candidate) || registered.has(candidate) || catalog.has(candidate));
           keepName(searchedAs, origin.client, tool.name, name);
-          catalogReserved.add(name);
+          reserved.add(name);
           catalog.set(name, { ...origin, name: tool.name, schema });
           entries.push({ ...tool, name });
+          if (dataSearched.some(server => server.origin === origin)) searchDefinitions.push(name);
         }
       }
-      directory = new ToolDirectory(entries, { check: (tool, args) => {
+      directory = new ToolDirectory(entries, { searchDefinitions, check: (tool, args) => {
         const validate = catalog.get(tool.name)!.schema;
         return validate(args) ? undefined : schemaProblems(validate.errors);
       } });
@@ -792,7 +785,9 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
         continue;
       }
       if (index < builtIns) {
-        offeredTools.push({ origin: mount.value.origin, tools: checkedTools(mount.value.tools, mount.value.origin.server) });
+        const entry = { origin: mount.value.origin, tools: checkedTools(mount.value.tools, mount.value.origin.server) };
+        if (scope === undefined && servers[index]![1] === integrations?.data && entry.tools.length) deferredData.push(entry);
+        else offeredTools.push(entry);
         continue;
       }
       try { configured.push({ origin: mount.value.origin, tools: checkedTools(mount.value.tools, mount.value.origin.server) }); }

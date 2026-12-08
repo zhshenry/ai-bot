@@ -17,9 +17,9 @@
 | REL017 | [模型图片理解能力与输入约束](rel017-model-image-input/proposal.md) |
 | REL018 | [Bot 记忆统一与会话笔记退役](rel018-bot-memory-simplification/proposal.md) |
 | REL019 | [工具审批与文件保护](rel019-tool-approval-and-file-protection/proposal.md)，专项通过；按用户要求保留 CLI 原系统执行，已撤除新增进程隔离；未发布 |
-| REL021 | [逐模型上下文预算](rel021-model-context-budget/proposal.md)，会话统一跟随模型、自动128K及简化高保真；会话覆盖已撤回，仅设计，未实施 |
+| REL021 | [逐模型上下文预算](rel021-model-context-budget/proposal.md)，会话统一跟随模型、自动128K；本地实现及专项／实窗／构建／服务包验收通过，未发布 |
 
-REL015 基础优化已随 RC 发布；12-08 仅文字精简完成本地专项，默认主助手约 10.38K、普通 Bot 约 9.96K（字节粗估），工具保持 26 个。本轮未提交／发布；范围、任务和证据见[文字精简专项](rel015-prompt-and-tool-context-budget/wording-20261208.md)，原阶段见[验收记录](rel015-prompt-and-tool-context-budget/qa.md)。
+REL015 基础优化随 RC1、文字精简随 RC5 发布。12-08 第 2 步数据工具按需发现已实现，新会话主助手约 9.29K、普通 Bot 约 8.86K、30 技能约 9.95K，入口 26 → 24；均为字节粗估，首次数据脚本累计输入约增加 19.5%。本次尚未发布，第 3 步尚未实施；任务与实际验收见[数据工具按需发现](rel015-prompt-and-tool-context-budget/data-discovery-20261208.md)，原阶段见[验收记录](rel015-prompt-and-tool-context-budget/qa.md)。
 
 REL014 已完成本地收发聚合、双方持续阅读及隔离实窗验收，符号链接环境限制与待执行的候选门禁见 [验收记录](rel014-bot-exchange-timeline/qa.md)。本轮功能尚未发布。
 

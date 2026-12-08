@@ -53,6 +53,20 @@ export function searchesCatalog(tools: readonly CatalogTool[]): boolean {
   return false;
 }
 
+/** The configured servers a turn lists whole within `room` tools. When not all fit, the tool search's own tools take their
+ * place in the room first, and the smallest servers are listed whole, so the fewest are reached through it. */
+export function directServers(servers: ReadonlyArray<{ name: string; tools: number }>, room: number, directoryReserved = false): Set<string> {
+  if (servers.reduce((sum, server) => sum + server.tools, 0) <= room) return new Set(servers.map((server) => server.name));
+  let left = room - (directoryReserved ? 0 : DIRECTORY_TOOLS.size);
+  const direct = new Set<string>();
+  for (const server of [...servers].sort((a, b) => a.tools - b.tools)) {
+    if (server.tools > left) continue;
+    direct.add(server.name);
+    left -= server.tools;
+  }
+  return direct;
+}
+
 function cut(text: string, chars: number): string {
   const kept = text.slice(0, Math.max(0, chars));
   const last = kept.charCodeAt(kept.length - 1);
@@ -418,6 +432,8 @@ export interface DirectoryOptions {
   ranker?: ToolRanker;
   withheld?: Iterable<string>;
   check?: (tool: CatalogTool, args: Json) => readonly string[] | undefined;
+  /** Catalog names whose search hits include complete definitions when they fit the describe budget. */
+  searchDefinitions?: Iterable<string>;
 }
 
 export class ToolDirectory {
@@ -426,6 +442,7 @@ export class ToolDirectory {
   private readonly ranker: ToolRanker;
   private readonly withheld: ReadonlySet<string>;
   private readonly check: DirectoryOptions["check"];
+  private readonly searchDefinitions: ReadonlySet<string>;
 
   constructor(tools: readonly CatalogTool[], options: DirectoryOptions = {}) {
     for (const tool of tools) if (!this.index.has(tool.name)) this.index.set(tool.name, tool);
@@ -433,6 +450,7 @@ export class ToolDirectory {
     this.ranker = options.ranker ?? bm25Ranker;
     this.withheld = new Set([...(options.withheld ?? [])].filter((name) => !this.index.has(name)));
     this.check = options.check;
+    this.searchDefinitions = new Set(options.searchDefinitions);
   }
 
   has(name: string): boolean {
@@ -493,7 +511,8 @@ export class ToolDirectory {
     }
     const limit = Math.min(SEARCH_LIMIT_MAX, Math.max(1, Math.floor((rawLimit as number | undefined) ?? SEARCH_LIMIT_DEFAULT)));
     const found = await this.ranker(query, this.tools, limit);
-    const matches = found.slice(0, limit).filter((tool) => this.index.get(tool.name) === tool).map((tool) => {
+    const matched = found.slice(0, limit).filter((tool) => this.index.get(tool.name) === tool);
+    const matches: Json[] = matched.map((tool) => {
       const annotations = isRecord(tool.annotations) ? tool.annotations : {};
       return {
         name: tool.name,
@@ -502,6 +521,16 @@ export class ToolDirectory {
         ...(annotations.readOnlyHint === true ? { readOnly: true } : annotations.destructiveHint === true ? { destructive: true } : {}),
       };
     });
+    let bytes = byteLength(JSON.stringify(matches));
+    for (const [index, tool] of matched.entries()) {
+      if (!this.searchDefinitions.has(tool.name)) continue;
+      const complete: Json = { ...matches[index], ...this.definition(tool) };
+      delete complete.input;
+      const extra = byteLength(JSON.stringify(complete)) - byteLength(JSON.stringify(matches[index]));
+      if (bytes + extra > DESCRIBE_BYTES) continue;
+      matches[index] = complete;
+      bytes += extra;
+    }
     return result(matches.length
       ? { matches, next: `Run one with ${CALL_TOOL}({ "name": "...", "arguments": {...} }). ${DESCRIBE_TOOL} gives a tool's exact input schema when its input is cut short.` }
       : { matches, next: `Nothing matched. Try other words, or one of these areas: ${areaSummary(this.tools, 600)}.` });
@@ -513,13 +542,7 @@ export class ToolDirectory {
     if (this.withheld.has(name)) return excluded();
     const tool = this.index.get(name);
     if (!tool) return guidance(unknownTool(name));
-    const definition = {
-      name: tool.name,
-      ...(tool.title !== undefined ? { title: tool.title } : {}),
-      description: tool.description ?? "",
-      inputSchema: tool.inputSchema ?? { type: "object" },
-      ...(tool.annotations !== undefined ? { annotations: tool.annotations } : {}),
-    };
+    const definition = this.definition(tool);
     const whole = JSON.stringify(definition);
     if (byteLength(whole) <= DESCRIBE_BYTES) return guidance(whole);
     for (const step of COMPACTIONS) {
@@ -537,6 +560,16 @@ export class ToolDirectory {
     let kept = fields.length;
     while (kept > 0 && byteLength(outline(kept)) > DESCRIBE_BYTES) kept = Math.floor(kept * 0.9);
     return guidance(outline(kept));
+  }
+
+  private definition(tool: CatalogTool) {
+    return {
+      name: tool.name,
+      ...(tool.title !== undefined ? { title: tool.title } : {}),
+      description: tool.description ?? "",
+      inputSchema: tool.inputSchema ?? { type: "object" },
+      ...(tool.annotations !== undefined ? { annotations: tool.annotations } : {}),
+    };
   }
 
   call(args: unknown): { name: string; arguments: Json } | { answer: DirectoryResult } {

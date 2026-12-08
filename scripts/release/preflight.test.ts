@@ -23,12 +23,14 @@ it("selects consumers when a permission component changes, not only when its tes
   expect(files).toContain("src/components/bot-settings/PermissionsSection.test.ts");
 });
 
-it.each(["server/system-prompt.ts", "server/chief-of-staff.ts", "server/peer-roster.ts", "server/data/tools.ts", "server/drivers/agents-catalog.ts"])("checks tool consumers when prompt producer %s changes", file => {
+it.each(["server/system-prompt.ts", "server/chief-of-staff.ts", "server/peer-roster.ts", "server/data/tools.ts", "server/drivers/agents-catalog.ts", "server/mcp-directory.ts", "server/drivers/chat-mcp-tools.ts"])("checks tool consumers when prompt producer %s changes", file => {
   expect(selectedContracts([file])).toContain("budget");
   expect(preflightSteps([file]).find(step => step.name === "affected-contracts")!.args).toEqual(expect.arrayContaining([
     "server/drivers/agents-call-cards.test.ts", "server/drivers/agents-proxy.test.ts",
     "server/drivers/agents-catalog-wire.test.ts", "server/drivers/agents-bridge-wire.test.ts",
     "server/drivers/agents-claude-defer.test.ts", "server/routine-cron.e2e.test.ts", "server/room-roots.e2e.test.ts",
+    "server/mcp-directory.test.ts", "server/drivers/chat-mcp-tools.test.ts", "server/drivers/pi-agent.test.ts",
+    "server/drivers/openai-chat-tools.test.ts", "server/data-discovery.e2e.test.ts",
   ]));
 });
 
