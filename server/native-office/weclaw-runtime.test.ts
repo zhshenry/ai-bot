@@ -4,6 +4,7 @@ import { createServer } from "node:net";
 import { join, resolve } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 import { removeTempDir, waitForExit } from "../testing/cleanup.ts";
+import { listenForFetch } from "../testing/http-listen.ts";
 import { officeEnvironment } from "./cli.ts";
 import { weclawRuntime } from "./weclaw-runtime.ts";
 import { WeclawEvents } from "./weclaw-events.ts";
@@ -31,7 +32,8 @@ http.createServer((req, res) => {
 
   async function start({ host = "127.0.0.1", executable = engine, equals = false, wrongPort = false, port: selectedPort = 0, status = "idle" } = {}) {
     const reservation = createServer();
-    await new Promise<void>((resolve, reject) => { reservation.once("error", reject); reservation.listen(selectedPort, host, resolve); });
+    if (selectedPort) await new Promise<void>((resolve, reject) => { reservation.once("error", reject); reservation.listen(selectedPort, host, resolve); });
+    else await listenForFetch(reservation, host);
     const address = reservation.address();
     if (!address || typeof address === "string") throw new Error("Missing owned fixture port");
     const port = address.port;
@@ -51,7 +53,7 @@ http.createServer((req, res) => {
     });
     return { child, port };
   }
-  const discover = () => weclawRuntime(cli, new AbortController().signal);
+  const discover = async () => { try { return await weclawRuntime(cli, new AbortController().signal); } catch (error) { const e = error as NodeJS.ErrnoException & { killed?: boolean; stdout?: string; stderr?: string }; console.error("runtime-diagnostic", JSON.stringify({ code: e.code, signal: e.signal, killed: e.killed, stdout: e.stdout, stderr: e.stderr })); throw error; } };
 
   test.each([{ host: "127.0.0.1", equals: false }, { host: "::1", equals: true }])("discovers the actual $host listener rather than assuming port 3009", async options => {
     const fixture = await start(options);
