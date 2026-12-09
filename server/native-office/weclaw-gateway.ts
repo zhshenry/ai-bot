@@ -70,7 +70,7 @@ foreach ($candidate in @(Get-CimInstance Win32_Process)) {
   if (-not $inRoot -or $candidate.SessionId -ne $session) { continue }
   $owner = Invoke-CimMethod -InputObject $candidate -MethodName GetOwnerSid
   if ($owner.Sid -ne $sid) { continue }
-  foreach ($listener in @(Get-NetTCPConnection -OwningProcess $candidate.ProcessId -State Listen -ErrorAction SilentlyContinue)) {
+  foreach ($listener in @(Get-CimInstance -Namespace root/StandardCimv2 -ClassName MSFT_NetTCPConnection -Filter "State = 2 AND OwningProcess = $($candidate.ProcessId)")) {
     if ($listener.LocalAddress -notin @("127.0.0.1", "::1")) { continue }
     $rows += @{ pid = $candidate.ProcessId; path = $path; address = $listener.LocalAddress; port = [int]$listener.LocalPort; started = $candidate.CreationDate.ToUniversalTime().Ticks.ToString() }
   }
