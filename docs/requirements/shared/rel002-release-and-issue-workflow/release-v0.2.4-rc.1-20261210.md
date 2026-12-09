@@ -37,4 +37,14 @@
 
 诊断 `48383384874/1` 中原运行时 7 项通过，新增网关测试仍因全进程扫描超时。网关查询随后按既有选择规则预筛 `weclaw-daemon.exe`／`agent-bridge.exe`，候选的目录、用户、会话及监听核验保持。最终独立 Windows 诊断 `48384162866/1` 全部 8 项通过，首次网关检查约 5.6 秒、后续 IPv4／IPv6 识别约 0.9／0.5 秒；本机五文件 138 项通过，网关筛选修改后的相关两文件 10 项通过。独立诊断不替代新候选完整 Windows、安装和升级门禁；所有失败及对照原件已保留。
 
+候选 `bad5b3a2501474d0bfd5644d3cf18f1469688db6` 的标准 CI `48384936715/1` 仍在上述 8 项出现超时，八片未启动；其 checked handoff `48385087894/1` 通过，入口／环境差异不能用专项通过掩盖。标准 CI 的原始 ZIP 已在新验证前下载并校验。该候选本机预检在远端失败后停止，完整输出、停止原因和进程身份保留，不计作通过。
+
+前述继承父环境 `PSModulePath` 的修正已撤回。PowerShell 7 经中间进程启动 Windows PowerShell 5.1 时可能保留不兼容的模块路径，见 [Microsoft 的启动说明](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_psmodulepath?view=powershell-7.4#starting-windows-powershell-from-powershell-7)。两个探测子进程现仅搜索自身 `$PSHOME/Modules`；原环境白名单继续排除外部模块路径和凭据。真实进程夹具增加不兼容宿主模块路径条件，原 8 秒期限及身份、端口、停止和重启断言保持。通过原文件式 Vitest API、pnpm 生命周期入口执行的 Windows 对照 `48388459161/1` 共 18 项通过、约 19 秒；这仍不代替修正候选的新完整门禁。
+
+该模块路径修正的首次本机 API 检查为 17 通过、1 失败；双实例时逐个 WMI 所有者查询接近 8 秒边界。分阶段计时确认该组查询累计约 6–7 秒，定点重跑通过仅作诊断。复用 CIM 会话和直接 WMI 方法的实验没有改善耗时，均已撤回。自动审批拒绝了把该安全用例的特定错误改为任意拒绝的建议，原安全断言保持。
+
+两个探测脚本现在共用只读进程令牌 SID 读取：仅申请进程有限查询与 `TOKEN_QUERY`，读取 `TokenUser` 后释放缓冲区、令牌及进程句柄，失败返回空身份并继续拒绝未验证来源。路径、Windows 会话、PID、创建时间、监听及当前用户 SID 的比较保持；不缓存 PID 的所有者。接口依据见 [OpenProcessToken](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-openprocesstoken) 与 [GetTokenInformation](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-gettokeninformation)。本机原文件式 API 的 18 项全部通过，双实例检查约 5 秒；冻结后的完整门禁仍另验。
+
+相同标准文件式 API／pnpm 生命周期入口的远端 `48394498223/1` 已全部通过，仍保留原多实例指定错误断言。首次临时本机计时完整文本因诊断文件名复用未保留，仅有工具输出的阶段耗时节录；原 17／18 API 失败、后续会话及 WMI 实验、全部远端失败与认证 ZIP 保留，节录不冒充完整原件。
+
 「连接应用」已完成源码和隔离交接，正在验收整合候选；尚未构建或发布本版本。实际 SHA、run/attempt、产物哈希、耗时、发布结果和原始证据在对应门禁通过后补齐。

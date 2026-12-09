@@ -5,6 +5,7 @@ import { promisify } from "node:util";
 import { z } from "zod";
 import { officeEnvironment } from "./cli.ts";
 import { sameBoundAccount } from "./meeting-content.ts";
+import { windowsProcessOwnerScript } from "./windows-process-owner.ts";
 
 export const WECLAW_REASONS = ["gateway-unverified", "account-mismatch", "source-changed", "status-unsupported", "message-not-observed", "offline-source-unverified", "unsupported-schema", "database-busy"] as const;
 export type WeclawReason = typeof WECLAW_REASONS[number];
@@ -56,6 +57,8 @@ export function chooseGatewayListener(rows: GatewayListener[], enginePath: strin
 
 const listenerScript = String.raw`
 $ErrorActionPreference = "Stop"
+$env:PSModulePath = [IO.Path]::Combine($PSHOME, "Modules")
+${windowsProcessOwnerScript}
 $engine = [IO.Path]::GetFullPath($env:AI_BOT_WECLAW_ENGINE)
 $root = [IO.Path]::GetDirectoryName($engine)
 $parent = [IO.Path]::GetDirectoryName($root)
@@ -68,8 +71,8 @@ foreach ($candidate in @(Get-CimInstance Win32_Process -Filter "Name='weclaw-dae
   if ($path -ieq $engine) { continue }
   $inRoot = $path.StartsWith($root + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase) -or $path.StartsWith($parent + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)
   if (-not $inRoot -or $candidate.SessionId -ne $session) { continue }
-  $owner = Invoke-CimMethod -InputObject $candidate -MethodName GetOwnerSid
-  if ($owner.Sid -ne $sid) { continue }
+  $ownerSid = [AiBotProcessOwner]::Sid([uint32]$candidate.ProcessId)
+  if ($ownerSid -ne $sid) { continue }
   foreach ($listener in @(Get-CimInstance -Namespace root/StandardCimv2 -ClassName MSFT_NetTCPConnection -Filter "State = 2 AND OwningProcess = $($candidate.ProcessId)")) {
     if ($listener.LocalAddress -notin @("127.0.0.1", "::1")) { continue }
     $rows += @{ pid = $candidate.ProcessId; path = $path; address = $listener.LocalAddress; port = [int]$listener.LocalPort; started = $candidate.CreationDate.ToUniversalTime().Ticks.ToString() }

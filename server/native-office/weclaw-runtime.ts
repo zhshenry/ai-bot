@@ -6,9 +6,12 @@ import { homedir } from "node:os";
 import { DatabaseSync } from "node:sqlite";
 import { officeEnvironment, officeFixture } from "./cli.ts";
 import { WeclawFailure } from "./weclaw-gateway.ts";
+import { windowsProcessOwnerScript } from "./windows-process-owner.ts";
 
 const runtimeScript = String.raw`
 $ErrorActionPreference = "Stop"
+$env:PSModulePath = [IO.Path]::Combine($PSHOME, "Modules")
+${windowsProcessOwnerScript}
 $expected = [IO.Path]::GetFullPath($env:AI_BOT_WECLAW_ENGINE)
 $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 $session = [Diagnostics.Process]::GetCurrentProcess().SessionId
@@ -22,8 +25,8 @@ foreach ($engineProcess in $engines) {
   if (-not $portMatch.Success) { continue }
   $port = [int]$portMatch.Groups[1].Value
   if ($port -lt 1 -or $port -gt 65535) { continue }
-  $owner = Invoke-CimMethod -InputObject $engineProcess -MethodName GetOwnerSid
-  if ($owner.Sid -ne $sid) { continue }
+  $ownerSid = [AiBotProcessOwner]::Sid([uint32]$engineProcess.ProcessId)
+  if ($ownerSid -ne $sid) { continue }
   foreach ($listener in $listeners) {
     if ($listener.OwningProcess -ne $engineProcess.ProcessId -or $listener.LocalPort -ne $port) { continue }
     if ($listener.LocalAddress -notin @("127.0.0.1", "::1")) { continue }

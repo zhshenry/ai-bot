@@ -28,6 +28,7 @@ http.createServer((req, res) => {
   .listen(Number(value('--listen-port')), value('--host'), () => process.stdout.write('ready\\n'));
 `);
     vi.stubEnv("AI_BOT_TEST_OFFICE_ORIGIN", "");
+    vi.stubEnv("PSModulePath", join(directory, "unsupported-host-modules"));
   });
   afterEach(async () => { await Promise.all(children.splice(0).map(child => waitForExit(child, { signal: "SIGTERM" }))); });
   afterAll(async () => { vi.unstubAllEnvs(); if (directory) await removeTempDir(directory); });

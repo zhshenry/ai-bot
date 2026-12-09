@@ -75,7 +75,7 @@ describe("native office connections", () => {
     } finally { process.execPath = executable; }
   });
   test("native components receive OS paths and proxy settings without Bot or model secrets", () => {
-    expect(officeEnvironment({ Path: "fixture-path", USERPROFILE: "fixture-home", PSModulePath: "fixture-modules", HTTPS_PROXY: "fixture-proxy", AI_BOT_VAULT_KEY: "private", OPENAI_API_KEY: "private", ANTHROPIC_API_KEY: "private" })).toEqual({ Path: "fixture-path", USERPROFILE: "fixture-home", PSModulePath: "fixture-modules", HTTPS_PROXY: "fixture-proxy" });
+    expect(officeEnvironment({ Path: "fixture-path", USERPROFILE: "fixture-home", PSModulePath: "untrusted-modules", HTTPS_PROXY: "fixture-proxy", AI_BOT_VAULT_KEY: "private", OPENAI_API_KEY: "private", ANTHROPIC_API_KEY: "private" })).toEqual({ Path: "fixture-path", USERPROFILE: "fixture-home", HTTPS_PROXY: "fixture-proxy" });
   });
   test("service callers cannot read, connect, cancel login or disconnect", async () => {
     const { connection } = host(), route = nativeOfficeRoutes(connection);
