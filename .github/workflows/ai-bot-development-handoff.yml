@@ -1,34 +1,21 @@
 name: AI Bot development handoff
-run-name: Handoff ${{ github.ref_name }} ${{ inputs.request_id }}
-
+run-name: Runtime diagnostic ${{ inputs.request_id }}
 on:
   workflow_dispatch:
     inputs:
       request_id:
-        description: Release orchestration request identity
         type: string
-        default: ''
       base:
-        description: Exact baseline commit for the approved candidate
-        required: true
         type: string
-
 permissions:
   contents: read
-
 jobs:
-  handoff:
+  runtime-diagnostic:
     runs-on: windows-2022
-    timeout-minutes: 60
-    env:
-      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
-      AI_BOT_VITEST_E2E: all
-      AI_BOT_VITEST_WORKERS: '1'
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 0
-          filter: blob:none
           persist-credentials: false
       - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
@@ -36,35 +23,19 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Prepare Electron test runtime
-        run: node --input-type=commonjs -e "require('electron')"
-      - name: Prepare scoped checklist
+      - name: Measure the exact Windows runtime fixture
         shell: pwsh
         env:
-          HANDOFF_BASE: ${{ inputs.base }}
+          AI_BOT_VITEST_WORKERS: '1'
+          AI_BOT_VITEST_E2E: all
         run: |
-          @'
-          import { execFileSync } from 'node:child_process';
-          import { mkdirSync, writeFileSync } from 'node:fs';
-          const base = process.env.HANDOFF_BASE;
-          if (!/^[a-f0-9]{40}$/.test(base ?? '')) throw new Error('An exact baseline SHA is required.');
-          execFileSync('git', ['merge-base', '--is-ancestor', base, 'HEAD']);
-          const files = execFileSync('git', ['diff', '--name-only', '--no-renames', '-z', base, 'HEAD'], { encoding: 'utf8' })
-            .split('\0').filter(file => file && !file.startsWith('docs/') && file !== 'CHANGELOG.md');
-          const directory = '.aibot-scratch/verify-evidence/development-handoff';
-          mkdirSync(directory, { recursive: true });
-          const windowsMatrix = { include: Array.from({ length: 8 }, (_, index) => ({ os: 'windows-2022', shard: index + 1, shards: 8, files: '' })) };
-          writeFileSync(directory + '/input.json', JSON.stringify({ requirement: 'REL002', base, windowsMatrix,
-            scope: '冻结候选的运行时、界面、配套测试和发布工具整合交接；文档分别验证。', files,
-            checks: [['pnpm', 'typecheck'], ['pnpm', 'lint'], ['pnpm', 'i18n:check']], blockers: [],
-            remaining: ['准确候选完整 Windows、实际安装和跨版本升级由发行门禁另验；本交接不发布版本。'] }, null, 2) + '\n');
-          '@ | node --input-type=module
-      - name: Run checked handoff
-        run: pnpm release:handoff --input .aibot-scratch/verify-evidence/development-handoff/input.json --report .aibot-scratch/verify-evidence/development-handoff/receipt.json
+          pnpm exec vitest run server/native-office/weclaw-runtime.test.ts --reporter=verbose *> runtime-diagnostic.log
+          $result = $LASTEXITCODE
+          Get-Content -LiteralPath runtime-diagnostic.log
+          exit $result
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: development-handoff-${{ github.run_id }}-${{ github.run_attempt }}
-          path: .aibot-scratch/verify-evidence/development-handoff
-          if-no-files-found: error
+          name: runtime-diagnostic
+          path: runtime-diagnostic.log
           retention-days: 3
