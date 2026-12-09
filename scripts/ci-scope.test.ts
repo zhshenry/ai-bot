@@ -7,6 +7,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
+import { listenForFetch } from "../server/testing/http-listen.ts";
 import { preflightSteps } from "./release/preflight.mjs";
 import {
   ALL_OS, AREA_CHECKS, ciOutputs, FULL_LANE_EVENTS, FULL_SCOPE, laneOf, MAIN_SCOPE, QUEUED_SCOPE, SELECTABLE_JOBS,
@@ -607,7 +608,7 @@ async function fakeRunsApi(runs: Record<string, FakeRun[]>, jobs: Record<number,
     response.setHeader("content-type", "application/json");
     response.end(JSON.stringify(runId ? { jobs: jobs[Number(runId)] ?? [] } : { workflow_runs: runs[sha] ?? [] }));
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await listenForFetch(server);
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   return { url, requests, close: () => new Promise((resolve) => server.close(resolve)) };
 }

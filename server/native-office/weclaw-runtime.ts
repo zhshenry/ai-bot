@@ -14,7 +14,7 @@ $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 $session = [Diagnostics.Process]::GetCurrentProcess().SessionId
 $rows = @()
 $engines = @(Get-CimInstance Win32_Process -Filter "Name='weclaw-opencode.exe'")
-$listeners = if ($engines.Count -gt 0) { @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue) } else { @() }
+$listeners = if ($engines.Count -gt 0) { @(Get-CimInstance -Namespace root/StandardCimv2 -ClassName MSFT_NetTCPConnection -Filter 'State = 2') } else { @() }
 foreach ($engineProcess in $engines) {
   if (-not $engineProcess.ExecutablePath -or [IO.Path]::GetFullPath($engineProcess.ExecutablePath) -ine $expected -or $engineProcess.SessionId -ne $session) { continue }
   if ($engineProcess.CommandLine -notmatch '(?:^|\s)"?serve"?(?:\s|$)') { continue }

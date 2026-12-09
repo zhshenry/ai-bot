@@ -4,18 +4,21 @@ import { createServer } from "node:net";
 import { join, resolve } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 import { removeTempDir, waitForExit } from "../testing/cleanup.ts";
+import { listenForFetch } from "../testing/http-listen.ts";
 import { officeEnvironment } from "./cli.ts";
 import { weclawRuntime } from "./weclaw-runtime.ts";
+import { chooseGatewayListener, listGatewayListeners } from "./weclaw-gateway.ts";
 import { WeclawEvents } from "./weclaw-events.ts";
 
 describe.skipIf(process.platform !== "win32")("WeClaw runtime discovery with owned Windows processes", () => {
-  let directory: string, engine: string, cli: string, script: string;
+  let directory: string, engine: string, gateway: string, cli: string, script: string;
   const children: ChildProcess[] = [];
   beforeAll(() => {
     const base = resolve(".aibot-scratch/verify-tools");
     mkdirSync(base, { recursive: true }); directory = mkdtempSync(join(base, "weclaw-runtime-"));
     engine = join(directory, "weclaw-opencode.exe"); cli = join(directory, "weclaw-cli.exe"); script = join(directory, "fixture.cjs");
-    copyFileSync(process.execPath, engine); writeFileSync(cli, "owned fixture; never execute");
+    gateway = join(directory, "agent-bridge.exe");
+    copyFileSync(process.execPath, engine); copyFileSync(process.execPath, gateway); writeFileSync(cli, "owned fixture; never execute");
     writeFileSync(script, `const http = require('node:http');
 const value = flag => process.argv[process.argv.indexOf(flag) + 1];
 http.createServer((req, res) => {
@@ -31,7 +34,8 @@ http.createServer((req, res) => {
 
   async function start({ host = "127.0.0.1", executable = engine, equals = false, wrongPort = false, port: selectedPort = 0, status = "idle" } = {}) {
     const reservation = createServer();
-    await new Promise<void>((resolve, reject) => { reservation.once("error", reject); reservation.listen(selectedPort, host, resolve); });
+    if (selectedPort) await new Promise<void>((resolve, reject) => { reservation.once("error", reject); reservation.listen(selectedPort, host, resolve); });
+    else await listenForFetch(reservation, host);
     const address = reservation.address();
     if (!address || typeof address === "string") throw new Error("Missing owned fixture port");
     const port = address.port;
@@ -52,6 +56,13 @@ http.createServer((req, res) => {
     return { child, port };
   }
   const discover = () => weclawRuntime(cli, new AbortController().signal);
+
+  test("binds the gateway to its owned loopback listener and process identity", async () => {
+    const fixture = await start({ executable: gateway });
+    const rows = await listGatewayListeners(engine, new AbortController().signal);
+    expect(rows).toEqual([expect.objectContaining({ pid: fixture.child.pid, path: gateway, address: "127.0.0.1", port: fixture.port })]);
+    expect(chooseGatewayListener(rows, engine)).toEqual({ origin: `http://127.0.0.1:${fixture.port}`, identity: expect.stringContaining(`:${fixture.child.pid}:`) });
+  }, 30000);
 
   test.each([{ host: "127.0.0.1", equals: false }, { host: "::1", equals: true }])("discovers the actual $host listener rather than assuming port 3009", async options => {
     const fixture = await start(options);
