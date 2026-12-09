@@ -6,15 +6,23 @@ import { homedir } from "node:os";
 import { DatabaseSync } from "node:sqlite";
 import { officeEnvironment, officeFixture } from "./cli.ts";
 import { WeclawFailure } from "./weclaw-gateway.ts";
+import { windowsProcessOwnerScript } from "./windows-process-owner.ts";
 
 const runtimeScript = String.raw`
 $ErrorActionPreference = "Stop"
+$probe = [Diagnostics.Stopwatch]::StartNew()
+[Console]::Error.WriteLine("runtime-stage start " + $probe.ElapsedMilliseconds)
+$env:PSModulePath = [IO.Path]::Combine($PSHOME, "Modules")
+${windowsProcessOwnerScript}
 $expected = [IO.Path]::GetFullPath($env:AI_BOT_WECLAW_ENGINE)
 $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 $session = [Diagnostics.Process]::GetCurrentProcess().SessionId
 $rows = @()
+[Console]::Error.WriteLine("runtime-stage process-query " + $probe.ElapsedMilliseconds)
 $engines = @(Get-CimInstance Win32_Process -Filter "Name='weclaw-opencode.exe'")
-$listeners = if ($engines.Count -gt 0) { @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue) } else { @() }
+[Console]::Error.WriteLine("runtime-stage tcp-query " + $probe.ElapsedMilliseconds)
+$listeners = if ($engines.Count -gt 0) { @(Get-CimInstance -Namespace root/StandardCimv2 -ClassName MSFT_NetTCPConnection -Filter 'State = 2') } else { @() }
+[Console]::Error.WriteLine("runtime-stage process-validation " + $probe.ElapsedMilliseconds)
 foreach ($engineProcess in $engines) {
   if (-not $engineProcess.ExecutablePath -or [IO.Path]::GetFullPath($engineProcess.ExecutablePath) -ine $expected -or $engineProcess.SessionId -ne $session) { continue }
   if ($engineProcess.CommandLine -notmatch '(?:^|\s)"?serve"?(?:\s|$)') { continue }
@@ -22,14 +30,15 @@ foreach ($engineProcess in $engines) {
   if (-not $portMatch.Success) { continue }
   $port = [int]$portMatch.Groups[1].Value
   if ($port -lt 1 -or $port -gt 65535) { continue }
-  $owner = Invoke-CimMethod -InputObject $engineProcess -MethodName GetOwnerSid
-  if ($owner.Sid -ne $sid) { continue }
+  $ownerSid = [AiBotProcessOwner]::Sid([uint32]$engineProcess.ProcessId)
+  if ($ownerSid -ne $sid) { continue }
   foreach ($listener in $listeners) {
     if ($listener.OwningProcess -ne $engineProcess.ProcessId -or $listener.LocalPort -ne $port) { continue }
     if ($listener.LocalAddress -notin @("127.0.0.1", "::1")) { continue }
     $rows += @{ pid = $engineProcess.ProcessId; address = $listener.LocalAddress; port = $port; started = $engineProcess.CreationDate.ToUniversalTime().Ticks.ToString() }
   }
 }
+[Console]::Error.WriteLine("runtime-stage json " + $probe.ElapsedMilliseconds)
 ConvertTo-Json -Compress -InputObject @($rows)
 `;
 
