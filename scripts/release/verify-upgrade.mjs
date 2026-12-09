@@ -81,6 +81,7 @@ try {
   assert.equal(await main.evaluate("window.ogb.app.version"), oldVersion);
   report.oldBundleSha256 = bundleSha256();
   assert.notEqual(report.oldBundleSha256, publishedBundleSha256);
+  accept("The old app bundle differs from the accepted new bundle");
   accept("Official old release installed and running");
   if (allowPrerelease) {
     assert.equal(await main.evaluate("typeof window.ogb?.updater?.setPrerelease === 'function'"), true, "The previous installed release must support prerelease opt-in");
