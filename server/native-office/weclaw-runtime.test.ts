@@ -51,7 +51,7 @@ http.createServer((req, res) => {
     });
     return { child, port };
   }
-  const discover = () => weclawRuntime(cli, new AbortController().signal);
+  const discover = async () => { try { return await weclawRuntime(cli, new AbortController().signal); } catch (error) { const e = error as NodeJS.ErrnoException & { killed?: boolean; stdout?: string; stderr?: string }; console.error("runtime-diagnostic", JSON.stringify({ code: e.code, signal: e.signal, killed: e.killed, stdout: e.stdout, stderr: e.stderr })); throw error; } };
 
   test.each([{ host: "127.0.0.1", equals: false }, { host: "::1", equals: true }])("discovers the actual $host listener rather than assuming port 3009", async options => {
     const fixture = await start(options);
