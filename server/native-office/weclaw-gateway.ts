@@ -56,13 +56,14 @@ export function chooseGatewayListener(rows: GatewayListener[], enginePath: strin
 
 const listenerScript = String.raw`
 $ErrorActionPreference = "Stop"
+$env:PSModulePath = [IO.Path]::Combine($PSHOME, "Modules")
 $engine = [IO.Path]::GetFullPath($env:AI_BOT_WECLAW_ENGINE)
 $root = [IO.Path]::GetDirectoryName($engine)
 $parent = [IO.Path]::GetDirectoryName($root)
 $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 $session = [Diagnostics.Process]::GetCurrentProcess().SessionId
 $rows = @()
-foreach ($candidate in @(Get-CimInstance Win32_Process)) {
+foreach ($candidate in @(Get-CimInstance Win32_Process -Filter "Name='weclaw-daemon.exe' OR Name='agent-bridge.exe'")) {
   if (-not $candidate.ExecutablePath) { continue }
   $path = [IO.Path]::GetFullPath($candidate.ExecutablePath)
   if ($path -ieq $engine) { continue }
@@ -70,7 +71,7 @@ foreach ($candidate in @(Get-CimInstance Win32_Process)) {
   if (-not $inRoot -or $candidate.SessionId -ne $session) { continue }
   $owner = Invoke-CimMethod -InputObject $candidate -MethodName GetOwnerSid
   if ($owner.Sid -ne $sid) { continue }
-  foreach ($listener in @(Get-NetTCPConnection -OwningProcess $candidate.ProcessId -State Listen -ErrorAction SilentlyContinue)) {
+  foreach ($listener in @(Get-CimInstance -Namespace root/StandardCimv2 -ClassName MSFT_NetTCPConnection -Filter "State = 2 AND OwningProcess = $($candidate.ProcessId)")) {
     if ($listener.LocalAddress -notin @("127.0.0.1", "::1")) { continue }
     $rows += @{ pid = $candidate.ProcessId; path = $path; address = $listener.LocalAddress; port = [int]$listener.LocalPort; started = $candidate.CreationDate.ToUniversalTime().Ticks.ToString() }
   }

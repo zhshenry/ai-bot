@@ -91,7 +91,8 @@
     "release:promote": "node scripts/release/publish.mjs --promote",
     "release:verify": "node scripts/release/publish.mjs --verify",
     "test:migration": "node --test electron/island.node-test.mjs electron/feedback.node-test.mjs electron/feedback-images.node-test.mjs scripts/release/release.node-test.mjs scripts/release/release-progress.node-test.mjs scripts/release/actions-artifact.node-test.mjs scripts/release/close-release.node-test.mjs scripts/release/readiness.node-test.mjs scripts/release/run-release.node-test.mjs scripts/release/release-version.node-test.mjs scripts/release/github-update.node-test.mjs scripts/release/promote-release.node-test.mjs scripts/release/prerelease-workflow.node-test.mjs scripts/release/evidence.node-test.mjs scripts/feedback-receiver/server.test.mjs scripts/feedback-receiver/images.node-test.mjs",
-    "test:island-ui": "node --experimental-strip-types scripts/verify-island-feedback.mjs"
+    "test:island-ui": "node --experimental-strip-types scripts/verify-island-feedback.mjs",
+    "runtime:probe": "node scripts/release/runtime-filebacked-probe.mjs"
   },
   "dependencies": {
     "@clack/prompts": "1.7.0",
